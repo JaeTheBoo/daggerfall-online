@@ -365,7 +365,8 @@ test('MW-PACE1: the rig hands the arm the MACHINE\'s schedule at the strike\'s f
       assert.equal(calls.length, 1, 'the arm is told once');
       const { blow } = calls[0].opts;
       assert.ok(blow, 'with the blow\'s schedule');
-      assert.deepEqual(blow, r.playerWeapon.strikeSchedule(1 / 60), 'the machine\'s own, at the frame\'s dt');
+      const tick = getMeleeWeaponAnimTime(speed, r.playerWeapon.animCtx());
+      assert.deepEqual(blow, { seconds: MELEE_NUM_FRAMES.StrikeDown * tick, hitAt: HIT_FRAME_MELEE * tick, step: tick }, 'the machine\'s own tick, no frame\'s rounding');
       return blow;
     };
     const slow = blowAt(20);

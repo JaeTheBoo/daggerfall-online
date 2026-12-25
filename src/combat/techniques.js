@@ -819,7 +819,7 @@ function stepAct(dt, ctx) {
     const m = ctx.door?.motor?.();
     const landed = !m || (a.t > 0.08 && m.grounded);
     // the strike is started to land WITH the body: when the time left in the air is the swing's own time to its hit
-    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike, dt)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
+    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
     if (!a.struck && (landed || a.time - a.t <= hitAt || a.t > a.time + 0.6)) {
       a.struck = true;
       // AUDIT TECH1: the swing's own gate at the strike, as at the press - sheathed, a spell readied, paralyzed, the weapon
@@ -853,11 +853,11 @@ function stepAct(dt, ctx) {
   }
 }
 /** When a strike begun now would land its hit (seconds) - the machine's own schedule, asked of a copy. */
-function strikeHitAt(pw, strike, dt) {
+function strikeHitAt(pw, strike) {
   try {
     const m = pw?.machine;
     if (!m) return 0;
-    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.() ?? null, dt);
+    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.() ?? null);
     return s?.hitAt ?? 0;
   } catch {
     return 0;

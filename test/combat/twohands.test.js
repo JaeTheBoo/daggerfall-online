@@ -163,8 +163,7 @@ test('TWO-HANDS law: THE BALANCE - the pair is tempo, not twice the damage: the 
   assert.deepEqual(offHandHold({ burden: 1.3, ticks: 5, tick: SWING_FRAME_MAX }), { hold: 0, carry: 0 }, 'no blow a tick slower than SWING-LAW\'s slowest');
   const capped = offHandHold({ burden: 1.3, ticks: 10, tick: SWING_FRAME_MAX / 1.1 });
   assert.ok(capped.hold === 1 && capped.carry < 1e-9, `held to the slowest frame: 10 ticks owe one, not three (${JSON.stringify(capped)})`);
-  // THE MEASUREMENT, through the real machine (it steps a frame at a time and drops each tick's remainder - DFU's
-  // coroutine): a held button, one dagger against two, the record's 65% model on the off hand's own terms
+  // THE MEASUREMENT, through the real machine: a held button, one dagger against two, the record's 65% model on the off hand's own terms
   const run = (right, left, dt) => {
     const pw = new PlayerWeapon({ liveSpeed: 50 });
     const entity = { stats: { speed: 50, strength: 50, agility: 50 }, equip: { slots: { [EQUIP_SLOTS.RightHand]: right, [EQUIP_SLOTS.LeftHand]: left } } };

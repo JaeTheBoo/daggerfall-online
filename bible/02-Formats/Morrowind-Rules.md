@@ -146,7 +146,7 @@ the attack's three plays, actor scale, the NIF stream layout) are cited in the m
 - **The arm stands aside for the beast** (Mac, BEAST-SELF): a transformed lycanthrope draws the classic claws and Eye
   Of The Beholder's body (`setStandIn`), unless the rig stands Bloodmoon's werewolf (`wolfStanding`).
 - **A blow is paced by Daggerfall's machine** (Mac, MW-PACE1): the attack sections are fitted to the machine's hit
-  and end (`blowSchedule`, `blowPace`, `blowRate`). A bow's release is paced to the classic loose (`shotSchedule`).
+  and end (`swingSchedule`, `blowPace`, `blowRate`). A bow's release is paced to the classic loose (`shotSchedule`).
   A held wind-up, or a blow with no schedule, keeps the record's pace.
 - **One cast clock** (Mac, then the owner): `src/systems/castSpeed.js` `castRate` (Speed and the casting-speed loot
   line) sets both lanes. The classic hands step at DFU's 0.04 s (`CAST_FRAME_PERIOD`). The Morrowind hands are paced

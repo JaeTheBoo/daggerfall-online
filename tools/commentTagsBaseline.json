@@ -326,7 +326,7 @@
  "src/combat/heldPose.js": 7,
  "src/combat/pcaao.js": 46,
  "src/combat/pcaaoMeanerMonsters.js": 2,
- "src/combat/playerWeapon.js": 166,
+ "src/combat/playerWeapon.js": 164,
  "src/combat/pvpArmourCasting.js": 1,
  "src/combat/pvpBuffs.js": 1,
  "src/combat/pvpDeclare.js": 1,

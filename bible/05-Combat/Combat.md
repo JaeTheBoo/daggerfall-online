@@ -21,12 +21,16 @@ every fight.
   `swingHandling` (per weapon type; every short blade handles as a dagger; two-handers 6% more). A frame is held to
   `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.09 to 0.4 s). `src/combat/swingLaw.js` reads the weapon in hand for it.
   Foes, peers' walkers and viewers keep DFU's line.
+- **The player's swing clock** (`src/combat/swingClock.js`): a melee swing takes the time its law gives, at any frame
+  rate. A swing step keeps the time a frame leaves over, and a swing begun on the next frame starts with what the last
+  one left. A departure from `FPSWeapon.AnimateWeapon`, which drops it and so rounds each step up to whole frames.
+  Foes and bows keep DFU's clock. The game server's swing bank refills at the same fastest swing (`SWING_FLOOR_S`).
 - **Mods on the swing.** Roleplay & Realism's weapon speed and Items' weapon balance set the Speed the swing is read
   at; Items' weight law replaces the port's heft.
 - **First person.** The classic hand is DFU's method with the true art: WEAPON*.CIF frames, the metal's dye and
   FPSWeapon's screen alignment (`src/combat/fpsWeapon.js`), driven by the weapon rig (`src/combat/weapon/weaponRig.js`).
   With Morrowind's data the Morrowind arms stand instead (`src/combat/fpArm.js`); the arm fits each blow's wind-up and
-  release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
+  release to the machine's hit (`swingSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
   resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`). A body the relay runs (a boss, a crystal, a
   tuning-fork, a boss's host, an arena rival) is reached at its surface (`bossReach`). It is in view when that surface
