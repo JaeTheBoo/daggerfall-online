@@ -75,7 +75,8 @@ import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChalle
 import { tellAssists } from './seatEvents.js';
 import { regionOfLevel } from './killRegion.js';
 import { watchStruck } from './seatCrimes.js';
-import { swingFloorOf } from './seatHands.js';
+import { swingFloorOf, SWING_BANK } from './seatHands.js';
+import { watchSwing, noteSwingKill } from './swingWatch.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
 import { senseBag } from './seatSenses.js';
@@ -107,8 +108,7 @@ export const MELEE_UP_M = 3;
 export const TRAIL_TICKS = 10;
 /** The quickest melee swing the shared weapon machine allows, in seconds. */
 export { SWING_FLOOR_S };
-/** Swings a seat may bank against one foe: one in each hand. */
-export const SWING_BANK = 2;
+export { SWING_BANK };
 /** A dead foe's record names the seat that killed it this long, as the client host's record does. */
 export const KILLED_BY_MS = 4000;
 /** How often a seat's blows of one kind that took nothing are written to the log: the first at once, then at most
@@ -656,6 +656,7 @@ export class RoomFoes {
       weapon = handWeapon(seat, hit.hand, weapon);
       // a class that forbids Hand-to-Hand throws no punch (equip.js fistsForbidden): its page swings none
       if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(seat, s, BLOW_REFUSALS.forbiddenFists, nowMs);
+      watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
@@ -818,6 +819,7 @@ export class RoomFoes {
     if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
+    if (seat) noteSwingKill(this, seat, nowMs);
     const rg = regionOfLevel(this.level);
     landing.paid = tellKill(seat, f, false, nowMs, rg);
     // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for

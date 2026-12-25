@@ -8,7 +8,7 @@
 // goes on from (vitalsCarry.js), and that count's death is the fight's.
 import { recordStats, wearSky } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
-import { swingFloorOf } from './seatHands.js';
+import { swingFloorOf, SWING_BANK } from './seatHands.js';
 import { take } from './bucket.js';
 import { SHOT_FLOOR_S, SHOT_BANK } from './shots.js';
 import { CAST_FLOOR_S, CAST_BANK, bookSpell } from './spells.js';
@@ -56,8 +56,6 @@ import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { bodyFollowUps } from './seatPowers.js';
 import { tell } from './measure.js';
 
-/** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
-const SWING_BANK = 2;
 /** The round a relay body's lasting harm ticks on: one game minute of the shared world, as the page's court counts it
  *  (scenes/gate/gateCourt.js COURT_ROUND_MS). */
 export const BOSS_ROUND_MS = Math.round(1 / ONLINE_MINUTES_PER_MS);
