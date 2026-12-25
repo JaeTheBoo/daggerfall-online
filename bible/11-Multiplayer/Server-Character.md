@@ -900,12 +900,13 @@ judge never answers a page field. A money act's answer carries `own`, the gold i
 numbered change. A field the act emptied is answered empty. Every restore, rule and boot runs as an online page
 (`asOnlinePage`), so a worker reads the online numbers.
 
-**The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields and book into the record
-before the page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the
-record holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and
-their rules take the page's word. A boot the judge refuses is asked again with the server's fields alone. Refused
-twice, the record never plays: the home closes the hello `unbooted` and gives the lease back. A judge away or busy
-leaves the record as the vault holds it, and the home says so in its log.
+**The boot.** At a checkout, and at a page load on a character it still holds, the home asks `k: 'boot'`. It writes
+the answer's `act` fields and book into the record before the page reads it, so an older build's makeup is read on
+the server. The `once` and `rises` fields stay as the record holds them. The page's restore moves them together
+with page fields, such as a gift's item and its marker, and their rules take the page's word. A boot the judge
+refuses is asked again with the server's fields alone. Refused twice at a checkout, the record never plays: the
+home closes the hello `unbooted` and gives the lease back. A judge away or busy leaves the record as the vault
+holds it, and the home says so in its log.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a

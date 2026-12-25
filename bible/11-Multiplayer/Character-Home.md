@@ -190,6 +190,13 @@ judge refuses twice, the second time from the server's fields alone, is never pl
 `unbooted` and gives the lease back. Only a judge that is away, too slow or full leaves the record as the vault holds
 it. `Server-Character.md` has the owners, the rules, the acts and the judge.
 
+**A page load on a held character.** A player who reloads is back before the home lets go, so no checkout boots the
+record. The home has the judge boot it again for that page (`server/src/homeReload.js`), with the uses and the coin
+that wait folded in first. So a law that changed while the character was online, such as a made spell's limit, reaches
+the record at the next page load. The home writes the save only where the boot moved it. A judge that is away, or that
+refuses the record, leaves it as the home holds it: its checkout let it play. A reconnect boots nothing, since its page
+plays on with the record it has.
+
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
 page mints. Any other change is due in 3 minutes. A piece's wear is left out, so a fight does not make every
