@@ -125,17 +125,13 @@ export const SWING_FRAME_MAX = 0.4;
 export function swingFrameSeconds(speed, { heft = 1, handling = 1 } = {}) {
   return Math.max(SWING_FRAME_MIN, Math.min(SWING_FRAME_MAX, SWING_BASE_FRAME * swingTempo(speed) * heft * handling));
 }
-// ── MARTIAL2 (bible/05-Combat/Martial-Specialisations.md section 4): THE SWING'S PACE ───────────────────────────────
-// A Short Blade mastered past 100 swings faster (systems/weaponMastery.js), and three martial paths quicken a swing for a
-// while (systems/martialPowers.js) - as CAST-SPEED's rate quickens a cast (systems/castSpeed.js). NAMED modifiers, each
-// `fn(ctx, w) -> percent` (`w` the swing reader's answer where the frame's law has read it already, else null - a
-// modifier that needs the weapon reads it itself, and only once it knows it may pay: AUDIT MARTIAL L2 F3, the reader is
-// no free call, and the override's arm read it again for every swing of every wielder): the frame's time is divided by 1 +
-// their sum, at most SWING_PACE_MOST, and never under SWING_FRAME_MIN - no swing is quicker than 0.45 s, whatever
-// quickens it (SWING-LAW's floor). Asked only for a wielder the port knows (`ctx.entity`), every frame of a swing: a
-// list, never a Map's iterator.
-/** The most every pace modifier together quickens a swing (%). */
-export const SWING_PACE_MOST = 50;
+// ── the swing's pace ───────────────────────────────────────────────
+// Named modifiers that quicken a swing: a Short Blade past 100 (systems/weaponMastery.js), three martial paths
+// (systems/martialPowers.js) and Speed past 100 (combat/swingLaw.js). Each is `fn(ctx, w) -> percent`, `w` the swing
+// reader's answer where the frame's law has read it already, else null: the reader is no free call, so a modifier
+// reads the weapon itself only once it may pay. A frame's time is divided by 1 + their sum. The sum has no ceiling,
+// and SWING_FRAME_MIN alone holds it: no swing is quicker than 0.45 s. Asked every frame of a swing, only for a
+// wielder the port knows (`ctx.entity`), so it is a list, never a Map's iterator.
 /** @type {Array<[string, (ctx: any, w: any) => number]>} */
 let _pace = [];
 /** Register a swing pace modifier by name; a non-function removes the name. */
@@ -143,8 +139,7 @@ export function registerSwingPaceMod(name, fn) {
   _pace = _pace.filter(([n]) => n !== name);
   if (typeof fn === 'function') _pace.push([name, fn]);
 }
-/** The percent every modifier quickens this swing by, at most SWING_PACE_MOST; one that throws or answers no number is
- *  none. */
+/** The percent every modifier together quickens this swing by; one that throws or answers no number is none. */
 export function swingPacePct(ctx, w = null) {
   if (!ctx?.entity || _pace.length === 0) return 0;
   let pct = 0;
@@ -156,7 +151,7 @@ export function swingPacePct(ctx, w = null) {
       /* a modifier is not the swing's problem */
     }
   }
-  return Math.min(SWING_PACE_MOST, pct);
+  return pct;
 }
 /** A frame's time `t`, paced (`w` the reader's answer the law already read, or null). */
 function paced(t, ctx, w) {

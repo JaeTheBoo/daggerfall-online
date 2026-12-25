@@ -81,8 +81,8 @@ A formula built for 0..100 is held where a value past 100 would break it.
 - **The haggle** reads Personality only up to 100, offline as online (`src/systems/shopStock.js`).
 - **The cast rate** reads Speed from 0 with no top; `CAST_RATE_MAX` still holds (`src/systems/castSpeed.js`).
 - **The swing**: Speed's tempo reads 0..100. Each point Speed counts as past 100 quickens a swing by about 1.33%
-  (`SWING_SPEED_PAST_PCT`), a pace modifier (`speedPast100`, `src/combat/swingLaw.js`). It shares the pace cap
-  (`SWING_PACE_MOST`) and the frame's floor. The heft reads Strength up to 150 (`SWING_HEFT_STRENGTH_MOST`).
+  (`SWING_SPEED_PAST_PCT`), a pace modifier (`speedPast100`, `src/combat/swingLaw.js`), held by the
+  frame's floor alone. The heft reads Strength up to 150 (`SWING_HEFT_STRENGTH_MOST`).
 
 ## Sources past 100
 

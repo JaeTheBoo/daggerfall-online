@@ -567,10 +567,10 @@
     ]
   },
   {
-    "name": "MARTIAL2-no-pace-cap",
+    "name": "MARTIAL2-the-paces-held-to-a-ceiling",
     "file": "src/characters/weaponStates.js",
-    "old": "  return Math.min(SWING_PACE_MOST, pct);",
-    "new": "  return pct;",
+    "old": "  return pct;\n}\n/** A frame's time `t`, paced",
+    "new": "  return Math.min(50, pct);\n}\n/** A frame's time `t`, paced",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

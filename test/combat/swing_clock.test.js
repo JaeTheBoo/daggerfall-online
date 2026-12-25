@@ -8,7 +8,7 @@ import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { createWeaponRig } from '../../src/combat/weapon/weaponRig.js';
 import {
   createWeaponMachine, machineAttack, machineStep, getMeleeWeaponAnimTime, registerSwingPaceMod,
-  HIT_FRAME_MELEE, MELEE_NUM_FRAMES, SWING_FLOOR_S, SWING_FRAME_MIN, SWING_PACE_MOST,
+  HIT_FRAME_MELEE, MELEE_NUM_FRAMES, SWING_FLOOR_S, SWING_FRAME_MIN,
 } from '../../src/characters/weaponStates.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
@@ -22,6 +22,8 @@ import { take } from '../../game-server/src/bucket.js';
 /** 17 is one whose frames never line up with a step at the fastest swing, so a picture can still be on the last blow. */
 const FRAME_RATES = [17, 20, 30, 45, 60, 75, 144];
 const PACE_MOD = 'swing-clock-test';
+/** A bonus that would take any swing far past the fastest one: the bonuses add up with no ceiling, so the floor alone holds it. */
+const FAR_PAST_FLOOR = 500;
 const longsword = () => ({ group: 'Weapons', name: 'Longsword', templateIndex: WEAPONS.Longsword, material: 0, uid: 'sword' });
 const dagger = (uid) => ({ group: 'Weapons', name: 'Dagger', templateIndex: WEAPONS.Dagger, material: 0, uid });
 const fighter = (right, left = null) => ({
@@ -93,7 +95,7 @@ test('a swing speed bonus pays what it says at any frame rate', () => {
 test('no frame rate swings past the fastest swing, and the game server takes every blow at it', () => {
   const swingBank = 2; // game-server/src/foes.js SWING_BANK, which loads the whole room to import
   for (const framesPerSecond of FRAME_RATES) {
-    withPace(SWING_PACE_MOST, () => {
+    withPace(FAR_PAST_FLOOR, () => {
       const weapon = weaponInHand(dagger('one'));
       const hits = heldHits(weapon, unevenFrames(framesPerSecond), 300);
       assert.ok(hits.length <= 300 / SWING_FLOOR_S + 1, `${framesPerSecond} fps: ${hits.length} swings in 300 s`);
@@ -180,7 +182,7 @@ function drawnBlows(framesPerSecond, { right, left = null, swingsModule = true, 
 test('at the fastest swing the sprite and the third-person body draw every blow, one weapon or a pair, at any frame rate', () => {
   setSetting('Controls', 'WeaponSwingMode', '2'); // a held button swings
   try {
-    withPace(SWING_PACE_MOST, () => {
+    withPace(FAR_PAST_FLOOR, () => {
       for (const framesPerSecond of FRAME_RATES) {
         for (const left of [null, dagger('two')]) {
           const hands = { right: dagger('one'), left };
