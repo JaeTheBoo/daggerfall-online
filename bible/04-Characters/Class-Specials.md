@@ -2,8 +2,8 @@
 
 A class's special advantages and disadvantages are the picks a custom class buys and sells for difficulty points.
 The stock classes carry them from their CLASS files. The picks, their costs and the builder's windows are DFU's
-(`src/systems/specialAdvantages.js`). What several of them do is Daggerfall Online's own, so that each is worth what
-it costs. This page lists those departures; every other pick works as DFU's does.
+(`src/systems/specialAdvantages.js`), but for one price below. What several of them do is Daggerfall Online's own, so
+that each is worth what it costs. This page lists those departures; every other pick works as DFU's does.
 
 ## Tolerances and the saving throw
 
@@ -14,6 +14,9 @@ whole, one within 20 under it lands in part, and any other is resisted (`savingT
 - **Immunity to Paralysis or to Poison is whole** (`WHOLE_CLASS_IMMUNITIES`), for a player as for a foe, as in DFU: the
   harm is dropped before any roll, and the Stats page says Immune. A hold and a poison's dose have no part to land, so a
   save made only in part lets either in whole. Under the 95 cap one in four would still land.
+- **Immunity to Paralysis costs 14 points** (`OWN_PRICES`), as much as Regenerate Health or Spell Absorption. Every other
+  Immunity costs DFU's 10. A class keeps the leveling multiplier it was made with, so the price reaches new classes
+  only. The birth law reckons a new class at the same price (`birthClass.js`).
 - **What Immunity to Poison covers**: the dose of a poisoned blade or arrow (`inflictPoison`), and any spell or boss
   strike of the poison element (`savingThrow`). A disease is of the same element and is not covered.
 - **Any other Immunity is never whole for a player.** A class's Immunity, and worn resistance however high, stop at the
