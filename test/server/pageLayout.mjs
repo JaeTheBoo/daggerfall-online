@@ -1,7 +1,6 @@
 // A dungeon layout's foes as an online page's build lists them (scenes/dungeonContext.js `enemies`), for the tests that
 // hold the game server's roster to it.
-import { mixFoeGroups } from '../../src/characters/foeGroups.js';
-import { farTermsOf, standFarFoes } from '../../src/characters/farFoes.js';
+import { farTermsOf, standLayoutFoes } from '../../src/characters/farFoes.js';
 import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
 import { wildHallAllows } from '../../src/systems/wild/wildDungeons.js';
 
@@ -14,8 +13,9 @@ export const farTermsAsPage = (location, playerLevel) => farTermsOf(dungeonFarGr
  */
 export function stoodAsPage(records, location, playerLevel) {
   const seed = location.dungeon.recordElement.header.locationId;
-  const mixed = mixFoeGroups(records, { seed, level: playerLevel, allows: wildHallAllows(location.wildRing) });
-  return standFarFoes(mixed, {
+  return standLayoutFoes(records, {
+    level: playerLevel,
+    allows: wildHallAllows(location.wildRing),
     terms: farTermsAsPage(location, playerLevel),
     dungeonType: location.mapTableData.dungeonType,
     seed,

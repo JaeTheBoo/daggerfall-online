@@ -160,6 +160,7 @@ export function foeOf(foe) {
     level: entity.level ?? null,
     health: entity.maxHealth ?? null,
     damageScale: rounded(Number.isFinite(entity.damageScale) ? entity.damageScale : 1),
+    ...(entity.fewestHits > 1 ? { fewestHits: rounded(entity.fewestHits) } : {}),
     place: Number.isFinite(progression?.place) ? rounded(progression.place) : null,
     hero: progression?.hero ?? null,
   };
@@ -407,21 +408,22 @@ function commitOnSeat(/** @type {any} */ seat, /** @type {any} */ foe, /** @type
 // ---- the hooks -------------------------------------------------------------------------------------------------
 
 /**
- * A blow that came to foe `foe` through the room's one landing (foes.js _land). `dmg` is what came, `struck` and
- * `taken` what a boss's traits and a staff boss's share left of it, `spared` a revenant that took no health,
- * `reached` what the landing answered and `killed` whether the foe fell to it. `how` and `source` name what struck
- * (sourceOf). `paid` is the kill's event its home was told (paysOf). A spell's blow while its landing is open belongs
- * to that landing. A seat's ally (`ally`) is no foe the balance weighs: its blows are left out.
+ * A blow that came to foe `foe` through the room's one landing (foes.js _land). `dmg` is what came, `struck`, `limited`
+ * and `taken` what a boss's traits, the fewest hits that fell the foe and a staff boss's share left of it, `spared` a
+ * revenant that took no health, `reached` what the landing answered and `killed` whether the foe fell to it. `how` and
+ * `source` name what struck (sourceOf). `paid` is the kill's event its home was told (paysOf). A spell's blow while its
+ * landing is open belongs to that landing. A seat's ally (`ally`) is no foe the balance weighs: its blows are left out.
  * @param {any} room the room's foes @param {any} foe @param {any} seat the striker, or null for nobody's blow
- * @param {{ dmg: number, how: any, source: any, struck: number, taken: number, spared: boolean, reached: number, killed: boolean, ally?: boolean, paid?: any }} landing
+ * @param {{ dmg: number, how: any, source: any, struck: number, limited?: number, taken: number, spared: boolean, reached: number, killed: boolean, ally?: boolean, paid?: any }} landing
  * @param {number} nowMs
  */
-export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, taken, spared, reached, killed, ally = false, paid = null }, nowMs) {
+export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, limited = struck, taken, spared, reached, killed, ally = false, paid = null }, nowMs) {
   if (ally) return;
   /** @type {Record<string, number>} */
   const steps = {};
   addStep(steps, 'boss', struck - dmg);
-  addStep(steps, 'staffBoss', taken - struck);
+  addStep(steps, 'fewestHits', limited - struck);
+  addStep(steps, 'staffBoss', taken - limited);
   if (spared) addStep(steps, 'revenant', -taken);
   const landed = spared ? 0 : reached;
   const landing = openLanding;
@@ -476,14 +478,15 @@ export function noteFelledBlow(foe, seat, { dmg, how, source = null, ally = fals
 
 /**
  * A foe's blow or shaft at a seat as the seat's count took it (seatVitals.js harm): `dmg` as the foe rolled it,
- * `raw` after the foe's own scale, `counted` after the guard that keeps a full count from one blow, 0 for a miss.
+ * `scaled` after the foe's own scale, `raw` after the most one hit of a dungeon's foe takes, and `counted` after the
+ * guard that keeps a full count from one blow, 0 for a miss.
  * `counted` is the count's record of it, which the seat's guards are allowed against later (noteGuarded). A spell's
  * blow belongs to the spell landing open on the seat.
  * @param {any} room the room's foes @param {any} seat @param {any} foe
- * @param {{ dmg: number, raw: number, counted: number, attack: string, spell: boolean, countedBlow: any }} blow
+ * @param {{ dmg: number, scaled?: number, raw: number, counted: number, attack: string, spell: boolean, countedBlow: any }} blow
  * @param {number} nowMs
  */
-export function noteSeatStruck(room, seat, foe, { dmg, raw, counted, attack, spell, countedBlow }, nowMs) {
+export function noteSeatStruck(room, seat, foe, { dmg, raw, scaled = raw, counted, attack, spell, countedBlow }, nowMs) {
   const landing = openLanding;
   if (spell && landing && landing.seat === seat && landing.target === null) {
     landing.incoming += raw;
@@ -504,7 +507,8 @@ export function noteSeatStruck(room, seat, foe, { dmg, raw, counted, attack, spe
     addStep(blow.steps, 'partyAndTelegraph', dmg - resolution.damage);
     blow.outcomes = outcomesOf(resolution);
   }
-  addStep(blow.steps, 'foeScale', raw - dmg);
+  addStep(blow.steps, 'foeScale', scaled - dmg);
+  addStep(blow.steps, 'blowLimit', raw - scaled);
   addStep(blow.steps, 'oneHitGuard', counted - raw);
   blow.landed = counted;
   if (countedBlow) countedBlows.set(countedBlow, blow);

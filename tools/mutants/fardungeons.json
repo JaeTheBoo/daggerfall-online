@@ -346,8 +346,8 @@
   {
     "name": "FD-server-stands-no-far-foe",
     "file": "game-server/src/foes.js",
-    "old": "    const list = standFarFoes(mixed, { terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.place.locationId });\n",
-    "new": "    const list = mixed;\n",
+    "old": "allows: hallAllows(this.level), terms: far,",
+    "new": "allows: hallAllows(this.level), terms: farTermsOf(0, playerLevel),",
     "tests": [
       "test/server/gameserver_fardungeon.test.js"
     ]

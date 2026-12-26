@@ -65,7 +65,7 @@
   {
     "name": "HEAVY-a-spell-at-the-whole-scale",
     "file": "src/systems/effects.js",
-    "old": "(target?.isPlayer ? heavyScaleKept(caster) : 1)",
+    "old": "(target?.isPlayer ? heavyShareOf(scale) : 1)",
     "new": "1",
     "tests": [
       "test/combat/foeHeavyHarm.test.js"
@@ -74,8 +74,8 @@
   {
     "name": "HEAVY-a-spell-at-a-companion-cut",
     "file": "src/systems/effects.js",
-    "old": "(target?.isPlayer ? heavyScaleKept(caster) : 1)",
-    "new": "heavyScaleKept(caster)",
+    "old": "(target?.isPlayer ? heavyShareOf(scale) : 1)",
+    "new": "heavyShareOf(scale)",
     "tests": [
       "test/combat/foeHeavyHarm.test.js"
     ]

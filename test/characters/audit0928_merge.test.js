@@ -28,6 +28,7 @@ import { withPlayerLights, CANDLE } from '../../src/scenes/magicCandle.js';
 import { peerTorchLight, torchPoseByte } from '../../src/systems/playerTorch.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { applyChampion } from '../../src/systems/champions.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';   // LOOT7: the layout's marks stand its champion (a free name there, the module's own import)
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';   // REST3: the spawn's ward (a free name there, the module's own import)
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';   // FIELD BUGS 2026-10-04d CRATE-FREE: the build's stand (a free name there, the module's own import)
@@ -88,7 +89,7 @@ function sliced(path) {
 }
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : k === 'standInDungeon' ? standInDungeon : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));

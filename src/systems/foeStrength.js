@@ -32,8 +32,9 @@ export function noteOwnerMark(entity, mark) {
 }
 
 /**
- * The layer that answers the player, as it was stood on a foe (enemyEntity.js applyProgressionScaling): `health` its
- * share of the foe's `healthMult` and `blows` its share of its `damageScale`. The strength leaves it out.
+ * A layer that answers the player, as it was stood on a foe (enemyEntity.js applyProgressionScaling, and farFoeStats.js
+ * wearFarStats in a dungeon far from a city): `health` its share of the foe's `healthMult` and `blows` its share of
+ * its `damageScale`. The strength leaves it out.
  * @param {any} entity the foe's entity @param {{ health?: number, blows?: number }} share
  */
 export function notePlayerScale(entity, share) {
@@ -41,14 +42,23 @@ export function notePlayerScale(entity, share) {
 }
 
 /**
- * How many times its kind a foe's marks stand it: the square root of its health's multiplier times its blows', each
- * without the layer that answers the player and with a puppet's owner's marks. Never under 1, so a mark only ever
- * raises what a foe teaches.
+ * What a foe's marks multiply its kind's health and its blows by: each without the layer that answers the player, and
+ * with a puppet's owner's marks.
+ * @param {any} foe the foe's entity
+ * @returns {{ health: number, blows: number }}
+ */
+export const foeMarks = (foe) => ({
+  health: (multiplierOf(foe?.healthMult) * multiplierOf(foe?.ownerMarks?.health)) / multiplierOf(foe?.playerScale?.health),
+  blows: (multiplierOf(foe?.damageScale) * multiplierOf(foe?.ownerMarks?.blows)) / multiplierOf(foe?.playerScale?.blows),
+});
+
+/**
+ * How many times its kind a foe's marks stand it: the square root of its health's multiplier times its blows'. Never
+ * under 1, so a mark only ever raises what a foe teaches.
  * @param {any} foe the foe's entity
  * @returns {number}
  */
 export function foeMarkStrength(foe) {
-  const health = (multiplierOf(foe?.healthMult) * multiplierOf(foe?.ownerMarks?.health)) / multiplierOf(foe?.playerScale?.health);
-  const blows = (multiplierOf(foe?.damageScale) * multiplierOf(foe?.ownerMarks?.blows)) / multiplierOf(foe?.playerScale?.blows);
+  const { health, blows } = foeMarks(foe);
   return Math.max(1, Math.sqrt(health * blows));
 }

@@ -26,9 +26,12 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 armour points), `offHand`, `scale`, `mentor`,
 `stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
-(the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and
-ward), `staffBoss` and `revenant`. A spell's: `save` (the target's saving throw on its damage effects) and
-`spellScale` (the caster's scales and the target's stagger).
+(the foe's place, hero threat, elite and champion scales), `blowLimit` (the most one hit of a dungeon's foe takes,
+`Balance-Arc.md`), `oneHitGuard`, `boss` (a boss's resistance, curb and ward), `fewestHits` (the most one hit takes from
+a strong foe far from a city, `03-World/Far-Dungeons.md`), `staffBoss` and `revenant`.
+
+**A spell's steps** are `save` (the target's saving throw on its damage effects) and `spellScale` (the caster's scales
+and the target's stagger).
 
 **A player's guards.** The player's page applies its guards and claims each one, and the server allows a claim only
 as far as the record reaches (`seatGuards.js allow`). Each allowed guard is a step: `lootPowers`, `sigilSets`,
@@ -66,8 +69,8 @@ such blows in the outcome `felledFirst`. The foe took none of it, so the kill's 
 threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
 health and blows' scale on the average. It shows what players walk into, not only what they kill.
 
-**A kill** names the room, its place terms, the foe (kind, type, marks, level, most health, `damageScale`, place,
-hero threat), the seconds from its first blow to its death, the killer (id, name, level, Renown, most health), the
+**A kill** names the room, its place terms, the foe (kind, type, marks, level, most health, `damageScale`, its
+`fewestHits` where it has them, place, hero threat), the seconds from its first blow to its death, the killer (id, name, level, Renown, most health), the
 source that killed it, every seat that fought it, what it took by source and what it dealt by attack. `pays` is
 what the kill told the killer's home: its Renown with the party's bonus, before the home's caps, the Tribute's gold
 and whether it was a hunter's mark.

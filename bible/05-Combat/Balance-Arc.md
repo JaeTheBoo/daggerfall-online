@@ -56,6 +56,13 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
   the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
   it. A foe's harm at an ally or another foe takes the whole scale.
+- **A dungeon foe's hit has a limit** (`limitedBlow`, `src/combat/foeBlowLimit.js`). In any dungeon, one hit takes at
+  most 40% of the player's full health (`BLOW_LIMIT_SHARE`), from level 20 (`BLOW_LIMIT_FROM_LEVEL`). A mentor counts by
+  the level it fights at. A hit is a blow, a shot, a spell or one round of a spell; a spell of two harms is one hit. The
+  limit comes after the armour and every scale, and before the player's own guards. What answers a blow, such as
+  Thorns, still answers all of it. It holds for a dungeon's foes alone (`limitsBlowsAt`,
+  `src/systems/dungeon/dungeonFoeStand.js`): not for a building's, the wilds', the arena's, or those of the levels made
+  for a gate or a breach. The game server holds a seat's count to the same limit.
 - **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
@@ -130,7 +137,7 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
 and hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of
-the target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the armour points' cut, the limit on
+the target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the limit on a dungeon foe's hit, the armour points' cut, the limit on
 life steal (DFU's Vampiric Effect heals the whole of a blow), the share resistance past the saving throw takes off a
 spell, a foe's strength in what it teaches, offline elites, the
 curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
@@ -157,6 +164,8 @@ shaft's speed. DFU's foes never scale past their row.
 - `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
   words, in both cores, on the HUD and on the server's frame
 - `test/combat/foeHeavyHarm.test.js` - heavy harm: the share, both cores, the spell door and the game server's roll
+- `test/combat/foeblowlimit.test.js`, `test/scenes/farfoes_page.test.js`, `test/server/gameserver_farstats.test.js` - the
+  limit on a dungeon foe's hit: the rule and the spells, the page's own rolls, the server's count
 - `test/systems/lifesteal.test.js`, `test/server/gameserver_pools.test.js` - life steal's limit on the page and on the
   server's count
 - `test/systems/lineworth.test.js`, `test/combat/hitBeforeArmour.test.js` - what a line's points pay, and the hit before
