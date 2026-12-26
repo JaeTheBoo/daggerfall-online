@@ -1,0 +1,56 @@
+[
+  {
+    "name": "ARMOUR-STOPPED-the-whole-hit",
+    "file": "src/combat/hitBeforeArmour.js",
+    "old": "Math.round(landed * (times - 1))",
+    "new": "Math.round(landed * times)",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-STOPPED-the-crowd-unjoined",
+    "file": "src/ui/hitNumbers.js",
+    "old": "now - _armourShown.at <= ARMOUR_JOIN_MS ? _armourShown : null",
+    "new": "false ? _armourShown : null",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-STOPPED-another-player",
+    "file": "src/ui/hitNumbers.js",
+    "old": " || resolution.target.peer) return;",
+    "new": ") return;",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-STOPPED-the-frame-unsaid",
+    "file": "game-server/src/seatRolls.js",
+    "old": "return stopped > 0 ? { ar: Math.min(GS_HARM_ARMOUR_MAX, stopped) } : {};",
+    "new": "return {};",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-STOPPED-the-foe-unscaled",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "armourStopped(damage, harm.armourTimes ?? 1)",
+    "new": "armourStopped(harm.dmg, harm.armourTimes ?? 1)",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-STOPPED-the-court-silent",
+    "file": "src/scenes/gate/gateCourt.js",
+    "old": " showArmourStopped(told - dmg); }",
+    "new": " }",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  }
+]

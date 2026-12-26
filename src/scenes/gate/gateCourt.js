@@ -36,6 +36,7 @@ import { gateArchProfile } from '../../world/gate/gateModel.js';
 import { ONLINE_MINUTES_PER_MS, GATE_HEAL_ROWS_MAX, GATE_HEAL_WIRE_MAX } from '../../net/wire.js';   // WBX7: a soul trap's rounds on the shared world's clock; GATE-HEAL: the heal word's bounds
 import { spoilsLevel } from '../spoilsPool.js';   // AUDIT WBX S2: the spoils never rolled past the level the fight admitted
 import { spoilsNow } from '../../systems/spoilHome.js';
+import { showArmourStopped } from '../../ui/hitNumbers.js';
 import { bossBarModel, drawGateBossBar, BOSS_BAR_TEXT } from '../../ui/gate/gateBossBar.js';
 import { titleCardModel, drawGateTitleCard, TITLE_HOLD_MS } from '../../ui/gate/gateTitleCard.js';   // WB13e: the fight's beats, large
 import { marksCardModel, drawGateMarksCard } from '../../ui/gate/gateMarksView.js';   // WB9a: the night's marks over the screen as a fighter steps in
@@ -640,9 +641,10 @@ export function createGateCourt({
     if (watching()) return;   // COURT-WATCH: he strikes his fighters, never the court's watchers
     const e = player();
     if (!e || !so || !(e.health > 0)) return;
-    let dmg = strikeDamage(so.pct, e.maxHealth, so.base);
+    const told = strikeDamage(so.pct, e.maxHealth, so.base);
+    let dmg = told;
     if (so.saved) dmg = savedShare(dmg, save(e, so.el));
-    else if (so.el == null) dmg = breachBlow(e, dmg);
+    else if (so.el == null) { dmg = breachBlow(e, dmg); showArmourStopped(told - dmg); }
     if (dmg <= 0) { say(COURT_STRIKE_TEXT.resisted(so.name)); return; }
     strike(dmg, { fire: so.el === 'fire', el: so.el, name: so.name });
     if (so.el) { biteAt = now(); biteColor = color ?? attackColor(ATTACK_BY_ID[atk.a], P); }   // WB9d: an elemental blow flares the screen's rim in its colour (DFU's red flash is a blow's alone)

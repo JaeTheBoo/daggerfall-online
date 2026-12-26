@@ -1050,16 +1050,18 @@ function bonusRowOf(/** @type {any} */ row) {
 /** The word a `harm` frame carries for the player's Dodging (`dw`, read as GsHarm's `dodging`), by the word's name
  *  (combat/dodgeRoll.js dodgingWord): 1 a blow it dodged, 2 one that only grazed. */
 export const GS_HARM_DODGING = Object.freeze({ dodge: 1, graze: 2 });
+/** The most a `harm` frame's `ar` says: what the player's armour stopped for each 100 points that landed. */
+export const GS_HARM_ARMOUR_MAX = 100_000;
 /** Each `dw` code's word. */
 const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, dodging?: string }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
- * miss), `far` (it did not reach), `mh` (each monster hit that set off its rider), `pt` (its blade's poison, or null)
- * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's. A
- * spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and `bh`
- * (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
+ * miss) and `armourTimes` its size before armour, `far` (it did not reach), `mh` (each monster hit that set off its
+ * rider), `pt` (its blade's poison) and `bp` (the body part, or -1). A shaft has `arrow`, and `ra` when it is the
+ * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and
+ * `bh` (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
 export function readGsHarm(/** @type {any} */ frame) {
@@ -1083,7 +1085,9 @@ export function readGsHarm(/** @type {any} */ frame) {
   if (!said) return null;
   if (frame.dw != null && !DODGING_BY_CODE.has(frame.dw)) return null;
   const dodging = frame.dw != null ? { dodging: DODGING_BY_CODE.get(frame.dw) } : {};
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging };
+  if (frame.ar != null && !(count(frame.ar) && frame.ar >= 1 && frame.ar <= GS_HARM_ARMOUR_MAX)) return null;
+  const armour = frame.ar != null ? { armourTimes: 1 + frame.ar / 100 } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour };
 }
 
 /** A list of what lingers as a frame carries it: `[code, rounds]`, each code once. */

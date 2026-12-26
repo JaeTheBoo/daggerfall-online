@@ -10,7 +10,9 @@ import { newMods } from '../../../src/systems/entityMods.js';
 import { createGateCourt } from '../../../src/scenes/gate/gateCourt.js';
 import { GATE_STATE_EMPTY } from '../../../src/net/gate/gateLink.js';
 import { courtToDungeon } from '../../../src/world/gate/gateArena.js';
+import { mountHitNumbers, unmountHitNumbers } from '../../../src/ui/hitNumbers.js';
 import { playerBody, inSuit, LEATHER, DAEDRIC } from '../../armouredBody.mjs';
+import { hitNumberDocument } from '../../hitNumberDocument.mjs';
 
 const wearing = (material) => inSuit(playerBody(50), material);
 
@@ -59,6 +61,20 @@ function wardenTakes(key, me, saved = 100) {
   court.frame();
   return struck[0];
 }
+
+test('the screen says what my armour stopped of the Warden\'s plain blow, and nothing of an element', () => {
+  const dom = hitNumberDocument();
+  try {
+    mountHitNumbers();
+    wardenTakes('nova', wearing(DAEDRIC), 50);
+    assert.deepEqual(dom.words(), []);
+    const landed = wardenTakes('slam', wearing(DAEDRIC));
+    assert.deepEqual(dom.words(), [['hitnum hitnum-armour', `Armor stopped ${strikeDamage(ATTACKS.slam.pct, 1000, ATTACKS.slam.base) - landed}`]]);
+  } finally {
+    unmountHitNumbers();
+    delete globalThis.document;
+  }
+});
 
 test('the Warden\'s plain blows meet my armour; his elements meet my saving throw alone, and Dagon\'s Wrath nothing', () => {
   const bare = wardenTakes('slam', playerBody(50));

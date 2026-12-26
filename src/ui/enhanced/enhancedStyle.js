@@ -5024,6 +5024,9 @@ ${paceControlsCss('tview')}
   text-transform: uppercase; }
 .hitnum-dodge { color: #cfe8ff; text-shadow: 2px 2px 0 rgba(0,20,40,0.95), 0 0 10px rgba(170,215,255,0.5); }
 .hitnum-graze { color: #d8ccaa; text-shadow: 2px 2px 0 rgba(40,30,0,0.9); }
+/* what my armour stopped of the blows on me, in steel, under the word my Dodging earned */
+.hitnum-armour { top: 57%; font-size: calc(16px * var(--hud-scale, 1)); font-weight: 600; white-space: nowrap; color: #b7c4d1;
+  text-shadow: 2px 2px 0 rgba(10,16,24,0.95); }
 @keyframes hitnum-rise {
   0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.9); }
   12%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), 0) scale(1); }

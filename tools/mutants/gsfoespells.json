@@ -353,8 +353,8 @@
   {
     "name": "GSFS-wire-the-word-dropped",
     "file": "src/net/gsWire.js",
-    "old": "...spell, ...word, ...said, ...dodging };",
-    "new": "...spell, ...word, ...dodging };",
+    "old": "...spell, ...word, ...said, ...dodging, ...armour };",
+    "new": "...spell, ...word, ...dodging, ...armour };",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
