@@ -9385,6 +9385,7 @@ shop.who.out,"Влезте от профила си, за да купувате.
 shop.who.reading,"Четене на акаунта ви..."
 shop.who.unread,"Магазинът не можа да се прочете. Отворете го отново, когато сте онлайн."
 shop.yourName,"Вашето име"
+skill.criticalGear,"Екипировката над +{whole} се брои на четвърт: +{points} важи като +{counts}."
 skillswap.done,"{inn} вече е едно от вашите {group} умения вместо {out}."
 skillswap.refuse.career,"Нямате клас, който да промените."
 skillswap.refuse.gold,"Смяната на умение на класа струва {gold, number} злато. Имате {have, number}."

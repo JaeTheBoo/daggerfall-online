@@ -1226,7 +1226,7 @@ export function setRound(entity) {
 
 // ── registered at import ───────────────────────────────────────────
 export const SIGIL_SETS_POWER = 'sigilSets';
-registerEntityFold(SIGIL_SETS_POWER, setFold);
+registerEntityFold(SIGIL_SETS_POWER, setFold, { gear: true });
 registerWeaponBlowMod(SIGIL_SETS_POWER, setBlow);
 registerPlayerStruckListener(SIGIL_SETS_POWER, setStruck);
 registerPlayerStrikeListener(SIGIL_SETS_POWER, setStrike); // AUDIT SET M2

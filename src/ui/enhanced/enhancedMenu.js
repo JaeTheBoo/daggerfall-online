@@ -5598,6 +5598,8 @@ function statsSkills(detail, m) {
       r.append(top, skillMeter(m.skillBase ? m.skillBase(id) : m.skill(id), mastered));   // SOFTCAP7: the bars climb the TRAINED value
       const tick = m.progress ? skillTickText(m.progress(id, ownMinutes())) : '';   // SKILL-TICK; AUDIT SUGGESTIONS-1019 L3-1: on the character's own clock (systems/worldTick.js), the gate's
       if (tick) r.append(el('div', 'px-skilltick', tick));
+      const gearNote = m.skillGearNote?.(id);
+      if (gearNote) r.append(el('div', 'px-skilltick', gearNote));
       grid.append(r);
     }
     detail.append(grid);

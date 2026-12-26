@@ -1011,7 +1011,7 @@ registerRollerLevel(() => {
   const me = playerDoor()?.player?.();
   return me ? lootGateLevel(me) : null;
 }); // LOOT-GATE: the live player's level holds the top tiers back - none before a host publish; MENTOR2: the real one while mentoringes its door, so a bare roll (a test, a tool) rolls at its source alone
-registerEntityFold(LOOT_POWERS, wardrobeFold); // LOOT15
+registerEntityFold(LOOT_POWERS, wardrobeFold, { gear: true }); // LOOT15
 registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and the Vigil recover at a Redoubt in a breach
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
