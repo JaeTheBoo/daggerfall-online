@@ -264,13 +264,6 @@ export const THUNDERLOCK_NUM_FRAMES = Object.freeze({
   StrikeUp: TL_N,
 });
 
-// FPSWeapon.cs:71 verbatim: the unarmed strike-to-the-LEFT plays its
-// own eight-tick frame list - up and back down again - instead of the
-// generic 5-frame increment. FPSWeapon.AnimateWeapon:500-511 takes
-// this arm FIRST, for WeaponTypes.Melee and Werecreature only, and
-// cannot end before the eighth tick.
-export const LEFT_UNARMED_ANIMS = Object.freeze([0, 1, 2, 3, 4, 2, 1, 0]);
-
 /** WeaponManager.cs:343 - Random.Range((int)UpRight, (int)DownRight + 1)
  *  over MouseDirections {None, UpLeft, Up, UpRight, Left, Right,
  *  DownLeft, Down, DownRight}: indices 3..8. The swing-mode click's draw (combat/playerWeapon.js, which re-exports
@@ -303,11 +296,10 @@ export function canChangeState(isBow, currentState, nextState) {
 // The frame engine, distilled from FPSWeapon.AnimateWeapon +
 // WeaponManager's bow block. step(machine, dt) advances ticks;
 // events collect hit/sound/loose moments for the caller.
-/** `isUnarmed` = the FPSWeapon.AnimateWeapon gate WeaponType ==
- *  Melee || Werecreature. It is the PLAYER's screen weapon only, and
- *  the caller must re-read it every step - a sheathed sword flips the
- *  rig between armed and bare-handed while the machine lives on. */
-export function createWeaponMachine(isBow, isUnarmed = false) {
+/** A weapon machine at rest. Every melee strike takes the five frames of MELEE_NUM_FRAMES, a bare hand's to the left
+ *  too: a departure from FPSWeapon.AnimateWeapon (FPSWeapon.cs:71, :500-511), whose fists and claws play that one
+ *  strike over eight frames, so it came 60% slower than any other for the same blow. */
+export function createWeaponMachine(isBow) {
   // `ranged` and `frames` are the port's own two fields (the Dwarven
   // Thunderlock): a weapon that pays the bow's cooldown without
   // drawing like one, and one whose cycle is not five frames. Both
@@ -319,7 +311,6 @@ export function createWeaponMachine(isBow, isUnarmed = false) {
   // sets them has always done.
   return {
     isBow,
-    isUnarmed,
     ranged: isBow,
     frames: null,
     tick: null,
@@ -332,8 +323,6 @@ export function createWeaponMachine(isBow, isUnarmed = false) {
     cooldownUntil: 0,
     now: 0,
     bowIdleDrawn: false,
-    animIndex: 0,
-    damageDone: false,
     hold: 0,
   };
 }
@@ -348,8 +337,6 @@ export function machineAttack(m, strikeState) {
     m.ticks = 0;
   }
   m.acc = 0;
-  m.animIndex = 0;
-  m.damageDone = false; // leftUnarmedAnimIndex / isDamageFinished
   m.hold = 0; // TWO-HANDS (AUDIT 2): ticks held at the swing's end - set by its caller for an off-hand blow, else none
   return true;
 }
@@ -371,8 +358,6 @@ export function machineCut(m) {
   m.ticks = 0;
   m.acc = 0;
   m.hold = 0; // AUDIT TECH-FEEDBACK F1: a bow rests drawn (ARROW2)
-  m.animIndex = 0;
-  m.damageDone = false;
   m.cooldownUntil = m.now;
   return was;
 }
@@ -408,9 +393,8 @@ export function machineCancelBowDraw(m, liveSpeed = 50) {
  *
  * The machine steps ONCE per frame and drops the remainder (ARROW2, machineStep below), so a tick lasts the whole
  * frames it takes to cover it: given the frame's `dt`, a step is ceil(tick / dt) frames. Without one, the nominal tick.
- * The unarmed strike to the left is FPSWeapon's eight-tick list, its hit the first visit to frame 2. Null for Idle and
- * for a ranged machine - the bow's hit waits for the arm's own "shoot release" (MW-D42), and its arm keeps the record's
- * pace.
+ * Null for Idle and for a ranged machine - the bow's hit waits for the arm's own "shoot release" (MW-D42), and its arm
+ * keeps the record's pace.
  * @returns {{ seconds: number, hitAt: number, step: number } | null}
  */
 export function blowSchedule(m, liveSpeed, animCtx = null, dt = 0) {
@@ -418,13 +402,6 @@ export function blowSchedule(m, liveSpeed, animCtx = null, dt = 0) {
   const tick = m.tick ?? getMeleeWeaponAnimTime(liveSpeed, animCtx);
   if (!(tick > 0) || !Number.isFinite(tick)) return null;
   const step = dt > 0 ? Math.max(1, Math.ceil(tick / dt - 1e-9)) * dt : tick;
-  if (m.isUnarmed && m.state === 'StrikeLeft') {
-    return {
-      seconds: LEFT_UNARMED_ANIMS.length * step,
-      hitAt: (LEFT_UNARMED_ANIMS.indexOf(HIT_FRAME_MELEE) + 1) * step,
-      step,
-    };
-  }
   // TWO-HANDS (AUDIT): timed from the frame the strike stands on - 0 for every strike DFU begins, 1 for a pair's flurry
   // (handsLaw.js DUAL.FLURRY_FROM_FRAME: the blow thrown from the raised hand) - and (AUDIT 2) to the end of the ticks
   // held after its last frame (an off-hand blow's burden), the hit before them
@@ -459,11 +436,9 @@ export function shotSchedule(m, dt = 0) {
   return { seconds: (frames - at) * step, hitAt: (hitFrame - at) * step, step };
 }
 
-/** TWO-HANDS (AUDIT 2): the ticks a melee strike just begun takes from the frame it stands on to its end - FPSWeapon's
- *  eight-tick list for the unarmed strike to the left, else its frames past the one it stands on - before any held at
- *  its end (`m.hold`, machineStep). What an off-hand blow's burden is reckoned on (combat/twoHands/handsLaw.js offHandHold). */
+/** TWO-HANDS (AUDIT 2): the ticks a melee strike just begun takes from the frame it stands on to its end, before any
+ *  held there (`m.hold`, machineStep). What an off-hand blow's burden is reckoned on (combat/twoHands/handsLaw.js offHandHold). */
 export function strikeTicks(m) {
-  if (m.isUnarmed && m.state === 'StrikeLeft') return LEFT_UNARMED_ANIMS.length;
   const frames = (m.frames ?? MELEE_NUM_FRAMES)[m.state] ?? 5;
   return Math.max(0, frames - Math.max(0, m.frame | 0));
 }
@@ -528,27 +503,7 @@ export function machineStep(m, dt, liveSpeed, animCtx = null) {
     // The port's own gun (`m.tick`, FIELD-GUN7's lab clock) is no
     // FPSWeapon and keeps its clock.
     m.acc = m.tick == null ? 0 : m.acc - tick;
-    if (m.isUnarmed && m.state === 'StrikeLeft') {
-      // FPSWeapon.AnimateWeapon's FIRST arm: the frame comes from
-      // leftUnarmedAnims, never from an increment, and the swing ends
-      // only when the index runs off the end. The damageDone latch is
-      // WeaponManager.cs:381's isDamageFinished - without it the
-      // list's SECOND visit to frame 2 would fire a hit DFU never fires.
-      m.frame = LEFT_UNARMED_ANIMS[m.animIndex++];
-      if (m.frame === HIT_FRAME_MELEE && !m.damageDone) {
-        events.push('hit');
-        m.damageDone = true;
-      }
-      if (m.animIndex >= LEFT_UNARMED_ANIMS.length) {
-        m.state = 'Idle';
-        m.frame = 0;
-        m.ticks = 0;
-        m.animIndex = 0;
-        m.damageDone = false;
-        events.push('done');
-        break;
-      }
-    } else if (m.isBow && m.state === 'StrikeUp') {
+    if (m.isBow && m.state === 'StrikeUp') {
       if (m.frame < frames - 1) m.frame++; // draw to the hold frame, then hold
       m.ticks++; // held-time keeps counting (GetAnimTime)
       if (m.ticks * tick > MAX_BOW_HELD_DRAWN_SECONDS) {

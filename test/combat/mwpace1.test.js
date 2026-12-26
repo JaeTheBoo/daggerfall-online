@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   createWeaponMachine, machineAttack, machineStep, blowSchedule, getMeleeWeaponAnimTime, HIT_FRAME_MELEE,
-  MELEE_NUM_FRAMES, LEFT_UNARMED_ANIMS, shotSchedule, BOW_DRAWN_HOLD_FRAME,
+  MELEE_NUM_FRAMES, shotSchedule, BOW_DRAWN_HOLD_FRAME,
 } from '../../src/characters/weaponStates.js';
 import { createFpArm, fpSkeletonPath, FP_CLIP_PATH, UPPER_BODY, blowRate, BLOW_RATE_MAX, BLOW_RATE_MIN } from '../../src/combat/fpArm.js';
 import { MW_WEAPON_TYPE } from '../../src/formats/morrowind/mwFirstPerson.js';
@@ -33,8 +33,8 @@ const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a}
 // --- the machine's own clock ----------------------------------------------------------------------------------------
 
 /** Run a fresh machine through one strike at a fixed frame time and read when its hit and its done fire. */
-function machineTimes({ unarmed = false, strike, speed, dt }) {
-  const m = createWeaponMachine(false, unarmed);
+function machineTimes({ strike, speed, dt }) {
+  const m = createWeaponMachine(false);
   machineAttack(m, strike);
   const schedule = blowSchedule(m, speed, null, dt);
   let t = 0; let hit = null; let done = null;
@@ -47,19 +47,18 @@ function machineTimes({ unarmed = false, strike, speed, dt }) {
   return { schedule, hit, done };
 }
 
-test('MW-PACE1: blowSchedule IS the machine\'s clock - its hit and its done, at every Speed and frame time, the unarmed strike to the left its own eight ticks', () => {
+test('MW-PACE1: blowSchedule IS the machine\'s clock - its hit and its done, at every Speed and frame time', () => {
   const cases = [
     { strike: 'StrikeDown', speed: 50, dt: 1 / 60 },
     { strike: 'StrikeRight', speed: 100, dt: 1 / 60 },
     { strike: 'StrikeUp', speed: 0, dt: 1 / 30 },
     { strike: 'StrikeDownLeft', speed: 75, dt: 1 / 144 },
-    { strike: 'StrikeLeft', speed: 80, dt: 1 / 144, unarmed: true },
-    { strike: 'StrikeLeft', speed: 30, dt: 0.05, unarmed: true },
-    { strike: 'StrikeRight', speed: 100, dt: 1 / 60, unarmed: true },
+    { strike: 'StrikeLeft', speed: 80, dt: 1 / 144 },
+    { strike: 'StrikeLeft', speed: 30, dt: 0.05 },
   ];
   for (const c of cases) {
     const { schedule, hit, done } = machineTimes(c);
-    const tag = `${c.unarmed ? 'unarmed ' : ''}${c.strike} at Speed ${c.speed}, dt ${c.dt.toFixed(4)}`;
+    const tag = `${c.strike} at Speed ${c.speed}, dt ${c.dt.toFixed(4)}`;
     near(schedule.hitAt, hit, 1e-9, `${tag} - the hit`);
     near(schedule.seconds, done, 1e-9, `${tag} - the done`);
   }
@@ -68,9 +67,6 @@ test('MW-PACE1: blowSchedule IS the machine\'s clock - its hit and its done, at 
   machineAttack(m, 'StrikeDown');
   const tick = getMeleeWeaponAnimTime(50);
   assert.deepEqual(blowSchedule(m, 50), { seconds: MELEE_NUM_FRAMES.StrikeDown * tick, hitAt: HIT_FRAME_MELEE * tick, step: tick });
-  const u = createWeaponMachine(false, true);
-  machineAttack(u, 'StrikeLeft');
-  assert.deepEqual(blowSchedule(u, 50), { seconds: LEFT_UNARMED_ANIMS.length * tick, hitAt: 3 * tick, step: tick }, 'the hit is the list\'s first visit to frame 2 - its third tick');
 });
 
 test('MW-PACE1: no schedule for a machine at rest or a ranged one - the bow\'s hit waits for the arm (MW-D42)', () => {

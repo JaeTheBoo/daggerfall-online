@@ -72,6 +72,7 @@ every fight.
 - A short blade's blow lands again in smaller follow-up hits, more of them the smaller the blade (the owner).
 - A bow's quick shot loses damage, and the game shows the pace at the crosshair and on the Stats page (the owner).
 - A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
+- A melee strike takes the same time whichever way it goes, with a weapon, bare hands or a werewolf's claws (the owner).
 - The Morrowind arm's blows scale with attack speed (Mac).
 - A backstab always lands its whole bonus, never by chance. The bonus is the bigger of the skill's flat damage and 1.5
   times the blow's roll, so the skill keeps its worth on the heaviest weapons (the owner).
@@ -82,10 +83,12 @@ every fight.
 
 The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `WeaponManager.cs` and `FPSWeapon.cs`.
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
-at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
-chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; a
-bow's quick shot and its pace mark; a player's Dodging, its own roll after the clamp (`Balance-Arc.md`); online combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView`
-tests a body's centre, which stands far over the eye on a tall boss and off the screen beside a short one).
+at Speed 100 as at 50); the bare hand's and the claws' strike to the left (`FPSWeapon.cs` plays it over eight frames,
+the port over five as every other strike); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage`
+make the skill a chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and
+martial paths; a bow's quick shot and its pace mark; a player's Dodging, its own roll after the clamp
+(`Balance-Arc.md`); online combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView` tests a body's
+centre, which stands far over the eye on a tall boss and off the screen beside a short one).
 
 ## Pages
 
