@@ -6,7 +6,7 @@
 // Not a DFU member.
 import { EXPANSION_FOES, farShareAt } from './farFoes.js';
 import { MOBILE_TYPES } from './mobile/mobileTypes.js';
-import { isTwoHandedMelee } from './equipTable.js';
+import { swungTwoHanded } from './equipTable.js';
 import { FAR_GRADE_MAX } from '../systems/dungeon/farDungeon.js';
 import { foeMarks, notePlayerScale } from '../systems/foeStrength.js';
 import { isChampionFoe, isEliteFoe } from '../systems/eliteFoes.js';
@@ -145,7 +145,7 @@ export function wearFarStats(entity, type, grade, level) {
 export function hitTaken(entity, damage, { kind = 'melee', weapon = null, whole = false, blow = true } = {}) {
   const fewest = entity?.fewestHits;
   if (!(fewest > 1) || whole || !blow) return damage;
-  const slow = kind === 'arrow' || (kind === 'melee' && isTwoHandedMelee(weapon));
+  const slow = kind === 'arrow' || (kind === 'melee' && swungTwoHanded(weapon));
   const share = Math.min(1, (slow ? SLOW_WEAPON_HITS : 1) / fewest);
   return Math.min(damage, Math.max(1, Math.ceil(entity.maxHealth * share)));
 }

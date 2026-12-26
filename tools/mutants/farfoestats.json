@@ -132,7 +132,7 @@
   {
     "name": "FT-a-two-hander-counts-once",
     "file": "src/characters/farFoeStats.js",
-    "old": "kind === 'arrow' || (kind === 'melee' && isTwoHandedMelee(weapon))",
+    "old": "kind === 'arrow' || (kind === 'melee' && swungTwoHanded(weapon))",
     "new": "kind === 'arrow'",
     "tests": [
       "test/characters/farfoestats.test.js"
@@ -141,8 +141,8 @@
   {
     "name": "FT-a-spell-counts-as-its-weapon",
     "file": "src/characters/farFoeStats.js",
-    "old": "(kind === 'melee' && isTwoHandedMelee(weapon))",
-    "new": "isTwoHandedMelee(weapon)",
+    "old": "(kind === 'melee' && swungTwoHanded(weapon))",
+    "new": "swungTwoHanded(weapon)",
     "tests": [
       "test/characters/farfoestats.test.js"
     ]

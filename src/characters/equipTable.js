@@ -77,7 +77,7 @@ export function getItemHands(item, { bowLeftHand = getBool('Enhancements', 'BowL
 }
 
 /** Whether `item` is a weapon both hands swing: a bow, which both hands draw, is not. */
-export const isTwoHandedMelee = (item) =>
+export const swungTwoHanded = (item) =>
   !!item && !BOW_HAND_TEMPLATES.includes(item.templateIndex) && getItemHands(item) === ITEM_HANDS.Both;
 
 export function createEquipTable() {

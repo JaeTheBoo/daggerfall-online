@@ -62,7 +62,7 @@ import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAN
 import { weaponSkillUsed } from '../characters/weapons.js';
 import { skillsLevel } from '../characters/enemy/enemyEntity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../systems/equip.js';
-import { isTwoHandedMelee } from '../characters/equipTable.js';
+import { swungTwoHanded } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
@@ -188,7 +188,7 @@ function swingContext(entity, held, core) {
   const prof = core.overhaul ? pcaaoProficiencyModifiers(entity, weapon) : proficiencyModifiers(entity, weapon);
   const racial = core.overhaul ? pcaaoRacialModifiers(entity, weapon, entity) : racialModifiers(entity, weapon);
   const isBow = !!weapon && skillId === SKILLS.Archery;
-  const twoHanded = isTwoHandedMelee(weapon);
+  const twoHanded = swungTwoHanded(weapon);
   return {
     entity,
     weapon,
