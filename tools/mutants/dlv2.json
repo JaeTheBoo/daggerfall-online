@@ -20,8 +20,8 @@
   {
     "name": "DLV2-facing-away",
     "file": "src/scenes/delve/delveHold.js",
-    "old": "        f = await host.spawn(type, at, { yawRad: Math.atan2(site.x - pos[0], site.z - pos[2]), ...opts });",
-    "new": "        f = await host.spawn(type, at, { yawRad: Math.atan2(pos[0] - site.x, pos[2] - site.z), ...opts });",
+    "old": "          yawRad: Math.atan2(site.x - pos[0], site.z - pos[2]),",
+    "new": "          yawRad: Math.atan2(pos[0] - site.x, pos[2] - site.z),",
     "tests": [
       "test/scenes/delve/dlv2_host.test.js"
     ]
@@ -560,8 +560,8 @@
   {
     "name": "DLV2-the-table-without-the-place",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "    pick: () =>\n      chooseRandomEnemy({ ...place, dungeonType: location?.mapTableData?.dungeonType, playerLevel: lv(), local: true }),",
-    "new": "    pick: () => chooseRandomEnemy({ dungeonType: location?.mapTableData?.dungeonType, playerLevel: lv(), local: true }),",
+    "old": "pick: () => chooseRandomEnemy({ ...place, dungeonType, playerLevel: lv(), local: true }),",
+    "new": "pick: () => chooseRandomEnemy({ dungeonType, playerLevel: lv(), local: true }),",
     "tests": [
       "test/scenes/delve/dlv2_host.test.js"
     ]

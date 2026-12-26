@@ -267,6 +267,18 @@ export const WILD_HALL_FOES = Object.freeze({
 const HIGH = new Set(Object.values(WILD_HALL_FOES).flat());
 /** Is this monster one of the high tiers a hall keeps as it is? (A human class always.) */
 export const wildHallKeeps = (mobileType) => isClassEnemyId(mobileType) || HIGH.has(mobileType);
+/**
+ * What a hall of tier `ring` lets stand beside a foe of its own: its ring's monsters, the water's and the human classes.
+ * Null outside a hall, where any creature may stand.
+ * @param {number | null | undefined} ring
+ * @returns {((mobileType: number) => boolean) | null}
+ */
+export function wildHallAllows(ring) {
+  if (!ring || !(ring > 0)) return null;
+  const pool = WILD_HALL_FOES[Math.min(WILD_RINGS, ring | 0 || 1)];
+  return (mobileType) =>
+    isClassEnemyId(mobileType) || pool.includes(mobileType) || WILD_HALL_FOES.water.includes(mobileType);
+}
 const mix = (a, b) => {
   let h = (a ^ Math.imul(b + 0x7f4a7c15, 0x9e3779b1)) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;

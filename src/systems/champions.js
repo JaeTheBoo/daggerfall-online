@@ -103,14 +103,15 @@ function mix(...ns) {
   return h >>> 0;
 }
 /** THE DUNGEON'S CHAMPIONS: every layout record a hash of the location and its place in the list says - its trait
- *  index on the record (`champion`), the rest untouched. A quest's foe is never in the layout. Answers how many. */
-export function markDungeonChampions(records, locationKey) {
+ *  index on the record (`champion`), the rest untouched. A quest's foe is never in the layout. `perMille` how many of a
+ *  thousand stand as one: a dungeon far from a city has more (characters/farFoes.js). Answers how many. */
+export function markDungeonChampions(records, locationKey, perMille = CHAMPION_PER_MILLE) {
   if (!lootRarityOn() || !Array.isArray(records)) return 0;
   let n = 0;
   records.forEach((e, i) => {
     if (!e || e.allied || e.champion != null) return;
     const h = mix(locationKey, i, 0x10071);
-    if (h % 1000 < CHAMPION_PER_MILLE) {
+    if (h % 1000 < perMille) {
       e.champion = (h >>> 10) % CHAMPION_TRAITS.length;
       n++;
     }

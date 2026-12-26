@@ -13,6 +13,7 @@ import { gsDungeonRoom, gsRunsLayout, gsWholeRoom } from '../../server/src/gsDun
 import { roomKeyFor } from '../../src/net/online.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
+import { stoodAsPage } from './pageLayout.mjs';
 import { markDungeonChampions } from '../../src/systems/champions.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
 import { SPAWNER_ARMS, RESTING_DISTANCE } from '../../src/systems/encounters.js';
@@ -35,7 +36,7 @@ const recordsOf = (level, location = level.location) => collectDungeonEnemies(
   level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
   { ...dungeonPlace(location), dungeonType: location.mapTableData.dungeonType, playerLevel: 10, alternate: false });
 /** The page's own list over a built level: the hall's population over the layout's records. */
-const pageList = (level, location = level.location) => undercroftFoes(undercroftPopulation(level.dungeon.blocks), recordsOf(level, location));
+const pageList = (level, location = level.location) => stoodAsPage(undercroftFoes(undercroftPopulation(level.dungeon.blocks), recordsOf(level, location)), location, 10);
 const placeOf = (e) => [e.x, e.y, e.z, e.mobileType, e.reaction, e.arenaChained ?? null];
 const seatAt = (pos, rid = 'seat0001') => ({ rid, account: `acct-${rid}`, level: 5, sheet: null, shadow: { anchored: true, motor: { pos: [...pos], height: 1.8 } } });
 

@@ -42,7 +42,9 @@ async function layoutAt(level) {
   const location = past ? pastBay(built.location) : built.location;
   const place = dungeonPlace(location);
   const layout = built.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
-  const enemies = collectDungeonEnemies(layout, { ...place, dungeonType: location.mapTableData.dungeonType, playerLevel: level, alternate: false });
+  const { stoodAsPage } = await import('./pageLayout.mjs');
+  const laid = collectDungeonEnemies(layout, { ...place, dungeonType: location.mapTableData.dungeonType, playerLevel: level, alternate: false });
+  const enemies = stoodAsPage(laid, location, level);
   return { built, location, place, enemies };
 }
 
@@ -100,15 +102,18 @@ async function client() {
   const { roomContainerName } = await import('../../src/systems/roomLoot.js');
   const { pageLootGround } = await import('../../src/scenes/dungeonIdentity.js');
   const { adoptGsMarks } = await import('../../src/scenes/gsFoeMarks.js');
+  const { farTermsAsPage } = await import('./pageLayout.mjs');
+  const { dungeonFarGrade } = await import('../../src/systems/dungeon/farDungeon.js');
   const said = JSON.parse(readFileSync(0, 'utf8'));
   // The dungeon host's build at its own level: its layout's records, their champions and elites, and its piles.
   const { built, location, place, enemies } = await layoutAt(CLIENT_LEVEL);
-  markDungeonChampions(enemies, place.locationId);
-  pickDungeonElites(enemies, place.locationId, { elite: !!location.elite, count: null, classLevel: Infinity });
+  const far = farTermsAsPage(location, CLIENT_LEVEL);
+  markDungeonChampions(enemies, place.locationId, far.championPerMille);
+  pickDungeonElites(enemies, place.locationId, { elite: !!location.elite, count: null, classLevel: Infinity, extra: far.elites });
   const piles = lootPileMarkers(built.dungeon.blocks).map(({ pos, marker, isFixed, stopKey }) => ({ pos, record: marker.record, items: [], isFixed, batch: null, ...(stopKey ? { stopKey } : {}) }));
   // The place the room's base rolls in, as createRoomLoot hands it over the host's own wrappers.
-  const own = lootPlace({ location, superTier: false, wild: false, ring: 0, deepCleared: new Set() });
-  const roll = { location, wild: false, ring: 0, deepCleared: new Set(), rollPile: (terms) => rollPileLoot(own, terms), lootOptions: (record) => eliteLootOptions(record, own), ...pageLootGround(location) };
+  const own = lootPlace({ location, superTier: false, wild: false, ring: 0, farGrade: dungeonFarGrade(location), deepCleared: new Set() });
+  const roll = { location, wild: false, ring: 0, deepCleared: new Set(), rollPile: (terms) => rollPileLoot(own, terms), lootOptions: (record, level) => eliteLootOptions(record, own, level), ...pageLootGround(location) };
   /** A body's base as this client rolls it: its record (`src`) stood as the stream's species, under the server's judging. */
   const bodyOf = async (src, t, name, terms) => {
     const entity = makeEnemyEntity(t, ENEMY_BASICS[t], await loadEnemyCareer(t, fetchBytes), CLIENT_LEVEL, Math.random);

@@ -39,6 +39,7 @@ import { benchLocation, labFoot, labStand, mountLabPanel } from './delve/delveBe
 import { loadModWorldData } from './modWorldData.js';   // RR3b
 import { DFPalette } from '../formats/dfPalette.js';
 import { MapsFile } from '../formats/mapsFile.js';
+import { setCityMaps } from '../world/cityDistance.js';
 import { DUNGEON_AMBIENT, DUNGEON_LIGHT_COLOR, DUNGEON_LIGHT_BLOCK_RANGE } from '../world/dungeon/dungeonLights.js';   // A10: the block-range cut
 import { syncLightingLane, lanternColor, dungeonAmbient, dungeonTrilight, dungeonFog } from '../render/enhancedLighting.js';   // EL1; EL4: the dark; AUDIT-EL F6: the fog with it
 import { INTERIOR_LIGHT_DIR } from '../world/interior/interiorLights.js';
@@ -128,6 +129,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
   arch.load(archBytes);
   const maps = new MapsFile();
   maps.load(mapsBytes, climateBytes, politicBytes);
+  setCityMaps(maps);
 
   const bench = benchLocation(params, maps, undefined, blocks);   // DELVE II (DLV5): a spawned dungeon (`?spawn=`) or the lab's block (`?dungeon=lab`)
   const dfLocation = bench?.location ?? maps.getLocationByName(regionName, dungeonName);

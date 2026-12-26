@@ -492,19 +492,23 @@ export function staticDoorName(
     inTown = false,
     tier = null,
     size = null,
+    far = null,
+    skulls = 0,
   } = {},
 ) {
   // ELITE: the mouth of an elite spawned dungeon says so, in the plaque's title, with the way in beneath.
   // TIER1 (Super-Dungeons.md section 12): and every dungeon's mouth says its TIER the same way where the host names one -
   // online, where the tiers differ (systems/dungeon/dungeonTier.js) - Regular, Elite or Super, and beneath the way in, the
-  // size the room builds it at (SD-ONLINE's Small, Medium or Large). Offline the host names none and the mouth keeps the
-  // mod's own "To <name>". The `Elite ` a spawn's name carries is the title's now, not the way in's.
+  // size the room builds it at (SD-ONLINE's Small, Medium or Large) and how far from a city it stands, which the plaque
+  // marks with that word's skulls (ui/dungeonSkulls.js). Offline the host
+  // names none and the mouth keeps the mod's own "To <name>". The `Elite ` a spawn's name carries is the title's now.
   if (kind === 'dungeonEntrance' && Object.hasOwn(DUNGEON_TIER_TEXT, tier ?? '')) {
     const name = String(locationName ?? '').replace(/^Elite /, '');
     const subs = [];
     if (name) subs.push(`To ${tier === 'super' ? name.replace(/^The /, 'the ') : name}`); // AUDIT SD II (L6 F20): "To the Brass Hollow"
-    if (size) subs.push(String(size));
-    return { title: DUNGEON_TIER_TEXT[tier], subs };
+    if (size) subs.push(size);
+    if (far) subs.push(far);
+    return { title: DUNGEON_TIER_TEXT[tier], subs, ...(skulls ? { skulls } : {}) };
   }
   if (kind === 'buildingExit' || kind === 'dungeonEntrance') {
     return locationName ? { title: `To\n${locationName}` } : null;

@@ -1284,6 +1284,10 @@ test('MAP1 window: the selection - a click within 16 paper px of an inked mark s
     // asked of the sheet's return rather than read off the chrome
     assert.deepEqual(win._hoverLabel(nx, ny),
       { label: 'Daggerfall : Wayrest', cursor: 'pointer' }, 'the summary\'s region 17, then the name');
+    win.deps.tierAt = () => ({ tier: 'regular', text: 'Regular Dungeon', size: 'Large', far: 'Remote', skulls: 2 });
+    assert.deepEqual(win._hoverLabel(nx, ny),
+      { label: 'Daggerfall : Wayrest (Regular Dungeon, Large, Remote)', cursor: 'pointer', skulls: 2 }, 'a far dungeon says its distance, and its skulls for the window to draw');
+    win.deps.tierAt = null;
     assert.deepEqual(win._hoverLabel(...toPaper(win._view, 1.5, 1.5)),
       { label: 'Alik\'r Desert', cursor: '' }, 'the politic read, region 0');
     win.dispose();

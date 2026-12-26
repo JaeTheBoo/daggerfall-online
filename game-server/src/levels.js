@@ -34,6 +34,7 @@ import { madeTownRoom, warmMadeTowns } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
+import { setCityMaps } from '../../src/world/cityDistance.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -79,6 +80,7 @@ export function loadGameFiles(arena2) {
   const bytes = (name) => new Uint8Array(readFileSync(join(arena2, name)));
   const maps = new MapsFile();
   maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  setCityMaps(maps);
   const blocks = new BlocksFile();
   blocks.load(bytes('BLOCKS.BSA'));
   const arch = new Arch3dFile();

@@ -25,7 +25,13 @@ import { isSdRealm } from '../superDungeon/sdRealm.js'; // SD5a: the Shattered H
 import { isEgHall } from '../eliteGates/egHall.js'; // KETCH: an Elite Breach's hall, a made place
 import { isKetchShip } from '../ketch/ketchShip.js'; // KETCH: the Sky-Ketch, a made place
 import { dayRollOf, HUGE_DAY_SIZE } from './dungeonDayRoll.js';
-import { dungeonTier, DUNGEON_TIER_TEXT, DUNGEON_SIZE_TEXT } from '../../systems/dungeon/dungeonTier.js';
+import {
+  dungeonTier,
+  DUNGEON_TIER_TEXT,
+  DUNGEON_SIZE_TEXT,
+  DUNGEON_FAR_TEXT,
+} from '../../systems/dungeon/dungeonTier.js';
+import { dungeonFarGrade } from '../../systems/dungeon/farDungeon.js';
 
 /** Is this a place the port made, standing in the dungeon host - no dungeon to tier? */
 export const madeDungeon = (loc) =>
@@ -56,15 +62,23 @@ export function dungeonSizeOnline(loc) {
 /** The surfaces' answers, kept per location: a location object is the maps cache's own and its tier and online size
  *  are fixed for good (a draw on its map id), while a plaque or a hover label asks every frame it stands. */
 const _labels = new WeakMap();
-/** What the surfaces draw for a dungeon online: the tier (its key and words) and the size's word when it can be known -
- *  or null for a place with no dungeon, or one the port made. */
+/** What the surfaces draw for a dungeon online: the tier (its key and words), the size's word when it can be known, and
+ *  the word for how far from a city it stands when it is far, with its skulls (1 to 3, 0 near a city) - or null for a
+ *  place with no dungeon, or one the port made. */
 export function dungeonTierLabel(loc) {
   const tier = dungeonTier(loc);
   if (!tier || madeDungeon(loc)) return null;
   const kept = _labels.get(loc);
   if (kept) return kept;
   const size = dungeonSizeOnline(loc);
-  const label = Object.freeze({ tier, text: DUNGEON_TIER_TEXT[tier], size: size ? DUNGEON_SIZE_TEXT[size] : null });
+  const skulls = dungeonFarGrade(loc);
+  const label = Object.freeze({
+    tier,
+    text: DUNGEON_TIER_TEXT[tier],
+    size: size ? DUNGEON_SIZE_TEXT[size] : null,
+    far: DUNGEON_FAR_TEXT[skulls],
+    skulls,
+  });
   _labels.set(loc, label);
   return label;
 }

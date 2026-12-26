@@ -61,7 +61,8 @@ the seat's visit, with what it rolled and its steps, and a `felledFirst` step th
 such blows in the outcome `felledFirst`. The foe took none of it, so the kill's line leaves it out, and its
 `killedBy` names what took the last health.
 
-**A room** names its place terms, the level its foes stood at, the player they stood for with that player's hero
+**A room** names its place terms, how far from a city its dungeon stands (`far`, the grade of
+`03-World/Far-Dungeons.md`), the level its foes stood at, the player they stood for with that player's hero
 threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
 health and blows' scale on the average. It shows what players walk into, not only what they kill.
 

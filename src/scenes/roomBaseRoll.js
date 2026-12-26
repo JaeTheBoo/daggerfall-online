@@ -6,6 +6,7 @@ import { asTheRoom, isOnlinePage } from '../systems/online/onlineLane.js';
 import { groundHerb, lootGroundAt, lootGroundNow, withLootGround } from '../systems/loot/foeParts.js';
 import { carryDungeonFinds } from '../systems/loot/dungeonFinds.js';
 import { withRollerLevel } from '../systems/loot/lootLevelGate.js';
+import { farLootAt } from '../systems/loot/farLoot.js';
 import {
   baseSignature,
   ROOM_BASE_FIND,
@@ -43,15 +44,15 @@ import { SUPER_LOOT_DROP_MULT, SUPER_LOOT_QUALITY_MULT, SUPER_LOOT_OPTS } from '
 import { richerGold, richnessOf } from '../world/dungeon/dungeonRichness.js';
 
 /**
+ * Where a dungeon's containers roll: `farGrade` is 0 offline, `tablesAt` the gathering tables; a host may wrap two rolls.
  * @typedef {{ location: any, lootKey: string, superTier: boolean, elite: boolean, richness: number, wild: boolean,
- *   ring: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[], lootOptions?: (record: any) => any,
+ *   ring: number, farGrade: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[],
+ *   lootOptions?: (record: any, level: number) => any,
  *   ground?: import('../systems/loot/foeParts.js').LootWhere | null, tablesAt?: (ms: number) => any }} LootPlace
- * Where a dungeon's containers roll: its location, piles' table, Super or Elite rank, richness, the open zone's ring,
- * the piles a company emptied, its ground, and the gathering tables in force at a time. A host may wrap two rolls.
  */
 
 /** @returns {LootPlace} */
-export function lootPlace({ location, superTier = false, wild = false, ring = 0, deepCleared = null }) {
+export function lootPlace({ location, superTier = false, wild = false, ring = 0, farGrade = 0, deepCleared = null }) {
   return {
     location,
     lootKey: DUNGEON_LOOT_KEYS[location?.mapTableData?.dungeonType] ?? '-',
@@ -60,19 +61,24 @@ export function lootPlace({ location, superTier = false, wild = false, ring = 0,
     richness: richnessOf(location),
     wild: !!wild,
     ring,
+    farGrade,
     deepCleared,
   };
 }
 
 /**
- * The drop and quality factors a foe's record gives its loot: a Super dungeon's, an elite's, the open zone's. A foe
- * the game server stood on a tiered ground carries its tier's ring (`tierRing`), which stands in for the place's.
+ * The drop, quality and gold factors a foe's record gives its loot at `level`: a Super dungeon's, an elite's, the open
+ * zone's, and a far dungeon's over an elite's. A foe the game server stood on a tiered ground carries its tier's ring
+ * (`tierRing`), which stands in for the place's.
  */
-export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace} */ place) {
+export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace} */ place, /** @type {number} */ level) {
   if (record?.superTier) return SUPER_LOOT_OPTS;
   const base = record?.elite ? { lootDropMult: ELITE_LOOT_DROP_MULT, lootQualityMult: ELITE_LOOT_QUALITY_MULT } : {};
   if (record?.tierRing > 0) return wildLootOpts(base, record.tierRing);
-  return place.wild ? wildLootOpts(base, place.ring) : base;
+  if (place.wild) return wildLootOpts(base, place.ring);
+  const far = farLootAt(place.farGrade, level);
+  if (far === 1) return base;
+  return { lootDropMult: (base.lootDropMult ?? 1) * far, lootQualityMult: (base.lootQualityMult ?? 1) * far, goldMult: far };
 }
 
 /**
@@ -91,10 +97,11 @@ export function rollPileLoot(place, { rolls, level, gender, luck, quarters = und
     : place.elite
       ? { itemChanceScale: ELITE_LOOT_DROP_MULT }
       : {};
-  const itemChanceScale = (scale.itemChanceScale ?? 1) * place.richness;
-  const items = richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw }), place.richness);
+  const far = farLootAt(place.farGrade, level);
+  const itemChanceScale = (scale.itemChanceScale ?? 1) * place.richness * far;
+  const items = richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw }), place.richness * far);
   addPileLootExtras(items, place.lootKey, rolls, { locationIndex: type, luck, level, where: 'dungeon', quarters, roller });
-  const quality = place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1;
+  const quality = (place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1) * far;
   const source = { ...pileSource(dungeonRarityTier(type)), qualityMult: quality, family: dungeonFamily(type) };
   rollLootRarity(items, source, { luck, rolls, find, level });
   stampWonWeapons(items, 1, { rolls });
@@ -155,7 +162,7 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
     entity.items = [];
     entity.equip = undefined;
     const basics = ENEMY_BASICS[foe.mobileType];
-    const factors = place.lootOptions ? place.lootOptions(src) : eliteLootOptions(src, place);
+    const factors = place.lootOptions ? place.lootOptions(src, terms.lv) : eliteLootOptions(src, place, terms.lv);
     const options = { ...factors, where: 'dungeon', ...dice, rejects };
     spawnEnemyLoot(entity, foe.mobileType, basics, roller, options);
     if (place.wild || src?.tierRing > 0) wildLootAfter(entity);

@@ -187,13 +187,13 @@ export class RoomLoot {
   }
 
   /** The room's champion and elite marks over the layout's records, picked once on the server for every client. */
-  mark(records) {
+  mark(records, far = null) {
     const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
     const id = this.foes.place.locationId;
     // no champion among the arena's undercroft's foes, as its page marks none there
-    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);
-    pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
+    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id, far?.championPerMille);
+    pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity, extra: far?.elites });
     records.forEach((record, i) => {
       const { champion, eliteFoe, eliteSeed } = marked[i];
       this.marks.set(record, { champion, eliteFoe, eliteSeed });
@@ -222,7 +222,7 @@ export class RoomLoot {
     const { location, dungeon } = this.foes.level;
     // a Cyrodiil hall's piles and bodies roll at its tier's share, as its page's place does
     const tier = hallTier(this.foes.level);
-    this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0 });
+    this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0, farGrade: this.foes.farGrade ?? 0 });
     lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: this._pileFeet(pile) }, 1));
   }
 

@@ -220,7 +220,7 @@ test('LOOT7: its loot - its own roll and no Rare forced (CHAMP-LOOT), never its 
   assert.match(strip(read('src/systems/loot/lootRarity.js')), /rollLootRarity\(loot, champ \? championSource\(source, qualityMult\) : \{ \.\.\.source, qualityMult, \.\.\.\(weights \? \{ weights \} : \{\}\) \}, \{ rolls, luck, find, level \}\);/, 'the corpse door reads it');   // PIN MOVED (AUDIT UPDATE L4): and the roller's level   // PIN MOVED (PARTY-LOOT): the caller's finders ride beside the Luck   // FOE-CAP: a plain foe's ladder rides beside it (a champion is never plain)
   off();
   const dc = strip(read('src/scenes/dungeonContext.js'));
-  assert.match(dc, /markDungeonChampions\(enemies, dfLocation\.dungeon\.recordElement\.header\.locationId\);/, 'the layout marked');
+  assert.match(dc, /markDungeonChampions\(enemies, _foesSeed, _farTerms\.championPerMille\);/, 'the layout marked');
   // the marks' rule, which the dungeon's build and the game server's both wear
   assert.match(strip(read('src/systems/dungeon/foeMarks.js')), /if \(!e\?\.elite \|\| !entity\) \{\s*applyChampion\(entity, e\?\.champion\);\s*return;\s*\}[\s\S]{0,400}entity\.elite = true;\s*applyChampion\(entity, e\.champion\);/, 'every build arm stands it, an elite\'s too');
 });

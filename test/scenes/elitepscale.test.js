@@ -50,7 +50,7 @@ test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health 
   assert.match(d, /foe\.entity\.health -= !bypassShield && !_whole && _sharedFoe\(foe\) \? partyFoeLoses\(foe, healthDamage, fightN\(foe\)\) : healthDamage;/);
   // the copies are the LAYOUT's: the expanded list is built before the load loop, and the layout's run is counted after it,
   // so every copy is `i < _layoutFoes` - shared, streamed by index, weighed by who fights it, the same on every client
-  const expand = d.indexOf('const enemies = dfLocation?.elite');
+  const expand = d.indexOf('const _stoodEnemies = dfLocation?.elite');
   const layout = d.indexOf('const _layoutFoes = foes.length;');
   assert.ok(expand > 0 && layout > expand, 'expanded before the layout run is counted');
   // REST-SYNC re-aim: the layout's run, or a rest's shared encounter (test/net/restsync.test.js) - a copy is still the former

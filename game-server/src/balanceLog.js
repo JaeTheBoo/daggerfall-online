@@ -753,7 +753,7 @@ export function noteRoomStood(room, seat, foes, scale) {
   const hero = scale?.hero ? { damage: rounded(scale.hero.damage), health: rounded(scale.hero.health), missCut: scale.hero.missCut ?? 0, level: scale.hero.level, renown: scale.hero.renown } : null;
   room.log?.(
     BALANCE_LINE +
-      JSON.stringify({ kind: 'room', room: room.key, ...placeOf(room), level: room.playerLevel ?? null, for: seat ? whoOf(seat, seat.vitals?.max, false) : null, hero, standing: scale?.standing ?? null, foes: roster }),
+      JSON.stringify({ kind: 'room', room: room.key, ...placeOf(room), far: room.farGrade ?? 0, level: room.playerLevel ?? null, for: seat ? whoOf(seat, seat.vitals?.max, false) : null, hero, standing: scale?.standing ?? null, foes: roster }),
   );
 }
 

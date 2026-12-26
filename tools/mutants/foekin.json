@@ -2,22 +2,22 @@
   {
     "name": "FK-kin-of-any-team",
     "file": "src/characters/foeKin.js",
-    "old": "return id !== type && row?.team === team && !!row.maleTexture",
-    "new": "return id !== type && !!row?.maleTexture",
+    "old": "    isFamily(id) &&\n",
+    "new": "",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
     "name": "FK-swimmers-are-kin",
     "file": "src/characters/foeKin.js",
-    "old": " && !SWIMMERS.has(id) && levelOf(id) <= top;",
-    "new": " && levelOf(id) <= top;",
+    "old": "    SWIMMERS.has(id) === swims &&\n",
+    "new": "",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
     "name": "FK-no-level-cap",
     "file": "src/characters/foeKin.js",
-    "old": " && !SWIMMERS.has(id) && levelOf(id) <= top;",
-    "new": " && !SWIMMERS.has(id);",
+    "old": "    levelOf(id) <= top &&\n",
+    "new": "",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
@@ -37,15 +37,15 @@
   {
     "name": "FK-the-foe-left-out",
     "file": "src/characters/foeKin.js",
-    "old": "  return [type, ...[...rollableFoes()].filter(isKin).sort((a, b) => a - b)];",
+    "old": "  return [type, ...[...rollableFoes({ underground })].filter(isKin).sort((a, b) => a - b)];",
     "new": "  return [...[...rollableFoes()].filter(isKin).sort((a, b) => a - b)];",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
     "name": "FK-the-pick-always-the-foe",
     "file": "src/characters/foeKin.js",
-    "old": "  return kin[Math.min(kin.length - 1, Math.floor(rolls() * kin.length))];",
-    "new": "  return kin[0];",
+    "old": "    return round.pop() ?? type;",
+    "new": "    return type;",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
@@ -65,14 +65,14 @@
   {
     "name": "FK-the-dungeon-search-stands-one-kind",
     "file": "src/scenes/dungeonContext.js",
-    "old": "spawnLooseFoe(n === 0 ? type : pickFoeKin(type, level), spot.at,",
+    "old": "spawnLooseFoe(n === 0 ? type : nextKin(), spot.at,",
     "new": "spawnLooseFoe(type, spot.at,",
     "tests": ["test/characters/foekin.test.js"]
   },
   {
     "name": "FK-the-grave-stands-one-kind",
     "file": "src/scenes/searchPartyHost.js",
-    "old": ".spawnFoe(n === 0 ? type : pickFoeKin(type, level), at, {",
+    "old": ".spawnFoe(n === 0 ? type : nextKin(), at, {",
     "new": ".spawnFoe(type, at, {",
     "tests": ["test/characters/foekin.test.js"]
   },
@@ -86,8 +86,8 @@
   {
     "name": "FK-a-group-never-asks-the-kin",
     "file": "src/scenes/delve/delveHold.js",
-    "old": "      return host.kin(lead);",
-    "new": "      return host.pick();",
+    "old": "      if (nextKin) return nextKin();\n",
+    "new": "",
     "tests": ["test/scenes/delve/delvekin.test.js"]
   },
   {
@@ -107,8 +107,155 @@
   {
     "name": "FK-the-delve-host-gives-no-kin",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "    kin: (type) => pickFoeKin(type, lv()),",
+    "old": "    kin: (type) => kinPickerOf(type, lv(), { underground: true }),",
     "new": "",
     "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FK-one-team-is-the-family",
+    "file": "src/characters/foeKin.js",
+    "old": " || !!family?.teams?.includes(ENEMY_BASICS[id]?.team)",
+    "new": "",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-no-imp-with-the-daedra",
+    "file": "src/characters/foeKin.js",
+    "old": " || !!family?.creatures?.includes(id);",
+    "new": ";",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-place-is-not-asked",
+    "file": "src/characters/foeKin.js",
+    "old": " &&\n    (!allows || allows(id));",
+    "new": ";",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-a-kind-comes-again-at-once",
+    "file": "src/characters/foeKin.js",
+    "old": "    if (!round.length) round",
+    "new": "    round",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-lead-in-the-first-round",
+    "file": "src/characters/foeKin.js",
+    "old": "shuffled(kin.slice(1), rolls)",
+    "new": "shuffled(kin, rolls)",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-a-wave-keeps-no-truce",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": " kinGroup: truceOf(stamp),",
+    "new": "",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FG-no-reach",
+    "file": "src/characters/foeGroups.js",
+    "old": "Math.hypot(one.x - other.x, one.z - other.z) <= GROUP_REACH_M && ",
+    "new": "",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-storeys-are-one-room",
+    "file": "src/characters/foeGroups.js",
+    "old": " && Math.abs(one.y - other.y) <= GROUP_RISE_M;",
+    "new": ";",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-placed-foes-change",
+    "file": "src/characters/foeGroups.js",
+    "old": "!record.fixed || !!record.eliteCopy;",
+    "new": "true;",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-placed-copies-stay",
+    "file": "src/characters/foeGroups.js",
+    "old": "!record.fixed || !!record.eliteCopy;",
+    "new": "!record.fixed;",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-passive-are-mixed",
+    "file": "src/characters/foeGroups.js",
+    "old": "    if (record.reaction === 'passive') return;\n",
+    "new": "",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-each-machine-its-own-dice",
+    "file": "src/characters/foeGroups.js",
+    "old": "{ rolls: seededRolls(kinGroup), allows, underground: true, inWater: true }",
+    "new": "{ allows, underground: true, inWater: true }",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-place-is-not-asked",
+    "file": "src/characters/foeGroups.js",
+    "old": "{ rolls: seededRolls(kinGroup), allows, underground: true, inWater: true }",
+    "new": "{ rolls: seededRolls(kinGroup), underground: true, inWater: true }",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-old-gender-kept",
+    "file": "src/characters/foeGroups.js",
+    "old": "mobileType === record.mobileType ? record.gender : 'unspecified'",
+    "new": "record.gender",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-page-keeps-no-truce",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "if (e?.kinGroup && entity) entity.campId = e.kinGroup;",
+    "new": "",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-page-mixes-nothing",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "const _mixedEnemies = mixFoeGroups(_stoodEnemies, {",
+    "new": "const _mixedEnemies = ((list) => list)(_stoodEnemies, {",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-the-server-mixes-nothing",
+    "file": "game-server/src/foes.js",
+    "old": "stood.length ? mixFoeGroups(stood, {",
+    "new": "stood.length ? ((records) => records)(stood, {",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FG-a-hall-takes-the-low-tiers",
+    "file": "src/systems/wild/wildDungeons.js",
+    "old": "    isClassEnemyId(mobileType) || pool.includes(mobileType) || WILD_HALL_FOES.water.includes(mobileType);",
+    "new": "    mobileType >= 0;",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FK-swimmers-on-dry-floor",
+    "file": "src/characters/foeKin.js",
+    "old": "  if (swims && !inWater) return [type];\n",
+    "new": "",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FG-a-pool-stands-one-kind",
+    "file": "src/characters/foeGroups.js",
+    "old": ", allows, underground: true, inWater: true });",
+    "new": ", allows, underground: true });",
+    "tests": ["test/characters/foegroups.test.js"]
+  },
+  {
+    "name": "FK-riders-underground",
+    "file": "src/characters/foeKin.js",
+    "old": ".filter((table) => !underground || table <= LAST_DUNGEON_TABLE)",
+    "new": "",
+    "tests": ["test/characters/foekin.test.js"]
   }
 ]

@@ -16,6 +16,11 @@ the watch and the monsters of the wilds and the dungeons. How they look is other
   `src/characters/nameGen.json`); each region of the Bay names its people from one bank (`getNameBankOfRegion`).
 - **Dungeon foes.** `collectDungeonEnemies` (`src/characters/dungeonEnemies.js`) reads each block's foe markers; a
   random marker rolls from the dungeon's encounter table at the player's level (`chooseRandomEnemyType`).
+- **Mixed groups.** Foes of one kind within 10 m of each other are one group (`mixFoeGroups`,
+  `src/characters/foeGroups.js`), an Elite or Super dungeon's copies among them. The first keeps its kind; each other
+  becomes one of its kin (`06-Systems/Searchables.md`, A mixed group). The dungeon's LocationId seeds the draw, so every
+  machine draws alike. A foe a block's maker placed and a passive one keep their kind. In a Cyrodiil hall the kin are
+  its tier's own. This is the port's departure: in DFU the markers of one slot all stand one kind.
 - **Foe hosts.** The open world's foes and the watch are two pools the world host owns: `createExteriorFoes`
   (`src/scenes/exteriorFoes.js`) and `createCityGuards` (`src/scenes/cityGuards.js`). The dungeon host builds its own
   (`src/scenes/dungeonContext.js`). Interiors use the same factory as the exterior pool.

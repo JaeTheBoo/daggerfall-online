@@ -1,4 +1,4 @@
-// A delve site's groups are of one team (scenes/delve/delveHold.js, characters/foeKin.js): a wave, a Wellsprings
+// A delve site's groups are of one family (scenes/delve/delveHold.js, characters/foeKin.js): a wave, a Wellsprings
 // source's pours and the rite's drifters each take their first kind off the table and the rest as its kin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,19 +8,19 @@ import { createHoldFoes } from '../../../src/scenes/delve/delveHold.js';
 const flush = () => new Promise((r) => setImmediate(r));
 const site = () => ({ i: 0, kind: 'hold', x: 10, y: 0, z: 20, r: 4, tier: 'regular', vault: [13.4, 0, 20] });
 
-/** A fake host whose table rolls `leads` in turn and whose kin of a kind `t` are `t * 100 + n`, the nth asked. */
+/** A fake host whose table rolls `leads` in turn and whose kin of a kind `t` are `t * 100 + n`, the nth asked of any. */
 function fakeHost(leads, { withKin = true, failFirst = 0 } = {}) {
   const pool = [],
     picked = [],
     kinOf = [];
   let fail = failFirst;
   const host = {
-    spawn: async (type, at) => {
+    spawn: async (type, at, opts) => {
       if (fail > 0) {
         fail--;
         return null;
       }
-      const f = { type, at, dead: false, ai: {}, entity: { health: 5 } };
+      const f = { type, at, kinGroup: opts.kinGroup, dead: false, ai: {}, entity: { health: 5 } };
       pool.push(f);
       return f;
     },
@@ -35,7 +35,7 @@ function fakeHost(leads, { withKin = true, failFirst = 0 } = {}) {
     },
     ...(withKin
       ? {
-          kin: (t) => {
+          kin: (t) => () => {
             kinOf.push(t);
             return t * 100 + kinOf.length;
           },
@@ -125,5 +125,19 @@ test('a host with no kin rolls every foe off the table', async () => {
 
 test("the dungeon's delve host gives its foes' machine the kin at the player's level", () => {
   const src = readFileSync(new URL('../../../src/scenes/delve/delveHost.js', import.meta.url), 'utf8');
-  assert.match(src, /kin: \(type\) => pickFoeKin\(type, lv\(\)\),/);
+  assert.match(src, /kin: \(type\) => kinPickerOf\(type, lv\(\), \{ underground: true \}\),/);
+});
+
+test('an attempt\'s foes keep one truce, and the next attempt\'s another', async () => {
+  const { host, pool } = fakeHost([31]);
+  const H = createHoldFoes(site(), host);
+  H.on({ k: 'wave', w: 1, wz: 3 });
+  await flush();
+  const first = new Set(pool.map((f) => f.kinGroup));
+  assert.equal(first.size, 1);
+  assert.ok([...first][0]);
+  H.crumble();
+  H.on({ k: 'wave', w: 1, wz: 1 });
+  await flush();
+  assert.ok(!first.has(pool.at(-1).kinGroup));
 });

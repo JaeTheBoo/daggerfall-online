@@ -25,14 +25,24 @@ export const DELVE_VAULT_GOLD_PER_LEVEL = 40;
 const levelOf = (level) => Math.max(1, Math.floor(Number.isFinite(level) ? level : 1));
 
 /** The source the vault's piece is laddered at: the dungeon's own pile's - its type's tier, an Elite's quality, its family -
- *  at the opener's level (LOOT-GATE). Pure. @param {number|undefined} dungeonType @param {boolean} elite @param {number} level */
-export function vaultSource(dungeonType, elite, level) {
+ *  at the opener's level (LOOT-GATE). `far` is a far dungeon's multiplier (farLoot.js), of its quality and the vault's gold.
+ *  Pure. @param {number|undefined} dungeonType @param {boolean} elite @param {number} level @param {number} [far] */
+export function vaultSource(dungeonType, elite, level, far = 1) {
   return {
     ...pileSource(dungeonRarityTier(dungeonType)),
-    qualityMult: elite ? ELITE_LOOT_QUALITY_MULT : 1,
+    qualityMult: (elite ? ELITE_LOOT_QUALITY_MULT : 1) * far,
+    goldMult: far,
     family: dungeonFamily(dungeonType),
     rollerLevel: levelOf(level),
   };
+}
+
+/** The piece's tier at `source`. magicOrBetter weighs the tiers against each other, so a quality over 1 cannot move it:
+ *  a Magic answer is drawn once more, as often as the quality is over 1. @param {any} source @param {() => number} rolls */
+function vaultTier(source, rolls) {
+  const tier = magicOrBetter(rolls, source);
+  const quality = source?.qualityMult ?? 1;
+  return tier === 'magic' && quality > 1 && rolls() < quality - 1 ? magicOrBetter(rolls, source) : tier;
 }
 
 /** One known piece - a weapon, a piece of armour or a jewel, never arrows - Magic or better at `source` (the ladder off,
@@ -41,7 +51,7 @@ export function vaultSource(dungeonType, elite, level) {
 export function vaultPiece(level, source, rolls = Math.random) {
   const piece = spoilsBase(levelOf(level), rolls);
   if (lootRarityOn()) {
-    applyRarity(piece, magicOrBetter(rolls, source), rolls, null, { family: source?.family ?? null });
+    applyRarity(piece, vaultTier(source, rolls), rolls, null, { family: source?.family ?? null });
     lastPass([piece], rolls);
     techniquePass([piece], rolls);
     piece.untaken = true;
@@ -57,6 +67,6 @@ export function rollVault(roll, level, source = vaultSource(undefined, false, le
   const lv = levelOf(level);
   const pile = roll();
   const piece = vaultPiece(lv, source, rolls);
-  const gold = goldStack(Math.round(DELVE_VAULT_GOLD_PER_LEVEL * lv * (0.8 + 0.4 * rolls())));
+  const gold = goldStack(Math.round(DELVE_VAULT_GOLD_PER_LEVEL * lv * (source.goldMult ?? 1) * (0.8 + 0.4 * rolls())));
   return [piece, ...(Array.isArray(pile) ? pile : []), gold];
 }

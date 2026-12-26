@@ -13,6 +13,7 @@ import { Arch3dFile } from '../formats/arch3dFile.js';
 import { MapsFile } from '../formats/mapsFile.js';
 import { bindWorldDataBlocks } from '../formats/worldData/worldDataReplacement.js';
 import { gameMaps } from '../net/staffPlaces.js';
+import { setCityMaps } from '../world/cityDistance.js';
 import { dilateCoastalClimate } from '../world/terrain/terrainHelper.js';
 import { CLIMATE_DILATION_PASSES } from '../formats/worldData/townWarmJobs.js';
 import { createTownWarmClient } from '../formats/worldData/townWarmClient.js';
@@ -47,6 +48,7 @@ export async function readWorldFiles() {
   arch.load(archBytes);
   const maps = gameMaps(new MapsFile());
   maps.load(mapsBytes, climateBytes, politicBytes);
+  setCityMaps(maps);
   townFilesWarm()?.bind(maps, mapsBytes);
   return { palette, blocks, arch, maps, mapsBytes, climateBytes, politicBytes, woodsBytes };
 }
