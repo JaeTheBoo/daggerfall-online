@@ -1481,6 +1481,20 @@ export function pcaaoPartKept(target, part, kind, naturalDamResist, modules) {
   const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? BLUNT_ROWS : EDGED_ROWS;
   return table(rows, pcaaoArmorMaterialIdentifier(armor), 100, condOf(armor, modules), naturalDamResist);
 }
+/**
+ * What all of `target`'s armour keeps from a blow of `kind`, per cent: pcaaoPartKept averaged over the body parts as
+ * often as a blow picks each. `cut` is what else takes from each part's share (its armour points); nothing by default.
+ * @param {any} target @param {string} kind 'edged', 'blunt' or 'unarmed' @param {any} modules
+ * @param {(kept: number, part: number) => number} [cut] @returns {number}
+ */
+export function pcaaoArmorKept(target, kind, modules, cut = (kept) => kept) {
+  const natural = pcaaoNaturalDamageResistance(target);
+  const sum = PCAAO_BODY_PARTS.reduce(
+    (n, part) => n + cut(pcaaoPartKept(target, part, kind, natural, modules), part),
+    0,
+  );
+  return sum / PCAAO_BODY_PARTS.length;
+}
 
 /** PercentageReductionCalculationForMonsters: the innate hide of a
  *  monster that wears nothing on the struck part - the C# switches on
@@ -1655,6 +1669,9 @@ export const NATURAL_RESIST_MAX = F(0.2);
 /** The armour points that would halve a blow: `points` take points / (points + this) off it, so each more takes a
  *  little less and none ever takes a blow whole. */
 export const ARMOR_POINTS_TO_HALVE = 100;
+/** What `points` armour points leave of `damage`, before any rounding. @param {number} damage @param {number} points */
+export const afterArmorPoints = (damage, points) =>
+  points > 0 ? (damage * ARMOR_POINTS_TO_HALVE) / (ARMOR_POINTS_TO_HALVE + points) : damage;
 /**
  * A blow after the port's armour points on the part it struck: an armour affix's, a set's, an heirloom's and the
  * Firmament's. A departure, since the mod has no such points. The cut rounds up or down by chance, as often as its
@@ -1666,8 +1683,7 @@ export const ARMOR_POINTS_TO_HALVE = 100;
 export function pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls) {
   const points = isPlayer(target) ? entityArmorPoints(target, struckBodyPart) : 0;
   if (!(points > 0) || !(damage > 0)) return damage;
-  const kept = (damage * ARMOR_POINTS_TO_HALVE) / (ARMOR_POINTS_TO_HALVE + points);
-  return Math.max(1, Math.floor(kept + rolls()));
+  return Math.max(1, Math.floor(afterArmorPoints(damage, points) + rolls()));
 }
 
 // ── CalculateAttackDamage, the overhaul ───────────────────────────

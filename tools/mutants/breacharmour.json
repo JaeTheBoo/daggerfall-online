@@ -1,0 +1,65 @@
+[
+  {
+    "name": "BREACH-ARMOUR-the-whole-cut",
+    "file": "src/net/gate/gateStrike.js",
+    "old": "export const BREACH_ARMOUR_PART = 0.5;",
+    "new": "export const BREACH_ARMOUR_PART = 1;",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-count-whole",
+    "file": "src/net/gate/gateStrike.js",
+    "old": "(el == null ? share * BREACH_BLOW_LEAST : share)",
+    "new": "(share)",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-points-unread",
+    "file": "src/combat/breachArmour.js",
+    "old": "afterArmorPoints(kept, entityArmorPoints(entity, part))",
+    "new": "kept",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-stock-formula-cuts",
+    "file": "src/combat/breachArmour.js",
+    "old": "!entity || !modules.armorHitFormulaRedone",
+    "new": "!entity",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-court-unarmoured",
+    "file": "src/scenes/gate/gateCourt.js",
+    "old": "else if (so.el == null) dmg = breachBlow(e, dmg);",
+    "new": "",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-Wrath-met",
+    "file": "src/scenes/gate/gateCourt.js",
+    "old": "else if (so.el == null) dmg = breachBlow(e, dmg);",
+    "new": "else dmg = breachBlow(e, dmg);",
+    "tests": [
+      "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "BREACH-ARMOUR-the-Elite-Breach-unarmoured",
+    "file": "src/scenes/eliteGates/egFight.js",
+    "old": "foe ? breachBlow(e, raw) : raw",
+    "new": "raw",
+    "tests": [
+      "test/net/eliteGates/egz_debts.test.js"
+    ]
+  }
+]

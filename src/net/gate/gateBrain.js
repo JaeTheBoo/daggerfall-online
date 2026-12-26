@@ -392,8 +392,8 @@ export const GAZE_RANGE_M = 60;
 export const GAZE_BLIND_MS = 2000;
 //
 // WB9e (2026-09-30, Mac: "Increase boss damage, further improve his telegraphs"): EVERY SHARE AND BASE RAISED AGAIN, by
-// about a third over WBX4's - two of his heavy landings now end anyone who has not healed between them, and the Meteor
-// or the Nova alone takes most of a body. Still his words at every level; still every one escaped by moving (the pins
+// about a third over WBX4's - two of his heavy landings now end anyone in little armour who has not healed between them
+// (gateStrike.js armouredBlow), and the Meteor or the Nova alone takes most of a body. Still his words at every level; still every one escaped by moving (the pins
 // hold it under every set of marks), none of them faster.
 export const ATTACKS = Object.freeze({
   cleave: Object.freeze({

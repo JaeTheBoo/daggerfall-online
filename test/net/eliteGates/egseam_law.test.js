@@ -208,7 +208,8 @@ const GOLDEN = Object.freeze({
   // PIN MOVED (WB14a, bible/11-Multiplayer/Breach-Portents.md section 3): the Warden's new arsenal - his Chains thrown at
   // the seeded fight's fortieth second (their cooldown run from his wake), naming the chained by peer id (`pk`); every frame
   // before it word for word as COURT-WATCH's (05991c48..., 192 frames)
-  gate: Object.freeze({ n: 190, h: '3db1852e7b7c714a313ceb3f19790f9cfb0e6348f2599c0905f35c97bdfe9c35' }),
+  // the same 190 frames, their count of a body's plain blows at the least armour could leave (net/gate/gateStrike.js countedShare)
+  gate: Object.freeze({ n: 190, h: 'f0819d88d153cd68ed2cc658e73b78732ac425a402afabd5653ac080007dbab1' }),
   // PIN MOVED (WW5, bible/03-World/World-Wide.md WW5): the hub runs a director a lane - the Bay's and eight provinces' -
   // before the realm opens, so the seeded die stands elsewhere when the fight begins (b0019f8f..., 140 frames before). The
   // Remnant's frames are the same: with the die seeded afresh at the fight's first hello the realm says 148 frames hashed

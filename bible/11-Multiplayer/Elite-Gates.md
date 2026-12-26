@@ -73,6 +73,11 @@ below (`EG_BAND_LORDS`) - each with three phases and a signature, and four Valky
 ground, holding every fifth Court. Each is its own brain on one relay boss seam, and every errand scales from one member
 to eight. A lord's fall is the gate's (`src/scenes/eliteGates/egLordFall.js`).
 
+**Blows and armour.** A plain blow of a lord or the legion meets the struck member's armour as the Warden's does
+(`World-Bosses.md`, Armour against his blows), after what the company's Vestiges spare. A hazard, burning ground, a drain
+and a failed errand's blow do not. The room's count, which is a member's one life, takes such a blow at the least any
+armour could leave of it.
+
 **Decrees** (`EG_DECREES`). Dagon's rules on the next circle, in five families (`EG_DECREE_FAMILIES`), chosen by the
 company's word from the ones the beacon offers, at most `EG_DECREES_MAX`. A weekly Proclamation (`EG_PROCLAMATIONS`)
 changes no seed.

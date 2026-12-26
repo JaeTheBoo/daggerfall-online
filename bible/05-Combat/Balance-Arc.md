@@ -60,7 +60,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
-  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does.
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
+  Dagon's Breach and the Elite Breach strike for a share of health, and armour takes half its usual cut off their plain
+  blows (`World-Bosses.md`, Armour against his blows).
 - **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). Every strike that lands heals at once. A
   weapon's leech, a Vampiric Effect that strikes and the Berserker's leech together give back at most 5% of the player's
   maximum health a strike, at least a point. Each foe a swing hits is a strike of its own, and no time stands between
