@@ -64,7 +64,7 @@ function walkWidget(over = {}, { wHit = false, look = [0, 0] } = {}) {
   setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);
   over = { 'Modules.DoubleScaleTextures': true, ...over };
   const widget = createWeaponWidget({ settings: () => readWidgetSettings(() => ({ ...modSettingsOf(WEAPON_WIDGET_VENDOR), ...over })), audio: { playOneShot() {} }, rolls: () => 0, handedness: () => false, bowDrawback: () => true });
-  const machine = createWeaponMachine(false, false);
+  const machine = createWeaponMachine(false);
   const draws = [];
   const canvas = { width: 640, height: 400 };
   const renderer = { drawScreenQuad: (tex, rect) => draws.push({ tex, rect: { ...rect } }), uploadTexture: () => 'up' };

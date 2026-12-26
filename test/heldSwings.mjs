@@ -20,15 +20,17 @@ export function weaponOf(entity) {
 
 /**
  * The times, in seconds, a held attack button lands its hits over `seconds`, on the frame times `frameTime` answers.
- * `onHit` hears each hit as it lands, with the weapon that struck still in the hand.
+ * `onHit` hears each hit as it lands, with the weapon that struck still in the hand. `directionRoll` answers the roll,
+ * 0 to 1, that picks each strike's direction (CLICK_ATTACK_DIRECTIONS).
  * @param {any} weapon @param {() => number} frameTime @param {number} seconds @param {(time: number) => void} [onHit]
+ * @param {() => number} [directionRoll]
  */
-export function heldHits(weapon, frameTime, seconds, onHit = () => {}) {
+export function heldHits(weapon, frameTime, seconds, onHit = () => {}, directionRoll = () => 0.5) {
   /** @type {number[]} */
   const hits = [];
   for (let time = 0; time < seconds;) {
     const dt = frameTime();
-    weapon.clickAttack(() => 0.5);
+    weapon.clickAttack(directionRoll);
     time += dt;
     if (!weapon.update(dt).includes('hit')) continue;
     hits.push(time);

@@ -64,12 +64,12 @@
     ]
   },
   {
-    "name": "MWPACE1-the-unarmed-left-is-five",
+    "name": "MWPACE1-the-left-strike-is-eight-frames",
     "file": "src/characters/weaponStates.js",
-    "old": "    return {\n      seconds: LEFT_UNARMED_ANIMS.length * step,\n      hitAt: (LEFT_UNARMED_ANIMS.indexOf(HIT_FRAME_MELEE) + 1) * step,\n      step,\n    };",
-    "new": "    return { seconds: 5 * step, hitAt: HIT_FRAME_MELEE * step, step };",
+    "old": "  StrikeLeft: 5,",
+    "new": "  StrikeLeft: 8,",
     "tests": [
-      "test/combat/mwpace1.test.js"
+      "test/combat/swing_clock.test.js"
     ]
   },
   {

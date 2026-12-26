@@ -1137,14 +1137,13 @@ export class PlayerWeapon {
     const blade = this.mixedPair && !this._gunStriking() ? this.handItem(otherHand(this.gunHand)) : null;
     // FPSWeapon.AnimateWeapon reads WeaponType every tick, and
     // weaponRig.syncWorn swaps this.weapon between the worn item and
-    // null whenever the player sheathes - so the unarmed gate is READ
+    // null whenever the player sheathes - so the type is READ
     // per step, never frozen at construction.
     const t = weaponTypeForItem(blade ?? this.weapon);
-    this.machine.isUnarmed = t === WEAPON_TYPES.Melee || t === WEAPON_TYPES.Werecreature;
     // AUDIT 23 (combat-2): the bow half of the machine (0.0625 tick,
     // 7-frame release, bowSound frame 4, hit frame 5, GetBowCooldownTime)
     // was shipped but nothing ever set isBow - bows swung on the melee
-    // clock. Read per step, exactly like the unarmed gate above.
+    // clock. Read per step, as the type is.
     this.machine.isBow = t === WEAPON_TYPES.Bow;
     // ARROW2: the bow's idle frame is the setting's (FPSWeapon.cs:533-534) - read per step, as DFU reads Settings there
     this.machine.bowIdleDrawn = this.machine.isBow && !getBool('Controls', 'BowDrawback');
