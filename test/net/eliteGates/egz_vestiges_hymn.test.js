@@ -22,6 +22,7 @@ import { createEgFight } from '../../../src/scenes/eliteGates/egFight.js';
 import { createEgClient } from '../../../src/scenes/eliteGates/egClient.js';
 import { spireHolderStep, _resetSpireVestigesForTests } from '../../../src/systems/eliteGates/spireVestiges.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -136,7 +137,7 @@ function both(C, pts, { hymn = null, fall = null } = {}) {
   const trs = subs.map((sub, i) => (pts[i] ? { sub, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => [t, pts[i][0], 0, pts[i][1], B.h]) } : null)).filter(Boolean);
   const cs0 = B.mem[me].cs?.[3] ?? 0;
   egCount(B, at + 900, trs, LINE, false);
-  const counted = (B.mem[me].cs?.[3] ?? 0) - cs0;
+  const counted = ((B.mem[me].cs?.[3] ?? 0) - cs0) / BREACH_BLOW_LEAST;   // of the whole blow, as a body with no armour takes it
   let E = foldEg(foldEg(EG_STATE_EMPTY, wire(egStateOf(B, at - 1500)), at - 1500), wire(egFightState(B.F, at - 1500)), at - 1500);
   for (const f of out) E = foldEg(E, wire(f), at - 1500);
   const door = subs.map((sub) => [B.mem[sub].pose.x, B.mem[sub].pose.z]);

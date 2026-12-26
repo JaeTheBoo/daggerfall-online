@@ -18,6 +18,7 @@ import { newRemnantFight, joinRemnant, SD_BLOWS, SD_PILLARS, SD_RESET_PCT, SD_EN
 import { SERPENT_ATTACK_TABLE, GRIP, CRUSH, MAEL_GRIND, MAEL_EYE_R, RAM_V } from '../../src/net/serpent/serpentBrain.js';
 import { FIELD_REFLOAT, SEA_REPAIR_PER_S, SEA_REPAIR_UNDER_FIRE, FIELD_MEND_PER_S } from '../../src/systems/naval/navalYard.js';
 import { BODY_WORD_MAX } from '../../src/net/wire.js';
+import { BREACH_BLOW_LEAST } from '../../src/net/gate/gateStrike.js';
 
 const T = 2_000_000;
 const LINE = Object.freeze({ depth: 1, perS: 0.05 });
@@ -211,7 +212,7 @@ test('INT11 THE GATE JUDGED: his plain blow at its landing on each living body d
   const bodies = [bd('s1', 0, 0), bd('s2', slam.r - BODY_MARGIN + 0.2, 0), bd('s3', slam.r + 5, 0), bd('nobody', 0, 0), bd('s1', 1, 1, { dead: true })];
   assert.deepEqual(judgeGate(f, bodies, at0 + 100), [], 'the first pose after it may not have come');
   const got = judgeGate(f, bodies, at0 + BODY_AFTER_MS);
-  assert.deepEqual(got, [{ sub: 's1', share: Math.min(1, ATTACKS.slam.pct * P.dmgX) }], 'the one deep in it - not the one at its edge, outside, a stranger, the dead');
+  assert.deepEqual(got, [{ sub: 's1', share: Math.min(1, ATTACKS.slam.pct * P.dmgX) * BREACH_BLOW_LEAST }], 'at the least armour could leave, the one deep in it - not the one at its edge, outside, a stranger, the dead');
   assert.equal(f.atk.bj, true);
   assert.deepEqual(judgeGate(f, bodies, at0 + 2 * BODY_AFTER_MS), [], 'once');
   // the trail: out as it landed, in after
@@ -239,7 +240,7 @@ test('INT11 THE GATE JUDGED: his plain blow at its landing on each living body d
   // s3 off the lane as the beat began and on it as it ended - stepped in as the head passed: not struck (both ends)
   const lane = [bd('s1', 0, 11), bd('s2', 0, 30), bd('s3', 0, 11, { tr: [[c0 + 250, 9, 11], [c0 + 500, 0, 11]] })];
   assert.deepEqual(judgeGate(f, lane, c0 + 250), [], 'the head not yet at it');
-  assert.deepEqual(judgeGate(f, lane, c0 + 500), [{ sub: 's1', share: Math.min(1, C.pct * P.dmgX) }], 'its run passed over it');
+  assert.deepEqual(judgeGate(f, lane, c0 + 500), [{ sub: 's1', share: Math.min(1, C.pct * P.dmgX) * BREACH_BLOW_LEAST }], 'its run passed over it');
   assert.deepEqual(judgeGate(f, lane, c0 + 750), [], 'once');
   assert.equal(f.atk.bj, undefined, 'still running');
   judgeGate(f, lane, c0 + C.active + 1);
@@ -250,7 +251,7 @@ test('INT11 THE GATE JUDGED: his plain blow at its landing on each living body d
   f.lg = { ads: [{ i: 1, k: 0, x: 5, z: 5, atk: { at: at0 + 40_000, x: 5, z: 5, until: at0 + 42_000 } }, { i: 2, k: 2, x: -5, z: -5, atk: { at: at0 + 40_000, x: -5, z: -5, until: at0 + 42_000 } }] };
   assert.equal(HOST_BLOWS[0].el, null);
   assert.ok(B.r >= BODY_MARGIN, 'a Bite reaches past the margin');
-  assert.deepEqual(judgeGate(f, [bd('s1', 5, 5), bd('s2', -5, -5)], at0 + 40_000 + BODY_AFTER_MS), [{ sub: 's1', share: Math.min(1, B.pct) }]);
+  assert.deepEqual(judgeGate(f, [bd('s1', 5, 5), bd('s2', -5, -5)], at0 + 40_000 + BODY_AFTER_MS), [{ sub: 's1', share: Math.min(1, B.pct) * BREACH_BLOW_LEAST }]);
   assert.equal(f.lg.ads[1].atk.bj, true, 'the Pulse is marked, never counted');
   // he has fallen
   f.atk = { i: 9, a: ATTACKS.slam.id, at: at0 + 50_000, x: 0, z: 0, yw: 0, tg: [], until: at0 + 52_000 };

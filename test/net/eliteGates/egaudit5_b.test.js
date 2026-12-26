@@ -36,6 +36,7 @@ import { foldEg, EG_STATE_EMPTY } from '../../../src/net/eliteGates/egLink.js';
 import { egChainMates } from '../../../src/scenes/eliteGates/egFight.js';
 import { judgeShapes } from '../../../src/net/bossRef.js';
 import { egGive8Hall } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courts and its
 // lords, its courses along +z from the plate, where law 8 lays them) and stand on it still - a finder scans law 8's halls by
@@ -349,7 +350,7 @@ test('AUDIT EG V L1-8 A FALLEN MEMBER UNCHAINED (section 13.4, the Chaining: "a 
   const census = (sub, live) => {
     F.blows.length = 0; F.pend = []; F.held = [];
     const at = S.now() + 10_000, p = S.pos[sub], x = p.sx - S.spec.x0;
-    assert.ok(egAim(F, S.spec, { o: M.i, s: [shDisc(x, p.z, 2)], at, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, []));
+    assert.ok(egAim(F, S.spec, { o: M.i, s: [shDisc(x, p.z, 2)], at, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, []));
     const cs0 = Object.fromEntries(S.subs.map((s) => [s, S.B.mem[s].cs?.[3] ?? 0]));
     const bodies = live.map((s) => ({ sub: s, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => [t, S.pos[s].sx - S.spec.x0, 0, S.pos[s].z, S.B.h]) }));
     egCount(S.B, at + 900, bodies, LINE, false);

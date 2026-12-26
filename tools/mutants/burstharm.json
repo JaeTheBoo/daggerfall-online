@@ -83,8 +83,8 @@
   {
     "name": "ARMOUR-POINTS-rounded-plain",
     "file": "src/combat/pcaao.js",
-    "old": "Math.floor(kept + rolls())",
-    "new": "Math.round(kept)",
+    "old": "Math.floor(afterArmorPoints(damage, points) + rolls())",
+    "new": "Math.round(afterArmorPoints(damage, points))",
     "tests": [
       "test/systems/pcaao.test.js"
     ]

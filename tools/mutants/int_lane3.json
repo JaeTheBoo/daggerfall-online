@@ -299,8 +299,8 @@
   {
     "name": "INT11-ELEMENT-COUNTED",
     "file": "src/net/bossRef.js",
-    "old": "    share = B && !B.saved ? Math.min(1, B.pct) : 0;",
-    "new": "    share = B ? Math.min(1, B.pct) : 0;",
+    "old": "    share = B && !B.saved ? countedShare(Math.min(1, B.pct), B.el) : 0;",
+    "new": "    share = B ? countedShare(Math.min(1, B.pct), B.el) : 0;",
     "tests": [
       "test/net/int11_body.test.js"
     ]

@@ -24,6 +24,7 @@ import { egFeatBits, EG_FEAT_BRIDGE, egCaughtBy } from '../../../src/net/eliteGa
 import { shDisc, shLane } from '../../../src/net/eliteGates/egShape.js';
 import { EG_VESTIGES, EG_MASTERIES, EG_DR_MAX } from '../../../src/net/eliteGates/egVestige.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -366,7 +367,7 @@ test('EG-ZB THE FAIR TRAIL\'S CENSUS (section 21; EG-H1\'s departures 3, 10 and 
   for (const s of subs.slice(2)) VB.mem[s].vs = [];
   const t3 = at + 2000, pts3 = close;
   const tr3 = subs.map((s, i) => ({ sub: s, tr: [[t3 - 300, ...pts3[i], VB.h], [t3 + 100, ...pts3[i], VB.h]] }));
-  egAim(VB.F, V.spec, { o: 0, s: [shDisc(cx, cz, 2)], at: t3, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], t3 - 1500, []);
+  egAim(VB.F, V.spec, { o: 0, s: [shDisc(cx, cz, 2)], at: t3, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], t3 - 1500, []);
   const cs0 = VB.mem[me].cs?.[3] ?? 0;
   egCount(VB, t3 + 900, tr3, LINE);
   assert.equal(VB.mem[me].cs[3] - cs0, 352, 'Bastion III spares a twelfth part of it in the count');

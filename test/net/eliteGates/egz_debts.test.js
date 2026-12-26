@@ -24,6 +24,8 @@ import { createEgFight, egShieldBreach, egLifelineOpen } from '../../../src/scen
 const CAST_SEEN = () => true;
 import { createEgClient, egLifelineOf, EG_HEAL_SEND_MS } from '../../../src/scenes/eliteGates/egClient.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { armouredBlow, BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
+import { playerBody, inSuit, DAEDRIC } from '../../armouredBody.mjs';
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -67,7 +69,7 @@ function court(n = 4) {
  * aside 800 ms before it landed; `heal` a heal word of `by`'s on me, heard by the room at `ms` before the landing, and
  * the window my screen opens for it (egLifelineOf on my state, egLifelineOpen at the same arrival).
  */
-function both(C, pts, { o = 0, p = 0.4, b = 0, moved = false, heal = null } = {}) {
+function both(C, pts, { o = 0, p = 0.4, b = 0, moved = false, heal = null, worn = {} } = {}) {
   const { B, spec, subs } = C, me = subs[0];
   const at = (C.t += 10_000);   // each blow ten seconds after the last: no window of another's
   B.F.blows.length = 0;
@@ -84,13 +86,13 @@ function both(C, pts, { o = 0, p = 0.4, b = 0, moved = false, heal = null } = {}
   const trs = subs.map((sub, i) => (pts[i] ? { sub, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => pose(i, t)) } : null)).filter(Boolean);
   const cs0 = B.mem[me].cs?.[3] ?? 0;
   egCount(B, at + 900, trs, LINE, false);
-  const counted = (B.mem[me].cs?.[3] ?? 0) - cs0;
+  const counted = ((B.mem[me].cs?.[3] ?? 0) - cs0) / BREACH_BLOW_LEAST;   // of the whole blow, as a body with no armour takes it
   // MY SCREEN
   let E = foldEg(EG_STATE_EMPTY, wire(egStateOf(B, at - 1500)), at - 1500);
   E = foldEg(E, wire(egFightState(B.F, at - 1500)), at - 1500);
   for (const f of out) E = foldEg(E, wire(f), at - 1500);
   let t = at - 1300;
-  const struck = [], entity = { health: 1000, maxHealth: 1000 };
+  const struck = [], entity = { ...worn, health: 1000, maxHealth: 1000 };
   const mine = () => (moved && t >= at - 800 && t < at - 700 ? [mx + 1, mz] : [mx, mz]);
   const fight = createEgFight({ link: { state: () => E, now: () => t }, now: () => t, player: () => entity, me: () => me, strike: (d) => struck.push(d),
     feet: () => realmToDungeon(spec.x0 + mine()[0], 0, mine()[1]),
@@ -104,6 +106,14 @@ function both(C, pts, { o = 0, p = 0.4, b = 0, moved = false, heal = null } = {}
   assert.equal(struck.length, 1, 'the blow landed on my screen once');
   return { counted, struck: struck[0], fight };
 }
+
+test('a body\'s plain blow in the Elite Breach meets my armour, and the census counts no more than my screen lands', () => {
+  const C = court(4), { lord } = C, far = [0, 20, -20, 30].map((dx) => [lord.x + dx, lord.z]);
+  assert.equal(both(C, far, { worn: playerBody(50) }).struck, 400, 'bare');
+  const armoured = both(C, far, { worn: inSuit(playerBody(50), DAEDRIC) });
+  assert.equal(armoured.struck, armouredBlow(400, 34));
+  assert.ok(armoured.counted * BREACH_BLOW_LEAST <= armoured.struck);
+});
 
 test('EG-ZP THE RECEIVER\'S VESTIGES, AGAINST THE CENSUS (sections 15 and 21; EG-ZI\'s "Not built" closed): a blow on my screen spares what the relay\'s census spares the same blow on the same poses - Bastion within 6 m (the strongest, 2% each other holder), my Steadfast Line with three allies within 8 m, my Challenger\'s Oath on a lord\'s blow, my Immovable still a second on the floor, a Lifeline window the census opened, together never past 30%; a companion fallen, gone home or never in, out of reach or unseen spares nothing; the points a blow carries spared by the same share (mutants: the share unapplied; the points unspared; my trail unkept; the trail at the wrong hall; a companion\'s place unshifted; a companion unseen read; the companions\' stamp; the thrower dropped; the runs unread; the Mastery unread; my windows unread; a fallen, a gone-home or an absent companion counted)', () => {
   const C = court(4), { B, lord, subs } = C, [me, a1, a2, a3] = subs;

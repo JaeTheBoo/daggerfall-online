@@ -19,7 +19,7 @@ import { egThreatX } from '../../../src/net/eliteGates/egRun.js';
 import { shDisc } from '../../../src/net/eliteGates/egShape.js';
 import { EG_V_BY_KEY, EG_ACCORDS, egAccordMates, egCardAccords, EG_STORM_N, EG_STORM_M, EG_WEAVE_N, EG_FAR_M, EG_HAMMER_X, EG_AMBUSH_X, EG_WALL_X, EG_KINDLED_M, EG_ECHO_Q } from '../../../src/net/eliteGates/egVestige.js';
 import { HIT_KINDS, healRef } from '../../../src/net/gate/gateBrain.js';
-import { strikeDamage } from '../../../src/net/gate/gateStrike.js';
+import { strikeDamage, BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';
 import { foldEg, EG_STATE_EMPTY } from '../../../src/net/eliteGates/egLink.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { createEgFight, EG_ECHO_Q as FIGHT_ECHO_Q } from '../../../src/scenes/eliteGates/egFight.js';
@@ -349,7 +349,7 @@ test('EG-ZS STONESKIN IN THE CENSUS\'S COUNT (section 15; EG-ZR\'s open issue fo
     for (let k = 1; k <= 4 && B.mem[me].alive; k++) {
       const at = S.tick(10_000), out = [];
       B.F.blows.length = 0;
-      assert.ok(egAim(B.F, S.spec, { o: 0, s: [shDisc(0, 41, 2)], at, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, out));
+      assert.ok(egAim(B.F, S.spec, { o: 0, s: [shDisc(0, 41, 2)], at, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, out));
       const o = egCount(B, at + 900, [{ sub: me, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => [t, 0, 0, 41, B.h]) }], LINE, true);
       if (o.some((f) => f.k === 'bd' && f.to === me)) fell.push(k);
     }
@@ -370,7 +370,7 @@ test('EG-ZS STONESKIN IN THE CENSUS\'S COUNT (section 15; EG-ZR\'s open issue fo
   for (let k = 1; k <= 3; k++) {
     const at = S.tick(10_000);
     B.F.blows.length = 0;
-    egAim(B.F, S.spec, { o: 0, s: [shDisc(0, 41, 2)], at, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, []);
+    egAim(B.F, S.spec, { o: 0, s: [shDisc(0, 41, 2)], at, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], at - 1500, []);
     egCount(B, at + 900, [{ sub: me, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => [t, 0, 0, 41, B.h]) }], LINE, true);
     assert.ok(near(B.mem[me].bd.v * 1250, 1250 - 400 * k, 1e-6), `blow ${k}: the count is the screen's ${1250 - 400 * k} of 1250 (${B.mem[me].bd.v})`);
     egBodyWord(B, me, Math.round(((1250 - 400 * k) / 1250) * 1000), S.now(), LINE);

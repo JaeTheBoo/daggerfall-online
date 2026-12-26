@@ -28,6 +28,7 @@ import { egPieceAt } from '../../../src/net/eliteGates/egSpanLaw.js';
 import { runSpeed } from '../../../src/player/motor.js';
 import { TELL } from '../../../src/ai/tells.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -96,7 +97,7 @@ async function withSpire(fn, { n = 2, h = 2 } = {}) {
   } finally { Date.now = realNow; }
 }
 /** A plain blow (no element) thrown into the room's live fight now - said at once, its landing `at`. */
-const throwBlow = (R, spec, s, at, now, p = 0.4, el = null) => egAim(R.F, spec, { o: 0, s: [s], at, wu: at - now, p, b: 0, el, nm: 'Test Blow' }, [], now, []);
+const throwBlow = (R, spec, s, at, now, p = 0.4, el = null) => egAim(R.F, spec, { o: 0, s: [s], at, wu: at - now, p: p / BREACH_BLOW_LEAST, b: 0, el, nm: 'Test Blow' }, [], now, []);
 
 test('EG-H1 THE WIRE (sections 21, 10.8, 15 and 23): a member\'s word of its body (`vt`, thousandths) and the shared clock\'s ping (`clk`, its number and the one-way delay its clock measured); the count\'s fall (`bd`), the clock\'s answer, Watchfire\'s `tell` (the blow\'s FULL stamp and the lead shown) and the union floor\'s `untell`; a pose on a moving piece carries `pl` - bounded, omitted off a piece, never clamped into one (mutants: `vt` past the whole; a tell with no lead; a ride offset unbounded)', () => {
   for (const k of ['vt', 'clk']) assert.ok(EG_KINDS.includes(k), k);
@@ -227,7 +228,7 @@ test('EG-H1 ONE JUDGE FOR EVERY SHAPE (judgeShapes, net/bossRef.js): each stamp 
   assert.ok(by('ring').includes(3) && !by('haven').includes(3), 'the ring\'s band, never its safe heart');
   assert.ok(by('haven').includes(6) && out.find((o) => o.sub === 'haven' && o.i === 6).share === 0, 'an element\'s blow is seen and takes nothing');
   assert.ok(!by('haven').includes(5) && by('ring').includes(5), 'outside the havens: the haven spares, the rest is struck');
-  assert.equal(out.find((o) => o.sub === 'lane' && o.i === 1).share, 0.25, 'a plain blow\'s share');
+  assert.equal(out.find((o) => o.sub === 'lane' && o.i === 1).share, 0.25 * BREACH_BLOW_LEAST, 'a plain blow\'s share, at the least armour could leave');
   for (const sub of ['up', 'hall', 'silent']) assert.deepEqual(by(sub), [], `${sub}: never counted`);
   assert.deepEqual(judgeShapes(F, bodies, T0 + 200, spec), [], 'each blow once a body');
   // THE HALL'S OWN HAZARDS (judgePlace): the Falling Basalt (plain) counted, a Rampart's vent (fire) seen

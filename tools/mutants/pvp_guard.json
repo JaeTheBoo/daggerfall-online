@@ -10,9 +10,9 @@
   },
   {
     "name": "PVP-GUARD-the-resistance-unread",
-    "file": "src/combat/pvpGuard.js",
-    "old": "  const nat = pcaaoNaturalDamageResistance(entity);",
-    "new": "  const nat = 0;",
+    "file": "src/combat/pcaao.js",
+    "old": "  const natural = pcaaoNaturalDamageResistance(target);",
+    "new": "  const natural = 0;",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ]

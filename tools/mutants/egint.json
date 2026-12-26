@@ -254,7 +254,7 @@
   {
     "name": "EGINT-an-element-counted",
     "file": "src/net/bossRef.js",
-    "old": "      share = a.el == null ? Math.min(1, Math.max(0, a.p)) : 0,",
+    "old": "      share = a.el == null ? countedShare(Math.min(1, Math.max(0, a.p)), a.el) : 0,",
     "new": "      share = Math.min(1, Math.max(0, a.p)),",
     "tests": [
       "test/net/eliteGates/egint_relay.test.js"
