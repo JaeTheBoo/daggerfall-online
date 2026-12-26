@@ -2100,11 +2100,12 @@ home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole
 `-left`. Under `on` a claim of these kinds that no roll holds is paid nothing.
 
 **A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
-`game-server/src/seatTribute.js`), a whole number past 0. Under `on` the home pays it on the kill, with the batch's
-coin, and tells it in the change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed`
-claim with no key is then paid nothing. A kill told while the home holds no character keeps its Tribute for the next
-checkout. Under `log` the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of
-`tp`, and one that finds none is paid whole and counted. Nothing waits.
+`game-server/src/seatTribute.js`), a whole number past 0. The worn pieces are read at each kill, so a Tribute put on
+or taken off counts from the next. Under `on` the home pays it on the kill, with the batch's coin, and tells it in the
+change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed` claim with no key is
+then paid nothing. A kill told while the home holds no character keeps its Tribute for the next checkout. Under `log`
+the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of `tp`, and one that
+finds none is paid whole and counted. Nothing waits.
 
 **Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
 the game server tells it in the book (`k`, `src/net/realm/spoilKills.js`): only kills of beasts a board posts, one row

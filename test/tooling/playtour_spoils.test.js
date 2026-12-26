@@ -54,6 +54,7 @@ import { gsEvDoor } from '../../server/src/characterHome.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { noteFighter } from '../../src/systems/party/partyScale.js';
 import { tributeOnKill } from '../../game-server/src/seatTribute.js';
+import { wearAct, wearWelcomed } from '../../game-server/src/seatWear.js';
 import { judgePlaceFiles, composeMaps } from '../../game-server/src/judgePlaces.js';
 import { bountyLandWild } from '../../src/systems/bounty/bountyQuarry.js';
 import { faunaBandAt } from '../../src/systems/tamrielFauna.js';
@@ -898,6 +899,24 @@ function servedSheetWearing(id) {
   equipItem(sheet, it);
   return sheet;
 }
+
+test("a Tribute follows the seat's gear through a visit: a piece put on after a kill pays from the next, and one taken off pays no more", () => {
+  const killsTold = /** @type {any[]} */ ([]);
+  const sheet = servedSheetWearing('kings-mark');
+  const piece = Object.assign(sheet.items.at(-1), { uid: 'a'.repeat(16) });
+  const slot = piece.equipSlot;
+  const events = { onEvent: (/** @type {any} */ event) => event.k === 'kill' && killsTold.push(event) };
+  const seat = /** @type {any} */ ({ ci: 'c1', sheet, sheetFrom: 'record', events });
+  wearWelcomed(seat, { clock: () => 0 });
+  // the page tells the server its worn set, then fells a foe of level 12
+  for (const worn of [[], [[piece.uid, slot]], []]) {
+    wearAct(seat, { q: killsTold.length + 1, worn: /** @type {[string, number][]} */ (worn), keep: [] });
+    tellKill(seat, { t: 7, entity: { level: 12 } });
+  }
+  assert.deepEqual(killsTold.map((event) => event.tg), [undefined, 60, undefined], 'the piece off, on, and off again');
+  assert.equal(seat.sheet, sheet, 'the one sheet all along');
+  assert.equal(tributeOnKill({ sheet: null }, { t: 7, entity: {} }, 12), 0, 'a seat with no sheet pays none');
+});
 
 test("a Tribute played under claims on: the game server says what a worn Tribute pays on each kill, and the home pays it on the kill with no claim and no wait; the page's own claim, a forged Tribute and one on a kill the seat never struck are paid nothing (mutants: the kill says no Tribute; the home pays no Tribute on the kill; a keyless claim is paid)", async (t) => {
   t.after(after);

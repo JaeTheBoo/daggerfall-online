@@ -6,20 +6,15 @@ import { wornPowers } from '../../src/systems/loot/lootPowers.js';
 import { KNIGHT_CITY_WATCH } from '../../src/characters/mobile/mobileTypes.js';
 import { asOnlinePage } from './lootRolls.js';
 
-/** Each sheet's Tribute a level, worked out once a sheet. @type {WeakMap<object, number>} */
-const perLevel = new WeakMap();
-
-/** The gold a level the record's worn Tributes pay. @param {any} sheet */
+/**
+ * The gold a level the Tributes `sheet` wears now pay. They are read afresh at each kill, as the page reads its own,
+ * since a worn set is laid on the same sheet while its seat plays (seatWear.js).
+ * @param {any} sheet
+ */
 export function tributeOf(sheet) {
-  if (!sheet || typeof sheet !== 'object') return 0;
-  let n = perLevel.get(sheet);
-  if (n === undefined) {
-    // read as the online page reads its own: its loot's powers are on there
-    const powers = asOnlinePage(() => wornPowers(sheet));
-    n = powers.reduce((sum, p) => sum + (p.power.kind === 'tribute' ? Number(p.power.gold) || 0 : 0), 0);
-    perLevel.set(sheet, n);
-  }
-  return n;
+  // read as the online page reads its own: its loot's powers are on there
+  const powers = asOnlinePage(() => wornPowers(sheet));
+  return powers.reduce((sum, worn) => sum + (worn.power.kind === 'tribute' ? Number(worn.power.gold) || 0 : 0), 0);
 }
 
 /** What seat `seat`'s kill of foe `f` at level `l` pays by its Tributes, 0 for none. @param {any} seat @param {any} f @param {number} l */
