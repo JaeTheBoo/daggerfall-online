@@ -2494,7 +2494,7 @@ export function affixWeaponDamage(weapon, damage) {
   return pct ? Math.trunc(damage * (1 + pct / 100)) : damage;
 }
 export const LOOT_RARITY_FOLD = 'lootRarity';
-registerEntityFold(LOOT_RARITY_FOLD, affixFold);
+registerEntityFold(LOOT_RARITY_FOLD, affixFold, { gear: true });
 registerWeaponDamageMod(LOOT_RARITY_FOLD, affixWeaponDamage);
 
 // ── the display ────────────────────────────────────────────────────

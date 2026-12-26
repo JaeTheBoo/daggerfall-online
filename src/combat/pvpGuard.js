@@ -5,7 +5,7 @@
 // referee takes that share of the blow before PVP-HIT's cap (net/siege/refereeHealthShare.js guardedBlow). PVP-WARD: my
 // resistances the same way for a player's spell, by its element (wardedCast).
 
-import { PCAAO_BODY_PARTS, pcaaoNaturalDamageResistance, pcaaoPartKept, pcaaoModules } from './pcaao.js';
+import { pcaaoArmorKept, pcaaoModules } from './pcaao.js';
 import { VIT_GUARD_MAX } from '../net/wire.js';
 import { elementalResistanceChance, savingChance, savingLands, elementFlag } from '../systems/spellcast.js';
 import { spellReflectionChance, chanceValue } from '../systems/effects.js'; // PVP-KIT: Reflect and Absorb
@@ -17,11 +17,9 @@ const ELEMENTS = Object.freeze([0, 1, 2, 3, 4]);
 
 /** The share of a blow `entity`'s armour lets through, per cent, for each of PVP_GUARD_KINDS (edged, blunt, unarmed). */
 export function pvpArmorKept(entity, modules = pcaaoModules()) {
-  const nat = pcaaoNaturalDamageResistance(entity);
-  return PVP_GUARD_KINDS.map((kind) => {
-    const sum = PCAAO_BODY_PARTS.reduce((n, part) => n + pcaaoPartKept(entity, part, kind, nat, modules), 0);
-    return Math.max(0, Math.min(VIT_GUARD_MAX, Math.round(sum / PCAAO_BODY_PARTS.length)));
-  });
+  return PVP_GUARD_KINDS.map((kind) =>
+    Math.max(0, Math.min(VIT_GUARD_MAX, Math.round(pcaaoArmorKept(entity, kind, modules)))),
+  );
 }
 
 /** PVP-WARD: what of a player's spell lands on `entity`, per cent, for each

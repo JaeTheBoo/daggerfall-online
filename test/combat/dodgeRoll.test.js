@@ -34,6 +34,7 @@ import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_HARM_DODGING, readGsHarm } from '../../src/net/gsWire.js';
 import { mountHitNumbers, showDodgingWord, unmountHitNumbers } from '../../src/ui/hitNumbers.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { hitNumberDocument } from '../hitNumberDocument.mjs';
 
 const ORC = 7;
 /** Trained Dodging's most, where each curve starts to slow. */
@@ -111,43 +112,6 @@ const coresLand = (/** @type {any} */ attacker, /** @type {any} */ target, /** @
 function landingModifier(/** @type {(modifier: number) => boolean} */ lands) {
   for (let modifier = -400; modifier <= 400; modifier++) if (lands(modifier)) return modifier;
   return null;
-}
-
-/** A minimal document: the hit numbers' layer and its nodes (test/ui/enhanced/tell9_screen.test.js's own shape). */
-function fakeDocument() {
-  /** @type {any[]} */
-  const nodes = [];
-  const fakeElement = (/** @type {string} */ tag) => {
-    /** @type {any} */
-    const element = {
-      tag,
-      children: [],
-      style: { setProperty() {} },
-      dataset: {},
-      className: '',
-      textContent: '',
-      isConnected: true,
-      append(/** @type {any[]} */ ...children) {
-        this.children.push(...children);
-        for (const child of children) child.parent = this;
-      },
-      addEventListener() {},
-      remove() {
-        this.isConnected = false;
-        this.parent?.children.splice(this.parent.children.indexOf(this), 1);
-      },
-      setAttribute() {},
-    };
-    nodes.push(element);
-    return element;
-  };
-  const body = fakeElement('body');
-  /** @type {any} */ (globalThis).document = { createElement: fakeElement, getElementById: () => null, body };
-  const layer = () => body.children.find((/** @type {any} */ child) => child.id === 'enhanced-hitnums');
-  return {
-    words: () =>
-      (layer()?.children ?? []).filter((/** @type {any} */ node) => node.isConnected).map((/** @type {any} */ node) => [node.className, node.textContent]),
-  };
 }
 
 test('dodge roll: each point pays a fixed share up to trained Dodging\'s most, then less, never reaching the limit', () => {
@@ -352,7 +316,7 @@ test('dodge roll: a server-rolled blow carries the word on its frame, and nothin
 
 test('dodge roll: the enhanced HUD says "Dodge" and "Graze" for my page\'s rolls and the server\'s, never for another\'s', () => {
   assert.equal(showDodgingWord('dodge'), null, 'no enhanced HUD mounted: nothing drawn');
-  const dom = fakeDocument();
+  const dom = hitNumberDocument();
   try {
     mountHitNumbers();
     showDodgingWord('graze');

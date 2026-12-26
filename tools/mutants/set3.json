@@ -2,7 +2,7 @@
   {
     "name": "SET3-setFold-never-registered",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "registerEntityFold(SIGIL_SETS_POWER, setFold);\nregisterWeaponBlowMod(SIGIL_SETS_POWER, setBlow);",
+    "old": "registerEntityFold(SIGIL_SETS_POWER, setFold, { gear: true });\nregisterWeaponBlowMod(SIGIL_SETS_POWER, setBlow);",
     "new": "registerWeaponBlowMod(SIGIL_SETS_POWER, setBlow);",
     "tests": [
       "test/systems/set3_powers.test.js"

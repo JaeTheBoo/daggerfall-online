@@ -28,7 +28,7 @@
 //   armorParts[7]   armour points on that body part: a share off a blow's
 //                   damage (pcaao.js), or off its chance to land (stock)
 //   stats{name}     an attribute, by STAT_KEYS_ORDER name (liveStat)
-//   skills{id}      a skill, by id (skillValue)
+//   skills{id}      a skill, by id (skillValue); gearSkills{id} its part off worn pieces, the folds registered as `gear`
 //   resist{element} a saving-throw bonus per element name
 //   weightMult      a fraction on the carrying capacity
 //   standing[5]     LOOT14: standing with the five social groups (clothingStanding.js reads it into reactionMods)
@@ -78,6 +78,7 @@ export const EMPTY_MODS = Object.freeze({
   armorParts: Object.freeze(new Array(NUMBER_BODY_PARTS).fill(0)),
   stats: Object.freeze({}),
   skills: Object.freeze({}),
+  gearSkills: Object.freeze({}),
   resist: Object.freeze({}),
   resistPast: Object.freeze({}), // per cent off what still lands of an element (lootRarity.js affixFold)
   weightMult: 0,
@@ -91,6 +92,7 @@ export const newMods = () => ({
   armorParts: new Array(NUMBER_BODY_PARTS).fill(0),
   stats: {},
   skills: {},
+  gearSkills: {},
   resist: {},
   resistPast: {},
   weightMult: 0,
@@ -101,11 +103,16 @@ export const newMods = () => ({
 });
 
 const _folds = new Map();
+/** The names of the folds that read worn pieces. */
+const _gearFolds = new Set();
 /** Register a fold by name: `fn(entity) -> mods` (any channel may be
- *  absent). Re-registering a name replaces it; `null` removes it. */
-export function registerEntityFold(name, fn) {
+ *  absent). Re-registering a name replaces it; `null` removes it.
+ *  `gear` marks a fold that reads worn pieces: its skill points are counted in `gearSkills` too. */
+export function registerEntityFold(name, fn, { gear = false } = {}) {
   if (typeof fn === 'function') _folds.set(name, fn);
   else _folds.delete(name);
+  if (gear && typeof fn === 'function') _gearFolds.add(name);
+  else _gearFolds.delete(name);
 }
 export const entityFoldNames = () => [..._folds.keys()];
 
@@ -160,7 +167,7 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
 export function computeEntityMods(entity) {
   if (!entity) return EMPTY_MODS;
   const out = newMods();
-  for (const fn of _folds.values()) {
+  for (const [name, fn] of _folds) {
     let m;
     try {
       m = fn(entity);
@@ -172,7 +179,11 @@ export function computeEntityMods(entity) {
     if (Array.isArray(m.armorParts))
       for (let i = 0; i < NUMBER_BODY_PARTS; i++) out.armorParts[i] += m.armorParts[i] | 0;
     for (const [k, v] of Object.entries(m.stats ?? {})) out.stats[k] = (out.stats[k] ?? 0) + (v | 0);
-    for (const [k, v] of Object.entries(m.skills ?? {})) out.skills[k] = (out.skills[k] ?? 0) + (v | 0);
+    const worn = _gearFolds.has(name);
+    for (const [k, v] of Object.entries(m.skills ?? {})) {
+      out.skills[k] = (out.skills[k] ?? 0) + (v | 0);
+      if (worn) out.gearSkills[k] = (out.gearSkills[k] ?? 0) + (v | 0);
+    }
     for (const [k, v] of Object.entries(m.resist ?? {})) out.resist[k] = (out.resist[k] ?? 0) + (v | 0);
     for (const [k, v] of Object.entries(m.resistPast ?? {}))
       out.resistPast[k] = (out.resistPast[k] ?? 0) + (Number(v) || 0);

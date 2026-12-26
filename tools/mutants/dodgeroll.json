@@ -165,8 +165,8 @@
   {
     "name": "DODGE-a-peer-word-on-my-screen",
     "file": "src/ui/hitNumbers.js",
-    "old": "    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target) && !resolution.target.peer)",
-    "new": "    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target))",
+    "old": "    if (!isFoeBlowAtPlayer(resolution.attacker, resolution.target) || resolution.target.peer) return;",
+    "new": "    if (!isFoeBlowAtPlayer(resolution.attacker, resolution.target)) return;",
     "tests": [
       "test/combat/dodgeRoll.test.js"
     ]

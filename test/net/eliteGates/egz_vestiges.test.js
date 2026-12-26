@@ -37,6 +37,7 @@ import { TRANSPORT_MODES, setCanRunOverride } from '../../../src/systems/transpo
 import { EG_PRES_TEXT, egBeatPlan } from '../../../src/ui/eliteGates/egBeats.js';
 import { _resetPlayerHealForTests } from '../../../src/systems/playerHeal.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -206,7 +207,7 @@ test('EG-ZR STONESKIN (+10 / 18 / 25% maximum health - systems/renownLayer.js se
   const struck = [];
   const fight = createEgFight({ link: { state: () => E, now: () => t }, now: () => t, player: () => e, me: () => me, strike: (d) => struck.push(d), feet: () => realmToDungeon(spec.x0 + mx, 0, mz) });
   for (; t <= at; t += 100) fight.frame();
-  assert.deepEqual([struck, (B.mem[me].cs?.[3] ?? 0) - cs0], [[400], 400], 'a 0.4 blow takes 400 of 1250: the census\'s 400 thousandths');
+  assert.deepEqual([struck, (B.mem[me].cs?.[3] ?? 0) - cs0], [[400], 400 * BREACH_BLOW_LEAST], 'a 0.4 blow takes 400 of 1250 with no armour, and the census\'s count the least of it');
   spireHolderStep(e, null);
   // the void's, the toll's and the lash's shares on the breach client: of the body without the cushion
   B.mem[me].vs = [[vId('stoneskin'), 3]];

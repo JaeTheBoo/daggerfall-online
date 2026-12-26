@@ -14,6 +14,13 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   rolled at `crit / (4 - luckTerm)`, a spell's Luck counted only up to 100 (`steadyLuck`), and a landed crit multiplies the blow by `1 + floor(crit / 5) * 0.05` and adds
   `floor(crit / 4)` to hit. Without the crit module every striker rolls the classic `crit / 3`. The armour term stays
   the mod's.
+- **Worn Critical Strike has a limit** (`criticalGear`, `src/systems/skills.js`). The points a player's gear gives count
+  whole up to +100 (`CRITICAL_GEAR_WHOLE`), then a quarter each, as a trained point past 100 does. Critical Strike raises
+  both the chance of a critical hit and its size, so worn points alone could multiply a blow nine times over. All gear is
+  one total: the Enhances Skill enchantment, a piece's lines and gems, and a set's bonus. A fold that reads worn pieces is
+  registered as `gear` (`registerEntityFold`, `src/systems/entityMods.js`). Training, a star, a blessing, a curse and an
+  event are not gear and count whole. Every formula reads the counted value, in PvP too. The sheet prints every point and
+  says what the gear counts for (`src/ui/criticalGearText.js`).
 - **The place sets the threat** (`PLACE_THREAT`, `placeVeteran`, `wildernessThreat` in `src/systems/skillSoftcap.js`).
   The loot ladder's dungeon tier (`DUNGEON_RARITY_TIER`, `src/systems/loot/lootRarity.js`) also scales a dungeon's
   foes: nothing at tier 4 (a town, a mine, a cave), the whole veteran row at 18 (a Dragon's Den): x2 health, x1.25
@@ -53,7 +60,15 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
-  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does.
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
+  Dagon's Breach and the Elite Breach strike for a share of health, and armour takes half its usual cut off their plain
+  blows (`World-Bosses.md`, Armour against his blows).
+- **The screen says what armour stopped** (`showArmourStopped`, `src/ui/hitNumbers.js`). When a foe's blow lands on the
+  player, the enhanced HUD shows under the reticle how many points of it the armour stopped, at the foe's own scale. The
+  number takes in the armour, its points, a shield's block and the body's natural resistance (`beforeArmourTimes`,
+  `src/combat/hitBeforeArmour.js`). Blows within `ARMOUR_JOIN_MS` are one sum. A blow the game server rolled carries
+  its share (`ar`, `Server-Combat.md`), and a breach boss's plain blow says its own cut. A spell meets no armour and
+  says nothing. The classic HUD shows no numbers.
 - **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). Every strike that lands heals at once. A
   weapon's leech, a Vampiric Effect that strikes and the Berserker's leech together give back at most 5% of the player's
   maximum health a strike, at least a point. Each foe a swing hits is a strike of its own, and no time stands between

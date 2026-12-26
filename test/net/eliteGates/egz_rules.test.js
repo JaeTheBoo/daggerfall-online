@@ -25,6 +25,7 @@ import { createEgClient, EG_HEAL_SEND_MS } from '../../../src/scenes/eliteGates/
 const CAST_SEEN = () => true;
 import { EG_PRES_TEXT } from '../../../src/ui/eliteGates/egBeats.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -316,7 +317,7 @@ test('EG-ZI LIFELINE IN THE CENSUS (sections 15 and 21; EG-ZB\'s departure 8 clo
   assert.deepEqual([t - EG_HEAL_WORD_MS - 1, t - EG_HEAL_WORD_MS, t + 2000, t + EG_LIFELINE_MS, t + EG_LIFELINE_MS + 1].map((at) => dr(me, at)), [0, 0.2, 0.2, 0.2, 0], 'Lifeline I, inside its window');
   // the census applies it to the count: a plain blow of 0.4 inside the window counts 0.32
   const t3 = t + 1500, cx = f.x - 12, cz = f.z;
-  egAim(B.F, spec, { o: 0, s: [shDisc(cx, cz, 2)], at: t3, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], t3 - 1500, []);
+  egAim(B.F, spec, { o: 0, s: [shDisc(cx, cz, 2)], at: t3, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], t3 - 1500, []);
   const cs0 = B.mem[me].cs?.[3] ?? 0, tr3 = subs.map((s, i) => ({ sub: s, tr: [[t3 - 300, f.x + i * 8 - 12, 0, f.z, B.h], [t3 + 100, f.x + i * 8 - 12, 0, f.z, B.h]] }));
   egCount(B, t3 + 900, tr3, LINE);
   assert.equal(B.mem[me].cs[3] - cs0, 320, 'Lifeline I spares a fifth of it in the count');

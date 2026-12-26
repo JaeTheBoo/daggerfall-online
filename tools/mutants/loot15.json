@@ -272,7 +272,7 @@
   {
     "name": "LOOT15-the-fold-unregistered",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "registerEntityFold(LOOT_POWERS, wardrobeFold); // LOOT15",
+    "old": "registerEntityFold(LOOT_POWERS, wardrobeFold, { gear: true }); // LOOT15",
     "new": "void wardrobeFold; // LOOT15",
     "tests": [
       "test/systems/loot15_garments.test.js"

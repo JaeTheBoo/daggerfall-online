@@ -21,6 +21,7 @@ import { egFeatBits } from '../../../src/net/eliteGates/egFeats.js';
 import { ATTACKS, POOLS, STUN_HIT_X, HIT_KINDS } from '../../../src/net/gate/gateBrain.js';
 import { validEgOut } from '../../../src/net/wire.js';
 import { egGive8Halls } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -299,7 +300,7 @@ test('AUDIT EG III lane1 #12 THE CHAINING\'S SHARED BLOW (section 13.4, Morvayn)
   const census = (struck, nm, { el = null, away = [] } = {}) => {
     F.blows.length = 0; F.pend = []; F.held = [];
     const at = S.now() + 10_000, [mx, mz] = spots[struck], out = [];
-    assert.ok(egAim(F, S.spec, { o: M.i, s: [shDisc(mx, mz, 2)], at, wu: 1500, p: 0.4, b: 0, el, nm }, [], at - 1500, out));
+    assert.ok(egAim(F, S.spec, { o: M.i, s: [shDisc(mx, mz, 2)], at, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el, nm }, [], at - 1500, out));
     const cs0 = Object.fromEntries(S.subs.map((s) => [s, [...(S.B.mem[s].cs ?? [0, 0, 0, 0])]]));
     const bodies = S.subs.filter((s) => !away.includes(s)).map((s) => ({ sub: s, tr: [at - 1200, at - 800, at - 400, at + 100].map((t) => [t, spots[s][0], 0, spots[s][1], S.B.h]) }));
     egCount(S.B, at + 900, bodies, LINE, false);

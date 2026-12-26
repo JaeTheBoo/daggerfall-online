@@ -10884,6 +10884,11 @@
   "tr": "4bfe21877eb1",
   "by": "claude-in-session"
  },
+ "combat.armourStopped": {
+  "en": "6ad9601c49cf",
+  "tr": "b7f0a93e7665",
+  "by": "claude-in-session"
+ },
  "combat.dodge": {
   "en": "5f1a7e1f69f3",
   "tr": "d2c13c55e4e8",
@@ -46932,6 +46937,11 @@
  "shop.yourName": {
   "en": "f48db7e9d3ef",
   "tr": "1459ccaadaf8",
+  "by": "claude-in-session"
+ },
+ "skill.criticalGear": {
+  "en": "8d4e7de63d95",
+  "tr": "e45bc80c3643",
   "by": "claude-in-session"
  },
  "skillswap.done": {

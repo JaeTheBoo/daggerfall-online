@@ -70,7 +70,7 @@ import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './sea
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
-import { dodgingWords, rollAtSeatHeard } from './seatRolls.js';
+import { armourWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
@@ -556,7 +556,7 @@ export class RoomFoes {
       );
       noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
-      Object.assign(harm, dodgingWords(resolution, harm.dmg));
+      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
       seatThorns(this, seat, f, harm, nowMs, resolution);
