@@ -15,7 +15,7 @@ import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS, BLOW_TOLD_MS } from '../../game-server/src/foes.js';
 import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
-import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipItem, unequipSlot, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
@@ -169,6 +169,12 @@ test("foes: a pair's blows on one foe come at its flurry's pace, quicker than on
   const soon = 1000 + SWING_PAIR_FLOOR_S * 1000 + 1;
   assert.ok(Number.isFinite(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, soon)), "the pair's next blow lands");
   assert.equal(foes.hit(one, { i: 0, kind: 'melee', dmg: 0 }, soon), null, "one weapon's is too quick");
+  // the second dagger put away on the same sheet, then taken up again
+  unequipSlot(pairSheet, EQUIP_SLOTS.LeftHand);
+  const third = soon + SWING_PAIR_FLOOR_S * 1000 + 1;
+  assert.equal(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, third), null, 'the one dagger left is held to its own pace');
+  equipItem(pairSheet, daggers[1], EQUIP_SLOTS.LeftHand);
+  assert.ok(Number.isFinite(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, third + SWING_PAIR_FLOOR_S * 1000 + 1)), 'the pair again');
 });
 
 test('foes: a blow that reaches a foe where the client last saw it lands while the server\'s foe has moved on', { skip }, async () => {
