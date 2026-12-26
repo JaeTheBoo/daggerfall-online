@@ -220,6 +220,21 @@ from the body the server believes. A blow on a number the server holds no standi
 line counts those apart, on a foe the server does not hold and on a fallen foe, and the log says how long ago a
 fallen one fell. Its page still shows such a foe standing, and no blow takes its health.
 
+**The swing watch.** The swing's rate above is one for every character. The server also times each blow against its own
+character's swing, and only logs what it finds (`game-server/src/swingWatch.js`). The time is the page's own law
+(`getMeleeWeaponAnimTime`) on the seat's record and the weapon the blow named. It adds what the record cannot show yet:
+War Rhythm and Cyclone for their time, the Courier's Haste after a kill, Frenzy at the health the server counts, a
+curse at its best and a set's awake tier. A blow may come `SWING_EARLY_SHARE` sooner than that time, and the rule never
+asks for less than `SWING_LEAST_S`. Only a seat on its character's record is watched.
+
+**Its lines.** Each is `swing watch: ` and one JSON object. `quick` is a blow that came sooner, at most one each
+`QUICK_TOLD_MS` a seat: the weapon, the character's own time, the least time, the time between the blows, and the
+Speed, Strength, bonuses and path it was read from. `visit` counts the seat's blows as it leaves: `judged`, `quick` and
+`untimed` (a weapon in neither hand of the record). `fault` is the seat's first error, which never costs it the blow.
+Not in the time, so left to the slack: a dish's Speed, a festival's, a Quenched blade's, the Mace of Molag Bal's
+Strength and a Cyclone that hit nothing. A gate boss's blows, a duel's and a skill's uses are not watched. Grafana
+reads the lines with the balance log's query (`05-Combat/Balance-Log.md`, Reading it) and this prefix.
+
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
@@ -2944,7 +2959,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. Detection is the page's, with the seat's senses (`senseBag`). **Departure:** a seat on the stock sheet is found within 25 m, through walls. |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
-| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. |
+| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. The character's own swing time is only watched (The swing watch). |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |

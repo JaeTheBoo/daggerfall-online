@@ -7,6 +7,9 @@ import { handsModeOf, HANDS_MODE } from '../../src/combat/twoHands/handsLaw.js';
 import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
 import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
 
+/** Swings a seat may bank against one foe: one in each hand. */
+export const SWING_BANK = 2;
+
 /** Whether a sheet holds a pair, a weapon in each hand, as the two-hands law reads its hands. */
 export function holdsPair(/** @type {any} */ sheet) {
   try {

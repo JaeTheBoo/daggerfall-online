@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { swingSchedule } from '../../src/combat/swingClock.js';
-import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
+import { heldHits, unevenFrames, weaponOf } from '../heldSwings.mjs';
 import { createWeaponRig } from '../../src/combat/weapon/weaponRig.js';
 import {
   createWeaponMachine, machineAttack, machineStep, getMeleeWeaponAnimTime, registerSwingPaceMod,
@@ -31,40 +31,12 @@ const fighter = (right, left = null) => ({
 });
 
 /** A weapon in a fighter's hand, on the swing law's own reading of both. */
-function weaponInHand(item) {
-  const weapon = new PlayerWeapon({ liveSpeed: 100 });
-  const entity = fighter(item);
-  weapon.updateHands(item, null);
-  weapon.applyWeapon();
-  weapon.animCtx = () => weapon.swingCtx(entity);
-  return weapon;
-}
-
-/** The times, in seconds, a held attack button lands its hits over `seconds`, on the frame times `frameTime` answers. */
-function heldHits(weapon, frameTime, seconds) {
-  const hits = [];
-  for (let time = 0; time < seconds;) {
-    const dt = frameTime();
-    weapon.clickAttack(() => 0.5);
-    time += dt;
-    if (weapon.update(dt).includes('hit')) hits.push(time);
-  }
-  return hits;
-}
+const weaponInHand = (item) => weaponOf(fighter(item));
 
 /** Runs `body` with every swing `percent` quicker. */
 function withPace(percent, body) {
   registerSwingPaceMod(PACE_MOD, () => percent);
   try { return body(); } finally { registerSwingPaceMod(PACE_MOD, null); }
-}
-
-/** Frame times that wander a fifth either side of the frame rate's own, the same every run. */
-function unevenFrames(framesPerSecond) {
-  let seed = 7;
-  return () => {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    return (0.8 + (0.4 * seed) / 0x7fffffff) / framesPerSecond;
-  };
 }
 
 test('a held button swings as often at any frame rate, and as often as the swing law says', () => {

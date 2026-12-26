@@ -1,0 +1,272 @@
+[
+  {
+    "name": "SWINGWATCH-early-share-doubled",
+    "file": "game-server/src/swingWatch.js",
+    "old": "export const SWING_EARLY_SHARE = 0.1;",
+    "new": "export const SWING_EARLY_SHARE = 0.3;",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-early-share-gone",
+    "file": "game-server/src/swingWatch.js",
+    "old": "Math.max(SWING_LEAST_S, ownSeconds * (1 - SWING_EARLY_SHARE))",
+    "new": "Math.max(SWING_LEAST_S, ownSeconds)",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-least-ignored",
+    "file": "game-server/src/swingWatch.js",
+    "old": "Math.max(SWING_LEAST_S, ownSeconds * (1 - SWING_EARLY_SHARE))",
+    "new": "ownSeconds * (1 - SWING_EARLY_SHARE)",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-pair-share-dropped",
+    "file": "game-server/src/swingWatch.js",
+    "old": "* (pair ? PAIR_SHARE : 1)",
+    "new": "* 1",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-off-hand-untimed",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (!usingRightHand && table?.[EQUIP_SLOTS.LeftHand] !== weapon) return null;",
+    "new": "if (!usingRightHand) return null;",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-packed-weapon-timed",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (!usingRightHand && table?.[EQUIP_SLOTS.LeftHand] !== weapon) return null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-left-hand-read-as-right",
+    "file": "game-server/src/swingWatch.js",
+    "old": "const ctx = { entity, weaponType, usingRightHand, quickenedPct };",
+    "new": "const ctx = { entity, weaponType, usingRightHand: true, quickenedPct };",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-stock-seat-watched",
+    "file": "game-server/src/swingWatch.js",
+    "old": "seat?.sheetFrom === 'record' && !!seat.sheet;",
+    "new": "!!seat?.sheet;",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-rhythm-any-path",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (awakeMartialId(seat.sheet) === 'warblade') watch",
+    "new": "watch",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-rhythm-never",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (nowMs < watch.rhythmUntil) windows.warRhythm = MARTIAL_NUMBERS.warRhythm.pct;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-rhythm-endless",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (nowMs < watch.rhythmUntil)",
+    "new": "if (watch.rhythmUntil > 0)",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-cyclone-any-technique",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (signatureById(technique)?.path === 'bladedancer') watch",
+    "new": "if (technique) watch",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-cyclone-never",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (nowMs < watch.cycloneUntil) windows.cyclone = MARTIAL_NUMBERS.cyclone.pace;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-windows-not-in-the-law",
+    "file": "game-server/src/swingWatch.js",
+    "old": "ctx?.quickenedPct ?? 0);",
+    "new": "0);",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-haste-a-round-short",
+    "file": "game-server/src/swingWatch.js",
+    "old": "(haste.rounds + 1) * ROUND_MS",
+    "new": "haste.rounds * ROUND_MS",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-haste-unread",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (nowMs < watch.haste.until) stats.speed += watch.haste.speed;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-saved-health",
+    "file": "game-server/src/swingWatch.js",
+    "old": "...(vitals?.max > 0 ? { health: vitals.hp, maxHealth: vitals.max } : {})",
+    "new": "...(vitals?.max > 0 ? {} : {})",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-sets-asleep",
+    "file": "game-server/src/swingWatch.js",
+    "old": " + (sets[stat] ?? 0);",
+    "new": ";",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-curse-counted-twice",
+    "file": "game-server/src/swingWatch.js",
+    "old": " - (Number((wolf ?? vampire)?.statMods?.[stat]) || 0));",
+    "new": ");",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-wolf-armed",
+    "file": "game-server/src/swingWatch.js",
+    "old": "wolf ? (bareHand ? LYCANTHROPE_STAT_MOD : 0)",
+    "new": "wolf ? LYCANTHROPE_STAT_MOD",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-vampire-unread",
+    "file": "game-server/src/swingWatch.js",
+    "old": "vampire ? vampireStatAmount(sheet, stat) : 0",
+    "new": "0",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-told-each-blow",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (nowMs - watch.toldAt < QUICK_TOLD_MS) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-one-bank-for-all-foes",
+    "file": "game-server/src/swingWatch.js",
+    "old": "const drawn = drawBlow(watch, foe, least, nowMs);",
+    "new": "const drawn = drawBlow(watch, watch, least, nowMs);",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-run-never-restarts",
+    "file": "game-server/src/swingWatch.js",
+    "old": "if (bank.n + refilled >= SWING_BANK) Object.assign(bank, { runFrom: nowMs, runBlows: 0 });\n  else bank.runBlows++;",
+    "new": "bank.runBlows++;",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-fault-thrown",
+    "file": "game-server/src/swingWatch.js",
+    "old": "    if (watch.faulted) return;\n    watch.faulted = true;",
+    "new": "    throw error;",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-fault-told-each-time",
+    "file": "game-server/src/swingWatch.js",
+    "old": "    if (watch.faulted) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-leave-told-twice",
+    "file": "game-server/src/swingWatch.js",
+    "old": "  watches.delete(seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-room-not-watched",
+    "file": "game-server/src/foes.js",
+    "old": "      watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-leave-not-told",
+    "file": "game-server/src/seats.js",
+    "old": "    swingWatchEnded(foes, seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  },
+  {
+    "name": "SWINGWATCH-kill-not-told",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat) noteSwingKill(this, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swingwatch.test.js"
+    ]
+  }
+]
