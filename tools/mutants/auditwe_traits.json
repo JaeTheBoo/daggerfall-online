@@ -148,8 +148,8 @@
   {
     "name": "AUDIT-WE-L2-13-the-number-unretold",
     "file": "src/scenes/foeTraitsHost.js",
-    "old": "  if (d !== damage) retellHit(entity, d, t('bossTraits.tag.resisted', 'Resisted')); // L2-13: the number that landed, said so",
-    "new": "  // L2-13: the number that landed, said so",
+    "old": "  if (landed !== damage) retellHit(entity, landed, resisted !== damage ? t('bossTraits.tag.resisted', 'Resisted') : '');\n",
+    "new": "",
     "tests": [
       "test/scenes/auditwe_traits.test.js"
     ]
@@ -211,8 +211,8 @@
   {
     "name": "AUDIT-WE-L5-6-the-rules-never-told",
     "file": "src/scenes/foeTraitsHost.js",
-    "old": "  for (const l of bossTraitsTaught(entity)) say?.(l);\n  return d;",
-    "new": "  return d;",
+    "old": "  for (const line of bossTraitsTaught(entity)) say?.(line);\n",
+    "new": "",
     "tests": [
       "test/scenes/auditwe_traits.test.js"
     ]

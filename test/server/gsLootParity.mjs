@@ -64,7 +64,8 @@ async function server() {
   const kinds = [...foes.foes.filter((f) => !f.entity.isClass).slice(0, BODIES / 2), ...foes.foes.filter((f) => f.entity.isClass).slice(0, BODIES / 2)];
   const named = process.env.PARITY_BODIES ? process.env.PARITY_BODIES.split(',').map((i) => foes.foes[Number(i)]) : null;
   const bodies = named ?? (process.env.PARITY_ALL ? foes.foes : [...new Set([...kinds, ...marked('champion'), ...marked('eliteFoe')])]);
-  for (const f of bodies) foes._land(f, seat, 1e9, 1000);
+  // whole: a strong foe far from a city does not fall to one blow
+  for (const f of bodies) foes._land(f, seat, 1e9, 1000, { kind: 'melee', weapon: null, whole: true });
   const rows = [];
   const piles = named ? [] : [...foes.loot.boxes.keys()].filter((canon) => canon.startsWith('loot:')).slice(0, process.env.PARITY_ALL ? undefined : PILES);
   for (const canon of [...bodies.map((f) => `corpse:${f.i}`), ...piles]) {

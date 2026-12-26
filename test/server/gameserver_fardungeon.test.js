@@ -3,73 +3,22 @@
 // grade, and its loot and its vault pay by it. In the Bay and past it, on real dungeons.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { installRoomMods } from '../../game-server/src/mods.js';
-import { dungeonLevel, loadGameFiles } from '../../game-server/src/levels.js';
-import { worldSpawnAt } from '../../game-server/src/madeDungeons.js';
-import { tamrielReady } from '../../game-server/src/serverTamriel.js';
-import { standElite } from '../../game-server/src/eliteStand.js';
 import { delveVaultList, vaultDungeonsReady, vaultLocationOf } from '../../game-server/src/delveVaultRoll.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { BALANCE_LINE } from '../../game-server/src/balanceLog.js';
-import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
-import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
 import { dungeonFarGrade, FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
-import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
-import { spawnsDungeon, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { setCityMaps } from '../../src/world/cityDistance.js';
 import { FAR_LOOT } from '../../src/systems/loot/farLoot.js';
-import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { farTermsAsPage, stoodAsPage } from './pageLayout.mjs';
+import { bayDungeonOf, game, laidOf, skip, spawnPastTheBayOf } from './farRooms.mjs';
 
-const ARENA2 = process.env.ARENA2_PATH;
-const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 installRoomMods();
 
-let files = null;
-const game = () => (files ??= loadGameFiles(ARENA2));
-/** The level the server builds for the room a page at `location` enters. */
-const levelOf = (location) => {
-  const size = dungeonRoomSize(dungeonLocationFor(location, { online: true }));
-  return dungeonLevel(game(), roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size }), undefined, { reach: 'all' });
-};
-/** The first dungeon of the Bay of grade `grade` whose room holds at least `least` foes, built. */
-function bayDungeonOf(grade, least = 20) {
-  const { maps } = game();
-  for (let region = 0; region < maps.regionCount; region++)
-    for (let index = 0; index < (maps.getRegion(region)?.mapTable?.length ?? 0); index++) {
-      const location = maps.getLocation(region, index);
-      if (!location?.hasDungeon || dungeonFarGrade(location) !== grade) continue;
-      const level = levelOf(location);
-      if (level && laidOf(level, 1).length >= least) return level;
-    }
-  return null;
-}
-/** The first spawned dungeon past the Bay of grade `grade`, built. */
-function spawnPastTheBayOf(grade) {
-  for (let py = -800; py < 1500; py += 7)
-    for (let px = -1200; px < 3500; px += 11) {
-      if (inBay(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) continue;
-      const location = worldSpawnAt(game().maps, px, py);
-      const level = location && dungeonFarGrade(location) === grade ? levelOf(location) : null;
-      if (level) return level;
-    }
-  return null;
-}
-/** The layout's records at `playerLevel`, an Elite dungeon's copies among them. */
-const laidOf = (level, playerLevel) =>
-  standElite(
-    collectDungeonEnemies(
-      level.dungeon.blocks.map((block) => ({ markers: block.layout.markers, waterLevel: block.layout.waterLevel, originX: block.originX, originZ: block.originZ })),
-      { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel, alternate: false },
-    ),
-    level.location,
-    level.collider,
-  ).filter((record) => ENEMY_BASICS[record.mobileType]);
 /** The roster an online page at `playerLevel` builds, with its marks on it. */
 function pageRoster(level, playerLevel) {
   const { location } = level;
@@ -120,8 +69,7 @@ test('far in the Bay the server stands its page\'s foes and marks, stronger from
 });
 
 test('far past the Bay the same holds of a spawned dungeon', { skip }, async () => {
-  assert.equal(await tamrielReady(game()), true);
-  await holdsFar(spawnPastTheBayOf(FAR_GRADE_MAX));
+  await holdsFar(await spawnPastTheBayOf(FAR_GRADE_MAX));
 });
 
 test('near a city a dungeon stands what it always stood, at any level', { skip }, async () => {

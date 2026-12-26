@@ -17,6 +17,7 @@ import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { applyChampion } from '../../src/systems/champions.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';
 import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';
@@ -58,7 +59,7 @@ const apiHook = (prop) => {
   assert.ok(p, `the dungeon's api hands ${prop}`);
   return S.slice(p.value.start, p.value.end);
 };
-const FREE = { effectiveLevel, applyChampion, wearDungeonMarks, applyProgressionScalingTo: () => {}, grantEliteLoot: () => {} };
+const FREE = { effectiveLevel, applyChampion, wearDungeonMarks, standInDungeon, applyProgressionScalingTo: () => {}, grantEliteLoot: () => {} };
 const scoped = (state) =>
   new Proxy(state, {
     has: (t, k) => k !== '__s',

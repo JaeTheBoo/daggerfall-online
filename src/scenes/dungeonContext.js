@@ -65,9 +65,10 @@ import { openPixelDial } from '../ui/pixelDial.js';   // PX15b: the Tab compass 
 import { ActionTextBox, ActionInputBox } from '../ui/actionText.js';
 import { searchableKind, searchName, SEARCH_KINDS, SEARCH_FOES_PER_PLAYER, SEARCH_FOE_SPACING, SEARCH_DOOR_REACH_M, searchKey, searchCooldownLeft, markSearched, isPicked, markPicked, searchedText, searchReachFor, searchLockValue, rollSearchOutcome, pickSearchUndead, pickRosterFoe, rollSearchElite, searchMessage, mintSearchFind, setSearchClock } from '../systems/searchables.js';   // SEARCH1: coffins, shelves, headstones, chests and crates
 import { kinPickerOf } from '../characters/foeKin.js';   // a search's group: the named foe and its kin, mixed
-import { mixFoeGroups } from '../characters/foeGroups.js';
-import { farTermsOf, standFarFoes } from '../characters/farFoes.js';
+import { farTermsOf, standLayoutFoes } from '../characters/farFoes.js';
 import { dungeonFarGrade } from '../systems/dungeon/farDungeon.js';
+import { standInDungeon } from '../systems/dungeon/dungeonFoeStand.js';
+import { limitedBlow } from '../combat/foeBlowLimit.js';
 import { silverFindAt } from '../systems/silverFinds.js';   // SILVER-FINDS: a body, a treasure pile or a search's find holds silver now and then
 import { createLockpickHost, LOCKPICK_HOST_WORDS } from './lockpickHost.js';   // LOCKPICK: Steal mode's pick plays the lock's tumblers - SEARCH1's locked chest picks as an interior door does (its `inside`)
 import { registerPresenter, messageBox } from '../systems/notify.js';   // ENH-NOTICE3: this context's window stack and its PopupText, offered to the one door every message goes through - and the door itself, for the seams that name a KIND
@@ -1185,14 +1186,13 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       ...eliteCopyRays(collider),
     })
     : (_undercroftHall ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);   // the hall's chained beasts, never a random foe, and past its reach the keep's own (the game server's list too)
-  // each group of one kind mixed over its kin, as the game server mixes the room's (characters/foeGroups.js)
+  // each group of one kind mixed over its kin, and online far from a city some turned into stronger creatures, as the
+  // game server stands the room's; more of those stand as champions and elites
   const _foesSeed = dfLocation.dungeon.recordElement.header.locationId;
-  const _mixedEnemies = mixFoeGroups(_stoodEnemies, { seed: _foesSeed, level: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity), allows: wildHallAllows(dfLocation.wildRing) });
-  // online and far from a city, some are turned into stronger creatures, and more stand as champions and elites
   const _eliteOnline = isOnlinePage() || opts.selfId?.() != null;
   const _farGrade = _eliteOnline ? dungeonFarGrade(dfLocation) : 0;
   const _farTerms = farTermsOf(_farGrade, effectiveLevel(playerEntity));
-  const enemies = standFarFoes(_mixedEnemies, { terms: _farTerms, dungeonType: dfLocation.mapTableData?.dungeonType, seed: _foesSeed });
+  const enemies = standLayoutFoes(_stoodEnemies, { level: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity), allows: wildHallAllows(dfLocation.wildRing), terms: _farTerms, dungeonType: dfLocation.mapTableData?.dungeonType, seed: _foesSeed });
   if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (wearDungeonMarks, eliteLootOpts), on every client alike
   if (!_undercroftHall) markDungeonChampions(enemies, _foesSeed, _farTerms.championPerMille);   // ARENA-FIX 4: no champion among the chained beasts   // LOOT7: the layout's champions, a hash of the place and the marker - every client the same, no wire word
   // ELITE FOES: an Elite Dungeon holds 3 or 4 champions among its foes - a pure pick over the list every client builds,
@@ -1541,6 +1541,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return
+      standInDungeon(entity, e, dfLocation, _farGrade, effectiveLevel(D.playerEntity));   // over its marks and its scaling, as the game server's build wears it
       // S1/E4b/AUDIT 18/AUDIT 24/LR1: SetEnemyCareer's whole loot chain -
       // the table on the PLAYER's level and gender, the equipment
       // appended and put on, the map/potion/recipe trio, the port's
@@ -1634,6 +1635,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return
+      standInDungeon(entity, e, dfLocation, _farGrade, effectiveLevel(D.playerEntity));   // over its marks and its scaling, as the game server's build wears it
       spawnEnemyLoot(entity, e.mobileType, basics, D.playerEntity, { ...eliteLootOpts(e), where: 'dungeon' });   // ELITE: +20% drops, +20% quality. RF2: SetEnemyCareer's whole loot chain, one seam (the table, the kit, the trio, the port's roll)
       if (_wildDungeon) wildLootAfter(entity);   // WILD1: twice the gold
       if (e.eliteFoe) grantEliteLoot(entity, effectiveLevel(D.playerEntity));   // ELITE FOES: the champion's own drop
@@ -7028,7 +7030,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       onInflictPoison: (att, tgt, pt) => inflictPoison(foeDeps.playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),
       say: (l) => hudText.add(l),   // C-slice: equipment breaks speak
     });
-    const dmg = served ? rolled : blowScaled(f.ai, _weighHit(f, rolled));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
+    const dmg = limitedBlow(f.entity, playerEntity, served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
     if (dmg > 0) audio.playOneShot(hitSoundFor(wpn), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
     // C2-slice (combat-9): a connected attack that LOST the roll
     // rings the miss sound too (ApplyDamageToPlayer's else arm).

@@ -262,8 +262,8 @@
   {
     "name": "PSCALE1-dungeon-arrow-unweighed",
     "file": "src/scenes/foeShaft.js",
-    "old": "const dmg = served ? rolled : _weighHit(shooter, rolled);",
-    "new": "const dmg = served ? rolled : ((x, d) => d)(shooter, rolled);",
+    "old": "served ? rolled : _weighHit(shooter, rolled)",
+    "new": "served ? rolled : ((x, d) => d)(shooter, rolled)",
     "tests": [
       "test/systems/party/pscale1.test.js",
       "test/systems/auditpscale1.test.js"

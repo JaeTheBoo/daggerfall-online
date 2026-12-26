@@ -2,8 +2,8 @@
   {
     "name": "DA-ELITE-SPELLS-instant-unscaled",
     "file": "src/systems/effects.js",
-    "old": "      const n = casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e));",
-    "new": "      const n = magnitude(e);",
+    "old": "casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e))",
+    "new": "magnitude(e)",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "DA-ELITE-SPELLS-rounds-unscaled",
     "file": "src/systems/effects.js",
-    "old": "    const n = casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school);",
-    "new": "    const n = effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster);",
+    "old": "casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school)",
+    "new": "effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster)",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "DA-ELITE-SPELLS-the-player-scaled-too",
     "file": "src/systems/effects.js",
-    "old": "  const scale = caster?.isPlayer ? 1 : caster?.damageScale;\n  if (!(damage > 0)",
-    "new": "  const scale = caster?.damageScale;\n  if (!(damage > 0)",
+    "old": "  const scale = caster?.isPlayer ? 1 : spellScaleOf(caster);\n",
+    "new": "  const scale = spellScaleOf(caster);\n",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]

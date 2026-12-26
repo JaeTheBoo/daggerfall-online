@@ -7,9 +7,10 @@
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
-import { mixFoeGroups } from '../../src/characters/foeGroups.js';
-import { farTermsOf, standFarFoes } from '../../src/characters/farFoes.js';
+import { farTermsOf, standLayoutFoes } from '../../src/characters/farFoes.js';
 import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
+import { hitTaken } from '../../src/characters/farFoeStats.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity, loadEnemyCareer, applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { EnemyAI, foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
@@ -238,12 +239,11 @@ export class RoomFoes {
     const stood = this.hall ? undercroftFoes(this.hall, laid) : laid;
     // an Elite dungeon's copies at every marker, as its page stands them, before the marks are picked over them
     standElite(stood, location, this.level.collider);
-    // each group of one kind mixed over its kin, as its page mixes it; a building's list is empty and names no dungeon
-    const mixed = stood.length ? mixFoeGroups(stood, { seed: this.place.locationId, level: playerLevel, allows: hallAllows(this.level) }) : stood;
-    // far from a city some are turned into stronger creatures, and more stand as champions and elites, as on its page
+    // each group of one kind mixed over its kin, and far from a city some turned into stronger creatures and more stood
+    // as champions and elites, as on its page; a building's list is empty and names no dungeon
     this.farGrade = dungeonFarGrade(location);
     const far = farTermsOf(this.farGrade, playerLevel);
-    const list = standFarFoes(mixed, { terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.place.locationId });
+    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.place.locationId }) : stood;
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
     this.loot.mark(list, far);
@@ -326,6 +326,8 @@ export class RoomFoes {
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
     // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
     wearHallTier(entity, e, this.level);
+    // Over them, what the dungeon itself makes of a foe. One led here is one its page stood loose.
+    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);
     if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
@@ -768,15 +770,15 @@ export class RoomFoes {
     // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
     if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;
-    const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
+    const landing = { struck: dmg, limited: dmg, taken: dmg, spared: false, paid: null };
     const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);
     if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
     return reached;
   }
 
-  /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the
-   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log.
-   *  `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
+  /** The landing itself (`_land`, above). `landing` takes what a boss's traits, the fewest hits that fell the foe and a
+   *  staff boss's share left of the blow, whether a revenant took none of it, and what a kill told its killer's home
+   *  (`paid`), for the balance log. `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
   _landBlow(f, seat, dmg, nowMs, how, landing, source = null) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
@@ -796,9 +798,11 @@ export class RoomFoes {
     }
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
+    const limited = hitTaken(f.entity, struck, { ...how, blow: !!seat || how.kind !== 'melee' });
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
-    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
+    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;
     landing.struck = struck;
+    landing.limited = limited;
     landing.taken = d;
     // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
     if (revenantRoars(f, nowMs)) {

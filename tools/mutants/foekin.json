@@ -219,14 +219,14 @@
   {
     "name": "FG-the-page-mixes-nothing",
     "file": "src/scenes/dungeonContext.js",
-    "old": "const _mixedEnemies = mixFoeGroups(_stoodEnemies, {",
-    "new": "const _mixedEnemies = ((list) => list)(_stoodEnemies, {",
+    "old": "const enemies = standLayoutFoes(_stoodEnemies, {",
+    "new": "const enemies = ((list) => list)(_stoodEnemies, {",
     "tests": ["test/characters/foegroups.test.js"]
   },
   {
     "name": "FG-the-server-mixes-nothing",
     "file": "game-server/src/foes.js",
-    "old": "stood.length ? mixFoeGroups(stood, {",
+    "old": "stood.length ? standLayoutFoes(stood, {",
     "new": "stood.length ? ((records) => records)(stood, {",
     "tests": ["test/characters/foegroups.test.js"]
   },
