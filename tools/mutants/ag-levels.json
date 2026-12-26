@@ -94,9 +94,9 @@
   },
   {
     "name": "LV-renown-assist-none",
-    "file": "game-server/src/foes.js",
-    "old": "    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);",
-    "new": "    void tellAssists;",
+    "file": "game-server/src/killPay.js",
+    "old": "  tellAssists(room.bodies ?? [], killer, foe, fellMs, region);",
+    "new": "  void tellAssists;",
     "tests": [
       "test/server/gameserver_killrenown.test.js",
       "test/tooling/playtour_levels.test.js"
@@ -231,9 +231,9 @@
   },
   {
     "name": "LV-region-kill-none",
-    "file": "game-server/src/foes.js",
-    "old": "    const rg = regionOfLevel(this.level);",
-    "new": "    const rg = null;",
+    "file": "game-server/src/killPay.js",
+    "old": "  const region = regionOfLevel(room.level);",
+    "new": "  const region = null;",
     "tests": [
       "test/tooling/playtour_levels.test.js"
     ]

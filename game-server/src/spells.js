@@ -39,6 +39,8 @@ import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 import { BookWaits } from './bookWaits.js';
 import { withSpellLanding } from './balanceLog.js';
+import { bodyBurns } from './downBody.js';
+import { bodyStruck, bodyRounds } from './killPay.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -471,8 +473,8 @@ export class RoomSpells {
   /**
    * A missile its page flew, in a room where the server has no ground to fly one over: the held foes the page says
    * the missile, or its blast, reached (`on`). Each is struck by the server's roll if it is held and alive, within a
-   * missile's flight of the seat's body, and within a blast's width of the first one struck. A spell at one target
-   * strikes one. Answers how many it struck.
+   * missile's flight of the seat's body, and within a blast's width of the first one struck. A Troll's body that may
+   * yet get up is struck as its page strikes one. A spell at one target strikes one. Answers how many it struck.
    */
   _reached(seat, s, spell, level, place, token, on, from) {
     if (spell.rangeType !== 2 && spell.rangeType !== 4) return 0;
@@ -481,10 +483,11 @@ export class RoomSpells {
     let struck = 0;
     for (const i of spell.rangeType === 2 ? on.slice(0, 1) : on) {
       const f = this.room.rest?.get(i);
-      if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;
+      if (!f?.led || (f.dead && !bodyBurns(f)) || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;
       if (first && far(f.ai.feet, first) > REACHED_WIDTH_M) continue;
       first ??= Array.from(f.ai.feet);
-      this._strike(f, seat, spell, level, place, token);
+      if (f.dead) this._strikeBody(f, seat, spell, level);
+      else this._strike(f, seat, spell, level, place, token);
       struck++;
     }
     s.landed += struck;
@@ -590,6 +593,13 @@ export class RoomSpells {
     // a cast's landing is told to its seat as a blow's verdict is: what it took off the foe's health, for the page's number
     if (token?.n != null) seat.send?.({ t: 'blow', i: f.i, d: Math.max(0, Math.round((before - f.entity.health) * 100) / 100), sp: token.n, ...(f.enc ? { xs: 1 } : {}), ...(r ? {} : { no: 1 }) });
     return r;
+  }
+
+  /** A seat's missile met a body that may yet get up (killPay.js): what lasts of its spell runs rounds from now on. */
+  _strikeBody(f, seat, spell, level) {
+    const landed = bodyStruck(this.room, f, seat, spell, level);
+    if (bodyBurns(f)) this._runs(f, f.down.entity);
+    return landed;
   }
 
   /**
@@ -719,6 +729,12 @@ export class RoomSpells {
   _hold(f, seat) {
     if (f.dead || !f.entity.activeEffects?.length) return;
     if (seat) f.fxBy = seat;
+    this._runs(f, f.entity);
+  }
+
+  /** Foe `f`'s rounds run while `entity`, its own or its body's, holds an effect. */
+  _runs(f, entity) {
+    if (!entity.activeEffects.length) return;
     this.held.add(f);
     if (this.roundAt === -Infinity) this.roundAt = this.room.nowMs + ROUND_MS;
   }
@@ -726,7 +742,7 @@ export class RoomSpells {
   /**
    * One tick for the foes that hold an effect: each classic minute their rounds run by the client's round rule, and a
    * live stat drained to nothing kills, as the client checks each frame. A foe that holds nothing more, or died, drops
-   * out. A room with no such foe returns at once.
+   * out; a body that may yet get up runs its own. A room with no such foe returns at once.
    */
   step(nowMs, dt) {
     this.magic?.step(nowMs);
@@ -739,6 +755,10 @@ export class RoomSpells {
     const from = this.minute;
     this.minute += rounds;
     for (const f of this.held) {
+      if (bodyBurns(f)) {
+        if (!bodyRounds(this.room, f, from, from + rounds)) this.held.delete(f);
+        continue;
+      }
       if (!f.dead) {
         const sinks = this._sinks(f, null, null, null, { rounds: true });
         if (rounds) runMagicRoundsFor(f.entity, from, from + rounds, { sinks, rolls: this.room.rolls });
@@ -928,11 +948,13 @@ export class RoomSpells {
 
   /**
    * Where a seat's missile landed, for the flight core's hit handler: on the foe it struck (`{ foe }`), or for an
-   * area at range where it burst (`{ point }`), each foe in the sphere with no wall between. `shot` is what `cast`
-   * handed the flight. Answers how many foes it landed on, and counts them for the seat's leave line.
+   * area at range where it burst (`{ point }`), each foe in the sphere with no wall between. A body it met that may
+   * yet get up (`{ body }`) takes the spell itself, and an area bursts there as well. `shot` is what `cast` handed the
+   * flight. Answers how many foes it landed on, and counts them for the seat's leave line.
    */
-  landAt(seat, shot, { foe = null, point = null } = {}) {
+  landAt(seat, shot, { foe = null, point = null, body = null } = {}) {
     let n = 0;
+    if (body) this._strikeBody(body, seat, shot.spell, shot.level);
     if (foe) n = this._strike(foe, seat, shot.spell, shot.level, shot.place, shot.token) ? 1 : 0;
     else if (point && shot.spell.rangeType === 4) {
       const struck = sweepFoes(point, EXPLOSION_RADIUS, this._live()).filter((f) => this.room.sees(point, centreOf(f)));

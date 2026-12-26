@@ -385,8 +385,8 @@
  {
   "name": "GSCARRY-a-body-is-asked-for-every-frame",
   "file": "src/scenes/gsLedHost.js",
-  "old": "      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);\n",
-  "new": "      else if (f._gsCarry) carry(f, pool);\n",
+  "old": "      else if (f._gsCarry && f.corpse && !f.corpseDestroyed && f._gsCarryNo !== welcomes) carry(f, pool);\n",
+  "new": "      else if (f._gsCarry && f.corpse && !f.corpseDestroyed) carry(f, pool);\n",
   "tests": [
    "test/scenes/gsled.test.js",
    "test/server/gameserver_cellpage.test.js"
@@ -395,7 +395,7 @@
  {
   "name": "GSCARRY-a-body-is-never-asked-for",
   "file": "src/scenes/gsLedHost.js",
-  "old": "      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);\n",
+  "old": "      else if (f._gsCarry && f.corpse && !f.corpseDestroyed && f._gsCarryNo !== welcomes) carry(f, pool);\n",
   "new": "",
   "tests": [
    "test/scenes/gsled.test.js",

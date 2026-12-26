@@ -330,6 +330,17 @@ function paysOf(seat, foe, paid) {
   return { renown: renownPartyXp(renownKillXp(paid.l ?? foe?.entity?.level ?? 1, seat.renown ?? null), party), party, tribute: paid.tg ?? 0, huntersMark: paid.hm === 1 };
 }
 
+/**
+ * The body of `foe` burnt, so it never gets up again: what the kill paid `killer`, whose line at its fall paid nothing
+ * (killPay.js). `burner` is the seat whose spell burnt it, `paid` as paysOf has it.
+ * @param {any} room @param {any} foe @param {any} killer @param {any} burner @param {any} paid
+ */
+export function noteBodyBurnt(room, foe, killer, burner, paid) {
+  const pays = paysOf(killer, foe, paid);
+  if (pays) visitOf(killer).renown += pays.renown;
+  room.log?.(BALANCE_LINE + JSON.stringify({ kind: 'burn', room: room.key, ...placeOf(room), foe: foeOf(foe), killer: whoOf(killer, killer.vitals?.max, false), burner: burner.name ?? '?', pays }));
+}
+
 /** The fight of `foe`, begun at its first blow. @param {any} foe @param {number} nowMs */
 function fightOf(foe, nowMs) {
   let fight = fights.get(foe);

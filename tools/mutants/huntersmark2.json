@@ -83,7 +83,7 @@
   {
     "name": "HUNTERS-MARK-II-mate-renown-gone",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "    f.dead = true;\n    renownFoeDied(f);\n    if (f._pupQuest)",
+    "old": "    f.dead = true;\n    foeFelled(f, null, corpsePrefabs.rises(f));\n    if (f._pupQuest)",
     "new": "    f.dead = true;\n    if (f._pupQuest)",
     "tests": [
       "test/scenes/huntersmark2_wire.test.js"

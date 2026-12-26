@@ -370,8 +370,8 @@
   },
   {
     "name": "GSVIT-kill-uncounted",
-    "file": "game-server/src/foes.js",
-    "old": "    if (seat) this.vitals.killed(seat, nowMs);\n",
+    "file": "game-server/src/killPay.js",
+    "old": "    room.vitals.killed(killer, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_vitals.test.js"

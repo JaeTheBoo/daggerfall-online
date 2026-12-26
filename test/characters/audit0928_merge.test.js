@@ -9,6 +9,7 @@
 // Mounted, not matched: HEAD's own statements sliced out of dungeonContext.js, world.js and worldModes.js
 // (test/net/restsync.test.js's harness) over the real createOceanHolesAbyss, entered through its pit as
 // test/scenes/oh_abyss.test.js enters it; the art, the careers, the motor and the renderer are the only stubs.
+import { KILL_DOORS } from '../killDoors.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -149,7 +150,7 @@ function context({ authority, self }) {
     enemyControllerHeight: () => 1.8, waterSurfaceYAt: () => null, isActionDoor: () => false, hasBowAttack: () => false,
     getPref: () => false, enhancedNav: {}, liveStat: () => 50, spawnEnemyLoot: () => {}, asCandidate: (r) => r,
     assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, renownFoeCarry: () => {}, renownFoeRevived: () => {},
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, addCorpseFood: () => {}, stampWonWeapons: () => {}, spawnCorpse: (f) => { f.corpse = true; },
+    ...KILL_DOORS, addCorpseFood: () => {}, stampWonWeapons: () => {}, spawnCorpse: (f) => { f.corpse = true; },
     playerEntity: {}, _wallNow: () => 1000, _sharedFoe: () => false, fightN: () => 1,
     placeFoeEnv: (o) => o, entityOccupancy: () => () => false, fieldOfView: () => 1.2, placeFoeFreely: () => ({ x: 6, y: 0, z: 6 }),
     inFireWard, dungeonFires: [],   // REST3: the spawn's ward (a free name there, the law's own import), no fire placed here

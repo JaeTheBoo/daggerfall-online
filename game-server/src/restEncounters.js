@@ -27,6 +27,7 @@ import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js'
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
 import { drownedSpawn, abyssFires } from './abyssFoes.js';
 import { eventAskRefusal } from './eventAsks.js';
+import { layDown } from './downBody.js';
 import { askTier, tierMark, greaterGiantRefusal, holdGreaterGiant } from './tierFoes.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
@@ -435,6 +436,7 @@ export class RestEncounters {
       foe.dead = true;
       foe.ai.moving = false;
       foe.killedMs = this.room.nowMs ?? 0;
+      if (carried.down) layDown(foe);
       if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);
       // its asker's own kill is named so on its record, for a page that asked for it as standing
       if (carried.mine) foe.killedBy = seat;

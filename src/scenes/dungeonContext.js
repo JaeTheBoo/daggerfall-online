@@ -349,6 +349,7 @@ const LOOSE_PUPPETS_MAX = Math.max(24, CELL_LOOSE_PUPPETS);
 export const LAYOUT_MISMATCH_TEXT = 'Another player here has this dungeon laid out differently, maybe from an older version of the game. Reload the page so you all see the same monsters.';
 import { partyFoeLoses, partyFoeHits, partyFoeHeals, noteFighter, foeFighters, takeWholeBlow, PARTY_ME } from '../systems/party/partyScale.js';   // PSCALE1: a shared foe weighs whoever fights it
 import { renownFoeStruck, renownFoeDied, renownFoeCarry, renownFoeRevived } from '../net/renownTracker.js';   // RENOWN1: a foe the player fought pays its Renown XP when it dies, by any hand   // AUDIT RENOWN1 GAME-10: a rebuilt foe keeps my blows, a revived one forgets them
+import { foeFelled, foeSlainByMe } from './foeKill.js';
 import { reportPlayerKill, killFxOf } from '../systems/playerKills.js';   // SET2: my own kills, told
 import { hearEliteFoesIn } from '../systems/questlines/qlEliteFoe.js';   // QL11: an elite foe of an Elite dungeon, slain - the act's own module (AUDIT QUESTLINES ACTS-8)
 import { sparedByPlayer } from '../combat/friendlyFire.js';   // AUDIT CC-B6: the thrown torch's pass
@@ -5728,7 +5729,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     }
     // AUDIT SET P-M3: THE HOST'S WORD THAT MY BLOW KILLED IT (its record's `v`, roomRecord's) - read before the death below
     // lays the body, once: the frame after finds the foe dead
-    if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) reportPlayerKill(f.entity, { ...REMOTE_KILL, fx: killFxOf(f) });   // STOREFRONT: and where it falls
+    if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) foeSlainByMe(f, { ...REMOTE_KILL, fx: killFxOf(f) }, corpsePrefabs.rises(f));   // STOREFRONT: and where it falls
     if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) egFindStruck(f.entity, roomLootOn() && roomCanonOfFoe(f) != null).catch(() => {});   // EG-E3: my blow killed an elite - my client asks the find (systems/eliteGates/egFind.js); a room's body's key to my pack (PARTY-LOOT)
     // LOOT7-CHECK DUNGEON-DIED: ...and the kill notice with it - the striker's own, said at the striker (damageFoe's death
     // arm speaks none for a peer's blow at the host); a death the host's record names nobody for is the host's to say
@@ -5750,7 +5751,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // in it and the host's drop was gone; the copy draws its own, before the cap, as the host's death does.
     // PARTY-LOOT: never a room's body - its kit, food, card, sigils and cap are its base's, rolled on the room's dice when it falls
     if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, f._fightN ?? 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }   // KIT-ROLL: this copy's kit on its ladder, before its sigils read it; AUDIT 625 L5: and its cap last, as the host's death caps its own; SIGIL1: and its own roll of the sigils, at the host's count - the room adopts the first opener's list
-    if (r.d === 1) { if (!f.dead) { f.ai.feet[0] = p.feet[0]; f.ai.feet[1] = p.feet[1]; f.ai.feet[2] = p.feet[2]; renownFoeDied(f); } setFoeDead(f, true); }   // B10: the corpse where the host's foe fell, not where the ease had got to   // RENOWN1: the host's frame says it fell - it pays me if I fought it
+    if (r.d === 1) { if (!f.dead) { f.ai.feet[0] = p.feet[0]; f.ai.feet[1] = p.feet[1]; f.ai.feet[2] = p.feet[2]; foeFelled(f, null, corpsePrefabs.rises(f)); } setFoeDead(f, true); }   // B10: the corpse where the host's foe fell, not where the ease had got to   // RENOWN1: the host's frame says it fell - it pays me if I fought it
     else if (r.d === 0 && f.dead) {   // AUDIT WORLD7/8 B3: the stream's un-death is a REBUILD - the host minted a fresh entity (the hour's respawn), and the old body stood up looted, still cursed (a frozen drain killed it again at once and sent the host the blow) and with the dead foe's counts (phantom edges); WORLD3 E2's own arm
       const idx = foes.indexOf(f);
       if (idx >= 0 && idx < _layoutFoes && !_retyping.has(idx)) retypeFoe(idx, f.mobileType, f.gender ?? null).then((ok) => { if (ok && !_authority && foes[idx]) applyFoeRecord(foes[idx], r); }).catch((e) => console.error('[online] the rebuilt foe could not take the record - the foe stands as it is:', e));   // AUDIT ONCRASH1 A1
@@ -6186,7 +6187,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // dungeon's reach (the rise, the ash, a copy's missile to the runner). The record says a body gone (`bg`, roomRecord) to
   // every copy (applyFoeRecord's told), and the save and the room's memory carry it (AUDIT DEX D1/D3)
   const corpsePrefabs = createDungeonCorpsePrefabs({   // AUDIT DEX D11: the reach is scenes/corpsePrefabHost.js's
-    isPuppetFoe, freeCorpse, spawnLooseFoe, renderer, billboardBatches, foes, onFoeHit: opts.onFoeHit, say: (line) => hudText.add(line),
+    isPuppetFoe, served: (f) => (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER, freeCorpse, spawnLooseFoe, renderer, billboardBatches, foes, onFoeHit: opts.onFoeHit, say: (line) => hudText.add(line),
     mintMarker: (spec) => mintCorpseMarker({ renderer, getTexture, uploadRecordFrame, ...spec }), dead: () => _ctxDead,
     locationKey: () => _locationKey, layoutFoes: () => _layoutFoes,
   });
@@ -6853,8 +6854,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       foe._killedBy = fromPlayer && peer && typeof peerId === 'string' ? peerId : null;   // AUDIT SET P-M3: whose blow - the joiner's own record says so (roomRecord's `v`)
       foe._killedAt = performance.now();   // AUDIT FINAL F7: ...for KILLED_BY_MS
       foe.dead = true;
-      if (fromPlayer && !peer) reportPlayerKill(foe.entity, { kind, fx: killFxOf(foe) });   // SET2: MY blow killed it (a set's "each kill"); STOREFRONT: and where it falls
-      renownFoeDied(foe);   // RENOWN1: whoever struck last - it pays me if a blow of mine is recent
+      foeFelled(foe, fromPlayer && !peer ? { kind, fx: killFxOf(foe) } : null, corpsePrefabs.rises(foe));   // my kill and its Renown, now or when a body that gets up burns; and where it falls
       // E-slice: EnemyDeath:132-136 - the targeting foe's death
       // clears the alert (survivors re-raise it next update).
       // EnemyDeath:131-136 gates on `senses.Target ==

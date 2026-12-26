@@ -262,8 +262,8 @@
   },
   {
     "name": "SWINGWATCH-kill-not-told",
-    "file": "game-server/src/foes.js",
-    "old": "    if (seat) noteSwingKill(this, seat, nowMs);\n",
+    "file": "game-server/src/killPay.js",
+    "old": "    noteSwingKill(room, killer, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_swingwatch.test.js"

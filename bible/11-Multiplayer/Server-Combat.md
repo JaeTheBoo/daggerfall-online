@@ -1968,6 +1968,18 @@ strikes each by its own roll (`spells.js` `_reached`) if it is held and alive, w
 of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spell at one target strikes one.
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
 
+**A Troll's body.** A held Troll that falls gets up again unless a spell burns its body (`04-Characters/Enemy-Expansion.md`),
+so its fall tells no kill: `foeFell` lays the body down (`game-server/src/killPay.js`, `downBody.js`). The page holds the
+foe while its body lies, and names it in `on` when a missile of its player's meets it (`gsMagicHost.js` `body`). In a dungeon the
+server's own missile meets it (`missiles.js` `VS_BODIES`). The server rolls the spell on the body, its later rounds too
+(`trollBody.js`). A body it burns tells the kill then, once: to the seat that felled the Troll, or to the one that burnt it where that
+seat is gone or no seat felled it. Every other seat that fought it, the burner too, has its Renown.
+
+**What the page hears of it.** The record of a burnt body carries `bu` 1, and every page that shows the body lays its ash.
+The page holds the rise up to `BURN_ANSWER_S` seconds for that word. A body the page takes away as the Troll rises burns
+no more and pays nothing. A quest's Troll and a world event's tell their kill at the fall. A body carried over a room's
+edge still burns in the next.
+
 **A held foe's empty fatigue.** The server holds a held foe's fatigue, and every spell and round on it drains
 it there. Its brain is its page's, so the server counts each drain that leaves it living with none
 (`ledFoes.js` `ledFatigueDrain`), and its record carries the count (`xd`). At each new count the page staggers
@@ -3151,6 +3163,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/spells.js` - `RoomSpells`: a seat's cast, its landing, the rounds, a foe's cast, a missile's
   landings (`landAt`, `foeLandAt`), a seat's Spell Reflection rolled (`_wardChance`, `sheetOpened`) and each
   character's spell state.
+- `game-server/src/killPay.js`, `game-server/src/downBody.js` - what a kill pays and when, and a body that may yet get
+  up; `test/server/gameserver_trollbody.test.js`
 - `game-server/src/spellFlight.js` - `spellFlight`, the spells' door to the room's flights: a seat's missile, a
   foe's aimed at its seat, and an area's burst.
 - `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's

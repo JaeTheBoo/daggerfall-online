@@ -71,12 +71,11 @@ import { dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
-import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
-import { tellAssists } from './seatEvents.js';
-import { regionOfLevel } from './killRegion.js';
+import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { foeFell } from './killPay.js';
 import { watchStruck } from './seatCrimes.js';
 import { swingFloorOf, SWING_BANK } from './seatHands.js';
-import { watchSwing, noteSwingKill } from './swingWatch.js';
+import { watchSwing } from './swingWatch.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
 import { senseBag } from './seatSenses.js';
@@ -818,16 +817,10 @@ export class RoomFoes {
     // a Greater Giant felled is down for its wait, and no page stands it here again before then
     if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
-    if (seat) this.vitals.killed(seat, nowMs);
-    if (seat) noteSwingKill(this, seat, nowMs);
-    const rg = regionOfLevel(this.level);
-    landing.paid = tellKill(seat, f, false, nowMs, rg);
+    // what the kill pays, or a body that may yet get up and pays when a spell burns it (killPay.js)
+    landing.paid = foeFell(this, f, seat, nowMs);
     // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for
     if (f.quest) this.log(`quest foe: a ${f.t} fell in ${this.key} to ${seat?.name ?? 'nobody'}${seat && !seat.events ? ', whose home hears no kill' : ''}`);
-    // a world event's foe that no seat's blow felled is still one of the event's dead
-    if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);
-    // every other seat that fought it lately earns its Renown, as each page pays its own player who fought it
-    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);
     this.loot.fell(f, nowMs);
     return d;
   }
@@ -996,6 +989,8 @@ export class RoomFoes {
     if (fx.length) r.fx = fx;
     // each drain that left a led foe with no fatigue: its page staggers its brain at each new count
     if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;
+    // a body a spell burnt, so it never gets up: every page that shows it lays its ash
+    if (f.down?.burnt) r.bu = 1;
     if (f.gender === 'female') r.x = 1;
     // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
     if (f.asked && (full || !f.askSent)) {
@@ -1023,7 +1018,7 @@ export class RoomFoes {
     if (traited) Object.assign(r, traitWire(e));
     // a held revenant that is down, and its last stands so far: its page plays what comes next
     Object.assign(r, revenantWire(f));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.bu ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

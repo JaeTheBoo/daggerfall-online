@@ -3,6 +3,7 @@
 // the old body stays dead with its corpse and its loot. Mounted, not matched: the dungeon's own buildFoeAt, retypeFoe,
 // setFoeDead and its rebuildFoe door, sliced out of dungeonContext.js, over stubs for the art, the careers and the
 // renderer (test/scenes/rpt1026_progress_peersummon.test.js's harness).
+import { KILL_DOORS } from '../killDoors.mjs';
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,7 +128,6 @@ function context() {
     flatGroups: new Map(),
     billboardBatches: [],
     flatAnims: { remove: () => {} },
-    corpsePrefabs: { forget: () => {} },
     lastPlayerFeet: [0, 0, 0],
     _motorYaw: 0,
     collider: {},
@@ -171,8 +171,7 @@ function context() {
     damageFoe: () => {},
     renownFoeCarry: () => {},
     renownFoeRevived: () => {},
-    renownFoeDied: () => {},
-    reportPlayerKill: () => {},
+    ...KILL_DOORS,
     spawnCorpse: (f) => {
       f.corpse = true;
       f.corpseBatch = { id: ++batchN, corpse: true };

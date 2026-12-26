@@ -245,6 +245,8 @@ export class RoomLoot {
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
+    // A Troll's body that may yet get up is never searched (killPay.js): it carries nothing, burnt or not.
+    if (foe.down) this.boxes.get(canon).bare = true;
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }

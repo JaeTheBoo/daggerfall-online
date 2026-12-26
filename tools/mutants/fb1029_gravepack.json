@@ -102,8 +102,8 @@
   {
     "name": "GRAVE-PACK-judged-outdoors",
     "file": "src/scenes/bountyHost.js",
-    "old": "        if (pack.foes.every((f) => f._bountyCounted || f.dead || (pool && !pool.includes(f)))) { packs.delete(row.id); pack = null; }",
-    "new": "        if (!!outside && pack.foes.every((f) => f._bountyCounted || f.dead || (pool && !pool.includes(f)))) { packs.delete(row.id); pack = null; }",
+    "old": "        if (pack.foes.every((f) => f._bountyCounted || goneForGood(f) || (pool",
+    "new": "        if (!!outside && pack.foes.every((f) => f._bountyCounted || goneForGood(f) || (pool",
     "tests": [
       "test/scenes/fb1029_gravepack.test.js"
     ],

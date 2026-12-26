@@ -175,6 +175,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       if (!on.includes(foe._gs) && on.length < GS_CAST_ON_MAX) on.push(foe._gs);
       return true;
     },
+    // A missile of the player's met the body of a held foe that may yet get up: the server lands it there. A dungeon's
+    // server flies the missile itself, where the release was told.
+    body(spell, foe, token = null) {
+      return served() ? ledHeld(foe) && token?.served != null : this.land(spell, foe, token);
+    },
     // A Resurrect cast at a fallen mate's body, wherever the server counts this player: it lets the mate rise there.
     raise(spell, eye, dir) {
       const here = live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');

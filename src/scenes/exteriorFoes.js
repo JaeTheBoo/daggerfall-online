@@ -91,6 +91,7 @@ import { createStreetCorpsePrefabs } from './corpsePrefabHost.js';   // DEX5 / A
 import { rollCorpseKit, savedSummon, restoredSummon } from '../systems/foeLootCap.js';   // KIT-ROLL: a plain foe's kit, laddered at its death by every body door; AUDIT RPT1026 F4: a summon's mark through a save
 import { floorLanding } from '../player/enterExit.js';   // REVENANT-FATE (the 2026-10-02 audit): a flyer kneels, and its pile lies, on the ground below
 import { renownFoeStruck, renownFoeDied } from '../net/renownTracker.js';   // RENOWN1: a foe the player fought pays its Renown XP when it dies, by any hand
+import { foeFelled, foeSlainByMe } from './foeKill.js';
 import { reportPlayerKill, killFxOf } from '../systems/playerKills.js';   // SET2: my own kills, told
 import { peerEffectWorn } from '../net/peer/peerEffects.js';   // STOREFRONT: a peer's spared revenant rises through its owner's portal skin
 import { partyFoeLoses, partyFoeHits, partyFoeHeals, noteFighter, foeFighters, foeFightersUpTo, takeWholeBlow, PARTY_ME } from '../systems/party/partyScale.js';   // PSCALE1: a shared foe weighs whoever fights it
@@ -1099,8 +1100,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         say?.(SOUL_TRAP_TEXT.trapSuccess);
       }
       f.dead = true;
-      if (fromPlayer && !peer) reportPlayerKill(f.entity, { kind, fx: killFxOf(f) });   // SET2: MY blow killed it (a set's "each kill"); STOREFRONT: and where it falls, before its flat goes
-      renownFoeDied(f);   // RENOWN1: whoever struck last - it pays me if a blow of mine is recent
+      foeFelled(f, fromPlayer && !peer ? { kind, fx: killFxOf(f) } : null, corpsePrefabs.rises(f));   // my kill and its Renown, now or when a body that gets up burns; and where it falls, before its flat goes
       f.corpse = true;
       f._diedAt = _now();   // AUDIT WORLD6b-iii(c) C5: the roll keeps the newest bodies
       // the LIVE batch is finished the moment the foe is - batches()
@@ -3078,7 +3078,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (f.dead) return;
     if (f._pupMine && f.ai?.detected) setEnemyAlert(playerEntity, false);   // AUDIT WORLD6b-ii B6: its owner's foe was on me; the alert clears as a foe of mine would (survivors re-raise it)
     f.dead = true;
-    renownFoeDied(f);
+    foeFelled(f, null, corpsePrefabs.rises(f));
     if (f._pupQuest) _questShare?.onPuppetDied?.(f._pupQuest, f.puppet, f.seq);   // KEPT-KILL: whose foe, by its number - the kill the owner's pose may say too counts once   // QUEST-PARTY: a party's quest foe fell - my copy of the quest counts the kill (IncrementKills)   // RENOWN1: its owner's frame says it fell - it pays me if I fought it
     f.corpse = true;
     if (!invasion.keeps(f)) releaseFoeBatch(f);
@@ -3132,7 +3132,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (!f || f._struckAt == null || _now() - f._struckAt > SLAIN_WINDOW_MS) return false;
       f._struckAt = null;
       playerWeaponKillReported(playerEntity, { mobileType: f.mobileType });
-      reportPlayerKill(f.entity, { kind: 'remote', fx: killFxOf(f) });   // SET2: the owner's word that my blow killed its foe; STOREFRONT: where it falls
+      foeSlainByMe(f, { kind: 'remote', fx: killFxOf(f) }, corpsePrefabs.rises(f) && !f.corpseDestroyed);   // SET2: the owner's word that my blow killed its foe; STOREFRONT: where it falls
       return true;
     }
     // WATCH1: the number names one of my foes or one of my watchmen (one counter, so never both); a watchman's blow
