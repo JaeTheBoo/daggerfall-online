@@ -44,7 +44,7 @@ mastery and on the pause window's Growth tab.
   always does (`Weapon-Techniques.md`). Never the beast's claws or the Thunderlock.
 - **Weapons past 100** (`src/systems/weaponMastery.js`). Online, each point of a weapon skill's climb past 100 pays, to
   effective 140 at 200: Long Blade, Archery, Axe and Blunt every blow 1% harder at any health (x1.4); Short Blade
-  every swing 1% quicker through the swing pace (`registerSwingPaceMod`, at most `SWING_PACE_MOST` 50%, never past the
+  every swing 1% quicker through the swing pace (`registerSwingPaceMod`: every pace adds up with no ceiling, never past the
   swing law's floor); Hand-to-Hand's formula already reads the climb.
 - **Weapon gear** (`src/systems/weaponMastery.js`). Gear on a weapon skill adds to a blow at a foe the fists' own rule over its points: points / 10
   to points / 5 more damage, rolled, ahead of the climb's percent (`weaponGearRoll`, GEAR-ROLL), so each weapon family

@@ -77,7 +77,7 @@ export function installSwingLaw() {
 }
 
 /** The pace modifier for Speed past 100. swingTempo holds Speed at 100, so the rest quickens a swing as a pace
- *  modifier and shares their cap (SWING_PACE_MOST) and the frame's floor. */
+ *  modifier, held by the frame's floor alone. */
 export const SWING_SPEED_PACE = 'speedPast100';
 /** Percent a point of live Speed past 100 quickens a swing: the tempo's slope at 100 (its span over 100 points, as a
  *  share of its value there, in percent), so the line runs on smooth. */
