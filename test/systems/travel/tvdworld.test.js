@@ -10,12 +10,12 @@ import { join } from 'node:path';
 
 import { createTravelLairs, TV_LAIR_READS } from '../../../src/systems/travel/travelLairs.js';
 import { lairCellOf, lairSite, lairPlaceId } from '../../../src/world/tamrielDungeons.js';
-import { filedSpawns, nearDungeons, dungeonRows } from '../../../src/systems/travel/travelDungeons.js';
+import { filedSpawns, nearDungeons, dungeonRows, TV_SPAWN_MARK_REACH } from '../../../src/systems/travel/travelDungeons.js';
 import { createTravelViewDungeons } from '../../../src/scenes/travelViewDungeonsHost.js';
 import { TV_FAR_RANGE } from '../../../src/systems/travel/travelFarPlaces.js';
 import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { discoverLocation, restoreDiscovery } from '../../../src/systems/discovery.js';
-import { spawnedMapId, WORLD_SALT } from '../../../src/world/spawnedDungeons.js';
+import { spawnedMapId, spawnsDungeon, WORLD_SALT } from '../../../src/world/spawnedDungeons.js';
 import { inBay } from '../../../src/world/tamriel/tamrielFrame.js';
 import { hostText } from '../../hostText.mjs';
 
@@ -160,6 +160,47 @@ test('TVD-WORLD the host: a found spawn past the Bay, its pixel never built, sta
     const filed = t2.tvFiledSpawns(SKYRIM).filter((s) => s.x === sx && s.y === sy);
     assert.equal(filed.length, 1, 'its pixel past the Bay read');
   } finally { restoreDiscovery(null); }
+});
+
+test('an unfound spawn near by has a "?" before its ground is built, on the Bay and past it, online alone, and a found one its plate', () => {
+  restoreDiscovery(null);
+  try {
+    for (const at of [{ x: 495, y: 248 }, SKYRIM]) {
+      const stood = (x, y) => ({ name: `Old Crypt (${x},${y})`, spawned: true, mapTableData: { mapId: spawnedMapId(WORLD_SALT, x, y) }, exterior: { exteriorData: { width: 1, height: 1, blockNames: ['RESIAA00.RMB'] } } });
+      const listOf = ({ online = true, index = new Map(), announced = null } = {}) => {
+        const t = tvd({ at, online, index, P: null });
+        t.host.mapDict.clear();
+        if (announced) t.host._announcedSpawnPixels.add(announced);
+        const { travelViewDungeons } = createTravelViewDungeons({ ...t.host, tvSpawnAt: stood });
+        let list = travelViewDungeons();
+        for (let frame = 0; frame < 60; frame++) {
+          const next = travelViewDungeons();
+          if (next === list) return list;
+          list = next;
+        }
+        return assert.fail('the list never rests');
+      };
+      const rolled = [];
+      for (let y = at.y - 24; y <= at.y + 24; y++) for (let x = at.x - 24; x <= at.x + 24; x++) if (spawnsDungeon(WORLD_SALT, x, y)) rolled.push({ x, y, d: Math.hypot(x - at.x, y - at.y) });
+      const near = rolled.filter((spawn) => spawn.d <= TV_SPAWN_MARK_REACH);
+      const list = listOf();
+      assert.ok(near.length > 12, `${near.length} spawns near ${at.x},${at.y}`);
+      assert.deepEqual(list.map((g) => `${g.px},${g.py}`).sort(), near.map((spawn) => `${spawn.x},${spawn.y}`).sort(), 'each within the reach, and none past it');
+      assert.ok(list.every((g) => !g.found && g.spawn && g.summary === null), 'a "?", no journey');
+      assert.deepEqual(listOf({ online: false }), [], 'offline none stands');
+      // one the index holds already is no second mark
+      const [first] = near;
+      const indexed = listOf({ index: new Map([[`${first.x},${first.y}`, stood(first.x, first.y)]]) });
+      assert.equal(indexed.filter((g) => g.px === first.x && g.py === first.y).length, 1);
+      // a found one is a plate, once, near by or far off
+      const far = rolled.find((spawn) => spawn.d > TV_SPAWN_MARK_REACH && spawn.d < 20);
+      for (const spawn of [first, far]) discoverLocation(spawnedMapId(WORLD_SALT, spawn.x, spawn.y), { regionName: 'Here', locationName: 'Old Crypt' });
+      const plates = listOf().filter((g) => g.found);
+      assert.deepEqual(plates.map((g) => `${g.px},${g.py}`).sort(), [first, far].map((spawn) => `${spawn.x},${spawn.y}`).sort());
+    }
+  } finally {
+    restoreDiscovery(null);
+  }
 });
 
 test('TVD-WORLD by source: the world host hands the places to the Overworld\'s dungeons; the find reads the lairs\' found test and their gen; the models\' list keys on the gen too', () => {

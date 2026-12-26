@@ -323,8 +323,8 @@
   {
     "name": "EDGE-FURNITURE-name-under-its-arrow",
     "file": "src/ui/travel/travelViewHud.js",
-    "old": "    let ly = q.side === 3 ? y - 10 - sp.h - (sb ? sb.h : 0) :",
-    "new": "    let ly = false ? y - 10 - sp.h - (sb ? sb.h : 0) :",
+    "old": "    let ly = q.side === 3 ? y - 10 - sp.h - below :",
+    "new": "    let ly = false ? y - 10 - sp.h - below :",
     "tests": [
       "test/ui/travel/tv5_far_places.test.js"
     ],
@@ -483,7 +483,7 @@
   {
     "name": "AUDIT-DEEP2-E9-distance-over-the-dot",
     "file": "src/ui/travel/travelViewHud.js",
-    "old": "plate && !held ? y - 24 - sp.h / 2 - (sb ? sb.h : 0) :",
+    "old": "plate && !held ? y - 24 - sp.h / 2 - below :",
     "new": "plate && !held ? y - 24 - sp.h / 2 :",
     "tests": [
       "test/ui/travel/tv5_far_places.test.js"

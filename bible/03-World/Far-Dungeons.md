@@ -30,12 +30,12 @@ An Elite dungeon is graded as any other, so an Elite dungeon far out is the hard
 
 ## The sign
 
-The word stands after the tier and the size (`src/systems/dungeon/dungeonTier.js` `DUNGEON_FAR_TEXT`), with a skull for
-each grade beside it (`src/ui/dungeonSkulls.js`):
+The word stands after the tier and the size (`src/systems/dungeon/dungeonTier.js` `DUNGEON_FAR_TEXT`). Under all the
+words stands a row of skulls, one for each grade (`src/ui/dungeonSkulls.js`):
 
-- **At the door** the word has a line of its own under the size, the skulls before it.
-- **On the held map** the skulls follow the label under the pointer.
-- **On the overworld** they stand before the plate's second line.
+- **At the door** the word has a line of its own under the size, and the skulls stand under it, in the middle.
+- **On the held map** the skulls stand under the label at the pointer, from its left edge.
+- **On the overworld** they stand under the plate's second line, in the middle.
 - **In the line on entering** and the map's box the word stands alone.
 
 The sign is the place's, so every player reads the same, whatever their level. A dungeon of grade 0 has no word and no

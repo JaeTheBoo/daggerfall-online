@@ -246,17 +246,14 @@ function paint(n, f, sel = -1, stats = []) {
     title.append(l);
   }
   n.append(title);
-  for (const [i, s] of f.subs.entries()) {
+  for (const s of f.subs) {
     const sub = document.createElement('div');
     sub.className = 'wplaque-sub';
-    const skulls = i === f.subs.length - 1 ? dungeonSkullRow(f.skulls) : null;   // a far dungeon's, before the word they stand for
-    if (skulls) {
-      const words = document.createElement('span');
-      words.textContent = s;
-      sub.append(skulls, words);
-    } else sub.textContent = s;
+    sub.textContent = s;
     n.append(sub);
   }
+  const skulls = dungeonSkullRow(f.skulls);   // a far dungeon's, under its words
+  if (skulls) n.append(skulls);
   if (f.fx?.length) {
     // an ingredient's effects, one box each as its card draws them: green helps, red harms, "?" not read yet
     const fx = document.createElement('div');

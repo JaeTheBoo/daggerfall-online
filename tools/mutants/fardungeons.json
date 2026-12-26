@@ -670,10 +670,10 @@
     ]
   },
   {
-    "name": "FS-every-line-has-skulls",
+    "name": "FS-the-sign-draws-none",
     "file": "src/ui/worldPlaque.js",
-    "old": "i === f.subs.length - 1 ? dungeonSkullRow(f.skulls) : null",
-    "new": "dungeonSkullRow(f.skulls)",
+    "old": "  if (skulls) n.append(skulls);\n",
+    "new": "",
     "tests": [
       "test/ui/dungeonskulls.test.js"
     ]
@@ -771,8 +771,8 @@
   {
     "name": "FS-the-words-over-the-skulls",
     "file": "src/ui/travel/travelViewHud.js",
-    "old": "g.drawImage(words.c, left + skullsWide, top,",
-    "new": "g.drawImage(words.c, left, top,",
+    "old": "vw), ly + sp.h + (sb ? sb.h : 0))) unmade = true;",
+    "new": "vw), ly + sp.h)) unmade = true;",
     "tests": [
       "test/ui/dungeonskulls.test.js"
     ]
@@ -780,8 +780,8 @@
   {
     "name": "FS-the-skulls-off-the-middle",
     "file": "src/ui/travel/travelViewHud.js",
-    "old": "inScreen(x - (skullsWide + words.w) / 2, skullsWide + words.w, vw)",
-    "new": "inScreen(x - words.w / 2, skullsWide + words.w, vw)",
+    "old": "inScreen(x - skullsWide / 2, skullsWide, vw)",
+    "new": "inScreen(x, skullsWide, vw)",
     "tests": [
       "test/ui/dungeonskulls.test.js"
     ]
@@ -827,6 +827,24 @@
     "file": "src/ui/dungeonSkulls.js",
     "old": "  context.imageSmoothingEnabled = smoothed;\n",
     "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-skulls-cover-the-dungeon",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "    const below = (sb ? sb.h : 0) + skullRowHeight(m);",
+    "new": "    const below = sb ? sb.h : 0;",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-raised-name-takes-no-click",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "(q.m.sub ? 16 : 0) + skullRowHeight(q.m) +",
+    "new": "(q.m.sub ? 16 : 0) +",
     "tests": [
       "test/ui/dungeonskulls.test.js"
     ]

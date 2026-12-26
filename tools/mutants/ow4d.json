@@ -32,8 +32,8 @@
   {
     "name": "OW4D2-gone-listed",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "    if (spawnGone(s)) continue; // AUDIT OW4 D2: its time ran out - gone, whatever the index still holds\n    out.push({",
-    "new": "    out.push({",
+    "old": " || spawnGone(s)) continue;",
+    "new": ") continue;",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
@@ -102,8 +102,8 @@
   {
     "name": "OW4D4-filed-dropped",
     "file": "src/scenes/travelViewDungeonsHost.js",
-    "old": "isFound, spawns: [...spawnedPixels(locationIndex), ...tvFiledSpawns(at)],",
-    "new": "isFound, spawns: [...spawnedPixels(locationIndex)],",
+    "old": "...tvFiledSpawns(at), ...tvUnfoundSpawns(at)],",
+    "new": "...tvUnfoundSpawns(at)],",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
@@ -212,8 +212,8 @@
   {
     "name": "OW4D4-host-rolls-any",
     "file": "src/scenes/travelViewDungeonsHost.js",
-    "old": "rolls: (x, y) => spawnsDungeon(_spawnSalt, x, y),",
-    "new": "rolls: () => true,",
+    "old": "filedSpawns({ at, rolls: (x, y) => spawnsDungeon(_spawnSalt, x, y),",
+    "new": "filedSpawns({ at, rolls: () => true,",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
@@ -262,8 +262,8 @@
   {
     "name": "OW4D5-size-again",
     "file": "src/scenes/travelViewDungeonsHost.js",
-    "old": "const grid = Math.max(1, state.terrainDistance ?? 3), n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}`;",
-    "new": "const grid = Math.max(1, state.terrainDistance ?? 3), n = `${locationIndex.size}:${tvDungeonRowsAt.gen()}`;",
+    "old": "n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}:",
+    "new": "n = `${locationIndex.size}:${tvDungeonRowsAt.gen()}:",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
@@ -352,28 +352,28 @@
   {
     "name": "OW4D7-nearest-twelve",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  rest.sort((a, b) => (b.found ? 1 : 0) - (a.found ? 1 : 0) || nearer(a, b)); // AUDIT OW4 D7: the found first",
-    "new": "  rest.sort(nearer); // AUDIT OW4 D7: the found first",
+    "old": "  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);",
+    "new": "  return [...out.filter(always), ...out.filter((g) => !always(g)).sort(nearer).slice(0, max)].sort(nearer);",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
-    "note": "AUDIT OW4 D7: the twelve are the nearest twelve - found plates drop behind nearer \"?\"s."
+    "note": "Found and unfound share one twelve: many \"?\"s hide a found plate."
   },
   {
-    "name": "OW4D7-found-last",
+    "name": "OW4D7-many-found-hide-the-rest",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  rest.sort((a, b) => (b.found ? 1 : 0) - (a.found ? 1 : 0) || nearer(a, b)); // AUDIT OW4 D7: the found first",
-    "new": "  rest.sort((a, b) => (a.found ? 1 : 0) - (b.found ? 1 : 0) || nearer(a, b)); // AUDIT OW4 D7: the found first",
+    "old": "  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);",
+    "new": "  return [...out.filter(always), ...[...nearest(true), ...nearest(false)].slice(0, max)].sort(nearer);",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
-    "note": "AUDIT OW4 D7: the found ones are the first to go."
+    "note": "Twelve found dungeons leave no \"?\" past the loaded ground."
   },
   {
     "name": "OW4D7-kept-found-first",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  return [...out.filter(inGrid), ...rest.slice(0, max)].sort(nearer);",
-    "new": "  return [...out.filter(inGrid), ...rest.slice(0, max)];",
+    "old": "  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);",
+    "new": "  return [...out.filter(always), ...nearest(true), ...nearest(false)];",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],

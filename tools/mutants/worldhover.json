@@ -1069,8 +1069,8 @@
   {
     "name": "AUDIT-WH2-the-title-is-painted-below-the-subs",
     "file": "src/ui/worldPlaque.js",
-    "old": "  n.append(title);\n  for (const [i, s] of f.subs.entries()) {\n    const sub = document.createElement('div');\n    sub.className = 'wplaque-sub';\n    const skulls = i === f.subs.length - 1 ? dungeonSkullRow(f.skulls) : null;   // a far dungeon's, before the word they stand for\n    if (skulls) {\n      const words = document.createElement('span');\n      words.textContent = s;\n      sub.append(skulls, words);\n    } else sub.textContent = s;\n    n.append(sub);\n  }",
-    "new": "  for (const [i, s] of f.subs.entries()) {\n    const sub = document.createElement('div');\n    sub.className = 'wplaque-sub';\n    const skulls = i === f.subs.length - 1 ? dungeonSkullRow(f.skulls) : null;   // a far dungeon's, before the word they stand for\n    if (skulls) {\n      const words = document.createElement('span');\n      words.textContent = s;\n      sub.append(skulls, words);\n    } else sub.textContent = s;\n    n.append(sub);\n  }\n  n.append(title);",
+    "old": "  n.append(title);\n  for (const s of f.subs) {\n    const sub = document.createElement('div');\n    sub.className = 'wplaque-sub';\n    sub.textContent = s;\n    n.append(sub);\n  }",
+    "new": "  for (const s of f.subs) {\n    const sub = document.createElement('div');\n    sub.className = 'wplaque-sub';\n    sub.textContent = s;\n    n.append(sub);\n  }\n  n.append(title);",
     "tests": [
       "test/systems/worldhover.test.js"
     ]

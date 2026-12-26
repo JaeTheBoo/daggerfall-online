@@ -1,9 +1,9 @@
-// The skulls that say how hard a dungeon far from a city is (ui/dungeonSkulls.js): one, two or three before the
-// distance on a door's sign, after the held map's label and on an Overworld plate, and none near a city.
+// The skulls that say how hard a dungeon far from a city is (ui/dungeonSkulls.js): one, two or three on a row of their
+// own under the words of a door's sign, the held map's label and an Overworld plate, and none near a city.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DUNGEON_SKULL, DUNGEON_SKULL_URL, drawDungeonSkulls, dungeonSkullRow, dungeonSkullsWidth } from '../../src/ui/dungeonSkulls.js';
+import { DUNGEON_SKULL, DUNGEON_SKULL_ROW, DUNGEON_SKULL_URL, drawDungeonSkulls, dungeonSkullRow, dungeonSkullsWidth } from '../../src/ui/dungeonSkulls.js';
 import { showWorldPlaque, destroyWorldPlaque } from '../../src/ui/worldPlaque.js';
 import { frameSignature, resolveHover } from '../../src/systems/worldHover.js';
 import { staticDoorName } from '../../src/systems/worldTooltips.js';
@@ -29,7 +29,7 @@ after(() => {
 const load = ({ complete, width }) => Object.assign(picture, { complete, naturalWidth: width });
 /** Everything `element` holds that is a row of skulls, by how many stand in each. */
 const rowsIn = (element) => element.children.flatMap((child) => (child.className === 'dungeon-skulls' ? [child.children.length] : rowsIn(child)));
-/** A door's sign as the crosshair on it paints it: its lines under the title. */
+/** A door's sign as the crosshair on it paints it: what stands under the title. */
 function signOf(place) {
   const document = fakeDocument();
   Object.assign(document, { querySelector: () => null });
@@ -41,7 +41,7 @@ function signOf(place) {
   try {
     showWorldPlaque(resolveHover({ key: 'door:1', distance: 1, reach: 3.2 }, { name: () => staticDoorName('dungeonEntrance', place) }));
     const sign = document.body.children.find((child) => child.className === 'wplaque');
-    return sign.children.filter((child) => child.className === 'wplaque-sub');
+    return sign.children.filter((child) => child.className !== 'wplaque-title');
   } finally {
     destroyWorldPlaque();
     Object.assign(globalThis, had);
@@ -75,13 +75,12 @@ test('a row holds one picture a skull, hidden from a screen reader, and none is 
   });
 });
 
-test('a far dungeon\'s door says its size and its distance on lines of their own, the skulls before the distance', () => {
+test('a far dungeon\'s door says its size and its distance on lines of their own, the skulls under them all', () => {
   const lines = signOf(FAR_DOOR);
-  assert.deepEqual(lines.map(rowsIn), [[], [], [2]]);
-  assert.deepEqual(lines.slice(0, 2).map((line) => line.textContent), ['To The Old Maze', 'Large']);
-  assert.deepEqual(lines[2].children.map((child) => child.className || child.textContent), ['dungeon-skulls', 'Remote']);
+  assert.deepEqual(lines.slice(0, 3).map((line) => line.textContent), ['To The Old Maze', 'Large', 'Remote']);
+  assert.deepEqual(lines.slice(3).map((line) => [line.className, line.children.length]), [['dungeon-skulls', 2]]);
   const near = signOf({ ...FAR_DOOR, far: null, skulls: 0 });
-  assert.deepEqual([near.length, ...near.flatMap(rowsIn)], [2], 'near a city: no line, no skull');
+  assert.deepEqual(near.map((line) => line.textContent), ['To The Old Maze', 'Large'], 'near a city: no word, no skull');
 });
 
 test('a sign whose skulls change is painted again, and any other keeps its shape', () => {
@@ -90,7 +89,7 @@ test('a sign whose skulls change is painted again, and any other keeps its shape
   assert.equal('skulls' in frame({ ...FAR_DOOR, far: null, skulls: 0 }), false);
 });
 
-test('the held map\'s label is followed by the skulls, made again only when the label or their number changes', () => {
+test('the skulls stand under the held map\'s label, made again only when the label or their number changes', () => {
   const document = fakeDocument();
   let writes = 0;
   const label = document.createElement('div');
@@ -149,31 +148,38 @@ test('online the Overworld\'s plates carry a far dungeon\'s skulls, at a place n
   }
 });
 
-test('a plate draws the skulls before its second line, the two centred together, and draws again until the picture is there', async () => {
+test('a plate draws the skulls under its words, in the middle, and draws again until the picture is there', async () => {
   const hud = await import('../../src/ui/travel/travelViewHud.js');
   const { doc, calls } = travelHudDocument();
-  /** The pictures a readout with one plate draws: each skull's box, and the second line's. */
-  const drawn = (skulls) => {
+  /** What a readout with one mark draws: each skull's box, and its words' boxes from the top line down. */
+  const drawn = (skulls, more = {}) => {
     calls.length = 0;
-    hud.updateTravelViewHud({ feet: null, heading: null, yaw: 0, where: '', marks: [{ key: 'place:1', x: 400, y: 300, front: true, label: 'Old Ruin', sub: 'Remote', kind: 'place dungeon', ...(skulls ? { skulls } : {}) }] });
-    const pictures = calls.filter(([name]) => name === 'drawImage');
-    return { drew: pictures.length > 0, skulls: pictures.filter(([, image]) => image === picture).map((call) => call.slice(2)), line: pictures.filter(([, image]) => image !== picture).at(-1) };
+    const mark = { key: 'place:1', x: 400, y: 300, front: true, pick: true, label: 'Old Ruin', sub: 'Remote', kind: 'place dungeon', ...more };
+    hud.updateTravelViewHud({ feet: null, heading: null, yaw: 0, where: '', marks: [{ ...mark, ...(skulls ? { skulls } : {}) }] });
+    const boxes = calls.filter(([name]) => name === 'drawImage').map(([, image, left, top, width, height]) => ({ skull: image === picture, left, top, width, height }));
+    return { skulls: boxes.filter((box) => box.skull), words: boxes.filter((box) => !box.skull) };
   };
+  const foot = (box) => box.top + box.height;
+  const middle = (first, last) => (first.left + last.left + last.width) / 2;
+  const middleHeight = (box) => box.top + box.height / 2;
   hud.showTravelViewHud({}, doc);
   try {
     const plain = drawn(0);
-    assert.deepEqual(plain.skulls, []);
+    assert.deepEqual([plain.skulls.length, plain.words.length], [0, 2]);
     load({ complete: false, width: 0 });
-    assert.deepEqual([drawn(2).skulls, drawn(2).drew], [[], true], 'loading: the words alone, and the next frame draws again');
+    assert.deepEqual([drawn(2).skulls.length, drawn(2).words.length], [0, 2], 'loading: the words alone, and the next frame draws again');
     load({ complete: true, width: DUNGEON_SKULL.width });
+    for (const more of [{}, { key: 'far:1', kind: 'far dungeon', edge: true, y: 5000 }, { key: 'far:2', kind: 'far dungeon', edge: true, y: -5000 }]) {
+      const { skulls: [first, second], words: [name, tier] } = drawn(2, more);
+      assert.deepEqual([first.width, first.height, second.left - first.left], [DUNGEON_SKULL.width, DUNGEON_SKULL.height, DUNGEON_SKULL.width + DUNGEON_SKULL.gap]);
+      assert.ok(foot(name) <= tier.top && foot(tier) <= first.top && first.top === second.top, 'the name, the tier, then the skulls');
+      assert.ok(Math.abs(middle(first, second) - middle(tier, tier)) <= 1, 'in the middle of the words');
+    }
     const far = drawn(2);
-    const [first, second] = far.skulls;
-    assert.deepEqual([first.slice(2), second.slice(2)], Array(2).fill([DUNGEON_SKULL.width, DUNGEON_SKULL.height]));
-    assert.equal(second[0] - first[0], dungeonSkullsWidth(1));
-    const [, , wordsLeft, , wordsWidth] = far.line;
-    assert.ok(second[0] + DUNGEON_SKULL.width <= wordsLeft, 'the skulls end before the words');
-    assert.ok(Math.abs((first[0] + wordsLeft + wordsWidth) / 2 - (plain.line[2] + wordsWidth / 2)) <= 1, 'centred where the words alone would be');
-    assert.equal(drawn(2).drew, false, 'a camera at rest: nothing drawn again');
+    assert.equal(far.words[0].top, plain.words[0].top - DUNGEON_SKULL_ROW, 'the plate stands higher by the row, which never covers its dungeon');
+    assert.ok(Math.abs(foot(far.skulls[0]) - foot(plain.words[1])) < 1, 'to the whole pixel the skulls stand on');
+    assert.equal(hud.travelViewHudPickAt(400, middleHeight(far.words[0])), 'place:1', 'a click on the raised name picks the dungeon');
+    assert.equal(drawn(2).words.length, 0, 'a camera at rest: nothing drawn again');
     assert.equal(drawn(3).skulls.length, 3, 'another skull is another picture');
   } finally {
     hud.disposeTravelViewHud();

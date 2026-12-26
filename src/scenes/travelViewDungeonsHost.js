@@ -9,6 +9,7 @@ import { inEther } from '../world/ethericSea.js';
 import { locationWorldRect } from '../world/streamingWorld.js';
 import { spawnedMapId, spawnsDungeon } from '../world/spawnedDungeons.js';
 import { TV_FAR_RANGE } from '../systems/travel/travelFarPlaces.js';
+import { createTravelSpawns } from '../systems/travel/travelSpawns.js';
 import { createTravelLairs } from '../systems/travel/travelLairs.js';   // TVD-WORLD: the lairs past the Bay, a few cells a call
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 
@@ -47,15 +48,22 @@ export function createTravelViewDungeons(host) {
   };
   /** TV6's found test, the lairs past the Bay's with it. */
   const tvDungeonFound = (x, y) => !!tvDungeonSummary(x, y);
-  /** AUDIT OW3 D1: what the spawned feature has told the player of a spawn - its pixel's line (announceNearbySpawns, this
-   *  session), or the pixel entry's filing in the store (syncTopics' discoverLocation, the same crossing, saved): the
-   *  store's is its name too. Nothing else - a spawn not yet said is not marked (that feature never says one next door). */
+  /** Whether a spawn is found: the pixel entry has filed it in the store, its name with it. One that is `known` was
+   *  found, or its line said this session (announceNearbySpawns): the Overworld stands a model for those alone. */
   const tvSpawnFound = (s) => hasDiscoveredLocationId(s.loc.mapTableData.mapId);
   const tvSpawnKnown = (s) => tvSpawnFound(s) || _announcedSpawnPixels.has(`${s.x},${s.y}`);
   /** AUDIT OW4 D4: the found spawns within the far range that the index does not hold (filedSpawns) - online alone, as
    *  the spawns are (spawnedDungeonAt's own gate). The store files a spawn under its pixel's id (spawnedMapId). */
   const tvFiledSpawns = (at) => (params.has('online') ? filedSpawns({ at, rolls: (x, y) => spawnsDungeon(_spawnSalt, x, y),
     filed: (x, y) => hasDiscoveredLocationId(spawnedMapId(_spawnSalt, x, y)), indexed: (x, y) => locationIndex.has(`${x},${y}`), stand: tvSpawnAt }) : []);
+  /** The spawns nearby that nobody here has found and whose ground is not built, for their "?" - online alone. */
+  const unfoundSpawns = createTravelSpawns({
+    rolls: (x, y) => spawnsDungeon(_spawnSalt, x, y),
+    listed: (x, y) => locationIndex.has(`${x},${y}`) || hasDiscoveredLocationId(spawnedMapId(_spawnSalt, x, y)),
+    stand: tvSpawnAt,
+  });
+  const tvUnfoundSpawns = (at) => (params.has('online') ? unfoundSpawns.spawnsNear(at) : []);
+  tvUnfoundSpawns.gen = unfoundSpawns.generation;
   function travelViewDungeons() {
     if (typeof host._tvListsReady !== 'undefined' && !host._tvListsReady) return [];   // BOOT-TDZ II (typeof: a slice lifted without the flag reads as standing)
     const at = playerTravelPixel();
@@ -63,7 +71,7 @@ export function createTravelViewDungeons(host) {
     // AUDIT OW3 D1/D3: and the grid's reach (what TV2 plates), and the index's churn - a spawn comes as its pixel streams
     // and goes when its time runs out or a road takes it back, on a pixel the traveller has not left (AUDIT OW4 D5: its
     // generation - the size missed one spawn gone and another come in the same window)
-    const grid = Math.max(1, state.terrainDistance ?? 3), n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}`;   // TVD-WORLD: and the lairs still owed
+    const grid = Math.max(1, state.terrainDistance ?? 3), n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}:${tvUnfoundSpawns.gen()}`;   // and the lairs and spawns still to be worked out
     // AUDIT OW4 D2: and time - a kept spawn whose clock has run out since is dropped now, asked of the kept list each time
     if (host.tvDng.list.some((g) => g.spawn && tvSpawnGone(g.px, g.py))) host.tvDng.at = null;
     if (host.tvDng.at && host.tvDng.at.x === at.x && host.tvDng.at.y === at.y && host.tvDng.dg === dg && host.tvDng.grid === grid && host.tvDng.n === n) return host.tvDng.list;
@@ -73,7 +81,7 @@ export function createTravelViewDungeons(host) {
       return { key: g.key, row: g.row, loc: g.loc, found: g.found, spawn: g.spawn, summary: g.found && !g.spawn ? tvDungeonSummary(g.x, g.y) : null,
         px: g.x, py: g.y, x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2, rect: r };
     };
-    const list = nearDungeons({ at, grid, dungeons, locAt, isFound, spawns: [...spawnedPixels(locationIndex), ...tvFiledSpawns(at)], spawnKnown: tvSpawnKnown,
+    const list = nearDungeons({ at, grid, dungeons, locAt, isFound, spawns: [...spawnedPixels(locationIndex), ...tvFiledSpawns(at), ...tvUnfoundSpawns(at)],
       spawnFound: tvSpawnFound, spawnGone: (s) => tvSpawnGone(s.x, s.y) }).map(placed);
     host.tvDng = { at, dg, grid, n, list };
     return list;

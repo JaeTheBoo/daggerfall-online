@@ -71,11 +71,19 @@ cell (`src/render/rainCurtains.js`), so two players see the same storm in the sa
 - Far places past the streamed grid as edge markers (`src/systems/travel/travelFarPlaces.js`).
 - Dungeons within range as their own model, enlarged to a fixed screen size (`src/scenes/travelViewDungeonModels.js`),
   a found one with a plate and a journey, an unfound one a "?" until within a kilometre; past the Bay the land's lairs
-  too.
+  too. The next paragraph says which.
 - Quests: the held map's quest marks as gold diamonds, the followed one held at the screen's edge with its distance
   (`src/scenes/travelViewMarks.js`); pressed, a journey there.
 - The sea: a crossing moves the traveller onto their boat and back onto land; other players' ships and enemy ships are
   seen.
+
+**Which dungeons are marked** (`src/systems/travel/travelDungeons.js` `nearDungeons`). Every dungeon on the loaded
+ground is marked. Past it, the twelve nearest found ones and the twelve nearest unfound ones are, counted apart, so many
+found dungeons never hide a "?". Online, a spawned dungeon nobody here has found is a "?" from six pixels off, about 5 km,
+before its ground is built. A short land view hides none of them. `src/systems/travel/travelSpawns.js` works those out,
+four new pixels a call. Such a dungeon stands as its "?" alone, with no model, until it is found. Being marked finds
+nothing: a dungeon is found as before, on coming near or on entering its pixel. The Overworld's Dungeons switch hides
+them all.
 
 **The readout's marks** (`src/scenes/travelView.js` `drawHud`). Each frame the host hands the readout its marks. The
 readout keeps one record for each mark's key and writes the frame's place and words over it. A record is made again
@@ -115,6 +123,7 @@ roads, as the Overworld's does. Both are on the Travel Options tile and read liv
 - Speed steps 5 to 100, with 100 only on a road and 60 off it (the players, through the owner).
 - A fast traveller slows as alerted foes close; unalerted foes do not bother the player (Mac).
 - Each dungeon shows its own model, enlarged, at a fixed size (Mac, the owner).
+- Every undiscovered dungeon near by shows its "?", also from afar (the owner).
 - Planned routes always follow the road; in a town the Overworld slows and follows the paths (the owner).
 - See as far as the eye can see, without hurting performance (the owner).
 - Road travel works everywhere in Tamriel (the owner).
@@ -142,7 +151,8 @@ not route a named trip along roads; here a road journey follows the roads and, i
   traveller stands
 - `test/systems/travel/bandtraillost.test.js` - a band slipped past walks back and waits to notice the traveller again
 - `test/render/canopysee.test.js`, `tools/canopySeeProbe.mjs` - the trees seen through (the probe in real WebGL2)
-- `test/systems/travel/tv6_dungeons.test.js`, `test/systems/travel/tvdworld.test.js` - dungeons, in the Bay and past it
+- `test/systems/travel/tv6_dungeons.test.js`, `test/systems/travel/tvdworld.test.js`,
+  `test/systems/travel/travelspawns.test.js` - dungeons, in the Bay and past it, and the unfound spawned ones
 - `test/systems/travel/ows2_crossing.test.js` - the sea crossing
 - `test/systems/travel/ow_toggle.test.js`, `test/systems/travel/fb0929d_toroads.test.js` - first-person switches
 - `test/systems/travel/ow_roadtrue.test.js`, `test/systems/travel/ow_townwalk.test.js`,

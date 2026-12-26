@@ -348,7 +348,7 @@ export function resolveHover(hit, { name = null, contents = null } = {}) {
   // UXB1-N: a namer's TONE - how the title is coloured (worldTooltips.js houseContainerHover's `private`). Carried only
   // when a namer says one, so every other frame keeps its shape.
   if (typeof named.tone === 'string' && named.tone) f.tone = named.tone;
-  if (named.skulls > 0) f.skulls = named.skulls;   // a far dungeon's, before its last line
+  if (named.skulls > 0) f.skulls = named.skulls;   // a far dungeon's, under its lines
   return renowned(f);
 }
 

@@ -346,8 +346,8 @@
   {
     "name": "AUDIT-FB1030-Z1-a-found-spawn-capped",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  const inGrid = (g) => (!g.found || g.spawn) && Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid;",
-    "new": "  const inGrid = (g) => !g.found && Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid;",
+    "old": "  const always = (g) => inGrid(g) || (g.spawn && !g.found);",
+    "new": "  const always = (g) => !g.found && (inGrid(g) || g.spawn);",
     "tests": [
       "test/scenes/fb1030_spawnplate.test.js"
     ]
