@@ -82,6 +82,18 @@ test('mods: each layout roster the server stands is the online client\'s collect
   }
 });
 
+/** Ruins of The Hold of Buckington as it is drawn online: a mine whose table is MUDEX's Animals. */
+const HOLD_ROOM = 'dungeon:m78650843.m';
+const HOLD_FOES = 46;
+
+test('mods: a dungeon stands as many foes at every level', { skip, timeout: 120_000 }, async () => {
+  for (const playerLevel of [1, 19, 20, 30]) {
+    const foes = new RoomFoes({ level: dungeonLevel(files, HOLD_ROOM) });
+    await foes.stand(playerLevel);
+    assert.equal(foes.foes.length, HOLD_FOES, `level ${playerLevel}`);
+  }
+});
+
 test('mods: a foe drawn from the port\'s own art is sized by its picture, as the client sizes it', { skip }, async () => {
   const level = dungeonLevel(files, ROOMS[0]);
   const foes = new RoomFoes({ level });

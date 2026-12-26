@@ -40,6 +40,10 @@ record (provenance, files, art) is `vendor/daggerfall-enemy-expansion/README.md`
 - **MUDEX.** With DEX loaded and Meaner Monsters on, the port loads MUDEX (Ralzar's form of Meaner Monsters for DEX)
   instead: its two tables read after DEX's, and Meaner Monsters' own rows and scales stand aside
   (`src/systems/enemyExpansion/dexSwitches.js` `mudexLoaded`, `meanerMonstersAlone`).
+- **Unknown creatures.** An encounter table may name a creature no mod has. `replaceUnknownCreatures` (`dexTables.js`)
+  gives each such place a creature the game can stand, once at load, on the page and the game server alike. So a
+  dungeon stands as many foes at every level. MUDEX's two Animals tables end on 334, a misprint of 34, the Dragonling
+  (`MISPRINTED_CREATURES`). Any other unknown takes its nearest neighbour in the table.
 
 ## Rules
 
@@ -68,8 +72,10 @@ record (provenance, files, art) is `vendor/daggerfall-enemy-expansion/README.md`
 
 The mod is a DFU mod (`BestiaryMod.cs`, `DEX_RRICompat.cs`, the troll corpse scripts). Departures: localized names;
 Morrowind bodies (DFU draws only sprites); online play; MUDEX is loaded for the player where Meaner Monsters only asks
-the player to switch; a Troll's kill counts once its body burns, where DFU raises each fall's death; a mod monster's soul binds as a classic one, where DFU's Soul Bound (`SoulBound.cs`
-`EnumerateFilledTraps`) counts only the 43 classic souls and such a gem never enchants.
+the player to switch; an unknown creature in an encounter table is replaced, where DFU stands an enemy it never sets
+up (`SetupDemoEnemy.ApplyEnemySettings`); a Troll's kill counts once its body burns, where DFU raises each fall's
+death; a mod monster's soul binds as a classic one, where DFU's Soul Bound (`SoulBound.cs` `EnumerateFilledTraps`)
+counts only the 43 classic souls and such a gem never enchants.
 
 ## Code and tests
 

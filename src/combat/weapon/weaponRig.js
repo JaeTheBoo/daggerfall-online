@@ -446,7 +446,7 @@ export const CLIMB_HANDS_AFTER = 0.5;
 /** MIXED-PAIR: the machine a pair's gun-hand clone rests on - never attacking, so it swings, sounds and thuds nothing. */
 /** How long a refused punch waits before its line is said again, in milliseconds. */
 const FISTS_SAY_MS = 3000;
-const STILL_MACHINE = Object.freeze({ state: 'Idle', frame: 0, isBow: false, isUnarmed: false, now: 0 });
+const STILL_MACHINE = Object.freeze({ state: 'Idle', frame: 0, isBow: false, now: 0 });
 /** SPELL-HAND: the left hand holding a shield, as the hands' law reads it (playerWeapon.js's own SHIELD_HAND - UpdateHands
  *  blanks the left cache, so the law is told outright). */
 const SHIELD_DESC = Object.freeze({ item: true, shield: true });

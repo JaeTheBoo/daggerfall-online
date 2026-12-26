@@ -17,7 +17,7 @@ import { RACES } from '../../src/systems/races.js';
 import { createWeapon, assignEnemyEquipment, equipmentItems, ARMOR_ENUM, BODY_PARTS } from '../../src/combat/enemyEquipment.js';
 import {
   createWeaponMachine, machineAttack, machineStep, BOW_NUM_FRAMES,
-  LEFT_UNARMED_ANIMS, CLASSIC_UPDATE_INTERVAL, getMeleeWeaponAnimTime,
+  CLASSIC_UPDATE_INTERVAL, getMeleeWeaponAnimTime,
 } from '../../src/characters/weaponStates.js';
 import { PlayerWeapon, playerAttackOptions, SWING_MODS } from '../../src/combat/playerWeapon.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -298,49 +298,6 @@ test('18: a bow release plays frames 4,5,6 (WeaponBasics.cs BowWeaponAnims row 1
   }
   assert.deepEqual(frames, [4, 5, 6]);
   assert.deepEqual(doneAt, [4], "'done' on the fourth release tick, not the third");
-});
-
-// ---------------------------------------------------------------
-// 10. FPSWeapon's unarmed StrikeLeft special animation.
-// MUTATION: delete the `m.isUnarmed && m.state === 'StrikeLeft'` arm
-// in machineStep -> the sequence collapses to [1,2,3,4,0] over five
-// ticks and all three assertions fail.
-// ---------------------------------------------------------------
-test('18: the unarmed StrikeLeft plays leftUnarmedAnims (FPSWeapon.cs:71, :500-511)', () => {
-  assert.deepEqual([...LEFT_UNARMED_ANIMS], [0, 1, 2, 3, 4, 2, 1, 0]);
-  const tick = getMeleeWeaponAnimTime(50);
-  const run = (isUnarmed) => {
-    const m = createWeaponMachine(false, isUnarmed);
-    machineAttack(m, 'StrikeLeft');
-    const frames = [], hits = [], done = [];
-    for (let t = 1; t <= 12 && m.state !== 'Idle'; t++) {
-      const ev = machineStep(m, tick, 50);
-      frames.push(m.frame);
-      if (ev.includes('hit')) hits.push(t);
-      if (ev.includes('done')) done.push(t);
-    }
-    return { frames, hits, done };
-  };
-  const bare = run(true);
-  assert.deepEqual(bare.frames, [0, 1, 2, 3, 4, 2, 1, 0]);
-  assert.deepEqual(bare.done, [8], 'eight ticks - the swing cannot end early');
-  assert.deepEqual(bare.hits, [3], 'ONE hit: isDamageFinished latches the second visit to frame 2');
-  // an ARMED left strike keeps the generic 5-frame increment
-  const armed = run(false);
-  assert.deepEqual(armed.frames, [1, 2, 3, 4, 0]);
-  assert.deepEqual(armed.done, [5]);
-  assert.deepEqual(armed.hits, [2]);
-  // the branch is the PLAYER's screen weapon only - an enemy rig's
-  // machine is built without the flag and is unaffected
-  assert.equal(createWeaponMachine(false).isUnarmed, false);
-  // and the flag is READ PER STEP, never frozen: sheathing swaps the
-  // rig's weapon between the worn item and null every frame
-  const pw = new PlayerWeapon({ weapon: null });
-  pw.update(0);
-  assert.equal(pw.machine.isUnarmed, true);
-  pw.weapon = { templateIndex: WEAPONS.Longsword, material: 0 };
-  pw.update(0);
-  assert.equal(pw.machine.isUnarmed, false);
 });
 
 // ---------------------------------------------------------------

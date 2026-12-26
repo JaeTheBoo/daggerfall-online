@@ -1066,7 +1066,7 @@ test('TWO-HANDS x WEAPON-GLOW1: each hand of a pair wears ITS OWN weapon\'s elem
   const fire = glowSpec('fire', 2), frost = glowSpec('frost', 1);
   // the classic pair: a hand's quad, then its outline - the same frame, rect and source (the left's mirrored)
   const th = createTwoHands({});
-  const machine = { state: 'Idle', frame: 0, isBow: false, isUnarmed: false, now: 0 };
+  const machine = { state: 'Idle', frame: 0, isBow: false, now: 0 };
   th.step(DT, { mode: HANDS_MODE.Dual, machine });
   const art = { weaponType: WEAPON_TYPES.LongBlade, anims: getWeaponAnims(WEAPON_TYPES.LongBlade), records: Array.from({ length: 7 }, (_, r) => ({ width: 100, height: 80, frames: [`r${r}f0`, `r${r}f1`, `r${r}f2`, `r${r}f3`, `r${r}f4`] })) };
   const calls = [];

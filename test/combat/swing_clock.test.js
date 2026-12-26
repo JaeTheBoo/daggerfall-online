@@ -8,7 +8,7 @@ import { heldHits, unevenFrames, weaponOf } from '../heldSwings.mjs';
 import { createWeaponRig } from '../../src/combat/weapon/weaponRig.js';
 import {
   createWeaponMachine, machineAttack, machineStep, getMeleeWeaponAnimTime, registerSwingPaceMod,
-  HIT_FRAME_MELEE, MELEE_NUM_FRAMES, SWING_FLOOR_S, SWING_FRAME_MIN,
+  CLICK_ATTACK_DIRECTIONS, HIT_FRAME_MELEE, MELEE_NUM_FRAMES, SWING_FLOOR_S, SWING_FRAME_MIN,
 } from '../../src/characters/weaponStates.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
@@ -50,6 +50,27 @@ test('a held button swings as often at any frame rate, and as often as the swing
         assert.ok(Math.abs(swings - lawSwings) <= 1, `${item.name} at ${framesPerSecond} fps: ${swings} swings a minute, the law's ${lawSwings.toFixed(1)}`);
       }
     }
+  }
+});
+
+test('a strike takes the same time whichever way it goes, with a blade, bare hands or a werewolf\'s claws', () => {
+  const clawsInHand = () => {
+    const beast = weaponInHand(null);
+    beast.weapon = { werecreatureClaws: true };
+    return beast;
+  };
+  const wielders = { Longsword: () => weaponInHand(longsword()), 'bare hands': () => weaponInHand(null), claws: clawsInHand };
+  for (const [name, wield] of Object.entries(wielders)) {
+    const frameSeconds = getMeleeWeaponAnimTime(100, wield().animCtx());
+    CLICK_ATTACK_DIRECTIONS.forEach((direction, index) => {
+      const directionRoll = () => (index + 0.5) / CLICK_ATTACK_DIRECTIONS.length;
+      const weapon = wield();
+      const hits = heldHits(weapon, () => 1 / 144, 30, () => {}, directionRoll);
+      const apart = (hits.at(-1) - hits[0]) / (hits.length - 1);
+      const what = `${name}, ${direction}`;
+      assert.ok(Math.abs(apart - MELEE_NUM_FRAMES.StrikeDown * frameSeconds) < 0.002, `${what}: a blow each ${apart.toFixed(3)} s`);
+      assert.ok(Math.abs(hits[0] - HIT_FRAME_MELEE * frameSeconds) <= 1 / 144 + 1e-9, `${what}: the hit lands ${hits[0].toFixed(3)} s in`);
+    });
   }
 });
 

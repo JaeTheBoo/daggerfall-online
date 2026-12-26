@@ -323,7 +323,7 @@ test('DISC13-C: walking, running, backing up and strafing under the Weapon Widge
     setModSetting('diverse-weapons', 'WeaponWidgetPreset', preset);
     const widget = createWeaponWidget({ settings: () => readWidgetSettings(() => modSettingsOf('weapon-widget')), audio: { playOneShot() {} }, handedness: () => false, bowDrawback: () => true });
     const ctx = {
-      renderer: null, canvas: screen, entity: null, art: null, weapon: null, weaponType: WEAPON_TYPES.None, material: -1, machine: createWeaponMachine(false, false),
+      renderer: null, canvas: screen, entity: null, art: null, weapon: null, weaponType: WEAPON_TYPES.None, material: -1, machine: createWeaponMachine(false),
       sheathed: true, usingRightHand: true, equipCountdown: 0, shown: false, castPlaying: false, spellArmed: false, thirdPerson: false, reach: 2.5,
       look: [0, 0], swingHeld: false, cursorActive: false, camera: () => ({ pos: [0, 1, 0], forward: [0, 0, 1] }), activateStarted: () => false, motion: null,
     };

@@ -639,19 +639,19 @@ test('TECH-CANCEL ("independent of your regular attack cooldown / animation canc
   assert.equal(pw.machine.state, 'StrikeLeft');
   assert.equal(T.techniqueWait('whirlwind'), 10);
   // the attack's cooldown (a bow's reload): waived by the cut
-  const m = { state: 'Idle', now: 5, cooldownUntil: 7, frame: 0, ticks: 0, acc: 0, hold: 0, animIndex: 0, damageDone: false };
+  const m = { state: 'Idle', now: 5, cooldownUntil: 7, frame: 0, ticks: 0, acc: 0, hold: 0 };
   const was = machineCut(m);
   assert.equal(was.cooldownUntil, 7, 'the machine as it was, to put back');
   assert.equal(m.cooldownUntil, 5);
   assert.equal(machineCut(m), null, 'nothing left to cut');
-  const busy = { state: 'StrikeDown', now: 1, cooldownUntil: 0, frame: 3, ticks: 2, acc: 0.01, hold: 1, animIndex: 1, damageDone: true };
+  const busy = { state: 'StrikeDown', now: 1, cooldownUntil: 0, frame: 3, ticks: 2, acc: 0.01, hold: 1 };
   machineCut(busy);
-  assert.deepEqual([busy.state, busy.frame, busy.ticks, busy.hold, busy.damageDone], ['Idle', 0, 0, 0, false]);
+  assert.deepEqual([busy.state, busy.frame, busy.ticks, busy.hold], ['Idle', 0, 0, 0]);
   // still silent when the hands' own gate holds (a spell, a climb): the rig's `ready`
   assert.equal(T.refusal(T.techniqueInHand(ctx.entity, pw), { ...ctx, ready: false }), true);
   // AUDIT TECH-FEEDBACK F1: a bow that rests drawn (BowDrawback off) is cut to its drawn frame, so a technique's shot
   // looses from it as the instant shot does
-  const bow = { isBow: true, bowIdleDrawn: true, state: 'Idle', now: 3, cooldownUntil: 4, frame: 0, ticks: 0, acc: 0, hold: 0, animIndex: 0, damageDone: false };
+  const bow = { isBow: true, bowIdleDrawn: true, state: 'Idle', now: 3, cooldownUntil: 4, frame: 0, ticks: 0, acc: 0, hold: 0 };
   machineCut(bow);
   assert.equal(bow.frame, BOW_DRAWN_HOLD_FRAME);
   const drawing = { ...bow, bowIdleDrawn: false, cooldownUntil: 4 };

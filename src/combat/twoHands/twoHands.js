@@ -111,9 +111,6 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
       get isBow() {
         return !!st.machine?.isBow;
       },
-      get isUnarmed() {
-        return !!st.machine?.isUnarmed;
-      },
       get now() {
         return st.machine?.now ?? 0;
       },
