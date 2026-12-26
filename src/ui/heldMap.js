@@ -2806,7 +2806,7 @@ export class HeldMapWindow {
     this._showTip(hit?.tip ?? null, h.cx, h.cy);
   }
 
-  /** The label line's words for what the pointer is over, and a far dungeon's skulls after them. Written only when it
+  /** The label line's words for what the pointer is over, and a far dungeon's skulls under them. Written only when it
    *  changes, so a pointer that moves within one mark never makes the skulls' pictures again. */
   _sayLabel(hit) {
     const label = this._chrome?.label;

@@ -281,8 +281,8 @@
   {
     "name": "OWD-host-the-Abyss-unknown",
     "file": "src/scenes/travelViewDungeonModels.js",
-    "old": "spawnKnown: (s) => !!s.loc?.superTier || tvSpawnKnown(s), spawnFound: tvSpawnFound,\n      spawnGone: (s) => !s.loc?.superTier",
-    "new": "spawnKnown: tvSpawnKnown, spawnFound: tvSpawnFound,\n      spawnGone: (s) => !s.loc?.superTier",
+    "old": ".filter((s) => !!s.loc?.superTier || tvSpawnKnown(s))",
+    "new": ".filter((s) => tvSpawnKnown(s))",
     "tests": [
       "test/world/owdungeons.test.js"
     ]
@@ -439,5 +439,25 @@
     "tests": [
       "test/world/owdungeons.test.js"
     ]
+  },
+  {
+    "name": "OWD-host-an-unfound-spawn-a-model",
+    "file": "src/scenes/travelViewDungeonModels.js",
+    "old": ".filter((s) => !!s.loc?.superTier || tvSpawnKnown(s))",
+    "new": "",
+    "tests": [
+      "test/world/owdungeons.test.js"
+    ],
+    "note": "Every unfound spawn takes one of the twelve models from a found dungeon."
+  },
+  {
+    "name": "OWD-host-a-far-spawn-no-model",
+    "file": "src/scenes/travelViewDungeonModels.js",
+    "old": ", spawnReach: Infinity",
+    "new": "",
+    "tests": [
+      "test/world/owdungeons.test.js"
+    ],
+    "note": "A spawn told of but not filed loses its model past the reach."
   }
 ]

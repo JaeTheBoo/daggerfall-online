@@ -51,7 +51,7 @@ test('TV6 law: the dungeons are the travel map\'s own filter (labyrinth, keep, r
   assert.deepEqual(dungeonRows(null), []);
 });
 
-test('TV6 law: the dungeons about the traveller - within the far range\'s circle, nearest first, at most TV_DUNGEON_MAX, each saying whether it is found, keyed by its map id, its place read off the live index', () => {
+test('TV6 law: the dungeons about the traveller - within the far range\'s circle, nearest first, at most TV_DUNGEON_MAX found and as many unfound, each saying whether it is found, keyed by its map id, its place read off the live index', () => {
   const at = { x: 100, y: 100 };
   const rows = [];
   const index = new Map();
@@ -62,7 +62,7 @@ test('TV6 law: the dungeons about the traveller - within the far range\'s circle
   const found = new Set(['102,100']);
   const list = nearDungeons({ at, dungeons: rows, locAt, isFound: (x, y) => found.has(`${x},${y}`) });
   assert.equal(TV_DUNGEON_MAX, 12);
-  assert.equal(list.length, TV_DUNGEON_MAX);
+  assert.equal(list.filter((g) => !g.found).length, TV_DUNGEON_MAX);
   assert.deepEqual(list.map((g) => g.loc.name).slice(0, 3), ['D1', 'D2', 'D3'], 'nearest first');
   assert.deepEqual(list.map((g) => g.found).slice(0, 3), [false, true, false]);
   assert.equal(list[0].key, `dng:${mapRow(101, 100, 7).mapID}`, 'a row\'s key is its map id\'s');
@@ -89,45 +89,42 @@ test('AUDIT OW3 D3: FILTERED, THEN CAPPED - a row with no named place in the ind
   const found = new Set(['106,100', '107,100', '110,100']);
   const q = { at, dungeons: rows, locAt: (x, y) => index.get(`${x},${y}`), isFound: (x, y) => found.has(`${x},${y}`), grid: 9 };
   const list = nearDungeons(q);
-  assert.equal(list.length, TV_DUNGEON_MAX + 2, 'twelve marked past the grid - none of the unmarkable took a slot - and the two lairs inside it besides');
-  assert.deepEqual(list.map((g) => g.loc.name), ['D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21'],
+  assert.equal(list.length, TV_DUNGEON_MAX + 3, 'twelve unfound past the grid - none of the unmarkable took a slot - the found one there, and the two lairs inside it');
+  assert.deepEqual(list.map((g) => g.loc.name), ['D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22'],
     '106 and 107 found inside the grid are TV2\'s; 108 and 109 unfound inside it are lairs, spending none; 110 found past it a plate');
   assert.deepEqual(list.map((g) => g.found).slice(0, 4), [false, false, true, false]);
   assert.ok(!list.some((g) => g.x === 105), 'the spawn\'s pixel is not a row\'s (unsaid, it is nobody\'s)');
   assert.deepEqual(nearDungeons({ ...q, grid: -1 }).map((g) => g.loc.name).slice(0, 3), ['D6', 'D7', 'D8'], 'no grid: every found one is marked here');
-  assert.deepEqual(nearDungeons({ ...q, max: 3 }).map((g) => g.loc.name), ['D8', 'D9', 'D10', 'D11', 'D12'], 'the cap is taken of what is marked past the grid');
+  assert.deepEqual(nearDungeons({ ...q, max: 3 }).map((g) => g.loc.name), ['D8', 'D9', 'D10', 'D11', 'D12', 'D13'], 'the cap is taken of what is marked past the grid');
 });
 
-test('AUDIT OW3 D1: THE SPAWNED DUNGEONS - read off the live index, marked only once the spawned feature has told of them, under `spawn:<map id>`, named once filed; within the circle, nearest first among the rows, sharing the twelve', () => {
+test('AUDIT OW3 D1: THE SPAWNED DUNGEONS - read off the live index, each a "?" on the loaded ground and near it, under `spawn:<map id>`, named once filed; within the circle, nearest first among the rows', () => {
   const index = new Map([['105,100', spawnLoc(105, 100)], ['110,100', loc('Castle Dread', 7)], ['120,104', spawnLoc(120, 104)], ['1,1', { name: 'Odd', mapTableData: {} }]]);
   const spawns = spawnedPixels(index);
   assert.deepEqual(spawns.map((s) => [s.x, s.y, s.loc.name]), [[105, 100, 'Old Keep (105,100)'], [120, 104, 'Old Keep (120,104)']], 'the spawns alone, at their pixels');
   assert.deepEqual(spawnedPixels(null), []);
   const at = { x: 100, y: 100 };
-  const told = new Set(), filed = new Set();
-  const q = { at, dungeons: [], locAt: () => null, isFound: () => false, spawns, spawnKnown: (s) => told.has(`${s.x},${s.y}`) || filed.has(`${s.x},${s.y}`),
-    spawnFound: (s) => filed.has(`${s.x},${s.y}`) };
-  assert.deepEqual(nearDungeons(q), [], 'unsaid: nothing - the feature never says a spawn before its pixel is entered');
-  assert.deepEqual(nearDungeons({ ...q, spawnKnown: undefined, spawnFound: undefined }), [], 'and none is told by default');
-  told.add('105,100');
+  const filed = new Set();
+  const q = { at, dungeons: [], locAt: () => null, isFound: () => false, spawns, spawnFound: (s) => filed.has(`${s.x},${s.y}`) };
   let list = nearDungeons(q);
   assert.equal(list.length, 1);
   assert.deepEqual({ key: list[0].key, spawn: list[0].spawn, found: list[0].found, row: list[0].row, d: list[0].d, name: list[0].loc.name },
-    { key: `spawn:${spawnedMapId(1, 105, 100)}`, spawn: true, found: false, row: null, d: 5, name: 'Old Keep (105,100)' }, 'said, not filed: a mark with no name');
+    { key: `spawn:${spawnedMapId(1, 105, 100)}`, spawn: true, found: false, row: null, d: 5, name: 'Old Keep (105,100)' }, 'not filed: a mark with no name, five pixels off - and none twenty off');
+  assert.equal(nearDungeons({ ...q, spawnFound: undefined })[0].found, false, 'unfound by default');
   filed.add('105,100');
   assert.equal(nearDungeons(q)[0].found, true, 'filed: named, a journey');
   filed.add('120,104');
   assert.deepEqual(nearDungeons(q).map((g) => g.x), [105, 120]);
   assert.deepEqual(nearDungeons({ ...q, range: 10 }).map((g) => g.x), [105], 'the circle holds the spawns too');
   // never one without a name
-  assert.deepEqual(nearDungeons({ ...q, spawns: [{ x: 106, y: 100, loc: spawnLoc(106, 100, '') }, { x: 107, y: 100, loc: null }], spawnKnown: () => true }), []);
-  // the rows and the spawns: one order, one cap
+  assert.deepEqual(nearDungeons({ ...q, spawns: [{ x: 106, y: 100, loc: spawnLoc(106, 100, '') }, { x: 107, y: 100, loc: null }] }), []);
+  // the rows and the spawns: one order, and a "?" near by takes no slot of the rows'
   const rows = [], idx = new Map();
   for (let i = 2; i <= 20; i++) { rows.push({ x: 100 + i, y: 100, row: mapRow(100 + i, 100, 7) }); idx.set(`${100 + i},100`, loc(`D${i}`, 7)); }
-  list = nearDungeons({ ...q, at, dungeons: rows, locAt: (x, y) => idx.get(`${x},${y}`), spawns: [{ x: 101, y: 100, loc: spawnLoc(101, 100) }], spawnKnown: () => true });
-  assert.equal(list.length, TV_DUNGEON_MAX);
+  list = nearDungeons({ ...q, at, dungeons: rows, locAt: (x, y) => idx.get(`${x},${y}`), spawns: [{ x: 101, y: 100, loc: spawnLoc(101, 100) }] });
+  assert.equal(list.length, TV_DUNGEON_MAX + 1);
   assert.deepEqual(list.map((g) => g.spawn).slice(0, 2), [true, false], 'the spawn at one pixel ahead of the row at two');
-  assert.equal(list.at(-1).loc.name, 'D12', 'and it took a slot of the twelve');
+  assert.equal(list.at(-1).loc.name, 'D13', 'and the rows keep their twelve');
 });
 
 test('AUDIT OW3 D1: THE FIND never takes a spawn (the feature files its own on its pixel\'s entry; a kilometre reaches next door); A WALK TO ONE ends at its exterior\'s edge on the traveller\'s side, grown by the arrival buffer', () => {
@@ -199,12 +196,12 @@ test('TV6 host: the dungeons gathered once, listed on a pixel or a find, marked 
 test('AUDIT OW3 D1 host: the spawns off the live index, told as the spawned feature tells them (its line this session, or the pixel entry\'s filing - the name), the list kept only while the index holds (lifted and run)', async () => {
   const { discoverLocation, hasDiscoveredLocationId } = await import('../../../src/systems/discovery.js');
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /const grid = Math\.max\(1, state\.terrainDistance \?\? 3\), n = `\$\{host\._locIndexGen\}:\$\{tvDungeonRowsAt\.gen\(\)\}`;/, 'the grid\'s reach, and the index\'s churn (AUDIT OW4 D5: its generation, not its size)');   // PIN MOVED (TVD-WORLD): and the lairs past the Bay still owed   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD): the index's generation the host's, through `host`
+  assert.match(w, /const grid = Math\.max\(1, state\.terrainDistance \?\? 3\), n = `\$\{host\._locIndexGen\}:\$\{tvDungeonRowsAt\.gen\(\)\}:\$\{tvUnfoundSpawns\.gen\(\)\}`;/, 'the grid\'s reach, and the index\'s churn (AUDIT OW4 D5: its generation, not its size)');   // PIN MOVED (TVD-WORLD): and the lairs past the Bay still owed   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD): the index's generation the host's, through `host`
   // PIN MOVED (ETHER-OW, test/systems/travel/ether_ow.test.js): the rows and what stands on them are the lists' one pair (tvDungeonRowsAt,
   // tvDungeonAt) - the map's rows gathered once and the live index, as before, and past the Veil the ruin isles beside them
   assert.match(w, /const dungeons = tvDungeonRowsAt\(at\), locAt = tvDungeonAt, isFound = tvDungeonFound;/);   // PIN MOVED (TVD-WORLD): the place's summary, or a lair past the Bay found by its own id
-  assert.match(w, /const list = nearDungeons\(\{ at, grid, dungeons, locAt, isFound, spawns: \[\.\.\.spawnedPixels\(locationIndex\), \.\.\.tvFiledSpawns\(at\)\], spawnKnown: tvSpawnKnown,\n\s*spawnFound: tvSpawnFound, spawnGone: \(s\) => tvSpawnGone\(s\.x, s\.y\) \}\)\.map\(placed\);/,
-    'the rows, the live index, the spawns read afresh (AUDIT OW4 D4: and the found ones past it; D2: none gone) - and the grid handed in, so TV2\'s own spend no slot');
+  assert.match(w, /const list = nearDungeons\(\{ at, grid, dungeons, locAt, isFound, spawns: \[\.\.\.spawnedPixels\(locationIndex\), \.\.\.tvFiledSpawns\(at\), \.\.\.tvUnfoundSpawns\(at\)\],\n\s*spawnFound: tvSpawnFound, spawnGone: \(s\) => tvSpawnGone\(s\.x, s\.y\) \}\)\.map\(placed\);/,
+    'the rows, the live index, the spawns read afresh (AUDIT OW4 D4: and the found ones past it, and the unfound ones near; D2: none gone) - and the grid handed in, so TV2\'s own spend no slot');
   // the find's own list, uncapped, is travelViewFindList (AUDIT OW5 D1 - test/player/eyeOfTheBeholder/ow5_audit.test.js mounts it); AUDIT OW5b D1's
   // own, built beside the plates, gave way to it at the merge
   assert.match(w, /host\.tvDng = \{ at, dg, grid, n, list \};/);   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD)
@@ -278,31 +275,33 @@ test('AUDIT OW3 D2: THE ARRIVAL GUARD - no dungeon is found while the world is b
 
 // ═══ AUDIT OW4 (2026-09-28) - the dungeons' lane again: the laws the OW3 fixes left open, behaviourally ═══
 
-test('AUDIT OW4 D7: THE FOUND FIRST - the twelve are taken of the found dungeons first, then of the unfound nearest first (a found plate no longer drops behind nearer "?"s), and handed back nearest first', () => {
+test('AUDIT OW4 D7: TWELVE FOUND AND TWELVE UNFOUND - counted apart, so a found plate never drops behind nearer "?"s, nor a "?" behind many found plates, and handed back nearest first', () => {
   const at = { x: 100, y: 100 };
   const rows = [], index = new Map();
   for (let i = 1; i <= 20; i++) { rows.push({ x: 100 + i, y: 100, row: mapRow(100 + i, 100, 7) }); index.set(`${100 + i},100`, loc(`D${i}`, 7)); }
   const found = new Set(['118,100', '120,100']);
   const q = { at, dungeons: rows, locAt: (x, y) => index.get(`${x},${y}`), isFound: (x, y) => found.has(`${x},${y}`) };
   const list = nearDungeons(q);
-  assert.equal(list.length, TV_DUNGEON_MAX);
-  assert.deepEqual(list.map((g) => g.loc.name), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D18', 'D20'],
-    'the two found past ten nearer "?"s kept, the eleventh and twelfth "?" give way - and the whole nearest first');
+  assert.deepEqual(list.map((g) => g.loc.name), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D18', 'D20'],
+    'the two found past twelve nearer "?"s kept - and the whole nearest first');
   assert.deepEqual(list.map((g) => g.found).slice(-2), [true, true]);
-  assert.deepEqual(nearDungeons({ ...q, max: 1 }).map((g) => g.loc.name), ['D18'], 'one slot: the nearest FOUND');
+  assert.deepEqual(nearDungeons({ ...q, max: 1 }).map((g) => g.loc.name), ['D1', 'D18'], 'one slot of each: the nearest "?" and the nearest found');
+  const many = new Set(rows.slice(0, 15).map((g) => `${g.x},${g.y}`));
+  assert.deepEqual(nearDungeons({ ...q, isFound: (x, y) => many.has(`${x},${y}`) }).filter((g) => !g.found).map((g) => g.loc.name), ['D16', 'D17', 'D18', 'D19', 'D20'],
+    'fifteen found nearer by hide not one "?"');
   assert.deepEqual(nearDungeons({ ...q, isFound: () => true }).map((g) => g.loc.name).at(-1), 'D12', 'all found: the nearest twelve');
   assert.deepEqual(nearDungeons({ ...q, isFound: () => false }).map((g) => g.loc.name).at(-1), 'D12', 'none found: the nearest twelve');
   // a found spawn is found too
   const spawns = [{ x: 100, y: 119, loc: spawnLoc(100, 119) }];
-  const withSpawn = nearDungeons({ ...q, spawns, spawnKnown: () => true, spawnFound: () => true });
+  const withSpawn = nearDungeons({ ...q, spawns, spawnFound: () => true });
   assert.deepEqual(withSpawn.map((g) => g.loc.name).slice(-3), ['D18', 'Old Keep (100,119)', 'D20'], 'the filed spawn\'s plate kept over a nearer "?"');
-  assert.equal(withSpawn.at(-4).loc.name, 'D9');
+  assert.equal(withSpawn.at(-4).loc.name, 'D12');
 });
 
 test('AUDIT OW4 D2: A SPAWN WHOSE TIME HAS RUN OUT IS NEVER LISTED (the ledger\'s test, handed in) - known, filed and near all the same; a map row is never asked it', () => {
   const at = { x: 100, y: 100 };
   const spawns = [{ x: 105, y: 100, loc: spawnLoc(105, 100) }, { x: 106, y: 100, loc: spawnLoc(106, 100) }];
-  const q = { at, dungeons: [], locAt: () => null, isFound: () => false, spawns, spawnKnown: () => true, spawnFound: () => true };
+  const q = { at, dungeons: [], locAt: () => null, isFound: () => false, spawns, spawnFound: () => true };
   assert.deepEqual(nearDungeons(q).map((g) => g.x), [105, 106], 'none gone by default');
   const asked = [];
   assert.deepEqual(nearDungeons({ ...q, spawnGone: (s) => { asked.push(s.x); return s.x === 105; } }).map((g) => g.x), [106], 'gone: not marked, not walked');
@@ -436,16 +435,18 @@ test('AUDIT OW4 D2/D5/D4 host: THE KEPT LIST - rebuilt on ANY change to the inde
   const m = /\n {2}(function travelViewDungeons\(\) \{\n[\s\S]*?\n {2}\})\n/.exec(w);
   assert.ok(m, 'the list');
   const index = new Map([['105,100', spawnLoc(105, 100)]]);
-  const gone = new Set(), ghosts = [];
+  const gone = new Set(), ghosts = [], unbuilt = [];
+  let owed = 0;
+  const tvUnfoundSpawns = Object.assign(() => unbuilt, { gen: () => owed });
   const env = new Function('d', `let tvDng = { at: null, dg: -1, list: [] }, _tvDungeonRows = null, _locIndexGen = 0;
     const { playerTravelPixel, discoveryGeneration, state, tvSpawnGone, nearDungeons, dungeonRows, mapDict, locationIndex, tvPlaceSummary, spawnedPixels,
-      tvFiledSpawns, tvSpawnKnown, tvSpawnFound, locationWorldRect } = d;
+      tvFiledSpawns, tvUnfoundSpawns, tvSpawnFound, locationWorldRect } = d;
     ${liftDungeonRows(w)}
     ${m[1]}
     return { list: travelViewDungeons, bump: () => { _locIndexGen += 1; } };`)({
     playerTravelPixel: () => ({ x: 100, y: 100 }), discoveryGeneration: () => 0, state: { terrainDistance: 3 }, tvSpawnGone: (x, y) => gone.has(`${x},${y}`),
     nearDungeons, dungeonRows, mapDict: new Map(), locationIndex: index, tvPlaceSummary: () => null, spawnedPixels, tvFiledSpawns: () => ghosts,
-    tvSpawnKnown: () => true, tvSpawnFound: () => true, locationWorldRect: (l, x, y) => ({ minX: x * 10, maxX: x * 10 + 4, minZ: y * 10, maxZ: y * 10 + 4 }),
+    tvUnfoundSpawns, tvSpawnFound: () => true, locationWorldRect: (l, x, y) => ({ minX: x * 10, maxX: x * 10 + 4, minZ: y * 10, maxZ: y * 10 + 4 }),
   });
   const xs = () => env.list().map((g) => g.px);
   const first = env.list();
@@ -466,6 +467,13 @@ test('AUDIT OW4 D2/D5/D4 host: THE KEPT LIST - rebuilt on ANY change to the inde
   assert.deepEqual(env.list().map((g) => [g.px, g.found, g.spawn, g.rect.minX]), [[115, true, true, 1150]], 'listed with its rect: a plate, and a walk to its door');
   gone.add('115,100');
   assert.deepEqual(xs(), [], 'and its clocks hold for it too');
+  // the unfound ones near by, worked out over a few asks
+  env.bump();
+  assert.deepEqual(xs(), []);
+  unbuilt.push({ x: 104, y: 100, loc: spawnLoc(104, 100) });
+  assert.deepEqual(xs(), [], 'the kept list stands while none is owed');
+  owed++;
+  assert.deepEqual(xs(), [104], 'and is built again while some are');
 });
 
 test('AUDIT OW4 D2/D4 host: a spawn is GONE by the feature\'s own test (the ledger\'s clocks, never while the player is in it); what WOULD stand on an unbuilt pixel is the feature\'s own gates and clone, with none of its writes; the found ones past the stream are the filed spawn ids, online (lifted and run)', async () => {
@@ -602,7 +610,7 @@ test('AUDIT OW4 D5/D3 host: every write to the index after the boot\'s fill bump
 // AUDIT OW5b D1: the find had read the Overworld's twelve, found first - and with twelve found about, no "?" stood and
 // no dungeon was found by approach. travelViewDungeons, the find's own list (travelViewFindList - AUDIT OW5 D1's, which
 // the merge kept for this audit's own) and dungeonFindFrame lifted out of world.js together and RUN.
-test('AUDIT OW5b D1 host run: TWELVE FOUND ABOUT, AND THE KEEP NEXT DOOR IS STILL SEEN AND STILL FOUND - its "?" on the ground the view shows spends none of the twelve, and the find reads its own list, uncapped (a keep two pixels off, past a one-pixel grid, is found at 942 m though no "?" stands for it)', () => {
+test('AUDIT OW5b D1 host run: TWELVE FOUND ABOUT, AND THE KEEP NEXT DOOR IS STILL SEEN AND STILL FOUND - its "?" on the ground the view shows spends none of the twelve, and the find reads its own list, uncapped (a keep two pixels off, past a one-pixel grid, has its "?" too and is found at 942 m)', () => {
   const w = hostText('src/scenes/world.js');
   const list = /\n {2}(function travelViewDungeons\(\) \{\n[\s\S]*?\n {2}\})\n/.exec(w);
   const find = /\n {2}let _tvFindAt = 0;\n {2}(function dungeonFindFrame\(now\) \{\n[\s\S]*?\n {2}\})\n/.exec(w);
@@ -619,7 +627,7 @@ test('AUDIT OW5b D1 host run: TWELVE FOUND ABOUT, AND THE KEEP NEXT DOOR IS STIL
     const filed = [], said = [];
     const env = new Function('d', `let tvDng = { at: null, dg: -1, list: [] }, tvFind = { at: null, dg: -1, n: -1, list: [] }, _tvDungeonRows = null, _locIndexGen = 0, _tvFindAt = 0;
       const { playerTravelPixel, discoveryGeneration, state, tvSpawnGone, nearDungeons, dungeonRows, mapDict, locationIndex, tvPlaceSummary, spawnedPixels,
-        tvFiledSpawns, tvSpawnKnown, tvSpawnFound, locationWorldRect, isEnhanced, modes, walkMode, playerSpawned, worldMoveBusy, player,
+        tvFiledSpawns, tvUnfoundSpawns, tvSpawnFound, locationWorldRect, isEnhanced, modes, walkMode, playerSpawned, worldMoveBusy, player,
         dungeonToFind, discoverLocation, maps, tvSay, dungeonFoundText } = d;
       ${liftDungeonRows(w)}
       ${reach[1]}
@@ -629,7 +637,7 @@ test('AUDIT OW5b D1 host run: TWELVE FOUND ABOUT, AND THE KEEP NEXT DOOR IS STIL
       return { list: travelViewDungeons, find: dungeonFindFrame };`)({
       playerTravelPixel: () => at, discoveryGeneration: () => found.size, state: { terrainDistance: grid, worldCoords: () => ({ x: 300.95 * 32768, z: (499 - 200 + 0.5) * 32768 }) },
       tvSpawnGone: () => false, nearDungeons, dungeonRows, mapDict: dictOf(rows), locationIndex: index, tvPlaceSummary: (x, y) => (found.has(`${x},${y}`) ? { name: 'x' } : null),
-      spawnedPixels, tvFiledSpawns: () => [], tvSpawnKnown: () => false, tvSpawnFound: () => false,
+      spawnedPixels, tvFiledSpawns: () => [], tvUnfoundSpawns: Object.assign(() => [], { gen: () => 0 }), tvSpawnFound: () => false,
       locationWorldRect: (l, x, y) => (l.name === 'Castle Nearby' ? rect(x, y) : { minX: (x + 0.4) * 32768, maxX: (x + 0.6) * 32768, minZ: (499 - y + 0.4) * 32768, maxZ: (499 - y + 0.6) * 32768 }),
       isEnhanced: () => true, modes: { mode: 'exterior' }, walkMode: true, playerSpawned: true, worldMoveBusy: () => false, player: { pos: [0, 0, 0] },
       dungeonToFind, discoverLocation: (id, info) => { filed.push(info.locationName); found.add(`${near.x},${near.y}`); return true; }, maps: { getRegionName: () => 'Daggerfall' },
@@ -646,6 +654,6 @@ test('AUDIT OW5b D1 host run: TWELVE FOUND ABOUT, AND THE KEEP NEXT DOOR IS STIL
   assert.deepEqual([next.filed, next.said], [['Castle Nearby'], ['You have found Castle Nearby.']], 'found by approach');
   // two pixels east past a grid of one: its middle at 302.1 px, the feet at 300.95 - 942 m
   const far = run({ grid: 1, near: { x: 302, y: 200 }, rect: (x, y) => ({ minX: x * 32768, maxX: (x + 0.2) * 32768, minZ: (499 - y + 0.4) * 32768, maxZ: (499 - y + 0.6) * 32768 }) });
-  assert.ok(!far.shown.some((g) => g.loc.name === 'Castle Nearby'), 'past the grid it yields its mark to the twelve found (AUDIT OW4 D7)');
+  assert.ok(far.shown.some((g) => !g.found && g.loc.name === 'Castle Nearby'), 'past the grid the twelve found leave it its "?"');
   assert.deepEqual(far.filed, ['Castle Nearby'], 'and is found all the same - the find is its own');
 });

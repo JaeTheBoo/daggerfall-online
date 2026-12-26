@@ -5782,10 +5782,9 @@ ${paceControlsCss('tview')}
   font-size: 0.85em; line-height: 1.3; vertical-align: 1px; font-variant-numeric: tabular-nums;
   color: #f2c46b; background: rgba(14, 16, 19, 0.6); border: 1px solid rgba(242, 196, 107, 0.8); border-radius: 2px; }
 .wplaque-sub { font-size: 12px; line-height: 1.4; text-align: center; color: #9c937d; }
-/* a far dungeon's skulls, before the word they stand for (ui/dungeonSkulls.js): the picture at its own size, sharp */
-.dungeon-skulls { display: inline-flex; gap: 2px; margin: 3px 6px 0 0; vertical-align: -4px; }
-/* the held map's stand after its label, whose words are no element */
-.dungeon-skulls:only-child { margin: 3px 0 0 6px; }
+/* a far dungeon's skulls, a row of their own under its words (ui/dungeonSkulls.js): the picture at its own size, sharp */
+.dungeon-skulls { display: flex; justify-content: center; gap: 2px; margin: 4px 0 2px; }
+.hmlabel .dungeon-skulls { justify-content: flex-start; }
 .dungeon-skulls img { display: block; width: 15px; height: 16px; image-rendering: pixelated; }
 /* an ingredient's effects on its node's plaque, as its card draws them: a box each, one under another */
 .wplaque-fx { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 3px 0 1px; }

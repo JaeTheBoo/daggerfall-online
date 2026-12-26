@@ -15,11 +15,9 @@
 // PURE: the host hands the map rows, the live index, the discovery tests and each dungeon's middle; the list is rebuilt
 // when the traveller's pixel (or what is known, or the index) changes, and the find is asked a few times a second.
 //
-// AUDIT OW3 D1: AND THE SPAWNED ONES. Online most dungeons near a player are SPAWNED (world/spawnedDungeons.js: a clone
-// on an empty pixel, in no MAPS table) - Mac's "nearby dungeons", the ones its "nearby direction message" speaks of -
-// and the list asked a map row of every entry, so it dropped every one. They stand here now under their own key, told
-// the way that feature tells them: NOTHING until it has (it says a spawn when its pixel is entered, never before - a
-// spawn next door is not said), then its mark, named once the pixel entry has filed it in the store.
+// Online most dungeons near a player are spawned ones (world/spawnedDungeons.js: a clone on an empty pixel, in no MAPS
+// table). They stand here under their own key, a "?" like any other until found: the pixel entry files a spawn in the
+// store, and that is its find.
 // ═══════════════════════════════════════════════════════════════════
 import { LOCATION_TYPES, getPixelFromPixelID } from '../../formats/mapsFile.js';
 import { WORLD_PIXEL_SPAN } from '../../world/worldWide/worldGrid.js'; // TVD-WORLD: the found spawns read on the world's grid
@@ -36,8 +34,11 @@ export const TV_DUNGEON_TYPES = Object.freeze(
     LOCATION_TYPES.Coven,
   ]),
 );
-/** The most dungeons marked at once, the nearest first. */
+/** The most found dungeons marked past the loaded ground, and the most unfound ones besides, the nearest first. */
 export const TV_DUNGEON_MAX = 12;
+/** How near an unfound spawned dungeon is marked past the loaded ground, map pixels. It is the longest land view
+ *  (world/landView.js LAND_VIEW_MAX), so a short one hides none of them. */
+export const TV_SPAWN_MARK_REACH = 6;
 /** How near an undiscovered dungeon's middle the traveller comes to find it (metres). */
 export const TV_DUNGEON_FIND_M = 1000;
 /** Native world units a metre (a map pixel is 32768 units, 819.2 m). */
@@ -80,28 +81,14 @@ export function spawnedPixels(index) {
 }
 
 /**
- * THE DUNGEONS about pixel `at`, within `range` (a circle, map pixels), nearest first, at most `max`. Each
- * `{ key, x, y, loc, row, d, found, spawn }` - `found` whether it is discovered, `d` in map pixels.
- *
- * AUDIT OW3 D3: FILTERED, THEN CAPPED - the host dropped what it could not mark AFTER the twelve were taken, so a row
- * with no place to name, or a found dungeon inside the grid (TV2's own plate stands for it), spent a slot of the twelve
- * and a farther dungeon that could have been marked never was. Nothing is taken now that is not marked:
- *  - a map row (`dungeons`, dungeonRows) whose pixel holds no named place in the live index (`locAt`), or holds a spawn
- *    (the spawn's own entry speaks for it), is none; a FOUND one within `grid` (the view's grid, Chebyshev) is TV2's;
- *  - AUDIT OW3 D1: a spawn (`spawns`, spawnedPixels) is marked only once the spawned feature has told the player of it
- *    (`spawnKnown`), under `spawn:<its map id>`, and is `found` (named, a journey) once the store has it (`spawnFound`).
- *  - AUDIT OW4 D2: and never one whose time has run out (`spawnGone`, the spawn ledger's own test) - the index keeps an
- *    expired spawn until its pixel next BUILDS (spawnedDungeonAt checks the clocks there alone), so it stood as a plate,
- *    and walked, for as long as the traveller never went back.
- * AUDIT OW4 D7: THE FOUND FIRST, THEN THE REST NEAREST - the twelve were the nearest twelve whatever they were, so a
- * found dungeon (a plate, a journey) went off the Overworld behind nearer "?"s it could do nothing with. The cap is
- * taken of the found ones first, then of the unfound nearest first; what is kept is handed back nearest first.
- * AUDIT OW5b D1: AND AN UNFOUND ONE WITHIN THE GRID SPENDS NONE OF THEM - the ground the view shows (as a found one
- * there is TV2's plate and spends none). Found first, twelve found within the far range left not one "?" on the
- * Overworld, the one five hundred metres off included.
+ * The dungeons about `at` within `range` (map pixels), nearest first: `{ key, x, y, loc, row, d, found, spawn }`.
+ * Left out are a map row (`dungeons`) with no named place of its own in the live index (`locAt`), a found one on the
+ * loaded ground (`grid`), which the places' plates mark, and a spawn whose time has run out but whose pixel still stands.
+ * Every other dungeon on the loaded ground is marked, and every unfound spawn within `spawnReach`. Past that `max` found
+ * ones are and `max` unfound rows, counted apart so many found ones never hide the "?"s.
  * @param {{ at: {x:number,y:number}, dungeons: Array<{x:number,y:number,row:any}>, locAt: (x:number, y:number) => any,
- *   isFound: (x:number, y:number) => boolean, spawns?: Array<{x:number,y:number,loc:any}>, spawnKnown?: (s:any) => boolean,
- *   spawnFound?: (s:any) => boolean, spawnGone?: (s:any) => boolean, grid?: number, range?: number, max?: number }} q
+ *   isFound: (x:number, y:number) => boolean, spawns?: Array<{x:number,y:number,loc:any}>, spawnFound?: (s:any) => boolean,
+ *   spawnGone?: (s:any) => boolean, grid?: number, spawnReach?: number, range?: number, max?: number }} q
  */
 export function nearDungeons({
   at,
@@ -109,13 +96,14 @@ export function nearDungeons({
   locAt,
   isFound,
   spawns = [],
-  spawnKnown = () => false,
   spawnFound = () => false,
   spawnGone = () => false,
   grid = -1,
+  spawnReach = TV_SPAWN_MARK_REACH,
   range = TV_FAR_RANGE,
   max = TV_DUNGEON_MAX,
 }) {
+  const inGrid = (g) => Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid;
   const out = [];
   for (const g of dungeons ?? []) {
     const d = Math.hypot(g.x - at.x, g.y - at.y);
@@ -123,13 +111,14 @@ export function nearDungeons({
     const loc = locAt(g.x, g.y);
     if (!loc?.name || loc.spawned) continue;
     const found = !!isFound(g.x, g.y);
-    if (found && Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid) continue;
+    if (found && inGrid(g)) continue;
     out.push({ key: `dng:${g.row.mapID}`, x: g.x, y: g.y, loc, row: g.row, d, found, spawn: false });
   }
   for (const s of spawns ?? []) {
     const d = Math.hypot(s.x - at.x, s.y - at.y);
-    if (d > range || !s.loc?.name || !spawnKnown(s)) continue;
-    if (spawnGone(s)) continue; // AUDIT OW4 D2: its time ran out - gone, whatever the index still holds
+    if (d > range || !s.loc?.name || spawnGone(s)) continue;
+    const found = !!spawnFound(s);
+    if (!found && d > spawnReach && !inGrid(s)) continue;
     out.push({
       key: `spawn:${s.loc.mapTableData?.mapId}`,
       x: s.x,
@@ -137,16 +126,18 @@ export function nearDungeons({
       loc: s.loc,
       row: null,
       d,
-      found: !!spawnFound(s),
+      found,
       spawn: true,
     });
   }
   const nearer = (a, b) => a.d - b.d || a.x - b.x || a.y - b.y;
-  // AUDIT OW5b D1; AUDIT FB1030 Z1: and a found spawn there - nothing else plates it (SPAWN-PLATE), so past the twelve it had none
-  const inGrid = (g) => (!g.found || g.spawn) && Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid;
-  const rest = out.filter((g) => !inGrid(g));
-  rest.sort((a, b) => (b.found ? 1 : 0) - (a.found ? 1 : 0) || nearer(a, b)); // AUDIT OW4 D7: the found first
-  return [...out.filter(inGrid), ...rest.slice(0, max)].sort(nearer);
+  const always = (g) => inGrid(g) || (g.spawn && !g.found);
+  const nearest = (found) =>
+    out
+      .filter((g) => g.found === found && !always(g))
+      .sort(nearer)
+      .slice(0, max);
+  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);
 }
 
 /**
