@@ -30,6 +30,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { setPlayerAttackHook, registerAttackResolutionListener } from '../combat/formulas.js';
 import { dodgingWord, isFoeBlowAtPlayer } from '../combat/dodgeRoll.js';
+import { armourStopped, beforeArmourTimes } from '../combat/hitBeforeArmour.js';
 import { t } from '../systems/textManager.js';
 
 const RISE_MS = 950;
@@ -192,8 +193,30 @@ export function showDodgingWord(word) {
   return say ? showWord(say(), word) : null;
 }
 
+/** Blows on me that land this close together say what my armour stopped as one sum, or a crowd's would cover each other. */
+export const ARMOUR_JOIN_MS = 600;
+/** What my armour stopped, as it last rose: its node, its sum and when it began. @type {{ node: any, points: number, at: number } | null} */
+let _armourShown = null;
+
+/** What my armour stopped of a blow on me, `points` of damage, under the reticle: nothing under a point or without the
+ *  enhanced HUD. A blow the game server rolled says it from its frame, a breach's from its own landing. */
+export function showArmourStopped(points, { now = Date.now() } = {}) {
+  if (!registered || !(points >= 1)) return null;
+  const joins = _armourShown?.node.isConnected && now - _armourShown.at <= ARMOUR_JOIN_MS ? _armourShown : null;
+  const sum = Math.round(points) + (joins?.points ?? 0);
+  const text = t('combat.armourStopped', 'Armor stopped {points}', { points: sum });
+  if (joins) {
+    joins.node.textContent = text;
+    joins.points = sum;
+    return joins.node;
+  }
+  const node = showNumber({ kind: 'armour', text, tag: null });
+  _armourShown = node ? { node, points: sum, at: now } : null;
+  return node;
+}
+
 /** The name the numbers hear every blow's resolution under, for a foe's blow at me that my page rolled. */
-const DODGING_HEARD = 'hitNumbers:dodging';
+const FOE_BLOW_HEARD = 'hitNumbers:foeBlow';
 
 let registered = false;
 /** Register with the formula seam - the enhanced HUD calls this once. */
@@ -204,9 +227,10 @@ export function mountHitNumbers() {
     const node = showNumber(numberFor(r));
     _lastHit = node && r?.hit && !r.ineffective ? { target: r.target ?? null, node, at: Date.now() } : null; // TELL9: the door's word joins it
   });
-  registerAttackResolutionListener(DODGING_HEARD, (resolution) => {
-    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target) && !resolution.target.peer)
-      showDodgingWord(dodgingWord(resolution, resolution.damage));
+  registerAttackResolutionListener(FOE_BLOW_HEARD, (resolution) => {
+    if (!isFoeBlowAtPlayer(resolution.attacker, resolution.target) || resolution.target.peer) return;
+    showDodgingWord(dodgingWord(resolution, resolution.damage));
+    showArmourStopped(armourStopped(resolution.damage, beforeArmourTimes(resolution)));
   });
 }
 /** For tests and the classic skin's guarantee: nothing registered. */
@@ -215,7 +239,8 @@ export function unmountHitNumbers() {
   registered = false;
   _lastHit = null;
   setPlayerAttackHook(null);
-  registerAttackResolutionListener(DODGING_HEARD, null);
+  registerAttackResolutionListener(FOE_BLOW_HEARD, null);
+  _armourShown = null;
   if (layer) {
     layer.remove();
     layer = null;

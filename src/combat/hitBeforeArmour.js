@@ -1,6 +1,6 @@
 // @ts-check
-// How much larger a blow was before the struck body's armour cut it. The combat overhaul notes what went into its armour
-// and what came out, and a power that answers the whole hit (the loot's thorns) reads the two. The stock formula's
+// How much larger a blow was before the struck body's armour cut it: what the combat overhaul notes went into its armour
+// and came out. The loot's thorns answer the whole hit and the screen says what the armour stopped. The stock formula's
 // armour turns blows aside and never cuts one, so its blows note nothing and count as they landed. A leaf.
 
 /**
@@ -20,3 +20,10 @@ export function beforeArmourTimes(notes) {
   const cut = notes?.armourCut;
   return cut && cut.after > 0 ? Math.max(1, cut.before / cut.after) : 1;
 }
+
+/**
+ * What armour stopped of a blow that landed `landed`, in whole points: at the foe's own scale, as the damage is.
+ * @param {number} landed @param {number} times how many times larger the hit was before armour (beforeArmourTimes)
+ * @returns {number}
+ */
+export const armourStopped = (landed, times) => (landed > 0 && times > 1 ? Math.round(landed * (times - 1)) : 0);

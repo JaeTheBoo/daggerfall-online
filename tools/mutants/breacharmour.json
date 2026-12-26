@@ -38,8 +38,8 @@
   {
     "name": "BREACH-ARMOUR-the-court-unarmoured",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "else if (so.el == null) dmg = breachBlow(e, dmg);",
-    "new": "",
+    "old": "else if (so.el == null) { dmg = breachBlow(e, dmg);",
+    "new": "else if (so.el == null) {",
     "tests": [
       "test/net/gate/breacharmour.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "BREACH-ARMOUR-the-Wrath-met",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "else if (so.el == null) dmg = breachBlow(e, dmg);",
-    "new": "else dmg = breachBlow(e, dmg);",
+    "old": "else if (so.el == null) { dmg = breachBlow(e, dmg);",
+    "new": "else { dmg = breachBlow(e, dmg);",
     "tests": [
       "test/net/gate/breacharmour.test.js"
     ]

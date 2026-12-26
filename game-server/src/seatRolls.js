@@ -7,7 +7,8 @@ import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/syste
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 import { dodgingWord } from '../../src/combat/dodgeRoll.js';
-import { GS_HARM_DODGING } from '../../src/net/gsWire.js';
+import { GS_HARM_ARMOUR_MAX, GS_HARM_DODGING } from '../../src/net/gsWire.js';
+import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { seatThreatOf } from './seatChallenge.js';
 
 /** Each sheet's memory of its paths, for as long as the sheet is the seat's. */
@@ -135,4 +136,15 @@ export function rollAtSeatHeard(entity, seat, roll) {
 export function dodgingWords(resolution, landed) {
   const word = dodgingWord(resolution, landed);
   return word ? { dw: GS_HARM_DODGING[/** @type {'dodge'|'graze'} */ (word)] } : {};
+}
+
+/**
+ * A `harm` frame's word for the seat's armour on a foe's blow that landed `landed`: `ar`, what it stopped for each 100
+ * points that landed, none where it stopped nothing. A share and not a number, as the page lands the blow at its own scale
+ * of the foe.
+ * @param {any} resolution the blow's resolution (rollAtSeatHeard) @param {number} landed
+ */
+export function armourWords(resolution, landed) {
+  const stopped = landed > 0 ? Math.round((beforeArmourTimes(resolution) - 1) * 100) : 0;
+  return stopped > 0 ? { ar: Math.min(GS_HARM_ARMOUR_MAX, stopped) } : {};
 }

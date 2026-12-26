@@ -82,6 +82,7 @@ import {
   CRYSTAL_CLIPS,
 } from '../../world/gate/gateBoss.js'; // AUDIT POTION-MIGHT B2: a stand-in at the breach's whole
 import { breachBlow } from '../../combat/breachArmour.js';
+import { showArmourStopped } from '../../ui/hitNumbers.js';
 import { wordShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's health's share, the relay's word
 import {
   GateTelegraphRenderer,
@@ -1259,6 +1260,7 @@ export function createEgFight({
     const k = (1 - dr) * x,
       raw = strikeDamage(pct * k, spireBodyMax(e), base * k),
       dmg = el ? savedShare(raw, save(e, el)) : foe ? breachBlow(e, raw) : raw;
+    if (!el) showArmourStopped(raw - dmg);
     if (dmg > 0 && foe) setSpireStruck();
     if (dmg > 0) strike(dmg, { fire: el === 'fire', el, name });
   }
