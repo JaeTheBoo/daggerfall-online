@@ -15,6 +15,7 @@ import { egBreachNew, egEnter, egFall, egForsake, egEnd, egWord } from '../../..
 import { egGive8 } from '../../egGive8.mjs';
 import { egAim } from '../../../src/net/eliteGates/egBodies.js';
 import { shDisc } from '../../../src/net/eliteGates/egShape.js';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 import { mintEgOrder } from '../../../src/net/identityToken.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 
@@ -69,7 +70,7 @@ async function withSpire(fn, { n = 2, h = 2, ew = 0, admitOnly = false } = {}) {
   } finally { Date.now = realNow; }
 }
 /** A plain blow thrown into the room's live fight now, its landing `at` (test/net/eliteGates/egint_relay.test.js `throwBlow`). */
-const throwBlow = (R, spec, s, at, now, p = 0.4) => egAim(R.F, spec, { o: 0, s: [s], at, wu: at - now, p, b: 0, el: null, nm: 'Test Blow' }, [], now, []);
+const throwBlow = (R, spec, s, at, now, p = 0.4) => egAim(R.F, spec, { o: 0, s: [s], at, wu: at - now, p: p / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], now, []);
 /** A breach as the director keeps it: `co` entered in the open window and its first hall woken. */
 function director(n, { rh = 0 } = {}) {
   const co = SUBS.slice(0, n).map((s, i) => [s, `M${i}`, i + 1]);
