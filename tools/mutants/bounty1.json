@@ -73,9 +73,9 @@
   },
   {
     "name": "BOUNTY1-9-a-culled-beast-is-a-kill",
-    "file": "src/scenes/bountyHost.js",
-    "old": "const killedOf = (f) => !!f?.dead && (!!f.corpse || (Number(f.entity?.health) || 0) <= 0);",
-    "new": "const killedOf = (f) => !!f?.dead;",
+    "file": "src/scenes/foeKill.js",
+    "old": "!!foe?.dead && !foe._killOwed && (!!foe.corpse || (Number(foe.entity?.health) || 0) <= 0);",
+    "new": "!!foe?.dead && !foe._killOwed;",
     "tests": [
       "test/systems/bounty1.test.js"
     ]

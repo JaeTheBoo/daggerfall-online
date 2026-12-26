@@ -182,8 +182,8 @@
   {
     "name": "GSHELD-missile-a-dead-foe-struck",
     "file": "game-server/src/spells.js",
-    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
-    "new": "if (!f?.led || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "old": "if (!f?.led || (f.dead && !bodyBurns(f)) || far(",
+    "new": "if (!f?.led || far(",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "GSHELD-missile-past-its-flight",
     "file": "game-server/src/spells.js",
-    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
-    "new": "if (!f?.led || f.dead) continue;",
+    "old": "if (!f?.led || (f.dead && !bodyBurns(f)) || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "new": "if (!f?.led || (f.dead && !bodyBurns(f))) continue;",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]

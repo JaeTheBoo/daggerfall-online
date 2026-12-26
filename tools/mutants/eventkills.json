@@ -28,9 +28,9 @@
   },
   {
     "name": "EVENTS-a-death-no-seats-blow-gave-untold",
-    "file": "game-server/src/foes.js",
-    "old": "if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);",
-    "new": "if (false) tellKill(f.askSeat, f, true, nowMs, rg);",
+    "file": "game-server/src/killPay.js",
+    "old": "if (!killer && foe.evt && foe.askSeat?.left !== true) tellKill(foe.askSeat, foe, true, fellMs, region);",
+    "new": "if (false) tellKill(foe.askSeat, foe, true, fellMs, region);",
     "tests": [
       "test/server/gameserver_eventkills.test.js"
     ]

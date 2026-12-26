@@ -25,54 +25,39 @@
 // body go and the HUD say so; while it is asked the body is gone to the world (DFU destroys it at once), and a stand
 // refused leaves it lying, to try again after its time.
 
-import { DEX_TABLE_TEXT } from './dexTableText.js';
+import { TROLL_CORPSE, TROLL_TRIGGER_RADIUS, trollCorpseEntity, spellOnBody, roundsOnBody } from './trollBody.js';
 import { registerCorpsePrefab, sayEnemyDied } from '../../scenes/corpseMarker.js';
-import { applySpell } from '../effects.js';
-import { runMagicRoundsFor } from '../worldTick.js';
+import { ledHeld } from '../ledDoor.js';
+import { servedCasts } from '../servedCasts.js';
 import { modSetting } from '../modSettings.js';
 import { registerModSaveData } from '../modSaveData.js';
 import { t, getLocalizedEnemyName } from '../textManager.js';
 import { enemyDisplayName } from '../../characters/enemy/enemyBasics.js';
 
-const COMPONENTS = JSON.parse(DEX_TABLE_TEXT['Prefabs/1618_20.imported.json']).Components;
-const BILLBOARD = COMPONENTS.find((c) => c.$type === 'DaggerfallBestiaryProject.BestiaryTrollCorpseBillboard');
+// A Troll that falls is not killed yet: its kill pays once the body burns, and never for a body that rose
+// (scenes/foeKill.js). A body the game server holds is burnt by the server's roll: this page tells it the spell that met
+// the body and holds the rise a moment for its word (`burnt`). The body's own numbers and rolls are trollBody.js's.
 
-/** The prefab's billboard, as the bundle serializes it: the body's picture, the ash's, the seconds before it rises. The
- *  ash stands by its centre, ASH_CENTRE over the body's foot (SetHealth: `-CorpseBillboardHeight / 2 + 0.1` from the
- *  body's centre). */
-export const TROLL_CORPSE = Object.freeze({
-  archive: BILLBOARD.Archive,
-  record: BILLBOARD.Record,
-  respawnTime: BILLBOARD.RespawnTime,
-  ash: Object.freeze({ archive: BILLBOARD.AshArchive, record: BILLBOARD.AshRecord, centre: 0.1 }),
-});
-/** The prefab's SphereCollider - a trigger of radius 1 about the body's centre (Prefabs/1618_20.components.json). */
-export const TROLL_TRIGGER_RADIUS = 1;
-/** DaggerfallStats.SetDefaults - what a DaggerfallEntity's stats start at, and the corpse's stay at. */
-const DEFAULT_STAT = 50;
-
-/** The corpse's entity: BestiaryTrollCorpseEntity.SetEntityDefaults over a bare DaggerfallEntity - health 1 of 1, the
- *  dead troll's career (the custom career the mod's row names, as SetEntityDefaults looks it up), level 0. */
-export function trollCorpseEntity(career) {
-  const s = DEFAULT_STAT;
-  return {
-    isPlayer: false,
-    isClass: false,
-    level: 0,
-    maxHealth: 1,
-    health: 1,
-    career: career ?? null,
-    activeEffects: [],
-    items: [],
-    stats: { strength: s, intelligence: s, willpower: s, agility: s, endurance: s, personality: s, speed: s, luck: s },
-  };
-}
+/** How long the rise waits for the game server's word on a spell that met the body, in seconds of the foes' clock. */
+export const BURN_ANSWER_S = 2;
+/** How often the line that tells how to end a Troll is said again, in milliseconds. */
+export const BURN_HINT_EVERY_MS = 60_000;
 
 /** Each body still down that a save keeps: `key` (the host's) -> its prefab. */
 const _down = new Map();
 /** The times a load handed back for bodies not stood yet (a quickload restores the mod's record before the foes). */
 const _pending = new Map();
 let _vendor = null;
+/** When the player was last told how to end a Troll. */
+let _hintedAt = -Infinity;
+
+/** Tells the player how to end a Troll that fell, once a while. @param {(line: string) => void} say */
+function hint(say) {
+  const now = Date.now();
+  if (now - _hintedAt < BURN_HINT_EVERY_MS) return;
+  _hintedAt = now;
+  say(t('dex.troll.burnIt', 'The Troll will rise again. Destroy its body with a ranged damage spell to kill it.'));
+}
 
 const cheat = () => _vendor != null && modSetting(_vendor, 'Cheat.DisableTrollRespawn') === true;
 
@@ -80,12 +65,18 @@ function makeTrollCorpse(f, host) {
   f.corpseDisabled = true; // PostParentedSetup: no loot - every host's loot readers refuse a disabled body
   let entity = null,
     ended = false,
-    rising = false;
+    rising = false,
+    metByMe = false, // the player's own spell met the body: the burn is theirs too
+    answerDue = 0; // the seconds left for the server's word on a spell told to it
   const key = host.key(f);
   const c = {
     respawnBuffer: TROLL_CORPSE.respawnTime,
     get entity() {
       return entity;
+    },
+    /** The kind of the player's own blow whose kill waits on the body, for a save; null where none does. */
+    get owed() {
+      return f._killOwed?.mine?.kind ?? null;
     },
     /** Still down: its foe still dead and lying in a live host (OnDestroy - a host frees a body by other roads too). */
     get down() {
@@ -95,7 +86,8 @@ function makeTrollCorpse(f, host) {
     frame(dt) {
       if (ended || rising || !host.runs(f) || cheat()) return;
       c.respawnBuffer -= dt;
-      if (c.respawnBuffer > 0) return;
+      answerDue = Math.max(0, answerDue - dt);
+      if (c.respawnBuffer > 0 || answerDue > 0) return;
       rising = true;
       Promise.resolve(host.rise(f)).then((stood) => {
         rising = false;
@@ -123,38 +115,42 @@ function makeTrollCorpse(f, host) {
      *  career, its first round now). */
     struck(spell, casterLevel, caster) {
       if (ended || rising) return null;
+      if (caster) metByMe = true; // a copy's page hands no caster
+      if (caster && ledHeld(f) && servedCasts()?.body?.(spell, f, caster.cast ?? null)) {
+        answerDue = BURN_ANSWER_S;
+        return null;
+      }
       if (!host.runs(f)) {
         host.send(f, spell, casterLevel);
         return null;
       } // DEX5b: a copy's - the bundle goes to the body its runner holds
       entity ??= trollCorpseEntity(f.entity?.career);
-      const r = applySpell(spell, casterLevel, entity, sinks, Math.random, caster);
+      const r = spellOnBody(entity, spell, casterLevel, caster);
       if (entity.health <= 0) burn();
       return r;
     },
     /** The magic rounds the host's broker raised (OnNewMagicRound - every EntityEffectManager): a lasting effect's later
      *  rounds on the body. */
     rounds(from, to) {
-      if (ended || rising || !entity?.activeEffects.length || !host.runs(f)) return;
-      runMagicRoundsFor(entity, from, to, { sinks });
+      if (ended || rising || !entity || !host.runs(f)) return;
+      roundsOnBody(entity, from, to);
       if (entity.health <= 0) burn();
+    },
+    /** The game server's word that a spell burnt the body it holds. */
+    burnt() {
+      if (host.runs(f)) burn();
+      else c.gone(2);
     },
     /** DEX5b: the runner's record says the body is gone - a copy loses it as the runner did (1 risen, 2 burnt). */
     gone(kind) {
       if (ended) return;
       end();
-      if (kind === 2) host.toAsh(f, TROLL_CORPSE.ash);
+      if (kind === 2) host.toAsh(f, TROLL_CORPSE.ash, metByMe);
       else host.vanish(f);
     },
     /** AUDIT DEX D2/D12: freed by another road (a load, the foe standing up again, its host gone) - no rise, no ash. */
     release() {
       end();
-    },
-  };
-  /** BestiaryTrollCorpseEntity.SetHealth's damage: DecreaseHealth, the one sink a harmful effect reaches. */
-  const sinks = {
-    hurt: (n) => {
-      if (n > 0) entity.health = Math.max(0, entity.health - n);
     },
   };
   function end() {
@@ -166,15 +162,18 @@ function makeTrollCorpse(f, host) {
     if (ended) return;
     end();
     sayEnemyDied(host.say, f.mobileType); // the corpse's entity knows its MobileID alone (GetLocalizedEnemyName(MobileID)) - no champion's name
-    host.toAsh(f, TROLL_CORPSE.ash);
+    host.toAsh(f, TROLL_CORPSE.ash, metByMe);
   }
   if (key != null) {
     _down.set(key, c);
     if (_pending.has(key)) {
-      c.respawnBuffer = _pending.get(key);
+      const { respawnBuffer, owed } = _pending.get(key);
+      c.respawnBuffer = respawnBuffer;
+      if (owed) f._killOwed = { mine: { kind: owed }, at: Date.now() };
       _pending.delete(key);
     }
   }
+  if (host.runs(f) && f._killOwed && !cheat()) hint(host.say);
   return c;
 }
 
@@ -182,7 +181,7 @@ function makeTrollCorpse(f, host) {
 export function trollSaveData() {
   const activeCorpses = [];
   for (const [key, c] of _down) {
-    if (c.down) activeCorpses.push({ key, respawnBuffer: c.respawnBuffer });
+    if (c.down) activeCorpses.push({ key, respawnBuffer: c.respawnBuffer, ...(c.owed ? { owed: c.owed } : {}) });
     else _down.delete(key);
   }
   return { activeCorpses };
@@ -191,11 +190,11 @@ export function trollSaveData() {
  *  where it does not yet. A body with no time left is skipped. */
 export function restoreTrollSaveData(rec) {
   _pending.clear();
-  for (const { key, respawnBuffer } of Array.isArray(rec?.activeCorpses) ? rec.activeCorpses : []) {
+  for (const { key, respawnBuffer, owed } of Array.isArray(rec?.activeCorpses) ? rec.activeCorpses : []) {
     if (typeof key !== 'string' || !Number.isFinite(respawnBuffer) || respawnBuffer <= 0) continue;
     const c = _down.get(key);
     if (c?.down) c.respawnBuffer = respawnBuffer;
-    else _pending.set(key, respawnBuffer);
+    else _pending.set(key, { respawnBuffer, owed: typeof owed === 'string' ? owed : null });
   }
 }
 
@@ -205,7 +204,7 @@ export function installDexTroll(vendor) {
   if (_installed) return false;
   _installed = true;
   _vendor = vendor;
-  registerCorpsePrefab(TROLL_CORPSE.archive, TROLL_CORPSE.record, makeTrollCorpse);
+  registerCorpsePrefab(TROLL_CORPSE.archive, TROLL_CORPSE.record, makeTrollCorpse, () => !cheat());
   registerModSaveData(vendor, {
     newSaveData: () => ({ activeCorpses: [] }),
     getSaveData: trollSaveData,
@@ -218,5 +217,6 @@ export function _resetDexTroll() {
   _down.clear();
   _pending.clear();
   _vendor = null;
+  _hintedAt = -Infinity;
   _installed = false;
 }

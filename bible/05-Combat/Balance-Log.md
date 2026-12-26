@@ -8,8 +8,9 @@ from Loki, which keeps it 30 days as it keeps every log (`09-Testing/Box-Watch.m
 
 ## How it works
 
-**Four lines.** The game server (`game-server/src/balanceLog.js`) writes a line when a room's foes stand (`room`),
-when a foe dies (`kill`), when a player dies (`death`) and when a player who fought or died leaves a room (`visit`).
+**Five lines.** The game server (`game-server/src/balanceLog.js`) writes a line when a room's foes stand (`room`),
+when a foe dies (`kill`), when a fallen Troll's body burns (`burn`), when a player dies (`death`) and when a player who
+fought or died leaves a room (`visit`).
 Each line that names a player names its realm character by `id`, as the relay's lines do. Each is `balance: ` and one JSON object,
 in the game server's unit (`dfo-live-gs`, `dfo-beta-gs`). Blows are summed into these lines, never written one by
 one: a busy room's blows would pass the room worker's 50 lines a second, and lines past it are dropped.
@@ -70,6 +71,10 @@ source that killed it, every seat that fought it, what it took by source and wha
 what the kill told the killer's home: its Renown with the party's bonus, before the home's caps, the Tribute's gold
 and whether it was a hunter's mark.
 
+**A burn** names the room, the Troll, the player its kill went to (`killer`), the one whose spell burnt the body
+(`burner`) and what the kill paid. A Troll that can still rise writes a `kill` line at each fall with nothing in `pays`, so its falls
+and its burns are counted apart (`11-Multiplayer/Server-Combat.md`, A Troll's body).
+
 **A death** names the character with its build (career, attributes, skills, worn pieces with metal and rarity), why
 it died, what its count held, and every blow on it in the 10 seconds before, each with its foe, roll and steps. The
 page's own harm is among them, a fall's and a trap's too.
@@ -110,7 +115,8 @@ with a script.
 
 ## Code and tests
 
-- `game-server/src/balanceLog.js` - the tallies, the lines and the hooks; `notePageHarms` - the page's own harm
+- `game-server/src/balanceLog.js` - the tallies, the lines and the hooks; `notePageHarms` - the page's own harm;
+  `noteBodyBurnt` - a burnt body's kill
 - `game-server/src/foes.js` `_land` - every blow on a foe, `blowOnFelledFoe` - a blow whose foe fell inside its
   roll, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
   `_die` - every blow on a seat, the guards allowed, the death; its `report`, `heal`, `spent` - the upkeep;

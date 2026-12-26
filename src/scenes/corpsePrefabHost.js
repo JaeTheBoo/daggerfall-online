@@ -12,6 +12,7 @@
 // The runner's own load doors (`settle`, `forget`) are corpseMarker.js's.
 
 import { createCorpsePrefabs } from './corpseMarker.js';
+import { foeKilledForGood } from './foeKill.js';
 import { hitSpellFields } from '../net/wire.js';
 
 /**
@@ -19,10 +20,10 @@ import { hitSpellFields } from '../net/wire.js';
  * body lay - CreateEnemy's, no quest's and no slot's (spawnLooseFoe), while the dead one stays dead with no body, as DFU's
  * stays; the ASH stands by its centre, a flat of the level until a load rebuilds it; a save keeps a layout body's time by
  * its slot. DEX5b: a copy's missile sends its bundle by the lane the foe rides (the seat's number, a shared encounter's,
- * a loose foe's owner's - `cs`).
+ * a loose foe's owner's - `cs`). A foe the game server runs (`served`) has no page to stand it again: its body never rises.
  * @param {{ isPuppetFoe: (f: any) => boolean, freeCorpse: (f: any) => void, spawnLooseFoe: (type: number, at: number[]) => Promise<any>,
  *   mintMarker: (spec: any) => Promise<any>, renderer: any, billboardBatches: any[], dead: () => boolean,
- *   onFoeHit: ((hit: any) => any) | null | undefined, foes: any[], locationKey: () => any, layoutFoes: () => number,
+ *   served: (f: any) => boolean, onFoeHit: ((hit: any) => any) | null | undefined, foes: any[], locationKey: () => any, layoutFoes: () => number,
  *   say: (line: string) => void }} h
  */
 export function createDungeonCorpsePrefabs(h) {
@@ -30,10 +31,13 @@ export function createDungeonCorpsePrefabs(h) {
   let gen = 0;
   const runner = createCorpsePrefabs({
     runs: (f) => !h.isPuppetFoe(f),
+    rises: (f) => !(h.isPuppetFoe(f) && h.served(f)),
     body: (f) => (f.corpsePos ? { pos: f.corpsePos, size: f.corpseBatch?.size ?? null } : null),
     rise: async (f) => {
       const p = f.corpsePos ?? f.ai.feet;
-      if (!(await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]))) return false;
+      const risen = await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]);
+      if (!risen) return false;
+      f._roseAs = risen;
       if (f.dead && f.corpse) {
         f.corpseDestroyed = 1;
         h.freeCorpse(f);
@@ -44,11 +48,12 @@ export function createDungeonCorpsePrefabs(h) {
       f.corpseDestroyed = 1;
       h.freeCorpse(f);
     },
-    toAsh: (f, ash) => {
+    toAsh: (f, ash, byMe) => {
       const p = f.corpsePos,
         g = gen;
       f.corpseDestroyed = 2;
       h.freeCorpse(f);
+      foeKilledForGood(f, byMe);
       if (p)
         h.mintMarker({ corpseTexture: ash, feet: p, centre: ash.centre }).then((c) => {
           if (!c) return;
@@ -117,7 +122,9 @@ export function createStreetCorpsePrefabs(h) {
     body: (f) => f.corpseMarker ?? null,
     rise: async (f) => {
       const p = f.corpseMarker?.pos ?? f.ai.feet;
-      if (!(await h.spawnFoe(f.mobileType, [p[0], p[1], p[2]], { feetGiven: true, replacing: true }))) return false;
+      const risen = await h.spawnFoe(f.mobileType, [p[0], p[1], p[2]], { feetGiven: true, replacing: true });
+      if (!risen) return false;
+      f._roseAs = risen;
       if (f.dead && f.corpse) h.removeCorpse(f);
       return true;
     },
@@ -126,11 +133,12 @@ export function createStreetCorpsePrefabs(h) {
       if (!f.puppet) h.removeCorpse(f);
       else dropMarker(f);
     }, // D6: a copy's flat goes at its owner's word
-    toAsh: (f, ash) => {
+    toAsh: (f, ash, byMe) => {
       const gen = h.epoch(),
         pixelKey = f.corpsePixelKey ?? h.currentPixelKey();
       f.corpseDestroyed = 2;
       const body = dropMarker(f);
+      foeKilledForGood(f, byMe);
       h.mintMarker({
         collider: body ? null : h.collider,
         corpseTexture: ash,

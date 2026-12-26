@@ -192,9 +192,9 @@ export function raiseEnemyDeath(entity, opts = {}) {
  * and they run as the prefab's own from then on - Daggerfall Enemy Expansion's troll corpse (1618_20) takes the loot
  * away, counts down and stands the troll again. Only a loaded mod's prefabs are found (AssetInjection reads an enabled
  * mod's bundle), so a mod registers while it is loaded.
- *   registerCorpsePrefab(archive, record, make) - `make(f, host)` answers the components on a body (or null): an object
- *     with `frame(dt)` (each frame of the foes' clock), `sphere()` (`{ center, radius }`, a trigger a spell's missile
- *     meets - or null) and `struck(spell, casterLevel, caster)` (that missile's bundle, assigned to it).
+ *   registerCorpsePrefab(archive, record, make, rises) - `make(f, host)` answers the components on a body (or null): an
+ *     object with `frame(dt)` (each frame of the foes' clock), `sphere()` (`{ center, radius }`, a trigger a spell's
+ *     missile meets - or null) and `struck(spell, casterLevel, caster)` (that missile's bundle, assigned to it).
  *   createCorpsePrefabs(host) - one foe host's runner: `mint(f, corpseTexture)` at its corpse mint, on every machine (a
  *     copy's body is its owner's); `frame(foes, dt)`; `told(f, kind)` - DEX5b: the runner's record says the body is gone
  *     (`bg`: 1 taken away, 2 burnt to its ash) and this copy loses it too; `destroy()` with the host (the bodies'
@@ -210,12 +210,21 @@ export function raiseEnemyDeath(entity, opts = {}) {
  *     `destroy()` lets every prefab it minted go (D12). A prefab answers `release()` - freed by another road.
  *   scenes/corpsePrefabHost.js holds the two hosts' reach (AUDIT DEX D11).
  */
-const _corpsePrefabs = new Map(); // `${archive}_${record}` -> make
-export function registerCorpsePrefab(archive, record, make) {
+const _corpsePrefabs = new Map(); // `${archive}_${record}` -> { make, rises }
+
+/** `make` as above; `rises()` answers whether such a body gets up again now, so its foe's fall is no kill yet
+ *  (scenes/foeKill.js). */
+export function registerCorpsePrefab(archive, record, make, rises = () => false) {
   if (!Number.isInteger(archive) || !Number.isInteger(record) || typeof make !== 'function')
     throw new Error('registerCorpsePrefab(archive, record, make(f, host))');
-  _corpsePrefabs.set(`${archive}_${record}`, make);
+  _corpsePrefabs.set(`${archive}_${record}`, { make, rises });
 }
+/** The prefab a body of `picture` takes, or null. An executed revenant's body is the port's own fate (gone for good -
+ *  revenant.js), never a prefab's to raise. */
+const prefabOf = (f, picture) =>
+  picture && !f.executed ? (_corpsePrefabs.get(`${picture.archive}_${picture.record}`) ?? null) : null;
+/** Whether `f`'s body, laid down now, gets up again: its picture's prefab raises it. */
+export const corpseRises = (f) => prefabOf(f, corpseTextureOf(f))?.rises() === true;
 /** The test seam. */
 export function _resetCorpsePrefabs() {
   _corpsePrefabs.clear();
@@ -233,13 +242,12 @@ export function createCorpsePrefabs(host) {
   return {
     mint(f, corpseTexture) {
       release(f);
-      // an executed revenant's body is the port's own fate (gone for good - revenant.js), never a prefab's to raise
-      const make =
-        corpseTexture && !f.executed ? _corpsePrefabs.get(`${corpseTexture.archive}_${corpseTexture.record}`) : null;
-      f.corpsePrefab = make ? (make(f, reach) ?? null) : null;
+      f.corpsePrefab = prefabOf(f, corpseTexture)?.make(f, reach) ?? null;
       if (f.corpsePrefab) minted.add(f);
       return f.corpsePrefab;
     },
+    /** Whether a foe of this host that falls now gets up again: its host may refuse one no page stands again. */
+    rises: (f) => corpseRises(f) && host.rises?.(f) !== false,
     frame(foes, dt) {
       for (const f of foes) if (f.corpsePrefab && f.dead && f.corpse) f.corpsePrefab.frame?.(dt);
     },
@@ -251,6 +259,7 @@ export function createCorpsePrefabs(host) {
     forget(f) {
       release(f);
       f.corpseDestroyed = 0;
+      f._killOwed = null;
     },
     settle(f, kind) {
       if (kind !== 1 && kind !== 2) return;

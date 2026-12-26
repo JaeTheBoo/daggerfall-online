@@ -28,6 +28,7 @@ import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
 import { bossClockS } from '../../src/systems/bossTraits.js';
 import { partyOnlyQuestShare } from '../../src/scenes/quest/questFoeHost.js';
+import { KILL_DOORS } from '../killDoors.mjs';
 import { ROOM_LOOT_OFF } from '../roomLootOff.mjs';
 import { setupFoeLook } from '../../src/characters/enemy/foeLook.js';
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';
@@ -115,7 +116,7 @@ function context(self) {
     enemyControllerHeight: () => 1.8, waterSurfaceYAt: () => null, isActionDoor: () => false, hasBowAttack: () => false,
     getPref: () => false, enhancedNav: {}, lootLuck: () => 50, liveStat: () => 50, asCandidate: (r) => r,
     assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, renownFoeCarry: () => {}, renownFoeRevived: () => {},
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, spawnCorpse: (f) => { f.corpse = true; }, egFindStruck: async () => {}, sayEnemyDied: () => {},
+    ...KILL_DOORS, spawnCorpse: (f) => { f.corpse = true; }, egFindStruck: async () => {}, sayEnemyDied: () => {},
     hudText: { add: () => {} }, foeTitle: () => null, enemyDisplayName: () => '', applyBlowRecord: () => {}, feudFromWire: (x) => x, puppetRevenantBlows: () => {},
     playerEntity: pe, _wallNow: () => 1000, _sharedFoe: () => false, fightN: () => 1,
     placeFoeEnv: (o) => o, entityOccupancy: () => () => false, fieldOfView: () => 1.2, placeFoeFreely: () => ({ x: 6, y: 0, z: 6 }),

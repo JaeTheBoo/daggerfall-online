@@ -7,6 +7,8 @@
 import { missileReach, sweptSphereContact, MISSILE_COLLIDER_RADIUS, MISSILE_LIFESPAN_S, BODY_CAPSULE_RADIUS, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
 import { flightStop } from '../../src/systems/flightStop.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
+import { TROLL_BODY_MIDDLE_M, TROLL_TRIGGER_RADIUS } from '../../src/systems/enemyExpansion/trollBody.js';
+import { bodyBurns } from './downBody.js';
 
 /** The most flights one owner keeps in the air: past it the owner's oldest is dropped. */
 export const FLIGHTS_PER_OWNER_MAX = 8;
@@ -16,6 +18,8 @@ export const FLIGHTS_PER_ROOM_MAX = 64;
 export const VS_FOES = 1;
 /** A flight strikes the seats' believed bodies. */
 export const VS_SEATS = 2;
+/** A flight strikes the bodies that may yet get up (downBody.js), each within its own trigger. */
+export const VS_BODIES = 4;
 /** A foe's height where its motor states none. */
 const FOE_HEIGHT = 1.8;
 /** The broad phase's cell on the ground, in metres: about two steps of a shaft, and a foe with its trail in one or two. */
@@ -45,7 +49,7 @@ class FoeCells {
     this.count = 0;
   }
 
-  /** Lays the live ones of `foes` on the cells, by their index in the list. */
+  /** Lays the live ones of `foes`, and the bodies that may yet get up, on the cells by their index in the list. */
   build(foes) {
     this.head.fill(-1);
     this.used = 0;
@@ -57,9 +61,9 @@ class FoeCells {
     }
     for (let index = 0; index < foes.length; index++) {
       const foe = foes[index];
-      if (foe.dead) continue;
+      if (foe.dead && !bodyBurns(foe)) continue;
       const feet = foe.ai.feet;
-      const radius = foe.ai.radius ?? BODY_CAPSULE_RADIUS;
+      const radius = foe.dead ? TROLL_TRIGGER_RADIUS : (foe.ai.radius ?? BODY_CAPSULE_RADIUS);
       let minX = feet[0], maxX = feet[0], minZ = feet[2], maxZ = feet[2];
       const trail = foe.trail;
       const places = trail ? Math.min(foe.trailN ?? 0, trail.length / 3) : 0;
@@ -121,7 +125,7 @@ class FoeCells {
 /**
  * @typedef {{ owner: any, from: number[], dir: number[], speed: number, radius?: number, life?: number, vs?: number,
  *   swept?: boolean, skip?: any, data?: any, rewind?: boolean,
- *   onHit: (flight: Flight, kind: 'foe'|'seat', body: any) => boolean,
+ *   onHit: (flight: Flight, kind: 'foe'|'seat'|'body', body: any) => boolean,
  *   onWall?: ((flight: Flight, at: number[]) => void)|null, onEnd?: ((flight: Flight, why: string) => void)|null }} FlightSpec
  * `dir` is the aim, flown as the client flies it (a crouch dip may leave it longer than 1). `vs` says which bodies it
  * strikes, `skip` one it never strikes (its shooter). `swept` meets a wall by touch, as the client's player shaft
@@ -313,14 +317,15 @@ export class Flights {
         met = this._met(met, this._contact(flight, b.feet, b.height ?? CAPSULE_HEIGHT, PLAYER_BODY_RADIUS, Infinity), 'seat', b.seat);
       }
     }
-    if (flight.vs & VS_FOES) {
+    if (flight.vs & (VS_FOES | VS_BODIES)) {
       const cells = this._cells;
       const pad = flight.radius;
       const near = cells.query(Math.min(a[0], p[0]) - pad, Math.min(a[2], p[2]) - pad, Math.max(a[0], p[0]) + pad, Math.max(a[2], p[2]) + pad);
       for (let k = 0; k < near; k++) {
         const f = foes[cells.found[k]];
-        if (f.dead || f === flight.skip) continue;
-        met = this._met(met, this._foeContact(flight, f), 'foe', f);
+        if (f === flight.skip) continue;
+        if (!f.dead && flight.vs & VS_FOES) met = this._met(met, this._foeContact(flight, f), 'foe', f);
+        else if (flight.vs & VS_BODIES && bodyBurns(f)) met = this._met(met, this._bodyContact(flight, f), 'body', f);
       }
     }
     const bodies = this._bodies;
@@ -387,6 +392,15 @@ export class Flights {
     along = this._contact(flight, ai.feet, height, bodyRadius, Infinity, this._from);
     for (let k = 0; k < places; k++) along = Math.min(along, this._contact(flight, this._placeOf(trail, k), height, bodyRadius, along, this._from));
     return along;
+  }
+
+  /** How far along the step the flight meets a body's trigger: the sphere about the ground it lies on, as a capsule as tall as it is wide. */
+  _bodyContact(flight, f) {
+    const at = this._feet;
+    at[0] = f.ai.feet[0];
+    at[1] = f.ai.feet[1] + TROLL_BODY_MIDDLE_M - TROLL_TRIGGER_RADIUS;
+    at[2] = f.ai.feet[2];
+    return this._contact(flight, at, 2 * TROLL_TRIGGER_RADIUS, TROLL_TRIGGER_RADIUS, Infinity, this._from);
   }
 
   /** The trail's place `k`, in the one scratch point. */
