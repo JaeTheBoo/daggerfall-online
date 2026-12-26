@@ -52,6 +52,7 @@ import { paintWaypointFlag, flagBox } from '../waypointFlags.js';   // WAYPOINTS
 import { closeWaypointMenu } from '../waypointMenu.js';   // WAYPOINTS: the Overworld's menu goes down with the view
 import { appStorage } from '../../systems/appStorage.js';   // WAYPOINTS: the filter block's folded state, kept on the device
 import { QUEST_MARK_CSS } from '../quest/questMarks.js';
+import { DUNGEON_SKULL, dungeonSkullsWidth, drawDungeonSkulls } from '../dungeonSkulls.js';   // a far dungeon's skulls, before its plate's second line
 import { skullSrc } from '../pvpSkull.js';   // PVP-SKULL: a flagged player's skull over their Overworld name   // OW-QUEST: the journal's gold, the held map's diamond
 
 export const TRAVEL_VIEW_HUD_ID = 'travel-view';
@@ -1187,6 +1188,18 @@ const badgeKey = (b) => {
 export const TRAVEL_VIEW_ARMS = Object.freeze({ back: 'rgba(14,16,19,0.78)', shield: 0.82, pad: 2, gap: 2 });
 /** AUDIT-SEATS: a Season's banner ribbon under the row - its field's band and its border's edge, px. */
 export const TRAVEL_VIEW_RIBBON = Object.freeze({ band: 2, edge: 1, gap: 1 });
+/**
+ * A plate's second line, centred on `x` with its top at `top`: a far dungeon's skulls, then its words. Answers false
+ * while the skulls' picture loads, when the words stand alone.
+ * @param {CanvasRenderingContext2D} g @param {{ c: CanvasImageSource, w: number, h: number }} words
+ * @param {{ skulls: number, x: number, top: number, vw: number }} line
+ */
+function drawSecondLine(g, words, { skulls, x, top, vw }) {
+  const skullsWide = dungeonSkullsWidth(skulls);
+  const left = inScreen(x - (skullsWide + words.w) / 2, skullsWide + words.w, vw);
+  g.drawImage(words.c, left + skullsWide, top, words.w, words.h);
+  return drawDungeonSkulls(g, skulls, left, top + (words.h - DUNGEON_SKULL.height) / 2);
+}
 /** PVP-SKULL: the skull's size on the Overworld, and its image for each kind (made once; none off a page). */
 const SKULL_PX = 16;
 const skulls = new Map();
@@ -1368,7 +1381,7 @@ function drawMarks(marks, vw, vh, dpr, feet = null) {
   showMarkTip(hover ? placed.find((q) => q.m.key === hover)?.m.tip ?? null : null, pointer, vw, vh);   // SEAT-TIP: a seat's card while its plate is under the pointer
   // the picture this frame would draw: unchanged (a camera at rest), the canvas already shows it
   const sig = [bw, bh, hover ?? ''];
-  for (const q of placed) sig.push(q.m.key, q.x, q.y, q.held ? Math.round(q.held.angle) : 999, q.m.label ?? '', q.m.sub ?? '', q.m.kind ?? '', q.bk, q.fade ? 1 : 0, q.m.kin ?? '', q.m.hub ? 1 : 0, q.m.color ?? '', q.m.skull ?? '');   // OW-KIN, OW-HUBS; WAYPOINTS: a flag's colour; PVP-SKULL
+  for (const q of placed) sig.push(q.m.key, q.x, q.y, q.held ? Math.round(q.held.angle) : 999, q.m.label ?? '', q.m.sub ?? '', q.m.kind ?? '', q.bk, q.fade ? 1 : 0, q.m.kin ?? '', q.m.hub ? 1 : 0, q.m.color ?? '', q.m.skull ?? '', q.m.skulls ?? 0);   // OW-KIN, OW-HUBS; WAYPOINTS: a flag's colour; PVP-SKULL
   for (const q of placed) if (q.m.pick) nextHits.push({ key: q.m.key, ...pickBox(q, vw) });   // BOUNTY-SNAP: a bounty's on its ring alone
   hits = nextHits;
   sayPlaces(placed);
@@ -1452,9 +1465,7 @@ function drawMarks(marks, vw, vh, dpr, feet = null) {
     const sk = m.skull ? skullImage(m.skull) : null;   // PVP-SKULL: over the name, as in play
     if (sk && !sk.complete) unmade = true;   // drawn the frame after it loads
     else if (sk) g.drawImage(sk, inScreen(x - SKULL_PX / 2, SKULL_PX, vw), ly - SKULL_PX - 1, SKULL_PX, SKULL_PX);
-    if (sb) {
-      g.drawImage(sb.c, inScreen(x - sb.w / 2, sb.w, vw), ly + sp.h, sb.w, sb.h);
-    }
+    if (sb && !drawSecondLine(g, sb, { skulls: m.skulls ?? 0, x, top: ly + sp.h, vw })) unmade = true;
     canvasDrew = true;
   }
   g.globalAlpha = 1;

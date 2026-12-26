@@ -109,7 +109,7 @@ test('ELITE: loot - +20% item drop chance and +20% rarity odds, caps unchanged',
   assert.equal((dc.match(/spawnEnemyLoot\(entity, e\.mobileType, basics, D\.playerEntity, \{ \.\.\.eliteLootOpts\(e\), where: 'dungeon' \}\)/g) ?? []).length, 2, 'both foe branches');
   const piles = await src(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
   assert.match(piles, /\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}/, 'the treasure piles drop more');
-  assert.match(piles, /const quality = place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1;/, 'and roll better, after a Super dungeon\'s');
+  assert.match(piles, /const quality = \(place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1\) \* far;/, 'and roll better, after a Super dungeon\'s');
   assert.match(dc, /const _lootPlace = lootPlace\(\{ location: dfLocation, superTier: _superTier, /, 'the place is the dungeon\'s, its tier with it');
   const hc = await src(new URL('../../src/scenes/hostCombat.js', import.meta.url), 'utf8');
   assert.match(hc, /\* lootDropMult;/);

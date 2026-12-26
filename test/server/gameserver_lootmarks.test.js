@@ -12,7 +12,7 @@ import { skip, files, PARITY, CLOCK, seeded, seatAt, roomFoes, kill, take, claim
 
 /** A dungeon whose elite pick differs between a seat at level 1 and one at level 20, among foes of one kind. */
 const MARKS_ROOM = 'dungeon:m114723151';
-const MARKS = { PARITY_LEVEL: '1', PARITY_CLIENT_LEVEL: '20', PARITY_BODIES: '18,19' };
+const MARKS = { PARITY_LEVEL: '1', PARITY_CLIENT_LEVEL: '20', PARITY_BODIES: '19,20' };
 
 test('loot: the room\'s marks ride the foes stream - each foe\'s on its first record and on every full frame - and its bodies\' loot is rolled with them', { skip }, async () => {
   const { foes } = await roomFoes(PARITY, { level: 9 });
@@ -26,13 +26,13 @@ test('loot: the room\'s marks ride the foes stream - each foe\'s on its first re
   const full = foes._record(champion, 1100, true);
   assert.deepEqual([full.z, full.cp], [0, first.cp], 'a full frame says them again');
   const { foes: low } = await roomFoes(MARKS_ROOM, { level: 1 });
-  const elite = low.foes[18];
+  const elite = low.foes[19];
   assert.equal(low._record(elite, 1000, false).z, 1, 'an elite\'s record says so');
-  assert.equal(low._record(low.foes[19], 1000, false).z, 0, 'and a plain foe\'s that it is none');
+  assert.equal(low._record(low.foes[20], 1000, false).z, 0, 'and a plain foe\'s that it is none');
   const seat = seatAt([0, 0, 0], { level: 1 });
   low.loot.players = new Map([[seat.account, seat]]);
-  kill(low, 18, seat);
-  const holder = low.loot.boxes.get('corpse:18').holder.foe;
+  kill(low, 19, seat);
+  const holder = low.loot.boxes.get('corpse:19').holder.foe;
   assert.equal(low.loot.markOf(holder).elite, true, 'the body holds the mark it streamed');
 });
 

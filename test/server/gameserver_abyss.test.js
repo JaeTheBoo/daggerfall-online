@@ -23,6 +23,7 @@ import { madeDungeonOf } from '../../game-server/src/madeDungeons.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { keepRoom } from '../../game-server/src/roomKeep.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
+import { stoodAsPage } from './pageLayout.mjs';
 import { drownFoes, drownedSpawn, abyssFires, standsAs } from '../../game-server/src/abyssFoes.js';
 import { asOnlinePage } from '../../game-server/src/lootRolls.js';
 import { rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
@@ -54,7 +55,7 @@ function laidPool(level, playerLevel) {
     level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel, originX: b.originX, originZ: b.originZ })),
     { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel, alternate: false });
   standElite(recs, level.location, level.collider);
-  return recs.filter((e) => standsAs(e.mobileType)).map((e) => ({ mobileType: e.mobileType, entity: { health: 1 }, dead: false, src: e }));
+  return stoodAsPage(recs, level.location, playerLevel).filter((e) => standsAs(e.mobileType)).map((e) => ({ mobileType: e.mobileType, entity: { health: 1 }, dead: false, src: e }));
 }
 
 /** The page's own pass over its pool at pit `[x, y]` (oceanHolesAbyss.js onDungeonSet), through dungeonContext.js's views. */

@@ -345,7 +345,7 @@
   {
     "name": "LOOT7-dungeon-unmarked",
     "file": "src/scenes/dungeonContext.js",
-    "old": "  if (!_undercroftHall) markDungeonChampions(enemies, dfLocation.dungeon.recordElement.header.locationId);",
+    "old": "  if (!_undercroftHall) markDungeonChampions(enemies, _foesSeed, _farTerms.championPerMille);",
     "new": "  void enemies, _undercroftHall;",
     "tests": [
       "test/systems/loot7_champions.test.js"

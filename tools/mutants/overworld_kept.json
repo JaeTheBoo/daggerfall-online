@@ -218,8 +218,8 @@
   {
     "name": "TV-MARKS-KEPT-the-skull-uncounted",
     "file": "src/scenes/travelView.js",
-    "old": "  (mark.skull ? 256 : 0);",
-    "new": "  0;",
+    "old": "  (mark.skull ? 256 : 0) |\n",
+    "new": "",
     "tests": [
       "test/scenes/tv_marks_kept.test.js"
     ]

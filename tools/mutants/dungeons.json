@@ -188,7 +188,7 @@
   {
     "name": "DG-elite-unstood",
     "file": "game-server/src/foes.js",
-    "old": "    standElite(list, location, this.level.collider);\n",
+    "old": "    standElite(stood, location, this.level.collider);\n",
     "new": "",
     "tests": [
       "test/tooling/playtour_made.test.js"
@@ -528,8 +528,8 @@
   {
     "name": "DG-undercroft-random-foes",
     "file": "game-server/src/foes.js",
-    "old": "    const list = this.hall ? undercroftFoes(this.hall, laid) : laid;",
-    "new": "    const list = laid;",
+    "old": "    const stood = this.hall ? undercroftFoes(this.hall, laid) : laid;",
+    "new": "    const stood = laid;",
     "tests": [
       "test/server/gameserver_undercroft.test.js"
     ]
@@ -537,8 +537,8 @@
   {
     "name": "DG-undercroft-champions",
     "file": "game-server/src/loot.js",
-    "old": "    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);",
-    "new": "    markDungeonChampions(marked, id);",
+    "old": "if (!isArenaUndercroft(location)) markDungeonChampions(marked, id,",
+    "new": "markDungeonChampions(marked, id,",
     "tests": [
       "test/server/gameserver_undercroft.test.js"
     ]
@@ -988,8 +988,8 @@
   {
     "name": "DG-hall-loot-plain",
     "file": "game-server/src/loot.js",
-    "old": "this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0 });",
-    "new": "this.place = lootPlace({ location, superTier: location.superTier === true });",
+    "old": "wild: tier !== null, ring: tier?.ring ?? 0, ",
+    "new": "",
     "tests": [
       "test/server/gameserver_zonehalls.test.js"
     ]

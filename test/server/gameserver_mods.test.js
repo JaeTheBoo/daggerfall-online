@@ -44,11 +44,12 @@ function clientCollections() {
     const { loadGameFiles, dungeonLevel } = await import(at('game-server/src/levels.js'));
     const files = loadGameFiles(process.env.ARENA2_PATH);
     const levels = JSON.parse(process.env.ROOMS).map((key) => dungeonLevel(files, key));
+    const { stoodAsPage } = await import(at('test/server/pageLayout.mjs'));
     const collect = (level) =>
-      collectDungeonEnemies(
+      stoodAsPage(collectDungeonEnemies(
         level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
         { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel: Number(process.env.LEVEL) },
-      ).filter((e) => ENEMY_BASICS[e.mobileType]?.maleTexture && ['monster', 'class'].includes(enemyEntityType(e.mobileType)));
+      ), level.location, Number(process.env.LEVEL)).filter((e) => ENEMY_BASICS[e.mobileType]?.maleTexture && ['monster', 'class'].includes(enemyEntityType(e.mobileType)));
     const dfu = levels.map((level) => collect(level).map((e) => e.mobileType));
     const loaded = installEnemyExpansion();
     const online = levels.map((level) => collect(level).map((e) => [e.mobileType, e.x, e.z]));

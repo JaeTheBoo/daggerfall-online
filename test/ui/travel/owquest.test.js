@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { createTravelViewMarks, questMarkWords, QUEST_OW_TITLE_MAX } from '../../../src/scenes/travelViewMarks.js';
+import { questMarkWords, QUEST_OW_TITLE_MAX } from '../../../src/scenes/travelViewMarks.js';
 import { questGlyph, TV_QUEST_R } from '../../../src/ui/travel/travelViewHud.js';
 import { QUEST_MARK_CSS, MARKS_PREF, questMapMarks } from '../../../src/ui/quest/questMarks.js';
 import { timeLeftWords } from '../../../src/ui/quest/questRail.js';
@@ -19,6 +19,7 @@ import { setPref } from '../../../src/systems/uiPrefs.js';
 import { mapPixelToWorldCoords } from '../../../src/world/streamingWorld.js';
 import { farDistanceText, PIXEL_KM } from '../../../src/systems/travel/travelFarPlaces.js';
 import { hostText } from '../../hostText.mjs';
+import { travelMarksHost } from '../../travelMarksHost.mjs';
 
 const quiet = (fn) => { const w = console.warn, i = console.info; console.warn = () => {}; console.info = () => {}; try { return fn(); } finally { console.warn = w; console.info = i; } };
 const view = (id, title, town, clockSeconds = null) => ({ id, title, updatedAt: 0, clockSeconds, latest: { lines: [' An entry.'] },
@@ -29,26 +30,13 @@ const PIXELS = { Bigtown: { x: 200, y: 210 }, Smalltown: { x: 205, y: 212 } };
  *  CUST dungeons stand); Bigtown none the place law answers (its mark at the pixel's middle). */
 const SMALL = (() => { const o = mapPixelToWorldCoords(205, 212); return { cx: o.x + 6000, cz: o.z + 11000 }; })();
 /** The marks module over a host with nothing else on the Overworld - its quest marks alone are the subject. */
-function marksHost(over = {}) {
-  const kept = [];
-  const host = {
-    TV_PLACE_LIFT: 12, _bandChase: new Map(), _bandSpent: new Set(), _hiddenPeers: new Set(), _lodesSensed: new Set(), _peerMapPoses: new Map(),
-    _townOfMapId: new Map(), _tvBountyHold: new Map(), _tvLodeHold: new Map(), _tvPartyHold: new Map(), _tvVendorHold: {}, _tvWaypointHold: new Map(),
-    _veils: new Set(), _wildStrangerIds: new Set(), bandMake: () => null, bandNowMs: () => 0, bandPlace: () => ({ x: 0, z: 0 }),
-    cam: { pos: [0, 0, 0] }, carriageTown: () => false, csaOn: () => false, exteriorFoes: { foes: [] }, livingHideoutsHostOf: () => ({ marks: () => [] }),
-    lodeSense: () => false, lodeWords: {}, motherlodeBook: { sensedAll: () => [] }, myGuildTag: () => null, params: new URLSearchParams(),
-    player: { pos: [0, 0, 0] }, playerTravelPixel: () => ({ x: 200, y: 210 }), questPixel: (f) => PIXELS[f.locationName] ?? null,
-    seaRaidPeerChase: () => null, townEcon: { tipFnAt: () => null },
+const marksHost = (over = {}) =>
+  travelMarksHost({
+    playerTravelPixel: () => ({ x: 200, y: 210 }), questPixel: (f) => PIXELS[f.locationName] ?? null,
     state: { worldCoords: () => { const o = mapPixelToWorldCoords(200, 210); return { x: o.x + 16384, z: o.z + 16384 }; } },
-    travelViewBands: () => [], travelViewCamps: () => [], travelViewDungeons: () => [], travelViewFarPlaces: () => [], travelViewPlaces: () => [],
-    travelViewRaiders: () => [], travellerBook: { live: () => [] }, tvRaid: { chase: new Map(), spent: new Set() },
-    tvSceneKept: (h, x, z, lift) => { kept.push([x, z, lift, h]); return [x, lift, z]; },
-    tvTrip: {}, tvTripLive: () => false, walkMode: true, wildCampKeys: () => new Set(), wildHidesPlayer: () => false,
     tvPlaceSummary: (px, py) => (px === 205 && py === 212 ? { pixel: { x: 205, y: 212 }, name: 'Smalltown' } : null), tvPlaceRect: () => SMALL,
     ...over,
-  };
-  return { kept, ...createTravelViewMarks(host) };
-}
+  });
 
 test('OW-QUEST the words: the first quest\'s title (the followed one first) cut at a word to QUEST_OW_TITLE_MAX with how many more stand there, and under it the distance and its time left (mutants: the count dropped; the cut unmade; the time left dropped)', () => {
   assert.equal(QUEST_OW_TITLE_MAX, 40);

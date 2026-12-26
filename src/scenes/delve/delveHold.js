@@ -1,7 +1,7 @@
 // @ts-check
 // DELVE II (bible/03-World/Delve-II.md section 5.1): THE HOLD'S FOES - the machine that stands what the ledger calls for.
 // A wave's foes at the ward's four gates: the first drawn off the dungeon's own encounter table (systems/encounters.js
-// chooseRandomEnemy), the rest that roll's kin of one team (characters/foeKin.js), each a foe like any other (no leash:
+// chooseRandomEnemy), the rest that roll's kin of one family (characters/foeKin.js), each a foe like any other (no leash:
 // a follower's leash turns the Enhanced AI's fighting off - ai/tactics.js). The captain: an elite of the table where
 // elites stand, with its boss traits. Each foe carries its stamp (`_delve`), which a body taking its place takes (the
 // context's replace doors: the Wabbajack's change, a rebuild in its slot), so the count is read off the pool. Not a DFU
@@ -40,7 +40,7 @@ export const holdDowned = (f) => !!f?.dead && (f.entity?.health <= 0 || !!f.exec
 
 /**
  * One site's foes. `host`: `spawn(mobileType, at, opts)` the dungeon's spawnLooseFoe, `remove(f)` its removeLooseFoe,
- * `pick()` a mobile id of the dungeon's table (-1 none), `kin(type)` one of that kind's kin, `elites()` whether an
+ * `pick()` a mobile id of the dungeon's table (-1 none), `kin(type)` the picker of that kind's kin, `elites()` whether an
  * elite may stand, `alive()` the context's life, `foes()` its pool, `now()` the encounter clock (ms), `rolls` the dice,
  * `mark(f)` each foe as it stands (the Vigil's hunt its relic). `frame()` reads the pool once a frame; `word(out)` fills
  * the ledger's word from it. A Wellsprings source pours one at a time (`pour`); a rite's foes drift in (`drift`).
@@ -62,19 +62,20 @@ export function createHoldFoes(site, host) {
   const srcLive = new Map(),
     srcPending = new Map();
   const ours = (f) => f?._delve?.i === site.i;
+  /** The name this attempt's foes keep their truce by: a wave can span teams that fight one another. */
+  const truceOf = (/** @type {{ i: number, g: number }} */ stamp) => `delve:${stamp.i}:${stamp.g}`;
   /**
    * A group's picker: its first kind is the table's roll (`host.pick`), and each kind after it is one of that roll's
-   * kin (`host.kin`), so the group is mixed but of one team. With no `kin`, every kind is the table's own roll.
+   * kin (`host.kin`), so the group is mixed but of one family. With no `kin`, every kind is the table's own roll.
    * @returns {() => number}
    */
   function groupPicker() {
-    let lead = -1;
+    let nextKin = /** @type {(() => number) | null} */ (null);
     return () => {
-      if (lead < 0 || !host.kin) {
-        lead = host.pick();
-        return lead;
-      }
-      return host.kin(lead);
+      if (nextKin) return nextKin();
+      const lead = host.pick();
+      if (lead >= 0) nextKin = host.kin?.(lead) ?? null;
+      return lead;
     };
   }
   /** The pickers of this attempt's loose groups: each Wellsprings source's pours, and the rite's drifters. */
@@ -87,7 +88,11 @@ export function createHoldFoes(site, host) {
       if (!(type >= 0)) return null;
       const at = [pos[0], pos[1] + PLACE_FOE_DEFAULTS.separationDistance + (fly(type) ? 1.5 : 0), pos[2]];
       try {
-        f = await host.spawn(type, at, { yawRad: Math.atan2(site.x - pos[0], site.z - pos[2]), ...opts });
+        f = await host.spawn(type, at, {
+          yawRad: Math.atan2(site.x - pos[0], site.z - pos[2]),
+          kinGroup: truceOf(stamp),
+          ...opts,
+        });
       } catch {
         f = null;
       }

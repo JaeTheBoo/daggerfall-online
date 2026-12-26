@@ -7,6 +7,9 @@
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
+import { mixFoeGroups } from '../../src/characters/foeGroups.js';
+import { farTermsOf, standFarFoes } from '../../src/characters/farFoes.js';
+import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity, loadEnemyCareer, applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { EnemyAI, foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
@@ -83,7 +86,7 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { revenantNamed } from './ledRevenant.js';
-import { greaterGiantFell, hallTier, hallLayoutFoes, wearHallTier } from './tierFoes.js';
+import { greaterGiantFell, hallAllows, hallTier, hallLayoutFoes, wearHallTier } from './tierFoes.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -159,6 +162,8 @@ export class RoomFoes {
     this.foes = [];
     /** The arena's undercroft's hall (arenaUndercroft.js undercroftPopulation), or null in any other room. */
     this.hall = null;
+    /** How far from a city the dungeon stands (systems/dungeon/farDungeon.js), 0 in any other room. */
+    this.farGrade = 0;
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
     this.ready = null;
@@ -230,12 +235,18 @@ export class RoomFoes {
     const laid = hallLayoutFoes(collected, this.level);
     // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
     this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;
-    const list = this.hall ? undercroftFoes(this.hall, laid) : laid;
+    const stood = this.hall ? undercroftFoes(this.hall, laid) : laid;
     // an Elite dungeon's copies at every marker, as its page stands them, before the marks are picked over them
-    standElite(list, location, this.level.collider);
+    standElite(stood, location, this.level.collider);
+    // each group of one kind mixed over its kin, as its page mixes it; a building's list is empty and names no dungeon
+    const mixed = stood.length ? mixFoeGroups(stood, { seed: this.place.locationId, level: playerLevel, allows: hallAllows(this.level) }) : stood;
+    // far from a city some are turned into stronger creatures, and more stand as champions and elites, as on its page
+    this.farGrade = dungeonFarGrade(location);
+    const far = farTermsOf(this.farGrade, playerLevel);
+    const list = standFarFoes(mixed, { terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.place.locationId });
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
-    this.loot.mark(list);
+    this.loot.mark(list, far);
     // an Ocean Hole's abyss destroys its flame foes and gives the deep some of the rest, after the marks as its page does
     if (this.level.abyss) drownFoes(list, this.level.abyss.pit);
     const built = [];

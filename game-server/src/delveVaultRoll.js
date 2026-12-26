@@ -13,6 +13,9 @@ import { roomDungeonLocation } from './levels.js';
 import { dungeonRoomIdOf, roomLaidRoll } from './dungeonRoomRoll.js';
 import { madeBlocks, pastTheBayMaps, spawnIndexOf } from './madeDungeons.js';
 import { warmLairs } from './pastTheBayLairs.js';
+import { setCityMaps } from '../../src/world/cityDistance.js';
+import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
+import { farLootAt } from '../../src/systems/loot/farLoot.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 
 const VAULT_LUCK = 50;
@@ -32,6 +35,7 @@ let dungeonFiles = null;
 export function vaultDungeonsReady({ blocks, bytes }) {
   const maps = new MapsFile();
   maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  setCityMaps(maps);
   const files = { maps, blocks, bytes };
   warmLairs(files);
   pastTheBayMaps(maps);
@@ -75,9 +79,10 @@ function withDice(rolls, fn) {
  */
 export function delveVaultList(seed, level, { location = UNLAID_DUNGEON, elite = false, gender = 'male' }) {
   const rolls = seededRng(((seed >>> 0) ^ 0x64766c74) >>> 0);
-  const place = lootPlace({ location, superTier: location.superTier === true });
+  const farGrade = dungeonFarGrade(location);
+  const place = lootPlace({ location, superTier: location.superTier === true, farGrade });
   const dungeonType = location.mapTableData?.dungeonType;
   const rollPile = () => rollPileLoot(place, { rolls, level, gender, luck: VAULT_LUCK });
-  const items = withDice(rolls, () => rollVault(rollPile, level, vaultSource(dungeonType, elite, level), rolls));
+  const items = withDice(rolls, () => rollVault(rollPile, level, vaultSource(dungeonType, elite, level, farLootAt(farGrade, level)), rolls));
   return items.map((it) => (isGoldPieces(it) ? { kind: 'gold', gold: it.stackCount ?? 0 } : { kind: 'item', item: it }));
 }

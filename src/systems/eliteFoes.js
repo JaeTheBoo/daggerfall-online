@@ -205,19 +205,21 @@ export function eliteRng(seed) {
  * THE DUNGEON'S PICK (normal dungeons: 0 or 1, see below): which records of the dungeon's (already expanded) foe list are elites - 3 or 4 of them,
  * never an ally or a passive foe, the same on every client (seeded by `key`, the dungeon's location id). Marks them
  * `eliteFoe: true` in place and answers how many. SD4a: `count` a number of the caller's own - a Super dungeon's
- * SUPER_ELITE_FOES (world/superDungeon/sdDungeon.js).
+ * SUPER_ELITE_FOES (world/superDungeon/sdDungeon.js). `extra` elites stand past the dungeon's own roll in a dungeon far
+ * from a city (characters/farFoes.js).
  */
-export function pickDungeonElites(enemies, key, { elite = true, count = null, classLevel = Infinity } = {}) {
+export function pickDungeonElites(enemies, key, { elite = true, count = null, classLevel = Infinity, extra = 0 } = {}) {
   if (!Array.isArray(enemies) || !enemies.length) return 0;
   const rng = eliteRng(eliteHash(elite ? 'elite-dungeon' : 'normal-dungeon', key));
   // an Elite Dungeon: 3 or 4; a normal one: at most 1, one time in five; SD4a: a Super dungeon its own `count` (six)
-  const want = Number.isInteger(count)
+  const own = Number.isInteger(count)
     ? Math.max(0, count)
     : elite
       ? ELITE_FOE_DUNGEON_MIN + Math.floor(rng() * (ELITE_FOE_DUNGEON_MAX - ELITE_FOE_DUNGEON_MIN + 1))
       : rng() < ELITE_FOE_NORMAL_DUNGEON_CHANCE
         ? 1
         : 0;
+  const want = own + extra;
   const pool = [];
   // ELITE-FLOOR, the same on every client: a kind under the floor by its OWN level never stands as one (a class foe's
   // level is the party's, built per client, so the floor is the pick's here and promoteEliteFoe is told not to re-ask).

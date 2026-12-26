@@ -10,7 +10,7 @@ import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildRingAt } from '../../src/systems/wild/wildMask.js';
 import { etherWildRingAt } from '../../src/systems/wild/etherWild.js';
 import { WILD_GIANT, WILD_GIANT_COUNT, WILD_GIANT_RESPAWN_MS, wildGiantRing } from '../../src/systems/wild/wildGiants.js';
-import { wildHallFoes } from '../../src/systems/wild/wildDungeons.js';
+import { wildHallFoes, wildHallAllows } from '../../src/systems/wild/wildDungeons.js';
 import { applyWildFoe } from '../../src/systems/wild/wildZone.js';
 import { tamrielInstalled } from './serverTamriel.js';
 
@@ -73,6 +73,12 @@ export function hallLayoutFoes(records, level) {
   if (!tier) return records;
   return wildHallFoes(records, tier.ring, level.location.dungeon.recordElement.header.locationId >>> 0);
 }
+
+/**
+ * What a room's groups may be mixed with: in a Cyrodiil hall its tier's own foes, anywhere else any creature (null).
+ * @param {any} level the room's level
+ */
+export const hallAllows = (level) => wildHallAllows(hallTier(level)?.ring);
 
 /**
  * A foe built in a Cyrodiil hall's room wears its tier, as its page's build stands every foe there but an ally.

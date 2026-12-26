@@ -106,7 +106,8 @@ the world's pixels too, never in a carved lake or within half a pixel of one or 
 
 **Elite foes** (`eliteFoes.js`). One foe in twenty in the open world (`ELITE_FOE_OVERWORLD_CHANCE`), three or four in an
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
-a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally.
+a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally. A
+dungeon far from a city holds one or two more (`03-World/Far-Dungeons.md`).
 
 **No instant death for hard foes** (`refusesInstantDeath`, `eliteFoes.js`). An instant-death spell (a Disintegrate,
 a stat drained to zero) does nothing to an elite, a champion, a foe with a boss's traits (`05-Combat/Boss-Traits.md`)

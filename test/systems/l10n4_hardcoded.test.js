@@ -664,7 +664,7 @@ const HARDCODED = {
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
-  'src/ui/credits.js': 81,   // +1, the Poker Table's title, a work's own name
+  'src/ui/credits.js': 82,   // +2, the Poker Table's title and the skull's artist, each its own name
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,
   'src/ui/decorPanel.js': 96,
