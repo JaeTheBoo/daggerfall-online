@@ -2,8 +2,8 @@
   {
     "name": "FOEFATIGUE-held-count-off-the-record-key",
     "file": "game-server/src/foes.js",
-    "old": "${r.c ?? ''},${r.xd ?? ''},${r.fx ?? ''}",
-    "new": "${r.c ?? ''},${r.fx ?? ''}",
+    "old": "${r.c ?? ''},${r.xd ?? ''},${r.bu ?? ''}",
+    "new": "${r.c ?? ''},${r.bu ?? ''}",
     "tests": [
       "test/server/gameserver_ledpage.test.js"
     ]

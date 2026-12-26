@@ -15,6 +15,7 @@ import { sweepRespawns, dungeonRespawnMsAt, RESPAWN_BURST, RESPAWN_SWEEP_S, DUNG
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { landBlow } from './landBlow.mjs';
+import { KILL_DOORS } from '../killDoors.mjs';
 import { ROOM_LOOT_OFF } from '../roomLootOff.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -191,7 +192,7 @@ function client(roster, locationKey) {
     readTraitWire,
     hudText: { add: () => {} },
     opts: { selfId: () => 'relay0009' },
-    renownFoeDied: () => {},
+    ...KILL_DOORS,
     rollCorpseKit: () => {},
     addCorpseFood: () => {},
     stampWonWeapons: () => {},

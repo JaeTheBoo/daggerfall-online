@@ -145,12 +145,12 @@ export function ledRig(t, { self = ME, room = ROOM, pool: poolOpts = {}, host: h
     return host.pump(nowMs);
   };
   const last = (kind) => sent.filter((f) => f.t === kind).at(-1);
-  /** A foe of mine stood and held by the server as number `i`, at `health`. `before(f)` runs after its ask and
+  /** A foe of mine of kind `type`, stood and held by the server as number `i`, at `health`. `before(f)` runs after its ask and
    *  before the answer: the foe is marked there as its ask names it. */
-  const heldFoe = async ({ i = 1, health = 30, before = null } = {}) => {
+  const heldFoe = async ({ i = 1, health = 30, before = null, type = 0 } = {}) => {
     host.welcome(true, room);
     step();
-    const f = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+    const f = await pool.spawnFoe(type, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
     before?.(f);
     host.stood({ t: 'stood', n: last('stand').n, i });
     host.foes({ x: [{ i, ld: 1, an: ledNumberOf(f), ao: self ?? '', h: health, k: health, d: 0 }] });

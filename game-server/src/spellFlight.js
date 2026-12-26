@@ -3,23 +3,25 @@
 // server believes for the seat it hunts, aimed once as it leaves, and strikes the seats; an area at range strikes the
 // foes as well. Both fly at the client's missile speed, radius and life, and meet a wall from their middle, as the
 // client's spell missile does. A single target lands on the body it meets. An area at range bursts on its first
-// contact, where it then is, or where it struck a wall. Each landing goes back to spells.js through its `land`.
+// contact, where it then is, or where it struck a wall. A seat's meets a body that may yet get up too (killPay.js), as
+// its page's does. Each landing goes back to spells.js through its `land`.
 import { MISSILE_SPEED } from '../../src/systems/spellcast.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
-import { VS_FOES, VS_SEATS } from './missiles.js';
+import { VS_BODIES, VS_FOES, VS_SEATS } from './missiles.js';
 
 /** A burst on a wall goes off this far back along its flight, so the clear lines it lands by start on its side of the face. */
 export const WALL_BACK_M = 0.01;
 
 /**
- * A missile's landings. A single target hands `land` the body it met, by its kind (`{ foe }` or `{ seat }`). An area
- * at range hands it the point it burst at (`{ point }`). Every contact spends the missile.
+ * A missile's landings. A single target hands `land` what it met, by its kind (`{ foe }`, `{ seat }` or a fallen foe's
+ * `{ body }`). An area at range hands it the point it burst at (`{ point }`), with the body it met there. Every contact
+ * spends the missile.
  */
 function landings(spell, land) {
   if (spell.rangeType === 4) {
     return {
-      onHit: (flight) => {
-        land({ point: flight.pos });
+      onHit: (flight, kind, met) => {
+        land({ point: flight.pos, ...(kind === 'body' ? { body: met } : {}) });
         return true;
       },
       onWall: (flight, at) => {
@@ -44,7 +46,7 @@ export function spellFlight(flights) {
     /** A seat's missile: `shot` as its cast was judged (the spell, the eye and the unit aim). Answers the flight, or
      *  null when the room's flights are full of others'. */
     spell({ seat, shot, land }) {
-      return flights.launch({ owner: seat, from: shot.from, dir: shot.dir, speed: MISSILE_SPEED, vs: VS_FOES, swept: false, data: shot, ...landings(shot.spell, land) });
+      return flights.launch({ owner: seat, from: shot.from, dir: shot.dir, speed: MISSILE_SPEED, vs: VS_FOES | VS_BODIES, swept: false, data: shot, ...landings(shot.spell, land) });
     },
     /** A foe's missile from `from` at the seat it hunts, meeting a foe only where it stands now. Null when the seat
      *  stands no body, or the room's flights are full of others'. */

@@ -954,7 +954,7 @@ uses its referees counted, and the pupil state it verified.
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
-| `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
+| `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils). A Troll that can still rise is told when its body burns |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
 | `crime { c, w }` | at once | a crime the room saw the seat do, and `w` 1 when a watchman fell to it (`game-server/src/seatCrimes.js`) |

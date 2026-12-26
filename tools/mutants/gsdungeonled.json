@@ -218,7 +218,7 @@
  {
   "name": "GSDLED-a-dungeons-quest-foe-is-plain",
   "file": "src/scenes/gsLedHost.js",
-  "old": "f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 }",
+  "old": "questsFoe(f) ? { q: 1 }",
   "new": "f.isQuestFoe || f._questMarker ? { q: 1 }",
   "tests": [
    "test/scenes/gsdungeonled.test.js"

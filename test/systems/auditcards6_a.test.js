@@ -161,7 +161,7 @@ test('AUDIT CARDS-6 A3: a joiner\'s copy of a body - the stream\'s death of it a
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     ...doorDeps(), ...TRAIT_DOORS, ...CALM_DOORS, foes, _layoutFoes: 1, _retyping: new Set(), _authority: false, validFoeRecord, opts: { selfId: () => 'peer-7' },
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, sayEnemyDied: () => null, hudText: { add: () => {} },
+    foeFelled: () => {}, foeSlainByMe: () => {}, corpsePrefabs: { rises: () => false }, sayEnemyDied: () => null, hudText: { add: () => {} },
     setFoeDead: (f, d) => { f.dead = d; }, retypeFoe: async () => false,
   };
   const api = mount(`${srcOf(find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === 'REMOTE_KILL')))}

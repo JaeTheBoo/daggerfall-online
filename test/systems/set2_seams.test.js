@@ -198,9 +198,9 @@ test('SET2 the player\'s own kills: every listener told the killed entity and th
   } finally { registerPlayerKillListener('set2-kill', null); registerPlayerKillListener('set2-throws', null); }
   const ext = strip(read('src/scenes/exteriorFoes.js'));
   // PIN MOVED (STOREFRONT): each pool's report carries where its kill falls (`fx`, playerKills.js killFxOf) - for a kill effect
-  assert.match(ext, /f\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(f\.entity, \{ kind, fx: killFxOf\(f\) \}\);/, 'the outdoor pool');
-  assert.match(ext, /playerWeaponKillReported\(playerEntity, \{ mobileType: f\.mobileType \}\);\s*reportPlayerKill\(f\.entity, \{ kind: 'remote', fx: killFxOf\(f\) \}\);/, 'a puppet\'s owner\'s word');
-  assert.match(strip(read('src/scenes/dungeonContext.js')), /foe\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(foe\.entity, \{ kind, fx: killFxOf\(foe\) \}\);/, 'the dungeon');
+  assert.match(ext, /f\.dead = true;\s*foeFelled\(f, fromPlayer && !peer \? \{ kind, fx: killFxOf\(f\) \} : null, corpsePrefabs\.rises\(f\)\);/, 'the outdoor pool');
+  assert.match(ext, /playerWeaponKillReported\(playerEntity, \{ mobileType: f\.mobileType \}\);\s*foeSlainByMe\(f, \{ kind: 'remote', fx: killFxOf\(f\) \}, /, 'a puppet\'s owner\'s word');
+  assert.match(strip(read('src/scenes/dungeonContext.js')), /foe\.dead = true;\s*foeFelled\(foe, fromPlayer && !peer \? \{ kind, fx: killFxOf\(foe\) \} : null, corpsePrefabs\.rises\(foe\)\);/, 'the dungeon');
   assert.match(strip(read('src/scenes/cityGuards.js')), /g\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(g\.entity, \{ kind: 'melee', fx: killFxOf\(g\) \}\);/, 'the watch');
 });
 
