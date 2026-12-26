@@ -113,5 +113,46 @@
     "tests": [
       "test/net/foebounds_law.test.js"
     ]
+  },
+  {
+    "name": "MUDEX1-the-unknown-creatures-left",
+    "file": "src/systems/enemyExpansion/dexInstall.js",
+    "old": "  const encounters = replaceUnknownCreatures(written, canStand);",
+    "new": "  const encounters = written;",
+    "why": "a table's place names no creature, so a dungeon stands fewer foes at the levels that roll it",
+    "tests": [
+      "test/systems/enemyExpansion/encountercreatures.test.js",
+      "test/server/gameserver_mods.test.js"
+    ]
+  },
+  {
+    "name": "MUDEX1-the-misprint-unread",
+    "file": "src/systems/enemyExpansion/dexTables.js",
+    "old": "      [creatureId, MISPRINTED_CREATURES.get(creatureId)].find((candidate) => canStand(candidate)),",
+    "new": "      [creatureId].find((candidate) => canStand(candidate)),",
+    "why": "the Animals tables end on the Giant Bat before the misprint, not on the Dragonling it means",
+    "tests": [
+      "test/systems/enemyExpansion/encountercreatures.test.js"
+    ]
+  },
+  {
+    "name": "MUDEX1-the-far-neighbour",
+    "file": "src/systems/enemyExpansion/dexTables.js",
+    "old": "known.slice(0, place).reverse().find(isKnown)",
+    "new": "known.slice(0, place).find(isKnown)",
+    "why": "an unknown creature takes the table's first, whatever the level that rolls it",
+    "tests": [
+      "test/systems/enemyExpansion/encountercreatures.test.js"
+    ]
+  },
+  {
+    "name": "MUDEX1-the-first-place-with-none-before-it",
+    "file": "src/systems/enemyExpansion/dexTables.js",
+    "old": " ?? known.slice(place + 1).find(isKnown);",
+    "new": ";",
+    "why": "an unknown creature at a table's first place is left with none",
+    "tests": [
+      "test/systems/enemyExpansion/encountercreatures.test.js"
+    ]
   }
 ]
