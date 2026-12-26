@@ -14,6 +14,13 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   rolled at `crit / (4 - luckTerm)`, a spell's Luck counted only up to 100 (`steadyLuck`), and a landed crit multiplies the blow by `1 + floor(crit / 5) * 0.05` and adds
   `floor(crit / 4)` to hit. Without the crit module every striker rolls the classic `crit / 3`. The armour term stays
   the mod's.
+- **Worn Critical Strike has a limit** (`criticalGear`, `src/systems/skills.js`). The points a player's gear gives count
+  whole up to +100 (`CRITICAL_GEAR_WHOLE`), then a quarter each, as a trained point past 100 does. Critical Strike raises
+  both the chance of a critical hit and its size, so worn points alone could multiply a blow nine times over. All gear is
+  one total: the Enhances Skill enchantment, a piece's lines and gems, and a set's bonus. A fold that reads worn pieces is
+  registered as `gear` (`registerEntityFold`, `src/systems/entityMods.js`). Training, a star, a blessing, a curse and an
+  event are not gear and count whole. Every formula reads the counted value, in PvP too. The sheet prints every point and
+  says what the gear counts for (`src/ui/criticalGearText.js`).
 - **The place sets the threat** (`PLACE_THREAT`, `placeVeteran`, `wildernessThreat` in `src/systems/skillSoftcap.js`).
   The loot ladder's dungeon tier (`DUNGEON_RARITY_TIER`, `src/systems/loot/lootRarity.js`) also scales a dungeon's
   foes: nothing at tier 4 (a town, a mine, a cave), the whole veteran row at 18 (a Dragon's Den): x2 health, x1.25

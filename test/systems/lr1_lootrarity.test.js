@@ -433,7 +433,7 @@ test('LR1: four hosts - every list a host mints rolls at its source, and the pil
   // the reads, at DFU's own read sites
   const f = read('src/combat/formulas.js');
   // RF1: the reads are the entity's channels' - test/systems/rf1_entitymods.test.js pins each site; here, that the fold is registered there
-  assert.match(read('src/systems/loot/lootRarity.js'), /registerEntityFold\(LOOT_RARITY_FOLD, affixFold\);\nregisterWeaponDamageMod\(LOOT_RARITY_FOLD, affixWeaponDamage\);/, 'the fold and the weapon modifier, registered with the entity');
+  assert.match(read('src/systems/loot/lootRarity.js'), /registerEntityFold\(LOOT_RARITY_FOLD, affixFold, \{ gear: true \}\);\nregisterWeaponDamageMod\(LOOT_RARITY_FOLD, affixWeaponDamage\);/, 'the fold and the weapon modifier, registered with the entity');
   assert.match(read('src/systems/equip.js'), /function fireEquipChange\(entity\) \{\n  _hooks\.onEquipChange\?\.\(entity\);\n  for \(const fn of _equipListeners\) fn\(entity\);\n\}/, 'the listener door beside the enchantment hook');
 });
 

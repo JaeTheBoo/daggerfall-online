@@ -14,6 +14,7 @@ import {
   effectiveSkill,
   overcapTallyWeight,
   movementTallyWeight,
+  OVERCAP_POINT_WEIGHT,
   SKILL_SOFT_CAP,
   SKILL_HARD_CAP,
 } from './skillSoftcap.js'; // MOVE-REAL: the movement skills' own weight
@@ -195,8 +196,24 @@ export function permanentSkillValue(entity, skillId) {
   return s?.[skillId] ?? 0;
 }
 
+/** The Critical Strike points gear gives that count whole. Critical Strike raises the chance of a critical hit and its
+ *  size together, so without a limit worn points alone multiplied a blow nine times over. */
+export const CRITICAL_GEAR_WHOLE = 100;
+/**
+ * The Critical Strike points `entity` wears, and what they count for in a formula: whole up to CRITICAL_GEAR_WHOLE, then
+ * a quarter a point, as a trained point past 100 does. Every worn source is one total: the Enhances Skill enchantment,
+ * a piece's lines and gems, and a set's bonus. Training, a star, a blessing, a curse and an event are not gear.
+ * @param {any} entity @returns {{ points: number, counts: number }}
+ */
+export function criticalGear(entity) {
+  const id = SKILLS.CriticalStrike;
+  const points = (entity?._enchantMods?.skillMods?.[id] ?? 0) + (entity?._mods?.gearSkills?.[id] ?? 0);
+  if (!(points > CRITICAL_GEAR_WHOLE)) return { points, counts: points };
+  return { points, counts: CRITICAL_GEAR_WHOLE + Math.floor((points - CRITICAL_GEAR_WHOLE) * OVERCAP_POINT_WEIGHT) };
+}
+
 /** DaggerfallSkills.GetLiveSkillValue (:135-143): the permanent value
- *  PLUS the effect mod. */
+ *  PLUS the effect mod. A departure: worn Critical Strike has a limit (criticalGear). */
 export function skillValue(entity, skillId) {
   const o = entity.skillOverrides;
   if (o && o[skillId] != null) return o[skillId];
@@ -215,6 +232,10 @@ export function skillValue(entity, skillId) {
     }
   }
   mod += entity._mods?.skills?.[skillId] ?? 0; // RF1: the port's modifier channels (systems/entityMods.js), a field read - this leaf stays import-free
+  if (skillId === SKILLS.CriticalStrike) {
+    const worn = criticalGear(entity);
+    mod -= worn.points - worn.counts;
+  }
   // SOFTCAP1: what a FORMULA reads - the mentored permanent value (mentor
   // mode's overlay, a no-op outside it), past 100 at a quarter a point plus
   // the milestones (skillSoftcap.js effectiveSkill). Below 100 both are the

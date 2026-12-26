@@ -106,6 +106,7 @@ import { classSpecials } from '../../systems/specialAdvantages.js'; // MAC-G: Ge
 import { arenaLadderRestore, ladderTitle } from '../../systems/arena/arenaLadder.js'; // ARENA2: the arena's name for you
 import { ARENA_TEXT } from '../../systems/arena/arenaText.js'; // ARENA3: the banner's name
 import { liveRaceTemplate, liveRaceName } from '../../systems/vampirism.js'; // MAC-G: the blood half of that list; DISC10-D V5: PlayerEntity.RaceTemplate, the LIVE (compound) race
+import { criticalGearText } from '../criticalGearText.js';
 import { attributeReading, countsAsText, anyPastHundred, pastHundredText, magickaRegenRow } from '../attributeText.js';
 import { processGrammar } from '../../systems/textManager.js'; // L10N3g: the race label's grammar (DaggerfallCharacterSheetWindow.cs:398)
 
@@ -202,6 +203,8 @@ export function sheetModel(entity) {
     skillBase: (id) => displaySkillValue(e, id) - skillModOf(e, id),
     skillReal: (id) => realSkillValue(e, id),
     skillText: (id) => skillValueText(e, id),
+    // what worn Critical Strike counts for once it is past its limit; nothing for any other skill
+    skillGearNote: (id) => (id === SKILLS.CriticalStrike ? criticalGearText(e) : ''),
     // SKILL-TICK: where each skill stands against the next pass's raise (systems/advancement.js skillAdvanceProgress)
     // `now` the character's own clock, for the gate, as the Skills ready tile reads it
     progress: (id, now = null) => skillAdvanceProgress(e, id, { now }),
