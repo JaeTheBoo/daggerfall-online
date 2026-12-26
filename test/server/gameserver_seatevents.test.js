@@ -13,6 +13,7 @@ import { RoomShots } from '../../game-server/src/shots.js';
 import { SWING_BANK } from '../../game-server/src/foes.js';
 import { SWING_FLOOR_S, SWING_CREDIT_BANK, SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
 import { holdsPair, swingFloorOf } from '../../game-server/src/seatHands.js';
+import { wearAct, wearWelcomed } from '../../game-server/src/seatWear.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
@@ -324,6 +325,25 @@ test("seat events: a record holding a pair earns at the page's flurry, one a SWI
   const one = swing(handsSheet(null).sheet);
   assert.ok(usesOf(one)[SKILLS.ShortBlade] < 40);
   assert.ok(one.events.declined.has('swings past the swing floor'));
+});
+
+test("seat events: a second weapon taken up during a visit brings the pair's pace at the next swing, and put away takes it back", () => {
+  const { seat } = logged();
+  const [right, left] = ['a', 'b'].map((digit) => Object.assign(createWeapon(WEAPONS.Dagger, 0, () => 0.5), { uid: digit.repeat(16) }));
+  seat.sheet = Object.assign(stockSheet(), { items: [right, left], equip: undefined });
+  const sheet = seat.sheet;
+  wearWelcomed(seat, { clock: () => 0 });
+  /** The page tells the server its hands, then swings 40 times at a pair's pace. Answers the blows that earned. */
+  const swingWith = (hands, fromMs) => {
+    wearAct(seat, { q: fromMs, worn: hands.map((piece) => [piece.uid, piece === right ? EQUIP_SLOTS.RightHand : EQUIP_SLOTS.LeftHand]), keep: [] });
+    const before = usesOf(seat)[SKILLS.ShortBlade] ?? 0;
+    for (let i = 0; i < 40; i++) tallySwing(seat, right, fromMs + i * SWING_PAIR_FLOOR_S * 1000);
+    return usesOf(seat)[SKILLS.ShortBlade] - before;
+  };
+  assert.ok(swingWith([right], 60_000) < 40, 'one weapon is held to its own pace');
+  assert.equal(swingWith([right, left], 120_000), 40, "every blow of the pair's flurry");
+  assert.ok(swingWith([right], 180_000) < 40, 'one weapon again');
+  assert.equal(seat.sheet, sheet, 'the one sheet all along');
 });
 
 test("seat events: a seat whose record has not stood holds its uses and sends none; once the record stands they are weighed on it, and a seat that leaves first sends none", () => {

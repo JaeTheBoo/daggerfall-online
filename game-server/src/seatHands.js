@@ -23,13 +23,10 @@ export function holdsPair(/** @type {any} */ sheet) {
   }
 }
 
-/** Each sheet's floor, read once: a seat's sheet is replaced, never changed, when a record is read again. */
-const floors = new WeakMap();
-
-/** The least time between two swings of the hands `sheet` holds: a pair's flurry, or one weapon's. */
+/**
+ * The least time between two swings of the hands `sheet` holds now: a pair's flurry, or one weapon's. It is read afresh
+ * at each blow, since a worn set is laid on the same sheet while its seat plays (seatWear.js).
+ */
 export function swingFloorOf(/** @type {any} */ sheet) {
-  if (!sheet || typeof sheet !== 'object') return SWING_FLOOR_S;
-  let s = floors.get(sheet);
-  if (s === undefined) floors.set(sheet, (s = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S));
-  return s;
+  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;
 }

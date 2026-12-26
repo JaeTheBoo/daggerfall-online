@@ -2402,8 +2402,17 @@
   {
     "name": "GSUSES-pair-floor-unread",
     "file": "game-server/src/seatHands.js",
-    "old": "  if (s === undefined) floors.set(sheet, (s = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S));",
-    "new": "  if (s === undefined) floors.set(sheet, (s = SWING_FLOOR_S));",
+    "old": "  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "  return SWING_FLOOR_S;",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pair-floor-kept-for-the-visit",
+    "file": "game-server/src/seatHands.js",
+    "old": "  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "  return sheet ? (sheet.floorOnce ??= holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S) : SWING_FLOOR_S;",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]

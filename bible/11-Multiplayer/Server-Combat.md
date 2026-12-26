@@ -211,7 +211,8 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   between the two refuses nothing.
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
-  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
+  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`). The hands are read at each swing, so a pair taken up or
+  put away during a visit changes the pace at its next swing.
 
 **A refused blow.** The seat's leave line counts its refused blows by reason (`BLOW_REFUSALS`,
 `game-server/src/refusalTally.js`), as it counts its companions' and its shots'. The log says the first of each
