@@ -28,6 +28,7 @@ import {
   writeEnemyLine,
   readEncounterTables,
   addDefaultEncounterTables,
+  replaceUnknownCreatures,
 } from './dexTables.js';
 import { createDexEncounterSelector } from './dexEncounters.js'; // DEX3: the tables as the mod picks them
 import { ENCOUNTER_TABLES } from '../../characters/encounterTables.js'; // DEX3: DFU's own, the defaults' source
@@ -108,11 +109,15 @@ function readMod(mudex, log) {
     log,
   });
   // DEX3: the encounter tables (ParseEncounterTables, Start) and the first Update's defaults from DFU's own tables
-  const encounters = addDefaultEncounterTables(
+  const written = addDefaultEncounterTables(
     readEncounterTables(dbAssets('.tdb.csv', mudex), log),
     (i) => ENCOUNTER_TABLES[i],
     log,
   );
+  // a creature stands by a row with a picture, as the page's and the game server's builds ask; the mod's rows are not
+  // in the game's table yet, so they are asked of the read
+  const canStand = (creatureId) => !!(enemies.enemies.get(creatureId)?.row ?? ENEMY_BASICS[creatureId])?.maleTexture;
+  const encounters = replaceUnknownCreatures(written, canStand);
   return { careers, ...enemies, encounters };
 }
 
