@@ -260,6 +260,16 @@
     "note": "A worn Tribute pays its gold a level of the felled foe, never cut to a cap."
   },
   {
+    "name": "TRIBUTE-10-the-first-kills-tribute-kept-for-the-visit",
+    "file": "game-server/src/seatTribute.js",
+    "old": "  const powers = asOnlinePage(() => wornPowers(sheet));",
+    "new": "  const powers = sheet ? (sheet.tributesOnce ??= asOnlinePage(() => wornPowers(sheet))) : [];",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A worn set is laid on the seat's one sheet, so an answer kept on it misses a piece put on or taken off."
+  },
+  {
     "name": "TRIBUTE-6-a-kill-the-seat-never-struck-pays",
     "file": "server/src/homeSpoils.js",
     "old": "export const spoilsTribute = (ev, mode) => (mode === 'on' && ev?.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.tg) && ev.tg > 0 ? ev.tg : 0);",
