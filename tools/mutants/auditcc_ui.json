@@ -734,8 +734,8 @@
   {
     "name": "AUDITCC-UI-S-the-night-tile-named-rested",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "    tile({ key: 'rested', kind: 'buff', name: 'Next night', foot: `${rested.minutes}m`, glyph: 'rested' });",
-    "new": "    tile({ key: 'rested', kind: 'buff', name: 'Rested', foot: `${rested.minutes}m`, glyph: 'rested' });",
+    "old": "      name: 'Next night',\n",
+    "new": "      name: 'Rested',\n",
     "tests": [
       "test/systems/rest/rest1_act.test.js"
     ],

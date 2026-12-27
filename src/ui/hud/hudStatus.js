@@ -76,11 +76,12 @@ export const STAT_WIDE_COLUMNS = 2;
  *  16px picture at one and a half inside the same 2px frame, closer together (the sheet's own media rule says the same
  *  numbers; the diamond shrinks there too). */
 export const STAT_SHORT_QUERY = '(max-height: 500px)';
-/** @typedef {{ tile: number, pic: number, gap: number, colGap: number }} StatMetrics */
+/** `listGap` is the wider space between the widget's two lists, buffs and debuffs.
+ *  @typedef {{ tile: number, pic: number, gap: number, colGap: number, listGap: number }} StatMetrics */
 /** @type {Readonly<{ full: StatMetrics, short: StatMetrics }>} */
 export const STAT_METRICS = Object.freeze({
-  full: Object.freeze({ tile: STAT_TILE, pic: STAT_PIC, gap: STAT_GAP, colGap: 14 }),
-  short: Object.freeze({ tile: 28, pic: 24, gap: 6, colGap: 10 }),
+  full: Object.freeze({ tile: STAT_TILE, pic: STAT_PIC, gap: STAT_GAP, colGap: 14, listGap: 24 }),
+  short: Object.freeze({ tile: 28, pic: 24, gap: 6, colGap: 10, listGap: 16 }),
 });
 /** The widget keeps to the screen's left half: its right edge this far short of the middle, where the reticle is. */
 export const STAT_MIDDLE_CLEAR = 24;
@@ -647,8 +648,23 @@ export function needGlyph(chip) {
 /**
  * @typedef {{ key: string, kind: 'buff'|'debuff'|'set'|'warn'|'danger'|'more', name: string, foot: string|null,
  *   blink: boolean, item: boolean, recovering: boolean, spell: number|null, glyph: string|null, set: string|null,
- *   tier?: number|null, bundle: number|null, endable: boolean, say: string|null, cost: boolean, level?: string }} StatusTile
+ *   tier?: number|null, bundle: number|null, endable: boolean, say: string|null, cost: boolean, level?: string,
+ *   left: number|null }} StatusTile - `left` the seconds until it ends, or null for one with no end to count to
  */
+
+/**
+ * The seconds a power chip's words count down ("45s", "1:05"), or null for a chip that says something else: a key's
+ * name, its charges, a shield's points.
+ * @param {unknown} text the chip's text (systems/sigil/sigilSetPowers.js setHudChips)
+ * @returns {number|null}
+ */
+export function chipSecondsLeft(text) {
+  const clock = /^(?:(\d+):(\d\d)|(\d+)s)$/.exec(String(text ?? ''));
+  if (!clock) return null;
+  const [, minutes, seconds, secondsAlone] = clock;
+  return secondsAlone != null ? Number(secondsAlone) : Number(minutes) * 60 + Number(seconds);
+}
+
 /**
  * The widget's tiles, in the order the foot row read them: the spells (mine, then others'), the set powers, the
  * poisons and diseases, the needs.
@@ -683,6 +699,7 @@ export function statusTiles({
       endable: false,
       say: null,
       cost: false,
+      left: null,
       ...t,
     });
   // WILD1: the open zone first - where the player stands is the first thing a glance should say there; Cyrodiil's tiers
@@ -723,6 +740,7 @@ export function statusTiles({
       spell: Number.isInteger(e.icon) && e.icon >= 0 ? e.icon : null,
       bundle: e.bundleId ?? null,
       endable: !!e.endable && e.bundleId != null, // BUFF-END: a right-click ends it (ui/enhanced/enhancedHud.js)
+      left: e.left ?? null,
     }),
   );
   for (const c of powers)
@@ -734,6 +752,7 @@ export function statusTiles({
       recovering: c.state === 'recovering',
       set: c.set ?? null,
       tier: Number.isInteger(c.tier) ? c.tier : null,
+      left: chipSecondsLeft(c.text),
     }); // AUDIT STAR S2: and its tier, which the card reads
   for (const a of afflictions)
     tile({ key: a.key, kind: 'debuff', name: a.name, glyph: a.glyph, foot: a.foot ?? null, blink: !!a.blink }); // TELL9: a bleed's ticks
@@ -757,7 +776,14 @@ export function statusTiles({
   // AUDIT C&C (lens S): named "Next night" (REST_ACT_TEXT.rested, held equal by its pin) - REST1's "Rested" stood online
   // beside Boons' Well rested, a bank of sleep and not a countdown; this is the wait until a night can pass again
   if (rested?.minutes > 0)
-    tile({ key: 'rested', kind: 'buff', name: 'Next night', foot: `${rested.minutes}m`, glyph: 'rested' });
+    tile({
+      key: 'rested',
+      kind: 'buff',
+      name: 'Next night',
+      foot: `${rested.minutes}m`,
+      glyph: 'rested',
+      left: rested.minutes * 60,
+    });
   return out;
 }
 
@@ -801,33 +827,41 @@ export const statColumns = (width, m = STAT_METRICS.full) =>
  * edge of a phone on its side - rather than over what stands there: it steps aside until there is room again. Its
  * columns stop short of the screen's middle (`aboveWidth` / `sideWidth`, the block's pixels from where it would start to
  * the middle less STAT_MIDDLE_CLEAR): it is the left edge's, and the reticle is the middle's (statOverflow folds what
- * does not fit). The names stand only while there is room for them - three rows or more, two columns at the most for
- * `count` tiles, and never beside the diamond.
- * @param {{ room: number, sideRoom?: number, count: number, metrics?: { tile: number, pic: number, gap: number, colGap: number },
- *   aboveWidth?: number, sideWidth?: number }} band
+ * does not fit). The names stand only while there is room for them - three rows or more, two columns at the most, and
+ * never beside the diamond. `counts` is how many tiles each of the widget's lists holds (ui/hud/statusLists.js): a list
+ * starts a column of its own.
+ * @param {{ room: number, sideRoom?: number, counts: number[], metrics?: StatMetrics, aboveWidth?: number,
+ *   sideWidth?: number }} band
  * @returns {{ side: boolean, rows: number, columns: number, tight: boolean, none: boolean }}
  */
 export function statPlace({
   room,
   sideRoom = 0,
-  count,
+  counts,
   metrics = STAT_METRICS.full,
   aboveWidth = Infinity,
   sideWidth = Infinity,
 }) {
-  const n = Math.max(1, count);
+  const lists = counts.filter((count) => count > 0);
+  const longest = Math.max(1, ...lists);
   const above = room >= metrics.tile ? statRows(room, metrics) : 0;
   const beside = sideRoom >= metrics.tile ? statRows(sideRoom, metrics) : 0;
   if (!above && !beside) return { side: false, rows: 1, columns: 1, tight: true, none: true };
-  const side = beside > above && above < Math.min(2, n);
+  const side = beside > above && above < Math.min(2, longest);
   const rows = side ? beside : above;
   const width = side ? sideWidth : aboveWidth;
-  const columns = Number.isFinite(width) ? statColumns(width, metrics) : Math.ceil(n / rows);
-  const cols = Math.ceil(n / rows);
+  const wanted = Math.max(
+    1,
+    lists.reduce((sum, count) => sum + Math.ceil(count / rows), 0),
+  );
+  // what the space between the lists takes past a column's own gap
+  const between = Math.max(0, lists.length - 1) * (metrics.listGap - metrics.colGap);
+  const columns = Number.isFinite(width) ? statColumns(width - between, metrics) : wanted;
   // AUDIT UI C2: a column of names is wider than a column of tiles - the names stand only where their columns fit short
   // of the middle too (two columns ran 45px past it at 1.5x on a 1024px screen, and nothing folded)
-  const named = cols * (metrics.tile + STAT_NAME_GAP + STAT_NAME_MAX) + (cols - 1) * metrics.colGap;
-  const tight = side || rows < STAT_TIGHT_ROWS || cols > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);
+  const named = wanted * (metrics.tile + STAT_NAME_GAP + STAT_NAME_MAX) + (wanted - 1) * metrics.colGap + between;
+  const tight =
+    side || rows < STAT_TIGHT_ROWS || wanted > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);
   return { side, rows, columns, tight, none: false };
 }
 
@@ -859,6 +893,7 @@ export function statOverflow(tiles, { rows, columns }) {
       endable: false,
       say: null,
       cost: false,
+      left: null,
     },
   ]; // BUFF-END: "+N" ends nothing
 }

@@ -363,8 +363,8 @@
   {
     "name": "LOOT5-the-chip-uncoloured",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "    const colour = set?.colour ?? (t.set === 'legendary' ? RARITIES.legendary.colour : undefined);",
-    "new": "    const colour = set?.colour;",
+    "old": "  : setById(tile.set)?.colour ?? (tile.set === 'legendary' ? RARITIES.legendary.colour : undefined));",
+    "new": "  : setById(tile.set)?.colour);",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

@@ -286,6 +286,7 @@ export const CATEGORIES = Object.freeze([
       'port:hudBars',
       'port:hudReset',
       'feat:calm-hud',
+      'port:buffsBox',
       'port:foeBarStyle',
       'feat:quick-slots',
       'GUI/Crosshair',

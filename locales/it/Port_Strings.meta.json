@@ -18899,6 +18899,11 @@
   "tr": "97d140f25170",
   "by": "claude-in-session"
  },
+ "hud.status.buffs": {
+  "en": "dbe23ae3d200",
+  "tr": "9921fdc70b22",
+  "by": "claude-in-session"
+ },
  "hud.status.unwell": {
   "en": "64e010f7422a",
   "tr": "8b3178b5949e",
@@ -23712,6 +23717,16 @@
  "menu.home.where": {
   "en": "6d3176405675",
   "tr": "c38533b68b55",
+  "by": "claude-in-session"
+ },
+ "menu.hud.buffsBox": {
+  "en": "52d819a3e721",
+  "tr": "2ad181393dc0",
+  "by": "claude-in-session"
+ },
+ "menu.hud.buffsBoxNote": {
+  "en": "5e82501a3def",
+  "tr": "e95c6e4290d2",
   "by": "claude-in-session"
  },
  "menu.hud.foeBar": {

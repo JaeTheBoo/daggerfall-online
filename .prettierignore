@@ -2088,6 +2088,7 @@
 !/src/ui/enhanced/
 /src/ui/enhanced/*
 !/src/ui/enhanced/bringOnlineButton.js
+!/src/ui/enhanced/buffsBoxSetting.js
 !/src/ui/enhanced/enhancedArt.js
 !/src/ui/enhanced/enhancedCharSheet.js
 !/src/ui/enhanced/enhancedChronicle.js
@@ -2111,6 +2112,7 @@
 !/src/ui/enhanced/enhancedTimers.js
 !/src/ui/enhanced/enhancedTravelControl.js
 !/src/ui/enhanced/landingTiles.js
+!/src/ui/enhanced/statusBox.js
 !/src/ui/enhanced/strandedNotice.js
 !/src/ui/eventBoard.js
 !/src/ui/eventMapMarks.js
@@ -2169,6 +2171,7 @@
 !/src/ui/hud/hudStatus.js
 !/src/ui/hud/hudText.js
 !/src/ui/hud/hudTip.js
+!/src/ui/hud/statusLists.js
 !/src/ui/hud/statusTips.js
 !/src/ui/hud/townPanel.js
 !/src/ui/iconFit.js

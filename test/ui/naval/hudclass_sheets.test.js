@@ -7,7 +7,7 @@
 // socket and an empty gun battery took the 16px margin (the caption 16px taller; the battery's row 36 -> 52px) - all
 // measured in Chromium, and gone with the words made the widgets' own (stat-<state>, qspell-empty, gun-empty).
 // POISE-BOX's pin read one track's classes against source text; this one reads RULES and WRITES (test/sheetRules.mjs):
-// every sheet the game injects, every class word the HUD's two modules write - a helper's at its callers, a word the
+// every sheet the game injects, every class word the HUD's modules write - a helper's at its callers, a word the
 // data chooses at the producer that mints it - and holds that no rule from outside the HUD styles one of them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import { chunkFrame } from '../../../src/ui/barLoss.js';
 import { SHIP_CLASSES } from '../../../src/systems/naval/navalShips.js';
 
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
-const HUD = ['src/ui/enhanced/enhancedHud.js', 'src/ui/naval/navalHud.js'];
+const HUD = ['src/ui/enhanced/enhancedHud.js', 'src/ui/enhanced/statusBox.js', 'src/ui/naval/navalHud.js'];
 
 // THE HOLES: a class word the HUD fills from data - the poise track's state was one ('empty'). Each bare one is named
 // here with what its producer mints, read from that producer; a new one fails the pin until it is named (or wears a
@@ -29,6 +29,7 @@ const HOLES = {
     'statTile:t.kind': mintedFor('src/ui/hud/hudStatus.js', 'kind'),   // a status tile's kind (hudStatus.js statusTiles)
     'dropChunk:cls': chunks,   // the bitten span's frame (barLoss.js chunkFrame)
   },
+  'src/ui/enhanced/statusBox.js': {},   // the Buffs box's words are all its own
   'src/ui/naval/navalHud.js': {
     'barLoss:frame': chunks,   // the card's bar's bitten span, and COMBAT-FEEL HULL-BLOW's on her own bar - one law
     'drawNavalHud:c': mintedFor('src/ui/naval/navalHud.js', 'chips', { within: 'navalHudText' }),   // the plate's chips

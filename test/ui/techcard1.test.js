@@ -6,6 +6,7 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { statusCells } from '../statusCells.mjs';
 import { withDom } from '../invdrag.mjs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
@@ -292,13 +293,14 @@ test('TECH-CARD the HUD\'s chip, executed: a technique\'s tile wears the techniq
     drawEnhancedHud(entity, 0, 0, { weapon: null, weaponSheathed: true });
     const root = document.body.children.find((n) => n.className === 'hud');
     const stat = find(root, 'hud-stat');
-    const cells = stat.children.filter((c) => c.dataset.set);
-    assert.deepEqual(cells.map((c) => c.dataset.set), ['ruhn', 'technique']);
-    assert.equal(find(cells[1], 'hst-pic').src, techniqueGlyphTileSrc(RO.TECH_CHIP_COLOUR), 'the technique\'s own glyph');
-    assert.equal(cells[1].style['--set'], RO.TECH_CHIP_COLOUR, 'in a frame of its blue');
-    assert.notEqual(find(cells[1], 'hst-pic').src, sigilRuneTileSrc(RO.TECH_CHIP_COLOUR));
-    assert.equal(find(cells[1], 'hst-name').textContent, 'Leap Strike');
-    assert.equal(find(cells[0], 'hst-pic').src, sigilRuneTileSrc('#ffae45'), 'a set power keeps its set\'s rune');
+    const { beside } = statusCells(stat);
+    assert.deepEqual(beside.map((c) => c.dataset.set), ['technique', 'ruhn'], 'the technique always shown, the power beside the box as it ends');
+    const [technique, power] = beside;
+    assert.equal(find(technique, 'hst-pic').src, techniqueGlyphTileSrc(RO.TECH_CHIP_COLOUR), 'the technique\'s own glyph');
+    assert.equal(technique.style['--set'], RO.TECH_CHIP_COLOUR, 'in a frame of its blue');
+    assert.notEqual(find(technique, 'hst-pic').src, sigilRuneTileSrc(RO.TECH_CHIP_COLOUR));
+    assert.equal(find(technique, 'hst-name').textContent, 'Leap Strike');
+    assert.equal(find(power, 'hst-pic').src, sigilRuneTileSrc('#ffae45'), 'a set power keeps its set\'s rune');
   } finally {
     setHudSetChips(null); setHudTechniqueChips(null);
     destroyEnhancedHud();

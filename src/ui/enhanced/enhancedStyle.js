@@ -4074,18 +4074,36 @@ ${paceControlsCss('tview')}
 
 /* UI3: THE STATUS WIDGET (ui/hud/hudStatus.js). The effects left the foot of the HUD - a row of text chips under the vitals
    and the Renown bar - for a column of SQUARE tiles at the left edge, standing on the quickslot block's caption (the
-   block's first child, so it rides the block's corner and scale and grows up, never down into the diamond). A grid
-   that fills its rows top to bottom and then wraps into a next column: the HUD writes the rows - the tiles the band
-   above the caption holds, measured, never more than there are tiles - so a long list grows sideways before it meets
-   the chat, the escort faces or the touch buttons. A tile: a 2px bevel in its kind's colours, a 16px picture at two to
-   one, its time on a plate at its foot, its name beside it where there is room. */
-.hud-stat { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: 8px 14px; margin-bottom: 8px; }
-.hud-stat:empty { display: none; }
+   block's first child, so it rides the block's corner and scale and grows up, never down into the diamond). Two lists
+   side by side: the buffs, in one box but for those about to end, and the debuffs and needs. Each is a grid that fills
+   its rows top to bottom and then wraps into a next column: the HUD writes the rows - the tiles the band above the
+   caption holds - so a long list grows sideways before it meets the chat, the escort faces or the touch buttons. A
+   tile: a 2px bevel in its kind's colours, a 16px picture at two to one, its time on a plate at its foot, its name
+   beside it where there is room. */
+.hud-stat { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 8px; }
+.hst-list { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: 8px 14px; }
+.hst-beside { display: contents; }
+.hud-stat:not(:has(.hst-cell)), .hst-list:not(:has(.hst-cell)) { display: none; }
+/* THE BUFFS BOX (ui/enhanced/statusBox.js): the list's foot, whatever comes and goes beside it. Its first four pictures
+   stand in it at half size, and pointing at it opens every buff over it - to its right where the band is short */
+.hst-box { position: relative; grid-column: 1; grid-row: -2 / -1; }
+.hud-stat.stat-side .hst-box { grid-row: 1 / 2; }
+.hst-mosaic { display: grid; grid-template-columns: repeat(2, 16px); grid-auto-rows: 16px; width: 32px; height: 32px; }
+.hst-mini { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
+.hst-open { position: absolute; display: none; left: 0; bottom: 100%; z-index: 1; width: max-content; padding-bottom: 8px; pointer-events: auto; }
+.hst-open.hst-aside { left: 100%; bottom: 0; padding: 0 0 0 8px; }
+.hud-stat.stat-side .hst-open.hst-aside { top: 0; bottom: auto; }
+.hst-box.hst-opened .hst-open { display: block; }
+.hud:has(.hst-opened) { z-index: 6; }   /* over the chat's lines, which a long list may reach */
+.hst-panel { display: grid; box-sizing: border-box; gap: 8px 14px; padding: 8px 10px 14px; overflow-y: auto;
+  border: 2px solid; border-color: #c2b79a #3a352a #3a352a #c2b79a; background: #0a0c11;
+  box-shadow: 0 0 0 1px #050608, 2px 2px 0 1px rgba(0,0,0,0.45); }
+@media (pointer: coarse) { .hst-box > .hst-tile { pointer-events: auto; } }
 /* NO BAND ABOVE THE CAPTION (a phone on its side, where the diamond reaches the top; the chat opened tall on a laptop):
    the widget stands BESIDE the diamond instead - out of the block's column, clear of the right tag in the block's own
    padding, from the caption's top or from under what stands above where that reaches lower (the HUD writes its \`top\`
    and its rows off the diamond's height - hudStatus.js statSide) - icons alone (.stat-tight). HUD-CLASS: each state is the widget's own word, stat-<state> - as the bare 'side' it took the windows' .side column above (its --ink ground). */
-.hud-stat.stat-side { position: absolute; left: 100%; top: 0; margin: 0 0 0 8px; }
+.hud-stat.stat-side { position: absolute; left: 100%; top: 0; margin: 0 0 0 8px; align-items: flex-start; }
 .hud-stat.stat-noroom { display: none; }   /* no band above and none beside: it steps aside rather than stand over anything */
 .hst-cell { --hst-hi: #c2b79a; --hst-lo: #3a352a; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .hst-tile { position: relative; flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center;
@@ -4128,12 +4146,16 @@ ${paceControlsCss('tview')}
 /* THE NAMES GO where there is no room for them: a phone, a short screen, a band under three rows (.stat-tight) */
 .hud-stat.stat-tight .hst-name { display: none; }
 @media (max-width: 640px), (max-height: 500px) { .hud-stat .hst-name { display: none; } }
+.hud-stat .hst-panel .hst-cell .hst-name { display: block; }   /* the open box names every buff, whatever the room */
 /* A SHORT SCREEN (a phone on its side, where the diamond reaches the top): smaller tiles - the picture at one and a half,
    closer together - the numbers hudStatus.js STAT_METRICS.short counts its rows in */
 @media (max-height: 500px) {
   .hst-tile { width: 28px; height: 28px; }
   .hst-pic { width: 24px; height: 24px; }
-  .hud-stat { gap: 6px 10px; }
+  .hst-list, .hst-panel { gap: 6px 10px; }
+  .hud-stat { gap: 16px; }
+  .hst-mosaic { grid-template-columns: repeat(2, 12px); grid-auto-rows: 12px; width: 24px; height: 24px; }
+  .hst-mini { width: 12px; height: 12px; }
 }
 
 /* FONT1: THE MID-SCREEN LABEL - DaggerfallHUD's OTHER text surface

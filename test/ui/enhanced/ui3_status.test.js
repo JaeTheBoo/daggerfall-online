@@ -12,6 +12,7 @@
 // (the band on real screens, the glyphs drawn) is tools/uiStatusProbe.mjs's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { statusCells } from '../../statusCells.mjs';
 import { readFileSync } from 'node:fs';
 import {
   statusTiles, afflictionRows, needGlyph, statusGlyphSvg, statusGlyphSrc, statRoom, statRows, statSide, statPlace, statColumns, statOverflow,
@@ -29,6 +30,7 @@ import { BLINK_INTERVAL } from '../../../src/ui/hud/hudActiveSpells.js';
 import { _fittedKeys } from '../../../src/ui/textureCanvas.js';
 import { initEscortFaces, restoreEscortFacesSaveData, clearEscortFaces, escortFacesBottom, ESCORT_START_Y, ESCORT_SPECIAL_FACE_SIZE } from '../../../src/ui/hud/hudEscortFaces.js';
 import { escortBottomPx } from '../../../src/ui/hud/hud.js';
+import { setBuffsBoxOn } from '../../../src/ui/enhanced/buffsBoxSetting.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const rule = (sheet, sel) => {
@@ -213,20 +215,20 @@ test('UI3 the band: the room above the caption is from it up to what stands abov
 test('UI3 the place: above the caption while its band holds two rows (or every tile); beside the diamond where it holds one or none and the diamond holds more; nowhere - stepped aside - where neither holds one; the names only with three rows, two columns at the most and never beside; the columns stop short of the middle and the rest fold into one more tile, "+N" (mutants: beside with a band above; a strip of one row kept; over what stands above rather than aside; the names in a wall of columns; the named columns across the middle; the middle crossed; the fold one tile short)', () => {
   const rows = (n) => n * STAT_TILE + (n - 1) * STAT_GAP;
   const dia = rows(5);
-  assert.deepEqual(statPlace({ room: rows(8), sideRoom: dia, count: 13 }), { side: false, rows: 8, columns: 2, tight: false, none: false }, 'a desk at rest: two columns of names');
-  assert.deepEqual(statPlace({ room: rows(3), sideRoom: dia, count: 13 }), { side: false, rows: 3, columns: 5, tight: true, none: false }, 'five columns: icons alone');
-  assert.equal(statPlace({ room: rows(2), sideRoom: dia, count: 13 }).side, false, 'two rows above: above');
-  assert.deepEqual(statPlace({ room: rows(1), sideRoom: dia, count: 13 }), { side: true, rows: 5, columns: 3, tight: true, none: false }, 'one row above: a strip - beside instead');
-  assert.equal(statPlace({ room: rows(1), sideRoom: dia, count: 1 }).side, false, '...unless one row holds them all');
-  assert.equal(statPlace({ room: 0, sideRoom: rows(1), count: 4 }).side, true, 'none above: beside, even one row');
-  assert.equal(statPlace({ room: rows(1), sideRoom: rows(1), count: 4 }).side, false, 'no more beside than above: above');
-  assert.deepEqual(statPlace({ room: STAT_TILE - 1, sideRoom: STAT_TILE - 1, count: 4 }), { side: false, rows: 1, columns: 1, tight: true, none: true }, 'no band anywhere: stepped aside');
-  assert.equal(statPlace({ room: rows(2), sideRoom: 0, count: 3 }).tight, true, 'two rows: icons alone');
-  assert.equal(statPlace({ room: rows(3), sideRoom: 0, count: 3 * STAT_WIDE_COLUMNS }).tight, false, 'three rows, two columns: names');
-  assert.equal(statPlace({ room: rows(3), sideRoom: 0, count: 3 * STAT_WIDE_COLUMNS + 1 }).tight, true, 'a third column: icons alone');
+  assert.deepEqual(statPlace({ room: rows(8), sideRoom: dia, counts: [13] }), { side: false, rows: 8, columns: 2, tight: false, none: false }, 'a desk at rest: two columns of names');
+  assert.deepEqual(statPlace({ room: rows(3), sideRoom: dia, counts: [13] }), { side: false, rows: 3, columns: 5, tight: true, none: false }, 'five columns: icons alone');
+  assert.equal(statPlace({ room: rows(2), sideRoom: dia, counts: [13] }).side, false, 'two rows above: above');
+  assert.deepEqual(statPlace({ room: rows(1), sideRoom: dia, counts: [13] }), { side: true, rows: 5, columns: 3, tight: true, none: false }, 'one row above: a strip - beside instead');
+  assert.equal(statPlace({ room: rows(1), sideRoom: dia, counts: [1] }).side, false, '...unless one row holds them all');
+  assert.equal(statPlace({ room: 0, sideRoom: rows(1), counts: [4] }).side, true, 'none above: beside, even one row');
+  assert.equal(statPlace({ room: rows(1), sideRoom: rows(1), counts: [4] }).side, false, 'no more beside than above: above');
+  assert.deepEqual(statPlace({ room: STAT_TILE - 1, sideRoom: STAT_TILE - 1, counts: [4] }), { side: false, rows: 1, columns: 1, tight: true, none: true }, 'no band anywhere: stepped aside');
+  assert.equal(statPlace({ room: rows(2), sideRoom: 0, counts: [3] }).tight, true, 'two rows: icons alone');
+  assert.equal(statPlace({ room: rows(3), sideRoom: 0, counts: [3 * STAT_WIDE_COLUMNS] }).tight, false, 'three rows, two columns: names');
+  assert.equal(statPlace({ room: rows(3), sideRoom: 0, counts: [3 * STAT_WIDE_COLUMNS + 1] }).tight, true, 'a third column: icons alone');
   // the columns: what the width to the middle holds
-  assert.equal(statPlace({ room: rows(2), sideRoom: 0, count: 13, aboveWidth: 133 }).columns, 2, 'a phone\'s left half: two columns of icons');
-  assert.equal(statPlace({ room: 0, sideRoom: rows(2), count: 13, sideWidth: 100, aboveWidth: 1000 }).columns, 2, 'beside: the width beside');
+  assert.equal(statPlace({ room: rows(2), sideRoom: 0, counts: [13], aboveWidth: 133 }).columns, 2, 'a phone\'s left half: two columns of icons');
+  assert.equal(statPlace({ room: 0, sideRoom: rows(2), counts: [13], sideWidth: 100, aboveWidth: 1000 }).columns, 2, 'beside: the width beside');
   const t = (n) => Array.from({ length: n }, (_, i) => ({ key: `k${i}`, kind: 'buff', name: `T${i}` }));
   assert.equal(statOverflow(t(4), { rows: 2, columns: 2 }).length, 4, 'all four fit');
   const folded = statOverflow(t(13), { rows: 2, columns: 2 });
@@ -239,9 +241,9 @@ test('UI3 the place: above the caption while its band holds two rows (or every t
   // AUDIT UI C2: the names only where their columns fit short of the middle - a named column is the tile, the gap and
   // the name's widest
   const named2 = 2 * (STAT_TILE + STAT_NAME_GAP + STAT_NAME_MAX) + STAT_METRICS.full.colGap;
-  assert.equal(statPlace({ room: rows(4), count: 8, aboveWidth: named2 }).tight, false, 'two named columns fit: names');
-  assert.equal(statPlace({ room: rows(4), count: 8, aboveWidth: named2 - 1 }).tight, true, 'a pixel short: icons alone');
-  assert.equal(statPlace({ room: rows(4), count: 4, aboveWidth: STAT_TILE + STAT_NAME_GAP + STAT_NAME_MAX }).tight, false, 'one named column');
+  assert.equal(statPlace({ room: rows(4), counts: [8], aboveWidth: named2 }).tight, false, 'two named columns fit: names');
+  assert.equal(statPlace({ room: rows(4), counts: [8], aboveWidth: named2 - 1 }).tight, true, 'a pixel short: icons alone');
+  assert.equal(statPlace({ room: rows(4), counts: [4], aboveWidth: STAT_TILE + STAT_NAME_GAP + STAT_NAME_MAX }).tight, false, 'one named column');
 });
 
 // ── THE ESCORTS ─────────────────────────────────────────────────────
@@ -325,44 +327,57 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
     assert.deepEqual(quick.children.map((n) => n.className), ['hud-stat', 'hud-qcap', 'hud-qdiamond', 'hud-gemdock'], 'on the caption, in the block');
     assert.deepEqual(find(root, 'hud-bottom').children.map((n) => n.className), ['hud-hotdock', 'hud-breath', 'hud-breath hud-grip', 'hud-bars', 'hud-renown'], 'and not in the foot (CLIMB2: the grip beside the breath)');
     const stat = quick.children[0];
-    assert.deepEqual(stat.children.map((c) => c.className), [
-      'hst-cell buff', 'hst-cell debuff blink', 'hst-cell set', 'hst-cell debuff', 'hst-cell debuff',
-    ]);
-    const names = stat.children.map((c) => find(c, 'hst-name').textContent);
-    assert.deepEqual(names, ['Shield', 'Paralysis', 'Wrath', 'Poisoned', 'Plague']);
-    assert.deepEqual(stat.children.map((c) => find(c, 'hst-foot')?.textContent ?? null), ['12', '1', '45s', null, null]);
+    const drawn = () => statusCells(stat);
+    const names = (cells) => cells.map((c) => find(c, 'hst-name').textContent);
+    const rowsAre = (helps, harms, what, tile = STAT_TILE) => assert.deepEqual(
+      [drawn().helps.style.gridTemplateRows, drawn().harms.style.gridTemplateRows], [`repeat(${helps}, ${tile}px)`, `repeat(${harms}, ${tile}px)`], what);
+    assert.deepEqual(drawn().beside.map((c) => c.className), ['hst-cell set', 'hst-cell buff'], 'the buffs about to end, soonest first');
+    assert.deepEqual(drawn().harmCells.map((c) => c.className), ['hst-cell debuff blink', 'hst-cell debuff', 'hst-cell debuff']);
+    assert.deepEqual([names(drawn().beside), names(drawn().harmCells)], [['Wrath', 'Shield'], ['Paralysis', 'Poisoned', 'Plague']], 'two lists');
+    assert.deepEqual(drawn().cells.map((c) => find(c, 'hst-foot')?.textContent ?? null), ['45s', '12', '1', null, null]);
+    assert.equal(find(drawn().box, 'hst-foot').textContent, '2', 'and every buff counted in the box');
+    assert.equal(find(drawn().box, 'hst-mosaic').children.length, 2, 'their pictures in it');
     assert.ok(_fittedKeys().includes('spellicon5@32x1c4w'), 'the spell\'s own icon, asked whole at the tile\'s picture box');
     assert.ok(_fittedKeys().includes('spellicon20@32x1c4w'));
-    assert.equal(find(stat.children[0], 'hst-pic').style.visibility, 'hidden', 'the frame stands empty until the icon lands (node has no sheet)');
-    const set = stat.children[2];
+    assert.equal(find(drawn().beside[1], 'hst-pic').style.visibility, 'hidden', 'the frame stands empty until the icon lands (node has no sheet)');
+    const set = drawn().beside[0];
     assert.equal(set.dataset.set, 'ruhn');
     assert.equal(set.style['--set'], '#ffae45', 'the set\'s colour for its frame');
     assert.equal(find(set, 'hst-pic').src, sigilRuneTileSrc('#ffae45'), 'its rune in it');
-    assert.equal(stat.children[3].dataset.glyph, 'poison');
-    assert.equal(find(stat.children[3], 'hst-pic').src, statusGlyphSrc('poison'));
-    assert.equal(stat.children[4].dataset.glyph, 'disease');
-    assert.equal(stat.style.gridTemplateRows, `repeat(5, ${STAT_TILE}px)`, 'five tiles in a band not yet measured (five rows): one column');
+    assert.equal(drawn().harmCells[1].dataset.glyph, 'poison');
+    assert.equal(find(drawn().harmCells[1], 'hst-pic').src, statusGlyphSrc('poison'));
+    assert.equal(drawn().harmCells[2].dataset.glyph, 'disease');
+    rowsAre(3, 3, 'a band not yet measured (five rows): one column a list');
     assert.equal(stat.classList.contains('stat-tight'), false);   // PIN MOVED (HUD-CLASS): the widget's states are its own words - the bare 'side' took the sheet's .side column
     // unchanged: not rebuilt
-    const first = stat.children[0];
+    const [first] = drawn().beside, { box } = drawn();
     drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.children[0], first, 'what it says has not changed: the same nodes');
+    assert.equal(drawn().beside[0], first, 'what it says has not changed: the same nodes');
     // a round passes: the foot changes, the widget is rebuilt
     entity.activeEffects[0].roundsRemaining = 11;
     drawEnhancedHud(entity, 0, 0, opts);
-    assert.notEqual(stat.children[0], first);
-    assert.equal(find(stat.children[0], 'hst-foot').textContent, '11');
+    assert.notEqual(drawn().beside[0], first);
+    assert.equal(find(drawn().beside[1], 'hst-foot').textContent, '11');
+    assert.equal(drawn().box, box, 'the box is the same node under the pointer, whatever is redrawn around it');
+    // the Buffs box off: every effect a tile in one list, as they come, and the box back when it is on again
+    setBuffsBoxOn(false);
+    drawEnhancedHud(entity, 0, 0, opts);
+    assert.deepEqual([drawn().box, names(drawn().beside), names(drawn().harmCells)], [null, ['Shield', 'Paralysis', 'Wrath', 'Poisoned', 'Plague'], []]);
+    assert.equal(drawn().helps.style.gridTemplateRows, `repeat(5, ${STAT_TILE}px)`, 'one column of five');
+    setBuffsBoxOn(true);
+    drawEnhancedHud(entity, 0, 0, opts);
+    assert.deepEqual([drawn().box, names(drawn().beside), names(drawn().harmCells)], [box, ['Wrath', 'Shield'], ['Paralysis', 'Poisoned', 'Plague']]);
     // THE BAND: the caption at 300, the chat's box ending at 180 - (300 - 180 - 8) - 8 = 104px, two rows
     const cap = find(quick, 'hud-qcap');
     cap.getBoundingClientRect = () => ({ top: 300, bottom: 320, height: 20, left: 54 });
     chat = { getBoundingClientRect: () => ({ top: 44, bottom: 180, height: 136, left: 14, right: 454, width: 440 }) };
     for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.style.gridTemplateRows, `repeat(2, ${STAT_TILE}px)`, 'the chat bounds it: two rows, the rest in the next columns');
+    rowsAre(2, 2, 'the chat bounds it: two rows, the rest in the next columns');
     assert.equal(stat.classList.contains('stat-tight'), true, 'under three rows: the names go');
     // the chat closed to a line: room again
     chat = { getBoundingClientRect: () => ({ top: 44, bottom: 62, height: 18, left: 14, right: 454, width: 440 }) };
     for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.style.gridTemplateRows, `repeat(5, ${STAT_TILE}px)`);
+    rowsAre(3, 3, 'room again');
     assert.equal(stat.classList.contains('stat-tight'), false);
     // AUDIT UI C1: offline, the HUD's own top block bounds it - the compass and a foe's bar reaching down to 220, across
     // the widget's half of the screen: (300 - 220 - 8) - 8 = 64, one row (a column climbed into the compass before)
@@ -372,7 +387,7 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
     find(root, 'hud-top').getBoundingClientRect = () => ({ top: 18, bottom: 220, height: 202, left: 240, right: 760, width: 520 });
     try {
       for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, opts);
-      assert.equal(stat.style.gridTemplateRows, `repeat(1, ${STAT_TILE}px)`, 'the compass and the foe bar bound it');
+      rowsAre(1, 1, 'the compass and the foe bar bound it');
       // AUDIT UI C4: a touch press where it really stands - a notch's safe area below it, down to 260: no row above
       find(root, 'hud-top').getBoundingClientRect = () => ({ top: 0, bottom: 0, height: 0, left: 0, right: 0, width: 0 });
       touchBtn = { getBoundingClientRect: () => ({ top: 75, bottom: 260, height: 185, left: 16, right: 64, width: 48 }) };
@@ -397,12 +412,12 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
     assert.equal(stat.classList.contains('stat-noroom'), false);
     assert.equal(stat.classList.contains('stat-side'), true, 'beside the diamond');
     assert.equal(stat.style.top, '0px', 'from the caption\'s top');
-    assert.equal(stat.style.gridTemplateRows, `repeat(4, ${STAT_TILE}px)`);
+    rowsAre(3, 3, 'four rows hold each list in one column');
     assert.equal(stat.classList.contains('stat-tight'), true, 'beside: icons alone');
     // an escort reaching below the caption, to 350: beside from under it (358) to 480 - 122px, two rows, 58px down
     for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, { ...opts, escortBottom: 350 });
     assert.equal(stat.style.top, '58px', 'beside, from under what stands above');
-    assert.equal(stat.style.gridTemplateRows, `repeat(2, ${STAT_TILE}px)`);
+    rowsAre(2, 2, 'two rows');
     // a chat crossing the diamond's own rows from BELOW the caption's top (a phone on its side): it stands over no part of
     // the band above, and beside the diamond the band starts under it - the top block down to 280 leaves nothing above
     // ((300 - 280 - 8) - 8 = 4); the chat 310-400 crosses the rows right of the block: beside from 408 to 480, one row
@@ -414,23 +429,24 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
       for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, opts);
       assert.equal(stat.classList.contains('stat-side'), true, 'beside the diamond');
       assert.equal(stat.style.top, '108px', 'from under the chat that crosses its rows (408 - 300)');
-      assert.equal(stat.style.gridTemplateRows, `repeat(1, ${STAT_TILE}px)`);
+      rowsAre(1, 1, 'one row');
     } finally {
       chat = null;
       if (hadIW2) Object.defineProperty(globalThis, 'innerWidth', hadIW2); else delete globalThis.innerWidth;
       find(root, 'hud-top').getBoundingClientRect = () => ({ top: 0, bottom: 0, height: 0, left: 0, right: 0, width: 0 });
     }
-    // a narrow screen: the width to the middle holds two columns - two rows by two, the last the fold
+    // a narrow screen: the width to the middle holds two columns, one a list - two rows by two, the debuffs' last the fold
     const hadW = Object.getOwnPropertyDescriptor(globalThis, 'innerWidth');
-    globalThis.innerWidth = 2 * (256 + 8 + 2 * STAT_TILE + 14 + 24);
+    globalThis.innerWidth = 2 * (256 + 8 + 2 * STAT_TILE + STAT_METRICS.full.listGap + STAT_MIDDLE_CLEAR);
     try {
       for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, { ...opts, escortBottom: 350 });
     } finally { if (hadW) Object.defineProperty(globalThis, 'innerWidth', hadW); else delete globalThis.innerWidth; }
-    assert.deepEqual(stat.children.map((c) => find(c, 'hst-name').textContent), ['Shield', 'Paralysis', 'Wrath', '2 more'], 'five tiles in four places: the last two folded, never past the middle');
-    assert.equal(find(stat.children[3], 'hst-foot').textContent, '+2');
-    assert.equal(find(stat.children[3], 'hst-pic').style.display, 'none', 'the fold is its count alone');
+    assert.deepEqual([names(drawn().beside), names(drawn().harmCells)], [['Wrath'], ['Paralysis', '2 more']], 'the debuffs past the middle folded; the Shield still in the box');
+    assert.equal(find(drawn().box, 'hst-foot').textContent, '2');
+    assert.equal(find(drawn().harmCells[1], 'hst-foot').textContent, '+2');
+    assert.equal(find(drawn().harmCells[1], 'hst-pic').style.display, 'none', 'the fold is its count alone');
     for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, { ...opts, escortBottom: 350 });
-    assert.equal(stat.children.length, 5, 'room again (no width to the middle measured): every tile');
+    assert.equal(drawn().cells.length, 5, 'room again (no width to the middle measured): every tile');
     // a short screen (a phone on its side): the rows counted in its smaller tiles, and its spell icons asked at its box
     const hadMM = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
     globalThis.matchMedia = (q) => ({ matches: q === STAT_SHORT_QUERY });
@@ -438,13 +454,14 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
       for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, { ...opts, escortBottom: 350 });
     } finally { if (hadMM) Object.defineProperty(globalThis, 'matchMedia', hadMM); else delete globalThis.matchMedia; }
     const shortRows = statRows(480 - 358, STAT_METRICS.short);
-    assert.equal(stat.style.gridTemplateRows, `repeat(${shortRows}, ${STAT_METRICS.short.tile}px)`, 'the short tiles\' rows');
+    assert.equal(shortRows, 3);
+    rowsAre(3, 3, 'the short tiles\' rows', STAT_METRICS.short.tile);
     assert.ok(_fittedKeys().includes(`spellicon5@${STAT_METRICS.short.pic}x1c4w`), 'the short picture box');
     // everything gone: no tiles
     entity.activeEffects = [];
     setHudSetChips(null);
     drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.children.length, 0, 'empty - and the sheet takes an empty widget away');
+    assert.deepEqual([drawn().box, drawn().cells.length], [null, 0], 'empty - and the sheet takes an empty widget away');
   } finally {
     destroyEnhancedHud();
     clearQuickslots();
@@ -468,7 +485,7 @@ test('UI3 AUDIT UI C: a new window size measures the band on the frame it comes,
   clearQuickslots();
   const entity = {
     health: 40, maxHealth: 80, magicka: 0, maxMagicka: 10, fatigue: 100, items: [], equip: { slots: {} }, lightSource: null,
-    activeEffects: [spellEntry(1, 'Shield', 43, true, 12), spellEntry(2, 'Paralysis', 44, false, 9), spellEntry(3, 'Light', 45, true, 30)],
+    activeEffects: [spellEntry(1, 'Shield', 43, true, 12), spellEntry(2, 'Paralysis', 44, false, 9), spellEntry(3, 'Silence', 45, false, 30), spellEntry(4, 'Slowness', 46, false, 30)],
   };
   const opts = { weapon: null, weaponSheathed: true };
   const hadIW = Object.getOwnPropertyDescriptor(globalThis, 'innerWidth');
@@ -482,15 +499,16 @@ test('UI3 AUDIT UI C: a new window size measures the band on the frame it comes,
     const stat = quick.children[0];
     find(quick, 'hud-qcap').getBoundingClientRect = () => ({ top: 300, bottom: 320, height: 20, left: 54 });
     for (let i = 0; i < 30; i++) drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.style.gridTemplateRows, `repeat(3, ${STAT_TILE}px)`, 'measured: nothing above, a row a tile');
+    const harmRows = () => statusCells(stat).harms.style.gridTemplateRows;
+    assert.equal(harmRows(), `repeat(3, ${STAT_TILE}px)`, 'measured: nothing above, a row a tile');
     // the chat's box opens down to 180: between measures the band stands...
     chat = { getBoundingClientRect: () => ({ top: 44, bottom: 180, height: 136, left: 14, right: 454, width: 440 }) };
     drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.style.gridTemplateRows, `repeat(3, ${STAT_TILE}px)`, 'read every thirty frames');
+    assert.equal(harmRows(), `repeat(3, ${STAT_TILE}px)`, 'read every thirty frames');
     // ...but a window turned is measured on the frame it comes: (300 - 180 - 8) - 8 = 104, two rows
     globalThis.innerWidth = 900;
     drawEnhancedHud(entity, 0, 0, opts);
-    assert.equal(stat.style.gridTemplateRows, `repeat(2, ${STAT_TILE}px)`, 'a new size: the band at once');
+    assert.equal(harmRows(), `repeat(2, ${STAT_TILE}px)`, 'a new size: the band at once');
     // a new screen ratio (a zoom, the window dragged to another monitor): the icons asked again at it
     assert.ok(_fittedKeys().includes('spellicon43@32x1c4w'));
     assert.ok(!_fittedKeys().includes('spellicon43@32x2c4w'));
@@ -519,8 +537,9 @@ test('UI3 the sheet: the tile, its picture, the rows\' gap and the lift are the 
   assert.match(rule(C, '.hst-tile'), new RegExp(`width: ${STAT_TILE}px; height: ${STAT_TILE}px;[^}]*border: 2px solid;`));
   assert.equal(STAT_TILE - 2 * 2, STAT_PIC, 'the picture fills the frame');
   assert.match(rule(C, '.hst-pic'), new RegExp(`width: ${STAT_PIC}px; height: ${STAT_PIC}px; image-rendering: pixelated;`));
-  assert.equal(rule(C, '.hud-stat'), `.hud-stat { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: ${STAT_GAP}px 14px; margin-bottom: ${STAT_LIFT}px; }`);
-  assert.match(C, /\n\.hud-stat:empty \{ display: none; \}/);
+  assert.equal(rule(C, '.hud-stat'), `.hud-stat { display: flex; align-items: flex-end; gap: ${STAT_METRICS.full.listGap}px; margin-bottom: ${STAT_LIFT}px; }`);
+  assert.equal(rule(C, '.hst-list'), `.hst-list { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: ${STAT_GAP}px ${STAT_METRICS.full.colGap}px; }`);
+  assert.match(C, /\n\.hud-stat:not\(:has\(\.hst-cell\)\), \.hst-list:not\(:has\(\.hst-cell\)\) \{ display: none; \}/);
   for (const [kind, hi, lo] of [['buff', '#b9f0c4', '#216b3b'], ['debuff', '#f2a597', '#8a2820'], ['warn', '#f3cf86', '#7a5424'], ['danger', '#ff9a7a', '#b53a2e']]) {
     assert.equal(rule(C, `.hst-cell.${kind}`), `.hst-cell.${kind} { --hst-hi: ${hi}; --hst-lo: ${lo}; }`, kind);
   }
@@ -530,13 +549,13 @@ test('UI3 the sheet: the tile, its picture, the rows\' gap and the lift are the 
   assert.match(rule(C, '.hst-name'), new RegExp(`max-width: ${STAT_NAME_MAX}px;`), 'the name\'s widest the module counts');
   assert.match(rule(C, '.hst-cell'), new RegExp(`gap: ${STAT_NAME_GAP}px;`), 'and the gap beside it');
   // a short screen: the sheet's numbers are the module's short metrics, under the module's own query
-  const { tile: st, pic: sp, gap: sg, colGap: sc } = STAT_METRICS.short;
-  assert.ok(C.includes(`\n@media ${STAT_SHORT_QUERY} {\n  .hst-tile { width: ${st}px; height: ${st}px; }\n  .hst-pic { width: ${sp}px; height: ${sp}px; }\n  .hud-stat { gap: ${sg}px ${sc}px; }\n}`), 'the short tiles');
+  const { tile: st, pic: sp, gap: sg, colGap: sc, listGap: sl } = STAT_METRICS.short;
+  assert.ok(C.includes(`\n@media ${STAT_SHORT_QUERY} {\n  .hst-tile { width: ${st}px; height: ${st}px; }\n  .hst-pic { width: ${sp}px; height: ${sp}px; }\n  .hst-list, .hst-panel { gap: ${sg}px ${sc}px; }\n  .hud-stat { gap: ${sl}px; }\n  .hst-mosaic { grid-template-columns: repeat(2, ${sp / 2}px); grid-auto-rows: ${sp / 2}px; width: ${sp}px; height: ${sp}px; }\n  .hst-mini { width: ${sp / 2}px; height: ${sp / 2}px; }\n}`), 'the short tiles');
   assert.equal(st - 2 * 2, sp, 'the short picture fills its frame too');
   assert.ok(C.includes(`@media (max-width: 640px), ${STAT_SHORT_QUERY} { .hud-stat .hst-name { display: none; } }`), 'the names go on a phone and a short screen');
-  assert.match(rule(C, '.hud-stat'), new RegExp(`gap: ${STAT_GAP}px ${STAT_METRICS.full.colGap}px;`), 'the full column gap the module counts');
+  assert.match(rule(C, '.hst-mini'), new RegExp(`width: ${STAT_PIC / 2}px; height: ${STAT_PIC / 2}px;`), 'four pictures fill the box\'s own');
   // beside the diamond, stepped aside, the fold
-  assert.equal(rule(C, '.hud-stat.stat-side'), '.hud-stat.stat-side { position: absolute; left: 100%; top: 0; margin: 0 0 0 8px; }');   // PIN MOVED (HUD-CLASS)
+  assert.equal(rule(C, '.hud-stat.stat-side'), '.hud-stat.stat-side { position: absolute; left: 100%; top: 0; margin: 0 0 0 8px; align-items: flex-start; }');
   assert.equal(rule(C, '.hud-stat.stat-noroom'), '.hud-stat.stat-noroom { display: none; }');   // PIN MOVED (HUD-CLASS)
   assert.match(C, /\n\.hst-cell\.more \.hst-foot \{ position: static; transform: none;/);
   assert.match(C, /\n@media \(max-width: 640px\), \(max-height: 500px\) \{ \.hud-stat \.hst-name \{ display: none; \} \}/);

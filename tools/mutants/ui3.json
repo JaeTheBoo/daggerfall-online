@@ -128,7 +128,7 @@
   {
     "name": "UI3-beside-with-a-band-above",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  const side = beside > above && above < Math.min(2, n);",
+    "old": "  const side = beside > above && above < Math.min(2, longest);",
     "new": "  const side = beside > above;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
@@ -137,7 +137,7 @@
   {
     "name": "UI3-a-strip-of-one-row-kept",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  const side = beside > above && above < Math.min(2, n);",
+    "old": "  const side = beside > above && above < Math.min(2, longest);",
     "new": "  const side = beside > 0 && above === 0;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
@@ -146,8 +146,8 @@
   {
     "name": "UI3-over-what-stands-there-rather-than-aside",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  if (!above && !beside) return { side: false, rows: 1, columns: 1, tight: true, none: true };\n  const side = beside > above && above < Math.min(2, n);",
-    "new": "  const side = beside > above && above < Math.min(2, n);",
+    "old": "  if (!above && !beside) return { side: false, rows: 1, columns: 1, tight: true, none: true };\n  const side = beside > above && above < Math.min(2, longest);",
+    "new": "  const side = beside > above && above < Math.min(2, longest);",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "UI3-names-in-a-wall-of-columns",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  const tight = side || rows < STAT_TIGHT_ROWS || cols > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);",
-    "new": "  const tight = side || rows < STAT_TIGHT_ROWS || (Number.isFinite(width) && named > width);",
+    "old": "    side || rows < STAT_TIGHT_ROWS || wanted > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);",
+    "new": "    side || rows < STAT_TIGHT_ROWS || (Number.isFinite(width) && named > width);",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "UI3-the-middle-crossed",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  const columns = Number.isFinite(width) ? statColumns(width, metrics) : Math.ceil(n / rows);",
-    "new": "  const columns = Math.ceil(n / rows);",
+    "old": "  const columns = Number.isFinite(width) ? statColumns(width - between, metrics) : wanted;",
+    "new": "  const columns = wanted;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]
@@ -266,8 +266,8 @@
   {
     "name": "UI3-nothing-folded",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "  const tiles = statOverflow(all, { rows, columns });",
-    "new": "  const tiles = all;",
+    "old": "  const { beside, harms } = fitLists({ hasBox, ...lists }, { rows, columns });",
+    "new": "  const { beside, harms } = lists;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]
@@ -275,7 +275,7 @@
   {
     "name": "UI3-a-spell-without-its-icon",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "    const fit = spellIconPicture(t.spell, { box, dpr, onReady: () => { last.stat = null; } });",
+    "old": "    const fit = spellIconPicture(tile.spell, { box, dpr, onReady: () => { last.stat = null; } });",
     "new": "    const fit = null;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
@@ -458,8 +458,8 @@
   {
     "name": "AUDIT-UI-C2-the-named-columns-across-the-middle",
     "file": "src/ui/hud/hudStatus.js",
-    "old": "  const tight = side || rows < STAT_TIGHT_ROWS || cols > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);",
-    "new": "  const tight = side || rows < STAT_TIGHT_ROWS || cols > STAT_WIDE_COLUMNS;",
+    "old": "    side || rows < STAT_TIGHT_ROWS || wanted > STAT_WIDE_COLUMNS || (Number.isFinite(width) && named > width);",
+    "new": "    side || rows < STAT_TIGHT_ROWS || wanted > STAT_WIDE_COLUMNS;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]
@@ -512,8 +512,8 @@
   {
     "name": "AUDIT-UI-C-the-ratio-out-of-the-widget-s-key",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": ".join('|')}#${dpr}#${metrics.pic}`;",
-    "new": ".join('|')}#${last.scale ?? 1}#${metrics.pic}`;",
+    "old": "#${JSON.stringify(place)}#${dpr}#${metrics.pic}`;",
+    "new": "#${JSON.stringify(place)}#${last.scale ?? 1}#${metrics.pic}`;",
     "tests": [
       "test/ui/enhanced/ui3_status.test.js"
     ]

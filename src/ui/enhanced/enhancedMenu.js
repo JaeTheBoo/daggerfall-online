@@ -247,6 +247,7 @@ import { closeDropDown, isDropDownOpen } from '../dropDown.js';
 import { fontNameRow } from '../fontNameRow.js';
 import { COMBAT_NUMBERS_OPTION, combatNumbersPanel, combatNumbersRow, isCombatNumbersOpen } from '../combatNumbers/numberSettings.js';
 import { numberStyleChanged, resetNumberStyle } from '../combatNumbers/numberStyles.js';
+import { BUFFS_BOX_OPTION, buffsBoxRow, isBuffsBoxOn, setBuffsBoxOn } from './buffsBoxSetting.js';
 import { TEXT_FONTS, textFont, textFontSystem, setTextFont, setTextFontSystem } from '../textFont.js';   // TEXT-FONT: the words' face
 import { GRIMOIRE_PAGES, GRIMOIRE_BACKDROPS, GRIMOIRE_VITALS, GRIMOIRE_SPELLBOOKS, GRIMOIRE_DIALS, grimoirePages, grimoireBackdrop, grimoireVitals, grimoireSpellbook, grimoireDial, setGrimoirePages, setGrimoireBackdrop, setGrimoireVitals, setGrimoireSpellbook, setGrimoireDial } from '../grimoireDress.js';   // GRIM1: Daggerfall Online Grimoire's own rows; GRIM3: and its spellbook
 import { UI_PACKS, packUrl } from '../../systems/uiPack.js';   // OVH2: a pack's own picture on its card
@@ -1968,6 +1969,8 @@ export function portPool({ pause = false } = {}) {
 
 /** The Combat numbers row on the settings map. Its choices are on a shelf of their own, not in a pref. */
 const COMBAT_NUMBERS_ITEM = `port:${COMBAT_NUMBERS_OPTION}`;
+/** The Buffs box row, whose choice is on a shelf of its own too. */
+const BUFFS_BOX_ITEM = `port:${BUFFS_BOX_OPTION}`;
 
 /** ORG2: a Features row's value as its control reads it - the lane's own read, or the pref. */
 function featureValue(id) {
@@ -1994,6 +1997,7 @@ export function itemChanged(item, pool) {   // AUDIT MEM-AUDIT G1: exported for 
     return (resolveControl(f)?.parts ?? []).some((pt) => Object.hasOwn(PREF_DEFAULTS, pt.key) && onlineForcedPref(pt.key) === undefined && String(getPref(pt.key)) !== String(PREF_DEFAULTS[pt.key]));
   }
   if (item === COMBAT_NUMBERS_ITEM) return !!pool?.has(COMBAT_NUMBERS_OPTION) && numberStyleChanged();   // no row on the classic skin, nothing to count
+  if (item === BUFFS_BOX_ITEM) return !!pool?.has(BUFFS_BOX_OPTION) && !isBuffsBoxOn();
   if (item.startsWith('port:')) {
     const pref = pool?.get(item.slice(5))?.dataset?.pref;
     return !!pref && Object.hasOwn(PREF_DEFAULTS, pref) && onlineForcedPref(pref) === undefined && String(getPref(pref)) !== String(PREF_DEFAULTS[pref]);
@@ -2243,6 +2247,7 @@ export function restoreTabDefaults(tab) {
   saveSettings(); _eff = null;   // AUDIT F7: the store changed
   featuresDefaults(items.filter((i) => i.startsWith('feat:')).map((i) => FEATURES.find((f) => f.id === i.slice(5))).filter(Boolean), { spendKeep: false });
   if (items.includes(COMBAT_NUMBERS_ITEM)) resetNumberStyle();
+  if (items.includes(BUFFS_BOX_ITEM)) setBuffsBoxOn(true);
   const pool = portPool();
   for (const item of items) {
     const pref = item.startsWith('port:') ? pool.get(item.slice(5))?.dataset?.pref : null;
@@ -3210,7 +3215,7 @@ function portRowsInterface({ pause = false } = {}) {
     t('menu.shop.hideNote', 'Take the shop off the pause screen. Your Aurum and your items stay on your account.')));   // SHOP-HIDE
   out.push(prefRow('standingAll', 'Every faction\'s standing',
     'Show your reputation with every guild, temple, knightly order, kingdom, coven, vampire clan and Daedric Prince on the character sheet\'s Standing page, including ones you don\'t belong to.'));   // EVERY-STANDING
-  if (isEnhanced()) out.push(...hudLayoutRows(), combatNumbersRow(render));   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
+  if (isEnhanced()) out.push(...hudLayoutRows(), buffsBoxRow(render), combatNumbersRow(render));   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
   // FOEBAR1: the target bar's face is a two-way choice, not a switch - the
   // stick-position row's shape: a row whose button names the OTHER option.
   {
