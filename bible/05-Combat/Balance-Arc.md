@@ -66,14 +66,14 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
   at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
-  Dagon's Breach and the Elite Breach strike for a share of health, and armour takes half its usual cut off their plain
-  blows (`World-Bosses.md`, Armour against his blows).
+  Dagon's Breach, the Elite Breach and the Sky Ketch strike for a share of health, and armour takes half its usual cut
+  off their plain blows (`World-Bosses.md`, Armour against his blows).
 - **The screen says what armour stopped** (`showArmourStopped`, `src/ui/hitNumbers.js`). When a foe's blow lands on the
   player, the enhanced HUD shows under the reticle how many points of it the armour stopped, at the foe's own scale. The
   number takes in the armour, its points, a shield's block and the body's natural resistance (`beforeArmourTimes`,
   `src/combat/hitBeforeArmour.js`). Blows within `ARMOUR_JOIN_MS` are one sum. A blow the game server rolled carries
-  its share (`ar`, `Server-Combat.md`), and a breach boss's plain blow says its own cut. A spell meets no armour and
-  says nothing. The classic HUD shows no numbers.
+  its share (`ar`, `Server-Combat.md`), and a plain blow of a breach boss or the Sky Ketch says its own cut. A spell
+  meets no armour and says nothing. The classic HUD shows no numbers.
 - **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). Every strike that lands heals at once. A
   weapon's leech, a Vampiric Effect that strikes and the Berserker's leech together give back at most 5% of the player's
   maximum health a strike, at least a point. Each foe a swing hits is a strike of its own, and no time stands between

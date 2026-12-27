@@ -68,6 +68,7 @@ import { egBlowOf, egFloorWindup, egInShape, shDisc, shLaneAt, shCone, shRing, s
 import { bossSeam } from '../bossSeam.js';
 import { posAt, posAfter } from '../bossRef.js';
 import { deepIn, BODY_AFTER_MS } from '../bossBody.js';
+import { shareCounted } from './ketchJudge.js';
 
 // ── the numbers ────────────────────────────────────────────────────────
 /** A fighter's share: KW_TTK_S seconds of its reference damage x KW_SHARE_X. */
@@ -859,10 +860,10 @@ export function wardenStateOf(f) {
 
 /**
  * THE WARDEN'S BLOWS JUDGED ON THE RELAY'S TRAILS (net/bossRef.js's law): each plain blow of its own (`el` none, never a
- * jumped wave) at its landing - a body deep in its stamps (net/eliteGates/egShape.js egInBlow) where it stood before and
- * after - and each clock's over the whole bridge; the song only when it was sung - its forks standing at its landing (`sg`,
- * stamped by stepWarden, which the relay beats AFTER this judge: AUDIT KETCH L1-3, the song was never counted while the
- * judge looked for forks the step had already cleared) or still standing now. `[{sub, share}]`.
+ * jumped wave) at its landing, less what armour could take (ketchJudge.js shareCounted) - a body deep in its stamps
+ * (egShape.js egInBlow) where it stood before and after - and each clock's over the whole bridge; the song only when it
+ * was sung - its forks standing at its landing (`sg`, stamped by stepWarden, which the relay beats AFTER this judge, so
+ * the step has already cleared the forks it would look for) or still standing now. `[{sub, share}]`.
  * @param {any} f @param {Array<{sub: string, x: number, z: number, dead: boolean, tr?: number[][]}>} bodies the deck's frame
  * @param {number} now
  */
@@ -886,7 +887,7 @@ export function judgeWarden(f, bodies, now) {
       if (
         allBridge ? test(p0[0], p0[1]) && test(p1[0], p1[1]) : deepIn(test, p0[0], p0[1]) && deepIn(test, p1[0], p1[1])
       )
-        out.push({ sub: b.sub, share });
+        out.push({ sub: b.sub, share: shareCounted(a, share) });
     }
   }
   return out;
