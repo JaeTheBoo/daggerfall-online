@@ -33,8 +33,8 @@
 // The flags come from the entity's effects (systems/effects.js -
 // DaggerfallEntity.IsInvisible / IsBlending / IsAShade); when two are
 // up the stronger concealment wins, invisible over blending over shade.
-// The player's own concealment keeps no visual: DFU draws none in first
-// person and neither does the port.
+// The player's own concealment is systems/ownVeil.js's: see-through on
+// their own screen, a departure from DFU's first person, which draws none.
 //
 // THE SWITCH. `enhancedCombatVisuals` in systems/uiPrefs.js (the
 // Enhanced menu's row, on by default like the other enhanced visuals),
@@ -47,7 +47,7 @@
 
 import { isEnhanced } from './uiSkin.js';
 import { getPref } from './uiPrefs.js';
-import { concealmentFlags, isMagicallyConcealed } from './effects.js';
+import { concealFlagsOfBits, concealmentFlags, isMagicallyConcealed } from './effects.js';
 import {
   BLEND_ALPHA,
   BLEND_SHIMMER,
@@ -56,6 +56,7 @@ import {
   SHADE_DARK,
   REVEAL_SECONDS,
   REVEAL_ALPHA,
+  seeThroughLook,
 } from './concealDraw.js'; // ECV1: the numbers, in a leaf the renderer can reach
 import { pageParam } from './pageQuery.js'; // PERF-URL: the page's query, parsed once a search
 import { crowdKinHidden } from '../net/gate/gateCrowd.js'; // RPT1026-EVENTS CROWD-KIN: a player the crowd's count leaves undrawn, their own foes with them
@@ -156,30 +157,23 @@ export function foePhase(foe) {
 }
 
 /**
- * INVIS-LOOK (2026-09-27, Mac: "Give invisibility the same invisibility
- * we give enemies in enhanced AI. That transparent look"). ANOTHER
- * PLAYER, CONCEALED. INVIS-NET put a player's concealment on the pose
- * (`cv`: 1 invisible, 2 blending, 4 a shade) and drew a concealed peer
- * as the A5 law draws a concealed foe - not at all. On this lane a peer
- * is drawn as this lane draws a concealed foe: Chameleon's translucent
- * shimmer and ripple, a shade's dark silhouette. THE ONE DEPARTURE IS
- * INVISIBILITY, asked for: a foe's is not drawn (the Orc Shaman's spell
- * stays stronger than the imp's), a player's takes the shimmer - the
- * transparent look - so invisible over blending over shade still holds,
- * with the invisible drawn as the blend. No hit reveal: a blow on a peer
- * lands on their own screen. Off (the classic skin, the pref, the kill
- * switch) it is INVIS-NET's law - not drawn.
- *
+ * How another player is drawn under a concealment (the pose's `cv`: 1 invisible, 2 blending, 4 a shade).
+ * A stranger takes a concealed foe's look, except that invisibility takes the shimmer too; with the switch off they
+ * are not drawn. There is no hit reveal, as a blow on a peer lands on their own screen. A member of my party is drawn
+ * on every lane in the look they have on their own screen.
  * @param {number} bits the shown pose's `cv`
  * @param {boolean} on combatVisualsOn(), read once a frame
  * @param {number} t the host's seconds
  * @param {string} id the peer's id - its phase, so two peers do not shimmer in step
+ * @param {boolean} [mate] whether the peer is in my party
  * @returns {{kind: 'plain'} | {kind: 'hidden'} | {kind: 'conceal', visual: object}}
  */
-export function peerDraw(bits, on, t, id) {
+export function peerDraw(bits, on, t, id, mate = false) {
   const b = bits & 7;
   if (!b) return PLAIN;
-  if (!on || b === 7) return HIDDEN; // STAFF-PILOT (systems/staffBossPilot.js PILOT_CONCEAL): all three at once - a staff member inside its event's boss, drawn nowhere
+  if (b === 7) return HIDDEN; // STAFF-PILOT (systems/staffBossPilot.js PILOT_CONCEAL): all three at once - a staff member inside its event's boss, drawn nowhere
+  if (mate) return { kind: 'conceal', visual: seeThroughLook(concealFlagsOfBits(b)) };
+  if (!on) return HIDDEN;
   return {
     kind: 'conceal',
     visual: concealVisual({ blending: (b & 3) !== 0, shade: (b & 4) !== 0 }, { t, phase: peerPhase(id) }),

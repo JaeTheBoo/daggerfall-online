@@ -43,7 +43,7 @@ import { horseRigFor, HORSE_SEAT } from '../world/horseRig.js'; // COATS3D: the 
 import { gaitShare } from '../world/horseModel.js';
 import { SEAT_PELVIS_HEIGHT } from './seatPose.js';
 import { RIDE_EYE_HEIGHT } from './motor.js'; // AUDIT COATS3D A8: the saddle's eye, the horse's ground under it
-import { ghostSelfVeil } from '../systems/toybox/toyboxGhost.js';
+import { ownVeil } from '../systems/ownVeil.js';
 
 /**
  * EOTB4: is Eye Of The Beholder the lane this frame?
@@ -832,9 +832,27 @@ export function mwViewHides() {
   return benchSeated ? { ...hides, horse: true } : hides; // WAGONS3: on the bench the team is in the world, not on the screen
 }
 
-/** The third-person body composite, after the host's world draw. A
+/** The frame of a see-through body, kept from `mwViewDrawBody` for `mwViewDrawVeiledBody`; null while my body is solid.
+ *  @type {{ canvas: any, frame: any } | null} */
+let veiledBody = null;
+
+/** My own body, where the host draws the bodies: before its opaque world. A see-through one is only kept here. It writes
+ *  no depth, so the ground and the walls drawn after it would paint over it. Answers whether it drew. */
+export function mwViewDrawBody(canvas, frame) {
+  veiledBody = ownVeil() ? { canvas, frame } : null;
+  return veiledBody ? false : drawOwnBody(canvas, frame);
+}
+/** My own see-through body, where the host draws the concealed: after its opaque world. A solid one is already drawn, and
+ *  a second call in one frame draws nothing. Answers whether it drew. */
+export function mwViewDrawVeiledBody() {
+  const kept = veiledBody;
+  veiledBody = null;
+  return kept ? drawOwnBody(kept.canvas, kept.frame) : false;
+}
+
+/** The third-person body composite. A
  *  no-op in first person or when the body cannot draw. */
-export function mwViewDrawBody(canvas, { proj, view, eye, feet, yaw, viewYaw = yaw, face = null }) {
+function drawOwnBody(canvas, { proj, view, eye, feet, yaw, viewYaw = yaw, face = null }) {
   // EOTB4: the sprite lane draws its own body. `eotbLane()` already
   // requires `eotbBodyReady()`, so this arm cannot be reached with
   // nothing to draw - the gate and the draw are the same question
@@ -873,7 +891,7 @@ export function mwViewDrawBody(canvas, { proj, view, eye, feet, yaw, viewYaw = y
     grow: face?.grow > 1 ? face.grow : 1,
     up: face?.up ?? null,
     horse,
-    conceal: ghostSelfVeil(), // the toybox's ghost: my own body see-through
+    conceal: ownVeil(), // concealed, or the toybox's ghost: my own body see-through
   });
 }
 

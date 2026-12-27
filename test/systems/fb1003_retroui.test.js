@@ -105,7 +105,7 @@ test('RETRO-UI the viewmodel and the horse: a right-aligned weapon\'s edge is th
   });
   const rig = src('combat/weapon/weaponRig.js');
   assert.match(rig, /const cv = \(\) => uiCanvas\(typeof canvas === 'function' \? canvas\(\) : canvas\);/);
-  assert.match(rig, /return onUiScreen\(renderer, cv\(\), \(\) => drawInner\(\{ paralyzed \}\)\);/);
+  assert.match(rig, /return onUiScreen\(renderer, cv\(\), \(\) => drawFaded\(\{ paralyzed \}\)\);/);
   assert.match(rig, /const \[rx, ry\] = fromUiPoint\(canvas, rect\.x, rect\.y\), real = canvas\.canvas \?\? canvas;/);
   assert.match(rig, /const drawn = \{ rect: \{ \.\.\.rect, x: rx, y: ry \}, canvasW: real\.width, canvasH: real\.height,/, 'the muzzle on the real canvas');
   // what that buys, through the real muzzleRay: a muzzle at the picture's middle column, measured on the real canvas,

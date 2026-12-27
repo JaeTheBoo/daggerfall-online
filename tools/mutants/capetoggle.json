@@ -110,8 +110,8 @@
   {
     "name": "CAPE-my-aura-dropped-while-hidden",
     "file": "src/scenes/auraHost.js",
-    "old": "if (mine && spawned) {",
-    "new": "if (mine && spawned && getPref('capeShown') !== false) {",
+    "old": "if (mine && worn) {",
+    "new": "if (mine && worn && getPref('capeShown') !== false) {",
     "tests": [
       "test/ui/capetoggle.test.js"
     ]

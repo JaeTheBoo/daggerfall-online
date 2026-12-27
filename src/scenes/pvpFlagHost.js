@@ -313,12 +313,13 @@ export function createPvpFlagHost(
         return { ...shown, ...(party ? {} : { skull: k }), ...(bar ? { bar } : {}), ...(near ? { near } : {}) }; // PVP-HUD: my party, green with its bar, no skull
       },
     /** PVP-BAR: a concealed peer in a PvP fight (its skull gold) is
-     *  drawn faint, never nowhere - `look` is combatVisuals.js peerDraw's answer for its pose's `cv`. */
-    look: (id, bits, look) => {
+     *  drawn faint, never nowhere - `look` is combatVisuals.js peerDraw's answer for its pose's `cv`. One of my own
+     *  party (`mate`) keeps the look it has out of a fight. */
+    look: (id, bits, look, mate = false) => {
       const k = skullOf(id);
       if (look?.kind === 'plain' || (bits & 7) === 7 || !k) return look; // 7: a staff member inside its event's boss
       veiled.set(id, now()); // PVP-SEEN (the owner: "concealded or incvis still have a health bar"): nameless, its skull and bar kept
-      if (k === 'gold' || k === 'red') return { kind: 'conceal', visual: PVP_FIGHT_VEIL };
+      if (!mate && (k === 'gold' || k === 'red')) return { kind: 'conceal', visual: PVP_FIGHT_VEIL };
       return look.kind === 'conceal' ? { kind: 'conceal', visual: { ...look.visual, named: true } } : look;
     },
     /** PVP-SEEN: an invisible flagged player keeps its tag (net/remotePlayers.js sync's `hidden` answers 'bar'). */

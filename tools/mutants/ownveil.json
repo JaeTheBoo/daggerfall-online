@@ -1,0 +1,146 @@
+[
+  {
+    "name": "OWN-VEIL-shade-before-invisible",
+    "file": "src/systems/concealDraw.js",
+    "old": "  if (flags?.invisible) return SEE_THROUGH.invisible;\n  if (flags?.shade) return SEE_THROUGH.shade;\n",
+    "new": "  if (flags?.shade) return SEE_THROUGH.shade;\n  if (flags?.invisible) return SEE_THROUGH.invisible;\n",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-my-concealment-unread",
+    "file": "src/systems/ownVeil.js",
+    "old": "seeThroughLook(readConcealment()) ?? ghostSelfVeil()",
+    "new": "ghostSelfVeil()",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-ghost-dropped",
+    "file": "src/systems/ownVeil.js",
+    "old": "seeThroughLook(readConcealment()) ?? ghostSelfVeil()",
+    "new": "seeThroughLook(readConcealment())",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-body-drawn-before-the-world",
+    "file": "src/player/mwView.js",
+    "old": "  veiledBody = ownVeil() ? { canvas, frame } : null;",
+    "new": "  veiledBody = null;",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-late-draw-repeats",
+    "file": "src/player/mwView.js",
+    "old": "  const kept = veiledBody;\n  veiledBody = null;\n",
+    "new": "  const kept = veiledBody;\n",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-morrowind-body-solid",
+    "file": "src/player/mwView.js",
+    "old": "    conceal: ownVeil(), // concealed, or the toybox's ghost: my own body see-through\n",
+    "new": "    conceal: null,\n",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-party-sees-a-stranger",
+    "file": "src/systems/combatVisuals.js",
+    "old": "  if (mate) return { kind: 'conceal', visual: seeThroughLook(concealFlagsOfBits(b)) };\n",
+    "new": "",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-party-sees-a-boss-pilot",
+    "file": "src/systems/combatVisuals.js",
+    "old": "  if (b === 7) return HIDDEN; // STAFF-PILOT (systems/staffBossPilot.js PILOT_CONCEAL): all three at once - a staff member inside its event's boss, drawn nowhere\n",
+    "new": "  if (b === 7 && !mate) return HIDDEN;\n",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-a-fight-veils-a-mate",
+    "file": "src/scenes/pvpFlagHost.js",
+    "old": "if (!mate && (k === 'gold' || k === 'red'))",
+    "new": "if (k === 'gold' || k === 'red')",
+    "tests": [
+      "test/net/pvpbar.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-my-aura-worn-while-concealed",
+    "file": "src/scenes/auraHost.js",
+    "old": "const worn = deps.spawned() && !ownVeil()",
+    "new": "const worn = deps.spawned()",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-hands-solid",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "    renderer.setScreenAlpha(alpha);\n",
+    "new": "",
+    "tests": [
+      "test/combat/twohands.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-fade-left-on",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "try { return drawInner(o); } finally { renderer.setScreenAlpha(1); }",
+    "new": "return drawInner(o);",
+    "tests": [
+      "test/combat/twohands.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-map-faded",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "const alpha = fpArm.holdingPaper?.() ? 1 : ownHandsAlpha();",
+    "new": "const alpha = ownHandsAlpha();",
+    "tests": [
+      "test/combat/twohands.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-faded-quad-unblended",
+    "file": "src/render/renderer.js",
+    "old": "const blend = fade < 1 || screenQuadBlends(tex, color, opts, alphaArt);",
+    "new": "const blend = screenQuadBlends(tex, color, opts, alphaArt);",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-a-faded-weapon-glows",
+    "file": "src/render/renderer.js",
+    "old": "|| !glow.win || (this._screenAlpha ?? 1) < 1) return;",
+    "new": "|| !glow.win) return;",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  },
+  {
+    "name": "OWN-VEIL-the-street-names-no-mate",
+    "file": "src/scenes/world.js",
+    "old": "peerDraw(cv, veilOn, _veilT, d.id, mate), mate);",
+    "new": "peerDraw(cv, veilOn, _veilT, d.id), mate);",
+    "tests": [
+      "test/player/ownveil.test.js"
+    ]
+  }
+]

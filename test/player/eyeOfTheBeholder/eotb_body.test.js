@@ -470,11 +470,11 @@ test('EOTB-IL: UpdateMaterial - invisible white at 0.4, a shade BLACK at 0.6, bl
   ticks(b, 2, still());
   assert.equal(b.state().material, null);
   ticks(b, 1, still({ concealment: { invisible: true, blending: true, shade: true } }));
-  assert.deepEqual(b.state().material, { mode: 3, alpha: 0.4 }, 'invisible first');
+  assert.deepEqual(b.state().material, { mode: 3, alpha: 0.4, t: 0, phase: 0 }, 'invisible first');
   ticks(b, 1, still({ concealment: { blending: true, shade: true } }));
-  assert.deepEqual(b.state().material, { mode: 4, alpha: 0.6 }, 'then the shade - the black mode');
+  assert.deepEqual(b.state().material, { mode: 4, alpha: 0.6, t: 0, phase: 0 }, 'then the shade - the black mode');
   ticks(b, 1, still({ concealment: { blending: true } }));
-  assert.deepEqual(b.state().material, { mode: 3, alpha: 0.8 }, 'then blending');
+  assert.deepEqual(b.state().material, { mode: 3, alpha: 0.8, t: 0, phase: 0 }, 'then blending');
   // the renderer draws mode 4 as black
   const rs = readFileSync(join(root, 'src/render/renderer.js'), 'utf8');
   assert.match(rs, /if \(uConceal\.x == 4\.0\) lit = vec3\(0\.0\);/);

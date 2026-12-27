@@ -79,7 +79,7 @@ test('BLACK-ARMS, driven: an RGB triple through drawScreenQuad uploads a FINITE 
 
 test('BLACK-ARMS by source: the rig hands the triple through as it is (the fix is at the one seam every classic sprite ends in, not at four callers), the renderer defaults the fourth, and the browser probe draws the TRIPLE and reads the alpha back', () => {
   const rr = rd('src/render/renderer.js');
-  assert.match(rr, /const a = color\[3\] \?\? 1;\s*if \(q\.r !== color\[0\] \|\| q\.g !== color\[1\] \|\| q\.b !== color\[2\] \|\| q\.a !== a\) \{\s*gl\.uniform4f\(this\._screenQuad\.color, color\[0\], color\[1\], color\[2\], a\);\s*q\.r = color\[0\]; q\.g = color\[1\]; q\.b = color\[2\]; q\.a = a;/);
+  assert.match(rr, /const a = \(color\[3\] \?\? 1\) \* fade;\s*if \(q\.r !== color\[0\] \|\| q\.g !== color\[1\] \|\| q\.b !== color\[2\] \|\| q\.a !== a\) \{\s*gl\.uniform4f\(this\._screenQuad\.color, color\[0\], color\[1\], color\[2\], a\);\s*q\.r = color\[0\]; q\.g = color\[1\]; q\.b = color\[2\]; q\.a = a;/);
   assert.match(rr, /return \(!tex && \(color\[3\] \?\? 1\) < 1\) \|\| Boolean\(tex && \(opts\.blend \|\| alphaArt\)\);/, 'OVH2: a texture uploaded as alpha art blends too - the solid arm is unchanged');
   assert.match(rd('src/combat/weapon/weaponRig.js'), /const fpTint = fpLightingOn\(\) \? \(renderer\?\.flatLightAt\?\.\(\) \?\? null\) : null;/, 'the triple, unchanged - MAC-I\'s own shape');
   assert.match(rr, /for \(let i = 0; i < 3; i\+\+\) out\[i\] = Math\.max\(floor, Math\.min\(1, out\[i\]\)\);\s*return out;/, 'flatLightAt answers THREE');

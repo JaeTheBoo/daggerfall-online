@@ -272,8 +272,8 @@
   {
     "name": "WINDOW-ONLINE-early-return-by-the-window",
     "file": "src/scenes/worldModes.js",
-    "old": "      if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);",
-    "new": "      if (dungeonCtx.uiOverlayActive) { dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);",
+    "old": "      if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { mwViewDrawVeiledBody(); dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);",
+    "new": "      if (dungeonCtx.uiOverlayActive) { mwViewDrawVeiledBody(); dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);",
     "tests": [
       "test/scenes/rpt1026_fights_window.test.js"
     ],

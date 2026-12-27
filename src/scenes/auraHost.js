@@ -16,6 +16,7 @@ import { compiledPass } from '../render/glProgram.js';
 import { peerBodyYaw } from '../net/peer/peerClimb.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 import { mwViewBodyBones, mwViewSpriteFigure, mwViewSpriteFacing } from '../player/mwView.js';
+import { ownVeil } from '../systems/ownVeil.js';
 import { ownAura, ownArmory, ownEffects } from '../systems/ownGlyphs.js';
 import { bindPeerEffects } from '../net/peer/peerEffects.js';   // STOREFRONT: each peer's worn effects, for a face that holds only its id
 import { getPref } from '../systems/uiPrefs.js';
@@ -167,19 +168,19 @@ export function createAuraHost(deps) {
       // said again, so the room sees it now. ARMORY: and the kit the same
       const mine = ownAura(), kit = ownArmory(), fx = ownEffects();
       if ((auraHeard !== undefined && mine !== auraHeard) || (armoryHeard !== undefined && kit !== armoryHeard) || (effectsHeard !== undefined && fx !== effectsHeard)) { if (online.rehello?.()) { auraHeard = mine; armoryHeard = kit; effectsHeard = fx; } }
-      const spawned = deps.spawned(), faced = mwViewSpriteFacing();
+      const worn = deps.spawned() && !ownVeil(), faced = mwViewSpriteFacing();   // mine too go while I am concealed, as a peer's do below
       const lift = deps.selfLift?.() || 0;   // AURA-ON-DRAGON: on my dragon, worn where its rider sits
       selfLiftNow = lift;
       // CAPE-TOGGLE (2026-10-30): hiding the cape hides the cloak alone,
       // never the aura - mine here, and (the look's `hc`) a peer's below
-      if (mine && spawned) {
+      if (mine && worn) {
         const f = player.feetAt(); f[1] += lift;
         if (self.aura !== mine) self.since = t;
         self.at[0] = f[0]; self.at[1] = f[1]; self.at[2] = f[2]; self.aura = mine; self.yaw = faced?.yaw ?? player.bodyYawFor(deps.camYaw()); auraBeastStep(self, deps.beast(), t);   // SHADOW-CLOAK: the body's own facing, as its third person is drawn (SPRITE-FACE: a sprite's, as its picture faces); turned beast, the cloak torn
         self.kindle = Math.min(1, (t - self.since) / AURA_KINDLE_S); /** @type {any} */ (self).mounted = !!player.riding || ridingDragon() || lift > 0;   // SHADOW-CLOAK: a rider's cape folded away; AURA-ON-DRAGON: a dragon's rider is one, an Admin's /dragon too
         auraList.push(self);
       } else self.aura = null;
-      if (kit && spawned) {
+      if (kit && worn) {
         const f = player.bodyFeetAt?.() ?? player.feetAt(); f[1] += lift;
         if (selfKit.kit !== kit) selfKit.since = t;
         selfKit.at[0] = f[0]; selfKit.at[1] = f[1]; selfKit.at[2] = f[2]; selfKit.kit = kit; selfKit.yaw = faced?.yaw ?? player.bodyYawFor(deps.camYaw());

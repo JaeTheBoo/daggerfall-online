@@ -1335,7 +1335,7 @@
   "src/systems/classQuestions.js": 7,
   "src/systems/clothingStanding.js": 30,
   "src/systems/cloudSaves.js": 100,
-  "src/systems/combatVisuals.js": 58,
+  "src/systems/combatVisuals.js": 49,
   "src/systems/comeSailAway/comeSailAway.js": 176,
   "src/systems/comeSailAway/comeSailAwayBoat.js": 50,
   "src/systems/comeSailAway/comeSailAwayItems.js": 13,

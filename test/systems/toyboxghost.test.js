@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ghostOn, setGhost, ghostAlpha, setGhostSend, ghostSelfVeil, ghostPeerVeil, GHOST_PEER_ALPHA } from '../../src/systems/toybox/toyboxGhost.js';
+import { ghostOn, setGhost, setGhostSend, ghostSelfVeil, ghostPeerVeil, GHOST_PEER_ALPHA } from '../../src/systems/toybox/toyboxGhost.js';
 import { GHOST_SELF_ALPHA, GHOST_RELAY_MIN, relaySupportsGhost } from '../../src/systems/toybox/toyboxLaw.js';
 import { CONCEAL_MODE } from '../../src/systems/combatVisuals.js';
+import { ownHandsAlpha } from '../../src/systems/ownVeil.js';
 import { OnlineSession } from '../../src/net/online.js';
 import { fakeSocketClass } from '../fakeSocket.mjs';
 
@@ -14,10 +15,10 @@ test('ghost (client): off by default; on, my own look is see-through and the sen
   setGhostSend(null);
   setGhost(false);
   assert.equal(ghostOn(), false);
-  assert.equal(ghostAlpha(), 1);
+  assert.equal(ownHandsAlpha(), 1);
   assert.equal(ghostSelfVeil(), null);
   assert.equal(setGhost(true), true, 'offline: the look alone');
-  assert.equal(ghostAlpha(), GHOST_SELF_ALPHA);
+  assert.equal(ownHandsAlpha(), GHOST_SELF_ALPHA);
   assert.ok(GHOST_SELF_ALPHA > 0 && GHOST_SELF_ALPHA < 1);
   const said = [];
   setGhostSend((on) => said.push(on));

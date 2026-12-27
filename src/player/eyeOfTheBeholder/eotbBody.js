@@ -77,6 +77,7 @@ import { createQuiverArt, loadQuiverArrow, quiverRidesWith, BACK_QUIVER } from '
 import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShield.js';   // BACK-SHIELD: a sheathed layered body's shield on its back
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
+import { seeThroughLook } from '../../systems/concealDraw.js';   // `UpdateMaterial`'s three tints
 
 /** PlayerHeightChanger's controllerStandingHeight, the capsule the
  *  billboard's parent sits at the centre of - the fallback when a
@@ -92,15 +93,6 @@ const FP_HEAD = 0.9;
 export const HORSE_PRELOAD_A_FRAME = 3;
 /** AUDIT FB1022d D4: the worn-armour archives (layeredArmor.js), whose textures are an outfit's */
 const LAYERED_ARCHIVES = new Set(Object.values(LAYERED_ARCHIVE));
-/** [IL] `UpdateMaterial`'s three tints (IL_4f1e, IL_4f5f, IL_4f9f):
- *  invisible white at 0.4, a shade BLACK at 0.6, blending white at 0.8.
- *  The renderer's billboard shader draws them through `uConceal`:
- *  mode 3 is a plain opacity, mode 4 (EOTB-IL) the black. */
-export const MATERIAL = Object.freeze({
-  invisible: Object.freeze({ mode: 3, alpha: 0.4 }),
-  shade: Object.freeze({ mode: 4, alpha: 0.6 }),
-  blending: Object.freeze({ mode: 3, alpha: 0.8 }),
-});
 /** [IL] `PlayFootstep`'s volume factor (IL_58cd-IL_58e1): the third-person
  *  billboard plays its step at TWICE `FootstepVolumeScale`, the
  *  first-person one at once. */
@@ -813,14 +805,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   /** [IL] `UpdateMaterial` (IL_4e7c-IL_5043), in its own order: invisible,
    *  then shade, then blending; else the normal material. Answers the
    *  batch's `conceal` record, or null. */
-  function material() {
-    const f = last.concealment;
-    if (!f) return null;
-    if (f.invisible) return MATERIAL.invisible;
-    if (f.shade) return MATERIAL.shade;
-    if (f.blending) return MATERIAL.blending;
-    return null;
-  }
+  const material = () => seeThroughLook(last.concealment);
 
   // ── the walk loop ─────────────────────────────────────────────────
   /** [IL] `PlayFootstep` (IL_55e8-IL_5943): the gates that answer nothing,

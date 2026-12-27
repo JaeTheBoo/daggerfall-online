@@ -16,7 +16,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createEotbBody, eotbBody, MATERIAL, FOOTSTEP_VOLUME_SCALE } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
+import { createEotbBody, eotbBody, FOOTSTEP_VOLUME_SCALE } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
+import { SEE_THROUGH } from '../../../src/systems/concealDraw.js';
 import { eotbCamera, createEotbCamera, readCameraSettings, AUTO_TOGGLE_MESSAGES } from '../../../src/player/eyeOfTheBeholder/eotbCamera.js';
 import { STRING, frameCount, AUTO_TOGGLE, TABLE_FRAMES } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
 import { getMeleeWeaponAnimTime } from '../../../src/characters/weaponStates.js';
@@ -599,6 +600,6 @@ test('EOTB-FLIP: the body\'s decode is the dropped torch\'s door - decodePng, th
   assert.ok(!/getImageData|new Image\(|OffscreenCanvas/.test(body + rd('src/player/eyeOfTheBeholder/eotbBody.js')), 'no canvas door of its own');
   assert.match(rd('src/player/eyeOfTheBeholder/eotbSprite.js'), /import \{ toColor32, toColor32OrderInPlace \} from '\.\.\/\.\.\/formats\/color32Order\.js';/, 'the converter is the tree\'s (PERF-PEERS5: its in-place twin beside it)');
   assert.match(rd('src/scenes/droppedTorches.js'), /return toColor32\(await decodePng\(new Uint8Array\(await res\.arrayBuffer\(\)\)\)\);/, 'and the torch still takes it too');
-  assert.deepEqual(MATERIAL.shade, { mode: 4, alpha: 0.6 });
+  assert.deepEqual(SEE_THROUGH.shade, { mode: 4, alpha: 0.6, t: 0, phase: 0 });
   assert.equal(TABLE_FRAMES.Death, 2);
 });
