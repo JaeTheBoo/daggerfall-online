@@ -61,8 +61,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   the level it fights at. A hit is a blow, a shot, a spell or one round of a spell; a spell of two harms is one hit. The
   limit comes after the armour and every scale, and before the player's own guards. What answers a blow, such as
   Thorns, still answers all of it. It holds for a dungeon's foes alone (`limitsBlowsAt`,
-  `src/systems/dungeon/dungeonFoeStand.js`): not for a building's, the wilds', the arena's, or those of the levels made
-  for a gate or a breach. The game server holds a seat's count to the same limit.
+  `src/systems/dungeon/dungeonFoeStand.js`): not for a building's, the wilds', the arena's, those of Cyrodiil's elite
+  halls, or those of the levels made for a gate or a breach. The game server holds a seat's count to the same limit.
 - **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up

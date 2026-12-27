@@ -151,10 +151,11 @@ test('a dungeon stands its foes so, but not an ally, nor one whose record names 
   assert.deepEqual(stoodOf({}, { location: { ...CRYPT, building: true } }), plainFoe(Vampire), 'and in a place that is no dungeon nothing is');
 });
 
-test('a dungeon limits its foes\' hits: a building, the arena\'s sand and a level made for a gate do not', () => {
+test('a dungeon limits its foes\' hits: a building, a hall of Cyrodiil, the arena\'s sand and a level made for a gate do not', () => {
   assert.equal(limitsBlowsAt(CRYPT), true);
   assert.equal(limitsBlowsAt({ ...CRYPT, building: true }), false);
   assert.equal(limitsBlowsAt({ field: true, mapTableData: {} }), false);
+  assert.equal(limitsBlowsAt({ ...CRYPT, wildHall: { ring: 4, key: '1,2' } }), false);
   const madeAt = (locationId) => ({ ...CRYPT, dungeon: { recordElement: { header: { locationId } } } });
   assert.equal(limitsBlowsAt(madeAt(1234)), true);
   assert.equal(limitsBlowsAt({ ...madeAt(ARENA_FLOOR_LOCATION_ID), arenaFloor: 'pit' }), false);
