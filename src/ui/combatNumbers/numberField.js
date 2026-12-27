@@ -3,7 +3,7 @@
 // and the settings' preview has another.
 import { egReducedMotion } from '../eliteGates/egAccess.js';
 import { NUMBER_KINDS, TAG_SIZE } from './numberKinds.js';
-import { findPlace } from './numberPlacement.js';
+import { findNumberPlace } from './numberPlacement.js';
 import { dressNumber, numberStyle } from './numberStyles.js';
 
 /** How long a number lives, and how far it rises in that time. Every number's speed is the same, so numbers that start
@@ -83,7 +83,7 @@ export function createNumberField(host, { now = () => performance.now() } = {}) 
         return { left: other.x - other.width / 2, right: other.x + other.width / 2, top, bottom: top + other.height };
       });
       const { width, height } = number;
-      const place = findPlace({ width, height, wanted, spread: kind.spread, bounds, taken });
+      const place = findNumberPlace({ width, height, wanted, spread: kind.spread, bounds, taken });
       if (place) {
         number.x = Math.round(place.x);
         number.top = Math.round(place.y + risen);

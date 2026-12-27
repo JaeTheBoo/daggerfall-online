@@ -41,7 +41,7 @@ export function nearestFreeMiddle(wanted, blocked, least, most) {
  * @param {{ width: number, height: number, wanted: Place, spread: 'up' | 'down', bounds: Box, taken: Box[] }} ask
  * @returns {Place | null} null when there is no room at all
  */
-export function findPlace({ width, height, wanted, spread, bounds, taken }) {
+export function findNumberPlace({ width, height, wanted, spread, bounds, taken }) {
   const half = width / 2;
   const step = spread === 'up' ? -ROW_STEP : ROW_STEP;
   /** @type {Place | null} */
