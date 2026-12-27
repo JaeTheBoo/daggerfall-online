@@ -146,6 +146,8 @@ function lay(seat, bySlot, keep = []) {
   } finally {
     w.laying = false;
   }
+  // and what the set's pieces cast while held, on the seat's magic (seatMagic.js)
+  w.room?.foes?.spells?.magic?.wore(seat, w.clock());
 }
 
 /** What `seat` wears, read off its copy, for the others of its room. Only a record's sheet is a character's. @param {any} seat */

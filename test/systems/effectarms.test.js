@@ -417,7 +417,7 @@ test('X1 REVIEW: the four SetHealth(0) callers all say bypassShield, and each na
     assert.match(src, new RegExp(`import \\{[^}]*\\b(hurtPlayer as ${door}|${door})\\b[^}]*\\} from '\\.\\./characters/playerEntity\\.js'`),
       `${p} imports the shared damage door as ${door}`);
     if (KILLS.has(p)) {
-      assert.match(src, new RegExp(`${door}\\(playerEntity, playerEntity\\.health, \\{ bypassShield: true \\}\\)`),
+      assert.match(src, new RegExp(`landHarmAs\\('drowning', ${door}, playerEntity, playerEntity\\.health, \\{ bypassShield: true \\}\\)`),
         `${p} kills rather than damages, through the 3-argument door it imported`);
     }
     assert.match(src, new RegExp(`if \\(out\\.kind === 'spent'\\) \\{[^\\n]*\\b${door}\\(playerEntity, out\\.damage, \\{ bypassShield: true \\}\\)`),

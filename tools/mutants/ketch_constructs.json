@@ -128,7 +128,7 @@
   {
     "name": "KTC-the-fire-counted",
     "file": "src/net/ketch/ketchJudge.js",
-    "old": "    share = a.el == null && !a.jp ? Math.min(1, Math.max(0, a.p)) : 0;",
+    "old": "    share = a.el == null && !a.jp ? shareCounted(a, Math.min(1, Math.max(0, a.p))) : 0;",
     "new": "    share = !a.jp ? Math.min(1, Math.max(0, a.p)) : 0;",
     "tests": [
       "test/net/ketch/ketch_constructs.test.js"

@@ -262,7 +262,7 @@ function paced(save, id, spellsByIndex, firm = null) {
   }
   if (!entity) return { status: 400, body: UNREAD, k: PACE_KIND, id };
   try {
-    return { status: 200, body: { ok: true, ...recordPace(entity, typeof firm === 'string' ? firm : null) }, k: PACE_KIND, id };
+    return { status: 200, body: { ok: true, ...recordPace(entity, typeof firm === 'string' ? firm : null, spellsByIndex) }, k: PACE_KIND, id };
   } catch (e) {
     return { status: 500, body: FAILED, k: PACE_KIND, id, note: e?.name ?? 'Error' };
   }

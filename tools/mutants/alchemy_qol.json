@@ -2,8 +2,8 @@
   {
     "name": "POTION-CLOCK-world-minute-dropped",
     "file": "src/systems/worldTick.js",
-    "old": "    tickActiveEffects(entity, sinks, rolls, { worldMinute });",
-    "new": "    tickActiveEffects(entity, sinks, rolls);",
+    "old": "    withHarmCause('spell', () => tickActiveEffects(entity, sinks, rolls, { worldMinute }));",
+    "new": "    withHarmCause('spell', () => tickActiveEffects(entity, sinks, rolls));",
     "tests": [
       "test/systems/spell/potion_worldclock.test.js"
     ],

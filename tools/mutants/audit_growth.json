@@ -90,16 +90,6 @@
     "note": "A chosen path is said to work in a refereed duel."
   },
   {
-    "name": "AUDIT-GROWTH-L1-3-beast-for-arcane",
-    "file": "src/ui/growth/specGuide.js",
-    "old": "if (id === 'martial' && entity?.isInBeastForm) return 'beast';",
-    "new": "if (entity?.isInBeastForm) return 'beast';",
-    "tests": [
-      "test/ui/growth/growth1_tab.test.js"
-    ],
-    "note": "An arcane path is said to sleep in beast form; only the martial powers do."
-  },
-  {
     "name": "AUDIT-GROWTH-L1-12-one-read-as-both",
     "file": "src/ui/growth/specGuide.js",
     "old": "return need.length === 1 ? t('growth.spec.why.reachOne'",

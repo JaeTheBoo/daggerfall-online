@@ -145,7 +145,8 @@ export const ARMOUR_JOIN_MS = 600;
 let _armourShown = null;
 
 /** What my armour stopped of a blow on me, `points` of damage, under the reticle: nothing under a point or without the
- *  enhanced HUD. A blow the game server rolled says it from its frame, a breach's from its own landing. */
+ *  enhanced HUD. A blow the game server rolled says it from its frame, a breach's or the Sky Ketch's from its own
+ *  landing. */
 export function showArmourStopped(points, { now = Date.now() } = {}) {
   if (!registered || !(points >= 1)) return null;
   const joins = _armourShown?.node.isConnected && now - _armourShown.at <= ARMOUR_JOIN_MS ? _armourShown : null;

@@ -27,8 +27,8 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
   | Haymaker | bare hands | one heavy blow on the nearest foe in view | 1.8 | +30 | 4 | 9 s |
 
 - **Families** are the skill a piece swings with (`techniqueFamily`). The Thunderlock is a family of its own (Piercing
-  Shot, never a Volley). Arrows take none. Bare hands ride Gauntlets (`GAUNTLETS_TEMPLATE`, 103) worn while unarmed. A
-  werebeast's claws know no technique.
+  Shot, never a Volley). Arrows take none. Bare hands ride Gauntlets (`GAUNTLETS_TEMPLATE`, 103) worn while unarmed, and
+  a werebeast's claws are bare hands: they use the Gauntlets' line, and a held path's Hand-to-Hand signature.
 - **The line** (`AFFIX_KINDS.technique`, `src/systems/loot/lootRarity.js`) is rolled in its own pass, last at every
   loot door, so earlier draws are unchanged. Bands (`TECHNIQUE_BANDS`): Magic 5-15, Rare 15-30, Legendary 30-50.
   Chance a piece (`TECHNIQUE_PER_MILLE`): 120, 300, 450 per mille. Never on a Common, an Aetheric set piece or a Gilded
@@ -62,7 +62,7 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
 - One runner, every host: `src/scenes/exterior.js`, `src/scenes/world.js`, `src/scenes/worldModes.js` and
   `src/scenes/dungeonContext.js` hand the rig a door (motor, arrows, fatigue, facing, effects); none performs a part
   of it itself.
-- Werewolf form keeps no technique (the owner).
+- A werewolf and a wereboar use techniques in beast form (the owner), as bare hands do.
 - In a dungeon whose foes the game server runs, the server judges a Volley and a Piercing Shot by this rule and
   flies their shafts (`Server-Combat.md`, Shots). A Volley's fall is `volleyShafts`, which the runner and the server
   share.

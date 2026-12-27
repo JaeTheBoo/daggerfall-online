@@ -1,0 +1,29 @@
+[
+  {
+    "name": "BEAST-ARTS-the-gauntlets-unread",
+    "file": "src/combat/techniques.js",
+    "old": "  return heldWeapon(pw) ?? entity",
+    "new": "  return pw?.restingWeapon ?? pw?.weapon ?? entity",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-server-refuses-the-path",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const martial = awakeMartialId(sheet);",
+    "new": "  const martial = sheet.isInBeastForm ? null : awakeMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-server-pays-no-path",
+    "file": "game-server/src/poolCount.js",
+    "old": "  const martial = awakeMartialId(sheet);",
+    "new": "  const martial = sheet.isInBeastForm ? null : awakeMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  }
+]

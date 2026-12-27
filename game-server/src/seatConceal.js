@@ -4,8 +4,8 @@
 // seat lands ends the normal powers, as its page's own blow ends them (systems/concealment.js): a cast's or a
 // bottle's goes, and a worn piece's stands again a few rounds after the last blow (WORN_CONCEAL_BACK_ROUNDS).
 import { buffKind, isInvisible, isBlending, isAShade, breakNormalPowerConcealment, NORMAL_POWER_CONCEALMENTS } from '../../src/systems/effects.js';
-import { itemEnchantments, ENCHANTMENT_TYPES, WORN_CONCEAL_BACK_ROUNDS } from '../../src/systems/enchantments.js';
-import { equipTableOf } from '../../src/systems/equip.js';
+import { WORN_CONCEAL_BACK_ROUNDS } from '../../src/systems/enchantments.js';
+import { heldEffects } from './recordCasts.js';
 import { ROUND_MS } from './spells.js';
 
 /** Whether an entry of `kind` hides its holder, by the page's own three readings of an entity. */
@@ -23,15 +23,7 @@ export const hidingEntry = (/** @type {any} */ a) => !!a && concealing(a.kind) &
 
 /** The concealments the record's worn pieces cast while held, by kind: a broken piece casts none. */
 export function wornConcealments(/** @type {any} */ sheet, /** @type {Map<number, any> | null | undefined} */ std) {
-  const out = [];
-  for (const item of sheet?.equip ? equipTableOf(sheet) : []) {
-    if (!item || item.currentCondition <= 0) continue;
-    for (const e of itemEnchantments(item) ?? []) {
-      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;
-      for (const fx of std?.get(e.param)?.effects ?? []) if (hides(fx)) out.push(buffKind(fx));
-    }
-  }
-  return out;
+  return heldEffects(sheet, std).filter(hides).map(buffKind);
 }
 
 /** Each seat's last landed blow, from which a worn piece's normal power is down. @type {WeakMap<object, number>} */

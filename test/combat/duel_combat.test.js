@@ -155,7 +155,7 @@ test('DUEL1 THE DUEL\'S SPELL: its bundles are tagged the duel\'s (never merged 
   const mine = { stats: { willpower: 50 }, career: {}, health: 30, maxHealth: 40, activeEffects: [] };
   applySpell({ element: 0, rangeType: 2, effects: [cont] }, 1, mine, { hurt: () => {} }, () => 0.99, null, {});
   assert.equal(mine.activeEffects.find((a) => a.kind === 'continuousDamage')?.bundleDuel, undefined, 'an ordinary spell is not the duel\'s');
-  assert.match(rd('src/scenes/shared.js'), /hurt: \(n, a = null\) => hurtPlayer\(entity, n, a\?\.bundleDuel \? \{ spare: duelSpare \} : undefined\)/, 'the one ticker every host shares floors the duel\'s rounds');
+  assert.match(rd('src/scenes/shared.js'), /hurt: \(n, a = null\) => hurtPlayer\(entity, n, a\?\.bundleDuel \? \{ spare: duelSpare, cause: 'player' \} : undefined\)/, 'the one ticker every host shares floors the duel\'s rounds');
   // the families
   assert.deepEqual([...DUEL_SPELL_TYPES].sort((x, y) => x - y), [0, 1, 4, 5, 7, 19]);
   const fire = { name: 'Fire Storm', element: 0, rangeType: 4, icon: 2, effects: [{ type: 4, subType: 0 }, { type: 10, subType: 8 }, { type: 6, subType: 0 }] };

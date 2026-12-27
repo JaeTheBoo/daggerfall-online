@@ -70,6 +70,13 @@ word's own level is not read.
 a construct on the member's own record, and the voyage's law judges that number (Server-Combat, The Sky Ketch).
 Under `page` and `log` the page's number lands.
 
+**Armour aboard.** A plain blow of the Warden or a machine meets the struck player's armour by the breach's law
+(`World-Bosses.md`, Armour against his blows): it takes off half of what it takes off an ordinary hit, so the best suits
+take about four tenths off. An element meets the saving throw alone. The ship's hazards and the blows on the
+whole bridge (The Discord, the Keel-Song, the ship turning west) meet nothing. `armourMeets`
+(`src/net/ketch/ketchJudge.js`) says which, for the struck screen and for the relay, whose count takes such a blow at the
+least any armour could leave of it (`shareCounted`).
+
 **Judged where the client cannot skip** (`src/net/ketch/ketchJudge.js`). A body is struck only deep in a stamp on the
 blow's own storey; a lane is caught when two poses straddle it. The relay believes no member faster than the fastest
 build runs (`KT_FAST_RUN_MPS`, `ktLeastMs`): a cell is set no sooner than its walk takes, and the bridge unbars no

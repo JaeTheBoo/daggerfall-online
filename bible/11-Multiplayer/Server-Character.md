@@ -1786,11 +1786,11 @@ most once a minute.
 
 **The sheet's slice.** A buff cast or a piece put on must reach the home before the page's next save. The page
 works out its own pace about once a second with the judge's formula (`src/systems/sheetPace.js`,
-`src/systems/sheetWatch.js`). When it moved, the page tells the home a `sheet` frame: the pieces worn by their ids
-and the effects on the character (`src/net/realm/sheetSlice.js`). Both are the page's own fields, which its save
-brings anyway. The home lays the slice on the save it holds, reads the sky again and asks the judge at once. A save
-the page took before the slice is older than it, so the home lays the slice over that save too. Where a game
-server judged what the character wears (What is worn), its set stands over the slice's.
+`src/systems/sheetWatch.js`). When it or a Fortify spell on the character moved, the page tells the home a `sheet`
+frame: the pieces worn by their ids and the effects on the character (`src/net/realm/sheetSlice.js`). Both are the
+page's own fields, which its save brings anyway. The home lays the slice on the save it holds, reads the sky again
+and asks the judge at once. A save the page took before the slice is older than it, so the home lays the slice over
+that save too. Where a game server judged what the character wears (What is worn), its set stands over the slice's.
 
 **The hold.** A step past its allowance is not counted at once. The room holds it for `STEP_GRACE_MS`, asks the
 home for the pace again (at most each `STEP_REASK_MS`) and judges the step again under the ceilings in force when

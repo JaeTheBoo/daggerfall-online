@@ -16,9 +16,11 @@ import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { rollAtSeat } from '../../game-server/src/seatRolls.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
+import { standInRoom, standInFoe, standInSeat } from '../balanceStandIns.mjs';
 import {
   BALANCE_LINE,
   FIGHT_GAP_MS,
+  HARM_LINES_MOST,
   sourceOf,
   noteFoeStruck,
   noteFelledBlow,
@@ -40,19 +42,6 @@ import {
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
-
-/** A room that keeps the lines it logs, and the balance lines read back as objects. */
-function standInRoom() {
-  const lines = [];
-  const room = { key: 'dungeon:1', nowMs: 0, level: { location: null }, log: (line) => lines.push(line) };
-  const balance = () => lines.filter((line) => line.startsWith(BALANCE_LINE)).map((line) => JSON.parse(line.slice(BALANCE_LINE.length)));
-  return { room, balance };
-}
-
-/** An Orc built at level 6, its blows at 1.25. */
-const standInFoe = (index = 0) => ({ t: 7, i: index, entity: { level: 6, maxHealth: 40, health: 40, damageScale: 1.25, progression: { place: 2, hero: { damage: 1, health: 1 } } } });
-/** A level 5 character with a 60-point count. */
-const standInSeat = () => ({ ci: 'r0123456789abcdef0123', name: 'Tester', level: 5, renown: 3, sheet: { level: 5, career: { name: 'Warrior' }, stats: { strength: 60 }, skills: [40, 30] }, vitals: { max: 60 } });
 
 /** Every roll of the attack formula answers `damage`, noting `rolled`, a `backstab` step when one is given, and an
  *  armour step down to `damage`. */
@@ -158,8 +147,10 @@ test('balance log: a foe\'s blow at a seat, the guards allowed after it, the dea
   noteSeatDied(room, seat, { why: 'its own', count: -2, max: 60 }, 2200);
   noteVisitEnded(room, seat, 9000);
   noteVisitEnded(room, seat, 9500);
-  const [death, visit, ...more] = balance();
-  assert.equal(more.length, 0, 'a visit is written once');
+  const [death, visit, harm, ...more] = balance();
+  assert.equal(more.length, 0, 'a visit is written once, and what hurt it after it');
+  assert.deepEqual([death.source, death.attack, death.rank, death.landed], ['Orc', 'melee', 'plain', 7.25], 'what took the most health before the death');
+  assert.deepEqual(harm, { kind: 'harm', room: 'dungeon:1', where: 'dungeon', id: 'r0123456789abcdef0123', playerLevel: 5, source: 'Orc', attack: 'melee', rank: 'plain', hits: 1, blows: 1, landed: 7.25, most: 11.25, share: 0.121, mostShare: 0.188, visits: 1 }, 'the arrow that missed took nothing, so it has no line');
   assert.deepEqual([death.kind, death.why, death.count, death.who.name, death.who.career], ['death', 'its own', -2, 'Tester', 'Warrior']);
   const [blow, miss] = death.blows;
   assert.deepEqual([blow.how, blow.foe.kind, blow.rolled, blow.landed], ['melee', 'Orc', 11, 7.25]);
@@ -318,6 +309,53 @@ test('balance log: a visit says how each death went - how it rose, how long it l
     { secondsIn: 8, rose: null, roseAtHealth: null, secondsDown: null, secondsToFightAgain: null },
   ], 'a death rises once; the last one never rose here');
   assert.equal(visit.secondsFromLastDeathToLeave, 0.5);
+});
+
+test('balance log: a visit\'s harm lines are summed by foe, attack and rank, and count each foe\'s visit once', () => {
+  const { room, balance } = standInRoom();
+  const seat = standInSeat();
+  const elite = standInFoe(1);
+  elite.entity.eliteFoe = true;
+  const hit = (/** @type {any} */ foe, /** @type {string} */ attack, /** @type {number} */ took) => noteSeatStruck(room, seat, foe, { dmg: took, raw: took, counted: took, attack, spell: false, countedBlow: null }, 1000);
+  hit(standInFoe(), 'melee', 6);
+  hit(standInFoe(2), 'melee', 9);
+  hit(standInFoe(), 'arrow', 3);
+  hit(elite, 'melee', 30);
+  noteVisitEnded(room, seat, 2000);
+  const harms = balance().filter((line) => line.kind === 'harm');
+  assert.deepEqual(harms.map((harm) => [harm.source, harm.attack, harm.rank, harm.hits, harm.landed, harm.most, harm.share, harm.visits]), [
+    ['Orc', 'melee', 'elite', 1, 30, 30, 0.5, 1],
+    ['Orc', 'melee', 'plain', 2, 15, 9, 0.25, 0],
+    ['Orc', 'arrow', 'plain', 1, 3, 3, 0.05, 0],
+  ], 'a share is in whole health bars, and the first line of a foe counts its visit');
+  for (const harm of harms) assert.ok(Object.values(harm).every((value) => value === null || typeof value !== 'object'), 'every field is one value');
+});
+
+test('balance log: one visit writes so many harm lines at most, the most damage first', () => {
+  const { room, balance } = standInRoom();
+  const seat = standInSeat();
+  for (let type = 0; type < HARM_LINES_MOST + 5; type++) {
+    noteSeatStruck(room, seat, { ...standInFoe(type), t: type }, { dmg: type + 1, raw: type + 1, counted: type + 1, attack: 'melee', spell: false, countedBlow: null }, 1000);
+  }
+  noteVisitEnded(room, seat, 2000);
+  const harms = balance().filter((line) => line.kind === 'harm');
+  assert.equal(harms.length, HARM_LINES_MOST);
+  assert.deepEqual(harms.map((harm) => harm.landed), harms.map((_, place) => HARM_LINES_MOST + 5 - place), 'the least are the ones left out');
+});
+
+test('balance log: a harm line says where in the world its room is', () => {
+  const placed = (/** @type {string} */ key, /** @type {any} */ level) => {
+    const { room, balance } = standInRoom();
+    Object.assign(room, { key, level });
+    const seat = standInSeat();
+    noteSeatStruck(room, seat, standInFoe(), { dmg: 5, raw: 5, counted: 5, attack: 'melee', spell: false, countedBlow: null }, 1000);
+    noteVisitEnded(room, seat, 2000);
+    return balance().find((line) => line.kind === 'harm').where;
+  };
+  assert.equal(placed('dungeon:m12', { location: {} }), 'dungeon');
+  assert.equal(placed('dungeon:m12', { location: { wildHall: { ring: 2 } } }), 'Cyrodiil', 'a hall of Cyrodiil is Cyrodiil\'s');
+  assert.equal(placed('interior:m12', { location: {} }), 'building');
+  assert.equal(placed('world:3,4', { field: true, location: null }), 'open world', 'a cell of the Bay\'s ground');
 });
 
 test('balance log: a room\'s line names what it stood, for whom, and its hero threat', () => {

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
-import { tierAtBody, askTier, forgetGreaterGiants, GIANT_DOWN_SLACK_MS } from '../../game-server/src/tierFoes.js';
+import { tierAtBody, askTier, roomTier, forgetGreaterGiants, GIANT_DOWN_SLACK_MS } from '../../game-server/src/tierFoes.js';
 import { asOnlinePage, lootReady } from '../../game-server/src/lootRolls.js';
 import { readGsStand, GS_STAND_GIANTS, GS_STAND_GIANT_SPECIES } from '../../src/net/gsWire.js';
 import { ledMarks } from '../../src/scenes/gsLedHost.js';
@@ -123,6 +123,19 @@ test('the tier under a body: the sea is read with no continent, Cyrodiil once it
   assert.ok(untiered, 'a pixel past the Bay on no tier');
   assert.equal(tierAtBody(bodyAt(untiered[0], untiered[1])), null, `pixel ${untiered} off the tiers`);
   assert.equal(tierAtBody(bodyAt(BAY_PIXEL[0], BAY_PIXEL[1])), null, 'the Bay is on no tier');
+
+  // a whole room's: a cell's is what stands under its middle, whatever its corners hold
+  const middle = (/** @type {number} */ at) => Math.floor(at / WORLD_CELL) * WORLD_CELL + WORLD_CELL / 2;
+  let grounds = 0;
+  for (const [x, y] of [...Object.values(sea), ...Object.values(tiers), untiered, BAY_PIXEL]) {
+    const tier = roomTier(cellOf(x, y), fieldLevel(/** @type {any} */ (files), cellOf(x, y)));
+    assert.deepEqual(tier, tierAtBody(bodyAt(middle(x), middle(y))), `the cell of ${x},${y}`);
+    if (tier) grounds++;
+  }
+  assert.ok(grounds > 0, 'some of those cells are tiered');
+  assert.equal(roomTier(cellOf(BAY_PIXEL[0], BAY_PIXEL[1]), null), null, 'a Bay cell is on no tier');
+  assert.deepEqual(roomTier('dungeon:m1234', { location: { wildHall: { ring: 3 } } }), { ring: 3, ground: 'cyrodiil' }, "a Cyrodiil hall's");
+  assert.equal(roomTier('dungeon:m1234', { location: {} }), null);
 });
 
 test("a foe asked for on a tier stands its tier's strength on the server, the sea's ring too, each ground's own blows; off the tiers it stands plain (mutant: no tier worn)", { skip }, async () => {

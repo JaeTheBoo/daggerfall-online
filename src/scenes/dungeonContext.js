@@ -69,7 +69,6 @@ import { farTermsOf, standLayoutFoes } from '../characters/farFoes.js';
 import { foeRosterSeed } from '../systems/dungeon/foeRoster.js';
 import { dungeonFarGrade } from '../systems/dungeon/farDungeon.js';
 import { standInDungeon } from '../systems/dungeon/dungeonFoeStand.js';
-import { limitedBlow } from '../combat/foeBlowLimit.js';
 import { silverFindAt } from '../systems/silverFinds.js';   // SILVER-FINDS: a body, a treasure pile or a search's find holds silver now and then
 import { createLockpickHost, LOCKPICK_HOST_WORDS } from './lockpickHost.js';   // LOCKPICK: Steal mode's pick plays the lock's tumblers - SEARCH1's locked chest picks as an interior door does (its `inside`)
 import { registerPresenter, messageBox } from '../systems/notify.js';   // ENH-NOTICE3: this context's window stack and its PopupText, offered to the one door every message goes through - and the door itself, for the seams that name a KIND
@@ -80,6 +79,7 @@ import { liveVampirism } from '../systems/racialLive.js';   // SURV5: the vampir
 import { survivalOn } from '../systems/survival/switch.js';
 import { survivalFeed, installSurvivalGate, uninstallSurvivalGate } from '../systems/survival/env.js';   // SURV7: the needs' feed and the rest gate; AUDIT SURV B/C: and off the seam at the teardown
 import { registerPreventRestCondition, unregisterPreventRestCondition } from '../systems/rest/restSession.js';   // SURV7: the gate's seam
+import { landHarmAs } from '../systems/harmCause.js';
 import { runSurvivalMinutes, markOutCold } from '../systems/survival/needs.js';   // AUDIT SURV B: the dungeon's rest pays its night asleep; AUDIT C&C N2: the collapse's hour a night on the ground
 import { addCorpseFood } from '../systems/survival/loot.js';   // CORPSE-FOOD: a joiner's copy of a body rolls its own food
 import { dateFromClassicMinutes } from '../systems/gameDate.js';   // SURV7: the env's month
@@ -566,7 +566,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // The roll rides the RAW damage - PlayerFootsteps knows nothing of
     // the shield pool, and its heavyDamage test (:356) is on `amount`.
     damagePlayer: (dmg) => {
-      hurtPlayer(dmg);
+      landHarmAs('trap', hurtPlayer, dmg);
       playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
     },
     castSpell: (index, origin) => { _pendingCasts.push({ index, origin }); },   // consumed once spells load
@@ -3073,7 +3073,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // fire. Paid here while `isResting` stands (the env says sleeping and its kind); the record's own marker keeps
     // the frame from paying the same night again (runSurvivalMinutes).
     const feed = survivalFeed(playerEntity, survivalEnvNow(), { say: (msg) => hudText.add(msg) });
-    if (feed) runSurvivalMinutes(playerEntity, start, Math.floor(end), feed.env, { ...feed.deps, sinks: playerSinks, rolls: Math.random });
+    if (feed) landHarmAs('survival', runSurvivalMinutes, playerEntity, start, Math.floor(end), feed.env, { ...feed.deps, sinks: playerSinks, rolls: Math.random });
     // ...and the FOE half of the same broker event. OnNewMagicRound
     // is global - every EntityEffectManager in the scene subscribes
     // - so a foe's poisons and effects age through the rest too.
@@ -3261,7 +3261,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
     surfacePlayer();
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0 && !exhaustedShowing()) onExhausted();
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0 && !exhaustedShowing()) landHarmAs('exhaustion', onExhausted);
   }
   /** PlayerEntity's OnExhausted handler: no enemies nearby (a foe
    *  actively seeing the player, or one inside the classic spawn
@@ -7031,7 +7031,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       onInflictPoison: (att, tgt, pt) => inflictPoison(foeDeps.playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),
       say: (l) => hudText.add(l),   // C-slice: equipment breaks speak
     });
-    const dmg = limitedBlow(f.entity, playerEntity, served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
+    const dmg = served ? rolled : blowScaled(f.ai, _weighHit(f, rolled));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
     if (dmg > 0) audio.playOneShot(hitSoundFor(wpn), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
     // C2-slice (combat-9): a connected attack that LOST the roll
     // rings the miss sound too (ApplyDamageToPlayer's else arm).
@@ -7262,7 +7262,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // arrived as `dmg`, playerEntity.js:"the zero crossing"'s `!(dmg > 0)` guard read
         // NaN and returned, and dungeon drowning never dealt a point.
         // bypassShield because SetHealth(0) is a kill, not damage.
-        hurtEntity(playerEntity, playerEntity.health, { bypassShield: true });   // SetHealth(0): drowned
+        landHarmAs('drowning', hurtEntity, playerEntity, playerEntity.health, { bypassShield: true });   // SetHealth(0): drowned
       }
     }
   }
@@ -9501,7 +9501,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // dungeon fall was silent, behind a stale pending comment.
       if (fell > FALL_DAMAGE_THRESHOLD) {
         const _fallDmg = playerFallDamage(playerEntity, fell);   // AUDIT LOOT II A1: shared.js's one bill, the Long Road off it
-        hurtPlayer(_fallDmg);
+        landHarmAs('fall', hurtPlayer, _fallDmg);
         flashPlayerDamage(_fallDmg);   // BA1: RemoveHealth carries the amount
         if (!immersiveFootsteps.applyPlayerFallDamage()) audio.playOneShot(SOUND.FallDamage, FOOTSTEP_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:307-311; IF1: the mod's Hard_Landing_2 when it owns the stride
       } else if (fell > FALL_DAMAGE_THRESHOLD / 2) {

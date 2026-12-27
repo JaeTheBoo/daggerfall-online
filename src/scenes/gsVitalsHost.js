@@ -8,7 +8,7 @@
 // goes out from the socket's frames and a timer as well as the frame loop, so a page in a background tab still answers.
 import { readGsVitDown, gsDoorRoll, gsRollCode, GS_VIT_REPORT_MS, GS_GUARD_REGISTRIES, GS_DOOR_STEP, GS_VIT_CLAIMS_MAX, GS_RISE_SAY_MS } from '../net/gsWire.js';
 import { DECLARE, DECLARES_PER_REPORT } from '../net/wild/pvpVitals.js';
-import { forcePlayerDeath, surfacePlayer, openDoorTrace, closeDoorTrace, registerPlayerHurtListener, registerPlayerDoorOpen, servedHurtLanding } from '../characters/playerEntity.js';
+import { forcePlayerDeath, surfacePlayer, openDoorTrace, closeDoorTrace, registerPlayerHarmWitness, servedHurtLanding } from '../characters/playerEntity.js';
 import { pendingPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { foeHarmLanding } from '../systems/harmMark.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
@@ -27,6 +27,10 @@ const DECLARED = Object.freeze({ health: DECLARE.hpPotion, magicka: DECLARE.mpPo
 const registryOf = (name) => GS_GUARD_REGISTRIES.indexOf(name) + 1;
 /** The name this host's listeners hold at the player's damage door. */
 const GS_VITALS_DOOR = 'gsVitals';
+/** The foe a `harm` frame names by the server's id, or null for none. @param {any} harm @returns {{ i: number, xs?: 1 } | null} */
+const frameFoeOf = (harm) => (Number.isSafeInteger(harm?.i) && harm.i >= 0 ? { i: harm.i, ...(harm.xs === 1 ? { xs: /** @type {1} */ (1) } : {}) } : null);
+/** Whether `attacker` is a foe, and no player's body. @param {any} attacker */
+const isFoe = (attacker) => !!attacker && !attacker.isPlayer && !attacker.peer;
 /** A claim's points as the wire carries them: hundredths at most. */
 const points = (n) => Math.round(n * 100) / 100;
 
@@ -83,10 +87,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   let landingServed = false;
   /** The server's id of the foe whose `harm` frame is landing now on the page, or null. */
   let harmFrameFoe = null;
-  /** The server's id of each foe whose spell the page landed, so that spell's rounds name it too. @type {WeakMap<object, { i: number, xs?: 1 }>} */
+  /** The server's id of each foe whose spell or blow a frame named, so its spell's rounds and its bleed name it too. @type {WeakMap<object, { i: number, xs?: 1 }>} */
   const foeIds = new WeakMap();
-  /** The foe's blow the damage door took as it opened, read before the sets' own listener clears it. */
-  let blowAtDoor = null;
   // a dungeon the server runs, a building or a cell of the open world where it holds foes: the welcome counts this
   // player's health in each
   const served = () => on && live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
@@ -103,20 +105,27 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   setPlaceUseListener((code) => {
     if (served() && placed.length < DECLARES_PER_REPORT) placed.push(code);
   });
-  registerPlayerDoorOpen(GS_VITALS_DOOR, (e) => {
-    if (e === entity) blowAtDoor = pendingPlayerBlow();
-  });
-  registerPlayerHurtListener(GS_VITALS_DOOR, (e, hurt) => {
-    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;
-    addPageHarm(harms, pageHarmOf(harmCause(), hurt?.dmg));
+  registerPlayerHarmWitness(GS_VITALS_DOOR, (e, harm) => {
+    if (e !== entity || !served() || servedHurtLanding()) return;
+    if (landingServed) {
+      const attacker = pendingPlayerBlow()?.attacker;
+      if (isFoe(attacker) && harmFrameFoe) foeIds.set(attacker, harmFrameFoe);
+      return;
+    }
+    const source = harmSource(harm);
+    // a foe's harm is told whole, as the server counts a foe's blow; any other is the health it took, since a drowning
+    // comes as all the health there is
+    addPageHarm(harms, pageHarmOf(source, source && 'foe' in source ? harm.dmg : harm.took));
   });
 
   /**
-   * Whose harm the hurt landing now is: a foe's spell or round the page lands, a foe's thorns, else the foe's blow the
-   * door took, else none (a fall, a trap). A spell the server sent names its foe's id, which its rounds then name as well.
-   * @returns {import('../net/gsPageHarms.js').PageHarmCause | null}
+   * Whose or what the harm landing now is: a foe's spell or round the page lands, a foe's thorns, the cause the harm
+   * names (a foe's bleed, a fall, a trap), else the foe whose blow it is. Null where nothing names it. A spell the
+   * server sent names its foe's id, which its rounds then name as well.
+   * @param {{ cause: import('../systems/harmCause.js').HarmCause | null, foe: any }} harm
+   * @returns {import('../net/gsPageHarms.js').PageHarmSource | null}
    */
-  function harmCause() {
+  function harmSource(harm) {
     const landing = foeHarmLanding();
     if (landing?.foe) {
       if (landing.kind === 'spell' && harmFrameFoe) foeIds.set(landing.foe, harmFrameFoe);
@@ -124,9 +133,11 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     }
     const thorned = foeThornsLanding();
     if (thorned) return { kind: 'thorns', foe: thorned, id: foeIds.get(thorned) ?? null };
-    const attacker = blowAtDoor?.attacker;
-    if (attacker && !attacker.isPlayer && !attacker.peer) return { kind: 'blow', foe: attacker, id: foeIds.get(attacker) ?? null };
-    return null;
+    if (harm.cause === 'bleeding' && isFoe(harm.foe)) return { kind: 'bleed', foe: harm.foe, id: foeIds.get(harm.foe) ?? null };
+    if (harm.cause) return { cause: harm.cause };
+    const attacker = pendingPlayerBlow()?.attacker;
+    if (!attacker) return null;
+    return isFoe(attacker) ? { kind: 'blow', foe: attacker, id: foeIds.get(attacker) ?? null } : { cause: 'player' };
   }
 
   // a collapse from exhaustion is said at once, before its hour raises the pools: the server counts the hour's rest
@@ -211,8 +222,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
    */
   function landOnPage(harm, land) {
     const outer = harmFrameFoe;
-    const known = Number.isSafeInteger(harm?.sp) && Number.isSafeInteger(harm?.i) && harm.i >= 0;
-    harmFrameFoe = known ? { i: harm.i, ...(harm.xs === 1 ? { xs: /** @type {1} */ (1) } : {}) } : null;
+    harmFrameFoe = Number.isSafeInteger(harm?.sp) ? frameFoeOf(harm) : null;
     try {
       return land();
     } finally {
@@ -238,7 +248,6 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       used.length = 0;
       placed.length = 0;
       harms.length = 0;
-      blowAtDoor = null;
       outCold = false;
       stopTimer();
     },
@@ -252,13 +261,14 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       if (!Number.isSafeInteger(harm?.w)) return landOnPage(harm, land);
       openDoorTrace();
       if (Number.isSafeInteger(harm.ev)) setDoorRolls((name) => gsDoorRoll(harm.ev, gsRollCode(name)));
-      const outer = landingServed;
+      const [outer, outerFoe] = [landingServed, harmFrameFoe];
       landingServed = true;
+      harmFrameFoe = frameFoeOf(harm);
       let landed;
       try {
         landed = land();
       } finally {
-        landingServed = outer;
+        [landingServed, harmFrameFoe] = [outer, outerFoe];
         setDoorRolls(null);
         const trace = closeDoorTrace();
         if (harm.w > w) w = harm.w;
@@ -286,7 +296,6 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       on = false;
       claims.length = 0;
       harms.length = 0;
-      blowAtDoor = null;
       stopTimer();
     },
     get on() {

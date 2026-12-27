@@ -84,6 +84,7 @@ import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_HEIGHT } from '../pla
 import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: PlayerFootsteps.FootstepVolumeScale (:30), which its one-shots carry too
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage
 import { SOUND } from '../systems/soundClips.js';
+import { landHarmAs } from '../systems/harmCause.js';
 import { surfacePlayer, hurtPlayer, duelSpare, staffFly, levitateWarded, freeFlight } from '../characters/playerEntity.js';   // DUEL1: the duel's floor, for its damage over time   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { dragonAloft } from '../player/dragonRide.js';   // DRAGON5: the tamed dragon's flight, one home
 import { standardSpellsByIndex } from '../systems/spell/standardSpells.js';   // G4: the two magic registries, one home; DEX4a: a mod's SpellRecords.json merged, as RebuildClassicSpellsDict merges it
@@ -1452,8 +1453,8 @@ export function applyFallLanding(entity, distance, { hurt = null, sound = null, 
     // AUDIT 21 (hosts lane, F6): the no-`hurt` arm went through the ONE
     // damage door now, so a fatal fall outdoors or in a building raises the
     // death screen instead of leaving you walking around at 0 HP.
-    if (hurt) hurt(dmg);
-    else hurtPlayer(entity, dmg);
+    if (hurt) landHarmAs('fall', hurt, dmg);
+    else hurtPlayer(entity, dmg, { cause: 'fall' });
     // AUDIT 24 (wave 39): PlayerHealth.ApplyPlayerFallDamage calls
     // RemoveHealth (:57), which is ShowPlayerDamage.Flash's only
     // trigger. A fall flashes the screen; a poison does not.
@@ -1797,7 +1798,7 @@ export function createPlayerTicker(entity, { say = () => {}, onLevelUp = null, o
     // AUDIT 21 (hosts lane, F6): through the one damage door - disease,
     // poison and continuous-damage effects can kill you, and above ground
     // they used to do it silently.
-    hurt: (n, a = null) => hurtPlayer(entity, n, a?.bundleDuel ? { spare: duelSpare } : undefined),   // DUEL1: a duel opponent's damage over time stops at 1 health (characters/playerEntity.js spare)
+    hurt: (n, a = null) => hurtPlayer(entity, n, a?.bundleDuel ? { spare: duelSpare, cause: 'player' } : undefined),   // DUEL1: a duel opponent's damage over time stops at 1 health (characters/playerEntity.js spare)
     heal: (n) => { if (n > 0) entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + n); },
     drainMagicka: (n) => { if (n > 0) entity.magicka = Math.max(0, (entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + n); },
@@ -1810,7 +1811,7 @@ export function createPlayerTicker(entity, { say = () => {}, onLevelUp = null, o
       // OnExhausted - the collapse was dungeon-only; the host passes
       // its presenter (the rest hour, or a tenth of the health in the
       // water or with foes about, via exhaustionOutcome - SPENT-ASHORE).
-      if (entity.fatigue <= 0 && (entity.health ?? 0) > 0) onExhausted?.();
+      if (onExhausted && entity.fatigue <= 0 && (entity.health ?? 0) > 0) landHarmAs('exhaustion', onExhausted);
     },
     restoreFatigue: (n) => { if (n > 0) entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + n); },   // C5: the MaxFatigue clamp
     say,

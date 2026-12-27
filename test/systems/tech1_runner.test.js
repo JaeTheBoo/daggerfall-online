@@ -186,7 +186,7 @@ test('TECH1 THE KEY - A SWING: a press starts the machine\'s own strike with the
   assert.equal(log.started.length, 2, 'ready, it goes again');
 });
 
-test('TECH1 THE KEY - REFUSALS: no technique, the beast, the ladder off, a duel, sheathed, busy hands, tired, no arrows, no ground under a leap - each said (or, busy, silent) and nothing paid (mutants: each gate)', () => {
+test('TECH1 THE KEY - REFUSALS: no technique, the ladder off, a duel, sheathed, busy hands, tired, no arrows, no ground under a leap - each said (or, busy, silent) and nothing paid (mutants: each gate)', () => {
   const said = (setup) => {
     reset();
     const me = player();
@@ -196,7 +196,6 @@ test('TECH1 THE KEY - REFUSALS: no technique, the beast, the ladder off, a duel,
     return { said: log.said.at(-1) ?? null, started: log.started.length, fatigue: me.fatigue };
   };
   assert.equal(said(() => ({ pw: weaponOf(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(1))) })).said, T.NO_TECHNIQUE_TEXT);
-  assert.equal(said(() => { const pw = weaponOf(null); pw.weapon = { werecreatureClaws: true }; return { pw }; }).said, T.BEAST_TEXT);
   const off = said(() => { const pw = weaponOf(piece(() => createWeapon(120, 1), 'whirlwind')); setPref('lootRarity', false); return { pw }; });
   assert.deepEqual([off.said, off.started, off.fatigue], [T.LADDER_OFF_TEXT, 0, 6400]);
   assert.equal(said(() => { setSigilDueling(true); return { pw: weaponOf(piece(() => createWeapon(120, 1), 'whirlwind')) }; }).said, T.DUEL_TEXT);
@@ -234,6 +233,25 @@ test('TECH1 THE KEY - REFUSALS: no technique, the beast, the ladder off, a duel,
   assert.equal(me3.fatigue, 6400);
   assert.equal(T.techniqueWait('volley'), 0);
   setSigilDueling(false);
+});
+
+test('a werebeast uses its Gauntlets\' technique: its claws are bare hands to the key, the swing and the blow', () => {
+  const beast = (gloves = null) => {
+    reset();
+    const entity = player({ isInBeastForm: true });
+    if (gloves) entity.equip.slots[EQUIP_SLOTS.Gloves] = piece(() => mintCondition(setItemFields({ group: 'Armor', templateIndex: 103, material: 0x0201 })), gloves);
+    const claws = weaponOf({ werecreatureClaws: true });
+    return { entity, claws, ...rig({ pw: claws, entity }) };
+  };
+  const haymaker = beast('haymaker');
+  T.stepTechnique(1 / 60, haymaker.ctx(true));
+  assert.deepEqual([haymaker.log.started, haymaker.log.said], [['StrikeRight'], []], 'the strike begins on the claws');
+  assert.equal(haymaker.claws.strikingWeapon, null, 'the blow is a bare hand\'s');
+  assert.equal(T.techniqueWait('haymaker'), TECHNIQUES.haymaker.cooldown);
+  assert.deepEqual(T.techniqueHudChips(haymaker.entity, haymaker.claws, 'M3').map((chip) => chip.name), [TECHNIQUES.haymaker.name]);
+  const bare = beast();
+  T.stepTechnique(1 / 60, bare.ctx(true));
+  assert.deepEqual([bare.log.started, bare.log.said], [[], [T.NO_TECHNIQUE_TEXT]], 'no Gauntlets, no technique');
 });
 
 test('TECH1 THE KEY - A VOLLEY: held, it aims a disc where the look meets the ground; let go, the bow looses (its hit frame the technique\'s, not the host\'s); its shafts - as many as the quiver gives, each spent and tallied - fall on the disc from above, through the host\'s own lane, weighed (mutants: the hit frame left to the host; the arrows unspent; the sky origin; the weight)', () => {

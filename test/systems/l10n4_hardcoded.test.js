@@ -63,7 +63,7 @@ const HARDCODED = {
   'src/combat/shieldWidgetAssets.js': 1,
   'src/combat/siegeCombat.js': 2,
   'src/combat/technique/techniqueRoster.js': 16,
-  'src/combat/techniques.js': 16,
+  'src/combat/techniques.js': 15,
   'src/combat/weapon/weaponRig.js': 1,
   'src/combat/weapon/weaponWidgetAssets.js': 1,
   'src/formats/bookFile.js': 2,

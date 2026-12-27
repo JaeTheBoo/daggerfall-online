@@ -15,6 +15,7 @@ import { KT_BRIDGE, KT_WARDEN_HOME, KT_SECTIONS, KT_FORK_RING } from '../../../s
 import { KT_CREW_MAX } from '../../../src/net/ketch/ketchLaw.js';
 import { dpsRef, HIT_KINDS, MELEE_REACH, POSE_SLACK, REPEAT_MAX } from '../../../src/net/gate/gateBrain.js';
 import { BOSS_SEAM_KEYS } from '../../../src/net/bossSeam.js';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';
 
 const T0 = 1_800_000_000_000, KEY = 'kt:00000001.0123456789abcdef';
 const seeded = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
@@ -204,22 +205,23 @@ test('KETCH A FIGHT LOST: no living fighter on the bridge for thirty seconds - l
   assert.equal(wardenStateOf(f).lost, T0 + KW_LOST_MS);
 });
 
-test('KETCH ITS BLOWS JUDGED ON THE TRAILS: a plain blow\'s share on a body deep in it before and after its landing; an element\'s and a jumped wave\'s never; the song only while its forks stand (mutants: the fire counted; the wave counted; a song broken still landing)', () => {
+test('KETCH ITS BLOWS JUDGED ON THE TRAILS: a plain blow\'s share, the least armour could leave of it, on a body deep in it before and after its landing; an element\'s and a jumped wave\'s never; the song only while its forks stand (mutants: the fire counted; the wave counted; a song broken still landing)', () => {
   const f = fight(1);
   const at = T0 + 20_000;
   const stamp = (o) => ({ i: 1, o: KW_ID, at, wu: 1000, p: 0.3, b: 10, el: null, nm: 'x', y: 0, ...o });
   const here = { sub: 'p0', x: KT_BRIDGE.x, z: KT_BRIDGE.z, dead: false, tr: [[at - 100, KT_BRIDGE.x, KT_BRIDGE.z, 0], [at + 100, KT_BRIDGE.x, KT_BRIDGE.z, 0]] };
   f.blows = [stamp({ s: [['d', KT_BRIDGE.x, KT_BRIDGE.z, 5]] })];
-  assert.deepEqual(judgeWarden(f, [here], at + 2000), [{ sub: 'p0', share: 0.3 }]);
+  assert.deepEqual(judgeWarden(f, [here], at + 2000), [{ sub: 'p0', share: 0.3 * BREACH_BLOW_LEAST }]);
   assert.deepEqual(judgeWarden(f, [here], at + 4000), [], 'judged once');
   f.blows = [stamp({ s: [['d', KT_BRIDGE.x, KT_BRIDGE.z, 5]], el: 'fire' }), stamp({ i: 2, s: [['d', KT_BRIDGE.x, KT_BRIDGE.z, 5]], jp: 1 })];
   assert.deepEqual(judgeWarden(f, [here], at + 2000), []);
-  f.blows = [stamp({ i: 9, a: KW_BLOWS.song.a, s: [['a']], p: 0.7 })];
+  const song = () => stamp({ i: 9, o: 0, a: KW_BLOWS.song.a, s: [['a']], p: 0.7 });
+  f.blows = [song()];
   f.fk = null;
   assert.deepEqual(judgeWarden(f, [here], at + 2000), [], 'its forks broken: no song');
-  f.blows = [stamp({ i: 9, a: KW_BLOWS.song.a, s: [['a']], p: 0.7 })];
+  f.blows = [song()];
   f.fk = { i: 9, at, m: 1, c: [{ x: 0, z: 200, h: 1 }] };
-  assert.deepEqual(judgeWarden(f, [here], at + 2000), [{ sub: 'p0', share: 0.7 }]);
+  assert.deepEqual(judgeWarden(f, [here], at + 2000), [{ sub: 'p0', share: 0.7 }], 'no armour is read against the song');
 });
 
 test('KETCH THE KEEL-SONG COUNTED IN THE RELAY\'S ORDER: judged, then stepped, every beat - a song that lands unbroken is counted on every body on the bridge, once; a song whose forks all broke is not (AUDIT KETCH L1-3; mutants: the sung mark never set)', () => {

@@ -240,7 +240,7 @@ export function createDragonHost(deps) {
     const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : raw;
     if (!(n > 0)) return;
     if (deps.hurt) { deps.hurt(n, B.el); return; }
-    hurtPlayer(e, n);
+    hurtPlayer(e, n, { cause: 'dragon' });
     flashPlayerDamage(n);
     playPlayerVoice(deps.audio, playerPainVoice(e, n));
     surfacePlayer();
