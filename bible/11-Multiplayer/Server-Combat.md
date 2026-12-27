@@ -651,6 +651,7 @@ after a join rises no higher than the start.
 
 **A blow.** A foe's blow or shaft comes off the count at the foe's own scale (`foeDamageScaled`), the one the struck
 client puts on its copy. One blow never takes a full count to 0: it leaves 1, as the client's full-health guard does.
+A foe's spell the server lands, and each round of what one left, keep the same rule.
 The count keeps each blow: its word, what it took, the foe, the time and the count before it. The `harm` frame carries
 `w`, the word of that change. For a seat that reports, it carries `ev` too, a new 32-bit seed from the server's random.
 
