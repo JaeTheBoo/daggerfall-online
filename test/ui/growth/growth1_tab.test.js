@@ -249,7 +249,7 @@ test('AUDIT GROWTH LANE1-3 THE CHOSEN PATH ASLEEP: Master Skills off, a duel, th
   setSigilDueling(true);
   try { assert.equal(line('martial'), 'Your specialization. Its powers are off during a duel.'); } finally { setSigilDueling(false); }
   c.isInBeastForm = true;
-  assert.deepEqual([line('martial'), line('arcane')], ['Your specialization. Its powers are off in beast form.', 'Your specialization.']);
+  assert.deepEqual([line('martial'), line('arcane')], ['Your specialization. Its passive is off in beast form.', 'Your specialization.']);
   c.isInBeastForm = false;
   c._online = false; c.masterSkills = false;
   assert.equal(line('arcane'), 'Your specialization. Its powers are off while Master Skills is off.');
