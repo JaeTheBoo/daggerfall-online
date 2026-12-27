@@ -4,8 +4,8 @@
 // the cell's state: each foe stood in the pool as the family's own kind, walked where the cell says it walks
 // (scenes/invasionBossHost.js), its health the cell's, killed only by the cell's word; the boss at its size, rising
 // and falling. My blows on them go to the cell to be judged. Their blows are stamps the cell lays (scenes/invasionMarks.js):
-// the boss's drawn as they wind up, each judged on my feet through the one damage door, so god mode spares me. Near
-// its city it shows the side panel (waves left, the boss's state) and, once the boss rises, its bar with three phases.
+// each judged on my feet, met by my armour and landed through the one damage door, so god mode spares me. Near its city
+// it shows the side panel (waves left, the boss's state) and, once the boss rises, its bar with three phases.
 import { setInvasionStrike } from './invasionBossHost.js';
 import { createInvasionMarks } from './invasionMarks.js';
 import { invasionTrackerModel, invasionBarModel, invasionBossRow, invasionBossName, INVASION_HUD_TEXT, INVASION_HUD_FELL_MS } from '../ui/toybox/invasionHud.js';
@@ -24,6 +24,8 @@ import { staffRaids } from '../systems/staffEvents.js';
 import { raidRelayWord } from '../systems/raidingParties.js';
 import { hurtPlayer } from '../characters/playerEntity.js';
 import { flashPlayerDamage } from '../ui/damageFlash.js';
+import { strikeDamage } from '../net/gate/gateStrike.js';
+import { throughMyArmour } from './plainBlowOnMe.js';
 
 /** `in` is said again this often while I stand in it, and sooner when the cell has said nothing this long (ms). */
 export const INVASION_IN_EVERY_MS = 10_000;
@@ -80,7 +82,7 @@ export function createInvasionField(deps) {
     local: (/** @type {number} */ nativeX, /** @type {number} */ nativeZ) => deps.local(nativeX, nativeZ),
     ground: (/** @type {number} */ x, /** @type {number} */ z) => deps.ground?.(x, z),
     alive: () => (deps.player?.health ?? 0) > 0,
-    land: (/** @type {number} */ share) => landOnMe(Math.max(1, Math.round(Math.max(1, deps.player?.maxHealth ?? 1) * share))),
+    land: (/** @type {number} */ share) => landOnMe(throughMyArmour(deps.player, strikeDamage(share, deps.player?.maxHealth ?? 1))),
     get renderer() {
       return deps.renderer;
     },

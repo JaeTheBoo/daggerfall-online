@@ -227,8 +227,8 @@
   {
     "name": "AUDIT-SD-C7-the-mark-unmade",
     "file": "src/scenes/superDungeon/sdRemnantBlows.js",
-    "old": "    if (blow) setBossStruck();\n    const dmg = strikeDamage(pct, e.maxHealth, base);",
-    "new": "    const dmg = strikeDamage(pct, e.maxHealth, base);",
+    "old": "    if (blow) setBossStruck();\n    const told = strikeDamage(pct, e.maxHealth, base);",
+    "new": "    const told = strikeDamage(pct, e.maxHealth, base);",
     "tests": [
       "test/net/superDungeon/sd10b_audit.test.js"
     ]

@@ -46,9 +46,9 @@
   },
   {
     "name": "ARMOUR-STOPPED-the-court-silent",
-    "file": "src/scenes/gate/gateCourt.js",
-    "old": " showArmourStopped(told - dmg); }",
-    "new": " }",
+    "file": "src/scenes/plainBlowOnMe.js",
+    "old": "  showArmourStopped(told - landed);\n",
+    "new": "",
     "tests": [
       "test/net/gate/breacharmour.test.js"
     ]

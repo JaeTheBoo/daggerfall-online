@@ -65,9 +65,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
-  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
-  Dagon's Breach, the Elite Breach and the Sky Ketch strike for a share of health, and armour takes half its usual cut
-  off their plain blows (`World-Bosses.md`, Armour against his blows).
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. A world
+  boss strikes for a share of health, and armour takes half its usual cut off its plain blows (`World-Bosses.md`,
+  Armour against his blows).
 - **The screen says what armour stopped** (`showArmourStopped`, `src/ui/hitNumbers.js`). When a foe's blow lands on the
   player, the enhanced HUD shows under the reticle how many points of it the armour stopped, at the foe's own scale. The
   number takes in the armour, its points, a shield's block and the body's natural resistance (`beforeArmourTimes`,

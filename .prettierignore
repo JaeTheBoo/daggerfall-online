@@ -1028,6 +1028,7 @@
 !/src/scenes/partyPingHost.js
 !/src/scenes/physicalItemsLayer.js
 !/src/scenes/placeHolds.js
+!/src/scenes/plainBlowOnMe.js
 !/src/scenes/poiEditorHost.js
 !/src/scenes/poiEditorMount.js
 !/src/scenes/portalCounter.js

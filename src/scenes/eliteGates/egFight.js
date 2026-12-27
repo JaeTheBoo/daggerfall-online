@@ -81,8 +81,7 @@ import {
   BOSS_CUES,
   CRYSTAL_CLIPS,
 } from '../../world/gate/gateBoss.js'; // AUDIT POTION-MIGHT B2: a stand-in at the breach's whole
-import { breachBlow } from '../../combat/breachArmour.js';
-import { showArmourStopped } from '../../ui/hitNumbers.js';
+import { throughMyArmour } from '../plainBlowOnMe.js';
 import { wordShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's health's share, the relay's word
 import {
   GateTelegraphRenderer,
@@ -1249,7 +1248,7 @@ export function createEgFight({
     floors = egFightFloors(spec); // EG-ZG (section 11.7): each fight floor triangulated once
   }
   /** A blow on me landed - its share of my health and its base, through my saving throw against its element, or a body's
-   *  plain one through my armour (combat/breachArmour.js). EG-ZP: less
+   *  plain one through my armour (scenes/plainBlowOnMe.js). EG-ZP: less
    *  the share `dr` my company's Vestiges spare a blow (spared). EG-ZR: its share of my body without Stoneskin's points.
    *  AUDIT EG III: `x` its weight on me - a twin's Touched (egTouchedX), my part of a chained blow (egChainMates). AUDIT
    *  EG V (lane8 L8-1): `foe` - a body's blow (a lord's, the legion's), marked as a foe's as it lands
@@ -1259,8 +1258,7 @@ export function createEgFight({
     if (!e || !(e.health > 0) || !(pct > 0)) return;
     const k = (1 - dr) * x,
       raw = strikeDamage(pct * k, spireBodyMax(e), base * k),
-      dmg = el ? savedShare(raw, save(e, el)) : foe ? breachBlow(e, raw) : raw;
-    if (!el) showArmourStopped(raw - dmg);
+      dmg = el ? savedShare(raw, save(e, el)) : foe ? throughMyArmour(e, raw) : raw;
     if (dmg > 0 && foe) setSpireStruck();
     if (dmg > 0) strike(dmg, { fire: el === 'fire', el, name });
   }

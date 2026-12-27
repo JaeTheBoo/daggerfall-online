@@ -38,8 +38,8 @@
   {
     "name": "BREACH-ARMOUR-the-court-unarmoured",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "else if (so.el == null) { dmg = breachBlow(e, dmg);",
-    "new": "else if (so.el == null) {",
+    "old": "so.el == null ? throughMyArmour(e, told) : told;",
+    "new": "told;",
     "tests": [
       "test/net/gate/breacharmour.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "BREACH-ARMOUR-the-Wrath-met",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "else if (so.el == null) { dmg = breachBlow(e, dmg);",
-    "new": "else { dmg = breachBlow(e, dmg);",
+    "old": "so.el == null ? throughMyArmour(e, told) : told;",
+    "new": "throughMyArmour(e, told);",
     "tests": [
       "test/net/gate/breacharmour.test.js"
     ]
@@ -56,7 +56,7 @@
   {
     "name": "BREACH-ARMOUR-the-Elite-Breach-unarmoured",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "foe ? breachBlow(e, raw) : raw",
+    "old": "foe ? throughMyArmour(e, raw) : raw",
     "new": "raw",
     "tests": [
       "test/net/eliteGates/egz_debts.test.js"

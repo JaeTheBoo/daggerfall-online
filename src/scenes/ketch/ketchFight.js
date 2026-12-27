@@ -25,8 +25,7 @@
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 import { strikeDamage, savedShare } from '../../net/gate/gateStrike.js';
 import { armourMeets } from '../../net/ketch/ketchJudge.js';
-import { breachBlow } from '../../combat/breachArmour.js';
-import { showArmourStopped } from '../../ui/hitNumbers.js';
+import { throughMyArmour } from '../plainBlowOnMe.js';
 import { bossStandIn, crystalStandIn, hostStandIn, bossFrame, hostCue, gateHitFlash, BOSS_CUES } from '../../world/gate/gateBoss.js';
 import { wordShare } from '../../combat/healthShare.js';
 import { setBatchHitFlash, setBatchGlint, hitFlashStrength } from '../../systems/hitFlash.js';
@@ -210,8 +209,7 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
     const e = player();
     if (!e || !(e.health > 0) || !(bl.p > 0 || bl.b > 0)) return;
     const raw = strikeDamage(bl.p, e.maxHealth ?? 1, bl.b ?? 0);
-    const dmg = bl.el ? savedShare(raw, save(e, bl.el)) : armourMeets(bl) ? breachBlow(e, raw) : raw;
-    if (!bl.el) showArmourStopped(raw - dmg);
+    const dmg = bl.el ? savedShare(raw, save(e, bl.el)) : armourMeets(bl) ? throughMyArmour(e, raw) : raw;
     if (dmg > 0) strike(dmg, { fire: bl.el === 'fire', el: bl.el, name: bl.nm });
     onStruck();
   }

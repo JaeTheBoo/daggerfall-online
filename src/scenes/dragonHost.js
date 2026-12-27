@@ -10,6 +10,7 @@ import { planAt, dragonLegAt, roostLeg, climbLeg, DRAGON_BODY_R, DRAGON_BODY_H }
 import { DRAGON_BLOWS, DRAGON_BLOW, DRAGON_ADMIT_R, DRAGON_FAN_R, DRAGON_ENGAGE_R, DRAGON_MODE, DRAGON_STATE_SEND_MS } from '../net/dragon/dragonBrain.js';
 import { HIT_KINDS } from '../net/gate/gateBrain.js';
 import { strikeDamage, savedShare } from '../net/gate/gateStrike.js';
+import { throughMyArmour } from './plainBlowOnMe.js';
 import { egBlowVerdict } from '../net/eliteGates/egShape.js';
 import { cellRoomOfWire, mapPixelOfWire } from '../net/wire.js';
 import { bossStandIn, bossFrame, bossReach, hostCue, gateHitFlash, standInBlowCap } from '../world/gate/gateBoss.js';
@@ -232,12 +233,12 @@ export function createDragonHost(deps) {
     if (!cue || !a || !p) return;
     try { a.play3d?.(cue.clip, p, cue.volume, { maxDistance: cue.reach, distanceModel: 'linear', pitch: cue.pitch }); } catch { /* a sound is never the fight */ }
   }
-  /** A blow on me landed: its share of my health, through my saving throw against its element. */
+  /** A blow on me landed: its share of my health, through my saving throw against its element, a plain one through my armour. */
   function landOnMe(B) {
     const e = player();
     if (!e || !(e.health > 0)) return;
     const raw = strikeDamage(B.p, e.maxHealth ?? 1, 0), w = SAVES[B.el];
-    const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : raw;
+    const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : throughMyArmour(e, raw);
     if (!(n > 0)) return;
     if (deps.hurt) { deps.hurt(n, B.el); return; }
     hurtPlayer(e, n, { cause: 'dragon' });
