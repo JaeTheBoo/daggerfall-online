@@ -8,9 +8,8 @@
 // WHAT IS COUNTED: the blows no saving throw answers - a plain blow (no element), Dagon's Wrath and Reckoning, the
 // Hour's own (the Mantella Pulse, the Reset, the Hour's End), and every hurt the serpent does a hull (a hull keeps no
 // save). An element's blow is the client's: its save is the client's own (systems/spellcast.js savingThrow), and a
-// lawful character can be immune; its burning ground the same. A share is the blow's `pct` without its
-// `base` points, a body's plain one at the least armour could leave of it: the relay holds neither armour nor a maximum
-// health. Dagon's own and the Hour's meet no armour and count whole.
+// lawful character can be immune; its burning ground the same. A share is the blow's `pct` without its `base` points,
+// a body's plain one at the least armour could leave: the relay holds neither armour nor a maximum health.
 //
 // IN THE STRUCK PLAYER'S FAVOUR, ALWAYS: a body is struck only standing BODY_MARGIN deep in a shape (bossBody.js
 // deepIn) both where its last pose before the landing put it and where its first after does (`tr`, the relay's trail of

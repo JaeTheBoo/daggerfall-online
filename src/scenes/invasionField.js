@@ -4,9 +4,8 @@
 // the cell's state: each foe stood in the pool as the family's own kind, walked where the cell says it walks
 // (scenes/invasionBossHost.js), its health the cell's, killed only by the cell's word; the boss at its size, rising
 // and falling. My blows on them go to the cell to be judged. Their blows are stamps the cell lays (scenes/invasionMarks.js):
-// the boss's drawn as they wind up, each judged on my feet. All are plain, so each meets my armour, then lands through
-// the one damage door, so god mode spares me. Near its city it shows the side panel (waves left, the boss's state) and,
-// once the boss rises, its bar with three phases.
+// each judged on my feet, met by my armour and landed through the one damage door, so god mode spares me. Near its city
+// it shows the side panel (waves left, the boss's state) and, once the boss rises, its bar with three phases.
 import { setInvasionStrike } from './invasionBossHost.js';
 import { createInvasionMarks } from './invasionMarks.js';
 import { invasionTrackerModel, invasionBarModel, invasionBossRow, invasionBossName, INVASION_HUD_TEXT, INVASION_HUD_FELL_MS } from '../ui/toybox/invasionHud.js';
