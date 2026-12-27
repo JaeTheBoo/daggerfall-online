@@ -1,0 +1,83 @@
+[
+  {
+    "name": "BOSS-ARMOUR-the-dragon-unarmoured",
+    "file": "src/scenes/dragonHost.js",
+    "old": ": throughMyArmour(e, raw);",
+    "new": ": raw;",
+    "tests": [
+      "test/scenes/dragon3_host.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-dragon-elements-met",
+    "file": "src/scenes/dragonHost.js",
+    "old": "    const n = w ? savedShare(raw,",
+    "new": "    const n = w ? savedShare(throughMyArmour(e, raw),",
+    "tests": [
+      "test/scenes/dragon3_host.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-Remnant-unarmoured",
+    "file": "src/scenes/superDungeon/sdRemnantBlows.js",
+    "old": "blow ? throughMyArmour(e, told) : told;",
+    "new": "told;",
+    "tests": [
+      "test/net/superDungeon/sd8d_remnant_blows.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-Hour-met",
+    "file": "src/scenes/superDungeon/sdRemnantBlows.js",
+    "old": "blow ? throughMyArmour(e, told) : told;",
+    "new": "throughMyArmour(e, told);",
+    "tests": [
+      "test/net/superDungeon/sd8d_remnant_blows.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-an-invasion-unarmoured",
+    "file": "src/scenes/invasionField.js",
+    "old": "throughMyArmour(deps.player, strikeDamage(share, deps.player?.maxHealth ?? 1))",
+    "new": "strikeDamage(share, deps.player?.maxHealth ?? 1)",
+    "tests": [
+      "test/systems/invasion_offline_hud.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-dragon-counted-whole",
+    "file": "src/net/bossRef.js",
+    "old": "countedShare(Math.min(1, Math.max(0, a.p)), a.el), (x, z) => egInBlow",
+    "new": "Math.min(1, Math.max(0, a.p)), (x, z) => egInBlow",
+    "tests": [
+      "test/net/dragon/dragon2_law.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-Remnant-counted-whole",
+    "file": "src/net/bossRef.js",
+    "old": "const bodyShare = countedShare(A.pct, S.el);",
+    "new": "const bodyShare = A.pct;",
+    "tests": [
+      "test/net/int11_body.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-Hour-counted-at-the-least",
+    "file": "src/net/bossRef.js",
+    "old": "SD_ARENA_SLACK), b, a.at)) out.push({ sub: b.sub, share });",
+    "new": "SD_ARENA_SLACK), b, a.at)) out.push({ sub: b.sub, share: countedShare(share, null) });",
+    "tests": [
+      "test/net/int11_body.test.js"
+    ]
+  },
+  {
+    "name": "BOSS-ARMOUR-the-whole-blow-landed",
+    "file": "src/scenes/plainBlowOnMe.js",
+    "old": "  return landed;",
+    "new": "  return told;",
+    "tests": [
+      "test/scenes/plainBlowOnMe.test.js"
+    ]
+  }
+]

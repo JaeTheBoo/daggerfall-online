@@ -13,11 +13,13 @@ import { createSdFightLink } from '../../../src/net/superDungeon/sdFightLink.js'
 import { validSdOut } from '../../../src/net/wire.js';
 import { SD_ARENA, realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { POOL_TICK_MS, COURT_R } from '../../../src/net/gate/gateBrain.js';
-import { strikeDamage, STRIKE_LATE_MS } from '../../../src/net/gate/gateStrike.js';
+import { strikeDamage, armouredBlow, STRIKE_LATE_MS } from '../../../src/net/gate/gateStrike.js';
+import { ordinaryHitKept } from '../../../src/combat/breachArmour.js';
 import {
   createSdRemnantBlows, sdTelegraphShapes, sdPoolShapes, sdBlowsInFlight, SD_BLOW_COLOR, SD_BLOWS_TEXT, SD_BLOW_CUES, SD_TELEGRAPH_FLOOR, SD_ARENA_CENTRE,
 } from '../../../src/scenes/superDungeon/sdRemnantBlows.js';
 import { arenaToDungeon } from '../../../src/scenes/superDungeon/sdRemnant.js';
+import { playerBody, inSuit, DAEDRIC } from '../../armouredBody.mjs';
 import { GateTelegraphRenderer, TELEGRAPH_KIND, TELEGRAPH_EDGE, TELEGRAPH_EDGE_DAGON, TELEGRAPH_FLASH_MS, TELEGRAPH_MARGIN, TELEGRAPH_POOL, telegraphQuadOver } from '../../../src/render/gate/gateTelegraph.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -135,7 +137,7 @@ test('SD8d THE FLOOR SHOWS EACH BLOW: the Stomp\'s disc filling to its landing, 
 // ── the driver ────────────────────────────────────────────────────────
 
 /** A fight heard by a real link on a clock the test turns, and the arena's blows over it. */
-function rig({ at = [0, -6], alive = true, maxHealth = 200 } = {}) {
+function rig({ at = [0, -6], alive = true, maxHealth = 200, body = {} } = {}) {
   let clock = T0 + 20_000, ground = true;
   const L = createSdFightLink({ now: () => clock });
   const f = newRemnantFight(4, 1, T0);
@@ -143,7 +145,7 @@ function rig({ at = [0, -6], alive = true, maxHealth = 200 } = {}) {
   L.word(validSdOut({ ...remnantStateOf(f), me: 1 }));
   const struck = [], said = [], sounds = [];
   let pos = at;
-  const e = { health: alive ? maxHealth : 0, maxHealth };
+  const e = Object.assign(body, { health: alive ? maxHealth : 0, maxHealth });
   const B = createSdRemnantBlows({
     link: L, audio: { play3d: (clip, p, vol, o) => sounds.push({ clip, p, vol, pitch: o.pitch }) },
     feet: () => (pos ? arenaToDungeon(pos[0], pos[1]) : null), grounded: () => ground, player: () => e,
@@ -200,6 +202,31 @@ test('SD8d THE DRIVER JUDGES ON MY FEET: a Stomp landing on me strikes once, its
   o.word({ k: 'atk', b: 0, i: 11, a: S.id, at: A0, x: 0, z: 8, yw: 0, tg: [] });
   o.across(A0 - 100, A0 + 2000);
   assert.deepEqual(o.struck, [], 'out of the Hour');
+});
+
+test('SD8d MY ARMOUR takes its part of the Stomp and its ring, the Hour-Hand and the Volley, the Remnant\'s and an Echo\'s; the burning brass and the Hour\'s own land whole', () => {
+  const A0 = T0 + 21_000;
+  const suited = () => inSuit(playerBody(50), DAEDRIC);
+  const kept = ordinaryHitKept(suited());
+  /** What blow `A` takes from a body in Daedric standing `at`, strike by strike, over its span. */
+  const takes = (A, at, o = {}, { b = SD_BODY.remnant, ms = 2000 } = {}) => {
+    const r = rig({ at, maxHealth: 1000, body: suited() });
+    if (b === SD_BODY.gold) r.word({ k: 'ec', e: [[100, 100, T0, 0], [100, 100, T0, 0]], at: T0 });
+    r.word({ k: 'atk', b, i: ++I, a: A.id, at: A0, x: 0, z: 8, yw: 0, tg: [], ...o });
+    r.across(A0 - 100, A0 + ms);
+    return r.struck.map((x) => x.dmg);
+  };
+  const cut = (pct, base) => armouredBlow(strikeDamage(pct, 1000, base), kept);
+  const { stomp, hand, volley, pulse, end } = SD_BLOWS;
+  assert.ok(cut(stomp.pct, stomp.base) < strikeDamage(stomp.pct, 1000, stomp.base));
+  assert.deepEqual(takes(stomp, [0, 6]), [cut(stomp.pct, stomp.base)]);
+  assert.deepEqual(takes(stomp, [0, 6], {}, { b: SD_BODY.gold }), [cut(stomp.pct, stomp.base)], 'an Echo\'s');
+  assert.deepEqual(takes(stomp, [0, 20]), [cut(stomp.ringPct, stomp.ringBase)], 'the ring');
+  assert.deepEqual(takes(hand, [0, 10], { z: 0, sw: 1 }, { ms: hand.active + 500 }), [cut(hand.pct, hand.base)]);
+  const [landing, bite] = takes(volley, [4, 4], { tg: [[4, 4]] });
+  assert.deepEqual([landing, bite], [cut(volley.pct, volley.base), strikeDamage(volley.pool.pct, 1000, volley.pool.base)], 'its landing cut, its burning brass whole');
+  assert.deepEqual(takes(pulse, [0, -6], { n: 2 }, { b: SD_BODY.hour, ms: 400 }), [strikeDamage(pulsePct(2), 1000, 0)]);
+  assert.deepEqual(takes(end, [0, -6], {}, { b: SD_BODY.hour, ms: 400 }), [strikeDamage(SD_END_PCT, 1000, 0)]);
 });
 
 test('SD8d THE BRASS BURNS, THE HOUR STRIKES: the Volley\'s landing strikes once and lays its brass - a bite a tick, the first a tick after I stood in it, none once it burns out or I step away; the Pulse its share of its count; the Reset as it lands - said as it gathers, never once broken; the End said once and every one of its blows struck (mutants: the first bite at once; a broken Reset landing; the End said at every blow)', () => {

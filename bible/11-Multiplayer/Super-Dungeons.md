@@ -73,6 +73,10 @@ break first or it lands for 70%. The Mantella Pulse beats every 30 s throughout,
 after the first blow. Each Hollow keeps one of six Endings (its element and signature) and two of nine omens
 (`src/net/superDungeon/sdMarks.js`).
 
+**Armour in the arena.** The Stomp and its ring, the Hour-Hand and the Volley are blows of a body, the Remnant's or an
+Echo's, so the struck player's armour meets them (`World-Bosses.md`, Armour against his blows). One that its Ending gave
+an element meets the saving throw instead. The Pulse, the Reset, the Hour's End and the burning brass meet no armour.
+
 Under the relay setting `BOSS_BLOWS` at `server`, a fighter's blow on the Remnant, an Echo or a Heart is rolled by
 the game server on the character's record, and its count of the character's health decides the one life
 (Server-Combat.md, "The Shattered Hour").

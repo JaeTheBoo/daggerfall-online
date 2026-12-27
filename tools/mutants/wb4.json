@@ -245,8 +245,8 @@
   {
     "name": "WB4-the-throw-skipped",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "    if (so.saved) dmg = savedShare(dmg, save(e, so.el));",
-    "new": "    if (false) dmg = savedShare(dmg, save(e, so.el));",
+    "old": "    const dmg = so.saved ? savedShare(told, save(e, so.el)) : so.el == null ? throughMyArmour(e, told) : told;",
+    "new": "    const dmg = so.saved ? told : so.el == null ? throughMyArmour(e, told) : told;",
     "tests": [
       "test/net/gate/wb4_gate_boss.test.js"
     ]
