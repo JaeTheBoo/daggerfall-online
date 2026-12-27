@@ -25,6 +25,7 @@ import { liveBlows, resetBlows, makeBlow, BLOW_COLOR } from '../../../src/ai/foe
 import { applyBlowRecord } from '../../../src/ai/puppetBlows.js';
 import { markFoeStruck, markFoeThreat, tickFoeTarget, foeTarget, clearFoeTarget, THREAT_YIELD_S, FOE_TARGET_SECONDS } from '../../../src/ui/hud/hudFoeTarget.js';
 import { HIT_TAGS, TAG_JOIN_MS, tagHit, showWord, mountHitNumbers, unmountHitNumbers } from '../../../src/ui/hitNumbers.js';
+import { COMBAT_NUMBERS_CSS } from '../../../src/ui/combatNumbers/numberSheet.js';
 import { reportPlayerAttack } from '../../../src/combat/formulas.js';
 import { windupDoor, windupTag, tellCues } from '../../../src/scenes/hostCombat.js';
 import { FEATURES } from '../../../src/systems/features.js';
@@ -225,7 +226,7 @@ test('TELL9: the words - Stagger, Holds, Open, Perfect, Weakness; the door\'s wo
     assert.deepEqual(dom.words(), [['hitnum hitnum-hit', '7', 'Holds']]);
     reportPlayerAttack({ hit: true, damage: 21, backstab: true, target });
     assert.equal(windupTag('stagger', f, false), 'Stagger');
-    assert.deepEqual(dom.words()[1], ['hitnum hitnum-crit', '21', 'Backstab', 'Stagger'], 'beside a backstab\'s own');
+    assert.deepEqual(dom.words()[1], ['hitnum hitnum-backstab', '21', 'Backstab', 'Stagger'], 'beside a backstab\'s own');
     assert.equal(windupTag('break', f, false), null, 'a break inside the stagger guard says nothing - the mark going out says it');
     assert.equal(windupTag(null, f, true), 'Open', 'an overreached foe my blow could not stagger');
     assert.equal(windupTag('stagger', f, true), 'Stagger', '...and one it did');
@@ -402,8 +403,7 @@ test('TELL9: the enhanced HUD draws the track under the foe\'s health - its stat
   assert.match(css, /\.hud-foepoise\.poise-staggered \.hud-poisefill \{ background: #fff; \}\n\.hud-foepoise\.poise-staggered\.poise-flash \.hud-poisefill \{ animation: hud-poise-flash/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.hud-foepoise\.poise-staggered\.poise-flash \.hud-poisefill \{ animation: none; \} \}/);
   assert.match(css, /body:has\(\.hud-foe\.on\.poised\) \.qtrack \{ --qt-clear: calc\(18px \+ 28px \* var\(--hud-scale, 1\) \+ 30px \+ 74px \* var\(--hud-scale, 1\) \+ var\(--qt-town, 0px\)\); \}/);   // PIN MOVED (AUDIT FB1029g P6): the town panel's height joins the sum
-  assert.match(css, /\.hitnum-word \{/);
-  assert.match(css, /\.hitnum-perfect \{/);
+  assert.match(COMBAT_NUMBERS_CSS, /\.hitnum-word, \.hitnum-perfect, [^{]*\{ letter-spacing: 0\.2em; text-transform: uppercase; \}/);
   assert.match(rd('src/scenes/hostCombat.js'), /setFoePoiseReader\(\(f\) => poiseTrack\(f\?\.ai\)\);/, 'the host registers the brain\'s reading (the HUD imports no brain)');
 });
 

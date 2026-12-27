@@ -138,14 +138,14 @@ test('gs blow: the critical strike and the backstab a verdict names show on the 
   assert.equal(judged(3, { d: 5 }, 200), true);
   assert.deepEqual(shown, [
     { kind: 'crit', text: '6', tag: null },
-    { kind: 'crit', text: '18', tag: 'Backstab' },
+    { kind: 'backstab', text: '18', tag: 'Backstab' },
     { kind: 'hit', text: '5', tag: null },
   ], 'gold for a critical strike, gold and tagged for a backstab, white for a plain hit');
   assert.deepEqual(lines, [successfulBackstabText()], 'the backstab alone is said');
   const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
   sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
   assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, cr: true, bs: true }, foes, 310), true);
-  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'crit', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
+  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'backstab', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
 });
 
 test('gs blow: what a verdict\'s strike spells took shows on the hit numbers before the blow\'s own, for a hit, a miss and a shaft', (t) => {

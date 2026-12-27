@@ -3,7 +3,7 @@
 //
 // THE WORDS. The enhanced skin (Enhanced Plus, and Daggerfall Online Grimoire over it) writes every word in its own game face - the
 // pixel stack, or the pack's Alagard. The player may write them instead in a plain sans, a monospace, OpenDyslexic
-// (shipped under public/fonts/opendyslexic/, SIL OFL - it is fetched only when chosen), or any font installed on
+// (shipped under public/fonts/opendyslexic/, SIL OFL - it is fetched only when words are in it), or any font installed on
 // their own machine, named or picked from the list the browser gives (the Local Font Access API, where there is one).
 // One sheet says it: every element under the body in the chosen face, but the wordmark. Canvas text (the classic
 // windows, the world) is drawn by the game and keeps its own font. (A player's name stands apart from what they write
@@ -12,6 +12,8 @@ import { getPref, setPref } from '../systems/uiPrefs.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 
 export const TEXT_FONT_STYLE_ID = 'daggerfall-online-text-font';
+/** The sheet that holds OpenDyslexic's two weights, for a page that writes only some of its words in them. */
+export const DYSLEXIC_STYLE_ID = 'daggerfall-online-dyslexic-face';
 export const TEXT_FONTS = Object.freeze({
   game: 'Game',
   sans: 'Sans',
@@ -52,16 +54,40 @@ export function wordStack(id = textFont(), system = textFontSystem()) {
 const fontUrl = (file, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
   new URL(`${DYSLEXIC_DIR}/${file}`, root).href;
 
+/** OpenDyslexic's two weights, as a sheet declares them: a page fetches a weight only when words wear it. */
+const dyslexicFaceCss = () =>
+  `@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 400; font-display: swap; src: url("${fontUrl('opendyslexic-latin-400-normal.woff2')}") format('woff2'); }
+@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 700; font-display: swap; src: url("${fontUrl('opendyslexic-latin-700-normal.woff2')}") format('woff2'); }
+`;
+
+/** Have OpenDyslexic ready on a page whose other words may be in another font. @param {any} [doc] */
+export function injectDyslexicFace(doc = globalThis.document) {
+  if (!doc?.head || doc.getElementById(DYSLEXIC_STYLE_ID)) return;
+  const sheet = doc.createElement('style');
+  sheet.id = DYSLEXIC_STYLE_ID;
+  sheet.textContent = dyslexicFaceCss();
+  doc.head.append(sheet);
+}
+
+/**
+ * Write one element in a font of its own, over the sheet below and every skin's rule, or in its page's font again.
+ * Most fonts lack a bold or an italic of their own, so made-up ones are allowed.
+ * @param {HTMLElement} node @param {string | null} stack a font-family value, or null for the page's font
+ */
+export function wearFont(node, stack) {
+  const looks = { 'font-family': stack ?? '', '-webkit-font-smoothing': 'auto', 'font-synthesis': 'weight style' };
+  for (const [name, value] of Object.entries(looks)) {
+    if (stack) node.style.setProperty(name, value, 'important');
+    else node.style.removeProperty(name);
+  }
+}
+
 /** The sheet, for the choice in hand. */
 export function textFontCss(id = textFont(), system = textFontSystem()) {
   const words = wordStack(id, system);
   const keep = [...KEEP_SELECTORS, ...KEEP_SELECTORS.map((q) => `${q} *`)].join(', ');
   let css = '/* TEXT-FONT: ui/textFont.js */\n';
-  if (id === 'dyslexic') {
-    css += `@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 400; font-display: swap; src: url("${fontUrl('opendyslexic-latin-400-normal.woff2')}") format('woff2'); }
-@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 700; font-display: swap; src: url("${fontUrl('opendyslexic-latin-700-normal.woff2')}") format('woff2'); }
-`;
-  }
+  if (id === 'dyslexic') css += dyslexicFaceCss();
   if (words) {
     css += `:root { --daggerfall-online-text-font: ${words}; }
 body, body *:not(:is(${keep})) { font-family: var(--daggerfall-online-text-font) !important; -webkit-font-smoothing: auto !important; font-synthesis: weight style !important; }

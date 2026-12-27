@@ -53,6 +53,6 @@ test('TEXT-FONT worn with the look, offered on its card', () => {
   assert.match(plus, /mountTextFont\(doc\);   \/\/ TEXT-FONT: under either look/);
   const menu = readFileSync(new URL('../../../src/ui/enhanced/enhancedMenu.js', import.meta.url), 'utf8');
   assert.match(menu, /choiceRow\('Text font', TEXT_FONTS, textFont\(\)/);
-  assert.match(menu, /if \(textFont\(\) === 'system'\) card\.append\(systemFontRow\(render\)\)/);
+  assert.match(menu, /if \(textFont\(\) === 'system'\) card\.append\(systemFontRow\(\)\)/);
   assert.doesNotMatch(menu, /'Player names'/);
 });

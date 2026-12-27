@@ -16,6 +16,7 @@ import { courtToDungeon } from '../../../src/world/gate/gateArena.js';
 import { createGateCourt } from '../../../src/scenes/gate/gateCourt.js';
 import { meteorFall, FX_KINDS, FX_LIGHT_MS, METEOR_FALL_MS, METEOR_ELEV_DEG, METEOR_FROM_M } from '../../../src/render/gate/gateFx.js';
 import { HIT_FLASH_PEAK, HIT_FLASH_S } from '../../../src/systems/hitFlash.js';
+import { NUMBER_KINDS } from '../../../src/ui/combatNumbers/numberKinds.js';
 import { numberFor } from '../../../src/ui/hitNumbers.js';
 import { shakePlayerDamage, flashPlayerDamage, setRemoveHealthListener, playerDamageFlash } from '../../../src/ui/damageFlash.js';
 import { destroyGateBossBar } from '../../../src/ui/gate/gateBossBar.js';
@@ -102,7 +103,7 @@ test('WB13d a blow into his ward says Warded - never a number, the relay refuses
   assert.deepEqual(numberFor({ hit: true, damage: 14, target: { warded: true } }), { kind: 'warded', text: 'Warded', tag: null });
   assert.deepEqual(numberFor({ hit: true, damage: 14, target: { warded: false } }), { kind: 'hit', text: '14', tag: null });
   assert.deepEqual(numberFor({ hit: false, target: { warded: true } }), { kind: 'miss', text: 'Miss', tag: null }, 'a miss is a miss');
-  assert.match(read('src/ui/enhanced/enhancedStyle.js'), /\.hitnum-warded \{ font-size: calc\(20px \* var\(--hud-scale, 1\)\); font-weight: 600; color: #ffdf8e; \}/);
+  assert.deepEqual([NUMBER_KINDS.warded.size, NUMBER_KINDS.warded.weight, NUMBER_KINDS.warded.color], [20, 600, '#ffdf8e']);
   assert.match(read('src/scenes/dungeonContext.js'), /b\.entity\.warded = !!b\.warded;/);
 });
 

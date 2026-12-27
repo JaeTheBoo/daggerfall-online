@@ -2054,6 +2054,10 @@
 !/src/ui/collections/*.mjs
 !/src/ui/collectionsPage.js
 !/src/ui/combatFeelReadout.js
+!/src/ui/combatNumbers/
+/src/ui/combatNumbers/*
+!/src/ui/combatNumbers/*.js
+!/src/ui/combatNumbers/*.mjs
 !/src/ui/companionRoster.js
 !/src/ui/conductCard.js
 !/src/ui/covenWindow.js
@@ -2066,6 +2070,7 @@
 !/src/ui/deathScreen.js
 !/src/ui/decisionBox.js
 !/src/ui/deckPlanWindow.js
+!/src/ui/domElement.js
 !/src/ui/domRepaint.js
 !/src/ui/dragonBar.js
 !/src/ui/duelPrompt.js
@@ -2109,6 +2114,7 @@
 !/src/ui/flagArt.js
 !/src/ui/flcPlayer.js
 !/src/ui/fleetPage.js
+!/src/ui/fontNameRow.js
 !/src/ui/fpsCounter.js
 !/src/ui/freezeScreen.js
 !/src/ui/gambitTableHud.js
@@ -2744,6 +2750,7 @@
 /test/formats/worldData/*
 !/test/formats/worldData/townfileswarm.test.js
 !/test/inProcessWorker.mjs
+!/test/numberScreen.mjs
 !/test/render/
 /test/render/*
 !/test/render/grassthread.test.js
@@ -2766,6 +2773,12 @@
 !/test/systems/weather/
 /test/systems/weather/*
 !/test/systems/weather/snowpackthread.test.js
+!/test/ui/
+/test/ui/*
+!/test/ui/combatNumbers/
+/test/ui/combatNumbers/*
+!/test/ui/combatNumbers/*.js
+!/test/ui/combatNumbers/*.mjs
 !/tools/
 /tools/*
 !/tools/_path.mjs

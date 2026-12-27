@@ -62,7 +62,7 @@ export default [
         requestAnimationFrame: 'readonly', cancelAnimationFrame: 'readonly',
         performance: 'readonly', fetch: 'readonly', navigator: 'readonly',
         globalThis: 'readonly', URLSearchParams: 'readonly', URL: 'readonly',
-        setTimeout: 'readonly', clearTimeout: 'readonly', alert: 'readonly',
+        setTimeout: 'readonly', clearTimeout: 'readonly', queueMicrotask: 'readonly', alert: 'readonly',
         setInterval: 'readonly', clearInterval: 'readonly',
         // AUDIT-SRVN F3: the build poll cancels a request on a deadline
         // rather than leaking the socket. Node 17.3+ and every browser
