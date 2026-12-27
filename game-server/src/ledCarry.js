@@ -34,6 +34,8 @@ function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {num
     level: f.builtLevel,
     health: f.entity.health,
     maxHealth: f.entity.maxHealth,
+    // the group its health was raised for (groupStand.js)
+    ...(f.entity.groupSize > 1 ? { group: f.entity.groupSize } : {}),
     dead: f.dead === true,
     feet: [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]],
     yaw: f.ai.yaw ?? 0,

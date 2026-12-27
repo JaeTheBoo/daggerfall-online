@@ -423,6 +423,9 @@ test('foes: a foe\'s blow that reaches the seat is rolled from that seat\'s shee
   assert.equal(rolled[0].target, seat.sheet, 'the seat\'s own sheet takes the blow');
   assert.equal(rolled[0].opts.rolls, foes.rolls, 'on the room\'s rolls');
   assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1, w: 1, ev }, 'and the client reads it whole');
+  f.entity.groupSize = 4;
+  assert.equal(foes.blow(f, { ...seat, send: () => {} }, 1100).dmg, 13, 'a foe that stands for a group of four strikes as if they all fought it');
+  f.entity.groupSize = 1;
   const other = { ...seatAt([0, 0, 0], 'seat0002'), account: 'acct-b' };
   assert.equal(landBlow(foes, seat, 0, 1, 2000), 1);
   assert.equal(landBlow(foes, other, 0, 1, 2000), 1);

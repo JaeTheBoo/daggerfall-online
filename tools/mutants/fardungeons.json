@@ -400,8 +400,8 @@
   {
     "name": "FD-log-says-no-grade",
     "file": "game-server/src/balanceLog.js",
-    "old": "far: room.farGrade ?? 0,",
-    "new": "far: 0,",
+    "old": "far: room.farGrade ?? 0, level: room.playerLevel ?? null, group: room.group",
+    "new": "far: 0, level: room.playerLevel ?? null, group: room.group",
     "tests": [
       "test/server/gameserver_balancelog.test.js"
     ]

@@ -66,6 +66,7 @@ import { ActionTextBox, ActionInputBox } from '../ui/actionText.js';
 import { searchableKind, searchName, SEARCH_KINDS, SEARCH_FOES_PER_PLAYER, SEARCH_FOE_SPACING, SEARCH_DOOR_REACH_M, searchKey, searchCooldownLeft, markSearched, isPicked, markPicked, searchedText, searchReachFor, searchLockValue, rollSearchOutcome, pickSearchUndead, pickRosterFoe, rollSearchElite, searchMessage, mintSearchFind, setSearchClock } from '../systems/searchables.js';   // SEARCH1: coffins, shelves, headstones, chests and crates
 import { kinPickerOf } from '../characters/foeKin.js';   // a search's group: the named foe and its kin, mixed
 import { farTermsOf, standLayoutFoes } from '../characters/farFoes.js';
+import { foeRosterSeed } from '../systems/dungeon/foeRoster.js';
 import { dungeonFarGrade } from '../systems/dungeon/farDungeon.js';
 import { standInDungeon } from '../systems/dungeon/dungeonFoeStand.js';
 import { limitedBlow } from '../combat/foeBlowLimit.js';
@@ -1109,17 +1110,18 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   await standDungeonFlora({ blocks: dungeon.blocks, collider, getTexture, flatGroups, positionsOf: (id) => cpuModels.get(id)?.positions ?? null, seed: dfLocation?.dungeon?.recordElement?.header?.locationId ?? 0 });   // SEABED: every flooded block's seabed, batched with the layout's flats (world/dungeon/dungeonFlora.js)
 
   // Enemies (C3): the classic selection over this dungeon's markers -
-  // fixed (record 16) + random (record 15, LocationId-seeded tables).
+  // fixed (record 16) + random (record 15, tables seeded by the LocationId, or by whose copy and which day).
   // Classic billboards join the flat batches (RDB raw-pivot rule);
   // gender picks the archive; record 0 is the standing frame (no AI -
   // Characters C5 rigs replace these).
+  const _foesSeed = foeRosterSeed(dfLocation, opts.foesRoll?.());   // every roll of its foes, as the game server's room takes them
   const _layoutEnemies = collectDungeonEnemies(
     dungeon.blocks.map((b) => ({
       markers: b.layout.markers, waterLevel: b.layout.waterLevel,
       originX: b.originX, originZ: b.originZ,
     })),
     {
-      ...dungeonPlace(dfLocation),   // DEX3: its LocationId and the place a mod's table is picked for
+      ...dungeonPlace(dfLocation, _foesSeed),   // DEX3: its foes' seed and the place a mod's table is picked for
       dungeonType: dfLocation.mapTableData.dungeonType,
       playerLevel: _superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity),   // SOFTCAP2: a mentor's dungeon draws the GROUP's monsters. ChooseRandomEnemyType bands on the LIVE level (wired audit 2026-08-16; was stuck at the default 1); SD4a: a Super dungeon's at the top band
     });
@@ -1133,9 +1135,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // share every LoadID - the stop is the PLACED block's: keyed by its index and the LoadID together
   const _deepFoeCleared = new Set(_deepStops.filter((s) => s.kind === 'foe' && _deepCleared.has(s.key)).map((s) => `${s.block}:${s.loadID}`));
   // A HALL - a vault of the deep, a Cyrodiil hall - holds the high tiers alone: every rat, bat and orc of its template's
-  // tables swapped for its ring's own (systems/wild/wildDungeons.js wildHallFoes: a pure pick by its id, every client alike)
+  // tables swapped for its ring's own (systems/wild/wildDungeons.js wildHallFoes: a pure pick by its foes' seed, every client in it alike)
   if (dfLocation?.wildRing > 0) {
-    const swapped = wildHallFoes(_layoutEnemies, dfLocation.wildRing, dfLocation.dungeon.recordElement.header.locationId >>> 0);
+    const swapped = wildHallFoes(_layoutEnemies, dfLocation.wildRing, _foesSeed >>> 0);
     for (let i = 0; i < swapped.length; i++) _layoutEnemies[i] = swapped[i];
   }
   // PROF2: A DUNGEON VEIN'S WALL (profIdentity / veinWall below; bible/06-Systems/Professions-Arc.md 23) - over the
@@ -1188,7 +1190,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     : (_undercroftHall ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);   // the hall's chained beasts, never a random foe, and past its reach the keep's own (the game server's list too)
   // each group of one kind mixed over its kin, and online far from a city some turned into stronger creatures, as the
   // game server stands the room's; more of those stand as champions and elites
-  const _foesSeed = dfLocation.dungeon.recordElement.header.locationId;
   const _eliteOnline = isOnlinePage() || opts.selfId?.() != null;
   const _farGrade = _eliteOnline ? dungeonFarGrade(dfLocation) : 0;
   const _farTerms = farTermsOf(_farGrade, effectiveLevel(playerEntity));
@@ -1196,12 +1197,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (wearDungeonMarks, eliteLootOpts), on every client alike
   if (!_undercroftHall) markDungeonChampions(enemies, _foesSeed, _farTerms.championPerMille);   // ARENA-FIX 4: no champion among the chained beasts   // LOOT7: the layout's champions, a hash of the place and the marker - every client the same, no wire word
   // ELITE FOES: an Elite Dungeon holds 3 or 4 champions among its foes - a pure pick over the list every client builds,
-  // seeded by the dungeon's own id, so every client marks the same records (systems/eliteFoes.js)
+  // by the seed of its foes, so every client in it marks the same records (systems/eliteFoes.js)
   // ...and a normal dungeon at most one, one time in five
   // BAL4: online always, and offline wherever the loot ladder stands - elitesAllowed (the room's id is read straight off opts - onlineRoom() is declared below)
   // (ARENA-FIX 4: the undercroft's chained beasts stand passive, which the pick never takes)
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
-  if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, dfLocation?.dungeon?.recordElement?.header?.locationId ?? dfLocation?.name ?? '', { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)), extra: _farTerms.elites });   // SD4a: a Super dungeon's six
+  if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, _foesSeed, { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)), extra: _farTerms.elites });   // SD4a: a Super dungeon's six
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig

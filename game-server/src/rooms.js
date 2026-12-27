@@ -121,6 +121,7 @@ export class Room {
     if (nowMs - this.mentoredMs >= USES_SEND_MS) {
       this.mentoredMs = nowMs;
       mentorSeats(this.players, this.kin, nowMs);
+      this.foes?.group?.read(this.players);
     }
     for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }

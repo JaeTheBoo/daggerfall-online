@@ -110,6 +110,19 @@ const kill = (foes, seat, f) => {
   assert.equal(f.dead, true);
 };
 
+test('led carry: a foe that stood for a group carries its size, and stands at the health the next room\'s group gives it', { skip: !files }, async () => {
+  const first = await roomAt();
+  const store = new Map();
+  const seat = seatAt([...HERE], store);
+  const rat = await first.askStand(seat, ask(4, HERE), 1000).stood;
+  const alone = rat.entity.maxHealth;
+  Object.assign(rat.entity, { groupSize: 3, maxHealth: alone * 2, health: alone });
+  first.ledLeft(seat, true);
+  assert.deepEqual(seat.events.carry.foes.map((e) => [e.n, e.group]), [[4, 3]]);
+  const again = await (await roomAt()).askStand(seatAt([...HERE], store), ask(4, HERE), 1000).stood;
+  assert.deepEqual([again.entity.maxHealth, again.entity.health], [alone, Math.round(alone / 2)]);
+});
+
 test('led carry: a wounded foe stands in the next room at the health it had, and only for an ask that names the same foe', { skip: !files }, async () => {
   const first = await roomAt();
   const spot = [...HERE];

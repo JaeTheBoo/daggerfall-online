@@ -64,14 +64,15 @@ export function askTier(level, body, ask) {
 
 /**
  * A room's layout records as its page stands them: in a Cyrodiil hall each low tier swapped for its tier's high one
- * (systems/wild/wildDungeons.js wildHallFoes, keyed by the hall's location id), in any other room as they were laid.
+ * (systems/wild/wildDungeons.js wildHallFoes), in any other room as they were laid.
  * @param {any[]} records the layout's records @param {any} level the room's level
+ * @param {number} seed what the room's foes are rolled from (systems/dungeon/foeRoster.js)
  * @returns {any[]}
  */
-export function hallLayoutFoes(records, level) {
+export function hallLayoutFoes(records, level, seed) {
   const tier = hallTier(level);
   if (!tier) return records;
-  return wildHallFoes(records, tier.ring, level.location.dungeon.recordElement.header.locationId >>> 0);
+  return wildHallFoes(records, tier.ring, seed >>> 0);
 }
 
 /**

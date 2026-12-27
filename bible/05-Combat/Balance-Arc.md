@@ -57,10 +57,12 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
   it. A foe's harm at an ally or another foe takes the whole scale.
 - **A dungeon foe's hit has a limit** (`limitedBlow`, `src/combat/foeBlowLimit.js`). In any dungeon, one hit takes at
-  most 40% of the player's full health (`BLOW_LIMIT_SHARE`), from level 20 (`BLOW_LIMIT_FROM_LEVEL`). A mentor counts by
-  the level it fights at. A hit is a blow, a shot, a spell or one round of a spell; a spell of two harms is one hit. The
-  limit comes after the armour and every scale, and before the player's own guards. What answers a blow, such as
-  Thorns, still answers all of it. It holds for a dungeon's foes alone (`limitsBlowsAt`,
+  most 40% of the player's full health (`BLOW_LIMIT_SHARE`), from level 20 (`BLOW_LIMIT_FROM_LEVEL`). A mentor counts
+  by the level it fights at. A player under level 20 has the limit too in a dungeon whose foes stand at level 20 or
+  more, as a strong friend's do (`stoodLevel`). A hit is a blow, a shot, a spell or one round of a spell; a spell of
+  two harms is one hit. The limit comes after the armour and every scale, and before the player's own guards. What
+  answers a blow, such as Thorns, still answers all of it.
+- **Which foes it holds for.** The limit is on a dungeon's foes alone (`limitsBlowsAt`,
   `src/systems/dungeon/dungeonFoeStand.js`): not for a building's, the wilds', the arena's, those of Cyrodiil's elite
   halls, or those of the levels made for a gate or a breach. The game server holds a seat's count to the same limit.
 - **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an

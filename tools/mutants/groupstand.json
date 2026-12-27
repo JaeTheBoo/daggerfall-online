@@ -1,0 +1,533 @@
+[
+  {
+    "name": "GD-one-roll-for-every-owner",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": "${locationId}:${roll.owner}:",
+    "new": "${locationId}:",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-one-roll-for-every-day",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": ":${roll.day}`",
+    "new": "`",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-one-roll-for-every-dungeon",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": "`foes:${mapId}:${locationId}:",
+    "new": "`foes:",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-roll-with-no-owner",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": "!roll?.owner || ",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-main-quest-rolls-too",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": "isMainStoryDungeon(mapId) || ",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-castle-rolls-too",
+    "file": "src/systems/dungeon/foeRoster.js",
+    "old": " || CASTLE_MAP_IDS.includes(mapId)",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/foeroster.test.js"
+    ]
+  },
+  {
+    "name": "GD-health-not-raised",
+    "file": "src/systems/party/groupStand.js",
+    "old": "  entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * raise));\n",
+    "new": "",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-hurt-foe-healed",
+    "file": "src/systems/party/groupStand.js",
+    "old": "entity.maxHealth * share)) : entity.health",
+    "new": "entity.maxHealth)) : entity.health",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-dead-foe-raised",
+    "file": "src/systems/party/groupStand.js",
+    "old": "entity.health > 0 ? Math.max",
+    "new": "entity.health >= 0 ? Math.max",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-raised-from-one-each-time",
+    "file": "src/systems/party/groupStand.js",
+    "old": "partyToughness(now) / partyToughness(before)",
+    "new": "partyToughness(now)",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-foe-goes-down",
+    "file": "src/systems/party/groupStand.js",
+    "old": "  if (now <= before) return false;\n",
+    "new": "  if (now === before) return false;\n",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-fewest-hits-stay",
+    "file": "src/systems/party/groupStand.js",
+    "old": "  if (entity.fewestHits > 1) entity.fewestHits *= raise;\n",
+    "new": "",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-skills-learn-from-a-group",
+    "file": "src/systems/party/groupStand.js",
+    "old": "  notePlayerScale(entity, { health: raise });\n",
+    "new": "",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-blows-by-the-group-alone",
+    "file": "src/systems/party/groupStand.js",
+    "old": "Math.max(foeFighters(foe, nowMs), partySizeOf(foe?.entity?.groupSize ?? 1))",
+    "new": "partySizeOf(foe?.entity?.groupSize ?? 1)",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-size-of-any-day",
+    "file": "src/systems/party/groupStand.js",
+    "old": "kept[0] === day",
+    "new": "kept[0]",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-old-days-kept",
+    "file": "src/systems/party/groupStand.js",
+    "old": " && kept?.[0] >= day",
+    "new": "",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-sizes-unbounded",
+    "file": "src/systems/party/groupStand.js",
+    "old": "others.slice(1 - GROUP_PLACES_MAX)",
+    "new": "others",
+    "tests": [
+      "test/systems/party/groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-shared-room-for-a-group",
+    "file": "game-server/src/groupStand.js",
+    "old": "instancePlaceOf(instanceOf(level.roomKey)?.base)",
+    "new": "instancePlaceOf(instanceOf(level.roomKey)?.base ?? level.roomKey)",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-castle-for-a-group",
+    "file": "game-server/src/groupStand.js",
+    "old": " || CASTLES.has(place)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-allies-raised",
+    "file": "game-server/src/groupStand.js",
+    "old": "!record?.ally && !record?.allied && ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-named-level-raised",
+    "file": "game-server/src/groupStand.js",
+    "old": "record?.level == null && ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-staff-boss-raised",
+    "file": "game-server/src/groupStand.js",
+    "old": " && !isStaffBoss(entity)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-party-elsewhere-counts",
+    "file": "game-server/src/groupStand.js",
+    "old": " && players.has(account)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-size-not-carried",
+    "file": "game-server/src/groupStand.js",
+    "old": "keepGroupSize(events.carry.groups, this.place, this.room.rosterDay, this.size)",
+    "new": "events.carry.groups",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-visitor-carries-it",
+    "file": "game-server/src/groupStand.js",
+    "old": "    for (const { events } of grouped) {",
+    "new": "    for (const { events } of players.values()) {",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-carried-size-unread",
+    "file": "game-server/src/groupStand.js",
+    "old": "    if (this.place) this.raise(keptGroupSize(seat?.events?.carry?.groups, this.place, this.room.rosterDay));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-pages-not-told-at-once",
+    "file": "game-server/src/groupStand.js",
+    "old": "    this.room.owed = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-new-health-untold",
+    "file": "game-server/src/groupStand.js",
+    "old": ".rec)) foe.maxSent = false;",
+    "new": ".rec)) continue;",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-log-says-no-group",
+    "file": "game-server/src/groupStand.js",
+    "old": "    noteGroupRaised(this.room, this.size);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-frame-says-no-level",
+    "file": "game-server/src/groupStand.js",
+    "old": "return { lv: this.room.playerLevel, ...(",
+    "new": "return { ...(",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-carry-leaves-the-sizes",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    groups: c.groups ?? undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-sizes-not-taken-in",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (d.groups && typeof d.groups === 'object' && !Array.isArray(d.groups)) c.groups = d.groups;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-build-stands-for-one",
+    "file": "game-server/src/foes.js",
+    "old": "    this.group.wear(entity, e);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-seat-in-says-no-size",
+    "file": "game-server/src/foes.js",
+    "old": "    this.group.join(seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-full-frame-says-nothing",
+    "file": "game-server/src/foes.js",
+    "old": "      Object.assign(data, this.group.words());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-room-reads-no-party",
+    "file": "game-server/src/rooms.js",
+    "old": "      this.foes?.group?.read(this.players);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-server-rolls-one-list",
+    "file": "game-server/src/foes.js",
+    "old": "    if (dungeon.blocks.length) this.rosterSeed = ",
+    "new": "    if (!dungeon) this.rosterSeed = ",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-tables-by-the-place",
+    "file": "game-server/src/foes.js",
+    "old": "{ ...this.place, locationId: this.rosterSeed, ",
+    "new": "{ ...this.place, ",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-keep-stands-todays-roll",
+    "file": "game-server/src/foes.js",
+    "old": "this.kept ? (this.kept.day ?? null) : dungeonDayOf",
+    "new": "dungeonDayOf",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-keep-forgets-its-day",
+    "file": "game-server/src/roomKeep.js",
+    "old": "day: foes.rosterDay, ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-disk-forgets-the-day",
+    "file": "game-server/src/roomMemory.js",
+    "old": "l: foes.playerLevel, y: foes.rosterDay ?? undefined,",
+    "new": "l: foes.playerLevel,",
+    "tests": [
+      "test/server/gameserver_memory.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-kept-day-not-written-again",
+    "file": "game-server/src/roomMemory.js",
+    "old": " y: kept.day ?? undefined,",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_memory.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-blow-by-who-fights",
+    "file": "game-server/src/foes.js",
+    "old": "fightersWeighed(f, nowMs), seat)",
+    "new": "foeFightersUpTo(f, nowMs, 8), seat)",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GD-an-arrow-for-one",
+    "file": "game-server/src/shots.js",
+    "old": "fightersWeighed(foe, room.nowMs)",
+    "new": "1",
+    "tests": [
+      "test/server/gameserver_shots.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-hall-swaps-by-its-place",
+    "file": "game-server/src/tierFoes.js",
+    "old": "tier.ring, seed >>> 0)",
+    "new": "tier.ring, level.location.dungeon.recordElement.header.locationId >>> 0)",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "GD-weak-foes-pay-a-strong-friend",
+    "file": "game-server/src/loot.js",
+    "old": "this.foes.group?.place ? Math.min(level, roomBaseLevel(stood)) : level",
+    "new": "level",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-shared-room-pays-by-its-foes",
+    "file": "game-server/src/loot.js",
+    "old": "this.foes.group?.place ? Math",
+    "new": "this.foes.group ? Math",
+    "tests": [
+      "test/server/gameserver_groupstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-downed-foe-carried-up",
+    "file": "game-server/src/restEncounters.js",
+    "old": "Math.ceil(carried.health * raise)",
+    "new": "Math.max(1, Math.ceil(carried.health * raise))",
+    "tests": [
+      "test/server/gameserver_revenant.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-carried-foe-forgets-its-group",
+    "file": "game-server/src/ledCarry.js",
+    "old": "    ...(f.entity.groupSize > 1 ? { group: f.entity.groupSize } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-weak-friend-unheld",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "Math.max(effectiveLevel(player), foe.stoodLevel ?? 0)",
+    "new": "effectiveLevel(player)",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-server-holds-no-weak-friend",
+    "file": "game-server/src/foes.js",
+    "old": "this.farGrade, playerLevel, this.playerLevel);",
+    "new": "this.farGrade, playerLevel, 0);",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-page-hears-no-level",
+    "file": "src/scenes/gsRoomStand.js",
+    "old": "entity.stoodLevel = data.lv;",
+    "new": "entity.stoodLevel ??= data.lv;",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-every-foe-takes-a-level",
+    "file": "src/scenes/gsRoomStand.js",
+    "old": "if (entity?.blowsLimited) ",
+    "new": "if (entity) ",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-group-told-each-frame",
+    "file": "src/scenes/gsRoomStand.js",
+    "old": " && say(groupLine(size))) told = size;",
+    "new": ") say(groupLine(size));",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-new-dungeon-untold",
+    "file": "src/scenes/gsRoomStand.js",
+    "old": "      if (dungeon !== dungeonNow) [dungeon, told] = [dungeonNow, 1];\n",
+    "new": "      dungeon ??= dungeonNow;\n",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-a-line-no-hud-took",
+    "file": "src/scenes/gsRoomStand.js",
+    "old": "if (size > told && say(groupLine(size))) told = size;",
+    "new": "if (size > told) told = (say(groupLine(size)), size);",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-another-dungeons-frame-heard",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "      if (landed) roomStand.hear(",
+    "new": "      roomStand.hear(",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-page-rolls-by-the-place",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "foeRosterSeed(dfLocation, opts.foesRoll?.());",
+    "new": "foeRosterSeed(dfLocation, null);",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  },
+  {
+    "name": "GD-the-page-names-no-owner",
+    "file": "src/scenes/worldModes.js",
+    "old": "foesRoll: () => ({ owner: place?.instance?.owner ?? null, ",
+    "new": "foesRoll: () => ({ owner: null, ",
+    "tests": [
+      "test/scenes/gsroomstand.test.js"
+    ]
+  }
+]

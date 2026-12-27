@@ -9,9 +9,9 @@ const FULL = 500;
 const MOST = FULL * BLOW_LIMIT_SHARE;
 const playerOf = (level = 30, more = {}) => ({ isPlayer: true, level, maxHealth: FULL, health: FULL, stats: {}, activeEffects: [], ...more });
 /** A foe of a dungeon, or of any other place. */
-function foeOf(inDungeon = true) {
+function foeOf(inDungeon = true, roomLevel = 0) {
   const foe = { level: 25, maxHealth: 900, health: 900, stats: {}, activeEffects: [] };
-  if (inDungeon) limitBlowsOf(foe);
+  if (inDungeon) limitBlowsOf(foe, roomLevel);
   return foe;
 }
 /** A spell's effect that always takes `n` health. */
@@ -41,6 +41,12 @@ test('it holds from the first level on, for a mentor by the level it fights at',
   assert.equal(limitedBlow(foeOf(), playerOf(BLOW_LIMIT_FROM_LEVEL - 1), 480), 480);
   assert.equal(limitedBlow(foeOf(), playerOf(BLOW_LIMIT_FROM_LEVEL), 480), MOST);
   assert.equal(limitedBlow(foeOf(), playerOf(40, { _mentor: { worldLevel: 8 } }), 480), 480);
+});
+
+test('it holds for a weak player too in a dungeon that stands for a strong one', () => {
+  assert.equal(limitedBlow(foeOf(true, BLOW_LIMIT_FROM_LEVEL), playerOf(5), 480), MOST);
+  assert.equal(limitedBlow(foeOf(true, BLOW_LIMIT_FROM_LEVEL - 1), playerOf(5), 480), 480);
+  assert.equal(limitedBlow(foeOf(true, 5), playerOf(BLOW_LIMIT_FROM_LEVEL), 480), MOST, 'and for a strong one in any');
 });
 
 test('it holds for a dungeon\'s foes alone', () => {

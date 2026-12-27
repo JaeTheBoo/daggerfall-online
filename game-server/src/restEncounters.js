@@ -30,6 +30,7 @@ import { eventAskRefusal } from './eventAsks.js';
 import { layDown } from './downBody.js';
 import { askTier, tierMark, greaterGiantRefusal, holdGreaterGiant } from './tierFoes.js';
 import { farFoeTurner, farTermsOf } from '../../src/characters/farFoes.js';
+import { partyToughness } from '../../src/systems/party/partyScale.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -423,8 +424,11 @@ export class RestEncounters {
     if (!foe) return null;
     foe.ai.yaw = carried.dead ? carried.yaw : (ask.y ?? carried.yaw);
     const e = foe.entity;
-    e.maxHealth = carried.maxHealth;
-    e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);
+    // its health is for the group of the room it left, and this room may stand for another
+    const raise = partyToughness(e.groupSize ?? 1) / partyToughness(carried.group ?? 1);
+    e.maxHealth = Math.round(carried.maxHealth * raise);
+    // rounded up, so one that stands keeps a point, and one laid down with none, as a revenant is, stays down
+    e.health = carried.dead ? 0 : Math.min(e.maxHealth, Math.ceil(carried.health * raise));
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
