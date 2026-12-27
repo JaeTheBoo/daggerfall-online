@@ -2,7 +2,8 @@
 // A delve vault holds the pile of the dungeon its receipt's room is laid from, past the Bay too
 // (game-server/src/delveVaultRoll.js): a rerolled dungeon's day room on that day's roll, which the judge's main thread
 // reads and hands its thread beside the body (vaultDayRoll.js), and a spawn's room on its own roll, worked out there.
-// A day room whose roll is not in hand is answered "not yet", so the page asks again.
+// A day room whose roll is not in hand is answered "not yet", so the page asks again. A vault's dungeon leaves the
+// thread's other reads alone: its classic buildings keep the types their own blocks give them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -20,10 +21,16 @@ import { vaultLocationOf } from '../../game-server/src/delveVaultRoll.js';
 import { spoilRolledBody } from '../../game-server/src/spoilRolls.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
-import { loadGameFiles, bayLocationOf } from '../../game-server/src/levels.js';
+import { loadGameFiles, bayLocationOf, roomDungeonLocation } from '../../game-server/src/levels.js';
 import { madeDungeonOf, worldSpawnAt } from '../../game-server/src/madeDungeons.js';
 import { lairAt } from '../../game-server/src/pastTheBayLairs.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
+import { actPlaceOf } from '../../src/systems/actPlace.js';
+import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
+import { CLIMATES } from '../../src/formats/mapsFile.js';
+import { setWorldDataDoor, worldDataDoor } from '../../src/formats/worldData/worldDataDoor.js';
+import { _resetWorldDataReplacement } from '../../src/formats/worldData/worldDataReplacement.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -43,6 +50,20 @@ const SEEDS = 24;
 const LEVEL = 20;
 /** A vault with no pile holds its piece and its gold alone. */
 const PIECE_AND_GOLD = 2;
+
+/** Buildings of Bay towns in their classic layout, and a tavern both town packs lay out. */
+const CLASSIC_BUILDINGS = Object.freeze([
+  { room: 'interior:m4326545.196877', type: BUILDING_TYPES.Temple },
+  { room: 'interior:m4326545.66833', type: BUILDING_TYPES.Bank },
+  { room: 'interior:m233992630.267', type: BUILDING_TYPES.Tavern },
+]);
+const PACK_LAID_TAVERN = `interior:m233992630.${266 + 3 * 0x1000000}`;
+
+/** The world-data door taken down, as a judge's thread stands between two acts. */
+function doorDown() {
+  _resetWorldDataReplacement({ assets: false });
+  setWorldDataDoor(null);
+}
 
 const encoder = new TextEncoder();
 /** A home's ask for a delve share's roll, as the judge hears it. @param {string} room @param {number} [seed] */
@@ -130,6 +151,32 @@ test('vault day roll at the door: the thread is handed the reader\'s roll for a 
   } finally {
     await judge.close();
   }
+});
+
+test('a made dungeon\'s location leaves the world-data door down; a room that lays its blocks puts it up (mutants: a vault\'s dungeon puts the door up)', () => {
+  doorDown();
+  const castleId = capitalPlaceId(0, 0);
+  const files = { maps: { regionCount: 0, getClimateIndex: () => CLIMATES.Woodlands }, blocks: {} };
+  try {
+    assert.equal(roomDungeonLocation(files, castleId).mapTableData.mapId, castleId, 'the castle is found');
+    assert.equal(worldDataDoor(), null, 'and the door is still down');
+    assert.equal(madeDungeonOf(files, castleId).mapTableData.mapId, castleId);
+    assert.notEqual(worldDataDoor(), null, 'a room\'s own read serves the port\'s blocks');
+  } finally {
+    doorDown();
+  }
+});
+
+test('a delve vault past the Bay leaves every classic building of the thread its type, after a pack-laid building was read too (mutants: a vault\'s dungeon puts the door up)', { skip, timeout: 120_000 }, async () => {
+  doorDown();
+  await judgeSetup({ arena2: ARENA2 });
+  const typesRead = () => CLASSIC_BUILDINGS.map(({ room }) => actPlaceOf({ at: room }).building?.type);
+  const expected = CLASSIC_BUILDINGS.map(({ type }) => type);
+  assert.deepEqual(typesRead(), expected, 'as the thread starts');
+  // the town packs' files are opened by the first pack-laid building a thread reads, and stay open
+  assert.equal(actPlaceOf({ at: PACK_LAID_TAVERN }).building.type, BUILDING_TYPES.Tavern);
+  assert.equal(vaultLocationOf(`dungeon:m${LAIR_ID}.d${DAY}`, { day: DAY, roll: LAIR_ROLL }).hasDungeon, true, 'the vault\'s dungeon is laid');
+  assert.deepEqual(typesRead(), expected, 'after the vault');
 });
 
 /** @type {any} */

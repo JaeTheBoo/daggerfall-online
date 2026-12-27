@@ -209,20 +209,31 @@ export function madeBlocks(files) {
 
 /**
  * The location of a dungeon the port made on map id `mapId`, as its page builds it, or null for an id the server
- * builds no dungeon for. A lair or a spawn past the Bay is laid from `dayRoll` where a day's room names one. The port's
- * blocks it may lay are put on the door first.
+ * builds no dungeon for. A lair or a spawn past the Bay is laid from `dayRoll` where a day's room names one. The
+ * world-data door stays as it stands: a judge's thread types its classic buildings with the door down.
+ * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
+ * @param {number} mapId
+ * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
+ */
+export function madeDungeonLocation(files, mapId, dayRoll = null) {
+  const bay = spawnBayPixel(mapId);
+  const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
+  const lair = lairCellOfId(mapId);
+  const k = capitalOfCastleId(mapId);
+  return bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1], dayRoll)
+    : lair != null ? lairAt(files, lair, dayRoll) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
+      : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;
+}
+
+/**
+ * The same dungeon for a room that lays its blocks out: its location (madeDungeonLocation), with the port's blocks it
+ * may lay put on the door.
  * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
  * @param {number} mapId
  * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
  */
 export function madeDungeonOf(files, mapId, dayRoll = null) {
-  const bay = spawnBayPixel(mapId);
-  const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
-  const lair = lairCellOfId(mapId);
-  const k = capitalOfCastleId(mapId);
-  const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1], dayRoll)
-    : lair != null ? lairAt(files, lair, dayRoll) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
-      : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;
+  const location = madeDungeonLocation(files, mapId, dayRoll);
   if (location && files.blocks) madeBlocks(files);
   return location;
 }
