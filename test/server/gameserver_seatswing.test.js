@@ -11,7 +11,7 @@ import { SWING_MODS } from '../../src/combat/playerWeapon.js';
 import { seatSwing, swingTechnique, techniqueReach, PRESS_MS } from '../../game-server/src/seatSwing.js';
 import { kindEntity } from '../../tools/lib/playKinds.mjs';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
-import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipItem, equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
@@ -120,4 +120,12 @@ test('seat swing: a technique the blade carries weighs its blow and reaches by i
   assert.equal(seatSwing(roomOf(), seatOf(slam.sheet), foeAhead({ facing: true, at: 4.2 }), { tc: 'slam', tu: 1 }, slam.blade, 0).far, true);
   assert.equal(seatSwing(roomOf(), seatOf(slam.sheet), foeAhead({ facing: true, at: 6 }), { tc: 'slam', tu: 1 }, slam.blade, 0).far, false);
   assert.equal(techniqueReach({ reach: 2.5 }, TECHNIQUES.lunge), TECHNIQUES.lunge.length + TECHNIQUES.lunge.halfW);
+});
+
+test('seat swing: a werebeast\'s blow names its Gauntlets\' technique, and the record carries it', () => {
+  const { sheet } = sheetWith();
+  sheet.isInBeastForm = true;
+  equipTableOf(sheet)[EQUIP_SLOTS.Gloves] = { group: 'Armor', templateIndex: 103, rarity: 'rare', affixes: [{ id: 'technique', param: 'haymaker', value: 1 }] };
+  const claws = seatSwing(roomOf(), seatOf(sheet), foeAhead({ facing: true }), { tc: 'haymaker', tu: 1 }, null, 0);
+  assert.deepEqual([claws.technique, claws.weigh(10)], ['haymaker', Math.round(10 * TECHNIQUES.haymaker.base * 1.01)]);
 });

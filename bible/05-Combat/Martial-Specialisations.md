@@ -14,8 +14,8 @@ mastery and on the pause window's Growth tab.
   (`raisePlayerSkills`, `src/scenes/shared.js`), and can be chosen later on the Growth tab's guide
   (`src/ui/growth/specGuide.js`) or the classic sheet's W row (`src/ui/charsheet.js`). Saved as `martialPath`.
 - **Held and awake.** A path is held (`martialHeld`) by the player's own entity with Master Skills in force and both
-  masteries; it is awake (`martialAwake`) while held and not in a refereed fight or beast form. A spellsword may hold
-  an arcane and a martial path together.
+  masteries; it is awake (`awakeMartialId`) while held and not in a refereed fight, in beast form too. A spellsword may
+  hold an arcane and a martial path together.
 - **The paths** (`MARTIAL_PATHS`, numbers in `MARTIAL_NUMBERS`, powers in `src/systems/martialPowers.js`):
 
   | Path | Skills | Passive | Signature |
@@ -41,7 +41,7 @@ mastery and on the pause window's Growth tab.
   dash, swing) with one form for each weapon family of the pair, sharing one cooldown a path. Each has a rider that acts
   only for its own path's holder. They stand outside the roster, so no loot door draws one and the item law names none.
   The Weapon technique key answers the path's signature when the weapon carries no line; the Martial technique key
-  always does (`Weapon-Techniques.md`). Never the beast's claws or the Thunderlock.
+  always does (`Weapon-Techniques.md`). A beast's claws use the Hand-to-Hand form. The Thunderlock has none.
 - **Weapons past 100** (`src/systems/weaponMastery.js`). Online, each point of a weapon skill's climb past 100 pays, to
   effective 140 at 200: Long Blade, Archery, Axe and Blunt every blow 1% harder at any health (x1.4); Short Blade
   every swing 1% quicker through the swing pace (`registerSwingPaceMod`: every pace adds up with no ceiling, never past the
@@ -66,7 +66,8 @@ mastery and on the pause window's Growth tab.
   swing pace are the player's own and ride open PvP sheets; a duel or arena bout puts them to sleep.
 - Offline, weapons past 100 stay Daggerfall's; the paths themselves work offline with Master Skills on. Gear's share
   is also online only.
-- The beast takes no path power. Since WERE-BLOW (2026-11-03) its claws do take the past-100 bonus and the fist blow modifiers (Firmament, sets, loot, sigil), as human fists do.
+- A werebeast keeps its path, passive and signature (the owner). Its claws take the past-100 bonus and the blow modifiers
+  (paths, Firmament, sets, loot, sigil), as human fists do.
 - No account-service finding for a path: a path acts only with both masteries, which the client reads at every ask.
 
 ## Daggerfall Unity

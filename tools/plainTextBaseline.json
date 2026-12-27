@@ -1612,7 +1612,7 @@
   "src/systems/map/mapTabs.js": 33,
   "src/systems/map/mapWaypoints.js": 18,
   "src/systems/martialPaths.js": 24,
-  "src/systems/martialPowers.js": 37,
+  "src/systems/martialPowers.js": 36,
   "src/systems/masterSkills.js": 36,
   "src/systems/materialsBag.js": 23,
   "src/systems/mathf.js": 24,
