@@ -25,6 +25,7 @@ import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';  
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
+import { SHIPPED_FONTS, SHIPPED_FONTS_DIR, shippedFontFile } from '../../src/ui/shippedFonts.js';
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -88,10 +89,11 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/grimoire-wood.jpg', "WOOD-HD (2026-10-10): the Daggerfall Online Grimoire boards' wood, cut from the empty desk beside the book in Mac's own screenshot of the Daggerfall Online Grimoire character sheet, its light flattened and made seamless; [Mac: record where that build's desk painting came from and its permission here]"],
   ['public/art/grimoire-desk.jpg', "DESK-HD (2026-10-10): the Daggerfall Online Grimoire front door's desk as an earlier build drew it, lifted from Mac's own screenshot of that build (\"it looks way better use this one\"), its doors' words and the wordmark taken off; [Mac: record where that build's desk painting came from and its permission here]"],
   ['public/art/grimoire-dial-chest.png', "GRIM7 (2026-10-10): the treasure chest Dudey supplied for the Daggerfall Online Grimoire dial's Items door (made with ChatGPT, handed over in the GRIM pass), cut from its dark ground along its outline; no ARENA2 pixel in it"],
-  // TEXT-FONT (2026-10-11): the Dyslexic choice of the enhanced skin's Text font (ui/textFont.js) - not art, a typeface
-  ['public/fonts/opendyslexic/opendyslexic-latin-400-normal.woff2', "TEXT-FONT: OpenDyslexic (Abbie Gonzalez), SIL Open Font License 1.1 - its latin regular, as @fontsource/opendyslexic 5.3.0 ships it; no ARENA2 pixel in it"],
-  ['public/fonts/opendyslexic/opendyslexic-latin-700-normal.woff2', "TEXT-FONT: OpenDyslexic's latin bold, the same package and licence"],
-  ['public/fonts/opendyslexic/OFL.txt', 'TEXT-FONT: the font\'s SIL Open Font License, which travels with it'],
+  // the free typefaces the game ships, each weight with the license that travels with it
+  ...Object.entries(SHIPPED_FONTS).flatMap(([folder, { family, weights }]) => [
+    ...weights.map((weight) => [`public/${shippedFontFile(folder, weight)}`, `${family}, a free typeface (SIL Open Font License 1.1), its latin letters as @fontsource ships them; no ARENA2 pixel in it`]),
+    [`public/${SHIPPED_FONTS_DIR}/${folder}/OFL.txt`, `${family}'s SIL Open Font License, which travels with it`],
+  ]),
   ['public/art/gun-idle.png', "OURS - Mac's own weapon art for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/gun-fire-sheet.webp', "OURS - Mac's own six-frame fire sheet for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/hearth-offering.png', "OURS - the owner's own picture of the Hearth Offering at a door, a carved pumpkin on a stool under a lantern (OFFERING-ART, 2026-10-28), its pixels unchanged; no ARENA2 pixel in it"],

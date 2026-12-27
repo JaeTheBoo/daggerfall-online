@@ -3,13 +3,13 @@
 //
 // THE WORDS. The enhanced skin (Enhanced Plus, and Daggerfall Online Grimoire over it) writes every word in its own game face - the
 // pixel stack, or the pack's Alagard. The player may write them instead in a plain sans, a monospace, OpenDyslexic
-// (shipped under public/fonts/opendyslexic/, SIL OFL - it is fetched only when chosen), or any font installed on
+// (shipped under public/fonts/opendyslexic/, SIL OFL - it is fetched only when words are in it), or any font installed on
 // their own machine, named or picked from the list the browser gives (the Local Font Access API, where there is one).
 // One sheet says it: every element under the body in the chosen face, but the wordmark. Canvas text (the classic
 // windows, the world) is drawn by the game and keeps its own font. (A player's name stands apart from what they write
 // by its COLOUR, not its face - ui/chatColours.js.)
 import { getPref, setPref } from '../systems/uiPrefs.js';
-import { APP_ROOT } from '../systems/appRoot.js';
+import { SHIPPED_FONTS, shippedFaceCss } from './shippedFonts.js';
 
 export const TEXT_FONT_STYLE_ID = 'daggerfall-online-text-font';
 export const TEXT_FONTS = Object.freeze({
@@ -19,13 +19,13 @@ export const TEXT_FONTS = Object.freeze({
   dyslexic: 'Dyslexic',
   system: 'My font',
 });
-export const DYSLEXIC_FAMILY = 'OpenDyslexic';
-export const DYSLEXIC_DIR = 'fonts/opendyslexic';
+/** OpenDyslexic, by its folder among the fonts the game ships. */
+export const DYSLEXIC_FOLDER = 'opendyslexic';
 /** The stacks: each names what the common systems carry, so a machine without the first still lands on its kind. */
 export const TEXT_STACKS = Object.freeze({
   sans: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif",
   mono: "ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace",
-  dyslexic: `'${DYSLEXIC_FAMILY}', 'Comic Sans MS', sans-serif`,
+  dyslexic: `'${SHIPPED_FONTS[DYSLEXIC_FOLDER].family}', 'Comic Sans MS', sans-serif`,
 });
 /** Kept in their own face whatever the words are in: the wordmark and the menu's emblem. */
 export const KEEP_SELECTORS = Object.freeze(['.px-wordmark', '.shell .brand h1', '.look-emblem']);
@@ -49,19 +49,25 @@ export function wordStack(id = textFont(), system = textFontSystem()) {
   return TEXT_STACKS[id] ?? null;
 }
 
-const fontUrl = (file, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
-  new URL(`${DYSLEXIC_DIR}/${file}`, root).href;
+/**
+ * Write one element in a font of its own, over the sheet below and every skin's rule, or in its page's font again.
+ * Most fonts lack a bold or an italic of their own, so made-up ones are allowed.
+ * @param {HTMLElement} node @param {string | null} stack a font-family value, or null for the page's font
+ */
+export function wearFont(node, stack) {
+  const looks = { 'font-family': stack ?? '', '-webkit-font-smoothing': 'auto', 'font-synthesis': 'weight style' };
+  for (const [name, value] of Object.entries(looks)) {
+    if (stack) node.style.setProperty(name, value, 'important');
+    else node.style.removeProperty(name);
+  }
+}
 
 /** The sheet, for the choice in hand. */
 export function textFontCss(id = textFont(), system = textFontSystem()) {
   const words = wordStack(id, system);
   const keep = [...KEEP_SELECTORS, ...KEEP_SELECTORS.map((q) => `${q} *`)].join(', ');
   let css = '/* TEXT-FONT: ui/textFont.js */\n';
-  if (id === 'dyslexic') {
-    css += `@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 400; font-display: swap; src: url("${fontUrl('opendyslexic-latin-400-normal.woff2')}") format('woff2'); }
-@font-face { font-family: '${DYSLEXIC_FAMILY}'; font-weight: 700; font-display: swap; src: url("${fontUrl('opendyslexic-latin-700-normal.woff2')}") format('woff2'); }
-`;
-  }
+  if (id === 'dyslexic') css += shippedFaceCss(DYSLEXIC_FOLDER);
   if (words) {
     css += `:root { --daggerfall-online-text-font: ${words}; }
 body, body *:not(:is(${keep})) { font-family: var(--daggerfall-online-text-font) !important; -webkit-font-smoothing: auto !important; font-synthesis: weight style !important; }

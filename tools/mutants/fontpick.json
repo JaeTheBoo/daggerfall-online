@@ -28,26 +28,26 @@
   },
   {
     "name": "FONTPICK-wheel-let-through",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "  pick.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });",
-    "new": "  pick.addEventListener('wheel', () => {}, { passive: true });",
+    "file": "src/ui/fontNameRow.js",
+    "old": "  list.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });",
+    "new": "  list.addEventListener('wheel', () => {}, { passive: true });",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]
   },
   {
     "name": "FONTPICK-blur-under-click",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "      o.onmousedown = (e) => e.preventDefault();",
-    "new": "      o.onmousedown = () => {};",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    button.onmousedown = (e) => e.preventDefault();",
+    "new": "    button.onmousedown = () => {};",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]
   },
   {
     "name": "FONTPICK-own-face",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "      o.style.fontFamily = `'${f}', sans-serif`;",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    wearFamily(button, family);",
     "new": "",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
@@ -55,17 +55,17 @@
   },
   {
     "name": "FONTPICK-enter-ignores-list",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "if (!pick.hidden && hi >= 0 && shown[hi]) choose(shown[hi]); else { close(); settle(); } }",
-    "new": "close(); settle(); }",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    else if (e.key === 'Enter' && !list.hidden && shown[highlighted]) choose(shown[highlighted]);\n",
+    "new": "",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]
   },
   {
     "name": "FONTPICK-arrow-off-view",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    opts[hi]?.scrollIntoView?.({ block: 'nearest' });",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    options[highlighted]?.scrollIntoView?.({ block: 'nearest' });",
     "new": "",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
@@ -73,9 +73,9 @@
   },
   {
     "name": "FONTPICK-asked-each-time",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "      if (!fontFamiliesSeen?.length) fontFamiliesSeen = await installedFamilies();",
-    "new": "      fontFamiliesSeen = await installedFamilies();",
+    "file": "src/ui/fontNameRow.js",
+    "old": "      if (!familiesSeen?.length) familiesSeen = await installedFamilies();",
+    "new": "      familiesSeen = await installedFamilies();",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]
@@ -91,18 +91,18 @@
   },
   {
     "name": "FONTPICK-reopened-by-pick",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "  input.onfocus = () => { if (fontFamiliesSeen?.length && !fontPickShut) paint(); };",
-    "new": "  input.onfocus = () => { if (fontFamiliesSeen?.length) paint(); };",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    if (familiesSeen?.length && !isKeepingPick) paint();",
+    "new": "    if (familiesSeen?.length) paint();",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]
   },
   {
     "name": "FONTPICK-filter-mid-scroll",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "{ paint(); pick.scrollTop = 0; } };",
-    "new": "{ paint(); } };",
+    "file": "src/ui/fontNameRow.js",
+    "old": "    list.scrollTop = 0; // a new filter starts at its top\n",
+    "new": "",
     "tests": [
       "test/ui/enhanced/fontpick.test.js"
     ]

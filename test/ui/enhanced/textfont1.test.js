@@ -2,8 +2,8 @@
 // of their own installed fonts (ui/textFont.js). (A name stands apart from its words by colour - test/chatcolours1.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { TEXT_FONTS, TEXT_STACKS, KEEP_SELECTORS, DYSLEXIC_DIR, cleanFamily, wordStack, textFontCss } from '../../../src/ui/textFont.js';
+import { readFileSync } from 'node:fs';
+import { TEXT_FONTS, TEXT_STACKS, KEEP_SELECTORS, cleanFamily, wordStack, textFontCss } from '../../../src/ui/textFont.js';
 import { PREF_DEFAULTS } from '../../../src/systems/uiPrefs.js';
 
 test('TEXT-FONT choices: the five the player asked for, the game\'s own the default', () => {
@@ -40,10 +40,7 @@ test('TEXT-FONT an installed font: its name made safe for a quoted family', () =
   assert.match(textFontCss('system', 'DejaVu Serif'), /--daggerfall-online-text-font: 'DejaVu Serif', system-ui/);
 });
 
-test('TEXT-FONT Dyslexic: OpenDyslexic shipped under public/ with its licence, faced only when chosen', () => {
-  const dir = new URL(`../../../public/${DYSLEXIC_DIR}/`, import.meta.url);
-  for (const f of ['opendyslexic-latin-400-normal.woff2', 'opendyslexic-latin-700-normal.woff2', 'OFL.txt']) assert.ok(existsSync(new URL(f, dir)), f);
-  assert.match(readFileSync(new URL('OFL.txt', dir), 'utf8'), /SIL Open Font License/);
+test('TEXT-FONT Dyslexic: OpenDyslexic faced only when chosen', () => {
   assert.match(textFontCss('dyslexic', ''), /@font-face \{ font-family: 'OpenDyslexic'; font-weight: 400;/);
   assert.doesNotMatch(textFontCss('sans', ''), /@font-face/);
 });
@@ -53,6 +50,6 @@ test('TEXT-FONT worn with the look, offered on its card', () => {
   assert.match(plus, /mountTextFont\(doc\);   \/\/ TEXT-FONT: under either look/);
   const menu = readFileSync(new URL('../../../src/ui/enhanced/enhancedMenu.js', import.meta.url), 'utf8');
   assert.match(menu, /choiceRow\('Text font', TEXT_FONTS, textFont\(\)/);
-  assert.match(menu, /if \(textFont\(\) === 'system'\) card\.append\(systemFontRow\(render\)\)/);
+  assert.match(menu, /if \(textFont\(\) === 'system'\) card\.append\(systemFontRow\(\)\)/);
   assert.doesNotMatch(menu, /'Player names'/);
 });
