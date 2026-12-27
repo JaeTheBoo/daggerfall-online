@@ -54,7 +54,7 @@ element and server id where the page knows them. A foe's harm is a blow taken, w
 `blow`, `thorns` or `bleed`. It names the room's own foe when the id and type match, and otherwise the foe as the page
 described it. What it `rolled` is what landed, with no steps, since the page does not say them.
 
-**A harm no foe dealt** has `how` `other` and a `cause` (`HARM_CAUSES`, `src/systems/harmCause.js`): `Fall`, `Trap`,
+**A harm no foe dealt** has `how` `other` and a `cause`, by the name `game-server/src/harmCauseNames.js` gives it: `Fall`, `Trap`,
 `Drowning`, `Exhaustion`, `Sunlight`, `Holy ground`, `Poison`, `Disease`, `Cold, heat or thirst`, `Drained attribute`,
 `Worn item`, `Own or lingering spell`, `Another player`, `Bleeding`, `Dragon`, `Sea serpent` and `Invasion`. The code
 that lands the harm names its cause, in `hurtPlayer`'s `cause` or around it with `withHarmCause` or `landHarmAs`. A
@@ -156,7 +156,7 @@ with a script.
   name each one, told by `src/characters/playerEntity.js` `registerPlayerHarmWitness`;
   `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing;
   `src/systems/foeThorns.js` `foeThornsLanding` - whose thorns are;
-  `src/systems/harmCause.js` - the causes, and which one is landing
+  `src/systems/harmCause.js` - the causes, and which one is landing; `game-server/src/harmCauseNames.js` - their names
 - `infra/ops/dashboards/combat.json` - the Combat dashboard
 - `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`,
   `test/server/gameserver_strikes.test.js` - a blow on a felled foe; `test/systems/harmcause.test.js` - the causes;

@@ -22,7 +22,7 @@ import { materialName } from '../../src/systems/item/itemInfo.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { GS_DOOR_STEP, GS_GUARD_REGISTRIES } from '../../src/net/gsWire.js';
 import { GS_PAGE_HARM } from '../../src/net/gsPageHarms.js';
-import { harmCauseName } from '../../src/systems/harmCause.js';
+import { harmCauseName } from './harmCauseNames.js';
 import { roomTier } from './tierFoes.js';
 // seatChallenge.js imports nothing of the game server's own: the rooms' modules import this one, and a module of
 // theirs imported here would close a ring that loads one of them half made

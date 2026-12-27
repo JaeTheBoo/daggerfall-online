@@ -2,28 +2,27 @@
 // What harms the player when no enemy's blow says it: a fall, a trap, a poison, thirst. The code that lands such a harm
 // names its cause, on the hurt itself (characters/playerEntity.js hurtPlayer's `cause`) or by running the harm inside
 // withHarmCause. The page sends the cause with the harm (net/gsPageHarms.js) and the game server's balance log writes
-// it (game-server/src/balanceLog.js). No harm is larger or smaller for its cause. A leaf: it imports nothing.
+// it by name (game-server/src/harmCauseNames.js). No harm is larger or smaller for its cause. A leaf: it imports nothing.
 
-/** Each cause: its `code` on the wire, append only and never reused, and the `name` a log line gives it in every
- *  language. */
+/** Each cause and its code on the wire: append only, a code is never reused. */
 export const HARM_CAUSES = Object.freeze({
-  fall: { code: 1, name: 'Fall' },
-  trap: { code: 2, name: 'Trap' },
-  drowning: { code: 3, name: 'Drowning' },
-  exhaustion: { code: 4, name: 'Exhaustion' },
-  sunlight: { code: 5, name: 'Sunlight' },
-  holyGround: { code: 6, name: 'Holy ground' },
-  poison: { code: 7, name: 'Poison' },
-  disease: { code: 8, name: 'Disease' },
-  survival: { code: 9, name: 'Cold, heat or thirst' },
-  drainedAttribute: { code: 10, name: 'Drained attribute' },
-  wornItem: { code: 11, name: 'Worn item' },
-  spell: { code: 12, name: 'Own or lingering spell' },
-  player: { code: 13, name: 'Another player' },
-  bleeding: { code: 14, name: 'Bleeding' },
-  dragon: { code: 15, name: 'Dragon' },
-  seaSerpent: { code: 16, name: 'Sea serpent' },
-  invasion: { code: 17, name: 'Invasion' },
+  fall: 1,
+  trap: 2,
+  drowning: 3,
+  exhaustion: 4,
+  sunlight: 5,
+  holyGround: 6,
+  poison: 7,
+  disease: 8,
+  survival: 9,
+  drainedAttribute: 10,
+  wornItem: 11,
+  spell: 12,
+  player: 13,
+  bleeding: 14,
+  dragon: 15,
+  seaSerpent: 16,
+  invasion: 17,
 });
 
 /** @typedef {keyof typeof HARM_CAUSES} HarmCause a cause's key in HARM_CAUSES */
@@ -31,17 +30,6 @@ export const HARM_CAUSES = Object.freeze({
 
 /** The highest code a cause may ever have. */
 export const HARM_CAUSE_CODE_MAX = 255;
-
-/** Each cause's name by its code. */
-const NAME_BY_CODE = new Map(Object.values(HARM_CAUSES).map(({ code, name }) => [code, name]));
-
-/**
- * The name a log line gives the cause of `code`: a code this build does not know keeps its number, and no code at all
- * is null.
- * @param {number | null | undefined} code
- * @returns {string | null}
- */
-export const harmCauseName = (code) => (code == null ? null : (NAME_BY_CODE.get(code) ?? `Cause ${code}`));
 
 /** The cause whose harm is landing at this moment, or null. @type {HarmCauseLanding | null} */
 let landingNow = null;

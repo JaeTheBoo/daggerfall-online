@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { HARM_CAUSES, HARM_CAUSE_CODE_MAX, harmCauseName, harmCauseLanding, withHarmCause, landHarmAs, spellHarmCause } from '../../src/systems/harmCause.js';
+import { HARM_CAUSES, HARM_CAUSE_CODE_MAX, harmCauseLanding, withHarmCause, landHarmAs, spellHarmCause } from '../../src/systems/harmCause.js';
+import { HARM_CAUSE_NAMES, harmCauseName } from '../../game-server/src/harmCauseNames.js';
 import { hurtPlayer, registerPlayerHarmWitness, registerPlayerHurtListener, registerPlayerDeathSave } from '../../src/characters/playerEntity.js';
 import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
@@ -33,12 +34,12 @@ function harmsHeard(act) {
 }
 
 test('harm causes: each has a code of its own on the wire and a name of its own in the log', () => {
-  const causes = Object.values(HARM_CAUSES);
-  const codes = causes.map(({ code }) => code);
+  const codes = Object.values(HARM_CAUSES);
   assert.equal(new Set(codes).size, codes.length, 'no code is used twice');
-  assert.equal(new Set(causes.map(({ name }) => name)).size, causes.length, 'no name is used twice');
+  assert.deepEqual(Object.keys(HARM_CAUSE_NAMES), Object.keys(HARM_CAUSES), 'the log has a name for each');
+  assert.equal(new Set(Object.values(HARM_CAUSE_NAMES)).size, codes.length, 'no name is used twice');
   assert.ok(codes.every((code) => Number.isInteger(code) && code >= 1 && code <= HARM_CAUSE_CODE_MAX));
-  assert.equal(harmCauseName(HARM_CAUSES.trap.code), 'Trap');
+  assert.equal(harmCauseName(HARM_CAUSES.trap), 'Trap');
   assert.equal(harmCauseName(HARM_CAUSE_CODE_MAX), `Cause ${HARM_CAUSE_CODE_MAX}`, 'a newer page\'s cause keeps its number');
   assert.equal(harmCauseName(undefined), null);
 });

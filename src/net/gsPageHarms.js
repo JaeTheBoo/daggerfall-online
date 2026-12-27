@@ -35,7 +35,7 @@ export function pageHarmOf(source, amount) {
   const n = Number.isFinite(amount) ? hundredths(amount) : 0;
   if (!(n > 0)) return null;
   if (!source || !('foe' in source) || !source.foe || !Object.hasOwn(GS_PAGE_HARM, source.kind)) {
-    const code = source && 'cause' in source ? HARM_CAUSES[source.cause]?.code : null;
+    const code = source && 'cause' in source ? HARM_CAUSES[source.cause] : null;
     return code == null ? { k: GS_PAGE_HARM.other, n } : { k: GS_PAGE_HARM.other, n, c: code };
   }
   const { foe, kind, spell, element: roundElement, id } = source;
