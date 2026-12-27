@@ -146,8 +146,8 @@
   {
     "name": "SD18B-unsaved",
     "file": "src/scenes/superDungeon/sdRemnantBlows.js",
-    "old": "    strike(el ? savedShare(dmg, save(e, el)) : dmg, el ? { name, el } : { name });",
-    "new": "    strike(dmg, el ? { name, el } : { name });",
+    "old": "    const dmg = el ? savedShare(told, save(e, el)) : blow ? throughMyArmour(e, told) : told;\n    strike(dmg, el ? { name, el } : { name });",
+    "new": "    const dmg = blow ? throughMyArmour(e, told) : told;\n    strike(dmg, el ? { name, el } : { name });",
     "tests": [
       "test/net/superDungeon/sd18b_seen.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "SD18B-unelemented",
     "file": "src/scenes/superDungeon/sdRemnantBlows.js",
-    "old": "    strike(el ? savedShare(dmg, save(e, el)) : dmg, el ? { name, el } : { name });",
-    "new": "    strike(el ? savedShare(dmg, save(e, el)) : dmg, { name });",
+    "old": "    const dmg = el ? savedShare(told, save(e, el)) : blow ? throughMyArmour(e, told) : told;\n    strike(dmg, el ? { name, el } : { name });",
+    "new": "    const dmg = el ? savedShare(told, save(e, el)) : blow ? throughMyArmour(e, told) : told;\n    strike(dmg, { name });",
     "tests": [
       "test/net/superDungeon/sd18b_seen.test.js"
     ]

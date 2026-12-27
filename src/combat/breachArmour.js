@@ -1,6 +1,7 @@
 // @ts-check
-// What my armour takes off a breach body's plain blow (net/gate/gateStrike.js armouredBlow): Dagon's Breach and the Elite
-// Breach land theirs on my own screen as a share of my health, past the combat formulas that armour is read in.
+// What my armour takes off a world boss's plain blow (net/gate/gateStrike.js armouredBlow). The breaches, the Sky Ketch,
+// the Shattered Hour, the Dwarven Dragon and an invasion land theirs on my own screen as a share of my health, past the
+// combat formulas that armour is read in.
 import { afterArmorPoints, pcaaoArmorKept, pcaaoModules } from './pcaao.js';
 import { entityArmorPoints } from '../systems/entityMods.js';
 import { armouredBlow } from '../net/gate/gateStrike.js';
@@ -16,5 +17,6 @@ export function ordinaryHitKept(entity, modules = pcaaoModules()) {
   return pcaaoArmorKept(entity, 'edged', modules, (kept, part) => afterArmorPoints(kept, entityArmorPoints(entity, part)));
 }
 
-/** A breach body's plain blow of `dmg` on `entity`, after its armour. @param {any} entity @param {number} dmg */
+/** A plain blow of `dmg` on `entity` from a world boss's own body, after its armour.
+ *  @param {any} entity @param {number} dmg */
 export const breachBlow = (entity, dmg) => armouredBlow(dmg, ordinaryHitKept(entity));

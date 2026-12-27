@@ -38,7 +38,7 @@ test('ELITE-SPELLS: an elite caster\'s DamageHealth takes its damageScale, insta
   assert.equal(hit({ entity: { level: 5, damageScale: 10 } }), plain * 4, 'at a player a Fireball takes four tenths of the scale');
   assert.equal(hit({ entity: { level: 5, damageScale: 2 } }), plain, 'and never less than its own roll');
   const src = rd('src/systems/effects.js');
-  assert.match(src, /const n = foeSpellLimited\(a\.caster, target, casterDamageScaled\(effectMagnitude\(a\.effect, a\.casterLevel, a\.saveScaled \?\? true, a\.element, a\.flag, target, rolls, a\.caster\), a\.caster, target, a\.school\)\);/, 'and its damage over time');   // PIN MOVED (BAL9): the round's magnitude takes its caster, for a damage spell's pierce; PIN MOVED (SCHOOLS3): and the school it was cast in
+  assert.match(src, /const n = casterDamageScaled\(landedShare\(effectMagnitude\(a\.effect, a\.casterLevel, a\.saveScaled \?\? true, a\.element, a\.flag, target, rolls, a\.caster\), a\.share \?\? 1\), a\.caster, target, a\.school\);/, 'and its damage over time');   // PIN MOVED (BAL9): the round's magnitude takes its caster, for a damage spell's pierce; PIN MOVED (SCHOOLS3): and the school it was cast in
 });
 
 test('ELITE-LEDGE: an elite copy stands on the marker\'s own floor - off a walkway it turns to the next bearing, and with none it stands on the marker', () => {

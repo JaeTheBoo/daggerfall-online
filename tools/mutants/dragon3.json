@@ -132,7 +132,7 @@
   {
     "name": "DRAGON3-the-throw-skipped",
     "file": "src/scenes/dragonHost.js",
-    "old": "    const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : raw;",
+    "old": "    const n = w ? savedShare(raw, deps.save ? deps.save(e, B.el) : savingThrow(w[0], w[1], e)) : throughMyArmour(e, raw);",
     "new": "    const n = raw;",
     "tests": [
       "test/scenes/dragon3_host.test.js"

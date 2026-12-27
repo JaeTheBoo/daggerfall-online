@@ -36,7 +36,6 @@ import { gateArchProfile } from '../../world/gate/gateModel.js';
 import { ONLINE_MINUTES_PER_MS, GATE_HEAL_ROWS_MAX, GATE_HEAL_WIRE_MAX } from '../../net/wire.js';   // WBX7: a soul trap's rounds on the shared world's clock; GATE-HEAL: the heal word's bounds
 import { spoilsLevel } from '../spoilsPool.js';   // AUDIT WBX S2: the spoils never rolled past the level the fight admitted
 import { spoilsNow } from '../../systems/spoilHome.js';
-import { showArmourStopped } from '../../ui/hitNumbers.js';
 import { bossBarModel, drawGateBossBar, BOSS_BAR_TEXT } from '../../ui/gate/gateBossBar.js';
 import { titleCardModel, drawGateTitleCard, TITLE_HOLD_MS } from '../../ui/gate/gateTitleCard.js';   // WB13e: the fight's beats, large
 import { marksCardModel, drawGateMarksCard } from '../../ui/gate/gateMarksView.js';   // WB9a: the night's marks over the screen as a fighter steps in
@@ -53,7 +52,7 @@ import { t } from '../../systems/textManager.js';   // WB14d: its words in the p
 import { damageChartModel, drawGateDamageChart } from '../../ui/gate/gateDamageChart.js';   // GATE-UX: every challenger's damage, ranked, once he has fallen
 import { readReceipt } from '../../net/gate/gateReceipt.js';
 import { bodySayer } from '../../net/bossBody.js';   // INT15: my body, said to the court's room
-import { breachBlow } from '../../combat/breachArmour.js';
+import { throughMyArmour } from '../plainBlowOnMe.js';
 import { wordShare } from '../../combat/healthShare.js';   // FIELD BUGS 2026-10-18f RELAY-SHARE: his health's share, the relay's word
 import { createGateHost } from './gateHost.js';   // WB11c: the Legion-Lord's host - its bodies, blows, words and sounds
 import { createSpriteWarm } from './gateSpriteWarm.js';   // GATE-MIX: the night's bodies' sprites made ready as I come in
@@ -635,16 +634,14 @@ export function createGateCourt({
   }
 
   /** A strike on me: its share of my own health and its base (WBX4), an element through my saving throw against it (the
-   *  Wrath through nothing), a plain one through my armour (combat/breachArmour.js) - WB8b: all under his profile (his aspect's element and names, Vengeful's weight). WB11c: or
+   *  Wrath through nothing), a plain one through my armour (scenes/plainBlowOnMe.js) - WB8b: all under his profile (his aspect's element and names, Vengeful's weight). WB11c: or
    *  one of his host's blows (`so` - its own, `color` the rim's flare for an element). */
   function land(atk, P, so = blowOf(atk, P), color = null) {
     if (watching()) return;   // COURT-WATCH: he strikes his fighters, never the court's watchers
     const e = player();
     if (!e || !so || !(e.health > 0)) return;
     const told = strikeDamage(so.pct, e.maxHealth, so.base);
-    let dmg = told;
-    if (so.saved) dmg = savedShare(dmg, save(e, so.el));
-    else if (so.el == null) { dmg = breachBlow(e, dmg); showArmourStopped(told - dmg); }
+    const dmg = so.saved ? savedShare(told, save(e, so.el)) : so.el == null ? throughMyArmour(e, told) : told;
     if (dmg <= 0) { say(COURT_STRIKE_TEXT.resisted(so.name)); return; }
     strike(dmg, { fire: so.el === 'fire', el: so.el, name: so.name });
     if (so.el) { biteAt = now(); biteColor = color ?? attackColor(ATTACK_BY_ID[atk.a], P); }   // WB9d: an elemental blow flares the screen's rim in its colour (DFU's red flash is a blow's alone)

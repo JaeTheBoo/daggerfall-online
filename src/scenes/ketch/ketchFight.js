@@ -24,6 +24,8 @@
 // Not a DFU member. Ledger A (KETCH).
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 import { strikeDamage, savedShare } from '../../net/gate/gateStrike.js';
+import { armourMeets } from '../../net/ketch/ketchJudge.js';
+import { throughMyArmour } from '../plainBlowOnMe.js';
 import { bossStandIn, crystalStandIn, hostStandIn, bossFrame, hostCue, gateHitFlash, BOSS_CUES } from '../../world/gate/gateBoss.js';
 import { wordShare } from '../../combat/healthShare.js';
 import { setBatchHitFlash, setBatchGlint, hitFlashStrength } from '../../systems/hitFlash.js';
@@ -201,11 +203,13 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
   }
   /** My feet in the deck's frame, or null. */
   const myDeck = () => { const f = feet(); return f ? dungeonToDeck(f[0], f[1], f[2]) : null; };
-  /** A blow on me landed - its share of my health and its base, through my saving throw against its element. */
+  /** A blow on me landed - its share of my health and its base, through my saving throw against its element, or a body's
+   *  plain one through my armour (net/ketch/ketchJudge.js armourMeets), which the screen then says it stopped. */
   function land(bl) {
     const e = player();
     if (!e || !(e.health > 0) || !(bl.p > 0 || bl.b > 0)) return;
-    const raw = strikeDamage(bl.p, e.maxHealth ?? 1, bl.b ?? 0), dmg = bl.el ? savedShare(raw, save(e, bl.el)) : raw;
+    const raw = strikeDamage(bl.p, e.maxHealth ?? 1, bl.b ?? 0);
+    const dmg = bl.el ? savedShare(raw, save(e, bl.el)) : armourMeets(bl) ? throughMyArmour(e, raw) : raw;
     if (dmg > 0) strike(dmg, { fire: bl.el === 'fire', el: bl.el, name: bl.nm });
     onStruck();
   }

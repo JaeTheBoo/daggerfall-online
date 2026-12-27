@@ -27,12 +27,12 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 armour points), `offHand`, `scale`, `mentor`,
 `stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
-(the foe's place, hero threat, elite and champion scales), `blowLimit` (the most one hit of a dungeon's foe takes,
-`Balance-Arc.md`), `oneHitGuard`, `boss` (a boss's resistance, curb and ward), `fewestHits` (the most one hit takes from
-a strong foe far from a city, `03-World/Far-Dungeons.md`), `staffBoss` and `revenant`.
+(the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and ward),
+`fewestHits` (the most one hit takes from a strong foe far from a city, `03-World/Far-Dungeons.md`), `staffBoss` and
+`revenant`.
 
-**A spell's steps** are `save` (the target's saving throw on its damage effects) and `spellScale` (the caster's scales
-and the target's stagger).
+**A spell's steps** are `save` (the target's saving throw on its damage effects) and `spellScale` (the caster's scales,
+the target's stagger and the half a spell's weaker damage effect lands).
 
 **A player's guards.** The player's page applies its guards and claims each one, and the server allows a claim only
 as far as the record reaches (`seatGuards.js allow`). Each allowed guard is a step: `lootPowers`, `sigilSets`,

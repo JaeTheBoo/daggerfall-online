@@ -217,7 +217,7 @@
   {
     "name": "GSSHEET-3-the-rounds-do-not-end-the-buff-on-the-sheet",
     "file": "game-server/src/seatMagic.js",
-    "old": "      wearBuffs(M.sheet, t);\n      this._tell(M, took, nowMs);",
+    "old": "      this._wear(M);\n      this._tell(M, took, nowMs);",
     "new": "      this._tell(M, took, nowMs);",
     "tests": [
       "test/server/gameserver_buffs.test.js",
@@ -507,6 +507,296 @@
     "new": "        else if (frame.t === 'stats') void 0;",
     "tests": [
       "test/scenes/gsshadow_obey.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-room-of-pages-keeps-nothing",
+    "file": "game-server/src/foes.js",
+    "old": "    this.spells.keepsSeats();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js",
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-server-lands-a-page-rooms-spell",
+    "file": "game-server/src/spells.js",
+    "old": "    if (this.landsFoes) return void this._landed(",
+    "new": "    if (this.magic) return void this._landed(",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-an-area-gift-skips-its-caster",
+    "file": "game-server/src/spells.js",
+    "old": "      this.magic?.selfCast(seat, own, level, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-held-reads-every-enchantment",
+    "file": "game-server/src/recordCasts.js",
+    "old": "      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js",
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-broken-piece-casts",
+    "file": "game-server/src/recordCasts.js",
+    "old": "    if (!item || (item.currentCondition ?? 1) <= 0) continue;\n",
+    "new": "    if (!item) continue;\n",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-worn-fortify-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": ", ...heldBuffs(M.sheet, this.std())] : [];",
+    "new": "] : [];",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-held-fortify-at-the-dice",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "magnitude: rollMagnitude(e, sheet.level ?? 1, MOST), bundleType",
+    "new": "magnitude: rollMagnitude(e, sheet.level ?? 1, () => 0), bundleType",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-set-laid-unread",
+    "file": "game-server/src/seatWear.js",
+    "old": "  w.room?.foes?.spells?.magic?.wore(seat, w.clock());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-worn-set-not-shown",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    t.activeEffects = [...t.activeEffects.filter((/** @type {any} */ a) => !a.held), ...held];\n    this._wear(M);\n",
+    "new": "    t.activeEffects = [...t.activeEffects.filter((/** @type {any} */ a) => !a.held), ...held];\n",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-saved-buffs-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "[...savedWards(...from), ...savedBuffs(...from)]",
+    "new": "[...savedWards(...from)]",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-forged-fortify-past-the-book",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "magnitude: Math.min(own.magnitude, magnitude), roundsRemaining",
+    "new": "magnitude, roundsRemaining",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-forged-round-count",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "const rounds = own ? Math.min(own.rounds, roundsRemaining) - gone : 0;",
+    "new": "const rounds = own ? roundsRemaining - gone : 0;",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-saved-buff-stands-still",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "const rounds = own ? Math.min(own.rounds, roundsRemaining) - gone : 0;",
+    "new": "const rounds = own ? Math.min(own.rounds, roundsRemaining) : 0;",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-told-bottle-counts",
+    "file": "game-server/src/seatBuffs.js",
+    "old": " && !a.bundlePotion && !a.onePotion && a.magnitude > 0",
+    "new": " && a.magnitude > 0",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-way-takes-a-spells-rounds",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "  if (!isToldFortify(buff)) return ran;\n",
+    "new": "  return ran;\n",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-told-count-past-what-it-left-with",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "Math.max(ran, Math.min(buff.roundsRemaining, told.roundsRemaining))",
+    "new": "Math.max(ran, told.roundsRemaining)",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-gift-kept-by-an-own-word",
+    "file": "game-server/src/seatBuffs.js",
+    "old": " && f.gift === (buff.bundleAlly === true));",
+    "new": ");",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-renewed-entry-stays-saved",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    for (const [entry, rounds] of saved) if (entry.roundsRemaining > rounds) delete entry.saved;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-saved-buff-goes-too",
+    "file": "game-server/src/seatMagic.js",
+    "old": "isBuffEntry(a) && !a.saved && a.roundsRemaining > 0",
+    "new": "isBuffEntry(a) && a.roundsRemaining > 0",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-seat-back-reads-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": " || (M.parked && M.parked !== seat)) {",
+    "new": ") {",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-left-seat-strips-the-next-room",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (!M.seat.left) wearBuffs(M.sheet, M.target);\n",
+    "new": "    wearBuffs(M.sheet, M.target);\n",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-no-one-is-let-go",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      this._forget(nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-let-go-at-once",
+    "file": "game-server/src/seatMagic.js",
+    "old": "nowMs - M.leftAt > LEFT_KEPT_MS",
+    "new": "nowMs >= M.leftAt",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-seat-here-is-let-go",
+    "file": "game-server/src/seatMagic.js",
+    "old": "M.leftAt = M.seat.left ? (M.leftAt ?? nowMs) : null;",
+    "new": "M.leftAt = M.leftAt ?? nowMs;",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-death-takes-the-buffs",
+    "file": "game-server/src/seatMagic.js",
+    "old": "isWardEntry(a) || isBuffEntry(a) || hidingEntry(a)",
+    "new": "isWardEntry(a) || hidingEntry(a)",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-death-shows-the-hidden",
+    "file": "game-server/src/seatMagic.js",
+    "old": "isWardEntry(a) || isBuffEntry(a) || hidingEntry(a)",
+    "new": "isWardEntry(a) || isBuffEntry(a)",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-pace-read-late",
+    "file": "game-server/src/character.js",
+    "old": "  const live = { ...motorStats(entity) };\n",
+    "new": "  const live = motorStats(entity);\n",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-a-forged-speed-moves",
+    "file": "game-server/src/character.js",
+    "old": "speed: Math.min(live.speed, fortifiedSpeedMost(entity))",
+    "new": "speed: live.speed",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-worn-pace-unread",
+    "file": "game-server/src/character.js",
+    "old": "  layHeldBuffs(entity, spellsByIndex);\n  const live",
+    "new": "  const live",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-homes-pace-skips-the-worn",
+    "file": "game-server/src/character.js",
+    "old": "  layHeldBuffs(entity, spellsByIndex);\n  if (firm) {",
+    "new": "  if (firm) {",
+    "tests": [
+      "test/server/gameserver_ownbuffs.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-watch-hears-the-pace-alone",
+    "file": "src/systems/sheetWatch.js",
+    "old": "|${fortifiesOf(w.entity)}`;",
+    "new": "`;",
+    "tests": [
+      "test/systems/sheetwatch.test.js"
+    ]
+  },
+  {
+    "name": "GSOWN-the-watch-tells-an-ended-one",
+    "file": "src/systems/sheetWatch.js",
+    "old": "isSpellFortify(a) && !a.ended)",
+    "new": "isSpellFortify(a))",
+    "tests": [
+      "test/systems/sheetwatch.test.js"
     ]
   }
 ]

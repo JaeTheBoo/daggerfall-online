@@ -8,8 +8,6 @@
 // measure the server counts and logs. Magicka and fatigue are counted the same way and only logged.
 import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
-import { limitedBlow } from '../../src/combat/foeBlowLimit.js';
-import { seatLevelOf } from './seatChallenge.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate, hasSpecialAbility, SPECIAL_ABILITY, NO_REGEN_REST_SHARE } from '../../src/systems/rest/rest.js';
@@ -442,25 +440,23 @@ export class RoomVitals {
 
   /**
    * A foe's blow or shaft at the seat, `dmg` as the server rolled it before the client's scale of the foe. It comes off
-   * the count at that scale, held to the most one hit of a dungeon's foe takes, and the count keeps it for the claims
-   * the client's report makes of it. A foe's blow never takes a full count to 0: it leaves 1, as the client's own rule
-   * does. Answers the word the `harm` frame carries, and writes it on `frame`, with the seed a counted client's door
-   * rolls on (`ev`). A foe's spell the server landed (`spell`, seatMagic.js) comes as it is: its landing scaled it and
-   * held it to that most.
+   * the count at that scale, and the count keeps it for the claims the client's report makes of it. A foe's blow never
+   * takes a full count to 0: it leaves 1, as the client's own rule does. Answers the word the `harm` frame carries, and
+   * writes it on `frame`, with the seed a counted client's door rolls on (`ev`). A foe's spell the server landed
+   * (`spell`, seatMagic.js) comes as it is: its landing scaled it.
    */
   harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null, spell = false) {
     const attack = spell ? 'spell' : frame?.k === 'arrow' ? 'arrow' : 'melee';
     if (!(dmg > 0) || seat.unserved) {
       // a foe's blow that missed is one the balance log counts too
-      if (!seat.unserved && !spell) noteSeatStruck(this.room, seat, f, { dmg: 0, scaled: 0, raw: 0, counted: 0, attack, spell, countedBlow: null }, nowMs);
+      if (!seat.unserved && !spell) noteSeatStruck(this.room, seat, f, { dmg: 0, raw: 0, counted: 0, attack, spell, countedBlow: null }, nowMs);
       return 0;
     }
     const L = this.ledger(seat, nowMs);
     // a staff member under /god: its page withholds the blow, so the count keeps it off too
     if (L.dead || L.god) return 0;
     this._accrue(L, nowMs);
-    const scaled = spell ? dmg : foeDamageScaled(f?.entity, dmg);
-    const raw = spell ? dmg : limitedBlow(f?.entity, { level: seatLevelOf(seat), maxHealth: L.max }, scaled);
+    const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);
     const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
@@ -476,7 +472,7 @@ export class RoomVitals {
     blow.w = this._word(L, -d);
     L.blows.push(blow);
     if (L.blows.length > VIT_LOG_KEPT) L.blows.shift();
-    noteSeatStruck(this.room, seat, f, { dmg, scaled, raw, counted: d, attack, spell, countedBlow: blow }, nowMs);
+    noteSeatStruck(this.room, seat, f, { dmg, raw, counted: d, attack, spell, countedBlow: blow }, nowMs);
     struck(L.g, this._book(L, seat), blow);
     if (L.hp <= 0) this._lethal(L, nowMs);
     if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});

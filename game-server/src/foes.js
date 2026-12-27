@@ -221,6 +221,8 @@ export class RoomFoes {
     this.ledStruck = new WeakMap();
     /** The blows the clock found, by seat: how many, and how many of each cause (ledClockWhy.js). */
     this.ledUnasked = new WeakMap();
+    // what a seat's own casts, gifts and bottles lay on it is the server's to keep, whoever lands a foe's spell
+    this.spells.keepsSeats();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
     if (foeSpells === 'server') this.spells.landsOnSeats();
     /** The wall clock the realm's game minute is read on (seatSenses.js). */
@@ -345,7 +347,7 @@ export class RoomFoes {
     // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
     wearHallTier(entity, e, this.level);
     // Over them, what the dungeon itself makes of a foe. One led here is one its page stood loose.
-    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);
+    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);
     this.group.wear(entity, e);
     if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);

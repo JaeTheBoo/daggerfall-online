@@ -35,6 +35,7 @@ import {
 } from '../../net/superDungeon/sdRemnant.js';
 import { POOL_TICK_MS } from '../../net/gate/gateBrain.js';
 import { strikeDamage, savedShare } from '../../net/gate/gateStrike.js';
+import { throughMyArmour } from '../plainBlowOnMe.js';
 import { sdBodyAt, sdEndAgain, SD_HEARTS_KEY } from '../../net/superDungeon/sdFightLink.js';
 import { sdBlowVerdict, sdVolleyPools, sdPoolUnder } from '../../net/superDungeon/sdStrike.js';
 import {
@@ -400,14 +401,16 @@ export function createSdRemnantBlows({
   };
   /** A strike on me (the living alone reach here - the frame's own law): its share of my own health and its base, through
    *  the door every blow lands by. AUDIT SD: `blow` a body's own (`bodysBlow`), marked as a world boss's blow for the one
-   *  set power that answers it (systems/sigil/sigilSetPowers.js). */
+   *  set power that answers it (systems/sigil/sigilSetPowers.js). A body's plain blow meets my armour; the Hour's own
+   *  over the whole arena and the burning brass do not. */
   function land(name, pct, base, blow = false, el = null) {
     const e = player();
     if (!e) return;
     if (blow) setBossStruck();
-    const dmg = strikeDamage(pct, e.maxHealth, base);
+    const told = strikeDamage(pct, e.maxHealth, base);
     // SD18b: its Ending's element - my resistance to it softens it (the gate's saving throw), and it lands as that element
-    strike(el ? savedShare(dmg, save(e, el)) : dmg, el ? { name, el } : { name });
+    const dmg = el ? savedShare(told, save(e, el)) : blow ? throughMyArmour(e, told) : told;
+    strike(dmg, el ? { name, el } : { name });
   }
   /** One blow's frame: heard at its word and its landing, the Reset and the End said, judged on my feet. */
   function blow(s, b, atk, t, t0, at, over = false) {

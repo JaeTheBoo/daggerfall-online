@@ -375,8 +375,9 @@ export const SAVED_SHARE_MOST = 200;
  *  answers the percent of an effect that lands). WB8b: fire's alone before his aspects - `fireShare` then. */
 export const savedShare = (dmg, savePct) => Math.trunc((dmg * Math.max(0, Math.min(SAVED_SHARE_MOST, savePct))) / 100);
 
-/** Armour takes this part of what it takes off an ordinary hit from a breach body's plain blow. Such a blow is a share of
- *  the struck player's own health, so the whole cut would leave the best armour a third of a blow meant to be dodged. */
+/** Armour takes this part of what it takes off an ordinary hit from a plain blow of a world boss's body. Such a blow is a
+ *  share of the struck player's own health, so the whole cut would leave the best armour a third of a blow meant to be
+ *  dodged. */
 export const BREACH_ARMOUR_PART = 0.5;
 /** The least of a plain blow that lands behind any armour. The relay reads no armour, so its count takes this much, and
  *  no fighter falls by the count before their own screen has them fall. */

@@ -56,28 +56,24 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
   the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
   it. A foe's harm at an ally or another foe takes the whole scale.
-- **A dungeon foe's hit has a limit** (`limitedBlow`, `src/combat/foeBlowLimit.js`). In any dungeon, one hit takes at
-  most 40% of the player's full health (`BLOW_LIMIT_SHARE`), from level 20 (`BLOW_LIMIT_FROM_LEVEL`). A mentor counts
-  by the level it fights at. A player under level 20 has the limit too in a dungeon whose foes stand at level 20 or
-  more, as a strong friend's do (`stoodLevel`). A hit is a blow, a shot, a spell or one round of a spell; a spell of
-  two harms is one hit. The limit comes after the armour and every scale, and before the player's own guards. What
-  answers a blow, such as Thorns, still answers all of it.
-- **Which foes it holds for.** The limit is on a dungeon's foes alone (`limitsBlowsAt`,
-  `src/systems/dungeon/dungeonFoeStand.js`): not for a building's, the wilds', the arena's, those of Cyrodiil's elite
-  halls, or those of the levels made for a gate or a breach. The game server holds a seat's count to the same limit.
+- **No one hit kills from full health** (`foeHitAtFull`, `src/characters/playerEntity.js`). A foe's hit that would take a
+  player at full health to dead leaves them at 1, and spends no death save. A hit is a blow, a shot, a spell, or one
+  round of what a spell left. A spell of two harms is one hit. The next hit at 1 kills. A fall, a trap, a poison's
+  round and a world boss's strike are no such hit. The game server's count of a seat keeps the same rule
+  (`11-Multiplayer/Server-Combat.md`).
 - **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
-  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
-  Dagon's Breach and the Elite Breach strike for a share of health, and armour takes half its usual cut off their plain
-  blows (`World-Bosses.md`, Armour against his blows).
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. A world
+  boss strikes for a share of health, and armour takes half its usual cut off its plain blows (`World-Bosses.md`,
+  Armour against his blows).
 - **The screen says what armour stopped** (`showArmourStopped`, `src/ui/hitNumbers.js`). When a foe's blow lands on the
   player, the enhanced HUD shows under the reticle how many points of it the armour stopped, at the foe's own scale. The
   number takes in the armour, its points, a shield's block and the body's natural resistance (`beforeArmourTimes`,
   `src/combat/hitBeforeArmour.js`). Blows within `ARMOUR_JOIN_MS` are one sum. A blow the game server rolled carries
-  its share (`ar`, `Server-Combat.md`), and a breach boss's plain blow says its own cut. A spell meets no armour and
-  says nothing. The classic HUD shows no numbers.
+  its share (`ar`, `Server-Combat.md`), and a plain blow of a breach boss or the Sky Ketch says its own cut. A spell
+  meets no armour and says nothing. The classic HUD shows no numbers.
 - **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). Every strike that lands heals at once. A
   weapon's leech, a Vampiric Effect that strikes and the Berserker's leech together give back at most 5% of the player's
   maximum health a strike, at least a point. Each foe a swing hits is a strike of its own, and no time stands between
@@ -125,6 +121,12 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   hood (`src/systems/passiveSpecials.js`) (the owner).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
+- **A spell's weaker damage effects land at half.** In a spell with more than one Damage Health or Continuous Damage
+  Health effect, the strongest lands in full. Each other one lands, costs gold and magicka, and is absorbed at
+  `EXTRA_DAMAGE_EFFECT_SHARE` (0.5) (`src/systems/spell/damageEffectShares.js`), at every target. The strongest has
+  the most middle magnitude, times its rounds for a continuous effect; a tie goes to the earlier slot. A second
+  continuous effect only renews the first, so it is always an extra. The spellbook and the spellmaker mark an extra
+  effect (half) (the owner: casters stood near three times melee at high levels; the aim is 1.5).
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
   weapon's blow does, in both cores (the owner).
 - Every short blade handles as a dagger in the swing law (`SWING_SHORT_BLADE`) (the owner).
@@ -137,13 +139,13 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 
 ## Daggerfall Unity
 
-Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
-and hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of
-the target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the limit on a dungeon foe's hit, the armour points' cut, the limit on
+Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place and
+hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of the
+target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the armour points' cut, the limit on
 life steal (DFU's Vampiric Effect heals the whole of a blow), the share resistance past the saving throw takes off a
-spell, a foe's strength in what it teaches, offline elites, the
-curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
-shaft's speed. DFU's foes never scale past their row.
+spell, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood,
+the bows' damage, the shaft's speed and a spell's weaker damage effects at half (DFU lands and prices each in full).
+DFU's foes never scale past their row.
 
 ## Code and tests
 
@@ -156,18 +158,20 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/systems/lifeSteal.js` - life steal and its limit a strike
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
+- `src/systems/spell/damageEffectShares.js`, `src/systems/spell/effectRolls.js` - a spell's weaker damage effects
 - `src/systems/loot/lineWorth.js` - what a line's points pay: thorns, wellspring, slayer, resistance past the save
 - `src/combat/hitBeforeArmour.js` - how much larger a hit was before armour, which the thorns read
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
+- `test/systems/spell/damageEffectShares.test.js` - the weaker damage effects: the rule, the damage, the rounds, the
+  price and the marks
 - `test/combat/heroAccuracy.test.js` - the hero's accuracy: its table, its writer, the cut and both cores
 - `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
   words, in both cores, on the HUD and on the server's frame
 - `test/combat/foeHeavyHarm.test.js` - heavy harm: the share, both cores, the spell door and the game server's roll
-- `test/combat/foeblowlimit.test.js`, `test/scenes/farfoes_page.test.js`, `test/server/gameserver_farstats.test.js` - the
-  limit on a dungeon foe's hit: the rule and the spells, the page's own rolls, the server's count
+- `test/systems/sigil/fb1011b_fullguard.test.js` - the hit from full health: a blow, a spell, its rounds, the server's
 - `test/systems/lifesteal.test.js`, `test/server/gameserver_pools.test.js` - life steal's limit on the page and on the
   server's count
 - `test/systems/lineworth.test.js`, `test/combat/hitBeforeArmour.test.js` - what a line's points pay, and the hit before

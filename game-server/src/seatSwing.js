@@ -50,7 +50,7 @@ function glovesOf(/** @type {any} */ sheet) {
  * @param {any} sheet @param {any} weapon the record's lead weapon, null for a bare hand @param {string} id
  */
 export function swingTechnique(sheet, weapon, id) {
-  if (typeof id !== 'string' || weapon?.werecreatureClaws) return null;
+  if (typeof id !== 'string') return null;
   const line = techniqueLineOf(weapon ?? glovesOf(sheet));
   let rule = line?.param === id ? techniqueById(id) : null;
   const value = rule ? line.value : 0;

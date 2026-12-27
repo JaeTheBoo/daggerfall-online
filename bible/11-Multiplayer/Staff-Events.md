@@ -165,7 +165,7 @@ stamp]`, `p` the share of the struck player's maximum health. Foes swing discs. 
 `INVASION_SLAM_NEAR_M`, the boss throws a heavy blow every `INVASION_HEAVY_EVERY_MS` of its phase. Phase 1 has the Ground Slam, a disc about its feet. Phase 2 adds the Cleave, a cone at a near mark, and the
 Charge, a lane at a far mark that carries the boss down it as it lands. Phase 3 adds the Quake Stomp, a ring that spares
 its feet, and its wind-ups shorten by `INVASION_PHASE3_WINDUP_X`. Each phase it enters throws its heavy blow at once.
-Every blow is physical.
+Every blow is physical, so the struck player's armour meets it (`World-Bosses.md`, Armour against his blows).
 
 **The fight keeps the event's ledger.** A kill and a blow the cell took are written to the staff ledger, so the meter,
 the timers' row, the board and the receipts read it as before. A screen's own staff word on an invasion counts for
