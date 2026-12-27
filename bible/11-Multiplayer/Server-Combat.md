@@ -1389,9 +1389,11 @@ pays the report's rise.
 took and what lingers now (`GS_LINGER`). Health is told in whole points: a round's fraction is carried to the next
 (`_tell`), and no frame names a health of nought. A paralysed seat's blow and shot are refused. Its replayed frames carry no
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
-magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards,
-the buffs and the concealments, as the page's respawn leaves them (`died`). What lingers goes with the character to its next room, less the rounds the way took, and runs its rounds
-there though no foe stands in it (One count across rooms).
+magicka is refused. A paralysis a Free Action keeps off is not said.
+
+**Where what lingers ends.** A death ends it and leaves the wards, the buffs and the concealments, as the page's
+respawn leaves them (`died`). It goes with the character to its next room, less the rounds the way took, and runs its
+rounds there though no foe stands in it (One count across rooms).
 
 **A ward goes with its character.** A ward the server judged (a self cast, a mate's gift, a bottle) leaves the
 room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room the character sits in next
