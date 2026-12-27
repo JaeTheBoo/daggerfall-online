@@ -643,9 +643,11 @@ test('in beast form a path\'s signature works with all it does, and its passive 
   const blowOn = (me, attacker, damage) => { setStruck(attacker, me, damage); hurtPlayer(me, damage); };
 
   const skirmisher = beast('bladedancer');
+  skirmisher.health = skirmisher.maxHealth = 1000;
   door([], skirmisher);
   POW._setMartialPowersRandForTests(() => 0);
-  assert.equal(POW.martialEvade(skirmisher), false, 'Dancer\'s Step sleeps');
+  blowOn(skirmisher, foe(), 10);
+  assert.equal(skirmisher.health, 990, 'Dancer\'s Step sleeps');
   tellTechniqueUsed('cyclone', {}, skirmisher);
   assert.equal(POW.martialPace({ entity: skirmisher }), MP.MARTIAL_NUMBERS.cyclone.pace, 'Cyclone\'s quickening');
 
