@@ -110,3 +110,18 @@ test('own read: a spell bought or made and a level, health or attribute gained a
   ownReadSeen(r, 3000);
   assert.equal(ownReadMoved(r, readOf({ ...now, level: 6, stats: { strength: 51 } })), true, 'an attribute gained');
 });
+
+test('own read: a star taken or given back asks a read under the same save; the same sky does not', () => {
+  const under = (firm) => ownReadOf(ownOf(save()), firm);
+  const read = under(null);
+  assert.equal(ownReadMoved(read, under(null)), false, 'no sky before and none now');
+  assert.equal(ownReadMoved(read, under('a:b')), true, 'a star taken');
+  assert.deepEqual([read.rr, read.ch], [true, {}], 'asks a read, with no skill moved');
+  ownReadSeen(read, 1000);
+  assert.equal(ownReadMoved(read, under('a:b')), false, 'the sky read since moves nothing');
+  assert.equal(read.rr, false);
+  assert.equal(ownReadMoved(read, under('a:c')), true, 'another star in its place');
+  ownReadSeen(read, 2000);
+  assert.equal(ownReadMoved(read, readOf(save())), true, 'every star given back');
+  assert.equal(read.rr, true);
+});

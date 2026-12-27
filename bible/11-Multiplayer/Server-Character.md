@@ -1169,6 +1169,13 @@ events come or a seat reads. When a checkpoint or an act moved one of them, its 
 first, weighed on the old sheet, and those it makes while the read is out wait for the new one. A new sheet also
 counts its rounds afresh (`shots.js`).
 
+**A star inside a room.** No save carries the sky, so the read holds a digest of the tree beside the save's. As the
+feed's events come, the home reads the sky again from the vault, at most each `FIRM_AGAIN_MS`, one minute, whether or
+not a room judges steps. A respec's sky comes with the lease its act gives back. A sky that moved asks the same reread
+as a save that moved. The save is then the one the game server holds, so the home answers with the tree alone and the
+seat's sheet is folded again in place. The seat wears its online layer again, and its count follows
+(`Server-Combat.md`, A layer that moved).
+
 **A use weighed off the record.** A moved skill keeps its value before until the seat has read the move. A seat's
 use then lands only at the value its skill held when it was sent (`m`): the value before for one sent before that
 read, the new one after, and either while the seat has not read it. A use at another value is dropped, and its seat

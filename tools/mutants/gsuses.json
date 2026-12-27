@@ -2647,11 +2647,65 @@
   {
     "name": "GSUSES-home-read-once-ever",
     "file": "server/src/characterHome.js",
-    "old": "    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;",
-    "new": "    if (!o || typeof h.save !== 'string' || this.readAt?.o === o) return;",
+    "old": "    if (this.readAt?.o === o && this.readAt.text === h.save && this.readAt.firm === firm) return;",
+    "new": "    if (this.readAt?.o === o && this.readAt.firm === firm) return;",
     "tests": [
       "test/server/charhome_events.test.js",
       "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-once-a-save",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.readAt?.o === o && this.readAt.text === h.save && this.readAt.firm === firm) return;",
+    "new": "    if (this.readAt?.o === o && this.readAt.text === h.save) return;",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-without-the-sky",
+    "file": "server/src/characterHome.js",
+    "old": "ownReadOf(ownOf(parsed(h.save)), firm)",
+    "new": "ownReadOf(ownOf(parsed(h.save)))",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-sky-only-for-a-pace",
+    "file": "server/src/characterHome.js",
+    "old": "      this._firmAsk(h);\n      for (const ev of fresh) {",
+    "new": "      for (const ev of fresh) {",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-pace-nobody-asked",
+    "file": "server/src/characterHome.js",
+    "old": "        if (Date.now() - p.wanted < PACE_WANTED_MS) this._paceAsk(h, now);",
+    "new": "        this._paceAsk(h, now);",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-own-read-sky-unread",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (read.sky !== now.sky) moved = true;\n",
+    "new": "",
+    "tests": [
+      "test/net/ownread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-own-read-sky-unkept",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  read.sky = now.sky;\n",
+    "new": "",
+    "tests": [
+      "test/net/ownread.test.js"
     ]
   },
   {
@@ -2720,9 +2774,54 @@
   },
   {
     "name": "GSUSES-reread-sheet-kept",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  seat.sheet = sheet;",
+    "new": "  void sheet;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-sky-in-place-unseen",
     "file": "game-server/src/seatReread.js",
-    "old": "    seat.sheet = sheet;",
-    "new": "    void sheet;",
+    "old": " || (!!sheet && skyOf(sheet) !== playedUnder);",
+    "new": ";",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-same-sky-laid-again",
+    "file": "game-server/src/seatReread.js",
+    "old": "skyOf(sheet) !== playedUnder",
+    "new": "true",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-count-left",
+    "file": "game-server/src/seatReread.js",
+    "old": "poolRooms.get(seat) ?? null",
+    "new": "null",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-cap-left",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  L.cap = Math.max(L.cap ?? L.max, L.max);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-buffs-off",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  vitals.room.spells?.magic?.of(seat, vitals.room.nowMs);\n",
+    "new": "",
     "tests": [
       "test/server/gameserver_reread.test.js"
     ]

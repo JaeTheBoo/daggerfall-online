@@ -1008,7 +1008,7 @@
   {
     "name": "VITALS-layer-not-carried",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "  Object.assign(carry.vit, { max: L.max, lh: seat.sheet?.renownHp ?? 0, lm: seat.sheet?.renownMp ?? 0 });\n",
+    "old": "  Object.assign(carry.vit, standsUnder(seat, L));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
@@ -1929,7 +1929,7 @@
   {
     "name": "RENOWN-layer-unworn",
     "file": "game-server/src/seatWords.js",
-    "old": "  seat.renown = lv;\n  wearLayer(seat);\n",
+    "old": "  seat.renown = lv;\n  wearLayerAgain(seat, vitals);\n",
     "new": "  seat.renown = lv;\n",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
@@ -1937,29 +1937,32 @@
   },
   {
     "name": "RENOWN-books-kept",
-    "file": "game-server/src/seatWords.js",
+    "file": "game-server/src/vitalsCarry.js",
     "old": "  L.book = L.pbook = null;\n",
     "new": "",
     "tests": [
-      "test/server/gameserver_judgedgifts.test.js"
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_reread.test.js"
     ]
   },
   {
     "name": "RENOWN-health-not-kept",
-    "file": "game-server/src/seatWords.js",
-    "old": "  if (!L.dead && L.max > 0 && max > L.max) L.hp = ",
-    "new": "  if (false) L.hp = ",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  layerMoved(seat, L, under);\n",
+    "new": "",
     "tests": [
-      "test/server/gameserver_judgedgifts.test.js"
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_reread.test.js"
     ]
   },
   {
     "name": "RENOWN-max-unmoved",
-    "file": "game-server/src/seatWords.js",
-    "old": "  L.max = max;\n",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  L.max = vitals._max(L, seat);\n",
     "new": "",
     "tests": [
-      "test/server/gameserver_judgedgifts.test.js"
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_reread.test.js"
     ]
   },
   {
