@@ -236,8 +236,8 @@
   {
     "name": "GSFS-a-spell-scaled-as-a-blow",
     "file": "game-server/src/seatVitals.js",
-    "old": "const raw = spell ? dmg : limitedBlow(",
-    "new": "const raw = spell ? foeDamageScaled(f?.entity, dmg) : limitedBlow(",
+    "old": "const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);",
+    "new": "const raw = foeDamageScaled(f?.entity, dmg);",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
