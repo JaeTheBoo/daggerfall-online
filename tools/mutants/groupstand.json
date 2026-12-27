@@ -423,6 +423,15 @@
     ]
   },
   {
+    "name": "GD-a-downed-foe-carried-up",
+    "file": "game-server/src/restEncounters.js",
+    "old": "Math.ceil(carried.health * raise)",
+    "new": "Math.max(1, Math.ceil(carried.health * raise))",
+    "tests": [
+      "test/server/gameserver_revenant.test.js"
+    ]
+  },
+  {
     "name": "GD-a-carried-foe-forgets-its-group",
     "file": "game-server/src/ledCarry.js",
     "old": "    ...(f.entity.groupSize > 1 ? { group: f.entity.groupSize } : {}),\n",

@@ -426,8 +426,9 @@ export class RestEncounters {
     const e = foe.entity;
     // its health is for the group of the room it left, and this room may stand for another
     const raise = partyToughness(e.groupSize ?? 1) / partyToughness(carried.group ?? 1);
-    e.maxHealth = Math.max(1, Math.round(carried.maxHealth * raise));
-    e.health = carried.dead ? 0 : Math.min(e.maxHealth, Math.max(1, Math.round(carried.health * raise)));
+    e.maxHealth = Math.round(carried.maxHealth * raise);
+    // rounded up, so one that stands keeps a point, and one laid down with none, as a revenant is, stays down
+    e.health = carried.dead ? 0 : Math.min(e.maxHealth, Math.ceil(carried.health * raise));
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
