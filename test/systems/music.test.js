@@ -470,7 +470,7 @@ test('AUDIT 19 1:1: every host feeds the ONE music director', () => {
 
   for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js']) {
     const text = hostText(host);
-    assert.match(text, /createMusicDirector\(\)/, `${host} has no music director`);
+    assert.match(text, /createMusicDirector\((\{ place: [\w.]+ \})?\)/, `${host} has no music director`);
     assert.match(text, /musicDirector\.update\(/, `${host} never feeds it`);
     assert.match(text, /modes\?\.musicContext\?\.\(\)/,
       `${host} must merge the mode host's half of the context`);
@@ -491,7 +491,7 @@ test('AUDIT 19 1:1: every host feeds the ONE music director', () => {
   // that through, so the list is the whole set.
   for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js', 'src/scenes/dungeon.js']) {
     const text = hostText(host);
-    assert.match(text, /createMusicDirector\(\)/, `${host} has no music director`);
+    assert.match(text, /createMusicDirector\((\{ place: [\w.]+ \})?\)/, `${host} has no music director`);
     assert.match(text, /musicDirector\.update\(/, `${host} never feeds it`);
   }
   const dh = readFileSync('src/scenes/dungeon.js', 'utf8');
@@ -968,6 +968,10 @@ test('AUDIT 19 F7: the loop seam is scheduled AHEAD, not squashed', async () => 
   assert.equal(repeat[0].tick, 0, 'and it restarted at the top of the song');
   const late = repeat.filter((s) => s.when < ctx.currentTime - 1e-9);
   assert.deepEqual(late, [], 'no note of the repeat lands in the past');
+  assert.equal(p.passes, 1, 'and the song has played through once');
+  p.stop();
+  start();
+  assert.equal(p.passes, 0, 'a new start counts afresh');
   p.stop();
 });
 

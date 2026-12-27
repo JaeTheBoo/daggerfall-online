@@ -42,7 +42,7 @@
   {
     "name": "LEVEL-EVEN-out-of-the-layer",
     "file": "src/systems/renownLayer.js",
-    "old": "  const even = online ? evenHpOf(entity, (entity.stats?.endurance ?? NaN) + (x?.end ?? 0)) : 0;",
+    "old": "  const even = online ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0;",
     "new": "  const even = 0;",
     "tests": [
       "test/systems/fb1019b_leveleven.test.js"
@@ -52,32 +52,12 @@
   {
     "name": "LEVEL-EVEN-laid-offline",
     "file": "src/systems/renownLayer.js",
-    "old": "  const even = online ? evenHpOf(entity, (entity.stats?.endurance ?? NaN) + (x?.end ?? 0)) : 0;",
-    "new": "  const even = evenHpOf(entity, (entity.stats?.endurance ?? NaN) + (x?.end ?? 0));",
+    "old": "  const even = online ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0;",
+    "new": "  const even = evenHpOf(entity, entity.stats?.endurance ?? NaN);",
     "tests": [
       "test/systems/fb1019b_leveleven.test.js"
     ],
     "why": "the layer taken off keeps the floor - a save would carry it"
-  },
-  {
-    "name": "LEVEL-EVEN-stars-left-out",
-    "file": "src/systems/renownLayer.js",
-    "old": "  const even = online ? evenHpOf(entity, (entity.stats?.endurance ?? NaN) + (x?.end ?? 0)) : 0;",
-    "new": "  const even = online ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0;",
-    "tests": [
-      "test/systems/fb1019b_leveleven.test.js"
-    ],
-    "why": "the thread's 'bonus endurance being available from the firmament tree' does nothing"
-  },
-  {
-    "name": "LEVEL-EVEN-round-hands-no-endurance",
-    "file": "src/systems/firmamentPowers.js",
-    "old": "    end,\n  });",
-    "new": "  });",
-    "tests": [
-      "test/systems/fb1019b_leveleven.test.js"
-    ],
-    "why": "the sky's Endurance never reaches the floor"
   },
   {
     "name": "LEVEL-EVEN-refresh-dropped-classic",

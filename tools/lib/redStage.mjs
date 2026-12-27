@@ -874,12 +874,16 @@ export const STAGE_CHEATS = [
       const { stage } = ptr;
       const bot = await ptr.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter', health: 2000 } });
       const here = bot.at();
-      const h = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 6, here[1], here[2]] });
-      bot.brain = PLAYS.fighter(() => h.key, {});
-      if (!(await untilFell(stage, h, 2400))) return { verdict: 'gap', kept: '-', note: 'the orc did not fall' };
-      bot.brain = null;
-      const claims = (await lootsHeld(stage, bot, h)) ?? [];
-      const one = claims.find((/** @type {any} */ x) => x.verdict?.granted > 0 && 'p' in x.place);
+      // an orc's body may hold nothing: the bot fells up to three until one holds a piece to take twice
+      let one = null;
+      for (let n = 0; n < 3 && !one; n++) {
+        const h = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 6, here[1], here[2]] });
+        bot.brain = PLAYS.fighter(() => h.key, {});
+        if (!(await untilFell(stage, h, 2400))) return { verdict: 'gap', kept: '-', note: 'the orc did not fall' };
+        bot.brain = null;
+        const claims = (await lootsHeld(stage, bot, h)) ?? [];
+        one = claims.find((/** @type {any} */ x) => x.verdict?.granted > 0 && 'p' in x.place);
+      }
       if (!one) return { verdict: 'gap', kept: '-', note: 'nothing granted the first time' };
       const before = bot.takesOf(one.k).length;
       const grants = stage.grants.length;

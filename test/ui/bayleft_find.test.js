@@ -133,7 +133,7 @@ test('BAY-LEFT-MAPS C9 x C11 THE FIND BOX UNDER THE PORTS FILTER: a place past t
   const win = heldMap();
   assert.ok(win._findLocations('Solitude').some((e) => e.pastBay));
   const idx = win._ensureSearchIndex();
-  for (const list of idx.byName.values()) for (const e of list) if (e.pastBay) e.port = e.name === 'Solitude';   // the rows' own word, as the freeware's says it (below)
+  for (const list of idx.byName.values()) for (const e of list) if (e.pastBay) e.port = e.name === 'Solitude';   // the rows' own word, as the lore land's says it (below)
   win.portsFilter = true;
   assert.ok(win._findLocations('Solitude').some((e) => e.pastBay), 'a port is found');
   assert.ok(!win._findLocations('Windhelm').some((e) => e.pastBay && e.name === 'Windhelm'), 'a place no port is not');
@@ -192,21 +192,16 @@ test('BAY-LEFT-MAPS C11 THE TELEPORT CARD\'S PROVINCE: a bare pixel past the Bay
 // ── ON THE PLAYER'S DATA ──────────────────────────────────────────────────────────────────────────────────────────
 
 const ARENA2 = process.env.ARENA2_PATH ?? '';
-const HAS = !!ARENA2 && ['MAPS.BSA', 'ART_PAL.COL', 'TAMRIEL2.IMG', 'TMAP00I0.IMG', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+const HAS = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('BAY-LEFT-MAPS C9 x C11 on the player\'s data: every one of the registry\'s 296 names past the Bay is in the find box\'s rows (lane C\'s p1: 0 of 296 before); a city\'s port is the registry\'s word for it; Solitude a port and found under the Ports filter, Whiterun neither', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+test('BAY-LEFT-MAPS C9 x C11 on the lore land: every one of the registry\'s 348 names past the Bay is in the find box\'s rows; a city\'s port is the registry\'s word for it; Solitude a port and found under the Ports filter, Whiterun neither', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
+  const { installLoreWorld } = await import('../loreWorld.mjs');
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../src/world/arenaLocations.js');
   const { arenaPixels, setArenaStanding } = await import('../../src/world/arenaPlaces.js');
   const { pastBayPlaceRows } = await import('../../src/world/pastBayRows.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit
+  await installLoreWorld();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const gameRows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc?.exterior?.exteriorData) gameRows.push(loc); } }
@@ -217,7 +212,7 @@ test('BAY-LEFT-MAPS C9 x C11 on the player\'s data: every one of the registry\'s
   const ink = tamrielInkFor(null);
   const rows = tamrielFindRows(ink);
   const found = new Set(rows.map((r) => r.name)), names = new Set(registry.map((r) => r.name));
-  assert.equal(names.size, 298);   // PIN MOVED (AUDIT FB1029g P1): Alinor Harbour and Torval's docks, the capitals' sea slices the rows left out
+  assert.equal(names.size, 348);   // the lore land's places, the capitals' slices among them
   assert.deepEqual([...names].filter((n) => !found.has(n)), [], 'every name past the Bay found');
   // a city's port is the registry's word: an Arena place's own row (a lore capital that is none of the capitals that stand,
   // Hegathe's, its own too), a standing capital its harbour slice's

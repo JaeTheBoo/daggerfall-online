@@ -84,7 +84,7 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ready { seq, svc, summary, door }` | home | The save, in parts, the service's last move on the record, and the homes' door. |
 | `copy { g, kept }` | page | The boot played the device's copy over the save: the value groups it changes, and `kept` true. The home logs it once a socket. |
 | `ck { n, summary, ca }` | page | A checkpoint, in parts, and the last numbered change the page applied. |
-| `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
+| `ckd { n, set, tk }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). `tk`: a voucher for each put-in into the Stores the save still marks. |
 | `do { n, k, a, m }` | page | An act the server judges: its kind, its arguments (`src/net/realm/actKinds.js`) and the page's mark. |
 | `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark, and for a money act its id `i` and `own`, the numbered change of its gold. A station's fee carries its voucher, `v`. |
 | `own { n, u, d, c, p }` | home | A numbered change: uses, a shift, coin or paper the server moved (`Server-Character.md`, Gold, the bank and the ship). |
@@ -123,7 +123,9 @@ rooms in the owned copy, for the acts with a place, and files a fall's gold with
 seconds a socket (`homeSeats.js`). The home rolls that pixel and the 8 around it (`server/src/homeSpawns.js`, its law
 `src/net/realm/spawnLaw.js`). A roll stays while its pixel stays in reach, or for a half hour after it was made. A
 pixel that comes back into reach after that rolls again. A roll of an earlier UTC day lapses, and a `spawn` rolls
-anew at the day's turn. The page sees each roll within 2 pixels.
+anew at the day's turn. The page sees each roll within 2 pixels. The home writes its ledger to its own storage
+(`home:spawns`) at each stand. So a home the relay let sleep wakes with its rolls and its budget, and reads its held
+character before it rolls the road's stand.
 
 **A roll's seed and its voucher.** The seed is a signature of the character, the pixel, the day and the half hour,
 with a key derived from the vault's. So a page cannot know a roll's nodes before the home makes it, and a home that
@@ -145,12 +147,22 @@ acts the home works out itself, with no judge (`homeKind`). Under claims `on` a 
 holds no such station: a dungeon, or a street for any station but the joinery's workbench
 (`server/src/homeStationSeat.js`). The home places the coin it heard, then takes the
 fee from the save it holds: coin first, then the pack's letters, as a numbered change. It takes one fee a work (`w`)
-and keeps the 16 newest in the held clock (`held.sv`).
+and keeps the 16 newest in the held clock (`held.sv`). A fee asked `own: 1` is 0 where the save's scene cache holds
+that station in the character's caravan, a cabin or a deed's house (`ownRoomHoldsStation`). A fee asked with `cv`,
+a visited caravan's park key, is also 0 where that caravan's room seats the character and its owner placed that
+station there (`caravanHoldsStation`, `server/src/caravanStations.js`).
 
 **A fee's voucher and its refund.** The fee's answer carries a voucher for its work, signed with a key the stations
 derive from the vault's key, apart from every other use of it (`src/net/stationLaw.js`). An ask again by its id hears
 the same voucher. A refund needs the account service's signed refusal of a work the home took a fee for. It gives
 back the coin and paper as they were taken, once.
+
+**A Profession Scroll's read is a craft act.** `profScroll` takes one scroll as the judge's rule says, and the home
+signs the read's voucher (`server/src/scrollActs.js`). It refuses a read with no vault key, and a read it took a scroll
+for already. It keeps the 16 newest reads in the held clock (`held.ps`), so a read asked again by its id is answered
+from what it kept. `profScrollBack` gives the scroll back once, on the account service's signed refusal of that read.
+`masteryScroll` is a craft act with no voucher: the judge's rule undoes the mastery, takes the scroll and any levels
+back, and the home lands the answer as any craft.
 
 **What a fee costs.** A fee or a refund writes the save's parts, the record and the owned copy once each, and drops
 the old parts. It asks no judge and signs or checks one HMAC. It has no vault commit of its own: the commit due within
@@ -167,10 +179,23 @@ it holds into the page's (`mergeServerFields`). A field the page changed against
 `ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`), but for the two clocks,
 the last night and the held clock, which the home runs by its own rules. Each `ckd` and `did` also tells the held waits.
 
+**The home witnesses a put-in into the Stores.** A save marks each put-in not answered yet (`bagTakes`). For a mark its
+own save lacks, the home counts what the pack gave up: the units it held and the arrivals it accepted since, less
+those put down for others, less those the page's save still holds, chests and wagon with the pack. The count is kept on the held clock (`tk`) until the
+save marks the put-in no more, and signed on every `ckd` till then. Units counted so are no more to hand to another
+character (`server/src/packTakes.js`; `06-Systems/Materials-Bag.md`, The home signs for loose units).
+
 **The boot.** At a checkout the judge boots the record once, so an older build's record is read as this build writes it. A record the
 judge refuses twice, the second time from the server's fields alone, is never played. The home closes the hello 4400
 `unbooted` and gives the lease back. Only a judge that is away, too slow or full leaves the record as the vault holds
 it. `Server-Character.md` has the owners, the rules, the acts and the judge.
+
+**A page load on a held character.** A player who reloads is back before the home lets go, so no checkout boots the
+record. The home has the judge boot it again for that page (`server/src/homeReload.js`), with the uses and the coin
+that wait folded in first. So a law that changed while the character was online, such as a made spell's limit, reaches
+the record at the next page load. The home writes the save only where the boot moved it. A judge that is away, or that
+refuses the record, leaves it as the home holds it: its checkout let it play. A reconnect boots nothing, since its page
+plays on with the record it has.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
@@ -319,6 +344,9 @@ page in `ready`.
   (`realmHomeHost.js` `reloadThroughHome`). A save the player pressed says why in one line (`realmSaves.js`
   `realmRefusalText`). The tab's session storage marks that boot, which says the same line once the world stands.
   A page that is leaving, to the title or closed, does not boot again: its copy waits for the character's next boot.
+- **A put-in the home did not sign for.** Goods the service never counted go into the Stores on the home's voucher
+  alone. Without it they are refused, logged `homes: <id> put-in of <n> <material> refused, <m> proved`. Under
+  `measure` they land, logged `homes: <id> put in <n> <material>, <m> proved`.
 
 A device's copy goes through the home, not around it. Under either mode, a copy that continues the home's save
 plays, as the session's first checkpoint. The page names the value groups it changes (`ownedFields.js`

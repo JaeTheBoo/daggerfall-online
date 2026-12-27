@@ -9,12 +9,13 @@
 // (the death penalty's law, systems/deathPenalty.js: "online mode only").
 //
 // THIS FILE IS A LEAF: the numbers, the words, and the one live flag the pools read at a spawn (`wildHere`, set by the
-// world host each frame). It imports nothing but the text core (itself a leaf) and the store lock's leaf, so every pool
-// can read it; a ground registers its own words here (registerZoneWords), so this leaf imports nothing of the sea.
+// world host each frame). It imports nothing but the text core (itself a leaf), the store lock's leaf and the foe
+// strength's leaf, so every pool can read it; a ground registers its own words here (registerZoneWords), so this leaf imports nothing of the sea.
 // ═══════════════════════════════════════════════════════════════════
 import { t } from '../textManager.js';
 import { isLetterOfCredit } from '../peerWord.js'; // BURNT-SAID: the letters a death took, by their worth
 import { WILD_STORE_LOCK_MS, noteWildBlow, wildStoreRefusal, storeLockedText } from './wildStoreLock.js'; // AUDIT PVP-EASE L2-1: the combat lock
+import { noteOwnerMark } from '../foeStrength.js';
 
 /** A foe's health and its blows in the zone. Elites and champions are built first and then this, so theirs too. */
 export const WILD_FOE_HEALTH_MULT = 4;
@@ -384,7 +385,7 @@ export function applyWildFoe(entity, { own = true, ring = WILD_RINGS, ground = T
     entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * WILD_FOE_HEALTH_MULT * ringShare));
     entity.health = entity.maxHealth;
     entity.healthMult = (entity.healthMult ?? 1) * WILD_FOE_HEALTH_MULT * ringShare; // what was stood on the kind's own health (its poise)
-  }
+  } else noteOwnerMark(entity, { health: WILD_FOE_HEALTH_MULT * ringShare });
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale = prior * tierFoeDamageMult(ground) * ringShare;
   return true;

@@ -92,7 +92,7 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M1-the-shield-never-larger",
     "file": "src/systems/effects.js",
-    "old": "          if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;\n",
+    "old": "      if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;\n",
     "new": "",
     "tests": [
       "test/systems/audit_schools.test.js"

@@ -81,7 +81,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { modSetting, modSettingIfDeclared } from '../systems/modSettings.js';
-import { liveStat } from '../systems/statMods.js';
+import { liveStat, steadyLuck } from '../systems/statMods.js';
 import { skillValue, SKILLS } from '../systems/skills.js';
 import { RACES } from '../systems/races.js';
 import { SPECIAL_ABILITY_BITS } from '../systems/specialAdvantages.js';
@@ -99,6 +99,7 @@ import { conditionPercentage, itemLongName, shownItemName } from '../systems/ite
 import { effectiveUnitWeightInKg } from '../systems/inventory.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
 import { enchantChanceToHitMod, isEnchantedItem, entityImprovedAdrenalineRush } from '../systems/enchantments.js';
+import { blindToHit } from '../systems/spell/potionEffects.js';
 import { stampedTier } from '../systems/rarityTier.js'; // RARE-BREAK1: a piece off the rarity ladder, which the fading rule leaves alone (the leaf - RF1: no formula reads the ladder)
 import {
   entityEnchantArmorMod,
@@ -120,12 +121,17 @@ import {
   ENEMY_GROUPS,
   dice100,
   materialIneffectiveText,
-  successfulBackstabText,
+  backstabDamage,
   damageEquipment, // WEAR-VANILLA: DFU's DamageEquipment, the core's wear while the wear module is off
   silverDoubles, // RVN2: a Silver-scarred revenant's double gone, in this core as in the stock's
   noteBlowStep,
+  heavyRollNoted,
+  grazeNoted,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
+import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { noteArmourCut } from './hitBeforeArmour.js';
 import {
   RR_VENDOR,
   rrAdjustWeaponHitChanceMod,
@@ -326,6 +332,17 @@ export function pcaaoRacialModifiers(attacker, weapon, player) {
           mods.toHitMod = int(S('strength') / 25) + int(S('agility') / 33) + int(S('luck') / 33);
         }
         break;
+      case RACES.Orc:
+        // Orcs swing on strength and endurance, never on agility: the Nord's axe and blunt rows with Endurance in
+        // Agility's place.
+        if (ws === SKILLS.Axe) {
+          mods.damageMod = int(S('strength') / 16) + int(S('endurance') / 33);
+          mods.toHitMod = int(S('strength') / 33) + int(S('endurance') / 33) + int(S('luck') / 33);
+        } else if (ws === SKILLS.BluntWeapon) {
+          mods.damageMod = int(S('strength') / 25) + int(S('endurance') / 25);
+          mods.toHitMod = int(S('strength') / 25) + int(S('endurance') / 33) + int(S('luck') / 33);
+        }
+        break;
       case RACES.Redguard:
         if (ws === SKILLS.LongBlade) {
           mods.damageMod = int(S('agility') / 33) + int(S('strength') / 50);
@@ -375,16 +392,14 @@ export const pcaaoWeaponToHit = (weapon) => materialModifier(weapon) * 2 + 2;
 /** CalculateArmorToHit: the struck part's ArmorValues entry, then the
  *  PLAYER reads `100 - Increased - Decreased` whatever the part, and a
  *  CLASS enemy reads a flat 60. A monster keeps its part's value.
- *  AUDIT SET P-M1: the port's points on the struck part (an armour affix, a set's armour - RF1) are PROTECTION here as in
- *  the stock core: the term read `100 - entityArmorMod`, and that channel is `Increased + Decreased - points`, so every
- *  point came back as a point EASIER to hit under this core, the default one - Orc-Hide's armour and every armour affix
- *  exposed the player they were meant to cover. The mod's own two channels keep the mod's own sign. */
+ *  The port's armour points (an armour affix's, a set's) are not here: under this core armour takes its share off the
+ *  damage, never the chance to be hit, and so do they (pcaaoArmorPointsReduction). The mod's own two channels keep the
+ *  mod's own sign. */
 export function pcaaoArmorToHit(target, struckBodyPart) {
   let result = 0;
   const values = target.armorValues ?? [];
   if (struckBodyPart <= values.length) result = values[struckBodyPart] ?? 0;
-  if (isPlayer(target))
-    result = 100 - entityEnchantArmorMod(target) - entityArmorPoints(target, struckBodyPart); // RF1 + AUDIT SET P-M1
+  if (isPlayer(target)) result = 100 - entityEnchantArmorMod(target);
   else if (isClassEnemy(target)) result = 60;
   return result;
 }
@@ -415,9 +430,10 @@ export function pcaaoStatDiffsToHit(attacker, target) {
  *  the critical-strike module the classic crit roll - the player's at
  *  crit/3 for +crit/3, a monster's at crit for +crit/10.
  *  BAL2 (bible/05-Combat/Balance-Arc.md section 4): A DEPARTURE - one roll for every striker, the player's: crit/3 for
- *  +crit/3 (a monster's every-blow roll for a tenth was a nudge the player's own third outclassed). */
+ *  +crit/3 (a monster's every-blow roll for a tenth was a nudge the player's own third outclassed).
+ *  A foe's blow at a player takes no Dodging here: it rolls past the player's Dodging after the clamp (dodgeRoll.js). */
 export function pcaaoSkillsToHit(attacker, target, rolls, modules, notes = null) {
-  let mod = -int(skill(target, SKILLS.Dodging) / 2);
+  let mod = isFoeBlowAtPlayer(attacker, target) ? 0 : -int(skill(target, SKILLS.Dodging) / 2);
   if (!modules.criticalStrikesIncreaseDamage) {
     const crit = skill(attacker, SKILLS.CriticalStrike);
     if (dice100(int(crit / 3), rolls())) {
@@ -462,11 +478,19 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
     pcaaoArmorToHit(target, struckBodyPart) +
     pcaaoAdrenalineRushToHit(attacker, target) +
     pcaaoBonusToHit(attacker, target) +
-    enchantChanceToHitMod(attacker) +
+    enchantChanceToHitMod(attacker) -
+    blindToHit(attacker) + // a potion's Blind, beside the striker's own modifier as in the stock core
     pcaaoStatDiffsToHit(attacker, target) +
     pcaaoSkillsToHit(attacker, target, rolls, modules, notes) +
     pcaaoAdjustmentsToHit(target);
-  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());
+  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));
+  // not the mod's: a foe built against a high-level player misses it less often
+  const heroChance = hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX);
+  const roll = rolls();
+  // not the mod's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
+  if (isFoeBlowAtPlayer(attacker, target))
+    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);
+  return dice100(heroChance, roll);
 }
 
 /** CalculateStruckBodyPart: the mod's twenty-slot table - feet likelier
@@ -474,26 +498,21 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
 export const PCAAO_BODY_PARTS = Object.freeze([0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6]);
 export const pcaaoStruckBodyPart = (roll01) => PCAAO_BODY_PARTS[Math.floor(roll01 * PCAAO_BODY_PARTS.length)];
 
-/** CalculateBackstabDamage: DFU's own (x3 behind the level > 1 gate,
- *  and the popup). */
-export function pcaaoBackstabDamage(damage, backstabbingLevel, rolls, say) {
-  if (backstabbingLevel > 1 && dice100(backstabbingLevel, rolls())) {
-    say?.(successfulBackstabText());
-    return damage * 3;
-  }
-  return damage;
-}
-
 /** CriticalStrikeHandler: luck's term `Mathf.Floor((luck - 50) / 25f)`,
  *  its `Mathf.Clamp(num, -2, 2)` computed and discarded; the player rolls crit / (4 - luckTerm),
  *  a monster crit / (5 - luckTerm).
  *  BAL2 (bible/05-Combat/Balance-Arc.md section 4): A DEPARTURE - every striker rolls the player's crit / (4 - luckTerm):
- *  a foe's Critical Strike is the same skill as the player's and lands as often. */
+ *  a foe's Critical Strike is the same skill as the player's and lands as often.
+ *  The divisor never goes below 1: Luck past 100 would otherwise reach 4 - 4 and divide by nothing.
+ *  A spell's or a potion's Luck counts only up to 100 here (steadyLuck). */
 export function pcaaoCriticalStrike(attacker, rolls) {
-  const luckTerm = Math.floor(F((stat(attacker, 'luck') - 50) / 25));
+  const luckTerm = Math.floor(F((steadyLuck(attacker) - 50) / 25));
   const crit = skill(attacker, SKILLS.CriticalStrike);
-  return dice100(int(crit / (4 - luckTerm)), rolls()); // BAL2: one roll for every striker
+  return dice100(int(crit / critLuckDivisor(luckTerm)), rolls()); // BAL2: one roll for every striker
 }
+
+/** The crit roll's divisor, 4 - the Luck term, never below 1. @param {number} luckTerm */
+export const critLuckDivisor = (luckTerm) => Math.max(1, 4 - luckTerm);
 
 // ── damage ────────────────────────────────────────────────────────
 /** The enemy group a blow on `target` reads its striker's Bonus to Hit and Phobia against: a player and a class foe
@@ -1462,6 +1481,20 @@ export function pcaaoPartKept(target, part, kind, naturalDamResist, modules) {
   const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? BLUNT_ROWS : EDGED_ROWS;
   return table(rows, pcaaoArmorMaterialIdentifier(armor), 100, condOf(armor, modules), naturalDamResist);
 }
+/**
+ * What all of `target`'s armour keeps from a blow of `kind`, per cent: pcaaoPartKept averaged over the body parts as
+ * often as a blow picks each. `cut` is what else takes from each part's share (its armour points); nothing by default.
+ * @param {any} target @param {string} kind 'edged', 'blunt' or 'unarmed' @param {any} modules
+ * @param {(kept: number, part: number) => number} [cut] @returns {number}
+ */
+export function pcaaoArmorKept(target, kind, modules, cut = (kept) => kept) {
+  const natural = pcaaoNaturalDamageResistance(target);
+  const sum = PCAAO_BODY_PARTS.reduce(
+    (n, part) => n + cut(pcaaoPartKept(target, part, kind, natural, modules), part),
+    0,
+  );
+  return sum / PCAAO_BODY_PARTS.length;
+}
 
 /** PercentageReductionCalculationForMonsters: the innate hide of a
  *  monster that wears nothing on the struck part - the C# switches on
@@ -1540,8 +1573,9 @@ export function pcaaoArmorStruckVerification(target, struckBodyPart) {
 
 /** ShieldBlockChanceCalculation: a strong spot (a part the shield
  *  covers) blocks at the shield's base chance bent by the six stats,
- *  a weak spot at its smaller one; both `Mathf.Clamp` calls (7..95 and
- *  0..50) are computed and discarded by the C#. Buckler 30/20, Round 35/10, Kite 45/5, Tower
+ *  a weak spot at its smaller one. The C# computes both `Mathf.Clamp` calls (7..95 and
+ *  0..50) and discards them; this game applies them, a departure, so stats past 100 never make a
+ *  block certain. Buckler 30/20, Round 35/10, Kite 45/5, Tower
  *  55/-5; the C#'s default, 40/0, was anything else in the hand - kept as written, and handed a shield alone since the
  *  sixth departure (`leftHandShield`). */
 export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shield, rolls) {
@@ -1584,7 +1618,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
     n = F(n + F(end * F(0.2)));
     n = F(n + F(wil * F(0.1)));
     n = F(n + F(luk * F(0.1)));
-    return dice100(unityRound(n), rolls());
+    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
   }
   let n = F(weak);
   n = F(n + F(agi * F(0.3)));
@@ -1593,8 +1627,13 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
   n = F(n + F(end * F(0.1)));
   n = F(n + F(wil * F(0.1)));
   n = F(n + F(luk * F(0.1)));
-  return dice100(unityRound(n), rolls());
+  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());
 }
+/** The strong spot's block chance bounds, and the weak spot's top: the C#'s own `Mathf.Clamp` bounds. */
+export const SHIELD_STRONG_MIN = 7;
+export const SHIELD_STRONG_MAX = 95;
+export const SHIELD_WEAK_MAX = 50;
+const clampChance = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 /** CompareShieldToUnderArmor: the shield reduces only when its average
  *  reduction over 100 is at least as good as the piece under it
  *  (bare skin reduces by the natural resistance alone). */
@@ -1616,13 +1655,35 @@ export function pcaaoCompareShieldToUnderArmor(target, struckBodyPart, naturalDa
 }
 
 /** The natural damage resistance: endurance x0.002, strength x0.001,
- *  willpower x0.001 above 50, float32 - and `Mathf.Clamp(-0.2, 0.2)`
- *  computed and discarded. */
+ *  willpower x0.001 above 50, float32. The C# computes `Mathf.Clamp(-0.2, 0.2)` and discards it; this game
+ *  applies it, a departure, so stats past 100 never add resistance past 0.2. Below 100 it never binds. */
 export function pcaaoNaturalDamageResistance(target) {
   let n = F((stat(target, 'endurance') - 50) * F(0.002));
   n = F(n + F((stat(target, 'strength') - 50) * F(0.001)));
   n = F(n + F((stat(target, 'willpower') - 50) * F(0.001)));
-  return n;
+  return Math.max(-NATURAL_RESIST_MAX, Math.min(NATURAL_RESIST_MAX, n));
+}
+/** The most natural damage resistance gives either way: the C#'s own clamp. */
+export const NATURAL_RESIST_MAX = F(0.2);
+
+/** The armour points that would halve a blow: `points` take points / (points + this) off it, so each more takes a
+ *  little less and none ever takes a blow whole. */
+export const ARMOR_POINTS_TO_HALVE = 100;
+/** What `points` armour points leave of `damage`, before any rounding. @param {number} damage @param {number} points */
+export const afterArmorPoints = (damage, points) =>
+  points > 0 ? (damage * ARMOR_POINTS_TO_HALVE) / (ARMOR_POINTS_TO_HALVE + points) : damage;
+/**
+ * A blow after the port's armour points on the part it struck: an armour affix's, a set's, an heirloom's and the
+ * Firmament's. A departure, since the mod has no such points. The cut rounds up or down by chance, as often as its
+ * fraction says: behind good armour a foe's blow is 2 or 3 points before its scale, where plain rounding would lose
+ * most of a small cut. A blow that hurt keeps at least 1.
+ * @param {any} target @param {number} struckBodyPart @param {number} damage @param {() => number} rolls
+ * @returns {number}
+ */
+export function pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls) {
+  const points = isPlayer(target) ? entityArmorPoints(target, struckBodyPart) : 0;
+  if (!(points > 0) || !(damage > 0)) return damage;
+  return Math.max(1, Math.floor(afterArmorPoints(damage, points) + rolls()));
 }
 
 // ── CalculateAttackDamage, the overhaul ───────────────────────────
@@ -1630,8 +1691,8 @@ export function pcaaoNaturalDamageResistance(target) {
  * The mod's CalculateAttackDamage(attacker, target, enemyAnimStateRecord,
  * weaponAnimTime, weapon), on the port's option bag: `damageMod` and
  * `toHitMod` are the caller's swing modifiers (the mod's own table is
- * DFU's), `backstabChance` the caller's CalculateBackstabChance (the
- * tally inside it already taken), `weaponAnimTime` the bow's draw in
+ * DFU's), `backstabSkill` the striker's Backstabbing at a foe's back (0
+ * otherwise; hostCombat.js backstabSkillOf), `weaponAnimTime` the bow's draw in
  * milliseconds. Returns the damage the port's tail then carries on.
  * `notes` is the HUD's report (hit / critical / backstab /
  * ineffective), written as the C# decides each. `onStruck` is handed
@@ -1645,7 +1706,7 @@ export function pcaaoAttackDamage(
     weapon: weaponIn = null,
     damageMod = 0,
     toHitMod = 0,
-    backstabChance = 0,
+    backstabSkill = 0,
     weaponAnimTime = 0,
     rolls = Math.random,
     dfRand = () => Math.floor(Math.random() * 32768),
@@ -1666,7 +1727,7 @@ export function pcaaoAttackDamage(
   let damageModifiers = 0,
     damage = 0,
     chanceToHitMod = 0,
-    backstab = 0;
+    strikerBackstabSkill = 0;
   let skillID = 0;
   let unarmedAttack = false,
     weaponAttack = false,
@@ -1730,14 +1791,11 @@ export function pcaaoAttackDamage(
     const racial = pcaaoRacialModifiers(attacker, weapon, attacker);
     damageModifiers += racial.damageMod;
     chanceToHitMod += racial.toHitMod;
-    backstab = backstabChance; // CalculateBackstabChance(player, null, enemyAnimStateRecord)
-    chanceToHitMod += backstab;
+    // CalculateBackstabChance(player, null, enemyAnimStateRecord), minus its to-hit: a departure (backstabLaw.js)
+    strikerBackstabSkill = backstabSkill;
   }
   const struckBodyPart = pcaaoStruckBodyPart(rolls());
   onStruck?.(struckBodyPart); // WIDGET-RECOIL: the part this core rolled, to the port's tail (the Shield Widget's "on shield" Recoil)
-  const backstabbed = (before, after) => {
-    if (notes && before > 0 && after === before * 3) notes.backstab = true;
-  };
   if (skillID === SKILLS.HandToHand) {
     unarmedAttack = true;
     if (isPlayer(attacker) || isClassEnemy(AIAttacker)) {
@@ -1747,9 +1805,6 @@ export function pcaaoAttackDamage(
           unaware: !!unaware,
           wraps,
         }); // BAL10: the host's word, for the fists' blow modifiers; HAND-WRAPS: and the wraps' lines (formulas.js)
-        const before = damage;
-        damage = pcaaoBackstabDamage(damage, backstab, rolls, say);
-        backstabbed(before, damage);
       }
     } else if (AIAttacker) {
       if (pcaaoSpecialWeaponCheckForMonsters(attacker)) {
@@ -1791,9 +1846,6 @@ export function pcaaoAttackDamage(
       damage = pcaaoWeaponAttackDamage(attacker, target, damageModifiers, weaponAnimTime, weapon, rolls, modules, {
         unaware: !!unaware,
       });
-      const before = damage;
-      damage = pcaaoBackstabDamage(damage, backstab, rolls, say);
-      backstabbed(before, damage);
     }
     if (damage > 0 && (weapon.poisonType ?? -1) !== -1) {
       if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
@@ -1803,8 +1855,12 @@ export function pcaaoAttackDamage(
   damage = Math.max(0, damage);
   // what the blow rolled before any step below; each step is noted for the report's listeners, never read back
   if (notes) notes.rolled = damage;
+  damage = heavyRollNoted(attacker, target, damage, notes);
+  // the backstab joins the roll as a step of its own, so the critical strike below multiplies it with the rest
+  damage = backstabDamage(damage, strikerBackstabSkill, say, notes);
+  const beforeCritical = damage;
   if (critSuccess) damage = unityRound(F(damage * critDamMulti));
-  noteBlowStep(notes, 'critical', notes?.rolled ?? damage, damage);
+  noteBlowStep(notes, 'critical', beforeCritical, damage);
   const preMatReq = F(damage);
   damage = unityRound(F(damage * matReqDamMulti));
   const postMatReq = F(damage);
@@ -1883,10 +1939,15 @@ export function pcaaoAttackDamage(
   }
   // the armour's cut takes in a shield's block and the body's own resistance, as the reductions above weigh them
   noteBlowStep(notes, 'armour', unarmoured, damage);
+  const unpointed = damage;
+  damage = pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls);
+  noteBlowStep(notes, 'armourPoints', unpointed, damage);
+  noteArmourCut(notes, unarmoured, damage);
   if (notes && shieldBlockSuccess) notes.shieldBlocked = true;
   const unshared = damage;
   damage = shared(damage);
   noteBlowStep(notes, 'offHand', unshared, damage);
+  damage = grazeNoted(damage, notes);
   // WEAR-VANILLA, the module off: FormulaHelper's DamageEquipment (formulas.js damageEquipment, Roleplay Realism's slot
   // inside it), with the weapon the blow was struck with - a monster's stand-in is the overhaul's device, so a claw
   // wears no armour, as in DFU - and (AUDIT ECON W1) by the damage that WENT THROUGH, after the reduction above. DFU's

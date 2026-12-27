@@ -21,7 +21,7 @@
 //                asks it: an enchanted sword is a magic item, not a
 //                weapon, on both skins
 //   potions      the potion (UselessItems1's Potion template)
-//   ingredients  DFU's isIngredient templates (0..77) - LESS the gems,
+//   ingredients  the isIngredient templates (DFU's 0..77, Alchemy's) - LESS the gems,
 //                which DFU counts as ingredients (they are) and a
 //                player looks for under valuables (they are that too)
 //   books        Books and Maps - the things you read

@@ -2,8 +2,8 @@
   {
     "name": "MWSHOTPACE-no-shot-schedule",
     "file": "src/combat/playerWeapon.js",
-    "old": "    return blowSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null, dt) ?? shotSchedule(this.machine, dt);",
-    "new": "    return blowSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null, dt);",
+    "old": "    return swingSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null) ?? shotSchedule(this.machine, dt);",
+    "new": "    return swingSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null);",
     "tests": [
       "test/combat/mwpace1.test.js"
     ]

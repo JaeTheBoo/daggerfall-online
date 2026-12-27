@@ -263,8 +263,8 @@
   {
     "name": "LOOT17-the-price-unsaid",
     "file": "src/ui/reforgeWindow.js",
-    "old": "    if (hp && hone.length) card.append(el('p', 'boundline hone-note', HONE_NOTE(hp))); // LOOT17\n    body.append(card);",
-    "new": "    body.append(card);",
+    "old": "    if (hp && hone.length) card.append(el('p', 'boundline hone-note', HONE_NOTE(hp))); // LOOT17\n    panes.side.append(card);",
+    "new": "    panes.side.append(card);",
     "tests": [
       "test/systems/loot17_hone.test.js"
     ]

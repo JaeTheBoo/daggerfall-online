@@ -39,7 +39,8 @@ import { inBay } from '../tamriel/tamrielFrame.js';
 import { applyPicks } from '../worldOfDaggerfall/wodLocationLoader.js';   // WOD2: World of Daggerfall's smoothing arms
 import { createLandforms } from '../landforms.js';   // LANDFORM1-3: the port's own terrain, inside the kernel
 import { waterBedOf, bedHalo, bedNearEdge } from '../water/waterBed.js';   // AUDIT WATER-NEXT P1: the bed under the water, carved with the grid; F2: across its seams
-import { paintTamrielWaters } from '../tamriel/tamrielWaters.js';   // CYRODIIL-WATERS: the rivers and lakes past the Bay laid in as water
+import { WATER_DRAW_MASK_TABLE } from '../water/waterCorners.js';   // the halo's corner table, named so its paint test can follow
+import { paintTamrielWaters, paintsWaterAt } from '../tamriel/tamrielWaters.js';   // CYRODIIL-WATERS: the rivers and lakes past the Bay laid in as water, and read across a seam
 import { landsNine } from '../tamriel/tamrielLands.js';   // TESA-LANDS: the zones' own flats past the Bay
 import { bridgesOf, unpaveBridges } from '../road/roadBridges.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { layGateRoads, yardRoads } from '../road/gateRoads.js';   // GATE-ROADS: a walled town's gates on their roads
@@ -332,8 +333,8 @@ export function restrideGrid({ woods, px, py, stride = 1, samples, landform = fa
   const ghost = meets?.length ? (x, y) => meetLiftAt(px, py, meets, x, y, raw(x, y)) : raw;   // ACROSS-EDGE: the ghost rows the neighbours' met ground
   const grid = buildTerrainGrid(samples, stride, ghost);
   // AUDIT WATER-NEXT F2: a near grid's bed reads its neighbours' tiles across the seams (the ghost is their own kernel),
-  // where its water comes near an edge
-  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py) : null;
+  // where its water comes near an edge; their painted lakes and rivers too, where the landforms carved them
+  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py, WATER_DRAW_MASK_TABLE, lf ? paintsWaterAt : null) : null;
   return { positions: grid.positions, normals: grid.normals, bed: bed ? gridBed(grid, bed, stride, halo) : null };
 }
 

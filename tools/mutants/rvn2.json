@@ -497,8 +497,8 @@
   {
     "name": "RVN2-the-arrow-foe-unread",
     "file": "src/combat/arrowFlight.js",
-    "old": "backstabChance: backstabChanceOf(playerEntity, back, foe),",
-    "new": "backstabChance: backstabChanceOf(playerEntity, back),",
+    "old": "backstabSkill: backstabSkillOf(playerEntity, back, foe),",
+    "new": "backstabSkill: backstabSkillOf(playerEntity, back),",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]
@@ -524,8 +524,8 @@
   {
     "name": "RVN2-the-dungeon-foe-unread",
     "file": "src/scenes/dungeonContext.js",
-    "old": "(f) => backstabChanceOf(playerEntity, !!f._backFacing, f)",
-    "new": "(f) => backstabChanceOf(playerEntity, !!f._backFacing)",
+    "old": "(f) => backstabSkillOf(playerEntity, !!f._backFacing, f)",
+    "new": "(f) => backstabSkillOf(playerEntity, !!f._backFacing)",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]
@@ -533,8 +533,8 @@
   {
     "name": "RVN2-the-street-foe-unread",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "(f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f)",
-    "new": "(f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye))",
+    "old": "(f) => backstabSkillOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f)",
+    "new": "(f) => backstabSkillOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye))",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]
@@ -542,8 +542,8 @@
   {
     "name": "RVN2-the-watch-foe-unread",
     "file": "src/scenes/cityGuards.js",
-    "old": "(g) => backstabChanceOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g)",
-    "new": "(g) => backstabChanceOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye))",
+    "old": "(g) => backstabSkillOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g)",
+    "new": "(g) => backstabSkillOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye))",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]

@@ -21,7 +21,8 @@ moon, spawn tables, prices, shops and everything players share read the world's 
 the character's: magic rounds (spell durations, diseases, poisons, infections, the vampire's thirst, the werewolf's
 urge), the needs, conjured items, the enemy alert's decay, the skill check's stamp, training's twelve-hour cooldown, a
 guild's rank wait, guild letters, rented rooms, loans and repairs, reputation drift, the racial quests, and the
-wandering-spawn cadence. Quest countdowns follow the rule on `06-Systems/Quest-Arc.md`.
+wandering-spawn cadence. Quest countdowns follow the rule on `06-Systems/Quest-Arc.md`. A drunk potion's rounds are
+the world's event clock, so no rest or journey spends them and a logout does (`06-Systems/Potion-Effects.md`).
 
 **What moves the character's clock** is everything DFU calls RaiseTime: a rest or loiter, a fast travel's days, a
 guild's training, a quest's TrainPc, a prison sentence, the vampire's turn, a tavern meal or blackout night, the
@@ -43,7 +44,7 @@ hood lets them travel by day.
 hours. A buff a partner casts runs on the target's clock.
 
 **What a rest can buy.** Only the character's own waits (an infection's turn, a demotion's 28 days, training's
-cooldown, a repair, a letter, reputation drift), each with its costs: effects run out, needs build, rooms and loans run.
+cooldown, a repair, a letter, reputation drift), each with its costs: spells run out, needs build, rooms and loans run.
 Nothing the world owns (stock, prices, respawns, events, a sworn revenant's errand) reads the character's clock.
 
 **On screen.** Time left is said in the character's days and the most real play it can take: "in 3 days of your time

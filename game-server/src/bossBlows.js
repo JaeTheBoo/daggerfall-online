@@ -8,15 +8,15 @@
 // goes on from (vitalsCarry.js), and that count's death is the fight's.
 import { recordStats, wearSky } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
-import { swingFloorOf } from './seatHands.js';
+import { swingFloorOf, SWING_BANK } from './seatHands.js';
 import { take } from './bucket.js';
 import { SHOT_FLOOR_S, SHOT_BANK } from './shots.js';
 import { CAST_FLOOR_S, CAST_BANK, bookSpell } from './spells.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
-import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { duelSpellOf } from '../../src/combat/duelCombat.js';
 import { applySpell } from '../../src/systems/effects.js';
 import { bossStrike, giveBossTraits, relayBossTraits } from '../../src/systems/bossTraits.js';
@@ -56,8 +56,6 @@ import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { bodyFollowUps } from './seatPowers.js';
 import { tell } from './measure.js';
 
-/** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
-const SWING_BANK = 2;
 /** The round a relay body's lasting harm ticks on: one game minute of the shared world, as the page's court counts it
  *  (scenes/gate/gateCourt.js COURT_ROUND_MS). */
 export const BOSS_ROUND_MS = Math.round(1 / ONLINE_MINUTES_PER_MS);
@@ -332,7 +330,7 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
   const tb = tech ? swingBlow(tech.id, tech.value, null) : null;
   // a technique strikes the way its own swing goes; a plain swing the way its page says
   const way = tb ? tech.rule.strike : GS_SWING_WAYS[blow.sw ?? -1];
-  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabChanceOf(sheet, true, null) : 0, rolls);
+  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabSkillOf(sheet, true, null) : 0, rolls);
   const pair = !tech && blow.oh === 1 && holdsPair(sheet);
   if (!tech && blow.oh === 1 && !pair) plain = 'an off hand its record does not hold';
   if (pair) {
@@ -467,10 +465,16 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     if (loose.opened && !take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };
     if (ammo) ammo.spent++;
     // the draw is the time since its last loose, as the server's own clock holds a seat's (shots.js); a technique has none
-    // and leaves the bow's stacks as they stood
+    // and leaves the bow's stacks and their clock as they stood. The stacks allow the seat's slack, as a seat's shot does.
     const drawMs = tech ? 0 : Math.min(DRAW_MS_MOST, at - (clocks.drawnAt ?? -Infinity));
     const kind = bowKindOf(bow);
-    if (!tech) clocks.stacks = bowFastStacks(clocks.stacks ?? 0, (at - (clocks.drawnAt ?? -Infinity)) / 1000, kind);
+    if (!tech) {
+      const pace = { stacks: clocks.stacks ?? 0, lastMs: clocks.loosedAt ?? -Infinity, earlyMs: clocks.earlyMs ?? 0 };
+      const heard = bowFastHeard(pace, at, kind, SHOT_CLOCK_SLACK_MS);
+      clocks.stacks = heard.stacks;
+      clocks.loosedAt = heard.lastMs;
+      clocks.earlyMs = heard.earlyMs;
+    }
     clocks.drawnAt = at;
     if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'arrow', bow, drawMs, rolls) };
     const shaft = tech ? { weapon: bow, fast: 0, pull: 1, summoned: true } : { weapon: bow, fast: clocks.stacks, pull: kind.pull, summoned: false };

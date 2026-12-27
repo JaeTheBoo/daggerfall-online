@@ -209,7 +209,7 @@ test('audit24 wave46: a fall flashes the screen and does NOT make you cry out', 
   assert.match(act, /flashPlayerDamage\(dmg\)/, 'the traps flash (BA1: with the amount)');
   const dc = rd('src/scenes/dungeonContext.js');
   const sink = dc.slice(dc.indexOf('damagePlayer:'), dc.indexOf('castSpell:'));
-  assert.match(sink, /hurtPlayer\(dmg\)/, 'the trap bills the health');
+  assert.match(sink, /landHarmAs\('trap', hurtPlayer, dmg\)/, 'the trap bills the health');
   assert.match(sink, /playPlayerVoice\(audio, playerPainVoice\(playerEntity, dmg\)\)/,
     'and the trap CRIES - DaggerfallAction.cs:739/:768 send the same message EnemyAttack.cs:406 does');
 });

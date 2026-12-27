@@ -13,8 +13,8 @@
 // a monster takes the +40 (overhaul +50) adjustment and its per-part armour value; a class foe takes neither, and
 // the overhaul reads a flat 60 off it whatever it wears (pcaaoArmorToHit). Damage is shown BEFORE the foe's armour
 // reduces it (the overhaul's reduction depends on the foe's materials and the blow's weight, applied after these figures).
-import { liveStat } from '../systems/statMods.js';
-import { skillValue, SKILLS } from '../systems/skills.js';
+import { liveStat, liveStatTotal, steadyLuck } from '../systems/statMods.js';
+import { skillValue, displaySkillValue, SKILLS } from '../systems/skills.js';
 import {
   formulaOverride,
   damageModifier,
@@ -52,17 +52,21 @@ import {
   PCAAO_BODY_PARTS,
   unityRound,
   pcaaoArmorToHit,
+  critLuckDivisor,
 } from './pcaao.js';
 import { SWING_MODS } from './playerWeapon.js';
+import { bowFastDamage, bowKindOf } from './bowBloom.js';
 import { enchantChanceToHitMod } from '../systems/enchantments.js';
 import { weaponDamageMods, weaponBlowMods } from '../systems/entityMods.js';
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS
-import { weaponSkillUsed, WEAPONS } from '../characters/weapons.js';
+import { weaponSkillUsed } from '../characters/weapons.js';
 import { skillsLevel } from '../characters/enemy/enemyEntity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../systems/equip.js';
-import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
+import { swungTwoHanded } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
+import { dodgeChance, grazeChance } from './dodgeRoll.js';
 
 const int = Math.trunc;
 const clamp = (x) => Math.max(3, Math.min(97, x)); // CalculateSuccessfulHit / pcaaoSuccessfulHit: 3..97
@@ -167,9 +171,9 @@ export function criticalModel(entity, core) {
   if (!core.overhaul) return { chance: pct(crit), hitBonus: int(crit / 10), damageMult: 1, kind: 'hit' }; // CalculateSkillsToHit
   if (!core.modules.criticalStrikesIncreaseDamage)
     return { chance: pct(int(crit / 3)), hitBonus: int(crit / 3), damageMult: 1, kind: 'hit' };
-  const luckTerm = Math.floor(Math.fround((liveStat(entity, 'luck') - 50) / 25));
+  const luckTerm = Math.floor(Math.fround((steadyLuck(entity) - 50) / 25));
   return {
-    chance: pct(int(crit / (4 - luckTerm))),
+    chance: pct(int(crit / critLuckDivisor(luckTerm))),
     hitBonus: int(crit / 4),
     damageMult: Math.fround(Math.fround(int(crit / 5) * Math.fround(0.05)) + 1),
     kind: 'damage',
@@ -184,11 +188,7 @@ function swingContext(entity, held, core) {
   const prof = core.overhaul ? pcaaoProficiencyModifiers(entity, weapon) : proficiencyModifiers(entity, weapon);
   const racial = core.overhaul ? pcaaoRacialModifiers(entity, weapon, entity) : racialModifiers(entity, weapon);
   const isBow = !!weapon && skillId === SKILLS.Archery;
-  const twoHanded =
-    !!weapon &&
-    getItemHands(weapon) === ITEM_HANDS.Both &&
-    weapon.templateIndex !== WEAPONS.Short_Bow &&
-    weapon.templateIndex !== WEAPONS.Long_Bow;
+  const twoHanded = swungTwoHanded(weapon);
   return {
     entity,
     weapon,
@@ -201,6 +201,7 @@ function swingContext(entity, held, core) {
     isBow,
     twoHanded,
     crit: criticalModel(entity, core),
+    backstabSkill: displaySkillValue(entity, SKILLS.Backstabbing),
   };
 }
 
@@ -256,9 +257,10 @@ function hitModel(ctx, swing, foe) {
   };
 }
 
-/** The blow's damage, mean and span over the weapon's integer roll range. Neutral foe (no career bonus or phobia). */
+/** The blow's damage, mean and span over the weapon's integer roll range, and what a backstab adds to it on the average.
+ *  Neutral foe (no career bonus or phobia). */
 function damageModel(ctx, swing, foe) {
-  const { entity, weapon, wraps, core, skillId, prof, racial, twoHanded, crit } = ctx;
+  const { entity, weapon, wraps, core, skillId, prof, racial, twoHanded, crit, backstabSkill } = ctx;
   const str = liveStat(entity, 'strength');
   const dmgMods = swing.damage + prof.damageMod + racial.damageMod;
   const rolls = [];
@@ -302,8 +304,14 @@ function damageModel(ctx, swing, foe) {
       ); // BAL1: the edge rides the mod's wear
     return d;
   };
-  const plain = rolls.map((r) => finish(one(r), false));
-  const crits = rolls.map((r) => finish(one(r), true));
+  // a bow's own shot lands its pull last, as its shaft does (bowBloom.js bowFastDamage): the card shows a paced shot
+  const pull = ctx.isBow ? bowKindOf(weapon).pull : 1;
+  const landed = (d) => bowFastDamage({ pull }, d);
+  const blows = rolls.map((roll) => one(roll));
+  const plain = blows.map((blow) => landed(finish(blow, false)));
+  // the same blows at the foe's back: the bonus joins the roll, so the weapon's wear and a bow's pull weigh it too
+  const fromBehind = blows.map((blow) => landed(finish(blow + backstabBonus(backstabSkill, blow), false)));
+  const crits = blows.map((blow) => landed(finish(blow, true)));
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   return {
     min: Math.min(...plain),
@@ -312,6 +320,7 @@ function damageModel(ctx, swing, foe) {
     critMin: Math.min(...crits),
     critMax: Math.max(...crits),
     critAvg: mean(crits),
+    backstab: mean(fromBehind) - mean(plain),
     parts: {
       roll: [Math.min(...rolls), Math.max(...rolls)],
       matMod,
@@ -319,6 +328,7 @@ function damageModel(ctx, swing, foe) {
       prof: prof.damageMod,
       racial: racial.damageMod,
       twoHanded,
+      pull,
     },
   };
 }
@@ -347,12 +357,17 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
-  const backstabSkill = skillValue(entity, SKILLS.Backstabbing);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
   const lck = liveStat(entity, 'luck');
-  const attributes = STAT_KEYS.map((k) => ({ key: k, value: liveStat(entity, k), base: entity.stats?.[k] ?? 0 }));
+  // `value` the total a player has, `counts` what a formula reads (statMods.js liveStat), `base` the permanent value
+  const attributes = STAT_KEYS.map((k) => ({
+    key: k,
+    value: liveStatTotal(entity, k),
+    counts: liveStat(entity, k),
+    base: entity.stats?.[k] ?? 0,
+  }));
   const effect = {
     strength: `Damage ${sgn(core.overhaul ? pcaaoDamageModifier(str) * (ctx.twoHanded ? 2 : 1) : damageModifier(str))}`,
     agility: `Hit ${sgn(core.overhaul ? int((agi - 50) / 4) : int((agi - 50) / 10))}`,
@@ -373,6 +388,8 @@ export function computeCombatStats(entity, opts = {}) {
     weapon,
     weaponName: weapon ? (weapon.name ?? 'Weapon') : null,
     isBow: ctx.isBow,
+    // the seconds a bow's own shot waits after the last to land whole (bowBloom.js BOW-FAST), null for any other weapon
+    pace: ctx.isBow ? bowKindOf(ctx.weapon).within : null,
     twoHanded: ctx.twoHanded,
     skillId: ctx.skillId,
     skill: ctx.skill,
@@ -381,12 +398,12 @@ export function computeCombatStats(entity, opts = {}) {
     head,
     headlineKey,
     crit: { ...ctx.crit, skill: skillValue(entity, SKILLS.CriticalStrike) },
-    backstab: {
-      skill: backstabSkill,
-      chance: backstabSkill > 1 ? Math.min(100, backstabSkill) / 100 : 0,
-      multiplier: 3,
-    },
+    // what it adds to a blow at a foe's back is each swing's own (damageModel `backstab`), before a critical strike
+    backstab: { skill: ctx.backstabSkill },
     dodging: skillValue(entity, SKILLS.Dodging),
+    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
+    dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
+    graze: grazeChance(skillValue(entity, SKILLS.Dodging)),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,
     derived: {

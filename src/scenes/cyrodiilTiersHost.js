@@ -102,8 +102,8 @@ export function createCyrodiilTiers(host) {
   };
   /**
    * Is the dungeon at this door sealed: online, inside Cyrodiil, while the day's halls stand in place of its dungeons. A
-   * hall, a capital's castle, an Abyss Dungeon, an Ocean Hole's abyss and a dungeon a running quest opens (a province
-   * start's commission among them) stay open, so no story and no world event is ever shut out.
+   * hall, a capital's castle, an Abyss Dungeon, an Ocean Hole's abyss and a dungeon a running quest opens stay open, so
+   * no story and no world event is ever shut out.
    */
   const sealed = (hit) => {
     const tiers = mask(),
@@ -112,7 +112,7 @@ export function createCyrodiilTiers(host) {
     const loc = hit?.dfLocation;
     if (loc?.wildHall || loc?.capital || loc?.superTier || hallHere() || String(hit?.group ?? '').startsWith('abyss:')) return false;
     const site = dungeonSite(loc);
-    return !(host.startLair(site.mapId) || openerQuestOf(host.questMachine(), site) != null);
+    return openerQuestOf(host.questMachine(), site) == null;
   };
 
   // ── the Greater Giants ──

@@ -20,6 +20,7 @@ import {
   ROOM_LEVEL_MAX,
 } from '../../src/systems/roomLoot.js';
 import { lootPileMarkers, lootPlace, rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
+import { hallTier } from './tierFoes.js';
 import { rollRoomBonus } from '../../src/scenes/hostCombat.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { isDeepPileKey } from '../../src/systems/rest/restItems.js';
@@ -41,6 +42,7 @@ import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
+import { containerGround, lootTablesAt } from './lootGround.js';
 import { inAbyss } from './abyssLoot.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
@@ -49,6 +51,8 @@ import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
 import { noteLooted } from './balanceLog.js';
+import { LootCarry } from './lootCarry.js';
+import { LOOT_CARRY_WHY } from '../../src/systems/loot/lootCarry.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -77,9 +81,9 @@ export const LOOT_INTRO_ROLLS = 64;
 export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
-export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread']);
+export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread', LOOT_CARRY_WHY]);
 /** The refusals an honest page meets in the ordinary way: the staff's measure counts them and tells no event of one. */
-const LOOT_ROUTINE = Object.freeze(['rate', 'stale', 'skew', 'unread']);
+const LOOT_ROUTINE = Object.freeze(['rate', 'stale', 'skew', 'unread', LOOT_CARRY_WHY]);
 /** The refusals that turn on where the claimer stands: the log says where the server holds it and the container. */
 const LOOT_PLACE_REFUSALS = Object.freeze(['placed', 'far', 'wall']);
 /** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
@@ -175,19 +179,21 @@ export class RoomLoot {
     this.rolled = 0;
     this.refused = Object.fromEntries(LOOT_REFUSALS.map((why) => [why, 0]));
     this.seatRefused = new WeakMap();
+    /** What each seat was granted since its record was read, and the reads a take refused for its weight asks. */
+    this.carry = new LootCarry();
     /** Throws in a word, a flush or a sweep's roll: when the log last heard, and how many since. */
     this.faultAt = -Infinity;
     this.faults = 0;
   }
 
   /** The room's champion and elite marks over the layout's records, picked once on the server for every client. */
-  mark(records) {
+  mark(records, far = null) {
     const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
-    const id = this.foes.place.locationId;
+    const id = this.foes.rosterSeed;
     // no champion among the arena's undercroft's foes, as its page marks none there
-    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);
-    pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
+    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id, far?.championPerMille);
+    pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity, extra: far?.elites });
     records.forEach((record, i) => {
       const { champion, eliteFoe, eliteSeed } = marked[i];
       this.marks.set(record, { champion, eliteFoe, eliteSeed });
@@ -214,7 +220,9 @@ export class RoomLoot {
   async laidOut() {
     await lootReady();
     const { location, dungeon } = this.foes.level;
-    this.place = lootPlace({ location, superTier: location.superTier === true });
+    // a Cyrodiil hall's piles and bodies roll at its tier's share, as its page's place does
+    const tier = hallTier(this.foes.level);
+    this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0, farGrade: this.foes.farGrade ?? 0 });
     lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: this._pileFeet(pile) }, 1));
   }
 
@@ -237,6 +245,8 @@ export class RoomLoot {
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
+    // A Troll's body that may yet get up is never searched (killPay.js): it carries nothing, burnt or not.
+    if (foe.down) this.boxes.get(canon).bare = true;
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }
@@ -324,10 +334,15 @@ export class RoomLoot {
     this.pending.add(canon);
   }
 
-  /** The level the room's terms carry: the reference level over every seat in the room. */
+  /**
+   * The level the room's terms carry: the reference level over every seat in the room. A player's own copy of a dungeon
+   * pays no more than the level its foes stand at, so weak foes stood for a new character pay a strong friend as weak ones.
+   */
   level() {
+    const stood = this.foes.playerLevel ?? 1;
     const levels = [...this.players.values()].map((seat) => seat.level ?? 1);
-    return levels.length ? roomBaseLevel(levels[0], levels.slice(1)) : roomBaseLevel(this.foes.playerLevel ?? 1);
+    const level = levels.length ? roomBaseLevel(levels[0], levels.slice(1)) : roomBaseLevel(stood);
+    return this.foes.group?.place ? Math.min(level, roomBaseLevel(stood)) : level;
   }
 
   /** The container's base, rolled once for its terms. A body's marks are the room's, which every client takes. */
@@ -344,8 +359,10 @@ export class RoomLoot {
       const src = tier ? { ...marked, tierRing: tier.ring, greaterGiant: Number.isInteger(tier.giant) } : marked;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
+    // its herbs are the ground's it lies on, by the tables in force (lootGround.js)
+    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do
-    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms)));
+    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (place), holder, name, box.terms)));
     this.rolled++;
     // a bare body's list is rolled as any other's, and every place of it is gone
     if (box.bare) box.base.items.forEach((_, p) => box.state.taken.add(p));
@@ -539,7 +556,10 @@ export class RoomLoot {
     }
     const full = stored ? (box.stock.get(keyed.sp) ?? pieceCount(piece)) : Number.isInteger(base.full[keyed.p]) ? base.full[keyed.p] : 1;
     const have = stored ? pieceCount(piece) : box.state.taken.has(keyed.p) ? 0 : (box.state.counts.get(keyed.p) ?? full);
-    const granted = judgeRoomClaim(box.state, base.items.length, base.full, keyed, (item) => !neverPeerHanded(item));
+    // a place another took is the room's refusal; one still here is held to what the seat can carry
+    const carried = have > 0 ? this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id) : keyed.n;
+    if (carried === 0) return 0;
+    const granted = judgeRoomClaim(box.state, base.items.length, base.full, { ...keyed, n: carried }, (item) => !neverPeerHanded(item));
     const place = stored ? keyed.sp : keyed.p;
     if (granted > 0) this._grant(box, seat, { place, bonus: false, piece, granted, before: full - have, id });
     return granted;
@@ -558,7 +578,8 @@ export class RoomLoot {
     }
     const full = pieceCount(piece);
     const have = own.left.get(keyed.bp) ?? full;
-    const granted = Math.min(keyed.n, have);
+    const granted = this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id);
+    if (granted === 0) return 0;
     if (granted >= have) {
       own.spent.add(keyed.bp);
       own.left.delete(keyed.bp);
@@ -566,6 +587,22 @@ export class RoomLoot {
     answerRoomClaim(box.state, keyed.id, granted);
     this._grant(box, seat, { place: keyed.bp, bonus: true, piece, granted, before: full - have, id });
     return granted;
+  }
+
+  /**
+   * How many of `wanted` units of `piece` the seat can carry (lootCarry.js). None refuses the claim for its weight: the
+   * claim is answered nought, its page is told why, and the seat's record is read again a moment later.
+   * @param {any} box @param {any} seat @param {any} piece @param {number} wanted
+   * @param {string} answerId the claim's id in the room's answers @param {string} claimId the seat's own id for it
+   * @returns {number}
+   */
+  _carried(box, seat, piece, wanted, answerId, claimId) {
+    const room = this.carry.room(seat, piece, wanted);
+    if (room > 0) return room;
+    answerRoomClaim(box.state, answerId, 0);
+    this._refuse(LOOT_CARRY_WHY, seat, box.canon, claimId);
+    this.carry.refused(seat, this.clock());
+    return 0;
   }
 
   /**
@@ -582,6 +619,7 @@ export class RoomLoot {
     const stack = isGoldPieces(piece) || Number.isInteger(piece.stackCount);
     const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });
     tell(this.uids, seat, [id, uid]);
+    this.carry.took(seat, piece, granted);
     if (isRealRound(piece)) this.foes.shots?.gained(seat, granted);
     if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));
     if (isPotion(piece)) this.foes.vitals?.granted(seat, granted);
@@ -685,6 +723,7 @@ export class RoomLoot {
 
   /** @param {Map<string, any>} players */
   _flush(players) {
+    if (this.carry.rereads.size) this.carry.due(this.clock());
     if (this.waiting.size) this._serveWaiting();
     const idle = !this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size && !this.whys.size;
     if (idle && !this.intro.size) return 0;

@@ -39,7 +39,7 @@
 // inflicts on a damaging hit and CLEARS the weapon's poison (the
 // onInflictPoison seam in formulas.js).
 
-import { savingThrow, careerTolerance, EFFECT_FLAGS } from './spellcast.js';
+import { savingThrow, careerImmuneTo, EFFECT_FLAGS } from './spellcast.js';
 import { FATIGUE_MULTIPLIER } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
@@ -228,14 +228,14 @@ export function updatePoisons(entity, currentMinute, sinks, rolls = Math.random,
 }
 
 /**
- * FormulaHelper.InflictPoison: a foe's career Poison tolerance Immune
- * vetoes (racial immunity pends the racial-override templates); then
- * bypassResistance OR a non-zero saving throw infects targets above
- * level 1. Element 2 = DiseaseOrPoison. A player's class Immunity is no
- * veto: it adds to the save instead, a departure from DFU.
+ * FormulaHelper.InflictPoison: a career Immune to Poison, a foe's or a
+ * player's class, vetoes before any roll, bypassResistance or not (racial
+ * immunity pends the racial-override templates); then bypassResistance OR
+ * a non-zero saving throw infects targets above level 1. Element 2 =
+ * DiseaseOrPoison.
  */
 export function inflictPoison(target, poisonType, bypassResistance, { rolls = Math.random, currentMinute = 0 } = {}) {
-  if (!target.isPlayer && careerTolerance(target.career ?? {}, EFFECT_FLAGS.Poison) === 'Immune') return null;
+  if (careerImmuneTo(target, EFFECT_FLAGS.Poison)) return null;
   if (bypassResistance || savingThrow(2, EFFECT_FLAGS.Poison, target, 0, rolls) !== 0) {
     if (target.level !== 1) return startPoison(target, poisonType, currentMinute, rolls);
   }

@@ -76,6 +76,7 @@ import { MARKS_MAX, MARK_WORTH_GOLD, utcDay } from '../../src/net/marksLaw.js';
 import { STORES_MAX, looseOnly } from '../../src/net/professionLaw.js';   // CLOTH-GEMS: the loose door's materials are no market's
 import { material, regionOk, WITNESS } from '../../src/net/nodeLaw.js';   // WW7-5: a town book's region any of the world's
 import { REGION_NAMES } from '../../src/formats/mapsTables.js';   // WW7-5: the world's regions, the hubs' count
+import { witnessLandOk } from '../../src/net/landWitnessLaw.js';
 import { RECIPES, recipeById } from '../../src/net/recipeLaw.js';
 import {
   MARKET_LISTING_S, MARKET_ORDER_S, MARKET_ORDERS_MAX, MARKET_POSTS_MAX, MARKET_OPS_MAX, MARKET_WINDOW_S,
@@ -137,14 +138,15 @@ export const sellerStoppedSql = (/** @type {string} */ x, /** @type {string} */ 
 /** An account a week registered may witness (SEAT0 3.2), as a harvest's does. */
 const witnessOf = (player, nowS) => (Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0);
 
-/** The hubs a request carries - `{ [region]: [x, y] }`, the client's own derivation - as a Map of region to pixel;
- *  anything out of shape is left out, never refused. */
+/** The hubs a request carries - `{ [region]: [x, y], land }`, the client's own derivation and the land it stood on - as
+ *  a Map of region to pixel; anything out of shape is left out, never refused, and so is a province's hub worked out on
+ *  an older land. */
 function hubsOf(hubs) {
   const out = new Map();
   if (!hubs || typeof hubs !== 'object' || Array.isArray(hubs)) return out;
   for (const [k, v] of Object.entries(hubs).slice(0, REGION_NAMES.length)) {   // WW7-5: every region's, the provinces' too
     const r = Number(k);
-    if (!regionOk(r) || !Array.isArray(v)) continue;
+    if (!regionOk(r) || !Array.isArray(v) || !witnessLandOk(r, hubs.land)) continue;
     const [x, y] = v;
     if (hubPixelOk(x, y)) out.set(r, { x, y });
   }

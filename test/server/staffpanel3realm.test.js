@@ -18,6 +18,7 @@ import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { runCron, CRON_HOUR, HOUR_JOBS } from '../../server-account/src/cron.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
+import { STRIKE_WINDOW_S, LADDER_BAN_AT, BAN_FOREVER, ladderMinutes } from '../../src/net/safety/safetyLaw.js';
 import { SEIZED } from '../../server-account/src/ledger.js';
 import { goodsOf, wealthOf } from '../../server-account/src/judge.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
@@ -25,6 +26,7 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { applyRarity } from '../../src/systems/loot/lootRarity.js';
 import { roadPixels } from '../../src/net/marketLaw.js';
 import { seeded } from '../honestItems.mjs';
+import { holdExplained, strikeStep } from '../../staff/app/tradeHoldsModel.js';
 import worker from '../../server-account/src/index.js';
 
 const { subtle } = globalThis.crypto;
@@ -149,6 +151,62 @@ test('STAFF-PANEL3-REALM: TRADE HOLDS - every held or flagged character with why
   const p2 = (await s.admin('/v1/staff/trade-holds', { from: p1.next })).body;
   assert.deepEqual([p2.characters.length, p2.next], [5, null]);
   assert.equal(s.audits('trade-holds-read').length, 2, 'once in ten minutes a view (urgent, newest)');
+});
+
+test('TRADE HOLDS, HELD ONLY - the holds standing now and no flagged character, the latest first, each with what was found, its account\'s strikes and the next one, a page as long as asked', async () => {
+  const s = await stand();
+  const holds = async (body = {}) => (await s.admin('/v1/staff/trade-holds', { held: true, sort: 'newest', ...body })).body;
+  const lawless = await s.seat('Lawless');
+  assert.equal((await s.put(lawless.who, lawless.id, freshSave({ name: 'Lawless', items: [{ ...createWeapon(113, 1, seeded(7)), group: 'Gems' }] }))).body.tradeHeld, 'law');
+  const player = (id) => s.row(id).player;
+  // a finding of another kind written after the law's own is not what the hold stands on
+  s.raw.prepare("INSERT INTO realm_findings (player, char_id, seq, at, law, kind, detail) VALUES (?, ?, 9, ?, 0, 'measure', '{\"over\":5}')").run(player(lawless.id), lawless.id, nowS());
+  const flagged = await s.seat('Flagged');
+  s.raw.prepare("UPDATE realm_characters SET review = 'outlier' WHERE id = ?").run(flagged.id);
+  // a dead character makes no save to end its timed hold, so one run out stands no more
+  const buried = await s.seat('Buried');
+  s.raw.prepare("UPDATE realm_characters SET held = 'law', held_at = 5, held_until = ?, dead_at = 6, law_sig = NULL WHERE id = ?").run(nowS() - 10, buried.id);
+  const kept = await s.seat('Kept');
+  assert.equal((await s.admin('/v1/staff/trade-hold', { id: kept.id, note: 'asked about it' })).status, 200);
+  s.raw.prepare('UPDATE realm_characters SET held_at = ? WHERE id = ?').run(nowS() - 500, kept.id);
+
+  const first = await holds();
+  assert.deepEqual(first.characters.map((c) => c.name), ['Lawless', 'Kept']);
+  assert.equal(first.total, 2);
+  const [law, staff] = first.characters;
+  assert.ok(law.found.length && law.found.every((found) => found.piece === 'Dagger' && found.count >= 1), JSON.stringify(law.found));
+  assert.deepEqual([staff.found, staff.staffNote.by, staff.staffNote.note], [[], 'SirMcMobdon', 'asked about it']);
+  assert.deepEqual(law.standing, { strikes: 0, next: 30, mutedUntil: 0, bannedUntil: 0, banForever: false });
+  // the staff page reads these very rows
+  assert.match(holdExplained(law, nowS()), /no honest game makes: Dagger \(/);
+  assert.match(holdExplained(staff, nowS()), /^Held by SirMcMobdon: "asked about it"/);
+  assert.match(strikeStep(law).words, /^Lawless has no strike\. This one mutes the account for 30 min\.$/);
+
+  // each mute is a strike, and the next one climbs the ladder to a ban; one voided or past the window counts no more
+  const act = (kind, at, voidAt = null) => s.raw.prepare("INSERT INTO mod_actions (target, kind, actor, at, void_at) VALUES (?, ?, 'staff', ?, ?)").run(player(lawless.id), kind, at, voidAt);
+  act('mute', nowS() - STRIKE_WINDOW_S - 60);
+  act('mute', nowS() - 60, nowS() - 10);
+  act('unmute', nowS() - 50);
+  act('mute', nowS() - 40);
+  s.raw.prepare('UPDATE players SET muted_until = ? WHERE id = ?').run(nowS() + 600, player(lawless.id));
+  const struck = (await holds()).characters[0].standing;
+  assert.deepEqual([struck.strikes, struck.next, struck.mutedUntil > nowS()], [1, ladderMinutes(1), true]);
+  for (let i = 0; i < LADDER_BAN_AT; i++) act('mute', nowS() - 30 + i);
+  s.raw.prepare('UPDATE players SET muted_until = 5, banned_until = ? WHERE id = ?').run(BAN_FOREVER, player(lawless.id));
+  assert.deepEqual((await holds()).characters[0].standing, { strikes: 1 + LADDER_BAN_AT, next: 'ban', mutedUntil: 0, bannedUntil: BAN_FOREVER, banForever: true });
+
+  for (let i = 0; i < 4; i++) {
+    s.raw.prepare("INSERT INTO realm_characters (id, player, name, seq, bytes, created_at, updated_at, held, held_at) VALUES (?, ?, ?, 0, 0, 1, 1, 'staff', ?)").run(`r${String(i).padStart(20, 'b')}`, player(kept.id), `More ${i}`, 10 - i);
+  }
+  const one = await holds({ size: 4 });
+  assert.deepEqual([one.characters.length, one.next, one.total], [4, 4, 6]);
+  const two = await holds({ size: 4, from: one.next });
+  assert.deepEqual([two.characters.map((c) => c.name), two.next], [['More 2', 'More 3'], null]);
+  for (let i = 0; i < REALM_PAGE; i++) {
+    s.raw.prepare("INSERT INTO realm_characters (id, player, name, seq, bytes, created_at, updated_at, held, held_at) VALUES (?, ?, ?, 0, 0, 1, 1, 'staff', 1)").run(`r${String(i).padStart(20, 'c')}`, player(kept.id), `Old ${i}`);
+  }
+  for (const size of [REALM_PAGE + 1, 0, 2.5, 'all']) assert.equal((await holds({ size })).characters.length, REALM_PAGE, `a page is REALM_PAGE at most: ${size}`);
+  assert.deepEqual(s.audits('trade-holds-read').map((row) => row.detail), [{ sort: 'newest', held: true }], 'one audit row in ten minutes');
 });
 
 test('STAFF-PANEL3-REALM: holdUrgency - the levels and words, pure (mutants: budget, copies, law, staff)', () => {

@@ -74,7 +74,7 @@
   {
     "name": "BAGCRAFT-service-loose-refused-as-full",
     "file": "server-account/src/professions.js",
-    "old": "(loose ? Math.max(0, held - ((c.own ?? 0) + (c.bought ?? 0) + (c.gold ?? 0))) : 0);",
+    "old": "(loose ? Math.max(0, said - counted) : 0);",
     "new": "0;",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
@@ -144,10 +144,10 @@
     ]
   },
   {
-    "name": "BAGCRAFT-book-brew-not-work",
+    "name": "BAGCRAFT-book-mix-not-work",
     "file": "src/net/profBook.js",
-    "old": "const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });",
-    "new": "const ready = await book.ensureInStores(brewSpends(potionById(potion), keys));",
+    "old": "const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })), { work: true });",
+    "new": "const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })));",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
     ]

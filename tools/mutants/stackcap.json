@@ -38,8 +38,8 @@
   {
     "name": "STACK-CAP-shield-renews-past-a-fresh-cast",
     "file": "src/systems/effects.js",
-    "old": "          renewRounds(inc, rounds - 1);\n          inc.shieldRemaining",
-    "new": "          renewRounds(inc, rounds);\n          inc.shieldRemaining",
+    "old": "      renewRounds(inc, rounds - 1);\n      inc.shieldRemaining",
+    "new": "      renewRounds(inc, rounds);\n      inc.shieldRemaining",
     "tests": [
       "test/systems/stackcap.test.js"
     ]

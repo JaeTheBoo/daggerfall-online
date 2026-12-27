@@ -62,6 +62,7 @@ export const TELL = Object.freeze({
   STAGGER_KNOCK: 1.5, // the breaking blow's withheld knockback, written at this
   STAGGER_TAKEN: 1.25, // every blow a staggered foe takes
   STAGGER_IMMUNE: 3, // no new stagger for this long after one ends
+  SECOND_WIND: 15, // an elite or stronger foe its empty fatigue staggered takes no such stagger for this long after
   // The tell - the glint on the body, the cues in the ear, the ground near the player
   GLINT_PULSE: 0.9, // the glint's flare as the wind-up begins...
   GLINT_PULSE_S: 0.15, // ...falling to the steady rim over this long
@@ -261,6 +262,9 @@ export { isElite };
 export const revenantRank = (ent) => (Number.isFinite(ent?.revenant?.rank) ? ent.revenant.rank : 0);
 /** The higher tier (7.3): an elite, a champion, a revenant of rank 2 or more - never an ordinary level-10 foe. */
 export const higherTier = (ent) => isElite(ent) || !!ent?.champion || revenantRank(ent) >= 2;
+/** Does this foe catch a second wind after its empty fatigue staggers it: an elite, a champion, a revenant of any rank
+ *  or a world boss? Its fights are meant to be hard, so a fatigue spell may not stagger it every round. */
+export const catchesSecondWind = (ent) => wholeSet(ent) || !!ent?.worldBoss;
 
 /** A wind-up's length - its shape's `base` (s) times U(WINDUP_VARY) (`roll` in [0, 1)), an elite's
  *  x WINDUP_ELITE, a revenant's x(1 - WINDUP_RANK a rank); iron's extra after; never under `floor`. A chain's passes its

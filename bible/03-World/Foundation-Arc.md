@@ -54,7 +54,7 @@ Standing limits:
 
 - A land row in the 14 pixels past the Bay's edge is refused (that ground is the Bay's, blended), as is one in the
   Eltheric Ocean's box. A water row is height 0; land is 6 and over with a land climate.
-- The Bay's fit to the picture and the countryside's rates read the files as they came (`filedClimate`,
+- The lore land's seam to the Bay and the countryside's rates read the files as they came (`filedClimate`,
   `filedHeight`), so a row moves no place past the Bay.
 - A listing's price keeps a home's ground only while it covers the law's price for that ground. A Knightly Order's
   house is a grant and ignores the rows. A home already owned is not touched by a later row.

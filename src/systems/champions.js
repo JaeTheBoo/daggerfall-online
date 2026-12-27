@@ -31,6 +31,7 @@
 
 import { lootRarityOn } from './loot/lootRarity.js';
 import { foeTitle } from './foeTitle.js'; // FOE-TITLE: the names' one home
+import { landFoeThorns } from './foeThorns.js'; // what the thorns may take of the striker
 import { registerPlayerStruckListener, registerPlayerStrikeListener } from '../combat/formulas.js';
 import { hurtPlayer } from '../characters/playerEntity.js';
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';
@@ -66,7 +67,7 @@ export const CHAMPION_TRAITS = Object.freeze([
   Object.freeze({
     id: 'thorned',
     name: 'Thorned',
-    text: 'Your hits on it hurt you for a seventh of their damage',
+    text: 'Your hits on it hurt you for up to a seventh of their damage',
     thorns: 7,
   }),
 ]);
@@ -102,14 +103,15 @@ function mix(...ns) {
   return h >>> 0;
 }
 /** THE DUNGEON'S CHAMPIONS: every layout record a hash of the location and its place in the list says - its trait
- *  index on the record (`champion`), the rest untouched. A quest's foe is never in the layout. Answers how many. */
-export function markDungeonChampions(records, locationKey) {
+ *  index on the record (`champion`), the rest untouched. A quest's foe is never in the layout. `perMille` how many of a
+ *  thousand stand as one: a dungeon far from a city has more (characters/farFoes.js). Answers how many. */
+export function markDungeonChampions(records, locationKey, perMille = CHAMPION_PER_MILLE) {
   if (!lootRarityOn() || !Array.isArray(records)) return 0;
   let n = 0;
   records.forEach((e, i) => {
     if (!e || e.allied || e.champion != null) return;
     const h = mix(locationKey, i, 0x10071);
-    if (h % 1000 < CHAMPION_PER_MILLE) {
+    if (h % 1000 < perMille) {
       e.champion = (h >>> 10) % CHAMPION_TRAITS.length;
       n++;
     }
@@ -182,12 +184,13 @@ export function championStruck(attacker, target, damage) {
     attacker.health + Math.max(1, Math.round((damage * t.drink) / 100)),
   );
 }
-/** THORNED: my blow that landed on a champion (formulas.js's strike tail) hurts me a seventh of it, through my one
- *  damage door - a hurt as any other, never a blow of a foe's. */
+/** THORNED: my blow that landed on a champion (formulas.js's strike tail) hurts me a seventh of it, held to the
+ *  foes' thorns' one limit (foeThorns.js), through my one damage door - never a blow of a foe's. */
 export function championStrike(attacker, target, damage) {
   const t = championOf(target);
   if (!t?.thorns || !(damage > 0) || !attacker?.isPlayer || attacker.peer) return;
-  hurtPlayer(attacker, Math.max(1, Math.round(damage / t.thorns)));
+  const share = Math.max(1, Math.round(damage / t.thorns));
+  landFoeThorns(target, share, (allowed) => hurtPlayer(attacker, allowed), { striker: attacker });
 }
 export const CHAMPIONS = 'champions';
 registerPlayerStruckListener(CHAMPIONS, championStruck);

@@ -962,7 +962,7 @@ test('AUDIT-WH H5: the location\'s name is read in the PORT\'s spelling, from ON
   assert.equal((wm.match(/currentLocationName\(\)/g) ?? []).length, 3,
     'the three above-ground arms that take it - the building exit, the city wall and (AUDIT-WH M7) the dungeon entrance');
   assert.match(wm, /staticDoorName\('buildingExit', \{ locationName: currentLocationName\(\) \}\)/, 'the building exit, from inside');
-  assert.match(wm, /staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null \}\)/, 'the dungeon entrance, from outside (PIN MOVED, TIER1: with its tier and size online)');
+  assert.match(wm, /staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null, far: label\?\.far \?\? null, skulls: label\?\.skulls \?\? 0 \}\)/, 'the dungeon entrance, from outside (PIN MOVED, TIER1: with its tier and size online)');
   assert.match(wm, /locationName: bd\.townName \?\? currentLocationName\(\),[^\n]*\n\s+buildingType: bd\.buildingType,/, 'and the shopfront the city wall arm reads');   // PIN MOVED (IC-PROPS): the door's own town's name where the host's record carries it (a neighbouring slice's door), the player's where it does not
   // ...and the DUNGEON exit names the dungeon it is in, not the
   // location under the player, so it reads its own record - in the
@@ -1878,18 +1878,13 @@ test('AUDIT-WH M2/M3/M4/M9: the mod\'s own asymmetries, ported as the mod has th
   assert.equal(houseContainerName(41999), INTERACT_TEXT);
   assert.equal(actionName(TRIGGER_FLAGS.Direct, 12345, { hideInteract: true }), null);
 
-  // M4. `ResolveItemLongName(item, FALSE)` (.cs:509) - the second
-  // argument is `differentiatePlantIngredients`, which DFU defaults
-  // TRUE (ItemHelper.cs:305-312: the first eighteen of each plant group
-  // take "(northern)"/"(southern)"). The mod passes false HERE and
-  // nowhere else, and the port took the default - so a quest plant
-  // stand read a word the mod does not put on it.
+  // M4. `ResolveItemLongName(item, FALSE)` (.cs:509): the mod names a
+  // quest plant stand without "(northern)"/"(southern)". Here no plant
+  // name carries the variant, so the stand and the resolver agree.
   const plant = { group: 'PlantIngredients1', templateIndex: 3, name: 'Yellow Rose', identified: true };
-  assert.doesNotMatch(String(questResourceName(plant)), /northern|southern/,
-    'the quest stand takes the resolver with the differentiation OFF');
+  assert.doesNotMatch(String(questResourceName(plant)), /northern|southern/, 'the quest stand: the plant alone');
   const { itemLongName } = await import('../../src/systems/item/itemInfo.js');
-  assert.match(itemLongName(plant), /\(northern\)/,
-    '...while the resolver\'s own default still differentiates, as DFU\'s does');
+  assert.equal(itemLongName(plant), questResourceName(plant), 'the resolver names it the same');
 
   // M9. `loot.entityName + " (dead)"`, with no fallback of the port's own.
   assert.equal(corpseName('Rat'), 'Rat (dead)');
@@ -1994,7 +1989,7 @@ test('AUDIT-WH M5/M6/M7/M10: every family the press acts on has a word, and the 
   // so `staticDoorName('dungeonEntrance')` was written, pinned, and had
   // no caller in the tree: "To Privateer's Hold" never drew once.
   assert.match(read('src/scenes/worldModes.js'),
-    /if \(entry\?\.door\?\.doorType === DOOR_TYPE\.DUNGEON_ENTRANCE\) \{\n(?:\s*\/\/[^\n]*\n)*\s+const label = tierShown\(host\.dungeonOnline\?\.\(\) \?\? false\) \? dungeonTierLabel\(entry\.dfLocation\) : null;\n\s+return staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null \}\);/);   // PIN MOVED (TIER1): the tier and size, online
+    /if \(entry\?\.door\?\.doorType === DOOR_TYPE\.DUNGEON_ENTRANCE\) \{\n(?:\s*\/\/[^\n]*\n)*\s+const label = tierShown\(host\.dungeonOnline\?\.\(\) \?\? false\) \? dungeonTierLabel\(entry\.dfLocation\) : null;\n\s+return staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null, far: label\?\.far \?\? null, skulls: label\?\.skulls \?\? 0 \}\);/);   // PIN MOVED (TIER1): the tier and size, online
 
   // AUDIT-WH2 L5-F13/F14: ...AND THE PREDICATE BEHIND `inTown`, which
   // nothing drove. `staticDoorName('dungeonExit', ...)` is exercised with

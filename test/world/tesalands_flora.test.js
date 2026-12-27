@@ -92,10 +92,13 @@ test('TESA-LANDS THE BORDER BETWEEN TWO ZONES: with the Blended climates row a p
   assert.ok(theirs2(blended).every(byEdge), 'each by an edge the neighbour holds');
 });
 
+/** A Hist Swamps pixel whose landmarks stand both sides of its middle: the build keeps some and drops some. */
+const HIST_PIXEL = Object.freeze([2288, 1615]);
 test('TESA-LANDS THE FLATS KEEP OFF THE LANDMARKS\' FEET - THE ONES STOOD: no flat stands within a kept bodied landmark\'s foot and FLAT_CLEAR, nor in a kept vineyard\'s tile; a landmark the gate\'s clearing or a rock drops leaves its ground\'s own flats (AUDIT: the worker had cleared them under every landmark); the feet\'s grid answers as every foot asked (mutants: the flats unfiltered; the clearance dropped; the kernel clearing again; the grid\'s neighbours unasked)', () => {
   for (const key of ['morrowindAshlands', 'summersetVineCoast', 'blackMarshHist']) {
-    const at = pixelOf(key);
+    const at = key === 'blackMarshHist' ? HIST_PIXEL : pixelOf(key);
     if (!at) continue;
+    assert.equal(tamrielBiomeAt(...at)?.key, key, `${at} is ${key}`);
     const k0 = kernel(...at, true), tileM = 819.2 / 128;
     assert.ok(k0.landProps.length > 0, `${key}: its landmarks`);
     // the build's: those west of the middle dropped (as the gate's clearing or a rock drops one), the rest kept
@@ -105,7 +108,7 @@ test('TESA-LANDS THE FLATS KEEP OFF THE LANDMARKS\' FEET - THE ONES STOOD: no fl
     // a flat at every landmark's foot: a kept one's goes, a dropped one's stays (where no kept foot reaches it)
     const q = k0.landProps, feet = [];
     for (let i = 0; i < q.length; i += LAND_PROP_FLOATS) feet.push({ x: q[i], z: q[i + 2], i });
-    const left = new Set(flatsOffProps(feet.slice(), p, tileM).map((f) => f.i)), offKept = landFeetOff(p, tileM);
+    const left = new Set(flatsOffProps(feet.slice(), p, tileM).map((f) => f.i)), offKept = landFeetOff(p, tileM) ?? (() => false);
     let dropped = 0;
     for (const f of feet) {
       const bodied = LAND_KIND_LAW[LAND_KINDS[q[f.i + 5]]].body || LAND_KINDS[q[f.i + 5]] === 'vines';

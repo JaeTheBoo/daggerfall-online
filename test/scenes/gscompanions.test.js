@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
-import { readGsAlly } from '../../src/net/gsWire.js';
+import { readGsAlly, readGsAllyBlow } from '../../src/net/gsWire.js';
 import { createGsFoesHost, allyBlow, corpseSpell, gsAllyOf } from '../../src/scenes/gsFoesHost.js';
+import { allyFrame } from '../../src/scenes/gsAllyFrame.js';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -70,6 +71,30 @@ test('companions: while the server runs the foes, my companion\'s blow on a layo
   assert.deepEqual(c.relay, [], 'the relay hears none of it');
 });
 
+test('companions: a shaft that meets a foe goes up as a shaft, on a layout foe and an encounter alike, and a swing never does', () => {
+  const c = client();
+  c.host.welcome(true);
+  const frame = { t: 'ally', i: 3, n: 7, m: 144, f: [1.23, 2, -3.46] };
+  c.session.sendHit({ ...AL, kind: 'arrow' });
+  c.session.sendHit({ ...AL, kind: 'arrow', i: 2, xs: 1 });
+  c.session.sendHit(AL);
+  assert.deepEqual(c.sent, [{ ...frame, sh: 1 }, { ...frame, i: 2, xs: 1, sh: 1 }, frame]);
+  assert.deepEqual(c.sent.map((sent) => readGsAllyBlow(sent).sh), [true, true, undefined], 'as the server reads them');
+  assert.deepEqual(c.relay, []);
+});
+
+test('companions: a sworn revenant\'s blow names its record, so two of one species are told apart; a crew hand\'s names none, and an id the server would not read is left off', () => {
+  const c = client({ foes: [companion({ _ownSeq: 7, revenantCompanion: 'riser' }), companion({ _ownSeq: 8, revenantCompanion: 'keen' })] });
+  c.host.welcome(true);
+  c.session.sendHit(AL);
+  c.session.sendHit({ ...AL, ac: 8 });
+  assert.deepEqual(c.sent.map((frame) => [frame.n, frame.rv]), [[7, 'riser'], [8, 'keen']]);
+  for (const frame of c.sent) assert.equal(readGsAllyBlow(frame).rv, frame.rv, 'as the server reads it');
+  const blow = { foe: 3, number: 7, feet: [1, 2, 3] };
+  assert.equal('rv' in allyFrame(companion(), blow), false, 'a crew hand');
+  for (const odd of ['', 'x'.repeat(65), 9]) assert.equal('rv' in allyFrame(companion({ revenantCompanion: odd }), blow), false, JSON.stringify(odd));
+});
+
 test('companions: a blow from a companion I no longer stand, or a dead one, is taken and dropped; a corpse spell at a server foe\'s body is dropped', () => {
   const c = client({ foes: [companion({ _ownSeq: 7, dead: true }), companion({ _ownSeq: 8, _ownFrom: 'peer' })] });
   c.host.welcome(true);
@@ -124,4 +149,38 @@ test('companions: the dungeon numbers my companion at its first blow on a room\'
   const theirs = companion({ companion: 'peer:p:1' });
   assert.deepEqual(coopHit(theirs, 3, null, 'melee', { mobileType: 9, _ownSeq: 11 }), { dmg: 3, kind: 'melee', fb: 1, sf: 11 });
   assert.equal(coopHit(foe, 3, null, 'melee', { mobileType: 9 }), null, 'a plain foe\'s blow is none');
+});
+
+test('companions: the dungeon\'s own missile arm asks the server\'s door of a bolt that meets the foe it was cast at, and lands it here only where the door does not take it', () => {
+  const arm = find((node) => node.type === 'IfStatement' && D.slice(node.test.start, node.test.end) === 'm.aimFoe && !m.aimFoe.dead');
+  assert.ok(arm, 'the arm of a foe\'s spell at another foe');
+  const target = { dead: false, entity: { health: 20 } };
+  const caster = companion({ entity: { level: 5 } });
+  /** One missile of `spell` meeting the foe it was cast at, the door answering `takes`; answers what was asked and landed. */
+  const meet = (spell, takes) => {
+    const calls = [];
+    const missile = { spell, casterFoe: caster, casterLevel: 5, aimFoe: target, pos: [0, 0, 0] };
+    const state = {
+      missiles: [missile],
+      missileHitsFoe: () => true,
+      foeSinks: (foe, fromPlayer) => ({ foe, fromPlayer }),
+      effectiveLevel: () => 1,
+      playerEntity: {},
+      playerFeet: [9, 0, 9],
+      playerHeight: 1.8,
+      magic: { explodeAt: (_pos, blast, level, _feet, by) => calls.push(['blast', blast, level, by.foe]) },
+      applySpell: (landed, level, entity, sinks) => calls.push(['landed', landed, level, entity, sinks.fromPlayer]),
+      _dled: { spell: (by, foe, asked, level) => calls.push(['asked', asked, level, by.foe, foe]) > 0 && takes },
+      showImpactFlash: () => calls.push(['flash']),
+      retireMissile: (spent) => (spent.dead = true),
+    };
+    mount(`for (const m of missiles) { ${D.slice(arm.start, arm.end)} }`, state);
+    assert.equal(missile.dead, true, 'the missile is spent');
+    return calls;
+  };
+  const bolt = { index: 31, rangeType: 2 };
+  assert.deepEqual(meet(bolt, true), [['asked', bolt, 5, caster, target], ['flash']], 'the server\'s to land');
+  assert.deepEqual(meet(bolt, false), [['asked', bolt, 5, caster, target], ['landed', bolt, 5, target.entity, false], ['flash']]);
+  const blast = { index: 14, rangeType: 4 };
+  assert.deepEqual(meet(blast, true), [['blast', blast, 5, caster], ['flash']], 'a blast asks for each foe it meets, in the cast engine');
 });

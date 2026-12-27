@@ -1,10 +1,9 @@
 // HERB-CURSOR (FIELD BUGS 2026-10-02 part four; #bug-reports, "Herbalism minigame bugged": "Doesn't make mouse appear
-// when the minigame starts, so cant click on the targets"; Mac: "Also check the other minigames"). The Basket's glints
-// stand about the crosshair (ui/professions/profReticle.js BASKET_SPREAD), where no look reaches them - with the mouse locked to the
-// look, moving it toward a glint turned the view and the glint with it. Its act now holds the cursor free while it
-// plays (player/pointerLock.js holdCursor - not the player's own FreeMouse toggle) and hands the look back as it ends,
-// however it ends. The other acts, checked: a vein's points and a body's line are aimed by the look itself, so a mouse
-// the player freed is taken back for them; the ring, the hold and the net need neither. bible/01-Overview/
+// when the minigame starts, so cant click on the targets"; Mac: "Also check the other minigames"). An act asks the
+// mouse it needs as it starts and hands it back as it ends, however it ends. A vein's points, a body's line and the
+// net's throw are aimed by the look itself, so a mouse the player freed is taken back for them; the ring, the hand and
+// the hold need neither. No act holds the cursor free now; the world's seam keeps that hold (player/pointerLock.js
+// holdCursor) for one that asks. bible/01-Overview/
 // Field-Bugs-2026-10-02.md, part four.
 import '../../chargenDom.mjs';
 import { test } from 'node:test';
@@ -21,7 +20,6 @@ import { createGatherHost, aimAt, ACT_POINTER } from '../../../src/scenes/gather
 import { herbKind } from '../../../src/scenes/herbHost.js';
 import { mineKind } from '../../../src/scenes/mineHost.js';
 import { veins, utcDayOfMs } from '../../../src/net/nodeLaw.js';
-import { BASKET_ACT } from '../../../src/net/professionLaw.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/terrainSampler.js';
 import { hostText } from '../../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
 
@@ -100,14 +98,14 @@ async function stage() {
     S.host.tick(0.016);
   };
   S.away = () => { feet.splice(0, 3, ...CLEARING); S.host.tick(0.016); };
-  /** The Basket's search started at a patch (its row lit, E pressed). */
-  S.basket = (patch) => { S.face(patch); S.lit = 'food'; const took = S.host.press(); S.lit = null; return took; };
+  /** The Pick-Axe's act started at the pixel's first vein (E pressed). */
+  S.mine = () => { S.face(S.nodes('mine').find((n) => n.what === 'vein')); return S.host.press(); };
   S.done = () => { S.host.dispose(); _setForagingRandomForTests(null); setForagingHost(null); delete globalThis.location; };
   return S;
 }
 
-test('HERB-CURSOR the law: the Basket holds the cursor free; the acts aimed by the look (a vein, a body, the net\'s throw - AUDIT C1) take the look; the ring, the hand and the steady hold leave the mouse alone (mutants: the Basket unlisted; a look act unlisted)', () => {
-  assert.deepEqual({ ...ACT_POINTER }, { basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });
+test('HERB-CURSOR the law: the acts aimed by the look (a vein, a body, the net\'s throw - AUDIT C1) take the look; the ring, the hand and the steady hold leave the mouse alone (mutants: a look act unlisted)', () => {
+  assert.deepEqual({ ...ACT_POINTER }, { mine: 'look', trace: 'look', fish: 'look' });
 });
 
 test('HERB-CURSOR the hold: held, no request takes the lock - the release says whether it was the last, once; a host\'s boot clears a hold its last host never let go (mutants: requestLook unguarded; the hold keeping the lock; the late lock kept; the release twice; the boot not clearing)', () => withLockDom((canvas, doc) => {
@@ -138,26 +136,26 @@ test('HERB-CURSOR the hold: held, no request takes the lock - the release says w
   assert.equal(cursorHeld(), false, 'PL3\'s law: the bind is the reset');
 }));
 
-test('HERB-CURSOR the report, answered: the Basket\'s search frees the cursor as it starts, and the glint clicked finds it; the look is handed back at its end (mutants: no ask; never let go; let go before the end)', async () => {
+test('HERB-CURSOR the look held through an act: a vein takes it in the press\'s own frame, holds it while it plays, and lets it go once at its end (mutants: no ask; never let go; let go before the end)', async () => {
   const s = await stage();
   try {
-    const patch = s.nodes('herb')[0];
-    assert.equal(s.basket(patch), true);
-    assert.deepEqual(s.pointer, ['cursor'], 'asked in the press\'s own frame - the meter not yet drawn');
+    const vein = s.nodes('mine').find((n) => n.what === 'vein');
+    s.face(vein);
+    assert.equal(s.host.press(), true);
+    assert.deepEqual(s.pointer, ['look'], 'asked in the press\'s own frame - the meter not yet drawn');
     s.host.tick(0.016);
-    assert.equal(s.meter, 'basket');
-    // the three glints, each clicked as it shows
+    assert.equal(s.meter, 'mine');
     for (let i = 0; i < 400 && s.host.acting(); i++) {
-      s.input = s.act.state.spot >= 0 ? { ...NONE, attack: true } : NONE;
+      s.input = { ...NONE, attack: true };
       s.host.tick(0.05);
-      if (s.host.acting()) assert.deepEqual(s.pointer, ['cursor'], 'held through the search');
+      if (s.host.acting()) assert.deepEqual(s.pointer, ['look'], 'held through the act');
     }
     s.input = NONE;
     assert.equal(s.host.acting(), false);
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'the look handed back');
-    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.finds]), [[patch.key, 'food', BASKET_ACT.finds]], 'every glint clicked was found');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'handed back');
+    assert.deepEqual(s.asked.map((h) => [h.node, h.kind]), [[vein.key, 'ore']]);
     s.host.tick(0.016);
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'let go once');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'let go once');
   } finally { s.done(); }
 });
 
@@ -172,11 +170,11 @@ test('HERB-CURSOR every end gives the mouse back: Escape, walking off, a window 
   for (const [name, end] of Object.entries(ends)) {
     const s = await stage();
     try {
-      assert.equal(s.basket(s.nodes('herb')[0]), true, name);
+      assert.equal(s.mine(), true, name);
       s.host.tick(0.016);
       end(s);
       assert.equal(s.host.acting(), false, name);
-      assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], `${name}: let go`);
+      assert.deepEqual(s.pointer, ['look', 'look let go'], `${name}: let go`);
     } finally { if (name !== 'dispose') s.done(); else { _setForagingRandomForTests(null); setForagingHost(null); delete globalThis.location; } }
   }
 });
@@ -212,7 +210,7 @@ test('HERB-CURSOR the other acts: a vein asks the look (its points are aimed by 
   } finally { s.done(); }
 });
 
-test('HERB-CURSOR the world\'s seam, by source: the Basket\'s hold, and the look asked back at its release only where nothing else holds the mouse - the player\'s own freed cursor, a window, a surface, an overlay, the travel view; a look act takes back a cursor the player freed under the same gates (its behaviour, and the Escape\'s keyup, are test/systems/fb1002_herbcursor_audit.test.js\'s) (mutants: the seam unpassed; the relock ungated)', () => {
+test('HERB-CURSOR the world\'s seam, by source: the cursor\'s hold, and the look asked back at its release only where nothing else holds the mouse - the player\'s own freed cursor, a window, a surface, an overlay, the travel view; a look act takes back a cursor the player freed under the same gates (its behaviour, and the Escape\'s keyup, are test/systems/fb1002_herbcursor_audit.test.js\'s) (mutants: the seam unpassed; the relock ungated)', () => {
   const w = hostText('src/scenes/world.js');
   const seam = w.match(/ pointer: \(want\) => \{[^\n]*?\}; \},/)?.[0] ?? '';
   assert.ok(seam, 'createGatherHost is handed the pointer');

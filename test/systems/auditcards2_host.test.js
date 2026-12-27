@@ -22,6 +22,7 @@ import { regularsToStand, regularBark, BARK_MS } from '../../src/world/card/card
 import { RemoteCardTable } from '../../src/systems/card/cardRemoteTable.js';
 import { isCardPack } from '../../src/systems/iliac/iliacItems.js';
 import { cardPackPrice, buyCardPack } from '../../src/systems/card/cardSources.js';
+import { isHomeTable, purseTable } from '../../src/scenes/homeCardTables.js';
 import { buyPackAsked, whenPackBought } from '../../src/systems/card/cardPackAsk.js';   // the realm's pack where a home holds the purse; off the realm the page's own   // CARDS9: the house's packs at the table
 import { openIliacTableGame } from '../../src/scenes/iliacTableGame.js';   // CARDS10: the other game at the table
 import { openGambitTableGame, gambitTableOn } from '../../src/scenes/gambitTableGame.js';   // KG3: the third game at the table
@@ -43,7 +44,7 @@ const body = (src, name) => {
 };
 
 /** The block over fakes of the room and the page - and the real everything else. */
-function host({ gold = 5000, online = false, realmAct = null, seats = 4, peers = [], building = { buildingKey: 7, quality: 10, regionIndex: 17, townMapId: 1111 }, minutes = 0 } = {}) {
+function host({ gold = 5000, online = false, realmAct = null, seats = 4, peers = [], building = { buildingKey: 7, quality: 10, regionIndex: 17, townMapId: 1111 }, minutes = 0, tables = [{ aabb: {} }] } = {}) {
   const doc = fakeDoc();
   const playerEntity = { name: 'Mac', goldPieces: gold, items: [], health: 50 };
   const said = [];
@@ -73,11 +74,11 @@ function host({ gold = 5000, online = false, realmAct = null, seats = 4, peers =
     worldMinutes: () => clock.minutes, MINUTES_PER_DAY: 1440,
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
     // PIN MOVED (CARDS9/10): the block prices a pack at the table and opens Iliac Hand on the seat - their names, real
-    cardPackPrice, buyCardPack, buyPackAsked, whenPackBought, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
+    isHomeTable, purseTable, cardPackPrice, buyCardPack, buyPackAsked, whenPackBought, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
     // KG3: the block opens The King's Gambit on the seat too - its names, real (its cloth's listeners want a window)
     gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
   };
-  const state = { interiorCtx: { tables: [{ aabb: {} }], collider: null }, interiorBuilding: building };
+  const state = { interiorCtx: { tables, collider: null }, interiorBuilding: building };
   const api = new Function('S', ...Object.keys(scope), `let interiorCtx = S.interiorCtx, interiorBuilding = S.interiorBuilding;\n${BLOCK}\n
     return { sitAtCardTable, standFromCardTable, cardGameFrame, closeCardGame, cardRegularsNow, get cardGame() { return cardGame; }, get cardSeat() { return cardSeat; }, get iliacGame() { return iliacGame; } };`)(state, ...Object.values(scope));
   const panel = () => doc.body.children.filter((n) => n.className === 'dfcards' && !n.removed).at(-1);
@@ -395,4 +396,25 @@ test('CARDS9/10 the house at its card table: a pack bought from the purse at the
   assert.equal(h.api.iliacGame, null, 'every road off the seat closes it');
   assert.equal(h.doc.body.children.filter((n) => n.className === 'dfiliac' && !n.removed).length, 0);
   assert.equal(cursorHeld(), false);
+});
+
+test('a table placed at home: the regulars play at it as in a tavern, no pack is sold at it, and every table of the home shares their purses', () => {
+  const tables = [];
+  tables[4] = { aabb: {}, pieceId: 'one' };
+  tables[11] = { aabb: {}, pieceId: 'two' };
+  const home = host({ tables });
+  home.api.sitAtCardTable(4);
+  assert.equal(home.button('Buy a card pack'), undefined);
+  home.press('Deal me in');
+  assert.equal(home.api.cardGame.session.seats.length, 4, 'a regular in every other chair');
+  const key = home.api.cardGame.key;
+  home.api.standFromCardTable();
+  home.api.sitAtCardTable(11);
+  assert.equal(home.api.cardGame.key, key);
+  home.api.standFromCardTable();
+  const tavern = host();
+  tavern.api.sitAtCardTable(0);
+  assert.ok(tavern.button('Buy a card pack'), 'the house sells its own at its own table');
+  assert.notEqual(tavern.api.cardGame.key, key);
+  tavern.api.standFromCardTable();
 });

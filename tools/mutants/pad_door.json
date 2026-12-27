@@ -92,8 +92,8 @@
   {
     "name": "PAD-DOOR-never-stops",
     "file": "src/main.js",
-    "old": "    }).finally(detachMenuPad);",
-    "new": "    });",
+    "old": "music: titleShown }).finally(detachMenuPad);",
+    "new": "music: titleShown });",
     "tests": [
       "test/ui/settings/menupad.test.js"
     ]

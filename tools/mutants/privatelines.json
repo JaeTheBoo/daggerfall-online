@@ -1,0 +1,165 @@
+[
+  {
+    "name": "PL-fanned-to-the-hub",
+    "file": "server/src/privateLines.js",
+    "old": "  for (const socket of [...found.sockets, ws]) room._send(socket, line);",
+    "new": "  for (const [socket] of room._all()) room._send(socket, line);",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-no-echo",
+    "file": "server/src/privateLines.js",
+    "old": "  for (const socket of [...found.sockets, ws]) room._send(socket, line);",
+    "new": "  for (const socket of [...found.sockets]) room._send(socket, line);",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-name-matched-as-typed",
+    "file": "server/src/privateLines.js",
+    "old": "    if (fold !== folded) continue;",
+    "new": "    if (attachment.name !== folded) continue;",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-offline-for-every-miss",
+    "file": "server/src/privateLines.js",
+    "old": "  if (players.size === 0) return { why: senderMatched ? 'unsent' : 'offline' };",
+    "new": "  if (players.size === 0) return { why: 'offline' };",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-frozen-player-reached",
+    "file": "server/src/privateLines.js",
+    "old": "  if (players.size > 1 || player.frozen) return { why: 'unsent' };",
+    "new": "  if (players.size > 1) return { why: 'unsent' };",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-two-players-guessed",
+    "file": "server/src/privateLines.js",
+    "old": "  if (players.size > 1 || player.frozen) return { why: 'unsent' };",
+    "new": "  if (player.frozen) return { why: 'unsent' };",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-region-fans-it",
+    "file": "server/src/privateLines.js",
+    "old": "  if (!isSocialRoom(sender.key)) { room._junk(ws); return; }",
+    "new": "  if (false) { room._junk(ws); return; }",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PL-muted-sender-heard",
+    "file": "server/src/index.js",
+    "old": "if (a.mu && a.mu > Math.floor(now / 1000)) { this._send(ws, JSON.stringify({ t: 'muted', until: a.mu })); return; }\n      await this._sayLine(ws, a, m.ch, { t: 'chat',",
+    "new": "if (m.ch !== 'pm' && a.mu && a.mu > Math.floor(now / 1000)) { this._send(ws, JSON.stringify({ t: 'muted', until: a.mu })); return; }\n      await this._sayLine(ws, a, m.ch, { t: 'chat',",
+    "tests": [
+      "test/net/privatelines.test.js"
+    ]
+  },
+  {
+    "name": "PM-words-taken-as-the-name",
+    "file": "src/net/chatCommands.js",
+    "old": "  const target = quoted ? quoted[1] : rest.split(/\\s+/)[0];",
+    "new": "  const target = quoted ? quoted[1] : rest;",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-quoted-name-split",
+    "file": "src/net/chatCommands.js",
+    "old": "  const quoted = /^\"([^\"]*)\"\\s*([\\s\\S]*)$/.exec(rest);",
+    "new": "  const quoted = null;",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-channel-left-off-the-bar",
+    "file": "src/scenes/chatPmHost.js",
+    "old": "    log.setShown(PM_TAB_ID, true);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-picker-offers-it",
+    "file": "src/scenes/chatTalkHost.js",
+    "old": "kind !== 'system' && kind !== PM_TAB_ID)",
+    "new": "kind !== 'system')",
+    "tests": [
+      "test/scenes/chatpmhost.test.js",
+      "test/scenes/chattalkhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-line-never-waited-on",
+    "file": "src/scenes/chatPmHost.js",
+    "old": "    waiting.push(entry);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-echo-leaves-the-timer",
+    "file": "src/scenes/chatPmHost.js",
+    "old": "    if (oldest) clearTimer(oldest.timer);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-offline-for-every-refusal",
+    "file": "src/scenes/chatPmHost.js",
+    "old": "    sayRed(why === 'offline' ? pmOfflineText() : pmUnsentText(), to || null);",
+    "new": "    sayRed(pmOfflineText(), to || null);",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-closed-link-sends",
+    "file": "src/scenes/chatPmHost.js",
+    "old": "    if (!to || !session?.sendChat(text, { ch: 'pm', to, me, item, items })) {",
+    "new": "    if (!to || !(session?.sendChat(text, { ch: 'pm', to, me, item, items }) || true)) {",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-counted-as-any-line",
+    "file": "src/net/chat.js",
+    "old": "(tab.toMe || mentions(line.text, this.self))",
+    "new": "mentions(line.text, this.self)",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  },
+  {
+    "name": "PM-mine-marked-as-theirs",
+    "file": "src/ui/chatPanel.js",
+    "old": "if (kind === PM_TAB_ID) return chanMark(kind, line.to ?",
+    "new": "if (kind === PM_TAB_ID) return chanMark(kind, false ?",
+    "tests": [
+      "test/scenes/chatpmhost.test.js"
+    ]
+  }
+]

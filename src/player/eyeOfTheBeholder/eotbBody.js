@@ -639,10 +639,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  is held, release forward). StartCoroutine runs the body to its
    *  first yield at once, so the first frame paints in the same
    *  LateUpdate. */
-  function startClip(table, frames, interval, { freeze = false, kind = 'forward' } = {}) {
+  function startClip(table, frames, interval, { freeze = false, kind = 'forward', keepsTime = false } = {}) {
     // AUDIT: the hands as the clip starts, for all of it - the cast's element and spell hand outlast the rig's cast, and
     // a pair's next blow begins before this one's last frame
-    isAnimating = { table, frames, interval, freeze, kind, i: 0, timer: 0, phase: kind === 'hold' ? 'draw' : 'run', hands: cfg.wornArmour ? layeredHands(last) : null };
+    isAnimating = { table, frames, interval, freeze, kind, keepsTime, i: 0, timer: 0, phase: kind === 'hold' ? 'draw' : 'run', hands: cfg.wornArmour ? layeredHands(last) : null };
     if (kind === 'hold') {
       // IL_5fa5-IL_5fcb: animFrameCurrent = n - 1, then the loop
       // decrements before it paints - `frames` is that draw order
@@ -681,8 +681,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     if (c.phase === 'hold') { holdPhase(); return; }   // WaitForEndOfFrame: re-asked every frame
     c.timer += dt;
     if (c.timer < c.interval) return;
-    c.timer = 0;
-    c.i++;
+    // a clip on the swing's own clock keeps a frame's leftover time, as the swing does (combat/swingClock.js)
+    const steps = c.keepsTime ? Math.floor(c.timer / c.interval) : 1;
+    c.timer = c.keepsTime ? c.timer - steps * c.interval : 0;
+    c.i += steps;
     if (c.i < c.frames.length) { updateBillboard(c.frames[c.i], lastOrientation, c.table); return; }
     if (c.kind === 'hold' && c.phase === 'draw') { holdPhase(); return; }
     endClip();
@@ -707,7 +709,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const n = frameCount('AttackMelee');
     const animTime = getMeleeWeaponAnimTime(last.liveSpeed, last.animCtx);
     const frames = meleeStrokeFrames(n, Number.isInteger(last.swingN) ? last.swingN : strokeCount++);
-    return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));
+    return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length), { keepsTime: true });
   }
   function playRangedAttack() {
     if (last.riding || isAnimating) return null;
@@ -912,6 +914,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     }
     if (last.died) { died = true; playDeath(); return; }
     updateOrientation(false);
+    // a blow begun before the last one's clip has ended takes its place, so every blow is drawn
+    const blowClip = isAnimating?.table === 'AttackMelee' || isAnimating?.table === 'AttackMeleeLycan';
+    if (blowClip && last.attacking && last.swingN !== clipSwing) endClip();
     if (!isAnimating) {
       if (last.attacking) {
         // AUDIT PRE-MERGE 0929 S1: ONE SWING A BLOW. The IL polls IsAttacking and starts a clip whenever none is

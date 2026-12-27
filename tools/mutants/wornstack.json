@@ -1,0 +1,38 @@
+[
+  {
+    "name": "WS1-a-worn-piece-joinable",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "export const isJoinableStack = (piece) => stacks(piece) && piece.equipSlot == null;",
+    "new": "export const isJoinableStack = (piece) => stacks(piece);",
+    "tests": [
+      "test/server/wornstack_joins.test.js"
+    ]
+  },
+  {
+    "name": "WS2-a-craft-rise-joins-a-worn-piece",
+    "file": "src/net/realm/craftBook.js",
+    "old": "          isJoinableStack(x) &&",
+    "new": "          stacks(x) &&",
+    "tests": [
+      "test/server/wornstack_joins.test.js"
+    ]
+  },
+  {
+    "name": "WS3-an-arrival-joins-a-worn-piece",
+    "file": "server/src/homeArrivals.js",
+    "old": "record(x) && isJoinableStack(x) && stackKeyOf(x) === k",
+    "new": "record(x) && stacks(x) && stackKeyOf(x) === k",
+    "tests": [
+      "test/server/wornstack_joins.test.js"
+    ]
+  },
+  {
+    "name": "WS4-a-kept-quest-stack-joins-a-worn-piece",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "record(x) && isJoinableStack(x) && printOf(x) === printOf(it)",
+    "new": "record(x) && stacks(x) && printOf(x) === printOf(it)",
+    "tests": [
+      "test/server/wornstack_joins.test.js"
+    ]
+  }
+]

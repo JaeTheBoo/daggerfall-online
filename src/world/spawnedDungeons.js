@@ -26,6 +26,7 @@ import { inWorldGrid } from './worldWide/worldGrid.js';   // SPAWN-WORLD: a ledg
 import { arenaPathsAt } from './arenaRoads.js';   // SPAWN-WORLD: the roads past the Bay - TESA's layer (TESA4, TESA14)
 import { onGhostfence } from './tamriel/ghostfence.js';   // AUDIT RED-MOUNTAIN G1: no ruin on the Ghostfence's line
 import { redMountainLavaIn } from './tamriel/redMountain.js';   // LAVA-CLEAR: nor a ruin where Red Mountain's lava runs
+import { carvedWaterNear } from './tamriel/tamrielWaters.js';   // nor in or by a carved lake or river past the Bay
 
 /** The chance a pixel holds a NORMAL spawned dungeon. */
 export const SPAWN_CHANCE = 0.30;
@@ -176,13 +177,15 @@ export function spawnGroundDry(woods, px, py, kernelOf = sampleKernel) {
 
 /** Would a ruin on (px, py) stand on dry ground? Kept per pixel: the height map does not change under a session, and
  *  the build and the Overworld's far found spawns both ask. WILD-DRY: answered by spawnGroundDry. AUDIT RED-MOUNTAIN G1:
- *  never on the Ghostfence's line - the lairs keep off it (tamrielDungeons.js), and 42 spawns stood on it. */
+ *  never on the Ghostfence's line - the lairs keep off it (tamrielDungeons.js), and 42 spawns stood on it. Nor in or by
+ *  a carved lake or river: spawnGroundDry reads the kernel before their carve, and the paint keeps the ruin's rect a
+ *  dry square in their water. */
 export function createSpawnGround(woods) {
   const dry = new Map();
   return (px, py) => {
     const key = `${px},${py}`;   // WW-C2: a world map pixel's (a hall past the Bay's) - `y * 1000 + x` met another pixel past x 999
     let d = dry.get(key);
-    if (d === undefined) dry.set(key, d = !onGhostfence(px, py) && !redMountainLavaIn(px, py) && spawnGroundDry(woods, px, py));   // LAVA-CLEAR: nor where the lava runs
+    if (d === undefined) dry.set(key, d = !onGhostfence(px, py) && !redMountainLavaIn(px, py) && !carvedWaterNear(px, py) && spawnGroundDry(woods, px, py));   // LAVA-CLEAR: nor where the lava runs
     return d;
   };
 }

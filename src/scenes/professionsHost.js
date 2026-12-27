@@ -12,7 +12,11 @@ import { BAG_KG_LIMIT, madeWhere, movedFirstText } from '../net/bagLaw.js';
 import { heldKeysOf as bagHeldKeysOf, heldOf as bagHeldOf, roomFor as bagRoomFor, bagWeight, emptyBagIntoPack, hasBag } from '../systems/materialsBag.js';
 import { billboardSize } from '../world/rmbFlats.js';
 import { bodiesHere, createBodyStamps, huntKind } from './huntHost.js';
-import { BREW_KEPT_TEXT, brewedText } from '../systems/alchemyItems.js';
+import { mixKeptText, mixDoneText } from '../systems/alchemyItems.js';
+import { setMixRank } from '../systems/mixShown.js';
+import { createRecordLacks, mixNoMortarText, packTools } from '../systems/professions/mixApparatus.js';
+import { mixApparatusOf, mixToolsChosen } from '../net/mixLaw.js';
+import { openPotionMixer } from './potionMixerHost.js';
 import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
@@ -25,7 +29,7 @@ import { createProfHud } from '../ui/professions/profHud.js';
 import { currentWeather } from '../systems/weather/weatherSim.js';
 import { cursorActive, holdCursor, requestLook, setCursorActive } from '../player/pointerLock.js';
 import { deductGold, totalGoldAmount } from '../systems/court.js';
-import { disenchantableOf, setProfessionsPages } from '../ui/professions/profPages.js';
+import { disenchantableOf, disenchantLostText, setProfessionsPages } from '../ui/professions/profPages.js';
 import { feetWaterCoverage, SWIM_COVERAGE } from '../player/exteriorSurface.js';
 import { fieldOfView } from '../ui/viewSettings.js';
 import { fishKind } from './fishHost.js';
@@ -40,7 +44,7 @@ import { isEquipped } from '../systems/equip.js';
 import { isInLocationRect, locationWorldRect, worldCoordToMapPixel } from '../world/streamingWorld.js';
 import { isPlayerInTown } from '../systems/nearbyObjects.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
-import { liveStat } from '../systems/statMods.js';
+import { liveStat, lootLuck } from '../systems/statMods.js';
 import { materialCountLabel, materialLabel } from '../systems/professions/profItems.js';
 import { materialPicture } from '../ui/menu/menuPicture.js';
 import { mineKind } from './mineHost.js';
@@ -57,7 +61,8 @@ import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrai
 import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
-import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
+import { createStationFees, stationRoomOf, visitedCaravanOf, workRefusalText } from './stationFeeHost.js';
+import { createProfScrolls } from './profScrollHost.js';
 import { treeKind } from './treeHost.js';
 import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
@@ -159,16 +164,19 @@ export function createProfessionsHost(host) {
         activeInterior: () => walkMode && host.modeNow() === 'interior' && !host.modes?.overlayHeld && !townTalk.overlayActive && !host.modes?.deathUp?.() && !host.modes?.transitioning,   // INDOOR-SKIN: a building's bodies (its own pool's)
         onSettle: () => { profBook.settle(profMint, profMintCraft).catch(() => {}); }, pointer: (want) => { const relock = () => { if (!cursorActive() && !gamePaused() && !host.pointerSurfaces.size && !(host.modes?.modalWindowUp?.() ?? false) && !overlayOpen() && !host.travelView?.active) requestLook(canvas); }; if (want === 'look') { if (cursorActive()) { setCursorActive(false); relock(); } return null; } if (controllerLook()) return null; const off = holdCursor(); return () => { if (!off()) return; if (host.backButtonHeld) host.escRelock = relock; else relock(); }; },   // HERB-CURSOR (FIELD BUGS 2026-10-02 part four): the Basket's glints are clicked with the cursor, held free while it plays and the look taken back after (never under a window, a surface, an overlay, the travel view or the player's own freed mouse); a vein's, a body's or the net's act is aimed by the look - a mouse the player freed is taken back, under the same gates (AUDIT A4). AUDIT A1: an Escape that ended the act asks on its keyup (escRelock) - a lock taken inside its keydown was the browser's to end on the keyup, and ESC-LOCK read that as a second Escape; C8: a pad in hand strikes with its trigger, and no hold shows the OS pointer
       });
-      /** AUDIT PROF-541 B4: the town the alchemy station stands in, where my guild holds it - its Apothecary's steps, and
-       *  the seat a brew names (null where no step stands); AUDIT PROF-541 R2-H1: every station's by one law, by profession
-       *  (fortLaw.js hallStepsFor) */
+      /** The town a station stands in, where my guild holds it: its Apothecary's steps for a profession, and the seat a
+       *  craft names (null where no step stands), every station's by one law (fortLaw.js hallStepsFor) */
       const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
-      const alchemyHall = () => myHall('alchemy');
+      // an ingredient's card shows its effects by the Alchemy rank, while the professions are this account's (mixShown.js)
+      setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
+      // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
+      const recordLacks = createRecordLacks(realmSession);
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
-      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f) });
+      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
+        ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft
         // BAG1 (bible/06-Systems/Materials-Bag.md): THE STORES PAGE'S OTHER HALF - what is carried put in (the bag's first,
         // then the pack's), in a town; the bag's load, and the room the bag and the pack have left
@@ -177,6 +185,7 @@ export function createProfessionsHost(host) {
         deposit: async (plan) => (await profBook.depositMany(plan)).map((r, i) => (r?.ok ? { ok: true, text: `${plan[i].qty} ${materialCountLabel(plan[i].material, plan[i].qty)} put in the Stores.` }
           : { ok: false, kept: r?.kept === true, text: r?.kept ? BAG_DEPOSIT_KEPT_TEXT : accountRefusalText(r?.error) })),   // AUDIT BAG1: `kept` - Put everything in stops on it
         inTown: () => host._storesReached(),
+        race: () => playerEntity?.race ?? null,
         room: (k) => bagRoomFor(playerEntity, k),
         carriedHeld: (k) => bagHeldOf(playerEntity, k, { counter: false }),   // AUDIT TOWN-ECON 2 PRICE-2: the Stores page never puts a counter's piece in
         heldKeys: () => bagHeldKeysOf(playerEntity),   // UNCOUNTED: what is held that the Stores will not take, named
@@ -242,23 +251,27 @@ export function createProfessionsHost(host) {
         jeweller: () => host.modes?.jewellerHere?.() ?? null,
         // AUDIT PROF-541 R2-C6: and the town Apothecary's quality steps a piece takes there - the seat the craft sends, as cookSteps
         jewelSteps: () => myHall('jewelcrafting').steps,
-        // PROF12 (bible/06-Systems/Professions-Arc.md 9.3, 37): THE ALCHEMY STATION the player stands at (an Alchemist's, its
-        // fee a brew; a home's), a brew through the book - its potions into the pack, kept until minted, the fee paid as they
-        // are - under the Apothecary's steps where my guild holds the town; the transmutations ride the smelt below
+        // THE ALCHEMY STATION the player stands at (an Alchemist's, its fee a mix; a home's), and a mix through the book: its
+        // potions into the pack, kept until minted, the fee paid as they are. Away from one, the pack's own Mortar and
+        // Pestle mixes, at no fee. The transmutations ride the smelt below
         alchemy: () => host.modes?.alchemyHere?.() ?? null,
-        // AUDIT PROF-541 B4: the Apothecary's steps where my guild holds the town the station stands in - the station's
-        // Potent chance says them, as the service adds them (professions.js seatStepsFor)
-        alchemySteps: () => alchemyHall().steps,
-        brew: async (potion, keys) => {
+        apparatus: () => mixApparatusOf(playerEntity.items),
+        openMixer: () => openPotionMixer(),   // the Potion Maker, where potions are mixed (scenes/potionMixerHost.js)
+        // The base stats the service reads from the realm save, so the page's preview is the potion the service makes
+        mixer: () => ({ intelligence: playerEntity.stats?.intelligence ?? 0, luck: playerEntity.stats?.luck ?? 0 }),
+        // `use` the apparatus the Potion Maker chose (null: the best of each kind), each still in the pack
+        mix: async (keys, tries, name, use = null) => {
           const f = host.modes?.alchemyHere?.() ?? null;
-          if (!f) return { ok: false, text: 'You are not at an alchemy station.' };
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The alchemist asks ${f.fee} gold for the use of the station.` };
-          const { seat } = alchemyHall();
-          const press = fees.press('alchemy', f.fee > 0 ? f.fee : 0);
-          const r = await profBook.brew(potion, keys, { fee: f.fee > 0 && !press.home ? f.fee : 0, seat, pay: press.pay }, profMintCraft);
-          if (!r?.ok) return { ok: false, text: r?.kept ? BREW_KEPT_TEXT : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
-          const paid = f.fee > 0 && !r.elsewhere;
-          return { ok: true, text: `${brewedText(r.data)} (+${r.data.xp} ${professionName('alchemy')} experience)${paid ? `, and paid the alchemist ${f.fee} gold` : ''}.` };
+          const tools = use ? mixToolsChosen(mixApparatusOf(playerEntity.items), use, !!f) : packTools(playerEntity.items, !!f);
+          if (!tools) return { ok: false, text: accountRefusalText('mix-tools') };
+          if (!(tools.mortar > 0)) return { ok: false, text: mixNoMortarText() };
+          const fee = f && f.fee > 0 ? f.fee : 0;
+          if (fee > 0 && totalGoldAmount(playerEntity) < fee) return { ok: false, text: `The alchemist asks ${fee} gold for the use of the station.` };
+          const press = f ? fees.press('alchemy', fee) : null;
+          const land = () => recordLacks(playerEntity.items, use);
+          const r = await profBook.mix(keys, tries, name, { fee: press && !press.home ? fee : 0, pay: press?.pay ?? null, away: !f, land, use }, profMintCraft);
+          if (!r?.ok) return { ok: false, text: r?.kept ? mixKeptText() : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
+          return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0) };
         },
         // PROF12: THE ENCHANTING STATION the player stands at (a Mages Guild hall, its fee a piece; a home's), the pack's crafted
         // pieces it lists (DISENCHANT-SAID: made by the page's module - profPages.js disenchantableOf - a piece under one
@@ -324,7 +337,7 @@ export function createProfessionsHost(host) {
           if (!r.data) profBook.refresh({ force: true }).catch(() => {});
           saveSoon.changed();
           const got = Number.isSafeInteger(r.data?.essence) ? `${r.data.essence} Arcane Essence (+${r.data.xp} Enchanting experience)` : 'Arcane Essence';   // a landed realm act says no more
-          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
+          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.${disenchantLostText(r.data)}` };
         },
         // CRAFT4 (bible/06-Systems/Professions-Arc.md 41.7): THE TEMPER at the anvil (the smith's pieces) and the loom (the
         // tailor's) - the pack's pieces a temper takes (Rare or below, below Superior), not worn, no market act kept on them;
@@ -374,7 +387,7 @@ export function createProfessionsHost(host) {
           if (!line) return { ok: false, text: REFORGE_LOST_TEXT };
           return { ok: true, text: `Reforged: ${affixLine(it, index)}${f.fee > 0 ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
         },
-        facetBand: () => facetBand({ willpower: liveStat(playerEntity, 'willpower'), luck: liveStat(playerEntity, 'luck') }),
+        facetBand: () => facetBand({ willpower: liveStat(playerEntity, 'willpower'), luck: lootLuck(playerEntity) }),
         clothing: () => (playerEntity?.gender === 'female' ? 'WomensClothing' : 'MensClothing'),
         marks: () => marksBook?.state?.balance ?? null,   // AUDIT 32 P6: a counter's purchase the Marks cannot meet, said first
         marksOpen: () => marksBook?.state?.open !== false,

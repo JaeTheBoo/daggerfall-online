@@ -18,18 +18,9 @@
     ]
   },
   {
-    "name": "LOOT13-no-ceiling",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "export const LUCK_MULT_MAX = 1.5;",
-    "new": "export const LUCK_MULT_MAX = 3;",
-    "tests": [
-      "test/systems/loot13_luck.test.js"
-    ]
-  },
-  {
     "name": "LOOT13-luck-unclamped",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const luckMult = (luck = 50) => Math.max(LUCK_MULT_MIN, Math.min(LUCK_MULT_MAX,\n  1 + (((luck | 0) - 50) * LUCK_PCT_PER_POINT) / 100));",
+    "old": "export const luckMult = (luck = 50) => Math.max(LUCK_MULT_MIN,\n  1 + (((luck | 0) - 50) * LUCK_PCT_PER_POINT) / 100);",
     "new": "export const luckMult = (luck = 50) => (\n  1 + (((luck | 0) - 50) * LUCK_PCT_PER_POINT) / 100);",
     "tests": [
       "test/systems/loot13_luck.test.js"

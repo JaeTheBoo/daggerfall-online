@@ -13,11 +13,12 @@ let fn;
 function walk(n){if(!n||typeof n!=='object')return;if(n.type==='Property'&&n.key?.name==='disenchant'&&source.slice(n.value.start,n.value.end).includes('modes?.enchantHere'))fn=source.slice(n.value.start,n.value.end);for(const v of Object.values(n))if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v);}
 walk(parse(source,{ecmaVersion:'latest',sourceType:'module'}));assert.ok(fn,'production disenchant host callback found');
 const {realmGoldAct}=await import(pathToFileURL(path.join(root,'src/systems/realmSaves.js')));
+const {disenchantLostText}=await import(pathToFileURL(path.join(root,'src/ui/professions/profPages.js')));   // the success line's word on lost Essence, a module name the callback reads
 const defer=()=>{let resolve;return {promise:new Promise(r=>{resolve=r}),resolve:r=>resolve(r)}};
 test('a realm disenchant rollback restores only the initiating inventory after a character switch',async()=>{
  const pending=defer(),piece={provenance:'aaaaaaaaaaaaaaaa',name:'Gold Ruby Ring'},itemsA=[piece],itemsB=[{name:'B item'}];
  const playerEntity={characterId:'A',items:itemsA,gold:1000};let checkpoints=0;
- const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,
+ const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,disenchantLostText,
   characterIdOf:p=>p.characterId,storedSession:()=>({id:'account-A'}),appStorage:()=>null,
   realmSession:{transact:fn=>fn({id:'record-A',lease:'lease-A',seq:1})},realmGoldAct,onlineCheckpoint:()=>checkpoints++,
   profBook:{payDisenchantFee:async()=>({ok:true}),disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>{}},accountRefusalText:x=>x,
@@ -33,7 +34,7 @@ test('a realm disenchant rollback restores only the initiating inventory after a
 for (const switchIdentity of [false,true]) test(`confirmed realm success ${switchIdentity?'after a switch is not rolled back or charged to the next character':'removes the item and charges its own character'}`,async()=>{
  const pending=defer(),piece={provenance:'aaaaaaaaaaaaaaaa',name:'Gold Ruby Ring'},itemsA=[piece],itemsB=[{name:'B item'}];
  const playerEntity={characterId:'A',items:itemsA,gold:1000};let checkpoints=0,saves=0;
- const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,
+ const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,disenchantLostText,
   characterIdOf:p=>p.characterId,storedSession:()=>({id:'account-A'}),appStorage:()=>null,
   realmSession:{transact:fn=>fn({id:'record-A',lease:'lease-A',seq:1})},realmGoldAct,onlineCheckpoint:()=>checkpoints++,
   profBook:{payDisenchantFee:async()=>({ok:true}),disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>saves++},accountRefusalText:x=>x,
@@ -63,7 +64,7 @@ function realmStand({fee,payRefusal=null}){
  const playerEntity={characterId:'A',items,gold:1000};const session=homeSession(),doorAsked=[];let checkpoints=0;
  if(payRefusal)session.press=()=>({home:true,pay:async()=>{session.feesAsked.push('before the hold');return {ok:false,text:payRefusal};}});
  const door={account:()=>'account-A',disenchant:async(character,provenance,requestId,realm,station)=>{doorAsked.push({realm,station});return {ok:true,data:{essence:28,xp:140,realm:{seq:2}}};}};
- const env={playerEntity,modes:{enchantHere:()=>({kind:fee>0?'shop':'home',fee})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,
+ const env={playerEntity,modes:{enchantHere:()=>({kind:fee>0?'shop':'home',fee})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,disenchantLostText,
   characterIdOf:p=>p.characterId,storedSession:()=>({id:'account-A'}),appStorage:()=>null,realmSession:session,realmGoldAct,onlineCheckpoint:()=>checkpoints++,
   profBook:createProfBook({door,storage:memStorage(),character:()=>'A',sleep:async()=>{}}),deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>{}},
   fees:{press:(...station)=>session.press(...station)},workRefusalText};

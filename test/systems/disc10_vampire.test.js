@@ -191,7 +191,8 @@ test('DISC10-D V1: a two-day catch-up that ARRIVES AT NIGHT burns the sun-damage
     assert.ok(per >= SUN_DAMAGE_AMOUNT);
     assert.ok(Math.abs(sun.noon.hurt - burns * per) <= per, `noon arrival: ${sun.noon.hurt} ~ ${burns * per}`);
     // the vampire burns as the career does, and its stats read the arrival's hour
-    const vampireBody = () => Object.assign(vampire(VAMPIRE_CLANS.Lyrezi, t0), { maxHealth: 1e4 });
+    // at level 1 the night's Endurance lends no health (statMods.js enduranceHealthOf), so the health lost is the sun's
+    const vampireBody = () => Object.assign(vampire(VAMPIRE_CLANS.Lyrezi, t0), { maxHealth: 1e4, level: 1 });
     const body = vampireBody();
     const v = run(body);
     assert.equal(v.night.hurt, 0, 'no sun reaches a vampire who arrives in the dark');

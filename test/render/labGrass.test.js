@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LAB_GRASS_HEAD, LAB_GRASS_VS, LAB_GRASS_FS, LAB_GRASS, LAB_DIM, placeLabGrass, grassRecordsOf, labBladeCorners, GRASS2_VS_EDITS, GAME_GRASS_VS, GAME_GRASS_FIELD, placeLabGrassCell, grassCellSeed, grassHash, grassVnoise, grassClump, bakedTint, LabGrassRenderer, GRASS_FAR_SEGMENTS, GRASS_PACK_BYTES, GRASS_CELL, grassPerCell, heightFloor, heightSpan, WIDTH_SPAN, LEAN_SPAN } from '../../src/render/labGrass.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
+import { grassGroundText } from '../grassGroundText.mjs';   // the grass's ground: the host, its near ring and the ground law
 
 const lab = () => readFileSync('grass-proto.html', 'utf8');
 
@@ -83,8 +84,9 @@ test('GR1: grass records come from the archive\u2019s own texels - none for road
   for (let r = 4; r < 56; r++) winter.push(flat(208, 209, 216));
   assert.equal(grassRecordsOf(winter).size, 0, 'a winter archive has no green base, so nothing is grass');
   // the host: the near ring, the season, the sea plane, the record
-  const w = hostText('src/scenes/world.js');
-  assert.match(w, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== SEASON\.Winter\)/, 'near ring only, never in winter (PRECIP4: on the snow lane each blade asks the snow instead)');
+  const w = grassGroundText();
+  assert.match(w, /winter: SEASON\.Winter,/);
+  assert.match(w, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== winter\)/, 'near ring only, never in winter (PRECIP4: on the snow lane each blade asks the snow instead)');
   // PIN MOVED (ECOTONE1, 2026-10-07): the records of the ground the root stands in - its pixel's (`grass`), or at a climate
   // border the neighbour's set the ground's border gives it there
   // PIN MOVED (BANTHA2): the keep is the jungle floor's too - its own records (grass and dirt) when asked for it, the meadow's
@@ -229,7 +231,8 @@ test('GR4: the game feeds each tile\'s MEAN colour, averaged once where the texe
   // ground(x, z) is keep's OWN lookup - same pieces, same tile maths -
   // answering with the colour instead of the height, so the root under
   // a blade takes the colour of the very tile keep let it stand on.
-  const g = world.slice(world.indexOf('const ground = (x, z) => {'), world.indexOf('if (!labGrassField) labGrassField = '));   // PIN MOVED (BANTHA2): the field's line pairs the jungle floor's   // AUDIT 68: `createGrassFields(` was never there - the slice ran to -1
+  const law = readFileSync('src/render/grassGround.js', 'utf8');
+  const g = law.slice(law.indexOf('const ground = (x, z) => {'), law.indexOf('const slope = (x, z) => {'));   // PIN MOVED (BANTHA2): the field's line pairs the jungle floor's   // AUDIT 68: `createGrassFields(` was never there - the slice ran to -1
   assert.match(g, /const tx = Math\.floor\(lx \/ 6\.4\); const tz = Math\.floor\(lz \/ 6\.4\);/);
   assert.match(g, /const rec = p\.tilemapBytes\[tz \* TERRAIN_TILE_DIM \+ tx\] >> 2;/);
   // PIN MOVED (ECOTONE1, 2026-10-07): the colour of the set the ground there is drawn from - at a climate border, the one
@@ -303,7 +306,7 @@ test('GR5: a cell grows the same blades whoever is looking, and walking touches 
 
 test('GR5: the host runs the field, not the walk', () => {
   const world = hostText('src/scenes/world.js');
-  assert.match(world, /labGrassField = jungleFloor \? jungleFloor\.pair\(createGrassField\(labGrass, \{ keep, ground, slope, density: grassDensity \}\)\) : createGrassField\(labGrass, \{ keep, ground, slope, density: grassDensity \}\);/);   // PERF1: at the pane's fraction of the lab's field; PIN MOVED (BANTHA2): the jungle floor's paired with it
+  assert.match(world, /labGrassField = jungleFloor \? jungleFloor\.pair\(createGrassField\(labGrass, \{ keep, ground, slope, density: grassDensity, placer \}\)\) : createGrassField\(labGrass, \{ keep, ground, slope, density: grassDensity, placer \}\);/);   // PERF1: at the pane's fraction of the lab's field; PIN MOVED (BANTHA2): the jungle floor's paired with it
   assert.match(world, /labGrassField\.update\(ex, ez, keep, ground, slope\);/, 'this frame\'s keep/ground, since the near pieces move with the eye');
   assert.doesNotMatch(world, /placeLabGrassSteps|labGrassWalk\b|labGrass\.set\(/, 'the whole-field walk and its 60MB swap are gone');
   assert.match(world, /    arrows\.arrows\.length = 0;[^\n]*\n(    \/\/[^\n]*\n)+    labGrassField = null;\n/, 'a new world starts empty (PERF-EXT21: the teleport says so; the crossing keeps its field)');
@@ -379,7 +382,7 @@ test('GRASS6: the patch is BAKED - the clump noise is the placer\u2019s, once a 
   // the JS noise is the prelude's, term for term: the same three constants, the same fade, the same bilinear
   for (const term of ['123.34', '456.21', '45.32', '3.0-2.0*f']) assert.ok(GAME_GRASS_FIELD.includes(term), `the prelude's ${term}`);
   const src = readFileSync('src/render/labGrass.js', 'utf8');
-  const js = src.slice(src.indexOf('export function grassHash'), src.indexOf('export const bakedTint'));
+  const js = src.slice(src.indexOf('export function grassHash'), src.indexOf('\n}\n', src.indexOf('export function grassVnoise')));
   for (const term of ['123.34', '456.21', '45.32', '(3 - 2 * fx)', '(3 - 2 * fz)']) assert.ok(js.includes(term), `the twin's ${term}`);
   // the noise behaves as a value noise: in range, continuous, and a patch rather than a constant
   let lo = 1, hi = 0;
@@ -444,8 +447,9 @@ test('GRASS6: the patch is BAKED - the clump noise is the placer\u2019s, once a 
   // GRASS AUDIT 1: the noise is paid AFTER keep() - a road cell refuses most of its candidates, and 0.43 ms a cell was going on blades that never stood
   // (PERF-EXT21: the cell placer bakes at the FIELD's coordinates, fx/fz - the scene's x/z less the field's origin;
   // PERF-EXT22: its loop is stepGrassCell's, which placeLabGrassCell runs end to end)
-  for (const [fn, bake] of [['export function stepGrassCell', 'bakedTint(tRnd, fx, fz)'], ['export function* placeLabGrassSteps', 'bakedTint(tRnd, x, z)']]) {
-    const body = src.slice(src.indexOf(fn), src.indexOf('\n}\n', src.indexOf(fn)));
+  const placer = readFileSync('src/render/grassPlacer.js', 'utf8');   // the cell placer's law lives in its own module, shared with the grass worker
+  for (const [text, fn, bake] of [[placer, 'export function stepGrassCell', 'bakedTint(tRnd, fx, fz)'], [src, 'export function* placeLabGrassSteps', 'bakedTint(tRnd, x, z)']]) {
+    const body = text.slice(text.indexOf(fn), text.indexOf('\n}\n', text.indexOf(fn)));
     assert.ok(body.indexOf('const tRnd = rnd();') > 0 && body.indexOf('const tRnd = rnd();') < body.indexOf('keep(x, z)') && body.indexOf('keep(x, z)') < body.indexOf(bake), `${fn}: the random is drawn in the lab's order, keep() decides, THEN the patch is looked up`);
   }
   // GRASS AUDIT 1: the u8 tint lane, PACKED and read back - GRASS6 made the lane the tint's only carrier and nothing had ever read a packed byte

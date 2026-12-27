@@ -1,7 +1,7 @@
 // The harm a page lands on its player itself, which no game server counted (src/net/gsPageHarms.js): a foe's spell or
-// round the page landed, the blow of a foe the page runs, a fall or a trap. The page's damage door names each in its
-// vitals report (scenes/gsVitalsHost.js), the server reads it (gsWire.js readGsVit), and the balance log keeps it
-// beside the blows the server rolled (game-server/src/balanceLog.js notePageHarms).
+// round the page landed, the blow of a foe the page runs, a foe's thorns or bleed, or a harm no foe dealt, by its cause
+// (src/systems/harmCause.js). The page's damage door names each in its vitals report (scenes/gsVitalsHost.js), the server reads it (gsWire.js readGsVit), and the balance log
+// keeps it beside the blows the server rolled (game-server/src/balanceLog.js notePageHarms).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX, pageHarmOf, addPageHarm } from '../../src/net/gsPageHarms.js';
@@ -10,6 +10,9 @@ import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
 import { hurtPlayer, withServedHurt } from '../../src/characters/playerEntity.js';
 import { setStruck } from '../../src/systems/sigil/sigilSetPowers.js';
 import { withFoeHarmLanding, foeHarmLanding } from '../../src/systems/harmMark.js';
+import { landFoeThorns } from '../../src/systems/foeThorns.js';
+import { HARM_CAUSES, HARM_CAUSE_CODE_MAX, withHarmCause } from '../../src/systems/harmCause.js';
+import { startBleed, tickBleed } from '../../src/systems/blowEffects.js';
 import { tickActiveEffects } from '../../src/systems/effects.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { RoomVitals } from '../../game-server/src/seatVitals.js';
@@ -50,7 +53,10 @@ function countedHost(entity) {
 test('page harms: an entry names the foe and how it struck, sums the same harm, and keeps a report to its most', () => {
   const orc = pageOrc();
   assert.equal(pageHarmOf(null, 0), null, 'a hurt that took nothing is no harm');
-  assert.deepEqual(pageHarmOf(null, 3.456), { k: GS_PAGE_HARM.other, n: 3.46 }, 'no foe: a fall or a trap');
+  assert.deepEqual(pageHarmOf(null, 3.456), { k: GS_PAGE_HARM.other, n: 3.46 }, 'nothing names it');
+  assert.deepEqual(pageHarmOf({ cause: 'fall' }, 3), { k: GS_PAGE_HARM.other, n: 3, c: HARM_CAUSES.fall }, 'no foe: its cause');
+  assert.deepEqual(pageHarmOf({ cause: 'no such cause' }, 3), { k: GS_PAGE_HARM.other, n: 3 }, 'a cause no list holds is left out');
+  assert.deepEqual(pageHarmOf({ kind: 'bleed', foe: orc }, 2), { k: GS_PAGE_HARM.bleed, n: 2, t: 7, l: 6, d: 1.25 });
   assert.deepEqual(pageHarmOf({ kind: 'spell', foe: orc, spell: ROT, id: { i: 3, xs: 1 } }, 6), { k: GS_PAGE_HARM.spell, n: 6, t: 7, l: 6, d: 1.25, sp: 12, el: 4, i: 3, xs: 1 });
   assert.deepEqual(pageHarmOf({ kind: 'round', foe: orc, element: 2 }, 2), { k: GS_PAGE_HARM.round, n: 2, t: 7, l: 6, d: 1.25, el: 2 });
   assert.deepEqual(pageHarmOf({ kind: 'blow', foe: orc }, 4), { k: GS_PAGE_HARM.blow, n: 4, t: 7, l: 6, d: 1.25 });
@@ -72,6 +78,8 @@ test('page harms: a report reads its harms and drops a malformed one, never the 
   const read = readGsVit({ ...frame, ph: [good, ...bad, { k: GS_PAGE_HARM.other, n: 2.5, extra: 'x' }] });
   assert.ok(read, 'the report stands');
   assert.deepEqual(read.ph, [good, { k: GS_PAGE_HARM.other, n: 2.5 }]);
+  const caused = [{ k: GS_PAGE_HARM.other, n: 3, c: HARM_CAUSES.trap }, { k: GS_PAGE_HARM.other, n: 3, c: HARM_CAUSE_CODE_MAX }];
+  assert.deepEqual(readGsVit({ ...frame, ph: [...caused, ...[0, HARM_CAUSE_CODE_MAX + 1, 1.5, 'fall'].map((c) => ({ k: GS_PAGE_HARM.other, n: 3, c }))] }).ph, caused, 'a cause is a code, and one this build does not know is kept');
   const many = readGsVit({ ...frame, ph: new Array(GS_PAGE_HARMS_MAX + 5).fill({ k: GS_PAGE_HARM.other, n: 1 }) });
   assert.equal(many.ph.length, GS_PAGE_HARMS_MAX);
   assert.equal(readGsVit({ ...frame, ph: 'all of it' }).ph, undefined);
@@ -118,6 +126,8 @@ test('page harms: the vitals host names each hurt the page landed, and none the 
   hurtPlayer(entity, 4);
   // a fall
   hurtPlayer(entity, 3);
+  // my own blow on it paid back
+  landFoeThorns(orc, 5, (n) => hurtPlayer(entity, n), { striker: entity });
   // a blow and a spell the server counted: their own word, never a page harm
   host.saw({ t: 'harm', i: 0, dmg: 5, w: 1 }, () => {
     setStruck(orc, entity, 5);
@@ -130,6 +140,7 @@ test('page harms: the vitals host names each hurt the page landed, and none the 
     { k: GS_PAGE_HARM.round, n: 2, t: 7, l: 6, d: 1.25, el: 4, i: 3, xs: 1 },
     { k: GS_PAGE_HARM.blow, n: 4, t: 7, l: 6, d: 1.25, i: 3, xs: 1 },
     { k: GS_PAGE_HARM.other, n: 3 },
+    { k: GS_PAGE_HARM.thorns, n: 5, t: 7, l: 6, d: 1.25, i: 3, xs: 1 },
   ]);
   assert.deepEqual(readGsVit(frame).ph, frame.ph, 'the server reads what the page said');
   hurtPlayer(entity, 2);
@@ -155,6 +166,84 @@ function standInRoom() {
 }
 const standInSeat = () => ({ ci: 'r0123456789abcdef0123', name: 'Tester', level: 5, sheet: { level: 5, career: { name: 'Mage' }, stats: {}, skills: [] }, vitals: { max: 60 } });
 
+test('page harms: a harm no foe dealt is named by its cause, as the health it took', () => {
+  const entity = pagePlayer();
+  const { host, report, sent } = countedHost(entity);
+  const orc = pageOrc();
+  const named = (/** @type {any} */ frame) => (frame.ph ?? []).map((harm) => [harm.k, harm.n, harm.c ?? null, harm.i ?? null]);
+  const other = GS_PAGE_HARM.other;
+  hurtPlayer(entity, 3, { cause: 'fall' });
+  withHarmCause('poison', () => hurtPlayer(entity, 2));
+  withHarmCause('wornItem', () => withHarmCause('sunlight', () => hurtPlayer(entity, 1)));
+  withHarmCause('spell', () => hurtPlayer(entity, 4, { cause: 'player', spare: () => {} }));
+  assert.deepEqual(named(report(1000)), [[other, 3, HARM_CAUSES.fall, null], [other, 2, HARM_CAUSES.poison, null], [other, 1, HARM_CAUSES.sunlight, null], [other, 4, HARM_CAUSES.player, null]], 'the hurt\'s own cause, else the innermost one landing');
+
+  // a cause wins over a blow the door took before: that blow's foe did not poison me
+  setStruck(orc, entity, 4);
+  hurtPlayer(entity, 4, { cause: 'trap' });
+  assert.deepEqual(named(report(2000)), [[other, 4, HARM_CAUSES.trap, null]]);
+  // the blow of another player's body is no foe's
+  setStruck({ peer: true, level: 9 }, entity, 4);
+  hurtPlayer(entity, 4);
+  assert.deepEqual(named(report(3000)), [[other, 4, HARM_CAUSES.player, null]]);
+
+  // a blow the server counted leaves a bleed: the bleed is that foe's, by the id its blow's frame named
+  host.saw({ t: 'harm', i: 5, dmg: 6, w: 1 }, () => {
+    setStruck(orc, entity, 6);
+    hurtPlayer(entity, 6);
+  });
+  startBleed(entity, 3, orc, 0);
+  tickBleed(entity, (n) => hurtPlayer(entity, n), 1);
+  assert.deepEqual(named(report(4000)), [[GS_PAGE_HARM.bleed, 1, null, 5]]);
+  // another foe's counted blow names that foe alone
+  host.saw({ t: 'harm', i: 9, dmg: 1, w: 2 }, () => {
+    setStruck(pageOrc(), entity, 1);
+    hurtPlayer(entity, 1);
+  });
+  tickBleed(entity, (n) => hurtPlayer(entity, n), 2);
+  assert.deepEqual(named(report(5000)), [[GS_PAGE_HARM.bleed, 1, null, 5]], 'the foe of the blow that left it');
+
+  // a door that sets health to nought passes every shield and tells no set power, but the report has it
+  const had = entity.health;
+  hurtPlayer(entity, 500, { bypassShield: true, cause: 'drowning' });
+  assert.equal(entity.health, 0);
+  assert.deepEqual(named(report(6000)), [[other, had, HARM_CAUSES.drowning, null]], 'the health it took, never the whole of what came');
+  const told = sent.length;
+  hurtPlayer(entity, 5, { cause: 'fall' });
+  report(7000);
+  assert.equal(sent.length, told, 'a harm that takes nothing is none');
+});
+
+test('page harms: the balance log names a cause, on the death\'s line, in the visit and on a line of its own', () => {
+  const { room, balance } = standInRoom();
+  const seat = standInSeat();
+  notePageHarms(
+    room,
+    seat,
+    [
+      { k: GS_PAGE_HARM.other, n: 12, c: HARM_CAUSES.fall },
+      { k: GS_PAGE_HARM.other, n: 8, c: HARM_CAUSES.fall },
+      { k: GS_PAGE_HARM.other, n: 4, c: HARM_CAUSE_CODE_MAX },
+      { k: GS_PAGE_HARM.other, n: 2 },
+      { k: GS_PAGE_HARM.bleed, n: 6, t: 7, l: 6, d: 1.25, i: 0 },
+    ],
+    1000,
+  );
+  noteSeatDied(room, seat, { why: 'its own', count: 0, max: 60 }, 1200);
+  noteVisitEnded(room, seat, 5000);
+  const [death, visit, ...harms] = balance();
+  assert.deepEqual([death.source, death.attack, death.rank, death.landed, death.where, death.playerLevel], ['Fall', 'other', 'no enemy', 20, 'dungeon', 5], 'what took the most, its blows summed');
+  assert.deepEqual(death.blows.map((blow) => [blow.how, blow.cause ?? null]), [['other', 'Fall'], ['other', 'Fall'], ['other', `Cause ${HARM_CAUSE_CODE_MAX}`], ['other', null], ['bleed', null]]);
+  assert.deepEqual([visit.damageTaken, visit.otherDamageTaken], [6, 26]);
+  assert.deepEqual(visit.otherTaken.map((tally) => [tally.cause ?? null, tally.blows, tally.landed, tally.most]), [['Fall', 2, 20, 12], [`Cause ${HARM_CAUSE_CODE_MAX}`, 1, 4, 4], [null, 1, 2, 2]]);
+  assert.deepEqual(harms.map((harm) => [harm.kind, harm.source, harm.attack, harm.rank, harm.landed]), [
+    ['harm', 'Fall', 'other', 'no enemy', 20],
+    ['harm', 'Orc', 'bleed', 'plain', 6],
+    ['harm', `Cause ${HARM_CAUSE_CODE_MAX}`, 'other', 'no enemy', 4],
+    ['harm', 'Not named', 'other', 'no enemy', 2],
+  ]);
+});
+
 test('page harms: the balance log counts a foe\'s page harm as damage taken, a fall apart, and both on a death\'s line', () => {
   const { room, balance } = standInRoom();
   const seat = standInSeat();
@@ -167,19 +256,21 @@ test('page harms: the balance log counts a foe\'s page harm as damage taken, a f
       { k: GS_PAGE_HARM.blow, n: 4, t: 24, l: 9, d: 2 },
       { k: GS_PAGE_HARM.spell, n: 3, t: 99, l: 6, sp: 12, i: 0 },
       { k: GS_PAGE_HARM.other, n: 3 },
+      { k: GS_PAGE_HARM.thorns, n: 7, t: 7, l: 6, d: 1.25, i: 0 },
     ],
     1000,
   );
   noteSeatDied(room, seat, { why: 'its own', count: 0, max: 60 }, 1200);
   noteVisitEnded(room, seat, 5000);
   const [death, visit] = balance();
-  const [spell, round, blow, wrongType, fall] = death.blows;
+  const [spell, round, blow, wrongType, fall, thorns] = death.blows;
   assert.deepEqual([spell.how, spell.with, spell.element, spell.via, spell.foe.kind, spell.foe.health, spell.landed], ['spell', 'Rot', 'magic', 'page', 'Orc', 40, 6], 'the room\'s own foe, its spell from the book');
   assert.deepEqual([round.how, round.element, round.via, round.foe.kind], ['spellRound', 'magic', 'page', 'Orc']);
   assert.deepEqual([blow.how, blow.via, blow.foe.kind, blow.foe.level, blow.foe.damageScale, blow.foe.health], ['blow', 'page', enemyDisplayName(24), 9, 2, null], 'a foe the room does not hold, as the page said it');
   assert.equal(wrongType.foe.health, null, 'an id whose type does not match is not the room\'s foe');
   assert.deepEqual([fall.how, fall.via, fall.landed], ['other', 'page', 3]);
-  assert.deepEqual([visit.damageTaken, visit.otherDamageTaken], [15, 3], 'a foe\'s harm is damage taken; a fall is apart');
+  assert.deepEqual([thorns.how, thorns.via, thorns.foe.kind, thorns.landed], ['thorns', 'page', 'Orc', 7]);
+  assert.deepEqual([visit.damageTaken, visit.otherDamageTaken], [22, 3], 'a foe\'s harm is damage taken; a fall is apart');
   const taken = visit.taken.find((tally) => tally.how === 'spell' && tally.foe === 'Orc');
   assert.deepEqual([taken.via, taken.blows, taken.landed], ['page', 1, 6]);
 });

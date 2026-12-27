@@ -63,7 +63,7 @@ test('CRAFT1 law: the works a chain may plan - every work of the forge, the work
     'burn:pine',
     'saw:pine', 'saw:oak', 'saw:cherry', 'saw:teak', 'saw:mahogany', 'saw:ironwood', 'saw:ghostwood',
     'cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear', 'cure:scorpion', 'cure:slaughterfish', 'cure:dreugh',   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's three hides
-    'weave:silk', 'weave:linen-north', 'weave:linen-south', 'spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear',   // PIN MOVED (CLOTH-GEMS): the loom's Linen and Wool, the Ram Kit's Bear Hide last
+    'weave:silk', 'weave:linen-north', 'spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear',   // PIN MOVED (CLOTH-GEMS): the loom's Linen and Wool, the Ram Kit's Bear Hide last
     'cut:stone', 'mix:mortar',
   ]);
   const left = WORK_RECIPES.filter((r) => !CHAIN_WORKS.includes(r)).map((r) => r.id);
@@ -75,7 +75,7 @@ test('CRAFT1 law: the works a chain may plan - every work of the forge, the work
   assert.deepEqual(WORK_RECIPES.filter((r) => r.embers).map((r) => [r.id, chainWorkOk(r)]), [['ingot:daedric', false]], 'the one work that spends embers, never planned');
   assert.equal(chainWorkOk({ ...smeltRecipe('ingot:daedric'), embers: undefined }), true, 'the ember alone keeps it out: its tiers climb (Ebony 6 to Daedric 7)');
   assert.deepEqual(producersOf('cloth:wool').map((r) => r.id), ['spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear'], 'CLOTH-GEMS: the cheapest fur first, the Ram Kit\'s Bear Hide last');
-  assert.deepEqual(producersOf('cloth:linen').map((r) => r.id), ['weave:linen-north', 'weave:linen-south']);
+  assert.deepEqual(producersOf('cloth:linen').map((r) => r.id), ['weave:linen-north']);
   assert.deepEqual(producersOf('leather:cured').map((r) => r.id), ['cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear'], 'the cheapest hide first');   // PIN MOVED (DEX-HIDES; AUDIT FB1021 L2-1: the Ram Kit's Bear Hide last of its tier)
   assert.deepEqual(producersOf('leather:hardened').map((r) => r.id), ['cure:scorpion', 'cure:slaughterfish', 'cure:dreugh']);
   // FACT, pinned rather than sorted: every product two works make stands in the table cheapest first

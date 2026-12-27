@@ -210,7 +210,7 @@ test('AUDIT39 #64: the impact recovers the arrow whatever the damage, and never 
 // AUDIT 39r R13 ADDED THE POSITIVE-DAMAGE HALF. Every #64 pin above is
 // either a stub callback or a shot engineered to return 0 at
 // CalculateAttackDamage's material gate (FormulaHelper.cs:576-583),
-// which returns BEFORE damageMod/toHitMod/backstabChance are read - so
+// which returns BEFORE damageMod/toHitMod/backstabSkill are read - so
 // the module's actual claim was unpinned and those three arguments
 // could be deleted with the suite green. DaggerfallMissile.cs:678-688
 // routes a player arrow into WeaponManager.WeaponDamage(LastBowUsed,
@@ -262,14 +262,14 @@ test('AUDIT39 #64: a LANDED arrow runs the melee ladder - the swing mods and the
     seq(0, 0.99, 0.05, 0.999, 0.99)), [0, []],
     'StrikeDown\'s -10 toHitMod turns the same roll into a MISS - no sound, no splash, no damage');
 
-  // backstabChanceOf(playerEntity, isBackFacing(...)): the foe faces
-  // +Z, so a shooter at -Z is behind it. The x3 rides the post-calc
-  // roll (.10 against a Backstabbing skill of 30).
-  assert.equal(shoot({ playerFeet: [0, 0, -5] }, seq(0, 0.99, 0.05, 0.999, 0.10))[0], 54,
-    'shot in the back: 18 x3');
-  assert.equal(shoot({ playerFeet: [0, 0, 5] }, seq(0, 0.99, 0.05, 0.999, 0.10))[0], 18,
-    'the same roll from the FRONT never triples - backstabChance is 0 there');
-  assert.equal(shoot({}, seq(0, 0.99, 0.05, 0.999, 0.10))[0], 18,
+  // backstabSkillOf(playerEntity, isBackFacing(...)): the foe faces
+  // +Z, so a shooter at -Z is behind it. A Backstabbing skill of 30
+  // adds round(30 x 0.8) = 24 to the roll, with no roll of its own.
+  assert.equal(shoot({ playerFeet: [0, 0, -5] }, seq(0, 0.99, 0.05, 0.999))[0], 42,
+    'shot in the back: 18 + 24');
+  assert.equal(shoot({ playerFeet: [0, 0, 5] }, seq(0, 0.99, 0.05, 0.999))[0], 18,
+    'the same roll from the FRONT adds nothing - backstabSkill is 0 there');
+  assert.equal(shoot({}, seq(0, 0.99, 0.05, 0.999))[0], 18,
     'and a host that hands in no playerFeet cannot backstab at all');
 });
 

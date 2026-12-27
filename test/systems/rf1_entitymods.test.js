@@ -99,14 +99,15 @@ test('RF1: DFU\'s enchantment channel is INSIDE the accessor, verbatim - Strengt
     assert.equal(entityArmorMod(e, 3), -9, 'the two channels sum on the chest');
     assert.equal(entityArmorMod(e, 0), -5, 'and the enchantment alone elsewhere');
     assert.equal(entityArmorDisplayMod(e, 3), 9);
-    // the hit formula reads the one accessor: 40 + (100 - 9) + 1 - 10 - 50 = 72 on the chest, 76 on the head
+    // the hit formula reads the one accessor: 40 + (100 - 9) + 1 - 50 = 82 on the chest, 86 on the head. The target has
+    // no Dodging, which a foe's blow at a player rolls past after the clamp (combat/dodgeRoll.js)
     const A = { skills: 40, stats: { strength: 50, agility: 60, luck: 50 } };
     const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
-    const target = { ...e, skills: 40, stats: { strength: 50, agility: 50, luck: 50 }, armorValues: new Array(7).fill(100) };
-    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.71)), true);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.72)), false);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.75)), true);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.76)), false);
+    const target = { ...e, skills: 40, skillOverrides: { [SKILLS.Dodging]: 0 }, stats: { strength: 50, agility: 50, luck: 50 }, armorValues: new Array(7).fill(100) };
+    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.81)), true);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.82)), false);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.85)), true);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.86)), false);
   } finally { registerEntityFold('rf1-c', null); }
 });
 
@@ -148,15 +149,16 @@ test('RF1: the read sites - one accessor per channel in the formulas, the field 
   assert.match(f, /chance \+= mentorArmorValue\(target, target\.armorValues\?\.\[struckBodyPart\] \?\? 0\) \+ entityArmorMod\(target, struckBodyPart\);/, 'the hit formula\'s armour term');
   assert.match(f, /weaponDamageMods\(weapon, weaponRollWithGear\(wMin \+ Math\.floor\(rolls\(\) \* \(wMax \+ 1 - wMin\)\), attacker, weapon, target, rolls\)\) \+ damageMod/, 'the weapon roll, the gear on its skill in it (GEAR-WEAR: its share remembered)');
   assert.match(f, /const mult = entityWeightMult\(entity\);/, 'the carrying capacity');
-  assert.match(read('src/combat/pcaao.js'), /result = 100 - entityEnchantArmorMod\(target\) - entityArmorPoints\(target, struckBodyPart\);/, 'PCAAO\'s read (AUDIT SET P-M1: the channels and the points apart, the points as protection)');
+  assert.match(read('src/combat/pcaao.js'), /result = 100 - entityEnchantArmorMod\(target\);/, 'PCAAO\'s hit term: the mod\'s own channels alone');
+  assert.match(read('src/combat/pcaao.js'), /const points = isPlayer\(target\) \? entityArmorPoints\(target, struckBodyPart\) : 0;/, 'and its cut: the port\'s points');
   assert.match(read('src/systems/statMods.js'), /mod \+= entity\._mods\?\.stats\?\.\[statName\] \?\? 0;/, 'liveStat, import-free');
-  // SOFTCAP1: the one import is mentor mode's overlay, itself import-free - so statMods is still a leaf's leaf, cycle-free
-  assert.deepEqual(read('src/systems/statMods.js').match(/^import [^\n]*/gm), ["import { mentoredStat } from './mentorMode.js'; // SOFTCAP1: mentor mode's overlay - a leaf, so this file stays cycle-free"], 'statMods stays a leaf (but for the leaf mentorMode)');
+  // SOFTCAP1: the imports are mentor mode's overlay and the attribute curves, each import-free - so statMods is still a leaf's leaf, cycle-free
+  assert.deepEqual(read('src/systems/statMods.js').match(/^import [^\n]*/gm), ["import { mentoredStat } from './mentorMode.js'; // mentor mode's overlay - a leaf, so this file stays cycle-free", "import { effectiveAttribute } from './attributeSoftcap.js'; // a leaf too"], 'statMods stays a leaf (but for the leaves mentorMode and attributeSoftcap)');
   assert.doesNotMatch(read('src/systems/mentorMode.js'), /^import /m, 'mentorMode is import-free');
   assert.match(read('src/systems/skills.js'), /mod \+= entity\._mods\?\.skills\?\.\[skillId\] \?\? 0;/, 'skillValue');
-  assert.match(read('src/systems/spellcast.js'), /saving \+= entityResistMod\(\n\s*target,\n\s*RESIST_NAMES/, 'the saving throw');
+  assert.match(read('src/systems/spellcast.js'), /const resistNames = RESIST_NAMES\.filter[^\n]*\n\s*saving \+= entityResistMod\(target, resistNames\);/, 'the saving throw');
   assert.match(read('src/ui/native/nativeInventory.js'), /armorLabelValue\(av\[i\] \?\? 100, entityArmorDisplayMod\(this\.hooks\.entity, i\)\)/, 'the doll');
-  assert.match(read('src/systems/worldTick.js'), /enchantmentMagicRound\(entity, r \+ 1, \{[\s\S]*?\}\);\s*\/\/ RF1[\s\S]*?computeEntityMods\(entity\);/, 'the magic round, after the enchant fold');
+  assert.match(read('src/systems/worldTick.js'), /enchantmentMagicRound\(entity, r \+ 1, \{[\s\S]*?\}\)\);\s*\/\/ RF1[\s\S]*?computeEntityMods\(entity\);/, 'the magic round, after the enchant fold');
   assert.match(read('src/systems/entityMods.js'), /addEquipChangeListener\(computeEntityMods\);/, 'the equip seam');
   for (const file of ['src/combat/formulas.js', 'src/combat/pcaao.js', 'src/systems/statMods.js', 'src/systems/skills.js', 'src/systems/spellcast.js', 'src/ui/native/nativeInventory.js', 'src/systems/worldTick.js']) {
     assert.doesNotMatch(read(file), /affixArmor|affixWeightMult|affixWeaponDamage|affixResist|_affixMods|computeAffixMods|lootRarity\.js/, `${file} reads no fold by name`);

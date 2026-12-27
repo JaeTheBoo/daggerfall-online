@@ -66,7 +66,7 @@ export function nearestTownAnywhere(nearestOf, regionNames, pixel) {
  *  by its id (scenes/bootStartHost.js). */
 export function birthSearch(search, personId, place) {
   const p = new URLSearchParams(search);
-  for (const k of ['load', 'loadkey', 'classicload', 'classic', 'class', 'test', 'realm', 'realmnew', 'spawn', 'legacyborn', 'seat', 'start']) p.delete(k);   // AUDIT STARTS W8: and a dev boot's start - an heir is born where their birth names
+  for (const k of ['load', 'loadkey', 'classicload', 'classic', 'class', 'test', 'realm', 'realmnew', 'spawn', 'legacyborn', 'seat']) p.delete(k);
   p.set('world', '1');
   if (p.has('online')) p.set('realmnew', '1');   // LEGACY7: online, a member is born into the realm (scenes/world.js legacyRealmBirth)
   p.set('legacyborn', String(personId));
@@ -80,7 +80,7 @@ export function birthSearch(search, personId, place) {
  *  Load door (`?load&loadkey=` over the classic start, as main.js sets them), through the world host's scene door. */
 export function loadSearch(search, key) {
   const p = new URLSearchParams(search);
-  for (const k of ['classicload', 'class', 'test', 'realm', 'realmnew', 'spawn', 'legacyborn', 'region', 'loc', 'seat', 'start']) p.delete(k);   // BAY-LEFT-B: and a birth's seat
+  for (const k of ['classicload', 'class', 'test', 'realm', 'realmnew', 'spawn', 'legacyborn', 'region', 'loc', 'seat']) p.delete(k);   // BAY-LEFT-B: and a birth's seat
   p.set('world', '1');
   p.set('classic', '1');
   p.set('load', '1');

@@ -29,7 +29,8 @@ Overworld's crossings. The player meets it at the shipyard, the helm and the Fle
   the cargo box as loot target. Ships are sold at the shipyard (`Shipyards.md`), and deeds live in the Fleet's book
   (`Holdings.md`). Every hull can be packed.
 - **The position reading** (`src/systems/comeSailAway/comeSailAwayMap.js`). The mod's map over the travel map at midday
-  and midnight in clear weather, with markers; past the Bay the cross stands at the player's pixel on the continent.
+  and midnight in clear weather, with markers. Past the Bay the cross stands at the player's pixel on a sheet of the lore
+  land, a texel a map square in the travel map's own colours (`tamrielSheetPicture`).
 - **Cabins.** The Small Ship takes the small bank ship's interior, the Large Galley and the Carrack the large one's,
   through the interior builder (`src/scenes/sailingCabin.js`); the open hulls have none.
 - **Sailing together** (`src/scenes/comeSailAway/comeSailAwayPeers.js`, `comeSailAwayAboard.js`). Online another

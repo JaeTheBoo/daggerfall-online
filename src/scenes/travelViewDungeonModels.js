@@ -31,7 +31,7 @@ export function createTravelViewDungeonModels(host) {
     if (host.tvDngModels.list.some((g) => g.spawn && !g.loc?.superTier && tvSpawnGone(g.px, g.py))) host.tvDngModels.at = null;   // AUDIT OW4 D2's law: a spawn whose time ran out goes
     if (host.tvDngModels.at && host.tvDngModels.at.x === at.x && host.tvDngModels.at.y === at.y && host.tvDngModels.dg === dg && host.tvDngModels.n === n) return host.tvDngModels.list;
     const near = nearDungeons({ at, dungeons: tvDungeonRowsAt(at), locAt: tvDungeonAt, isFound: (x, y) => !!tvPlaceSummary(x, y),
-      spawns: [...spawnedPixels(locationIndex), ...tvFiledSpawns(at)], spawnKnown: (s) => !!s.loc?.superTier || tvSpawnKnown(s), spawnFound: tvSpawnFound,
+      spawns: [...spawnedPixels(locationIndex), ...tvFiledSpawns(at)].filter((s) => !!s.loc?.superTier || tvSpawnKnown(s)), spawnReach: Infinity, spawnFound: tvSpawnFound,
       spawnGone: (s) => !s.loc?.superTier && tvSpawnGone(s.x, s.y), max: Infinity });
     const list = dungeonModelSet(near).map((g) => ({ key: g.key, px: g.x, py: g.y, loc: g.loc, spawn: g.spawn }));
     host.tvDngModels = { at, dg, n, list };

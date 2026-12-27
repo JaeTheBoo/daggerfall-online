@@ -213,7 +213,7 @@ const fmt = (/** @type {number} */ n) => Math.round(n).toLocaleString('en-US');
 /**
  * What one side of a settled trade gave (realmTradeLaw.js settleRealmTrade keeps what each side RECEIVED, so a side gave
  * what the other got): its gold, its goods at their worth (a letter of credit or coins at what they hold, a piece at the
- * item law's worth - judge.js wealthOf's measure), how many pieces, and the first few names.
+ * item law's worth, a stolen one's whole), how many pieces, and the first few names.
  * @param {any} got the other side's receipt
  */
 export function tradeSideOf(got) {

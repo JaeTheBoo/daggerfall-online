@@ -37,8 +37,8 @@ lies at her berth - Activate to book passage."
   in all, gives the quay up and she makes a landfall instead.
 - **The end.** Stepping off her ends the passage: off her hull's reach by `PASSAGE_LEAVE_M` (20 m) for
   `PASSAGE_OFF_S` (1.5 s). Her hold comes into the pack, her record is forgotten and she stands out to sea.
-- **The writ.** A province start's commission is the crown's writ of passage to Daggerfall: while its quest runs with
-  the seal broken, the city of Daggerfall is listed "by writ" at no fare (`src/scenes/startsHost.js` `writ`). From a
+- **The writ.** The commission in hand is the crown's writ of passage to Daggerfall: while its quest runs with the
+  seal broken, the city of Daggerfall is listed "by writ" at no fare (`src/scenes/startsHost.js` `writ`). From a
   port past the Bay the voyage is planned by the sea lanes.
 - **Pace.** The journey's leads are sized by the traveller's own pace, the boat's way where it is more
   (`travellerPace`), so a fast hull does not outrun the streamed pixels.

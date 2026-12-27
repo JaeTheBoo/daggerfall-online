@@ -17,13 +17,14 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
-import { trollSaveData, restoreTrollSaveData, _resetDexTroll, TROLL_CORPSE } from '../../../src/systems/enemyExpansion/dexTroll.js';
+import { trollSaveData, restoreTrollSaveData, _resetDexTroll } from '../../../src/systems/enemyExpansion/dexTroll.js';
+import { TROLL_CORPSE } from '../../../src/systems/enemyExpansion/trollBody.js';
 import { createCorpsePrefabs, mintCorpseMarker, corpseTextureOf, tickCorpseMarkers, _resetCorpsePrefabs } from '../../../src/scenes/corpseMarker.js';
 import { createDungeonCorpsePrefabs, createStreetCorpsePrefabs } from '../../../src/scenes/corpsePrefabHost.js';
 import { installEnemyExpansion, _resetEnemyExpansion } from '../../../src/systems/enemyExpansion/dexInstall.js';
 import { validSharedFoe } from '../../../src/net/wire.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
-import { eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch } from '../../../src/systems/eliteFoes.js';
+import { eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch } from '../../../src/systems/eliteFoes.js';
 import { GENERAL_FPS } from '../../../src/render/flatAnimation.js';
 import { _resetModSettings } from '../../../src/systems/modSettings.js';
 import { clearCustomEnemies } from '../../../src/characters/enemy/customEnemies.js';
@@ -79,7 +80,7 @@ function dungeon({ foes, stand = async (t, p) => ({ mobileType: t, feet: p }) })
     foes, _layoutFoes: foes.length, _authority: true, _ctxDead: false, _locationKey: 'dungeon:7',
     _wallNow: () => null, roomBodyBorn: () => {}, floorLanding: (c, p) => p, collider: null,
     getTexture: async () => tex, uploadRecord: () => {}, uploadRecordFrame: () => {},
-    billboardSize: () => ({ w: 1.5, h: 0.6 }), eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch,
+    billboardSize: () => ({ w: 1.5, h: 0.6 }), eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch,
     armFlatAnim: () => {}, flatAnims: { remove: (b) => log.unclocked.push(b) },
     _npcLane: null, foeId: () => 0, billboardBatches: [], ENEMY_BASICS, corpseTextureOf,
     _lootSeen: new Set(), _lootAt: new Map(), forgetRoomContainer: () => {}, renownFoeRevived: () => {},

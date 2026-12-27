@@ -51,6 +51,7 @@ import {
   TOWN_AUDIT_CAPITAL_LANE, // BAY-LEFT-SEA: the audit's pages and its order's lane
 } from '../../src/net/townEconLaw.js';
 import { seatRegionOk } from '../../src/net/townSeatLaw.js'; // WW7-5: a town's region any of the world's
+import { witnessLandOk } from '../../src/net/landWitnessLaw.js';
 
 /**
  * ONE ACT AT A TOWN, as statements of a batch: the account's mark under its cap, and the town's day behind it - the
@@ -135,20 +136,21 @@ export const townsOpen = (env) =>
     .toLowerCase() !== 'off';
 
 /**
- * A TOWN WITNESSED: `{ town: { map, px, py, region, location }, receipt }` - the town the caller's client stands in, and
+ * A TOWN WITNESSED: `{ town: { map, px, py, region, location }, receipt, land }` - the town the caller's client stands in,
  * AUDIT TOWN-ECON 2 SVC-1 the relay's signed Watch tick that stood this account at its pixel (proof of presence: a report
- * is a walk, never a list typed in). Answers `{ ok, counted, confirmed }` (`why` when not counted: 'young', an account
- * under a week registered; 'known', a town already confirmed; 'struck', a map id a developer struck; 'taken', a pixel or
- * a place another town holds - its reports let go, so the key's rows stay a handful) or `{ error }`:
- * 'towns-need-account' (a guest), 'bad-town', 'towns-rate', 'town-unwalked' (no tick of this account's at the town's
- * pixel), 'no-gate-key'.
+ * is a walk, never a list typed in), and the land it stands on. Answers `{ ok, counted, confirmed }` (`why` when not
+ * counted: 'land', a town past the Bay seen on an older land; 'young', an account under a week registered; 'known', a
+ * town already confirmed; 'struck', a map id a developer struck; 'taken', a pixel or a place another town holds - its
+ * reports let go, so the key's rows stay a handful) or `{ error }`: 'towns-need-account' (a guest), 'bad-town',
+ * 'towns-rate', 'town-unwalked' (no tick of this account's at the town's pixel), 'no-gate-key'.
  * @param {{ db: any, nowS: number, subtle?: any }} ctx @param {any} player @param {any} _env @param {any} body
  * @param {any} publicKey the gate's public key (signing.js gatePublicKey)
  */
-export async function witnessTown({ db, nowS, subtle }, player, _env, { town, receipt } = {}, publicKey = null) {
+export async function witnessTown({ db, nowS, subtle }, player, _env, { town, receipt, land } = {}, publicKey = null) {
   if (accountKind(player) !== 'linked') return { error: 'towns-need-account' };
   const t = townReportOf(town);
   if (!t) return { error: 'bad-town' };
+  if (!witnessLandOk(t.region, land)) return { ok: true, counted: false, why: 'land' };
   if (!publicKey) return { error: 'no-gate-key' };
   if (await overRate({ db, nowS }, `town-witness:${player.id}`, TOWN_WITNESS_HOUR, 3600))
     return { error: 'towns-rate' };

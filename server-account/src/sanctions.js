@@ -84,6 +84,15 @@ export async function strikesOf(db, target, nowS) {
   return Number(r?.n ?? 0);
 }
 
+/** SQL for the strikes standing against the account `account` names, as strikesOf counts them, for a list that reads
+ *  many accounts at once. `since` is the SQL of the window's start, STRIKE_WINDOW_S ago. */
+export const strikesStandingSql = (/** @type {string} */ account, /** @type {string} */ since) =>
+  `(SELECT COUNT(*) FROM mod_actions a WHERE a.target = ${account} AND a.kind IN ('mute', 'ban') AND a.at > ${since} AND a.void_at IS NULL)`;
+
+/** What the next strike on an account with `strikes` standing is: a mute's minutes, or 'ban' past the ladder. */
+export const nextStrikeOf = (/** @type {number} */ strikes) =>
+  strikes >= LADDER_BAN_AT ? 'ban' : ladderMinutes(strikes);
+
 /**
  * FIND THE ACCOUNT a moderator names - by its id, or by a name: a handle (unique, any case), else a guest's generated
  * name when exactly one guest wears it. Two guests of one name is a refusal, never a guess (MOD1: banning the wrong
@@ -288,7 +297,7 @@ export async function strikesLook({ db, nowS }, actor, env, { target, name, row:
     target: row.id,
     name: displayName(row),
     strikes,
-    next: strikes >= LADDER_BAN_AT ? 'ban' : ladderMinutes(strikes),
+    next: nextStrikeOf(strikes),
     mutedUntil: isMuted(row, nowS) ? row.muted_until : 0,
     bannedUntil: isBanned(row, nowS) ? row.banned_until : 0,
     banReason: isBanned(row, nowS) ? (row.ban_reason ?? null) : null,

@@ -141,7 +141,7 @@ test('AUDIT SETS L3: A GUARD\'S BLOW THE ARREST FLOW HOLDS BACK is heard when it
   at(0);
   setStruck(RAT, e, 5);
   const held = heldPlayerBlow();
-  assert.deepEqual(held, { attacker: RAT }, 'the struck tail\'s mark, kept');
+  assert.deepEqual(held, { attacker: RAT, armourTimes: 1 }, 'the struck tail\'s mark, kept');
   at(3);   // the surrender box, answered "fight on"
   remarkPlayerBlow(held);
   hurtPlayer(e, 5);

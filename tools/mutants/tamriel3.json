@@ -1,122 +1,5 @@
 [
   {
-    "name": "TAMRIEL3-a-piece-never-touches-the-edge",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;",
-    "new": "if (false) edge = true;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-piece-walk-forgets-south",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "const n4 = (i, w, h) => { const x = i % w, y = (i / w) | 0; return [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]; };",
-    "new": "const n4 = (i, w, h) => { const x = i % w, y = (i / w) | 0; return [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, -1]; };",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-coastline-is-no-barrier",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "for (let i = 0; i < coast.length; i++) if (blue[picture.data[i]]) coast[i] = 1;",
-    "new": "for (let i = 0; i < coast.length; i++) if (false) coast[i] = 1;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-border-blob-is-land",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "const kept = (inland.length ? inland : ps).filter((p) => p.cells.length >= SPECK_PX);",
-    "new": "const kept = ps.filter((p) => p.cells.length >= SPECK_PX);",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-a-province-painted-to-the-border-vanishes",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "const kept = (inland.length ? inland : ps).filter((p) => p.cells.length >= SPECK_PX);",
-    "new": "const kept = inland.filter((p) => p.cells.length >= SPECK_PX);",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-a-speck-is-an-island",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "const kept = (inland.length ? inland : ps).filter((p) => p.cells.length >= SPECK_PX);",
-    "new": "const kept = (inland.length ? inland : ps).filter((p) => p.cells.length > SPECK_PX);",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-no-imperial-remainder",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if (rem) for (let i = 0; i < rem.length; i++) if (rem[i] && !land[i]) { land[i] = 1; province[i] = IMPERIAL_ID; }",
-    "new": "if (false) for (let i = 0; i < rem.length; i++) if (rem[i] && !land[i]) { land[i] = 1; province[i] = IMPERIAL_ID; }",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-two-files-need-not-share-a-grid",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if (!picker?.data?.length || !picture?.data?.length || picker.data.length !== picture.data.length) return null;",
-    "new": "if (!picker?.data?.length || !picture?.data?.length) return null;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-barrier-is-not-grown",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "for (let i = 0; i < n; i++) if (seed[i]) for (const k of n4(i, w, h)) if (k >= 0) barrier[k] = 1;",
-    "new": "for (let i = 0; i < n; i++) if (seed[i]) for (const k of n4(i, w, h)) if (k >= 0 && false) barrier[k] = 1;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-flood-never-starts",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if ((x === 0 || y === 0 || x === w - 1 || y === h - 1) && !barrier[i]) { outside[i] = 1; stack.push(i); }",
-    "new": "if (false) { outside[i] = 1; stack.push(i); }",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-coastline-is-land",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "for (let i = 0; i < n; i++) cand[i] = !claimed[i] && !outside[i] && !coast[i] ? 1 : 0;",
-    "new": "for (let i = 0; i < n; i++) cand[i] = !claimed[i] && !outside[i] ? 1 : 0;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-remainder-is-the-smallest",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if (best && p.cells.length <= best.cells.length) continue;",
-    "new": "if (best && p.cells.length >= best.cells.length) continue;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-remainder-need-not-touch-a-province",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "if (!p.cells.some((i) => n4(i, w, h).some((k) => k >= 0 && claimed[k]))) continue;",
-    "new": "if (false) continue;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
     "name": "TAMRIEL3-the-distance-field-is-the-chamfer-unscaled",
     "file": "src/world/tamriel/tamrielLand.js",
     "old": "for (let i = 0; i < d.length; i++) d[i] = d[i] >= BIG ? 0 : d[i] / 3;",
@@ -177,42 +60,6 @@
     "file": "src/world/tamriel/tamrielLand.js",
     "old": "const fx = cx - x0, fy = cy - y0;",
     "new": "const fx = 0, fy = 0;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-fit-samples-one-corner-a-cell",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "mask[j * cols + i] = n >= 2 ? 1 : 0;",
-    "new": "mask[j * cols + i] = n >= 4 ? 1 : 0;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-fit-wins-on-count",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "        const value = seam / edge + (FIT_AREA_WEIGHT * score) / (cols * rows);",
-    "new": "        const value = seam / edge + FIT_AREA_WEIGHT * score;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-fit-scores-a-candidate-off-the-picture",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "if (ox < 1 || ox + cols + 1 > w) continue;",
-    "new": "if (ox < 1) continue;",
-    "tests": [
-      "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "TAMRIEL3-the-fit-forgets-the-scale",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "  for (let q = 0; q < ppus.length; q++) {",
-    "new": "  for (let q = 0; q < 1; q++) {",
     "tests": [
       "test/world/tamriel3.test.js"
     ]
@@ -356,8 +203,8 @@
   {
     "name": "TAMRIEL3-the-client-posts-the-host-arrays",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "const t = trace ? { w: trace.w, h: trace.h, land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null } : null;",
-    "new": "const t = trace ? { w: trace.w, h: trace.h, land: trace.land, province: trace.province, relief: trace.relief ? trace.relief.slice() : null } : null;",
+    "old": "land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null,",
+    "new": "land: trace.land, province: trace.province, relief: trace.relief ? trace.relief.slice() : null,",
     "tests": [
       "test/world/tamriel3.test.js"
     ],
@@ -377,6 +224,15 @@
     "file": "src/scenes/shared.js",
     "old": "return pageParam('tamrieltrace', search) !== 'off' || isOnlinePage(search);",
     "new": "return true;",
+    "tests": [
+      "test/world/tamriel3.test.js"
+    ]
+  },
+  {
+    "name": "TAMRIEL3-the-cells-unread",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "  if (trace.labels && trace.cellsPerUnit) {",
+    "new": "  if (false) {",
     "tests": [
       "test/world/tamriel3.test.js"
     ]

@@ -138,8 +138,8 @@ test('STOREFRONT the kill\'s place: a pool\'s foe its feet, its height, its widt
   assert.equal(killFxOf({ ...f, batch: { ...f.batch, castOnly: true } }).batch, null);
   assert.equal(killFxOf({ ...f, batch: { ...f.batch, conceal: { mode: 2 } } }).batch, null);
   assert.equal(killFxOf({ ai: {} }), null);
-  assert.match(rd('src/scenes/exteriorFoes.js'), /reportPlayerKill\(f\.entity, \{ kind, fx: killFxOf\(f\) \}\)/);
-  assert.match(rd('src/scenes/exteriorFoes.js'), /reportPlayerKill\(f\.entity, \{ kind: 'remote', fx: killFxOf\(f\) \}\)/);
+  assert.match(rd('src/scenes/exteriorFoes.js'), /foeFelled\(f, fromPlayer && !peer \? \{ kind, fx: killFxOf\(f\) \} : null, /);
+  assert.match(rd('src/scenes/exteriorFoes.js'), /foeSlainByMe\(f, \{ kind: 'remote', fx: killFxOf\(f\) \}, /);
   assert.match(rd('src/scenes/dungeonContext.js'), /fx: killFxOf\(foe\)/);
   assert.match(rd('src/scenes/cityGuards.js'), /\{ kind: 'melee', fx: killFxOf\(g\) \}/);
   const m = rd('src/scenes/hostMagic.js');

@@ -13,7 +13,7 @@
 // (`?tamrieltrace=off`, or the few hundred milliseconds before the trace lands) none do, and the ink draws TAMRIEL1's
 // cities as it always did.
 // ═══════════════════════════════════════════════════════════════════
-import { tamrielTrace, tamrielLandVersion, landLaw, landLabelAt, PROVINCE_OF_ID, pictureLakes } from './tamriel/tamrielLand.js';   // SMOOTH-LAND: the land's one law
+import { tamrielTrace, tamrielLandVersion, landLaw, landLabelAt, PROVINCE_OF_ID, pictureLakes, harbourWaterAt } from './tamriel/tamrielLand.js';   // SMOOTH-LAND: the land's one law
 import { pictureToBay, bayToPicture, inBay, tamrielFit } from './tamriel/tamrielFrame.js';
 import { makeTamrielPlaces } from './tamrielPlaces.js';   // TESA12: the port's own places
 import { capitalPin, capitalOnPixel } from './tamrielCapitals.js';   // TESA10: a capital's place stands on the capital; TESA11: and no other on any of its pixels
@@ -42,6 +42,12 @@ const RING8 = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], 
 export function pictureSea(trace, x, y) {
   const [px, py] = bayToPicture(x + 0.5, y + 0.5);
   return landLabelAt(landLaw(trace), px, py) === 0;
+}
+/** A Bay pixel of the picture's sea a ship reaches (world/tamriel/tamrielLand.js harbourWaterAt): never a pond in the land
+ *  or an inlet whose mouth no hull passes. A port stands beside it. */
+export function harbourSea(trace, x, y) {
+  const [px, py] = bayToPicture(x + 0.5, y + 0.5);
+  return landLabelAt(landLaw(trace), px, py) === 0 && harbourWaterAt(trace, px, py);
 }
 /** SMOOTH-LAND: a province's land under the smooth law, a predicate over picture points - where a place STANDS (a Bay
  *  pixel's centre on it); its point on the picture is the model's (world/tamrielPlaces.js provinceLand, the picture's
@@ -147,18 +153,13 @@ export function standArenaPixels(model, trace, pinned = null, reserved = null, d
   const stood = [], unstood = [], byPixel = new Map(), lands = new Map();
   // COAST-PORT (FIELD BUGS 2026-10-28b): a place the open sea bears on is a port, whatever the lore says - Farrun, Tear and
   // four more stood a pixel off the sea with no harbour. The open sea is the picture's, its lakes left out.
-  const lakes = pictureLakes(trace);
-  const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => {
-    if (inBay(bx, by) || !pictureSea(trace, bx, by)) return false;
-    const [qx, qy] = bayToPicture(bx + 0.5, by + 0.5), ix = Math.floor(qx), iy = Math.floor(qy);
-    return !(ix >= 0 && iy >= 0 && ix < trace.w && iy < trace.h && lakes[iy * trace.w + ix] === 1);
-  };
+  const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && harbourSea(trace, bx, by);
   const pins = new Map();
   for (const p of pinned ? model.places : []) {
     const at = p.name ? pinned(p) : null;
     if (!at || inBay(at.px, at.py) || byPixel.has(`${at.px},${at.py}`)) continue;
     // TESA10b: a port pinned beside the sea is a port still (Solitude's docks)
-    const port = !!p.port && RING8.some(([dx, dy]) => !inBay(at.px + dx, at.py + dy) && pictureSea(trace, at.px + dx, at.py + dy));
+    const port = !!p.port && RING8.some(([dx, dy]) => !inBay(at.px + dx, at.py + dy) && harbourSea(trace, at.px + dx, at.py + dy));
     const { port: _lore, ...rest } = p;   // TESA12: the model's `port` is the lore's word - a port is one beside the sea
     const placed = { ...rest, bx: at.px, by: at.py, pinned: true, ...(port ? { port: true } : {}) };
     pins.set(p, placed);
@@ -176,7 +177,7 @@ export function standArenaPixels(model, trace, pinned = null, reserved = null, d
     let shores = port ? lands.get(`${p.province}:shore`) : null;
     if (port && !shores) lands.set(`${p.province}:shore`, shores = coastCells(trace, own));
     // a shore pixel's picture pixel is a coast cell (its province's land beside the sea) - asked first, it spares the rest
-    const shore = (bx, by) => { const [qx, qy] = bayToPicture(bx + 0.5, by + 0.5); return shores.has(qx, qy) && free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && pictureSea(trace, bx + dx, by + dy)); };
+    const shore = (bx, by) => { const [qx, qy] = bayToPicture(bx + 0.5, by + 0.5); return shores.has(qx, qy) && free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && harbourSea(trace, bx + dx, by + dy)); };
     const onShore = port ? nearestShore(x, y, shore, dry, shores.ringFrom(Math.floor(x), Math.floor(y))) : null;   // AUDIT TESA II P8: above the beach where its shore allows
     const at = onShore ?? nearestPixel(x, y, PIXEL_REACH, free);
     if (!at) { unstood.push(p); continue; }

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "CENTREDTIERS-the-province-without-its-centre",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "  return buildWildMask({ width, height, ox, oy, cell, pixelIn: answer, centre: tiersCentre() });",
+    "new": "  return buildWildMask({ width, height, ox, oy, cell, pixelIn: answer });",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "Cyrodiil's tiers lie round the Imperial City, not by depth alone."
+  },
+  {
+    "name": "CENTREDTIERS-even-shares",
+    "file": "src/systems/wild/wildMask.js",
+    "old": "export const CENTRED_RING_SHARES = Object.freeze([7, 5, 3, 1]);",
+    "new": "export const CENTRED_RING_SHARES = Object.freeze([4, 4, 4, 4]);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "Each tier holds the share an equal-width ring holds on a round ground."
+  },
+  {
+    "name": "CENTREDTIERS-the-depth-alone",
+    "file": "src/systems/wild/wildMask.js",
+    "old": "      wayOut[i] = fromCentre / (fromCentre + d);",
+    "new": "      wayOut[i] = 1 / d;",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "A cell's way out weighs its distance from the centre, not its depth alone."
+  },
+  {
+    "name": "CENTREDTIERS-the-centre-unweighed",
+    "file": "src/systems/wild/wildMask.js",
+    "old": "        fromCentre = 3 * Math.sqrt(dx * dx + dy * dy);",
+    "new": "        fromCentre = 3 * Math.sqrt(dx * dx);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "The distance from the centre runs both ways."
+  },
+  {
+    "name": "CENTREDTIERS-the-heart-at-the-edge",
+    "file": "src/systems/wild/wildMask.js",
+    "old": "  cells.sort((a, b) => wayOut[a] - wayOut[b] || a - b);",
+    "new": "  cells.sort((a, b) => wayOut[b] - wayOut[a] || a - b);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "The cells nearest the centre are the Heart."
+  },
+  {
+    "name": "CENTREDTIERS-the-rings-unread",
+    "file": "src/systems/wild/wildMask.js",
+    "old": "export const ringOfIndex = (mask, i) => (mask?.rings ? mask.rings[i] : ringOfDepth(mask, mask?.depth?.[i] ?? 0));",
+    "new": "export const ringOfIndex = (mask, i) => ringOfDepth(mask, mask?.depth?.[i] ?? 0);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "A mask with centred rings answers them."
+  },
+  {
+    "name": "CENTREDTIERS-the-halls-by-depth",
+    "file": "src/systems/wild/wildDungeons.js",
+    "old": "const ringOf = ringOfIndex;",
+    "new": "const ringOf = (mask, i) => (mask.depth?.[i] ? Math.max(1, Math.min(4, Math.ceil((mask.depth[i] / mask.maxDepth) * 4))) : 0);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "A hall stands in its tier by the mask's own ring law."
+  }
+]

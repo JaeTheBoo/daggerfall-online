@@ -190,8 +190,10 @@ test('AUDIT 58: the loot level split - C1/C2/P1/P2 scale, C3/M1/M2 are FLAT', ()
   const count = (items, group) => items.filter((i) => i.group === group).length;
   assert.equal(count(k5, 'CreatureIngredients1'), 1, 'C1 scales: 3 * 5 = 15 > 9');
   assert.equal(count(k5, 'CreatureIngredients2'), 1, 'C2 scales');
-  assert.equal(count(k5, 'PlantIngredients1'), 1, 'P1 scales');
-  assert.equal(count(k5, 'PlantIngredients2'), 1, 'P2 scales');
+  // P2's pick at this roll is a plant of both groups, which the game keeps as the northern group's
+  // (itemTemplatesData.js plantItemGroup), so the two plant cells are counted together: one plant from each
+  const plants = count(k5, 'PlantIngredients1') + count(k5, 'PlantIngredients2');
+  assert.equal(plants, 2, 'P1 and P2 scale: a plant from each');
   assert.equal(count(k5, 'CreatureIngredients3'), 0, 'C3 is FLAT: still 3, and 9 misses');
   assert.equal(count(k5, 'MiscellaneousIngredients1'), 0, 'M1 is FLAT');
   assert.equal(count(k5, 'MiscellaneousIngredients2'), 0, 'M2 is FLAT');

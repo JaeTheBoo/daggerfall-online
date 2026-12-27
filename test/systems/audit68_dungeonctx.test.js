@@ -3,6 +3,7 @@
 // takes no blow, the exhaustion guard is the box, a rebuilt record takes its body with it, a Destroy()ed foe is no
 // container, a load and the teardown end this context's own flights, a magic round is nobody's blow unless its tick
 // says so, the rest decays the alert on the session's minute, and a bow shot's hit frame skips no draw.
+import { landHarmAs } from '../../src/systems/harmCause.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,8 +20,9 @@ import { PLAYER_TARGET, resetAllyTeamOnPlayerAttack, isLocalPlayerTarget } from 
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { RAY_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { CORPSE_ACTIVATION_DISTANCE } from '../../src/scenes/hostCombat.js';
-import { renownFoeStruck, renownFoeDied } from '../../src/net/renownTracker.js';   // RENOWN1: the kill door's stamps, in the harness's scope
-import { reportPlayerKill, killFxOf } from '../../src/systems/playerKills.js';   // SET2: the kill door's third word, in the harness's scope; STOREFRONT: and where a kill falls
+import { renownFoeStruck } from '../../src/net/renownTracker.js';   // the kill door's stamp, in the harness's scope
+import { foeFelled } from '../../src/scenes/foeKill.js';   // and its word of the death
+import { killFxOf } from '../../src/systems/playerKills.js';   // SET2: the kill door's third word, in the harness's scope; STOREFRONT: and where a kill falls
 import { partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, PARTY_ME } from '../../src/systems/party/partyScale.js';
 import { stampWonWeapons } from '../../src/systems/loot/lootRarity.js';   // SIGIL1: the kill door's stamp, the real one (offline: nothing marked)
 import { rollCorpseKit } from '../../src/systems/foeLootCap.js';   // KIT-ROLL: the kill door's kit roll, the real one (no plain foe's stamp here: nothing rolled)
@@ -28,7 +30,8 @@ import { registerFoeDoor } from '../../src/systems/artifactEffects.js';   // AUD
 import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX } from '../../src/net/wire.js';   // AUDIT SET P-M3: the stream's door, and the record's bounds
 import { FOES_FULL_MS } from '../../src/net/online.js';   // AUDIT FINAL F7: the full frame the name must outlive
 import { sayEnemyDied, createCorpsePrefabs, corpseTextureOf } from '../../src/scenes/corpseMarker.js';   // LOOT7-CHECK DUNGEON-DIED: the kill door's notice, the real one
-import { eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch } from '../../src/systems/eliteFoes.js';   // ELITE FOES: the corpse chain's own imports, the real ones (no elite here: the size and batch as they were)
+import { eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, refusesInstantDeath } from '../../src/systems/eliteFoes.js';   // ELITE FOES: the corpse chain's own imports, the real ones (no elite here: the size and batch as they were)
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one - no wind-up here, no weakness: none)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here: no weakness)
@@ -86,7 +89,7 @@ const memberSrc = (name, mark = '') => {
 };
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : globalThis[k])),   // SOFTCAP2: the host's own import
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'standInDungeon' ? standInDungeon : globalThis[k])),   // SOFTCAP2: the host's own import
   set: (t, k, v) => { t[k] = v; return true; },
 });
 /** Run `body` (source text ending in a `return {...}`) with `state` as its free variables. */
@@ -110,17 +113,17 @@ function killHarness({ foes, foeDeps = null, getTexture = async () => ({ recordC
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     foes, foeDeps, ARENA_PUPPET_OWNER, blowClassOf, feudWeakBlow, _authority: true, _layoutFoes: foes.length, opts: {}, lastPlayerFeet: [0, 0, 0], _ecvT: 0, _ctxDead: false,
     playerEntity: { isPlayer: true, items: [], luck: 50 },
-    markFoeStruck: () => {}, markConcealedHit: () => {}, makeEnemiesHostile: () => {}, peerCandidate: () => null, renownFoeStruck, renownFoeDied, reportPlayerKill, killFxOf,   // RENOWN1: the kill door's two stamps, the real ones (no handler: nothing paid)
-    partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, PARTY_ME, registerFoeDoor, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame,   // BOSS-TRAITS: the door's two halves   // PSCALE1: the real weight - only my own blows land here, so every foe fights one and every blow lands whole
+    markFoeStruck: () => {}, markConcealedHit: () => {}, makeEnemiesHostile: () => {}, peerCandidate: () => null, renownFoeStruck, foeFelled, killFxOf,   // RENOWN1: the kill door's two stamps, the real ones (no handler: nothing paid)
+    partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, refusesInstantDeath, PARTY_ME, registerFoeDoor, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame,   // BOSS-TRAITS: the door's two halves   // PSCALE1: the real weight - only my own blows land here, so every foe fights one and every blow lands whole
     ownRides: () => false,   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
     damageShieldPool: (e, n) => n, attemptSoulTrap, peerSoulTrapOf, fillEmptyTrap, isAzurasStarEquipped: () => false,
     hudText: { add: (l) => log.hud.push(l) }, sayEnemyDied, SOUL_TRAP_TEXT: { trapSuccess: 'ok', trapFail: 'fail', trapNoneEmpty: 'none' },   // LOOT7-CHECK DUNGEON-DIED: the notice, onto the harness's line
-    setEnemyAlert, playRareDrop: () => { log.chimes++; }, raiseEnemyDeath: () => { log.deaths++; }, liveStat: () => 50, stampWonWeapons, rollCorpseKit,
+    setEnemyAlert, playRareDrop: () => { log.chimes++; }, raiseEnemyDeath: () => { log.deaths++; }, lootLuck: () => 50, liveStat: () => 50, stampWonWeapons, rollCorpseKit,
     isClassEnemyId, enemyEntityType, audio: {}, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     weaponKnockbackApplies: () => false, maxFatigue: () => 100, q2: (x) => x, q3: (x) => x,
     _wallNow: () => null, floorLanding: (c, p) => p, collider: null, getTexture,
     uploadRecord: () => {}, billboardSize: () => ({ w: 1, h: 1 }), armFlatAnim: () => {}, flatAnims: { remove: () => {} }, uploadRecordFrame: () => {},
-    eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch,   // ELITE FOES: spawnCorpseNow's
+    eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch,   // ELITE FOES: spawnCorpseNow's
     corpsePrefabs: createCorpsePrefabs({ runs: () => true, key: () => null }),   // DEX5: the real runner - no prefab registered here, so none attaches
     billboardBatches: [], corpses: [], _lootSeen: new Set(), _lootAt: new Map(),   // corpses: the base's second owner list (AUDIT 68 S19-corpses-array-dead retired it)
     renderer: {
@@ -196,6 +199,7 @@ function exhaustionHarness() {
     activeOverlay: null, _ctxDead: false, opts: {},   // opts: CSA-J's OnPlayerDeath door, none here
     markOutCold,   // AUDIT C&C N2: the collapse's hour marked a night on the ground for the needs (the real law)
     clampFatigue,   // AUDIT C&C N5: SetFatigue's clamp (the real law)
+    landHarmAs,   // the collapse's harm, by its cause (the real law)
   };
   state.advanceOwnMinutes = (n) => { state.classicMinutesRef.value += n; };   // TIME3: the collapse's hour is a counted raise of the same clock
   const i = D.indexOf('let _exhausted');
@@ -512,11 +516,11 @@ test('AUDIT SET P-M3: a joiner\'s killing blow, applied at the host, is named on
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
       foes, _layoutFoes: 2, _retyping: new Set(), _authority: false, validFoeRecord, ...TRAIT_DOORS, ...CALM_DOORS, opts: { selfId: () => self },
       appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
-      renownFoeDied: () => {}, reportPlayerKill: (e, info) => kills.push([self, e, info]), killFxOf, egFindStruck: async () => false,   // PIN MOVED (EG-E3): the joiner's door asks the dungeon's find beside the kill report (systems/eliteGates/egFind.js)
+      foeFelled: () => {}, corpsePrefabs: { rises: () => false }, foeSlainByMe: (f, info) => kills.push([self, f.entity, info]), killFxOf, egFindStruck: async () => false,   // PIN MOVED (EG-E3): the joiner's door asks the dungeon's find beside the kill report (systems/eliteGates/egFind.js)
       rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => {}, capFoeLoot: () => [],
       dropFoeCard: () => null,   // PIN MOVED (AUDIT CARDS-6 A3): the copy's own card, drawn at the copy door - not this seam
       sayEnemyDied, hudText: { add: () => {} },   // LOOT7-CHECK DUNGEON-DIED: the striker's notice (test/systems/loot7check.test.js reads its line)
-      liveStat: () => 50, playerEntity: { isPlayer: true, items: [] }, setFoeDead: (f, d) => { f.dead = d; }, retypeFoe: async () => false,
+      lootLuck: () => 50, liveStat: () => 50, playerEntity: { isPlayer: true, items: [] }, setFoeDead: (f, d) => { f.dead = d; }, retypeFoe: async () => false,
     };
     return { foes, ...mount(`${declSrc('REMOTE_KILL')} ${fnSrc('applyFoeRecord')} return { applyFoeRecord };`, state) };
   };

@@ -44,11 +44,12 @@ function clientCollections() {
     const { loadGameFiles, dungeonLevel } = await import(at('game-server/src/levels.js'));
     const files = loadGameFiles(process.env.ARENA2_PATH);
     const levels = JSON.parse(process.env.ROOMS).map((key) => dungeonLevel(files, key));
+    const { stoodAsPage } = await import(at('test/server/pageLayout.mjs'));
     const collect = (level) =>
-      collectDungeonEnemies(
+      stoodAsPage(collectDungeonEnemies(
         level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
         { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel: Number(process.env.LEVEL) },
-      ).filter((e) => ENEMY_BASICS[e.mobileType]?.maleTexture && ['monster', 'class'].includes(enemyEntityType(e.mobileType)));
+      ), level.location, Number(process.env.LEVEL)).filter((e) => ENEMY_BASICS[e.mobileType]?.maleTexture && ['monster', 'class'].includes(enemyEntityType(e.mobileType)));
     const dfu = levels.map((level) => collect(level).map((e) => e.mobileType));
     const loaded = installEnemyExpansion();
     const online = levels.map((level) => collect(level).map((e) => [e.mobileType, e.x, e.z]));
@@ -78,6 +79,18 @@ test('mods: each layout roster the server stands is the online client\'s collect
     const theirs = foes.foes.filter((f) => f.t >= 256);
     assert.ok(theirs.length > 0, `${key}: the expansion's own foes stand`);
     assert.ok(theirs.every((f) => isVendorArchive(f.gender === 'female' ? ENEMY_BASICS[f.t].femaleTexture : ENEMY_BASICS[f.t].maleTexture)), `${key}: drawn from the port's own art`);
+  }
+});
+
+/** Ruins of The Hold of Buckington as it is drawn online: a mine whose table is MUDEX's Animals. */
+const HOLD_ROOM = 'dungeon:m78650843.m';
+const HOLD_FOES = 46;
+
+test('mods: a dungeon stands as many foes at every level', { skip, timeout: 120_000 }, async () => {
+  for (const playerLevel of [1, 19, 20, 30]) {
+    const foes = new RoomFoes({ level: dungeonLevel(files, HOLD_ROOM) });
+    await foes.stand(playerLevel);
+    assert.equal(foes.foes.length, HOLD_FOES, `level ${playerLevel}`);
   }
 });
 

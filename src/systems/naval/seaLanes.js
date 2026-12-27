@@ -35,6 +35,9 @@ import { kernelLine } from '../../world/water/kernelSea.js'; // the ground the g
 /** How far from its town a port's roadstead may lie (map pixels), and how many ports a port runs packets to, within how
  *  far of it (map pixels between roadsteads: about 25 km). */
 export const ROADSTEAD_PX = 3;
+/** Past the Bay (`roomy`) a roadstead may lie a ring farther: the square law stands the lane water a pixel off the shore
+ *  the port law reads (net/fortLaw.js SEA_RING), so a nook of sea by a town can leave its nearest four pixels off. */
+export const ROADSTEAD_ROOMY_PX = ROADSTEAD_PX + 1;
 export const LANE_NEIGHBOURS = 2;
 export const LANE_MAX_PX = 30;
 /** A lane's way: no longer than this over the water (map pixels), its search no more than LANE_SEARCH pixels expanded,
@@ -48,8 +51,8 @@ export const LANE_STRAIGHT_STEPS = 4;
 export const LANE_CRUISE = 0.7;
 export const LANE_DWELL_S = 600;
 export const LANE_HEADWAY_S = 1800;
-/** the most packets a lane sails - its headway widened past it (the Imperial City's lanes to Skyrim
- *  run round the land, 4,800 km; the longest before ran 303). */
+/** the most packets a lane sails - its headway widened past it (Anvil's lane to the Imperial City
+ *  runs round the south of the land, 2,175 km). */
 export const LANE_PACKETS_MAX = 400;
 export const LANE_NAVY = 0.25;
 /** The level a packet's class is drawn at (navalShips.js classFor): the same for every player. */
@@ -250,7 +253,8 @@ export function straighten(pixels, waterNative, kernel = null) {
 /**
  * A port's roadstead: the nearest map pixel within ROADSTEAD_PX of its town that is open sea (`open(px, py)`), ring by
  * ring, the first found in a ring by its own order (deterministic) - or null: an inland "port", or a coast too shallow.
- * SEA-SQUARE: `roomy` (the lanes past the Bay) - of a ring's pixels the one with the most open sea about it first.
+ * SEA-SQUARE: `roomy` (the lanes past the Bay) - of a ring's pixels the one with the most open sea about it first, within
+ * ROADSTEAD_ROOMY_PX.
  */
 export function roadsteadOf(port, open, roomy = false) {
   const room = (/** @type {number} */ x, /** @type {number} */ y) => {
@@ -258,7 +262,8 @@ export function roadsteadOf(port, open, roomy = false) {
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((i || j) && open(x + i, y + j)) n++;
     return n;
   };
-  for (let r = 1; r <= ROADSTEAD_PX; r++) {
+  const reach = roomy ? ROADSTEAD_ROOMY_PX : ROADSTEAD_PX;
+  for (let r = 1; r <= reach; r++) {
     let best = null,
       bd = Infinity,
       br = -1;

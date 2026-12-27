@@ -108,7 +108,7 @@ test('SET3 registered at import, under one name, at every seam SET2 opened: the 
     ['registerPlayerDoorOpen', 'setDoorOpen'],   // AUDIT FINAL F10: the door takes the blow's mark as it opens
     ['registerPlayerKillListener', 'setKill'], ['registerSpellCostMod', 'setCastCost'], ['registerAbsorptionChance', 'setAbsorbChance'],
     ['registerMagicRoundHook', 'setRound'],
-  ]) assert.match(src, new RegExp(`\\n${seam}\\(SIGIL_SETS_POWER, ${fn}\\);`), `${seam} -> ${fn}`);
+  ]) assert.match(src, new RegExp(`\\n${seam}\\(SIGIL_SETS_POWER, ${fn}(?:, \\{ gear: true \\})?\\);`), `${seam} -> ${fn}`);
 });
 
 test('SET3 the 2-piece stat tiers: one fold over RF1\'s channels for MY entity with the set awake - Orc-Hide\'s armour on all seven parts and its Endurance, the Ravager\'s Strength and Critical Strike, Shadow\'s Grace\'s Stealth and Agility, Forbidden Lore\'s Intelligence and all six schools, the Burning Gate\'s fire resistance - at the set\'s own stage, read by the formulas\' accessors; nothing at one piece (mutants: a part left out; a school left out; the resistance on the wrong element; a stat on the wrong name)', () => {
@@ -379,7 +379,7 @@ test('SET3 x the damage door (AUDIT FINAL F10): the door takes a blow\'s mark AS
   // the hosts' two blows that the party's weighing can take to nothing say so (exteriorFoes.js, world.js's arrow arm)
   assert.match(read('src/scenes/exteriorFoes.js'), /else \{ playerBlowCameToNothing\(playerEntity\); audio\?\.play3d\?\.\(enemyMissSound\(wpn\)/);
   assert.match(read('src/scenes/world.js'), /\} else playerBlowCameToNothing\(playerEntity\);   \/\/ AUDIT FINAL F10/);
-  assert.match(read('src/characters/playerEntity.js'), /export function hurtPlayer\(entity, dmg, \{ bypassShield = false, spare = null \} = \{\}\) \{\n  tellDoorOpen\(entity\);/, 'the door opens first, before the veto');
+  assert.match(read('src/characters/playerEntity.js'), /export function hurtPlayer\(entity, dmg, \{ bypassShield = false, spare = null, cause = null \} = \{\}\) \{[^\n]*\n  tellDoorOpen\(entity\);/, 'the door opens first, before the veto');
 });
 
 test('SET3 Cleave behind a wall (AUDIT FINAL F11, the page\'s own word): the nearest foe the host\'s ray says a wall stands before - from the struck foe - is passed over for the next one clear of it, as the Nova asks the same ray; with no ray the nearest takes it (mutant: Cleave through a wall)', () => {

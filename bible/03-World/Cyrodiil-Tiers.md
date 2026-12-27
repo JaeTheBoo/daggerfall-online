@@ -1,16 +1,21 @@
 # Cyrodiil's Tiers
 
-Online, Cyrodiil is cut into four tiers by depth from the province's edge: the Borderlands, the Wilds, the Heartlands
-and the Heart. Foes grow stronger and loot richer toward the Heart. Each tier has elite halls that move every day and
+Online, Cyrodiil is cut into four tiers round the Imperial City: the Borderlands, the Wilds, the Heartlands and the
+Heart. Foes grow stronger and loot richer toward the Heart. Each tier has elite halls that move every day and
 two Greater Giants. A fast journey into a tier costs gold. No player may attack another on the tiers: the open PvP zone
 is the Eltheric Ocean's alone (`11-Multiplayer/Wild-Zone.md`). Offline, Cyrodiil is a province like the others.
 
 ## How it works
 
 **The mask** (`src/systems/wild/cyrodiilZone.js`, `src/systems/wild/wildMask.js`). Every map pixel the world's grid puts
-in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells. A cell's
-depth from the edge sets its tier: the outer quarter of the deepest depth is the Borderlands, the last quarter the
-Heart. The Imperial City stands in the Heart. The mask is built from the traced picture in the held map's idle job
+in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells.
+
+**The tiers** (`wildMask.js` `centredRings`). The tiers lie round the Imperial City (`cyrodiilZone.js` `tiersCentre`).
+A cell's way out is its distance from the city against its depth from the province's edge. The cells nearest the city
+on that measure are the Heart, a sixteenth of the province. The next three sixteenths are the Heartlands, the next five
+the Wilds and the last seven the Borderlands. These are the shares of four rings of equal width on a round ground
+(`CENTRED_RING_SHARES`). The Heart reaches farthest where the land is deepest, north of the city. A cell keeps its depth
+from the edge, which a Greater Giant's leash reads. The mask is built from the traced picture in the held map's idle job
 (`src/ui/tamrielInk.js` `tracedSteps`). Online there is no mask until the trace lands, so every client cuts the same
 tiers.
 
@@ -40,14 +45,22 @@ graveyard. A hall is an elite clone of a real dungeon on its own map id lane. It
 high ones. Each player stands in their own instance of a hall, and a party in its leader's, as at every dungeon
 (`11-Multiplayer/Instances.md`). Leaving a hall locks it for an hour (the hub's `wdun` lock), whichever room the
 player stood in. The province's other dungeons are sealed online.
-A capital's castle, an Abyss Dungeon, an Ocean Hole's abyss, a dungeon a running quest names and a province start's
-dungeon stay open. No
+A capital's castle, an Abyss Dungeon, an Ocean Hole's abyss and a dungeon a running quest names stay open. No
 spawned dungeon stands on the tiers, on the page or the game server.
+
+**A hall on the game server** (`src/world/zoneHallPlace.js`, `game-server/src/madeDungeons.js` `zoneHallAt`). The relay
+gives a hall's rooms to the game server, as it gives every dungeon the port makes (`11-Multiplayer/Server-Combat.md`).
+The server reads the hall's pixel from its map id and builds the clone the page builds, from the same template, place
+and salt. The day's picks read the page's places, so the server cannot know them. It builds a hall on any pixel where
+one may stand on the tiers, at that cell's tier (`wildHallRingAt`). It swaps the low foes as the page does, then puts the
+tier on each foe but an ally (`tierFoes.js` `hallTier`). The hall's loot and respawn run as a tier's. A chest's lock is
+the same on the page and the server on every visit.
 
 **The Greater Giants** (`src/systems/wild/wildGiants.js`). Two per tier wander by the relay's clock, the same for
 everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times the health
 and four times the blows of a giant of its tier. At half health it calls ten giants. It cannot leave the province and
 walks back when the player leaves (`src/scenes/giantLeash.js`). A death is the hub's: down for half an hour for all.
+It takes no instant death (`06-Systems/Systems-Arc.md`).
 
 The page names a Greater Giant's index in its ask (`gg`), and the server checks what it can. The path reads the page's
 places and its own countryside, so the server cannot walk it. It refuses a giant whose tier lies more than one tier
@@ -82,7 +95,9 @@ DFU's world stops at the Iliac Bay. Every rule here is the port's own.
 
 - `src/systems/wild/cyrodiilZone.js`, `cyrodiilTiers.js`, `wildMask.js`, `wildDungeons.js`, `wildGiants.js` - the law
 - `src/scenes/cyrodiilTiersHost.js`, `zoneHallsHost.js`, `giantLeash.js` - the scene's wiring
+- `src/world/zoneHallPlace.js` - a hall's place, the same on the page and the game server
 - `src/ui/wild/wildMapInk.js`, `src/ui/wild/wildZoneMap.js`, `src/ui/heldMap.js` - the maps
-- `game-server/src/tierFoes.js` - the server's tier and its Greater Giants
+- `game-server/src/tierFoes.js` - the server's tier, its halls' foes and its Greater Giants
+- `game-server/src/madeDungeons.js` `zoneHallAt` - the server's hall
 - `test/systems/wild/cyrodiiltiers.test.js`, `zonemasksteps.test.js`, `wildfree.test.js`
-- `test/server/gameserver_tierfoes.test.js`
+- `test/server/gameserver_tierfoes.test.js`, `gameserver_zonehalls.test.js`

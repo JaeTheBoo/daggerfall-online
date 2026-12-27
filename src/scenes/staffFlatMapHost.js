@@ -24,6 +24,40 @@ const MARGIN = 4;
 const RANK = Object.freeze({ high: 0, medium: 1, low: 2 });
 
 /**
+ * Walks each side of a region's box out a map pixel at a time: samples COARSE apart miss a cape or spit narrower than
+ * that. A side stops once COARSE lines in a row hold none of the land, and the walk goes round again while a side
+ * moved, so a spit that runs off at a slant is followed.
+ * @param {(x: number, y: number) => boolean} isOwn whether a map pixel is the region's
+ * @param {{ x0: number, y0: number, x1: number, y1: number }} box the land's extent so far, widened in place
+ * @param {{ x0: number, y0: number, x1: number, y1: number }} frame the bounds no side passes
+ */
+function walkBoxOut(isOwn, box, frame) {
+  const sides = /** @type {const} */ ([
+    ['y0', -1, true],
+    ['y1', 1, true],
+    ['x0', -1, false],
+    ['x1', 1, false],
+  ]);
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const [edge, dir, row] of sides) {
+      const from = row ? Math.max(frame.x0, box.x0 - COARSE) : Math.max(frame.y0, box.y0 - COARSE);
+      const to = row ? Math.min(frame.x1, box.x1 + COARSE) : Math.min(frame.y1, box.y1 + COARSE);
+      for (let at = box[edge] + dir, empty = 0; empty < COARSE && at * dir <= frame[edge] * dir; at += dir) {
+        let found = false;
+        for (let i = from; i <= to && !found; i++) found = row ? isOwn(i, at) : isOwn(at, i);
+        if (!found) empty++;
+        else {
+          box[edge] = at;
+          empty = 0;
+          moved = true;
+        }
+      }
+    }
+  }
+}
+
+/**
  * `map` the region map's link (net/staffMap.js createStaffMap), `politicAt(x, y)` the politic map's index at a map pixel
  * (128 + a region; under 128 the sea), `pixel()` the staff member's map pixel, `flagOf(sub)` the panel's most urgent flag
  * for an account, `words(flag)` a flag's words (staffTagWords), `choose(id, sub, name, at)` a dot's or a row's press.
@@ -51,32 +85,32 @@ export function createStaffFlatMapHost({
     if (kept && kept.fit === fit) return kept.box;
     const f = isProvinceRegion(r) ? tamrielFrameInBay() : { x0: 0, y0: 0, w: MAP_W, h: MAP_H };
     const coarse = isProvinceRegion(r),
-      step = coarse ? COARSE : 1,
-      grow = coarse ? MARGIN + COARSE : MARGIN; // AUDIT TAMRIEL-WIDE II A3: past the Bay, a sample's step past its last land, then the margin
-    const fx0 = Math.floor(f.x0),
-      fy0 = Math.floor(f.y0),
-      fx1 = Math.ceil(f.x0 + f.w) - 1,
-      fy1 = Math.ceil(f.y0 + f.h) - 1;
-    let x0 = Infinity,
-      y0 = Infinity,
-      x1 = -Infinity,
-      y1 = -Infinity;
-    for (let y = fy0; y <= fy1; y += step)
-      for (let x = fx0; x <= fx1; x += step) {
-        if (politicAt(x, y) - 128 !== r) continue;
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
+      step = coarse ? COARSE : 1;
+    const frame = {
+      x0: Math.floor(f.x0),
+      y0: Math.floor(f.y0),
+      x1: Math.ceil(f.x0 + f.w) - 1,
+      y1: Math.ceil(f.y0 + f.h) - 1,
+    };
+    const isOwn = (/** @type {number} */ x, /** @type {number} */ y) => politicAt(x, y) - 128 === r;
+    const land = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (let y = frame.y0; y <= frame.y1; y += step)
+      for (let x = frame.x0; x <= frame.x1; x += step) {
+        if (!isOwn(x, y)) continue;
+        land.x0 = Math.min(land.x0, x);
+        land.x1 = Math.max(land.x1, x);
+        land.y0 = Math.min(land.y0, y);
+        land.y1 = Math.max(land.y1, y);
       }
+    if (coarse && land.x0 <= land.x1) walkBoxOut(isOwn, land, frame);
     const box =
-      x1 < x0
+      land.x1 < land.x0
         ? null
         : {
-            x0: Math.max(fx0, x0 - grow),
-            y0: Math.max(fy0, y0 - grow),
-            x1: Math.min(fx1, x1 + grow),
-            y1: Math.min(fy1, y1 + grow),
+            x0: Math.max(frame.x0, land.x0 - MARGIN),
+            y0: Math.max(frame.y0, land.y0 - MARGIN),
+            x1: Math.min(frame.x1, land.x1 + MARGIN),
+            y1: Math.min(frame.y1, land.y1 + MARGIN),
           };
     boxes.set(r, { fit, box });
     return box;

@@ -1,6 +1,6 @@
-// WW5 (bible/03-World/World-Wide.md WW5): THE FREEWARE'S WORLD AS THE WORLD HOST MAKES IT, for the stars' and the Hollows'
+// THE WORLD AS THE WORLD HOST MAKES IT, for the stars' and the Hollows'
 // tests - the player's own ARENA2 (ARENA2_PATH; sh tools/fetch-data.sh), MAPS.BSA's rows, the Bay's gate scan (the
-// world host's gateScanner over the map files), TAMRIEL2's composed ground and politic (the trace and its shipped fit),
+// world host's gateScanner over the map files), the lore land's composed ground and politic (test/loreWorld.mjs),
 // and the world's registry with the Bay's places and TESA's (the capitals and Arena's places as the live list WW7-1
 // registers, the countryside and the lairs as its pixel providers, on the plateau's own ground), and the theatres' gate
 // scans over it (scenes/gate/gateLanes.js createTheatreGateScans, its `wet` the world host's). Made once a process.
@@ -15,10 +15,9 @@ let _world = null;
 export async function ww5World() {
   if (_world) return _world;
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const { setTamrielTrace, tamrielLandVersion } = await import('../../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit, inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
+  const { tamrielLandVersion } = await import('../../../src/world/tamriel/tamrielLand.js');
+  const { inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods, tamrielClimateAt } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -34,7 +33,6 @@ export async function ww5World() {
   const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
   const C = await import('../../../src/world/tamrielCountry.js');
   const D = await import('../../../src/world/tamrielDungeons.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
   const rows = [];
@@ -47,9 +45,8 @@ export async function ww5World() {
   const scanner = gateScanner(maps, { spawnSalt: WORLD_SALT, heightAt: (x, y) => woods.getHeightMapValue(x, y) });
   let bayScan = null;
   while (!(bayScan = scanner.step(() => true)));
-  // TAMRIEL2: the land past the Bay, at the shipped fit
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  // the land past the Bay: the lore land over the player's Bay, as the game boots it
+  await installLoreWorld();
   groundMaps(maps);
   const ground = groundWoods(woods);
   const climate = (x, y) => maps.getClimateIndex(x, y);

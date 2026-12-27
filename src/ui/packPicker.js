@@ -38,6 +38,7 @@ import { RARITIES, rarityAttr, lootRarityOn } from '../systems/loot/lootRarity.j
 import { pictureNode } from './menu/menuGlyphs.js';
 import { SLOT_BOX } from './iconFit.js';
 import { typedField } from './workSift.js';
+import { alchemyCard } from './alchemyCard.js';
 import { t } from '../systems/textManager.js';
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -369,7 +370,8 @@ function siftBar(
 
 /**
  * THE PIECE CHOSEN, LOOKED AT: its picture at the pack grid's size, its name in its tier's colour and its tile's line, then the
- * look's rows and its magic. `none` stands in its place while nothing is chosen.
+ * look's rows, its magic and its alchemy (a bottle's effects, read at the reader's Alchemy rank as the pack's card reads
+ * them). `none` stands in its place while nothing is chosen.
  * @param {PackEntry|null} e
  * @param {{ picture?: any, wake?: () => void, look?: ((item: any) => ({ rows: string[], magic: string[] }|null)) | null, none: string }} o
  */
@@ -393,5 +395,7 @@ export function packCardNode(e, o) {
     for (const m of look.magic) ul.append(el('li', null, m));
     card.append(ul);
   }
+  const alchemy = safe(() => alchemyCard(e.item));
+  if (alchemy) card.append(alchemy);
   return card;
 }

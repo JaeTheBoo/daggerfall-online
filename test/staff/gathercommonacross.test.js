@@ -1,7 +1,7 @@
 // @ts-check
 // The Gathering tab's Every climate panel (staff/app/gatherCommonAcrossModel.js): one common entry across every
 // climate's table of its kind - how the climates hold it, each that does with its weight and share, and its weight set,
-// scaled, its tier set, added where missing and taken out. Each answers a new edit the service would take, and never
+// scaled, a herb's rarity set, added where missing and taken out. Each answers a new edit the service would take, and never
 // changes the edit it was handed; a table keeps its only entry.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,8 +20,10 @@ import { asSaved } from '../regionalTables.mjs';
 const GOLD = 'metal:gold';
 const IRON = 'metal:iron';
 const PINE = 'log:pine';
-/** Root Bulb: a tier 2 herb on the Mountain, tier 1 in the Swamp. */
+/** Root Bulb: a Common herb on the Mountain and in the Swamp. */
 const ROOT_BULB = 'plant 13';
+/** Nightshade: a Rare herb of the Swamp, the woods and the haunted woods. */
+const NIGHTSHADE = 'plant 783';
 const VEIN_TABLES = 9;
 const TREE_TABLES = 7;
 
@@ -45,23 +47,27 @@ const editOf = (made) => {
   return made.draft;
 };
 
-test('one common entry across its kind: how many climates hold it of how many have a table of its kind, at which weights and tiers, in words', () => {
+test('one common entry across its kind: how many climates hold it of how many have a table of its kind, at which weights and rarities, in words', () => {
   const draft = commonEdit();
   assert.deepEqual(commonAcross(draft, 'vein', GOLD), { climates: 4, tables: VEIN_TABLES, weights: [{ value: '0.5', count: 4 }], tiers: [] });
   assert.equal(commonAcrossWords(commonAcross(draft, 'vein', GOLD)), 'In 4 of 9 climates, at weight x0.5 in 4.');
   assert.equal(commonAcrossWords(commonAcross(draft, 'vein', IRON)), 'In 9 of 9 climates, at weight x1 in 9.');
-  assert.equal(commonAcrossWords(commonAcross(draft, 'herb', ROOT_BULB)), 'In 2 of 9 climates, at weight x1 in 2. Tier 2 in 1, tier 1 in 1.', 'the Mountain first');
+  assert.equal(commonAcrossWords(commonAcross(draft, 'herb', NIGHTSHADE)), 'In 4 of 9 climates, at weight x1 in 4. Rare in 4.');
+  entryIn(draft, 'herb', CLIMATES.Swamp, ROOT_BULB).tier = 2;
+  assert.deepEqual(commonAcross(draft, 'herb', ROOT_BULB).tiers, [{ value: 1, count: 1 }, { value: 2, count: 1 }]);
+  assert.equal(commonAcrossWords(commonAcross(draft, 'herb', ROOT_BULB)), 'In 2 of 9 climates, at weight x1 in 2. Common in 1, Uncommon in 1.', 'the Mountain first');
   assert.equal(commonAcrossWords(commonAcross(draft, 'tree', 'log:ghostwood')), 'No climate holds it, of 7 climates with a table of its kind.');
   assert.deepEqual([0, 1, 12].map(climateCountWords), ['0 climates', '1 climate', '12 climates']);
 });
 
-test('each climate that holds an entry, as the edit stands: its name, and its weight, a herb\'s tier and its share there for its hint', () => {
+test('each climate that holds an entry, as the edit stands: its name, and its weight, a herb\'s rarity and its share there for its hint', () => {
   const draft = commonEdit();
   assert.deepEqual(commonHolders(draft, 'vein', GOLD).map((holder) => holder.name), ['Desert', 'Desert 2', 'Mountain', 'Rainforest']);
   // the Mountain's ores: Iron at tier 1's 40, Silver at tier 3's 15, Gold at half tier 4's 10
   assert.equal(commonHolders(draft, 'vein', GOLD)[2].hint, 'Weight x0.5. 8.3% of ores there.');
-  // the Mountain's herbs: two at tier 1's 40, Root Bulb alone at tier 2's 25
-  assert.equal(commonHolders(draft, 'herb', ROOT_BULB)[0].hint, 'Tier 2, weight x1. 38.5% of herbs there.');
+  // the Swamp's herbs: six Commons at 40 each, and Nightshade, Rare, at 8 - one draw over all of them
+  assert.equal(commonHolders(draft, 'herb', NIGHTSHADE)[0].hint, 'Rare, weight x1. 3.2% of herbs there.');
+  assert.equal(commonHolders(draft, 'herb', ROOT_BULB)[1].hint, 'Common, weight x1. 16.1% of herbs there.');
   entryIn(draft, 'vein', CLIMATES.Mountain, GOLD).weight = 'lots';
   assert.equal(commonHolders(draft, 'vein', GOLD)[2].hint, 'Weight xlots. No share: its weight is no number yet.');
 });
@@ -92,16 +98,17 @@ test("one entry's weight set or scaled in every climate that holds it: nothing e
   assert.deepEqual(commonAcrossScale(draft, 'vein', GOLD, '2'), { fault: 'A climate holds it at a weight that is no number. Fix that climate first.' });
 });
 
-test("a herb's tier set in every climate that holds it: one of the base tiers", () => {
+test("a herb's rarity set in every climate that holds it: Common to Fabled", () => {
   const draft = commonEdit();
   const moved = commonAcrossTier(draft, ROOT_BULB, 2);
   assert.equal(moved.count, 2);
   assert.deepEqual(holdersOf(editOf(moved), 'herb', ROOT_BULB).map((climate) => entryIn(editOf(moved), 'herb', climate, ROOT_BULB).tier), [2, 2]);
   assert.equal(savedTables(editOf(moved)).common.herb[CLIMATES.Swamp].find((/** @type {any} */ entry) => entry.herb === 13).tier, 2);
-  for (const tier of [0, 3, 1.5]) assert.deepEqual(commonAcrossTier(draft, ROOT_BULB, tier), { fault: 'A common herb grows at tier 1 to 2.' }, String(tier));
+  assert.ok(!('fault' in commonAcrossTier(draft, ROOT_BULB, 5)), 'Fabled');
+  for (const tier of [0, 6, 1.5]) assert.deepEqual(commonAcrossTier(draft, ROOT_BULB, tier), { fault: 'A herb\'s rarity is Common to Fabled.' }, String(tier));
 });
 
-test('an entry added where missing: every other climate with a table of its kind, at the weight given and a herb at its tier; the tables saved are ones the service takes', () => {
+test('an entry added where missing: every other climate with a table of its kind, at the weight given and a herb at its rarity; the tables saved are ones the service takes', () => {
   const draft = commonEdit();
   const choices = gatherChoices();
   const gold = /** @type {any} */ (commonChoices(choices, 'vein').find((choice) => choice.key === GOLD));
@@ -122,7 +129,7 @@ test('an entry added where missing: every other climate with a table of its kind
   const iron = /** @type {any} */ (commonChoices(choices, 'vein').find((choice) => choice.key === IRON));
   assert.equal(commonAcrossAdd(draft, iron, '1', 1).count, 0, 'every climate holds it already');
   assert.deepEqual(commonAcrossAdd(draft, gold, '0', 1), { fault: `The weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.` });
-  assert.deepEqual(commonAcrossAdd(draft, whiteRose, '1', 3), { fault: 'A common herb grows at tier 1 to 2.' });
+  assert.deepEqual(commonAcrossAdd(draft, whiteRose, '1', 6), { fault: 'A herb\'s rarity is Common to Fabled.' });
   assert.ok(!('fault' in commonAcrossAdd(draft, gold, '1', 3)), "a material's tier is its own");
 });
 

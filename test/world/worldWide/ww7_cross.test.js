@@ -19,7 +19,7 @@ import { createWayBook } from '../../../src/systems/livingWorld/ways.js';
 import { createBeyondWays, BEYOND_FAR_PX } from '../../../src/systems/livingWorld/beyondWays.js';
 import { visitorsOf, innGuestsOf, diversAt, divesIn, fallenIn, TRIP_REACH_PX, INN_REACH_PX, SEA_PACE_X, CALENDAR_MPM, CYCLE_DAYS } from '../../../src/systems/livingWorld/trips.js';
 import { hideoutsOf, HIDEOUT_OFF_PX } from '../../../src/systems/livingWorld/outlaws.js';
-import { bayMouths, baySeaward, crossLanes, crossLaneWay, pictureSeaMask, worldLaneWater, createWorldLanes, CROSS_BAY_PATH_PX, MOUTH_RUN_PX, CROSS_LANE_PATH_PX, BEYOND_LANE_PATH_PX, BEYOND_LANE_MAX_PX, LANE_NEAR_PX } from '../../../src/scenes/naval/worldLanes.js';
+import { bayMouths, baySeaward, crossLanes, crossLaneWay, mouthsReaching, pictureSeaMask, worldLaneWater, createWorldLanes, CROSS_BAY_PATH_PX, MOUTH_RUN_PX, CROSS_LANE_PATH_PX, BEYOND_LANE_PATH_PX, BEYOND_LANE_MAX_PX, LANE_NEAR_PX } from '../../../src/scenes/naval/worldLanes.js';
 import { createTownEconHost } from '../../../src/scenes/townEconHost.js';
 import { townProsperity, townKeyOf, townDayOf } from '../../../src/net/townEconLaw.js';
 import { beyondKey, joinLayer, setArenaRoads } from '../../../src/world/arenaRoads.js';
@@ -412,12 +412,12 @@ test('WW7-10 THE CROSSING LANES: each port past the Bay runs packets to its LANE
   const sea = baySeaward(s.bayOpen, mouths);
   const A = port(250300, 300, 250), A2 = port(240300, 300, 240), L = port(205611, 611, 205), B = port(400100, 100, 400), E = port(306009, 9, 306);
   const P1 = port(2000001, -50, 250), P2 = port(2000002, -900, 250), P3 = port(2000003, 150, -100);
-  const lanes = crossLanes([P3, P1, P2], [L, E, A, A2], s.open, s.bayOpen, sea);
+  const lanes = crossLanes([P3, P1, P2], [L, E, A, A2], s.open, s.bayOpen, { mouths, seaward: sea });
   assert.deepEqual(lanes.map((l) => l.key), ['250300-2000001', '240300-2000001', '240300-2000003', '250300-2000003'], 'the far ports in id order, each its two nearest seaward Bay ports, the nearer first');
   assert.ok(lanes.every((l) => l.cross && inBay(l.a.px, l.a.py) && !inBay(l.b.px, l.b.py)), 'the Bay\'s port a');
   assert.deepEqual(lanes[0].a.road, { x: 299, y: 250 });
   assert.ok(!lanes.some((l) => l.a.id === E.id), 'the lake by the edge, nearest of all to P1, sails nowhere');
-  assert.deepEqual(crossLanes([P1], [A, A2], s.open, s.bayOpen, sea, 349).map((l) => l.key), [], 'out of reach');
+  assert.deepEqual(crossLanes([P1], [A, A2], s.open, s.bayOpen, { mouths, seaward: sea }, 349).map((l) => l.key), [], 'out of reach');
   assert.equal(BEYOND_LANE_MAX_PX, 400);
   const way = crossLaneWay(lanes[0], { bayOpen: s.bayOpen, openNative: s.openNative, mouths });
   assert.ok(way, 'the Bay\'s water out to a mouth, the picture\'s sea on');
@@ -439,6 +439,46 @@ test('WW7-10 THE CROSSING LANES: each port past the Bay runs packets to its LANE
   assert.equal(CROSS_BAY_PATH_PX, 400);
   assert.equal(crossLaneWay(lanes[0], { bayOpen: s.bayOpen, openNative: s.openNative, mouths: mouths.filter((m) => m.at[1] === 0) }) === null, false, 'the north\'s mouths alone: within the bound');
   assert.equal(crossLaneWay({ a: { ...B, road: { x: 99, y: 400 } }, b: lanes[2].b }, { bayOpen: s.bayOpen, openNative: s.openNative, mouths: mouths.filter((m) => m.at[0] === 0 && m.at[1] < 10) }), null, 'the only mouth past its bound: none');
+});
+
+// The picture's sea west of the Bay alone, north of map row 60 and south of row 200 (two seas); the Bay's water west of
+// x 300 with a bar of land across it from its west edge, rows 60 to 65. `wall`: a wall on the picture west of the Bay,
+// rows 10 to 59, open at its north end.
+function seaPairWorld(wall = false) {
+  const w = 300, h = 200, land = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) land[y * w + x] = x >= 100 || (y >= 106 && y < 120) ? 1 : 0;
+  if (wall) for (let y = 101; y < 106; y++) land[y * w + 97] = 1;
+  setTamrielFit({ ox: 1000, oy: 1000, ppu: 10 });
+  setTamrielTrace({ w, h, land, province: new Uint8Array(w * h) });
+  const bayOpen = (x, y) => inBay(x, y) && x < 300 && !(x <= 120 && y >= 60 && y <= 65);
+  const water = (x, y) => !(wall && x >= -30 && x <= -21 && y >= 10 && y <= 59);
+  const lw = worldLaneWater({ bayOpen, water, climateAt: () => CLIMATES.Ocean, beyond: () => true });
+  const mouths = bayMouths(bayOpen, lw.open, pictureSeaMask({ w, h, land }));
+  return { bayOpen, open: lw.open, openNative: lw.openNative, mouths, sea: { mouths, seaward: baySeaward(bayOpen, mouths) } };
+}
+
+test('WW7-10 THE CROSSING LANES BY SEA: a far port\'s Bay ports ranked by sea - the Bay\'s water to a mouth its sea reaches, within CROSS_BAY_PATH_PX, then the picture\'s sea within its own cap - and a port no mouth reaches runs none; a crossing way leaves by the reaching mouth whose whole way is least (mutants: by the straight line; the unreached kept; the Bay\'s leg unbounded; the flood stopped at the first; the reach uncapped; the far port\'s own cap unread; the run uncounted; the cells unscaled; unmoored; any mouth the goal; the first mouth the goal)', () => {
+  const s = seaPairWorld();
+  const F = port(2000001, -50, 40), F2 = port(2000002, -50, 150);
+  const T1 = port(100020, 20, 80), T2 = port(100060, 60, 30), T3 = port(100200, 200, 330), S = port(100130, 130, 220);
+  const keys = (far, bay) => crossLanes(far, bay, s.open, s.bayOpen, s.sea).map((l) => l.key);
+  assert.deepEqual(keys([F], [T1, T2]), ['100060-2000001', '100020-2000001'], 'T1 the nearer in a straight line, round the bar by sea: T2 first');
+  assert.deepEqual(keys([F], [T1, T3]), ['100020-2000001'], 'T3 within reach, its Bay leg past CROSS_BAY_PATH_PX: none');
+  assert.deepEqual(keys([F2], [T1, T2]), [], 'F2 on the picture\'s land past MOOR_REACH: no mouth reaches it');
+  const reach = mouthsReaching({ ...F, road: { x: -50, y: 39 } }, s.mouths);
+  assert.deepEqual([reach.size, Math.max(...[...reach.keys()].map((m) => m.at[1]))], [60, 59], 'the northern sea\'s mouths, never the southern\'s');
+  assert.equal(Math.round([...reach].find(([m]) => m.at[1] === 40)[1]), 46, 'its run, then the cells at the picture\'s scale');
+  const from = (x, o = {}) => mouthsReaching({ road: { x, y: 40 }, ...o }, s.mouths).size;
+  assert.deepEqual([from(-780), from(-800), from(-860)], [60, 40, 0], 'within BEYOND_LANE_PATH_PX of the far roadstead');
+  assert.equal(from(-860, { reach: 450 }), 60, 'a canal harbour\'s own cap');
+  assert.equal(mouthsReaching({ road: { x: -49, y: 62 } }, s.mouths).size, 60, 'a roadstead on the picture\'s land moors off the sea by it');
+  const [lane] = crossLanes([F], [S], s.open, s.bayOpen, s.sea);
+  const way = crossLaneWay(lane, { bayOpen: s.bayOpen, openNative: s.openNative, mouths: s.mouths });
+  assert.ok(way && way.pts.some((p) => p.x < 0 && 500 - p.z / NATIVE_PIXEL < 60), 'S round the bar to the northern sea, not to the southern sea\'s nearer mouth');
+  const walled = seaPairWorld(true);
+  const [wallLane] = crossLanes([F], [T2], walled.open, walled.bayOpen, walled.sea);
+  const round = crossLaneWay(wallLane, { bayOpen: walled.bayOpen, openNative: walled.openNative, mouths: walled.mouths });
+  assert.deepEqual([round.pts[1].x / NATIVE_PIXEL, 500 - round.pts[1].z / NATIVE_PIXEL, Math.round(round.len / 1000)], [-0.5, 9.5, 112], 'out by the wall\'s open end, not by the nearer mouths behind it');
 });
 
 test('WW7-10 THE WORLD\'S LANES ACROSS THE EDGE: the crossing lanes are the book\'s - after the Bay\'s and the ones past it - made on the picture that stands (none without one), made again as the world\'s ports move; a crossing lane\'s way the crossing law\'s, kept once; a player near one within the ellipse of its longest way (mutants: the book\'s list; the way\'s arm; its keeping; the near\'s law; no picture)', () => {
@@ -536,12 +576,11 @@ test('A BAY PORT\'S LANES ARE THE BAY\'S LIST ALONE: its count is read off the B
   assert.ok(worldAsked > 0, 'past the Bay: the world\'s lanes asked');
 });
 
-// ─── 8. ON THE FREEWARE'S WORLD ──────────────────────────────────
+// ─── 8. ON THE LORE LAND ─────────────────────────────────────────
 
-test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Northpoint, Hegathe and Gilane to the Bay\'s seaward ports) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Grecher and Hegathe each to the Bay\'s seaward ports nearest it by sea; Gilane, whose sea no mouth reaches, none) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
@@ -553,11 +592,9 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
   const { createWorldPorts } = await import('../../../src/world/worldWide/worldPorts.js');
   const { arenaPixels, pastBayLakeAt, pictureLakes } = await import('../../../src/world/arenaPlaces.js');
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../../src/world/arenaLocations.js');
-  const { laneNetwork } = await import('../../../src/systems/naval/seaLanes.js');
+  const { laneNetwork, roadsteadOf } = await import('../../../src/systems/naval/seaLanes.js');
   const { bayToPicture } = await import('../../../src/world/tamriel/tamrielFrame.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);
@@ -577,16 +614,17 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
     const places = createWorldPlaces();
     places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
     const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
-    const lanes = crossLanes(ports.list(), bay, lw.open, bayOpen, seaward);
-    assert.deepEqual([...new Set(lanes.map((l) => l.b.name))].sort(), ['Gilane', 'Hegathe', 'Northpoint'], 'the ports past the Bay within reach of its seaward ports');
-    assert.equal(lanes.length, 6);
+    const lanes = crossLanes(ports.list(), bay, lw.open, bayOpen, { mouths, seaward });
+    assert.deepEqual(lanes.map((l) => `${l.a.name} - ${l.b.name}`), ['The Mole and Giant Tavern - Grecher', 'Tsetudax - Grecher', 'The Mole and Giant Tavern - Hegathe', 'Tsetudax - Hegathe'], 'each its two nearest by sea: the south coast\'s at the Bay\'s south-west mouths');
+    const gilane = ports.list().find((p) => p.name === 'Gilane');
+    assert.equal(mouthsReaching({ ...gilane, road: roadsteadOf(gilane, lw.open, true) }, mouths).size, 0, 'Gilane: its sea joins no mouth within its cap');
     t0 = performance.now();
     const ways = lanes.map((l) => crossLaneWay(l, { bayOpen, openNative: lw.openNative, mouths }));
     const tWays = performance.now() - t0;
-    assert.equal(ways.filter(Boolean).length, 6, 'every one a way');
+    const found = ways.filter(Boolean);
     const tr = tamrielTrace(), lakes = pictureLakes(tr);
     let off = 0, onLake = 0;
-    for (const way of ways) {
+    for (const way of found) {
       for (let i = 1; i < way.pts.length; i++) {
         const a = way.pts[i - 1], b = way.pts[i];
         const n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.z - a.z) / NATIVE_PIXEL) * LANE_STRAIGHT_STEPS));
@@ -602,7 +640,9 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
     const span = (len) => Math.ceil((2 * Math.ceil(len / (CALENDAR_MPM * SEA_PACE_X))) / 1440) + 2;
     const fits = (list) => Object.fromEntries(Object.entries(CYCLE_DAYS).map(([job, days]) => [job, list.filter((w) => span(w.len) <= days).length]));
     const km = (list) => list.map((w) => Math.round(w.len / 1000)).sort((a, b) => a - b);
-    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; six crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(ways)} fit ${JSON.stringify(fits(ways))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
-    assert.ok(fits(ways).pilgrim >= 2, 'a pilgrim sails the shorter crossings');
+    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; ${lanes.length} crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(found)} fit ${JSON.stringify(fits(found))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
+    assert.equal(fits(found).pilgrim, 2, 'Grecher\'s crossings, 165 km at most, fit a pilgrim\'s cycle, the longest any job keeps; Hegathe\'s, 558 km each, run past it');
+    // the ways found are held to their law above; every lane must have one, each lacking named
+    assert.deepEqual(lanes.filter((l, i) => !ways[i]).map((l) => `${l.a.name} to ${l.b.name}`), [], 'every one a way');
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }
 });

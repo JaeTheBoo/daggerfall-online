@@ -29,11 +29,9 @@ ${R} .prof-under { position: absolute; left: 0; top: calc(20px * ${S}); transfor
   align-items: center; gap: calc(3px * ${S}); white-space: nowrap; }
 ${R} .prof-under:empty { display: none; }
 ${R} .prof-pips { display: flex; justify-content: center; gap: calc(4px * ${S}); }
-${R} .prof-pip, ${R} .prof-slot { width: calc(6px * ${S}); height: calc(6px * ${S}); transform: rotate(45deg); background: rgba(5,6,8,0.55);
+${R} .prof-pip { width: calc(6px * ${S}); height: calc(6px * ${S}); transform: rotate(45deg); background: rgba(5,6,8,0.55);
   box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.stoneMid}; }
-${R} .prof-pip.on, ${R} .prof-slot.found { background: ${T.brass}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.brassHi}; }
-${R} .prof-slot.missed { background: #5a2a20; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px #8a4a3a; }
-${R} .prof-slot.next { box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.brassHi}; }
+${R} .prof-pip.on { background: ${T.brass}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.brassHi}; }
 ${R} .prof-slips { color: ${HURT}; font-size: calc(11px * ${S}); }
 ${R} .prof-slips:empty { display: none; }
 ${R} .prof-hint { position: absolute; left: 0; top: calc(34px * ${S}); transform: translateX(-50%); margin: 0; width: max-content;
@@ -85,9 +83,6 @@ ${R} .arc-track { fill: none; stroke: rgba(5,6,8,0.3); stroke-width: 2.2; }
 ${R} .arc-fill { fill: none; stroke: ${T.brassHi}; stroke-width: 2.4; }
 ${R} .prof-hold.bruised .arc-fill { stroke: ${HURT}; }
 ${R} .prof-netfill .arc-fill { stroke: ${WATER}; }
-${R} .prof-glint .prof-arc { left: 50%; top: 50%; filter: none; }
-${R} .prof-glintclock .arc-track { stroke: rgba(5,6,8,0.35); stroke-width: 1.6; }
-${R} .prof-glintclock .arc-fill { stroke: rgba(243,207,134,0.9); stroke-width: 1.6; }
 
 /* the water's: the throw's metres, the float, the tug's ring, the haul's bar beside the crosshair */
 ${R} .prof-rlabel { position: absolute; left: calc(26px * ${S}); top: 0; transform: translateY(-50%); white-space: nowrap; color: #efe0b8; }

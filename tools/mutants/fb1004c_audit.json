@@ -56,8 +56,8 @@
   {
     "name": "AUDIT-ROBES-N1-resolver-dropped",
     "file": "src/systems/worldTooltips.js",
-    "old": "  return itemLongName(item, { differentiatePlantIngredients: false, getQuest }) || null;",
-    "new": "  return itemLongName(item, { differentiatePlantIngredients: false }) || null;",
+    "old": "  return itemLongName(item, { getQuest }) || null;",
+    "new": "  return itemLongName(item) || null;",
     "tests": [
       "test/systems/fb1004c_audit.test.js"
     ]

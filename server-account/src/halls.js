@@ -52,6 +52,8 @@ import { MARKS_RID_RE, utcDay } from '../../src/net/marksLaw.js';
 import { seatWeekOf } from '../../src/net/townSeatLaw.js';   // AUDIT-SEATS S10: a siege week refuses a change
 import { LAYOUT_MATCH_SQL, layoutMatchBinds, TOWN_LAYOUT_SQL, townLayoutRefusal } from './townLayout.js';   // AUDIT PRE-MERGE 1003 WD1: a hall in its town's layout
 import { accessOrphansCleared } from './accessOrphans.js';   // AUDIT FB1029f A1
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';   // a hall is stamped with the land it was bought on
+import { claimLandOk } from '../../src/net/landRefundLaw.js';   // and a countryside hall names today's land
 
 /** A guild's hall, as its members read it - or null. */
 export async function hallViewOf(db, guildId) {
@@ -97,6 +99,7 @@ export async function buyHall(ctx, player, body = {}) {
   if (homeListedOff(mapId, buildingKey, undefined, layout)) return { error: 'home-unlisted' };   // FOUNDATION F3: off the market by its row
   if (homeListedPrice(mapId, buildingKey, price, undefined, layout) !== price) return { error: 'home-update' };
   if (!Object.hasOwn(body ?? {}, 'layout')) return { error: 'home-update' };   // AUDIT PRE-MERGE 1003 WD1: a build from before the town mods (AUDIT WD3 B2)
+  if (!claimLandOk(mapId, body?.land)) return { error: 'home-update' };   // a page from before the lore land names a countryside place by its old pixel
   const gid = a.me.guild_id;
   const held = await db.prepare('SELECT guild_id FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
   if (held) return held.guild_id === gid ? { ok: true, repeat: true, hall: await hallViewOf(db, gid) } : { error: 'home-taken' };
@@ -119,8 +122,8 @@ export async function buyHall(ctx, player, body = {}) {
       // AUDIT PRE-MERGE 1003 WD1: in its town's layout, in the write itself (the claim's own SQL, townLayout.js) - the
       // town's stamp, or the hall's own in a town of no homes, and nothing where a row of another layout landed first
       accessOrphansCleared(db, mapId, buildingKey),   // AUDIT FB1029f A1: what an earlier home there left
-      db.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, guild_id, layout)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}
+      db.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, guild_id, layout, land)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}, ${LAND_LAW}
         WHERE NOT EXISTS (SELECT 1 FROM homes t WHERE t.map_id = ? AND NOT (${LAYOUT_MATCH_SQL}))`)
         .bind(mapId, buildingKey, player.id, guildHallOwner(gid), g?.name ?? '', region, GUILD_HALL_ENTRY_DEFAULT, price, nowS, cost, gid, mapId, mapId, layout, mapId, ...layoutMatchBinds(layout)),
       mustChange(db),

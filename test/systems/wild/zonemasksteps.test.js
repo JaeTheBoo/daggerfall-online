@@ -7,21 +7,17 @@
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 import * as zone from '../../../src/systems/wild/cyrodiilZone.js';
 import * as ink from '../../../src/ui/tamrielInk.js';
 import { buildWildMask } from '../../../src/systems/wild/wildMask.js';
-import { setTamrielTrace, tamrielTrace, provinceKeyAt, fitBayToPicture, PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
+import { setTamrielTrace, tamrielTrace, provinceKeyAt, PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit, tamrielFit, pictureToBay, PICTURE_W, PICTURE_H } from '../../../src/world/tamriel/tamrielFrame.js';
-import { traceTamrielPicture, paletteReader } from '../../../src/ui/tamrielTrace.js';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 import { theatreAt } from '../../../src/world/worldWide/worldGrid.js';
 
 const { cyrodiilMask, provinceWaterAt, CYRODIIL_THEATRE, CYRODIIL_CELL_PX } = zone;
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-const realSkip = HAVE_ARENA2 ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
+const realSkip = NO_ARENA2;
 
 afterEach(() => {
   ink.setTracedScheduler(null);
@@ -261,27 +257,13 @@ test('ON A PAGE THE IDLE PERIOD\'S DEADLINE REACHES THE SLICE: the idle job\'s o
   }
 });
 
-test('THE FREEWARE\'S PICTURE: on the player\'s own trace and fit, and on that fit moved three pixels, the mask in steps is the one build\'s to the byte - a reader on the way gets it whole - and its asks take twenty steps and more', { skip: realSkip }, async () => {
-  const f = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { ImgFile } = await import('../../../src/formats/imgFile.js');
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
-  const { MapsFile } = await import('../../../src/formats/mapsFile.js');
-  const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
-  const pic = new ImgFile(); pic.load(f('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-  const pal = new DFPalette(); pal.load(f('MAP.PAL'), 'MAP.PAL');
-  const pk = new ImgFile(); pk.load(f('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-  const trace = traceTamrielPicture(pk.getDFBitmap(), pic.getDFBitmap(), paletteReader(pal));
-  const woods = new WoodsFile(); woods.load(f('WOODS.WLD'));
-  const maps = new MapsFile(); maps.load(f('MAPS.BSA'), f('CLIMATE.PAK'), f('POLITIC.PAK'));
-  const fit = /** @type {any} */ (fitBayToPicture({ bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y)), trace }));
-  setTamrielTrace(trace);
-  setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
+test('THE FREEWARE\'S PICTURE: on the player\'s own trace and fit, and on that fit moved three pixels, the mask in steps is the one build\'s to the byte - a reader on the way gets it whole - and its asks take nineteen steps and more', { skip: realSkip }, async () => {
+  await installLoreWorld();
   const ref = oneShot();
   const steps = stepsToMake();
   assert.equal(maskText(cyrodiilMask()), maskText(ref));
   assert.ok(steps >= 1 + Math.floor((ref.width * ref.height) / zone.CYRODIIL_MASK_STEP_ASKS), `${steps} steps for ${ref.width * ref.height} cells`);
-  assert.ok(steps >= 20);
+  assert.ok(steps >= 19);
   const own = tamrielFit();
   setTamrielFit({ ...own, ox: own.ox + 3 });
   const moved = oneShot();

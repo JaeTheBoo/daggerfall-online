@@ -20,6 +20,13 @@ import { MidiBsaFile } from '../formats/hmiFile.js';
 import { selectSong } from './song/songManager.js';
 import { SongPlayer, AudioSongPlayer, setMusicMuted, isMusicMuted } from './song/songPlayer.js'; // M-EXT: the replacement's player shares the volume law
 import { hasReplacement, replacementBytes } from './musicReplacement.js'; // M-EXT: SoundReplacement.TryImportSong
+import {
+  hasPlayerSong,
+  onPlayerSongsChange,
+  playerSongBytes,
+  playerSongFileOf,
+  playerSongInstead,
+} from './song/playerSongs.js'; // the player's own songs, ahead of a pack's
 import { onSettingChange } from './settings/settings.js'; // 2026-08-27: MusicVolume applies live
 import { MidiOutSongPlayer, midiOutName, findMidiOutput, onMidiOutChange } from './midiOut.js'; // MIDI-OUT1: a device as the voice
 
@@ -51,6 +58,10 @@ export class MusicService {
     this._current = null;
     this._switch = null; // DISC20-B: { from, to, timer } while a song fades out before the next
     this._made = new Map(); // WB7: songs made in code (systems/gate/gateScore.js), by their own names beside MIDI.BSA's
+    this._loop = true; // whether the song last asked for loops or plays once (playSong)
+    this._asked = null; // the song last asked for, before a moment's song of the player's stood in for it
+    this._askedExact = false;
+    this._sourceKey = null; // the player's stored file the song sounding plays from, or null for the game's own
     this._later = (fn, ms) => setTimeout(fn, ms); // DISC20-B: the fade's clock, a seam for the tests
     this._cancelLater = (id) => clearTimeout(id);
     // 2026-08-27: the MusicVolume setting is LIVE in fact, not just in
@@ -62,6 +73,26 @@ export class MusicService {
     this._midiOut = null; // MIDI-OUT1: the MIDIOutput the songs play on, null for the synth
     this._midiAsk = 0;
     this._unsubscribeMidi = onMidiOutChange(() => this.adoptMidiOut());
+    this._unsubscribePlayerSongs = onPlayerSongsChange(() => this.followPlayerSongs());
+  }
+
+  /** The player changed their music: the song sounding gives way at once to what its request plays now, another song
+   *  of theirs for a moment or a file put in its place or taken away, fading over as any switch does. */
+  followPlayerSongs() {
+    if (this._current === null || this._asked === null) return;
+    const name = this._askedExact ? this._asked : playerSongInstead(this._asked);
+    if (name !== this._current) {
+      this.playSong(this._asked, { loop: this._loop, exact: this._askedExact });
+      return;
+    }
+    // a switch under way starts its song after the fade, from the file registered then
+    if (this._switch || playerSongFileOf(name) === this._sourceKey) return;
+    if (!this.playing) {
+      this._start(name);
+      return;
+    }
+    // no song to turn back to: the same song asked for during the fade keeps the new file coming
+    this._beginSwitch(name, { from: null });
   }
 
   /** MIDI-OUT1: play on the device the player picked (systems/midiOut.js), or on the synth when none is picked or it is
@@ -84,7 +115,7 @@ export class MusicService {
     this.player = null;
     if (again) this._playBuiltIn(again);
     // AUDIT: a song asked for before the first gesture waited for an AudioContext; a device needs none
-    else if (output && this._pending && this.playSong(this._pending)) this._pending = null;
+    else if (output && this._pending && this.playSong(this._pending, { loop: this._loop })) this._pending = null;
   }
 
   /** MIDI-OUT1: is the music on a device? */
@@ -170,6 +201,11 @@ export class MusicService {
     return true;
   }
 
+  /** Is a song by this name made in code and registered (registerSong)? */
+  hasMadeSong(name) {
+    return this._made.has(name);
+  }
+
   /** A host asks for a song while the page is still silent - there is no
    *  AudioContext before a gesture, so the request is REMEMBERED and
    *  replayed on the first one. Without this the dungeon host's single
@@ -184,7 +220,7 @@ export class MusicService {
       // run yet, so retry on the next frame rather than racing it.
       const tryStart = () => {
         if (!this._pending) return;
-        if (this.playSong(this._pending)) this._pending = null;
+        if (this.playSong(this._pending, { loop: this._loop })) this._pending = null;
       };
       tryStart();
       if (this._pending && typeof requestAnimationFrame !== 'undefined') {
@@ -209,9 +245,17 @@ export class MusicService {
   }
 
   /** Play one song BY ARCHIVE NAME. Returns false when there is no
-   *  archive, no context yet, or no such song - never throws. */
-  playSong(name) {
-    const player = this._ensurePlayer(this._made.has(name));
+   *  archive, no context yet, or no such song - never throws. `loop` false
+   *  plays it once, so the director can hand over to the next song of a
+   *  tag's playlist; every other caller keeps the loop. A moment's song
+   *  gives way to the player's song for that moment, unless `exact`
+   *  asks for that very song, as a preview does. */
+  playSong(asked, { loop = true, exact = false } = {}) {
+    const name = exact ? asked : playerSongInstead(asked);
+    this._asked = asked;
+    this._askedExact = exact;
+    this._loop = loop !== false;
+    const player = this._ensurePlayer(this._made.has(name) || hasPlayerSong(name));
     if (!player) {
       // No context yet: remember it for the gesture hook rather than
       // dropping it. AUDIT 19: this used to be gated on `enabled`, which
@@ -228,14 +272,19 @@ export class MusicService {
       if (name === this._switch.from) {
         this._cancelSwitch();
         this._current = name;
+        this._applyLoop();
         this._fadeSounding(1, MUSIC_FADE_IN_S);
         return true;
       }
       this._switch.to = name;
       this._current = name;
+      if (this._switch.seconds > MUSIC_FADE_OUT_S) this._fadeSwitch(this._switch, MUSIC_FADE_OUT_S); // no wait for a slow fade
       return true;
     }
-    if (this._current === name && this.playing) return true;
+    if (this._current === name && this.playing) {
+      this._applyLoop();
+      return true;
+    }
     if (this.playing && this._current !== null) {
       this._beginSwitch(name);
       return true;
@@ -250,7 +299,8 @@ export class MusicService {
    *  the AssetInjection gate - but loading and decoding are not, so
    *  the commit happens here and the sound arrives a beat later. */
   _start(name) {
-    if (hasReplacement(name)) {
+    this._sourceKey = playerSongFileOf(name);
+    if (hasPlayerSong(name) || hasReplacement(name)) {
       this._current = name;
       this._startReplacement(name);
       return true;
@@ -258,19 +308,27 @@ export class MusicService {
     return this._playBuiltIn(name);
   }
 
-  /** DISC20-B: fade what sounds out, and start the next when the fade is done. */
-  _beginSwitch(name) {
-    const sw = { from: this._current, to: name, timer: null };
+  /** DISC20-B: fade what sounds out, and start the next when the fade is done. `from` is the song a request turns the
+   *  fade back to; null when the same song starts again from a new file. */
+  _beginSwitch(name, { from = this._current } = {}) {
+    const sw = { from, to: name, timer: null, seconds: 0 };
     this._current = name;
     this._switch = sw;
-    this._fadeSounding(0, MUSIC_FADE_OUT_S);
+    this._fadeSwitch(sw, MUSIC_FADE_OUT_S);
+  }
+
+  /** Fade what sounds to nothing over `seconds`, then stop it and start the switch's song, if it has one by then. */
+  _fadeSwitch(sw, seconds) {
+    if (sw.timer !== null) this._cancelLater(sw.timer);
+    sw.seconds = seconds;
+    this._fadeSounding(0, seconds);
     sw.timer = this._later(() => {
       if (this._switch !== sw) return;
       this._switch = null;
       this.player?.stop();
       this._audio?.stop();
-      if (!this._start(sw.to) && this._current === sw.to) this._current = null; // a song that will not start leaves nothing claimed
-    }, MUSIC_FADE_OUT_S * 1000);
+      if (sw.to && !this._start(sw.to) && this._current === sw.to) this._current = null; // a song that will not start leaves nothing claimed
+    }, seconds * 1000);
   }
 
   /** AUDIT WB D2: AN ENDING, where stop() is a cut - the song sounding fades out over `seconds` (DISC20-B's fade) and
@@ -287,17 +345,16 @@ export class MusicService {
       this.stop();
       return;
     }
-    const sw = { from: this._current, to: null, timer: null };
+    const sw = { from: this._current, to: null, timer: null, seconds: 0 };
     this._current = null;
     this._switch = sw;
-    this._fadeSounding(0, seconds);
-    sw.timer = this._later(() => {
-      if (this._switch !== sw) return;
-      this._switch = null;
-      this.player?.stop();
-      this._audio?.stop();
-      if (sw.to && !this._start(sw.to) && this._current === sw.to) this._current = null;
-    }, seconds * 1000);
+    this._fadeSwitch(sw, seconds);
+  }
+
+  /** The song sounding takes the latest request's loop: a song kept across a change of playlist may now end, or loop. */
+  _applyLoop() {
+    if (this.player) this.player.loop = this._loop;
+    this._audio?.setLoop?.(this._loop);
   }
 
   _cancelSwitch() {
@@ -336,6 +393,7 @@ export class MusicService {
       }
     }
     this._current = name;
+    player.loop = this._loop;
     const fresh = !(player.playing && player.song === song);
     // AUDIT MIDI-OUT1: down BEFORE the play as well - the MIDI player queues its first window inside play(), at the
     // fade it holds then, so a fade still up struck the first notes at full before the rise began
@@ -375,7 +433,7 @@ export class MusicService {
     player.playing = true; // commit BEFORE the await - see above
     let buffer = null;
     try {
-      const bytes = await replacementBytes(name);
+      const bytes = (await playerSongBytes(name)) ?? (await replacementBytes(name));
       // A mode change can overtake a decode. Whatever this was for is
       // no longer what the game wants, so drop it rather than talking
       // over the song that replaced it.
@@ -390,6 +448,7 @@ export class MusicService {
       this._playBuiltIn(name);
       return;
     }
+    player.loop = this._loop;
     if (player.play(buffer)) {
       player.fadeTo?.(0, 0);
       player.fadeTo?.(1, MUSIC_FADE_IN_S);
@@ -424,6 +483,21 @@ export class MusicService {
 
   get current() {
     return this._current;
+  }
+
+  /** What was last asked for, to ask for it again: the song, its loop and whether it was asked for exactly. Null when
+   *  nothing sounds for it. */
+  get request() {
+    if (!this.playing || this._current === null) return null;
+    return { song: this._asked, loop: this._loop, exact: this._askedExact };
+  }
+
+  /** How many times the song asked for by this name has played through, fading out or not; null when something else
+   *  was asked for since, as a preview or a score is. */
+  passesOf(asked) {
+    if (this._asked !== asked || this._askedExact) return null;
+    if (this._switch?.to) return 0; // the next song has yet to start
+    return (this._audio?.playing ? this._audio.passes : this.player?.playing ? this.player.passes : 0) ?? 0;
   }
 }
 

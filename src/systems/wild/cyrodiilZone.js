@@ -1,5 +1,5 @@
 // @ts-check
-// CYRODIIL'S TIERED GROUND: the province's mask (wildMask.js), whose depth from its edge sets the tiers (cyrodiilTiers.js).
+// CYRODIIL'S TIERED GROUND: the province's mask (wildMask.js), whose tiers (cyrodiilTiers.js) lie round the Imperial City.
 // Every map pixel the world's grid puts in the Imperial Province (worldGrid.js theatreAt, theatre 9) and the water the
 // province holds, on a grid of CYRODIIL_CELL_PX-pixel cells that keep their pixels. The border is the player's own traced
 // picture, so every client with the same files cuts the same tiers. The mask is made in the idle job's steps or at the
@@ -7,6 +7,7 @@
 // it, so a client without the trace would cut other halls than everyone else. Offline the authored shape stands in.
 import { buildWildMask } from './wildMask.js';
 import { drain } from '../../world/tamriel/tamrielLines.js';
+import { CITIES } from '../../world/tamriel/tamrielGeography.js';
 import { theatreAt } from '../../world/worldWide/worldGrid.js';
 import {
   IMPERIAL_ID,
@@ -238,5 +239,13 @@ function* maskSteps() {
     }
     return pixelIn(x, y);
   };
-  return buildWildMask({ width, height, ox, oy, cell, pixelIn: answer });
+  return buildWildMask({ width, height, ox, oy, cell, pixelIn: answer, centre: tiersCentre() });
+}
+
+/** The province's capital, the Imperial City (tamrielGeography.js CITIES): the tiers lie round it. */
+const IMPERIAL_CITY = CITIES.find((city) => city.capital && city.province === 'Imperial');
+/** THE TIERS' CENTRE - the Imperial City's world map pixel on the land in use, so the Heart lies round the city. */
+export function tiersCentre() {
+  const [x, y] = pictureToBay(IMPERIAL_CITY.at[0] + 0.5, IMPERIAL_CITY.at[1] + 0.5);
+  return { x, y };
 }

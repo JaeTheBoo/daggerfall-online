@@ -1,0 +1,252 @@
+[
+  {
+    "name": "POTION-SUPPLY-the-novice-full-set",
+    "file": "src/net/potionGrades.js",
+    "old": "tools: Object.freeze({ mortar: 0.5 })",
+    "new": "tools: Object.freeze(fullSet(0.5))",
+    "tests": [
+      "test/net/potiongrades.test.js"
+    ],
+    "why": "A Novice grinds with the Mortar and Pestle alone."
+  },
+  {
+    "name": "POTION-SUPPLY-a-grade-rank",
+    "file": "src/net/potionGrades.js",
+    "old": "rank: 50, intelligence: 60",
+    "new": "rank: 55, intelligence: 60",
+    "tests": [
+      "test/net/potiongrades.test.js"
+    ],
+    "why": "A Journeyman brews at rank 50."
+  },
+  {
+    "name": "POTION-SUPPLY-the-worth-mortar",
+    "file": "src/net/potionGrades.js",
+    "old": "value: Math.floor(factor * row.tools.mortar)",
+    "new": "value: Math.floor(factor)",
+    "tests": [
+      "test/net/potiongrades.test.js"
+    ],
+    "why": "A graded potion is worth the factor times the Mortar's quality."
+  },
+  {
+    "name": "POTION-SUPPLY-a-weak-effect-kept",
+    "file": "src/net/potionGrades.js",
+    "old": "  if (!effect) return null;\n  return { record",
+    "new": "  if (!effect) return { record: { e: [] }, value: 0 };\n  return { record",
+    "tests": [
+      "test/net/potiongrades.test.js"
+    ],
+    "why": "An effect too weak at a grade is no potion."
+  },
+  {
+    "name": "POTION-SUPPLY-the-expert-at-grandmaster",
+    "file": "src/net/potionGrades.js",
+    "old": "tools: Object.freeze(fullSet(1.2))",
+    "new": "tools: Object.freeze(fullSet(1.5))",
+    "tests": [
+      "test/net/potiongrades.test.js"
+    ],
+    "why": "An Expert brews with the Master apparatus, below a player Master."
+  },
+  {
+    "name": "POTION-SUPPLY-a-caster-dropped",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "    [M.Nightblade, 'nightblades'],\n",
+    "new": "",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A Nightblade is a caster."
+  },
+  {
+    "name": "POTION-SUPPLY-a-family-moved",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "[M.Healer, 'healers'],",
+    "new": "[M.Healer, 'wiseFolk'],",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A Healer draws the healers' potions."
+  },
+  {
+    "name": "POTION-SUPPLY-a-weight-moved",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "['restoreHealth', 2], ['fortifyMaximumMagicka', 2]",
+    "new": "['restoreHealth', 1], ['fortifyMaximumMagicka', 2]",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A lich carries Restore Health at its weight."
+  },
+  {
+    "name": "POTION-SUPPLY-the-chance-unread",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "if (!(rolls() * 100 < CASTER_POTION_CHANCE[rank])) return [];",
+    "new": "if (!(rolls() * 100 < 30)) return [];",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A caster's chance is its rank's."
+  },
+  {
+    "name": "POTION-SUPPLY-the-champion-one-potion",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "export const CASTER_POTION_COUNT = Object.freeze({ plain: 1, elite: 1, champion: 2 });",
+    "new": "export const CASTER_POTION_COUNT = Object.freeze({ plain: 1, elite: 1, champion: 1 });",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A champion holds two potions."
+  },
+  {
+    "name": "POTION-SUPPLY-the-boss-plain",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "CASTER_BOSSES.has(mobileType) || foe.champion",
+    "new": "foe.champion",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "The Ancient Lich rolls as a champion."
+  },
+  {
+    "name": "POTION-SUPPLY-the-cap-gone",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "Math.min(TOP_GRADE, Math.max(0, byLevel) + CASTER_GRADE_STEP[rank])",
+    "new": "Math.max(0, byLevel) + CASTER_GRADE_STEP[rank]",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "No caster passes Expert."
+  },
+  {
+    "name": "POTION-SUPPLY-the-step-unread",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "Math.min(TOP_GRADE, Math.max(0, byLevel) + CASTER_GRADE_STEP[rank])",
+    "new": "Math.min(TOP_GRADE, Math.max(0, byLevel))",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "An elite steps up one grade and a champion two."
+  },
+  {
+    "name": "POTION-SUPPLY-a-level-band-moved",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "export const CASTER_GRADE_LEVELS = Object.freeze([1, 10, 20, 30]);",
+    "new": "export const CASTER_GRADE_LEVELS = Object.freeze([1, 10, 20, 35]);",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A caster brews as an Expert from level 30."
+  },
+  {
+    "name": "POTION-SUPPLY-the-weights-unread",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "if ((left -= weight) < 0) return effect;",
+    "new": "if ((left -= 1) < 0) return effect;",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A potion's effect is drawn by its family's weights."
+  },
+  {
+    "name": "POTION-SUPPLY-a-non-caster-rolls",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "  if (!family) return [];",
+    "new": "  if (!family) {\n    rolls();\n    return [];\n  }",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A foe that is no caster draws no die."
+  },
+  {
+    "name": "POTION-SUPPLY-the-worth-unread",
+    "file": "src/systems/loot/casterPotions.js",
+    "old": "mixGoodOf(potion.record, 1, potion.value)",
+    "new": "mixGoodOf(potion.record, 1, 0)",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A caster's potion is worth its grade's gold."
+  },
+  {
+    "name": "POTION-SUPPLY-not-carried",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "  items.push(...mintCasterPotions(mobileType, entity, rolls));\n",
+    "new": "",
+    "tests": [
+      "test/systems/casterpotions.test.js"
+    ],
+    "why": "A body carries its caster's potions."
+  },
+  {
+    "name": "POTION-SUPPLY-the-door-open-online",
+    "file": "src/systems/loot/loot.js",
+    "old": "  return isOnlinePage() ? null : potion;",
+    "new": "  return potion;",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "Online no loot door finds a random potion."
+  },
+  {
+    "name": "POTION-SUPPLY-the-potion-die-skipped",
+    "file": "src/systems/loot/loot.js",
+    "old": "  const potion = createRandomPotion(rolls);\n  return isOnlinePage() ? null : potion;",
+    "new": "  return isOnlinePage() ? null : createRandomPotion(rolls);",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "A closed door still draws the potion's die."
+  },
+  {
+    "name": "POTION-SUPPLY-the-healing-door-open",
+    "file": "src/systems/healingSupply.js",
+    "old": "export const lootHealingPotion = () => (isOnlinePage() ? null : mintHealingPotion());",
+    "new": "export const lootHealingPotion = () => mintHealingPotion();",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "Online no Healing extra is found."
+  },
+  {
+    "name": "POTION-SUPPLY-the-magicka-door-open",
+    "file": "src/systems/healingSupply.js",
+    "old": "export const lootMagickaPotion = () => (isOnlinePage() ? null : mintMagickaPotion());",
+    "new": "export const lootMagickaPotion = () => mintMagickaPotion();",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "Online no Restore Power extra is found."
+  },
+  {
+    "name": "POTION-SUPPLY-a-bonus-potion-minted",
+    "file": "src/systems/roomLoot.js",
+    "old": "import { healingSupplyChances, lootHealingPotion, lootMagickaPotion } from './healingSupply.js';",
+    "new": "import { healingSupplyChances, mintHealingPotion as lootHealingPotion, lootMagickaPotion } from './healingSupply.js';",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "Online a party's bonus holds no potion."
+  },
+  {
+    "name": "POTION-SUPPLY-the-search-potion-minted",
+    "file": "src/systems/searchables.js",
+    "old": "  foundPotion,\n} from './loot/loot.js';",
+    "new": "  createRandomPotion as foundPotion,\n} from './loot/loot.js';",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "Online a searched container finds no potion."
+  },
+  {
+    "name": "POTION-SUPPLY-the-wreck-own-potion",
+    "file": "src/scenes/world.js",
+    "old": "kind === 'potion' ? foundPotion(roll)",
+    "new": "kind === 'potion' ? createRandomPotion(roll)",
+    "tests": [
+      "test/systems/potiondoors.test.js"
+    ],
+    "why": "A wreck's potion goes through the same door."
+  }
+]

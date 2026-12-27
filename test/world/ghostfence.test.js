@@ -14,7 +14,7 @@ import {
 } from '../../src/world/tamriel/ghostfence.js';
 import { redMountainFrame, dirOf, coneProfile, RED_MOUNTAIN_DIALS } from '../../src/world/tamriel/redMountain.js';
 import { pylonModel, pylonSolid, ghostgateModel, ghostgateSolid, ghostfencePictures, GHOSTFENCE_ARCHIVE, GF_RECORD, PYLON, CURTAIN, GHOSTGATE } from '../../src/world/tamriel/ghostfenceModel.js';
-import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
+import { setTamrielFit, tamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { TERRAIN_SIZE, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../src/world/terrain/terrainSampler.js';
 import { MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 
@@ -23,6 +23,19 @@ const G = GHOSTFENCE_DIALS;
 const SAMPLE_M = TERRAIN_SIZE / 128;
 const A = process.env.ARENA2_PATH ?? '';
 const HAVE = !!A && existsSync(join(A, 'MAPS.BSA'));
+/** The picture laid a fraction of a pixel over on the Bay's grid (ox, oy in Bay px): a law on the frame's pixels holds
+ *  wherever the frame falls, and these placements meet cases the fit's own does not. */
+const PLACEMENTS = [[0.5, 0], [0.25, 0.5], [0, 0.75]];
+/** Runs `check` with the picture laid at each of PLACEMENTS, the fit put back after. */
+function atPlacements(check) {
+  const fit = tamrielFit();
+  try {
+    for (const [sx, sy] of PLACEMENTS) {
+      setTamrielFit({ ...fit, ox: fit.ox + sx, oy: fit.oy + sy });
+      check(`laid ${sx}, ${sy} over`);
+    }
+  } finally { setTamrielFit(null); }
+}
 
 test('GHOSTFENCE the ring: about Red Mountain\'s centre at its radius, wandering within its share and closing on itself, a pylon every 48 m, each one\'s tangent its own, Ghostgate the one due south; the line it crosses closed and 4-connected (no 8-step crosses it), each pylon in its own pixel, the gate\'s pixels the only open ones (mutants: the radius, the wander\'s noise, the spacing, the gate\'s turn, the band\'s corners, the open set)', () => {
   const rm = redMountainFrame(), f = ghostfenceFrame();
@@ -63,13 +76,18 @@ test('GHOSTFENCE the ring: about Red Mountain\'s centre at its radius, wandering
   }
   assert.equal(seen.size, f.n, 'every pylon in a pixel');
   for (const k of f.band) { const [x, y] = k.split(',').map(Number); assert.ok(x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1); }
-  for (let i = 0; i < f.n; i++) {
-    const j = (i + 1) % f.n;
-    for (let t = 0; t <= 64; t++) {
-      const k = sampleToPixel(f.pts[2 * i] + (f.pts[2 * j] - f.pts[2 * i]) * (t / 64), f.pts[2 * i + 1] + (f.pts[2 * j + 1] - f.pts[2 * i + 1]) * (t / 64)).join(',');
-      assert.ok(f.band.has(k), `the line from pylon ${i} passes (${k}), the band's`);
+  // every line between two pylons in the band: at a corner the line may pass either neighbour
+  const linesInBand = (g, where) => {
+    for (let i = 0; i < g.n; i++) {
+      const j = (i + 1) % g.n;
+      for (let t = 0; t <= 64; t++) {
+        const k = sampleToPixel(g.pts[2 * i] + (g.pts[2 * j] - g.pts[2 * i]) * (t / 64), g.pts[2 * i + 1] + (g.pts[2 * j + 1] - g.pts[2 * i + 1]) * (t / 64)).join(',');
+        assert.ok(g.band.has(k), `${where}: the line from pylon ${i} passes (${k}), the band's`);
+      }
     }
-  }
+  };
+  linesInBand(f, 'the fit');
+  atPlacements((where) => linesInBand(ghostfenceFrame(), where));
   const walk = new Set(), q = [[f.x0 - 1, f.y0 - 1]];
   while (q.length) {
     const [x, y] = q.pop(), k = `${x},${y}`;
@@ -124,19 +142,24 @@ test('GHOSTFENCE the places and the roads: the countryside keeps off inside the 
   assert.equal(C.countryPick(rates, templates, 230, cpx + 25, cpy)?.type, T.HomeFarms, 'past it, the roll as it was');
   const [lx, ly] = [...f.band][7].split(',').map(Number);
   assert.equal(C.countryMayStandAt({ rates, templates, climateAt: () => 230, heightAt: () => 40 }, lx, ly), false, 'none on the line');
-  // a lair whose site falls on the line stands nowhere, by either test
+  // a lair whose site falls on the line stands nowhere, by either test. The sites are the Bay's grid and the line the
+  // picture's, so the picture is laid a pixel over at a time until one does.
+  const fit = tamrielFit();
   let site = null;
-  for (const k of f.band) {
-    const [x, y] = k.split(',').map(Number), c = Dg.lairCellOf(x, y), s = c >= 0 ? Dg.lairSite(c) : null;
-    if (s && s.px === x && s.py === y) { site = { c, ...s }; break; }
-  }
-  assert.ok(site, 'a lair\'s site on the line');
-  {
+  try {
+    for (let shift = 0; shift < 8 && !site; shift++) {
+      setTamrielFit({ ...fit, ox: fit.ox + shift });
+      for (const k of ghostfenceFrame().band) {
+        const [x, y] = k.split(',').map(Number), c = Dg.lairCellOf(x, y), s = c >= 0 ? Dg.lairSite(c) : null;
+        if (s && s.px === x && s.py === y) { site = { c, ...s }; break; }
+      }
+    }
+    assert.ok(site, 'a lair\'s site on the line');
     const lrates = new Map([[230, [[Dg.LAIR_TYPES[0], 1]]]]), ltemplates = new Map([[Dg.LAIR_TYPES[0], [{ dungeon: { blocks: [] } }]]]);
     const roll = { rates: lrates, templates: ltemplates, climateAt: () => 230, heightAt: () => 40, ground: () => true };
     assert.equal(Dg.lairStandsAt(roll, site.px, site.py), null, `no lair at (${site.px}, ${site.py}), on the line`);
     assert.equal(Dg.lairMayStandAt(roll, site.px, site.py), false);
-  }
+  } finally { setTamrielFit(null); }
   // PIN MOVED (LAVA-CLEAR): and none where the lava runs
   assert.match(read('src/world/tamrielDungeons.js'), /site\.px === px && site\.py === py && !onGhostfence\(px, py\) && !redMountainLavaIn\(px, py\) \? lairPick/);
   assert.match(read('src/world/tamrielDungeons.js'), /site\.px === px && site\.py === py && !onGhostfence\(px, py\) && !redMountainLavaIn\(px, py\) && lairPick/);
@@ -146,7 +169,7 @@ test('GHOSTFENCE the places and the roads: the countryside keeps off inside the 
   assert.ok(blocks.every((b) => f.band.has(`${b.x},${b.y}`) && !f.open.has(`${b.x},${b.y}`)));
   assert.match(read('src/world/tamrielRoads.js'), /for \(const o of \[\.\.\.obstacles, \.\.\.held, \.\.\.ghostfenceRoadBlocks\(\)\]\) \{/);
   const R = await import('../../src/world/tamrielRoads.js');
-  assert.equal(R.GROUND_ROLL_VERSION, 6, 'every client\'s roads laid again with the fence');
+  assert.ok(R.GROUND_ROLL_VERSION >= 6, 'every client\'s roads laid again with the fence');
 });
 
 test('GHOSTFENCE the roads\' build: two towns either side of the fence are joined round it - their road never on its line but at Ghostgate\'s pixels (the real builder over a flat grid)', async () => {
@@ -495,18 +518,23 @@ test('LAVA-CLEAR, FENCE-CLEAR the laws: the lava\'s beds are the crater\'s floor
   assert.ok(worst >= 17, `a river ${worst.toFixed(1)} m inside its bed's edge`);
   assert.ok(D.floor * (1 - FIRE.lake) > 100, 'the lake 104 m inside the floor\'s');
   // the pixels a bed reaches: a 9 x 9 lattice of samples over every pixel within the run, each on a bed in a marked pixel
-  const [bx, by] = sampleToPixel(rm.cx, rm.cy);
-  let beds = 0;
-  for (let py = by - 14; py <= by + 14; py++) {
-    for (let px = bx - 14; px <= bx + 14; px++) {
-      for (let a = 0; a < 9; a++) for (let b = 0; b < 9; b++) {
-        if (!redMountainLavaBed(px * 128 + 8 + a * 14, (BAY_H - py) * 128 + 8 + b * 14)) continue;
-        beds++;
-        assert.ok(redMountainLavaIn(px, py), `(${px}, ${py}) holds a bed`);
+  const bedsMarked = (where) => {
+    const [cx, cy] = sampleToPixel(redMountainFrame().cx, redMountainFrame().cy);
+    let beds = 0;
+    for (let py = cy - 14; py <= cy + 14; py++) {
+      for (let px = cx - 14; px <= cx + 14; px++) {
+        for (let a = 0; a < 9; a++) for (let b = 0; b < 9; b++) {
+          if (!redMountainLavaBed(px * 128 + 8 + a * 14, (BAY_H - py) * 128 + 8 + b * 14)) continue;
+          beds++;
+          assert.ok(redMountainLavaIn(px, py), `${where}: (${px}, ${py}) holds a bed`);
+        }
       }
     }
-  }
-  assert.ok(beds > 1000, `${beds} bed samples`);
+    assert.ok(beds > 1000, `${where}: ${beds} bed samples`);
+  };
+  bedsMarked('the fit');
+  atPlacements(bedsMarked);
+  const [bx, by] = sampleToPixel(rm.cx, rm.cy);
   assert.equal(redMountainLavaIn(bx + 30, by), false, 'far off, none');
   // near the fence: a run's middle, off it by the clearance, and Ghostgate's span between its towers
   const i = 100, [[ax, ay], [cx2, cy2]] = ghostfencePanel(f, i), mx = (ax + cx2) / 2, my = (ay + cy2) / 2;

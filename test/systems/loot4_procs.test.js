@@ -75,9 +75,9 @@ test('LOOT4: the kinds - five that do things, banded, worded, valid; never in th
   assert.equal(LR.validAffix({ id: 'slayer', param: 'dragon', value: 12 }), false, 'a kind of foe it does not know');
   assert.equal(LR.validAffix({ id: 'leech', param: 'fire', value: 3 }), false, 'a param a kind without one');
   assert.equal(LR.affixLabel({ id: 'elemental', param: 'fire', value: 5 }), '+5 Fire damage');
-  assert.equal(LR.affixLabel({ id: 'slayer', param: 'undead', value: 15 }), '+15% damage vs the undead');
+  assert.equal(LR.affixLabel({ id: 'slayer', param: 'undead', value: 15 }), '+30% damage vs the undead', 'a line against a rarer kind of foe pays double');
   assert.equal(LR.affixLabel({ id: 'leech', value: 5 }), '5% life leech on this weapon\'s own blows');   // PIN MOVED: FIELD BUGS 2026-10-14 LEECH-HAND
-  assert.equal(LR.affixLabel({ id: 'thorns', value: 4 }), '4 thorns');
+  assert.equal(LR.affixLabel({ id: 'thorns', value: 4 }), '25% of each hit returned as thorns');
   assert.equal(LR.affixLabel({ id: 'focus', value: 6 }), '-6% spell cost');
   // never in the ladder's own draw
   const rolls = lcg(4);
@@ -194,17 +194,17 @@ test('LOOT4: the sear and the slayer\'s edge - the weapon in hand\'s, at a foe, 
   assert.equal(LP.foeGroup(foeOf(28)), 'undead', 'a vampire');
   assert.equal(LP.foeGroup(foeOf(34)), 'animal', 'a dragonling, DFU\'s own grouping');
   assert.equal(LP.foeGroup(foeOf(35)), null, 'an atronach is none');
-  assert.equal(LP.lootBlow(w, 10, me, zombie, {}), 10 + 2 + 5, 'the undead: 20% and the fire');
+  assert.equal(LP.lootBlow(w, 10, me, zombie, {}), 10 + 4 + 5, 'the undead: 20 points, 40%, and the fire');
   assert.equal(LP.lootBlow(w, 10, me, orc, {}), 15, 'an orc: the fire alone');
   assert.equal(LP.lootBlow(w, 10, me, fireDaedra, {}), 10, 'fire-proof: none of it');
-  assert.equal(LP.lootBlow(w, 10, me, resists, {}), 10 + 2 + 2, 'a resisting skeleton: half the fire, floored');
-  assert.equal(weaponBlowMods(w, 10, me, zombie, { unaware: false }), 17, 'registered: the blow modifier reads it');
-  // the fraction carried: four blows of 3 at +20% land 12 whole and 2 more
+  assert.equal(LP.lootBlow(w, 10, me, resists, {}), 10 + 4 + 2, 'a resisting skeleton: half the fire, floored');
+  assert.equal(weaponBlowMods(w, 10, me, zombie, { unaware: false }), 19, 'registered: the blow modifier reads it');
+  // the fraction carried: five blows of 3 at +40% land 15 whole and 6 more
   LP._resetLootPowersForTests();
   const w2 = sword([{ id: 'slayer', param: 'animal', value: 20 }]);
   let total = 0;
   for (let i = 0; i < 5; i++) total += LP.lootBlow(w2, 3, me, foeOf(0), {});
-  assert.equal(total, 15 + 3, 'a fifth of every 3, carried: three whole points over five blows');
+  assert.equal(total, 15 + 6, 'two fifths of every 3, carried: six whole points over five blows');
   // PIN ADDED (AUDIT MARTIAL L2 F7): the Stats page's reading before each blow carries nothing - blow for blow the same
   const blows = (read) => { LP._resetLootPowersForTests(); return Array.from({ length: 5 }, () => { if (read) LP.lootBlow(w2, 3, me, foeOf(0), { estimate: true }); return LP.lootBlow(w2, 3, me, foeOf(0), {}); }); };
   assert.deepEqual(blows(true), blows(false), 'the page read between blows');
@@ -245,19 +245,24 @@ test('LOOT4: the thorns - back to the foe whose blow took my health, through the
   const me = player();
   wear(me, plate(102, [{ id: 'thorns', value: 4 }]));
   wear(me, plate(107, [{ id: 'thorns', value: 3 }]));
-  assert.equal(LP.wornSum(me, 'thorns'), 7);
+  assert.equal(LP.wornSum(me, 'thorns'), 45, '25% and 20%');
   const orc = foeOf(7);
   const d = door([{ name: 'orc', entity: orc, dead: false }], me);
   setStruck(orc, me, 6);
   assert.deepEqual(pendingPlayerBlow(), null, 'the mark waits for the door');
   hurtPlayer(me, 6);
-  assert.deepEqual(d.hurts, [['orc', 7]], 'the struck foe takes the thorns I wear');
+  assert.deepEqual(d.hurts, [['orc', 3]], 'the foe that struck takes 45% of its hit, rounded');
+  setStruck(orc, me, 6, 4); hurtPlayer(me, 6);
+  assert.deepEqual(d.hurts.at(-1), ['orc', 11], 'of the hit as it was before my armour: 45% of 24');
+  setStruck(orc, me, 1); hurtPlayer(me, 1);
+  assert.deepEqual(d.hurts.at(-1), ['orc', 1], 'a scratch gives back a point');
+  d.hurts.length = 1;
   hurtPlayer(me, 3);
   assert.equal(d.hurts.length, 1, 'a fall, a poison - no blow, no thorns');
   // the cap
   for (const t of [104, 105, 106, 108, 103]) wear(me, plate(t, [{ id: 'thorns', value: 10 }]));
   setStruck(orc, me, 5); hurtPlayer(me, 5);
-  assert.deepEqual(d.hurts.at(-1), ['orc', LP.THORNS_CAP], 'never past the cap');
+  assert.deepEqual(d.hurts.at(-1), ['orc', 5], 'never more than the hit');
   // a blow that took nothing answers nothing
   const before = d.hurts.length;
   setStruck(orc, me, 5); hurtPlayer(me, 0);

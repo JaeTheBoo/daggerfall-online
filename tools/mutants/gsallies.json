@@ -362,7 +362,7 @@
   {
     "name": "ALLIES-another-seat-strikes-an-ally",
     "file": "game-server/src/foes.js",
-    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);\n",
+    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(seat, s, BLOW_REFUSALS.othersAlly, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_heldallies.test.js"
@@ -371,8 +371,8 @@
   {
     "name": "ALLIES-an-allys-asker-cannot-strike-it",
     "file": "game-server/src/foes.js",
-    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);",
-    "new": "    if (heldAlly(f)) return this._refuse(s);",
+    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(seat, s, BLOW_REFUSALS.othersAlly, nowMs);",
+    "new": "    if (heldAlly(f)) return this._refuse(seat, s, BLOW_REFUSALS.othersAlly, nowMs);",
     "tests": [
       "test/server/gameserver_heldallies.test.js"
     ]

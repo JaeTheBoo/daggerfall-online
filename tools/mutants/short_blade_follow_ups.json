@@ -1,0 +1,62 @@
+[
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-unlanded",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());\n",
+    "new": "",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "a short blade's blow lands once again, on the page and on the server"
+  },
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-offline-too",
+    "file": "src/combat/shortBladeFollowUps.js",
+    "old": "{ online = isOnlinePage() || servedRecord(attacker) } = {}",
+    "new": "{ online = true } = {}",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "the offline game gets the hits too"
+  },
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-served-record-offline",
+    "file": "src/combat/shortBladeFollowUps.js",
+    "old": "{ online = isOnlinePage() || servedRecord(attacker) } = {}",
+    "new": "{ online = isOnlinePage() } = {}",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "a game server's record counts as offline, so a served blow gets no hits"
+  },
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-a-stand-in",
+    "file": "src/combat/shortBladeFollowUps.js",
+    "old": "  if (!followUps || !online || !ownPowers(attacker) || !(damage > 0)) return [];",
+    "new": "  if (!followUps || !online || !(damage > 0)) return [];",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "another player's stand-in and a foe get the hits"
+  },
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-one-dagger-hit",
+    "file": "src/combat/shortBladeFollowUps.js",
+    "old": "  [WEAPONS.Dagger]: Object.freeze({ hits: 2, share: 0.15 }),",
+    "new": "  [WEAPONS.Dagger]: Object.freeze({ hits: 1, share: 0.15 }),",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "the smallest blade lands as many hits as the others"
+  },
+  {
+    "name": "SHORT-BLADE-FOLLOW-UPS-rounded-up",
+    "file": "src/combat/shortBladeFollowUps.js",
+    "old": "  if (amount < SHORT_BLADE_FOLLOW_UP_LEAST) return [];\n",
+    "new": "",
+    "tests": [
+      "test/combat/short_blade_follow_ups.test.js"
+    ],
+    "note": "a hit under a whole point is rounded up to one, so a weak blow gains more than its share"
+  }
+]

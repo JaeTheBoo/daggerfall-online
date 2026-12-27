@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { EQUIP_SLOTS, equipTableOf } from '../../src/systems/equip.js';
+import { playerBody as body, inSuit as suit } from '../armouredBody.mjs';
 import { pvpArmorKept, pvpWardKept } from '../../src/combat/pvpGuard.js';
 import { pvpSpellElement, pvpCastFrame } from '../../src/combat/siegeCombat.js';
 import { duelAttackerOf, resolveDuelStrike, duelStandIn } from '../../src/combat/duelCombat.js';
@@ -35,14 +36,6 @@ import { kitSpell } from '../../src/systems/wild/pvpKit.js';
 import { SKILLS as SK } from '../../src/systems/skills.js';
 import { PVP_BUFF_ROUNDS, capPvpBuffs } from '../../src/combat/pvpBuffs.js';
 
-const stats = (v) => ({ strength: v, intelligence: 50, willpower: v, agility: 50, endurance: v, personality: 50, speed: 50, luck: 50 });
-const body = (v = 50) => ({ isPlayer: true, level: 5, stats: stats(v), skills: {}, items: [], health: 50, maxHealth: 60 });
-const PIECES = [[102, 'ChestArmor'], [103, 'LegsArmor'], [107, 'Head'], [104, 'LeftArm'], [105, 'RightArm'], [106, 'Gloves'], [108, 'Feet']];
-const suit = (e, material, condition = 1000) => {
-  const t = equipTableOf(e);
-  for (const [templateIndex, slot] of PIECES) t[EQUIP_SLOTS[slot]] = { group: 'Armor', templateIndex, material, maxCondition: 1000, currentCondition: condition };
-  return e;
-};
 const at = (m) => ({ x: m * SIEGE_UNITS_PER_M, y: 0, z: 0 });
 
 test('PVP-GUARD: the shares a body reports - bare is whole, Daedric plate keeps the overhaul\'s rows, the natural resistance on top (mutants: a kind\'s row swapped; the resistance unread)', () => {
@@ -236,7 +229,7 @@ test('PVP-POTIONS: in a fight each potion kind (health, magicka, other) waits 15
   resetPvpPotions();
   assert.equal(pvpPotionBundle(bundle), bundle, 'out of a fight: whole');
   const magic = readFileSync(new URL('../../src/scenes/hostMagic.js', import.meta.url), 'utf8');
-  assert.match(magic, /applySpellToPlayer\(pvpPotionBundle\(bundle\), castingLevel\(playerEntity\)/, 'the drink lands the trimmed bundle');
+  assert.match(magic, /const landing = pvpPotionBundle\(bundle\);[^\n]*\n[\s\S]{0,400}?applySpellToPlayer\(landing, level,/, 'the drink lands the trimmed bundle');
 });
 
 test('PVP-ARMOUR-CAST: in a fight with a player a plate piece costs a spell 6% more and casts it 3% slower, chain half, leather and the RRI light set nothing; out of a fight nothing (mutants: the plate, the chain, the slow, the fight, a piece unread)', () => {

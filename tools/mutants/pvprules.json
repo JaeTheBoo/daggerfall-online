@@ -272,8 +272,8 @@
   {
     "name": "PVP-RULES-worn-taken-unnoted",
     "file": "src/systems/wild/pvpRules.js",
-    "old": "  if (list.some((a) => a?.heldItem && !kept.includes(a))) _heldTaken = true;\n  if (n) entity.activeEffects = kept;",
-    "new": "  if (n) entity.activeEffects = kept;",
+    "old": "  if (list.some((a) => a?.heldItem && !kept.includes(a))) _heldTaken = true;\n  if (n) {",
+    "new": "  if (n) {",
     "tests": [
       "test/systems/wild/pvprules.test.js"
     ]

@@ -124,11 +124,9 @@ export class Item extends QuestResource {
    *  potion "Glass Bottle", a quest letter "Parchment" - and a book
    *  "Book", which is the one a player read out loud.
    *
-   *  `differentiatePlantIngredients` is FALSE here because :306 passes
-   *  false: a quest asking for a plant names the plant, not its
-   *  (northern) variant. `getQuest` is the letter arm's, taken from
-   *  the quest this resource belongs to rather than a machine lookup -
-   *  a letter in a quest names its own quest's signoff. */
+   *  `getQuest` is the letter arm's, taken from the quest this
+   *  resource belongs to rather than a machine lookup - a letter in a
+   *  quest names its own quest's signoff. */
   expandMacro(macroType) {
     if (macroType !== 1 && macroType !== 5) return false; // NameMacro1/DetailsMacro
     const it = this.daggerfallUnityItem;
@@ -140,7 +138,6 @@ export class Item extends QuestResource {
     if (this.artifact) return it.shortName ?? shownItemName(it) ?? false;
     if (isGoldPieces(it)) return String(it.stackCount ?? 0); // AUDIT 68 S29-item-gold-test: Item.cs:236's IsOfTemplate, one spelling
     const long = itemLongName(it, {
-      differentiatePlantIngredients: false,
       getQuest: (uid) => (uid === this.parentQuest?.uid ? this.parentQuest : null),
     });
     return long || it.name || it.shortName || false;

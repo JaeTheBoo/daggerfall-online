@@ -16,6 +16,9 @@ import { hardcodedCounts, hardcodedStrings, isProse } from '../../tools/l10nHard
  *  here as it arrived - English until a slice routes them through t() (Elite-Gates.md section 31, EG-L10N owed). */
 const HARDCODED = {
   'src/formats/worldData/packAheadClient.js': 2,   // the packs' worker's two warnings - console lines through the client's injected logger, as tamrielRoadsClient.js's
+  'src/systems/threads/jobClient.js': 6,   // a worker's failures and verify mismatches - console lines through the job client's injected logger, as packAheadClient.js's
+  'src/formats/worldData/townFilesWarm.js': 4,   // the front door's town files let go or taken - console lines through its injected logger
+  'src/scenes/naval/worldLanesClient.js': 1,   // the lanes worker's failure - a console line through its injected logger
   'src/ai/nav/navClient.js': 1,
   'src/characters/atronachs.js': 4,
   'src/characters/beasts.js': 7,
@@ -148,6 +151,8 @@ const HARDCODED = {
   'src/net/marketBook.js': 1,
   'src/net/marketLaw.js': 12,
   'src/net/marksBook.js': 18,
+  'src/net/mixLaw.js': 1,   // a mixed potion's own name, "Potion of" its first effect - the law's English, which the account service reads too
+  'src/net/mixTables.js': 177,   // the alchemy effects' and ingredients' names - the law's English (the account service and the game read it alike), owed its localization with the Potion Maker's text; +16, the apparatus' names, each its template row's canonical name as an ingredient's is
   'src/net/motherlodeBook.js': 5,
   'src/net/nameFilter.js': 4,
   'src/net/noticeBook.js': 18,
@@ -156,14 +161,14 @@ const HARDCODED = {
   'src/net/oneSeat.js': 3,
   'src/net/peer/peerBodies.js': 5,
   'src/net/postLaw.js': 1,
-  'src/net/professionLaw.js': 113,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same
+  'src/net/professionLaw.js': 114,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
   'src/net/raid/raidClaims.js': 5,
   'src/net/realm/ownedFields.js': 2,   // the hub's two ownMode refusals - a developer's words at the hub, never a player's
   'src/net/realm/pieceBook.js': 14,   // why the home kept a piece unproved, in words for the home's log - a developer's, never a player's
   'src/net/realm/questBook.js': 3,   // what a quest step still wants, in words for the home's log - never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
-  'src/net/recipeLaw.js': 110,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
+  'src/net/recipeLaw.js': 108,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
   'src/net/relayCfg.js': 3,
   'src/net/renown.js': 2,
   'src/net/royalLink.js': 10,
@@ -181,6 +186,7 @@ const HARDCODED = {
   'src/net/serpent/serpentLaw.js': 7,
   'src/net/serpent/serpentLink.js': 6,
   'src/net/serverPost.js': 5,
+  'src/net/scrollLaw.js': 2,   // the Profession and Mastery Scrolls' names - an item's canonical name is its row's, as the Soul Cake's
   'src/net/discordShopLaw.js': 21,   // the Courier's Cabinet's wares' names and looks in the service's English (Discord's own words); the game says them through its own tables
   'src/net/shopLaw.js': 8,   // ARMORY: SHOP_KIND_NAME's 'Aura Armory' - the receipt's word for the ware's kind, the service's English (the shop's window says it through ui/enhanced/enhancedShop.js); STOREFRONT: +16, OWN_NAME - the new wares' names and the pass's kinds in the service's English (Stripe's line, the receipt); the window says them through ui/enhanced/enhancedShop.js shopWareName and the badges' own tables, pins holding them equal (test/ui/shop_window.test.js, storefront_badges.test.js); PASS-PANELS: 9 fewer, the passes', boosters' and Seasonal Collector's names gone with them
   'src/net/siege/siegeLink.js': 27,
@@ -322,7 +328,7 @@ const HARDCODED = {
   'src/scenes/gsLedHost.js': 1,
   'src/scenes/gsLootHost.js': 1,
   'src/scenes/gsShadowHost.js': 17,
-  'src/scenes/herbHost.js': 9,
+  'src/scenes/herbHost.js': 4,
   'src/scenes/hideouts.js': 2,
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,
@@ -340,7 +346,7 @@ const HARDCODED = {
   'src/scenes/oceanHolesAbyss.js': 3,
   'src/scenes/oceanHolesHost.js': 7,
   'src/scenes/portHost.js': 21,
-  'src/scenes/professionsHost.js': 35,   // HOST-SPLIT PROFESSIONS: moved verbatim out of world.js
+  'src/scenes/professionsHost.js': 33,   // HOST-SPLIT PROFESSIONS: moved verbatim out of world.js
   'src/scenes/quest/questProvinceSites.js': 3,   // AUDIT RELEASE R2-5b: the Imperial City plan's three fills (PLAN_FILL_NAMES - City Isle, Lake Rumare, Rumare Shore) - proper names its law compares a slice's name against, never shown, as imperialCity.js's own
   'src/scenes/riteHost.js': 5,
   'src/scenes/roadStands.js': 2,
@@ -436,6 +442,7 @@ const HARDCODED = {
   'src/systems/features.js': 120,   // AUDIT TAMRIEL-WIDE D1: -8, the two Tamriel rows routed. RPT1026-CLIENT: the mod's 'Camera Shake.maxShake' on its tile - a mod's settings key the scan reads as words, as its three neighbours on the list are
   'src/systems/fleet.js': 10,
   'src/systems/fletching.js': 1,
+  'src/systems/foeLoreNames.js': 183,   // an Unquiet foe's or a champion's name and title: the lore's names and epithets, English in every language as a revenant's epithets are (revenant/revenant.js)
   'src/systems/festival/soulCake.js': 2,   // WITCH1: the Soul Cake's and the Hearth Offering's names - an item's canonical name is its row's, as the Weir Key's
   'src/systems/foraging/foragingInstall.js': 8,
   'src/systems/foraging/foragingLaw.js': 64,
@@ -479,7 +486,7 @@ const HARDCODED = {
   'src/systems/loot/loot.js': 2,
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
-  'src/systems/loot/lootRarity.js': 250,
+  'src/systems/loot/lootRarity.js': 249,
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,
   'src/systems/lycanthropy.js': 3,
@@ -653,11 +660,11 @@ const HARDCODED = {
   'src/ui/chargen.js': 24,
   'src/ui/chargenArt.js': 5,
   'src/ui/charsheet.js': 16,
-  'src/ui/chatPanel.js': 18,
+  'src/ui/chatPanel.js': 16,
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
-  'src/ui/credits.js': 80,
+  'src/ui/credits.js': 82,   // +2, the Poker Table's title and the skull's artist, each its own name
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,
   'src/ui/decorPanel.js': 96,
@@ -671,7 +678,7 @@ const HARDCODED = {
   'src/ui/enhanced/enhancedAccount.js': 7,   // PROFILE-SLOTS: -2, the wardrobe's rows moved to ui/characterSlots.js, its class lists built from parts
   'src/ui/enhanced/enhancedBook.js': 1,
   'src/ui/enhanced/enhancedCharSheet.js': 1,
-  'src/ui/enhanced/enhancedChargen.js': 108,
+  'src/ui/enhanced/enhancedChargen.js': 104,
   'src/ui/enhanced/enhancedChronicle.js': 31,   // QUEST-AUDIT III SHELF-WORDS: -2, "Time remains" through t(); STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedChunk.js': 2,
   'src/ui/enhanced/enhancedControls.js': 20,
@@ -682,7 +689,7 @@ const HARDCODED = {
   'src/ui/enhanced/enhancedHud.js': 5,   // HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (SKILL-READY, FIRM-STARS: +3, the two tiles' names and their cell's class); STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedInventory.js': 86,   // CHAT-POST: Link/Linked strings on the pack card (-3 Post strings); HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (BELT-LANTERN: +5, the lantern slot's acts); STOREFRONT: 3 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedLevelingChoice.js': 5,   // STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
-  'src/ui/enhanced/enhancedMenu.js': 43,   // AUDIT MEM-AUDIT G5: -2, the Graphics preset's name and note routed (with its effect, its Custom and its four labels). QUEST-AUDIT III SHELF-WORDS: -5, the shelf's buttons and lines through t(). AUDIT COLLECTIONS-II: -2, the empty Holdings rail's words, gone with the rail that is never empty now. AUDIT EG V (c, L7-10): the Spire's three accessibility rows routed; UI-CALM's doors at the merge of main. REALM-COPY: -1, the copy's slot name moved to systems/realmCopyMark.js; STOREFRONT: 5 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/enhanced/enhancedMenu.js': 38,   // AUDIT MEM-AUDIT G5: -2, the Graphics preset's name and note routed (with its effect, its Custom and its four labels). QUEST-AUDIT III SHELF-WORDS: -5, the shelf's buttons and lines through t(). AUDIT COLLECTIONS-II: -2, the empty Holdings rail's words, gone with the rail that is never empty now. AUDIT EG V (c, L7-10): the Spire's three accessibility rows routed; UI-CALM's doors at the merge of main. REALM-COPY: -1, the copy's slot name moved to systems/realmCopyMark.js; STOREFRONT: 5 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedNotice.js': 1,
   'src/ui/enhanced/enhancedPlayerTrade.js': 13,   // STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedPlusStyle.js': 1,
@@ -715,7 +722,6 @@ const HARDCODED = {
   'src/ui/haulCards.js': 14,   // AUDIT STAR W2: the cap's card through the text core
   'src/ui/heldMap.js': 37,   // -3: no zone map, zone ink or zone key row on the held map
   'src/ui/heraldryArt.js': 4,
-  'src/ui/hitNumbers.js': 1,
   'src/ui/holdingsPages.js': 59,
   'src/ui/howManyField.js': 1,
   'src/ui/hud/hudAdvance.js': 8,   // HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (SKILL-READY, FIRM-STARS: ADV_WORDS, the tiles' hover card)
@@ -727,9 +733,8 @@ const HARDCODED = {
   'src/ui/ink/inkDungeonSolid.js': 6,
   'src/ui/input.js': 2,
   'src/ui/inputMessageBox.js': 1,
-  'src/ui/intro/introScreen.js': 3,
-  'src/ui/intro/introShaders.js': 2,   // INTRO4: introLandscape.js's 6 moved with its shaders - two GLSL sources the scan reads as words
-  'src/ui/intro/set/imperialCity.js': 23,   // INTRO4's set (at the merge of main into #1184): main's world/imperialCity.js as the film was shot on it, kept as shot - TOWN-SHAPES TS5's lake and the districts' proper names
+  'src/ui/intro/introScreen.js': 1,
+  'src/ui/intro/introShaders.js': 1,   // a GLSL source the scan reads as words
   'src/ui/inventoryDoor.js': 1,
   'src/ui/joystickControlsWindow.js': 1,
   'src/ui/legacy/legacyModelChoice.js': 25,
@@ -756,7 +761,7 @@ const HARDCODED = {
   'src/ui/peerMenuBindCard.js': 5,
   'src/ui/pixelDial.js': 1,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/pixelifyFive.js': 2,
-  'src/ui/playerBadge.js': 55,   // WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
+  'src/ui/playerBadge.js': 56,   // the Master Alchemist's title in words, beside the other Masters'; WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
   'src/ui/playerHistory.js': 1,
   'src/ui/plus/plusPad.js': 18,
   'src/ui/plus/plusPadBinds.js': 31,   // TECH-KEY2: +1, the signature key's bind row, beside the technique's
@@ -765,14 +770,13 @@ const HARDCODED = {
   'src/ui/profileBadge.js': 4,
   'src/ui/profileIcons.js': 4,   // WITCH1: the four profile icons' names (ICON_TEXT) - the badge's words, as playerBadge.js's titles and auras
   'src/ui/profileWindow.js': 14,
-  'src/ui/provinceMap.js': 5,
   'src/ui/quest/questHerald.js': 6,
   'src/ui/quest/questJournal.js': 2,
   'src/ui/quest/questLens.js': 6,
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 85,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,
@@ -847,14 +851,14 @@ const HARDCODED = {
   'src/world/outdoors.js': 2,
   'src/world/passiveFish.js': 5,
   'src/tools/floraPlayground.js': 2,   // SKYRIM-FLORA playground: status lines for artists on /2d-playground - never a player's
-  'src/world/eliteGates/pseudoArchives.js': 59,   // AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
+  'src/world/eliteGates/pseudoArchives.js': 61,   // +1, the home card table's row (HOME_CARD_TABLE_ARCHIVE); +1, the respec scrolls' row (SCROLL_ARCHIVE) - the registry's own words for a developer; AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
   'src/world/superDungeon/sdDungeon.js': 6,
   'src/world/superDungeon/sdRealm.js': 10,
   'src/world/spawnedDungeons.js': 3,
   'src/world/sunbabySky.js': 3,
   'src/world/tamriel/tamrielLands.js': 33,   // TESA-LANDS: each zone's land in a line of the lore its sources give it - a data table's English, not shown a player
-  'src/world/tamriel/tamrielBiomes.js': 80,   // TESA-BIOME (AUDIT TESA-BIOME: forty-three zones): each zone's name and the lore its sources give it - a data table's English, not yet shown a player; AUDIT TESA II G6: +2, the Grazelands' name and lore (forty-four), the range's key one constant (RED_MOUNTAIN) where its zone had held it
-  'src/world/tamriel/tamrielGeography.js': 25,
+  'src/world/tamriel/tamrielBiomes.js': 91,   // each zone's name and lore, and the cities that seed it: a data table's English, not yet shown a player
+  'src/world/tamriel/tamrielGeography.js': 40,   // the provinces', ranges', rivers', seas' and cities' proper names
   // TESA (the Arena arc, written on its branch before L10N4's ratchet reached it; recorded at its merge with main): the
   // places past the Bay - a lair's name patterns (The Crypt of %m), a capital's districts and its plan's block codes (a
   // developer's, never a player's), the countryside's patterns, the roads' worker's progress line. Routing the names
@@ -880,7 +884,9 @@ const HARDCODED = {
   // data tables, as the districts' and Lake Rumare's above - none yet shown a player; routing them through t() is their
   // arcs' own to do when a label shows them.
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
-  'src/world/tamriel/tamrielWaters.js': 20,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
+  'src/world/tamriel/tamrielWaters.js': 41,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
+  'src/world/tamriel/loreIsles.js': 3,   // the isles the lore names and the land had not: their proper names
+  'src/world/tamriel/tamrielLandmarks.js': 13,   // the isles, peaks, passes and regions the held map letters: proper names
   'src/world/urban/townLook.js': 15,   // URBANIZER U1: why each province's towns wear their building set - the table's own notes, read by no screen
 };
 

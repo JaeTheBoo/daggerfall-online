@@ -8,6 +8,7 @@ import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, read
 import { createGsTold, toldCause } from './gsToldHost.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
+import { staggerAtEmptyDrains } from '../characters/enemy/foeFatigue.js';
 import { tallySkill } from '../systems/skills.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TEAMS } from '../characters/enemy/enemyTargets.js';
@@ -16,6 +17,7 @@ import { isCellRoom, FOE_LEVEL_MAX } from '../net/wire.js';
 import { LED_STAND_M, ledStandOff } from '../net/ledStandLaw.js';
 import { createGsBodies } from './gsBodyHost.js';
 import { bodyPlaceRow, bodyPlaceTold } from './gsBodyPlace.js';
+import { questsFoe } from './foeKill.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
@@ -97,7 +99,7 @@ export function ledMarks(f) {
   const level = f.src?.level != null && !stoodRevenant(e) ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
   const side = e.team != null && e.team !== kindTeam(f) ? { sd: MOBILE_TEAMS.indexOf(e.team) } : {};
   const giant = e.wildGiant === true && Number.isInteger(e.zoneGiant) ? { gg: e.zoneGiant } : {};
-  return { ...kind, ...level, ...side, ...giant, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
+  return { ...kind, ...level, ...side, ...giant, ...(questsFoe(f) ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
  *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
@@ -287,8 +289,23 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
   /** What goes up for damage this page resolved on a held foe. */
   const tells = createGsTold({ send, inRoom, asked: (c, f) => foeCasts.asked(c, f) });
-  /** What goes up for a spell or a companion's blow between foes where one is held: never a number. */
-  const foeCasts = createGsFoeCasts({ send, held: door.held, inRoom, now });
+  /** The first answer `ask` gets of the pools stepping where the player is, or null. */
+  const fromPools = (ask) => {
+    for (const pool of pools()) {
+      const answer = ask(pool) ?? null;
+      if (answer != null) return answer;
+    }
+    return null;
+  };
+  /** What goes up for a spell or a companion's blow between foes where the server's is one: never a number. */
+  const foeCasts = createGsFoeCasts({
+    send,
+    held: door.held,
+    inRoom,
+    now,
+    serverFoe: (f) => fromPools((pool) => pool.serverFoe?.(f)),
+    numberOf: (companion) => fromPools((pool) => pool.companionNumber?.(companion)),
+  });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
@@ -299,7 +316,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     for (const f of pool.list()) {
       if (isPuppet(f) || f._gs != null) continue;
       if (!f.dead) door.stand(f, pool);
-      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);
+      else if (f._gsCarry && f.corpse && !f.corpseDestroyed && f._gsCarryNo !== welcomes) carry(f, pool);
     }
   };
   /**
@@ -346,6 +363,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   };
   const forget = () => {
     bodies.stop();
+    // a body that may yet get up is asked for in the room the player stands in next, as a searched one is (carry)
+    for (const f of held.values()) if (f._gsOwn && f.corpsePrefab?.down) f._gsCarry = true;
     mauls.forget();
     unanswered.clear();
     lost.clear();
@@ -436,7 +455,11 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
         if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
+        // each drain the server says left my own held foe with no fatigue (`xd`) can stagger its brain here
+        if (!f.puppet && !f.dead) staggerAtEmptyDrains(f, r.xd, r.i);
         if (r.d === 1) f._gsDead = true;
+        // a spell burnt its body on the server, so it never gets up (`bu`)
+        if (r.bu === 1) f.corpsePrefab?.burnt?.();
         // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
         if (f.dead && r.d !== 1) bodies.lives(f);
       }
@@ -503,8 +526,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         // a puppet that lies dead by the server's word: its body takes the server's list, as my own foe's did
         if (f.dead && f.corpse && f._gsDead && f._gsBody == null) bodies.fell(f);
         // a body that carries the server's list stays the server's while it lies in its pool: its box goes with
-        // it. A dead puppet waits for the server's word of its death, which may come after its owner's.
-        const gone = !f._gsPool?.list().includes(f) || (f.dead && !bodies.holds(f) && (f._gsOwn || f._gsBody === false));
+        // it. A dead puppet waits for the server's word of its death, which may come after its owner's. A body that may
+        // yet get up is the server's to burn while it lies.
+        const gone = !f._gsPool?.list().includes(f) || (f.dead && !bodies.holds(f) && !f.corpsePrefab?.down && (f._gsOwn || f._gsBody === false));
         if (gone) {
           // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
           if (f._gsOwn) send({ t: 'gone', i });

@@ -328,8 +328,8 @@
   {
     "name": "LOOT18-the-delta-backwards",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "delta: carried.has(k) ? value - sumIn(theirs, k) : null",
-    "new": "delta: carried.has(k) ? sumIn(theirs, k) - value : null",
+    "old": "delta: carried.has(k) ? worthIn(mine, k) - worthIn(theirs, k) : null",
+    "new": "delta: carried.has(k) ? worthIn(theirs, k) - worthIn(mine, k) : null",
     "tests": [
       "test/systems/loot18_seen.test.js"
     ],
@@ -357,8 +357,8 @@
   {
     "name": "LOOT18-the-cap-unread",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "then: rolledCounts(rolledThen, Math.max(0, worn.own - out.own + inn.own)) };",
-    "new": "then: rolledThen };",
+    "old": "then: rolledCounts(rolledThen, ownThen),",
+    "new": "then: rolledThen,",
     "tests": [
       "test/systems/loot18_seen.test.js"
     ],
@@ -385,8 +385,8 @@
   {
     "name": "LOOT18-the-count-unsaid",
     "file": "src/ui/armourCard.js",
-    "old": "    if (r.resist) li.append(el('span', 'cmp-note', `${r.resist.now}% → ${r.resist.then}% counts`));\n    ul.append(li);",
-    "new": "    ul.append(li);",
+    "old": "`${now}% → ${then}% counts${cut}`",
+    "new": "''",
     "tests": [
       "test/systems/loot18_seen.test.js"
     ]

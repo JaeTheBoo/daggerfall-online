@@ -162,7 +162,7 @@
   },
   {
     "name": "GRASSLIT2-placer-slope-dropped",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "st.slope[n * 2] = gn ? gn[0] : 0;",
     "new": "st.slope[n * 2] = 0;",
     "tests": [
@@ -647,7 +647,7 @@
   },
   {
     "name": "AUDIT-GRASSLIT2-C-slope-guard-loosened",
-    "file": "src/scenes/world.js",
+    "file": "src/render/grassGround.js",
     "old": "if (!hit?.p.groundNormals) return null;",
     "new": "if (!hit) return null;",
     "tests": [

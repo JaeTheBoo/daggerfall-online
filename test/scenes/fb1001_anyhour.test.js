@@ -103,7 +103,7 @@ async function stage(hour) {
   return S;
 }
 
-test('ANY-HOUR: the instruction - at 21:00 and at 03:00 every gathering act starts: a vein and a boulder, an herb patch by the Sickle and by the Basket, a tree; the net\'s checks pass in the water (mutants: the act asks the daylight again)', async () => {
+test('ANY-HOUR: the instruction - at 21:00 and at 03:00 every gathering act starts: a vein and a boulder, an herb patch, a tree; the net\'s checks pass in the water (mutants: the act asks the daylight again)', async () => {
   for (const hour of [21, 3, 12]) {
     const s = await stage(hour);
     try {
@@ -116,10 +116,6 @@ test('ANY-HOUR: the instruction - at 21:00 and at 03:00 every gathering act star
       assert.equal(s.start(boulder), 'mine', `${hour}:00 - the boulder: ${s.said.join(' | ')}`);
       assert.equal(s.start(tree), 'chop', `${hour}:00 - the tree: ${s.said.join(' | ')}`);
       assert.ok(['hand', 'steady'].includes(s.start(patch)), `${hour}:00 - the patch's herbs (by hand, or the Sickle's steady hand): ${s.said.join(' | ')}`);
-      // PROF-MENU: the patch's list - its Basket row lit and pressed
-      s.lit = 'food';
-      assert.equal(s.start(patch), 'basket', `${hour}:00 - the patch, by the Basket: ${s.said.join(' | ')}`);
-      s.lit = null;
       assert.deepEqual(s.said.filter((l) => /daylight/.test(l)), [], 'no line asks for daylight');
       // the net: Foraging's checks for its act, in the water
       setForagingHost({ world: () => ({ ...wild(hour), swimming: true, exteriorWater: 'Swimming' }), monthValue: () => 5, entity: () => null, professionsOpen: () => true });

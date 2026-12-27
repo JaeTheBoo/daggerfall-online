@@ -318,3 +318,20 @@ test('backups: a kept snapshot carries tags the upkeep never thins', { skip: bas
     assert.match(kept.stderr, /keep needs a name|a tag the upkeep thins/);
   }
 });
+
+test("backups: each upkeep first removes the locks of restic runs that died, and never a running one's", { skip: bashMissing }, () => {
+  const upkeepPath = fileURLToPath(new URL('../../infra/backup/backup-upkeep.sh', import.meta.url));
+  // a stand-in restic that names each call and ends the run at the first one that needs the store to itself
+  const standIn = 'restic() { echo "$*"; case "$1" in forget | prune) exit 1 ;; esac; }';
+  for (const [kind, firstStep] of [
+    ['daily', 'forget'],
+    ['weekly', 'prune'],
+  ]) {
+    const lines = `source "$1"; ${standIn}; RESTIC_REPOSITORY=store RESTIC_PASSWORD_FILE=password ${kind}_upkeep`;
+    const run = spawnSync('bash', ['-c', lines, '_', upkeepPath], { encoding: 'utf8' });
+    const calls = run.stdout.split('\n').filter((line) => line && !line.startsWith('=='));
+    assert.equal(calls.length, 2, `${kind}: ${run.stdout}${run.stderr}`);
+    assert.equal(calls[0], 'unlock', `${kind}: unlock with no --remove-all leaves a running backup its lock`);
+    assert.ok(calls[1].startsWith(`${firstStep} `), `${kind}: the dead locks go before ${firstStep}`);
+  }
+});

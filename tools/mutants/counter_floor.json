@@ -1,0 +1,90 @@
+[
+  {
+    "name": "COUNTER-FLOOR-shop-share-raised",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "export const COUNTER_LEAST_SHARE = 0.035;",
+    "new": "export const COUNTER_LEAST_SHARE = 0.04;",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "a lawful price at the best terms charged again"
+  },
+  {
+    "name": "COUNTER-FLOOR-yard-share-raised",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "export const YARD_LEAST_SHARE = 0.375;",
+    "new": "export const YARD_LEAST_SHARE = 0.4;",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "a yard's lawful price on a festival charged again"
+  },
+  {
+    "name": "COUNTER-FLOOR-value-as-it-is-now",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "Math.min(itemWorth({ ...item, stackCount: 1 }), item.counterValue)",
+    "new": "itemWorth({ ...item, stackCount: 1 })",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "an enchanted piece charged for its enchantment"
+  },
+  {
+    "name": "COUNTER-FLOOR-lagging-count-charged",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "Math.max(arrival.pay, arrival.it.counterPaid * count)",
+    "new": "arrival.pay",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "a paid stack charged for the pieces the home's count lags by"
+  },
+  {
+    "name": "COUNTER-FLOOR-each-piece-alone",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "  if (!(missing > 0)) return { charges, short };",
+    "new": "  missing = Infinity;",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "a lot's price is shared out, so a dear piece beside a quiver reads under its own least"
+  },
+  {
+    "name": "COUNTER-FLOOR-paper-left",
+    "file": "server/src/homeCounterFloor.js",
+    "old": "  if (paper > 0) h.save = JSON.stringify(applyChange(save, { p: -paper }).save);\n",
+    "new": "",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "the home's count keeps the letter of credit's part"
+  },
+  {
+    "name": "COUNTER-FLOOR-charge-untold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (charged) this._tell({ t: 'own', ...charged });\n",
+    "new": "",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "the page never hears what the purchase cost"
+  },
+  {
+    "name": "COUNTER-FLOOR-paid-out-kept",
+    "file": "server/src/characterHome.js",
+    "old": "|| unknown || paidOut) await",
+    "new": "|| unknown) await",
+    "tests": ["test/server/counter_floor.test.js"],
+    "note": "a restart takes gold paid out a second time"
+  },
+  {
+    "name": "COUNTER-FLOOR-mark-left",
+    "file": "src/systems/packWatch.js",
+    "old": "      chargeMarked([obj], a.paid);\n",
+    "new": "",
+    "tests": ["test/systems/packwatch_paid.test.js"],
+    "note": "a charged piece still resells for nothing"
+  },
+  {
+    "name": "COUNTER-FLOOR-stack-mark-left",
+    "file": "src/systems/packWatch.js",
+    "old": "      if (!a.no) chargeMarked(stackRecords(w.entity, ask.key), a.paid);\n",
+    "new": "",
+    "tests": ["test/systems/packwatch_paid.test.js"],
+    "note": "each later arrival of the stack is charged again"
+  },
+  {
+    "name": "COUNTER-FLOOR-mark-lowered",
+    "file": "src/systems/packWatch.js",
+    "old": " && it.counterPaid < /** @type {number} */ (paid)) it.counterPaid = paid;",
+    "new": ") it.counterPaid = paid;",
+    "tests": ["test/systems/packwatch_paid.test.js"],
+    "note": "an honest price written over"
+  }
+]

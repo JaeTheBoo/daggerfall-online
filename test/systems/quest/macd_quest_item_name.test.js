@@ -89,8 +89,8 @@ test('MAC-D: the two arms that are NOT the long name still are not', () => {
 test('MAC-D: it is Item.cs:306’s call, arguments and all', () => {
   const s = rd('src/systems/quest/item.js');
   assert.match(s, /const long = itemLongName\(it, \{/, 'ResolveItemLongName, not the raw field');
-  assert.match(s, /differentiatePlantIngredients: false,/,
-    ':306 passes FALSE - a quest asking for a plant names the plant, not its (northern) variant');
+  assert.doesNotMatch(s, /differentiatePlantIngredients/,
+    ':306 passes FALSE, and here no name has a plant variant to switch off');
   assert.match(s, /getQuest: \(uid\) => \(uid === this\.parentQuest\?\.uid \? this\.parentQuest : null\)/,
     'the letter arm names its OWN quest’s signoff');
   // ...and the old note is gone, because the thing it excused is.

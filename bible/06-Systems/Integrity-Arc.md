@@ -34,6 +34,9 @@ impossible piece, or a copy that keeps its id, to another player through the ser
 - **The wealth budget** (`server-account/src/budget.js`): between checkpoints, wealth may rise by what the service saw
   (a market sale, a vault piece, a signed win's spoils) and by a bucket that fills with time played, which the service
   measures itself. It ships with `enforce` off: a gain past the bucket is recorded for staff and holds nothing.
+- **A stolen piece's worth** (`server-account/src/judge.js` `pieceWealth`): a piece with the stolen mark counts for a
+  third of its worth (`STOLEN_WORTH_DIVISOR`), about what a middling counter pays online. So a night of shop theft is
+  charged at what it sells for. A counter that pays more is charged the rest, and so is a piece whose mark comes off.
 - **The game server's grants** (`server-account/src/gsGrants.js`): in a dungeon the game server runs, the server grants
   each take of loot and reports it to the account service, signed for the service's environment
   (`game-server/src/grantFeed.js`). The service writes each grant once, keyed by its uid, into `gs_grants`. Where
@@ -136,6 +139,8 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `src/scenes/exteriorFoes.js` - a peer's foes bounded
 - `test/systems/item/int1_itemlaw.test.js` - the law against every honest producer
 - `test/server/int16_progress.test.js` - progression claims
+- `test/server/int2_judge.test.js`, `test/server/int5_budget.test.js` - the wealth measure, a stolen piece's part, and
+  the budget's holds
 - `test/server/autohold.test.js` - timed holds and locked pieces
 - `test/server/gsgrants_service.test.js` - a grant written once and witnessed once, each grant found wrong, and a late
   purse or stack paid back once, never past its worth or the charge

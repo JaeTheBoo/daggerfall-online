@@ -26,6 +26,7 @@ import { rand } from '../formats/dfRandom.js';
 import { enchantChanceToHitMod, doItemEnchantmentPayloads, PAYLOAD, isEnchantedItem, entityImprovedAdrenalineRush } from '../systems/enchantments.js';   // E1: the enchantment channels + the Strikes payload; AUDIT 39: ImprovesTalents' adrenaline flag lives in the fold's bag   // the monster multi-attack reflex gate (F2)
 import { entityArmorMod, entityWeightMult, weaponDamageMods, weaponBlowMods, weaponRollWithGear, takeWeaponWearShare } from '../systems/entityMods.js';   // RF1: one read per channel - DFU's enchantment channel and every enhancement fold, summed there
 import { liveStat } from '../systems/statMods.js';   // S14: fortify-aware stat reads
+import { fortifiedBlow, blindToHit } from '../systems/spell/potionEffects.js';   // a potion's Fortify Attack, after either core; its Blind
 import { skillValue, SKILLS } from '../systems/skills.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';   // SOFTCAP1: the foe a blow was traded with, for the real-use law
 import { mentorArmorValue, mentorGearScale, mentorDamageTakenMult } from '../systems/mentorMode.js';   // SOFTCAP1: mentor mode's overlay   // S3: real skills (enemies stay flat, verbatim)
@@ -40,12 +41,17 @@ import { equipTableOf, lowerCondition, dfuBlowWear, slotForBodyPart, EQUIP_SLOTS
 import { SHIELD_PARTS } from '../systems/armorMaterials.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon (a leaf)
 import { clawMetalDamage } from './clawMetal.js';   // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+import { backstabBonus } from './backstabLaw.js';
 import { totalWeight } from '../systems/inventory.js';   // EW1: ItemCollection.GetWeight, the one home for a stack's kg
 import { liveVampirism } from '../systems/racialLive.js';   // VU1: an import-free LEAF - vampirism.js cycles back here through loot.js
 import { breakNormalPowerConcealment } from '../systems/concealment.js';   // wave 31: BreakNormalPowerConcealmentEffects, in its own leaf so this import cannot cycle
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language (an import-free leaf)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what the target takes - a leaf, for the brain that registers into it imports the motor that imports this file
 import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups.js';   // AUDIT DEX C3: the group switch and its mod door, a leaf
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
+import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { foeHeavyRoll } from './foeHeavyHarm.js';
+import { beforeArmourTimes } from './hitBeforeArmour.js';
 
 // ---- Dice100.cs verbatim ----
 export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 100) < chance;   // Random.Range(0,100) < chance
@@ -289,14 +295,26 @@ export function proficiencyModifiers(attacker, weapon) {
   return mods;
 }
 
+/** The weapon skills Orc Might strengthens, and the level share it adds: the Redguard's bonus on the two kinds Orcs are
+ *  famed for, so an Orc gains less than a Redguard with any other weapon. */
+const ORC_MIGHT_SKILLS = Object.freeze([SKILLS.Axe, SKILLS.BluntWeapon]);
+const ORC_MIGHT_LEVEL_DIVISOR = 3;
+
+/**
+ * DFU's racial bonus with the Orc's arm last: an Orc's axe or blunt weapon gains a third of its level to hit and to damage.
+ * @param {{ raceId?: number, level: number }} attacker @param {{ templateIndex: number } | null} weapon
+ * @returns {{ damageMod: number, toHitMod: number }}
+ */
 export function racialModifiers(attacker, weapon) {
   const mods = { damageMod: 0, toHitMod: 0 };
   if (!weapon) return mods;
   const set = (n) => { mods.damageMod = n; mods.toHitMod = n; };
+  const weaponSkill = weaponSkillUsed(weapon.templateIndex);
   if (attacker.raceId === RACES.DarkElf) set(Math.trunc(attacker.level / 4));
-  else if (weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery) {
+  else if (weaponSkill === SKILLS.Archery) {
     if (attacker.raceId === RACES.WoodElf) set(Math.trunc(attacker.level / 3));
   } else if (attacker.raceId === RACES.Redguard) set(Math.trunc(attacker.level / 3));
+  else if (attacker.raceId === RACES.Orc && ORC_MIGHT_SKILLS.includes(weaponSkill)) set(Math.trunc(attacker.level / ORC_MIGHT_LEVEL_DIVISOR));
   return mods;
 }
 
@@ -306,7 +324,8 @@ export const statsToHit = (a, t) =>
 
 // ---- CalculateSkillsToHit (classic's /4 dodging; crit roll adds crit/10) ----
 export function skillsToHit(a, t, roll01 = Math.random(), notes = null) {
-  let mod = -Math.floor(skillValue(t, SKILLS.Dodging) / 4);            // classic's /4 bug preserved
+  // classic's /4 bug preserved; a foe's blow at a player rolls past the player's Dodging after the clamp instead
+  let mod = isFoeBlowAtPlayer(a, t) ? 0 : -Math.floor(skillValue(t, SKILLS.Dodging) / 4);
   const crit = skillValue(a, SKILLS.CriticalStrike);
   // HN1: the CRITICAL STRIKE roll is Daggerfall's own "critical hit" -
   // it lands on the chance to hit, not the damage (classic parity) -
@@ -382,6 +401,10 @@ export function adrenalineRushToHit(attacker, target) {
 }
 
 // ---- CalculateSuccessfulHit (clamp 3..97) ----
+/** DFU's clamp on a blow's hit chance (FormulaHelper.CalculateSuccessfulHit): it lands 3 in 100 at worst and misses 3
+ *  in 100 at best. */
+const HIT_CHANCE_MIN = 3;
+const HIT_CHANCE_MAX = 97;
 export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckBodyPart, rolls = Math.random, notes = null) {
   let chance = chanceToHitMod;
   // CalculateArmorToHit (FormulaHelper.cs:1149-1161): the per-part
@@ -406,11 +429,16 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
   // E1: attacker.ChanceToHitModifier (FormulaHelper.cs:814) - the
   // audit-F4 zero. BadReactionsFrom is its one core writer.
   chance += enchantChanceToHitMod(attacker);
+  chance -= blindToHit(attacker);   // a potion's Blind: its points off the striker's chance, at most 50
   chance += statsToHit(attacker, target);
   chance += skillsToHit(attacker, target, rolls(), notes);
   chance += adjustmentsToHit(target);   // the +40 monster mod and flat -50 (F1)
-  chance = Math.max(3, Math.min(97, chance));
-  return dice100(chance, rolls());
+  chance = Math.max(HIT_CHANCE_MIN, Math.min(HIT_CHANCE_MAX, chance));
+  chance = hitChanceWithHeroAccuracy(attacker, target, chance, HIT_CHANCE_MAX);   // not DFU's: a foe built against a high-level player misses it less often
+  const roll = rolls();
+  // not DFU's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
+  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes);
+  return dice100(chance, roll);
 }
 
 // ---- CalculateHandToHandAttackDamage ----
@@ -496,20 +524,26 @@ export function weaponAttackDamage(attacker, target, damageMod, weapon, rolls = 
 }
 
 // ---- CalculateBackstabDamage ----
-/** C2-slice (AUDIT 23 combat-12): the Dice100 rolls ONLY behind the
- *  level > 1 gate (the source short-circuits at :984) - the old
- *  eager roll01 argument burned a draw on every non-backstab swing.
- *  A landed backstab speaks: Internal_Strings.csv:57
- *  (`successfulBackstab`), verbatim into PopupMessage (:987-988). */
+/** A landed backstab speaks: Internal_Strings.csv:57 (`successfulBackstab`), verbatim into PopupMessage. */
 export const SUCCESSFUL_BACKSTAB_TEXT = 'Successful backstab!';
 /** L10N3d: that popup where it is said, in the player's language. */
 export const successfulBackstabText = () => localizedText('successfulBackstab', SUCCESSFUL_BACKSTAB_TEXT);
-export function backstabDamage(damage, backstabbingLevel, rolls = Math.random, say = null) {
-  if (backstabbingLevel > 1 && dice100(backstabbingLevel, rolls())) {
-    say?.(successfulBackstabText());
-    return damage * 3;
-  }
-  return damage;
+/**
+ * A blow's backstab: on a blow that rolled damage at a foe's back, the Backstabbing bonus joins the roll every time
+ * (combat/backstabLaw.js). It draws no roll. A miss or a blow that rolled nothing takes none.
+ * @param {number} damage the blow's roll, before any critical strike
+ * @param {number} backstabSkill the striker's Backstabbing as the sheet shows it, 0 when the foe does not face away
+ * @param {((text: string) => void) | null} [say] the HUD's line, told a backstab landed
+ * @param {any} [notes] the blow's report: `backstab` is set and the `backstab` step noted
+ * @returns {number} the damage with the bonus added
+ */
+export function backstabDamage(damage, backstabSkill, say = null, notes = null) {
+  const bonus = backstabBonus(backstabSkill, damage);
+  if (!(bonus > 0)) return damage;
+  say?.(successfulBackstabText());
+  if (notes) notes.backstab = true;
+  noteBlowStep(notes, 'backstab', damage, damage + bonus);
+  return damage + bonus;
 }
 
 /**
@@ -607,7 +641,33 @@ export function noteBlowStep(notes, name, before, after) {
   if (notes && after !== before) (notes.steps ??= []).push([name, after - before]);
 }
 
-export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
+/**
+ * A blow's damage after the player's Dodging grazed it (dodgeRoll.js grazedDamage), noted as the `graze` step. Each
+ * core grazes ahead of the wear it rolls, as the wear reads the damage dealt; the tail grazes a mod's core that did
+ * not. `notes.grazeTaken` says it is done, so no blow is grazed twice.
+ * @param {number} damage @param {any} notes the blow's notes @returns {number}
+ */
+export function grazeNoted(damage, notes) {
+  if (!notes?.grazed || notes.grazeTaken) return damage;
+  notes.grazeTaken = true;
+  const grazed = grazedDamage(damage, notes);
+  noteBlowStep(notes, 'graze', damage, grazed);
+  return grazed;
+}
+
+/**
+ * A foe's blow at a player after its heavy part is cut (foeHeavyHarm.js), noted as the `heavyRoll` step. Each core
+ * calls it on the blow as rolled, ahead of the critical strike and the armour.
+ * @param {any} attacker @param {any} target @param {number} rolled @param {any} notes the blow's notes
+ * @returns {number}
+ */
+export function heavyRollNoted(attacker, target, rolled, notes) {
+  const cut = foeHeavyRoll(attacker, target, rolled);
+  noteBlowStep(notes, 'heavyRoll', rolled, cut);
+  return cut;
+}
+
+export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
   // listeners see no weapon. What the wraps carry rides beside it: their lines (`wraps`, to the blow modifiers and the
@@ -652,7 +712,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // WIDGET-RECOIL (FIELD BUGS 2026-10-03, SlipperyPeasant: "I think the recoil module isnt working either"): a core
   // that rolls its own part hands it back (`onStruck`) - PCAAO's, on by default, rolled one the tail never saw, so the
   // struck hook said -1 on every blow and the Shield Widget's "Attack On Shield" Recoil (its default) never fired
-  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
+  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
   let damage = 0;
   // TWO-HANDS (AUDIT, bible/05-Combat/Two-Hands.md): THE BLOW'S SHARE - the off hand's (handsLaw.js offHandDamage), a
   // function of the rolled damage - laid where the blow is rolled, before anything reads it: in the stock core ahead of
@@ -663,6 +723,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   if (overridden !== undefined) {
     damage = notes.shared ? overridden : shared(overridden);
     noteBlowStep(notes, 'offHand', overridden, damage);
+    damage = grazeNoted(damage, notes);
   } else {
   if (weapon && (target.minMetalToHit ?? -1) > weapon.material) {
     // L-slice (AUDIT 23 combat-16): FormulaHelper.cs:576-583 - a
@@ -684,8 +745,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let damageModifiers = damageMod;
   // FormulaHelper.cs:594-613, the `attacker == player` block, in DFU's
   // order: swing mods (the caller's damageMod/toHitMod - they need the
-  // screen weapon's state), then proficiency, then racial, then
-  // backstab onto chanceToHitMod alone.
+  // screen weapon's state), then proficiency, then racial. A departure:
+  // the backstab adds nothing to the chance to hit (backstabLaw.js).
   if (attacker.isPlayer) {
     // CF1: proficiency BEFORE racial - FormulaHelper.cs:602-609's order
     const prof = proficiencyModifiers(attacker, weapon);
@@ -695,7 +756,6 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     damageModifiers += racial.damageMod;
     chanceToHitMod += racial.toHitMod;
   }
-  chanceToHitMod += backstabChance;
   // CalculateWeaponToHit: material modifier x 10 rides the WEAPON
   // branch only, verbatim (audit F3).
   // RR1: `if (TryGetOverride("CalculateWeaponToHit", out del)) return del(weapon);` (FormulaHelper.cs:1140-1146) - Roleplay & Realism's weaponMaterials registers x3
@@ -743,41 +803,29 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     } else if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
       notes.hit = true;
       damage = handToHandAttackDamage(attacker, target, damageModifiers, !!attacker.isPlayer, rolls, { unaware: !!unaware, wraps });   // BAL10: the host's word for the fists' blow modifiers too; HAND-WRAPS: and the wraps' lines
-      // INSIDE the hit, exactly as :627 - see the note below
-      const before = damage;
-      damage = backstabDamage(damage, backstabChance, rolls, say);
-      if (before > 0 && damage === before * 3) notes.backstab = true;
     }
   } else {
     if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
       notes.hit = true;
       damage = weaponAttackDamage(attacker, target, damageModifiers, weapon, rolls, weaponAnimTime, { unaware: !!unaware });   // SET2: the host's word the foe had not noticed me, for the blow's port modifiers
-      const before = damage;
-      damage = backstabDamage(damage, backstabChance, rolls, say);   // :688
-      if (before > 0 && damage === before * 3) notes.backstab = true;
     }
   }
-  // THE BACKSTAB IS INSIDE THE HIT. Both C# call sites (:627 for hand
-  // to hand, :688 for weapons) sit within their own
-  // `if (CalculateSuccessfulHit(...))` block, so a MISS never reaches
-  // the backstab at all. This used to run unconditionally after both
-  // branches, on the reading that the roll was gated by the damage -
-  // but backstabDamage's gate is `backstabbingLevel > 1`, the
-  // attacker's SKILL, not the damage. So a missing thief with any
-  // Backstabbing skill drew a roll C# never draws (desyncing every
-  // later roll in the shared stream) and, on a success, printed "You
-  // backstab your opponent!" over an attack that did nothing.
   // Poisoned weapons (S19b): a damaging weapon hit inflicts the
   // poison ONCE and clears it from the weapon (the source's
-  // weapon.poisonType = Poisons.None, inside the weapon branch after
-  // backstab). onInflictPoison = the scene's InflictPoison seam.
+  // weapon.poisonType = Poisons.None, inside the weapon branch).
+  // onInflictPoison = the scene's InflictPoison seam.
   if (weapon && damage > 0 && (weapon.poisonType ?? -1) !== -1) {
     if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
     weapon.poisonType = -1;
   }
   notes.rolled = Math.max(0, damage);
-  damage = shared(notes.rolled);
-  noteBlowStep(notes, 'offHand', notes.rolled, damage);
+  const curbed = heavyRollNoted(attacker, target, notes.rolled, notes);
+  // The backstab joins the roll once it is noted, so the log names it as a step. A miss rolled nothing and takes none.
+  damage = backstabDamage(curbed, attacker.isPlayer ? backstabSkill : 0, say, notes);
+  const unshared = damage;
+  damage = shared(unshared);
+  noteBlowStep(notes, 'offHand', unshared, damage);
+  damage = grazeNoted(damage, notes);
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
@@ -789,6 +837,11 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let stepFrom = damage;
   damage = foeDamageScaled(attacker, damage);
   noteBlowStep(notes, 'scale', stepFrom, damage);
+  // A potion's Fortify Attack: a per cent more on every blow that landed, whichever core rolled it - weapons, fists and
+  // arrows, never a spell. Outside the blow powers' ceiling: a potion is not a power the gear stacks.
+  stepFrom = damage;
+  damage = fortifiedBlow(attacker, damage);
+  noteBlowStep(notes, 'fortify', stepFrom, damage);
   // SOFTCAP1: MENTOR MODE at the same tail - a mentored player's weapon lands
   // at its gear scale, and a mentored player takes blows as if carrying the
   // mentored health pool (mentorMode.js: rawMax / mentoredMax). Both are 1
@@ -856,6 +909,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
       // a literal 0 stamped HealthLeech's use clock at the epoch. The
       // dispatcher falls back to the HOST's classic minute.
       nowMinutes: enchantCtx?.nowMinutes ?? null, ctx: enchantCtx,
+      strike: notes,   // this blow's own notes stand for it: all its life steal shares one limit (systems/lifeSteal.js)
     });
     noteBlowStep(notes, 'enchantment', stepFrom, damage);
   }
@@ -871,12 +925,12 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // a vampire's iron blade on a ghost never fed. worldTick.js's
   // playerWeaponHitEntity is the one dispatcher; the strike sites call it.
   onStruckPart?.(struckPart);
-  tellPlayerStruck(attacker, target, damage, struckPart);
+  tellPlayerStruck(attacker, target, damage, struckPart, beforeArmourTimes(notes));
   // AUDIT SET M2: MY BLOW, LANDED - every named strike listener told the blow's FINAL damage at a foe (after either
   // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
   // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
   if (attacker.isPlayer && !attacker.peer && !target.isPlayer && damage > 0) {
-    const info = { backstab: notes.backstab, blow: whole, wraps };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
+    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
     for (const fn of _playerStrikeListeners.values()) { try { fn(attacker, target, damage, weapon, info); } catch { /* a set is not the blow's problem */ } }
   }
   return report(damage);
@@ -892,9 +946,10 @@ export function foeDamageScaled(attacker, damage) {
 /**
  * A foe's blow at the player, told to what listens for one: the formula's tail tells each blow it rolls, and a blow
  * rolled elsewhere (the game server's) is told here too. The struck mark it leaves is what the player's door reads as
- * a foe's blow. `struckPart` is the body part the blow found, or -1 for none known.
+ * a foe's blow. `struckPart` is the body part the blow found, or -1 for none known, and `armourTimes` how many times
+ * larger the hit was before armour (hitBeforeArmour.js).
  */
-export function tellPlayerStruck(attacker, target, damage, struckPart = -1) {
+export function tellPlayerStruck(attacker, target, damage, struckPart = -1, armourTimes = 1) {
   // V3: the Ring of Namira, at DFU's own dispatch site - the tail of
   // CalculateAttackDamage when an ENEMY damages the PLAYER
   // (FormulaHelper.cs:702-719). The formula's registered-hook shape:
@@ -904,7 +959,7 @@ export function tellPlayerStruck(attacker, target, damage, struckPart = -1) {
     _playerStruckHook?.(attacker, target, damage);
     // SET2: and every named struck listener (Malacath's Spite of the Spurned) - the same moment, the same three words;
     // the Ring's one slot above stays its own
-    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage); } catch { /* a set is not the blow's problem */ } }
+    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage, armourTimes); } catch { /* a set is not the blow's problem */ } }
   }
   // SW1: PCAAO's `onAttackDamageCalculated`, at the same tail and in the
   // same registered-hook shape. Unlike V3's above it is NOT gated on
@@ -941,8 +996,8 @@ let _playerStruckHook = null;
  *  (V3: the Ring of Namira's reflection). */
 export function setPlayerStruckHook(fn) { _playerStruckHook = fn ?? null; }
 const _playerStruckListeners = new Map();
-/** SET2: NAMED listeners at the same tail - `fn(attacker, target, damage)`, told when a foe's attack (a weapon's or a
- *  monster's own) resolves with damage on the player, before any host subtracts it. A name re-registered replaces,
+/** SET2: NAMED listeners at the same tail - `fn(attacker, target, damage, armourTimes)`, told when a foe's attack (a
+ *  weapon's or a monster's own) resolves with damage on the player, before any host subtracts it. A name re-registered replaces,
  *  `null` removes; the Ring of Namira keeps its one slot above. Reporting only - an answer is ignored. */
 export function registerPlayerStruckListener(name, fn) { if (typeof fn === 'function') _playerStruckListeners.set(name, fn); else _playerStruckListeners.delete(name); }
 const _playerStrikeListeners = new Map();
@@ -1063,6 +1118,16 @@ export function enemyWeightClassicUnits(isClass, gender, mobileWeight, items = n
   const itemWeightsClassic = Math.trunc(totalWeight(items ?? []) * 4);
   const baseWeight = !isClass ? (mobileWeight ?? 0) : (gender === 'female' ? 240 : 350);
   return itemWeightsClassic + baseWeight;
+}
+
+/**
+ * A foe's weight in classic units, read from its entity alone: its class and gender, its kind's own weight
+ * (`basics`) and its kit (enemyWeightClassicUnits).
+ * @param {any} entity a foe's entity
+ * @returns {number}
+ */
+export function enemyEntityWeight(entity) {
+  return enemyWeightClassicUnits(entity?.isClass, entity?.gender, entity?.basics?.weight, entity?.items);
 }
 
 /** PT1: CalculateShopliftingChance, verbatim

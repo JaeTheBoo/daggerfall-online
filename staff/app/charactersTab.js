@@ -1,9 +1,9 @@
 // The Characters tab: World chat, then the realm's characters in play now (the rest behind a toggle) with how many play,
-// read again while the list is shown, then the watchlist and the struck and banned accounts; and one character's page
-// - a direct chat while they play, its record, its trends, the acts the member can take on it and its account, the
-// account's staff notes, and every piece it owns with Hold, Release and Revoke. Each card, fact and act stands only
-// where the member's grants name it (staffDoor.js `may`), so the page never asks a door the service would refuse. The
-// service checks each act and writes it in the staff audit log.
+// read again while the list is shown, then the watchlist, the trade holds standing now, and the struck and banned
+// accounts; and one character's page - a direct chat while they play, its record, its trends, the acts the member can
+// take on it and its account, the account's staff notes, and every piece it owns with Hold, Release and Revoke. Each
+// card, fact and act stands only where the member's grants name it (staffDoor.js `may`), so the page never asks a door
+// the service would refuse. The service checks each act and writes it in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
@@ -11,8 +11,10 @@ import { trendCard } from './trendChart.js';
 import { createChatBox } from './chatBox.js';
 import { createStruckBannedCard, createWatchlistCard, createDirectChatCard, createNotesCard, createMessageWatch, messageSentWords } from './moderationCards.js';
 import { RENAME_KINDS, RENAME_MAX, renameBody, moderationRefusalWords } from './moderationModel.js';
+import { createTradeHoldsCard } from './tradeHoldsCard.js';
+import { openForm, textField, numberField, choiceField, reasonField, noteField, banLengthField } from './actForm.js';
 import {
-  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
+  MUTE_MINUTES, FREEZE_MINUTES, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs, memberWords,
   transferWords, ACT_HINTS, CHARACTERS_POLL_MS, inPlayWords, aurumAmountOk, aurumAskWords,
 } from './actionsModel.js';
@@ -63,6 +65,10 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   const struckBanned = may('struck') || may('banned')
     ? createStruckBannedCard({ staff, setStatus, toast, onFind: findAccount, showStruck: may('struck'), showBanned: may('banned'), canUnban: may('unban') })
     : null;
+  // an act from the holds changes the struck and the banned, and a hold lifted leaves the character list's line
+  const tradeHolds = may('trade-hold')
+    ? createTradeHoldsCard({ staff, setStatus, toast, may, now, onOpen: (id) => showCharacter(id), onActed: () => Promise.all([struckBanned?.load(), pollList()]) })
+    : null;
   const messageWatch = createMessageWatch({ staff, setStatus, toast });
   /** The direct chat the character page shows, read while it is shown. */
   let directChat = null;
@@ -74,44 +80,6 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
 
   const card = (title, besideTitle, ...body) =>
     h('section', { class: 'card' }, h('header', null, h('h2', { text: title }), ...besideTitle), h('div', { class: 'body' }, ...body));
-
-  /**
-   * A small form: its fields, then Confirm and Cancel. `send` gets the fields' values and answers whether the act was
-   * done; the form closes when it was. @param {HTMLElement} slot @param {{ label: string, input: HTMLElement, read: () => any }[]} fields
-   * @param {string} confirmWords @param {(values: Record<string, any>) => Promise<boolean>} send @param {HTMLElement[]} [before]
-   */
-  function openForm(slot, fields, confirmWords, send, before = []) {
-    const confirm = h('button', { class: 'btn danger', type: 'submit' }, confirmWords);
-    const form = h(
-      'form',
-      { class: 'actform' },
-      ...before,
-      ...fields.map((field) => h('label', null, field.label, ' ', field.input)),
-      confirm,
-      h('button', { class: 'btn', type: 'button', hint: 'Closes this form. Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
-    );
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      confirm.disabled = true;
-      const done = await send(Object.fromEntries(fields.map((field) => [field.label, field.read()])));
-      if (done) fill(slot);
-      else confirm.disabled = false;
-    });
-    fill(slot, form);
-    fields[0]?.input?.focus?.();
-  }
-  const textField = (label, placeholder = '', most = 500) => {
-    const input = h('input', { type: 'text', maxlength: String(most), placeholder });
-    return { label, input, read: () => input.value.trim() };
-  };
-  const numberField = (label) => {
-    const input = h('input', { type: 'number', min: '1', step: '1', inputmode: 'numeric' });
-    return { label, input, read: () => Number(input.value) };
-  };
-  const choiceField = (label, choices, picked) => {
-    const input = h('select', null, ...choices.map((choice) => h('option', { value: String(choice.key), selected: choice.key === picked }, choice.words)));
-    return { label, input, read: () => input.value };
-  };
 
   /** An act's answer: told on the bar, and the character read again when it was done. */
   async function acted(answer, doneWords) {
@@ -252,8 +220,9 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   function showList() {
     shownId = null;
     stopDirectChat();
-    show(listCard, watchlist?.el ?? null, struckBanned?.el ?? null);
+    show(listCard, watchlist?.el ?? null, tradeHolds?.el ?? null, struckBanned?.el ?? null);
     watchlist?.start();
+    tradeHolds?.load();
     struckBanned?.load();
     startListPoll();
   }
@@ -450,10 +419,8 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     const slot = h('div');
     const target = record.account.id;
     const name = record.character.name;
-    const reasonField = () => textField('Reason', 'What they did');
-    const noteField = () => textField('Note', 'Why');
     const forms = {
-      ban: () => openForm(slot, [choiceField('For', BAN_DAYS.map((days) => ({ key: days, words: days === 0 ? 'for good' : countWords(days, 'day') })), BAN_DAYS[0]), reasonField()], `Ban ${record.account.name}`,
+      ban: () => openForm(slot, [banLengthField(), reasonField()], `Ban ${record.account.name}`,
         async (values) => acted(await staff.call('/v1/staff/ban', { target, click: clickId(randomBytes()), days: Number(values.For), reason: values.Reason || undefined }), `Banned ${record.account.name}.`)),
       unban: () => openForm(slot, [], `Unban ${record.account.name}`, async () => acted(await staff.call('/v1/staff/unban', { target }), `Unbanned ${record.account.name}.`)),
       mute: () => openForm(slot, [choiceField('For', MUTE_MINUTES.map((minutes) => ({ key: minutes, words: minuteWords(minutes) })), MUTE_MINUTES[1]), reasonField()], `Mute ${record.account.name}`,
@@ -616,7 +583,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   }
 
   /** The list view read again: its cards and the characters. */
-  const refreshList = () => Promise.all([struckBanned?.load(), watchlist?.load(), loadList()]);
+  const refreshList = () => Promise.all([struckBanned?.load(), tradeHolds?.load(), watchlist?.load(), loadList()]);
 
   return {
     el,

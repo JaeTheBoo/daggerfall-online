@@ -10,43 +10,43 @@ import { SeatMagic } from '../../game-server/src/seatMagic.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { toldOff } from '../../game-server/src/seatBuffs.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal } from '../../src/systems/statMods.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 /** Orc Strength: Fortify Strength on the caster, in SPELLS.STD. */
 const ORC_STRENGTH = 82;
 
-test('buffs: a record raises no attribute by what its save told: a Fortify, a raised ceiling, a poison\'s gain; what lowers stays', { skip }, async () => {
+test('buffs: a record raises no attribute by what its save told: a Fortify, a poison\'s gain, a disease\'s gain; what lowers stays', { skip }, async () => {
   const save = JSON.parse(await characterSave(ARENA2, { name: 'Ann', kind: 'fighter', level: 10 }));
   const plain = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
   const base = liveStat(plain, 'strength');
   save.activeEffects = [
-    { kind: 'fortifyAttribute', stat: 'strength', magnitude: 450, roundsRemaining: 9999, statMaxMods: { strength: 450 } },
+    { kind: 'fortifyAttribute', stat: 'strength', magnitude: 450, roundsRemaining: 9999 },
     { kind: 'poison', statMods: { strength: 50, agility: -5 }, roundsRemaining: 99 },
     { kind: 'drainAttribute', stat: 'strength', magnitude: 3, roundsRemaining: 99 },
   ];
   const sheet = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
   assert.equal(liveStat(sheet, 'strength'), base - 3, 'the drain stands, the forged gains do not');
   assert.equal(liveStat(sheet, 'agility'), liveStat(plain, 'agility') - 5, 'a poison\'s loss stands');
-  assert.equal(toldOff({ activeEffects: [{ kind: 'artifact', statMods: { strength: 20 } }, { kind: 'disease', statMaxMods: { luck: 9 } }] }), 2);
-  const told = { activeEffects: [{ kind: 'disease', statMaxMods: { luck: 9 }, statMods: { luck: -2 } }] };
+  assert.equal(toldOff({ activeEffects: [{ kind: 'artifact', statMods: { strength: 20 } }, { kind: 'fortifyAttribute', stat: 'luck', magnitude: 9 }] }), 2);
+  const told = { activeEffects: [{ kind: 'disease', statMods: { luck: 9, agility: -2 } }] };
   toldOff(told);
-  assert.deepEqual(told.activeEffects, [{ kind: 'disease', statMods: { luck: -2 } }], 'a raised ceiling is taken off the entry it rode, its loss kept');
+  assert.deepEqual(told.activeEffects, [{ kind: 'disease', statMods: { agility: -2 } }], 'a disease\'s gain is taken off, its loss kept');
 });
 
-test('buffs: a vampire\'s record keeps its night gain past 100 - the raised ceiling is the curse\'s own, taken from its clipped map', { skip }, async () => {
+test('buffs: a vampire\'s record keeps its night gain past 100, taken from the curse\'s clipped map', { skip }, async () => {
   const save = JSON.parse(await characterSave(ARENA2, { name: 'Ann', kind: 'fighter', level: 10 }));
   save.stats = { ...save.stats, strength: 96 };
   const plain = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
   save.activeEffects = [
     ...(save.activeEffects ?? []),
-    { kind: 'racialOverride', racial: 'vampirism', clan: 0, statMods: { strength: 500 }, statMaxMods: { strength: 500, luck: 9 } },
+    { kind: 'racialOverride', racial: 'vampirism', clan: 0, statMods: { strength: 500 } },
   ];
   const sheet = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
   const curse = sheet.activeEffects.find((/** @type {any} */ a) => a.kind === 'racialOverride');
-  assert.deepEqual([curse.statMods, curse.statMaxMods], [{ strength: 24 }, { strength: 24 }], 'a quarter of 96, and the cap lifted by it alone');
-  assert.equal(liveStat(sheet, 'strength'), liveStat(plain, 'strength') + 24, 'the whole gain, past 100');
+  assert.deepEqual(curse.statMods, { strength: 24 }, 'a quarter of 96');
+  assert.equal(liveStatTotal(sheet, 'strength'), liveStatTotal(plain, 'strength') + 24, 'the whole gain, past 100');
   assert.ok(liveStat(sheet, 'strength') > 100);
 });
 

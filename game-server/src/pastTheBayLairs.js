@@ -85,11 +85,13 @@ export const warmLairs = (files) => void lairPlaces(files);
 
 /**
  * The lair of cell `c` past the Bay as its page stands it, or null: no continent, or no lair its page stands there.
- * @param {{ bytes?: (name: string) => Uint8Array, blocks?: any }} files @param {number} c
+ * With `dayRoll` (`{ day, roll }`, src/world/dungeon/dungeonDayRoll.js) it is laid from that day's roll, as the page
+ * that names the day's room laid it.
+ * @param {{ bytes?: (name: string) => Uint8Array, blocks?: any }} files @param {number} c @param {?object} [dayRoll]
  */
-export function lairAt(files, c) {
+export function lairAt(files, c, dayRoll = null) {
   const places = lairPlaces(files);
   if (!places) return null;
   const { px, py } = lairSite(c);
-  return places.lairLocationAt(px, py);
+  return dayRoll ? places.lairLocationOn(px, py, dayRoll) : places.lairLocationAt(px, py);
 }

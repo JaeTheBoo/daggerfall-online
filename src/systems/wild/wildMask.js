@@ -1,8 +1,9 @@
 // @ts-check
 // A TIERED GROUND'S MASK: a grid of cells over the world's map pixels that says which pixels are the ground's, how deep
-// each lies from its edge, and so which of the four rings it stands in. Cyrodiil's tiers are laid on one
-// (cyrodiilZone.js builds it). The maps draw the rings off it, the halls and the giants stand by it, and a foe's or a
-// pile's ring is read off it. A leaf: it imports only the ring count, so a dungeon's build and the maps can read it.
+// each lies from its edge, and so (with how far it lies from a centre) which of the four rings it stands in. Cyrodiil's
+// tiers are laid on one (cyrodiilZone.js builds it). The maps draw the rings off it, the halls and the giants stand by
+// it, and a foe's or a pile's ring is read off it. A leaf: it imports only the ring count, so a dungeon's build and the
+// maps can read it.
 import { WILD_RINGS } from './wildZone.js';
 
 /** How far from the ground's edge the mask's `near` band reaches, in map pixels (one is ~820 m). */
@@ -44,10 +45,59 @@ export function maskWorldBox(mask) {
 /** The ring a cell of depth `d` stands in - 1 (the outer quarter of the ground's depth) to 4 (its heart); 0 for none. */
 export const ringOfDepth = (mask, d) =>
   d && mask?.maxDepth ? Math.max(1, Math.min(WILD_RINGS, Math.ceil((d / mask.maxDepth) * WILD_RINGS))) : 0;
-/** A cell's ring by its depth (ringOfDepth); 0 outside the ground. */
+/** A cell's ring by its index on the grid: the mask's centred rings where it has a centre (buildWildMask's `rings`), else
+ *  by its depth (ringOfDepth); 0 outside the ground. */
+export const ringOfIndex = (mask, i) => (mask?.rings ? mask.rings[i] : ringOfDepth(mask, mask?.depth?.[i] ?? 0));
+/** A cell's ring (ringOfIndex); 0 outside the ground. */
 export function ringOfCell(mask, cx, cy) {
   if (!mask?.depth || !onGrid(mask, cx, cy)) return 0;
-  return ringOfDepth(mask, mask.depth[cy * mask.width + cx]);
+  return ringOfIndex(mask, cy * mask.width + cx);
+}
+
+/** The share of a centred ground each ring holds, outer first, in sixteenths: the shares four rings of equal width hold
+ *  on a round ground. */
+export const CENTRED_RING_SHARES = Object.freeze([7, 5, 3, 1]);
+
+/**
+ * THE RINGS ROUND A CENTRE: a cell's way out (its distance from the centre over that and its depth together) sets its
+ * ring, cut so each ring holds its share (CENTRED_RING_SHARES). The cells nearest the centre are the heart, which reaches
+ * out where the ground is deepest. Distance runs in the depth's measure, three a cell's side. Math.sqrt, not Math.hypot,
+ * and a tie to the lower index, so every engine cuts the same rings.
+ * @param {{ width: number, height: number, ox: number, oy: number, cell: number, depth: Uint16Array, box: {x0:number,y0:number,x1:number,y1:number} }} p
+ * @param {{ x: number, y: number }} centre a world map pixel
+ */
+function centredRings({ width, height, ox, oy, cell, depth, box }, centre) {
+  const wayOut = new Float64Array(width * height);
+  /** @type {number[]} */ const cells = [];
+  const centreX = (centre.x - ox) / cell,
+    centreY = (centre.y - oy) / cell;
+  for (let y = box.y0; y <= box.y1; y++) {
+    for (let x = box.x0; x <= box.x1; x++) {
+      const i = y * width + x,
+        d = depth[i];
+      if (!d) continue;
+      const dx = x + 0.5 - centreX,
+        dy = y + 0.5 - centreY,
+        fromCentre = 3 * Math.sqrt(dx * dx + dy * dy);
+      wayOut[i] = fromCentre / (fromCentre + d);
+      cells.push(i);
+    }
+  }
+  cells.sort((a, b) => wayOut[a] - wayOut[b] || a - b);
+  const rings = new Uint8Array(width * height),
+    sixteenths = CENTRED_RING_SHARES.reduce((sum, share) => sum + share, 0);
+  let ring = WILD_RINGS,
+    taken = CENTRED_RING_SHARES[WILD_RINGS - 1],
+    end = Math.ceil((cells.length * taken) / sixteenths);
+  for (let rank = 0; rank < cells.length; rank++) {
+    while (rank >= end && ring > 1) {
+      ring--;
+      taken += CENTRED_RING_SHARES[ring - 1];
+      end = Math.ceil((cells.length * taken) / sixteenths);
+    }
+    rings[cells[rank]] = ring;
+  }
+  return rings;
 }
 
 /**
@@ -206,11 +256,11 @@ function pixelBits({ width, height, ox, oy, cell, pixelIn }) {
 
 /**
  * The ground over a `width` x `height` grid of cells: `inside` and `near` (inside, or within `nearPx` map pixels of an
- * inside cell - a cell at the least) as one byte a cell, each inside cell's depth, and the inside's box (cells). `inZone`
- * answers a cell; what the ground encloses is inside too (fillEnclosed). With `pixelIn` (a whole pixel's law, cells of
- * PIXEL_CELL_MAX or less) the ground is that law's to the pixel (`bits`, pixelBits): a cell is `inside` where its middle
- * pixel is, the depth and the rings run on cells, and every ask of a place reads its own pixel's bit.
- * @param {{ width: number, height: number, inZone?: (cx: number, cy: number) => boolean, ox?: number, oy?: number, cell?: number, nearPx?: number, pixelIn?: ((x: number, y: number) => boolean)|null }} p
+ * inside cell) a byte a cell, each inside cell's depth, the inside's box (cells), and with a `centre` (a world map pixel)
+ * its rings round it (`rings`, centredRings). `inZone` answers a cell; what the ground encloses is inside too. With
+ * `pixelIn` (a whole pixel's law, cells of PIXEL_CELL_MAX or less) the ground is that law's to the pixel (`bits`): a cell
+ * is `inside` where its middle pixel is, the depth and rings run on cells, and a place's ask reads its own pixel's bit.
+ * @param {{ width: number, height: number, inZone?: (cx: number, cy: number) => boolean, ox?: number, oy?: number, cell?: number, nearPx?: number, pixelIn?: ((x: number, y: number) => boolean)|null, centre?: { x: number, y: number }|null }} p
  */
 export function buildWildMask({
   width,
@@ -221,6 +271,7 @@ export function buildWildMask({
   cell = 1,
   nearPx = WILD_NEAR_PX,
   pixelIn = null,
+  centre = null,
 }) {
   const exact = pixelIn && cell <= PIXEL_CELL_MAX ? pixelBits({ width, height, ox, oy, cell, pixelIn }) : null;
   const m = Math.floor(cell / 2),
@@ -295,6 +346,7 @@ export function buildWildMask({
       }
     }
   }
+  const box = x1 >= 0 ? { x0, y0, x1, y1 } : null;
   return {
     width,
     height,
@@ -305,13 +357,14 @@ export function buildWildMask({
     near,
     depth,
     maxDepth,
-    box: x1 >= 0 ? { x0, y0, x1, y1 } : null,
+    box,
     bits: exact?.bits ?? null,
+    rings: centre && box ? centredRings({ width, height, ox, oy, cell, depth, box }, centre) : null,
   };
 }
 
 /**
- * THE RING of world map pixel (x, y) - 1 (the outer quarter of the ground's depth) to 4 (its heart) - or 0 outside the
+ * THE RING of world map pixel (x, y) - 1 (by the ground's edge) to 4 (its heart) - or 0 outside the
  * ground (or with no mask). The mask defaults to the registered one (setWildMask).
  */
 export function wildRingAt(x, y, mask = _mask) {

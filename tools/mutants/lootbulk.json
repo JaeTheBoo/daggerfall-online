@@ -27,6 +27,15 @@
     ]
   },
   {
+    "name": "LOOT-BULK-stash-all-reads-the-lock-only-over-the-ground",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "      if (isLocked(item)) return { verdict: 'skip', refusal: { text: lockedText(itemLongName(item, { getQuest: deps.getQuest ?? null })) } };",
+    "new": "      if (remote.kind === 'ground' && isLocked(item)) return { verdict: 'skip', refusal: { text: lockedText(itemLongName(item, { getQuest: deps.getQuest ?? null })) } };",
+    "tests": [
+      "test/ui/lootbulk.test.js"
+    ]
+  },
+  {
     "name": "CONTAINER-PEEK-asks-the-room-for-every-key",
     "file": "src/systems/containerPreview.js",
     "old": "    if (typeof key !== 'string' || (!key.startsWith('container:') && !key.startsWith('decor:'))) return null;",

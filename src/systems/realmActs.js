@@ -161,6 +161,8 @@ export const actWaiting = () => asked.size > 0 || (unanswered.size > 0 && !home?
 
 /** A money act's id: 16 hex digits the home keeps its answer under (heldClock.js `ma`). */
 const actIdOf = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+/** A money act's id as a caller may keep one. */
+const ACT_ID_RE = /^[0-9a-f]{16}$/;
 
 /** @param {any} entity @param {string} k @param {any} a */
 const refusalOf = (entity, k, a) => (Object.hasOwn(ACT_REFUSALS, k) ? ACT_REFUSALS[k](entity, a) : null);
@@ -273,12 +275,12 @@ export function actSettle(entity, k, a, shown = null, onLate = null, half = null
  * while one waits, a timed-out one too. A money act has its own id, never taken for another with the same arguments.
  * `half` is the page's half its window runs on a yes. `shown` and `onLate` let the asking window say it (actSettle).
  * @param {any} entity @param {string} k @param {any} [a] @returns {Promise<ActAnswer>}
- * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null, half?: ActHalf }} [o]
+ * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null, half?: ActHalf, id?: string | null }} [o] `id`: a money act's id its caller keeps, to ask the same act again after a lost answer
  */
-export function doAct(entity, k, a = {}, { shown = null, onLate = null, half = null } = {}) {
+export function doAct(entity, k, a = {}, { shown = null, onLate = null, half = null, id = null } = {}) {
   const session = home && !home.lost ? home : null;
   if (!session || !Object.hasOwn(ACT_RULES, k)) return Promise.resolve(runHere(entity, k, a ?? {}));
-  const args = goldKind(k) ? { ...(a ?? {}), i: actIdOf() } : (a ?? {});
+  const args = goldKind(k) ? { ...(a ?? {}), i: typeof id === 'string' && ACT_ID_RE.test(id) ? id : actIdOf() } : (a ?? {});
   const why = refusalOf(entity, k, args);
   if (why) return Promise.resolve({ ok: false, text: why });
   const key = `${k}:${JSON.stringify(args)}`;

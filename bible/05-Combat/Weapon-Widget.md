@@ -12,7 +12,8 @@ under its card on the Mods page. The vendored record is `vendor/weapon-widget/`.
   the swing machine steps; `ctx` carries the art, the weapon, the machine, the motor's words and the frame's look in
   DFU's own axes. `draw` is its repaint: one screen quad of the current frame over `GetWeaponRect`.
 - **Coroutines** are generators on Unity's clock: `WaitForSeconds` and `WaitForEndOfFrame` (`endOfFrame`, called by
-  the rig after its draw).
+  the rig after its draw). With Swings off, the strike keeps a frame's leftover time, as the player's swing does
+  (`src/combat/swingClock.js`). A blow begun before the last one recovers ends that recovery, so every blow is drawn.
 - **Arithmetic split out** (`src/combat/weapon/weaponWidgetMotion.js`): settings (`readWidgetSettings`), the Offset,
   Bob and Inertia modules and the rect transform, so the gun and pistol labs run the same code.
 - **The hit seam.** `onAttackDamageCalculated` is fed from `resolveHit` for the player's own blows (recoil, parry

@@ -443,8 +443,8 @@
   {
     "name": "ROW27-3-the-packs-no-craft-act",
     "file": "src/net/realm/actKinds.js",
-    "old": "  'cardPackBuy',\n  'cardPackOpen',\n  'portalBuy',\n]);",
-    "new": "]);",
+    "old": "  'cardPackBuy',\n  'cardPackOpen',\n  'portalBuy',\n  'profScroll',",
+    "new": "  'profScroll',",
     "tests": [
       "test/server/charhome_cardpacks.test.js"
     ]

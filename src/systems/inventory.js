@@ -31,6 +31,7 @@ import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../n
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
 import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
 import { gainTold, coinTaken } from './gainGate.js';   // gold in is claimed of the character's home
+import { carriedShiftKg } from './spell/potionEffects.js';   // a potion's Feather and Burden
 
 /** A letter of credit for `value` put at the front of `entity`'s pack, and claimed of the home as coin is, by its
  *  source (gainGate.js). @param {any} entity @param {number} value @param {string | null} [source] */
@@ -685,17 +686,16 @@ export const weightInGPUnits = (kg) => Math.round(kg * 400);
  *  proceeds would push the player past MaxEncumbrance. */
 export const GOLD_PIECE_WEIGHT_KG = 0.0025;
 
-/** PlayerEntity.CarriedWeight (:184), verbatim:
- *  `Items.GetWeight() + (goldPieces * DaggerfallBankManager
- *  .goldPieceWeightInKg)`. E4: with gold off the item list this is the
- *  only honest reading of what the player carries, and it is what the
- *  four readers DFU has all ask for - the character sheet's
- *  encumbrance line (:404), DaggerfallInventoryWindow.GetCarriedWeight
- *  (:852-855, which the CanCarryAmount gate reads), the bank's
- *  withdrawal weight test (DaggerfallBankManager.cs:370) and
- *  LevitateMotor's over-encumbered walk (:83). */
-export const carriedWeight = (entity) =>
-  totalWeight(entity?.items ?? []) + goldPiecesOf(entity) * GOLD_PIECE_WEIGHT_KG;
+/** PlayerEntity.CarriedWeight (:184): `Items.GetWeight() + (goldPieces * DaggerfallBankManager.goldPieceWeightInKg)`,
+ *  plus a potion's Burden less its Feather (spell/potionEffects.js carriedShiftKg), DFU having neither. Feather takes the
+ *  load to nothing at most, and a purse below nothing still reads below it. E4: with gold off the item list this is the only honest reading of what the player carries, and it is
+ *  what the four readers DFU has all ask for - the character sheet's encumbrance line (:404),
+ *  DaggerfallInventoryWindow.GetCarriedWeight (:852-855, which the CanCarryAmount gate reads), the bank's withdrawal
+ *  weight test (DaggerfallBankManager.cs:370) and LevitateMotor's over-encumbered walk (:83). */
+export const carriedWeight = (entity) => {
+  const own = totalWeight(entity?.items ?? []) + goldPiecesOf(entity) * GOLD_PIECE_WEIGHT_KG;
+  return own + Math.max(carriedShiftKg(entity), -Math.max(0, own));
+};
 
 /** CARRY-CLAIMS: what `n` of a piece weighs in the pack - coin by the purse's own weight. */
 export const pieceKg = (item, n) => Math.max(0, n) * (isGoldPieces(item) ? GOLD_PIECE_WEIGHT_KG : effectiveUnitWeightInKg(item));

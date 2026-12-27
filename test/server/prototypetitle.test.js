@@ -109,7 +109,7 @@ test("beta and live both name Discord's QA Tester role", () => {
 });
 
 test('the game draws The Prototype as black letters edged and lit in white, on a plate of lightning', () => {
-  assert.equal(TITLES[TITLES.length - 1], 'prototype', 'last, so no title before it moves');
+  assert.equal(TITLES.at(-2), 'prototype', 'joined last, so no title before it moves');
   assert.equal(TITLE_TEXT.prototype, 'The Prototype');
   const badge = titleBadge({ title: 'prototype' });
   assert.equal(badge?.flame, true, 'drawn on its plate');

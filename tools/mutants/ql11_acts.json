@@ -128,8 +128,8 @@
   {
     "name": "AUDIT-QL-ACTS-ACTS-4-profBook-a-dish-counted-the-old-gate",
     "file": "src/net/profBook.js",
-    "old": "if (w.brew !== true && recipeById(w.recipe)?.kind !== 'dish') noteAct",
-    "new": "if (w.brew !== true) noteAct",
+    "old": "if (w.brew !== true && w.mix !== true && recipeById(w.recipe)?.kind !== 'dish') noteAct",
+    "new": "if (w.brew !== true && w.mix !== true) noteAct",
     "tests": [
       "test/systems/questlines/ql11_acts.test.js"
     ]

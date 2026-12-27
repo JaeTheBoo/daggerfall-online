@@ -1184,7 +1184,8 @@ async function decodes(blob) {
   }
 }
 const STYLE_ID = 'replacements-pane-style';
-function injectReplacementsStyle(doc = document) {
+/** The pane's look, laid once a page; the Music pane wears it too. */
+export function injectReplacementsStyle(doc = document) {
   if (doc.getElementById(STYLE_ID)) return;
   const style = doc.createElement('style');
   style.id = STYLE_ID;

@@ -14,6 +14,7 @@ import { lairCellOf, lairPlaceId, lairSite, lairPixelOfId } from '../../src/worl
 import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { _resetForTests } from '../../src/systems/uiPrefs.js';
+import { hostText } from '../hostText.mjs';
 
 afterEach(() => { _resetForTests(); restoreDiscovery(null); delete globalThis.location; delete globalThis.document; });
 
@@ -51,6 +52,19 @@ test('FIND-FOUND THE ROWS: each found place past the Bay on its own pixel and it
     { name: 'Helbenar', regionName: 'Morrowind', x: MW.x, y: MW.y, port: false },
     { name: 'The Hold of Dren', regionName: 'Morrowind', x: site.px, y: site.py, port: false },
   ]);
+});
+
+test('a found lair is listed under the name it stands under now, not the one it was found under; a countryside place, and a lair no name comes for, keep the store\'s', () => {
+  const cell = lairCellOf(MW.x + 40, MW.y), site = lairSite(cell);
+  const found = [
+    { mapId: lairPlaceId(cell), regionName: 'Cyrodiil', locationName: 'The Hold of Nilus' },
+    { mapId: countryId(MW), regionName: 'Morrowind', locationName: 'Helbenar' },
+  ];
+  const asked = [];
+  const nameNow = (x, y) => { asked.push([x, y]); return 'The Hold of Magsion'; };
+  assert.deepEqual(tamrielFoundRows(found, nameNow).map((row) => [row.name, row.x, row.y]), [['The Hold of Magsion', site.px, site.py], ['Helbenar', MW.x, MW.y]]);
+  assert.deepEqual(asked, [[site.px, site.py]], 'the lair alone is asked, on its own pixel');
+  assert.equal(tamrielFoundRows(found, () => '')[0].name, 'The Hold of Nilus');
 });
 
 /** Just enough document for the held map's chrome (test/ui/bayleft_find.test.js's). */
@@ -94,6 +108,29 @@ test('FIND-FOUND THE BOX: with the continent on, a quest\'s town past the Bay is
   assert.deepEqual([win._selected?.pastBay, win._selected?.name, win._selected?.x, win._selected?.y], [true, 'Helbenar', MW.x + 0.5, MW.y + 0.5]);
   win._tamriel = false;
   assert.deepEqual(helbenar(), [], 'the Bay\'s sheet alone: nothing past it');
+});
+
+test('the box finds a found lair by the name the day\'s roll gives it, from the moment the roll moves, and no more by the name it was found under', () => {
+  _resetForTests();
+  globalThis.location = { search: '?skin=enhanced' };
+  globalThis.document = fakeDocument();
+  const cell = lairCellOf(MW.x + 40, MW.y), site = lairSite(cell);
+  let nameNow = 'The Hold of Nilus', placesVersion = '0';
+  const win = new HeldMapWindow({
+    getPlayerPixel: () => ({ x: 5, y: 5 }), getClimateIndex: () => 231, woods: { heightMapBuffer: new Uint8Array(100).fill(10) }, mapSize: { width: 10, height: 10 },
+    gold: () => 1e6, goldPieces: () => 1e6, hasHorse: false, hasCart: false, hasShip: false, diseaseCount: () => 0, poisonCount: () => 0,
+    tamrielPlaceName: () => nameNow, tamrielPlacesVersion: () => placesVersion,
+  });
+  for (let i = 0; i < 20; i++) win.tick(0.05);
+  win._tamriel = true;
+  discoverLocation(lairPlaceId(cell), { regionName: 'Cyrodiil', locationName: 'The Hold of Nilus' });
+  const found = (name) => win._findLocations(name).filter((e) => e.pastBay && e.name === name).map((e) => e.pos);
+  const at = [{ x: site.px, y: site.py }];
+  assert.deepEqual([found('The Hold of Nilus'), found('The Hold of Magsion')], [at, []], 'the day it was found');
+  nameNow = 'The Hold of Magsion';
+  placesVersion = '1';
+  assert.deepEqual([found('The Hold of Nilus'), found('The Hold of Magsion')], [[], at], 'the next day');
+  assert.match(hostText('src/scenes/world.js'), /tamrielPlacesVersion: provinceQuestPlaces\.version,/, 'the world hands the map the stamp the rolls move');
 });
 
 test('AUDIT FIND-FOUND F1, F2 one name, many places: found homonyms past the Bay come nearest first, each with its way from the player in the board\'s words; a find reads the found rows again, never MAPS.BSA\'s (mutants: the homonyms unsorted; no way; the Bay\'s rows read on every find)', () => {

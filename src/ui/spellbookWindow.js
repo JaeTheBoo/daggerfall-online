@@ -135,6 +135,7 @@ import { InputMessageBoxWindow } from './inputMessageBox.js';   // CM6: the rena
 import { codeMeans } from '../systems/inputActions.js';   // UXB1-S: its own key, shared or not
 import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { damageEffectShares } from '../systems/spell/damageEffectShares.js';   // which damage effects land at a share, for their mark
+import { castingLevel } from '../systems/mentorMode.js';   // the level a cast rolls and costs at
 import {
   preloadSpellIcons, drawSpellIcon, drawTargetIcon, drawElementIcon,
   TARGET_DESCRIPTIONS, ELEMENT_DESCRIPTIONS,
@@ -571,9 +572,9 @@ export class SpellbookWindow {
     return [template.group, this._landsHalf(slot) ? `${subgroup} ${halfDamageMarkText()}`.trim() : subgroup];
   }
 
-  /** Whether the selected spell's effect in this slot is a damage effect that lands at a share, at my level. */
+  /** Whether the selected spell's effect in this slot is a damage effect that lands at a share, at the level I cast at. */
   _landsHalf(slot) {
-    return damageEffectShares(spellEffects(this.selected), this.deps.entity?.level ?? 1)[slot] < 1;
+    return damageEffectShares(spellEffects(this.selected), castingLevel(this.deps.entity))[slot] < 1;
   }
 
   // --- the buttons (:729-1020) ---

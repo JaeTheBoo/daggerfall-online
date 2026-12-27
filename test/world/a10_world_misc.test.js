@@ -399,15 +399,15 @@ test('A10: the anchor is a BOOKMARK, not a save - it never writes the live scene
 
 test('A10: the dungeon context routes Recall UP when the streaming host mounted it', () => {
   const dc = read('src/scenes/dungeonContext.js');
-  assert.match(dc, /onTeleport: \(\) => \{\s*\n\s*if \(opts\.onTeleport\) \{ opts\.onTeleport\(\); return; \}/,
+  assert.match(dc, /onTeleport: \(o\) => \{\s*\n\s*if \(opts\.onTeleport\) \{ opts\.onTeleport\(o\); return; \}/,
     'the mounted arm takes the host\'s prompt');
   assert.match(dc, /Recall pends in the standalone dungeon/,
     'and the standalone ?dungeon probe keeps the honest refusal - the AUDIT 24 seam shape, deliberate');
   const wm = read('src/scenes/worldModes.js');
-  assert.match(wm, /onTeleport: host\.onTeleport \? \(\) => host\.onTeleport\(\) : null,/,
+  assert.match(wm, /onTeleport: host\.onTeleport \? \(o\) => host\.onTeleport\(o\) : null,/,
     'worldModes hands the outer host\'s prompt down to the context it mounts');
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /onTeleport: \(\) => teleportPrompt\(\),/, 'and the outer host supplies it - twice, engine and modes');
+  assert.match(w, /onTeleport: \(o\) => \(o\?\.recall \? recallToAnchor\(\) : teleportPrompt\(\)\),/, 'and the outer host supplies it - twice, engine and modes');
 });
 
 test('A10 CLOSEOUT: PlayerGPS freezes its map pixel underground (StreamingWorld.cs:297-301)', () => {

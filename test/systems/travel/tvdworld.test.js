@@ -10,12 +10,12 @@ import { join } from 'node:path';
 
 import { createTravelLairs, TV_LAIR_READS } from '../../../src/systems/travel/travelLairs.js';
 import { lairCellOf, lairSite, lairPlaceId } from '../../../src/world/tamrielDungeons.js';
-import { filedSpawns, nearDungeons, dungeonRows } from '../../../src/systems/travel/travelDungeons.js';
+import { filedSpawns, nearDungeons, dungeonRows, TV_SPAWN_MARK_REACH } from '../../../src/systems/travel/travelDungeons.js';
 import { createTravelViewDungeons } from '../../../src/scenes/travelViewDungeonsHost.js';
 import { TV_FAR_RANGE } from '../../../src/systems/travel/travelFarPlaces.js';
 import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { discoverLocation, restoreDiscovery } from '../../../src/systems/discovery.js';
-import { spawnedMapId, WORLD_SALT } from '../../../src/world/spawnedDungeons.js';
+import { spawnedMapId, spawnsDungeon, WORLD_SALT } from '../../../src/world/spawnedDungeons.js';
 import { inBay } from '../../../src/world/tamriel/tamrielFrame.js';
 import { hostText } from '../../hostText.mjs';
 
@@ -39,7 +39,7 @@ function places({ ver = 'v1' } = {}) {
   P.version = () => P.ver;
   return P;
 }
-const SKYRIM = { x: 2215, y: -371 };
+const SKYRIM = { x: 1744, y: -19 };
 const sitesWithin = (at, range) => {
   const seen = new Set(), out = [];
   for (let y = at.y - range; y <= at.y + range; y++) for (let x = at.x - range; x <= at.x + range; x++) {
@@ -123,7 +123,9 @@ test('TVD-WORLD the host: past the Bay the Overworld\'s dungeons are its lairs -
     while (frames < 20) { const next = t.travelViewDungeons(); frames++; if (next === list) break; list = next; }
     assert.ok(frames > 2 && frames < 20, `filled in over ${frames} frames, then kept`);
     assert.ok(list.length > 0 && list.every((g) => g.key.startsWith('dng:') && !g.found && !g.spawn && g.loc?.country?.dungeon), 'its lairs, unfound - each a "?"');
-    const g = list[0];
+    // one past the view's grid (state.terrainDistance): a found one inside it is TV2's plate, off this list
+    const g = list.find((p) => Math.max(Math.abs(p.px - SKYRIM.x), Math.abs(p.py - SKYRIM.y)) > 3);
+    assert.ok(g, 'a lair past the grid');
     assert.equal(t.tvDungeonFound(g.px, g.py), false);
     assert.equal(discoverLocation(g.row.mapID, { regionName: 'Skyrim', locationName: g.loc.name }), true);
     assert.equal(t.tvDungeonFound(g.px, g.py), true, 'found, by its own id');
@@ -132,11 +134,11 @@ test('TVD-WORLD the host: past the Bay the Overworld\'s dungeons are its lairs -
     assert.deepEqual([plate.found, plate.summary?.name, plate.summary?.mapId, plate.summary?.pixel], [true, g.loc.name, g.row.mapID, { x: g.px, y: g.py }], 'a plate, its journey the summary');
     // the find's reach (world.js TV_FIND_REACH, 4): its cells read whole in one call
     const f = tvd({ at: SKYRIM });
-    for (const at of [SKYRIM, { x: 2219, y: -366 }, { x: 2900, y: 900 }]) {
+    for (const at of [SKYRIM, { x: 1748, y: -14 }, { x: 1600, y: 800 }]) {
       const want = sitesWithin(at, 4).length;
       assert.equal(f.tvDungeonRowsAt(at, 4).filter((r) => r.lair).length, want, `the find's reach in one call (${want} at ${at.x},${at.y})`);
     }
-    assert.ok([SKYRIM, { x: 2219, y: -366 }, { x: 2900, y: 900 }].some((at) => sitesWithin(at, 4).length > 0), 'a reach that holds a lair');
+    assert.ok([SKYRIM, { x: 1748, y: -14 }, { x: 1600, y: 800 }].some((at) => sitesWithin(at, 4).length > 0), 'a reach that holds a lair');
     // deep in the Bay: the map's rows alone, the places host never asked
     const P = places();
     const b = tvd({ at: { x: 495, y: 248 }, P, index: new Map([['500,250', { name: 'Old Keep', exterior: { exteriorData: { width: 1, height: 1, blockNames: ['RESIAA00.RMB'] } } }]]) });
@@ -149,8 +151,8 @@ test('TVD-WORLD the host: past the Bay the Overworld\'s dungeons are its lairs -
 test('TVD-WORLD the host: a found spawn past the Bay, its pixel never built, stands on the Overworld (tvFiledSpawns on the world\'s grid, its id the spawn lane\'s)', () => {
   restoreDiscovery(null);
   try {
-    const [sx, sy] = [2216, -371];
-    const stood = { name: 'Old Crypt (2216,-371)', spawned: true, mapTableData: { mapId: spawnedMapId(WORLD_SALT, sx, sy) } };
+    const [sx, sy] = [1745, -21];
+    const stood = { name: 'Old Crypt (1745,-21)', spawned: true, mapTableData: { mapId: spawnedMapId(WORLD_SALT, sx, sy) } };
     const t = tvd({ at: SKYRIM });
     t.host.tvSpawnAt = (x, y) => (x === sx && y === sy ? stood : null);
     const t2 = createTravelViewDungeons(t.host);
@@ -158,6 +160,47 @@ test('TVD-WORLD the host: a found spawn past the Bay, its pixel never built, sta
     const filed = t2.tvFiledSpawns(SKYRIM).filter((s) => s.x === sx && s.y === sy);
     assert.equal(filed.length, 1, 'its pixel past the Bay read');
   } finally { restoreDiscovery(null); }
+});
+
+test('an unfound spawn near by has a "?" before its ground is built, on the Bay and past it, online alone, and a found one its plate', () => {
+  restoreDiscovery(null);
+  try {
+    for (const at of [{ x: 495, y: 248 }, SKYRIM]) {
+      const stood = (x, y) => ({ name: `Old Crypt (${x},${y})`, spawned: true, mapTableData: { mapId: spawnedMapId(WORLD_SALT, x, y) }, exterior: { exteriorData: { width: 1, height: 1, blockNames: ['RESIAA00.RMB'] } } });
+      const listOf = ({ online = true, index = new Map(), announced = null } = {}) => {
+        const t = tvd({ at, online, index, P: null });
+        t.host.mapDict.clear();
+        if (announced) t.host._announcedSpawnPixels.add(announced);
+        const { travelViewDungeons } = createTravelViewDungeons({ ...t.host, tvSpawnAt: stood });
+        let list = travelViewDungeons();
+        for (let frame = 0; frame < 60; frame++) {
+          const next = travelViewDungeons();
+          if (next === list) return list;
+          list = next;
+        }
+        return assert.fail('the list never rests');
+      };
+      const rolled = [];
+      for (let y = at.y - 24; y <= at.y + 24; y++) for (let x = at.x - 24; x <= at.x + 24; x++) if (spawnsDungeon(WORLD_SALT, x, y)) rolled.push({ x, y, d: Math.hypot(x - at.x, y - at.y) });
+      const near = rolled.filter((spawn) => spawn.d <= TV_SPAWN_MARK_REACH);
+      const list = listOf();
+      assert.ok(near.length > 12, `${near.length} spawns near ${at.x},${at.y}`);
+      assert.deepEqual(list.map((g) => `${g.px},${g.py}`).sort(), near.map((spawn) => `${spawn.x},${spawn.y}`).sort(), 'each within the reach, and none past it');
+      assert.ok(list.every((g) => !g.found && g.spawn && g.summary === null), 'a "?", no journey');
+      assert.deepEqual(listOf({ online: false }), [], 'offline none stands');
+      // one the index holds already is no second mark
+      const [first] = near;
+      const indexed = listOf({ index: new Map([[`${first.x},${first.y}`, stood(first.x, first.y)]]) });
+      assert.equal(indexed.filter((g) => g.px === first.x && g.py === first.y).length, 1);
+      // a found one is a plate, once, near by or far off
+      const far = rolled.find((spawn) => spawn.d > TV_SPAWN_MARK_REACH && spawn.d < 20);
+      for (const spawn of [first, far]) discoverLocation(spawnedMapId(WORLD_SALT, spawn.x, spawn.y), { regionName: 'Here', locationName: 'Old Crypt' });
+      const plates = listOf().filter((g) => g.found);
+      assert.deepEqual(plates.map((g) => `${g.px},${g.py}`).sort(), [first, far].map((spawn) => `${spawn.x},${spawn.y}`).sort());
+    }
+  } finally {
+    restoreDiscovery(null);
+  }
 });
 
 test('TVD-WORLD by source: the world host hands the places to the Overworld\'s dungeons; the find reads the lairs\' found test and their gen; the models\' list keys on the gen too', () => {
@@ -170,11 +213,11 @@ test('TVD-WORLD by source: the world host hands the places to the Overworld\'s d
 
 const ARENA2 = process.env.ARENA2_PATH ?? '';
 const HAS = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA')) && existsSync(join(ARENA2, 'ARCH3D.BSA'));
-test('TVD-WORLD on the player\'s data: about Windhelm\'s road and Bravil the Overworld stands its lairs - the places host\'s own, every one in reach - where it stood none', { skip: HAS ? false : 'ARENA2_PATH not set' }, async () => {
+test('TVD-WORLD on the player\'s data: about Windhelm and Bravil the Overworld stands its lairs - the places host\'s own, every one in reach - where it stood none', { skip: HAS ? false : 'ARENA2_PATH not set' }, async () => {
   const { standWorldPastBay } = await import('../quest/r25World.mjs');
   const w = await standWorldPastBay(ARENA2);
   const P = w.places.provinceQuestPlaces;
-  for (const at of [SKYRIM, { x: 2170, y: 485 }]) {
+  for (const at of [SKYRIM, { x: 1708, y: 1002 }]) {
     const t = tvd({ at, P, index: w.locationIndex });
     let list = t.travelViewDungeons();
     for (let i = 0; i < 20; i++) { const next = t.travelViewDungeons(); if (next === list) break; list = next; }

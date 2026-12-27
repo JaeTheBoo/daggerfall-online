@@ -49,7 +49,7 @@ test('CLOTH-GEMS the loom\'s page: Spin and Weave rows for the furs and Root Ten
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), loom: () => ({ kind: 'home', fee: 0 }), clothing: () => 'MensClothing',
     smelt: async (r, n) => { works.push([r, n]); return { ok: true, text: 'worked' }; }, craft: async () => ({ ok: true, text: 'made' }), stock: async () => ({ ok: true, text: '' }),
   });
-  use(bookOf({ 'hide:wolf': { own: 2 }, 'p2:12': { own: 2 } }));
+  use(bookOf({ 'hide:wolf': { own: 2 }, 'p1:12': { own: 2 } }));
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
   const loom = () => [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === 'The Loom');
@@ -61,7 +61,7 @@ test('CLOTH-GEMS the loom\'s page: Spin and Weave rows for the furs and Root Ten
     await buttons().find((b) => b.textContent === 'Spin').onclick();
     assert.deepEqual(works.at(-1), ['spin:wolf', 1]);
     await buttons().find((b) => b.textContent === 'Weave').onclick();
-    assert.deepEqual(works.at(-1), ['weave:linen-south', 1]);
+    assert.deepEqual(works.at(-1), ['weave:linen-north', 1]);
     assert.ok(!text().includes(NOTE), 'goods held: the rows, no note');
     use(bookOf({}));
     draw();

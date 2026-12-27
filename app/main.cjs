@@ -2443,17 +2443,16 @@ ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__da
 // sign-in lets the older one go.
 let gameDiscordBack = null;
 const fromGame = (e) => !!gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents;
-// The game page's file store (lib/storageHost.cjs): its sandboxed preload asks here, synchronously, and only the game's
-// own window is answered. Made at the first request, once the user-data directory is settled.
+// The game page's file store (lib/storageHost.cjs): its sandboxed preload asks here, waiting for the answer or not, and
+// only the game's own window is answered. Made at the first request, once the user-data directory is settled.
 let gameStorage = null;
-ipcMain.on(STORAGE_CHANNEL, (e, request) => {
-  if (!fromGame(e)) {
-    e.returnValue = { error: 'the file store answers the game window alone' };
-    return;
-  }
+const storageAnswer = (e, request) => {
+  if (!fromGame(e)) return { error: 'the file store answers the game window alone' };
   gameStorage ??= createGameStorage(app.getPath('userData'));
-  e.returnValue = answerStorage(gameStorage, request);
-});
+  return answerStorage(gameStorage, request);
+};
+ipcMain.on(STORAGE_CHANNEL, (e, request) => { e.returnValue = storageAnswer(e, request); });
+ipcMain.handle(STORAGE_CHANNEL, storageAnswer);
 ipcMain.handle('dagger:discord-back-open', async (e) => {
   if (!fromGame(e)) return null;
   gameDiscordBack?.close();

@@ -230,7 +230,7 @@
   {
     "name": "GUILD1e-scan-without-the-board",
     "file": "src/systems/decor/decorScan.js",
-    "old": "      entries = Object.freeze([\n        ...decorCatalogue(mods ? addDecorMods(read) : read),\n        HALL_BOARD_ENTRY,\n        ...GUILD_FURNITURE_ENTRIES,\n      ]); // GUILD-SHOP: the guild's own pieces, a hall's alone   // DECOR-MODS: and the town mods' furnishings",
+    "old": "      entries = Object.freeze([\n        ...decorCatalogue(mods ? addDecorMods(read) : read),\n        HALL_BOARD_ENTRY,\n        HOME_CARD_TABLE_ENTRY,\n        ...GUILD_FURNITURE_ENTRIES,\n      ]); // GUILD-SHOP: the guild's own pieces, a hall's alone   // DECOR-MODS: and the town mods' furnishings",
     "new": "      entries = Object.freeze([...decorCatalogue(mods ? addDecorMods(read) : read), ...GUILD_FURNITURE_ENTRIES]); // GUILD-SHOP: the guild's own pieces, a hall's alone   // DECOR-MODS: and the town mods' furnishings",
     "tests": [
       "test/net/guild1e_client.test.js"

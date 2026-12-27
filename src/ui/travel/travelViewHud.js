@@ -52,6 +52,7 @@ import { paintWaypointFlag, flagBox } from '../waypointFlags.js';   // WAYPOINTS
 import { closeWaypointMenu } from '../waypointMenu.js';   // WAYPOINTS: the Overworld's menu goes down with the view
 import { appStorage } from '../../systems/appStorage.js';   // WAYPOINTS: the filter block's folded state, kept on the device
 import { QUEST_MARK_CSS } from '../quest/questMarks.js';
+import { DUNGEON_SKULL_ROW, dungeonSkullsWidth, drawDungeonSkulls } from '../dungeonSkulls.js';   // a far dungeon's skulls, under its plate's words
 import { skullSrc } from '../pvpSkull.js';   // PVP-SKULL: a flagged player's skull over their Overworld name   // OW-QUEST: the journal's gold, the held map's diamond
 
 export const TRAVEL_VIEW_HUD_ID = 'travel-view';
@@ -1187,6 +1188,8 @@ const badgeKey = (b) => {
 export const TRAVEL_VIEW_ARMS = Object.freeze({ back: 'rgba(14,16,19,0.78)', shield: 0.82, pad: 2, gap: 2 });
 /** AUDIT-SEATS: a Season's banner ribbon under the row - its field's band and its border's edge, px. */
 export const TRAVEL_VIEW_RIBBON = Object.freeze({ band: 2, edge: 1, gap: 1 });
+/** How tall the row of skulls under a mark's words stands: none without skulls. */
+const skullRowHeight = (m) => (m.skulls ? DUNGEON_SKULL_ROW : 0);
 /** PVP-SKULL: the skull's size on the Overworld, and its image for each kind (made once; none off a page). */
 const SKULL_PX = 16;
 const skulls = new Map();
@@ -1368,7 +1371,7 @@ function drawMarks(marks, vw, vh, dpr, feet = null) {
   showMarkTip(hover ? placed.find((q) => q.m.key === hover)?.m.tip ?? null : null, pointer, vw, vh);   // SEAT-TIP: a seat's card while its plate is under the pointer
   // the picture this frame would draw: unchanged (a camera at rest), the canvas already shows it
   const sig = [bw, bh, hover ?? ''];
-  for (const q of placed) sig.push(q.m.key, q.x, q.y, q.held ? Math.round(q.held.angle) : 999, q.m.label ?? '', q.m.sub ?? '', q.m.kind ?? '', q.bk, q.fade ? 1 : 0, q.m.kin ?? '', q.m.hub ? 1 : 0, q.m.color ?? '', q.m.skull ?? '');   // OW-KIN, OW-HUBS; WAYPOINTS: a flag's colour; PVP-SKULL
+  for (const q of placed) sig.push(q.m.key, q.x, q.y, q.held ? Math.round(q.held.angle) : 999, q.m.label ?? '', q.m.sub ?? '', q.m.kind ?? '', q.bk, q.fade ? 1 : 0, q.m.kin ?? '', q.m.hub ? 1 : 0, q.m.color ?? '', q.m.skull ?? '', q.m.skulls ?? 0);   // OW-KIN, OW-HUBS; WAYPOINTS: a flag's colour; PVP-SKULL
   for (const q of placed) if (q.m.pick) nextHits.push({ key: q.m.key, ...pickBox(q, vw) });   // BOUNTY-SNAP: a bounty's on its ring alone
   hits = nextHits;
   sayPlaces(placed);
@@ -1446,15 +1449,16 @@ function drawMarks(marks, vw, vh, dpr, feet = null) {
     // in the picture, a plate with a second line stands higher by it - the distance never across its own dot (AUDIT DEEP2 E9)
     // AUDIT NAMES N1-7: a player in the picture wears their name ABOVE their head, as in play (NAME1: never over it) -
     // under the point it lay across the body it named
-    let ly = q.side === 3 ? y - 10 - sp.h - (sb ? sb.h : 0) : plate && !held ? y - 24 - sp.h / 2 - (sb ? sb.h : 0) : m.badge && !held ? y - (isShipKind(m) ? SHIP_MARK_RISE + 2 : NAME_ABOVE) - sp.h : y + (held ? 10 : 7);   // OWS1: over a ship, over its sail
+    const below = (sb ? sb.h : 0) + skullRowHeight(m);   // what hangs under the first line
+    let ly = q.side === 3 ? y - 10 - sp.h - below : plate && !held ? y - 24 - sp.h / 2 - below : m.badge && !held ? y - (isShipKind(m) ? SHIP_MARK_RISE + 2 : NAME_ABOVE) - sp.h : y + (held ? 10 : 7);   // OWS1: over a ship, over its sail
     if (m.badge && !held) ly = clearOfNames(names, inScreen(x - sp.w / 2, sp.w, vw), ly, sp.w, sp.h);
     g.drawImage(sp.c, inScreen(x - sp.w / 2, sp.w, vw), ly, sp.w, sp.h);   // a long name held at a side edge stays on the screen
     const sk = m.skull ? skullImage(m.skull) : null;   // PVP-SKULL: over the name, as in play
     if (sk && !sk.complete) unmade = true;   // drawn the frame after it loads
     else if (sk) g.drawImage(sk, inScreen(x - SKULL_PX / 2, SKULL_PX, vw), ly - SKULL_PX - 1, SKULL_PX, SKULL_PX);
-    if (sb) {
-      g.drawImage(sb.c, inScreen(x - sb.w / 2, sb.w, vw), ly + sp.h, sb.w, sb.h);
-    }
+    if (sb) g.drawImage(sb.c, inScreen(x - sb.w / 2, sb.w, vw), ly + sp.h, sb.w, sb.h);
+    const skullsWide = dungeonSkullsWidth(m.skulls ?? 0);
+    if (!drawDungeonSkulls(g, m.skulls ?? 0, inScreen(x - skullsWide / 2, skullsWide, vw), ly + sp.h + (sb ? sb.h : 0))) unmade = true;
     canvasDrew = true;
   }
   g.globalAlpha = 1;
@@ -1551,7 +1555,7 @@ const markWidth = (q) => {
 };
 /** The lines a mark's label hangs below (or, at the foot, above) its point past the first: a far place's distance, a
  *  player's title (px) - a badge made, what it stands past a bare label's 20. */
-const extraLines = (q) => (q.m.sub ? 16 : 0) + (q.sp ? Math.max(0, q.sp.h - 20) : q.m.badge && titleBadge(q.m.badge) ? 13 : 0);
+const extraLines = (q) => (q.m.sub ? 16 : 0) + skullRowHeight(q.m) + (q.sp ? Math.max(0, q.sp.h - 20) : q.m.badge && titleBadge(q.m.badge) ? 13 : 0);
 /** The room between two marks held along one edge. */
 const HELD_GAP = 4;
 /** EDGE-FURNITURE: what stands at the screen's edges while the view is up - the game HUD's compass, its vitals and
@@ -1824,7 +1828,7 @@ function markBox(q, vw) {
   const w = markWidth(q), h = plate ? 24 : 20;
   const x0 = inScreen(q.x - w / 2, w, vw);
   if (q.side === 3) return { x0: x0 - 4, x1: x0 + w + 4, y0: q.y - 14 - h - extraLines(q), y1: q.y + 10 };   // its label above it
-  if (plate && !q.held) return { x0: x0 - 4, x1: x0 + w + 4, y0: q.y - 36 - (q.m.sub ? 16 : 0), y1: q.y + 8 };   // over its dot (E9)
+  if (plate && !q.held) return { x0: x0 - 4, x1: x0 + w + 4, y0: q.y - 36 - extraLines(q), y1: q.y + 8 };   // over its dot (E9)
   if (q.m.badge && !q.held) return { x0: x0 - 4, x1: x0 + w + 4, y0: q.y - NAME_ABOVE - h - extraLines(q), y1: q.y + 8 };   // N1-7: over the head
   return { x0: x0 - 4, x1: x0 + w + 4, y0: Math.min(q.y - 10, q.y - h), y1: q.y + 28 + extraLines(q) };
 }

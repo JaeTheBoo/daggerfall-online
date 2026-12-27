@@ -9,8 +9,9 @@ following the lore of TES V's Skyrim. It draws on the enhanced lane only; the cl
 - **Where.** Skyrim alone. The weight is 0 unless the player's pixel is in Skyrim's theatre, or, at sea past the Bay,
   the nearest land within ten picture units is Skyrim's (`skyTheatreAt`). So the Sea of Ghosts wears it and the far
   ocean does not. The rest of Tamriel, the Bay included, has none.
-- **Latitude.** Read on the land in use: Skyrim's first and last picture rows, found once a land version
-  (`skyrimRows`). Strength runs from 0.6 at the south edge to full on the north coast; the arcs hang low over the north
+- **Latitude.** Read on the land in use: the first and last picture rows of Skyrim's mainland, its largest piece,
+  found once a land version (`skyrimRows`). The isles of the Sea of Ghosts lie north of that coast and take the full
+  aurora. Strength runs from 0.6 at the south edge to full on the north coast; the arcs hang low over the north
   horizon in the south and nearly overhead on the coast.
 - **When.** By the sun's elevation below the horizon: none above -6 degrees, full below -16. This reads the frame's own
   game minute and is never eased, so a rest into the day removes it at once.

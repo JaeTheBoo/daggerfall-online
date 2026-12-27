@@ -151,7 +151,7 @@ const ratBody = () => ({ mobileType: MOBILE_TYPES.Rat, level: 1, items: [], loot
 /** The copy doors' own deps - the kit, the food and the sigils stand in; the card and the cap are the real ones. */
 const doorDeps = () => ({
   rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => 0, dropFoeCard, capFoeLoot,
-  liveStat: () => 50, playerEntity: { isPlayer: true, items: [] },
+  lootLuck: () => 50, liveStat: () => 50, playerEntity: { isPlayer: true, items: [] },
 });
 
 test('AUDIT CARDS-6 A3: a joiner\'s copy of a body - the stream\'s death of it and an arrival\'s body the room hands without its list - draws for its own card before its cap, as the host\'s death does; the room adopts the first opener\'s list, so a joiner who opened it first no longer hands the room a body with no card (mutants: either door\'s card)', () => {
@@ -161,7 +161,7 @@ test('AUDIT CARDS-6 A3: a joiner\'s copy of a body - the stream\'s death of it a
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     ...doorDeps(), ...TRAIT_DOORS, ...CALM_DOORS, foes, _layoutFoes: 1, _retyping: new Set(), _authority: false, validFoeRecord, opts: { selfId: () => 'peer-7' },
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, sayEnemyDied: () => null, hudText: { add: () => {} },
+    foeFelled: () => {}, foeSlainByMe: () => {}, corpsePrefabs: { rises: () => false }, sayEnemyDied: () => null, hudText: { add: () => {} },
     setFoeDead: (f, d) => { f.dead = d; }, retypeFoe: async () => false,
   };
   const api = mount(`${srcOf(find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === 'REMOTE_KILL')))}

@@ -194,8 +194,8 @@ test('effects: FortifyAttribute (type 9) - live mod, like-kind renews, unlike co
   assert.equal(t.activeEffects.length, 1);
   assert.equal(t.activeEffects[0].roundsRemaining, 2);  // a fresh cast's 2 - never 1 + 3
   assert.equal(liveStat(t, 'strength'), 60);
-  // a DIFFERENT-settings fortify of the same stat is NOT like-kind:
-  // it coexists as its own instance and the mods SUM (DFU parallel)
+  // a DIFFERENT-settings fortify of the same stat is NOT like-kind: it coexists as its own instance. Neither has a
+  // caster, as a potion has none, so neither is a Fortify spell and the mods SUM (statMods.js isSpellFortify)
   const fort2 = { ...fort, magnitudeBaseLow: 5, magnitudeBaseHigh: 5, durationBase: 2 };
   applySpell({ element: 4, rangeType: 0, effects: [fort2] }, 1, t, {}, seq(0.99));
   assert.equal(t.activeEffects.length, 2);

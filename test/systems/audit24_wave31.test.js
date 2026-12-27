@@ -195,7 +195,7 @@ test('audit24 wave31: the host tick runs the kill check, and rest cannot', () =>
   // AUDIT 39: the pin moved from `dt` to `realSeconds`, which is the line
   // above made true - a clock jump fabricates dt out of game minutes, so
   // feeding it here is exactly the paused-UI kill this comment forbids.
-  assert.ok(src.includes('killIfAnyLiveStatZero(entity, sinks, realSeconds);'), 'in the tick');
+  assert.ok(src.includes('killIfAnyLiveStatZero(entity, sinks, realSeconds));'), 'in the tick');
   const rmr = src.slice(src.indexOf('export function runMagicRounds'), src.indexOf('export function tickPlayerMinutes'));
   assert.ok(!rmr.includes('killIfAnyLiveStatZero'), 'and NOT in the broker catch-up');
 

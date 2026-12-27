@@ -16,7 +16,7 @@ import { RENOWN_TRACKS_MAX } from '../../src/net/renown.js';   // RENOWN-CHAR: a
 import { seatRealm } from '../realmSeat.mjs';   // INT16: a second realm character, seated, for a delivery the account's seat asks
 
 const DAY = 86_400;
-const WOODS = 231, SWAMP = 228, ANTICLERE = 21, DAGGERFALL = 17;
+const WOODS = 231, ANTICLERE = 21, DAGGERFALL = 17;
 const hourAt = (s) => Math.floor((((Math.floor(sharedClassicMinutes(s * 1000)) % 1440) + 1440) % 1440) / 60);
 /** The first second from `from` whose shared hour is `want` (a whole minute of it, not its edge). */
 function secondAt(from, want) {
@@ -33,9 +33,9 @@ clock(NOON);
 let _rid = 0;
 const rid = () => `prof-${String(++_rid).padStart(6, '0')}`;
 
-/** A pixel's patches today (unconfirmed unless said), and the first of a tier. T0's day is winter on the shared clock
- *  (month 1): the Woodlands' uncommon herbs are all bare, so a tier-2 patch is sought in the Swamp (its Bamboo grows). */
-const patchesAt = (x, y, confirmed = false, climate = WOODS) => herbPatches({ x, y, day: utcDay(_now), climate, confirmed });
+/** A pixel's patches today in Anticlere (unconfirmed unless said), and the first of a tier. T0's day is winter on the
+ *  shared clock (month 1): unread ground grows Commons alone, and read woods their Uncommon Shamrock. */
+const patchesAt = (x, y, confirmed = false, climate = WOODS) => herbPatches({ x, y, day: utcDay(_now), climate, region: ANTICLERE, confirmed });
 function patchOfTier(tier, confirmed = false, climate = WOODS, from = 300) {
   for (let x = from; x < 700; x++) {
     const p = patchesAt(x, 200, confirmed, climate).find((q) => q.tier === tier);
@@ -47,10 +47,11 @@ const harvestBody = (who, p, extra = {}) => ({
   character: who.character, node: nodeKey({ kind: 'herb', x: p.x, y: p.y, day: utcDay(_now), slot: p.slot }), kind: 'herbs',
   climate: p.climate ?? WOODS, region: ANTICLERE, act: { clean: false, bruised: false }, at: _now - 2, rid: rid(), ...extra,
 });
-async function stand(extra = {}) {
+/** @param {object} [extra] @param {boolean} [readsPixels] whether the judge reads each pixel as Anticlere's woods */
+async function stand(extra = {}, readsPixels = false) {
   /** Whether the judge reads the land yet: Anticlere woodland once it does, every other region none. */
   const land = { read: false };
-  const judge = fakeJudge(() => null, { land: (region) => (land.read ? (region === ANTICLERE ? [WOODS] : []) : null) });
+  const judge = fakeJudge(() => (readsPixels ? { climate: WOODS, region: ANTICLERE, jungle: false } : null), { land: (region) => (land.read ? (region === ANTICLERE ? [WOODS] : []) : null) });
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...extra });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
@@ -84,12 +85,12 @@ test('PROF1 service: registered only; PROFESSIONS_OPEN off shuts every route, de
   assert.deepEqual((await s.call('/v1/prof/state', { character: 'no' }, mac.secret)).body, { error: 'prof-character' });
 });
 
-test('PROF1 service: a character\'s state - ten tracks at nothing (CRAFT3: thirteen until eight crafts became five), no Stores, the day\'s bounds', async () => {
+test('PROF1 service: a character\'s state - eleven tracks at nothing, no Stores, the day\'s bounds', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const r = (await s.call('/v1/prof/state', { character: mac.character }, mac.secret)).body;
-  // PIN MOVED (CRAFT3): the state lists the ten tracks - the five crafts, not the eight disciplines - in the tab's order
-  assert.deepEqual(r.tracks.map((t) => t.profession), ['mining', 'logging', 'herbalism', 'hunting', 'fishing', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting']);
+  // the state lists the eleven tracks - the six crafts, not the eight disciplines - in the tab's order
+  assert.deepEqual(r.tracks.map((t) => t.profession), ['mining', 'logging', 'herbalism', 'hunting', 'fishing', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);
   assert.deepEqual(r.tracks.find((t) => t.profession === 'herbalism'), { profession: 'herbalism', xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null });
   assert.deepEqual([r.stores, r.taken, r.today, r.writs], [[], [], {}, { today: 0, max: 3 }]);
   assert.deepEqual(r.caps, { stores: STORES_MAX, withdraw: 200, highHides: 3 });   // PROF7 moved it: Hunting's day, the account's; PROF8: Fishing's; CAP-OFF: no day's harvests, hides or hauls
@@ -100,7 +101,7 @@ test('PROF1 service: a character\'s state - ten tracks at nothing (CRAFT3: thirt
 
 // ─── A HARVEST ───────────────────────────────────────────────────────
 
-test('PROF1 service: a common herb picked - the law\'s node, today, in daylight: its own units into the Stores, 15 XP; asked again it is one harvest', async () => {
+test('PROF1 service: a common herb picked - the law\'s node, today, in daylight: its own units into the Stores, 15 XP; asked again it is one harvest; a patch has no second harvest (mutant: the food kind kept)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const p = patchOfTier(1);
@@ -127,12 +128,10 @@ test('PROF1 service: a common herb picked - the law\'s node, today, in daylight:
   const taken = await s.call('/v1/prof/harvest', { ...body, rid: rid() }, mac.secret);
   assert.deepEqual([taken.status, taken.body], [409, { error: 'node-taken' }], 'a node once a day');
   const food = await s.call('/v1/prof/harvest', { ...body, rid: rid(), kind: 'food', act: { finds: 3 } }, mac.secret);
-  assert.equal(food.status, 200, 'the patch\'s second harvest is the Basket\'s');
-  assert.match(food.body.material, /^food:(apple|orange|mushroom|egg)$/);
-  assert.equal(food.body.xp, 22, 'tier 1, all three found: +50%');
+  assert.deepEqual([food.status, food.body], [400, { error: 'prof-kind' }], 'the Basket\'s search is no harvest of a patch');
   const st = (await s.call('/v1/prof/state', { character: mac.character }, mac.secret)).body;
-  assert.deepEqual(st.taken.sort(), [`${body.node}|food`, `${body.node}|herbs`].sort());
-  assert.deepEqual(st.today, { herbalism: 2 });
+  assert.deepEqual(st.taken, [`${body.node}|herbs`]);
+  assert.deepEqual(st.today, { herbalism: 1 });
 });
 
 test('PROF1 service: the day and the node are the law\'s - yesterday\'s node lapses, an act past ten minutes is late, a slot the climate lacks is no node; the night harvests (ANY-HOUR)', async () => {
@@ -158,17 +157,17 @@ test('PROF1 service: the day and the node are the law\'s - yesterday\'s node lap
 });
 
 test('PROF1 service: the rank - an uncommon herb wants Herbalism 10; unbruised it is the clean act (+50% XP); bruised it is plain and one less; a common herb has no moment', async () => {
-  const s = await stand();
+  const s = await stand({}, true);
   const mac = await s.seated('Mac');
-  const p = patchOfTier(2, false, SWAMP);
+  const p = patchOfTier(2, true);
   assert.deepEqual((await s.call('/v1/prof/harvest', harvestBody(mac, p), mac.secret)).body, { error: 'prof-rank' });
   s.setXp(mac, xpForRank(10));
   const clean = await s.call('/v1/prof/harvest', harvestBody(mac, p, { act: { clean: true, bruised: false } }), mac.secret);
   assert.equal(clean.body.xp, 45, '15 x 2, +50% unbruised');
-  const q = patchOfTier(2, false, SWAMP, p.x + 1);
+  const q = patchOfTier(2, true, WOODS, p.x + 1);
   const bruised = await s.call('/v1/prof/harvest', harvestBody(mac, q, { act: { clean: true, bruised: true } }), mac.secret);
   assert.equal(bruised.body.xp, 30, 'a bruise is never clean, whatever the report says');
-  const c = patchOfTier(1);
+  const c = patchOfTier(1, true);
   const common = await s.call('/v1/prof/harvest', harvestBody(mac, c, { act: { clean: true, bruised: true } }), mac.secret);
   // PIN MOVED (2026-10-01 part four, HERB-XP - Mac: "XP follows your rank"): picked at the rank's tier, 2 at rank 10
   assert.equal(common.body.xp, 30, 'a common herb comes up by hand: no moment, no bruise - 15 x 2, never the clean act\'s +50%');

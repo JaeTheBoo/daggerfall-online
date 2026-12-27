@@ -2,8 +2,8 @@
   {
     "name": "DEX5-executed-raised",
     "file": "src/scenes/corpseMarker.js",
-    "old": "      const make =\n        corpseTexture && !f.executed ? _corpsePrefabs.get(`${corpseTexture.archive}_${corpseTexture.record}`) : null;",
-    "new": "      const make = corpseTexture ? _corpsePrefabs.get(`${corpseTexture.archive}_${corpseTexture.record}`) : null;",
+    "old": "  picture && !f.executed ? (_corpsePrefabs",
+  "new": "  picture ? (_corpsePrefabs",
     "why": "an executed revenant's body takes a prefab - a revenant the port ended stands again",
     "tests": [
       "test/systems/enemyExpansion/dex5_troll.test.js"
@@ -82,8 +82,8 @@
   {
     "name": "DEX5-never-burns",
     "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "      const r = applySpell(spell, casterLevel, entity, sinks, Math.random, caster);\n      if (entity.health <= 0) burn();",
-    "new": "      const r = applySpell(spell, casterLevel, entity, sinks, Math.random, caster);",
+    "old": "      const r = spellOnBody(entity, spell, casterLevel, caster);\n      if (entity.health <= 0) burn();",
+    "new": "      const r = spellOnBody(entity, spell, casterLevel, caster);",
     "why": "a spell that brings the body to 0 leaves it lying",
     "tests": [
       "test/systems/enemyExpansion/dex5_troll.test.js"
@@ -101,9 +101,9 @@
   },
   {
     "name": "DEX5-hurt-unfelt",
-    "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "if (n > 0) entity.health = Math.max(0, entity.health - n);",
-    "new": "if (n > 0) entity.health = Math.max(0, entity.health);",
+    "file": "src/systems/enemyExpansion/trollBody.js",
+    "old": "    if (amount > 0) entity.health = Math.max(0, entity.health - amount);",
+    "new": "    if (amount > 0) entity.health = Math.max(0, entity.health);",
     "why": "the corpse's entity takes no damage",
     "tests": [
       "test/systems/enemyExpansion/dex5_troll.test.js"
@@ -111,7 +111,7 @@
   },
   {
     "name": "DEX5-a-tougher-body",
-    "file": "src/systems/enemyExpansion/dexTroll.js",
+    "file": "src/systems/enemyExpansion/trollBody.js",
     "old": "    maxHealth: 1,\n    health: 1,",
     "new": "    maxHealth: 100,\n    health: 100,",
     "why": "the corpse's entity is not BestiaryTrollCorpseEntity's 1 of 1",
@@ -122,7 +122,7 @@
   {
     "name": "DEX5-no-later-round",
     "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "      runMagicRoundsFor(entity, from, to, { sinks });\n",
+    "old": "      roundsOnBody(entity, from, to);\n",
     "new": "",
     "why": "a lasting effect's later rounds never reach the body",
     "tests": [
@@ -142,8 +142,8 @@
   {
     "name": "DEX5-every-body-saved",
     "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "    if (c.down) activeCorpses.push({ key, respawnBuffer: c.respawnBuffer });",
-    "new": "    if (true) activeCorpses.push({ key, respawnBuffer: c.respawnBuffer });",
+    "old": "    if (c.down) activeCorpses.push(",
+    "new": "    if (true) activeCorpses.push(",
     "why": "a body risen, freed or of a destroyed host is saved and set again",
     "tests": [
       "test/systems/enemyExpansion/dex5_troll.test.js"
@@ -152,7 +152,7 @@
   {
     "name": "DEX5-a-quickload-forgets",
     "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "    else _pending.set(key, respawnBuffer);",
+    "old": "    else _pending.set(key, { respawnBuffer, owed: typeof owed === 'string' ? owed : null });",
     "new": "",
     "why": "a body stood after its record (a quickload's order) starts its ten seconds over",
     "tests": [
@@ -192,8 +192,8 @@
   {
     "name": "DEX5-the-street-rise-stands-none",
     "file": "src/scenes/corpsePrefabHost.js",
-    "old": "if (!(await h.spawnFoe(f.mobileType, [p[0], p[1], p[2]], { feetGiven: true, replacing: true }))) return false;",
-    "new": "if (!(await ({}))) return false;",
+    "old": "const risen = await h.spawnFoe(f.mobileType, [p[0], p[1], p[2]], { feetGiven: true, replacing: true });",
+    "new": "const risen = {};",
     "why": "the body goes and no troll stands",
     "tests": [
       "test/systems/enemyExpansion/dex5_troll.test.js"
@@ -262,7 +262,7 @@
   {
     "name": "DEX5b-the-ash-a-vanish",
     "file": "src/systems/enemyExpansion/dexTroll.js",
-    "old": "      if (kind === 2) host.toAsh(f, TROLL_CORPSE.ash);\n      else host.vanish(f);",
+    "old": "      if (kind === 2) host.toAsh(f, TROLL_CORPSE.ash, metByMe);\n      else host.vanish(f);",
     "new": "      host.vanish(f);",
     "why": "a copy told of a burn loses the body and stands no ash",
     "tests": [
@@ -362,8 +362,8 @@
   {
     "name": "AUDIT-DEX-LD-dungeon-rise-stands-none",
     "file": "src/scenes/corpsePrefabHost.js",
-    "old": "if (!(await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]))) return false;",
-    "new": "if (!(await ({}))) return false;",
+    "old": "const risen = await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]);",
+    "new": "const risen = {};",
     "why": "the dungeon's rise takes the body and stands no troll",
     "tests": [
       "test/systems/enemyExpansion/dex5_audit.test.js",
@@ -450,8 +450,8 @@
   {
     "name": "AUDIT-DEX-D8-rise-frees-first",
     "file": "src/scenes/corpsePrefabHost.js",
-    "old": "      if (!(await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]))) return false;\n      if (f.dead && f.corpse) {\n        f.corpseDestroyed = 1;\n        h.freeCorpse(f);\n      }",
-    "new": "      f.corpseDestroyed = 1;\n      h.freeCorpse(f);\n      if (!(await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]))) return false;",
+    "old": "      const risen = await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]);\n      if (!risen) return false;\n      f._roseAs = risen;\n      if (f.dead && f.corpse) {\n        f.corpseDestroyed = 1;\n        h.freeCorpse(f);\n      }",
+    "new": "      f.corpseDestroyed = 1;\n      h.freeCorpse(f);\n      const risen = await h.spawnLooseFoe(f.mobileType, [p[0], p[1], p[2]]);\n      if (!risen) return false;\n      f._roseAs = risen;",
     "why": "the body taken before the stand answers - a refused stand loses the troll",
     "tests": [
       "test/systems/enemyExpansion/dex5_audit.test.js",

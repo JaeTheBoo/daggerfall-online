@@ -47,8 +47,8 @@
   {
     "name": "CHAT-POST-item-dropped-on-parse",
     "file": "src/net/wire.js",
-    "old": "    const linked = items ? { items, item: items[0] } : {};   // `item` kept so a one-link line still reads on an older client build\n    if (m.ch === undefined) return { t: 'chat', text, ...me, ...linked };\n    return CHAT_LINE_CHANNELS.includes(m.ch) ? { t: 'chat', text, ch: m.ch, ...me, ...linked } : { error: 'bad chat' };",
-    "new": "    if (m.ch === undefined) return { t: 'chat', text, ...me };\n    return CHAT_LINE_CHANNELS.includes(m.ch) ? { t: 'chat', text, ch: m.ch, ...me } : { error: 'bad chat' };",
+    "old": "    if (m.ch === undefined) return { t: 'chat', text, ...me, ...linked };\n    if (!CHAT_LINE_CHANNELS.includes(m.ch)) return { error: 'bad chat' };\n    if (m.ch !== 'pm') return { t: 'chat', text, ch: m.ch, ...me, ...linked };",
+    "new": "    if (m.ch === undefined) return { t: 'chat', text, ...me };\n    if (!CHAT_LINE_CHANNELS.includes(m.ch)) return { error: 'bad chat' };\n    if (m.ch !== 'pm') return { t: 'chat', text, ch: m.ch, ...me };",
     "tests": [
       "test/systems/chatpost.test.js"
     ]

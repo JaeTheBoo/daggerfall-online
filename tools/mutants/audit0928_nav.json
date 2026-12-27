@@ -48,7 +48,7 @@
   {
     "name": "N5-a-cache-hit-re-cuts-a-dead-workers-large-soup-here",
     "file": "src/ai/nav/navClient.js",
-    "old": "    if (this._hadWorker && input.tris >= DEGENERATE_MIN_TRIS) {",
+    "old": "    if (this._hadWorker && isTooLargeForPage(input, cs)) {",
     "new": "    if (false) {",
     "tests": [
       "test/ai/nav/audit0928_nav.test.js"

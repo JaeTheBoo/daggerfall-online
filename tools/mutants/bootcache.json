@@ -1,77 +1,5 @@
 [
   {
-    "name": "BOOT-CACHE-the-checksum-unread",
-    "file": "src/world/tamriel/tamrielBootRecord.js",
-    "old": "  if (traceSum(record) !== record.sum) return null;",
-    "new": "  if (false) return null;",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-sizes-unread",
-    "file": "src/world/tamriel/tamrielBootRecord.js",
-    "old": "  if (record.w * record.h !== record.land.length || record.land.length !== record.province.length) return null;",
-    "new": "  if (false) return null;",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-key-unread",
-    "file": "src/world/tamriel/tamrielBootRecord.js",
-    "old": "  if (!record || record.key !== key || !(record.land instanceof Uint8Array) || !(record.province instanceof Uint8Array)) return null;",
-    "new": "  if (!record || !(record.land instanceof Uint8Array) || !(record.province instanceof Uint8Array)) return null;",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-picker-out-of-the-print",
-    "file": "src/world/tamriel/tamrielBootRecord.js",
-    "old": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
-    "new": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-relief-out-of-the-print",
-    "file": "src/world/tamriel/tamrielBootRecord.js",
-    "old": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
-    "new": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}`;",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-kept-fit-unread",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "    if (kept) return { ...kept };",
-    "new": "    if (false) return { ...kept };",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-fits-print-blind-to-the-land",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "    for (const m of masks) for (let i = 0; i < m.length; i++) { h ^= m[i]; h = Math.imul(h, 0x01000193) >>> 0; }",
-    "new": "",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-fit-unkept",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "  if (keep && best) keep.keep(print, { ...best });",
-    "new": "",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
     "name": "BOOT-CACHE-the-kept-lands-unread",
     "file": "src/world/tamriel/tamrielBootCache.js",
     "old": "  if (kept) return (r) => kept.has(`${r.i},${r.j}`);",
@@ -103,24 +31,6 @@
     "file": "src/world/tamriel/tamrielBootCache.js",
     "old": "    if (++asked === total && key && key === _traceKey) {",
     "new": "    if (++asked >= 1 && key && key === _traceKey) {",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-kept-trace-unread",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  if (kept && key) return keepsFits(kept, store, key, bootCache);",
-    "new": "",
-    "tests": [
-      "test/world/bootcache.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-CACHE-the-trace-unkept",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  keepTrace(store, key, trace);",
-    "new": "",
     "tests": [
       "test/world/bootcache.test.js"
     ]

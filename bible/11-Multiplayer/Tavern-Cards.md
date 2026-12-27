@@ -1,6 +1,6 @@
 # Tavern Cards
 
-Every tavern has card tables. A player sits down, the camera moves to the seat, and the cards fly and settle on the
+Every tavern has card tables, and a player can place one at home. A player sits down, the camera moves to the seat, and the cards fly and settle on the
 cloth. Three games share the table: Texas Hold'em, the house game; Iliac Hand, the port's own collectible card game;
 and The King's Gambit (`Kings-Gambit.md`). Offline the tavern's regulars play; online the relay deals and other
 players sit in the chairs. Cards are collected in play and kept in the Collections page's binder.
@@ -13,6 +13,19 @@ chips table first, on clear floor found by a walk from the entrance, then the go
 first's. A spot is passed over when its table and ring would leave a walked cell unreachable; a room with no such spot
 stands none. Seats stand round the table's own box at `SEAT_SPACING`, two to six (`HOLDEM_SEATS_MIN`,
 `HOLDEM_SEATS_MAX`); a blocked seat is no seat.
+
+**A table at home** (`src/world/card/homeCardTable.js`, `src/scenes/homeCardTables.js`). The decorator's catalogue
+sells a Card Table for any room a player decorates: a home, a ship, a caravan, a guild's hall. A yard is never offered
+one. It is spoffordj's "Poker Table" (CC BY 4.0, `tools/bakePokerTable.mjs`) in the tavern table's wood and felt, with
+six seats, three either side. The host adds each placed table to the room's list after a tavern's two. Its place there
+is the relay's number for it, so it comes from the piece's id and every client reaches the same one.
+
+- It plays all three games, for chips online. Offline the regulars play for gold, and all of a home's tables share one
+  evening's purses. It sells no packs.
+- The relay keeps tables in `interior:` rooms alone (`relayKeepsTables`). In an owner's own room or a caravan the
+  regulars play instead.
+- A table set far from its first size, or not level, seats nobody and says why. Moving or removing a table stands up
+  whoever sits at it.
 
 **Sitting.** Activating a table offers its games. Seated, the camera is the seat's eye, movement is held, and the mouse
 drives the hand and chips: hover lifts a card, a press peeks, a drag slides chips, a click checks and a push folds.
@@ -64,7 +77,7 @@ a Cards part beside the Codex; the cards are painted in code. The table's panels
 
 ## Rules
 
-- The table lives in a tavern; a game is played seated, never from a menu (Mac).
+- A tavern has tables, and a player can place one at home (the owner). A game is played seated, never from a menu (Mac).
 - Detailed card physics, and other players' bodies seen at the table (Mac).
 - A collectible game of our own, Iliac Hand, as proposed (Mac); Hold'em first, as the house game (Mac).
 - Stakes are real gold (Mac); offline, tavern patrons play (Mac).
@@ -86,7 +99,9 @@ port's own (`src/player/seatPose.js`).
 - `src/net/iliac/` - Iliac Hand's rules, catalog, table, receipts, claims
 - `src/world/card/` - the prop, seats, hand, motion, scene, regulars
 - `src/world/placedCardTable.js` - where a tavern's tables stand
+- `src/scenes/homeCardTables.js` - the tables players place, played at
 - `src/systems/card/`, `src/systems/iliac/` - sessions, patrons, sources, items
 - `server-account/src/cards.js`, `server-account/src/iliac.js` - stakes, cash-outs, decks, the season board
+- `test/world/card/homecardtable.test.js`, `test/scenes/homecardtables.test.js` - the table at home
 - `test/world/fb1009c_walkwhole.test.js`, `test/world/fb1011e_wayround.test.js` - where the table stands
 - `test/systems/loot/cards8_catalog.test.js` - each card's text is what it does

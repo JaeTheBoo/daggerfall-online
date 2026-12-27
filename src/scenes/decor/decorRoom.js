@@ -37,6 +37,7 @@
 
 import { trs } from '../../world/mat4.js';
 import { registerGuildFurniture } from '../../world/guildFurniture.js';   // GUILD-SHOP: the guild's own hall pieces
+import { registerHomeCardTable } from '../../world/card/homeCardTable.js';
 import { wearGuildArt } from '../../world/guildFurnitureArt.js';
 import { guildWareOfModel } from '../../net/guild/guildShopLaw.js';
 import { hallArms } from '../../net/guild/guildArmsBook.js';
@@ -365,6 +366,7 @@ export function createDecorRoom({
   /** DECOR-CLEAR: the gate of the collider the room stands in now (the host's collider is a visit's), or none. */
   const late = () => lateSolidsOf(collider?.());
   registerGuildFurniture();   // GUILD-SHOP: the guild's own hall pieces on the model door
+  registerHomeCardTable();
   /** GUILD-SHOP: how many of the guild's own pieces stand - while any does, their pictures (the hall's arms) are worn */
   let guildPieces = 0;
   /** @type {Map<string, {piece: any, o: number[], gpu: any, box: any, wbox?: number[] | null, cpu: any, mesh?: any, merged?: boolean, matrix: Float32Array, batch: any, anims: any, size: any, light: any, mount: any, door: any, release?: any, quiet?: boolean}>} */
@@ -378,7 +380,9 @@ export function createDecorRoom({
   let mergedAt = [0, 0, 0];   // the origin the merges stand from (a recentre moves them by the difference)
   let mergeDue = false;
   let changedAt = 0;
-  const changed = () => { if (merge) { mergeDue = true; changedAt = merge.now(); merge.changed?.(); } };
+  /** Raised whenever a piece is put, moved, taken away, held or made solid: a host keeps what it drew from the pieces by it. */
+  let stamp = 0;
+  const changed = () => { stamp++; if (merge) { mergeDue = true; changedAt = merge.now(); merge.changed?.(); } };
   /** YARD-MERGE: the merges let go - every piece in them drawn on its own again. */
   function unmerge() {
     if (!merged && !flatGroups.length) return;
@@ -485,6 +489,7 @@ export function createDecorRoom({
   }
   function unmount(entry) {
     if (!entry) return;
+    stamp++;
     if (entry.merged) (merge?.letGo ?? unmerge)();   // YARD-MERGE: a merged piece going takes the merges with it (YARD-BLOCK: its block's)
     if (entry.gpu || entry.batch) changed();
     figs.delete(entry);   // MWNPC18
@@ -533,6 +538,7 @@ export function createDecorRoom({
   /** Stand one piece - a fresh placement, a move, a restore. Replaces a piece of the same id. */
   function put(piece) {
     unmount(standing.get(piece.id));
+    stamp++;
     const o = origin?.() ?? [0, 0, 0];
     // FB1001 YARD-RECENTRE: `o`, the origin it stands from, and `cpu`, its model's (once stood) - restand() moves it
     const entry = { piece, o: [o[0], o[1], o[2]], gpu: null, box: null, cpu: null, matrix: decorMatrix(piece, o), batch: null, anims: null, size: null, light: null, mount: null, door: null };
@@ -643,6 +649,7 @@ export function createDecorRoom({
     for (const e of [...standing.values()]) {
       const d = [o[0] - e.o[0], o[1] - e.o[1], o[2] - e.o[2]];
       if (!d[0] && !d[1] && !d[2]) continue;
+      stamp++;
       if (e.mount || e.door || decorIsMount(e.piece)) { put(e.piece); continue; }
       e.o = [o[0], o[1], o[2]];
       e.matrix = decorMatrix(e.piece, o);
@@ -909,7 +916,7 @@ export function createDecorRoom({
   return {
     /** YARD-BLOCK: what this pool gives its host's merge now, from where it stands (decorMergeParts). */
     mergeParts: () => decorMergeParts(standing.values(), origin?.() ?? [0, 0, 0]),
-    put, remove, hold, set, restand, destroyAll, draw, batches, batchesSeen, figures, drawMounts, lights, pushLights, targets, pieceOf, list, live, showSaved, hearths, size: () => standing.size,   // DECOR-USE: the placed fires
+    put, remove, hold, set, restand, destroyAll, draw, batches, batchesSeen, figures, drawMounts, lights, pushLights, targets, pieceOf, list, live, stamp: () => stamp, showSaved, hearths, size: () => standing.size,   // DECOR-USE: the placed fires
     itemsOf, holdsAny, itemsSnapshot, setItems, takeUnserved, keep, kept: () => kept,
     ownOf, keepOwn, takeOwn, ownSnapshot, setOwn, ownIds, refreshMounts, mountPicture, standPicture, onRefresh,
   };

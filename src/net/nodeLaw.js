@@ -11,9 +11,8 @@ import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law i
 import { skyClassicMinutes } from './skyLaw.js';   // TIME1: a UTC day's season and month are the SKY's (bible/06-Systems/Online-Time-Arc.md section 4)
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, isProvinceRegion, theatreOfRegion } from '../formats/mapsTables.js';
 import { SEASONS, seasonValue, dateFromClassicMinutes } from '../systems/gameDate.js';
-import { basketBlock, BASKET_BLOCKS } from '../systems/foraging/foragingCore.js';   // the Basket's blocks and foods - the IL's, one home
 import {
-  herbKey, materialOf, foodKey, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
+  herbKey, materialOf, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
   DEEP_DELVER_MULT, GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
   HIDE_YIELD, ACT_YIELD_MAX, PART_CHANCE, BUTCHERY,
   PEARL, SLAUGHTERFISH_SCALES, SCHOOL_FISH, FISH_CHANCE,   // PROF8
@@ -21,13 +20,14 @@ import {
 import { MARCH_REGIONS, isMarch } from './kingdomLaw.js';
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
 import { richness } from './provinceNodes.js';
-import { regionalDraws, homeHerbs, homeHerbDraws, REGIONAL_DEFAULTS } from './regionalNodes.js';
+import { regionalDraws, regionHerbs, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { HERB_TABLES, VEIN_TABLES, WOOD_TABLES, SURFACE_WEIGHT_SCALE, COMMON_DEFAULTS } from './commonNodes.js';
-import { NODE_TIER_WEIGHTS, BASE_HERB_TIERS, PINE_WOOD, PINE_SHARE, drawEntry, pickByWeight, needsPine } from './commonDraws.js';
+import { NODE_TIER_WEIGHTS, UNREAD_HERB_TIER, PINE_WOOD, PINE_SHARE, drawEntry, drawHerb, herbDrawsOn, needsPine } from './commonDraws.js';
+import { HERB_LANDS, ALL_YEAR, BLOOM, FRUIT } from './herbLands.js';
 import { worldPixelOk } from './wire.js';   // WW-C1: the world's grid, the wire's own bound (wire.js imports nothing of this file)
 /** @typedef {import('./regionalNodes.js').RegionalTables} RegionalTables */
 // the code's own common tables and the tier weights live where the regional tables can read them without this file
-export { HERB_TABLES, VEIN_TABLES, WOOD_TABLES, SURFACE_WEIGHT_SCALE, NODE_TIER_WEIGHTS, BASE_HERB_TIERS, PINE_WOOD, PINE_SHARE };
+export { HERB_TABLES, VEIN_TABLES, WOOD_TABLES, SURFACE_WEIGHT_SCALE, NODE_TIER_WEIGHTS, PINE_WOOD, PINE_SHARE };
 
 /** The one salt every client stands a day's nodes with. Changing it moves every node in the world. */
 export const NODE_SALT = 0x5e3d;
@@ -98,36 +98,35 @@ const climateTable = (kind, climate, tables) => (tables.common ?? COMMON_DEFAULT
 // ─── THE HERBS (PROF0 4.3) ───────────────────────────────────────────
 
 const row = (...t) => Object.freeze(t);
-/** The herbs' three tiers. */
-export const HERB_TIERS = 3;
 /** The first of a node's rolls the regional layer draws with: past every roll a node's own law uses. */
 const REGIONAL_ROLL_K = 8;
+/** Each herb's lowest tier in the code's own tables: its climates' and its regions'. */
+const OWN_HERB_TIERS = (() => {
+  /** @type {Map<number, number>} */
+  const tiers = new Map();
+  const note = (/** @type {{ herb: number, tier: number }} */ entry) => tiers.set(entry.herb, Math.min(entry.tier, tiers.get(entry.herb) ?? Infinity));
+  for (const list of Object.values(COMMON_DEFAULTS.herb)) list.forEach(note);
+  for (const home of REGIONAL_DEFAULTS.regions) for (const resource of home.resources) if (resource.kind === 'herb') note(resource);
+  return tiers;
+})();
 /**
  * An herb's own tier - its commonest place's (PROF0 22): the Stores' tier and Marks value of the plant, which a writ
- * and a market read. A patch's tier is its climate's (a rare find there), and that is what its rank and XP read.
+ * and a market read. A patch's tier is its rarity where it grows, and that is what its rank reads. Null for no herb.
+ * @param {number} templateIndex
  */
-export function herbTier(templateIndex) {
-  let best = null;
-  for (const table of Object.values(HERB_TABLES)) {
-    for (let t = 0; t < table.length; t++) if (table[t].includes(templateIndex) && (best === null || t + 1 < best)) best = t + 1;
-  }
-  return best;
-}
+export const herbTier = (templateIndex) => OWN_HERB_TIERS.get(templateIndex) ?? null;
 /** A material's standing (professionLaw materialOf, with the herbs' own tiers). */
 export const material = (key) => materialOf(key, herbTier);
 
 // ─── THE SEASONS (PROF0 4.3, 22) ─────────────────────────────────────
 
-/** The flowers, roses, poppies and berries - what winter bares. Green Leaves and Clover the line names on neither side:
- *  they grow all year. */
-export const HERB_FLOWERS = Object.freeze([10, 11]);
-export const HERB_ROSES = Object.freeze([19, 20, 21, 22]);
-export const HERB_POPPIES = Object.freeze([23, 24, 25, 26]);
-export const HERB_BERRIES = Object.freeze([15, 16, 17]);
-export const WINTER_BARE = Object.freeze([...HERB_FLOWERS, ...HERB_ROSES, ...HERB_POPPIES, ...HERB_BERRIES]);
+/** The herbs of a year (herbLands.js). @param {string} season */
+const herbsOfYear = (season) => Object.freeze(HERB_LANDS.filter((land) => land.season === season).map((land) => land.herb));
+/** What winter bares: the flowers, petals and berries. Roots, leaves, lichens, fungi, mosses and saps stand all year. */
+export const WINTER_BARE = Object.freeze(HERB_LANDS.filter((land) => land.season !== ALL_YEAR).map((land) => land.herb));
 /** Spring's +50%: every flowering herb (the winter line less its berries). Autumn's: the berries. */
-export const SPRING_BLOOM = Object.freeze([...HERB_FLOWERS, ...HERB_ROSES, ...HERB_POPPIES]);
-export const AUTUMN_FRUIT = HERB_BERRIES;
+export const SPRING_BLOOM = herbsOfYear(BLOOM);
+export const AUTUMN_FRUIT = herbsOfYear(FRUIT);
 export const SEASON_MULT = 1.5;
 /** A Seasonal Eye's off-season herb (PROF0 3.3): half the yield. */
 export const OFF_SEASON_MULT = 0.5;
@@ -215,32 +214,39 @@ export const nodeRoll = (kind, x, y, day, slot, k) => gateHash(NODE_SALT, x, y, 
 const unit = (kind, x, y, day, slot, k) => nodeRoll(kind, x, y, day, slot, k) / 4294967296;
 
 /**
+ * EVERY HERB A PATCH MAY GROW on ground of `climate` and `region`, each at its rarity (its tier) and weight: its
+ * climate's everywhere herbs and its region's own, a region's row standing in for its climate's of the same herb. On
+ * ground the game server did not read, the everywhere herbs alone, Uncommon at the rarest. Null where the climate grows
+ * no herbs.
+ * @param {number} climate @param {number | null} region @param {boolean} confirmed @param {RegionalTables} [tables]
+ * @returns {Array<{ herb: number, tier: number, weight: number }> | null}
+ */
+export function herbTableAt(climate, region, confirmed, tables = REGIONAL_DEFAULTS) {
+  const everywhere = /** @type {readonly import('./commonNodes.js').CommonHerb[] | null} */ (climateTable('herb', climate, tables));
+  if (!everywhere) return null;
+  if (!confirmed) return everywhere.filter((entry) => entry.tier <= UNREAD_HERB_TIER);
+  return herbDrawsOn(everywhere, regionHerbs(climate, region, tables));
+}
+
+/**
  * ONE HERB PATCH of a pixel's day: where it stands in the pixel (`u`, `v` in [0.04, 0.96]), its tier, its herb, and
- * whether the herb is out of season (a Seasonal Eye's alone). On read ground a home herb grows at tier 3, on its own
- * roll at its chance there; every other patch draws over its climate's common herbs (commonDraws.js drawEntry). A bare
- * first draw draws again among what grows at that tier, stepping down a tier until something does - but a Seasonal Eye
- * keeps the first draw, off-season. Null where the climate grows no herbs.
+ * whether the herb is out of season (a Seasonal Eye's alone). A patch draws one herb of its ground's (herbTableAt) by
+ * its rarity's weight times its own (commonDraws.js drawHerb). A bare first draw draws again among what is in season -
+ * but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
  * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean, tables?: RegionalTables }} p
  */
 export function herbPatch({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS }) {
-  const table = /** @type {readonly import('./commonNodes.js').CommonHerb[] | null} */ (climateTable('herb', climate, tables));
+  const table = herbTableAt(climate, region, confirmed, tables);
   if (!table) return null;
   const season = daySeason(day);
   const u = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 2);
-  const homes = confirmed ? homeHerbDraws(climate, region, tables) : [];
-  const home = homes.find((draw) => unit('herb', x, y, seed, slot, REGIONAL_ROLL_K + draw.index) < draw.chance);
-  const drawn = home ? { herb: home.herb, tier: HERB_TIERS } : drawEntry(table, unit('herb', x, y, seed, slot, 3), unit('herb', x, y, seed, slot, 4));
-  if (!drawn) return null;
-  const { tier, herb: first } = drawn;
-  const grows = (/** @type {number} */ t) => (t === HERB_TIERS ? (home ? [{ herb: home.herb, weight: 1 }] : []) : table.filter((entry) => entry.tier === t));
-  if (herbInSeason(first, season)) return { slot, u, v, tier, herb: first, offSeason: false };
-  if (seasonalEye) return { slot, u, v, tier, herb: first, offSeason: true };
-  for (let t = tier; t >= 1; t--) {
-    const grow = grows(t).filter((entry) => herbInSeason(entry.herb, season));
-    if (grow.length) return { slot, u, v, tier: t, herb: pickByWeight(grow, unit('herb', x, y, seed, slot, 5)).herb, offSeason: false };
-  }
-  return null;
+  const first = drawHerb(table, unit('herb', x, y, seed, slot, 3));
+  if (!first) return null;
+  if (herbInSeason(first.herb, season)) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: false };
+  if (seasonalEye) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: true };
+  const grown = drawHerb(table.filter((entry) => herbInSeason(entry.herb, season)), unit('herb', x, y, seed, slot, 5));
+  return grown ? { slot, u, v, tier: grown.tier, herb: grown.herb, offSeason: false } : null;
 }
 /** Every herb patch of a pixel's day, slot 0 first - WW-C1: as many as nodeSlots says. */
 export function herbPatches({ x, y, day, seed = day, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS }) {
@@ -449,8 +455,6 @@ export function veinGem({ kind, climate, glints, confirmed, prospector = false }
 
 /** An herb's base roll (the service's dice): 1 to 3. */
 export const HERB_YIELD = Object.freeze([1, 3]);
-/** The Basket's food by the patch's block (FORAGE0 14.6): one in a desert, 1-2 in B and D, 1-3 in C and E. */
-export const FOOD_YIELD = Object.freeze({ A: Object.freeze([1, 1]), B: Object.freeze([1, 2]), C: Object.freeze([1, 3]), D: Object.freeze([1, 2]), E: Object.freeze([1, 3]) });
 /** The Marches - Betony, Anticlere, Lainlyn (PROF0 4.7): every node +25%, on a confirmed pixel. The regions are
  *  kingdomLaw's (SEAT0 4.3), one home. */
 export { MARCH_REGIONS, isMarch };
@@ -531,13 +535,6 @@ export function herbYield({ roll, common = false, gardener = false, seasonMult =
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   return Math.max(1, wholeYield(y, chance));
 }
-/** THE BASKET'S YIELD: the block's roll, the search's step (x1.5 all three, x1.25 two), a march's +25%, the fraction. */
-export function foodYield({ roll, step = 1, march = false, tideMult = 1 }, chance) {
-  let y = roll * step;
-  if (march) y *= MARCH_MULT;
-  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
-  return Math.max(1, wholeYield(y, chance));
-}
 /** A vein's base roll (the service's dice): 2 to 3 ore. A boulder's: 3 to 5 Rough Stone. */
 export const VEIN_YIELD = Object.freeze([2, 3]);
 export const BOULDER_YIELD = Object.freeze([3, 5]);
@@ -566,14 +563,6 @@ export function boulderYield({ roll, march = false, cut = false, tideMult = 1 },
   return { material: 'stone:rough', qty: Math.max(1, wholeYield(y, chance)) };
 }
 
-/** The Basket's find at a patch on day `day`: its block (the climate, the day's month) and the food drawn from the
- *  block's list by `u` in [0, 1) - a material key. */
-export function basketFood(climate, day, u) {
-  const block = basketBlock(climate, dayMonth(day));
-  const b = BASKET_BLOCKS[block];
-  const code = b.foods[Math.min(b.foods.length - 1, Math.floor(u * b.foods.length))];
-  return { block, material: foodKey(code, b.fruit) };
-}
 
 // ─── THE WITNESSED FACT (SEAT0 3.2) ──────────────────────────────────
 
@@ -621,11 +610,12 @@ export const factConfirmed = (fact) => fact?.state === 'confirmed' || fact?.stat
 
 // ─── A REGION'S COURT WRITS (PROF0 11, 22) ───────────────────────────
 
+/** The rarest herb a Court writ asks: Rare. A writ asks what a day's patches give. */
+export const COURT_HERB_TIER = 3;
 /**
  * WHAT A REGION'S COURT MAY ASK on a day: what its ground stands - each pixel at the worth the node law gives it (a
  * pixel the game server read at its whole law, one it did not at its least), by the common tables in `tables`. Every herb
- * that grows there in the day's season, as the region's own group's material, its rare herb where the region is its
- * home; its veins' metals and its region's rare ores; Rough Stone where boulders stand; its trees' logs and its
+ * that grows there in the day's season up to Rare (COURT_HERB_TIER), as the region's own group's material; its veins' metals and its region's rare ores; Rough Stone where boulders stand; its trees' logs and its
  * region's rare woods. Each with the material's own tier and value, ordered by key (a stable input for the draw).
  * @param {number} region
  * @param {Array<{ climate: number, confirmed: boolean }>} pixels the region's pixels, each read or not
@@ -633,13 +623,15 @@ export const factConfirmed = (fact) => fact?.state === 'confirmed' || fact?.stat
  */
 export function regionWritTable(region, pixels, season, tables = REGIONAL_DEFAULTS) {
   const keys = new Set();
-  const addHerb = (/** @type {number} */ herb) => { if (!herbInSeason(herb, season)) return; const k = herbKey(herb, region); if (k) keys.add(k); };
+  const addHerb = (/** @type {number} */ herb) => {
+    const k = herbInSeason(herb, season) ? herbKey(herb, region) : null;
+    if (k && (material(k)?.tier ?? Infinity) <= COURT_HERB_TIER) keys.add(k);
+  };
   for (const p of pixels ?? []) {
-    const herbs = /** @type {readonly import('./commonNodes.js').CommonHerb[] | null} */ (climateTable('herb', p?.climate, tables));
+    const read = p?.confirmed === true;
+    const herbs = herbTableAt(p?.climate, region, read, tables);
     if (!herbs) continue;
-    const read = p.confirmed === true;
     for (const entry of herbs) addHerb(entry.herb);
-    if (read) homeHerbs(p.climate, region, tables).forEach(addHerb);
     // the ground's metal and stone, never an ingot, Cut Stone or a gem: those are smelted, cut or found
     const veins = /** @type {readonly import('./commonNodes.js').CommonMaterial[] | null} */ (climateTable('vein', p.climate, tables));
     for (const entry of veins ?? []) if (entry.tier <= (read ? 7 : UNCONFIRMED_VEIN_TIER)) keys.add(entry.material);

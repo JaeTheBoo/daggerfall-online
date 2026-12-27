@@ -72,6 +72,11 @@ thins them. It runs at the lowest CPU priority.
 - **Every Sunday at 12:00 UTC.** It prunes the data only forgotten snapshots held, and restores the whole newest
   snapshot with `--verify`, which reads every file back.
 
+Each run starts with `restic unlock`. A restic that is killed leaves its lock in the store, and forget, check and
+prune wait for every lock to go. `unlock` removes only a lock that nobody has renewed for 30 minutes, or one whose
+process on the CI box is gone. A running restic renews its lock every 5 minutes, so a backup in progress keeps it.
+A restic run by hand that only reads, such as `snapshots`, `ls` or `dump`, takes `--no-lock` and leaves nothing.
+
 ### How long snapshots stay
 
 | Snapshots | Kept |
@@ -107,7 +112,7 @@ server. The owner keeps a copy in a password manager. Without it no snapshot can
 
 ```
 sudo bash -c 'set -a; . /etc/dfo-backup/client.env; set +a
-  restic --cacert /etc/dfo-backup/store.pem snapshots --host "$BACKUP_HOST"'
+  restic --cacert /etc/dfo-backup/store.pem snapshots --no-lock --host "$BACKUP_HOST"'
 sudo bash /srv/dfo/app/infra/backup/backup-client.sh restore <snapshot>
 ```
 

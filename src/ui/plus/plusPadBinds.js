@@ -27,6 +27,7 @@ import {
 import { hdGlyphSvg, hdGlyphName } from '../padGlyphsHD.js';
 import { padFamily } from '../padGlyphs.js';
 import { PIXEL_STACK } from '../pixelifyFive.js';
+import { repaintKeepingScroll } from '../domRepaint.js';
 
 /** The rebindable rows. `sec` is the secondary-dict action, `ui` the joystick-UI action; a row with both keeps them
  *  on one button (B: the pack in the world, Back in a window). `keep` rows cannot be left unbound. */
@@ -263,8 +264,12 @@ function endHold() {
   if (!armedRow) setPlusBindCapture(false);
 }
 
+/** Draws the card again where the player had scrolled it: every press redraws the whole of it. */
 function render() {
-  if (!host) return;
+  if (host) repaintKeepingScroll(host, drawCard);
+}
+
+function drawCard() {
   const store = bindings();
   const card = el('div', 'card');
   card.append(el('h2', null, 'Controller bindings'));

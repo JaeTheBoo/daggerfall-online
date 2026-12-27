@@ -115,5 +115,24 @@
     "tests": [
       "test/systems/travel/exact_pieces.test.js"
     ]
+  },
+  {
+    "name": "EXACT-PIECES-the-rim-rows-unread",
+    "file": "src/world/tamrielRoads.js",
+    "old": "  for (let x = x0; x < x1; x++) if (dry(x, y0) || dry(x, y1 - 1)) return true;\n",
+    "new": "",
+    "tests": [
+      "test/tesa14_roads.test.js"
+    ]
+  },
+  {
+    "name": "EXACT-PIECES-the-rim-columns-unread",
+    "file": "src/world/tamrielRoads.js",
+    "old": "  for (let y = y0; y < y1; y++) if (dry(x0, y) || dry(x1 - 1, y)) return true;\n",
+    "new": "",
+    "tests": [
+      "test/tesa14_roads.test.js",
+      "test/systems/travel/exact_pieces.test.js"
+    ]
   }
 ]

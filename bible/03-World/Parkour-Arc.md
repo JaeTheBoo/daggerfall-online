@@ -19,6 +19,10 @@ ledge. The player meets it on the enhanced lane anywhere there is a wall: town r
 - **The way down.** Over a parapet into a hang, or crouched off an edge into a hang.
 - **Leaps.** From a hang: up, sideways and back off the wall; a wall run-up; a running jump off an edge caught at the
   far side. Leaps have their own longer, flatter arc scaled by Jumping. The plain jump is unchanged.
+- **Steering a leap** (`src/player/climb/leapSteer.js`). A leap keeps its launch. Under the Jump spell the player can
+  steer it, as any fall under that spell: a movement key pressed after the launch takes the flight over, and so does
+  turning the view with Forward held. The other keys held through the push-off do not count until let go: the view
+  turns round after it, and Back would then lead into the wall.
 - **The feel** (`src/player/climb/climbFeel.js`, `climbSounds.js`, `climbPose.js`). The camera's dip, sway and rhythm,
   the sounds, and the hands off the weapon onto the wall, on the wall in the world and not stuck to the screen. One
   pair of arms is drawn when a spell is readied.
@@ -51,11 +55,12 @@ wraps) is not ported. Enhanced climbing is the port's own departure (ENHANCED CL
 
 - `src/player/parkour.js` - sensor, mantle, clamber, vault, hang, leaps
 - `src/player/climbing.js` - DFU's classic climb
-- `src/player/climb/` - feel, sounds and pose
+- `src/player/climb/` - feel, sounds, pose and a leap's steering
 - `test/player/climbing.test.js`, `test/player/climb2.test.js`, `test/player/climb3.test.js`,
   `test/player/climb4.test.js` - the moves, leaps and feel
 - `test/player/climbdown.test.js`, `test/player/climbfield.test.js`, `test/player/climbcrest.test.js`,
   `test/player/climb_top.test.js` - the way down, real roofs, city walls
+- `test/player/climb/leapsteer.test.js` - steering a leap under the Jump spell
 - `test/player/climb/climb6.test.js`, `test/player/climb/climbhands.test.js` - the Morrowind body and the hands
 - `test/player/climbperf.test.js` - the resolve's early stop
 

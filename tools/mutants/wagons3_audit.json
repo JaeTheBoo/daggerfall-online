@@ -119,8 +119,8 @@
   {
     "name": "AUDIT-WAGONS3-Y4-the-measure-unmoved",
     "file": "server-account/src/judge.js",
-    "old": "export const WEALTH_VERSION = 2;",
-    "new": "export const WEALTH_VERSION = 1;",
+    "old": "export const WEALTH_VERSION = 3;",
+    "new": "export const WEALTH_VERSION = 2;",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]

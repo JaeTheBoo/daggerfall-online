@@ -100,6 +100,10 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   hull's deck, name boards or stem a frame (`src/scenes/comeSailAway/comeSailAwayPool.js` `preload`): laid or baked
   together, they would hold one frame for a quarter to a third of a second. The frame rate drops a little while the
   land is owed; the gain is largest on a slow machine.
+- A save with a boat in the world waits for the hulls' models and pictures alone (`comeSailAwayPool.js` `loadHulls`);
+  their bakes wait for the land as every boat's do. A hull's bakes share one boat at rest.
+- The kept road regions and the list of regions with land are found by a print of WOODS.WLD's height map
+  (`src/formats/woodsFile.js` `heightMapBytes`), half a megabyte, never of the whole 26 MB file.
 - The frame's pixel walk is sorted again only when the built pixels or the player's pixel change
   (`src/scenes/frameKept.js` `createNearestFirstWalk`, `BuiltPixels.revision` in `src/render/farRing.js`).
 - The grass field's slot count is swept once; the field survives the floating-origin shift; its rim is placed a slice a
@@ -108,6 +112,15 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - A collider cell's key is a number (`src/player/collider.js`).
 - The grass field sweeps its live cells through `Map.forEach` with one callback made with the field: no entry array or
   iterator result a cell a frame.
+- A grass cell's blades are placed on the grass worker (`src/render/grassPlaceClient.js`, `grassPlaceWorker.js`). The
+  worker runs the page's placement law (`grassPlacer.js`) over the page's ground law (`grassGround.js`), so a cell
+  has the same bytes on either thread. The snow and the jungle floor stay on the page: the worker records each kept
+  blade's place, and the page refuses what they cover when the cell lands. The GPU write stays on the page.
+- The field keeps at most `GRASS_JOBS_AHEAD` cells out and writes the landed cells nearest first, in the frame's time.
+  A shift or an invalidate over a cell lets its job go. A pixel's ground goes to the worker once, and again after an
+  invalidate over it or a new array; the worker holds `GRASS_PIXELS_HELD` pixels. `?grassthread=off` places on
+  the page; `?grassthread=verify` places on both threads and counts the cells that differ. With no worker, or after
+  a failed job, the cell is placed on the page.
 
 ### The town
 
@@ -160,7 +173,8 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 
 - `src/render/renderer.js` - arenas, flats, `_bindVao`
 - `src/render/shadowPass.js`, `src/render/bounds.js` - the shadow walks
-- `src/render/labGrass.js` - the grass field
+- `src/render/labGrass.js` - the grass field; `src/render/grassPlaceClient.js`, `src/render/grassPlaceJob.js` - its
+  cells on the worker; `src/scenes/grassGroundHost.js` - the near ring and the ground law a frame
 - `src/player/collider.js` - broad phase and rays
 - `src/systems/frameRates.js` - the rates; `test/systems/framerates.test.js` - a rate's turns, and the hover on its rate
 - `test/render/perfexta.test.js`, `test/render/perfextb.test.js`, `test/render/perfextd.test.js` - the shadow, flat and
@@ -169,6 +183,7 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - `test/render/underwaterreach.test.js` - the copy under the water; `test/render/airemitonce.test.js` - the emitters'
   uniforms
 - `test/render/fb1021b_grass.test.js` - the grass rim's deadlines
+- `test/render/grassthread.test.js` - the grass worker's cells against the page's, byte for byte, and its staleness
 - `test/render/towncells.test.js` - the town's shadow columns: what each map draws, the slices, the same depth
 - `test/render/shadowonce.test.js`, `test/render/grasssweep.test.js`, `test/scenes/frameneutral.test.js` - what the pass
   sends once, the grass sweep, the frame-neutral lines

@@ -17,16 +17,16 @@
 //
 // REACHABLE means: some scroll position of the control's own scroller puts the WHOLE control inside every box that clips
 // it and inside the viewport, and document.elementFromPoint at its centre answers the control itself - not a sticky
-// header, not a sheet, not the action bar. A province is a region, not a button, and a control taller than the box that
-// shows it can never lie wholly inside it, so for those a thumb-sized slice (44x44, the tap floor) must show and answer
-// at its centre - a map squeezed into a leftover row, or a list into an 8px slit, fails. A confirm SHEET is modal on a
+// header, not a sheet, not the action bar. A control taller than the box that shows it can never lie wholly inside it,
+// so for it a thumb-sized slice (44x44, the tap floor) must show and answer at its centre - a list squeezed into an 8px
+// slit fails. A confirm SHEET is modal on a
 // phone, so while one is open only the sheet's own controls are asked (and its close must show). AT REST means the
 // same, asked once before anything is scrolled.
 //
 // Self-hosting and data-free: its own Vite dev server on a free port (ROOT, default this repository), the REAL wizard
-// (ui/enhanced/enhancedChargen.js) over a REAL ChargenFlow walked through the flow's own doors - eighteen synthetic careers, a
-// synthetic TAMRIEL2 (one rectangle per homeland, so the map is the real SVG), stand-in lines for TEXT.RSC, and heads
-// the size the real host hands the review (64px CIF records at chargenSession's scale 2: 128px canvases).
+// (ui/enhanced/enhancedChargen.js) over a REAL ChargenFlow walked through the flow's own doors - eighteen synthetic careers,
+// stand-in lines for TEXT.RSC, and heads the size the real host hands the review (64px CIF records at chargenSession's
+// scale 2: 128px canvases).
 //
 //     node tools/chargenPhoneProbe.mjs                  race, class, stats, review and the two confirm sheets
 //     STATES=all node tools/chargenPhoneProbe.mjs       every stage the wizard draws, and 820x1180 and 1280x480 besides
@@ -83,7 +83,7 @@ const sizes = SIZES.filter(([n]) =>
 );
 // a stage that draws fewer than these has lost rows - which is the bug, not a pass
 const AT_LEAST = {
-  race: { province: 8 },
+  race: { race: 9 },
   class: { row: 19 },
   stats: { stepper: 16, row: 8 },
   skills: { stepper: 24 },
@@ -147,15 +147,6 @@ async function setup() {
   const LINES = Array.from({ length: 18 }, (_, i) =>
     i === 9 ? '' : `A stand-in line ${i + 1} of a description, as long as TEXT.RSC's own.`,
   );
-  // TAMRIEL2's shape: a 320x200 index map, a homeland's pixels carrying its race id
-  const W = 320,
-    H = 200,
-    data = new Uint8Array(W * H);
-  RACE_TEMPLATES.forEach((r, i) => {
-    const x0 = 10 + (i % 4) * 75,
-      y0 = 20 + Math.floor(i / 4) * 85;
-    for (let y = y0; y < y0 + 70; y++) for (let x = x0; x < x0 + 65; x++) data[y * W + x] = r.id;
-  });
   const walk = (f, target) => {
     for (let g = 0; g < 200 && f.state !== target; g++) {
       const s = f.state;
@@ -231,7 +222,6 @@ async function setup() {
       });
     view = mountEnhancedChargen(host, {
       flow: f,
-      picker: { width: W, height: H, data },
       loadFaces: heads,
       onExit: () => {},
     });
@@ -252,16 +242,14 @@ function measure() {
   const sheet = [...document.querySelectorAll('.stagebody > .detail')].find((d) => cs(d).position === 'fixed');
   const scope = sheet ?? document.querySelector('#enhanced-chargen .pane');
   const label = (el) => {
-    if (el.matches('path'))
-      return `province ${[...document.querySelectorAll('path.prov:not(.inert)')].indexOf(el) + 1}`;
     const row = el.closest('.row');
     const name = row?.querySelector('.row-name')?.textContent;
     if (el.classList.contains('step')) return `${name}${el.textContent}`;
     return (el.value || el.textContent || el.className).trim().replace(/\s+/g, ' ').slice(0, 28);
   };
   const kindOf = (el) =>
-    el.matches('path')
-      ? 'province'
+    el.classList.contains('racecell')
+      ? 'race'
       : el.classList.contains('step')
         ? 'stepper'
         : el.classList.contains('row-main')
@@ -303,7 +291,7 @@ function measure() {
       if (s.position === 'fixed') break;
     }
     // a control taller than the box that shows it (a 128px head on a 136px landscape stage) can never lie wholly in
-    // it; a thumb takes the part that shows - so for it, as for a province, a thumb-sized slice is the test, and an
+    // it; a thumb takes the part that shows - so for it a thumb-sized slice is the test, and an
     // 8px slit of a list is still a slit
     if (clippers.some((a) => el.getBoundingClientRect().height > a.clientHeight)) slice = true;
     const fits = () => {
@@ -326,19 +314,8 @@ function measure() {
           : t > r.top + 0.5 || b < r.bottom - 0.5 || l > r.left + 0.5 || rt < r.right - 0.5
       )
         return false;
-      // UI-CALM II: a province's name is a plate over its land (enhancedChargen.js mapPane), and a press on it picks
-      // the province - the plate is the province's own press, not a cover over it; and a land is a region, so any
-      // thumb's point of it that shows is a way in (a neighbour's name moved off its own land may lie over the middle)
-      const mine = (hit) =>
-        hit === el ||
-        el.contains(hit) ||
-        (el.matches('path') && !!el.dataset.prov && hit?.dataset?.prov === el.dataset.prov);
-      if (!el.matches('path')) return mine(document.elementFromPoint((l + rt) / 2, (t + b) / 2));
-      for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85])
-        for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
-          if (mine(document.elementFromPoint(l + (rt - l) * fx, t + (b - t) * fy))) return true;
-        }
-      return false;
+      const hit = document.elementFromPoint((l + rt) / 2, (t + b) / 2);
+      return hit === el || el.contains(hit);
     };
     el.scrollIntoView({ block: 'center', inline: 'center' });
     if (fits()) return null;
@@ -385,9 +362,7 @@ function measure() {
     .map((e) => [e, e.scrollTop, e.scrollLeft]);
   const counts = {},
     bad = [];
-  const controls = [...scope.querySelectorAll('button, input, path.prov:not(.inert)')].filter(
-    (el) => !el.closest('.rail'),
-  );
+  const controls = [...scope.querySelectorAll('button, input')].filter((el) => !el.closest('.rail'));
   const atRest = controls.some((el) => kindOf(el) === 'primary' && shows(el)); // asked before anything is scrolled
   for (const el of controls) {
     const kind = kindOf(el);
@@ -396,7 +371,7 @@ function measure() {
     if (hidden && !(sheet && kind === 'close')) continue;
     const c = (counts[kind] ??= [0, 0]);
     c[1]++;
-    const why = hidden ? 'hidden' : reach(el, kind === 'province');
+    const why = hidden ? 'hidden' : reach(el, false);
     if (why) bad.push(`${label(el)}: ${why}`);
     else c[0]++;
   }
@@ -480,7 +455,7 @@ try {
       if (m.sheet && !(m.counts.close?.[1] > 0)) problems.push('a sheet with no close');
       for (const e of [...m.errors, ...pageErrors.splice(0)]) problems.push(`threw: ${e}`);
       const NAME = {
-        province: 'provinces',
+        race: 'races',
         row: 'rows',
         stepper: 'steppers',
         primary: 'primary',

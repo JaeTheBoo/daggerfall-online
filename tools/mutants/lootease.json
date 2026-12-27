@@ -203,8 +203,8 @@
   {
     "name": "KIT-ROLL-dungeon-kill-door",
     "file": "src/scenes/dungeonContext.js",
-    "old": "      if (!_roomBody) rollCorpseKit(foe.entity, { luck: liveStat(playerEntity, 'luck') });",
-    "new": "      if (!_roomBody) void (foe.entity, { luck: liveStat(playerEntity, 'luck') });",
+    "old": "      if (!_roomBody) rollCorpseKit(foe.entity, { luck: lootLuck(playerEntity) });",
+    "new": "      if (!_roomBody) void (foe.entity, { luck: lootLuck(playerEntity) });",
     "why": "the dungeon's kill rolls no kit",
     "tests": [
       "test/systems/search1_searchables.test.js"
@@ -237,8 +237,8 @@
   {
     "name": "KIT-ROLL-street-door",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "      rollCorpseKit(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });",
-    "new": "      void (f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });",
+    "old": "      rollCorpseKit(f.entity, { rolls, luck: lootLuck(playerEntity) });",
+    "new": "      void (f.entity, { rolls, luck: lootLuck(playerEntity) });",
     "why": "the street's kill rolls no kit",
     "tests": [
       "test/systems/search1_searchables.test.js"
@@ -247,8 +247,8 @@
   {
     "name": "KIT-ROLL-watch-door",
     "file": "src/scenes/cityGuards.js",
-    "old": "      rollCorpseKit(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });",
-    "new": "      void (g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });",
+    "old": "      rollCorpseKit(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });",
+    "new": "      void (g.entity, { rolls: rand, luck: lootLuck(playerEntity) });",
     "why": "the watch's kill rolls no kit",
     "tests": [
       "test/systems/search1_searchables.test.js"

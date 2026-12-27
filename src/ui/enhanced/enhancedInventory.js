@@ -141,6 +141,7 @@ import { liveStat } from '../../systems/statMods.js';
 import { conditionWord, conditionPercentage, itemNameParts, itemLongName, itemDamageLine, itemArmourLine, itemArmorTypeLine, itemHandsLine } from '../../systems/item/itemInfo.js';   // RF6: the long name's two parts, ResolveItemLongName's arms once
 import { survivalInfoTokens, potionMacroName, potionRecipeIngredientNames } from '../../systems/item/itemInfo.js'; import { isPortalStone } from '../../systems/gate/gateSpoils.js';   // AUDIT SURV C: the survival items' tokens on this skin's card too
 import { isStarglass } from '../../systems/starfall/starglass.js';   // AUDIT STAR I2: Starfall Glass's lines on this skin's card
+import { isScroll } from '../../systems/scrolls/scrolls.js';
 import { isLockpick } from '../../systems/lockpick/lockpickItem.js';   // AUDIT LOCKPICK B2: the Lockpick's lines on this skin's card
 import { isFestivalFace } from '../../systems/festival/soulCake.js';   // AUDIT STAR: and the festival's two items'
 import { isSurvivalItem } from '../../systems/survival/items.js';
@@ -155,6 +156,7 @@ import { TECHNIQUE_ACTION } from '../../combat/technique/techniqueRoster.js';   
 import { actionKeyWord } from '../quickslotTags.js';   // FINAL AUDIT: the word for the key that answers - the HUD chip's too
 import { validSigil } from '../../systems/sigil/sigil.js';   // SIGIL-UI: the tile's corner rune
 import { setCard, setStrip, markSetFrame } from '../setCard.js';   // SET5: a set piece's set on its card, the worn sets on the doll's column, a set piece's rune
+import { alchemyCard } from '../alchemyCard.js';   // a mixed bottle's effects, an ingredient's seen effects
 import { setIdOf, setById, setLines, setSigilLines } from '../../systems/sigil/sigilSets.js';   // CARD-FIT U4/U10: a set piece and its sigil in a line each
 import { isLocked, toggleLocked, lockRefuses, lockedText, LOCKED_LINE } from '../../systems/item/itemLock.js';   // LOCK1
 import { isJunk, junkable, toggleJunk, lockLiftsJunk, JUNK_LINE } from '../../systems/item/itemJunk.js';   // LOOT18
@@ -473,7 +475,7 @@ export function itemLine(item, identity = undefined) {
     // AUDIT SURV C: a food's worth and stage, a skin's water, the gear's uses - the classic popup's tokens (systems/item/itemInfo.js
     // survivalInfoTokens, less the name and the weight this card already carries), so a Waterskin says its water here too
     survival: isSurvivalItem(item) || isRestItem(item) ? survivalInfoTokens(item).slice(2).map((r) => r.text) : null,   // REST6: the seven's lines too
-    ...(isPortalStone(item) || isStarglass(item) || isFestivalFace(item) || isLockpick(item) ? { survival: survivalInfoTokens(item).slice(2).map((r) => r.text) } : {}),   // PORTAL1: and the Portal Stone's; AUDIT STAR I2: and Starfall Glass's (this skin's card is its info); AUDIT STAR: and the Soul Cake's and the Hearth Offering's (WITCH1's lines, the classic box's alone before)
+    ...(isPortalStone(item) || isStarglass(item) || isFestivalFace(item) || isLockpick(item) || isScroll(item) ? { survival: survivalInfoTokens(item).slice(2).map((r) => r.text) } : {}),   // PORTAL1: and the Portal Stone's; AUDIT STAR I2: and Starfall Glass's (this skin's card is its info); AUDIT STAR: and the Soul Cake's and the Hearth Offering's (WITCH1's lines, the classic box's alone before)
     // MAPLOOT1 (Discord: "Potion recipe's can't be read at all"): a recipe is READ, not used - DFU's use arm
     // is cannotUseThis (DaggerfallInventoryWindow.cs:1732-1740) and the knowledge is ShowInfoPopup's
     // (:1602-1609): "Recipe for Potion of %po" and the chained PotionRecipeIngredients box. This skin has no
@@ -1890,9 +1892,9 @@ function shownFilter() {
 
 /**
  * LOOT-BULK: Take all walks the remote rows on screen, top to bottom. Stash all walks the pack page on screen the
- * same way, into the remote. Each row is the single click's plan. A row with no room left stops the walk. A row the
- * law refuses for another reason is left, and the walk goes on. One sound, one repaint. The room hears the container
- * when the window closes.
+ * same way, into the remote, and leaves every locked row. Each row is the single click's plan. A row with no room left
+ * stops the walk. A row the law refuses for another reason is left, and the walk goes on. One sound, one repaint.
+ * The room hears the container when the window closes.
  */
 function bulkMove(dir) {
   notice = null;
@@ -1914,7 +1916,7 @@ function bulkMove(dir) {
       if (letterRefuses(item)) return { verdict: 'skip', refusal: { text: letterPutText(itemLongName(item, { getQuest: deps.getQuest ?? null })) } };
       const no = bagRefuses(item);
       if (no) return { verdict: 'skip', refusal: no };
-      if (remote.kind === 'ground' && lockRefuses(item, 'drop')) return { verdict: 'skip', refusal: { text: lockedText(itemLongName(item, { getQuest: deps.getQuest ?? null })) } };
+      if (isLocked(item)) return { verdict: 'skip', refusal: { text: lockedText(itemLongName(item, { getQuest: deps.getQuest ?? null })) } };   // the player chose to keep it: a click still stows it, a sweep of the page does not
       if (listAtCap(to, item, cap)) return { verdict: 'stop', refusal: { text: containerFull() } };
     }
     const plan = taking
@@ -3542,6 +3544,7 @@ function infoCard(picked, side, ready = render, { body = false, own = true } = {
   // what it has drunk toward the next (ui/sigilCard.js); the tier list above no longer carries it as three more lines
   { const sb = sigilCard(picked); if (sb) into.append(sb); }
   { const set = setCard(picked, deps.entity, itemLongName); if (set) into.append(set); }   // SET5: its set - the places worn, the stage, its tiers (ui/setCard.js)
+  { const alch = alchemyCard(picked); if (alch) into.append(alch); }   // its alchemy (ui/alchemyCard.js)
   if (isLocked(picked)) into.append(el('p', 'lockline', LOCKED_LINE));   // LOCK1
   if (isJunk(picked)) into.append(el('p', 'boundline junkline', JUNK_LINE));   // LOOT18: the lock's line style, without its padlock
   const bline = boundLine(picked);   // AUDIT AUTO-HOLD: a piece the realm locked says so in its own words

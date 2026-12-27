@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // TESA14 (bible/03-World/Arena-Provinces.md TESA14) - THE ROADS PAST THE BAY, LAID AS THE PLAYER'S GAME LAYS THEM, LOOKED AT.
 //
-// What the world host and the roads' workers do with the player's own files, here in node: the trace and the fit
-// (tools/tamrielFitProbe.mjs's way), the places past the Bay (world/arenaPlaces.js), the crossings onto Basic Roads'
+// What the world host and the roads' workers do with the player's own files, here in node: the lore trace and its fit
+// (game-server/src/serverTamriel.js tamrielReady), the places past the Bay (world/arenaPlaces.js), the crossings onto Basic Roads'
 // network (world/arenaRoads.js arenaJoins), the roll's numbers off MAPS.BSA's rows (world/tamrielRoads.js rollSpec), the
 // capitals' gates - then every region with land built through the roads' worker's own state
 // (world/tamrielRoadsWorker.js) and merged, as the terrain client merges them. What a player meets on it, counted and drawn:
@@ -10,8 +10,8 @@
 //   WET PIXELS  a path pixel whose ground is water (the beach line, roadsProducer.js WATER_BYTE) - a road over a lake;
 //   CAPITALS    a path pixel on a capital's pixels (world/tamrielCapitals.js capitalOnPixel) - a road through its plan;
 //   GATES       a capital's gate no road reaches, and a capital none of whose gates one does (AUDIT TESA II R2).
-// AUDIT TESA II R5: the inputs the game hands - the trace with the relief on it (ui/tamrielTrace.js preloadTamrielTrace's
-// loadRelief: the ground the roads are costed on), the towns that stand with their templates, the pixels Arena's places
+// AUDIT TESA II R5: the inputs the game hands - the lore trace with its relief on it (the ground the roads are costed
+// on), the towns that stand with their templates, the pixels Arena's places
 // hold and the crossings' runs (TESA15's `held`, scenes/tamrielRoadsHost.js) - so its counts are the game's network's.
 // Writes `roads.png` (land, water, the Bay; roads red, tracks orange, places brown, nodes black; dead ends magenta, wet
 // path pixels cyan) and prints the counts and the time each region took. Nothing is committed. Host-specific
@@ -22,17 +22,12 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
-import { ImgFile } from '../src/formats/imgFile.js';
 import { WoodsFile } from '../src/formats/woodsFile.js';
-import { PakFile } from '../src/formats/pakFile.js';
-import { DFPalette } from '../src/formats/dfPalette.js';
 import { MapsFile, LOCATION_TYPES } from '../src/formats/mapsFile.js';
-import { traceTamrielPicture, paletteReader } from '../src/ui/tamrielTrace.js';
-import { fitBayToPicture, setTamrielTrace, tamrielTrace } from '../src/world/tamriel/tamrielLand.js';
-import { loadRelief } from '../src/world/tamriel/tamrielRelief.js';
-import { setTamrielFit, tamrielFit, tamrielFrameInBay, inBay, BAY_W } from '../src/world/tamriel/tamrielFrame.js';
+import { tamrielTrace } from '../src/world/tamriel/tamrielLand.js';
+import { tamrielReady } from '../game-server/src/serverTamriel.js';
+import { tamrielFit, tamrielFrameInBay, inBay } from '../src/world/tamriel/tamrielFrame.js';
 import { isWaterPixel } from '../src/ui/overworldModel.js';
-import { landAt } from '../src/ui/ink/inkMap.js';
 import { groundWoods } from '../src/world/tamriel/tamrielGround.js';
 import { arenaPixels } from '../src/world/arenaPlaces.js';
 import { arenaRoadTowns, arenaTemplates, arenaTemplateOf } from '../src/world/arenaLocations.js';
@@ -72,33 +67,16 @@ const file = (name) => {
   throw new Error(`${name} not in ${A2}`);
 };
 
-// ── the trace and the fit ───────────────────────────────────────
-const picture = new ImgFile();
-picture.load(file('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-const picker = new ImgFile();
-picker.load(file('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-const pal = new DFPalette();
-pal.load(file(picture.paletteName || 'ART_PAL.COL'), picture.paletteName || 'ART_PAL.COL');
-const trace = traceTamrielPicture(picker.getDFBitmap(), picture.getDFBitmap(), paletteReader(pal));
-trace.relief = await loadRelief(trace); // AUDIT TESA II R5: TAMRIEL-RELIEF's cells, as preloadTamrielTrace hangs them
+// ── the land, its trace and its fit, as the game server installs them ─────
+const maps = new MapsFile();
+maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
+if (!(await tamrielReady({ maps, bytes: file }))) throw new Error('the land past the Bay did not stand');
 const woods = new WoodsFile();
 woods.load(file('WOODS.WLD'));
-const climatePak = new PakFile();
-climatePak.load(file('CLIMATE.PAK'));
-const bayLand = landAt({
-  heightBytes: woods.heightMapBuffer,
-  width: BAY_W,
-  climateAt: (x, y) => climatePak.getValue(x + 1, y),
-});
-const fit = fitBayToPicture({ bayLand, trace });
-setTamrielTrace(trace);
-setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
 const ground = groundWoods(woods);
 const heightAt = (x, y) => ground.getHeightMapValue(x, y);
 
 // ── the inputs, as the host gathers them ────────────────────────
-const maps = new MapsFile();
-maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
 const climateBay = (x, y) => maps.getClimateIndex(x, y);
 const rows = [];
 for (let r = 0; r < maps.regionCount; r++) {

@@ -1,0 +1,141 @@
+[
+  {
+    "name": "BACKSTAB-FLAT-1-no-taper-past-100",
+    "file": "src/combat/backstabLaw.js",
+    "old": "  Object.freeze({ from: 100, share: 0.5 }),",
+    "new": "  Object.freeze({ from: 100, share: 1 }),",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-2-the-stock-core-adds-it-to-the-chance-to-hit",
+    "file": "src/combat/formulas.js",
+    "old": "  // CalculateWeaponToHit: material modifier x 10 rides the WEAPON",
+    "new": "  chanceToHitMod += backstabSkill;\n  // CalculateWeaponToHit: material modifier x 10 rides the WEAPON",
+    "tests": [
+      "test/combat/backstabLaw.test.js",
+      "test/characters/backstab.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-3-the-overhaul-adds-it-to-the-chance-to-hit",
+    "file": "src/combat/pcaao.js",
+    "old": "    strikerBackstabSkill = backstabSkill;",
+    "new": "    strikerBackstabSkill = backstabSkill;\n    chanceToHitMod += backstabSkill;",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-4-the-overhaul-adds-it-after-the-critical-strike",
+    "file": "src/combat/pcaao.js",
+    "old": "  damage = backstabDamage(damage, strikerBackstabSkill, say, notes);\n  const beforeCritical = damage;\n  if (critSuccess) damage = unityRound(F(damage * critDamMulti));\n  noteBlowStep(notes, 'critical', beforeCritical, damage);",
+    "new": "  const beforeCritical = damage;\n  if (critSuccess) damage = unityRound(F(damage * critDamMulti));\n  noteBlowStep(notes, 'critical', beforeCritical, damage);\n  damage = backstabDamage(damage, strikerBackstabSkill, say, notes);",
+    "tests": [
+      "test/combat/backstabLaw.test.js",
+      "test/combat/balArchery.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-5-a-miss-takes-the-bonus",
+    "file": "src/combat/backstabLaw.js",
+    "old": "  if (!(rolled > 0)) return 0;",
+    "new": "",
+    "tests": [
+      "test/characters/backstab.test.js",
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-6-no-step-in-the-log",
+    "file": "src/combat/formulas.js",
+    "old": "  noteBlowStep(notes, 'backstab', damage, damage + bonus);",
+    "new": "",
+    "tests": [
+      "test/characters/backstab.test.js",
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-7-the-tally-counts-none",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  if (blow.backstab) tally.backstabs++;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-8-the-read-softcapped",
+    "file": "src/scenes/hostCombat.js",
+    "old": "  return displaySkillValue(player, SKILLS.Backstabbing);",
+    "new": "  return skillValue(player, SKILLS.Backstabbing);",
+    "tests": [
+      "test/scenes/audit18_hosts_dungeon.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-9-the-card-shows-the-flat-damage-alone",
+    "file": "src/combat/combatStats.js",
+    "old": "finish(blow + backstabBonus(backstabSkill, blow), false)",
+    "new": "finish(blow + backstabBonus(backstabSkill, 1), false)",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-1-the-flat-damage-alone",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "flatDamage",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-2-both-added",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "flatDamage + rolled * BACKSTAB_ROLL_SHARE * skillShare",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-3-the-smaller-of-the-two",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "Math.min(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-4-the-whole-share-at-any-skill",
+    "file": "src/combat/backstabLaw.js",
+    "old": "const skillShare = Math.min(1, atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL);",
+    "new": "const skillShare = atLeastZero(backstabSkill) > 0 ? 1 : 0;",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-5-the-share-climbs-past-100",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.min(1, atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL)",
+    "new": "atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-6-the-tile-shows-the-skill",
+    "file": "src/ui/statsCard.js",
+    "old": "`+${Math.round(d.backstab)}`",
+    "new": "`+${s.backstab.skill}`",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ]
+  }
+]

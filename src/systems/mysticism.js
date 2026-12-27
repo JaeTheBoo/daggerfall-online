@@ -68,6 +68,7 @@ import { hasArtifactSubtype, ARTIFACTS } from './artifactEffects.js'; // ROAD-U:
 import { setEnchantmentEffectDoors } from './enchantments.js'; // AUDIT 63 F14: SoulBound's Enchanted arm reaches RemoveFilledTrap through the doors bag (this leaf cannot be imported BY enchantments.js - effects.js sits between them)
 import { localizedStrings, localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { DISH_STAMINA_KIND } from './cookItems.js'; // AUDIT PROF-541 K6: the Orchard Tart's stamina, a dish the player may end as the others
+import { POTION_EFFECT_KINDS, settlePotionEnds } from './spell/potionEffects.js'; // a potion's Fortify, ended as a buff and settled as it goes
 import { DWARVEN_DRAGON_ID } from '../characters/dwarvenDragonId.js'; // DWARVEN-DRAGON: a clockwork has no soul to trap
 import { fillEmptyTrap, SOUL_TRAP_TEMPLATE } from './soulTraps.js'; // the gem's pick, a leaf the character's home reads
 import { DEX_SOUL_BINDS } from './enemyExpansion/dexSouls.js'; // the classic soul each of Enemy Expansion's monsters binds as
@@ -300,6 +301,7 @@ export function dispelBundle(entity, bundleId, { selfCast = false, roll01 = 0, c
     return { removed: 0, alert: 'dispelMagicFailed' };
   }
   entity.activeEffects = list.filter((a) => a.bundleId !== bundleId);
+  settlePotionEnds(entity, doomed);
   return { removed: doomed.length, alert: 'dispelMagicSuccess' };
 }
 
@@ -331,6 +333,7 @@ export const ENDABLE_KINDS = Object.freeze(
     'healSpellPoints',
     'healAttribute',
     DISH_STAMINA_KIND, // AUDIT PROF-541 K6: the Tart's (cookItems.js feedEffect) - the other dishes are Fortify Attribute's
+    ...POTION_EFFECT_KINDS,
     ...Object.values(BUFF_KINDS).filter((k) => k !== 'silenced'),
   ]),
 );

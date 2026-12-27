@@ -33,8 +33,8 @@ test('ELITE x PSCALE1: an elite foe\'s blow on a party is elite\'s double, THEN 
   // the dungeon weighs a shared foe's weapon and arrow hit AROUND the blow the formula returned - elite's tail inside it
   const d = rd('src/scenes/dungeonContext.js');
   assert.match(d, /function _weighHit\(f, dmg\) \{ return f && _sharedFoe\(f\) \? partyFoeHits\(dmg, fightN\(f\), playerEntity\) : dmg; \}/);
-  assert.match(d, /const rolled = \(served \? servedRoll\(served\) : foeDeps\)\.calculateAttackDamage\(f\.entity, foeDeps\.playerEntity, \{[\s\S]*?\n\s*\}\);\n\s*const dmg = served \? rolled : blowScaled\(f\.ai, _weighHit\(f, rolled\)\);/, 'the melee hit');
-  assert.match(rd('src/scenes/foeShaft.js'), /const dmg = served \? rolled : _weighHit\(shooter, rolled\);/, 'the arrow');
+  assert.match(d, /const rolled = \(served \? servedRoll\(served\) : foeDeps\)\.calculateAttackDamage\(f\.entity, foeDeps\.playerEntity, \{[\s\S]*?\n\s*\}\);\n\s*const dmg = limitedBlow\(f\.entity, playerEntity, served \? rolled : blowScaled\(f\.ai, _weighHit\(f, rolled\)\)\);/, 'the melee hit');
+  assert.match(rd('src/scenes/foeShaft.js'), /const dmg = limitedBlow\(shooter\?\.entity, playerEntity, served \? rolled : _weighHit\(shooter, rolled\)\);/, 'the arrow');
   assert.match(d, /const _shaftDeps = \{ _weighHit, /, 'the arrow, weighed by the dungeon\'s own weight');
 });
 
@@ -50,7 +50,7 @@ test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health 
   assert.match(d, /foe\.entity\.health -= !bypassShield && !_whole && _sharedFoe\(foe\) \? partyFoeLoses\(foe, healthDamage, fightN\(foe\)\) : healthDamage;/);
   // the copies are the LAYOUT's: the expanded list is built before the load loop, and the layout's run is counted after it,
   // so every copy is `i < _layoutFoes` - shared, streamed by index, weighed by who fights it, the same on every client
-  const expand = d.indexOf('const enemies = dfLocation?.elite');
+  const expand = d.indexOf('const _stoodEnemies = dfLocation?.elite');
   const layout = d.indexOf('const _layoutFoes = foes.length;');
   assert.ok(expand > 0 && layout > expand, 'expanded before the layout run is counted');
   // REST-SYNC re-aim: the layout's run, or a rest's shared encounter (test/net/restsync.test.js) - a copy is still the former

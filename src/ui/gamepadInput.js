@@ -814,9 +814,8 @@ export function attachGamepad(
     for (const n of body.children) {
       if (!n.id?.startsWith?.('enhanced-') || !n.getClientRects?.().length) continue;
       const cs = globalThis.getComputedStyle?.(n);
-      // PADPLUS4: a WINDOW takes the pointer. The damage numbers' layer (#enhanced-hitnums, born on the first blow and
-      // never taken down) is full-screen and fixed too, but click-through - it read as a window from the first swing
-      // on, and the prompt bar and the cursor came up over the world
+      // a window takes the pointer. The combat numbers' layer (#enhanced-hitnums) covers the screen too, but it is
+      // click-through and up all game: read as a window, it would keep the prompt bar and the cursor over the world
       if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none')) continue;
       domUp = true;
       break;

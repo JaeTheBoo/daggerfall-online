@@ -5,7 +5,7 @@
 // A stack goes in up to the room the home gave its kind, and that room is given back. So the checkpoint that carries
 // the piece finds it held already, and counts it once. A piece put in is worn by nothing: what the page wears is its
 // own word until a checkpoint carries it.
-import { stacks, stackKeyOf, countOf, printOf, piecesOf, isPurse, pieceBookOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
+import { stacks, isJoinableStack, stackKeyOf, countOf, printOf, piecesOf, isPurse, pieceBookOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { servedPiece, markedCopy, markOf, leastPiece } from './homeServedArrivals.js';
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -15,13 +15,13 @@ const unworn = (it) => {
   delete out.equipSlot;
   return out;
 };
-/** Stack records `recs` laid in `items`, in place: each joins a row of its kind and print, or stands as its own.
- *  @param {any[]} items @param {{ it: any, n: number }[]} recs */
+/** Stack records `recs` laid in `items`, in place: each joins an unworn row of its kind and print, or stands as its
+ *  own. @param {any[]} items @param {{ it: any, n: number }[]} recs */
 function rowsLaid(items, recs) {
   for (const { it: rec, n: m } of recs) {
     const row = { ...unworn(rec), stackCount: m };
     const k = stackKeyOf(row);
-    const same = items.find((/** @type {any} */ x) => record(x) && stacks(x) && stackKeyOf(x) === k && printOf(x) === printOf(row) && !!x.questItem === !!row.questItem);
+    const same = items.find((/** @type {any} */ x) => record(x) && isJoinableStack(x) && stackKeyOf(x) === k && printOf(x) === printOf(row) && !!x.questItem === !!row.questItem);
     if (same) same.stackCount = countOf(same) + m;
     else items.push(row);
   }

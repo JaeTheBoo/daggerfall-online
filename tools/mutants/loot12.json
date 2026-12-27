@@ -2,8 +2,8 @@
   {
     "name": "LOOT12-cap-fifty",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const RESIST_CAP = 45;",
-    "new": "export const RESIST_CAP = 50;",
+    "old": "export const RESIST_CAP = RESIST_SAVE_POINTS;",
+    "new": "export const RESIST_CAP = RESIST_SAVE_POINTS + 5;",
     "tests": [
       "test/systems/loot12_resistcap.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "LOOT12-rolled-lines-uncapped",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "mods.resist[el] = (mods.resist[el] ?? 0) + rolledCounts(v, mods.resist[el] ?? 0);",
-    "new": "mods.resist[el] = (mods.resist[el] ?? 0) + v;",
+    "old": "mods.resist[el] = own + rolledCounts(rolled, own);",
+    "new": "mods.resist[el] = own + rolled;",
     "tests": [
       "test/systems/loot12_resistcap.test.js"
     ],

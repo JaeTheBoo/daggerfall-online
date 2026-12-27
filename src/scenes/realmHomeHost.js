@@ -36,6 +36,7 @@ import { setQuestHome, questLeft } from '../systems/questHome.js';
 import { setSpoilHome, spoilLeft } from '../systems/spoilHome.js';
 import { lootTributeTold } from '../systems/loot/lootPowers.js';
 import { setStockHome, stockLeft } from '../systems/stockLists.js';
+import { setTakeHome } from '../systems/takeWords.js';
 import { piecesLaidIn } from '../net/realm/questKeptPieces.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
@@ -165,6 +166,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setStockHome(null);
     setPracticeHome(false);
     openCurseBookDoor(null);
+    setTakeHome(null);
     setDeathHome(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
@@ -207,6 +209,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setGainHome(s, entity);
   setPackHome(s, entity);
   setLoiterHome(s);
+  // what each put-in into the Stores took out of the saved pack, signed by the home (takeWords.js)
+  setTakeHome(s);
   // the character's own gathering nodes, rolled by its home and asked at once (spawnHome.js)
   setSpawnHome(s);
   // the pieces worn and the effects on the character, told as the character's pace moves (sheetWatch.js)

@@ -1962,9 +1962,9 @@ export class EnemyAI {
     // no CanAct/flyerFalls write. Folding the pause into `knocked`
     // carries all four, in DFU's own order.
     const knocked = this.knockbackSpeed > 0 && !paused;
-    // TELL1 (bible/12-Enhanced-AI/Feud-Arc.md 3.2): STAGGERED - its wind-up broken by a blow past its poise - it can do
-    // nothing, as a knock: CanAct false, standing, its Hurt held by the host. The port's own beat (no DFU motor has
-    // one), so it exists only with the Enhanced AI switch on, which alone stands a wind-up to break.
+    // STAGGERED - its wind-up broken by a blow past its poise, or its fatigue run out - it can do nothing, as a knock:
+    // CanAct false, standing, its Hurt held by the host. The port's own beat (no DFU motor has one), so it exists only
+    // with the Enhanced AI switch on, whose brain alone staggers a foe.
     const staggered = this.staggerUntil > 0 && tacticsNow() < this.staggerUntil;
     this.staggered = staggered;
     // TELL4 (Feud-Arc.md 6.1): OVERREACHED - its telegraphed blow missed - locked as a stagger locks, but its Hurt is not

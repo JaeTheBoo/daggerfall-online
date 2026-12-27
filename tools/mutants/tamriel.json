@@ -38,8 +38,8 @@
   {
     "name": "TAMRIEL1-a-ring-left-open",
     "file": "src/world/tamriel/tamrielGeography.js",
-    "old": "    rings: Object.freeze([ring(coastRun('c48', 'c54'), rev(B('el_vw')), rev(B('cy_el')))]),",
-    "new": "    rings: Object.freeze([ring(coastRun('c48', 'c54'), rev(B('el_vw')))]),",
+    "old": "  r.push({ ...r[0] });\n  return r;",
+    "new": "  return r;",
     "tests": [
       "test/ui/tamriel.test.js"
     ]
@@ -67,8 +67,8 @@
   {
     "name": "TAMRIEL1-a-city-moved-across-its-border",
     "file": "src/world/tamriel/tamrielGeography.js",
-    "old": "    { name: 'Markarth', province: 'Skyrim', at: [124, 48] },",
-    "new": "    { name: 'Markarth', province: 'Skyrim', at: [110, 48] },",
+    "old": "    { name: 'Markarth', province: 'Skyrim', at: [143.37, 75.15] },",
+    "new": "    { name: 'Markarth', province: 'Skyrim', at: [143.37, 91.75] },",
     "tests": [
       "test/ui/tamriel.test.js"
     ]
@@ -204,8 +204,8 @@
   {
     "name": "TAMRIEL1-the-hover-names-the-bay-too",
     "file": "src/ui/tamrielInk.js",
-    "old": "  if (inBay(mx, my)) return null;\n  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) return { on: 'land'",
-    "new": "  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) return { on: 'land'",
+    "old": "  if (inBay(mx, my)) return null;\n  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) {",
+    "new": "  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) {",
     "tests": [
       "test/ui/tamriel.test.js"
     ]

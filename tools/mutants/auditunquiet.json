@@ -269,7 +269,7 @@
     "name": "AUQ-A3-heir-trimmed",
     "file": "src/systems/revenant/revenant.js",
     "old": "  if (_state.mirrorId === id) { _state.list.push(r); persist(); }",
-    "new": "  if (_state.mirrorId === id) { _state.list.push(r); trimLiving(r); persist(); }",
+    "new": "  if (_state.mirrorId === id) { _state.list.push(r); if (huntingRevenants().length > REVENANT_MAX) bury(huntingRevenants().find((x) => x !== r)); persist(); }",
     "tests": [
       "test/systems/revenant/auditunquiet.test.js"
     ]

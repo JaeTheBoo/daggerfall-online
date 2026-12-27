@@ -64,7 +64,7 @@
   },
   {
     "name": "TESA2-the-isles-lane",
-    "file": "src/world/arenaLocations.js",
+    "file": "src/world/arenaLane.js",
     "old": "export const ARENA_PLACE_SALT = 0xa7;",
     "new": "export const ARENA_PLACE_SALT = 0xe7;",
     "tests": [

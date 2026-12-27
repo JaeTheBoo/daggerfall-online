@@ -1,14 +1,8 @@
-// The cinematic's data-free, generated evocation of the Iliac Bay.
-// The front door runs before the ARENA2 picker, so this is authored
-// geography, not WOODS.WLD/MAPS.BSA or a raster derived from game data.
-// A western opening, northern and southern shores, and Balfiera are
-// described by primitives below; seeded noise supplies coast and relief.
-// It is composed for the cinematic and is not a gameplay travel map.
-//
-// INTRO4 (bible/10-UI/UI-Arc.md INTRO4): INTRO2's own landscape of the Bay (buildIliac, its ranges, its sea floor) is
-// retired with INTRO2's film. The Bay's authored SHAPE stays and is drawn inside the continent the new film pulls back
-// to (introTamriel.js, in the hole tamrielGeography.js leaves for the Bay), and the seeded noise stays the one home
-// ui/tamrielInk.js and the continent read.
+// The title screen's data-free, authored shape of the Iliac Bay, drawn inside the continent (introTamriel.js, in the
+// hole tamrielGeography.js leaves for the Bay). The front door runs before the ARENA2 picker, so this is authored
+// geography, not WOODS.WLD/MAPS.BSA or a raster derived from game data. A western opening, northern and southern
+// shores, and Balfiera are described by primitives below; seeded noise supplies coast and relief. Not a gameplay
+// travel map. The seeded noise is the one home ui/tamrielInk.js and the continent read.
 
 /** The default seed. A constant, not a clock: the intro must draw the
  *  same province every boot, or two screenshots of it are two provinces

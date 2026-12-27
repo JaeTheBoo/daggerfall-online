@@ -45,6 +45,7 @@ export function bowBloomShot(dir, now = bloomClock(), rand = Math.random, kind =
 export const BOW_FAST = Object.freeze({ cut: 20, most: 4, within: 1 });
 let _stacks = 0,
   _last = -Infinity,
+  _within = BOW_FAST.within,
   _landing = /** @type {any} */ (null);
 
 // BOW-KINDS (2026-10-30: "how do we balance short ad long bow"): the short bow is whole at 0.75 s and its circle closes
@@ -65,7 +66,35 @@ export const bowFastStacks = (stacks, since, kind = null) =>
 export function bowFastShot(now = bloomClock(), kind = null) {
   _stacks = bowFastStacks(_stacks, now - _last, kind);
   _last = now;
+  _within = kind?.within ?? BOW_FAST.within;
   return _stacks;
+}
+
+/**
+ * The bow's pace now, as the crosshair shows it: the stacks a bow's own shot loosed now would carry (0 for a whole
+ * one), and the share of the last shot's window that has passed, 0 to 1. A shot is whole again once it reaches 1.
+ * @param {number} [now] seconds on the bloom's clock
+ * @returns {{ stacks: number, filled: number }}
+ */
+export function bowFastPace(now = bloomClock()) {
+  const since = now - _last;
+  if (!(since < _within)) return { stacks: 0, filled: 1 };
+  return { stacks: Math.min(BOW_FAST.most, _stacks + 1), filled: Math.max(0, since / _within) };
+}
+
+/**
+ * A bow's own shot as a server hears it at `nowMs`: its stacks and the clock it leaves. It is whole when it comes no
+ * sooner than its due time less `slackMs`, so a paced shot a network brings early stays whole. How early a whole shot
+ * came is owed until a whole shot comes on time, a quick one between: early shots never add up to a quicker pace.
+ * @param {{ stacks: number, lastMs: number, earlyMs?: number }} clock the last such shot: stacks, heard, how early
+ * @param {number} nowMs @param {{ within: number }|null} kind the bow's (`bowKindOf`) @param {number} slackMs
+ * @returns {{ stacks: number, lastMs: number, earlyMs: number }} with no slack, `bowFastStacks` on the server's gap
+ */
+export function bowFastHeard(clock, nowMs, kind, slackMs) {
+  const earlyMs = clock.earlyMs ?? 0;
+  const dueMs = clock.lastMs + earlyMs + (kind?.within ?? BOW_FAST.within) * 1000;
+  if (nowMs >= dueMs - slackMs) return { stacks: 0, lastMs: nowMs, earlyMs: Math.max(0, dueMs - nowMs) };
+  return { stacks: Math.min(BOW_FAST.most, clock.stacks + 1), lastMs: nowMs, earlyMs };
 }
 /** What a player's shot from `weapon` carries, loosed now: its stacks and its bow's pull. */
 export function bowShotStamp(weapon, now = bloomClock()) {
@@ -100,6 +129,7 @@ export function _resetBowBloomForTests() {
   _settle = BOW_BLOOM.settle;
   _stacks = 0;
   _last = -Infinity;
+  _within = BOW_FAST.within;
   _landing = null;
 }
 

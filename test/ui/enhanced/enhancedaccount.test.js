@@ -352,10 +352,11 @@ test('a Discord account new here: Create an account, its two boxes, Create accou
 
 test("the profile's Discord row, under Patreon's: Link Discord, or the Discord account linked, and none where Discord signs nobody in", () => {
   const account = { name: 'Nystul', handle: 'Nystul', kind: 'linked', recoveryLeft: 8 };
-  for (const [why, discordCard, link, said] of [
-    ['not linked', { only: false, linked: false, name: null }, true, null],
-    ['linked', { only: false, linked: true, name: 'nystul_dc' }, false, 'Linked - nystul_dc'],
-    ['no Discord sign-in here', null, false, null],
+  for (const [why, discordCard, link, unlink, said] of [
+    ['not linked', { only: false, linked: false, name: null, canUnlink: false }, true, false, null],
+    ['linked', { only: false, linked: true, name: 'nystul_dc', canUnlink: true }, false, true, 'Linked - nystul_dc'],
+    ['linked, Discord the only way in', { only: true, linked: true, name: 'nystul_dc', canUnlink: false }, false, false, 'Linked - nystul_dc'],
+    ['no Discord sign-in here', null, false, false, null],
   ]) {
     const { flow, card } = build();
     flow.stage = 'in';
@@ -366,14 +367,42 @@ test("the profile's Discord row, under Patreon's: Link Discord, or the Discord a
     const button = actOf(card, 'discord:link');
     assert.equal(!!button, link, `${why}: Link Discord`);
     if (button) assert.ok(button.className.includes('discord'), "in Discord's mark");
+    assert.equal(!!actOf(card, 'discord:unlink'), unlink, `${why}: Unlink`);
+    const change = actOf(card, 'discord:change');
+    assert.equal(!!change, !!discordCard?.linked, `${why}: Change Discord on a linked account`);
+    if (change) assert.ok(change.className.includes('discord'), "in Discord's mark");
     if (said) assert.ok(card.root.text.includes(said), `${why}: ${said}`);
   }
+  const pressed = build();
+  pressed.flow.stage = 'in';
+  pressed.flow.account = account;
+  pressed.flow.discordCard = { only: false, linked: true, name: 'nystul_dc', canUnlink: true };
+  const asked = [];
+  pressed.flow.unlinkDiscord = async () => asked.push('unlink');
+  pressed.flow.changeDiscord = async () => asked.push('change');
+  pressed.card.paint();
+  actOf(pressed.card, 'discord:unlink').onclick();
+  actOf(pressed.card, 'discord:change').onclick();
+  assert.deepEqual(asked, ['unlink', 'change'], 'each button asks the flow for its own');
   const { flow, card } = build();
   flow.stage = 'in';
   flow.account = { name: 'Mithriil Stormaire', kind: 'guest' };
   flow.discordCard = { only: false, linked: false, name: null };
   card.paint();
   assert.equal(actOf(card, 'discord:link'), undefined, 'a guest links nothing');
+});
+
+test("a change's own stage: Change Discord, what to do on Discord's page, Open Discord, and Back to the profile", () => {
+  const { flow, card } = build();
+  flow.account = { name: 'Nystul', handle: 'Nystul', kind: 'linked' };
+  flow.stage = 'discordChange';
+  flow.discordLink = 'https://discord.com/oauth2/authorize?state=x';
+  card.paint();
+  assert.ok(card.root.text.includes('Change Discord'), 'its heading');
+  assert.ok(card.root.text.includes('switch to your new Discord account'), 'and what to do');
+  assert.equal(actOf(card, 'discord-open').disabled, false);
+  actOf(card, 'back').onclick();
+  assert.equal(flow.stage, 'in');
 });
 
 test("the link's own stage: Open Discord with the link in hand, and Back to the profile, not the signed-out card", () => {

@@ -20,8 +20,26 @@
   {
     "name": "TESA12-the-cities-reversed",
     "file": "src/world/tamrielPlaces.js",
-    "old": "    CITIES.filter((c) => c.province === key).forEach((c, id) => {\n      const place = {\n        province: key,\n        provinceIndex: p,\n        id,\n        kind: 'city-state',\n        name: c.name,\n        ...(c.port ? { port: true } : {}),\n      };\n      const at = snapToProvince(c.at[0], c.at[1], own);\n      if (!at) {\n        lost.push({ ...place, px: c.at[0], py: c.at[1] });\n        return;\n      }\n      mine.push({ ...place, px: at.x, py: at.y, snapped: at.d });\n    });",
-    "new": "    CITIES.filter((c) => c.province === key)\n      .reverse()\n      .forEach((c, id) => {\n        const place = {\n          province: key,\n          provinceIndex: p,\n          id,\n          kind: 'city-state',\n          name: c.name,\n          ...(c.port ? { port: true } : {}),\n        };\n        const at = snapToProvince(c.at[0], c.at[1], own);\n        if (!at) {\n          lost.push({ ...place, px: c.at[0], py: c.at[1] });\n          return;\n        }\n        mine.push({ ...place, px: at.x, py: at.y, snapped: at.d });\n      });",
+    "old": "  return CITIES.filter((city) => city.province === key).map((city) => {",
+    "new": "  return CITIES.filter((city) => city.province === key).reverse().map((city) => {",
+    "tests": [
+      "test/tesa12_places.test.js"
+    ]
+  },
+  {
+    "name": "TESA12-the-empty-slot-filled",
+    "file": "src/world/tamrielPlaces.js",
+    "old": "    while (emptySlots.has(slot)) slot++;\n",
+    "new": "",
+    "tests": [
+      "test/tesa12_places.test.js"
+    ]
+  },
+  {
+    "name": "TESA12-the-empty-point-untaken",
+    "file": "src/world/tamrielPlaces.js",
+    "old": "madePoint(cells, [...mine, ...emptyPoints], p, slot)",
+    "new": "madePoint(cells, mine, p, slot)",
     "tests": [
       "test/tesa12_places.test.js"
     ]
@@ -29,8 +47,8 @@
   {
     "name": "TESA12-the-lore-port-dropped",
     "file": "src/world/tamrielPlaces.js",
-    "old": "      const place = {\n        province: key,\n        provinceIndex: p,\n        id,\n        kind: 'city-state',\n        name: c.name,\n        ...(c.port ? { port: true } : {}),\n      };",
-    "new": "      const place = { province: key, provinceIndex: p, id, kind: 'city-state', name: c.name };",
+    "old": "      const place = {\n        province: key,\n        provinceIndex: p,\n        id,\n        kind: city.kind ?? 'city-state',\n        name: city.name,\n        ...(city.port ? { port: true } : {}),\n      };",
+    "new": "      const place = { province: key, provinceIndex: p, id, kind: city.kind ?? 'city-state', name: city.name };",
     "tests": [
       "test/tesa12_places.test.js"
     ]
@@ -156,8 +174,8 @@
   {
     "name": "TESA12-windhelm-inland",
     "file": "src/world/tamriel/tamrielGeography.js",
-    "old": "    { name: 'Windhelm', province: 'Skyrim', at: [186, 26], port: true },",
-    "new": "    { name: 'Windhelm', province: 'Skyrim', at: [186, 26] },",
+    "old": "    { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19], port: true },",
+    "new": "    { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19] },",
     "tests": [
       "test/tesa12_places.test.js"
     ]

@@ -36,6 +36,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - Everything drawn is culled to the view, every pool alike: yards, teams, wagons, peers, boats.
 - A pass never waits on its own compile (below).
 - Work that does not fit a frame takes a budget and resumes (the stream's breather, the snow's `budgetMs`, the grass rim).
+- Work that needs neither the GPU nor the page runs on a worker, with the page's own code, so its answer is the page's
+  to the byte. The page keeps its own path for when no worker can run, and a test compares the two.
 - Far things run on a cadence the eye cannot tell from every frame.
 - Settings are read once a search, never parsed per frame: `src/systems/pageQuery.js` `pageParam`.
 
@@ -60,24 +62,22 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
   clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
   before and after is two tasks.
-- **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
-  ground tiles, the coastal towns' and the isles' rects, ship builds, ship stand-ins, land pieces, the colosseum's
-  sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
+- **First visit.** Answers whose inputs never change between launches (port sites, ground tiles, the coastal towns'
+  and the isles' rects, ship builds, ship stand-ins, land pieces, the colosseum's sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
   (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read. The snow's packs about the player are
   kept the same way, and a returning boot steps them on from their kept step (`src/systems/weather/snowpackKept.js`).
 - **An online load starts at its save.** The world stands first on the save's pixel, so the boot builds the place the
   player returns to, with its kept snow, and never the classic start's (`src/scenes/bootStartHost.js`
   `savedStartPixelOf`). Online the relay's clock runs the world, so that place stands in the hour the load restores.
   An offline load, a save underground and a save past the Bay keep the boot's own start.
-- **The first files are read early.** While the intro and menu play, the front door reads the world's first files into
+- **The first files are read early.** While the main menu is up, the front door reads the world's first files into
   memory (`src/scenes/worldFilesHost.js` `warmWorldFiles`). They come from where the data gate lets the boot read: a
   whole stored set, or the server when nothing is stored (`src/scenes/dataSource.js` `warmArena2Bytes`). It never asks
   for a folder and never wipes a set. A realm character's boot parses them beside its join, because that boot plays
   online or returns to the door whatever the join answers. Other boots parse them at their data step.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
-  (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
-  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
-  read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
+  (`src/formats/mapsFile.js`); the rect walks read each block once; a town file's edits are laid on its own base
+  (`src/formats/worldData/`); the isles' rects read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
   block's name is found by its index in a table. A block's index and its alternate name are read from one table of the
   archive's names (`src/formats/blocksFile.js`), where DFU walks every record for each name. A province is found by
   testing only the rings whose box holds the point (`src/world/tamriel/tamrielGeography.js` `provinceAt`), and a
@@ -96,6 +96,24 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   in a cycle the character's turns do not name. A townsperson the road never takes reads only the cycles they name
   (`src/systems/livingWorld/lives.js`).
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
+
+### Work off the main thread
+
+- **The job client.** A system hands a job to its worker through `src/systems/threads/jobClient.js`, and the worker
+  answers through `jobServer.js`. The page runs a job itself when no worker can be made, when the worker refuses it,
+  or when the worker fails or stays silent for 60 s. After three failed workers, every job stays on the page. Each
+  system has a switch: `?<name>thread=off` runs on the page, and `=verify` runs each job in both places, keeps the
+  page's answer and logs any difference.
+- **The snow.** The page makes the snow window's points, and a worker steps their packs (`snowpack`,
+  `src/systems/weather/snowpackThread.js`). The weather cells the steps read are made there too.
+- **The grass.** A worker places each grass cell with the page's placement and ground code (`grass`,
+  `src/render/grassPlaceClient.js`). The page keeps the snow and jungle checks and the GPU writes.
+- **The sea lanes.** The lanes past the Bay and across its edge, with the ways in reach, are made on a worker
+  (`lanes`, `src/scenes/naval/worldLanesClient.js`). The page makes only the Bay's lanes, a piece a frame.
+- **At the front door.** While the main menu shows, a worker reads the town packs and dilates the climate map
+  (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
+  slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,
+  `src/formats/worldData/townFilesWarm.js`).
 
 ### Online and crowds
 
@@ -162,8 +180,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 ### The overworld
 
 Walking the overworld gives the same answers for less; the dry-ground answer is read only until it is certain
-(`src/world/spawnedDungeons.js`); the snow's sweep and integration keep to the snow's frame budget
-(`src/scenes/snowCoverHost.js`).
+(`src/world/spawnedDungeons.js`); the snow's sweep keeps to the snow's frame budget, and so does its integration
+where no worker runs it (`src/scenes/snowCoverHost.js`).
 
 ## Code and tests
 
@@ -172,6 +190,10 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 - `src/systems/firstVisit/firstVisitStore.js` - kept answers
 - `src/net/peer/peerRange.js`, `src/net/yardRange.js` - distance tiers
 - `test/scenes/perfv8.test.js` - the frame functions under V8's ceiling
+- `test/systems/threads/jobclient.test.js`, `test/systems/weather/snowpackthread.test.js`,
+  `test/render/grassthread.test.js`, `test/systems/naval/laneworker_parity.test.js`,
+  `test/formats/worldData/townfileswarm.test.js`, `test/combat/bloodatlasahead.test.js` - each worker's answers
+  against the page's
 - `test/render/shaderstall.test.js`, `test/render/compilequeue.test.js`, `test/render/bootcompile.test.js`,
   `test/render/firstuse.test.js` - no pass waits on its compile
 - `test/systems/naval/laneships_making.test.js`, `test/systems/livingWorld/placeat_dice.test.js` - the first

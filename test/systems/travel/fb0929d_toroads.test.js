@@ -34,6 +34,7 @@ import { planRoute, routeLegs, routeGround, joinPoint, routeDrawPoints, roadShar
 import { planJourney } from '../../../src/systems/travel/planSlices.js';   // PLAN-SLICES
 import { tvMooredDry, tvSeaAsk } from '../../../src/systems/travel/seaAsk.js';   // PLAN-SLICES: out of the host
 import { WATER_BYTE } from '../../../src/world/roadsProducer.js';
+import { travelWaterOf } from '../../../src/world/water/travelWater.js';
 import { DIR_DELTA } from '../../../src/world/road/roadNetwork.js';
 import { worldCoordToMapPixel } from '../../../src/formats/mapsFile.js';
 import { TRAVEL_VIEW_TEXT, travelTripLine, travelWalkRate, TV_MOVE_ACTIONS } from '../../../src/scenes/travelView.js';
@@ -185,7 +186,7 @@ function host({ firstPerson = false, roads = false, enhanced = true } = {}) {
     mapPixelToWorldCoords: mapPixelWorldOrigin, tvSceneOf: (nx, nz, lift = 0) => [nx, 10 + lift, nz], tvSeaY: () => 0,
     state: { worldCoords: (p) => ({ x: p[0], z: p[2] }) }, player: { get pos() { return [h.me.x, 10, h.me.z]; } },
     playerTravelPixel: () => worldCoordToMapPixel(h.me.x, h.me.z),
-    terrainGen: { roads: () => NET }, maps: { getClimateIndex: climateAt }, woods: { getHeightMapValue: heightAt }, WATER_BYTE, wod: null, _locationToBuild: () => null,
+    terrainGen: { roads: () => NET }, maps: { getClimateIndex: climateAt }, woods: { getHeightMapValue: heightAt }, WATER_BYTE, travelWaterOf, wod: null, _locationToBuild: () => null,
     planRoute, routeGround, routeLegs, joinPoint, routeDrawPoints, roadShare, crossesWater, dryLine, TV_MOUNTAIN_CLIMATE, travelTripLine,
     travelPathUsesRoads, TRAVEL_PATH_TEXT,   // OW-PATH (main's Roads / Free switch on the Overworld's bar): the route asks it
     freePull,   // PIN MOVED (GRANT3, HOST-SPLIT): tvFreePull's pull is systems/travel/freePull.js

@@ -94,7 +94,8 @@ DFU's -2 stands. Two Mages Guild quests are offered online only once the guild s
 - Online, the two Mages Guild quests are gated by reputation (Mac).
 - What stays punishing: a crime is charged when caught and stays charged if the player escapes; answering costs gold
   and days; a violent crime keeps its mark and may banish; low standing still closes guilds, talk and quests.
-- A modified client can strip the stolen mark; the mark is the client's word, as the theft is.
+- A modified client can strip the stolen mark; the mark is the client's word, as the theft is. A stripped piece counts
+  for its whole worth in the wealth budget (`Integrity-Arc.md`), a marked one for a third.
 
 ## Daggerfall Unity
 

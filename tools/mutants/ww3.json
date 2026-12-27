@@ -191,8 +191,8 @@
   {
     "name": "WW3-the-bay-way-in-the-worlds-water",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "        way = laneWay(lane, bayOpen, bayOpenNative, kernel);",
-    "new": "        way = laneWay(lane, worldOpen, worldOpenNative, kernel);",
+    "old": "      bayWay = laneWay(lane, bayOpen, bayOpenNative, kernel);",
+    "new": "      bayWay = laneWay(lane, worldOpen, worldOpenNative, kernel);",
     "tests": [
       "test/world/worldWide/ww3_sea.test.js"
     ]

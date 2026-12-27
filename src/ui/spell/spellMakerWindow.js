@@ -86,6 +86,7 @@ import { preloadLargeFont, questJournalLargeFont } from '../quest/questJournal.j
 // the spellbook's own rename box types under the same prompt.
 import { enterSpellNameLabel, halfDamageMarkText } from '../spellbookWindow.js';
 import { damageEffectShares, hasExtraDamageEffect } from '../../systems/spell/damageEffectShares.js'; // the weaker damage effects land and cost half
+import { castingLevel } from '../../systems/mentorMode.js'; // the level a cast rolls and costs at
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
 import {
@@ -579,10 +580,10 @@ export class SpellMakerWindow {
     this.totalSpellPointCost = spellMakerCost(spell, this.entity).sp;
   }
 
-  /** The share each slot's effect lands and costs at my level, slot by slot: an empty slot's is 1. */
+  /** The share each slot's effect lands and costs at the level I cast at, slot by slot: an empty slot's is 1. */
   _slotShares() {
     const records = this.slots.map((slot) => (slot ? (buildCustomSpell({ slots: [slot] }).effects[0] ?? null) : null));
-    return damageEffectShares(records, this.entity?.level ?? 1);
+    return damageEffectShares(records, castingLevel(this.entity));
   }
 
   _spell() {

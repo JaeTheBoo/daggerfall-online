@@ -28,6 +28,9 @@ footsteps; and a first-person mode that keeps the sprite's shadow. Repaints wait
 carries the view it is to paint, so a turn never paints the old view back. A melee blow plays one stroke: an even blow
 the first half of the six-frame swing, an odd blow the second.
 
+**Every blow is drawn.** The melee clip keeps a frame's leftover time, as the swing does, and a blow begun before the
+last one's clip has ended takes its place.
+
 **A clip on the move plays whole.** While a swing, a cast or a loose plays, no stance repaint lands on it, and a turn
 repaints the clip's own shown frame at the new view. A look changed later (a weapon or a piece) has its clips composed
 before they play, `LAYERED_WARM_A_FRAME` frames a frame (`src/player/eyeOfTheBeholder/layeredWarm.js`), for the player

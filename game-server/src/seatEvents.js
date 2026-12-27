@@ -138,6 +138,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     // the gifts kept for its next join and the ones it took (giftCarry.js): plain data already
     gifts: c.gifts?.length ? c.gifts : undefined,
     giftsTaken: c.giftsTaken?.length ? c.giftsTaken : undefined,
+    // the largest groups it met its dungeons with, by dungeon and day (groupStand.js): plain data already
+    groups: c.groups ?? undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -162,6 +164,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.walk = Array.isArray(d.walk?.line) && Number.isInteger(d.walk?.f) ? { line: d.walk.line, f: d.walk.f } : null;
   c.gifts = Array.isArray(d.gifts) ? d.gifts : null;
   c.giftsTaken = Array.isArray(d.giftsTaken) ? d.giftsTaken : null;
+  if (d.groups && typeof d.groups === 'object' && !Array.isArray(d.groups)) c.groups = d.groups;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

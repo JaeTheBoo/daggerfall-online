@@ -14,7 +14,7 @@ test('ahead leeway: half a metre unless named, a number between that and the mos
   const shadow = readFileSync(new URL('../../game-server/src/shadow.js', import.meta.url), 'utf8');
   assert.ok(shadow.includes("this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_M, nowMs, b.pos, s0);"));
   assert.ok(shadow.includes("this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_M, nowMs, b.pos, s0);"));
-  assert.ok(shadow.includes('const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);'));
+  assert.ok(shadow.includes('const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);'));
   const script = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8');
   assert.ok(script.split('\n').includes('GS_AHEAD_M=${GS_AHEAD_M:-}'), 'unset unless the caller says');
   const names = /case "\$GS_AHEAD_M" in ('' \| [^)]+)\) ;;/.exec(script)?.[1] ?? '';

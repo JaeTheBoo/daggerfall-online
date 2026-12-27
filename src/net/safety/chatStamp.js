@@ -7,7 +7,7 @@
 // signs every chat line it fans out, with the key it already signs its receipts with (GATE_SIGNING_KEY, gateReceipt.js):
 //
 //     sg = base64url(Ed25519( "chat-stamp1\n" + JSON.stringify([tab, sub, name, at, text]) ))
-//         tab  the chat tab the line is heard on (stampTabOf: world, region, lang, trade, lfg, party, guild, local)
+//         tab  the chat tab the line is heard on (stampTabOf: world, region, lang, trade, lfg, party, guild, local, pm)
 //         sub  the speaker's verified account (the token's `s`)   name the name the relay said beside it
 //         at   the relay's clock, ms   text the line as the relay relayed it (sanitizeChat's, its words starred)
 //
@@ -41,19 +41,19 @@ export const STAMP_V = 'chat-stamp1';
 /** A stamp on the wire: a 64-byte signature, base64url without padding. */
 export const STAMP_RE = /^[A-Za-z0-9_-]{86}$/;
 /** The tabs a stamped line can be heard on - net/chat.js CHAT_TABS' ids, the same words. */
-export const STAMP_TABS = Object.freeze(['world', 'region', 'lang', 'trade', 'lfg', 'party', 'guild', 'local']);
+export const STAMP_TABS = Object.freeze(['world', 'region', 'lang', 'trade', 'lfg', 'party', 'guild', 'local', 'pm']);
 /** The tabs whose lines are said to everyone in a channel - the public ones, which the reviewer reads (chatFeed.js).
- *  Party, guild and a place's local talk are not: those reach a reviewer only in a report. */
+ *  Party, guild, a place's local talk and a private line are not: those reach a reviewer only in a report. */
 export const PUBLIC_TABS = Object.freeze(['world', 'region', 'lang', 'trade', 'lfg']);
 
 /**
- * THE TAB A LINE IS HEARD ON, from the room the relay said it in and its channel (`ch`, the hub's party and guild):
+ * THE TAB A LINE IS HEARD ON, from the room the relay said it in and its channel (`ch`, the hub's party, guild and pm):
  * the hub's world, a region's, a language's, Trade's and LFG's channels each their own tab; every other room - a
  * place - its local talk. A shard is its channel's (hubShards.js channelOf), so the bus and the hearer agree.
  * @param {string} key the relay room's key @param {unknown} [ch]
  */
 export function stampTabOf(key, ch) {
-  if (ch === 'party' || ch === 'guild') return ch;
+  if (ch === 'party' || ch === 'guild' || ch === 'pm') return ch;
   const k = channelOf(String(key ?? ''));
   if (k === 'chat:world') return 'world';
   if (isRegionBus(k)) return 'region';

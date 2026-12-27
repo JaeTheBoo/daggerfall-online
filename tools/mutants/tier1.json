@@ -32,8 +32,8 @@
   {
     "name": "TIER1-the-phrase-drops-the-size",
     "file": "src/systems/dungeon/dungeonTier.js",
-    "old": "export const tierPhrase = (label) => (label?.text ? `${label.text}${label.size ? `, ${label.size}` : ''}` : '');",
-    "new": "export const tierPhrase = (label) => (label?.text ? label.text : '');",
+    "old": "[label.text, label.size, label.far].filter(Boolean)",
+    "new": "[label.text, label.far].filter(Boolean)",
     "tests": [
       "test/world/tier1_dungeontiers.test.js"
     ],
@@ -82,8 +82,8 @@
   {
     "name": "TIER1-the-plaque-loses-the-size",
     "file": "src/systems/worldTooltips.js",
-    "old": "    if (size) subs.push(String(size));\n    return { title: DUNGEON_TIER_TEXT[tier], subs };",
-    "new": "    return { title: DUNGEON_TIER_TEXT[tier], subs };",
+    "old": "    if (size) subs.push(size);\n",
+    "new": "",
     "tests": [
       "test/world/tier1_dungeontiers.test.js",
       "test/scenes/elitedungeons.test.js"

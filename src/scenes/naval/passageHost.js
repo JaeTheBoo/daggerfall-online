@@ -29,7 +29,7 @@
 //     player -> the motor (feetAt(), spawn(x, y, z), transportMode)     remount(mode) -> the player rides as they rode
 //     talk -> the street's words (say(text), showOverlay(window))
 //     gold() / pay(n) / pack() -> the purse and the pack - the player entity's own (court.js) unless handed
-//     writ(port) -> START2: an opened start's commission is the Crown's writ of passage to this port (scenes/startsHost.js)
+//     writ(port) -> an opened commission in hand is the Crown's writ of passage to this port (scenes/startsHost.js)
 //   }
 //
 // Not a DFU member. Ledger A (PASSAGE).
@@ -112,7 +112,7 @@ export function createPassageHost(deps) {
       say(PASSAGE_TEXT.ether);
       return false;
     }
-    // START2 (Passage.md "The writ"): the port an opened commission's writ is for is sailed to for nothing - the Crown pays
+    // the port an opened commission's writ is for is sailed to for nothing - the Crown pays
     const list = passageDestinations(deps.ports?.() ?? [], deps.pixel(), {
       hereKey: deps.here?.()?.key ?? null,
       known: (p) => !!deps.place(p),

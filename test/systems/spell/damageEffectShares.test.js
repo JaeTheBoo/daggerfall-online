@@ -11,6 +11,7 @@ import {
 } from '../../../src/systems/spell/damageEffectShares.js';
 import { applySpell, tickActiveEffects } from '../../../src/systems/effects.js';
 import { calculateCastCost } from '../../../src/systems/spellcost.js';
+import { castingLevel } from '../../../src/systems/mentorMode.js';
 import { SpellbookWindow, halfDamageMarkText, halfDamageNoteText } from '../../../src/ui/spellbookWindow.js';
 import { bookModel } from '../../../src/ui/enhanced/enhancedSpellbook.js';
 import { SpellMakerWindow } from '../../../src/ui/spell/spellMakerWindow.js';
@@ -134,6 +135,17 @@ test('the enhanced spellbook marks the weaker damage effect half, at the caster\
   assert.deepEqual(highRow.effects.map((effect) => effect.half), [true, false], 'at level 10 the growing effect is the strongest');
   const [plainRow] = bookModel([{ name: 'Bolt', effects: [damageHealth(30)] }], () => 0);
   assert.deepEqual(plainRow.effects.map((effect) => effect.half), [false]);
+});
+
+test('a mentor\'s books mark and its spells cost at the level it casts at, not its own', () => {
+  const growing = { ...damageHealth(5), magnitudeLevelBase: 4, magnitudeLevelHigh: 4 };
+  const spell = selfSpell([damageHealth(30), growing]);
+  const mentor = { name: 'Caster', level: 10, _mentor: { level: 1 }, isPlayer: true, stats: {}, skills: [], items: [], spells: [spell] };
+  const book = new SpellbookWindow({ spells: () => mentor.spells, entity: mentor, castCost: () => 5, onReady: () => {}, rows: () => [] });
+  assert.ok(book.effectLabels(1)[1].endsWith(halfDamageMarkText()), 'at level 1 the growing effect is the weaker one');
+  const costOf = (caster) => calculateCastCost(spell, caster, { portMods: false, online: false });
+  assert.deepEqual(costOf(mentor), costOf({ level: 1, isPlayer: true, skills: [] }));
+  assert.equal(landedAtOnce(spell, castingLevel(mentor)).damage, 30 + Math.round(9 / 2), 'as the cast lands');
 });
 
 test('the spellmaker marks the weaker slot (half), prices the spell lower and pops the page once', () => {

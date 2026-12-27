@@ -218,7 +218,7 @@
   {
     "name": "FB1028-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 9;",
     "new": "export const GROUND_LAW = 2;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
@@ -298,7 +298,7 @@
   {
     "name": "AUDIT-FB1028-A2A3-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 9;",
     "new": "export const GROUND_LAW = 3;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"

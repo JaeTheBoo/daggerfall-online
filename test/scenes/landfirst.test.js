@@ -229,12 +229,32 @@ test('the boats\' preload bakes each hull\'s deck, name boards and stem a frame 
   assert.equal(frameWaits, HULL_NAMES.length * 3 + 1, 'a frame before each hull\'s three bakes, and one before the livery art');
 });
 
+test('a saved boat waits for the hulls\' models and for no bake: ready with no frame spent, a deck asked early the very one the preload keeps, and a hull\'s bakes read off one boat', async () => {
+  let frameWaits = 0;
+  const pool = standInPool({
+    waitFrame: async () => {
+      frameWaits++;
+    },
+  });
+  assert.equal(pool.ready(), false);
+  assert.equal(await pool.loadHulls(), true);
+  assert.equal(pool.ready(), true, 'a boat can stand now');
+  assert.equal(frameWaits, 0);
+  const deck = pool.deckOf(0);
+  assert.ok(deck, 'baked where it is asked');
+  assert.equal(pool.hullSurface(0), pool.hullSurface(0), 'one boat and its surface, read once');
+  assert.notEqual(pool.hullSurface(1), pool.hullSurface(0), 'each hull its own');
+  assert.equal(await pool.preload(), true);
+  assert.equal(frameWaits, HULL_NAMES.length * 3 + 1);
+  assert.equal(pool.deckOf(0), deck, 'never baked again');
+});
+
 test('the host wires the gate: its word each frame from the queue and the builds in hand, the larger slice, the boats\' preload after the land, the roads told, a town\'s people held (mutants: each wire dropped)', () => {
   const world = hostText('src/scenes/world.js');
   assert.match(world, /landFirst\.frame\(streamOrder\.isLandOwed\(queue, _building\.values\(\), clientW, clientH\)\);\n\s*pump\(\);/, 'each frame, before the pump');
   assert.match(world, /overworld: !!travelView\?\.active, landOwed: landFirst\.isBuildFirst \}\)/, 'the slice asks it, once the world draws');
   assert.match(world, /landFirst\.whenLandStands\(\)\.then\(\(\) => csa\.preload\(\)\);/, 'the boats\' preload waits for the land');
-  assert.match(world, /if \(csaRuntime\) await csa\.preload\(\);/, 'a load that restores boats asks for them at once');
+  assert.match(world, /if \(csaRuntime\) await csa\.loadHulls\(\);/, 'a load that restores boats asks for their models at once, and for none of the bakes');
   assert.match(world, /_tamrielRoads\.frame\(state\.current, landFirst\.isOwed\)/, 'the roads past the Bay are told');
   assert.match(world, /if \(!p\.population \|\| p\.peopleWaiting\) continue;/, 'a town whose people wait is not ticked');
   assert.match(world, /made\.px = px; made\.py = py;/, 'a build in hand says its pixel');

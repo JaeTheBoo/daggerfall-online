@@ -7,12 +7,13 @@
 // GS_CELL_PACE's (cellPace.js): a journey's top in the room (fieldMps), or the character's own, a journey's pace
 // counted only for a step along the line of one its page named, at the pace the server decides for it (seatTrip.js).
 import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
-import { stepCeilings, PACE_ASK_MS, STEP_SLACK_M } from '../../src/net/realm/stepLaw.js';
+import { stepCeilings, STEP_SLACK_M } from '../../src/net/realm/stepLaw.js';
 import { paceCapOf, CARRY_NEAR_M, CARRY_ALONE_MS } from '../../src/net/realm/paceLaw.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { PLACE_LAW } from './placeCause.js';
 import { CELL_PACE, ownCeiling } from './cellPace.js';
+import { sheetPaceMemo } from './sheetPaceMemo.js';
 import { TIME_SLACK_S, TIME_BANK_MAX_S, TIME_WAIT_MAX_S } from './shadow.js';
 import { inputOf } from '../../src/net/gsWire.js';
 
@@ -77,11 +78,10 @@ export class FieldBody {
     this.far = 0;
     /** When a batch held to the pace was last said (_pastSaid). */
     this.pastSaidAt = -Infinity;
-    /** The seat's sheet, whose pace bounds the body (seats.js sets it), and the bound last read from it. */
+    /** The seat's sheet, whose pace bounds the body (seats.js sets it), and the bound read from it. */
     /** @type {(() => any) | null} */
     this.sheetOf = null;
-    /** @type {{ sheet: any, at: number, mps: number } | null} */
-    this.paced = null;
+    this.mpsOfSheet = sheetPaceMemo((sheet) => fieldMps(sheet ? paceOfSheet(sheet) : null, this.level?.roomKey));
     /** What explains a long placement (seats.js sets it), the law one with none meets, and the room's log. */
     /** @type {import('./placeCause.js').PlaceCauses | null} */
     this.causes = null;
@@ -114,8 +114,7 @@ export class FieldBody {
     this.lastMs = null;
     this.have = 0;
     this.dry = { have: 0, saidAt: -Infinity, held: 0 };
-    /** @type {{ sheet: any, at: number, top: { mps: number, up: number } } | null} */
-    this.ownPaced = null;
+    this.ownTopOfSheet = sheetPaceMemo(ownCeiling);
     /** @type {{ pos: number[], at: number } | null} */
     this.told = null;
     this.rodeAt = -Infinity;
@@ -165,12 +164,7 @@ export class FieldBody {
    * changes or each PACE_ASK_MS, so a buff or a piece put on reaches it.
    */
   mps(at) {
-    const sheet = this.sheetOf?.() ?? null;
-    const p = this.paced;
-    if (p && p.sheet === sheet && at - p.at < PACE_ASK_MS) return p.mps;
-    const mps = fieldMps(sheet ? paceOfSheet(sheet) : null, this.level?.roomKey);
-    this.paced = { sheet, at, mps };
-    return mps;
+    return this.mpsOfSheet(this.sheetOf?.() ?? null, at);
   }
 
   /**
@@ -179,10 +173,7 @@ export class FieldBody {
    * @param {number} at @param {ArrayLike<number>} [to] @returns {{ mps: number, up: number }}
    */
   ownTop(at, to = this.motor.pos) {
-    const sheet = this.sheetOf?.() ?? null;
-    const p = this.ownPaced;
-    const top = p && p.sheet === sheet && at - p.at < PACE_ASK_MS ? p.top : ownCeiling(sheet);
-    if (top !== p?.top) this.ownPaced = { sheet, at, top };
+    const top = this.ownTopOfSheet(this.sheetOf?.() ?? null, at);
     const pace = this.tripOf?.(at, this.motor.pos, to) ?? 1;
     return { mps: top.mps * pace, up: top.up * pace };
   }

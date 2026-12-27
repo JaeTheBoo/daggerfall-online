@@ -395,7 +395,7 @@
   {
     "name": "AURUM-ONLY-a-pack-owned",
     "file": "src/net/shopLaw.js",
-    "old": "  return !!w && !shopRepeatable(w) && worthLeft(w, shopHeldIds(row)) === 0;",
+    "old": "  return !!w && !shopRepeatable(w) && !shopConsumable(w) && worthLeft(w, shopHeldIds(row)) === 0;",
     "new": "  return !!w && worthLeft(w, shopHeldIds(row)) === 0;",
     "tests": [
       "test/server/shop_service.test.js",

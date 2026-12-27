@@ -9,6 +9,7 @@ import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { noteArmourCut } from '../../src/combat/hitBeforeArmour.js';
 import { readGsHit, readGsFollowUp, GS_FOLLOW_UP_WORD_MAX } from '../../src/net/gsWire.js';
 import { setPlayerDoor, playerDoor } from '../../src/systems/playerDoor.js';
 import { FOLLOW_UP_WORD_MAX } from '../../game-server/src/seatPowers.js';
@@ -73,6 +74,20 @@ test('seat powers: Open Hand\'s second blow lands for half on a fist the server 
   assert.deepEqual(followUps(armed), []);
 });
 
+test('seat powers: a short blade\'s blow the server rolled lands its follow-up hits, a Dagger\'s two and a Wakizashi\'s one, each told by its word', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  rolls(t, 20);
+  const dagger = wearer(createWeapon(113, 3, () => 0.5));
+  foes.hit(dagger, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 1 }), 1000);
+  assert.equal(f.entity.health, 474, 'the blow and two hits of 15%');
+  assert.deepEqual(followUps(dagger), [{ t: 'fu', i: 0, d: 3, w: 'Quick Cut' }, { t: 'fu', i: 0, d: 3, w: 'Quick Cut' }]);
+  const wakizashi = wearer(createWeapon(117, 3, () => 0.5));
+  foes.hit(wakizashi, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 2 }), 1000);
+  assert.equal(f.entity.health, 449, 'the blow and one hit of 25%');
+  assert.deepEqual(followUps(wakizashi), [{ t: 'fu', i: 0, d: 5, w: 'Quick Cut' }]);
+  assert.equal(playerDoor(), null, 'and the door is put back');
+});
+
 test('seat powers: a follow-up reaches no foe behind a wall, no ally of another seat and no foe at peace', { skip }, async (t) => {
   const { foes, used: [f, g, h, k] } = await room([[1.5, 0, 0], [3.5, 0, 0], [0, 0, 2], [1.5, 0, -2]]);
   rolls(t, 20);
@@ -93,7 +108,7 @@ test('seat powers: the thorns a seat wears go back to the foe whose blow the ser
   const seat = wearer(plate(102, [{ id: 'thorns', value: 6 }]), plate(107, [{ id: 'thorns', value: 6 }]));
   const harm = foes.blow(f, seat, 1000);
   assert.ok(harm.dmg > 0 && harm.w > 0, 'a blow the count took');
-  assert.equal(f.entity.health, 490, 'twelve worn, ten back: the cap');
+  assert.equal(f.entity.health, 494, 'two lines of 35%: 70% of the 8 it struck for, rounded');
   assert.equal(f.by, seat);
   f.entity.health = 4;
   foes.blow(f, seat, 2000);
@@ -104,6 +119,19 @@ test('seat powers: the thorns a seat wears go back to the foe whose blow the ser
   f.entity.health = 300;
   foes.blow(f, bare, 4000);
   assert.equal(f.entity.health, 300, 'a seat that wears none pays none back');
+});
+
+test('seat powers: a seat\'s thorns answer the foe\'s hit as it was before the seat\'s armour cut it', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  inReach(f);
+  registerFormulaOverride('calculateAttackDamage', (_attacker, _target, { notes }) => {
+    noteArmourCut(notes, 40, 10);
+    return 10;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const seat = wearer(plate(102, [{ id: 'thorns', value: 10 }]));
+  assert.equal(foes.blow(f, seat, 1000).dmg, 10, 'a hit of 40 that the armour cut to 10');
+  assert.equal(f.entity.health, 480, 'half of the 40');
 });
 
 test('seat powers: a blow the count did not take pays no thorns back - a staff member under /god, a seat out of the fight', { skip }, async (t) => {

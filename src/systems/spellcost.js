@@ -29,6 +29,7 @@
 // keys the shipping SPELLS.STD uses has a class here.
 
 import { skillValue, SKILLS } from './skills.js';
+import { castingLevel } from './mentorMode.js';
 import { isOnlinePage } from './online/onlineLane.js'; // SPELL-COST-PAST: online, a skill past 100 never prices a spell under nothing
 import { damageEffectShares } from './spell/damageEffectShares.js'; // a spell's weaker damage effects cost their share
 import { pathCastSchool } from './arcanePaths.js'; // SCHOOLS3: a signature spell is cast in its path's two schools (a leaf)
@@ -142,7 +143,30 @@ export const TARGET_COST_MULT = Object.freeze({ 0: 1.0, 1: 1.0, 2: 1.5, 3: 2.0, 
 const component = (c, starting, increase, per) =>
   Math.trunc(c.offset + c.A * starting + c.B * Math.trunc(increase / Math.max(1, per)));
 
-/** One effect's { gold, sp } at the caster's skill. */
+/** Fortify Attribute's classic effect type (its subType is the attribute, 0 Strength .. 7 Luck). */
+export const FORTIFY_ATTRIBUTE_TYPE = 9;
+/** The points of a Fortify Attribute's average magnitude sold at the full price, FORTIFY_GOLD_PER_POINT. */
+export const FORTIFY_FULL_PRICE_POINTS = 100;
+/** Gold for each of those points, as DFU's MagnitudeCosts A prices a point. */
+export const FORTIFY_GOLD_PER_POINT = 40;
+/** Gold for each point past them. Low, so the largest one costs a high-end caster most of their magicka, not many bars. */
+export const FORTIFY_GOLD_PER_POINT_PAST = 6;
+
+/**
+ * Gold for a Fortify Attribute's magnitude by its average at `casterLevel`, where DFU's CalculateEffectCosts prices it
+ * at level 1, safe only under a cap. The spell maker holds its size (spellMaker.js FORTIFY_PER_LEVEL_MAX).
+ * @param {number} averageBase the averaged base magnitude, trunc((low + high) / 2)
+ * @param {number} averagePlus the averaged per-level magnitude, trunc((low + high) / 2)
+ * @param {number} perLevel levels for each step of `averagePlus` (at least 1)
+ * @param {number} casterLevel the level the magnitude is rolled at (mentorMode.js castingLevel)
+ */
+export function fortifyMagnitudeGold(averageBase, averagePlus, perLevel, casterLevel) {
+  const levelSteps = Math.floor(Math.max(1, Math.trunc(casterLevel) || 1) / Math.max(1, perLevel));
+  const averageMagnitude = averageBase + averagePlus * levelSteps;
+  const fullPricePoints = Math.min(averageMagnitude, FORTIFY_FULL_PRICE_POINTS);
+  return FORTIFY_GOLD_PER_POINT * fullPricePoints + FORTIFY_GOLD_PER_POINT_PAST * (averageMagnitude - fullPricePoints);
+}
+
 /** S24: the effect's MAGIC SCHOOL, off the same table entry the cost
  *  reads. Absorption gates on Destruction and needs the partition the
  *  cost table already single-sources; the default matches effectCost's
@@ -156,7 +180,15 @@ export function effectSchool(e) {
  *  tallyCastSkills) and the school past 100 (systems/effects.js) all read it, so the three never disagree. */
 export const castSchool = (entity, spell, e) => pathCastSchool(entity, spell, effectSchool(e));
 
-export function effectCost(e, casterSkillOf, { online = isOnlinePage() } = {}) {
+/**
+ * One effect's { gold, sp } at the caster's skill: FormulaHelper.CalculateEffectCosts, with Fortify Attribute's
+ * magnitude priced at the caster's level (fortifyMagnitudeGold).
+ * @param {any} e a classic effect record with its settings
+ * @param {(skillId: number) => number} casterSkillOf the caster's value in a magic skill
+ * @param {{ online?: boolean, casterLevel?: number }} [options] `casterLevel` the level the effect is cast at (1 if unknown)
+ * @returns {{ gold: number, sp: number }}
+ */
+export function effectCost(e, casterSkillOf, { online = isOnlinePage(), casterLevel = 1 } = {}) {
   // subType normalized to BYTE (DFU MakeClassicKey casts the sbyte;
   // real records read 0xFF as -1 - parity fix 2026-08-16d)
   const entry = EFFECT_COST_TABLE[`${e.type},${e.subType & 0xff}`];
@@ -178,7 +210,10 @@ export function effectCost(e, casterSkillOf, { online = isOnlinePage() } = {}) {
     activeComponents = true;
     const base = Math.trunc((e.magnitudeBaseLow + e.magnitudeBaseHigh) / 2);
     const plus = Math.trunc((e.magnitudeLevelBase + e.magnitudeLevelHigh) / 2);
-    gold += component(entry.magnitude, base, plus, e.magnitudePerLevel);
+    gold +=
+      e.type === FORTIFY_ATTRIBUTE_TYPE
+        ? fortifyMagnitudeGold(base, plus, e.magnitudePerLevel, casterLevel)
+        : component(entry.magnitude, base, plus, e.magnitudePerLevel);
   }
   // "If there are no active components (e.g. Teleport) then fudge some costs"
   if (!activeComponents) gold += component(FUDGE, 1, 1, 1);
@@ -209,12 +244,13 @@ export function registerSpellFreeCast(name, fn) {
  *  per-effect sums, target multiplier, the floor. SET2: and the port's cost modifiers, for a player's own cast. */
 export function calculateCastCost(spell, casterEntity, { portMods = true, online = isOnlinePage() } = {}) {
   const skillOf = (id) => skillValue(casterEntity, pathCastSchool(casterEntity, spell, id)); // SCHOOLS3: the school it is cast in
-  const damageShares = damageEffectShares(spell.effects, casterEntity?.level ?? 1);
+  const casterLevel = castingLevel(casterEntity); // the level its magnitudes roll at, so a Fortify is priced for what it gives
+  const damageShares = damageEffectShares(spell.effects, casterLevel);
   let gold = 0,
     sp = 0;
   for (const [slot, e] of spell.effects.entries()) {
     if (e.type <= -1) continue;
-    const c = effectCost(e, skillOf, { online });
+    const c = effectCost(e, skillOf, { online, casterLevel });
     gold += c.gold * damageShares[slot];
     sp += c.sp * damageShares[slot];
   }

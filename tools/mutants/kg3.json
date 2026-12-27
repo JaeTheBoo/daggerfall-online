@@ -1138,8 +1138,8 @@
   {
     "name": "KG3-D-cell",
     "file": "src/world/gambitCloth.js",
-    "old": "  const cell = end ? GAMBIT_FELT_SHORT / KG_COLS : GAMBIT_FELT_SHORT / KG_ROWS;",
-    "new": "  const cell = GAMBIT_FELT_SHORT / KG_ROWS;",
+    "old": "  const cell = (frame.boardDepth ?? GAMBIT_FELT_SHORT) / (end ? KG_COLS : KG_ROWS);",
+    "new": "  const cell = (frame.boardDepth ?? GAMBIT_FELT_SHORT) / KG_ROWS;",
     "tests": [
       "test/world/card/kg3_draw.test.js"
     ]
@@ -1147,8 +1147,8 @@
   {
     "name": "KG3-D-side-test",
     "file": "src/world/gambitCloth.js",
-    "old": "  const end = Math.abs(da) > Math.abs(dq);",
-    "new": "  const end = Math.abs(da) < Math.abs(dq);",
+    "old": "  const end = Math.abs(da) > Math.abs(dq) + END_SLACK_M;",
+    "new": "  const end = Math.abs(da) < Math.abs(dq) + END_SLACK_M;",
     "tests": [
       "test/world/card/kg3_draw.test.js"
     ]

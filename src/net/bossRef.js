@@ -8,8 +8,8 @@
 // WHAT IS COUNTED: the blows no saving throw answers - a plain blow (no element), Dagon's Wrath and Reckoning, the
 // Hour's own (the Mantella Pulse, the Reset, the Hour's End), and every hurt the serpent does a hull (a hull keeps no
 // save). An element's blow is the client's: its save is the client's own (systems/spellcast.js savingThrow), and a
-// lawful character can be immune; its burning ground the same. A share is the blow's `pct` alone - its `base` points
-// need a maximum health the relay does not hold, and leaving them out is the struck player's favour.
+// lawful character can be immune; its burning ground the same. A share is the blow's `pct` at the least armour could
+// leave of it, without its `base` points: the relay holds neither armour nor a maximum health.
 //
 // IN THE STRUCK PLAYER'S FAVOUR, ALWAYS: a body is struck only standing BODY_MARGIN deep in a shape (bossBody.js
 // deepIn) both where its last pose before the landing put it and where its first after does (`tr`, the relay's trail of
@@ -42,7 +42,7 @@ import {
   screenJudged,
   wardTakes,
 } from './gate/gateBrain.js';
-import { inAttack, chargeStrikes, wheelStrikes, blowOf } from './gate/gateStrike.js';
+import { inAttack, chargeStrikes, wheelStrikes, blowOf, countedShare } from './gate/gateStrike.js';
 import {
   SD_BLOW_BY_ID,
   SD_BLOWS,
@@ -160,7 +160,7 @@ function bodyBlow(a, live, P, prev, now, out) {
   if (!a || a.bj || now < a.at) return;
   const A = ATTACK_BY_ID[a.a],
     B = blowOf(a, P),
-    share = B && !B.saved ? Math.min(1, B.pct) : 0;
+    share = B && !B.saved ? countedShare(Math.min(1, B.pct), B.el) : 0;
   if (!A || !(share > 0) || screenJudged(A))
     a.bj = true; // WB14a: the Chains (a pull) and the Gaze (a camera) are the struck screen's alone
   else if (A === ATTACKS.charge)
@@ -214,7 +214,7 @@ export function judgeGate(f, bodies, now) {
       h.bj = true;
       continue;
     }
-    landing(h, live, Math.min(1, B.pct), (x, z) => dist(x, z, h.x, h.z) <= B.r, out);
+    landing(h, live, countedShare(Math.min(1, B.pct), B.el), (x, z) => dist(x, z, h.x, h.z) <= B.r, out);
   }
   return out;
 }
@@ -442,7 +442,7 @@ export function judgeShapes(F, bodies, now, spec) {
     a.bh ??= [];
     // THE ASCENT (section 2): the blow's own height (`y` - its thrower's storey, net/eliteGates/egBodies.js egAim) in a hall that judges by height
     const by = egFeetY(spec, a.y),
-      share = a.el == null ? Math.min(1, Math.max(0, a.p)) : 0,
+      share = a.el == null ? countedShare(Math.min(1, Math.max(0, a.p)), a.el) : 0,
       ys = floorsUnder(spec, a.s?.[0], by),
       sp = Math.max(0, a.sp ?? 0),
       test = (x, z) => egInBlow(a, x, z);

@@ -26,6 +26,7 @@ import { COURT_RULES } from './courtActs.js';
 import { LAW_RULES } from './lawActs.js';
 import { CARD_PACK_RULES } from './card/cardPackActs.js';
 import { PORTAL_RULES } from './portalActs.js';
+import { SCROLL_RULES } from './scrolls/scrollActs.js';
 import { SEA_RULES } from './naval/seaActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
@@ -61,6 +62,7 @@ export const ACT_RULES = Object.freeze({
   ...CARD_PACK_RULES,
   ...PORTAL_RULES,
   ...SEA_RULES,
+  ...SCROLL_RULES,
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */

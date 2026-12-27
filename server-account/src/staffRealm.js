@@ -36,9 +36,11 @@
 //
 // EVERY LIST PAGES: `from` the offset of the next page,
 // answered as `next` while more stand.
-import { displayName, mintId } from './accounts.js';
+import { displayName, mintId, isMuted } from './accounts.js';
 import { reviewAct, staffFinding, NOTE_MAX } from './review.js';
-import { findAccount } from './sanctions.js';
+import { findAccount, isBanned, strikesStandingSql, nextStrikeOf } from './sanctions.js';
+import { pieceNameOf } from './staffPlayers.js';
+import { STRIKE_WINDOW_S, BAN_FOREVER } from '../../src/net/safety/safetyLaw.js';
 import {
   REALM_ID_RE,
   REALM_PLAYING_S,
@@ -47,6 +49,7 @@ import {
   dropIfUnnamed,
   dropObjects,
   mustChange,
+  holdStandsSql,
 } from './realm.js';
 import { marketRemove } from './market.js';
 import { balanceOf } from './marks.js';
@@ -122,11 +125,14 @@ const fromOf = (/** @type {unknown} */ v) =>
 /** A note the design requires: said, trimmed, bounded - or null. */
 const noteOf = (/** @type {unknown} */ v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, NOTE_MAX) : null);
 /** A page of `all` from `from`, with the offset of the next. */
-const pageOf = (/** @type {any[]} */ all, /** @type {number} */ from) => ({
-  next: from + REALM_PAGE < all.length ? from + REALM_PAGE : null,
+const pageOf = (/** @type {any[]} */ all, /** @type {number} */ from, size = REALM_PAGE) => ({
+  next: from + size < all.length ? from + size : null,
   total: all.length,
-  page: all.slice(from, from + REALM_PAGE),
+  page: all.slice(from, from + size),
 });
+/** The rows a caller asked a page to hold: REALM_PAGE at most, and where it asked for none. @param {unknown} size */
+const sizeOf = (size) =>
+  Number.isSafeInteger(size) && Number(size) >= 1 && Number(size) <= REALM_PAGE ? Number(size) : REALM_PAGE;
 const accountOf = (/** @type {any} */ r) => ({ id: r.player, name: displayName(r) });
 const levelBy = (/** @type {number} */ score) =>
   score >= GAINS_HIGH ? 'high' : score >= GAINS_MEDIUM ? 'medium' : 'low';
@@ -198,6 +204,27 @@ export function holdUrgency(c) {
   if (Number(c.law_holds) > 0) why.push(`${c.law_holds} law hold${Number(c.law_holds) === 1 ? '' : 's'} served`);
   if (c.review === 'outlier') why.push('wealth far past its level when first judged');
   return { level: /** @type {'high'|'medium'|'low'} */ (LEVELS[rank]), why };
+}
+
+/**
+ * A law finding's `findings` (judge.js) as staff read them: each code once for each kind of piece, with the piece's name
+ * and how many. `piece` is null for a finding on the character itself, such as its purse.
+ * @param {unknown} findings @returns {{ code: string, piece: string | null, count: number }[]}
+ */
+export function foundOf(findings) {
+  /** @type {Map<string, { code: string, piece: string | null, count: number }>} */
+  const found = new Map();
+  for (const finding of Array.isArray(findings) ? findings : []) {
+    if (typeof finding?.code !== 'string') continue;
+    const key = `${finding.code}:${finding.t ?? ''}`;
+    const seen = found.get(key);
+    if (seen) seen.count += 1;
+    else {
+      const piece = finding.t == null ? null : pieceNameOf({ templateIndex: finding.t });
+      found.set(key, { code: finding.code, piece, count: 1 });
+    }
+  }
+  return [...found.values()];
 }
 
 /** @type {WeakMap<object, Map<number, { at: number, rows: any[] }>>} the gains reads this isolate keeps, by the binding */
@@ -481,19 +508,24 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
   if (path === '/v1/staff/trade-holds') {
     const sort = body.sort === 'newest' ? 'newest' : 'urgent';
     const from = fromOf(body.from);
+    // `held` lists only the characters a hold stands on now. The index's own condition stays in the statement, or the
+    // planner walks the whole realm. A row's finding is the newest of the hold's own kind, else the newest of any.
+    const onlyHeld = body.held === true;
+    const listed = 'c.held IS NOT NULL OR c.review IS NOT NULL';
     // STAFF-PANEL-SPEED: the read and its audit row in one batch; 0162's index walks the holds newest first, a tie as its old scan gave it
     const [read] = await db.batch([
       db
         .prepare(
           `SELECT c.id, c.name, c.player, p.handle, p.guest_name, c.held, c.held_at, c.held_until, c.strikes, c.law_holds, c.dupes, c.review,
-        c.wealth, c.allowance, c.lease, c.lease_at, c.dead_at,
-        (SELECT json_object('kind', f.kind, 'at', f.at, 'detail', json(f.detail)) FROM realm_findings f WHERE f.char_id = c.id AND f.kind != 'staff' ORDER BY f.id DESC LIMIT 1) AS finding,
+        c.wealth, c.allowance, c.lease, c.lease_at, c.dead_at, p.muted_until, p.banned_until,
+        ${strikesStandingSql('c.player', '?2')} AS account_strikes,
+        (SELECT json_object('kind', f.kind, 'at', f.at, 'detail', json(f.detail)) FROM realm_findings f WHERE f.char_id = c.id AND f.kind != 'staff' ORDER BY f.kind = c.held DESC, f.id DESC LIMIT 1) AS finding,
         (SELECT json_object('at', f.at, 'detail', json(f.detail)) FROM realm_findings f WHERE f.char_id = c.id AND f.kind = 'staff' AND json_extract(f.detail, '$.act') = 'hold' ORDER BY f.id DESC LIMIT 1) AS staff
       FROM realm_characters c LEFT JOIN players p ON p.id = c.player
-      WHERE c.held IS NOT NULL OR c.review IS NOT NULL ORDER BY c.held_at DESC LIMIT ?1`,
+      WHERE ${onlyHeld ? `(${listed}) AND ${holdStandsSql('c', '?3')}` : listed} ORDER BY c.held_at DESC LIMIT ?1`,
         )
-        .bind(HOLDS_RANKED_MAX),
-      audit('trade-holds-read', null, { sort }, { onceIn: READ_ROW_S }),
+        .bind(HOLDS_RANKED_MAX, nowS - STRIKE_WINDOW_S, ...(onlyHeld ? [nowS] : [])),
+      audit('trade-holds-read', null, { sort, ...(onlyHeld ? { held: true } : {}) }, { onceIn: READ_ROW_S }),
     ]);
     const rows = read?.results ?? [];
     const ranked = rows.map((r) => {
@@ -517,7 +549,15 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
         allowance: r.allowance,
         review: r.review,
         finding,
+        found: finding?.kind === 'law' ? foundOf(finding.detail?.findings) : [],
         staffNote: staff,
+        standing: {
+          strikes: Number(r.account_strikes),
+          next: nextStrikeOf(Number(r.account_strikes)),
+          mutedUntil: isMuted(r, nowS) ? r.muted_until : 0,
+          bannedUntil: isBanned(r, nowS) ? r.banned_until : 0,
+          banForever: r.banned_until >= BAN_FOREVER,
+        },
         level: u.level,
         why: u.why,
         playing: playing(r),
@@ -528,7 +568,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       ranked.sort(
         (x, y) => LEVELS.indexOf(y.level) - LEVELS.indexOf(x.level) || Number(y.since ?? 0) - Number(x.since ?? 0),
       );
-    const { page, next, total } = pageOf(ranked, from);
+    const { page, next, total } = pageOf(ranked, from, sizeOf(body.size));
     return { characters: page, next, total };
   }
 

@@ -29,7 +29,7 @@ Magic, the rest as Common. DFU's own magic-item roll still runs; its items are M
 
 `rollRarity` draws once in a thousand against three thresholds from `rarityChances`. Each threshold is
 `base + perTier x tier` (`RARITY_WEIGHTS`), times the source's kind (`SOURCE_MULT`: a pile 1.3, a boss 2.5) and the
-player's Luck (`luckMult`, from half at Luck 0 to half again at 100), never over its cap.
+player's Luck (`luckMult`, from half at Luck 0, 1% a point past 50 with no top), never over its cap.
 
 - A corpse's tier is the dead thing's level. A boss is any Daedra, or a monster of `BOSS_LEVEL` or more.
 - A dungeon pile's tier is the dungeon kind's (`DUNGEON_RARITY_TIER`); a tavern's or guild's pile is

@@ -34,7 +34,7 @@ function townAt({ name, mapId, px, py, regionIndex = SKYRIM, buildings = [], typ
 }
 
 /** The quest layer's provinces over a registry of `places` and the locations `standing` (by pixel). */
-function provincesOver(places, standing, { lairs = [], origin = { x: 1700, y: -400 }, held = [], regionAt = (px) => (px > 1400 ? SKYRIM : CYRODIIL) } = {}) {
+function provincesOver(places, standing, { lairs = [], origin = { x: 1700, y: 0 }, held = [], regionAt = (px) => (px > 1400 ? SKYRIM : CYRODIIL) } = {}) {
   const registry = createWorldPlaces();
   registry.register('tesa', places);
   const at = new Map(standing.map((l) => [`${longitudeLatitudeToMapPixel(l.mapTableData.longitude, l.mapTableData.latitude).x},${longitudeLatitudeToMapPixel(l.mapTableData.longitude, l.mapTableData.latitude).y}`, l]));
@@ -51,20 +51,20 @@ function provincesOver(places, standing, { lairs = [], origin = { x: 1700, y: -4
 }
 
 test('R2-5 a province\'s region is its places: the theatre\'s listed towns on the politic map\'s region and its lairs in reach, each DFU\'s MapTable row (its pixel read back), its name and map id looked up; a place is the one the build stands there, another place there none (mutants: the lairs\' reach; the region filter; the stood place\'s id unchecked)', () => {
-  const whiterun = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -420 });
-  const riften = townAt({ name: 'Riften', mapId: 0xa7000002, px: 1760, py: -380 });
+  const whiterun = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -20 });
+  const riften = townAt({ name: 'Riften', mapId: 0xa7000002, px: 1760, py: 20 });
   const bravil = townAt({ name: 'Bravil', mapId: 0xa7000003, px: 1300, py: 600, regionIndex: CYRODIIL });
-  const lair = { ...townAt({ name: 'The Barrow of Ysgramor', mapId: 0xa8000005, px: 1690, py: -450, type: LOCATION_TYPES.DungeonRuin }), hasDungeon: true };
+  const lair = { ...townAt({ name: 'The Barrow of Ysgramor', mapId: 0xa8000005, px: 1690, py: -50, type: LOCATION_TYPES.DungeonRuin }), hasDungeon: true };
   lair.mapTableData.dungeonType = 9;
-  const far = { mapId: 0xa8000006, name: 'Far Barrow', px: 1700 + PROVINCE_LAIR_REACH + 1, py: -400, type: LOCATION_TYPES.DungeonRuin, dungeonType: 9 };
+  const far = { mapId: 0xa8000006, name: 'Far Barrow', px: 1700 + PROVINCE_LAIR_REACH + 1, py: 0, type: LOCATION_TYPES.DungeonRuin, dungeonType: 9 };
   const rows = [
-    { mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -420, type: LOCATION_TYPES.TownCity, region: SKYRIM, area: -1 },
-    { mapId: riften.mapTableData.mapId, name: 'Riften', px: 1760, py: -380, type: LOCATION_TYPES.TownCity },
+    { mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -20, type: LOCATION_TYPES.TownCity, region: SKYRIM, area: -1 },
+    { mapId: riften.mapTableData.mapId, name: 'Riften', px: 1760, py: 20, type: LOCATION_TYPES.TownCity },
     { mapId: bravil.mapTableData.mapId, name: 'Bravil', px: 1300, py: 600, type: LOCATION_TYPES.TownCity },
-    { mapId: 0xa7000004, name: 'Jehanna Ford', px: 1705, py: -425, type: LOCATION_TYPES.TownVillage },   // in Skyrim's theatre, on High Rock's politic pixel
+    { mapId: 0xa7000004, name: 'Jehanna Ford', px: 1705, py: -25, type: LOCATION_TYPES.TownVillage },   // in Skyrim's theatre, on High Rock's politic pixel
   ];
-  const regionAt = (px, py) => (px === 1705 && py === -425 ? 62 : px > 1400 ? SKYRIM : CYRODIIL);
-  const { p } = provincesOver(rows, [whiterun, riften, bravil, lair], { regionAt, lairs: [{ mapId: lair.mapTableData.mapId, name: lair.name, px: 1690, py: -450, type: LOCATION_TYPES.DungeonRuin, dungeonType: 9 }, far] });
+  const regionAt = (px, py) => (px === 1705 && py === -25 ? 62 : px > 1400 ? SKYRIM : CYRODIIL);
+  const { p } = provincesOver(rows, [whiterun, riften, bravil, lair], { regionAt, lairs: [{ mapId: lair.mapTableData.mapId, name: lair.name, px: 1690, py: -50, type: LOCATION_TYPES.DungeonRuin, dungeonType: 9 }, far] });
   assert.equal(p.getRegion(17), null, 'a Bay region is MAPS.BSA\'s');
   const sky = p.getRegion(SKYRIM);
   // the registry's theatre for each row comes from its pixel; the fixture's region map reads every one past x 1400 as Skyrim
@@ -73,8 +73,8 @@ test('R2-5 a province\'s region is its places: the theatre\'s listed towns on th
   assert.ok(!sky.mapNames.includes('Bravil'), 'a place of another theatre is that theatre\'s');
   assert.ok(!sky.mapNames.includes('Jehanna Ford'), 'a place the politic map reads as another region is that region\'s (its clone carries that region)');
   const i = sky.mapNameLookup.get('Whiterun');
-  assert.deepEqual(sky.mapTable[i], provinceRow({ mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -420, type: LOCATION_TYPES.TownCity }));
-  assert.deepEqual(longitudeLatitudeToMapPixel(sky.mapTable[i].longitude, sky.mapTable[i].latitude), { x: 1700, y: -420 }, 'its pixel read back (NEARBY-QUESTS measures it)');
+  assert.deepEqual(sky.mapTable[i], provinceRow({ mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -20, type: LOCATION_TYPES.TownCity }));
+  assert.deepEqual(longitudeLatitudeToMapPixel(sky.mapTable[i].longitude, sky.mapTable[i].latitude), { x: 1700, y: -20 }, 'its pixel read back (NEARBY-QUESTS measures it)');
   assert.equal(sky.mapIdLookup.get(whiterun.mapTableData.mapId), i);
   assert.equal(p.getLocation(SKYRIM, i), whiterun, 'the place the build stands there');
   assert.equal(p.locationByName('Skyrim', 'The Barrow of Ysgramor'), lair);
@@ -88,9 +88,9 @@ test('R2-5 a province\'s region is its places: the theatre\'s listed towns on th
 });
 
 test('R2-5 a name the table does not hold is found by the site that names it - its pixel (START3 worldPixel), the place standing there under that name and map id - so a lair drawn elsewhere resolves after a load and a relog; a site whose place is gone, or another\'s name, is none (mutants: the held sites unread; the name or id unchecked)', () => {
-  const lair = { ...townAt({ name: 'Bleak Falls', mapId: 0xa8000007, px: 1900, py: -300, type: LOCATION_TYPES.DungeonLabyrinth }), hasDungeon: true };
-  const held = [{ regionIndex: SKYRIM, locationName: 'Bleak Falls', mapId: lair.mapTableData.mapId, worldPixel: { x: 1900, y: -300 } }];
-  const questor = { x: 1700, y: -400 };
+  const lair = { ...townAt({ name: 'Bleak Falls', mapId: 0xa8000007, px: 1850, py: 100, type: LOCATION_TYPES.DungeonLabyrinth }), hasDungeon: true };
+  const held = [{ regionIndex: SKYRIM, locationName: 'Bleak Falls', mapId: lair.mapTableData.mapId, worldPixel: { x: 1850, y: 100 } }];
+  const questor = { x: 1700, y: 0 };
   const { p } = provincesOver([], [lair], { held, origin: questor });
   assert.equal(p.getRegion(SKYRIM).mapNameLookup.has('Bleak Falls'), false, 'out of the questor\'s reach: not in the table');
   assert.equal(p.locationByName('Skyrim', 'Bleak Falls'), lair, 'found by its site');
@@ -184,15 +184,15 @@ test('R2-5c a capital is one town: a slice\'s other slices, nearest first (a tie
   assert.ok(first.every((l) => l.name === capitalQuestNames(0).get(sOf(l))), 'each under its quest name');
   const sol = capitalPixel(CAPITALS[1]);
   assert.deepEqual([...capitalSlicesNear({ ...townAt({ name: 'Solitude', mapId: 1, px: sol.px, py: sol.py }), capital: { k: 1, s: 0 } }, standAt)], [], 'a capital of one slice');
-  assert.deepEqual([...capitalSlicesNear(townAt({ name: 'Whiterun', mapId: 2, px: 1700, py: -420 }), standAt)], [], 'another place');
+  assert.deepEqual([...capitalSlicesNear(townAt({ name: 'Whiterun', mapId: 2, px: 1700, py: -20 }), standAt)], [], 'another place');
 });
 test('R2-5d a province\'s places made ready in idle time: each tick stands at most WARM_PER_TICK rows not stood before, nearest the questor first (a tie by row), until the table is stood; nothing on the Bay; its loop goes on while it stands something, waits after a tick that stood nothing, and ends when stopped or when another warmer starts (mutants: the count; the order; the Bay warmed; two loops)', () => {
-  const rows = [5, 1, 9, 3, 7].map((x, i) => provinceRow({ mapId: 100 + i, name: `T${i}`, px: 1700 + x, py: -400, type: LOCATION_TYPES.TownCity }));
+  const rows = [5, 1, 9, 3, 7].map((x, i) => provinceRow({ mapId: 100 + i, name: `T${i}`, px: 1700 + x, py: 0, type: LOCATION_TYPES.TownCity }));
   const region = { mapTable: rows };
   let r = SKYRIM;
   const got = [];
   const provinces = { getRegion: () => region, getLocation: (q, i) => { got.push(rows[i].name); return {}; } };
-  const w = createProvinceWarm({ provinces, regionNow: () => r, origin: () => ({ x: 1700, y: -400 }) });
+  const w = createProvinceWarm({ provinces, regionNow: () => r, origin: () => ({ x: 1700, y: 0 }) });
   assert.equal(WARM_PER_TICK, 2);
   assert.equal(w.tick(), 2);
   assert.deepEqual(got, ['T1', 'T3'], 'nearest first');
@@ -226,7 +226,7 @@ test('R2-5d a province\'s places made ready in idle time: each tick stands at mo
   const QW = codeOnly(readFileSync(new URL('../../../src/scenes/questWorld.js', import.meta.url), 'utf8'));
   assert.match(QW, /createProvinceWarm\(\{ provinces, regionNow: \(\) => _questRegionIndex\(\), origin: \(\) => playerTravelOrigin\?\.\(\) \?\? null, schedule: provinces \? idleSchedule\(\) : null \}\)\.start\(\);/);
 });
-const whiterunAt = (() => { const w = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -420 }); return () => w; })();
+const whiterunAt = (() => { const w = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -20 }); return () => w; })();
 
 test('R2-5 the quest layer\'s maps answer a province\'s region from the provinces and every other from MAPS.BSA, unchanged: the Bay\'s region, location, classic record and name lookup as before (pinned), a province\'s none of MAPS.BSA\'s; the questor\'s own place is its row there (mutants: the province arm dropped; the Bay\'s handed to it)', () => {
   const maps = Object.create(MapsFile.prototype);
@@ -236,13 +236,13 @@ test('R2-5 the quest layer\'s maps answer a province\'s region from the province
   maps.getLocation = (r, l) => (r === 17 && l === 0 ? bayTown : null);
   maps.readClassicLocation = (r, l) => (r === 17 ? { classic: l } : (() => { throw new Error('MAPS.BSA has no region ' + r); })());
   maps.getLocationByName = (rn, ln) => (rn === 'Daggerfall' && ln === 'Daggerfall' ? bayTown : null);
-  const whiterun = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -420 });
+  const whiterun = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -20 });
   const registry = createWorldPlaces();
-  registry.register('tesa', [{ mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -420, type: LOCATION_TYPES.TownCity }]);
+  registry.register('tesa', [{ mapId: whiterun.mapTableData.mapId, name: 'Whiterun', px: 1700, py: -20, type: LOCATION_TYPES.TownCity }]);
   let r = SKYRIM, here = whiterun;
-  const provinceQuestPlaces = { worldPlaces: registry, regionAt: () => SKYRIM, standAt: (x, y) => (x === 1700 && y === -420 ? whiterun : null), lairsNear: () => [] };
+  const provinceQuestPlaces = { worldPlaces: registry, regionAt: () => SKYRIM, standAt: (x, y) => (x === 1700 && y === -20 ? whiterun : null), lairsNear: () => [] };
   const { questWorld: qw } = createQuestWorld({ maps, provinceQuestPlaces, params: new URLSearchParams(), _questRegionIndex: () => r, _questLoc: () => here,
-    playerTravelOrigin: () => ({ x: 1700, y: -420 }), placeByName: (rn, ln) => maps.getLocationByName(rn, ln) });
+    playerTravelOrigin: () => ({ x: 1700, y: -20 }), placeByName: (rn, ln) => maps.getLocationByName(rn, ln) });
   assert.equal(qw.maps.getRegion(17), bayRegion, 'the Bay\'s region');
   assert.equal(qw.maps.getLocation(17, 0), bayTown, 'the Bay\'s location');
   assert.deepEqual(qw.maps.readClassicLocation(17, 3), { classic: 3 }, 'the Bay\'s classic record');
@@ -262,26 +262,26 @@ test('R2-5 the quest layer\'s maps answer a province\'s region from the province
 test('R2-5e the countryside a destination: the table asks the places host for the nearest PROVINCE_COUNTRY_COUNT within PROVINCE_COUNTRY_REACH and at most PROVINCE_COUNTRY_ROLLS rolls, after the listed towns; each its MapTable row, on its politic region; a name once a table, the listed town first (mutants: the countryside unasked; another bound; a name twice)', () => {
   const asked = [];
   const registry = createWorldPlaces();
-  registry.register('tesa', [{ mapId: 0xa7000001, name: 'Whiterun', px: 1700, py: -420, type: LOCATION_TYPES.TownCity }]);
-  const p = createQuestProvinceSites({ worldPlaces: registry, regionAt: (x) => (x === 1690 ? 62 : SKYRIM), standAt: () => null, origin: () => ({ x: 1700, y: -400 }),
+  registry.register('tesa', [{ mapId: 0xa7000001, name: 'Whiterun', px: 1700, py: -20, type: LOCATION_TYPES.TownCity }]);
+  const p = createQuestProvinceSites({ worldPlaces: registry, regionAt: (x) => (x === 1690 ? 62 : SKYRIM), standAt: () => null, origin: () => ({ x: 1700, y: 0 }),
     countryNear: (...a) => { asked.push(a); return [
-      { mapId: 0xa5000001, name: 'Riverwood', px: 1702, py: -398, type: LOCATION_TYPES.TownHamlet },
-      { mapId: 0xa5000002, name: 'Whiterun', px: 1704, py: -398, type: LOCATION_TYPES.HomeFarms },
-      { mapId: 0xa5000003, name: 'Over the Border', px: 1690, py: -398, type: LOCATION_TYPES.HomeFarms },
+      { mapId: 0xa5000001, name: 'Riverwood', px: 1702, py: 2, type: LOCATION_TYPES.TownHamlet },
+      { mapId: 0xa5000002, name: 'Whiterun', px: 1704, py: 2, type: LOCATION_TYPES.HomeFarms },
+      { mapId: 0xa5000003, name: 'Over the Border', px: 1690, py: 2, type: LOCATION_TYPES.HomeFarms },
     ]; } });
   const sky = p.getRegion(SKYRIM);
-  assert.deepEqual(asked, [[1700, -400, 24, 16, 32]]);
+  assert.deepEqual(asked, [[1700, 0, 24, 16, 32]]);
   assert.deepEqual([PROVINCE_COUNTRY_REACH, PROVINCE_COUNTRY_COUNT, PROVINCE_COUNTRY_ROLLS], [24, 16, 32]);
   assert.deepEqual(sky.mapNames, ['Whiterun', 'Riverwood'], 'after the listed towns; a name once (the listed town\'s); another region\'s none');
-  assert.deepEqual(sky.mapTable[1], provinceRow({ mapId: 0xa5000001, name: 'Riverwood', px: 1702, py: -398, type: LOCATION_TYPES.TownHamlet }));
+  assert.deepEqual(sky.mapTable[1], provinceRow({ mapId: 0xa5000001, name: 'Riverwood', px: 1702, py: 2, type: LOCATION_TYPES.TownHamlet }));
 });
 
 test('R2-5 the lairs are bounded: the table asks the places host for the nearest PROVINCE_LAIR_COUNT within PROVINCE_LAIR_REACH and at most PROVINCE_LAIR_ROLLS first rolls - the work a quest offer adds as one task (mutants: unbounded; another bound)', () => {
   const asked = [];
-  const p = createQuestProvinceSites({ worldPlaces: createWorldPlaces(), regionAt: () => SKYRIM, standAt: () => null, origin: () => ({ x: 1700, y: -400 }),
+  const p = createQuestProvinceSites({ worldPlaces: createWorldPlaces(), regionAt: () => SKYRIM, standAt: () => null, origin: () => ({ x: 1700, y: 0 }),
     lairsNear: (...a) => { asked.push(a); return []; } });
   p.getRegion(SKYRIM);
-  assert.deepEqual(asked, [[1700, -400, 66, 12, 16]]);   // PIN MOVED (AUDIT RELEASE R2-5e): 16 within 66, 40 first rolls - now 12, at most 16 cells read, beside the countryside's
+  assert.deepEqual(asked, [[1700, 0, 66, 12, 16]]);   // PIN MOVED (AUDIT RELEASE R2-5e): 16 within 66, 40 first rolls - now 12, at most 16 cells read, beside the countryside's
   assert.deepEqual([PROVINCE_LAIR_REACH, PROVINCE_LAIR_COUNT, PROVINCE_LAIR_ROLLS], [66, 12, 16]);
   p.getRegion(SKYRIM);
   assert.equal(asked.length, 1, 'the same questor\'s pixel: the table kept');

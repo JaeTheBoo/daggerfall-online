@@ -135,7 +135,7 @@ test('L10N1b executed: a language\'s file patched in speaks through t(); tIn ask
   // the menu's own table, read off its source: each entry's English is the label whose id it answers
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const entries = [...menu.matchAll(/^ {2}(\w+): \(\) => t\('menu\.rail\.(\w+)', '([^']+)'\),$/gm)];
-  assert.equal(entries.length, 16);
+  assert.equal(entries.length, 17);   // Music beside Replacements
   const labels = new Set();
   for (const m of menu.matchAll(/^const SECTIONS_(?:BOOT|CLASSIC|PAUSE) = \[([^\]]+)\];/gm)) for (const q of m[1].matchAll(/'([^']+)'/g)) labels.add(q[1]);
   const idOf = (label) => label.toLowerCase().split(' ')[0];
@@ -227,7 +227,7 @@ test('L10N1b by source: the boot loads the language behind a door before every o
   const boot = main.indexOf('async function boot()');
   const lang = main.indexOf("await import('./scenes/localeData.js').then(({ initLocale }) => initLocale(params))");
   assert.ok(lang > boot, 'the boot loads the language');
-  for (const door of ["if (params.has('music')", "if (params.has('interior'))", "if (params.has('world'))", 'runCinematicFrontDoor(']) {
+  for (const door of ["if (params.has('music')", "if (params.has('interior'))", "if (params.has('world'))", 'runTitleFrontDoor(']) {
     const at = main.indexOf(door, boot);
     assert.ok(at > lang, `the language is in before ${door}`);
   }

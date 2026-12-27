@@ -30,7 +30,7 @@ import { courtPhaseCard, SUNDER_CARD, createGateCourt } from '../../../src/scene
 import { bossBarModel, halfState, BOSS_BAR_TEXT } from '../../../src/ui/gate/gateBossBar.js';
 import { halfName, flameLookOf, FLAME_LOOKS, ATTACK_COLORS, BOSS_CUES, bossPlace } from '../../../src/world/gate/gateBoss.js';
 import { courtToDungeon } from '../../../src/world/gate/gateArena.js';
-import { blowOf } from '../../../src/net/gate/gateStrike.js';
+import { blowOf, BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const T0 = 1_000_000, WRATH = T0 + 3_600_000;
@@ -304,7 +304,7 @@ test('WB14d the relay\'s judge: the Flame\'s plain blows by its own body (its bo
   const a = f.sd.fl.atk;
   assert.equal(ATTACK_BY_ID[a.a], ATTACKS.cross);
   const got = judgeGate(f, stood, a.at + 400);
-  assert.ok(got.length === 4 && got.every((g) => g.share === Math.min(1, blowOf(a, flameProfileOf(f)).pct)), 'its landing on those who ran ahead of it');
+  assert.ok(got.length === 4 && got.every((g) => g.share === Math.min(1, blowOf(a, flameProfileOf(f)).pct) * BREACH_BLOW_LEAST), 'its landing on those who ran ahead of it');
   for (const A of [ATTACKS.sunder, ATTACKS.rejoin]) assert.ok(!blowOf({ a: A.id }, profileOf(f)).saved, `${A.key}: counted`);
   // its fire: the struck screen's - a Meteor on all four counts nothing here
   const met = { i: 999, a: ATTACKS.meteor.id, at: run.t + 10, x: f.sd.fl.pos[0], z: f.sd.fl.pos[1], yw: 0, tg: [[C2[0] + 1, C2[1]]] };

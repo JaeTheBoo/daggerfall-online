@@ -15,9 +15,9 @@ import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
-import { setStruck, _resetSetPowersForTests } from '../../src/systems/sigil/sigilSetPowers.js';
+import { setStruck, setHurt, SIGIL_SETS_POWER, _resetSetPowersForTests } from '../../src/systems/sigil/sigilSetPowers.js';
 import { setSetsDueling, _resetSigilSetsForTests } from '../../src/systems/sigil/sigilSets.js';
-import { hurtPlayer } from '../../src/characters/playerEntity.js';
+import { hurtPlayer, registerPlayerHurtListener } from '../../src/characters/playerEntity.js';
 import { reportPlayerKill } from '../../src/systems/playerKills.js';
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
 import { equipItem } from '../../src/systems/equip.js';
@@ -28,6 +28,7 @@ import { EFFECT_FLAGS } from '../../src/systems/spellcast.js';
 import { setWorldMinutes } from '../../src/systems/worldTick.js';
 import { KNIGHT_CITY_WATCH } from '../../src/characters/mobile/mobileTypes.js';
 import { BRIEF_MAX } from '../../src/systems/sigil/sigilSets.js';
+import { setHealthCountedProbe } from '../../src/net/gsHealthCounted.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -207,7 +208,7 @@ test('LOOT5: the landed strike - chain, quake, echo, open hand, conduit', () => 
   assert.equal(LP.lootCastCost(me5, 100), 80, 'and 20% off a spell while wielded');
 });
 
-test('LOOT5: the damage I take - Dawnward, the Raven, Hex, Bedrock, Bulwark, Last Stand, Unyielding; a fall is no blow', () => {
+test('LOOT5: the damage I take - Dawnward, the Raven, Hex, Bedrock, Bulwark, Last Stand; a fall is no blow', () => {
   fresh();
   const orc = foe(7);
   let me = player(); wear(me, legendary('aegis-of-dawn'));
@@ -260,10 +261,78 @@ test('LOOT5: the damage I take - Dawnward, the Raven, Hex, Bedrock, Bulwark, Las
   me.health = 20;
   hurtPlayer(me, 8);
   assert.equal(me.health, 14, 'under a quarter: a quarter less, any hurt');
+});
+
+test('Titan\'s Mending: a foe\'s hit of 30% or more heals 15% at each of the next two rounds, then recovers 30 s; never on a fall, a player\'s hit, a death or while a game server counts my health', () => {
+  const orc = { name: 'an orc' };
+  const LINE = "Titan's Mending. Your wounds begin to close.";
+  fresh();
+  let me = player(); wear(me, legendary('titanheart'));
+  hurtPlayer(me, 40);
+  assert.deepEqual([me.health, said], [60, []], 'a fall lands whole and wakes nothing');
+  blow(me, 29, orc);
+  assert.deepEqual([me.health, said], [31, []], 'a hit under 30% wakes nothing');
+  blow(me, 30, orc);
+  assert.deepEqual([me.health, said], [1, [LINE]], 'a hit of 30% wakes it');
+  LP.lootRound(me);
+  assert.equal(me.health, 16, 'the first round: 15%');
+  LP.lootRound(me);
+  assert.equal(me.health, 31, 'the second round: 15%');
+  LP.lootRound(me);
+  assert.equal(me.health, 31, 'two rounds, no more');
+  assert.ok(LP.lootHudChips(me, 1).some((chip) => chip.key === 'mending' && chip.state === 'recovering'), 'the recovery is shown');
+  me.health = 100;
+  T = 29;
+  blow(me, 30, orc);
+  assert.equal(said.length, 1, 'recovering until 30 s after it woke');
+  T = 30;
+  blow(me, 30, orc);
+  assert.equal(said.length, 2, 'and then wakes again');
   fresh();
   me = player(); wear(me, legendary('titanheart'));
-  hurtPlayer(me, 60);
-  assert.equal(me.health, 75, 'no hurt over a quarter of my health');
+  blow(me, 40, { name: 'a rival', isPlayer: true });
+  assert.deepEqual([me.health, said], [60, []], 'a player\'s hit wakes nothing');
+  me.health = 25;
+  blow(me, 30, orc);
+  assert.deepEqual([me.health, said], [0, []], 'a hit that kills wakes nothing');
+  fresh();
+  me = player(); wear(me, legendary('titanheart'));
+  blow(me, 40, orc);
+  setHealthCountedProbe(() => true);
+  try {
+    LP.lootRound(me);
+    assert.equal(me.health, 60, 'once a game server counts my health, the page heals nothing for it');
+    me.health = 100;
+    T = 31;
+    blow(me, 40, orc);
+    LP.lootRound(me);
+    assert.deepEqual([me.health, said.length], [60, 1], 'nor wakes it: the server runs it');
+    LP.lootMendingHeard(me, 2);
+    assert.equal(said.length, 1, 'a later round the server sent says nothing');
+    LP.lootMendingHeard(me, 1);
+    assert.equal(said.length, 2, 'its first says the line');
+    assert.ok(LP.lootHudChips(me, 32).some((chip) => chip.key === 'mending' && chip.state === 'recovering'), 'and shows the recovery');
+  } finally {
+    setHealthCountedProbe(null);
+  }
+});
+
+test('Titan\'s Mending hears a foe\'s hit whichever hurt listener the game registered first, the sets\' or the loot\'s', () => {
+  registerPlayerHurtListener(SIGIL_SETS_POWER, null);
+  registerPlayerHurtListener(SIGIL_SETS_POWER, setHurt);
+  try {
+    fresh();
+    const me = player(); wear(me, legendary('titanheart'));
+    blow(me, 30, { name: 'an orc' });
+    assert.equal(said.length, 1, 'the loot\'s listener first: the hit read off the mark');
+    me.health = 100;
+    T = 31;
+    hurtPlayer(me, 40);
+    assert.equal(said.length, 1, 'and a fall after it is no hit');
+  } finally {
+    registerPlayerHurtListener(LP.LOOT_POWERS, null);
+    registerPlayerHurtListener(LP.LOOT_POWERS, LP.lootHurt);
+  }
 });
 
 test('LOOT5: death, the vigil, the kill, the round, the absorption, the find', () => {

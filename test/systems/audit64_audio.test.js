@@ -83,7 +83,7 @@ test('AUDIT 64 F40: RemoveHealth has THREE senders, and the trap\'s two reach th
 test('AUDIT 64 F40: the dungeon host\'s damagePlayer sink bills the health AND cries', () => {
   const dc = rd('src/scenes/dungeonContext.js');
   const sink = dc.slice(dc.indexOf('damagePlayer:'), dc.indexOf('castSpell:'));
-  assert.match(sink, /hurtPlayer\(dmg\)/, 'the trap still bills the health');
+  assert.match(sink, /landHarmAs\('trap', hurtPlayer, dmg\)/, 'the trap still bills the health');
   assert.match(sink, /playPlayerVoice\(audio, playerPainVoice\(playerEntity, dmg\)\)/,
     'and it CRIES - DaggerfallAction.cs:739/:768 send exactly the message EnemyAttack.cs:406 sends');
   // ...and the fall, which shares hurtPlayer, must NOT have gained one.

@@ -6,7 +6,7 @@
 // A stack has no id to keep it by: it leaves the page meanwhile, and the same change brings it back.
 import { HOME_FLUSH_LATER_MS } from '../../src/net/realm/charHome.js';
 import { CHANGE_PIECES_MOST } from '../../src/net/realm/homeChange.js';
-import { stacks, printOf, piecesOf, countOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, isJoinableStack, printOf, piecesOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { questPieceProved } from '../../src/net/realm/questBook.js';
 import { questPieceKept, questPiecesDue, questStackKept } from '../../src/net/realm/questKeptPieces.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -67,10 +67,10 @@ export async function questPiecesLaid(home, h, mode) {
     if (!v.ok) continue;
     b = v.book;
     if (n !== undefined) {
-      // a stack goes in beside its like, and the page is told it as the record the take kept
+      // a stack goes in beside its unworn like, and the page is told it as the record the take kept
       const row = { ...it, stackCount: Math.min(n, v.many) };
       if (!(row.stackCount > 0)) continue;
-      const same = save.items.find((/** @type {any} */ x) => x && stacks(x) && printOf(x) === printOf(it));
+      const same = save.items.find((/** @type {any} */ x) => x && isJoinableStack(x) && printOf(x) === printOf(it));
       if (same) same.stackCount = countOf(same) + row.stackCount;
       else save.items.push(row);
       laid.push(row);

@@ -11,8 +11,8 @@
   {
     "name": "MACT-the-chat-lets-the-field's-down-through-to-the-host",
     "file": "src/ui/chatPanel.js",
-    "old": "      else swallowBrowserKey(e);\n      e.stopPropagation();\n      return;",
-    "new": "      else swallowBrowserKey(e);\n      return;",
+    "old": "      else if (e.code === 'Tab') e.preventDefault();   // C7: focus stays in the field - Tab walked it onto Send and gave the keyboard back to the game\n      else swallowBrowserKey(e);\n      e.stopPropagation();\n      return;",
+    "new": "      else if (e.code === 'Tab') e.preventDefault();   // C7: focus stays in the field - Tab walked it onto Send and gave the keyboard back to the game\n      else swallowBrowserKey(e);\n      return;",
     "tests": [
       "test/render/mact_bugs.test.js"
     ]

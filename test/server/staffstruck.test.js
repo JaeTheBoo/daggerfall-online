@@ -1,6 +1,7 @@
 // The struck list (server-account/src/staffCases.js /v1/staff/struck), driven through the real Worker on the
 // node:sqlite database every account pin stands on (test/accountDb.mjs): every account with a strike standing, struck
-// most lately first, the voided and the lapsed left out, paged, and its read audited once in ten minutes.
+// most lately first, the voided and the lapsed left out, paged, and its read audited once in ten minutes. And a Strike's
+// mute and ban (`keepLonger`), which never cut short one that stands longer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
@@ -82,4 +83,26 @@ test('the struck list: every account with a strike standing, struck most lately 
   assert.equal(new Set(seen.map((row) => row.id)).size, seen.length);
   assert.ok(seen.every((row, index) => index === 0 || seen[index - 1].lastAt >= row.lastAt), 'struck most lately first');
   assert.equal(service.database.prepare("SELECT COUNT(*) AS n FROM staff_audit WHERE act = 'struck-read'").get().n, 1, 'one audit row in ten minutes');
+});
+
+test('a Strike never shortens a longer mute or ban, and counts all the same; a Mute that names its minutes does', async () => {
+  const service = await stand();
+  const now = nowSeconds();
+  const week = now + 7 * 86_400;
+  service.database.prepare("INSERT INTO players (id, guest_name, handle, handle_lc, created_at, last_seen, muted_until) VALUES ('ps000001', 'Guest 1', 'Loud', 'loud', 1, 1, ?)").run(week);
+  const account = () => service.database.prepare("SELECT muted_until, banned_until FROM players WHERE id = 'ps000001'").get();
+  const strikes = () => service.database.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = 'ps000001' AND kind IN ('mute', 'ban')").get().n;
+  const act = (path, body) => service.staff(path, { target: 'ps000001', ...body }, service.session);
+
+  const struck = await act('/v1/staff/mute', { minutes: 30, keepLonger: true, click: 'strike-click-1' });
+  assert.equal(struck.status, 200, JSON.stringify(struck.body));
+  assert.deepEqual([account().muted_until, strikes()], [week, 1]);
+  assert.equal((await act('/v1/staff/mute', { minutes: 30, click: 'mute-click-0001' })).status, 200);
+  assert.ok(account().muted_until < week, 'a Mute means the minutes it names');
+
+  const month = now + 30 * 86_400;
+  assert.equal((await act('/v1/staff/ban', { days: 30, click: 'ban-click-00001' })).status, 200);
+  assert.equal((await act('/v1/staff/ban', { days: 1, keepLonger: true, click: 'strike-click-2' })).status, 200);
+  assert.ok(account().banned_until >= month);
+  assert.equal(strikes(), 4);
 });

@@ -74,7 +74,7 @@
   {
     "name": "NAVBAKE-worker-death-bakes-here",
     "file": "src/ai/nav/navClient.js",
-    "old": "    if (!result && this._hadWorker && input.tris >= DEGENERATE_MIN_TRIS) {",
+    "old": "    if (!result && this._hadWorker && isTooLargeForPage(input, agent.cs)) {",
     "new": "    if (false) {",
     "tests": [
       "test/ai/nav/enhancedAI.test.js"
@@ -157,6 +157,33 @@
     "tests": [
       "test/ai/nav/enhancedAI.test.js",
       "test/ai/nav/audit0928_nav.test.js"
+    ]
+  },
+  {
+    "name": "NAVBAKE-mask-packed-in-one-piece",
+    "file": "src/ai/nav/navmesh.js",
+    "old": "const B64_CHUNK_BYTES = 8192;",
+    "new": "const B64_CHUNK_BYTES = Infinity;",
+    "tests": [
+      "test/ai/nav/navBakeCost.test.js"
+    ]
+  },
+  {
+    "name": "NAVBAKE-merge-takes-the-latest-tie",
+    "file": "src/ai/nav/navmesh.js",
+    "old": "a.first !== b.first ? a.first < b.first :",
+    "new": "a.first !== b.first ? a.first > b.first :",
+    "tests": [
+      "test/ai/nav/navBakeCost.test.js"
+    ]
+  },
+  {
+    "name": "NAVBAKE-page-bakes-by-triangles-alone",
+    "file": "src/ai/nav/navClient.js",
+    "old": "  if (!extent) return false;",
+    "new": "  if (extent) return false;",
+    "tests": [
+      "test/ai/nav/navBakeCost.test.js"
     ]
   }
 ]

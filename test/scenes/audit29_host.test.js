@@ -1,7 +1,7 @@
 // AUDIT 29 (2026-09-28, Mac: "Lets audit everything so far before we continue") - THE GATHERING HOST AND THE SEAMS, AS
 // THE AUDIT FOUND THEM: a node takes E only near the crosshair, in reach, seen, and ready; a press during an act is the
 // act's; a switch shut mid-act ends it; the floating origin moves an act's node with it; one dungeon stand at a time; a
-// kept harvest's answer says its rank's rise and stands its node again; the Basket is not mashed; a rock's foot is not
+// kept harvest's answer says its rank's rise and stands its node again; a rock's foot is not
 // inside its neighbour; the compass asks the near pixels alone - and the hosts' lines by source. Each pin failed on
 // the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
 import '../chargenDom.mjs';
@@ -13,7 +13,6 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { veins, utcDayOfMs, nodeKey } from '../../src/net/nodeLaw.js';
 import { MINE_ACT, xpForRank } from '../../src/net/professionLaw.js';
 import { MINE_POINTS } from '../../src/systems/mineAct.js';
-import { createHerbAct } from '../../src/systems/herbAct.js';
 import { standMineNodes, mineKind } from '../../src/scenes/mineHost.js';
 import { createGatherHost, aimAt, NODE_AIM_DEG } from '../../src/scenes/gatherHost.js';
 import { herbKind } from '../../src/scenes/herbHost.js';
@@ -235,16 +234,6 @@ test('AUDIT 29 C7: one dungeon stand at a time - the entry\'s stand and the witn
     assert.equal(live.length, law.length, `${live.length} vein flats standing for ${law.length} veins`);
     t.host.leaveDungeon();
   } finally { setForagingHost(null); }
-});
-
-test('AUDIT 29 C9: the Basket is not mashed - a press before a glint shows spends it', () => {
-  const mash = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  for (let i = 0; i < 400 && !mash.state.done; i++) mash.tick(0.05, { attack: true });
-  assert.equal(mash.state.done, true);
-  assert.equal(mash.report().finds, 0, 'every press early: nothing found');
-  const skilled = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  for (let i = 0; i < 400 && !skilled.state.done; i++) skilled.tick(0.05, { attack: skilled.state.spot >= 0 });
-  assert.equal(skilled.report().finds, 3, 'a press while each shows: all three');
 });
 
 test('AUDIT 29 C11: a rock\'s foot inside its neighbour stands no node there - a vein takes the stone-tile fallback, a boulder none', () => {

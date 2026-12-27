@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { WATER_DRAW_MASK_TABLE, NO_BED_DEPTH, SHEET_NO_BED } from './waterCorners.js';
 import { convertTile } from '../terrain/terrainSurface.js';
-import { tileDataAt, marchTile, sampleHeight } from '../terrain/terrainTiles.js'; // AUDIT WATER-NEXT F2: a neighbour's tiles, by its own law
+import { tileDataAt, marchTile, sampleHeight, WATER } from '../terrain/terrainTiles.js'; // AUDIT WATER-NEXT F2: a neighbour's tiles, by its own law
 import { PUDDLE_RECORDS } from '../puddleMask.js'; // BANK-FLUSH: a puddle's water ends where its art does
 
 /** The bed's depth at the heart of wide water, world units (a tile is 6.4; a man stands about 1.8). */
@@ -166,16 +166,16 @@ export const BED_HALO_TILES = Math.ceil(BED_RAMP / TILE_UNITS) + 1;
  * the water's own dark body in Full, the frame's clear colour in Simple). The bed now reads BED_HALO_TILES of each
  * neighbour's tiles past the edge, classified and marched by the neighbour's own law from the kernel's ghost samples
  * (terrainSampler.js ghostSampler: the neighbour's own kernel) - its index's beach jitter, its latitude, its corners -
- * so both pixels carve a seam vertex from the same tiles, and agree. A neighbour's STAMPED or PAINTED tiles (a town's
- * blocks, a road, a river) are not in its kernel: a bed there may still part at the seam (recorded,
- * bible/01-Overview/audits/Audit-WATER-NEXT.md). Near grids only (stride 1): a strided grid's skirt closes its seams.
+ * so both pixels carve a seam vertex from the same tiles, and agree; its painted lakes and rivers too (`paintsWater`).
+ * A town's or a road's stamped tiles are not in its kernel. Near grids only: a strided grid's skirt closes its seams.
  * @param {(x: number, z: number) => number} ghost the sample at a coordinate of this pixel's frame, past its edge too
  * @param {number} px @param {number} py the pixel
  * @param {Uint8Array|number[]} [table]
+ * @param {((px: number, py: number, x: number, y: number) => boolean) | null} [paintsWater] tamrielWaters.js paintsWaterAt
  * @returns {{tp: number, dim: number, bits: Uint8Array}} each tile's water corners in a band `tp` deep round the
  *   128-tile map (`dim` a row; the map's own tiles left 0 - they are the TileMap's)
  */
-export function bedHalo(ghost, px, py, table = WATER_DRAW_MASK_TABLE) {
+export function bedHalo(ghost, px, py, table = WATER_DRAW_MASK_TABLE, paintsWater = null) {
   const tp = BED_HALO_TILES,
     side = 128,
     dim = side + 2 * tp;
@@ -186,7 +186,11 @@ export function bedHalo(ghost, px, py, table = WATER_DRAW_MASK_TABLE) {
     const key = ((dx + 1) * 3 + (dz + 1)) * 1048576 + (x + 512) * 1024 + (z + 512);
     let v = memo.get(key);
     if (v === undefined) {
-      v = tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x - dx * side, z + dz * side, px + dx, py + dz);
+      const neighbourX = x - dx * side,
+        neighbourZ = z + dz * side;
+      v = paintsWater?.(px + dx, py + dz, neighbourX, neighbourZ)
+        ? WATER
+        : tileDataAt(sampleHeight(Math.fround(ghost(x, z))), neighbourX, neighbourZ, px + dx, py + dz);
       memo.set(key, v);
     }
     return v;

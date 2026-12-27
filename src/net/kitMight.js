@@ -10,6 +10,7 @@ import {
   POTENCY_CAP, SPELL_POWER_MOST,
 } from '../systems/powerBlows.js';
 import { validAffix, readLines, powerOf, powerIdsOf } from '../systems/loot/lootRarity.js';
+import { slayerShare } from '../systems/loot/lineWorth.js';
 import { sigilPercent, sigilRank } from '../systems/sigil/sigil.js';
 import { setIdOf, setPieceKind, setById, tierValues, SET_BODY_SLOTS } from '../systems/sigil/sigilSets.js';
 import { getEquipSlot, equipTableOf, getItemHands, ITEM_HANDS } from '../systems/equip.js';
@@ -187,7 +188,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   for (const w of [null, ...pack.filter(isWeapon)]) {
     const own = new Set(w ? idsOf(w) : []);
     const groups = new Map();
-    for (const a of w ? linesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + a.value);
+    for (const a of w ? linesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + slayerShare(a.param, a.value));
     const slayer = Math.max(0, ...groups.values());
     const mark = w && getItemHands(w) !== ITEM_HANDS.Both
       ? Math.max(0, ...pack.filter((x) => isWeapon(x) && x !== w).flatMap((x) => idsOf(x).map((id) => (powerOf(id)?.kind === 'broadside' ? blowOf(id, 'struck') : 0)))) : 0;

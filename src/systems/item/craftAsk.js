@@ -36,7 +36,7 @@ import {
 } from '../reforge.js';
 import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
-import { imprintRefusal } from '../loot/lootCodex.js';
+import { imprintRefusal, imprintGainRefusal } from '../loot/lootCodex.js';
 import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
@@ -54,11 +54,12 @@ export const craftServed = (piece) => actThroughHome() && (piece === undefined |
 /**
  * Craft `k` with arguments `a` asked of the realm for `entity`: on the yes, the pieces the home laid are laid on the
  * character's lists, a worn piece's wearer folded again, or the piece taken off (`unequip`, as the maker's enchant
- * does). Answers `{ ok, text, pc }`, `pc` the pieces as laid.
- * @param {any} entity @param {string} k @param {any} a @param {{ unequip?: boolean }} [o]
- * @returns {Promise<{ ok: boolean, text: string, pc: import('../../net/realm/craftBook.js').CraftPieces | null }>}
+ * does). `id` and `onLate` are doAct's. Answers `{ ok, text, pc }`, `pc` the pieces as laid, and the home's voucher `v`.
+ * @param {any} entity @param {string} k @param {any} a
+ * @param {{ unequip?: boolean, id?: string | null, onLate?: ((out: import('../realmActs.js').ActAnswer) => boolean) | null }} [o]
+ * @returns {Promise<{ ok: boolean, text: string, pc: import('../../net/realm/craftBook.js').CraftPieces | null, v?: string }>}
  */
-export async function askCraft(entity, k, a, { unequip = false } = {}) {
+export async function askCraft(entity, k, a, { unequip = false, id = null, onLate = null } = {}) {
   /** @type {import('../../net/realm/craftBook.js').CraftPieces | null} */
   let laid = null;
   const out = await doAct(entity, k, a, {
@@ -70,8 +71,10 @@ export async function askCraft(entity, k, a, { unequip = false } = {}) {
       else if (worn.length) notifyEquipChange(entity);
       return laid;
     },
+    id,
+    onLate,
   });
-  return { ok: out.ok, text: out.text, pc: laid };
+  return { ok: out.ok, text: out.text, pc: laid, ...(typeof out.v === 'string' ? { v: out.v } : {}) };
 }
 
 /**
@@ -196,6 +199,16 @@ export function craftPresses(deps) {
       ? {
           imprint: (/** @type {any} */ item, /** @type {string} */ id) =>
             named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),
+        }
+      : {}),
+    ...(deps.imprintGain
+      ? {
+          /** A Legendary destroyed for one imprint of its power: `recordId` the record it gave, read before it goes. */
+          imprintGain: (/** @type {any} */ item) => {
+            if (!named(item)) return deps.imprintGain(item);
+            const recordId = item?.legendary;
+            return pressedBy('imprintGain', item, {}, imprintGainRefusal(item), () => ({ recordId }));
+          },
         }
       : {}),
     salvage: (/** @type {any} */ item) =>

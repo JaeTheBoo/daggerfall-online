@@ -37,7 +37,8 @@ import { fakeDoc, one } from '../decorFakes.mjs';
 import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal, enduranceHealthOf } from '../../src/systems/statMods.js';
+import { effectiveAttribute } from '../../src/systems/attributeSoftcap.js';
 import { playerEntity, hurtPlayer } from '../../src/characters/playerEntity.js';
 import { computeEntityMods, weaponBlowMods } from '../../src/systems/entityMods.js';
 import { setStruck } from '../../src/systems/sigil/sigilSetPowers.js';
@@ -134,13 +135,13 @@ test('AUDIT UICALM-FIRM1 L1 H1: a key star\'s raw points and a small star\'s sha
   createCharacter(p, career, -1, { rolls: () => 0.5 });
   p.level = 30; p.activeEffects = []; p.rawMaxHealth = 600; p.health = p.maxHealth;   // FIRM2: the stars sum under the cap now - a Health big enough for the share to pass it
   setRenownLayer(p, 50);
-  const s0 = liveStat(p, 'strength'), h0 = p.maxHealth;
+  const s0 = liveStatTotal(p, 'strength'), h0 = p.maxHealth;
   setFirmamentOnline(true); setFirmamentTree(t); computeEntityMods(p); firmamentLayer(p);
-  assert.equal(liveStat(p, 'strength') - s0, statDef('strength').max, 'Strength +15');
-  assert.equal(p.maxHealth - h0, statDef('hp').max, 'Health +75');
+  assert.equal(liveStatTotal(p, 'strength') - s0, statDef('strength').max, 'Strength +15');
+  assert.equal(p.maxHealth - h0 - enduranceHealthOf(p), statDef('hp').max, 'Health +75, beside what the stars\' Endurance adds');
 });
 
-test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the sky\'s own +15 and no further', () => {
+test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the sky\'s own +15, and past 100 they count on Strength\'s curve', () => {
   const t = walk('wr.start', 'wr.c7.2', named('Warlord'), named('Headsman'), named("Giant's Heart"), named("Troll's Blood"), named('Shield Wall'), named("The Lady's Favor"), named('Reaver'));
   const p = structuredClone(FRESH);
   createCharacter(p, career, -1, { rolls: () => 0.5 });
@@ -148,7 +149,8 @@ test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the
   setRenownLayer(p, 50);
   assert.equal(liveStat(p, 'strength'), 100, 'Ascend\'s points alone stop at 100');
   setFirmamentOnline(true); setFirmamentTree(t); computeEntityMods(p); firmamentLayer(p);
-  assert.equal(liveStat(p, 'strength'), 100 + statDef('strength').max, 'the sky takes it to 115, its own cap');
+  assert.equal(liveStatTotal(p, 'strength'), 100 + statDef('strength').max, 'the sky takes the total to 115, its own cap');
+  assert.equal(liveStat(p, 'strength'), effectiveAttribute('strength', 100 + statDef('strength').max), 'and 115 counts as Strength\'s curve says');
 });
 
 test('AUDIT UICALM-FIRM1 L1 M1: a mastered skill\'s share is held by the same budget - Stealth 200 (read 140) gains +15, not +53', () => {
@@ -512,7 +514,7 @@ test('AUDIT UICALM-FIRM1 L5 H4: THE TREE\'S HAND ON A HARVEST\'S YIELD - the qua
   assert.equal(scaleQty(1, -30, 0.99), 1, 'never under 1 where it was at least 1');
 });
 
-test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the brew and the disenchant by their lines', async () => {
+test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the mix and the disenchant by their lines', async () => {
   const s = await stand();
   const p = await s.seated('Mac', { renown: 50 });
   s.setXp(p, 'smithing', xpForRank(10));
@@ -532,9 +534,9 @@ test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its 
   const after = await plainSmelt(p);
   assert.equal(after.body.xp, scaleXp(before.body.xp, xpPct(treeStats(best), 'smithing')));
   assert.ok(after.body.xp > before.body.xp);
-  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js');
+  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js'), mix = read('server-account/src/mixing.js');
   assert.match(prof, /\n {4}xpPct\(await firmStatsOf\(db, player, env, character\), craft\)\);   \/\/ FIRM1: the Firmament's hand on the craft's XP/);
-  assert.match(alch, /const xp = scaleXp\(brewXp\(potion, rank\), xpPct\(await firmStatsOf\(db, player, env, character\), trackOf\('alchemy'\)\)\);/);   // PIN MOVED (FIRST-BUDGET): the brew's law takes no first - brewFirstXp beside it, never scaled
+  assert.match(mix, /const firm = xpPct\(await firmStatsOf\(db, player, env, character\), ALCHEMY\);\n {2}const xp = scaleXp\(mixXp\(\{ effects: record\.e\.length, templates, rank \}\) \* cameOut, firm\);/);   // the mix's XP scaled, its discoveries never
   assert.match(alch, /const xp = scaleXp\(disenchantXp\(r, rank, base, p\.bought_with == null\), xpPct\(await firmStatsOf\(db, player, env, character\), 'enchanting'\)\);/);   // PIN MOVED (CLOTH-GEMS): the piece's own origin read
 });
 
@@ -693,16 +695,15 @@ test('AUDIT UICALM-FIRM1 L5 H2/H3: the hosts - every strike and spell at a playe
   assert.match(w, /firmBook\?\.read\(\)\.catch\(\(\) => \{\}\);   \/\/ FIRM1: a Renown level is a Star/);
 });
 
-test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s Basket glints longer by the steadier hand', () => {
-  const plain = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s steady hand holds a wider window by the steadier hand', () => {
+  const plain = createHerbAct({ kind: 'steady' });
   setFirmamentOnline(true);
   setFirmamentTree(walk('rt.start', named('Gentle Hands')));
   const mult = firmActMult('herbalism');
   assert.ok(mult > 1);
-  const steady = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  const g = (a) => a.state?.glint ?? a.glint;
-  assert.ok(Number.isFinite(g(plain)), 'the act says its glint');
-  assert.ok(Math.abs(g(steady) - g(plain) * mult) < 1e-9);
+  const steady = createHerbAct({ kind: 'steady' });
+  assert.ok(Number.isFinite(plain.state.window) && plain.state.window > 0, 'the act says its window');
+  assert.ok(Math.abs(steady.state.window - plain.state.window * mult) < 1e-9);
 });
 
 // ─── LANE 4 and LANE 5: the saddle panel, the calm HUD ──────────────
@@ -818,7 +819,7 @@ test('AUDIT UICALM-FIRM1 L4 H1, M4, M5, L1-L4 (text pins - the window wants a ca
   assert.deepEqual([...w.matchAll(/font-size: (\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 12), []);
 });
 
-test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the walk want a screen; each was proven by a probe): the stage ends at the measured foot, the book stands where it is tall enough, a double click is one door, a class\'s way by its key, the walk\'s bar and sheet keep the screen, a waiting way on reads, the map\'s plates re-laid as they grow, the Grimoire\'s phone rail on its page, the keyboard back on its door', () => {
+test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the walk want a screen; each was proven by a probe): the stage ends at the measured foot, the book stands where it is tall enough, a double click is one door, a class\'s way by its key, the walk\'s bar and sheet keep the screen, a waiting way on reads, the Grimoire\'s phone rail on its page, the keyboard back on its door', () => {
   const menu = read('src/ui/enhanced/enhancedMenu.js');
   const calm = read('src/ui/uiCalmStyle.js');
   const grim = read('src/ui/grimoireDress.js');
@@ -840,8 +841,6 @@ test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the w
   // M5: a waiting way on in an ink of its own, both dresses
   assert.match(calm, /\$\{P\} \.wizard \.act\.primary\[disabled\] \{ opacity: 1; color: #bdb4a0; \}/);
   assert.match(grim, /\$\{G\} \.wizard :is\(\.actionbar, \.choose \.acts, \.skillpane \.acts\) \.act\.primary:disabled \{ opacity: 0\.85 !important; \}/);
-  // M6: every plate watched, so a late face re-lays them
-  assert.match(gen, /ro\.observe\(box\);\n\s+for \(const q of plates\) ro\.observe\(q\.tag\);/);
   // M7: a phone's sheet bounds its confirm card - its words scroll, its presses stand
   assert.match(calm, /\.wizard \.stagebody > \.detail\.wizsheet:has\(> \.dcard\.confirm\) \{ display: flex; flex-direction: column; overflow: hidden; \}/);
   assert.match(calm, /\.wizard \.stagebody > \.detail\.wizsheet > \.dcard\.confirm \{ flex: 1 1 auto; min-height: 0; max-height: none; \}/);
@@ -855,7 +854,6 @@ test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the w
   assert.match(gen, /`\$\{Math\.trunc\(career\.hitPointsPerLevel \/ 2\)\}-\$\{career\.hitPointsPerLevel\} a level, more with Endurance`/);
   // L3: the floor's 11px words
   assert.match(calm, /\.opt-tools \.act, \.wizard \.poolk \{ font-size: 12px; \}/);
-  assert.match(calm, /\.wizard \.maplabel \{ font-size: 12px; padding: 2px 5px; \}/);
   // L4: a phone's rail head takes a row of its own
   assert.match(calm, /\.shell:not\(\.wizard\) \.rail \.railgroup \{ flex: 0 0 100%; margin: 8px 12px 0; \}/);
   // N1: Settings and Overhauls keep the level they were opened from

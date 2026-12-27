@@ -1,0 +1,135 @@
+[
+  {
+    "name": "ALCHEMY-ITEMS-apparatus-price",
+    "file": "src/net/mixTables.js",
+    "old": "tool(702, 'mortar', 'master', 1.2, 'Master Mortar and Pestle', 2400, 3),",
+    "new": "tool(702, 'mortar', 'master', 1.2, 'Master Mortar and Pestle', 2000, 3),",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-apparatus-weight",
+    "file": "src/net/mixTables.js",
+    "old": "tool(712, 'calcinator', 'apprentice', 0.5, 'Apprentice Calcinator', 10, 25),",
+    "new": "tool(712, 'calcinator', 'apprentice', 0.5, 'Apprentice Calcinator', 10, 5),",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-mortar-named-the-masons",
+    "file": "src/net/mixTables.js",
+    "old": "tool(700, 'mortar', 'apprentice', 0.5, 'Apprentice Mortar and Pestle', 100, 5),",
+    "new": "tool(700, 'mortar', 'apprentice', 0.5, 'Apprentice Mortar', 100, 5),",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-tool-stacks",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "    stackable: ingredient,",
+    "new": "    stackable: true,",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-kind-on-another-picture",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "  retort: pictureAt(253, 41),",
+    "new": "  retort: pictureAt(208, 2),",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-tier-price",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "export const ALCHEMY_TIER_PRICE = Object.freeze([4, 16, 40, 200, 400]);",
+    "new": "export const ALCHEMY_TIER_PRICE = Object.freeze([4, 16, 40, 200, 375]);",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-tier-read-off-by-one",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "      basePrice: ALCHEMY_TIER_PRICE[g.tier - 1],",
+    "new": "      basePrice: ALCHEMY_TIER_PRICE[g.tier] ?? 400,",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-tier-weight",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "      baseWeight: ALCHEMY_TIER_WEIGHT[g.tier - 1],",
+    "new": "      baseWeight: 0.25,",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-ingredient-flag-off",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "      ingredient: true,",
+    "new": "      ingredient: false,",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-picture-on-another-archive",
+    "file": "src/systems/professions/alchemyTemplates.js",
+    "old": "export const alchemyIngredientIcon = (template) => pictureAt(template, 0);",
+    "new": "export const alchemyIngredientIcon = (template) => pictureAt(254, 0);",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-inventory-fixed-range",
+    "file": "src/ui/native/nativeInventory.js",
+    "old": "export const isIngredientTemplate = (i) => templateByIndex(i)?.isIngredient === true;",
+    "new": "export const isIngredientTemplate = (i) => i >= 0 && i <= 77;",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-resin-key-dropped",
+    "file": "src/net/mixLaw.js",
+    "old": "const GAME_KEYS = new Map([...HIDES, ...ORES, STALHRIM, RESIN].map((m) => [m.templateIndex, m.key]));",
+    "new": "const GAME_KEYS = new Map([...HIDES, ...ORES, STALHRIM].map((m) => [m.templateIndex, m.key]));",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-art-no-stand-in",
+    "file": "src/systems/professions/alchemyArt.js",
+    "old": "fileName: picture.file, standIn: true,",
+    "new": "fileName: picture.file, standIn: false,",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-boot-never-installs",
+    "file": "src/systems/worldTick.js",
+    "old": "installAlchemyArt();   // Alchemy's found pictures, the same wire - their rows register with the professions' templates\n",
+    "new": "",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-credit-picture-left-out",
+    "file": "src/ui/credits.js",
+    "old": "  return doc.Pictures.map((p) => {",
+    "new": "  return doc.Pictures.slice(1).map((p) => {",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-credit-deed-dropped",
+    "file": "src/ui/credits.js",
+    "old": "? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })",
+    "new": "? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed: '' })",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-credit-changes-unsaid",
+    "file": "src/ui/credits.js",
+    "old": "        changes: listOf(p.edits.map((e) => PICTURE_EDITS[e]?.() ?? e)),",
+    "new": "        changes: listOf(p.edits.slice(0, 1).map((e) => PICTURE_EDITS[e]?.() ?? e)),",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-credit-group-not-drawn",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  group(t('menu.credits.pictures', 'Pictures'), pictureCredits());   // the found pictures, each author by name\n",
+    "new": "",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  },
+  {
+    "name": "ALCHEMY-ITEMS-listing-drifts",
+    "file": "src/systems/professions/alchemyPictures.json",
+    "old": "    \"lavender.png\",\n",
+    "new": "",
+    "tests": ["test/systems/alchemyitems.test.js"]
+  }
+]

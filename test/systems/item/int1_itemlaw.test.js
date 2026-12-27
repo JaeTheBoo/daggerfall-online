@@ -296,7 +296,7 @@ test('AUDIT WAGON-PRICE Y4: a marked wagon counts to the wealth measure at its o
   const cart = mint('cart');
   assert.equal(worthCeiling(cart), worthCeiling({ ...cart, wagonKind: 'nonsense' }), 'a kind the law does not know: DFU\'s cart');
   assert.equal(itemWorth(cart), cart.value, 'the Small Cart as it was');
-  assert.equal(WEALTH_VERSION, 2, 'the measure moved: every stored record measured again, no gain charged');
+  assert.equal(WEALTH_VERSION, 3, 'the measure moved: every stored record measured again, no gain charged');
 });
 
 // HACKED-GOLD PRICE-CAP (bible/01-Overview/bugs/Field-Bugs-2026-10-12f.md; the session: "I dont wanna mess with honest

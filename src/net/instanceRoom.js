@@ -109,16 +109,26 @@ export const INSTANCE_KIN_KEEP_MS = 15_000;
  *  own instance door, scenes/instanceDoor.js refused). */
 export const INSTANCE_DOOR_WORD = 'private instance';
 
+/** A rerolled dungeon's day: the UTC day its layout was drawn for (world/dungeon/dungeonDayRoll.js), six digits at most. */
+const DAY_TAG_LIMIT = 1_000_000;
 /** A dungeon's public room at any layout: its map id, then its size's tag and its curated block's (net/wire.js
- *  dungeonRoomTag). The untagged room is the dungeon whole. */
-const DUNGEON_BASE_SOURCE = 'dungeon:m[1-9]\\d{0,9}(?:\\.[ms])?(?:\\.c[1-9]\\d{0,2})?';
+ *  dungeonRoomTag), then its day's (dungeonDayTag). The untagged room is the dungeon whole. A day is no layout tag: a
+ *  rerolled dungeon with no size or curated tag is laid whole. ONE home: net/wire.js composes WORLD_ROOM from it. */
+export const DUNGEON_BASE_SOURCE = 'dungeon:m[1-9]\\d{0,9}(?:\\.[ms])?(?:\\.c[1-9]\\d{0,2})?(?:\\.d[1-9]\\d{0,5})?';
+/**
+ * The tag a rerolled dungeon's room carries for the day its layout was drawn for, or '' for none.
+ * @param {unknown} day the UTC day (dungeonDayRoll.js rolledDayOf), or null for a layout laid on the map id
+ * @returns {string}
+ */
+export const dungeonDayTag = (day) =>
+  Number.isSafeInteger(day) && Number(day) > 0 && Number(day) < DAY_TAG_LIMIT ? `.d${day}` : '';
 /** The public rooms an instance may stand beside: a dungeon at any layout and a building - the two world rooms of a place. */
 const PUBLIC_ROOM = new RegExp(`^(?:${DUNGEON_BASE_SOURCE}|interior:m[1-9]\\d{0,9}\\.[1-9]\\d{0,7})$`);
 const INSTANCE_ROOM = new RegExp(
   `^(${DUNGEON_BASE_SOURCE}|interior:m[1-9]\\d{0,9}\\.[1-9]\\d{0,7})\\.i([0-9a-f]{${INSTANCE_OWNER_HEX}})\\.([0-9a-f]{${INSTANCE_EPOCH_HEX}})$`,
 );
-/** A dungeon's public room: its whole room (map id alone) and the layout tags after it. */
-const DUNGEON_BASE = /^(dungeon:m[1-9]\d{0,9})((?:\.[ms])?(?:\.c[1-9]\d{0,2})?)$/;
+/** A dungeon's public room: its whole room (map id alone), the layout tags after it, and its day's digits. */
+const DUNGEON_BASE = /^(dungeon:m[1-9]\d{0,9})((?:\.[ms])?(?:\.c[1-9]\d{0,2})?)(?:\.d([1-9]\d{0,5}))?$/;
 const OWNER_RE = new RegExp(`^[0-9a-f]{${INSTANCE_OWNER_HEX}}$`);
 const EPOCH_RE = new RegExp(`^[0-9a-f]{${INSTANCE_EPOCH_HEX}}$`);
 /** An account's or a character's id, as the private rooms read one (net/privateInterior.js). */
@@ -190,6 +200,17 @@ export function instanceOf(key) {
 }
 /** Is this key an instance's room? */
 export const isInstanceRoom = (key) => instanceOf(key) != null;
+/**
+ * The day a rerolled dungeon's room names, an instance's too: the UTC day its layout was drawn for, or null for a room
+ * that names none.
+ * @param {unknown} key a room's key
+ * @returns {?number}
+ */
+export function dungeonRoomDayOf(key) {
+  const base = instanceOf(key)?.base ?? key;
+  const match = typeof base === 'string' ? DUNGEON_BASE.exec(base) : null;
+  return match?.[3] ? Number(match[3]) : null;
+}
 /** A party pose's word for the instance a member stands in (`ins`: its owner and epoch, 25 characters), or null. */
 export function instanceWord(instance) {
   const owner = instance?.owner,

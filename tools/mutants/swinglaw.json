@@ -162,7 +162,7 @@
   {
     "name": "SWING-LAW-the-reader-never-installed",
     "file": "src/combat/swingLaw.js",
-    "old": "export function installSwingLaw() {\n  registerSwingReader(readSwing);\n}",
+    "old": "export function installSwingLaw() {\n  registerSwingReader(readSwing);\n  registerSwingPaceMod(SWING_SPEED_PACE, speedPace);\n}",
     "new": "export function installSwingLaw() {}",
     "tests": [
       "test/systems/swinglaw.test.js"

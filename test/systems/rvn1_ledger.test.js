@@ -158,7 +158,7 @@ test('RVN1 my blow, from the REAL formulas\' tail: its final damage by its weapo
   assert.equal(s._feud.silver, d1, 'the silver blade\'s, not the steel\'s');
   assert.equal(s._feud.dmg.blade, d1 + d2);
   const b = orc();
-  land(p, b, { weapon: createWeapon(W.Dagger, 1, () => 0.5), backstabChance: 100 });
+  land(p, b, { weapon: createWeapon(W.Dagger, 1, () => 0.5), backstabSkill: 100 });
   assert.equal(b._feud.backstab, true, 'a backstab');
   const plain = orc({ plain: true });
   land(p, plain, { weapon: silver });

@@ -1,0 +1,437 @@
+[
+  {
+    "name": "FT-every-grade-alike",
+    "file": "src/characters/farFoeStats.js",
+    "old": "(Math.min(grade, FAR_GRADE_MAX) / FAR_GRADE_MAX) * farShareAt(level)",
+    "new": "farShareAt(level)",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-whole-at-any-level",
+    "file": "src/characters/farFoeStats.js",
+    "old": "(Math.min(grade, FAR_GRADE_MAX) / FAR_GRADE_MAX) * farShareAt(level)",
+    "new": "Math.min(grade, FAR_GRADE_MAX) / FAR_GRADE_MAX",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-mark-and-the-row-both",
+    "file": "src/characters/farFoeStats.js",
+    "old": "Math.max(1, here.health / marks.health)",
+    "new": "here.health",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-mark-and-the-rows-blows-both",
+    "file": "src/characters/farFoeStats.js",
+    "old": "Math.max(1, here.blows / marks.blows)",
+    "new": "here.blows",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-mark-made-weaker",
+    "file": "src/characters/farFoeStats.js",
+    "old": "Math.max(1, here.health / marks.health)",
+    "new": "here.health / marks.health",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-champion-falls-as-a-plain-one",
+    "file": "src/characters/farFoeStats.js",
+    "old": "(isEliteFoe(entity) || isChampionFoe(entity) ? MARKED_HITS : 1)",
+    "new": "(isEliteFoe(entity) ? MARKED_HITS : 1)",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-an-elite-falls-as-a-plain-one",
+    "file": "src/characters/farFoeStats.js",
+    "old": "(isEliteFoe(entity) || isChampionFoe(entity) ? MARKED_HITS : 1)",
+    "new": "(isChampionFoe(entity) ? MARKED_HITS : 1)",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-stands-hurt",
+    "file": "src/characters/farFoeStats.js",
+    "old": "  entity.health = entity.maxHealth;\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-poise-reads-the-raise",
+    "file": "src/characters/farFoeStats.js",
+    "old": "  entity.healthMult = (entity.healthMult ?? 1) * health;\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-its-spells-grow",
+    "file": "src/characters/farFoeStats.js",
+    "old": "  entity.farBlows = blows;\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-teaches-more",
+    "file": "src/characters/farFoeStats.js",
+    "old": "  notePlayerScale(entity, { health, blows });\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-one-hit-kills",
+    "file": "src/characters/farFoeStats.js",
+    "old": "return Math.min(damage, Math.max(1, Math.ceil(entity.maxHealth * share)));",
+    "new": "return damage;",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/server/gameserver_farstats.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-light-hit-grows",
+    "file": "src/characters/farFoeStats.js",
+    "old": "return Math.min(damage, Math.max(1, Math.ceil(entity.maxHealth * share)));",
+    "new": "return Math.max(1, Math.ceil(entity.maxHealth * share));",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-bow-counts-once",
+    "file": "src/characters/farFoeStats.js",
+    "old": "kind === 'arrow' || (kind === 'melee'",
+    "new": "(kind === 'melee'",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-two-hander-counts-once",
+    "file": "src/characters/farFoeStats.js",
+    "old": "kind === 'arrow' || (kind === 'melee' && swungTwoHanded(weapon))",
+    "new": "kind === 'arrow'",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-spell-counts-as-its-weapon",
+    "file": "src/characters/farFoeStats.js",
+    "old": "(kind === 'melee' && swungTwoHanded(weapon))",
+    "new": "swungTwoHanded(weapon)",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-whole-kill-is-held",
+    "file": "src/characters/farFoeStats.js",
+    "old": "|| whole || !blow",
+    "new": "|| !blow",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-fall-is-held",
+    "file": "src/characters/farFoeStats.js",
+    "old": "|| whole || !blow",
+    "new": "|| whole",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-limit-at-any-level",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "  if (Math.max(effectiveLevel(player), foe.stoodLevel ?? 0) < BLOW_LIMIT_FROM_LEVEL) return damage;\n",
+    "new": "",
+    "tests": [
+      "test/combat/foeblowlimit.test.js",
+      "test/server/gameserver_farstats.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-limit-by-the-mentors-own-level",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "Math.max(effectiveLevel(player), foe",
+    "new": "Math.max(player.level, foe",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-limit-everywhere",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "foe?.blowsLimited !== true || ",
+    "new": "",
+    "tests": [
+      "test/combat/foeblowlimit.test.js",
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-two-harms-two-hits",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "Math.max(0, most - taken)",
+    "new": "most",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-limit-past-the-share",
+    "file": "src/combat/foeBlowLimit.js",
+    "old": "Math.floor(player.maxHealth * BLOW_LIMIT_SHARE)",
+    "new": "Math.ceil(player.maxHealth * BLOW_LIMIT_SHARE)",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-buildings-foe-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "  location.building !== true &&\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-made-levels-foe-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "  madeLevelOf(location) === null &&\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-the-arenas-foe-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": " &&\n  !isArenaFloor(location);",
+    "new": ";",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-no-foe-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "  limitBlowsOf(entity, roomLevel);\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-an-ally-made-tougher",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "record.level != null || record.allied || record.ally",
+    "new": "record.level != null",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-named-level-made-tougher",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "record.level != null || record.allied || record.ally",
+    "new": "record.allied || record.ally",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-spells-read-the-raise",
+    "file": "src/combat/foeHeavyHarm.js",
+    "old": "foe.damageScale / (foe.farBlows ?? 1)",
+    "new": "foe.damageScale",
+    "tests": [
+      "test/characters/farfoestats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-spell-unheld",
+    "file": "src/systems/effects.js",
+    "old": "limitedBlow(caster, target, damage, taken) : damage;",
+    "new": "damage : damage;",
+    "tests": [
+      "test/combat/foeblowlimit.test.js",
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-players-spell-held",
+    "file": "src/systems/effects.js",
+    "old": "target?.isPlayer && !caster?.isPlayer ? limitedBlow",
+    "new": "!caster?.isPlayer ? limitedBlow",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-round-unheld",
+    "file": "src/systems/effects.js",
+    "old": "const n = foeSpellLimited(a.caster, target, casterDamageScaled(",
+    "new": "const n = ((_caster, _target, taken) => taken)(a.caster, target, casterDamageScaled(",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-each-harm-a-hit",
+    "file": "src/systems/effects.js",
+    "old": "schoolOf(e)), out.damage);",
+    "new": "schoolOf(e)));",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-drain-unheld",
+    "file": "src/systems/effects.js",
+    "old": "foeSpellLimited(caster.entity, target, magnitude(e), out.damage)",
+    "new": "magnitude(e)",
+    "tests": [
+      "test/combat/foeblowlimit.test.js"
+    ]
+  },
+  {
+    "name": "FT-server-stands-them-as-anywhere",
+    "file": "game-server/src/foes.js",
+    "old": "    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-server-lands-the-whole-hit",
+    "file": "game-server/src/foes.js",
+    "old": "hitTaken(f.entity, struck, { ...how, blow: !!seat || how.kind !== 'melee' })",
+    "new": "struck",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-server-holds-a-fall",
+    "file": "game-server/src/foes.js",
+    "old": "blow: !!seat || how.kind !== 'melee'",
+    "new": "blow: true",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-server-harms-with-the-whole-blow",
+    "file": "game-server/src/seatVitals.js",
+    "old": "limitedBlow(f?.entity, { level: seatLevelOf(seat), maxHealth: L.max }, scaled)",
+    "new": "scaled",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-log-says-no-fewest-hits",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  addStep(steps, 'fewestHits', limited - struck);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-log-says-no-limit",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  addStep(blow.steps, 'blowLimit', raw - scaled);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-log-foe-says-no-hits",
+    "file": "game-server/src/balanceLog.js",
+    "old": "    ...(entity.fewestHits > 1 ? { fewestHits: rounded(entity.fewestHits) } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_farstats.test.js"
+    ]
+  },
+  {
+    "name": "FT-page-blow-unheld",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "limitedBlow(f.entity, playerEntity, served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)))",
+    "new": "(served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)))",
+    "tests": [
+      "test/scenes/gsserved_blow.test.js"
+    ]
+  },
+  {
+    "name": "FT-page-arrow-unheld",
+    "file": "src/scenes/foeShaft.js",
+    "old": "limitedBlow(shooter?.entity, playerEntity, served ? rolled : _weighHit(shooter, rolled))",
+    "new": "(served ? rolled : _weighHit(shooter, rolled))",
+    "tests": [
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-page-hit-unheld",
+    "file": "src/scenes/foeTraitsHost.js",
+    "old": "hitTaken(entity, resisted, { kind, weapon, whole })",
+    "new": "resisted",
+    "tests": [
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-page-whole-kill-held",
+    "file": "src/scenes/foeTraitsHost.js",
+    "old": "{ kind, weapon, whole }",
+    "new": "{ kind, weapon }",
+    "tests": [
+      "test/scenes/farfoes_page.test.js"
+    ]
+  },
+  {
+    "name": "FT-a-halls-hits-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "  !location.wildHall &&\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  }
+]

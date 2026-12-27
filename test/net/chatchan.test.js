@@ -20,7 +20,7 @@ import {
   regionJoinedText, CHAN_OLD_RELAY_TEXT, partyNoteTab,
 } from '../../src/net/chat.js';
 import { parseChatLine, CHANNEL_COMMANDS, HOST_COMMANDS, HELP_LINES, unknownCommandText, emptyCommandText, hostMisuseText } from '../../src/net/chatCommands.js';
-import { rosterRows, rosterTitle, partyRosterSource, localRosterSource } from '../../src/net/roster.js';
+import { rosterRows, partyRosterSource, localRosterSource } from '../../src/net/roster.js';
 import { OnlineSession } from '../../src/net/online.js';
 import { NAME_RANGE } from '../../src/net/remotePlayers.js';
 import { REGION_NAMES } from '../../src/formats/mapsFile.js';
@@ -46,7 +46,7 @@ test('CHAT-CHAN wire: one channel per politic region, whitelisted by enumeration
   for (const bad of ['chat:region.71', 'chat:region.-1', 'chat:region.01', 'chat:region.x', 'chat:party.q123']) assert.equal(isChatRoom(bad), false, `${bad}: a list, not a prefix (AUDIT CHAT A1)`);
   assert.ok(isSocialRoom(SOCIAL_ROOM) && !isSocialRoom(chatRegionRoom(4)), 'a region\'s channel is no hub: it keeps no seats');
 
-  assert.deepEqual(CHAT_LINE_CHANNELS, ['party', 'guild', 'staff']);   // STAFF-PANEL5-FREEZE: and a staff chat thread's nudge   // GUILD1c: and a guild's line (test/net/guild1c.test.js)
+  assert.deepEqual(CHAT_LINE_CHANNELS, ['party', 'guild', 'staff', 'pm']);   // STAFF-PANEL5-FREEZE: and a staff chat thread's nudge   // GUILD1c: and a guild's line (test/net/guild1c.test.js)
   const hello = { hasHello: true };
   assert.deepEqual(parseClient(JSON.stringify({ t: 'chat', text: 'hi all' }), hello), { t: 'chat', text: 'hi all' }, 'a line naming no channel: the old shape, no key');
   assert.deepEqual(parseClient(JSON.stringify({ t: 'chat', text: ' hi party ', ch: 'party' }), hello), { t: 'chat', text: 'hi party', ch: 'party' });
@@ -248,7 +248,7 @@ test('CHAT-CHAN log: a line the game says goes on EVERY tab as ONE line - peeked
   assert.equal(n.system, true, 'the game\'s, whatever the caller said');
   assert.equal(n.tab, null, 'said on no one tab');
   for (const tab of log.tabs) assert.equal(tab.messages.at(-1), n, `the same line object on ${tab.id}`);
-  assert.deepEqual(log.tabs.map((t) => t.unread), [1, 0, 0, 0, 0, 0, 0, 0], 'unread where the player reads - the active tab');   // GUILD1c: five tabs; CHAT-LANG: six; CHAT-TRADE: eight
+  assert.deepEqual(log.tabs.map((t) => t.unread), [1, 0, 0, 0, 0, 0, 0, 0, 0], 'unread where the player reads - the active tab');   // GUILD1c: five tabs; CHAT-LANG: six; CHAT-TRADE: eight
   assert.equal(log.unreadTotal(), 1, 'the Chat button counts the line that arrived, not the line times the tabs');
   assert.equal(log.peek().length, 1, 'the peek draws it once');
   assert.equal(log.pushAll({ text: '' }), null, 'nothing to say: nothing kept');
@@ -290,7 +290,7 @@ test('CHAT-W log: the peek is the open tab\'s and the party\'s - a World line ne
 
 test('CHAT-P log: the Party tab starts off the bar, is put on and taken off by the host, cannot be selected while off, counts no unread while off, and taking it off the front hands the front to the first tab on the bar - read at once when the chat is open (mutants: the Party tab shown from the start; select into a hidden tab; the front left on a hidden tab; the hidden count on the badge)', () => {
   const log = new ChatLog({ now: () => 1 });
-  assert.deepEqual(log.tabs.map((t) => [t.id, t.shown]), [['world', true], ['region', true], ['lang', false], ['trade', false], ['lfg', false], ['party', false], ['guild', false], ['local', true]]);   // CHAT-TRADE: the Trade and LFG tabs until joined; GUILD1c: the Guild tab starts off the bar too; CHAT-LANG: the Language tab until one is chosen
+  assert.deepEqual(log.tabs.map((t) => [t.id, t.shown]), [['world', true], ['region', true], ['lang', false], ['trade', false], ['lfg', false], ['party', false], ['guild', false], ['local', true], ['pm', false]]);   // CHAT-TRADE: the Trade and LFG tabs until joined; GUILD1c: the Guild tab starts off the bar too; CHAT-LANG: the Language tab until one is chosen
   assert.equal(log.select('party'), false, 'off the bar: not to the front');
   log.push('party', { id: 'b', name: 'B', text: 'early' });
   assert.equal(log.unreadTotal(), 0, 'a count on a tab nobody can see is on no badge');
@@ -335,7 +335,7 @@ test('CHAT-CHAN log: setRoom moves a tab\'s channel and names its PLACE, keeping
   assert.equal(log.setRoom('region', 'chat:region.17', 'Wayrest'), false);
   assert.equal(log.version, v2);
   assert.equal(log.setRoom('nowhere', 'x', 'y'), false);
-  assert.deepEqual(log.tabs.map((t) => t.link), [true, true, true, true, true, false, false, false], 'the World, Region, Language, Trade and LFG tabs ride rooms of their own');   // CHAT-TRADE: the Trade and LFG tabs too; GUILD1c: the Guild tab rides the hub's
+  assert.deepEqual(log.tabs.map((t) => t.link), [true, true, true, true, true, false, false, false, false], 'the World, Region, Language, Trade and LFG tabs ride rooms of their own');   // CHAT-TRADE: the Trade and LFG tabs too; GUILD1c: the Guild tab rides the hub's
   assert.equal(regionJoinedText('Wayrest'), 'Region channel: Wayrest.');
 });
 
@@ -376,13 +376,14 @@ test('CHAT-CHAN commands: a slash is a channel\'s command, the list, a host comm
   assert.deepEqual(parseChatLine('  :)'), { kind: 'say', text: '  :)' }, 'a plain line as typed');
   assert.deepEqual(parseChatLine('//shrug'), { kind: 'say', text: '/shrug' }, 'a line that starts with a slash, said');
   for (const h of ['/help', '/?', '/HELP']) assert.deepEqual(parseChatLine(h), { kind: 'help' });
-  const expect = { world: ['world', 'g'], region: ['region', 'r'], party: ['party', 'p'], local: ['local', 'l', 'say', 's'] };
+  const expect = { world: ['world', 'w'], region: ['region', 'r'], party: ['party', 'p'], local: ['local', 'l', 'say', 's'] };
   for (const [tab, names] of Object.entries(expect)) for (const n of names) {
     assert.deepEqual(parseChatLine(`/${n} hi there`), { kind: 'channel', tab, text: 'hi there', wrap: null }, `/${n}`);
     assert.deepEqual(parseChatLine(`/${n.toUpperCase()} hi`), { kind: 'channel', tab, text: 'hi', wrap: null }, `/${n.toUpperCase()}`);
-    assert.deepEqual(parseChatLine(`/${n}`), { kind: 'empty', name: n });
+    assert.deepEqual(parseChatLine(`/${n}`), { kind: 'switch', tab }, `/${n} alone: the channel typed in from now`);
   }
   assert.deepEqual(parseChatLine('/ooc brb'), { kind: 'channel', tab: 'local', text: 'brb', wrap: 'ooc' });
+  assert.deepEqual(parseChatLine('/ooc'), { kind: 'empty', name: 'ooc' }, 'an aside is a line, never a channel to switch to');
   for (const h of HOST_COMMANDS) assert.deepEqual(parseChatLine(`/${h} x`), { kind: 'host', name: h }, `/${h}: the host's own`);
   assert.deepEqual(parseChatLine('/pary hi'), { kind: 'unknown', name: 'pary' });
   assert.deepEqual(parseChatLine('/'), { kind: 'unknown', name: '' });
@@ -413,7 +414,7 @@ test('CHAT-CHAN rosters: the Party tab lists my row and each mate online by the 
   const rows = rosterRows(src);
   assert.deepEqual(rows.rows.map((r) => [r.id, r.name, r.me]), [['peer-a', 'Ann', true], ['peer-b1', 'Bob', false], ['peer-d', 'Dee', false]], 'me, and the mates online - one row a mate');
   assert.equal(rows.label, 'Party');
-  assert.equal(rosterTitle(rows.total, rows.label), 'Party — 3');
+  assert.equal(rows.total, 3);
   assert.equal(src.peers.get('peer-b1').title, 'Vetted', 'the badge the hub knows');
   assert.deepEqual(rosterRows(partyRosterSource(null, hub, 'acct-a')).rows.map((r) => r.id), ['peer-a'], 'no party: a list of one');
 
@@ -454,28 +455,27 @@ const fakeWindow = () => ({ addEventListener() {}, removeEventListener() {} });
 const find = (n, cls, out = []) => { if (String(n.className).split(/\s+/).includes(cls)) out.push(n); for (const c of n.children) find(c, cls, out); return out; };
 const one = (n, cls) => find(n, cls)[0];
 
-test('CHAT-CHAN panel: each tab says who it reaches (and the region\'s name), the field says where a line goes, an aside is drawn as one, a peek line from another tab wears that tab\'s mark and a notice none, and /help\'s answer keeps the chat open to be read (mutants: the placeholder fixed; the aside class lost; every peek line marked; the "read" answer closing the chat; the unread count gone from the tab\'s spoken name)', () => {
-  let clock = 1000;
+test('CHAT-CHAN panel: the picker beside the field names the channel a line goes to, in its colour, with who it reaches (and the region\'s name) a hover away; the Global tab marks each line with its channel and a notice with none; an aside is drawn as one; and /help\'s answer keeps the chat open to be read (mutants: the picker left on World; the aside class lost; a notice marked)', () => {
+  const clock = 1000;
   const log = new ChatLog({ now: () => clock });
   const doc = fakeDocument();
   let answer = true;
   const panel = createChatPanel({ log, onSend: () => answer, action: () => null, doc, win: fakeWindow(), touch: false });
   const root = doc.body.children[0];
-  const tabs = find(root, 'dfchat-tab');
   panel.render({});
-  assert.deepEqual(tabs.map((b) => b.title), CHAT_TABS.map((t) => t.hint));
   const input = one(root, 'dfchat-input');
-  assert.equal(input.placeholder, 'Say something - World');
+  const talk = one(root, 'dfchat-talk');
+  assert.equal(input.placeholder, 'Say something', 'the picker names the channel, so the field need not');
+  assert.equal(talk.textContent, 'World');
+  assert.equal(talk.dataset.ch, 'world');
+  assert.equal(input.dataset.ch, 'world', 'the words typed wear the channel\'s colour');
   log.setRoom('region', 'chat:region.17', 'Wayrest');
   log.select('region');
   panel.render({});
-  assert.equal(tabs[1].title, `Wayrest - ${CHAT_TABS[1].hint}`);
-  assert.equal(input.placeholder, 'Say something - Wayrest', 'the place a moving channel is');
+  assert.equal(talk.textContent, 'Region');
+  assert.equal(talk.title, `Wayrest - ${CHAT_TABS[1].hint}`, 'the place a moving channel is');
+  assert.equal(input.dataset.ch, 'region');
   log.select('world');
-  assert.equal(tabs[5].style.display, 'none', 'CHAT-P: the Party tab is off the bar outside a party');   // CHAT-LANG: the Language tab stands before it; CHAT-TRADE: and the Trade and LFG tabs (PIN MOVED: 3 -> 5)
-  log.setShown('party', true);
-  panel.render({});
-  assert.equal(tabs[5].style.display, '', 'and on it inside one');
 
   log.push('world', { id: 'a', name: 'A', text: 'on the World' });
   log.push('party', { id: 'b', name: 'B', text: 'to the party' });
@@ -483,18 +483,14 @@ test('CHAT-CHAN panel: each tab says who it reaches (and the region\'s name), th
   log.pushAll({ text: 'The server is restarting.' });
   panel.render({});
   // the unread count is the tab's spoken name (the eye gets a dot - tools/chatChanProbe.mjs looks at it)
-  assert.deepEqual(tabs.map((b) => b.attrs['aria-label']), ['World, 2 unread', 'Region', 'Lang', 'Trade', 'LFG', 'Party, 1 unread', 'Guild', 'Local, 1 unread'], 'the World line and the game\'s notice (unread on the active tab), a line each on Party and Local');   // GUILD1c: the Guild tab, off the bar and counting nothing
-  assert.ok(tabs.every((b) => one(b, 'dfchat-badge').attrs['aria-hidden'] === 'true'), 'the dot says nothing a second time');
+  const tab = one(root, 'dfchat-tab');
+  assert.equal(tab.attrs['aria-label'], 'Global, 4 unread', 'Global shows every channel: the three lines and the game\'s notice');
+  assert.equal(one(tab, 'dfchat-badge').attrs['aria-hidden'], 'true', 'the dot says nothing a second time');
   const peek = one(root, 'dfchat-peek').children;
-  // CHAT-W: the open tab's line, the party's, the game's - the Local aside is Local's alone (it waits on its dot)
-  assert.deepEqual(peek.map((n) => one(n, 'dfchat-chan')?.textContent ?? null), [null, 'Party', null], 'the open tab\'s own line and the game\'s wear no mark');
-  assert.deepEqual(peek.map((n) => one(n, 'dfchat-chan')?.dataset.tab ?? null), [null, 'party', null]);
+  assert.deepEqual(peek.map((n) => one(n, 'dfchat-chan')?.textContent ?? null), ['World', 'Party', 'Local', null], 'each line wears its channel, the game\'s notice none');
+  assert.deepEqual(peek.map((n) => one(n, 'dfchat-chan')?.dataset.tab ?? null), ['world', 'party', 'local', null]);
   assert.ok(!String(peek[1].className).split(/\s+/).includes('ooc'));
-  log.select('local');
-  panel.render({});
-  const aside = one(root, 'dfchat-peek').children[1];   // on Local: the party's line, the aside, the game's notice
-  assert.ok(String(aside.className).split(/\s+/).includes('ooc'), 'the aside drawn as one');
-  log.select('world');
+  assert.ok(String(peek[2].className).split(/\s+/).includes('ooc'), 'the aside drawn as one');
 
   panel.open();
   input.value = '/help';
@@ -525,7 +521,8 @@ test('CHAT-CHAN host: the commands are tested in their order - the host\'s own f
   assert.ok(at('/^\\/unstuck(\\s+cancel)?$/i') < at('const red = ') && at('const red = ') < at('parseModCommand(text)') && at('parseModCommand(text)') < at("/^\\/ready$/i") && at("/^\\/ready$/i") < parser, 'the host\'s own commands by their own tests, then the parser');
   assert.match(onSend, /if \(cmd\.kind === 'help'\) \{ for \(const line of helpLines\(\)\) note\(line\); return 'read'; \}/);   // PIN MOVED (AUDIT EG V, c: L7-21 - /help's lines with /breach's own, net/chatCommands.js helpLines)
   for (const k of ['unknown', 'empty', 'host']) assert.match(onSend, new RegExp(`if \\(cmd\\.kind === '${k}'\\) \\{ note\\([^)]*\\)\\); return false; \\}`), `${k}: refused in words, the line kept to be mended`);
-  assert.match(onSend, /if \(cmd\.kind === 'channel'\) return chatSend\(cmd\.tab, cmd\.wrap === 'ooc' \? oocText\(cmd\.text\) : cmd\.text, tabId, opts\);/);   // PIN MOVED (CHAT-POST #1342: the linked items ride the line - the pin was left on the old send)
+  assert.match(onSend, /if \(cmd\.kind === 'channel'\) return chatTalk\.sent\(cmd, chatSend\(cmd\.tab, cmd\.wrap === 'ooc' \? oocText\(cmd\.text\) : cmd\.text, tabId, opts\)\);/, 'said on its channel, and talked in from now');
+  assert.match(onSend, /if \(cmd\.kind === 'switch'\) return chatTalk\.switchTo\(cmd\.tab, note\);/, 'a channel command alone: the channel typed in from now');   // PIN MOVED (CHAT-POST #1342: the linked items ride the line - the pin was left on the old send)
   assert.match(onSend, /if \(red\) return chatLinks\.get\('world'\)\?\.sendRed\(red\[1\]\) \?\? false;/);
   const send = w.slice(w.indexOf('const chatSend = '), w.indexOf('const _regionHold'));
   assert.match(send, /if \(\(tabId === 'party' \|\| tabId === 'region'\) && chanOld\(\)\) return why\(CHAN_OLD_RELAY_TEXT\);/);

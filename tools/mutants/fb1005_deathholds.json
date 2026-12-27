@@ -22,8 +22,8 @@
   {
     "name": "DEATHHOLDS-paralyze-dropped",
     "file": "src/systems/deathRespawn.js",
-    "old": "export const DEATH_HOLDS = Object.freeze([\n  'paralyze',\n  'silenced',\n  'continuousDamageFatigue',\n  'continuousDamageSpellPoints',\n]);",
-    "new": "export const DEATH_HOLDS = Object.freeze(['silenced', 'continuousDamageFatigue', 'continuousDamageSpellPoints']);",
+    "old": "  'paralyze',\n  'silenced',\n",
+    "new": "  'silenced',\n",
     "tests": [
       "test/systems/fb1005_deathholds.test.js"
     ],
@@ -32,8 +32,8 @@
   {
     "name": "DEATHHOLDS-silence-dropped",
     "file": "src/systems/deathRespawn.js",
-    "old": "export const DEATH_HOLDS = Object.freeze([\n  'paralyze',\n  'silenced',\n  'continuousDamageFatigue',\n  'continuousDamageSpellPoints',\n]);",
-    "new": "export const DEATH_HOLDS = Object.freeze(['paralyze', 'continuousDamageFatigue', 'continuousDamageSpellPoints']);",
+    "old": "  'paralyze',\n  'silenced',\n",
+    "new": "  'paralyze',\n",
     "tests": [
       "test/systems/fb1005_deathholds.test.js"
     ],
@@ -42,12 +42,32 @@
   {
     "name": "DEATHHOLDS-fatigue-drain-dropped",
     "file": "src/systems/deathRespawn.js",
-    "old": "export const DEATH_HOLDS = Object.freeze([\n  'paralyze',\n  'silenced',\n  'continuousDamageFatigue',\n  'continuousDamageSpellPoints',\n]);",
-    "new": "export const DEATH_HOLDS = Object.freeze(['paralyze', 'silenced', 'continuousDamageSpellPoints']);",
+    "old": "  'continuousDamageFatigue',\n",
+    "new": "",
     "tests": [
       "test/systems/fb1005_deathholds.test.js"
     ],
     "note": "a fatigue drain defeats the revival's fatigue floor"
+  },
+  {
+    "name": "DEATHHOLDS-potion-stat-drain-kept",
+    "file": "src/systems/deathRespawn.js",
+    "old": "  'tempDrainAttribute',\n",
+    "new": "",
+    "tests": [
+      "test/systems/fb1005_deathholds.test.js"
+    ],
+    "note": "a potion's Drain that took a stat to 0 outlives the death and kills the revived player again"
+  },
+  {
+    "name": "DEATHHOLDS-potion-vital-drain-kept",
+    "file": "src/systems/deathRespawn.js",
+    "old": "  'tempDrainPool',\n",
+    "new": "",
+    "tests": [
+      "test/systems/fb1005_deathholds.test.js"
+    ],
+    "note": "a potion's Drain of health gives its taken points back to the revived player"
   },
   {
     "name": "DEATHHOLDS-cure-skipped",

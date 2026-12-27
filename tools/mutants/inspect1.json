@@ -235,7 +235,7 @@
   {
     "name": "INS-card-base-stats",
     "file": "src/net/profileCard.js",
-    "old": "    attrs: STAT_KEYS_ORDER.map((k) => clampInt(liveStat(e, k), 0, CARD_STAT_MAX)),",
+    "old": "    attrs: STAT_KEYS_ORDER.map((k) => clampInt(liveStatTotal(e, k), 0, CARD_STAT_MAX)),",
     "new": "    attrs: STAT_KEYS_ORDER.map((k) => clampInt(e.stats?.[k] ?? 0, 0, CARD_STAT_MAX)),",
     "tests": [
       "test/ui/inspect1.test.js"

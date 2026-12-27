@@ -1108,7 +1108,7 @@ export function createKetchClient(deps) {
           r: KT_RING_R,
           label: KT_WORDS.name,
           phase: pose.phase,
-          tip: { title: KT_WORDS.name, lines: [ketchSkyPhase(pose.phase), ketchWhenLine(t, st.theatre)] },
+          tip: { title: KT_WORDS.name, lines: [ketchSkyPhase(pose.phase, st.theatre), ketchWhenLine(t, st.theatre)] },
         });
       }
       return out;

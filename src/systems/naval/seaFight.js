@@ -11,7 +11,7 @@ import { SEA_FIGHTS_MOST, YARD_SHIPS_MOST } from '../../net/realm/saveOwners.js'
 import { sharedClassicMinutes } from '../../net/wire.js';
 import { addItem, isGoldPieces } from '../inventory.js';
 import { addGold } from '../court.js';
-import { liveStat } from '../statMods.js';
+import { lootLuck } from '../statMods.js';
 import { markStolen } from '../stolenGoods.js';
 import { t } from '../textManager.js';
 import { actPlaceOf } from '../actPlace.js';
@@ -263,7 +263,7 @@ function lotsPaid(entity, row, lots, name) {
   const cls = SHIP_CLASSES[row[1]];
   const level = Math.max(1, Math.floor(Number(entity.level) || 1));
   const rolls = seededRolls(name);
-  const who = { level, gender: entity.gender, luck: liveStat(entity, 'luck'), rolls };
+  const who = { level, gender: entity.gender, luck: lootLuck(entity), rolls };
   const stolen = row[9] < 2 && !!NAVAL_FACTIONS[cls.faction]?.lawful;
   let gold = 0;
   for (const [key, tier] of lots)

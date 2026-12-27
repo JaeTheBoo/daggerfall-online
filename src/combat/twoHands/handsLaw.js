@@ -220,11 +220,10 @@ export function strikePicture(hand, state, { leftHanded = false, painted = () =>
  * off hand's blow is DFU's with the off-hand terms, and no tick comes quicker than SWING-LAW's floor (SWING_FRAME_MIN) -
  * a flurry's blow is four of them at the floor (AUDIT 2: "no swing quicker" read as five).
  *
- * THE QUICKNESS IS IN FRAMES, NOT SECONDS (AUDIT): the machine steps a swing's frames one tick at a time and drops each
- * tick's remainder at the frame it lands on (DFU's coroutine - weaponStates.js machineStep), so a factor on the tick's
- * time rounds away to a different answer at every frame rate. A flurry's blow instead STARTS FLURRY_FROM_FRAME frames
- * into its swing - four ticks of five, the hit a tick sooner - which is 0.8 of one weapon's time at ANY frame rate; and
- * (AUDIT 2) the off weapon's burden is whole ticks held at its blows' end (offHandHold), never a factor on the tick.
+ * The quickness is in frames, not seconds: a tick is never shorter than SWING_FRAME_MIN, so a factor on its time would
+ * be lost at the fastest swing. A flurry's blow instead starts FLURRY_FROM_FRAME frames into its swing - four ticks of
+ * five, the hit a tick sooner - which is 0.8 of one weapon's time at any speed and frame rate. The off weapon's burden
+ * is whole ticks held at its blows' end (offHandHold), never a factor on the tick.
  *
  * Measured through the machine and the formula, not on paper (bible/05-Combat/Two-Hands.md "The balance"): a held button
  * swings 1.25 times as often as one light weapon; a matched pair lands about 9% more damage a second than one of its

@@ -39,7 +39,7 @@ import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { playerArrowHitFoe } from '../../src/combat/arrowFlight.js';
 import { calculateAttackDamage, enemyEntityGroup, ENEMY_GROUPS } from '../../src/combat/formulas.js';
 import { pcaaoHandToHandAttackDamage } from '../../src/combat/pcaao.js';
-import { getMeleeWeaponAnimTime, registerMeleeWeaponAnimTime, swingPacePct, registerSwingPaceMod, swingHandling, SWING_HANDLING, SWING_SHORT_BLADE, SWING_PACE_MOST, SWING_FRAME_MIN, swingFrameSeconds } from '../../src/characters/weaponStates.js';
+import { getMeleeWeaponAnimTime, registerMeleeWeaponAnimTime, swingPacePct, registerSwingPaceMod, swingHandling, SWING_HANDLING, SWING_SHORT_BLADE, SWING_FRAME_MIN, swingFrameSeconds } from '../../src/characters/weaponStates.js';
 import { readSwing } from '../../src/combat/swingLaw.js';
 import { WEAPON_TYPES } from '../../src/combat/fpsWeapon.js';
 import { rriMeleeWeaponAnimTime } from '../../src/systems/roleplayRealismItems/rriRealism.js';
@@ -320,7 +320,7 @@ test('MARTIAL2 THE WEAPON PAST 100: online, each effective point of the climb - 
   });
 });
 
-test('MARTIAL2 + BAL10 THE SWING: every short blade handles as the Dagger in all three arms (the port\'s law, Roleplay & Realism\'s and its Items\'); the Short Blade past 100 and a path\'s pace divide the frame, never past SWING_PACE_MOST nor under the law\'s floor (mutants: the tanto a long blade; the pace multiplied; no floor)', () => {
+test('MARTIAL2 + BAL10 THE SWING: every short blade handles as the Dagger in all three arms (the port\'s law, Roleplay & Realism\'s and its Items\'); the Short Blade past 100 and a path\'s pace divide the frame, never under the law\'s floor (mutants: the tanto a long blade; the pace multiplied; no floor; the paces held to a ceiling)', () => {
   reset();
   assert.equal(SWING_SHORT_BLADE, SWING_HANDLING[4]);
   assert.equal(swingHandling(WEAPON_TYPES.LongBlade, false, true), SWING_SHORT_BLADE);
@@ -354,14 +354,23 @@ test('MARTIAL2 + BAL10 THE SWING: every short blade handles as the Dagger in all
     // a mod's arm answering (Roleplay & Realism: Items' weaponBalance is on by default): its answer is paced alike
     registerMeleeWeaponAnimTime(() => 0.28);
     try { assert.ok(Math.abs(getMeleeWeaponAnimTime(50, ctx) - 0.28 / 1.4) < 1e-12, 'the override\'s frame, x1.4 the swings'); } finally { registerMeleeWeaponAnimTime(null); }
-    // and a path's pace beside it, all of them at most SWING_PACE_MOST
+    // and a path's pace beside it, all of them added up with no ceiling: only the fastest swing holds them
     const bz = held(pathFighter('berserker', 200), weapon(WEAPONS.War_Axe));
     bz.health = 90;
     const bctx = { entity: bz, weaponType: 12, usingRightHand: true };
     assert.equal(swingPacePct(bctx, readSwing(bctx)), 10, 'Frenzy\'s 10 under half');
-    assert.equal(SWING_PACE_MOST, 50);
+    const unpacedFrame = 0.28;
+    registerMeleeWeaponAnimTime(() => unpacedFrame);
     registerSwingPaceMod('martial-probe', () => 80);
-    try { assert.equal(swingPacePct(bctx, readSwing(bctx)), 50, 'every pace together, at most 50'); } finally { registerSwingPaceMod('martial-probe', null); }
+    try {
+      assert.equal(swingPacePct(bctx, readSwing(bctx)), 90, 'every pace together, whole');
+      assert.ok(Math.abs(getMeleeWeaponAnimTime(50, bctx) - unpacedFrame / 1.9) < 1e-12, 'and the swing takes all of it');
+      registerSwingPaceMod('martial-probe', () => 5000);
+      assert.equal(getMeleeWeaponAnimTime(50, bctx), SWING_FRAME_MIN, 'the fastest swing holds any sum');
+    } finally {
+      registerSwingPaceMod('martial-probe', null);
+      registerMeleeWeaponAnimTime(null);
+    }
     assert.equal(swingPacePct(bctx, readSwing(bctx)), 10, 'a name removed');
   });
 });

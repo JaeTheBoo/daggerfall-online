@@ -139,21 +139,21 @@ test('CHAT-FIND panel: the field stands ABOVE THE PLAYER LIST - before the roste
   for (const r of [wide, phone, none]) r.panel.destroy();
 });
 
-test('CHAT-FIND panel: a name typed shows every tab\'s lines from or about that player - another tab\'s marked with its channel, the query marked where it stands, the game\'s line left out - counts them, and filters and counts the player list; cleared, the conversation is back (mutants: the open tab alone; no channel mark; no highlight; the roster unfiltered)', () => {
+test('CHAT-FIND panel: a name typed shows every tab\'s lines from or about that player - another tab\'s marked with its channel, the query marked where it stands, the game\'s line left out - counts them, and filters the player list; cleared, the conversation is back (mutants: the open tab alone; no channel mark; no highlight; the roster unfiltered)', () => {
   const r = rig();
   r.panel.open(); r.panel.render({});
   type(r.search, 'ANNA');
   r.panel.render({});
   const lines = find(r.list, 'dfchat-line');
   assert.deepEqual(lines.map((n) => textOf(one(n, 'dfchat-text'))), ['selling a sword?', 'meet at the gate', '@Annalise 400 gold'], 'world, region, the line naming her - not the notice');
-  assert.deepEqual(lines.map((n) => one(n, 'dfchat-chan')?.textContent ?? null), [null, 'Region', null], 'a line from another tab says which');
+  assert.deepEqual(lines.map((n) => one(n, 'dfchat-chan')?.textContent ?? null), ['World', 'Region', 'World'], 'each line says the channel it was said on');
   assert.deepEqual(find(lines[0], 'dfchat-hit').map((m) => m.textContent), ['Anna'], 'the name marked where the query stands');
   assert.equal(textOf(one(lines[0], 'dfchat-name')), 'Annalise', 'and the name is still the whole name');
   assert.deepEqual(find(lines[2], 'dfchat-hit').map((m) => m.textContent), ['Anna'], 'the words marked too');
   assert.equal(one(r.root, 'dfchat-find-count').textContent, '3 lines');
   assert.ok(has(r.row, 'on'), 'the clear is shown');
   assert.deepEqual(find(r.root, 'dfchat-who-name').map((n) => n.textContent), ['Anna', 'Annalise'], 'the player list: those the name finds');
-  assert.equal(one(r.root, 'dfchat-whohead').textContent, 'Online — 2 of 4');
+  assert.equal(one(r.root, 'dfchat-whohead').textContent, 'Online', 'the heading names the list, and counts neither the found nor the room');
   assert.equal(r.panel.query(), 'anna');
   type(r.search, 'zed');
   r.panel.render({});
@@ -164,7 +164,7 @@ test('CHAT-FIND panel: a name typed shows every tab\'s lines from or about that 
   r.panel.render({});
   assert.equal(r.panel.query(), '');
   assert.equal(r.search.value, '');
-  assert.deepEqual(find(r.list, 'dfchat-line').map((n) => textOf(one(n, 'dfchat-text'))), ['selling a sword?', 'try the armorer', '@Annalise 400 gold', 'Annalise was named in a notice.'], 'the World conversation, as it was');
+  assert.deepEqual(find(r.list, 'dfchat-line').map((n) => textOf(one(n, 'dfchat-text'))), ['selling a sword?', 'try the armorer', 'meet at the gate', '@Annalise 400 gold', 'Annalise was named in a notice.'], 'the Global conversation, as it was: every channel\'s');
   assert.equal(find(r.root, 'dfchat-who-name').length, 4, 'and everyone online');
   assert.equal(r.doc.activeElement, r.search, 'the clear leaves the caret in the field');
   r.panel.destroy();
@@ -253,7 +253,7 @@ test('CHAT-FIND-HUB law: the hub\'s answer to the box (`hubFound`) joins the unc
   assert.deepEqual(none.all.map((x) => x.name), ['Borgrim', 'Mac'], 'no answer, no more');
 });
 
-test('CHAT-FIND-HUB panel: a name typed on a roster that knows fewer than are online asks the hub (the source\'s askFind), and the players it found join the list and its count; cleared, the ask is let go (mutants: the box never asks; the answer unread)', () => {
+test('CHAT-FIND-HUB panel: a name typed on a roster that knows fewer than are online asks the hub (the source\'s askFind), and the players it found join the list; cleared, the ask is let go (mutants: the box never asks; the answer unread)', () => {
   let clock = 1000;
   const log = new ChatLog({ now: () => clock++ });
   const asked = [];
@@ -269,7 +269,7 @@ test('CHAT-FIND-HUB panel: a name typed on a roster that knows fewer than are on
   session.hubFound = { q: 'ann', l: [{ id: 'p-anx', name: 'Annabeth' }, { id: 'p-ann', name: 'Annalise' }] };
   panel.render({});
   assert.deepEqual(find(root, 'dfchat-who-name').map((n) => n.textContent), ['Annabeth', 'Annalise'], 'everyone online the hub found, once each');
-  assert.equal(one(root, 'dfchat-whohead').textContent, 'Online — 2 of 600');
+  assert.equal(one(root, 'dfchat-whohead').textContent, 'Online', 'the room\'s 600 is never shown');
   assert.equal(one(root, 'dfchat-who-more').textContent, '');
   one(root, 'dfchat-find-clear').fire('click');
   panel.render({});

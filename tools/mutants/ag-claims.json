@@ -353,7 +353,7 @@
   {
     "name": "AGC-39-the-door-left-up-after-a-pack-read",
     "file": "game-server/src/judgeLaidPlaces.js",
-    "old": "      setWorldDataDoor(null);\n",
+    "old": "    setWorldDataDoor(null);\n",
     "new": "",
     "tests": [
       "test/server/claims_bank.test.js"

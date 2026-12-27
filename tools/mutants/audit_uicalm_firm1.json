@@ -342,12 +342,12 @@
     ]
   },
   {
-    "name": "AUF-L5H4-brew-xp-plain",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const xp = scaleXp(brewXp(potion, rank), xpPct(await firmStatsOf(db, player, env, character), trackOf('alchemy')));",
-    "new": "  const xp = scaleXp(brewXp(potion, rank), 0);",
+    "name": "AUF-L5H4-mix-xp-plain",
+    "file": "server-account/src/mixing.js",
+    "old": "const xp = scaleXp(mixXp({ effects: record.e.length, templates, rank }) * cameOut, firm);",
+    "new": "const xp = scaleXp(mixXp({ effects: record.e.length, templates, rank }) * cameOut, 0);",
     "tests": [
-      "test/systems/audit_uicalm_firm1.test.js"
+      "test/net/fb1018f_craftlimit.test.js"
     ]
   },
   {
@@ -541,10 +541,10 @@
     ]
   },
   {
-    "name": "AUF-L5H5-glint-unwidened",
+    "name": "AUF-L5H5-window-unwidened",
     "file": "src/systems/herbAct.js",
-    "old": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band * sky;",
-    "new": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band;",
+    "old": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * sky * (wet ? HERB_ACT.wet : 1);",
+    "new": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * (wet ? HERB_ACT.wet : 1);",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]
@@ -993,15 +993,6 @@
     ]
   },
   {
-    "name": "AUF-L3M6-plates-unwatched",
-    "file": "src/ui/enhanced/enhancedChargen.js",
-    "old": "    for (const q of plates) ro.observe(q.tag);\n",
-    "new": "",
-    "tests": [
-      "test/systems/audit_uicalm_firm1.test.js"
-    ]
-  },
-  {
     "name": "AUF-L3M7-sheet-unbounded",
     "file": "src/ui/uiCalmStyle.js",
     "old": "  .wizard .stagebody > .detail.wizsheet:has(> .dcard.confirm) { display: flex; flex-direction: column; overflow: hidden; }\n  .wizard .stagebody > .detail.wizsheet > .sheet-close { flex: none; }",
@@ -1069,15 +1060,6 @@
     "file": "src/ui/uiCalmStyle.js",
     "old": ".opt-tools .act, .wizard .poolk { font-size: 12px; }\n.sec-jump { padding: 6px 20px 14px; gap: 6px; }",
     "new": ".sec-jump { padding: 6px 20px 14px; gap: 6px; }",
-    "tests": [
-      "test/systems/audit_uicalm_firm1.test.js"
-    ]
-  },
-  {
-    "name": "AUF-L3L3-maplabel-under-floor",
-    "file": "src/ui/uiCalmStyle.js",
-    "old": "  .wizard .maplabel { font-size: 12px; padding: 2px 5px; }",
-    "new": "  .wizard .maplabel { font-size: 11px; padding: 2px 5px; }",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]

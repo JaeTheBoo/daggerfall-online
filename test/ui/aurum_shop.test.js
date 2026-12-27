@@ -52,7 +52,7 @@ const flowIn = (extra = {}) => ({ stage: 'in', account: { handle: 'Aelwyn', kind
 const win = (flow, keep = {}) => shopWindow(fakeDoc(), { flow: () => flow, onClose() {}, keep, focus: false, now: () => Date.now(), preview: async () => null, effectPreview: async () => null });
 
 test('AURUM the sections: the day\'s deals after the pass while Aurum is open, with none or closed not shown; the icons a section of their own; no Aurum section - Aurum is not sold (mutants: daily shown closed; daily first)', () => {
-  assert.deepEqual(shopSections(flowIn()), ['pass', 'daily', 'kills', 'portals', 'mounts', 'names', 'icons', 'auras', 'armory', 'bundles']);
+  assert.deepEqual(shopSections(flowIn()), ['pass', 'daily', 'kills', 'portals', 'mounts', 'names', 'icons', 'auras', 'armory', 'bundles', 'scrolls']);
   assert.ok(!shopSections(flowIn({ shop: { ...shopCard(), wares: [...shopCard().wares, { id: 'aurum:500', sale: true, held: false, cents: 499 }] } })).includes('aurum'), 'not even with a pack on an old card');
   assert.ok(!shopSections(flowIn({ aurum: aurumCardOf({ open: false, balance: 0, daily: { until: 1, wares: WARES.map((id) => ({ id })) } }) })).includes('daily'), 'closed: never, its wares or not');
   assert.ok(!shopSections(flowIn({ aurum: null })).includes('daily'));

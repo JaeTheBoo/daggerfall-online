@@ -28,7 +28,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const TOWN_PACKS = Object.freeze([['beautiful-villages', 10], ['beautiful-cities', 20]]);
 
 /** TESA12's fit of the Bay on the player's trace (test/tesa12_places.test.js pins its 283 places on it). */
-export const TRACE_FIT = Object.freeze({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
 
 /**
  * The atlas of the world from an ARENA2 directory. `served`: through the door with the game's own installs, and the
@@ -94,10 +93,7 @@ async function loadTownPacks(/** @type {any} */ blocks) {
  *  composed as scenes/world.js composes it - the trace, the capitals, Arena's places, the countryside and the lairs, each
  *  off the game's own rows as MAPS.BSA holds them. Its listed places (the capitals' slices, Arena's) join the registry. */
 async function standPastBay({ bytes, maps, blocks, locs, places }) {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
-  const { setTamrielTrace } = await import('../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../src/world/tamriel/tamrielFrame.js');
+  const { tamrielReady } = await import('../game-server/src/serverTamriel.js');
   const { WoodsFile } = await import('../src/formats/woodsFile.js');
   const { groundWoods, groundMaps } = await import('../src/world/tamriel/tamrielGround.js');
   const { isMainStoryDungeon } = await import('../src/world/dungeon/dungeonTextures.js');
@@ -107,9 +103,7 @@ async function standPastBay({ bytes, maps, blocks, locs, places }) {
   const { setArenaStanding } = await import('../src/world/arenaPlaces.js');
   const { capitalBase, cityBlockNames, setCapitalsStanding } = await import('../src/world/tamrielCapitals.js');
   const { createTamrielPlaces } = await import('../src/scenes/tamrielPlacesHost.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (/** @type {string} */ n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit(TRACE_FIT);
+  if (!(await tamrielReady({ maps, bytes }))) throw new Error('the land past the Bay did not stand');
   const woodsFile = new WoodsFile(); woodsFile.load(bytes('WOODS.WLD'));
   const woods = groundWoods(woodsFile);
   groundMaps(maps);

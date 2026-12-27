@@ -16,8 +16,6 @@
 //            reduced motion);
 //   hand / steady, Gentle trace - the hold, an arc round the crosshair
 //            (a bruise turns it);
-//   basket - the glint at its spot about the crosshair, its time left an
-//            arc round it, the three finds as pips;
 //   trace  - the line laid on the body, the tolerance it is scored in a
 //            faint band under it, the first point's reach, the points
 //            passed lit, the line drawn behind the knife;
@@ -35,7 +33,6 @@
 // the sound the gathering's ear's (systems/gatherSounds.js actBeats,
 // GATHER-FEEL: the cues it read off the act, `actCues`, moved there).
 // ═══════════════════════════════════════════════════════════════════
-import { BASKET_SPOTS } from '../../systems/herbAct.js';
 import { MINE_POINTS } from '../../systems/mineAct.js';
 import { MINE_ACT, CHOP_ACT, TRACE_ACT, FISH_ACT, throwM } from '../../net/professionLaw.js';
 import { t } from '../../systems/textManager.js'; // L10N4: the hint under the crosshair in the player's language
@@ -55,9 +52,6 @@ export const FOCAL_FALLBACK = 500;
 export const NOTCH_PX = 12;
 /** The hold's arc round the crosshair, CSS pixels at HUD scale 1. */
 export const ARC_PX = 17;
-/** The Basket's spots spread about the crosshair, CSS pixels at HUD scale 1 (BASKET_SPOTS' unit square), its middle
- *  lifted `BASKET_SPREAD[2]` so the lowest glint stands clear of the pips under the crosshair. */
-export const BASKET_SPREAD = Object.freeze([110, 60, 10]);
 
 /**
  * Where an angle off the look stands from the crosshair, CSS pixels - `[x right, y down]`: a point `p` (`[yaw, pitch]`,
@@ -301,58 +295,6 @@ function holdMarks(k, rc) {
   };
 }
 
-/** The glint at its spot about the crosshair and the time it has left; the three finds as pips. */
-function basketMarks(k, rc, under) {
-  const glint = k.div('prof-glint', rc);
-  const clock = arc(k, glint, 'prof-glintclock', 9);
-  const flash = burst(k, rc, 'prof-burst prof-strike');
-  const finds = k.div('prof-pips prof-finds', under);
-  const slots = [0, 1, 2].map(() => k.div('prof-slot', finds));
-  let seen = 0,
-    lastSpot = 0; // the spot the last glint stood at - a find's flash is there
-  const spot = (i) => {
-    const [x, y] = BASKET_SPOTS[i];
-    return [(x - 0.5) * BASKET_SPREAD[0], (y - 0.5) * BASKET_SPREAD[1] - BASKET_SPREAD[2]];
-  };
-  return {
-    update(a, st, ctx) {
-      show(glint, st.spot >= 0);
-      if (st.spot >= 0) {
-        lastSpot = st.spot;
-        const [x, y] = spot(st.spot);
-        placeScaled(glint, x, y);
-        setClass(glint, `prof-glint${ctx.reduced ? ' still' : ''}`);
-        clock.set(1 - clamp01(st.showing / Math.max(0.01, st.glint)));
-      }
-      slots.forEach((s, i) =>
-        setClass(
-          s,
-          i < st.hits.length
-            ? st.hits[i]
-              ? 'prof-slot found'
-              : 'prof-slot missed'
-            : i === st.hits.length
-              ? 'prof-slot next'
-              : 'prof-slot',
-        ),
-      );
-      if (st.hits.length > seen) {
-        seen = st.hits.length;
-        if (st.hits[seen - 1]) {
-          const [x, y] = spot(lastSpot);
-          placeScaled(flash.el, x, y);
-          flash.fire(null, 'gold');
-        }
-      }
-      flash.frame();
-    },
-    hint: (st, label) =>
-      st.gentle
-        ? t('prof.reticle.basket.searching', 'searching...')
-        : label || t('prof.reticle.basket.glint', 'click the glint'), // AUDIT HERB-CURSOR C3: the cursor is free to click it; a gentle search has nothing to press
-  };
-}
-
 /** The line laid on the body, its tolerance under it, the first point's reach, the points passed lit, the knife's line. */
 function traceMarks(k, rc, under, act) {
   const st0 = act.state;
@@ -508,7 +450,6 @@ const MARKS = {
   mine: mineMarks,
   chop: chopMarks,
   hold: holdMarks,
-  basket: basketMarks,
   trace: traceMarks,
   fish: fishMarks,
 };

@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
-import { staged, skip, honest, heldFoe, NAMES } from '../../tools/lib/playTour.mjs';
+import { staged, skip, honest, heldFoe, refusedBlowsFor, NAMES } from '../../tools/lib/playTour.mjs';
+import { BLOW_REFUSALS } from '../../game-server/src/refusalTally.js';
 import { GS_TOLD_WHY } from '../../src/net/gsWire.js';
 
 const ORC = 7;
@@ -44,6 +45,6 @@ for (const declared of ['log', 'refuse']) {
       `${head} 7 on led foe ${orc.i} as spell (world): ${refuse ? 'refused' : 'stands'}`,
       `${head} 20 on led foe ${orc.i} as spell (world): ${refuse ? 'stands as the fall it saw, 20' : 'stands'}`,
     ]);
-    honest(t, stage, { allow: [/^declared: /, /refused \(in /, /damage on led foes as its page said/] });
+    honest(t, stage, { allow: [/^declared: /, ...refusedBlowsFor(BLOW_REFUSALS.unbackedNumber), /damage on led foes as its page said/] });
   });
 }

@@ -112,13 +112,12 @@ test('WATER-PUDDLE: the CPU\'s turn is the pass\'s, texel for texel, and the gra
   assert.equal(puddleWetAt(pool, (23 << 2) | 1, 0.5, 0.9), false, 'a quarter turn: u = fz = 0.9, v = 0.5 - ground');
   assert.equal(puddleWetAt(pool, 23 << 2, 1, 0.5), false, 'the far edge clamps onto the last texel of its own row, not the next row\'s first');
   // the placer: the corner table first (the rare water tile), then the puddle's own mask, from the layers the pass uploads
-  const world = rd('src/scenes/world.js');
   // PIN MOVED (OW-HITCH): the mask is learned in scenes/groundSets.js (HOST-SPLIT) - the classic records' marks the layers
   // were made with, kept once a set (and marked there, a record a breath, for a set an earlier scene uploaded)
   assert.match(rd('src/scenes/groundSets.js'), /const marked = await stepsBreathing\(markPuddleWaterSteps\(classic\), breathe\);\n\s+if \(!groundPuddles\.has\(archive\)\) groundPuddles\.set\(archive, marked\);/);
   // PIN MOVED (ECOTONE1, 2026-10-07): the puddles of the set the root stands in (`ga`, keep's ground archive - at a climate
   // border the neighbour's the ground's border gives the point; the pixel's own everywhere else)
-  assert.match(world, /if \(waterCorners\(byte, WATER_DRAW_MASK_TABLE\)\) \{\n\s+const puddle = PUDDLE_RECORDS\.includes\(rec\) \? groundPuddles\.get\(ga\)\?\.\[rec\] : null;\n\s+if \(!puddle \|\| puddleWetAt\(puddle, byte, lx \/ 6\.4 - tx, lz \/ 6\.4 - tz\)\) return null;\n\s+\}/);
+  assert.match(rd('src/render/grassGround.js'), /if \(waterCorners\(byte, WATER_DRAW_MASK_TABLE\)\) \{\n\s+const puddle = PUDDLE_RECORDS\.includes\(rec\) \? groundPuddles\.get\(ga\)\?\.\[rec\] : null;\n\s+if \(!puddle \|\| puddleWetAt\(puddle, byte, lx \/ 6\.4 - tx, lz \/ 6\.4 - tz\)\) return null;\n\s+\}/);
 });
 
 const ARENA2 = process.env.ARENA2_PATH;

@@ -10,7 +10,9 @@ hand, the Imperial City the largest of all. The player meets them travelling, on
 - **The named places** (`src/world/tamrielPlaces.js` `makeTamrielPlaces`, stood by `src/world/arenaPlaces.js`
   `standArenaPixels`). The lore's cities and the towns and villages made beside them, each stood on the pixel under its
   point where that pixel is its own province's land. The module names keep `arena...` because saves and discoveries use
-  that id lane.
+  that id lane. A city's id is its slot in its province's list (`citiesBySlot`). A slot in `EMPTY_CITY_SLOTS` stays
+  empty, so the cities after it keep their ids, and its point stays taken, so the made towns and villages keep their
+  ground.
 - **Clones** (`src/world/arenaLocations.js`). Each named place stands as a non-mutating clone of one of Daggerfall's own
   places, under its own name, id and index: a city-state a TownCity, a town a TownHamlet, a village a TownVillage. The
   world host asks for it as the pixel builds (`src/scenes/world.js` `_locationToBuild`). Town outlines are

@@ -1,10 +1,9 @@
-// CRAFT-WRITS (2026-10-22) - THE GUILDS' ASKS OF A CRAFTER, AS THE SERVICE KEEPS THEM: an account's three writs a UTC day
-// posted on the first board read of any of its realm characters (/v1/writs/list's `crafts` - AUDIT CRAFT-WRITS E1), and a
-// writ filled (/v1/writs/craft) by any of them - a potion writ by the filler's own WITNESSED brews (a cauldron of loose
-// units is none) and the bottles out of its realm record, a dish or kit writ by pieces of its own unsold make, their rows
-// gone; the pay struck as a `craft-writ` mint, the XP to the craft's track, the Renown to the character, the guild's
-// standing on its Roll. Driven through the real Worker over node:sqlite with every migration applied (test/accountDb.mjs).
-// bible/06-Systems/Professions-Arc.md section 49.
+// CRAFT-WRITS - THE GUILDS' ASKS OF A CRAFTER, AS THE SERVICE KEEPS THEM: an account's three writs a UTC day posted on
+// the first board read of any of its realm characters (/v1/writs/list's `crafts`), and a writ filled (/v1/writs/craft)
+// by any of them - a potion writ by the filler's own mixes with its effect (never a mix wholly of the Apothecaries'
+// goods) and the bottles out of its realm record, a dish or kit writ by pieces of its own unsold make, their rows gone;
+// the pay struck as a `craft-writ` mint, the XP to the craft's track, the Renown to the character, the guild's standing
+// on its Roll. Driven through the real Worker over node:sqlite with every migration applied (test/accountDb.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -14,13 +13,15 @@ import { recipeById } from '../../src/net/recipeLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { renownRate } from '../../src/net/renown.js';
 import { layRecord, seatRealm } from '../realmSeat.mjs';
-import { craftWritsFor, craftWritOf, writPotionKey, CRAFT_WRITS_PER_DAY } from '../../src/net/craftWritLaw.js';
+import { craftWritsFor, craftWritOf, CRAFT_WRITS_PER_DAY } from '../../src/net/craftWritLaw.js';
+import { mixKeyOf, mixPotion, mixToolsOf } from '../../src/net/mixLaw.js';
 import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
 import { HALL_WRIT_REP } from '../../src/net/npcChapterLaw.js';
 import { DIVINES, GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
 import { deliverCraftWrit, sweepCraftWrits } from '../../server-account/src/craftWrits.js';
 import { progressSpentOf } from '../../server-account/src/progress.js';
 import { xpForRank as rankXp, JOURNEYMAN_RANK } from '../../src/net/professionLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 
 const DAY = 86_400;
 let _now = utcDay(T0) * DAY + 43_200;
@@ -29,9 +30,30 @@ Date.now = () => _now * 1000;
 test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `cw-${String(++_rid).padStart(8, '0')}`;
-const HEALING = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
+const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+/** The service's dice steered: every four-byte draw all `b` while `fn` runs - 0 the lowest roll, every try made. */
+async function steered(b, fn) {
+  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
+  try {
+    return await fn();
+  } finally {
+    globalThis.crypto.getRandomValues = realRandom;
+  }
+}
+/** Red Berries and Root Bulb: the world's herbs, sharing Restore Health alone. */
+const HEALING = ['p1:16', 'p1:13'];
+/** Troll's Blood and Elixir Vitae: the Apothecaries' goods alone, sharing Restore Health. */
+const COUNTER = ['reagent:troll-blood', 'reagent:elixir-vitae'];
+/** Two of the world's herbs sharing Restore Fatigue alone. */
+const FATIGUE = ['p1:8', 'p1:9'];
+const STATION = mixToolsOf([], true);
+const novice = (templates) => mixPotion({ templates, tools: STATION, rank: 0, intelligence: 50, luck: 50 }).record;
+const HEAL = novice([16, 13]);
+/** Restore Health and Restore Fatigue, of a herb and an Apothecaries' good. */
+const BOTH = novice([30, 62]);
+const FATIGUE_RECORD = novice([8, 9]);
 const BOTTLE = GROUP_TEMPLATE_INDICES.UselessItems1[1];
-const bottles = (product, n, extra = {}) => ({ group: 'UselessItems1', templateIndex: BOTTLE, potionRecipeKey: writPotionKey(product), stackCount: n, value: 50, ...extra });
+const bottles = (n, mix = HEAL) => ({ group: 'UselessItems1', templateIndex: BOTTLE, mix, potionRecipeKey: mixKeyOf(mix), stackCount: n, value: 50 });
 
 async function stand(env = {}) {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', CHAPTERS_OPEN: 'on', ...env });
@@ -43,7 +65,7 @@ async function stand(env = {}) {
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, prof, xp, _now);
   const balance = (who) => Number(raw.prepare('SELECT balance FROM marks WHERE account = ?').get(who.id)?.balance ?? 0);
   const record = (who) => JSON.parse(new TextDecoder().decode(s.env.SAVES._map.get(raw.prepare('SELECT obj FROM realm_characters WHERE id = ?').get(who.character).obj)));
-  /** the pack the record holds, laid over its save (the client's checkpoint after its brews and crafts) */
+  /** the pack the record holds, laid over its save (the client's checkpoint after its mixes and crafts) */
   const pack = (who, items) => layRecord(s.env, who.character, { ...record(who), items });
   const board = async (who) => {
     const r = await s.call('/v1/writs/list', { character: who.character, region: 17 }, who.secret);
@@ -58,9 +80,10 @@ async function stand(env = {}) {
       .run(w.product, w.tier, w.faction, w.qty, w.pay, w.xp, w.renown, w.track, who.id, slot, day);
     return { ...w, id: raw.prepare('SELECT id FROM craft_writs WHERE player = ? AND slot = ? AND day = ?').get(who.id, slot, day).id };
   };
-  const brew = async (who, potion, keys) => {
-    for (const k of keys) give(who, k, 'own', 1);
-    const r = await s.call('/v1/prof/brew', { character: who.character, potion, keys, rid: rid() }, who.secret);
+  /** a mix of `tries` at an alchemy station, each key's units given at `origin`, every try made (the lowest roll) */
+  const mix = async (who, tries, keys = HEALING, origin = 'own') => {
+    for (const k of keys) give(who, k, origin, tries);
+    const r = await steered(0, () => s.call('/v1/prof/mix', { character: who.character, keys, tries, rid: rid() }, who.secret));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body;
   };
@@ -71,7 +94,7 @@ async function stand(env = {}) {
     return r.body.pieces.map((p) => p.provenance);
   };
   const deliver = (who, id, extra = {}) => s.call('/v1/writs/craft', { character: who.character, id, rid: rid(), realm: who.at(), ...extra }, who.secret);
-  return { ...s, raw, give, xpOf, setXp, balance, record, pack, board, aim, brew, cook, deliver };
+  return { ...s, raw, give, xpOf, setXp, balance, record, pack, board, aim, mix, cook, deliver };
 }
 
 // ─── THE BOARD ───────────────────────────────────────────────────────
@@ -80,14 +103,15 @@ test('CRAFT-WRITS service: an account\'s first board read of the day posts its t
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, 'provisioning', xpForRank(30));
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[40]);
   const first = await s.board(mac);
   const day = utcDay(_now);
-  const law = craftWritsFor(day, mac.id, { provisioning: 30, smithing: 0, smithed: false });
+  const law = craftWritsFor(day, mac.id, { provisioning: 30, alchemy: 40, smithing: 0, smithed: false });
   assert.deepEqual(first.writs.map((w) => [w.id, w.product, w.qty, w.pay, w.xp, w.renown, w.track, w.faction, w.state]),
     law.map((w) => [`k:${day}:${mac.character}:${w.slot}`, w.product, w.qty, w.pay, w.xp, w.renown, w.track, w.faction, 'open']));
   assert.deepEqual(first.writs.map((w) => w.kind), ['potion', 'dish', 'potion']);
   assert.deepEqual(first.today, { filled: 0, max: CRAFT_WRITS_PER_DAY });
-  assert.deepEqual([first.writs[0].brewed, first.writs[1].pieces], [0, []], 'nothing brewed, nothing cooked');
+  assert.deepEqual([first.writs[0].mixed, first.writs[1].pieces], [0, []], 'nothing mixed, nothing cooked');
   assert.deepEqual((await s.board(mac)).writs.map((w) => w.id), first.writs.map((w) => w.id), 'the same three');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM craft_writs').get().n, 3);
   // the account's second character reads the same three - the writs are the account's (E1: a character's own let an
@@ -96,13 +120,13 @@ test('CRAFT-WRITS service: an account\'s first board read of the day posts its t
   const two = { ...mac, character: R2.id, at: R2.at };
   assert.deepEqual((await s.board(two)).writs.map((w) => w.id), first.writs.map((w) => w.id), 'the account\'s three, under the first reader\'s id');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM craft_writs').get().n, 3);
-  // smithed by ANY of its characters, at the best of their ranks: a kit third, at the smith's Smithing and Mac's Provisioning
+  // smithed by ANY of its characters, at the best of their ranks: a kit third, at the smith's Smithing and Mac's Provisioning and Alchemy
   s.setXp(two, 'smithing', xpForRank(25));
   s.setXp(two, 'provisioning', xpForRank(5));
   s.raw.prepare('DELETE FROM craft_writs').run();
   const smith = await s.board(two);
   assert.equal(smith.writs[2].kind, 'kit');
-  assert.deepEqual(smith.writs.map((w) => [w.id, w.product]), craftWritsFor(day, mac.id, { provisioning: 30, smithing: 25, smithed: true }).map((w) => [`k:${day}:${two.character}:${w.slot}`, w.product]));
+  assert.deepEqual(smith.writs.map((w) => [w.id, w.product]), craftWritsFor(day, mac.id, { provisioning: 30, alchemy: 40, smithing: 25, smithed: true }).map((w) => [`k:${day}:${two.character}:${w.slot}`, w.product]));
   // the BEST, whatever the dice: a Master cook on one character, a Novice on the other - the dish a Master's alone
   s.setXp(mac, 'provisioning', xpForRank(100));
   s.raw.prepare('DELETE FROM craft_writs').run();
@@ -111,7 +135,7 @@ test('CRAFT-WRITS service: an account\'s first board read of the day posts its t
   for (let i = 0; i < 3; i++) {
     _now += DAY;
     const next = await s.board(i % 2 ? mac : two);
-    assert.deepEqual(next.writs.map((w) => w.product), craftWritsFor(utcDay(_now), mac.id, { provisioning: 100, smithing: 25, smithed: true }).map((w) => w.product), `day ${i}`);
+    assert.deepEqual(next.writs.map((w) => w.product), craftWritsFor(utcDay(_now), mac.id, { provisioning: 100, alchemy: 40, smithing: 25, smithed: true }).map((w) => w.product), `day ${i}`);
   }
   // another account: its own, never Mac's - and a character id that is not its own posts nothing and reads nothing
   const ann = await s.seated('Ann');
@@ -128,67 +152,69 @@ test('CRAFT-WRITS service: an account\'s first board read of the day posts its t
 
 // ─── A POTION WRIT ───────────────────────────────────────────────────
 
-test('CRAFT-WRITS service: a potion writ filled - two Novice brews of Healing (two potions each, witnessed whole), its four bottles out of the realm record (the plain before the Potent, a stack giving part of itself), the pay struck as a `craft-writ` mint, twice it to Provisioning, the Renown at the rate, the Temple of Stendarr\'s standing on the Roll, the record one on; asked again, its row; the brews it took are taken (mutants: the brews uncounted; the pay\'s line; the XP\'s track; the Roll\'s faction)', async () => {
+test('CRAFT-WRITS service: a potion writ filled - four Novice potions of Restore Health mixed (one a try), its four bottles out of the realm record (the bottles of its effect alone before those of two, a stack giving part of itself), the pay struck as a `craft-writ` mint, twice it to Alchemy, the Renown at the rate, the Temple of Stendarr\'s standing on the Roll, the record one on; asked again, its row; the mixes it took are taken (mutants: the mixes uncounted; the fewer effects first; the pay\'s line; the XP\'s track; the Roll\'s faction)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const w = s.aim(mac, 0, 'potion:healing');
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
   assert.equal(w.qty, 4);
   // the Roll keeps the Temple of Stendarr for this character (CHAP1's row), at 10
   s.raw.prepare('INSERT INTO npc_roll_heads (char_id, player, cap, seq, tag, seeded_at, updated_at) VALUES (?, ?, 0, 1, ?, ?, ?)').run(mac.character, mac.id, 'seed', _now, _now);
   s.raw.prepare('INSERT INTO npc_roll (char_id, player, faction_id, rep, owed, member) VALUES (?, ?, ?, 10, 0, 0)').run(mac.character, mac.id, DIVINES.Stendarr);
-  // nothing brewed: refused, nothing moved
-  s.pack(mac, [bottles('potion:healing', 4), { templateIndex: 1, name: 'Torch' }]);
+  // nothing mixed: refused, nothing moved
+  s.pack(mac, [bottles(4), { templateIndex: 1, name: 'Torch' }]);
   const none = await s.deliver(mac, w.id);
-  assert.deepEqual([none.status, none.body], [409, { error: 'craft-unbrewed' }], 'looted bottles: no brew stands behind them');
+  assert.deepEqual([none.status, none.body], [409, { error: 'craft-unmixed' }], 'looted bottles: no mix stands behind them');
   assert.deepEqual([mac.at().seq, s.record(mac).items.length, s.balance(mac)], [1, 2, 0], 'the record untouched');
-  const b1 = await s.brew(mac, 'healing', HEALING);
-  const b2 = await s.brew(mac, 'healing', HEALING);
-  assert.deepEqual([b1.count, b2.count], [2, 2]);
-  assert.deepEqual(s.raw.prepare('SELECT witnessed FROM prof_brews WHERE char_id = ?').all(mac.character).map((r) => r.witnessed), [1, 1], 'no loose unit: witnessed whole');
-  assert.equal((await s.board(mac)).writs[0].brewed, 4);
-  s.pack(mac, [bottles('potion:healing', 3, { potent: 25 }), { templateIndex: 1, name: 'Torch' }, bottles('potion:healing', 2)]);
-  const xp0 = s.xpOf(mac, 'provisioning');
+  const m1 = await s.mix(mac, 2);
+  const m2 = await s.mix(mac, 2);
+  assert.deepEqual([m1.made, m2.made], [2, 2]);
+  assert.equal((await s.board(mac)).writs[0].mixed, 4);
+  s.pack(mac, [bottles(3, BOTH), { templateIndex: 1, name: 'Torch' }, bottles(2)]);
+  const xp0 = s.xpOf(mac, 'alchemy');
   // where the home holds the guilds the guild's credit is also a line its home takes (rollServed.js)
   s.env.OWN_MODE = 'guilds:server';
   const ok = await s.deliver(mac, w.id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.deepEqual([ok.body.pay, ok.body.xp, ok.body.writ.state, ok.body.today, ok.body.realm, ok.body.renown.credited], [w.pay, w.xp, 'mine', { filled: 1, max: 3 }, { seq: 2 }, renownRate(2 * w.pay)]);
-  assert.deepEqual([s.balance(mac), ok.body.balance, s.xpOf(mac, 'provisioning') - xp0, ok.body.track.profession], [w.pay, w.pay, w.xp, 'provisioning']);
+  assert.deepEqual([s.balance(mac), ok.body.balance, s.xpOf(mac, 'alchemy') - xp0, ok.body.track.profession], [w.pay, w.pay, w.xp, 'alchemy']);
   assert.deepEqual(s.raw.prepare("SELECT kind, amount, src_kind, dst_id, rid FROM marks_ledger WHERE kind = 'craft-writ'").all().map((r) => ({ ...r })),
     [{ kind: 'craft-writ', amount: w.pay, src_kind: 'mint', dst_id: mac.id, rid: `craft:${w.id}` }]);
   const rec = s.record(mac);
-  assert.deepEqual(rec.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1, it.potent ?? 0]), [['bottle', 1, 25], ['Torch', 1, 0]], 'the two plain and two of the Potent three gone');
+  assert.deepEqual(rec.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1, it.mix?.e.length ?? 0]), [['bottle', 1, 2], ['Torch', 1, 0]], 'the two of one effect and two of the three of two gone');
   assert.equal(Number(s.raw.prepare('SELECT rep FROM npc_roll WHERE char_id = ? AND faction_id = ?').get(mac.character, DIVINES.Stendarr).rep), 10 + HALL_WRIT_REP);
   assert.deepEqual(s.raw.prepare('SELECT faction_id AS f, amount FROM npc_roll_given WHERE char_id = ?').all(mac.character).map((r) => ({ ...r })), [{ f: DIVINES.Stendarr, amount: HALL_WRIT_REP }]);
   const again = await s.call('/v1/writs/craft', { character: mac.character, id: w.id, rid: `cw-${String(_rid).padStart(8, '0')}`, realm: mac.at() }, mac.secret);
   assert.deepEqual([again.status, again.body.repeat, again.body.pay, s.balance(mac)], [200, true, w.pay, w.pay], 'its row\'s answer, nothing struck twice');
   assert.equal((await s.board(mac)).writs[0].state, 'mine');
-  // the four brews are spent: another Healing writ tomorrow asks brews of its own
+  // the four mixed are spent: another Restore Health writ tomorrow asks mixes of its own
   _now += DAY;
   await s.board(mac);
-  const w2 = s.aim(mac, 0, 'potion:healing');
-  s.pack(mac, [bottles('potion:healing', 4)]);
-  assert.deepEqual((await s.deliver(mac, w2.id)).body, { error: 'craft-unbrewed' }, 'yesterday\'s four went to yesterday\'s writ');
+  const w2 = s.aim(mac, 0, 'mix:restoreHealth');
+  s.pack(mac, [bottles(4)]);
+  assert.deepEqual((await s.deliver(mac, w2.id)).body, { error: 'craft-unmixed' }, 'yesterday\'s four went to yesterday\'s writ');
 });
 
-// PIN MOVED (ANY-GOODS, FIELD BUGS 2026-10-26, the owner: "Crafting writs should work with even store bought ingredients"):
-// a cauldron that spent a LOOSE unit was no witness and its potions filled nothing - it is the character's brew now
-test('CRAFT-WRITS service: a cauldron that spent a LOOSE unit (looted, or bought with gold - ANY-GOODS) is the character\'s brew all the same - its potions count; too few brews are refused craft-unbrewed; brews without the bottles in the record are refused craft-goods-gone and nothing moves; a writ of another character, of yesterday, or with no record named is refused (mutants: the witness asked again; the record\'s take)', async () => {
+test('CRAFT-WRITS service: any mix of the character\'s with the writ\'s effect counts - one that spent a LOOSE unit, one of a herb and an Apothecaries\' good with a second effect - but never one of the Apothecaries\' goods alone, nor one without the effect; too few are refused craft-unmixed; mixes without the bottles in the record are refused craft-goods-gone and nothing moves; a writ of another character, of yesterday, or with no record named is refused (mutants: the counter\'s goods counted; the effect unread; the record\'s take)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const w = s.aim(mac, 0, 'potion:healing');
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
   s.give(mac, 'p1:16', 'loose', 1);
-  await s.brew(mac, 'healing', HEALING);
-  assert.deepEqual(s.raw.prepare('SELECT witnessed FROM prof_brews WHERE char_id = ?').all(mac.character).map((r) => r.witnessed), [0], 'it spent the loose Red Berries - its record says so');
-  assert.equal((await s.board(mac)).writs[0].brewed, 2, 'and the card counts it');
-  s.pack(mac, [bottles('potion:healing', 4)]);
-  assert.deepEqual((await s.deliver(mac, w.id)).body, { error: 'craft-unbrewed' }, 'two brewed of four');
-  await s.brew(mac, 'healing', HEALING);
-  s.pack(mac, [bottles('potion:healing', 3)]);
+  await s.mix(mac, 1);
+  assert.deepEqual(s.raw.prepare('SELECT witnessed FROM prof_mixes WHERE char_id = ?').all(mac.character).map((r) => r.witnessed), [0], 'it spent the loose Red Berries - its record says so');
+  assert.deepEqual((await s.mix(mac, 1, COUNTER, 'bought')).record.e.map(([id]) => id), ['restoreHealth'], 'Restore Health, of the counter\'s goods alone');
+  assert.deepEqual((await s.mix(mac, 1, FATIGUE)).record.e.map(([id]) => id), ['restoreFatigue']);
+  assert.deepEqual((await s.mix(mac, 1, ['p2:30', 'reagent:elixir-vitae'])).record.e.map(([id]) => id), BOTH.e.map(([id]) => id));
+  assert.equal((await s.board(mac)).writs[0].mixed, 2, 'the loose one and the herb with the counter\'s good');
+  s.pack(mac, [bottles(4)]);
+  assert.deepEqual((await s.deliver(mac, w.id)).body, { error: 'craft-unmixed' }, 'two mixed of four');
+  await s.mix(mac, 2);
+  s.pack(mac, [bottles(3)]);
   const gone = await s.deliver(mac, w.id);
   assert.deepEqual([gone.status, gone.body, mac.at().seq, s.balance(mac)], [409, { error: 'craft-goods-gone' }, 1, 0], 'three bottles of four: nothing out, nothing struck');
+  s.pack(mac, [bottles(4, FATIGUE_RECORD)]);
+  assert.deepEqual((await s.deliver(mac, w.id)).body, { error: 'craft-goods-gone' }, 'four bottles, none of its effect');
   assert.deepEqual(Object.values(await s.call('/v1/writs/craft', { character: mac.character, id: w.id, rid: rid() }, mac.secret)), [400, { error: 'realm-needed' }]);
   // a character that is no realm character at all (the router's seat asks first; the act's own door holds too)
   const row = s.raw.prepare('SELECT * FROM players WHERE id = ?').get(mac.id);
@@ -196,7 +222,7 @@ test('CRAFT-WRITS service: a cauldron that spent a LOOSE unit (looted, or bought
   const ann = await s.seated('Ann');
   assert.deepEqual((await s.call('/v1/writs/craft', { character: ann.character, id: w.id, rid: rid(), realm: ann.at() }, ann.secret)).body, { error: 'no-writ' });
   _now += DAY;
-  s.pack(mac, [bottles('potion:healing', 4)]);
+  s.pack(mac, [bottles(4)]);
   assert.deepEqual((await s.deliver(mac, w.id)).body, { error: 'writ-expired' });
   // the character that read first deleted: the account's writs stand - E1, they were never its own
   await s.board(ann);
@@ -230,7 +256,7 @@ test('CRAFT-WRITS service: a dish writ filled by three servings of the character
   assert.deepEqual(s.record(mac).items.map((it) => it.name), ['Torch']);
 });
 
-test('CRAFT-WRITS service: a kit writ\'s XP is Smithing\'s, its kits made with the smith\'s counter leather (AUDIT CRAFT-WRITS T2: a piece of goods bought for silver is still its maker\'s); the account\'s writs are filled by any of its characters, each with its OWN witnessed brews (another\'s count for nothing - T3), the XP and Renown its own; the day\'s three filled, every card is "mine" and the count 3 of 3; the next day three more; a balance with no room is refused marks-full (mutants: the brews\' character; the filler; the bought refused; the owner only - the day\'s count is the schema\'s, its mutant equivalent)', async () => {
+test('CRAFT-WRITS service: a kit writ\'s XP is Smithing\'s, its kits made with the smith\'s counter leather (AUDIT CRAFT-WRITS T2: a piece of goods bought for silver is still its maker\'s); the account\'s writs are filled by any of its characters, each with its OWN mixes (another\'s count for nothing - T3), the XP and Renown its own; the day\'s three filled, every card is "mine" and the count 3 of 3; the next day three more; a balance with no room is refused marks-full (mutants: the mixes\' character; the filler; the bought refused; the owner only - the day\'s count is the schema\'s, its mutant equivalent)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, 'smithing', xpForRank(10));
@@ -251,25 +277,23 @@ test('CRAFT-WRITS service: a kit writ\'s XP is Smithing\'s, its kits made with t
   const ok = await s.deliver(mac, kit.id, { pieces: kits });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.deepEqual([ok.body.track.profession, s.xpOf(mac, 'smithing') - smith0], ['smithing', kit.xp]);
-  // Mac's own Healing brews - four witnessed, never the account's
-  const heal = s.aim(mac, 0, 'potion:healing');
-  await s.brew(mac, 'healing', HEALING);
-  await s.brew(mac, 'healing', HEALING);
+  // Mac's own four of Restore Health, never the account's
+  const heal = s.aim(mac, 0, 'mix:restoreHealth');
+  await s.mix(mac, 4);
   // the account takes up its second character (it holds the lease now): the same three, the kit Mac's, filled
   const R2 = await seatRealm(s.env, mac.secret, 'Mac Two');
   const two = { ...mac, character: R2.id, at: R2.at };
   const view = await s.board(two);
   assert.deepEqual([view.writs.map((w) => w.id), view.writs.map((w) => w.state), view.today], [[heal.id, view.writs[1].id, kit.id], ['open', 'open', 'mine'], { filled: 1, max: 3 }]);
-  assert.equal(view.writs[0].brewed, 0, 'Mac\'s four are Mac\'s');
-  s.pack(two, [bottles('potion:healing', 4)]);
+  assert.equal(view.writs[0].mixed, 0, 'Mac\'s four are Mac\'s');
+  s.pack(two, [bottles(4)]);
   const short = await s.deliver(two, heal.id);
-  assert.deepEqual([short.status, short.body, two.at().seq], [409, { error: 'craft-unbrewed' }, 1], 'another character\'s brews fill nothing: nothing out of the record');
-  await s.brew(two, 'healing', HEALING);
-  await s.brew(two, 'healing', HEALING);
-  const [macProv, twoProv] = [s.xpOf(mac, 'provisioning'), s.xpOf(two, 'provisioning')];
+  assert.deepEqual([short.status, short.body, two.at().seq], [409, { error: 'craft-unmixed' }, 1], 'another character\'s mixes fill nothing: nothing out of the record');
+  await s.mix(two, 4);
+  const [macAlc, twoAlc] = [s.xpOf(mac, 'alchemy'), s.xpOf(two, 'alchemy')];
   const filled = await s.deliver(two, heal.id);
   assert.equal(filled.status, 200, JSON.stringify(filled.body));
-  assert.deepEqual([s.xpOf(two, 'provisioning') - twoProv, s.xpOf(mac, 'provisioning') - macProv, filled.body.track.profession, filled.body.writ.state], [heal.xp, 0, 'provisioning', 'mine'], 'the filler\'s XP');
+  assert.deepEqual([s.xpOf(two, 'alchemy') - twoAlc, s.xpOf(mac, 'alchemy') - macAlc, filled.body.track.profession, filled.body.writ.state], [heal.xp, 0, 'alchemy', 'mine'], 'the filler\'s XP');
   assert.deepEqual(s.raw.prepare('SELECT filled_char FROM craft_writs WHERE filled_at IS NOT NULL ORDER BY slot').all().map((r) => r.filled_char), [two.character, mac.character]);
   // the third by hand: the day's three filled - the schema holds the count (three slots an account a day, UNIQUE(day,
   // player, slot)); the decision's own count is the faucet's word beside it
@@ -281,17 +305,16 @@ test('CRAFT-WRITS service: a kit writ\'s XP is Smithing\'s, its kits made with t
   const next = await s.board(two);
   assert.deepEqual([next.writs.map((w) => w.id.split(':')[2]), next.today.filled], [[two.character, two.character, two.character], 0]);
   // marks-full: a balance at the cap
-  const w4 = s.aim(two, 0, 'potion:healing');
-  await s.brew(two, 'healing', HEALING);
-  await s.brew(two, 'healing', HEALING);
-  s.pack(two, [bottles('potion:healing', 4)]);
+  const w4 = s.aim(two, 0, 'mix:restoreHealth');
+  await s.mix(two, 4);
+  s.pack(two, [bottles(4)]);
   s.raw.prepare('UPDATE marks SET balance = ? WHERE account = ?').run(10_000_000, mac.id);
   assert.deepEqual((await s.deliver(two, w4.id)).body, { error: 'marks-full' });
 });
 
 // ─── AUDIT CRAFT-WRITS (bible/01-Overview/audits/Audit-Craft-Writs.md) ─
 
-test('AUDIT CRAFT-WRITS S1: a potion writ\'s brews are counted against the potion writs the character filled of THAT potion alone - a stew writ filled first takes none of them (the decision bound the product as the subquery\'s own column, so every filled writ of any product was taken away) (mutants: the product unbound)', async () => {
+test('AUDIT CRAFT-WRITS S1: a potion writ\'s mixes are counted against the potion writs the character filled of THAT effect alone - a stew writ filled first takes none of them (the decision bound the product as the subquery\'s own column, so every filled writ of any product was taken away) (mutants: the product unbound)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
@@ -299,11 +322,10 @@ test('AUDIT CRAFT-WRITS S1: a potion writ\'s brews are counted against the potio
   const pvs = [...await s.cook(mac, 'stew:north'), ...await s.cook(mac, 'stew:north'), ...await s.cook(mac, 'stew:north')];
   s.pack(mac, pvs.map((pv) => ({ group: 'UselessItems2', templateIndex: 685, provenance: pv, recipe: 'stew:north', name: 'Hunter\'s Stew' })));
   assert.equal((await s.deliver(mac, stew.id, { pieces: pvs })).status, 200);
-  const w = s.aim(mac, 0, 'potion:healing');
-  await s.brew(mac, 'healing', HEALING);
-  await s.brew(mac, 'healing', HEALING);
-  s.pack(mac, [bottles('potion:healing', 4)]);
-  assert.equal((await s.board(mac)).writs[0].brewed, 4);
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
+  await s.mix(mac, 4);
+  s.pack(mac, [bottles(4)]);
+  assert.equal((await s.board(mac)).writs[0].mixed, 4);
   const ok = await s.deliver(mac, w.id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body) + JSON.stringify(s.raw.prepare('SELECT product, qty, filled_at FROM craft_writs').all()));
 });
@@ -324,10 +346,9 @@ test('AUDIT CRAFT-WRITS S4: a writ already filled, asked again under a new reque
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const w = s.aim(mac, 0, 'potion:healing');
-  await s.brew(mac, 'healing', HEALING);
-  await s.brew(mac, 'healing', HEALING);
-  s.pack(mac, [bottles('potion:healing', 8)]);
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
+  await s.mix(mac, 4);
+  s.pack(mac, [bottles(8)]);
   assert.equal((await s.deliver(mac, w.id)).status, 200);
   const at = mac.at();
   const again = await s.deliver(mac, w.id);
@@ -365,7 +386,7 @@ test('AUDIT CRAFT-WRITS T3: every guard on a piece holds on the board and in the
   }
 });
 
-test('AUDIT CRAFT-WRITS T3: the hour\'s sweep takes an open writ only a whole day after its own ended - and never a filled one, whose brews it took would come back to pay again (mutants: the filled kept; the day\'s grace)', async () => {
+test('AUDIT CRAFT-WRITS T3: the hour\'s sweep takes an open writ only a whole day after its own ended - and never a filled one, whose mixes it took would come back to pay again (mutants: the filled kept; the day\'s grace)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
@@ -381,18 +402,18 @@ test('AUDIT CRAFT-WRITS T3: the rest of the fill - Renown added to a track the c
   const s = await stand({ CHAPTERS_OPEN: 'off' });
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const w = s.aim(mac, 0, 'potion:healing');
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
   s.raw.prepare('INSERT INTO renown_tracks (player, char_id, name, xp, created_at, updated_at) VALUES (?, ?, NULL, 100, ?, ?)').run(mac.id, mac.character, _now, _now);
   s.raw.prepare('INSERT INTO npc_roll_heads (char_id, player, cap, seq, tag, seeded_at, updated_at) VALUES (?, ?, 0, 1, ?, ?, ?)').run(mac.character, mac.id, 'seed', _now, _now);
   s.raw.prepare('INSERT INTO npc_roll (char_id, player, faction_id, rep, owed, member) VALUES (?, ?, ?, 10, 0, 0)').run(mac.character, mac.id, DIVINES.Stendarr);
-  // two other crafts past Journeyman: Provisioning's limit is the rank below it, nine short
-  const past = rankXp(JOURNEYMAN_RANK + 1);
+  // three other crafts past Journeyman: Alchemy's limit is the rank below it on its own curve, nine short
+  const past = rankXp(JOURNEYMAN_RANK + 1), alchemyPast = ALCHEMY_RANK_XP[JOURNEYMAN_RANK + 1];
   s.setXp(mac, 'smithing', past);
   s.setXp(mac, 'enchanting', past);
-  await s.brew(mac, 'healing', HEALING);
-  await s.brew(mac, 'healing', HEALING);
-  s.setXp(mac, 'provisioning', past - 10);
-  s.pack(mac, [bottles('potion:healing', 4)]);
+  s.setXp(mac, 'provisioning', past);
+  await s.mix(mac, 4);
+  s.setXp(mac, 'alchemy', alchemyPast - 10);
+  s.pack(mac, [bottles(4)]);
   // the judge holds the character: nothing out, nothing struck - the route's own hold, behind the router's progress gate
   s.raw.prepare("UPDATE realm_characters SET held = 'staff' WHERE id = ?").run(mac.character);
   assert.equal((await s.deliver(mac, w.id)).status, 403, 'the router\'s gate');
@@ -403,8 +424,8 @@ test('AUDIT CRAFT-WRITS T3: the rest of the fill - Renown added to a track the c
   s.raw.prepare('UPDATE realm_characters SET held = NULL WHERE id = ?').run(mac.character);
   const ok = await s.deliver(mac, w.id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
-  assert.deepEqual([ok.body.xp, s.xpOf(mac, 'provisioning'), ok.body.renown.credited, Number(s.raw.prepare('SELECT xp FROM renown_tracks WHERE char_id = ?').get(mac.character).xp)],
-    [9, past - 1, w.renown, 100 + w.renown], 'nine to the limit; the Renown added to the hundred');
+  assert.deepEqual([ok.body.xp, s.xpOf(mac, 'alchemy'), ok.body.renown.credited, Number(s.raw.prepare('SELECT xp FROM renown_tracks WHERE char_id = ?').get(mac.character).xp)],
+    [9, alchemyPast - 1, w.renown, 100 + w.renown], 'nine to the limit; the Renown added to the hundred');
   assert.equal(Number(s.raw.prepare('SELECT rep FROM npc_roll WHERE char_id = ?').get(mac.character).rep), 10, 'the Chapters shut: no standing');
   assert.deepEqual(progressSpentOf('/v1/writs/craft', ok.body), [['prof', 9], ['renown', w.renown]]);
   assert.deepEqual(progressSpentOf('/v1/writs/craft', { ...ok.body, repeat: true }), []);
@@ -420,10 +441,10 @@ test('AUDIT CRAFT-WRITS S5: a request id that filled ANOTHER writ while this one
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const a = s.aim(mac, 0, 'potion:healing');
-  const b = s.aim(mac, 2, 'potion:healing');
-  for (let i = 0; i < 4; i++) await s.brew(mac, 'healing', HEALING);
-  s.pack(mac, [bottles('potion:healing', 8)]);
+  const a = s.aim(mac, 0, 'mix:restoreHealth');
+  const b = s.aim(mac, 2, 'mix:restoreHealth');
+  await s.mix(mac, 8);
+  s.pack(mac, [bottles(8)]);
   const same = rid();
   assert.equal((await s.call('/v1/writs/craft', { character: mac.character, id: a.id, rid: same, realm: mac.at() }, mac.secret)).status, 200);
   // the same request asked over writ B, its first read of the id made before A's batch landed (a proxy hides the row once)

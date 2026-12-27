@@ -1,0 +1,50 @@
+[
+  {
+    "name": "CARAVAN-STATIONS-any-visitor",
+    "file": "server/src/caravanStations.js",
+    "old": "  if (!seatsCharacter(room, ci)) return Response.json({ ok: true, here: false });\n",
+    "new": "",
+    "tests": ["test/server/caravan_stations.test.js"],
+    "why": "a character with no socket in the caravan's room works its stations free from anywhere"
+  },
+  {
+    "name": "CARAVAN-STATIONS-any-piece",
+    "file": "server/src/caravanStations.js",
+    "old": ".some((piece) => piece.station === wanted);",
+    "new": ".some(() => true);",
+    "tests": ["test/server/caravan_stations.test.js", "test/server/charhome_stations.test.js"],
+    "why": "a caravan with any piece in it serves every station free"
+  },
+  {
+    "name": "CARAVAN-STATIONS-a-stale-document",
+    "file": "server/src/caravanStations.js",
+    "old": "  if (!kept || !(nowMs - (Number(kept.at) || 0) < PARK_TTL_MS)) return false;",
+    "new": "  if (!kept) return false;",
+    "tests": ["test/server/caravan_stations.test.js"],
+    "why": "pieces the room's alarm is about to forget still serve a visitor"
+  },
+  {
+    "name": "CARAVAN-STATIONS-any-caravan-free",
+    "file": "server/src/stationActs.js",
+    "old": "(a.cv !== undefined && (await caravanHoldsStation(env, a.cv, id, a.f)))",
+    "new": "a.cv !== undefined",
+    "tests": ["test/server/charhome_stations.test.js"],
+    "why": "naming any caravan makes every station free, on the page's word alone"
+  },
+  {
+    "name": "CARAVAN-STATIONS-caravan-without-own",
+    "file": "src/net/realm/actKinds.js",
+    "old": "(a.cv === undefined || (a.own === 1 && caravanRoomOf(a.cv) !== null))",
+    "new": "(a.cv === undefined || caravanRoomOf(a.cv) !== null)",
+    "tests": ["test/server/charhome_stations.test.js"],
+    "why": "a fee asked at a shop's station could name a caravan"
+  },
+  {
+    "name": "CARAVAN-STATIONS-caravan-unnamed",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "    return { own: 1, ...(caravan ? { cv: caravan } : {}) };",
+    "new": "    return { own: 1 };",
+    "tests": ["test/scenes/stationfees.test.js"],
+    "why": "a visitor's page never names the caravan, and the home takes the station's fee"
+  }
+]

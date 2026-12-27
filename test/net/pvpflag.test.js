@@ -287,10 +287,10 @@ test('PVP-SKULL THE OVERWORLD (scenes/travelViewMarks.js, scenes/travelView.js, 
   const marks = rd('src/scenes/travelViewMarks.js');
   assert.equal(marks.match(/skull: pvpSkullOf\((d|t)\.id\) \}\);/g)?.length, 3, 'the stranger, the near player and the traveller');
   const view = rd('src/scenes/travelView.js');
-  assert.ok(view.includes('...(mark.skull ? { skull: mark.skull } : {}),\n  };') && view.includes('if (mark.skull) record.skull = mark.skull;'), 'carried to the readout, made and kept');
+  assert.ok(view.includes('...(mark.skull ? { skull: mark.skull } : {}),\n') && view.includes('if (mark.skull) record.skull = mark.skull;'), 'carried to the readout, made and kept');
   const hud = rd('src/ui/travel/travelViewHud.js');
   assert.ok(hud.includes("else if (sk) g.drawImage(sk, inScreen(x - SKULL_PX / 2, SKULL_PX, vw), ly - SKULL_PX - 1, SKULL_PX, SKULL_PX);"));
-  assert.ok(hud.includes("q.m.color ?? '', q.m.skull ?? '');"), 'a skull up or down draws the picture again');
+  assert.ok(hud.includes("q.m.color ?? '', q.m.skull ?? '', "), 'a skull up or down draws the picture again');
 });
 
 test('PVP-EDGE (systems/wild/zoneEdge.js, net/online.js, net/wire.js, net/wild/wildRef.js, relay): safe passage only for a walk in over the zone\'s edge - a step outside close and just now; a teleport, a town\'s streets left or a rise is none; the word rides the entry alone, the wire and the relay carry it, the referee asks it (mutants: the distance unread; the time unread; the word on every keepalive; the wire\'s `ed` dropped; the relay\'s unpassed; the referee unasking)', async () => {

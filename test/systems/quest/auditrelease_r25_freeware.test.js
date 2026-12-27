@@ -24,11 +24,11 @@ const HAVE = !!ARENA2 && ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 
 /** The givers: each a capital's hall (the Imperial City's district slice of its kind), its quest list's quest whose sites
  *  leave town, and a Daedra summoned in each province. */
 const GIVERS = [
-  ['Solitude', [1569, -430], 'Skyrim', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
-  ['Mournhold', [3293, 550], 'Morrowind', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Hircine)', 'X0C00Y00', 0]]],
-  ['Imperial City, Arena District', [2074, 658], 'Cyrodiil', [['Fighters Guild', 'M0B00Y07', 41]]],
-  ['Imperial City, Arcane University', [2076, 664], 'Cyrodiil', [['Mages Guild', 'N0B00Y06', 40]]],
-  ['Imperial City, Temple District', [2066, 660], 'Cyrodiil', [['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
+  ['Solitude', [1300, -246], 'Skyrim', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
+  ['Mournhold', [2440, 801], 'Morrowind', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Hircine)', 'X0C00Y00', 0]]],
+  ['Imperial City, Arena District', [1596, 800], 'Cyrodiil', [['Fighters Guild', 'M0B00Y07', 41]]],
+  ['Imperial City, Arcane University', [1598, 806], 'Cyrodiil', [['Mages Guild', 'N0B00Y06', 40]]],
+  ['Imperial City, Temple District', [1588, 802], 'Cyrodiil', [['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
 ];
 /** The quests whose start puts a target at a site past the Bay (a foe at a lair, an item at an inn); the others place theirs
  *  in a later task (M0B00Y07 its bear, C0B00Y00 its ghosts at the house). */
@@ -45,19 +45,19 @@ test('R2-5 with ARENA2: a Fighters Guild, a Mages Guild, a temple, a social give
   const { standAt, lairsNear } = world.places.provinceQuestPlaces;
   // THE BOUND, BY COUNT: at a pixel no table read before, at most PROVINCE_LAIR_ROLLS first rolls (here every one of them,
   // the lairs asked for unbounded), the nearest PROVINCE_LAIR_COUNT where that many stand, and the same cells again cost none
-  const many = lairsNear(2600, 300, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS);
+  const many = lairsNear(2400, 600, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS);
   assert.equal(lairsNear.rolled, PROVINCE_LAIR_ROLLS, 'the rolls bounded');
   assert.ok(many.length > PROVINCE_LAIR_COUNT && many.length <= PROVINCE_LAIR_ROLLS, `${many.length} lairs of ${PROVINCE_LAIR_ROLLS} cells`);
-  const near = lairsNear(2600, 300, PROVINCE_LAIR_REACH, PROVINCE_LAIR_COUNT, PROVINCE_LAIR_ROLLS);
+  const near = lairsNear(2400, 600, PROVINCE_LAIR_REACH, PROVINCE_LAIR_COUNT, PROVINCE_LAIR_ROLLS);
   assert.equal(lairsNear.rolled, 0, 'the cells kept');
   assert.equal(near.length, PROVINCE_LAIR_COUNT, 'the nearest, counted');
   // R2-5d: THE BOUND IS THE PIXEL'S - at a pixel no call read before, the lairs of its PROVINCE_LAIR_ROLLS nearest cells;
   // after the whole reach is read (a warm client), the same: a warm client reads no further than a cold one
-  const cold = lairsNear(2650, 250, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS);
-  lairsNear(2650, 250, PROVINCE_LAIR_REACH, Infinity, 100000);
-  assert.deepEqual(lairsNear(2650, 250, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS), cold, 'warm or cold, the same lairs');
+  const cold = lairsNear(2450, 650, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS);
+  lairsNear(2450, 650, PROVINCE_LAIR_REACH, Infinity, 100000);
+  assert.deepEqual(lairsNear(2450, 650, PROVINCE_LAIR_REACH, Infinity, PROVINCE_LAIR_ROLLS), cold, 'warm or cold, the same lairs');
   // every lair a table lists stands as itself - its pixel free of the places the build stands first (IC's outskirts' towns)
-  for (const l of lairsNear(2069, 658, 24)) assert.equal(standAt(l.px, l.py)?.mapTableData.mapId, l.mapId, `${l.name} @ ${l.px},${l.py} stands as the lair`);
+  for (const l of lairsNear(1591, 800, 24)) assert.equal(standAt(l.px, l.py)?.mapTableData.mapId, l.mapId, `${l.name} @ ${l.px},${l.py} stands as the lair`);
   QUEST_REACH_TUNING.override = true;   // NEARBY-QUESTS, as the game's default has it (systems/features.js 'nearby-quests')
   after(() => { QUEST_REACH_TUNING.override = null; });
   const table = [];
@@ -127,13 +127,13 @@ test('R2-5 with ARENA2: a Fighters Guild, a Mages Guild, a temple, a social give
   // R2-5c: THE CENTRE'S LOCAL SITES - a questor in the Imperial City's centre slice (no building stands there) gives work
   // whose local sites are the city's nearest district slices', under their quest names, found again by them
   {
-    const centre = standAt(2069, 658);
+    const centre = standAt(1591, 800);
     assert.equal(centre?.exterior?.buildings?.length, 0, 'the centre stands no building');
     for (const [giver, name, factionID] of [['Mages Guild', 'N0B20Y02', 40], ['social (commoner)', 'A0C00Y06', 0]]) {   // each asks the centre for a home it has none of (the probe's: 'Could not find local site ... in Cyrodiil/Imperial City')
-      const L = await questLayerAt(world, { pixel: { x: 2069, y: 658 }, location: centre });
+      const L = await questLayerAt(world, { pixel: { x: 1591, y: 800 }, location: centre });
       L.machine.setLastNPCClicked({ hash: 1, mapID: centre.mapTableData.mapId, nameSeed: 7, buildingKey: 0, factionID, gender: 0 });
       const t0 = Date.now();
-      const quest = quiet(() => L.machine.parseQuestForLists(questSource(name, true), factionID, { rolls: seeded(name.length * 31 + 2069) }));
+      const quest = quiet(() => L.machine.parseQuestForLists(questSource(name, true), factionID, { rolls: seeded(name.length * 31 + 1591) }));
       const ms = Date.now() - t0;
       assert.ok(quest, `the centre's ${giver} offers ${name} (its local sites the city's)`);
       quiet(() => { L.machine.startQuestImmediate(quest); quest.update(); });
@@ -159,18 +159,18 @@ test('R2-5 with ARENA2: a Fighters Guild, a Mages Guild, a temple, a social give
   // R2-5e: THE COUNTRYSIDE - the nearest countryside places stand as themselves, and a Skyrim giver's remote building is
   // near: within the countryside's reach of Solitude for at least one of them
   const { countryNear } = world.places.provinceQuestPlaces;
-  const rural = countryNear(1569, -430, 24, 16, 32);
+  const rural = countryNear(1300, -246, 24, 16, 32);
   assert.ok(rural.length >= 8, `${rural.length} countryside places near Solitude`);
   for (const c of rural) assert.equal(standAt(c.px, c.py)?.mapTableData.mapId, c.mapId, `${c.name} @ ${c.px},${c.py} stands as itself`);
   assert.ok(countryNear.rolled <= 32);
-  assert.ok(countryNear(1569, -430, 24, Infinity, 5).length <= 5, 'at most the pixels it may read');
+  assert.ok(countryNear(1300, -246, 24, Infinity, 5).length <= 5, 'at most the pixels it may read');
   // round the Imperial City, among its outskirts' Arena towns, every countryside row stands as itself: no row on a pixel the build stands an Arena place or a capital on
-  for (const c of countryNear(2069, 658, 24, Infinity, 64)) assert.equal(standAt(c.px, c.py)?.mapTableData.mapId, c.mapId, `${c.name} @ ${c.px},${c.py} stands as itself`);
-  assert.ok(table.some((row) => /\| Skyrim \(Solitude\) \|.*\(building\) @ (\d+),(-?\d+)/.test(row) && (([, x, y]) => Math.max(Math.abs(Number(x) - 1569), Math.abs(Number(y) + 430)) <= 24)(/@ (\d+),(-?\d+)/.exec(row))), 'a Skyrim courier\'s town near');
+  for (const c of countryNear(1591, 800, 24, Infinity, 64)) assert.equal(standAt(c.px, c.py)?.mapTableData.mapId, c.mapId, `${c.name} @ ${c.px},${c.py} stands as itself`);
+  assert.ok(table.some((row) => /\| Skyrim \(Solitude\) \|.*\(building\) @ (\d+),(-?\d+)/.test(row) && (([, x, y]) => Math.max(Math.abs(Number(x) - 1300), Math.abs(Number(y) + 246)) <= 24)(/@ (\d+),(-?\d+)/.exec(row))), 'a Skyrim courier\'s town near');
   // R2-5b: the Imperial City a destination - a remote site drawn in one of its district slices, under its quest name
   assert.ok(table.some((row) => / \| Cyrodiil .*: [A-Za-z ]+ District, quarter \d+ \(building\)/.test(row)), 'a site in a district slice of the Imperial City');
   // the lairs' work at a new questor's pixel, bounded
-  lairsNear(2600, 200, PROVINCE_LAIR_REACH, PROVINCE_LAIR_COUNT, PROVINCE_LAIR_ROLLS);
+  lairsNear(2300, 700, PROVINCE_LAIR_REACH, PROVINCE_LAIR_COUNT, PROVINCE_LAIR_ROLLS);
   assert.ok(lairsNear.rolled <= PROVINCE_LAIR_ROLLS, `${lairsNear.rolled} first rolls`);
   // SAVE, RELOG: nothing stood any more, the player on the Bay (Daggerfall's pixel) - every site found again by its name
   const bay = world.maps.getLocationByName('Daggerfall', 'Daggerfall');
@@ -250,25 +250,25 @@ test('R2-5f with ARENA2: the Imperial City\'s slices\' sites index - cold at the
     return { L, quest, city: cityStands.length, slices: new Set(sliceStands), made: ownMade.length };
   };
   // COLD AT THE CENTRE (no building stands there): each local site the city gives stands the one slice its search picked
-  const centre = pqp.standAt(2069, 658);
+  const centre = pqp.standAt(1591, 800);
   assert.equal(centre?.exterior?.buildings?.length, 0, 'the centre stands no building');
   for (const [name, factionID, sites] of [['N0B20Y02', 40, 2], ['A0C00Y06', 0, 3]]) {
-    const { L, quest, city, made } = await parse([2069, 658], centre, name, factionID, watchCity);
+    const { L, quest, city, made } = await parse([1591, 800], centre, name, factionID, watchCity);
     const fromCity = [...quest.resources.values()].filter((x) => x.isPlace && x.siteDetails?.nearSite && x.siteDetails.worldPixel && sliceQuestName(x.siteDetails.worldPixel.x, x.siteDetails.worldPixel.y) != null);
     assert.equal(fromCity.length, sites, `${name}: its local sites the city gave`);
     assert.equal(L.questWorld.provinceSites.picked(), sites, `${name}: one slice picked a search`);
     assert.equal(city, L.questWorld.provinceSites.picked(), `${name}: the stands equal the slices picked`);
     assert.equal(made, 0, `${name}: none of the city's own cells made for a walk`);
     // the same draw as the walk over every slice, nearest first, that stands each it reads
-    const before = await parse([2069, 658], centre, name, factionID, (qw) => { watchCity(qw); unindexed(qw); });
+    const before = await parse([1591, 800], centre, name, factionID, (qw) => { watchCity(qw); unindexed(qw); });
     assert.deepEqual(sitesOf(before.quest), sitesOf(quest), `${name}: the same draw`);
     assert.ok(before.city > city * 4, `${name}: the walk without the index stood ${before.city} slices, the index ${city}`);
   }
   // A REMOTE DART on a slice whose index holds no building of its kind misses unstood: a temple's remote house2, from the
   // Temple District
   {
-    const temple = pqp.standAt(2066, 660);
-    const { L, quest, slices, made } = await parse([2066, 660], temple, 'C0B00Y00', 0, () => {});
+    const temple = pqp.standAt(1588, 802);
+    const { L, quest, slices, made } = await parse([1588, 802], temple, 'C0B00Y00', 0, () => {});
     const house = [...quest.resources.values()].find((x) => x.isPlace && x.scope === 'remote');
     assert.ok(slices.size > 0, 'the darts landed on slices of the city');
     for (const k of slices) {
@@ -276,14 +276,14 @@ test('R2-5f with ARENA2: the Imperial City\'s slices\' sites index - cold at the
       assert.ok(siteIndexGives(L.questWorld.provinceSites.sliceIndexAt(x, y), house.declaredSiteLaw().p2, 0), `${sliceQuestName(x, y)} stood: its index holds a house2 (or any house, its fallback)`);
     }
     assert.equal(made, 0, 'none of the city\'s own cells made for a walk');
-    const before = await parse([2066, 660], temple, 'C0B00Y00', 0, unindexed);
+    const before = await parse([1588, 802], temple, 'C0B00Y00', 0, unindexed);
     assert.deepEqual(sitesOf(before.quest), sitesOf(quest), 'the same draw');
     assert.ok(before.slices.size > slices.size, `the darts without the index stood ${before.slices.size} slices, with it ${slices.size}`);
   }
   // EVERY SLICE A SITE MAY STAND IN, in a world of its own (none of them stood): read off its clone before it stands (nothing
   // stood), the clone the slice the build then stands, and its index the search's own answer there for every town row
   const fresh = await standWorldPastBay(ARENA2), fq = fresh.places.provinceQuestPlaces;
-  const L = await questLayerAt(fresh, { pixel: { x: 2069, y: 658 }, location: fq.standAt(2069, 658) });
+  const L = await questLayerAt(fresh, { pixel: { x: 1591, y: 800 }, location: fq.standAt(1591, 800) });
   const qw = L.questWorld;
   const place = new Place(null);
   place.symbol = new QuestSymbol('_site_');

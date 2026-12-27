@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { ARENA2, HAVE_ARENA2, arena2Bytes, installLoreWorld } from '../loreWorld.mjs';
 import { ALINOR } from '../../src/world/capitalPlans.js';
 import { buildAlinorBridges, alinorAbutments } from '../../src/world/capitalAlinor.js';
 import { northward } from '../../src/world/capitalModels.js';
@@ -140,30 +141,21 @@ test('FB1029 BRIDGE-ENDS AUDIT A1 on the game\'s own motor: a walker of Speed 30
   }
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = HAVE_ARENA2 && existsSync(join(ARENA2, 'BLOCKS.BSA'));
 
 test('FB1029 BRIDGE-ENDS (ARENA2): on the player\'s own files Alinor\'s bank tile slopes to the river\'s waterline under each bridge end, and the abutment covers it - never more than a step from the street, never under the ground, on cells its bank blocks\' automaps hold nothing on', { skip: HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
+  const bytes = arena2Bytes;
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../src/formats/blocksFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
-  const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
   const wd = await import('../../src/formats/worldData/worldDataReplacement.js');
   const tc = await import('../../src/world/tamrielCapitals.js');
   const { installCapitals } = await import('../../src/world/capitalModels.js');
   const { isMainStoryDungeon } = await import('../../src/world/dungeon/dungeonTextures.js');
   const { setLocationTiles } = await import('../../src/world/terrain/terrainTiles.js');
   const { generatePixelTerrain } = await import('../../src/world/terrain/terrainGen.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  const { maps } = await installLoreWorld();
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));

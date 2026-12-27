@@ -1,22 +1,30 @@
 [
   {
-    "name": "NODE-MARKS-the-herbs-never-marked",
+    "name": "NODE-MARKS-a-tree-herb-marked-as-a-patch",
     "file": "src/scenes/herbHost.js",
-    "old": "    mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands",
-    "new": "    mark: () => null, // NODE-MARKS: on the compass and lit while either harvest stands",
+    "old": "    mark: (p) => (gone(p) ? null : p.tree ? (p.tree.jungle != null ? jungleTreeMark(p.tree) : TREE_MARK) : PATCH_MARK),",
+    "new": "    mark: (p) => (gone(p) ? null : PATCH_MARK),",
     "tests": [
       "test/scenes/nodemarks.test.js"
     ]
   },
   {
-    "name": "NODE-MARKS-a-half-taken-patch-dropped",
+    "name": "NODE-MARKS-the-herbs-never-marked",
     "file": "src/scenes/herbHost.js",
-    "old": "  const gone = (p) => goneIn(book, p.key, 'herbs') && goneIn(book, p.key, 'food'); // GATHER-SPEED: or being counted",
-    "new": "  const gone = (p) => goneIn(book, p.key, 'herbs') || goneIn(book, p.key, 'food'); // GATHER-SPEED: or being counted",
+    "old": "    mark: (p) => (gone(p) ? null : p.tree ? (p.tree.jungle != null ? jungleTreeMark(p.tree) : TREE_MARK) : PATCH_MARK),",
+    "new": "    mark: () => null,",
     "tests": [
       "test/scenes/nodemarks.test.js"
-    ],
-    "note": "GATHER-SPEED/MARKET-SPEED (PIN MOVED): re-aimed by content - the reads batched."
+    ]
+  },
+  {
+    "name": "NODE-MARKS-a-gathered-patch-marked",
+    "file": "src/scenes/herbHost.js",
+    "old": "  const gone = (p) => goneIn(book, p.key, 'herbs');",
+    "new": "  const gone = () => false;",
+    "tests": [
+      "test/scenes/nodemarks.test.js"
+    ]
   },
   {
     "name": "NODE-MARKS-the-lift-kept",

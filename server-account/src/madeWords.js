@@ -9,10 +9,12 @@ import { madeIdOf, mintMadeWord } from '../../src/net/realm/madeGrant.js';
 import { extraStored } from '../../src/net/bagLaw.js';
 import { reforgeEssence } from '../../src/net/temperLaw.js';
 import { signingKey } from './signing.js';
+import { mixGoodOf } from '../../src/net/mixLaw.js';
 
 /** The work each route's answer is, for the routes whose answer the page lays in the pack or on a piece. */
 const WORKS = Object.freeze({
   '/v1/prof/brew': 'brew',
+  '/v1/prof/mix': 'mix',
   '/v1/stores/withdraw': 'stores',
   '/v1/prof/harvest': 'haul',
   '/v1/prof/temper': 'temper',
@@ -22,6 +24,7 @@ const WORKS = Object.freeze({
 /** The row each work's request is kept in, by its id: its time is the work's. */
 const ROWS = Object.freeze({
   brew: 'prof_brews',
+  mix: 'prof_mixes',
   stores: 'prof_withdrawals',
   haul: 'node_harvests',
   temper: 'prof_tempers',
@@ -56,6 +59,7 @@ function trophyGoodOf(r, body) {
 export function madeGoodsOf(w, r, body = null) {
   if (!r || r.ok !== true) return null;
   if (w === 'brew') return [['potion', r.potion, r.count, r.potent]];
+  if (w === 'mix') return r.made > 0 ? [mixGoodOf(r.record, r.made, r.worth)] : null;
   if (w === 'stores') return [['stuff', r.material, r.qty]];
   if (w === 'haul') {
     const g = [];

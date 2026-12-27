@@ -1,0 +1,191 @@
+[
+  {
+    "name": "BROKER-PANES-drawn-unheld",
+    "file": "src/ui/brokerPanes.js",
+    "old": "      repaintKeepingScroll(\n        shell ?? body,\n        () => {\n          draw();\n          keyRows();\n          placeSide();",
+    "new": "      ((_held, redraw) => redraw())(\n        shell ?? body,\n        () => {\n          draw();\n          keyRows();\n          placeSide();",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-another-card-left-scrolled",
+    "file": "src/ui/brokerPanes.js",
+    "old": "      if (isOtherList || cardShown !== shown.card) startOver(side);",
+    "new": "      if (isOtherList) startOver(side);",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-page-scroll-carried-over",
+    "file": "src/ui/brokerPanes.js",
+    "old": "      if (isOtherList) startOver(list);",
+    "new": "",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-rows-unkeyed",
+    "file": "src/ui/brokerPanes.js",
+    "old": "          keyRows();\n",
+    "new": "",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-any-press-takes-the-focus",
+    "file": "src/ui/brokerPanes.js",
+    "old": "        { focus: isFocusKept() },",
+    "new": "        { focus: true },",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-row-pulled-up",
+    "file": "src/ui/brokerPanes.js",
+    "old": "      if (pickedAt >= 0) list.scrollTop += rows[pickedAt].offsetTop - topsBefore[pickedAt];",
+    "new": "",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-card-under-the-whole-list",
+    "file": "src/ui/brokerPanes.js",
+    "old": "      pickedRow.after(side);",
+    "new": "      body.append(side);",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-turn-unheard",
+    "file": "src/ui/brokerPanes.js",
+    "old": "  for (const screen of [oneColumn, apartScreen]) screen?.addEventListener?.('change', onLayout);\n",
+    "new": "",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-card-scrolled-to",
+    "file": "src/ui/wyrdWindow.js",
+    "old": "    panes.side.append(card);",
+    "new": "    panes.side.append(card);\n    card.scrollIntoView?.({ block: 'start' });",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-bindings-drawn-unheld",
+    "file": "src/ui/plus/plusPadBinds.js",
+    "old": "  if (host) repaintKeepingScroll(host, drawCard);",
+    "new": "  if (host) drawCard();",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-start-panel-drawn-unheld",
+    "file": "src/ui/eliteGates/egStartPanel.js",
+    "old": "    if (root) repaintKeepingScroll(root, drawPanel);",
+    "new": "    if (root) drawPanel();",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-tavern-drawn-unheld",
+    "file": "src/ui/enhanced/enhancedTavern.js",
+    "old": "  if (host) repaintKeepingScroll(host, drawPanel);",
+    "new": "  if (host) drawPanel();",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-card-left-in-the-window",
+    "file": "src/ui/brokerPanes.js",
+    "old": "cardBox && isInBox ? cardBox : body;",
+    "new": "cardBox && isInBox ? body : body;",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-room-unasked",
+    "file": "src/ui/brokerPanes.js",
+    "old": "isCardDrawn && apartScreen?.matches);",
+    "new": "isCardDrawn);",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-box-on-every-page",
+    "file": "src/ui/brokerPanes.js",
+    "old": "cardBox && isApart && isCardDrawn",
+    "new": "cardBox && isCardDrawn",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-box-unheld",
+    "file": "src/ui/brokerPanes.js",
+    "old": "        shell ?? body,\n",
+    "new": "        body,\n",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-size-unheard",
+    "file": "src/ui/brokerPanes.js",
+    "old": "  for (const screen of [oneColumn, apartScreen]) screen?.addEventListener",
+    "new": "  for (const screen of [oneColumn]) screen?.addEventListener",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-box-for-every-window",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "pages.some((id) => CARD_APART_PAGES.has(id)) ? shell : null",
+    "new": "shell",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-sockets-card-in-the-window",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "new Set(['reforge', 'imprint', 'sockets'])",
+    "new": "new Set(['reforge', 'imprint'])",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-room-always-kept",
+    "file": "src/ui/brokerPanes.js",
+    "old": "shell?.classList.toggle(CARD_APART_CLASS, isInBox);",
+    "new": "shell?.classList.toggle(CARD_APART_CLASS, Boolean(cardBox));",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-room-never-made",
+    "file": "src/ui/brokerPanes.js",
+    "old": "shell?.classList.toggle(CARD_APART_CLASS, isInBox);",
+    "new": "shell?.classList.toggle(CARD_APART_CLASS, false);",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  }
+]

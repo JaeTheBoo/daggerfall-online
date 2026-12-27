@@ -112,8 +112,11 @@ export const PAINTED_SETS = Object.freeze([
     title: () => t('menu.repl.painted.blood', 'Blood'),
     records: Object.freeze({ marks: 0, drop: 1 }),
     paint: async () => {
-      const { bloodAtlas, bloodDropletArt, BLOOD_ATLAS_RECORD, BLOOD_DROP_RECORD } = await import('../../combat/blood/bloodArt.js');
-      return [[BLOOD_ATLAS_RECORD, bloodAtlas()], [BLOOD_DROP_RECORD, bloodDropletArt()]];
+      const [{ bloodDropletArt, BLOOD_ATLAS_RECORD, BLOOD_DROP_RECORD }, { madeBloodAtlas }] = await Promise.all([
+        import('../../combat/blood/bloodArt.js'),
+        import('../../combat/blood/bloodAtlasAhead.js'),
+      ]);
+      return [[BLOOD_ATLAS_RECORD, madeBloodAtlas()], [BLOOD_DROP_RECORD, bloodDropletArt()]];
     },
   },
   {

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 
 import {
-  STATION_FEES, VOUCHER_MAX, feeSplit, refusalSig, refusalTrue, stationOk, voucherParts, voucherSig, voucherText, voucherTrue, workStation,
+  OWN_STATION_FEE, STATION_FEES, VOUCHER_MAX, feeSplit, refusalSig, refusalTrue, stationOk, voucherParts, voucherSig, voucherText, voucherTrue, workStation,
 } from '../../src/net/stationLaw.js';
 import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE, JEWEL_FEE, LOOM_FEE, MASON_FEE, WORKBENCH_FEE } from '../../src/net/professionLaw.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
@@ -21,6 +21,9 @@ test('stations: each work is done at its own station, and cooking asks no fee', 
   });
   const cases = [
     ['brew', {}, 'alchemy'],
+    ['mix', {}, 'alchemy'],
+    ['mix', { away: true }, null],
+    ['mix', { away: 1 }, 'alchemy'],
     ['disenchant', {}, 'enchant'],
     ['reforge', {}, 'enchant'],
     ['smelt', { recipe: 'ingot:iron' }, 'forge'],
@@ -57,12 +60,15 @@ test('stations: a fee takes the coin first, then the pack\'s letters, and is sho
   assert.equal(feeSplit({ goldPieces: 10, items: [], wagonItems: [letter(500)] }, 50), null);
 });
 
-test('stations: a voucher is its work, its station, its station\'s own fee and a signature, and nothing longer', () => {
+test('stations: a voucher is its work, its station, its station\'s own fee or an own station\'s and a signature, and nothing longer', () => {
   const sig = 'ab'.repeat(32);
   const v = voucherText(W, 'forge', FORGE_FEE, sig);
   assert.deepEqual(voucherParts(v), { w: W, f: 'forge', g: FORGE_FEE, sig });
   assert.ok(v.length <= VOUCHER_MAX);
   assert.equal(voucherParts(voucherText(W, 'forge', FORGE_FEE - 1, sig)), null, 'a fee that is not the station\'s');
+  assert.equal(OWN_STATION_FEE, 0);
+  assert.deepEqual(voucherParts(voucherText(W, 'alchemy', OWN_STATION_FEE, sig)), { w: W, f: 'alchemy', g: 0, sig }, 'an own station\'s, free');
+  assert.equal(voucherParts(voucherText(W, 'alchemy', 1, sig)), null, 'neither the station\'s fee nor an own station\'s');
   assert.equal(voucherParts(voucherText(W, 'fire', 0, sig)), null, 'no such station');
   assert.equal(voucherParts(voucherText('A'.repeat(16), 'forge', FORGE_FEE, sig)), null);
   assert.equal(voucherParts(`${v}0`), null);

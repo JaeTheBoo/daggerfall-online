@@ -162,15 +162,6 @@
     ]
   },
   {
-    "name": "R25-start-lair-lost",
-    "file": "src/scenes/questWorld.js",
-    "old": "  const startLairAt = provinceQuestPlaces?.startLairAt;",
-    "new": "  const startLairAt = null;",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
     "name": "R25-host-count-unbounded",
     "file": "src/scenes/tamrielPlacesHost.js",
     "old": "      if (out.length >= count || read >= rolls) break;",
@@ -810,8 +801,8 @@
   {
     "name": "R25f-slice-unwired",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "startLairAt, sliceAt: capitalSliceAt,",
-    "new": "startLairAt, sliceAt: () => null,",
+    "old": "refresh: registerTamrielPlaces, sliceAt: capitalSliceAt,",
+    "new": "refresh: registerTamrielPlaces, sliceAt: () => null,",
     "tests": [
       "test/systems/quest/auditrelease_r25_freeware.test.js"
     ]

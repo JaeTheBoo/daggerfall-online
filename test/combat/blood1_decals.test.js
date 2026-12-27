@@ -3412,8 +3412,8 @@ test('BLOOD AUDIT 4: nothing per frame - the spread and the step read slots, nev
   assert.deepEqual(uploads, ['38001_marks'], 'the first mark uploads the atlas');
   const mk = a4Read('src/combat/blood/bloodMarks.js');
   assert.match(mk, /if \(renderer\?\.createDecalBatch\) ensure\(\);/);
-  assert.match(mk, /const atlas = \(\) => \(_atlas \?\?= bloodAtlas\(\)\);/, 'the atlas is built when first worn');
-  assert.doesNotMatch(mk, /const _atlas = bloodAtlas\(\)/);
+  assert.match(mk, /const atlas = \(\) => \(_atlas \?\?= madeBloodAtlas\(\)\);/, 'the atlas is built when first worn');
+  assert.doesNotMatch(mk, /const _atlas = madeBloodAtlas\(\)/);
   assert.match(mk, /function dress\(d, kind, alpha = 1\) \{\s*\n\s*wear\(\);/, 'worn at the first dress');
 });
 
@@ -3569,10 +3569,10 @@ test('BLOOD2e: blood on the lens - a real blow throws drops that slide and fade,
   assert.match(a4Read('src/combat/blood/bloodSwitch.js'), /export const bloodScreenOn = \(\) => getPref\(BLOOD_SCREEN_PREF\) !== false;/);
   // the HUD's one call: spattered off the detector CameraRecoiler reads, ticked and drawn above the `!art` return
   const hud = a4Read('src/ui/hud/hud.js');
-  const spat = hud.indexOf("if (blow && bloodScreenOn() && lastHealthLostPercent() >= SCREEN_SPATTER_MIN) playerBloodScreen.spatter(lastHealthLostPercent(), bloodAtlas());");
+  const spat = hud.indexOf("if (blow && bloodScreenOn() && lastHealthLostPercent() >= SCREEN_SPATTER_MIN) playerBloodScreen.spatter(lastHealthLostPercent(), madeBloodAtlas());");
   assert.ok(hud.indexOf('const blow = playerDamageFlash.takeBlow();') > 0 && hud.indexOf('const blow = playerDamageFlash.takeBlow();') < spat, 'BLOOD AUDIT 5: and a BLOW - the RemoveHealth latch, read once, before the amount');
   const tick = hud.indexOf('playerBloodScreen.tick(dt);');
-  const draw = hud.indexOf('playerBloodScreen.draw(renderer, canvas, renderer.uploadTexture(BLOOD_ATLAS_ARCHIVE, BLOOD_ATLAS_RECORD, bloodAtlas(), { smooth: true }));');
+  const draw = hud.indexOf('playerBloodScreen.draw(renderer, canvas, renderer.uploadTexture(BLOOD_ATLAS_ARCHIVE, BLOOD_ATLAS_RECORD, madeBloodAtlas(), { smooth: true }));');
   const detector = hud.indexOf('const rig = updateHudVitals(');
   const artReturn = hud.indexOf('  if (!art) return;');
   assert.ok(detector > 0 && spat > detector && tick > spat && draw > tick && draw < artReturn, 'after the detector, before the art return');

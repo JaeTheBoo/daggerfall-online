@@ -1,5 +1,5 @@
 // @ts-check
-// The front door reads the world's first files while the intro plays. These tests run that warm-up over a fake
+// The front door reads the world's first files while the menu is up. These tests run that warm-up over a fake
 // IndexedDB and a fake server: it reads from where the boot's data gate will let the boot read, and never asks for a
 // folder, wipes a set or writes.
 import { test } from 'node:test';

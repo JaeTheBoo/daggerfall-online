@@ -173,7 +173,7 @@ test('AUDIT 18 F3: a biography Book rolls a variant, and the icon follows it', (
 // anything - Breton :191 Magic, Nord :235 Frost, HighElf :279
 // Paralysis - and each sets exactly ONE field.
 // =====================================================================
-test('AUDIT 18 F4: the eight race templates carry DFU\'s resistance/immunity flags', () => {
+test('AUDIT 18 F4: the eight race templates carry DFU\'s resistance/immunity flags, and the Orc its own', () => {
   const flags = Object.fromEntries(RACE_TEMPLATES.map((r) => [r.key, {
     resistanceFlags: r.resistanceFlags, immunityFlags: r.immunityFlags,
     lowToleranceFlags: r.lowToleranceFlags, criticalWeaknessFlags: r.criticalWeaknessFlags,
@@ -189,6 +189,7 @@ test('AUDIT 18 F4: the eight race templates carry DFU\'s resistance/immunity fla
     WoodElf: { ...none },
     Khajiit: { ...none },
     Argonian: { ...none },
+    Orc: { ...none, resistanceFlags: 4 | 64 },  // EffectFlags.Poison | EffectFlags.Disease, the game's own
   });
   // the two the saving throw arm keys on, by id as well as by key
   assert.equal(raceByKey('Breton').resistanceFlags, 2);

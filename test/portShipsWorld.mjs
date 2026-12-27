@@ -21,7 +21,6 @@ import { townWallOf } from '../src/world/townWalls.js';
 export const ARENA2 = process.env.ARENA2_PATH;
 export const HAS_PORT_WORLD = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 /** The freeware's fit of the Tamriel picture (test/world/worldWide/bayleftsea_capitals.test.js's). */
-export const PORT_WORLD_FIT = Object.freeze({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
 
 let _world;
 /** The world, built once - or null without ARENA2. Leaves the trace and the fit set (the caller's `done` clears them). */
@@ -32,8 +31,7 @@ export async function portShipsWorld() {
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
   const { setTamrielTrace } = await import('../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, inBay } = await import('../src/world/tamriel/tamrielFrame.js');
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('./loreWorld.mjs');
   const { MapsFile, REGION_NAMES, getWorldClimateSettings, longitudeLatitudeToMapPixel } = await import('../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../src/formats/blocksFile.js');
   const { WoodsFile } = await import('../src/formats/woodsFile.js');
@@ -59,9 +57,7 @@ export async function portShipsWorld() {
   const { locationWorldRect } = await import('../src/world/streamingWorld.js');
   const { GLOBAL_SCALE } = await import('../src/world/meshReader.js');
 
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit(PORT_WORLD_FIT);
+  await installLoreWorld();   // the lore land over the player's Bay, as the game boots it
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }

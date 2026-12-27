@@ -44,10 +44,12 @@ test('TESA7 the id: a pixel\'s ordinal on the fixed grid, its lane among the 64 
   const [a, b] = [countryPlaceId(countryOrdinal(0, 0)), countryPlaceId(countryOrdinal(0, 64))];
   assert.equal(a & 0xfffff, b & 0xfffff, 'sixty-four rows on, the same low 20 bits (discovery\'s key - none of its readers reads a country place)');
   assert.equal((b >>> 20) - (a >>> 20), 1, '...in the next lane');
+  // the lore land's whole frame stands on the grid, its far corners too
   const f = tamrielFrameInBay();
-  assert.ok(countryOrdinal(f.x0, f.y0) >= 0 && countryOrdinal(f.x0 + f.w - 1, f.y0 + f.h - 1) >= 0, 'the continent\'s frame at the shipped fit is on it');
+  const [west, north, east, south] = [Math.floor(f.x0), Math.floor(f.y0), Math.ceil(f.x0 + f.w) - 1, Math.ceil(f.y0 + f.h) - 1];
+  for (const [x, y] of [[west, north], [east, north], [west, south], [east, south]]) assert.ok(countryOrdinal(x, y) >= 0, `the frame's corner ${x},${y}`);
   const ids = new Set();
-  for (const [x, y] of [[f.x0, f.y0], [f.x0 + f.w - 1, f.y0 + f.h - 1], [-1, -1], [1000, 0], [0, 500], [2200, -360], [2201, -360], [2200, -359]]) {
+  for (const [x, y] of [[west, north], [east, south], [-1, -1], [1000, 0], [0, 500], [2200, -360], [2201, -360], [2200, -359]]) {
     const n = countryOrdinal(x, y), id = countryPlaceId(n);
     assert.ok(n >= 0);
     const lane = id >>> 20;

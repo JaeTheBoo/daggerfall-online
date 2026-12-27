@@ -52,6 +52,8 @@ import { NAME_MAX } from './wire.js';   // NAME-AS: the wire's bound on a name, 
 import { LETTER_SUBJECT_MAX, LETTER_BODY_MAX, LETTER_LINES_MAX, LETTERS_SENT_MAX, LETTERS_PAIR_MAX } from './letterLaw.js';   // MAIL1: the letter's bounds, in the refusals' own sentences
 import { banRangeText, bannedText } from './safety/safetyLaw.js';   // SAFE4: a ban's bound in its refusal's sentence, from its home; AUDIT SAFE CLIENT-2: and the ban itself
 import { muteRangeText } from './moderation.js';   // AUDIT 68 S14-mute-range-text-duplicated: the mute's bound in the refusal's sentence, from its home (L10N4: its reader)
+import { LAND_LAW } from '../world/tamriel/landLaw.js';   // a claim says the land it was made on
+import { hubsOnLand } from './landWitnessLaw.js';   // and a witness's report past the Bay the land it saw
 import { HOME_CAP, RENT_ROOMS_MAX, RENT_HELD_MAX, RENT_DAYS_MAX } from './homeLaw.js';   // HOME1: the cap a refusal names; HOME-RENT: and the rooms'
 import { DECOR_YARD_CAP, DECOR_YARD_HIGH_WHY } from './decorLaw.js';   // HOME-YARD: the cap a yard's refusal names
 import { MARKS_MAX, MARKS_BANK, MARKS_MOVE_MAX, MARKS_FAUCETS } from './marksLaw.js';   // MARKS1: the bounds its refusals name; CRAFT-WRITS: a crafting writ's day
@@ -577,6 +579,13 @@ const REFUSAL_WORDS = {
   'prof-late': () => t('account.refusal.profLate', 'That gathering arrived too late to count.'),
   'prof-night': () => t('account.refusal.profNight', 'You need daylight to gather.'),   // ANY-HOUR: the service says it no more - kept for one not yet redeployed
   'prof-rank': () => t('account.refusal.profRank', 'Your craft is not yet skilled enough for that.'),
+  'prof-scroll-voucher': () => t('account.refusal.profScrollVoucher', 'The realm could not confirm your Profession Scroll. Try again.'),
+  'prof-scroll-used': () => t('account.refusal.profScrollUsed', 'That Profession Scroll was already read.'),
+  'prof-scroll-rank': () => t('account.refusal.profScrollPlace', 'A Profession Scroll takes back only a craft you specialize in.'),
+  'prof-specialize': () => t('account.refusal.profSpecialize', 'You can specialize only in a craft, not in a gathering skill.'),
+  'prof-specialize-full': () => t('account.refusal.profSpecializeFull', 'You already specialize in three crafts.'),
+  'prof-scroll-craft': () => t('account.refusal.profScrollCraft', 'A Profession Scroll takes back a craft, not a gathering skill.'),
+  'prof-scroll-busy': () => t('account.refusal.profScrollBusy', 'Your professions changed while the scroll was read. Try again in a moment.'),
   // CAP-OFF (2026-10-07): the day's cap's four - this one, `prof-account-cap`, `prof-hunt-cap` and `prof-fish-cap` - the
   // service says no more; kept, without the numbers it no longer holds, for one not yet redeployed
   'prof-cap': () => t('account.refusal.profCap', 'You have gathered all a day allows.'),
@@ -619,12 +628,23 @@ const REFUSAL_WORDS = {
   'prof-sculptor': () => t('account.refusal.profSculptor', 'Only a Sculptor can carve stone decor. Choose it at Masonry 100, under Building.'),   // PROF11; CRAFT3: the craft's
   'prof-lapidary': () => t('account.refusal.profLapidary', 'Only a Lapidary can set a Siege-cracked Gem in a piece. Choose it at Jewelcrafting 100, under Smithing.'),   // PROF10; CRAFT3
   // PROF12: the alchemy station's and the enchanter's refusals
-  'prof-transmuter': () => t('account.refusal.profTransmuter', 'Only a Transmuter can turn one metal into the next. Choose it at Alchemy 100, under Provisioning.'),   // CRAFT3
+  'prof-transmuter': () => t('account.refusal.profTransmuter', 'Only a Transmuter can turn one metal into the next. Choose it at Alchemy rank 100.'),   // CRAFT3
   // DAEDRIC-SMELT (Professions-Arc.md section 53): the Daedric smelt's embers - the account's purse short (the service's
   // half), or the pack's (the client's, net/profBook.js smelt over systems/sigil/sigilBroker.js emberHands)
   'prof-embers': () => t('account.refusal.profEmbers', 'Each Daedric Ingot takes a Deadlands Ember, won closing Dagon\'s Breaches, slaying Sea Serpents and taking Elite Breach Redoubts. Your account has too few left to spend.'),
   embers: () => t('account.refusal.embers', 'Each Daedric Ingot takes a Deadlands Ember from your pack, and your pack holds too few.'),
   'bad-brew': () => t('account.refusal.badBrew', 'That cauldron makes no such potion.'),
+  'prof-brew-retired': () => t('account.refusal.profBrewRetired', 'The station no longer brews the 20 classic recipes. Mix your potions in the Potion Maker.'),
+  // a mix's refusals (server-account/src/mixing.js): nothing is spent
+  'bad-mix': () => t('account.refusal.badMix', 'Those ingredients cannot be mixed that way.'),
+  'mix-name': () => t('account.refusal.mixName', 'The name filter blocks that potion name.'),
+  'mix-count': () => t('account.refusal.mixCount', 'A potion takes two to four ingredients.'),
+  'mix-same': () => t('account.refusal.mixSame', 'Each ingredient can go in only once.'),
+  'mix-unknown': () => t('account.refusal.mixUnknown', 'Only alchemy ingredients can be mixed.'),
+  'mix-none': () => t('account.refusal.mixNone', 'These ingredients share no effect.'),
+  'mix-mortar': () => t('account.refusal.mixMortar', 'Mixing needs a Mortar and Pestle.'),
+  'mix-tools': () => t('account.refusal.mixTools', 'Your pack no longer holds the apparatus you chose. Choose again.'),
+  'mix-weak': () => t('account.refusal.mixWeak', 'Every effect these ingredients share is too weak to count at your skill.'),
   'bad-piece': () => t('account.refusal.badPiece', 'That is no crafted piece.'),
   'prof-no-piece': () => t('account.refusal.profNoPiece', 'Only a piece a crafter made online can be disenchanted.'),
   'prof-not-yours': () => t('account.refusal.profNotYours', 'That piece is not yours to disenchant.'),
@@ -650,7 +670,7 @@ const REFUSAL_WORDS = {
   // CRAFT-WRITS (bible/06-Systems/Professions-Arc.md section 49): a crafting writ's own refusals
   'craft-writ-cap': () => t('account.refusal.craftWritCap', 'You have filled {max} crafting writs today, the most a day allows.', { max: MARKS_FAUCETS.craftWrit.perDay }),
   'craft-writ-filled': () => t('account.refusal.craftWritFilled', 'You have already filled this crafting writ.'),   // AUDIT CRAFT-WRITS S4
-  'craft-unbrewed': () => t('account.refusal.craftUnbrewed', 'You have not brewed enough of that potion yourself. Bottles you found or bought do not count - brew them at an alchemy station.'),
+  'craft-unmixed': () => t('account.refusal.craftUnmixed', 'You have not mixed enough potions with that effect yourself. Bottles you found or bought do not count. Mix them at an alchemy station.'),
   'craft-pieces': () => t('account.refusal.craftPieces', 'Only pieces you made yourself and never sold can fill this writ, and you need all of them.'),
   'craft-goods-gone': () => t('account.refusal.craftGoodsGone', 'Your pack does not hold enough of what this writ asks.'),
   'prof-spec': () => t('account.refusal.profSpec', 'That specialization is not one this craft offers.'),
@@ -1022,7 +1042,7 @@ const REFUSAL_WORDS = {
   'bad-click': () => t('account.refusal.badClick', 'That request was not sent properly. Try again.'),
   // STAFF-PANEL5-FREEZE (server-account/src/staffFreeze.js): a staff freeze - every door but signing out, the account, the
   // realm's loads, the token and the staff chat; a frozen seller's goods; a fall naming a frozen player; the Staff tab's own
-  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff in the Staff tab.'),
+  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff on the Staff channel in the chat.'),
   'market-seller-frozen': () => t('account.refusal.marketSellerFrozen', 'That seller\'s goods are on hold for now.'),
   'fallen-frozen': () => t('account.refusal.fallenFrozen', 'That player is held by staff. Nothing can be taken from them.'),
   'bad-text': () => t('account.refusal.badText', 'Write something to send.'),
@@ -1050,6 +1070,9 @@ const REFUSAL_WORDS = {
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
   'discord-taken': () => t('account.refusal.discordTaken', 'Discord already paired with account'),
   'discord-linked': () => t('account.refusal.discordLinked', 'This account has a Discord account linked already.'),
+  'discord-change-fresh': () => t('account.refusal.discordChangeFresh', 'To change Discord, sign out, then sign in with Discord again. Then use Change Discord within 15 minutes.'),
+  'discord-change-same': () => t('account.refusal.discordChangeSame', "Discord answered with the account linked now. On Discord's page, switch to the new account and try again."),
+  'discord-sole-way': () => t('account.refusal.discordSoleWay', 'Discord is the only way in to this account, so it stays linked.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
  *  refusal any door answered (`call`), or null. The service refuses a banned account on every door but signing out
@@ -1393,6 +1416,11 @@ export const discordFinish = (service, state, verifier, label = null, pass = nul
 /** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
  *  (discordFinish). `challenge` and `back` as discordStart takes them. */
 export const discordLinkStart = (service, challenge, back) => call(service, '/v1/account/discord/link', { challenge, back });
+/** A change of the account's Discord account, begun: `{ state, url }`, collected as a link is. The session must be a
+ *  fresh Discord sign-in (`discord-change-fresh`). `challenge` and `back` as discordStart takes them. */
+export const discordChangeStart = (service, challenge, back) => call(service, '/v1/account/discord/change', { challenge, back });
+/** The account's Discord account unlinked: `{ discord }`, the card's Discord row after it. */
+export const discordUnlink = (service) => call(service, '/v1/account/discord/unlink', {});
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers
@@ -1461,8 +1489,10 @@ export const equipEffect = (io, slot, key) => call(io, '/v1/account/effect', { s
 export const equipIcon = (io, icon) => call(io, '/v1/account/icon', { icon: icon ?? null });
 /** AURUM (bible/06-Systems/Aurum.md): a ware bought for Aurum (AURUM-ONLY: any but a pack) at the `price` the window
  *  showed - the wardrobe after it and the Aurum's card. The service refuses `aurum-short`, `aurum-sale` (not sold now),
- *  `aurum-price` (its price moved: a deal turned, a giver's share), `aurum-held` and `aurum-closed`. */
-export const buyAurumWare = (io, ware, price) => call(io, '/v1/aurum/buy', { ware, ...(Number.isSafeInteger(price) ? { price } : {}) });
+ *  `aurum-price` (its price moved: a deal turned, a giver's share), `aurum-held` and `aurum-closed`. A scroll's buy
+ *  carries `buy`, the page's id for it, so the same buy asked again is never charged twice (net/scrollLaw.js). */
+export const buyAurumWare = (io, ware, price, buy) =>
+  call(io, '/v1/aurum/buy', { ware, ...(Number.isSafeInteger(price) ? { price } : {}), ...(typeof buy === 'string' ? { buy } : {}) });
 /** PASS-PANELS (bible/06-Systems/Battle-Pass.md): a season's premium track (the Gilded Folio) opened for Aurum, and an
  *  item on its tracks bought for Aurum - each the wardrobe after it, the Aurum's card and the pass's. The service refuses
  *  `pass-short`, `pass-held`, `pass-track` (the premium track shut), `pass-panel` (a panel not yet open), `pass-closed`. */
@@ -2362,7 +2392,7 @@ export function accountHomes({ fetch, storage }) {
   return {
     town: (mapId, character = null) => post('/v1/homes/town', { mapId, ...(character ? { character } : {}) }),   // HOME-RENT: the playing character's own tenancies
     mine: () => post('/v1/homes/mine', {}),
-    claim: ({ mapId, buildingKey, region, character, price, realm = null, layout = null, ground = null, townBlocks = null }) => post('/v1/homes/claim', { mapId, buildingKey, region, character, price, ...(realm ? { realm } : {}), layout: layout || null, ...(ground != null ? { ground, townBlocks } : {}) }),   // DECOR-ROOMY: the ground its price was set from   // REALM P2.2b: a realm character's record pays; WD3: the layout the town stands in, always said (null: Daggerfall's - AUDIT WD3 B2)
+    claim: ({ mapId, buildingKey, region, character, price, realm = null, layout = null, ground = null, townBlocks = null }) => post('/v1/homes/claim', { mapId, buildingKey, region, character, price, ...(realm ? { realm } : {}), layout: layout || null, land: LAND_LAW, ...(ground != null ? { ground, townBlocks } : {}) }),   // DECOR-ROOMY: the ground its price was set from   // REALM P2.2b: a realm character's record pays; WD3: the layout the town stands in, always said (null: Daggerfall's - AUDIT WD3 B2)
     layouts: () => post('/v1/homes/layouts', {}),   // WD3: every town holding a home, and the layout it keeps
     release: (mapId, buildingKey, realm = null) => post('/v1/homes/release', { mapId, buildingKey, ...(realm ? { realm } : {}) }),
     transfer: (body) => post('/v1/homes/transfer', body),
@@ -2385,7 +2415,7 @@ export function accountHomes({ fetch, storage }) {
     arenaSeen: (mapId, from) => post('/v1/homes/arena-seen', { mapId, from }),
     // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the building a deed the realm gave names (a Knightly Order's house), held off the
     // character's record from anyone else's claim; and that hold given up as the deed sells at the bank
-    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, ...(realm ? { realm, location } : {}) }),
+    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, land: LAND_LAW, ...(realm ? { realm, location } : {}) }),
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome
@@ -2450,7 +2480,7 @@ export function accountGuilds({ fetch, storage }) {
     // GUILD1d (Seats-Arc 8): the hall bought and sold from the treasury, who may walk in, and the heraldry (`rid`: a change
     // after the first burns Drakes, and a change asked twice is one line)
     // AUDIT PRE-MERGE 1003 WD1: a hall is a home - the layout its town stands in, always said (null: Daggerfall's), as a claim
-    hallBuy: ({ character, mapId, buildingKey, region, price, layout = null }) => post('/v1/guilds/hall/buy', { character, mapId, buildingKey, region, price, layout: layout || null }),
+    hallBuy: ({ character, mapId, buildingKey, region, price, layout = null }) => post('/v1/guilds/hall/buy', { character, mapId, buildingKey, region, price, layout: layout || null, land: LAND_LAW }),
     hallSell: (character, at = null) => post('/v1/guilds/hall/sell', { character, ...(at ? { mapId: at.mapId, buildingKey: at.buildingKey } : {}) }),   // GUILD-HALL-SALE: at its door, the door's building
     hallEntry: (character, entry) => post('/v1/guilds/hall/entry', { character, entry }),
     // DOMAIN2 (bible/11-Multiplayer/Domains.md 6): the region's castle, bought and given up by the Guildmaster
@@ -2519,7 +2549,7 @@ export function accountRoll({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     read: (character, lease, seed = null) => post('/v1/chapters/roll', { character, lease, ...(seed ? { seed } : {}) }),
     claim: (character, lease, rid, deltas, members) => post('/v1/chapters/claim', { character, lease, rid, deltas, members }),
     /** CHAP2a: the town this client stands in, its guild halls read off its own buildings (npcHallBook.js) */
-    witness: (hall) => post('/v1/chapters/witness', { hall }),
+    witness: (hall) => post('/v1/chapters/witness', { hall, land: LAND_LAW }),
     /** AUDIT CHAP2 E1: a developer's - a region's towns and the audit list, and a false town struck */
     halls: (region) => post('/v1/chapters/halls', { region }),
     strike: (key) => post('/v1/chapters/strike', { key }),
@@ -2545,7 +2575,7 @@ export function accountTowns({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
   return {
     econ: () => post('/v1/towns/econ', {}),
-    witness: (town, receipt) => post('/v1/towns/witness', { town, receipt }),   // AUDIT TOWN-ECON 2 SVC-1: a walk's tick
+    witness: (town, receipt) => post('/v1/towns/witness', { town, receipt, land: LAND_LAW }),   // AUDIT TOWN-ECON 2 SVC-1: a walk's tick
     strike: (map) => post('/v1/towns/strike', { map }),   // SVC-1: a developer's
     audit: (region, page = 0) => post('/v1/towns/audit', page ? { region, page } : { region }),   // BAY-LEFT-SEA: a page past the first
     /** SEA-TRADE: `sea` the indices of the receipts that vouch a dealing at a port's exchange (none sent, none) */
@@ -2565,7 +2595,7 @@ export function accountBoard({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     read: (map) => post('/v1/board/read', { map }),
     // the town's name and map pixel as this game knows them, so staff can find its board by name
-    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py }),
+    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py, land: LAND_LAW }),
     pin: ({ map, subject, body, days, button = null, character = null }, rid) => post('/v1/board/pin', { map, subject, body, days, button, character, rid }),
     takeDown: (id) => post('/v1/board/take-down', { id }),
     report: (id) => post('/v1/board/report', { id }),
@@ -2589,7 +2619,7 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     /** SEAT1b: the account this device is signed in as - the Watch's receipts it may claim are its alone. */
     me: () => storedSession(storage)?.id ?? null,
     list: () => post('/v1/seats/list', {}),
-    witness: (seat, domain = undefined) => post('/v1/seats/witness', { seat, ...(domain ? { domain } : {}) }),   // DOMAIN3: and its region's seat of power
+    witness: (seat, domain = undefined) => post('/v1/seats/witness', { seat, ...(domain ? { domain } : {}), land: LAND_LAW }),   // DOMAIN3: and its region's seat of power
     strike: (key) => post('/v1/seats/strike', { key }),
     voidSiege: (key) => post('/v1/seats/siege/void', { key }),   // VOID (Seats-Arc 18): a moderator's `/siege void <key>`
     // SEAT1b: influence - the standings at a seat (with the reader's own guild), a pledge set or taken down, the Watch's
@@ -2654,15 +2684,20 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     tables: (character) => post('/v1/prof/tables', { character }),   // the regional tables' versions (net/regionalBook.js)
     harvest: (req) => post('/v1/prof/harvest', req),
     spec: (character, profession, rank, spec, from, rid, trial = false) => post('/v1/prof/spec', { character, profession, rank, spec, from, rid, ...(trial ? { trial: true } : {}) }),   // AUDIT 29 A15: `from`, the choice the client saw standing; PERK-TRIAL: `trial`, asked as the choice's free day
+    // a Profession Scroll's read: the craft back to rank 50 on its home's voucher `v` (server-account/src/profScroll.js)
+    scroll: (character, profession, v) => post('/v1/prof/scroll', { character, profession, v }),
+    specialize: (character, profession) => post('/v1/prof/specialize', { character, profession }),
     // BAG1: `carry` - the units counted as carried, into the bag or the pack - with what the client holds of it (`held`)
     // AUDIT BAG1 B2: and `seen`, the count as the client last heard it - the service cuts to `held` only against its own
     withdraw: (character, material, qty, rid, carry = null) => post('/v1/stores/withdraw', { character, material, qty, rid, ...(carry ? { carry: true, held: carry.held, ...(carry.seen == null ? {} : { seen: carry.seen }) } : {}) }),
-    deposit: (character, material, qty, held, order, rid, seen = null) => post('/v1/stores/deposit', { character, material, qty, held, order, rid, ...(seen == null ? {} : { seen }) }),   // BAG1: carried units into the Stores
+    // carried units into the Stores: `v` is the home's voucher of what left the saved pack (takeWords.js), '' for none
+    deposit: (character, material, qty, held, order, rid, seen = null, v = '') => post('/v1/stores/deposit', { character, material, qty, held, order, rid, ...(seen == null ? {} : { seen }), v }),
     // a station's work carries the station's word last (`st`): a held character's voucher, or that the station is free
     smelt: (character, recipe, count, rid, clean = false, st = null) => post('/v1/prof/smelt', { character, recipe, count, rid, ...(clean === true ? { clean: true } : {}), ...stationWord(st) }),   // PROF2: the forge; PROF11: the mason's bench, `clean` the chisel's report
     craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION, ...stationWord(st) }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
     brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in
+    mix: (character, keys, tries, name, rid, st = null, away = false, use = null) => post('/v1/prof/mix', { character, keys, tries, rid, ...(name ? { name } : {}), ...(away ? { away: true } : {}), ...(use ? { use } : {}), ...stationWord(st) }),   // a mix: `keys` its ingredients as the Stores hold them, `tries` the potions tried, `name` its maker's, `away` at no station, `use` the apparatus chosen
     temper: (character, recipe, quality, provenance, rid, st = null) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}), ...stationWord(st) }),   // CRAFT4: a piece a quality step better
     master: (character, recipe, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
     reforge: (character, tier, rid, count = 0, st = null) => post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each
@@ -2685,6 +2720,13 @@ export function accountHunt({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   };
 }
 
+/** The day's rolls of the dungeons past the Bay that reroll (server-account/src/dungeonDays.js): `days` asks today's
+ *  roll of each map id. Every answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. */
+export function accountDungeonDays({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
+  const post = waitedPost({ fetch, storage }, waitMs);
+  return { days: (ids) => post('/v1/dungeons/days', { ids }) };
+}
+
 /** FIRM1: THE FIRMAMENT'S DOOR (server-account/src/firmament.js) - a character's tree and purses read, and the whole tree
  *  it wants asked under its own id. Every answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. */
 export function accountFirmament({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
@@ -2700,7 +2742,9 @@ export function accountFirmament({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS 
 /** PROF5: the market's door (server-account/src/market.js) - the Market tab's views and every act, each with the
  *  board's region and the hubs this client derived (the courier's road, witnessed - PROF0 26). */
 export function accountMarket({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
-  const post = waitedPost({ fetch, storage }, waitMs);
+  const sent = waitedPost({ fetch, storage }, waitMs);
+  // a request's hubs name the land they were worked out on: the service witnesses a province's on today's alone
+  const post = (path, body) => sent(path, body?.hubs && typeof body.hubs === 'object' ? { ...body, hubs: hubsOnLand(body.hubs) } : body);
   return {
     account: () => storedSession(storage)?.id ?? null,
     read: (req) => post('/v1/market/read', req),

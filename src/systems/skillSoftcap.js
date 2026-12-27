@@ -40,6 +40,7 @@
 //   (movementTallyWeight, below).
 
 import { masterSkillsActive, masterCappedSkill } from './masterSkills.js'; // SOFTCAP3: a leaf
+import { foeMarkStrength } from './foeStrength.js';
 
 export const SKILL_SOFT_CAP = 100;
 export const SKILL_HARD_CAP = 200;
@@ -130,9 +131,10 @@ export const SPAM_HALF_LIFE_MS = 60000;
 /** Weighted uses a skill may take inside roughly one half-life before each further use is damped. */
 export const SPAM_FREE_BURST = Object.freeze({ combat: 40, magic: 10, utility: 6 });
 
-/** A foe's tier on the skill scale - SetEnemyCareer's 5L+30, unclamped. */
+/** A foe's tier on the skill scale - SetEnemyCareer's 5L+30, unclamped - at its challenge level times its strength
+ *  (foeStrength.js): a foe its marks stand N times as strong as its kind teaches as one of N times its level. */
 export function challengeTier(foe) {
-  const lv = Number(foe?.challengeLevel ?? foe?.level); // SOFTCAP2: a scaled foe teaches at its challenge level
+  const lv = Number(foe?.challengeLevel ?? foe?.level) * foeMarkStrength(foe); // SOFTCAP2: a scaled foe teaches at its challenge level
   return Number.isFinite(lv) && lv > 0 ? lv * 5 + 30 : 0;
 }
 
@@ -422,7 +424,8 @@ export const wildernessThreat = (night) => (night ? PLACE_THREAT.wilderness.nigh
  *  (placeVeteran, 0..1 - BAL3). The veteran layer is the place's, or the player's veteran in this kind of place
  *  (dShare), whichever is more; the overcap is the player's climb, in this kind of place. `hero` (BAL11,
  *  systems/heroThreat.js heroThreatOf - the host hands it in, as it hands the place) multiplies onto both: its own
- *  `damage` and `health`, whatever the foe's share - every kind answers the hero. null = none. */
+ *  `damage` and `health`, whatever the foe's share - every kind answers the hero - and hands its `missCut` on
+ *  whole as `heroMissCut`. null = none. */
 export function progressionScaling(standing, dShare, fShare, place = 0, hero = null) {
   const share = clamp01(dShare) * clamp01(fShare);
   const v = clamp01(standing?.veteran ?? 0);
@@ -432,7 +435,8 @@ export function progressionScaling(standing, dShare, fShare, place = 0, hero = n
   const over = share * o;
   const hd = hero?.damage > 1 ? hero.damage : 1,
     hh = hero?.health > 1 ? hero.health : 1; // BAL11: never under 1
-  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1)) return null;
+  const heroMissCut = hero?.missCut > 0 ? hero.missCut : 0;
+  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1 || heroMissCut > 0)) return null;
   const { veteran: V, overcap: O } = ENEMY_SCALING;
   const skillGain = V.skill * vet + O.skill * over;
   return {
@@ -445,6 +449,7 @@ export function progressionScaling(standing, dShare, fShare, place = 0, hero = n
     damageMult: (1 + V.damage * vet + O.damage * over) * hd,
     heroHealth: hh,
     heroDamage: hd,
+    heroMissCut,
     challengeLevels: Math.round(skillGain * CHALLENGE_LEVELS_PER_SKILL),
   };
 }

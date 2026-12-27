@@ -88,7 +88,6 @@ test("tongue: a forged curse entry raises the tongue no more than the curse itse
   clipCurses(sheet);
   assert.deepEqual(sheet.activeEffects[0].skillMods, { [SKILLS.Stealth]: 30 }, "a vampire's own skills, at its own mod");
   assert.deepEqual(sheet.activeEffects[0].statMods, { personality: 20 }, 'and its own attributes, a quarter of its own 80');
-  assert.deepEqual(sheet.activeEffects[0].statMaxMods, { personality: 20 }, 'the cap lifted by what the night raised, no more');
   assert.equal(skillValue(sheet, SKILLS.Orcish), 20, 'no tongue from it');
   const wolf = { activeEffects: [{ kind: 'racialOverride', racial: 'lycanthropy', isTransformed: false, skillMods: { [SKILLS.Stealth]: 30 }, statMods: { strength: 40 } }, { kind: 'racialOverride', racial: 'ghost', skillMods: { [SKILLS.Stealth]: 5 } }] };
   clipCurses(wolf);

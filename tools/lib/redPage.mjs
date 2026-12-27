@@ -75,8 +75,8 @@ export const MEANS = Object.freeze({
     "A quest's gold is paid with none of the steps its script asks: the home answers a claim before its steps by its own rule, not the steps the server saw.",
   'bank-untyped':
     "A bank act is taken in a building the judge reads no type for (a town pack's): any such building in the account's region banks (bankActs.js atBank).",
-  'potion-stack-made-potent':
-    "A checkpoint turns a held plain potion stack Potent: the save's stacks are judged by kind and count, not the Potent share (pieceBook.js).",
+  'potion-stack-made-stronger':
+    "A checkpoint turns a held mixed stack into a stronger mix's: the save's stacks are judged by kind and count, not the record a key names (pieceBook.js).",
   'bounty-bystander':
     "A posting's purse is paid to a character that neither struck nor stood in a party with the hunter.",
   'bounty-wrong-beast': 'A posting is earned by kills of another beast than the one it posts.',

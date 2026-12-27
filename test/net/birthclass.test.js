@@ -59,6 +59,15 @@ function custom({ hp = 25, attrs = {}, picks = [], name = 'Wayfarer', skills = T
   return { careerIndex: classAffinityIndex(skills, STOCK_CAREERS), career, stats: { ...base }, maxHealth: 25 + hp };
 }
 
+test('a new class pays 14 points for Immunity to Paralysis: leveling reckoned at the old 10 is refused', () => {
+  const picks = [{ primary: 'immunity', secondary: 'toParalysis' }];
+  assert.equal(birthClassRefusal(custom({ picks })), null, 'the builder\'s own price');
+  assert.equal(birthClassRefusal(custom({ picks, points: difficultyPoints(25, 14) })), null);
+  assert.equal(birthClassRefusal(custom({ picks, points: difficultyPoints(25, 10) })), 'class');
+  const poison = [{ primary: 'immunity', secondary: 'toPoison' }];
+  assert.equal(birthClassRefusal(custom({ picks: poison, points: difficultyPoints(25, 10) })), null, 'Poison stays at 10');
+});
+
 test('every stock class at birth passes: the table career, stats at its base, 25 plus its hit points', () => {
   assert.equal(STOCK_CAREERS.length, CLASS_CAREERS.length);
   for (let i = 0; i < STOCK_CAREERS.length; i++) assert.equal(birthClassRefusal(stock(i)), null, CLASS_CAREERS[i]);

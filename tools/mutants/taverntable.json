@@ -677,8 +677,8 @@
   {
     "name": "TT-stool-legless",
     "file": "src/world/card/cardTableProp.js",
-    "old": "    legs(sw, sw, STOOL_LEG_IN, STOOL_LEG, sUnder, s.lx, s.lz);\n  }",
-    "new": "  }",
+    "old": "    legs(half, half, STOOL_LEG_IN, STOOL_LEG, under, x, z);\n  };",
+    "new": "  };",
     "tests": [
       "test/world/card/taverntable.test.js"
     ]

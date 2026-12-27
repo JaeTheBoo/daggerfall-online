@@ -44,6 +44,13 @@ test('V5: the override head - beast heads transformed only, the vampire\'s clanl
   const khajiit = P('Khajiit', 'female');
   createVampirismCurse(khajiit, VAMPIRE_CLANS.Lyrezi, { now: 0 });
   assert.deepEqual(racialOverrideHeadArt(khajiit), { file: 'VAMP00I0.CIF', record: 7 - 1 }, 'female Khajiit: ID - 1');
+  // the Orc wears the Redguard's records (ID 2) in its own built copy of the file
+  const orcMan = P('Orc', 'male');
+  createVampirismCurse(orcMan, VAMPIRE_CLANS.Khulari, { now: 0 });
+  assert.deepEqual(racialOverrideHeadArt(orcMan), { file: 'VAMP08I0.CIF', record: 8 + 2 - 1 }, 'male Orc: the Redguard man');
+  const orcWoman = P('Orc', 'female');
+  createVampirismCurse(orcWoman, VAMPIRE_CLANS.Khulari, { now: 0 });
+  assert.deepEqual(racialOverrideHeadArt(orcWoman), { file: 'VAMP08I0.CIF', record: 2 - 1 }, 'female Orc: the Redguard woman');
   cureVampirism(nord, {});
   assert.equal(racialOverrideHeadArt(nord), null, 'the cure hands the face back');
 });

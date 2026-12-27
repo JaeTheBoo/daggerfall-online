@@ -28,6 +28,7 @@ import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
+import { setSellerFiles } from './sellerPlaces.js';
 import { setJudgeGround, setJudgeDungeons } from './groundJudge.js';
 import { setJudgeLand } from './landJudge.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
@@ -37,12 +38,11 @@ import { earnedGround } from './earnedRolls.js';
 import { madePlacePixel } from './madeBuildings.js';
 import { laidPlaces } from './judgeLaidPlaces.js';
 import { BAY_PIXEL_IDS } from '../../src/world/placeIds.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
 const INTERIOR_KEY = /^interior:m\d{1,10}\.(\d{1,12})(?:\.|$)/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT): a town pack laid the town out. */
-const TAG_UNIT = 0x1000000;
 const REGIONS = 71;
 /** The Order of the Raven's hall block, which DFU lays out as a guild hall. */
 const RAVEN_HALL = 'KRAVE01.HS2';
@@ -156,13 +156,13 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
    */
   function buildingOf(room, bay) {
     const m = INTERIOR_KEY.exec(room);
-    if (!m || !blocks) return null;
-    const raw = Number(m[1]);
+    const building = m ? layoutRoomKeyParts(Number(m[1])) : null;
+    if (!building || !blocks) return null;
     // a town pack's layout is not the classic block's, nor is a made town's: they are read as their page stands them
-    if (!bay || Math.floor(raw / TAG_UNIT) !== 0) return laid?.buildingOf(room, bay) ?? null;
+    if (!bay || building.tag !== 0) return laid?.buildingOf(room, bay) ?? null;
     const location = maps.getLocation(bay.region, bay.index);
     const grid = location?.exterior?.exteriorData;
-    const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;
+    const { x, y, record } = building;
     if (!grid || x >= grid.width || y >= grid.height) return null;
     const block = blocks.getBlockByName(blocks.checkName(maps.getRmbBlockName(location, x, y)));
     const head = block?.rmbBlock?.fldHeader;
@@ -224,7 +224,8 @@ export function judgeSeaTide(regionAt, { zero, open }, now = Date.now) {
 }
 
 /**
- * A thread's setup: the files read and composed once, the reader set on the rules' doors, and what it cost. With no
+ * A thread's setup: the files read and composed once, the reader set on the rules' doors, what it cost and the files,
+ * whose blocks and reader a delve vault's dungeon shares (delveVaultRoll.js). With no
  * files the doors stay unset: every seat is unplaced and every journey refused. A folder with the spell records alone
  * (a test's) has no map. @param {{ arena2?: string | null, env?: any }} [o]
  */
@@ -247,6 +248,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   setJudgeDungeons(places.dungeonGround);
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
+  // and a potion seller's building and town, for its shelf's grade (sellerPlaces.js)
+  setSellerFiles(files);
   setJourneyGround(places.ground);
   // the exchange's ports take their crown from the capitals on these maps (yardCapitals.js)
   yardCapitalsSetup(files.maps);
@@ -257,5 +260,5 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   const realm = { zero: seasonZeroOf(env?.SEASON_ZERO_WEEK), open: String(env?.SEATS_OPEN ?? '').trim() === 'on' };
   // the page reads the Tide's land off the composed maps' region as it stands, the Eltheric Ocean's too
   setSeaTide(judgeSeaTide((x, y) => files.maps.getRegionIndexAt(x, y), realm));
-  return { ms: Math.round(performance.now() - t0), heapMb: Math.round((process.memoryUsage().heapUsed - heap0) / 1e6) };
+  return { ms: Math.round(performance.now() - t0), heapMb: Math.round((process.memoryUsage().heapUsed - heap0) / 1e6), files };
 }

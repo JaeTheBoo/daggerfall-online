@@ -44,11 +44,12 @@ mastery and on the pause window's Growth tab.
   always does (`Weapon-Techniques.md`). Never the beast's claws or the Thunderlock.
 - **Weapons past 100** (`src/systems/weaponMastery.js`). Online, each point of a weapon skill's climb past 100 pays, to
   effective 140 at 200: Long Blade, Archery, Axe and Blunt every blow 1% harder at any health (x1.4); Short Blade
-  every swing 1% quicker through the swing pace (`registerSwingPaceMod`, at most `SWING_PACE_MOST` 50%, never past the
+  every swing 1% quicker through the swing pace (`registerSwingPaceMod`: every pace adds up with no ceiling, never past the
   swing law's floor); Hand-to-Hand's formula already reads the climb.
 - **Weapon gear** (`src/systems/weaponMastery.js`). Gear on a weapon skill adds to a blow at a foe the fists' own rule over its points: points / 10
   to points / 5 more damage, rolled, ahead of the climb's percent (`weaponGearRoll`, GEAR-ROLL), so each weapon family
-  carries the same gear roll the fists' skill already does.
+  carries the same gear roll the fists' skill already does. The game server rolls a player's blows on the record it
+  restores, and that record counts as online, so a served blow carries the roll as the client's does.
 - **Weapons in PvP.** A blow between players carries the same gear roll (the
   duel sheet's `gr`, `src/combat/duelCombat.js`), and its climb is PVP-EVEN's (`weaponPvpClimbPct`): every family 1%
   harder a point on every blow (x1.4), save the Short Blade, whose climb
@@ -58,7 +59,8 @@ mastery and on the pause window's Growth tab.
 
 - The same treatment the mages got, for the weapon skills: the six weapon skills, a signature on the technique key when
   free, one arcane and one martial path together, and the balance pass (the owner).
-- A path is held until given up for 200,000 gold (`SPEC_RESET_GOLD`); a mastery is never undone.
+- A path is held until given up for 200,000 gold (`SPEC_RESET_GOLD`), or until a Mastery Scroll undoes a mastery under
+  it.
 - Every percent a path lays on a blow is at most `MARTIAL_BLOW_MOST` (40) together. A heal never passes the maximum.
 - Never at a player: no blow modifier, strike or rider applies to a player target or the Warden's ward. Attributes and
   swing pace are the player's own and ride open PvP sheets; a duel or arena bout puts them to sleep.

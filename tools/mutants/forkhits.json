@@ -1,0 +1,74 @@
+[
+  {
+    "name": "FORKHIT-the-aimed-point-never-tried",
+    "file": "src/world/gate/gateBoss.js",
+    "old": "  const aim = look ? bodyAimPoint(eye, look, body) : null;",
+    "new": "  const aim = null;",
+    "tests": [
+      "test/world/gate/bodysight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-the-aim-unclamped",
+    "file": "src/world/gate/gateBoss.js",
+    "old": "  const point = [feet[0], feet[1] + Math.min(Math.max(unclamped, 0), height), feet[2]];",
+    "new": "  const point = [feet[0], feet[1] + unclamped, feet[2]];",
+    "tests": [
+      "test/world/gate/bodysight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-a-look-behind-aiming",
+    "file": "src/world/gate/gateBoss.js",
+    "old": "  return ahead > 0 ? point : null;",
+    "new": "  return point;",
+    "tests": [
+      "test/world/gate/bodysight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-the-wall-not-asked-at-the-aimed-point",
+    "file": "src/world/gate/gateBoss.js",
+    "old": "  if (aim && inView(aim)) return { dist, inView: true, losClear: clearTo(aim) };",
+    "new": "  if (aim && inView(aim)) return { dist, inView: true, losClear: true };",
+    "tests": [
+      "test/world/gate/bodysight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-the-surface-point-never-tried",
+    "file": "src/world/gate/gateBoss.js",
+    "old": "  if (inView(point)) return { dist, inView: true, losClear: clearTo(point) };",
+    "new": "  if (false) return { dist, inView: true, losClear: clearTo(point) };",
+    "tests": [
+      "test/world/gate/bodysight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-the-swing-blind-to-the-look",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      if (f.crystal != null) return bossSight(eye, inViewFn, f, lookDir);",
+    "new": "      if (f.crystal != null) return bossSight(eye, inViewFn, f, null);",
+    "tests": [
+      "test/net/gate/wb9c_gate_reckoning.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-a-blow-rings-nothing",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "      play(BOSS_CUES.crystalHit, tines);",
+    "new": "",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-no-flare",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "        _lights.push({ x, y, z, range: KT_FORK_FLARE.range, color: KT_FORK_FLARE.color.map((v) => v * strength), carried: true });",
+    "new": "",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  }
+]

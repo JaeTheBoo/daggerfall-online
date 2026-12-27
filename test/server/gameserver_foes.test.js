@@ -12,10 +12,10 @@ import { appliedOwnerTm } from '../../src/net/ownerClock.js';
 import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
-import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS } from '../../game-server/src/foes.js';
+import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS, BLOW_TOLD_MS } from '../../game-server/src/foes.js';
 import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
-import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipItem, unequipSlot, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
@@ -121,9 +121,38 @@ test('foes: a melee blow must reach, have a clear line and come no quicker than 
   const later = foes.hit(near, { i: 0, kind: 'melee', dmg: 0 }, 1000 + SWING_FLOOR_S * 1000 + 1);
   assert.ok(Number.isFinite(later), 'one swing later it lands');
   assert.equal(f.entity.health, Math.max(0, health - landed[0] - landed[1] - later), 'the rolls came off its health');
-  assert.match(foes.summary(near), /^3 blows landed, 1 refused$/);
-  assert.match(foes.summary(far), /^0 blows landed, 1 refused$/);
+  assert.match(foes.summary(near), /^3 blows landed, 1 refused \(1 for quicker than its swing\)$/);
+  assert.match(foes.summary(far), /^0 blows landed, 1 refused \(1 for out of reach\)$/);
+  assert.match(foes.summary(behind), /^0 blows landed, 1 refused \(1 for out of reach\)$/, 'a wall between is no reach');
   assert.equal(foes.hit(near, { i: 999, kind: 'melee' }, 2000), null, 'no such foe');
+});
+
+test('foes: a refused blow is counted by its reason and dated in the log; a blow on no standing foe is counted apart', { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const said = [];
+  foes.log = (line) => said.push(line);
+  const f = foes.foes[0];
+  standIn(foes, f, [1.5, 0, 0]);
+  const far = { ...seatAt([0, 0, 12]), name: 'Far' };
+  for (let k = 0; k < 3; k++) assert.equal(foes.hit(far, { i: 0, kind: 'melee' }, 1000 + k), null);
+  const reachLine = (count) => `blows: Far in ${foes.key} refused a blow for out of reach, the foe 12.1 m from its body (${count} so far)`;
+  assert.deepEqual(said, [reachLine(1)], 'the first is said at once, the next two not');
+  foes.hit(far, { i: 0, kind: 'melee' }, 1000 + BLOW_TOLD_MS);
+  assert.equal(said.at(-1), reachLine(4), 'a burst later is dated');
+  const unplaced = { ...seatAt([1, 0, 0], 'seat0002'), name: 'New' };
+  unplaced.shadow.anchored = false;
+  foes.hit(unplaced, { i: 0, kind: 'melee' }, 1000);
+  assert.match(foes.summary(unplaced), /^0 blows landed, 1 refused \(1 for no body placed yet\)$/);
+  foes.hit(far, { i: 999, kind: 'melee' }, 2000);
+  f.dead = true;
+  f.killedMs = 1500;
+  foes.hit(far, { i: 0, kind: 'melee' }, 3500);
+  assert.deepEqual(said.slice(-2), [
+    `blows: Far in ${foes.key} struck foe 999, which the server does not hold (1 so far)`,
+    `blows: Far in ${foes.key} struck foe 0, which fell on the server 2.0 s ago (1 so far)`,
+  ]);
+  const words = '0 blows landed, 4 refused (4 for out of reach), 1 blows on a foe the server does not hold, 1 on a fallen foe';
+  assert.equal(foes.summary(far), words, 'neither is a refusal');
 });
 
 test("foes: a pair's blows on one foe come at its flurry's pace, quicker than one weapon's", { skip }, async () => {
@@ -140,6 +169,12 @@ test("foes: a pair's blows on one foe come at its flurry's pace, quicker than on
   const soon = 1000 + SWING_PAIR_FLOOR_S * 1000 + 1;
   assert.ok(Number.isFinite(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, soon)), "the pair's next blow lands");
   assert.equal(foes.hit(one, { i: 0, kind: 'melee', dmg: 0 }, soon), null, "one weapon's is too quick");
+  // the second dagger put away on the same sheet, then taken up again
+  unequipSlot(pairSheet, EQUIP_SLOTS.LeftHand);
+  const third = soon + SWING_PAIR_FLOOR_S * 1000 + 1;
+  assert.equal(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, third), null, 'the one dagger left is held to its own pace');
+  equipItem(pairSheet, daggers[1], EQUIP_SLOTS.LeftHand);
+  assert.ok(Number.isFinite(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, third + SWING_PAIR_FLOOR_S * 1000 + 1)), 'the pair again');
 });
 
 test('foes: a blow that reaches a foe where the client last saw it lands while the server\'s foe has moved on', { skip }, async () => {
@@ -388,6 +423,9 @@ test('foes: a foe\'s blow that reaches the seat is rolled from that seat\'s shee
   assert.equal(rolled[0].target, seat.sheet, 'the seat\'s own sheet takes the blow');
   assert.equal(rolled[0].opts.rolls, foes.rolls, 'on the room\'s rolls');
   assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1, w: 1, ev }, 'and the client reads it whole');
+  f.entity.groupSize = 4;
+  assert.equal(foes.blow(f, { ...seat, send: () => {} }, 1100).dmg, 13, 'a foe that stands for a group of four strikes as if they all fought it');
+  f.entity.groupSize = 1;
   const other = { ...seatAt([0, 0, 0], 'seat0002'), account: 'acct-b' };
   assert.equal(landBlow(foes, seat, 0, 1, 2000), 1);
   assert.equal(landBlow(foes, other, 0, 1, 2000), 1);

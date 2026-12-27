@@ -1,6 +1,6 @@
 [
   {
-    "name": "LOGO-CENTRE-FILM-UNSHIFTED",
+    "name": "LOGO-CENTRE-TITLE-UNSHIFTED",
     "file": "src/ui/intro/introScreen.js",
     "old": ".intro-title .brand-logo{display:block;width:100%;height:auto;transform:translateX(-0.9%)}",
     "new": ".intro-title .brand-logo{display:block;width:100%;height:auto}",

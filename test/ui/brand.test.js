@@ -45,7 +45,7 @@ test('BR1: every surface the player reads carries the one name', () => {
   // INTRO2 (Mac, 2026-09-18): his supplied logo replaces the in-game
   // wordmark. The landing page and archived prototypes keep BR3's type.
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), /mark\.append\(brandMark\(\)\)/,
-    'the front door uses the same accessible mark as the cinematic');
+    'the front door uses the same accessible mark as the title screen');
   assert.match(read('src/ui/brandMark.js'), new RegExp(`export const BRAND_LOGO_ALT = '${NAME}';`), 'the mark\'s own alt text - the product\'s name and no other game\'s (BR5)');
   for (const proto of ['menu-pixel.html', 'menu-redesign.html']) {
     assert.match(read(proto), new RegExp(`<h1 class="wordmark">${WORDMARK}<small>Online<\\/small><\\/h1>`), `${proto}'s wordmark`);
@@ -159,8 +159,8 @@ test('BR1: what the rebrand deliberately did NOT touch, and why', () => {
 
 test('BR4: the intro and the doors carry the name too', () => {
   const intro = read('src/ui/intro/introScreen.js');
-  assert.match(intro, new RegExp(`host\\.setAttribute\\('aria-label', t\\('menu\\.intro\\.aria', '${NAME} introduction'\\)\\)`), 'what a screen reader hears as the film opens');
-  assert.match(intro, new RegExp(`'intro-title-fallback', '${NAME}'`), 'and the title the film draws if the logo cannot load');
+  assert.match(intro, new RegExp(`host\\.setAttribute\\('aria-label', t\\('menu\\.intro\\.aria', '${NAME} introduction'\\)\\)`), 'what a screen reader hears of the title screen');
+  assert.match(intro, new RegExp(`'intro-title-fallback', '${NAME}'`), 'and the name the title screen draws if the logo cannot load');
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), new RegExp(`homeMark\\.setAttribute\\('aria-label', t\\('menu\\.home\\.homeAria', '${NAME} — main menu'\\)\\)`), 'the masthead\'s way home');
   assert.match(read('src/systems/save/saveTransfer.js'), new RegExp(`TRANSFER_ZIP_NAME = '${FILE_NAME}-Saves\\.zip'`), 'the saves a player carries away are named for it');
   assert.match(read('src/systems/customClass.js'), new RegExp(`That is not a ${NAME} class file\\.`), 'the class importer\'s refusal');
@@ -175,7 +175,7 @@ test('the logo is the owner\'s transparent cut, nothing blends it away, and each
   assert.match(mark, /image\.className = 'brand-logo';/);
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
   const introTitle = intro.match(/\.intro-title\{[^}]*\}/)[0];
-  assert.doesNotMatch(introTitle, /mix-blend-mode/, 'the film draws it as it is');
+  assert.doesNotMatch(introTitle, /mix-blend-mode/, 'the title screen draws it as it is');
   const logoRule = style.match(/\n\.brand-logo \{[^}]*\}/)[0];
   assert.doesNotMatch(logoRule, /mix-blend-mode/, 'and so do the doors');
   // THE AREA RULE. The mark is painted to its edges, and each box gives it the area the earlier 1232 x 1034 mark had
@@ -188,13 +188,11 @@ test('the logo is the owner\'s transparent cut, nothing blends it away, and each
     assert.match(read(page), new RegExp(`daggerfall-online\\.png" alt="${NAME}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`), `${page}: the logo's own size`);
   }
   const spend = Math.sqrt(ratio * (1232 / 1034));
-  const door = (w) => w * 769 / 2112 * spend, film = (w) => w * 850 / 2112 * spend;
+  const door = (w) => w * 769 / 2112 * spend;
   const px = (v) => `${Math.round(v)}px`, vw = (v) => `${Math.round(v * 10) / 10}vw`;
   assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(540))}, ${vw(door(84))});`), 'the door');
   assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(394))}, ${vw(door(56))}); }`), 'a short landscape screen');
   assert.ok(style.includes(`.brand-home .brand-logo { width: ${Math.round(door(100) * 10) / 10}%; margin: 0 auto; }`), 'the masthead, centred');
-  assert.ok(intro.includes(`.intro-title{position:absolute;left:50%;top:48%;width:min(${vw(film(86))},${px(film(1240))});`), 'the film - its probe measures that box against the tap target');
-  assert.ok(intro.includes(`.intro-title{width:min(${vw(film(74))},${px(film(1000))})}`), 'and on a short screen');
   assert.doesNotMatch(style, /margin-bottom: calc\(-100% \* 81 \/ 2112\)/, 'and nothing pulls up over rows the file no longer has');
 });
 
@@ -262,13 +260,18 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
     'and the saves stay where they are');
 });
 
+/** Room for a search's hits, each printed as its whole line. */
+const GREP_BUFFER = 64 * 1024 * 1024;
+
 test('no surface still says DFO - whole, short, split across a wordmark, or in a file name', () => {
   // Case-sensitive, so the lower-case keys named in the keys test (storage keys, the staff hook's field, the hash
-  // domains) are no hit. The applied migrations are a ledger and keep the words they ran with.
+  // domains) are no hit. The applied migrations are a ledger and keep the words they ran with. The lore land's baked
+  // cells are base64, which spells the letters by chance, and a hit prints its whole line: hundreds of kilobytes, as
+  // the relay's one-line version history does, so the search has room for both.
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-n', '-I', '-P', '(?<![A-Za-z])DFO(?![A-Za-z])', '--', ':!test/ui/brand.test.js', ':!tools/mutants', ':!server-account/migrations'],
-      { cwd: root, encoding: 'utf8' }).trim();
+    hits = execFileSync('git', ['grep', '-n', '-I', '-P', '(?<![A-Za-z])DFO(?![A-Za-z])', '--', ':!test/ui/brand.test.js', ':!tools/mutants', ':!server-account/migrations', ':!src/world/tamriel/loreLandData.js'],
+      { cwd: root, encoding: 'utf8', maxBuffer: GREP_BUFFER }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
@@ -293,7 +296,7 @@ test('no surface still says DFO - whole, short, split across a wordmark, or in a
   let split = '';
   try {
     split = execFileSync('git', ['grep', '-n', '-E', "class=\"wordmark\">DFO<small>|el\\('div', 'sub', 'DFO'\\)", '--', ':!test/ui/brand.test.js', ':!tools/mutants'],
-      { cwd: root, encoding: 'utf8' }).trim();
+      { cwd: root, encoding: 'utf8', maxBuffer: GREP_BUFFER }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
@@ -402,9 +405,9 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
   }
   assert.deepEqual(named, [], 'a player reads the original game\'s name where it is not owed');
   assert.equal(owed.size, OWED.length, 'and every owed line is still where it was read - the walk still sees the files');
-  // A-2, A-4 and A-5 as they read now: the potion maker is the classic one, the map joins the BAY's own coast (not
+  // A-2, A-4 and A-5 as they read now: the potion maker is the Potion Maker, the map joins the BAY's own coast (not
   // "the classic coast", which said nothing), and the cries are the ORIGINAL game's (not "the game", which is this one)
-  assert.ok(read('src/ui/professions/profPages.js').includes("Elsewhere, a potion maker earns no Provisioning experience.';"), 'A-2');   // PIN MOVED (POTION-DOOR): the maker brews at a station now - the one anywhere else says it earns nothing, the original game unnamed; PIN MOVED (PLAIN-TEXT)
+  assert.ok(read('src/ui/professions/profPages.js').includes("'Mix potions in the Potion Maker at an alchemy station:"), 'A-2');   // every potion maker online is the Potion Maker, the original game unnamed
   const { FEATURES } = await import('../../src/systems/features.js');
   const note = (id) => FEATURES.find((f) => f.id === id)?.note ?? '';
   assert.match(note('tamriel-map'), /joined to the Bay’s own coast\./, 'A-4');
@@ -454,7 +457,7 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
   assert.match(read('src/net/dragon/dragonSeed.js'), /export const DRAGON_SEED_INFO = 'dfo-dragon-seed:v1';/, 'a seed\'s label - change it and the dragons move');
 });
 
-test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - measured from the file, and every surface that centres it shifts it by that (mutants: the film unshifted; the door shifted by another amount)', async () => {
+test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - measured from the file, and every surface that centres it shifts it by that (mutants: the title unshifted; the door shifted by another amount)', async () => {
   // A centred box centres the file, not always its letters. The letters at mid-height run from the D's red to the
   // last paint; their centre, against the file's, is the shift every centring surface draws the mark back by.
   const { readPng } = await import('../../tools/pngIO.mjs');
@@ -472,7 +475,7 @@ test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - mea
   assert.ok(Math.abs(shift - BRAND_LOGO_OPTICAL_SHIFT) < 0.005, `the letters (x ${left} to ${right} of ${width}) centre ${(shift * 100).toFixed(2)}% right of the file's centre; brandMark.js says ${BRAND_LOGO_OPTICAL_SHIFT * 100}%`);
   const back = `translateX(-${Number((BRAND_LOGO_OPTICAL_SHIFT * 100).toFixed(4))}%)`;
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
-  assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the film\'s title');
+  assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the title screen');
   assert.ok(style.match(/\n\.brand-logo \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the door and the masthead');
   assert.ok(read('index.html').match(/\.wordmark img \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the site\'s page');
   assert.doesNotMatch(read('app/launcher/launcher.css').match(/\.wordmark img \{[^}]*\}/)[0], /transform/, 'the launcher sets it at its left edge, where its box is what lines up');

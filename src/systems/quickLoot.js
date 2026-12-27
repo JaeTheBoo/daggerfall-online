@@ -55,11 +55,41 @@ import { lootRarityOn, rarityRank, RARITIES } from './loot/lootRarity.js'; // LO
 import { isJunk, JUNK_GROUPS } from './item/itemJunk.js'; // LOOT18: and the player's junk; the gear groups
 import { isAmmunition } from './item/itemTemplates.js'; // LOOT18: a quiver is a supply, always taken
 import { isEnchanted } from './inventory.js'; // LOOT18: and DFU's own magic item, whatever its tier reads
+import { t } from './textManager.js';
 
 /** The player's own switch (features.js, `quick-loot`). Off is
  *  Daggerfall's loot exactly: the activate key opens the window it has
  *  always opened and the plaque stays the readout Arc A shipped. */
 export const quickLootOn = () => !!getPref('quickLoot');
+
+/** The id of the plaque's Loot All row. */
+export const LOOT_ALL_ROW_ID = 'lootAll';
+/** How many pieces a list holds before it leads with a Loot All row: a single piece is its own row. */
+export const LOOT_ALL_FROM = 2;
+/** The Loot All row's words. */
+export const lootAllText = () => t('quickLoot.lootAll', 'Loot All');
+
+/**
+ * The frame quick loot takes from, led by a Loot All row when it lists LOOT_ALL_FROM pieces or more. The row is lit
+ * first, so a press on a body takes everything the pack can carry, as the Take everything key does. A glance into a
+ * cupboard, a list of verbs and quick loot off keep their frame. Answers a new frame, or the one it was handed.
+ * @param {any} frame
+ * @returns {any}
+ */
+export function withLootAllRow(frame) {
+  const takes = frame?.kind === 'items' && !frame.preview && quickLootOn();
+  if (!takes || (frame.rows?.length ?? 0) < LOOT_ALL_FROM) return frame;
+  const lootAll = {
+    name: lootAllText(),
+    id: LOOT_ALL_ROW_ID,
+    all: true,
+    stack: 0,
+    rarity: null,
+    mine: false,
+    item: null,
+  };
+  return { ...frame, rows: [lootAll, ...frame.rows] };
+}
 
 /** LOOT18 (the Loot arc II, bible/06-Systems/Loot-II-Arc.md section 10): THE TAKE-ALL'S TIER - the quick-loot row's
  *  part (features.js, `quickLootTier`): 'all' takes every piece of gear, 'magic' leaves a Common piece on the pile,
@@ -203,6 +233,9 @@ let _lastKey = null;
 /** 'all' | 'open' | null - what the NEXT activate means, armed by the
  *  two keys below and spent by the take. */
 let _pending = null;
+/** The lit frame's rows above its first piece: 1 under a Loot All row (withLootAllRow), else 0. Row n is the piece
+ *  at n less this in the container's list. */
+let _rowsBeforePieces = 0;
 
 /**
  * THE PLAQUE OWNS THE WHEEL, and only while it is listing something.
@@ -248,6 +281,7 @@ export function foldQuickLoot(frame) {
   const take = frame?.kind === 'items' && !frame.preview;
   _sel = verbs || (take && quickLootOn()) ? nextSelection(_sel, frame, _nudge) : null;
   _actionIds = verbs && _sel ? frame.rows.map((r) => r.id) : null;
+  _rowsBeforePieces = take && _sel && frame.rows[0]?.id === LOOT_ALL_ROW_ID ? 1 : 0;
   _lastKey = _sel ? frame.key : null;
   _nudge = 0;
   return _sel;
@@ -364,6 +398,7 @@ export function resetQuickLoot() {
   _nudge = 0;
   _pending = null;
   _actionIds = null;
+  _rowsBeforePieces = 0;
   _lastKey = null;
   _tookSound = null;
   setClassicLootFrame(null);
@@ -404,7 +439,8 @@ export function resetQuickLoot() {
  * classic skin's line says it as it always did.
  */
 export function quickLootTake(key, hooks, playerEntity, say = () => {}, { getQuest = null, took = null } = {}) {
-  const how = _pending;
+  // a key armed for this press says what it means; else a lit Loot All row takes the lot
+  const how = _pending ?? (lootAllLit(key) ? 'all' : null);
   _pending = null; // spent on the press it was armed for, whatever that press finds
   // WERE-LOOT (2026-10-30): the beast's pack window
   // stays shut (DISC10-E L3). WERE-PICK: with quick loot on its press takes one row - the lit one, else the first (AUDIT
@@ -537,5 +573,9 @@ export function quickLootSpend() {
  *  rows with, so the row seen and the item moved cannot differ. */
 function quickLootItemAt(key, items) {
   if (!_sel || _actionIds || _sel.key !== key) return null;
-  return hoverItemAt(items, _sel.row, Infinity); // LOOT-SCROLL: the lit row may stand past the first HOVER_MAX
+  // the lit row may stand past the first HOVER_MAX; a Loot All row above the pieces is none of them
+  return hoverItemAt(items, _sel.row - _rowsBeforePieces, Infinity);
 }
+
+/** Whether the plaque has the Loot All row lit over container `key`. */
+const lootAllLit = (key) => !!_sel && !_actionIds && _sel.key === key && _sel.id === LOOT_ALL_ROW_ID;

@@ -19,6 +19,7 @@ import { mapPixelWorldOrigin } from '../../../src/systems/travel/travelPaths.js'
 import { rectOf } from '../../../src/systems/travel/travelAutopilot.js';
 import { TravelControlUI } from '../../../src/ui/travel/travelControlUI.js';
 import { modSetting } from '../../../src/systems/modSettings.js';
+import { installLoreWorld } from '../../loreWorld.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH ?? '';
 const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
@@ -132,10 +133,8 @@ test('SEA-ROWS a journey\'s arrival counted apart from its other ends: the place
   assert.deepEqual([e.to.arrived, e.to.cleared], [0, 2], 'Exit and Forget it: ends, no arrival');
 });
 
-test('SEA-ROWS with ARENA2: the crossing\'s waters on the freeware\'s world - no lane\'s way and no serpent site or ring in them on any row, the measure exact against every way, and the open ocean past the Bay crossing water (west of Sumurset, north-west of High Rock) as the Bay\'s mouth is (mutants: the sailed sea unread, the pad)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('SEA-ROWS with ARENA2: the crossing\'s waters on the lore land - no lane\'s way and no serpent site or ring in them on any row, the measure exact against every way, and the open ocean past the Bay crossing water (west of Sumurset, north-west of High Rock) as the Bay\'s mouth is (mutants: the sailed sea unread, the pad)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundWoods, groundMaps, tamrielClimateAt, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -148,9 +147,7 @@ test('SEA-ROWS with ARENA2: the crossing\'s waters on the freeware\'s world - no
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../../src/world/arenaLocations.js');
   const { findSerpentSite } = await import('../../../src/systems/serpent/serpentSite.js');
   const { SERPENT_EVERY_DAYS } = await import('../../../src/net/serpent/serpentLaw.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = groundWoods((() => { const w = new WoodsFile(); w.load(bytes('WOODS.WLD')); return w; })());
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
@@ -210,7 +207,9 @@ test('SEA-ROWS with ARENA2: the crossing\'s waters on the freeware\'s world - no
     assert.equal(way(HOME_WATERS.px, HOME_WATERS.py), 'out', 'the Bay\'s mouth');
     assert.equal(way(-300, 1500), 'out', 'west of Sumurset');
     assert.equal(way(100, -200), 'out', 'north-west of High Rock');
-    assert.equal(way(62, 1573), null, 'off Sunhold, on its lane');
-    assert.equal(crossingWaters(62, 1573, Infinity, sea(62, 1573)), false);
+    // open water out of sight of land, on Alinor's lane to Stormian: the lane alone keeps it from the crossing
+    assert.equal(landPx(-209, 1701), Infinity, 'off Alinor, out of sight of land');
+    assert.equal(way(-209, 1701), null, 'off Alinor, on its lane');
+    assert.equal(crossingWaters(-209, 1701, Infinity, sea(-209, 1701)), false);
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }
 });

@@ -48,6 +48,8 @@ import {
   discordStart,
   discordFinish,
   discordLinkStart,
+  discordChangeStart,
+  discordUnlink,
   claimAccount,
   register,
   login,
@@ -86,10 +88,13 @@ import { armoryKitOk, armoryKitPieces } from '../net/armoryLaw.js'; // ARMORY: t
 import { armoryPieceName } from './armoryText.js'; // ARMORY: a piece's name in the card's note
 import { effectKitOk, effectWorn } from '../net/effectLaw.js'; // STOREFRONT: the effects kit a wardrobe states
 import { effectName, effectsHeldOf } from './effectText.js'; // STOREFRONT: an effect's name in the card's note
-import { shopCardOf, shopWareById, SHOP_WARE_NAME } from '../net/shopLaw.js'; // SHOP: the shop's card on the account read
+import { shopCardOf, shopWareById, SHOP_WARE_NAME, shopConsumable } from '../net/shopLaw.js'; // SHOP: the shop's card on the account read
 import { passCardOf, passSeasonById } from '../net/battlePassLaw.js'; // STOREFRONT: and the season's card beside it
 import { passGrantName, PASS_SEASON_TEXT } from './passText.js'; // PASS-PANELS: an item's and a season's name in the card's note
 import { aurumCardOf } from '../net/aurumLaw.js'; // AURUM: and the Aurum's
+
+/** A scroll buy's id in bytes: 16 hex, as net/scrollLaw.js SCROLL_BUY_ID_RE reads it. */
+const SCROLL_BUY_BYTES = 8;
 
 /** SHOP: a ware's name as the arrival's note says it - a piece's and an effect's in the player's language (STOREFRONT),
  *  the rest the shop's own. */
@@ -120,10 +125,11 @@ export const STAGES = Object.freeze([
   'claim', // signed in through Discord: an account that has a password, taken by its name and password
   'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
   'discordLink', // signed in: Discord has been asked to link its account to this one, and its answer is waited for
+  'discordChange', // signed in: Discord has been asked for the account to change to, and its answer is waited for
 ]);
 
-/** The stages that wait for Discord's answer, its link up: a sign-in's, and a link's. */
-const DISCORD_WAITS = Object.freeze(['discord', 'discordLink']);
+/** The stages that wait for Discord's answer, its link up: a sign-in's, a link's and a change's. */
+const DISCORD_WAITS = Object.freeze(['discord', 'discordLink', 'discordChange']);
 /** How often the card looks for the return page's answer, and how long it keeps looking, ms. */
 export const DISCORD_POLL_MS = 2_000;
 export const DISCORD_WAIT_MS = 600_000;
@@ -289,7 +295,7 @@ export const NAME_AS_NOTE = Object.freeze({
  * @param {() => void} [deps.onChange]  called after every state change, so the renderer repaints without polling
  * @param {() => number} [deps.now]  the epoch clock, ms - NAME-AS's stamp
  * @param {(ms: number) => Promise<unknown>} [deps.wait]  a pause between two asks of a Discord sign-in's answer
- * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with
+ * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with and a scroll buy's id
  */
 export function AccountFlow({
   io,
@@ -362,6 +368,18 @@ export function AccountFlow({
    *  a local: `forgetSession` can run from any arm and a stale copy is
    *  how a signed-out card goes on sending a dead credential. */
   const secret = () => storedSession(storage)?.secret ?? null;
+  /** A scroll buy the service has not yet answered: asked again (an answer lost), it is the same buy, never a second. */
+  let pendingScrollBuy = /** @type {{ ware: string, id: string } | null} */ (null);
+  /** The id a scroll buy of `ware` goes under: the pending one's, or a new one. @param {string} ware */
+  const scrollBuyIdFor = (ware) => {
+    if (pendingScrollBuy?.ware !== ware) {
+      const id = Array.from(random(new Uint8Array(SCROLL_BUY_BYTES)), (byte) =>
+        byte.toString(16).padStart(2, '0'),
+      ).join('');
+      pendingScrollBuy = { ware, id };
+    }
+    return pendingScrollBuy.id;
+  };
   const door = () => ({ ...io, secret: secret() });
 
   /** Move, clearing what belonged to the stage being left. The values
@@ -454,14 +472,14 @@ export function AccountFlow({
       .replace(/=+$/, '');
 
   /**
-   * A Discord sign-in begun, or with `linking` a link of a Discord account to the one signed in: the link the card
-   * shows, and its answer looked for until it comes. The word that collects the answer is made here; the service holds
-   * only its hash, and hands its pass only to the browser Discord sends back. On the web that is the game's return page
-   * (net/discordReturn.js), which finds the word kept on this device. In the desktop app it is a loopback address the
-   * app listens on (`daggerShell.discordBack`, app/lib/discordBack.cjs), and this card collects the answer itself.
-   * @param {{ terms: string, privacy: string } | null} accepted @param {boolean} [linking] @param {any} [tab] tabForDiscord's
+   * A Discord sign-in begun, or a link or a change of the signed-in account's Discord account (`waitIn`, the stage that
+   * waits): the link the card shows, and its answer looked for until it comes. The word that collects the answer is
+   * made here. The service holds only its hash, and hands its pass only to the browser Discord sends back: the game's
+   * return page (net/discordReturn.js), or the desktop app's loopback address, where this card collects it itself.
+   * @param {{ terms: string, privacy: string } | null} accepted
+   * @param {'discord' | 'discordLink' | 'discordChange'} waitIn @param {any} [tab] tabForDiscord's
    */
-  async function beginDiscord(accepted, linking = false, tab = null) {
+  async function beginDiscord(accepted, waitIn, tab = null) {
     const verifier = b64url(random(new Uint8Array(32)));
     const hashed = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = b64url(new Uint8Array(hashed));
@@ -469,9 +487,12 @@ export function AccountFlow({
     const loopback = typeof shellBack?.open === 'function' ? await shellBack.open().catch(() => null) : null;
     // `page`: the service sends the browser back to the game's own return page, which it names itself
     const back = loopback ?? 'page';
-    const started = linking
-      ? await ask(() => discordLinkStart(door(), challenge, back))
-      : await discordStart(io, challenge, accepted, back);
+    const started =
+      waitIn === 'discordLink'
+        ? await ask(() => discordLinkStart(door(), challenge, back))
+        : waitIn === 'discordChange'
+          ? await ask(() => discordChangeStart(door(), challenge, back))
+          : await discordStart(io, challenge, accepted, back);
     if (!started) return false; // `auth` already landed on `out`
     if (!started.ok) return refuse(accountRefusalText(started.error));
     const link = String(started.data?.url ?? '');
@@ -483,7 +504,7 @@ export function AccountFlow({
         return refuse(accountRefusalText('server'));
       }
     }
-    go(linking ? 'discordLink' : 'discord');
+    go(waitIn);
     self.discordLink = link;
     changed();
     showDiscord(link, tab, !!loopback);
@@ -522,21 +543,24 @@ export function AccountFlow({
 
   /** Whether the card still waits for the sign-in or link its link began. @param {string} link */
   const awaitingDiscord = (link) => DISCORD_WAITS.includes(self.stage) && self.discordLink === link;
-  /** Where a Discord wait that fails goes back to: a link to the profile, a sign-in to the signed-out card. */
-  const leftFrom = () => (self.stage === 'discordLink' ? 'in' : 'out');
+  /** Where a failed Discord wait goes back to: a link or a change to the profile, a sign-in to the signed-out card. */
+  const leftFrom = () => (self.stage === 'discordLink' || self.stage === 'discordChange' ? 'in' : 'out');
 
   /**
-   * The sign-in's or the link's answer, whichever way it came: a session kept and the card in, the link said on the
-   * profile, a Discord account new here asked for its boxes (the service holds its sign-in, `held`, for them), or the
-   * refusal said where the player came from.
+   * The sign-in's, the link's or the change's answer, whichever way it came: a session kept and the card in, the link
+   * said on the profile, a Discord account new here asked for its boxes (the service holds its sign-in, `held`, for
+   * them), or the refusal said where the player came from.
    * @param {any} answer @param {{ state: string, verifier: string, pass: string } | null} [held]
    */
   async function settleDiscord(answer, held = null) {
     if (answer?.ok && answer.data?.linked === true) {
+      const changing = self.stage === 'discordChange';
       self.discordLink = null;
       await self.start();
       if (self.stage === 'in' && !self.error) {
-        self.note = t('account.flow.discordLinked', 'Discord is linked. Next time, you can sign in with Discord.');
+        self.note = changing
+          ? t('account.flow.discordChanged', 'Discord is changed. Next time, sign in with your new Discord account.')
+          : t('account.flow.discordLinked', 'Discord is linked. Next time, you can sign in with Discord.');
         changed();
       }
       return;
@@ -594,14 +618,44 @@ export function AccountFlow({
   self.discordSignIn = async () => {
     if (self.busy) return false;
     const tab = tabForDiscord();
-    return pressDiscord(() => beginDiscord(null, false, tab), tab);
+    return pressDiscord(() => beginDiscord(null, 'discord', tab), tab);
   };
 
   /** The profile's Link Discord: Discord is asked to link its account to this one, so it signs this one in next time. */
   self.linkDiscord = async () => {
     if (self.busy || self.stage !== 'in') return false;
     const tab = tabForDiscord();
-    return pressDiscord(() => beginDiscord(null, true, tab), tab);
+    return pressDiscord(() => beginDiscord(null, 'discordLink', tab), tab);
+  };
+
+  /** The profile's Change Discord: Discord is asked for another of the player's Discord accounts, which then signs this
+   *  account in in place of the one linked now. The service asks for a fresh Discord sign-in first. */
+  self.changeDiscord = async () => {
+    if (self.busy || self.stage !== 'in') return false;
+    const tab = tabForDiscord();
+    return pressDiscord(() => beginDiscord(null, 'discordChange', tab), tab);
+  };
+
+  /** The profile's Unlink beside a linked Discord account: Discord signs this account in no more, and Link Discord is
+   *  offered again for another Discord account. */
+  self.unlinkDiscord = async () => {
+    if (self.busy || self.stage !== 'in') return false;
+    self.busy = true;
+    self.error = '';
+    self.note = '';
+    changed();
+    try {
+      const answer = await ask(() => discordUnlink(door()));
+      if (!answer) return false;
+      if (!answer.ok) return refuse(accountRefusalText(answer.error));
+      self.discordCard = answer.data.discord ?? null;
+      self.busy = false;
+      self.note = t('account.flow.discordUnlinked', 'Discord unlinked. You can link another Discord account now.');
+      changed();
+      return true;
+    } catch {
+      return refuse(accountRefusalText('offline'));
+    }
   };
 
   /**
@@ -1173,13 +1227,16 @@ export function AccountFlow({
   self.buyWare = async (/** @type {string} */ ware, /** @type {number|undefined} */ price) => {
     if (self.busy || self.stage !== 'in') return false;
     const asked = secret();
+    const isScroll = shopConsumable(shopWareById(ware));
+    const buyId = isScroll ? scrollBuyIdFor(ware) : undefined;
     self.busy = true;
     self.error = '';
     self.note = '';
     changed();
     try {
-      const r = await ask(() => buyAurumWare(door(), ware, price));
+      const r = await ask(() => buyAurumWare(door(), ware, price, buyId));
       if (!r) return false;
+      if (isScroll && (r.ok || String(r.error).startsWith('aurum-'))) pendingScrollBuy = null;
       if (!r.ok) {
         refuse(accountRefusalText(r.error));
         if (
@@ -1201,9 +1258,17 @@ export function AccountFlow({
       };
       self.aurum = aurumCardOf(r.data.aurum) ?? self.aurum;
       self.busy = false;
-      self.note = t('account.flow.aurumBought', '{name} is yours. Wear it here or from your profile.', {
-        name: arrivedName(ware),
-      });
+      self.note = isScroll
+        ? t(
+            'account.flow.scrollBought',
+            'The {name} is in your mailbox. Claim it while you play the character who will read it.',
+            {
+              name: arrivedName(ware),
+            },
+          )
+        : t('account.flow.aurumBought', '{name} is yours. Wear it here or from your profile.', {
+            name: arrivedName(ware),
+          });
       adoptIdentity(storage, {
         glyphs: r.data.glyphs,
         glyphsOff: r.data.glyphsOff,

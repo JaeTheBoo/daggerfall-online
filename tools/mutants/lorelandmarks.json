@@ -1,0 +1,86 @@
+[
+  {
+    "name": "LORE-ISLES-unraised",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  raiseLoreIsles(raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore), lore);",
+    "new": "  raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-ISLES-land-raised",
+    "file": "src/world/tamriel/loreIsles.js",
+    "old": "        if (cells[index]) continue;\n",
+    "new": "",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-ISLES-no-bite",
+    "file": "src/world/tamriel/loreIsles.js",
+    "old": "    if (bu * bu + bv * bv < isle.bite.r * isle.bite.r) return 0;",
+    "new": "    if (bu * bu + bv * bv < 0) return 0;",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-ISLES-flat",
+    "file": "src/world/tamriel/loreIsles.js",
+    "old": "  return Math.max(LORE_ISLE_SHORE, Math.round(isle.peak * (1 - t * t)));",
+    "new": "  return LORE_ISLE_SHORE;",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-CITIES-kind-dropped",
+    "file": "src/world/tamrielPlaces.js",
+    "old": "        kind: city.kind ?? 'city-state',",
+    "new": "        kind: 'city-state',",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-CITIES-lakes-unguarded",
+    "file": "src/world/tamrielPlaces.js",
+    "old": "provinceCells(own, bay).filter(([x, y]) => !nearLake(x + 0.5, y + 0.5, LAKE_CLEAR + MADE_REACH));",
+    "new": "provinceCells(own, bay);",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-CITIES-lakes-by-the-centre",
+    "file": "src/world/tamrielPlaces.js",
+    "old": "!nearLake(x + 0.5, y + 0.5, LAKE_CLEAR + MADE_REACH)",
+    "new": "!nearLake(x + 0.5, y + 0.5, LAKE_CLEAR)",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-WATERS-yorgrim-on-the-valley-floor",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "    at: Object.freeze([169, 79.4]),",
+    "new": "    at: Object.freeze([170, 80.8]),",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-LANDMARKS-summit-sought-far",
+    "file": "src/world/tamriel/tamrielLandmarks.js",
+    "old": "    const summit = namedSummit(landmark.province, landmark.name, [landmark.at], seek);",
+    "new": "    const summit = namedSummit(landmark.province, landmark.name, [landmark.at]);",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-LANDMARKS-hover-unnamed",
+    "file": "src/ui/tamrielInk.js",
+    "old": "    const named = !marks?.continent && ink?.landmarks?.length ? landmarkNameAt(mx, my, view.scale) : null;",
+    "new": "    const named = null;",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-LANDMARKS-hover-on-the-continent",
+    "file": "src/ui/tamrielInk.js",
+    "old": "    const named = !marks?.continent && ink?.landmarks?.length ? landmarkNameAt(mx, my, view.scale) : null;",
+    "new": "    const named = ink?.landmarks?.length ? landmarkNameAt(mx, my, view.scale) : null;",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  },
+  {
+    "name": "LORE-LANDMARKS-unlettered",
+    "file": "src/ui/tamrielInk.js",
+    "old": "  const landmarks = traced ? landmarkNames() : [];",
+    "new": "  const landmarks = [];",
+    "tests": ["test/world/lorelandmarks.test.js"]
+  }
+]

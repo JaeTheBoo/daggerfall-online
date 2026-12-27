@@ -1,0 +1,58 @@
+[
+  {
+    "name": "stolen-worth-counted-whole",
+    "file": "server-account/src/judge.js",
+    "old": "return isStolen(item) ? Math.trunc(worth / STOLEN_WORTH_DIVISOR) : worth;",
+    "new": "return worth;",
+    "tests": [
+      "test/server/int2_judge.test.js",
+      "test/server/int5_budget.test.js"
+    ]
+  },
+  {
+    "name": "stolen-worth-every-piece-a-part",
+    "file": "server-account/src/judge.js",
+    "old": "return isStolen(item) ? Math.trunc(worth / STOLEN_WORTH_DIVISOR) : worth;",
+    "new": "return Math.trunc(worth / STOLEN_WORTH_DIVISOR);",
+    "tests": [
+      "test/server/int2_judge.test.js",
+      "test/server/int5_budget.test.js"
+    ]
+  },
+  {
+    "name": "stolen-worth-any-mark",
+    "file": "server-account/src/judge.js",
+    "old": "return isStolen(item) ? Math.trunc(worth / STOLEN_WORTH_DIVISOR) : worth;",
+    "new": "return item.stolen ? Math.trunc(worth / STOLEN_WORTH_DIVISOR) : worth;",
+    "tests": [
+      "test/server/int2_judge.test.js"
+    ]
+  },
+  {
+    "name": "stolen-worth-nothing",
+    "file": "server-account/src/judge.js",
+    "old": "export const STOLEN_WORTH_DIVISOR = 3;",
+    "new": "export const STOLEN_WORTH_DIVISOR = 30;",
+    "tests": [
+      "test/server/int2_judge.test.js"
+    ]
+  },
+  {
+    "name": "stolen-worth-a-marked-letter",
+    "file": "server-account/src/judge.js",
+    "old": "if (liquid > 0) return liquid;",
+    "new": "if (liquid > 0 && !isStolen(item)) return liquid;",
+    "tests": [
+      "test/server/int2_judge.test.js"
+    ]
+  },
+  {
+    "name": "stolen-worth-a-craft-credited-whole",
+    "file": "server-account/src/judge.js",
+    "old": "w: pieceWealth(it), ...(isMasterWork(it)",
+    "new": "w: worthless(it) ? 0 : itemWorth(it), ...(isMasterWork(it)",
+    "tests": [
+      "test/server/int5_budget.test.js"
+    ]
+  }
+]

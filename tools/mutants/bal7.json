@@ -20,8 +20,8 @@
   {
     "name": "BAL7-the-leech-uncapped",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  pct = Math.min(LEECH_CAP, pct); // BAL7",
-    "new": "  // BAL7",
+    "old": "  Math.min(\n    LEECH_CAP,\n    linesOf(held, 'leech').reduce((total, line) => total + line.value, 0),\n  );",
+    "new": "  linesOf(held, 'leech').reduce((total, line) => total + line.value, 0);",
     "tests": [
       "test/systems/bal7_loot.test.js"
     ]

@@ -1,16 +1,16 @@
 // @ts-check
-// The dungeons the port makes on map ids of its own (src/net/madeDungeonIds.js), each built as its page builds it:
-// the same shared rule on the same seed, so the server lays out the page's blocks and stands its foes at its indices.
-// A Bay spawn is the template the world's roll picks for its pixel, cloned under the pixel's id and dressed as where
-// it stands (scenes/spawnGroundHost.js _spawnCloneAt). The server reads no ground, so it refuses one only where a
-// location stands or the roll stands none. Past the Bay the pixel is dressed off the continent (serverTamriel.js), and
-// one is refused where the page stands none: the sea, past the Veil and Cyrodiil's tiers (their halls stand there). A
-// lair past the Bay is its page's place host's (pastTheBayLairs.js). A castle is its Bay palace's halls under the capital's id and the
-// undercroft its stair's record under Daggerfall city, both laid whole. An abyss is its pit's world template, renamed.
+// The dungeons the port makes on map ids of its own (src/net/madeDungeonIds.js), each built as its page builds it, so
+// the server lays out the page's blocks and stands its foes at its indices. A spawn clones the template its pixel's
+// roll picks, dressed as where it stands (src/world/dungeon/spawnOfDay.js); past the Bay a day's room is laid from that
+// day's roll. The server reads no ground: it refuses a spawn only where a location stands or no roll stands one, and
+// past the Bay also on the sea, past the Veil and on Cyrodiil's tiers, where a hall is its page's clone instead
+// (src/world/zoneHallPlace.js). A lair is its page's place host's (pastTheBayLairs.js). A castle and the undercroft are
+// laid whole, and an abyss is its pit's world template, renamed.
 import { longitudeLatitudeToMapPixel, REGION_NAMES, getWorldClimateSettings, LOCATION_TYPES, CLIMATES } from '../../src/formats/mapsFile.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
-import { spawnTemplates, pickTemplate, synthesizeDungeonLocation, spawnsDungeon, isEliteSpawn, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
+import { spawnTemplates, spawnsDungeon, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
+import { spawnCloneOn } from '../../src/world/dungeon/spawnOfDay.js';
 import { isMainStoryDungeon } from '../../src/world/dungeon/dungeonTextures.js';
 import { CAPITALS, capitalPlaceId, capitalCentre, capitalCentrePixel } from '../../src/world/tamrielCapitals.js';
 import { capitalCastleDungeon, registerCastleBlocks, CASTLE_DUNGEON_TYPE } from '../../src/world/capitalCastles.js';
@@ -25,6 +25,9 @@ import { etherClimateIndex, etherPoliticIndex, inEther } from '../../src/world/e
 import { ETHER_REGION } from '../../src/world/etherPlaces.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildInside } from '../../src/systems/wild/wildMask.js';
+import { wildHallRingAt } from '../../src/systems/wild/wildDungeons.js';
+import { zoneHallTemplates, zoneHallLocation } from '../../src/world/zoneHallPlace.js';
+import { isHallMapId, hallPixelOfMapId } from '../../src/net/wire.js';
 import { tamrielInstalled } from './serverTamriel.js';
 import { installWorldDataReplacement, bindWorldDataBlocks, boundWorldDataBlocks, registerPortBlockOf } from '../../src/formats/worldData/worldDataReplacement.js';
 import { installCuratedBlocks } from '../../src/world/dungeon/curatedInstall.js';
@@ -65,11 +68,9 @@ export function spawnIndexOf(maps) {
 export function baySpawnAt(maps, px, py) {
   const { index, templates } = spawnIndexOf(maps);
   if (index.has(`${px},${py}`) || !spawnsDungeon(WORLD_SALT, px, py)) return null;
-  const template = pickTemplate(templates, WORLD_SALT, px, py);
-  if (!template) return null;
   const regionIndex = maps.getRegionIndexAt(px, py);
   const where = { regionIndex, regionName: REGION_NAMES[regionIndex], politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };
-  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });
+  return spawnCloneOn(templates, { salt: WORLD_SALT, px, py, where });
 }
 
 /** @type {WeakMap<object, any>} per maps: its readers composed past the Bay */
@@ -94,19 +95,41 @@ export function pastTheBayMaps(maps) {
 
 /**
  * The spawned dungeon on world pixel (px, py) past the Bay, cloned as its page clones it, or null: no continent
- * installed, a Bay pixel, a pixel the world's roll stands none on, or one its page never stands a spawn on.
+ * installed, a Bay pixel, a pixel the world's roll stands none on, or one its page never stands a spawn on. With
+ * `dayRoll` it is laid from that day's roll, as its page laid it.
  * @param {any} maps @param {number} px @param {number} py
+ * @param {?{ day: number, roll: any }} [dayRoll] the day's roll a page laid it from (src/world/dungeon/dungeonDayRoll.js)
  */
-export function worldSpawnAt(maps, px, py) {
+export function worldSpawnAt(maps, px, py, dayRoll = null) {
   if (!tamrielInstalled() || inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) return null;
   const view = pastTheBayMaps(maps);
   const tiers = cyrodiilMask();
   if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (tiers && wildInside(tiers, px, py))) return null;
-  const template = pickTemplate(spawnIndexOf(maps).templates, WORLD_SALT, px, py);
-  if (!template) return null;
   const regionIndex = view.getRegionIndexAt(px, py);
   const where = { regionIndex, regionName: REGION_NAMES[regionIndex], politic: view.getPoliticIndex(px, py), climate: getWorldClimateSettings(view.getClimateIndex(px, py)) };
-  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });
+  return spawnCloneOn(spawnIndexOf(maps).templates, { salt: WORLD_SALT, px, py, where, dayRoll });
+}
+
+/** @type {WeakMap<object, any[]>} per maps: the templates a Cyrodiil hall clones, read once a thread */
+const hallTemplatesOf = new WeakMap();
+
+/**
+ * The Cyrodiil hall whose map id is `mapId`, cloned as its page clones it (src/world/zoneHallPlace.js), or null: no
+ * continent installed, or a pixel no hall stands on. Which halls stand today reads the page's places, which the server
+ * does not hold, so it lays a hall on any pixel of the tiers one may stand on, in the tier under it.
+ * @param {any} maps the game's maps @param {number} mapId
+ * @returns {any | null}
+ */
+export function zoneHallAt(maps, mapId) {
+  const pixel = hallPixelOfMapId(mapId);
+  const tiers = pixel && tamrielInstalled() ? cyrodiilMask() : null;
+  if (!pixel || !tiers) return null;
+  const [px, py] = pixel;
+  const ring = wildHallRingAt(tiers, px, py);
+  if (ring === 0) return null;
+  let templates = hallTemplatesOf.get(maps);
+  if (!templates) hallTemplatesOf.set(maps, (templates = zoneHallTemplates(spawnIndexOf(maps).index.values(), isMainStoryDungeon)));
+  return zoneHallLocation(templates, maps, px, py, ring);
 }
 
 /**
@@ -156,10 +179,12 @@ export function abyssAt(maps, mapId) {
   return { ...cloneDungeon(found.template, buildDungeonName(pit[0], pit[1])), abyss: Object.freeze({ id: mapId, pit }) };
 }
 
-/** Whether a dungeon room, an instance's too, is of a dungeon the port made past the Bay. @param {string} key */
+/** Whether a dungeon room, an instance's too, is of a dungeon the port made past the Bay: a spawn's, a lair's or a
+ *  Cyrodiil hall's. @param {string} key */
 export function pastTheBayRoom(key) {
   const match = /^dungeon:m(\d{1,10})/.exec(String(key ?? ''));
-  return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);
+  const mapId = match ? Number(match[1]) : 0;
+  return !!match && (isSpawnWorldId(mapId) || lairCellOfId(mapId) != null || isHallMapId(mapId));
 }
 
 /** Whether the port's own blocks are on the files' door: once a thread. */
@@ -184,18 +209,31 @@ export function madeBlocks(files) {
 
 /**
  * The location of a dungeon the port made on map id `mapId`, as its page builds it, or null for an id the server
- * builds no dungeon for. The port's blocks it may lay are put on the door first.
+ * builds no dungeon for. A lair or a spawn past the Bay is laid from `dayRoll` where a day's room names one. The
+ * world-data door stays as it stands: a judge's thread types its classic buildings with the door down.
  * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
  * @param {number} mapId
+ * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
  */
-export function madeDungeonOf(files, mapId) {
+export function madeDungeonLocation(files, mapId, dayRoll = null) {
   const bay = spawnBayPixel(mapId);
   const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
   const lair = lairCellOfId(mapId);
   const k = capitalOfCastleId(mapId);
-  const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1])
-    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
-      : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;
+  return bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1], dayRoll)
+    : lair != null ? lairAt(files, lair, dayRoll) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
+      : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;
+}
+
+/**
+ * The same dungeon for a room that lays its blocks out: its location (madeDungeonLocation), with the port's blocks it
+ * may lay put on the door.
+ * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
+ * @param {number} mapId
+ * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
+ */
+export function madeDungeonOf(files, mapId, dayRoll = null) {
+  const location = madeDungeonLocation(files, mapId, dayRoll);
   if (location && files.blocks) madeBlocks(files);
   return location;
 }

@@ -36,7 +36,7 @@ const loc = (n, mapId, extra = {}) => ({
 test('TIER1: the law - three tiers, their words, read off the location; null without a dungeon', () => {
   assert.deepEqual([...DUNGEON_TIERS], ['regular', 'elite', 'super']);
   assert.deepEqual({ ...DUNGEON_TIER_TEXT }, { regular: 'Regular Dungeon', elite: 'Elite Dungeon', super: 'Abyss Dungeon' });   // ABYSS-NAME (PIN MOVED): the player's word for the tier the code calls super
-  assert.deepEqual({ ...DUNGEON_SIZE_TEXT }, { small: 'Small', medium: 'Medium', large: 'Large' });
+  assert.deepEqual({ ...DUNGEON_SIZE_TEXT }, { small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge' });
   for (const t of [DUNGEON_TIERS, DUNGEON_TIER_TEXT, DUNGEON_SIZE_TEXT]) assert.ok(Object.isFrozen(t));
   assert.equal(dungeonTier(loc(10, 1)), 'regular');
   assert.equal(dungeonTier(loc(10, 1, { elite: true })), 'elite');
@@ -63,6 +63,12 @@ test('TIER1: the size - the BUILT dungeon\'s, by its block count, as the room bu
   assert.equal(dungeonSizeClass(loc(9, 1)), 'large');
   assert.equal(dungeonSizeClass({ dungeon: { blocks: [] } }), null, 'a summary row carries no blocks');
   assert.equal(dungeonSizeClass(null), null);
+  // a day's roll past the Bay lays the one size past large, and says so; a graveyard it lays small reads Small
+  const hugeRoll = { dayRoll: { day: 20_800, roll: { elite: true, size: 'huge', richness: 'normal', layoutSeed: 1 } } };
+  assert.equal(dungeonSizeClass(loc(18, 1, hugeRoll)), 'huge');
+  assert.equal(dungeonSizeClass(loc(5, 1, hugeRoll)), 'small');
+  assert.equal(dungeonSizeClass(loc(12, 1, { dayRoll: { day: 20_800, roll: { ...hugeRoll.dayRoll.roll, size: 'full' } } })), 'large');
+  assert.equal(tierPhrase(dungeonTierLabel(loc(18, SMALL_ID, { ...hugeRoll, elite: true }))), 'Elite Dungeon, Huge');
   assert.equal(onlineDungeonSize(loc(20, SMALL_ID)), 'small');
   assert.equal(dungeonSizeOnline(loc(20, SMALL_ID)), 'small');
   assert.equal(dungeonSizeOnline(loc(20, MEDIUM_ID)), 'medium');
@@ -75,13 +81,15 @@ test('TIER1: the size - the BUILT dungeon\'s, by its block count, as the room bu
   // kept per location: the second ask is the first's answer, frozen
   const l = loc(20, MEDIUM_ID, { elite: true });
   const a = dungeonTierLabel(l);
-  assert.deepEqual({ ...a }, { tier: 'elite', text: 'Elite Dungeon', size: 'Medium' });
+  assert.deepEqual({ ...a }, { tier: 'elite', text: 'Elite Dungeon', size: 'Medium', far: null, skulls: 0 });
   assert.equal(dungeonTierLabel(l), a);
   assert.ok(Object.isFrozen(a));
   assert.equal(dungeonTierLabel({ hasDungeon: false }), null);
   assert.equal(tierPhrase(a), 'Elite Dungeon, Medium');
   assert.equal(tierPhrase({ text: 'Abyss Dungeon', size: null }), 'Abyss Dungeon', 'no size known: the tier alone');
   assert.equal(tierPhrase(null), '');
+  assert.equal(tierPhrase({ ...a, far: 'Remote' }), 'Elite Dungeon, Medium, Remote', 'far from a city: the distance last');
+  assert.equal(tierPhrase({ text: 'Regular Dungeon', size: null, far: 'Forsaken' }), 'Regular Dungeon, Forsaken');
 });
 
 test('TIER1: the places the port made stand in the dungeon host and are no dungeon to tier - the court, the arena\'s floor, its undercroft', () => {
@@ -108,8 +116,8 @@ test('TIER1: the words on the overworld - the sight line names the tier, the pla
   assert.match(w, /tvSay\(dungeonSightLine\(Math\.hypot\(dx, dz\), _capitalize\(directionHintString\(dx, dz\)\), dungeonTier\(loc\)\), 5\);/);
   // PIN MOVED (HOST-SPLIT 1, 2026-10-15): the Overworld's marks left world.js for scenes/travelViewMarks.js
   const tvm = rd('src/scenes/travelViewMarks.js');
-  assert.match(tvm, /const tier = params\.has\('online'\) \? tierPhrase\(dungeonTierLabel\(p\.summary\.loc\)\) : '';[^\n]*\n(?:[^\n]*\n){0,4}?\s*marks\.push\(\{ key: p\.key, at: tvSceneKept\(p, p\.x, p\.z, TV_PLACE_LIFT\), label: p\.summary\.name, \.\.\.\(tier \? \{ sub: tier \} : \{\}\), kind: isDungeon \? 'place dungeon' : 'place',/, 'a place plate: the tier under a dungeon\'s name, online (OW-DUNGEON-DOT: a dungeon\'s plate its own kind)');
-  assert.match(tvm, /const tier = params\.has\('online'\) \? tierPhrase\(dungeonTierLabel\(g\.loc\)\) : '';[^\n]*\n\s*marks\.push\(\{ key: g\.key, [^\n]*sub: tier \? `\$\{tier\} - \$\{farDistanceText\(km\)\}` : farDistanceText\(km\),/, 'a far plate: the tier before the distance');
+  assert.match(tvm, /const dungeon = params\.has\('online'\) \? dungeonTierLabel\(p\.summary\.loc\) : null;\s*const tier = tierPhrase\(dungeon\);[^\n]*\n(?:[^\n]*\n){0,4}?\s*marks\.push\(\{ key: p\.key, at: tvSceneKept\(p, p\.x, p\.z, TV_PLACE_LIFT\), label: p\.summary\.name, \.\.\.\(tier \? \{ sub: tier \} : \{\}\), \.\.\.\(dungeon\?\.skulls \? \{ skulls: dungeon\.skulls \} : \{\}\), kind: isDungeon \? 'place dungeon' : 'place',/, 'a place plate: the tier under a dungeon\'s name, online (OW-DUNGEON-DOT: a dungeon\'s plate its own kind)');
+  assert.match(tvm, /const dungeon = params\.has\('online'\) \? dungeonTierLabel\(g\.loc\) : null;\s*const tier = tierPhrase\(dungeon\);[^\n]*\n\s*marks\.push\(\{ key: g\.key, [^\n]*sub: tier \? `\$\{tier\} - \$\{farDistanceText\(km\)\}` : farDistanceText\(km\), \.\.\.\(dungeon\?\.skulls \? \{ skulls: dungeon\.skulls \} : \{\}\),/, 'a far plate: the tier before the distance, and a far dungeon\'s skulls');
   // AUDIT SD III (D7, PIN MOVED): kept by place - the maps hand a fresh location each ask, and the label's own memory never held one
   assert.match(w, /tierAt: params\.has\('online'\) \? \(summary\) => \{\n\s*if \(!summary\) return null;\n\s*const key = `\$\{summary\.regionIndex\}:\$\{summary\.locationIndex \?\? summary\.mapIndex\}`;\n\s*if \(!_tierLabels\.has\(key\)\) _tierLabels\.set\(key, dungeonTierLabel\(maps\.getLocation\(summary\.regionIndex, summary\.locationIndex \?\? summary\.mapIndex\)\)\);\n\s*return _tierLabels\.get\(key\);\n\s*\} : null,/, 'the held map\'s seam: the whole location, online alone, read once a place');
   // the entry line: the BUILT dungeon's word, online, said once on the transition
@@ -122,12 +130,14 @@ test('TIER1: the plaque - a named tier titles the mouth, the way in and the size
   assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'Privateer\'s Hold', tier: 'regular', size: 'Large' }), { title: 'Regular Dungeon', subs: ['To Privateer\'s Hold', 'Large'] });
   assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'Elite Old Ruin (10,20)', tier: 'elite', size: 'Small' }), { title: 'Elite Dungeon', subs: ['To Old Ruin (10,20)', 'Small'] });
   assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'The Brass Hollow', tier: 'super', size: null }), { title: 'Abyss Dungeon', subs: ['To the Brass Hollow'] });   // AUDIT SD II (L6 F20, PIN MOVED): its article small after "To"
+  assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'The Old Maze', tier: 'regular', size: 'Large', far: 'Remote', skulls: 2 }), { title: 'Regular Dungeon', subs: ['To The Old Maze', 'Large', 'Remote'], skulls: 2 });
+  assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'The Old Maze', tier: 'regular', far: 'Remote', skulls: 2 }), { title: 'Regular Dungeon', subs: ['To The Old Maze', 'Remote'], skulls: 2 });
   assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'Privateer\'s Hold' }), { title: 'To\nPrivateer\'s Hold' }, 'offline: the mod\'s own');
   assert.deepEqual(staticDoorName('dungeonEntrance', { locationName: 'Privateer\'s Hold', tier: 'toString' }), { title: 'To\nPrivateer\'s Hold' }, 'a tier is one of the three, never the prototype\'s');
   assert.deepEqual(staticDoorName('buildingExit', { locationName: 'Daggerfall', tier: 'regular' }), { title: 'To\nDaggerfall' }, 'a tier is a dungeon mouth\'s alone');
   // the host names the tier online alone, and the undercroft's stair none
   const m = rd('src/scenes/worldModes.js');
-  assert.match(m, /const label = tierShown\(host\.dungeonOnline\?\.\(\) \?\? false\) \? dungeonTierLabel\(entry\.dfLocation\) : null;\n\s*return staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null \}\);/);
+  assert.match(m, /const label = tierShown\(host\.dungeonOnline\?\.\(\) \?\? false\) \? dungeonTierLabel\(entry\.dfLocation\) : null;\n\s*return staticDoorName\('dungeonEntrance', \{ locationName: currentLocationName\(\), tier: label\?\.tier \?\? null, size: label\?\.size \?\? null, far: label\?\.far \?\? null, skulls: label\?\.skulls \?\? 0 \}\);/);
   assert.match(m, /return staticDoorName\('dungeonEntrance', \{ locationName: ARENA_TEXT\.undercroft\.name \}\);/);
   assert.doesNotMatch(rd('src/systems/worldTooltips.js'), /elite = false/, 'the plaque\'s old `elite` flag is the tier now, not beside it');
 });

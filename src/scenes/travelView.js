@@ -405,10 +405,11 @@ const markFields = (mark) =>
   (mark.tip ? 32 : 0) |
   (mark.wpKind ? 64 : 0) |
   (mark.followed ? 128 : 0) |
-  (mark.skull ? 256 : 0);
+  (mark.skull ? 256 : 0) |
+  (mark.skulls ? 512 : 0);
 /** The readout's record of a mark at its point on the screen (`at`, null off it). Each field the readout reads is
  *  carried, or it is lost here: the badge, a group's colour, the kin, the Renown, the distance, the wheel, the card, a
- *  flag's kind and whether it is followed, and the skull. */
+ *  flag's kind and whether it is followed, a flagged player's skull, and a far dungeon's skulls. */
 function markRecord(mark, at) {
   return {
     key: mark.key,
@@ -430,6 +431,7 @@ function markRecord(mark, at) {
     ...(mark.wpKind ? { wpKind: mark.wpKind } : {}),
     ...(mark.followed ? { followed: true } : {}),
     ...(mark.skull ? { skull: mark.skull } : {}),
+    ...(mark.skulls ? { skulls: mark.skulls } : {}),
   };
 }
 /** A kept record written over with this frame's mark, which has the same fields (markFields): every value markRecord
@@ -452,6 +454,7 @@ function rewriteMark(record, mark, at) {
   if (mark.tip) record.tip = mark.tip;
   if (mark.wpKind) record.wpKind = mark.wpKind;
   if (mark.skull) record.skull = mark.skull;
+  if (mark.skulls) record.skulls = mark.skulls;
 }
 
 export function createTravelView(deps) {

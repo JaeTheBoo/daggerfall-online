@@ -184,8 +184,8 @@
   {
     "name": "AUDITBR5-the-potion-maker-named",
     "file": "src/ui/professions/profPages.js",
-    "old": "Elsewhere, a potion maker earns no",
-    "new": "Elsewhere, Daggerfall\\'s own potion maker earns no",
+    "old": "'Mix potions in the Potion Maker at an alchemy station:",
+    "new": "'Mix potions in Daggerfall\\'s own potion maker at an alchemy station:",
     "tests": [
       "test/ui/brand.test.js"
     ],

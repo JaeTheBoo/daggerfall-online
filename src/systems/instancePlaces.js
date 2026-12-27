@@ -15,6 +15,7 @@ import {
 } from '../net/instanceRoom.js';
 import { capitalOfCastleId, UNDERCROFT_ID } from '../net/madeDungeonIds.js';
 import { digest } from '../net/privateInterior.js';
+import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 
 /**
  * Is this dungeon one shared room online, where every other dungeon is a player's or a party leader's own instance? The
@@ -136,14 +137,19 @@ export function questInstanceEpoch(quest, random = randomEpoch) {
  * another player's instance admits only its owner's party: so the death quest's place is "a dungeon with your quest", and
  * its door offers the heir an instance of their own - the dungeon whole, which stands them where they fell. `rows` are the
  * line's lying remains (scenes/legacyHost.js remainsWhere: `{ line, id, place }`; a place has a `dungeon` underground
- * alone); the site a dungeon's (scenes/instanceDoor.js dungeonSite - `relaid` is a dungeon site's alone), by its map id:
- * the place's `mapId` is the location the fallen stood on, both read unsigned. Remains laid in the public room's own
+ * alone); the site a dungeon's (scenes/instanceDoor.js dungeonSite - `relaid` is a dungeon site's alone), by its map id
+ * (unsigned, the location the fallen stood on) and a rerolled dungeon's day. Remains laid in the public room's own
  * size, or in a row from before the size was kept (any build stands them), are the public room's, as they always were:
  * none here. Not a DFU member (DFU has one player and no rooms; Ledger A, INSTANCES).
  */
 export function remainsWholeAt(rows, site) {
   if (site?.relaid !== true) return [];
-  return (rows ?? []).filter((r) => r?.place?.dungeon?.size === 'full' && r.place.mapId === site.mapId);
+  return (rows ?? []).filter(
+    (r) =>
+      r?.place?.dungeon?.size === 'full' &&
+      r.place.mapId === site.mapId &&
+      rolledDayOf(r.place.dungeon) === (site.day ?? null),
+  );
 }
 
 /** HEIR-WHOLE: THE EPOCH OF THE ROOM A LINE'S REMAINS OPEN - eight hex of SHA-256 over the line's id and the row's (one
@@ -161,11 +167,6 @@ export const questMountsHere = ({ online, builtSize }) => !online || builtSize =
 /** Should a quest's dungeon be entered whole in its public room - online, where no instance can be had (an older
  *  relay) and a running quest names it: Mac's first answer ("1"), folded into the instances as their fallback. */
 export const questDungeonWhole = ({ online, instanceOk, questHere }) => !!(online && !instanceOk && questHere);
-
-/** START-INSTANCE: a province start's dungeon, its commission in it (`startLair`, startsHost.js lairOpen), whose public
- *  room is laid smaller (`relaid`) - that room cannot stand the commission, so the door never enters it. */
-export const startPublicShut = ({ startLair = false, questHere = false, relaid = false }) =>
-  !!(startLair && questHere && relaid);
 
 /**
  * The party's instances at this place: each instance a member stands in (its party pose's `ins`, the instance's room
@@ -207,7 +208,7 @@ export function partnerInstances(members, base, ownerOf = () => null, stood = nu
 /**
  * WHAT THE DOOR OFFERS - null for no popup (the door opens on the public room, as it always did), else the rows, in
  * this order:
- *   { kind: 'public' }                              the place's shared room - never the Hold's (HOLD-ONCE) or a start's (START-INSTANCE)
+ *   { kind: 'public' }                              the place's shared room - never the Hold's (HOLD-ONCE)
  *   { kind: 'join', name, acct, owner, epoch }      a party member's instance standing here now, or the one I last stood
  *                                                   in here (partnerInstances' `stood`, WIPE-RETURN)
  *   { kind: 'mine' }                                my instance - a quest of mine names the place, or the Hold
@@ -232,12 +233,11 @@ export function instanceOffer({
   relaid = false,
   partners = [],
   castle = null,
-  startLair = false,
 }) {
   if (!online || !instanceOk) return null;
   const rows = [];
   const publicLast = questHere && relaid;
-  const noPublic = isHold || startPublicShut({ startLair, questHere, relaid }); // START-INSTANCE (AUDIT S1: a public room laid whole stands it)
+  const noPublic = isHold;
   if (!noPublic && !publicLast) rows.push({ kind: 'public' });
   if (castle?.owner && castle?.epoch) rows.push({ kind: 'castle', owner: castle.owner, epoch: castle.epoch });
   // The party's rooms come before mine: a member who holds a copy of the quest has an instance of their own, which is

@@ -24,8 +24,8 @@ import { droppedLootHooks } from './droppedLoot.js';
 import { dungeonFamily, dungeonRarityTier } from '../systems/loot/lootRarity.js';
 import { effectiveLevel } from '../systems/mentorMode.js';
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
-import { pickFoeKin } from '../characters/foeKin.js';
-import { liveStat } from '../systems/statMods.js';
+import { kinPickerOf } from '../characters/foeKin.js';
+import { lootLuck } from '../systems/statMods.js';
 import {
   markSearched,
   mintSearchFind,
@@ -190,13 +190,14 @@ export function createSearchParty(host) {
         const c = [(g.min[0] + g.max[0]) / 2, Math.min(g.min[1], feet[1]), (g.min[2] + g.max[2]) / 2];
         const half = Math.max(g.max[0] - g.min[0], g.max[2] - g.min[2]) / 2;
         const toward = Math.atan2(feet[0] - c[0], feet[2] - c[2]);
+        const nextKin = kinPickerOf(type, level);
         for (let n = 0; n < count; n++) {
           const a = toward + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * (Math.PI / 5);
           const r = half + 0.7 + Math.floor(n / 10) * SEARCH_FOE_SPACING;
           const at = [c[0] + Math.sin(a) * r, c[1] + 0.05, c[2] + Math.cos(a) * r];
           // the first is the one the message named; each of the rest one of its kin, so the group is mixed
           exteriorFoes
-            .spawnFoe(n === 0 ? type : pickFoeKin(type, level), at, {
+            .spawnFoe(n === 0 ? type : nextKin(), at, {
               yaw: Math.atan2(-(feet[0] - at[0]), -(feet[2] - at[2])),
               feetGiven: true,
               loose: true,
@@ -213,7 +214,7 @@ export function createSearchParty(host) {
           gender: playerEntity.gender,
           tier: dungeonRarityTier(18),
           family: dungeonFamily(18),
-          luck: liveStat(playerEntity, 'luck'),
+          luck: lootLuck(playerEntity),
         },
         told?.items ?? null,
       ); // a Cemetery's tier and family (DFRegion.DungeonTypes 18)

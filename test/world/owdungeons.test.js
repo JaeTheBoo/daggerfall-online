@@ -161,6 +161,7 @@ test('OW-DUNGEONS the host\'s list: TV6\'s own law with nothing left to the grid
   const s = { at: { x: 10, y: 20 }, dg: 1, n: 1, asked: [], gone: new Set() };
   const hollow = { name: 'The Brass Hollow', spawned: true, superTier: 'super' };
   const ruin = { name: 'Old Ruin (12,20)', spawned: true };
+  const filed = { name: 'Old Crypt (30,20)', spawned: true };
   // ETHER-OW: the lists' rows and what stands on them (world.js tvDungeonRowsAt, tvDungeonAt), lifted beside it - the sea off
   // PIN MOVED (TVD-WORLD, 2026-10-27): the rows, their stand and the found test run through to tvDungeonFound (no places host
   // here: `tvLairs` null, the Bay's rows alone)
@@ -173,13 +174,13 @@ test('OW-DUNGEONS the host\'s list: TV6\'s own law with nothing left to the grid
     nearDungeons: (q) => {
       s.asked.push(q);
       return [
-        { key: 'spawn:900', x: 11, y: 20, loc: hollow, d: 1, spawn: true, known: q.spawnKnown({ loc: hollow, x: 11, y: 20 }), gone: q.spawnGone({ loc: hollow, x: 11, y: 20 }) },
+        { key: 'spawn:900', x: 11, y: 20, loc: hollow, d: 1, spawn: true, gone: q.spawnGone({ loc: hollow, x: 11, y: 20 }) },
         { key: 'dng:5', x: 10, y: 21, loc: { name: 'Castle Necromoghan' }, d: 1, spawn: false },
-        { key: 'spawn:901', x: 12, y: 20, loc: ruin, d: 2, spawn: true, known: q.spawnKnown({ loc: ruin, x: 12, y: 20 }), gone: q.spawnGone({ loc: ruin, x: 12, y: 20 }) },
+        { key: 'spawn:901', x: 12, y: 20, loc: ruin, d: 2, spawn: true, gone: q.spawnGone({ loc: ruin, x: 12, y: 20 }) },
       ];
     },
-    dungeonRows: () => [], mapDict: new Map(), locationIndex: new Map(), tvPlaceSummary: () => null, spawnedPixels: () => [], tvFiledSpawns: () => [],
-    tvSpawnKnown: () => false, tvSpawnFound: () => false, tvSpawnGone: (x, y) => s.gone.has(`${x},${y}`), dungeonModelSet,
+    dungeonRows: () => [], mapDict: new Map(), locationIndex: new Map(), tvPlaceSummary: () => null, spawnedPixels: () => [{ x: 11, y: 20, loc: hollow }, { x: 12, y: 20, loc: ruin }], tvFiledSpawns: () => [{ x: 30, y: 20, loc: filed }],
+    tvSpawnKnown: (spawn) => spawn.loc === filed, tvSpawnFound: () => false, tvSpawnGone: (x, y) => s.gone.has(`${x},${y}`), dungeonModelSet,
   };
   const list = make(d);
   d.gen(1);
@@ -189,8 +190,8 @@ test('OW-DUNGEONS the host\'s list: TV6\'s own law with nothing left to the grid
   assert.equal(q.max, Infinity, 'no cap of TV6\'s: the set takes its own twelve');
   assert.ok(!('grid' in q), 'nothing left to TV2\'s grid - a found one there is a speck from the eye too');
   assert.deepEqual(first.map((g) => g.key), ['dng:5', 'spawn:900', 'spawn:901'], 'nearest first, ties by key');
-  assert.equal(q.spawnKnown({ loc: hollow }), true, 'a standing Abyss Dungeon is known from its rise');
-  assert.equal(q.spawnKnown({ loc: ruin }), false, 'a spawn as TV6 knows it');
+  assert.deepEqual(q.spawns.map((spawn) => spawn.loc.name), ['The Brass Hollow', 'Old Crypt (30,20)'], 'a standing Abyss Dungeon from its rise, and the spawns found - never an unfound one');
+  assert.equal(q.spawnReach, Infinity, 'however far off');
   s.gone.add('11,20');
   assert.equal(q.spawnGone({ loc: hollow, x: 11, y: 20 }), false, 'its own host stands and takes it - never the spawns\' clocks');
   list(); list();

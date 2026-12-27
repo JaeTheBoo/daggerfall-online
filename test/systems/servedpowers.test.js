@@ -52,7 +52,7 @@ test('served powers: a foe\'s blow the game server rolled pays no thorns back on
   me.health = me.maxHealth;
   setStruck(f.entity, me, 40);
   hurtPlayer(me, 40);
-  assert.deepEqual(hurts, [6], 'the page\'s own foe\'s blow: its thorns, here');
+  assert.deepEqual(hurts, [14], 'the page\'s own foe\'s blow: 35% of it back, here');
 });
 
 test('served powers: the page\'s strike rolls the loot\'s follow-ups through the one function the server calls', () => {

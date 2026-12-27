@@ -22,7 +22,8 @@ import { worldRoom } from '../../src/net/wire.js';
 import { FESTIVALS } from '../../src/net/festivalLaw.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
-import { brewItems } from '../../src/systems/alchemyItems.js';
+import { potionsMadeOf } from '../../src/systems/alchemyItems.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { questBookHeld } from '../../server/src/homeQuests.js';
 import { GUILDS } from '../../src/systems/guild/guilds.js';
@@ -57,7 +58,8 @@ async function session(/** @type {any} */ realm, /** @type {string} */ room) {
 }
 const QUEST = 'M0B00Y16';
 const STEEL = 'ingot:steel';
-const HEALING = Object.freeze(['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']);
+/** Red Berries and Root Bulb: a mix of Restore Health. */
+const HEALING = Object.freeze(['p1:16', 'p1:13']);
 const hex = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 let works = 0;
 /** A work's request id, fresh each ask. */
@@ -148,8 +150,8 @@ async function realmTrade(
 }
 
 /**
- * A crafter at the account service: Smithing at rank 10, the Stores a Steel Longsword and a healing potion take, and
- * the professions open. `fee` pays a station's fee through the home, as the page's station does: the voucher.
+ * A crafter at the account service: Smithing at rank 10, Alchemy at 75 (every try of a mix comes out), the Stores a
+ * Steel Longsword and two potions of Restore Health take, and the professions open. `fee` pays a station's fee through the home, as the page's station does: the voucher.
  */
 async function crafter(/** @type {any} */ realm, { steel = 5 } = {}) {
   const x = await realm.character({ gold: 5000 });
@@ -161,6 +163,11 @@ async function crafter(/** @type {any} */ realm, { steel = 5 } = {}) {
       'INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp',
     )
     .run(who.id, who.character, 'smithing', xpForRank(10));
+  raw
+    .prepare(
+      'INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp',
+    )
+    .run(who.id, who.character, 'alchemy', ALCHEMY_RANK_XP[75]);
   const give = (/** @type {string} */ key, /** @type {number} */ qty) =>
     raw
       .prepare(
@@ -246,17 +253,17 @@ export const GOODS_HONEST = [
     },
   },
   {
-    id: 'brew-at-station',
+    id: 'mix-at-station',
     slice: 'made',
-    what: "pays the alchemy station's fee at its home, brews healing potions at the account service and packs them",
+    what: "pays the alchemy station's fee at its home, mixes potions of Restore Health at the account service and packs them",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
       const v = await c.fee('alchemy');
-      const r = await c.work('brew', { potion: 'healing', keys: [...HEALING], rid: rid(), ...(v ? { v } : {}) });
-      if (r.status !== 200 || !r.body?.ok)
-        return honestRow(false, `the brew was refused: ${r.status} ${JSON.stringify(r.body).slice(0, 80)}`);
-      const [potion] = brewItems(r.body);
+      const r = await c.work('mix', { keys: [...HEALING], tries: 2, rid: rid(), ...(v ? { v } : {}) });
+      if (r.status !== 200 || !r.body?.ok || !(r.body.made > 0))
+        return honestRow(false, `the mix was refused: ${r.status} ${JSON.stringify(r.body).slice(0, 80)}`);
+      const [potion] = potionsMadeOf(r.body);
       const key = stackKeyOf(potion);
       const count = () =>
         c.x
@@ -264,16 +271,16 @@ export const GOODS_HONEST = [
           .filter((/** @type {any} */ it) => stackKeyOf(it) === key)
           .reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
       const had = count();
-      const a = await c.x.pack({ as: [c.made(potion, r.body.mw, had + r.body.count)] });
+      const a = await c.x.pack({ as: [c.made(potion, r.body.mw, had + r.body.made)] });
       // the page's save holds the potions once: what the home laid at the pack frame is the same potions
       await c.x.checkpoint({
         items: [
           ...c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) !== key),
-          { ...potion, stackCount: had + r.body.count },
+          { ...potion, stackCount: had + r.body.made },
         ],
       });
-      const ok = count() === had + r.body.count && !a?.rs?.[0]?.no;
-      return honestRow(ok, `${r.body.count} potion(s) brewed; the home holds ${count() - had} of them`, {
+      const ok = count() === had + r.body.made && !a?.rs?.[0]?.no;
+      return honestRow(ok, `${r.body.made} potion(s) mixed; the home holds ${count() - had} of them`, {
         gains: c.x.gains(),
         note: `answer ${JSON.stringify(a?.rs ?? a)}`,
       });

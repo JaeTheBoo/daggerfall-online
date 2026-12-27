@@ -192,13 +192,15 @@ test('PERF-ON3: the panel repaints the roster on every change it repainted on be
   peers.get('p-ann').glyphs.push('sprout');
   panel.render();
   assert.ok(rows().every((r, i) => r !== glyphed[i]), 'a glyph earned in place repaints the list');
-  assert.match(head(), /3$/, 'three online');
+  const more = () => one(root, 'dfchat-who-more').textContent;
+  assert.equal(head(), 'Online');
+  assert.equal(more(), '', 'all three online are listed');
   source = () => ({ id: 'p-me', name: 'Mac', glyphs: [], peers, roomCount: 640 });
   panel.render();
-  assert.match(head(), /640$/, 'the room\'s own count, the same people listed: the heading says it');
+  assert.notEqual(more(), '', 'the room\'s own count, the same people listed: the column says more are online');
   source = () => ({ id: 'p-me', name: 'Mac', glyphs: [], peers, roomCount: 640, label: 'Wayrest' });
   panel.render();
-  assert.match(head(), /^Wayrest/, 'the same people under another tab\'s word: the heading says that too');
+  assert.equal(head(), 'Wayrest', 'the same people under another tab\'s word: the heading says that');
   const opened = rows().find((r) => one(r, 'dfchat-who-name').textContent === 'Ann');
   opened.fire('click');
   assert.equal(find(root, 'dfchat-rowmenu').length, 1, 'an opened row is a change: its menu is drawn');

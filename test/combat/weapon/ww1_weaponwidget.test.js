@@ -188,7 +188,7 @@ function bench({ weapon = LONGSWORD, weaponType = T.LongBlade, anims = GENERAL_A
   const sounds = [];
   const audio = { playOneShot: (clip, volume, pitch) => sounds.push([clip, volume, pitch]) };
   const widget = createWeaponWidget({ settings: settingsOf(over), audio, rolls, missEffect, envHit, handedness, bowDrawback });
-  const machine = createWeaponMachine(weaponType === T.Bow, weaponType === T.Melee);
+  const machine = createWeaponMachine(weaponType === T.Bow);
   const draws = [];
   const renderer = { drawScreenQuad: (tex, rect, uv) => draws.push({ tex, rect: { ...rect }, uv: { ...uv } }), uploadTexture: () => 'up' };
   const ctx = {

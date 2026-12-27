@@ -17,6 +17,7 @@ import {
   homeMapIdOk, homeBuildingKeyOk, homeRegionOk, homePriceOk, homeEntryOk, homeMayEnter,
 } from '../../src/net/homeLaw.js';
 import { accountHomes, REFUSALS, SESSION_KEY } from '../../src/net/accountClient.js';
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';
 import { claimHome } from '../../server-account/src/homes.js';
 import {
   HOME_TOWN_TTL_MS, HOME_RETRY_MS, HOME_ENTRY_WORDS, HOME_BANK_LINES, homeCandidate, homePurchasable, homeSceneName, homeRefund,
@@ -241,7 +242,7 @@ test('HOME1 the client\'s door: every call rides the one session as a Bearer hea
     assert.equal(s.init.headers.authorization, 'Bearer sek');
     assert.equal(JSON.parse(s.init.body).secret, undefined, 'the credential rides the header alone');
   }
-  assert.deepEqual(JSON.parse(seen[2].init.body), { mapId: home().mapId, buildingKey: home().buildingKey, region: 17, character: 'char-aldric', price: 42000, layout: null }, 'the claim names only what the service reads - and its town\'s layout, always (null: Daggerfall\'s own)');
+  assert.deepEqual(JSON.parse(seen[2].init.body), { mapId: home().mapId, buildingKey: home().buildingKey, region: 17, character: 'char-aldric', price: 42000, layout: null, land: LAND_LAW }, 'the claim names only what the service reads - and its town\'s layout, always (null: Daggerfall\'s own)');
   assert.deepEqual(JSON.parse(seen[4].init.body), { mapId: 7, buildingKey: 9, entry: 'party' });
   const none = accountHomes({ fetch, storage: { getItem: () => null } });
   assert.deepEqual(await none.town(7), { ok: false, error: 'no-session' });

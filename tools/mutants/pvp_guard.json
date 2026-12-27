@@ -10,9 +10,9 @@
   },
   {
     "name": "PVP-GUARD-the-resistance-unread",
-    "file": "src/combat/pvpGuard.js",
-    "old": "  const nat = pcaaoNaturalDamageResistance(entity);",
-    "new": "  const nat = 0;",
+    "file": "src/combat/pcaao.js",
+    "old": "  const natural = pcaaoNaturalDamageResistance(target);",
+    "new": "  const natural = 0;",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ]
@@ -298,8 +298,8 @@
   {
     "name": "PVP-POTIONS-the-bundle-whole",
     "file": "src/scenes/hostMagic.js",
-    "old": "applySpellToPlayer(pvpPotionBundle(bundle), castingLevel(playerEntity)",
-    "new": "applySpellToPlayer(bundle, castingLevel(playerEntity)",
+    "old": "const landing = pvpPotionBundle(bundle);",
+    "new": "const landing = bundle;",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ],
@@ -378,7 +378,7 @@
   {
     "name": "PVP-SPELL-CRIT-the-chance",
     "file": "src/combat/pvpSpellCrit.js",
-    "old": "Math.trunc(crit / (4 - luckTerm))",
+    "old": "Math.trunc(crit / divisor)",
     "new": "Math.trunc(crit / 4)",
     "tests": [
       "test/combat/pvp_guard.test.js"

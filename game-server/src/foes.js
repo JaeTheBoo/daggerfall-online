@@ -7,6 +7,10 @@
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
+import { farTermsOf, standLayoutFoes } from '../../src/characters/farFoes.js';
+import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
+import { hitTaken } from '../../src/characters/farFoeStats.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity, loadEnemyCareer, applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { EnemyAI, foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
@@ -24,8 +28,12 @@ import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
-import { noteFighter, foeFighters, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
-import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX } from '../../src/systems/eliteFoes.js';
+import { noteFighter, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { fightersWeighed } from '../../src/systems/party/groupStand.js';
+import { foeRosterSeed } from '../../src/systems/dungeon/foeRoster.js';
+import { dungeonDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { instanceOf } from '../../src/net/instanceRoom.js';
+import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX, refusesInstantDeath } from '../../src/systems/eliteFoes.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
@@ -63,18 +71,19 @@ import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
-import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
+import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
-import { rollAtSeat } from './seatRolls.js';
+import { armourWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
-import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
-import { tellAssists } from './seatEvents.js';
-import { regionOfLevel } from './killRegion.js';
+import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
+import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { foeFell } from './killPay.js';
 import { watchStruck } from './seatCrimes.js';
-import { swingFloorOf } from './seatHands.js';
+import { swingFloorOf, SWING_BANK } from './seatHands.js';
+import { watchSwing } from './swingWatch.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
 import { senseBag } from './seatSenses.js';
@@ -82,16 +91,17 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { revenantNamed } from './ledRevenant.js';
-import { greaterGiantFell } from './tierFoes.js';
+import { greaterGiantFell, hallAllows, hallTier, hallLayoutFoes, wearHallTier } from './tierFoes.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
 import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
+import { RoomGroup } from './groupStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 import { drownFoes } from './abyssFoes.js';
-import { noteFoeStruck, noteRoomStood } from './balanceLog.js';
+import { noteFelledBlow, noteFoeStruck, noteRoomStood } from './balanceLog.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -106,12 +116,17 @@ export const MELEE_UP_M = 3;
 export const TRAIL_TICKS = 10;
 /** The quickest melee swing the shared weapon machine allows, in seconds. */
 export { SWING_FLOOR_S };
-/** Swings a seat may bank against one foe: one in each hand. */
-export const SWING_BANK = 2;
+export { SWING_BANK };
 /** A dead foe's record names the seat that killed it this long, as the client host's record does. */
 export const KILLED_BY_MS = 4000;
+/** How often a seat's blows of one kind that took nothing are written to the log: the first at once, then at most
+ *  once in this long, so a burst is dated without a line for every swing. */
+export const BLOW_TOLD_MS = 10_000;
 /** A sight line's start and end above the feet. */
 const CHEST_M = 1;
+/** The leave line's words for a seat's blows on a foe the server does not hold or holds fallen, or '' for none. */
+const struckNothingWords = (tally) =>
+  `${tally.unheld ? `, ${tally.unheld} blows on a foe the server does not hold` : ''}${tally.fallen ? `, ${tally.fallen} on a fallen foe` : ''}`;
 /** A foe's height where its brain names none: a player's capsule. */
 const FOE_HEIGHT_M = 1.8;
 
@@ -153,13 +168,19 @@ export class RoomFoes {
     this.foes = [];
     /** The arena's undercroft's hall (arenaUndercroft.js undercroftPopulation), or null in any other room. */
     this.hall = null;
+    /** How far from a city the dungeon stands (systems/dungeon/farDungeon.js), 0 in any other room. */
+    this.farGrade = 0;
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
+    /** The UTC day a player's own copy rolled its foes for (systems/dungeon/foeRoster.js), null before they stand. */
+    this.rosterDay = null;
+    /** The seed of every roll of its foes: the dungeon's own until they stand. */
+    this.rosterSeed = this.place.locationId;
     this.ready = null;
     /** Whether the layout's foes stand. No encounter stands before them, so a full frame's count is the layout's. */
     this.laidOut = false;
-    /** The dungeon's respawn time. A room the server builds is a MAPS.BSA dungeon, never one of the zone's. */
-    this.respawnMs = dungeonRespawnMsAt(level.location);
+    /** The dungeon's respawn time: a Cyrodiil hall's is a tiered ground's. */
+    this.respawnMs = dungeonRespawnMsAt(level.location, { wild: hallTier(level) !== null });
     this.sweptAt = -Infinity;
     this.seq = 0;
     this.sentAt = -Infinity;
@@ -175,6 +196,8 @@ export class RoomFoes {
     this.seats = new WeakMap();
     /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
     this.rest = new RestEncounters(this);
+    /** The group its foes stand for (groupStand.js). */
+    this.group = new RoomGroup(this);
     /** The seats' companions' blows on the room's foes, rolled here from each companion's species. */
     this.allies = new AllyBlows(this);
     /** The seats' casts, the foes' own casts and the rounds of what lingers on a foe. */
@@ -205,10 +228,14 @@ export class RoomFoes {
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
-   *  stands at the level it stood at, so its roster and its bodies are the ones it kept. */
+   *  stands at the level it stood at and by its day's roll, so its roster and its bodies are the ones it kept. */
   stand(playerLevel, seat = null) {
-    // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
-    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;
+    if (!this.ready) {
+      // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
+      this.scaleFor = seat ? seatScaleOf(seat) : null;
+      this.rosterDay = this.kept ? (this.kept.day ?? null) : dungeonDayOf(this.wallMs());
+    }
+    this.group.join(seat);
     this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)), seat);
     return this.ready;
   }
@@ -216,18 +243,26 @@ export class RoomFoes {
   async _stand(playerLevel, seat = null) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
+    if (dungeon.blocks.length) this.rosterSeed = foeRosterSeed(location, { owner: instanceOf(this.level.roomKey)?.owner, day: this.rosterDay });
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
-    // A building has no blocks and lays out none: every foe in it is one a page asked for.
-    const laid = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    // A building has no blocks and lays out none: every foe in it is one a page asked for. A Cyrodiil hall's low tiers
+    // are its tier's high ones, before an Elite dungeon's copies are stood, as its page swaps them.
+    const collected = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, locationId: this.rosterSeed, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    const laid = hallLayoutFoes(collected, this.level, this.rosterSeed);
     // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
     this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;
-    const list = this.hall ? undercroftFoes(this.hall, laid) : laid;
+    const stood = this.hall ? undercroftFoes(this.hall, laid) : laid;
     // an Elite dungeon's copies at every marker, as its page stands them, before the marks are picked over them
-    standElite(list, location, this.level.collider);
+    standElite(stood, location, this.level.collider);
+    // each group of one kind mixed over its kin, and far from a city some turned into stronger creatures and more stood
+    // as champions and elites, as on its page; a building's list is empty and names no dungeon
+    this.farGrade = dungeonFarGrade(location);
+    const far = farTermsOf(this.farGrade, playerLevel);
+    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
-    this.loot.mark(list);
+    this.loot.mark(list, far);
     // an Ocean Hole's abyss destroys its flame foes and gives the deep some of the rest, after the marks as its page does
     if (this.level.abyss) drownFoes(list, this.level.abyss.pit);
     const built = [];
@@ -245,6 +280,8 @@ export class RoomFoes {
     for (const f of built) if (f.src.abyssGone) Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null }).entity.health = 0;
     if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
+    // a member who came in while they were built raised the group
+    this.group.wearAll();
     // the balance log's line of what the room stood, and for whom
     noteRoomStood(this, seat, built, this.scaleFor);
     await this.loot.laidOut();
@@ -305,6 +342,12 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
+    wearHallTier(entity, e, this.level);
+    // Over them, what the dungeon itself makes of a foe. One led here is one its page stood loose.
+    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);
+    this.group.wear(entity, e);
+    if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
@@ -525,7 +568,7 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
       armHeldReflect(this, f, seat, nowMs);
-      const rolled = rollAtSeat(f.entity, () =>
+      const { dmg: rolled, resolution } = rollAtSeatHeard(f.entity, seat, () =>
         this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
           onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
@@ -533,10 +576,11 @@ export class RoomFoes {
         }),
       );
       noteChallenge(seat, f, nowMs, this);
-      harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
+      harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), fightersWeighed(f, nowMs), seat));
+      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
-      seatThorns(this, seat, f, harm, nowMs);
+      seatThorns(this, seat, f, harm, nowMs, resolution);
     }
     seat.send?.(harm);
     return harm;
@@ -550,7 +594,10 @@ export class RoomFoes {
 
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } }));
+    if (!s) {
+      s = { landed: 0, refused: 0, why: new Map(), unheld: 0, fallen: 0, toldAt: new Map(), asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } };
+      this.seats.set(seat, s);
+    }
     return s;
   }
 
@@ -615,14 +662,14 @@ export class RoomFoes {
   _hit(seat, hit, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
-    if (!f || f.dead) return null;
+    if (!f || f.dead) return this._struckNothing(seat, s, hit.i, f, nowMs);
     // an ally is its asker's: no other seat's blow reaches it
-    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);
+    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(seat, s, BLOW_REFUSALS.othersAlly, nowMs);
     if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
-    if (hit.kind !== 'melee') return this._refuse(s);
-    if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
+    if (hit.kind !== 'melee') return this._refuse(seat, s, BLOW_REFUSALS.notMelee, nowMs);
+    if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(seat, s, BLOW_REFUSALS.blowRate, nowMs);
     // a seat the server holds paralysed swings at nothing
-    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);
+    if (this.spells.magic?.paralysed(seat)) return this._refuse(seat, s, BLOW_REFUSALS.paralysed, nowMs);
     let dmg = hit.dmg;
     let weapon = null;
     let felledByRoll = false;
@@ -630,16 +677,17 @@ export class RoomFoes {
       // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach, read
       // from the piece the swing names where the pack holds it, as a blade drawn since the read carries its own line
       const swing = seatSwing(this, seat, f, hit, handWeapon(seat, hit.hand, weaponOf(seat.sheet)), nowMs);
-      if (!swing.far && !this.reaches(seat, f)) return this._refuse(s);
+      if (!swing.far && !this.reaches(seat, f)) return this._unreached(seat, s, f, nowMs);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
-      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
+      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(seat, s, BLOW_REFUSALS.swingPace, nowMs);
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
       // the piece the swing named, where the record's pack holds it (seatHand.js)
       weapon = handWeapon(seat, hit.hand, weapon);
       // a class that forbids Hand-to-Hand throws no punch (equip.js fistsForbidden): its page swings none
-      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(s);
+      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(seat, s, BLOW_REFUSALS.forbiddenFists, nowMs);
+      watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
@@ -664,19 +712,67 @@ export class RoomFoes {
     return felledByRoll ? this.blowOnFelledFoe(seat, f, dmg, nowMs, how) : landed;
   }
 
-  _refuse(s) {
-    s.refused++;
+  /**
+   * A seat's blow refused for `reason`: counted by its reason for the leave line, and logged with `detail`, the first
+   * at once and then once a BLOW_TOLD_MS. Answers null, a refused blow's answer.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {string} reason one of BLOW_REFUSALS
+   * @param {number} nowMs @param {string} [detail] what the log adds after the reason
+   */
+  _refuse(seat, tally, reason, nowMs, detail = '') {
+    const count = countRefusal(tally, reason);
+    this._tellBlows(seat, tally, reason, nowMs, `refused a blow for ${reason}${detail} (${count} so far)`);
     return null;
+  }
+
+  /**
+   * A swing refused because it reached no place of the foe's trail: before the seat's body is placed, or with how far
+   * its body stood from the foe's feet, which tells a foe the server holds far off from one a step away. Answers null.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {any} foe @param {number} nowMs
+   */
+  _unreached(seat, tally, foe, nowMs) {
+    const body = seat.shadow?.anchored ? seat.shadow.motor?.pos : null;
+    if (!body) return this._refuse(seat, tally, BLOW_REFUSALS.noBody, nowMs);
+    const feet = foe.ai.feet;
+    const apartM = Math.hypot(body[0] - feet[0], body[1] - feet[1], body[2] - feet[2]);
+    return this._refuse(seat, tally, BLOW_REFUSALS.outOfReach, nowMs, `, the foe ${apartM.toFixed(1)} m from its body`);
+  }
+
+  /**
+   * A blow on a number the server holds no standing foe by: none, or one that fell, which its page still shows
+   * standing. Neither is a refusal, but each is counted for the leave line and logged, a fallen foe with how long ago
+   * it fell. Answers null, as a refused blow.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {number} foeNumber the number the blow named
+   * @param {any} foe the fallen foe, or nothing @param {number} nowMs
+   */
+  _struckNothing(seat, tally, foeNumber, foe, nowMs) {
+    if (!foe) {
+      tally.unheld++;
+      this._tellBlows(seat, tally, 'unheld', nowMs, `struck foe ${foeNumber}, which the server does not hold (${tally.unheld} so far)`);
+      return null;
+    }
+    tally.fallen++;
+    const sinceS = Number.isFinite(foe.killedMs) ? `${((nowMs - foe.killedMs) / 1000).toFixed(1)} s ago` : 'before';
+    this._tellBlows(seat, tally, 'fallen', nowMs, `struck foe ${foeNumber}, which fell on the server ${sinceS} (${tally.fallen} so far)`);
+    return null;
+  }
+
+  /** Logs `words` of the seat's blows of `kind` where none of that kind was logged in the last BLOW_TOLD_MS. */
+  _tellBlows(seat, tally, kind, nowMs, words) {
+    if (nowMs - (tally.toldAt.get(kind) ?? -Infinity) < BLOW_TOLD_MS) return;
+    tally.toldAt.set(kind, nowMs);
+    this.log(`blows: ${seat.name ?? '?'} in ${this.key} ${words}`);
   }
 
   /**
    * A seat's blow or shot whose own roll felled its foe: the weapon's strike spell or a power's follow-up took the last
    * health first. The blow still connected, as DFU plays a hit whatever its Strikes payload did
-   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run and its page is told the damage it rolled.
-   * Answers that damage, 0 for a miss. @param {any} seat @param {any} foe the felled foe
-   * @param {number} rolledDamage @param {number} nowMs @param {{ kind: string, weapon?: any }} how as `_land` had it
+   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run, its page is told the damage it rolled and the
+   * balance log counts it (noteFelledBlow). Answers that damage, 0 for a miss. @param {any} seat
+   * @param {any} foe the felled foe @param {number} rolledDamage @param {number} nowMs
+   * @param {{ kind: string, weapon?: any }} how as `_land` had it @param {any} [source] as `_land` had it
    */
-  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how) {
+  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how, source = null) {
+    noteFelledBlow(foe, seat, { dmg: Math.max(0, rolledDamage), how, source, ally: heldAlly(foe) }, nowMs);
     if (!(rolledDamage > 0)) return 0;
     this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);
     return rolledDamage;
@@ -690,16 +786,18 @@ export class RoomFoes {
    * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
+    // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
+    if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;
-    const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
+    const landing = { struck: dmg, limited: dmg, taken: dmg, spared: false, paid: null };
     const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);
     if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
     return reached;
   }
 
-  /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the
-   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log.
-   *  `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
+  /** The landing itself (`_land`, above). `landing` takes what a boss's traits, the fewest hits that fell the foe and a
+   *  staff boss's share left of the blow, whether a revenant took none of it, and what a kill told its killer's home
+   *  (`paid`), for the balance log. `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
   _landBlow(f, seat, dmg, nowMs, how, landing, source = null) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
@@ -719,9 +817,11 @@ export class RoomFoes {
     }
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
+    const limited = hitTaken(f.entity, struck, { ...how, blow: !!seat || how.kind !== 'melee' });
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
-    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
+    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;
     landing.struck = struck;
+    landing.limited = limited;
     landing.taken = d;
     // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
     if (revenantRoars(f, nowMs)) {
@@ -751,15 +851,10 @@ export class RoomFoes {
     // a Greater Giant felled is down for its wait, and no page stands it here again before then
     if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
-    if (seat) this.vitals.killed(seat, nowMs);
-    const rg = regionOfLevel(this.level);
-    landing.paid = tellKill(seat, f, false, nowMs, rg);
+    // what the kill pays, or a body that may yet get up and pays when a spell burns it (killPay.js)
+    landing.paid = foeFell(this, f, seat, nowMs);
     // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for
     if (f.quest) this.log(`quest foe: a ${f.t} fell in ${this.key} to ${seat?.name ?? 'nobody'}${seat && !seat.events ? ', whose home hears no kill' : ''}`);
-    // a world event's foe that no seat's blow felled is still one of the event's dead
-    if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);
-    // every other seat that fought it lately earns its Renown, as each page pays its own player who fought it
-    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);
     this.loot.fell(f, nowMs);
     return d;
   }
@@ -805,28 +900,28 @@ export class RoomFoes {
   /** A seat's word of its own held foe's spell on held foes, or turned back off it (heldCasts.js). A word refused is counted on the seat. */
   foeCast(seat, cast, nowMs = this.nowMs) {
     const landed = heldCastAt(this, seat, cast, nowMs);
-    if (landed == null) this._seat(seat, nowMs).refused++;
+    if (landed == null) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.foeSpell, nowMs);
     return landed;
   }
 
   /** A seat's word that its mount charged a held foe (seatCharge.js). A charge refused is counted on the seat. */
   charge(seat, charge, nowMs = this.nowMs) {
     const landed = chargeAt(this, seat, charge, nowMs);
-    if (landed == null) this._seat(seat, nowMs).refused++;
+    if (landed == null) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.charge, nowMs);
     return landed;
   }
 
   /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
   fate(seat, fate, nowMs = this.nowMs) {
     const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
-    if (!taken) this._seat(seat, nowMs).refused++;
+    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantFate, nowMs);
     return taken;
   }
 
   /** A seat's word that its held foe took a revenant's name as it stood (ledRevenant.js). A word refused is counted on the seat. */
   named(seat, named, nowMs = this.nowMs) {
     const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());
-    if (!taken) this._seat(seat, nowMs).refused++;
+    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantName, nowMs);
     return taken;
   }
 
@@ -901,7 +996,7 @@ export class RoomFoes {
     const loot = this.loot.summary(seat);
     const vitals = this.vitals.summary(seat);
     const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
-    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
+    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${refusalReasons(s.why)}${struckNothingWords(s)}${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
     return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${unaskedSummary(this.ledUnasked, seat, this.heldSwings)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
@@ -926,6 +1021,10 @@ export class RoomFoes {
     // What the server holds on a led foe, which its page shows, since only its page moves it and swings it.
     const fx = f.led && !f.dead ? lingerList(e) : [];
     if (fx.length) r.fx = fx;
+    // each drain that left a led foe with no fatigue: its page staggers its brain at each new count
+    if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;
+    // a body a spell burnt, so it never gets up: every page that shows it lays its ash
+    if (f.down?.burnt) r.bu = 1;
     if (f.gender === 'female') r.x = 1;
     // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
     if (f.asked && (full || !f.askSent)) {
@@ -953,7 +1052,7 @@ export class RoomFoes {
     if (traited) Object.assign(r, traitWire(e));
     // a held revenant that is down, and its last stands so far: its page plays what comes next
     Object.assign(r, revenantWire(f));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.bu ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;
@@ -985,6 +1084,7 @@ export class RoomFoes {
     if (full) {
       data.lc = this.foes.length;
       data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
+      Object.assign(data, this.group.words());
     }
     return data;
   }

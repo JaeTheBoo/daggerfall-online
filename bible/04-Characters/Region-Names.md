@@ -2,7 +2,7 @@
 
 Names for the people of Tamriel, made by each culture's own customs and each region's own families, so names are
 diverse and lore-accurate everywhere. The player hears them on townsfolk, residents, standing NPCs, quest people and
-foes, crews, keepers, outlaws, regulars, captains and arena fighters.
+foes, Unquiet foes and champions, crews, keepers, outlaws, regulars, captains and arena fighters.
 
 ## How it works
 

@@ -576,6 +576,22 @@ test('windups and the count: a seat dead on the count is no brain\'s player and 
   assert.notEqual(dies.f.ai._tac?.blow, dies.b, 'the blow went with its seat');
 });
 
+test('windups: a seat\'s fatigue spell that empties a server foe staggers it, and its record carries the stagger', { skip }, async (t) => {
+  seedBrain(t);
+  const {
+    foes,
+    stood: [f],
+  } = await foesAt([[-5, 0, -5]]);
+  const seat = tableSeat(1, [-5, 0, -3.4]);
+  const step = tableOf([[CEMETERY, foes, seat]]);
+  assert.ok(stepUntil(step, () => !!f.ai._tac), 'its brain stands');
+  const sinks = foes.spells._sinks(f, seat, seat.sheet, null);
+  assert.equal(sinks.drainFatigue(1e6), true, 'the drain staggered it');
+  assert.equal(f.entity.fatigue, 0);
+  assert.equal(f.ai._tac.state, 'staggered');
+  assert.ok(stepUntil(step, () => recordsOf(seat, f.i).some(({ r }) => r.ws === 1), 20), 'the foes frame says it is staggered');
+});
+
 
 test('windups: the game server pings each seat\'s socket, the seat keeps its round trip, and its batches go on its trail', { skip }, async (t) => {
   const { subtle } = globalThis.crypto;

@@ -1,11 +1,13 @@
-// TITLE-DOOR (2026-10-27): a page small enough to hold the film (src/ui/intro/introScreen.js runIntro) and drive it the
-// way a browser does - its nodes, clicks that bubble, a window whose frames and timers the test turns by hand, and no
-// WebGL (the film's own ground stands, as on a machine without it). Nothing global: every page is the test's own.
+// A page small enough to hold the title screen (src/ui/intro/introScreen.js) and drive it the way a browser does: its
+// nodes, clicks that bubble, a window whose frames and timers the test turns by hand, and no WebGL (the title's own
+// ground stands, as on a machine without it). Nothing global: every page is the test's own.
 class El {
   constructor(doc, tag) {
     this.doc = doc; this.tagName = String(tag).toUpperCase(); this.children = []; this.parentNode = null;
-    this.style = {}; this.dataset = {}; this.attrs = {}; this.listeners = {}; this.className = ''; this.id = '';
+    this.style = { setProperty(name, value) { this[name] = String(value); } };   // a custom property reads back by its name
+    this.dataset = {}; this.attrs = {}; this.listeners = {}; this.className = ''; this.id = '';
     this.hidden = false; this.disabled = false; this.inert = false; this.textContent = '';
+    this.clientWidth = 0; this.clientHeight = 0;
   }
   get classList() {
     const n = this, list = () => n.className.split(/\s+/).filter(Boolean);
@@ -40,13 +42,13 @@ class El {
   querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
   focus() { this.doc.activeElement = this; }
   animate(keyframes, options) { this.faded = [keyframes, options]; }   // the Web Animations call, kept to be read
-  getContext() { return null; }   // no WebGL: the film's ground and its mark, no map
+  getContext() { return null; }   // no WebGL: the title's ground and its mark, no map
   decode() { return Promise.resolve(); }   // a picture decodes at once
   get naturalWidth() { return 1; }
 }
 
 /** A page and its window. `frame()` runs the animation frames asked for so far; `timers()` the timeouts; `fire(type)`
- *  a window event (capture listeners - the film's own and the duck's). */
+ *  a window event; `press(type)` a document event, as a pointer or a key sends one. */
 export function introPage() {
   const doc = { activeElement: null, hidden: false, listeners: {} };
   doc.createElement = (tag) => new El(doc, tag);
@@ -77,6 +79,9 @@ export function introPage() {
     frame() { const due = [...frames.values()]; frames.clear(); stamp += 16.7; for (const f of due) f(stamp); return due.length; },
     timers() { const due = [...timeouts.values()]; timeouts.clear(); for (const f of due) f(); return due.length; },
     fire(type, extra = {}) { const ev = { type, target: doc.body, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {}, ...extra }; for (const f of [...(listeners[type] ?? [])]) f(ev); return ev; },
+    press(type, extra = {}) { const ev = { type, target: doc.body, ...extra }; for (const f of [...(doc.listeners[type] ?? [])]) f(ev); return ev; },
+    /** how many listeners the document holds, of every type */
+    get documentListeners() { return Object.values(doc.listeners).flat().length; },
     /** a stand-in for the menu runEnhancedMenu mounts: #enhanced-menu with a door in it */
     mountMenu() {
       const menu = doc.createElement('div'); menu.id = 'enhanced-menu';
@@ -87,17 +92,25 @@ export function introPage() {
   };
 }
 
-/** A theme that records what is asked of it - the IntroTheme calls the film and the front door make. */
-export function fakeTheme({ time = 0 } = {}) {
+/**
+ * A main theme that records what the front door asks of it. Its browser refuses sound until `allow()`, as a browser
+ * does before the player's first press; `allowed: true` is the desktop app, which never refuses.
+ * @param {{ allowed?: boolean }} [options]
+ */
+export function fakeTheme({ allowed = false } = {}) {
   const calls = [];
   return {
-    calls, source: null, disposed: false, context: null, level: 1, now: time,
-    time() { return this.now; },
-    unlock() { calls.push('unlock'); return Promise.resolve(true); },
+    calls, source: null, disposed: false, allowed,
+    context: { state: 'suspended' },
+    allow() { this.allowed = true; },
+    unlock() {
+      calls.push('unlock');
+      if (this.allowed) this.context.state = 'running';
+      return Promise.resolve(this.allowed);
+    },
     prepare() { calls.push('prepare'); return Promise.resolve(true); },
-    setLevel(level, seconds) { this.level = level; calls.push(['setLevel', level, seconds]); },
-    start() { calls.push('start'); this.source ??= {}; this.context = { state: 'running' }; return true; },
-    async pause() {},
+    start() { calls.push('start'); this.source ??= {}; return true; },
+    async pause() { calls.push('pause'); },
     async dispose() { this.disposed = true; calls.push('dispose'); },
   };
 }

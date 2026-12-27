@@ -86,13 +86,13 @@ export function blowMult(blow, foe) {
 export const scaleBlowDamage = (damage, mult) => (damage > 0 ? Math.max(1, Math.round(damage * mult)) : damage);
 
 // TECH-BACKSTAB (Mac, 2026-10-30, forwarding #feature-feedback: "Let them work with backstab"): a blow's `backs` are the
-// foes whose back was to me when I committed it (techniques.js backsAt) - each a backstab's chance however it turns
-// before the hit. The chance is the hosts' own (hostCombat.js backstabChanceOf), registered so this leaf imports no host.
+// foes whose back was to me when I committed it (techniques.js backsAt) - each a backstab however it turns before
+// the hit. The skill it reads is the hosts' own (hostCombat.js backstabSkillOf), registered so this leaf imports no host.
 let _backstab = null;
 export function registerTechniqueBackstab(fn) {
   _backstab = typeof fn === 'function' ? fn : null;
 }
-/** The backstab chance a technique's blow gives `foe`: 0 unless the blow marked its back. */
+/** The Backstabbing a technique's blow brings to `foe`: 0 unless the blow marked its back. */
 export const techniqueBackstab = (blow, player, foe) =>
   _backstab && blow?.backs?.has?.(foe) ? _backstab(player, foe) : 0;
 

@@ -95,7 +95,7 @@ test('BAY-LEFT-B HOUSES: houses are for sale in an Arena town, a country town an
   const { isMainStoryDungeon } = await import('../../src/world/dungeon/dungeonTextures.js');
   const hamlet = countryTemplates(w.rows, isMainStoryDungeon).get(LOCATION_TYPES.TownHamlet)[0];
   const country = synthesizeCountryLocation(hamlet, { px: 1700, py: -398, type: LOCATION_TYPES.TownHamlet, name: 'Riverwood' }, { regionIndex: SKYRIM, regionName: 'Skyrim', politic: 128 + SKYRIM });
-  const solitude = P.standAt(1569, -430);
+  const solitude = P.standAt(1300, -246);
   for (const loc of [arena, country, solitude]) {
     assert.ok(loc, 'a town past the Bay stands');
     assert.equal(isMadePlaceId(loc.mapTableData.mapId), true, loc.name);

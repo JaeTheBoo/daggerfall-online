@@ -113,8 +113,25 @@ export async function gameSignIn(/** @type {any} */ service, /** @type {any} */ 
  * @param {any} service @param {any} discord @param {string} secret @param {string} code
  */
 export async function linkDiscord(service, discord, secret, code) {
+  return linkedAt(service, discord, '/v1/account/discord/link', secret, code);
+}
+
+/**
+ * Change Discord, begun by the game account `secret` opens and answered by Discord account `code`: the finish's
+ * `{ status, body }`, or the start's where it refused.
+ * @param {any} service @param {any} discord @param {string} secret @param {string} code
+ */
+export async function changeDiscord(service, discord, secret, code) {
+  return linkedAt(service, discord, '/v1/account/discord/change', secret, code);
+}
+
+/**
+ * A link or a change begun at `path` and answered by Discord account `code`, as linkDiscord says.
+ * @param {any} service @param {any} discord @param {string} path @param {string} secret @param {string} code
+ */
+async function linkedAt(service, discord, path, secret, code) {
   const verifier = freshVerifier();
-  const begun = await service.call('/v1/account/discord/link', { challenge: await hashed(verifier), back: 'page' }, secret);
+  const begun = await service.call(path, { challenge: await hashed(verifier), back: 'page' }, secret);
   if (begun.status !== 200) return begun;
   const { pass } = await answered(service, discord, begun.body.url, begun.body.state, code);
   return service.call('/v1/auth/discord/finish', { state: begun.body.state, verifier, pass });

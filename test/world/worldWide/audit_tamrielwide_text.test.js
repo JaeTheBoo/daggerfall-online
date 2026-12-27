@@ -97,7 +97,7 @@ test('AUDIT TAMRIEL-WIDE D3: the held map\'s world sheet is titled Tamriel where
   try {
     const { HeldMapWindow } = await import('../../../src/ui/heldMap.js');
     let sk = null;
-    for (let y = -400; y < 0 && !sk; y += 3) for (let x = 900; x < 1800 && !sk; x += 3) if (!inBay(x, y) && provinceKeyBeyondBay(x, y) === 'Skyrim') sk = { x, y };
+    for (let y = -400; y < 600 && !sk; y += 3) for (let x = 900; x < 1800 && !sk; x += 3) if (!inBay(x, y) && provinceKeyBeyondBay(x, y) === 'Skyrim') sk = { x, y };
     assert.ok(sk, 'a pixel of Skyrim');
     const strip = () => {
       const win = new HeldMapWindow({ getPlayerPixel: () => sk, getClimateIndex: () => CLIMATES.Mountain, woods: { heightMapBuffer: new Uint8Array(500000).fill(10) }, mapSize: { width: 1000, height: 500 },
@@ -123,7 +123,7 @@ test('AUDIT TAMRIEL-WIDE D3: a hover past the Bay names the province and the pla
   setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
   try {
     let sk = null;
-    for (let y = -400; y < 0 && !sk; y += 3) for (let x = 900; x < 1800 && !sk; x += 3) if (!inBay(x, y) && provinceKeyBeyondBay(x, y) === 'Skyrim') sk = { x, y };
+    for (let y = -400; y < 600 && !sk; y += 3) for (let x = 900; x < 1800 && !sk; x += 3) if (!inBay(x, y) && provinceKeyBeyondBay(x, y) === 'Skyrim') sk = { x, y };
     const view = { ox: sk.x - 20, oy: sk.y - 12, scale: 12 };
     assert.deepEqual(tamrielHoverAt(sk.x + 0.5, sk.y + 0.5, view, null, null), { on: 'land', label: 'Skyrim' }, 'the land: its province');
     const placesIn = (x0, y0, x1, y1) => (sk.x >= x0 && sk.x < x1 && sk.y >= y0 && sk.y < y1 ? [{ x: sk.x, y: sk.y, type: 0, name: 'Dragon Bridge' }] : []);

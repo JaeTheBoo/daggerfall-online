@@ -29,7 +29,7 @@
 //                      the dark wood as the pack's own gold-on-wood labels do.
 // The pictures are the pack's, cut at run time (ui/grimoireArt.js) - nothing new is committed.
 import { FRAME_ROLES, FRAME_CSS } from './enhanced/enhancedFrame.js';
-import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1: the chat's colours on the page
+import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules, talkRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1: the chat's colours on the page
 import { tierMarkCss } from './lootTierMarks.js';   // LOOT-MARKS: the quick loot's tier gem and wash, on the page
 import { buildGrimoireArt, grimoireFontUrl, grimoireImg, artVar, FRAME_ART, nativeSize, BOOK_SLICE, PLATE_SLICE,
   VIAL_CUT, DIAL_ICONS, dialIconSize, dialArtName, grimoireDeskUrl } from './grimoireArt.js';
@@ -1087,6 +1087,10 @@ ${G} .reforge-shell .broker-offer .broker-set { color: ${T.ink} !important; text
 ${G} .reforge-shell .broker-buy[data-grim-on="page"]:not(:disabled):not([disabled]):not(:hover) { color: #7a170c !important; }
 ${G} .reforge-shell .broker-buy[data-grim-on="page"]:is(:disabled, [disabled]) { color: #4f3218 !important; font-style: italic; }   /* 5:1 */
 ${G} .reforge-shell .broker-offer { padding-top: 8px !important; padding-bottom: 8px !important; }
+/* the picked piece's box beside the window (ui/brokerPanes.js): the wooden frame reaches 27px out of a window, so two of
+   them stand clear of each other and of the screen's edge; the box's own page is the card's, with no scrap laid on it */
+${G} .card-apart { --apart-gap: 62px; --apart-edge: 30px; }
+${G} .broker-apart .broker-card { background: none !important; box-shadow: none !important; }
 ${G} body .reforge-shell .reforge-tabs .act.reforge-tab.on[data-grim-on]:not(:hover):not(:focus-visible) { color: #7a170c !important; text-decoration: underline solid #7a170c !important; text-underline-offset: 0.22em; }   /* the open page's word, 4.7:1 and underlined */
 
 /* THE NOTICE - GRIM3 (Dudey: "the notification box is unreadable"): a note on the tan scroll is written in the pack's
@@ -1103,6 +1107,10 @@ ${G} .notice:not(.notice-toast) .notice-hint { color: ${T.inkSoft} !important; b
 ${G} .look-colours-label { color: ${T.ink} !important; text-shadow: none !important; font-size: 12px; }
 ${G} .look-colour { background: none !important; border-color: rgba(92,56,24,0.45) !important; color: ${T.ink} !important; text-shadow: none !important; }
 ${G} .look-colour[aria-pressed="true"] { border-color: ${T.red} !important; color: ${T.red} !important; background: rgba(142,26,16,0.08) !important; }
+/* the Combat numbers settings stand on the desk's wood: the same rows in the light ink, and the picked kind in yellow */
+${G} .numset .look-colours-label, ${G} .numset .look-colour { color: ${T.cream} !important; }
+${G} .numset .look-colour { border-color: rgba(239,220,174,0.3) !important; }
+${G} .numset-kind[aria-pressed="true"] { border-color: ${T.yellow} !important; }
 
 /* THE CHOSEN OPTION - the pack's green wax seal (the Options window's Continue) */
 ${at(R.chosen)} { background: linear-gradient(180deg, #4fa064 0 1px, #2f7a46 1px calc(100% - 2px), #1d5530 calc(100% - 2px)); color: #f6efd0;
@@ -1402,6 +1410,11 @@ ${G} body .dfchat-box { background: ${PAGE} !important; }
 ${channelRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${pipRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${G} body .dfchat[data-colours="on"] .dfchat-box :is(.dfchat-tab, .dfchat-chan)[data-tab]::before { box-shadow: 0 0 0 1px rgba(255,240,205,0.7) !important; }
+/* the chat's tab options, a tab's menu and the channel picker's list are the page too, written in ink; the channel a
+   line goes to, and the words typed, in that channel's deep colour */
+${G} body .dfchat-box :is(.dfchat-tabdlg, .dfchat-tabmenu, .dfchat-talk-menu) { background: ${PAGE} !important; }
+${G} body .dfchat-box :is(.dfchat-tabdlg-title, .dfchat-tabdlg-name, .dfchat-tabmenu-row, .dfchat-talk-row, .dfchat-talk, .dfchat-tab-add) { color: ${T.ink} !important; -webkit-text-fill-color: ${T.ink} !important; text-shadow: none !important; }
+${talkRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `${G} body .dfchat[data-colours="on"] .dfchat-box .dfchat-chan[data-tab="${ch}"] { color: ${c.dark} !important; }`).join('\n')}
 /* ...and the lines standing over the world keep the light colours, under the HUD's outline (the box's ink is the box's) */
 ${channelRules(`${G} body .dfchat[data-colours="on"] .dfchat-peek`, 'light', true)}
@@ -1524,6 +1537,10 @@ ${G} .wplaque-row.sel, ${G} .wplaque-row.sel * { color: ${T.red} !important; }
 ${G} .wplaque-row[data-rarity="magic"] > span:first-child { color: #1f4f9e !important; }
 ${G} .wplaque-row[data-rarity="rare"] > span:first-child { color: #5c4600 !important; }
 ${G} .wplaque-row[data-rarity="legendary"] > span:first-child { color: #9a4210 !important; }
+/* an ingredient's effects on the page: a helpful one in a dark green, a harmful one in the dress's red */
+${G} .wplaque-fxbox { background: rgba(255,255,255,0.25); border-color: rgba(60,40,20,0.35); }
+${G} .wplaque-fxbox.good { color: #1f6b3a !important; }
+${G} .wplaque-fxbox.harm { color: ${T.red} !important; }
 ${G} .wplaque-row[data-rarity="aetheric"] > span:first-child { color: #1d6a86 !important; }
 ${G} .wplaque-row[data-rarity="artifact"] > span:first-child { color: #5e2a96 !important; }
 ${G} .wplaque-row[data-rarity="gilded"] > span:first-child { color: #a3122e !important; }
@@ -1868,16 +1885,6 @@ ${G} .wizard .classlist .classway { color: ${T.yellow} !important; border-bottom
    stood on the page) */
 ${G} .wizard .cprof-bar { border-color: rgba(43,26,12,0.55); background: rgba(43,26,12,0.12); }
 ${G} .wizard .cprof-fill { background: ${T.redDeep}; }
-/* the map of Tamriel: its lands parchment-pale on the desk, the chosen one in the red; the names parchment tags */
-${G} .wizard .prov { fill: rgba(227,201,149,0.2); stroke: rgba(239,220,174,0.5); stroke-width: 0.7; }
-${G} .wizard .prov.hot:not(.inert), ${G} .wizard .prov:not(.inert):hover { fill: rgba(227,201,149,0.38); stroke: ${T.cream}; }
-${G} .wizard .prov.on { fill: rgba(142,26,16,0.5); stroke: ${T.goldLeaf}; stroke-width: 1; }
-${G} .wizard .prov.inert { fill: rgba(0,0,0,0.28); stroke: rgba(239,220,174,0.2); }
-${G} .wizard .maplabel { background: ${PAGE} !important; color: ${T.ink} !important; font-size: 16px !important; line-height: 18px !important;
-  border: 1px solid ${T.outline} !important; text-shadow: none !important; text-decoration: none !important; box-shadow: 0 2px 0 rgba(0,0,0,0.5) !important; }
-${G} .wizard .maplabel.hot, ${G} .wizard .maplabel:hover, ${G} .wizard .maplabel:focus-visible { color: ${T.red} !important; outline: none !important; }
-${G} .wizard .maplabel.on { background: ${T.red} !important; color: ${T.cream} !important; }
-${G} .wizard .maplabel.inert { background: none !important; border: 0 !important; box-shadow: none !important; color: rgba(239,220,174,0.55) !important; font-style: normal; }
 /* UI-CALM II: THE SETTINGS LIST ON THE DESK - every option one line of the wood, a Features row no longer a plate of
    its own among bare rows; the tags under a name in the tan, no boxes; the card beside the list clear of the top */
 ${G} .panes.opt .opt-body .ft-tile { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important;

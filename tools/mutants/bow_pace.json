@@ -1,0 +1,102 @@
+[
+  {
+    "name": "BOW-PACE-seat-no-slack",
+    "file": "game-server/src/shots.js",
+    "old": "      Object.assign(s, bowFastHeard(s, nowMs, kind, SHOT_CLOCK_SLACK_MS));",
+    "new": "      Object.assign(s, bowFastHeard(s, nowMs, kind, 0));",
+    "tests": [
+      "test/server/gameserver_shots.test.js"
+    ],
+    "note": "a seat's paced shot that the network brings early loses damage again"
+  },
+  {
+    "name": "BOW-PACE-body-no-slack",
+    "file": "game-server/src/bossBlows.js",
+    "old": "      const heard = bowFastHeard(pace, at, kind, SHOT_CLOCK_SLACK_MS);",
+    "new": "      const heard = bowFastHeard(pace, at, kind, 0);",
+    "tests": [
+      "test/server/bossblows.test.js"
+    ],
+    "note": "a shaft at a relay body counts its stacks with no slack"
+  },
+  {
+    "name": "BOW-PACE-body-technique-counted",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (!tech) {\n      const pace = {",
+    "new": "    {\n      const pace = {",
+    "tests": [
+      "test/server/bossblows_bowhand.test.js"
+    ],
+    "note": "a technique's shaft at a relay body adds a stack and restarts the clock, as a seat's never does"
+  },
+  {
+    "name": "BOW-PACE-nothing-owed",
+    "file": "src/combat/bowBloom.js",
+    "old": "  return { stacks: Math.min(BOW_FAST.most, clock.stacks + 1), lastMs: nowMs, earlyMs };",
+    "new": "  return { stacks: Math.min(BOW_FAST.most, clock.stacks + 1), lastMs: nowMs, earlyMs: 0 };",
+    "tests": [
+      "test/combat/bow_pace.test.js"
+    ],
+    "note": "a quick shot forgets how early the whole one before it came, so an early and a quick shot in turn land more than a paced archer"
+  },
+  {
+    "name": "BOW-PACE-lead-not-carried",
+    "file": "src/combat/bowBloom.js",
+    "old": "  if (nowMs >= dueMs - slackMs) return { stacks: 0, lastMs: nowMs, earlyMs: Math.max(0, dueMs - nowMs) };",
+    "new": "  if (nowMs >= dueMs - slackMs) return { stacks: 0, lastMs: nowMs, earlyMs: 0 };",
+    "tests": [
+      "test/combat/bow_pace.test.js"
+    ],
+    "note": "every shot may come the whole slack early, so a steady quicker rhythm lands whole"
+  },
+  {
+    "name": "BOW-PACE-window-forgotten",
+    "file": "src/combat/bowBloom.js",
+    "old": "  _within = kind?.within ?? BOW_FAST.within;\n  return _stacks;",
+    "new": "  return _stacks;",
+    "tests": [
+      "test/combat/bow_pace.test.js"
+    ],
+    "note": "the crosshair reads every bow's pace on the plain window, a Long Bow's shot whole too soon"
+  },
+  {
+    "name": "BOW-PACE-mark-unstarted",
+    "file": "src/ui/bowBloomRing.js",
+    "old": "  startRing();\n  startBowPaceMark();",
+    "new": "  startRing();",
+    "tests": [
+      "test/ui/bow_pace_mark.test.js"
+    ],
+    "note": "no shot puts the pace mark on the page"
+  },
+  {
+    "name": "BOW-PACE-card-unpulled",
+    "file": "src/combat/combatStats.js",
+    "old": "  const pull = ctx.isBow ? bowKindOf(weapon).pull : 1;",
+    "new": "  const pull = 1;",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ],
+    "note": "the Stats page shows a Long Bow's shot without its draw"
+  },
+  {
+    "name": "BOW-PACE-card-no-pace",
+    "file": "src/ui/statsCard.js",
+    "old": "  if (s.isBow && s.pace)",
+    "new": "  if (false)",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ],
+    "note": "the Stats page names no full-damage pace"
+  },
+  {
+    "name": "BOW-PACE-mark-window-unread",
+    "file": "src/ui/bowPaceMark.js",
+    "old": "    started ||\n    typeof window === 'undefined' ||\n",
+    "new": "    started ||\n",
+    "tests": [
+      "test/ui/bow_pace_mark.test.js"
+    ],
+    "note": "the mark starts on a page with no window and reads its height from nothing"
+  }
+]

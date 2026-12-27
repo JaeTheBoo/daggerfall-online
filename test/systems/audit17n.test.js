@@ -161,12 +161,15 @@ test('17n: no test reads the ARENA2 corpus by a hardcoded path', () => {
   // data happens to sit, and took the DEPLOY down - the gate is the
   // only thing standing between main and a broken Pages build, and a
   // green local run is not the same check.
-  const dir = new URL('..', import.meta.url);
+  // The folder is named, not reached as '..', so the test selector sees this read and a pull request that changes
+  // any test runs it.
+  const dir = new URL('../../test/', import.meta.url);
   const offenders = [];
   for (const f of readdirSync(dir, { recursive: true }).filter((n) => n.endsWith('.test.js'))) {
     const src = readFileSync(new URL(f, dir), 'utf8');
     for (const [i, line] of src.split('\n').entries()) {
-      if (line.trimStart().startsWith('//') || line.trimStart().startsWith('*')) continue;
+      const code = line.trimStart();
+      if (code.startsWith('//') || code.startsWith('/*') || code.startsWith('*')) continue;
       if (/['"`][^'"`]*\/(dfdata|arena2)\//i.test(line)) offenders.push(`${f}:${i + 1}: ${line.trim()}`);
     }
   }

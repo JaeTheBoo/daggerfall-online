@@ -3,7 +3,7 @@
 // an uncommon one 7 (11 clean), and past rank 70 every herb a quarter - 3, 11 and 16 - so 70 to 100 took 107 full days
 // on confirmed ground (lane 2's measure). Fishing's haul was given the rank's own tier for the same wall (PROF8, Mac:
 // "XP follows your rank"); now a herb is picked at it too (src/net/professionLaw.js herbXpTier, the service's harvest).
-// The herb's own tier still opens it and is the harvest's row; the Basket's food keeps its tier. The law, and the real
+// The herb's own tier still opens it and is the harvest's row. The law, and the real
 // Worker over node:sqlite (test/accountDb.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,19 +12,20 @@ import { standService, T0 } from '../accountDb.mjs';
 import { herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { harvestXp, herbXpTier, haulTier, topTierOf, tierOpen, xpForRank, PROF_RANK_MAX } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 
 const DAY = 86_400;
-const WOODS = 231, SWAMP = 228, ANTICLERE = 21;
+const WOODS = 231, ANTICLERE = 21;
 let _now = utcDay(T0) * DAY + 43_200;
 const realNow = Date.now;
 Date.now = () => _now * 1000;
 test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `herbxp-${String(++_rid).padStart(6, '0')}`;
-/** The first patch of `tier` along a row (T0's day is winter: the Woodlands' uncommon herbs are bare, the Swamp's Bamboo grows). */
+/** The first patch of `tier` along a row of Anticlere's read woods (T0's day is winter: of its uncommon herbs Shamrock grows). */
 function patchOfTier(tier, climate = WOODS, from = 300) {
   for (let x = from; x < 700; x++) {
-    const p = herbPatches({ x, y: 200, day: utcDay(_now), climate, confirmed: false }).find((q) => q.tier === tier);
+    const p = herbPatches({ x, y: 200, day: utcDay(_now), climate, region: ANTICLERE, confirmed: true }).find((q) => q.tier === tier);
     if (p) return { x, y: 200, climate, ...p };
   }
   throw new Error('no patch of that tier');
@@ -34,7 +35,8 @@ const harvestBody = (who, p, extra = {}) => ({
   climate: p.climate, region: ANTICLERE, act: { clean: false, bruised: false }, at: _now - 2, rid: rid(), ...extra,
 });
 async function stand() {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  const judge = judgeBound(fakeJudge({ climate: WOODS, region: ANTICLERE, jungle: false }));
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judge });
   const raw = s.env.DB._raw;
   const setXp = (who, xp) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'herbalism', ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, xp, _now);
@@ -66,7 +68,7 @@ test('HERB-XP service: at rank 70 an uncommon herb picked clean is worth 135 and
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(70));
-  const p = patchOfTier(2, SWAMP);
+  const p = patchOfTier(2);
   const clean = await s.call('/v1/prof/harvest', harvestBody(mac, p, { act: { clean: true, bruised: false } }), mac.secret);
   assert.equal(clean.status, 200, JSON.stringify(clean.body));
   assert.equal(clean.body.xp, harvestXp(6, 70, true));
@@ -81,13 +83,3 @@ test('HERB-XP service: at rank 70 an uncommon herb picked clean is worth 135 and
   assert.equal(novice.body.xp, 15, 'rank 0 works tier 1: as it always was');
 });
 
-test('HERB-XP service: the Basket\'s food keeps its tier - at rank 70 a search with all three found is a quarter of 22, as it was (not asked) (mutants: the food at the rank\'s tier)', async () => {
-  const s = await stand();
-  const mac = await s.seated('Mac');
-  s.setXp(mac, xpForRank(70));
-  const p = patchOfTier(1);
-  const food = await s.call('/v1/prof/harvest', { ...harvestBody(mac, p), kind: 'food', act: { finds: 3 } }, mac.secret);
-  assert.equal(food.status, 200, JSON.stringify(food.body));
-  assert.equal(food.body.xp, harvestXp(1, 70, true));
-  assert.equal(food.body.xp, 5);
-});

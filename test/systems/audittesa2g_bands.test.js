@@ -4,8 +4,8 @@
 // bible/03-World/Tamriel-Biomes.md (the hosts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import { bandGroundPastBay, faunaBandAt, installTamrielFauna, biomeTable } from '../../src/systems/tamrielFauna.js';
 import { bandsNear, bandMakeSeed, bandSizeOf, BAND_CELL_PX } from '../../src/systems/travel/travelBands.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
@@ -32,7 +32,7 @@ function land() {
 
 test('AUDIT TESA II F6: a band may stand past the Bay on land a zone answers, once the trace stands - never at sea, never on the Bay\'s map (its own law), never on a place: Arena\'s, a capital\'s, the countryside\'s or a lair\'s (mutants: the trace unasked; the places unread; the host\'s roll unread)', () => {
   setTamrielFit(null);
-  const [x, y] = pictureToBay(170.5, 45.5).map(Math.floor), [sx, sy] = pictureToBay(170.5, 170.5).map(Math.floor);
+  const [x, y] = pictureToBay(165.5, 65.5).map(Math.floor), [sx, sy] = pictureToBay(170.5, 170.5).map(Math.floor);
   assert.equal(bandGroundPastBay(x, y), false, 'no trace: the authored rings are no client\'s shared land');
   try {
     setTamrielTrace(land());
@@ -60,21 +60,14 @@ test('AUDIT TESA II F6 by source: the world host\'s bandOk admits it beside the 
   assert.match(w, /maps\.getFaunaBand = faunaBandAt;/);
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('AUDIT TESA II F6 with ARENA2: on the player\'s own trace bands are born in Skyrim\'s High Peaks\' country and Cyrodiil\'s jungle, each made of its zone\'s own wild', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+test('AUDIT TESA II F6 with ARENA2: on the lore land bands are born in Skyrim\'s High Peaks\' country and Cyrodiil\'s jungle, each made of its zone\'s own wild', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
   _resetEncounterTableSelectors();
   installTamrielFauna();
   try {
     const ok = (x, z) => { const px = Math.floor(x / 32768), py = 499 - Math.floor(z / 32768); return onBayOrEther(px, py) || bandGroundPastBay(px, py); };
     let made = 0;
-    for (const [picX, picY] of [[170, 66], [185, 101]]) {
+    for (const [picX, picY] of [[167, 93], [160, 124]]) {   // the High Peaks' heart, a seed of the Nibenay Jungle
       const [mx, my] = pictureToBay(picX, picY).map(Math.floor);
       const bands = [];
       for (let life = 1000; life < 1040 && !bands.length; life++) bands.push(...bandsNear({ at: { x: mx, y: 499 - my }, ms: life * 12 * 60 * 1000, night: false, ok, reach: BAND_CELL_PX * 2 }));

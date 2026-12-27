@@ -312,6 +312,8 @@ export async function staffCases(ctx, env, path, body, who, audit) {
     act: /** @type {'mute'|'ban'|'unban'|'dismiss'} */ (act), target: row.id, row, caseId: body.case ?? null,
     click: (act === 'mute' || act === 'ban') && typeof body.click !== 'string' ? '' : body.click ?? null,
     minutes: body.minutes, days: body.days, reason: body.reason, actorName: asName, from: 'staff panel',
+    // a Strike takes the ladder's next rung, which may be shorter than a mute that stands: it never cuts that one short
+    keepLonger: body.keepLonger === true,
   }, { audit });
   if (r.error) return r;
   // STAFF-PANEL-SPEED: an act that closed the open case leaves it no claim to keep (keep's UPDATE asks it open) - no trip

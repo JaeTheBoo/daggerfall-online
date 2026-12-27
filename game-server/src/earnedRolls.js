@@ -46,18 +46,18 @@ function rollsOf(seed) {
  * @type {((px: number, py: number) => Array<[number, number]> | null) | null}
  */
 let wildAt = null;
-/** @type {{ arena2: string, climate: (x: number, y: number) => number } | null} */
+/** @type {{ arena2: string, climate: (x: number, y: number) => number, region: (x: number, y: number) => number } | null} */
 let ground = null;
 /** The region a board's town pixel stands in, as the page's board reads it (world.js regionAt), or unset with no maps.
  *  @type {((px: number, py: number) => number) | null} */
 let regionAt = null;
 /**
  * The thread's maps for a board's beasts, handed over before they are composed: read composed later, as the page
- * reads them, and their own climate kept for the continent's fit (serverTamriel.js).
+ * reads them, and their own climate and regions kept for the continent's fit and provinces (serverTamriel.js).
  * @param {{ maps: any }} files @param {string} arena2
  */
 export function earnedGround(files, arena2) {
-  ground = { arena2, climate: files.maps.getClimateIndex.bind(files.maps) };
+  ground = { arena2, climate: files.maps.getClimateIndex.bind(files.maps), region: files.maps.getRegionIndexAt.bind(files.maps) };
   regionAt = (x, y) => files.maps.getRegionIndexAt(x, y);
   wildAt = bountyLandWild({ getClimateIndex: (x, y) => files.maps.getClimateIndex(x, y), getFaunaBand: faunaBandAt });
 }
@@ -65,7 +65,7 @@ export function earnedGround(files, arena2) {
 export async function earnedGroundReady() {
   const g = ground;
   if (!g) return false;
-  return tamrielReady({ maps: { getClimateIndex: g.climate }, bytes: (name) => new Uint8Array(readFileSync(join(g.arena2, name))) });
+  return tamrielReady({ maps: { getClimateIndex: g.climate, getRegionIndexAt: g.region }, bytes: (name) => new Uint8Array(readFileSync(join(g.arena2, name))) });
 }
 
 /**

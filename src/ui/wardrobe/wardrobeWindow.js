@@ -29,7 +29,7 @@ import { injectEnhancedStyle, injectEnhancedFonts } from '../enhanced/enhancedSt
 import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from '../brokerWindow.js';
 import { WARDROBE_CSS } from '../enhanced/enhancedPlusStyle.js';
 import { isEnhancedPlus } from '../../systems/uiSkin.js';
-import { repaintKeepingScroll } from '../domRepaint.js';
+import { createBrokerPanes } from '../brokerPanes.js';
 import { createWardrobePreview } from './wardrobePreview.js'; // APPEARANCES-II: the character in a look before it is paid
 import { t } from '../../systems/textManager.js';
 
@@ -177,6 +177,9 @@ export function mountWardrobeWindow(host, deps) {
   };
   head.append(title, purse, close);
   const body = el('div', 'broker-body');
+  const list = el('ul', 'broker-offers wardrobe-pieces');
+  list.setAttribute('role', 'list');
+  const panes = createBrokerPanes(body, list);
   win.append(head, body);
 
   const picture = (/** @type {any} */ drawn) =>
@@ -272,11 +275,9 @@ export function mountWardrobeWindow(host, deps) {
     const gold = totalGoldAmount(entity);
     purse.textContent = WARDROBE_WORDS.purse(Math.max(0, Math.trunc(gold) || 0));
     drawNote();
-    for (const c of [...body.children]) c.remove();
+    for (const pane of [list, panes.side]) for (const child of [...pane.children]) child.remove();
     const pieces = wardrobePieces(entity);
     if (!pieces.some((p) => p.item === picked)) picked = pieces[0]?.item ?? null;
-    const list = el('ul', 'broker-offers wardrobe-pieces');
-    list.setAttribute('role', 'list');
     if (!pieces.length) {
       const empty = el('li', 'broker-insignia-head wardrobe-empty', WARDROBE_WORDS.none());
       empty.setAttribute('role', 'presentation');
@@ -300,8 +301,7 @@ export function mountWardrobeWindow(host, deps) {
       });
       list.append(row);
     }
-    body.append(list);
-    if (picked) body.append(card(entity, picked, gold));
+    if (picked) panes.side.append(card(entity, picked, gold));
   }
   /** THE PIECE PICKED: its own look, then every collected look of its kind, each its fee and its press. */
   function card(/** @type {any} */ entity, /** @type {any} */ item, /** @type {number} */ gold) {
@@ -390,9 +390,13 @@ export function mountWardrobeWindow(host, deps) {
     return box;
   }
   const repaint = () => {
-    if (alive) repaintKeepingScroll(body, draw, { focus: true });
+    if (!alive) return;
+    panes.repaint(() => {
+      draw();
+      panes.shows('pieces', picked);
+    });
   };
-  draw();
+  repaint();
   host.append(shell);
   /** @type {any} */ (body.querySelector?.('.wardrobe-piece.on'))?.focus?.(); // the keyboard starts on the piece picked
   const onKey = (/** @type {any} */ e) => {

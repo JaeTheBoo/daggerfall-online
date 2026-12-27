@@ -10,7 +10,8 @@ import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH } from '../../src/net/realm/vaultWire.js';
 import { xpForRank, FORGE_FEE, LOOM_FEE } from '../../src/net/professionLaw.js';
-import { refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
+import { OWN_STATION_FEE, refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
+import { MIX_APPARATUS } from '../../src/net/mixTables.js';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-station-pins';
@@ -22,16 +23,22 @@ const W3 = '00000000000000c3';
 /** A town's map id, and a palace seat's. */
 const MAP = 1050578;
 const PALACE = 2000123;
+/** A Mortar and Pestle's template, the one apparatus a mix cannot go without. */
+const MORTAR_TEMPLATE = MIX_APPARATUS.find((tool) => tool.kind === 'mortar').template;
 let _rid = 0;
 const rid = () => `stations-${String(++_rid).padStart(6, '0')}`;
 
-/** Mac at the forge, Smithing at rank 10 and `steel` Steel Ingots in his Stores; `hold` checks him out to his home. */
-async function stood({ steel = 8, hold = false } = {}) {
+/**
+ * Mac at the forge, Smithing at rank 10 and `steel` Steel Ingots in his Stores; `hold` checks him out to his home, and
+ * `pack` the templates his pack holds.
+ */
+async function stood({ steel = 8, hold = false, pack = [] } = {}) {
   _resetVaultKey();
   const S = await standService({ VAULT_KEY: KEY, HOME_DOOR: 'measure', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   S.env.IDENTITY_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   const raw = S.env.DB._raw;
-  const mac = await S.seated('Mac', { save: freshSave({ name: 'Mac', level: 9 }) });
+  const items = pack.map((templateIndex) => ({ templateIndex, group: 'UselessItems2', name: `piece ${templateIndex}` }));
+  const mac = await S.seated('Mac', { save: freshSave({ name: 'Mac', level: 9, items }) });
   raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'smithing', xpForRank(10));
   const give = (n) =>
     raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
@@ -119,6 +126,28 @@ test('service stations: a forged voucher, another character\'s, a wrong fee and 
   assert.deepEqual([at.status, at.body.error], [403, 'voucher']);
   assert.equal(await refusalTrue(KEY, t.mac.character, W3, at.body.rs), true);
   assert.equal(t.held(), 8);
+});
+
+test('service stations: a voucher the home signed at no fee, for a station of the character\'s own, makes one work (mutants: own station refused)', async () => {
+  const t = await stood({ hold: true });
+  const free = await t.voucher(W1, 'forge', OWN_STATION_FEE);
+  const a = rid();
+  const made = await t.temper({ rid: a, v: free });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.deepEqual([t.held(), t.row(W1)], [8 - 2, { rid: a, made: 1 }]);
+  assert.equal((await t.temper({ rid: rid(), v: free })).body.error, 'voucher-used', 'one work, as any voucher');
+});
+
+test("service stations: a held character's mix away from a station uses the pack's apparatus and needs no voucher (mutants: an away mix told reload)", async () => {
+  const t = await stood({ hold: true, pack: [MORTAR_TEMPLATE] });
+  for (const [m, n] of [['p1:16', 5], ['p1:13', 5]])
+    t.raw.prepare("INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)").run(t.mac.id, t.mac.character, m, n);
+  const mix = (/** @type {object} */ body) => t.S.call('/v1/prof/mix', { character: t.mac.character, keys: ['p1:16', 'p1:13'], tries: 1, rid: rid(), ...body }, t.mac.secret);
+  const away = await mix({ away: true });
+  assert.equal(away.status, 200, JSON.stringify(away.body));
+  assert.equal(away.body.tries, 1);
+  const atStation = await mix({});
+  assert.deepEqual([atStation.status, atStation.body.error], [409, 'reload'], 'at a station the fee is still asked');
 });
 
 test("service stations: a held character's work with no voucher, or a bare `free`, is told reload (old page, new service; mutants: free on the page's word)", async () => {

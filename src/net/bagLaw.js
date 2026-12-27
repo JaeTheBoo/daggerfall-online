@@ -140,6 +140,26 @@ export const WRIT_ORIGINS = Object.freeze(['own', 'bought']);
  *  writs and a seat want. A work's product takes the first origin it used, so it is as walled as its goods. */
 export const STATION_ORIGINS = Object.freeze([LOOSE_ORIGIN, 'gold', 'bought', 'own']);
 
+/** The longest id a put-in's stamp may have in a save. */
+const STAMP_ID_MAX = 64;
+/**
+ * The put-ins a save marks as taken out of the pack and not answered yet, `{ id: { material, qty, order? } }`
+ * (systems/materialsBag.js takeCarried): each entry within a put-in's own bounds, and any other left out.
+ * @param {unknown} raw @returns {Record<string, { material: string, qty: number, order?: string }>}
+ */
+export function bagTakesSaved(raw) {
+  /** @type {Record<string, { material: string, qty: number, order?: string }>} */
+  const stamps = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return stamps;
+  for (const [id, stamp] of Object.entries(raw)) {
+    const { material, qty, order } = stamp ?? {};
+    if (id.length > STAMP_ID_MAX || typeof material !== 'string') continue;
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > DEPOSIT_MAX) continue;
+    stamps[id] = { material, qty, ...(depositOrderOk(order) ? { order } : {}) };
+  }
+  return stamps;
+}
+
 /** A held count the client says: a whole number from 0 to CARRIED_MAX x 10 (a pack may hold looted pieces of the same
  *  template beside the carried ones - DFU's own Red Rose and a gathered one are one item) - or null. */
 export const heldOk = (n) => Number.isSafeInteger(n) && n >= 0 && n <= CARRIED_MAX * 10;

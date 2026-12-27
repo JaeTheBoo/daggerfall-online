@@ -6,6 +6,7 @@
 import { discoveryKeyOf } from '../systems/discovery.js'; // AUDIT TESA II P6: a Bay pixel id's mask, else the whole id
 import { worldLaneOf, worldLanePixel, ABYSS_WORLD_LANE } from '../world/worldWide/worldLanes.js';
 import { keptMaps } from '../net/staffPlaces.js'; // the game's maps as the world host composed them
+import { pageTablesAt } from '../net/regionalBook.js';
 
 /** A dungeon's map id as the professions key it: the Bay's ids as DFU masks them, every other its whole id.
  *  @param {number} mapId */
@@ -39,3 +40,18 @@ export function dungeonIdentity(loc, groundAt = keptGround) {
     region: g ? g.region : (loc.regionIndex ?? null),
   };
 }
+
+/**
+ * Where a dungeon's loot lies (systems/loot/foeParts.js LootWhere): its identity's climate and region, the same on a
+ * page and on the game server, or null for a location with no map id.
+ * @param {any} loc @param {(x: number, y: number) => ({ climate: number, region: number } | null)} [groundAt]
+ */
+export function dungeonWhere(loc, groundAt = keptGround) {
+  if (!Number.isSafeInteger(loc?.mapTableData?.mapId)) return null;
+  const { climate, region } = dungeonIdentity(loc, groundAt);
+  return { climate, region };
+}
+
+/** The ground a page's room loot lies on and the tables its herbs draw by, as the game server names them: the
+ *  dungeon's and the page's own book's (scenes/roomBaseRoll.js LootPlace). @param {any} loc */
+export const pageLootGround = (loc) => ({ ground: dungeonWhere(loc), tablesAt: pageTablesAt });

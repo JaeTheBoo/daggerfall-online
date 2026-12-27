@@ -1050,8 +1050,8 @@
   {
     "name": "D-world-cardonline-unwired",
     "file": "src/scenes/world.js",
-    "old": "    cardOnline: { ok: () => !!online?.holdemOk,",
-    "new": "    cardOnline: null && { ok: () => !!online?.holdemOk,",
+    "old": "    cardOnline: { ok: () => !!online?.holdemOk && relayKeepsTables(online.room),",
+    "new": "    cardOnline: null && { ok: () => !!online?.holdemOk && relayKeepsTables(online.room),",
     "tests": [
       "test/world/card/auditcards2_cloth.test.js",
       "test/systems/auditcards2_host.test.js",

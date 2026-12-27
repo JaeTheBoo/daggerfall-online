@@ -5,13 +5,16 @@
 // the one source of "limited" the host registers (scenes/pvpRulesHost.js) and the one fall it spares. A departure: DFU
 // has no PvP.
 import { t } from '../textManager.js';
+import { POTION_EFFECT_KINDS, settlePotionEnds } from '../spell/potionEffects.js';
 
 /** The caps: an unbuffed best - Speed 100 and Running 100 run ((100 + 150) / 39.5 x (1.35 + 100 / 200), player/motor.js
  *  runSpeed), and Jumping 100 with Athleticism (1 + 0.5 + 0.1, systems/skills.js jumpSpeedMultiplier), no Jump spell. */
 export const PVP_LIMITS = Object.freeze({ mps: 11.71, jump: 1.6 });
 
-/** The live effects the flag ends as it goes up: the PvE buffs, a worn item's too. A curse's and a foe's harm stay. */
+/** The live effects the flag ends as it goes up: the PvE buffs, a worn item's too, and a potion's own buffs
+ *  (potionEffects.js POTION_EFFECT_KINDS). A curse's and a foe's harm stay. */
 export const PVP_DISPEL_KINDS = Object.freeze([
+  ...POTION_EFFECT_KINDS,
   'fortifyAttribute',
   'shield',
   'elementalResistance',
@@ -110,7 +113,8 @@ const dispelled = (a, edge) =>
     ? DISPEL.has(a.kind)
     : a.kind === 'levitate' ||
       (edge ? DISPEL.has(a.kind) : SELF_KINDS.has(a.kind) && (a.bundleSelfCast || a.bundleAlly)));
-/** End the PvE buffs on `entity` (`edge`: the flag just went up); answers how many entries went. */
+/** End the PvE buffs on `entity` (`edge`: the flag just went up); answers how many entries went. A potion's Fortify of a
+ *  vital takes back what it gave as it goes, as any end of it does (potionEffects.js settlePotionEnds). */
 export function stripPvpBuffs(entity, edge) {
   const list = entity?.activeEffects;
   if (!Array.isArray(list) || !list.length) return 0;
@@ -121,7 +125,11 @@ export function stripPvpBuffs(entity, edge) {
     _spare = true;
   } // the fall it ends is spared too
   if (list.some((a) => a?.heldItem && !kept.includes(a))) _heldTaken = true;
-  if (n) entity.activeEffects = kept;
+  if (n) {
+    const ended = list.filter((a) => !kept.includes(a));
+    entity.activeEffects = kept;
+    settlePotionEnds(entity, ended);
+  }
   return n;
 }
 /** Did the flag take a worn item's buff since the last ask? The host recasts the worn set once the flag drops. */

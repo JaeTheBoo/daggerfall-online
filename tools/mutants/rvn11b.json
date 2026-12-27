@@ -155,26 +155,17 @@
   {
     "name": "RVN11b-no-deed",
     "file": "src/systems/revenant/revenant.js",
-    "old": "  deed(r, 'deserted', now);\n  trimLiving(r);",
-    "new": "  trimLiving(r);",
-    "tests": [
-      "test/systems/rvn11b_desert.test.js"
-    ]
-  },
-  {
-    "name": "RVN11b-no-trim",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "  trimLiving(r);   // a living one again: the cap holds\n",
+    "old": "  deed(r, 'deserted', now);\n",
     "new": "",
     "tests": [
       "test/systems/rvn11b_desert.test.js"
     ]
   },
   {
-    "name": "RVN11b-trim-itself",
+    "name": "RVN11b-forgets-one",
     "file": "src/systems/revenant/revenant.js",
-    "old": "    const drop = living.filter((x) => x !== keep && !x.out",
-    "new": "    const drop = living.filter((x) => !x.out",
+    "old": "  deed(r, 'deserted', now);\n",
+    "new": "  deed(r, 'deserted', now);\n  if (huntingRevenants().length > REVENANT_MAX) bury(huntingRevenants().find((x) => x !== r));\n",
     "tests": [
       "test/systems/rvn11b_desert.test.js"
     ]

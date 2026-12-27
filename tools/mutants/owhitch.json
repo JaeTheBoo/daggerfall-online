@@ -37,7 +37,7 @@
   },
   {
     "name": "OW-HITCH-reuse-not-zeroed",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "  if (again) { reuse.inst.fill(0); reuse.inst2.fill(0); reuse.rootY.fill(0); reuse.ground.fill(0); reuse.slope.fill(0); }\n",
     "new": "",
     "tests": [
@@ -199,7 +199,7 @@
   },
   {
     "name": "OW-HITCH-clump-unsmoothed",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "    let fx = vx - ix, fz = vz - iz;\n    fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);",
     "new": "    let fx = vx - ix, fz = vz - iz;",
     "tests": [
@@ -208,7 +208,7 @@
   },
   {
     "name": "OW-HITCH-clump-corner-swapped",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "      let px = (ix + (k & 1)) * 123.34, pz = (iz + (k >> 1)) * 456.21;",
     "new": "      let px = (ix + (k >> 1)) * 123.34, pz = (iz + (k & 1)) * 456.21;",
     "tests": [
@@ -217,7 +217,7 @@
   },
   {
     "name": "OW-HITCH-xorshift-word-not-loaded",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "  _xs[0] = st.s;\n",
     "new": "",
     "tests": [

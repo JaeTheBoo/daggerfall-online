@@ -23,9 +23,11 @@ import { madeDungeonOf } from '../../game-server/src/madeDungeons.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { keepRoom } from '../../game-server/src/roomKeep.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
+import { stoodAsPage } from './pageLayout.mjs';
 import { drownFoes, drownedSpawn, abyssFires, standsAs } from '../../game-server/src/abyssFoes.js';
 import { asOnlinePage } from '../../game-server/src/lootRolls.js';
 import { rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
+import { pageLootGround } from '../../src/scenes/dungeonIdentity.js';
 import { ohLootUpgrades } from '../../src/scenes/ohLootHost.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -53,7 +55,7 @@ function laidPool(level, playerLevel) {
     level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel, originX: b.originX, originZ: b.originZ })),
     { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel, alternate: false });
   standElite(recs, level.location, level.collider);
-  return recs.filter((e) => standsAs(e.mobileType)).map((e) => ({ mobileType: e.mobileType, entity: { health: 1 }, dead: false, src: e }));
+  return stoodAsPage(recs, level.location, playerLevel).filter((e) => standsAs(e.mobileType)).map((e) => ({ mobileType: e.mobileType, entity: { health: 1 }, dead: false, src: e }));
 }
 
 /** The page's own pass over its pool at pit `[x, y]` (oceanHolesAbyss.js onDungeonSet), through dungeonContext.js's views. */
@@ -285,7 +287,9 @@ test('abyss: a container\'s base takes the abyss\'s upgrade, the very list its p
     const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
     return { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
   };
-  const roll = (box) => asOnlinePage(() => rollContainerBase(loot.place, holderOf(box), box.base.name, box.base.terms));
+  // and the ground and the tables a page hands its own (roomLootHost.js)
+  const pagePlace = { ...loot.place, ...pageLootGround(foes.level.location) };
+  const roll = (box) => asOnlinePage(() => rollContainerBase(pagePlace, holderOf(box), box.base.name, box.base.terms));
   let bodies = 0, piles = 0, upgraded = 0;
   for (const box of loot.boxes.values()) {
     const base = loot._base(box);
@@ -308,7 +312,8 @@ test('abyss: a container\'s base takes the abyss\'s upgrade, the very list its p
   const dry = new RoomFoes({ level: dungeonLevel(files, roomKeyFor({ mode: 'dungeon', mapId: clone.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(clone, { online: true })) })) });
   await dry.stand(playerLevel);
   const box = [...dry.loot.boxes.values()].find((b) => b.holder.pile);
-  assert.equal(dry.loot._base(box).h, asOnlinePage(() => rollContainerBase(dry.loot.place, { pile: box.holder.pile }, box.base.name, box.base.terms)).h, 'a dry room\'s pile is plain');
+  const dryPage = { ...dry.loot.place, ...pageLootGround(dry.level.location) };
+  assert.equal(dry.loot._base(box).h, asOnlinePage(() => rollContainerBase(dryPage, { pile: box.holder.pile }, box.base.name, box.base.terms)).h, 'a dry room\'s pile is plain');
 });
 
 test('abyss: the fires go out with any hearth\'s flame, a layout brazier\'s or a placed fire\'s, and stay where there is none', { skip: !files, timeout: 300_000 }, async () => {

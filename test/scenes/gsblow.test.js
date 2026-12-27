@@ -16,7 +16,7 @@ import { numberFor } from '../../src/ui/hitNumbers.js';
 import { registerPresenter } from '../../src/systems/notify.js';
 import { midScreenText } from '../../src/ui/midScreenText.js';
 import { GS_BLOW_REFUSED_TEXT } from '../../src/systems/gsWords.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { challengeTier } from '../../src/systems/skillSoftcap.js';
 import { playerEntity } from './ledPoolRig.mjs';
@@ -138,14 +138,14 @@ test('gs blow: the critical strike and the backstab a verdict names show on the 
   assert.equal(judged(3, { d: 5 }, 200), true);
   assert.deepEqual(shown, [
     { kind: 'crit', text: '6', tag: null },
-    { kind: 'crit', text: '18', tag: 'Backstab' },
+    { kind: 'backstab', text: '18', tag: 'Backstab' },
     { kind: 'hit', text: '5', tag: null },
   ], 'gold for a critical strike, gold and tagged for a backstab, white for a plain hit');
   assert.deepEqual(lines, [successfulBackstabText()], 'the backstab alone is said');
   const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
   sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
   assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, cr: true, bs: true }, foes, 310), true);
-  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'crit', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
+  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'backstab', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
 });
 
 test('gs blow: what a verdict\'s strike spells took shows on the hit numbers before the blow\'s own, for a hit, a miss and a shaft', (t) => {
@@ -239,10 +239,10 @@ test('gs blow: a swing from behind at a served foe counts Backstabbing as the pa
   };
   const player = playerEntity();
   const foes = [foeAt(1), foeAt(2)];
-  const fromBehind = (foe) => backstabChanceOf(player, true, foe);
+  const fromBehind = (foe) => backstabSkillOf(player, true, foe);
   pw.resolveHit(foes, player, () => ({ dist: 1, inView: true, losClear: true }), never, fromBehind, never, never, { served: () => true });
   assert.equal(player.skillUses[SKILLS.Backstabbing], 2);
-  const fromFront = (foe) => backstabChanceOf(player, false, foe);
+  const fromFront = (foe) => backstabSkillOf(player, false, foe);
   pw.resolveHit(foes, player, () => ({ dist: 1, inView: true, losClear: true }), never, fromFront, never, never, { served: () => true });
   assert.equal(player.skillUses[SKILLS.Backstabbing], 2, 'a foe that faces me counts none');
 });
@@ -256,7 +256,7 @@ test('gs blow: while the home holds every skill slot, a served swing from behind
   setPracticeHome(true);
   holdAllSkills(true);
   try {
-    pw.resolveHit([foeAt(1)], player, () => ({ dist: 1, inView: true, losClear: true }), never, (foe) => backstabChanceOf(player, true, foe), never, never, { served: () => true });
+    pw.resolveHit([foeAt(1)], player, () => ({ dist: 1, inView: true, losClear: true }), never, (foe) => backstabSkillOf(player, true, foe), never, never, { served: () => true });
     assert.equal(player.skillUses[SKILLS.Backstabbing], 0, 'the home saves the server\'s count, so the page counts none');
   } finally {
     holdAllSkills(false);
@@ -273,7 +273,8 @@ test('gs blow, the foes host: a melee blow goes up through the swings\' door and
   const host = createGsFoesHost(() => session, modes, { send: (f) => sent.push(f) > 0, log: () => {} });
   host.route(session);
   host.welcome(true);
-  swing(weaponOver(foes), foes, GS_FOE_OWNER, s, 0);
+  // the host reads the real clock, and a swing it dates to the start is dropped once the run is five seconds old
+  swing(weaponOver(foes), foes, GS_FOE_OWNER, s, performance.now());
   assert.equal(session.sendHit({ i: 0, dmg: 0, kind: 'melee' }), true);
   assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', w: W, q: 1 }]);
   assert.equal(host.blow({ t: 'blow', i: 0, d: -1, q: 1 }), false, 'a malformed frame');

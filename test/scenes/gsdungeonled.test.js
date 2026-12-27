@@ -12,7 +12,7 @@ import { servedSwings, _resetServedSwings } from '../../src/scenes/gsBlowHost.js
 import { gsRollsFoe, gsLandsShaft } from '../../src/scenes/foeShaft.js';
 import { serverHoldsFoesIn, setStoodRoom, ledHeld } from '../../src/systems/ledDoor.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { GS_FOE_OWNER, GS_TOLD_WHY, readGsStand } from '../../src/net/gsWire.js';
+import { GS_FOE_OWNER, GS_TOLD_WHY, readGsAllyBlow, readGsStand } from '../../src/net/gsWire.js';
 import { toldPower } from '../../src/scenes/gsToldHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -346,6 +346,65 @@ test('gs dungeon led: a dungeon’s own ally is held, and its blow at a foe is t
   assert.deepEqual([D.led.maul(ally, layout), D.led.pool.serverFoe(layout)], [false, null]);
 });
 
+test('gs dungeon led: my companion’s bolt or touch at a layout foe, an encounter, a surplus foe or a held stand goes up as its `ally` cast, whichever companion it is, and the page lands none of it', (t) => {
+  const layout = foe({ _loose: undefined });
+  const enc = foe({ _loose: undefined, _encId: 41 });
+  const sur = foe({ _loose: undefined, _surI: 900 });
+  const stand = foe({ _loose: true });
+  const companion = (over = {}) => ({ entity: { level: 5 }, foe: foe({ _loose: true, companion: '1:Ann', mobileType: 27, ai: { feet: [6, 0, 9.004] }, ...over }) });
+  const hand = companion();
+  const sworn = companion({ companion: 'rv:hexer', revenantCompanion: 'hexer' });
+  const D = dungeon(t, [layout, enc, sur, stand, hand.foe, sworn.foe], { roomFoes: [layout, enc, sur] });
+  const LIGHTNING = { index: 31, rangeType: 2, effects: [] };
+  const SILENCE = { index: 23, rangeType: 1, effects: [] };
+  assert.equal(D.led.spell(hand, layout, LIGHTNING, 5), false, 'with no server the page lands it');
+  D.host.welcome(true, ROOM);
+  D.step();
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 });
+  D.led.step(FEET);
+  D.sent.length = 0;
+  assert.equal(hand.foe._ownSeq, undefined, 'a companion alone in the dungeon has no number yet');
+  for (const [caster, target, spell] of [
+    [hand, layout, LIGHTNING],
+    [hand, enc, SILENCE],
+    [hand, sur, LIGHTNING],
+    [hand, stand, SILENCE],
+    [sworn, layout, LIGHTNING],
+  ])
+    assert.equal(D.led.spell(caster, target, spell, 5), true);
+  const from = { m: 27, f: [6, 0, 9] };
+  assert.deepEqual(D.sent, [
+    { t: 'ally', i: 0, n: 2, ...from, sp: 31 },
+    { t: 'ally', i: 41, xs: 1, n: 2, ...from, sp: 23 },
+    { t: 'ally', i: 900, n: 2, ...from, sp: 31 },
+    { t: 'ally', i: 5, xs: 1, n: 2, ...from, sp: 23 },
+    { t: 'ally', i: 0, n: 3, ...from, rv: 'hexer', sp: 31 },
+  ]);
+  for (const frame of D.sent) assert.ok(readGsAllyBlow(frame), JSON.stringify(frame));
+  assert.deepEqual([D.hits, layout.entity.health, stand.entity.health], [[], 20, 20], 'no damage of the page’s own');
+  // the foes a companion does not cast at, and a caster that is none: the page's own as before
+  const quests = { entity: { level: 5 }, foe: stand };
+  assert.deepEqual([D.led.spell(quests, layout, LIGHTNING, 5), D.led.spell(null, layout, LIGHTNING, 5), D.led.spell(hand, foe(), LIGHTNING, 5)], [false, false, false]);
+  D.host.stop();
+  D.led.step(FEET);
+  assert.equal(D.led.spell(hand, layout, LIGHTNING, 5), false);
+  assert.equal(D.sent.filter((f) => f.t === 'ally').length, 5);
+});
+
+test('gs dungeon led: a blast of my companion’s asks the server of each foe it met, the layout’s too, through the one door the cast engine asks', async (t) => {
+  const { servedFoeCasts } = await import('../../src/systems/servedCasts.js');
+  const layout = foe({ _loose: undefined });
+  const enc = foe({ _loose: undefined, _encId: 41 });
+  const daedra = foe({ _loose: true, companion: '1:Bo', mobileType: 26 });
+  const D = dungeon(t, [layout, enc, daedra], { roomFoes: [layout, enc] });
+  D.host.welcome(true, ROOM);
+  D.step();
+  D.sent.length = 0;
+  const FIREBALL = { index: 14, rangeType: 4 };
+  assert.deepEqual([layout, enc].map((target) => servedFoeCasts().spell(daedra, target, FIREBALL)), [true, true]);
+  assert.deepEqual(D.sent.map((f) => [f.i, f.xs ?? 0, f.sp]), [[0, 0, 14], [41, 1, 14]]);
+});
+
 test('gs dungeon led by source: the dungeon wires each of its own doors to the module, and the shadow host gives both hosts a frame', () => {
   const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   const S = readFileSync(new URL('../../src/scenes/gsShadowHost.js', import.meta.url), 'utf8');
@@ -355,6 +414,8 @@ test('gs dungeon led by source: the dungeon wires each of its own doors to the m
     'if (!vsPlayer && (_dled?.maul(f, f.ai.target) || resolveFoeMeleeVsFoe(f))) return;',
     'if (m.shooterFoe && foeDeps && !_dled?.maul(m.shooterFoe, af, m)) {',
     '_dled.step(lastPlayerFeet);',
+    // a foe's bolt or touch that meets another foe asks the same door its blasts do, before the page lands it
+    'else if (!_dled?.spell(fCaster, af, m.spell, m.casterLevel ?? effectiveLevel(playerEntity))) applySpell(m.spell, m.casterLevel ?? effectiveLevel(playerEntity), af.entity, foeSinks(af, false), Math.random, fCaster);',
     '(gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {',
     'damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;',
     'damageFoe(toldFall(f), dmg, null, null, { fromPlayer: false });',

@@ -22,7 +22,7 @@ import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
 import { foeUnaware, playerAttackOptions } from '../../src/combat/playerWeapon.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { foeGroup } from '../../src/systems/loot/lootPowers.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
@@ -264,6 +264,11 @@ test('shots: a foe looses at the body it hunts; its shaft is rolled as the clien
   fly(foes, [seat, between]);
   assert.deepEqual(sent, [], 'a shaft that meets another body first stops there and pays nobody');
   assert.equal(rolled.length, 1, 'and rolls nothing');
+  // one that stands for a group of four strikes three tenths harder, the part of a point kept for the next
+  f.entity.groupSize = 4;
+  foes.shots.foeLoose(f, { seat }, 4000);
+  fly(foes, [seat]);
+  assert.equal(sent.at(-1).dmg, 7);
 });
 
 test('shots: stepped, a foe with a bow looses at its sprite\'s shaft frame and its shafts reach the seat it hunts as harm frames', { skip }, async (t) => {
@@ -563,11 +568,11 @@ test('shots: a Volley\'s disc must be in the eye\'s sight at its own height, so 
   assert.ok(foes.shots.loose(edge, volleyAt(1, [10, 0, 0]), 1000), 'one below, seen past the floor\'s edge');
 });
 
-test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, and lands as the client\'s stamp does, at a steady rhythm of each bow', { skip }, async (t) => {
+test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, and lands as the client\'s stamp does, at a steady rhythm of each bow quicker than its window less the slack', { skip }, async (t) => {
   pinnedRoll(t, 7);
   const foes = await roomFoes();
   let base = 1000;
-  for (const [template, gapMs] of [[SHORT_BOW, 500], [SHORT_BOW, 600], [LONG_BOW, 550], [LONG_BOW, 600]]) {
+  for (const [template, gapMs] of [[SHORT_BOW, 450], [SHORT_BOW, 480], [LONG_BOW, 550], [LONG_BOW, 600]]) {
     base += 100_000;
     const [f] = standing(foes, [[0, 0, -6]]);
     const bow = createWeapon(template, 0, () => 0.5);
@@ -586,6 +591,30 @@ test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, an
     assert.deepEqual(served, client, `bow ${template} every ${gapMs} ms: the client's stacks and damage`);
     assert.deepEqual(client.map(([fast]) => fast), [0, 1, 2, 3, 4, 4], 'the chain stacks to its most');
   }
+});
+
+test('shots: BOW-FAST allows the seat\'s slack - a paced shot the network brings early or late stays whole, a quick rhythm is forgiven one shot, and how early a whole shot came is owed', { skip }, async (t) => {
+  pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  let base = 1000;
+  /** The stacks the server gives a seat's Short Bow shots heard after each of `gaps` ms. */
+  const stacksAfter = (gaps, name) => {
+    base += 100_000;
+    standing(foes, [[0, 0, -6]]);
+    const seat = recordSeat([0, 0, 0], [createWeapon(SHORT_BOW, 0, () => 0.5)], name);
+    let nowMs = base;
+    return gaps.map((gapMs, k) => {
+      nowMs += gapMs;
+      const flight = foes.shots.loose(seat, shotAt(k + 1, seat, [0, 0.9, -6], [SHORT_BOW, 0]), nowMs);
+      fly(foes, [seat]);
+      return flight.data.fast;
+    });
+  };
+  const windowMs = bowKindOf(createWeapon(SHORT_BOW, 0, () => 0.5)).within * 1000;
+  assert.ok(SHOT_CLOCK_SLACK_MS >= 200, 'the slack covers the network\'s and the tick\'s');
+  assert.deepEqual(stacksAfter([0, windowMs - 200, windowMs + 150, windowMs - 100, windowMs], 'seatPaced'), [0, 0, 0, 0, 0], 'paced, each shot up to the slack early or late');
+  assert.deepEqual(stacksAfter([0, 500, 500, 500, 500, 500], 'seatQuick'), [0, 0, 1, 2, 3, 4], 'every half second: the first quick shot forgiven, then the chain');
+  assert.deepEqual(stacksAfter([0, windowMs - 250, 450, windowMs - 100], 'seatOwed'), [0, 0, 1, 2], 'a quarter second owed through a quick shot');
 });
 
 test('shots: a technique\'s and a gun\'s shot carry no stacks or pull and leave the bow\'s chain and its clock as they stood', { skip }, async (t) => {
@@ -729,7 +758,7 @@ test('shots: a seat\'s martial path weighs its blows on the server as on its own
       foes.rolls = seeded(seed);
       const served = foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0 }, nowMs);
       // the page's resolveHit: a backstab where the foe's back is to the seat, and a foe that has not noticed it
-      const back = backstabChanceOf(viewOf(seat), isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos), f);
+      const back = backstabSkillOf(viewOf(seat), isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos), f);
       const opts = playerAttackOptions(weaponOf(seat.sheet), undefined, back, seeded(seed));
       return [served, calculateAttackDamage(viewOf(seat), f.entity, { ...opts, unaware: foeUnaware(f) })];
     });

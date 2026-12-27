@@ -31,12 +31,12 @@ test('SPAWN-PLATE a found spawned dungeon within the Overworld\'s grid stands on
     tvPlaceSummary: summaryOf, tvPlaceRect: () => ({ cx: 0, cz: 0 }),
   });
   assert.deepEqual(travelViewPlaces().map((p) => p.summary.name), ['Leyawiin'], 'the town keeps its plate, the spawn wears none of the places\'');
-  const dungeons = nearDungeons({ at, dungeons: [], locAt: () => null, isFound: () => true, spawns: [{ x: at.x, y: at.y, loc: spawn }], spawnKnown: () => true, spawnFound: () => true, grid: 1 });
+  const dungeons = nearDungeons({ at, dungeons: [], locAt: () => null, isFound: () => true, spawns: [{ x: at.x, y: at.y, loc: spawn }], spawnFound: () => true, grid: 1 });
   assert.deepEqual(dungeons.map((g) => [g.key, g.loc.name]), [[`spawn:${spawn.mapTableData.mapId}`, 'The Hold of Gaerfeld (3286,546)']], 'its one plate: the dungeons\'');
   // AUDIT FB1030 Z1: every found spawn inside the grid keeps its one plate - past the twelve the cap kept, it had none
   const many = [];
   for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) many.push({ x: at.x + dx, y: at.y + dz, loc: { name: `S${dx},${dz}`, mapTableData: { mapId: 5000 + (dx + 3) * 7 + dz + 3 } } });
-  const plated = nearDungeons({ at, dungeons: [], locAt: () => null, isFound: () => true, spawns: many, spawnKnown: () => true, spawnFound: () => true, grid: 3 });
+  const plated = nearDungeons({ at, dungeons: [], locAt: () => null, isFound: () => true, spawns: many, spawnFound: () => true, grid: 3 });
   assert.equal(plated.length, 49, 'all 49 found spawns of a 7 x 7 grid plated');
   // the Bay's: a spawn on a Bay pixel is no place's plate either
   const bay = { x: 200, y: 300 }, bs = synthesizeDungeonLocation(template, { salt: WORLD_SALT, px: bay.x, py: bay.y });

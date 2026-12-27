@@ -427,7 +427,7 @@
   {
     "name": "AUDIT2-BAG1-H2-a-first-ask-unsaved-kept",
     "file": "src/net/profBook.js",
-    "old": "          if (!saved) {\n            const k0 = keptOf(key);",
+    "old": "          if (!(await flushed())) {\n            const k0 = keptOf(key);",
     "new": "          if (false) {\n            const k0 = keptOf(key);",
     "tests": [
       "test/systems/bag1_client.test.js"

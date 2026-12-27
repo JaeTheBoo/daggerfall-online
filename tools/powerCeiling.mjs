@@ -114,7 +114,8 @@ function lootPowers() {
 /** A weapon record a free hand can go with (any one of its templates held in one hand). */
 const oneHanded = (w) => !w.templates || w.templates.some((t) => WEAPON_HANDS[t] !== 'Both');
 
-/** THE LOOT'S TOP onto one blow: the best weapon power, every worn blow power and the best slayer line, at the moment
+/** THE LOOT'S TOP onto one blow: the best weapon power, every worn blow power and the best slayer line against a
+ *  humanoid (a line that pays double against a rarer foe raises no ceiling: such a blow is cut at this top), at the moment
  *  that pays most - a foe's first blow (First Blood) or a foe already struck (the Undertow's stacks, Broadside's mark). */
 export function lootBlowTop() {
   const { weapons, worn } = lootPowers();
@@ -235,7 +236,7 @@ export const SET_TIER_OTHER = Object.freeze([
 ]);
 export const POWER_OTHER = Object.freeze([
   'chain',
-  'unyielding',
+  'mending',
   'dawnward',
   'fortune',
   'tribute',
@@ -315,7 +316,6 @@ export const FIELD_ROLES = Object.freeze({
   max: 'stacks',
   charges: 'cadence',
   every: 'cadence',
-  most: 'hitCap',
   metres: 'reach',
   mult: 'find',
   gold: 'gold',
@@ -347,9 +347,11 @@ export const FIELD_ROLES = Object.freeze({
   'azura-prophecy.magic': 'flat',
   'meridia-preservation.fire': 'flat',
   'meridia-preservation.health': 'maxHealth',
+  'mending.hit': 'hitTrigger',
 });
-/** Roles where the smaller number is the stronger one (a shorter recovery, a trigger on fewer hits, a lower cap). */
-export const LOWER_IS_STRONGER = Object.freeze(['recover', 'above', 'cadence', 'hitCap']);
+/** Roles where the smaller number is the stronger one (a shorter recovery, a trigger on fewer hits, a trigger on a
+ *  lighter hit). */
+export const LOWER_IS_STRONGER = Object.freeze(['recover', 'above', 'cadence', 'hitTrigger']);
 /** Every number of every power and every set tier at Ascendant: `{ where, field, value, role }`. */
 export function powerNumbers() {
   const out = [];

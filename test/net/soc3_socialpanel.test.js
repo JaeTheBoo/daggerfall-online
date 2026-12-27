@@ -120,7 +120,7 @@ test('SOC3: the Social button stands in BOTH chat states with one badge law, is 
   assert.deepEqual(both.map((b) => b.textContent), ['Social', 'Social']);
   assert.equal(find(root, 'dfchat-social-out').length, 1);
   assert.equal(one(one(root, 'dfchat-box'), 'dfchat-social-tab')?.parent?.className, 'dfchat-tabs', 'the open state\'s sits IN the tab bar');
-  assert.equal(find(root, 'dfchat-tab').length, log.tabs.length, 'and it is not a tab: every tab button is a row of the log');   // CHAT-CHAN: four rows now
+  assert.deepEqual(find(root, 'dfchat-tab').map((b) => b.dataset.view), ['global'], 'and it is not a tab: every tab button is one of the player\'s tabs');
   // AUDIT SOC C21: NO aria-label on the button. One overrode the whole of its content, so the badge - the only part
   // that ever changes - was never read out. The words are a title for the mouse, and the badge labels ITSELF.
   assert.equal(both[0].attrs['aria-label'], undefined, 'no label that swallows the badge');

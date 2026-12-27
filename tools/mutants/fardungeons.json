@@ -1,0 +1,852 @@
+[
+  {
+    "name": "FD-every-place-a-city",
+    "file": "src/world/cityDistance.js",
+    "old": "      if (row.locationType !== LOCATION_TYPES.TownCity) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-a-packs-row-counts",
+    "file": "src/world/cityDistance.js",
+    "old": "rows.slice(0, gameMaps.baseLocationCount(region))",
+    "new": "rows",
+    "tests": [
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-old-maps-kept",
+    "file": "src/world/cityDistance.js",
+    "old": "  gameMaps = maps;\n  bayCities = null;\n",
+    "new": "  gameMaps = maps;\n",
+    "tests": [
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-past-measured-before-the-continent",
+    "file": "src/world/cityDistance.js",
+    "old": "  if (!own.length) return null;\n",
+    "new": "  if (!own.length && inBay(x, y)) return null;\n",
+    "tests": [
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-no-bay-city-past-the-edge",
+    "file": "src/world/cityDistance.js",
+    "old": "inBay(x, y) ? own : [...own, ...citiesOfTheBay()]",
+    "new": "own",
+    "tests": [
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-every-place-past-the-bay-a-city",
+    "file": "src/world/cityDistance.js",
+    "old": "    .filter((/** @type {any} */ place) => place.kind === 'city-state')\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js",
+      "test/server/gameserver_fardungeon.test.js",
+      "test/world/citydistance.test.js"
+    ]
+  },
+  {
+    "name": "FD-one-distance-for-both-grounds",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "inBay(x, y) ? FAR_GRADE_PIXELS.bay : FAR_GRADE_PIXELS.pastTheBay",
+    "new": "FAR_GRADE_PIXELS.bay",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-past-its-start",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "distance >= start",
+    "new": "distance > start",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-main-quest-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "  isMainStoryDungeon(location.mapTableData.mapId) ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-made-place-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "  !location.mapTableData.mapId ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-abyss-dungeon-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "  location.superTier === true ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-tier-hall-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "  location.wildRing > 0 ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-castle-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": "location.wildHall || location.capital || ",
+    "new": "location.wildHall || ",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-ocean-hole-graded",
+    "file": "src/systems/dungeon/farDungeon.js",
+    "old": " || location.oceanHole);",
+    "new": ");",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-ocean-hole-unmarked",
+    "file": "src/world/oceanHoles.js",
+    "old": "    oceanHole: true, // still on its template's place on the map, which says nothing of the abyss\n",
+    "new": "",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-from-the-first-level",
+    "file": "src/characters/farFoes.js",
+    "old": "level - FAR_FOES_FROM_LEVEL + 1) /",
+    "new": "level) /",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-never-whole",
+    "file": "src/characters/farFoes.js",
+    "old": "Math.max(0, Math.min(1, (level",
+    "new": "Math.max(0, Math.min(0.9, (level",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-champions-whole-at-once",
+    "file": "src/characters/farFoes.js",
+    "old": "(whole.championPerMille - near.championPerMille) * share)",
+    "new": "(whole.championPerMille - near.championPerMille))",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-elites-whole-at-once",
+    "file": "src/characters/farFoes.js",
+    "old": "Math.floor(whole.elites * share)",
+    "new": "whole.elites",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-no-high-end",
+    "file": "src/characters/farFoes.js",
+    "old": "chance < terms.high ? RANK.high : ",
+    "new": "",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-a-high-foe-made-weaker",
+    "file": "src/characters/farFoes.js",
+    "old": "rank > foeRankOf(type); rank--",
+    "new": "rank > RANK.common; rank--",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-no-fall-to-the-next-rank",
+    "file": "src/characters/farFoes.js",
+    "old": "rank > foeRankOf(type); rank--",
+    "new": "rank > foeRankOf(type) && rank === drawn; rank--",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-one-kind-over-and-over",
+    "file": "src/characters/farFoes.js",
+    "old": "poolOf(type, rank).filter((id) => !standing.has(id))",
+    "new": "poolOf(type, rank)",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-own-family-alone",
+    "file": "src/characters/farFoes.js",
+    "old": ", ...ofTheType.filter((id) => rollable.has(id))]",
+    "new": "]",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-type-list-alone",
+    "file": "src/characters/farFoes.js",
+    "old": "new Set([...foeKin(type, ANY_LEVEL, { underground: true, inWater: true }), ...ofTheType",
+    "new": "new Set([...ofTheType",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-a-swimmer-walks",
+    "file": "src/characters/farFoes.js",
+    "old": "WATER_SPECIES.has(/** @type {any} */ (type)) ? [] : (FAR_FOES[dungeonType] ?? [])",
+    "new": "FAR_FOES[dungeonType] ?? []",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-any-rank-in-the-pool",
+    "file": "src/characters/farFoes.js",
+    "old": " && foeRankOf(id) === rank)",
+    "new": " && foeRankOf(id) >= rank)",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-placed-foe-turned",
+    "file": "src/characters/farFoes.js",
+    "old": "!mayChange(record) || ",
+    "new": "",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-passive-foe-turned",
+    "file": "src/characters/farFoes.js",
+    "old": " || record.reaction === 'passive') return;",
+    "new": ") return;",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-one-die-for-all",
+    "file": "src/characters/farFoes.js",
+    "old": "seededRolls(`far:${seed}:${index}`)",
+    "new": "seededRolls(`far:${seed}`)",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-every-dungeon-alike",
+    "file": "src/characters/farFoes.js",
+    "old": "seededRolls(`far:${seed}:${index}`)",
+    "new": "seededRolls(`far:${index}`)",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-the-markers-gender",
+    "file": "src/characters/farFoes.js",
+    "old": "{ ...record, mobileType, gender: 'unspecified' }",
+    "new": "{ ...record, mobileType }",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-no-look-at-the-room",
+    "file": "src/characters/farFoes.js",
+    "old": "out.filter((other, place) => place !== index && standsBy(other, record))",
+    "new": "out.filter(() => false)",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-wave-lead-not-counted",
+    "file": "src/characters/farFoes.js",
+    "old": "const standing = new Set([lead]);",
+    "new": "const standing = new Set();",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-wave-kind-not-counted",
+    "file": "src/characters/farFoes.js",
+    "old": "        standing.add(type);\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-an-empty-roll-turned",
+    "file": "src/characters/farFoes.js",
+    "old": "type >= 0 ? farFoeTurner(dungeonNow()) : null",
+    "new": "farFoeTurner(dungeonNow())",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-champions-as-anywhere",
+    "file": "src/systems/champions.js",
+    "old": "if (h % 1000 < perMille) {",
+    "new": "if (h % 1000 < CHAMPION_PER_MILLE) {",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-no-elite-past-its-own",
+    "file": "src/systems/eliteFoes.js",
+    "old": "const want = own + extra;",
+    "new": "const want = own;",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-server-stands-no-far-foe",
+    "file": "game-server/src/foes.js",
+    "old": "allows: hallAllows(this.level), terms: far,",
+    "new": "allows: hallAllows(this.level), terms: farTermsOf(0, playerLevel),",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-server-marks-as-anywhere",
+    "file": "game-server/src/foes.js",
+    "old": "this.loot.mark(list, far);",
+    "new": "this.loot.mark(list);",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-server-champions-as-anywhere",
+    "file": "game-server/src/loot.js",
+    "old": "markDungeonChampions(marked, id, far?.championPerMille);",
+    "new": "markDungeonChampions(marked, id);",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-server-elites-as-anywhere",
+    "file": "game-server/src/loot.js",
+    "old": "classLevel: Infinity, extra: far?.elites });",
+    "new": "classLevel: Infinity });",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-rest-foe-as-anywhere",
+    "file": "game-server/src/restEncounters.js",
+    "old": "const t = turn ? turn(rolled, this.room.rolls) : rolled;",
+    "new": "const t = rolled;",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-rest-foe-at-the-rooms-level",
+    "file": "game-server/src/restEncounters.js",
+    "old": "farTermsOf(this.room.farGrade, level)",
+    "new": "farTermsOf(this.room.farGrade, this.room.playerLevel)",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-log-says-no-grade",
+    "file": "game-server/src/balanceLog.js",
+    "old": "far: room.farGrade ?? 0, level: room.playerLevel ?? null, group: room.group",
+    "new": "far: 0, level: room.playerLevel ?? null, group: room.group",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "FD-page-graded-offline",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "const _farGrade = _eliteOnline ? dungeonFarGrade(dfLocation) : 0;",
+    "new": "const _farGrade = dungeonFarGrade(dfLocation);",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-waves-graded-offline",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": "const farGrade = () => (online() ? dungeonFarGrade(location) : 0);",
+    "new": "const farGrade = () => dungeonFarGrade(location);",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FD-sign-says-no-distance",
+    "file": "src/world/dungeon/dungeonLabel.js",
+    "old": "far: DUNGEON_FAR_TEXT[skulls]",
+    "new": "far: null",
+    "tests": [
+      "test/systems/fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FD-phrase-drops-the-distance",
+    "file": "src/systems/dungeon/dungeonTier.js",
+    "old": "[label.text, label.size, label.far]",
+    "new": "[label.text, label.size]",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "FD-plaque-drops-the-distance",
+    "file": "src/systems/worldTooltips.js",
+    "old": "    if (far) subs.push(far);\n",
+    "new": "",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "FL-loot-at-any-level",
+    "file": "src/systems/loot/farLoot.js",
+    "old": "1 + (whole - 1) * farShareAt(level)",
+    "new": "whole",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-every-grade-pays-alike",
+    "file": "src/systems/loot/farLoot.js",
+    "old": "[1, 1.15, 1.3, 1.5]",
+    "new": "[1, 1.15, 1.15, 1.15]",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-pile-drops-no-more",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness * far;",
+    "new": "(scale.itemChanceScale ?? 1) * place.richness;",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-pile-holds-no-more-gold",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "{ itemChanceScale, plantDraw }), place.richness * far);",
+    "new": "{ itemChanceScale, plantDraw }), place.richness);",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-pile-is-no-rarer",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "ELITE_LOOT_QUALITY_MULT : 1) * far;",
+    "new": "ELITE_LOOT_QUALITY_MULT : 1);",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-far-elite-loses-its-own",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(base.lootDropMult ?? 1) * far",
+    "new": "far",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-body-is-no-rarer",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(base.lootQualityMult ?? 1) * far",
+    "new": "base.lootQualityMult ?? 1",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-body-says-no-gold",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": ", goldMult: far };",
+    "new": " };",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-open-zone-pays-by-distance",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  if (place.wild) return wildLootOpts(base, place.ring);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-host-hears-no-level",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "place.lootOptions(src, terms.lv)",
+    "new": "place.lootOptions(src)",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-server-rolls-a-body-at-no-level",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "eliteLootOptions(src, place, terms.lv)",
+    "new": "eliteLootOptions(src, place, 1)",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-body-keeps-its-gold",
+    "file": "src/scenes/hostCombat.js",
+    "old": "  entity.items = richerGold(entity.items, goldMult);   // after the cap, which folds the gold and keeps it whole\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-server-rolls-near-a-city",
+    "file": "game-server/src/loot.js",
+    "old": "farGrade: this.foes.farGrade ?? 0",
+    "new": "farGrade: 0",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-page-rolls-near-a-city",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "ring: _wildRing, farGrade: _farGrade,",
+    "new": "ring: _wildRing,",
+    "tests": [
+      "test/characters/farfoes.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-vault-piece-is-drawn-once",
+    "file": "src/systems/delve/delveVault.js",
+    "old": "  return tier === 'magic' && quality > 1 && rolls() < quality - 1 ? magicOrBetter(rolls, source) : tier;",
+    "new": "  return tier;",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-a-vault-holds-no-more-gold",
+    "file": "src/systems/delve/delveVault.js",
+    "old": "(source.goldMult ?? 1) * ",
+    "new": "",
+    "tests": [
+      "test/systems/loot/farloot.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-page-vault-near-a-city",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": ", farLootAt(farGrade(), lv())",
+    "new": "",
+    "tests": [
+      "test/systems/delve/delvevault.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-judge-vault-near-a-city",
+    "file": "game-server/src/delveVaultRoll.js",
+    "old": ", farLootAt(farGrade, level))",
+    "new": ")",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FL-the-judge-knows-no-city",
+    "file": "game-server/src/delveVaultRoll.js",
+    "old": "  setCityMaps(maps);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_fardungeon.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-label-with-no-skull",
+    "file": "src/world/dungeon/dungeonLabel.js",
+    "old": "    skulls,\n  });",
+    "new": "  });",
+    "tests": [
+      "test/systems/fardungeon.test.js",
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-door-hands-no-skull",
+    "file": "src/scenes/worldModes.js",
+    "old": ", skulls: label?.skulls ?? 0 });",
+    "new": " });",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-sign-near-a-city-is-marked",
+    "file": "src/systems/worldTooltips.js",
+    "old": "...(skulls ? { skulls } : {})",
+    "new": "skulls",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-frame-drops-the-skulls",
+    "file": "src/systems/worldHover.js",
+    "old": "  if (named.skulls > 0) f.skulls = named.skulls;",
+    "new": "  ",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-sign-keeps-its-old-skulls",
+    "file": "src/systems/worldHover.js",
+    "old": "${f.skulls ? `|skulls:${f.skulls}` : ''}",
+    "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-sign-draws-none",
+    "file": "src/ui/worldPlaque.js",
+    "old": "  if (skulls) n.append(skulls);\n",
+    "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-map-draws-none",
+    "file": "src/ui/heldMap.js",
+    "old": "    if (row) label.append(row);\n",
+    "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-map-draws-again-at-every-move",
+    "file": "src/ui/heldMap.js",
+    "old": "    if (label.textContent === words && this._labelSkulls === skulls) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-map-keeps-the-last-number",
+    "file": "src/ui/heldMap.js",
+    "old": "label.textContent === words && this._labelSkulls === skulls",
+    "new": "label.textContent === words",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-map-mark-says-none",
+    "file": "src/ui/heldMap.js",
+    "old": "...(dungeon?.skulls ? { skulls: dungeon.skulls } : {}), ",
+    "new": "",
+    "tests": [
+      "test/ui/heldmap.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-near-plate-says-none",
+    "file": "src/scenes/travelViewMarks.js",
+    "old": "...(dungeon?.skulls ? { skulls: dungeon.skulls } : {}), kind: isDungeon",
+    "new": "kind: isDungeon",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-far-plate-says-none",
+    "file": "src/scenes/travelViewMarks.js",
+    "old": "...(dungeon?.skulls ? { skulls: dungeon.skulls } : {}), kind: 'far dungeon'",
+    "new": "kind: 'far dungeon'",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-record-drops-them",
+    "file": "src/scenes/travelView.js",
+    "old": "    ...(mark.skulls ? { skulls: mark.skulls } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/render/tv1_travel_view.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-kept-record-is-not-written",
+    "file": "src/scenes/travelView.js",
+    "old": "  if (mark.skulls) record.skulls = mark.skulls;\n",
+    "new": "",
+    "tests": [
+      "test/render/tv1_travel_view.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-record-does-not-count-them",
+    "file": "src/scenes/travelView.js",
+    "old": "  (mark.skulls ? 512 : 0);",
+    "new": "  0;",
+    "tests": [
+      "test/render/tv1_travel_view.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-plate-is-not-drawn-again",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": ", q.m.skulls ?? 0);",
+    "new": ");",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-words-over-the-skulls",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "vw), ly + sp.h + (sb ? sb.h : 0))) unmade = true;",
+    "new": "vw), ly + sp.h)) unmade = true;",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-skulls-off-the-middle",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "inScreen(x - skullsWide / 2, skullsWide, vw)",
+    "new": "inScreen(x, skullsWide, vw)",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-loading-picture-is-given-up",
+    "file": "src/ui/dungeonSkulls.js",
+    "old": "  if (!picture.complete) return false;\n",
+    "new": "  if (!picture.complete) return true;\n",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-a-lost-picture-is-asked-for-ever",
+    "file": "src/ui/dungeonSkulls.js",
+    "old": "  if (picture.naturalWidth === 0) return true;\n",
+    "new": "  if (picture.naturalWidth === 0) return false;\n",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-one-skull-for-any-number",
+    "file": "src/ui/dungeonSkulls.js",
+    "old": "for (let i = 0; i < count; i++) {\n    const skull",
+    "new": "for (let i = 0; i < 1; i++) {\n    const skull",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-skulls-are-blurred",
+    "file": "src/ui/dungeonSkulls.js",
+    "old": "  context.imageSmoothingEnabled = false;",
+    "new": "  ",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-canvas-stays-unsmoothed",
+    "file": "src/ui/dungeonSkulls.js",
+    "old": "  context.imageSmoothingEnabled = smoothed;\n",
+    "new": "",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-skulls-cover-the-dungeon",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "    const below = (sb ? sb.h : 0) + skullRowHeight(m);",
+    "new": "    const below = sb ? sb.h : 0;",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  },
+  {
+    "name": "FS-the-raised-name-takes-no-click",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "(q.m.sub ? 16 : 0) + skullRowHeight(q.m) +",
+    "new": "(q.m.sub ? 16 : 0) +",
+    "tests": [
+      "test/ui/dungeonskulls.test.js"
+    ]
+  }
+]

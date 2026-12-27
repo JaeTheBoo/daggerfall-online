@@ -24,7 +24,7 @@ const p = await ctx.newPage();
 const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
 await p.goto('http://127.0.0.1:5199/chargen.html', { waitUntil: 'networkidle' });
-await p.waitForSelector('.prov', { timeout: 20000 });
+await p.waitForSelector('.racecell', { timeout: 20000 });
 const st = async () => JSON.parse(await p.evaluate(() => window.__chargen()));
 const key = async (k, n = 1) => {
   for (let i = 0; i < n; i++) {

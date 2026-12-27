@@ -80,20 +80,22 @@ test('a death save turns a foe’s spell that would kill, on the page and on the
 });
 
 test('a guard that answers any hurt lightens a foe’s spell, and its claim is allowed', { skip }, async (t) => {
-  const P = await fight(t, { character: { health: 60 }, gear: ['titanheart'] });
+  const P = await fight(t, { character: { health: 400 }, gear: ['the-warden'] });
   const { page, L } = P;
-  const cap = guardBookOf(P.ana.seat.sheet).loot.cap;
-  assert.ok(cap > 0, 'the record wears Unyielding');
-  const most = Math.max(1, Math.ceil((page.maxHealth * cap) / 100));
+  const last = guardBookOf(P.ana.seat.sheet).loot.last;
+  assert.ok(last?.less > 0, 'the record wears the Last Stand');
+  page.health = Math.floor((page.maxHealth * last.below) / 100) - 1;
+  for (let k = 0; k < 3; k++) P.tick();
+  assert.equal(L.hp, page.health, 'the server counts the page under the Last Stand’s line');
   let lightened = 0;
-  for (let k = 0; k < 6 && page.health > most; k++) {
+  for (let k = 0; k < 3; k++) {
     const before = page.health;
     const hit = P.struckBy(SHOCK);
-    if (hit.dmg > most) lightened++;
-    assert.equal(before - page.health, Math.min(hit.dmg, most), `no hurt past Unyielding’s share (${hit.dmg})`);
+    if (before - page.health < hit.dmg) lightened++;
+    assert.ok(page.health > 0, `standing after Shock ${k + 1} of ${hit.dmg}`);
     assert.equal(L.hp, Math.floor(page.health));
   }
-  assert.ok(lightened > 0, 'a Shock heavier than the share came');
+  assert.equal(lightened, 3, 'each Shock under the line was lightened');
   assert.deepEqual([P.cuts(), L.claimsPastN, L.pastN], [[], 0, 0], P.R.lines.join(' | '));
 });
 
@@ -139,7 +141,7 @@ test('the server holds a spell’s claims to what the door asks of any hurt: no 
     assert.ok(allow(guardState(), paths, blowOf(), [[code, 6]], []).kept > 0);
     assert.deepEqual(allow(guardState(), paths, spellOf(), [[code, 6]], []), { kept: 0, steps: [], to: null, heal: 0, refused: 6, denied: false });
   }
-  // the loot: Bulwark, Dawnward and the Raven answer a blow; the Last Stand and Unyielding answer any hurt
+  // the loot: Bulwark, Dawnward and the Raven answer a blow; the Last Stand answers any hurt
   const loot = (o) => bookOf({ loot: o });
   assert.equal(allow(guardState(), loot({ bulwark: 5 }), blowOf(), [[GUARD.loot, 5]], []).kept, 5);
   assert.equal(allow(guardState(), loot({ bulwark: 5 }), spellOf(), [[GUARD.loot, 5]], []).kept, 0);
@@ -152,7 +154,6 @@ test('the server holds a spell’s claims to what the door asks of any hurt: no 
     assert.ok(allow(guardState(), loot(o), blowOf(), [[GUARD.loot, 3]], before).kept >= 3, JSON.stringify(o));
     assert.equal(allow(guardState(), loot(o), spellOf(), [[GUARD.loot, 3]], before).kept, 0, JSON.stringify(o));
   }
-  assert.equal(allow(guardState(), loot({ cap: 10 }), spellOf(), [[GUARD.loot, 10]], []).kept, 10, 'Unyielding’s cap');
   assert.ok(allow(guardState(), loot({ last: { below: 25, less: 25 } }), spellOf({ hp: 20 }), [[GUARD.loot, 5]], []).kept >= 5, 'the Last Stand');
   // the sets: Gearward answers a blow; Hold the Line answers any hurt
   const gear = bookOf({ sets: { gear: { lighter: 50, recover: 10 } } });

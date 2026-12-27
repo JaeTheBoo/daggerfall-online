@@ -200,12 +200,11 @@
     ]
   },
   {
-    "name": "L10N3d2-ui-chargenArt-61-pleaseSelectYourHomeProvince",
+    "name": "L10N3d2-ui-chargenArt-race-pick",
     "file": "src/ui/chargenArt.js",
-    "old": "export const homeProvincePrompt = () => localizedText('pleaseSelectYourHomeProvince', 'Please select your home province...');",
-    "new": "export const homeProvincePrompt = () => 'Please select your home province...';",
+    "old": "export const racePickPrompt = () => t('chargen.race.pick', 'Choose your race.');",
+    "new": "export const racePickPrompt = () => 'Choose your race.';",
     "tests": [
-      "test/systems/l10n3d_sites.test.js",
       "test/ui/l10n3d_windows.test.js"
     ]
   },

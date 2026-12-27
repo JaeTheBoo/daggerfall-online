@@ -52,7 +52,7 @@ export const staffCopyShown = (log) => {
 
 export const frozenTitleText = () => t('net.freeze.title', 'Frozen by staff');
 export const frozenBodyText = () =>
-  t('net.freeze.body', 'You can only look around. Talk to staff in the Staff tab of the chat.');
+  t('net.freeze.body', 'You can only look around. Talk to staff in the chat, on the Staff channel.');
 /** @param {number} until epoch seconds */
 export const frozenUntilText = (until) => t('net.freeze.until', 'Frozen {until}.', { until: untilText(until) });
 /** @param {unknown} reason */
@@ -60,7 +60,7 @@ export const frozenReasonText = (reason) =>
   t('net.freeze.reason', 'Reason: {reason}', { reason: String(reason ?? '') });
 export const frozenLiftedText = () => t('net.freeze.lifted', 'Staff lifted your freeze. You can move again.');
 export const frozenChatText = () =>
-  t('net.freeze.chatShut', 'While you are frozen you can only talk to staff, in the Staff tab.');
+  t('net.freeze.chatShut', 'While you are frozen you can only talk to staff, on the Staff channel.');
 /** @param {string} url */
 export const staffInviteText = (url) => t('net.freeze.invite', 'Our Discord: {url}', { url });
 export const staffNameText = () => t('net.freeze.staff', 'Staff');

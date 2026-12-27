@@ -202,7 +202,7 @@ test('T1 wiring: the tick rides the REAL clock, and every draw path carries the 
   // (minutes / CLASSIC_MINUTES_PER_SECOND) - real seconds are what a
   // 20-second wall-clock timer is owed, and a jump has none.
   assert.ok(/tickPlayerTorch\(entity, realSeconds,/.test(wt), 'and it must be fed REAL seconds');
-  assert.ok(/killIfAnyLiveStatZero\(entity, sinks, realSeconds\);/.test(wt),
+  assert.ok(/killIfAnyLiveStatZero\(entity, sinks, realSeconds\)\);/.test(wt),
     'refreshMods\' 0.2s timer is the same wall clock');
   // THE FOUR HOSTS RULE: every host that draws a scene prepends it
   const sites = {

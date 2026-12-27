@@ -10,14 +10,14 @@
     "why": "the phone foot's row of frames reaches past the foot, over the doors"
   },
   {
-    "name": "FOOTMORE-settings-folds",
+    "name": "FOOTMORE-options-folds",
     "file": "src/ui/enhanced/footMore.js",
-    "old": "['px-patchnotes', 'door-settings']",
-    "new": "['px-patchnotes']",
+    "old": "['px-tuts', 'px-patchnotes', 'px-options']",
+    "new": "['px-tuts', 'px-patchnotes']",
     "tests": [
       "test/ui/enhanced/footmore.test.js"
     ],
-    "why": "Settings leaves a phone's foot row for More's list"
+    "why": "Options leaves a phone's foot row for More's list"
   },
   {
     "name": "FOOTMORE-rows-out-of-order",
@@ -50,49 +50,53 @@
     "why": "a row opens its page under a list still open"
   },
   {
-    "name": "FOOTMORE-press-outside-ignored",
-    "file": "src/ui/enhanced/footMore.js",
-    "old": "if (!list.contains(pressed) && !more.contains(pressed)) close(false);",
+    "name": "FOOTLIST-press-outside-ignored",
+    "file": "src/ui/enhanced/footList.js",
+    "old": "if (!list.contains(pressed) && !plaque.contains(pressed)) close(false);",
     "new": "void pressed;",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
     "why": "a press outside leaves the list over the doors"
   },
   {
-    "name": "FOOTMORE-press-on-list-shuts-it",
-    "file": "src/ui/enhanced/footMore.js",
-    "old": "if (!list.contains(pressed) && !more.contains(pressed))",
-    "new": "if (!more.contains(pressed))",
+    "name": "FOOTLIST-press-on-list-shuts-it",
+    "file": "src/ui/enhanced/footList.js",
+    "old": "if (!list.contains(pressed) && !plaque.contains(pressed))",
+    "new": "if (!plaque.contains(pressed))",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
     "why": "a press on the list's own row shuts it before the row is pressed"
   },
   {
-    "name": "FOOTMORE-press-watch-kept",
-    "file": "src/ui/enhanced/footMore.js",
+    "name": "FOOTLIST-press-watch-kept",
+    "file": "src/ui/enhanced/footList.js",
     "old": "    doc.removeEventListener('pointerdown', closeOnPressOutside, true);\n",
     "new": "",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
     "why": "the page keeps watching for presses after the list is shut"
   },
   {
-    "name": "FOOTMORE-escape-loses-focus",
-    "file": "src/ui/enhanced/footMore.js",
-    "old": "    if (focusMore) more.focus();\n",
+    "name": "FOOTLIST-escape-loses-focus",
+    "file": "src/ui/enhanced/footList.js",
+    "old": "    if (focusPlaque) plaque.focus();\n",
     "new": "",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
     "why": "the keyboard is lost when Escape shuts the list"
   },
   {
     "name": "FOOTMORE-old-list-left-open",
     "file": "src/ui/enhanced/footMore.js",
-    "old": "  closeOpenList?.(false);\n  const folded",
+    "old": "  closeFootList(false);\n  const folded",
     "new": "  const folded",
     "tests": [
       "test/ui/enhanced/footmore.test.js"
@@ -100,24 +104,26 @@
     "why": "a repaint leaves the last foot's list open, and Escape shuts nothing a player sees"
   },
   {
-    "name": "FOOTMORE-open-list-unknown",
-    "file": "src/ui/enhanced/footMore.js",
+    "name": "FOOTLIST-open-list-unknown",
+    "file": "src/ui/enhanced/footList.js",
     "old": "    closeOpenList = close;\n",
     "new": "",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
     "why": "the menu's Escape walks back a level under an open list"
   },
   {
-    "name": "FOOTMORE-escape-skips-list",
+    "name": "FOOTLIST-escape-skips-list",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors\n",
+    "old": "    : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors\n",
     "new": "",
     "tests": [
-      "test/ui/enhanced/footmore.test.js"
+      "test/ui/enhanced/footmore.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ],
-    "why": "Escape walks the door back a level and leaves More's list open"
+    "why": "Escape walks the door back a level and leaves the open list over the doors"
   },
   {
     "name": "FOOTMORE-door-never-folds",

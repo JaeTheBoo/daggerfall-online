@@ -9,15 +9,6 @@
     ]
   },
   {
-    "name": "AUDIT-A6-one-standing-buried",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "x !== keep && !x.out && !x.took?.length)",
-    "new": "x !== keep && !x.took?.length)",
-    "tests": [
-      "test/systems/revenant/revenant_audit.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-A7-a-runner-keeps-a-tally",
     "file": "src/systems/revenant/revenant.js",
     "old": "r.rank >= 3 && (r.kills | 0) >= 2 ? 'taunt_risen'",

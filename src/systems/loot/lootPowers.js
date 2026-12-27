@@ -13,23 +13,23 @@
 //               blow of the weapon in hand at a foe - none on a foe
 //               IMMUNE to it, half on one that RESISTS (the career's
 //               own word, spellcast.js careerTolerance)
-//   slayer      the BLOW modifier: that much more (%) of the weapon in
-//               hand's blow at its kind of foe (DFU's own four groups:
-//               combat/formulas.js enemyEntityGroup)
+//   slayer      the BLOW modifier: its worth more (%, lineWorth.js) of the
+//               weapon in hand's blow at its kind of foe (DFU's own four
+//               groups: combat/formulas.js enemyEntityGroup)
 //   leech       a STRIKE listener (the blow that LANDED, its final
 //               damage): that share of it heals me, the fraction carried,
 //               a weapon's lines and gems summed under LEECH_CAP (BAL7)
 //   thorns      a LANDED-BLOW listener (sigilSetPowers.js - the one law
-//               of a foe's blow that took my health): the foe takes that
-//               much back, all I wear summed under THORNS_CAP - and never
-//               its last point (BAL5, playerDoor.js paidBack)
+//               of a foe's blow that took my health): that share of the
+//               hit before my armour back to the foe, all I wear under
+//               THORNS_SHARE_MOST, never its last point (paidBack)
 //   focus       a CAST COST modifier: that share off my spells'
 //               magicka, all I wear summed under FOCUS_CAP
 //   potency     BAL9c, a SPELL POWER modifier (systems/spell/spellPower.js):
 //               that share more of my damage spell's landing at a foe,
 //               all I wear summed under POTENCY_CAP
 //   wellspring  BAL9c, a KILL listener: that share of my magicka back,
-//               all I wear summed under WELLSPRING_CAP
+//               all I wear summed under WELLSPRING_MOST
 //
 // LOOT5 (section 7): EVERY LEGENDARY A POWER - the records' own (systems/
 // lootRarity.js LEGENDARY_POWERS), done here through the same seams and a
@@ -67,6 +67,7 @@ import {
 import { registerRollerLevel } from './lootLevelGate.js'; // LOOT-GATE
 import { lootGateLevel } from '../mentorMode.js'; // LOOT-GATE, MENTOR2: the real level - a mentor is no young character
 import { playerDoor, paidBack, oweFoe } from '../playerDoor.js'; // BAL5: a blow paid back never kills; OPEN-HAND: a follow-up owed to a relay's body
+import { shortBladeFollowUps, shortBladeFollowUpWord } from '../../combat/shortBladeFollowUps.js';
 import { showFollowUp } from '../../ui/hitNumbers.js'; // FIELD BUGS 2026-10-15e ROSE-SEEN: a follow-up's own number
 import { careerTolerance, EFFECT_FLAGS } from '../spellcast.js';
 import {
@@ -83,6 +84,7 @@ import {
   registerPlayerDamageMod,
   registerPlayerDeathSave,
   registerPlayerHurtListener,
+  registerPlayerDoorOpen,
   playerEntity,
 } from '../../characters/playerEntity.js';
 import { registerPlayerKillListener } from '../playerKills.js';
@@ -97,6 +99,7 @@ import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
+import { stealLife } from '../lifeSteal.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
@@ -104,11 +107,11 @@ import { friendlyProtected } from '../../combat/playerWeapon.js';
 import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
 import { healthShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-Sap is a natural regeneration - a made level holds it
+import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
+import { healthCountedByServer } from '../../net/gsHealthCounted.js';
+import { t } from '../textManager.js';
+import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
 
-/** All the thorns a wearer's pieces sum to, at most, a blow. BAL5 (bible/05-Combat/Balance-Arc.md section 11): 10, the
- *  top of a Legendary line's band and a Legendary sear's own most - it was 25, a whole endgame swing paid back on every
- *  blow that landed, past every foe's armour and the metal it asks of a weapon (an Ancient Lich killed by standing still). */
-export const THORNS_CAP = 10;
 /** All the focus a wearer's pieces sum to, at most (%). */
 export const FOCUS_CAP = 30;
 /** LOOT5: all the loot takes off a spell's magicka, focus and powers together, at most (%). */
@@ -116,16 +119,13 @@ export const SPELL_CUT_MOST = 50;
 /** CAST-SPEED: all the casting speed a wearer's pieces sum to, at most (%). */
 export const CAST_SPEED_CAP = 30;
 /** BAL7 (bible/05-Combat/Balance-Arc.md section 13): all the leech a weapon's lines and gems sum to, at most (%) - the
- *  top of a Legendary line's band, as THORNS_CAP is. Summed uncapped, an Exalted line and a Perfect Emerald healed 17% of
+ *  top of a Legendary line's band. Summed uncapped, an Exalted line and a Perfect Emerald healed 17% of
  *  every landed blow, and the heal grew with every point of offence: the measured kit without a guard went from 6.6
  *  Ancient Liches in a Dragon's Den before it fell to 49.7. */
 export const LEECH_CAP = 10;
 // BAL9c's two caps, in their one home (AUDIT POTION-MIGHT D8 - systems/powerBlows.js): the account's judge reads them
 import { POTENCY_CAP, SPELL_POWER_MOST } from '../powerBlows.js';
 export { POTENCY_CAP, SPELL_POWER_MOST };
-/** BAL9c: all the wellspring a wearer's pieces sum to, at most (% of my magicka a kill) - LEECH_CAP's 10, the caster's
- *  leech (Soul Siphon's 15 is the Legendary's own, beside it). */
-export const WELLSPRING_CAP = 10;
 
 /** My own powers: the local player's, or a player's record a game server rolls from (ownPowers.js). */
 const mine = ownPowers;
@@ -138,11 +138,23 @@ export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];
   return readLines(item).filter((a) => a?.id === id && validAffix(a)); // GEM1: a piece's gems as law 6 holds them (bible/06-Systems/Gem-Sockets.md)
 }
+/**
+ * The leech of a weapon, or of a fist's wraps: its lines and gems summed, held to LEECH_CAP (%).
+ * @param {any} held @returns {number}
+ */
+export const leechOf = (held) =>
+  Math.min(
+    LEECH_CAP,
+    linesOf(held, 'leech').reduce((total, line) => total + line.value, 0),
+  );
 /** What MY entity wears - the equip table's pieces. */
 export const wornPieces = (entity) => (entity ? countedPieces(equipTableOf(entity).filter(Boolean)) : []); // FOX-STACK: a Legendary's lines once
-/** A kind's lines summed over everything worn. */
+/** A kind's lines summed over everything worn, each at what it pays (lineWorth.js). */
 export const wornSum = (entity, id) =>
-  wornPieces(entity).reduce((n, it) => n + linesOf(it, id).reduce((m, a) => m + a.value, 0), 0);
+  wornPieces(entity).reduce((n, it) => n + linesOf(it, id).reduce((m, a) => m + lineWorth(id, a.param, a.value), 0), 0);
+/** The per cent of my maximum magicka the wellspring lines I wear give back on a kill, held to WELLSPRING_MOST (Soul
+ *  Siphon's is the Legendary's own, beside it). */
+export const wellspringOf = (entity) => Math.min(WELLSPRING_MOST, wornSum(entity, 'wellspring'));
 
 /** The kind of foe a slayer's edge reads - DFU's own four groups (FormulaHelper.GetEnemyGroup): a class foe (the Human
  *  affinity) a humanoid, a monster by its career (a vampire undead, a dragonling an animal, an orc a humanoid); an
@@ -200,6 +212,10 @@ const freshState = () => ({
   vigilReady: 0,
   graceReady: 0,
   hasteReady: 0,
+  mendingReady: 0, // Titan's Mending's recovery
+  mendingRounds: 0, // its rounds still to heal
+  mendingEach: 0, // the health each of them gives
+  foeHitLanded: false, // the hurt the door opened on is a foe's hit (lootLanded), for Titan's Mending
   graceHeal: 0,
   spireHeld: new Map(), // EG-ZH: a death save spent in an Elite Breach, `key -> the breach`, held to its next Redoubt
   recovering: new Set(), // the recoveries whose "ready again" is still to be said
@@ -305,7 +321,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
   let pct = 0,
     flat = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' lines and powers (combat/formulas.js)
-  for (const a of linesOf(held, 'slayer')) if (a.param === group) pct += a.value;
+  for (const a of linesOf(held, 'slayer')) if (a.param === group) pct += slayerShare(a.param, a.value);
   for (const a of linesOf(held, 'elemental')) flat += Math.floor(a.value * elementShare(target, a.param));
   // LOOT5: the powers that ride this blow
   const now = _now();
@@ -375,15 +391,13 @@ const lootAnswersStrike = (attacker, target, damage) =>
  * Conduit's magicka for a blow that counts whole. The page's own blow gives it here (lootStrike), and so does a blow a
  * game server rolled and landed (systems/servedStrikeGifts.js), which never reached the formula's listeners.
  * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon null for a fist
- * @param {{ wraps?: any, blow?: boolean }|null} [info] a fist's wraps, and whether the blow counts whole
+ * @param {{ wraps?: any, blow?: boolean, strike?: object }|null} [info] a fist's wraps, whether the blow counts whole,
+ *   and what stands for the strike (lifeSteal.js)
  */
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
-  let pct = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  for (const a of linesOf(held, 'leech')) pct += a.value;
-  pct = Math.min(LEECH_CAP, pct); // BAL7
-  if (pct > 0) healMine(attacker, (damage * pct) / 100);
+  stealLife(attacker, (damage * leechOf(held)) / 100, info?.strike);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;
@@ -436,10 +450,12 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
- *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They keep no memory of their own, so a game server
- *  rolls them on a blow it rolled, from the seat's record, with its room as the door; the page rolls them on its own. */
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, and a short blade's own follow-up hits. They keep no
+ *  memory of their own, so a game server rolls them on a blow it rolled, from the seat's record, with its room as the
+ *  door; the page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
   const held = weapon ?? info?.wraps ?? null;
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
@@ -564,8 +580,9 @@ function quake(target, amount, metres, word) {
 /** A FOE'S BLOW TOOK MY HEALTH (sigilSetPowers.js registerPlayerBlowLanded): the thorns I wear, summed under the cap,
  *  back to the foe that struck - through its own pool's door (systems/playerDoor.js), never its last point (BAL5: the
  *  kill is mine to take, never the thorns'). */
-export function lootLanded(entity, attacker, took, served = false) {
+export function lootLanded(entity, attacker, took, served = false, armourTimes = 1) {
   if (!here(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
+  _s.foeHitLanded = true;
   // LOOT5: the powers a landed blow arms - Dawnward's charge, Bedrock's stack, the Hex on the foe that struck
   const now = _now();
   for (const { power: p } of wornPowers(entity)) {
@@ -576,14 +593,16 @@ export function lootLanded(entity, attacker, took, served = false) {
     } else if (p.kind === 'hex') _hexed.set(attacker, now + p.seconds);
   }
   // a blow a game server rolled is paid back there, from the same thorns
-  if (!served) lootThorns(entity, attacker);
+  if (!served) lootThorns(entity, attacker, took * armourTimes);
 }
-/** The thorns `entity` wears, summed under the cap, back to the foe whose blow took its health - through the door,
- *  never its last point. Rolled where the foe's blow was rolled: on the page, or on a game server from the record. */
-export function lootThorns(entity, attacker) {
-  if (!mine(entity) || !attacker || attacker.isPlayer) return;
-  const n = Math.min(THORNS_CAP, wornSum(entity, 'thorns'));
-  if (n <= 0) return;
+/** The thorns `entity` wears, summed under THORNS_SHARE_MOST: that share of `hit`, the foe's blow as it was before
+ *  armour, back to the foe through the door, never its last point. Rolled where the foe's blow was rolled: on the page,
+ *  or on a game server from the record. */
+export function lootThorns(entity, attacker, hit) {
+  if (!mine(entity) || !attacker || attacker.isPlayer || !(hit > 0)) return;
+  const share = Math.min(THORNS_SHARE_MOST, wornSum(entity, 'thorns'));
+  if (share <= 0) return;
+  const n = Math.max(1, Math.round((hit * share) / 100));
   const door = playerDoor();
   const f = door?.foes().find((x) => x.entity === attacker);
   const back = f && !f.dead ? paidBack(f, n) : 0;
@@ -593,8 +612,8 @@ export function lootThorns(entity, attacker) {
 // ── LOOT5: the damage I take ────────────────────────────────────────
 /** MY damage door's modifier (before a Shield spell's pool): a FOE'S BLOW turned aside whole - Dawnward's five charges,
  *  the Raven's evasion - then lessened by its Hex, by Bedrock's stacks, by Bulwark's points (never under 1); ANY hurt
- *  lessened by the Last Stand under its line, then no more than Unyielding's share of my health. A fall or a poison is
- *  no blow (`pendingPlayerBlow` - the sets' own law of one). */
+ *  lessened by the Last Stand under its line. A fall or a poison is no blow (`pendingPlayerBlow` - the sets' own law of
+ *  one). */
 export function lootDamageMod(entity, dmg) {
   if (!here(entity) || !(dmg > 0)) return dmg;
   const powers = wornPowers(entity);
@@ -624,8 +643,6 @@ export function lootDamageMod(entity, dmg) {
   if (blow && wall) d = Math.max(1, d - wall.less);
   const last = kind('laststand');
   if (last && share(entity) < last.below / 100) d *= 1 - guardRoom(last.less, 'loot') / 100;
-  const titan = kind('unyielding');
-  if (titan && entity.maxHealth > 0) d = Math.min(d, Math.max(1, Math.ceil((entity.maxHealth * titan.most) / 100)));
   return Math.max(dmg > 0 && d > 0 ? 1 : 0, Math.round(d));
 }
 // ── EG-ZH: THE SPIRE'S RECOVERY ────────────────────────────────────
@@ -667,15 +684,18 @@ export function lootDeathSave(entity) {
   say('Divine Grace! The Nine will not let you fall.');
   return true;
 }
-/** A HURT LANDED on me (told after it): Divine Grace's heal, after the door left me at 1; the Ghost-King's Vigil when a
- *  hurt takes me under its line. */
+/** A HURT LANDED on me (told after it): Divine Grace's heal, after the door left me at 1; Titan's Mending when an
+ *  enemy hit takes its share; the Ghost-King's Vigil when a hurt takes me under its line. */
 export function lootHurt(entity, { before, after, saved = false }) {
+  const foeHit = foeHitTold();
+  _s.foeHitLanded = false;
   if (!here(entity)) return;
   const max = entity.maxHealth;
   if (_s.graceHeal > 0) {
     healMine(entity, (max * _s.graceHeal) / 100);
     _s.graceHeal = 0;
   }
+  if (foeHit) mendingHurt(entity, before - after, after, saved);
   const v = powerKind(entity, 'vigil');
   // AUDIT SD II (L5 F7): nor a killing blow a death save turned aside (`saved` - AUDIT 625 P1's law for Shed Skin): The
   // Hour Turns (and Unbroken, and Divine Grace) left 1 and healed, and the Vigil healed again on top and spent its
@@ -690,6 +710,60 @@ export function lootHurt(entity, { before, after, saved = false }) {
   lootSpireHold('vigil');
   healMine(entity, (max * v.heal) / 100);
   say("The Ghost-King's Vigil. You are not alone on the field.");
+}
+
+// ── Titan's Mending (titansMending.js) ──────────────────────────────
+/** The damage door opened on a new hurt: no foe's hit is noted for it yet. */
+function lootDoorOpen() {
+  _s.foeHitLanded = false;
+}
+/**
+ * Whether the hurt being told is a foe's hit. The sets' hurt listener takes the blow's mark and tells lootLanded, and
+ * the two modules import each other, so either listener may run first: the mark while it stands, else the note.
+ */
+function foeHitTold() {
+  const blow = pendingPlayerBlow();
+  return blow ? !blow.attacker?.isPlayer : _s.foeHitLanded;
+}
+/**
+ * An enemy hit that took `took` of my health and left me `after`: Titan's Mending wakes when it took the power's share,
+ * off its recovery. A killing blow a death save turned aside wakes nothing, as it wakes no Vigil. A player's hit is no
+ * enemy hit (lootLanded). While a game server counts my health it runs the power on its own count
+ * (game-server/src/seatMending.js), so the page does not.
+ */
+function mendingHurt(entity, took, after, saved) {
+  const power = powerKind(entity, MENDING_KIND);
+  if (!power || saved || !(after > 0) || healthCountedByServer()) return;
+  const now = _now();
+  if (now < _s.mendingReady || !mendingWakes(power, took, entity.maxHealth)) return;
+  mendingWoke(power, now);
+  _s.mendingRounds = power.rounds;
+  _s.mendingEach = mendingRoundHeal(power, entity.maxHealth);
+}
+/** Titan's Mending woke at `now`, on the page's own hit or on the server's first round: its recovery runs, the HUD
+ *  shows it, and the power says so. */
+function mendingWoke(power, now) {
+  _s.mendingReady = now + power.recover;
+  _s.recovering.add(MENDING_KIND);
+  say(t('loot.say.titansMending', "Titan's Mending. Your wounds begin to close."));
+}
+/** One magic round of a Titan's Mending the page woke: its heal while I stand and no game server counts my health. */
+function mendingRound(entity) {
+  _s.mendingRounds--;
+  if (!(entity.health > 0) || healthCountedByServer()) {
+    _s.mendingRounds = 0;
+    return;
+  }
+  healMine(entity, _s.mendingEach);
+}
+/**
+ * A round of Titan's Mending a game server sent with its heal (scenes/gsMagicHost.js gain), which the frame lands
+ * itself. The first round says the power woke and starts its recovery on the HUD, as the page's own hit would.
+ * @param {any} entity the player @param {number} round the round of the power the heal is, from 1
+ */
+export function lootMendingHeard(entity, round) {
+  const power = here(entity) ? powerKind(entity, MENDING_KIND) : null;
+  if (power && round === 1) mendingWoke(power, _now());
 }
 
 // ── LOOT5: a kill of mine ───────────────────────────────────────────
@@ -726,8 +800,8 @@ export function lootKill(foe) {
   if (!foe || neverCounts(foe)) return;
   const door = playerDoor();
   const me = door?.player?.() ?? playerEntity;
-  // BAL9c: the wellspring lines I wear - that share of my magicka back, summed under the cap (Soul Siphon's own door)
-  const well = mine(me) ? Math.min(WELLSPRING_CAP, wornSum(me, 'wellspring')) : 0;
+  // BAL9c: the wellspring lines I wear - that share of my magicka back (Soul Siphon's own door)
+  const well = mine(me) ? wellspringOf(me) : 0;
   if (well > 0 && me.maxMagicka > 0) gainMana(me, (me.maxMagicka * well) / 100);
   const powers = wornPowers(me);
   if (!powers.length) return;
@@ -837,11 +911,13 @@ const READY = Object.freeze({
   vigil: { at: () => _s.vigilReady, line: "The Ghost-King's Vigil is ready again.", kind: 'vigil' },
   grace: { at: () => _s.graceReady, line: 'Divine Grace is ready again.', kind: 'grace' },
   haste: { at: () => _s.hasteReady, line: null, kind: 'haste' }, // ten seconds: no word worth saying
+  [MENDING_KIND]: { at: () => _s.mendingReady, line: null, kind: MENDING_KIND }, // half a minute, mid-fight: no word either
 });
-/** THE MAGIC ROUND: Hist-Sap's regeneration, (BAL9c) the Wellspring of Artaeum's magicka, and "ready again" for a
- *  recovery that ran out with its power still worn. */
+/** THE MAGIC ROUND: Hist-Sap's regeneration, Titan's Mending's heal, (BAL9c) the Wellspring of Artaeum's magicka, and
+ *  "ready again" for a recovery that ran out with its power still worn. */
 export function lootRound(entity) {
   if (!here(entity)) return;
+  if (_s.mendingRounds > 0) mendingRound(entity);
   const hist = powerKind(entity, 'regen');
   if (hist && entity.maxHealth > 0 && entity.health > 0 && entity.health < entity.maxHealth) {
     {
@@ -926,6 +1002,7 @@ registerSpellPierceMod(LOOT_POWERS, lootSpellPierce); // BAL9c
 registerPlayerDamageMod(LOOT_POWERS, lootDamageMod); // LOOT5
 registerPlayerDeathSave(LOOT_POWERS, lootDeathSave);
 registerPlayerHurtListener(LOOT_POWERS, lootHurt);
+registerPlayerDoorOpen(LOOT_POWERS, lootDoorOpen);
 registerPlayerKillListener(LOOT_POWERS, lootKill);
 registerAbsorptionChance(LOOT_POWERS, lootAbsorbChance);
 registerMagicRoundHook(LOOT_POWERS, lootRound);
@@ -934,7 +1011,7 @@ registerRollerLevel(() => {
   const me = playerDoor()?.player?.();
   return me ? lootGateLevel(me) : null;
 }); // LOOT-GATE: the live player's level holds the top tiers back - none before a host publish; MENTOR2: the real one while mentoringes its door, so a bare roll (a test, a tool) rolls at its source alone
-registerEntityFold(LOOT_POWERS, wardrobeFold); // LOOT15
+registerEntityFold(LOOT_POWERS, wardrobeFold, { gear: true }); // LOOT15
 registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and the Vigil recover at a Redoubt in a breach
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
@@ -985,6 +1062,14 @@ export function lootHudChips(entity, now = _now()) {
     });
   if (has('haste') && left(_s.hasteReady))
     out.push({ key: 'haste', set: 'legendary', name: 'Haste', text: time(left(_s.hasteReady)), state: 'recovering' });
+  if (has(MENDING_KIND) && left(_s.mendingReady))
+    out.push({
+      key: MENDING_KIND,
+      set: 'legendary',
+      name: 'Mending',
+      text: time(left(_s.mendingReady)),
+      state: 'recovering',
+    });
   return out;
 }
 

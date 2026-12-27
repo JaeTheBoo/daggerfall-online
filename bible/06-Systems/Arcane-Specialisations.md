@@ -15,7 +15,7 @@ never meets a path (`pathPossible`); a skill swap can open one.
 the player picks among their pairs. The game asks once, on the first quiet pass after the second mastery: a Yes/No box
 for one open path, or an OK box pointing to the skill screen for several. After that, the Growth tab lists all fifteen
 with their state, what opens each, its passive and its signature spell. The choice holds until given up for 200,000
-gold (`SPEC_RESET_GOLD`, `src/systems/specReset.js`); a mastery is never undone.
+gold (`SPEC_RESET_GOLD`, `src/systems/specReset.js`). A Mastery Scroll undoes a mastery, and clears a path built on it.
 
 **Held and awake.** A path is held by the player's own entity with Master Skills in force and both schools mastered;
 that prices, teaches and sells its spell. It is awake, and its powers act, while held and not in a refereed fight

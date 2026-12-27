@@ -57,7 +57,7 @@
   {
     "name": "US-buy-not-credited",
     "file": "server/src/characterHome.js",
-    "old": "      const traded = judgedCredit(this, h, boughtUses(bought));",
+    "old": "      const traded = judgedCredit(this, h, boughtUses(bought + owed));",
     "new": "      const traded = null;",
     "tests": [
       "test/server/homejudgeduses.test.js",

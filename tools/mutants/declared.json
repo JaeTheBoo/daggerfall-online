@@ -292,7 +292,7 @@
   {
     "name": "STRICT-a-spell-at-any-reach",
     "file": "game-server/src/allyBlows.js",
-    "old": "    if (!this._bursts(blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', nowMs);\n",
+    "old": "      if (!this._carries(spell, blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', at);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_allies.test.js"
@@ -301,8 +301,8 @@
   {
     "name": "STRICT-a-spell-of-any-kind",
     "file": "game-server/src/allyBlows.js",
-    "old": "s?.index === blow.sp && s.rangeType === 3",
-    "new": "s?.rangeType === 3",
+    "old": "s?.index === blow.sp && s.rangeType !== RANGE.self",
+    "new": "s?.rangeType === RANGE.aboutCaster",
     "tests": [
       "test/server/gameserver_allies.test.js"
     ]
@@ -516,7 +516,7 @@
   {
     "name": "POWERS-no-thorns-on-a-served-swing",
     "file": "game-server/src/foes.js",
-    "old": "      seatThorns(this, seat, f, harm, nowMs);\n",
+    "old": "      seatThorns(this, seat, f, harm, nowMs, resolution);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -543,7 +543,7 @@
   {
     "name": "POWERS-no-thorns-on-a-served-shaft",
     "file": "game-server/src/shots.js",
-    "old": "    seatThorns(room, seat, foe, harm, room.nowMs);\n",
+    "old": "    seatThorns(room, seat, foe, harm, room.nowMs, resolution);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_shotpowers.test.js"
@@ -561,7 +561,7 @@
   {
     "name": "POWERS-no-spite-on-a-served-blow",
     "file": "game-server/src/seatPowers.js",
-    "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, foeDamageScaled(f.entity, harm.dmg)));\n",
+    "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, took));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -617,8 +617,8 @@
   {
     "name": "POWERS-page-thorns-on-a-served-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!served) lootThorns(entity, attacker);",
-    "new": "  lootThorns(entity, attacker);",
+    "old": "  if (!served) lootThorns(entity, attacker, took * armourTimes);",
+    "new": "  lootThorns(entity, attacker, took * armourTimes);",
     "tests": [
       "test/systems/servedpowers.test.js"
     ]
@@ -1078,7 +1078,7 @@
   {
     "name": "NAMED-server-a-refusal-uncounted",
     "file": "game-server/src/foes.js",
-    "old": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n    if (!taken) this._seat(seat, nowMs).refused++;\n",
+    "old": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantName, nowMs);\n",
     "new": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n",
     "tests": [
       "test/server/gameserver_revenant.test.js"

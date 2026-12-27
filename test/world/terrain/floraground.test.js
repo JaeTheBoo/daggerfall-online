@@ -22,6 +22,7 @@ import { midRingSide } from '../../../src/world/terrain/midRingGrid.js';
 import { TerrainGenClient } from '../../../src/world/terrain/terrainGenClient.js';
 import { LAND_VIEW_MAX } from '../../../src/world/landView.js';
 import { hostText } from '../../hostText.mjs';
+import { grassGroundText } from '../../grassGroundText.mjs';   // the grass's ground: the host, its near ring and the ground law
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;   // a normalized sample in metres
 const CELL = TERRAIN_SIZE / (H - 1);
@@ -96,7 +97,7 @@ test('FLORA-GROUND the ground\'s one law is the drawn ground: walkGroundAt is th
   assert.equal(walkGroundAt(hm, 3 * CELL, 7 * CELL), surfaceHeightAt(hm, 3 * CELL, 7 * CELL, 1));
   const W = hostText('src/scenes/world.js');
   assert.match(W, /return walkGroundAt\(p\.samples, lx, lz\) \+ t\[1\];/, 'the walk floor');
-  assert.match(W, /const h = walkGroundAt\(p\.samples, lx, lz\);/, 'the grass');
+  assert.match(grassGroundText(), /const h = walkGroundAt\(p\.samples, lx, lz\);/, 'the grass');
   assert.doesNotMatch(W, /at\(ix, iz\) \* \(1 - sx\) \* \(1 - sz\)/, 'the bilinear walk floor gone, not merely unused');
 });
 

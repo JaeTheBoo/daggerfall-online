@@ -116,9 +116,10 @@ export const layoutFoeYawDeg = (e) => ((e.mobileType * 73 + Math.round(e.x + e.z
 
 /** DEX3: the dungeon as a mod's transition event sees it - its LocationId (the fill's seed) and the place a table is
  *  picked for (`dungeon`: DFLocation.Dungeon.RecordElement.Header.Unknown2 and the region, the seed Daggerfall Enemy
- *  Expansion's SelectDungeonTable draws its pick from, BestiaryMod.cs:1740-1743). A host spreads it into the options. */
-export const dungeonPlace = (dfLocation) => ({
-  locationId: dfLocation.dungeon.recordElement.header.locationId,
+ *  Expansion's SelectDungeonTable draws its pick from, BestiaryMod.cs:1740-1743). A host spreads it into the options.
+ *  `seed` stands in for the LocationId in a player's own copy (systems/dungeon/foeRoster.js). */
+export const dungeonPlace = (dfLocation, seed = dfLocation.dungeon.recordElement.header.locationId) => ({
+  locationId: seed,
   dungeon: { unknown2: dfLocation.dungeon.recordElement.header.unknown2, region: dfLocation.regionIndex },
 });
 

@@ -38,6 +38,7 @@ import { sharedClockOn } from '../systems/worldTick.js';   // AUDIT REST II Q3: 
 import { festivalBountyPaid } from '../systems/festival/festivalClient.js';   // WITCH1: a bounty paid asks a find
 import { passBountyPaid } from '../systems/pass/passClient.js';   // STOREFRONT: and a Battle Pass find
 import { longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';
+import { goneForGood, killedForGood, standingNow } from './foeKill.js';
 import { createHuntersMark } from './huntersMark.js';   // HUNTERS-MARK: the hunter's rank and the week's named mark
 import { servedReward, rewardGold } from '../systems/spoilHome.js';
 
@@ -449,8 +450,6 @@ export function createBountyHost(deps) {
   }
 
   // ── packs ─────────────────────────────────────────────────────────
-  const killedOf = (f) => !!f?.dead && (!!f.corpse || (Number(f.entity?.health) || 0) <= 0);
-
   function packTick(now) {
     const outside = deps.playerPixel();
     const below = deps.dungeonPixel?.() ?? null;
@@ -461,8 +460,9 @@ export function createBountyHost(deps) {
       let pack = packs.get(row.id);
       // the kills, as their corpses fall
       if (pack?.foes) {
+        pack.foes = pack.foes.map(standingNow);   // a Troll that got up is the pack's still
         for (const f of pack.foes) {
-          if (f._bountyCounted || !killedOf(f)) continue;
+          if (f._bountyCounted || !killedForGood(f)) continue;
           f._bountyCounted = true;
           const before = bountyStage(p, row.killed);
           row.killed = Math.min(p.count, row.killed + 1);
@@ -475,7 +475,7 @@ export function createBountyHost(deps) {
         // every beast either dead or gone (culled, cleared by a load): the pack is over - what is left stands again
         // FB1029 GRAVE-PACK: an open-air pack is judged by the street's pool in every mode - down in a crypt too
         const pool = deps.foePool?.(!(p.kind === 'dungeon' && !p.graveyard)) ?? null;
-        if (pack.foes.every((f) => f._bountyCounted || f.dead || (pool && !pool.includes(f)))) { packs.delete(row.id); pack = null; }
+        if (pack.foes.every((f) => f._bountyCounted || goneForGood(f) || (pool && !pool.includes(f)))) { packs.delete(row.id); pack = null; }
       }
       if (pack) continue;
       // WHERE the pack stands: the open-ground hunt on its pixel in the open air, the dungeon hunt inside its dungeon

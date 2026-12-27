@@ -414,5 +414,59 @@
     "tests": [
       "test/scenes/aurum_cache_world.test.js"
     ]
+  },
+  {
+    "name": "ABYSS-COFFER-the-same-id-stood-again",
+    "file": "src/scenes/aurumCacheHost.js",
+    "old": "  if (coffer && coffer.id === aurumCachePlaceOf(loc)) return coffer;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
+  },
+  {
+    "name": "ABYSS-COFFER-the-borrowed-coffer-left",
+    "file": "src/scenes/aurumCacheHost.js",
+    "old": "  coffer?.takeAway();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
+  },
+  {
+    "name": "ABYSS-COFFER-the-line-said-twice",
+    "file": "src/scenes/aurumCacheHost.js",
+    "old": "quiet: coffer?.open === false",
+    "new": "quiet: false",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
+  },
+  {
+    "name": "ABYSS-COFFER-the-line-never-said",
+    "file": "src/scenes/aurumCacheHost.js",
+    "old": "quiet: coffer?.open === false",
+    "new": "quiet: true",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
+  },
+  {
+    "name": "ABYSS-COFFER-quiet-unread",
+    "file": "src/scenes/aurumCacheHost.js",
+    "old": "if (!coffer.open && !deps.quiet) say(",
+    "new": "if (!coffer.open) say(",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
+  },
+  {
+    "name": "ABYSS-COFFER-the-rename-unwired",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "        _aurumCache = restandAurumCache(_aurumCache, api, dfLocation, lootPiles, { meshes: deps });   // the coffer the relay's proof of this room can open\n",
+    "new": "",
+    "tests": [
+      "test/scenes/aurum_cache_world.test.js"
+    ]
   }
 ]

@@ -9,7 +9,7 @@
 // A leaf: statMods alone, so combat/ and systems/ both read it with no cycle. The loot's share comes through a named
 // registry, as SET2's spell-cost modifiers do (systems/spellcost.js registerSpellCostMod).
 
-import { liveStat, MAX_STAT_VALUE } from './statMods.js';
+import { liveStat } from './statMods.js';
 
 /** The Speed a cast runs at rate 1 - the attribute's middle. */
 export const CAST_SPEED_PIVOT = 50;
@@ -27,9 +27,10 @@ export function registerCastSpeedMod(name, fn) {
   else _mods.delete(name);
 }
 
-/** Speed's share alone: 1 at the pivot, the attribute clamped to its own range first. */
+/** Speed's share alone: 1 at the pivot. A live Speed past 100 keeps adding, already bent by its curve
+ *  (statMods.js liveStat), and castRate's CAST_RATE_MAX holds the whole. */
 export function speedCastRate(speed) {
-  const s = Math.min(MAX_STAT_VALUE, Math.max(0, Number.isFinite(speed) ? speed : CAST_SPEED_PIVOT));
+  const s = Math.max(0, Number.isFinite(speed) ? speed : CAST_SPEED_PIVOT);
   return 1 + (s - CAST_SPEED_PIVOT) / CAST_SPEED_SPAN;
 }
 

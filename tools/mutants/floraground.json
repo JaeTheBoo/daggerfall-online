@@ -20,7 +20,7 @@
   },
   {
     "name": "FLORA-GROUND-the-grass-off-the-law",
-    "file": "src/scenes/world.js",
+    "file": "src/render/grassGround.js",
     "old": "const h = walkGroundAt(p.samples, lx, lz);",
     "new": "const h = surfaceHeightAt(p.samples, lx, lz, p._stride ?? 1);",
     "tests": [

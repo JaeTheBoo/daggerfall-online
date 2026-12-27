@@ -170,46 +170,6 @@
     ]
   },
   {
-    "name": "L10N3d2-systems-itemInfo-561-ingredientFormatString",
-    "file": "src/systems/item/itemInfo.js",
-    "old": "    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('northern', '(northern)')), material: '' };",
-    "new": "    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText('{0} {1}', base, localizedText('northern', '(northern)')), material: '' };",
-    "tests": [
-      "test/systems/l10n3d_sites.test.js",
-      "test/systems/l10n3d_talk.test.js"
-    ]
-  },
-  {
-    "name": "L10N3d2-systems-itemInfo-561-northern",
-    "file": "src/systems/item/itemInfo.js",
-    "old": "    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('northern', '(northern)')), material: '' };",
-    "new": "    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, '(northern)'), material: '' };",
-    "tests": [
-      "test/systems/l10n3d_sites.test.js",
-      "test/systems/l10n3d_talk.test.js"
-    ]
-  },
-  {
-    "name": "L10N3d2-systems-itemInfo-562-ingredientFormatString",
-    "file": "src/systems/item/itemInfo.js",
-    "old": "    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('southern', '(southern)')), material: '' };",
-    "new": "    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText('{0} {1}', base, localizedText('southern', '(southern)')), material: '' };",
-    "tests": [
-      "test/systems/l10n3d_sites.test.js",
-      "test/systems/l10n3d_talk.test.js"
-    ]
-  },
-  {
-    "name": "L10N3d2-systems-itemInfo-562-southern",
-    "file": "src/systems/item/itemInfo.js",
-    "old": "    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('southern', '(southern)')), material: '' };",
-    "new": "    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, '(southern)'), material: '' };",
-    "tests": [
-      "test/systems/l10n3d_sites.test.js",
-      "test/systems/l10n3d_talk.test.js"
-    ]
-  },
-  {
     "name": "L10N3d2-systems-itemInfo-625-unknownAuthor",
     "file": "src/systems/item/itemInfo.js",
     "old": "    .replaceAll('%ba', authorMacro ?? localizedText('unknownAuthor', 'unknown author'))",

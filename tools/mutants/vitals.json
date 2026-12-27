@@ -431,8 +431,8 @@
   {
     "name": "POOLS-no-wellspring-round",
     "file": "game-server/src/poolCount.js",
-    "old": "      m: share(skyM + (attune?.pct ?? 0), skyM + (attune?.low ?? attune?.pct ?? 0)),\n",
-    "new": "      m: share(skyM, skyM),\n",
+    "old": "      m: share(skyM + willM + (attune?.pct ?? 0), skyM + willM + (attune?.low ?? attune?.pct ?? 0)),\n",
+    "new": "      m: share(skyM + willM, skyM + willM),\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -1206,7 +1206,7 @@
   {
     "name": "VAMP-strike-heals-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');\n",
+    "old": "      this.healSent(seat, Math.min(dmg, leftByLeech), nowMs, 'vampiric');\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -1215,7 +1215,7 @@
   {
     "name": "VAMP-heal-never-sent",
     "file": "game-server/src/seatVitals.js",
-    "old": "    seat.send?.({ t: 'gain', h });\n",
+    "old": "    seat.send?.({ t: 'gain', h, ...said });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -1224,8 +1224,8 @@
   {
     "name": "VAMP-shaft-heals",
     "file": "game-server/src/seatVitals.js",
-    "old": "if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric))",
-    "new": "if (dmg > 0 && blades.some(vampiric))",
+    "old": "how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)",
+    "new": "dmg > 0 && blades.some(vampiric)",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -1500,8 +1500,8 @@
   {
     "name": "MADE-judge-read-on-its-own-door",
     "file": "game-server/src/judgeLaidPlaces.js",
-    "old": "const madeLaid = (raw, room) => underPacks(layoutPacksOfTag(Math.floor(raw / TAG_UNIT)), () => madeBuilding(files, room)?.type ?? null);",
-    "new": "const madeLaid = (raw, room) => madeBuilding(files, room)?.type ?? null;",
+    "old": "const madeLaid = (tag, room) => underPacks(layoutPacksOfTag(tag), () => madeBuilding(files, room)?.type ?? null);",
+    "new": "const madeLaid = (tag, room) => madeBuilding(files, room)?.type ?? null;",
     "tests": [
       "test/server/stock_madetownshelves.test.js"
     ]
@@ -2208,8 +2208,8 @@
   {
     "name": "MADE-tag-bound",
     "file": "game-server/src/madeBuildings.js",
-    "old": "if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
-    "new": "if (!m) return null;",
+    "old": "if (!building || building.tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
+    "new": "if (!building) return null;",
     "tests": [
       "test/server/gameserver_madecapitals.test.js"
     ]

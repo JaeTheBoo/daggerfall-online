@@ -201,6 +201,7 @@ import { bindings } from './input.js';
 import { actionsForCode } from '../systems/inputActions.js';   // UXB1-S: every action its key carries, shared or not
 import { smoothstep } from '../systems/mathf.js';   // MAP-FIELD7: the ONE easing, so the sheet travels like everything else in the port
 import { hubMapWord, hubTitle } from '../systems/region/regionHubs.js';   // HUB1: a region hub's word on the label and its title in the box
+import { dungeonSkullRow } from './dungeonSkulls.js';
 import { tierPhrase } from '../systems/dungeon/dungeonTier.js';   // TIER1: a dungeon's tier and size on the label and in the box, online
 import { TV_WHO_GROUPS, TV_WHO_TEXT, TV_KIN_COLORS, TV_KIN_LEGEND, travelViewWho, toggleTravelViewWho, cycleTravelViewRenown, playerShown, playersOnMaps, toggleTravelViewFilter } from '../systems/travel/travelViewFilters.js';   // OW-WHO / OW-KIN: the players' filters and colours, the Overworld's own
 import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a seat's Charter in the box
@@ -2789,7 +2790,7 @@ export class HeldMapWindow {
   _tapTip(sx, sy, cx, cy) {
     const hit = this._sheet?.hoverLabel?.(sx, sy) ?? null;
     if (!hit?.tip) return;
-    if (this._chrome?.label) this._chrome.label.textContent = hit.label ?? '';
+    this._sayLabel(hit);
     this._hoverAt = { sx, sy, cx, cy };
     this._tipUntil = this._clock + TAP_TIP_S;
     this._showTip(hit.tip, cx, cy);
@@ -2801,8 +2802,22 @@ export class HeldMapWindow {
     const h = this._hoverAt;
     if (!h || this._phase !== 'map') { this._showTip(null); return; }
     const hit = this._sheet?.hoverLabel?.(h.sx, h.sy) ?? null;
-    if (this._chrome?.label) this._chrome.label.textContent = hit?.label ?? '';
+    this._sayLabel(hit);
     this._showTip(hit?.tip ?? null, h.cx, h.cy);
+  }
+
+  /** The label line's words for what the pointer is over, and a far dungeon's skulls under them. Written only when it
+   *  changes, so a pointer that moves within one mark never makes the skulls' pictures again. */
+  _sayLabel(hit) {
+    const label = this._chrome?.label;
+    if (!label) return;
+    const words = hit?.label ?? '';
+    const skulls = hit?.skulls ?? 0;
+    if (label.textContent === words && this._labelSkulls === skulls) return;
+    label.textContent = words;
+    this._labelSkulls = skulls;
+    const row = dungeonSkullRow(skulls);
+    if (row) label.append(row);
   }
 
   /** The inked mark under the cursor - only a mark the current band
@@ -3471,7 +3486,8 @@ export class HeldMapWindow {
     // places stand. The box read MAPS.BSA's regions alone, so Solitude, Whiterun, the Imperial City - every one of the 296
     // names past the Bay - was never found.
     const ink = this._tamriel ? tamrielInkFor(this._model) : null;
-    const gen = ink ? discoveryGeneration() : 0;   // FIND-FOUND: a place found while the sheet stands is in the box at once
+    // a place found while the sheet stands is in the box at once, and a found lair the day's roll renames under its new name
+    const gen = ink ? `${discoveryGeneration()}|${this.deps.tamrielPlacesVersion?.() ?? ''}` : '';
     // The quests' places past the Bay, found or not: read on each find (a handful), the index rebuilt only when they change
     const questRows = ink ? tamrielQuestRows(this.deps.questSites?.() ?? []) : [];
     const questKey = questRows.map((row) => `${row.name}@${row.x},${row.y}`).join(';');
@@ -3481,7 +3497,7 @@ export class HeldMapWindow {
     const byName = new Map(base.byName);   // display name -> [entry]
     // FIND-FOUND: and the countryside's and the lairs' places the player has found - no list holds them (ui/tamrielInk.js
     // tamrielFoundRows); a quest's town past the Bay, found when its questor gave the quest there, was never in the box
-    for (const row of ink ? tamrielFoundRows(foundMadePlaces()) : []) {
+    for (const row of ink ? tamrielFoundRows(foundMadePlaces(), this.deps.tamrielPlaceName) : []) {
       byName.set(row.name, [...(byName.get(row.name) ?? []), { name: row.name, regionName: row.regionName, pastBay: true, port: row.port, pos: { x: row.x, y: row.y } }]);
     }
     // A quest's place the box does not already hold on that pixel (a listed town, a found farm)
@@ -3889,7 +3905,7 @@ export class HeldMapWindow {
           : (this._sheet?.hoverLabel?.(hx, hy) ?? null);
         // NOTE-PIN: a label that changes is the pointer onto or off a mark - repaint, so a waypoint lights and dims
         if (this._chrome.label.textContent !== (hit?.label ?? '')) this._dirty = true;
-        this._chrome.label.textContent = hit?.label ?? '';
+        this._sayLabel(hit);
         this._chrome.stage.style.cursor = hit?.cursor ?? '';
         // EVENT-TIP: a world event's card at the pointer; a tab or a place answers with none
         this._hoverAt = tab ? null : { sx: hx, sy: hy, cx: e.clientX, cy: e.clientY };
@@ -4078,14 +4094,15 @@ export class HeldMapWindow {
       // UpdateRegionLabel's own "Region : Location" reading - HUB1: and a hub's word after it, online
       const hub = m.hub ? ` (${hubMapWord(m.hub)})` : '';
       // TIER1 (Super-Dungeons.md section 12): a dungeon's tier and its size, online - the host's word (deps.tierAt)
-      const tier = tierPhrase(this.deps.tierAt?.(m.summary) ?? null);
+      const dungeon = this.deps.tierAt?.(m.summary) ?? null;
+      const tier = tierPhrase(dungeon);
       // SEAT-TIP (FIELD BUGS 2026-10-04e): a seat - a town that can be taken - answers with its card: who holds it, and
       // this week's battle (the mark's seat is the one the poll dressed; the EVENT-TIP card shows it). TOWN-ECON
       // (bible/06-Systems/Town-Economy-Arc.md 3): online every town answers with its own - its economy, then its guild
       // control, a seat's lines after the town's (deps.townTipAt, net/townEconLaw.js townTipOf)
       const card = this.deps.townTipAt?.(m.summary) ?? (m.seat ? seatTipOf(m.seat) : null);
       const tip = card ? readTip(card, { textMax: SEAT_TIP_TEXT_MAX, linesMax: TOWN_TIP_LINES_MAX }) : null;
-      return { label: (region && name ? `${region} : ${name}` : name) + hub + (tier ? ` (${tier})` : ''), cursor: 'pointer', ...(tip ? { tip } : {}) };
+      return { label: (region && name ? `${region} : ${name}` : name) + hub + (tier ? ` (${tier})` : ''), cursor: 'pointer', ...(dungeon?.skulls ? { skulls: dungeon.skulls } : {}), ...(tip ? { tip } : {}) };
     }
     // EVENT-TIP: the gate's ring holds an area - anywhere in it that is not a place answers with the gate's card
     const g = this._gateAt(sx, sy);

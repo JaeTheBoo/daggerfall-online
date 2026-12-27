@@ -9,10 +9,10 @@
 // runs across every one: the carrier's own two words either side are the crossing, in the struck player's favour still (a
 // crossing that straddles the arc's waking or its dying is not counted).
 //
-// WHAT IT ANSWERS: `hits` - each plain blow's share (an element's is the struck member's own save, never counted; the
-// Tonal Wave is jumped, which a pose cannot say); and `struck` - EVERY account a blow or hazard of any kind met, element
-// or plain, whose cell it knocks from its hands (net/ketch/ketchBrain.js dropCell - the arc-coils' law, and every blow's on
-// a carrier). The Warden's own are its fight's (net/ketch/ketchWarden.js judgeWarden).
+// WHAT IT ANSWERS: `hits` - each plain blow's share, less what armour could take (an element's is the member's own save,
+// never counted; the Tonal Wave is jumped, which a pose cannot say); and `struck` - EVERY account a blow or hazard of any
+// kind met, whose cell it knocks from its hands (net/ketch/ketchBrain.js dropCell - the arc-coils' law, and every blow's
+// on a carrier). The Warden's own are its fight's (net/ketch/ketchWarden.js judgeWarden).
 //
 // PURE: the voyage, its bodies (`{sub, x, z, y, dead, tr}` - `tr` the relay's trail `[[t, x, z, y], ...]`, the deck's
 // frame), the clock in; its blows marked in place (`bj` judged, `bh` the bodies a span caught). Not a DFU member.
@@ -20,12 +20,27 @@
 import { posAt, posAfter, posYAt } from '../bossRef.js';
 import { deepIn, BODY_AFTER_MS } from '../bossBody.js';
 import { egInShape } from '../eliteGates/egShape.js';
+import { countedShare } from '../gate/gateStrike.js';
 import { hazardsBetween, deckZoneAt } from './ketchDeck.js';
 
 /** A body stands on a blow's storey within this of its floor's height. */
 export const KT_STOREY_BAND = 2.5;
 /** The longest stretch of the shared clock one beat judges hazards over (s) - a woken room's gap is not a gale of hammers. */
 export const KT_HAZARD_SPAN_S = 2;
+
+/**
+ * Whether the struck member's armour meets `blow`: a plain one that a construct or the Warden aims, which carries its
+ * body's number `o`. A hazard of the ship's own carries none and a blow on the whole bridge carries 0, and armour takes
+ * nothing off either. The struck screen and the relay's count both ask this.
+ * @param {{ o?: number, el?: string | null }} blow @returns {boolean}
+ */
+export const armourMeets = (blow) => blow.el == null && (blow.o ?? 0) > 0;
+/**
+ * What the relay counts of plain blow `blow`'s `share` of a member's health: the least any armour could leave of it
+ * where armour meets it, else the whole.
+ * @param {{ o?: number, el?: string | null }} blow @param {number} share @returns {number}
+ */
+export const shareCounted = (blow, share) => (armourMeets(blow) ? countedShare(share, blow.el) : share);
 
 const inBlow = (a, x, z) => (a.s ?? []).some((s) => egInShape(s, x, z));
 /** Is body `b` deep in blow `a` at its landing - before it and after it both, on its storey? */
@@ -77,7 +92,7 @@ function judgeOne(a, live, now, hits, struck) {
   if (a.bj || now < a.at + BODY_AFTER_MS) return;
   a.bh ??= [];
   const sp = Math.max(0, a.sp ?? 0),
-    share = a.el == null && !a.jp ? Math.min(1, Math.max(0, a.p)) : 0;
+    share = a.el == null && !a.jp ? shareCounted(a, Math.min(1, Math.max(0, a.p))) : 0;
   for (const b of live) {
     if (a.bh.includes(b.sub)) continue;
     const met =

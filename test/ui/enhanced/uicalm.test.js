@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { HOME_OFFLINE, HOME_LINKS, offlineSection } from '../../../src/ui/enhanced/enhancedMenu.js';
 import { saddleShown, saddleAlert, saddleNote, saddleHello, SADDLE_HELLO_MS, SADDLE_PANEL_MODES } from '../../../src/ui/enhanced/enhancedSaddle.js';
 import { UI_CALM_CSS, P, CALM_INK } from '../../../src/ui/uiCalmStyle.js';
-import { classWayOf, leadingAttributes, CLASS_WAYS, muteConstellation, untangleLabels } from '../../../src/ui/enhanced/enhancedChargen.js';
+import { classWayOf, leadingAttributes, CLASS_WAYS, muteConstellation } from '../../../src/ui/enhanced/enhancedChargen.js';
 import { ChargenFlow } from '../../../src/ui/chargen.js';
 import { audio } from '../../../src/systems/audio.js';
 import { SOUND } from '../../../src/systems/soundClips.js';
@@ -21,7 +21,7 @@ const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8'
 
 test('UI-CALM the front door asks which world first: Online and Offline the two doors, Online first; Continue, New Game, Load Game and the Test Room behind Offline, each backing out to it; Settings and Overhauls plaques in the foot; the rail Online first, Offline\'s four under their word (mutants: UICALM-offline-escapes-to-top, UICALM-online-second)', () => {
   assert.deepEqual([...HOME_OFFLINE], ['Continue', 'New Game', 'Load Game', 'Test Room']);
-  assert.deepEqual([...HOME_LINKS], ['Settings', 'Overhauls', 'Replacements']);
+  assert.deepEqual([...HOME_LINKS], ['Settings', 'Overhauls', 'Replacements', 'Music']);
   assert.deepEqual(['continue', 'new', 'load', 'test', 'online', 'settings', 'about'].map(offlineSection), [true, true, true, true, false, false, false]);
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const doors = menu.slice(menu.indexOf('function drawDoors(menu) {'), menu.indexOf('/** PX1b: three-zone foot'));
@@ -132,21 +132,8 @@ test('UI-CALM the windows read: the quiet ink a step lighter and the type floor 
   assert.match(rd('src/ui/enhanced/enhancedChargen.js'), /stageSecondary = \{ label: 'Start over',/);
 });
 
-test('UI-CALM II the walk polished (a player: "cheap letters, overlapping, dotted lines everywhere, the highlighting of words is bad, the summary board looks cut off"): the map\'s names are plates over it, moved off one another, the unchoosable one first; a confirm card scrolls its words and keeps its presses; no dotted rule left in Daggerfall Online Grimoire; Settings and Overhauls in the foot\'s box; a refused Firmament read says so (mutants: UICALM-labels-stay-crossed, UICALM-inert-holds-its-place, UICALM-links-back-on-the-book, UICALM-firm-silent, UICALM-list-scrolls-again)', () => {
-  // two names over one point: moved apart, up and down, the same way they lean, and inside the map
-  const a = untangleLabels([{ x: 100, y: 50, w: 80, h: 20 }, { x: 110, y: 52, w: 80, h: 20 }], { width: 400, height: 200 });
-  assert.ok(Math.abs(a[0].y - a[1].y) >= 24 - 1e-9, 'apart by their heights and the gap');
-  assert.deepEqual([a[0].x, a[1].x], [100, 110], 'never across - a name stays over its own land');
-  assert.ok(a[0].y < a[1].y, 'the lower one goes down');
-  // the Imperial Province's name gives way alone
-  const b = untangleLabels([{ x: 200, y: 100, w: 120, h: 20, inert: true }, { x: 210, y: 100, w: 90, h: 20 }], { width: 400, height: 200 });
-  assert.deepEqual(b[1], { x: 210, y: 100 }, 'a homeland\'s name holds its place');
-  assert.ok(Math.abs(b[0].y - 100) >= 24 - 1e-9, 'the inert one moved');
-  // names apart already are left alone, and a name is kept inside the map
-  assert.deepEqual(untangleLabels([{ x: 50, y: 50, w: 40, h: 20 }, { x: 300, y: 150, w: 40, h: 20 }], { width: 400, height: 200 }), [{ x: 50, y: 50 }, { x: 300, y: 150 }]);
-  assert.deepEqual(untangleLabels([{ x: 2, y: 199, w: 40, h: 20 }], { width: 400, height: 200 }), [{ x: 20, y: 190 }]);
+test('UI-CALM II the walk polished (a player: "cheap letters, overlapping, dotted lines everywhere, the highlighting of words is bad, the summary board looks cut off"): a confirm card scrolls its words and keeps its presses; no dotted rule left in Daggerfall Online Grimoire; Settings and Overhauls in the foot\'s box; a refused Firmament read says so (mutants: UICALM-labels-stay-crossed, UICALM-inert-holds-its-place, UICALM-links-back-on-the-book, UICALM-firm-silent, UICALM-list-scrolls-again)', () => {
   const wiz = rd('src/ui/enhanced/enhancedChargen.js');
-  assert.match(wiz, /const tag = el\(p\.inert \? 'span' : 'button', `maplabel/, 'the names are the page\'s plates');
   assert.doesNotMatch(wiz, /svg\('text'/, 'not words in map units inside the picture');
   assert.equal((wiz.match(/const body = el\('div', 'dscroll'\);/g) ?? []).length, 2, 'the race\'s and the class\'s cards scroll their words');
   const css = UI_CALM_CSS;
@@ -163,12 +150,12 @@ test('UI-CALM II the walk polished (a player: "cheap letters, overlapping, dotte
   assert.doesNotMatch(rd('src/ui/firmamentWindow.js'), /dotted/, 'nor in the Firmament');
   // a way out that is also a warn press (the Firmament's Close) is the Exit plate: its yellow, no line, lit under the pointer
   assert.match(grim, /\$\{G\} \[data-grim-exit\]:is\(\$\{list\(R\.warn\)\}\), \$\{G\} \[data-grim-on="wood"\]\[data-grim-exit\]:is\(\$\{list\(R\.warn\)\}\) \{ color: \$\{T\.yellow\} !important; text-decoration: none !important; \}/);
-  // Settings and Overhauls: the foot's box, beside Screenshots and About - not the book
+  // the settings pages: the foot's Options plaque, with Screenshots and About - not the book
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const doors = menu.slice(menu.indexOf('function drawDoors(menu) {'), menu.indexOf('/** PX1b: three-zone foot'));
   assert.doesNotMatch(doors, /HOME_LINKS/, 'not on the book');
-  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n      for \(const label of HOME_LINKS\) \{/, 'in the foot');
-  assert.match(menu, /pages\.append\(shots, about\);\n\s*right\.append\(pages\);/, 'Screenshots and About in their own row, after the links');
+  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n      const links = HOME_LINKS\.map\(\(label\) => \{/, 'in the foot');
+  assert.match(menu, /right\.append\(optionsPlaque\(\[\.\.\.links, shots, about\], /, 'in the Options list, Screenshots and About after them');
   // the Firmament: a read the service refused is said, never shown as "0 of 0"
   const firm = rd('src/ui/firmamentWindow.js');
   assert.match(firm, /const fail = readFailText\(book\.state\);\n    if \(fail\) say\(fail, true, true\);/);

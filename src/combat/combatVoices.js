@@ -16,7 +16,7 @@
 //   the PLAYER's attack grunt: 20% at the hit frame, never for a
 //     bow (WeaponManager.cs:385-389)
 
-import { RACES } from '../systems/races.js';
+import { RACES, classicRaceId } from '../systems/races.js';
 import { getBool } from '../systems/settings/settings.js'; // SETT: CombatVoices is a real setting now
 
 /** DaggerfallUnity.Settings.CombatVoices, read AT THE POINT OF USE as
@@ -52,7 +52,8 @@ const MALE_PAIN1 = Object.freeze({
  *  Breton/Redguard/Nord roll one of THREE (BretonFemalePain1/2 or
  *  DarkElfFemalePain2); DarkElf/HighElf/WoodElf roll one of TWO
  *  HighElf clips; Khajiit and Argonian their own pairs. */
-export function raceGenderAttackSound(race, gender, rolls = Math.random) {
+export function raceGenderAttackSound(raceId, gender, rolls = Math.random) {
+  const race = classicRaceId(raceId);
   if (gender === 'male') return MALE_PAIN1[race] ?? -1;
   if (race === RACES.Breton || race === RACES.Redguard || race === RACES.Nord) {
     const r = Math.floor(rolls() * 3);
@@ -70,7 +71,8 @@ export function raceGenderAttackSound(race, gender, rolls = Math.random) {
  *  Pain2; females fork on heavyDamage - the big shared group lands
  *  NordFemalePain2 heavy and rolls Redguard/DarkElf Pain1 light;
  *  WoodElf/Khajiit ride the WoodElf pair. */
-export function raceGenderPainSound(race, gender, heavyDamage, rolls = Math.random) {
+export function raceGenderPainSound(raceId, gender, heavyDamage, rolls = Math.random) {
+  const race = classicRaceId(raceId);
   if (gender === 'male') {
     const p1 = MALE_PAIN1[race];
     return p1 != null ? p1 + 1 : -1;

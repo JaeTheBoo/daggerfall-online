@@ -277,12 +277,12 @@ test('LOOT18: the line compare - each line against the same on what a wear repla
   const cmp = LR.lineComparison(e, cand, [worn]);
   assert.deepEqual(cmp.rows.map((r) => [r.text, r.delta]), [[LR.affixLabel(cand.affixes[0]), 6], [LR.affixLabel(cand.affixes[1]), null], [LR.affixLabel(cand.affixes[2]), -5]]);
   assert.deepEqual(cmp.lost, [LR.affixLabel(worn.affixes[1])], 'the Strength it would lose');
-  assert.deepEqual(cmp.rows[2].resist, { now: 20, then: 15 }, 'the fire the rolled gear counts, now and after');
+  assert.deepEqual(cmp.rows[2].resist, { now: 20, then: 15, cutNow: 0, cutThen: 0 }, 'the fire the rolled gear counts, now and after');
   // a resistance past the cap counts as the cap
   const shield = known(LR.applyRarity(mintCondition({ group: 'Armor', templateIndex: 109, material: 0x0201, name: 'Shield', flags: 0 }), 'rare', lcg(13)));
   shield.affixes = [{ id: 'resist', param: 'fire', value: 35 }];
   e.items.push(shield); equipItem(e, shield);
-  assert.deepEqual(LR.lineComparison(e, cand, [worn]).rows[2].resist, { now: LR.RESIST_CAP, then: LR.RESIST_CAP }, '55 then 50: both at the cap');
+  assert.deepEqual(LR.lineComparison(e, cand, [worn]).rows[2].resist, { now: LR.RESIST_CAP, then: LR.RESIST_CAP, cutNow: 2, cutThen: 1 }, '55 then 50: both at the cap, the points past it a cut');
   // nothing to say
   assert.equal(LR.lineComparison(e, cand, []), null, 'a wear that replaces nothing');
   const unknown = LR.applyRarity(sword(), 'rare', lcg(14));

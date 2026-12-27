@@ -1,0 +1,42 @@
+[
+  {
+    "name": "LOGIN-LOAD-the-height-map-copied",
+    "file": "src/formats/woodsFile.js",
+    "old": "  const heights = bytes.subarray(start, start + MAP_BUFFER_LENGTH);\n",
+    "new": "  const heights = bytes.slice(start, start + MAP_BUFFER_LENGTH);\n",
+    "tests": ["test/formats/woodsheightmap.test.js"],
+    "why": "a copy misses the boot's smoothing, written in place, and the roads are found under the wrong print"
+  },
+  {
+    "name": "LOGIN-LOAD-a-cut-file-answered",
+    "file": "src/formats/woodsFile.js",
+    "old": "  return heights.length === MAP_BUFFER_LENGTH ? heights : null;\n",
+    "new": "  return heights;\n",
+    "tests": ["test/formats/woodsheightmap.test.js"],
+    "why": "half a height map printed as a whole one"
+  },
+  {
+    "name": "LOGIN-LOAD-the-clips-lengths-unread",
+    "file": "src/formats/morrowind/mwRigReach.js",
+    "old": "      length = Math.max(length, longestSample(track?.translations, 3));\n",
+    "new": "",
+    "tests": ["test/formats/morrowind/mwrigreach.test.js"],
+    "why": "a clip that slides a bone out carries the arm past the far plane, and the swing is cut off"
+  },
+  {
+    "name": "LOGIN-LOAD-a-curve-past-its-keys",
+    "file": "src/formats/morrowind/mwKeys.js",
+    "old": "    longest = Math.max(longest, Math.sqrt(Math.max(value, inControl, outControl)));\n",
+    "new": "    longest = Math.max(longest, Math.sqrt(value));\n",
+    "tests": ["test/formats/morrowind/mwrigreach.test.js"],
+    "why": "a curve swings wider than its keys between them, and the limit is nearer than the pose"
+  },
+  {
+    "name": "LOGIN-LOAD-the-pack-buffer-left-bound",
+    "file": "src/render/pixelReadback.js",
+    "old": "  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);   // bound, it would take every other read of the page\n",
+    "new": "",
+    "tests": ["test/render/pixelreadback.test.js"],
+    "why": "every plain readPixels of the page fails while a portrait is on its way"
+  }
+]

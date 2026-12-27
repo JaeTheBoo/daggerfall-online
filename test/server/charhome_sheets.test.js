@@ -1,12 +1,12 @@
 // Sheet music a kill drops, rolled by the character's home (server/src/homeSheets.js). The game server tells the home
-// a kill; the home rolls the game's own chance, picks a tune the save's music box does not hold, lays the sheet in the
+// a kill; the home rolls the game's own chance, picks a tune the save neither plays nor holds a sheet of, lays the sheet in the
 // save under an id of its own and tells the page a change that adds it, with its word. The page asks for the piece
 // and is answered that the home has it. Before, the page rolled the drop itself and the home took the sheet back as a
 // piece of no source. Over a real home; the page's side is test/systems/musicsheet_home.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sheetsLaid, sheetsServed, SHEETS_A_BATCH } from '../../server/src/homeSheets.js';
-import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_CHANCE, MUSIC_TUNES, MUSIC_BOX_VENDOR, sheetTuneOf } from '../../src/systems/musicBox.js';
+import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_CHANCE, MUSIC_TUNES, MUSIC_BOX_VENDOR, sheetTuneOf, mintSheet } from '../../src/systems/musicBox.js';
 import { lawfulItem } from '../../src/systems/item/itemLaw.js';
 import { standHome } from '../homeHarness.mjs';
 
@@ -16,7 +16,7 @@ const seq = (/** @type {number[]} */ ...v) => {
   return () => v[Math.min(i++, v.length - 1)];
 };
 
-test('sheets, the roll: one roll a kill at the game\'s chance, a tune the box does not hold first, a lawful piece under an id', () => {
+test('sheets, the roll: one roll a kill at the game\'s chance, a tune the save does not have, a lawful piece under an id', () => {
   const held = Object.fromEntries(MUSIC_TUNES.slice(1).map((x) => [x.key, 1]));
   const save = { items: [], modData: { [MUSIC_BOX_VENDOR]: { tunes: held, picks: {} } } };
   // a roll at the chance is no drop; one under it is, and the fresh share picks the one tune not held
@@ -26,10 +26,24 @@ test('sheets, the roll: one roll a kill at the game\'s chance, a tune the box do
   assert.deepEqual([m[0].templateIndex, sheetTuneOf(m[0]), lawfulItem(m[0])], [MUSIC_SHEET_TEMPLATE, MUSIC_TUNES[0].key, true]);
   assert.match(m[0].uid, /^[0-9a-f]{16}$/);
   assert.deepEqual(save.items.map((it) => it.uid), [m[0].uid], 'laid in the save\'s pack');
-  // every kill a drop: no more than a change carries
+  // every kill a drop: no more than a change carries, and no two of one tune
   const many = sheetsLaid({ items: [] }, 50, () => 0);
   assert.equal(many.length, SHEETS_A_BATCH);
   assert.equal(new Set(many.map((it) => it.uid)).size, SHEETS_A_BATCH);
+  assert.equal(new Set(many.map((it) => sheetTuneOf(it))).size, SHEETS_A_BATCH);
+});
+
+test('sheets, none the character has: the one tune left is held as a sheet, so no kill lays one, whatever list holds it (mutants: the held sheets unread)', () => {
+  const learned = Object.fromEntries(MUSIC_TUNES.slice(1).map((x) => [x.key, 1]));
+  const lastTune = MUSIC_TUNES[0].key;
+  const box = { [MUSIC_BOX_VENDOR]: { tunes: learned, picks: {} } };
+  for (const held of [{ items: [mintSheet(lastTune)] }, { wagonItems: [mintSheet(lastTune)] }, { bagItems: [mintSheet(lastTune)] }]) {
+    const save = { items: [], ...held, modData: box };
+    assert.deepEqual(sheetsLaid(save, 20, () => 0), [], JSON.stringify(Object.keys(held)));
+  }
+  // every tune learned and none held: none either
+  const all = Object.fromEntries(MUSIC_TUNES.map((x) => [x.key, 1]));
+  assert.deepEqual(sheetsLaid({ items: [], modData: { [MUSIC_BOX_VENDOR]: { tunes: all, picks: {} } } }, 20, () => 0), []);
 });
 
 test('sheets, the home: a kill\'s sheet is laid in the save and told with its word, the page\'s ask is answered as held, and off lays none', async () => {

@@ -256,8 +256,8 @@
   {
     "name": "DECORROOMY-move-drops-ground",
     "file": "server-account/src/homes.js",
-    "old": "'rent_due', 'look', 'layout', 'deed', 'ground']);",
-    "new": "'rent_due', 'look', 'layout', 'deed']);",
+    "old": "'rent_due', 'look', 'layout', 'deed', 'ground', 'land']);",
+    "new": "'rent_due', 'look', 'layout', 'deed', 'land']);",
     "tests": [
       "test/net/arena4b_homes.test.js"
     ]

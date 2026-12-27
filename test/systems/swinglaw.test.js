@@ -58,7 +58,7 @@ test('SWING-LAW: the tempo - Speed 50 is DFU\'s own frame, 100 swings 1.67 times
   assert.equal(swingTempo(50), 1);
   assert.ok(Math.abs(swingTempo(100) - 0.6) < 1e-12 && Math.abs(swingTempo(0) - 1.4) < 1e-12);
   assert.ok(Math.abs(swingTempo(75) - 0.8) < 1e-12, 'a straight line: 0.8% of the swing a point of Speed');
-  assert.equal(swingTempo(150), swingTempo(100), 'held at 100 (a mod or a spell past the cap is still the cap)');
+  assert.equal(swingTempo(150), swingTempo(100), 'held at 100 (Speed past 100 quickens through its pace modifier, combat/swingLaw.js)');
   assert.equal(swingTempo(-40), swingTempo(0));
   assert.equal(swingTempo(NaN), 1, 'no number reads as 50');
   assert.equal(swingFrameSeconds(50), dfu(50));
@@ -79,7 +79,8 @@ test('SWING-LAW: the heft - a weapon\'s base weight as the arm feels it, (150 - 
   assert.ok(Math.abs(swingHeft(7.5, 90) - (1 + 2 * 0.045)) < 1e-12, 'and less than a tenth at 90 (60% of 7.5 is 4.5)');
   assert.ok(swingHeft(7.5, 20) > swingHeft(7.5, 50) && swingHeft(7.5, 50) > swingHeft(7.5, 90), 'the stronger the arm, the lighter the blade');
   assert.equal(swingHeft(40, 0), 1 + SWING_HEFT_MAX, 'at most 35%, whatever the load');
-  assert.equal(swingHeft(7.5, 150), swingHeft(7.5, 100), 'Strength held to 0..100');
+  assert.equal(swingHeft(7.5, 150), 1, 'a live Strength of 150 lifts the blade\'s whole weight');
+  assert.equal(swingHeft(7.5, 200), swingHeft(7.5, 150), 'Strength held to 0..150');
   assert.equal(swingHeft(NaN, 50), 1, 'no weight weighs nothing');
 });
 

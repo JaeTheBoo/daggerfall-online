@@ -54,17 +54,6 @@
     ]
   },
   {
-    "name": "REVENANT-no-cap",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "  if (living.length > REVENANT_MAX) {",
-    "new": "  if (living.length > REVENANT_MAX * 10) {",
-    "tests": [
-      "test/systems/revenant.test.js",
-      "test/systems/revenant/unquiet.test.js",
-      "test/systems/revenant/revenant_audit.test.js"
-    ]
-  },
-  {
     "name": "REVENANT-two-out-at-once",
     "file": "src/systems/revenant/revenant.js",
     "old": "  if (living.some((r) => r.out)) return null;\n",
@@ -157,8 +146,8 @@
   {
     "name": "FOE-TITLE-the-elite-unnamed",
     "file": "src/systems/foeTitle.js",
-    "old": "  const special = entity?.staffBoss ? `Mighty ${named}` : (lead ?? (entity?.eliteFoe ? `Elite ${named}` : named)); // STAFF-EVENT: a staff event's mini boss (systems/eliteFoes.js promoteStaffBoss)",
-    "new": "  const special = entity?.staffBoss ? `Mighty ${named}` : (lead ?? named); // STAFF-EVENT: a staff event's mini boss (systems/eliteFoes.js promoteStaffBoss)",
+    "old": "    : (lead ?? (entity?.eliteFoe && !lore ? `Elite ${named}` : named)); // STAFF-EVENT",
+    "new": "    : (lead ?? named); // STAFF-EVENT",
     "tests": [
       "test/systems/elitefloor_foetitle.test.js"
     ]

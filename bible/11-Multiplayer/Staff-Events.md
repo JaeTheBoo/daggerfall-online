@@ -74,8 +74,9 @@ KIND" (`src/systems/foeTitle.js`), glowing yellow (`STAFF_BOSS_GLOW`, drawn as `
 - again if it stands nowhere for `STAFF_BOSS_LOST_MS` (`staffBossLost`); never twice for one call while one stands.
 
 It is hard on purpose: no shove, Hurt, stagger or paralysis; `STAFF_BOSS_MIN_METAL` Silver to cut it and
-`STAFF_BOSS_ARMOR` on every part; `STAFF_BOSS_SPELL_TAKEN` of each spell's damage; and one hit takes at most
-`STAFF_BOSS_HIT_SHARE` of its maximum divided by the fighters, counted to `STAFF_BOSS_FIGHTERS_MAX` (`staffBossHit`).
+`STAFF_BOSS_ARMOR` on every part; `STAFF_BOSS_SPELL_TAKEN` of each spell's damage, and as an elite no instant death;
+and one hit takes at most `STAFF_BOSS_HIT_SHARE` of its maximum divided by the fighters, counted to
+`STAFF_BOSS_FIGHTERS_MAX` (`staffBossHit`).
 Its health is exactly what staff set: the party toughness scaling skips it (`src/scenes/exteriorFoes.js`). A peer's
 blow past `PEER_HIT_DMG_MAX` lands at that cap on it, and its health is said on the wire as a share of `FOE_HEALTH_MAX`.
 A peer's copy is held to the event's health, not a plain elite's (`staffBossBound`).

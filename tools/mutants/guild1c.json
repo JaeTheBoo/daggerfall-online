@@ -275,8 +275,8 @@
   {
     "name": "GUILD1c-guild-line-refused-by-the-law",
     "file": "src/net/wire.js",
-    "old": "export const CHAT_LINE_CHANNELS = Object.freeze(['party', 'guild', 'staff']);",
-    "new": "export const CHAT_LINE_CHANNELS = Object.freeze(['party', 'staff']);",
+    "old": "export const CHAT_LINE_CHANNELS = Object.freeze(['party', 'guild', 'staff', 'pm']);",
+    "new": "export const CHAT_LINE_CHANNELS = Object.freeze(['party', 'staff', 'pm']);",
     "tests": [
       "test/net/guild1c.test.js"
     ]
@@ -347,8 +347,8 @@
   {
     "name": "GUILD1c-the-partys-flag-read-for-the-guild",
     "file": "src/net/online.js",
-    "old": "if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : this.chanOk))) return false;   // GUILD1c: a guild's line",
-    "new": "if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !this.chanOk)) return false;   // GUILD1c: a guild's line",
+    "old": "if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : ch === 'pm' ? this.pmOk : this.chanOk))) return false;   // GUILD1c: a guild's line",
+    "new": "if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'pm' ? this.pmOk : this.chanOk))) return false;   // GUILD1c: a guild's line",
     "tests": [
       "test/net/guild1c.test.js"
     ]
@@ -356,8 +356,8 @@
   {
     "name": "GUILD1c-guild-lines-on-the-rooms-bucket",
     "file": "src/net/online.js",
-    "old": ": ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : chatInGate",
-    "new": ": ch === 'guild' ? chatInGate(this._inChat.get(room), now) : chatInGate",
+    "old": ": ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : ch === 'pm' ? pmChatInGate",
+    "new": ": ch === 'guild' ? chatInGate(this._inChat.get(room), now) : ch === 'pm' ? pmChatInGate",
     "tests": [
       "test/net/guild1c.test.js"
     ]
@@ -446,10 +446,10 @@
     ]
   },
   {
-    "name": "GUILD1c-g-taken-from-the-world",
+    "name": "GUILD1c-g-not-the-guild's",
     "file": "src/net/chatCommands.js",
-    "old": "    names: Object.freeze(['guild', 'gu']),",
-    "new": "    names: Object.freeze(['guild', 'g']),",
+    "old": "    names: Object.freeze(['guild', 'gu', 'g']),",
+    "new": "    names: Object.freeze(['guild', 'gu']),",
     "tests": [
       "test/net/guild1c.test.js"
     ]
@@ -539,8 +539,8 @@
   {
     "name": "GUILD1c-a-guild-line-on-the-world-tab",
     "file": "src/scenes/world.js",
-    "old": "|| chatLog.push(tab.room === SOCIAL_ROOM && (line.ch === 'party' || line.ch === 'guild') ? line.ch : tab.id, line);",
-    "new": "|| chatLog.push(tab.room === SOCIAL_ROOM && line.ch === 'party' ? 'party' : tab.id, line);",
+    "old": "|| chatLog.push(tab.room === SOCIAL_ROOM && (line.ch === 'party' || line.ch === 'guild') ? line.ch : tab.id, line));",
+    "new": "|| chatLog.push(tab.room === SOCIAL_ROOM && line.ch === 'party' ? 'party' : tab.id, line));",
     "tests": [
       "test/net/guild1c.test.js"
     ]

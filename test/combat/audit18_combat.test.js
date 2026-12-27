@@ -17,7 +17,7 @@ import { RACES } from '../../src/systems/races.js';
 import { createWeapon, assignEnemyEquipment, equipmentItems, ARMOR_ENUM, BODY_PARTS } from '../../src/combat/enemyEquipment.js';
 import {
   createWeaponMachine, machineAttack, machineStep, BOW_NUM_FRAMES,
-  LEFT_UNARMED_ANIMS, CLASSIC_UPDATE_INTERVAL, getMeleeWeaponAnimTime,
+  CLASSIC_UPDATE_INTERVAL, getMeleeWeaponAnimTime,
 } from '../../src/characters/weaponStates.js';
 import { PlayerWeapon, playerAttackOptions, SWING_MODS } from '../../src/combat/playerWeapon.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -301,49 +301,6 @@ test('18: a bow release plays frames 4,5,6 (WeaponBasics.cs BowWeaponAnims row 1
 });
 
 // ---------------------------------------------------------------
-// 10. FPSWeapon's unarmed StrikeLeft special animation.
-// MUTATION: delete the `m.isUnarmed && m.state === 'StrikeLeft'` arm
-// in machineStep -> the sequence collapses to [1,2,3,4,0] over five
-// ticks and all three assertions fail.
-// ---------------------------------------------------------------
-test('18: the unarmed StrikeLeft plays leftUnarmedAnims (FPSWeapon.cs:71, :500-511)', () => {
-  assert.deepEqual([...LEFT_UNARMED_ANIMS], [0, 1, 2, 3, 4, 2, 1, 0]);
-  const tick = getMeleeWeaponAnimTime(50);
-  const run = (isUnarmed) => {
-    const m = createWeaponMachine(false, isUnarmed);
-    machineAttack(m, 'StrikeLeft');
-    const frames = [], hits = [], done = [];
-    for (let t = 1; t <= 12 && m.state !== 'Idle'; t++) {
-      const ev = machineStep(m, tick, 50);
-      frames.push(m.frame);
-      if (ev.includes('hit')) hits.push(t);
-      if (ev.includes('done')) done.push(t);
-    }
-    return { frames, hits, done };
-  };
-  const bare = run(true);
-  assert.deepEqual(bare.frames, [0, 1, 2, 3, 4, 2, 1, 0]);
-  assert.deepEqual(bare.done, [8], 'eight ticks - the swing cannot end early');
-  assert.deepEqual(bare.hits, [3], 'ONE hit: isDamageFinished latches the second visit to frame 2');
-  // an ARMED left strike keeps the generic 5-frame increment
-  const armed = run(false);
-  assert.deepEqual(armed.frames, [1, 2, 3, 4, 0]);
-  assert.deepEqual(armed.done, [5]);
-  assert.deepEqual(armed.hits, [2]);
-  // the branch is the PLAYER's screen weapon only - an enemy rig's
-  // machine is built without the flag and is unaffected
-  assert.equal(createWeaponMachine(false).isUnarmed, false);
-  // and the flag is READ PER STEP, never frozen: sheathing swaps the
-  // rig's weapon between the worn item and null every frame
-  const pw = new PlayerWeapon({ weapon: null });
-  pw.update(0);
-  assert.equal(pw.machine.isUnarmed, true);
-  pw.weapon = { templateIndex: WEAPONS.Longsword, material: 0 };
-  pw.update(0);
-  assert.equal(pw.machine.isUnarmed, false);
-});
-
-// ---------------------------------------------------------------
 // 11. The player option bag is shared, so the bow fork cannot drift.
 // MUTATION: inline the bag back into resolveHit -> playerAttackOptions
 // is gone and the import fails; with the bag present but StrikeDown's
@@ -358,9 +315,9 @@ test('18: playerAttackOptions carries the swing mods a bow release also gets', (
   const weapon = { templateIndex: WEAPONS.Short_Bow, material: 0 };
   const rolls = () => 0;
   assert.deepEqual(playerAttackOptions(weapon, 'StrikeDown', 7, rolls),
-    { weapon, damageMod: 4, toHitMod: -10, backstabChance: 7, rolls });
+    { weapon, damageMod: 4, toHitMod: -10, backstabSkill: 7, rolls });
   assert.deepEqual(playerAttackOptions(weapon, 'Idle'),
-    { weapon, damageMod: 0, toHitMod: 0, backstabChance: 0, rolls: Math.random });
+    { weapon, damageMod: 0, toHitMod: 0, backstabSkill: 0, rolls: Math.random });
   // through the formula: the bag is worth exactly the swing damage mod
   const player = { isPlayer: true, level: 10, skills: 50, stats: STATS };
   const foe = { isPlayer: false, careerIndex: 3, affinity: 'Animal', armor: 0, skills: 0, stats: STATS };
@@ -383,13 +340,13 @@ test('THE BACKSTAB IS INSIDE THE HIT: a miss draws no roll and says nothing', ()
   const weapon = { templateIndex: WEAPONS.Short_Bow, material: 0 };
   // the to-hit chance is CLAMPED to 3..97 (FormulaHelper.cs's own
   // floor), so a miss is forced by the ROLL, not by the modifier: 0.99
-  // fails a 97 and still passes a backstabChance of 100, which is
+  // fails a 97 and still passes a backstabSkill of 100, which is
   // exactly the discriminator this needs.
   for (const [label, w] of [['a weapon', weapon], ['hand to hand', null]]) {
     const said = [];
     let draws = 0;
     const miss = calculateAttackDamage(player, foe,
-      { weapon: w, toHitMod: -100000, backstabChance: 100,
+      { weapon: w, toHitMod: -100000, backstabSkill: 100,
         rolls: () => { draws++; return 0.99; }, say: (m) => said.push(m) });
     assert.equal(miss, 0, `${label}: a miss does no damage`);
     assert.deepEqual(said, [], `${label}: and says NOTHING - no backstab line on a miss`);
@@ -398,7 +355,7 @@ test('THE BACKSTAB IS INSIDE THE HIT: a miss draws no roll and says nothing', ()
     const said2 = [];
     let draws2 = 0;
     const hit = calculateAttackDamage(player, foe,
-      { weapon: w, toHitMod: 100000, backstabChance: 100,
+      { weapon: w, toHitMod: 100000, backstabSkill: 100,
         rolls: () => { draws2++; return 0.5; }, say: (m) => said2.push(m) });
     assert.ok(hit > 0, `${label}: the hit lands`);
     assert.deepEqual(said2, ['Successful backstab!'], `${label}: and announces the backstab (Internal_Strings.csv:57)`);

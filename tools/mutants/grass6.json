@@ -1,7 +1,7 @@
 [
   {
     "name": "GRASS6-the-tint-is-pulled-nowhere",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "export const bakedTint = (rnd, x, z) => Math.max(0, Math.min(1, rnd + (grassClump(x, z) - rnd) * 0.55));",
     "new": "export const bakedTint = (rnd, x, z) => Math.max(0, Math.min(1, rnd + (grassClump(x, z) - rnd) * 0.0));",
     "tests": [
@@ -10,7 +10,7 @@
   },
   {
     "name": "GRASS6-one-octave-only",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "    sum = o === 0 ? v * 0.66 : sum + v * 0.34;",
     "new": "    sum = o === 0 ? v : sum;",
     "tests": [
@@ -75,7 +75,7 @@
   },
   {
     "name": "AUDIT-GRASS6-the-weights-are-swapped",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "    sum = o === 0 ? v * 0.66 : sum + v * 0.34;",
     "new": "    sum = o === 0 ? v * 0.34 : sum + v * 0.66;",
     "tests": [
@@ -84,7 +84,7 @@
   },
   {
     "name": "AUDIT-GRASS6-the-sample-sits-on-the-origin-corner",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "const vx = o === 0 ? x * 0.055 + 0.317 : x * 0.017 + 0.531, vz = o === 0 ? z * 0.055 + 0.713 : z * 0.017 + 0.279;",
     "new": "const vx = o === 0 ? x * 0.055 : x * 0.017, vz = o === 0 ? z * 0.055 : z * 0.017;",
     "tests": [
@@ -93,8 +93,8 @@
   },
   {
     "name": "AUDIT-GRASS6-the-noise-is-paid-before-keep-decides",
-    "file": "src/render/labGrass.js",
-    "old": "    const tRnd = rnd();   // GRASS6: the lab's tint random, drawn HERE so the stream is the lab's\n    const w = 0.052 + rnd() * 0.055;\n    const y = keep(x, z);\n    if (y === null || y === undefined) continue;\n    const tint = bakedTint(tRnd, fx, fz);",
+    "file": "src/render/grassPlacer.js",
+    "old": "    const tRnd = rnd();   // the lab's tint random, drawn here so the stream is the lab's\n    const w = 0.052 + rnd() * 0.055;\n    const y = keep(x, z);\n    if (y === null || y === undefined) continue;\n    const tint = bakedTint(tRnd, fx, fz);",
     "new": "    const tint = bakedTint(rnd(), fx, fz);\n    const w = 0.052 + rnd() * 0.055;\n    const y = keep(x, z);\n    if (y === null || y === undefined) continue;",
     "tests": [
       "test/render/labGrass.test.js"

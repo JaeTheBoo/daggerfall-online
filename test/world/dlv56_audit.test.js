@@ -11,7 +11,7 @@ import { CURATED_RECORDS } from '../../src/world/dungeon/curatedRecords.js';
 import { dungeonLocationFor, dungeonRoomSize, relaidOnline } from '../../src/world/smallerDungeons.js';
 import { delveSitePlan, DSITE, DSITE_SMALL } from '../../src/world/dungeon/delveSites.js';
 import { dungeonFirePlan, DFIRE } from '../../src/world/dungeon/dungeonFires.js';
-import { dungeonItemMarkerCount } from '../../src/systems/quest/place.js';
+import { ITEM_MARKER_RECORD, QUEST_CAP_BLOCK_RE } from '../../src/systems/quest/place.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { isWorldRoom, dungeonRoomTag, spawnedHallMapId } from '../../src/net/wire.js';
 import { notePlace } from '../../src/net/staffTeleport.js';
@@ -32,6 +32,22 @@ const spawnOf = (mapId, o = {}) => ({
   ] },
   ...o,
 });
+/** The editor flats' archive, where a quest item marker is one record. */
+const EDITOR_FLAT_ARCHIVE = 199;
+/** The quest item markers a dungeon's interior blocks hold, as a quest's Place reads them (a border block's left out). */
+function dungeonItemMarkerCount(getBlock, location) {
+  let count = 0;
+  for (const dungeonBlock of location?.dungeon?.blocks ?? []) {
+    if (QUEST_CAP_BLOCK_RE.test(dungeonBlock.blockName ?? '')) continue;
+    for (const group of getBlock(dungeonBlock.blockName)?.rdbBlock?.objectRootList ?? []) {
+      for (const object of group?.rdbObjects ?? []) {
+        const flat = object.type === RDB_RESOURCE_TYPES.Flat ? object.resources?.flatResource : null;
+        if (flat?.textureArchive === EDITOR_FLAT_ARCHIVE && flat.textureRecord === ITEM_MARKER_RECORD) count++;
+      }
+    }
+  }
+  return count;
+}
 const taking = (recs = CURATED_RECORDS) => [...Array(400).keys()].map((k) => k + 1).find((k) => curatedSlot(spawnOf(k), recs));
 /** A laid block: `markers` its editor markers (the block's frame), at grid x. */
 const laid = (name, x, { start = false, markers = [] } = {}) => ({ name, originX: x * 51.2, originZ: 0, isStartingBlock: start, layout: { waterLevel: 10000, markers: [...(start ? [{ record: 10, x: 5, y: 0, z: 5 }] : []), ...markers], startMarkers: start ? [{ x: 5, y: 0, z: 5 }] : [], flats: [] } });

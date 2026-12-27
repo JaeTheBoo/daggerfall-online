@@ -56,7 +56,7 @@
   {
     "name": "SETS-L3-not-held",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "export const heldPlayerBlow = () => (_blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker } : null);",
+    "old": "export const heldPlayerBlow = () =>\n  _blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker, armourTimes: _blow.armourTimes } : null;",
     "new": "export const heldPlayerBlow = () => null;",
     "tests": [
       "test/systems/auditsetsonline.test.js"
@@ -65,7 +65,7 @@
   {
     "name": "SETS-L3-not-remarked",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "export function remarkPlayerBlow(b) {\n  if (b?.attacker) _blow = { attacker: b.attacker, at: _now() };\n}",
+    "old": "export function remarkPlayerBlow(b) {\n  if (b?.attacker) _blow = { attacker: b.attacker, at: _now(), armourTimes: b.armourTimes ?? 1 };\n}",
     "new": "export function remarkPlayerBlow(b) {}",
     "tests": [
       "test/systems/auditsetsonline.test.js"

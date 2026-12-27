@@ -16,12 +16,11 @@ import { capitalBase, cityBlockNames, capitalOnPixel, capitalSpanPixels, capital
 import { imperialBlockOf } from '../../src/world/imperialBlocks.js';
 import { fabricCellBuildings } from '../../src/world/imperialFabricBuildings.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 import { setLayoutPinOracle } from '../../src/formats/worldData/worldDataReplacement.js';
 import { openTownPacks } from './interiors.js';
 
 const INTERIOR_KEY = /^interior:m(\d{1,10})\.(\d{1,12})(?:\.|$)/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT). */
-const TAG_UNIT = 0x1000000;
 
 /** @type {WeakMap<object, Map<number, any>>} per files, by layout tag: the place host, made once */
 const placesOf = new WeakMap();
@@ -119,6 +118,25 @@ export function madeTown(files, id, tag = 0) {
 }
 
 /**
+ * What `read` answers of the town past the Bay room `roomKey` stands in, given the town and its blocks' names as its
+ * page stands them, or null where no such town stands. Read under the packs the key's layout tag names; its blocks are
+ * read off the door that stands (judgeLaidPlaces.js underTownPacks).
+ * @template T @param {any} files @param {string} roomKey @param {(town: any, blockName: (x: number, y: number) => string) => T} read
+ * @returns {T | null}
+ */
+export function madeTownRead(files, roomKey, read) {
+  const m = INTERIOR_KEY.exec(String(roomKey));
+  const building = m ? layoutRoomKeyParts(Number(m[2])) : null;
+  if (!m || !building || building.tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
+  const { tag } = building;
+  return underPacks(layoutPacksOfTag(tag), () => {
+    const at = townPlaces(files, tag);
+    const town = at ? townOf(at, Number(m[1]) >>> 0) : null;
+    return town ? read(town, (x, y) => String(at.maps.getRmbBlockName(town, x, y) ?? '')) : null;
+  });
+}
+
+/**
  * The town packs a building key's layout tag names (interiorShared.js layoutRoomKey mints the tag).
  * @param {number} tag the key's bits above its 24 building bits
  * @returns {string[]} the packs' vendor names, in LAYOUT_ROOM_MODS order
@@ -144,16 +162,15 @@ function underPacks(vendors, read) {
  */
 export function madeBuilding(files, roomKey) {
   const m = INTERIOR_KEY.exec(String(roomKey));
-  const raw = m ? Number(m[2]) : NaN;
-  const tag = Math.floor(raw / TAG_UNIT);
-  if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
+  const building = m ? layoutRoomKeyParts(Number(m[2])) : null;
+  if (!building || building.tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
+  const { tag, x, y, record } = building;
   const vendors = layoutPacksOfTag(tag);
   if (vendors.length) openTownPacks(files);
   return underPacks(vendors, () => {
     const at = townPlaces(files, tag);
     const town = at ? townOf(at, Number(m[1]) >>> 0) : null;
     const grid = town?.exterior?.exteriorData;
-    const key = raw % TAG_UNIT, x = (key >> 16) & 0xff, y = (key >> 8) & 0xff, record = key & 0xff;
     if (!grid || x >= grid.width || y >= grid.height) return null;
     const name = String(at.maps.getRmbBlockName(town, x, y) ?? '');
     const own = imperialBlockOf(name);

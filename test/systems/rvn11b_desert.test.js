@@ -131,19 +131,21 @@ test('RVN11b ITS PACK: the better half kept on its record (its room what it took
   assert.equal(byId[q.id], `${y.given} broke its oath and left you. It kept your ${itemLongName(q1)}. It left the rest of its pack to you.`);
 });
 
-test('RVN11b THE CAP: a deserter living again past REVENANT_MAX forgets the weakest, oldest living one - never itself, nor one holding a piece (mutants: no trim; the deserter buried)', () => {
-  const r = sworn('away', { loyalty: 3 });
-  N.revenantById(r.id).rank = 1;
-  const weak = [];
+test('RVN11b THE CAP: a deserter hunts again past REVENANT_MAX and no other revenant is forgotten for it - the cap only stops a rising (mutants: a deserter forgets one)', () => {
+  const deserter = sworn('away', { loyalty: 3 });
+  const markedFoe = () => ({ mobileType: M.Orc, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster' });
+  const hunters = [];
   for (let i = 0; i < N.REVENANT_MAX; i++) {
-    const x = N.revenantDeed(me, { mobileType: M.Orc, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster' }, 'fled', { mobileType: M.Orc, rolls: () => 0, now: 100 + i });
-    x.rank = 2; weak.push(x);
+    const hunter = N.revenantDeed(me, markedFoe(), 'fled', { mobileType: M.Orc, rolls: () => 0, now: 100 + i });
+    hunter.rank = 2;
+    hunters.push(hunter);
   }
   N.revenantFester(me, at(10, () => 0));
   N.revenantFester(me, at(11, () => 0));
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
-  assert.ok(N.revenantById(r.id), 'never itself');
-  assert.equal(N.revenantById(weak[0].id), null, 'the oldest of the weakest');
+  assert.equal(N.revenantById(deserter.id).sworn, false, 'it deserted');
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1, 'it hunts past the cap');
+  for (const hunter of hunters) assert.ok(N.revenantById(hunter.id), `${hunter.name} is never forgotten for it`);
+  assert.equal(N.revenantDeed(me, markedFoe(), 'fled', { mobileType: M.Orc, rolls: () => 0, now: 200 }), null, 'past the cap, none rises');
 });
 
 test('RVN11b THE SAVE THAT KNEW IT SWORN: a reload to before it deserted - its pack split since - stands it as the save had it (mutants: the deserter kept over the save)', () => {

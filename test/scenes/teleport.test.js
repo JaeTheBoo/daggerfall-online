@@ -79,7 +79,7 @@ test('TP: the engine seam, the world prompt, the consume, the mode exit', () => 
   // which was true of one arm and false as a refusal.
   const ex = readFileSync(new URL('../../src/scenes/exterior.js', import.meta.url), 'utf8');
   // TP2 REVIEW: BOTH SITES, ANCHORED. `exterior.js` carries the same
-  // `onTeleport: () => teleportPrompt(),` line TWICE - once on its own
+  // `onTeleport` line TWICE - once on its own
   // spell engine and once in the bag it hands DOWN to the mode machine
   // - and a bare `includes` is satisfied by either, so nulling the
   // modes one (which is what keeps a MOUNTED dungeon off the standalone
@@ -91,9 +91,9 @@ test('TP: the engine seam, the world prompt, the consume, the mode exit', () => 
     assert.ok(end > i, `exterior.js's ${open} bag is not closed the way this pin reads it`);
     return src.slice(i, end);
   };
-  assert.ok(bag(ex, 'const magic = createPlayerMagic({').includes('onTeleport: () => teleportPrompt(),'),
+  assert.ok(bag(ex, 'const magic = createPlayerMagic({').includes('onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),'),
     'the fixed-city host routes its own arrivals to the prompt');
-  assert.ok(bag(ex, 'var modes = createWorldModes({').includes('onTeleport: () => teleportPrompt(),'),
+  assert.ok(bag(ex, 'var modes = createWorldModes({').includes('onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),'),
     'and hands the SAME prompt down to the modes it mounts - without it the mounted dungeon keeps its standalone refusal');
   assert.ok(ex.includes("lines: ['Do you want to Teleport or Set an Anchor?'],"), 'and speaks record 4000');
   // ...and the 4001 refusal is the RECORD, in DFU's own box shape -
@@ -107,5 +107,5 @@ test('TP: the engine seam, the world prompt, the consume, the mode exit', () => 
   // the STANDALONE dungeon still refuses LOUDLY (INTERIM doctrine),
   // never silently - it has no outer host to hand the plan's arms to.
   const dc = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.ok(dc.includes('onTeleport: () =>') && dc.includes('Recall pends'), 'dungeonContext says the interim line');
+  assert.ok(dc.includes('onTeleport: (o) =>') && dc.includes('Recall pends'), 'dungeonContext says the interim line');
 });

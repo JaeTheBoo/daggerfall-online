@@ -166,7 +166,7 @@ export function householdOf(family) {
 const outfitRaceOf = (race) =>
   race === 'Nord' || race === 'Redguard' || race === 'Breton'
     ? race
-    : race === 'Khajiit' || race === 'Argonian'
+    : race === 'Khajiit' || race === 'Argonian' || race === 'Orc'
       ? 'Redguard'
       : 'Breton';
 /** A small stable hash of a string (the outfit's and the face's pick, the same every day). */

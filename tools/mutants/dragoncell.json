@@ -29,7 +29,7 @@
   {
     "name": "DRAGON-CELL-the-frame-shrunk",
     "file": "src/net/dragon/dragonLaw.js",
-    "old": "export const DRAGON_CELLS = Object.freeze({ cx0: -54, cy0: -61, cols: 376, rows: 235 });",
+    "old": "export const DRAGON_CELLS = Object.freeze({ cx0: -63, cy0: -77, cols: 310, rows: 248 });",
     "new": "export const DRAGON_CELLS = Object.freeze({ cx0: 0, cy0: 0, cols: 63, rows: 32 });",
     "tests": [
       "test/net/dragon/dragon2_law.test.js"

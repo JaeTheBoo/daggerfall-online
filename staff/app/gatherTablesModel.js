@@ -1,9 +1,9 @@
-// The Gathering tab's view models: the regional tables as an edit holds them (every region, each resource's chance as a
-// percent, and each climate's common tables, each entry's weight), the tables a save sends, the lines that say what an
-// edit changes, the change log's rows and the words for the version in force. The service checks every bound again on
+// The Gathering tab's view models: the regional tables as an edit holds them (every region, each ore's and wood's chance
+// as a percent and each herb's rarity and weight, and each climate's common tables, each entry's weight), the tables a
+// save sends, the lines that say what an edit changes, the change log's rows and the words for the version in force. The service checks every bound again on
 // a save (server-account/src/staffGatherTables.js); the page checks only what its fields can get wrong.
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
-import { COMMON_WEIGHT_MOST, commonShares } from '../../src/net/commonDraws.js';
+import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST, commonShares } from '../../src/net/commonDraws.js';
 import { refusalWords } from './actionsModel.js';
 
 /** The most decimals a percent field keeps. */
@@ -18,6 +18,13 @@ export const RESOURCE_KINDS = Object.freeze([
   Object.freeze({ kind: 'tree', name: 'Tree' }),
   Object.freeze({ kind: 'herb', name: 'Herb' }),
 ]);
+
+/** The rarities a herb grows at, Common first, each with its words: a herb's tier is its rarity. */
+export const RARITY_CHOICES = Object.freeze(
+  ['Common', 'Uncommon', 'Rare', 'Very rare', 'Fabled'].slice(0, HERB_RARITY_MOST).map((name, index) => Object.freeze({ tier: index + 1, name })),
+);
+/** A herb's rarity in words. @param {number} tier */
+export const rarityWords = (tier) => RARITY_CHOICES.find((choice) => choice.tier === tier)?.name ?? `Rarity ${tier}`;
 
 /** The climates a node stands in, each with its words: every climate but the sea's. */
 export const CLIMATE_CHOICES = Object.freeze(
@@ -58,28 +65,50 @@ export function chanceOfPercent(text) {
   return percent !== null && percent <= 100 ? percent / 100 : null;
 }
 
-/** What names a resource in its region, as the service's check does: its material, or its plant.
- *  @param {{ kind: string, material?: string, herb?: number }} resource */
-export const resourceKey = (resource) => (resource.kind === 'herb' ? `plant ${resource.herb}` : String(resource.material));
+/** What names a resource in its region, as the service's check does: its material, or its plant and rarity, so a
+ *  region may grow one herb at two rarities. @param {{ kind: string, material?: string, herb?: number, tier?: number }} resource */
+export const resourceKey = (resource) => (resource.kind === 'herb' ? herbKeyOf(/** @type {number} */ (resource.herb), /** @type {number} */ (resource.tier)) : String(resource.material));
+
+/** A region's herb's key: its plant and rarity. @param {number} herb @param {number} tier */
+const herbKeyOf = (herb, tier) => `plant ${herb} at ${tier}`;
 
 /**
  * Every resource a region may hold, from the service's choices, each with its key, kind and name; a material with its
- * tier. @param {{ materials: any[], herbs: any[] }} choices
+ * tier, a herb at its land's rarity. @param {{ materials: any[], herbs: any[] }} choices
  */
 export function resourceChoices(choices) {
   return [
     ...choices.materials.map((choice) => ({ key: choice.material, kind: choice.kind, material: choice.material, tier: choice.tier, name: choice.name })),
-    ...choices.herbs.map((choice) => ({ key: `plant ${choice.herb}`, kind: 'herb', herb: choice.herb, name: choice.name })),
+    ...choices.herbs.map((choice) => ({ key: herbKeyOf(choice.herb, choice.rarity), kind: 'herb', herb: choice.herb, tier: choice.rarity, name: choice.name })),
   ];
 }
 
 /**
+ * The resources the Every region panel offers: every one a region may hold (resourceChoices), and each herb `draft`
+ * holds at a rarity other than its land's, after its own. @param {{ materials: any[], herbs: any[] }} choices
+ * @param {{ regions: Array<{ resources: any[] }> }} draft
+ */
+export function acrossChoices(choices, draft) {
+  const offered = resourceChoices(choices);
+  const keys = new Set(offered.map((choice) => choice.key));
+  const others = new Map();
+  for (const resource of draft.regions.flatMap((home) => home.resources)) {
+    const key = resourceKey(resource);
+    if (resource.kind !== 'herb' || keys.has(key) || others.has(key)) continue;
+    const name = choices.herbs.find((choice) => choice.herb === resource.herb)?.name ?? `Plant ${resource.herb}`;
+    others.set(key, { key, kind: 'herb', herb: resource.herb, tier: resource.tier, name });
+  }
+  const herbs = [...offered.filter((choice) => choice.kind === 'herb'), ...others.values()].sort((first, second) => first.herb - second.herb || first.tier - second.tier);
+  return [...offered.filter((choice) => choice.kind !== 'herb'), ...herbs];
+}
+
+/**
  * The materials a climate's common table of `kind` may hold, from the service's choices, each with its key, name and
- * tier; or the herbs, each at the tier it starts at. @param {{ commonMaterials: any[], herbs: any[] }} choices
+ * tier; or the herbs, each at its land's rarity. @param {{ commonMaterials: any[], herbs: any[] }} choices
  * @param {string} kind
  */
 export function commonChoices(choices, kind) {
-  if (kind === 'herb') return choices.herbs.map((choice) => ({ key: `plant ${choice.herb}`, kind, herb: choice.herb, tier: 1, name: choice.name }));
+  if (kind === 'herb') return choices.herbs.map((choice) => ({ key: `plant ${choice.herb}`, kind, herb: choice.herb, tier: choice.rarity, name: choice.name }));
   return choices.commonMaterials
     .filter((choice) => choice.kind === kind)
     .map((choice) => ({ key: choice.material, kind, material: choice.material, tier: choice.tier, name: choice.name }));
@@ -88,15 +117,27 @@ export function commonChoices(choices, kind) {
 /** A material's name from the service's choices, rare or common, else its key. @param {{ materials: any[], commonMaterials: any[] }} choices @param {string} key */
 export const materialNameOf = (choices, key) => [...choices.materials, ...choices.commonMaterials].find((choice) => choice.material === key)?.name ?? key;
 
-/** A resource choice in words: its name, and a material's tier. @param {{ name: string, tier?: number }} choice */
-export const choiceWords = (choice) => (choice.tier ? `${choice.name} (tier ${choice.tier})` : choice.name);
-
-/** A resource as an edit holds it: its chance as a percent's text beside the number it started from (null for a new
- *  one), and its own list of climates. @param {any} resource @param {number | null} started */
-function draftResource(resource, started) {
-  const named = resource.kind === 'herb' ? { herb: resource.herb } : { material: resource.material };
-  return { kind: resource.kind, ...named, chance: started === null ? '0' : percentText(started), started, climates: [...resource.climates] };
+/** A resource choice in words: its name, and a material's tier or a herb's rarity. @param {{ kind?: string, name: string, tier?: number }} choice */
+export function choiceWords(choice) {
+  if (!choice.tier) return choice.name;
+  return choice.kind === 'herb' ? `${choice.name} (${rarityWords(choice.tier)})` : `${choice.name} (tier ${choice.tier})`;
 }
+
+/**
+ * A resource as an edit holds it, with its own list of climates: an ore's or wood's chance as a percent's text, a
+ * herb's rarity and its weight as text, each beside the number it started from (null for a new one).
+ * @param {any} resource @param {number | null} started
+ */
+function draftResource(resource, started) {
+  if (resource.kind === 'herb') {
+    return { kind: 'herb', herb: resource.herb, tier: resource.tier, weight: started === null ? '1' : weightText(started), started, climates: [...resource.climates] };
+  }
+  return { kind: resource.kind, material: resource.material, chance: started === null ? '0' : percentText(started), started, climates: [...resource.climates] };
+}
+
+/** What a resource's field holds as the tables read it: a herb's weight, else a chance; null where it holds none.
+ *  @param {any} resource */
+export const draftAmount = (resource) => (resource.kind === 'herb' ? draftWeight(resource) : draftChance(resource));
 
 /**
  * An edit of `tables`: every region in map order with its resources (none where the tables hold none), the raise as
@@ -109,7 +150,7 @@ export function draftOf(tables) {
     surveyor: String(tables.surveyor),
     regions: REGION_CHOICES.map((choice) => ({
       region: choice.id,
-      resources: (held.get(choice.id) ?? []).map((resource) => draftResource(resource, resource.chance)),
+      resources: (held.get(choice.id) ?? []).map((resource) => draftResource(resource, resource.kind === 'herb' ? resource.weight : resource.chance)),
     })),
     common: draftCommonOf(tables),
   };
@@ -189,7 +230,8 @@ export const sharesByKey = (kind, entries) =>
 /** A share in words: `20.5%`. @param {number} share */
 export const shareWords = (share) => `${Number((share * 100).toFixed(SHARE_DECIMALS))}%`;
 
-/** A resource the edit adds, at no chance and on no climate yet. @param {{ kind: string, material?: string, herb?: number }} choice */
+/** A resource the edit adds, on no climate yet: an ore or wood at no chance, a herb at weight 1.
+ *  @param {{ kind: string, material?: string, herb?: number, tier?: number }} choice */
 export const newResource = (choice) => draftResource({ ...choice, climates: [] }, null);
 
 /** A draft resource's chance: the number it started from where its text is still that number's, else its text's.
@@ -210,11 +252,14 @@ export function tablesOfDraft(draft, surveyorMost) {
   const regions = [];
   for (const home of draft.regions) {
     if (!home.resources.length) continue;
-    const resources = home.resources.map((resource) => {
-      const named = resource.kind === 'herb' ? { herb: resource.herb } : { material: resource.material };
-      return { kind: resource.kind, ...named, chance: draftChance(resource), climates: [...resource.climates] };
-    });
-    if (resources.some((resource) => resource.chance === null)) faults.push(`${regionWords(home.region)}: each chance must be a percent from 0 to 100.`);
+    const resources = home.resources.map((resource) =>
+      resource.kind === 'herb'
+        ? { kind: 'herb', herb: resource.herb, tier: resource.tier, weight: draftWeight(resource), climates: [...resource.climates] }
+        : { kind: resource.kind, material: resource.material, chance: draftChance(resource), climates: [...resource.climates] });
+    const where = regionWords(home.region);
+    if (resources.some((resource) => resource.chance === null)) faults.push(`${where}: each chance must be a percent from 0 to 100.`);
+    if (resources.some((resource) => resource.weight === null)) faults.push(`${where}: each herb's weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`);
+    if (new Set(resources.map(resourceKey)).size !== resources.length) faults.push(`${where}: a herb is listed twice at one rarity.`);
     regions.push({ region: home.region, resources });
   }
   /** @type {Record<string, Record<number, object[]>>} */
@@ -258,6 +303,34 @@ export const climatesWords = (climates) => (climates.length ? climates.map(clima
 /** A count of regions in words: `1 region`, `71 regions`. @param {number} count */
 export const regionsWords = (count) => `${count} region${count === 1 ? '' : 's'}`;
 
+/**
+ * Whether a resource's name holds the filter's words, case aside. Blank words hold every name.
+ * @param {string} name
+ * @param {string} words
+ */
+export const nameShown = (name, words) => name.toLowerCase().includes(words.trim().toLowerCase());
+
+/**
+ * The regions of `draft` that hold a resource whose name holds `words`, in map order.
+ * @param {ReturnType<typeof draftOf>} draft
+ * @param {string} words
+ * @param {(resource: any) => string} nameOf
+ * @returns {number[]}
+ */
+export const regionsShown = (draft, words, nameOf) =>
+  draft.regions.filter((home) => home.resources.some((resource) => nameShown(nameOf(resource), words))).map((home) => home.region);
+
+/**
+ * What the filter shows, in words: nothing while it is blank.
+ * @param {number} count the regions that hold a match
+ * @param {string} words
+ */
+export function shownWords(count, words) {
+  if (!words.trim()) return '';
+  if (!count) return 'No region holds a match.';
+  return `${regionsWords(count)} ${count === 1 ? 'holds' : 'hold'} a match.`;
+}
+
 /** Each region of `draft` that holds `key`, in map order, with the resource it holds. @param {ReturnType<typeof draftOf>} draft @param {string} key */
 const holdingsOf = (draft, key) =>
   draft.regions.flatMap((home) => home.resources.filter((resource) => resourceKey(resource) === key).map((resource) => ({ region: home.region, resource })));
@@ -265,31 +338,47 @@ const holdingsOf = (draft, key) =>
 /** Every resource named `key` in `draft`, one a region that holds it. @param {ReturnType<typeof draftOf>} draft @param {string} key */
 const heldAcross = (draft, key) => holdingsOf(draft, key).map(({ resource }) => resource);
 
+/** Whether a resource's key (resourceKey) names a herb. @param {string} key */
+export const isHerbKey = (key) => key.startsWith('plant ');
+
+/** The words for a resource's field, as text, in a region: an ore's or wood's chance, a herb's weight.
+ *  @param {string} key @param {string} text */
+const amountTextWords = (key, text) => (isHerbKey(key) ? `weight x${text}` : `${text}%`);
+
 /**
  * Each region of `draft` that holds `key`, in map order, as the edit holds it now: its name, and its climates and
- * chance in words for its hint. @param {ReturnType<typeof draftOf>} draft @param {string} key
+ * chance or weight in words for its hint. @param {ReturnType<typeof draftOf>} draft @param {string} key
  */
 export function acrossHolders(draft, key) {
   return holdingsOf(draft, key).map(({ region, resource }) => {
-    const chance = draftChance(resource);
     const climates = resource.climates.length ? resource.climates.map(climateWords).join(', ') : 'none';
+    if (resource.kind === 'herb') {
+      const weight = draftWeight(resource);
+      return { region, name: regionWords(region), hint: `Climates: ${climates}. Weight: ${weight === null ? 'not a number yet' : `x${weightText(weight)}`}.` };
+    }
+    const chance = draftChance(resource);
     return { region, name: regionWords(region), hint: `Climates: ${climates}. Chance: ${chance === null ? 'not a percent yet' : chanceWords(chance)}.` };
   });
 }
 
 /**
- * What an edit holds of one resource across every region: how many regions hold it, its chances there (each with how
- * many regions hold it at that chance, in map order), the climates every one of them grows it on, and whether they all
- * grow it on just those. @param {ReturnType<typeof draftOf>} draft @param {string} key the resource's key (resourceKey)
+ * What an edit holds of one resource across every region: how many regions hold it, its chances there (a herb's
+ * weights), each with how many regions hold it at that one, in map order, the climates every one of them grows it on,
+ * and whether they all grow it on just those. @param {ReturnType<typeof draftOf>} draft @param {string} key the
+ * resource's key (resourceKey)
  */
 export function resourceAcross(draft, key) {
   const held = heldAcross(draft, key);
-  const chances = new Map();
-  for (const resource of held) chances.set(resource.chance, (chances.get(resource.chance) ?? 0) + 1);
+  const amounts = new Map();
+  for (const resource of held) {
+    const text = resource.kind === 'herb' ? resource.weight : resource.chance;
+    amounts.set(text, (amounts.get(text) ?? 0) + 1);
+  }
   const climates = held.length ? CLIMATE_CHOICES.map((choice) => choice.id).filter((climate) => held.every((resource) => resource.climates.includes(climate))) : [];
   return {
+    key,
     regions: held.length,
-    chances: [...chances].map(([chance, count]) => ({ chance, count })),
+    amounts: [...amounts].map(([amount, count]) => ({ amount, count })),
     climates,
     climatesAlike: held.every((resource) => resource.climates.length === climates.length),
   };
@@ -298,7 +387,7 @@ export function resourceAcross(draft, key) {
 /** What `resourceAcross` found, in words. @param {ReturnType<typeof resourceAcross>} across */
 export function acrossWords(across) {
   if (!across.regions) return 'No region holds it.';
-  const chances = across.chances.map(({ chance, count }) => `${chance}% in ${count}`).join(', ');
+  const chances = across.amounts.map(({ amount, count }) => `${amountTextWords(across.key, amount)} in ${count}`).join(', ');
   const climates = across.climatesAlike
     ? `On ${climatesWords(across.climates)} in each.`
     : `Its climates differ by region. ${across.climates.length ? `Each has ${climatesWords(across.climates)}.` : 'No climate is in all.'}`;
@@ -324,6 +413,8 @@ function changedAcross(draft, key, change) {
 
 /** What an edit across every region says of a chance field that holds no percent. */
 const PERCENT_FAULT = 'The spawn chance must be a percent from 0 to 100.';
+/** What an edit across every region says of a herb's weight field that holds no weight. */
+const WEIGHT_FAULT = `A herb's weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`;
 
 /** Every region that holds `key` holds it at the percent `chanceText`. @param {ReturnType<typeof draftOf>} draft @param {string} key @param {string} chanceText */
 export function acrossChance(draft, key, chanceText) {
@@ -331,21 +422,33 @@ export function acrossChance(draft, key, chanceText) {
   return changedAcross(draft, key, (resource) => ({ ...resource, chance: chanceText.trim(), climates: [...resource.climates] }));
 }
 
+/** Every region that holds the herb `key` holds it at the weight `weightField`. @param {ReturnType<typeof draftOf>} draft @param {string} key @param {string} weightField */
+export function acrossWeight(draft, key, weightField) {
+  if (weightOfText(weightField) === null) return { fault: WEIGHT_FAULT };
+  return changedAcross(draft, key, (resource) => ({ ...resource, weight: weightField.trim(), climates: [...resource.climates] }));
+}
+
 /**
- * Every region's chance for `key` times `factorText`, each kept exact, so main and lesser sources keep their ratio.
- * A fault where the factor is no number of 0 or more, a region's chance is no percent, or one would pass 100%.
+ * Every region's chance for `key` times `factorText`, each kept exact, so main and lesser sources keep their ratio; a
+ * herb's weight the same way. A fault where the factor is no number of 0 or more (above 0 for a herb), a region's
+ * field holds none, or one would pass 100% (a weight of COMMON_WEIGHT_MOST).
  * @param {ReturnType<typeof draftOf>} draft @param {string} key @param {string} factorText
  */
 export function acrossScale(draft, key, factorText) {
   const factor = Number(String(factorText ?? '').trim());
-  if (!String(factorText ?? '').trim() || !Number.isFinite(factor) || factor < 0) return { fault: 'Scale by a number of 0 or more.' };
-  const chances = heldAcross(draft, key).map(draftChance);
-  if (chances.includes(null)) return { fault: 'A region holds it at a chance that is no percent. Fix that region first.' };
-  const past = chances.filter((chance) => /** @type {number} */ (chance) * factor > 1).length;
-  if (past) return { fault: `That puts it past 100% in ${regionsWords(past)}.` };
+  const herb = isHerbKey(key);
+  if (!String(factorText ?? '').trim() || !Number.isFinite(factor) || factor < 0 || (herb && factor === 0)) {
+    return { fault: herb ? 'Scale a weight by a number above 0.' : 'Scale by a number of 0 or more.' };
+  }
+  const amounts = heldAcross(draft, key).map(draftAmount);
+  if (amounts.includes(null)) return { fault: `A region holds it at a ${herb ? 'weight that is no number' : 'chance that is no percent'}. Fix that region first.` };
+  const most = herb ? COMMON_WEIGHT_MOST : 1;
+  const past = amounts.filter((amount) => /** @type {number} */ (amount) * factor > most).length;
+  if (past) return { fault: `That puts it past ${herb ? `x${COMMON_WEIGHT_MOST}` : '100%'} in ${regionsWords(past)}.` };
   return changedAcross(draft, key, (resource) => {
-    const scaled = /** @type {number} */ (draftChance(resource)) * factor;
-    return { ...resource, chance: percentText(scaled), started: scaled, climates: [...resource.climates] };
+    const scaled = /** @type {number} */ (draftAmount(resource)) * factor;
+    const field = herb ? { weight: weightText(scaled) } : { chance: percentText(scaled) };
+    return { ...resource, ...field, started: scaled, climates: [...resource.climates] };
   });
 }
 
@@ -353,17 +456,20 @@ export function acrossScale(draft, key, factorText) {
 export const acrossClimates = (draft, key, climates) => changedAcross(draft, key, (resource) => ({ ...resource, climates: [...climates] }));
 
 /**
- * Every region that does not hold `choice` holds it at the percent `chanceText` on `climates`.
- * @param {ReturnType<typeof draftOf>} draft @param {{ key: string, kind: string, material?: string, herb?: number }} choice
- * @param {string} chanceText @param {readonly number[]} climates
+ * Every region that does not hold `choice` holds it on `climates`: an ore or wood at the percent `amountText`, a herb
+ * at that weight. @param {ReturnType<typeof draftOf>} draft
+ * @param {{ key: string, kind: string, material?: string, herb?: number, tier?: number }} choice
+ * @param {string} amountText @param {readonly number[]} climates
  */
-export function acrossAdd(draft, choice, chanceText, climates) {
-  if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };
+export function acrossAdd(draft, choice, amountText, climates) {
+  const herb = choice.kind === 'herb';
+  if (herb ? weightOfText(amountText) === null : chanceOfPercent(amountText) === null) return { fault: herb ? WEIGHT_FAULT : PERCENT_FAULT };
+  const field = herb ? { weight: amountText.trim() } : { chance: amountText.trim() };
   let count = 0;
   const regions = draft.regions.map((home) => {
     if (home.resources.some((resource) => resourceKey(resource) === choice.key)) return home;
     count += 1;
-    return { region: home.region, resources: [...home.resources, { ...newResource(choice), chance: chanceText.trim(), climates: [...climates] }] };
+    return { region: home.region, resources: [...home.resources, { ...newResource(choice), ...field, climates: [...climates] }] };
   });
   return { draft: { ...draft, regions }, count };
 }
@@ -392,8 +498,9 @@ function listChange(before, after, wordsOf) {
   return [...added, ...taken].join(', ');
 }
 
-/** A chance in words where it is one, else `0%`. @param {number} chance */
-const addedWords = (chance) => (chance > 0 ? chanceWords(chance) : '0%');
+/** A chance in words where it is one, else `0%`; a herb's rarity and weight. @param {any} resource */
+const addedWords = (resource) =>
+  resource.kind === 'herb' ? `${rarityWords(resource.tier)}, weight x${resource.weight}` : resource.chance > 0 ? chanceWords(resource.chance) : '0%';
 
 /**
  * The lines that say what `after` changes from `before`, one a change: the raise, then each region's resources added,
@@ -405,21 +512,24 @@ export function tablesChanges(before, after, names) {
   const lines = [];
   if (before.surveyor !== after.surveyor) lines.push(`The Surveyor's raise: x${before.surveyor} to x${after.surveyor}.`);
   const nameOf = (/** @type {any} */ resource) => (resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material));
+  // a region may grow one herb at two rarities: its line names which
+  const resourceName = (/** @type {any} */ resource) => (resource.kind === 'herb' ? `${nameOf(resource)} (${rarityWords(resource.tier)})` : nameOf(resource));
   const resourcesIn = (/** @type {any} */ tables, /** @type {number} */ region) =>
     new Map((tables.regions.find((home) => home.region === region)?.resources ?? []).map((resource) => [resourceKey(resource), resource]));
   const regions = [...new Set([...before.regions, ...after.regions].map((home) => home.region))].sort((first, second) => first - second);
   for (const region of regions) {
     const was = resourcesIn(before, region);
     const now = resourcesIn(after, region);
-    const where = (/** @type {any} */ resource) => `${regionWords(region)}, ${nameOf(resource)}`;
+    const where = (/** @type {any} */ resource) => `${regionWords(region)}, ${resourceName(resource)}`;
     for (const [key, resource] of now) {
       const old = was.get(key);
       if (!old) {
-        lines.push(`${where(resource)}: added at ${addedWords(resource.chance)} on ${climatesWords(resource.climates)}.`);
+        lines.push(`${where(resource)}: added at ${addedWords(resource)} on ${climatesWords(resource.climates)}.`);
         continue;
       }
       const changed = [];
       if (old.chance !== resource.chance) changed.push(`chance ${chanceWords(old.chance)} to ${chanceWords(resource.chance)}`);
+      if (old.weight !== resource.weight) changed.push(`weight x${old.weight} to x${resource.weight}`);
       const climates = listChange(old.climates, resource.climates, climateWords);
       if (climates) changed.push(`climates ${climates}`);
       if (changed.length) lines.push(`${where(resource)}: ${changed.join('; ')}.`);
@@ -444,11 +554,11 @@ function commonChanges(before, after, nameOf) {
       for (const [key, entry] of now) {
         const old = was.get(key);
         if (!old) {
-          lines.push(`${where(entry)}: added at ${kind === 'herb' ? `tier ${entry.tier}, ` : ''}weight x${entry.weight}.`);
+          lines.push(`${where(entry)}: added at ${kind === 'herb' ? `${rarityWords(entry.tier)}, ` : ''}weight x${entry.weight}.`);
           continue;
         }
         const changed = [];
-        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`tier ${old.tier} to ${entry.tier}`);
+        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`rarity ${rarityWords(old.tier)} to ${rarityWords(entry.tier)}`);
         if (old.weight !== entry.weight) changed.push(`weight x${old.weight} to x${entry.weight}`);
         if (changed.length) lines.push(`${where(entry)}: ${changed.join('; ')}.`);
       }

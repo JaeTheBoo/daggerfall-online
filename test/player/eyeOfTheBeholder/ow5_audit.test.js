@@ -33,10 +33,9 @@ function fnSource(name) {
 }
 const mount = (env, body) => { const names = Object.keys(env); return new Function(...names, body)(...names.map((k) => env[k])); };
 
-test('AUDIT OW5 D1: the find asks every unfound dungeon in reach - a dozen found about the traveller no longer hides the one within a kilometre (the plates\' list keeps TV_DUNGEON_MAX, the found first)', () => {
+test('AUDIT OW5 D1: the find asks every unfound dungeon in reach - a dozen found about the traveller no longer hides the one within a kilometre (nor its "?" on the plates\' list, which keeps TV_DUNGEON_MAX of each)', () => {
   // twelve found dungeons about the traveller, a dozen within the find's own reach (a crowd: the uncapped law), and one
-  // unfound two pixels east - past the plates' grid of one (inside it, AUDIT OW5b D1 plates an unfound one beside the
-  // twelve, so the plates would hold it), within the find's kilometre of feet at the east edge of their pixel
+  // unfound two pixels east - past the plates' grid of one, within the find's kilometre of feet at the east edge of their pixel
   const rows = [];
   const ring = [];   // past the grid (TV2's plates stand within it) and within the find's reach
   for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) >= 2 && Math.hypot(dx, dy) <= 4) ring.push([dx, dy]);
@@ -45,8 +44,8 @@ test('AUDIT OW5 D1: the find asks every unfound dungeon in reach - a dozen found
   const found = (x, y) => !(x === 102 && y === 200);
   const loc = (x, y) => ({ name: found(x, y) ? `Keep ${x}.${y}` : 'Unfound Keep', x, y });
   const plates = nearDungeons({ at: { x: 100, y: 200 }, dungeons: rows, locAt: loc, isFound: found, grid: 1 });
-  assert.equal(plates.length, TV_DUNGEON_MAX);
-  assert.ok(!plates.some((g) => !g.found), 'the plates\' list, found first, has no room for it - what the find read');
+  assert.equal(plates.filter((g) => g.found).length, TV_DUNGEON_MAX);
+  assert.deepEqual(plates.filter((g) => !g.found).map((g) => g.loc.name), ['Unfound Keep'], 'the twelve found leave it its "?"');
   const env = {
     playerTravelPixel: () => ({ x: 100, y: 200 }), discoveryGeneration: () => 3, _locIndexGen: 9, nearDungeons, TV_FIND_REACH: 4,
     dungeonRows: () => rows, mapDict: null, locationIndex: { get: (k) => { const [x, y] = k.split(',').map(Number); return loc(x, y); } },

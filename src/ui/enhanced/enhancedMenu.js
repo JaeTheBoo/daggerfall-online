@@ -106,6 +106,7 @@ import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: t
 import { patchNotesWindow } from '../patchNotesPane.js';   // the Patch Notes window, which opens by itself for a new update
 import { patchNotesVisitOpens, readPatchNotesOnce } from '../../systems/patchNotesReader.js';
 import { drawReplacementsPane, releaseReplacementsPane } from '../replacementsPane.js';
+import { drawMusicPane, releaseMusicPane } from '../musicPane.js';   // the game's songs, their tags and the player's own
 import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../systems/equip.js';
@@ -137,7 +138,9 @@ import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
 import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
-import { foldFootPlaques, footMoreOpen, closeFootMore } from './footMore.js';   // a phone's foot: Patch Notes, Settings and More
+import { foldFootPlaques } from './footMore.js';   // a phone's foot: Tutorials, Patch Notes and Options
+import { optionsPlaque } from './footOptions.js';   // the two-question door's Options plaque and its list
+import { footListOpen, closeFootList } from './footList.js';
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -156,7 +159,7 @@ import { YARD_RANGE_TIERS, yardRangeOf } from '../../net/yardRange.js';   // YAR
 import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT: the packs card reports what the pick covers
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
-import { titleHeld } from '../intro/titleHeld.js';   // TITLE-DOOR: the film's held title, the boot home's ground
+import { titleHeld } from '../intro/titleHeld.js';   // the title screen, the boot home's ground
 import { soundReplacementCount } from '../../systems/soundReplacer.js';   // SNDREP1: the sound pack's count
 import { textureReplacementCount, bundleTextureCount } from '../../systems/textureReplacement.js';   // M-TEX: and the texture half; DFMOD1: and the bundles'
 import { attachedDfmods, DFMOD_DETAIL, dfmodMaxSize, setDfmodEnabled, unregisteredDfmods } from '../../systems/dfmodTextures.js';   // VE3: a mod switched on or off; AUDIT VE R5: and one stored that did not register
@@ -187,6 +190,7 @@ import { FAMILY_PAGE_SECTIONS, drawTreePage, drawHousePage, drawHallPage, drawGu
 import { FLEET_PAGE_SECTIONS, fleetPageShown, drawFleetPage, resetFleetPage } from '../fleetPage.js';   // HOLDINGS: the ships
 import { CAPTAIN_PAGE_SECTIONS, captainPageShown, drawCaptainPage } from '../captainPage.js';   // CAPT-LOG: the captain's standing and log
 import { drawGrowthTab, resetGrowthTab, releaseGrowthTab, growthBack, growthAsks, growthPageAt, setGrowthSection, growthDue } from '../growth/growthTab.js';   // GROWTH1: the Growth tab - the level, the specialisations, the skies
+import { drawMasteryScrollPress, drawMasteryScrollRead, resetMasteryScroll } from '../scrolls/masteryScrollPanel.js';   // a Mastery Scroll read on a mastered skill
 import { stageLive } from '../growth/growthStage.js';   // GROWTH3: a face up in the tab - the window's Escape asks it first
 import { COLLECTION_PAGE_SECTIONS, COLLECTION_PARTS, collectionsPageShown, drawCollectionsPage, resetCollectionsPage, disarmCollectionsPage, setCollectionsPart, rereadCollectionsAccount } from '../collectionsPage.js';   // COLLECTIONS: the codex and the cards - AUDIT COLLECTIONS-II: its parts by name, and its read asked again when the account card closes
 import { swornBodyOf } from '../../systems/revenant/revenantCompanions.js';   // COMPANION-ROSTER: a sworn one's live health
@@ -220,7 +224,7 @@ import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, isIntKey, is
 import { keyCodeForDomCode, KEYCODE_NONE } from '../../systems/keyCodes.js';   // HT1: a TextKey's capture spells the key as Unity would
 import { isOnlinePage, onlineForcedPref, onlineForcedModSetting, onlineForcedSetting, onlineWholeModKey, ONLINE_ROOM_MOD_KEYS } from '../../systems/online/onlineLane.js';   // OL1: online is the enhanced lane, whole - a forced switch is shown locked   // ROADS 24; DS1: the integer keys; UL1: the choice keys
 import { onlineSyncPlan, applyOnlineSync, lastOnlineSync, undoOnlineSync } from '../../systems/online/onlineSync.js';   // UXB1-E: the room's rules, copied home
-import { CREDITS, translationCredits } from '../credits.js';   // CR1: who made what the port carries
+import { CREDITS, translationCredits, pictureCredits, fontCredits } from '../credits.js';   // CR1: who made what the port carries
 import { SUPPORT_ASKS } from '../supportAsks.js';   // SUPPORT1: the project's asks - the website's corner and this door's
 import { t, tIn, currentLocale, localeInfo, localeTable, availableLocales, BASE_LOCALE, localizedText, formatText } from '../../systems/textManager.js';   // L10N1b: the port's own strings, the language row and the first-run offer; L10N3d: DFU's Internal_Strings
 import { localeForBrowser, catalogLocale } from '../../systems/localeCatalog.js';   // L10N1b
@@ -239,7 +243,11 @@ import { PLUS_THEMES } from './enhancedFrame.js';   // PLUS2: Enhanced Plus's co
 import { plusTheme, setPlusTheme } from './enhancedPlusStyle.js';
 import { plusCursorOn, setPlusCursor } from '../plus/plusCursor.js';   // OVH1: the three looks
 import { CHAT_LANGS } from '../../net/wire.js';   // CHAT-LANG: the language channels, for the Chat rows
-import { TEXT_FONTS, textFont, textFontSystem, setTextFont, setTextFontSystem, cleanFamily, canListFonts, installedFamilies, fontMatches } from '../textFont.js';   // TEXT-FONT: the words' face
+import { closeDropDown, isDropDownOpen } from '../dropDown.js';
+import { fontNameRow } from '../fontNameRow.js';
+import { COMBAT_NUMBERS_OPTION, combatNumbersPanel, combatNumbersRow, isCombatNumbersOpen } from '../combatNumbers/numberSettings.js';
+import { numberStyleChanged, resetNumberStyle } from '../combatNumbers/numberStyles.js';
+import { TEXT_FONTS, textFont, textFontSystem, setTextFont, setTextFontSystem } from '../textFont.js';   // TEXT-FONT: the words' face
 import { GRIMOIRE_PAGES, GRIMOIRE_BACKDROPS, GRIMOIRE_VITALS, GRIMOIRE_SPELLBOOKS, GRIMOIRE_DIALS, grimoirePages, grimoireBackdrop, grimoireVitals, grimoireSpellbook, grimoireDial, setGrimoirePages, setGrimoireBackdrop, setGrimoireVitals, setGrimoireSpellbook, setGrimoireDial } from '../grimoireDress.js';   // GRIM1: Daggerfall Online Grimoire's own rows; GRIM3: and its spellbook
 import { UI_PACKS, packUrl } from '../../systems/uiPack.js';   // OVH2: a pack's own picture on its card
 import { FEATURES, KINDS, KIND_ORDER, featureForControl, resolveControl, modModules, modDials, featureSearchText } from '../../systems/features.js';   // FT14: each mod's curated keys (ORG2: the map places the rows, ui/settings/settingsMap.js)
@@ -297,7 +305,7 @@ import { maxRoundsRemaining } from '../hud/hudActiveSpells.js';   // BUFF-END: a
 // by it. Empty at FT0; the Enhanced category of Settings and the Mods
 // section keep their rows until each one's slice moves it here
 // (bible/10-UI/Features-Arc.md).
-const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About'];   // UI-CALM: Online first, Offline's four under it (drawDoors, the rail's own word)   // TUT1: the tutorials, to read before the game (ui/tutorialsPane.js)   // ORG2: Features is Settings' tabs now   // LOAD1: the gallery (ui/shotsPane.js)   // OVH1: the three looks   // FT16: Controls is a Settings CATEGORY, not a rail door   // FT14: Mods is gone - every mod is a tile on Features, and what the pane carried besides stands under them   // ONLINE1: the shared world's door
+const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room', 'Settings', 'Overhauls', 'Replacements', 'Music', 'Tutorials', 'Screenshots', 'About'];   // UI-CALM: Online first, Offline's four under it (drawDoors, the rail's own word)   // TUT1: the tutorials, to read before the game (ui/tutorialsPane.js)   // ORG2: Features is Settings' tabs now   // LOAD1: the gallery (ui/shotsPane.js)   // OVH1: the three looks   // FT16: Controls is a Settings CATEGORY, not a rail door   // FT14: Mods is gone - every mod is a tile on Features, and what the pane carried besides stands under them   // ONLINE1: the shared world's door
 // FD1 (Mac, 2026-09-11): the CLASSIC skin opens on this same door. Its
 // three game doors collapse into BEGIN, which leads into the classic
 // start sequence - the title, the film, Daggerfall's own start window -
@@ -306,7 +314,7 @@ const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room
 // SO1: ENHANCED left the rail for a category of Settings (settingsMap).
 // ONLINE1: ONLINE joins it - Mac: "if using classic, you'd see the
 // other user's paperdoll" - the same pane, the same save brought in.
-const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About'];   // TUT1   // ORG2   // LOAD1: the key keeps its shots under either skin   // OVH1   // FT14; FT16: Controls is a Settings category
+const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replacements', 'Music', 'Tutorials', 'Screenshots', 'About'];   // TUT1   // ORG2   // LOAD1: the key keeps its shots under either skin   // OVH1   // FT14; FT16: Controls is a Settings category
 
 // U51: the same rail with the boot-only questions swapped for the
 // in-game ones. Continue and New Game answer "which game", which is
@@ -319,14 +327,14 @@ const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replaceme
 // mode's doors), and the pane says so in words. A rail that drops the
 // row instead teaches the player the door was never there - the same
 // argument the Mods section is built on.
-const SECTIONS_PAUSE = ['Resume', 'Save Game', 'Load Game', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About', 'Exit'];   // TUT1: a landing's shell (the window's own door is its Tutorials tab)   // ORG2   // LOAD1   // OVH1   // FT14; FT16: Controls is a Settings category
+const SECTIONS_PAUSE = ['Resume', 'Save Game', 'Load Game', 'Settings', 'Overhauls', 'Replacements', 'Music', 'Tutorials', 'Screenshots', 'About', 'Exit'];   // TUT1: a landing's shell (the window's own door is its Tutorials tab)   // ORG2   // LOAD1   // OVH1   // FT14; FT16: Controls is a Settings category
 
 const idOf = (label) => label.toLowerCase().split(' ')[0];
 
 /** UI-CALM: the doors behind Offline on the enhanced front door, in order - the games this device keeps. */
 export const HOME_OFFLINE = Object.freeze(['Continue', 'New Game', 'Load Game', 'Test Room']);
 /** UI-CALM: the two small doors under the two questions - the settings a player may want before either. */
-export const HOME_LINKS = Object.freeze(['Settings', 'Overhauls', 'Replacements']);
+export const HOME_LINKS = Object.freeze(['Settings', 'Overhauls', 'Replacements', 'Music']);
 /** UI-CALM: whether a section is one of Offline's (its Escape lands back on the offline doors). */
 export const offlineSection = (id) => HOME_OFFLINE.some((l) => idOf(l) === id);
 
@@ -342,6 +350,7 @@ const RAIL_TEXT = Object.freeze({
   features: () => t('menu.rail.features', 'Features'),
   overhauls: () => t('menu.rail.overhauls', 'Overhauls'),
   replacements: () => t('menu.rail.replacements', 'Replacements'),
+  music: () => t('menu.rail.music', 'Music'),
   tutorials: () => t('menu.rail.tutorials', 'Tutorials'),
   screenshots: () => t('menu.rail.screenshots', 'Screenshots'),
   about: () => t('menu.rail.about', 'About'),
@@ -1957,6 +1966,9 @@ export function portPool({ pause = false } = {}) {
   return pool;
 }
 
+/** The Combat numbers row on the settings map. Its choices are on a shelf of their own, not in a pref. */
+const COMBAT_NUMBERS_ITEM = `port:${COMBAT_NUMBERS_OPTION}`;
+
 /** ORG2: a Features row's value as its control reads it - the lane's own read, or the pref. */
 function featureValue(id) {
   const c = resolveControl(FEATURES.find((f) => f.id === id));
@@ -1981,6 +1993,7 @@ export function itemChanged(item, pool) {   // AUDIT MEM-AUDIT G1: exported for 
     // shadows, and a part turned off read Custom on a tab that said nothing was changed
     return (resolveControl(f)?.parts ?? []).some((pt) => Object.hasOwn(PREF_DEFAULTS, pt.key) && onlineForcedPref(pt.key) === undefined && String(getPref(pt.key)) !== String(PREF_DEFAULTS[pt.key]));
   }
+  if (item === COMBAT_NUMBERS_ITEM) return !!pool?.has(COMBAT_NUMBERS_OPTION) && numberStyleChanged();   // no row on the classic skin, nothing to count
   if (item.startsWith('port:')) {
     const pref = pool?.get(item.slice(5))?.dataset?.pref;
     return !!pref && Object.hasOwn(PREF_DEFAULTS, pref) && onlineForcedPref(pref) === undefined && String(getPref(pref)) !== String(PREF_DEFAULTS[pref]);
@@ -2042,6 +2055,10 @@ function itemNodes(item, ctx) {
     return f ? [mark(featureTile(f))] : [];
   }
   if (item === 'port:language') { const r = pool.get('language'); const pack = r ? translationPackRow() : null; return r ? [mark(r), ...(pack ? [pack] : [])] : []; }   // L10N3b: the translation pack rides under the language row
+  if (item === COMBAT_NUMBERS_ITEM) {
+    const row = pool.get(COMBAT_NUMBERS_OPTION);
+    return row ? [mark(row), ...(isCombatNumbersOpen() ? [combatNumbersPanel(render)] : [])] : [];
+  }
   if (item.startsWith('port:')) { const r = pool.get(item.slice(5)); return r ? [mark(r)] : []; }
   if (item === 'preset:graphics') return [graphicsPresetRow()];
   if (item === 'link:overhauls') return pause ? [] : [overhaulsLinkRow()];
@@ -2225,6 +2242,7 @@ export function restoreTabDefaults(tab) {
   }
   saveSettings(); _eff = null;   // AUDIT F7: the store changed
   featuresDefaults(items.filter((i) => i.startsWith('feat:')).map((i) => FEATURES.find((f) => f.id === i.slice(5))).filter(Boolean), { spendKeep: false });
+  if (items.includes(COMBAT_NUMBERS_ITEM)) resetNumberStyle();
   const pool = portPool();
   for (const item of items) {
     const pref = item.startsWith('port:') ? pool.get(item.slice(5))?.dataset?.pref : null;
@@ -3192,7 +3210,7 @@ function portRowsInterface({ pause = false } = {}) {
     t('menu.shop.hideNote', 'Take the shop off the pause screen. Your Aurum and your items stay on your account.')));   // SHOP-HIDE
   out.push(prefRow('standingAll', 'Every faction\'s standing',
     'Show your reputation with every guild, temple, knightly order, kingdom, coven, vampire clan and Daedric Prince on the character sheet\'s Standing page, including ones you don\'t belong to.'));   // EVERY-STANDING
-  if (isEnhanced()) out.push(...hudLayoutRows());   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
+  if (isEnhanced()) out.push(...hudLayoutRows(), combatNumbersRow(render));   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
   // FOEBAR1: the target bar's face is a two-way choice, not a switch - the
   // stick-position row's shape: a row whose button names the OTHER option.
   {
@@ -3217,7 +3235,7 @@ function portRowsInterface({ pause = false } = {}) {
   out.push(graphicsBackendRow());   // GPU-BACKEND: the app on Windows only
   out.push(prefRow('showFps', t('menu.hud.fps', 'FPS counter'),
     t('menu.hud.fpsNote', 'Frame rate in the top-right corner.')));
-  if (!pause) out.push(prefRow('skipStartVideo', skipStartVideoName(), skipStartVideoNote()));   // UXB1-A: read at launch, so the front door's alone - as the skin's
+  if (!pause) out.push(prefRow('skipStartVideo', skipStartVideoName(), skipStartVideoNote()));   // read at the classic start, so the front door's alone
   out.push(prefRow('autoUpdates', autoUpdatesName(), autoUpdatesNote()));   // AUTO-UPDATE: off by default, read when a new version is found
   out.push(...spireAccessRows());   // EG-G1: Settings > Accessibility lists them (ui/settings/settingsMap.js)
   return out.filter(Boolean);   // FT13
@@ -3248,10 +3266,9 @@ function spireAccessRows() {
   return [motion, palette, fill];
 }
 
-/** UXB1-A (2026-09-25, the UX backlog: '"Skip Start Video" in the options ... Disabled by default, of course.'):
- *  the row's words. The switch is uiPrefs' skipStartVideo, read by main.js at the front door. */
+/** The row's words. The switch is uiPrefs' skipStartVideo, read by main.js when the classic start begins. */
 export const SKIP_START_VIDEO_NAME = 'Skip start video';
-export const SKIP_START_VIDEO_NOTE = 'Open straight onto the main menu. Applies next launch.';
+export const SKIP_START_VIDEO_NOTE = 'Skip the original game\'s intro video at the classic start.';
 /** L10N4: the row's words in the player's language (the constants stay the English the pins read). */
 export const skipStartVideoName = () => t('menu.skipVideo.name', SKIP_START_VIDEO_NAME);
 export const skipStartVideoNote = () => t('menu.skipVideo.note', SKIP_START_VIDEO_NOTE);
@@ -3473,15 +3490,15 @@ function peerSpritesCard() {
   // channel", "A unique color or alert for @name pings"): the chat's own three, beside the other players'
   c.append(el('h3', null, t('menu.chat.title', 'Chat')));
   c.append(choiceRow('chatLang', t('menu.chat.lang', 'Language channel'),
-    t('menu.chat.langNote', 'A chat tab for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
+    t('menu.chat.langNote', 'A channel for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
     [['', t('menu.toggle.off', 'Off')], ...Object.entries(CHAT_LANGS).map(([code, name]) => [code, name])], { home: true }));
   // CHAT-TRADE (2026-10-14, Mac: "New channels: Trading, LFG"): the two channels a player joins, beside the language's
   c.append(prefRow('chatTrade', t('menu.chat.trade', 'Trade channel'),
-    t('menu.chat.tradeNote', 'A chat tab for buying, selling and swapping with players anywhere. /join trade in the chat joins it too.'), { home: true }));
+    t('menu.chat.tradeNote', 'A channel for buying, selling and swapping with players anywhere. A chat tab that shows Trade, or /t in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatLfg', t('menu.chat.lfg', 'LFG channel'),
-    t('menu.chat.lfgNote', 'A chat tab for finding a group, or one more for yours. /join lfg in the chat joins it too.'), { home: true }));
+    t('menu.chat.lfgNote', 'A channel for finding a group, or one more for yours. A chat tab that shows LFG, or /lfg in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatChannelColours', t('menu.chat.colours', 'Chat colors by channel'),
-    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language rose, Trade gold, LFG blue.'), { home: true }));
+    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language coral, Trade gold, LFG blue, private messages pink.'), { home: true }));
   c.append(prefRow('chatPingSound', t('menu.chat.ping', 'Chime when someone @mentions you'),
     t('menu.chat.pingNote', 'A line with @YourName is always marked in gold; this adds a chime.'), { home: true }));
   return c;
@@ -4148,105 +4165,8 @@ function overhaulPicture(p, o, inUse) {
   if (inUse) pic.append(el('span', 'look-badge', t('menu.ovh.inUse', 'In use')));
   return pic;
 }
-/** TEXT-FONT: the installed font 'My font' writes in - typed (shown in its own face as it is typed), or picked from the
- *  machine's list where the browser offers one. Kept on Enter or on leaving the field.
- *  FONT-PICK (FIELD BUGS 2026-10-13, a player on Gentoo / Niri, Wayland: "the font selector is a bit buggy on my setup as
- *  it has no scrolling ability ... I have 376 fonts"): the list was the browser's own `<datalist>` popup - a surface the
- *  system draws outside the page, which ran off the screen and took no wheel under that compositor. It is the page's own
- *  list now (`.look-fontpick`): under the field, a fixed height that scrolls by wheel, by the arrow keys and by touch, the
- *  typed text filtering it (textFont.js fontMatches - those beginning with it first), each name in its own face; a click
- *  or Enter picks, Escape closes. The machine's list is asked once a session (`fontFamiliesSeen`). */
-let fontFamiliesSeen = null;
-/** FONT-PICK: the list button's word once the machine has answered - how many, and where to pick (L10N4). */
-const fontsPickBelow = (n) => t('menu.font.pickBelow', '{n, plural, one {# font - pick below} other {# fonts - pick below}}', { n });
-let fontPickShut = false;   // a pick's own repaint hands the field its focus back: that focus does not reopen the list
-function systemFontRow(redraw) {
-  const row = el('div', 'look-colours look-fontrow');
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', 'Your font');
-  row.append(el('span', 'look-colours-label', 'Font name'));
-  const input = document.createElement('input');
-  input.className = 'look-fontname';
-  input.type = 'text';
-  input.spellcheck = false;
-  input.placeholder = 'e.g. Verdana';
-  input.value = textFontSystem();
-  input.setAttribute('aria-label', 'Installed font name');
-  input.setAttribute('role', 'combobox');
-  input.setAttribute('aria-autocomplete', 'list');
-  input.setAttribute('aria-expanded', 'false');
-  const pick = el('div', 'look-fontpick');
-  pick.id = 'look-fontpick';
-  pick.setAttribute('role', 'listbox');
-  pick.setAttribute('aria-label', t('menu.font.installed', 'Installed fonts'));
-  pick.hidden = true;
-  input.setAttribute('aria-controls', pick.id);
-  pick.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });   // the list's own scroll - no window under it takes the wheel
-  const look = () => { const f = cleanFamily(input.value); if (f) input.style.setProperty('font-family', `'${f}', sans-serif`, 'important'); else input.style.removeProperty('font-family'); };   // important: over the words' own face
-  look();
-  const keep = () => { if (cleanFamily(input.value) !== textFontSystem()) { setTextFontSystem(input.value); redraw(); } };
-  let hi = -1;
-  /** @type {string[]} */
-  let shown = [];
-  const close = () => { pick.hidden = true; input.setAttribute('aria-expanded', 'false'); hi = -1; };
-  const settle = () => { fontPickShut = true; try { keep(); } finally { fontPickShut = false; } };
-  const choose = (f) => { input.value = f; look(); close(); settle(); };
-  const paint = () => {
-    if (!fontFamiliesSeen?.length) { close(); return; }
-    shown = fontMatches(fontFamiliesSeen, input.value);
-    hi = Math.min(hi, shown.length - 1);
-    const all = fontFamiliesSeen.length;
-    pick.replaceChildren(el('div', 'look-fontcount', shown.length === all ? `${all} fonts` : `${shown.length} of ${all} fonts`));
-    shown.forEach((f, i) => {
-      const o = el('button', 'look-fontopt', f);
-      o.type = 'button';
-      o.setAttribute('role', 'option');
-      o.setAttribute('aria-selected', String(i === hi));
-      o.style.fontFamily = `'${f}', sans-serif`;
-      o.onmousedown = (e) => e.preventDefault();   // the field keeps its focus, so its blur never closes the list under the click
-      o.onclick = (e) => { e.stopPropagation(); choose(f); };
-      pick.append(o);
-    });
-    pick.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-  };
-  const move = (d) => {
-    if (pick.hidden) { paint(); if (pick.hidden) return; }
-    if (!shown.length) return;
-    hi = hi < 0 ? (d > 0 ? 0 : shown.length - 1) : (hi + d + shown.length) % shown.length;
-    const opts = pick.querySelectorAll('.look-fontopt');
-    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === hi)));
-    opts[hi]?.scrollIntoView?.({ block: 'nearest' });
-  };
-  input.oninput = () => { look(); hi = -1; if (fontFamiliesSeen?.length) { paint(); pick.scrollTop = 0; } };
-  input.onfocus = () => { if (fontFamiliesSeen?.length && !fontPickShut) paint(); };
-  input.onblur = () => close();
-  input.onchange = keep;
-  input.onkeydown = (e) => {
-    e.stopPropagation();
-    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!pick.hidden && hi >= 0 && shown[hi]) choose(shown[hi]); else { close(); settle(); } }
-    else if (e.key === 'Escape' && !pick.hidden) { e.preventDefault(); close(); }
-  };
-  input.onkeyup = (e) => e.stopPropagation();
-  input.onclick = (e) => { e.stopPropagation(); if (pick.hidden && fontFamiliesSeen?.length) paint(); };
-  row.append(input);
-  if (canListFonts()) {
-    const b = el('button', 'look-colour', fontFamiliesSeen?.length ? fontsPickBelow(fontFamiliesSeen.length) : 'List my fonts');
-    b.type = 'button';
-    b.onclick = async (e) => {
-      e.stopPropagation();
-      if (!fontFamiliesSeen?.length) fontFamiliesSeen = await installedFamilies();
-      b.textContent = fontFamiliesSeen.length ? fontsPickBelow(fontFamiliesSeen.length) : 'No font list. Type the name';
-      input.focus();
-      paint();
-    };
-    row.append(b);
-  }
-  row.append(pick);
-  return row;
-}
+/** The installed font 'My font' writes the game's words in. */
+const systemFontRow = () => fontNameRow({ name: textFontSystem(), keep: (name) => { setTextFontSystem(name); render(); } });
 function overhaulPanel(p) {
   if (!p.options.length) {   // OVH1b: a panel with nothing in it yet - its title, an empty picture, one line
     const card = el('section', 'look-panel look-empty');
@@ -4365,7 +4285,7 @@ function overhaulPanel(p) {
     // allowing selection from system fonts would be most ideal"): the words' face, worn at once; 'My font' names one of
     // this machine's own (ui/textFont.js).
     card.append(choiceRow('Text font', TEXT_FONTS, textFont(), (id) => setTextFont(id)));
-    if (textFont() === 'system') card.append(systemFontRow(render));
+    if (textFont() === 'system') card.append(systemFontRow());
     card.append(plusControllerRows());   // PADPLUS1
   }
   // VE4: A LOOK'S ADD-ONS - Vanilla Enhanced's Masked Roads and Snowless Swamps and Jungles, offered as switches while
@@ -4559,6 +4479,8 @@ function creditsCard() {
   group(t('menu.credits.mods', 'Mods'), CREDITS.mods);
   const languages = translationCredits();   // L10N6: whose words each language's are, a bundled pack's terms
   if (languages.length) group(t('menu.credits.translations', 'Translations'), languages);
+  group(t('menu.credits.pictures', 'Pictures'), pictureCredits());   // the found pictures, each author by name
+  group(t('menu.credits.fonts', 'Fonts'), fontCredits());
   return c;
 }
 
@@ -4601,9 +4523,8 @@ function renderHome() {
   // sky (there is a world behind), no wordmark (a masthead on every
   // Escape is a billboard), a scrim instead of the opaque night.
   const paused = mode === 'pause';
-  // TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself"): the boot door's face
-  // over the film's held title - no sky (the map is the ground), no wordmark (the film's mark is the masthead); the doors
-  // stand in a row under the mark (uiCalmStyle.js TITLE_DOOR_CSS)
+  // the boot door's face over the title screen - no sky (the map is the ground), no wordmark (the title's mark is the
+  // masthead); the doors stand in a row under the mark (uiCalmStyle.js TITLE_DOOR_CSS)
   const title = onTitle();
   const home = el('div', `px-home${paused ? ' px-over' : ''}${title ? ' px-title' : ''}`);
   if (!paused && !title) {
@@ -4625,7 +4546,7 @@ function renderHome() {
     }
     home.append(ground);
   }
-  if (!title) home.append(el('div', 'px-vignette'));   // TITLE-DOOR: the film draws its own
+  if (!title) home.append(el('div', 'px-vignette'));   // the title screen draws its own
 
   // PX3: PAUSE IS A WINDOW, NOT A SECOND MAIN MENU (Mac's reference:
   // Skyrim's journal - a framed panel with tabs over the paused game).
@@ -4703,7 +4624,7 @@ function renderHome() {
     else if (shopOpen) {
       // SHOP: the shop's window, on the hourglass's own stage; its flow is the visit's, read on its first open
       const shstage = el('div', 'px-stage px-timersstage px-shopstage');
-      shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, focus: shopFocusIn, wearer: shopBody, now: shopNow });
+      shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, onPostSent: () => { void hooks.post?.()?.refresh?.(); }, focus: shopFocusIn, wearer: shopBody, now: shopNow });
       shopFocusIn = false;
       shstage.append(shopView.root);
       home.append(shstage);
@@ -4735,7 +4656,7 @@ function renderHome() {
   }
 
   const stage = el('div', 'px-stage');
-  if (!title) {   // TITLE-DOOR: on the title the film's mark is the masthead
+  if (!title) {   // on the title screen its mark is the masthead
     const mark = el('h1', 'px-wordmark');
     mark.append(brandMark());
     stage.append(mark);
@@ -4807,7 +4728,7 @@ function renderHome() {
 
 /** UI-CALM: the two-question door stands on the enhanced front door alone (the classic skin's door keeps its list). */
 const twoQuestionDoor = () => mode === 'boot' && sections === SECTIONS_BOOT;
-/** TITLE-DOOR: the boot door's home, standing on the film's held title (ui/intro/introScreen.js land) - either skin's. */
+/** The boot door's home, standing on the title screen (ui/intro/introScreen.js) - either skin's. */
 const onTitle = () => mode === 'boot' && section === 'home' && titleHeld();
 
 /**
@@ -4923,18 +4844,20 @@ function appendPxFoot(home) {
     shots.onclick = () => go('screenshots');
     const right = el('div', 'px-footright');
     about.remove();
-    // UI-CALM: the two-question door's Settings and Overhauls, first in the box (HOME_LINKS)
+    // the two-question door's settings pages (HOME_LINKS), Screenshots and About stand in the Options plaque's list
     if (twoQuestionDoor()) {
-      for (const label of HOME_LINKS) {
-        const b = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
-        b.onclick = () => go(idOf(label));
-        right.append(b);
-      }
+      const links = HOME_LINKS.map((label) => {
+        const link = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
+        link.onclick = () => go(idOf(label));
+        return link;
+      });
+      right.append(optionsPlaque([...links, shots, about], { buildWords: build.textContent.trim() }));
+    } else {
+      // the classic door's Screenshots and About stand in a row of their own, level with Tutorials and Patch Notes
+      const pages = el('div', 'px-footpages');
+      pages.append(shots, about);
+      right.append(pages);
     }
-    // Screenshots and About stand in a row of their own, under the links and level with Tutorials and Patch Notes
-    const pages = el('div', 'px-footpages');
-    pages.append(shots, about);
-    right.append(pages);
     foot.append(right);
   }
   if (mode !== 'pause') foldFootPlaques(foot);
@@ -5015,7 +4938,7 @@ function pauseWindow() {
 function pauseGrowth(body) {
   drawGrowthTab(body, {
     el, divider: pxDivider, skillMeter, askCard, entity: playerEntity, render, hooks, captain: holdingsProvider()?.captain ?? null, owner: windowOwner,
-    openMaster: () => { releaseGrowthTab(); pauseTab = 'stats'; statsSec = 'master'; _masterNote = null; render(); },
+    openMaster: () => { releaseGrowthTab(); pauseTab = 'stats'; statsSec = 'master'; _masterNote = null; resetMasteryScroll(); render(); },
   });
 }
 
@@ -5110,6 +5033,7 @@ export const SYSTEM_PANES = Object.freeze([
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['overhauls', 'Overhauls'],   // OVH1
   ['replacements', 'Replacements'],
+  ['music', 'Music'],
   ['screenshots', 'Screenshots'],   // LOAD1: the gallery, mid-game too
   ['about', 'About'], ['exit', 'Exit'],   // FT14: no Mods pane
 ]);
@@ -5146,6 +5070,7 @@ function pauseSystem(body) {
       save: paneSave, load: paneLoad,
       overhauls: paneOverhauls,   // OVH1
       replacements: (detail) => drawReplacementsPane(detail, { ask: askCard }),
+      music: (detail) => drawMusicPane(detail, { ask: askCard }),
       screenshots: drawShotsPane,   // LOAD1
       about: paneAbout, exit: paneExit,
     })[sysSec](detail);
@@ -5245,7 +5170,7 @@ function pauseStats(body) {
   // so without it these four fell through to the bare, unpainted base .act under Plus.
   const detail = el('div', 'px-qdetail px-sys');   // DROPS-AUDIT F3: the system-page dress (Plus's; PLUS-DEAD: the only one)
   if (statsSec === 'professions' || statsSec === 'crafting' || statsSec === 'stores') detail.classList.add('prof-detail');
-  const profKit = { el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: (/** @type {string} */ a) => boundKeyName(a) };   // CRAFT-HALL: page links and the key's name
+  const profKit = { el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: (/** @type {string} */ a) => boundKeyName(a), door: (/** @type {() => any} */ fn) => handoff(fn, (r) => !!r) };   // CRAFT-HALL: page links and the key's name; a door to a window (the Potion Maker), the page down for it
   ({
     character: statsCharacter, attributes: statsAttributes, skills: statsSkills, specials: statsSpecials, standing: statsStanding, effects: statsEffects, master: statsMaster,   // SOFTCAP4: `master` - the Master Skills door's page
     professions: (d) => drawProfessionsPage(d, render, profKit),
@@ -5289,7 +5214,7 @@ function pauseStats(body) {
   const masterDoor = m.master ? (() => {
     const n = m.master.candidates?.length ?? 0;
     const b = el('button', n ? 'act primary' : 'act', n ? t('pause.door.masterCount', 'Master Skills ({n})', { n }) : t('pause.master.title', 'Master Skills'));
-    b.onclick = () => { statsSec = 'master'; _masterNote = null; render(); };
+    b.onclick = () => { statsSec = 'master'; _masterNote = null; resetMasteryScroll(); render(); };
     return b;
   })() : null;
   // GROWTH1 (bible/10-UI/Growth.md section 3; the owner, asked: "Move them"): THE GROWTH DOOR where Ascend and the
@@ -5388,8 +5313,22 @@ function statsEffects(detail) {
 function statsAttributes(detail, m) {
   detail.append(pxDivider(localizedText('helpAttributes', 'Attributes')));
   for (const a of m.attributes) {
-    detail.append(meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, 100, ''));   // L10N4: DFU's own attribute keys (strength..luck)
+    const name = localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1));   // L10N4: DFU's own attribute keys (strength..luck)
+    if (a.value <= 100) {
+      detail.append(meterRow(name, a.value, 100, ''));
+      continue;
+    }
+    // past 100: the meter full, and the total with what it counts as
+    const r = el('div', 'px-mrow');
+    const top = el('div', 'px-mtop');
+    top.append(el('span', 'k', name), el('span', 'v', a.text));
+    r.append(top, pxMeter(100, 100, ''));
+    detail.append(r);
   }
+  if (m.pastHundred) detail.append(el('p', 'px-note', m.pastHundred));
+  const regen = el('div', 'px-stat');
+  regen.append(el('span', 'k', m.magickaRegen[0]), el('span', 'v', m.magickaRegen[1]));
+  detail.append(regen);
   const boons = boonStatRows(playerEntity);
   if (!boons.length) return;
   detail.append(pxDivider('Boons'));
@@ -5415,6 +5354,7 @@ let _masterPane = null;
 function statsMaster(detail, m) {
   const ms = m.master;
   if (!ms) return;
+  const scroll = { el, askCard, render, entity: playerEntity, say: (text) => { _masterNote = text; } };
   // SOFTCAP6 (Mac, in game: the page must SHOW the skills you want to advance - polished, no walls of text, and none
   // of the sheet's doors on it). One short line of what it is; then the three career groups, each with its slots as
   // pips and every one of its skills as a row: mastered (gold, its climb on the gold bar), ready (a Master button that
@@ -5424,7 +5364,7 @@ function statsMaster(detail, m) {
   detail.append(back, pxDivider(t('pause.master.title', 'Master Skills')));
   const lead = !ms.on
     ? (ms.switchable ? t('pause.master.offClassic', 'Off \u2013 your skills stop at 100, as in the original game.') : t('pause.master.off', 'Off.'))
-    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. A choice is permanent.');
+    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. Only a Mastery Scroll can undo a choice.');
   _masterPane = el('div', 'px-master-lead', lead);
   detail.append(_masterPane);
   if (_masterNote) detail.append(el('div', 'px-master-note', _masterNote));
@@ -5451,8 +5391,10 @@ function statsMaster(detail, m) {
       const top = el('div', 'px-mtop');
       top.append(el('span', 'k', `${sk.mastered ? '\u25c6 ' : ''}${sk.name}`), el('span', 'v', String(sk.value)));
       const side = el('div', 'px-mside');
-      if (sk.mastered) side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
-      else if (sk.candidate) {
+      if (sk.mastered) {
+        side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
+        drawMasteryScrollPress(side, sk.id, scroll);
+      } else if (sk.candidate) {
         const b = el('button', 'act primary px-mbtn', _masterAsking === sk.id ? actAskingText() : t('pause.master.master', 'Master'));
         b.disabled = actWaiting();
         b.onclick = () => {
@@ -5470,6 +5412,7 @@ function statsMaster(detail, m) {
       body.append(top, skillMeter(sk.value, sk.mastered));
       row.append(body, side);
       card.append(row);
+      drawMasteryScrollRead(card, sk.id, scroll);
     }
     detail.append(card);
   }
@@ -5572,6 +5515,8 @@ function statsSkills(detail, m) {
       r.append(top, skillMeter(m.skillBase ? m.skillBase(id) : m.skill(id), mastered));   // SOFTCAP7: the bars climb the TRAINED value
       const tick = m.progress ? skillTickText(m.progress(id, ownMinutes())) : '';   // SKILL-TICK; AUDIT SUGGESTIONS-1019 L3-1: on the character's own clock (systems/worldTick.js), the gate's
       if (tick) r.append(el('div', 'px-skilltick', tick));
+      const gearNote = m.skillGearNote?.(id);
+      if (gearNote) r.append(el('div', 'px-skilltick', gearNote));
       grid.append(r);
     }
     detail.append(grid);
@@ -6300,8 +6245,8 @@ function renderInto() {
   stopSeason();   // SEASON-BOOK: and the season window's
   stopShop();   // SHOP: and the shop's, its previews let go
   app.innerHTML = '';
-  // TITLE-DOOR: the boot home stands on the film's held title, so its host is see-through there (uiCalmStyle.js
-  // TITLE_DOOR_CSS); every section keeps the opaque ground the canvas is hidden under
+  // the boot home stands on the title screen, so its host is see-through there (uiCalmStyle.js TITLE_DOOR_CSS); every
+  // section keeps the opaque ground the canvas is hidden under
   if (app.dataset) { if (onTitle()) app.dataset.overTitle = ''; else delete app.dataset.overTitle; }
   // PX1/PX2: both doors open on the pixel home; every section keeps
   // its shell.
@@ -6385,6 +6330,7 @@ function renderInto() {
         save: paneSave, exit: paneExit,
         overhauls: paneOverhauls,   // OVH1
         replacements: (paneBody) => { paneBody.classList.add('wide'); drawReplacementsPane(paneBody, { ask: askCard }); },   // the title screen's door too, as Overhauls
+        music: (paneBody) => { paneBody.classList.add('wide'); drawMusicPane(paneBody, { ask: askCard }); },
         screenshots: drawShotsPane,   // LOAD1
         tutorials: drawTutorialsPane,   // TUT1
         about: paneAbout, begin: paneBegin,   // FD1: the classic rail's door; SO1: Enhanced is a Settings category now
@@ -6507,7 +6453,8 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
-    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
+    : isDropDownOpen() ? () => closeDropDown()   // a drop-down list open on the page
+    : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
@@ -6738,6 +6685,7 @@ export function mountEnhancedMenu(host, {
       // above would.
       discardControlsStaging();
       releaseReplacementsPane();   // the Replacements pane's previews, Play and its listener
+      releaseMusicPane();   // the Music pane's preview gives the music back
       // MEM-AUDIT (2026-10-23): and what still watched the last screen - the foot's observer (its reserve keeps the home's
       // whole tree, the sky's canvas with it) and the account card's paint and focus listener
       footObs?.disconnect?.(); footObs = null;

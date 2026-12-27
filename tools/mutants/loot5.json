@@ -207,10 +207,47 @@
     ]
   },
   {
-    "name": "LOOT5-unyielding-unmet",
+    "name": "LOOT5-mending-never-recovers",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (titan && entity.maxHealth > 0) d = Math.min(d, Math.max(1, Math.ceil((entity.maxHealth * titan.most) / 100)));",
-    "new": "  if (titan && entity.maxHealth > 0) d = Math.min(d, entity.maxHealth);",
+    "old": "  if (now < _s.mendingReady || !mendingWakes(power, took, entity.maxHealth)) return;",
+    "new": "  if (!mendingWakes(power, took, entity.maxHealth)) return;",
+    "tests": [
+      "test/systems/loot5_powers.test.js"
+    ]
+  },
+  {
+    "name": "LOOT5-mending-on-the-page-while-served",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  if (!power || saved || !(after > 0) || healthCountedByServer()) return;",
+    "new": "  if (!power || saved || !(after > 0)) return;",
+    "tests": [
+      "test/systems/loot5_powers.test.js",
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "LOOT5-mending-hit-read-off-the-note-alone",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  return blow ? !blow.attacker?.isPlayer : _s.foeHitLanded;",
+    "new": "  return _s.foeHitLanded;",
+    "tests": [
+      "test/systems/loot5_powers.test.js"
+    ]
+  },
+  {
+    "name": "LOOT5-mending-note-kept-past-its-hurt",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "function lootDoorOpen() {\n  _s.foeHitLanded = false;\n}",
+    "new": "function lootDoorOpen() {}",
+    "tests": [
+      "test/systems/loot5_powers.test.js"
+    ]
+  },
+  {
+    "name": "LOOT5-mending-on-any-hurt",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  if (foeHit) mendingHurt(entity, before - after, after, saved);",
+    "new": "  mendingHurt(entity, before - after, after, saved);",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

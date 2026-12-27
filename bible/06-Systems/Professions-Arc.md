@@ -1,34 +1,50 @@
 # Professions
 
-Online play has ten life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and five that craft
-(Smithing, Building, Outfitting, Provisioning, Enchanting). The player gathers at nodes in the world with Foraging's
+Online play has eleven life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and six that craft
+(Smithing, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the world with Foraging's
 tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
 Marks, the server's own currency (shown to the player as silver). Offline play has none of it.
 
 ## How it works
 
-**Tracks and ranks.** Each track runs rank 0 to 100 on 10 x rank squared XP (Novice 0, Apprentice 25, Journeyman 50,
-Expert 75, Master 100). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A harvest gives 15 XP a tier,
-half again for a clean act, a quarter for a node more than two tiers below the rank's top. Most crafts give 20 XP a tier
-on the same quarter rule; the first make of each pattern at each tier pays the track's own first-make share
-(`FIRST_MAKE_SHARE`). A character may take at most two crafts above Journeyman. There is no daily cap on gathering;
-each node is worked once a character a UTC day.
+**Tracks and ranks.** Each track runs rank 0 to 100 (Novice 0, Apprentice 25, Journeyman 50, Expert 75, Master 100).
+Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs 2 x rank squared XP to rank 78, then a table like
+Old School RuneScape's levels, to 100,000 XP at Master (`src/net/alchemyRanks.js`). Its rank 50 takes about 160
+potions, and its Master about 2,300. Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A craft stops at
+rank 50 until its player specializes in it, three crafts at most (below). There is no daily cap on gathering; each node
+is worked once a character a UTC day.
 
-**Disciplines.** The five crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
-masonry), Outfitting, Provisioning (alchemy, cooking) and Enchanting. A recipe raises its craft's track.
+**XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
+rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
+track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
+each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
 
-**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four).
+**Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
+masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character
+starts Alchemy at 0: no Provisioning XP counts toward it.
+
+**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four, and
+Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
 once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
 choosable.
+
+**Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
+one of three places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
+50, while a place is free, the Professions page shows a **Specialize** press that asks twice
+(`src/ui/professions/craftSpecializePress.js`). The service writes the place and counts the places taken in one
+statement (`server-account/src/craftSpecialize.js`, `POST /v1/prof/specialize`). Every act's credit reads the same rule
+in its own batch (`craftCapSql`, `professionLaw.js` `craftXpCap`). A craft also stops at rank 50 while three other
+crafts stand past it. A Profession Scroll gives a place up (`Respec-Scrolls.md`). The choice at rank 50 is apart from this,
+and gathering tracks are never held.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
 service rolls every yield. It holds no map. At each harvest of a node on a map pixel it asks the game server's judge
 for the pixel's climate, region and jungle zone, and refuses a client that claims other ground
 (`server-account/src/pixelGround.js`). Ground the judge read stands its whole law. Without the judge's answer the
-claim is taken at its least worth: herbs and trees at tier 2, veins at tier 3, and no rare material, gem, Heartwood,
-pearl, province richness, March or Tide.
+claim is taken at its least worth: herbs of the climate's list up to Uncommon, trees at tier 2, veins at tier 3, and no
+rare material, gem, Heartwood, pearl, province richness, March or Tide.
 
 **A character's own nodes.** A realm character's home rolls the 3x3 map pixels around it (`src/net/realm/spawnLaw.js`,
 `server/src/homeSpawns.js`). A pixel keeps its roll for half an hour, and after that until the character leaves it.
@@ -52,14 +68,39 @@ rolls its region's first, highest tier first, each on its own roll. By default a
 10 for tier 4, 1 in 20 for tier 5 and 1 in 40 for tier 6, and a lesser one at half that. A node that misses takes the
 common table.
 
-The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
-Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
-Motherlode of it rises. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes, by
-default in 1 patch in 6, each herb on its own roll. A province rich in a node kind stands more of it; Cyrodiil stands
-its climate's counts (`src/net/provinceNodes.js`).
+The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Raw Stalhrim on
+Skyrim's mountains, Moonstone in Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
+Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
+it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
+
+**Herbs.** A herb patch draws one herb from its climate's list and its region's own (`src/net/herbLands.js`). Each
+weighs its rarity's weight times its own: Common 40, Uncommon 20, Rare 8, Very rare 3 and Fabled 1 (`commonDraws.js`
+`drawHerb`). A region's row of a herb stands in for the climate's row of it. A Bay region holds the Bay's plants and
+the herbs of its side, High Rock's or Hammerfell's, at weight 1. A province holds its own herbs at weight 3. Unread
+ground draws only the climate's list, up to Uncommon.
+
+**A herb's season and worth.** Winter bares the flowers, petals and berries. Spring's blooms and autumn's fruit yield
+half again. A bare first draw draws again among what is in season, but a Seasonal Eye keeps it. A herb is worth 40
+over its rarity's weight: 1, 2, 5, 13 or 40. Daggerfall's plants keep their group's key (`p1:19`), a new herb has its
+own (`herb:745`), Resin is the woods' (`wood:resin`), and a food is the Stores' food (`food:apple`).
+
+**A herb node.** A node has one harvest, its herbs. Every herb needs a Basket in the pack, and an Uncommon or rarer one
+a Sickle too (`src/scenes/herbHost.js` `patchPlan`). The act wears the Basket, and the Sickle where it cut. Foraging's
+four foods grow at nodes of their own, Common and all year: the Apple, the Mushroom and the Egg on their climates
+everywhere, the Orange in Cyrodiil alone (`src/net/herbLands.js`). A herb that grows on trees stands at the forest's
+nearest free tree, never one Logging stands that day (`TREE_HERBS`). With no tree free, it stands nowhere. A node's
+plaque boxes its ingredient's effects as its card does, "?" for one Alchemy cannot read yet (`patchEffects`).
+
+**One plant, north and south.** Nine plants are in both of Daggerfall's plant groups, such as Twigs and Red Berries
+(`itemTemplatesData.js` `SHARED_PLANTS`). Each is one ingredient with one name and one Stores row, the northern
+group's (`p1:16`), wherever it is picked. A mint or a save's load gives such a plant the northern group
+(`plantItemGroup`). So the Arrows, the three herb dishes and the loom's Linen are one recipe each. A craft kept under a
+retired southern id reads as the one recipe (`recipeLaw.js` `recipeById`, `professionLaw.js` `smeltRecipe`).
+Migration 0247 added each southern row to its northern twin, up to the row's cap, and renamed what named one.
 
 **The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, in each region each material's and herb's chance and climates, and each climate's common table
+raise, in each region each material's chance and climates and each herb's rarity, weight and climates, and each
+climate's common table
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
@@ -67,11 +108,14 @@ pixel at its next roll. A node of the day's, a region's Court writs and the day'
 force at the day's start. With no version saved, the code's own tables stand. The page asks for the versions at
 `/v1/prof/tables` and stands its pixels again when they change (`src/net/regionalBook.js`).
 
+**The game server's read.** The game server reads the versions too, for a body's herb and a pile's
+(`game-server/src/lootGround.js`). A page's room loot reads its own book's (`pageTablesAt`), so the two draw alike.
+
 **The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
 
 | Profession | Tool | Act |
 |---|---|---|
-| Herbalism | Sickle, Basket | hold steady in a window; the Basket's glints for food |
+| Herbalism | Basket; a Sickle past Common | a Common herb by hand; the rest held steady in a window |
 | Mining, quarrying | Pick-Axe | strike glinting points on the vein; the vein cracks in stages |
 | Logging | Wood-Axe | swing as a closing ring meets its band |
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
@@ -121,7 +165,7 @@ or a caravan's station for its visitor:
 | Workbench | Furniture Store | saw planks, staves, bows, arrows, furniture |
 | Loom | Clothing Store | cure, weave, spin, leather, garments, temper |
 | Mason's bench | General Store | cut, mortar, stone decor |
-| Alchemy | Alchemist, Mages Guild hall | brew, transmute |
+| Alchemy | Alchemist, Mages Guild hall | mix, transmute |
 | Enchanting | Mages Guild hall | disenchant, reforge |
 | Fire | any hearth or campfire | dishes |
 
@@ -130,13 +174,20 @@ before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes i
 pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
 the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
 one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
-brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
+mix, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
 dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
 **A disenchant's fee comes first.** A realm character's disenchant takes its piece out of the record while the home
 has lent its lease, and the home answers no act until it has the lease back. So the page pays the fee before that
 hold (`payDisenchantFee`, `src/net/profBook.js`). The disenchant carries that voucher, and a press after a lost
 answer pays nothing again.
+
+**A disenchant with full Stores.** A disenchant never waits for room. The Stores keep the Arcane Essence that fits
+under the 5,000, every origin counted, and the rest is lost (`disenchantPiece`, `server-account/src/alchemy.js`; the
+row's `kept`). The Enchanting XP comes whole. Disenchanting is Enchanting's only XP, and Essence is spent only from
+Enchanting 50, so a refusal would stop an enchanter below 50 whose Stores hold Essence no market takes. The station
+says before the press how much will be lost, and the answer says how much was. The Stores page says how much
+Essence can be sold: everything but the loose units, which only stations take.
 
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
@@ -145,7 +196,7 @@ free station's work names its room, and the service makes it free only where its
 service answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state
 has no `stations`), the page pays the fee itself on the work's answer.
 
-**What a work puts in the pack is the service's.** A brew, a withdrawal, a carried harvest, a temper and a reforge
+**What a work puts in the pack is the service's.** A mix, a withdrawal, a carried harvest, a temper and a reforge
 answer a word the service signs over what it made (`mw`, `server-account/src/madeWords.js`); a crafted piece's
 record is its word. The page sends the word to the home with the goods (`src/systems/madeWords.js`), and the home
 takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work asked again answers the same word.
@@ -153,7 +204,8 @@ takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
-rank over recipe; a clean act, a matching rank-50 choice, and Warforged, Heartwood or Hardened Leather each add a step.
+rank over recipe (`qualityMargin`); an Orc's smithing adds 5 to that margin. A clean act, a matching rank-50 choice,
+and Warforged, Heartwood or Hardened Leather each add a step.
 Superior is Magic and Masterwork is Rare in Loot Rarity. A crafted piece carries a provenance id the service signed.
 
 **The anvil's weapons.** The anvil makes every DFU melee weapon but the Staff (a carpenter's), and Roleplay &
@@ -190,26 +242,35 @@ The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
-(`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
-would want them, three an account a day. Guild writs and commissions move Marks a guild or player already holds,
-standing seven days.
+(`server-account/src/judgedLand.js`). A writ asks a herb up to Rare. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
+would want them, three an account a day. A potion writ asks for one effect, and any potion with it that the character
+mixed counts (Potion-Mixing.md). A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild
+writs and commissions move Marks a guild or player already holds, standing seven days.
 
 **The Market.** A listing is a Stores material or a crafted piece, in Marks (or a realm character's gold, walled off
 from anything that earns Marks), for 72 hours on every board. A buyer in the listing's region takes it at once;
 elsewhere the courier's fee is paid by the road between region hubs. Buy orders stand seven days. A sale pays 5% tax.
 Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two minutes adds two). Every province past
-the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`).
+the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`). The service
+witnesses a province's hub only from a page on today's land (`src/net/landWitnessLaw.js`).
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
-boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree"). Every other node
+boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree",
+"Bittergreen Petals"). Every other node
 shows in its profession's count over its pixel, and Fishing's schools show only there
 (`src/scenes/gatherHost.js` `overworldGroups`).
 
+**A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
+and Resin draw their item flats, and a food Foraging's. A new herb draws its found picture, the one its item shows in
+the bag (`src/systems/professions/alchemyArt.js`), cropped to the plant so the patch stands on the ground. A herb on a
+tree draws none: the forest's tree is its node, outlined as Logging's are.
+
 ## Rules
 
-- **Online only; DFU's makers untouched** (Mac). The potion maker, spellmaker and item maker stay Daggerfall's; offline
-  play earns nothing toward a profession. Where acts go through a home, the item maker's enchant and the potion
+- **Online only; DFU's makers kept** (Mac). The spellmaker and item maker stay Daggerfall's. Online every potion maker
+  is the Potion Maker (`06-Systems/Potion-Mixing.md`), and offline it is Daggerfall's. Offline play earns nothing toward
+  a profession. Where acts go through a home, the item maker's enchant and the potion
   maker's classic mix are realm acts, run by the judge as the windows run them (`11-Multiplayer/Server-Character.md`,
   Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
@@ -229,6 +290,8 @@ shows in its profession's count over its pixel, and Fishing's schools show only 
   account a day (`DEEP_UNCONFIRMED_PER_DAY`) and Hunting's rare hides (`HIGH_HIDES_PER_DAY`).
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
+- **Three crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes
+  in it, and three crafts at most of six (`CRAFTS_ABOVE_JOURNEYMAN`).
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
@@ -246,6 +309,12 @@ DFU has no crafting skill, no gathering and no player market. Its three makers (
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
 
+The Foraging mod's Basket searches the land for food. Online the Basket carries every herb picked, and the foods grow
+at Herbalism's nodes. This is a departure.
+
+DFU keeps a plant of both groups as two items and names them "(northern)" and "(southern)" (`ItemHelper.cs`, its
+`differentiatePlantIngredients` switch). Here they are one ingredient with the plain name. This is a departure.
+
 DFU's `PlayerEntity.DeductGoldAmount` spends the purse alone when it covers the sum, else the letters of credit first. A station's
 fee through the home takes coin first, then letters (`feeSplit`), so a letter is broken only when the coin falls short.
 This is a departure.
@@ -254,6 +323,10 @@ This is a departure.
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
+- `src/net/alchemyRanks.js` - Alchemy's rank table and what a discovery pays
+- `src/net/mixLaw.js`, `src/net/mixTables.js` - potion mixing (`Potion-Mixing.md`)
+- `src/net/herbLands.js`, `src/net/commonNodes.js`, `src/net/commonDraws.js` - where each herb grows, the climates'
+  lists and the draws
 - `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
@@ -274,6 +347,9 @@ This is a departure.
 - `src/net/regionalVersions.js`, `src/net/regionalBook.js`, `server-account/src/gatherTables.js` - the regional tables'
   versions: when each is in force, the page's copy, the service's store
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
+- `server-account/src/craftSpecialize.js`, `src/ui/professions/craftSpecializePress.js` - specializing in a craft
+- `test/net/fb1018f_craftlimit.test.js`, `test/server/prof_specialize_service.test.js`,
+  `test/ui/professions/craftspecializepress.test.js` - the limit's law and words, the service, the press
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
@@ -282,11 +358,14 @@ This is a departure.
 - `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
   `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
-- `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, five crafts, temper,
+- `test/net/alchemy_split.test.js`, `test/net/alchemy_ranks.test.js` - Alchemy as its own craft, its curve, the
+  migrations that split it from Provisioning
+- `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, the crafts, temper,
   consumables
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,
   `test/net/prof2b_motherlode.test.js`, `test/net/marks1.test.js`, `test/net/notice1.test.js`
 - `test/scenes/nodemarks.test.js`, `test/scenes/nodeglint.test.js`, `test/ui/professions/crafthall.test.js`
+- `test/scenes/herbnodes.test.js` - the foods' homes, the trees' herbs, the plaque's effects
 - `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js` - the
   anvil's mod weapons, the meat to the Stores, the bench's Stores bar
 - `test/server/harvest_judgedground.test.js`, `test/server/harvest_judgeddungeon.test.js`,
@@ -299,4 +378,5 @@ This is a departure.
 ## Open
 
 - Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
+- Frugal (a chance to keep each ingredient) waits for potion mixing and cannot be chosen.
 - A fee paid for a work that never reaches the service, and is never asked again, stays paid.

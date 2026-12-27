@@ -15,6 +15,7 @@ import { isResidence, isTavern } from '../../src/world/buildingNames.js';
 import { madeBuilding, layoutPacksOfTag } from './madeBuildings.js';
 import { standRoomHidden } from '../../src/scenes/decor/decorBase.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 import { INSTANCE_TAG_SOURCE } from '../../src/net/instanceRoom.js';
 import { openWorldDataPack } from '../../src/formats/worldData/worldDataPack.js';
 import {
@@ -30,8 +31,6 @@ import { bayLocationOf } from './levels.js';
 import { Collider } from '../../src/player/collider.js';
 
 const INTERIOR_KEY = new RegExp(`^interior:m(\\d+)\\.(\\d+)(?:${INSTANCE_TAG_SOURCE})?$`);
-/** The layout tag sits above the 24 bits of a building key (interiorShared.js layoutRoomKey). */
-const TAG_UNIT = 0x1000000;
 /** The client's load order of the town packs: a higher priority wins a file both carry. */
 const PACK_PRIORITY = Object.freeze({ 'beautiful-villages': 10, 'beautiful-cities': 20 });
 
@@ -42,17 +41,15 @@ const noPictures = async (archive) => (archive === 210 ? null : { recordCount: 0
 
 /** A building room's parts: its town's map id, the packs it was laid out in, and its block and record. */
 export function interiorKeyParts(roomKey) {
-  const m = INTERIOR_KEY.exec(roomKey);
-  if (!m) return null;
-  const raw = Number(m[2]);
-  const tag = Math.floor(raw / TAG_UNIT);
-  const key = raw % TAG_UNIT;
+  const match = INTERIOR_KEY.exec(roomKey);
+  const building = match ? layoutRoomKeyParts(Number(match[2])) : null;
+  if (!building) return null;
   return {
-    mapId: Number(m[1]),
-    vendors: layoutPacksOfTag(tag),
-    x: (key >> 16) & 0xff,
-    y: (key >> 8) & 0xff,
-    record: key & 0xff,
+    mapId: Number(match[1]),
+    vendors: layoutPacksOfTag(building.tag),
+    x: building.x,
+    y: building.y,
+    record: building.record,
   };
 }
 

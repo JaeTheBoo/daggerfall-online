@@ -375,6 +375,25 @@ export const SAVED_SHARE_MOST = 200;
  *  answers the percent of an effect that lands). WB8b: fire's alone before his aspects - `fireShare` then. */
 export const savedShare = (dmg, savePct) => Math.trunc((dmg * Math.max(0, Math.min(SAVED_SHARE_MOST, savePct))) / 100);
 
+/** Armour takes this part of what it takes off an ordinary hit from a plain blow of a breach's body, or of the Sky
+ *  Ketch's Warden and machines. Such a blow is a share of the struck player's own health, so the whole cut would leave the
+ *  best armour a third of a blow meant to be dodged. */
+export const BREACH_ARMOUR_PART = 0.5;
+/** The least of a plain blow that lands behind any armour. The relay reads no armour, so its count takes this much, and
+ *  no fighter falls by the count before their own screen has them fall. */
+export const BREACH_BLOW_LEAST = 1 - BREACH_ARMOUR_PART;
+/**
+ * A plain blow of `dmg` on a body whose armour lets `keptPct` per cent of an ordinary hit through, at least one point.
+ * @param {number} dmg @param {number} keptPct @returns {number}
+ */
+export function armouredBlow(dmg, keptPct) {
+  const taken = 1 - Math.max(0, Math.min(100, keptPct)) / 100;
+  return dmg > 0 ? Math.max(1, Math.round(dmg * (1 - BREACH_ARMOUR_PART * taken))) : 0;
+}
+/** What the relay counts of a blow's `share`: an element's (`el`) whole, a plain one's at the least armour could leave.
+ *  @param {number} share @param {string | null | undefined} el @returns {number} */
+export const countedShare = (share, el) => (el == null ? share * BREACH_BLOW_LEAST : share);
+
 /**
  * The telegraph's clock: how far through its wind-up the attack stands at `now` (0 at the word, 1 at the landing),
  * whether it is landing now (the landing's own span, `active`), and whether it is over. The wind-up is its phase's

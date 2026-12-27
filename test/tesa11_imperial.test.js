@@ -46,6 +46,8 @@ import { hostText } from './hostText.mjs';   // HOST-SPLIT (at the merge of main
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 afterEach(() => { setTamrielFit(null); setTamrielTrace(null); });
+/** A synthetic fit: the Imperial City (167.58, 130.66) on the pixel (2069, 658). */
+const IC_FIT = { ox: 872, oy: 1636.5, ppu: 17.5 };
 const IC = CAPITALS[0], B = BLOCK_M, HALF = IMPERIAL_CELLS / 2, N = IMPERIAL_SPAN, CENTRE = (N * N - 1) / 2;   // PIN MOVED (IC-GRAND): twenty-five pixels a side (TS5's seven)
 const isOwn = (cell) => /^I[0-9a-z]{4}$/.test(cell ?? '');
 const cellRect = (r, c) => [(c - HALF) * B, (r - HALF) * B, (c - HALF + 1) * B, (r - HALF + 1) * B];
@@ -126,9 +128,9 @@ test('TESA11 the slices: six hundred and twenty-five (PIN MOVED, IC-GRAND; TS5 f
 });
 
 test('TESA11 the pixel law over six hundred and twenty-five (PIN MOVED, IC-GRAND; TS5 forty-nine): the centre the nearest pixel all of whose pixels are the Imperial Province\'s land; every slice on its pixel, the centre\'s pin Arena\'s place of its name', () => {
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(IC_FIT);
   const at = capitalPixel(IC);
-  assert.deepEqual(at, { px: 2069, py: 658 });   // PIN MOVED (IC-RING): the middle of Lake Rumare's ring, (2177, 612) on its east rim before
+  assert.deepEqual(at, { px: 2069, py: 658 });
   const hs = (N - 1) / 2;
   for (let sy = 0; sy < N; sy++) for (let sx = 0; sx < N; sx++) {
     const o = capitalOnPixel(at.px + sx - hs, at.py + sy - hs);
@@ -137,15 +139,15 @@ test('TESA11 the pixel law over six hundred and twenty-five (PIN MOVED, IC-GRAND
   assert.equal(capitalOnPixel(at.px + hs + 1, at.py), null);
   assert.equal(capitalOnPixel(at.px, at.py - hs - 1), null);
   assert.deepEqual(capitalPin({ name: 'Imperial City', province: 'Imperial' }), at);
-  // a picture whose Imperial land begins at column 172, east of the point's: the Bay's pixels of column 171 another
+  // a picture whose Imperial land begins at column 170, two east of the point's 168: the point's pixels another
   // province's - the centre moves east till all six hundred and twenty-five stand on the Imperial land, twelve past the
   // single pixel's law
   const w = 320, h = 200, land = new Uint8Array(w * h).fill(1), province = new Uint8Array(w * h).fill(9);
-  for (let y = 0; y < h; y++) for (let x = 0; x < 172; x++) province[y * w + x] = 3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < 170; x++) province[y * w + x] = 3;
   setTamrielTrace({ w, h, land, province });
-  const first = 2077;   // the first Bay pixel whose centre is column 172's: (2077.5 + 589) / 15.5 = 172.03 (PIN MOVED, IC-RING: 2185 and 179 before)
-  assert.deepEqual([Math.floor((first - 1 + 0.5 + 589) / 15.5), Math.floor((first + 0.5 + 589) / 15.5)], [171, 172]);
-  assert.deepEqual(capitalPixel(IC), { px: first + hs, py: 658 }, 'its west slice on the land\'s first pixel');   // PIN MOVED (IC-GRAND): twelve slices west of its centre (TS5's three)
+  const first = 2103;   // the first pixel whose centre is column 170's: (2103.5 + 872) / 17.5 = 170.03
+  assert.deepEqual([Math.floor((first - 1 + 0.5 + IC_FIT.ox) / IC_FIT.ppu), Math.floor((first + 0.5 + IC_FIT.ox) / IC_FIT.ppu)], [169, 170]);
+  assert.deepEqual(capitalPixel(IC), { px: first + hs, py: 658 }, 'its west slice on the land\'s first pixel');   // twelve slices west of its centre
   assert.deepEqual(capitalPixel({ ...IC, span: 1 }), { px: first, py: 658 }, 'one pixel: the first');
 });
 

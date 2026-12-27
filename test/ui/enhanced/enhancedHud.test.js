@@ -276,7 +276,7 @@ test('PX30d: fatigue has no FIELD, it has a LAW - and the bar said 576000%', () 
   assert.match(src, /import \{ maxBreath, maxFatigue, liveStat \} from '\.\.\/\.\.\/systems\/statMods\.js'/);
   assert.match(src, /\['fatigue', parts\.fatigue, vitals\.fatigue \?\? 0, maxFatigue\(vitals\) \|\| vitals\.maxFatigue \|\| 1\]/);
   assert.match(read('src/systems/statMods.js'),
-    /export function maxFatigue\(entity\) \{\s*\n\s*return \(liveStat\(entity, 'strength'\) \+ liveStat\(entity, 'endurance'\)\) \* FATIGUE_MULTIPLIER;/);
+    /export function maxFatigue\(entity\) \{\s*\n\s*const max = \(liveStat\(entity, 'strength'\) \+ liveStat\(entity, 'endurance'\)\) \* FATIGUE_MULTIPLIER;/);
   // ...and it is the SAME line the classic HUD's own snapshot uses.
   assert.match(read('src/ui/hud/hud.js'), /maxFatigue: maxFatigue\(vitals\) \|\| 1,/);
   // Health and magicka DO have fields, and are left reading them; health through drawHud's pair (hudVitals.js hudHealth)

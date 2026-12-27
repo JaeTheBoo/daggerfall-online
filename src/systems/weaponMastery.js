@@ -99,21 +99,19 @@ export function weaponClimbPct(weapon, attacker, target, opts = {}) {
   return climbPastPct(blowSkillOf(weapon), attacker, target, opts);
 }
 
-/** Gear on a weapon skill rolled into a blow at a foe the way the fists' gear is. Gear on
- *  Hand-to-Hand raises the skill the fists' roll is read off (combat/formulas.js handToHandMinDamage / MaxDamage:
- *  skill / 10 + 1 to skill / 5 + 1), so the fists' roll grew with every point, while a weapon kept its own small roll and
- *  took 0.44% a point of it: at 800 a sheet, 200 trained and 600 worn, fists landed about twice the best weapon's damage
- *  a second and three times a dagger's. Now a weapon's gear points add the fists' rule over the points alone - points /
- *  10 to points / 5 more damage, rolled - to its blow, in place of their percent, so every family's blow carries the
- *  same gear roll over its own and the families sit near the fists. The same gate as the percent (weaponGearPct): online,
- *  mine, no mentor, never the beast, never the fists (theirs is in their roll). [min, max], or null for none. */
-export function weaponGearRoll(entity, weapon, { online = isOnlinePage() } = {}) {
+/** Gear on a weapon skill, rolled into a blow at a foe as the fists' gear is: the fists' roll reads Hand-to-Hand with
+ *  its gear (combat/formulas.js handToHandMinDamage / MaxDamage), so a weapon's gear points add the same rule over the
+ *  points alone, points / 10 to points / 5 more damage, and every family sits near the fists. The same gate as the
+ *  percent (weaponGearPct): online, mine, no mentor, never the beast, never the fists (theirs is in their roll). A game
+ *  server's record is online and mine (servedRecord, ownPowers), though marked a peer: the server rolls its blows.
+ *  @param {any} entity @param {any} weapon @param {{ online?: boolean }} [options]
+ *  @returns {[number, number] | null} the roll's [min, max], or null for none */
+export function weaponGearRoll(entity, weapon, { online = isOnlinePage() || servedRecord(entity) } = {}) {
   if (!weapon) return null;
   const skill = blowSkillOf(weapon);
   if (
     !online ||
-    !entity?.isPlayer ||
-    entity.peer ||
+    !ownPowers(entity) ||
     entity._mentor ||
     entity.isInBeastForm ||
     !Number.isInteger(skill) ||
@@ -161,7 +159,8 @@ let _carry = new WeakMap();
  *  Between players: the duel stub's (combat/duelCombat.js resolveDuelStrike, `duelGearAdd`), rolled on its sheet. */
 export function weaponGearAdd(attacker, weapon, target, rolls = Math.random) {
   if (!weapon) return 0;
-  if (attacker?.peer) return Math.max(0, Math.trunc(Number(attacker.duelGearAdd) || 0));
+  // a peer's duel stand-in carries its sheet's own add; a game server's record is a peer that rolls its own
+  if (attacker?.peer && !servedRecord(attacker)) return Math.max(0, Math.trunc(Number(attacker.duelGearAdd) || 0));
   if (!target || target.isPlayer || target.warded || sigilDueling()) return 0;
   const roll = weaponGearRoll(attacker, weapon);
   return roll ? roll[0] + Math.floor(rolls() * (roll[1] + 1 - roll[0])) : 0;

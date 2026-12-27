@@ -24,7 +24,7 @@
 // null; members() - the party's OTHER members, each with its pose `p`; questMachine(); openOverlay(window, onClosed) -
 // true when the window went up; say(line); wild() - the player stands on the open sea, where nothing keeps an
 // instance; remains() - where the line's remains lie; castle(site) - my guild's own castle at this dungeon,
-// `{ guild, epoch }`, or null; startLair(mapId) - a province start's dungeon whose commission is still in it.
+// `{ guild, epoch }`, or null.
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { t, getLocalizedLocationName } from '../systems/textManager.js';
 import { SITE_TYPES } from '../systems/quest/place.js';
@@ -35,9 +35,11 @@ import {
   standingEpochOf,
   instanceOf,
   instanceOfWord,
+  instancePlaceOf,
   isInstanceRoom,
   INSTANCE_DOOR_WORD,
 } from '../net/instanceRoom.js';
+import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 import { roomKeyFor } from '../net/online.js';
 import { wdunHallOfRoom, seaRoomCell } from '../net/wire.js';
 import {
@@ -49,7 +51,6 @@ import {
   questInstanceEpoch,
   remainsWholeAt,
   remainsInstanceEpoch,
-  startPublicShut,
   isSharedDungeon,
   standingOwnerAccount,
   sharesParty,
@@ -120,6 +121,7 @@ export const dungeonSite = (dfLocation) => {
     name: dfLocation?.name ? getLocalizedLocationName(mapId, dfLocation.name) : '',
     relaid: relaidOnline(dfLocation),
     shared: isSharedDungeon(mapId), // a castle or the fighters' hall: one room for everyone, never a standing instance
+    day: rolledDayOf(dfLocation), // a rerolled dungeon's day: each day's layout is a room of its own
   };
 };
 /** A building's site in the town `mapId`, from its building record (buildingDataForDoor's): `layout` its town's (the
@@ -133,8 +135,8 @@ export const buildingSite = (mapId, building, { layout = null, home = false } = 
   home: !!home,
   name: '',
 });
-/** The place's public room - the room an instance of it stands beside (net/instanceRoom.js): a dungeon whole, a building
- *  in its town's layout. Null for a place no room keys. */
+/** The place's public room - the room an instance of it stands beside (net/instanceRoom.js): a dungeon whole on its
+ *  day's layout, a building in its town's layout. Null for a place no room keys. */
 export const siteBase = (site) =>
   roomKeyFor({
     host: 'world',
@@ -142,6 +144,7 @@ export const siteBase = (site) =>
     mapId: site?.mapId ?? 0,
     buildingKey: site?.buildingKey ?? 0,
     layout: site?.layout ?? null,
+    day: site?.day ?? null,
   });
 /**
  * Does this place keep no instance? A home is its owner's room, and an isle's dungeon is the open sea's, whose instance
@@ -173,13 +176,6 @@ export function createInstanceDoor(deps) {
   /** A running quest of mine names this place (the Hold is no quest's) - or the death quest does: the line's remains lie
    *  in it whole (HEIR-WHOLE), which only a build of its own stands. */
   const questHere = (site) => !site.isHold && (openerQuestOf(machine(), site) != null || remainsHere(site).length > 0);
-  /** START-INSTANCE: a province start's dungeon whose public room cannot stand its commission (startPublicShut). */
-  const startShut = (site) =>
-    startPublicShut({
-      startLair: !!deps.startLair?.(site.mapId),
-      questHere: questHere(site),
-      relaid: site.relaid === true,
-    });
   /** My owner digest - worked out once an account. */
   async function myOwner() {
     const a = deps.account?.() ?? null;
@@ -260,7 +256,7 @@ export function createInstanceDoor(deps) {
     const owners = await partyOwners();
     return partyRoomAt({
       members: deps.members?.() ?? [],
-      place: siteBase(site),
+      place: instancePlaceOf(siteBase(site)),
       ownerOf: (acct) => owners.get(acct) ?? null,
       leader: deps.leader?.() ?? null,
       mine: await myOwner(),
@@ -375,8 +371,7 @@ export function createInstanceDoor(deps) {
     if (!online()) return PUBLIC;
     if (standing(site)) return standingEntry(site, recorded);
     const ok = can(site);
-    if (recorded != null && !(recorded.ins == null && startShut(site))) {
-      // AUDIT START-INSTANCE S3: a Recall to the shut public room goes in by the quest
+    if (recorded != null) {
       const inst = instanceOfWord(recorded.ins);
       if (ok && (await stillHeld(site, inst, recorded.staff === true))) return { instance: inst, whole: true };
       return { instance: null, whole: !!(recorded.whole || inst) };
@@ -404,7 +399,6 @@ export function createInstanceDoor(deps) {
     if (online() && standing(site)) return standingDoor(site);
     const ok = can(site);
     const castle = ok ? await castleHere(site) : null; // DOMAIN2: my guild's own castle, where it stands here
-    const startLair = !!deps.startLair?.(site.mapId); // START-INSTANCE: a province start's dungeon, its commission still in it
     const rows = instanceOffer({
       online: online(),
       instanceOk: ok,
@@ -413,15 +407,11 @@ export function createInstanceDoor(deps) {
       relaid: site.relaid === true,
       partners: ok ? await partnersAt(site) : [],
       castle,
-      startLair,
     }); // QUEST-FIRST: Public last where the quest's dungeon is laid smaller
-    if (!rows) {
-      if (startShut(site)) deps.say?.(INSTANCE_TEXT.questHere()); // AUDIT START-INSTANCE S2: no popup, so the line says why
-      return entryFor(site);
-    }
+    if (!rows) return entryFor(site);
     // A quest's place laid smaller in public says, before the choice, that its things stand in the instance alone; the
     // line said once inside came after Public was chosen. The death quest's remains laid whole count among them.
-    const quest = !site.isHold && !startLair && site.relaid === true && questHere(site); // START-INSTANCE: no Public row to warn of
+    const quest = !site.isHold && site.relaid === true && questHere(site);
     const castleOnly = !quest && rows.every((r) => r.kind === 'public' || r.kind === 'castle'); // DOMAIN2: a castle's door says what a castle is
     const rowLabel = (r) =>
       r.kind === 'public'

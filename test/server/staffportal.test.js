@@ -11,6 +11,7 @@ import { STAFF_DISCORD_FRESH_S } from '../../server-account/src/discordLogin.js'
 import { STAFF_RENEW_PATH as PAGE_RENEW_PATH } from '../../staff/app/staffDoor.js';
 import { REMOVED_NOTE_KEEP_S, BOARD_PLACE_NAME_MAX, boardPlaceName } from '../../server-account/src/boardPlaces.js';
 import { SETTLEMENT_ROUTES } from '../../server-account/src/staffSettlement.js';
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';
 import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE } from '../discordStandIn.mjs';
 
 const stood = standInDiscord();
@@ -106,7 +107,7 @@ test('the audit log is an Admin\'s, the owners\' doors stay shut, and no door ad
 test("a town's board named by a player's game: kept once, the newest word standing, a bad name refused", async () => {
   const t = await stand('cal', 'cid');
   const name = (body) => t.service.call('/v1/board/place', body, t.player.secret);
-  const sentinel = { map: 70_001, name: 'Sentinel Port', px: -140, py: 220 };
+  const sentinel = { map: 70_001, name: 'Sentinel Port', px: -140, py: 220, land: LAND_LAW };
   assert.deepEqual((await name(sentinel)).body, { ok: true, named: true });
   assert.deepEqual((await name(sentinel)).body, { ok: true, named: false }, 'the same word writes nothing');
   assert.deepEqual((await name({ ...sentinel, name: 'Sentinel' })).body, { ok: true, named: true }, 'the newest word stands');
@@ -125,7 +126,7 @@ test("a town's board and market for staff: live notes, a removed note kept thirt
   const t = await stand('dee', 'dov');
   const now = nowSeconds();
   const map = 70_002;
-  await t.service.call('/v1/board/place', { map, name: 'Hegathe', px: -310, py: 260 }, t.player.secret);
+  await t.service.call('/v1/board/place', { map, name: 'Hegathe', px: -310, py: 260, land: LAND_LAW }, t.player.secret);
   const note = (id, subject) =>
     t.database
       .prepare(`INSERT INTO board_notes (id, map_id, author, author_name, subject, body, at, expires_at, hidden, rid) VALUES (?, ?, ?, 'Dov', ?, 'Come and see.', ?, ?, 0, ?)`)

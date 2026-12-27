@@ -10,7 +10,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reviveForPlay, DEATH_HOLDS, LETHAL_DRAINS } from '../../src/systems/deathRespawn.js';
-import { applySpell, entityIsParalyzed, isSilencedEffect } from '../../src/systems/effects.js';
+import { applySpell, entityIsParalyzed, isSilencedEffect, tickActiveEffects } from '../../src/systems/effects.js';
+import { liveStatTotal, killIfAnyLiveStatZero } from '../../src/systems/statMods.js';
+import { LASTING_EFFECT_KEYS as L } from '../../src/systems/spell/potionEffects.js';
 
 const fx = (type, subType, mag = 5, dur = 10) => ({
   type, subType,
@@ -70,9 +72,35 @@ test('DEATH-HOLDS: a living release ends nothing - the holds are a death\'s, not
 });
 
 test('DEATH-HOLDS: the lists are what they say - the holds named, none of them a lethal drain, and the old "kept" sentence gone', () => {
-  assert.deepEqual([...DEATH_HOLDS], ['paralyze', 'silenced', 'continuousDamageFatigue', 'continuousDamageSpellPoints']);
+  assert.deepEqual([...DEATH_HOLDS], ['paralyze', 'silenced', 'continuousDamageFatigue', 'continuousDamageSpellPoints', 'tempDrainAttribute', 'tempDrainPool']);
   for (const k of DEATH_HOLDS) assert.ok(!LETHAL_DRAINS.includes(k), `${k} is a hold, not a drain - two lists, two reasons`);
   const src = readFileSync(new URL('../../src/systems/deathRespawn.js', import.meta.url), 'utf8');
   assert.ok(!/^\/\/ {3}graveyard, for free\. Paralysis is kept/m.test(src), 'the comment that kept the paralysis is retired');
   assert.match(src, /const released = dead \|\| force \? endDeathHolds\(entity\) : \[\];/);
+});
+
+test('DEATH-HOLDS: a potion\'s temporary Drain that killed ends with the death - the stat it held at 0 stands again, and the health it took never comes back after (mutants: either potion drain kept)', () => {
+  const keyed = (key, mag, rounds) => ({ type: -1, subType: -1, key, ...fx(-1, -1, mag, rounds) });
+  const STATS = { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 };
+  const drinker = () => ({ ...player(), health: 40, stats: { ...STATS } });
+  const hurt = (p) => ({ ...SINKS, hurt: (n) => { p.health = Math.max(0, p.health - n); } });
+  const drink = (p, effect) => applySpell({ name: 'Potion', element: 4, rangeType: 0, bundleType: 'potion', effects: [effect] }, 10, p, hurt(p), () => 0.5, null, { bypassSavingThrows: true, bypassChance: true });
+
+  const weak = drinker();
+  drink(weak, keyed(L.drainStrength, 80, 10));
+  assert.equal(liveStatTotal(weak, 'strength'), 0);
+  assert.equal(killIfAnyLiveStatZero(weak, hurt(weak), 1), true, 'the drained stat kills');
+  const out = reviveForPlay(weak);
+  assert.ok(out.released.includes('tempDrainAttribute'), 'the revival ends the drain');
+  assert.equal(liveStatTotal(weak, 'strength'), 50, 'the stat stands again');
+  assert.equal(killIfAnyLiveStatZero(weak, hurt(weak), 1), false, 'so the revived player is not killed again');
+
+  const bled = drinker();
+  drink(bled, keyed(L.drainHealth, 100, 10));
+  assert.equal(bled.health, 0, 'the drained health kills');
+  const back = reviveForPlay(bled);
+  assert.ok(back.released.includes('tempDrainPool'));
+  const stood = bled.health;
+  for (let i = 0; i < 12; i++) tickActiveEffects(bled, hurt(bled));
+  assert.equal(bled.health, stood, 'the points it took stay taken');
 });

@@ -16,10 +16,10 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
 - **The law** (`src/net/delve/delveLaw.js`). Kinds, numbers, the ledger machine and its words. `n` is the party in the
   ward (1 to 8, `DELVE_PARTY_MAX`). Foes come from the dungeon's own encounter table at the player's level and the
   dungeon's tier; a dungeon whose table stands no foe stands no Hold.
-- **One team a group** (`src/scenes/delve/delveHold.js`). A wave, a Wellsprings source's pours and the rite's drifters
-  are each a group. A group's first foe is the table's roll; each other foe is one of that foe's kin, drawn on its own
-  (`src/characters/foeKin.js`, the rule in `06-Systems/Searchables.md`). So a wave is mixed, but of one team: a Daedra
-  Lord's wave holds other Daedra. Each wave rolls its own first foe, and a new attempt starts every group again. The
+- **One family a group** (`src/scenes/delve/delveHold.js`). A wave, a Wellsprings source's pours and the rite's drifters
+  are each a group. A group's first foe is the table's roll; each other foe is one of that foe's kin, no kind
+  again until every kin has stood (`src/characters/foeKin.js`, the rule in `06-Systems/Searchables.md`). So a wave is
+  mixed, but of one family: a Daedra Lord's wave holds other Daedra and Imps. Each wave rolls its own first foe, and a new attempt starts every group again. The
   captain is the table's own roll.
 - **Waves.** The Hold: three waves of `3 + 2(n - 1) + (w - 1)` foes, at most 12 (`HOLD_WAVE_MAX`), a 5 s breath between,
   a wave giving way after 90 s, then a captain with a boss trait (two in an Elite dungeon). The Wellsprings: two to four
@@ -33,8 +33,10 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   route floor. No puzzle hurts a player for a wrong answer.
 - **The vault** (`src/systems/delve/delveVault.js`). A sealed chest (model 41811) opens when the encounter is won. It
   holds the dungeon's own pile (`rollPileItems`), one known piece Magic or better laddered at the dungeon's pile source,
-  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). Online each earner's share is the
-  server's roll off the relay's receipt, at the level its home holds (Server-Character.md, Spoils).
+  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). An Elite dungeon's piece is likelier Rare or
+  better, and a dungeon far from a city holds more (Far-Dungeons.md, The loot). Online each earner's share is the
+  server's roll off the relay's receipt, at the level its home holds (Server-Character.md, Spoils). Its pile is the
+  pile of the dungeon the room is laid from, past the Bay too.
 - **In the game.** `src/scenes/delve/delveHost.js` makes the plan as the dungeon is built and runs the encounters;
   `src/scenes/dungeonContext.js` wires it in a few lines. The HUD's words are `src/systems/delve/delveWords.js`.
 - **Online** (`server/src/delveRoom.js`, `src/net/delve/delveLink.js`, `src/scenes/delve/delveOnline.js`). A page says
@@ -72,7 +74,7 @@ The owner's decisions:
 - Online the server tracks and the party owns: the relay keeps each encounter's progress and says who earned its vault;
   only the party that started a puzzle can work it.
 - The reward is a vault chest, not looks, titles, questline progress or shortcuts.
-- A wave mixes its foes within one team, not one creature over and over (the owner).
+- A wave mixes its foes within one family, not one creature over and over (the owner).
 - The clock puzzle and the Orrery of Endings are excluded.
 
 Standing laws:
@@ -103,7 +105,7 @@ base block rather than a whole World Data JSON, so no block of the game's enters
 - `server/src/delveRoom.js` - the relay's ledger
 - `server/src/delveKills.js`, `test/server/settings_delvekills.test.js` - the game server's kills of a site's foes
 - `test/net/delve/dlv1_law.test.js`, `test/net/delve/dlv4_law.test.js` - the law, every kind
-- `test/scenes/delve/delvekin.test.js` - a group of one team
+- `test/scenes/delve/delvekin.test.js` - a group of one family
 - `test/world/dlv1_sites.test.js` - the site law
 - `test/scenes/delve/dlv2_host.test.js`, `test/scenes/delve/dlv4_host.test.js` - the host offline
 - `test/net/delve/dlv3_relay.test.js`, `test/scenes/delve/dlv3_online.test.js`, `test/scenes/delve/dlv3_e2e.test.js` -
@@ -111,4 +113,5 @@ base block rather than a whole World Data JSON, so no block of the game's enters
 - `test/world/dlv5_curated.test.js`, `test/world/dlv6_blocks.test.js`, `test/world/dlv56_audit.test.js` - curated
   blocks
 - `test/systems/delve/delvevault.test.js` - the vault
+- `test/server/delve_vault_played.test.js`, `test/server/delve_vault_dayroll.test.js` - the vault the server rolls
 - `tools/delveProbe.mjs` - wins encounters in the real game over the freeware data

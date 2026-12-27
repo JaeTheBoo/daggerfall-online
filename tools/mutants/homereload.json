@@ -1,0 +1,92 @@
+[
+  {
+    "name": "RELOAD-never-booted",
+    "file": "server/src/characterHome.js",
+    "old": "      await heldRecordBooted(this);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "a page that loads on a held character plays the record as it was checked out"
+  },
+  {
+    "name": "RELOAD-a-reconnect-booted",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!booting && (await claimsReconnectRefused(this, ws))) return;\n",
+    "new": "    if (!booting && (await claimsReconnectRefused(this, ws))) return;\n    if (!booting) await heldRecordBooted(this);\n",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "the home's book moves under a page that still plays the old one"
+  },
+  {
+    "name": "RELOAD-booted-unfolded",
+    "file": "server/src/homeReload.js",
+    "old": "  await home._foldKept(held);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "the judge reads a save that lacks what waits at the home"
+  },
+  {
+    "name": "RELOAD-written-each-load",
+    "file": "server/src/homeReload.js",
+    "old": "  const folded = held.save;\n",
+    "new": "  const folded = held.save;\n  held.dirty = true;\n",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "each reload commits, and an unsent copy no longer continues the save"
+  },
+  {
+    "name": "RELOAD-marks-dropped",
+    "file": "server/src/homeReload.js",
+    "old": "  held.heldClock = clockBooted(held.heldClock, booted);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "the deeds cross again at the next boot"
+  },
+  {
+    "name": "RELOAD-tile-left",
+    "file": "server/src/homeReload.js",
+    "old": "  held.summary = summaryOwned(held.summary, booted);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "the tile claims a level the booted save lacks"
+  },
+  {
+    "name": "RELOAD-refused-taken",
+    "file": "server/src/homeReload.js",
+    "old": "typeof answer !== 'string' || answer === folded",
+    "new": "answer === folded",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "a record the judge refuses is read as a save"
+  },
+  {
+    "name": "RELOAD-newer-save-lost",
+    "file": "server/src/homeReload.js",
+    "old": " || held.save !== folded) return;",
+    "new": ") return;",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "a save that moved while the judge read it is written over"
+  },
+  {
+    "name": "RELOAD-not-kept",
+    "file": "server/src/homeReload.js",
+    "old": "  held.due ??= Date.now() + HOME_FLUSH_LATER_MS;\n  await home._keep(true);\n",
+    "new": "  held.due ??= Date.now() + HOME_FLUSH_LATER_MS;\n",
+    "tests": [
+      "test/server/charhome_reload.test.js"
+    ],
+    "note": "a home back from its storage holds the record from before the boot"
+  }
+]

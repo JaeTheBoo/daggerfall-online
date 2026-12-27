@@ -260,7 +260,8 @@ test('AUDIT FB1029g P1: past the Bay the registry holds every capital\'s every s
   assert.deepEqual(harbourRow && [harbourRow.name, harbourRow.px, harbourRow.py, harbourRow.w, harbourRow.h], ['Alinor Harbour', centre.px, centre.py + 1, 8, 8], 'its eight-by-eight slice below the centre');
   const places = createWorldPlaces();
   places.register('past-bay', rows);
-  const vx = centre.px + 6, vy = centre.py - 4, vid = countryPlaceId(countryOrdinal(vx, vy));
+  // on the land north-west of the centre: east and south of it lie the fjord's water, in no province
+  const vx = centre.px - 4, vy = centre.py - 6, vid = countryPlaceId(countryOrdinal(vx, vy));
   places.registerPixels('tesa-country', (x, y) => (x === vx && y === vy ? { mapId: vid, name: 'A Sumurset village', px: x, py: y, type: LOCATION_TYPES.TownVillage } : null), countryPixelOfId);
   assert.equal(places.byMapId(vid)?.name, 'A Sumurset village', 'found by its id before anything asked its pixel');
   assert.match(src('src/scenes/tamrielPlacesHost.js'), /worldPlaces\.registerPixels\(TESA_SOURCES\.country, countryRow, countryPixelOfId\);/, 'the host registers its countryside so');

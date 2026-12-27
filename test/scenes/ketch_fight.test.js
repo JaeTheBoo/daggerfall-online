@@ -10,15 +10,21 @@ import { readFileSync } from 'node:fs';
 import { createKetchFight, ktBodyAct, ktFloorOf, KT_FALL_MS, KT_LATE_MS, KT_STOREY_M } from '../../src/scenes/ketch/ketchFight.js';
 import { deckToDungeon, KT_GALLERY, KT_HOLD, KT_BRIDGE, hazardsBetween } from '../../src/net/ketch/ketchDeck.js';
 import { egInBlow } from '../../src/net/eliteGates/egShape.js';
-import { KW_BLOWS } from '../../src/net/ketch/ketchWarden.js';
+import { KW_BLOWS, KW_FORK, KW_ID } from '../../src/net/ketch/ketchWarden.js';
+import { shareCounted } from '../../src/net/ketch/ketchJudge.js';
+import { armouredBlow, strikeDamage } from '../../src/net/gate/gateStrike.js';
+import { mountHitNumbers, unmountHitNumbers } from '../../src/ui/hitNumbers.js';
+import { playerBody, inSuit, DAEDRIC } from '../armouredBody.mjs';
+import { hitNumberDocument } from '../hitNumberDocument.mjs';
+import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
+import { BOSS_CUES } from '../../src/world/gate/gateBoss.js';
 
 /** A fight on a fake link: my feet at a deck point, my body, every blow landed on me counted. */
-function fightAt(foot, { grounded = true, broken = new Set() } = {}) {
+function fightAt(foot, { grounded = true, broken = new Set(), player = { health: 100, maxHealth: 100 }, saved = 0 } = {}) {
   const state = { n: 1, sg: 0, bodies: [], blows: [], ws: null }, owed = [];
   const S = { t: 10_000, foot, ground: grounded, struck: [], state, owed };
   const link = { state: () => state, owed: () => owed.filter((b) => !b.paid), paid: (i) => { for (const b of owed) if (b.i === i) b.paid = true; }, songBroken: (i) => broken.has(i) };
-  const player = { health: 100, maxHealth: 100 };
-  S.fight = createKetchFight({ link, now: () => S.t, feet: () => (S.foot ? deckToDungeon(...S.foot) : null), grounded: () => S.ground, player: () => player, save: () => 0, strike: (dmg) => S.struck.push(dmg) });
+  S.fight = createKetchFight({ link, now: () => S.t, feet: () => (S.foot ? deckToDungeon(...S.foot) : null), grounded: () => S.ground, player: () => player, save: () => saved, strike: (dmg) => S.struck.push(dmg) });
   S.run = (ms, step = 50) => { for (let k = 0; k < ms; k += step) { S.fight.frame(); S.t += step; } };
   return S;
 }
@@ -82,6 +88,60 @@ test('KETCH THE WHOLE BRIDGE\'S BLOWS ARE THE BRIDGE\'S: an owed blow strikes a 
   song.owed.push({ ...blowOf(5, song.t - 100, 0, 0, KT_BRIDGE.y), s: [['a']], a: KW_BLOWS.song.a });
   song.run(1000);
   assert.equal(song.struck.length, 0, 'the song, its forks broken');
+});
+
+/** A fighter of 1,000 health in a whole suit of `material`, or in nothing. */
+const fighter = (material = null) => Object.assign(material == null ? playerBody(50) : inSuit(playerBody(50), material), { health: 1000, maxHealth: 1000 });
+/** What a blow of `share` and no base takes from `player` on the deck, `mark` over the blow's own fields. */
+function deckBlowTakes(player, mark = {}, share = 0.4) {
+  const S = fightAt([0, 0, 30], { player, saved: 50 });
+  S.state.blows.push(blowOf(1, S.t + 500, 0, 30, 0, { p: share, b: 0, ...mark }));
+  S.run(3000);
+  return S.struck[0];
+}
+
+test('armour takes its part off a plain blow of the Warden or a machine, and nothing off an element', () => {
+  assert.equal(deckBlowTakes(fighter()), 400, 'no armour, the whole blow');
+  assert.equal(deckBlowTakes(fighter(DAEDRIC)), armouredBlow(400, 34), 'a machine');
+  assert.equal(deckBlowTakes(fighter(DAEDRIC), { o: KW_ID }), 268, 'the Warden');
+  assert.equal(deckBlowTakes(fighter(DAEDRIC), { o: KW_ID, jp: 1 }), 268, 'its Tonal Wave');
+  assert.equal(deckBlowTakes(fighter(DAEDRIC), { o: KW_ID, el: 'fire' }), 200, 'the saving throw alone');
+});
+
+test('armour takes nothing off the ship\'s hazards or a blow on the whole bridge', () => {
+  const hammerRow = [0, KT_GALLERY.y, 80];
+  const underHammer = (player) => {
+    const S = fightAt(hammerRow, { player });
+    S.run(7000);
+    return S.struck[0];
+  };
+  assert.ok(underHammer(fighter()) > 0);
+  assert.equal(underHammer(fighter(DAEDRIC)), underHammer(fighter()), 'a hammer');
+  const S = fightAt([KT_BRIDGE.x, KT_BRIDGE.y, KT_BRIDGE.z], { player: fighter(DAEDRIC) });
+  S.owed.push({ ...blowOf(4, S.t - 100, 0, 0, KT_BRIDGE.y), o: 0, s: [['a']], a: KW_BLOWS.discord.a, p: KW_BLOWS.discord.p, b: 0 });
+  S.run(1000);
+  assert.deepEqual(S.struck, [KW_BLOWS.discord.p * 1000], 'The Discord');
+});
+
+test('the relay never counts more of a blow aboard than any armour lets land', () => {
+  for (const blow of [KW_BLOWS.keel, KW_BLOWS.ring, KW_BLOWS.ring.wave])
+    for (let kept = 0; kept <= 100; kept += 5)
+      assert.ok(armouredBlow(strikeDamage(blow.p, 1000), kept) >= shareCounted({ o: KW_ID }, blow.p) * 1000 - 0.5, `${blow.name} behind ${kept}`);
+  assert.equal(shareCounted({ o: 0 }, KW_BLOWS.song.p), KW_BLOWS.song.p, 'the Keel-Song is counted whole');
+});
+
+test('the screen says what armour stopped of a blow aboard, and nothing of an element', () => {
+  const dom = hitNumberDocument();
+  try {
+    mountHitNumbers();
+    deckBlowTakes(fighter(DAEDRIC), { el: 'shock' });
+    assert.deepEqual(dom.words(), []);
+    const landed = deckBlowTakes(fighter(DAEDRIC));
+    assert.deepEqual(dom.words(), [['hitnum hitnum-armour', `Armor stopped ${400 - landed}`]]);
+  } finally {
+    unmountHitNumbers();
+    delete globalThis.document;
+  }
 });
 
 test('KETCH A BLOW\'S FLOOR AND A BODY\'S ACT: each blow drawn on the storey it lands on; a construct falls then is gone, rises out of the deck (a sphere from the rigging), sleeps, winds up, strikes, idles (AUDIT KETCH L5-9; mutants: a fall never gone)', () => {
@@ -161,4 +221,32 @@ test('KETCH ONE SWING ONE SEQUENCE: the bodies a blow of mine meets in a frame s
   assert.equal(new Set(sent.slice(0, 3)).size, 1, 'one swing, three forks: one number');
   assert.notEqual(sent[3], sent[0], 'a fork met again: a new one');
   assert.notEqual(sent[4], sent[3], 'the next frame: a new one');
+});
+
+test('A FORK MY BLOW MEETS RINGS AND FLARES AT ONCE: the crystal\'s ring at its tines and a flare there that fades with the hit flash, even when the blow broke it and the song went with it; a blow that goes nowhere neither rings nor flares (mutants: a blow rings nothing; no flare)', () => {
+  const played = [], sent = [];
+  const ws = { fk: { i: 3, at: 60_000, m: 40, c: [[2, 195, 40], [-3, 205, 40]] } };
+  const state = { n: 1, sg: 0, bodies: [], blows: [], ws };
+  const clock = { t: 10_000 };
+  let joined = true;
+  const link = { state: () => state, owed: () => [], paid: () => {}, songBroken: () => false, joined: () => joined };
+  const audio = { play3d: (clip, at, volume, o) => played.push({ clip, at, pitch: o.pitch }) };
+  const fight = createKetchFight({ link, audio, now: () => clock.t, sendHit: (m) => (sent.push(m), true) });
+  assert.equal(fight.forkHit({ c: 1, d: 12, r: HIT_KINDS.Melee }), true);
+  assert.equal(sent.length, 1, 'the number goes out');
+  const tines = deckToDungeon(-3, KT_BRIDGE.y + KW_FORK.h, 205);
+  assert.deepEqual(played, [{ clip: BOSS_CUES.crystalHit.clip, at: tines, pitch: BOSS_CUES.crystalHit.pitch }], 'the ring, at its tines');
+  state.ws = null;
+  fight.frame();
+  const flare = fight.lights().find((l) => l.x === tines[0] && l.y === tines[1] && l.z === tines[2]);
+  assert.ok(flare && flare.color[2] > 1, 'a flare at its tines, the song gone');
+  clock.t += 1000;
+  fight.frame();
+  assert.equal(fight.lights().length, 0, 'gone with the flash');
+  state.ws = ws;
+  joined = false;
+  assert.equal(fight.forkHit({ c: 0, d: 12, r: HIT_KINDS.Melee }), false);
+  state.ws = null;
+  fight.frame();
+  assert.deepEqual([played.length, fight.lights().length], [1, 0], 'a blow that goes nowhere: no ring, no flare');
 });

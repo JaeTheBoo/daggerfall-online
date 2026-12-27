@@ -24,6 +24,7 @@ import { herbKind, standPatches, PATCH_MARK } from '../../src/scenes/herbHost.js
 import { mineKind } from '../../src/scenes/mineHost.js';
 import { treeKind, standTrees, TREE_MARK, TRUNK_LIFT } from '../../src/scenes/treeHost.js';
 import { trees, veins, herbPatches, utcDayOfMs } from '../../src/net/nodeLaw.js';
+import { TREE_HERBS } from '../../src/net/herbLands.js';
 import { createForagingItem, setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { FT } from '../../src/systems/foraging/foragingLaw.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
@@ -124,7 +125,7 @@ test('NODE-CLEAR: a patch whose ground is inside a rock piece stands nowhere; a 
   const samples = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.5), tilemap = new Uint8Array(128 * 128).fill(2);
   const law = herbPatches({ x: PX, y: PY, day: DAY, climate: WOODS });
   const all = standPatches({ px: PX, py: PY, day: DAY, climate: WOODS, samples, tilemap });
-  assert.equal(all.length, law.length, 'every patch stands on open grass');
+  assert.equal(all.length, law.filter((q) => !TREE_HERBS.has(q.herb)).length, 'every ground patch stands on open grass (a tree\'s herb wants a tree)');
   const p = all[0];
   const rock = [p.local[0] - 3, 0, p.local[2] - 3, p.local[0] + 3, 8, p.local[2] + 3];
   const kept = standPatches({ px: PX, py: PY, day: DAY, climate: WOODS, samples, tilemap, rocks: [rock] });
@@ -146,7 +147,9 @@ test('NODE-CLEAR: a patch whose ground is inside a rock piece stands nowhere; a 
   // and the kinds hand their pixel's rocks to both
   const read = (f) => readFileSync(new URL(`../../src/scenes/${f}`, import.meta.url), 'utf8');
   // (ROCK-NEAR, FIELD BUGS 2026-10-09b - PIN MOVED: and the pieces its built neighbours stand that reach in)
-  assert.match(read('herbHost.js'), /\n\s*rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\],/, 'the patches are stood with the pixel\'s rocks');
+  const herbs = read('herbHost.js');
+  assert.match(herbs, /\n\s*const rocks = \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\];/, 'the patches are stood with the pixel\'s rocks');
+  assert.match(herbs.slice(herbs.indexOf('return standPatches({')), /^return standPatches\(\{[^}]*\n\s*rocks,\n/, 'and handed to the stand');
   // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): and the pixel's region, a forest province's richness; PIN MOVED
   // (AUDIT TESA II J5, bible/06-Systems/Professions-Arc.md JUNGLE-WOODS PAST THE BAY): and its jungle's word
   assert.match(read('treeHost.js'), /standTrees\(\{ px, py, day, seed, w, tables, climate: info\.climate, region: info\.region, confirmed, jungle: info\.jungle === true, forest: entry\.forest \?\? null, rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\] \}\)/, 'and the trees');

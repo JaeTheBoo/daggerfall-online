@@ -579,7 +579,7 @@ test('TECH1 THE GROUND OUTDOORS (AUDIT TECH1): on the real Collider the open gro
 
 // ---- the #feature-feedback pass (Mac, 2026-10-30, forwarding "Weapon Technique Tweaks") ------------------------------
 
-test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me at the press is a backstab\'s chance for the technique\'s blow, however it turns before the hit; a Shadowstep that lands behind its foe takes it from behind; never a player\'s body (mutants: the backs never read; read at the hit alone; the landing not the press\'s point)', () => {
+test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me at the press is a backstab for the technique\'s blow, however it turns before the hit; a Shadowstep that lands behind its foe takes it from behind; never a player\'s body (mutants: the backs never read; read at the hit alone; the landing not the press\'s point)', () => {
   reset();
   // the set: a foe facing away from the point (yaw 0 looks along +z; the point at -z is behind it), one facing it
   const away = foeAt(0, 2), toward = foeAt(0, 2, { ai: { feet: [0, 0, 2], height: 1.8, yaw: Math.PI } });
@@ -598,7 +598,7 @@ test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me 
   pw.techniqueBlow = T.swingBlow('whirlwind', 0, { feet: [0, 0, 0], yaw: 0 }, { backs: new Set([away]) });
   const said = [];
   const backed = pw.resolveHit([away], me(), sight, () => 0.01, () => 0, (l) => said.push(l))[0].damage;
-  assert.ok(plain > 0 && backed === plain * 3, `the backstab's treble on the technique's number: ${plain} -> ${backed}`);
+  assert.ok(plain > 0 && backed === plain + 80, `Backstabbing 100's flat 80 on the technique's number: ${plain} -> ${backed}`);
   assert.deepEqual(said, ['Successful backstab!']);
   pw.techniqueBlow = null;
   assert.equal(pw.resolveHit([away], me(), sight, () => 0.01, () => 0)[0].damage, plain, 'a plain swing reads the host\'s back alone');
@@ -639,19 +639,19 @@ test('TECH-CANCEL ("independent of your regular attack cooldown / animation canc
   assert.equal(pw.machine.state, 'StrikeLeft');
   assert.equal(T.techniqueWait('whirlwind'), 10);
   // the attack's cooldown (a bow's reload): waived by the cut
-  const m = { state: 'Idle', now: 5, cooldownUntil: 7, frame: 0, ticks: 0, acc: 0, hold: 0, animIndex: 0, damageDone: false };
+  const m = { state: 'Idle', now: 5, cooldownUntil: 7, frame: 0, ticks: 0, acc: 0, hold: 0 };
   const was = machineCut(m);
   assert.equal(was.cooldownUntil, 7, 'the machine as it was, to put back');
   assert.equal(m.cooldownUntil, 5);
   assert.equal(machineCut(m), null, 'nothing left to cut');
-  const busy = { state: 'StrikeDown', now: 1, cooldownUntil: 0, frame: 3, ticks: 2, acc: 0.01, hold: 1, animIndex: 1, damageDone: true };
+  const busy = { state: 'StrikeDown', now: 1, cooldownUntil: 0, frame: 3, ticks: 2, acc: 0.01, hold: 1 };
   machineCut(busy);
-  assert.deepEqual([busy.state, busy.frame, busy.ticks, busy.hold, busy.damageDone], ['Idle', 0, 0, 0, false]);
+  assert.deepEqual([busy.state, busy.frame, busy.ticks, busy.hold], ['Idle', 0, 0, 0]);
   // still silent when the hands' own gate holds (a spell, a climb): the rig's `ready`
   assert.equal(T.refusal(T.techniqueInHand(ctx.entity, pw), { ...ctx, ready: false }), true);
   // AUDIT TECH-FEEDBACK F1: a bow that rests drawn (BowDrawback off) is cut to its drawn frame, so a technique's shot
   // looses from it as the instant shot does
-  const bow = { isBow: true, bowIdleDrawn: true, state: 'Idle', now: 3, cooldownUntil: 4, frame: 0, ticks: 0, acc: 0, hold: 0, animIndex: 0, damageDone: false };
+  const bow = { isBow: true, bowIdleDrawn: true, state: 'Idle', now: 3, cooldownUntil: 4, frame: 0, ticks: 0, acc: 0, hold: 0 };
   machineCut(bow);
   assert.equal(bow.frame, BOW_DRAWN_HOLD_FRAME);
   const drawing = { ...bow, bowIdleDrawn: false, cooldownUntil: 4 };

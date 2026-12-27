@@ -130,7 +130,7 @@ export const PASSAGE_TEXT = Object.freeze({
   /** The look comes onto her at her berth. */
   hint: (name) => t('passage.hint', '{ship} lies at her berth - Activate to book passage.', { ship: ship(name) }),
   /** A row of her master's list. */
-  // START2: an opened commission's writ of passage pays it (scenes/startsHost.js) - AUDIT STARTS U8: its row inside the
+  // An opened commission's writ of passage pays it (scenes/startsHost.js) - its row inside the
   // picker's art (ui/listPicker.js: the list at x 26 of its 200, so 174 of FONT0003) - "Daggerfall - north-west, by
   // writ" is 147; "..., the Crown's writ" had run to 189, under the scroll bar and off the art
   row: (d) =>
@@ -151,7 +151,7 @@ export const PASSAGE_TEXT = Object.freeze({
     t('passage.askFare', 'The fare is {fare} gold. You have {gold}.', { fare, gold }),
     t('passage.askRule', 'Her master sails you there. Step off her and the passage ends.'),
   ],
-  /** START2: the question when the Emperor's writ pays - nothing asked of the purse. */
+  /** The question when the Emperor's writ pays - nothing asked of the purse. */
   askWrit: (name, dest) => [
     t('passage.ask', 'Book passage on {ship} to {port}?', { ship: ship(name), port: dest }),
     t('passage.askWrit', "The Emperor's writ of passage pays your fare."),

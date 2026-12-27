@@ -27,10 +27,11 @@ player's game (seats, sieges, a guild's power) is priced in Marks, which gold ca
 wealth is one a player chooses (homes, decor, halls), never a tax on everyone.
 
 **Selling online.** A counter pays at most half the least it asks anyone for the piece (`src/systems/shopStock.js`
-`ONLINE_SALE_SHARE`), and the haggle reads Mercantile and Personality only within 0-100. Essentials (an inn room and its
+`ONLINE_SALE_SHARE`), and the haggle reads Mercantile and Personality only within 0-100. Offline too, a Personality
+past 100 haggles as 100. Essentials (an inn room and its
 food, a temple's cure, a fare, a potion) cost half online (`ONLINE_ESSENTIALS_PRICE_SCALE`). A crafted piece sells for
 what the plain piece of its recipe sells for; its quality is power, never price (`src/systems/tradeModes.js`
-`counterValueOf`).
+`counterValueOf`). An Alchemist buys potions online, which no Daggerfall Unity counter does (`shopBuysItem`).
 
 **Repairs.**
 - **Wear** is DFU's amount (`src/systems/equip.js` `DFU_WEAR_MULTIPLE` 1). Every weapon type shares one condition pool,

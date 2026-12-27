@@ -42,7 +42,7 @@ function fresh() {
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ── THE RECORDS ──────────────────────────────────────────────────────────────────────────────────────────────────
-test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn, its poison finishing the player raises nothing and ranks nothing; one forgotten never lends its id; the cap never buries one standing in the world (mutants: a judged one ranked up; an executed one re-made under its own id; one standing buried)', () => {
+test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn, its poison finishing the player raises nothing and ranks nothing; one forgotten never lends its id; a deserter past the cap forgets none, the one standing in the world among them (mutants: a judged one ranked up; an executed one re-made under its own id)', () => {
   fresh();
   const me = player();
   RC.setRetinuePlayer(me);
@@ -59,9 +59,7 @@ test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn,
   assert.equal(N.revenantDeed(me, e2, 'slew', { now: 40, rolls: () => 0 }), null, 'executed: no deed');
   assert.equal(N.allRevenants().length, before, 'and no second record under its id');
   assert.equal(N.revenantById(r2.id).fate, 'executed');
-  // the cap: the living full, one of them out in the world - a deserter coming back past it buries the weakest that is
-  // NOT out (PIN MOVED, UNQUIET - Revenants.md section 46: none rises past the cap, so the cap buries only for one turned
-  // back from the sworn)
+  // the cap: the living full, one of them out in the world - a deserter coming back past it forgets none of them
   fresh();
   RC.setRetinuePlayer(me);
   const s = N.revenantDeed(me, orc({ champion: 'swift' }), 'fled', { now: -10, rolls: () => 0 });
@@ -72,9 +70,10 @@ test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn,
   assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
   N.revenantDeserts(me, N.revenantById(s.id), { now: 200 });
   assert.ok(N.livingRevenants().some((x) => x.id === out.id), 'the one standing is never buried');
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX, 'the cap holds');
-  // a tombstone's id is never worn again (AUDIT UNQUIET, Revenants.md section 49: past the cap no birth at all - room made)
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1, 'none forgotten for the deserter');
+  // a tombstone's id is never worn again (past the cap no birth at all - room made)
   N.revenantSlain(me, { revenant: { id: out.id } });
+  N.revenantSlain(me, { revenant: { id: s.id } });
   const e3 = orc({ revenant: { id: 'long-gone' } });
   const r3 = N.revenantDeed(me, e3, 'fled', { now: 500, rolls: () => 0 });
   assert.notEqual(r3.id, 'long-gone', 'a forgotten id is not reused');

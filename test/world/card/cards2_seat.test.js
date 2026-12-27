@@ -125,7 +125,7 @@ test('CARDS2 the interior host\'s seat: the target, the press, the stand, the he
   const src = read('src/scenes/worldModes.js');
   const has = (s, why) => assert.ok(src.includes(s), why ?? s);
   has("    if (!cardSeat && inTavern()) interiorCtx.tables?.forEach((t, i) => {", 'a tavern\'s tables only, and none while seated');
-  has("      if (cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`, aabb: t.aabb, distance: RAY_DISTANCE, reach: DEFAULT_ACTIVATION_DISTANCE, surface: true });", 'a table that seats two');
+  has("      if (!t.pieceId && cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`, aabb: t.aabb, distance: RAY_DISTANCE, reach: DEFAULT_ACTIVATION_DISTANCE, surface: true });", 'a table that seats two');
   has("        sitAtCardTable(Number(key.split(':')[1]));   // CARDS2");
   has("    if (cardSeat) { standFromCardTable(); return true; }", 'the press stands you up first');
   has('  function tryExit({ pressCast = false, interact = false, actClick = false } = {}) {\n    if (cardSeat) { standFromCardTable(); return true; }', 'first in the press, before the ray');   // PIN MOVED (the merge of main: CROUCH-SNEAK + MODE-WHEEL gave the press its interact and actClick arms)

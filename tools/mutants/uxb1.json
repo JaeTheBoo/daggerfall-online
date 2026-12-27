@@ -1,6 +1,6 @@
 [
   {
-    "name": "UXB1-A-the-film-ignores-the-pref",
+    "name": "UXB1-A-the-splash-ignores-the-pref",
     "file": "src/main.js",
     "old": "  if (!params.has('novideo') && !getPref('skipStartVideo')) {",
     "new": "  if (!params.has('novideo')) {",
@@ -128,8 +128,8 @@
   {
     "name": "UXB1-N-the-signature-stops-seeing-the-tone",
     "file": "src/systems/worldHover.js",
-    "old": "${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
-    "new": "${f.empty ? 'e' : ''}`;",
+    "old": "${f.tone ? `|${f.tone}` : ''}${f.skulls ? ",
+    "new": "${f.skulls ? ",
     "tests": [
       "test/systems/uxb1n_containerplaque.test.js"
     ]

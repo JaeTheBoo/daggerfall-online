@@ -2,16 +2,16 @@
 // Apothecary (Seats-Arc 7.5: "members in Alchemy, Cooking, Jewelcrafting here: +1 step" a tier) raised now its three
 // professions' stations stand (fortLaw APOTHECARY_OPEN - AUDIT SEATS-2 L5's gate), and its step a tier for the holder's
 // members crafting in its town, each profession's own: a piece of jewellery a quality step (the Forge's and the Workshop's
-// law), a dish its XP half again (a dish takes no quality - recipeLaw cookXp), a brew its Potent chance +10 (alchemyLaw
-// potentChance). Nobody else, nowhere else, and no other hall's. Driven through the real Worker over node:sqlite with every
-// migration applied (test/accountDb.mjs). bible/11-Multiplayer/Seats-Arc.md 7.5; Professions-Arc.md 37.
+// law), a dish its XP half again (a dish takes no quality - recipeLaw cookXp). A mix takes none. Nobody else, nowhere
+// else, and no other hall's. Driven through the real Worker over node:sqlite with every migration applied
+// (test/accountDb.mjs). bible/11-Multiplayer/Seats-Arc.md 7.5; Professions-Arc.md 37.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { seatReportText, SEAT_MEMBER_WAIT_S } from '../../src/net/townSeatLaw.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp } from '../../src/net/recipeLaw.js';
-import { fortMayRaise, APOTHECARY_OPEN, stationSteps } from '../../src/net/fortLaw.js';
+import { fortMayRaise, APOTHECARY_OPEN, stationSteps, STATION_PROFESSIONS, FORT_EFFECT_WORDS } from '../../src/net/fortLaw.js';
 import { seatWeekOf } from '../../src/net/townSeatLaw.js';
 
 const ANTICLERE = { key: 3021, name: 'Anticlere', region: 21, tier: 'palace', pixel: [402, 151] };
@@ -57,18 +57,11 @@ async function stood(t) {
     assert.equal(res.status, 200, JSON.stringify(res.body));
     return res.body;
   };
-  const HEALING = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
-  const brew = async (who, seat, b) => {
-    for (const k of HEALING) give(who, k);
-    const res = await steered(b, () => svc.call('/v1/prof/brew', { character: who.character, potion: 'healing', keys: HEALING, rid: rid(), ...(seat == null ? {} : { seat }) }, who.secret));
-    assert.equal(res.status, 200, JSON.stringify(res.body));
-    return res.body;
-  };
   const treasury = (n) => raw.prepare(`INSERT INTO marks_ledger (src_kind, src_id, dst_kind, dst_id, kind, amount, day, at, actor, who, rid)
     VALUES ('mint', NULL, 'guild', ?, 'test', ?, 1, 1, 'seed', NULL, ?)`).run(gid, n, `seed-${gid}-${n}`);
   const stock = (material, qty) => raw.prepare(`INSERT INTO town_seat_stockpile (key, material, qty) VALUES (?, ?, ?)
     ON CONFLICT (key, material) DO UPDATE SET qty = town_seat_stockpile.qty + excluded.qty`).run(ANTICLERE.key, material, qty);
-  return { svc, raw, gm, gid, member, work, give, setXp, craft, brew, treasury, stock };
+  return { svc, raw, gm, gid, member, work, give, setXp, craft, treasury, stock };
 }
 
 test('PROF12 APOTHECARY: the gate open - the law raises it at any seat (AUDIT SEATS-2 L5\'s gate, PIN MOVED there), and the holder\'s Guildmaster begins its first tier at the board, its 100 Cut Stone and 100 Oak Planks from the stockpile, where it was `fort-not-here` (mutant: the gate shut)', async (t) => {
@@ -117,21 +110,8 @@ test('PROF12 APOTHECARY: a dish takes no quality - DECIDED, its step is the clea
   assert.equal((await s.craft(cook, 'stew:north', ASHFIELD.key)).xp, 20, 'another town: the plain dish');
 });
 
-test('PROF12 APOTHECARY: a brew in its town takes +10 Potent a tier - a Novice\'s none becomes the tier-2 hall\'s 20: the roll of 19.5 Potent, 20.3 plain; its steps answered; a stranger\'s and another town\'s none; the Workshop none (mutants: the brew\'s seat; the step\'s ten)', async (t) => {
-  const s = await stood(t);
-  s.work('apothecary', 2);
-  s.work('workshop', 2);
-  const alch = await s.member('Alcy');
-  const stranger = await s.svc.seated('Stranger');
-  const a = await s.brew(alch, ANTICLERE.key, 0x32);
-  assert.deepEqual([a.potent, a.steps], [25, 2], 'Novice at a tier-2 Apothecary: 20 - a roll of 19.5 Potent');
-  const b = await s.brew(alch, ANTICLERE.key, 0x34);
-  assert.deepEqual([b.potent, b.steps], [0, 2], 'a roll of 20.3 plain');
-  const c = await s.brew(stranger, ANTICLERE.key, 0x00);
-  assert.deepEqual([c.potent, c.steps], [0, 0], 'a stranger: no step, a Novice\'s none');
-  const d = await s.brew(alch, ASHFIELD.key, 0x00);
-  assert.deepEqual([d.potent, d.steps], [0, 0], 'another town: none');
-  s.raw.prepare("DELETE FROM town_seat_forts WHERE key = ? AND work = 'apothecary'").run(ANTICLERE.key);
-  const e = await s.brew(alch, ANTICLERE.key, 0x00);
-  assert.deepEqual([e.potent, e.steps], [0, 0], 'the Workshop steps no alchemist');
+test('PROF12 APOTHECARY: an alchemist takes no step - the brew\'s Potent chance was Alchemy\'s, and a mix has none; the hall\'s words say the jewelry and the dishes alone (mutants: Alchemy listed again; the brews in the words)', () => {
+  assert.deepEqual(STATION_PROFESSIONS.apothecary, ['cooking', 'jewelcrafting']);
+  assert.deepEqual(['alchemy', 'cooking', 'jewelcrafting'].map((p) => stationSteps(p, { apothecary: 2, workshop: 2 })), [0, 2, 2]);
+  assert.equal(FORT_EFFECT_WORDS.apothecary(2), 'members\' jewelry here 2 quality steps better, their dishes twice the XP');
 });

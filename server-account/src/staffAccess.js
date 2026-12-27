@@ -67,6 +67,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/message': 'message',
   '/v1/staff/messages': 'message',
   '/v1/staff/player/signout': 'sign-out',
+  '/v1/staff/trade-holds': 'trade-hold',
   '/v1/staff/trade-hold': 'trade-hold',
   '/v1/staff/trade-unhold': 'trade-hold',
   '/v1/staff/character/gold': 'remove-gold',

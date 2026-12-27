@@ -9,12 +9,15 @@ the shop's Sell and in quick loot. Gem sockets grew further on their own page (`
 ## How it works
 
 **Honest resistance** (`src/systems/loot/lootRarity.js` `RESIST_CAP`). The ladder's rolled resistance lines (Magic,
-Rare, Legendary, an Exalted's extra line and a socketed gem's) count together to 45 an element; the rest is carried and
-does nothing, and the card says how much counts. A body's own resistances (race, career, spells) and an Aetheric design
-or set tier are their own and stay whole.
+Rare, Legendary, an Exalted's extra line and a socketed gem's) count together to 45 an element on the saving throw.
+Points past 45 cut what still lands of that element, 1% for each 5 points and 20% at most (`resistPastCut`,
+`src/systems/loot/lineWorth.js`), in a duel too. The card says how much counts and how much is cut. A body's own
+resistances (race, career, spells) and an Aetheric design or set tier are their own and stay whole; an Aetheric design's
+points count toward the 45 and the cut.
 
-**Luck, a nudge** (`luckMult`). Luck multiplies every rarity threshold before its cap: 1% a point away from 50, from
-`LUCK_MULT_MIN` (half) to `LUCK_MULT_MAX` (half again). At Luck 50 nothing moves.
+**Luck, a nudge** (`luckMult`). Luck multiplies every rarity threshold before its cap: 1% a point away from 50, never
+under `LUCK_MULT_MIN` (half), with no top. At Luck 50 nothing moves. Loot reads `lootLuck`: what Luck counts as on its
+curve, gear's past 100 included, but a spell's or a potion's only up to 100 (`04-Characters/Attributes.md`).
 
 **The wardrobe.** All 76 DFU clothing templates roll the ladder from a pool of their own: breadth, never power.
 
@@ -53,7 +56,8 @@ line at its top is not honed. The Imbue and the Reforge draw lines with no lean;
 **Seen.** A card compares every line, by kind and param, against the piece it would replace (`new` for a line the worn
 piece lacks). A **junk** mark sells every junk piece in one press at a shop's Sell and is never quick-looted.
 **Salvage every Magic** in one press. Quick loot takes all gear, Magic and up, or Rare and up; gold, supplies and quest
-items always.
+items always. A list of two pieces or more leads with a **Loot All** row, lit first (`src/systems/quickLoot.js`
+`withLootAllRow`). A press on it takes what the Take everything key takes, as far as the pack can carry.
 
 **Scrying** (`src/systems/loot/lootScry.js` `SCRY_PRICE`: 3 Welkynd Shards and 500 gold). Name a family, or an unfound
 codex record, and the guild reveals the nearest undiscovered dungeon of that family's kinds in the region. Nothing to
@@ -95,6 +99,7 @@ Cure Disease service for lifting.
 - `src/systems/loot/lootScry.js` - scrying
 - `src/systems/ayleidStones.js` - the two stones
 - `test/systems/loot12_resistcap.test.js`, `test/systems/loot13_luck.test.js` - the cap and luck
+- `test/systems/lineworth.test.js` - resistance past the cap
 - `test/systems/loot14_wardrobe.test.js`, `test/systems/loot15_garments.test.js` - the wardrobe and its Legendaries
 - `test/systems/loot16_curses.test.js` - cursed finds and the lift
 - `test/systems/loot17_hone.test.js`, `test/systems/loot18_seen.test.js` - the hone, the compare, junk and the filter

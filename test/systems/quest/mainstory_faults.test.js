@@ -66,7 +66,7 @@ test('the curse beside a start quest is no trace of the opener: a game whose com
   const start = { questName: '_STARTIB', questTombstoned: false };
   const game = (quests) => ({ quests: new Map(quests.map((quest, index) => [index + 1, quest])), questsToInvoke: [], storyStarted: new Set(), spine: { opened: true, ran: false } });
   assert.equal(spineOwed(game([curse, start])), false, 'its commission starts the opener, and the opener the backbone');
-  assert.equal(spineOwed(game([curse, { ...start, questName: '_STARTSK' }])), false, 'a start past the Bay, in Skyrim, the same');
+  assert.equal(spineOwed(game([curse, { ...start, questName: '_STARTSK' }])), false, 'a retired province start, until its load hands the commission over, the same');
   assert.equal(spineOwed(game([curse, { ...start, questTombstoned: true }])), false, 'a start ended this week still stands on the table');
   assert.equal(spineOwed(game([curse])), true, 'an older game, its opener lost: the curse is its trace');
 });

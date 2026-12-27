@@ -207,9 +207,9 @@ test('PEER-ACTS P3 the sender: the act machines\' own beats (the ear\'s law), ea
   assert.equal(gatherBeatOf(pose.fields(null).gb), 'out', 'the net in, counted at its end');
   // round and round: the 256th beat is the first count again, never 0
   const w = createGatherPose();
-  const basket = { state: { kind: 'basket', spot: -1, hits: [] } };
-  for (let i = 0; i < 256; i++) { basket.state.hits = [...basket.state.hits, true]; w.frame(basket); }
-  assert.equal(w.fields(null).gb, beat(1, 'find'));
+  const vein = { state: { kind: 'mine', strikes: 0, last: null } };
+  for (let i = 0; i < 256; i++) { vein.state.strikes++; w.frame(vein); }
+  assert.equal(w.fields(null).gb, beat(1, 'blow'));
 });
 
 test('PEER-ACTS P4 the host: the pose names the act the hand is on - from a vein\'s first frame, through the last swing past the press that ended it (the tool still in the hand), and none once the hand lets go - with every strike counted, the last one too; a herb pulled rides the pose that ends its act (mutants: the beats counted after the act let go; the act dropped with the last press; the act kept past the swing)', async () => {

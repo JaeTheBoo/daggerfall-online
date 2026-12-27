@@ -27,24 +27,6 @@
     ]
   },
   {
-    "name": "AUDIT-CLAWS-C7-dfu-metal-outside-the-backstab",
-    "file": "src/combat/formulas.js",
-    "old": "      damage = backstabDamage(damage, backstabChance, rolls, say);\n      if (before > 0 && damage === before * 3) notes.backstab = true;\n    }\n  } else {",
-    "new": "      damage = backstabDamage(damage, backstabChance, rolls, say);\n      if (before > 0 && damage === before * 3) damage -= 2 * clawMetalDamage(attacker);\n      if (before > 0 && damage - before * 3 === -2 * clawMetalDamage(attacker)) notes.backstab = true;\n    }\n  } else {",
-    "tests": [
-      "test/systems/bal6_curses.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CLAWS-C7-the-overhaul-metal-outside-the-backstab",
-    "file": "src/combat/pcaao.js",
-    "old": "        backstabbed(before, damage);",
-    "new": "        if (before > 0 && damage === before * 3) damage -= 2 * clawMetalDamage(attacker);\n        backstabbed(before, damage + 2 * clawMetalDamage(attacker));",
-    "tests": [
-      "test/systems/bal6_curses.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-CLAWS-C5-the-card-metal-as-to-hit-classic",
     "file": "src/combat/combatStats.js",
     "old": "    base = skill + swing.toHit + prof.toHitMod + racial.toHitMod;",

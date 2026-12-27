@@ -112,8 +112,8 @@
   {
     "name": "AUDITVC6-the-watchs-death-rolls-on-Math-random-again",
     "file": "src/scenes/cityGuards.js",
-    "old": "      raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });",
-    "new": "      raiseEnemyDeath(g.entity, { luck: liveStat(playerEntity, 'luck') });",
+    "old": "      raiseEnemyDeath(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });",
+    "new": "      raiseEnemyDeath(g.entity, { luck: lootLuck(playerEntity) });",
     "tests": [
       "test/systems/surv2_items.test.js"
     ]
@@ -121,7 +121,7 @@
   {
     "name": "AUDITVC6-the-watchs-death-invents-a-luck-of-50",
     "file": "src/scenes/cityGuards.js",
-    "old": "      raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });",
+    "old": "      raiseEnemyDeath(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });",
     "new": "      raiseEnemyDeath(g.entity, { rolls: rand });",
     "tests": [
       "test/systems/surv2_items.test.js"
@@ -130,7 +130,7 @@
   {
     "name": "AUDITVC6-the-encounter-pools-death-rolls-on-Math-random-again",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "      raiseEnemyDeath(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });",
+    "old": "      raiseEnemyDeath(f.entity, { rolls, luck: lootLuck(playerEntity) });",
     "new": "      raiseEnemyDeath(f.entity);",
     "tests": [
       "test/systems/surv2_items.test.js"
@@ -139,7 +139,7 @@
   {
     "name": "AUDITVC6-the-dungeons-death-invents-a-luck-of-50",
     "file": "src/scenes/dungeonContext.js",
-    "old": "      if (!_roomBody) raiseEnemyDeath(foe.entity, { luck: liveStat(playerEntity, 'luck'), by: foe._killedBy ?? null });",
+    "old": "      if (!_roomBody) raiseEnemyDeath(foe.entity, { luck: lootLuck(playerEntity), by: foe._killedBy ?? null });",
     "new": "      if (!_roomBody) raiseEnemyDeath(foe.entity, { by: foe._killedBy ?? null });",
     "tests": [
       "test/systems/surv2_items.test.js"

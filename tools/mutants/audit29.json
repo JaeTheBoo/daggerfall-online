@@ -32,8 +32,8 @@
   {
     "name": "AUDIT29-A8-the-unconfirmed-patch-unheld",
     "file": "src/net/nodeLaw.js",
-    "old": "const homes = confirmed ? homeHerbDraws(climate, region, tables) : [];",
-    "new": "const homes = homeHerbDraws(climate, region, tables);",
+    "old": "  if (!confirmed) return everywhere.filter((entry) => entry.tier <= UNREAD_HERB_TIER);\n",
+    "new": "",
     "tests": [
       "test/net/audit29_laws.test.js"
     ]
@@ -395,15 +395,6 @@
     "file": "src/scenes/gatherHost.js",
     "old": "near ? nearPixels(near.pos, near.r) : stood.values()",
     "new": "stood.values()",
-    "tests": [
-      "test/scenes/audit29_host.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT29-C9-the-basket-mashed",
-    "file": "src/systems/herbAct.js",
-    "old": "          if (!gentle && attack && st.find < BASKET_ACT.finds) st.early = true;\n          st.gap -= step;",
-    "new": "          st.gap -= step;",
     "tests": [
       "test/scenes/audit29_host.test.js"
     ]

@@ -11,8 +11,9 @@ const ctx = await judgeSetup({ arena2: workerData?.arena2 ?? null });
 parentPort.on('message', (m) => {
   // what the main thread tells every thread (actPool.js post) is held here, and answered with nothing
   if (typeof m?.post === 'string') return void judgePost(m.post, m.value);
-  const { n, bytes } = m;
-  const a = judgeBody(bytes, ctx);
+  // the day's roll the main thread read for a delve vault's room rides beside the body, never in it
+  const { n, bytes, dayRoll } = m;
+  const a = judgeBody(bytes, dayRoll ? { ...ctx, dayRoll } : ctx);
   try {
     parentPort.postMessage({ n, ...a });
   } catch (e) {

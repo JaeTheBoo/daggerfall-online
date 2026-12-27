@@ -9,8 +9,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBootStart, farStartOf, farPixelOf, BAY_DEFAULT_START } from '../../../src/scenes/bootStartHost.js';
-import { STARTS_TEXT } from '../../../src/scenes/startsHost.js';
+import { createBootStart, farStartOf, farPixelOf, BAY_DEFAULT_START, STARTS_TEXT } from '../../../src/scenes/bootStartHost.js';
 import { birthSearch, loadSearch, nearestTownAnywhere } from '../../../src/systems/legacy/places.js';
 import { countryPixelOfId, countryPlaceId, countryOrdinal, LAIR_LANE } from '../../../src/world/tamrielCountry.js';
 import { etherPlaceId, etherPlacePixelOfId, PLACE_KINDS } from '../../../src/world/etherPlaces.js';
@@ -26,7 +25,7 @@ import { hostText } from '../../hostText.mjs';   // PIN MOVED (HOST-SPLIT TEST-P
 const ARENA2 = process.env.ARENA2_PATH;
 const NO_DATA = ARENA2 ? false : 'ARENA2_PATH unset (sh tools/fetch-data.sh)';
 const rd = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
-const SOLITUDE = Object.freeze({ id: capitalPlaceId(1, 0), x: 1569, y: -430 });
+const SOLITUDE = Object.freeze({ id: capitalPlaceId(1, 0), x: 1300, y: -246 });
 
 /** The world past the Bay as the build stands it, once a suite (the places, the registry, the Bay's index by pixel). */
 let _world = null;
@@ -108,7 +107,7 @@ test('BAY-LEFT-B B1: farStartOf - a start past the Bay is a kept map id or a pro
 });
 
 test('BAY-LEFT-B B1: countryPixelOfId reads a country place\'s map id back to its pixel (countryPlaceId x countryOrdinal\'s inverse), and no other lane; etherPlacePixelOfId an isle\'s to its centre (mutants: the lane bound; the grid\'s width; the cell\'s row)', () => {
-  for (const [x, y] of [[1700, -398], [-862, -975], [5137, 2774], [0, 0], [-1024, -1024], [7167, 3071]]) assert.deepEqual(countryPixelOfId(countryPlaceId(countryOrdinal(x, y))), { x, y });
+  for (const [x, y] of [[1700, -398], [-862, -975], [5137, 2774], [0, 0], [-1024, -1280], [7167, 2815]]) assert.deepEqual(countryPixelOfId(countryPlaceId(countryOrdinal(x, y))), { x, y });
   assert.equal(countryPixelOfId(capitalPlaceId(1, 0)), null, 'a capital\'s');
   assert.equal(countryPixelOfId(((LAIR_LANE << 20) | 0x80000 | 5) >>> 0), null, 'a lair\'s');
   assert.equal(countryPixelOfId(7707), null, 'a Bay place\'s');
@@ -126,7 +125,7 @@ test('BAY-LEFT-B B1: countryPixelOfId reads a country place\'s map id back to it
 test('BAY-LEFT-B B1: a house with no seat bears its heir in the WORLD\'s nearest town - past the Bay a town of the province, its map id the birth\'s seat; on the Bay the Bay\'s town as before (mutants: the town\'s kind - a temple nearer; the name\'s test; the map id)', { skip: NO_DATA }, async () => {
   const w = await world();
   const nearestOf = (px, accept) => nearestSafePlace([w.worldPlaces.all()], px, accept);
-  const far = nearestTownAnywhere(nearestOf, REGION_NAMES, { x: 1571, y: -428 });
+  const far = nearestTownAnywhere(nearestOf, REGION_NAMES, { x: 1302, y: -244 });
   assert.deepEqual(far, { region: 'Skyrim', loc: 'Solitude', pixel: { x: SOLITUDE.x, y: SOLITUDE.y }, mapId: SOLITUDE.id });
   // the Bay: the nearest town of MAPS.BSA's rows, as the 62 regions' walk found it (a sea pixel off Daggerfall's coast)
   const bay = nearestTownAnywhere(nearestOf, REGION_NAMES, { x: 205, y: 210 });

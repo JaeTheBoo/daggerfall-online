@@ -2,12 +2,12 @@
 // towers in the distance") - the volcano at Vvardenfell's heart stood on the land past the Bay (world/tamriel/redMountain.js),
 // through the kernel's own shaper (world/landforms.js). The law (its flank, its crater, its gullies and foyada, the land's
 // own shapes faded up it, its bound), the kernel (a pixel on the cone built whole: its seams one number from both pixels,
-// its crater floor the one floor, its top under groundTopOf), and where ARENA2_PATH names the data, the freeware's own
-// trace: the summit over 6.5 km, the zone about it Red Mountain's, no place on its cone.
+// its crater floor the one floor, its top under groundTopOf), and where ARENA2_PATH names the data, the lore land: the
+// summit over 6.5 km, the zone about it Red Mountain's, no place on its cone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import * as acorn from 'acorn';
 import {
   RED_MOUNTAIN_DIALS, RED_MOUNTAIN_REACH, RED_MOUNTAIN_TOP, CRATER_FLOOR_LIFT, coneProfile, redMountainFrame, redMountainLand,
@@ -394,34 +394,23 @@ test('RED-MOUNTAIN its fire: the profile the far draw hides behind the cone\'s o
   assert.equal(fireDisabled('?world'), false);
 });
 
-// ── WITH ARENA2: THE FREEWARE'S OWN TRACE ────────────────────────
+// ── WITH ARENA2: THE LORE LAND ───────────────────────────────────
 
-const A = process.env.ARENA2_PATH;
-const HAVE = !!A && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((n) => existsSync(join(A, n)));
-
-test('RED-MOUNTAIN with ARENA2: on the freeware\'s trace the volcano stands at Red Mountain\'s summit on the relief - its rim over 6.5 km, the highest ground of Tamriel by 3 km\'s margin over its plateau, the zone at its centre Red Mountain\'s, no Arena place on its summit cone (its lairs stand: Dagoth Ur\'s strongholds), its reach on Morrowind\'s land (AUDIT RED-MOUNTAIN R3/R8: the title claimed a zone about it and no place at all)', { skip: HAVE ? false : 'no ARENA2 (sh tools/fetch-data.sh)' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(A, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+test('RED-MOUNTAIN with ARENA2: on the lore land the volcano stands at Red Mountain\'s summit on the relief - its rim over 6.5 km, the highest ground of Tamriel by 3 km\'s margin over its plateau, the zone at its centre Red Mountain\'s, no Arena place on its summit cone (its lairs stand: Dagoth Ur\'s strongholds), its reach on Morrowind\'s land (AUDIT RED-MOUNTAIN R3/R8: the title claimed a zone about it and no place at all)', { skip: NO_ARENA2 }, async () => {
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { arenaPixels } = await import('../../src/world/arenaPlaces.js');
   const { landformClimates } = await import('../../src/world/landforms.js');
   const G = await import('../../src/world/tamriel/tamrielGround.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  const bay = new WoodsFile(); bay.load(bytes('WOODS.WLD'));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (audittesa2c_capitals.test.js's)
-  setTamrielTrace(trace);
+  const { maps } = await installLoreWorld();
+  const bay = new WoodsFile(); bay.load(arena2Bytes('WOODS.WLD'));
   try {
     G.dropGroundCache();
     G.groundMaps(maps);
     const woods = G.groundWoods(bay);
     const lf = createLandforms({ woods, climates: landformClimates((x, y) => maps.getClimateIndex(x, y)) });
     const f = redMountainFrame();
-    assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), [234.75, 53.75], 'the relief\'s summit (Tamriel-Biomes.md)');
+    assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), [220.3125, 90.1875], 'the relief\'s summit, half a map square off the authored spine');
     const H = (px, py, x = 64, y = 64) => sampleKernel(woods, px, py, 129, true, lf)(x, y) * MAX_TERRAIN_HEIGHT * UNIT - SCALED_OCEAN_ELEVATION * UNIT;
     const cx = Math.floor(f.bx), cy = Math.floor(f.by);
     let rim = -Infinity;

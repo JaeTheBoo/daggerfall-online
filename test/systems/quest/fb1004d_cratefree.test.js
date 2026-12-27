@@ -56,6 +56,7 @@ import { Foe } from '../../../src/systems/quest/foe.js';
 import { PlaceFoe } from '../../../src/systems/quest/actions.js';
 import { addQuestResourceObjects, markerScenePosition, siteMarkerSpots, standSpot, MARKER_FLOOR_REACH, freeQuestStand } from '../../../src/systems/quest/sceneMount.js';
 import { createExteriorFoes } from '../../../src/scenes/exteriorFoes.js';
+import { standInDungeon } from '../../../src/systems/dungeon/dungeonFoeStand.js';
 import { effectiveLevel } from '../../../src/systems/mentorMode.js';
 import { ROOM_LOOT_OFF } from '../../roomLootOff.mjs';   // PARTY-LOOT: the room's seams with no room
 import { setupFoeLook } from '../../../src/characters/enemy/foeLook.js';   // DEX2: the arms' free name - SetupDemoEnemy's renderer
@@ -189,7 +190,7 @@ const DC = sliced('src/scenes/dungeonContext.js');
 const WM = sliced('src/scenes/worldModes.js');
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : globalThis[k])),
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'standInDungeon' ? standInDungeon : globalThis[k])),
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));

@@ -266,18 +266,20 @@ async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<t
 
 /**
  * A sign-in begun: a state kept with the page's challenge, its way back, what it ticked and Discord's proof, and
- * Discord's link for it. `linkFor` names the account a link adds this Discord account to (linkDiscordStart), else null.
+ * Discord's link for it. `linkFor` names the account a link adds this Discord account to (linkDiscordStart), else null;
+ * `replaces` the Discord account a change replaces (changeDiscordStart), else null.
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} challenge
  * @param {string} back @param {{ terms: string, privacy: string } | null} legal @param {string | null} [linkFor]
+ * @param {string | null} [replaces]
  */
-async function begin(ctx, cfg, challenge, back, legal, linkFor = null) {
+async function begin(ctx, cfg, challenge, back, legal, linkFor = null, replaces = null) {
   const state = wordOf(ctx.rand, 24);
   const proof = wordOf(ctx.rand, 32);
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM discord_logins WHERE created_at < ?').bind(ctx.nowS - DISCORD_LOGIN_LIFE_S),
     ctx.db
-      .prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy, back, link_player) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null, back, linkFor),
+      .prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy, back, link_player, link_replaces) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null, back, linkFor, replaces),
   ]);
   const q = new URLSearchParams({
     client_id: cfg.clientId,
@@ -287,7 +289,8 @@ async function begin(ctx, cfg, challenge, back, legal, linkFor = null) {
     state,
     code_challenge: await hashOf(proof, ctx.subtle),
     code_challenge_method: 'S256',
-    prompt: 'none',
+    // a change always shows Discord's page, where the player switches to the new account; a yes given before skips it
+    prompt: replaces ? 'consent' : 'none',
   });
   return { status: 200, body: { state, url: `${DISCORD_AUTHORIZE}?${q}` } };
 }
@@ -329,7 +332,7 @@ async function callback(ctx, cfg, url, outbound) {
  * The page that began the sign-in collects it, proving itself by the word its challenge was made from and by the pass
  * the callback gave the browser Discord sent back. `pending` until Discord has answered; then one session, once: for
  * the account that Discord account stands behind, or a new one once the documents are ticked, at the start or here.
- * With none ticked it is `discord-terms`, the sign-in kept for them. A link links instead (linkFinish).
+ * With none ticked it is `discord-terms`, the sign-in kept for them. A link links instead (linkFinish, changeFinish).
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body
  * @param {Set<string>} listed the names a new account never takes (listedHandles)
  */
@@ -345,7 +348,7 @@ async function finish(ctx, cfg, body, listed) {
   });
   if (!('row' in taken)) return taken;
   const { row } = taken;
-  if (row.link_player) return linkFinish(ctx, row);
+  if (row.link_player) return row.link_replaces ? changeFinish(ctx, row) : linkFinish(ctx, row);
   const gone = { status: 404, body: { error: 'discord-state' } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => linkedTo(row.discord_id);
@@ -382,19 +385,93 @@ async function finish(ctx, cfg, body, listed) {
 
 /** The path a signed-in player begins linking a Discord account from, so Discord signs them in next time. */
 export const DISCORD_LINK_START_PATH = '/v1/account/discord/link';
+/** The path a signed-in player unlinks the account's Discord account from (unlinkDiscord). */
+export const DISCORD_UNLINK_PATH = '/v1/account/discord/unlink';
 
 /**
- * The account card's Discord row (/v1/account's `discord`): `{ only, linked, name }` where Discord signs players in,
- * else null. `only` says Discord is the one way in, `linked` whether a Discord account signs in to this one, and
- * `name` that Discord account's name as its last sign-in gave it, or null.
- * @param {any} ctx @param {any} env @param {{ id: string }} player
+ * Whether an account may unlink its Discord account: Discord is not the only way in, and the account has a password
+ * to sign in with once Discord no longer opens it.
+ * @param {{ only: boolean }} cfg @param {{ password?: unknown }} player
+ */
+const mayUnlink = (cfg, player) => !cfg.only && !!player.password;
+
+/**
+ * The account card's Discord row (/v1/account's `discord`): `{ only, linked, name, canUnlink }` where Discord signs
+ * players in, else null. `only` says Discord is the one way in, `linked` whether a Discord account signs in to this
+ * one, `name` that Discord account's name as its last sign-in gave it, or null, and `canUnlink` whether Unlink is
+ * offered for it.
+ * @param {any} ctx @param {any} env @param {{ id: string, password?: unknown }} player
  */
 export async function discordCardOf(ctx, env, player) {
   const cfg = discordLoginOf(env);
   if (!cfg?.ready) return null;
   const link = await ctx.db.prepare('SELECT name FROM discord_signins WHERE player = ?').bind(player.id).first();
-  return { only: cfg.only, linked: !!link, name: link ? String(link.name ?? '') : null };
+  return {
+    only: cfg.only,
+    linked: !!link,
+    name: link ? String(link.name ?? '') : null,
+    canUnlink: !!link && mayUnlink(cfg, player),
+  };
 }
+
+/**
+ * The account's Discord account unlinked, so a player who linked the wrong one can link another. Discord signs this
+ * account in no more, the role word that Discord account gave is taken back, and every other session a Discord
+ * sign-in opened is signed out. The session that asked stays, with no Discord power. Refused `discord-sole-way` where
+ * Discord is the account's only way in. Answers `{ status, body }`: `{ discord }`, the card's row after it.
+ * @param {any} ctx @param {any} env @param {{ id: string, password?: unknown }} player the account signed in now
+ * @param {{ id: string }} session the session that asked
+ */
+export async function unlinkDiscord(ctx, env, player, session) {
+  const cfg = discordLoginOf(env);
+  if (!cfg) return { status: 404, body: { error: 'not-found' } };
+  if (!mayUnlink(cfg, player)) return { status: 409, body: { error: 'discord-sole-way' } };
+  const { db } = ctx;
+  await db.batch([
+    db.prepare('DELETE FROM discord_signins WHERE player = ?').bind(player.id),
+    db.prepare("UPDATE players SET discord_admin = 0, discord_staff = '', discord_tester = 0 WHERE id = ?").bind(player.id),
+    db.prepare('DELETE FROM sessions WHERE player_id = ? AND via_discord = 1 AND id != ?').bind(player.id, session.id),
+    db.prepare('UPDATE sessions SET via_discord = 0 WHERE id = ?').bind(session.id),
+  ]);
+  await forgetLiveTie(db, player.id);
+  return { status: 200, body: { discord: await discordCardOf(ctx, env, player) } };
+}
+
+/**
+ * The account's tie in main's `discord_links` let go, so the next Discord account it links is not refused
+ * `claim-taken` (tiedOnLive). A database without that shape of the table holds no such tie.
+ * @param {any} db @param {string} playerId
+ */
+async function forgetLiveTie(db, playerId) {
+  try {
+    await db.prepare('DELETE FROM discord_links WHERE player_id = ?').bind(playerId).run();
+  } catch {
+    // that table's other shape has no `player_id` column, and no tie from live to let go
+  }
+}
+
+/**
+ * A link's or a change's start, read as a sign-in's start is: `{ cfg, challenge, back }`, or `{ refused }`, the
+ * `{ status, body }` to answer where Discord signs nobody in, the body is wrong, or the address asks too often.
+ * @param {any} ctx @param {any} env @param {any} body `{ challenge, back }` @param {string} ip
+ */
+async function linkAsked(ctx, env, body, ip) {
+  const cfg = discordLoginOf(env);
+  if (!cfg) return { refused: { status: 404, body: { error: 'not-found' } } };
+  if (!cfg.ready) return { refused: { status: 503, body: { error: 'server' } } };
+  const challenge = String(body?.challenge ?? '');
+  const back = backOf(cfg, body);
+  if (!CHALLENGE_RE.test(challenge) || !back) return { refused: { status: 400, body: { error: 'body' } } };
+  if (await overRate(ctx, `ip:${ip}`, 60)) return { refused: { status: 429, body: { error: 'rate' } } };
+  return { cfg, challenge, back };
+}
+
+/**
+ * The Discord account an account signs in with, by its Discord id, or null.
+ * @param {any} db @param {string} playerId
+ */
+const linkedDiscordOf = async (db, playerId) =>
+  (await db.prepare('SELECT discord_id FROM discord_signins WHERE player = ?').bind(playerId).first())?.discord_id ?? null;
 
 /**
  * A Discord account linked to the account signed in now, begun: a sign-in's start, its state naming the account it
@@ -404,16 +481,82 @@ export async function discordCardOf(ctx, env, player) {
  * @param {any} body `{ challenge, back }` as a sign-in's start takes them @param {string} ip
  */
 export async function linkDiscordStart(ctx, env, player, body, ip) {
-  const cfg = discordLoginOf(env);
-  if (!cfg) return { status: 404, body: { error: 'not-found' } };
-  if (!cfg.ready) return { status: 503, body: { error: 'server' } };
-  const challenge = String(body?.challenge ?? '');
-  const back = backOf(cfg, body);
-  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };
-  if (await overRate(ctx, `ip:${ip}`, 60)) return { status: 429, body: { error: 'rate' } };
-  const mine = await ctx.db.prepare('SELECT 1 AS held FROM discord_signins WHERE player = ?').bind(player.id).first();
-  if (mine) return { status: 409, body: { error: 'discord-linked' } };
-  return begin(ctx, cfg, challenge, back, null, player.id);
+  const asked = await linkAsked(ctx, env, body, ip);
+  if ('refused' in asked) return asked.refused;
+  if (await linkedDiscordOf(ctx.db, player.id)) return { status: 409, body: { error: 'discord-linked' } };
+  return begin(ctx, asked.cfg, asked.challenge, asked.back, null, player.id);
+}
+
+/** The path a signed-in player changes the account's Discord account from (changeDiscordStart). */
+export const DISCORD_CHANGE_START_PATH = '/v1/account/discord/change';
+/** How recent a Discord sign-in must be for its session to begin a change, s. A change moves the account's way in, so
+ *  the Discord account linked now proves itself just before; the card's refusal names this time in minutes. */
+export const DISCORD_CHANGE_FRESH_S = 15 * 60;
+
+/**
+ * Whether a session may change the account's Discord account: a Discord sign-in opened it, within
+ * DISCORD_CHANGE_FRESH_S. A password, a recovery code or an older session proves nothing about the Discord account.
+ * @param {{ via_discord?: unknown, created_at?: unknown }} session @param {number} nowS
+ */
+const signedInFresh = (session, nowS) =>
+  openedByDiscord(session) && nowS - Number(session.created_at) <= DISCORD_CHANGE_FRESH_S;
+
+/**
+ * A change of the account's Discord account, begun: a link's start whose state also names the Discord account it
+ * replaces. Discord is asked to show its page whatever was said before, so the player can switch to the new account
+ * there. Refused `discord-change-fresh` unless the session is a fresh Discord sign-in (signedInFresh). An account with
+ * no Discord account has nothing to replace: its change is a link. Answers `{ status, body }`: `{ state, url }`.
+ * @param {any} ctx @param {any} env @param {{ id: string }} player the account signed in now @param {string} ip
+ * @param {{ via_discord?: unknown, created_at?: unknown }} session the session that asked @param {any} body
+ */
+export async function changeDiscordStart(ctx, env, player, session, body, ip) {
+  const asked = await linkAsked(ctx, env, body, ip);
+  if ('refused' in asked) return asked.refused;
+  const replaced = await linkedDiscordOf(ctx.db, player.id);
+  if (replaced && !signedInFresh(session, ctx.nowS)) return { status: 403, body: { error: 'discord-change-fresh' } };
+  return begin(ctx, asked.cfg, asked.challenge, asked.back, null, player.id, replaced);
+}
+
+/**
+ * The account a link's or a change's answer is for: `{ player }`, or `{ refused }` where it is gone or banned.
+ * @param {any} ctx @param {any} row the taken sign-in
+ */
+async function linkingAccount(ctx, row) {
+  const player = await ctx.db.prepare('SELECT * FROM players WHERE id = ?').bind(row.link_player).first();
+  if (!player) return { refused: { status: 404, body: { error: 'discord-state' } } };
+  if (isBanned(player, ctx.nowS)) return { refused: { status: 403, body: bannedAnswer(player) } };
+  return { player };
+}
+
+/**
+ * A change's Discord answer, taken: that Discord account replaces the one the change began with, so it signs in to
+ * this account from then on and the other no more. The role word is the new account's. Refused `discord-change-same`
+ * where Discord answered with the account linked already, `discord-taken` where it signs in to another account, and
+ * `discord-state` where the link moved meanwhile. Answers `{ linked: true, name }`, as a link does.
+ * @param {any} ctx @param {any} row the taken sign-in
+ */
+async function changeFinish(ctx, row) {
+  const { db } = ctx;
+  const linking = await linkingAccount(ctx, row);
+  if ('refused' in linking) return linking.refused;
+  const { player } = linking;
+  if (row.discord_id === row.link_replaces) return { status: 409, body: { error: 'discord-change-same' } };
+  let moved = null;
+  try {
+    moved = await db
+      .prepare('UPDATE discord_signins SET discord_id = ?, name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ? AND discord_id = ?')
+      .bind(row.discord_id, row.name, row.checked_at, row.refresh ?? null, player.id, row.link_replaces)
+      .run();
+  } catch (e) {
+    if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
+    // the Discord account that answered signs in to another account
+    return { status: 409, body: { error: 'discord-taken' } };
+  }
+  // the link is no longer the one the change began with: unlinked, or changed by another change first
+  if (!moved?.meta?.changes) return { status: 404, body: { error: 'discord-state' } };
+  await roleWordStatement(db, row, player.id).run();
+  await forgetLiveTie(db, player.id);
+  return { status: 200, body: { linked: true, name: String(row.name ?? '') } };
 }
 
 /**
@@ -424,10 +567,10 @@ export async function linkDiscordStart(ctx, env, player, body, ip) {
  * @param {any} ctx @param {any} row the taken sign-in
  */
 async function linkFinish(ctx, row) {
-  const { db, nowS } = ctx;
-  const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(row.link_player).first();
-  if (!player) return { status: 404, body: { error: 'discord-state' } };
-  if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
+  const { db } = ctx;
+  const linking = await linkingAccount(ctx, row);
+  if ('refused' in linking) return linking.refused;
+  const { player } = linking;
   const linked = { status: 200, body: { linked: true, name: String(row.name ?? '') } };
   const holderOf = async () => (await db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first())?.player ?? null;
   const holder = await holderOf();

@@ -167,17 +167,16 @@ test('a12 rig: syncWorn reads BOTH hands, so the worn left-hand weapon becomes t
   // ...and the machine follows it, per step (playerWeapon.update).
   r.frame(1 / 60);
   assert.equal(weaponTypeForItem(r.playerWeapon.weapon), WEAPON_TYPES.Dagger);
-  assert.equal(r.playerWeapon.machine.isUnarmed, false);
 });
 
-test('a12 rig: an EMPTY left hand switches to bare hands - the machine goes unarmed', () => {
+test('a12 rig: an EMPTY left hand switches to bare hands', () => {
   const r = rig({ entity: wearing(KATANA, null) });
   r.frame(1 / 60);
-  assert.equal(r.playerWeapon.machine.isUnarmed, false, 'a katana is not unarmed');
+  assert.equal(weaponTypeForItem(r.playerWeapon.weapon), WEAPON_TYPES.LongBlade, 'a katana is not unarmed');
   assert.equal(r.switchHand(), true);
   r.frame(1 / 60);
   assert.equal(r.playerWeapon.weapon, null);
-  assert.equal(r.playerWeapon.machine.isUnarmed, true, 'the empty hand is HandToHand');
+  assert.equal(weaponTypeForItem(r.playerWeapon.weapon), WEAPON_TYPES.Melee, 'the empty hand is HandToHand');
 });
 
 test('a12 rig: a shield refuses the switch, silently, every press (:704-705)', () => {

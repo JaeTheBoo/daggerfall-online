@@ -139,7 +139,7 @@ test('AUDIT C&C E5: A JUMP\'S MINUTES ARE FELT AT THEIR OWN HOUR AND MONTH OFFLI
   const one = (skyFollows) => { const e = body(from); runSurvivalMinutes(e, from, from + 1, skyAt(MOUNTAIN, from + 600), deps({ skyFollows })); return e.survival.felt; };
   assert.equal(one(true), one(false), 'one minute is lived in the host\'s env');
   // the tick says it: offline (no shared clock) the sky is the clock
-  assert.match(read('src/systems/worldTick.js'), /runSurvivalMinutes\(entity, lastMinutes, nowMinutes, survival\.env \?\? \{\}, \{ [^\n]*skyFollows: !_sharedClock \}\);/);
+  assert.match(read('src/systems/worldTick.js'), /runSurvivalMinutes\(entity, lastMinutes, nowMinutes, survival\.env \?\? \{\}, \{ [^\n]*skyFollows: !_sharedClock \}\)\);/);
 });
 
 test('AUDIT C&C T1: WHAT THE DOLL DRAWS OVER THE CUIRASS COVERS IT - COVERING_CHEST is the four robes (drawOrder 80 to the cuirass\'s 50; a cloak\'s 90), where SURV1\'s reading of the IL had a strap and a surcoat beside them and the mod\'s own list adds three gowns the doll draws under the cuirass', () => {
@@ -524,7 +524,7 @@ test('AUDIT C&C (lens T): THE STANDALONE EXTERIOR READS THE REPAIRED CLIMATE - S
   const first = ext.indexOf('maps.getLocation');
   assert.ok(load >= 0 && repair >= 0 && first >= 0, 'the load, the repair and the first read all stand');
   assert.ok(load < repair && repair < first, 'the repair between the load and the first read');
-  assert.match(read('src/scenes/world.js'), /\n {2}const dilated = dilateCoastalClimate\(maps, 2\);/, 'as the streaming host runs it');
+  assert.match(read('src/scenes/world.js'), /\n {2}const dilated = dilateWorldClimate\(maps\);/, 'as the streaming host runs it');
 });
 
 test('AUDIT C&C (lens H): NO SAVE INSIDE A JOURNEY - DFU\'s fast travel is one frame (TeleportToCoordinates, then RaiseTime), and here the teleport is awaited with frames running before the clock moves: a save between them wrote the arrival\'s place with the departure\'s clock and needs; the save refuses while the journey stands, and the journey\'s flag stands from before the teleport to after the clock, and falls whatever happens (mutant: no refusal)', () => {

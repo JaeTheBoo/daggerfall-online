@@ -207,8 +207,9 @@ export function openWorldDataPack(pack, env) {
       if (base?.[0] === 'f') baseTargets.add(base[1]);
     }
   const onRebuilt = typeof env.onRebuilt === 'function' ? env.onRebuilt : null;
-  /** A file made ahead off this thread (formats/worldData/packAheadClient.js): `take(name)` answers { json, sha } once,
-   *  or null - the JSON this thread would make of the same pack and the same BLOCKS.BSA. */
+  /** A file made ahead (the packs' worker, packAheadClient.js, or the front door's warm-up, townFilesWarm.js):
+   *  `take(name, maps)` answers { json, sha } once, or null - the JSON this thread would make of the same pack over the
+   *  same BLOCKS.BSA and the asking reader's maps. */
   const take = typeof env.take === 'function' ? env.take : null;
 
   function classicBlockJson(index, wantName = null) {
@@ -334,7 +335,7 @@ export function openWorldDataPack(pack, env) {
     const kept = keptFiles.get(name);
     if (kept) return kept;
     if (!Object.hasOwn(rawFiles, name)) throw new Error(`world-data pack: ${pack.vendor} has no ${name}`);
-    const ahead = take?.(name);
+    const ahead = take?.(name, maps);
     if (ahead?.json) {
       if (baseTargets.has(name)) keptFiles.set(name, ahead.json);
       onRebuilt?.(name, ahead.json, ahead.sha ?? fileEntry(name)[0]);

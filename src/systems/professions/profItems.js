@@ -8,9 +8,8 @@
 // AN HERB is a plant template in its group - PlantIngredients1 or 2, as
 // the material key says (net/professionLaw.js) - minted exactly as DFU's
 // loot mints one (itemTemplates.js setItemFields + mintCondition), so it
-// is the northern or southern plant DFU names and DFU's potion maker
-// takes by its template (systems/potions.js - the done-when: "An herb
-// picked online reaches DFU's potion maker by the pack").
+// is the plant DFU names and DFU's potion maker takes by its template
+// (systems/potions.js). A plant of both groups is the northern one's.
 //
 // A BASKET FOOD becomes, when it is withdrawn, the template Foraging's
 // own code would make at that moment (FORAGE0 14.6): Climates &
@@ -33,31 +32,19 @@ import { minedMaterial } from '../../net/professionLaw.js';
 import { setItemFields, mintCondition, templateByIndex } from '../item/itemTemplates.js';
 import { addItem } from '../inventory.js';
 import { itemNameParts } from '../item/itemInfo.js';
-import { FT, fruitTemplate, fishTemplate } from '../foraging/foragingLaw.js';
-import { TEMPLATE as CC_TEMPLATE } from '../survival/food.js'; // PROF7: C&C's Raw Meat
+import { foodTemplate } from './materialTemplates.js';
 import { createForagingItem } from '../foraging/foragingInstall.js';
 import { survivalOn } from '../survival/switch.js';
 import { PROF_ITEM_GROUP } from './profTemplates.js'; // PROF2: the ores', ingots' and stone's group (and their rows, registered)
 
-/** The template a food key withdraws as, C&C on or off. PROF7: a body's butchery - C&C's Raw Meat either way (4.4:
- *  "Butchery gives C&C's Raw Meat"), and a Slaughterfish's Raw Fish as Foraging's own code makes a fish (5.2: C&C's Raw
- *  Fish while C&C is on, else Foraging's Fish). */
-export function foodTemplate(key, cc) {
-  if (key === 'food:apple') return fruitTemplate('Apple', cc);
-  if (key === 'food:orange') return fruitTemplate('Orange', cc);
-  if (key === 'food:mushroom') return FT.Mushroom;
-  if (key === 'food:egg') return FT.Egg;
-  if (key === 'food:meat') return CC_TEMPLATE.RawMeat;
-  if (key === 'food:fish') return fishTemplate(cc);
-  return null;
-}
+export { foodTemplate };
 
 /** One item of a material, as DFU (or Foraging) mints it - or null for a key the Stores never hold. */
 export function mintMaterialItem(key, cc = survivalOn()) {
   const m = material(key);
   if (!m) return null;
-  if (m.family === 'herbs' || m.group) {
-    // an herb, and PROF2's DFU metals and gems: DFU's own item in its own group
+  if (m.group) {
+    // a DFU plant, and PROF2's DFU metals and gems: DFU's own item in its own group; a new herb is the custom rows'
     return mintCondition(
       setItemFields({
         group: m.group,
@@ -88,12 +75,12 @@ export function mintMaterialItem(key, cc = survivalOn()) {
   );
 }
 
-/** A material's name as the Stores tab and the toasts say it: DFU's own ("Red Rose", "Twigs (northern)"), the Basket's
- *  food as the template it would withdraw as now. */
+/** A material's name as the Stores tab and the toasts say it: DFU's own ("Red Rose", "Twigs"), the Basket's food as the
+ *  template it would withdraw as now. */
 export function materialLabel(key, cc = survivalOn()) {
   const m = material(key);
   if (!m) return String(key ?? '');
-  if (m.family === 'herbs') return itemNameParts({ group: m.group, templateIndex: m.templateIndex }).name;
+  if (m.family === 'herbs' && m.group) return itemNameParts({ group: m.group, templateIndex: m.templateIndex }).name;
   if (m.family === 'food') {
     const t = foodTemplate(key, cc);
     return templateByIndex(t)?.name ?? String(key);
@@ -101,8 +88,8 @@ export function materialLabel(key, cc = survivalOn()) {
   return templateByIndex(m.templateIndex)?.name ?? minedMaterial(key)?.name ?? String(key); // PROF2: DFU's name, or the row's
 }
 
-/** "Red Roses (northern)": a name's plural for a count, the group's word kept at the end. English's few irregulars
- *  the plants and foods carry are named; the rest take an s. */
+/** "Red Roses": a name's plural for a count. English's few irregulars the plants and foods carry are named; the rest
+ *  take an s. */
 const PLURAL_SAME = Object.freeze([
   'Twigs',
   'Green Leaves',
@@ -176,6 +163,20 @@ const PLURAL_SAME = Object.freeze([
   'Ivory',
   'Arcane Essence',
 ]);
+/** The new herbs counted as mass ('4 Moon Sugar'), by template, as a name may be another language's: the lichens,
+ *  mosses, fungi, saps, grains and grasses. */
+const HERB_MASS = new Set([
+  739, 740, 741, 742, 747, 748, 750, 751, 752, 753, 754, 755, 756, 757, 759, 760, 761, 765, 766, 771, 774, 775, 780,
+  781, 782, 783, 784, 785, 786, 788, 789, 790, 792, 794, 796, 798, 800, 801, 802, 807, 810, 811, 812, 813,
+]);
+/** An herb's English plural: one that ends in an s already stays ('3 Fire Petals'), a berry or poppy takes -ies
+ *  ('Comberries'), a leaf leaves ('Hackle-Lo Leaves'); the rest take an s. @param {string} name */
+const herbPlural = (name) => {
+  if (name.endsWith('s')) return name;
+  if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
+  if (name.endsWith('Leaf')) return `${name.slice(0, -1)}ves`;
+  return `${name}s`;
+};
 const PLURAL_OF = Object.freeze({
   Cactus: 'Cacti',
   'Pine Branch': 'Pine Branches',
@@ -184,13 +185,12 @@ const PLURAL_OF = Object.freeze({
   'Small Tooth': 'Small Teeth',
 }); // PROF12: the Apothecaries' Small Tooth
 export function materialCountLabel(key, n, cc = survivalOn()) {
-  const full = materialLabel(key, cc);
-  if (n === 1) return full;
-  const m = /^(.*?)( \((?:northern|southern)\))?$/.exec(full);
-  const base = m?.[1] ?? full;
-  const tail = m?.[2] ?? '';
-  const plural = PLURAL_OF[base] ?? (PLURAL_SAME.includes(base) ? base : `${base}s`);
-  return `${plural}${tail}`;
+  const base = materialLabel(key, cc);
+  if (n === 1) return base;
+  const herb = material(key);
+  const same = PLURAL_SAME.includes(base) || HERB_MASS.has(herb?.templateIndex ?? -1);
+  const plural = PLURAL_OF[base] ?? (same ? base : herb?.family === 'herbs' ? herbPlural(base) : `${base}s`);
+  return plural;
 }
 
 /**

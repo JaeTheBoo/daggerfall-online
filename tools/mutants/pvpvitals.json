@@ -53,7 +53,7 @@
   {
     "name": "PVP-VITALS-the-potion-clock-unread",
     "file": "src/net/wild/pvpVitals.js",
-    "old": "      if (now - (v.potion[u] ?? -Infinity) < PVP_VITALS.potionMs) continue; // the relay's own potion clock",
+    "old": "      if (now - (v.potion[clock] ?? -Infinity) < PVP_VITALS.potionMs) continue; // the relay's own potion clock",
     "new": "      // the relay's own potion clock",
     "tests": [
       "test/net/pvpvitals.test.js"

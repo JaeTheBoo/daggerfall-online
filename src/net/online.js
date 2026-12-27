@@ -82,6 +82,7 @@ import { relaySupportsGrant, relaySupportsGrantStats, relaySupportsStarGrant, gr
 import { coversCell, nodeOfCells, isCoarseNode } from './cellTree.js';   // COST-2 (b): what a socket covers - the one law both ends read
 import { hubHopOf, isChannelShard, channelOf, hubShardsSupported, HUB_FIND_MAX, HUB_FIND_Q_MAX, HUB_GUILD_WHO_MS, HUB_GUILD_WHO_MAX, HUB_WHO_MS } from './hubShards.js';   // SCALE5c: the hub, sixteen ways
 import { CHAT_ROSTER_MAX } from './wire.js';   // SCALE5c: the World tab's list while the hub is small
+import { relaySupportsPm, pmChatInGate, pmTargetOf, PM_FAIL_WHYS } from './wire.js';   // a private line, to one player
 /** CHAT-FIND-HUB: the chat's search box asks the hub no closer together than this - the relay's own bucket for a socket
  *  is a search a second (three banked), and the World and Guild tabs' asks spend it too. The client's own pace, so here
  *  and not in net/hubShards.js: the relay imports that file, and a constant there is a relay change (RELAY_VERSION). */
@@ -90,7 +91,7 @@ export const HUB_FIND_ASK_MS = 1500;
 export const HUB_FIND_FRESH_MS = 15_000;
 import { isLayered, LAYERS_MAX } from './wire.js';   // SCALE5d: a crowded place's layers
 import { hearMaulProof } from './maulProof.js';   // a Colossus's fall, proved for the Maul's claim
-import { instanceRoomOf, relaySupportsInstances, relaySupportsGuildInstances, relaySupportsLayoutInstances, relaySupportsHallInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
+import { instanceRoomOf, dungeonDayTag, relaySupportsInstances, relaySupportsGuildInstances, relaySupportsLayoutInstances, relaySupportsHallInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
 import { layoutRoomKey } from '../world/interior/interiorShared.js';   // WD3 (AUDIT WD3 B3): an interior's room is its layout's
 import { tabStorage } from '../systems/appStorage.js';   // the tab's own storage - the seam, never the browser's own (a PIN)
 import { STAMP_RE } from './safety/chatStamp.js';   // SAFE2: a line's stamp, carried as the relay said it
@@ -340,9 +341,8 @@ export const SNAP_SCENE_UNITS = 30;
 export const slug = (s) => String(s ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40) || 'x';
 
 /**
- * The room the player is in, from what the host knows, or null when
- * it does not know enough (no room: no join, rather than a pooled
- * room of the unknown).
+ * The room the player is in, from what the host knows, or null when it does not know enough (no room: no join, rather
+ * than a pooled room of the unknown).
  * @param {object} p
  * @param {'world'|'exterior'} p.host   the streaming world or the fixed city
  * @param {'exterior'|'interior'|'dungeon'} p.mode   the mode machine's mode
@@ -353,9 +353,10 @@ export const slug = (s) => String(s ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').sli
  * @param {{x:number,y:number}} [p.mapPixel] the player's map pixel (the streaming world's overworld)
  * @param {string|null} [p.layout] the interior's town's layout stamp (WD3 - its room is its layout's)
  * @param {string|null} [p.size] the dungeon's built size (smallerDungeons.js builtDungeonSize - SD-ONLINE: its room is its layout's)
+ * @param {number|null} [p.day] the day a rerolled dungeon's layout was drawn for (dungeonDayRoll.js rolledDayOf): its own room
  * @param {{owner:string,epoch:string}|null} [p.instance] INSTANCES: the place's instance (net/instanceRoom.js) - its room in place of the public one
  */
-export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locationName = '', buildingKey = 0, mapPixel = null, layout = null, size = null, instance = null }) {   // INSTANCES: `instance` - { owner, epoch } (net/instanceRoom.js), the place's instance in place of its public room
+export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locationName = '', buildingKey = 0, mapPixel = null, layout = null, size = null, day = null, instance = null }) {   // INSTANCES: `instance` - { owner, epoch } (net/instanceRoom.js), the place's instance in place of its public room
   // AUDIT WORLD34 A1: the map id is MAPS.BSA's 32-bit integer read SIGNED (formats/mapsFile.js getInt32), so one with
   // bit 31 set read negative here and fell to the name slug - a room the wire keeps no world for. The UNSIGNED value
   // is the id, the same on every client; 0 alone is "no map row" (the probe's fixture)
@@ -366,10 +367,10 @@ export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locatio
   // malformed instance) is NO room, never the public one
   if (instance && (mode === 'dungeon' || mode === 'interior')) {
     const bk0 = Number.isFinite(buildingKey) ? buildingKey >>> 0 : 0;
-    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null) : (id > 0 && bk0 ? `interior:m${id}.${layoutRoomKey(bk0, layout)}` : null);
+    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}${dungeonDayTag(day)}` : null) : (id > 0 && bk0 ? `interior:m${id}.${layoutRoomKey(bk0, layout)}` : null);
     return base ? instanceRoomOf(base, instance) : null;
   }
-  if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}` : null;   // SD-ONLINE: a re-laid dungeon's room is its layout's, `.m` or `.s` (wire.js WORLD_ROOM)
+  if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}${id > 0 ? dungeonDayTag(day) : ''}` : null;   // SD-ONLINE: a re-laid dungeon's room is its layout's, `.m` or `.s` (wire.js WORLD_ROOM)
   const bk = Number.isFinite(buildingKey) ? buildingKey >>> 0 : 0;   // AUDIT WORLD6a B5: unsigned, as the id is - the memory's key (interiorLocationKey) spells it so, and the two must agree by construction
   if (mode === 'interior') return loc && bk ? `interior:${loc}.${layoutRoomKey(bk, layout)}` : null;   // WD3 (AUDIT WD3 B3): the building's room in its town's layout (world/interior/interiorShared.js)   // a door the directory cannot key (0) is no room, not a pool of them
   if (host === 'exterior') return loc ? `town:${loc}` : null;
@@ -711,6 +712,8 @@ export class OnlineSession {
     this._rnOrder = null;      // AUDIT RENOWN1 WIRE-2: the newest renown order this page holds - { order, lv, until }
     this.gt = null;            // GUILD1c: my own guild's tag, as the service signed it (the mint's word) or a room since said (its echo of my guild order)
     this.guildOk = false;      // GUILD1c: the relay that welcomed my primary socket knows the guild frames and routes a guild's line (relaySupportsGuild)
+    this.pmOk = false;         // the relay that welcomed my primary socket passes a private line on (relaySupportsPm)
+    this.onPmFail = null;      // ({ to, why }) => void - the hub passed my private line to nobody (net/wire.js PM_FAIL_WHYS)
     this.onGuildGone = null;   // GUILD1c: () => void - a room took my guild off (a removal, a disbanding, my own leave's echo): the host looks again
     this._gdSock = new WeakMap();   // GUILD1c: per SOCKET - its own welcome's word on the guild frames, and its own gate (GUILD_ORDER_HZ_MAX)
     this._gdHeld = [];         // GUILD1c: the guild orders this page carries - [{ frame, until, sent: WeakSet }], a removal first
@@ -1024,6 +1027,7 @@ export class OnlineSession {
     this._inChat = new Map();
     this._inPartyChat = null;  // CHAT-CHAN: the party lines' own gate coming in (partyChatInGate) - the hub's, one room
     this._inGuildChat = null;  // GUILD1c: and the guild lines' (guildChatInGate) - the hub's own guild budget
+    this._inPmChat = null;     // and private lines' (pmChatInGate) - the hub's own budget for them
     this._inChatSaid = false;  // the console says it ONCE - a flood must not become its own flood
     this._inLaw = new Map();   // AUDIT SAFE RELAY-2: the relay's word on my own chat, its own bucket per room (LAW_IN_HZ_MAX)
     // AUDIT SOC B3: the same law for the hub's frames - the picture's (state, presence, party, invite) on one bucket per
@@ -2967,13 +2971,15 @@ export class OnlineSession {
    *  (AUDIT CHAT A8: the relay drops an over-rate line without a word, so the client refuses it first and the
    *  caller keeps the text); false when nothing went - nothing to say, over the rate, or no open socket.
    *  CHAT-POST: `items` (or a single `item`) ride beside the words when the wire admits them; an older relay drops them. */
-  sendChat(text, { ch = null, me = false, item = null, items = null } = {}) {
+  sendChat(text, { ch = null, me = false, item = null, items = null, to = null } = {}) {
     const line = sanitizeChat(text);
     if (!line) return false;
     if (this.mayChat && !this.mayChat(line)) return false;   // AUDIT SAFE CLIENT-13: the code of conduct's gate, whatever door the line came by
     // CHAT-CHAN: a line for a channel inside the room (the party's, on the hub link) goes only to a relay that routes
     // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online
-    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : this.chanOk))) return false;   // GUILD1c: a guild's line only to a relay that routes it - an older one refuses the channel and closes nothing, but says nothing either
+    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : ch === 'pm' ? this.pmOk : this.chanOk))) return false;   // GUILD1c: a guild's line only to a relay that routes it - an older one refuses the channel and closes nothing, but says nothing either
+    const toName = ch === 'pm' ? pmTargetOf(to) : null;
+    if (ch === 'pm' && !toName) return false;   // a private line names the one player it is said to
     if (ch === 'staff' && !this.staffOk) return false;   // STAFF-PANEL5-FREEZE: a staff nudge only to a hub that spoke the staff channel's word first (a `frozen`, a nudge)
     // EMOTE1: an action only to a relay that carries one - an older one would say "waves" as a line of its own
     if (me && !this.emoteOk) return false;
@@ -2986,7 +2992,7 @@ export class OnlineSession {
     const gate = chatGate(this._cbucket, this._now());
     if (!gate.pass) return false;
     const linked = wired ? { items: wired, item: wired[0] } : {};
-    const frame = { t: 'chat', text: line, ...(ch != null ? { ch } : {}), ...(me ? { me: true } : {}), ...linked };
+    const frame = { t: 'chat', text: line, ...(ch != null ? { ch } : {}), ...(toName ? { to: toName } : {}), ...(me ? { me: true } : {}), ...linked };
     if (!this._send(frame)) return false;
     this._cbucket = gate.bucket;   // the token is spent only on a line that left
     this.stats.chats++;
@@ -3707,8 +3713,8 @@ export class OnlineSession {
    *  is a player's history deleted. Said on the console once. */
   _lineIn(room, ch, now) {
     // GUILD1c: a guild's line on the guilds' own budget, as a party's on the parties'
-    const g = ch === 'party' ? partyChatInGate(this._inPartyChat, now) : ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : chatInGate(this._inChat.get(room), now);
-    if (ch === 'party') this._inPartyChat = g.bucket; else if (ch === 'guild') this._inGuildChat = g.bucket; else this._inChat.set(room, g.bucket);
+    const g = ch === 'party' ? partyChatInGate(this._inPartyChat, now) : ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : ch === 'pm' ? pmChatInGate(this._inPmChat, now) : chatInGate(this._inChat.get(room), now);
+    if (ch === 'party') this._inPartyChat = g.bucket; else if (ch === 'guild') this._inGuildChat = g.bucket; else if (ch === 'pm') this._inPmChat = g.bucket; else this._inChat.set(room, g.bucket);
     if (g.pass) return true;
     this.stats.chatsDropped++;
     if (!this._inChatSaid) {
@@ -3912,6 +3918,7 @@ export class OnlineSession {
       const _rnWs = primary ? this._ws : this._halo.get(room)?.ws;
       if (_rnWs) { this._rnOf(_rnWs).ok = relaySupportsRenown(relayV); this._flushRenown(now); }   // and a rise this room has not heard goes now
       if (primary) this.guildOk = relaySupportsGuild(relayV);   // GUILD1c
+      if (primary) this.pmOk = relaySupportsPm(relayV);
       if (_rnWs) { this._gdOf(_rnWs).ok = relaySupportsGuild(relayV); this._flushGuild(now); }   // GUILD1c: this socket's own word, as renown's - and a held guild order goes now
       if (primary) { this.homeOk = relaySupportsHome(relayV); this._hmAt = -Infinity; this._flushHome(now); }   // QUEST-HOME: the hub's own word - and a held home order goes now
       if (primary && isSocialRoom(this.room)) yardLinkWelcomed(this, m, (frame) => this._yardSend(frame), now);   // YARD-CELL YC2: whether the hub hears yard orders (net/yardPush.js)
@@ -4365,7 +4372,7 @@ export class OnlineSession {
       // CHAT-POST: `items` (or legacy `item`) - the panel projects through validLootItem before a card
       const list = Array.isArray(m.items) && m.items.length ? m.items : (m.item && typeof m.item === 'object' && !Array.isArray(m.item) ? [m.item] : null);
       const linked = list ? { items: list, item: list[0] } : {};
-      this._deliver('chat', () => this.onChat?.({ id: m.id, name: sanitizeName(m.name), text, at: Number.isFinite(m.at) ? m.at : now, mine: m.id === this.id, sub: subOf(m), ch, ...(m.me === true ? { me: true } : {}), ...linked, ...(typeof m.sg === 'string' && STAMP_RE.test(m.sg) ? { sg: m.sg, ...(m.text.length <= CHAT_MAX ? { raw: m.text } : {}) } : {}) }));
+      this._deliver('chat', () => this.onChat?.({ id: m.id, name: sanitizeName(m.name), text, at: Number.isFinite(m.at) ? m.at : now, mine: m.id === this.id, sub: subOf(m), ch, ...(ch === 'pm' ? { to: pmTargetOf(m.to) ?? '' } : {}), ...(m.me === true ? { me: true } : {}), ...linked, ...(typeof m.sg === 'string' && STAMP_RE.test(m.sg) ? { sg: m.sg, ...(m.text.length <= CHAT_MAX ? { raw: m.text } : {}) } : {}) }));
     } else if (m.t === 'holdem') {
       // CARDS5: THE RELAY'S CARD TABLE - the room's events and the table as it stands, my own hole cards, or my turn;
       // checked by the table's own law, from the room the player stands in only
@@ -4468,6 +4475,11 @@ export class OnlineSession {
       // the relay's answer to my ghost frame: what took, and why not (a refusal)
       const on = m.on === true, no = typeof m.no === 'string' ? m.no.slice(0, 64) : null;
       this._deliver('ghost', () => this.onGhost?.({ on, no }));
+    } else if (m.t === 'pmfail') {
+      // the hub passed my private line to nobody: said to me alone, on the relay's word's own bucket
+      if (!isSocialRoom(room) || !this._lawIn(room, now)) return;
+      const to = pmTargetOf(m.to) ?? '', why = PM_FAIL_WHYS.includes(m.why) ? m.why : 'unsent';
+      this._deliver('chat', () => this.onPmFail?.({ to, why }));
     } else if (m.t === 'muted') {
       // MOD1: THE RELAY SAYS I AM MUTED (or no longer). On the chat line's
       // own inbound bucket, for CHAT-G's reason: it becomes a line in the

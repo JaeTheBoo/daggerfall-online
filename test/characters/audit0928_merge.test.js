@@ -9,6 +9,7 @@
 // Mounted, not matched: HEAD's own statements sliced out of dungeonContext.js, world.js and worldModes.js
 // (test/net/restsync.test.js's harness) over the real createOceanHolesAbyss, entered through its pit as
 // test/scenes/oh_abyss.test.js enters it; the art, the careers, the motor and the renderer are the only stubs.
+import { KILL_DOORS } from '../killDoors.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,6 +28,7 @@ import { withPlayerLights, CANDLE } from '../../src/scenes/magicCandle.js';
 import { peerTorchLight, torchPoseByte } from '../../src/systems/playerTorch.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { applyChampion } from '../../src/systems/champions.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';   // LOOT7: the layout's marks stand its champion (a free name there, the module's own import)
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';   // REST3: the spawn's ward (a free name there, the module's own import)
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';   // FIELD BUGS 2026-10-04d CRATE-FREE: the build's stand (a free name there, the module's own import)
@@ -87,7 +89,7 @@ function sliced(path) {
 }
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : k === 'standInDungeon' ? standInDungeon : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
@@ -126,6 +128,7 @@ function context({ authority, self }) {
     summonedWord, markSummoned,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
     console: { error: () => {}, warn: () => {}, info: () => {} },
+    restandAurumCache: () => null,   // the abyss's rename stands the coffer again; this mount stands none
     ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
     foes: [], _layoutFoes: 0, _layoutStood: true, _spawnUid: 0, _ctxDead: false, _authority: authority,
     _sharedSeq: 0, _sharedById: new Map(), _sharedPending: new Map(), _foesSeq: 0, _locationKey: 'dungeon:7',
@@ -148,7 +151,7 @@ function context({ authority, self }) {
     enemyControllerHeight: () => 1.8, waterSurfaceYAt: () => null, isActionDoor: () => false, hasBowAttack: () => false,
     getPref: () => false, enhancedNav: {}, liveStat: () => 50, spawnEnemyLoot: () => {}, asCandidate: (r) => r,
     assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, renownFoeCarry: () => {}, renownFoeRevived: () => {},
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, addCorpseFood: () => {}, stampWonWeapons: () => {}, spawnCorpse: (f) => { f.corpse = true; },
+    ...KILL_DOORS, addCorpseFood: () => {}, stampWonWeapons: () => {}, spawnCorpse: (f) => { f.corpse = true; },
     playerEntity: {}, _wallNow: () => 1000, _sharedFoe: () => false, fightN: () => 1,
     placeFoeEnv: (o) => o, entityOccupancy: () => () => false, fieldOfView: () => 1.2, placeFoeFreely: () => ({ x: 6, y: 0, z: 6 }),
     inFireWard, dungeonFires: [],   // REST3: the spawn's ward (a free name there, the law's own import), no fire placed here

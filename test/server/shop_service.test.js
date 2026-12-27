@@ -18,7 +18,7 @@ import { aurumDealOf } from '../../src/net/aurumLaw.js';
 import { legacyOrder, legacyTicket } from './legacyOrders.mjs';   // an item's order made before the switch; a pack's old ticket
 import { titlesHeld, aurasHeld, glyphsOf, equipRefusal, auraRefusal } from '../../server-account/src/titles.js';
 import { ROUTES } from '../../server-account/src/service.js';
-import { SHOP_PRICE_CAP, SHOP_AURUM_CAP, SHOP_AURUM_PER_DOLLAR, SHOP_WARES, shopWareById, shopHeldOf, shopKeysOf, shopOnSaleOf, shopCardOf as clientCard, shopPriceText, SHOP_BITS_ALL, shopVocabularyOk, shopOwns } from '../../src/net/shopLaw.js';
+import { SHOP_PRICE_CAP, SHOP_AURUM_CAP, SHOP_AURUM_PER_DOLLAR, SHOP_WARES, shopWareById, shopHeldOf, shopKeysOf, shopOnSaleOf, shopCardOf as clientCard, shopPriceText, SHOP_BITS_ALL, shopVocabularyOk, shopOwns, shopConsumable } from '../../src/net/shopLaw.js';
 import { postHead } from '../../src/net/postLaw.js';
 import { POST_BODY_MAX, POST_SUBJECT_MAX, POST_BATCH_RE } from '../../src/net/postLaw.js';
 
@@ -77,6 +77,8 @@ test('SHOP: the wares at the owner\'s and the sheet\'s prices, the owner\'s nine
     ['icon:sanguinerose', 200, 0, 'icons', false, 'standard', true], ['icon:whitegold', 200, 0, 'icons', false, 'standard', true],
     ['aurum:500', 499, 0, 'aurum', false, 'standard', true], ['aurum:1100', 999, 0, 'aurum', false, 'standard', true],
     ['aurum:2400', 1999, 0, 'aurum', false, 'premium', true], ['aurum:3900', 2999, 0, 'aurum', false, 'exclusive', true],
+    // the respec scrolls (the owner): 1,000 and 1,500 Aurum, bought again for each use
+    ['scroll:profession', 1000, 0, 'scrolls', false, null, true], ['scroll:mastery', 1500, 0, 'scrolls', false, null, true],
   ]);
   assert.deepEqual(SHOP_WARES.filter((w) => w.cash).map((w) => w.id), SHOP_WARES.filter((w) => w.kind === 'aurum').map((w) => w.id), 'AURUM-ONLY: money buys the packs alone');
   assert.ok(SHOP_WARES.every((w) => (w.cash ? w.price === 0 && w.cents > 0 : w.cents === 0 && w.price > 0)), 'a ware has one price, in its one currency');
@@ -386,7 +388,7 @@ test('SHOP: the account card is answered for every row, even one the service rea
   assert.equal(derived, 0, 'no ticket, no key');
   const everything = { id: 'p', handle: 'Old', shop_wares: SHOP_BITS_ALL, shop_held: ITEMS.filter((w) => !w.bit).map((w) => w.id).join(' ') };
   const all = await shopCardOf(everything, ON, { subtle: counted, rand: (b) => globalThis.crypto.getRandomValues(b), nowS, origin: 'https://a.invalid' });
-  assert.ok(all.wares.length === ITEMS.length && all.wares.every((w) => w.held === true), 'every item held');
+  assert.ok(all.wares.length === ITEMS.length && all.wares.every((w) => w.held === !shopConsumable(shopWareById(w.id))), 'every item held but a scroll, bought again each time');
   assert.equal(derived, 0);
 });
 

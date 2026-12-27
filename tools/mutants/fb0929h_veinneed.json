@@ -82,8 +82,8 @@
   {
     "name": "VEIN-NEED-herb-marks-no-rank",
     "file": "src/scenes/herbHost.js",
-    "old": "    return {\n      kind,\n      verb: `Pick ${name}`,\n      rest: `needs Herbalism ${TIER_RANKS[patch.tier - 1]}`,\n      ready: false,\n      both,\n      needsRank: TIER_RANKS[patch.tier - 1],\n    };",
-    "new": "    return { kind, verb: `Pick ${name}`, rest: `needs Herbalism ${TIER_RANKS[patch.tier - 1]}`, ready: false, both };",
+    "old": "    return { harvest: 'herbs', verb, rest: `needs Herbalism ${needsRank}`, ready: false, needsRank };",
+    "new": "    return { harvest: 'herbs', verb, rest: `needs Herbalism ${needsRank}`, ready: false };",
     "tests": [
       "test/scenes/fb0929h_veinneed.test.js"
     ],

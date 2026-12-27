@@ -12,6 +12,8 @@ import { createStock } from './stock.js';
 import { memoryFromEnv } from './roomMemory.js';
 import { BOSS_PATH, BOSS_BODY_MAX, readBossAsk } from '../../src/net/bossBlowLaw.js';
 import { count } from './measure.js';
+import { dayRollReadsFromEnv } from './dayRollReads.js';
+import { judgedWithDayRoll } from './vaultDayRoll.js';
 
 /** The one address the judge listens on: its key is all that stands before it. */
 export const JUDGE_HOST = '127.0.0.1';
@@ -87,9 +89,10 @@ function bossAsked(req, res, onBoss) {
  * Starts the judge on 127.0.0.1:`port` (0 picks a free one) with `workers` threads reading the game's files at
  * `arena2`, resolving once it listens. `bodyMax` bounds a body; `queueMax`, `runMs`, `staleMs` and `worker` go to the
  * pool (actPool.js). Each act refused or failed is one `log` line: its kind, its id and why, never the save. With
- * `stockDir` the places' stock is kept on disk there (stockKeep.js).
+ * `stockDir` the places' stock is kept on disk there (stockKeep.js). `dayRolls` reads a rerolled dungeon's day's roll
+ * for a delve vault laid in it (vaultDayRoll.js); with none such a vault waits.
  */
-export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, stockDir = null, onJourney = null, onGift = null, onBoss = null, ...pooled }) {
+export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, stockDir = null, onJourney = null, onGift = null, onBoss = null, dayRolls = null, ...pooled }) {
   if (typeof key !== 'string' || !KEY_SHAPE.test(key)) throw new Error('GS_JUDGE_KEY must be at least 32 characters, none of them a space');
   const keyOk = keyCheck(key);
   const pool = createActPool({ count: workers, arena2, log, ...pooled });
@@ -130,7 +133,7 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
     }
     return readBody(req, bodyMax)
       .then(async (bytes) => {
-        const a = bytes ? await pool.run(bytes) : SIZE;
+        const a = bytes ? await judgedWithDayRoll(bytes, { run: pool.run, dayRolls }) : SIZE;
         said(a);
         // a journey let go is time on its character's clock, which the rooms' count of it goes on through (vitalsCarry.js)
         if (a.body?.ok && a.trip && typeof a.id === 'string' && onJourney) onJourney(a.id, a.trip);
@@ -185,7 +188,8 @@ export function judgeWorkersFromEnv(raw) {
 /**
  * The judge the environment asks for, started, or null when GS_JUDGE_KEY is unset: on GS_JUDGE_PORT, with
  * GS_JUDGE_WORKERS threads reading the game's files at ARENA2_PATH. A key, port or count that is wrong stops the start.
- * With the account service's `url`, its threads hold the chapter sheet read from there (chapterPull.js).
+ * With the account service's `url`, its threads hold the chapter sheet read from there (chapterPull.js), and a delve
+ * vault in a rerolled dungeon is rolled on the day's roll read from there too (vaultDayRoll.js).
  * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, url?: string | null }} [options]
  */
 export async function judgeFromEnv(env, { log = console.log, url = null, onJourney = null, onGift = null, onBoss = null } = {}) {
@@ -193,7 +197,8 @@ export async function judgeFromEnv(env, { log = console.log, url = null, onJourn
   if (key === '') return null;
   // under GS_MEMORY=on the stock is kept under GS_FEED_DIR beside the rooms (roomMemory.js)
   const stockDir = memoryFromEnv(env.GS_MEMORY) === 'on' && env.GS_FEED_DIR ? `${env.GS_FEED_DIR}/stock` : null;
-  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir, onJourney, onGift, onBoss });
+  const dayRolls = url ? await dayRollReadsFromEnv(env, { url, log }) : null;
+  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir, onJourney, onGift, onBoss, dayRolls });
   const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;
   if (!chapters) return judge;
   return {

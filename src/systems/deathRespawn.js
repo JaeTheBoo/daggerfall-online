@@ -300,6 +300,9 @@ export const DEATH_HOLDS = Object.freeze([
   'silenced',
   'continuousDamageFatigue',
   'continuousDamageSpellPoints',
+  // a potion's temporary Drain that killed: a stat it held at 0 would kill again, and a vital's points come back to none
+  'tempDrainAttribute',
+  'tempDrainPool',
 ]);
 
 export function endDeathHolds(entity) {

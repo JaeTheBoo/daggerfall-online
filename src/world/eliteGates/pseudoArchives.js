@@ -243,6 +243,20 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "Skyrim's plant flats - ferns, flowers, juniper, snowberry and the rest under src/assets/skyrim/flora/ (SKYRIM-FLORA)",
   ),
   N(
+    38371,
+    'world/scrollArt.js',
+    'SCROLL_ARCHIVE',
+    'port',
+    "the Profession and Mastery Scrolls - Daggerfall's parchment repainted green and red at run time",
+  ),
+  N(
+    38381,
+    'world/card/homeCardTable.js',
+    'HOME_CARD_TABLE_ARCHIVE',
+    'port',
+    "the home card table's wood and felt, painted as the tavern table's are",
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

@@ -77,7 +77,7 @@ test('U20b: the difficulty table is DFU\'s 53 entries', () => {
 test('U20b: eight primaries ignore their secondary when pricing', () => {
   // GetAdvDisAdjustment (:479-497) - the switch returns
   // difficultyDict[primary] for these and [primary+secondary] for all
-  // the rest. Immunity costs 10 whatever it is immunity TO.
+  // the rest. Immunity costs 10 whatever it is immunity TO, but for Paralysis (its own price, below).
   for (const s of ['toFire', 'toFrost', 'toDisease', '']) {
     assert.equal(advDisAdjustment('immunity', s), 10, s);
     assert.equal(advDisAdjustment('resistance', s), 5, s);
@@ -94,6 +94,19 @@ test('U20b: eight primaries ignore their secondary when pricing', () => {
   assert.equal(advDisAdjustment('forbiddenMaterial', 'steel'), -10, 'steel is the dearest to forbid');
   assert.equal(advDisAdjustment('forbiddenMaterial', 'iron'), -1, 'iron the cheapest');
   assert.equal(advDisAdjustment('increasedMagery', 'intInSpellPoints3'), 10);
+});
+
+test('Immunity to Paralysis has a price of its own, 14: every other Immunity keeps 10, and the table keeps DFU\'s', () => {
+  const immunities = secondaryListFor('immunity');
+  assert.ok(immunities.includes('toParalysis') && immunities.length > 1, 'the windows still offer it');
+  for (const secondary of immunities) {
+    assert.equal(advDisAdjustment('immunity', secondary), secondary === 'toParalysis' ? 14 : 10, secondary);
+  }
+  assert.equal(DIFFICULTY.immunity, 10);
+  // the other tolerances to Paralysis stay at their primary's price
+  assert.equal(advDisAdjustment('resistance', 'toParalysis'), 5);
+  assert.equal(advDisAdjustment('lowTolerance', 'toParalysis'), -5);
+  assert.equal(advDisAdjustment('criticalWeakness', 'toParalysis'), -14);
 });
 
 test('U20b: the window\'s total is the sum of its picks', () => {
@@ -466,5 +479,5 @@ test('U20b: a finished class carries its picks all the way out of the builder', 
   f.customExit();
   assert.equal(f.customCareer.immunityFlags, 1, 'Paralysis, through the whole flow');
   assert.equal((f.customCareer.weaponArmorShieldsBitfield >>> 6) & 0x07, 4, 'and Plate forbidden');
-  assert.equal(f.customDifficulty(), 10 - 5, 'immunity 10, forbidden plate -5');
+  assert.equal(f.customDifficulty(), 14 - 5, 'Immunity to Paralysis 14, forbidden plate -5');
 });

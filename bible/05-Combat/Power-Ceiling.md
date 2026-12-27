@@ -11,6 +11,9 @@ wearing.
   `src/systems/loot/lootRarity.js`). The tops by kind: damage 40, armour 20, attribute 15, resistance 50, skill 30,
   carrying capacity 50, elemental 10, leech 10, thorns 10, focus 10, slayer 30, standing 8, warmth 10, weatherproof 50,
   casting speed 15, potency 15, wellspring 10, technique 50; a weapon's sigil 12.
+- **What a point pays.** The tops above are points, and points are what a piece keeps. Thorns, wellspring, slayer and
+  resistance past the saving throw pay by a table (`src/systems/loot/lineWorth.js`, `Balance-Arc.md`). A higher worth
+  is a stronger number, so it needs the owner's approval as a band does.
 - **The ladder** has seven rungs: Common, Magic, Rare, Legendary, Aetheric, Artifact, Gilded. Three are rolled bands
   (Magic, Rare, Legendary); nothing has a band above Legendary.
 - **Power numbers.** Every number a Legendary, Gilded or set power, a path or a Firmament channel carries has a role
@@ -27,7 +30,7 @@ wearing.
 - **Several damage effects in one spell** add less than their sum: the strongest lands in full and each other one
   at half (`src/systems/spell/damageEffectShares.js`, Balance-Arc.md).
 - **Outside the products**, each held by its own record: flat numbers, pools of points, blows turned aside whole,
-  caps by health, death saves and second blows.
+  heals after a hit, death saves and second blows.
 - **Going sideways costs less** (SET-CATCHUP). A set piece below the highest stage that set has reached for this
   character drinks `CATCH_UP_MULT` (3) times the Renown XP until it reaches that stage
   (`src/systems/sigil/setReach.js`); the set's card says so.
@@ -47,6 +50,25 @@ wearing.
   or rung moves.
 - The Realm Defender's Meridia's Preservation: +20% maximum health (maxHealth 20, a new role; the owner approved it).
   Its other numbers, and Retribution's Call's +8 fire a hit, sit at or under today's tops. No line, band or rung moves.
+- Titanheart's Titan's Mending, in place of Unyielding's cap of 25% of maximum health a hit: an enemy hit of 30% of
+  maximum health or more heals 30% over two magic rounds, then recovers 30 s (hitTrigger 30, a new role; the owner
+  approved these numbers). Its heal, rounds and recovery sit at or under today's tops. The cap's role, hitCap, leaves
+  the measure. No line, band or rung moves.
+- Attributes past 100 (`04-Characters/Attributes.md`; the owner approved it): gear, Fortify Attribute and potions carry
+  an attribute past 100, where each point counts a little less on the attribute's own curve. A bonus to Endurance adds
+  health. Willpower restores magicka each round, with no cap on regeneration. No line, band or rung moves.
+- Fortify Attribute's price and limit (`04-Characters/Attributes.md`; the owner approved them): 6 gold a point past 100
+  in place of the square, and at most 30 points a level in place of 100. A high-end caster can cast a far larger one than
+  the square let them. A critical roll reads a spell's Luck only up to 100. No line, band or rung moves.
+- Softer curves for Strength and Endurance (`04-Characters/Attributes.md`; the owner approved them): the first point past
+  100 is worth 0.8 of a point, in place of 0.5. A stat line pays more on both. No line, band or rung moves.
+- Armour points cut damage: points / (points + 100) off a blow on their part, in place of their points off the chance
+  to be hit (`Balance-Arc.md`; the owner approved it). The most one line gives, 20 points, takes a sixth. No line, band
+  or rung moves.
+- What a thorns, a slayer and a resistance line pay (`Balance-Arc.md`; the owner approved it): thorns 10 to 50% of a
+  foe's hit, a slayer line double against the undead, Daedra and animals, and resistance past 45 up to 20% off what
+  lands. No line's points, band or rung moves. The loot's top on a blow stays +240%, so a kit whose doubled slayer line
+  would pass it is cut there.
 
 ## Code and tests
 

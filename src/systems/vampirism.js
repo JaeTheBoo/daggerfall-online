@@ -54,7 +54,7 @@ import { spellRecordOfIndex } from './loot/loot.js';
 import { SKILLS } from './skills.js';
 import { WEAPON_MATERIALS } from '../characters/weapons.js';
 import { VAMPIRE_SPELL_TAG, endOldLifeEffects, liveLycanthropy } from './lycanthropy.js';
-import { RACES, RACE_TEMPLATES, raceById } from './races.js';        // V5: the BIRTH race id keys the VAMP00I0 head; DISC10-D V5: and the birth template the compound race clones
+import { RACES, RACE_TEMPLATES, raceById, classicRaceId } from './races.js';        // V5: the BIRTH race id keys the VAMP00I0 head; DISC10-D V5: and the birth template the compound race clones
 import { raceDisplayName } from './talk/talkSession.js';   // L10N3d: the birth race's shown name
 import { EFFECT_BITS, SPECIAL_ABILITY_BITS } from './specialAdvantages.js';   // DISC10-D V5: DFCareer.EffectFlags / SpecialAbilityFlags, for CreateCompoundRace
 import { SOUND } from './soundClips.js';   // V5: the gendered attack voices
@@ -71,7 +71,7 @@ export const VAMPIRISM_CURSE_KEY = 'Vampirism-Curse';
 /** ApplyVampireAdvantages (:274-297) moves SEVEN stats - every stat but Intelligence, which only the Anthotis add - and
  *  gives +30 on six skills (no Swimming: the dead do not float better).
  *  The stats move by a share of each, a departure from DFU's flat 20. Under the 100 cap a flat 20 gave a strong
- *  character little by night, while the day took all 20. The night's gain lifts the cap by as much (statMaxMods). */
+ *  character little by night, while the day took all 20. The night's gain carries a stat past 100 on its curve. */
 export const VAMPIRE_STAT_SHARE = 0.25;
 /** What the curse moves `stat` by: its share of the character's own stat, never of a spell's, an item's or a drain's,
  *  so the amount holds still and the server can check it against the save. Mentor mode's overlay is the stat then. */
@@ -234,7 +234,7 @@ export function consumeVampirismPending(entity, { now = 0 } = {}) {
  * it), and the advantages re-applied - the Anthotis alone add
  * Intelligence (:295-296). The stats move by vampireStatAmount, down in
  * the sun and up out of it, never under a raised hood (vampireStatSign).
- * By night the cap rises with them. The day and night are the sky's
+ * The day and night are the sky's
  * (`skyMinutes`); the thirst reads the character's own clock (`nowMinutes`).
  */
 export function vampirismMagicRound(entity, { nowMinutes = 0, skyMinutes = nowMinutes } = {}) {
@@ -243,11 +243,9 @@ export function vampirismMagicRound(entity, { nowMinutes = 0, skyMinutes = nowMi
   const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));
   const stats = entry.clan === VAMPIRE_CLANS.Anthotis ? [...VAMPIRE_STATS, 'intelligence'] : VAMPIRE_STATS;
   entry.statMods = {};
-  entry.statMaxMods = {};
   for (const stat of stats) {
     const amount = vampireStatAmount(entity, stat);
     entry.statMods[stat] = sign * amount || 0;
-    if (sign > 0) entry.statMaxMods[stat] = amount;
   }
   entry.skillMods = {};
   for (const skill of VAMPIRE_SKILLS) entry.skillMods[skill] = VAMPIRE_SKILL_MOD;
@@ -291,15 +289,17 @@ export function racialRestBlock(entity, nowMinutes = 0) {
  *  WERE00I0 (boar); a vampire ALWAYS wears the clanless VAMP00I0.CIF
  *  face - "one per birth race and gender", females records 0-7,
  *  males 8-15, keyed by BirthRaceTemplate.ID - 1 (VampirismEffect
- *  :149-169). Answers { file, record } or null. */
+ *  :149-169), in its race's vampireHeads. Answers { file, record } or null. */
 export function racialOverrideHeadArt(entity) {
   const lyc = liveLycanthropy(entity);
   if (lyc?.isTransformed) {
     return { file: lyc.infectionType === LYCANTHROPY_TYPES.Wereboar ? 'WERE00I0.IMG' : 'WERE01I0.IMG', record: 0 };
   }
   if (liveVampirism(entity)) {
-    const raceId = RACES[entity?.race] ?? 1;   // entity.race stays the BIRTH race; the curse only overrides the NAME
-    return { file: 'VAMP00I0.CIF', record: (entity?.gender === 'female' ? 0 : 8) + raceId - 1 };
+    const birthRaceId = RACES[entity?.race] ?? RACES.Breton;   // entity.race stays the BIRTH race; the curse only overrides the NAME
+    const raceId = classicRaceId(birthRaceId);
+    const file = raceById(birthRaceId)?.vampireHeads ?? 'VAMP00I0.CIF';
+    return { file, record: (entity?.gender === 'female' ? 0 : 8) + raceId - 1 };
   }
   return null;
 }

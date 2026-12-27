@@ -29,6 +29,7 @@ import { HEIGHTMAP_DIMENSION, generateSamples } from '../../../src/world/terrain
 import { generateTileData } from '../../../src/world/terrain/terrainTiles.js';
 import { StaticBatchBuilder } from '../../../src/render/staticBatch.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2: the world host whole
+import { grassGroundText } from '../../grassGroundText.mjs';   // the grass's ground: the host, its near ring and the ground law
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const V = join(ROOT, 'vendor/world-of-daggerfall');
@@ -406,7 +407,7 @@ test('WOD2: the streaming host wires the loader where DFU does - decision before
   // Lit at every hour: the day branch takes them too.
   assert.match(w, /const wodSel = wodLit \|\| csaLit\.length \? _wodSelect\(0, _csaFill\(wodLit \? _wodFill\(0\) : 0, csaLit\)\) : null;/, 'the day branch');   // AUDIT PRE-MERGE 0928 R2: the boats' lanterns join the one selection after the mod's lights
   assert.match(w, /const wodSel = wodLit \|\| csaLit\.length \? _wodSelect\(n, _csaFill\(wodLit \? _wodFill\(n\) : n, csaLit\)\) : null;/, 'the night branch, after the lanterns');
-  assert.match(w, /if \(p\.wodSite && tx >= p\.wodSite\.xMin && tx < p\.wodSite\.xMax && tz >= p\.wodSite\.yMin && tz < p\.wodSite\.yMax\) return null;/, 'grass keeps off the site');
+  assert.match(grassGroundText(), /if \(p\.wodSite && tx >= p\.wodSite\.xMin && tx < p\.wodSite\.xMax && tz >= p\.wodSite\.yMin && tz < p\.wodSite\.yMax\) return null;/, 'grass keeps off the site');
   assert.match(w, /\n    if \(host\.labGrassField\) \{   \/\/ WOD2: a levelled camp moved the ground the same way; AUDIT BRANCH \(WoD\) m2[^\n]*\n      const t = host\.state\.pixelTranslation\(px, py\);/, 'and re-reads the ground a site moved - or a rebuild moved back (AUDIT BRANCH (WoD) m2) - as every publish does since PERF-EXT21');
 });
 

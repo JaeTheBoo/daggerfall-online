@@ -26,7 +26,19 @@ import { etherPlacePixelOfId } from '../world/etherPlaces.js';
 import { ARENA_LOAD_WAIT_MS } from '../world/arenaLocations.js';
 import { nearestSafePlace } from '../systems/deathRespawn.js';
 import { REPOSITION } from '../systems/ship.js';
-import { START_READY_MS, START_READY_TRIES, STARTS_TEXT } from './startsHost.js';
+import { t } from '../systems/textManager.js';
+
+/** A start past the Bay waits on the boot's world this often, this many times (a birth online's own wait, realmBirth). */
+const START_READY_MS = 250;
+const START_READY_TRIES = 240;
+
+/** What the boot says to a player whose start past the Bay found no place to stand. */
+export const STARTS_TEXT = Object.freeze({
+  /** A start past the Bay that found no way to its place. */
+  get noSite() {
+    return t('start.noSite', 'No way to that province could be found. Your story begins in the Iliac Bay.');
+  },
+});
 
 /** The boot's own start when the address names none it can stand (world.js regionName/locationName's defaults). */
 export const BAY_DEFAULT_START = Object.freeze({ region: 'Daggerfall', loc: 'Daggerfall' });

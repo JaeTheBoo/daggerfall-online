@@ -85,6 +85,23 @@ export function breaches(stage, { but = [], allow = [] } = {}) {
     .map((v) => `[${seconds(v.at)} s] ${v.kind}${v.bot ? ` (${v.bot})` : ''}: ${v.detail}`);
 }
 
+/**
+ * The lines a bot's blows refused for `reason` leave, for `honest`'s allow: its leave line's count, every refusal
+ * that reason's, and its log line. A scenario names the refusal it expects, so a blow refused for another reason
+ * stays a breach. A reason is plain words (game-server/src/refusalTally.js), which a pattern reads as written.
+ * @param {string} reason one of BLOW_REFUSALS
+ * @param {number} [count] how many, where the scenario knows; any number when left out
+ * @returns {RegExp[]}
+ */
+export function refusedBlowsFor(reason, count) {
+  const counted = count == null ? '(\\d+)' : String(count);
+  const sameCount = count == null ? '\\1' : String(count);
+  return [
+    new RegExp(`^${counted} refused \\(${sameCount} for ${reason}\\) \\(in `),
+    new RegExp(`^blows: .+ in \\S+ refused a blow for ${reason}[ ,]`),
+  ];
+}
+
 /** The body is placed beside a foe as a Recall would place it: `metres` off, on a floor, the foe in sight. */
 export function recallTo(stage, bot, key, metres) {
   const spot = stage.spotBy(bot, key, metres);

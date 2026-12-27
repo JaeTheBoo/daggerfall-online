@@ -15,6 +15,7 @@
 //     npx vite --port 5199 &
 //     node tools/featuresProbe.mjs
 import { chromium } from 'playwright';
+import { pressFootPage } from './lib/footPages.mjs';
 import { FEATURES } from '../src/systems/features.js';
 
 const BASE = process.env.PROBE_BASE ?? 'http://127.0.0.1:5199';
@@ -36,7 +37,7 @@ check(
   "ORG2: no Features door - its rows are Settings' tabs",
   (await page.locator('.px-menu .door-features').count()) === 0,
 );
-await page.locator(':is(.px-menu, .px-foot) .door-settings').click();
+await pressFootPage(page, 'door-settings');
 await page.waitForSelector('#enhanced-menu .subbtn', { timeout: 10000 });
 
 const tabNames = await page.$$eval('#enhanced-menu .subbtn', (bs) => bs.map((b) => b.firstChild.textContent.trim()));

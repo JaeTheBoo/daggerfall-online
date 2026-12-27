@@ -45,7 +45,7 @@ import { sanitizeName, readBadge, readGuildTag } from './wire.js'; // GUILD1c: a
 /** How many rows the panel will hold. The relay's own ROSTER_MAX
  *  bounds what a room reports; this is the drawing's own ceiling, so
  *  a room that somehow reported more cannot make the panel unbounded.
- *  Above it the list is cut and the count still tells the truth. */
+ *  Above it the list is cut, and the panel says more are online. */
 export const ROSTER_ROWS_MAX = 200;
 
 /**
@@ -191,10 +191,8 @@ export function rosterRows(session) {
   // one name a player looks at most is the one name with no title on
   // it (ACC1d-MARK's shape, again - a signal true for everybody but
   // you reads as a fault in your own account).
-  // HIDDEN-UNCOUNTED (2026-10-24, Mac: "Invisible players dont count towards the online count"): EXCEPT WHILE I AM HIDDEN.
-  // The relay leaves a hidden staff socket out of every roster and count (server/src/staffHidden.js, NAMED BY NOBODY), so
-  // every other screen's "Online - N" leaves me out; my own still listed my row and counted it, so a hidden staff member
-  // read a count one higher than everyone else's - themselves, the one player nobody can see.
+  // EXCEPT WHILE I AM HIDDEN: the relay leaves a hidden staff socket out of every roster and count
+  // (server/src/staffHidden.js), so my own list leaves my row out too, and counts the room as everyone else's does.
   if (session?.hidden !== true) push(session?.id ?? null, session?.name ?? '', true, session);
   for (const p of session?.peers?.values?.() ?? []) push(p?.id ?? null, p?.name ?? '', false, p);
   for (const p of session?.hubOnline?.values?.() ?? []) push(p?.id ?? null, p?.name ?? '', false, p); // SCALE5c: and everyone on the hub's other shards, while it is small (a peer of my own shard is listed once, live)
@@ -260,12 +258,6 @@ function withHubFound(base, session) {
   _hubOut = more.length ? Object.freeze(base.concat(more).sort(byNameThenTag)) : base;
   return _hubOut;
 }
-
-/** The heading the panel shows: "Online - 3". A roster of one is
- *  still a number, because "Online" alone reads like a label for a
- *  list that failed to load. CHAT-CHAN: the word is the list's own
- *  (`label` - "Party - 2", "Nearby - 1", "Wayrest - 7"). */
-export const rosterTitle = (total, label = 'Online') => `${label} — ${total}`;
 
 /**
  * CHAT-CHAN: THE PARTY TAB'S LIST - the party is not a room, so its roster is composed: my own row (the hub link's,

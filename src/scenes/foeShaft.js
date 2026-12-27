@@ -13,6 +13,7 @@ import { flashPlayerDamage } from '../ui/damageFlash.js';
 import { audio } from '../systems/audio.js';
 import { aimedBlowInfo, enemyMissSound, playerPainVoice, playPlayerVoice } from './hostCombat.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { limitedBlow } from '../combat/foeBlowLimit.js';
 import { missileHitsCapsule, missileHitsFoe, PLAYER_BODY_RADIUS } from '../systems/spellcast.js';
 import { servedRoll } from './gsFoesHost.js';
 
@@ -57,7 +58,8 @@ export function foeShaftOnPlayer(shaft, foeDeps, { _weighHit, hurtPlayer, say, m
     onInflictPoison: (_attacker, _target, poison) => inflictPoison(playerEntity, poison, false, { currentMinute: Math.floor(minutes.value) }),
     say,
   }) : 0;
-  const dmg = served ? rolled : _weighHit(shooter, rolled);   // weighed once, so the flash and the cry read what I took
+  // weighed once, so the flash and the cry read what I took, and held to the most one hit of a dungeon's foe takes
+  const dmg = limitedBlow(shooter?.entity, playerEntity, served ? rolled : _weighHit(shooter, rolled));
   hurtPlayer(dmg);
   // The bow is the weapon, so its hit sound is the weapon's, at the player's own volume.
   if (dmg > 0) {

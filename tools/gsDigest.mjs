@@ -43,7 +43,7 @@ export function characterLines(t) {
   out.push(`${t.name}${where}: ${t.visits} visits${flagged(t) ? '' : ', nothing refused, flagged or past the count'}`);
   const r = t.refusals;
   const refused = [
-    r.blows ? `${r.blows} blows` : '',
+    r.blows ? `${r.blows} blows${listed(r.blowReasons) ? ` (${listed(r.blowReasons)})` : ''}` : '',
     listed(r.allies) ? `companion blows (${listed(r.allies)})` : '',
     listed(r.shots) ? `shots (${listed(r.shots)})` : '',
     r.casts ? `${r.casts} casts` : '',

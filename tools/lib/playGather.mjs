@@ -31,7 +31,8 @@ const ownMaterial = (node) => node.material;
 
 /**
  * Each kind of node a gatherer works on the land: its key's kind, the harvest it asks, its track, its law's list and
- * the material it yields. A patch stands an herb's template, which the region's plant group names (`p1:19`).
+ * the material it yields. A patch stands an herb's template: a Daggerfall plant is named by the region's plant group
+ * (`p1:19`), a herb of the land's own by its template (`herb:742`).
  */
 const LAND_KINDS = Object.freeze([
   Object.freeze({ kind: 'vein', harvest: 'ore', profession: 'mining', list: veins, materialOf: ownMaterial }),

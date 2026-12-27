@@ -9,7 +9,7 @@ import {
   KT_WORDS, KT_REFUSE_WORDS, ketchRefusal, ketchStageName, ketchPhaseName, ketchBlowName, ketchKindName, ketchWhen, ketchWhenLine,
   ketchSkyPhase,
 } from '../../../src/systems/ketch/ketchWords.js';
-import { KT_STAGES, KT_STAGE, KT_TEXT, ketchVoyageOf } from '../../../src/net/ketch/ketchLaw.js';
+import { KT_STAGES, KT_STAGE, KT_TEXT, ketchVoyageOf, setKetchWestStations } from '../../../src/net/ketch/ketchLaw.js';
 import { KW_BLOWS, KW_PHASE_AT } from '../../../src/net/ketch/ketchWarden.js';
 import { KT_KINDS } from '../../../src/net/ketch/ketchConstructs.js';
 import { setLocale, patchLocaleTable, clearLocaleTables } from '../../../src/systems/textManager.js';
@@ -30,7 +30,14 @@ test('KETCH THE MAP CARD\'S LINE: sighted in, arrives in, over Daggerfall with w
   assert.equal(ketchWhenLine(v.departAt - 5 * 60 * 1000 + 1), 'over Daggerfall, 5m left');
   assert.equal(ketchWhenLine(v.departAt + 60 * 1000), 'weighing anchor, 44m');   // PIN MOVED (AUDIT KETCH II L5-1): 19m of twenty before
   assert.equal(ketchWhen({ ...v, phase: 'docked' }, v.departAt - 61 * 1000), '2m', 'a minute begun counts');
-  assert.deepEqual(['sighted', 'docked', 'departing'].map(ketchSkyPhase), ['Sighted in the east', 'Keeping station over the fields', 'Weighing anchor']);
+  assert.deepEqual(['sighted', 'docked', 'departing'].map((p) => ketchSkyPhase(p)), ['Sighted in the east', 'Keeping station over the fields', 'Weighing anchor']);
+  assert.deepEqual([6, 7, 8].map((th) => ketchSkyPhase('sighted', th)), ['Sighted in the east', 'Sighted in the east', 'Sighted in the east'], 'every station east on the lore land');
+  setKetchWestStations([7]);
+  try {
+    assert.deepEqual([6, 7, 8].map((th) => ketchSkyPhase('sighted', th)), ['Sighted in the east', 'Sighted in the west', 'Sighted in the east'], 'a station kept west: her side\'s');
+  } finally {
+    setKetchWestStations();
+  }
 });
 
 test('KETCH THE DOOR\'S REFUSALS: each the relay says read back in the player\'s words, key for key; a word the page does not know passed as it came (mutants: a refusal unread)', () => {

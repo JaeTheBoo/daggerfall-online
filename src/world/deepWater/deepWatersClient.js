@@ -248,6 +248,8 @@ export function openDeepWaters({
               land: trace.land.slice(),
               province: trace.province.slice(),
               relief: trace.relief ? trace.relief.slice() : null,
+              cellsPerUnit: trace.cellsPerUnit,
+              labels: trace.labels ? trace.labels.slice() : null,
             }
           : null;
         try {

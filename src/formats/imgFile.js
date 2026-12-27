@@ -124,6 +124,11 @@ export class ImgFile extends BaseImageFile {
     return 'IMG File';
   }
 
+  /** Where the pixels start in the file, -1 before a load: what a tool that recolours the image in place writes over. */
+  get pixelDataPosition() {
+    return this._imageDataPosition;
+  }
+
   /** XOffset and YOffset from image header as {x,y}. */
   get imageOffset() {
     return { x: this._header.xOffset, y: this._header.yOffset };

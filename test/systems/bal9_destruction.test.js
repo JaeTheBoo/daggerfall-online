@@ -167,7 +167,7 @@ test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus
   assert.deepEqual(LR.AFFIX_RANGES.wellspring, { magic: [2, 4], rare: [4, 7], legendary: [7, 10] });
   assert.equal(LR.AFFIX_WORTH.potency, 60); assert.equal(LR.AFFIX_WORTH.wellspring, 60);
   assert.equal(LR.affixLabel({ id: 'potency', value: 8 }), '+8% spell damage');
-  assert.equal(LR.affixLabel({ id: 'wellspring', value: 5 }), '5% magicka on a kill');
+  assert.equal(LR.affixLabel({ id: 'wellspring', value: 5 }), '2.5% magicka on a kill', 'half a per cent a point');
   assert.deepEqual(['magic', 'rare', 'legendary'].map((t) => LR.affixWord({ id: 'potency', value: 3 }, t)), ["Evoker's", "Battlemage's", "Warlock's"]);
   assert.deepEqual(['magic', 'rare', 'legendary'].map((t) => LR.affixWord({ id: 'wellspring', value: 3 }, t)), ['of the Spring', 'of the Wellspring', 'of the Font']);
   assert.equal(LR.validAffix({ id: 'potency', value: 16 }), false);
@@ -220,19 +220,18 @@ test('BAL9c POTENCY: what I wear, summed under 30, the loot\'s all under 50, thr
   assert.equal(lands(BOLT(100), me), 100);
 });
 
-test('BAL9c THE CASTER\'S MAGICKA AND ITS THROW: wellspring on a kill under 10; the Wellspring of Artaeum 1% a round, 2% under half, never offline to a career that cannot regenerate; Magnus\'s Gaze 15 off a foe\'s throw, after its immunity (mutants: wellspring uncapped; the ring\'s low arm; the career ignored; the pierce dropped)', () => {
+test('BAL9c THE CASTER\'S MAGICKA AND ITS THROW: wellspring on a kill, at most 5%; the Wellspring of Artaeum 1% a round, 2% under half, never offline to a career that cannot regenerate; Magnus\'s Gaze 15 off a foe\'s throw, after its immunity (mutants: wellspring uncapped; the ring\'s low arm; the career ignored; the pierce dropped)', () => {
   on();
   const me = plain({ magicka: 0, maxMagicka: 200 });
   setPlayerDoor({ foes: () => [], player: () => me, castOnPlayer: () => {} });
   wear(me, ring([{ id: 'wellspring', value: 7 }], 135));
   LP.lootKill(foe());
-  assert.equal(me.magicka, 14, '7% of 200');
+  assert.equal(me.magicka, 7, '7 points: 3.5% of 200');
   wear(me, ring([{ id: 'wellspring', value: 7 }], 133));
-  assert.equal(LP.WELLSPRING_CAP, 10);
   LP.lootKill(foe());
-  assert.equal(me.magicka, 34, 'never past 10% a kill (20 of 200)');
+  assert.equal(me.magicka, 17, 'never past 5% a kill (10 of 200)');
   LP.lootKill(foe({ team: 'PlayerAlly' }));
-  assert.equal(me.magicka, 34, 'my ally\'s death pays nothing');
+  assert.equal(me.magicka, 17, 'my ally\'s death pays nothing');
   // the Ring of Artaeum, each magic round
   const r = plain({ magicka: 150, maxMagicka: 200 });
   wear(r, legendary('ring-of-artaeum'));

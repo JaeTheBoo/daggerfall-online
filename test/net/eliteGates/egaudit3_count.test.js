@@ -31,6 +31,7 @@ import { EG_VESTIGES, EG_MASTERIES, EG_DR_MAX, EG_FAR_M } from '../../../src/net
 import { EG_ASK_MS } from '../../../src/net/eliteGates/egRun.js';
 import { EG_CLOSING_RING } from '../../../src/world/eliteGates/egLights.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';   // the count takes a plain blow at the least armour could leave
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -325,7 +326,7 @@ test('AUDIT EG III #3 A HEALER\'S PART (section 16.1: "healed others for at leas
   S.toTrial();
   const spec = S.spec(), f = spec.fl[0], [me, healer] = S.subs;
   const t = S.now() + 100;
-  egAim(S.B.F, spec, { o: 0, s: [shDisc(f.x, f.z, 2)], at: t, wu: 1500, p: 0.4, b: 0, el: null, nm: 'Test Blow' }, [], t - 1500, []);
+  egAim(S.B.F, spec, { o: 0, s: [shDisc(f.x, f.z, 2)], at: t, wu: 1500, p: 0.4 / BREACH_BLOW_LEAST, b: 0, el: null, nm: 'Test Blow' }, [], t - 1500, []);
   egCount(S.B, t + 900, [{ sub: me, tr: [[t - 300, f.x, 0, f.z, S.B.h], [t + 100, f.x, 0, f.z, S.B.h]] }, { sub: healer, tr: [[t - 300, f.x + 20, 0, f.z, S.B.h], [t + 100, f.x + 20, 0, f.z, S.B.h]] }], LINE);
   const took = S.B.ctk;
   assert.ok(Math.abs(took - 0.4) < 1e-9, `what the company took (${took})`);

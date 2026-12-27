@@ -97,25 +97,5 @@
     "tests": [
       "test/tooling/flow1_ci.test.js"
     ]
-  },
-  {
-    "name": "FLOW1-intro-blind-to-the-door-sheet",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "      - 'src/ui/uiCalmStyle.js'\n",
-    "new": "",
-    "tests": [
-      "test/tooling/flow1_ci.test.js"
-    ],
-    "why": "a change to the front door's style sheet never runs the probe that measures the door"
-  },
-  {
-    "name": "FLOW1-intro-blind-to-the-door",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "      - 'src/ui/enhanced/enhancedMenu.js'\n",
-    "new": "      - 'src/ui/enhanced/enhancedMenu.css'\n",
-    "tests": [
-      "test/tooling/flow1_ci.test.js"
-    ],
-    "why": "a change to the front door's builder never runs the probe that measures the door"
   }
 ]

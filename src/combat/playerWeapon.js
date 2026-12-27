@@ -33,8 +33,7 @@ import {
   machineCancelBowDraw,
   THUNDERLOCK_NUM_FRAMES,
   CLASSIC_UPDATE_INTERVAL,
-  blowSchedule, // MW-PACE1: the strike just begun, timed - what the Morrowind arm fits its blow into
-  shotSchedule, // MW-SHOT-PACE: and a bow's shot, timed the same way
+  shotSchedule, // a bow's shot just begun, timed for the Morrowind arm
 } from '../characters/weaponStates.js';
 import { GUN_FEEL, GUN_TICK_SECONDS, thunderlockReloadSeconds, PISTOLET_FEEL } from './gun/gunFeel.js'; // FIELD-GUN7: the lab's cadence, from the one home
 import { DIRECTION_TO_STRIKE, ATTACKS_FP, sampleClip } from '../characters/anims.js';
@@ -72,6 +71,7 @@ import {
 } from './twoHands/handsLaw.js'; // TWO-HANDS: which hand strikes, and what the off hand costs; MIXED-PAIR: a blade and a gun
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the wraps are no weapon; both fists wear them
 import { getItemHands } from '../systems/equip.js'; // TWO-HANDS: a hand's item as the law reads it (one-handed or not)
+import { SwingClock, swingSchedule } from './swingClock.js'; // the melee swing's own tick and its leftover time; a blow timed for the Morrowind arm
 import { readSwing } from './swingLaw.js'; // TWO-HANDS: the striking weapon's weight and the Strength, for the off hand's burden
 import { liveStat } from '../systems/statMods.js'; // TWO-HANDS: the off hand's sureness reads the live Agility
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
@@ -360,6 +360,7 @@ export class PlayerWeapon {
     this.strike = null;
     this._lastHand = null;
     this._lastEnd = -Infinity;
+    this._swingClock = new SwingClock(); // the melee tick, and the time a swing leaves the next (combat/swingClock.js)
     this._burdenCarry = 0; // AUDIT 2: the fraction of a tick the off hand's last blow owed its burden, paid on its next (handsLaw.js offHandHold)
     /** PISTOL-PORT: the pistol lab's pair a Pistolet fires on (one pistol or two - `_pistolsFor`), each hand's strike as it
      *  was pulled and its direction - null for every other weapon. */
@@ -818,6 +819,7 @@ export class PlayerWeapon {
     // swing (handsLaw.js DUAL: quickness in frames, never in a tick's time, so it is the same at every frame rate)
     // (a Pistolet never comes here - its pull is the page's, above, its six frames a mechanism's)
     if (s.flurry) this.machine.frame = DUAL.FLURRY_FROM_FRAME;
+    if (!this.machine.ranged) this._swingClock.begin(this.machine, this.liveSpeed, this.animCtx?.() ?? null);
     // TWO-HANDS (AUDIT 2): the off hand's burden, in whole ticks held at its swing's end (handsLaw.js offHandHold) - read
     // off the striking weapon and the Strength as SWING-LAW reads them, on the tick this swing runs at
     if (this.offStrike) {
@@ -1135,14 +1137,13 @@ export class PlayerWeapon {
     const blade = this.mixedPair && !this._gunStriking() ? this.handItem(otherHand(this.gunHand)) : null;
     // FPSWeapon.AnimateWeapon reads WeaponType every tick, and
     // weaponRig.syncWorn swaps this.weapon between the worn item and
-    // null whenever the player sheathes - so the unarmed gate is READ
+    // null whenever the player sheathes - so the type is READ
     // per step, never frozen at construction.
     const t = weaponTypeForItem(blade ?? this.weapon);
-    this.machine.isUnarmed = t === WEAPON_TYPES.Melee || t === WEAPON_TYPES.Werecreature;
     // AUDIT 23 (combat-2): the bow half of the machine (0.0625 tick,
     // 7-frame release, bowSound frame 4, hit frame 5, GetBowCooldownTime)
     // was shipped but nothing ever set isBow - bows swung on the melee
-    // clock. Read per step, exactly like the unarmed gate above.
+    // clock. Read per step, as the type is.
     this.machine.isBow = t === WEAPON_TYPES.Bow;
     // ARROW2: the bow's idle frame is the setting's (FPSWeapon.cs:533-534) - read per step, as DFU reads Settings there
     this.machine.bowIdleDrawn = this.machine.isBow && !getBool('Controls', 'BowDrawback');
@@ -1154,6 +1155,7 @@ export class PlayerWeapon {
     const evs = machineStep(this.machine, dt, this.liveSpeed, this.animCtx?.() ?? null);
     // TWO-HANDS: a strike that ends is the one the next alternates from - its hand, and the machine time it ended
     if (evs.includes('done')) {
+      if (!this.machine.ranged) this._swingClock.end(this.machine);
       this._lastHand = this.strike?.hand ?? this.leadHand;
       this._lastEnd = this.machine.now;
       this.strike = null;
@@ -1179,7 +1181,8 @@ export class PlayerWeapon {
     // FIELD-GUN7: the frame clock (14fps) and the hit frame (the muzzle flash) stay the lab's.
     // BAL-ARCHERY: the reload is thunderlockReloadSeconds of live Speed, committed onto cooldownUntil
     // when the shot ends, so a Speed change mid-pump does not move the pump already running.
-    this.machine.tick = thunderlock ? GUN_TICK_SECONDS : null;
+    if (this.machine.ranged) this.machine.tick = thunderlock ? GUN_TICK_SECONDS : null;
+    else this._swingClock.tune(this.machine, this.liveSpeed, this.animCtx?.() ?? null);
     // BOW-LAW: and the bow's reload is the swing's (characters/weaponStates.js bowReloadSeconds), read as the shot steps
     this.machine.cooldown = thunderlock
       ? thunderlockReloadSeconds(this.liveSpeed)
@@ -1189,12 +1192,12 @@ export class PlayerWeapon {
     this.machine.hitFrame = thunderlock ? GUN_FEEL.hitFrame : null;
   }
 
-  /** MW-PACE1: THE STRIKE JUST BEGUN, TIMED - when its hit lands and when it is done, at this frame's `dt`
-   *  (characters/weaponStates.js blowSchedule: the machine's own tick, read off the same live Speed and the same
+  /** MW-PACE1: THE STRIKE JUST BEGUN, TIMED - when its hit lands and when it is done (`dt` the frame's, for a shot)
+   *  (combat/swingClock.js swingSchedule: the machine's own tick, read off the same live Speed and the same
    *  GetMeleeWeaponAnimTime ask as update() above). MW-SHOT-PACE: a bow's shot is timed too (shotSchedule); null for any
    *  other ranged weapon or an idle machine. combat/weapon/weaponRig.js fpAttack hands it to the Morrowind arm, which fits its blow into it. */
   strikeSchedule(dt = 0) {
-    return blowSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null, dt) ?? shotSchedule(this.machine, dt);
+    return swingSchedule(this.machine, this.liveSpeed, this.animCtx?.() ?? null) ?? shotSchedule(this.machine, dt);
   }
 
   /** The FP viewmodel pose this frame: the fpMelee1H base with the
@@ -1258,7 +1261,7 @@ export class PlayerWeapon {
     const off = this.offStrike; // AUDIT 2: the one predicate every arm reads (the duel's, the wild's, this)
     const offToHit = off ? offHandToHit(playerCombat ? liveStat(playerCombat, 'agility') : 50) : 0;
     const strike = (foe) => {
-      // The back is read before any roll, and the read counts Backstabbing (hostCombat.js backstabChanceOf).
+      // The back is read before any roll, and the read counts Backstabbing (hostCombat.js backstabSkillOf).
       const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
       // A foe the game server rolls: the swing reached it, and what the blow did is the server's to say. The page still
       // counts what its own roll counts: the back above, and the foe the blow was traded with, which weighs the uses
@@ -1341,8 +1344,8 @@ export class PlayerWeapon {
  *  Callers pass the machine state they are resolving - 'StrikeDown'
  *  for a bow release. Swing mods ride the source's channels: toHit
  *  onto chanceToHitMod, damage INTO the damage call (before the
- *  skeletal rules and the <1 floor) - not post-hoc. Backstab rides
- *  its own: chance onto chanceToHitMod, x3 roll AFTER the damage. */
+ *  skeletal rules and the <1 floor) - not post-hoc. The backstab
+ *  joins the roll after the damage, never the chance to hit. */
 /** SET2 (Nocturnal's Shroud's Nightfall Strike, bible/11-Multiplayer/Sigil-Sets.md): has this foe NOT noticed the
  *  player - its AI's own `detected` (characters/enemy/enemyMotor.js: sight, earshot and stealth, vetoed by the illusion
  *  effects) is false. Read where the foe RECORD is in hand (the swing here, the arrow in arrowFlight.js): the formula is
@@ -1359,7 +1362,7 @@ export function registerPlayerSwingListener(name, fn) {
 export const foeUnaware = (foe) =>
   !!foe?.ai && !foe.puppet && foe.ai.detected === false && foe.entity?.revenant?.edge?.watchful !== true; // RVN2: a Watchful revenant is never unaware
 
-export function playerAttackOptions(weapon, machineState, backstabChance = 0, rolls = Math.random) {
+export function playerAttackOptions(weapon, machineState, backstabSkill = 0, rolls = Math.random) {
   const swing = SWING_MODS[machineState] ?? { damage: 0, toHit: 0 };
-  return { weapon, damageMod: swing.damage, toHitMod: swing.toHit, backstabChance, rolls };
+  return { weapon, damageMod: swing.damage, toHitMod: swing.toHit, backstabSkill, rolls };
 }

@@ -25,6 +25,7 @@ import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';  
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
+import { SHIPPED_FONTS, SHIPPED_FONTS_DIR, shippedFontFile } from '../../src/ui/shippedFonts.js';
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -58,13 +59,7 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/icons/icon-192.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
   ['public/icons/icon-512.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
   ['public/icons/icon-512-maskable.png', 'home-screen icon (maskable): scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
-  // INTRO2 (2026-09-18): restored at Mac's explicit request. The credit
-  // marks and score are the identical U65 assets, not ARENA2-derived data.
-  // Credit marks identify their respective projects; no new rights claimed.
-  // INTRO-REVERT (2026-10-25, the owner): the recording is back with its row.
-  ['src/assets/intro/interkarma.webp', 'U65 credit artwork identifying Interkarma / Daggerfall Unity; recovered unchanged'],
-  ['src/assets/intro/nexus.webp', 'U65 credit artwork identifying Nexus Mods; recovered unchanged'],
-  ['src/assets/intro/theme.mp3', 'U65 original theme recording; recovered unchanged at Mac\'s request'],
+  ['src/assets/intro/theme.mp3', 'the main theme: the owner\'s own recording, encoded to MP3; no ARENA2 data'],
   ['src/assets/branding/daggerfall-online.png', 'the owner\'s supplied Daggerfall Online wordmark, his own file with alpha, cut to its painted bounds (2033 x 687); no ARENA2 data'],
   ['src/assets/branding/daggerfall-online-mark.png', 'the owner\'s supplied D Online monogram, his own file with alpha, cut to its painted bounds; the icons are drawn from it; no ARENA2 data'],
   // THE SITE'S PICTURES (U60c) WERE RETIRED with the DA site cleanup
@@ -94,10 +89,11 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/grimoire-wood.jpg', "WOOD-HD (2026-10-10): the Daggerfall Online Grimoire boards' wood, cut from the empty desk beside the book in Mac's own screenshot of the Daggerfall Online Grimoire character sheet, its light flattened and made seamless; [Mac: record where that build's desk painting came from and its permission here]"],
   ['public/art/grimoire-desk.jpg', "DESK-HD (2026-10-10): the Daggerfall Online Grimoire front door's desk as an earlier build drew it, lifted from Mac's own screenshot of that build (\"it looks way better use this one\"), its doors' words and the wordmark taken off; [Mac: record where that build's desk painting came from and its permission here]"],
   ['public/art/grimoire-dial-chest.png', "GRIM7 (2026-10-10): the treasure chest Dudey supplied for the Daggerfall Online Grimoire dial's Items door (made with ChatGPT, handed over in the GRIM pass), cut from its dark ground along its outline; no ARENA2 pixel in it"],
-  // TEXT-FONT (2026-10-11): the Dyslexic choice of the enhanced skin's Text font (ui/textFont.js) - not art, a typeface
-  ['public/fonts/opendyslexic/opendyslexic-latin-400-normal.woff2', "TEXT-FONT: OpenDyslexic (Abbie Gonzalez), SIL Open Font License 1.1 - its latin regular, as @fontsource/opendyslexic 5.3.0 ships it; no ARENA2 pixel in it"],
-  ['public/fonts/opendyslexic/opendyslexic-latin-700-normal.woff2', "TEXT-FONT: OpenDyslexic's latin bold, the same package and licence"],
-  ['public/fonts/opendyslexic/OFL.txt', 'TEXT-FONT: the font\'s SIL Open Font License, which travels with it'],
+  // the free typefaces the game ships, each weight with the license that travels with it
+  ...Object.entries(SHIPPED_FONTS).flatMap(([folder, { family, weights }]) => [
+    ...weights.map((weight) => [`public/${shippedFontFile(folder, weight)}`, `${family}, a free typeface (SIL Open Font License 1.1), its latin letters as @fontsource ships them; no ARENA2 pixel in it`]),
+    [`public/${SHIPPED_FONTS_DIR}/${folder}/OFL.txt`, `${family}'s SIL Open Font License, which travels with it`],
+  ]),
   ['public/art/gun-idle.png', "OURS - Mac's own weapon art for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/gun-fire-sheet.webp', "OURS - Mac's own six-frame fire sheet for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/hearth-offering.png', "OURS - the owner's own picture of the Hearth Offering at a door, a carved pumpkin on a stool under a lantern (OFFERING-ART, 2026-10-28), its pixels unchanged; no ARENA2 pixel in it"],
@@ -832,6 +828,9 @@ const PUBLIC_ALLOWLIST = new Map([
   // CHEST3D (2026-10-31): the chest every chest model stands as (world/chestModel.js), in Daggerfall's pictures at run time
   ['src/assets/chest/source/Low_Poly_Chest_Mimic.fbx', "SUPPLIED - the owner's FBX of the chest (CHEST3D, 2026-10-31: \"I want to implement this and ensure any chests use this\"), as sent, committed so chest.json is a DERIVATION the gate can re-run; no material, no picture, no ARENA2 data"],
   ['src/assets/chest/chest.json', "SUPPLIED - Low_Poly_Chest_Mimic.fbx baked to the chest's frame by tools/bakeChest.mjs; geometry only, shut and open - its pictures are the player's own ARENA2 at run time"],
+  // THE HOME CARD TABLE: spoffordj's model, its mesh alone (the download is mostly pictures the game does not use)
+  ['src/assets/cardtable/source/pokerTable.mesh.json', 'THIRD-PARTY - "Poker Table" by spoffordj (Sketchfab, CC BY 4.0, credited in src/ui/credits.js): the mesh of the downloaded FBX, taken out by tools/bakePokerTable.mjs, committed so pokerTable.json is a DERIVATION the gate can re-run; no picture, no ARENA2 data'],
+  ['src/assets/cardtable/pokerTable.json', 'THIRD-PARTY - pokerTable.mesh.json fitted to a card table for six by tools/bakePokerTable.mjs (CC BY 4.0, its author and changes named in the file); geometry only, dressed by world/card/cardTableProp.js\'s painted wood and felt'],
   ['src/assets/wagons/cart.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Wagon Cart baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/openWagon.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Open Wagon baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/caravan.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Caravan baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
@@ -839,7 +838,6 @@ const PUBLIC_ALLOWLIST = new Map([
   // MEADOW'S FIVE SPRITES, supplied by Mac as indexed PNGs and committed as he supplied them. Nothing ships them:
   // tools/bakeMeadow.mjs bakes them into render/meadowArt.js, and test/render/grassmeadow.test.js holds that module to
   // them texel for texel. Their colours are not looked up in any palette at runtime - the sprites carry their own.
-  ['src/assets/tamriel/source/tamriel-heightmap.png', "SUPPLIED - the owner's heightmap of the whole continent (TAMRIEL-RELIEF, 2026-10-24: 'Heres the entire tamriel height map btw', then 'This is the heightmap. Use it'), as he sent it - a phone's screenshot, its map cropped to 930x705 and saved as PNG; its own source not stated - its licence the owner's permission (AUDIT TESA II G9, the owner 2026-10-25: 'We have permission'; bible/03-World/Tamriel.md TAMRIEL-RELIEF). Greys only, no ARENA2 pixel in it; the PNG ships nowhere, and its derivative does: tools/bakeTamrielRelief.mjs lays it on the trace into src/world/tamriel/tamrielReliefData.js, a chunk of the build - a height every cell, the sea's too, so nothing of the trace ships in it (AUDIT TESA II G1)"],
   ['src/assets/grass/source/tuft-tall.png', "SUPPLIED - Mac's tall grass tuft for the meadow grass (MEADOW1, 2026-10-06), 32x32 indexed, his own PNG bytes - his own pixel art, no ARENA2 pixel in it (his word, AUDIT MEADOW1 2026-10-06)"],
   ['src/assets/grass/source/tuft-short.png', "SUPPLIED - Mac's short grass tuft for the meadow grass (MEADOW1, 2026-10-06), 32x32 indexed, his own PNG bytes - his own pixel art, no ARENA2 pixel in it (his word, AUDIT MEADOW1 2026-10-06)"],
   ['src/assets/grass/source/flowers.png', "SUPPLIED - Mac's flower tuft for the meadow grass (MEADOW1, 2026-10-06), 32x32 indexed, his own PNG bytes - his own pixel art, no ARENA2 pixel in it (his word, AUDIT MEADOW1 2026-10-06)"],
@@ -897,6 +895,12 @@ const PUBLIC_ALLOWLIST = new Map([
   // Skyrim's plant billboards under src/assets/skyrim/flora/ - original artist PNGs for the four Lands zones
   // (pinewood, reach, frozenCoast, tundra), stood as archive 38362 (world/tamriel/skyrimFloraArt.js).
   ...SKYRIM_FLORA_PATHS.map((p) => [p, "SUPPLIED - Skyrim plant billboard, original artist PNG under src/assets/skyrim/flora/; no ARENA2 pixel in it"]),
+  // The Profession and Mastery Scrolls' pictures, made by tools/ravenmoreScrolls.mjs from the pack's own icon
+  ...['profession', 'mastery'].map((kind) => [`vendor/ravenmore-icons/scroll-${kind}.png`,
+    "THIRD-PARTY - Ravenmore's Fantasy Icon Pack (its own terms: commercial use, no redistribution as an asset pack); the pack's scroll icon turned, shrunk and its cord painted, in full colour - no ARENA2 pixel or colour in it (see vendor/ravenmore-icons/README.md)"]),
+  // The dungeon difficulty skull, made by tools/dungeonSkull.mjs from the pack's own icon
+  ['vendor/riarey-skulls/dungeon-skull.png',
+    "THIRD-PARTY - Tanya Riarey's Skull Game Icons (CC0); one icon recoloured charcoal and green with red eyes, and shrunk - no ARENA2 pixel or colour in it (see vendor/riarey-skulls/README.md)"],
 ]);
 
 test('doctrine: nothing ships out of public/ or src/assets/ that is not provably ours', () => {
@@ -1039,6 +1043,11 @@ const BUNDLE_ART = new Map([
   ['public/art/dfu-cursor/',
     { manifest: 'vendor/dfu-cursor/dfu-cursor.files.json',
       why: "THIRD-PARTY - Daggerfall Unity (Daggerfall Workshop, MIT); the defaultCursor ProjectSettings names, Assets/Resources/Cursor2.png, byte for byte at the commit the listing pins (see vendor/dfu-cursor/README.md)" }],
+  // Alchemy's found pictures: no Daggerfall record, each a free photograph or plate from Wikimedia Commons, so the
+  // listing that credits them is the authority for what may stand here.
+  ['public/art/alchemy/',
+    { manifest: 'src/systems/professions/alchemyPictures.json',
+      why: "THIRD-PARTY - Alchemy's found pictures (the new ingredients and the Mortar and Pestle): photographs and plates from Wikimedia Commons, each public domain, CC0, CC BY or CC BY-SA, cleared, scaled to 24 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits each author (src/ui/credits.js pictureCredits)" }],
   // SKIN2 (2026-09-25, Mac: "Implement these as new skin options"): Mac's ExistingClasses archive, twenty redrawn
   // enemy-class sheets worn as on-foot skins. A LOOSE-FILE pack (no .dfmod), so GrimoireUI's way: the listing
   // generated from the archive is the authority - and these names were changed on the way in (three port archive

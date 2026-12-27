@@ -290,7 +290,7 @@
   {
     "name": "GSSTRIKES-felled-shaft-told-a-miss",
     "file": "game-server/src/shots.js",
-    "old": "    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW) : Math.max(0, health - foe.entity.health);",
+    "old": "    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW, { weapon }) : Math.max(0, health - foe.entity.health);",
     "new": "    const verdictDamage = Math.max(0, health - foe.entity.health);",
     "tests": ["test/server/gameserver_strikes.test.js"],
     "note": "A shaft whose bow's strike spell felled the foe is told the damage it rolled, never a miss."

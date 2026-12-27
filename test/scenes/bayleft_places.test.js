@@ -170,7 +170,7 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: a place found past the Bay, not st
   const listed = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py));
   const arena = listed.find((r) => !isCapitalPlaceId(r.mapId) && r.type === T.TownVillage && !world.locationIndex.has(`${r.px},${r.py}`));
   const capital = listed.find((r) => r.mapId >>> 0 === capitalPlaceId(1, 0));   // Solitude's centre - the capital's own (IC-GRAND: a capital is one town)
-  const hamlet = pq.countryNear(1600, -400, 12, 1)[0];
+  const hamlet = pq.countryNear(1274, -230, 12, 1)[0];   // by Solitude
   assert.ok(arena && capital && hamlet, 'an Arena village, Solitude and a hamlet of Skyrim');
   const mp = mapPlacesOver(world);
   for (const r of [arena, capital, hamlet]) {
@@ -182,6 +182,24 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: a place found past the Bay, not st
     const loc = s.loc;
     assert.ok(loc && world.locationIndex.get(`${r.px},${r.py}`) === loc, `${r.name}: read, it stands`);
     assert.deepEqual(want, { name: loc.name, mapId: loc.mapTableData.mapId >>> 0, regionIndex: loc.regionIndex, locationIndex: loc.locationIndex, locationType: loc.mapTableData.locationType }, `${r.name}: the summary is the location's`);
+  }
+});
+
+test('on the player\'s data: a lair not standing yet is named by the roll in force, not by the row the registry kept from before the roll moved', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+  const world = await standWorld();
+  const pq = world.places.provinceQuestPlaces;
+  const [lair] = pq.lairsNear(1274, -230, 40, 1);   // by Solitude
+  assert.ok(lair, 'a lair of Skyrim');
+  const yesterday = { mapId: lair.mapId, name: 'The Hold of Nilus', px: lair.px, py: lair.py, type: T.Graveyard, hasDungeon: true };
+  world.worldPlaces.registerPixels('tesa-lairs', (px, py) => (px === lair.px && py === lair.py ? yesterday : null));
+  try {
+    assert.equal(world.worldPlaces.at(lair.px, lair.py)?.name, 'The Hold of Nilus', 'the registry keeps it');
+    const row = pq.rowAt(lair.px, lair.py);
+    assert.deepEqual([row.mapId, row.name, row.type, row.w, row.h], [lair.mapId, lair.name, lair.type, 1, 1]);
+    discoverLocation(lair.mapId, { regionName: 'Skyrim', locationName: 'The Hold of Nilus' });
+    assert.equal(mapPlacesOver(world).tvPlaceSummary(lair.px, lair.py)?.name, lair.name, 'and the journey there goes by it');
+  } finally {
+    world.worldPlaces.drop('tesa-lairs');
   }
 });
 
@@ -221,7 +239,9 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: TV5 PAST THE BAY - about a village
   pq.refresh();
   const { farPlaces, TV_FAR_RANGE } = await import('../../src/systems/travel/travelFarPlaces.js');
   const { inBay } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const town = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py) && r.region === 64 && r.type === T.TownVillage)[3];   // a village of Skyrim
+  // a village of Skyrim's mainland, the nearest the Bjik Burial Ground: the Sea of Ghosts' isles are Skyrim's too, and bare
+  const off = (r) => Math.hypot(r.px - 1435, r.py + 124);
+  const town = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py) && r.region === 64 && r.type === T.TownVillage).sort((a, b) => off(a) - off(b))[0];
   const at = { x: town.px, y: town.py };
   const country = pq.countryNear(at.x, at.y, TV_FAR_RANGE);
   addPastBayPlaces(country.map((r) => ({ x: r.px, y: r.py, type: r.type })));

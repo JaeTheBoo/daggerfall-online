@@ -232,7 +232,7 @@
   {
     "name": "MO1A-5-pending-left-waiting",
     "file": "src/systems/music.js",
-    "old": "    else if (output && this._pending && this.playSong(this._pending)) this._pending = null;\n  }",
+    "old": "    else if (output && this._pending && this.playSong(this._pending, { loop: this._loop })) this._pending = null;\n  }",
     "new": "  }",
     "tests": [
       "test/systems/midiout1.test.js"

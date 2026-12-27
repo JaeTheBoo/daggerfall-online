@@ -1,7 +1,7 @@
 // STATS-CARD: THE PAPERDOLL'S FLIP SIDE (enhanced pack only; the classic window keeps DFU's doll untouched).
 //
 // A "Stats" button sits at the bottom centre of the paperdoll card - in the figure's own column, clear of every slot. Pressing it turns the whole card over on a 3D
-// hinge to its back: what your swing does - damage, chance to hit, critical and backstab chances, per swing direction
+// hinge to its back: what your swing does - damage, chance to hit, critical chance and backstab damage, per swing direction
 // and against four reference foes (three monsters and a human) - built from your weapon, your attributes, your skills, your race and career and
 // everything you wear. The numbers come from combat/combatStats.js, which reads the same formulas the combat core
 // rolls (stock FormulaHelper or the Physical Combat And Armor Overhaul, whichever is in force). Armour is the card's
@@ -16,7 +16,9 @@ import { SKILL_NAMES, SKILLS } from '../systems/skills.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { PIXEL_STACK } from './pixelifyFive.js'; // the Enhanced Plus face: Pixelify Sans, its 5 from Silkscreen
 import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEMP-UI: the felt temperature's parts; AUDIT SURV-BOONS C13: and the boons
-import { savingChance, elementalResistanceChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
+import { savingChance, wardChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
+import { countsAsText } from './attributeText.js';
+import { RESIST_SAVE_POINTS } from '../systems/loot/lineWorth.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -181,13 +183,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     ),
     tile(
       t('stats.backstab', 'Backstab'),
-      pct(s.backstab.chance),
-      s.backstab.chance
-        ? t('stats.backstab.sub', '\u00d7{mult} from behind', { mult: s.backstab.multiplier })
-        : t('stats.backstab.needsSkill', 'needs skill 2+'),
+      `+${Math.round(d.backstab)}`,
+      s.backstab.skill > 0
+        ? t('stats.backstab.sub', 'damage from behind')
+        : t('stats.backstab.needsSkill', 'needs skill 1+'),
       t(
         'stats.backstab.tip',
-        'When the foe faces away, your Backstabbing skill is your chance to deal triple damage. It also adds to your chance to hit.',
+        'When the foe faces away, each hit adds damage from Backstabbing, with less from points past 100 and 200. If 1.5 times the hit is more, it adds that instead, in full at skill 100. Critical strikes multiply it.',
       ),
       5,
     ),
@@ -226,6 +228,17 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     tbl.append(tr);
   });
   sw.append(tbl);
+  if (s.isBow && s.pace)
+    sw.append(
+      row(
+        t('stats.shot.pace', 'Full damage'),
+        t('stats.shot.paceValue', 'a shot every {seconds} s', { seconds: s.pace }),
+        t(
+          'stats.shot.paceTip',
+          'A shot sooner than this after your last loses 20%, and 20% more for each quick shot in a row, up to 80%. The ring at the crosshair fills until your next shot does full damage.',
+        ),
+      ),
+    );
   page.append(sw);
 
   // how the damage and the hit are built
@@ -262,6 +275,14 @@ export function buildStatsPage(entity, repaint, opts = {}) {
         t('stats.breakdown.race', 'Race'),
         signed(p.racial),
         t('stats.breakdown.raceTip', 'Your race\u2019s bonus with this kind of attack.'),
+      ),
+    );
+  if (p.pull && p.pull !== 1)
+    build.append(
+      row(
+        t('stats.breakdown.draw', 'Draw'),
+        `\u00d7${p.pull}`,
+        t('stats.breakdown.drawTip', 'This bow\u2019s heavy draw multiplies the damage of each shot.'),
       ),
     );
   const terms = head.terms;
@@ -324,13 +345,23 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     pills.append(pl);
   });
   def.append(pills);
+  // Dodging as the chances it gives against a foe's blow (combat/dodgeRoll.js), not its skill value
   def.append(
     row(
-      SKILL_NAMES[SKILLS.Dodging],
-      `${s.dodging}%`,
-      s.core === 'overhaul'
-        ? t('stats.defence.dodgeTipOverhaul', 'Takes half its value off an attacker\u2019s chance to hit you.')
-        : t('stats.defence.dodgeTip', 'Takes a quarter of its value off an attacker\u2019s chance to hit you.'),
+      t('stats.defence.dodge', 'Dodge'),
+      `${one(s.dodge)}%`,
+      t(
+        'stats.defence.dodgeChanceTip',
+        'The chance to dodge a foe\u2019s blow that would hit you. Past 140 Dodging, each point adds less.',
+      ),
+    ),
+    row(
+      t('stats.defence.graze', 'Graze'),
+      `${one(s.graze)}%`,
+      t(
+        'stats.defence.grazeTip',
+        'The chance that a foe\u2019s blow that hits you only grazes you, for half its damage.',
+      ),
     ),
   );
   if (s.avoidHit)
@@ -360,7 +391,10 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     pl.title = r.immune
       ? `${r.label}: immune`
       : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}` +
-        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '');
+        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '') +
+        (r.past
+          ? `. ${t('stats.resistPast', 'Your resistance past {limit} cuts what lands by {cut}%.', { limit: RESIST_SAVE_POINTS, cut: r.past })}`
+          : '');
     pillsR.append(pl);
   }
   rs.append(pillsR);
@@ -373,7 +407,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const grid = el('div', 'sf-attrs');
   s.attributes.forEach((a) => {
     const c = el('div', 'sf-attr');
-    const shown = a.value === a.base ? String(a.value) : `${a.value} (${a.base})`;
+    // past 100, what the total counts as; else the permanent value beside a total bonuses moved
+    const shown =
+      a.counts != null && a.counts !== a.value
+        ? countsAsText(a.value, a.counts)
+        : a.value === a.base
+          ? String(a.value)
+          : `${a.value} (${a.base})`;
     c.append(
       el('span', 'sf-ak', localizedText(a.key, cap(a.key))),
       el('span', `sf-av${a.value > a.base ? ' up' : a.value < a.base ? ' down' : ''}`, shown),
@@ -439,8 +479,9 @@ function safeName(item) {
     return item?.name ?? '';
   }
 }
-/** STATS-RESIST: the seven harms a saving throw is asked against, each `{ label, save, ward, total, immune }` - `total`
- *  the chance it is turned away at all (the ward first, then the throw). */
+/** STATS-RESIST: the seven harms a saving throw is asked against, each `{ label, save, ward, total, immune, past }` -
+ *  `total` the chance it is turned away at all (the ward first, then the throw), `past` the per cent worn resistance past
+ *  the save takes off what lands. */
 export const RESIST_ROWS = Object.freeze([
   ['Fire', ELEMENTS.Fire, EFFECT_FLAGS.Fire],
   ['Frost', ELEMENTS.Frost, EFFECT_FLAGS.Frost],
@@ -452,16 +493,24 @@ export const RESIST_ROWS = Object.freeze([
 ]);
 export function resistanceRows(entity) {
   return RESIST_ROWS.map(([label, element, flag]) => {
-    let sc = { immune: false, chance: 50, scale: 1 };
+    let sc = { immune: false, chance: 50, scale: 1, past: 0 };
     try {
       sc = savingChance(element, flag, entity);
     } catch {
       /* a half-built character: the base */
     }
-    const ward = Math.max(0, Math.min(100, Math.round(elementalResistanceChance(entity, element) || 0)));
+    const ward = Math.max(0, Math.min(100, Math.round(wardChance(entity, element, flag) || 0)));
     const total = sc.immune ? 100 : Math.round(100 - (100 - ward) * (1 - sc.chance / 100));
     const immune = sc.immune || ward >= 100;
-    return { label, save: sc.chance, ward, total, immune, weak: !immune && sc.scale > 1 };
+    return {
+      label,
+      save: sc.chance,
+      ward,
+      total,
+      immune,
+      weak: !immune && sc.scale > 1,
+      past: immune ? 0 : (sc.past ?? 0),
+    };
   });
 }
 

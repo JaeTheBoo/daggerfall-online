@@ -5,8 +5,8 @@
 // it) - in its own band of levels. The owner: "Every single thing here needs to be addressed. No exceptions." (2026-10-26).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, arena2Bytes as bytes, NO_ARENA2 } from '../loreWorld.mjs';
 
 import {
   bountyQuarry, bountyNames, bountyFoesWord, bountyPosting, boardPostings, postingFromId, bountyGold, bountySites, BOUNTY_TIERS, bountyTierFor, BOUNTY_STORIES,
@@ -153,30 +153,25 @@ test('QUARRY-WORLD by source: the world host hands the board the land\'s wild ov
   try { at(5, 5); assert.equal(asked, 2, 'read again when the tables move'); } finally { _resetEncounterTableSelectors(); }
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'TMAP00I0.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('QUARRY-WORLD with ARENA2: a board in Black Marsh and one in the Alik\'r post their own land\'s beasts, every tier and day - where a Black Marsh board posted Orc Warlords and Centaurs', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('QUARRY-WORLD with ARENA2: a board in Black Marsh and one in the Alik\'r post their own land\'s beasts, every tier and day - where a Black Marsh board posted Orc Warlords and Centaurs', { skip: NO_ARENA2 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { groundMaps } = await import('../../src/world/tamriel/tamrielGround.js');
   const { tamrielBiomeAt } = await import('../../src/world/tamriel/tamrielBiomes.js');
+  const { pictureToBay } = await import('../../src/world/tamriel/tamrielFrame.js');
+  const { CITIES } = await import('../../src/world/tamriel/tamrielGeography.js');
   const { faunaBandAt } = await import('../../src/systems/tamrielFauna.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   installTamrielFauna();
   try {
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     groundMaps(maps);
     maps.getFaunaBand = faunaBandAt;
     const wildAt = bountyLandWild(maps);
-    let marsh = null;
-    for (let y = 600; y < 1400 && !marsh; y += 7) for (let x = 2600; x < 3400 && !marsh; x += 7) if (tamrielBiomeAt(x, y)?.province === 'BlackMarsh') marsh = { px: x, py: y };
+    const [hx, hy] = pictureToBay(...CITIES.find((c) => c.name === 'Helstrom').at).map(Math.floor);
+    const marsh = tamrielBiomeAt(hx, hy)?.province === 'BlackMarsh' ? { px: hx, py: hy } : null;   // Black Marsh's capital
     assert.ok(marsh, 'a pixel of Black Marsh');
     let alikr = null;
     for (let y = 250; y < 480 && !alikr; y += 5) for (let x = 20; x < 400 && !alikr; x += 5) if (maps.getClimateIndex(x, y) === CLIMATES.Desert) alikr = { px: x, py: y };

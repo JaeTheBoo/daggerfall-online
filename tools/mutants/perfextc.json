@@ -119,16 +119,16 @@
   },
   {
     "name": "PERF-EXT21-a-blade-is-asked-about-at-its-field-position-not-its-scene-one",
-    "file": "src/render/labGrass.js",
-    "old": "    const x = fx + originX, z = fz + originZ;   // PERF-EXT21: in the scene's",
-    "new": "    const x = fx, z = fz;   // PERF-EXT21: in the scene's",
+    "file": "src/render/grassPlacer.js",
+    "old": "    const x = fx + originX, z = fz + originZ;   // in the scene's",
+    "new": "    const x = fx, z = fz;   // in the scene's",
     "tests": [
       "test/world/terrain/grassshift.test.js"
     ]
   },
   {
     "name": "PERF-EXT21-the-tint-is-the-scenes-patch-so-a-crossing-recolours-the-field",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "    const tint = bakedTint(tRnd, fx, fz);",
     "new": "    const tint = bakedTint(tRnd, x, z);",
     "tests": [
@@ -194,7 +194,7 @@
   },
   {
     "name": "PERF-EXT22-a-slice-forgets-the-xorshift-word-so-the-rest-of-the-cell-is-another-cells",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "  st.s = _xs[0]; st.i = end; st.n = n; st.count = n;",
     "new": "  st.i = end; st.n = n; st.count = n;",
     "tests": [
@@ -203,7 +203,7 @@
   },
   {
     "name": "PERF-EXT22-a-slice-forgets-how-many-stood-so-the-next-overwrites-them",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassPlacer.js",
     "old": "  st.s = _xs[0]; st.i = end; st.n = n; st.count = n;",
     "new": "  st.s = _xs[0]; st.i = end; st.count = n;",
     "tests": [

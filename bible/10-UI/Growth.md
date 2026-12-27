@@ -74,8 +74,8 @@ mastery slot.
   same guide (the owner).
 - The revenant sky stays on the Companions page (the owner).
 - The Growth window keeps one size whatever page is open (Dudey).
-- A build can be reset for a high cost: the specializations only, 200,000 gold a family (the owner). Masteries and an
-  Ascend's points stay permanent.
+- A build can be reset for a high cost: the specializations only, 200,000 gold a family (the owner). An Ascend's
+  points stay permanent. A mastery is undone only with a Mastery Scroll (`06-Systems/Respec-Scrolls.md`).
 - A paid class-skill swap at 100,000 gold (Mac); a trade between two class skills at the same price (Mac).
 
 ## Daggerfall Unity

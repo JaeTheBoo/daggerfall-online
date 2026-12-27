@@ -52,11 +52,11 @@ export const GROUND_PRINT_PIXELS = Object.freeze([
   [300, 250],
   [399, 250],
 ]);
-/** BAY-LEFT-GROUND: the pixels read past the Bay - a town's (its site past the Bay, 6 x 6 blocks) and its east
- *  neighbour's - on the continent the authored shape stands east of the Bay (Morrowind's land). */
+/** The pixels read past the Bay - a town's (its site past the Bay, 6 x 6 blocks) and its east neighbour's - on the
+ *  authored shape's land east of the Bay (Morrowind's, west of Mournhold). */
 export const GROUND_PRINT_BEYOND = Object.freeze([
-  [3840, 759],
-  [3841, 759],
+  [2400, 600],
+  [2401, 600],
 ]);
 /** FB1028: the town read, its outline a 4 x 4 grid of blocks, its ground a hillside rising 20 bytes a pixel east. */
 export const GROUND_PRINT_TOWN = Object.freeze([420, 270]);

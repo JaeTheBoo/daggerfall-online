@@ -19,6 +19,7 @@ import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
 import { readGsVit } from '../../src/net/gsWire.js';
 import { GS_VIT_PLACES, placeUsed } from '../../src/net/gsPlaceUses.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { makeBuildingKey } from '../../src/systems/talk/talkTopics.js';
 import { onPushEffects } from '../../src/systems/guild/guildServiceFlow.js';
 import { templeOf, TEMPLE_DATA } from '../../src/systems/guild/guildVariants.js';
 import { tavernDrink, tavernRefresh, DRINK_ALCOHOL } from '../../src/systems/survival/tavernMenu.js';
@@ -50,7 +51,7 @@ function* buildingsOf(/** @type {number} */ type) {
           const rmb = files.blocks.getBlockByName(name)?.rmbBlock;
           const list = rmb?.fldHeader?.buildingDataList ?? [];
           for (let record = 0; record < list.length; record++)
-            if (list[record].buildingType === type && rmb.subRecords[record] && hasInteriorModels(rmb.subRecords[record])) yield `interior:m${region.mapTable[i].mapId >>> 0}.${(x << 16) | (y << 8) | record}`;
+            if (list[record].buildingType === type && rmb.subRecords[record] && hasInteriorModels(rmb.subRecords[record])) yield `interior:m${region.mapTable[i].mapId >>> 0}.${makeBuildingKey(x, y, record)}`;
         }
     }
   }
@@ -188,7 +189,7 @@ function madeOf(/** @type {number[]} */ types, /** @type {number[]} */ ids) {
     for (let x = 0; grid && x < grid.width; x++)
       for (let y = 0; y < grid.height; y++)
         for (let r = 0; r < 32; r++) {
-          const key = `interior:m${id}.${(x << 16) | (y << 8) | r}`;
+          const key = `interior:m${id}.${makeBuildingKey(x, y, r)}`;
           const t = madeBuildingType(files, key);
           if (types.includes(/** @type {number} */ (t)) && !found.has(t)) found.set(t, key);
         }

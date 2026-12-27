@@ -11,7 +11,7 @@ import { effectsHeld, effectsWorn, effectRefusal, glyphsOf, titlesHeld, iconsHel
 import { shopHolds, shopCardOf } from '../../server-account/src/shop.js';
 import { EFFECT_SLOTS, effectKeys, effectKitWith } from '../../src/net/effectLaw.js';
 import { glyphsInOrder } from '../../src/net/identityToken.js';
-import { SHOP_WARES, shopRepeatable } from '../../src/net/shopLaw.js';
+import { SHOP_WARES, shopRepeatable, shopConsumable, shopWareById } from '../../src/net/shopLaw.js';
 import { PASS_ALL_GRANTS, passKeysOf, passSeasonById, passItemOf } from '../../src/net/battlePassLaw.js';
 import { AURUM_DAILY } from '../../src/net/aurumLaw.js';
 
@@ -51,9 +51,9 @@ test('ADMIN-ALL x STOREFRONT: an admin holds the Folios\' and the shop\'s titles
   assert.deepEqual(glyphs, glyphsInOrder(glyphs), 'in the order the token\'s mask hands the room');
 });
 
-test('ADMIN-ALL x STOREFRONT: the shop holds every ware for an admin but a pack of Aurum - the card lists every ware held, no pack and no Buy link (mutants: a pack held; a ware sold to an admin)', async () => {
+test('ADMIN-ALL x STOREFRONT: the shop holds every ware for an admin but a pack of Aurum or a scroll - the card lists every other ware held, no pack and no Buy link (mutants: a pack held; a ware sold to an admin; a scroll held)', async () => {
   for (const w of SHOP_WARES) {
-    assert.equal(shopHolds(admin, env, w), !shopRepeatable(w), w.id);
+    assert.equal(shopHolds(admin, env, w), !shopRepeatable(w) && !shopConsumable(w), w.id);
     assert.equal(shopHolds(mod, env, w), false, `a moderator: ${w.id}`);
   }
   const card = await shopCardOf(admin, { ...ON, STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: 'wh', SHOP_ON_SALE: SHOP_WARES.map((w) => w.id).join(',') },
@@ -61,7 +61,7 @@ test('ADMIN-ALL x STOREFRONT: the shop holds every ware for an admin but a pack 
   assert.ok(card.wares.length > 0);
   assert.deepEqual(card.wares.filter((w) => w.id.startsWith('aurum:')), [], 'no pack: Aurum is not sold');
   for (const w of card.wares) {
-    assert.equal(w.held, true, w.id);
+    assert.equal(w.held, !shopConsumable(shopWareById(w.id)), w.id);
     assert.equal(!!w.buy, false, w.id);
   }
 });

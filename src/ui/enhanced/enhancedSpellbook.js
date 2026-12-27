@@ -41,6 +41,7 @@ import { bookAct, bookActWaits, bookWaitText } from '../../systems/spell/bookAct
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
 import { damageEffectShares } from '../../systems/spell/damageEffectShares.js';   // which damage effects land at a share
+import { castingLevel } from '../../systems/mentorMode.js';   // the level a cast rolls and costs at
 import { shownSpellName } from '../../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { spellQuickslot, setSpellQuickslot, clearSpellQuickslot } from '../../systems/quickslots.js';   // HOTSLOT: the book is where a spell is slotted
 import { TARGET_DESCRIPTIONS, ELEMENT_DESCRIPTIONS, SPELL_ICON_COUNT } from '../spell/spellIcons.js';
@@ -230,7 +231,7 @@ function paint() {
   win.append(head);
 
   const body = el('div', 'px-body');
-  const rows = bookModel(deps.spells?.() ?? [], deps.castCost, deps.entity?.level ?? 1);
+  const rows = bookModel(deps.spells?.() ?? [], deps.castCost, castingLevel(deps.entity));
   if (!rows.length) {
     body.append(el('p', 'px-note', 'No spells yet.'));
     win.append(body);
@@ -561,7 +562,7 @@ export function mountEnhancedSpellbook(hostEl, d = {}) {
   setHotbarDropMode('book', true, d.entity ?? null);   // HB1: the bar comes up under the book as a drop target
   // DIAMOND-HB: a hotbar key pressed while hovering a spell (or else the selected spell) puts it on that slot
   setHotbarPick('book', {
-    selected: () => { const sp = host && deleting === null ? bookModel(deps.spells?.() ?? [], deps.castCost, deps.entity?.level ?? 1)[picked]?.spell : null; return sp ? { kind: 'spell', spell: sp } : null; },
+    selected: () => { const sp = host && deleting === null ? bookModel(deps.spells?.() ?? [], deps.castCost, castingLevel(deps.entity))[picked]?.spell : null; return sp ? { kind: 'spell', spell: sp } : null; },
     changed: () => { if (host) render(); },
   });
   return {

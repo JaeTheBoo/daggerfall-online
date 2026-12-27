@@ -132,17 +132,17 @@ test('NODE-MARKS the host: every node standing within NODE_MARK_M of the feet - 
   assert.deepEqual(t.host.marks(null), [], 'no feet, no marks');
 });
 
-test('NODE-MARKS the host: a node gone for the day is no mark - a vein its ore taken, a patch its herbs AND its food taken; a patch with one harvest left still is (mutants: a gone vein marked; a half-taken patch dropped)', async () => {
+test('NODE-MARKS the host: a node gone for the day is no mark - a vein its ore taken, a patch its herbs taken; another patch still is (mutants: a gone vein marked; a gathered patch marked)', async () => {
   const probe = await rig();
   const vein = probe.nodes().find((n) => n.kind === 'mine' && n.what === 'vein');
   const patches = probe.nodes().filter((n) => n.kind === 'herb');
   assert.ok(vein && patches.length >= 2);
-  const [half, whole] = patches;
-  const t = await rig({ taken: [`${vein.key}|ore`, `${half.key}|herbs`, `${whole.key}|herbs`, `${whole.key}|food`] });
+  const [picked, standing] = patches;
+  const t = await rig({ taken: [`${vein.key}|ore`, `${picked.key}|herbs`] });
   const keysNear = (n) => t.host.marks(t.base(n)).map((m) => m.key);
   assert.ok(!keysNear(vein).includes(vein.key), 'the vein mined today: no mark');
-  assert.ok(keysNear(half).includes(half.key), 'the patch whose food is left: marked');
-  assert.ok(!keysNear(whole).includes(whole.key), 'the patch gathered whole: no mark');
+  assert.ok(!keysNear(picked).includes(picked.key), 'the patch gathered today: no mark');
+  assert.ok(keysNear(standing).includes(standing.key), 'the patch not gathered: marked');
 });
 
 test('NODE-MARKS the host: a Prospector\'s veins are marked from PROSPECT_M off (PROF0 3.3) - everyone else\'s from NODE_MARK_M; a boulder never past NODE_MARK_M (mutants: the Prospector\'s reach lost; every node given it)', async () => {
@@ -223,15 +223,14 @@ test('NODE-MARKS the host underground: the dungeon\'s veins in its own space, Mi
   assert.ok(t.host.marks(t.base(street)).some((x) => x.key === street.key), 'back on the street');
 });
 
-test('NODE-MARKS the kinds: each says its own - a patch while either harvest stands, a tree while it stands, a school always (the cast never), a body while its hide is untaken; each footprint across and up, a tree\'s the tallest, a school\'s the widest (mutants: a felled tree marked; a school dropped)', () => {
+test('NODE-MARKS the kinds: each says its own - a patch while its herbs stand (on a tree, the tree\'s), a tree while it stands, a school always (the cast never), a body while its hide is untaken; each footprint across and up, a tree\'s the tallest, a school\'s the widest (mutants: a felled tree marked; a school dropped; a tree\'s herb marked as a patch)', () => {
   const taken = new Set();
   const book = { taken: (k, h) => taken.has(`${k}|${h}`) };
   const herb = herbKind({ book }), tree = treeKind({ book }), hunt = huntKind({ book, bodies: () => [] });
   const fish = fishKind({ book, host: /** @type {any} */ ({}) });
   assert.equal(herb.mark({ key: 'p' }, { specs: () => ({}) }), PATCH_MARK);
+  assert.equal(herb.mark({ key: 'q', tree: { id: 4 } }, { specs: () => ({}) }), TREE_MARK, 'a tree\'s herb: up its trunk');
   taken.add('p|herbs');
-  assert.equal(herb.mark({ key: 'p' }, { specs: () => ({}) }), PATCH_MARK, 'the food left');
-  taken.add('p|food');
   assert.equal(herb.mark({ key: 'p' }, { specs: () => ({}) }), null);
   assert.equal(tree.mark({ key: 't' }, { specs: () => ({}) }), TREE_MARK);
   taken.add('t|logs');

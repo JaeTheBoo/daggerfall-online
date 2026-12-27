@@ -11,7 +11,7 @@ import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook, PROF_QUEUE_MS, PROF_REFRESH_BACKOFF_MS } from '../../src/net/profBook.js';
 import {
-  BAG_TEMPLATE, BAG_KG_LIMIT, BAG_BASE_PRICE, BAG_ROW, BAG_CAPACITY, BAG_WORDS, CARRIED_MAX, DEPOSIT_MAX, goodsWhere, madeWhere, movedFirstText,
+  BAG_TEMPLATE, BAG_KG_LIMIT, BAG_BASE_PRICE, BAG_ROW, BAG_CAPACITY, BAG_WORDS, CARRIED_MAX, DEPOSIT_MAX, goodsWhere, madeWhere, movedFirstText, bagTakesSaved,
 } from '../../src/net/bagLaw.js';
 import { leftWords, actMaterial } from '../../src/scenes/gatherHost.js';
 import { survivalMinute } from '../../src/systems/survival/needs.js';
@@ -35,7 +35,7 @@ import { tradeableRecord } from '../../src/net/realm/realmTradeLaw.js';
 import { carriedItemLists } from '../../src/net/realm/realmGoldLaw.js';
 import { stockShopShelf } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
-import { snapshotPlayer, restorePlayer, bagTakesSaved, removeAllOrphanedItems } from '../../src/systems/save/save.js';
+import { snapshotPlayer, restorePlayer, removeAllOrphanedItems } from '../../src/systems/save/save.js';
 import { storesFullIn, fullWordsIn, herbKey, STORES_MAX, WITHDRAW_MAX } from '../../src/net/professionLaw.js';
 import { calculateCost } from '../../src/systems/shopStock.js';
 import { harvestHauls } from '../../src/ui/haulCards.js';
@@ -333,7 +333,7 @@ test('BAG1 (AUDIT B2): what the pack holds is said at each ask, never when the a
   await book.pump();
   await book.harvest({ node: 'n2', kind: 'herbs', climate: 231, region: 21, act: {}, at: 1, material: HERB });
   assert.deepEqual([asked.at(-1).held, asked.at(-1).seen], [5, 5], 'the count as the answer said it - and the pack with the two minted');
-  // a Basket's food is the service's roll: no material named, no held count
+  // a harvest naming no material: no held count
   await book.harvest({ node: 'n3', kind: 'baskets', climate: 231, region: 21, act: {}, at: 1 });
   assert.deepEqual(['held' in asked.at(-1), 'heldKey' in asked.at(-1)], [false, false]);
 });
@@ -733,13 +733,13 @@ test('BAG1 (AUDIT2 K4/K10/K13): a station\'s work comes out of the Stores in as 
 test('BAG1 (AUDIT B4/B5; AUDIT2 K4/H5): every gathering kind names the material its goods are, so the held count is said; a withdrawal\'s goods with no room come into the pack, over its weight - the hands\' `give`, which the world\'s withdrawal and a station\'s carry-out both mint through (mutants: no kind named one; the overflow dropped; a thing with no pack form minted)', () => {
   assert.equal(actMaterial({ material: 'log:oak' }), 'log:oak');
   assert.equal(actMaterial({ material: (info) => herbKey(9, info.region), info: { region: 21 } }), herbKey(9, 21), 'a herb\'s by its region');
-  assert.equal(actMaterial({ harvest: 'food' }), null, 'the Basket\'s roll: none');
+  assert.equal(actMaterial({ harvest: 'herbs' }), null, 'an act naming none: none');
   assert.match(src('src/scenes/gatherHost.js'), /^\s+\.\.\.\(actMaterial\(a\) \? \{ material: actMaterial\(a\) \} : \{\}\),$/m, 'AUDIT2 D3: a line of code, never a comment');
   // AUDIT2 D3: DFU's potion maker reads the bag after the cart and spends it - lines of code, never comments
   const modes = src('src/scenes/potionMakerHost.js');   // PIN MOVED (POTION-DOOR): the maker's hooks, the host's player handed in
   assert.match(modes, /^\s+wagonItems: \(\) => \[\.\.\.\(player\.wagonItems \?\?= \[\]\), \.\.\.\(player\.bagItems \?\? \[\]\)\],/m);
   assert.match(modes, /^\s+return where !== 'pack' && removeOne\(player\.bagItems \?\? \[\], templateIndex, \{ group, allowEnchantedItem: false \}\);/m);
-  assert.match(src('src/scenes/herbHost.js'), /plan\.harvest === 'herbs' \? \{ material: \(info\) => herbKey\(p\.herb, info\?\.region \?\? 0\) \}/);
+  assert.match(src('src/scenes/herbHost.js'), /\n\s+material: \(info\) => herbKey\(p\.herb, info\?\.region \?\? 0\),\n/);
   assert.match(src('src/scenes/treeHost.js'), /material: n\.material,/);
   assert.match(src('src/scenes/mineHost.js'), /n\.what === 'boulder' \? \{\} : \{ material: n\.material \}/);
   assert.match(src('src/scenes/huntHost.js'), /material: b\.hide,/);

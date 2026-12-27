@@ -678,6 +678,8 @@ test('SIB2: the bundle is the mod by its MANIFEST, not by one guessed file name;
   // PIN MOVED (ETHER-CROSSING, bible/03-World/Eltheric-Ocean.md): the crossing to and from the Eltheric Ocean is a voyage of
   // days - a travel, OnPostFastTravel and all
   assert.match(world, /await _teleportToPixel\(to\.px, to\.py, null, \{\n\s+arriveMinutes: sharedClockOn\(\) \? skyMinutes\(\) : worldMinutes\(\) \+ minutes,\n\s+modEvent: 'travel',/, 'the crossing: a travel');
-  assert.equal((world.match(/modEvent: '(travel|load)'/g) || []).length, 6, 'and no other caller names an event');
+  // a save from an older land past the Bay wakes in a town of today's: a load
+  assert.match(world, /await _teleportToPixel\(carried\.x, carried\.y, null, \{ modEvent: 'load', reposition: REPOSITION\.RandomStartMarker \}\);/, 'the carried save\'s wake: a load');
+  assert.equal((world.match(/modEvent: '(travel|load)'/g) || []).length, 7, 'and no other caller names an event');
   assert.equal((world.match(/seasons\.onLoad\(\)/g) || []).length, 2, 'boot and the teleport core - the two loads');
 });

@@ -39,8 +39,8 @@
   {
     "name": "YARD-BLOCK-e-the-landing-unheard",
     "file": "src/scenes/decor/decorRoom.js",
-    "old": "  const changed = () => { if (merge) { mergeDue = true; changedAt = merge.now(); merge.changed?.(); } };",
-    "new": "  const changed = () => { if (merge) { mergeDue = true; changedAt = merge.now(); } };",
+    "old": "  const changed = () => { stamp++; if (merge) { mergeDue = true; changedAt = merge.now(); merge.changed?.(); } };",
+    "new": "  const changed = () => { stamp++; if (merge) { mergeDue = true; changedAt = merge.now(); } };",
     "tests": [
       "test/scenes/yardblock.test.js"
     ]

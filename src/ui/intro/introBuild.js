@@ -1,74 +1,56 @@
-// INTRO4 (bible/10-UI/UI-Arc.md INTRO4) - THE FILM'S BUILD, ASKED FOR: the city and the continent from the intro's worker
-// (introBuildWorker.js), or - no Worker, a factory that throws, a worker that errors or dies - the same two builds on
-// this thread, one after the other with the page let breathe between them. Either way the answer is the same arrays,
-// and `city` always resolves before `field`. `new Worker(new URL(...))` stays in exactly that spelling for Vite; the
-// factory is injectable so node never evaluates `new Worker`.
+// @ts-check
+// The title screen's continent, built off the page's thread (introBuildWorker.js) - or, with no Worker, a factory that
+// throws, or a worker that errors or dies, built on this thread instead. Either way the answer is the same arrays.
+// `new Worker(new URL(...))` stays in exactly that spelling for Vite; the factory is injectable so node never
+// evaluates `new Worker`.
 
 function defaultWorkerFactory() {
   return new Worker(new URL('./introBuildWorker.js', import.meta.url), { type: 'module' });
 }
 
-/** Start the build. Answers { city: Promise, field: Promise, dispose() } - a disposed build resolves nothing more. */
-export function startIntroBuild({ factory = defaultWorkerFactory, here = null } = {}) {
+/**
+ * Start the build. A disposed build resolves nothing more.
+ * @param {object} [options] the tests' stand-ins
+ * @param {() => Worker | null} [options.factory] makes the worker
+ * @param {(() => Promise<{ buildTamrielField: () => object }>) | null} [options.here] loads the build for this thread
+ * @returns {{ field: Promise<any>, dispose: () => void }}
+ */
+export function startFieldBuild({ factory = defaultWorkerFactory, here = null } = {}) {
   let worker = null,
     disposed = false,
-    cityDone = false,
-    fieldDone = false,
+    settled = false,
     fellBack = false;
-  let resolveCity, resolveField, rejectCity, rejectField;
-  const city = new Promise((res, rej) => {
-    resolveCity = res;
-    rejectCity = rej;
+  let resolveField, rejectField;
+  const field = new Promise((resolve, reject) => {
+    resolveField = resolve;
+    rejectField = reject;
   });
-  const field = new Promise((res, rej) => {
-    resolveField = res;
-    rejectField = rej;
-  });
-  const giveCity = (c) => {
-    if (!disposed && !cityDone) {
-      cityDone = true;
-      resolveCity(c);
-    }
-  };
-  const giveField = (f) => {
-    if (!disposed && !fieldDone) {
-      fieldDone = true;
-      resolveField(f);
-    }
+  const give = (built) => {
+    if (disposed || settled) return;
+    settled = true;
+    resolveField(built);
   };
   const stop = () => {
-    if (worker) {
-      worker.onmessage = null;
-      worker.onerror = null;
-      try {
-        worker.terminate();
-      } catch {
-        /* gone */
-      }
-      worker = null;
+    if (!worker) return;
+    worker.onmessage = null;
+    worker.onerror = null;
+    try {
+      worker.terminate();
+    } catch {
+      /* gone */
     }
+    worker = null;
   };
-  const onThisThread =
-    here ??
-    (async () => {
-      const [{ buildIntroCity }, { buildTamrielField }] = await Promise.all([
-        import('./introCity.js'),
-        import('./introTamriel.js'),
-      ]);
-      return { buildIntroCity, buildTamrielField };
-    });
+  const onThisThread = here ?? (() => import('./introTamriel.js'));
   const fallBack = async () => {
     if (fellBack || disposed) return;
     fellBack = true;
     stop();
     try {
-      const b = await onThisThread();
-      if (!cityDone) giveCity(b.buildIntroCity());
-      await new Promise((r) => setTimeout(r, 0));
-      if (!fieldDone && !disposed) giveField(b.buildTamrielField());
+      const { buildTamrielField } = await onThisThread();
+      if (!disposed) give(buildTamrielField());
     } catch (error) {
-      if (!cityDone) rejectCity(error);
-      if (!fieldDone) rejectField(error);
+      if (!settled) rejectField(error);
     }
   };
   try {
@@ -79,10 +61,8 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
   if (!worker) void fallBack();
   else {
     worker.onmessage = (event) => {
-      const m = event.data;
-      if (m?.t === 'city') giveCity(m.city);
-      else if (m?.t === 'field') {
-        giveField(m.field);
+      if (event.data?.t === 'field') {
+        give(event.data.field);
         stop();
       } else void fallBack();
     };
@@ -93,10 +73,8 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
     worker.postMessage({ t: 'build' });
   }
   // a rejection nobody is waiting on yet must not surface as unhandled
-  city.catch(() => {});
   field.catch(() => {});
   return {
-    city,
     field,
     dispose() {
       disposed = true;

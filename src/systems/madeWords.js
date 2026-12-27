@@ -1,13 +1,13 @@
 // @ts-check
 // The account service's made words on the page (net/realm/madeGrant.js): what a professions answer put in the pack or
 // laid on a held piece is told to the proof door as kind `made` (proofTold.js), with the service's words as its proof
-// (`pf: { mg }`). A brew's potions, a withdrawal's units and a carried harvest's goods are told by their kind, a temper
+// (`pf: { mg }`). A brew's or a mix's potions, a withdrawal's units and a carried harvest's goods are told by their kind, a temper
 // and a reforge on the piece they changed. A crafted piece carries its own record: it is told as the pack watch first
 // sees it in the lists (`madeSeen`), since the host mints it after the answer is heard. One not seen lapses.
 import { MADE_PER_ENTRY } from '../net/realm/madeGrant.js';
 import { stacks } from '../net/realm/pieceBook.js';
 import { mintPieces, temperItem, reforgeItem } from './smithItems.js';
-import { brewItems } from './alchemyItems.js';
+import { potionsMadeOf } from './alchemyItems.js';
 import { mintMaterialItem } from './professions/profItems.js';
 import { extraStored } from '../net/bagLaw.js';
 import { proofTold, proofOf } from './proofTold.js';
@@ -36,7 +36,7 @@ function told(it, word) {
 
 /**
  * A professions answer heard (`data`, the service's), before the host lays what it made in the pack: its words told
- * for it. A craft's pieces by their records; a brew's potions, a withdrawal's units and a carried harvest's goods by
+ * for it. A craft's pieces by their records; a brew's or a mix's potions, a withdrawal's units and a carried harvest's goods by
  * their kinds. @param {any} data
  */
 export function madeAnswered(data) {
@@ -53,9 +53,9 @@ export function madeAnswered(data) {
   }
   while (pieces.size > MADE_HELD_MAX) pieces.delete(/** @type {string} */ (pieces.keys().next().value));
   if (typeof data.mw !== 'string') return;
-  if (typeof data.potion === 'string') {
-    const it = brewItems(data)[0];
-    if (it) told(it, data.mw);
+  const potions = potionsMadeOf(data);   // a brew's or a mix's
+  if (potions) {
+    if (potions[0]) told(potions[0], data.mw);
     return;
   }
   for (const m of new Set([data.material, data.gem, data.extra && !extraStored(data) ? data.extra : null])) {

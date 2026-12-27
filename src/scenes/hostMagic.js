@@ -51,14 +51,19 @@ import { silenceBlocksCast, silencedText, pressButtonToFireSpellText, DOOR_SPELL
 import { calculateCastCost, castSchool, EFFECT_COST_TABLE } from '../systems/spellcost.js';   // SCHOOLS3: castSchool - the school a signature spell teaches
 import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3: my spell landed - the paths' riders answer it
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
+import '../systems/attributeVitals.js';   // Willpower's magicka and Endurance's health each magic round, registered beside the powers'
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
+import { isFeastRecord } from '../systems/cookItems.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
-import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
-import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
+import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
+import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { bottleBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle; a mixed potion's own
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
 import { potentEffect } from '../net/alchemyLaw.js';   // PROF12: a Potent potion's magnitudes
+import { weakerPotionRefusal, weakerPotionText } from '../systems/spell/potionEffects.js';   // one potion of each Fortify in force
+import { isOnlinePage } from '../systems/online/onlineLane.js';   // online, a potion's Fortify of an attribute takes that rule too
 import { SPELL_CAST_SOUND } from '../systems/enemySpells.js';
 import { ridingDragon, dragonFire, dragonBolt, dragonVolley, dragonAimDistance, DRAGON_BOLT_SPEED, DRAGON_BOLT_DAMAGE } from '../systems/staffDragon.js';   // DRAGON-RIDE: the dragon's shoulder cannons
 import { tallySkill } from '../systems/skills.js';
@@ -81,6 +86,7 @@ import { tellPlayerCast } from '../systems/playerCasts.js';   // EG15: the playe
 import { createHitEffects } from './hitEffects.js';   // AUDIT 26 F033: DaggerfallMissile's impact flash
 import { duelSpellOf } from '../combat/duelCombat.js';   // DUEL1: the harmful half of a spell, which alone may reach a duel opponent
 import { markPlayerHarm, withFoeHarmLanding } from '../systems/harmMark.js';   // REVENANT-HARM: a foe's spell on the player leaves its mark (a death no blow names is its)
+import { withHarmCause, spellHarmCause } from '../systems/harmCause.js';
 import { knockedDown } from '../systems/blowEffects.js';   // TELL6e: knocked down, no cast
 import { sparedByPlayer, isShipmate, boutTeammates } from '../combat/friendlyFire.js';   // SHIPMATES: who the player's spells pass by, and whose blasts pass the player by
 import { flightStop, GROUND_TOUCH_M } from '../systems/flightStop.js';   // the one flight law: cover, walls and the terrain
@@ -184,7 +190,7 @@ export function createPlayerMagic({
   renderer, audio, getTexture, uploadRecord, uploadRecordFrame = null, collider,
   playerEntity, playerSinks, say, surfacePlayer,
   foes, foeSinks, absorbCtx,
-  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box)
+  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box); `{ recall: true }`, a potion's Recall
   onIdentify = null,   // X7: the Identify effect's window seam ({chance, refund}) - same shape as onTeleport
   onDispel = null,     // X9: the creature-dispel sweep seam ({group, chance}) - the host owns the scan and the pool
   onDispelMagic = null,// X10: the bundle-picker seam ({chance}) - the host owns the window
@@ -323,6 +329,15 @@ export function createPlayerMagic({
     readiedSpell = null; readiedFree = false; readiedCost = 0;
     say(why);
     return true;
+  }
+  /** Why a potion's Recall is refused where the player stands, or null: the words a Teleport spell would get. */
+  function recallRefusal() {
+    const asTeleport = { rangeType: 0, effects: [{ type: 43, subType: 255 }] };
+    try {
+      return spellRefusal?.(asTeleport) ?? sandSpellRefusal(asTeleport) ?? pvpSpellRefusal(asTeleport);
+    } catch {
+      return null;
+    }
   }
   /** AUDIT-SEATS G5: this SPELL refused where the player stands (spellRefusal), said, and the ready dropped with it -
    *  true when it is. A host's seam that throws refuses nothing. */
@@ -876,7 +891,9 @@ export function createPlayerMagic({
     // Lich counted as a light cast in an empty room (the quarter, UNCHALLENGED_MAGIC_WEIGHT)
     if (mine && foe?.entity && foe.entity.team !== 'PlayerAlly') noteSkillChallenge(playerEntity, foe.entity);
     let dealt = 0;   // SPELL-NUMBERS: what MY landing struck off the foe, for the damage numbers
+    let shruggedOff = 0;   // an instant death a hard foe shrugged off: no number, nothing taken, one line said
     const landing = sinks?.hurt ? { ...sinks, hurt: (n, o) => {
+      if (refusesInstantDeath(foe.entity, { kind: 'spell', whole: o?.whole })) { shruggedOff += n; return; }
       const d = o?.whole || o?.round ? n : blowTaken(n, striker, foe.entity, null, { kind: 'spell', element: spell?.element ?? null }); if (mine && !o?.round && Number.isFinite(d) && d > 0) dealt += d;   // SPELL-NUMBERS: what it struck, for the number
       if (mine && !o?.round) noteFeudHarm(foe.entity, elementFeudClass(spell?.element), d);
       return sinks.hurt(d, { ...(o ?? {}), element: spell?.element ?? null });   // RVN3: the element rides to the door (its weakness's weight)
@@ -887,8 +904,9 @@ export function createPlayerMagic({
     // answer it (systems/arcanePowers.js). Never a peer's strike spell landed here (its caster is a stand-in), nor a foe's.
     // AUDIT SCHOOLS L1 M6: `took` is what the foe could lose - a 3-point rat takes 3 of a 95-point bolt
     if (caster?.entity === playerEntity && foe?.entity && r) {
-      tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf(r, healthBefore), cast: caster.cast ?? null });
+      tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf({ damage: (r.damage ?? 0) - shruggedOff }, healthBefore), cast: caster.cast ?? null });
     }
+    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death.'));
     // SPELL-NUMBERS (2026-10-28, a player: "they only show on the boss"): MY spell's landing on any foe pops its number
     // as a blow's does (ui/hitNumbers.js, the enhanced HUD's) - only the court's boss and the relay's stand-ins said one
     if (dealt > 0) reportPlayerAttack({ hit: true, damage: Math.round(dealt), target: foe.entity });
@@ -933,6 +951,8 @@ export function createPlayerMagic({
     // Lycanthropy cast in any host reaches the racial override.
     base.morphSelf = () => morphSelf(playerEntity, { nowMinutes: now ? Math.floor(now()) : 0, say });
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
+    // a party feast's gift adds as a dish does: known by its record here, never by a mark its sender could set
+    if (ctx.allyCast && isFeastRecord(spell)) ctx.feast = true;
     // my own held foe's spell that my ward turns back lands on it at the game server, from its own copy's spells: here
     // its caster's door takes none of it
     const turnsOff = !ctx.landed && !!servedFoeCasts()?.leads(caster?.foe);
@@ -943,7 +963,7 @@ export function createPlayerMagic({
     const land = () => (ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx));
     // a foe's spell lands as that foe's harm, so the player's page can say whose spell took its health
     const foeCaster = caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer ? caster.entity : null;
-    const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : land();
+    const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : withHarmCause(spellHarmCause(caster, playerEntity, extraCtx), land);
     if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
     // and one my Spell Absorption drank gave me magicka the game server credits, at its most
     if (turnsOff && r?.absorbed > 0) servedFoeCasts()?.absorbed?.(caster.foe, spell);
@@ -972,6 +992,12 @@ export function createPlayerMagic({
     // :63-68); the marker only rises on CasterOnly arrivals and this
     // is the PLAYER seam - :88-90's player gate, structurally.
     if (r.teleport) onTeleport?.();
+    // A potion's Recall takes the box's Teleport arm at once, refused where a Teleport spell would be
+    if (r.recall) {
+      const why = recallRefusal();
+      if (why) say(why);
+      else onTeleport?.({ recall: true });
+    }
     // X7: the Identify effect opens a window rather than landing. The
     // REFUND happens here, at the one place that charged the cast:
     // Identify.cs:50-56 gives back its own spell point cost (floored
@@ -1590,6 +1616,7 @@ export function createPlayerMagic({
       // person"; a DEPARTURE, Port-Ledger A): in first person the light stays and the candle in front of the face goes
       sprite: mwViewThirdPerson(),
     });
+    renderer?.setNightEye?.(hasActiveEffect(playerEntity, 'nightEye'));   // a potion's Night Eye lifts the scene's ambient light
     for (const m of missiles) {
       if (m.dead) continue;
       ensureMissileBatch(m);
@@ -1793,22 +1820,24 @@ export function createPlayerMagic({
      *  half of Spell Reflection's re-target, and a probe that can only
      *  reach one of them can only see half the bounce. */
     applySpellToFoe,
-    /** U44: EntityEffectManager.DrinkPotion (:903-947). The bundle is
-     *  potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly, the
-     *  recipe's one shared settings struct); this is AssignBundle's
-     *  half - BypassSavingThrows | BypassChance (:942) and the cast
-     *  sound, which DrinkPotion plays for the PLAYER only (:945-946)
-     *  and keys on ElementTypes.Magic. Answers the potion's display
-     *  name, or null for a bottle whose recipe key names nothing -
-     *  DFU's `PotionRecipeKey == 0` guard (:906). */
-    drinkPotion(recipeKey, potent = 0) {
-      const plain = potionBundle(recipeKey);
+    /** EntityEffectManager.DrinkPotion (:903-947). The bundle is potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly,
+     *  the recipe's one shared settings struct); this is AssignBundle's half - BypassSavingThrows | BypassChance (:942)
+     *  and the cast sound, which DrinkPotion plays for the PLAYER only (:945-946) and keys on ElementTypes.Magic. Answers
+     *  the potion's display name; null for a bottle whose recipe key names nothing (`PotionRecipeKey == 0`, :906); and
+     *  `{ refused }`, the line to say, for a bottle kept because every effect in it is weaker than its kind in force. */
+    drinkPotion(recipeKey, potent = 0, mix = null) {
+      const plain = bottleBundle(recipeKey, mix);
       if (!plain) return null;
+      const level = castingLevel(playerEntity);
       // PROF12: a Potent potion (an alchemy station's brew) lays its share on every magnitude (alchemyLaw potentEffect) -
       // AUDIT PROF12 A3: on its duration (and chance) where its magnitude is DFU's default, at the drinker's level
-      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, castingLevel(playerEntity))) } : plain;
-      applySpellToPlayer(pvpPotionBundle(bundle), castingLevel(playerEntity), null,   // PVP-POTIONS: the first effect alone in a fight with a player
-        { bypassSavingThrows: true, bypassChance: true });
+      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, level)) } : plain;
+      const landing = pvpPotionBundle(bundle);   // PVP-POTIONS: the first effect alone in a fight with a player
+      const onePotion = isOnlinePage();
+      const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
+      if (refused) return { refused };
+      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion });
+      if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;
     },

@@ -194,8 +194,6 @@ const BEGUN = Object.freeze({
   strikes: 0,
   bruised: false,
   done: false,
-  spot: -1,
-  hits: 0,
   tracing: false,
   reached: 0,
   slips: 0,
@@ -211,7 +209,6 @@ const BEGUN = Object.freeze({
  *            raise just after it (none on the chop that fells it - the fall groans its own);
  *   mine   - every strike: the swing (the pick's, lower), the blow as it lands (on the glint, the ore's ring);
  *   hand, steady - the kneel; a bruise; the herb pulled at the end;
- *   basket - the kneel; a glint showing; a find, or the glint gone unfound;
  *   trace  - the knife going in, each point passed (the pitch climbing along the line), a slip; the pelt off at the end;
  *   fish   - the throw, the net landing, the tug, the haul begun, the net in at the end.
  * Pure.
@@ -224,7 +221,7 @@ export function actBeats(prev, st, landsIn = 0) {
   const rides = (after) => (lands > 0 ? after : null); // a beat on a blow in the air lands with it
   if (prev.kind == null) {
     Object.assign(prev, BEGUN);
-    if (st.kind === 'hand' || st.kind === 'steady' || st.kind === 'basket') out.push(beat('kneel'));
+    if (st.kind === 'hand' || st.kind === 'steady') out.push(beat('kneel'));
   }
   if (st.kind === 'chop' && st.chops > (prev.chops ?? 0)) {
     out.push(beat('swing'));
@@ -238,10 +235,6 @@ export function actBeats(prev, st, landsIn = 0) {
   }
   if (st.kind === 'steady' && st.bruised && !prev.bruised) out.push(beat('bruise'));
   if ((st.kind === 'hand' || st.kind === 'steady') && st.done && !prev.done) out.push(beat('pluck'));
-  if (st.kind === 'basket') {
-    if (st.spot >= 0 && !(prev.spot >= 0)) out.push(beat('sparkle'));
-    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'find' : 'miss'));
-  }
   if (st.kind === 'trace') {
     if (!st.gentle) {
       if (st.tracing && !prev.tracing) out.push(beat('knife'));
@@ -266,8 +259,6 @@ export function actBeats(prev, st, landsIn = 0) {
   prev.strikes = st.strikes;
   prev.bruised = st.bruised;
   prev.done = st.done;
-  prev.spot = st.spot;
-  prev.hits = st.hits?.length;
   prev.tracing = st.tracing;
   prev.reached = st.tracing ? st.reached : 0;
   prev.slips = st.slips;

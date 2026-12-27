@@ -9,6 +9,7 @@ import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
 import { mintRaidReceipt } from '../../src/net/raid/raidReceipt.js';
 import { arenaPlaceId, arenaLocationIndex } from '../../src/world/arenaLocations.js';   // WW6: a town past the Bay's own id and index
 import { WITNESS } from '../../src/net/nodeLaw.js';
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';
 import { validLootList, generateRandomLoot, LOOT_MATRICES } from '../../src/systems/loot/loot.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
@@ -73,7 +74,7 @@ async function stand(env = {}) {
   };
   // AUDIT TOWN-ECON 2 SVC-1: a report goes with a Watch tick of the account's at the town's pixel (`receipt` null: none)
   const witness = async (who, town = TOWN, receipt = undefined) => s.call('/v1/towns/witness',
-    { town, ...(receipt === null ? {} : { receipt: receipt ?? await mintWatchReceipt({ s: who.id, x: town.px, y: town.py, c: 4000 }, s.gateKey, { subtle, nowS: _now }).catch(() => 'k1.off.map') }) }, who.secret);
+    { town, land: LAND_LAW, ...(receipt === null ? {} : { receipt: receipt ?? await mintWatchReceipt({ s: who.id, x: town.px, y: town.py, c: 4000 }, s.gateKey, { subtle, nowS: _now }).catch(() => 'k1.off.map') }) }, who.secret);
   const confirm = async (town = TOWN) => { for (const h of ['Wita', 'Witb', 'Witc']) await witness(await aged(`${h}${town.map}`), town); };
   const tick = (who, x = TOWN.px, y = TOWN.py, c = 1) => mintWatchReceipt({ s: who.id, x, y, c }, s.gateKey, { subtle, nowS: _now });
   const watch = (who, receipts, sea) => s.call('/v1/towns/watch', sea ? { receipts, sea } : { receipts }, who.secret);   // SEA-TRADE: `sea` the dealings' ticks

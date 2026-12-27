@@ -37,7 +37,9 @@ import { findHarbour, alongside } from '../../../src/systems/naval/shipLife.js';
 import { hash32 } from '../../../src/world/spawnedDungeons.js';
 import { mulberry32 } from '../../../src/combat/blood/bloodArt.js';
 import { sea } from '../../navalSea.mjs';
-import { createWorldLanes, bayLaneWater } from '../../../src/scenes/naval/worldLanes.js';
+import { createWorldLanes, bayLaneWater, bayLaneWaters } from '../../../src/scenes/naval/worldLanes.js';
+import { createWorldLanesAhead } from '../../../src/scenes/naval/worldLanesClient.js';
+import { climatePakOf } from './laneClimate.mjs';
 import { createLaneShips } from '../../../src/scenes/naval/laneShips.js';
 import { inBay } from '../../../src/world/tamriel/tamrielFrame.js';
 import { createWorldPorts } from '../../../src/world/worldWide/worldPorts.js';
@@ -402,7 +404,7 @@ function provokeMe(e) { e.ship.provoked.set('local', 1e9); }
 
 function liftFeed() {
   // PIN MOVED (AUDIT TESA II P7): a lane's reach is the lanes' book's (scenes/naval/worldLanes.js near - past the Bay its own)
-  const i = WORLD.indexOf('  const laneOpen = bayLaneWater(');
+  const i = WORLD.indexOf('  const { open: laneOpen, openNative: laneOpenNative } = bayLaneWaters(');
   const end = '  function laneShips() { laneFeed.step(); }\n';
   const j = WORLD.indexOf(end, i);
   assert.ok(i > 0 && j > i, 'the feed lifted');
@@ -418,10 +420,11 @@ function feedOn({ at = { x: 200, y: 200 }, clock = 1.7e12 } = {}) {
   const origin = nativeOfPixel(at.x, at.y);
   const calls = { liners: [], ways: 0, water: 0 };
   const env = {
-    tvWater: (px, py) => { calls.water++; return water(px, py); }, maps: { getClimateIndex: (px, py) => (open(px, py) ? OCEAN : 1), getRegion: (ri) => ({ mapNames: PORTS.map((p) => p.name) }) },
+    tvWater: (px, py) => { calls.water++; return water(px, py); }, maps: { getClimateIndex: (px, py) => (open(px, py) ? OCEAN : 1), climatePak: climatePakOf((px, py) => (open(px, py) ? OCEAN : 1)), getRegion: (ri) => ({ mapNames: PORTS.map((p) => p.name) }) },
     CLIMATES: { Ocean: OCEAN }, RAID_NATIVE_PIXEL: NATIVE_PIXEL, pixelOfNative,
-    // CLIMATE.PAK's own - this map dilates nothing, so its own climate is the map's
-    bayLaneWater, inBay, undilatedClimateIndex: (m, px, py) => m.getClimateIndex(px, py), kernelSea: null,
+    // CLIMATE.PAK's own - this map dilates nothing, so its own climate is the map's; no worker in node, so the page makes
+    // every lane itself
+    bayLaneWaters, createWorldLanesAhead, woodsBytes: null, etherSea: false, kernelSea: null,
     PORT_LOCATION_IDS: [...PORTS.map((p) => p.id), PORTS[0].id, 5],   // a repeat, and an id the map has not
     mapDict: new Map(PORTS.map((p, k) => [p.id & 0xfffff, { id: p.y * 1000 + p.x, regionIndex: 1, mapIndex: k }])),
     getPixelFromPixelID: (id) => ({ x: id % 1000, y: Math.floor(id / 1000) }),

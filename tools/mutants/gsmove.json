@@ -202,5 +202,42 @@
     "tests": [
       "test/tooling/playtour_move.test.js"
     ]
+  },
+  {
+    "name": "GSMOVE-a-free-batch-held-to-the-floor-alone",
+    "file": "game-server/src/shadow.js",
+    "old": "    return this.freePaceOfSheet(this.sheetOf?.() ?? null, nowMs);\n",
+    "new": "    return FREE_M_PER_S;\n",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-free-batch-under-the-floor",
+    "file": "game-server/src/shadow.js",
+    "old": "  return Math.max(FREE_M_PER_S, (stepCeilings(paceOfSheet(sheet)).foot * (windowS + TIME_SLACK_S)) / windowS);\n",
+    "new": "  return (stepCeilings(paceOfSheet(sheet)).foot * (windowS + TIME_SLACK_S)) / windowS;\n",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-sheets-pace-read-once-for-good",
+    "file": "game-server/src/sheetPaceMemo.js",
+    "old": "    if (last && last.sheet === sheet && atMs - last.atMs < PACE_ASK_MS) return last.value;\n",
+    "new": "    if (last && last.sheet === sheet) return last.value;\n",
+    "tests": [
+      "test/server/gameserver_sheetpacememo.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-sheets-pace-kept-past-another-sheet",
+    "file": "game-server/src/sheetPaceMemo.js",
+    "old": "    if (last && last.sheet === sheet && atMs - last.atMs < PACE_ASK_MS) return last.value;\n",
+    "new": "    if (last && atMs - last.atMs < PACE_ASK_MS) return last.value;\n",
+    "tests": [
+      "test/server/gameserver_sheetpacememo.test.js",
+      "test/server/gameserver_exemptions.test.js"
+    ]
   }
 ]

@@ -58,7 +58,9 @@ import { bowDamageArrow } from '../combat/enemyEquipment.js';   // MAC-N1: the r
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // ROAD-G G2: an arrow owes the flash too (AUDIT 24 wave 46)
 import { knockedDown } from '../systems/blowEffects.js';   // TELL6e: knocked down, no swing
 import { weaponTypeForItem, WEAPON_TYPES } from '../combat/fpsWeapon.js';
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
+import { landHarmAs } from '../systems/harmCause.js';
 import { playerEntity, surfacePlayer, hurtPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
 import { heldPlayerBlow, remarkPlayerBlow } from '../systems/sigil/sigilSetPowers.js';   // AUDIT SETS L3: a guard's blow the arrest flow holds back
 import { SOUND } from '../systems/soundClips.js';
@@ -350,7 +352,7 @@ import { registerPlayerSwingListener } from '../combat/playerWeapon.js';
 import { raceDisplayName } from '../systems/talk/talkSession.js';   // MACRO-ONE: %ra's display name, as world.js reads it
 import { localizedText, getLocalizedLocationName, getLocalizedRegionName, getLocalizedFactionName } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the place names shown
 import { startTutorialTour } from '../ui/tutorialPopup.js';   // TUT1: the welcome tour - and the popups' handler, registered by this host (the four hosts' rule)
-import { HAND_START_QUEST } from '../systems/starts/starts.js';   // START2: a character born in the bench's town
+import { HAND_START_QUEST } from '../systems/starts/starts.js';   // a character born in the bench's town
 import { feltClimateIndex } from '../world/tamriel/tamrielGround.js';   // TESA-LANDS' audit: the body's air past the Bay a zone's own
 
 export async function bootExterior(canvas, renderer, params, status) {
@@ -1371,7 +1373,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
     surfacePlayer();
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) onExhaustedExterior();
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) landHarmAs('exhaustion', onExhaustedExterior);
   };
   // SURV7 - THE SURVIVAL ENV (world.js's twin for the fixed city): where
   // the player stands, for the minute law; the interior ticker and the
@@ -1621,7 +1623,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (_questStarted) return;
     if (!questBridge) { _questStartPending = true; return; }
     _questStarted = true;
-    questBridge.initAtGameStart(HAND_START_QUEST);   // START2: the bench's town is no start - the commission in hand (systems/starts/starts.js)
+    questBridge.initAtGameStart(HAND_START_QUEST);   // the bench's town is no start - the commission in hand (systems/starts/starts.js)
     startTutorialTour();   // TUT1: Daggerfall Online's welcome tour, where DFU's _TUTOR__ spoke its first page (questBridge.js GAME_START_QUESTS)
   };
   /** QX1: the two journal seams a character sheet and an F5 journal
@@ -2693,8 +2695,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     heal: (n) => { if (n > 0) g.entity.health = Math.min(g.entity.maxHealth ?? Infinity, g.entity.health + n); },
     drainMagicka: (n) => { if (n > 0) g.entity.magicka = Math.max(0, (g.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) g.entity.magicka = Math.min(g.entity.maxMagicka ?? Infinity, (g.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.max(0, (g.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.min(maxFatigue(g.entity), (g.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(g, n),
+    restoreFatigue: (n) => restoreFoeFatigue(g, n),
   });
   // ---- TP2 - THE RECALL ANCHOR, IN THE FIXED-CITY HOST ----
   //
@@ -2883,7 +2885,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     say: (l) => townTalk.say(l),
   };
   const magic = createPlayerMagic({
-    onTeleport: () => teleportPrompt(),   // TP2: the 4000 box, the arms this host can take
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // TP2: the 4000 box, the arms this host can take; a potion's Recall, straight to the anchor
     // X11b: the Create Item picker, through the same worldModes opener
     // the streaming host uses - which mounts into whichever slot the
     // current mode actually draws.
@@ -3027,7 +3029,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     // unread rather than eating it for nothing. Named rather than
     // omitted, so the construction sweep sees a DECISION.
     revealMap: null,
-    drinkPotion: (key, potent) => magic.drinkPotion(key, potent),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
+    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, potent, mix),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
     // QX1: the use-click block's quest read
     // (DaggerfallInventoryWindow.cs:1681) and the quest LETTER's
     // display name, off this host's own machine. It was `null` with a
@@ -4542,7 +4544,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     // 4000 box, exactly as world.js hands its own prompt down. Without
     // it the mounted dungeon context kept its standalone refusal and a
     // cast underground did nothing at all.
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
     standLooseFoe: (mobileType, opts) => _standLooseFoe(mobileType, opts),   // AUDIT 68 S23-coven-punishment-interior-only: CreateFoeSpawner stands wherever the player is - the summoning punishments ride the enchantments' mode-routed stand
     // U39: this host never passed a scene context, so every consumer
     // of questSceneCtx().mapId read the `?? 0` fallback - which the

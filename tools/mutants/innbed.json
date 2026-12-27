@@ -31,12 +31,14 @@
  },
  {
   "name": "INN-BED-first-building-tag-one-high",
-  "file": "src/systems/serviceActs.js",
-  "old": "  const tag = (roomKey - buildingKey) / LAYOUT_TAG;",
-  "new": "  const tag = Math.floor(roomKey / LAYOUT_TAG);",
+  "file": "src/world/interior/layoutRoomKey.js",
+  "old": "    tag: (roomNumber - buildingKey) / LAYOUT_TAG_UNIT,",
+  "new": "    tag: Math.floor(roomNumber / LAYOUT_TAG_UNIT),",
   "tests": [
-   "test/systems/serviceacts.test.js"
+   "test/systems/serviceacts.test.js",
+   "test/world/layoutRoomKey.test.js",
+   "test/server/gameserver_interiors.test.js"
   ],
-  "why": "a room at the first building of a town's first block is stamped one layout too high"
+  "why": "a room at the first building of a town's first block is stamped one layout too high, and the game server builds that building under the next layout's packs, its walls and doors where the player's are not"
  }
 ]

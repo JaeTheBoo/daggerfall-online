@@ -28,7 +28,7 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { EnemyAI, isBackFacing, stealthMinute, wouldBeSpawnedInClassic, STEALTH_MAX_DISTANCE, STEALTH_TALLY, STEALTH_SKIP, STEALTH_SEEN } from '../../src/characters/enemy/enemyMotor.js';
-import { backstabChanceOf, tryLanguagePacification } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf, tryLanguagePacification } from '../../src/scenes/hostCombat.js';
 import { calmPuppet, calmLine } from '../../src/scenes/gsCalm.js';
 import { readInputBatch, readGsCalm, GS_SKILL_IDS, GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -95,7 +95,7 @@ test('backstab: the server counts what the page tallies, round the foe and on a 
       const pos = [Math.sin(a) * 3, 0, Math.cos(a) * 3];
       const f = foeAt({ ai: { yaw: 0.3, feet: [0, 0, 0] }, entity: watchful ? { revenant: { edge: { watchful: true } } } : {} });
       const player = pagePlayer();
-      backstabChanceOf(player, isBackFacing(f.ai.yaw, f.ai.feet, pos), f);
+      backstabSkillOf(player, isBackFacing(f.ai.yaw, f.ai.feet, pos), f);
       const { seat } = seatAt(pos);
       tallyBackstab(seat, seatBehind(seat, f), f, 0);
       assert.equal(used(seat, SKILLS.Backstabbing), player.skillUses[SKILLS.Backstabbing], `at ${deg} degrees${watchful ? ', watchful' : ''}`);

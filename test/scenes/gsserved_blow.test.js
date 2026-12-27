@@ -10,6 +10,7 @@ import { GS_FOE_OWNER, readGsHarm } from '../../src/net/gsWire.js';
 import { servedRoll } from '../../src/scenes/gsFoesHost.js';
 import { foeMeleeReaches } from '../../src/scenes/hostCombat.js';
 import { blowScaled } from '../../src/ai/foeBlows.js';
+import { limitedBlow } from '../../src/combat/foeBlowLimit.js';
 import '../../src/systems/sigil/sigilSetPowers.js';
 import { registerPlayerStruckListener, setAttackOnPlayerHook } from '../../src/combat/formulas.js';
 import { playerEntity, hurtPlayer } from '../../src/characters/playerEntity.js';
@@ -71,6 +72,7 @@ function dungeon(from, { layout = [foe()], surplus = new Map(), shared = new Map
     servedRoll,
     foeMeleeReaches,
     blowScaled,
+    limitedBlow,
     playerEntity: me,
     foeDeps: {
       playerEntity: me,
@@ -165,6 +167,13 @@ test('served blow: with no game server, a puppet\'s blow at me rolls here as bef
     assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 6 })), false, 'not the server\'s stream');
     assert.deepEqual(d.seen.hurt, [18]);
   }
+});
+
+test('a blow I roll here is held to the most a dungeon\'s foe takes, after its weight', () => {
+  const d = dungeon(null, { layout: [foe({ entity: { weapon: null, blowsLimited: true } })] });
+  Object.assign(d.playerEntity, { level: 30, maxHealth: 40 });
+  d.resolveFoeMelee(d.state.foes[0], [0, 0, 0], { vsPlayer: true });
+  assert.deepEqual(d.seen.hurt, [16], 'weighed to 18, and held to 40% of 40');
 });
 
 test('served blow: a foe the server does not stream - a shared quest\'s, on the own lane - still rolls here', () => {

@@ -60,3 +60,13 @@ export const GROUP_TEMPLATE_INDICES = Object.freeze({
   // where the port used to throw and C# mints gold pieces.
   Currency: Object.freeze([276]),
 });
+
+/** The plants DFU keeps in both plant groups, a northern and a southern variant of one template. Daggerfall Online
+ *  makes each one ingredient, the northern group's item, where DFU keeps two. */
+export const SHARED_PLANTS = Object.freeze(
+  GROUP_TEMPLATE_INDICES.PlantIngredients1.filter((t) => GROUP_TEMPLATE_INDICES.PlantIngredients2.includes(t)),
+);
+/** A plant's group as the game keeps it: a shared plant is the northern group's, whatever minted it. Any other item's
+ *  group is its own. @param {string} group @param {number} templateIndex */
+export const plantItemGroup = (group, templateIndex) =>
+  group === 'PlantIngredients2' && SHARED_PLANTS.includes(templateIndex) ? 'PlantIngredients1' : group;

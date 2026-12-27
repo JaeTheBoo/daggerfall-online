@@ -679,6 +679,33 @@ export function buildPolyMesh(chf, opts = {}) {
     for (let k = 0; k < la - 1; k++) out.push(pa[(ea + 1 + k) % la]);
     for (let k = 0; k < lb - 1; k++) out.push(pb[(eb + 1 + k) % lb]); return out; };
 
+  // Merge a region's polys two at a time until none can merge: the pair with the longest shared edge first, the earliest
+  // pair on a tie. Only polys that share an edge can merge, so each poly's pairs are found once, by its edges, and kept
+  // in a list. Trying every two polys again after each merge is cubic, and an open floor of thousands takes 20 s.
+  const mergeRegionPolys = (regionPolys) => {
+    const merged = []; // every poly in the order it was made; null once a merge has used it
+    const ownersByEdge = new Map(); // 'from,to' -> the polys that walk that edge in that direction
+    const pairs = []; // { value, first, second }: indices into merged, first < second
+    const add = (poly) => {
+      const index = merged.length, neighbours = new Set();
+      merged.push(poly);
+      for (let e = 0; e < poly.length; e++) for (const owner of ownersByEdge.get(poly[(e + 1) % poly.length] + ',' + poly[e]) ?? []) if (merged[owner]) neighbours.add(owner);
+      for (const first of neighbours) { const value = mergeValue(merged[first], poly); if (value >= 0) pairs.push({ value, first, second: index }); }
+      for (let e = 0; e < poly.length; e++) { const key = poly[e] + ',' + poly[(e + 1) % poly.length], owners = ownersByEdge.get(key); if (owners) owners.push(index); else ownersByEdge.set(key, [index]); }
+    };
+    const isBetter = (a, b) => a.value !== b.value ? a.value > b.value : a.first !== b.first ? a.first < b.first : a.second < b.second;
+    for (const poly of regionPolys) add(poly);
+    for (;;) {
+      let best = null, kept = 0;
+      for (const pair of pairs) { if (!merged[pair.first] || !merged[pair.second]) continue; pairs[kept++] = pair; if (!best || isBetter(pair, best)) best = pair; }
+      pairs.length = kept; // a pair whose poly is gone is dropped here
+      if (!best) return merged.filter(Boolean);
+      const union = mergePolys(merged[best.first], merged[best.second]);
+      merged[best.first] = merged[best.second] = null;
+      add(union);
+    }
+  };
+
   // slice every tri against ONE global grid-line lattice (pitch ~= sqrt(cap)): the merge cap alone can't
   // bound polys - the ear-clip SEEDS room-spanning triangles (a D-P contour has few verts) - and per-poly
   // cuts mint T-junctions that kill the edge-key portal match. One lattice = identical cuts on both sides
@@ -748,13 +775,7 @@ export function buildPolyMesh(chf, opts = {}) {
     if (c.hole) continue; // merged into its outer below
     curReg = c.reg;
     const loop = holesByReg.has(c.reg) ? mergeHoles(c.verts, holesByReg.get(c.reg)) : c.verts;
-    let rp = triangulate(loop).flatMap(sliceTri);
-    for (;;) { let bi = -1, bj = -1, bv = -1;
-      for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const v = mergeValue(rp[i], rp[j]); if (v > bv) { bv = v; bi = i; bj = j; } }
-      if (bv < 0) break;
-      const m = mergePolys(rp[bi], rp[bj]); rp.splice(bj, 1); rp.splice(bi, 1); rp.push(m);
-    }
-    for (const p of rp) polys.push({ verts: p, reg: c.reg, neis: new Array(p.length).fill(-1) });
+    for (const p of mergeRegionPolys(triangulate(loop).flatMap(sliceTri))) polys.push({ verts: p, reg: c.reg, neis: new Array(p.length).fill(-1) });
   }
 
   linkPolyNeighbours(polys);
@@ -783,7 +804,13 @@ function linkPolyNeighbours(polys) {
 // hydrates it in ~1ms. Only the two things the runtime actually queries are serialised: the convex poly
 // mesh (findPath) and a per-cell walkable bitmask (navWalkable). Everything else - neis, the locate
 // index, vertex heights - is cheap to rebuild here from those two, so it is NOT stored.
-const _u8ToB64 = (u) => (typeof Buffer !== 'undefined' ? Buffer.from(u).toString('base64') : btoa(String.fromCharCode(...u)));
+const B64_CHUNK_BYTES = 8192; // fromCharCode takes each byte as an argument on the stack: a browser's worker throws past about 63,000, and most dungeons' masks are larger
+const _u8ToB64 = (u) => {
+  if (typeof Buffer !== 'undefined') return Buffer.from(u).toString('base64');
+  let binary = '';
+  for (let i = 0; i < u.length; i += B64_CHUNK_BYTES) binary += String.fromCharCode(...u.subarray(i, i + B64_CHUNK_BYTES));
+  return btoa(binary);
+};
 const _b64ToU8 = (s) => { if (typeof atob === 'function') { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; } return new Uint8Array(Buffer.from(s, 'base64')); };
 
 // serialise a fully-baked chf into the compact form the map ships. Runs in the compiler (node) only.

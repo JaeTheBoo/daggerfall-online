@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { standHome } from '../homeHarness.mjs';
 import { mintDelveReceipt, verifyDelveReceipt } from '../../src/net/delve/delveReceipt.js';
-import { delveVaultList, vaultDungeonType } from '../../game-server/src/delveVaultRoll.js';
+import { delveVaultList, vaultLocationOf } from '../../game-server/src/delveVaultRoll.js';
 import { vaultServed } from '../../src/scenes/delve/delveVaultServed.js';
 import { setSpoilHome } from '../../src/systems/spoilHome.js';
 import { setPackHome, packRead } from '../../src/systems/packWatch.js';
@@ -34,6 +34,8 @@ const settle = async () => {
 /** A dungeon whose type the files name, and the seed the relay drew for the share. */
 const ROOM = 'dungeon:m187853213';
 const SEED = 0x5eed0d;
+/** The page's own dungeon, an Orc Stronghold (DFRegion.DungeonTypes 2), for its own roll. */
+const ORC_STRONGHOLD = { mapTableData: { dungeonType: 2 } };
 const mint = (/** @type {string} */ s, /** @type {any} */ o = {}) =>
   mintDelveReceipt({ w: ROOM, h: 0x1234abcd, n: 3, s, c: SEED, t: 0, ...o }, o.key === undefined ? pair.privateKey : o.key, { subtle, nowS: nowS() });
 
@@ -104,10 +106,10 @@ test('delve vault played: an honest page shows the server\'s roll at its home\'s
   const had = P.purse();
   const r = await mint(P.player);
   // the page's own roll is at its own level (30); the server's is the home's (1), on the receipt's seed
-  const own = () => delveVaultList(0x0badf00d, 30, { dungeonType: 2 }).map((p) => (p.kind === 'gold' ? { stackCount: p.gold, templateIndex: 570, name: 'Gold' } : p.item));
+  const own = () => delveVaultList(0x0badf00d, 30, { location: ORC_STRONGHOLD }).map((p) => (p.kind === 'gold' ? { stackCount: p.gold, templateIndex: 570, name: 'Gold' } : p.item));
   const items = await vaultServed(r, own, P.entity);
   assert.ok(items);
-  const shown = asOnlinePage(() => delveVaultList(SEED, 1, { dungeonType: vaultDungeonType(ROOM) }));
+  const shown = asOnlinePage(() => delveVaultList(SEED, 1, { location: vaultLocationOf(ROOM) }));
   assert.deepEqual(items.map((it) => printOf(it)), shown.filter((p) => p.kind === 'item').map((p) => printOf(p.item)));
   for (const it of items) addItem(P.entity.items, it);
   await P.read();
@@ -138,7 +140,7 @@ test('delve vault played: a cheating page is refused its own pieces, its coin tw
   assert.equal(P.purse(), had + golds[0].gold);
   // pieces of its own roll, on a seed of its own: none arrives; the server's piece made better: refused
   const served = new Set(spoil.ls.filter((x) => x.item).map((x) => printOf(x.item)));
-  const ownPieces = delveVaultList(0x0badf00d, 30, { dungeonType: 2 }).filter((p) => p.kind === 'item' && !p.item.stackable && !served.has(printOf(p.item)));
+  const ownPieces = delveVaultList(0x0badf00d, 30, { location: ORC_STRONGHOLD }).filter((p) => p.kind === 'item' && !p.item.stackable && !served.has(printOf(p.item)));
   assert.ok(ownPieces.length >= 2);
   const at = (/** @type {number} */ n, /** @type {any} */ it) => P.session.pack({ as: [{ i: id(n), k: 'find', it }] });
   for (const [n, p] of ownPieces.entries()) assert.equal((await at(10 + n, p.item)).rs[0].no, 'source', p.item.name);

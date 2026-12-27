@@ -8,6 +8,8 @@ import { PORTAL_BOOK_TEMPLATE } from './gate/gateSpoils.js';
 import { registerItemUseHandler } from './item/itemTemplates.js';
 import { t } from './textManager.js';
 import { POSE_BOUND, POSE_Y_BOUND, worldPixelOk } from '../net/wire.js';
+import { placeIdKept } from '../world/tamriel/landCarry.js';
+import { pixelMadeId } from '../net/landWitnessLaw.js';
 
 /** The most spots one book keeps. */
 export const PORTAL_BOOK_MAX = 10;
@@ -90,6 +92,58 @@ export function keepPortalSpot(book, spot) {
 }
 /** The book without its `i`th spot (a copy). */
 export const forgetPortalSpot = (/** @type {any[]} */ book, /** @type {number} */ i) => readPortalBook(book).filter((_, j) => j !== i);
+
+/** Whether a spot's town can stand elsewhere on another land past the Bay: a place that keeps its id (an Arena or lore
+ *  place, a capital) moves with the land, and a countryside place's id is made from its pixel. The Bay never moves.
+ *  @param {number} mapId */
+const townCanMove = (mapId) => placeIdKept(mapId) || pixelMadeId(mapId);
+
+/**
+ * A spot moved onto the pixel its town stands on today, and named as the town is named now. A town past the Bay builds
+ * the same buildings wherever the land stands it, so the door's landing moves by the whole pixels the town moved.
+ * Answers the spot, or null where the moved spot falls outside its law.
+ * @param {any} spot @param {{ px: number, py: number, name?: string }} town
+ */
+function spotFollowingTown(spot, town) {
+  const dx = town.px - spot.d[0], dy = town.py - spot.d[1];
+  const name = String(town.name ?? '').slice(0, PORTAL_SPOT_TOWN_MAX) || spot.t;
+  // native z falls as the map pixel's y grows (nativeOnPixel)
+  const landing = [spot.a[0] + dx * NATIVE_PIXEL, spot.a[1], spot.a[2] - dy * NATIVE_PIXEL];
+  return readPortalSpot({ ...spot, t: name, d: [town.px, town.py], a: landing });
+}
+
+/** One spot on today's land (portalBookOnLand): the spot as it stands now, or null where it is forgotten.
+ *  @param {any} spot @param {{ placeOf: (mapId: number) => ({ px: number, py: number, name?: string } | null), countrysideKnown: boolean }} land */
+function spotOnLand(spot, { placeOf, countrysideKnown }) {
+  const town = townCanMove(spot.m) ? placeOf(spot.m) : null;
+  if (town) return spotFollowingTown(spot, town);
+  return pixelMadeId(spot.m) && countrysideKnown ? null : spot;
+}
+
+/**
+ * THE BOOK ON TODAY'S LAND. Each spot follows its town, moved and renamed with it. A countryside spot whose place is
+ * gone is forgotten once the countryside is known. A Bay spot, or one whose town is not known yet, stays as kept.
+ * @param {unknown} book
+ * @param {{ placeOf: (mapId: number) => ({ px: number, py: number, name?: string } | null), countrysideKnown: boolean }} land
+ *   a place by map id on today's land, and whether the countryside past the Bay stands yet
+ * @returns {{ book: any[], moved: any[], forgotten: any[], changed: boolean }} the new book, its moved and lost spots
+ */
+export function portalBookOnLand(book, land) {
+  const kept = readPortalBook(book);
+  /** @type {{ book: any[], moved: any[], forgotten: any[], changed: boolean }} */
+  const today = { book: [], moved: [], forgotten: [], changed: false };
+  for (const spot of kept) {
+    const now = spotOnLand(spot, land);
+    if (!now) {
+      today.forgotten.push(spot);
+      continue;
+    }
+    if (now.d[0] !== spot.d[0] || now.d[1] !== spot.d[1]) today.moved.push(now);
+    today.book.push(now);
+  }
+  today.changed = JSON.stringify(today.book) !== JSON.stringify(kept);
+  return today;
+}
 
 /** The book's words, in the player's language. */
 export const PORTAL_BOOK_TEXT = Object.freeze({

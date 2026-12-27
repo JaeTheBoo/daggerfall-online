@@ -1,0 +1,48 @@
+[
+  {
+    "name": "REFUSE-reasons-unsaid",
+    "file": "game-server/src/refusalTally.js",
+    "old": "  if (!why.size) return '';",
+    "new": "  if (why.size >= 0) return '';",
+    "tests": [
+      "test/server/refusaltally.test.js",
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "REFUSE-reach-said-without-distance",
+    "file": "game-server/src/foes.js",
+    "old": "    return this._refuse(seat, tally, BLOW_REFUSALS.outOfReach, nowMs, `, the foe ${apartM.toFixed(1)} m from its body`);",
+    "new": "    return this._refuse(seat, tally, BLOW_REFUSALS.outOfReach, nowMs);",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "REFUSE-every-blow-said",
+    "file": "game-server/src/foes.js",
+    "old": "    if (nowMs - (tally.toldAt.get(kind) ?? -Infinity) < BLOW_TOLD_MS) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "REFUSE-blow-on-no-foe-uncounted",
+    "file": "game-server/src/foes.js",
+    "old": "      tally.unheld++;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "REFUSE-journal-reads-no-reasons",
+    "file": "tools/lib/gsJournal.mjs",
+    "old": "    why: reasons(blows?.[3]),\n",
+    "new": "    why: {},\n",
+    "tests": [
+      "test/tooling/gsdigest.test.js"
+    ]
+  }
+]

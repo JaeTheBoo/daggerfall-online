@@ -8,10 +8,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const WORKFLOW_DIRECTORY = new URL('../../.github/workflows/', import.meta.url);
 const GITHUB_RUNNER = 'ubuntu-latest';
-// The intro's probes need Chromium, which Playwright 1.56 has no build of for the Ubuntu 26.04 that `ubuntu-latest`
-// hands out.
-const INTRO_RUNNER = 'ubuntu-24.04';
-const INTRO_JOB = 'intro-quality.yml cinematic';
 /** The desktop release builds on three systems, one leg each. */
 const RELEASE_BUILD_JOB = 'release-desktop.yml build';
 const RELEASE_BUILD_RUNNER = '${{ matrix.os }}';
@@ -67,7 +63,7 @@ function triggersOf(text) {
 /** The secrets a job reads, by name, comments aside. */
 const secretsOf = (job) => withoutComments(job.body).match(/secrets\.\w+/g) ?? [];
 
-test('every job runs on GitHub\'s own runners: Ubuntu, the intro on Ubuntu 24.04, the desktop release on its three systems; no workflow names a self-hosted runner or a runner variable', () => {
+test('every job runs on GitHub\'s own runners: Ubuntu, the desktop release on its three systems; no workflow names a self-hosted runner or a runner variable', () => {
   let jobCount = 0;
   for (const { file, text } of workflows) {
     assert.doesNotMatch(withoutComments(text), /self-hosted|vars\.(CI|DEPLOY)_RUNNER/, `${file} names a runner of its own`);
@@ -80,12 +76,10 @@ test('every job runs on GitHub\'s own runners: Ubuntu, the intro on Ubuntu 24.04
         assert.match(job.body, /\n {8}os: \[ubuntu-latest, windows-latest, macos-latest\]\n/);
         continue;
       }
-      assert.equal(job.runsOn, where === INTRO_JOB ? INTRO_RUNNER : GITHUB_RUNNER, `${where} runs on ${job.runsOn}`);
+      assert.equal(job.runsOn, GITHUB_RUNNER, `${where} runs on ${job.runsOn}`);
     }
   }
   assert.ok(jobCount >= 30, `${jobCount} jobs read`);
-  const intro = workflows.find((workflow) => workflow.file === 'intro-quality.yml')?.text ?? '';
-  assert.match(intro, /^ {6}- run: npx playwright install --with-deps chromium$/m, 'Chromium with its system libraries');
 });
 
 test('every job that holds a secret takes it from the production environment, which serves main alone, and a workflow run only by hand starts for the owner alone', () => {

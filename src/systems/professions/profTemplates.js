@@ -67,6 +67,7 @@ import { TEMPLATE as CC, FOOD, registerFoods } from '../survival/food.js';
 import { isOnlinePage } from '../online/onlineLane.js';
 import { BAG_ROW } from '../../net/bagLaw.js'; // BAG1: the Materials Bag (600)
 import { TROPHY_ROW } from '../../net/trophyLaw.js'; // HUNTERS-MARK: the Mounted Trophy (601)
+import './alchemyTemplates.js'; // Alchemy's apparatus and new ingredients (700-813), registered at its import
 
 /** The group every new material mints in: DFU's miscellany (UselessItems2), where Foraging's own items sit - not an
  *  ingredient group, so no maker takes one for an ingredient. */

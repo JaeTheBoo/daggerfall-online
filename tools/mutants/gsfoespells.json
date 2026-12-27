@@ -119,7 +119,7 @@
   {
     "name": "GSFS-a-dispel-ends-nothing",
     "file": "game-server/src/seatMagic.js",
-    "old": "    if (dispels) M.target.activeEffects = [];\n",
+    "old": "      M.target.activeEffects = [];\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -236,8 +236,8 @@
   {
     "name": "GSFS-a-spell-scaled-as-a-blow",
     "file": "game-server/src/seatVitals.js",
-    "old": "const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);",
-    "new": "const raw = foeDamageScaled(f?.entity, dmg);",
+    "old": "const raw = spell ? dmg : limitedBlow(",
+    "new": "const raw = spell ? foeDamageScaled(f?.entity, dmg) : limitedBlow(",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -281,7 +281,7 @@
   {
     "name": "GSFS-a-held-seat-swings",
     "file": "game-server/src/foes.js",
-    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);\n",
+    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(seat, s, BLOW_REFUSALS.paralysed, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -308,8 +308,8 @@
   {
     "name": "GSFS-a-held-seat-drifts-free",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -353,8 +353,8 @@
   {
     "name": "GSFS-wire-the-word-dropped",
     "file": "src/net/gsWire.js",
-    "old": "...spell, ...word, ...said };",
-    "new": "...spell, ...word };",
+    "old": "...spell, ...word, ...said, ...dodging, ...armour };",
+    "new": "...spell, ...word, ...dodging, ...armour };",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
@@ -767,8 +767,8 @@
   {
     "name": "GSFS-a-gift-merged-with-its-own",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
-    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : {};",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -857,7 +857,7 @@
   {
     "name": "GSFS-a-bottle-rolls-its-chance",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
     "new": "const ctx = ally ? { allyCast: true } : {};",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -1235,8 +1235,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-by-the-step",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -1244,8 +1244,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-with-no-time",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]

@@ -15,9 +15,13 @@ installer links. It opens the game, and the launcher only on the first run or wh
   to a temp file, then rename.
 - **The sandbox.** The game window, like the launcher, runs in Chromium's sandbox, so its preload (`app/preload.cjs`)
   can require `electron` alone. The store runs in the main process (`app/lib/storageHost.cjs`) and answers the game's
-  own window over one synchronous channel. The preload keeps the read cache and the list of keys with the store's
-  timings: a value stands 1 s, the list 2 s, and a fresh list empties the cache. A town reads one key hundreds of
-  times a second, so nearly every read stays in the page. A failed write throws in the page, as localStorage's does.
+  own window over one channel. A failed write throws in the page, as localStorage's does.
+- **Reads that never wait.** The main process is busy while a world loads, so a read that waits on it can hold a frame
+  for tens of milliseconds. The preload takes every setting (`Prefs/`) in one request at the first read and answers
+  from memory. At most once a second, behind the reads, it asks which files changed (`prefsSince`) without waiting, so
+  a file edited by hand shows about a second later. An answer asked for before a write of the page's own is dropped. A
+  page that read nothing for 10 s waits for a check. A save slot's text is asked for by its key and stands 1 s, the list
+  of keys 2 s; a fresh list checks every setting too.
 - **userData** is `<appData>/Daggerfall JavaScript` whatever the product is called, so a rename never strands saves,
   prefs or `config.json` (`DAGGER_USER_DATA` moves it). The loader and the shell read one rule for it
   (`app/lib/userDataFolder.cjs`). Updates never move it.

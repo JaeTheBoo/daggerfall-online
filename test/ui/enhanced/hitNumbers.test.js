@@ -4,6 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { NUMBER_KINDS } from '../../../src/ui/combatNumbers/numberKinds.js';
+import { COMBAT_NUMBERS_CSS } from '../../../src/ui/combatNumbers/numberSheet.js';
+import { ENHANCED_CSS } from '../../../src/ui/enhanced/enhancedStyle.js';
+import { PIXEL_STACK } from '../../../src/ui/pixelifyFive.js';
 import { numberFor, showNumber, mountHitNumbers, unmountHitNumbers } from '../../../src/ui/hitNumbers.js';
 import { calculateAttackDamage, setPlayerAttackHook, skillsToHit, calculateSuccessfulHit } from '../../../src/combat/formulas.js';
 import { SKILLS } from '../../../src/systems/skills.js';
@@ -16,7 +20,7 @@ test('HN1: numberFor names every resolution the formula can report', () => {
   assert.deepEqual(numberFor({ hit: true, damage: 0 }), { kind: 'absorbed', text: '0', tag: null });
   assert.deepEqual(numberFor({ hit: true, damage: 7 }), { kind: 'hit', text: '7', tag: null });
   assert.deepEqual(numberFor({ hit: true, damage: 7, critical: true }), { kind: 'crit', text: '7', tag: null });
-  assert.deepEqual(numberFor({ hit: true, damage: 21, backstab: true }), { kind: 'crit', text: '21', tag: 'Backstab' });
+  assert.deepEqual(numberFor({ hit: true, damage: 21, backstab: true }), { kind: 'backstab', text: '21', tag: 'Backstab' });
   // ineffective outranks everything (no roll was ever made); a miss outranks a damage figure
   assert.equal(numberFor({ ineffective: true, hit: true, damage: 9 }).kind, 'ineffective');
   assert.equal(numberFor({ hit: false, damage: 9 }).kind, 'miss');
@@ -33,7 +37,7 @@ test('HN1: the formula reports once per player attack, with the flags, and nothi
   });
   const p = mk(true); const e = mk(false);
   // rolls: the hit roll's dice100 uses rolls(); force everything to succeed
-  const dmgHit = calculateAttackDamage(p, e, { rolls: () => 0.01, backstabChance: 100, say: () => {} });
+  const dmgHit = calculateAttackDamage(p, e, { rolls: () => 0.01, backstabSkill: 100, say: () => {} });
   assert.equal(reports.length, 1, 'one report per attack');
   assert.equal(reports[0].attacker, p);
   assert.equal(reports[0].target, e);
@@ -79,14 +83,15 @@ test('HN1: the overlay is enhanced-only, one node per number, removed when done'
   assert.match(hud, /mountHitNumbers\(\);/, 'the enhanced HUD must register the numbers');
   const classic = readFileSync('src/ui/hud/hud.js', 'utf8');
   assert.ok(!/hitNumbers|mountHitNumbers/.test(classic), 'the classic HUD path must not register the numbers');
-  const css = readFileSync('src/ui/enhanced/enhancedStyle.js', 'utf8');
-  assert.match(css, /#enhanced-hitnums \{ position: fixed; inset: 0; pointer-events: none;/);
-  assert.match(css, /\.hitnum-crit \{ font-size: calc\(36px \* var\(--hud-scale, 1\)\); font-weight: 700; color: #f1c04f;/, 'the crit must be brass and larger');
-  // HN1b: the skin's own face, unsmoothed
-  const num = css.slice(css.indexOf('.hitnum { position: absolute;'), css.indexOf('.hitnum-crit {')).replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(num, /font-family: \$\{PIXEL_STACK\}; -webkit-font-smoothing: none;/, 'the numbers must wear the enhanced face (the five first - FIX-D)');
-  assert.ok(!/Cormorant|Cinzel|var\(--display/.test(num), 'the serif face is the odd one out');
-  assert.match(css, /\.hitnum-miss, \.hitnum-ineffective, \.hitnum-absorbed \{ font-size: calc\(20px \* var\(--hud-scale, 1\)\);/);
+  assert.ok(ENHANCED_CSS.includes(COMBAT_NUMBERS_CSS), 'the enhanced sheet carries the numbers\' own');
+  assert.match(COMBAT_NUMBERS_CSS, /#enhanced-hitnums \{ position: fixed; inset: 0; pointer-events: none;/);
+  const { hit, crit, miss, ineffective, absorbed } = NUMBER_KINDS;
+  assert.deepEqual([crit.color, crit.weight, crit.size > hit.size], ['#f1c04f', 700, true], 'the crit must be brass and larger');
+  // the skin's own face, unsmoothed
+  assert.ok(COMBAT_NUMBERS_CSS.includes(`font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;`), 'the numbers must wear the enhanced face');
+  assert.doesNotMatch(COMBAT_NUMBERS_CSS, /Cormorant|Cinzel|var\(--display/, 'the serif face is the odd one out');
+  assert.match(COMBAT_NUMBERS_CSS, /font-size: calc\(var\(--num-size\) \* var\(--hud-scale, 1\) \* 1px\)/);
+  for (const dim of [miss, ineffective, absorbed]) assert.ok(dim.size < hit.size, 'a blow that did nothing is small');
   assert.match(hud, /getElementById\('enhanced-hitnums'\)\?\.style\.setProperty\('--hud-scale'/, 'the numbers must follow the HUD scale');
   // without a document nothing is created and nothing throws
   assert.equal(showNumber({ kind: 'hit', text: '3', tag: null }), null);

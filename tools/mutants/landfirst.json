@@ -121,8 +121,8 @@
   {
     "name": "LAND-FIRST-the-decks-baked-in-one-frame",
     "file": "src/scenes/comeSailAway/comeSailAwayPool.js",
-    "old": "hull++) { await waitFrame(); deckOf(hull, 0); }",
-    "new": "hull++) deckOf(hull, 0);",
+    "old": "for (const bake of [deckOf, plaques.prime, figureheads.prime]) { await waitFrame(); bake(hull); }",
+    "new": "for (const bake of [deckOf, plaques.prime, figureheads.prime]) bake(hull);",
     "tests": ["test/scenes/landfirst.test.js"]
   },
   {

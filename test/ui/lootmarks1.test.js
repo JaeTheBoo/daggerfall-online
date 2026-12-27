@@ -41,5 +41,5 @@ test('TAB-WHEEL the strip turns under the wheel with no bar, the page held while
   assert.match(p, /tabList\.addEventListener\('wheel', \(e\) => \{\n\s*const over = [^\n]*\n\s*if \(!\(over > 1\)\) return;\n\s*const d = \(Math\.abs\(e\.deltaX\) > Math\.abs\(e\.deltaY\) \? e\.deltaX : e\.deltaY\)[^\n]*\n\s*if \(!d\) return;\n\s*const was = tabList\.scrollLeft;\n\s*tabList\.scrollLeft = Math\.max\(0, Math\.min\(over, was \+ d\)\);\n\s*if \(tabList\.scrollLeft !== was\) e\.preventDefault\(\);/);
   assert.match(p, /\}, \{ passive: false \}\);\n\s*tabList\.addEventListener\('scroll', tabEdges\);/, 'not passive: it may hold the page');
   for (const side of ['right', 'left', 'both']) assert.match(p, new RegExp(`\\.dfchat-tablist\\[data-more="${side}"\\] \\{ -webkit-mask-image: linear-gradient`), side);
-  assert.match(p, /b\.scrollIntoView\?\.\(\{ block: 'nearest', inline: 'nearest' \}\); \}\);/);
+  assert.match(p, /button\.scrollIntoView\?\.\(\{ block: 'nearest', inline: 'nearest' \}\); \}\);/);
 });

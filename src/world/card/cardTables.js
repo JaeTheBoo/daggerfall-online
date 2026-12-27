@@ -81,6 +81,12 @@ export function seatSpots(box) {
   return spots;
 }
 
+/**
+ * A card table as its room holds it. One that is not square-cut brings its own seats (`spots`), the breadth of the
+ * wooden rim between its edge and its cloth (`rail`), and the depth of the King's Gambit board that cloth holds.
+ * @typedef {{aabb: {min: number[], max: number[]}, box?: {min: number[], max: number[]}, matrix?: ArrayLike<number>,
+ *   spots?: ReturnType<typeof seatSpots>, rail?: number, boardDepth?: number}} CardTable
+ */
 const IDENTITY = Object.freeze([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 /**
@@ -91,7 +97,7 @@ const IDENTITY = Object.freeze([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
  * card table. `table` is `{aabb, box?, matrix?}`: the world box (its floor and its top), the model's own box and its
  * matrix (without them, the world box with no turn). `clear(from, to)` is the host's probe: true when nothing stands
  * between the table's middle and the seat's eye and the seat has a floor.
- * @param {{aabb: {min: number[], max: number[]}, box?: {min: number[], max: number[]}, matrix?: ArrayLike<number>}} table
+ * @param {CardTable} table
  * @param {(from: number[], to: number[]) => boolean} clear
  */
 export function cardTableSeats(table, clear) {
@@ -103,7 +109,7 @@ export function cardTableSeats(table, clear) {
   const midL = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2];
   const midW = transformPoint(m, midL[0], midL[1], midL[2]);
   const kept = [];
-  for (const s of seatSpots(box)) {
+  for (const s of table.spots ?? seatSpots(box)) {
     const p = transformPoint(m, s.lx, midL[1], s.lz);
     const q = transformPoint(m, s.lx + s.nx, midL[1], s.lz + s.nz); // a metre in, along the side's inward normal
     const eye = [p[0], floorY + SEATED_EYE_HEIGHT, p[2]];
@@ -138,8 +144,8 @@ export function cardTableSeats(table, clear) {
 /**
  * CARDS3: the table's own frame - `{centre, axisYaw, halfLong, halfShort}`: the middle of its top (world), the yaw its
  * long side runs along (the camera's yaw law), and half its length and breadth - from its own box turned by its matrix
- * (cardTableSeats' table), so the board lies along a turned table too.
- * @param {{aabb: {min: number[], max: number[]}, box?: {min: number[], max: number[]}, matrix?: ArrayLike<number>}} table
+ * (cardTableSeats' table), so the board lies along a turned table too - and the table's own `rail` and `boardDepth`.
+ * @param {CardTable} table
  */
 export function tableFrame(table) {
   const box = table.box ?? table.aabb,
@@ -155,6 +161,8 @@ export function tableFrame(table) {
     axisYaw: yawToward(c[0], c[2], along[0], along[2]),
     halfLong: Math.max(lx, lz) / 2,
     halfShort: Math.min(lx, lz) / 2,
+    rail: table.rail ?? 0,
+    ...(table.boardDepth ? { boardDepth: table.boardDepth } : {}),
   };
 }
 

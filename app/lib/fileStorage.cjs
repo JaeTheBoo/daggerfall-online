@@ -174,6 +174,20 @@ const savesPathOf = (root) => path.join(root, SAVES_DIR);
  */
 const keepsValue = (key) => slotOf(String(key))?.kind !== 'shot';
 
+/**
+ * Which writing of a file this is: it changes when the file is written again, by the game or by hand.
+ * @param {string} file
+ * @returns {string | null} null when the file is not there
+ */
+function fileVersion(file) {
+  try {
+    const { mtimeMs, size } = fs.statSync(file);
+    return `${mtimeMs}:${size}`;
+  } catch {
+    return null;
+  }
+}
+
 /** ONE pref, read straight off its file: no store built, so no scan of Saves/ (FPS-VSYNC, AUDIT 28e: the shell's
  *  launch read of the settings blob built a whole store for it - every slot's folder listed, before the single-instance
  *  lock, 22 ms at 300 slots). Absent or unreadable reads as null, localStorage's answer. */
@@ -206,6 +220,8 @@ function writePref(root, key, value) {
  *             getItem:(k:string)=>string|null,
  *             setItem:(k:string,v:string)=>void,
  *             removeItem:(k:string)=>void,
+ *             prefVersion:(k:string)=>string|null,
+ *             prefsSince:(versions:Map<string,string|null>)=>{ changed:{key:string,value:string,version:string}[], gone:string[] },
  *             rescan:()=>void, root:string }}
  */
 function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
@@ -263,6 +279,22 @@ function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
   // is never kept: it is read only to be shown, and its spelling is
   // the disk's to say.
   const read = new Map();   // key -> { value, at }
+  /** The prefs on the disk: each one's key and its file. */
+  const prefFiles = () => {
+    let entries = [];
+    try { entries = fs.readdirSync(prefsDir, { withFileTypes: true }); } catch { /* no Prefs yet */ }
+    const found = [];
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      if (entry.name.includes(TMP_MARK)) continue;   // a crash's leftover, not a key
+      const key = decodePrefName(entry.name);
+      // A hand-placed Prefs file spelt like a canonical slot key would enumerate as a key whose getItem routes to
+      // Saves/ and answers null: a ghost that also poisons firstFreeKey. setItem can never create it; it is refused.
+      if (key === null || slotOf(key)) continue;
+      found.push({ key, file: path.join(prefsDir, entry.name) });
+    }
+    return found;
+  };
   let keys = [];
   let lastScan = 0;
   const rescan = () => {
@@ -291,20 +323,7 @@ function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
       if (fs.existsSync(path.join(dir, INFO_FILE))) push(SAVE_INFO_PREFIX + n);
       if (shotFileOn(dir)) push(SAVE_SHOT_PREFIX + n);
     }
-    try {
-      for (const e of fs.readdirSync(prefsDir, { withFileTypes: true })) {
-        if (!e.isFile()) continue;
-        if (e.name.includes(TMP_MARK)) continue;   // a crash's leftover, not a key
-        const k = decodePrefName(e.name);
-        if (k == null) continue;
-        // A hand-placed Prefs file spelt like a canonical slot key
-        // would enumerate as a key whose getItem routes to Saves/ and
-        // answers null - a ghost that also poisons firstFreeKey.
-        // setItem can never create the state; rescan refuses it.
-        if (slotOf(k)) continue;
-        push(k);
-      }
-    } catch { /* no Prefs yet */ }
+    for (const { key } of prefFiles()) push(key);
     lastScan = Date.now();
   };
   rescan();
@@ -320,6 +339,24 @@ function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
       return keys.length;
     },
     key: (i) => keys[i] ?? null,
+
+    /** Which writing of a pref is on the disk: null for one that is not there, and for a save slot's key. */
+    prefVersion: (key) => (slotOf(String(key)) ? null : fileVersion(prefPath(root, String(key)))),
+
+    /** The prefs that are not the writings a reader holds (`versions`: key -> version), with their text, and the ones it
+     *  holds that are gone. A file that cannot be read now is left for the next time it is asked. */
+    prefsSince(versions) {
+      const changed = [];
+      const gone = new Set(versions.keys());
+      for (const { key, file } of prefFiles()) {
+        const version = fileVersion(file);   // before the text: a file written in between is told again
+        if (version === null) continue;
+        gone.delete(key);
+        if (version === versions.get(key)) continue;
+        try { changed.push({ key, value: fs.readFileSync(file, 'utf8'), version }); } catch { /* busy: the next time */ }
+      }
+      return { changed, gone: [...gone] };
+    },
 
     getItem(key) {
       key = String(key);

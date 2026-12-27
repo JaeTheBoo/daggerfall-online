@@ -56,8 +56,8 @@
   {
     "name": "CHAT-FIND-no-channel-mark",
     "file": "src/ui/chatPanel.js",
-    "old": "    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, true, query));",
-    "new": "    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, false, query));",
+    "old": "    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, EVERY_KIND, query));",
+    "new": "    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, null, query));",
     "tests": [
       "test/net/chat_find.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "CHAT-FIND-a-tab-keeps-it",
     "file": "src/ui/chatPanel.js",
-    "old": "b.addEventListener('click', () => { if (query) setQuery(''); log.select(tab.id);",
-    "new": "b.addEventListener('click', () => { log.select(tab.id);",
+    "old": "    if (query) setQuery('');   // CHAT-FIND: a tab pressed under a search is that tab's conversation - the search gives way to it\n",
+    "new": "",
     "tests": [
       "test/net/chat_find.test.js"
     ]

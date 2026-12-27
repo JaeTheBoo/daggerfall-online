@@ -29,7 +29,7 @@
   {
     "name": "NODE-OUTLINE-a-tree-flat-s-index-not-its-own",
     "file": "src/scenes/treeHost.js",
-    "old": "[{ batch: g.batch, first: n.flat.i, count: 1,",
+    "old": "[{ batch: g.batch, first: flat.i, count: 1,",
     "new": "[{ batch: g.batch, first: 0, count: 1,",
     "tests": [
       "test/scenes/nodeglint.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "NODE-OUTLINE-a-tree-s-pictures-made-every-call",
     "file": "src/scenes/treeHost.js",
-    "old": "if (!p || p[0].batch !== g.batch || p[0].center !== c) pictured.set(",
-    "new": "if (true) pictured.set(",
+    "old": "if (!p || p[0].batch !== g.batch || p[0].center !== c) made.set(",
+    "new": "if (true) made.set(",
     "tests": [
       "test/scenes/nodeglint.test.js"
     ]

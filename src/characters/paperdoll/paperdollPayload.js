@@ -74,6 +74,7 @@ import { DAEDRA_DESIGNS, daedraOpts } from '../daedra.js';
 import { buildRibcage, buildPelvis, BONE_RAMP } from '../pieces/skeletonBones.js';
 import { buildHorseBody, BAY_RAMP } from '../pieces/centaurBody.js';
 import { buildTusks, buildBrow, IVORY_RAMP } from '../pieces/orcHead.js';
+import { paletteLuma } from '../../formats/dfPalette.js';
 
 /**
  * @param {object} pal a loaded DFPalette
@@ -168,10 +169,7 @@ export function buildPaperdollPayload(pal, img, cif) {
   const haveData = !!(pal && img);
   if (!pal) pal = ourPalette();
   const { width: W, data } = haveData ? img.getDFBitmap() : { width: 0, data: [] };
-  const lum = (i) => {
-    const c = pal.get(i);
-    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-  };
+  const lum = (i) => paletteLuma(pal, i);
   const rampOf = (r0, r1, keep) => {
     const m = new Map();
     for (let y = r0; y <= r1; y++)

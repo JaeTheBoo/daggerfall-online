@@ -10,6 +10,7 @@
 //     npx vite --port 5199 &
 //     PACK_DIR="/path/to/French files for DFU 1.2" PACK_LANG=fr node tools/translationPackProbe.mjs
 import { chromium } from 'playwright';
+import { pressFootPage } from './lib/footPages.mjs';
 import { existsSync, readFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -52,7 +53,7 @@ const open = async () => {
   await page.waitForSelector('.px-menu button', { timeout: 20000 });
   if (await page.locator('.px-acctstage').count())
     await page.locator('.px-acctstage').click({ position: { x: 2, y: 2 } });
-  await page.locator(':is(.px-menu, .px-foot) .door-settings').click();
+  await pressFootPage(page, 'door-settings');
   await page
     .locator('#enhanced-menu .subbtn')
     .filter({ hasText: /^Interface/ })

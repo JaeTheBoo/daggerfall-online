@@ -24,6 +24,26 @@ weapon, armour and poison, on the server's own dice. A record the client stands 
 skipped on both sides, so index `i` names the same foe on every machine. The facing is `layoutFoeYawDeg`, one
 function both sides call.
 
+**The day's foes.** Every roll of the list, its kinds, groups, marks and stronger foes, takes one seed
+(`foeRosterSeed`, `src/systems/dungeon/foeRoster.js`). In a player's own copy of a dungeon it is drawn from the
+dungeon, the copy's owner and the UTC day the roster stood on (`rosterDay`). So two players meet different foes in
+one dungeon, each meets the same foes there all day, and a party meets its leader's. A room all players share, a main
+story dungeon, Privateer's Hold and the crowns' castles take the dungeon's LocationId, so their foes are always the
+same. The page draws the same list from the key of its own room. Where a page's day turned a moment before or after
+the server's, the server's kinds stand on the page too.
+
+**A group's dungeon** (`game-server/src/groupStand.js` `RoomGroup`, `src/systems/party/groupStand.js`). In a
+player's own copy of a dungeon, the room counts the members of one party who stand in it, once a second, on the
+relay's word of who shares a party. Each player past the first gives every foe half its health again, and its blows a
+tenth more, up to `PARTY_MAX` players. A strong foe far from a city takes as many more hits. A foe that is hurt
+keeps the share of its health it has. The size only rises. The room keeps the largest of the day, and so does each
+member's carries (`groups`), by dungeon and day. So a member who comes back alone, or with others, finds the
+dungeon as hard as it was. The next UTC day it starts at one again.
+
+A room all players share, a crown's castle, a building and the open world stand for no group: there the players who
+fight a foe weigh its blows. A foe whose record names its level, a player's ally and a staff event's mini boss keep
+their own strength. A foe led into another room stands at the health that room's group gives it.
+
 **The marks.** The room picks each foe's elite and champion marks before its roster is built (`RoomLoot.mark`,
 Loot). Each foe then wears its own before its kit, as the client's build puts them on. The rule is
 `wearDungeonMarks` (`src/systems/dungeon/foeMarks.js`), which both sides call. An elite takes its health, its
@@ -36,6 +56,15 @@ room built from its keep, wears the same marks. A mark its kind refuses, such as
 `eliteCopyRays` on the room's walls, so the count at each record is the page's. The same mark rule then doubles
 each other foe of it.
 
+**Mixed groups.** Before the marks are picked, any dungeon's groups of one kind are mixed over their kin by the
+client's own `mixFoeGroups` (`src/characters/foeGroups.js`; `04-Characters/Characters-Arc.md`, Mixed groups). It draws by
+the roster's seed at its level, so an Elite dungeon's three at a marker are three kinds.
+
+**Far dungeons.** In a dungeon far from a city, some of the mixed foes then become stronger creatures, and more of them
+are marked champions and elites, by the client's own table (`src/characters/farFoes.js`;
+`03-World/Far-Dungeons.md`). The room keeps its grade as `farGrade`, and its loot is rolled at it. The strong ones stand
+at the rows of their kinds (`standInDungeon`), and `_landBlow` holds each hit on one to its share (`hitTaken`).
+
 **A spawned dungeon.** A dungeon the world stands on a Bay pixel with no MAPS.BSA row has an id of its own: the
 spawns' lane over the pixel. `game-server/src/madeDungeons.js` builds it as its page does. It reads the same
 location index, picks the same template by the world's roll (`pickTemplate`) and clones it under the pixel's id,
@@ -45,11 +74,14 @@ wherever the roll stands one and no location stands.
 
 **A spawn past the Bay.** A spawn the world stands past the Bay has its id in the world's spawn lane, over the
 world pixel's key. Its page dresses it off the continent it traces at boot, so the server installs the same one for
-its thread first (`game-server/src/serverTamriel.js`): the game's picture of Tamriel traced by the page's own
-`preloadTamrielTrace`, and the Bay fitted on it by `fitBayToPicture`. The level source waits for it before it builds
-such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
-composes them, then clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its page stands no
-spawn. A folder without the picture builds no spawn past the Bay.
+its thread first (`game-server/src/serverTamriel.js` `tamrielReady`): the lore land seamed to the folder's own Bay by
+the page's own `preloadLoreTrace`, with its fit. The install reads the Bay's land, heights and regions. If it fails,
+from a missing file or a fault, the thread logs why once and builds nothing past the Bay. The level source waits for
+the install before it builds such a room.
+
+`worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page composes them, then
+clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its page stands no
+spawn. A day's room is laid from that day's roll, as its page lays it (`src/world/dungeon/spawnOfDay.js`).
 
 **A lair past the Bay.** A lair stands on its cell's one site, and its id is the lairs' lane over the cell. The
 server reads it from the page's own place host (`createTamrielPlaces` `lairLocationAt`), handed what the world host
@@ -110,13 +142,23 @@ still steps, so a token left there would never go stale.
 body for it. While the server runs the foes, that client sends each companion swing that reaches a layout foe, a
 rest encounter or a held foe as an `ally` frame: in a dungeon once its own roll hits (`src/scenes/gsFoesHost.js`),
 in a cell and a building as the swing comes due (`src/scenes/gsFoeCasts.js` `companion`). The frame names the foe,
-the companion's number, its species and its feet, and no damage. A corpse spell (`cs`) at a server foe's body is
-dropped, as the server runs no corpse prefab.
+the companion's number, its species and its feet, and a sworn revenant's record id (`rv`), since two sworn ones may
+share a species (`src/scenes/gsAllyFrame.js`). It carries no damage, and no rank, star or kit. A corpse spell (`cs`)
+at a server foe's body is dropped, as the server runs no corpse prefab.
 
 **A companion's roll.** `game-server/src/allyBlows.js` `AllyBlows.blow` judges the blow and rolls it with
 `calculateAttackDamage` from a stand-in. The stand-in is that species built at the seat's level with the
 roster's kit, as DFU rolls one foe's blow at another (`EnemyAttack.cs` `ApplyDamageToNonPlayer`). The blow lands
 as the seat's own (A landed blow and a kill): the foe turns on the seat, and its blows come off the seat's count.
+
+**A sworn revenant's roll.** Its stand-in also wears its strength: its rank, its Blade's stars, a Devoted one's
+loyalty and the kit its player gave it. One rule lays it on the page's body and on the stand-in
+(`src/systems/revenant/swornStrength.js` `applySwornStrength`). The numbers come from the seat's record alone.
+`game-server/src/swornRecords.js` `recordSworn` reads the save's sworn revenants by the page's own law
+(`mergeRevenants`), which holds each to its bounds. A blow's `rv` picks one of them, and only one of the blow's
+species. When the seat's record is read again, the next blow builds the stand-in again. The stand-in's blows wear
+its own copy of the weapon, so the save's weapon keeps its condition. A crew hand names no record. It swings as a
+plain one of its species, and so does a revenant the record does not hold yet.
 
 **A companion's kinds.** The server stands only a species the seat's companions may be (`companionKinds`): each
 crew hand ashore in its record, each hand on a boat's roster and each sworn revenant (`recordCompanions`), and each
@@ -126,7 +168,8 @@ server can stand is rolled all the same, and the log names it once each `ALLY_TO
 refused.
 
 **A companion's judgement.** A seat holds at most `COMPANION_SLOTS`
-numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species. The blow
+numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species and its
+revenant. A revenant stood again under a new number keeps its swing bank and gives its old number back. The blow
 spends the seat's own `HIT_HZ_MAX` bank. The feet must stand within the leash, `CATCH_UP_M` plus
 `ALLY_LEASH_SLACK_M`, of the believed body. The foe must stand within `MELEE_DISTANCE` plus `ALLY_REACH_SLACK_M`
 of the feet across the ground and `ALLY_UP_M` in height, along its trail, with no wall between their chests. Each
@@ -136,11 +179,23 @@ lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave li
 **A companion's shaft and spell.** A shaft that meets a foe carries `sh`. The server takes it from a kind with a
 bow attack alone, from feet within `HELD_SHAFT_M` of the foe with nothing between, and rolls it on the stand-in's
 bow as the seat's shaft. A dungeon's foe shaft reaches the damage door as a shaft (`hurtFromFoe`'s kind), so a
-companion's goes up with `sh` there too. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
-of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
-server lands the spell from it only where the stand-in casts that spell as an area about itself, and its sphere,
-`EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, meets the foe with nothing between. A companion casts at one foe once a
-swing. The room runs the spell's rounds (`spells.js` `_hold`).
+companion's goes up with `sh` there too (`gsFoesHost.js` `gsAllyOf`). A companion's spell carries `sp`, its stock
+index, and no number. It goes up for each foe it met that is the server's: a layout foe, a rest encounter or a held
+foe (`gsFoeCasts.js` `spell`). An area asks from the cast engine (`hostMagic.js` `applySpellToFoe`), and a bolt or
+a touch from the dungeon's missiles (`gsDungeonLed.js` `spell`). The page lands none of it on the foe.
+
+**What a companion's spell gives it.** The server holds no body for a companion, so it lands the foe's half of a
+Transfer spell alone. The page rolls the companion's own half, on a copy of the foe (`gsFoeCasts.js`
+`landTransferGain`).
+
+**A companion's spell on the server.** The stand-in is built with its kind's spells (`assignEnemySpells`), and the
+server lands the spell from it. It refuses one the stand-in does not hold, or holds for itself alone. It judges the
+reach by the spell's own range (`allyBlows.js` `_carries`). A touch reaches as a swing does, and a bolt as a shaft
+does. An area about the companion reaches `EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, with nothing between. An area
+at range flies as a bolt, and its blast also reaches a foe out of sight beside one in its flight, within
+`EXPLOSION_RADIUS` and `FOE_CAST_SLACK_M`. A cast spends one swing of the companion's bank (`_casts`). A blast comes
+as one frame a foe, so its frames within `ALLY_BLAST_MS` are one cast: each foe once, within `REACHED_WIDTH_M` of
+the first. The room runs the spell's rounds (`spells.js` `_hold`).
 
 **A quest's foes.** The server runs no quest foe's brain. The quest's owner spawns and steps its quest foes on its
 own client, on its own lane (`Multiplayer.md`), and its party stands them as puppets. The server holds each one
@@ -185,7 +240,30 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   between the two refuses nothing.
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
-  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
+  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`). The hands are read at each swing, so a pair taken up or
+  put away during a visit changes the pace at its next swing.
+
+**A refused blow.** The seat's leave line counts its refused blows by reason (`BLOW_REFUSALS`,
+`game-server/src/refusalTally.js`), as it counts its companions' and its shots'. The log says the first of each
+reason, then at most one each `BLOW_TOLD_MS`, with the count so far. An out-of-reach one says how far the foe stood
+from the body the server believes. A blow on a number the server holds no standing foe by is no refusal. The leave
+line counts those apart, on a foe the server does not hold and on a fallen foe, and the log says how long ago a
+fallen one fell. Its page still shows such a foe standing, and no blow takes its health.
+
+**The swing watch.** The swing's rate above is one for every character. The server also times each blow against its own
+character's swing, and only logs what it finds (`game-server/src/swingWatch.js`). The time is the page's own law
+(`getMeleeWeaponAnimTime`) on the seat's record and the weapon the blow named. It adds what the record cannot show yet:
+War Rhythm and Cyclone for their time, the Courier's Haste after a kill, Frenzy at the health the server counts, a
+curse at its best and a set's awake tier. A blow may come `SWING_EARLY_SHARE` sooner than that time, and the rule never
+asks for less than `SWING_LEAST_S`. Only a seat on its character's record is watched.
+
+**Its lines.** Each is `swing watch: ` and one JSON object. `quick` is a blow that came sooner, at most one each
+`QUICK_TOLD_MS` a seat: the weapon, the character's own time, the least time, the time between the blows, and the
+Speed, Strength, bonuses and path it was read from. `visit` counts the seat's blows as it leaves: `judged`, `quick` and
+`untimed` (a weapon in neither hand of the record). `fault` is the seat's first error, which never costs it the blow.
+Not in the time, so left to the slack: a dish's Speed, a festival's, a Quenched blade's, the Mace of Molag Bal's
+Strength and a Cyclone that hit nothing. A gate boss's blows, a duel's and a skill's uses are not watched. Grafana
+reads the lines with the balance log's query (`05-Combat/Balance-Log.md`, Reading it) and this prefix.
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
@@ -208,7 +286,7 @@ with no id in a hand, the record's pack stands.
 **The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
 what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand
 (`oh`), and a technique (`tc`) with its press's number (`tu`), sent by `src/net/gsSwingTerms.js`. The backstab is
-the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabChanceOf`), as a shaft's
+the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabSkillOf`), as a shaft's
 is. The way's modifiers are `playerAttackOptions`'; an off hand counts only where the record holds a pair.
 
 **A technique's blow.** A technique must be the line on the lead weapon (the gauntlets' when bare) or the martial path's signature for its
@@ -501,9 +579,13 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
 - **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet (The seat's sheet), with the
   weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one. The foe's own
   `damageScale` is held out of the roll (`rollAtSeat`, `game-server/src/seatRolls.js`), since the struck client
-  puts its copy's on once (How the client shows it).
-- **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
-  the foe in the last `PARTY_FIGHT_WINDOW_MS`.
+  puts its copy's on once (How the client shows it). The roll still weighs the part of a blow past 30 points by that
+  scale (`damageScaleHeldOut`; heavy harm, `05-Combat/Balance-Arc.md`). The hit is the server's, so the
+  roll reads the struck seat's own
+  hero miss cut (`seatThreatOf`) where the foe answers the hero (`answersSeatHero`).
+- **The weight.** `partyFoeHits` by the players fighting the foe, and by no fewer than the group its room stands for
+  (`fightersWeighed`; A group's dungeon). The fighters are the seats that landed a blow on the foe in the last
+  `PARTY_FIGHT_WINDOW_MS`.
 
 The struck seat alone gets a `harm` frame. A swing that does not reach is a miss, with `far` set.
 
@@ -568,10 +650,11 @@ its signed level. A count starts with its bank full: a credit of `VIT_PVE.bank` 
 after a join rises no higher than the start.
 
 **A blow.** A foe's blow or shaft comes off the count at the foe's own scale (`foeDamageScaled`), the one the struck
-client puts on its copy. One blow never takes a full count to 0: it leaves 1, as the client's full-health guard does.
-The count keeps each blow: its word, what it took, the foe, the time and the count before it. The `harm` frame carries
-`w`, the word of that change. For a seat that reports, it carries `ev` too, a new 32-bit seed from the server's
-random.
+client puts on its copy. In a dungeon it takes at most 40% of the count's maximum, where the seat or the roster stands
+at level 20 or more (`limitedBlow`, `05-Combat/Balance-Arc.md`). One blow never takes a full count to 0: it leaves 1,
+as the client's full-health guard does. The count keeps each blow: its word, what it took, the foe, the time and the
+count before it. The `harm` frame carries `w`, the word of that change. For a seat that reports, it carries `ev` too,
+a new 32-bit seed from the server's random.
 
 **The door's claims.** The client still lands each blow through its own damage door (`hurtPlayer`,
 `src/characters/playerEntity.js`): its evasions, its guards, a Shield and a death save. While it lands a served blow
@@ -587,13 +670,14 @@ the client's clock against the server's.
 
 - **An evasion** stands only where the seed's roll for its registry is under the record's chance.
 - **A registry's guards** keep at most their share of the blow, never past the registry's top (`GUARD_TOPS`), with
-  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's, and Unyielding's cap. Hex and Bedrock
+  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's. Hex and Bedrock
   read the blows the count kept. The Last Stand and Hold the Line read the count before the blow, with
   `GUARD_LINE_SLACK`.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
   kill the server saw, the Reprieve when a blow takes the count across its line, and Gearward on its cooldown.
 - **A Shield** keeps at most the pool that the casts the server saw raised: the seat's own, or a mate's gift. Each
-  blow's claim is held to the share and cap the caster's own record gives (`06-Systems/Shield-Spell.md`).
+  blow's claim is held to the share and cap the caster's own record gives (`06-Systems/Shield-Spell.md`). A bottle's
+  Fire, Frost or Lightning Shield raises the pool too, at most 50, by the drinker's own rule (`bottleShield`).
 - **A death save** stands once its cooldown is past, and Unbroken halves the blows in the window after. The guild's
   mercy stands on the seed's roll under the rank.
 
@@ -604,7 +688,7 @@ or claimed already. It is counted, the first is logged, and the leave line names
 **A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
 (`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
 the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
-Stand and Unyielding; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+Stand; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
 death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
 blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
 could roll, so it cannot count the pool itself: the claim says what the pool kept.
@@ -626,11 +710,13 @@ a foe's spell lands on the client alone.
 - a heal spell the seat cast on itself, used from an item on itself, or a mate gave it (Gifts, below): Heal
   Health's top roll, and Regenerate's top roll each round for its rounds;
 - a declared potion (Potions, below);
-- a landing's leech and a kill's heal, as far as the record's powers give them, and a `gain` frame;
+- a landing's leech, within life steal's limit, and a kill's heal, as far as the record's powers give them, and a
+  `gain` frame;
 - a death save's heal;
 - a rest (A rest, below).
 
-The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank.
+The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank. A
+report at no health is a death and never a rise, however far under 0 the killing blow took the count.
 
 **The bank** is all that a client which keeps nothing off its blows may ignore: a quarter of its maximum once, then a
 thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 300, and the bank refills in about
@@ -805,9 +891,11 @@ the page lands it (`healCast`).
 
 **The record’s gifts.** The server credits what the record’s own powers give, read from what it holds
 (`game-server/src/poolCount.js` `poolBookOf`, cached by sheet). Each magic round: the sky’s `mpRegen`, the Wellspring
-of Artaeum, Grit’s health and fatigue, Hist-Sap and Steadfast, never past what the pool lacks. Each kill: the sky’s
-`killMana`, the wellspring lines, Soul Siphon, Death’s Due, Soul Well, Soul Harvest and Tireless. Each weapon blow
-that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka, the Discipline’s share of the last
+of Artaeum, Willpower’s magicka (`willpowerRegenPct`, `src/systems/attributeVitals.js`), Grit’s health and fatigue,
+Hist-Sap and Steadfast, never past what the pool lacks. Each kill: the sky’s
+`killMana`, the wellspring lines, Soul Siphon, Death’s Due, Soul Well, Soul Harvest and Tireless.
+
+Each weapon blow that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka, the Discipline’s share of the last
 cast’s cost, and the Realm Defender’s Azura’s Prophecy magicka and Meridia’s Preservation health. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
@@ -815,9 +903,20 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 **A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
 save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
-the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
+the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt,
+up to life steal's limit: 5% of maximum health a strike, less what the same blow's leech gives
+(`lifeStealMost`, `src/systems/lifeSteal.js`).
 The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
 sends it in a `gain` frame (`healSent`), which the page lands on its player.
+
+**Titan's Mending.** While the server counts a seat's health, Titanheart's power is the server's alone
+(`game-server/src/seatMending.js`; the rule is `src/systems/loot/titansMending.js`). Each report judges the blows its
+word covers for the first time, after what their claims gave back. A blow that left the seat standing and took the
+power's share of its health wakes the power once it has recovered. A foe's spell and a blow a death save turned wake
+nothing. The recovery runs on the server's clock. Each round falls due a magic round after the last, and the room's
+step credits its heal and sends it in a `gain` frame with `mr`, the round's number. The page lands it and says the
+first round. While a server counts its health (`src/net/gsHealthCounted.js`) the page never wakes or heals for the
+power, so a client cannot wake it, speed it up or repeat it. Offline, `lootPowers.js` runs it.
 
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
@@ -853,8 +952,10 @@ the key’s grid cell. A room source stands the continent in its thread before i
 (`tamrielCapitals.js` `capitalBase`, `cityBlockNames`). A block of the Imperial City’s own fabric is typed as the
 page’s census types it (`imperialFabricBuildings.js` `fabricCellBuildings`). A capital’s port block that the game’s
 files do not hold, a wall or a garden, is no building. A key’s tag above its 24 bits names the town packs its page
-laid (`LAYOUT_ROOM_MODS`). The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern
-pours where the classic block beneath it has none. A tag of no pack is typed nowhere.
+laid (`LAYOUT_ROOM_MODS`). The first building of a town’s first block is keyed `1 << 24`, the tag’s own unit, so a
+key that is a round multiple of it is that building under one tag less (`layoutRoomKey.js` `layoutRoomKeyParts`).
+The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern pours where the classic block
+beneath it has none. A tag of no pack is typed nowhere.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers its pool by it to show the server’s count. A report
@@ -961,8 +1062,10 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
   instant shot, which a bow looses when it is not set to draw and release (the default). Roleplay & Realism's draw
   rule leaves it whole, as on the client.
 - **BOW-FAST.** A bow's own shot carries its stacks and its bow's pull, as the client stamps them (`bowShotStamp`):
-  the stacks count on the server's own gap since the seat's last such shot, with no slack. A technique's shaft and
-  a gun's ball carry neither, and leave the stacks and their clock as they stood.
+  the stacks count on the server's own gap since the seat's last such shot, less `SHOT_CLOCK_SLACK_MS`, so a paced
+  shot that the network or the room's tick brings early stays whole. A shot let in early owes its lead: the next
+  window counts from when that shot was due, so the slack never adds up to a quicker pace (`bowFastHeard`). A
+  technique's shaft and a gun's ball carry neither, and leave the stacks and their clock as they stood.
 - **The hand.** A shot the client says left a pair's off hand (`oh`) is rolled at the off hand's terms,
   `offHandToHit` and `OFF_HAND_BLOW`, where the record holds a pair: a weapon in each hand and no shield, as the
   two-hands law reads them (`handsModeOf`).
@@ -1245,6 +1348,10 @@ Transfer gives its caster its share on the server. A spell the server reflected 
 (`SeatMagic.absorbed`) and sends it as a `gain` after the `harm`, credited to the count, and the page says the
 line from the frame's word (`landServed`).
 
+**The count on the target.** For each landing the count's health, magicka and their maxima are laid on the target
+itself (`lend`), and the maxima taken off after. The sheet's maxima are accessors whose setters write the record's
+stored maximum, so an assignment through the sheet would raise it at each landing.
+
 **The wards the server sees.** A foe's spell meets only what stands on the seat's target: Spell Resistance, Spell
 Absorption, an elemental resistance and Free Action, from five sources. A bottle of the seat's pack is the fifth
 (A bottle, below). The record's saved ones, each held to what
@@ -1254,8 +1361,8 @@ the record's level, read afresh at each landing and round (`heldWards`). A self 
 (`allyCastSpell`) and never merged with the seat's own.
 
 **What ends a hold.** A Cure Paralyzation the seat casts, or a mate gives, ends a paralysis the server holds. A
-Dispel Magic the seat casts ends every effect on its target. The sheet's own immunities count, as the chain reads
-them.
+Dispel Magic the seat casts ends every effect on its target, and credits the count what a temporary Drain on it took.
+The sheet's own immunities count, as the chain reads them.
 
 **A bottle.** A report names the recipe of each bottle its player drank (`p`), and the count hands each to the
 seat's magic (`SeatMagic.drank`). Its wards land as the page lands a bottle: no save, no chance roll
@@ -1264,6 +1371,14 @@ still holds one, on trust, until a newer sheet shows it gone (`owed`); or when t
 does not show yet (`granted`). So one bottle is one ward. Any other is refused and logged once a seat, and the
 page's own ward then keeps nothing off. The magic reads the seat's sheet at every report, so a record read again
 before the word comes still shows the bottle that left.
+
+**A bottle's keyed effects** (`06-Systems/Potion-Effects.md`) land on the target too, and the sheet every roll reads
+wears them (`wearBuffs`). So the server's blows read Fortify Attack and Blind, a foe's spell meets Weakness, and the
+maxima read a Fortify of a vital. A bottle lands at its most and takes the one-potion rule, as its page lands one
+online. What a Fortify of a vital raises is credited to the count (`_bottleSinks`). What a temporary Drain took is
+credited as it ends or is dispelled (`_givenBack`). An elemental shield stands its ward on the target and raises the
+count's Shield pool (The check, above). A report hands its bottles over before the maximum is read, so a raised maximum
+pays the report's rise.
 
 **What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
 (`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
@@ -1283,11 +1398,15 @@ again. A seat with no carries keeps its wards in the room.
 
 **A buff.** The page writes the save's list of effects, so a seat's record reads none of its entries that raise an
 attribute (`seatBuffs.js` `toldOff`): no Fortify, no artifact's gain, no raised ceiling, and a disease's or a
-poison's map only where it lowers. The needs' map keeps what the needs give: a boon is five points of a stat its
+poison's map only where it lowers. Nor does it read any entry a potion's keyed effect lands as, helping or harming:
+the server wears the ones it judged, and a told one would count twice. The needs' map keeps what the needs give: a boon is five points of a stat its
 table names (`NEEDS_TOP`, from `needs.js` `BOON`), so a told entry lifts no stat past an honest one. The body's pace is read before, so movement is judged as it was.
+
 A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
 the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
-the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
+the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's. Of the Fortify spells on one
+stat only the strongest counts, as on the page (`statMods.js` `isSpellFortify`). A party feast's gift is known by
+its record (`isFeastRecord`) and adds as a dish does.
 
 **A vampire's night.** A curse's maps are held to its own table (`character.js` `clipCurses`). A vampire's stat is
 held to a quarter of the record's own stat (`vampireStatAmount`). Its raised ceiling is not the page's: the server
@@ -1305,7 +1424,7 @@ steps reach the server half a trip later still. So for `holdGraceMs` after the l
 replayed with their own input (`SeatMagic.stilled`, asked with each batch's arrival). The grace is the seat's
 measured round trip (`seat.lagMs`) and one batch (`HOLD_MARGIN_MS`), `HOLD_GRACE_TRIP_MS` for a seat with no
 measure, and never past `HOLD_GRACE_MAX_MS`. It is granted once a hold: a Paralysis that lands on a held seat
-begins nothing. The cost is that a page which ignores a hold moves for that long, once a hold.
+begins nothing, and renews the hold only past the seat's save (`06-Systems/Systems-Arc.md`, Paralysis). The cost is that a page which ignores a hold moves for that long, once a hold.
 
 **A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
 still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
@@ -1346,7 +1465,8 @@ server logs that once (`_bow`). The client's own strike sends its spell up as a 
 the blow itself lands, and the blow then meets a body. The blow still connected. The server runs the weapon's on-hit
 powers for it as on a living foe (`seatVitals.js` `weaponLanded`), and its verdict carries the damage the blow rolled
 (`foes.js` `blowOnFelledFoe`), for a swing and for a shaft alike. So the page plays the hit and gives its strike
-gifts, and never plays such a blow as a miss.
+gifts, and never plays such a blow as a miss. The balance log counts the blow in its striker's visit, with nothing
+landed (`05-Combat/Balance-Log.md`).
 
 **A strike's number.** Each strike spell that takes health adds what it took to its blow's verdict, in `ss`, in the
 order the spells landed (`itemSpells.js` `strikeCtx`, `strikeWords`), for a swing and for a shaft alike. The page
@@ -1456,13 +1576,15 @@ encounters' bodies: each list, and every take. A search's find (`srch:`) stays w
 Without the server, the room's host judges the takes, as `bible/06-Systems/Online-Arc.md` says, and the client's
 loot works as it does in any room.
 
-**The terms.** `game-server/src/loot.js` `RoomLoot` mints each container's terms, `{ g, lv, n, tm }`. A pile's
-are minted when the layout stands (`laidOut`), and a body's when its foe dies (`fell`). `g` and `tm` are the wall
-clock, so no two lives of a container share a name. `lv` is the level over every seat in the room
-(`roomBaseLevel`). `n` is the count of seats that fought the foe (`foeFighters`), at most 8. A body lies where
-the client lays its corpse, on the floor under the foe (`floorLanding`), so a flyer killed in the air is looted
-from the floor. A foe that stands again takes its body with it (`rose`). No client mints terms for a container
-the server owns.
+**The terms.** `game-server/src/loot.js` `RoomLoot` mints each container's terms, `{ g, lv, n, tm }`. A pile's are
+minted when the layout stands (`laidOut`), and a body's when its foe dies (`fell`). `g` and `tm` are the wall clock,
+so no two lives of a container share a name. `lv` is the level over every seat in the room (`roomBaseLevel`). `n` is
+the count of seats that fought the foe (`foeFighters`), at most 8. A body lies where the client lays its corpse, on
+the floor under the foe (`floorLanding`), so a flyer killed in the air is looted from the floor. A foe that stands
+again takes its body with it (`rose`). No client mints terms for a container the server owns.
+
+In a player's own copy of a dungeon, `lv` is no more than the level its foes stand at (`level`). So a strong friend
+gets a new character's loot from the weak foes that character's dungeon stands.
 
 **The sweep.** A pile left empty past the respawn time gets new terms at each sweep (`sweep`). The time runs
 from its last take. A pile its room's keep brought back has no base yet, so the sweep rolls it once to see that
@@ -1485,6 +1607,21 @@ none (`markOf`).
 
 The server loads no player, so Unleveled Loot's arms stay off there, except one: a body's gold is divided by the
 terms' level and multiplied by the mod's Luck roll, as a page divides it (`bible/06-Systems/Unleveled-Loot.md`).
+
+**The ground of a roll.** A body carries its own parts and its ground's herb, and a pile's plants are its ground's
+herbs (`bible/06-Systems/Potion-Mixing.md`). The server hands each roll the ground its container lies on
+(`game-server/src/lootGround.js`). A dungeon's is the ground above it, as its page names it (`dungeonWhere`); an
+abyss past the Bay lies on its pit's ground, so a dungeon's level holds the maps. A body in a cell of open country lies
+on its own map pixel. A page's own roll hands the same ground (`roomLootHost.js`), so its list is the server's.
+
+**A caster's potions.** A caster's body rolls its potions with its own finds, by the foe's level and marks, so the
+server's list holds them (`src/systems/loot/casterPotions.js`). No other loot door gives a potion online.
+
+**The tables a roll draws by.** Each room thread reads the gathering tables in force from the account service, with an
+ask signed by the grant key (`/v1/gs/gather-tables`, `src/net/gsGatherTablesLaw.js`). It keeps them as a page keeps
+them (`src/net/regionalBook.js`). Before a read lands, and with no grant key, the code's own tables stand. A roll
+draws by the tables in force when its container's terms were minted (`tm`). A page reads them from its own book
+(`pageTablesAt`), so a page and the server draw alike.
 
 **The list a client shows.** The list is the server's, and no client's roll of it is asked. A seat hears of a
 container with its base: the `s` of a `loot` frame, `[canon, g, pieces, h]`, ahead of the container's word or
@@ -1512,6 +1649,15 @@ A page takes what its eyes see any part of, so a kerb or a post on one line refu
 the two stands on every line. A random pile stands on the floor under its marker, as each page stands it
 (`_pileFeet`), and a fixed pile at its marker. Reach and sight are measured to there, never to the marker. A
 held foe's body is measured to where its page laid the corpse (A held foe's body).
+
+**The carry limit.** A seat on its record's sheet takes only what its character can carry
+(`src/systems/loot/lootCarry.js` `carryRoom`). The server weighs the sheet's pack and purse, plus what the room
+granted the seat since the sheet was read (`game-server/src/lootCarry.js` `LootCarry`). The limit is the
+strength's (`entityMaxEncumbrance`) plus the wagon's free room, since a claim does not say which of the two a piece
+went to. A stack is cut to what fits, and a piece that weighs nothing always fits. A claim that fits none is
+refused `heavy`. Its page says so and saves at once (`gsLootSaves`), and the server reads the record again
+`LOOT_CARRY_REREAD_MS` later, so a pack lightened since the last save is weighed as it is. A seat on the stock
+sheet is not weighed.
 
 **A refusal says why.** The server tells the seat why it refused each claim: the `n` of a `loot` frame,
 `[claim, why]`, sent ahead of the verdict or with it. The page says the reason where it is about where the
@@ -1620,14 +1766,15 @@ health the server's blows take.
 **Marks past the layout.** A record past the client's own layout names no foe of it: a quest's foe or a summon
 stands in that place on the client. Such a record marks nothing there.
 
-**The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It
-keeps the level its roster stood at, and each dead layout foe with its death on the wall clock and where it lies.
-It keeps each pile's and layout body's terms and takes, and each character's bonus places spent and counts left
-(`keep`). The next build of the room stands at that level and takes them back (`restoreDead`, `restore`). A death
-goes on the new thread's clock at its first tick, so the foe stands again on time. A keep lasts the dungeon's
-respawn time past the drop. `KeptRooms` holds at most `KEPT_ROOMS_MAX`, and lets the least recently used go
-first. A room worker posts each keep to the main thread (`pool.js`). The main thread hands it to the worker that
-next builds the room, so a worker that starts again still has it.
+**The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It keeps
+the level and the day its roster stood at, and each dead layout foe with its death on the wall clock and where it
+lies. It keeps each pile's and layout body's terms and takes, and each character's bonus places spent and counts left
+(`keep`). The next build of the room stands at that level, by that day's roll, and takes them back (`restoreDead`,
+`restore`). A death goes on the new thread's clock at its first tick, so the foe stands again on time.
+
+A keep lasts the dungeon's respawn time past the drop. `KeptRooms` holds at most `KEPT_ROOMS_MAX`, and lets the least
+recently used go first. A room worker posts each keep to the main thread (`pool.js`). The main thread hands it to the
+worker that next builds the room, so a worker that starts again still has it.
 
 A drop whose keep throws keeps nothing (`drop`). The room table lets its own keep of the room go, and hands the
 main thread a null keep, which lets that one go too. The log hears of it. So the room's next build stands fresh,
@@ -1766,8 +1913,8 @@ in reach tallies Dodging on the page, as in a dungeon. Under `skills:server` the
 server's count (`src/systems/skills.js` `tallySkill`). The server calls the death.
 
 A swing or a shaft of the player's that reaches a foe the server rolls, held or a dungeon's, still counts on the page
-what the page's own roll counts. A back turned to the player counts Backstabbing as its chance is read
-(`src/scenes/hostCombat.js` `backstabChanceOf`). The foe is noted as the one the blow was traded with, which weighs
+what the page's own roll counts. A back turned to the player counts Backstabbing as its skill is read
+(`src/scenes/hostCombat.js` `backstabSkillOf`). The foe is noted as the one the blow was traded with, which weighs
 the uses past 100 (`src/systems/skillSoftcap.js` `noteSkillChallenge`). The swing reads both in
 `src/combat/playerWeapon.js` `resolveHit`, the shaft in `src/scenes/gsBlowHost.js` `servedShaftHit`. Under
 `skills:server` these tallies also leave the use to the server's count.
@@ -1854,6 +2001,25 @@ server (`gsMagicHost.js` `land`): one `cast` frame a release, naming each held f
 strikes each by its own roll (`spells.js` `_reached`) if it is held and alive, within a missile's whole flight
 of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spell at one target strikes one.
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
+
+**A Troll's body.** A held Troll that falls gets up again unless a spell burns its body (`04-Characters/Enemy-Expansion.md`),
+so its fall tells no kill: `foeFell` lays the body down (`game-server/src/killPay.js`, `downBody.js`). The page holds the
+foe while its body lies, and names it in `on` when a missile of its player's meets it (`gsMagicHost.js` `body`). In a dungeon the
+server's own missile meets it (`missiles.js` `VS_BODIES`). The server rolls the spell on the body, its later rounds too
+(`trollBody.js`). A body it burns tells the kill then, once: to the seat that felled the Troll, or to the one that burnt it where that
+seat is gone or no seat felled it. Every other seat that fought it, the burner too, has its Renown.
+
+**What the page hears of it.** The record of a burnt body carries `bu` 1, and every page that shows the body lays its ash.
+The page holds the rise up to `BURN_ANSWER_S` seconds for that word. A body the page takes away as the Troll rises burns
+no more and pays nothing. A quest's Troll and a world event's tell their kill at the fall. A body carried over a room's
+edge still burns in the next.
+
+**A held foe's empty fatigue.** The server holds a held foe's fatigue, and every spell and round on it drains
+it there. Its brain is its page's, so the server counts each drain that leaves it living with none
+(`ledFoes.js` `ledFatigueDrain`), and its record carries the count (`xd`). At each new count the page staggers
+the foe (`src/characters/enemy/foeFatigue.js` `staggerAtEmptyDrains`), within the stagger's 3 s guard and an
+elite's second wind (`12-Enhanced-AI/Feud-Arc.md`). A count already seen does nothing. The page's own stream tells
+the other players, as it tells any stagger.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion, and a plain foe with boss traits, such as a hold's captain where no elite stands. A raid's leader, the
@@ -1989,8 +2155,8 @@ does not hold (Which foes).
 
 **A power on a blow the server rolled.** The loot's follow-ups and Ruhn's Cleave ride a seat's swing or shaft
 the server rolled, as the page's strike listener hears its own blow (`game-server/src/seatPowers.js`
-`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, and the Cleave on a
-melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
+`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, a short blade's
+follow-up hits, and the Cleave on a melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
 seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
 hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
 the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
@@ -1998,7 +2164,8 @@ the seat as `fu`, with the power's name, and the page shows it as its own follow
 
 **A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
 thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
-point. Spite's share is of what the count took, at the foe's own scale. The page marks such a blow
+point. Spite's share is of what the count took, at the foe's own scale. The thorns' share is of that hit as it was
+before the seat's armour, which the roll's resolution carries (`beforeArmourTimes`). The page marks such a blow
 (`servedPlayerBlow`) and pays neither for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
@@ -2133,6 +2300,11 @@ it then.
 blows is not: the server rolls a foe's blow at a seat with the foe's scale held out (`seatRolls.js` `rollAtSeat`),
 and the struck page multiplies the roll by its own copy's scale (`gsFoesHost.js` `servedRoll`). So each player is
 struck by its own level and Renown, in a cell as in a dungeon.
+
+**Whose accuracy a blow takes.** Whether a blow lands is the server's roll, so the roll reads the struck seat's own
+hero miss cut (`Balance-Arc.md`), not the cut of the seat the room was built for. A foe answers the hero where
+each page's copy of it reads its own: a layout foe and a rest's encounter, unless its record names its level, and a
+led foe that its asker's dungeon or wilds terms scale (`answersSeatHero`, `seatChallenge.js`). An ally never does.
 
 **A foe promoted after its ask.** A raid crowns its leader, a bout tags its fighter and a quest may take a foe once
 it stands, after the ask has gone. Each report compares a held foe's kind and marks with its ask's. One that
@@ -2368,7 +2540,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A dungeon's full frame also says `lv`, the level its foes stand at, and `gz`, the group they stand for past one (`src/scenes/gsRoomStand.js`). A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told, with `fl` 1 for a fall and `qk` 1 for a quest's kill. The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health (the damage the blow rolled where its own roll felled the foe: A strike that fells), `no` 1 for a blow refused, `pz` 1 for a dose spent, `cr` 1 for a critical strike and `bs` 1 for a backstab on a blow that took health, `ss` what each of the weapon's strike spells took, in order, when any took health (A strike's number), and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
@@ -2377,7 +2549,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `swing` `fo` | up | on a `swing` frame in place of `at`: a foe of the server's own the held ally's blow is at, as a `hit` names it, with `xs` 1 for a rest's encounter. `sh` 1 for a shaft. A malformed one closes the socket with 4002 (`readGsSwing`). |
 | `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. With `fo` (and `xs`) it names a foe of the server's own and one held foe, `i` or `at`, never both: the held ally's blow at it, or its blow at the ally, told to the ally's asker. The client leaves a malformed one unplayed (`readGsMaul`). |
-| `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
+| `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. `rv` a sworn revenant's record id, at most `GS_REV_ID_MAX` characters; a crew hand sends none. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
 | `named` | up | `i` a held foe of the seat's, and `rv` the revenant's name it took as it stood: `id`, `rk`, `ad` and `wq` as an ask names them, with `nm` 1 and never `wr`, `wd` or `dr`. A malformed one closes the socket with 4002 (`readGsNamed`). |
 | `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. `ab` 1, never with `rf` or `me`, for one the player's Spell Absorption drank. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
@@ -2391,12 +2563,12 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, with `pass`, the relay's pass for it, when either is no longer what the seat last heard. With the relay's key, the seat takes the id only on that pass. |
 | `id` | down | the answer to an `id` frame: `id` the relay id the seat answers to now, or null, and `ok` 1 when it took the one asked. |
-| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. `dw` the word the seat's Dodging earned: 1 it dodged a hit, 2 the blow only grazed (`GS_HARM_DODGING`), said on the struck page. `ar` what the seat's armour stopped for each 100 points that landed (at most `GS_HARM_ARMOUR_MAX`), none where it stopped nothing, said on the struck page at its own scale of the foe. |
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
 | `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink, 3 a Mages Guild’s recharge. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
-| `vit` `ph` | up | on a `vit` report: the harm the page landed itself since its last report, for the balance log alone, at most `GS_PAGE_HARMS_MAX`. Each is `k` its kind (`GS_PAGE_HARM`: 0 a foe's spell, 1 its round, 2 a foe's blow, 3 other) and `n` the health it took, with the foe's `t` type, `l` level, `d` damage scale, `sp` spell, `el` element, and `i` and `xs` its id, where known. A malformed harm is dropped, never the report. |
+| `vit` `ph` | up | on a `vit` report: the harm the page landed itself since its last report, for the balance log alone, at most `GS_PAGE_HARMS_MAX`. Each is `k` its kind (`GS_PAGE_HARM`: 0 a foe's spell, 1 its round, 2 a foe's blow, 3 a harm no foe dealt, 4 a foe's thorns, 5 a foe's bleed) and `n` the health it took, with the foe's `t` type, `l` level, `d` damage scale, `sp` spell, `el` element, and `i` and `xs` its id, where known. A harm no foe dealt has `c`, its cause's code (`HARM_CAUSES`, 1 to 255). A malformed harm is dropped, never the report. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
@@ -2507,7 +2679,7 @@ Online every dungeon but the shared castles and the undercroft is one (`bible/11
 server builds it as it builds the public room, under the instance's key (`levels.js` `dungeonLevel`). A whole instance
 of a dungeon drawn smaller is the server's only where `GS_REACH` holds `dungeons`.
 
-Six kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
+Seven kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
@@ -2520,8 +2692,16 @@ pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id car
 template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
 tag. The server builds the one size the template draws.
 
+A Cyrodiil hall's id is the halls' lane over its world map pixel's key (`src/net/wire.js` `isHallMapId`). Its rooms
+are the server's as a spawn's are (`03-World/Cyrodiil-Tiers.md`).
+
+A lair's or a spawn's room past the Bay with a day's tag, `.d<day>` after its other tags, is the day's layout
+(`03-World/Dungeon-Day-Rolls.md`). Its size is the day's roll's, so the room is the server's at any size tag. A Bay
+dungeon's room with a day's tag is never the server's. The server reads the day's roll from the account service
+before it builds the room (`game-server/src/dayRollReads.js`).
+
 Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
-Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+Bay that is no spawn, lair or hall. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
 4,232 dungeons, 3,095 are the server's. The other 1,137, built whole under a smaller draw, keep their seat. In a server dungeon:
@@ -2576,7 +2756,7 @@ blow, and a save that moved nothing tells nothing. A tell that was lost is caugh
 more than `BOSS_REC_FRESH_MS` (30 seconds) ago is read again by its revision.
 
 A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
-(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab chance, as the relay's
+(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab, as the relay's
 referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
 draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
 (`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked
@@ -2605,8 +2785,9 @@ them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot
 the technique from the record's bow as a seat's is read (`game-server/src/shots.js` shotTechnique). The first shaft
 of a press opens it after its cooldown. A Volley's later shafts fly with it up to its shaft count and spend no
 round. A Piercing Shot's meet each body once. Such a shaft is weighed by its technique and is not stamped with the
-bow's draw, as the page looses it. A technique the bow does not carry, one before its cooldown, or a shaft past its
-press rolls as a plain shaft.
+bow's draw, as the page looses it. It leaves the bow's BOW-FAST stacks alone, and a plain shaft counts them as a
+seat's shot does. A technique the bow does not carry, one before its cooldown, or a shaft past its press rolls as a
+plain shaft.
 
 Each fight's room tells the body's share of its health with each blow (`hs`, bossBlowLaw.js bodyShareOf) while the
 body is hurt. The stand-in wears that share for that roll alone, so a power that reads a wound, such as Headsman's
@@ -2825,11 +3006,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. Detection is the page's, with the seat's senses (`senseBag`). **Departure:** a seat on the stock sheet is found within 25 m, through walls. |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
-| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. |
+| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. The character's own swing time is only watched (The swing watch). |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
-| A companion's damage | `EnemyAttack.cs` `ApplyDamageToNonPlayer`: `FormulaHelper.CalculateAttackDamage` from the companion's own entity | **Departure.** Rolled on the server from a stand-in: the species at the record's level, with the server's own kit roll. It has no kit of the companion's own, no revenant's stars or devotion, no place's scale and no mentor's level. A client host lands its client's number, held only under `HIT_DMG_MAX`. |
+| A companion's damage | `EnemyAttack.cs` `ApplyDamageToNonPlayer`: `FormulaHelper.CalculateAttackDamage` from the companion's own entity | **Departure.** Rolled on the server from a stand-in: the species at the record's level, with the server's own kit roll. A sworn revenant's rank, stars, devotion and kit are laid on it from the save. It has no place's scale and no mentor's level. A client host lands its client's number, held only under `HIT_DMG_MAX`. |
 | Whom a companion's foe turns on | `ApplyDamageToNonPlayer` turns the foe on the companion | **Departure.** The blow lands as the seat's own: the foe turns on the seat, and the kill, the fighters, the wrath's clock and the loot's killer are the seat's. A client host turns the foe on the companion, and credits the kill to its player. The striker's half of a boss trait resists the blow, where a client host's applies none. |
 | A companion's reach and pace | The companion's own motor and attack frames | **Departure.** The feet are the client's word, held to the leash round the believed body. The reach, the clear line and a swing bank at the species' quickest attack are the server's, inside the seat's `HIT_HZ_MAX`. A client host holds only the relay's rate. |
 | Which companions | The companion's own entity | **Departure.** Only a species the record holds as a companion, at most `COMPANION_SLOTS` at once. A seat with no record lands none. |
@@ -2839,13 +3020,15 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
 | A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised or the stock sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
-| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. A landed wind-up's shape weighs it once (`blowScaled`). |
+| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server, and no fewer than the group its room stands for. A landed wind-up's shape weighs it once (`blowScaled`). |
 | A telegraphed blow | None in DFU: our brain winds up at the player its host notes (`Tactics-Arc.md`) | Kept for each seat: the server notes the seat a foe hunts, at its believed body and its view's yaw (`noteSeat`). The shapes, the timing and the record's fields are the client's. |
 | A wind-up's landing | None in DFU: our brain judges where its target's feet stand at the landing, and online each client judges its own | **Departure.** The server judges the seat's body where it stood when its own screen showed the landing: it holds the verdict for the seat's round trip and `HOLD_MARGIN_MS`, at most `HOLD_MAX_MS` (The hold). A round trip past 175 ms is held no longer, so that seat must leave the mark sooner by the rest (Open). |
 | A seat's lag | None in DFU: one player, no server | **Departure.** The median of a seat's last round trips to a socket ping, which the browser answers by itself. A seat with none measured is not held. A lag is no time unless it is a finite count of ms, 0 or more. |
 | A seat's back | None in DFU: our ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
 | A blow on a wind-up | None in DFU: our poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
+| A foe's empty fatigue | `DaggerfallEntity.SetFatigue` raises `OnExhausted`, which only `PlayerEntity` answers | **Departure.** Kept: a seat's fatigue spell that leaves the server's foe with none staggers it (`src/characters/enemy/foeFatigue.js`), with the client's guards and second wind. A held foe is staggered on its page (Held foes). |
 | A foe's scale | None: our elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
+| A foe's accuracy | None: our hero's accuracy cuts a foe's chance to miss a high-level player | **Departure.** The server rolls the blow at the struck seat's own cut (`rollAtSeat`, `answersSeatHero`). |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
 | Melee tokens | None in DFU: our brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
@@ -2858,7 +3041,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A player's shot | `DaggerfallMissile.cs`: the player's own game flies the shaft and rolls what it strikes | **Departure.** The server flies it on the client's missile law and rolls it with the client's shaft formula on the seat's sheet. The client's own shaft is drawn, and its blow is dropped. |
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
-| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
+| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, less the same slack and any lead owed, for a bow's own shot alone. |
 | A technique's shot | None in DFU: our techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: the game reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
@@ -2900,7 +3083,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A foe's spell on a player | `EntityEffectManager.cs` on the player's own entity | **Departure.** The server decides it and spends the foe's magicka. Under `GS_FOE_SPELLS=page` the client rolls its landing on its own player, from the `harm` frame, and its loss reaches the count in the client's report. Under `server` the server lands it on its own target for the seat, and the client shows it. A missile is drawn on every client and lands nothing there. |
 | A paralysed player | `PlayerMotor.cs` and `WeaponManager.cs`: no input moves it, and its weapon is held | Kept on the page. **Departure.** Under `GS_FOE_SPELLS=server` the server holds the seat as well, for its own rounds: no blow, no shot, and no movement of its own. A cast is not held, as in DFU. |
 | A body's and a pile's list | `EnemyEntity.cs` `SetEnemyCareer` rolls a body's items when it spawns (`GenerateItems`, :328), and `DaggerfallLoot.GenerateItems` a pile's, for one player | **Departure**, the room's rule online: one base for the room, rolled on the container's own dice after the foe dies, by the server and every client alike (`rollContainerBase`). The server mints the terms. |
-| The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), where a client host reads itself and its party. |
+| The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), and in a player's own copy of a dungeon no more than its foes' level, where a client host reads itself and its party. |
 | A container's generation | None: a container lives once, and a save keeps it | **Departure.** `g` is the server's wall clock at the mint. A pile left empty past the dungeon's respawn time since its last take is minted again, one its room's keep brought back too. |
 | A take | The inventory window moves a piece out of the container's items, at the player's word | **Departure.** A claim the server judges by the room's rule (`judgeRoomClaim`), in the seat's own name and at a metered rate. The seat must stand where the server trusts it, `SETTLE_MS` past a jump, within the activation distance (`PlayerActivate.cs`, `src/player/activate.js`) plus `LOOT_REACH_SLACK_M`, with a clear line. |
 | A put | The player puts any piece into a container | **Departure.** The server refuses a put into a container it owns. |
@@ -2939,7 +3122,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   shaman's area landed from the server's copy, paced and spent, its kill the asker's; a turned spell with no ward;
   a charge on foot, far off and twice; a drunk spell's credit by each source, kept under `all` and cut unsaid.
   `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
-  between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
+  between foes, a companion's at a foe the server runs among them, and what a Transfer gives the companion. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
 - `test/server/gameserver_selfheal.test.js` - a held shaman's Heal on itself landed on the server's copy, and the
   words it refuses. `test/scenes/gsselfheal.test.js` - what the page sends of it and what it lands.
@@ -2986,7 +3169,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/gsPassAsk.js` - `createGsPassAsk`: when the page asks the relay for its pass again, and how long it
   waits between asks: none before a pass went up.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
-  and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
+  and landed as the seat's, its spell judged by its range (`_carries`) and its pace (`_casts`); `recordCompanions`,
+  the companions a record holds; `allySwingS`, a species' swing.
+- `game-server/src/swornRecords.js` - `recordSworn`, the sworn revenants a save holds; `takeCompanions`, a record's
+  companions given to its seat; `swornNamed`, the one a blow names; `standSworn`, its strength on its stand-in.
+- `src/systems/revenant/swornStrength.js` - `applySwornStrength`, a sworn revenant's strength on a body, for the page
+  and the server. `src/scenes/gsAllyFrame.js` - `allyFrame`, the `ally` frame each of the page's three doors sends.
 - `game-server/src/itemSpells.js` - `strikeCtx`, the door a weapon's strike spell lands through, and `strikeWords`,
   what its spells took on the verdict; `usedItem`, the
   piece an item's cast names; `castsWhenUsed`, `castsOnUse` and `liveTrap`.
@@ -2996,7 +3184,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   (`realRoundsOf`, `isRealRound`, `gained`) and the lodge they allow, a foe's loose, the rolls both ways and each
   character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
-  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out.
+  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out and the
+  seat's own hero miss cut put in.
+- `game-server/src/seatChallenge.js` - `seatThreatOf`, a seat's hero threat, and `answersSeatHero`, whether a served
+  foe is rolled at each seat's own miss cut.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.
@@ -3006,6 +3197,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/spells.js` - `RoomSpells`: a seat's cast, its landing, the rounds, a foe's cast, a missile's
   landings (`landAt`, `foeLandAt`), a seat's Spell Reflection rolled (`_wardChance`, `sheetOpened`) and each
   character's spell state.
+- `game-server/src/killPay.js`, `game-server/src/downBody.js` - what a kill pays and when, and a body that may yet get
+  up; `test/server/gameserver_trollbody.test.js`
 - `game-server/src/spellFlight.js` - `spellFlight`, the spells' door to the room's flights: a seat's missile, a
   foe's aimed at its seat, and an area's burst.
 - `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's
@@ -3163,8 +3356,15 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   blow refused, counted and logged; a rest encounter struck; the foe that turns on the seat, its blows on the
   seat's count, and a dead seat's companion refused; a companion's shaft and spell; a knelt revenant's species; the
   frame over a socket.
+- `test/server/gameserver_allyspells.test.js` - a companion's spell on a layout foe and a rest encounter: each range
+  from its own reach and none past it, a wall, a blast round a corner, its pace, a blast as one cast, a crew hand's
+  and a sworn revenant's, and with the game's files every spell of every monster's kind.
+- `test/server/gameserver_swornblows.test.js` - a sworn revenant's rank, stars, devotion and weapon in its roll, and
+  a crew hand's roll unchanged; a page's own numbers and an unknown record ignored; one number and one swing bank a
+  revenant; a record read again; the save's weapon unworn; the record's bounds and odd shapes; `rv` on the wire; a
+  dungeon's arrow landed as a shaft from past a swing's reach.
 - `test/scenes/gscompanions.test.js` - a companion's blow up the server's socket with its number, species and feet;
-  one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
+  a shaft marked as one; one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
   doors' reads; the dungeon's numbering at a first blow.
 - `test/scenes/gsquestfoes.test.js` - a quest's foes beside the server's, where the server holds none: the owner's
   lane carries them, a private quest's tagged `pv`, a party member stands them and strikes through the owner, and
@@ -3172,7 +3372,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   minute.
 - `test/scenes/gsdungeonled.test.js` - a dungeon's loose stands the server holds (`gsDungeonLed.js`): which are
   asked for and by what number, a revenant's terms and its fall, the server's health, a swing, a shaft, a spell
-  and any other damage on one, its blow at the player, its body, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
+  and any other damage on one, its blow at the player, its body, a companion's spell at a layout foe, an encounter
+  and a held stand, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
   dungeon's own damage and loot doors over the module's door.
 - `test/scenes/gsfoecast_client.test.js` - a server foe's streamed cast drawn and landing nothing here, at this
   player or at a peer, against a client host's cast at this player.
@@ -3225,7 +3426,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   clone; no MAPS.BSA id that names a spawn; an Elite spawn's three foes at each record; a sample of spawns, where
   each room the relay leaves to the server, at either reach, is one it builds; a castle's id and its one room; the
   server's castle as the page's clone, its halls' court the page's copy, built for every capital at either reach; a
-  spawn past the Bay's id and its lane; the continent installed and the Bay's fit; the server's spawn past the Bay as
+  spawn past the Bay's id and its lane; the continent installed with its fit; the server's spawn past the Bay as
   the page's clone over the page's maps, built at either reach; the sea, past the Veil and Cyrodiil's tiers refused.
 - `test/server/gameserver_lairs.test.js` - a lair's id and its lane; the server's maps and heights as the page's
   boot composes them, the world host's order pinned; the server's lair as the page's place host stands it, cell for
@@ -3257,9 +3458,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   server's clock; a draw of 0; the rounds; a seat's technique; a Volley's fall and its refusals; a Piercing Shot
   through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, their
   refusal and `forget`, the cost and the grid's order; a step's nearest body, a foe's shaft past a trail; BOW-FAST
-  against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
-  rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
-  its client; a shot over a socket.
+  against the client's stamp and its slack, a technique and a gun left out; a Volley over a storey; a character's
+  clocks across a rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path,
+  served and on its client; a shot over a socket.
 - `test/server/gameserver_rounds.test.js` - with no game files: the real and conjured counts, a Volley's rounds and
   its uses, a shaft stuck in a wall and taken back within reach, and the shafts that never stick.
 - `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;
@@ -3380,7 +3581,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
   them for its own blows alone.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
-- **A companion's stand-in** is its species at the seat's level: a sworn revenant's rank, star and gear are not on it.
 
 - **A technique's backstab** is judged at its press on the page and at its blow on the server (`seatSwing`). So a
   foe that turns between the two is struck from behind on one and not on the other.
@@ -3489,13 +3689,16 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **Two judges.** The struck client judges its own feet as well. Its dodge cue can show where the server struck,
   and a landing's push or knockdown comes only where both judged a hit.
 - **Poise.** A seat's blow on the server's foe fills no poise, so it never breaks a wind-up, and the first blow on
-  an overreached foe does not stagger it. So no record carries a stagger (`ws` 1). An overreached foe still takes
-  more from each blow.
+  an overreached foe does not stagger it. An overreached foe still takes more from each blow. A seat's fatigue spell
+  that empties a foe does stagger it, and only then does a record carry a stagger (`ws` 1).
 - **The sheet a foe strikes.** The roll reads the record, or the sheet of a seat with none: buffs, drains and
   wounds since the last save, and mentor mode, are not in it. The armour that wears is the server's copy, and the
   client's own armour does not wear.
-- **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow, so a foe
-  a party fights is no tougher on the server.
+- **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow. So in a room
+  all players share, a foe a party fights is no tougher on the server. In a player's own copy of a dungeon the group's
+  size raises the foe's health itself (A group's dungeon).
+- **A group's size and a crash.** The sizes live in the characters' carries, which a planned stop writes down and a
+  crash does not. After a crash a dungeon starts at the group that stands in it.
 - **The hit sound.** The client plays the hit sound for the weapon its own copy of the foe holds.
 - **A blow in flight.** A `harm` frame on a socket that closes is lost.
 - **A shot in flight at a death.** A shaft or a spell missile a seat loosed before its count called it dead still
@@ -3536,16 +3739,21 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
   A spot or a fire by a patched model can differ from a client's.
 - **A companion's stand-in.** The server rolls a companion's blow from its species at the record's level, with
-  its own kit roll. It holds none of the companion's own kit, a revenant's stars or devotion, a place's scale, a
-  mentor's level, a blade's poison or a wind-up's weight. So a companion lands another blow on a server foe than
-  on a client host's.
+  its own kit roll, and lays a sworn revenant's strength on it. It holds none of a crew hand's own kit, a place's
+  scale, a mentor's level, a blade's poison, a sworn one's war cry or a wind-up's weight. So a companion can land
+  another blow on a server foe than on a client host's.
+- **A sworn revenant's record.** Its rank, stars, loyalty and kit are the save's, which the page writes. The server
+  holds them to the page's own bounds, and judges no other way how they were earned.
 - **A companion's foe.** A server foe a companion strikes turns on the companion's player, since the server holds
   no body for the companion. Its blows come off that player's count.
 - **A leech's credit.** The count credits the record's leech on each landing the server makes as the seat's: a
   companion's blow, a spell and a rider among them. The client's leech heals only the player's own blows, so the
-  credit is the larger.
+  credit is the larger. Each landing's credit is held to life steal's limit for one strike.
 - **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
-  the last save lands nothing on the server's foes, and neither does any companion of a seat with no record.
+  the last save lands nothing on the server's foes, and neither does any companion of a seat with no record. A held
+  revenant that knelt since lands as a plain one of its species until the save holds it. A rank, a star or a weapon
+  gained counts once the server reads a save that holds it: at the seat's next hello, or when its home asks for a
+  read. A moved pack makes the home ask, and a rank or a star alone does not (`src/net/realm/ownRead.js`).
 - **A companion's first blow.** The server builds a companion's stand-in at its first blow, so that blow lands only
   once the build is done.
 - **A body that rises.** The server runs no corpse prefab, so a body of its foes never rises, and a spell at the
@@ -3606,8 +3814,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   stays.
 - **A read refused late.** A seat whose read is still coming is told it gets a bonus (`lb`). Should that read be
   refused, the seat gets none while it stays, and its window shows the client's own roll.
-- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to `FREE_M_PER_S` and the walls,
-  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed. The
+- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to the walls, not
+  to the motor. Its pace is its character's top run at the relay's headroom, plus `TIME_SLACK_S` for early frames
+  (`shadow.js` `freePaceOf`). It is never less than `FREE_M_PER_S`. The pace is read again when the seat's sheet
+  changes, or each `PACE_ASK_MS`. The loot trusts such a batch at once. So a client may cross open ground to a pile at
+  that pace. The
   server did not step it, so it does not know whether the body crouched or swam: the walls are judged at a crouched
   body's chest, and a ceiling such a body passes under stops nothing.
 - **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted
@@ -3619,6 +3830,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
   proves nothing; the feed's signature is the proof.
 - **Past the Bay.** The server lays out the dungeons it finds by their MAPS.BSA map id, the Bay's own data
-  (`bayLocationOf`), the world's spawns, the lairs past the Bay and the capitals' castles (`madeDungeonOf`). Any other dungeon past the Bay
+  (`bayLocationOf`), the world's spawns, the lairs past the Bay, the capitals' castles and Cyrodiil's halls (`madeDungeonOf`). Any other dungeon past the Bay
   gets foes once the server builds it. A building past the Bay has no walls on the server (A building past the
   Bay), so a foe in it can be struck through its page's wall.

@@ -1015,6 +1015,12 @@
    "why": "the nightfall words"
   },
   {
+   "file": "src/systems/worldTick.js",
+   "has": "_sharedClock ? Math.floor(trustedWorldMinutes()) : null",
+   "clock": "event",
+   "why": "the minute a drunk potion counts its rounds on online, so a rest, a journey or the Overworld never spends them"
+  },
+  {
    "file": "src/ui/enhanced/enhancedMenu.js",
    "has": "const copy = onlineCopyOf(snap, sharedClassicMinutes(Date.now()));",
    "clock": "event",

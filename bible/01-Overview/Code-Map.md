@@ -13,7 +13,7 @@ change that adds a directory adds its row here.
 | `src/` | The game client. Everything the browser and the desktop app run. |
 | `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. `server/src/characterHome.js` is a realm character's home and its vault lines (`11-Multiplayer/Character-Home.md`). |
 | `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. `server-account/src/vault.js` is the vault the relay's character homes check characters out of and commit to. |
-| `game-server/` | The game server (a Node process): it verifies the relay's identity tokens and ticks 20 times a second. Its main thread holds the sockets and room workers hold the rooms, each room on the worker its key hashes to (`pool.js`, `roomWorker.js`); a seat's own code is `seats.js`, the same in either. It builds each dungeon and Bay building from ARENA2 with the client's own code (`levels.js`, `interiors.js`), or reads its walls from `places/` (saved by the client's `gs_place`), and refuses a room with neither. It replays each player's movement there, its fixed steps timed as the client's and its jumps where the client says its body jumped, and players connect only with `?gs=`. By default it only reports and moves nobody. Started with `GS_ENFORCE=1`, its welcome says `enforce` and it is the authority on where a body stands: a flag that says a body stands where it cannot sends a numbered `fix`, the place the server last believed, and the client stands its motor there through `spawn` (`gsShadowHost.js`). A door it refuses goes back to that client as the room's `state`. A home is only reported, since its placed pieces are not on the server. A client's word exempts it from nothing: movement it cannot replay is held to a speed, the walls and a bank of long jumps (`shadow.js`), and a door, lever or platform record needs reach, or a chain from a lever within reach (`acts.js`). A torch or other flat that works a lever is a lever on the server too. A realm character's motor stats and jump boost are read from its record (`character.js`, the account service's `/v1/gs/seat`); the client still writes that record. Started with `GS_FOES=1`, it also runs each dungeon's layout foes (`foes.js`): their AI on its walls, each melee blow a player claims judged and rolled from the record, each foe's melee blow rolled on the seat it hunts and sent to that seat alone, and their state streamed to the client as a room host's (`gsFoesHost.js`, `11-Multiplayer/Server-Combat.md`). |
+| `game-server/` | The game server (a Node process): it verifies the relay's identity tokens and ticks 20 times a second. Its main thread holds the sockets and room workers hold the rooms, each room on the worker its key hashes to (`pool.js`, `roomWorker.js`); a seat's own code is `seats.js`, the same in either. It builds each dungeon and Bay building from ARENA2 with the client's own code (`levels.js`, `interiors.js`), or reads its walls from `places/` (saved by the client's `gs_place`), and refuses a room with neither. It replays each player's movement there, its fixed steps timed as the client's and its jumps where the client says its body jumped, and players connect only with `?gs=`. By default it only reports and moves nobody. Started with `GS_ENFORCE=1`, its welcome says `enforce` and it is the authority on where a body stands: a flag that says a body stands where it cannot sends a numbered `fix`, the place the server last believed, and the client stands its motor there through `spawn` (`gsShadowHost.js`). A door it refuses goes back to that client as the room's `state`. A home is only reported, since its placed pieces are not on the server. A client's word exempts it from nothing: movement it cannot replay is held to a speed, the walls and a bank of long jumps (`shadow.js`), and a door, lever or platform record needs reach, or a chain from something within reach the player sets off, such as a lever or a riddle (`acts.js`). A torch or other flat that works a lever is a lever on the server too. A realm character's motor stats and jump boost are read from its record (`character.js`, the account service's `/v1/gs/seat`); the client still writes that record. Started with `GS_FOES=1`, it also runs each dungeon's layout foes (`foes.js`): their AI on its walls, each melee blow a player claims judged and rolled from the record, each foe's melee blow rolled on the seat it hunts and sent to that seat alone, and their state streamed to the client as a room host's (`gsFoesHost.js`, `11-Multiplayer/Server-Combat.md`). |
 | `infra/` | How our own boxes are set up and run the services outside Cloudflare (`11-Multiplayer/Hosting.md`). `beta/` makes the beta's boxes. `relay/` runs the relay as many workerd processes on one box, and `accounts/` the account service across its cores. `backup/` backs the game server up to the CI box, and `live-move/` brings live's accounts and saves off Cloudflare. |
 | `app/` | The desktop app's Electron shell (`main.cjs`, preloads, packaging). |
 | `bible/` | The design reference, one folder a section (`01-Overview/` to `12-Enhanced-AI/`). `Home.md` is the index and holds the rules that bind every change. |
@@ -92,7 +92,6 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Iliac Hand | `systems/iliac/`, `net/iliac/` |
 | Ink maps | `ui/ink/` |
 | Interiors | `world/interior/` |
-| Intro | `ui/intro/` |
 | Items | `systems/item/`, `ui/item/` |
 | King's Gambit | `systems/gambit/`, `net/gambit/` |
 | Level up | `ui/levelUp/` |
@@ -141,6 +140,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Talk | `systems/talk/` |
 | Tamriel (the continent) | `world/tamriel/` |
 | Terrain | `world/terrain/` |
+| Title screen | `ui/intro/` |
 | Touch controls | `ui/touch/` |
 | Towns | `systems/town/`, `ui/town/` |
 | Travel | `systems/travel/`, `ui/travel/` |
@@ -265,7 +265,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/scenes/gate/` | The Oblivion Gate, the world boss on the shared clock (`11-Multiplayer/World-Bosses.md`) - the hosts' wiring. |
 | `src/scenes/ketch/` | The Sky-Ketch (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`) - the hosts' wiring: her sky over Daggerfall and the anchor-lift, the deck host, the fight on the deck and the bridge, the client that boards her. |
 | `src/scenes/livingWorld/` | The living world in the hosts (`06-Systems/Living-World-II.md`): indoors, the roads, the books kept across frames, the watch, the deep's remains. |
-| `src/scenes/naval/` | Ships and the sea in the hosts: the naval host, the crew, the flames; the world's packet lanes, the Bay's and the sea's past it (`worldLanes.js`), and their packets about the player handed to the naval host (`laneShips.js`). |
+| `src/scenes/naval/` | Ships and the sea in the hosts: the naval host, the crew, the flames; the world's packet lanes, the Bay's and the sea's past it (`worldLanes.js`, those past the Bay made on their own worker: `worldLanesWorker.js`), and their packets about the player handed to the naval host (`laneShips.js`). |
 | `src/scenes/quest/` | Quests - the hosts' wiring. |
 | `src/scenes/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - the hosts' wiring: the stars on a screen, their defense on the camp law, and a held star's rewards. |
 | `src/scenes/superDungeon/` | The Abyss Dungeon, the super dungeons (`11-Multiplayer/Super-Dungeons-Look.md`) - the hosts' wiring. |
@@ -304,6 +304,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/ketch/` | The Sky-Ketch's own systems (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the Ketchmaster's hold's spoils, and every line of hers in the player's language. |
 | `src/systems/legacy/` | Project Legacy: age, family, heirs, the realm line (`06-Systems/Legacy-Arc.md`). |
 | `src/systems/livingWorld/` | The living world: its people, towns, caravans, outlaws and trips (`06-Systems/Living-World-II.md`). |
+| `src/systems/scrolls/` | Respec Scrolls (`06-Systems/Respec-Scrolls.md`): the Profession and Mastery Scrolls' rows, registered with their names and pictures, their card's lines, and the read's rules. |
 | `src/systems/lockpick/` | Lockpicking (`06-Systems/Lockpicking.md`): the Lockpick (its row, its home, its picture), the tumblers' law and machine, and their ear. |
 | `src/systems/loot/` | Loot: its tables, powers, rarity, curses, the codex - the law. |
 | `src/systems/map/` | The map's tabs, directory and waypoints. |
@@ -330,11 +331,12 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/soundscape/` | The world heard (`08-Audio/Audio.md` SOUNDSCAPE, SEA-SCORE): the deck's air at sea, the shore's, the wild's and the town's on land, the sea's songs at a helm, the beds made off the main thread and the port's clips loaded - the law. |
 | `src/systems/spell/` | Spells: effects, the spell maker, power and the impact's sound. |
 | `src/systems/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - the law: the covens and the night's coven, the night's stars over the gate's scan, the Witches' Night; the coven's waves, masters and circles, the star's law on a player's screen, every word it says and its sounds; Starfall Glass and a held star's spoils. |
-| `src/systems/starts/` | Where a character's story begins (`06-Systems/Alternate-Starts-Arc.md`): the starts' registry, each province's start dungeon ranked, the start quests' Places, and the start quests themselves (`quests/`). |
+| `src/systems/starts/` | Where a character's story begins (`06-Systems/Alternate-Starts-Arc.md`): the starts' registry, the retired province starts an old save may hold, and the start quests themselves (`quests/`). |
 | `src/systems/studioArt/` | The studio (`07-Rendering/Studio-Art.md`): the game's artists' own pictures (`public/art/studio/`) on the texture door, and the slots they paint. |
 | `src/systems/superDungeon/` | The Abyss Dungeon's law (`11-Multiplayer/Super-Dungeons-Look.md`): the site, the omen, the score, the spoils, the rift's sound and the slots kept on the device. |
 | `src/systems/survival/` | Survival: needs, camping, food, rest, exposure. |
 | `src/systems/talk/` | Talking to people: topics, sessions, macros - the law. |
+| `src/systems/threads/` | Work handed to a worker thread, with the page's own path when no worker can take it (`07-Rendering/Performance-Priority.md`, Work off the main thread). |
 | `src/systems/toybox/` | The developer's toybox (`11-Multiplayer/Toybox.md`): its law, the forge's pieces, the ghost, the invasion and dragon attack's cities, run, marks, news, rewards and offline runner. |
 | `src/systems/town/` | A town's population, seats and watch. |
 | `src/systems/travel/` | Travel's law: the trip, routes and paths, pace, the autopilot, ports, far places and the dungeons on the way. |
@@ -361,6 +363,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/bounty/` | The bounty board's window, its door and its mark on the map. |
 | `src/ui/card/` | The card table's HUD, its panel kit and the binder's page. |
 | `src/ui/collections/` | The Collections page's wardrobe (`10-UI/Collections.md`): the catalogue of every title, aura, profile icon and glyph - where it comes from, whether it can be had now and how - and a kind's part, read and worn through the account's flow. |
+| `src/ui/combatNumbers/` | The numbers a fight raises (`10-UI/Combat-Numbers.md`): their kinds, places and look, and the settings panel with its preview. |
 | `src/ui/eliteGates/` | The Elite Breach on screen (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the start window, the boards, the HUD and the party, the beats, the arch's map mark, the access settings. |
 | `src/ui/enhanced/` | The Enhanced skin's windows and HUD - its windows. |
 | `src/ui/gate/` | The Oblivion Gate on screen: the banner, the boss bar, the damage chart, the ground view, the marks and the title card. |
@@ -369,8 +372,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/hud/` | The classic HUD: vitals, compass, crosshair, active spells - its windows. |
 | `src/ui/icons/` | The drawn icons' art, each drawn by `profileIcons.js` drawnIconNode: the profile icons' shared shapes and motions, Season One's and the daily wares' icons (none a figure, `06-Systems/Aurum.md` section 7) and the effect emblems (`06-Systems/Storefront.md` section 9). |
 | `src/ui/ink/` | The ink maps: town, dungeon, automap - its windows. |
-| `src/ui/intro/` | The intro: its screen, cue, landscape and shaders, the city it draws (`introCity.js`) and the continent (`introTamriel.js`), built in its worker (`introBuildWorker.js`, `introBuild.js`); the Bay's authored shape (`introMap.js`) - its windows. |
-| `src/ui/intro/set/` | The film's set (INTRO4, `10-UI/UI-Arc.md`): the Imperial City as the intro was shot on it - the city's plan (`imperialCity.js`), its landmarks (`capitalImperial.js`) and the shapes they are built of (`capitalShapes.js`), kept as shot, never the game's grown city. |
+| `src/ui/intro/` | The title screen under the main menu (`10-UI/UI-Arc.md`): its screen, view, landscape and shaders, and the continent (`introTamriel.js`), built in its worker (`introBuildWorker.js`, `introBuild.js`); the Bay's authored shape (`introMap.js`). |
 | `src/ui/item/` | Items on screen: the icons, the item maker and the scroller. |
 | `src/ui/ketch/` | The Sky-Ketch on the screen (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the voyage's tracker, the Tonal Warden's bar, her ring on the held map. |
 | `src/ui/legacy/` | Project Legacy: heirs and the realm line (`06-Systems/Legacy-Arc.md`) - its windows. |
@@ -386,6 +388,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |
 | `src/ui/revenant/` | The Revenant on screen: its card, its page and its fate. |
+| `src/ui/scrolls/` | Respec Scrolls on screen (`06-Systems/Respec-Scrolls.md`): the Mastery Scroll's press and read on the Master Skills page. |
 | `src/ui/settings/` | The settings window's law, its map of rows and its copy. |
 | `src/ui/spell/` | Spells on screen: the icons, the icon picker and the spell maker's window. |
 | `src/ui/starfall/` | The Starfall on screen: a fallen star's tracker, the master's bar and the star's colours. |

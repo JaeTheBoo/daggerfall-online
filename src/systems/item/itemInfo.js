@@ -41,6 +41,8 @@ import { srand, rand, randomRangeInclusive } from '../../formats/dfRandom.js';  
 import { fullName } from '../../characters/nameHelper.js';   // %an: NameHelper.FullName(race, gender)
 import { soulTrapNameSuffix } from '../mysticism.js';   // F077: ResolveItemLongName's soul arm
 import { potionRecipeByKey } from '../potions.js';   // IM1: %po's producer (GetPotionRecipe)
+import { mixPotionName } from '../mixShown.js';   // a mixed potion's name, as shown
+import { mixRecordOk } from '../../net/mixLaw.js';
 import { bookTitle } from '../books.js';   // IM1: GetBookTitle's legacy-data arm
 import { dfRandPick } from '../../formats/textRsc.js';   // ROAD-A7: GetRandomTokens' dfRand draw
 import { hasArtifactEffect, hasArtifactSubtype, ARTIFACTS } from '../artifactEffects.js';
@@ -51,6 +53,7 @@ import { isWalletItem, WALLET_CARD_LINES } from '../walletItem.js';   // WALLET1
 import { isSoulCake, isHearthOffering, SOUL_CAKE_TEXT } from '../festival/soulCake.js';   // WITCH1: the festival's two items' cards
 import { isStarglass, STARGLASS_TEXT } from '../starfall/starglass.js';   // AUDIT STAR I2: Starfall Glass's card
 import { isLockpick, LOCKPICK_TEXT } from '../lockpick/lockpickItem.js';   // LOCKPICK: the Lockpick's card
+import { isScroll, scrollCardLines } from '../scrolls/scrolls.js';
 import { isWeirKey } from '../eliteGates/weirKey.js'; import { EG_TEXT } from '../../net/eliteGates/egLaw.js';   // AUDIT EG V (c, L8-6): the Weir Key's card and its line (Elite-Gates.md section 5)
 import { isIliacCard, isCardBinder, iliacCardName, iliacCardLines, BINDER_CARD_LINES, isCardPack, CARD_PACK_LINES } from '../iliac/iliacItems.js';   // CARDS8: a card's name and lines, the binder's
 import { isSurvivalItem, isCampingEquipment, isCampfireKit, isSkillet } from '../survival/items.js';   // SURV5: the survival items' own info box
@@ -542,6 +545,7 @@ export function paintingMacros(info, readVariant) {
  *  at all and the caller falls back to the item's own name. */
 export function potionMacroName(item) {
   if (!isPotion(item) && !isPotionRecipe(item)) return null;
+  if (isPotion(item) && mixRecordOk(item?.mix)) return mixPotionName(item.mix);   // a mixed potion is its own name
   const name = potionRecipeByKey(item?.potionRecipeKey)?.displayName ?? localizedText('unknownPowers', 'Unknown Powers');
   return isPotionRecipe(item) ? name : localizedText('potionOf', 'Potion of %po').replaceAll('%po', () => name);
 }
@@ -602,6 +606,7 @@ const shownSoulName = (soul) => getLocalizedEnemyName(soul, enemyDisplayName(sou
 export function shownItemName(item) {
   const raw = item?.name;
   if (raw == null) return raw;
+  if (mixRecordOk(item.mix)) return mixPotionName(item.mix);   // a mixed potion's, in the player's language
   const name = maskedItemName(String(raw));
   const t = templateByIndex(item.templateIndex);
   if (t && name === t.name) return getLocalizedItemName(t.index, name);
@@ -648,14 +653,14 @@ export function resolveItemName(item) {
  *  result outright rather than decorating it.
  *
  *  The order is DFU's and it matters: an unidentified item or an
- *  artifact returns before any prefix; the two plant groups return
- *  their (northern)/(southern) variant before the material arms can
- *  run at all; a potion answers %po whatever its name was; a quest
- *  parchment answers its signoff; and only the soul trap's suffix is
- *  an APPEND. `longWeaponNameFormatString`, `longArmorNameFormatString`
- *  and `ingredientFormatString` are all "{0} {1}" in the reference
- *  tree (Internal_Strings.csv:1383-1385), and northern/southern read
- *  "(northern)"/"(southern)" (:844-845).
+ *  artifact returns before any prefix; a potion answers %po whatever
+ *  its name was; a quest parchment answers its signoff; and only the
+ *  soul trap's suffix is an APPEND. DFU's plant arm, which adds
+ *  "(northern)" or "(southern)", is left out: here the two variants of
+ *  a plant are one ingredient with one name (itemTemplatesData.js
+ *  SHARED_PLANTS). `longWeaponNameFormatString` and
+ *  `longArmorNameFormatString` are "{0} {1}" in the reference tree
+ *  (Internal_Strings.csv:1383-1384).
  *
  *  `getQuest` is QuestMachine.GetQuest for the parchment arm; a caller
  *  with no quest machine passes none and the plain name stands, which
@@ -693,8 +698,7 @@ function withholdsMaterialPrefix(item) {
  *  materialName for the sub-line - and lost four of them: an arrow, a
  *  helm under HelmAndShieldMaterialDisplay, an artifact and a Legendary
  *  all showed a material DFU withholds, and a potion read "Glass
- *  Bottle", a plant lost its (northern), a soul trap its soul, a quest
- *  letter its signoff. `material` is '' when nothing should say the
+ *  Bottle", a soul trap lost its soul, a quest letter its signoff. `material` is '' when nothing should say the
  *  metal. MAT-SHOW: a Rare or better piece of armour or a weapon still
  *  fills it for the sub-line, while the long name keeps the prefix off
  *  an unidentified drop and off a record's own name. */
@@ -728,17 +732,13 @@ const saysWithheldMaterial = (item) => !item?.artifact && (itemIsIdentified(item
 /** MAT-FILTER: whether the pack says this piece's metal anywhere - in front of its name, inside a maker's mark or a
  *  house's name, or on the sub-line - so a filter by metal never finds a piece by a metal its card withholds. */
 export const itemSaysMaterial = (item) => !!gearMaterialText(item) && (!withholdsMaterialPrefix(item) || saysWithheldMaterial(item));
-function namePartsOf(item, { getQuest = null, differentiatePlantIngredients = true } = {}) {
+function namePartsOf(item, { getQuest = null } = {}) {
   const base = resolveItemName(item);
   if (withholdsMaterialPrefix(item)) {
     // The name stays bare. The metal still goes on the sub-line for Rare and better armour and weapons —
     // an artifact keeps DFU's withhold, and so does an unidentified piece below Rare.
     const material = saysWithheldMaterial(item) ? gearMaterialText(item) : '';
     return { name: base, material };
-  }
-  if (differentiatePlantIngredients) {
-    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('northern', '(northern)')), material: '' };
-    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('southern', '(southern)')), material: '' };
   }
   let material = gearMaterialText(item);
   // PROF3: a Masterwork's name is its maker's mark (bible/06-Systems/Professions-Arc.md 9.2) - "Silverthorn's Mithril
@@ -887,6 +887,7 @@ export function survivalInfoTokens(item) {
   else if (isHearthOffering(item)) for (const text of SOUL_CAKE_TEXT.offering()) out.push({ text, center: true });   // WITCH1
   else if (isStarglass(item)) for (const text of STARGLASS_TEXT.glass()) out.push({ text, center: true });   // AUDIT STAR I2
   else if (isLockpick(item)) for (const text of LOCKPICK_TEXT.card()) out.push({ text, center: true });   // LOCKPICK
+  else if (isScroll(item)) for (const text of scrollCardLines(item)) out.push({ text, center: true });
   else if (isWalletItem(item)) for (const text of WALLET_CARD_LINES) out.push({ text, center: true });   // WALLET1
   else if (isIliacCard(item)) for (const text of iliacCardLines(item)) out.push({ text, center: true });   // CARDS8
   else if (isCardBinder(item)) for (const text of BINDER_CARD_LINES) out.push({ text, center: true });   // CARDS8
@@ -904,7 +905,7 @@ export function itemInfoRows(item, rows, macros = {}) {
   // BUILT tokens rather than a record id, so both bypass `rows(id)`.
   if (isPotionRecipe(item)) record = potionRecipeTokens();
   if (isSurvivalItem(item) || isRestItem(item)) record = survivalInfoTokens(item);
-  if (isPortalStone(item) || isPortalBook(item) || isWalletItem(item) || isIliacCard(item) || isCardBinder(item) || isCardPack(item) || isWeirKey(item) || isSoulCake(item) || isHearthOffering(item) || isStarglass(item) || isLockpick(item)) record = survivalInfoTokens(item);   // AUDIT EG V (c, L8-6): and the Weir Key's   // AUDIT CARDS-6 A5: and the sealed pack's (CARD_PACK_LINES had no gate to show them); CARDS8: and a card's and the binder's   // PORTAL1: the stone's card, built the same way; WALLET1: and the wallet's   // SURV5: built tokens, like the recipe's - the custom rows have no TEXT.RSC record
+  if (isPortalStone(item) || isPortalBook(item) || isWalletItem(item) || isIliacCard(item) || isCardBinder(item) || isCardPack(item) || isWeirKey(item) || isSoulCake(item) || isHearthOffering(item) || isStarglass(item) || isLockpick(item) || isScroll(item)) record = survivalInfoTokens(item);   // AUDIT EG V (c, L8-6): and the Weir Key's   // AUDIT CARDS-6 A5: and the sealed pack's (CARD_PACK_LINES had no gate to show them); CARDS8: and a card's and the binder's   // PORTAL1: the stone's card, built the same way; WALLET1: and the wallet's   // SURV5: built tokens, like the recipe's - the custom rows have no TEXT.RSC record
   if (!painting && item?.group === 'Paintings' && _paintFile) {
     // ROAD-A7: every one of the painting reads is GetRandomTokens with
     // dfRand TRUE (InitPaintingInfo :65 and the four macro readers
@@ -1043,7 +1044,7 @@ export function itemStatRows(item) {
   // MAT-SHOW: a Rare or better piece of armour or a weapon says its metal
   // here even while the long name keeps the prefix off. push drops an empty.
   push('Material', itemNameParts(item).material);
-  const survival = isSurvivalItem(item) || isRestItem(item) || isPortalStone(item) || isPortalBook(item) || isWalletItem(item) || isIliacCard(item) || isCardBinder(item) || isCardPack(item) || isOatsItem(item) || isWagonKitItem(item) || isLockpick(item);   // AUDIT LOCKPICK B2: and the Lockpick's lines   // STEED1/WAGONS4: the oats' and the kit's lines   // AUDIT CARDS-6 A5: and the pack's; CARDS8   // REST6: the seven's lines too; PORTAL1: and the Portal Stone's; WALLET1: and the wallet's
+  const survival = isSurvivalItem(item) || isRestItem(item) || isPortalStone(item) || isPortalBook(item) || isWalletItem(item) || isIliacCard(item) || isCardBinder(item) || isCardPack(item) || isOatsItem(item) || isWagonKitItem(item) || isLockpick(item) || isScroll(item);   // AUDIT LOCKPICK B2: and the Lockpick's lines   // STEED1/WAGONS4: the oats' and the kit's lines   // AUDIT CARDS-6 A5: and the pack's; CARDS8   // REST6: the seven's lines too; PORTAL1: and the Portal Stone's; WALLET1: and the wallet's
   if (survival) for (const t of survivalInfoTokens(item).slice(2)) push('', t.text);
   else if ((item.maxCondition ?? 0) > 0) push('Condition', `${conditionWord(item)} (${conditionPercentage(item)}%)`);
   // STEED1: a horse's nature - its four stats as it was born (a Stable's horses say theirs before they are bought), and

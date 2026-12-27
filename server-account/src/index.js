@@ -127,7 +127,7 @@
 //        BAG1: { carry: true, held, heldKey?, seen? } lands the goods in the carried count - `held` what the bag and pack
 //        hold of `heldKey`, the count cut to it only when `seen` (the count the client last heard) is the service's own,
 //        decided once a request (prof_carried_gate) - and a Motherlode's strike (PROF2b) the same  -> { ..., carry, carried }   (BUTCHER-STORES: `butcheryStores`, a body's meat to the Stores)
-//   POST /v1/prof/spec { character, profession, rank, spec, rid }      -> { ok, track, marks?, balance? }
+//   POST /v1/prof/spec { character, profession, rank, spec, rid }      -> { ok, track, marks?, balance? }   (/v1/prof/scroll { character, profession, v } -> { ok, track, firmament? } | { error, rs? }: a Profession Scroll's read; /v1/prof/specialize { character, profession } -> { ok, track }: a craft's place past rank 50)
 //   POST /v1/prof/smelt { character, recipe, count, clean?, rid }      -> { ok, recipe, count, own, bought, xp, first?, clean?, track, stores } | { repeat, ... }   (PROF2; PROF4 the burns and saws; PROF7 the loom's cures and weave - a weave's `track` null; PROF11 the mason's bench's cut and mix - `clean` the chisel's, `first` its 500)
 //   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, cracked?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`, a Lapidary's `cracked` gem; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion)
 //   POST /v1/prof/brew { character, potion, keys, seat?, rid } -> { ok, potion, keys, count, potent, unbruised, steps, xp, first, track, stores } | { repeat, ... }   (PROF12: Alchemy's brewing act - DFU's own recipe law on the Stores' cauldron; Potent rolled, the Apothecary's steps)
@@ -343,8 +343,11 @@ import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice,
 import { nameBoardPlace } from './boardPlaces.js';   // a town's board named by the player's game, for the staff page's Settlements
 import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-WRITS: the guilds' asks of a crafter
 import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
+import { readProfScroll } from './profScroll.js';
+import { specializeCraft } from './craftSpecialize.js';
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { mixAtStation } from './mixing.js';   // a mix of Morrowind's rules at an alchemy station
 import { stationWork } from './stationVouchers.js';
 import { madeWordOf } from './madeWords.js';   // a made word on what an answer puts in the pack
 import {
@@ -353,6 +356,10 @@ import {
 } from './writs.js';   // PROF6: guild writs, commissions and the guild Stores
 import { contractBoard, postContract, withdrawContract, contractPayStatements, contractPaysOf } from './contracts.js';   // SILVER-WAYS: guild contracts
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
+import { dungeonDays, gsDungeonDay, DUNGEON_DAY_ROUTES } from './dungeonDays.js';   // a rerolling dungeon's day roll
+import { GS_DAY_ROLL_PATH, GS_DAY_ROLL_SIG_HEADER, GS_DAY_ROLL_MAX_BYTES } from '../../src/net/gsDayRollLaw.js';
+import { gsGatherTables } from './gatherTables.js';   // the game server's read of the gathering tables
+import { GS_GATHER_TABLES_PATH, GS_GATHER_TABLES_SIG_HEADER, GS_GATHER_TABLES_MAX_BYTES } from '../../src/net/gsGatherTablesLaw.js';
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
@@ -388,7 +395,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
-import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, changeDiscordStart, unlinkDiscord, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_CHANGE_START_PATH, DISCORD_UNLINK_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { actingAccount } from './sessionPowers.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
@@ -678,6 +685,7 @@ const PROF_STATUS = Object.freeze({
   'prof-deep-cap': 409, 'prof-spec-stale': 409, 'prof-spec-taken': 409, 'prof-trial-over': 409,   // AUDIT PERK-TRIAL P4: a change asked free, its day out   // AUDIT 29 (CAP-OFF: no `prof-account-cap`)
   'prof-no-pack-form': 409,   // PROF3: the smith's stock stays in the Stores until its professions' templates
   'prof-vouch': 409, 'prof-spawn': 409,   // a node of a home's roll with no voucher that stands, a node of the day's under GATHER_SPAWNS=on
+  'deposit-unsaved': 409,   // a put-in whose goods the saved pack never gave up (takeProof.js)
   'carried-full': 409, 'carried-short': 409,   // BAG1: a carried count at its bound, or holding fewer than a deposit asks
   'prof-later': 409,   // PROF4: a recipe whose slice is to come - the Ram Kit (PROF0 25)
   'prof-hunt-high': 409, 'prof-foe': 400, 'prof-dye': 400,   // PROF7: Hunting's rare hides (3 of tiers 5-6 a day - CAP-OFF: no `prof-hunt-cap`, nor PROF8's `prof-fish-cap`), a body no knife skins, a dye asked of what takes none
@@ -692,7 +700,7 @@ const PROF_STATUS = Object.freeze({
   'prof-piece-gone': 409, 'realm-needed': 400, lease: 409, seq: 409, 'no-realm-character': 404, 'no-data': 404, 'no-storage': 503,
   'node-taken': 409, 'writ-taken': 409, 'writ-expired': 409, 'writ-cap': 409, 'marks-full': 409, 'marks-short': 409, 'prof-respec-pending': 409,
   'prof-rate': 429,
-  'craft-writ-cap': 409, 'craft-writ-filled': 409, 'craft-unbrewed': 409, 'craft-pieces': 409, 'craft-goods-gone': 409,   // CRAFT-WRITS: the day's three, the brews, the pieces, the record's goods
+  'craft-writ-cap': 409, 'craft-writ-filled': 409, 'craft-unmixed': 409, 'craft-pieces': 409, 'craft-goods-gone': 409,   // CRAFT-WRITS: the day's three, the mixes, the pieces, the record's goods
   'chapters-closed': 403,   // AUDIT CHAP2 S3: a hall writ while the Chapters are not this account's - 403, as every door says it
   // PROF6: guild writs, commissions and the guild Stores
   'writs-closed': 403, 'guild-rank': 403, 'guilds-need-account': 403, 'commission-not-yours': 403, 'market-not-yours': 403,
@@ -1121,6 +1129,22 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of a rerolled dungeon's roll for a day (dungeonDays.js): proven by its signature, never a session.
+      if (path === GS_DAY_ROLL_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_DAY_ROLL_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsDungeonDay(ctx, env, new Uint8Array(bytes), request.headers.get(GS_DAY_ROLL_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of the gathering tables, for a body's herb and a pile's (gatherTables.js): by its signature.
+      if (path === GS_GATHER_TABLES_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_GATHER_TABLES_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsGatherTables(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GATHER_TABLES_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // The game server's part of the staff's measure (staffMetrics.js): proven as its grants are, answered as they are.
@@ -2337,6 +2361,12 @@ const service = {
         return 'error' in r ? no(r.error, SEAT_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
       }
 
+      // Today's rolls of the dungeons past the Bay that reroll (dungeonDays.js)
+      if (DUNGEON_DAY_ROUTES.includes(path) && request.method === 'POST') {
+        const r = await dungeonDays(ctx, who.player, body);
+        return 'error' in r ? no(r.error, r.error === 'rate' ? 429 : 400, origin) : json(r, 200, origin);
+      }
+
       // ═══ PROF1: THE PROFESSIONS ══════════════════════════════════════
       //
       // A registered account's character's alone, and the switch's (professions.js asks both first). A delivery that
@@ -2352,10 +2382,13 @@ const service = {
           '/v1/prof/harvest': () => (isMotherlodeNode(body?.node) ? strikeMotherlode(ctx, who.player, env, body) : harvestNode(ctx, who.player, env, body)),
           '/v1/prof/motherlodes': () => motherlodesRead(ctx, who.player, env, body),   // PROF2b: today's three
           '/v1/prof/spec': () => chooseSpec(ctx, who.player, env, body),
+          '/v1/prof/scroll': () => readProfScroll(ctx, who.player, env, body),   // a Profession Scroll's read (profScroll.js)
+          '/v1/prof/specialize': () => specializeCraft(ctx, who.player, env, body),   // a craft's place past rank 50 (craftSpecialize.js)
           // a station's work carries its fee's voucher where a home holds the character (stationVouchers.js)
           '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
           '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
           '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
+          '/v1/prof/mix': () => stationWork(ctx, who.player, env, 'mix', body, (c) => mixAtStation({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // a mix of Morrowind's rules, its mixer's stats in R2
           '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
           '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better
@@ -2792,6 +2825,16 @@ const service = {
       if (path === DISCORD_LINK_START_PATH && request.method === 'POST') {
         const started = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
         return json(started.body, started.status, origin);
+      }
+
+      if (path === DISCORD_CHANGE_START_PATH && request.method === 'POST') {
+        const started = await changeDiscordStart(ctx, env, who.player, who.session, body, request.headers.get('cf-connecting-ip') || 'unknown');
+        return json(started.body, started.status, origin);
+      }
+
+      if (path === DISCORD_UNLINK_PATH && request.method === 'POST') {
+        const unlinked = await unlinkDiscord(ctx, env, who.player, who.session);
+        return json(unlinked.body, unlinked.status, origin);
       }
 
       if (path === '/v1/account/recovery-codes' && request.method === 'POST') {

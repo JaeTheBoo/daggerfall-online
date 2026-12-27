@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { rosterRows, rosterTitle, ROSTER_ROWS_MAX } from '../../src/net/roster.js';
+import { rosterRows, ROSTER_ROWS_MAX } from '../../src/net/roster.js';
 import {
   checkName, nameAllowed, normaliseName, collapseRuns, standsAlone,
   listIsNormalised, entryVerdict, CRUDE, SLURS, IMPERSONATION,
@@ -85,11 +85,9 @@ test('CHAT-R1: a session that is not open yet is a roster of ONE, and a nameless
   const alone = rosterRows(session('me', 'Medora', []));
   assert.deepEqual(alone.rows.map((x) => x.name), ['Medora']);
   assert.equal(alone.total, 1);
-  assert.equal(rosterTitle(1), 'Online — 1', 'a roster of one is still a number');
-  // CHAT-CHAN: a composed list names what it is of - "Party - 2", "Nearby - 1" - and a source that says nothing is "Online"
+  // a composed list names what it is of - "Party", "Nearby" - and a source that says nothing is "Online"
   assert.equal(alone.label, 'Online');
   assert.equal(rosterRows({ ...session('me', 'Medora', []), label: 'Party' }).label, 'Party');
-  assert.equal(rosterTitle(2, 'Party'), 'Party — 2');
 
   // no session at all: not a crash, an empty list
   assert.deepEqual(rosterRows(null), { rows: [], total: 0, shown: 0, label: 'Online' });
@@ -109,10 +107,10 @@ test('CHAT-R1: the list is CAPPED and says so, so a crowded room cannot make the
   assert.equal(r.rows.length, ROSTER_ROWS_MAX);
   assert.equal(r.total, ROSTER_ROWS_MAX + 26, 'the COUNT still tells the truth');
   assert.equal(r.shown, ROSTER_ROWS_MAX);
-  assert.ok(r.total > r.shown, 'so the panel can say how many it did not draw');
+  assert.ok(r.total > r.shown, 'so the panel can say the list is cut');
 });
 
-test('CHAT-R2: a CUT roster says how many it did not draw, in the panel', async () => {
+test('CHAT-R2: a CUT roster says more are online, in the panel, and no heading or line counts the players', async () => {
   // The model's half is above; this is the panel actually printing it.
   // A column that silently stopped at 200 would under-report a busy
   // room and nothing would say so - which is the shape of lie this
@@ -121,8 +119,8 @@ test('CHAT-R2: a CUT roster says how many it did not draw, in the panel', async 
   const { panel, root } = await panelFor(() => ({ id: 'me', name: 'Me', peers: many }));
   panel.open();
   assert.equal(find(root, 'dfchat-who-row').length, ROSTER_ROWS_MAX, 'the column is bounded');
-  assert.equal(one(root, 'dfchat-whohead').textContent, rosterTitle(ROSTER_ROWS_MAX + 8), 'the heading counts everyone');
-  assert.equal(one(root, 'dfchat-who-more').textContent, '+8 more', 'and the cut is SAID');
+  assert.equal(one(root, 'dfchat-whohead').textContent, 'Online', 'the heading names the list and counts no one');
+  assert.equal(one(root, 'dfchat-who-more').textContent, 'More players are online. Find them by name.', 'and the cut is SAID, with no number');
 
   // ...and a roster that fits says nothing extra
   const few = new Map([['a', { id: 'a', name: 'Ann' }]]);
@@ -491,7 +489,7 @@ test('CHAT-R2: the roster column FILLS, in the model’s order, and scrolls on i
   assert.equal(rows.length, 3, 'a row per player, mine among them');
   assert.deepEqual(rows.map((r) => one(r, 'dfchat-who-name').textContent), ['Alfred', 'Medora', 'zara'],
     'net/roster.js’s order, not the Map’s');
-  assert.equal(one(root, 'dfchat-whohead').textContent, rosterTitle(3));
+  assert.equal(one(root, 'dfchat-whohead').textContent, 'Online');
   assert.ok(rows.find((r) => String(r.className).includes('me')), 'my own row is marked');
   // ROSTER-G (Mac: "the roster naming itself seems hardcoded"): the #tag is the tie-breaker for a SHARED name and
   // is drawn only there - a name nobody else has stands alone
@@ -624,7 +622,7 @@ test('CHAT-R2/ROSTER-G: the roster is the ACTIVE CHANNEL’s - everyone online, 
   // CHAT-CHAN: through the tab's own roster - a channel tab's link (the World's, the Region's), the presence session only
   // as the stand-in, and the Party and Local tabs their composed lists (test/net/chatchan.test.js drives those)
   assert.match(world, /roster: \(\) => chatRosterOf\(chatLog\?\.active\),/);
-  assert.match(world, /const chatSessionOf = \(tabId\) => \(tabId === 'local' \? online : tabId === 'party' \|\| tabId === 'guild' \? chatLinks\?\.get\('world'\) : chatLinks\?\.get\(tabId\)\) \?\? online \?\? null;/);
+  assert.match(world, /const chatSessionOf = \(tabId\) => \(tabId === 'local' \? online : tabId === 'party' \|\| tabId === 'guild' \|\| tabId === PM_TAB_ID \? chatLinks\?\.get\('world'\) : chatLinks\?\.get\(tabId\)\) \?\? online \?\? null;/);
   assert.match(world, /const s = chatSessionOf\(tabId\);/, 'the World and Region tabs read the session of their own channel');
   assert.match(world, /new OnlineSession\(\{ url: online\.url[^)]*presence: false(?:, wave: pageWave)?(?:, wire2: true)? \}\)/,   // PIN MOVED (SCALE2c): the page's one wave rides beside it; PIN MOVED (SCALE5b): and the second wire
     'the chat links really are presence-less, which is why the roster cannot come from them');

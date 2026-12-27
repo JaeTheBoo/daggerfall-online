@@ -55,7 +55,7 @@ test('TERRAIN-SCALE1: every height the streamed world draws, collides with or st
   assert.equal(ringHeight(0), SCALED_OCEAN_ELEVATION * 1.25, 'the far ring');
   near(overworldHeight(100), (100 * 8 * 1.25 / 819.2) * OVERWORLD_RELIEF, 1e-9);
   assert.match(WORLD, /const worldHeight = MAX_TERRAIN_HEIGHT \* STREAMING_TERRAIN_SCALE;/, 'the host\'s own worldHeight: locations, centreHeight, heightAt');
-  assert.match(WORLD, /const sea = SCALED_OCEAN_ELEVATION \* STREAMING_TERRAIN_SCALE \+ 0\.5;/, 'the grass\'s sea (AUDIT 68 S22: its ground is surfaceHeightAt\'s - the dead `scale` beside it is gone)');
+  assert.match(WORLD, /sea: SCALED_OCEAN_ELEVATION \* STREAMING_TERRAIN_SCALE \+ 0\.5,/, 'the grass\'s sea (AUDIT 68 S22: its ground is surfaceHeightAt\'s - the dead `scale` beside it is gone)');
   // DEFAULT_TERRAIN_SCALE survives in src only as the legacy saves' scale
   for (const f of ['src/scenes/world.js', 'src/scenes/worldModes.js']) {
     for (const line of rd(f).split('\n').filter((l) => l.includes('DEFAULT_TERRAIN_SCALE') && !l.startsWith('import'))) {

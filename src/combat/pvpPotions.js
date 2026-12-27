@@ -4,7 +4,7 @@
 // POTION-CLOCK (2026-10-31, bible/11-Multiplayer/Elite-Gates.md section 17.4): a made level whose law times potions (the
 // Spire's) runs the same clock and lands each bottle whole, so there a bottle is every kind it carries (AUDIT POTION-MIGHT
 // C1: a Purification heals as Heal True does), and its drink is told to the made level's room, never a referee.
-import { potionBundle } from '../systems/potions.js';
+import { itemPotionBundle } from '../systems/potions.js';
 import { HEAL_SPELL_POINTS_KEY } from '../systems/potionRecipes.js';
 import { isHealHealth } from '../systems/effects.js';
 import { t } from '../systems/textManager.js';
@@ -58,7 +58,7 @@ export const playerInPvpFight = () => fight;
 
 /** 'health', 'magicka' or 'other', by the first effect of the bottle's recipe; null for no recipe. Pure. */
 export function pvpPotionKind(item) {
-  const e = potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0];
+  const e = itemPotionBundle(item)?.effects?.[0];
   if (!e) return null;
   return isHealHealth(e) ? 'health' : e.key === HEAL_SPELL_POINTS_KEY ? 'magicka' : 'other';
 }
@@ -68,7 +68,7 @@ const effectKind = (e) => (isHealHealth(e) ? 'health' : e.key === HEAL_SPELL_POI
 /** POTION-CLOCK: the kinds a bottle lands as, in the kinds' order - its first effect's in a fight (the first lands alone),
  *  every effect's where it lands whole. Pure. */
 export function potionKindsOf(item, whole = !fight) {
-  const effects = potionBundle(item?.potionRecipeKey ?? 0)?.effects ?? [];
+  const effects = itemPotionBundle(item)?.effects ?? [];
   const landed = whole ? effects : effects.slice(0, 1);
   return POTION_KINDS.filter((k) => landed.some((e) => effectKind(e) === k));
 }
@@ -107,7 +107,7 @@ export function pvpPotionDrunk(item, now = Date.now()) {
   const kinds = potionKindsOf(item);
   if (!kinds.length) return;
   for (const k of kinds) last.set(k, now);
-  if (fight) declarePotion(kinds[0]);
+  if (fight) declarePotion(kinds[0], itemPotionBundle(item)?.effects?.[0]);
   else {
     try {
       toldHere?.(kinds);

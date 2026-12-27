@@ -14,6 +14,7 @@ import { setSpawnHome } from '../../src/systems/spawnHome.js';
 import { spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
 import { veins, herbInSeason, daySeason } from '../../src/net/nodeLaw.js';
 import { PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
+import { TREE_HERBS } from '../../src/net/herbLands.js';
 import { rig, tick, NOON, WOODS, GLENUMBRA } from '../gatherRig.mjs';
 
 const SKYRIM = 64;
@@ -23,14 +24,15 @@ const PLACES = /** @type {const} */ ([['in the Bay', 405, GLENUMBRA], ['past the
 const SEED = 0x2545f491;
 
 /** A herb in season on the test's day, so a patch keeps it. */
-const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].find((herb) => herbInSeason(herb, daySeason(DAY)));
+// a ground herb: a tree's herb stands only at a free forest tree, which the rig's forest may not have
+const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].find((herb) => !TREE_HERBS.has(herb) && herbInSeason(herb, daySeason(DAY)));
 
-/** Saved tables where every vein of `region`'s woods is Ebony, every tree Ironwood and every herb patch HOME_HERB,
+/** Saved tables where every vein of `region`'s woods is Ebony, every tree Ironwood and a herb patch HOME_HERB, Fabled,
  *  or nothing is regional where `region` is null. @param {number | null} region */
 const ebonyIn = (region) =>
   region === null
     ? nothingRegional()
-    : regionHolding(region, [oreAt('ore:ebony', 1, [WOODS]), woodAt('log:ironwood', 1, [WOODS]), herbAt(/** @type {number} */ (HOME_HERB), 1, [WOODS])]);
+    : regionHolding(region, [oreAt('ore:ebony', 1, [WOODS]), woodAt('log:ironwood', 1, [WOODS]), herbAt(/** @type {number} */ (HOME_HERB), 5, 100, [WOODS])]);
 /** The service's answer naming `versions`, complete until `until`. @param {any[]} versions @param {number} until */
 const answerOf = (versions, until) => ({ ok: true, data: { versions, until } });
 
@@ -116,7 +118,7 @@ for (const [where, x, region] of PLACES) {
     assert.equal(asked, 1);
     assert.ok(veinsHere().length > 0 && veinsHere().every((node) => node.material === 'ore:ebony'), 'the day\'s nodes: the version at the day\'s start');
     assert.ok(treesHere().length > 0 && treesHere().every((node) => node.material === 'log:ironwood'), 'every tree by it');
-    assert.ok(herbsHere().length > 0 && herbsHere().every((node) => node.herb === HOME_HERB && node.tier === 3), 'every herb patch by it');
+    assert.ok(herbsHere().some((node) => node.herb === HOME_HERB && node.tier === 5), 'a herb patch by it');
     const home = { askSpawns() {}, async vouch() { return { ok: false }; }, /** @type {any} */ onSpawns: null };
     setSpawnHome(home);
     home.onSpawns({ t: 'spawns', at: [x, 150], r: [[x, 150, DAY, HALF_HOUR, SEED]] });
@@ -126,7 +128,7 @@ for (const [where, x, region] of PLACES) {
     assert.deepEqual(veinsHere().map((node) => node.material), law.map((vein) => vein.material), 'the noon roll: the version in force at noon');
     assert.ok(!veinsHere().some((node) => node.material === 'ore:ebony'));
     assert.ok(treesHere().length > 0 && !treesHere().some((node) => node.material === 'log:ironwood'), 'nor a tree');
-    assert.ok(herbsHere().length > 0 && !herbsHere().some((node) => node.tier === 3), 'nor a herb patch');
+    assert.ok(herbsHere().length > 0 && !herbsHere().some((node) => node.tier === 5), 'nor a herb patch');
     setSpawnHome(null);
     t.host.dispose();
   });

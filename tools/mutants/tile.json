@@ -94,8 +94,8 @@
   {
     "name": "TILE-10-the-face-goes-back-to-living-inside-the-wizard",
     "file": "src/systems/chargenSession.js",
-    "old": "    out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });",
-    "new": "    out.loadFaces = async () => [];",
+    "old": "  out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });",
+    "new": "  out.loadFaces = async () => [];",
     "tests": [
       "test/ui/savetile.test.js"
     ],

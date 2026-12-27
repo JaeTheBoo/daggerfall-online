@@ -42,16 +42,6 @@
     "note": "The siege's and the open zone's referee would cap a Long Bow's top blow one short."
   },
   {
-    "name": "BOW-TOPS-5-intro-fall-reversed",
-    "file": "src/ui/intro/introShaders.js",
-    "old": "  float near = (1.0 - smoothstep(120.0, 900.0, length(vW - uEye)));",
-    "new": "  float near = smoothstep(900.0, 120.0, length(vW - uEye));",
-    "tests": [
-      "test/scenes/superDungeon/sd20c_render.test.js"
-    ],
-    "note": "INTRO4's near fade back on a reversed smoothstep, which GLSL leaves undefined."
-  },
-  {
     "name": "BOW-TOPS-6-intro-worker-unfollowed",
     "file": "test/ui/enhanced/enhancedPause.test.js",
     "old": "(?:from|import\\(|new Worker\\(new URL\\()",

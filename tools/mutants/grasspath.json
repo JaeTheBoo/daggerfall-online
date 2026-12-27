@@ -48,8 +48,8 @@
   },
   {
     "name": "GRASS-PATH1-a-blade-stands-on-a-painted-tile-again",
-    "file": "src/scenes/world.js",
-    "old": "        if (p.paths?.[ti]) return null;",
+    "file": "src/render/grassGround.js",
+    "old": "    if (p.paths?.[ti]) return null;",
     "new": "",
     "tests": [
       "test/world/terrain/grasspath.test.js"
@@ -57,8 +57,8 @@
   },
   {
     "name": "GRASS-WET1-a-blade-stands-in-the-water-again",
-    "file": "src/scenes/world.js",
-    "old": "        if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {\n          const puddle = PUDDLE_RECORDS.includes(rec) ? groundPuddles.get(ga)?.[rec] : null;\n          if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;\n        }",
+    "file": "src/render/grassGround.js",
+    "old": "    if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {\n      const puddle = PUDDLE_RECORDS.includes(rec) ? groundPuddles.get(ga)?.[rec] : null;\n      if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;\n    }",
     "new": "",
     "tests": [
       "test/world/terrain/grasspath.test.js"
@@ -66,9 +66,9 @@
   },
   {
     "name": "GRASS-WET1-the-grass-asks-the-FEET-question-instead-of-the-eyes",
-    "file": "src/scenes/world.js",
-    "old": "        if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {",
-    "new": "        if (waterCorners(byte)) {",
+    "file": "src/render/grassGround.js",
+    "old": "    if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {",
+    "new": "    if (waterCorners(byte)) {",
     "tests": [
       "test/world/terrain/grasspath.test.js"
     ]
@@ -105,8 +105,8 @@
   {
     "name": "PERF10-the-empty-free-list-breaks-again-and-leaves-a-hole",
     "file": "src/render/labGrass.js",
-    "old": "        if (free.length) return take ? free.pop() : free[free.length - 1];",
-    "new": "        if (true) return take ? free.pop() : free[free.length - 1];",
+    "old": "    if (free.length) return take ? free.pop() : free[free.length - 1];",
+    "new": "    if (true) return take ? free.pop() : free[free.length - 1];",
     "tests": [
       "test/world/terrain/grasspath.test.js"
     ]
@@ -114,8 +114,8 @@
   {
     "name": "PERF10-the-eviction-takes-the-nearest-standing-cell-instead-of-the-farthest",
     "file": "src/render/labGrass.js",
-    "old": "          if (hd > farD) { farD = hd; far = held; farKey = k; }",
-    "new": "          if (hd < farD) { farD = hd; far = held; farKey = k; }",
+    "old": "      if (hd > farD) { farD = hd; far = held; farKey = k; }",
+    "new": "      if (hd < farD) { farD = hd; far = held; farKey = k; }",
     "tests": [
       "test/world/terrain/grasspath.test.js"
     ]
@@ -170,9 +170,9 @@
   },
   {
     "name": "PERF10-the-near-piece-index-is-built-eagerly-again-every-frame",
-    "file": "src/scenes/world.js",
-    "old": "      const nearPieces = () => (_near ??= [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== SEASON.Winter)));",
-    "new": "      const near = [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== SEASON.Winter));\n      const nearPieces = () => near;",
+    "file": "src/scenes/grassGroundHost.js",
+    "old": "  const nearPieces = () => (nearMemo ??= [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== winter)));",
+    "new": "  const near = [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== winter));\n  const nearPieces = () => near;",
     "tests": [
       "test/world/terrain/grasspath.test.js"
     ]

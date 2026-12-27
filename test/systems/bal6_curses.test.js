@@ -199,7 +199,7 @@ test('BAL6-GAUNTLETS: the beast\'s claws take the metal of the gauntlets it wear
   assert.equal(clawMetalDamage(gauntletsOf(P(), ARMOR_MATERIAL.Daedric)), 0, 'a man\'s fist in Daedric gauntlets: DFU\'s bare hand');
 });
 
-test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets add 6 to every claw hit where a weapon\'s metal stands - after Strength, before the overhaul\'s floor, inside a backstab\'s treble - the hit chance as it was; a man\'s fist and the man in human form in the same gauntlets untouched (mutants: either core without it; the metal as to-hit in either core or on the card; the metal past the floor or the enemy-type term; the metal outside the backstab; the card without it)', () => {
+test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets add 6 to every claw hit where a weapon\'s metal stands - after Strength, before the overhaul\'s floor, once beside a backstab\'s flat bonus - the hit chance as it was; a man\'s fist and the man in human form in the same gauntlets untouched (mutants: either core without it; the metal as to-hit in either core or on the card; the metal past the floor or the enemy-type term; the card without it)', () => {
   const daedric = beastIn(ARMOR_MATERIAL.Daedric);
   const bareBeast = beastIn();
   const lichOpen = lich(-1);
@@ -214,14 +214,15 @@ test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets ad
   // AUDIT CLAWS C3: BEFORE the overhaul's floor, after its Strength - a blow the swing's -15 takes under 1 floors to 0
   // bare and lands 3 in Daedric (past the floor it would land the whole 6)
   assert.deepEqual([pcaaoHandToHandAttackDamage(bareBeast, lichOpen, -15, true, () => 0), pcaaoHandToHandAttackDamage(daedric, lichOpen, -15, true, () => 0)], [0, 3]);
-  // AUDIT CLAWS C7: inside the blow a backstab trebles, in both cores: 6 x 3 (the overhaul's critical off, so its
-  // multiplier does not stand between)
-  const stab = (who) => [
-    calculateAttackDamage(who, warlord(), { backstabChance: 100, rolls: () => 0.01, dfRand: () => 0 }),
-    pcaaoAttackDamage(who, warlord(), { weapon: null, backstabChance: 100, rolls: () => 0.01, dfRand: () => 0, modules: modsOf({ criticalStrikesIncreaseDamage: false }) }),
+  // AUDIT CLAWS C7: a backstab adds its flat bonus beside the metal and multiplies nothing, in both cores: the metal
+  // counts once (the overhaul's critical off, so its multiplier does not stand between)
+  const stab = (who, backstabSkill) => [
+    calculateAttackDamage(who, warlord(), { backstabSkill, rolls: () => 0.01, dfRand: () => 0 }),
+    pcaaoAttackDamage(who, warlord(), { weapon: null, backstabSkill, rolls: () => 0.01, dfRand: () => 0, modules: modsOf({ criticalStrikesIncreaseDamage: false }) }),
   ];
-  const [sB, sD] = [stab(bareBeast), stab(daedric)];
-  assert.deepEqual([sD[0] - sB[0], sD[1] - sB[1]], [18, 18], `a backstab trebles the metal (${sB} -> ${sD})`);
+  const [sB, sD] = [stab(bareBeast, 100), stab(daedric, 100)];
+  assert.deepEqual([sD[0] - sB[0], sD[1] - sB[1]], [6, 6], `a backstab leaves the metal as it was (${sB} -> ${sD})`);
+  assert.equal(sD[0] - stab(daedric, 0)[0], 80, 'and adds Backstabbing 100\'s 80 on top');
   // 2,000 seeded swings through each whole core: the same blows land - no to-hit rides the metal - and every one is
   // heavier, DFU's core by exactly 6 a landed blow. The overhaul at a Lich's Mithril (the claws ungated, BAL6-CLAWS);
   // DFU's at the Orc Warlord (AUDIT CLAWS C2: at a Lich DFU's claws sit on the 3% floor, where +6 to hit lands nothing

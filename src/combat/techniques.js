@@ -45,7 +45,7 @@ import { EQUIP_SLOTS } from '../systems/equip.js';
 import { sigilDueling } from '../systems/sigil/sigil.js';
 import { FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { spendAmmoFor, ammoCountFor } from '../systems/inventory.js';
-import { tallySwingSkills, SWING_FATIGUE_COST, backstabChanceOf } from '../scenes/hostCombat.js';
+import { tallySwingSkills, SWING_FATIGUE_COST, backstabSkillOf } from '../scenes/hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js'; // TECH-BACKSTAB: the hosts' own back test
 import { playerDoor } from '../systems/playerDoor.js';
 import { GRAVITY } from '../player/motor.js';
@@ -62,7 +62,7 @@ import { t } from '../systems/textManager.js'; // TECH-KEY2: the signature key's
 
 /** The registry actions (systems/inputActions.js) - the roster's (TECH-CARD: the leaf, so the card names the key). */
 export { TECHNIQUE_ACTION, SIGNATURE_ACTION };
-registerTechniqueBackstab((player, foe) => backstabChanceOf(player, true, foe)); // TECH-BACKSTAB: the hosts' chance, its tally with it
+registerTechniqueBackstab((player, foe) => backstabSkillOf(player, true, foe)); // TECH-BACKSTAB: the hosts' skill read, its tally with it
 /** The player's own marks on the ground - a cool blue, never a foe's orange - and a mark that cannot be reached. */
 export const TECH_COLOR = Object.freeze([0.35, 0.78, 1]); // the HUD chip's is its twin (techniqueRoster.js TECH_CHIP_COLOUR - the leaf the HUD may import)
 export const TECH_BAD_COLOR = Object.freeze([0.95, 0.32, 0.3]);
@@ -347,8 +347,8 @@ export function launchTo(from, to, apex, maxSpeed = TECHNIQUE_MAX_SPEED, g = GRA
 
 export { volleyPoints };
 
-/** TECH-BACKSTAB: the foes whose back is to `at` - my feet - as a technique is committed. Their blows are a backstab's
- *  chance however they turn before the hit (techniqueBlow.js techniqueBackstab). Never a player's body; null for none. */
+/** TECH-BACKSTAB: the foes whose back is to `at` - my feet - as a technique is committed. Their blows are a backstab
+ *  however they turn before the hit (techniqueBlow.js techniqueBackstab). Never a player's body; null for none. */
 export function backsAt(at, foes = playerDoor()?.foes?.() ?? []) {
   if (!vec3(at)) return null;
   let out = null;
@@ -819,7 +819,7 @@ function stepAct(dt, ctx) {
     const m = ctx.door?.motor?.();
     const landed = !m || (a.t > 0.08 && m.grounded);
     // the strike is started to land WITH the body: when the time left in the air is the swing's own time to its hit
-    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike, dt)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
+    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
     if (!a.struck && (landed || a.time - a.t <= hitAt || a.t > a.time + 0.6)) {
       a.struck = true;
       // AUDIT TECH1: the swing's own gate at the strike, as at the press - sheathed, a spell readied, paralyzed, the weapon
@@ -853,11 +853,11 @@ function stepAct(dt, ctx) {
   }
 }
 /** When a strike begun now would land its hit (seconds) - the machine's own schedule, asked of a copy. */
-function strikeHitAt(pw, strike, dt) {
+function strikeHitAt(pw, strike) {
   try {
     const m = pw?.machine;
     if (!m) return 0;
-    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.() ?? null, dt);
+    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.() ?? null);
     return s?.hitAt ?? 0;
   } catch {
     return 0;

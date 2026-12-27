@@ -12,12 +12,16 @@ import { setShaftMetDoor } from '../combat/arrowFlight.js';
 import { ledHeld } from '../systems/ledDoor.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
+import { armourStopped } from '../combat/hitBeforeArmour.js';
 import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
+import { showArmourStopped, showDodgingWord } from '../ui/hitNumbers.js';
 import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
+import { allyFrame } from './gsAllyFrame.js';
+import { createGsRoomStand } from './gsRoomStand.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 import { setPracticeServed } from '../systems/practiceDoor.js';
@@ -57,15 +61,19 @@ export const allyBlow = (blow) => roomBlow(blow) && blow.al === 1 && Number.isIn
 export const corpseSpell = (blow) => roomBlow(blow) && blow.cs === 1;
 
 /**
- * The server's `ally` frame for a companion's blow: the foe, the companion's number, its species and its feet. It
- * carries no damage, as the server rolls the blow. Null when this client stands no such companion.
+ * The server's `ally` frame for a companion's blow in a dungeon (gsAllyFrame.js), whose own frame is the room's. An
+ * arrow goes up as a shaft, which the server judges by its flight and not by a swing's reach. Null when this client
+ * stands no such companion.
  */
 export function gsAllyOf(blow, companion) {
-  const feet = companion?.ai?.feet;
-  if (!companion || companion.dead || !feet || !Number.isInteger(companion.mobileType)) return null;
-  const centimetres = (value) => Math.round(value * 100) / 100;
-  const encounter = blow.xs === 1 ? { xs: 1 } : {};
-  return { t: 'ally', i: blow.i, n: blow.ac, m: companion.mobileType, f: [centimetres(feet[0]), centimetres(feet[1]), centimetres(feet[2])], ...encounter };
+  if (!companion || companion.dead) return null;
+  return allyFrame(companion, {
+    foe: blow.i,
+    encounter: blow.xs === 1,
+    number: blow.ac,
+    feet: companion.ai?.feet,
+    part: blow.kind === 'arrow' ? { sh: 1 } : {},
+  });
 }
 
 /** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */
@@ -92,6 +100,10 @@ export const servedRoll = (harm) => ({
     if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
     const damage = foeDamageScaled(attacker, harm.dmg);
     tellPlayerStruck(attacker, target, damage, harm.bp);
+    // the word the server's roll gave this player's Dodging, and what this player's armour stopped, said as this page's
+    // own roll would say them
+    showDodgingWord(harm.dodging ?? null);
+    showArmourStopped(armourStopped(damage, harm.armourTimes ?? 1));
     // the server pays back what answers a blow it rolled, from the same powers
     servedPlayerBlow(attacker);
     return damage;
@@ -111,6 +123,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   /** The layout's count as the server's last full frame said it: a record under it names a layout foe. */
   let layout = 0;
   const routed = new WeakSet();
+  const roomStand = createGsRoomStand();
   const inDungeon = () => modes?.mode === 'dungeon';
   setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || sendServedShot(shaft, gsShotOf(shaft, drawMs, ++shots, offHand), send)));
   // In a cell and a building the page flies its own shaft, since only the page has the ground it stops on. Where
@@ -192,7 +205,9 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       for (const r of Array.isArray(data.f) ? data.f : []) if (r?.i < run) serverOwnsFoe(modes.dungeonCtx?.foes?.[r.i]);
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
-      return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      const landed = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      if (landed) roomStand.hear(modes.dungeonCtx, data);
+      return landed;
     },
     /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */
     calm(frame) {

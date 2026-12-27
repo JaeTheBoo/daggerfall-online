@@ -121,7 +121,8 @@ import { getInt } from '../settings/settings.js';
 import { MINUTES_PER_DAY } from '../gameDate.js';
 import { buildAutomapModel, restoreMatchesLayout, AABB_TOLERANCE } from './automapModel.js';
 import { registerCommand } from '../consoleCommands.js';   // E3: the console command database
-import { CAPSULE_RADIUS, CAPSULE_HEIGHT, EYE_HEIGHT } from '../../player/motor.js';   // AUDIT-AMAP F8/F9: the entrance LOS ends at the player CAPSULE
+import { CAPSULE_RADIUS, CAPSULE_HEIGHT, EYE_HEIGHT } from '../../player/motor.js';
+import { rolledDayOf } from '../../world/dungeon/dungeonDayRoll.js';   // AUDIT-AMAP F8/F9: the entrance LOS ends at the player CAPSULE
 
 export const SCAN_INTERVAL_S = 1 / 5;              // scanRateGeometryDiscoveryInHertz = 5 (:172)
 export const RAYCAST_DISTANCE_DOWN = 3.0;          // :168
@@ -150,10 +151,11 @@ export const automapDungeonKey = (regionIndex, name) => `${regionIndex}/${name}`
 /** TESA8: A DUNGEON'S KEY BY ITS LOCATION - DFU's (region, name) for every place of the game's; a lair past the Bay
  *  (world/tamrielDungeons.js), whose names repeat in the clamp's region its whole length, takes its own map id after it.
  *  AUDIT-TESA A1-1: an Arena place's key names it by its map id alone - Arena's name never rides the party's shared map
- *  (the wire) nor a save (the realm): nothing of Arena crosses the wire. */
+ *  (the wire) nor a save (the realm): nothing of Arena crosses the wire. A lair or a spawn laid from a day's roll takes
+ *  its day last: each day's layout keeps a map and a way out of its own. */
 export const automapKeyOf = (loc, name = loc?.name ?? '') => (loc?.arena && !loc.capital
   ? automapDungeonKey(loc.regionIndex ?? -1, `arena#${(loc.mapTableData?.mapId ?? 0) >>> 0}`)
-  : `${automapDungeonKey(loc?.regionIndex ?? -1, name)}${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}` : ''}`);
+  : `${automapDungeonKey(loc?.regionIndex ?? -1, name)}${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}` : ''}${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}`);
 
 /** Enter a dungeon: fetch-or-create its record, and on a REAL entry
  *  stamp the visit clock, reset visitedThisRun and prune. The LOAD

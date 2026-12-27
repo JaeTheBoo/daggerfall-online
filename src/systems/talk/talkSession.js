@@ -27,7 +27,7 @@
 // says "pends" about a thing that shipped is the screen lying.)
 
 import { expandMacroValues } from '../quest/questMacros.js'; // MH1: the ONE macro walk
-import { localizedText, localizedTable } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedText, localizedTable, t } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 export const NO_RESPONSE_TEXT_ID = 7205;
 export const MIN_NEUTRAL_REACTION = 0;
@@ -85,7 +85,21 @@ export const RACE_DISPLAY_NAME = localizedTable({
   Khajiit: ['khajiit', 'Khajiit'],
   Argonian: ['argonian', 'Argonian'],
 });
-export const raceDisplayName = (race) => RACE_DISPLAY_NAME[String(race ?? '').replace(/\s+/g, '')] ?? race ?? ''; // a key, or a stored name ('Dark Elf')
+/** The names of the races Daggerfall lacks, in the game's own words. */
+const OWN_RACE_DISPLAY_NAME = Object.freeze({ Orc: () => t('race.orc.name', 'Orc') });
+/**
+ * A race's display name, by its key or a stored name ('Dark Elf').
+ * @param {string | null | undefined} race @returns {string}
+ */
+export const raceDisplayName = (race) => {
+  const key = String(race ?? '').replace(/\s+/g, '');
+  return (
+    RACE_DISPLAY_NAME[key] ??
+    OWN_RACE_DISPLAY_NAME[/** @type {keyof typeof OWN_RACE_DISPLAY_NAME} */ (key)]?.() ??
+    race ??
+    ''
+  );
+};
 
 /** %oth: TEXT.RSC 201 + FactionRace (DFU's oath fix - classic used
  *  the region race INDEX and gave High Rock Nord oaths). */

@@ -25,6 +25,7 @@ import {
 } from '../../../src/net/wire.js';
 import { travellerMarkOf, travellerWorldOf, TRAV_FRACTION } from '../../../src/systems/travellerMarks.js';
 import { tamrielFrameInBay, setTamrielFit, BAY_ORIGIN, PIXELS_PER_PICTURE_UNIT } from '../../../src/world/tamriel/tamrielFrame.js';
+import { travelWaterOf as tvWaterOf } from '../../../src/world/water/travelWater.js';
 
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const bit = (dx, dy) => DIR_DELTA.find(([, x, y]) => x === dx && y === dy)[0];
@@ -103,9 +104,7 @@ test('TV-BEYOND, no road\'s byte past the table: a step west of the map read the
 
 test('TV-BEYOND, the host: the Overworld\'s water law is the ground\'s own past the Bay where TAMRIEL2 composed the reader, the sea off the map where it did not; the planner is handed it', () => {
   const w = rd('src/scenes/world.js');
-  const line = w.match(/^ {2}const tvWater = \(px, py\) => [^\n]+$/m)?.[0];
-  assert.ok(line, 'the host\'s own line');
-  const tvWaterOf = (woods) => new Function('woods', 'WATER_BYTE', `${line}\nreturn tvWater;`)(woods, 2);
+  assert.match(w, /const tvWater = travelWaterOf\(woods\);/, 'the host\'s own law (world/water/travelWater.js)');
   const bay = tvWaterOf({ getHeightMapValue: (x, y) => (x < 0 || y < 0 ? 60 : y === 7 ? 0 : 60) });   // WoodsFile clamps: off the map reads the edge's byte
   assert.equal(bay(-1, 5), true, 'no land past the Bay: off the map is the sea, the clamp\'s byte never believed');
   assert.equal(bay(5, 5), false); assert.equal(bay(5, 7), true, 'on the map, the bytes');

@@ -92,8 +92,8 @@
   {
     "name": "WB4b-the-swing-sees-his-middle",
     "file": "src/scenes/dungeonContext.js",
-    "old": "      if (f === boss) return bossSight(eye, inViewFn, boss);",
-    "new": "      if (false) return bossSight(eye, inViewFn, boss);",
+    "old": "      if (f === boss) return bossSight(eye, inViewFn, boss, lookDir);",
+    "new": "      if (false) return bossSight(eye, inViewFn, boss, lookDir);",
     "tests": [
       "test/net/gate/wb4b_gate_blows.test.js"
     ]

@@ -9,8 +9,8 @@
   {
     "name": "CS-follow-ignores-open",
     "file": "src/ui/chatPanel.js",
-    "old": "    const follow = newest || listTab !== log.active || !listNodes.length || atNewest();",
-    "new": "    const follow = listTab !== log.active || !listNodes.length || atNewest();",
+    "old": "    const follow = newest || listTab !== drawn || !listNodes.length || atNewest();",
+    "new": "    const follow = listTab !== drawn || !listNodes.length || atNewest();",
     "tests": ["test/ui/chatscroll.test.js"]
   },
   {
@@ -44,7 +44,7 @@
   {
     "name": "CS-reader-yanked",
     "file": "src/ui/chatPanel.js",
-    "old": "    const follow = newest || listTab !== log.active || !listNodes.length || atNewest();",
+    "old": "    const follow = newest || listTab !== drawn || !listNodes.length || atNewest();",
     "new": "    const follow = true;",
     "tests": ["test/ui/chatscroll.test.js", "test/net/chat1.test.js"]
   }

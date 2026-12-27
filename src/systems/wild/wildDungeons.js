@@ -2,11 +2,11 @@
 // THE ELITE HALLS OF CYRODIIL'S TIERS, and their foes (a vault of the deep, systems/sea/seaVaults.js, holds the same).
 // A hall is a clone of a real dungeon (world/spawnedDungeons.js synthesizeDungeonLocation, on wire.js WDUN_SALT's lane)
 // on an EMPTY pixel - never a place's, nor beside one - so each tier has its full count: ten, eight, six and four, the
-// outer first, never a graveyard; the province's own dungeons are sealed. A tier is a band of the mask's depth, so its
+// outer first, never a graveyard; the province's own dungeons are sealed. A tier is a band of the mask's rings, so its
 // most-centred pixels are the candidates, spread by a farthest-point walk so a player from any side has one near. The
 // day is the relay's (wire.js `wdun` `st.day`), so every player sees the same halls. Pure: mask, pixel test, day in.
 import { WILD_RINGS } from './wildZone.js';
-import { maskWorld, ringOfDepth } from './wildMask.js';
+import { maskWorld, ringOfIndex, maskCellOf, ringOfCell } from './wildMask.js';
 import { WATER_SPECIES } from '../../characters/dungeonEnemies.js'; // RDBLayout's water species, one home
 import { isClassEnemyId } from '../../characters/enemy/enemyBasics.js'; // DFU's class test (DaggerfallEntity.IsClassEnemyId)
 
@@ -28,8 +28,8 @@ function rng(seed) {
   };
 }
 
-/** A cell's ring by its index, from the mask's depth (0 outside) - wildZone.js's own law (ringOfDepth). */
-const ringOf = (mask, i) => ringOfDepth(mask, mask.depth?.[i] ?? 0);
+/** A cell's ring by its index (0 outside) - the mask's own law (ringOfIndex). */
+const ringOf = ringOfIndex;
 /**
  * Each zone cell's distance, in cells, to the nearest cell of ANOTHER ring (or outside the zone) - a breadth-first walk
  * out from every cell that touches one. A hall stands where this is largest: the middle of its tier, off both borders.
@@ -111,6 +111,20 @@ export function wildHallMayStand(mask, x, y) {
   const [left, top] = hallPixelOf(mask, box.x0, box.y0),
     [right, bottom] = hallPixelOf(mask, box.x1, box.y1);
   return x >= left && x <= right && y >= top && y <= bottom;
+}
+
+/**
+ * The tier of a hall standing on world map pixel (x, y): its cell's ring where (x, y) is the pixel a hall on that cell
+ * stands on (wildHallPicks), else 0. Which cells hold the day's halls reads the page's places, so this answers where a
+ * hall may stand, never where one stands today.
+ * @param {any} mask the tiers' mask @param {number} x @param {number} y
+ * @returns {number} the ring, 1 the outer to 4 the heart, or 0
+ */
+export function wildHallRingAt(mask, x, y) {
+  if (!wildHallMayStand(mask, x, y)) return 0;
+  const [cellX, cellY] = maskCellOf(mask, x, y);
+  const [hallX, hallY] = hallPixelOf(mask, cellX, cellY);
+  return hallX === x && hallY === y ? ringOfCell(mask, cellX, cellY) : 0;
 }
 
 /**
@@ -253,6 +267,18 @@ export const WILD_HALL_FOES = Object.freeze({
 const HIGH = new Set(Object.values(WILD_HALL_FOES).flat());
 /** Is this monster one of the high tiers a hall keeps as it is? (A human class always.) */
 export const wildHallKeeps = (mobileType) => isClassEnemyId(mobileType) || HIGH.has(mobileType);
+/**
+ * What a hall of tier `ring` lets stand beside a foe of its own: its ring's monsters, the water's and the human classes.
+ * Null outside a hall, where any creature may stand.
+ * @param {number | null | undefined} ring
+ * @returns {((mobileType: number) => boolean) | null}
+ */
+export function wildHallAllows(ring) {
+  if (!ring || !(ring > 0)) return null;
+  const pool = WILD_HALL_FOES[Math.min(WILD_RINGS, ring | 0 || 1)];
+  return (mobileType) =>
+    isClassEnemyId(mobileType) || pool.includes(mobileType) || WILD_HALL_FOES.water.includes(mobileType);
+}
 const mix = (a, b) => {
   let h = (a ^ Math.imul(b + 0x7f4a7c15, 0x9e3779b1)) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;

@@ -262,8 +262,8 @@ test('D7: an unknown recipe still names itself - DFU\'s own Unknown Powers', () 
 
 test('D7: the scroller tooltip is ResolveItemLongName (ItemListScroller.cs:464)', () => {
   assert.equal(scrollerToolTipText(sword({ material: 9 })), 'Daedric Broadsword', 'the MATERIAL prefix is the long name\'s');
-  assert.equal(scrollerToolTipText({ group: 'PlantIngredients1', templateIndex: 4, name: '%it' }), 'Jade (northern)',
-    'the two plant groups differentiate their variants (:305-311)');
+  assert.equal(scrollerToolTipText({ group: 'PlantIngredients1', templateIndex: 4, name: '%it' }), 'Jade',
+    'a plant: its one name, without the variant DFU adds (:305-311)');
   assert.equal(scrollerToolTipText(null), null, 'an empty slot has no tip');
 });
 
@@ -308,7 +308,7 @@ test('D7: the potion maker\'s ingredient buttons carry the same tip', () => {
   // the first ingredient button: list rect (5,30) + the 11px scroller inset
   w.hover(5 + 11 + 14, 30 + 14);
   w.tick(10);
-  assert.equal(w._tip.tip.text, 'Jade (northern)');
+  assert.equal(w._tip.tip.text, 'Jade');
   w.hover(-1, -1);
   w.tick(10);
   assert.equal(w._tip.tip.text, null);

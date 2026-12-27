@@ -145,18 +145,19 @@ export const STACK_GRAB_M = 0.07;
 export const onStack = (p, place) => !!p && Math.hypot(p[0] - place.stack[0], p[2] - place.stack[2]) <= STACK_GRAB_M;
 
 /**
- * AUDIT CARDS-3 C6: true when `p` is on the table's top (tableFrame's `{centre, axisYaw, halfLong, halfShort}`), `inset`
- * in from its edge - a ray meeting the top's endless plane past the table is no point on it.
- * @param {number[]|null} p @param {{centre: number[], axisYaw: number, halfLong: number, halfShort: number}|null|undefined} frame @param {number} [inset]
+ * AUDIT CARDS-3 C6: true when `p` is on the table's cloth (tableFrame's `{centre, axisYaw, halfLong, halfShort, rail}`),
+ * `inset` in from its edge - a ray meeting the top's endless plane past the table is no point on it.
+ * @param {number[]|null} p @param {{centre: number[], axisYaw: number, halfLong: number, halfShort: number, rail?: number}|null|undefined} frame @param {number} [inset]
  */
 export function onTable(p, frame, inset = 0) {
   if (!p || !frame) return false;
   const dx = p[0] - frame.centre[0],
     dz = p[2] - frame.centre[2];
   const a = [Math.sin(frame.axisYaw), Math.cos(frame.axisYaw)];
+  const edge = inset + (frame.rail ?? 0);
   return (
-    Math.abs(dx * a[0] + dz * a[1]) <= frame.halfLong - inset &&
-    Math.abs(dx * a[1] - dz * a[0]) <= frame.halfShort - inset
+    Math.abs(dx * a[0] + dz * a[1]) <= frame.halfLong - edge &&
+    Math.abs(dx * a[1] - dz * a[0]) <= frame.halfShort - edge
   );
 }
 

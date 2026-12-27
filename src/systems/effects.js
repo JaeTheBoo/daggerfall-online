@@ -30,7 +30,7 @@
 // counter did - a stale sentence propagates, because the next reader
 // finds it twice and believes it.
 
-import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
+import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, careerImmuneTo, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
@@ -41,7 +41,10 @@ import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my 
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
+import { heavyShareOf, spellScaleOf } from '../combat/foeHeavyHarm.js';
+import { limitedBlow } from '../combat/foeBlowLimit.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
+import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect, potionWorldRoundsDue } from './spell/potionEffects.js';   // the potion effects DFU has no class for, and a potion's world rounds
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
 import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify matches on DFU's EnemyGroups, the same table X4 ported
 // AUDIT 24 (wave 31): the concealment BREAK lives in its own leaf so that
@@ -365,14 +368,14 @@ export const effectKindLoaded = (kind) => !_modEffectKinds.has(kind) || !!_modEf
 // see isEntityImmuneToParalysis below (L2-slice, magic-10).
 export const isImmuneToParalysis = (entity) => hasActiveEffect(entity, 'freeAction') || !!entity?.staffBoss;   // BOSS-UNSHAKEN: a staff event's mini boss is never held - a departure from DFU, which has no such foe
 
-/** Whether a foe's career is Immune to `flag`. A player's class Immunity never makes it immune: it adds to the save
- *  (spellcast.js savingChance), so the class pick cannot shut a danger out. @param {any} entity @param {number} flag */
-const classImmune = (entity, flag) => !entity.isPlayer && careerTolerance(entity.career ?? {}, flag) === 'Immune';
+/** Whether a foe's career is Immune to Disease. A player's class Immunity to it adds to the save instead (spellcast.js
+ *  savingChance), so the class pick cannot shut the danger out. @param {any} entity */
+const foeImmuneToDisease = (entity) => !entity.isPlayer && careerImmuneTo(entity, EFFECT_FLAGS.Disease);
 
 /** EntityEffectManager.IsEntityImmuneToParalysis (:644-660, L2-slice
  *  AUDIT 23 magic-10) - the HARD-immunity gate AssignBundle tests
  *  before an incoming Paralyze even starts:
- *  1. a foe's career Paralysis Immune (a player's adds 50 to the save), or FreeAction;
+ *  1. career Paralysis Immune, a foe's or a player's class (careerImmuneTo), or FreeAction;
  *  2. the PLAYER's racial immunity bit - unless the career overrides
  *     with LowTolerance or CriticalWeakness;
  *  3. otherwise not hard-immune (the saving throw still applies).
@@ -380,7 +383,7 @@ const classImmune = (entity, flag) => !entity.isPlayer && careerTolerance(entity
  *  reads Resistant BEFORE Immune, so a career flagged both is merely
  *  Resistant here and falls through to the save. */
 export function isEntityImmuneToParalysis(entity) {
-  if (classImmune(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;
+  if (careerImmuneTo(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;
   // V2b: the vampire's compound race carries Paralysis immunity
   // (VampirismEffect.CreateCompoundRace + ConstantEffect's
   // IsImmuneToParalysis) - the curse entry is the race now
@@ -420,7 +423,7 @@ export function isEntityImmuneToParalysis(entity) {
  *  where DFU drops the effect outright. */
 export function isEntityImmuneToDisease(entity) {
   if (!entity) return false;
-  if (classImmune(entity, EFFECT_FLAGS.Disease)) return true;
+  if (foeImmuneToDisease(entity)) return true;
   if ((entity.racialOverride && !entity.racialOverride.ended) || entity.racialOverridePending) return true;
   if (entity.isPlayer) {
     const rt = entity.raceTemplate ?? raceById(entity.raceId) ?? raceByKey(entity.race) ?? null;
@@ -707,16 +710,22 @@ export function healAttributeDamage(entity, stat, amount) {
   }
 }
 
-/** DROPS-AUDIT ELITE-SPELLS: an elite foe's spells land at its `damageScale`, as its blows do (combat/formulas.js
- *  calculateAttackDamage's tail, the same rounding and floor) - so a caster in an elite dungeon is as strong with
- *  a Fireball as with its sword. The player's own casts, and every caster without a scale, are untouched here (BAL9's
- *  power is the player's own, below). */
-const casterScaledOnly = (n, ent) => (n > 0 && ent && !ent.isPlayer && Number.isFinite(ent.damageScale) && ent.damageScale !== 1
-  ? Math.max(1, Math.round(n * ent.damageScale)) : n);
+/**
+ * A foe's spell at its caster's `damageScale` (its elite, champion, place and hero scales), at least 1 for a spell that
+ * hurt. At a player it is heavy harm, since no armour meets it, and takes a share of that scale
+ * (combat/foeHeavyHarm.js). At any other target it takes the whole. The player's own casts, and a caster with no
+ * scale, are untouched here.
+ * @param {number} damage @param {any} caster @param {any} target
+ */
+function foeSpellScaled(damage, caster, target) {
+  const scale = caster?.isPlayer ? 1 : spellScaleOf(caster);
+  if (!(damage > 0) || scale === undefined || scale === 1) return damage;
+  return Math.max(1, Math.round(damage * scale * (target?.isPlayer ? heavyShareOf(scale) : 1)));
+}
 /** SOFTCAP2: and a MENTORED player takes a foe's spell as it takes a foe's blow - at the mentored health pool
  *  (mentorMode.js damageTakenMult, formulas.js's own tail for blows). `target` optional: without it, as before. */
 export const casterDamageScaled = (n, ent, target = null, school = null) => {
-  let v = casterScaledOnly(n, ent);
+  let v = foeSpellScaled(n, ent, target);
   if (v > 0 && target?.isPlayer && !target.peer && !ent?.isPlayer) {
     const m = mentorDamageTakenMult(target);
     if (m > 1) v = Math.max(1, Math.round(v * m));
@@ -732,13 +741,21 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
   return v;
 };
 
+/**
+ * What a foe's spell takes from a player: `damage`, held to the most one hit of a dungeon's foe takes. `taken` is what
+ * the same landing already took. A spell on any other target is left alone.
+ * @param {any} caster @param {any} target @param {number} damage @param {number} [taken]
+ */
+const foeSpellLimited = (caster, target, damage, taken = 0) =>
+  target?.isPlayer && !caster?.isPlayer ? limitedBlow(caster, target, damage, taken) : damage;
+
 /** One magic round for one ACTIVE entry - the saving throw rolls
  *  FRESH here every round (F10), gated on the spell's range (S15).
  *  Fortify/buff/drain rounds carry no per-round action (their state
  *  applies via liveStat / hasActiveEffect). */
 function runEffectRound(a, target, sinks, rolls) {
   if (a.kind === 'continuousDamage') {
-    const n = casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
+    const n = foeSpellLimited(a.caster, target, casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
     // AUDIT 68 S19-round-ticks-player-provenance: the tick is DamageHealthFromSource(caster) - the player's blow only
     // when the player cast it (no caster is the player, hostMagic's `!caster` law). A round sink bills nobody else.
     // DUEL1: and the entry's duel tag rides along - a duel's damage over time (bundleDuel) stops at the duel's floor
@@ -973,6 +990,40 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
   const shieldRuleOfCast = () =>
     validShieldRule(spell?.shieldRule) ??
     (allyCast ? shieldRuleOf(0) : shieldRuleFor(caster?.entity ?? target, casterLevel));
+  // A Shield pool's landing (Shield.cs:53-63): a like-kind recast renews the rounds and TOPS UP the pool, capped at the
+  // incumbent's first pool and keeping the stronger rule; else a pool of its own. A potion's elemental shield lands here too.
+  const landShieldPool = (pool, rounds) => {
+    // REVIEW FIX: a BUSTED pool is no longer an incumbent - that
+    // is exactly what DamageShield's ResignAsIncumbent does on
+    // bust (Shield.cs:85). Without the `!a.ended` test a recast
+    // merged into the corpse, refilled a pool nothing reads
+    // (damageShieldPool skips ended entries) and pushed its rounds
+    // back above zero so the ticker never swept it - Shield
+    // stopped absorbing for good after its first bust.
+    const inc = findInc((a) => a.kind === 'shield' && !a.ended);
+    const rule = shieldRuleOfCast();
+    if (inc) {
+      // AUDIT SCHOOLS L1 M1: a power's merge takes the larger pool (above) - DFU's cap at the first cast's pool is the law
+      // of a spell recast; a rider's pool is what its landing earned, and the first bolt of a chain no longer caps the rest
+      if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;
+      renewRounds(inc, rounds - 1);
+      inc.shieldRemaining = Math.min(inc.startingShield, inc.shieldRemaining + pool);
+      // the merged pool keeps the stronger rule, as the game server holds its one pool to the strongest it saw
+      const kept = strongerShieldRule(validShieldRule({ share: inc.shieldShare, cap: inc.shieldCap }) ?? rule, rule);
+      inc.shieldShare = kept.share;
+      inc.shieldCap = kept.cap;
+    } else {
+      pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds, shieldShare: rule.share, shieldCap: rule.cap }, sinks, rolls);
+    }
+  };
+  // A ward's landing: AddState stacks ROUNDS onto the incumbent of its element and nothing else
+  // (ElementalResistance.cs:153-157; renewed here - STACK-CAP) - the like-kind instance is discarded, so the incumbent
+  // KEEPS its own chance. A potion's elemental shield lands its ward here too.
+  const landWard = (element, chance, rounds) => {
+    const inc = findInc((a) => a.kind === 'elementalResistance' && a.element === element);
+    if (inc) renewRounds(inc, rounds - 1);
+    else pushActive(target, { kind: 'elementalResistance', element, chance, roundsRemaining: rounds }, sinks, rolls);
+  };
   // S24: absorption is tested PER EFFECT, before any of them lands
   // (EntityEffectManager :507-518), and an absorbed effect is skipped
   // entirely - `continue`, not a reduced magnitude.
@@ -1112,7 +1163,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       continue;
     }
     if (isDamageHealth(e)) {
-      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
+      const n = foeSpellLimited(caster?.entity, target, casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e)), out.damage);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
       out.damage += n;
       if (n > 0 && sinks.hurt) sinks.hurt(n, { element: spell.element ?? null });   // BOSS-TRAITS: the spell's element (a resistance reads it - systems/bossTraits.js)
       // DamageHealthFromSource runs HandleAttackFromSource whatever the
@@ -1171,13 +1222,51 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       if (left > 0 && sinks.hurt) { out.damage += left; sinks.hurt(left, { whole: true }); }   // AUDIT PSCALE1 DOORS-1: a Disintegrate is a kill - no fighters' toughness divides it
       continue;
     }
+    // A potion's own effects (Fortify of a vital, of the maximum magicka, of the attack) and, drunk online, its Fortify
+    // of an attribute: one of each in force, a stronger or equal one replacing it (spell/potionEffects.js)
+    const oneSpec = onePotionSpec(e, ctx.onePotion === true && spell?.bundleType === 'potion');
+    if (oneSpec) {
+      const push = (entry) => pushActive(target, entry, sinks, rolls);
+      const landed = landOnePotion(oneSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push });
+      if (landed === 'refused') out.refused = (out.refused ?? 0) + 1;
+      else if (landed) out.fortified = (out.fortified ?? 0) + 1;
+      continue;
+    }
+    // A potion's effects that stack, each its own entry: Resist Common Disease, Weakness, Blind, a temporary Drain
+    const lastSpec = lastingPotionSpec(e);
+    if (lastSpec) {
+      const push = (entry) => pushActive(target, entry, sinks, rolls);
+      if (landLasting(lastSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push }))
+        out.lasting = (out.lasting ?? 0) + 1;
+      continue;
+    }
+    // A potion's Fire, Frost or Lightning Shield: a Shield pool and its element's ward at once, each at most 50, each
+    // joining one in force as a Shield or an Elemental Resistance cast again does
+    const shieldElement = elementalShieldElement(e);
+    if (shieldElement !== null) {
+      const rounds = rollDuration(e, casterLevel);
+      const n = Math.min(ELEMENTAL_SHIELD_MAX, magnitude(e));
+      if (rounds > 0 && n > 0) {
+        landShieldPool(n, rounds);
+        landWard(shieldElement, n, rounds);
+        out.buffs = (out.buffs ?? 0) + 1;
+      }
+      continue;
+    }
+    // A potion's Recall: the host carries the drinker to the Teleport anchor (scenes/hostMagic.js), as Teleport's arm
+    // above raises its box, and only on a CasterOnly arrival
+    if (isRecallEffect(e)) {
+      if (!spell.rangeType) out.recall = true;
+      continue;
+    }
     if (isFortifyAttribute(e)) {
       // Fortify{Attribute} (type 9, subType = stat index): a temporary
       // additive stat mod. IsLikeKind = same stat AND CompareSettings
       // (F12); a like-kind re-cast RENEWS the incumbent's rounds
       // (STACK-CAP) and keeps its magnitude; a different-settings fortify of the
-      // same stat coexists (liveStat sums the mods, as DFU's parallel
-      // instances do).
+      // same stat coexists as its own entry, as DFU's parallel instances do,
+      // but of the Fortify spells on a stat only the strongest counts
+      // (statMods.js isSpellFortify).
       const rounds = rollDuration(e, casterLevel);
       if (rounds > 0) {
         const stat = STAT_KEYS_ORDER[e.subType];
@@ -1255,7 +1344,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // returns before acting without one) - damage target, heal
       // caster by the same magnitude.
       if (caster?.entity) {
-        const n = magnitude(e);
+        const n = foeSpellLimited(caster.entity, target, magnitude(e), out.damage);
         out.damage += n;
         if (n > 0) {
           if (sinks.hurt) sinks.hurt(n);
@@ -1365,28 +1454,23 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // AssignBundle calls Start at :531 - so the attack-from-source
       // break fires on every non-immune assign, chance notwithstanding.
       handleAttackFromSource(caster?.entity ?? null);
-      // Paralyze (0, 255): AssignBundle's exact gate order. The
-      // chance rolls ALWAYS (SetChanceSuccess runs in Start); an
-      // incumbent re-cast merges its rounds INSIDE Start (AddState -
-      // renewed, never stacked: STACK-CAP) BEFORE the chance and
-      // saving-throw gates - so a re-cast always renews, chance/save
-      // notwithstanding (verbatim quirk;
-      // the chance-fail MESSAGE still fires, gate order). A NEW
-      // instance needs the chance, then (no-magnitude effects,
-      // non-CasterOnly) the entity saves against the ENTIRE effect
-      // on a FULL save. Flags = Paralysis | the spell's element.
+      // Paralyze (0, 255), in AssignBundle's gate order: the chance always rolls (SetChanceSuccess runs in Start), and a
+      // new hold needs it made and the save against the whole effect failed. DFU's AddState merges a cast on one already
+      // held before either gate, so it renews whatever they say. That stands for a foe. A held player's hold is renewed
+      // only through both gates, a departure from Paralyze.AddState: a pack of casters held a player with no save to make.
       const rounds = rollDuration(e, casterLevel);
       const chanceOk = ctx.bypassChance === true || dice100(chanceValue(e, casterLevel), rolls());   // E2: AssignBundleFlags.BypassChance (CastWhenUsed's CasterOnly arm)
       if (!chanceOk) out.chanceFailed = (out.chanceFailed ?? 0) + 1;   // "Spell effect failed."/"Save versus spell made."
       if (rounds > 0) {
-        const inc = findInc((a) => a.kind === 'paralyze');
-        if (inc) renewRounds(inc, rounds - 1);
+        const incumbent = findInc((active) => active.kind === 'paralyze');
+        if (incumbent && !target.isPlayer) renewRounds(incumbent, rounds - 1);
         else if (chanceOk) {
-          if (!assignSave || savingThrow(spell.element, EFFECT_FLAGS.Paralysis | flag, target, 0, rolls) !== 0) {
+          if (assignSave && savingThrow(spell.element, EFFECT_FLAGS.Paralysis | flag, target, 0, rolls) === 0) {
+            out.saved = (out.saved ?? 0) + 1;           // "Save versus spell made."
+          } else if (incumbent) renewRounds(incumbent, rounds - 1);
+          else {
             pushActive(target, { kind: 'paralyze', roundsRemaining: rounds }, sinks, rolls);
             out.paralyzed = (out.paralyzed ?? 0) + 1;   // "You are paralyzed." rides this (player hosts, once per instance)
-          } else {
-            out.saved = (out.saved ?? 0) + 1;           // "Save versus spell made."
           }
         }
       }
@@ -1431,28 +1515,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       const k = pool > 0 ? potencyOf(e, true) : 1;   // SCHOOLS2: Alteration past 100, on myself
       if (k !== 1) pool = Math.max(1, Math.round(pool * k));
       if (rounds > 0 && pool > 0) {
-        // REVIEW FIX: a BUSTED pool is no longer an incumbent - that
-        // is exactly what DamageShield's ResignAsIncumbent does on
-        // bust (Shield.cs:85). Without the `!a.ended` test a recast
-        // merged into the corpse, refilled a pool nothing reads
-        // (damageShieldPool skips ended entries) and pushed its rounds
-        // back above zero so the ticker never swept it - Shield
-        // stopped absorbing for good after its first bust.
-        const inc = findInc((a) => a.kind === 'shield' && !a.ended);
-        const rule = shieldRuleOfCast();
-        if (inc) {
-          // AUDIT SCHOOLS L1 M1: a power's merge takes the larger pool (above) - DFU's cap at the first cast's pool is the law
-          // of a spell recast; a rider's pool is what its landing earned, and the first bolt of a chain no longer caps the rest
-          if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;
-          renewRounds(inc, rounds - 1);
-          inc.shieldRemaining = Math.min(inc.startingShield, inc.shieldRemaining + pool);
-          // the merged pool keeps the stronger rule, as the game server holds its one pool to the strongest it saw
-          const kept = strongerShieldRule(validShieldRule({ share: inc.shieldShare, cap: inc.shieldCap }) ?? rule, rule);
-          inc.shieldShare = kept.share;
-          inc.shieldCap = kept.cap;
-        } else {
-          pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds, shieldShare: rule.share, shieldCap: rule.cap }, sinks, rolls);
-        }
+        landShieldPool(pool, rounds);
         out.buffs = (out.buffs ?? 0) + 1;
       }
       continue;
@@ -1538,14 +1601,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       }
       const rounds = rollDuration(e, casterLevel);
       if (rounds > 0) {
-        const chance = chanceValue(e, casterLevel);
-        const inc = findInc((a) => a.kind === 'elementalResistance' && a.element === e.subType);
-        // AddState stacks ROUNDS onto the incumbent and nothing else
-        // (ElementalResistance.cs:153-157; renewed here - STACK-CAP) -
-        // the like-kind instance is discarded, so the incumbent KEEPS
-        // its own chance.
-        if (inc) renewRounds(inc, rounds - 1);
-        else pushActive(target, { kind: 'elementalResistance', element: e.subType, chance, roundsRemaining: rounds }, sinks, rolls);
+        landWard(e.subType, chanceValue(e, casterLevel), rounds);
         out.buffs = (out.buffs ?? 0) + 1;
       }
       continue;
@@ -1943,6 +1999,8 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         if (duelCast) list[i].bundleDuel = true;   // DUEL1: the duel opponent's - floored, and stripped when the duel ends
         if (spell?.pvpKit != null) list[i].bundleKit = true;   // PVP-KIT: the PvP bar's - the flag's limits keep it (systems/wild/pvpRules.js)
         if (powerCast) list[i].bundlePower = true;   // AUDIT SCHOOLS: a power's - a merge with it takes the larger pool or chance
+        if (ctx.feast === true) list[i].bundleFeast = true;   // a party feast shared, which adds as a dish does, never as a Fortify spell (statMods.js isSpellFortify)
+        if (spell?.bundleType === 'potion') list[i].bundlePotion = true;   // a drunk potion's: online its rounds are the world's (tickActiveEffects)
       }
     }
   }
@@ -2014,18 +2072,17 @@ export function effectsAlreadyOnTarget(spell, target) {
   return true;
 }
 
-/** One magic round for one entity, DoMagicRound's exact shape:
- *  entries found at 0 rounds END this pass (removed WITHOUT acting);
- *  live entries act (saves rolled fresh per round - F10), decrement,
- *  and stay through this pass even on reaching 0 - so a fortify's
- *  mod, like DFU's, survives until the pass that finds it expired.
- *  PERMANENT entries (drain/transfer attribute) never count down and
- *  never act; they leave only via the healed-to-zero flag
- *  (DrainEffect presents forcedRoundsRemaining = 1 until healed). */
-export function tickActiveEffects(entity, sinks, rolls = Math.random) {
+/** One magic round for one entity, DoMagicRound's exact shape: entries found at 0 rounds END this pass (removed
+ *  WITHOUT acting); live entries act (saves rolled fresh per round - F10), decrement, and stay through this pass even
+ *  on reaching 0 - so a fortify's mod, like DFU's, survives until the pass that finds it expired. PERMANENT entries
+ *  (drain/transfer attribute) never count down and never act; they leave only via the healed-to-zero flag
+ *  (DrainEffect presents forcedRoundsRemaining = 1 until healed). `worldMinute`, online, is the world's whole minute
+ *  a drunk potion's rounds are counted on (NaN holds them); null counts them as every other entry's. */
+export function tickActiveEffects(entity, sinks, rolls = Math.random, { worldMinute = null } = {}) {
   const list = entity.activeEffects;
   if (!list || !list.length) return;
   const refires = [];
+  const gone = [];
   entity.activeEffects = list.filter((a) => {
     // a marker of what a game server holds on this entity: its rounds are the server's, and none runs here
     if (a.served) return !a.ended;
@@ -2050,11 +2107,29 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
       return true;
     }
     if (a.permanent) return !a.ended;
-    if (a.roundsRemaining <= 0) return false;   // End(): expired last pass
+    // Online a drunk potion runs on the world's clock, a departure from DoMagicRound's one clock. A round of the
+    // character's own clock the world did not pass (a rest, a journey) runs and spends nothing. A span the page did
+    // not tick (a hidden tab, a logout) is spent whole and runs one round, so nothing lands in a burst.
+    if (a.bundlePotion && worldMinute !== null) {
+      const due = potionWorldRoundsDue(a, worldMinute);
+      if (due === 0) return true;
+      if (due > a.roundsRemaining) {   // its last round passed in the span
+        gone.push(a);
+        return false;
+      }
+      runEffectRound(a, entity, sinks, rolls);
+      a.roundsRemaining -= due;
+      return true;
+    }
+    if (a.roundsRemaining <= 0) {   // End(): expired last pass
+      gone.push(a);
+      return false;
+    }
     runEffectRound(a, entity, sinks, rolls);
     a.roundsRemaining--;
     return true;
   });
+  settlePotionEnds(entity, gone);   // a potion's hold on a vital settles, once the list is without it
   // D9: the held bundles' instant re-fires, after the list has
   // settled. bypassSavingThrows and the item pin ride the ctx so the
   // pass takes the same gates the original apply took (a HeldMagicItem

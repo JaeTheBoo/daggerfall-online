@@ -115,8 +115,8 @@ test('audit26 F164: the stat colours are DFU\'s three, drained below and increas
   assert.deepEqual(STAT_DRAINED_COLOR, [190 / 255, 85 / 255, 24 / 255, 1]);
   assert.deepEqual(STAT_INCREASED_COLOR, [178 / 255, 207 / 255, 255 / 255, 1]);
   const s = src('src/ui/charsheet.js');
-  // the comparison is live vs PERMANENT, and equal takes neither
-  assert.match(s, /const live = liveStat\(e, k\);/);
+  // the comparison is the live total vs PERMANENT, and equal takes neither; the label prints the total, past 100 too
+  assert.match(s, /const live = liveStatTotal\(e, k\);/);
   assert.match(s, /const permanent = e\.stats\?\.\[k\] \?\? 0;/);
   assert.match(s, /live < permanent \? STAT_DRAINED_COLOR\s*\n\s*: live > permanent \? STAT_INCREASED_COLOR : undefined;/);
   assert.match(s, /label\(live, 141, 17 \+ i \* 24, \{ align: 'center', w: 28, color \}\)/);

@@ -1614,6 +1614,7 @@ import { snowCoverGlsl, TWIN_LAYERS, SNOW_LINES_UNIT, SNOW_TILE_M } from './snow
 import { snowCapGlsl } from './snowCapGlsl.js';   // PEAKS1: a steep face over the cap's line is bare rock
 import { SNOW_VS, snowTerrainFs, SNOW_UNITS, SNOW_LAYER, snowSurfaceRise } from './snowfallGlsl.js';   // SNOWFALL1: the mod's snow surface, lit as the ground is
 import { GLOW_SPRITE_VS, GLOW_SPRITE_FS, GLOW_FIELD_VS, GLOW_FIELD_FS, GLOW_FIELDS_MAX, GLOW_REACH_MAX, glowFieldReach, GLOW_MESH_FS, GLOW_CLOCK_PERIOD, GLOW_CHARGE_PULL, GLOW_DRAWS_MAX, GLOW_DEPTH_FLOOR, glowUnit, glowMeshVs, glowRingDraws, GLOW_WORLD_VS, GLOW_WORLD_FIELDS_MAX, glowWorldFs, glowFieldKey } from './weaponGlowGlsl.js';   // WEAPON-GLOW1: a weapon's element, drawn
+import { nightEyeAmbient, nightEyeTrilight, sceneLightOf } from './nightEye.js';   // a potion's Night Eye
 const GLOW_WORLD_FS = glowWorldFs(GLOW_SPRITE_FS, FOG_GLSL);   // AUDIT BACK-HOLSTER A7: the world picture's outline, fogged
 const SNOW_UNIT_LIST = Object.entries(SNOW_UNITS);   // AUDIT ENVIRONS P1: the five pictures' units, listed once
 
@@ -1812,6 +1813,7 @@ export class Renderer {
     this._classicSet = this._buildWorldSet(CLASSIC_SET);
     this._installWorldSet(this._classicSet);
     this._ambientTri = null;
+    this._nightEyeOn = false;   // a potion's Night Eye: the ambient light drawn lifted (setNightEye)
 
     this.textures = new Map(); // "archive_record" -> WebGLTexture
     this.lptAtlases = new Set();   // LPT1: the low-poly trees' atlases (createAtlasTexture) - their owner frees them; retro's mip switch reaches them
@@ -4515,18 +4517,48 @@ export class Renderer {
    *  to leave the GPU as an image. Y is flipped on the way out (GL rows
    *  run bottom-up); the RT is borrowed and returned exactly as above. */
   renderCharacterSpriteImage(mesh, modelMatrix, proj, view, pw, ph, { studio = true } = {}) {
-    this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+    this._drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio);
     const gl = this.gl;
-    // PX23 (Mac: the new sprites and the character display are quite
-    // dark in the inventory): THE IMAGE IS LIT BY A STUDIO, NOT BY THE
-    // WORLD. The sprite pass reads the frame's lighting - a dungeon's
-    // ambient, a night's sun - which is right for a body standing in
-    // that world and wrong for a picture on a UI panel. So the UI
-    // read-back borrows the frame's light state, sets a neutral studio
-    // (a bright even ambient, a full key light from the camera's own
-    // direction, no point lights, no indirect) and returns every value
-    // afterward, the same borrow-and-return the sprite RT already does
-    // for the clear colour.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._charSpriteRT().fbo);
+    const raw = new Uint8Array(pw * ph * 4);
+    // AUDIT 65 RS-2: the read-back's own bind is returned in a finally
+    // for the same reason the sprite pass's is - this one runs under
+    // itemIcon's catch too.
+    try { gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, raw); }
+    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }   // EL4
+    return this._topRowFirst(raw, pw, ph);
+  }
+
+  /** renderCharacterSpriteImage for a caller that can wait: drawn now, its pixels collected on a later frame, so the page
+   *  never stops for the GPU. `readLater` is pixelReadback.js's readPixelsLater, handed in by the caller: the renderer is in
+   *  the page's first load, which takes on no file it can do without. The mesh and its textures may be let go as soon as
+   *  this returns.
+   *  @returns {Promise<{ width: number, height: number, data: Uint8ClampedArray }|null>} null when the context is lost */
+  async renderCharacterSpriteImageLater(readLater, mesh, modelMatrix, proj, view, pw, ph, { studio = true } = {}) {
+    this._drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio);
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._charSpriteRT().fbo);
+    let pixels;
+    try { pixels = readLater(gl, pw, ph); }
+    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }
+    const raw = await pixels;
+    return raw && this._topRowFirst(raw, pw, ph);
+  }
+
+  /** GL's pixels, the bottom row first, as a picture's. */
+  _topRowFirst(raw, pw, ph) {
+    const out = new Uint8ClampedArray(pw * ph * 4);
+    for (let y = 0; y < ph; y++) out.set(raw.subarray(y * pw * 4, (y + 1) * pw * 4), (ph - 1 - y) * pw * 4);
+    return { width: pw, height: ph, data: out };
+  }
+
+  /** A character drawn into the sprite target for a picture on a panel, lit by a STUDIO and not by the world: the sprite
+   *  pass reads the frame's lighting - a dungeon's ambient, a night's sun - which is right for a body standing in that
+   *  world and too dark for a picture. So the frame's light is borrowed - a bright even ambient, a full key light from the
+   *  camera's own direction, no point lights, no indirect - and every value returned, as the sprite target's clear colour
+   *  is. */
+  _drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio) {
+    this._close2D();   // PERF-2D: the baseline back, before anything that needs it
     const saved = studio ? {
       lightDir: this._lightDir, ambient: this._ambient, sunScale: this._sunScale,
       sunColor: this._sunColor, pointLights: this._pointLights, indirect: this._indirect,
@@ -4555,17 +4587,6 @@ export class Renderer {
       // every frame block binds the eye's own image again at its next draw
       if (studio) this._frameStamp++;
     }
-    const cs = this._charSpriteRT();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cs.fbo);
-    const raw = new Uint8Array(pw * ph * 4);
-    // AUDIT 65 RS-2: the read-back's own bind is returned in a finally
-    // for the same reason the sprite pass's is - this one runs under
-    // itemIcon's catch too.
-    try { gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, raw); }
-    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }   // EL4
-    const out = new Uint8ClampedArray(pw * ph * 4);
-    for (let y = 0; y < ph; y++) out.set(raw.subarray(y * pw * 4, (y + 1) * pw * 4), (ph - 1 - y) * pw * 4);
-    return { width: pw, height: ph, data: out };
   }
 
   /** Composite the sprite into the world: camera-facing quad at the
@@ -6815,6 +6836,20 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (sunColor) this._sunColor = sunColor;
     this._clockLit = true;
     this.setAmbientTrilight(trilight);   // BA1: every other caller's light is Flat, so a dungeon's trilight cannot outlive the dungeon; LA-COST1: and it moves the stamp, for the ambient and the sun above too
+    if (this._nightEyeOn) this.setNightEye(true);   // a new light is lifted at once
+  }
+
+  /**
+   * A potion's Night Eye (render/nightEye.js): while `on`, the ambient light, the flat one and a dungeon's trilight, is
+   * drawn lifted; off puts the scene's own back. The player's magic asks it every frame.
+   * @param {boolean} on
+   */
+  setNightEye(on) {
+    if (!on && !this._nightEyeOn) return;
+    this._nightEyeOn = !!on;
+    this._ambient = on ? nightEyeAmbient(this._ambient) : sceneLightOf(this._ambient);
+    this._ambientTri = on ? nightEyeTrilight(this._ambientTri) : sceneLightOf(this._ambientTri);
+    this._frameStamp++;   // the frame's light blocks are uploaded again: the billboard's, the decal's and the character's
   }
 
   /** BA1: RenderSettings.ambientMode = Trilight with its three colours (FoggyDungeonsMod.cs:106-112), on

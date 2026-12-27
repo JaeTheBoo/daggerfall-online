@@ -1544,8 +1544,8 @@
   },
   {
     "name": "AUDIT-WB12d-grass-through-the-sigil",
-    "file": "src/scenes/world.js",
-    "old": "        if (_bare && (x - _bare.x) * (x - _bare.x) + (z - _bare.z) * (z - _bare.z) <= _bare.r * _bare.r) return null;",
+    "file": "src/render/grassGround.js",
+    "old": "    if (clearing && (x - clearing.x) * (x - clearing.x) + (z - clearing.z) * (z - clearing.z) <= clearing.r * clearing.r) return null;",
     "new": "",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"

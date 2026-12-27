@@ -16,8 +16,8 @@
   {
     "name": "tierfoes-3-an-ally-tiered",
     "file": "game-server/src/tierFoes.js",
-    "old": "|| !isCellRoom(level.roomKey) || ask.ally === true) return null;",
-    "new": "|| !isCellRoom(level.roomKey)) return null;",
+    "old": "  if (ask.ally === true) return null;\n",
+    "new": "",
     "tests": ["test/server/gameserver_tierfoes.test.js"]
   },
   {

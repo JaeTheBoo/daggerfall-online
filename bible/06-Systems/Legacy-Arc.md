@@ -51,7 +51,8 @@ founder stood in, or a house the player made the family home), else the nearest 
 weapon or armour may become an heirloom (the **Legacy.Heirloom Chance** setting in Bloodline; always for an Enduring
 elder). It carries the family's name and grows each generation it comes home (`HEIRLOOM_GEN_MAX` 5: +5% damage or +2
 armour a generation). The remains (template `REMAINS_TEMPLATE` 1810) lie where the fallen fell with the heirloom and a
-tenth of their purse (at most 2,500). "The Bones of <name>" is the heir's quest, naming the place and the revenant that
+tenth of their purse (at most 2,500). A dungeon that rerolls each day keeps the layout they fell in for the heir until
+the remains are taken (`03-World/Dungeon-Day-Rolls.md`). "The Bones of <name>" is the heir's quest, naming the place and the revenant that
 slew them, which hunts the heir. Carried to a temple or the family's seat and laid to rest, the fallen give a blessing:
 +`BLESSING_POINTS` to their highest skill, at most `BLESSING_SKILL_MAX` (+9) on any one skill.
 

@@ -86,7 +86,7 @@ test('AUDIT WATER-NEXT P1: the bed is the kernel\'s - carved with the grid by re
   }
   // the kernel's one grid law carries it; the answer's shape is the host's
   const k = rd('src/world/terrain/terrainGen.js');
-  assert.match(k, /const halo = bed && stride === 1 && bedNearEdge\(bed\) \? bedHalo\(ghost, px, py\) : null;\n\s*return \{ positions: grid\.positions, normals: grid\.normals, bed: bed \? gridBed\(grid, bed, stride, halo\) : null \};/);
+  assert.match(k, /const halo = bed && stride === 1 && bedNearEdge\(bed\) \? bedHalo\(ghost, px, py, WATER_DRAW_MASK_TABLE, lf \? paintsWaterAt : null\) : null;\n\s*return \{ positions: grid\.positions, normals: grid\.normals, bed: bed \? gridBed\(grid, bed, stride, halo\) : null \};/);
   assert.match(k, /const grid = restrideGrid\(\{ woods, px, py, stride, samples, landforms, bed: bed \? tilemapBytes : null, meets: meetsOf\(meets, landforms\) \}\);/, 'the build\'s grid carves by its own TileMap');   // PIN MOVED (FB1029 ACROSS-EDGE): and its town meets
   const g = flatGrid(128, 128, 0);
   const sea = new Uint8Array(128 * 128), kb = gridBed(g, sea, 1);
@@ -173,7 +173,8 @@ test('AUDIT WATER-NEXT F2: a seam\'s vertex is carved alike on both sides - the 
   assert.equal(tileDataAt(SCALED_OCEAN_ELEVATION, 3, 5, 10, 10), 0, 'water by its height alone');
   assert.equal(BED_HALO_TILES, 4, 'the ramp\'s three tiles and the vote\'s one');
   const k = rd('src/world/water/waterBed.js');
-  assert.match(k, /v = tileDataAt\(sampleHeight\(Math\.fround\(ghost\(x, z\)\)\), x - dx \* side, z \+ dz \* side, px \+ dx, py \+ dz\);/);
+  assert.match(k, /const neighbourX = x - dx \* side,\n\s*neighbourZ = z \+ dz \* side;/, 'a corner in its own pixel\'s frame');
+  assert.match(k, /: tileDataAt\(sampleHeight\(Math\.fround\(ghost\(x, z\)\)\), neighbourX, neighbourZ, px \+ dx, py \+ dz\);/);
   assert.match(k, /const dz = tz < 0 \? 1 : tz >= side \? -1 : 0;/, 'the map\'s Y runs south (terrainSampler.js ghostSampler)');
   // the march is AssignTilesJob's (TerrainHelper's): the shape the four corners' low bits, the ring their sum over four
   const LUT = createLookupTable();

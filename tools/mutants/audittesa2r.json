@@ -84,7 +84,7 @@
   {
     "name": "AUDITTESA2R-R6-the-file-not-its-map",
     "file": "src/world/tamrielRoads.js",
-    "old": "  const heights = woods.load(woodsBytes) ? woods.heightMapBuffer : woodsBytes;",
+    "old": "  const heights = heightMapBytes(woodsBytes) ?? woodsBytes;",
     "new": "  const heights = woodsBytes.subarray(0, 4096);",
     "tests": [
       "test/world/audittesa2r_roads.test.js",

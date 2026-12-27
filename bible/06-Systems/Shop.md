@@ -1,15 +1,15 @@
 # Shop
 
-The pause screen's shop: a violet gem at the end of the pause screen's row of marks opens a window of cosmetic wares
-for the account. Every ware is bought with Aurum, and nothing is sold for money: Aurum is earned, not bought. This page
+The pause screen's shop: a violet gem at the end of the pause screen's row of marks opens a window of wares for the
+account: cosmetics, and two scrolls that undo a character's choice (`06-Systems/Respec-Scrolls.md`). Every ware is bought with Aurum, and nothing is sold for money: Aurum is earned, not bought. This page
 covers the shop's window, its first nine pre-alpha wares and how an order paid before the money sales ended lands. The full catalogue (tiers, bundles, the
 featured carousel) is on `06-Systems/Storefront.md`, and Aurum on `06-Systems/Aurum.md`. Daggerfall Unity has no
 accounts and no shop.
 
 ## How it works
 
-**The window** (`src/ui/enhanced/enhancedShop.js`). Top to bottom: the title; the cosmetic note, before any ware, in a
-gold frame ("Every item is cosmetic. It gives no power in the game."); a tab a category; a panel a ware; the account's line; and the foot (the Terms of Service). A panel shows the ware live: a title on its plate over the player's name, a glyph
+**The window** (`src/ui/enhanced/enhancedShop.js`). Top to bottom: the title; the note, before any ware, in a gold frame
+(the service's `SHOP_COSMETIC`; while a scroll is listed, a line that names the scrolls); a tab a category; a panel a ware; the account's line; and the foot (the Terms of Service). A panel shows the ware live: a title on its plate over the player's name, a glyph
 moving, an aura on a stand-in figure drawn by the game's own aura pass (`src/render/auraPreview.js`). The press is Buy,
 Owned with Wear or Take off, or why not (sign in, needs a username, not on sale, no longer sold).
 
@@ -45,7 +45,7 @@ letter; a dispute won gives it back. The webhook answers only while the account 
   (`SHOP_AURUM_PER_DOLLAR`), and Aurum is earned.
 - **The most expensive anything is $30 worth** (the owner): `SHOP_PRICE_CAP`, and its Aurum equal.
 - **The Eternal Set at $20 worth, each piece at $6 worth** (the owner).
-- **Every ware is cosmetic**; what is held is read off the account's row at every ask, never the client's word.
+- **Every ware but the two respec scrolls is cosmetic**; what is held is read off the account's row at every ask, never the client's word.
 - An order paid in money before the money sales ended is still granted, refunded and taken back as above.
 
 ## Code and tests

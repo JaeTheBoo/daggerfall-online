@@ -106,7 +106,7 @@ function artFor(weaponType, anims = GENERAL_ANIMS, { width = 100, height = 60 } 
 }
 function bench({ weapon = { templateIndex: WEAPONS.Longsword, group: 'Weapons', name: 'Longsword' }, weaponType = WEAPON_TYPES.LongBlade, over = {}, material = WEAPON_MATERIALS.Steel } = {}) {
   const widget = createWeaponWidget({ settings: settingsOf(over), audio: { playOneShot: () => {} }, rolls: () => 0, missEffect: null, envHit: null, handedness: () => false, bowDrawback: () => true });
-  const machine = createWeaponMachine(false, false);
+  const machine = createWeaponMachine(false);
   const draws = [];
   const canvas = { width: 640, height: 400 };
   const renderer = { drawScreenQuad: (tex, rect, uv) => draws.push({ tex, rect: { ...rect }, uv: { ...uv } }), uploadTexture: () => 'up' };

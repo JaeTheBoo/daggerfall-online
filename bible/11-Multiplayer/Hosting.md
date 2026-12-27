@@ -331,7 +331,7 @@ public halves, and `vault-stack.sh` never makes them. There the app is a `git ar
 `server/`; the root's install holds nothing it needs.
 
 **The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
-signature with `GS_GRANT_PUBLIC_KEY`. `realm-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
+signature with `GS_GRANT_PUBLIC_KEY`. It signs its reads of the chapter sheet and of a dungeon's day roll with it too. `realm-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
 with nothing written if the mint fails. It runs the game server with the realm's name as `GS_GRANT_AUDIENCE`, and
 `realmConfigs.mjs` gives the realm's account service the same audience, so a batch signed for one realm opens in no
 other. On one box the stack copies the public half into `account.env` itself. Across two boxes it goes to the second
@@ -663,7 +663,7 @@ The counters, a number a key a minute:
 - `events.slow`, `events.error`, `events.dropped`.
 
 The events are of kind `vitals`, `move`, `cheat`, `death`, `slow` and `error`. A loot claim refused for `rate`,
-`stale`, `skew` or `unread` is counted and tells no event, since an honest page meets those. An `error` is a fault a
+`stale`, `skew`, `unread` or `heavy` is counted and tells no event, since an honest page meets those. An `error` is a fault a
 thread caught at its top, by the fault's kind, with its message cut to 200 characters.
 
 On live's box a seat costs a worker about 0.1 ms a tick. One worker holds about 250 seats with room to spare
@@ -680,6 +680,14 @@ this, an overloaded worker would flag honest players ahead of it and, when enfor
 `TIME_WAIT_MAX_S` (2 s), beside the usual `TIME_BANK_MAX_S` (0.5 s). So the burst after a hiccup is replayed whole.
 A seat that keeps sending banks no more than 0.5 s, so a client cannot save time up and spend it fast. A hold past
 2 s is cut, and the player is flagged `ahead`.
+
+**Nor does a crouch the server did not step.** Crouch is a key that toggles, and the server steps only the frames it
+replays. A press in a free or anchored batch, in a held seat's frames or in a frame past the time bank toggles the
+page's stance alone. A crouched body runs slower, so the player would be ahead whenever it stood. So each `in` batch
+says whether its body ended crouched (`c`). Where the server's body stands otherwise and no change of stance is under
+way, it owes a crouch press, which goes with the next frame it steps (`shadow.js` `_stance`). A press of the page's
+own on that frame cancels it. The press is the motor's own, so a stand still needs the headroom. A page that does
+not say owes nothing.
 
 ### Load tests
 

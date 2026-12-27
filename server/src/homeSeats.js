@@ -92,12 +92,15 @@ const homed = (env, a) => charHomesOn(env) && !!env.CHARACTERS && typeof a?.ci =
  */
 export const seatSaid = (was, a) => typeof a?.id === 'string' && a.id.length > 0 && !was?.id;
 
-/** Whether another socket of `room` still seats the character `ci`: a page back on a new socket before its old one
- *  closed. @param {any} room @param {any} ws @param {string} ci */
-function seatedElse(room, ws, ci) {
+/**
+ * Whether a socket of `room` other than `except` seats the realm character `ci`: one past its hello, neither gone nor
+ * dead. A leave asks it, for a page back on a new socket before its old one closed, and so does a caravan's station.
+ * @param {any} room the relay's Room @param {string} ci @param {any} [except] the socket left out
+ */
+export function seatsCharacter(room, ci, except = null) {
   const all = typeof room?._all === 'function' ? room._all() : null;
   if (!all) return false;
-  for (const [other, b] of all) if (other !== ws && b?.id && b.ci === ci && !room._gone?.has(other) && !room._dead?.has(other)) return true;
+  for (const [other, b] of all) if (other !== except && b?.id && b.ci === ci && !room._gone?.has(other) && !room._dead?.has(other)) return true;
   return false;
 }
 
@@ -118,7 +121,7 @@ export function tellSeat(room, a, on, ws = null) {
     return;
   }
   if (!seatRoomOk(a.key) || isCellRoom(a.key)) return;
-  if (!on && seatedElse(room, ws, a.ci)) return;
+  if (!on && seatsCharacter(room, a.ci, ws)) return;
   void askHome(env, a.ci, { t: 'seat', room: a.key, on }).catch(() => null);
 }
 

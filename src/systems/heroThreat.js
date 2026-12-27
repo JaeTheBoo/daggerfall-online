@@ -44,22 +44,25 @@ import { sigilRenown } from './sigil/sigil.js';
 import { lootRarityOn } from './loot/lootRarity.js';
 
 /** THE TUNING TABLE. `from`: the first level that pays nothing; `to`: the last that pays; `damage` and `health`: the
- *  factor each level between them stands on a foe, compounding. */
+ *  factor each level between them stands on a foe, compounding; `missCut`: the percent of a foe's chance to miss the
+ *  player each level takes away, summed, so a level-30 hero's foes miss 30% less often. Dodging and evasion gear grow
+ *  with the hero and a blow that misses carries no damage, so the level track pays it too. Renown pays none. */
 export const HERO_THREAT = Object.freeze({
-  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04 }),
-  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005 }),
+  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, missCut: 1.5 }),
+  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, missCut: 0 }),
 });
 
+/** @typedef {{ damage: number, health: number, missCut: number, level: number, renown: number }} HeroThreat */
 /** How many of a track's levels pay: `v` past `from`, never past `to` (a whole number; 0 for anything not a number). */
 const stepsOf = (v, { from, to }) =>
   Number.isFinite(v) ? Math.max(0, Math.min(to, Math.trunc(/** @type {number} */ (v))) - from) : 0;
 
 /**
  * The hero's threat at a Daggerfall level and a Renown (null offline, or not yet known): the factors a foe's blows and
- * its health are stood at, each 1 at or under level 10 and Renown 15. Pure.
+ * its health are stood at, each 1 at or under level 10 and Renown 15, and the percent of its misses cut, 0 there. Pure.
  * @param {number} level
  * @param {number|null} [renown]
- * @returns {{ damage: number, health: number, level: number, renown: number }} `level` and `renown`: the steps paid
+ * @returns {HeroThreat} `level` and `renown`: the steps paid
  */
 export function heroThreat(level, renown = null) {
   const L = stepsOf(level, HERO_THREAT.level),
@@ -67,6 +70,7 @@ export function heroThreat(level, renown = null) {
   return {
     damage: HERO_THREAT.level.damage ** L * HERO_THREAT.renown.damage ** R,
     health: HERO_THREAT.level.health ** L * HERO_THREAT.renown.health ** R,
+    missCut: HERO_THREAT.level.missCut * L + HERO_THREAT.renown.missCut * R,
     level: L,
     renown: R,
   };
@@ -78,7 +82,7 @@ export function heroThreat(level, renown = null) {
  * nothing to pay). `puppet`: another client's foe - its blows alone; its health is its owner's word.
  * @param {any} player
  * @param {{ puppet?: boolean }} [o]
- * @returns {{ damage: number, health: number, level: number, renown: number } | null}
+ * @returns {HeroThreat | null}
  */
 export function heroThreatOf(player, { puppet = false } = {}) {
   if (!player || !lootRarityOn()) return null;

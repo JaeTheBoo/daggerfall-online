@@ -105,7 +105,7 @@ export function createInvasionField(deps) {
     const player = deps.player;
     if (!player) return;
     const before = player.health;
-    hurtPlayer(player, damage);
+    hurtPlayer(player, damage, { cause: 'invasion' });
     const took = before - player.health;
     if (took > 0) {
       deps.onHurt?.(took);

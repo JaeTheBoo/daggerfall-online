@@ -15,7 +15,7 @@ the folder named. The core RPG systems ported from Daggerfall Unity are describe
 | Items, inventory, equip | `inventory.js`, `equip.js`, `containers.js`, `useItem.js`, `src/systems/item/` (fields, bound, dye, ids, transfer) | `Systems-Arc.md` |
 | Loot and rarity | `src/systems/loot/` (`loot.js`, `lootRarity.js`, `lootCurse.js`, `lootScry.js`, `gemGrades.js`, `lootLevelGate.js`), `eliteFoes.js`, `champions.js`, `reforge.js`, `gems.js` | `Loot-Arc.md`, `Loot-II-Arc.md`, `Loot-Rarity.md`, `Gem-Sockets.md` |
 | Character | `chargen.js`, `chargenSession.js`, `skills.js`, `advancement.js`, `races.js`, `biography.js`, `oblivionLeveling.js`, `levelClimb.js` | `Systems-Arc.md`, `Oblivion-Remaster-Leveling.md` |
-| Magic | `effects.js`, `effectBroker.js`, `spellcast.js`, `spellcost.js`, `enchantments.js`, `diseases.js`, `poisons.js`, `src/systems/spell/` | `Systems-Arc.md`, `Shield-Spell.md` |
+| Magic | `effects.js`, `effectBroker.js`, `spellcast.js`, `spellcost.js`, `enchantments.js`, `diseases.js`, `poisons.js`, `src/systems/spell/` | `Systems-Arc.md`, `Shield-Spell.md`, `Potion-Effects.md` |
 | Saves | `src/systems/save/` (`save.js`, `saveSlots.js`, `saveTransfer.js`), `classicSave.js`, `cloudSaves.js`, `realmSaves.js`, `characterId.js` | `Accounts-And-Cloud-Saves-Arc.md`, `Realm-Arc.md` |
 | Law and standing | `crimes.js`, `court.js`, `standing.js`, `legalBands.js`, `theft.js`, `stolenGoods.js` | `Standing-Arc.md` |
 | Factions, guilds | `src/systems/faction/`, `src/systems/guild/`, `knightlyGifts.js`, `crimeGuilds.js` | `Systems-Arc.md` |
@@ -23,7 +23,7 @@ the folder named. The core RPG systems ported from Daggerfall Unity are describe
 | Time and calendar | `gameDate.js`, `holidays.js`, `worldTick.js`, `timeScale.js`, `skyCalendar.js` | `Systems-Arc.md`, `Lived-Time.md` |
 | Travel and transport | `src/systems/travel/`, `transport.js`, `riding.js`, `src/systems/horse/`, `src/systems/wagon/`, `src/systems/upkeep/`, `portalStone.js`, `portalBook.js` | `Travel-View.md`, `Travel-Options.md`, `Carriages.md`, `Wagons.md`, `Wagon-Upkeep.md`, `Portal-Stone.md` |
 | Survival, rest | `src/systems/survival/`, `src/systems/rest/` | `Climates-Calories.md`, `Rest-Arc.md` |
-| Professions, bag | `src/systems/professions/`, `materialsBag.js`, `smithItems.js`, `cookItems.js` | `Professions-Arc.md`, `Materials-Bag.md` |
+| Professions, bag | `src/systems/professions/`, `materialsBag.js`, `smithItems.js`, `cookItems.js`, `mixLaw.js` | `Professions-Arc.md`, `Materials-Bag.md`, `Potion-Mixing.md` |
 | Living world | `src/systems/livingWorld/`, `src/systems/town/`, `src/systems/region/`, `encounters.js`, `roadEncounters.js` | `Living-World.md`, `Town-Economy-Arc.md` |
 | Families and legacy | `src/systems/legacy/` | `Legacy-Arc.md` |
 | Revenants | `src/systems/revenant/`, `foeTitle.js`, `harmMark.js` | `Revenants.md` |

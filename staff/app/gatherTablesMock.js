@@ -16,6 +16,7 @@ const HAUNTED_WOODLANDS = 232;
 const WAYREST = 23;
 const ORSINIUM = 26;
 const MORROWIND = 65;
+const NIGHTSHADE = 783;
 
 /** The common materials the made-up tables name, each with its tier and name. */
 const COMMON_MATERIALS = Object.freeze([
@@ -36,8 +37,9 @@ const COMMON_MATERIALS = Object.freeze([
 /** A common table's materials, each at its tier, at weight 1 but Gold at a half. @param {...string} keys */
 const materials = (...keys) =>
   keys.map((material) => ({ material, tier: COMMON_MATERIALS.find((choice) => choice.material === material)?.tier ?? 0, weight: material === 'metal:gold' ? 0.5 : 1 }));
-/** A common table's herbs: tier 1's and tier 2's, each at weight 1. @param {number[]} common @param {number[]} uncommon */
-const herbs = (common, uncommon) => [...common.map((herb) => ({ herb, tier: 1, weight: 1 })), ...uncommon.map((herb) => ({ herb, tier: 2, weight: 1 }))];
+/** A common table's herbs, each at its rarity and weight 1: Kresh Fiber, Luminous Russula, Violet Coprinus,
+ *  Nightshade and the Apple, Mushroom and Egg grow everywhere, beside Daggerfall's own plants. @param {...number} plants */
+const herbs = (...plants) => plants.map((herb) => ({ herb, tier: herb === NIGHTSHADE ? 3 : 1, weight: 1 }));
 /** The made-up common tables, by kind and then by climate: the code's own. */
 const MOCK_COMMON = Object.freeze({
   vein: {
@@ -61,15 +63,15 @@ const MOCK_COMMON = Object.freeze({
     [HAUNTED_WOODLANDS]: materials('log:oak', 'log:cherry'),
   },
   herb: {
-    [DESERT]: herbs([32, 8], [30, 29]),
-    [DESERT_2]: herbs([32, 8], [30, 29]),
-    [MOUNTAIN]: herbs([14, 8], [13]),
-    [RAINFOREST]: herbs([28, 15], [27, 31, 10]),
-    [SWAMP]: herbs([12, 13, 9], [28]),
-    [SUBTROPICAL]: herbs([29, 30, 11], [31, 28]),
-    [MOUNTAIN_WOODS]: herbs([14, 18, 15], [12]),
-    [WOODLANDS]: herbs([9, 18, 10, 11], [16, 17, 19, 20, 23]),
-    [HAUNTED_WOODLANDS]: herbs([8, 12], [21, 24]),
+    [DESERT]: herbs(8, 752),
+    [DESERT_2]: herbs(8, 752),
+    [MOUNTAIN]: herbs(8, 13, 752, 1611),
+    [RAINFOREST]: herbs(10, 15, 753, 1610),
+    [SWAMP]: herbs(9, 12, 13, 753, 765, NIGHTSHADE, 1610),
+    [SUBTROPICAL]: herbs(11),
+    [MOUNTAIN_WOODS]: herbs(12, 15, NIGHTSHADE, 1608, 1610, 1611),
+    [WOODLANDS]: herbs(9, 10, 11, 16, 17, 752, 765, NIGHTSHADE, 1608, 1610, 1611),
+    [HAUNTED_WOODLANDS]: herbs(8, 12, 753, 765, NIGHTSHADE, 1610),
   },
 });
 
@@ -84,7 +86,8 @@ const MOCK_DEFAULTS = Object.freeze({
       resources: [
         { kind: 'vein', material: 'ore:ebony', tier: 6, chance: 0.025, climates: [MOUNTAIN] },
         { kind: 'tree', material: 'log:ironwood', tier: 6, chance: 0.025, climates: [RAINFOREST] },
-        { kind: 'herb', herb: 24, chance: 1 / 6, climates: [SWAMP] },
+        { kind: 'herb', herb: 749, tier: 3, weight: 3, climates: [SWAMP] },
+        { kind: 'herb', herb: 742, tier: 1, weight: 3, climates: [SWAMP, WOODLANDS] },
       ],
     },
   ],
@@ -105,30 +108,37 @@ const MOCK_CHOICES = Object.freeze({
   ],
   commonMaterials: COMMON_MATERIALS,
   herbs: [
-    { herb: 8, name: 'Twigs' },
-    { herb: 9, name: 'Green Leaves' },
-    { herb: 10, name: 'Red Flowers' },
-    { herb: 11, name: 'Yellow Flowers' },
-    { herb: 12, name: 'Root Tendrils' },
-    { herb: 13, name: 'Root Bulb' },
-    { herb: 14, name: 'Pine Branch' },
-    { herb: 15, name: 'Green Berries' },
-    { herb: 16, name: 'Red Berries' },
-    { herb: 17, name: 'Yellow Berries' },
-    { herb: 18, name: 'Clover' },
-    { herb: 19, name: 'Red Rose' },
-    { herb: 20, name: 'Yellow Rose' },
-    { herb: 21, name: 'Black Rose' },
-    { herb: 22, name: 'White Rose' },
-    { herb: 23, name: 'Red Poppy' },
-    { herb: 24, name: 'Black Poppy' },
-    { herb: 25, name: 'Golden Poppy' },
-    { herb: 27, name: 'Ginkgo Leaves' },
-    { herb: 28, name: 'Bamboo' },
-    { herb: 29, name: 'Palm' },
-    { herb: 30, name: 'Aloe' },
-    { herb: 31, name: 'Fig' },
-    { herb: 32, name: 'Cactus' },
+    { herb: 8, name: 'Twigs', rarity: 1 },
+    { herb: 9, name: 'Green Leaves', rarity: 1 },
+    { herb: 10, name: 'Red Flowers', rarity: 1 },
+    { herb: 11, name: 'Yellow Flowers', rarity: 1 },
+    { herb: 12, name: 'Root Tendrils', rarity: 1 },
+    { herb: 13, name: 'Root Bulb', rarity: 1 },
+    { herb: 14, name: 'Pine Branch', rarity: 1 },
+    { herb: 15, name: 'Green Berries', rarity: 1 },
+    { herb: 16, name: 'Red Berries', rarity: 1 },
+    { herb: 17, name: 'Yellow Berries', rarity: 1 },
+    { herb: 18, name: 'Clover', rarity: 1 },
+    { herb: 19, name: 'Red Rose', rarity: 2 },
+    { herb: 20, name: 'Yellow Rose', rarity: 2 },
+    { herb: 21, name: 'Black Rose', rarity: 3 },
+    { herb: 22, name: 'White Rose', rarity: 2 },
+    { herb: 23, name: 'Red Poppy', rarity: 2 },
+    { herb: 24, name: 'Black Poppy', rarity: 3 },
+    { herb: 25, name: 'Golden Poppy', rarity: 3 },
+    { herb: 27, name: 'Ginkgo Leaves', rarity: 2 },
+    { herb: 28, name: 'Bamboo', rarity: 2 },
+    { herb: 29, name: 'Palm', rarity: 2 },
+    { herb: 30, name: 'Aloe', rarity: 2 },
+    { herb: 31, name: 'Fig', rarity: 2 },
+    { herb: 32, name: 'Cactus', rarity: 2 },
+    { herb: 742, name: 'Chokeweed', rarity: 1 },
+    { herb: 749, name: 'Hackle-Lo Leaf', rarity: 3 },
+    { herb: 752, name: 'Kresh Fiber', rarity: 1 },
+    { herb: 753, name: 'Luminous Russula', rarity: 1 },
+    { herb: 765, name: 'Violet Coprinus', rarity: 1 },
+    { herb: NIGHTSHADE, name: 'Nightshade', rarity: 3 },
+    { herb: 786, name: 'Hist Sap', rarity: 5 },
   ],
 });
 

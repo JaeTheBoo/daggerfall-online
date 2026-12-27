@@ -41,18 +41,16 @@ for (const [label, opts] of [
   await page.locator('#enhanced-menu .doorbtn.door-new').click();
   await page.locator('#enhanced-menu .act.primary', { hasText: 'Begin' }).click();
 
-  const mounted = await page.waitForSelector('#enhanced-chargen .prov', { timeout: 180000 }).then(
+  const mounted = await page.waitForSelector('#enhanced-chargen .racecell', { timeout: 180000 }).then(
     () => true,
     () => false,
   );
   check(`${label}: New Game mounts the ENHANCED wizard`, mounted);
   if (mounted) {
-    // the map is traced from the player's OWN files, so this also
-    // proves the art path reaches the view inside the game
-    const provs = await page.locator('#enhanced-chargen .prov').count();
-    check(`${label}: the map traced from the game's ARENA2`, provs === 9, `${provs} regions`);
+    const races = await page.locator('#enhanced-chargen .racecell').count();
+    check(`${label}: the race list names every race`, races === 9, `${races} races`);
     const st = JSON.parse(await page.evaluate(() => window.__chargen()));
-    check(`${label}: the wizard starts on Homeland`, st.state === 'race', st.state);
+    check(`${label}: the wizard starts on the race`, st.state === 'race', st.state);
   }
   check(`${label}: no page errors`, errs.length === 0, errs.slice(0, 2).join(' | '));
   await ctx.close();

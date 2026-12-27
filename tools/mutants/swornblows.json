@@ -1,0 +1,353 @@
+[
+  {
+    "name": "SWORN-the-strength-not-worn",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (sworn) standSworn(entity, sworn);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-number-changes-hands",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (companion.revenant !== revenantOf(blow)) return this._refuse(seat, state, 'a number another companion holds', nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-one-revenant-under-two-numbers",
+    "file": "game-server/src/allyBlows.js",
+    "old": "state.companions.get(blow.n) ?? this._renumbered(state, blow);",
+    "new": "state.companions.get(blow.n);",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-old-number-kept",
+    "file": "game-server/src/allyBlows.js",
+    "old": "      state.companions.delete(n);\n      state.companions.set(blow.n, companion);\n",
+    "new": "      state.companions.set(blow.n, companion);\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-record-read-again-not-worn",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    this._wears(seat, companion, swornNamed(seat, blow));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-stood-again-each-blow",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (companion.sworn !== sworn) this._stand(seat, companion, sworn);",
+    "new": "    this._stand(seat, companion, sworn);",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-another-species-record",
+    "file": "game-server/src/swornRecords.js",
+    "old": "record.id === blow.rv && record.mobileType === blow.m",
+    "new": "record.id === blow.rv",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-any-record-of-the-species",
+    "file": "game-server/src/swornRecords.js",
+    "old": "record.id === blow.rv && record.mobileType === blow.m",
+    "new": "record.mobileType === blow.m",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-hand-takes-a-revenants-record",
+    "file": "game-server/src/swornRecords.js",
+    "old": "  blow.rv == null\n    ? null\n",
+    "new": "  blow.rv == null\n    ? (seat.sworn?.find((/** @type {SwornRecord} */ record) => record.mobileType === blow.m) ?? null)\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-records-weapon-worn",
+    "file": "game-server/src/swornRecords.js",
+    "old": "globalThis.structuredClone(record.companion.gear)",
+    "new": "record.companion.gear",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-fallen-and-the-unsworn-read",
+    "file": "game-server/src/swornRecords.js",
+    "old": "    .filter((revenant) => revenant.sworn && !revenant.defeated && !revenant.gone)\n",
+    "new": "    .filter((revenant) => revenant.companion || !revenant.sworn)\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-any-list-read",
+    "file": "game-server/src/swornRecords.js",
+    "old": "  if (!Array.isArray(list)) return [];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-kit-left-off",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  applySwornGear(entity, r);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-wire-any-id-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rv != null && !revenantIdOk(frame.rv)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-wire-the-id-dropped",
+    "file": "src/net/gsWire.js",
+    "old": ", ...(frame.rv != null ? { rv: frame.rv } : {}) };",
+    "new": " };",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-page-the-revenant-unnamed",
+    "file": "src/scenes/gsAllyFrame.js",
+    "old": "    ...(revenantIdOk(revenant) ? { rv: revenant } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-page-an-id-the-server-refuses",
+    "file": "src/scenes/gsAllyFrame.js",
+    "old": "revenantIdOk(revenant) ?",
+    "new": "revenant != null ?",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-dungeon-arrow-as-a-swing",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    part: blow.kind === 'arrow' ? { sh: 1 } : {},\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-dungeon-swing-as-a-shaft",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    part: blow.kind === 'arrow' ? { sh: 1 } : {},\n",
+    "new": "    part: { sh: 1 },\n",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-shaft-judged-as-a-swing",
+    "file": "game-server/src/allyBlows.js",
+    "old": "shaft ? this._shoots(blow.f, foe) : this._reaches(blow.f, foe)",
+    "new": "this._reaches(blow.f, foe)",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-shaft-from-any-kind-lands",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (shaft && !hasBowAttack(ENEMY_BASICS[blow.m]))",
+    "new": "if (false)",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-touch-at-a-bolts-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.touch) return this._reaches(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.touch) return this._shoots(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-bolt-at-a-touchs-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.bolt) return this._shoots(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.bolt) return this._reaches(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-an-area-about-it-at-any-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.aboutCaster) return this._bursts(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.aboutCaster) return this._shoots(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-no-blast-round-a-corner",
+    "file": "game-server/src/allyBlows.js",
+    "old": "(this._shoots(feet, foe) || this._blastBeside(feet, foe))",
+    "new": "this._shoots(feet, foe)",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-of-any-width-round-a-corner",
+    "file": "game-server/src/allyBlows.js",
+    "old": "other !== foe && apart(other.ai.feet, foe.ai.feet) <= EXPLOSION_RADIUS + FOE_CAST_SLACK_M && ",
+    "new": "other !== foe && ",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-one-on-itself-lands-on-a-foe",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && s.rangeType !== RANGE.self",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-no-pace",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (!take(companion.bank, nowMs, 1 / companion.swingS, ALLY_SWING_BANK)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-is-a-cast-a-foe",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (same) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-strikes-a-foe-twice",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && !blast.met.has(foe)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-of-any-width",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && apart(foe.ai.feet, blast.first) <= REACHED_WIDTH_M",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-bolt-joins-a-cast",
+    "file": "game-server/src/allyBlows.js",
+    "old": "companion.blast = area ? {",
+    "new": "companion.blast = true ? {",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-a-server-foe-unasked",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "held(target) ? heldNumber(target) : serverFoe(target);",
+    "new": "held(target) ? heldNumber(target) : null;",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-a-held-foes-bolt-told-as-an-area",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "if (!held(target) || !isArea(spell)) return false;",
+    "new": "if (!held(target)) return false;",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-an-unnumbered-companion-dropped",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "companionNumber(c) ?? numberOf(c)",
+    "new": "companionNumber(c)",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-no-gain-of-a-transfer",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "  if (!effects.length) return;\n",
+    "new": "  if (effects.length) return;\n",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-pools-not-asked",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    serverFoe: (f) => fromPools((pool) => pool.serverFoe?.(f)),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-dungeons-number-not-given",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    numberOf: (companion) => fromPools((pool) => pool.companionNumber?.(companion)),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-dungeon-lands-it-too",
+    "file": "src/scenes/gsDungeonLed.js",
+    "old": "      if (servedFoeCasts()?.spell(caster?.foe, target, spell) !== true) return false;\n",
+    "new": "      servedFoeCasts()?.spell(caster?.foe, target, spell);\n      return false;\n",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
+  }
+]

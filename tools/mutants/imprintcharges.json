@@ -1,0 +1,291 @@
+[
+  {
+    "name": "IMPRINT-gain-keeps-the-piece",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  player.items.splice(player.items.indexOf(item), 1);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-no-stack",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "imprintsHeld(player, recordId) + 1)",
+    "new": "1)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-gone-gives",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": " || !player.items.includes(item)) return { ok: false, reason: 'gone' };\n  const why = imprintGainRefusalOf(item);",
+    "new": ") return { ok: false, reason: 'gone' };\n  const why = imprintGainRefusalOf(item);",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-powerless",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!legendaryById(item.legendary) || !powerOf(item.legendary)) return 'not';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-unknown",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (!itemIsIdentified(item)) return 'unknown';\n  if (item.questItem)",
+    "new": "  if (item.questItem)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-quest",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (item.questItem) return 'quest';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-realm-held",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isRealmLocked(item)) return 'held';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-bound-refused",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isRealmLocked(item)) return 'held';",
+    "new": "  if (isRealmLocked(item) || item.bound === true) return 'held';",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-gems",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (socketGems(item).length) return 'gems';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-worn",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isEquipped(item)) return 'worn';\n  if (isLocked(item)) return 'locked';",
+    "new": "  if (isLocked(item)) return 'locked';",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-locked",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (isLocked(item)) return 'locked';\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-spends-none",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  setImprintsHeld(player, recordId, imprintsHeld(player, recordId) - 1);\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-spent-entry-kept",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "  if (count > 0) held[recordId] = count;\n  else delete held[recordId];",
+    "new": "  held[recordId] = count;",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-read-keeps-none",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "Number.isSafeInteger(count) && count > 0)",
+    "new": "Number.isSafeInteger(count) && count >= 0)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-read-any-id",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "if (CODEX_ID_RE.test(recordId) && legendaryById(recordId) && ",
+    "new": "if (CODEX_ID_RE.test(recordId) && ",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-codex-every-record",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "if (found(record.id) && powerOf(record.id)) held[record.id] = 1;",
+    "new": "if (powerOf(record.id)) held[record.id] = 1;",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-save-none-unwritten",
+    "file": "src/systems/save/save.js",
+    "old": "  snap.imprintCharges = imprintChargesRead(entity.imprintCharges);",
+    "new": "  if (Object.keys(entity.imprintCharges ?? {}).length) snap.imprintCharges = imprintChargesRead(entity.imprintCharges);",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-restore-counts-again",
+    "file": "src/systems/save/save.js",
+    "old": "Object.hasOwn(snap, 'imprintCharges') ? imprintChargesRead(snap.imprintCharges) : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR])",
+    "new": "imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR])",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-restore-no-count",
+    "file": "src/systems/save/save.js",
+    "old": "Object.hasOwn(snap, 'imprintCharges') ? imprintChargesRead(snap.imprintCharges) : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR])",
+    "new": "imprintChargesRead(snap.imprintCharges)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-restore-raw",
+    "file": "src/systems/save/save.js",
+    "old": "Object.hasOwn(snap, 'imprintCharges') ? imprintChargesRead(snap.imprintCharges) : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR])",
+    "new": "Object.hasOwn(snap, 'imprintCharges') ? snap.imprintCharges : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR])",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-law-zero",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "Number.isSafeInteger(n) && n > 0),",
+    "new": "Number.isSafeInteger(n) && n >= 0),",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-law-unbounded",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    Object.keys(v).length <= IMPRINT_RECORDS_MOST &&\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-law-any-id",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "([id, n]) => IMPRINT_ID_RE.test(id) && Number.isSafeInteger(n)",
+    "new": "([id, n]) => Number.isSafeInteger(n)",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-imprint-count-not-its",
+    "file": "src/net/realm/actKinds.js",
+    "old": "/^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x),\n    ['imprintCharges'],\n  ),",
+    "new": "/^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x),\n  ),",
+    "tests": [
+      "test/systems/imprintcharges.test.js",
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-told-none-clears",
+    "file": "src/systems/serverFields.js",
+    "old": "      if (v != null) entity.imprintCharges = imprintChargesRead(v);",
+    "new": "      entity.imprintCharges = imprintChargesRead(v);",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-told-raw",
+    "file": "src/systems/serverFields.js",
+    "old": "      if (v != null) entity.imprintCharges = imprintChargesRead(v);",
+    "new": "      if (v != null) entity.imprintCharges = v;",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-no-ask",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "        if (!asked) {\n          asking = it;\n          say(false, GAIN_ASK",
+    "new": "        if (false) {\n          asking = it;\n          say(false, GAIN_ASK",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-refused-presses",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "      if (why) refusePress(btn, GAIN_REFUSALS[why] ?? '', refused); // pressed, it says why\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-press-on-page",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "            if (!named(item)) return deps.imprintGain(item);\n",
+    "new": "            return deps.imprintGain(item);\n",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-held-row-in-the-picture-column",
+    "file": "src/ui/enhanced/enhancedPlusStyle.js",
+    "old": ".broker-offer.imprint-held > .broker-offer-body { grid-column: 1 / -1; }",
+    "new": ".broker-offer.imprint-held > .broker-offer-body { }",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-held-row-pointed",
+    "file": "src/ui/enhanced/enhancedPlusStyle.js",
+    "old": ".broker-offer.imprint-held { cursor: default; }\n",
+    "new": "",
+    "tests": [
+      "test/systems/imprintcharges.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-gain-refusal-uncounted",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "      if (why) refusePress(btn, GAIN_REFUSALS[why] ?? '', refused); // pressed, it says why\n",
+    "new": "      if (why) btn.onclick = () => refused(GAIN_REFUSALS[why] ?? ''); // pressed, it says why\n",
+    "tests": [
+      "test/ui/menuorder.test.js"
+    ]
+  }
+]

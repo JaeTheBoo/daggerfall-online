@@ -205,3 +205,13 @@ export class DFPalette {
     return p;
   }
 }
+
+/**
+ * A palette colour's brightness (Rec. 601 luma, 0..255): how the game's art tools match one colour to another by light.
+ * @param {{ get: (index: number) => { r: number, g: number, b: number } }} palette @param {number} index
+ * @returns {number}
+ */
+export function paletteLuma(palette, index) {
+  const colour = palette.get(index);
+  return 0.299 * colour.r + 0.587 * colour.g + 0.114 * colour.b;
+}

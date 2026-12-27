@@ -13,7 +13,7 @@ import { TITLES, AURAS, ICONS, GLYPHS, titleClaimed } from '../../src/net/identi
 import { DRAGON_TITLES } from '../../src/net/huntLaw.js';
 import { ARMORY_PIECES } from '../../src/net/armoryLaw.js';
 import { INSIGNIA } from '../../src/net/insignia.js';
-import { SHOP_WARES } from '../../src/net/shopLaw.js';
+import { SHOP_WARES, shopConsumable, shopWareById } from '../../src/net/shopLaw.js';
 import { FESTIVAL_WARES, accountWare } from '../../src/net/festivalLaw.js';
 import { STAFF_GLYPHS } from '../../src/net/staffCommands.js';
 import { shopCardOf } from '../../server-account/src/shop.js';
@@ -69,10 +69,10 @@ test('ADMIN-ALL: only admins - a moderator, a player, an Admin cut off and a han
   }
 });
 
-test('ADMIN-ALL: the shop card shows an admin every ware held, with no Buy link to pay for one twice', async () => {
+test('ADMIN-ALL: the shop card shows an admin every ware held but a scroll, which is bought again each time, with no Buy link to pay for one twice (mutants: a scroll shown held)', async () => {
   const card = await shopCardOf(admin, { ...env, STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: 'wh', SHOP_ON_SALE: SHOP_WARES.map((w) => w.id).join(',') },
     { subtle: crypto.subtle, rand: (b) => crypto.getRandomValues(b), nowS: NOW, origin: 'https://x' });
   assert.ok(card.wares.length > 0);
   // PIN MOVED (AURUM-ONLY): an item carries no money link at all (bought with Aurum), and the card no longer lists the packs as held
-  for (const w of card.wares) { if (!w.id.startsWith('aurum:')) assert.equal(w.held, true, w.id); assert.equal(w.buy ?? null, null, w.id); }
+  for (const w of card.wares) { if (!w.id.startsWith('aurum:')) assert.equal(w.held, !shopConsumable(shopWareById(w.id)), w.id); assert.equal(w.buy ?? null, null, w.id); }
 });

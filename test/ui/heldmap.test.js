@@ -1284,6 +1284,10 @@ test('MAP1 window: the selection - a click within 16 paper px of an inked mark s
     // asked of the sheet's return rather than read off the chrome
     assert.deepEqual(win._hoverLabel(nx, ny),
       { label: 'Daggerfall : Wayrest', cursor: 'pointer' }, 'the summary\'s region 17, then the name');
+    win.deps.tierAt = () => ({ tier: 'regular', text: 'Regular Dungeon', size: 'Large', far: 'Remote', skulls: 2 });
+    assert.deepEqual(win._hoverLabel(nx, ny),
+      { label: 'Daggerfall : Wayrest (Regular Dungeon, Large, Remote)', cursor: 'pointer', skulls: 2 }, 'a far dungeon says its distance, and its skulls for the window to draw');
+    win.deps.tierAt = null;
     assert.deepEqual(win._hoverLabel(...toPaper(win._view, 1.5, 1.5)),
       { label: 'Alik\'r Desert', cursor: '' }, 'the politic read, region 0');
     win.dispose();
@@ -3403,8 +3407,9 @@ test('TAMRIEL1 window: the frame round the Bay - the rest at the Bay\'s fit, the
       const bay = { mapSize: { width: 1000, height: 500 }, woods: { heightMapBuffer: new Uint8Array(500000).fill(10) } };
       const win = open(mkWin(bay));
       const lim = win._limits();
-      assert.equal(lim.mapW, 6000); assert.equal(lim.mapH, 3750);
-      assert.equal(lim.mapX0, -862); assert.equal(lim.mapY0, -975, 'the frame, in the Bay\'s coordinates');
+      const cent = (v) => Math.round(v * 100) / 100;
+      assert.deepEqual([lim.mapW, lim.mapH].map(cent), [4946.86, 3957.49], 'the lore picture\'s size at its fit');
+      assert.deepEqual([lim.mapX0, lim.mapY0].map(cent), [-1006.76, -1227.05], 'the frame, in the Bay\'s coordinates');
       assert.equal(win._view.scale, win._bayFit(), 'at rest, the Bay\'s own fit');
       const mid = toMap(win._view, win._paper.w / 2, win._paper.h / 2);
       assert.ok(Math.abs(mid[0] - 500) < 1e-6 && Math.abs(mid[1] - 250) < 1e-6, 'centred on the Bay');

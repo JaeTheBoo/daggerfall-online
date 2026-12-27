@@ -273,8 +273,13 @@ const SECONDARY_BLIND = Object.freeze(
     'phobia',
   ]),
 );
+/** The picks with a price of their own, whatever their primary costs, keyed as DIFFICULTY's are. Immunity to Paralysis is
+ *  whole, and no foe's hold ever lands past it, so it costs what the dearest picks do. A departure: DFU's costs 10. */
+export const OWN_PRICES = Object.freeze({ immunitytoParalysis: 14 });
+/** What a pick adds to the class's difficulty points: its own price, else its primary's or its pair's in the table. */
 export function advDisAdjustment(primary, secondary = '') {
-  return DIFFICULTY[SECONDARY_BLIND.has(primary) ? primary : primary + secondary] ?? 0;
+  const pair = primary + secondary;
+  return OWN_PRICES[pair] ?? DIFFICULTY[SECONDARY_BLIND.has(primary) ? primary : pair] ?? 0;
 }
 
 /** UpdateDifficultyAdjustment (:534-552) - the window's own total,

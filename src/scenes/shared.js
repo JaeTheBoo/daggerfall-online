@@ -79,10 +79,12 @@ import { carriedRestKind } from '../systems/party/partyRestLaw.js';   // CAMP-RO
 import { survivalFeed, installSurvivalGate } from '../systems/survival/env.js';   // SURV7: the needs' feed and the gate, composed from the entity   // ROAD-B B5: TickRest's per-frame poll (:357-360, :407-410)
 import { createNearbyScan, updateNearbyObjects, detectedMarkers, hasLiveDetector } from '../systems/nearbyObjects.js';   // X4: the Detect scan
 import { liveStat, maxFatigue, clampFatigue } from '../systems/statMods.js';
+import { swimBoost } from '../systems/spell/potionEffects.js';   // a potion's Swift Swim, read by the motor
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_HEIGHT } from '../player/motor.js';   // AUDIT 62 F23: the standing capsule, the senses context's headless default
 import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: PlayerFootsteps.FootstepVolumeScale (:30), which its one-shots carry too
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage
 import { SOUND } from '../systems/soundClips.js';
+import { landHarmAs } from '../systems/harmCause.js';
 import { surfacePlayer, hurtPlayer, duelSpare, staffFly, levitateWarded, freeFlight } from '../characters/playerEntity.js';   // DUEL1: the duel's floor, for its damage over time   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { dragonAloft } from '../player/dragonRide.js';   // DRAGON5: the tamed dragon's flight, one home
 import { standardSpellsByIndex } from '../systems/spell/standardSpells.js';   // G4: the two magic registries, one home; DEX4a: a mod's SpellRecords.json merged, as RebuildClassicSpellsDict merges it
@@ -112,7 +114,9 @@ import { installRoleplayRealism } from '../systems/roleplayRealism/rrInstall.js'
 import { installEnemyExpansion } from '../systems/enemyExpansion/dexInstall.js';   // DEX1: Daggerfall Enemy Expansion's fifty enemies, their careers and the classic edits, once at boot
 import { installDwarvenDragon } from '../characters/dwarvenDragon.js';   // DWARVEN-DRAGON: the staff's clockwork dragon, its row and pictures
 import { getBool, getInt, getFloat } from '../systems/settings/settings.js';   // M-FM: Audio/AlternateMusic, read once for all three hosts; MAC-O4: Controls/WeaponSwingMode, the drag route's own missing term; NIGHT-FOG: Enhancements/NightAmbientLightScale, the night air's
-import { SongManager, musicEnvironment, holdEnvironment } from '../systems/song/songManager.js';
+import { musicEnvironment, holdEnvironment } from '../systems/song/songManager.js';
+import { TaggedSongManager } from '../systems/song/taggedSongManager.js';
+import { registerPlayerMusic } from '../systems/song/playerMusicStore.js';   // the playlists the music tags choose, played in turn
 import { festivalEnvironment } from './seatFestival.js';   // FESTIVAL-STAGE: a Festival town's streets hear the tavern
 import { audio } from '../systems/audio.js';
 import { messageBox } from '../systems/notify.js';   // ENH-NOTICE3: the one door every DaggerfallUI.MessageBox goes through - the infection's popup names the KIND, never the host's window
@@ -892,6 +896,7 @@ export function motorStats(entity) {
     get running() { return skillValue(entity, SKILLS.Running); },
     get swimming() { return skillValue(entity, SKILLS.Swimming); },
     get stride() { return runStrideOf(entity); },
+    get swimBoost() { return swimBoost(entity); },   // a potion's Swift Swim
   };
 }
 
@@ -1448,8 +1453,8 @@ export function applyFallLanding(entity, distance, { hurt = null, sound = null, 
     // AUDIT 21 (hosts lane, F6): the no-`hurt` arm went through the ONE
     // damage door now, so a fatal fall outdoors or in a building raises the
     // death screen instead of leaving you walking around at 0 HP.
-    if (hurt) hurt(dmg);
-    else hurtPlayer(entity, dmg);
+    if (hurt) landHarmAs('fall', hurt, dmg);
+    else hurtPlayer(entity, dmg, { cause: 'fall' });
     // AUDIT 24 (wave 39): PlayerHealth.ApplyPlayerFallDamage calls
     // RemoveHealth (:57), which is ShowPlayerDamage.Flash's only
     // trigger. A fall flashes the screen; a poison does not.
@@ -1536,6 +1541,7 @@ export function ensureAudio(fetch = fetchBytes) {
   // MW-IMPORT: same seam, same never-traps rule - no data means the
   // opt-in layer stays inert, which is its resting state anyway.
   const morrowind = registerMorrowindData().catch(() => 0);
+  registerPlayerMusic();   // the player's own songs and tags; a director picks again when they land, so none waits for them
   return Promise.all([sound, songs, replacements, textures, studio, morrowind]);
 }
 
@@ -1792,7 +1798,7 @@ export function createPlayerTicker(entity, { say = () => {}, onLevelUp = null, o
     // AUDIT 21 (hosts lane, F6): through the one damage door - disease,
     // poison and continuous-damage effects can kill you, and above ground
     // they used to do it silently.
-    hurt: (n, a = null) => hurtPlayer(entity, n, a?.bundleDuel ? { spare: duelSpare } : undefined),   // DUEL1: a duel opponent's damage over time stops at 1 health (characters/playerEntity.js spare)
+    hurt: (n, a = null) => hurtPlayer(entity, n, a?.bundleDuel ? { spare: duelSpare, cause: 'player' } : undefined),   // DUEL1: a duel opponent's damage over time stops at 1 health (characters/playerEntity.js spare)
     heal: (n) => { if (n > 0) entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + n); },
     drainMagicka: (n) => { if (n > 0) entity.magicka = Math.max(0, (entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + n); },
@@ -1805,7 +1811,7 @@ export function createPlayerTicker(entity, { say = () => {}, onLevelUp = null, o
       // OnExhausted - the collapse was dungeon-only; the host passes
       // its presenter (the rest hour, or a tenth of the health in the
       // water or with foes about, via exhaustionOutcome - SPENT-ASHORE).
-      if (entity.fatigue <= 0 && (entity.health ?? 0) > 0) onExhausted?.();
+      if (onExhausted && entity.fatigue <= 0 && (entity.health ?? 0) > 0) landHarmAs('exhaustion', onExhausted);
     },
     restoreFatigue: (n) => { if (n > 0) entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + n); },   // C5: the MaxFatigue clamp
     say,
@@ -2060,8 +2066,8 @@ function careerTartFatigueLoss(entity) {
 // part of the context at all; a finished song re-evaluates the context
 // before the next is chosen).
 //
-// This is the one seam every host uses. It owns a SongManager, wires its
-// play/stop sinks to the music service, and takes a context per frame.
+// This is the one seam every host uses. It owns a TaggedSongManager, wires
+// its play/stop sinks to the music service, and takes a context per frame.
 // Hosts supply their own half of that context and nothing else - which is
 // what stopped the four of them drifting apart before.
 
@@ -2409,7 +2415,7 @@ export function exitToTitleMenu() {
   if (typeof location !== 'undefined') location.href = location.pathname;
 }
 
-export function createMusicDirector({ fm = null, play = null, stop = null, playing = null } = {}) {
+export function createMusicDirector({ fm = null, play = null, stop = null, playing = null, place = null } = {}) {
   const isPlaying = playing ?? (() => music.playing);
   let _lastEnvironment = null;
   // M-FM: Audio/AlternateMusic, and it is read HERE rather than at the
@@ -2430,17 +2436,20 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
   // `null` means ask the setting; an explicit true/false is an
   // override, which is what the pins drive.
   const useFm = fm === null ? getBool('Audio', 'AlternateMusic') : fm;
-  const manager = new SongManager({
-    play: play ?? ((name) => music.playFrom([name], { gameDays: 0 })),
+  const manager = new TaggedSongManager({
+    play: play ?? ((name, options) => music.playSong(name, options)),
     stop: stop ?? (() => music.stop()),
+    fadeOut: (seconds) => music.fadeOut(seconds),
+    passesOf: (name) => music.passesOf(name),
     fm: useFm,
   });
+  let soundingLastFrame = false;   // a song that stops sounding has finished, and the next of its playlist follows
   return {
     manager,
     /** One frame. `base` is the host's half; `overlay` is the mode host's
-     *  (worldModes.musicContext()), or null outdoors. */
+     *  (worldModes.musicContext()), or null outdoors; `place` answers the tags' facts. */
     update(base, overlay = null) {
-      const merged = { ...base, ...(overlay ?? {}) };
+      const merged = { ...place?.(), ...base, ...(overlay ?? {}) };
       // AUDIT 21 (music lane, F4): DFU's temple arm writes NOTHING when
       // GetTempleIndex returns -1, so the environment holds - walk into an
       // unresolvable temple from a city street and the city track keeps
@@ -2460,7 +2469,8 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
       if (typeof window !== 'undefined') {
         window.__musicCtx = { environment, overlay: overlay !== null };
       }
-      return manager.update({
+      const sounding = isPlaying();
+      const song = manager.update({
         environment,
         weather: merged.weather ?? 'sunny',
         night: Boolean(merged.night),
@@ -2468,7 +2478,14 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
         locationIndex: merged.locationIndex ?? -1,
         arrested: Boolean(merged.arrested),
         dungeonKey: merged.dungeonKey ?? null,
-      }, { songEnded: !isPlaying() });
+        region: merged.region ?? null,
+        climate: merged.climate ?? null,
+        enemies: merged.enemies ?? null,
+        mode: merged.mode ?? null,
+        location: merged.location ?? null,
+      }, { songEnded: !sounding, songFinished: soundingLastFrame && !sounding });
+      soundingLastFrame = isPlaying();
+      return song;
     },
   };
 }

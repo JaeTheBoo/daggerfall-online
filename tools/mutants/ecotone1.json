@@ -201,7 +201,7 @@
   },
   {
     "name": "ECOTONE1-world-grass-own",
-    "file": "src/scenes/world.js",
+    "file": "src/render/grassGround.js",
     "old": "const ga = p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive;",
     "new": "const ga = p.groundArchive;",
     "tests": [

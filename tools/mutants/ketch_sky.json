@@ -106,5 +106,59 @@
     "tests": [
       "test/scenes/ketch_sky.test.js"
     ]
+  },
+  {
+    "name": "KTY-the-west-side-forgotten-in-the-pose",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "  if (!p || ketchStationSide(theatre) > 0) return p;",
+    "new": "  if (!p || ketchStationSide(theatre) !== 0) return p;",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
+  },
+  {
+    "name": "KTY-the-west-turned-no-half",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "  return { ...p, dx: -p.dx || 0, dz: -p.dz || 0, yaw: p.yaw + Math.PI };",
+    "new": "  return { ...p, dx: -p.dx || 0, dz: -p.dz || 0, yaw: p.yaw };",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
+  },
+  {
+    "name": "KTY-her-lift-left-east",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "export const ketchLiftAt = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_LIFT_AT : WEST_LIFT);",
+    "new": "export const ketchLiftAt = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_LIFT_AT : KT_LIFT_AT);",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
+  },
+  {
+    "name": "KTY-her-middle-left-east",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "export const ketchStationMid = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_STATION_MID : WEST_MID);",
+    "new": "export const ketchStationMid = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_STATION_MID : KT_STATION_MID);",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
+  },
+  {
+    "name": "KTY-the-set-lift-the-easts",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "    LIFT_AT = ketchLiftAt(theatre),",
+    "new": "    LIFT_AT = ketchLiftAt(0),",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
+  },
+  {
+    "name": "KTY-the-set-middle-the-easts",
+    "file": "src/scenes/ketch/ketchSky.js",
+    "old": "    STATION_MID = ketchStationMid(theatre);",
+    "new": "    STATION_MID = ketchStationMid(0);",
+    "tests": [
+      "test/scenes/ketch_sky.test.js"
+    ]
   }
 ]

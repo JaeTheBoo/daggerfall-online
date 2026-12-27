@@ -42,6 +42,7 @@ import { QUEST_GEAR_KIND } from '../../src/net/realm/questBook.js';
 import { questGearBody } from './questGear.js';
 import { SPOIL_ROLL_KIND } from '../../src/net/realm/spoilBook.js';
 import { spoilRolledBody } from './spoilRolls.js';
+import { vaultDungeonsReady } from './delveVaultRoll.js';
 import { earnedGroundReady } from './earnedRolls.js';
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
 import { madeMintedBody } from './madeMints.js';
@@ -57,7 +58,6 @@ import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
 import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { piecesAnswered } from '../../src/net/realm/actKinds.js';
 import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
-import { craftHeld } from './craftHeld.js';
 import { fleetCarried } from '../../src/systems/fleetCarried.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
@@ -160,6 +160,8 @@ export async function judgeSetup({ arena2 = null } = {}) {
   const places = judgePlacesSetup({ arena2 });
   // the continent past the Bay, so a board there names the beasts the page's names (earnedRolls.js)
   if (places) await earnedGroundReady();
+  // and a delve vault's dungeon laid there as its room is, for the vault's pile (delveVaultRoll.js)
+  if (places) vaultDungeonsReady(places.files);
   // a place's stock is rolled with the page's loot hooks and the books' prices (stockRolls.js)
   if (arena2) await stockReady({ arena2 });
   return { spellsByIndex, places };
@@ -187,10 +189,12 @@ function bootSet(entity, spellsByIndex) {
 
 /**
  * The answer to one request's body, `{ id, k, a, save }` as JSON bytes: its `status` and `body`, with the act's kind
- * and id for the log line, `refused` when the rule said no and `note` when it threw. Never the save.
- * @param {Uint8Array} bytes @param {{ spellsByIndex?: Map<number, any>|null }} [ctx]
+ * and id for the log line, `refused` when the rule said no and `note` when it threw. Never the save. `dayRoll` is the
+ * day's roll the main thread read for a delve vault's room (vaultDayRoll.js), never the body's own.
+ * @param {Uint8Array} bytes
+ * @param {{ spellsByIndex?: Map<number, any>|null, dayRoll?: ?{ day: number, roll: object } }} [ctx]
  */
-export function judgeBody(bytes, { spellsByIndex = null } = {}) {
+export function judgeBody(bytes, { spellsByIndex = null, dayRoll = null } = {}) {
   let m = null;
   try {
     m = JSON.parse(decoder.decode(bytes));
@@ -211,7 +215,7 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   // a quest's items minted on a home's seed, which reads no save: the home says the level it holds
   if (record(m) && m.k === QUEST_ROLL_KIND && m.save === undefined) return questRolledBody(m);
   // a receipt's spoils rolled at the level the home holds, which reads no save either
-  if (record(m) && m.k === SPOIL_ROLL_KIND && m.save === undefined) return spoilRolledBody(m);
+  if (record(m) && m.k === SPOIL_ROLL_KIND && m.save === undefined) return spoilRolledBody(m, dayRoll);
   // what the account service made, minted for a home that verified its word: no save either
   if (record(m) && m.k === MADE_ROLL_KIND && m.save === undefined) return madeMintedBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
@@ -314,7 +318,7 @@ function judged(m, k, id, boot, spellsByIndex) {
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     // a craft's pieces are read before its rule runs, so its answer carries what the rule moved (craftBook.js)
     const pieces = piecesAnswered(m.k) ? craftRead(entity) : null;
-    const r = runActRule(entity, m.k, craftHeld(m.k, m.a, m.save));
+    const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
     const pc = pieces ? craftMoved(pieces, entity) : null;

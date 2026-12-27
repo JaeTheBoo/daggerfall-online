@@ -436,8 +436,8 @@
   {
     "name": "WB9g-the-insignia-rows-unreachable",
     "file": "src/ui/brokerWindow.js",
-    "old": "        pressable(row, () => {\n          pickedInsig = g.id;\n          render({ reveal: true });\n        });",
-    "new": "        row.onclick = () => {\n          pickedInsig = g.id;\n          render({ reveal: true });\n        };",
+    "old": "        pressable(row, () => {\n          pickedInsig = g.id;\n          render();\n        });",
+    "new": "        row.onclick = () => {\n          pickedInsig = g.id;\n          render();\n        };",
     "tests": [
       "test/net/wb9g_insignia.test.js"
     ]

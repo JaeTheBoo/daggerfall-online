@@ -2,8 +2,8 @@
 
 A class's special advantages and disadvantages are the picks a custom class buys and sells for difficulty points.
 The stock classes carry them from their CLASS files. The picks, their costs and the builder's windows are DFU's
-(`src/systems/specialAdvantages.js`). What several of them do is Daggerfall Online's own, so that each is worth what
-it costs. This page lists those departures; every other pick works as DFU's does.
+(`src/systems/specialAdvantages.js`), but for one price below. What several of them do is Daggerfall Online's own, so
+that each is worth what it costs. This page lists those departures; every other pick works as DFU's does.
 
 ## Tolerances and the saving throw
 
@@ -11,11 +11,19 @@ The saving throw starts at 50 (`savingChance`, `src/systems/spellcast.js`). A cl
 and Low Tolerance takes 25. Worn resistance and Willpower add to it, and it is held to 5..95. A roll over the save lands
 whole, one within 20 under it lands in part, and any other is resisted (`savingThrow`).
 
-- **Immunity is never whole for a player.** A class's Immunity, and worn resistance however high, stop at the 95
-  cap, so a spell of that element still lands now and then. DFU makes a save of 100 immune. Only a race's immunity, or
-  a curse's, still makes a player wholly immune.
-- **No hard block.** A class's Immunity to Paralysis, Disease or Poison does not refuse the effect outright
-  (`isEntityImmuneToParalysis`, `isEntityImmuneToDisease`, `inflictPoison`). It adds to the save instead.
+- **Immunity to Paralysis or to Poison is whole** (`WHOLE_CLASS_IMMUNITIES`), for a player as for a foe, as in DFU: the
+  harm is dropped before any roll, and the Stats page says Immune. A hold and a poison's dose have no part to land, so a
+  save made only in part lets either in whole. Under the 95 cap one in four would still land.
+- **Immunity to Paralysis costs 14 points** (`OWN_PRICES`), as much as Regenerate Health or Spell Absorption. Every other
+  Immunity costs DFU's 10. A class keeps the leveling multiplier it was made with, so the price reaches new classes
+  only. The birth law reckons a new class at the same price (`birthClass.js`).
+- **What Immunity to Poison covers**: the dose of a poisoned blade or arrow (`inflictPoison`), and any spell or boss
+  strike of the poison element (`savingThrow`). A disease is of the same element and is not covered.
+- **Any other Immunity is never whole for a player.** A class's Immunity, and worn resistance however high, stop at the
+  95 cap, so that harm still lands now and then. DFU makes a save of 100 immune. Only a race's immunity, or a curse's,
+  still makes a player wholly immune.
+- **No hard block for a disease.** A class's Immunity to it does not refuse it outright (`isEntityImmuneToDisease`). It
+  adds to the save instead.
 - **Critical Weakness to an element** (Fire, Frost, Shock, Magic) leaves the save as it is and doubles what lands
   (`CRITICAL_WEAKNESS_DAMAGE_SCALE`). Gear raises the save as it does for anyone and never lifts the double. DFU takes
   50 off the save, which worn resistance can make up whole at the cap. Low Tolerance keeps DFU's 25 off the save.
@@ -66,7 +74,7 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
   character made before keeps its picks.
 - **Inability to Regenerate Spell Points**: offline a rest gives no magicka, as in DFU. Online a rest brings magicka
   up to half of its maximum and no further (`restMagickaCeiling`, `src/systems/rest/rest.js`), and so does a cautious
-  journey.
+  journey. Willpower's magicka each round (`Attributes.md`) follows the same rule: none offline, all of it online.
 - **Spell Absorption** from the class is a roll of 50% where its flag holds (`CAREER_ABSORB_CHANCE`,
   `src/systems/absorption.js`), the same as an absorbing item's. DFU's always absorbs. It still gives back half of
   what it drinks.

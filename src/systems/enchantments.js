@@ -64,6 +64,7 @@ import { applyDressStanding } from './clothingStanding.js'; // DRESS1 (2026-09-3
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js';
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: PlayerEntity.cs:128-129 sizes reactionMods at socialGroupCount = 11
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
+import { stealLife } from './lifeSteal.js';
 import {
   ITEM_TEMPLATES,
   templateByIndex,
@@ -657,7 +658,8 @@ const REGISTRY = new Map([
    *  1 health from EVERY foe inside 2.25 (melee reach, the class's own
    *  comment) into the wearer - through the pool's hurt sink, which is
    *  the port's spelling of the CurrentHealth setter's death event.
-   *  WhenStrikes (1): the wearer heals the damage dealt. */
+   *  WhenStrikes (1): the wearer heals the damage dealt. A departure: a player's is held to a share of their health a
+   *  strike, with the strike's other life steal (lifeSteal.js), since damage here grows far past DFU's. */
   [
     T.VampiricEffect,
     {
@@ -671,14 +673,15 @@ const REGISTRY = new Map([
           entity.health = Math.min(entity.maxHealth, entity.health + 1);
         }
       },
-      strikes({ param, entity, damage, target }) {
+      strikes({ param, entity, damage, target, strike }) {
         // FIELD BUGS 2026-10-18f VAMPIRIC-WARD (Low_Poly_Gaming: "an exploit for heals if you have a vampiric weapon"): the damage
         // DEALT - a blow a referee's ward turns whole (a stand-in `warded`: the Warden's ward, the Remnant shut, the Spire's turned
         // blows - scenes/eliteGates/egFight.js turnStandIn) dealt nothing, and heals nothing, as the leech's own rule says
         // (systems/loot/lootPowers.js lootStrike, AUDIT WORLD-REWARDS B3). DFU never meets one - its target is always the entity
         // whose health the blow then takes - so this is VampiricEffect.cs's own law told what the blow dealt, no departure.
         if (param !== 1 || target?.warded) return null;
-        entity.health = Math.min(entity.maxHealth, entity.health + damage);
+        if (!entity.isPlayer) entity.health = Math.min(entity.maxHealth, entity.health + damage);
+        else stealLife(entity, damage, strike);
         return null;
       },
     },
@@ -1034,15 +1037,24 @@ function anyNearbyOfAffinity(ctx, affinityParam, range) {
  *  the Breaks arm still fires on a broken item but MagicRound and
  *  RerollEffect are gated behind currentCondition > 0 (:1018).
  *
- *  env: { entity, target, damage, round, nowMinutes, ctx } - entity is
- *  the item's owner (the source side), target the struck entity for
- *  Strikes. Answers the (possibly modulated) damage; durability losses
+ *  env: { entity, target, damage, round, nowMinutes, ctx, strike } - the
+ *  item's owner, the struck entity and, for Strikes, what stands for the
+ *  blow. Answers the (possibly modulated) damage; durability losses
  *  land on the item through equip.js's lowerCondition, whose Breaks
  *  edge re-enters here with PAYLOAD.Breaks via the onBreak hook. */
 export function doItemEnchantmentPayloads(
   flags,
   item,
-  { entity = null, target = null, damage = 0, round = 0, nowMinutes = null, ctx = null, collection = null } = {},
+  {
+    entity = null,
+    target = null,
+    damage = 0,
+    round = 0,
+    nowMinutes = null,
+    ctx = null,
+    collection = null,
+    strike = null,
+  } = {},
 ) {
   let damageOut = damage;
   ctx = mergeCtx(ctx); // E2: the host's mounted ctx rides under any per-call one
@@ -1068,7 +1080,7 @@ export function doItemEnchantmentPayloads(
       // their classes exist, exactly as DFU logs-and-returns
       return Math.max(0, damageOut);
     }
-    const env = { param: e.param, entity, target, item, damage, round, nowMinutes, ctx, collection };
+    const env = { param: e.param, entity, target, item, damage, round, nowMinutes, ctx, collection, strike };
     if (flags & PAYLOAD.Equipped && row.flags & PAYLOAD.Equipped) row.equipped?.(env);
     // Unequipped runs UNGATED by the row's own flags (:1001-1003 -
     // UnequipHeldItem is called for every effect template)

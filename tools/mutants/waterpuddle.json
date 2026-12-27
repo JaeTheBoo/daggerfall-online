@@ -172,9 +172,9 @@
   },
   {
     "name": "WATERPUDDLE-grass-refuses-the-whole-tile-again",
-    "file": "src/scenes/world.js",
-    "old": "          if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;\n",
-    "new": "          return null;\n",
+    "file": "src/render/grassGround.js",
+    "old": "      if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;\n",
+    "new": "      return null;\n",
     "tests": [
       "test/world/waterpuddle.test.js"
     ]

@@ -273,14 +273,14 @@ test('WW1 the living world groups by AREA: a patrol keeps its own (a region on t
   assert.equal(roadBound('patrol', { mapId: 7, region: 17, blocks: 4 }, { mapId: 8, region: 17, blocks: 4 }), true, 'a record with no area its region');
   // a band: two towns on a straight road - its hideout off the road's middle, 1-2 px to a side the seed picks. On the
   // Bay's north edge a side past it is no place for a Bay band; in a province, a side in another none for its band
-  // (AUDIT WW F9: High Rock's road one pixel off Skyrim's border, x 1349 | 1350, the authored shape) - across many
+  // (AUDIT WW F9: High Rock's road one pixel off Skyrim's border, x 971 | 972, the authored shape) - across many
   // areas, so both sides are tried
   const world = (towns, line) => ({ townsIn: () => towns, townsNear: () => [], routeOf: () => ({ pixels: line }) });
   const town = (mapId, px, py, area) => ({ mapId, px, py, area, blocks: 9 });
   const along = Array.from({ length: 9 }, (_, i) => ({ x: 100 + i, y: 0 }));
   const skyrim = THEATRE_KEYS.indexOf('Skyrim'), highRock = THEATRE_KEYS.indexOf('HighRock');
-  const inSkyrim = Array.from({ length: 9 }, (_, i) => ({ x: 1600, y: -400 + i }));
-  const byBorder = Array.from({ length: 9 }, (_, i) => ({ x: 1349, y: -523 + i }));
+  const inSkyrim = Array.from({ length: 9 }, (_, i) => ({ x: 1600, y: -100 + i }));
+  const byBorder = Array.from({ length: 9 }, (_, i) => ({ x: 971, y: -80 + i }));
   for (const p of byBorder) assert.deepEqual([theatreAt(p.x - 2, p.y), theatreAt(p.x, p.y), theatreAt(p.x + 1, p.y), theatreAt(p.x + 2, p.y)], [highRock, highRock, skyrim, skyrim], 'the border the road runs by');
   let bays = 0, beyonds = 0, borders = 0;
   for (let r = 0; r < 40; r++) {
@@ -289,12 +289,12 @@ test('WW1 the living world groups by AREA: a patrol keeps its own (a region on t
       assert.ok(inBay(h.px, h.py) && h.key === `O${r}.${h.i}` && h.area === r, 'a Bay band on the Bay - its key the region\'s, as a save names it');
     }
     const a = areaOfDistrict(skyrim, 80 + r, 80);
-    for (const h of hideoutsOf(a, world([town(1, 1600, -400, a), town(2, 1600, -392, a)], inSkyrim))) {
+    for (const h of hideoutsOf(a, world([town(1, 1600, -100, a), town(2, 1600, -92, a)], inSkyrim))) {
       beyonds++;
       assert.ok(theatreAt(h.px, h.py) === skyrim && h.key === `O${a}.${h.i}`, 'a band past the Bay in its own province');
     }
     const hr = areaOfDistrict(highRock, 80 + r, 80);
-    for (const h of hideoutsOf(hr, world([town(1, 1349, -523, hr), town(2, 1349, -515, hr)], byBorder))) {
+    for (const h of hideoutsOf(hr, world([town(1, 971, -80, hr), town(2, 971, -72, hr)], byBorder))) {
       borders++;
       assert.equal(theatreAt(h.px, h.py), highRock, `High Rock's band never over the border (${h.px},${h.py})`);
     }
@@ -306,7 +306,7 @@ test('WW1 the living world groups by AREA: a patrol keeps its own (a region on t
 // from their own people's bank - a Nord's the Nord bank, an Imperial among them the Imperial bank.
 test('WW1 a resident past the Bay is named from its area\'s people - a Nord of Skyrim\'s district by the Nord bank, PROVINCE-FOLK: one of its other people by their own - and one of the Bay by its region\'s, as before (mutants: the census\'s bank)', () => {
   const skyrim = areaOfDistrict(THEATRE_KEYS.indexOf('Skyrim'), 90, 70);
-  const town = { mapId: 7001, px: 1600, py: -400, type: 0, region: -1, area: skyrim, people: 0, blocks: 9 };
+  const town = { mapId: 7001, px: 1600, py: -100, type: 0, region: -1, area: skyrim, people: 0, blocks: 9 };
   const races = new Set();
   for (let slot = 0; slot < 40; slot++) {
     const res = mintResident(town, 'h', slot, 'townsperson');

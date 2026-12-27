@@ -434,7 +434,8 @@ test('MAP3 fpArm.paperCorners: null before the first draw; after a draw, the fou
   assert.ok(Math.abs(farOf(last.proj) - want) < want * 0.02, `to the sheet's farthest corner and a quarter more (${farOf(last.proj)} vs ${want})`);
   arm.releasePaper(); arm.update(1 / 60); arm.draw(canvas);
   assert.ok(Math.abs(built.reach - reach0) < 1e-9, 'released: the arm\'s own reach again');
-  assert.ok(Math.abs(farOf(draws[draws.length - 1].proj) - reach0 * 4) < 1e-3, 'and its own far plane');
+  const farBack = farOf(draws[draws.length - 1].proj);   // read back off single-precision terms that nearly cancel
+  assert.ok(Math.abs(farBack - reach0 * 4) < reach0 * 0.01, `and its own far plane (${farBack} vs ${reach0 * 4})`);
   arm.holdPaper(null, { aspect: 1.6 }); arm.update(1 / 60); arm.draw(canvas);
   // the fixture rig is metre-scaled, so the default sheet hangs off the
   // bottom of its canvas; a smaller sheet higher up lands wholly on it

@@ -10,6 +10,7 @@ models for them, and the cosmetic systems worn on a body. Combat itself is in `0
 - `Region-Names.md` - names by culture and region across Tamriel
 - `Stock-Classes.md` - the premade classes' revised skill lists
 - `Class-Specials.md` - what the class advantages and disadvantages do, where Daggerfall Online departs from DFU
+- `Attributes.md` - attributes past 100 and their curves, Endurance's health and Willpower's magicka
 - `Enemy-Expansion.md` - Daggerfall Enemy Expansion, ported, and MUDEX
 - `Meaner-Monsters.md` - Meaner Monsters, ported
 - `Morrowind-NPCs.md` - every actor in a Morrowind body: lanes, budget, wardrobe, creatures, marks
@@ -17,6 +18,7 @@ models for them, and the cosmetic systems worn on a body. Combat itself is in `0
 - `Werewolf-Body.md` - Bloodmoon's werewolf and the Shadow Fang skin
 - `Head-Portraits.md` - faces drawn as the Morrowind head
 - `Own-Heads.md` - the port's own Breton heads, for players
+- `Orc-Race.md` - the Orc, a ninth playable race: its art built at load, its four gifts
 - `Steel-Plate.md` - the port's own armour: steel plate, ebony plate, brigandine
 - `Cloak.md` - the port's own cloak, its fits, and the cape switch
 - `Townsfolk-Outfits.md` - each walker sprite's own outfit

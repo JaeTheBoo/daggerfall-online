@@ -56,7 +56,7 @@
   {
     "name": "VAMPDAY-the-dawn-kills",
     "file": "src/systems/statMods.js",
-    "old": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE) - 1));\n  mod += curse;",
+    "old": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));\n  mod += curse;",
     "new": "  mod += curse;",
     "tests": [
       "test/systems/vampday.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "VAMPDAY-the-floor-is-zero",
     "file": "src/systems/statMods.js",
-    "old": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE) - 1));",
-    "new": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE) - 0));",
+    "old": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));",
+    "new": "  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 0));",
     "tests": [
       "test/systems/vampday.test.js"
     ]
@@ -94,24 +94,6 @@
     "file": "src/systems/vampirism.js",
     "old": "mentoredStat(entity, stat, entity?.stats?.[stat] ?? 0)",
     "new": "(entity?.stats?.[stat] ?? 0)",
-    "tests": [
-      "test/systems/vampday.test.js"
-    ]
-  },
-  {
-    "name": "VAMPSHARE-the-cap-never-lifts",
-    "file": "src/systems/vampirism.js",
-    "old": "    if (sign > 0) entry.statMaxMods[stat] = amount;\n",
-    "new": "",
-    "tests": [
-      "test/systems/vampday.test.js"
-    ]
-  },
-  {
-    "name": "VAMPSHARE-the-day-lifts-the-cap",
-    "file": "src/systems/vampirism.js",
-    "old": "    if (sign > 0) entry.statMaxMods[stat] = amount;",
-    "new": "    entry.statMaxMods[stat] = amount;",
     "tests": [
       "test/systems/vampday.test.js"
     ]

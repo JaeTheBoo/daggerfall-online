@@ -9,8 +9,8 @@
 // (test/ui/chatcolours1.test.js measures every one against the grounds below), and the hues stay apart: a line's channel
 // is its words' colour, a speaker is their name's, and a line that names me wears the mention's gold.
 //
-// The channels the request named keep the colours it named; the three it did not (Language, Party) take hues none of
-// the others or the names use.
+// The channels the request named keep the colours it named; the ones it did not (Language, Party) take hues none of
+// the others or the names use. A private line is pink, and no other channel is.
 
 /** The grounds the colours are read on - the darkest each can be (test/ui/chatcolours1.test.js). Plus: the box's own
  *  rgba(14,16,19,.84) over a white sky, its lightest; Grimoire: the cream page's darkest tenth, as measured off the
@@ -21,12 +21,13 @@ export const CHAT_GROUNDS = Object.freeze({ light: '#343638', dark: '#c9a864' })
 export const CHANNEL_COLOURS = Object.freeze({
   world: Object.freeze({ light: '#f6f2ea', dark: '#24160a' }), // white - and on the page, the ink itself
   region: Object.freeze({ light: '#8fe28f', dark: '#194815' }), // green
-  lang: Object.freeze({ light: '#ffaad4', dark: '#76134e' }), // rose
+  lang: Object.freeze({ light: '#ffac8c', dark: '#6e2600' }), // coral
   party: Object.freeze({ light: '#6fe6d4', dark: '#0a4641' }), // teal
   guild: Object.freeze({ light: '#d2b6ff', dark: '#4e1f8f' }), // purple
   local: Object.freeze({ light: '#c4beb2', dark: '#443e39' }), // grey
   trade: Object.freeze({ light: '#f0dc5a', dark: '#3f3300' }), // CHAT-TRADE: gold - the coin's
   lfg: Object.freeze({ light: '#98c4ff', dark: '#173478' }), // CHAT-TRADE: blue
+  pm: Object.freeze({ light: '#ffaad4', dark: '#76134e' }), // pink: a private line
 });
 
 /** CHAT-RP (2026-10-14, Mac: "/rp Italicizes and makes text color green. For roleplay purposes"): a line of roleplay's
@@ -73,6 +74,18 @@ export function pipRules(scope, tone, imp = false) {
     .map(
       ([ch, c]) =>
         `${scope} :is(.dfchat-tab, .dfchat-chan)[data-tab="${ch}"]::before { background: ${c[tone]}${bang}; }`,
+    )
+    .join('\n');
+}
+
+/** The channel the player types in, in its colour: the picker's name, each row of its list, and the words in the field
+ *  as they are typed. `-webkit-text-fill-color` too, because a page that inks the field sets it. */
+export function talkRules(scope, tone, imp = false) {
+  const bang = imp ? ' !important' : '';
+  return Object.entries(CHANNEL_COLOURS)
+    .map(
+      ([ch, c]) =>
+        `${scope} :is(.dfchat-input, .dfchat-talk, .dfchat-talk-row)[data-ch="${ch}"] { color: ${c[tone]}${bang}; -webkit-text-fill-color: ${c[tone]}${bang}; }`,
     )
     .join('\n');
 }

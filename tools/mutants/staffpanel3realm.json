@@ -192,8 +192,8 @@
   {
     "name": "STAFF-PANEL3-REALM-page-from-dropped",
     "file": "server-account/src/staffRealm.js",
-    "old": "  page: all.slice(from, from + REALM_PAGE),",
-    "new": "  page: all.slice(0, REALM_PAGE),",
+    "old": "  page: all.slice(from, from + size),",
+    "new": "  page: all.slice(0, size),",
     "why": "every page the first",
     "tests": [
       "test/server/staffpanel3realm.test.js"

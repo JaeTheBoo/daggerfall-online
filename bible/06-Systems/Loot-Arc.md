@@ -12,7 +12,12 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Affixes lean to the item.** A skill affix favours the item's own skills (`SKILL_OWN_SHARE`, `SKILL_KIN_SHARE` in
   `src/systems/loot/lootRarity.js`).
 - **Affixes that do things.** Beyond stat lines, `AFFIX_KINDS` includes elemental (a sear), leech, thorns, focus and
-  slayer, each capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `THORNS_CAP`, `FOCUS_CAP`).
+  slayer, capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `FOCUS_CAP`). What their points pay, and the most
+  thorns and wellspring give, is one table (`src/systems/loot/lineWorth.js`, `05-Combat/Balance-Arc.md`). The card, the
+  market's filter and the powers all read it.
+  All the life steal of one strike heals at most 5% of maximum health (`05-Combat/Balance-Arc.md`).
+- **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
+  (`05-Combat/Balance-Arc.md`).
 - **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted
   `EXALTED_PER_MILLE` in a thousand: a variant with an extra line, not a new tier.
 - **The roll seen.** The item card shows each line's band and marks a perfect roll.
@@ -22,17 +27,19 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Signature drops.** A source's family weighs its own signature Legendaries `SIGNATURE_WEIGHT` to one. It steers
   which Legendary drops, never whether.
 - **Champions** (`src/systems/champions.js`). From level `CHAMPION_MIN_LEVEL`, a foe is a champion
-  `CHAMPION_PER_MILLE` in a thousand: a trait, a name, `CHAMPION_HEALTH` times the health and `CHAMPION_DAMAGE` the
-  damage. A champion rolls its own loot as a source.
+  `CHAMPION_PER_MILLE` in a thousand: a trait, a lore name, a blue glow, `CHAMPION_HEALTH` times the health and
+  `CHAMPION_DAMAGE` the damage. A champion rolls its own loot as a source.
 - **The drought** (`src/systems/loot/lootDrought.js`). Every `DROUGHT_STEP` pieces taken below Legendary raise the
   source's own Legendary chance by `DROUGHT_STEP_MULT`, up to `DROUGHT_MAX_MULT` times. A Legendary resets it. It rides
   the save.
 - **A plain foe's loot.** A foe with no title (not an elite, champion, revenant, named foe or boss) drops at most
   `PLAIN_FOE_LOOT_CAP` items, gold included, and an Elite Dungeon's ordinary foe at most `ELITE_DUNGEON_FOE_LOOT_CAP`
   (`src/systems/foeLootCap.js`). `spawnEnemyLoot` in `src/scenes/hostCombat.js` keeps a share of a plain foe's pieces.
-- **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, healing and Restore Power potions, rest
-  supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
-  half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff.
+- **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, rest supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
+  half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff, with the healing and
+  Restore Power potions.
+- **Potions.** Online only a caster's body holds a potion, at its grade. Sellers brew theirs at their own grade
+  (`bible/06-Systems/Potion-Mixing.md`).
 - **The level gate.** A young character finds Rare and Legendary gear less often, and more as they grow
   (`src/systems/loot/lootLevelGate.js`).
 - **A Legendary counts once.** A second worn copy of the same Legendary record adds nothing (`countedPieces`).
@@ -47,14 +54,18 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   share the window (`src/ui/reforgeWindow.js`).
 - **The Imbue**, at the same window: a piece raised one tier for a flat price at any level, plain to Magic or Magic
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
-- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found. A Rare of the same group can take a
-  found Legendary's power as an imprint and stays Rare.
+- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
+- **Gain Imprint**, on the Reforge's Imprint page, destroys a known Legendary for one imprint of its power. It asks
+  first. Imprints stack, one for each Legendary destroyed, and belong to the character (`imprintCharges`). The page
+  lists the imprints held, and each says what it does in a hover card (`10-UI/Menu-Order.md`).
+- **The imprint**: a Rare of the same group spends one imprint, 20 Welkynd Shards and 5,000 gold to take that power.
+  It stays Rare. A save with no count starts with one imprint of each Legendary its codex found.
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
 - **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
   curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
-  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is an act too, judged on the codex in the home's
-  save.
+  (`11-Multiplayer/Server-Character.md`, Crafts). Gain Imprint and the imprint are acts too. The imprint count is a
+  server field that only those two acts move.
 
 ## Rules
 
@@ -86,10 +97,11 @@ keeps a share of what it made.
 
 - `src/systems/loot/lootRarity.js` - affixes, Legendaries, the Exalted, signatures, Luck, the imprint line
 - `src/systems/loot/lootPowers.js` - Legendary powers and the doing affixes
+- `src/systems/loot/lineWorth.js` - what a line's points pay
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint
-- `src/systems/loot/lootImprint.js` - the imprint's law, which the page and the judge share
+- `src/systems/loot/lootImprint.js` - Gain Imprint, the imprint and the imprint count, shared by the page and the judge
 - `src/systems/champions.js` - champion foes
 - `src/systems/foeLootCap.js` - the plain-foe cap and the corpse kit
 - `src/systems/renownLoot.js` - Renown scaling

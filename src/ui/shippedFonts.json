@@ -1,0 +1,112 @@
+{
+  "almendra": {
+    "family": "Almendra",
+    "author": "Ana Sanfelippo",
+    "weights": [
+      400,
+      700
+    ]
+  },
+  "anton": {
+    "family": "Anton",
+    "author": null,
+    "weights": [
+      400
+    ]
+  },
+  "bangers": {
+    "family": "Bangers",
+    "author": null,
+    "weights": [
+      400
+    ]
+  },
+  "caveat-brush": {
+    "family": "Caveat Brush",
+    "author": "Google Inc.",
+    "weights": [
+      400
+    ]
+  },
+  "cinzel": {
+    "family": "Cinzel",
+    "author": null,
+    "weights": [
+      400,
+      700
+    ]
+  },
+  "creepster": {
+    "family": "Creepster",
+    "author": "Font Diner, Inc",
+    "weights": [
+      400
+    ]
+  },
+  "grenze-gotisch": {
+    "family": "Grenze Gotisch",
+    "author": null,
+    "weights": [
+      400,
+      700
+    ]
+  },
+  "medievalsharp": {
+    "family": "MedievalSharp",
+    "author": "wmk69",
+    "weights": [
+      400
+    ]
+  },
+  "metamorphous": {
+    "family": "Metamorphous",
+    "author": "Sorkin Type Co",
+    "weights": [
+      400
+    ]
+  },
+  "opendyslexic": {
+    "family": "OpenDyslexic",
+    "author": "Abbie Gonzalez",
+    "weights": [
+      400,
+      700
+    ]
+  },
+  "pirata-one": {
+    "family": "Pirata One",
+    "author": "Rodrigo Fuenzalida, Nicolas Massi",
+    "weights": [
+      400
+    ]
+  },
+  "press-start-2p": {
+    "family": "Press Start 2P",
+    "author": null,
+    "weights": [
+      400
+    ]
+  },
+  "silkscreen": {
+    "family": "Silkscreen",
+    "author": null,
+    "weights": [
+      400,
+      700
+    ]
+  },
+  "uncial-antiqua": {
+    "family": "Uncial Antiqua",
+    "author": "Brian J. Bonislawsky",
+    "weights": [
+      400
+    ]
+  },
+  "vt323": {
+    "family": "VT323",
+    "author": null,
+    "weights": [
+      400
+    ]
+  }
+}

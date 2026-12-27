@@ -120,6 +120,17 @@ export class CifRciFile extends BaseImageFile {
   }
 
   /**
+   * Where an uncompressed record's pixels start in the file, or -1 for any other record: what a tool that recolours a
+   * record in place writes over.
+   * @param {number} record @returns {number}
+   */
+  getPixelDataPosition(record) {
+    const header = this._records[record]?.header;
+    if (!header || this._records[record].fileType !== RECORD_TYPES.MultiImage) return -1;
+    return header.compression === COMPRESSION_FORMATS.Uncompressed ? header.dataPosition : -1;
+  }
+
+  /**
    * Indexed 8-bit bitmap for specified record and frame:
    * {width, height, data: Uint8Array, palette}. Decoded lazily, cached.
    */

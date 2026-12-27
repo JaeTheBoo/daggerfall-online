@@ -36,7 +36,7 @@ import { mountEnhancedRest } from '../../src/ui/enhanced/enhancedRest.js';
 import { setValue, _resetForTests as resetSettings } from '../../src/systems/settings/settings.js';
 import { HELP_TOPICS } from '../../src/systems/customClass.js';
 import { ChargenFlow } from '../../src/ui/chargen.js';
-import { randomLabel, homeProvincePrompt } from '../../src/ui/chargenArt.js';
+import { randomLabel, racePickPrompt } from '../../src/ui/chargenArt.js';
 import { CharSheet, CHARSHEET_RECTS, affiliationRows, mustDistributeBonusPointsText } from '../../src/ui/charsheet.js';
 import { GUILDS } from '../../src/systems/guild/guilds.js';
 import { SKILLS, SKILL_NAMES } from '../../src/systems/skills.js';
@@ -436,7 +436,7 @@ test('L10N3d windows - the rest windows: the unrented room, the camping warning,
 
 // ─── the character creator and the character sheet ───────────────────────────────────────────────────────────────
 
-test('L10N3d windows - the character creator: the help picker\'s eight topics (in DFU\'s order, their records kept), the class list\'s own names and its Custom row (through the grammar), the Random button and the home-province prompt speak the language', () => {
+test('L10N3d windows - the character creator: the help picker\'s eight topics (in DFU\'s order, their records kept), the class list\'s own names and its Custom row (through the grammar), the Random button and the race prompt speak the language', () => {
   const CLASSES = ['Mage', 'Spellsword', 'Battlemage', 'Sorcerer', 'Healer', 'Nightblade', 'Bard', 'Burglar', 'Rogue', 'Acrobat', 'Thief',
     'Assassin', 'Monk', 'Archer', 'Ranger', 'Barbarian', 'Warrior', 'Knight'];
   const careers = [...CLASSES, 'Hedge Witch'].map((name) => ({ name, career: { name } }));
@@ -445,24 +445,25 @@ test('L10N3d windows - the character creator: the help picker\'s eight topics (i
     return {
       help: HELP_TOPICS.map(([title, id]) => [title, id]),
       classes: Array.from({ length: flow.classRowCount() }, (_, i) => flow.classRowName(i)),
-      random: randomLabel(), province: homeProvincePrompt(),
+      random: randomLabel(), race: racePickPrompt(),
     };
   };
+  tm.patchLocaleTable('fr', 'Port_Strings', [['chargen.race.pick', 'Choisissez votre race.']]);
   const HELP = ['helpAttributes', 'helpClassName', 'helpGeneral', 'helpReputations', 'helpSkillAdvancement', 'helpSkills', 'helpSpecialAdvantages', 'helpSpecialDisadvantages'];
   const { en, fr } = inFrench([
     ...HELP.map((k) => [k, `«${k}»`]), ...CLASSES.map((k) => [k, `«${k}»`]), ['Custom', 'Personnalisée'],
-    ['random', 'Hasard'], ['pleaseSelectYourHomeProvince', 'Choisissez votre province natale...'],
+    ['random', 'Hasard'],
   ], show);
   const IDS = [2402, 2401, 2400, 2406, 2407, 2403, 2404, 2405];
   assert.deepEqual(en, {
     help: ['Attributes', 'Class Name', 'General', 'Reputations', 'Skill Advancement', 'Skills', 'Special Advantages', 'Special Disadvantages'].map((t, i) => [t, IDS[i]]),
     classes: [...CLASSES, 'Hedge Witch', 'Custom'],
-    random: 'Random', province: 'Please select your home province...',
+    random: 'Random', race: 'Choose your race.',
   });
   assert.deepEqual(fr, {
     help: HELP.map((k, i) => [`«${k}»`, IDS[i]]),
     classes: [...CLASSES.map((k) => `«${k}»`), 'Hedge Witch', 'Personnalisée'],
-    random: 'Hasard', province: 'Choisissez votre province natale...',
+    random: 'Hasard', race: 'Choisissez votre race.',
   }, 'a class the table does not name keeps its own name, as the career file wrote it');
   const grammar = tm.GrammarManager.grammarProcessor;
   tm.GrammarManager.grammarProcessor = { processGrammar: (t) => `<${t}>` };

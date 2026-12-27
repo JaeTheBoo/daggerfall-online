@@ -2,7 +2,7 @@
   {
     "name": "MERC-CAP-the-online-haggle-is-unbounded",
     "file": "src/systems/shopStock.js",
-    "old": "  if (online) {\n    // MERC-CAP: the haggle's own range\n    mercantile = Math.min(Math.max(mercantile, 0), ONLINE_HAGGLE_MAX);\n    personality = Math.min(Math.max(personality, 0), ONLINE_HAGGLE_MAX);\n  }\n  const merchantLevel = 5 * (shopQuality - 10) + 50; // mercantile and personality alike",
+    "old": "  if (online) {\n    // MERC-CAP: the haggle's own range\n    mercantile = Math.min(Math.max(mercantile, 0), ONLINE_HAGGLE_MAX);\n    personality = Math.min(Math.max(personality, 0), ONLINE_HAGGLE_MAX);\n  } else personality = Math.min(personality, ONLINE_HAGGLE_MAX); // a live Personality past 100, held where DFU held it\n  const merchantLevel = 5 * (shopQuality - 10) + 50; // mercantile and personality alike",
     "new": "  const merchantLevel = 5 * (shopQuality - 10) + 50; // mercantile and personality alike",
     "tests": [
       "test/systems/fb0929f_mercantile.test.js",

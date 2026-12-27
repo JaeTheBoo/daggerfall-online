@@ -33,6 +33,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
+import { SHIPPED_FONTS } from './shippedFonts.js';
+import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -137,6 +139,43 @@ export const CREDITS = Object.freeze({
     }),
     Object.freeze({
       get title() {
+        return t('credits.ravenmore.title', 'Fantasy Icon Pack');
+      },
+      author: 'Ravenmore',
+      get what() {
+        return t(
+          'credits.ravenmore.what',
+          'The pictures of the Profession Scroll and the Mastery Scroll: the pack’s rolled scroll, its cord painted green or red.',
+        );
+      },
+      get terms() {
+        return t(
+          'credits.ravenmore.terms',
+          'Free to use in commercial projects, under the pack’s own terms. Two edited icons are included, not the pack.',
+        );
+      },
+      vendor: Object.freeze(['ravenmore-icons']),
+      link: 'https://ravenmore.itch.io/fantasy-icon-pack',
+    }),
+    Object.freeze({
+      get title() {
+        return t('credits.riarey.title', 'Skull Game Icons');
+      },
+      author: 'Tanya Riarey',
+      get what() {
+        return t(
+          'credits.riarey.what',
+          'The skull on the signs of dungeons far from a city, recoloured dark with a green light and red eyes.',
+        );
+      },
+      get terms() {
+        return t('credits.riarey.terms', 'Public domain (CC0).');
+      },
+      vendor: Object.freeze(['riarey-skulls']),
+      link: 'https://opengameart.org/content/skull-game-icons',
+    }),
+    Object.freeze({
+      get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },
       // CSA-A: two codebook headers FMOD strips from a Unity audio clip, needed to turn Come Sail Away's sounds back into Ogg files
@@ -185,6 +224,21 @@ export const CREDITS = Object.freeze({
         );
       },
       vendor: Object.freeze(['class-skins']),
+    }),
+    Object.freeze({
+      // the title is the work's own name on its page, so it is never translated
+      title: 'Poker Table',
+      author: 'spoffordj',
+      get what() {
+        return t('credits.pokerTable.what', 'The model of the card table you can place in your home.');
+      },
+      get terms() {
+        return t(
+          'credits.pokerTable.terms',
+          'CC BY 4.0 (creativecommons.org/licenses/by/4.0). Resized, its top flattened, its pictures replaced and stools added.',
+        );
+      },
+      link: 'https://sketchfab.com/3d-models/poker-table-1a3b5e5169d4477ea5a057189d300bbf',
     }),
   ]),
   mods: Object.freeze([
@@ -1135,4 +1189,57 @@ export function translationCredits(infos = availableLocales()) {
         ...(pack && /^https?:\/\//.test(pack.source) ? { link: pack.source } : {}),
       });
     });
+}
+
+/** The free fonts the game ships, one row a font: its name, who made it and its license. Read as the About pane draws
+ *  it, so every sentence is the player's language's. */
+export function fontCredits() {
+  return Object.values(SHIPPED_FONTS).map(({ family, author }) =>
+    Object.freeze({
+      title: family,
+      author: author ?? t('credits.author.projectAuthors', 'The {project} Project Authors', { project: family }),
+      what: t('credits.font.what', 'A font that combat numbers can use.'),
+      terms: t('credits.font.terms', 'SIL Open Font License 1.1. The license is included with the font.'),
+    }),
+  );
+}
+
+/** Each change a found picture was given, in the player's language. @type {Readonly<Record<string, () => string>>} */
+const PICTURE_EDITS = Object.freeze({
+  cropped: () => t('credits.picture.edit.cropped', 'cropped'),
+  background: () => t('credits.picture.edit.background', 'background cleared'),
+  scaled: () => t('credits.picture.edit.scaled', 'scaled to 24 pixels'),
+  palette: () => t('credits.picture.edit.palette', 'set to Daggerfall\u2019s colours'),
+  recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
+});
+
+/**
+ * Alchemy's found pictures, one row a picture: the item it draws, its author, its source on Wikimedia Commons, what
+ * was changed, and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game.
+ * Read as the About pane draws it, so every sentence is the player's language's.
+ * @param {typeof ALCHEMY_PICTURES} [doc] the pictures' file (systems/professions/alchemyPictures.json)
+ */
+export function pictureCredits(doc = ALCHEMY_PICTURES) {
+  /** @type {Record<string, string>} */
+  const deeds = doc.Licenses;
+  return doc.Pictures.map((p) => {
+    const deed = deeds[p.license];
+    return Object.freeze({
+      title: p.name,
+      author: p.author,
+      what: t(
+        'credits.picture.what',
+        'The {item} picture, made from {file} on Wikimedia Commons. Changes: {changes}.',
+        {
+          item: p.name,
+          file: p.title,
+          changes: listOf(p.edits.map((e) => PICTURE_EDITS[e]?.() ?? e)),
+        },
+      ),
+      terms: deed
+        ? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })
+        : t('credits.picture.publicDomain', 'Public domain.'),
+      link: p.page,
+    });
+  });
 }

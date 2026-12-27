@@ -11,8 +11,9 @@ the door.
 **The room** (`src/net/instanceRoom.js`). An instance key is `<public room>.i<owner>.<epoch>`. The public room is a
 dungeon at a layout or a building (`interior:m<id>.<key>`); `instanceRoomOf` refuses anything else. A dungeon's room
 carries its layout's tags, as its public room does: `dungeon:m<id>` whole, `.m` or `.s` for a smaller size, `.c<n>` for
-a curated block. So two layouts of one place are never one room. `instancePlaceOf` strips the tags back to the place,
-and `dungeonBaseWhole` says whether a key is the dungeon whole. The owner is 16 hex of SHA-256 over the account
+a curated block, then `.d<day>` for a rerolled dungeon's day (`03-World/Dungeon-Day-Rolls.md`). So two layouts of one
+place are never one room. `instancePlaceOf` strips the tags back to the place, and `dungeonBaseWhole` says whether a
+key is the dungeon whole: a day is no layout tag. The owner is 16 hex of SHA-256 over the account
 (`instanceOwnerOf`) or a guild (`instanceGuildOwnerOf`). The epoch is 8 hex:
 
 - the standing epoch, a digest of the owner (`standingEpochOf`): one room an owner, a place and a layout. A party
@@ -47,6 +48,12 @@ The hub keeps a hall's hour lock by hall and account, whatever room the player s
 its room keeps come back within that hour (`dungeonRespawnMs`), so its room needs no reset of its own. The hub's reset
 still moves the hall's epoch, which keys its chests and other searches for each player.
 
+**Its enemies** (`11-Multiplayer/Server-Combat.md`, The day's foes and A group's dungeon). The layout is the same for
+everyone. The enemies are rolled for the owner and the UTC day, so your copy holds the same enemies all day, and
+another player's holds others. A party meets the leader's. They are as strong as the largest group of one party that
+has stood in the copy that day. That size is kept for each of its members, by dungeon and day. The game tells a player
+so on the way in, and each time the size grows (`src/scenes/gsRoomStand.js`).
+
 **The one popup** (`standingDoor`). Where my quest needs the dungeon whole and my party stands only in its smaller
 layout, the door asks: Join your party, Your quest's full dungeon, or Leave. The full dungeon is the leader's room, so
 the party can follow. Every other dungeon door, and every other way in, never asks. The new game's start asks
@@ -62,7 +69,7 @@ is refused by its place. The party pose carries `ins`, the instance room a membe
 
 **The old rule** (`instanceOffer`, `entryFor`). It holds at buildings, at the shared castles and the undercroft, and at
 a relay older than `LAYOUT_INSTANCE_RELAY_MIN`. Offline, or at a relay older than `INSTANCE_RELAY_MIN`, there is nothing
-to choose. Otherwise the rows are, in order: Public (never at the Hold or a province start's own dungeon), my guild's
+to choose. Otherwise the rows are, in order: Public (never at the Hold), my guild's
 castle, each partner's instance at this place whose owner is in my party (`partnerInstances`), then the room I last
 stood in here, then Your instance. Where a quest of mine names the place and the world builds its public room smaller
 (`dungeonSite` `relaid`), Public moves to the last row. A place with nothing but its public room has no popup.
@@ -99,6 +106,9 @@ it after a death, so a party that falls together finds the same room. A refused 
 - Layout: an instance is built at the world's layout, whole only where a quest or the line's remains need it (the
   owner).
 - What it remembers: kept per owner under the half-hour respawn.
+- Enemies: rolled for each owner and day, over a layout everyone shares for the day (the owner).
+- Group: the enemies are set for the players in the group. The size is saved for each of them for the day, so the
+  dungeon is as hard when the group breaks up and one comes back (the owner).
 - Privateer's Hold: online a character's start is an instance where every dungeon is one. At an older relay the start
   is the Hold's public room, left for good once (HOLD-ONCE).
 - The page offers only what the relay admits: a partner's room only while its owner is in my party.

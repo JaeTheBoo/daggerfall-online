@@ -38,8 +38,8 @@ const fnSrc = (name) => {
 function hostScale() {
   const body = `${fnSrc('eliteLootOpts')}\nreturn { eliteLootOpts };`;
   // An elite's trait comes off the pick's seed; the dungeon is out of the open zone
-  return new Function('promoteEliteFoe', 'scaleSuperFoe', 'applyChampion', 'SUPER_LOOT_OPTS', 'ELITE_LOOT_DROP_MULT', 'ELITE_LOOT_QUALITY_MULT', 'ELITE_HEALTH_SCALE', 'ELITE_DAMAGE_SCALE', '_wildDungeon', '_wildRing', 'wildLootOpts', 'eliteTraits', 'eliteLootOptions', '_lootPlace', body)(
-    promoteEliteFoe, scaleSuperFoe, applyChampion, SUPER_LOOT_OPTS, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, false, 0, (o) => o, eliteTraits, eliteLootOptions, lootPlace({ location: {} }));
+  return new Function('promoteEliteFoe', 'scaleSuperFoe', 'applyChampion', 'SUPER_LOOT_OPTS', 'ELITE_LOOT_DROP_MULT', 'ELITE_LOOT_QUALITY_MULT', 'ELITE_HEALTH_SCALE', 'ELITE_DAMAGE_SCALE', '_wildDungeon', '_wildRing', 'wildLootOpts', 'eliteTraits', 'eliteLootOptions', '_lootPlace', 'effectiveLevel', 'playerEntity', body)(
+    promoteEliteFoe, scaleSuperFoe, applyChampion, SUPER_LOOT_OPTS, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, false, 0, (o) => o, eliteTraits, eliteLootOptions, lootPlace({ location: {} }), () => 30, {});
 }
 const foe = (over = {}) => ({ maxHealth: 60, health: 60, level: 10, mobileType: 20, team: 'Monster', ...over });
 
@@ -151,13 +151,13 @@ test('SD4a the host by source: the tier read once by its one law before the fire
   assert.match(DC, /playerLevel: _superTier \? superFoeLevel\(effectiveLevel\(playerEntity\)\) : effectiveLevel\(playerEntity\),[^\n]*SOFTCAP2: a mentor's dungeon/, 'the layout\'s roll');
   assert.match(DC, /playerLevel: _superTier \? superFoeLevel\(effectiveLevel\(playerEntity\)\) : effectiveLevel\(playerEntity\),[^\n]*SOFTCAP2: mentor mode/, 'the rest\'s roll');
   assert.match(DC, /D\.makeEnemyEntity\(e\.mobileType, basics, await D\.loadEnemyCareer\(e\.mobileType, D\.fetchBytes\), e\.level \?\? \(_superTier \? superFoeLevel\(effectiveLevel\(D\.playerEntity\)\) : effectiveLevel\(D\.playerEntity\)\)\);/, 'a class foe at the band (a revenant\'s or a bout\'s own level first)');
-  assert.match(DC, /const enemies = dfLocation\?\.elite \|\| _superTier[^\n]*\n {4}\? expandEliteEnemies\(_layoutEnemies, \{\n {6}copies: ELITE_FOE_MULTIPLIER,/);
+  assert.match(DC, /const _stoodEnemies = dfLocation\?\.elite \|\| _superTier[^\n]*\n {4}\? expandEliteEnemies\(_layoutEnemies, \{\n {6}copies: ELITE_FOE_MULTIPLIER,/);
   assert.match(DC, /\n {2}if \(_superTier\) for \(const e of enemies\) e\.superTier = true;/);
   assert.ok(DC.indexOf('if (_superTier) for (const e of enemies) e.superTier = true;') < DC.indexOf('if (elitesAllowed({ onlinePage: isOnlinePage()'), 'marked before the pick and every build');
   // PIN MOVED (AUDIT BAL, bible/05-Combat/Balance-Arc.md section 10): and offline the class foes' built level for ELITE-FLOOR
   assert.match(DC, /pickDungeonElites\(enemies, [^\n]*\{ elite: !!dfLocation\?\.elite, count: _superTier \? SUPER_ELITE_FOES : null, classLevel: _eliteOnline \? Infinity : [^\n]*\}\);/);
   const piles = read('src/scenes/roomBaseRoll.js');
   assert.match(DC, /const _lootPlace = lootPlace\(\{ location: dfLocation, superTier: _superTier, /);
-  assert.match(piles, /const scale = place\.superTier\s*\n\s*\? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \}\s*\n\s*: place\.elite\s*\n\s*\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}\s*\n\s*: \{\};\s*\n\s*const items = generateItems\(place\.lootKey, \{ level, gender \}, rolls, scale\);/);
-  assert.match(piles, /const quality = place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1;/);
+  assert.match(piles, /const scale = place\.superTier\s*\n\s*\? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \}\s*\n\s*: place\.elite\s*\n\s*\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}\s*\n\s*: \{\};\s*\n\s*const far = farLootAt\(place\.farGrade, level\);\s*\n\s*const itemChanceScale = \(scale\.itemChanceScale \?\? 1\) \* place\.richness \* far;\s*\n\s*const items = richerGold\(generateItems\(/);
+  assert.match(piles, /const quality = \(place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1\) \* far;/);
 });

@@ -112,6 +112,18 @@ test('RVN11c THE TURN: not sworn, its rank up (never past 5; its signature at 2)
   assert.equal(N.revenantBetrays(me, N.revenantById(top.id)), null, 'once - no longer sworn');
 });
 
+test('RVN11c THE CAP: a betrayer hunts past REVENANT_MAX and no other revenant is forgotten for it (mutants: a betrayer forgets one)', () => {
+  const betrayer = sworn('with', { rank: 1 });
+  const hunters = [];
+  for (let i = 0; i < N.REVENANT_MAX; i++) {
+    const marked = { mobileType: M.Orc, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster' };
+    hunters.push(N.revenantDeed(me, marked, 'fled', { mobileType: M.Orc, rolls: () => 0, now: DAY * 10 + i }));
+  }
+  N.revenantBetrays(me, N.revenantById(betrayer.id), { now: DAY * 10 + 5, rolls: () => 0 });
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1, 'it hunts past the cap');
+  for (const hunter of hunters) assert.ok(N.revenantById(hunter.id), `${hunter.name} is never forgotten for it`);
+});
+
 test('RVN11c ITS PACK: a deserter\'s split - what it may hold on its record, the rest and its gold to me (mutants: nothing back; all kept)', () => {
   const r = sworn('with');
   const hi = createWeapon(W.Longsword, 1, () => 0.5), lo = createWeapon(W.Dagger, 1, () => 0.5);

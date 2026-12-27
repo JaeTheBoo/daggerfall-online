@@ -95,7 +95,7 @@ export function countingGl() {
 
 const CLIMATE_WOODLANDS = 231; // CLIMATE.PAK's Woodlands: the temperate ground, TEXTURE.302
 
-/** Daggerfall's own ground: the pixels the world would build, keyed `px,py`, built on first ask. */
+/** Daggerfall's own ground: the pixels the world would build, keyed `px,py`, built on first ask, and TEXTURE.302's layers. */
 export function realGround(arena2) {
   const woods = new WoodsFile();
   if (!woods.load(new Uint8Array(readFileSync(join(arena2, 'WOODS.WLD'))))) throw new Error('WOODS.WLD did not load');
@@ -129,7 +129,7 @@ export function realGround(arena2) {
     return p;
   };
   const climateAt = (px, py) => climate.getValue(px + 1, py);
-  return { pixel, grass, means, climateAt, woods };
+  return { pixel, grass, means, layers, climateAt, woods };
 }
 
 /** world.js frameGrass's keep/ground/slope over the near ring (chebyshev 2 of the current pixel - strideFor's

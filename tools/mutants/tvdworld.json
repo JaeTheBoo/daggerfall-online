@@ -132,8 +132,8 @@
   {
     "name": "TVD-WORLD-the-list's-key-without-the-gen",
     "file": "src/scenes/travelViewDungeonsHost.js",
-    "old": "n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}`;",
-    "new": "n = host._locIndexGen;",
+    "old": "n = `${host._locIndexGen}:${tvDungeonRowsAt.gen()}:${tvUnfoundSpawns.gen()}`;",
+    "new": "n = `${host._locIndexGen}:${tvUnfoundSpawns.gen()}`;",
     "tests": [
       "test/systems/travel/tvdworld.test.js",
       "test/systems/travel/tv6_dungeons.test.js"

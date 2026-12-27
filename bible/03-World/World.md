@@ -47,6 +47,8 @@ seas and the systems that run across it. Each page says how its system works now
 - `Delve-Arc.md` - the look round, the echo, the way out, guidance tiers, dungeon sizes.
 - `Delve-II.md` - encounters, vaults and curated blocks.
 - `Dungeon-Flora.md` - the seabed in flooded dungeons.
+- `Dungeon-Day-Rolls.md` - the dungeons past the Bay drawn again each day online.
+- `Far-Dungeons.md` - the dungeons far from a city, harder for a strong character.
 
 ## The sea
 

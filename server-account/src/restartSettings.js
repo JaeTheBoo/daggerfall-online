@@ -105,10 +105,10 @@ export const RESTART_SETTINGS = Object.freeze([
     name: 'HOME_DOOR',
     ...ACCOUNT_ONLY,
     ...choiceOf([
-      ['refuse', 'Such a save is refused.'],
-      ['measure', 'Such a save is logged and let through.'],
+      ['refuse', 'Such a save or put-in is refused.'],
+      ['measure', 'Such a save or put-in is logged and let through.'],
     ]),
-    words: "What the vault does with a save that goes around a character's home: a tab joining a character, a second tab's save, or a device copy that changes values.",
+    words: "What the vault does with a save that goes around a character's home: a tab joining a character, a second tab's save, or a device copy that changes values. Also goods put into the Stores that the home did not sign for.",
     unset: 'The same as refuse.',
   },
   {

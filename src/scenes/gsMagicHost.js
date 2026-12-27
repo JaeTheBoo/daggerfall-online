@@ -10,6 +10,7 @@ import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
+import { lootMendingHeard } from '../systems/loot/lootPowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
 import { silenceBlocksCast, silencedText } from '../systems/mysticism.js';
@@ -174,6 +175,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       if (!on.includes(foe._gs) && on.length < GS_CAST_ON_MAX) on.push(foe._gs);
       return true;
     },
+    // A missile of the player's met the body of a held foe that may yet get up: the server lands it there. A dungeon's
+    // server flies the missile itself, where the release was told.
+    body(spell, foe, token = null) {
+      return served() ? ledHeld(foe) && token?.served != null : this.land(spell, foe, token);
+    },
     // A Resurrect cast at a fallen mate's body, wherever the server counts this player: it lets the mate rise there.
     raise(spell, eye, dir) {
       const here = live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
@@ -235,14 +241,16 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       return true;
     },
     /** A `gain` frame: what this player's spell took from a foe the server runs, or a vampiric blade's blow on one
-     *  healed, landed once on this player, and a path rider's bundle cast on this player as a power lands. A player
-     *  who died since the landing takes none. */
+     *  healed, landed once on this player, and a path rider's bundle cast on this player as a power lands. A round of
+     *  Titan's Mending the server ran is landed the same way, and its first round said. A player who died since the
+     *  landing takes none. */
     gain(frame) {
       if (!(entity?.health > 0)) return;
       const gain = readGsGain(frame);
       if (!gain) return;
       const door = playerDoor();
       door?.restore?.(gain.h, gain.f, gain.m);
+      if (gain.mr) lootMendingHeard(entity, gain.mr);
       const bundle = gain.r ? riderBundle(gain.r, gain.rn) : null;
       if (bundle) door?.castOnPlayer?.(bundle, { power: true });
     },

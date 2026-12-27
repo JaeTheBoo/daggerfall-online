@@ -333,7 +333,7 @@ test('PATCHNOTES-GAME-12: the foot\'s plaques stand apart past their frames, and
     assert.ok(roomBetweenFrames(gapOf(style, selector)) >= 14, `${selector}: 14px between two frames`);
   }
   assert.ok(roomBetweenFrames(gapOf(calm, '.px-home:not(.px-over) .px-foot')) >= 8, 'a compact foot: 8px between two frames');
-  assert.match(menu, /pages\.append\(shots, about\);\n {4}right\.append\(pages\);/, 'Screenshots and About in a row of their own');
+  assert.match(menu, /pages\.append\(shots, about\);\n {6}right\.append\(pages\);/, "the classic door's Screenshots and About in a row of their own");
   assert.match(style, /\.px-footpages \{ flex-basis: 100%; display: flex;/, 'the row takes a whole line of the box');
   const leftGap = Number(style.match(/\.px-footleft \{[^}]*gap: (\d+)px; \}/)?.[1]);
   assert.match(style, /\.px-footleft \.px-build \{ line-height: var\(--px-build-line\); \}/, 'the build line as tall as the rise counts it');

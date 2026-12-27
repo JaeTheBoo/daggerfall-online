@@ -32,6 +32,7 @@
    this block into that page at build; the rest of the skin stays a
    string the game pays for only when a screen is mounted. */
 import { DFICON_CSS } from '../menu/menuGlyphs.js';   // MENU-ORDER (AUDIT U8): the menus' pictures, laid with this sheet
+import { COMBAT_NUMBERS_CSS, COMBAT_NUMBER_SETTINGS_CSS } from '../combatNumbers/numberSheet.js';
 import { PIXELIFY_FIVE_FACE, PIXEL_STACK, PIXEL_FONT_CSS } from '../pixelifyFive.js';   // FIX-D: Silkscreen's five ahead of Pixelify Sans
 import { badgeCss } from '../playerBadge.js';   // ACC3c: one rule per title and per glyph, walked out of the vocabulary - the card writes a class and the skin carries the colour
 import { STONE_WORD, PLUS_CSS, PLUS_STYLE_ID, applyPlusTheme } from './enhancedPlusStyle.js';   // PLUS1: the Enhanced Plus sheet, laid over this one
@@ -165,6 +166,9 @@ button { font: inherit; background: none; border: 0; color: inherit; cursor: poi
    one still in it. The font shorthand only: a control keeps the UA's letter-spacing, as buttons always have. */
 select, input, textarea { font: inherit; }
 #app { height: 100dvh; }
+/* the drifting ground is larger than the window it fills. A hidden overflow still scrolls when a script brings a
+   section into view, and nothing brings it back: clipped, the window has nowhere to go. Over the hosts' own styles. */
+:has(> .px-ground) { overflow: clip !important; }
 
 /* ── SHELL ─────────────────────────────────────────────────
    Two columns and nothing else. Daggerfall's own start screen is
@@ -1691,40 +1695,17 @@ ${badgeCss()}
 .reflexbtn:hover { color: var(--bone); border-color: var(--dim); }
 .reflexbtn.on { color: var(--brass); border-color: var(--brass); }
 
-/* ── THE PROVINCE MAP ───────────────────────────────────────
-   Traced from the player's own TAMRIEL2.IMG (ui/provinceMap.js), so
-   these are Bethesda's coastlines and ours is only the ink. Unselected
-   provinces are drawn as outline alone: a map where every region is
-   filled is a map where none of them is chosen. */
-.mappane { padding: 20px; display: grid; place-items: center; min-height: 0; }
-.map { width: 100%; height: 100%; min-height: 0; display: block; }
-.prov {
-  fill: #1b2027; stroke: #39424e; stroke-width: 0.6;
-  stroke-linejoin: round; transition: fill 0.12s ease, stroke 0.12s ease;
-  cursor: pointer;
-}
-/* CSS owns the highlight. It used to be a class the view re-rendered
-   itself to apply, and that repaint destroyed the node the pointer was
-   over - see ui/enhanced/enhancedChargen.js's pointerenter handler. */
-.prov:not(.inert):hover { fill: #2b3440; stroke: var(--dim); }
-/* The Imperial Province: drawn, unlit, unpressable. */
-.prov.inert { fill: #141922; stroke: #252c35; cursor: default; }
-.provlabel.inert { fill: #4a4740; }
-.prov.on { fill: rgba(192, 138, 62, 0.22); stroke: var(--brass); stroke-width: 0.9; }
-.provlabel {
-  fill: var(--dim); font-family: var(--data); font-size: 6px;
-  letter-spacing: 0.06em; pointer-events: none; user-select: none;
-}
-.provlabel.on { fill: var(--brass); }
+/* The face stage's note when its heads could not be drawn. */
 .mapnote { color: var(--dim); font-size: 13px; margin: 0 0 16px; }
 
-/* The map's own fallback, and a real control in its own right: eight
-   homelands read perfectly well as eight buttons. */
-.racegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+/* THE RACES: one button each, its name over its homeland. */
+.racegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-content: start; }
 .racecell {
   padding: 16px; min-height: 56px; border: 1px solid var(--iron);
   color: var(--dim); letter-spacing: 0.04em;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
 }
+.racecell .racehome { font-size: 12px; opacity: 0.75; letter-spacing: 0.02em; }
 .racecell:hover { color: var(--bone); border-color: var(--dim); }
 .racecell.on { color: var(--brass); border-color: var(--brass); }
 
@@ -1784,7 +1765,6 @@ ${badgeCss()}
      page that cannot scroll. Those two are one column that scrolls as one. */
   .stagebody.stacked { display: block; overflow-y: auto; }
   .stagebody.stacked > .list, .stagebody.stacked > .detail { overflow: visible; }
-  .mappane { padding: 12px; }
   /* The MENU's phone rule turns every .detail into a sheet, and this
      one is not the menu's - so the inline arm undoes it explicitly.
      A shared class name across two screens is worth the reset: the
@@ -1815,7 +1795,6 @@ ${badgeCss()}
   .bigchoice, .bigchoice.tall { grid-template-columns: 1fr; }
   .wizard .stepstrip { display: block; order: 3; background: var(--ink); padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
   .wizard .brand { padding-bottom: 12px; }
-  .provlabel { font-size: 7px; }
 }
 
 /* ── THE HELD MAP (MAP1, 2026-09-18) ───────────────────────
@@ -2150,7 +2129,12 @@ ${badgeCss()}
 .px-mside { flex: 0 0 132px; display: flex; justify-content: flex-end; }
 .px-mtag { color: #9c937d; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 .px-mtag.gold { color: #f0d77a; }
-.px-mbtn { min-height: 34px; min-width: 104px; }
+/* A row's Master and Read scroll presses are small, beside a bar no taller than a line; a mastered row stands its tag
+   over its press, so the two fit the side column. A touch screen keeps a press a finger can hit. */
+.px-mrow2.is-mastered .px-mside { flex-direction: column; align-items: flex-end; gap: 4px; }
+.px-mside .act.px-mbtn { min-height: 0; min-width: 0; padding: 3px 10px; font-size: 11px; line-height: 1.3;
+  letter-spacing: 0.1em; white-space: nowrap; }
+@media (pointer: coarse) { .px-mside .act.px-mbtn { min-height: 32px; } }
 /* AUDIT SCHOOLS (L4 5): the Specialisation card - its two schools beside the name; on a phone each path's description
    takes the card's width and its button or tag stands under it (a 132px side column left the words a 120px strip) */
 .px-spec .px-spec-schools { color: #9c937d; font-size: 12px; letter-spacing: 0.08em; white-space: normal; text-align: right; }
@@ -2506,6 +2490,30 @@ ${badgeCss()}
 .px-footmorerow:hover, .px-footmorerow:focus-visible { outline: none; text-decoration: underline; }
 :root:not([data-plus-dress="grimoire"]) .px-footmorerow:hover,
 :root:not([data-plus-dress="grimoire"]) .px-footmorerow:focus-visible { color: rgb(243,239,44); text-decoration: none; }
+/* The two-question door's Options plaque and its list (footOptions.js): the plaques in one column over it, as wide as
+   the widest. Opened, each rises out of Options from its own place, the nearest first; shut, they sink back together.
+   The list keeps the hidden attribute: allow-discrete keeps it drawn while it sinks, and a browser without that opens
+   and shuts it at once. Options stands over its list, so the plaques come out from under it. */
+.px-optionsbox { --px-options-gap: 26px; position: relative; display: flex; }
+.px-options { position: relative; z-index: 7; }
+:root:not([data-plus-dress="grimoire"]) .px-options[aria-expanded="true"] { color: rgb(243,239,44); border-color: var(--brass);
+  text-shadow: 2px 2px 0 rgb(93,77,12); }
+/* the column stands over the doors on a narrow screen, so its plaques' ground hides what is under them */
+:root:not([data-plus-dress="grimoire"]) .px-optionslist > .px-about { background: rgba(10,12,17,0.92); }
+.px-optionslist { position: absolute; right: 0; bottom: calc(100% + var(--px-options-gap)); z-index: 6;
+  flex-direction: column; align-items: stretch; gap: var(--px-options-gap); pointer-events: none;
+  transition: display 160ms allow-discrete; }
+.px-optionslist:not([hidden]) { display: flex; }
+.px-optionslist > .px-about { white-space: nowrap; text-align: center; opacity: 1; transform: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out; transition-delay: calc(var(--px-rise, 0) * 30ms); }
+.px-optionslist[hidden] > .px-about { pointer-events: none; opacity: 0; transition-duration: 140ms; transition-delay: 0ms;
+  transform: translateY(calc((var(--px-rise, 0) + 1) * (100% + var(--px-options-gap)))); }
+@starting-style {
+  .px-optionslist:not([hidden]) > .px-about { opacity: 0;
+    transform: translateY(calc((var(--px-rise, 0) + 1) * (100% + var(--px-options-gap)))); }
+}
+.px-optionsbuild { display: none; }
+@media (prefers-reduced-motion: reduce) { .px-optionslist, .px-optionslist > .px-about { transition: none; } }
 .px-foot { --px-build-line: 18px; }
 .px-footleft .px-build { line-height: var(--px-build-line); }
 @media (min-width: 481px) and (min-height: 561px) {
@@ -2525,12 +2533,12 @@ ${badgeCss()}
   color: rgb(243,239,44); border-color: var(--brass);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
 
-/* ── TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself") ──
-   The boot door's face on the film's held title (enhancedMenu.js onTitle, ui/intro/introScreen.js land): the host is
-   see-through there - the film stands under it at 11 - and the home has no ground of its own. The doors stand in a row in
-   the band between the mark and the foot, where Tap to continue stood: the band starts at the film's --intro-doors-top
-   (the landed mark's foot), and the stage ends at the measured foot (--px-foot-h). Either skin's door, so this sheet's,
-   not a dress's; every rule outweighs the door's own column (Plus's MENU_CSS, UI-CALM's two questions) on purpose. */
+/* ── The title screen ──
+   The boot door's face on the title screen (enhancedMenu.js onTitle, ui/intro/introScreen.js): the host is see-through
+   there - the title stands under it at 11 - and the home has no ground of its own. The doors stand in a row in the band
+   between the mark and the foot: the band starts at the title's --intro-doors-top (the mark's foot), and the stage ends
+   at the measured foot (--px-foot-h). Either skin's door, so this sheet's, not a dress's; every rule outweighs the
+   door's own column (Plus's MENU_CSS, UI-CALM's two questions) on purpose. */
 #enhanced-menu[data-over-title] { background: transparent !important; }
 .px-home.px-title { background: transparent; }
 #enhanced-menu .px-home.px-title > .px-stage:not(.px-acctstage) { justify-content: center; padding-top: calc(var(--intro-doors-top, 62dvh) + 6px); }
@@ -4984,55 +4992,7 @@ ${paceControlsCss('tview')}
   .pack-shell { transition: none; opacity: 1; backdrop-filter: blur(6px) saturate(85%);
     -webkit-backdrop-filter: blur(6px) saturate(85%); } }
 .pack-shell button { transition: none; border-radius: 0; }
-/* ── HN1: DAMAGE NUMBERS ──────────────────────────────────────────
-   Rising from just above the reticle, in the HUD's own bone, with the
-   critical strike and the backstab in brass and larger, the miss and
-   the ineffective material dim. The layer takes no pointer events and
-   sits under the windows (z 1), so a number never blocks a click or
-   floats over the pack. */
-#enhanced-hitnums { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.hitnum { position: absolute; left: 50%; top: 42%;
-  transform: translate(calc(-50% + var(--dx, 0px)), 0);
-  /* HN1b (Mac, from a three-face comparison: "the middle") - the numbers
-     are set in the enhanced skin's own face, Pixelify Sans, unsmoothed
-     like every other pixel glyph on the HUD. Cormorant was the serif
-     odd one out; Jacquard 12 crits were unmistakable and unreadable in
-     the half second a number lives. */
-  font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;
-  font-size: calc(26px * var(--hud-scale, 1)); font-weight: 600;
-  letter-spacing: 0.04em; color: #e6dcb8; text-shadow: 2px 2px 0 rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.6);
-  animation: hitnum-rise var(--rise, 950ms) cubic-bezier(0.2, 0.7, 0.3, 1) forwards; will-change: transform, opacity; }
-.hitnum-crit { font-size: calc(36px * var(--hud-scale, 1)); font-weight: 700; color: #f1c04f; text-shadow: 2px 2px 0 rgba(60,40,0,0.95), 0 0 10px rgba(241,192,79,0.45);
-  animation-name: hitnum-crit; }
-.hitnum-miss, .hitnum-ineffective, .hitnum-absorbed { font-size: calc(20px * var(--hud-scale, 1)); font-weight: 500; color: rgba(168,159,136,0.85); }
-.hitnum-warded { font-size: calc(20px * var(--hud-scale, 1)); font-weight: 600; color: #ffdf8e; }   /* WB13d: the gate boss's ward, in its gold */
-/* PARTY-BUFFS: a heal I took - "+N" in green, from a little under the reticle so it never reads as a blow I struck */
-.hitnum-heal { top: 50%; color: #8fe27f; text-shadow: 2px 2px 0 rgba(0,40,0,0.9), 0 0 8px rgba(120,220,100,0.35); }
-.hitnum-tag { display: block; font-size: calc(12px * var(--hud-scale, 1)); font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
-  text-align: center; color: #f1c04f; margin-top: -2px; }
-/* TELL9 (bible/12-Enhanced-AI/Feud-Arc.md 11.2): a word alone - a door's word with no number to join ("Holds" on a spell's
-   landing), and a perfect dodge's "Perfect", bright, a little under the reticle where no blow of mine rises */
-.hitnum-word { font-size: calc(16px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #f1c04f; }
-.hitnum-perfect { top: 50%; font-size: calc(24px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
-  color: #fff6d8; text-shadow: 2px 2px 0 rgba(60,40,0,0.95), 0 0 12px rgba(255,236,170,0.6); }
-@keyframes hitnum-rise {
-  0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.9); }
-  12%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), 0) scale(1); }
-  70%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -64px) scale(1); }
-}
-@keyframes hitnum-crit {
-  0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.6); }
-  14%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -4px) scale(1.18); }
-  30%  { transform: translate(calc(-50% + var(--dx, 0px)), -8px) scale(1); }
-  72%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -80px) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hitnum, .hitnum-crit { animation-name: hitnum-still; }
-  @keyframes hitnum-still { 0% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-}
-.pack-win { position: relative; width: min(1040px, 95vw); height: min(660px, 94dvh);   /* PX22: a short viewport keeps its rows before its margins */
+${COMBAT_NUMBERS_CSS}${COMBAT_NUMBER_SETTINGS_CSS}.pack-win { position: relative; width: min(1040px, 95vw); height: min(660px, 94dvh);   /* PX22: a short viewport keeps its rows before its margins */
   display: flex; flex-direction: column;
   background: rgba(10,12,17,0.72); border: 2px solid #7d7460;
   transform: translateY(8px); transition: transform 0.22s steps(5, end); }
@@ -5773,6 +5733,16 @@ ${paceControlsCss('tview')}
   font-size: 0.85em; line-height: 1.3; vertical-align: 1px; font-variant-numeric: tabular-nums;
   color: #f2c46b; background: rgba(14, 16, 19, 0.6); border: 1px solid rgba(242, 196, 107, 0.8); border-radius: 2px; }
 .wplaque-sub { font-size: 12px; line-height: 1.4; text-align: center; color: #9c937d; }
+/* a far dungeon's skulls, a row of their own under its words (ui/dungeonSkulls.js): the picture at its own size, sharp */
+.dungeon-skulls { display: flex; justify-content: center; gap: 2px; margin: 4px 0 2px; }
+.hmlabel .dungeon-skulls { justify-content: flex-start; }
+.dungeon-skulls img { display: block; width: 15px; height: 16px; image-rendering: pixelated; }
+/* an ingredient's effects on its node's plaque, as its card draws them: a box each, one under another */
+.wplaque-fx { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 3px 0 1px; }
+.wplaque-fxbox { font-size: 12px; line-height: 1.4; padding: 0 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.wplaque-fxbox.good { color: #74d9a0; }
+.wplaque-fxbox.harm { color: #d98074; }
+.wplaque-fxbox.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
 /* UXB1-N (2026-09-25, the UX backlog): somebody else's container - its
    title in the ember a warning wears, its "Private property" line under
    it in a quieter ember - so it never reads as the shop's own stock. */
@@ -5799,6 +5769,8 @@ ${paceControlsCss('tview')}
 .wplaque-mine { color: var(--brass); font-size: 11px; font-style: italic; opacity: 0.85; }
 .wplaque-row.mine .wplaque-mine { margin-left: 6px; }
 .wplaque-row.mine:not(:has(.wplaque-count)) .wplaque-mine { margin-left: auto; }
+/* the Loot All row over a list's pieces: brass, so it reads as an act and not a piece */
+.wplaque-row.wplaque-all > span:first-child { color: var(--brass); font-weight: 600; }
 /* QUICK-LOOT B3: THE HIGHLIGHT. Negative margins with matching padding
    so the band reaches the plaque's inner edges without the row's own
    box moving - a highlight that reflowed the list would shift every

@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createWeaponRig } from '../../src/combat/weapon/weaponRig.js';
-import { machineAttack, getMeleeWeaponAnimTime } from '../../src/characters/weaponStates.js';
+import { machineAttack, getMeleeWeaponAnimTime, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { installSwingLaw } from '../../src/combat/swingLaw.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../src/systems/equip.js';
 import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
@@ -73,7 +73,7 @@ test('DISC29-G: a base-55 lycanthrope\'s live Speed is 95 in beast form - the cu
   assert.equal(liveStat(werewolf(false), 'speed'), 55, 'BAL6: in human form, the character\'s own');
 });
 
-test('DISC29-G (SWING-LAW): the real rig swings a base-55 werewolf under two blows a second - DFU\'s line had it at 3.3 - with the mods off and on; the curse still shows, and nothing swings at the cap\'s four', () => {
+test('DISC29-G (SWING-LAW): the real rig swings a base-55 werewolf under two blows a second - DFU\'s line had it at 3.3 - with the mods off and on; the curse still shows, and Speed past 100 quickens a swing only a little, never past the floor', () => {
   installSwingLaw();
   installRoleplayRealismItems({ fetchBytes: () => { throw new Error('no art in this pin'); } });
   installRoleplayRealism();
@@ -92,9 +92,20 @@ test('DISC29-G (SWING-LAW): the real rig swings a base-55 werewolf under two blo
       const human = { ...werewolf(), activeEffects: [] };   // the same body without the curse
       const plain = swing(rigWith(human, WEAPONS.Dagger));
       assert.ok(plain > t * 1.2, `mods ${mods ? 'on' : 'off'}: without the curse base 55 is slower (${plain.toFixed(3)}s) - the curse's Speed still shows`);
-      const capped = werewolf();
-      capped.stats.speed = 90;   // live 100, the cap
-      assert.ok(1 / swing(rigWith(capped, WEAPONS.Dagger)) < 2, `mods ${mods ? 'on' : 'off'}: at the cap, still under two a second`);
+      const hundred = werewolf();
+      hundred.stats.speed = 60;   // live 100
+      const rig100 = rigWith(hundred, WEAPONS.Dagger);
+      const at100 = swing(rig100);
+      assert.ok(1 / at100 < 2, `mods ${mods ? 'on' : 'off'}: at 100, still under two a second`);
+      const past = werewolf();
+      past.stats.speed = 90;   // a total of 130
+      const rig130 = rigWith(past, WEAPONS.Dagger);
+      const t130 = swing(rig130);
+      assert.ok(t130 <= at100 && t130 >= 5 * SWING_FRAME_MIN - DT, `mods ${mods ? 'on' : 'off'}: past 100 never slower, never under the floor`);
+      // the law's own frame, before the rig counts it in whole ticks: a little quicker
+      const f100 = getMeleeWeaponAnimTime(liveStat(hundred, 'speed'), rig100.playerWeapon.animCtx());
+      const f130 = getMeleeWeaponAnimTime(liveStat(past, 'speed'), rig130.playerWeapon.animCtx());
+      assert.ok(f130 < f100 && f130 > f100 * 0.85, `mods ${mods ? 'on' : 'off'}: ${f130.toFixed(4)}s a frame past 100, ${f100.toFixed(4)}s at 100`);
     } finally { _resetModSettings(); }
   }
 });

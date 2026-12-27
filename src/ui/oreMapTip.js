@@ -13,8 +13,9 @@ import { t } from '../systems/textManager.js';
 
 export const ORE_TIP_TITLE = 'Ore here';
 
-/** An ore as the card names it: DFU's own name, a new ore's without its "Ore" ("Mithril", "Dwarven"). */
-export const oreWord = (key) => materialLabel(key).replace(/ Ore$/, '');
+/** An ore as the card names it: DFU's own name, a new ore's without its "Ore" ("Mithril", "Dwarven") and Raw
+ *  Stalhrim's without its "Raw", so a province's line fits the card. */
+export const oreWord = (key) => materialLabel(key).replace(/ Ore$/, '').replace(/^Raw /, '');
 
 /**
  * The card for one pixel, `{ title, lines }` (ui/eventMapMarks.js readTip's shape), or null where no vein stands (the

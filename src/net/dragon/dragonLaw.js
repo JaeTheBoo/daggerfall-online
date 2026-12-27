@@ -92,10 +92,9 @@ export const dragonHolds = (o, nowMs) => {
 // (systems/dragon/dragonSite.js); a cell with no ground brings no dragon down.
 /** A cell's side, pixels: the relay's own cells, so a site's fight stands in its cell's room. */
 export const DRAGON_CELL_PX = WORLD_CELL;
-/** The cells a seed picks from: the continent's frame at its authored fit (world/tamriel/tamrielFrame.js BAY_ORIGIN 862,
- *  975, 6000 x 3750 pixels). It holds the land at that fit and at the freeware's trace (ppu 15.5), not at every fit the
- *  search allows (AUDIT DRAGON-CELL D11: past ppu 18.75 the land spills east of it). */
-export const DRAGON_CELLS = Object.freeze({ cx0: -54, cy0: -61, cols: 376, rows: 235 });
+/** The cells a seed picks from: the lore land's whole frame (world/tamriel/tamrielFrame.js), Bay pixels -1007..3940
+ *  west to east and -1228..2731 north to south. */
+export const DRAGON_CELLS = Object.freeze({ cx0: -63, cy0: -77, cols: 310, rows: 248 });
 /** How far past its cell a player is told its omen, pixels: DRAGON_SIGHT_R (4 km, scenes/dragonHost.js) and its roost
  *  (dragonBody.js ROOST_R) from the cell's edge, at 0.8192 km a pixel. */
 export const DRAGON_TELL_PX = 6;

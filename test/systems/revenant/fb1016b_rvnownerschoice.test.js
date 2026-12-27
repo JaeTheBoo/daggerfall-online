@@ -1,17 +1,10 @@
-// RVN-OWNERS-CHOICE (FIELD BUGS 2026-10-16b, bible/01-Overview/bugs/Field-Bugs-2026-10-16b.md; the Discord's "I erased a
-// Revenant fro[m]..." thread: "I've been using a 3x disintegrate as my main spell lately ... I believe it bypasses the
-// kill/spare on revenants. And it seems it does this to other players' revenants, too ... It probably shouldn't be doable
-// to other peoples revs"; the screenshot "Sekrath the Undying (dead)", "Isn't he supposed to give you a choice?").
-// A Disintegrate is a WHOLE blow (effects.js: `sinks.hurt(left, { whole: true })`), and both damage doors passed every
-// whole blow over a revenant's last stand, its will and its kneel - Revenants.md's "a Disintegrate kills it outright",
-// the owner's own rule. But a blow on another player's revenant goes to its owner, a kill as a kill (`z`, AUDIT PSCALE1
-// DOORS-1), and the owner's door applied it as whole: anyone's Disintegrate closed anyone's revenant, record and all, and
-// its owner never chose. Now a whole blow closes one only as its OWNER's (revenantFate.js ownersWholeKill): the
-// player's own, never a peer's; anyone else's - a party member's `z`, a foe's, a round's that names nobody (a stat
-// drained to zero) - is a killing blow like any other, and the choice is the owner's (Revenants.md section 15).
-// Pinned over the REAL street pools - the striker's (its puppet, the real Disintegrate through the host's sink, the
-// divert's word) and the owner's (that word applied at its door, the frame back) - and the dungeon's door mounted from
-// its own source over the real law.
+// A whole blow (the Razor's whole-health strike) passes a revenant's last stand and its will only as its OWNER's
+// (revenantFate.js ownersWholeKill): anyone else's - a party member's `z` at the owner's door, a foe's, a round that
+// names nobody - is a killing blow like any other, and the choice stays the owner's. A Disintegrate or a stat drained to
+// zero never reaches it: it stands as the champion it was, and a hard foe takes no instant death (eliteFoes.js
+// refusesInstantDeath), on the striker's puppet as on the owner's foe. Pinned over the real street pools - the
+// striker's puppet and its divert's word, the owner's door and the frame back - and the dungeon's door mounted from its
+// own source over the real law.
 import '../../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +25,7 @@ const { setRevenantPresenter } = await import('../../../src/systems/revenant/rev
 const { setTacticsClock, resetTactics } = await import('../../../src/ai/tactics.js');
 const { resetBlows } = await import('../../../src/ai/foeBlows.js');
 const { setWorldMinutes } = await import('../../../src/systems/worldTick.js');
-const { _resetPartyScaleForTests } = await import('../../../src/systems/party/partyScale.js');
+const { _resetPartyScaleForTests, markWholeBlow } = await import('../../../src/systems/party/partyScale.js');
 const { killIfAnyLiveStatZero } = await import('../../../src/systems/statMods.js');
 const { applySpell } = await import('../../../src/systems/effects.js');
 const { buildCustomSpell, blankEffectSettings } = await import('../../../src/systems/spell/spellMaker.js');
@@ -105,6 +98,12 @@ function disintegrate(c, g) {
   const sinks = { hurt: (n, o) => { const fp = o?.fromPlayer ?? true; if (n > 0) c.pool.damageFoe(g, n, [0, 0, 3], null, { fromPlayer: fp, kind: 'spell', whole: !!o?.whole, round: !!o?.round, element: o?.element ?? null }); } };
   return applySpell(spell, c.me.level, g.entity, sinks, () => 0.5, { level: c.me.level, entity: c.me }, {});
 }
+/** `c`'s player's whole blow on `g`, as artifactEffects.js lands the Razor's whole-health strike: the foe marked, then
+ *  the swing at the pool's own door. A weapon's blow, so a hard foe's ward lets it through. */
+function razor(c, g) {
+  markWholeBlow(g.entity);
+  c.pool.damageFoe(g, g.entity.health, [0, 0, 3], null, { fromPlayer: true, kind: 'melee' });
+}
 /** Ann (the owner) stands her revenant; Bob (a party member) stands its puppet from her frame. */
 async function twoClients(rank = 1) {
   const ann = client(player('char-ann', 'Ann'), 'ann-0001');
@@ -118,31 +117,36 @@ async function twoClients(rank = 1) {
   assert.ok(rev.entity.revenant?.id === r.id && pup, 'Ann\'s revenant, and Bob\'s puppet of it');
   return { ann, bob, r, rev, pup };
 }
-/** Bob's Disintegrate on his puppet of Ann's revenant: the word his divert sends, then applied at Ann's door. */
-function bobDisintegrates({ ann, bob, rev, pup }) {
+/** Bob's whole blow on his puppet of Ann's revenant: the word his divert sends, then applied at Ann's door. */
+function bobStrikesWhole({ ann, bob, rev, pup }) {
   bob.hits.length = 0;
-  const out = disintegrate(bob, pup);
-  assert.equal(out.disintegrated, 1, 'the spell landed');
+  razor(bob, pup);
   const hit = bob.hits.find((h) => h.to === 'ann-0001' && h.i === rev.seq);
   assert.ok(hit, 'the blow went to its owner');
-  assert.equal(hit.z, 1, 'as a kill (AUDIT PSCALE1 DOORS-1: the striker\'s divert mints `z`)');
+  assert.equal(hit.z, 1, 'as a kill: the striker\'s divert mints `z`');
   ann.hits.length = 0;
   assert.equal(ann.pool.applyHit('bob-0002', hit), true, 'the owner\'s door takes it');
   return hit;
 }
 
 test('RVN-OWNERS-CHOICE THE LAW: a whole blow closes one of my revenants outright only as its owner\'s - the player\'s own; a peer\'s, a foe\'s, a round\'s that names nobody, and any blow that is not whole, do not (mutants: a peer\'s whole kills; a foe\'s whole kills; any whole kills; a blow not whole kills)', () => {
-  assert.equal(FT.ownersWholeKill(true, { fromPlayer: true, peer: false }), true, 'my Disintegrate, my Razor');
+  assert.equal(FT.ownersWholeKill(true, { fromPlayer: true, peer: false }), true, 'my Razor\'s whole strike');
   assert.equal(FT.ownersWholeKill(true, { fromPlayer: true, peer: true }), false, 'a party member\'s, applied at my door');
   assert.equal(FT.ownersWholeKill(true, { fromPlayer: false, peer: false }), false, 'a foe\'s spell, a companion\'s, a stat drained to zero (nobody\'s tick)');
   assert.equal(FT.ownersWholeKill(true, {}), false, 'a blow that names nobody');
   assert.equal(FT.ownersWholeKill(false, { fromPlayer: true, peer: false }), false, 'my blow, not whole: a killing blow, which kneels it');
 });
 
-test('RVN-OWNERS-CHOICE THE REPORT, on the real street pools: a party member\'s Disintegrate on my revenant - the real spell, through his divert, its `z` applied at my door - KNEELS it: alive at 1, its record open, no `slain` back to him; my next frame kneels his puppet; the choice opens on my side alone, and I spare it (mutants: the yield passed over for a peer\'s whole blow; the gate back to any whole)', async () => {
+test('RVN-OWNERS-CHOICE on the real street pools: a party member\'s whole blow on my revenant - through his divert, its `z` applied at my door - KNEELS it: alive at 1, its record open, no `slain` back to him; my next frame kneels his puppet; the choice opens on my side alone, and I spare it; his Disintegrate never leaves his door (mutants: the yield passed over for a peer\'s whole blow; the gate back to any whole)', async () => {
   const two = await twoClients(1);
   const { ann, bob, r, rev, pup } = two;
-  bobDisintegrates(two);
+  const pupFull = pup.entity.health, revFull = rev.entity.health;
+  bob.hits.length = 0;
+  assert.equal(disintegrate(bob, pup).disintegrated, 1, 'the spell landed');
+  assert.equal(bob.hits.some((h) => h.to === 'ann-0001'), false, 'a champion\'s copy refuses an instant death: nothing sent to me');
+  assert.equal(pup.entity.health, pupFull);
+  assert.equal(rev.entity.health, revFull);
+  bobStrikesWhole(two);
   assert.equal(pup.dead, false, 'his copy takes no blow of its own - it went to me');
   assert.equal(rev.dead, false, 'not deleted');
   assert.ok(rev.yielded, 'it kneels');
@@ -163,22 +167,24 @@ test('RVN-OWNERS-CHOICE THE REPORT, on the real street pools: a party member\'s 
   assert.equal(N.revenantById(r.id).sworn, true, 'and what I chose stands');
 });
 
-// PIN MOVED (RVN-OWN-KNEEL, FIELD BUGS 2026-10-17g - "Disintegrate just outright kills your rev with no option to hire"):
-// my own Disintegrate passes the stand and the will and KNEELS it; it no longer closes the record (fb1017g_rvnownkneel).
-test('RVN-OWNERS-CHOICE MY OWN Disintegrate (the same spell, my own door) kneels my revenant - its record open, past the last stand at rank 3; a stat drained to zero (a round\'s, nobody\'s) kneels it too (mutants: my whole kill withheld; nobody\'s whole kills)', async () => {
+test('RVN-OWNERS-CHOICE MY OWN whole blow (my own door) kneels my revenant - its record open, past the last stand at rank 3; my Disintegrate and a stat drained to zero (a round\'s, nobody\'s) take nothing from it, a hard foe (mutants: my whole kill withheld; nobody\'s whole kills)', async () => {
   const ann = client(player('char-ann', 'Ann'), 'ann-0001');
   const r = revenantOf(ann.me, 1);
   const rev = await ann.pool.spawnFoe(2, [0, 0, 0], { feetGiven: true, level: 6, revenant: r });
   step(ann.pool);
-  assert.equal(disintegrate(ann, rev).disintegrated, 1);
-  assert.equal(rev.dead, false, 'my Disintegrate no longer deletes it');
+  const full = rev.entity.health;
+  assert.equal(disintegrate(ann, rev).disintegrated, 1, 'the spell landed');
+  assert.equal(rev.entity.health, full, 'a champion takes no instant death');
+  assert.equal(rev.yielded, undefined, 'nor kneels to one');
+  razor(ann, rev);
+  assert.equal(rev.dead, false, 'my whole blow never deletes it');
   assert.ok(rev.yielded, 'it kneels - the kill-or-spare mine');
   assert.equal(N.revenantById(r.id).defeated, false, 'its record open');
   const r3 = revenantOf(ann.me, 3);
   const three = await ann.pool.spawnFoe(2, [4, 0, 0], { feetGiven: true, level: 6, revenant: r3 });
   step(ann.pool);
-  disintegrate(ann, three);
-  assert.equal(three.roaring, undefined, 'no last stand against it (Revenants.md section 20)');
+  razor(ann, three);
+  assert.equal(three.roaring, undefined, 'no last stand against it');
   assert.ok(three.yielded, 'rank 3: to its knees all the same');
   assert.equal(N.revenantById(r3.id).defeated, false);
   // a stat drained to zero: the engine's own kill (statMods.js), through the pool's own foe sinks - a round names nobody
@@ -186,19 +192,21 @@ test('RVN-OWNERS-CHOICE MY OWN Disintegrate (the same spell, my own door) kneels
   const g = await ann.pool.spawnFoe(2, [2, 0, 0], { feetGiven: true, level: 6, revenant: r2 });
   step(ann.pool);
   g.entity.stats.strength = 0;
+  const drained = g.entity.health;
   const nobodys = { hurt: (n, o) => ann.pool.damageFoe(g, n, null, null, { fromPlayer: false, kind: 'spell', whole: !!o?.whole, round: !!o?.round, element: o?.element ?? null }) };   // exteriorFoes.js foeSinks' hurt
   assert.equal(killIfAnyLiveStatZero(g.entity, nobodys, 10), true, 'the drain\'s kill');
+  assert.equal(g.entity.health, drained, 'a champion takes no instant death');
   assert.equal(g.dead, false);
-  assert.ok(g.yielded, 'it kneels - the choice still mine');
+  assert.equal(g.yielded, undefined);
   assert.equal(N.revenantById(r2.id).defeated, false);
   assert.match(read('src/scenes/exteriorFoes.js'), /hurt: \(n, o\) => damageFoe\(f, n, null, null, \{ fromPlayer: false, kind: 'spell', whole: !!o\?\.whole, round: !!o\?\.round, element: o\?\.element \?\? null \}\),/, 'the pool\'s own foe sink, as mounted');
   assert.match(read('src/scenes/world.js'), /hurt: \(n, o\) => \{ const fp = o\?\.fromPlayer \?\? fromPlayer; if \(n > 0\) \(g\._encounter \? exteriorFoes\.damageFoe\(g, n, player\.pos, null, \{ fromPlayer: fp, kind: 'spell', whole: !!o\?\.whole, round: !!o\?\.round, element: o\?\.element \?\? null \}\)/, 'the streaming world\'s spell sink, as cast through');
 });
 
-test('RVN-OWNERS-CHOICE RANK 3: a party member\'s Disintegrate brings its LAST STAND, as any killing blow does; the next, its will unbroken, it TEARS AWAY - never closed by his hand (mutants: the stand passed over for a peer\'s whole blow)', async () => {
+test('RVN-OWNERS-CHOICE RANK 3: a party member\'s whole blow brings its LAST STAND, as any killing blow does; the next, its will unbroken, it TEARS AWAY - never closed by his hand (mutants: the stand passed over for a peer\'s whole blow)', async () => {
   const two = await twoClients(3);
   const { ann, r, rev } = two;
-  bobDisintegrates(two);
+  bobStrikesWhole(two);
   assert.equal(rev.dead, false);
   assert.ok(rev.roaring, 'its last stand');
   assert.equal(rev.entity.health, Math.round(rev.entity.maxHealth * 0.3));
@@ -208,7 +216,7 @@ test('RVN-OWNERS-CHOICE RANK 3: a party member\'s Disintegrate brings its LAST S
   assert.equal(rev.roaring, null, 'the roar spent');
   two.bob.pool.applyFoes('ann-0001', ann.pool.foesFrame(true));
   await settle();
-  bobDisintegrates(two);
+  bobStrikesWhole(two);
   assert.equal(rev.dead, false);
   assert.ok(rev.leaving, 'unbroken, it tears away');
   assert.equal(N.revenantById(r.id).defeated, false, 'its record open');

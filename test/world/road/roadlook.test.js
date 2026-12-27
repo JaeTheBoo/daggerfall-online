@@ -10,8 +10,8 @@
 //  - A CARVED LAKE IS NO ROAD'S (world/road/roadLand.js `still`, world/tamrielRoads.js lakeRaster): water, never a ford.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 import { glslFunctions } from '../../glsl.mjs';
 
 import { ROAD_RECORDS, ROAD_PAVING, ROAD_EDGE, ROAD_EDGE_REACH, ROAD_EDGE_WET, roadEdgeAt, roadEdgeHash, roadEdgeNoise, roadEdgeWander, mirroredLocal, isRoadByte, takesRoadEdge, nearWeight } from '../../../src/world/road/roadEdge.js';
@@ -467,25 +467,26 @@ test('ROAD-LOOK the map marks each bridge the kernel stands: in to the Bay\'s sc
   } finally { setArenaRoads(null); setWatersInk(null); }
 });
 
-// ── WITH ARENA2: the freeware's own Cyrodiil ────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('ROAD-LOOK on the freeware\'s Cyrodiil: a road across each carved river where it is widest is a bridge at its width and level, a road across a stream under Basic Roads\' width a ford; every carved lake has pixels the routes take as water, its shore within the margin too (mutants: the law\'s width or level unread; the margin unread)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+// ── WITH ARENA2: the lore land's Cyrodiil ───────────────────────
+test('ROAD-LOOK on the lore land\'s Cyrodiil: a road across each carved river where it is widest is a bridge at its width and level, a road across a stream under Basic Roads\' width a ford; every carved lake has pixels the routes take as water, its shore within the margin too (mutants: the law\'s width or level unread; the margin unread)', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
-  const { tamrielWaters, riverPixel, lakeRaster } = await import('../../../src/world/tamriel/tamrielWaters.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const { tamrielWaters, riverPixel, lakeRaster, waterAt } = await import('../../../src/world/tamriel/tamrielWaters.js');
+  await installLoreWorld();
   try {
     const law = tamrielWaters();
     let bridged = 0, forded = 0;
     for (const r of law.rivers) {
-      // the pixel at its widest and at its narrowest point, a road square across its flow there
-      for (const i of [r.width.indexOf(Math.max(...r.width)), r.width.indexOf(Math.min(...r.width))]) {
+      // the pixel at its widest and at its narrowest point off the trace's water, a road square across its flow there: a
+      // river into a lake or the sea ends on that water, where no road runs
+      let wide = -1, narrow = -1;
+      for (let i = 0; i < r.n; i++) {
+        const w = waterAt(Math.floor(r.pts[2 * i]) + 0.5, Math.floor(r.pts[2 * i + 1]) + 0.5);
+        if (w && w.kind !== 'river') continue;
+        if (wide < 0 || r.width[i] > r.width[wide]) wide = i;
+        if (narrow < 0 || r.width[i] < r.width[narrow]) narrow = i;
+      }
+      for (const i of [wide, narrow]) {
         const x = Math.floor(r.pts[2 * i]), y = Math.floor(r.pts[2 * i + 1]), p = riverPixel(x, y);
         if (!p) continue;
         const across = (p.dir & (DIR.N | DIR.S)) ? DIR.E | DIR.W : (p.dir & (DIR.E | DIR.W)) ? DIR.N | DIR.S : (p.dir & (DIR.NE | DIR.SW)) ? DIR.NW | DIR.SE : DIR.NE | DIR.SW;

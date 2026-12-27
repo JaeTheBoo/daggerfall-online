@@ -12,6 +12,7 @@ import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
+import { HARM_CAUSE_CODE_MAX } from '../systems/harmCause.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -129,12 +130,12 @@ const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Nu
 const clamp = (/** @type {number} */ value, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(hi, Math.max(lo, value));
 
 /**
- * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, fix: number, jumps: number[]|null, phase: number|null, sheathed: boolean }} InputBatch
+ * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, fix: number, jumps: number[]|null, phase: number|null, sheathed: boolean, crouched: boolean|null }} InputBatch
  * `free`: the client moved in a way the server does not model yet (climbing, flying, riding, a speed mod).
- * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch.
- * `turn`: on an anchoring batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check.
- * `fix`: the last correction the client obeyed (a `fix` frame's `n`), 0 before any. `jumps`: the frames its body
- * jumped on, null from a client that does not say. `phase`: on a free or anchored batch, its motor's step clock.
+ * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch. `turn`: on an anchoring
+ * batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check. `fix`: the last fix
+ * the client obeyed (a `fix` frame's `n`), 0 before any. `jumps`: the frames its body jumped on, and `crouched` (`c`)
+ * whether it ended crouched, each null from a client that does not say. `phase`: a free or anchored batch's step clock.
  */
 
 const count = (/** @type {unknown} */ value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
@@ -156,8 +157,10 @@ export function readInputBatch(/** @type {any} */ frame) {
   if (frame.j != null && !(Array.isArray(frame.j) && frame.j.length <= frames.length && frame.j.every((i) => count(i) && i < frames.length))) return null;
   if (frame.a != null && !(finite(frame.a) && frame.a >= 0 && frame.a < 1)) return null;
   if (frame.h != null && frame.h !== 0 && frame.h !== 1) return null;   // `sheathed`: h 1, the weapon was sheathed
+  if (frame.c != null && frame.c !== 0 && frame.c !== 1) return null;   // `crouched`: c 1, the body ended the batch crouched
   const jumps = frame.j ? frame.j.slice() : null;
-  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, fix: frame.n ?? 0, jumps, phase: frame.a ?? null, sheathed: frame.h === 1 };
+  const crouched = frame.c == null ? null : frame.c === 1;
+  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, fix: frame.n ?? 0, jumps, phase: frame.a ?? null, sheathed: frame.h === 1, crouched };
 }
 
 /**
@@ -387,6 +390,8 @@ export const GS_REV_WOUNDS_MASK = 0x1ff;
 export const GS_REV_LESSONS_MASK = 0xffff;
 export const GS_REV_KEPT_MAX = 3;
 export const GS_REV_WEAK_MAX = 13;
+/** Whether `id` can name a revenant's record on the wire: some text, no longer than the most, with no control characters. */
+export const revenantIdOk = (/** @type {unknown} */ id) => typeof id === 'string' && id.length > 0 && id.length <= GS_REV_ID_MAX && !/[\u0000-\u001f\u007f]/.test(id);
 /** How many bits of `v` are set. */
 const bitsSet = (/** @type {number} */ v) => v.toString(2).split('1').length - 1;
 /** Whether `v` is a mask inside `most` with 1 to `kept` bits set. */
@@ -402,7 +407,7 @@ export function readGsRevenant(/** @type {any} */ frame) {
   const rv = frame?.rv;
   if (rv == null) return undefined;
   if (typeof rv !== 'object' || Array.isArray(rv) || frame.rl != null || frame.sb != null) return null;
-  if (typeof rv.id !== 'string' || !rv.id.length || rv.id.length > GS_REV_ID_MAX || /[\u0000-\u001f\u007f]/.test(rv.id)) return null;
+  if (!revenantIdOk(rv.id)) return null;
   if (!count(rv.rk) || rv.rk < 1 || rv.rk > GS_REV_RANK_MAX) return null;
   if (rv.wr != null && !(count(rv.wr) && rv.wr >= 1 && rv.wr <= GS_REV_WRATH_MAX)) return null;
   if (rv.wd != null && !maskOf(rv.wd, GS_REV_WOUNDS_MASK, GS_REV_KEPT_MAX)) return null;
@@ -649,14 +654,16 @@ export function readGsAlly(/** @type {any} */ frame) {
 
 /**
  * An `ally` frame as the server reads it: a swing (readGsAlly), or with `sh` 1 the companion's shaft that met the
- * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. Still no damage.
- * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number }|null}
+ * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. `rv` is the id of a
+ * sworn revenant's record, which the server reads its strength from; a crew hand has none. Still no damage.
+ * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number, rv?: string }|null}
  */
 export function readGsAllyBlow(/** @type {any} */ frame) {
   const blow = readGsAlly(frame);
   if (!blow || (frame.sh != null && frame.sh !== 1) || (frame.sh != null && frame.sp != null)) return null;
   if (frame.sp != null && !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
-  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}) };
+  if (frame.rv != null && !revenantIdOk(frame.rv)) return null;
+  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}), ...(frame.rv != null ? { rv: frame.rv } : {}) };
 }
 
 /** The most held foes one held foe's spell names (`fcast` `on`): an area's sphere, crowded. */
@@ -698,6 +705,8 @@ export const GS_CARRIED_EFFECTS_MAX = 3;
 const CARRIED_NUMBER_MAX = 0xffff;
 /** The most a `gain` frame gives back: past any Transfer's caster half. */
 export const GS_GAIN_MAX = 1_000_000;
+/** The highest round of Titan's Mending a `gain` frame may name: past the power's own rounds, so a record may grow them. */
+export const GS_MENDING_ROUND_MAX = 8;
 /** What a foe's spell leaves on a seat that its page is told of: the code a frame carries, by the effect's kind. */
 export const GS_LINGER = Object.freeze({ paralyze: 1, silenced: 2, continuousDamageFatigue: 3 });
 /** The bits of a landed spell's word (`sv.o`), for the line the page says. `held`: the seat is paralysed. */
@@ -860,16 +869,17 @@ export const GS_RIDERS = Object.freeze(['battlemage', 'trickster', 'shadowcaster
 /**
  * A `gain` frame as the client takes it: what this player's spell gave back, or a vampiric blade's blow healed, `h`
  * health, `f` fatigue and `m` magicka, and `r` the path whose rider lands its bundle on this player, `rn` its
- * magnitude. Null for anything malformed.
- * @returns {{ h: number, f: number, m: number, r: string|null, rn: number }|null}
+ * magnitude. `mr` names the round of Titan's Mending whose heal `h` is (0 for none). Null for anything malformed.
+ * @returns {{ h: number, f: number, m: number, r: string|null, rn: number, mr: number }|null}
  */
 export function readGsGain(/** @type {any} */ frame) {
   const amount = (/** @type {unknown} */ value) => value == null || (count(value) && /** @type {number} */ (value) <= GS_GAIN_MAX);
   if (!frame || !amount(frame.h) || !amount(frame.f) || !amount(frame.m) || !amount(frame.rn)) return null;
   if (frame.r != null && !GS_RIDERS.includes(frame.r)) return null;
   if (frame.rn != null && frame.r == null) return null;
+  if (frame.mr != null && !(count(frame.mr) && frame.mr >= 1 && frame.mr <= GS_MENDING_ROUND_MAX && frame.h > 0)) return null;
   if (frame.h == null && frame.f == null && frame.m == null && frame.r == null) return null;
-  return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0 };
+  return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0, mr: frame.mr ?? 0 };
 }
 
 /**
@@ -1038,13 +1048,21 @@ function bonusRowOf(/** @type {any} */ row) {
   return pieces && pieces.length === row[2].length ? { k: row[0], g: row[1], pieces, h: row[3] ?? null } : null;
 }
 
+/** The word a `harm` frame carries for the player's Dodging (`dw`, read as GsHarm's `dodging`), by the word's name
+ *  (combat/dodgeRoll.js dodgingWord): 1 a blow it dodged, 2 one that only grazed. */
+export const GS_HARM_DODGING = Object.freeze({ dodge: 1, graze: 2 });
+/** The most a `harm` frame's `ar` says: what the player's armour stopped for each 100 points that landed. */
+export const GS_HARM_ARMOUR_MAX = 100_000;
+/** Each `dw` code's word. */
+const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
+
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] } }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
- * miss), `far` (it did not reach), `mh` (each monster hit that set off its rider), `pt` (its blade's poison, or null)
- * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's. A
- * spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and `bh`
- * (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
+ * miss) and `armourTimes` its size before armour, `far` (it did not reach), `mh` (each monster hit that set off its
+ * rider), `pt` (its blade's poison) and `bp` (the body part, or -1). A shaft has `arrow`, and `ra` when it is the
+ * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and
+ * `bh` (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
 export function readGsHarm(/** @type {any} */ frame) {
@@ -1066,7 +1084,11 @@ export function readGsHarm(/** @type {any} */ frame) {
   const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };
   const said = harmSaid(frame);
   if (!said) return null;
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said };
+  if (frame.dw != null && !DODGING_BY_CODE.has(frame.dw)) return null;
+  const dodging = frame.dw != null ? { dodging: DODGING_BY_CODE.get(frame.dw) } : {};
+  if (frame.ar != null && !(count(frame.ar) && frame.ar >= 1 && frame.ar <= GS_HARM_ARMOUR_MAX)) return null;
+  const armour = frame.ar != null ? { armourTimes: 1 + frame.ar / 100 } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour };
 }
 
 /** A list of what lingers as a frame carries it: `[code, rounds]`, each code once. */
@@ -1138,11 +1160,12 @@ function pageHarm(/** @type {any} */ harm) {
   if (harm.sp != null && !(count(harm.sp) && harm.sp < GS_SPELL_INDEX_MAX)) return false;
   if (harm.el != null && !(count(harm.el) && harm.el < PAGE_HARM_ELEMENTS)) return false;
   if (harm.i != null && !(count(harm.i) && harm.i < VIT_WORD_MAX)) return false;
+  if (harm.c != null && !(count(harm.c) && harm.c >= 1 && harm.c <= HARM_CAUSE_CODE_MAX)) return false;
   return harm.xs == null || (harm.xs === 1 && harm.i != null);
 }
 
 /** The fields a page harm may carry, copied in this order. */
-const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs']);
+const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs', 'c']);
 
 /** The page's harms a report names, each field copied: a malformed one is left out, never the report. */
 function pageHarms(/** @type {unknown} */ said) {

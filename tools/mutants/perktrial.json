@@ -48,8 +48,8 @@
   {
     "name": "PERKTRIAL-the-trial-unsaid",
     "file": "server-account/src/professions.js",
-    "old": "...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "...(lock ? { lock } : {}) };",
+    "old": "...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
+    "new": "...(lock ? { lock } : {}), ...placed };",
     "tests": [
       "test/net/perktrial.test.js",
       "test/net/prof1_service.test.js"
@@ -58,8 +58,8 @@
   {
     "name": "PERKTRIAL-the-lock-unsaid",
     "file": "server-account/src/professions.js",
-    "old": "...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "...(Object.keys(trial).length ? { trial } : {}) };",
+    "old": "...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
+    "new": "...(Object.keys(trial).length ? { trial } : {}), ...placed };",
     "tests": [
       "test/net/perktrial.test.js",
       "test/net/prof1_service.test.js"

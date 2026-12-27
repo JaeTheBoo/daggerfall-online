@@ -150,7 +150,7 @@
   {
     "name": "ASCEND-LIVE-live-is-permanent",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "export const liveAttribute = (entity, key, permanent) =>\n  liveStat({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);",
+    "old": "export const liveAttribute = (entity, key, permanent) =>\n  liveStatTotal({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);",
     "new": "export const liveAttribute = (entity, key, permanent) => permanent;",
     "tests": [
       "test/systems/disc28e_ascendlive.test.js"
@@ -303,8 +303,8 @@
   {
     "name": "ASCEND-LIVE-folds-dropped",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "  liveStat({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);",
-    "new": "  liveStat({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects }, key);",
+    "old": "  liveStatTotal({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);",
+    "new": "  liveStatTotal({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects }, key);",
     "tests": [
       "test/systems/disc28e_ascendlive.test.js"
     ]

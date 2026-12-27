@@ -18,6 +18,26 @@ import { pvpPortalLockText, pvpLockSecs } from '../ui/pvpHud.js';   // PVP-HUD
 
 /** PORTAL-BOOK: how far under a kept door's landing its ground is looked for, in metres. */
 const DOOR_PROBE = 4;
+/** Straight down, the way a landing's ground is looked for. */
+const DOWN = Object.freeze([0, -1, 0]);
+
+/**
+ * The height of the ground at a kept door's landing, or null where none is found. It is looked for under the height the
+ * spot was kept at, then over the land's own floor there: a town past the Bay can stand higher or lower than it stood
+ * when the spot was kept, and a probe that starts under the ground finds nothing.
+ * @param {{ surfaceHit: (origin: number[], dir: readonly number[], maxDist: number) => ({ dist: number } | null), heightAt?: (x: number, z: number) => number }} collider
+ * @param {number[]} at the landing, in the scene's frame
+ * @returns {number | null}
+ */
+export function doorGroundY(collider, at) {
+  const floor = collider.heightAt?.(at[0], at[2]) ?? NaN;
+  for (const top of [at[1] + 1, floor + 1]) {
+    if (!Number.isFinite(top)) continue;
+    const drop = collider.surfaceHit([at[0], top, at[2]], DOWN, DOOR_PROBE)?.dist;
+    if (Number.isFinite(drop)) return top - /** @type {number} */ (drop);
+  }
+  return null;
+}
 
 /** @param {any} host */
 export function createPortalStoneHost(host) {
@@ -123,13 +143,13 @@ export function createPortalStoneHost(host) {
       finally { hccRuntimeOn()?.handlePostFastTravel(); }
     }).catch((e) => { console.warn('[portal] the arrival failed:', e?.message ?? e); hudFade.clearFade(); });
   }
-  /** PORTAL-BOOK: THE LANDING AT A KEPT DOOR - on the ground found under it (DOOR_PROBE), facing as kept. No ground
+  /** PORTAL-BOOK: THE LANDING AT A KEPT DOOR - on the ground found there (doorGroundY), facing as kept. No ground
    *  found (the town not built there, a crafted word) leaves the traveller at the town's marker teleportTo landed on. */
   function landAtDoor(dest) {
     const at = host.campToScene(dest.at);
-    const d = collider.surfaceHit([at[0], at[1] + 1, at[2]], [0, -1, 0], DOOR_PROBE)?.dist;
-    if (!Number.isFinite(d)) return;
-    host.modes?.setPlayerLocalPosition?.([at[0], at[1] + 1 - d, at[2]]);
+    const groundY = doorGroundY(collider, at);
+    if (groundY === null) return;
+    host.modes?.setPlayerLocalPosition?.([at[0], groundY, at[2]]);
     if (Number.isFinite(dest.yaw)) cam.yaw = dest.yaw;
     surfacePlayer();
   }

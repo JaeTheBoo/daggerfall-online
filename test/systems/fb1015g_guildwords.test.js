@@ -497,7 +497,7 @@ test('AUDIT GUILD-WORDS II F-1, F-2: the classic window\'s refusal wraps on the 
   const laid = layoutMessageBox(font, fitBoxRows(font, latchBoxRows({ rows: [SEAT] })));
   assert.ok(laid.w <= 320 && laid.x >= 0, `fitted, ${laid.w} wide at ${laid.x}`);
   assert.ok(src('src/ui/guildServiceWindow.js').includes('this._box = layoutMessageBox(font, fitBoxRows(font, latchBoxRows(top, this.hooks.rows)), buttons);'));
-  assert.ok(src('src/ui/enhanced/enhancedPort.js').includes("const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}`);"));
+  assert.ok(src('src/ui/enhanced/enhancedPort.js').includes("const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}${b.cls ? ` ${b.cls}` : ''}`);"));
   const css = src('src/ui/enhanced/enhancedPortStyle.js');
   assert.match(css, /\.port-text\.scroll \{ flex: none; max-height: min\(34dvh, 240px\); overflow-y: auto; display: flex; flex-direction: column; gap: 6px;/);
   assert.match(css, /@media \(max-height: 480px\) \{ \.port-text\.scroll \{ max-height: 20dvh; \} \}/, 'a phone on its side: a shorter well');

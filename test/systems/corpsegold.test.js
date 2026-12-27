@@ -85,7 +85,7 @@ function restoreHarness(foes) {
     withoutCarried, carriedPieces: () => ({ keys: new Set(), stowed: new Set(), keyOf: () => null }),   // PIN MOVED (AUDIT AUTO-HOLD): the player carries nothing here
     validSharedFoe, respawnDue, validActionRecord, validLootList, peerHanded, keepRebuiltSpawn, renownFoeCarry, renownFoeRevived, registerFoeDoor, ENEMY_BASICS,
     _wallNow: () => null,   // no shared clock: nothing is due back (WORLD8's hour is not this seam)
-    liveStat: () => 50,
+    lootLuck: () => 50, liveStat: () => 50,
     rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => {}, capFoeLoot: () => [],   // the body's kit, food, sigils and cap (AUDIT 625 L5): rolled on the copy, not this seam
     dropFoeCard: () => null,   // PIN MOVED (AUDIT CARDS-6 A3): and its card, the copy's own draw - not this seam either
     spawnCorpseNow: async () => {},   // the flat's mint; the corpse FLAG is spawnCorpse's own, raised before it

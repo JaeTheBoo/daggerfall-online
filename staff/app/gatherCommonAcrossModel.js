@@ -2,11 +2,13 @@
 // The Every climate panel's view models: one common entry across every climate's table of its kind. Each change answers
 // a new edit and how many climates it changed, or a fault, and never changes the edit it was handed. A table keeps one
 // entry at least, so taking an entry out everywhere keeps it where it is the only one.
-import { BASE_HERB_TIERS, COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
-import { RESOURCE_KINDS, climateWords, entryKey, draftWeight, draftCommon, weightOfText, weightText, sharesByKey, shareWords, newCommonEntry } from './gatherTablesModel.js';
+import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from '../../src/net/commonDraws.js';
+import { RESOURCE_KINDS, climateWords, entryKey, draftWeight, draftCommon, weightOfText, weightText, sharesByKey, shareWords, newCommonEntry, rarityWords } from './gatherTablesModel.js';
 
 /** What the panel says of a weight field that holds no weight. */
 const WEIGHT_FAULT = `The weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`;
+/** What the panel says of a herb's rarity out of bounds. */
+const RARITY_FAULT = `A herb's rarity is ${rarityWords(1)} to ${rarityWords(HERB_RARITY_MOST)}.`;
 
 /** A count of climates in words: `1 climate`, `12 climates`. @param {number} count */
 export const climateCountWords = (count) => `${count} climate${count === 1 ? '' : 's'}`;
@@ -25,7 +27,7 @@ function holdingsOf(draft, kind, key) {
 
 /**
  * What an edit holds of one common entry across its kind's tables: how many climates hold it of how many have a table
- * of its kind, its weights there and, for a herb, its tiers, each with how many climates hold it so, in climate order.
+ * of its kind, its weights there and, for a herb, its rarities, each with how many climates hold it so, in climate order.
  * @param {any} draft @param {string} kind @param {string} key the entry's key (entryKey)
  */
 export function commonAcross(draft, kind, key) {
@@ -48,19 +50,19 @@ export function commonAcross(draft, kind, key) {
 export function commonAcrossWords(across) {
   if (!across.climates) return `No climate holds it, of ${climateCountWords(across.tables)} with a table of its kind.`;
   const weights = across.weights.map(({ value, count }) => `x${value} in ${count}`).join(', ');
-  const tiers = across.tiers.length ? ` Tier ${across.tiers.map(({ value, count }) => `${value} in ${count}`).join(', tier ')}.` : '';
+  const tiers = across.tiers.length ? ` ${across.tiers.map(({ value, count }) => `${rarityWords(value)} in ${count}`).join(', ')}.` : '';
   return `In ${across.climates} of ${climateCountWords(across.tables)}, at weight ${weights}.${tiers}`;
 }
 
 /**
  * Each climate whose table of `kind` holds `key`, in climate order, as the edit holds it now: its name, and its
- * weight, a herb's tier and its share there in words for its hint. @param {any} draft @param {string} kind @param {string} key
+ * weight, a herb's rarity and its share there in words for its hint. @param {any} draft @param {string} kind @param {string} key
  */
 export function commonHolders(draft, kind, key) {
   const weighed = draftCommon(draft)[kind];
   return holdingsOf(draft, kind, key).map(({ climate, entry }) => {
     const share = sharesByKey(kind, weighed[climate] ?? []).get(key);
-    const tier = kind === 'herb' ? `Tier ${entry.tier}, weight` : 'Weight';
+    const tier = kind === 'herb' ? `${rarityWords(entry.tier)}, weight` : 'Weight';
     const shareSaid = share === undefined ? 'No share: its weight is no number yet.' : `${shareWords(share)} of ${kindWords(kind)} there.`;
     return { climate, name: climateWords(climate), hint: `${tier} x${entry.weight.trim()}. ${shareSaid}` };
   });
@@ -105,21 +107,21 @@ export function commonAcrossScale(draft, kind, key, factorField) {
   });
 }
 
-/** Every climate whose herb table holds `key` grows it at `tier`, one of the base tiers. @param {any} draft @param {string} key @param {number} tier */
+/** Every climate whose herb table holds `key` grows it at the rarity `tier`. @param {any} draft @param {string} key @param {number} tier */
 export function commonAcrossTier(draft, key, tier) {
-  if (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS) return { fault: `A common herb grows at tier 1 to ${BASE_HERB_TIERS}.` };
+  if (!Number.isInteger(tier) || tier < 1 || tier > HERB_RARITY_MOST) return { fault: RARITY_FAULT };
   return changedAcross(draft, 'herb', key, (entry) => ({ ...entry, tier }));
 }
 
 /**
- * Every climate whose table of `choice`'s kind does not hold it holds it at the weight `weightField`; a herb at `tier`,
- * a material at its own. @param {any} draft
+ * Every climate whose table of `choice`'s kind does not hold it holds it at the weight `weightField`; a herb at the
+ * rarity `tier`, a material at its own tier. @param {any} draft
  * @param {{ key: string, kind: string, material?: string, herb?: number, tier: number }} choice
  * @param {string} weightField @param {number} tier a herb's
  */
 export function commonAcrossAdd(draft, choice, weightField, tier) {
   if (weightOfText(weightField) === null) return { fault: WEIGHT_FAULT };
-  if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS)) return { fault: `A common herb grows at tier 1 to ${BASE_HERB_TIERS}.` };
+  if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > HERB_RARITY_MOST)) return { fault: RARITY_FAULT };
   let count = 0;
   const tables = draft.common[choice.kind].map((/** @type {any} */ table) => {
     if (table.entries.some((/** @type {any} */ entry) => entryKey(entry) === choice.key)) return table;

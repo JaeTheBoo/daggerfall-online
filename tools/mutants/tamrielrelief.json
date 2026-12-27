@@ -1,15 +1,8 @@
 [
   {
-    "name": "TAMRIEL-RELIEF-the-runs-misread",
-    "file": "src/world/tamriel/tamrielRelief.js",
-    "old": "k += bin.charCodeAt(i + 1); i += 3;",
-    "new": "k += bin.charCodeAt(i + 1) - 1; i += 3;",
-    "tests": ["test/world/tamrielrelief.test.js"]
-  },
-  {
     "name": "TAMRIEL-RELIEF-stands-on-any-trace",
     "file": "src/world/tamriel/tamrielRelief.js",
-    "old": "  return !!t?.relief && t.relief.length === t.w * RELIEF_SCALE * t.h * RELIEF_SCALE;",
+    "old": "  return !!t?.relief && t.relief.length === t.w * s * t.h * s;",
     "new": "  return !!t;",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
@@ -23,7 +16,7 @@
   {
     "name": "TAMRIEL-RELIEF-the-coast-not-eased",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "    const ease = Math.min(1, Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / RELIEF_COAST_REACH);",
+    "old": "    const ease = Math.min(1, Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / reliefCoastReach());",
     "new": "    const ease = 1;",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
@@ -51,8 +44,8 @@
   {
     "name": "TAMRIEL-RELIEF-the-summit-sought-near",
     "file": "src/world/tamriel/tamrielRelief.js",
-    "old": "(px - qx) * (px - qx) + (py - qy) * (py - qy) <= NAMED_SEEK * NAMED_SEEK)",
-    "new": "(px - qx) * (px - qx) + (py - qy) * (py - qy) <= (NAMED_SEEK / 4) * (NAMED_SEEK / 4))",
+    "old": "(px - qx) * (px - qx) + (py - qy) * (py - qy) <= seek * seek)",
+    "new": "(px - qx) * (px - qx) + (py - qy) * (py - qy) <= (seek / 4) * (seek / 4))",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
   {
@@ -79,8 +72,8 @@
   {
     "name": "TAMRIEL-RELIEF-the-worker-not-told",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "relief: trace.relief ? trace.relief.slice() : null }",
-    "new": "relief: null }",
+    "old": "relief: trace.relief ? trace.relief.slice() : null, cellsPerUnit:",
+    "new": "relief: null, cellsPerUnit:",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
   {
@@ -91,20 +84,12 @@
     "tests": ["test/world/tamrielrelief.test.js"]
   },
   {
-    "name": "TAMRIEL-RELIEF-the-trace-made-bare",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  if (trace && relief) trace.relief = await loadRelief(trace)",
-    "new": "  if (false) trace.relief = await loadRelief(trace)",
-    "tests": ["test/world/tamrielrelief.test.js"]
-  },
-  {
     "name": "TESA-x-AUDIT-TESA-II-the-straits-closed",
     "file": "src/world/tamriel/tamrielGround.js",
     "old": "  return (nw && se && !ne && !sw) || (ne && sw && !nw && !se);",
     "new": "  return false;",
     "tests": [
-      "test/world/tamrielrelief.test.js",
-      "test/systems/starts/start2_provinces.test.js"
+      "test/world/tamrielrelief.test.js"
     ]
   },
   {
@@ -112,8 +97,6 @@
     "file": "src/world/tamriel/tamrielGround.js",
     "old": "  if (Math.abs(px - cx) > reach || Math.abs(py - cy) > reach) return false;",
     "new": "  if (Math.abs(px - cx) > reach * 4 || Math.abs(py - cy) > reach * 4) return false;",
-    "tests": [
-      "test/world/tamrielrelief.test.js"
-    ]
+    "tests": ["test/world/tamrielrelief.test.js"]
   }
 ]

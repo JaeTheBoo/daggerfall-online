@@ -32,6 +32,7 @@ import { storedRewardBook } from '../net/realm/rewardBook.js';
 import { heldPageField } from '../net/realm/saveOwners.js';
 import { seaFightsCopy } from '../net/realm/saveOwners.js';
 import { HELD_SETTERS } from './heldFieldSetters.js';
+import { imprintChargesRead } from './loot/lootImprint.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -212,6 +213,11 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     },
     seaFights: (entity, v) => {
       entity.seaFights = seaFightsCopy(v);
+    },
+    // the imprints held (loot/lootImprint.js), a fresh record. Null is a home whose record has no count yet: the page
+    // keeps the one its load counted from the codex, since an empty record sent back would be taken as the count
+    imprintCharges: (entity, v) => {
+      if (v != null) entity.imprintCharges = imprintChargesRead(v);
     },
   })
 );

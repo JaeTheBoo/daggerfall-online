@@ -187,7 +187,8 @@ export function pingPlace(mode, id, pixel) {
   if (mode === 'dungeon' && id) {
     space = 'dungeon';
     if (id.kind === 'dungeon') {
-      if (Number.isFinite(id.mapId)) k = `d:${id.mapId >>> 0}${id.size ? `.${id.size}` : ''}`;
+      if (Number.isFinite(id.mapId))
+        k = `d:${id.mapId >>> 0}${id.size ? `.${id.size}` : ''}${Number.isSafeInteger(id.day) ? `.d${id.day}` : ''}`;
     } else if (typeof id.kind === 'string')
       k = `d:${safeBit(id.kind, 12)}:${safeBit(id.day ?? id.s ?? id.b ?? id.o ?? '', 24)}`;
   } else if (

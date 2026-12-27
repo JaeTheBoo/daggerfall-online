@@ -10,6 +10,8 @@ import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
+import { caravanRoomOf } from '../privateInterior.js';
+import { SCROLL_READ_ID_RE, SCROLL_SIG_RE } from '../scrollVoucher.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
 import { lawCrimeOk, lawSeatOk, lawTrialOf, lawMapsOk } from './lawBook.js';
 
@@ -121,14 +123,19 @@ const homeWorked = (ok, frame = BANK_FRAME_MAX) => Object.freeze({ ...money([], 
 const uidOk = (v) => typeof v === 'string' && PIECE_UID_RE.test(v);
 /** A gem's id as the sockets name it (loot/gemGrades.js ALL_GEM_IDS), which the rule looks up. @param {unknown} v */
 const gemWord = (v) => typeof v === 'string' && /^[a-z]{1,12}(-[a-z]{1,12})?$/.test(v);
+/** A Mastery Scroll read's levels and points at most (systems/scrolls/masteryScroll.js MASTERY_LEVELS_MOST and
+ *  MASTERY_GIVE_BACK_MOST, pinned by test). */
+const MASTERY_LEVELS_MOST = 44;
+const MASTERY_GIVE_BACK_MOST = 220;
 /** The most lines a piece carries and the most sockets it has, past any the ladder rolls. */
 const CRAFT_LINES_MOST = 15;
 const CRAFT_SOCKETS_MOST = 7;
 /** A socket a press names, or none for the first that fits. @param {unknown} v */
 const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
 /** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
- *  its answer (net/realm/craftBook.js). @param {(a: any) => boolean} ok */
-const craft = (ok) => money([], (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
+ *  its answer (net/realm/craftBook.js), and `keys` the server fields its rule may change.
+ *  @param {(a: any) => boolean} ok @param {readonly string[]} [keys] */
+const craft = (ok, keys = []) => money(keys, (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
 /** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
 const enchantPiece = (a) =>
   a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k);
@@ -376,9 +383,17 @@ export const ACT_KINDS = Object.freeze({
       (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&
       seedOk(a.r),
   ),
-  // a station's fee (net/stationLaw.js): `w` the work it is paid for, `f` the station; a refund names the work and
-  // carries the service's signed refusal of it (`sig`). The home works both out itself, with no judge
-  stationFee: homeWorked((a) => WORK_ID_RE.test(a?.w) && stationOk(a.f)),
+  // a station's fee (net/stationLaw.js): `w` the work it is paid for, `f` the station, `own` 1 where the page reads the
+  // station as the character's own, and with it `cv`, the park key of another player's caravan the page stands in; a
+  // refund names the work and carries the service's signed refusal of it (`sig`). The home works both out itself
+  stationFee: homeWorked(
+    (a) =>
+      WORK_ID_RE.test(a?.w) &&
+      stationOk(a.f) &&
+      (a.own === undefined || a.own === 1) &&
+      (a.cv === undefined || (a.own === 1 && caravanRoomOf(a.cv) !== null)),
+    ACT_FRAME_MAX,
+  ),
   stationRefund: homeWorked(
     (a) => WORK_ID_RE.test(a?.w) && typeof a.sig === 'string' && STATION_SIG_RE.test(a.sig),
     ACT_FRAME_MAX,
@@ -509,13 +524,38 @@ export const ACT_KINDS = Object.freeze({
       whole(a.s, 0, 9) &&
       (a.w === 'i' || a.w === 'b'),
   ),
-  // the Codex's imprint: the Rare by its id, `x` the found Legendary whose power it takes
-  imprint: craft((a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x)),
+  // a Legendary destroyed for one imprint of its power, by its id; the imprint: the Rare by its id, `x` the Legendary
+  // record whose power it takes for one imprint held
+  imprintGain: craft((a) => uidOk(a?.u), ['imprintCharges']),
+  imprint: craft(
+    (a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x),
+    ['imprintCharges'],
+  ),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
   cardPackBuy: craft((a) => whole(a?.q, 0, 20)),
   // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
   portalBuy: craft((a) => whole(a?.n, 1, 999)),
   cardPackOpen: craft((a) => a?.w === 'i' || a?.w === 'w' || a?.w === 'b'),
+  // a Profession Scroll taken for read `w`, whose voucher the home signs, and given back on the service's refusal `sig`
+  profScroll: craft((a) => SCROLL_READ_ID_RE.test(a?.w)),
+  profScrollBack: craft((a) => SCROLL_READ_ID_RE.test(a?.w) && SCROLL_SIG_RE.test(a.sig)),
+  // a Mastery Scroll read on mastered skill `id`: `n` the levels the page's plan takes back and `s` the attribute points
+  // given back for them, which the rule checks against its own plan (systems/scrolls/masteryScroll.js)
+  masteryScroll: craft(
+    (a) => skillSlot(a?.id) && whole(a.n, 0, MASTERY_LEVELS_MOST) && spread(a.s, MASTERY_GIVE_BACK_MOST),
+    [
+      'masteredSkills',
+      'skills',
+      'skillUses',
+      'skillProgress',
+      'arcanePath',
+      'martialPath',
+      'level',
+      'stats',
+      'maxHealth',
+      'currentLevelUpSkillSum',
+    ],
+  ),
   // the court where the server holds the legal standing (systems/courtActs.js): the arrest, and the plea `p` (0 guilty,
   // 1 debate, 2 lie); the rest is the home's word
   arrest: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
@@ -544,10 +584,14 @@ export const CRAFT_KINDS = Object.freeze([
   'seaCask',
   'potionMix',
   'cook',
+  'imprintGain',
   'imprint',
   'cardPackBuy',
   'cardPackOpen',
   'portalBuy',
+  'profScroll',
+  'profScrollBack',
+  'masteryScroll',
 ]);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
@@ -619,6 +663,7 @@ export const SEAT_OF = Object.freeze({
   curseLift: 'building',
   // the Item Maker stands in the Mages Guild, and a home's or a caravan's enchanting station opens it too
   enchant: 'station',
+  imprintGain: 'building',
   imprint: 'building',
   // an account's acts are a bank's: its rule reads the building and its region (bankActs.js)
   deposit: 'building',

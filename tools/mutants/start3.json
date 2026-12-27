@@ -11,7 +11,7 @@
   {
     "name": "START3-fixed-site-unstamped",
     "file": "src/systems/quest/place.js",
-    "old": "      ...pastBaySite(location),   // START3: a province's start, past the Bay\n",
+    "old": "      ...pastBaySite(location),   // a fixed site past the Bay\n",
     "new": "",
     "tests": [
       "test/systems/starts/start3_pastbay_marks.test.js"

@@ -156,7 +156,7 @@
   {
     "name": "MARKET-ANY-law-a-herb-unwalled",
     "file": "src/net/marketLaw.js",
-    "old": "    const keys = [\n      ...MINED_KEYS,\n      ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, ts]) => ts.map((t) => `${g}:${t}`)),\n    ];",
+    "old": "    const keys = [...MINED_KEYS, ...HERB_STORE_KEYS];",
     "new": "    const keys = [...MINED_KEYS];",
     "tests": [
       "test/systems/fb1001_market_goods.test.js"

@@ -162,8 +162,8 @@
   {
     "name": "LS-plaque-mark-gone",
     "file": "src/ui/worldPlaque.js",
-    "old": "    const frame = markBodyStack(resolveHover(hit, { name, contents }));",
-    "new": "    const frame = resolveHover(hit, { name, contents });",
+    "old": "    const frame = withLootAllRow(markBodyStack(resolveHover(hit, { name, contents })));",
+    "new": "    const frame = withLootAllRow(resolveHover(hit, { name, contents }));",
     "tests": [
       "test/ui/lootstack.test.js"
     ],

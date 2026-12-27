@@ -11,7 +11,7 @@
 // DFRandom stream is seeded from it and put back, so a family is a function of its seed and nothing else draws
 // differently for its being there.
 import { CLASS_CAREERS } from '../chargen.js';
-import { RACES, FACES_PER_RACE } from '../races.js';
+import { RACES, DFU_RACE_KEYS, FACES_PER_RACE } from '../races.js';
 import { STAT_KEYS_ORDER } from '../statMods.js';
 import { SKILL_COUNT } from '../skills.js';
 import { firstName, surname as bankSurname, getNameBank, GENDERS } from '../../characters/nameHelper.js';
@@ -63,6 +63,8 @@ export const CAREER_INHERIT_CHANCE = 0.5;
 export { BLOOD_MAX, HEARTH_MAX, ESTATE_SHARE, ESTATE_MAX };
 
 const RACE_KEYS = Object.freeze(Object.keys(RACES));
+// A stranger's race is drawn from Daggerfall's own eight, so the families already drawn stay as they were; an Orc comes
+// into a family by birth or by marriage.
 
 // ---- the rolls --------------------------------------------------------------------------------------------------
 
@@ -414,7 +416,7 @@ export function inheritCareer(parent, rng = Math.random) {
 export function inheritRace(parent, other, rng = Math.random) {
   if (parent && rng() < RACE_INHERIT_CHANCE) return parent.race;
   if (other && RACE_KEYS.includes(other.race)) return other.race;
-  return pick(rng, RACE_KEYS);
+  return pick(rng, DFU_RACE_KEYS);
 }
 
 /** THE BLOOD: what each stat gains from the better parent (legacyLaw.js bloodGift). */
@@ -526,7 +528,7 @@ function addFounderSibling(family, of, { rng, at, settings }) {
   const s = blankPerson(family.nextId++);
   s.gen = of.gen;
   s.gender = rng() < 0.5 ? 'male' : 'female';
-  s.race = rng() < RACE_INHERIT_CHANCE ? of.race : pick(rng, RACE_KEYS);
+  s.race = rng() < RACE_INHERIT_CHANCE ? of.race : pick(rng, DFU_RACE_KEYS);
   s.raceId = RACES[s.race];
   s.startAge = startAgeOf(s.race);
   s.face = Math.floor(rng() * FACES_PER_RACE);

@@ -1,0 +1,159 @@
+[
+  {
+    "name": "HERB-LANDS-rarity-weights-flat",
+    "file": "src/net/commonDraws.js",
+    "old": "export const HERB_RARITY_WEIGHTS = Object.freeze([40, 20, 8, 3, 1]);",
+    "new": "export const HERB_RARITY_WEIGHTS = Object.freeze([40, 20, 8, 3, 3]);",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A Very rare herb weighs 3 and a Fabled one 1."
+  },
+  {
+    "name": "HERB-LANDS-a-herb-s-own-weight-unread",
+    "file": "src/net/commonDraws.js",
+    "old": "(HERB_RARITY_WEIGHTS[entry.tier - 1] ?? 0) * entry.weight;",
+    "new": "(HERB_RARITY_WEIGHTS[entry.tier - 1] ?? 0) * 1;",
+    "tests": [
+      "test/net/commondraws.test.js",
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A herb's own weight scales its rarity's."
+  },
+  {
+    "name": "HERB-LANDS-the-stand-in-lost",
+    "file": "src/net/commonDraws.js",
+    "old": "  return [...everywhere.filter((entry) => !listed.has(entry.herb)), ...own];",
+    "new": "  return [...everywhere, ...own];",
+    "tests": [
+      "test/net/regionalnodes.test.js",
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region's row of a herb stands in for its climate's row of that herb."
+  },
+  {
+    "name": "HERB-LANDS-the-natives-at-one",
+    "file": "src/net/herbLands.js",
+    "old": "export const NATIVE_WEIGHT = 3;",
+    "new": "export const NATIVE_WEIGHT = 1;",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js",
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A province's own herbs grow at three times their rarity's weight."
+  },
+  {
+    "name": "HERB-LANDS-unread-ground-draws-rares",
+    "file": "src/net/commonDraws.js",
+    "old": "export const UNREAD_HERB_TIER = 2;",
+    "new": "export const UNREAD_HERB_TIER = 3;",
+    "tests": [
+      "test/net/audit29_laws.test.js",
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "Ground the game server did not read draws nothing rarer than Uncommon."
+  },
+  {
+    "name": "HERB-LANDS-a-bay-region-high-rock-s",
+    "file": "src/net/regionalNodes.js",
+    "old": "(REGION_RACES[region] === 1 ? 2 : 1)",
+    "new": "(REGION_RACES[region] === 1 ? 1 : 1)",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A Bay region grows its people's province's own herbs: Hammerfell's on the Redguard side."
+  },
+  {
+    "name": "HERB-LANDS-an-old-version-refused",
+    "file": "src/net/regionalNodes.js",
+    "old": "export const regionalTablesOf = (raw) => tablesOf(raw, true);",
+    "new": "export const regionalTablesOf = (raw) => tablesOf(raw, false);",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A version saved before herbs drew by weight keeps all but its herb rows by chance."
+  },
+  {
+    "name": "HERB-LANDS-a-new-herb-under-a-group",
+    "file": "src/net/professionLaw.js",
+    "old": "  if (NEW_HERBS.has(templateIndex)) return `herb:${templateIndex}`;\n",
+    "new": "",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js",
+      "test/tooling/playfleet.test.js"
+    ],
+    "why": "A new herb is its own Stores row, never a plant group's."
+  },
+  {
+    "name": "HERB-LANDS-the-new-herbs-unstored",
+    "file": "src/net/professionLaw.js",
+    "old": "  ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, list]) => list.map((t) => `${g}:${t}`)),\n  ...HERB_KEYS,",
+    "new": "  ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, list]) => list.map((t) => `${g}:${t}`)),",
+    "tests": [
+      "test/net/craftwrits_law.test.js",
+      "test/systems/foraging/prof1_law.test.js"
+    ],
+    "why": "Every new herb has a Stores row: the Stores, the market and the writs read it."
+  },
+  {
+    "name": "HERB-LANDS-a-fabled-herb-cheap",
+    "file": "src/net/professionLaw.js",
+    "old": "export const HERB_VALUES = Object.freeze([1, 2, 5, 13, 40]);",
+    "new": "export const HERB_VALUES = Object.freeze([1, 2, 5, 13, 13]);",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js",
+      "test/net/craftwrits_law.test.js"
+    ],
+    "why": "A herb's value is 40 over its rarity's weight: a Fabled one 40."
+  },
+  {
+    "name": "HERB-LANDS-the-court-asks-the-fabled",
+    "file": "src/net/nodeLaw.js",
+    "old": "    if (k && (material(k)?.tier ?? Infinity) <= COURT_HERB_TIER) keys.add(k);",
+    "new": "    if (k) keys.add(k);",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js"
+    ],
+    "why": "A region's Court writs ask its herbs up to Rare."
+  },
+  {
+    "name": "HERB-LANDS-a-bare-patch-stands-bare",
+    "file": "src/net/nodeLaw.js",
+    "old": "  if (herbInSeason(first.herb, season)) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: false };",
+    "new": "  if (herbInSeason(first.herb, season) || !seasonalEye) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: false };",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js"
+    ],
+    "why": "A patch whose first draw is out of season draws again among what is in season."
+  },
+  {
+    "name": "HERB-LANDS-winter-strips-the-fruit-alone",
+    "file": "src/net/nodeLaw.js",
+    "old": "export const WINTER_BARE = Object.freeze(HERB_LANDS.filter((land) => land.season !== ALL_YEAR).map((land) => land.herb));",
+    "new": "export const WINTER_BARE = Object.freeze(HERB_LANDS.filter((land) => land.season === FRUIT).map((land) => land.herb));",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js"
+    ],
+    "why": "Winter strips every herb that does not stand all year, flowers and fruit alike."
+  },
+  {
+    "name": "HERB-LANDS-a-new-herb-drawn-as-a-plant",
+    "file": "src/scenes/herbHost.js",
+    "old": "      const archive = template?.worldTextureArchive;\n",
+    "new": "      const archive = 254;\n",
+    "tests": [
+      "test/scenes/herbpictures.test.js"
+    ],
+    "why": "A new herb's patch draws its found picture, on the archive its template names, never Daggerfall's plant flats."
+  },
+  {
+    "name": "HERB-LANDS-a-plant-drawn-as-the-first",
+    "file": "src/scenes/herbHost.js",
+    "old": "      const record = template?.worldTextureRecord;\n",
+    "new": "      const record = 0;\n",
+    "tests": [
+      "test/scenes/herbpictures.test.js"
+    ],
+    "why": "A Daggerfall plant's patch draws its own record of the item flats, never the archive's first picture."
+  }
+]

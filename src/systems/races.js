@@ -30,7 +30,9 @@
 import { BODY_MORPHOLOGY } from './armorMaterials.js';
 
 /** EntityEnums.Races (1-based; Vampire/Werewolf/Wereboar are the
- *  transformed pseudo-races and are not selectable at chargen). */
+ *  transformed pseudo-races and are not selectable at chargen), then
+ *  the Orc, this game's own race. Its id stands past DFU's 9-11 so a
+ *  classic save's transformed race never reads as an Orc. */
 export const RACES = Object.freeze({
   Breton: 1,
   Redguard: 2,
@@ -40,7 +42,21 @@ export const RACES = Object.freeze({
   WoodElf: 6,
   Khajiit: 7,
   Argonian: 8,
+  Orc: 12,
 });
+
+/** The races Daggerfall itself offers, in its own order: every table
+ *  pinned against DFU's RaceTemplate covers these and not the Orc. */
+export const DFU_RACE_KEYS = Object.freeze([
+  'Breton',
+  'Redguard',
+  'Nord',
+  'DarkElf',
+  'HighElf',
+  'WoodElf',
+  'Khajiit',
+  'Argonian',
+]);
 
 /** GetBodyMorphology (ItemBuilder.cs:910-925): Argonian 0, the three
  *  elves 1, the three humans 2, Khajiit 3. */
@@ -53,6 +69,7 @@ const MORPHOLOGY_OF = Object.freeze({
   WoodElf: 'Elf',
   Khajiit: 'Khajiit',
   Argonian: 'Argonian',
+  Orc: 'Human',
 });
 
 export const FACES_PER_RACE = 10; // records in each FACE*.CIF
@@ -70,6 +87,7 @@ const DESCRIPTION_ID = Object.freeze({
   WoodElf: 2005,
   Khajiit: 2001,
   Argonian: 2004,
+  Orc: null,
 });
 const CLIP_ID = Object.freeze({
   Breton: 209,
@@ -80,6 +98,7 @@ const CLIP_ID = Object.freeze({
   WoodElf: 214,
   Khajiit: 215,
   Argonian: 216,
+  Orc: null,
 });
 
 /** AUDIT 18: the four RACIAL EFFECT-FLAG fields (RaceTemplate.cs:38-42)
@@ -105,7 +124,21 @@ const RACE_EFFECT_FLAGS = Object.freeze({
   Breton: { resistanceFlags: 2 }, // EffectFlags.Magic
   Nord: { resistanceFlags: 16 }, // EffectFlags.Frost
   HighElf: { immunityFlags: 1 }, // EffectFlags.Paralysis
+  Orc: { resistanceFlags: 4 | 64 }, // EffectFlags.Poison | EffectFlags.Disease
 });
+
+/** The Orc wears the Redguard's body, heads and vampire heads made green (orcPaperdollArt.js
+ *  builds them under the scheme's names) before the Orsinium backdrop. */
+const ART_OVERRIDES = Object.freeze({
+  Orc: { background: 'SCBG02I0.IMG', vampireHeads: 'VAMP08I0.CIF' },
+});
+
+/** Daggerfall's vampire heads: one file, a head for each race and gender. */
+const VAMPIRE_HEADS = 'VAMP00I0.CIF';
+
+/** The Daggerfall race whose voice and per-race classic records (pain cries, the vampire's head) a race Daggerfall
+ *  lacks borrows. */
+const CLASSIC_STAND_IN = Object.freeze({ Orc: 'Redguard' });
 
 const two = (n) => String(n).padStart(2, '0');
 const build = (key, artIndex) =>
@@ -113,16 +146,18 @@ const build = (key, artIndex) =>
     key,
     name: key.replace(/([a-z])([A-Z])/g, '$1 $2'), // DarkElf -> "Dark Elf"
     id: RACES[key],
+    classicId: RACES[CLASSIC_STAND_IN[key] ?? key],
     artIndex,
     descriptionId: DESCRIPTION_ID[key],
     clipId: CLIP_ID[key],
     morphology: MORPHOLOGY_OF[key],
     morphologyIndex: BODY_MORPHOLOGY[MORPHOLOGY_OF[key]],
-    background: `SCBG${two(artIndex)}I0.IMG`,
+    background: ART_OVERRIDES[key]?.background ?? `SCBG${two(artIndex)}I0.IMG`,
     bodyMale: Object.freeze([`BODY${two(artIndex)}I0.IMG`, `BODY${two(artIndex)}I1.IMG`]),
     bodyFemale: Object.freeze([`BODY1${artIndex}I0.IMG`, `BODY1${artIndex}I1.IMG`]),
     headsMale: `FACE${two(artIndex)}I0.CIF`,
     headsFemale: `FACE1${artIndex}I0.CIF`,
+    vampireHeads: ART_OVERRIDES[key]?.vampireHeads ?? VAMPIRE_HEADS,
     resistanceFlags: 0,
     immunityFlags: 0,
     lowToleranceFlags: 0,
@@ -136,6 +171,8 @@ export const RACE_TEMPLATES = Object.freeze(Object.keys(RACES).map((key, i) => b
 export const RACE_KEYS = Object.freeze(RACE_TEMPLATES.map((r) => r.key));
 export const raceByKey = (key) => RACE_TEMPLATES.find((r) => r.key === key) ?? null;
 export const raceById = (id) => RACE_TEMPLATES.find((r) => r.id === id) ?? null;
+/** The race id Daggerfall's per-race tables know a race by: its own, or its stand-in's for a race Daggerfall lacks. */
+export const classicRaceId = (id) => raceById(id)?.classicId ?? id;
 
 /** The paperdoll's art set for one identity. */
 export function raceArt(raceKey, gender = 'male') {

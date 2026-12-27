@@ -73,6 +73,7 @@ import { practiceSaved, lessonsSaved } from '../practiceDoor.js';
 import { normalPracticeHeld } from '../masterSkills.js';   // AUDIT RPT1026 F1: the practice Master Skills switched off holds aside
 import { characterIdOf, adoptLegacyCards, mintCharacterId } from '../characterId.js';   // CHARID1: a character is an id, not a name
 import { isOnlinePage } from '../online/onlineLane.js';   // ONLINE-DEATH-FIX: the page is online
+import { LAND_LAW } from '../../world/tamriel/landLaw.js';   // a save's `land`: one from an older land is carried onto today's as it loads (landCarry.js)
 import { STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW } from '../../world/terrain/terrainSampler.js';   // TERRAIN-SCALE1: the scale every saved exterior height stands on; BAY-LEFT-GROUND: and its frame's law
 import { reviveForPlay } from '../deathRespawn.js';   // ONLINE-DEATH-FIX: the SAME half-health an online respawn leaves
 import { setLightSource } from '../lightSource.js';   // DISC7: the light in hand's one door
@@ -81,9 +82,10 @@ import { keptListsOf } from '../skillSwapKept.js';   // the lists the character'
 import { careerWithMirrors, seaFightsCopy } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { storedRewardBook } from '../../net/realm/rewardBook.js';   // the paid services' book, as their acts write it
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
-import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
+import { bagTakesSaved } from '../../net/bagLaw.js';   // a put-in's stamp, kept to a put-in's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
 import { resetBlowEffects } from '../blowEffects.js';   // AUDIT TELL L2: a load forgets the last game's landings
+import { imprintChargesRead, imprintChargesFromCodex, CODEX_SAVE_VENDOR } from '../loot/lootImprint.js';
 
 /** One membership book, rows copied (GuildMembership_v1's shape). */
 const copyMembershipBook = (book) => Object.fromEntries(
@@ -243,7 +245,6 @@ export const copyEffectEntry = (a) => {
   const c = { ...a };
   if (a.effect) c.effect = { ...a.effect };
   if (a.statMods) c.statMods = { ...a.statMods };
-  if (a.statMaxMods) c.statMaxMods = { ...a.statMaxMods };   // MACE-MAX: the max mods, saved with their effect as DFU's effectData.statMaxMods is (EntityEffectManager.cs:2269)
   if (a.skillMods) c.skillMods = { ...a.skillMods };   // V2a: the racial override's second map
 
   // AUDIT 24 (wave 31): the continuous-damage entries carry their CASTER
@@ -258,18 +259,6 @@ export const copyEffectEntry = (a) => {
   delete c.caster;
   return c;
 };
-
-/** AUDIT2 BAG1: a deposits' stamps table as a save keeps it - `{ id: { material, qty, order? } }` (systems/materialsBag.js
- *  takeCarried), every entry its shape - a deposit's own bounds (net/bagLaw.js) - or dropped. */
-export function bagTakesSaved(raw) {
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const [id, t] of Object.entries(raw)) {
-    if (id.length > 64 || !t || typeof t.material !== 'string' || !Number.isSafeInteger(t.qty) || t.qty < 1 || t.qty > DEPOSIT_MAX) continue;
-    out[id] = { material: t.material, qty: t.qty, ...(depositOrderOk(t.order) ? { order: t.order } : {}) };
-  }
-  return out;
-}
 
 /**
  * A pack piece as a save writes it: a copy, with a worn mark that names no slot left off (equip.js isEquipTableSlot).
@@ -344,7 +333,7 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // does not move, and an older build ignores the field.
   // BAY-LEFT-GROUND (bible/03-World/Landforms.md, D5): and the law of their frame (`groundFrame`, terrainSampler.js
   // GROUND_FRAME_LAW) - DFU's frame past the Bay too; a save without it stood the shaped ground there. Additive, as the scale's.
-  const snap = { v: SAVE_VERSION, position, pose, classicMinutes, readiedSpellIndex, world, locationKey, quest, talk, interior, dungeon, travelMap, escortingFaces, quickslots, spawns, smallerDungeonsState, modData, terrainScale: STREAMING_TERRAIN_SCALE, groundFrame: GROUND_FRAME_LAW };
+  const snap = { v: SAVE_VERSION, position, pose, classicMinutes, readiedSpellIndex, world, locationKey, quest, talk, interior, dungeon, travelMap, escortingFaces, quickslots, spawns, smallerDungeonsState, modData, terrainScale: STREAMING_TERRAIN_SCALE, groundFrame: GROUND_FRAME_LAW, land: LAND_LAW };
   // LIVED1: `classicMinutes` is the CHARACTER's clock - the hosts hand their own (worldTick.ownMinutes): offline the
   // one clock, online theirs, and every marker the envelope holds is on it. Online the WORLD's minute rides beside it,
   // the minute the character left the world at, which is what the arrival's one arm for an absence measures (AUDIT
@@ -456,6 +445,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   if (Array.isArray(entity.yardCharts)) snap.yardCharts = entity.yardCharts.map((c) => [c[0], c[1]]);
   if (Array.isArray(entity.yardJobs)) snap.yardJobs = entity.yardJobs.map((c) => [c[0], c[1], c[2], c[3]]);
   if (entity.seaFights && typeof entity.seaFights === 'object') snap.seaFights = seaFightsCopy(entity.seaFights);
+  // the imprints held, written always: a save that carries the count is one the codex is never counted from again
+  snap.imprintCharges = imprintChargesRead(entity.imprintCharges);
   snap.loanAmnesty = Number.isSafeInteger(entity.loanAmnesty) ? entity.loanAmnesty : LOAN_AMNESTY;
   // online a loan falls due on the held clock, and a deed's decor refunds what the server recorded (banking.js)
   if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
@@ -979,6 +970,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   if (Array.isArray(snap.yardCharts)) entity.yardCharts = snap.yardCharts.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1]]); else delete entity.yardCharts;
   if (Array.isArray(snap.yardJobs)) entity.yardJobs = snap.yardJobs.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1], c[2], c[3]]); else delete entity.yardJobs;
   if (snap.seaFights && typeof snap.seaFights === 'object') entity.seaFights = seaFightsCopy(snap.seaFights); else delete entity.seaFights;
+  // a save from before imprints were counted starts with one of each Legendary its codex had found (lootImprint.js)
+  entity.imprintCharges = Object.hasOwn(snap, 'imprintCharges') ? imprintChargesRead(snap.imprintCharges) : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR]);
   entity.loanAmnesty = Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0;   // LOAN-AMNESTY: a save from before the first amnesty has had none
   if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
   if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };
@@ -1389,9 +1382,9 @@ export function clampMarkersAheadOf(entity, own) {
  *  @param {{group?:string}|null} site  host.dungeonStartSite()'s answer
  *  @param {string|null} locationKey  the save's `dungeon:<id>` */
 export function dungeonStartDoorFor(doors, site, locationKey = null) {
-  const id = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''))?.[1] ?? null;
+  const id = dungeonIdOfKey(locationKey);
   const list = doors ?? [];
-  const own = id != null ? list.find((e) => String(e?.dfLocation?.dungeon?.recordElement?.header?.locationId ?? '') === id) : null;
+  const own = id != null ? list.find((e) => String(e?.dfLocation?.dungeon?.recordElement?.header?.locationId ?? '') === String(id)) : null;
   if (own) return own;
   const here = site?.group != null ? list.find((e) => e?.group === site.group) : null;
   // AUDIT SD II (L1 F8): and NEVER a neighbour's - a pixel with no dungeon of its own enters nothing (DFU's
@@ -1401,6 +1394,17 @@ export function dungeonStartDoorFor(doors, site, locationKey = null) {
   return here ?? site ?? null;
 }
 
+/**
+ * The dungeon's id a dungeon host's location key names (`dungeon:<recordElement.header.locationId>`), or null for any
+ * other key.
+ * @param {unknown} locationKey
+ * @returns {?number}
+ */
+export function dungeonIdOfKey(locationKey) {
+  const match = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''));
+  return match ? Number(match[1]) : null;
+}
+
 /** MAC6 #1: the dungeon a save was taken in, found by its id across
  *  the world's locations - for an envelope from before `dungeon`
  *  carried the pixel. `locationKey` is the dungeon host's
@@ -1408,9 +1412,8 @@ export function dungeonStartDoorFor(doors, site, locationKey = null) {
  *  iterable of MapsFile locations; `toPixel(mapTableData)` is the
  *  host's longitude/latitude-to-pixel. Null for anything else. */
 export function dungeonPixelFor(locationKey, locations, toPixel) {
-  const m = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''));
-  if (!m) return null;
-  const id = Number(m[1]);
+  const id = dungeonIdOfKey(locationKey);
+  if (id === null) return null;
   for (const loc of locations ?? []) {
     if (!loc?.hasDungeon || loc.dungeon?.recordElement?.header?.locationId !== id || !loc.mapTableData) continue;
     const p = toPixel(loc.mapTableData);

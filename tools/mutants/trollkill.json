@@ -1,0 +1,371 @@
+[
+ {
+  "name": "TROLLKILL-a-fall-pays-again",
+  "file": "game-server/src/killPay.js",
+  "old": "  return rises && !countsAtFall(foe) ? null : payKill(",
+  "new": "  return payKill(",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-dungeons-own-troll-never-pays",
+  "file": "game-server/src/killPay.js",
+  "old": "foe.led === true && isTrollBody(",
+  "new": "isTrollBody(",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-every-held-foe-waits-for-a-burn",
+  "file": "game-server/src/killPay.js",
+  "old": " && isTrollBody(ENEMY_BASICS[foe.t]?.corpseTexture);",
+  "new": ";",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-quests-troll-waits-for-its-burn",
+  "file": "game-server/src/killPay.js",
+  "old": "foe.quest === true || foe.evt != null",
+  "new": "foe.evt != null",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-an-events-troll-waits-for-its-burn",
+  "file": "game-server/src/killPay.js",
+  "old": "foe.quest === true || foe.evt != null",
+  "new": "foe.quest === true",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-burn-pays-a-quests-troll-twice",
+  "file": "game-server/src/killPay.js",
+  "old": "  if (countsAtFall(foe)) return;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-burnt-body-burns-again",
+  "file": "game-server/src/downBody.js",
+  "old": "foe?.down != null && !foe.down.burnt",
+  "new": "foe?.down != null",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-burner-takes-the-fellers-kill",
+  "file": "game-server/src/killPay.js",
+  "old": "const killer = feller ?? burner;",
+  "new": "const killer = burner;",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-feller-who-left-keeps-the-kill",
+  "file": "game-server/src/killPay.js",
+  "old": "foe.killedBy?.left === true ? null : foe.killedBy",
+  "new": "foe.killedBy",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-burner-is-no-fighter",
+  "file": "game-server/src/killPay.js",
+  "old": "  noteFighter(foe, burner.account ?? burner, foe.killedMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-body-its-page-took-burns-on",
+  "file": "game-server/src/killPay.js",
+  "old": "if (!bodyBurns(foe) || room.rest.get(foe.i) !== foe) return false;",
+  "new": "if (!bodyBurns(foe)) return false;",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-later-rounds-never-burn",
+  "file": "game-server/src/killPay.js",
+  "old": "  if (to > from) roundsOnBody(foe.down.entity, from, to, room.rolls);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-burn-is-not-logged",
+  "file": "game-server/src/killPay.js",
+  "old": "  noteBodyBurnt(room, foe, killer, burner, payKill(room, foe, killer, room.nowMs));",
+  "new": "  payKill(room, foe, killer, room.nowMs);",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-record-hides-the-burn",
+  "file": "game-server/src/foes.js",
+  "old": "    if (f.down?.burnt) r.bu = 1;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-page-missile-meets-no-body",
+  "file": "game-server/src/spells.js",
+  "old": "(f.dead && !bodyBurns(f))",
+  "new": "f.dead",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-dungeon-missile-meets-no-body",
+  "file": "game-server/src/spellFlight.js",
+  "old": "vs: VS_FOES | VS_BODIES",
+  "new": "vs: VS_FOES",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-dungeon-blast-leaves-the-body-it-met",
+  "file": "game-server/src/spellFlight.js",
+  "old": "...(kind === 'body' ? { body: met } : {})",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-trolls-body-gives-loot",
+  "file": "game-server/src/loot.js",
+  "old": "    if (foe.down) this.boxes.get(canon).bare = true;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-carried-body-pays-nothing",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    ...(bodyBurns(f) ? { down: true } : {}),\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-carried-body-lies-as-any",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      if (carried.down) layDown(foe);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_trollbody.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-page-pays-a-fall",
+  "file": "src/scenes/foeKill.js",
+  "old": "  if (!rises || countsAtFall(foe)) return tellKill(foe, mine, now);",
+  "new": "  return tellKill(foe, mine, now);",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-page-holds-a-quests-kill",
+  "file": "src/scenes/foeKill.js",
+  "old": "  if (!rises || countsAtFall(foe)) return tellKill(foe, mine, now);",
+  "new": "  if (!rises) return tellKill(foe, mine, now);",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-kill-is-told-twice",
+  "file": "src/scenes/foeKill.js",
+  "old": "  foe._killOwed = null;\n  if (byMe)",
+  "new": "  if (byMe)",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-burner-earns-no-renown-here",
+  "file": "src/scenes/foeKill.js",
+  "old": "  if (byMe) renownFoeStruck(foe, owed.at);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-fight-is-aged-to-the-burn",
+  "file": "src/scenes/foeKill.js",
+  "old": ", owed.at);\n}\n\n/** Whether `foe` is dead and never",
+  "new": ", Date.now());\n}\n\n/** Whether `foe` is dead and never",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-owners-word-is-lost-at-the-fall",
+  "file": "src/scenes/foeKill.js",
+  "old": "mine: mine ?? foe._killOwed?.mine ?? null",
+  "new": "mine",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-owners-word-pays-a-fall",
+  "file": "src/scenes/foeKill.js",
+  "old": "  if (rises && !countsAtFall(foe)) foe._killOwed = { mine, at: foe._killOwed?.at ?? now };\n  else reportPlayerKill",
+  "new": "  reportPlayerKill",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-bounty-counts-a-fall",
+  "file": "src/scenes/foeKill.js",
+  "old": "!!foe?.dead && !foe._killOwed && (",
+  "new": "!!foe?.dead && (",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-pack-is-over-at-a-fall",
+  "file": "src/scenes/foeKill.js",
+  "old": "!!foe.dead && !foe.corpsePrefab?.down",
+  "new": "!!foe.dead",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-pack-loses-a-risen-troll",
+  "file": "src/scenes/bountyHost.js",
+  "old": "        pack.foes = pack.foes.map(standingNow);   // a Troll that got up is the pack's still\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-cheat-leaves-a-fall-unpaid",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "makeTrollCorpse, () => !cheat());",
+  "new": "makeTrollCorpse, () => true);",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-no-word-of-how-to-end-one",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "  if (host.runs(f) && f._killOwed && !cheat()) hint(host.say);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-hint-at-every-fall",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "  if (now - _hintedAt < BURN_HINT_EVERY_MS) return;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-save-forgets-the-kill",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "      if (owed) f._killOwed = { mine: { kind: owed }, at: Date.now() };\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-page-burns-a-held-body-itself",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "      if (caster && ledHeld(f) && servedCasts()?.body?.(spell, f, caster.cast ?? null)) {",
+  "new": "      if (false) {",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-held-body-rises-before-the-word",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "        answerDue = BURN_ANSWER_S;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-held-body-waits-for-ever",
+  "file": "src/systems/enemyExpansion/dexTroll.js",
+  "old": "      answerDue = Math.max(0, answerDue - dt);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-the-page-ignores-the-burn",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (r.bu === 1) f.corpsePrefab?.burnt?.();\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-held-body-is-let-go-at-once",
+  "file": "src/scenes/gsLedHost.js",
+  "old": " && !f.corpsePrefab?.down && (",
+  "new": " && (",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-body-is-left-behind-at-a-rooms-edge",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    for (const f of held.values()) if (f._gsOwn && f.corpsePrefab?.down) f._gsCarry = true;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ },
+ {
+  "name": "TROLLKILL-a-burnt-body-is-asked-for-again",
+  "file": "src/scenes/gsLedHost.js",
+  "old": " && f.corpse && !f.corpseDestroyed && ",
+  "new": " && ",
+  "tests": [
+   "test/scenes/foekill.test.js"
+  ]
+ }
+]

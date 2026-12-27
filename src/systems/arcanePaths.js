@@ -614,7 +614,7 @@ export function pathFindings(save) {
   if (raw == null) return out;
   if (!isPathId(raw)) return [{ code: 'path', at: 'id' }];
   // both schools mastered - a mastery is only ever made at 100 (masterSkills.js masteryRefusal), and the judge reads no
-  // skill's value here: a value can be lowered after its mastery, and a mastery is never undone
+  // skill's value here: a value can be lowered after its mastery, and a mastery is undone only with its path
   const mastered = Array.isArray(save.masteredSkills) ? save.masteredSkills : [];
   if (!PATH_BY_ID[raw].schools.every((s) => mastered.includes(s))) out.push({ code: 'path', at: 'schools' });
   return out;

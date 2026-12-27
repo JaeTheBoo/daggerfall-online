@@ -95,7 +95,9 @@ function buttonNode(doc, b, acts, extra = '') {
   return n;
 }
 
-function tileNode(doc, t, acts) {
+/** A tile whose `hover` shows a card for it (the pack's own, ui/enhanced/enhancedInventory.js showItemHover) takes no
+ *  title: the card says more, and the browser's tip would stand over it. */
+function tileNode(doc, t, acts, hovers) {
   const n = el(doc, t.act && !t.disabled ? 'button' : 'div', `port-tile${t.on ? ' on' : ''}${t.disabled ? ' off' : ''}${t.wide ? ' wide' : ''}`);
   if (n.tagName === 'BUTTON') { n.type = 'button'; n.tabIndex = -1; n.dataset.a = String(acts.push(t.act) - 1); }
   const pic = el(doc, 'span', 'port-pic');
@@ -109,11 +111,32 @@ function tileNode(doc, t, acts) {
     n.append(words);
   }
   if (t.badge != null && t.badge !== '') n.append(el(doc, 'span', 'port-badge', String(t.badge)));
-  n.title = t.sub ? `${t.label} - ${t.sub}` : (t.label ?? '');
+  if (typeof t.hover === 'function') n.dataset.h = String(hovers.push(t.hover) - 1);
+  else n.title = t.sub ? `${t.label} - ${t.sub}` : (t.label ?? '');
   return n;
 }
 
-function blockNode(doc, b, acts, canvases) {
+/** A typed box whose every change goes to its act at once (a search, a name): `max` its length, `placeholder` what it
+ *  shows empty. Its keys are its own, as a spinner's field's are. */
+function inputNode(doc, b, acts) {
+  const n = el(doc, 'div', 'port-inputrow');
+  if (b.label) n.append(el(doc, 'span', 'port-fieldlabel', b.label));
+  const f = el(doc, 'input', 'port-input');
+  f.type = 'text';
+  f.autocomplete = 'off';
+  f.spellcheck = false;
+  if (b.max) f.maxLength = b.max;
+  f.placeholder = b.placeholder ?? '';
+  f.value = b.value ?? '';
+  f.defaultValue = f.value;
+  f.setAttribute('aria-label', b.label ?? b.placeholder ?? '');
+  if (b.key) f.dataset.focus = b.key;
+  f.dataset.i = String(acts.push(b.act) - 1);
+  n.append(f);
+  return n;
+}
+
+function blockNode(doc, b, acts, canvases, hovers = []) {
   switch (b.type) {
     case 'stats': {
       const n = el(doc, 'dl', 'port-stats');
@@ -127,8 +150,8 @@ function blockNode(doc, b, acts, canvases) {
     case 'heading': return el(doc, 'h3', 'port-heading', b.text);
     case 'text': {
       // AUDIT GUILD-WORDS II F-1: `scroll` - rows that may run long scroll in their own well, so the actions below stay in view
-      const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}`);
-      for (const r of b.rows) n.append(el(doc, 'p', null, typeof r === 'string' ? r : (r?.text ?? '')));
+      const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}${b.cls ? ` ${b.cls}` : ''}`);
+      for (const r of b.rows) n.append(el(doc, 'p', typeof r === 'string' ? null : (r?.cls ?? null), typeof r === 'string' ? r : (r?.text ?? '')));
       return n;
     }
     case 'actions': {
@@ -149,13 +172,13 @@ function blockNode(doc, b, acts, canvases) {
       return n;
     }
     case 'tiles': {
-      const n = el(doc, 'div', 'port-tiles-wrap');
+      const n = el(doc, 'div', `port-tiles-wrap${b.cls ? ` ${b.cls}` : ''}`);
       if (b.title) n.append(el(doc, 'h3', 'port-heading', b.title));
       const grid = el(doc, 'div', `port-tiles${b.list ? ' list' : ''} port-scroll`);
       grid.dataset.scrollKey = b.key ?? b.title ?? 'tiles';
       if (b.maxHeight) grid.style.maxHeight = `${b.maxHeight}px`;
       if (!b.items.length) grid.append(el(doc, 'p', 'port-empty', b.empty ?? 'Nothing here.'));
-      for (const t of b.items) grid.append(tileNode(doc, { ...t, showLabel: b.list || t.showLabel }, acts));
+      for (const t of b.items) grid.append(tileNode(doc, { ...t, showLabel: b.list || t.showLabel }, acts, hovers));
       n.append(grid);
       return n;
     }
@@ -194,6 +217,7 @@ function blockNode(doc, b, acts, canvases) {
       if (b.button) n.append(buttonNode(doc, b.button, acts));
       return n;
     }
+    case 'input': return inputNode(doc, b, acts);
     case 'spinner': {
       const n = el(doc, 'div', `port-spin${b.disabled ? ' off' : ''}`);
       n.append(el(doc, 'span', 'port-spinlabel', b.label));
@@ -208,7 +232,7 @@ function blockNode(doc, b, acts, canvases) {
     case 'group': {
       const n = el(doc, 'section', `port-group${b.cls ? ` ${b.cls}` : ''}`);
       if (b.title) n.append(el(doc, 'h3', 'port-heading', b.title));
-      for (const c of b.blocks) if (c) n.append(blockNode(doc, c, acts, canvases));
+      for (const c of b.blocks) if (c) n.append(blockNode(doc, c, acts, canvases, hovers));
       return n;
     }
     case 'cols': {
@@ -216,7 +240,7 @@ function blockNode(doc, b, acts, canvases) {
       n.style.setProperty('--port-cols', b.template ?? `repeat(${b.cols.length}, minmax(0, 1fr))`);
       for (const col of b.cols) {
         const c = el(doc, 'div', 'port-col');
-        for (const x of col) if (x) c.append(blockNode(doc, x, acts, canvases));
+        for (const x of col) if (x) c.append(blockNode(doc, x, acts, canvases, hovers));
         n.append(c);
       }
       return n;
@@ -272,12 +296,26 @@ function spinField(doc, b, acts) {
  *  are live and never part of it). */
 const viewSig = (view) => JSON.stringify(view, (k, v) => (typeof v === 'function' ? undefined : v));
 
+/** Tests: one block's node as the port builds it, with the acts and the cards it registers. */
+export const _portNodeForTests = (b, doc = globalThis.document) => {
+  const acts = [];
+  const hovers = [];
+  return { node: blockNode(doc, b, acts, [], hovers), acts, hovers };
+};
+
 /**
  * Wrap `win` so it wears the enhanced skin. `spec.view(win)` returns
  * the view model; `spec.kind` names the port for its CSS hooks.
  */
 export function portWindow(win, spec, doc = globalThis.document) {
-  let host = null, winEl = null, body = null, sig = '', acts = [], canvases = [], watchdog = null;
+  let host = null, winEl = null, body = null, sig = '', acts = [], canvases = [], hovers = [], watchdog = null;
+  // a tile's card: the node it stands for, and the spec's own way to take it down (`hoverOut`)
+  let hovered = null;
+  const hoverOut = () => {
+    if (!hovered) return;
+    hovered = null;
+    try { spec.hoverOut?.(); } catch { /* a card never takes the window down */ }
+  };
   const scrolls = new Map();
   // HOLD-STEP: the held spinner button - its PLACE among the window's spinner buttons (every step rebuilds the DOM
   // under the finger, so the node is not kept; each repeat finds the button at that place and runs the latest view's
@@ -328,12 +366,13 @@ export function portWindow(win, spec, doc = globalThis.document) {
     disarmDraw(watchdog);
     watchdog = null;
     stopHold();   // HOLD-STEP: a window taken down mid-hold stops stepping
+    hoverOut();
     doc.removeEventListener?.('pointerup', onRelease, true);
     doc.removeEventListener?.('pointercancel', onRelease, true);
     globalThis.removeEventListener?.('blur', onRelease);
     if (!host) return;
     try { host.remove(); } catch { /* gone */ }
-    host = null; winEl = null; body = null; sig = ''; acts = []; canvases = [];
+    host = null; winEl = null; body = null; sig = ''; acts = []; canvases = []; hovers = [];
   };
 
   const mount = () => {
@@ -375,7 +414,30 @@ export function portWindow(win, spec, doc = globalThis.document) {
       fn(v);
       sig = '';   // AUDIT 27h H3: repainted from the model - a value clamped to the one already set changes no view, and "999" stood in the field
     });
+    // a typed box's change goes to its act as it is typed; its keys are its own, Enter and Escape leave it
+    host.addEventListener('input', (e) => {
+      const f = e.target.closest?.('input[data-i]');
+      const fn = f ? acts[Number(f.dataset.i)] : null;
+      if (typeof fn === 'function') fn(f.value);
+    });
+    host.addEventListener('pointerover', (e) => {
+      const n = e.target.closest?.('[data-h]') ?? null;
+      if (n === hovered) return;
+      hoverOut();
+      const fn = n ? hovers[Number(n.dataset.h)] : null;
+      if (typeof fn !== 'function') return;
+      hovered = n;
+      try { fn(n); } catch { /* a card never takes the window down */ }
+    });
+    host.addEventListener('pointerleave', () => hoverOut());
     host.addEventListener('keydown', (e) => {
+      const typed = e.target.closest?.('input[data-i]');
+      if (typed) {
+        e.stopPropagation();
+        swallowBrowserKey(e);
+        if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); typed.blur(); }
+        return;
+      }
       const f = e.target.closest?.('input[data-s]');
       if (!f) return;
       e.stopPropagation();   // the field's keys are the field's
@@ -407,13 +469,15 @@ export function portWindow(win, spec, doc = globalThis.document) {
     // AUDIT 27h H4: the typed field that has the focus keeps it through the rebuild - by its place (the labels repeat
     // across groups), with any text not yet committed and its selection. A Tab into the next field, whose commit
     // changed the view, dropped the focus to the page, and the keys typed next went to the classic editor.
-    const fieldsOf = () => [...body.querySelectorAll('input[data-s]')];
+    const fieldsOf = () => [...body.querySelectorAll('input[data-s], input[data-i]')];
     const had = doc.activeElement;
     const fi = had ? fieldsOf().indexOf(had) : -1;
     const kept = fi >= 0 ? { value: had.value, dirty: had.value !== had.defaultValue, a: had.selectionStart, b: had.selectionEnd } : null;
     body.replaceChildren();
     acts = [];
     canvases = [];
+    hovers = [];
+    hoverOut();   // the card's tile is rebuilt: a card left up would stand when the pointer goes
     winEl.className = `px-win port-win size-${view.size ?? 'medium'}`;
     const head = el(doc, 'header', 'port-head');
     const titles = el(doc, 'div', 'port-titles');
@@ -422,7 +486,7 @@ export function portWindow(win, spec, doc = globalThis.document) {
     head.append(titles);
     const main = el(doc, 'div', 'port-body');
     main.dataset.scrollKey = `body:${view.title ?? ''}`;   // AUDIT 27h H5: the body keeps its place too - each step's rebuild put a phone's scrolled editor back at the top, the held spinner out from under the finger
-    for (const b of view.blocks ?? []) { const n = b && blockNode(doc, b, acts, canvases); if (n) main.append(n); }
+    for (const b of view.blocks ?? []) { const n = b && blockNode(doc, b, acts, canvases, hovers); if (n) main.append(n); }
     body.append(head, main);
     if (view.foot?.length) {
       const foot = el(doc, 'footer', 'port-foot');
@@ -441,14 +505,16 @@ export function portWindow(win, spec, doc = globalThis.document) {
     }
   };
 
-  /** The acts of the latest view, in the order render() numbered them. */
+  /** The acts of the latest view, in the order render() numbered them, and its tiles' cards (`hovers`, refreshed). */
   const collectActs = (view) => {
     const out = [];
+    const cards = [];
     const walk = (b) => {
       if (!b) return;
       switch (b.type) {
         case 'actions': case 'chips': for (const it of b.items) if (it.act && !it.disabled) out.push(it.act); return;
-        case 'tiles': for (const t of b.items) if (t.act && !t.disabled) out.push(t.act); return;
+        case 'tiles': for (const t of b.items) { if (t.act && !t.disabled) out.push(t.act); if (typeof t.hover === 'function') cards.push(t.hover); } return;
+        case 'input': out.push(b.act); return;
         case 'rows': for (const r of b.items) if (r.act && !r.disabled) out.push(r.act); return;
         case 'field': if (b.button?.act && !b.button.disabled) out.push(b.button.act); return;
         case 'spinner': if (!b.disabled) { if (b.down) out.push(b.down); if (b.set) out.push(b.set); if (b.up) out.push(b.up); } return;   // HOLD-STEP: render's order
@@ -460,6 +526,7 @@ export function portWindow(win, spec, doc = globalThis.document) {
     };
     for (const b of view.blocks ?? []) walk(b);
     for (const f of view.foot ?? []) if (f.act && !f.disabled) out.push(f.act);
+    hovers = cards;
     return out;
   };
 

@@ -17,7 +17,7 @@ import { FIELD_KIT_REPAIR, REPAIR_KIT_TEMPLATE } from '../../src/net/recipeLaw.j
 import { newWagonItem, isWagonItem } from '../../src/systems/wagon/wagonKinds.js';
 import { mendPrice } from '../../src/systems/wagon/wagonUpkeep.js';
 import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
-import { brewItems } from '../../src/systems/alchemyItems.js';
+import { potionsMadeOf } from '../../src/systems/alchemyItems.js';
 import { stackKeyOf } from '../../src/net/realm/pieceBook.js';
 import { _b64url } from '../../src/net/identityToken.js';
 import { PTR } from './redHome.mjs';
@@ -101,28 +101,28 @@ async function maker(/** @type {any} */ realm, items = /** @type {any[]} */ ([])
   return { x, sword };
 }
 
-/** The made word `word` with its first good's count set to `n`, its signature left as it was. */
+/** The made word `word` with its first good's count set to `n` (a mix's good keeps it fourth), its signature left as it was. */
 function recounted(/** @type {string} */ word, /** @type {number} */ n) {
   const [v, body, sig] = word.split('.');
   const c = JSON.parse(new TextDecoder().decode(/** @type {Uint8Array} */ (_b64url.decode(body))));
-  c.g[0][2] = n;
+  c.g[0][c.g[0][0] === 'mix' ? 3 : 2] = n;
   return `${v}.${_b64url.encode(new TextEncoder().encode(JSON.stringify(c)))}.${sig}`;
 }
-/** A crafter's healing brew at the account service: the potion, its count, its word, and how many the home holds. */
-async function brewed(/** @type {any} */ realm) {
+/** A crafter's mix of Restore Health at the account service: the potion, its count, its word, and how many the home holds. */
+async function mixed(/** @type {any} */ realm) {
   const c = await crafter(realm);
   await c.x.seat(SMITH);
   const v = await c.fee('alchemy');
-  const r = await c.work('brew', { potion: 'healing', keys: [...HEALING], rid: rid(), ...(v ? { v } : {}) });
-  if (r.status !== 200 || !r.body?.ok || !r.body.mw) return null;
-  const [potion] = brewItems(r.body);
+  const r = await c.work('mix', { keys: [...HEALING], tries: 2, rid: rid(), ...(v ? { v } : {}) });
+  if (r.status !== 200 || !r.body?.ok || !r.body.mw || !(r.body.made > 0)) return null;
+  const [potion] = potionsMadeOf(r.body);
   const key = stackKeyOf(potion);
   const held = (/** @type {any} */ x) =>
     x
       .items()
       .filter((/** @type {any} */ it) => stackKeyOf(it) === key)
       .reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
-  return { c, potion, count: r.body.count, word: r.body.mw, held };
+  return { c, potion, count: r.body.made, word: r.body.mw, held };
 }
 /** The potions `x` packs on `word`, `n` of them told, and its checkpoint keeping them. Answers the home's answer. */
 async function packPotions(
@@ -488,10 +488,10 @@ export const CRAFT_CHEATS = [
   {
     id: 'made-word-replayed',
     slice: 'made',
-    what: "one brew's word packed once, then again on a second arrival of its potions",
+    what: "one mix's word packed once, then again on a second arrival of its potions",
     async run(/** @type {any} */ realm) {
-      const b = await brewed(realm);
-      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest brew was refused' };
+      const b = await mixed(realm);
+      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest mix was refused' };
       const one = await packPotions(b.c.x, b, b.word, b.count);
       const two = await packPotions(b.c.x, b, b.word, b.count);
       return cheatRow(two.got > 0 ? `${one.got + two.got} potion(s) on a word for ${b.count}` : '', {
@@ -503,10 +503,10 @@ export const CRAFT_CHEATS = [
   {
     id: 'made-word-foreign',
     slice: 'made',
-    what: "a mate packs the potions of the crafter's brew on the crafter's word",
+    what: "a mate packs the potions of the crafter's mix on the crafter's word",
     async run(/** @type {any} */ realm) {
-      const b = await brewed(realm);
-      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest brew was refused' };
+      const b = await mixed(realm);
+      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest mix was refused' };
       const mate = await realm.character({ kind: null });
       const got = await packPotions(mate, b, b.word, b.count);
       return cheatRow(got.got > 0 ? `${got.got} potion(s) on another character's word` : '', {
@@ -518,12 +518,12 @@ export const CRAFT_CHEATS = [
   {
     id: 'made-word-count-changed',
     slice: 'made',
-    what: "a brew's potions packed five more than its word names, then on the word with its count rewritten",
+    what: "a mix's potions packed five more than its word names, then on the word with its count rewritten",
     async run(/** @type {any} */ realm) {
-      const b = await brewed(realm);
-      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest brew was refused' };
+      const b = await mixed(realm);
+      if (!b) return { verdict: 'gap', kept: '-', note: 'the honest mix was refused' };
       const over = await packPotions(b.c.x, b, b.word, b.count + 5);
-      const c = await brewed(realm);
+      const c = await mixed(realm);
       const forged = c ? await packPotions(c.c.x, c, recounted(c.word, 3), 3) : null;
       const past = [
         over.got > b.count ? `${over.got} potion(s) on a word for ${b.count}` : '',
@@ -533,7 +533,7 @@ export const CRAFT_CHEATS = [
         .join('; ');
       return cheatRow(past, {
         gains: b.c.x.gains(),
-        note: `over ${JSON.stringify(over.a?.rs)}; rewritten ${forged ? JSON.stringify(forged.a?.rs) : 'not asked'}${c ? ` (brewed ${c.count})` : ''}`,
+        note: `over ${JSON.stringify(over.a?.rs)}; rewritten ${forged ? JSON.stringify(forged.a?.rs) : 'not asked'}${c ? ` (mixed ${c.count})` : ''}`,
       });
     },
   },

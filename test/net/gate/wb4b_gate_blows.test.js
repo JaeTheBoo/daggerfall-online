@@ -40,7 +40,7 @@ test('WB4b his stand-in: his own mobile\'s entity, every metal biting where a Da
   assert.notEqual(bossStandIn(look, 'x'), e, 'one a fight, made fresh');
   const swing = (p, w, n, rolls) => {
     let hits = 0, sum = 0;
-    for (let i = 0; i < n; i++) { const d = calculateAttackDamage(p, e, { weapon: { ...w }, damageMod: 0, toHitMod: 0, backstabChance: 0, rolls }); if (d > 0) { hits++; sum += d; } }   // a fresh blade each swing: the formula wears the one it is handed
+    for (let i = 0; i < n; i++) { const d = calculateAttackDamage(p, e, { weapon: { ...w }, damageMod: 0, toHitMod: 0, backstabSkill: 0, rolls }); if (d > 0) { hits++; sum += d; } }   // a fresh blade each swing: the formula wears the one it is handed
     return { rate: hits / n, avg: sum / Math.max(1, hits) };
   };
   const lv1 = swing({ isPlayer: true, level: 1, skills: 40, stats: STATS(55), health: 40, maxHealth: 40 }, { templateIndex: 120, material: 0, flags: 0 }, 3000, seeded(7));
@@ -120,9 +120,9 @@ test('WB4b the seams, by source: the dungeon context meets him as a foe-shaped b
   const dc = read('src/scenes/dungeonContext.js');
   // PIN MOVED (SD8c): in the Shattered Hour the seam is the Brass Remnant's (scenes/superDungeon/sdRemnant.js), the court's elsewhere
   assert.match(dc, /function gateBossBody\(\) \{\n\s*const b = sdRemnant \? sdRemnant\.target\(\) : opts\.gateBoss\?\.\(\) \?\? null;/);
-  assert.match(dc, /const boss = gateBossBody\(\);\n\s*if \(boss\) \{ boss\._backFacing = foeDeps\.isBackFacing\(boss\.ai\.yaw, boss\.ai\.feet, playerFeet\); live\.push\(boss\); \}\n\s*const canSee = \(f\) => \{\n\s*if \(f === boss\) return bossSight\(eye, inViewFn, boss\);/, 'the swing sees him by his skin');
+  assert.match(dc, /const boss = gateBossBody\(\);\n\s*if \(boss\) \{ boss\._backFacing = foeDeps\.isBackFacing\(boss\.ai\.yaw, boss\.ai\.feet, playerFeet\); live\.push\(boss\); \}\n\s*const canSee = \(f\) => \{\n\s*if \(f === boss\) return bossSight\(eye, inViewFn, boss, lookDir\);/, 'the swing sees him by his skin');
   assert.match(dc, /if \(foe === boss\) \{ hitEnemy = true; swingOnBoss\(boss, damage, lookDir\); continue; \}/);
-  assert.match(dc, /const \{ point: p, dist \} = bossReach\(eye, boss\.ai\);/);
+  assert.match(dc, /return bodySight\(eye, look, boss\.ai, inViewFn, \(from, dir, length\) => collider\.raycast\(from, dir, length\)\);/, 'by world/gate/gateBoss.js bodySight, which measures his reach by bossReach');
   assert.match(dc, /landOnBoss\(boss, bossStrikeAt\(boss\.entity, damage, 'melee', playerWeapon\.strikingWeapon, null, false, \(n\) => hurtPlayer\(n\)\), HIT_KINDS\.Melee\);/);   // PIN MOVED (BOSS-TRAITS): the number resisted first (systems/bossTraits.js)
   // PIN MOVED (AUDIT FB1018f L3-7): a shaft his ward turns says its word ("Warded") beside the ward's ring
   assert.match(dc, /if \(boss && missileHitsCapsule\(m\.pos, boss\.ai\.feet, boss\.ai\.height, boss\.ai\.radius, _from\)\) \{\n\s*if \(boss\.warded\) \{ wardTurns\(boss\); reportPlayerAttack\(\{ hit: true, damage: 0, target: boss\.entity \}\); \}[^\n]*\n\s*else if \(!\(playerArrowHitFoe\(m, boss, \{[^\n]*dealDamage: \(t, d\) => landOnBoss\(boss, bossStrikeAt\(boss\.entity, d, 'arrow', null, null, false, \(n\) => hurtPlayer\(n\)\), HIT_KINDS\.Shaft\) \}\) > 0\) && bossServed\(\)\) landOnBoss\(boss, 0, HIT_KINDS\.Shaft\);/, 'a shaft meets his whole body');   // PIN MOVED (BOSS-TRAITS): resisted first

@@ -61,14 +61,15 @@ export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor
  * is not here: it only slows a body, and the server flags only a client ahead of it. `held` is the
  * stats the server runs this body on: a buff past them is movement it cannot replay either. A
  * flight or a push keeps a speed the server's body never had, a slow fall or a Jump spell moves
- * the body as the server's does not, and a swim stroke moves it outside the motor's step.
+ * the body as the server's does not, a swim stroke moves it outside the motor's step, and a
+ * potion's Swift Swim swims faster than the stats the server replays.
  */
 export function unmodelled(motor, held = null) {
   const stats = motor.stats;
   return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
     || motor.techFlight || motor._pkLeap || motor._pushX || motor._pushZ || motor.slowFalling || motor.enhancedJumping?.()
     || motor.movedByStroke
-    || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && motor.swimSpeedScale > 1)
+    || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && (motor.swimSpeedScale > 1 || (stats.swimBoost ?? 1) > 1))
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
     || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1)))
     || (held?.jump != null && jumpBase(motor) > held.jump));
@@ -406,7 +407,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const w = frame.to || motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
-    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    // Crouch is a key that toggles, and the server steps none it does not replay, so it is told how the body ends (`c`).
+    const crouched = motor.crouching ? 1 : 0;
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, c: crouched, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     jumps = [];
     free = false;

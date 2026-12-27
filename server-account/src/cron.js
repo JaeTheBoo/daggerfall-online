@@ -99,6 +99,7 @@ import {
 } from './townEcon.js'; // TOWN-ECON TE2: a town's acts past the days kept; AUDIT TOWN-ECON 2 SVC-3: the shares kept once
 import { tickRegionClock } from './regionClock.js'; // FOUNDATION F2: the regions' clock, ticked with the shares
 import { settleStaleYardCells } from './yardCells.js'; // YARD-CELL: a town's yard cells built again where a cascade left them stale
+import { refundMovedHomes } from './landRefunds.js'; // a countryside home past the Bay on moved ground, given back
 import { STAFF_AUDIT_KEEP_S } from './staff.js'; // STAFF-PANEL1: the audit log's month
 import { censusDay, censusBackfill } from './staffCensus.js'; // STAFF-PANEL4-CENSUS: the census's day and its one backfill, off peak
 import { STAFF_MESSAGE_KEEP_S } from './staffMessage.js'; // STAFF-PANEL5-MESSAGE: a staff message's month
@@ -211,7 +212,19 @@ export const MINUTE_JOBS = Object.freeze([
   ],
   // YARD-CELL (yardCells.js settleStaleYardCells): a town's yard cells built again where a write no decor route made left
   // them stale - a home released, an account gone, a sweep; until then such a cell is read from its rows, as before
-  ['yard-cells', (ctx) => settleStaleYardCells(ctx.db)],
+  // and first the homes past the Bay whose ground the land moved, given back (landRefunds.js): a home gone leaves its
+  // town's cells stale for the settle after it. In the homes' own job, so no job's share shrinks
+  [
+    'yard-cells',
+    async (ctx, env) => {
+      // a record's key is minted off bytes the random source answers, where the clock's only fills them
+      const rand = (/** @type {Uint8Array} */ b) => {
+        ctx.rand(b);
+        return b;
+      };
+      return (await refundMovedHomes({ ...ctx, rand, bucket: env?.SAVES })) + (await settleStaleYardCells(ctx.db));
+    },
+  ],
   // the season's #1, counted before a reader would count it (arena.js championNow, STORM-SHED 2's kept word). AUDIT SCALE
   // A4: COUNTED ONLY WHEN A BOUT HAS COME SINCE - the board moves through a bout alone (claimArena counts it at once; no
   // route deletes an account), so a kept word no bout is newer than is stamped again rather than counted: the count

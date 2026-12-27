@@ -45,16 +45,16 @@ lease.
 
 **The reviewer** (`server-account/src/modAi.js`, `server-account/src/safetyClock.js`). On the service's minute clock,
 never in a request, it reads reported cases first, then the relay's signed feed of the public channels (World, Region,
-language, Trade, LFG - never party, guild or place talk; `src/net/safety/chatFeed.js`). It calls the Messages API with
-`MOD_AI_MODEL_DEFAULT` unless `MOD_AI_MODEL` names another, inside a daily call budget with a quarter kept for reports.
-Speakers are labelled P1, P2; lines go in as escaped data; the answer is held to a schema. A severe flagged speaker gets
-a case of its own. With `MOD_AI` `on`, a severity-3 verdict at high confidence in harassment, hate, sexual or threat
-mutes for half an hour, but only if a second read of the account's own lines agrees. With `shadow`, its verdicts are
-shown and it acts on nothing. It never bans.
+language, Trade, LFG - never party, guild, private or place talk; `src/net/safety/chatFeed.js`). It calls the Messages
+API with `MOD_AI_MODEL_DEFAULT` unless `MOD_AI_MODEL` names another, inside a daily call budget with a quarter kept for
+reports. Speakers are labelled P1, P2; lines go in as escaped data; the answer is held to a schema. A severe flagged
+speaker gets a case of its own. With `MOD_AI` `on`, a severity-3 verdict at high confidence in harassment, hate, sexual
+or threat mutes for half an hour, but only if a second read of the account's own lines agrees. With `shadow`, its
+verdicts are shown and it acts on nothing. It never bans.
 
-**A new voice's pace.** A guest or a sprout account says one public line every `NEW_VOICE_GAP_MS` (4 s), metered per
-account at the relay; a line too soon is refused to its speaker alone and put back in the field. Party, guild and place
-talk are never slowed.
+**A new voice's pace.** A guest or a sprout account says one public line or private message every
+`NEW_VOICE_GAP_MS` (4 s), metered per account at the relay; a line too soon is refused to its speaker alone and put back
+in the field. Party, guild and place talk are never slowed.
 
 **The code of conduct** (`src/net/safety/conduct.js`, `src/ui/conductCard.js`). Six rules in the player's language,
 naming hate by what it attacks, the joke included. The reviewer's brief is built from the same English lines. The token

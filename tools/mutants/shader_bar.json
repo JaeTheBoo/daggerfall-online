@@ -182,8 +182,8 @@
   {
     "name": "GB-main-menu-first",
     "file": "src/main.js",
-    "old": "    await gfxBar;\n    choice = await runCinematicFrontDoor(",
-    "new": "    choice = await runCinematicFrontDoor(",
+    "old": "    await gfxBar;\n    choice = await runTitleFrontDoor(",
+    "new": "    choice = await runTitleFrontDoor(",
     "tests": [
       "test/ui/gfxprepbar.test.js"
     ],

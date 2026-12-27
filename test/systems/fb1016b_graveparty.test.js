@@ -55,7 +55,7 @@ import { withoutCarried } from '../../src/world/interior/interiorShared.js';   /
 import { carriedPieces } from '../../src/systems/item/itemIds.js';
 import { validLootList, LOOT_LIST_MAX, LOOT_NEWER_TEXT } from '../../src/systems/loot/loot.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, lootLuck } from '../../src/systems/statMods.js';
 import { dungeonRarityTier, dungeonFamily } from '../../src/systems/loot/lootRarity.js';
 import { enemyDisplayName, ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import * as RL from '../../src/systems/roomLoot.js';
@@ -395,7 +395,7 @@ function tombPlayer(net, acct, party, me = PLAYERS[acct]) {
     quickLootTake: () => false, silverFindKey: () => null, silverFindAt: () => {}, showPickups: null, lootPile: () => null, RANDOM_TREASURE_ARCHIVE: 216, ENEMY_BASICS,
     presentNpcInfoText: (s) => s, LOOT_NEWER_TEXT, LOOT_LIST_MAX,
     searchKey, searchCooldownLeft, markSearched, isPicked, searchedText, searchName, rollSearchOutcome, mintSearchFind, searchMessage, SEARCH_KINDS, pickSearchUndead, pickRosterFoe, rollSearchElite,
-    effectiveLevel, liveStat, dungeonRarityTier, dungeonFamily, worldMinutes, sharedClockOn, sharedClassicMinutes, wallMsForClassicMinutes,
+    effectiveLevel, liveStat, lootLuck, dungeonRarityTier, dungeonFamily, worldMinutes, sharedClockOn, sharedClassicMinutes, wallMsForClassicMinutes,
     peerHanded, validLootList, respawnDue, createSearchRoom, ActionTextBox, enemyDisplayName, withoutCarried, carriedPieces,
     searchFoeCount: () => 2, searchFoeSpots: () => [], spawnLooseFoe: () => {},
   };

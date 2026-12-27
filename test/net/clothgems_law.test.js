@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 import {
   WEAVE_RECIPES, SPIN_RECIPES, WOOL_FURS, LINEN_FIBRE, LINEN_IN, SPIN_IN, WORK_RECIPES, HIDES, hideOfFoe, LINEN, WOOL,
-  PLANT_GROUP_TEMPLATES, COUNTER_ONLY, WEAVERS_STOCK, stockOf, smeltOrigin,
+  PLANT_GROUP_TEMPLATES, COUNTER_ONLY, WEAVERS_STOCK, stockOf, smeltOrigin, smeltRecipe,
 } from '../../src/net/professionLaw.js';
 import {
   RECIPES, OUTFITTING_RECIPES, PELTS, recipeById, firstCraftKey, firstCraftKin, firstCraftPays, counterMade,
@@ -39,9 +39,9 @@ test('CLOTH-GEMS law: WOOL IS SPUN FROM FURS Hunting already gives - the Rat, Wo
   assert.deepEqual(smeltOrigin(SPIN_RECIPES[0], 3, [1]), { own: 2, bought: 1 });
 });
 
-test('CLOTH-GEMS law: LINEN IS WOVEN FROM ROOT TENDRILS - DFU\'s plant 12, of both plant groups so a recipe a land, a common herb of the mountain woods, the haunted woods and the swamp that the winter keeps, two a bolt at the loom, no XP (mutants: the herb, a land dropped, the ratio)', () => {
+test('CLOTH-GEMS law: LINEN IS WOVEN FROM ROOT TENDRILS - DFU\'s plant 12, of both of DFU\'s plant groups and one ingredient here, so one recipe, a common herb of the mountain woods, the haunted woods and the swamp that the winter keeps, two a bolt at the loom, no XP (mutants: the herb, a land dropped, the ratio)', () => {
   assert.equal(LINEN_FIBRE, 12);
-  assert.ok(PLANT_GROUP_TEMPLATES.p1.includes(12) && PLANT_GROUP_TEMPLATES.p2.includes(12), 'the northern and the southern');
+  assert.ok(PLANT_GROUP_TEMPLATES.p1.includes(12) && !PLANT_GROUP_TEMPLATES.p2.includes(12), 'one row, the northern');
   assert.equal(herbTier(12), 1, 'a common herb\'s tier');
   assert.ok([SEASONS.Spring, SEASONS.Summer, SEASONS.Fall, SEASONS.Winter].every((s) => herbInSeason(12, s)), 'the Roots grow in winter');
   const grows = Object.entries(HERB_TABLES).filter(([, rows]) => rows.some((row) => row.includes(12))).map(([c]) => Number(c)).sort((a, b) => a - b);
@@ -49,9 +49,10 @@ test('CLOTH-GEMS law: LINEN IS WOVEN FROM ROOT TENDRILS - DFU\'s plant 12, of bo
   assert.equal(LINEN_IN, 2);
   const linen = WEAVE_RECIPES.filter((r) => r.out === LINEN.key);
   assert.deepEqual(linen.map((r) => [r.id, r.inputs.map((i) => `${i.n} ${i.key}`).join(), r.station, r.xp]), [
-    ['weave:linen-north', '2 p1:12', 'loom', null], ['weave:linen-south', '2 p2:12', 'loom', null],
+    ['weave:linen-north', '2 p1:12', 'loom', null],
   ]);
-  assert.deepEqual(producersOf(LINEN.key).map((r) => r.id), ['weave:linen-north', 'weave:linen-south'], 'a chain weaves it from either land\'s');
+  assert.deepEqual(producersOf(LINEN.key).map((r) => r.id), ['weave:linen-north']);
+  assert.equal(smeltRecipe('weave:linen-south'), smeltRecipe('weave:linen-north'), 'the retired southern weave reads as the one weave');
 });
 
 test('CLOTH-GEMS law: AUDIT 32 S1 JUDGES THE UNITS - the recipes it judges are the 152 made wholly of the Weavers\' Linen and Wool; each pays its first where its units are the character\'s own and never where they are not; every other recipe pays whatever its units; the counter still sells both, bought (mutants: own ignored, own always, the judged set widened or narrowed)', () => {

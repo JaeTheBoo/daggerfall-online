@@ -1023,7 +1023,7 @@
   {
     "name": "CSA-J-host-preload-skipped",
     "file": "src/scenes/world.js",
-    "old": "      if (csaRuntime) await csa.preload();   // CSA-J (the audit)",
+    "old": "      if (csaRuntime) await csa.loadHulls();   // CSA-J (the audit)",
     "new": "      // CSA-J (the audit)",
     "tests": [
       "test/systems/comeSailAway/csa_close.test.js"

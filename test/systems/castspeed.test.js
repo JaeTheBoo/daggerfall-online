@@ -45,12 +45,12 @@ function classicTimes(rate) {
   return [Math.round(release * 100) / 100, Math.round(t * 100) / 100];
 }
 
-test('CAST-SPEED: the rate - Speed 50 casts at 1, a quarter either way at 100 and 0, clamped; the modifiers add their percent', () => {
+test('CAST-SPEED: the rate - Speed 50 casts at 1, a quarter either way at 100 and 0, on past 100; the modifiers add their percent', () => {
   assert.equal(CS.CAST_SPEED_PIVOT, 50);
   assert.equal(CS.CAST_SPEED_SPAN, 200);
   assert.deepEqual([CS.CAST_RATE_MIN, CS.CAST_RATE_MAX], [0.5, 2]);
   assert.deepEqual([0, 10, 50, 90, 100].map(CS.speedCastRate), [0.75, 0.8, 1, 1.2, 1.25]);
-  assert.deepEqual([-20, 140, NaN, undefined].map(CS.speedCastRate), [0.75, 1.25, 1, 1], 'the attribute clamped; no number is the pivot');
+  assert.deepEqual([-20, 110, NaN, undefined].map(CS.speedCastRate), [0.75, 1.3, 1, 1], 'floored at 0, on past 100; no number is the pivot');
   assert.equal(CS.castRate(null), 1, 'no caster, rate 1');
   assert.equal(CS.castRate(caster(50)), 1);
   assert.equal(CS.castRate(caster(100)), 1.25);

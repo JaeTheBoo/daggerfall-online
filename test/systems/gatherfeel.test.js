@@ -22,7 +22,7 @@ import { createMineAct, MINE_POINTS } from '../../src/systems/mineAct.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createFishAct, FLY_S } from '../../src/systems/fishAct.js';
-import { CHOP_ACT, MINE_ACT, HERB_ACT, BASKET_ACT, TRACE_ACT, FISH_ACT, chopsFor } from '../../src/net/professionLaw.js';
+import { CHOP_ACT, MINE_ACT, HERB_ACT, TRACE_ACT, FISH_ACT, chopsFor } from '../../src/net/professionLaw.js';
 import { HIT_FRAME_MELEE, MELEE_NUM_FRAMES, MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { DEFAULT_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { FALL_S } from '../../src/scenes/treeHost.js';
@@ -203,7 +203,7 @@ test('GATHER-FEEL G6: the strike\'s beats - the pick\'s swing (a heavier head, l
   assert.ok(p < 1);
 });
 
-test('GATHER-FEEL G7: the herb\'s beats - a kneel among the leaves as the act begins; the steady hand bruised once; the herb pulled at the end, bruised or not; the Basket\'s glint shown, a find, a glint gone unfound (mutants: the kneel lost, the pluck on a let-go, a bruise every frame)', () => {
+test('GATHER-FEEL G7: the herb\'s beats - a kneel among the leaves as the act begins; the steady hand bruised once; the herb pulled at the end, bruised or not (mutants: the kneel lost, the pluck on a let-go, a bruise every frame)', () => {
   const hand = beatsOf(createHerbAct({ kind: 'hand' }), 40, (a) => a.tick(0.1));
   assert.deepEqual(hand.map((b) => b[0]), ['kneel', 'pluck']);
   const turn = { yaw: 0, pitch: 0 };
@@ -212,14 +212,6 @@ test('GATHER-FEEL G7: the herb\'s beats - a kneel among the leaves as the act be
   assert.ok(HERB_ACT.steadyS < 6);
   const letGo = beatsOf(createHerbAct({ kind: 'steady' }), 60, (a, i) => a.tick(0.1, { held: i < 4, view: turn, pos: { x: 0, z: 0 } }));
   assert.deepEqual(letGo.map((b) => b[0]), ['kneel'], 'let go before the end: nothing pulled');
-  // the Basket: three glints - found, missed, found
-  const basket = beatsOf(createHerbAct({ kind: 'basket', rng: dice(0.1, 0.5, 0.9) }), 400, (a) => {
-    const st = a.state;
-    const press = st.spot >= 0 && st.showing > 0.2 && st.find !== 1;
-    a.tick(0.05, { attack: press });
-  });
-  assert.deepEqual(basket.map((b) => b[0]), ['kneel', 'sparkle', 'find', 'sparkle', 'miss', 'sparkle', 'find']);
-  assert.equal(BASKET_ACT.finds, 3);
 });
 
 test('GATHER-FEEL G8: the knife\'s beats - the knife going in, each point passed a stroke, its pitch climbing along the line, a slip a tear, the pelt off at the end; Gentle acts the pelt alone (mutants: the pitch flat, the slip unheard)', () => {
@@ -549,30 +541,23 @@ test('GATHER-FEEL G15: a harvest refused before its last blow lands takes nothin
   } finally { setForagingHost(null); }
 });
 
-test('GATHER-FEEL G16: an act with nothing in the air goes at its end - a patch\'s last harvest (its herbs, then its Basket) takes its flats down on the frame the search ends; the kneel and the herb pulled heard at the patch (mutant: the act with no blow left waiting)', async () => {
+test('GATHER-FEEL G16: an act with nothing in the air goes at its end - a patch\'s one harvest takes its flats down on the frame the act ends; the kneel and the herb pulled heard at the patch (mutant: the act with no blow left waiting)', async () => {
   try {
     const t = await rig({ answer: (b) => ({ ok: true, data: { node: b.node, kind: b.kind, material: 'herb:red-rose', qty: 1, xp: 5, track: { profession: 'herbalism', xp: 5, rank: 0 }, today: 1 } }) });
-    const p = t.host.nodesOf(PX, 150).find((n) => n.kind === 'herb' && n.tier === 1);
-    assert.ok(p, 'a tier-1 patch');
+    const p = t.host.nodesOf(PX, 150).find((n) => n.kind === 'herb' && n.tier === 1 && !n.tree);
+    assert.ok(p, 'a tier-1 patch on the ground');
     const drawn = t.centers();
     t.face(p);
     t.host.tick(0.016);
-    assert.equal(t.host.press(), true, 'the herbs first');
-    for (let i = 0; i < 40 && t.host.acting(); i++) t.host.tick(0.05);
-    assert.equal(t.host.acting(), false);
-    for (let i = 0; i < 4; i++) await tick();
-    assert.equal(t.centers(), drawn, 'the herbs alone: the patch stands for its food');
+    assert.equal(t.host.press(), true, 'the herbs');
+    let ended = false;
+    for (let i = 0; i < 40 && !ended; i++) { t.host.tick(0.05); ended = !t.host.acting(); }
+    assert.ok(ended);
+    for (let i = 0; i < 4; i++) await tick();   // no host frame past the act's end: what goes went with it
+    assert.ok(t.centers() < drawn, 'the frame the act ended: the patch gone, nothing waiting on a blow');
     const heard = keysOf(t.audio.shots).map(sfxOf);
     assert.deepEqual(heard.filter((s) => s === 'rustle' || s === 'pluck'), ['rustle', 'pluck'], 'the kneel, the herb pulled');
     assert.ok(t.audio.shots.find((s) => sfxOf(s.key) === 'pluck').at, 'at the patch');
-    t.face(p);
-    t.host.tick(0.016);
-    assert.equal(t.host.press(), true, 'then the Basket');
-    let ended = false;
-    for (let i = 0; i < 400 && !ended; i++) { t.host.tick(0.05); ended = !t.host.acting(); }
-    assert.ok(ended);
-    for (let i = 0; i < 4; i++) await tick();   // no host frame past the search's end: what goes went with it
-    assert.ok(t.centers() < drawn, 'the frame the search ended: the patch gone, nothing waiting on a blow');
     t.host.dispose();
   } finally { setForagingHost(null); }
 });

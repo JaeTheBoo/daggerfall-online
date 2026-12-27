@@ -1,12 +1,8 @@
-// RVN-OWN-KNEEL (FIELD BUGS 2026-10-17g, bible/01-Overview/bugs/Field-Bugs-2026-10-17g.md; the Discord's #general,
-// Dude7ox: "Disintegrate just outright kills your rev with no option to hire", the screenshot "REVENANT SLAIN - Skulthor,
-// Psytha's Shadow - Rank 9 - Vampire - Elite ... Has fallen. Your revenant is no more."; the owner: "Hmm thought I fixed
-// this"). RVN-OWNERS-CHOICE (2026-10-16b) took the delete away from everyone else's Disintegrate and kept it for the
-// owner's own (revenantFate.js ownersWholeKill passed the owner's whole blow over the stand, the will AND the kneel).
-// Now the owner's own whole blow passes the stand and the will - the Disintegrate's edge, Revenants.md 19 and 20 - and
-// still kneels it: the kill-or-spare is never skipped. A host with no fates (exterior.js) lets it die as before.
-// Pinned over the REAL street pool (the real Disintegrate through the host's sink, the pool's own choice) and the
-// dungeon's door mounted from its own source over the real law.
+// The owner's own whole blow on their revenant (the Razor's whole-health strike) passes its last stand and its will and
+// still kneels it: the kill-or-spare is never skipped. A host with no fates (exterior.js) lets it die as before. A
+// Disintegrate never reaches it: it stands as the champion it was, and a hard foe takes no instant death
+// (eliteFoes.js refusesInstantDeath). Pinned over the real street pool (the real strike at the pool's own door, the
+// pool's own choice) and the dungeon's door mounted from its own source over the real law.
 import '../../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +23,7 @@ const { setRevenantPresenter } = await import('../../../src/systems/revenant/rev
 const { setTacticsClock, resetTactics } = await import('../../../src/ai/tactics.js');
 const { resetBlows } = await import('../../../src/ai/foeBlows.js');
 const { setWorldMinutes } = await import('../../../src/systems/worldTick.js');
-const { _resetPartyScaleForTests } = await import('../../../src/systems/party/partyScale.js');
+const { _resetPartyScaleForTests, markWholeBlow } = await import('../../../src/systems/party/partyScale.js');
 const { applySpell } = await import('../../../src/systems/effects.js');
 const { buildCustomSpell, blankEffectSettings } = await import('../../../src/systems/spell/spellMaker.js');
 const { createExteriorFoes } = await import('../../../src/scenes/exteriorFoes.js');
@@ -97,6 +93,12 @@ function disintegrate(c, g) {
   const out = applySpell(spell, c.me.level, g.entity, sinks, () => 0.5, { level: c.me.level, entity: c.me }, {});
   assert.equal(out.disintegrated, 1, 'the spell landed');
 }
+/** The owner's whole blow on `g`, as artifactEffects.js lands the Razor's whole-health strike: the foe marked, then the
+ *  swing at the pool's own door. A weapon's blow, so a hard foe's ward lets it through. */
+function razor(c, g) {
+  markWholeBlow(g.entity);
+  c.pool.damageFoe(g, g.entity.health, [0, 0, 3], null, { fromPlayer: true, kind: 'melee' });
+}
 async function stand(c, rank, at = [0, 0, 0]) {
   const r = revenantOf(c.me, rank);
   const f = await c.pool.spawnFoe(2, at, { feetGiven: true, level: 6, revenant: r });
@@ -105,10 +107,14 @@ async function stand(c, rank, at = [0, 0, 0]) {
   return { r, f };
 }
 
-test('RVN-OWN-KNEEL THE REPORT, on the real street pool: MY OWN Disintegrate on my revenant KNEELS it - alive at 1, its record open, the choice offered (Kill, Spare); Spare swears it to me, the "option to hire" (mutants: my kill dies as before; any whole blow skips the kneel)', async () => {
+test('RVN-OWN-KNEEL on the real street pool: MY OWN whole blow on my revenant KNEELS it - alive at 1, its record open, the choice offered (Kill, Spare); Spare swears it to me; my Disintegrate takes nothing from it, a hard foe (mutants: my kill dies as before; any whole blow skips the kneel)', async () => {
   const c = client();
   const { r, f } = await stand(c, 1);
+  const full = f.entity.health;
   disintegrate(c, f);
+  assert.equal(f.entity.health, full, 'a champion takes no instant death');
+  assert.equal(f.yielded, undefined, 'nor kneels to one');
+  razor(c, f);
   assert.equal(f.dead, false, 'not deleted');
   assert.ok(f.yielded, 'it kneels');
   assert.equal(f.entity.health, 1);
@@ -121,11 +127,11 @@ test('RVN-OWN-KNEEL THE REPORT, on the real street pool: MY OWN Disintegrate on 
   assert.equal(N.revenantById(r.id).sworn, true, 'spared: sworn to me, a companion');
 });
 
-test('RVN-OWN-KNEEL RANK 3, its will unbroken: my own Disintegrate passes its last stand AND its will - the Disintegrate\'s edge, Revenants.md 19 and 20 - and kneels it; Kill then executes it, the record closed as executed, its trophy in the pile (mutants: my kill asks the will; my kill brings the stand; my kill dies as before)', async () => {
+test('RVN-OWN-KNEEL RANK 3, its will unbroken: my own whole blow passes its last stand AND its will and kneels it; Kill then executes it, the record closed as executed, its trophy in the pile (mutants: my kill asks the will; my kill brings the stand; my kill dies as before)', async () => {
   const c = client();
   const { r, f } = await stand(c, 3);
   assert.equal(FT.revenantWillHolds(f), true, 'its will unbroken - any other killing blow would stand it, then lose it to the smoke');
-  disintegrate(c, f);
+  razor(c, f);
   assert.equal(f.roaring, undefined, 'no last stand');
   assert.equal(f.leaving, undefined, 'no tearing away');
   assert.equal(f.dead, false);
@@ -141,15 +147,15 @@ test('RVN-OWN-KNEEL RANK 3, its will unbroken: my own Disintegrate passes its la
   step(c.pool);
   assert.equal(f.dead, true); assert.equal(f.executed, true);
   const rec = N.revenantById(r.id);
-  assert.equal(rec.defeated, true); assert.equal(rec.fate, 'executed', 'closed by my choice, not by the spell');
+  assert.equal(rec.defeated, true); assert.equal(rec.fate, 'executed', 'closed by my choice, not by the blow');
   assert.equal(c.drops.length, 1, 'one pile');
   assert.ok(c.drops[0].items.includes(trophy), 'its trophy in it');
 });
 
-test('RVN-OWN-KNEEL A HOST WITH NO FATES (exterior.js\'s pool): my own Disintegrate kills it as before - nothing there can open the choice, so nothing kneels it (mutants: the street\'s fates gate dropped)', async () => {
+test('RVN-OWN-KNEEL A HOST WITH NO FATES (exterior.js\'s pool): my own whole blow kills it as before - nothing there can open the choice, so nothing kneels it (mutants: the street\'s fates gate dropped)', async () => {
   const c = client(false);
   const { r, f } = await stand(c, 1);
-  disintegrate(c, f);
+  razor(c, f);
   assert.equal(f.yielded, undefined, 'no kneel where no choice can open');
   assert.equal(f.dead, true);
   assert.equal(N.revenantById(r.id).defeated, true);
@@ -184,7 +190,7 @@ test('RVN-OWN-KNEEL UNDERGROUND (the dungeon\'s door): my own whole blow kneels 
   const arm = dungeonDeathArm(scope);
   const at = async (rank, extra = {}) => { const { f } = await stand(c, rank); f.entity.health = 0; return Object.assign(f, extra); };
   const run = (f, whole, fromPlayer, peer) => { seen.length = 0; const out = arm(f, whole, fromPlayer, peer); return seen[0] ?? out; };
-  assert.equal(run(await at(1), true, true, false), 'kneel', 'my own Disintegrate kneels it');
+  assert.equal(run(await at(1), true, true, false), 'kneel', 'my own whole blow kneels it');
   assert.equal(run(await at(3), true, true, false), 'kneel', 'rank 3: past its stand, to its knees');
   const stood = await at(3, { _lastStood: true });
   assert.equal(FT.revenantWillHolds(stood), true);

@@ -8,6 +8,7 @@
 import { overRate } from './accounts.js';
 import { boardKeyOk } from '../../src/net/boardLaw.js';
 import { visibleText, worldPixelOk } from '../../src/net/wire.js';
+import { placeLandOk } from '../../src/net/landWitnessLaw.js';
 
 /** A town's longest name, in characters (a MAPS.BSA name is 32 bytes; a town past the Bay is named by the game). */
 export const BOARD_PLACE_NAME_MAX = 48;
@@ -24,14 +25,16 @@ export function boardPlaceName(name) {
 }
 
 /**
- * A town's board named: `{ map, name, px, py }`, kept as the newest word for that map id. A name the row already holds
- * writes nothing. The caller has asked whether the board is open to this account.
+ * A town's board named: `{ map, name, px, py, land }`, kept as the newest word for that map id. A name the row already
+ * holds writes nothing, nor does a board past the Bay named on an older land. The caller has asked whether the board is
+ * open to this account.
  * @param {{ db: any, nowS: number }} ctx @param {{ id: string }} player @param {any} body
  */
 export async function nameBoardPlace(ctx, player, body) {
   const mapId = Number(body?.map);
   const name = boardPlaceName(body?.name);
   if (!boardKeyOk(mapId) || !name || !worldPixelOk(body?.px) || !worldPixelOk(body?.py)) return { error: 'bad-place' };
+  if (!placeLandOk(body.px, body.py, body.land)) return { ok: true, named: false };
   if (await overRate(ctx, `boardplace:${player.id}`, BOARD_PLACES_HOUR_MAX, 3600)) return { error: 'board-rate' };
   const written = await ctx.db
     .prepare(

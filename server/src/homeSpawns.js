@@ -2,28 +2,82 @@
 // A character's own gathering nodes, as its home keeps them (src/net/realm/spawnLaw.js). The road tells the home
 // each map pixel the character stands in (homeSeats.js). The home rolls the pixels in reach and tells its page each
 // roll in sight, with its seed. A page about to harvest asks a voucher for a roll it still sees, and the account
-// service checks it. The ledger lives in the home's memory: a home that forgot it rolls the same seeds again inside
-// the half hour, so a restart or a new sign-in gains a character no early roll.
+// service checks it. The ledger is kept in the home's storage as well as its memory, because the relay lets a quiet
+// home sleep and wakes a new instance with empty memory. A woken home without it would refuse a voucher for every roll
+// its page still shows.
 import {
   newSpawnLedger, standSpawns, shownSpawns, shownRoll, spawnSeed, spawnVoucher, vouchAskOk,
+  spawnPixelKey, spawnPixelOk, spawnWindowOk, SPAWN_ROLLS_MOST,
 } from '../../src/net/realm/spawnLaw.js';
 
 /** The least milliseconds between two log lines of one home's spent budget. */
 const SPENT_LOG_MS = 60_000;
+/** The home's storage key for its ledger. */
+export const SPAWNS_KEY = 'home:spawns';
 
 /**
  * What a home keeps of its spawns: the ledger, the seeds it worked out by roll, the list it last told its page, the
  * newest stand (so an older stand's slower seeds tell nothing), and when it last logged a spent budget.
  * @typedef {{ ledger: import('../../src/net/realm/spawnLaw.js').SpawnLedger, seeds: Map<string, number>, told: string, stand: number, spentLogged: number }} HomeSpawns
  */
-/** @type {WeakMap<object, HomeSpawns>} */
+/** Each home instance's spawns, as a promise: two asks at a wake read the storage once. @type {WeakMap<object, Promise<HomeSpawns>>} */
 const kept = new WeakMap();
 
-/** The spawns home `home` keeps, made at first ask. @param {object} home @param {number} now @returns {HomeSpawns} */
-function spawnsOf(home, now) {
+/**
+ * The ledger a stored record holds, or null for a record out of shape. A roll out of shape is left out.
+ * @param {any} record @returns {import('../../src/net/realm/spawnLaw.js').SpawnLedger | null}
+ */
+export function ledgerFromRecord(record) {
+  if (!record || typeof record !== 'object' || !Array.isArray(record.rolls)) return null;
+  const { at, budget, filled } = record;
+  const budgetOk = Number.isSafeInteger(budget) && budget >= 0 && budget <= SPAWN_ROLLS_MOST;
+  if ((at !== null && !spawnPixelOk(at)) || !budgetOk || !Number.isFinite(filled)) return null;
+  /** @type {Map<string, import('../../src/net/realm/spawnLaw.js').SpawnRoll>} */
+  const rolls = new Map();
+  for (const roll of record.rolls) {
+    if (!spawnPixelOk([roll?.x, roll?.y]) || !spawnWindowOk(roll.d, roll.w) || !Number.isFinite(roll.made)) continue;
+    rolls.set(spawnPixelKey(roll.x, roll.y), { x: roll.x, y: roll.y, d: roll.d, w: roll.w, made: roll.made });
+  }
+  return { at: at === null ? null : [at[0], at[1]], budget, filled, rolls };
+}
+
+/**
+ * The ledger as the home's storage keeps it: its rolls as a list.
+ * @param {import('../../src/net/realm/spawnLaw.js').SpawnLedger} ledger
+ */
+export const ledgerRecord = ({ at, budget, filled, rolls }) => ({ at, budget, filled, rolls: [...rolls.values()] });
+
+/**
+ * The spawns home `home` keeps: read from its storage at the first ask after a wake, else a new ledger.
+ * @param {any} home @returns {Promise<HomeSpawns>}
+ */
+function spawnsOf(home) {
   let spawns = kept.get(home);
-  if (!spawns) kept.set(home, (spawns = { ledger: newSpawnLedger(now), seeds: new Map(), told: '', stand: 0, spentLogged: -Infinity }));
+  if (!spawns) kept.set(home, (spawns = readSpawns(home)));
   return spawns;
+}
+
+/** The spawns read from home `home`'s storage. A failed read starts a new ledger. @param {any} home @returns {Promise<HomeSpawns>} */
+async function readSpawns(home) {
+  let ledger = null;
+  try {
+    ledger = ledgerFromRecord(await home.state.storage.get(SPAWNS_KEY));
+  } catch (e) {
+    console.log(`spawns: ${home.held?.id ?? '?'} ledger unread: ${e}`);
+  }
+  return { ledger: ledger ?? newSpawnLedger(Date.now()), seeds: new Map(), told: '', stand: 0, spentLogged: -Infinity };
+}
+
+/**
+ * Write the ledger of `spawns` to home `home`'s storage. A failed write is logged: the memory still holds it.
+ * @param {any} home @param {HomeSpawns} spawns
+ */
+async function keepLedger(home, spawns) {
+  try {
+    await home.state.storage.put(SPAWNS_KEY, ledgerRecord(spawns.ledger));
+  } catch (e) {
+    console.log(`spawns: ${home.held?.id ?? '?'} ledger unwritten: ${e}`);
+  }
 }
 
 /** A roll's key among the seeds. @param {{ x: number, y: number, d: number, w: number }} roll */
@@ -65,12 +119,15 @@ async function spawnsFrame(home, spawns) {
  * @param {any} home the Character @param {[number, number]} at
  */
 export async function spawnStood(home, at) {
+  // a home the road's ask woke has not read its held character yet
+  await home._ready();
   if (!home.held?.id) return { ok: true, held: false };
+  const spawns = await spawnsOf(home);
   const now = Date.now();
-  const spawns = spawnsOf(home, now);
   const { ledger, made } = standSpawns(spawns.ledger, at, now);
   spawns.ledger = ledger;
   const stand = ++spawns.stand;
+  await keepLedger(home, spawns);
   if (ledger.budget < 1 && now - spawns.spentLogged >= SPENT_LOG_MS) {
     spawns.spentLogged = now;
     console.log(`spawns: ${home.held.id} rolls spent at ${at[0]},${at[1]}`);
@@ -92,10 +149,13 @@ export async function spawnStood(home, at) {
  */
 export async function spawnsAsked(home, ws) {
   if (!saidHello(ws) || !home.held?.id) return;
+  const spawns = await spawnsOf(home);
   const now = Date.now();
-  const spawns = spawnsOf(home, now);
   const at = spawns.ledger.at;
-  if (at) spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;
+  if (at) {
+    spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;
+    await keepLedger(home, spawns);
+  }
   const frame = await spawnsFrame(home, spawns);
   if (frame) home._tellOne(ws, frame);
 }
@@ -111,9 +171,13 @@ export async function vouchAsked(home, ws, m) {
   const h = home.held;
   if (!saidHello(ws) || typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');
   if (!vouchAskOk(m)) return no('shape');
-  const spawns = kept.get(home);
-  const roll = spawns ? shownRoll(spawns.ledger, m.x, m.y, m.d, m.w) : null;
-  if (!roll) return no('gone');
+  const { ledger } = await spawnsOf(home);
+  const roll = shownRoll(ledger, m.x, m.y, m.d, m.w);
+  if (!roll) {
+    const standing = ledger.at ? ledger.at.join(',') : 'nowhere';
+    console.log(`spawns: ${h.id} voucher refused (gone) for ${m.x},${m.y} half hour ${m.w}, standing at ${standing}`);
+    return no('gone');
+  }
   const v = await spawnVoucher(home.env?.VAULT_KEY, h.player, h.id, roll, Math.floor(Date.now() / 1000));
   if (!v) return no('key');
   home._tellOne(ws, { t: 'vouched', q, v });

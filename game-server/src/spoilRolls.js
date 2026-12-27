@@ -12,7 +12,7 @@ import { sdSpoilsList } from '../../src/systems/superDungeon/sdSpoils.js';
 import { starSpoilsList } from '../../src/systems/starfall/starSpoils.js';
 import { egSpoilsList, egReliquaryList, EG_EMBERS_MAX, EG_RELIQUARIES_MAX } from '../../src/systems/eliteGates/egSpoils.js';
 import { egSpoilsPasses } from '../../src/net/eliteGates/egPay.js';
-import { delveVaultList, vaultDungeonType } from './delveVaultRoll.js';
+import { delveVaultList, vaultLocationOf } from './delveVaultRoll.js';
 import { starOk } from '../../src/net/starfall/starfallLaw.js';
 import { RAID_TYPES } from '../../src/net/raid/raidLaw.js';
 import { STAFF_EVENT_BOARD_MAX } from '../../src/net/staffEvent/staffEventLaw.js';
@@ -25,11 +25,17 @@ import { SITE_POOLS } from '../../src/net/realm/siteTerms.js';
 
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
+/** A roll whose dungeon's day's roll is not in hand: the home asks again (vaultDayRoll.js reads it first). */
+const UNLAID = Object.freeze({ ok: false, why: 'day' });
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Number.isInteger(v) && /** @type {number} */ (v) >= lo && /** @type {number} */ (v) <= hi;
 const EARNED = ['dealt', 'stood'];
 
-/** Each pool's terms, checked, and its roll. @type {Record<string, { ok: (t: any) => boolean, roll: (seed: number, lv: number, t: any) => any[] }>} */
+/**
+ * Each pool's terms, checked, and its roll: null where it cannot be rolled yet. `dayRoll` is the day's roll the judge's
+ * main thread read for a delve vault's room (vaultDayRoll.js), never the ask's own.
+ * @type {Record<string, { ok: (t: any) => boolean, roll: (seed: number, lv: number, t: any, dayRoll: ?{ day: number, roll: object }) => any[] | null }>}
+ */
 const ROLLS = {
   gate: {
     ok: (t) => [...EARNED, 'rite'].includes(t.x) && (t.r === undefined || t.r === 1) && (t.p === undefined || whole(t.p, 1, 7)),
@@ -44,9 +50,18 @@ const ROLLS = {
   tithe: { ok: () => true, roll: (seed, lv) => titheList(seed, lv) },
   star: { ok: (t) => starOk(t.n, t.k), roll: (seed, lv, t) => starSpoilsList(seed, lv, t.n, t.k) },
   eg: { ok: (t) => egTermsOk(t), roll: (seed, lv, t) => (t.q === 'x' ? egReliquaryList(seed, lv, t.rl) : egSpoilsList(seed, lv, t.w, { lord: t.lk, pity: t.pi, goldOnly: t.go === 1, embers: t.em })) },
-  // a delve's vault, over the pile of the dungeon the files name for its room
-  delve: { ok: (t) => typeof t.w === 'string' && (t.t === 0 || t.t === 1), roll: (seed, lv, t) => delveVaultList(seed, lv, { dungeonType: vaultDungeonType(t.w), elite: t.t === 1 }) },
+  // a delve's vault, over the pile of the dungeon its room is laid from
+  delve: { ok: (t) => typeof t.w === 'string' && (t.t === 0 || t.t === 1), roll: (seed, lv, t, dayRoll) => delveVaultRolled(seed, lv, t, dayRoll) },
 };
+
+/**
+ * A delve vault's roll over the dungeon its receipt's room `t.w` is laid from, or null while that room's day's roll is
+ * not in hand. @param {number} seed @param {number} level @param {any} terms @param {?{ day: number, roll: object }} dayRoll
+ */
+function delveVaultRolled(seed, level, terms, dayRoll) {
+  const location = vaultLocationOf(terms.w, dayRoll);
+  return location && delveVaultList(seed, level, { location, elite: terms.t === 1 });
+}
 
 /** An Elite Breach's terms, as the home reads them off the account service's claim (server/src/homeEgSpoils.js): a
  *  Redoubt's number, lord, forced passes, gold alone and embers, or an end's opened circles. @param {any} t */
@@ -68,20 +83,28 @@ const askOk = (m) =>
   record(m.t) &&
   ROLLS[m.p].ok(m.t);
 
-/** A pool's roll as the wire carries it: the list's things, plain data. @param {any} m */
-export function spoilRolled(m) {
-  const list = ROLLS[m.p].roll(m.c >>> 0, m.lv, m.t);
-  return JSON.parse(JSON.stringify(list.slice(0, SPOIL_SLOTS_MAX)));
+/**
+ * A pool's roll as the wire carries it: the list's things, plain data, or null where it cannot be rolled yet.
+ * @param {any} m @param {?{ day: number, roll: object }} [dayRoll] the day's roll read for a delve vault's room
+ */
+export function spoilRolled(m, dayRoll = null) {
+  const list = ROLLS[m.p].roll(m.c >>> 0, m.lv, m.t, dayRoll);
+  return list ? JSON.parse(JSON.stringify(list.slice(0, SPOIL_SLOTS_MAX))) : null;
 }
 
-/** The answer to a roll's body, as the judge answers an act: never a save. @param {any} m */
-export function spoilRolledBody(m) {
+/**
+ * The answer to a roll's body, as the judge answers an act: never a save.
+ * @param {any} m @param {?{ day: number, roll: object }} [dayRoll] the day's roll read for a delve vault's room
+ */
+export function spoilRolledBody(m, dayRoll = null) {
   if (SPOIL_EARNED.includes(m?.p)) return earnedRolledBody(m);
   if (m?.p === 'errand') return errandRolledBody(m);
   if (SITE_POOLS.includes(m?.p)) return siteRolledBody(m);
   if (!askOk(m)) return { status: 400, body: SHAPE, k: SPOIL_ROLL_KIND, id: '-' };
   try {
-    return { status: 200, body: { ok: true, ls: asOnlinePage(() => spoilRolled(m)) }, k: SPOIL_ROLL_KIND, id: '-' };
+    const list = asOnlinePage(() => spoilRolled(m, dayRoll));
+    if (!list) return { status: 503, body: UNLAID, k: SPOIL_ROLL_KIND, id: '-' };
+    return { status: 200, body: { ok: true, ls: list }, k: SPOIL_ROLL_KIND, id: '-' };
   } catch (e) {
     return { status: 500, body: FAILED, k: SPOIL_ROLL_KIND, id: '-', note: /** @type {any} */ (e)?.name ?? 'Error' };
   }

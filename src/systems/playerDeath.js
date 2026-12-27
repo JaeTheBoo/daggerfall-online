@@ -27,7 +27,7 @@
 
 import { EYE_HEIGHT, CAPSULE_HEIGHT } from '../player/motor.js';
 import { SOUND } from './soundClips.js';
-import { RACES } from './races.js';
+import { RACES, classicRaceId } from './races.js';
 import { combatVoicesEnabled } from '../combat/combatVoices.js'; // SETT: reads the store at the point of use
 
 export const DEATH_FALL_SPEED = 2.5; // PlayerDeath.fallSpeed
@@ -49,7 +49,7 @@ const PAIN3 = Object.freeze({
   [RACES.Khajiit]: [SOUND.KhajiitMalePain3, SOUND.KhajiitFemalePain3],
   [RACES.Argonian]: [SOUND.ArgonianMalePain3, SOUND.ArgonianFemalePain3],
 });
-export const raceGenderPain3Sound = (race, gender) => PAIN3[race]?.[gender === 'male' ? 0 : 1] ?? -1;
+export const raceGenderPain3Sound = (race, gender) => PAIN3[classicRaceId(race)]?.[gender === 'male' ? 0 : 1] ?? -1;
 
 /** PlayerEntity_OnDeath's two arms (:164-170). The setting is read
  *  HERE, at the death, exactly where DFU reads it. */

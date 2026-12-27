@@ -159,10 +159,11 @@ test('SD-ONLINE: driven end to end - the online size law, the build and its room
 test('SD-ONLINE: the hosts carry the size - the mode machine\'s identity reads the build, the world host hands it to roomKeyFor', () => {
   const m = rd('src/scenes/worldModes.js'), w = rd('src/scenes/world.js');
   assert.match(m, /import \{ dungeonLocationFor, dungeonRoomSize \} from '\.\.\/world\/smallerDungeons\.js';/);   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3): the room's layout word - its size and its curated block
-  assert.match(m, /\{ kind: 'dungeon', mapId: dungeonLoc\?\.mapTableData\?\.mapId \?\? null, regionIndex: dungeonLoc\?\.regionIndex \?\? -1, name: dungeonLoc\?\.name \?\? '', size: dungeonRoomSize\(dungeonLoc\), instance: placeInstance \}/, 'the identity is the BUILT location\'s (dungeonLoc is the sized copy the context was built from; PIN MOVED, INSTANCES: and the instance it was entered as - the mode\'s own, set at the build)');
+  assert.match(m, /\{ kind: 'dungeon', mapId: dungeonLoc\?\.mapTableData\?\.mapId \?\? null, regionIndex: dungeonLoc\?\.regionIndex \?\? -1, name: dungeonLoc\?\.name \?\? '', size: dungeonRoomSize\(dungeonLoc\), day: rolledDayOf\(dungeonLoc\), instance: placeInstance \}/, 'the identity is the BUILT location\'s (dungeonLoc is the sized copy the context was built from; PIN MOVED, INSTANCES: and the instance it was entered as - the mode\'s own, set at the build)');
   assert.match(m, /dungeonLoc = dfLocation;/, '...which is the one the transition built');
   assert.match(w, /layout: ident\?\.layout \?\? null,[^\n]*\n\s*size: ident\?\.kind === 'dungeon' \? \(ident\.size \?\? null\) : null,/, 'the room is named with it');
-  assert.match(rd('src/net/online.js'), /if \(mode === 'dungeon'\) return loc \? `dungeon:\$\{loc\}\$\{dungeonRoomTag\(size\)\}` : null;/);
+  assert.match(w, /size: ident\?\.kind === 'dungeon' \? \(ident\.size \?\? null\) : null,[^\n]*\n\s*day: ident\?\.kind === 'dungeon' \? \(ident\.day \?\? null\) : null,/, 'and a rerolled dungeon\'s day');
+  assert.match(rd('src/net/online.js'), /if \(mode === 'dungeon'\) return loc \? `dungeon:\$\{loc\}\$\{dungeonRoomTag\(size\)\}\$\{id > 0 \? dungeonDayTag\(day\) : ''\}` : null;/);
 });
 
 test('SD-ONLINE: the row - the world\'s sizes, Enhanced, off by default offline and forced ON online, under DFU\'s switch and the medium row; the medium row forced off online', () => {

@@ -174,7 +174,7 @@
   {
     "name": "GSSCALE-the-room-stands-for-no-seat",
     "file": "game-server/src/foes.js",
-    "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+    "old": "      this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_challenge.test.js"
@@ -183,8 +183,8 @@
   {
     "name": "GSSCALE-the-last-seat-in-is-the-rooms",
     "file": "game-server/src/foes.js",
-    "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
-    "new": "    this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+    "old": "    if (!this.ready) {\n      // The",
+    "new": "    {\n      // The",
     "tests": [
       "test/server/gameserver_challenge.test.js"
     ]

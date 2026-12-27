@@ -94,6 +94,7 @@ export const RACE_TEMP = Object.freeze({
   [RACES.WoodElf]: 0,
   [RACES.Khajiit]: -5,
   [RACES.Argonian]: -10,
+  [RACES.Orc]: 5, // the Wrothgarian Mountains' people, as warm-blooded as a Nord
 });
 /** The body's heat loss (the mod's `offSet`): every body sheds it, dressed
  *  or not, so a comfortable natural temperature reads a little cold

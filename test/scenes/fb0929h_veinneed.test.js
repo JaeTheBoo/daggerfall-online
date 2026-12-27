@@ -189,7 +189,7 @@ test('VEIN-NEED: what a node says for each thing it lacks - the rank with the pl
   const tree = treePlan({ node: oak, taken: false, counting: false, rank: 4, axe: true, storesFull: () => false });
   assert.equal(tree.needsRank, 25);
   assert.match(needLine({ ...tree, profession: 'logging' }, () => 4), /^Chop \w+: needs Logging 25 - your Logging is 4$/);
-  const herb = patchPlan({ patch: { herb: 1, tier: 2 }, taken: () => false, counting: () => false, basket: false, rank: 3, sickle: true, basketTool: false, storesFull: () => false, herbKeyOf: () => null });
+  const herb = patchPlan({ patch: { herb: 1, tier: 2 }, taken: false, counting: false, rank: 3, basket: true, sickle: true, storesFull: () => false, herbKeyOf: () => null });
   assert.equal(herb.needsRank, 10);
   assert.match(needLine({ ...herb, profession: 'herbalism' }, () => 3), /^Pick .+: needs Herbalism 10 - your Herbalism is 3$/);
   assert.equal(needLine(null, () => 0), '');

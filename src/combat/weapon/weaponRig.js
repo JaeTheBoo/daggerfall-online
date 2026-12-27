@@ -446,7 +446,7 @@ export const CLIMB_HANDS_AFTER = 0.5;
 /** MIXED-PAIR: the machine a pair's gun-hand clone rests on - never attacking, so it swings, sounds and thuds nothing. */
 /** How long a refused punch waits before its line is said again, in milliseconds. */
 const FISTS_SAY_MS = 3000;
-const STILL_MACHINE = Object.freeze({ state: 'Idle', frame: 0, isBow: false, isUnarmed: false, now: 0 });
+const STILL_MACHINE = Object.freeze({ state: 'Idle', frame: 0, isBow: false, now: 0 });
 /** SPELL-HAND: the left hand holding a shield, as the hands' law reads it (playerWeapon.js's own SHIELD_HAND - UpdateHands
  *  blanks the left cache, so the law is told outright). */
 const SHIELD_DESC = Object.freeze({ item: true, shield: true });
@@ -624,7 +624,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       weaponType: heldType(item), material: drawnPiece(item)?.material ?? -1, glow: item ? glowOf(item) : handGlowOf(hand),   // WEAPON-GLOW1: the set the art is - the plain one while an element shows - and its outline: each hand's own item's (HAND-WRAPS: a bare fist its wraps')
       equipCountdown: entity?.equipCountdown ?? 0, castPlaying: fpsSpellCasting.isPlayingAnim, spellArmed: spellArmed(),
       thirdPerson: fpArm.thirdActive() || eotbHidesWeapon(), reach: WEAPON_REACH,   // AUDIT-EOTB2: the widget's third-person gate asked the Morrowind arm alone
-      motion: f.motion,
+      motion: f.motion, swingN: swing.n,
       look: f.look, swingHeld: _held, cursorActive: cursorActive(), camera: f.camera,
       activateStarted: () => _activateStarted,
       ...(hand ? { machine: twoHands.view(hand), pairHand: true, usingRightHand: true, animCtx: playerWeapon.animCtx, fromBelow: twoHands.fromBelow(hand) } : {}),   // AUDIT 2: a punch off the running arm winds up from below

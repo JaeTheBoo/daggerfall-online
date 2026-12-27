@@ -19,8 +19,8 @@ const skip = !files;
 const TOWN = 'world:12,27';
 const NEXT = 'world:13,27';
 const CEMETERY = 'dungeon:m131233';
-// the Ruins of Tower Aleld, a lair in Skyrim
-const LAIR = 'dungeon:m873022787';
+// the Bjik Burial Ground, a lair in Skyrim
+const LAIR = 'dungeon:m873087283';
 const HERE = [10000, -3, 21800];
 const RAT = 0;
 const RAID = '3:7:600';

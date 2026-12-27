@@ -16,6 +16,7 @@ import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import {
   HANDS_MODE, handsModeOf, gunHandOf, mixedStrike, MIXED, DUAL, OFF_HAND_BLOW, offHandDamage, FLURRY_WINDOW,
 } from '../../src/combat/twoHands/handsLaw.js';
+import { getMeleeWeaponAnimTime } from '../../src/characters/weaponStates.js';
 import { PISTOLET_FEEL } from '../../src/combat/gun/gunFeel.js';
 import { pistolRig } from './weapon/pistolRigHarness.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
@@ -105,7 +106,7 @@ test('MIXED-PAIR THE TURNS through the machine: a held trigger opens with the le
     assert.ok(n.L >= 16 && n.L <= 17 && n.R >= 3 * n.L - 1 && n.R <= 3 * n.L + 2, `${fps} fps: ${JSON.stringify(n)}`);
   }
   assert.deepEqual(minute(realPair(createPistolet(), null), 60), { R: 32, L: 0 });
-  assert.deepEqual(minute(realPair(LONGSWORD(), null), 60), { R: 52, L: 0 });
+  for (const fps of [30, 60, 144]) assert.deepEqual(minute(realPair(LONGSWORD(), null), fps), { R: 55, L: 0 }, `${fps} fps: a lone sword swings as often at any frame rate`);
 });
 
 test('MIXED-PAIR THE ONE-HANDED RELOAD: the gun beside a blade reloads MIXED.RELOAD times a free hand\'s - its own machine\'s, so a gun moved to the other hand takes it, a gun pair and a lone gun keep the free hand\'s, and the blade put away mid-reload loads at the free pace from there (mutants: the reload on both machines; never reset)', () => {
@@ -217,7 +218,7 @@ test('MIXED-PAIR A FLURRY\'S BLADE: the blade that answers the gun\'s shot insid
   assert.ok(pw._attack('StrikeDown'));
   assert.deepEqual({ ...pw.strike }, { hand: 'R', flurry: true, off: true }, 'the blade answers the shot');
   assert.equal(pw.machine.frame, DUAL.FLURRY_FROM_FRAME);
-  assert.deepEqual([pw.machine.tick, pw.machine.hitFrame, pw.machine.ranged], [null, null, false], 'on the blade\'s own law - the shot left the machine on the pistol\'s clock');
+  assert.deepEqual([pw.machine.tick, pw.machine.hitFrame, pw.machine.ranged], [getMeleeWeaponAnimTime(pw.liveSpeed, pw.animCtx?.() ?? null), null, false], 'on the blade\'s own law - the shot left the machine on the pistol\'s clock');
   untilIdle(pw);
   for (let t = 0; t < FLURRY_WINDOW + 0.1; t += DT) pw.update(DT);
   pw.gunReady = () => false;

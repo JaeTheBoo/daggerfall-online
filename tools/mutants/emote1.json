@@ -65,8 +65,8 @@
   {
     "name": "EM-me-dropped-at-the-relay",
     "file": "server/src/index.js",
-    "old": "sub: a.sub, ...(m.me === true ? { me: true } : {}), ...(m.items",
-    "new": "sub: a.sub, ...(m.items",
+    "old": "sub: a.sub, ...(m.ch === 'pm' ? { to: m.to } : {}), ...(m.me === true ? { me: true } : {}), ...(m.items",
+    "new": "sub: a.sub, ...(m.ch === 'pm' ? { to: m.to } : {}), ...(m.items",
     "tests": [
       "test/net/emote1.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "EM-truthy-me-believed",
     "file": "src/net/online.js",
-    "old": "ch, ...(m.me === true ? { me: true } : {}), ...linked, ...(typeof m.sg",
-    "new": "ch, ...(m.me ? { me: true } : {}), ...linked, ...(typeof m.sg",
+    "old": "?? '' } : {}), ...(m.me === true ? { me: true } : {}), ...linked, ...(typeof m.sg",
+    "new": "?? '' } : {}), ...(m.me ? { me: true } : {}), ...linked, ...(typeof m.sg",
     "tests": [
       "test/net/emote1.test.js"
     ]
@@ -192,8 +192,8 @@
   {
     "name": "EM-escape-closes-the-chat-first",
     "file": "src/ui/chatPanel.js",
-    "old": "        if (emojiOpen) { setEmojiOpen(false); return; }\n        if (chanOpen) { setChanOpen(false); return; }",
-    "new": "        if (chanOpen) { setChanOpen(false); return; }",
+    "old": "        if (emojiOpen) { setEmojiOpen(false); return; }\n        if (picker.isOpen()) { picker.close(); return; }",
+    "new": "        if (picker.isOpen()) { picker.close(); return; }",
     "tests": [
       "test/net/emote1.test.js"
     ]

@@ -77,10 +77,27 @@ export const RELAY_BOW_FAST = Object.freeze({ cut: 20, most: 4, within: 1 });
 /** BOW-KINDS: a bow's own window by its template (bowBloom.js BOW_KINDS, pinned equal) - the Short Bow quicker, the Long slower. */
 export const BOW_FAST_WITHIN = Object.freeze({ 129: 0.75, 130: 1.25 });
 
-/** Declarations a report may carry (`u`): a potion drunk (health, magicka, other), or a kit spell cast on myself (10 + its
- *  place in KIT_ORDER). */
-export const DECLARE = Object.freeze({ hpPotion: 1, mpPotion: 2, otherPotion: 3, kit: 10 });
+/** Declarations a report may carry (`u`): a potion drunk (health, magicka, other), a potion the referee judges by its
+ *  first effect (Fortify Health, Fortify Magicka, an elemental shield), or a kit spell cast on myself (10 + its place in
+ *  KIT_ORDER). */
+export const DECLARE = Object.freeze({
+  hpPotion: 1,
+  mpPotion: 2,
+  otherPotion: 3,
+  fortifyHealth: 4,
+  fortifyMagicka: 5,
+  shieldPotion: 6,
+  kit: 10,
+});
 export const DECLARE_MAX = DECLARE.kit + KIT_ORDER.length - 1;
+/** The potion clock each potion's declaration runs on, by its kind (combat/pvpPotions.js POTION_KINDS): the three
+ *  potions judged by their first effect are other potions. @type {Readonly<Record<number, number>>} */
+const POTION_CLOCK = Object.freeze({ 1: 1, 2: 2, 3: 3, 4: 3, 5: 3, 6: 3 });
+
+/** A potion's Fortify in a fight: the most per cent of the whole a potion carries (a Master's best is 25, with room for a
+ *  brewer's attributes past 100), and how long the referee holds what a Fortify Health lifted: a fight's minute
+ *  (combat/pvpBuffs.js PVP_BUFF_ROUNDS of five seconds) with room for a late report. */
+export const PVP_POTION_FORTIFY = Object.freeze({ most: 30, ms: 70_000 });
 export const DECLARES_PER_REPORT = 8;
 
 /** PVP-VITALS: the most health a character of signed level `cl` may claim - the best level-45 body (25 + 30 + 44 x 35)
@@ -225,6 +242,20 @@ export function kitLanded(t, id, now, { hp = null, resto = 0 } = {}) {
 }
 
 /**
+ * A declared potion's credit on `f`'s ledgers `v`: Heal True's most at signed level `cl`, a magicka or a fatigue
+ * potion's share, a Fortify Magicka's most, or an elemental shield's Shield, paid for by the bottle for a buff's minute.
+ * A Fortify Health lifts the health count instead (refereeHealthShare.js liftDeclared).
+ * @param {any} f @param {Vitals} v @param {number} u @param {number} now @param {number|null} cl
+ */
+function potionLanded(f, v, u, now, cl) {
+  if (u === DECLARE.hpPotion) creditHeal(f, potionHealAt(cl), now);
+  else if (u === DECLARE.mpPotion) v.mp = Math.min(VITAL_WHOLE, v.mp + PVP_VITALS.mpPotion);
+  else if (u === DECLARE.fortifyMagicka) v.mp = Math.min(VITAL_WHOLE, v.mp + parts(PVP_POTION_FORTIFY.most));
+  else if (u === DECLARE.shieldPotion) v.shieldTo = Math.max(v.shieldTo, now + PVP_VITALS.buffMs);
+  else if (u === DECLARE.otherPotion) v.fp = Math.min(VITAL_WHOLE, v.fp + PVP_VITALS.fpPotion);
+}
+
+/**
  * A REPORT'S VITALS (net/wire.js validVitIn: `mp`, `fp` shares, `use` declarations), on the fighter `f` (a referee fighter)
  * - `flagged` its flag. Unflagged, or never heard, the game's word anchors both ledgers. Flagged, each declaration is
  * paid for and credited (a fresh report's alone: `fresh`), and nothing else moves the ledgers. `cl` the signed level.
@@ -240,12 +271,11 @@ export function vitalsReport(f, report, now, { flagged = false, fresh = true, cl
   }
   if (!fresh || !Array.isArray(report.use)) return;
   for (const u of report.use.slice(0, DECLARES_PER_REPORT)) {
-    if (u === DECLARE.hpPotion || u === DECLARE.mpPotion || u === DECLARE.otherPotion) {
-      if (now - (v.potion[u] ?? -Infinity) < PVP_VITALS.potionMs) continue; // the relay's own potion clock
-      v.potion[u] = now;
-      if (u === DECLARE.hpPotion) creditHeal(f, potionHealAt(cl), now);
-      else if (u === DECLARE.mpPotion) v.mp = Math.min(VITAL_WHOLE, v.mp + PVP_VITALS.mpPotion);
-      else v.fp = Math.min(VITAL_WHOLE, v.fp + PVP_VITALS.fpPotion);
+    const clock = POTION_CLOCK[u];
+    if (clock) {
+      if (now - (v.potion[clock] ?? -Infinity) < PVP_VITALS.potionMs) continue; // the relay's own potion clock
+      v.potion[clock] = now;
+      potionLanded(f, v, u, now, cl);
     } else if (Number.isInteger(u) && u >= DECLARE.kit && u <= DECLARE_MAX) {
       const id = KIT_ORDER[u - DECLARE.kit];
       if (id === 'damage' || !payMagicka(f, KIT_COSTS[id], now)) continue; // damage is paid where it lands (castPaid)

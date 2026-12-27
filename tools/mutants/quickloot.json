@@ -140,8 +140,8 @@
   {
     "name": "QUICK-LOOT-the-armed-key-outlives-the-press-it-rode",
     "file": "src/systems/quickLoot.js",
-    "old": "  const how = _pending;\n  _pending = null; // spent on the press it was armed for, whatever that press finds",
-    "new": "  const how = _pending; // spent on the press it was armed for, whatever that press finds",
+    "old": "  const how = _pending ?? (lootAllLit(key) ? 'all' : null);\n  _pending = null; // spent on the press it was armed for, whatever that press finds",
+    "new": "  const how = _pending ?? (lootAllLit(key) ? 'all' : null); // spent on the press it was armed for, whatever that press finds",
     "tests": [
       "test/systems/quickloot.test.js"
     ]
@@ -204,8 +204,8 @@
   {
     "name": "QUICK-LOOT-the-draw-lights-no-row",
     "file": "src/ui/worldPlaque.js",
-    "old": "    if (i === sel) row.classList.add('sel');\n    if (r.rarity)",
-    "new": "    ;\n    if (r.rarity)",
+    "old": "    if (i === sel) row.classList.add('sel');\n    if (r.all)",
+    "new": "    ;\n    if (r.all)",
     "tests": [
       "test/systems/worldhover.test.js"
     ]

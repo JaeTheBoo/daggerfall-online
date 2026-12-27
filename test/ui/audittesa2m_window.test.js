@@ -98,7 +98,7 @@ function withMap(fn) {
 // M2's half that waited on their landing with them - the face's half stands.
 test('AUDIT TESA II M2: the web face landing inks the sheet\'s kept parts again, the view unmoved - not at the next pan (mutants: the face\'s landing the window\'s key alone; the parts kept)', withMap(async () => {
   const { win } = openMap();
-  win._setView({ ox: -589, oy: -600, scale: 0.9 });
+  win._setView({ ox: 1400, oy: -300, scale: 0.9 });   // Skyrim's cities past the Bay
   await paintSettled(win);
   const over = win._subLayers.over.id, under = win._subLayers.under.id;
   log = []; win._paint();

@@ -1544,7 +1544,6 @@ export class QuestMachine {
   }
 
   restoreSaveData(data) {
-    this.restores = (this.restores ?? 0) + 1; // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)
     this.siteLinks = (data.siteLinks ?? []).map((l) => structuredClone(l));
     this.startsOwed = owedStarts(data.startsOwed);
     this._startsTried.clear();
@@ -2521,6 +2520,26 @@ export class QuestMachine {
       }
     }
     return refuse ? (refuse(quest) ?? null) : null;
+  }
+
+  /**
+   * Each unfinished quest with a Place on a site `moved` answers (ground the land under it no longer holds) ends the way
+   * an error ends one (removeQuest): its quest items leave the pack and its links go, with no reputation and no journal
+   * entry. A quest set aside ends too. The world's own quests and a quest already ending are left. A shared copy leaves
+   * the party's step first, so it is not filed as a finished share. Answers the quests ended.
+   * @param {(site: any) => boolean} moved
+   */
+  endQuestsOnMovedGround(moved) {
+    const ended = [];
+    for (const quest of [...this.quests.values()]) {
+      if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;
+      if (![...quest.resources.values()].some((r) => r?.isPlace && r.siteDetails && moved(r.siteDetails))) continue;
+      if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);
+      this.removeQuest(quest);
+      ended.push(quest);
+    }
+    if (ended.length) this.deps.forceTopicListsUpdate?.();
+    return ended;
   }
 
   /**

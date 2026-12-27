@@ -22,7 +22,7 @@ test('AUDIT TESA II Z8: a sample past the Bay\'s seam band wears its zone\'s lan
   setTamrielTrace(null); setTamrielFit(null);
   const mountain = table(CLIMATES.Mountain), desert = table(CLIMATES.Desert);
   // past the seam: Valenwood's rain forest and Cyrodiil's valley, the same over a Bay of mountains and a Bay of desert
-  for (const [px, py] of [[1247, 1449], [2069, 658], [1000 + SEAM_PX + 2, 250]]) {
+  for (const [px, py] of [[1247, 1449], [1482, 926], [1000 + SEAM_PX + 2, 250]]) {
     assert.ok(tamrielClimateAt(px, py) !== CLIMATES.Mountain && tamrielClimateAt(px, py) !== CLIMATES.Desert, `${px}, ${py} a zone of its own land`);
     assert.equal(hills(px, py, mountain), hills(px, py, desert), `${px}, ${py}: its zone's hills, not the Bay's edge's`);
   }

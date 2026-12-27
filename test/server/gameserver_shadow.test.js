@@ -373,6 +373,11 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   clock = 300;
   motor.update(1 / 60, WALK, 0);
   assert.equal(ins()[2].anchor, true, 'a spawn anchors the next batch');
+  assert.equal(ins()[2].c, 0, 'a batch says its body ended it standing');
+  motor.crouching = true;
+  clock = 400;
+  motor.update(1 / 60, WALK, 0);
+  assert.equal(ins()[3].c, 1, 'or crouched');
 });
 
 test('client host: a building goes up in its own frame - the place of the door taken off, its turn on the batch that anchors', async () => {

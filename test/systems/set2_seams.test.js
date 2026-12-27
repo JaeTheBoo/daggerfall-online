@@ -55,7 +55,7 @@ test('SET2 the blow\'s word: a foe whose AI has not detected me is unaware - nev
   assert.match(af, /calculateAttackDamage\(playerEntity, foe\.entity, \{[\s\S]*?unaware: foeUnaware\(foe\),[\s\S]*?\}\);/, 'the shaft\'s word');
   const f = strip(read('src/combat/formulas.js'));
   // PIN MOVED (TWO-HANDS AUDIT 2, bible/05-Combat/Two-Hands.md): and, after it, the off hand's share (`blowShare`)
-  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare \}\)/, 'a replacement core is handed the word');
+  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare \}\)/, 'a replacement core is handed the word');
 });
 
 test('SET2 AUDIT SET M2: the strike tail - every named strike listener told MY attack\'s FINAL damage at a foe, with the weapon, after either core (a replaced core\'s number too); never a miss, a blow at a player, a peer\'s blow resolved here, or a foe\'s; a listener that throws is skipped (mutants: the strike listeners never told; a miss told; a blow at a player told; a peer\'s blow told; a foe\'s blow told)', () => {
@@ -198,9 +198,9 @@ test('SET2 the player\'s own kills: every listener told the killed entity and th
   } finally { registerPlayerKillListener('set2-kill', null); registerPlayerKillListener('set2-throws', null); }
   const ext = strip(read('src/scenes/exteriorFoes.js'));
   // PIN MOVED (STOREFRONT): each pool's report carries where its kill falls (`fx`, playerKills.js killFxOf) - for a kill effect
-  assert.match(ext, /f\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(f\.entity, \{ kind, fx: killFxOf\(f\) \}\);/, 'the outdoor pool');
-  assert.match(ext, /playerWeaponKillReported\(playerEntity, \{ mobileType: f\.mobileType \}\);\s*reportPlayerKill\(f\.entity, \{ kind: 'remote', fx: killFxOf\(f\) \}\);/, 'a puppet\'s owner\'s word');
-  assert.match(strip(read('src/scenes/dungeonContext.js')), /foe\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(foe\.entity, \{ kind, fx: killFxOf\(foe\) \}\);/, 'the dungeon');
+  assert.match(ext, /f\.dead = true;\s*foeFelled\(f, fromPlayer && !peer \? \{ kind, fx: killFxOf\(f\) \} : null, corpsePrefabs\.rises\(f\)\);/, 'the outdoor pool');
+  assert.match(ext, /playerWeaponKillReported\(playerEntity, \{ mobileType: f\.mobileType \}\);\s*foeSlainByMe\(f, \{ kind: 'remote', fx: killFxOf\(f\) \}, /, 'a puppet\'s owner\'s word');
+  assert.match(strip(read('src/scenes/dungeonContext.js')), /foe\.dead = true;\s*foeFelled\(foe, fromPlayer && !peer \? \{ kind, fx: killFxOf\(foe\) \} : null, corpsePrefabs\.rises\(foe\)\);/, 'the dungeon');
   assert.match(strip(read('src/scenes/cityGuards.js')), /g\.dead = true;\s*if \(fromPlayer && !peer\) reportPlayerKill\(g\.entity, \{ kind: 'melee', fx: killFxOf\(g\) \}\);/, 'the watch');
 });
 

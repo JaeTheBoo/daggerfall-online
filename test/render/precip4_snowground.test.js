@@ -579,8 +579,11 @@ test('PRECIP4 THE WIRING: a build settles the snow, then keeps every season it t
   assert.equal(w.split('snowCover.drawOf(').length - 1, 4, 'both ground draws and both water lists');
   assert.equal(w.split('snowCover.arrayOf(').length - 1, 8, 'every reader of a pixel\'s set: its ground (both draws), its water (both lists), its shadow, the sea, the ring\'s sea, the border');
   assert.doesNotMatch(w, /renderer\.tileArrays\.get\(p\.groundArchive\)|renderer\.tileArrays\.get\(cell\.groundArchive\)/, 'no reader of the bare set the lane does not upload');
-  assert.match(w, /if \(snowCover\.on && snowCover\.buries\(p, lx, lz, h \+ t\[1\]\)\) return null;/);
-  assert.match(w, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== SEASON\.Winter\)/);
+  const grass = read('src/render/grassGround.js') + read('src/scenes/grassGroundHost.js');
+  assert.match(grass, /if \(snowCover\.on && snowCover\.buries\(p, lx, lz, h \+ t\[1\]\)\) return null;/);
+  assert.match(grass, /snowCover\.on && snowCover\.buries\(piece\.p, x - piece\.t\[0\], z - piece\.t\[2\], y\)/, 'and on the page, for a cell the worker placed');
+  assert.match(grass, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== winter\)/);
+  assert.match(w, /snowCover, jungleFloor, clearing: /);
   assert.match(w, /seasons, siegeFieldsByTown, snowCover, snowfall, standPixelNpcs,/);
   assert.match(b, /seasons, siegeFieldsByTown, snowCover, snowfall, standPixelNpcs,/);
   assert.equal(SNOWPACK.levels.count, 45);   // PIN MOVED (RED-MOUNTAIN, bible/03-World/Red-Mountain.md): the levels reach over the volcano's rim, 8,200 m (with RELIEF-PEAKS' large map)

@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { RoomVitals, VIT_PVE, VIT_CUT_MIN } from '../../game-server/src/seatVitals.js';
 import { poolBookOf, roundGift, crossHeal, shareOf, poolMaxOf, ROUND_S } from '../../game-server/src/poolCount.js';
 import { NEEDS_TOP } from '../../game-server/src/seatBuffs.js';
+import { willpowerRegenPct } from '../../src/systems/attributeVitals.js';
 import { spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
 
 /** The magicka Well rested is worth to a sheet: the most the server counts past its record's (poolCount.js). */
@@ -156,13 +157,17 @@ test('pools: the book reads each gift from what the server holds of the record: 
   const book = poolBookOf(sheet);
   const M = MARTIAL_NUMBERS;
   const A = PATH_NUMBERS;
-  assert.deepEqual(book.round.m, { pct: 2 + 1, low: 2 + 2 }, "the sky's two per cent a round and the Wellspring's one, two under half");
+  const will = willpowerRegenPct(sheet);
+  assert.ok(will > 0, "Willpower's own share a round");
+  assert.deepEqual(book.round.m, { pct: 2 + will + 1, low: 2 + will + 2 }, "the sky's two per cent a round, Willpower's, and the Wellspring's one, two under half");
   assert.deepEqual(book.round.f, { pct: M.grit.fatigue, low: M.grit.fatigue }, "Grit's fatigue");
   assert.deepEqual(book.round.h, { pct: M.grit.health, low: M.grit.health }, "and Grit's health");
   assert.equal(book.kill.m, 5 + 15 + A.soulWell.trapped, "the sky's killMana, Soul Siphon's and Soul Well's at its most");
   assert.deepEqual([book.kill.f, book.blow.m, book.press.foes, book.cross.length], [0, 0, 0, 0]);
-  const plain = poolBookOf(stockSheet());
-  assert.deepEqual([plain.round.m.pct, plain.round.f.pct, plain.kill.m, plain.kill.f, plain.blow.m, plain.blow.refund], [0, 0, 0, 0, 0, 0], 'a record with no powers gives nothing');
+  const stock = stockSheet();
+  const plain = poolBookOf(stock);
+  assert.equal(plain.round.m.pct, willpowerRegenPct(stock), 'a record with no powers: Willpower\'s magicka alone');
+  assert.deepEqual([plain.round.f.pct, plain.kill.m, plain.kill.f, plain.blow.m, plain.blow.refund], [0, 0, 0, 0, 0], 'and nothing else');
   const other = await hero({ martial: 'woodsman', arcane: 'hierophant', master: [Axe, Archery, Restoration, Thaumaturgy], majors: [Restoration, Thaumaturgy, Axe, Archery, BluntWeapon, HandToHand, Mysticism], gear: ['direnni-staff', 'mark-of-the-hist'] });
   const b2 = poolBookOf(other.sheet);
   assert.deepEqual([b2.kill.f, b2.blow.m, b2.round.h.pct, b2.round.h.low], [M.tireless.fatigue, 3, 1, 2], "Tireless, the Arcane Conduit's three magicka a blow, Hist-Sap's regeneration");
@@ -416,7 +421,7 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   // its own on the server's foe; a shaft and a plain blade heal none
   const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
   const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
-  L.credit = 0;
+  [L.credit, L.max] = [0, 1000];   // life steal's limit is 50 a strike
   seat.sent.length = 0;
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
   assert.equal(L.credit, 30, 'the strike’s damage healed');
@@ -430,6 +435,15 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 12, 0, { kind: 'melee', weapon: null });
   assert.equal(L.credit, 42, 'a blow that names no piece heals by the worn one');
   assert.deepEqual(gains().at(-1), { t: 'gain', h: 12 }, 'and the page is sent it');
+  // each strike heals at once, up to a twentieth of the most health, less what the blow's own leech gives on its page
+  [seat.sent.length, f.entity.health] = [0, 100_000];
+  for (let blow = 0; blow < 3; blow++) foes._land(f, seat, 900, 0, { kind: 'melee', weapon: leech });
+  assert.deepEqual(gains(), Array(3).fill({ t: 'gain', h: 50 }), 'three blows in one moment heal three times');
+  Object.assign(leech, { rarity: 'legendary', affixes: [{ id: 'leech', value: 10 }] });
+  foes._land(f, seat, 300, 0, { kind: 'melee', weapon: leech });
+  assert.deepEqual(gains().at(-1), { t: 'gain', h: 20 }, 'the leech’s 30 leaves 20 of the 50');
+  foes._land(f, seat, 900, 0, { kind: 'melee', weapon: leech });
+  assert.equal(gains().length, 4, 'a leech that takes the whole of it leaves none');
   // and the room's tick runs out an item use's wait for its record read again
   L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
   foes.vitals.waiting.add(L);

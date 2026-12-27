@@ -357,22 +357,17 @@ export function useItem(item, collection, {
   else if (isPotion(item) && flightBottleRefusal(item)) out = { kind: 'refused', refused: true, text: flightBottleRefusal(item) };
 
   else if (isPotion(item)) {
-    // DrinkPotion + RemoveOne. AUDIT 22 F5: RemoveOne takes THIS
-    // record off the stack - removing the first item that merely
-    // shares a template index would drink someone else's potion,
-    // since every potion is the same Glass_Bottle template and only
-    // its recipe differs.
-    if (collection) removeOneRecord(collection, item);
-    // U44: and then it actually DOES something. The arm consumed the
-    // bottle and answered `pending`, which printed "You drink the
-    // potion." over an entity nothing had touched - the game claiming
-    // an outcome it had not produced, for the whole of the item arc.
-    // DrinkPotion's own guard is `PotionRecipeKey == 0` (:906), so a
-    // bottle naming no recipe is drunk and does nothing, exactly as
-    // here.
-    const drank = drinkPotion ? drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0) : null;   // PROF12: a Potent potion's share
-    pvpPotionDrunk(item);   // PVP-POTIONS: its kind's 15 s start (POTION-CLOCK: in an Elite Breach too)
-    out = drank ? { kind: 'potion', potion: drank } : { kind: 'potion', pending: true };
+    // DrinkPotion, then RemoveOne, in DFU's order: a bottle the drink refuses (a weaker Fortify than the one in force,
+    // spell/potionEffects.js) is kept. RemoveOne takes THIS record off the stack: every potion is the same Glass_Bottle
+    // template and only its recipe differs, so the first that merely shares the template could be someone else's.
+    // DrinkPotion's own guard is `PotionRecipeKey == 0` (:906): a bottle naming no recipe is drunk and does nothing.
+    const drank = drinkPotion ? drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0, item.mix ?? null) : null;   // PROF12: a Potent potion's share; a mixed potion's record
+    if (drank?.refused) out = { kind: 'refused', refused: true, text: drank.refused };
+    else {
+      if (collection) removeOneRecord(collection, item);
+      pvpPotionDrunk(item);   // PVP-POTIONS: its kind's 15 s start (POTION-CLOCK: in an Elite Breach too)
+      out = drank ? { kind: 'potion', potion: drank } : { kind: 'potion', pending: true };
+    }
   }
 
   else if (isPotionRecipe(item)) out = { kind: 'potionRecipe', text: named('cannotUseThis') };

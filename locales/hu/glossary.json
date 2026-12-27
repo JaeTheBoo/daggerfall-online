@@ -98,5 +98,7 @@
  "Filter (a list's box)": "Szűrés",
  "Skin card (profile window)": "Megjelenés kártya",
  "Layered Gearing (mod name, never changes)": "Layered Gearing",
- "NPCs": "NJK-k"
+ "NPCs": "NJK-k",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "szakosodik (egy mesterségre)",
+ "Profession Scroll": "Mesterségtekercs"
 }

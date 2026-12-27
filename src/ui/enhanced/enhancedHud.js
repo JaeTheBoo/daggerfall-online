@@ -114,7 +114,7 @@ import { foeTarget, foeTargetRef, tickFoeTarget } from '../hud/hudFoeTarget.js';
 import { crosshairEnabled, interactionIconStyle, iconReplacesCrosshair, modeIconEnabled, MODE_LABEL } from '../hud/hudCrosshair.js';
 import { getInteractionMode } from '../../player/interactionMode.js';
 import { tickHudLayout, hudArranging } from '../hud/hudLayout.js';
-import { bindHudTips, showHudTip, hideHudTip, hudTipShowing } from '../hud/hudTip.js';   // HUD-TIP: the status tiles' hover cards, the pack's own card
+import { bindHudTips, showHudTip, hideHudTip, hideHudTipIn, hudTipShowing } from '../hud/hudTip.js';   // HUD-TIP: the status tiles' hover cards, the pack's own card
 import { statusTip, madeRulesTile } from '../hud/statusTips.js';
 import { mentorHudTile } from '../../systems/mentorText.js';   // MENTOR2: mentoring's tile, read off the entity
 import { madeLevelHere } from '../../systems/madeLevel.js';   // EVENT-RULES: the made level under the player - its rules' tile
@@ -1124,7 +1124,7 @@ export function drawEnhancedHud(vitals, heading01, dt = 0, opts = {}) {
   drawEnhancedHotbar(vitals, opts);
   if (hidden) {
     if (last.hidden !== true) { last.hidden = true; host.style.display = 'none'; stowAllChunks(parts); }   // FRAME1c
-    if (hudTipShowing()) hideHudTip();   // HUD-TIP: a hidden HUD keeps no card up
+    hideHudTipIn(host);   // a hidden HUD keeps no card of its own up, and the window that hid it keeps its card
     last.hpSeen = null;   // PARTY-BUFFS: what a window restored (a rest, a level-up, a load, a rise) is no heal to float
     return;
   }

@@ -23,6 +23,7 @@ import { setPref, PREF_DEFAULTS } from '../../src/systems/uiPrefs.js';
 import { setUiSkin, uiSkin } from '../../src/systems/uiSkin.js';
 import { onlineForcedPref } from '../../src/systems/online/onlineLane.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
+import { grassGroundText } from '../grassGroundText.mjs';   // the grass's ground: the host, its near ring and the ground law
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const PX = 240, PY = 180, PIXEL = 819.2;
@@ -358,8 +359,9 @@ test('ECOTONE1: the world host - the 3x3 read once a build; the kernel handed th
   const f = tamrielFrameInBay();
   assert.equal(climateNeighbourIn(f.x0, 10, f.x0 - 1, 10), false, 'nothing past the continent\'s frame');
   assert.match(w, /const y = py - dz|x = px \+ dx, y = py - dz/);
-  assert.match(w, /const ga = p\.ecoGround \? borderGround\(p, lx, lz\) : p\.groundArchive;/, 'the grass by the border');
-  assert.match(w, /return groundMeanColour\.get\(p\.ecoGround \? borderGround\(p, lx, lz\) : p\.groundArchive\)\?\.\[rec\] \?\? null;/);
+  const grass = grassGroundText();
+  assert.match(grass, /const ga = p\.ecoGround \? borderGround\(p, lx, lz\) : p\.groundArchive;/, 'the grass by the border');
+  assert.match(grass, /return groundMeanColour\.get\(p\.ecoGround \? borderGround\(p, lx, lz\) : p\.groundArchive\)\?\.\[rec\] \?\? null;/);
   assert.match(w, /addFlat\(archive, f\.record, f\.x, f\.y, f\.z, \{ wild: base, tree \}\);/, 'a border flat its own climate\'s archive');   // PIN MOVED (AUDIT PRECIP HOST-7: logged, its place groupFlats')
   assert.match(w, /batch\.sway = floraSwayOf\(archive, g\.natureSet, plain\.h\);/);
   assert.match(read('src/scenes/treeHost.js'), /const base = n\.flat\?\.base \?\? f\.base, archive = n\.flat\?\.archive \?\? f\.archive;/, 'a felled border tree\'s own stump');

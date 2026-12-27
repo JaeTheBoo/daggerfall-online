@@ -7,8 +7,8 @@
 // any sea's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 import { getAbyssMapId, isAbyssMapId, pitPixelOk, isPitPixel } from '../../src/world/oceanHoles.js';
 import { createOceanHoles } from '../../src/scenes/oceanHolesHost.js';
@@ -105,28 +105,22 @@ test('PITS-WORLD by source: the dungeon host knows the abyss by its own law - a 
   assert.doesNotMatch(hostText('src/scenes/world.js'), /openZoneAt/, 'the host hands no zone');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((n) => existsSync(join(ARENA2, n)));
-test('PITS-WORLD with ARENA2: over the player\'s own picture and the continent\'s carved sea (TAMRIEL-DEEP\'s bake), the pits past the Bay stand where the bake verifies the deep - the Topal Bay\'s open water, and online Cyrodiil\'s own water (Lake Rumare, the Niben) as well', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('PITS-WORLD with ARENA2: over the lore land and the continent\'s carved sea (TAMRIEL-DEEP\'s bake), the pits past the Bay stand where the bake verifies the deep - the Topal Bay\'s open water, and online Cyrodiil\'s own water (Lake Rumare, the Niben) as well', { skip: NO_ARENA2 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
   const { TamrielWatersBake } = await import('../../src/world/tamrielWatersBake.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const was = globalThis.location;
   try {
-    const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
+    const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
     const real = rig({ bake: new TamrielWatersBake({ woods: groundWoods(woods) }) });   // the continent's own bake, its floors 150 m down
-    // the Topal Bay's open water, 24 x 24 pixels: every pit the hash picks there that the bake verifies stands
+    // the Topal Bay's open water off the shore its name stands on, 24 x 24 pixels: every pit the hash picks there that the
+    // bake verifies stands
     const out = { built: 0, rejected: {} };
-    for (let y = 1490; y < 1514; y++) for (let x = 2430; x < 2454; x++) {
+    for (let y = 1608; y < 1632; y++) for (let x = 1738; x < 1762; x++) {
       if (!isPitPixel(x, y, 0.5)) continue;
       const d = real.stand(x, y);
       if (d === 'built' || d === 'built:flattened') out.built++;
@@ -137,7 +131,7 @@ test('PITS-WORLD with ARENA2: over the player\'s own picture and the continent\'
     // online, Cyrodiil's water about the Imperial City stands its pits as any sea's: no zone holds them back
     globalThis.location = /** @type {any} */ ({ search: '?online=1' });
     const lake = { built: 0, rejected: {} };
-    for (let y = 700; y < 740; y++) for (let x = 2140; x < 2180; x++) {
+    for (let y = 815; y < 855; y++) for (let x = 1595; x < 1635; x++) {
       if (!isPitPixel(x, y, 0.5)) continue;
       const d = real.stand(x, y);
       if (d === 'built' || d === 'built:flattened') lake.built++;

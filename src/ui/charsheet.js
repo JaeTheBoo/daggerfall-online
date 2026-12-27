@@ -45,7 +45,7 @@ import { drawText, measureText } from './text.js';
 import { loadImg, nativeMetrics, drawImg, drawRect, shadowText } from './native/nativePanel.js';
 import { drawScreenDimBackdrop } from './chargenArt.js';
 import { drawPaperDoll, refreshPaperDoll, PAPERDOLL_ORIGIN } from './paperDoll.js';
-import { maxFatigue, liveStat, FATIGUE_MULTIPLIER } from '../systems/statMods.js';   // U52: the /64 display divisor has a name and one home
+import { maxFatigue, liveStatTotal, FATIGUE_MULTIPLIER } from '../systems/statMods.js';   // U52: the /64 display divisor has a name and one home
 import { templateByIndex } from '../systems/item/itemTemplates.js';
 import { audio } from '../systems/audio.js';
 import { SOUND } from '../systems/soundClips.js';
@@ -929,7 +929,7 @@ export class CharSheet {
     // increased above, default when they agree. The port drew all
     // eight at the shadow-text default, so the at-a-glance warning DFU
     // gives after a disease or a drain spell was absent. `stats` IS
-    // the permanent map here (statMods.js:"= Mathf.Clamp(permanent + mods, 0, maxValue)" clamps permanent + mods).
+    // the permanent map here. The label prints the total, past 100 too; the enhanced sheet says what it counts as.
     STAT_KEYS_ORDER.forEach((k, i) => {
       // While levelling the sheet's own stat labels go EMPTY (:412)
       // and the mounted rollout fills the same panels with its working
@@ -939,7 +939,7 @@ export class CharSheet {
         label(this.working[k], 141, 17 + i * 24, { align: 'center', w: 28, color: this.working[k] !== this.base[k] ? STAT_MODIFIED_COLOR : undefined });
         return;
       }
-      const live = liveStat(e, k);
+      const live = liveStatTotal(e, k);
       const permanent = e.stats?.[k] ?? 0;
       const color = live < permanent ? STAT_DRAINED_COLOR
         : live > permanent ? STAT_INCREASED_COLOR : undefined;
@@ -1134,7 +1134,7 @@ export class CharSheet {
   _masterSkillsPrompt() {
     const e = this.entity;
     // SOFTCAP4: a career page with Master Skills in force - the group's MASTERY: a skill that can be mastered now is
-    // asked about in DFU's Yes/No box (permanent, with the group's count before and after; a second M offers the
+    // asked about in DFU's Yes/No box (a Mastery Scroll undoes it, with the group's count before and after; a second M offers the
     // group's next one), and with none the OK box says the group's count and the rule
     const grp = ['primary', 'major', 'minor'][this.page - 1] ?? null;
     if (grp && masterSkillsActive(e)) {
@@ -1146,7 +1146,7 @@ export class CharSheet {
         const sl = masterySlots(e, grp);
         this.child = new YesNoBoxWindow({ okOnly: true, rows: [
           `${MASTERY_GROUP_NAMES[grp]} skills: ${sl.used} of ${sl.max} mastered.`, '',
-          'A skill can be mastered once it reaches 100.', 'A mastered skill can climb past 100,', 'up to 200. This cannot be undone.'] });
+          'A skill can be mastered once it reaches 100.', 'A mastered skill can climb past 100,', 'up to 200. Only a Mastery Scroll', 'can undo it.'] });
         return;
       }
       const id = pool[(this._masteryPick = ((this._masteryPick ?? -1) + 1)) % pool.length];

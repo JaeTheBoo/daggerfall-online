@@ -8,12 +8,13 @@ import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 import { pathFreePixel, spawnsDungeon } from '../world/spawnedDungeons.js';
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { wildInside } from '../systems/wild/wildMask.js';
+import { isLaidOn } from '../world/dungeon/dungeonDayRoll.js';
 
 /** @param {any} host */
 export function createSpawnStand(host) {
   const {
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
-    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls
+    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls, dungeonDayBook = null
   } = host;
   const spawnedDungeonAt = (px, py) => {
     if (!params.has('online')) return null;
@@ -87,7 +88,8 @@ export function createSpawnStand(host) {
     if (!loc?.spawned || loc.wildHall) return spawnedDungeonAt(px, py);
     if (_insideSpawn(key)) return loc;
     const net = terrainGen.roads(), roaded = !!net && !pathFreePixel(net, px, py);
-    if (!roaded && !_spawnLedger.expired(key, host._spawnClock())) return loc;
+    // a spawn stood on another day's roll than the one in force now is laid again on its pixel (world/dungeon/spawnOfDay.js)
+    if (!roaded && !_spawnLedger.expired(key, host._spawnClock())) return !dungeonDayBook || isLaidOn(loc, dungeonDayBook.inForce(loc.mapTableData?.mapId)) ? loc : spawnedDungeonAt(px, py);
     host._locIndexGen += 1;   // AUDIT OW4 D5
     locationIndex.delete(key);
     if (roaded) _spawnLedger.forget(key);

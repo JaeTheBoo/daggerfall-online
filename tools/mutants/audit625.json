@@ -92,8 +92,8 @@
   {
     "name": "AUDIT625-L5-the-arrival-uncapped",
     "file": "src/scenes/dungeonContext.js",
-    "old": "addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
-    "new": "addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); }",
+    "old": "addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
+    "new": "addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); }",
     "why": "an arrival's copy of a body past its cap",
     "tests": [
       "test/systems/audit625_loot.test.js"

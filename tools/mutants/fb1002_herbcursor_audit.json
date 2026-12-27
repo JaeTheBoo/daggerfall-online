@@ -74,8 +74,8 @@
   {
     "name": "AUDIT-HERB-CURSOR-C1-net-unlisted",
     "file": "src/scenes/gatherHost.js",
-    "old": "export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });",
-    "new": "export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look' });",
+    "old": "export const ACT_POINTER = Object.freeze({ mine: 'look', trace: 'look', fish: 'look' });",
+    "new": "export const ACT_POINTER = Object.freeze({ mine: 'look', trace: 'look' });",
     "tests": [
       "test/systems/fb1002_herbcursor_audit.test.js"
     ]
@@ -101,26 +101,8 @@
   {
     "name": "AUDIT-HERB-CURSOR-C2-herb-act-unsaid",
     "file": "src/systems/herbAct.js",
-    "old": "    window,\n    gentle, // AUDIT HERB-CURSOR C2: said, as the mine's and the trace's are",
-    "new": "    window, // AUDIT HERB-CURSOR C2: said, as the mine's and the trace's are",
-    "tests": [
-      "test/systems/fb1002_herbcursor_audit.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-HERB-CURSOR-C3-the-old-words",
-    "file": "src/scenes/herbHost.js",
-    "old": "        label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',",
-    "new": "        label: plan.harvest === 'food' ? 'tap the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',",
-    "tests": [
-      "test/systems/fb1002_herbcursor_audit.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-HERB-CURSOR-C3-gentle-hint",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "    hint: (st, label) =>\n      st.gentle\n        ? t('prof.reticle.basket.searching', 'searching...')\n        : label || t('prof.reticle.basket.glint', 'click the glint'), // AUDIT HERB-CURSOR C3: the cursor is free to click it; a gentle search has nothing to press",
-    "new": "    hint: (st, label) => label || t('prof.reticle.basket.glint', 'click the glint'), // AUDIT HERB-CURSOR C3: the cursor is free to click it; a gentle search has nothing to press",
+    "old": "    window,\n    gentle,\n",
+    "new": "    window,\n",
     "tests": [
       "test/systems/fb1002_herbcursor_audit.test.js"
     ]

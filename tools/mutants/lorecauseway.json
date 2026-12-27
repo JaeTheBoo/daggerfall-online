@@ -1,0 +1,44 @@
+[
+  {
+    "name": "LORE-CAUSEWAY-unraised",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  raiseLoreIsles(raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore), lore);",
+    "new": "  raiseLoreIsles(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
+    "tests": ["test/world/lorecauseway.test.js"]
+  },
+  {
+    "name": "LORE-CAUSEWAY-land-lowered",
+    "file": "src/world/tamriel/loreCauseway.js",
+    "old": "      if (!cells[index] && toSegment(x + 0.5, y + 0.5, ax, ay, bx, by) <= LORE_CAUSEWAY_HALF)\n",
+    "new": "      if (toSegment(x + 0.5, y + 0.5, ax, ay, bx, by) <= LORE_CAUSEWAY_HALF)\n",
+    "tests": ["test/world/lorecauseway.test.js"]
+  },
+  {
+    "name": "LORE-CAUSEWAY-wide",
+    "file": "src/world/tamriel/loreCauseway.js",
+    "old": "export const LORE_CAUSEWAY_HALF = 1;",
+    "new": "export const LORE_CAUSEWAY_HALF = 2;",
+    "tests": ["test/world/lorecauseway.test.js"]
+  },
+  {
+    "name": "LORE-CAUSEWAY-short",
+    "file": "src/world/tamriel/loreCauseway.js",
+    "old": "Object.freeze([163.9, 131.1573])",
+    "new": "Object.freeze([165.9, 131.1573])",
+    "tests": ["test/world/lorecauseway.test.js"]
+  },
+  {
+    "name": "LORE-CAUSEWAY-steep",
+    "file": "src/world/tamriel/loreCauseway.js",
+    "old": "export const LORE_CAUSEWAY_BYTE = 1;",
+    "new": "export const LORE_CAUSEWAY_BYTE = 30;",
+    "tests": ["test/world/lorecauseway.test.js"]
+  },
+  {
+    "name": "LORE-CAUSEWAY-off-row",
+    "file": "src/world/tamriel/loreCauseway.js",
+    "old": "Object.freeze([Object.freeze([167.61, 131.1573]), Object.freeze([163.9, 131.1573])])",
+    "new": "Object.freeze([Object.freeze([167.61, 130.9073]), Object.freeze([163.9, 130.9073])])",
+    "tests": ["test/world/lorecauseway.test.js"]
+  }
+]

@@ -42,7 +42,7 @@ import {
 } from './revenant.js'; // FB1012d ALLY-RACE: its person
 import { registerCompanionCount, companionsWithYou, COMPANION_SLOTS } from '../companionSlots.js';
 import { addItem, addGoldPieces, isGoldPieces } from '../inventory.js'; // a released one's pack, handed back
-import { LOYALTY, DEVOTED, movedLoyalty, isDevoted, sameKin, BETRAY, mayBetray } from './revenantFeud.js';
+import { LOYALTY, movedLoyalty, isDevoted, sameKin, BETRAY, mayBetray } from './revenantFeud.js';
 import { registerPlayerHurtListener } from '../../characters/playerEntity.js'; // RVN11c: the hurt that leaves me under a quarter   // RVN11 (bible/12-Enhanced-AI/Feud-Arc.md 22.1): its loyalty
 import { MINUTES_PER_DAY } from '../gameDate.js'; // RVN11: "twice in a day"
 import { ownMinutes, raisedMinutes, sharedClockOn, trustedWorldMinutes, sharedClockHeardMark } from '../worldTick.js'; // AUDIT RVN F1: an errand on the lived step; OFFLINE-ROAD: online, on the world's
@@ -64,6 +64,8 @@ import {
 import { errandBook, errandCall, errandHaulNow } from './errandServed.js'; // its booking and its haul, the home's where one decides them
 import { swornArtStep, swornMendStep, forgetSwornArt } from './revenantArts.js'; // RVN-ARTS: its art, for me
 import { playerDoor } from '../playerDoor.js'; // RVN-ARTS: the scene its art reaches through
+import { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK } from './swornStrength.js';
+export { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK };
 import {
   rvnStatsOf,
   rvnStatScale,
@@ -85,12 +87,6 @@ import { equipTableOf } from '../equip.js'; // RVN-GEAR: never a piece the playe
 export const REVENANT_RETINUE_MAX = 6;
 /** How long a sworn one knocked out rests before it can be called again - the character's minutes (8 hours). */
 export const REVENANT_REST_MIN = 8 * 60;
-/** A SWORN ONE'S RANK, over the body its place stands for it: health and blows a rank (applySwornStrength). UNQUIET
- *  (bible/06-Systems/Revenants.md section 46): its own - a hostile revenant's grew heavier ("harder", revenant.js
- *  REVENANT_HEALTH_PER_RANK 0.4, REVENANT_DAMAGE_PER_RANK 0.15) and a sworn one's stays as it was, the companions' balance
- *  (RVN-STARS section 44's measure) untouched. */
-export const SWORN_HEALTH_PER_RANK = 0.25;
-export const SWORN_DAMAGE_PER_RANK = 0.1;
 /** A sworn one's key in the companion layer (crewAshore.js companionKeyOf) - never a boat's. */
 export const revenantCompanionKey = (id) => `rv:${id}`;
 export const isRevenantCompanionKey = (k) => typeof k === 'string' && k.startsWith('rv:');
@@ -579,33 +575,6 @@ export function swornStarsBook(id) {
     refusal: () => swornStarsRefusal(rec()),
     setTree: (ids) => setSwornStars(id, ids),
   };
-}
-
-/** A sworn one's whole and blows over the body a place stands for it: its rank's, as it fought the player with, and
- *  (RVN-STARS) its Blade's stars over them. Its health once - a body standing with a carried whole (crewAshore) keeps it
- *  (setSwornStars rescales that whole when its sky changes - AUDIT RVN-STARS S1), and is told what was stood on its kind's
- *  own health all the same (TELL1's `healthMult`, once a body - S1: a carried stand read the inflated whole as the kind's). */
-export function applySwornStrength(entity, r, { fresh = true } = {}) {
-  if (!entity || !r) return;
-  const rank = Math.max(1, r.rank | 0),
-    stars = rvnStatsOf(r);
-  const starHealth = rvnStatScale(stars, 'health');
-  if (fresh) {
-    entity.maxHealth = Math.max(
-      1,
-      Math.round((entity.maxHealth || 1) * (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth),
-    );
-    entity.healthMult = (entity.healthMult ?? 1) * (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth; // TELL1: what was stood on the kind's own health (its poise)
-    entity.health = entity.maxHealth;
-  } else if (!Number.isFinite(entity._swornWhole))
-    entity.healthMult = (entity.healthMult ?? 1) * (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth; // a carried whole: the poise told what it carries
-  entity._swornWhole = (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth;
-  entity.damageScale =
-    (1 + SWORN_DAMAGE_PER_RANK * rank) *
-    (isDevoted(r.companion?.loyalty) ? DEVOTED.BLOWS : 1) *
-    rvnStatScale(stars, 'blows'); // RVN11 (22.1): a Devoted one's blows
-  entity.revenant = { id: r.id, name: r.name, rank, sworn: true }; // FOE-TITLE: called by its own name everywhere
-  applySwornGear(entity, r); // RVN-GEAR: its kit over the one its stand rolled
 }
 
 // ── THE PARTY, in the crew's shape (crewAshore.js reads `party`, `wake`, `knock`, `hurt`, `isAshore`) ──────────────

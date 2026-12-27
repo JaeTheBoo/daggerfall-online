@@ -6,7 +6,7 @@
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
 import { readProductRecord } from '../../src/net/productRecord.js';
 import { mintPiece, temperItem, reforgeItem } from '../../src/systems/smithItems.js';
-import { brewItems } from '../../src/systems/alchemyItems.js';
+import { brewItems, mixedPotionOf } from '../../src/systems/alchemyItems.js';
 import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
 import { temperRecipeOf } from '../../src/net/temperLaw.js';
 import { reforgeCount } from '../../src/systems/loot/lootRarity.js';
@@ -61,6 +61,10 @@ function goodOf(w, g) {
   if (g[0] === 'potion') {
     const items = brewItems({ potion: g[1], count: g[2], potent: g[3] });
     return items.length ? { it: { ...items[0], stackCount: items.length } } : null;
+  }
+  if (g[0] === 'mix') {
+    const it = mixedPotionOf(g);
+    return it ? { it: { ...it, stackCount: g[3] } } : null;
   }
   if (g[0] === 'stuff') return stuffOf(g[1], g[2]);
   if (g[0] === 'fish') {

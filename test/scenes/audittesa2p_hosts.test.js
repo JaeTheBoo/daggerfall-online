@@ -2,17 +2,17 @@
 // THE BAY: the build past the Bay (P1), the world's nearest town wired where the rise and /unstuck read it (P2, P3), the
 // living world on both sides of the Bay's edge (P7), the lanes past the Bay at their own reach and scale (P7), the gates'
 // lanes (P7), the trace's door (P9) and Arena's nearest port (K15) - each lifted off its host and run, or run over the
-// freeware's own world where the law reads it.
+// lore land where the law reads it.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import { createWorldPlaces } from '../../src/world/worldWide/worldPlaces.js';
 import { createLivingLanes } from '../../src/scenes/livingWorld/livingLanes.js';
 import { livingSide, LIVING_SIDES } from '../../src/scenes/livingWorld/livingIndex.js';   // PIN MOVED (WW7-7): P7's livingRoams lifted
 import { portIdOf } from '../../src/world/worldWide/worldPorts.js';
 import { createWorldLanes, beyondLaneWay, worldLaneWater, BEYOND_LANE_MAX_PX, BEYOND_LANE_PATH_PX, LANE_NEAR_PX } from '../../src/scenes/naval/worldLanes.js';
-import { laneNetwork, LANE_PATH_PX, LANE_MAX_PX, LANE_STRAIGHT_STEPS } from '../../src/systems/naval/seaLanes.js';
+import { laneNetwork, holdsLine, LANE_PATH_PX, LANE_MAX_PX, LANE_STRAIGHT_STEPS } from '../../src/systems/naval/seaLanes.js';
 import { tamrielTraceOn } from '../../src/scenes/shared.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit, bayPictureRect, bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
@@ -20,9 +20,6 @@ import { LOCATION_TYPES, DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { NATIVE_PIXEL } from '../../src/systems/seaRaiders.js';
 
-const ARENA2 = process.env.ARENA2_PATH ?? '';
-const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
-const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const W = rd('src/scenes/world.js');
 const STAND = rd('src/scenes/spawnStandHost.js');   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD 2026-10-26): _locationToBuild left world.js, its live names read through `host`
@@ -103,7 +100,7 @@ test('AUDIT TESA II P7 THE LANES PAST THE BAY: their own reach and their own nea
   assert.match(rd('src/scenes/naval/laneShips.js'), /if \(!lanes\.near\(lane, at\)\) continue;/, 'a lane listed only when the book has it near');
 });
 
-test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Bay\'s water is WOODS.WLD\'s, never the picture\'s - two roadsteads either side of the Bay\'s south-west corner sail round it, never across (mutant: the rectangle sailed)', () => {
+test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Bay\'s water is WOODS.WLD\'s, never the picture\'s - two roadsteads either side of the Bay\'s south-west corner sail round it, never across; two either side of its width, past a mend\'s reach, as well (mutant: the rectangle sailed)', () => {
   setTamrielFit({ ox: 400, oy: 500, ppu: 10 });   // the Bay on the picture from (40, 50) to (140, 100)
   const w = 320, h = 200;
   setTamrielTrace({ w, h, land: new Uint8Array(w * h), province: new Uint8Array(w * h) });   // the sea everywhere
@@ -115,22 +112,21 @@ test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Ba
     const [qx, qy] = bayToPicture(p.x / NATIVE_PIXEL, 500 - p.z / NATIVE_PIXEL);
     assert.ok(!(qx > r.x0 + 1e-9 && qx < r.x1 && qy > r.y0 && qy < r.y1 - 1e-9), `(${qx.toFixed(2)}, ${qy.toFixed(2)}) off the Bay`);
   }
+  // either side of its width: the way round 250 map pixels off the line, past the mend's pad
+  const wide = beyondLaneWay({ a: { road: { x: -50, y: 250 } }, b: { road: { x: 1050, y: 250 } }, path: 2400 }, () => true);
+  const offBay = (x, z) => { const mx = Math.floor(x / NATIVE_PIXEL), my = 499 - Math.floor(z / NATIVE_PIXEL); return !(mx >= 0 && mx < 1000 && my >= 0 && my < 500); };
+  assert.ok(wide, 'round the Bay\'s width');
+  for (let i = 1; i < wide.pts.length; i++) assert.ok(holdsLine(wide.pts[i - 1], wide.pts[i], offBay), `leg ${i} off the Bay`);
 });
 
-test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the freeware\'s world, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 30 of the 31 lanes find a way (PIN MOVED, FIELD BUGS 2026-10-28b COAST-PORT: 19 of 21 before the seven coast ports), each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { WoodsFile } = await import('../../src/formats/woodsFile.js');
+test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 61 of the 62 lanes find a way, each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed; the mend unasked; the way untightened)', { skip: NO_ARENA2 }, async () => {
   const { groundWoods, tamrielClimateAt } = await import('../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { createWorldPorts } = await import('../../src/world/worldWide/worldPorts.js');
   const { arenaPixels, pastBayLakeAt, pictureLakes } = await import('../../src/world/arenaPlaces.js');
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../src/world/arenaLocations.js');
   const { tamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
+  const { woods } = await installLoreWorld();
   const ground = groundWoods(woods);
   const water = (x, y) => isWaterPixel(tamrielClimateAt(x, y), ground.getHeightMapValue(x, y));
   const lw = worldLaneWater({ bayOpen: () => false, water, climateAt: (x, y) => tamrielClimateAt(x, y), beyond: () => true });
@@ -138,14 +134,15 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the freeware\'s world, 
   places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
   const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
   const lanes = laneNetwork(ports.list(), lw.open, BEYOND_LANE_MAX_PX, true);   // PIN MOVED (SEA-SQUARE): the host's roomiest roadsteads
-  assert.equal(ports.list().length, 35);   // PIN MOVED (COAST-PORT): 28, and the seven places the sea bears on
+  assert.equal(ports.list().length, 54);   // every port the lore land stands has a roadstead
   assert.ok(ports.list().every((p) => p.region === regionOfTheatre(p.theatre) && p.region >= 62), 'a port\'s region its province\'s (WW-R)');
-  assert.equal(lanes.length, 31);
+  assert.equal(lanes.length, 62);
   const t0 = performance.now();
   const ways = lanes.map((l) => beyondLaneWay(l, lw.openNative));
   const ms = performance.now() - t0;
-  assert.equal(ways.filter(Boolean).length, 30, 'Senchal-Torval: the picture\'s water joins them at a corner alone');
-  assert.ok(ms < 31 * 100, `${ms.toFixed(0)} ms`);
+  assert.equal(ways.filter(Boolean).length, 61, 'Gilane-Hegathe: its sea runs the long way round, past a lane\'s cap; the host gives it its far length');
+  assert.equal(Math.round(ways.filter(Boolean).reduce((n, w) => n + w.len, 0) / 1000), 13917, 'the ways\' length in all, km: the picture\'s chain, mended round its capes and pulled taut');
+  assert.ok(ms < 62 * 100, `${ms.toFixed(0)} ms`);
   const tr = tamrielTrace(), lakes = pictureLakes(tr), bay = bayPictureRect();
   let off = 0, inRect = 0, onLake = 0;
   for (const way of ways.filter(Boolean)) {

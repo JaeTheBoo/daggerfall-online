@@ -140,7 +140,7 @@
   {
     "name": "BOSS-TRAITS-the-thorns-unsent",
     "file": "src/systems/bossTraits.js",
-    "old": "  if (s.thorns > 0) thorns?.(s.thorns);",
+    "old": "  if (s.thorns > 0 && thorns) landFoeThorns(entity, s.thorns, thorns);",
     "new": "  void thorns;",
     "tests": [
       "test/systems/bosstraits.test.js",

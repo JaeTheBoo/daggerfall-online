@@ -21,6 +21,7 @@ import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js'; 
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { applyChampion } from '../../src/systems/champions.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';
@@ -28,6 +29,7 @@ import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
 import { bossClockS } from '../../src/systems/bossTraits.js';
 import { partyOnlyQuestShare } from '../../src/scenes/quest/questFoeHost.js';
+import { KILL_DOORS } from '../killDoors.mjs';
 import { ROOM_LOOT_OFF } from '../roomLootOff.mjs';
 import { setupFoeLook } from '../../src/characters/enemy/foeLook.js';
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';
@@ -64,7 +66,7 @@ const declSrc = (name) => {
 };
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : k === 'standInDungeon' ? standInDungeon : globalThis[k])),
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
@@ -113,9 +115,9 @@ function context(self) {
     },
     getTexture: async () => ({ getFrameCount: () => 1 }), idleSpriteHeight: () => 1.8, feetFromCentre: (p) => p,
     enemyControllerHeight: () => 1.8, waterSurfaceYAt: () => null, isActionDoor: () => false, hasBowAttack: () => false,
-    getPref: () => false, enhancedNav: {}, liveStat: () => 50, asCandidate: (r) => r,
+    getPref: () => false, enhancedNav: {}, lootLuck: () => 50, liveStat: () => 50, asCandidate: (r) => r,
     assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, renownFoeCarry: () => {}, renownFoeRevived: () => {},
-    renownFoeDied: () => {}, reportPlayerKill: () => {}, spawnCorpse: (f) => { f.corpse = true; }, egFindStruck: async () => {}, sayEnemyDied: () => {},
+    ...KILL_DOORS, spawnCorpse: (f) => { f.corpse = true; }, egFindStruck: async () => {}, sayEnemyDied: () => {},
     hudText: { add: () => {} }, foeTitle: () => null, enemyDisplayName: () => '', applyBlowRecord: () => {}, feudFromWire: (x) => x, puppetRevenantBlows: () => {},
     playerEntity: pe, _wallNow: () => 1000, _sharedFoe: () => false, fightN: () => 1,
     placeFoeEnv: (o) => o, entityOccupancy: () => () => false, fieldOfView: () => 1.2, placeFoeFreely: () => ({ x: 6, y: 0, z: 6 }),

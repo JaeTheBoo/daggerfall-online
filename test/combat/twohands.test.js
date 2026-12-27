@@ -163,8 +163,7 @@ test('TWO-HANDS law: THE BALANCE - the pair is tempo, not twice the damage: the 
   assert.deepEqual(offHandHold({ burden: 1.3, ticks: 5, tick: SWING_FRAME_MAX }), { hold: 0, carry: 0 }, 'no blow a tick slower than SWING-LAW\'s slowest');
   const capped = offHandHold({ burden: 1.3, ticks: 10, tick: SWING_FRAME_MAX / 1.1 });
   assert.ok(capped.hold === 1 && capped.carry < 1e-9, `held to the slowest frame: 10 ticks owe one, not three (${JSON.stringify(capped)})`);
-  // THE MEASUREMENT, through the real machine (it steps a frame at a time and drops each tick's remainder - DFU's
-  // coroutine): a held button, one dagger against two, the record's 65% model on the off hand's own terms
+  // THE MEASUREMENT, through the real machine: a held button, one dagger against two, the record's 65% model on the off hand's own terms
   const run = (right, left, dt) => {
     const pw = new PlayerWeapon({ liveSpeed: 50 });
     const entity = { stats: { speed: 50, strength: 50, agility: 50 }, equip: { slots: { [EQUIP_SLOTS.RightHand]: right, [EQUIP_SLOTS.LeftHand]: left } } };
@@ -1067,7 +1066,7 @@ test('TWO-HANDS x WEAPON-GLOW1: each hand of a pair wears ITS OWN weapon\'s elem
   const fire = glowSpec('fire', 2), frost = glowSpec('frost', 1);
   // the classic pair: a hand's quad, then its outline - the same frame, rect and source (the left's mirrored)
   const th = createTwoHands({});
-  const machine = { state: 'Idle', frame: 0, isBow: false, isUnarmed: false, now: 0 };
+  const machine = { state: 'Idle', frame: 0, isBow: false, now: 0 };
   th.step(DT, { mode: HANDS_MODE.Dual, machine });
   const art = { weaponType: WEAPON_TYPES.LongBlade, anims: getWeaponAnims(WEAPON_TYPES.LongBlade), records: Array.from({ length: 7 }, (_, r) => ({ width: 100, height: 80, frames: [`r${r}f0`, `r${r}f1`, `r${r}f2`, `r${r}f3`, `r${r}f4`] })) };
   const calls = [];

@@ -30,7 +30,7 @@ export const ILIAC_THROW_S = 0.42;
  * The places for a game at a table: `frame` the table's (cardTables.js tableFrame), `seat0` and `seat1` the two
  * players' seats' feet (game seats 0 and 1), `viewer` the seat whose picture it is. Answers the holdings' spots, each
  * side's spot function and its edge, and the yaw the cards are read at.
- * @param {{centre: number[], halfShort?: number, halfLong?: number}} frame @param {number[]} seat0 @param {number[]} seat1 @param {number} viewer
+ * @param {{centre: number[], halfShort?: number, halfLong?: number, rail?: number}} frame @param {number[]} seat0 @param {number[]} seat1 @param {number} viewer
  */
 export function iliacPlaces(frame, seat0, seat1, viewer = 0) {
   const c = frame.centre,
@@ -66,7 +66,7 @@ export function iliacPlaces(frame, seat0, seat1, viewer = 0) {
     const out = ILIAC_SIDE_IN + i * ILIAC_SIDE_STEP;
     return [b[0] + d[0] * out, top + CARD_T / 2 + (i + 1) * ILIAC_SIDE_RISE, b[2] + d[1] * out];
   };
-  const reach = Math.max(0.25, (frame.halfShort ?? 0.4) - CARD_L * 0.4);
+  const reach = Math.max(0.25, (frame.halfShort ?? 0.4) - (frame.rail ?? 0) - CARD_L * 0.4);
   // AUDIT CARDS-6 B3: a card is thrown from its owner's OWN edge - his chair's, wherever his column lies
   const from = [d0, d1raw];
   const edge = (p) => [c[0] + from[p][0] * reach, top + 0.12, c[2] + from[p][1] * reach];

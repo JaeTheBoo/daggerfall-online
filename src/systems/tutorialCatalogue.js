@@ -61,9 +61,8 @@ export const TUTORIALS = Object.freeze([
   page({
     id: 'welcome', group: 'basics', title: 'Welcome to Daggerfall Online', trigger: TOUR,
     body: [
-      // START1 (bible/06-Systems/Alternate-Starts-Arc.md): the main story waits on the commission (systems/starts/starts.js) -
-      // START2: in whichever start the character chose, so the page names none of them. AUDIT STARTS U9: neither "find
-      // them" (the commission in hand starts in the pack) nor "begins when you do" (it begins in the city they name)
+      // The main story waits on the commission (systems/starts/starts.js), found in the Hold or handed over in the pack,
+      // so the page says neither "find them" nor "begins when you do" (it begins in the city they name)
       "Your story begins with the Emperor's sealed orders, your commission. When you hold them, open them from your pack: they name the city where the main story begins.",
       'When you meet something new, a short note like this one explains it. All of them can be read again under Menu > Tutorials.',
     ],

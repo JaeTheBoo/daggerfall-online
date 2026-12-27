@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { veins, boulders, dungeonVeins, nodeKey, dveinKey } from '../../src/net/nodeLaw.js';
 import { xpForRank, glintsMax, harvestXp, rankOfXp, SMELT_MAX, STORES_MAX } from '../../src/net/professionLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
@@ -258,7 +259,7 @@ test('PROF2 service: a smelt - two Iron an Iron Ingot, the inputs spent bought f
   assert.deepEqual([s.stores(mac, 'metal:copper'), s.stores(mac, 'metal:tin')], [[], []]);
 });
 
-test('PROF2 service: a smelt refused - the product\'s room; the crafter\'s limit holds Smithing at 50 behind two crafts past it; the switch shut; a smelt made answered after', async () => {
+test('PROF2 service: a smelt refused - the product\'s room; the crafter\'s limit holds Smithing at 50 behind three crafts past it; the switch shut; a smelt made answered after', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.give(mac, 'ore:mithril', 'own', 10);
@@ -266,9 +267,10 @@ test('PROF2 service: a smelt refused - the product\'s room; the crafter\'s limit
   assert.deepEqual((await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'ingot:mithril', count: 3, rid: rid() }, mac.secret)).body, { error: 'stores-full' });
   s.give(mac, 'ingot:mithril', 'own', 0);
   s.raw.prepare('DELETE FROM prof_stores WHERE material = ?').run('ingot:mithril');
-  // PIN MOVED (CRAFT3): Alchemy and Cooking are one track (Provisioning) - the two crafts past Journeyman are Provisioning and Building, seeded under the craft's id
+  // three crafts past Journeyman, each seeded under its track's id; Alchemy's rank read on its own curve
   s.setXp(mac, xpForRank(60), 'provisioning');
   s.setXp(mac, xpForRank(60), 'building');
+  s.setXp(mac, ALCHEMY_RANK_XP[60], 'alchemy');
   s.setXp(mac, xpForRank(51) - 10, 'smithing');
   const r = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'ingot:mithril', count: 5, rid: rid() }, mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));

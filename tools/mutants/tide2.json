@@ -2,8 +2,8 @@
   {
     "name": "TIDE2-harvest-kinds",
     "file": "src/net/tideLaw.js",
-    "old": "export const HARVEST_KINDS = Object.freeze(['herb', 'food', 'tree', 'vein', 'boulder']);",
-    "new": "export const HARVEST_KINDS = Object.freeze(['herb', 'food', 'tree', 'boulder']);",
+    "old": "export const HARVEST_KINDS = Object.freeze(['herb', 'tree', 'vein', 'boulder']);",
+    "new": "export const HARVEST_KINDS = Object.freeze(['herb', 'tree', 'boulder']);",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -81,15 +81,6 @@
     ]
   },
   {
-    "name": "TIDE2-yield-foodYield",
-    "file": "src/net/nodeLaw.js",
-    "old": "export function foodYield({ roll, step = 1, march = false, tideMult = 1 }, chance) {\n  let y = roll * step;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function foodYield({ roll, step = 1, march = false, tideMult = 1 }, chance) {\n  let y = roll * step;\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
-    "tests": [
-      "test/net/tide_economy.test.js"
-    ]
-  },
-  {
     "name": "TIDE2-yield-veinYield",
     "file": "src/net/nodeLaw.js",
     "old": "export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (deep && deepDelver) y *= DEEP_DELVER_MULT;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
@@ -156,15 +147,6 @@
     "name": "TIDE2-pr-herb",
     "file": "server-account/src/professions.js",
     "old": "tideMult: tideYield(tide, 'herb')",
-    "new": "tideMult: tideYield(tide, 'tree')",
-    "tests": [
-      "test/net/tide_economy.test.js"
-    ]
-  },
-  {
-    "name": "TIDE2-pr-food",
-    "file": "server-account/src/professions.js",
-    "old": "tideMult: tideYield(tide, 'food')",
     "new": "tideMult: tideYield(tide, 'tree')",
     "tests": [
       "test/net/tide_economy.test.js"

@@ -9,6 +9,7 @@ import { bossStrike } from '../../src/systems/bossTraits.js';
 import { lootFollowUps, lootThorns } from '../../src/systems/loot/lootPowers.js';
 import { asSetSeat, setCleave, setSpite } from '../../src/systems/sigil/sigilSetPowers.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
+import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { heldAlly } from './heldBlows.js';
 
@@ -87,14 +88,16 @@ export function bodyFollowUps(sheet, e, dmg, weapon, kind) {
 
 /**
  * Foe `f`'s blow or shaft at the seat, as the server rolled and counted it (`harm`, its count's word `w`): the thorns
- * the seat wears go back to the foe, then Spite's share. A blow the count did not take, of a staff member's /god or
- * a seat out of the fight, took no health, and is paid nothing.
+ * the seat wears return their share of the hit as it was before armour (`resolution`, what the formula said of the
+ * blow), then Spite's share goes back. A blow the count did not take, of a staff member's /god or a seat out of the
+ * fight, took no health, and is paid nothing.
  */
-export function seatThorns(room, seat, f, harm, nowMs) {
+export function seatThorns(room, seat, f, harm, nowMs, resolution = null) {
   if (!(harm?.dmg > 0) || !harm.w || !seat.sheet || !f || f.dead) return;
   throughRoom(room, seat, nowMs, () => {
-    lootThorns(seat.sheet, f.entity);
     // what the blow took, at the foe's own scale, as the seat's count took it
-    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, foeDamageScaled(f.entity, harm.dmg)));
+    const took = foeDamageScaled(f.entity, harm.dmg);
+    lootThorns(seat.sheet, f.entity, took * beforeArmourTimes(resolution));
+    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, took));
   });
 }

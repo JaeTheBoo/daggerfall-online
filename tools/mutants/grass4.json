@@ -1,7 +1,7 @@
 [
   {
     "name": "GRASS4-the-key-is-a-string-again-so-every-blade-allocates-one",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassGround.js",
     "old": "export const pieceKey = (px, py) => px * 65536 + py;",
     "new": "export const pieceKey = (px, py) => `${px},${py}`;",
     "tests": [
@@ -10,7 +10,7 @@
   },
   {
     "name": "GRASS4-the-key-folds-the-northern-half-of-the-world-onto-the-southern",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassGround.js",
     "old": "export const pieceKey = (px, py) => px * 65536 + py;",
     "new": "export const pieceKey = (px, py) => px * 65536 + Math.abs(py);",
     "tests": [
@@ -19,7 +19,7 @@
   },
   {
     "name": "GRASS4-the-strides-too-short-so-neighbouring-pixels-collide",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassGround.js",
     "old": "export const pieceKey = (px, py) => px * 65536 + py;",
     "new": "export const pieceKey = (px, py) => px * 512 + py;",
     "tests": [
@@ -28,7 +28,7 @@
   },
   {
     "name": "GRASS4-the-index-is-built-on-one-key-and-read-with-another",
-    "file": "src/render/labGrass.js",
+    "file": "src/render/grassGround.js",
     "old": "    return byKey.get(pieceKey(px, py)) ?? null;",
     "new": "    return byKey.get(pieceKey(py, px)) ?? null;",
     "tests": [

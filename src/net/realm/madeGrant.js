@@ -10,6 +10,7 @@ import { _b64url, SIG_BYTES, ID_RE } from '../identityToken.js';
 import { verifyProductRecord, PRODUCT_RECORD_V, PRODUCT_RECORD_MAX } from '../productRecord.js';
 import { madeBookOf, madeSpent, madeSpentIn, madeUnderFloor } from './madeBook.js';
 import { pieceBookOf, WORN_MAX, wearOk } from './pieceBookShape.js';
+import { mixGoodOk } from '../mixLaw.js';
 
 /** The only version of a made word. */
 export const MADE_V = 'm1';
@@ -22,7 +23,7 @@ export const MADE_LIFE_S = 30 * 86_400;
 /** The most words one arrival or change carries. */
 export const MADE_PER_ENTRY = 4;
 /** The works a made word names. */
-export const MADE_WORKS = Object.freeze(['brew', 'stores', 'haul', 'temper', 'reforge']);
+export const MADE_WORKS = Object.freeze(['brew', 'mix', 'stores', 'haul', 'temper', 'reforge']);
 /** The most goods one word names: a harvest's material, its gem, its second find and its trophy. */
 const GOODS_MAX = 4;
 /** A haul's key (net/nodeLaw.js haulKey): its pixel, its day and its id. */
@@ -39,7 +40,8 @@ const int = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {numb
 const named = (/** @type {unknown} */ v) => typeof v === 'string' && NAME_RE.test(v);
 
 /**
- * Whether `g` is one of the goods work `w` names: a brew's `['potion', id, count, potent]`, a withdrawal's or a
+ * Whether `g` is one of the goods work `w` names: a brew's `['potion', id, count, potent]`, a mix's (mixLaw.js
+ * mixGoodOf), a withdrawal's or a
  * harvest's `['stuff', material, n]`, a haul's trophy `['fish', haul, climate]`, a Trophy Hunter's `['mount', hide]`,
  * a temper's `['temper', recipe, quality, provenance | null]`, a reforge's `['reforge', tier, count, seed]`.
  * @param {string} w @param {unknown} g
@@ -47,6 +49,7 @@ const named = (/** @type {unknown} */ v) => typeof v === 'string' && NAME_RE.tes
 export function madeGoodOk(w, g) {
   if (!Array.isArray(g)) return false;
   if (w === 'brew') return g.length === 4 && g[0] === 'potion' && named(g[1]) && int(g[2], 1, 3) && int(g[3], 0, 100);
+  if (w === 'mix') return mixGoodOk(g);
   const stuff = g.length === 3 && g[0] === 'stuff' && named(g[1]) && int(g[2], 1, 1000);
   if (w === 'stores') return stuff;
   if (w === 'haul')

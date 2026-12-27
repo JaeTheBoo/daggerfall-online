@@ -70,7 +70,9 @@ test('TAMRIEL2 ground: the sea is 0, the shore SHORE_BYTE rising to INLAND_BYTE 
   assert.ok(SNOW_BYTE > SNOWLINE_BYTE);
   assert.equal(authoredHeightByte(10, 100), 0, 'the Eltheric');
   assert.equal(authoredHeightByte(170, 10), 0, 'the Sea of Ghosts');
-  const label = provinceByKey('Skyrim').label;
+  // Whiterun's plains: off every range's band and far from any coast
+  const label = [170, 87];
+  assert.equal(provinceAt(label[0], label[1])?.key, 'Skyrim');
   const inland = authoredHeightByte(label[0], label[1]);
   assert.ok(inland >= SHORE_BYTE && inland <= INLAND_BYTE + 2, `Skyrim's heart on the plain: ${inland}`);
   assert.ok(coastDistance(label[0], label[1]) > PLAIN_REACH, 'far from any coast');
@@ -91,27 +93,27 @@ test('TAMRIEL2 ground: the sea is 0, the shore SHORE_BYTE rising to INLAND_BYTE 
 
 test('TAMRIEL2 ground: a pixel past the Bay answers the law at its centre, cached and deterministic, dropped whole at GROUND_CACHE_MAX; the climate is the province\'s or the Ocean\'s; the large map is small, deterministic detail', () => {
   dropGroundCache();
-  const [px, py] = bayToPicture(2200 + 0.5, -300 + 0.5);
+  const [px, py] = bayToPicture(1600 + 0.5, 150 + 0.5);
   assert.equal(provinceAt(px, py)?.key, 'Skyrim');
-  const b = tamrielHeightByte(2200, -300);
-  assert.equal(b, authoredHeightByte(px, py, (groundHash(2200, -300) - 0.5) * 4));
-  assert.equal(tamrielHeightByte(2200, -300), b, 'cached');
+  const b = tamrielHeightByte(1600, 150);
+  assert.equal(b, authoredHeightByte(px, py, (groundHash(1600, 150) - 0.5) * 4));
+  assert.equal(tamrielHeightByte(1600, 150), b, 'cached');
   assert.equal(groundCacheSize(), 1);
   assert.equal(tamrielHeightByte(-2000, 100), 0, 'the Eltheric, past the Bay\'s mouth');
   assert.ok(GROUND_CACHE_MAX >= 65536);
-  assert.equal(tamrielClimateAt(2200, -300), CLIMATES.MountainWoods, 'Skyrim\'s tundra plains');   // PIN MOVED (TESA-BIOME, bible/03-World/Tamriel-Biomes.md): a province's zone's climate, Whiterun's MountainWoods where all Skyrim was Mountain
+  assert.equal(tamrielClimateAt(1600, 150), CLIMATES.MountainWoods, 'Skyrim\'s tundra plains');   // PIN MOVED (TESA-BIOME, bible/03-World/Tamriel-Biomes.md): a province's zone's climate, Whiterun's MountainWoods where all Skyrim was Mountain
   assert.equal(tamrielClimateAt(-2000, 100), CLIMATES.Ocean);
-  assert.equal(tamrielClimateAt(1350, 1837), CLIMATES.Rainforest, 'Falinesti\'s ground: Valenwood\'s');
+  assert.equal(tamrielClimateAt(959, 1249), CLIMATES.Rainforest, 'Falinesti\'s ground: Valenwood\'s');
   assert.equal(provinceByKey('Valenwood').climate, CLIMATES.Rainforest);
   // PIN MOVED (TAMRIEL-DEEP, bible/03-World/Deep-Waters.md): the detail on the land - Skyrim's, above - and none at sea,
   // as WOODS.WLD's own sea carries none
-  const lm = tamrielLargeMap(2200, -300);
+  const lm = tamrielLargeMap(1600, 150);
   // PIN MOVED (RELIEF-PEAKS, test/world/reliefpeaks.test.js): no "small detail" of 0..9 - WOODS.WLD's own law of the small
   // byte (largeOfByte), about 1.18 times it: a third of the ground's height
   assert.equal(lm.length, 5); assert.ok(lm.every((col) => col.length === 5 && col.every((v) => v >= 0 && v <= 120)));
   assert.ok(lm.some((col) => col.some((v) => v > 0)), 'detail on the land');
-  assert.deepEqual(tamrielLargeMap(2200, -300), lm, 'deterministic');
-  assert.notDeepEqual(tamrielLargeMap(2201, -300), lm);
+  assert.deepEqual(tamrielLargeMap(1600, 150), lm, 'deterministic');
+  assert.notDeepEqual(tamrielLargeMap(1601, 150), lm);
   assert.ok(tamrielLargeMap(-2000, 100).every((col) => col.every((v) => v === 0)), 'none at sea');
   assert.equal(bayEdgeDistance(5, 5), 0); assert.equal(bayEdgeDistance(-1, 5), 1); assert.equal(bayEdgeDistance(1000, 5), 1);
   assert.equal(bayEdgeDistance(3, -7), 7); assert.equal(bayEdgeDistance(-3, 506), 7, 'Chebyshev: the kernel\'s square window');
@@ -158,8 +160,8 @@ test('TAMRIEL2 composition: THE BAY IS NOT MOVED BY A BYTE - every Bay pixel\'s 
 
 test('TAMRIEL2 composition: a pixel beyond the Bay builds through the whole kernel - finite samples, the Bay\'s own tile and nature laws, no location - and its climate read is the province\'s while the Bay\'s own stays the reader\'s', () => {
   const g = groundWoods(stubWoods(() => 20));
-  const climate = getWorldClimateSettings(tamrielClimateAt(2200, -300));
-  const out = generatePixelTerrain({ woods: g, px: 2200, py: -300, stride: 1, tilemap: new Uint8Array(128 * 128), locationRect: null, hasLocation: false, climateType: climate.climateType });
+  const climate = getWorldClimateSettings(tamrielClimateAt(1600, 150));
+  const out = generatePixelTerrain({ woods: g, px: 1600, py: 150, stride: 1, tilemap: new Uint8Array(128 * 128), locationRect: null, hasLocation: false, climateType: climate.climateType });
   assert.equal(out.samples.length, HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION);
   assert.ok(out.samples.every(Number.isFinite) && out.positions.length > 0 && out.tilemapBytes.some((b) => b > 0));
   assert.ok(Array.isArray(out.nature) && out.nature.length > 0, 'the climate\'s trees');
@@ -169,7 +171,7 @@ test('TAMRIEL2 composition: a pixel beyond the Bay builds through the whole kern
   const bayClimate = (x, y) => (x === 5 && y === 6 ? CLIMATES.Swamp : CLIMATES.Desert);
   const read2 = groundClimateIndex(bayClimate);
   assert.equal(read2(5, 6), CLIMATES.Swamp); assert.equal(read2(999, 499), CLIMATES.Desert, 'the Bay\'s own, dilation and all');
-  assert.equal(read2(2200, -300), CLIMATES.MountainWoods); assert.equal(read2(-1, 6), tamrielClimateAt(-1, 6));   // PIN MOVED (TESA-BIOME): the zone's
+  assert.equal(read2(1600, 150), CLIMATES.MountainWoods); assert.equal(read2(-1, 6), tamrielClimateAt(-1, 6));   // PIN MOVED (TESA-BIOME): the zone's
 });
 
 test('TAMRIEL2 composition: the raster and the streamed ground are one law - a land cell\'s byte is authoredHeightByte at its centre, the sea 0', () => {
@@ -194,9 +196,11 @@ test('TAMRIEL2 stream: onMap stays the map\'s law; streams is the map, or the fr
     assert.equal(StreamingWorldState.streams(5, 5), true); assert.equal(StreamingWorldState.streams(-1, 5), false);
     assert.equal(StreamingWorldState.streams(1000, 5), false);
     StreamingWorldState.frame = tamrielFrameInBay();
-    assert.equal(StreamingWorldState.streams(-1, 5), true); assert.equal(StreamingWorldState.streams(2200, -300), true);
-    assert.equal(StreamingWorldState.streams(-863, 5), false, 'the frame\'s west edge'); assert.equal(StreamingWorldState.streams(5, -976), false);
-    assert.equal(StreamingWorldState.streams(-862 + 6000, 5), false); assert.equal(StreamingWorldState.streams(-862 + 5999, 5), true);
+    assert.equal(StreamingWorldState.streams(-1, 5), true); assert.equal(StreamingWorldState.streams(1600, -100), true);
+    // the lore frame: the Bay's origin at (1006.76, 1227.05) pixels from its corner, 4946.86 pixels wide
+    assert.equal(StreamingWorldState.streams(-1006, 5), true); assert.equal(StreamingWorldState.streams(-1007, 5), false, 'the frame\'s west edge');
+    assert.equal(StreamingWorldState.streams(5, -1227), true); assert.equal(StreamingWorldState.streams(5, -1228), false);
+    assert.equal(StreamingWorldState.streams(3941, 5), false); assert.equal(StreamingWorldState.streams(3940, 5), true);
     assert.equal(StreamingWorldState.onMap(-1, 5), false, 'onMap is the map\'s');
     const st = new StreamingWorldState(2);
     st.current = { x: 0, y: 0 };
@@ -319,5 +323,6 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // PIN MOVED (FB1029 GROUND): 75 - ACROSS-EDGE's meet (world/terrain/townMeet.js) and ROAD-DRY's lift (world/road/roadDry.js), both pure
   // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
   // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
-  assert.ok(seen.size > 20 && seen.size < 79, `${seen.size} modules`);
+  // 79: a lore trace's land law (world/tamriel/fineLandLaw.js), pure
+  assert.ok(seen.size > 20 && seen.size < 90, `${seen.size} modules`);
 });

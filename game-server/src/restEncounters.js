@@ -27,7 +27,10 @@ import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js'
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
 import { drownedSpawn, abyssFires } from './abyssFoes.js';
 import { eventAskRefusal } from './eventAsks.js';
+import { layDown } from './downBody.js';
 import { askTier, tierMark, greaterGiantRefusal, holdGreaterGiant } from './tierFoes.js';
+import { farFoeTurner, farTermsOf } from '../../src/characters/farFoes.js';
+import { partyToughness } from '../../src/systems/party/partyScale.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -421,8 +424,11 @@ export class RestEncounters {
     if (!foe) return null;
     foe.ai.yaw = carried.dead ? carried.yaw : (ask.y ?? carried.yaw);
     const e = foe.entity;
-    e.maxHealth = carried.maxHealth;
-    e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);
+    // its health is for the group of the room it left, and this room may stand for another
+    const raise = partyToughness(e.groupSize ?? 1) / partyToughness(carried.group ?? 1);
+    e.maxHealth = Math.round(carried.maxHealth * raise);
+    // rounded up, so one that stands keeps a point, and one laid down with none, as a revenant is, stays down
+    e.health = carried.dead ? 0 : Math.min(e.maxHealth, Math.ceil(carried.health * raise));
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
@@ -435,6 +441,7 @@ export class RestEncounters {
       foe.dead = true;
       foe.ai.moving = false;
       foe.killedMs = this.room.nowMs ?? 0;
+      if (carried.down) layDown(foe);
       if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);
       // its asker's own kill is named so on its record, for a page that asked for it as standing
       if (carried.mine) foe.killedBy = seat;
@@ -518,12 +525,15 @@ export class RestEncounters {
     return gone;
   }
 
-  /** The species rolled at the asker's level, as its own rest rolls it; null where the table gives none. */
+  /** The species rolled at the asker's level, as its own rest rolls it, and in a dungeon far from a city turned into a
+   *  stronger one as its other foes are; null where the table gives none. */
   _species(seat) {
     const level = Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level ?? this.room.playerLevel) || 1));
     const dungeonType = this.room.level.location?.mapTableData?.dungeonType;
-    const t = chooseRandomEnemy({ ...this.room.place, dungeonType, playerLevel: level }, this.room.rolls);
-    if (t === -1 || !ENEMY_BASICS[t]) return null;
+    const rolled = chooseRandomEnemy({ ...this.room.place, dungeonType, playerLevel: level }, this.room.rolls);
+    if (rolled === -1 || !ENEMY_BASICS[rolled]) return null;
+    const turn = farFoeTurner({ terms: farTermsOf(this.room.farGrade, level), dungeonType });
+    const t = turn ? turn(rolled, this.room.rolls) : rolled;
     // an Ocean Hole's abyss destroys a flame foe it spawns and may make another one of the deep's, by its count of spawns
     const abyss = this.room.level.abyss;
     return abyss ? drownedSpawn(t, abyss.pit, ++this.abyssSpawns) : t;

@@ -28,7 +28,7 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
 - **Contents.** Flame foes (Fire Daedra, Fire Atronach, Dragonlings) are destroyed. Eligible class foes are replaced
   from the deep's undead; eligible monsters one in three. An aquatic quota of `ceil(living x 0.3)` is kept in floats.
   Light fixtures and borrowed quest resources go. Loot is upgraded a material, never to Daedric, and the fog and
-  light darkened.
+  light darkened. Online, the abyss holds its own Aurum coffer, keyed by the abyss's id (`06-Systems/Aurum.md`).
 - **The way up.** Leaving by the entrance: "You rise from <name>.", back to the recorded world point. A respawn clears
   the abyss instead. The Recall binding and the save carry the abyss.
 - **Past the Bay.** The pit's hold is the world's grid (`pitPixelOk`), so pits stand in the Topal Bay, the Sea of

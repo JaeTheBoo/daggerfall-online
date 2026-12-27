@@ -3,7 +3,7 @@
 // put-in is no station's act but a request any client may send. Reproduced against the real Worker before the fix: 200
 // Mithril Ore no pack had, put in by a bare `work` deposit, listed for Drakes, and withdrawn counted as carried (every
 // counted door open to it). Fixed: the Stores' fourth origin, `loose` (migration 0097_loose_origin.sql, bagLaw.js
-// LOOSE_ORIGIN) - a station alone spends it (craft, smelt, brew, temper: STATION_ORIGINS, loose first); a writ, the
+// LOOSE_ORIGIN) - a station alone spends it (craft, smelt, mix, temper: STATION_ORIGINS, loose first); a writ, the
 // guild Stores and the market read own and bought (WRIT_ORIGINS); a withdrawal gives it back to the pack uncounted; a
 // station's products of it stay walled (a smelt's loose, a piece walled to gold - MARKET-ANY's pack-piece law).
 // GOLD-MARKET's wall turned the other way: test/net/goldmarket_service.test.js THE WALL at every door is the pattern.
@@ -189,17 +189,18 @@ test('AUDIT BAG-CRAFT A1 service: a station spends the loose units first, and wh
   assert.deepEqual([mixed.body.own, mixed.body.bought, mixed.body.gold, mixed.body.loose], [0, 0, undefined, 1], 'the ingot as walled as the most walled of its goods: loose');
 });
 
-test('AUDIT BAG-CRAFT A1 service: a brew spends the loose herb before the own one, and never reckons it unbruised - the own herb\'s unbruised count stays (mutants: the loose herb reckoned own)', async () => {
+test('AUDIT BAG-CRAFT A1 service: a mix spends the loose herb before the own one, and a mix of loose goods is never witnessed (mutants: the loose herb spent after the own one)', async () => {
   const s = await stand();
-  const mac = await s.seated('Mac');   // INT16 (Integrity-Arc section 7): a brew is a progression claim, asked of the account's seated realm character
-  for (const k of ['reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']) s.give(mac, k, 'own', 1);
+  const mac = await s.seated('Mac');   // INT16 (Integrity-Arc section 7): a mix is a progression claim, asked of the account's seated realm character
+  s.rank(mac, 'alchemy', 50);
   s.give(mac, 'p1:16', 'own', 1);
-  s.raw.prepare('INSERT INTO prof_unbruised (player, char_id, material, qty) VALUES (?, ?, ?, 1)').run(mac.id, mac.character, 'p1:16');
+  s.give(mac, 'p1:13', 'own', 1);
   await s.loose(mac, 'p1:16', 1);
-  const b = await s.ask(mac, '/v1/prof/brew', { potion: 'healing', keys: ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'] });
-  assert.equal(b.status, 200, JSON.stringify(b.body));
-  assert.deepEqual(s.stores(mac, 'p1:16'), [['own', 1]], 'the loose herb into the cauldron, the own one kept');
-  assert.equal(Number(s.raw.prepare('SELECT qty FROM prof_unbruised WHERE player = ? AND material = ?').get(mac.id, 'p1:16')?.qty ?? 0), 1, 'the own herb still unbruised');
+  const m = await s.ask(mac, '/v1/prof/mix', { keys: ['p1:16', 'p1:13'], tries: 1 });
+  assert.equal(m.status, 200, JSON.stringify(m.body));
+  assert.deepEqual(s.stores(mac, 'p1:16'), [['own', 1]], 'the loose herb into the mortar, the own one kept');
+  assert.deepEqual(s.stores(mac, 'p1:13'), [], 'the own one where no loose one is');
+  assert.equal(Number(s.raw.prepare('SELECT witnessed FROM prof_mixes WHERE player = ?').get(mac.id).witnessed), 0, 'loose goods in it: no witness');
 });
 
 // ─── THE PAGE ────────────────────────────────────────────────────────

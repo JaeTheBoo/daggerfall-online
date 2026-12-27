@@ -152,13 +152,10 @@ export function firmamentFold(entity) {
   // a key star's raw points, and a small star's share of the character's own (its permanent value: Ascend's points in it)
   // - AUDIT UICALM-FIRM1 L1 H1: the two TOGETHER held to the channel's budget (an attribute +15, a combat skill +15):
   // capped apart they made +21 Strength and a mastered Stealth +53
-  // FIRM-MAX (2026-10-15, asked of the port: "all nodes should also work on maxed out stats"): a gain lifts the attribute's
-  // live ceiling by itself too, so +2% Speed on a 100 reads 102 - liveStat had held it at MAX_STAT_VALUE, and a star
-  // did nothing for a maxed stat. A departure from GetLiveStatValue's ceiling for the sky's gains alone.
+  // a gain on a stat at 100 carries it past, on the attribute's curve (attributeSoftcap.js), as any bonus does
   for (const a of ATTRIBUTES) {
     const v = attributeGain(entity, a, read);
     if (v) mods.stats[a] = v;
-    if (v > 0) mods.statMax[a] = v;
   }
   for (const n of [...COMBAT_SKILLS, ...LIFE_SKILLS]) {
     const id = SKILLS[n];
@@ -276,15 +273,13 @@ export function firmamentLayer(entity = me()) {
     : (entity.maxHealth ?? 0) - renownHpOf(entity);
   const baseMp = (entity.maxMagicka ?? 0) - renownMpOf(entity);
   // AUDIT UICALM-FIRM1 L1 H1: the raw points and the share together inside the budget (+75 Health, +75 Spell Points)
-  // LEVEL-EVEN (systems/levelEven.js): and the stars' Endurance, which the online health floor reads
-  const end = attributeGain(entity, 'endurance', (key) => c[key] ?? 0); // an attribute is a combat channel (firmamentLaw.js statDef)
-  // AUDIT LEVEL-EVEN L2-4: a small star's share is of the body the floor stands the stored one at (never of the layer)
+  // AUDIT LEVEL-EVEN L2-4: a small star's share is of the body the floor stands the stored one at (never of the layer).
+  // The stars' Endurance reaches health as every bonus's does (statMods.js enduranceHealthOf), never through the floor.
   const floored =
-    baseHp + (Number.isFinite(entity.rawMaxHealth) ? evenHpOf(entity, (entity.stats?.endurance ?? NaN) + end) : 0);
+    baseHp + (Number.isFinite(entity.rawMaxHealth) ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0);
   setOnlineLayerExtra(entity, {
     hp: capAt('hp', (c.hp ?? 0) + pctOf(floored, c.hpPct ?? 0)),
     mp: capAt('mp', (c.mp ?? 0) + pctOf(baseMp, c.mpPct ?? 0)),
-    end,
   });
 }
 

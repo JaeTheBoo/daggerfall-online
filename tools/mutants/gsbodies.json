@@ -48,8 +48,8 @@
   {
     "name": "GSBODY-a-dead-puppet-is-let-go-unheard",
     "file": "src/scenes/gsLedHost.js",
-    "old": "(f.dead && !bodies.holds(f) && (f._gsOwn || f._gsBody === false));",
-    "new": "(f.dead && !bodies.holds(f));",
+    "old": "!f.corpsePrefab?.down && (f._gsOwn || f._gsBody === false));",
+    "new": "!f.corpsePrefab?.down);",
     "tests": [
       "test/scenes/gsled.test.js"
     ]

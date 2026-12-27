@@ -7,8 +7,8 @@
 // alone. Now the world's grid, by the world's key, and past the Bay TESA's own roads by the painter's word.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import { createSnowGround } from '../../src/scenes/snowGround.js';
 import { createSnowfallHost, snowPixelBox, snowfallNetwork, snowfallNetworkBeyond } from '../../src/scenes/snowfallHost.js';
 import { SnowContext, SNOW_WORLD_METRES } from '../../src/systems/snowfallRuntime.js';
@@ -212,24 +212,16 @@ test('BAY-LEFT-GROUND D3 on the Bay Basic Roads\' own network, byte for byte, wi
   assert.equal(snowfallNetwork({ roads, tracks }, 998, 120, () => 0).roads, 0, 'none without it');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
-test('BAY-LEFT-GROUND D3 with ARENA2: on the player\'s own trace, Whiterun\'s own ground (the kernel\'s, over the continent\'s heights and its tundra\'s climate) stands the whole snow in winter - the window, the middle tier, the blanket, the track and the hollow (the audit\'s probe, lane D p7, on the real ground)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { WoodsFile } = await import('../../src/formats/woodsFile.js');
+test('BAY-LEFT-GROUND D3 with ARENA2: on the lore land, Whiterun\'s own ground (the kernel\'s, over the continent\'s heights and its tundra\'s climate) stands the whole snow in winter - the window, the middle tier, the blanket, the track and the hollow (the audit\'s probe, lane D p7, on the real ground)', { skip: NO_ARENA2 }, async () => {
   const { groundWoods, tamrielClimateAt } = await import('../../src/world/tamriel/tamrielGround.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
+  const { setTamrielFit, pictureToBay } = await import('../../src/world/tamriel/tamrielFrame.js');
+  const { CITIES } = await import('../../src/world/tamriel/tamrielGeography.js');
   const { getWorldClimateSettings } = await import('../../src/formats/mapsFile.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const { woods } = await installLoreWorld();
   try {
-    const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const g = groundWoods(woods);
-    const [X0, Y0] = [1891, -202];
+    const [X0, Y0] = pictureToBay(...CITIES.find((c) => c.name === 'Whiterun').at).map(Math.floor);
     const climate = tamrielClimateAt(X0, Y0);
     assert.notEqual(getWorldClimateSettings(climate)?.climateType, 0, 'Whiterun\'s tundra is no desert');
     const stream = streamAt(X0, Y0);

@@ -73,6 +73,14 @@ Charge, Hellfire, Flame Nova, Crushing Leap, Meteor of Oblivion, Spokes of Dagon
 for a share of the struck player's own maximum health, judged on that player's machine. He turns phases at
 `PHASE_AT` (66%, 33%), shielded for `SHIELD_MS`. Aimed attacks favour the highest threat. He cannot be pacified.
 
+**Armour against his blows** (`src/combat/breachArmour.js`). A plain blow of the Warden, his Flame or his host meets the
+struck player's armour, which takes off half (`BREACH_ARMOUR_PART`) of what it takes off an ordinary hit, averaged over
+the body. The suit, its wear, the armour points and the body's natural resistance count. A shield's block does not, and
+with the combat overhaul off armour takes nothing. So the best suits take about four tenths off, and two heavy landings
+no longer end a fighter who wears one. An elemental blow meets the saving throw alone, and Dagon's Wrath and Reckoning
+meet nothing. The relay reads no armour: its count of a body takes a plain blow at the least any armour could leave of
+it (`countedShare`, `src/net/gate/gateStrike.js`), so no fighter falls by the count before their own screen has them fall.
+
 **A fighter's level.** The level a fighter's share and bucket stand on is the one its token signs (`cl`, the level
 the account service's judge trusts), in the court and in its copies. The page's own word (`lv` on `in`) stands only
 for a token that signs no level (`_gateFrame` in `server/src/index.js`).
@@ -112,6 +120,7 @@ them, at the level the home holds (`Server-Character.md`, Spoils), and the burst
 - The event is Dagon's Breach in 3E 417, opened from within by Dagon's faithful and sealed by the Covenant; no player
   string names an Oblivion Gate or a Sigil Stone (Mac). The Ember's template id and every key keep their bytes.
 - The Warden cannot be pacified and wears different marks every gate (Mac).
+- Armour takes part of a breach body's plain blow, never all of what it takes off an ordinary hit (the owner).
 - No companion enters the court (Mac).
 - Fifty fighters a court, placed automatically with the party together; the gate stands until every court's fight is
   over; each court's kill is said in chat and the night once on Discord (the owner).

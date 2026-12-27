@@ -854,3 +854,30 @@ export function addDefaultEncounterTables(read, vanilla, log = () => {}) {
   });
   return read;
 }
+
+/** Creature ids the mods' tables misprint, each with the creature it means. MUDEX's two "Animals" tables repeat
+ *  `0,3,260,6,34` and end on 334, an id no mod has. */
+export const MISPRINTED_CREATURES = new Map([[334, MOBILE_TYPES.Dragonling]]);
+
+/**
+ * Gives every place of the mods' tables a creature the game can stand, so a dungeon's number of foes never hangs on the
+ * level its tables were rolled at. In place; answers `read`. A departure: for an id with no row DFU mounts an enemy that
+ * SetupDemoEnemy.ApplyEnemySettings never sets up. A place that names no such creature takes the one its misprint means,
+ * else its nearest neighbour's, the earlier first: the roll picks by level, so a neighbour is what a like level meets.
+ * A table with none at all is left without ids, as readEncounterTables leaves one that will not parse.
+ * @param {(creatureId: number) => boolean} canStand whether the game can stand a creature
+ */
+export function replaceUnknownCreatures(read, canStand) {
+  for (const table of read.tables.values()) {
+    const named = table.enemyIds;
+    if (!named || named.every((creatureId) => canStand(creatureId))) continue;
+    const known = named.map((creatureId) =>
+      [creatureId, MISPRINTED_CREATURES.get(creatureId)].find((candidate) => canStand(candidate)),
+    );
+    const isKnown = (creatureId) => creatureId !== undefined;
+    const neighbourOf = (place) =>
+      known.slice(0, place).reverse().find(isKnown) ?? known.slice(place + 1).find(isKnown);
+    table.enemyIds = known.some(isKnown) ? known.map((creatureId, place) => creatureId ?? neighbourOf(place)) : null;
+  }
+  return read;
+}

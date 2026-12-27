@@ -60,9 +60,13 @@ was worked out under. Where any of these reads otherwise, the point is worked ou
 
 ### The ground (`src/scenes/snowCoverHost.js`, `src/render/snowCoverGlsl.js`)
 
-`createSnowCoverHost` keeps an 11 x 11 lattice window about the player, integrated within `SNOW_COVER.budgetMs` (3 ms) a
-frame, `arriveMs` (40 ms) while the world stands up. Each frame's snowlines ease toward the pack and go up as one small
-texture (`renderer.setSnowFrame`). Each climate's ground binds one 112-layer twin array (summer then winter records).
+`createSnowCoverHost` keeps an 11 x 11 lattice window about the player. The page makes the window's points, and a worker
+integrates them (`src/systems/weather/snowpackThread.js`), one job at a time; the page reads the packs back. The worker
+steps with `SnowpackLattice`'s own code and no budget, so its packs are the same bytes as the page's. Where no worker can
+run, or one fails, the page integrates the window itself within `SNOW_COVER.budgetMs` (3 ms) a frame, and `arriveMs`
+(40 ms) while the world stands up.
+
+Each frame's snowlines ease toward the pack and go up as one small texture (`renderer.setSnowFrame`). Each climate's ground binds one 112-layer twin array (summer then winter records).
 Each terrain fragment reads its cover from its own height, breaks a thin cover into patches over three octaves, and
 wears its own climate's winter record in that share; across a climate border each neighbour's winter blends by the
 ecotone's weights. A steep face keeps the snow its height lays. A desert has no winter set, so cover leaves it as is.
@@ -92,6 +96,8 @@ The water's bed mixes summer and winter masks by the cover.
   Snowfall. `src/scenes/exterior.js` hands the air no map, so its fall and ground are DFU's season. Interiors and
   dungeons have no weather.
 - Doors: `?biomeprecip=off` (offline only) and `?snowground=off`. The classic lane is DFU's, 1:1.
+- `?snowpackthread=off` integrates on the page. `?snowpackthread=verify` runs each job in both places, keeps the
+  page's packs and logs any that differ.
 
 ## Daggerfall Unity
 
@@ -106,10 +112,12 @@ is dressed by the snow there, re-skinned in place at the snow's turn rather than
 - `src/systems/weather/airTemperature.js` - the air, `snowShareOf`, `CLIMATE_AIR`
 - `src/systems/weather/airGround.js` - the law's map
 - `src/systems/weather/snowpack.js` - `SNOWPACK`, `stepPack`, `snowlineOf`, `SnowpackLattice`
+- `src/systems/weather/snowpackThread.js`, `snowpackJobs.js`, `snowpackWorker.js` - the window's integration on a worker
 - `src/scenes/snowCoverHost.js`, `src/render/snowCoverGlsl.js` - the ground's cover
 - `src/scenes/pixelBuild.js` - `reskinPixelNow`
 - `test/systems/weather/precip1_air.test.js` - the air, map, blend, phase law, front, hosts, ARENA2 calibration
 - `test/systems/weather/precip3_snowpack.test.js` - step, melt, cover, snowline, year, lattice
+- `test/systems/weather/snowpackthread.test.js` - the worker's packs against the page's, the fall back to the page
 - `test/render/precip4_snowground.test.js` - the shader chunk against the law, the twin, the host
 - `test/render/fb1021_snowface.test.js` - no slope rule; lane turns rebuilt
 - `test/render/audit_precip_sky.test.js`, `test/scenes/audit_precip_host7.test.js` - the sky and the re-skin

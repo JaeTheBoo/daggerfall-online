@@ -1,6 +1,6 @@
 // What the account service makes, played through under `claims on`: the page's own professions book (net/profBook.js)
 // over the real account service, its pack watch (systems/packWatch.js) over a real home, and the real judge minting
-// what the service's words name. An honest crafter's brew, crafted piece, withdrawal, temper and reforge arrive and are
+// what the service's words name. An honest crafter's mix, crafted piece, withdrawal, temper and reforge arrive and are
 // kept. A bot that forges a word, spends one twice, names its own count, brings another character's word, or changes a
 // piece with no word or a spent one is refused, and keeps nothing for it.
 import '../chargenDom.mjs';
@@ -13,12 +13,13 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { setPackHome, packRead, PACK_POWER_EVERY } from '../../src/systems/packWatch.js';
 import { proofsCleared } from '../../src/systems/proofTold.js';
-import { madeReset, madeTempered, madeReforged } from '../../src/systems/madeWords.js';
-import { brewItems } from '../../src/systems/alchemyItems.js';
+import { madeReset, madeTempered, madeReforged, madeAnswered } from '../../src/systems/madeWords.js';
+import { brewItems, potionsMadeOf } from '../../src/systems/alchemyItems.js';
 import { mintPieces, temperItem } from '../../src/systems/smithItems.js';
 import { addItem } from '../../src/systems/inventory.js';
 import { withdrawIntoPack } from '../../src/systems/professions/profItems.js';
 import { xpForRank, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { REFORGE_RANK } from '../../src/net/temperLaw.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { applyRarity, reforgeableLines, reforgeCount } from '../../src/systems/loot/lootRarity.js';
@@ -30,7 +31,18 @@ import { madeVerdict, MADE_LIFE_S } from '../../src/net/realm/madeGrant.js';
 import { madeSpent, madeBookOf, MADE_SPENT_MAX } from '../../src/net/realm/madeBook.js';
 
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
-const HEALING = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
+/** Red Berries and Root Bulb: a mix sharing Restore Health. */
+const MIX = ['p1:16', 'p1:13'];
+/** The service's die steered to `b` for what `fn` asks: the lowest roll, a try that comes out. */
+const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+const steered = async (b, fn) => {
+  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
+  try {
+    return await fn();
+  } finally {
+    globalThis.crypto.getRandomValues = realRandom;
+  }
+};
 const STEEL = 'ingot:steel';
 const hex = (n) => n.toString(16).padStart(16, '0');
 const memStorage = () => {
@@ -82,7 +94,8 @@ async function crafter(t, { beside = false } = {}) {
       .run(at.id, at.character, key, 'own', qty);
   track('smithing', 10);
   track('enchanting', REFORGE_RANK);
-  for (const k of HEALING) give(k, 1);
+  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(who.id, who.character, 'alchemy', ALCHEMY_RANK_XP[50]);
+  for (const k of MIX) give(k, 1);
   give(STEEL, 5);
   give('metal:copper', 1);
   give('leather:cured', 1);
@@ -121,10 +134,11 @@ async function crafter(t, { beside = false } = {}) {
     const d = H.ws.frames.filter((x) => x.t === 'did' && x.n === n).at(-1);
     return d?.ok ? { ok: true, st: { v: d.v } } : { ok: false, text: JSON.stringify(d) };
   };
-  /** The host's mint of a craft's or a brew's answer (scenes/world.js profMintCraft). */
+  /** The host's mint of a craft's, a mix's or a brew's answer (scenes/world.js profMintCraft). */
   const mintCraft = (data) => {
-    if (typeof data?.potion === 'string') {
-      for (const it of brewItems(data)) addItem(entity.items, it, 'back');
+    const potions = potionsMadeOf(data);
+    if (potions) {
+      for (const it of potions) addItem(entity.items, it, 'back');
       return;
     }
     for (const it of mintPieces(data)) addItem(entity.items, it, 'back');
@@ -147,21 +161,22 @@ async function crafter(t, { beside = false } = {}) {
 
 const potionCount = (items, key) => items.filter((it) => stackKeyOf(it) === key).reduce((n, it) => n + (it.stackCount ?? 1), 0);
 
-test('made goods, played under claims on: a brew, a crafted piece and a withdrawal arrive with the service\'s words and are kept (mutants: no made prover; the stack given the page\'s count)', async (t) => {
+test('made goods, played under claims on: a mix, a crafted piece and a withdrawal arrive with the service\'s words and are kept (mutants: no made prover; the stack given the page\'s count)', async (t) => {
   const c = await crafter(t);
-  // the brew: the fee through the home, the service's answer, its potions minted by the host
-  const brewed = await c.book.brew('healing', HEALING, { pay: c.pay('alchemy') }, c.mintCraft);
+  // the mix: the fee through the home, the service's answer, its potions minted by the host
+  const paid = await c.pay('alchemy')();
+  const brewed = await steered(0x00, () => c.book.mix(MIX, 1, null, { pay: async () => paid }, c.mintCraft));
   assert.equal(brewed.ok, true, JSON.stringify(brewed));
-  assert.equal(typeof brewed.data.mw, 'string', 'the brew carries the service\'s word');
-  const potion = brewItems(brewed.data)[0];
+  assert.equal(typeof brewed.data.mw, 'string', 'the mix carries the service\'s word');
+  const potion = potionsMadeOf(brewed.data)[0];
   const key = stackKeyOf(potion);
   const one = await c.read();
   const sent = c.frames.at(-1).as.find((a) => stackKeyOf(a.it) === key);
-  assert.deepEqual([sent.k, sent.n, sent.pf.mg.length], ['made', brewed.data.count, 1], JSON.stringify(sent));
+  assert.deepEqual([sent.k, sent.n, sent.pf.mg.length], ['made', brewed.data.made, 1], JSON.stringify(sent));
   const r1 = one.rs.find((r) => r.i === sent.i);
   assert.equal(r1.no, undefined, JSON.stringify(one));
-  assert.equal(potionCount(c.entity.items, key), brewed.data.count, 'the page keeps the potions');
-  assert.equal(potionCount(c.H.kept().items, key), brewed.data.count, 'and the home keeps them');
+  assert.equal(potionCount(c.entity.items, key), brewed.data.made, 'the page keeps the potions');
+  assert.equal(potionCount(c.H.kept().items, key), brewed.data.made, 'and the home keeps them');
   // the craft: a Steel Longsword, its record its word, the fee paid through the home
   const crafted = await c.book.craft('longsword:steel', { name: 'Aldric', pay: c.pay('forge') }, c.mintCraft);
   assert.equal(crafted.ok, true, JSON.stringify(crafted));
@@ -179,7 +194,7 @@ test('made goods, played under claims on: a brew, a crafted piece and a withdraw
   const iron = c.frames.at(-1).as.find((a) => a.k === 'made');
   assert.equal(three.rs.find((r) => r.i === iron.i).no, undefined, JSON.stringify(three));
   assert.equal(potionCount(c.H.kept().items, stackKeyOf(iron.it)), 3, 'the home keeps the three ingots');
-  // the judge was asked for each word once: the craft's record, the brew's and the withdrawal's
+  // the judge was asked for each word once: the craft's record, the mix's and the withdrawal's
   assert.equal(c.asks.filter((a) => a.k === 'made').length, 3);
 });
 
@@ -309,15 +324,16 @@ test('made goods, a cheating bot under claims on: a forged word, a word spent tw
     return c.H.ws.frames.find((x) => x.t === 'packed' && x.q === n);
   };
   const id = () => hex(0xc000 + q);
-  // an honest brew first, kept: its word is what the bot has to work with
-  const brewed = await c.book.brew('healing', HEALING, { pay: c.pay('alchemy') }, c.mintCraft);
+  // an honest mix first, kept: its word is what the bot has to work with
+  const paid = await c.pay('alchemy')();
+  const brewed = await steered(0x00, () => c.book.mix(MIX, 1, null, { pay: async () => paid }, c.mintCraft));
   assert.equal((await c.read()).rs.every((r) => !r.no), true);
   const mw = brewed.data.mw;
-  const potion = { ...brewItems(brewed.data)[0], stackCount: 1 };
+  const potion = { ...potionsMadeOf(brewed.data)[0], stackCount: 1 };
   const key = stackKeyOf(potion);
   const have = () => potionCount(c.H.kept().items, key);
   const held = have();
-  assert.equal(held, brewed.data.count);
+  assert.equal(held, brewed.data.made);
   // the same word for another rise of the same potion: spent
   let r = await frame({ as: [{ i: id(), k: 'made', it: potion, n: held + 2, pf: { mg: [mw] } }] });
   assert.equal(r.rs[0].no, 'spent', JSON.stringify(r));
@@ -328,12 +344,13 @@ test('made goods, a cheating bot under claims on: a forged word, a word spent tw
   r = await frame({ as: [{ i: id(), k: 'made', it: potion, n: held + 2, pf: { mg: [forged(mw, (x) => (x.m = 'f'.repeat(16)))] } }] });
   assert.equal(r.rs[0].no, 'forged', JSON.stringify(r));
   assert.equal(have(), held, 'nothing kept for any of them');
-  // a second honest brew, the bot naming five where the word says two: held to the word's count
-  for (const k of HEALING) c.give(k, 1);
+  // a second honest mix, the bot naming five where the word says two: held to the word's count
+  for (const k of MIX) c.give(k, 2);
   const v = (await c.pay('alchemy')()).st.v;
-  const again = await c.H.S.call('/v1/prof/brew', { character: c.who.character, potion: 'healing', keys: HEALING, rid: 'bot-brew-000001', v }, c.who.secret);
+  const again = await steered(0x00, () => c.H.S.call('/v1/prof/mix', { character: c.who.character, keys: MIX, tries: 2, rid: 'bot-mix-000001', v }, c.who.secret));
   assert.equal(again.status, 200, JSON.stringify(again.body));
-  const made = again.body.count;
+  const made = again.body.made;
+  assert.equal(made, 2);
   await c.H.sendOnce({ t: 'pack', q: ++q, as: [{ i: id(), k: 'made', it: potion, n: held + 5, pf: { mg: [again.body.mw] } }] });
   r = c.H.ws.frames.find((x) => x.t === 'packed' && x.q === q);
   assert.deepEqual([r.rs[0].no, r.rs[0].most], ['wait', held + made], JSON.stringify(r));
@@ -346,7 +363,7 @@ test('made goods, a cheating bot under claims on: a forged word, a word spent tw
   assert.equal(have(), held + made, "the word's count kept, never the page's");
   // the service asked again with the same id, later, answers the same word with the work's time: spent once already
   skew.ms += 5000;
-  const repeat = await c.H.S.call('/v1/prof/brew', { character: c.who.character, potion: 'healing', keys: HEALING, rid: 'bot-brew-000001', v }, c.who.secret);
+  const repeat = await c.H.S.call('/v1/prof/mix', { character: c.who.character, keys: MIX, tries: 2, rid: 'bot-mix-000001', v }, c.who.secret);
   assert.deepEqual([repeat.body.repeat, repeat.body.mw], [true, again.body.mw], 'the same request, the same word');
   r = await frame({ as: [{ i: id(), k: 'made', it: potion, n: held + 2 * made, pf: { mg: [repeat.body.mw] } }] });
   assert.equal(r.rs[0].no, 'spent', JSON.stringify(r));
@@ -446,34 +463,38 @@ test('made goods, a carried harvest under claims on: the service\'s one word giv
   assert.deepEqual([have(copper), have(ruby)], [had + 3, 1]);
 });
 
-/** The service's die steered to `b` for what `fn` asks (prof12_service.test.js): a low roll is a Potent brew. */
-const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-const steered = async (b, fn) => {
-  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
-  try {
-    return await fn();
-  } finally {
-    globalThis.crypto.getRandomValues = realRandom;
-  }
-};
-/** An Expert Alchemist (Provisioning, the brew's track), whose low roll is Potent, the herbs for one more brew given. */
-const expert = (c) => {
-  c.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp').run(c.who.id, c.who.character, 'provisioning', xpForRank(75));
-  for (const k of HEALING) c.give(k, 1);
+/** A brew's row as the station kept it before the brew retired: asked again with its id, the service answers it and
+ *  its word, so a Potent brew's potions still arrive as made. */
+const oldBrew = (c, rid, potent, count = 2) =>
+  c.raw
+    .prepare(`INSERT INTO prof_brews (player, rid, char_id, potion, keys, count, potent, unbruised, steps, xp, first, at, n, witnessed)
+      VALUES (?, ?, ?, 'healing', '[]', ?, ?, 0, 0, 0, 0, ?, ?, 1)`)
+    .run(c.who.id, rid, c.who.character, count, potent, Math.floor(Date.now() / 1000), `n-${rid}`);
+const askedAgain = async (c, rid) => {
+  const v = (await c.pay('alchemy')()).st.v;
+  const r = await c.H.S.call('/v1/prof/brew', { character: c.who.character, rid, v }, c.who.secret);
+  assert.deepEqual([r.status, r.body.repeat], [200, true], JSON.stringify(r.body));
+  return r.body;
 };
 const potentCount = (items, key, pt) => items.filter((it) => stackKeyOf(it) === key && (it.potent ?? 0) === pt).reduce((n, it) => n + (it.stackCount ?? 1), 0);
 
-test('made goods, a Potent brew played under claims on: brewed beside plain potions of its recipe, its word proves it as Potent and the home keeps both stacks as made (mutants: the Potent share unread)', async (t) => {
+test('made goods, a Potent brew played under claims on: an old brew asked again beside plain potions of its recipe, its word proves it as Potent and the home keeps both stacks as made (mutants: the Potent share unread)', async (t) => {
   const c = await crafter(t);
-  const plain = await c.book.brew('healing', HEALING, { pay: c.pay('alchemy') }, c.mintCraft);
-  assert.deepEqual([plain.ok, plain.data.potent], [true, 0], JSON.stringify(plain));
+  // the page's answer to each, as the book takes it: the word told, then the potions minted
+  const answered = (data) => {
+    madeAnswered(data);
+    c.mintCraft(data);
+    return { ok: true, data };
+  };
+  oldBrew(c, 'old-brew-000101', 0);
+  oldBrew(c, 'old-brew-000102', 25);
+  const plain = answered(await askedAgain(c, 'old-brew-000101'));
+  assert.equal(plain.data.potent, 0);
   const key = stackKeyOf(brewItems(plain.data)[0]);
   assert.equal((await c.read()).rs.every((r) => !r.no), true);
-  // an Expert's brew rolled low: Potent, its potions a stack of their own in the pack, after the plain one
-  expert(c);
-  const paid = await c.pay('alchemy')();
-  const potent = await steered(0x00, () => c.book.brew('healing', HEALING, { pay: async () => paid }, c.mintCraft));
-  assert.deepEqual([potent.ok, potent.data.potent], [true, 25], JSON.stringify(potent));
+  // a Potent brew: its potions a stack of their own in the pack, after the plain one
+  const potent = answered(await askedAgain(c, 'old-brew-000102'));
+  assert.equal(potent.data.potent, 25);
   assert.deepEqual([potentCount(c.entity.items, key, 0), potentCount(c.entity.items, key, 25)], [plain.data.count, potent.data.count]);
   const one = await c.read();
   const sent = c.frames.at(-1).as.find((a) => stackKeyOf(a.it) === key);
@@ -495,16 +516,11 @@ test('made goods, a cheating bot under claims on: a plain brew\'s word laid on P
     await c.H.send({ t: 'pack', q: n, ...f });
     return c.H.ws.frames.find((x) => x.t === 'packed' && x.q === n);
   };
-  const brew = async (rid, die) => {
-    const v = (await c.pay('alchemy')()).st.v;
-    const r = await steered(die, () => c.H.S.call('/v1/prof/brew', { character: c.who.character, potion: 'healing', keys: HEALING, rid, v }, c.who.secret));
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    return r.body;
-  };
-  // the bot's own brews, through the service and never through the pack watch: a plain one, then a Potent one
-  const plain = await brew('bot-brew-000201', 0x00);
-  expert(c);
-  const strong = await brew('bot-brew-000202', 0x00);
+  // the bot's own old brews, asked again through the service and never through the pack watch: a plain one, a Potent one
+  oldBrew(c, 'bot-brew-000201', 0);
+  oldBrew(c, 'bot-brew-000202', 25);
+  const plain = await askedAgain(c, 'bot-brew-000201');
+  const strong = await askedAgain(c, 'bot-brew-000202');
   assert.deepEqual([plain.potent, strong.potent], [0, 25]);
   const plainIt = { ...brewItems(plain)[0], stackCount: 1 };
   const potentIt = { ...brewItems({ ...plain, potent: 25 })[0], stackCount: 1 };

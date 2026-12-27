@@ -14,9 +14,7 @@
 // edge, and its cut ends are STITCHED to the Bay's own coast where the data's coast runs off its edge - the Bay's open
 // chains end on that edge (inkMap boundarySegments: the edge of the data is not a shore), and a continent chain
 // ending on the same edge within STITCH_REACH is moved onto the nearest such end. So the shoreline the player
-// follows out of the Bay is the data's where there is data and ours past it, with no step at the join. The seam's
-// honesty is the probe's (tools/tamrielFitProbe.mjs): it reports every edge run of land or water the data and the
-// authored shape disagree on.
+// follows out of the Bay is the data's where there is data and ours past it, with no step at the join.
 //
 // WHAT IT COSTS, AND WHEN. Built ONCE a data set (`tamrielInkFor`, keyed by the Bay model's own coast array), a few
 // thousand points. Painted only onto the sheet's KEPT static layer (the window repaints that on a change of view, not
@@ -63,6 +61,7 @@ import { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, pla
 export { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, placeCity };
 import { discoveryGeneration } from '../systems/discovery.js';   // AUDIT TAMRIEL-WIDE D2: a find moves the tiles' stamp
 import { t } from '../systems/textManager.js';   // AUDIT TAMRIEL-WIDE D3: the hover in the player's language
+import { landmarkNames, paintLandmarkNames, landmarkNameAt } from './tamrielLandmarkInk.js';   // the landmarks', lakes' and rivers' names
 
 /** @typedef {{ x: number, y: number }} Pt */
 /** TESA13: the host's atlas's answer (world/tamrielAtlas.js placesIn) - the places on a rectangle's pixels. */
@@ -300,7 +299,7 @@ export function chaikinCapped(chain, passes = SMOOTH_PASSES, maxCut = Infinity) 
 }
 
 /** TAMRIEL3: the picture's coast and borders as chains in Bay coordinates, and each province's name at its clearest
- *  point (provinceMap labelPoint). SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner: "Whatever is
+ *  point (mapLines labelPoint). SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner: "Whatever is
  *  most detailed"): the coast and the borders are the land's own smooth law's lines (world/tamriel/tamrielLines.js
  *  lawLines - where its label changes between two map pixels' centres, at the map's own pixel), thinned by INK_THIN map
  *  pixels with their ends kept. TAMRIEL4's picture contour (contourSegments, chaikinCapped) and its staircase borders are no longer drawn.
@@ -429,14 +428,18 @@ export function tamrielFindRows(ink) {
 /** FIND-FOUND (Discord, 2026-10-31: a quest's town "Helbenar" not in the find box): THE FIND BOX'S FOUND PLACES PAST THE
  *  BAY - the countryside's and the lairs' (TESA7, TESA8) are a pixel's roll and no list, so the box finds one once the
  *  player has found it, as the Bay's box finds a discovered place. `found` is the store's rows (systems/discovery.js
- *  foundMadePlaces); each row its pixel read back off its map id, the Bay's own ids and any other lane left out.
- *  @param {ReadonlyArray<{ mapId: number, regionName: string, locationName: string }>} found */
-export function tamrielFoundRows(found) {
+ *  foundMadePlaces); each row its pixel read back off its map id, the Bay's own ids and any other lane left out. The
+ *  store keeps the name a place was found under, and online a lair has another each day: `nameNow` answers a pixel's
+ *  place's name as it stands now, so the box never sends a player to a dungeon that goes by another name.
+ *  @param {ReadonlyArray<{ mapId: number, regionName: string, locationName: string }>} found
+ *  @param {?((x: number, y: number) => string)} [nameNow] */
+export function tamrielFoundRows(found, nameNow = null) {
   const out = [];
   for (const f of found ?? []) {
     const p = countryPixelOfId(f.mapId) ?? lairPixelOfId(f.mapId);
     if (!p || inBay(p.x, p.y)) continue;
-    out.push({ name: f.locationName, regionName: f.regionName ?? '', x: p.x, y: p.y, port: false });
+    const lairNameNow = lairPixelOfId(f.mapId) ? nameNow?.(p.x, p.y) : '';
+    out.push({ name: lairNameNow || f.locationName, regionName: f.regionName ?? '', x: p.x, y: p.y, port: false });
   }
   return out;
 }
@@ -776,8 +779,10 @@ export function buildTamrielInk({ bayCoast = [] } = {}) {
   })
     .filter((c) => c && !inBay(c.x, c.y));
   const frame = tamrielFrameInBay();
+  // the landmarks' and the waters' names stand where the lore land puts them, so only on its trace
+  const landmarks = traced ? landmarkNames() : [];
   // TESA15: the roads past the Bay are no part of it - they are inked a tile at a time as they land (arenaRoadInkAt)
-  return { coast, borders, rivers, carets, provinces, seas, cities, frame, joined: stitched.joined, bayEnds: ends.length, traced: !!traced, arena: !!arena, version: tamrielLandVersion(), arenaVersion: arenaPlacesVersion(), capitalsVersion: capitalsVersion() };
+  return { coast, borders, rivers, carets, provinces, seas, cities, landmarks, frame, joined: stitched.joined, bayEnds: ends.length, traced: !!traced, arena: !!arena, version: tamrielLandVersion(), arenaVersion: arenaPlacesVersion(), capitalsVersion: capitalsVersion() };
 }
 
 /** ONE model a data set and a trace: keyed by the Bay model's own coast array (the window mints one per WOODS
@@ -1202,6 +1207,8 @@ export function paintTamrielInk(ctx, view, ink, opts) {
     const [x, y] = toPaper(view, sea.x, sea.y);
     ctx.fillText(spacedName(sea.name), x, y);
   }
+  // in to the Bay's own scale, the landmarks', the lakes' and the rivers' names
+  if (!continent && ink.landmarks?.length) paintLandmarkNames(ctx, view, ink.landmarks, visible);
   ctx.restore();
   return true;
 }
@@ -1237,7 +1244,12 @@ export function tamrielHoverAt(mx, my, view, ink = null, marks = null) {
   if (inBay(mx, my)) return null;
   const [px, py] = bayToPicture(mx, my);
   const key = provinceKeyAt(px, py);
-  if (key) return { on: 'land', label: TAMRIEL_TEXT.land(provinceByKey(key)?.name ?? key) };
+  if (key) {
+    // in to the Bay's own scale, the land names the lake, the river or the landmark under the pointer
+    const named = !marks?.continent && ink?.landmarks?.length ? landmarkNameAt(mx, my, view.scale) : null;
+    const province = provinceByKey(key)?.name ?? key;
+    return { on: 'land', label: named ? TAMRIEL_TEXT.city(province, named) : TAMRIEL_TEXT.land(province) };
+  }
   const sea = seaAt(px, py);
   return sea ? { on: 'sea', label: TAMRIEL_TEXT.sea(sea.name) } : null;
 }

@@ -20,6 +20,8 @@ import { rollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { skip, files, CEMETERY, PARITY, CLOCK, STILL, REALM, seatAt, roomFoes, kill, take, takeBonus, put, claimOf, pieceOf, bodyWithLoot, fixture, keys, until } from './gsLootSeats.mjs';
 
+/** A Bay dungeon as far from a city as one can stand, with monsters, class foes and piles. */
+const FAR_ROOM = 'dungeon:m311916424.m';
 const GRANT_KEYS = ['account', 'at', 'bonus', 'canon', 'ci', 'g', 'gold', 'item', 'p', 'room', 'uid', 'worth'];
 
 test('loot: a grant\'s id is a pure hash of where the piece came from, who took it and, for a stack, what that place granted before', () => {
@@ -97,6 +99,15 @@ for (const past of [false, true]) {
     }
   });
 }
+
+test('loot: far from a city, where every drop, rarity and coin is multiplied, the server\'s lists are the client\'s still', { skip, timeout: 60_000 }, async () => {
+  const strong = { PARITY_LEVEL: '30' };
+  const server = await fixture('server', FAR_ROOM, false, '', strong);
+  const client = await fixture('client', FAR_ROOM, false, JSON.stringify(server), strong);
+  assert.ok(server.rows.some((row) => row.rec) && server.rows.some((row) => !row.rec), 'bodies and piles (guard)');
+  assert.ok(server.rows.reduce((sum, row) => sum + row.items.length, 0) > server.rows.length, 'with pieces in them (guard)');
+  assert.deepEqual(client.rows.map(({ canon, h, items }) => ({ canon, h, items })), server.rows.map(({ canon, h, items }) => ({ canon, h, items })));
+});
 
 test('loot: a pile\'s terms are minted when the layout stands and a body\'s when it dies - the wall clock\'s generation, the room\'s level over its seats, the fight\'s count - and a body that stands again takes its container with it', { skip }, async () => {
   const { foes, clock } = await roomFoes();

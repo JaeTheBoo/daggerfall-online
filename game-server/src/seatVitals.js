@@ -8,6 +8,8 @@
 // measure the server counts and logs. Magicka and fatigue are counted the same way and only logged.
 import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
+import { limitedBlow } from '../../src/combat/foeBlowLimit.js';
+import { seatLevelOf } from './seatChallenge.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate, hasSpecialAbility, SPECIAL_ABILITY, NO_REGEN_REST_SHARE } from '../../src/systems/rest/rest.js';
@@ -16,6 +18,7 @@ import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
+import { elementalShieldElement, ELEMENTAL_SHIELD_MAX } from '../../src/systems/spell/potionEffects.js';
 import { isHealSpellPoints } from '../../src/systems/effects.js';
 import { rollMagnitude } from '../../src/systems/spellcast.js';
 import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
@@ -44,6 +47,9 @@ import { careerHeal } from './careerHeal.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
+import { SeatMending } from './seatMending.js';
+import { lifeStealMost } from '../../src/systems/lifeSteal.js';
+import { leechOf } from '../../src/systems/loot/lootPowers.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -213,6 +219,8 @@ export class RoomVitals {
     this.pending = new Set();
     /** The counts with item uses that wait for their record read again (_usedWaits), run each tick. */
     this.waiting = new Set();
+    /** Titan's Mending, run on the counts by the server alone. */
+    this.mending = new SeatMending();
   }
 
   /** Whether the room holds a seat out of the fight: dead under enforce, or seated without a count. */
@@ -434,23 +442,25 @@ export class RoomVitals {
 
   /**
    * A foe's blow or shaft at the seat, `dmg` as the server rolled it before the client's scale of the foe. It comes off
-   * the count at that scale, and the count keeps it for the claims the client's report makes of it. A foe's blow never
-   * takes a full count to 0: it leaves 1, as the client's own rule does. Answers the word the `harm` frame carries, and
-   * writes it on `frame`, with the seed a counted client's door rolls on (`ev`). A foe's spell the server landed
-   * (`spell`, seatMagic.js) comes as it is: its landing scaled it.
+   * the count at that scale, held to the most one hit of a dungeon's foe takes, and the count keeps it for the claims
+   * the client's report makes of it. A foe's blow never takes a full count to 0: it leaves 1, as the client's own rule
+   * does. Answers the word the `harm` frame carries, and writes it on `frame`, with the seed a counted client's door
+   * rolls on (`ev`). A foe's spell the server landed (`spell`, seatMagic.js) comes as it is: its landing scaled it and
+   * held it to that most.
    */
   harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null, spell = false) {
     const attack = spell ? 'spell' : frame?.k === 'arrow' ? 'arrow' : 'melee';
     if (!(dmg > 0) || seat.unserved) {
       // a foe's blow that missed is one the balance log counts too
-      if (!seat.unserved && !spell) noteSeatStruck(this.room, seat, f, { dmg: 0, raw: 0, counted: 0, attack, spell, countedBlow: null }, nowMs);
+      if (!seat.unserved && !spell) noteSeatStruck(this.room, seat, f, { dmg: 0, scaled: 0, raw: 0, counted: 0, attack, spell, countedBlow: null }, nowMs);
       return 0;
     }
     const L = this.ledger(seat, nowMs);
     // a staff member under /god: its page withholds the blow, so the count keeps it off too
     if (L.dead || L.god) return 0;
     this._accrue(L, nowMs);
-    const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);
+    const scaled = spell ? dmg : foeDamageScaled(f?.entity, dmg);
+    const raw = spell ? dmg : limitedBlow(f?.entity, { level: seatLevelOf(seat), maxHealth: L.max }, scaled);
     const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
@@ -466,7 +476,7 @@ export class RoomVitals {
     blow.w = this._word(L, -d);
     L.blows.push(blow);
     if (L.blows.length > VIT_LOG_KEPT) L.blows.shift();
-    noteSeatStruck(this.room, seat, f, { dmg, raw, counted: d, attack, spell, countedBlow: blow }, nowMs);
+    noteSeatStruck(this.room, seat, f, { dmg, scaled, raw, counted: d, attack, spell, countedBlow: blow }, nowMs);
     struck(L.g, this._book(L, seat), blow);
     if (L.hp <= 0) this._lethal(L, nowMs);
     if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});
@@ -497,9 +507,24 @@ export class RoomVitals {
     this.pending.add(L);
   }
 
-  /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death. Nothing else is stepped. */
+  /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death, then each round of Titan's
+   *  Mending that fell due heals. Nothing else is stepped. */
   step(nowMs) {
     for (const L of this.pending) if (nowMs - L.lethalAt >= VIT_ACK_MS) this._die(L, nowMs, 'no word', false);
+    for (const { ledger, heal, round } of this.mending.due(nowMs)) this._mended(ledger, heal, round, nowMs);
+  }
+
+  /** A round of Titan's Mending due on count `L`: its heal credited and sent, while its seat stands in the room. */
+  _mended(L, heal, round, nowMs) {
+    const seat = L.seat;
+    if (!seat || seat.left === true || L.dead || !(L.hp > 0)) return this.mending.drop(L);
+    this.healSent(seat, heal, nowMs, 'mending', { mr: round });
+  }
+
+  /** The report's word `w` covers new blows: the server judges its own Titan's Mending on them (seatMending.js). */
+  _mendingJudged(L, seat, w, nowMs) {
+    const power = this._poolBook(L, seat).mend;
+    if (power) this.mending.judge(L, power, w, nowMs);
   }
 
   /**
@@ -665,6 +690,11 @@ export class RoomVitals {
     // a rise is a report that stands: one that says it rose and lies at no health has died again since
     if (L.dead && vit.rz && vit.h > 0) this._rise(L, seat, nowMs);
     if (this.enforce && L.dead) return { dead: true };
+    // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js),
+    // before the maximum is read: a bottle's Fortify of a vital raises it
+    const magic = this.room.spells?.magic;
+    magic?.of(seat, nowMs);
+    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
     L.max = this._max(L, seat);
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
@@ -672,10 +702,6 @@ export class RoomVitals {
     this._usedWaits(L, seat, nowMs);
     for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
     for (const code of vit.pl ?? []) this._placed(L, seat, code, nowMs);
-    // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
-    const magic = this.room.spells?.magic;
-    magic?.of(seat, nowMs);
-    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
     for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
@@ -694,7 +720,9 @@ export class RoomVitals {
     // A count's first report after a join rises no higher than the join allows: the record's maximum, or half after a death.
     const cap = L.heard ? L.cap : Math.min(L.cap, L.joinCap);
     L.heard = true;
-    const want = vit.h + unseen - L.owed;
+    // a page that says it died rose nowhere, however far under 0 the killing blow took the count
+    const told = vit.h + unseen - L.owed;
+    const want = vit.h > 0 ? told : Math.min(told, L.hp);
     let held = want;
     if (want > L.hp) {
       const rise = want - L.hp;
@@ -708,6 +736,7 @@ export class RoomVitals {
     L.was = L.hp;
     L.hp = this.enforce ? held : want;
     if (L.hp > L.was) noteHealthRegained(seat, L.hp - L.was);
+    this._mendingJudged(L, seat, w, nowMs);
     return this._settle(L, vit, w, held, nowMs);
   }
 
@@ -735,6 +764,8 @@ export class RoomVitals {
       const back = Math.min(kept, blow.d);
       const after = blow.hp - blow.d + back;
       const raised = to != null && after < to ? to - after : 0;
+      // what the blow truly took and whether a save turned it, for Titan's Mending's judgement of it (seatMending.js)
+      [blow.back, blow.raised] = [back, raised];
       L.hp += back + raised;
       noteGuarded(blow, { steps, back, raised });
       this._credit(L, heal, nowMs);
@@ -1069,6 +1100,19 @@ export class RoomVitals {
     }
   }
 
+  /**
+   * A bottle's Fire, Frost or Lightning Shield (potionEffects.js): the pool its page raises, at its most and at most
+   * ELEMENTAL_SHIELD_MAX, kept by the drinker's own rule as a Shield it cast is (shieldRaised).
+   */
+  bottleShield(seat, spell, level, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    for (const e of spell?.effects ?? []) {
+      if (elementalShieldElement(e) === null) continue;
+      const pool = Math.round(Math.min(ELEMENTAL_SHIELD_MAX, rollMagnitude(e, level, TOP)));
+      shieldRaised(L.g, pool, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
+    }
+  }
+
   /** The caster's school multiplier on an effect of its spell, never under 1. */
   _school(seat, spell, effect) {
     return Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, effect), { self: true }));
@@ -1123,11 +1167,11 @@ export class RoomVitals {
     this._poolCredit(L.f, f, nowMs);
   }
 
-  /** Damage the seat landed on a foe: the record's leech may heal its share of it. */
+  /** Damage the seat landed on a foe: the record's leech may heal its share of it, up to one strike's life steal. */
   landed(seat, dmg, nowMs = this.room.nowMs) {
     if (!(dmg > 0)) return;
     const L = this.ledger(seat, nowMs);
-    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs, 'leech');
+    this.heal(seat, Math.min((dmg * this._book(L, seat).leech) / 100, lifeStealMost(L.max)), nowMs, 'leech');
   }
 
   /** A foe the seat killed: the record's kill heals may follow, and Iron Hide's ward rises. */
@@ -1156,23 +1200,28 @@ export class RoomVitals {
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
-    // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
-    // the blow's own piece, or any worn one where the blow names none. The page rolled no blow on this foe, so its
-    // own Strikes payload never ran: the heal goes to it in a `gain` frame.
+    // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes),
+    // up to what the blow's own leech, which its page heals, left of one strike's life steal: the blow's own piece, or
+    // any worn one where the blow names none. The page rolled no blow on this foe, so its own Strikes payload never
+    // ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
-    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');
+    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) {
+      const leftByLeech = Math.max(0, lifeStealMost(L.max) - (dmg * leechOf(how.weapon)) / 100);
+      this.healSent(seat, Math.min(dmg, leftByLeech), nowMs, 'vampiric');
+    }
   }
 
   /**
    * Health the server's own landing gave the seat, `n`: credited once, and sent to its page in a `gain` frame, which
    * the page lands on its player (scenes/gsMagicHost.js gain). A seat out of the fight is sent none.
-   * @param {any} seat @param {number} n @param {number} [nowMs]
+   * @param {any} seat @param {number} n @param {number} [nowMs] @param {string} [cause] the heal's name in the balance log
+   * @param {{ mr?: number } | null} [said] what else the frame says: `mr`, the round of Titan's Mending it is
    */
-  healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing') {
+  healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing', said = null) {
     const h = Math.min(GS_GAIN_MAX, Math.round(n));
     if (!(h > 0) || this.out(seat)) return;
     this.heal(seat, h, nowMs, cause);
-    seat.send?.({ t: 'gain', h });
+    seat.send?.({ t: 'gain', h, ...said });
   }
 
   /**

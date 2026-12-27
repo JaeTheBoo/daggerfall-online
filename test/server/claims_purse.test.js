@@ -9,7 +9,8 @@ import { letterOfCredit } from '../../src/systems/inventory.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
-import { standHome } from '../homeHarness.mjs';
+import { SALE_ROOM_S } from '../../src/net/realm/claimBook.js';
+import { standHome, skew } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const sword = () => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1 });
@@ -33,6 +34,29 @@ test('purse, claims on: an honest sale is kept whole, through the checkpoint and
   assert.deepEqual([save.goldPieces, save.items.length, A.home.held.flags ?? null], [100 + worth, 0, null]);
   const back = await A.restart();
   assert.equal(JSON.parse(back.home.held.save).goldPieces, 100 + worth, 'the vault holds it');
+});
+
+/** Longer than a sale's room lasts, in milliseconds. */
+const PAST_A_ROOM_MS = (SALE_ROOM_S + 30) * 1000;
+
+test('purse, claims on: a sale long after the last checkpoint is paid, its room counted from the sale (mutants: the clock as it was last kept)', async () => {
+  const A = await standHome('on', { items: [sword()], goldPieces: 100 });
+  skew.ms += PAST_A_ROOM_MS;
+  const { worth, save } = await sold(A);
+  assert.deepEqual([save.goldPieces, save.items.length, A.home.held.flags ?? null], [100 + worth, 0, null]);
+});
+
+test('purse, claims on: the room of a sale nobody claimed is gone at the next sale, not added to it (mutants: lapsed room kept)', async () => {
+  const A = await standHome('on', { items: [sword(), sword()], goldPieces: 100 });
+  const [first, second] = A.kept().items.filter((/** @type {any} */ it) => it.uid);
+  const worth = itemWorth(second);
+  await A.send({ t: 'pack', q: 1, of: [{ uid: first.uid, sold: 1 }] });
+  skew.ms += PAST_A_ROOM_MS;
+  await A.send({ t: 'pack', q: 2, of: [{ uid: second.uid, sold: 1 }] });
+  await A.send({ t: 'gain', q: 3, cs: [{ i: U(1), k: 'sale', c: itemWorth(first) + worth }] });
+  assert.deepEqual(A.ws.last('gained').rs, [{ i: U(1), c: 0, why: 'wait' }], 'the two together are past the room');
+  await A.send({ t: 'gain', q: 4, cs: [{ i: U(2), k: 'sale', c: worth }] });
+  assert.deepEqual(A.ws.last('gained').rs, [{ i: U(2), c: worth }], 'the second is paid whole');
 });
 
 test('purse, claims on: gold written into the save, a forged letter, an unnamed source and a sale twice are not kept', async () => {

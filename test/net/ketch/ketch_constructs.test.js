@@ -16,6 +16,7 @@ import { KT_LIFT, KT_MAIN_MAST, KT_HOLD, KT_GALLERY, KT_HAMMER, hammerPhase, KT_
 import { dpsRef, HIT_KINDS, MELEE_REACH, POSE_SLACK, BUCKET_DEPTH_X, GATE_HIT_HZ_MAX, REPEAT_MAX } from '../../../src/net/gate/gateBrain.js';
 import { egFloorWindup } from '../../../src/net/eliteGates/egShape.js';
 import { BODY_AFTER_MS } from '../../../src/net/bossBody.js';
+import { BREACH_BLOW_LEAST } from '../../../src/net/gate/gateStrike.js';
 
 const T0 = 1_800_000_000_000;
 const seeded = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
@@ -126,7 +127,7 @@ test('KETCH A BLOW ON A CONSTRUCT: nothing on a body not yet risen or down, past
   assert.equal(hitConstruct(B, member(), 50, HIT_KINDS.Shaft, { x: 0, y: 0, z: 28 }, t + 900), 0, 'down');
 });
 
-test('KETCH THE JUDGE - a construct\'s blow: its plain share on a body deep in it before and after its landing, once; an element\'s or a jumped one\'s never counted, but every account any blow met is struck (its cell knocked loose) - save a jump\'s; never another storey\'s (mutants: the fire counted; a jumped wave knocking a cell; the storey ignored)', () => {
+test('KETCH THE JUDGE - a construct\'s blow: its plain share, the least armour could leave of it, on a body deep in it before and after its landing, once; an element\'s or a jumped one\'s never counted, but every account any blow met is struck (its cell knocked loose) - save a jump\'s; never another storey\'s (mutants: the fire counted; a jumped wave knocking a cell; the storey ignored)', () => {
   const at = T0 + 10_000;
   const body = (sub, x, z, y = 0) => ({ sub, x, z, y, dead: false, tr: [[at - 100, x, z, y], [at + 100, x, z, y]] });
   const V = { players: { a: {}, b: {}, c: {} }, blows: [
@@ -135,7 +136,7 @@ test('KETCH THE JUDGE - a construct\'s blow: its plain share on a body deep in i
     { i: 3, o: 100, s: [['d', 20, 30, 3]], at, wu: 1000, p: 0.1, b: 6, el: null, y: 0, jp: 1 },
   ], hzAt: (at + 5000) / 1000 };
   const { hits, struck } = judgeVoyage(V, [body('a', 0, 30), body('b', 10, 30), body('c', 20, 30)], at + BODY_AFTER_MS);
-  assert.deepEqual(hits, [{ sub: 'a', share: 0.1 }]);
+  assert.deepEqual(hits, [{ sub: 'a', share: 0.1 * BREACH_BLOW_LEAST }]);
   assert.deepEqual([...struck].sort(), ['a', 'b'], 'the shock knocks b\'s cell; the jumped wave nobody\'s');
   assert.deepEqual(judgeVoyage(V, [body('a', 0, 30)], at + BODY_AFTER_MS + 500).hits, [], 'once');
   const U = { players: { a: {} }, blows: [{ i: 4, o: 100, s: [['d', 0, 30, 3]], at, wu: 1000, p: 0.1, b: 6, el: null, y: 0 }], hzAt: (at + 5000) / 1000 };
@@ -149,7 +150,7 @@ test('KETCH THE JUDGE - the ship\'s hazards on the shared clock: a hammer landin
   const g = (sub) => ({ sub, x, z, y: KT_GALLERY.y, dead: false, tr: [[landMs - 100, x, z, KT_GALLERY.y], [landMs + 100, x, z, KT_GALLERY.y]] });
   const V = { players: { a: {} }, blows: [], hzAt: atS - 0.5 };
   const r = judgeVoyage(V, [g('a')], landMs + BODY_AFTER_MS + 10);
-  assert.deepEqual(r.hits, [{ sub: 'a', share: KT_HAMMER.p }]);
+  assert.deepEqual(r.hits, [{ sub: 'a', share: KT_HAMMER.p }], 'a hazard is counted whole');
   assert.ok(r.struck.has('a'));
   // an arc in the hold: a lane narrower than the margin (nobody stands deep in it) - a carrier CROSSING it while it is live
   const az = KT_ARCS.z[0], arcAt = Math.round(KT_ARCS.cycle * 1000 * 1000);

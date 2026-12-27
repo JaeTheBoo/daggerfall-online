@@ -47,6 +47,7 @@ import { wildPileMore } from '../../src/systems/wild/wildZone.js';
 import { seaPileMore } from '../../src/systems/sea/seaSpoils.js';   // PIN MOVED (SEA-SET): the room's base rolls the deep's Tidemail last (roomLootHost.js)
 import { markRoomCarried } from '../../src/systems/loot/roomCarriedList.js';   // PIN MOVED (GOLD-WIRE): the room block marks the list it composes (roomLootHost.js)
 import { rollContainerBase, rollPileLoot, lootPlace } from '../../src/scenes/roomBaseRoll.js';
+import { pageLootGround } from '../../src/scenes/dungeonIdentity.js';   // the room's ground and tables, as a page hands them
 import { gsLootLane } from '../../src/net/gsLootLane.js';
 import { GS_FOE_OWNER, readGsClaim } from '../../src/net/gsWire.js';
 import { createGsLootHost } from '../../src/scenes/gsLootHost.js';
@@ -201,7 +202,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, lootOff = fa
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (wearDungeonMarks) and the base's
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, pageLootGround, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, camps: { applyOwner: () => {}, activate: () => false }, roomEncounterAsked: () => false, actions: { applyRemote: () => 0 },
@@ -844,7 +845,7 @@ test('PARTY-LOOT by source: no Math.random in the room\'s law (systems/roomLoot.
   assert.doesNotMatch(strip(base), /Math\.random/, 'the base roll takes no draw of its own');
   assert.match(modFn('rollRoomBase'), /const rec = rollContainerBase\(lootPlace, h\.pile \? \{ pile: h\.pile \} : \{ foe \}, name, terms\);/);
   assert.match(base, /asTheRoom\(\(\) =>\s*withRollerLevel\(terms\.lv, \(\) => \{\s*if \(!holder\.pile\) rolled = bodyBase\(place, holder\.foe, terms, rolls, gender, rejects\);\s*else rolled = \{ items: pileBase\(place, holder\.pile, terms, rolls, gender\), lootCap: null, champion: null \};\s*\}\),\s*\);/);
-  assert.match(base, /const factors = place\.lootOptions \? place\.lootOptions\(src\) : eliteLootOptions\(src, place\);\s*\n\s*const options = \{ \.\.\.factors, where: 'dungeon', \.\.\.dice, rejects \};\s*\n\s*spawnEnemyLoot\(entity, foe\.mobileType, basics, roller, options\);/);
+  assert.match(base, /const factors = place\.lootOptions \? place\.lootOptions\(src, terms\.lv\) : eliteLootOptions\(src, place, terms\.lv\);\s*\n\s*const options = \{ \.\.\.factors, where: 'dungeon', \.\.\.dice, rejects \};\s*\n\s*spawnEnemyLoot\(entity, foe\.mobileType, basics, roller, options\);/);
   assert.match(memberSrc('lootContents'), /if \(\(kind === 'loot' \|\| kind === 'corpse'\) && \(roomUnborn\(key\) \|\| _lootUnreadable\.has\(roomLootKey\(key\)\)\)\) return null;/);   // PIN MOVED (AUDIT GRAVE-PARTY G2): nor a container whose word this build cannot read - a target again, its plaque naming no list (test/systems/fb1016b_graveparty.test.js)
   assert.match(memberSrc('takeLoot'), /if \(\(kind === 'loot' \|\| kind === 'corpse'\) && roomUnborn\(key\)\) return 0;/);
   assert.match(fnSrc('lootTargets'), /if \(!p\.batch \|\| roomUnborn\(`loot:\$\{i\}`\)\) return;/);

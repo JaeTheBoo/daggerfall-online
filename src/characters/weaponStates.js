@@ -60,21 +60,25 @@ export const SWING_BASE_FRAME = (3 * (115 - 50)) / CLASSIC_FRAME_UPDATE;
  *  7.7 times from end to end. */
 export const SWING_TEMPO_AT_0 = 1.4;
 export const SWING_TEMPO_AT_100 = 0.6;
-/** The tempo at a Speed (held to 0..100; a Speed that is no number reads as 50). */
+/** The tempo at a Speed (held to 0..100; a Speed that is no number reads as 50). Speed past 100 quickens a swing
+ *  through the pace modifiers below (combat/swingLaw.js speedPace). */
 export function swingTempo(speed) {
   const s = Math.max(0, Math.min(100, Number.isFinite(speed) ? speed : 50));
   return 1 + ((50 - s) / 100) * (SWING_TEMPO_AT_0 - SWING_TEMPO_AT_100); // pivoted on 50, so the middle is DFU's frame exactly
 }
 /** THE HEFT: a weapon's base weight as the arm feels it - `(150 - Strength)%` of it (Items' weaponBalance scaling: all
- *  of it at 50, half at 100, half again at 0) - costs SWING_HEFT_PER_KG of the swing a kilogram past the
- *  SWING_HEFT_FREE_KG any arm carries lightly, to at most SWING_HEFT_MAX. A shortsword costs an average arm nothing; a
- *  claymore (7.5 kg) a fifth at Strength 50 and a tenth at 90. */
+ *  of it at 50, half at 100, half again at 0, none at 150, where a live Strength past 100 stops) - costs
+ *  SWING_HEFT_PER_KG of the swing a kilogram past the SWING_HEFT_FREE_KG any arm carries lightly, to at most
+ *  SWING_HEFT_MAX. A shortsword costs an average arm nothing; a claymore (7.5 kg) a fifth at Strength 50 and a tenth
+ *  at 90. */
 export const SWING_HEFT_FREE_KG = 2.5;
 export const SWING_HEFT_PER_KG = 0.045;
 export const SWING_HEFT_MAX = 0.35;
+/** The Strength at which a weapon weighs nothing to the arm. */
+export const SWING_HEFT_STRENGTH_MOST = 150;
 export function swingHeft(weightKg, strength) {
   const w = Math.max(0, Number.isFinite(weightKg) ? weightKg : 0);
-  const str = Math.max(0, Math.min(100, Number.isFinite(strength) ? strength : 50));
+  const str = Math.max(0, Math.min(SWING_HEFT_STRENGTH_MOST, Number.isFinite(strength) ? strength : 50));
   const load = (w * (150 - str)) / 100;
   return 1 + Math.min(SWING_HEFT_MAX, Math.max(0, (load - SWING_HEFT_FREE_KG) * SWING_HEFT_PER_KG));
 }
@@ -121,17 +125,13 @@ export const SWING_FRAME_MAX = 0.4;
 export function swingFrameSeconds(speed, { heft = 1, handling = 1 } = {}) {
   return Math.max(SWING_FRAME_MIN, Math.min(SWING_FRAME_MAX, SWING_BASE_FRAME * swingTempo(speed) * heft * handling));
 }
-// ── MARTIAL2 (bible/05-Combat/Martial-Specialisations.md section 4): THE SWING'S PACE ───────────────────────────────
-// A Short Blade mastered past 100 swings faster (systems/weaponMastery.js), and three martial paths quicken a swing for a
-// while (systems/martialPowers.js) - as CAST-SPEED's rate quickens a cast (systems/castSpeed.js). NAMED modifiers, each
-// `fn(ctx, w) -> percent` (`w` the swing reader's answer where the frame's law has read it already, else null - a
-// modifier that needs the weapon reads it itself, and only once it knows it may pay: AUDIT MARTIAL L2 F3, the reader is
-// no free call, and the override's arm read it again for every swing of every wielder): the frame's time is divided by 1 +
-// their sum, at most SWING_PACE_MOST, and never under SWING_FRAME_MIN - no swing is quicker than 0.45 s, whatever
-// quickens it (SWING-LAW's floor). Asked only for a wielder the port knows (`ctx.entity`), every frame of a swing: a
-// list, never a Map's iterator.
-/** The most every pace modifier together quickens a swing (%). */
-export const SWING_PACE_MOST = 50;
+// ── the swing's pace ───────────────────────────────────────────────
+// Named modifiers that quicken a swing: a Short Blade past 100 (systems/weaponMastery.js), three martial paths
+// (systems/martialPowers.js) and Speed past 100 (combat/swingLaw.js). Each is `fn(ctx, w) -> percent`, `w` the swing
+// reader's answer where the frame's law has read it already, else null: the reader is no free call, so a modifier
+// reads the weapon itself only once it may pay. A frame's time is divided by 1 + their sum. The sum has no ceiling,
+// and SWING_FRAME_MIN alone holds it: no swing is quicker than 0.45 s. Asked every frame of a swing, only for a
+// wielder the port knows (`ctx.entity`), so it is a list, never a Map's iterator.
 /** @type {Array<[string, (ctx: any, w: any) => number]>} */
 let _pace = [];
 /** Register a swing pace modifier by name; a non-function removes the name. */
@@ -139,8 +139,7 @@ export function registerSwingPaceMod(name, fn) {
   _pace = _pace.filter(([n]) => n !== name);
   if (typeof fn === 'function') _pace.push([name, fn]);
 }
-/** The percent every modifier quickens this swing by, at most SWING_PACE_MOST; one that throws or answers no number is
- *  none. */
+/** The percent every modifier together quickens this swing by; one that throws or answers no number is none. */
 export function swingPacePct(ctx, w = null) {
   if (!ctx?.entity || _pace.length === 0) return 0;
   let pct = 0;
@@ -152,7 +151,7 @@ export function swingPacePct(ctx, w = null) {
       /* a modifier is not the swing's problem */
     }
   }
-  return Math.min(SWING_PACE_MOST, pct);
+  return pct;
 }
 /** A frame's time `t`, paced (`w` the reader's answer the law already read, or null). */
 function paced(t, ctx, w) {
@@ -265,13 +264,6 @@ export const THUNDERLOCK_NUM_FRAMES = Object.freeze({
   StrikeUp: TL_N,
 });
 
-// FPSWeapon.cs:71 verbatim: the unarmed strike-to-the-LEFT plays its
-// own eight-tick frame list - up and back down again - instead of the
-// generic 5-frame increment. FPSWeapon.AnimateWeapon:500-511 takes
-// this arm FIRST, for WeaponTypes.Melee and Werecreature only, and
-// cannot end before the eighth tick.
-export const LEFT_UNARMED_ANIMS = Object.freeze([0, 1, 2, 3, 4, 2, 1, 0]);
-
 /** WeaponManager.cs:343 - Random.Range((int)UpRight, (int)DownRight + 1)
  *  over MouseDirections {None, UpLeft, Up, UpRight, Left, Right,
  *  DownLeft, Down, DownRight}: indices 3..8. The swing-mode click's draw (combat/playerWeapon.js, which re-exports
@@ -304,11 +296,10 @@ export function canChangeState(isBow, currentState, nextState) {
 // The frame engine, distilled from FPSWeapon.AnimateWeapon +
 // WeaponManager's bow block. step(machine, dt) advances ticks;
 // events collect hit/sound/loose moments for the caller.
-/** `isUnarmed` = the FPSWeapon.AnimateWeapon gate WeaponType ==
- *  Melee || Werecreature. It is the PLAYER's screen weapon only, and
- *  the caller must re-read it every step - a sheathed sword flips the
- *  rig between armed and bare-handed while the machine lives on. */
-export function createWeaponMachine(isBow, isUnarmed = false) {
+/** A weapon machine at rest. Every melee strike takes the five frames of MELEE_NUM_FRAMES, a bare hand's to the left
+ *  too: a departure from FPSWeapon.AnimateWeapon (FPSWeapon.cs:71, :500-511), whose fists and claws play that one
+ *  strike over eight frames, so it came 60% slower than any other for the same blow. */
+export function createWeaponMachine(isBow) {
   // `ranged` and `frames` are the port's own two fields (the Dwarven
   // Thunderlock): a weapon that pays the bow's cooldown without
   // drawing like one, and one whose cycle is not five frames. Both
@@ -320,7 +311,6 @@ export function createWeaponMachine(isBow, isUnarmed = false) {
   // sets them has always done.
   return {
     isBow,
-    isUnarmed,
     ranged: isBow,
     frames: null,
     tick: null,
@@ -333,8 +323,6 @@ export function createWeaponMachine(isBow, isUnarmed = false) {
     cooldownUntil: 0,
     now: 0,
     bowIdleDrawn: false,
-    animIndex: 0,
-    damageDone: false,
     hold: 0,
   };
 }
@@ -349,8 +337,6 @@ export function machineAttack(m, strikeState) {
     m.ticks = 0;
   }
   m.acc = 0;
-  m.animIndex = 0;
-  m.damageDone = false; // leftUnarmedAnimIndex / isDamageFinished
   m.hold = 0; // TWO-HANDS (AUDIT 2): ticks held at the swing's end - set by its caller for an off-hand blow, else none
   return true;
 }
@@ -372,8 +358,6 @@ export function machineCut(m) {
   m.ticks = 0;
   m.acc = 0;
   m.hold = 0; // AUDIT TECH-FEEDBACK F1: a bow rests drawn (ARROW2)
-  m.animIndex = 0;
-  m.damageDone = false;
   m.cooldownUntil = m.now;
   return was;
 }
@@ -409,9 +393,8 @@ export function machineCancelBowDraw(m, liveSpeed = 50) {
  *
  * The machine steps ONCE per frame and drops the remainder (ARROW2, machineStep below), so a tick lasts the whole
  * frames it takes to cover it: given the frame's `dt`, a step is ceil(tick / dt) frames. Without one, the nominal tick.
- * The unarmed strike to the left is FPSWeapon's eight-tick list, its hit the first visit to frame 2. Null for Idle and
- * for a ranged machine - the bow's hit waits for the arm's own "shoot release" (MW-D42), and its arm keeps the record's
- * pace.
+ * Null for Idle and for a ranged machine - the bow's hit waits for the arm's own "shoot release" (MW-D42), and its arm
+ * keeps the record's pace.
  * @returns {{ seconds: number, hitAt: number, step: number } | null}
  */
 export function blowSchedule(m, liveSpeed, animCtx = null, dt = 0) {
@@ -419,13 +402,6 @@ export function blowSchedule(m, liveSpeed, animCtx = null, dt = 0) {
   const tick = m.tick ?? getMeleeWeaponAnimTime(liveSpeed, animCtx);
   if (!(tick > 0) || !Number.isFinite(tick)) return null;
   const step = dt > 0 ? Math.max(1, Math.ceil(tick / dt - 1e-9)) * dt : tick;
-  if (m.isUnarmed && m.state === 'StrikeLeft') {
-    return {
-      seconds: LEFT_UNARMED_ANIMS.length * step,
-      hitAt: (LEFT_UNARMED_ANIMS.indexOf(HIT_FRAME_MELEE) + 1) * step,
-      step,
-    };
-  }
   // TWO-HANDS (AUDIT): timed from the frame the strike stands on - 0 for every strike DFU begins, 1 for a pair's flurry
   // (handsLaw.js DUAL.FLURRY_FROM_FRAME: the blow thrown from the raised hand) - and (AUDIT 2) to the end of the ticks
   // held after its last frame (an off-hand blow's burden), the hit before them
@@ -460,11 +436,9 @@ export function shotSchedule(m, dt = 0) {
   return { seconds: (frames - at) * step, hitAt: (hitFrame - at) * step, step };
 }
 
-/** TWO-HANDS (AUDIT 2): the ticks a melee strike just begun takes from the frame it stands on to its end - FPSWeapon's
- *  eight-tick list for the unarmed strike to the left, else its frames past the one it stands on - before any held at
- *  its end (`m.hold`, machineStep). What an off-hand blow's burden is reckoned on (combat/twoHands/handsLaw.js offHandHold). */
+/** TWO-HANDS (AUDIT 2): the ticks a melee strike just begun takes from the frame it stands on to its end, before any
+ *  held there (`m.hold`, machineStep). What an off-hand blow's burden is reckoned on (combat/twoHands/handsLaw.js offHandHold). */
 export function strikeTicks(m) {
-  if (m.isUnarmed && m.state === 'StrikeLeft') return LEFT_UNARMED_ANIMS.length;
   const frames = (m.frames ?? MELEE_NUM_FRAMES)[m.state] ?? 5;
   return Math.max(0, frames - Math.max(0, m.frame | 0));
 }
@@ -529,27 +503,7 @@ export function machineStep(m, dt, liveSpeed, animCtx = null) {
     // The port's own gun (`m.tick`, FIELD-GUN7's lab clock) is no
     // FPSWeapon and keeps its clock.
     m.acc = m.tick == null ? 0 : m.acc - tick;
-    if (m.isUnarmed && m.state === 'StrikeLeft') {
-      // FPSWeapon.AnimateWeapon's FIRST arm: the frame comes from
-      // leftUnarmedAnims, never from an increment, and the swing ends
-      // only when the index runs off the end. The damageDone latch is
-      // WeaponManager.cs:381's isDamageFinished - without it the
-      // list's SECOND visit to frame 2 would fire a hit DFU never fires.
-      m.frame = LEFT_UNARMED_ANIMS[m.animIndex++];
-      if (m.frame === HIT_FRAME_MELEE && !m.damageDone) {
-        events.push('hit');
-        m.damageDone = true;
-      }
-      if (m.animIndex >= LEFT_UNARMED_ANIMS.length) {
-        m.state = 'Idle';
-        m.frame = 0;
-        m.ticks = 0;
-        m.animIndex = 0;
-        m.damageDone = false;
-        events.push('done');
-        break;
-      }
-    } else if (m.isBow && m.state === 'StrikeUp') {
+    if (m.isBow && m.state === 'StrikeUp') {
       if (m.frame < frames - 1) m.frame++; // draw to the hold frame, then hold
       m.ticks++; // held-time keeps counting (GetAnimTime)
       if (m.ticks * tick > MAX_BOW_HELD_DRAWN_SECONDS) {
