@@ -4789,6 +4789,7 @@ void main() {
   }
   vec3 rgb = t.rgb;
   if (uConceal.x == 2.0) rgb *= ${SHADE_DARK};   // INVIS-LOOK: a shade, ECV1's dark
+  if (uConceal.x == 4.0) rgb = vec3(0.0);   // Eye Of The Beholder's shade, black as the billboard shader draws it
   rgb = eliteGlowLit(rgb, t.rgb, max(uElite.x, 0.0));   // MWNPC5: the elite's warmth (never a corpse)
   rgb = glintLit(rgb, t.rgb, uGlint);   // MWNPC5: lifted toward the blow's colour as it winds up
   rgb = hitFlashLit(rgb, t.rgb, uHitFlash);   // HITFLASH1: over any concealment, never instead of it (the billboards' law)
@@ -5068,6 +5069,9 @@ void main() {
    *  or it lands displaced by the letterbox margin (U21b). Read it, never
    *  keep it: it is the renderer's own pair, moved in place. */
   get screenOffset() { return this._screenOffset ?? NO_SCREEN_OFFSET; }
+  /** How solid every screen quad is drawn until it is set back to 1: a concealed player's hands (combat/weapon/weaponRig.js
+   *  draw), whichever of their drawers paints them. A faded weapon has no glow, as a concealed body's has none. */
+  setScreenAlpha(alpha) { this._screenAlpha = alpha >= 0 && alpha < 1 ? alpha : 1; }
 
   /** Positioned screen-space quad in PIXELS (origin top-left), with a
    *  source UV rect - textured (uv0/uv1) or solid color (tex null).
@@ -5147,13 +5151,14 @@ void main() {
     // premultiplied canvas, so the page's black showed through every
     // opaque texel: a solid silhouette with a perfect cutout, on THEIR
     // machine and not on ours. An absent alpha is 1, as the default is.
-    const a = color[3] ?? 1;
+    const fade = this._screenAlpha ?? 1;   // setScreenAlpha
+    const a = (color[3] ?? 1) * fade;
     if (q.r !== color[0] || q.g !== color[1] || q.b !== color[2] || q.a !== a) {
       gl.uniform4f(this._screenQuad.color, color[0], color[1], color[2], a);
       q.r = color[0]; q.g = color[1]; q.b = color[2]; q.a = a;
     }
     const alphaArt = !!tex && !!this._alphaArt?.has(tex);   // OVH2: a pack's soft-edged art blends wherever it is drawn
-    const useTex = tex ? 1 : 0, blendTex = (tex && (opts.blend || alphaArt)) ? 1 : 0;
+    const useTex = tex ? 1 : 0, blendTex = (tex && (opts.blend || alphaArt || fade < 1)) ? 1 : 0;
     if (q.useTex !== useTex) { gl.uniform1i(this._screenQuad.useTex, useTex); q.useTex = useTex; }
     if (q.blendTex !== blendTex) { gl.uniform1i(this._screenQuad.blendTex, blendTex); q.blendTex = blendTex; }
     // c2/S10: opts.rotate = { rad, px, py } - the pivot is in the SAME
@@ -5178,7 +5183,7 @@ void main() {
     // Textured quads keep their existing law (discard a<0.5, opaque
     // rgb) so no art path changes - unless the CALLER opts in with
     // { blend: true }, which only ui/titleScreen.js does (U21c).
-    const blend = screenQuadBlends(tex, color, opts, alphaArt);
+    const blend = fade < 1 || screenQuadBlends(tex, color, opts, alphaArt);
     if (blend) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     this.stats.draws++;
@@ -5200,7 +5205,7 @@ void main() {
    * so; SPR-1). Premultiplied, blended ONE, ONE_MINUS_SRC_ALPHA; the run stays open, as drawScreenQuad's does.
    */
   drawScreenQuadGlow(tex, dst, src = { u0: 0, v0: 0, u1: 1, v1: 1 }, glow = null, frame = null) {
-    if (!tex || !glow?.ramp || !(glow.code > 0) || !glow.win) return;
+    if (!tex || !glow?.ramp || !(glow.code > 0) || !glow.win || (this._screenAlpha ?? 1) < 1) return;
     const gl = this.gl;
     if (this._worldViewportPx) this.endWorldPass();
     this._compositeAir();
@@ -5536,7 +5541,7 @@ void main() {
     }
   }
 
-    drawScreenOverlayQuad(tex, u1, v1, alpha = 1) {   // `alpha` under 1: the picture blended (the toybox's ghost's own arms)
+    drawScreenOverlayQuad(tex, u1, v1) {
     const gl = this.gl;
     // AUDIT RETRO1 C2 (and its second pass, F8/G4): a retro world is PRESENTED before the first-person overlay, on
     // either lane - the lane's shaders end in elEncode, display bytes, and the Weapon Widget's path (drawScreenQuad)
@@ -5558,7 +5563,7 @@ void main() {
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.uniform1i(this._overlay.tex, 0);
     gl.uniform2f(this._overlay.uv1, u1, v1);
-    const a = alpha >= 0 && alpha < 1 ? alpha : 1;
+    const a = this._screenAlpha ?? 1;   // setScreenAlpha: under 1, the picture blended
     gl.uniform1f(this._overlay.alpha, a);
     this._open2D(this._overlayVAO);   // PERF-2D
     if (a < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }

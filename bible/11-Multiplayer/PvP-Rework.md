@@ -48,7 +48,8 @@ referee refuses every blow given or taken; online, the level up from 29 asks fir
 **What others see.** A 16-pixel skull (`src/ui/pvpSkull.js`) over a flagged player's name: white flagged, gold in aggro,
 red a villain. A red health bar with a blue Shield strip shows over flagged players (`src/ui/nameLayer.js`); the
 referee says bars in whole percent. Names show only near the crosshair (`src/ui/nameCone.js` `NAME_CONE`), except my
-party and my foes. A gold-skulled concealed player is drawn faint with skull and bar.
+party and my foes. A gold-skulled concealed player is drawn faint with skull and bar; one of my party keeps the look
+their party sees ([Enhanced Combat Visuals](../07-Rendering/Enhanced-Combat-Visuals.md)).
 
 **The villain meter** (`src/systems/wild/villainLaw.js` `VILLAIN`). A kill adds points for each level the victim is
 under the killer past a margin, and more for an unflagged victim; a kill in self-defence (the victim or its party

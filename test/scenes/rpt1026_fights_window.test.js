@@ -47,7 +47,7 @@ test('RPT1026-FIGHTS WINDOW-ONLINE THE LAW: offline a window holds the dungeon (
 test('RPT1026-FIGHTS WINDOW-ONLINE THE HOSTS: the world-hosted dungeon holds its frame by the law - the window\'s early return, the bodies drawn frozen under it, the Hour\'s poses and late telegraph - and draws a window it ran under last; the motor, the collision triggers, the breath and a pending cast still wait for it; the street host\'s tactics clock asks the same law; the offline hosts keep the pause (mutants: the early return by the window alone; no window drawn over a frame that ran; the breath run under a window)', () => {
   const WM = read('src/scenes/worldModes.js');
   const held = 'windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())';
-  assert.ok(WM.includes(`if (${held}) { dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);`), 'the early return is the law\'s');
+  assert.ok(WM.includes(`if (${held}) { mwViewDrawVeiledBody(); dungeonCtx.hideHudText?.(); hideWorldPlaque(); dungeonCtx.tickOverlay(dt);`), 'the early return is the law\'s');
   assert.ok(WM.includes(`if (${held}) dungeonCtx.drawWindowBodies?.(`), 'the frozen bodies only under a frame held');
   assert.ok(WM.includes(`if (isSdRealm(dungeonLoc) && !${held}) dungeonCtx.sdPose?.(dt, player.pos);`), 'the Hour posed whenever the frame runs');
   assert.ok(WM.includes(`if (_sdLate.on && ${held}) host.drawSdTelegraph?.(_sdLate);`));

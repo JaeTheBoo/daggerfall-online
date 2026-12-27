@@ -51,7 +51,7 @@ import { lookAt, perspective, mirrorProjectionX, identity, UP_Y } from '../world
 const BATCH_IDENTITY = identity();   // PERF5: the merged level is in world space already
 import { climbRigInput } from '../player/climb/climbPose.js';   // CLIMB6: the body's limbs on the climb
 import { PlayerMotor, TELEPORT_FREEZE_S, motionBagOf, afloatMessageStep, CANNOT_FLOAT_HUD_SECONDS } from '../player/motor.js';   // A6: DaggerfallAction.Teleport's physics settle; WW2: the one motion bag; DW-D: the dungeon arm's afloat line
-import { mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride
+import { mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewDrawVeiledBody, mwViewFootstep } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride
 import { PITCH_LIMIT } from '../player/mwCamera.js';   // MW-D30: camera.cpp:323-331's own clamp
 import { jumpSpeedMultiplier, isEnhancedJumping } from '../systems/skills.js';   // AUDIT 64 F2: CheckAirControl's IsEnhancedJumping disjunct
 import { pickFoe,   // TI1: the lock-on pick
@@ -155,6 +155,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
       playerClass: params.has('class') ? Number(params.get('class')) : undefined,
       playerSpell: params.has('spell') ? Number(params.get('spell')) : undefined,
       playerWeapon: params.get('weapon') ?? undefined,
+      lateWorldDraw: () => mwViewDrawVeiledBody(),   // my own body while I am concealed: after the opaque world
       shakeCamera: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick of my own blow (and an execution's), as the world host gives its dungeons
       // AUDIT 26 F222/F223: the dev scene's half of the pose. The cam
       // is created AFTER the context (from startSpawn), so the seam
@@ -1173,7 +1174,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
     // townTalk drawing a second column behind them either. So the hide
     // doors ride the branch's own first line, before the return.
     if (ctx.uiOverlayActive) {
-      ctx.hideHudText?.(); hideWorldPlaque(); ctx.tickOverlay(dt); ctx.drawOverlay(canvas);   // AUDIT-WH H4: the plaque is a DOM node and this return is ABOVE drawFoes, where the hover lives
+      mwViewDrawVeiledBody(); ctx.hideHudText?.(); hideWorldPlaque(); ctx.tickOverlay(dt); ctx.drawOverlay(canvas);   // AUDIT-WH H4: the plaque is a DOM node and this return is ABOVE drawFoes, where the hover lives
       // U26: the shot counter advances HERE TOO. This early return
       // skipped it, so __frame froze the moment any overlay opened -
       // and the Process rule says a probe must frame-sync rather than

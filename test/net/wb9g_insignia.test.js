@@ -664,7 +664,7 @@ test('WB9g the world host, by source: the auras gathered with the peers each fra
   // PIN MOVED (ARMORY, HOST-SPLIT): the gather and the draw are scenes/auraHost.js's, the host wiring them through its calls
   const w = rd('src/scenes/world.js'), h = rd('src/scenes/auraHost.js');
   assert.match(w, /auraHost\.frame\(seen\);   \/\/ WB9g/);
-  assert.match(w, /const drawVeiledPeerBodies = \(\) => \{ peerBodies\?\.drawVeiled\(\); auraHost\.draw\(\); nodeGlintPass\.draw\(travelView\?\.active \? null : nodeMarksAt\(enchantFeet\(\)\)\); partyPing\?\.draw\(renderer\); \};/);   // NODE-MARKS: the nodes' glow rides the hook after the auras
+  assert.match(w, /const drawVeiledPeerBodies = \(\) => \{ peerBodies\?\.drawVeiled\(\); mwViewDrawVeiledBody\(\); auraHost\.draw\(\); nodeGlintPass\.draw\(travelView\?\.active \? null : nodeMarksAt\(enchantFeet\(\)\)\); partyPing\?\.draw\(renderer\); \};/);   // NODE-MARKS: the nodes' glow rides the hook after the auras
   assert.match(h, /frame\(\/\*\* @type \{any\[\]\} \*\/ seen\) \{\n      auraList\.length = 0; armoryList\.length = 0; gathered\+\+;\n      const online = deps\.online\(\);\n      if \(!online \|\| deps\.travelActive\(\)\) return;/);
   assert.match(w, /travelActive: \(\) => !!travelView\?\.active/);
   assert.match(h, /const mine = ownAura\(\), kit = ownArmory\(\), fx = ownEffects\(\);/);

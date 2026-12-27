@@ -622,7 +622,8 @@ async function rigWith({ right = null, left = null, widget = false, run = false,
   if (modsOff) for (const k of Object.keys(MOD_KEYS)) setModSetting(k, 'Enabled', false);   // Settings > Features "All off", from the first frame
   setModSetting('weapon-widget', 'Enabled', widget);
   const quads = [], said = [];
-  const renderer = { uploadTexture: (_k, name) => name, drawScreenQuad: (tex, rect, uv) => quads.push({ tex, rect, uv }) };
+  let screenAlpha = 1;   // the renderer's own fade, kept on every quad it draws
+  const renderer = { uploadTexture: (_k, name) => name, setScreenAlpha: (alpha) => { screenAlpha = alpha; }, drawScreenQuad: (tex, rect, uv) => quads.push({ tex, rect, uv, alpha: screenAlpha }) };
   const canvas = { width: 320, height: 200, clientWidth: 320, clientHeight: 200 };
   const entity = { items: [], lightSource: light, equip: { slots: { [EQUIP_SLOTS.RightHand]: right, [EQUIP_SLOTS.LeftHand]: left } }, stats: { speed: 50, strength: 50, agility: 50 }, ...entityExtra };
   const cam = { z: 0, run, walk, bobTimer: null, climbing: false, grounded: true };
@@ -641,7 +642,7 @@ async function rigWith({ right = null, left = null, widget = false, run = false,
     await tick();
     return quads.map((q) => ({ ...q, rec: String(q.tex).split(':').slice(-2, -1)[0], mirrored: q.uv?.u0 === 1 && q.uv?.u1 === 0 }));
   };
-  return { r, frame, said, entity, cam };
+  return { r, frame, said, entity, cam, screenAlpha: () => screenAlpha };
 }
 
 /** The arm a drawn quad shows on the screen: the record's painted arm (handsLaw.js MELEE_PAINTED_ARM), turned about by a
@@ -1285,7 +1286,7 @@ test('TWO-HANDS rig, by source: the two-hands branch is the classic body\'s own 
   // the classic sprite's placement is FPSWeapon's, shared by the second hand
   const fps = rd('src/combat/fpsWeapon.js');
   // the record rides the quad (WEAPON-GLOW1's outline is measured in its own pixels), the draw's two lines main's own
-  assert.match(fps, /const q = fpsWeaponQuad\(canvas, art, state, frame, \{ flipHorizontal, offsetHeight \}\);\n\s*if \(!q\) return;\n\s*const \{\n\s*tex,\n\s*rect: \{ x, y, w, h \},\n\s*uv: src,\n\s*rec,\n\s*\} = q;\n\s*const seeThrough = ghostAlpha\(\);[^\n]*\n\s*if \(seeThrough < 1\)\n\s*renderer\.drawScreenQuad\(tex, \{ x, y, w, h \}, src, \[\.\.\.\(tint \?\? \[1, 1, 1\]\)\.slice\(0, 3\), seeThrough\], \{\n\s*blend: true,\n\s*\}\);\n\s*else renderer\.drawScreenQuad\(tex, \{ x, y, w, h \}, src, tint \?\? undefined\); \/\/ MAC-I: Tint\n\s*if \(glow\)\n\s*renderer\.drawScreenQuadGlow\?\.\(tex, \{ x, y, w, h \}, src, glow, \{\n\s*art: \[rec\.width, rec\.height\]/);
+  assert.match(fps, /const q = fpsWeaponQuad\(canvas, art, state, frame, \{ flipHorizontal, offsetHeight \}\);\n\s*if \(!q\) return;\n\s*const \{\n\s*tex,\n\s*rect: \{ x, y, w, h \},\n\s*uv: src,\n\s*rec,\n\s*\} = q;\n\s*renderer\.drawScreenQuad\(tex, \{ x, y, w, h \}, src, tint \?\? undefined\); \/\/ MAC-I: Tint\n\s*if \(glow\)\n\s*renderer\.drawScreenQuadGlow\?\.\(tex, \{ x, y, w, h \}, src, glow, \{\n\s*art: \[rec\.width, rec\.height\]/);
   // and the one hand's clone draws the mod's own line; only a hand of a pair takes the guard and the mirror
   assert.match(rd('src/combat/weapon/weaponWidget.js'), /if \(!transform && !mirror\) \{\n\s*renderer\.drawScreenQuad\(tex, getWeaponRect\(\), w\.curAnimRect, tint \?\? undefined\);\n\s*if \(ctx\.glow\)\n\s*renderer\.drawScreenQuadGlow\?\.\(tex, getWeaponRect\(\), w\.curAnimRect, ctx\.glow, \{\n\s*art: \[rec\.width, rec\.height\],\n\s*view: \[canvas\.width, canvas\.height\],\n\s*\}\); \/\/ WEAPON-GLOW1: the element's outline, as the sprite it stands in for draws it \(the rig's ctx says it each frame\), in the record's own pixels\n\s*return true;\n\s*\}/);
 });
@@ -1311,4 +1312,22 @@ test('TWO-HANDS weaponTypeForItem and handDesc: a hand\'s item read as the law r
   assert.deepEqual(handDesc(null), null);
   assert.deepEqual(handDesc(KATANA), { item: KATANA, type: weaponTypeForItem(KATANA), hands: ITEM_HANDS.Either, shield: false });
   assert.equal(handDesc(CLAYMORE).hands, ITEM_HANDS.Both);
+});
+
+test('my hands while I am concealed: every hand the rig draws is see-through and the fade is off again after it - and a map held in them stays solid, to be read', async () => {
+  const { frame, entity, screenAlpha } = await rigWith({});
+  const alphas = async () => (await frame()).map((quad) => quad.alpha);
+  assert.deepEqual(await alphas(), [1, 1], 'in the open: two solid fists');
+  entity.activeEffects = [{ kind: 'invisNormal', roundsRemaining: 5 }];
+  assert.deepEqual(await alphas(), [0.4, 0.4], 'invisible: both of them see-through');
+  assert.equal(screenAlpha(), 1, 'and what the host draws next is solid');
+  const holdingPaper = fpArm.holdingPaper;
+  try {
+    fpArm.holdingPaper = () => true;
+    assert.ok((await alphas()).every((alpha) => alpha === 1), 'a map is read');
+  } finally {
+    fpArm.holdingPaper = holdingPaper;
+  }
+  entity.activeEffects = [];
+  assert.deepEqual(await alphas(), [1, 1], 'the spell over: solid');
 });

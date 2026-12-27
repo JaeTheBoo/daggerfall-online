@@ -2,8 +2,8 @@
   {
     "name": "D5-BLACK-ARMS-alpha-not-defaulted",
     "file": "src/render/renderer.js",
-    "old": "    const a = color[3] ?? 1;\n",
-    "new": "    const a = color[3];\n",
+    "old": "    const a = (color[3] ?? 1) * fade;\n",
+    "new": "    const a = color[3] * fade;\n",
     "tests": [
       "test/systems/discord5.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "D5-BLACK-ARMS-alpha-defaulted-to-zero",
     "file": "src/render/renderer.js",
-    "old": "    const a = color[3] ?? 1;\n",
-    "new": "    const a = color[3] ?? 0;\n",
+    "old": "    const a = (color[3] ?? 1) * fade;\n",
+    "new": "    const a = (color[3] ?? 0) * fade;\n",
     "tests": [
       "test/systems/discord5.test.js"
     ]

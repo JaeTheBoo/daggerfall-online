@@ -113,6 +113,7 @@ test('PVP-BAR THE PAGE (scenes/pvpFlagHost.js): the referee\'s bar rides a flagg
   assert.equal(f.mask((p) => (p.id === 'peer-s' ? null : p))({ id: 'peer-z', name: 'C' }).name, 'C');
   const hidden = { kind: 'hidden' }, conceal = { kind: 'conceal', visual: { mode: 1 } }, plain = { kind: 'plain' };
   assert.deepEqual(f.look('peer-s', 1, hidden), { kind: 'conceal', visual: PVP_FIGHT_VEIL }, 'in a fight: a faint body');
+  assert.deepEqual(f.look('peer-s', 1, conceal, true), { kind: 'conceal', visual: { mode: 1, named: true } }, 'one of my own party in a fight: the party\'s look, its bar kept');
   assert.equal(PVP_FIGHT_VEIL.named, true, 'its point kept for the skull and bar');
   assert.ok(PVP_FIGHT_VEIL.alpha > 0 && PVP_FIGHT_VEIL.alpha < 0.5, 'faint');
   f.heard({ k: 'flag', id: 'peer-v', f: 1, a: 5000 });
@@ -129,7 +130,7 @@ test('PVP-BAR THE PAGE (scenes/pvpFlagHost.js): the referee\'s bar rides a flagg
   f.heard({ k: 'flag', id: 'peer-x', f: 0 });
   f.heard({ k: 'flag', id: 'peer-x', f: 1 });
   assert.equal(mask({ id: 'peer-x', name: 'A' }).bar, undefined, 'a flag down took its bar');
-  assert.ok(rd('src/scenes/world.js').includes('const look = pvpFlag.look(d.id, d.shown?.cv | 0, peerDraw('), 'the host asks it of every peer');
+  assert.ok(rd('src/scenes/world.js').includes('const look = pvpFlag.look(d.id, cv, peerDraw('), 'the host asks it of every peer');
 });
 
 test('PVP-BAR THE TAG (ui/nameLayer.js): the bar under the skull, above the title - red health, a thin blue Shield strip on top, off for none (mutants: the bar unpainted; the Shield\'s width unread)', () => {

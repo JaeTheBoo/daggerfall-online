@@ -590,7 +590,7 @@ test('SHADOW-CLOAK the hosts: the one gather every host draws through hands each
   codeMatch(h, /\n\s+drawAurasThenBacks\(auraDraw, \(run\) => \{ pass\.draw\(run, proj, view, eye, now, fog\);/, 'THEN every aura drawn');
   assert.ok(h.indexOf(line) < h.indexOf('pass.draw(run, proj, view, eye, now, fog);'), 'after the capes are hung');
   codeMatch(h, /layers = deps\.sprites\(\), faced = mwViewSpriteFacing\(\);\n/, 'the facing read once a draw');   // CAPE-CARD (PIN MOVED): the sprite layers one list
-  codeMatch(w, /const drawVeiledPeerBodies = \(\) => \{ peerBodies\?\.drawVeiled\(\); auraHost\.draw\(\);/, 'drawn through the hook the street, the building and the dungeon all call - after the bodies');
+  codeMatch(w, /const drawVeiledPeerBodies = \(\) => \{ peerBodies\?\.drawVeiled\(\); mwViewDrawVeiledBody\(\); auraHost\.draw\(\);/, 'drawn through the hook the street, the building and the dungeon all call - after the bodies');
   const a = rd('src/combat/fpArm.js');
   codeMatch(a, /lastThirdModel = model;[^\n]*\n\s+drawnArm = t\.arm; drawnMats = t\.arm\.mats;/, 'the body\'s bones read in the pose it was drawn in');
   codeMatch(a, /const arm = thirdBuilt\.arm, drawn = drawnArm === arm \? drawnMats : null;/, 'while it is this arm\'s');

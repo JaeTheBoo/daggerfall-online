@@ -91,6 +91,7 @@ import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorche
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // HT-WAIST: a lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question
 import { liveVampirism } from '../../systems/racialLive.js';   // PORTRAIT3D: a vampire's body wears the race's vampire head
 import { isTransformedLycanthrope, liveLycanthropy } from '../../systems/lycanthropy.js';   // WW1: Weapon Widget's FPSWeaponClone, beside the machine; AUDIT-EOTB2: the sprite's form
+import { bindOwnConcealment, ownHandsAlpha } from '../../systems/ownVeil.js';
 import { concealmentFlags } from '../../systems/effects.js';   // EOTB-IL: PlayerBillboard.UpdateMaterial reads the player's own IsInvisible / IsAShade / IsBlending
 import { getBool, getInt } from '../../systems/settings/settings.js';   // EOTB-IL: PlayerBillboard.LateUpdate reads DaggerfallUnity.Settings.BowDrawback
 import { modSetting } from '../../systems/modSettings.js';   // WW1: its Enabled
@@ -890,6 +891,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     setWeaponPoseProbe(poseProbe);
     setAttackOnPlayerHook(attackOnPlayer);
     eotbCamera.setPopup(say);   // EOTB-IL: DaggerfallUI.PopupMessage, for the two Debug.ShowMessages lines
+    bindOwnConcealment(() => (entity ? concealmentFlags(entity) : null));
   };
   bindGlobals();
   eotbCamera.loadSettings(modSetting);
@@ -2273,7 +2275,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     setHeldPose(spec) { return fpArm.setHeldPose(spec); },
     draw({ paralyzed = false } = {}) {
       _armDrewLast = false;
-      try { return onUiScreen(renderer, cv(), () => drawInner({ paralyzed })); } finally { widget.endOfFrame(); twoHands.offWidget.endOfFrame(); shield.endOfFrame(); }   // WW1: WaitForEndOfFrame resumes after the frame's draw (TWO-HANDS: the left hand's clone's too); RETRO-UI: in the pillarbox
+      try { return onUiScreen(renderer, cv(), () => drawFaded({ paralyzed })); } finally { widget.endOfFrame(); twoHands.offWidget.endOfFrame(); shield.endOfFrame(); }   // WW1: WaitForEndOfFrame resumes after the frame's draw (TWO-HANDS: the left hand's clone's too); RETRO-UI: in the pillarbox
     },
     widget,   // WW1: the clone, for the pins
     twoHands,   // TWO-HANDS: the second hand, the guard and the running hands, for the pins
@@ -2289,6 +2291,15 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     /** DISC6: the rig's frame is handed to another mode's rig - its torch loop falls silent (handheldTorches silence). */
     silenceTorch() { handheld.silence(); },
   };
+  /** The hands while I am concealed: the whole layer drawn see-through (systems/ownVeil.js) - the arm or the sprite, a
+   *  pair's second hand, the spell's hands, the torch, the shield and the gun. A map held in the hands stays solid, to
+   *  be read. */
+  function drawFaded(o) {
+    const alpha = fpArm.holdingPaper?.() ? 1 : ownHandsAlpha();
+    if (!(alpha < 1) || typeof renderer?.setScreenAlpha !== 'function') return drawInner(o);
+    renderer.setScreenAlpha(alpha);
+    try { return drawInner(o); } finally { renderer.setScreenAlpha(1); }
+  }
   /** TECH-FX (bible/05-Combat/Weapon-Techniques.md THE FEEL): THE HANDS' DIP - a technique's spring lowers the
    *  first-person layer (combat/technique/techniqueFx.js techniqueHands, screen heights - only ever down: every sprite sits on a
    *  screen edge). The CLASSIC lane (the weapon, the clone, the gun, the shield, the torch hand, the spell's hands) takes

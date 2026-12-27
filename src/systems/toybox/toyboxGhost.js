@@ -30,12 +30,11 @@ export function setGhost(on) {
   }
   return _on;
 }
-/** The alpha my own body and arms are drawn at: GHOST_SELF_ALPHA while a ghost, else 1. */
-export const ghostAlpha = () => (_on ? GHOST_SELF_ALPHA : 1);
 
 const SELF_VEIL = Object.freeze({ mode: REVEAL, alpha: GHOST_SELF_ALPHA, t: 0, phase: 0 });
 const PEER_VEIL = Object.freeze({ mode: REVEAL, alpha: GHOST_PEER_ALPHA, t: 0, phase: 0, named: true });
-/** My body's veil for a character draw's `conceal` (fpArm.js drawThird, eotbBody.js), or null while not a ghost. */
+/** My veil for a character draw's `conceal` (fpArm.js drawThird, eotbBody.js) and my hands' fade (ownVeil.js), or null
+ *  while not a ghost. */
 export const ghostSelfVeil = () => (_on ? SELF_VEIL : null);
 /** A peer's veil when its pose says it is a ghost (`gh`, net/wire.js validPose), else null. @param {any} shown */
 export const ghostPeerVeil = (shown) => (shown?.gh === 1 ? PEER_VEIL : null);

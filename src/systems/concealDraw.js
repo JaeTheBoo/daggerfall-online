@@ -24,3 +24,25 @@ export const SHADE_DARK = 0.12;
 /** The hit reveal: how long the flash lasts and how bright it starts. */
 export const REVEAL_SECONDS = 0.35;
 export const REVEAL_ALPHA = 0.8;
+
+/** How a concealed body is drawn for the people who may see it: its owner, and its owner's party. Eye Of The Beholder's
+ *  three tints ([IL] `UpdateMaterial`, IL_4f1e, IL_4f5f, IL_4f9f): invisible at 0.4, a shade BLACK at 0.6, blending at
+ *  0.8. Mode 3 of the shaders' `uConceal` is a plain opacity, mode 4 the black. */
+export const SEE_THROUGH = Object.freeze({
+  invisible: Object.freeze({ mode: 3, alpha: 0.4, t: 0, phase: 0 }),
+  shade: Object.freeze({ mode: 4, alpha: 0.6, t: 0, phase: 0 }),
+  blending: Object.freeze({ mode: 3, alpha: 0.8, t: 0, phase: 0 }),
+});
+
+/**
+ * The see-through look of a body under these concealments, or null for one under none. When two are up the order is
+ * `UpdateMaterial`'s: invisible, then a shade, then blending.
+ * @param {{ invisible?: boolean, blending?: boolean, shade?: boolean } | null | undefined} flags
+ * @returns {{ mode: number, alpha: number, t: number, phase: number } | null}
+ */
+export function seeThroughLook(flags) {
+  if (flags?.invisible) return SEE_THROUGH.invisible;
+  if (flags?.shade) return SEE_THROUGH.shade;
+  if (flags?.blending) return SEE_THROUGH.blending;
+  return null;
+}

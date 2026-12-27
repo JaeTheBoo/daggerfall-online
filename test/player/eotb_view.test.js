@@ -197,12 +197,12 @@ test('EOTB4: the seam names its debt rather than hiding it', () => {
   // own body - which is the thing that actually has to be true, and
   // which reddens if a later slice wires one seam and forgets another.
   const bodyOf = (name) => {
-    const i = src.indexOf(`export function ${name}(`);
-    assert.notEqual(i, -1, `${name} is exported`);
+    const i = src.search(new RegExp(`^(export )?function ${name}\\(`, 'm'));
+    assert.notEqual(i, -1, `${name} is there`);
     const j = src.indexOf('\nexport ', i + 1);
     return src.slice(i, j === -1 ? undefined : j);
   };
-  for (const fn of ['mwViewWheel', 'mwViewFrame', 'mwViewDrawBody']) {
+  for (const fn of ['mwViewWheel', 'mwViewFrame', 'drawOwnBody']) {
     assert.match(bodyOf(fn), /eotbLane\(\)/, `${fn} must ask which body answers`);
   }
 });

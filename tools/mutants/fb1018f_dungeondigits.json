@@ -52,8 +52,8 @@
   {
     "name": "DUNGEON-DIGITS-world-arm-door-dropped",
     "file": "src/scenes/worldModes.js",
-    "old": "if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { dungeonCtx.hideHudText?.(); hideWorldPlaque();",
-    "new": "if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { hideWorldPlaque();",
+    "old": "if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { mwViewDrawVeiledBody(); dungeonCtx.hideHudText?.(); hideWorldPlaque();",
+    "new": "if (windowHoldsDungeon(dungeonCtx.uiOverlayActive, aliveUnder())) { mwViewDrawVeiledBody(); hideWorldPlaque();",
     "tests": [
       "test/ui/hud/fb1018f_dungeondigits.test.js"
     ],

@@ -11,8 +11,8 @@
   {
     "name": "INVISLOOK-classic-draws",
     "file": "src/systems/combatVisuals.js",
-    "old": "  if (!on || b === 7) return HIDDEN; // STAFF-PILOT (systems/staffBossPilot.js PILOT_CONCEAL): all three at once - a staff member inside its event's boss, drawn nowhere",
-    "new": "  if (b === 7) return HIDDEN; // STAFF-PILOT (systems/staffBossPilot.js PILOT_CONCEAL): all three at once - a staff member inside its event's boss, drawn nowhere",
+    "old": "\n  if (!on) return HIDDEN;\n",
+    "new": "\n",
     "tests": [
       "test/net/invislook.test.js"
     ]

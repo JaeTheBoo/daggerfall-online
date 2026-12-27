@@ -1409,7 +1409,7 @@
  "src/systems/classicSave.js": 19,
  "src/systems/clothingStanding.js": 2,
  "src/systems/cloudSaves.js": 16,
- "src/systems/combatVisuals.js": 10,
+ "src/systems/combatVisuals.js": 9,
  "src/systems/comeSailAway/comeSailAway.js": 252,
  "src/systems/comeSailAway/comeSailAwayActions.js": 5,
  "src/systems/comeSailAway/comeSailAwayBoat.js": 18,
