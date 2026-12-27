@@ -4,6 +4,7 @@
 import { hsvToRgb, rgbToHsv } from '../formats/hsv.js';
 import { t } from '../systems/textManager.js';
 import { element } from './domElement.js';
+import { capturePointer } from './pointerCapture.js';
 
 /** The colors ready to press: white, the game's own, one of each hue, and black. */
 export const READY_COLORS = Object.freeze([
@@ -167,7 +168,7 @@ export function colorChooser({ name, color, mixed, isOpen, keepOpen, change, don
   };
   field.onpointerdown = (e) => {
     isDragging = true;
-    field.setPointerCapture?.(e.pointerId);
+    capturePointer(field, e.pointerId);
     dragTo(e);
   };
   field.onpointermove = (e) => {

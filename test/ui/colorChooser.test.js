@@ -89,6 +89,16 @@ test('the field: across is saturation, up is brightness, and the color is settle
   assert.deepEqual([settled(), colors.length], [1, 4]);
 });
 
+test("a gamepad's press, whose pointer the browser will not follow, still picks the shade", () => {
+  const { part, colors } = chooser('#ff0000');
+  const field = part('color-field');
+  field.setPointerCapture = () => {
+    throw new Error('no such pointer');
+  };
+  field.onpointerdown({ clientX: 50, clientY: 0, pointerId: 1 });
+  assert.deepEqual(colors, ['#ff8080']);
+});
+
 test('the bar turns the hue, and black and white remember it', () => {
   const { part, colors } = chooser('#ff0000');
   const [field, hues] = [part('color-field'), part('color-hue')];
