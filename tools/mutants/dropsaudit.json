@@ -2,8 +2,8 @@
   {
     "name": "DA-ELITE-SPELLS-instant-unscaled",
     "file": "src/systems/effects.js",
-    "old": "casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e))",
-    "new": "magnitude(e)",
+    "old": "casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e))",
+    "new": "landedShare(magnitude(e), damageShares[slot])",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "DA-ELITE-SPELLS-rounds-unscaled",
     "file": "src/systems/effects.js",
-    "old": "casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school)",
-    "new": "effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster)",
+    "old": "casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school)",
+    "new": "landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1)",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]
