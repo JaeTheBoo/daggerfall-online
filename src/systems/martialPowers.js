@@ -6,8 +6,7 @@
 // runner's (combat/techniques.js - the key's answer with no line on the weapon); this file does what each path's passive
 // and its signature's RIDER say, through the seams the Sigil Sets, the loot and the Arcane paths opened - registered here at
 // import, each a no-op for anyone but MY entity with its path awake and no refereed fight (sigil.js sigilDueling, the word
-// every loot and set power sleeps on). In beast form a passive sleeps too, since the curse's claws are balanced on their
-// own; a signature works there, so what it does works with it (signatureMartialId, awakeMartialId):
+// every loot and set power sleeps on). A werebeast keeps its path: claws take a passive and a signature as bare hands do:
 //
 //   Flowing Steel, Hunter's       the WEAPON BLOW modifier (entityMods.js - MY blow or arrow at a foe): a percent onto
 //   Instinct, Cheap Shot,         it, the fraction carried, every path's at most MARTIAL_BLOW_MOST together - and the
@@ -142,15 +141,11 @@ const say = (line) => {
   }
 };
 
-/** The id of MY entity's path whose signature technique acts now - its rider, window and mark - or null: none in a
- *  refereed fight. It acts in beast form, as the technique does. @param {any} entity @returns {string | null} */
-export function signatureMartialId(entity) {
-  return sigilDueling() ? null : (martialAwake(entity)?.id ?? null);
-}
-/** The id of MY entity's path whose passive acts now, or null: none in a refereed fight, none in beast form.
+/** The id of MY entity's awake martial path, in beast form too, or null: none in a refereed fight.
  *  @param {any} entity @returns {string | null} */
 export function awakeMartialId(entity) {
-  return entity?.isInBeastForm ? null : signatureMartialId(entity);
+  if (sigilDueling()) return null;
+  return martialAwake(entity)?.id ?? null;
 }
 const me = () => playerDoor()?.player?.() ?? playerEntity;
 const share = (e) => healthShare(e) ?? 1; // FIELD BUGS 2026-10-18f RELAY-SHARE: the one law - a body the relay runs reads its word (Gutting Lunge there too)
@@ -220,18 +215,20 @@ function castOnMe(name, type, subType, rounds) {
 
 /** The percent MY blow (or arrow) at a foe lands harder for my awake path: the passive's, and a rider's window or mark. */
 export function martialBlowPct(attacker, target, info = null) {
-  const signature = signatureMartialId(attacker);
-  if (!signature) return 0;
+  const id = awakeMartialId(attacker);
+  if (!id) return 0;
   const now = _now();
   let pct = 0;
-  if (signature === 'warblade' && now < _s.rallyUntil) pct += N.rallyingCleave.pct;
-  if (signature === 'ranger' && now < (_s.marks.get(target) ?? 0)) pct += N.huntersMark.pct;
-  switch (awakeMartialId(attacker)) {
+  switch (id) {
     case 'blademaster':
       pct += N.flowingSteel.pct * flowStacks(now);
       break;
+    case 'warblade':
+      if (now < _s.rallyUntil) pct += N.rallyingCleave.pct;
+      break;
     case 'ranger':
       if (foeGroup(target) === 'animal') pct += N.huntersInstinct.pct;
+      if (now < (_s.marks.get(target) ?? 0)) pct += N.huntersMark.pct;
       break;
     case 'cutthroat':
       if (info?.unaware) pct += N.cheapShot.pct;
@@ -271,17 +268,18 @@ export function martialBlow(weapon, damage, attacker, target, info) {
  */
 export function martialStrike(attacker, target, damage, weapon = null, info = null) {
   if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;
+  const id = awakeMartialId(attacker);
   const now = _now();
   // AUDIT MARTIAL L1 L2: a stack from a blow that counts whole (formulas.js `blow` - an off-hand blow counts DUAL's share
   // of the time), the loot's Flow's law (TWO-HANDS AUDIT 2): a pair builds it as its damage edge allows, not its blow rate
-  if (awakeMartialId(attacker) === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {
+  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {
     _s.flow = Math.min(N.flowingSteel.stacks, flowStacks(now) + 1);
     _s.flowUntil = now + N.flowingSteel.seconds;
   }
   // AUDIT MARTIAL L1 L4: what the foe could lose, never the overkill (AUDIT SCHOOLS L1 M6's `took`) - told before any
   // door subtracts, its health is what it had
   const healthHad = Number.isFinite(info?.healthBefore) ? info.healthBefore : target.health;
-  if (signatureMartialId(attacker) === 'berserker' && now < _s.leechUntil)
+  if (id === 'berserker' && now < _s.leechUntil)
     stealLife(
       attacker,
       ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *
@@ -297,13 +295,14 @@ export function martialStrike(attacker, target, damage, weapon = null, info = nu
 /** THE PACE (weaponStates.js registerSwingPaceMod): War Rhythm after a kill, the Bladedancer's quickening, Frenzy. */
 export function martialPace(ctx) {
   const e = ctx?.entity;
-  const signature = signatureMartialId(e);
-  if (!signature) return 0;
+  const id = awakeMartialId(e);
+  if (!id) return 0;
   const now = _now();
-  if (signature === 'bladedancer') return now < _s.quickUntil ? mentorScaled(e, N.cyclone.pace) : 0;
-  switch (awakeMartialId(e)) {
+  switch (id) {
     case 'warblade':
       return now < _s.rhythmUntil ? mentorScaled(e, N.warRhythm.pct) : 0;
+    case 'bladedancer':
+      return now < _s.quickUntil ? mentorScaled(e, N.cyclone.pace) : 0;
     case 'berserker':
       return share(e) < N.frenzy.below ? mentorScaled(e, N.frenzy.pace) : 0;
     default:
@@ -315,13 +314,13 @@ export function martialPace(ctx) {
 
 /** The percent lighter a foe's blow lands on me now: Iron Discipline, the Juggernaut's guard, the Brawler's dazed foe. */
 export function martialGuardPct(entity) {
-  const signature = signatureMartialId(entity);
-  const blow = signature ? pendingPlayerBlow() : null;
+  const id = awakeMartialId(entity);
+  const blow = id ? pendingPlayerBlow() : null;
   if (!blow) return 0;
   const now = _now();
-  switch (signature) {
+  switch (id) {
     case 'vanguard':
-      return awakeMartialId(entity) ? mentorScaled(entity, N.ironDiscipline.lighter) : 0;
+      return mentorScaled(entity, N.ironDiscipline.lighter);
     case 'juggernaut':
       return now < _s.guardUntil ? mentorScaled(entity, N.earthsplitter.lighter) : 0;
     case 'brawler':
@@ -341,12 +340,12 @@ export function martialDamageMod(entity, dmg) {
 }
 /** THE BLOW EVASION: Dancer's Step, one blow in ten; Phantom Strike's window, one in three - asked before any modifier. */
 export function martialEvade(entity) {
-  const signature = signatureMartialId(entity);
-  if (!signature || !pendingPlayerBlow()) return false;
+  const id = awakeMartialId(entity);
+  if (!id || !pendingPlayerBlow()) return false;
   const oneIn =
-    awakeMartialId(entity) === 'bladedancer'
+    id === 'bladedancer'
       ? N.dancersStep.oneIn
-      : signature === 'shadowdancer' && _now() < _s.evadeUntil
+      : id === 'shadowdancer' && _now() < _s.evadeUntil
         ? N.phantomStrike.oneIn
         : 0;
   if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) < mentorPowerScale(entity) / oneIn)) return false;
@@ -383,8 +382,8 @@ export function martialKill(foe) {
   const id = awakeMartialId(m);
   if (id === 'warblade') _s.rhythmUntil = _now() + N.warRhythm.seconds;
   else if (id === 'bloodletter') healMine(m, (m.maxHealth * mentorScaled(m, N.bloodlust.health)) / 100);
-  else if (id === 'woodsman') fatigueMine(m, mentorScaled(m, N.tireless.fatigue));
-  if (signatureMartialId(m) === 'woodsman') {
+  else if (id === 'woodsman') {
+    fatigueMine(m, mentorScaled(m, N.tireless.fatigue));
     const at = _s.felling.get(foe);
     if (at !== undefined && _now() - at <= TOLL_REFUND_S) {
       healMine(m, (m.maxHealth * mentorScaled(m, N.fellingStrike.heal)) / 100);
@@ -430,7 +429,7 @@ function foeOfUse(use, foe) {
  *  @param {{ id?: string, entity?: any }} [press] */
 export function martialUsed({ id = '', entity = null } = {}) {
   const form = signatureById(id);
-  const path = signatureMartialId(entity);
+  const path = awakeMartialId(entity);
   if (!form || !path || form.path !== path) return; // awake is MY entity's alone (martialHeld: no peer's, no foe's)
   const now = _now();
   switch (path) {
@@ -465,7 +464,7 @@ const RIDERS_THAT_GIVE = new Set(['vanguard', 'windrunner']);
 export function martialLanded({ blow = null, foe = null, damage = 0, giftsOnly = false } = {}) {
   const form = signatureById(blow?.id);
   const m = me();
-  const id = signatureMartialId(m);
+  const id = awakeMartialId(m);
   if (!form || !id || form.path !== id) return;
   if (giftsOnly && !RIDERS_THAT_GIVE.has(id)) return;
   const target = foe?.entity;

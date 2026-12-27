@@ -714,8 +714,8 @@
   {
     "name": "MARTIAL4-the-mark-never-ends",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (signature === 'ranger' && now < (_s.marks.get(target) ?? 0)) pct += N.huntersMark.pct;",
-    "new": "  if (signature === 'ranger' && _s.marks.has(target)) pct += N.huntersMark.pct;",
+    "old": "      if (now < (_s.marks.get(target) ?? 0)) pct += N.huntersMark.pct;",
+    "new": "      if (_s.marks.has(target)) pct += N.huntersMark.pct;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -768,8 +768,8 @@
   {
     "name": "MARTIAL4-a-fall-guarded",
     "file": "src/systems/martialPowers.js",
-    "old": "  const blow = signature ? pendingPlayerBlow() : null;\n  if (!blow) return 0;",
-    "new": "  const blow = (signature ? pendingPlayerBlow() : null) ?? {};\n  if (!signature) return 0;",
+    "old": "  const blow = id ? pendingPlayerBlow() : null;\n  if (!blow) return 0;",
+    "new": "  const blow = (id ? pendingPlayerBlow() : null) ?? {};\n  if (!id) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -795,8 +795,8 @@
   {
     "name": "MARTIAL4-a-fall-evaded",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!signature || !pendingPlayerBlow()) return false;",
-    "new": "  if (!signature) return false;",
+    "old": "  if (!id || !pendingPlayerBlow()) return false;",
+    "new": "  if (!id) return false;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ],
@@ -851,8 +851,8 @@
   {
     "name": "MARTIAL4-tireless-twice",
     "file": "src/systems/martialPowers.js",
-    "old": "fatigueMine(m, mentorScaled(m, N.tireless.fatigue));",
-    "new": "fatigueMine(m, mentorScaled(m, N.tireless.fatigue) * 2);",
+    "old": "    fatigueMine(m, mentorScaled(m, N.tireless.fatigue));",
+    "new": "    fatigueMine(m, mentorScaled(m, N.tireless.fatigue) * 2);",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -885,10 +885,10 @@
     ]
   },
   {
-    "name": "MARTIAL4-the-beast-awake",
+    "name": "MARTIAL4-the-beast-asleep",
     "file": "src/systems/martialPowers.js",
-    "old": "  return entity?.isInBeastForm ? null : signatureMartialId(entity);",
-    "new": "  return signatureMartialId(entity);",
+    "old": "  if (sigilDueling()) return null;",
+    "new": "  if (sigilDueling() || entity?.isInBeastForm) return null;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -896,8 +896,8 @@
   {
     "name": "MARTIAL4-the-duel-awake",
     "file": "src/systems/martialPowers.js",
-    "old": "  return sigilDueling() ? null : (martialAwake(entity)?.id ?? null);",
-    "new": "  return martialAwake(entity)?.id ?? null;",
+    "old": "  if (sigilDueling()) return null;\n  return martialAwake",
+    "new": "  return martialAwake",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

@@ -47,8 +47,8 @@
   {
     "name": "SERVED-GIFTS-flow-from-a-served-blow",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (awakeMartialId(attacker) === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
-    "new": "  if (awakeMartialId(attacker) === 'blademaster' && info?.blow !== false) {",
+    "old": "  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
+    "new": "  if (id === 'blademaster' && info?.blow !== false) {",
     "tests": [
       "test/systems/servedstrikegifts.test.js"
     ]

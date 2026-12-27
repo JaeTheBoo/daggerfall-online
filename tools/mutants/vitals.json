@@ -828,7 +828,7 @@
   {
     "name": "POOLS-no-windstrike",
     "file": "game-server/src/poolCount.js",
-    "old": "      f: signature === 'windrunner' ? M.windstrike.fatigue * k : 0,\n",
+    "old": "      f: martial === 'windrunner' ? M.windstrike.fatigue * k : 0,\n",
     "new": "      f: 0,\n",
     "tests": [
       "test/server/gameserver_pools.test.js"

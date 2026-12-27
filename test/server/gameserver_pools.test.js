@@ -154,20 +154,26 @@ function table(p, sheet, mode = 'all') {
 /** `sheet` as its record reads in beast form. */
 const beast = (/** @type {any} */ sheet) => Object.assign(Object.create(sheet), { isInBeastForm: true });
 
-test('in beast form the server allows what a path\'s signature gives, and nothing of its passive', { skip }, async () => {
+test('in beast form the server allows all a path gives: the same guards and the same gifts as in human form', { skip }, async () => {
   const { LongBlade, ShortBlade, Axe, BluntWeapon, HandToHand } = SKILLS;
-  const bookOf = async (/** @type {string} */ martial, /** @type {number} */ skill) => {
-    const { sheet } = await hero({ martial, master: [skill, HandToHand], majors: [skill, HandToHand, ...MAJORS.filter((id) => id !== skill && id !== HandToHand)].slice(0, MAJORS.length) });
-    return { person: guardBookOf(sheet), wolf: guardBookOf(beast(sheet)) };
+  const M = MARTIAL_NUMBERS;
+  /** The server's guards and gifts for a beast of path `martial`, which must be its human form's. */
+  const beastBooks = async (/** @type {string} */ martial, /** @type {number[]} */ skills) => {
+    const { sheet } = await hero({ martial, master: skills, majors: [...skills, ...MAJORS.filter((id) => !skills.includes(id))].slice(0, MAJORS.length) });
+    const guards = guardBookOf(beast(sheet)), gifts = poolBookOf(beast(sheet));
+    assert.deepEqual([guards, gifts], [guardBookOf(sheet), poolBookOf(sheet)], martial);
+    return { guards, gifts };
   };
-  const skirmisher = await bookOf('bladedancer', LongBlade);
-  assert.deepEqual([skirmisher.person.evaders.has(GUARD.martial), skirmisher.wolf.evaders.has(GUARD.martial)], [true, false], 'Dancer\'s Step sleeps');
-  const shadow = await bookOf('shadowdancer', ShortBlade);
-  assert.equal(shadow.wolf.evaders.get(GUARD.martial), 1 / MARTIAL_NUMBERS.phantomStrike.oneIn, 'Phantom Strike\'s window');
-  const berserker = await bookOf('berserker', Axe);
-  assert.deepEqual([berserker.wolf.leech, berserker.person.leech], [MARTIAL_NUMBERS.savageWhirl.leech, MARTIAL_NUMBERS.savageWhirl.leech], 'Savage Whirl\'s leech');
-  const brawler = await bookOf('brawler', BluntWeapon);
-  assert.equal(brawler.wolf.martial, MARTIAL_NUMBERS.knockout.lighter, 'Knockout\'s lighter blows');
+  const skirmisher = await beastBooks('bladedancer', [LongBlade, HandToHand]);
+  assert.equal(skirmisher.guards.evaders.get(GUARD.martial), 1 / M.dancersStep.oneIn, 'Dancer\'s Step');
+  const vanguard = await beastBooks('vanguard', [LongBlade, BluntWeapon]);
+  assert.equal(vanguard.guards.martial, M.ironDiscipline.lighter, 'Iron Discipline');
+  const shadow = await beastBooks('shadowdancer', [ShortBlade, HandToHand]);
+  assert.equal(shadow.guards.evaders.get(GUARD.martial), 1 / M.phantomStrike.oneIn, 'Phantom Strike\'s window');
+  const berserker = await beastBooks('berserker', [Axe, HandToHand]);
+  assert.equal(berserker.guards.leech, M.savageWhirl.leech, 'Savage Whirl\'s leech');
+  const brawler = await beastBooks('brawler', [BluntWeapon, HandToHand]);
+  assert.deepEqual([brawler.gifts.round.h.pct, brawler.gifts.round.f.pct], [M.grit.health, M.grit.fatigue], 'Grit');
 });
 
 test('pools: the book reads each gift from what the server holds of the record: its sky, its worn pieces and its paths', { skip }, async () => {
@@ -198,7 +204,6 @@ test('pools: the book reads each gift from what the server holds of the record: 
   assert.deepEqual([b3.press.path, b3.press.foes, b3.press.f], ['windrunner', M.windstrike.foes, M.windstrike.fatigue], 'Windstrike’s fatigue a foe, to its count');
   assert.equal(b3.loss, (1 / DISH_STAMINA_DIVISOR) * (1 - 25 / 100), 'the Long Road tires a quarter slower');
   assert.deepEqual(poolBookOf(beast(wind.sheet)).press, b3.press, 'a beast\'s Windstrike pays the same');
-  assert.deepEqual([poolBookOf(beast(sheet)).round.f.pct, poolBookOf(beast(sheet)).round.h.pct], [0, 0], 'and its Grit sleeps');
   const career = { ...wind.sheet.career, abilityFlagsAndSpellPointsBitfield: (wind.sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0) | SPECIAL_ABILITY.Athleticism };
   assert.ok(Math.abs(poolBookOf({ ...wind.sheet, career }).loss - (0.8 / DISH_STAMINA_DIVISOR) * 0.75) < 1e-12, 'and Athleticism a fifth slower again');
 });

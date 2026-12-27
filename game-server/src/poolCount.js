@@ -6,7 +6,7 @@
 import { wornPowers, wellspringOf } from '../../src/systems/loot/lootPowers.js';
 import { MENDING_KIND } from '../../src/systems/loot/titansMending.js';
 import { wornSets } from '../../src/systems/sigil/sigilSets.js';
-import { awakeMartialId, signatureMartialId } from '../../src/systems/martialPowers.js';
+import { awakeMartialId } from '../../src/systems/martialPowers.js';
 import { MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
 import { awakePathId } from '../../src/systems/arcanePowers.js';
 import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
@@ -54,7 +54,6 @@ export function poolBookOf(sheet, renown = null) {
   if (Number.isInteger(renown)) for (const st of wornSets(sheet, renown, true, { text: false })) tiers.set(st.id, st.tiers.map((t) => (t.awake ? t.values : null)));
   const tier = (/** @type {string} */ id, /** @type {number} */ i) => tiers.get(id)?.[i] ?? null;
   const martial = awakeMartialId(sheet);
-  const signature = signatureMartialId(sheet);
   const arcane = awakePathId(sheet);
   const M = MARTIAL_NUMBERS;
   const A = PATH_NUMBERS;
@@ -91,10 +90,10 @@ export function poolBookOf(sheet, renown = null) {
       h: Number(tier('defender', 2)?.heal) || 0,
     },
     press: {
-      path: signature,
-      foes: signature === 'windrunner' ? M.windstrike.foes : signature === 'vanguard' ? M.judgement.foes : 0,
-      f: signature === 'windrunner' ? M.windstrike.fatigue * k : 0,
-      h: signature === 'vanguard' ? M.judgement.heal * k : 0,
+      path: martial,
+      foes: martial === 'windrunner' ? M.windstrike.foes : martial === 'vanguard' ? M.judgement.foes : 0,
+      f: martial === 'windrunner' ? M.windstrike.fatigue * k : 0,
+      h: martial === 'vanguard' ? M.judgement.heal * k : 0,
     },
     cross: [
       arcane === 'hierophant' && { below: A.absolution.below, heal: scaled(A.absolution.heal) },

@@ -11,7 +11,7 @@ import { GUARD_TOPS } from '../../src/systems/powerCeiling.js';
 import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 import { wornPowers, wornPieces, leechOf } from '../../src/systems/loot/lootPowers.js';
 import { wornSets, UNBROKEN_LESS, REPRIEVE_BELOW, REPRIEVE_SECONDS } from '../../src/systems/sigil/sigilSets.js';
-import { awakeMartialId, signatureMartialId } from '../../src/systems/martialPowers.js';
+import { awakeMartialId } from '../../src/systems/martialPowers.js';
 import { MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
 import { awakePathId } from '../../src/systems/arcanePowers.js';
 import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
@@ -50,7 +50,6 @@ export function guardBookOf(sheet, renown = null) {
   if (Number.isInteger(renown)) for (const st of wornSets(sheet, renown, true, { text: false })) tiers.set(st.id, st.tiers.map((t) => (t.awake ? t.values : null)));
   const tier = (id, i) => tiers.get(id)?.[i] ?? null;
   const martial = awakeMartialId(sheet);
-  const signature = signatureMartialId(sheet);
   const arcane = awakePathId(sheet);
   const M = MARTIAL_NUMBERS;
   const A = PATH_NUMBERS;
@@ -59,18 +58,18 @@ export function guardBookOf(sheet, renown = null) {
   // Each evader's chance, by its registry. The Phantom Strike's window is the client's: the server takes it as open.
   const evaders = new Map();
   if (martial === 'bladedancer') evaders.set(GUARD.martial, oneIn(M.dancersStep.oneIn));
-  if (signature === 'shadowdancer') evaders.set(GUARD.martial, oneIn(M.phantomStrike.oneIn));
+  if (martial === 'shadowdancer') evaders.set(GUARD.martial, oneIn(M.phantomStrike.oneIn));
   if (arcane === 'seer') evaders.set(GUARD.arcane, oneIn(A.foresight.oneIn));
   // the sky the record plays under, at the mentor's share as its page's (firmamentPowers.js firmamentEvade, firmamentDamage)
   const sky = firmamentFight(sheet);
   if (sky.evade > 0) evaders.set(GUARD.sky, sky.evade / 100);
-  const lighter = (martial === 'vanguard' && M.ironDiscipline.lighter) || (signature === 'juggernaut' && M.earthsplitter.lighter) || (signature === 'brawler' && M.knockout.lighter) || 0;
+  const lighter = { vanguard: M.ironDiscipline.lighter, juggernaut: M.earthsplitter.lighter, brawler: M.knockout.lighter };
   let leech = 0;
   for (const it of wornPieces(sheet)) leech = Math.max(leech, leechOf(it));
-  if (signature === 'berserker') leech += scaled(M.savageWhirl.leech);
+  if (martial === 'berserker') leech += scaled(M.savageWhirl.leech);
   let kill = ['rage', 'sanctified', 'undertow'].reduce((n, k) => n + (worn(k)?.heal ?? 0), 0);
   if (martial === 'bloodletter') kill += scaled(M.bloodlust.health);
-  if (signature === 'woodsman') kill += scaled(M.fellingStrike.heal);
+  if (martial === 'woodsman') kill += scaled(M.fellingStrike.heal);
   if (arcane === 'necromancer') kill += scaled(A.deathsDue.health);
   kill += tier('wyrd', 2)?.heal ?? 0;
   kill += sky.killHeal ?? 0;
@@ -81,7 +80,7 @@ export function guardBookOf(sheet, renown = null) {
     evaders,
     loot: { hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
     sets: { unbroken: tier('malacath', 2), hold: tier('oath', 2)?.less ?? 0, ward: tier('orcsbane', 2), gear: tier('numidium', 1), reprieve: tier('panoply', 2) },
-    martial: scaled(lighter),
+    martial: lighter[martial] ? scaled(lighter[martial]) : 0,
     arcane: arcane === 'warden' ? scaled(A.livingAegis.lighter) : 0,
     saves: {
       [GUARD.loot]: grace ? [{ key: 'grace', recover: grace.recover, heal: grace.heal }] : [],

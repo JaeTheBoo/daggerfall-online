@@ -403,7 +403,7 @@ test('BAL10 THE FISTS: a player\'s bare-handed blow reads the blow modifiers in 
   } finally { registerWeaponBlowMod('bal10-probe', null); }
 });
 
-test('MARTIAL4 THE PASSIVES: each through its own seam, on both sides of its line - the blow, the strike, the pace, the damage door, the evasion, the hurt, the kill, the round and the fold; asleep in a duel, mentoring and as the beast (mutants: each number; each line; a window never ending)', () => {
+test('MARTIAL4 THE PASSIVES: each through its own seam, on both sides of its line - the blow, the strike, the pace, the damage door, the evasion, the hurt, the kill, the round and the fold; asleep in a duel (mutants: each number; each line; a window never ending)', () => {
   reset();
   const w = weapon(WEAPONS.Longsword);
   // Blademaster: five landed blows, five stacks, 3% each - gone after 4 s
@@ -493,14 +493,12 @@ test('MARTIAL4 THE PASSIVES: each through its own seam, on both sides of its lin
   const br = pathFighter('brawler'); br.health = 100; br.fatigue = 0;
   POW.martialRound(br);
   assert.equal(br.health, 102); assert.equal(br.fatigue, Math.round(maxFatigue(br) * 0.02));
-  // asleep: a duel, the beast - MENTOR2: mentoring, at the mentor's share
+  // asleep: a duel - MENTOR2: mentoring, at the mentor's share
   reset();
   const cz = pathFighter('cutthroat');
   setSigilDueling(true); try { assert.equal(blow100(w, cz, foe(), { unaware: true }), 100); } finally { setSigilDueling(false); }
   cz._mentor = mentorProfile(cz, [2]);
   assert.equal(blow100(w, cz, foe(), { unaware: true }), 100 + Math.floor(MP.MARTIAL_NUMBERS.cheapShot.pct * cz._mentor.powerScale), 'Cheap Shot at the mentor\'s share');
-  cz._mentor = null; reset();
-  cz.isInBeastForm = true; assert.equal(blow100(w, cz, foe(), { unaware: true }), 100);
 });
 
 test('MARTIAL3 THE RIDERS: each through the one landing door both resolutions tell, on a foe of mine alone - and the door told by the swing\'s resolveHit and the shaft\'s playerArrowHitFoe (mutants: each rider\'s number; another path\'s form answered; the tell dropped from either resolution)', () => {
@@ -636,61 +634,76 @@ test('MARTIAL THE SEAMS: every host\'s rig registers the powers; the one ask, th
   assert.match(src('src/combat/combatStats.js'), /return weaponBlowMods\(null, d, entity, foe, wraps \? \{ \.\.\.ESTIMATE, wraps \} : ESTIMATE\);/);   // PIN MOVED (HAND-WRAPS): the estimate carries the Hand Wraps; PIN MOVED (AUDIT MARTIAL L2 F7): the estimate's own word
 });
 
-test('in beast form a path\'s signature works with all it does, and its passive sleeps', () => {
-  const beast = (id) => { reset(); return Object.assign(pathFighter(id), { isInBeastForm: true }); };
-  const foeRecord = (entity) => ({ name: 'foe', entity, ai: { feet: [0, 0, 1] }, dead: false });
-  const strikes = (id, me, target, damage = 10) => tellTechniqueLanded({ id, use: {} }, foeRecord(target), damage);
-  const blowOn = (me, attacker, damage) => { setStruck(attacker, me, damage); hurtPlayer(me, damage); };
+/** A fighter of path `id` in beast form, at `health` of 1000 and with no fatigue, the door's own player. */
+function beastFighter(id, health = 1000) {
+  reset();
+  const beast = Object.assign(pathFighter(id), { isInBeastForm: true, health, maxHealth: 1000, fatigue: 0 });
+  door([], beast);
+  return beast;
+}
+/** `attacker`'s blow of `damage` lands on `me`. */
+const blowOn = (me, attacker, damage) => { setStruck(attacker, me, damage); hurtPlayer(me, damage); };
 
-  const skirmisher = beast('bladedancer');
-  skirmisher.health = skirmisher.maxHealth = 1000;
-  door([], skirmisher);
-  POW._setMartialPowersRandForTests(() => 0);
-  blowOn(skirmisher, foe(), 10);
-  assert.equal(skirmisher.health, 990, 'Dancer\'s Step sleeps');
+test('in beast form each of the fifteen paths gives its passive, on claws as on bare hands (mutants: the beast asleep)', () => {
+  const clawBlow = (beast, target, info) => blow100(null, beast, target, info);
+  const fatigueShare = (beast, pct) => Math.round((maxFatigue(beast) * pct) / 100);
+  const N = MP.MARTIAL_NUMBERS;
+  /** What each path's passive answers in beast form, and what it must. */
+  const passives = {
+    blademaster: () => { const me = beastFighter('blademaster'); POW.martialStrike(me, foe(), 10); return [clawBlow(me, foe()), 100 + N.flowingSteel.pct]; },
+    warblade: () => { const me = beastFighter('warblade'); reportPlayerKill(foe()); return [POW.martialPace({ entity: me }), N.warRhythm.pct]; },
+    vanguard: () => { const me = beastFighter('vanguard'); blowOn(me, foe(), 100); return [me.health, 900 + N.ironDiscipline.lighter]; },
+    ranger: () => [clawBlow(beastFighter('ranger'), foe({ careerIndex: 0 })), 100 + N.huntersInstinct.pct],
+    bladedancer: () => { const me = beastFighter('bladedancer'); POW._setMartialPowersRandForTests(() => 0); blowOn(me, foe(), 10); return [me.health, 1000]; },
+    bloodletter: () => { const me = beastFighter('bloodletter', 100); reportPlayerKill(foe()); return [me.health, 100 + 10 * N.bloodlust.health]; },
+    cutthroat: () => [clawBlow(beastFighter('cutthroat'), foe(), { unaware: true }), 100 + N.cheapShot.pct],
+    assassin: () => [clawBlow(beastFighter('assassin'), foe()), 100 + N.openingStrike.pct],
+    shadowdancer: () => { const mods = computeEntityMods(beastFighter('shadowdancer')); return [[mods.stats.agility, mods.skills[SKILLS.Dodging]], [N.lightStep.agility, N.lightStep.dodging]]; },
+    juggernaut: () => { const me = beastFighter('juggernaut', 350); blowOn(me, foe(), 100); return [me.health, 250 + 10 * N.standFirm.heal]; },
+    woodsman: () => { const me = beastFighter('woodsman'); reportPlayerKill(foe()); return [me.fatigue, fatigueShare(me, N.tireless.fatigue)]; },
+    berserker: () => { const me = beastFighter('berserker', 400); return [[clawBlow(me, foe()), POW.martialPace({ entity: me })], [100 + N.frenzy.pct, N.frenzy.pace]]; },
+    crusader: () => [clawBlow(beastFighter('crusader'), foe({ careerIndex: 15 })), 100 + N.purge.pct],
+    brawler: () => { const me = beastFighter('brawler', 100); POW.martialRound(me); return [[me.health, me.fatigue], [100 + 10 * N.grit.health, fatigueShare(me, N.grit.fatigue)]]; },
+    windrunner: () => { const mods = computeEntityMods(beastFighter('windrunner')); return [[mods.stats.speed, mods.skills[SKILLS.Running], mods.skills[SKILLS.Jumping]], [N.windborne.speed, N.windborne.running, N.windborne.jumping]]; },
+  };
+  assert.deepEqual(Object.keys(passives), MP.MARTIAL_PATHS.map((path) => path.id), 'every path, once');
+  for (const [id, passive] of Object.entries(passives)) {
+    const [answered, expected] = passive();
+    assert.deepEqual(answered, expected, id);
+  }
+});
+
+test('in beast form a Hand-to-Hand path\'s signature does all it does in human form, and a duel puts the path to sleep', () => {
+  const land = (id, target) => tellTechniqueLanded({ id, use: {} }, { name: 'foe', entity: target, ai: { feet: [0, 0, 1] }, dead: false }, 10);
+  const N = MP.MARTIAL_NUMBERS;
+
+  const skirmisher = beastFighter('bladedancer');
   tellTechniqueUsed('cyclone', {}, skirmisher);
-  assert.equal(POW.martialPace({ entity: skirmisher }), MP.MARTIAL_NUMBERS.cyclone.pace, 'Cyclone\'s quickening');
+  assert.equal(POW.martialPace({ entity: skirmisher }), N.cyclone.pace, 'Cyclone\'s quickening');
+  setSigilDueling(true);
+  try { assert.equal(POW.martialPace({ entity: skirmisher }), 0, 'asleep in a duel'); } finally { setSigilDueling(false); }
 
-  const shadow = beast('shadowdancer');
-  shadow.health = shadow.maxHealth = 1000;
-  door([], shadow);
+  const shadow = beastFighter('shadowdancer');
   POW._setMartialPowersRandForTests(() => 0);
-  assert.deepEqual(POW.martialFold(shadow), POW.martialFold(fighter([])), 'Light Step sleeps');
   blowOn(shadow, foe(), 10);
-  assert.equal(shadow.health, 990);
   tellTechniqueUsed('phantomStrike', {}, shadow);
   blowOn(shadow, foe(), 10);
-  assert.equal(shadow.health, 990, 'Phantom Strike\'s window turns a blow aside');
+  assert.equal(shadow.health, 990, 'Phantom Strike\'s window turns the second blow aside');
 
-  const berserker = beast('berserker');
-  Object.assign(berserker, { health: 10, maxHealth: 1000 });
-  door([], berserker);
-  assert.deepEqual([POW.martialBlowPct(berserker, foe()), POW.martialPace({ entity: berserker })], [0, 0], 'Frenzy sleeps');
+  const berserker = beastFighter('berserker', 10);
   tellTechniqueUsed('savageWhirl', {}, berserker);
   POW.martialStrike(berserker, foe(), 50);
   assert.equal(berserker.health, 15, 'Savage Whirl\'s leech');
 
-  const brawler = beast('brawler');
-  Object.assign(brawler, { health: 100, maxHealth: 1000, fatigue: 0 });
-  door([], brawler);
-  POW.martialRound(brawler);
-  assert.deepEqual([brawler.health, brawler.fatigue], [100, 0], 'Grit sleeps');
+  const brawler = beastFighter('brawler');
   const dazed = foe();
-  strikes('knockout', brawler, dazed);
+  land('knockout', dazed);
   blowOn(brawler, dazed, 10);
-  assert.equal(brawler.health, 93, 'Knockout\'s dazed foe strikes 30% lighter');
+  assert.equal(brawler.health, 993, 'Knockout\'s dazed foe strikes 30% lighter');
 
-  const strider = beast('windrunner');
-  strider.fatigue = 0;
-  door([], strider);
-  assert.deepEqual(POW.martialFold(strider), POW.martialFold(fighter([])), 'Windborne sleeps');
-  strikes('windKick', strider, foe());
-  assert.equal(strider.fatigue, Math.round((maxFatigue(strider) * MP.MARTIAL_NUMBERS.windstrike.fatigue) / 100), 'Windstrike\'s fatigue');
-
-  const duelling = beast('bladedancer');
-  tellTechniqueUsed('cyclone', {}, duelling);
-  setSigilDueling(true);
-  try { assert.equal(POW.martialPace({ entity: duelling }), 0, 'a duel puts it all to sleep'); } finally { setSigilDueling(false); }
+  const strider = beastFighter('windrunner');
+  land('windKick', foe());
+  assert.equal(strider.fatigue, Math.round((maxFatigue(strider) * N.windstrike.fatigue) / 100), 'Windstrike\'s fatigue');
 });
 
 test('TECH-KEY2 THE SIGNATURE KEY (Mac, 2026-10-30, forwarding #feature-feedback: "access to both your specialization technique and your weapons technique"): the second key answers the held path\'s signature whatever line the weapon carries, the first key the line; each its own clock; with no path, said; the claws the fist\'s form; the HUD shows both chips (mutants: the second key reads the line; its press never stepped; its refusal unsaid; one chip)', () => {
