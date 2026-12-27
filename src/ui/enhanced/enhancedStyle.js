@@ -32,6 +32,7 @@
    this block into that page at build; the rest of the skin stays a
    string the game pays for only when a screen is mounted. */
 import { DFICON_CSS } from '../menu/menuGlyphs.js';   // MENU-ORDER (AUDIT U8): the menus' pictures, laid with this sheet
+import { COMBAT_NUMBERS_CSS, COMBAT_NUMBER_SETTINGS_CSS } from '../combatNumbers/numberSheet.js';
 import { PIXELIFY_FIVE_FACE, PIXEL_STACK, PIXEL_FONT_CSS } from '../pixelifyFive.js';   // FIX-D: Silkscreen's five ahead of Pixelify Sans
 import { badgeCss } from '../playerBadge.js';   // ACC3c: one rule per title and per glyph, walked out of the vocabulary - the card writes a class and the skin carries the colour
 import { STONE_WORD, PLUS_CSS, PLUS_STYLE_ID, applyPlusTheme } from './enhancedPlusStyle.js';   // PLUS1: the Enhanced Plus sheet, laid over this one
@@ -165,6 +166,9 @@ button { font: inherit; background: none; border: 0; color: inherit; cursor: poi
    one still in it. The font shorthand only: a control keeps the UA's letter-spacing, as buttons always have. */
 select, input, textarea { font: inherit; }
 #app { height: 100dvh; }
+/* the drifting ground is larger than the window it fills. A hidden overflow still scrolls when a script brings a
+   section into view, and nothing brings it back: clipped, the window has nowhere to go. Over the hosts' own styles. */
+:has(> .px-ground) { overflow: clip !important; }
 
 /* ── SHELL ─────────────────────────────────────────────────
    Two columns and nothing else. Daggerfall's own start screen is
@@ -4988,63 +4992,7 @@ ${paceControlsCss('tview')}
   .pack-shell { transition: none; opacity: 1; backdrop-filter: blur(6px) saturate(85%);
     -webkit-backdrop-filter: blur(6px) saturate(85%); } }
 .pack-shell button { transition: none; border-radius: 0; }
-/* ── HN1: DAMAGE NUMBERS ──────────────────────────────────────────
-   Rising from just above the reticle, in the HUD's own bone, with the
-   critical strike and the backstab in brass and larger, the miss and
-   the ineffective material dim. The layer takes no pointer events and
-   sits under the windows (z 1), so a number never blocks a click or
-   floats over the pack. */
-#enhanced-hitnums { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.hitnum { position: absolute; left: 50%; top: 42%;
-  transform: translate(calc(-50% + var(--dx, 0px)), 0);
-  /* HN1b (Mac, from a three-face comparison: "the middle") - the numbers
-     are set in the enhanced skin's own face, Pixelify Sans, unsmoothed
-     like every other pixel glyph on the HUD. Cormorant was the serif
-     odd one out; Jacquard 12 crits were unmistakable and unreadable in
-     the half second a number lives. */
-  font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;
-  font-size: calc(26px * var(--hud-scale, 1)); font-weight: 600;
-  letter-spacing: 0.04em; color: #e6dcb8; text-shadow: 2px 2px 0 rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.6);
-  animation: hitnum-rise var(--rise, 950ms) cubic-bezier(0.2, 0.7, 0.3, 1) forwards; will-change: transform, opacity; }
-.hitnum-crit { font-size: calc(36px * var(--hud-scale, 1)); font-weight: 700; color: #f1c04f; text-shadow: 2px 2px 0 rgba(60,40,0,0.95), 0 0 10px rgba(241,192,79,0.45);
-  animation-name: hitnum-crit; }
-.hitnum-miss, .hitnum-ineffective, .hitnum-absorbed { font-size: calc(20px * var(--hud-scale, 1)); font-weight: 500; color: rgba(168,159,136,0.85); }
-.hitnum-warded { font-size: calc(20px * var(--hud-scale, 1)); font-weight: 600; color: #ffdf8e; }   /* WB13d: the gate boss's ward, in its gold */
-/* PARTY-BUFFS: a heal I took - "+N" in green, from a little under the reticle so it never reads as a blow I struck */
-.hitnum-heal { top: 50%; color: #8fe27f; text-shadow: 2px 2px 0 rgba(0,40,0,0.9), 0 0 8px rgba(120,220,100,0.35); }
-.hitnum-tag { display: block; font-size: calc(12px * var(--hud-scale, 1)); font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
-  text-align: center; color: #f1c04f; margin-top: -2px; }
-/* TELL9 (bible/12-Enhanced-AI/Feud-Arc.md 11.2): a word alone - a door's word with no number to join ("Holds" on a spell's
-   landing), and a perfect dodge's "Perfect", bright, a little under the reticle where no blow of mine rises */
-.hitnum-word { font-size: calc(16px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #f1c04f; }
-.hitnum-perfect { top: 50%; font-size: calc(24px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
-  color: #fff6d8; text-shadow: 2px 2px 0 rgba(60,40,0,0.95), 0 0 12px rgba(255,236,170,0.6); }
-/* a foe's blow my Dodging turned aside ("Dodge") or let only graze me ("Graze"), where no blow of mine rises */
-.hitnum-dodge, .hitnum-graze { top: 50%; font-size: calc(18px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.2em;
-  text-transform: uppercase; }
-.hitnum-dodge { color: #cfe8ff; text-shadow: 2px 2px 0 rgba(0,20,40,0.95), 0 0 10px rgba(170,215,255,0.5); }
-.hitnum-graze { color: #d8ccaa; text-shadow: 2px 2px 0 rgba(40,30,0,0.9); }
-/* what my armour stopped of the blows on me, in steel, under the word my Dodging earned */
-.hitnum-armour { top: 57%; font-size: calc(16px * var(--hud-scale, 1)); font-weight: 600; white-space: nowrap; color: #b7c4d1;
-  text-shadow: 2px 2px 0 rgba(10,16,24,0.95); }
-@keyframes hitnum-rise {
-  0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.9); }
-  12%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), 0) scale(1); }
-  70%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -64px) scale(1); }
-}
-@keyframes hitnum-crit {
-  0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.6); }
-  14%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -4px) scale(1.18); }
-  30%  { transform: translate(calc(-50% + var(--dx, 0px)), -8px) scale(1); }
-  72%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -80px) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hitnum, .hitnum-crit { animation-name: hitnum-still; }
-  @keyframes hitnum-still { 0% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-}
-.pack-win { position: relative; width: min(1040px, 95vw); height: min(660px, 94dvh);   /* PX22: a short viewport keeps its rows before its margins */
+${COMBAT_NUMBERS_CSS}${COMBAT_NUMBER_SETTINGS_CSS}.pack-win { position: relative; width: min(1040px, 95vw); height: min(660px, 94dvh);   /* PX22: a short viewport keeps its rows before its margins */
   display: flex; flex-direction: column;
   background: rgba(10,12,17,0.72); border: 2px solid #7d7460;
   transform: translateY(8px); transition: transform 0.22s steps(5, end); }

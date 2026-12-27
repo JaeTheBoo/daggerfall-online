@@ -4,6 +4,7 @@
 // Aetherbright is the same pixels under another palette: each PLTE colour turned at load - the brass and the copper to
 // the blue of aetherium, the wings' olive membrane to the violet of its light, the greys cooled - and the chunk's CRC
 // written again. No new picture ships: archive 1801 is 1800's pictures so turned, and the saddle's the same.
+import { hsvToRgb, rgbToHsv } from '../formats/hsv.js';
 import { crc32 } from '../systems/save/saveTransfer.js'; // a PNG chunk's CRC, as poi/poiThumb.js takes it
 
 /** Hues (degrees) and the bands they are read in: under WING_LO is the brass, WING_LO to WING_HI the wings' membrane. */
@@ -14,41 +15,12 @@ export const WING_LO = 45,
 /** Under this saturation a colour is a grey (the rivets, the shadows): cooled, never turned. */
 export const GREY_SAT = 0.15;
 
-/** @param {number} r @param {number} g @param {number} b 0..1 -> [h 0..360, s, v] */
-function hsv(r, g, b) {
-  const mx = Math.max(r, g, b),
-    mn = Math.min(r, g, b),
-    d = mx - mn;
-  let h = 0;
-  if (d > 0) h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
-  return [(h + 360) % 360, mx > 0 ? d / mx : 0, mx];
-}
-/** @param {number} h @param {number} s @param {number} v -> [r, g, b] 0..255 */
-function rgb(h, s, v) {
-  const c = v * s,
-    x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
-    m = v - c;
-  const [r, g, b] =
-    h < 60
-      ? [c, x, 0]
-      : h < 120
-        ? [x, c, 0]
-        : h < 180
-          ? [0, c, x]
-          : h < 240
-            ? [0, x, c]
-            : h < 300
-              ? [x, 0, c]
-              : [c, 0, x];
-  return [r, g, b].map((q) => Math.max(0, Math.min(255, Math.round((q + m) * 255))));
-}
-
 /** One colour of the brass dragon as the Aetherbright wears it. @param {number} r @param {number} g @param {number} b */
 export function aetherbrightColour(r, g, b) {
-  const [h, s, v] = hsv(r / 255, g / 255, b / 255);
-  if (s < GREY_SAT) return rgb(AETHER_HUE + 10, Math.max(s, 0.08), v);
-  if (h >= WING_LO && h < WING_HI) return rgb(AETHER_WING_HUE, Math.min(1, s * 1.1), v);
-  return rgb(AETHER_HUE, Math.min(1, s * 1.05), Math.min(1, v * 1.08));
+  const [h, s, v] = rgbToHsv(r / 255, g / 255, b / 255);
+  if (s < GREY_SAT) return hsvToRgb(AETHER_HUE + 10, Math.max(s, 0.08), v);
+  if (h >= WING_LO && h < WING_HI) return hsvToRgb(AETHER_WING_HUE, Math.min(1, s * 1.1), v);
+  return hsvToRgb(AETHER_HUE, Math.min(1, s * 1.05), Math.min(1, v * 1.08));
 }
 
 /** A PLTE chunk's body turned, entry by entry. @param {Uint8Array} plte */

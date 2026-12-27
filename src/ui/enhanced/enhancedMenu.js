@@ -224,7 +224,7 @@ import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, isIntKey, is
 import { keyCodeForDomCode, KEYCODE_NONE } from '../../systems/keyCodes.js';   // HT1: a TextKey's capture spells the key as Unity would
 import { isOnlinePage, onlineForcedPref, onlineForcedModSetting, onlineForcedSetting, onlineWholeModKey, ONLINE_ROOM_MOD_KEYS } from '../../systems/online/onlineLane.js';   // OL1: online is the enhanced lane, whole - a forced switch is shown locked   // ROADS 24; DS1: the integer keys; UL1: the choice keys
 import { onlineSyncPlan, applyOnlineSync, lastOnlineSync, undoOnlineSync } from '../../systems/online/onlineSync.js';   // UXB1-E: the room's rules, copied home
-import { CREDITS, translationCredits, pictureCredits } from '../credits.js';   // CR1: who made what the port carries
+import { CREDITS, translationCredits, pictureCredits, fontCredits } from '../credits.js';   // CR1: who made what the port carries
 import { SUPPORT_ASKS } from '../supportAsks.js';   // SUPPORT1: the project's asks - the website's corner and this door's
 import { t, tIn, currentLocale, localeInfo, localeTable, availableLocales, BASE_LOCALE, localizedText, formatText } from '../../systems/textManager.js';   // L10N1b: the port's own strings, the language row and the first-run offer; L10N3d: DFU's Internal_Strings
 import { localeForBrowser, catalogLocale } from '../../systems/localeCatalog.js';   // L10N1b
@@ -243,7 +243,11 @@ import { PLUS_THEMES } from './enhancedFrame.js';   // PLUS2: Enhanced Plus's co
 import { plusTheme, setPlusTheme } from './enhancedPlusStyle.js';
 import { plusCursorOn, setPlusCursor } from '../plus/plusCursor.js';   // OVH1: the three looks
 import { CHAT_LANGS } from '../../net/wire.js';   // CHAT-LANG: the language channels, for the Chat rows
-import { TEXT_FONTS, textFont, textFontSystem, setTextFont, setTextFontSystem, cleanFamily, canListFonts, installedFamilies, fontMatches } from '../textFont.js';   // TEXT-FONT: the words' face
+import { closeDropDown, isDropDownOpen } from '../dropDown.js';
+import { fontNameRow } from '../fontNameRow.js';
+import { COMBAT_NUMBERS_OPTION, combatNumbersPanel, combatNumbersRow, isCombatNumbersOpen } from '../combatNumbers/numberSettings.js';
+import { numberStyleChanged, resetNumberStyle } from '../combatNumbers/numberStyles.js';
+import { TEXT_FONTS, textFont, textFontSystem, setTextFont, setTextFontSystem } from '../textFont.js';   // TEXT-FONT: the words' face
 import { GRIMOIRE_PAGES, GRIMOIRE_BACKDROPS, GRIMOIRE_VITALS, GRIMOIRE_SPELLBOOKS, GRIMOIRE_DIALS, grimoirePages, grimoireBackdrop, grimoireVitals, grimoireSpellbook, grimoireDial, setGrimoirePages, setGrimoireBackdrop, setGrimoireVitals, setGrimoireSpellbook, setGrimoireDial } from '../grimoireDress.js';   // GRIM1: Daggerfall Online Grimoire's own rows; GRIM3: and its spellbook
 import { UI_PACKS, packUrl } from '../../systems/uiPack.js';   // OVH2: a pack's own picture on its card
 import { FEATURES, KINDS, KIND_ORDER, featureForControl, resolveControl, modModules, modDials, featureSearchText } from '../../systems/features.js';   // FT14: each mod's curated keys (ORG2: the map places the rows, ui/settings/settingsMap.js)
@@ -1962,6 +1966,9 @@ export function portPool({ pause = false } = {}) {
   return pool;
 }
 
+/** The Combat numbers row on the settings map. Its choices are on a shelf of their own, not in a pref. */
+const COMBAT_NUMBERS_ITEM = `port:${COMBAT_NUMBERS_OPTION}`;
+
 /** ORG2: a Features row's value as its control reads it - the lane's own read, or the pref. */
 function featureValue(id) {
   const c = resolveControl(FEATURES.find((f) => f.id === id));
@@ -1986,6 +1993,7 @@ export function itemChanged(item, pool) {   // AUDIT MEM-AUDIT G1: exported for 
     // shadows, and a part turned off read Custom on a tab that said nothing was changed
     return (resolveControl(f)?.parts ?? []).some((pt) => Object.hasOwn(PREF_DEFAULTS, pt.key) && onlineForcedPref(pt.key) === undefined && String(getPref(pt.key)) !== String(PREF_DEFAULTS[pt.key]));
   }
+  if (item === COMBAT_NUMBERS_ITEM) return !!pool?.has(COMBAT_NUMBERS_OPTION) && numberStyleChanged();   // no row on the classic skin, nothing to count
   if (item.startsWith('port:')) {
     const pref = pool?.get(item.slice(5))?.dataset?.pref;
     return !!pref && Object.hasOwn(PREF_DEFAULTS, pref) && onlineForcedPref(pref) === undefined && String(getPref(pref)) !== String(PREF_DEFAULTS[pref]);
@@ -2047,6 +2055,10 @@ function itemNodes(item, ctx) {
     return f ? [mark(featureTile(f))] : [];
   }
   if (item === 'port:language') { const r = pool.get('language'); const pack = r ? translationPackRow() : null; return r ? [mark(r), ...(pack ? [pack] : [])] : []; }   // L10N3b: the translation pack rides under the language row
+  if (item === COMBAT_NUMBERS_ITEM) {
+    const row = pool.get(COMBAT_NUMBERS_OPTION);
+    return row ? [mark(row), ...(isCombatNumbersOpen() ? [combatNumbersPanel(render)] : [])] : [];
+  }
   if (item.startsWith('port:')) { const r = pool.get(item.slice(5)); return r ? [mark(r)] : []; }
   if (item === 'preset:graphics') return [graphicsPresetRow()];
   if (item === 'link:overhauls') return pause ? [] : [overhaulsLinkRow()];
@@ -2230,6 +2242,7 @@ export function restoreTabDefaults(tab) {
   }
   saveSettings(); _eff = null;   // AUDIT F7: the store changed
   featuresDefaults(items.filter((i) => i.startsWith('feat:')).map((i) => FEATURES.find((f) => f.id === i.slice(5))).filter(Boolean), { spendKeep: false });
+  if (items.includes(COMBAT_NUMBERS_ITEM)) resetNumberStyle();
   const pool = portPool();
   for (const item of items) {
     const pref = item.startsWith('port:') ? pool.get(item.slice(5))?.dataset?.pref : null;
@@ -3197,7 +3210,7 @@ function portRowsInterface({ pause = false } = {}) {
     t('menu.shop.hideNote', 'Take the shop off the pause screen. Your Aurum and your items stay on your account.')));   // SHOP-HIDE
   out.push(prefRow('standingAll', 'Every faction\'s standing',
     'Show your reputation with every guild, temple, knightly order, kingdom, coven, vampire clan and Daedric Prince on the character sheet\'s Standing page, including ones you don\'t belong to.'));   // EVERY-STANDING
-  if (isEnhanced()) out.push(...hudLayoutRows());   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
+  if (isEnhanced()) out.push(...hudLayoutRows(), combatNumbersRow(render));   // HUD-MOVE: the Enhanced Plus HUD's own - Classic draws none of it
   // FOEBAR1: the target bar's face is a two-way choice, not a switch - the
   // stick-position row's shape: a row whose button names the OTHER option.
   {
@@ -4152,105 +4165,8 @@ function overhaulPicture(p, o, inUse) {
   if (inUse) pic.append(el('span', 'look-badge', t('menu.ovh.inUse', 'In use')));
   return pic;
 }
-/** TEXT-FONT: the installed font 'My font' writes in - typed (shown in its own face as it is typed), or picked from the
- *  machine's list where the browser offers one. Kept on Enter or on leaving the field.
- *  FONT-PICK (FIELD BUGS 2026-10-13, a player on Gentoo / Niri, Wayland: "the font selector is a bit buggy on my setup as
- *  it has no scrolling ability ... I have 376 fonts"): the list was the browser's own `<datalist>` popup - a surface the
- *  system draws outside the page, which ran off the screen and took no wheel under that compositor. It is the page's own
- *  list now (`.look-fontpick`): under the field, a fixed height that scrolls by wheel, by the arrow keys and by touch, the
- *  typed text filtering it (textFont.js fontMatches - those beginning with it first), each name in its own face; a click
- *  or Enter picks, Escape closes. The machine's list is asked once a session (`fontFamiliesSeen`). */
-let fontFamiliesSeen = null;
-/** FONT-PICK: the list button's word once the machine has answered - how many, and where to pick (L10N4). */
-const fontsPickBelow = (n) => t('menu.font.pickBelow', '{n, plural, one {# font - pick below} other {# fonts - pick below}}', { n });
-let fontPickShut = false;   // a pick's own repaint hands the field its focus back: that focus does not reopen the list
-function systemFontRow(redraw) {
-  const row = el('div', 'look-colours look-fontrow');
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', 'Your font');
-  row.append(el('span', 'look-colours-label', 'Font name'));
-  const input = document.createElement('input');
-  input.className = 'look-fontname';
-  input.type = 'text';
-  input.spellcheck = false;
-  input.placeholder = 'e.g. Verdana';
-  input.value = textFontSystem();
-  input.setAttribute('aria-label', 'Installed font name');
-  input.setAttribute('role', 'combobox');
-  input.setAttribute('aria-autocomplete', 'list');
-  input.setAttribute('aria-expanded', 'false');
-  const pick = el('div', 'look-fontpick');
-  pick.id = 'look-fontpick';
-  pick.setAttribute('role', 'listbox');
-  pick.setAttribute('aria-label', t('menu.font.installed', 'Installed fonts'));
-  pick.hidden = true;
-  input.setAttribute('aria-controls', pick.id);
-  pick.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });   // the list's own scroll - no window under it takes the wheel
-  const look = () => { const f = cleanFamily(input.value); if (f) input.style.setProperty('font-family', `'${f}', sans-serif`, 'important'); else input.style.removeProperty('font-family'); };   // important: over the words' own face
-  look();
-  const keep = () => { if (cleanFamily(input.value) !== textFontSystem()) { setTextFontSystem(input.value); redraw(); } };
-  let hi = -1;
-  /** @type {string[]} */
-  let shown = [];
-  const close = () => { pick.hidden = true; input.setAttribute('aria-expanded', 'false'); hi = -1; };
-  const settle = () => { fontPickShut = true; try { keep(); } finally { fontPickShut = false; } };
-  const choose = (f) => { input.value = f; look(); close(); settle(); };
-  const paint = () => {
-    if (!fontFamiliesSeen?.length) { close(); return; }
-    shown = fontMatches(fontFamiliesSeen, input.value);
-    hi = Math.min(hi, shown.length - 1);
-    const all = fontFamiliesSeen.length;
-    pick.replaceChildren(el('div', 'look-fontcount', shown.length === all ? `${all} fonts` : `${shown.length} of ${all} fonts`));
-    shown.forEach((f, i) => {
-      const o = el('button', 'look-fontopt', f);
-      o.type = 'button';
-      o.setAttribute('role', 'option');
-      o.setAttribute('aria-selected', String(i === hi));
-      o.style.fontFamily = `'${f}', sans-serif`;
-      o.onmousedown = (e) => e.preventDefault();   // the field keeps its focus, so its blur never closes the list under the click
-      o.onclick = (e) => { e.stopPropagation(); choose(f); };
-      pick.append(o);
-    });
-    pick.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-  };
-  const move = (d) => {
-    if (pick.hidden) { paint(); if (pick.hidden) return; }
-    if (!shown.length) return;
-    hi = hi < 0 ? (d > 0 ? 0 : shown.length - 1) : (hi + d + shown.length) % shown.length;
-    const opts = pick.querySelectorAll('.look-fontopt');
-    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === hi)));
-    opts[hi]?.scrollIntoView?.({ block: 'nearest' });
-  };
-  input.oninput = () => { look(); hi = -1; if (fontFamiliesSeen?.length) { paint(); pick.scrollTop = 0; } };
-  input.onfocus = () => { if (fontFamiliesSeen?.length && !fontPickShut) paint(); };
-  input.onblur = () => close();
-  input.onchange = keep;
-  input.onkeydown = (e) => {
-    e.stopPropagation();
-    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!pick.hidden && hi >= 0 && shown[hi]) choose(shown[hi]); else { close(); settle(); } }
-    else if (e.key === 'Escape' && !pick.hidden) { e.preventDefault(); close(); }
-  };
-  input.onkeyup = (e) => e.stopPropagation();
-  input.onclick = (e) => { e.stopPropagation(); if (pick.hidden && fontFamiliesSeen?.length) paint(); };
-  row.append(input);
-  if (canListFonts()) {
-    const b = el('button', 'look-colour', fontFamiliesSeen?.length ? fontsPickBelow(fontFamiliesSeen.length) : 'List my fonts');
-    b.type = 'button';
-    b.onclick = async (e) => {
-      e.stopPropagation();
-      if (!fontFamiliesSeen?.length) fontFamiliesSeen = await installedFamilies();
-      b.textContent = fontFamiliesSeen.length ? fontsPickBelow(fontFamiliesSeen.length) : 'No font list. Type the name';
-      input.focus();
-      paint();
-    };
-    row.append(b);
-  }
-  row.append(pick);
-  return row;
-}
+/** The installed font 'My font' writes the game's words in. */
+const systemFontRow = () => fontNameRow({ name: textFontSystem(), keep: (name) => { setTextFontSystem(name); render(); } });
 function overhaulPanel(p) {
   if (!p.options.length) {   // OVH1b: a panel with nothing in it yet - its title, an empty picture, one line
     const card = el('section', 'look-panel look-empty');
@@ -4369,7 +4285,7 @@ function overhaulPanel(p) {
     // allowing selection from system fonts would be most ideal"): the words' face, worn at once; 'My font' names one of
     // this machine's own (ui/textFont.js).
     card.append(choiceRow('Text font', TEXT_FONTS, textFont(), (id) => setTextFont(id)));
-    if (textFont() === 'system') card.append(systemFontRow(render));
+    if (textFont() === 'system') card.append(systemFontRow());
     card.append(plusControllerRows());   // PADPLUS1
   }
   // VE4: A LOOK'S ADD-ONS - Vanilla Enhanced's Masked Roads and Snowless Swamps and Jungles, offered as switches while
@@ -4564,6 +4480,7 @@ function creditsCard() {
   const languages = translationCredits();   // L10N6: whose words each language's are, a bundled pack's terms
   if (languages.length) group(t('menu.credits.translations', 'Translations'), languages);
   group(t('menu.credits.pictures', 'Pictures'), pictureCredits());   // the found pictures, each author by name
+  group(t('menu.credits.fonts', 'Fonts'), fontCredits());
   return c;
 }
 
@@ -6536,6 +6453,7 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : isDropDownOpen() ? () => closeDropDown()   // a drop-down list open on the page
     : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }

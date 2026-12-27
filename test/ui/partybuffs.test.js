@@ -14,6 +14,7 @@ import { validPartyPose, PARTY_FX_MAX, PARTY_FX_NAME_MAX, PARTY_FX_ROUNDS_MAX, C
 import { composePartyFx, partyFxKey, partyFxAbbrev, partyHealOf } from '../../src/net/partyBuffs.js';
 import { SocialState } from '../../src/net/social.js';
 import { createPartyPanel, PARTY_CSS } from '../../src/ui/partyPanel.js';
+import { NUMBER_KINDS } from '../../src/ui/combatNumbers/numberKinds.js';
 import { healNumberFor } from '../../src/ui/hitNumbers.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -264,7 +265,7 @@ test('PARTY-BUFFS the HUD: a heal I took rises as "+N" on the damage numbers\' l
     clearQuickslots();
     globalThis.document = prev;
   }
-  assert.match(src('src/ui/enhanced/enhancedStyle.js'), /\.hitnum-heal \{ top: 50%; color: #8fe27f;/);
+  assert.deepEqual([NUMBER_KINDS.heal.top, NUMBER_KINDS.heal.color], [0.5, '#8fe27f'], 'under what I deal, in green');
 });
 
 // ─── AUDIT (the batch's audit, agent B) ────────────────────────────────────────────────────────────────────────────

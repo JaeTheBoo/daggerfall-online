@@ -24,6 +24,7 @@ The pages, by subject:
 - **The HUD**
   - `10-UI/Slots-Hotbar-Status.md` - slots, the hotbar, the status widget, armor at a glance
   - `10-UI/Loot-Banner.md` - the banner for a Rare-or-better find, a title or an aura
+  - `10-UI/Combat-Numbers.md` - the numbers a fight raises: a place each, and the player's own look
   - `10-UI/Event-Board.md` - the shared events a player can still reach
 - **Maps**
   - `10-UI/Held-Map-Arc.md` - the held parchment and the world sheet

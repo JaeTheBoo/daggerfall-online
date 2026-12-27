@@ -33,6 +33,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
+import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
@@ -1171,6 +1172,19 @@ export function translationCredits(infos = availableLocales()) {
         ...(pack && /^https?:\/\//.test(pack.source) ? { link: pack.source } : {}),
       });
     });
+}
+
+/** The free fonts the game ships, one row a font: its name, who made it and its license. Read as the About pane draws
+ *  it, so every sentence is the player's language's. */
+export function fontCredits() {
+  return Object.values(SHIPPED_FONTS).map(({ family, author }) =>
+    Object.freeze({
+      title: family,
+      author: author ?? t('credits.author.projectAuthors', 'The {project} Project Authors', { project: family }),
+      what: t('credits.font.what', 'A font that combat numbers can use.'),
+      terms: t('credits.font.terms', 'SIL Open Font License 1.1. The license is included with the font.'),
+    }),
+  );
 }
 
 /** Each change a found picture was given, in the player's language. @type {Readonly<Record<string, () => string>>} */
