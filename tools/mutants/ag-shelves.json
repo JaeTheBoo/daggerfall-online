@@ -235,6 +235,15 @@
     ]
   },
   {
+    "name": "SHELVES-delve-vault-door-left-up",
+    "file": "game-server/src/levels.js",
+    "old": "bayLocationOf(files.maps, mapId) ?? madeDungeonLocation(files, mapId, dayRoll);",
+    "new": "bayLocationOf(files.maps, mapId) ?? madeDungeonOf(files, mapId, dayRoll);",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
     "name": "SHELVES-delve-vault-day-dropped",
     "file": "game-server/src/delveVaultRoll.js",
     "old": "roomDungeonLocation(dungeonFiles, mapId, laid)",

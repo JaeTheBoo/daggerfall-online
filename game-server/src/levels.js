@@ -28,7 +28,7 @@ import { interiorLevel, openTownPacks } from './interiors.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
 import { noteStreetFiles } from './frontDoors.js';
-import { madeDungeonOf, pastTheBayRoom, pastTheBayMaps, spawnIndexOf, madeBlocks } from './madeDungeons.js';
+import { madeDungeonOf, madeDungeonLocation, pastTheBayRoom, pastTheBayMaps, spawnIndexOf, madeBlocks } from './madeDungeons.js';
 import { warmLairs } from './pastTheBayLairs.js';
 import { madeTownRoom, warmMadeTowns } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
@@ -113,12 +113,13 @@ export function bayLocationOf(maps, mapId) {
 
 /**
  * The dungeon map id `mapId` names, as its room is laid: a MAPS.BSA dungeon's row, else the one the port made on the
- * id (madeDungeons.js), laid from `dayRoll` where its room names a roll. Null for an id that names no dungeon.
+ * id (madeDungeons.js), laid from `dayRoll` where its room names a roll. Null for an id that names no dungeon. It lays
+ * no block, so it leaves the world-data door as it stands.
  * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
  * @param {number} mapId
  * @param {?{ day: number, roll: object }} [dayRoll] the roll its room is laid from (dungeonRoomRoll.js roomLaidRoll)
  */
-export const roomDungeonLocation = (files, mapId, dayRoll = null) => bayLocationOf(files.maps, mapId) ?? madeDungeonOf(files, mapId, dayRoll);
+export const roomDungeonLocation = (files, mapId, dayRoll = null) => bayLocationOf(files.maps, mapId) ?? madeDungeonLocation(files, mapId, dayRoll);
 
 /** A placement's lock when it is a chest or a crate the page locks (dungeonContext.js searchables), else 0. */
 export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`));
@@ -138,7 +139,8 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
   const match = DUNGEON_KEY.exec(roomKey);
   if (!match) return null;
   const instance = instanceOf(roomKey);
-  const location = roomDungeonLocation(files, Number(match[1]), dayRoll);
+  const mapId = Number(match[1]);
+  const location = bayLocationOf(files.maps, mapId) ?? madeDungeonOf(files, mapId, dayRoll);
   if (!location?.hasDungeon) return null;
   const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized), day: rolledDayOf(sized) });
   const want = instance?.base ?? roomKey;

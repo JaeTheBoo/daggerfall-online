@@ -2090,6 +2090,9 @@ For a rerolled dungeon's day room, the judge's main thread first reads that day'
 and hands it to the thread. Without it the judge answers `day`, and the page asks again. The page pays the share's gold as it is told and lays the pieces in the vault
 (`src/scenes/delve/delveVaultServed.js`). Under a home, a share with no receipt shows nothing.
 
+The judge's thread finds that dungeon's location alone (`game-server/src/levels.js` `roomDungeonLocation`). It lays no
+block and never puts the world-data door up, since the thread reads the type of a classic building with the door down.
+
 **Pieces and gold.** A piece whose print an open slot holds is proved when it arrives, whatever kind the page names,
 and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its slot's key (`spoilGold`), paid no
 more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.

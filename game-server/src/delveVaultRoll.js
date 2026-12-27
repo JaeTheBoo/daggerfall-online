@@ -11,7 +11,7 @@ import { seededRng } from '../../src/systems/wind/wind.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import { roomDungeonLocation } from './levels.js';
 import { dungeonRoomIdOf, roomLaidRoll } from './dungeonRoomRoll.js';
-import { madeBlocks, pastTheBayMaps, spawnIndexOf } from './madeDungeons.js';
+import { pastTheBayMaps, spawnIndexOf } from './madeDungeons.js';
 import { warmLairs } from './pastTheBayLairs.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 
@@ -25,8 +25,9 @@ let dungeonFiles = null;
 
 /**
  * Readies this judge's thread to lay a vault's dungeon as its room is laid: maps of its own, uncomposed as a room
- * worker's, over the judge's own blocks and file reader. The lairs, spawns and port blocks past the Bay are made now,
- * since their first build takes longer than an act may run. Call it once the continent is installed.
+ * worker's, over the judge's own blocks and file reader. The lairs and spawns past the Bay are made now, since their
+ * first build takes longer than an act may run. The world-data door is never put up here: the judge's place reader
+ * types a classic building with it down (judgeLaidPlaces.js). Call it once the continent is installed.
  * @param {{ blocks: any, bytes: (name: string) => Uint8Array }} judgeFiles the judge's files (judgePlaces.js)
  */
 export function vaultDungeonsReady({ blocks, bytes }) {
@@ -36,7 +37,6 @@ export function vaultDungeonsReady({ blocks, bytes }) {
   warmLairs(files);
   pastTheBayMaps(maps);
   spawnIndexOf(maps);
-  madeBlocks(files);
   cyrodiilMask();
   dungeonFiles = files;
 }

@@ -33,6 +33,8 @@ const HEAL = 64;
 const SPELLSWORD = 129;
 const ARCHER = 141;
 const ORC = 7;
+/** The health of a foe that must stand through every swing a scenario counts. */
+const OUTLASTS_THE_SWINGS = 4000;
 
 async function staged(t, opts = {}) {
   const stage = await openStage({ arena2: ARENA2, files, ...opts });
@@ -678,6 +680,9 @@ test('play bots: a Resurrect cast a second after the death lets the raised playe
   await stage.tick(20);
   const foe = fallen.hostile().find((key) => stage.spotBy(fallen, key, 2));
   assert.ok(foe && recallTo(stage, fallen, foe, 2) && recallTo(stage, mate, foe, 4));
+  // the raised player's first blow, from behind, can fell this foe, and the next one stands out of its reach
+  const struck = stage.serverFoe(CEMETERY, foe);
+  struck.entity.maxHealth = struck.entity.health = OUTLASTS_THE_SWINGS;
   assert.ok(await stage.until(() => !fallen.alive, 2400));
   const death = fallen.deaths[0];
   await stage.until(() => stage.clock.now - death.at >= 1000, 100);

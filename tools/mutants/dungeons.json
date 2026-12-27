@@ -6,8 +6,7 @@
     "new": "bayLocationOf(files.maps, mapId) ?? null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js",
-      "test/tooling/playtour_made.test.js",
-      "test/server/delve_vault_dayroll.test.js"
+      "test/tooling/playtour_made.test.js"
     ]
   },
   {
