@@ -39,7 +39,8 @@ import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my 
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
-import { heavyScaleKept } from '../combat/foeHeavyHarm.js';
+import { heavyShareOf, spellScaleOf } from '../combat/foeHeavyHarm.js';
+import { limitedBlow } from '../combat/foeBlowLimit.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
 import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect, potionWorldRoundsDue } from './spell/potionEffects.js';   // the potion effects DFU has no class for, and a potion's world rounds
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
@@ -726,9 +727,9 @@ export function healAttributeDamage(entity, stat, amount) {
  * @param {number} damage @param {any} caster @param {any} target
  */
 function foeSpellScaled(damage, caster, target) {
-  const scale = caster?.isPlayer ? 1 : caster?.damageScale;
-  if (!(damage > 0) || !Number.isFinite(scale) || scale === 1) return damage;
-  return Math.max(1, Math.round(damage * scale * (target?.isPlayer ? heavyScaleKept(caster) : 1)));
+  const scale = caster?.isPlayer ? 1 : spellScaleOf(caster);
+  if (!(damage > 0) || scale === undefined || scale === 1) return damage;
+  return Math.max(1, Math.round(damage * scale * (target?.isPlayer ? heavyShareOf(scale) : 1)));
 }
 /** SOFTCAP2: and a MENTORED player takes a foe's spell as it takes a foe's blow - at the mentored health pool
  *  (mentorMode.js damageTakenMult, formulas.js's own tail for blows). `target` optional: without it, as before. */
@@ -749,13 +750,21 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
   return v;
 };
 
+/**
+ * What a foe's spell takes from a player: `damage`, held to the most one hit of a dungeon's foe takes. `taken` is what
+ * the same landing already took. A spell on any other target is left alone.
+ * @param {any} caster @param {any} target @param {number} damage @param {number} [taken]
+ */
+const foeSpellLimited = (caster, target, damage, taken = 0) =>
+  target?.isPlayer && !caster?.isPlayer ? limitedBlow(caster, target, damage, taken) : damage;
+
 /** One magic round for one ACTIVE entry - the saving throw rolls
  *  FRESH here every round (F10), gated on the spell's range (S15).
  *  Fortify/buff/drain rounds carry no per-round action (their state
  *  applies via liveStat / hasActiveEffect). */
 function runEffectRound(a, target, sinks, rolls) {
   if (a.kind === 'continuousDamage') {
-    const n = casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
+    const n = foeSpellLimited(a.caster, target, casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
     // AUDIT 68 S19-round-ticks-player-provenance: the tick is DamageHealthFromSource(caster) - the player's blow only
     // when the player cast it (no caster is the player, hostMagic's `!caster` law). A round sink bills nobody else.
     // DUEL1: and the entry's duel tag rides along - a duel's damage over time (bundleDuel) stops at the duel's floor
@@ -1161,7 +1170,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       continue;
     }
     if (isDamageHealth(e)) {
-      const n = casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
+      const n = foeSpellLimited(caster?.entity, target, casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e)), out.damage);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
       out.damage += n;
       if (n > 0 && sinks.hurt) sinks.hurt(n, { element: spell.element ?? null });   // BOSS-TRAITS: the spell's element (a resistance reads it - systems/bossTraits.js)
       // DamageHealthFromSource runs HandleAttackFromSource whatever the
@@ -1342,7 +1351,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // returns before acting without one) - damage target, heal
       // caster by the same magnitude.
       if (caster?.entity) {
-        const n = magnitude(e);
+        const n = foeSpellLimited(caster.entity, target, magnitude(e), out.damage);
         out.damage += n;
         if (n > 0) {
           if (sinks.hurt) sinks.hurt(n);

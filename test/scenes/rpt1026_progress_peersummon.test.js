@@ -21,6 +21,7 @@ import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js'; 
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { applyChampion } from '../../src/systems/champions.js';
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';
@@ -65,7 +66,7 @@ const declSrc = (name) => {
 };
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : k === 'standInDungeon' ? standInDungeon : globalThis[k])),
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));

@@ -55,15 +55,16 @@ export function copyChallengeLevel(e, f, terms) {
   return (level + (scaling?.challengeLevels ?? 0)) * foeMarkStrength(entity);
 }
 
+/** The level a seat fights at, the mentored one while it mentors. A seat whose record is still being read stands at its
+ *  seat's word. @param {any} seat @returns {number} */
+export const seatLevelOf = (seat) => (seat?.events?.tally ? effectiveLevel(seat.events.tally) : (seat?.level ?? 1));
+
 /**
  * The hero's threat of a seat's level and its Renown, as its page reads its own (systems/heroThreat.js heroThreatOf):
- * the mentored level, and no Renown while mentoring. A seat whose record is still being read stands at its seat's word.
+ * the level it fights at, and no Renown while mentoring.
  * @param {any} seat @returns {import('../../src/systems/heroThreat.js').HeroThreat}
  */
-export function seatThreatOf(seat) {
-  const tally = seat?.events?.tally ?? null;
-  return heroThreat(tally ? effectiveLevel(tally) : (seat?.level ?? 1), tally?._mentor ? null : (seat?.renown ?? null));
-}
+export const seatThreatOf = (seat) => heroThreat(seatLevelOf(seat), seat?.events?.tally?._mentor ? null : (seat?.renown ?? null));
 
 /**
  * What a seat's own build scales a foe by: its standing, and the hero's threat of its level and its Renown, null

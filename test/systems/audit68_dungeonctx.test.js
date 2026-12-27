@@ -30,6 +30,7 @@ import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX } from '../../src/net/wir
 import { FOES_FULL_MS } from '../../src/net/online.js';   // AUDIT FINAL F7: the full frame the name must outlive
 import { sayEnemyDied, createCorpsePrefabs, corpseTextureOf } from '../../src/scenes/corpseMarker.js';   // LOOT7-CHECK DUNGEON-DIED: the kill door's notice, the real one
 import { eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, refusesInstantDeath } from '../../src/systems/eliteFoes.js';   // ELITE FOES: the corpse chain's own imports, the real ones (no elite here: the size and batch as they were)
+import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one - no wind-up here, no weakness: none)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here: no weakness)
@@ -87,7 +88,7 @@ const memberSrc = (name, mark = '') => {
 };
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : globalThis[k])),   // SOFTCAP2: the host's own import
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'standInDungeon' ? standInDungeon : globalThis[k])),   // SOFTCAP2: the host's own import
   set: (t, k, v) => { t[k] = v; return true; },
 });
 /** Run `body` (source text ending in a `return {...}`) with `state` as its free variables. */

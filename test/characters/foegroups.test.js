@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mixFoeGroups, foeGroupsOf, GROUP_REACH_M, GROUP_RISE_M } from '../../src/characters/foeGroups.js';
 import { foeKin } from '../../src/characters/foeKin.js';
+import { standLayoutFoes } from '../../src/characters/farFoes.js';
+import { DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { expandEliteEnemies } from '../../src/characters/dungeonEnemies.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { EnemyAI } from '../../src/characters/enemy/enemyMotor.js';
@@ -128,14 +130,18 @@ test('a group whose family spans teams keeps its truce, by the name its records 
   assert.equal(hunts(imp.kinGroup), false, 'one of its own is not');
 });
 
-test('both builds mix after an Elite\'s copies stand and before the marks are picked', () => {
+test('both builds mix after an Elite\'s copies stand, before the far foes stand and before the marks are picked', () => {
   const page = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  const steps = ['expandEliteEnemies(_layoutEnemies', 'mixFoeGroups(_stoodEnemies', 'standFarFoes(_mixedEnemies', 'markDungeonChampions(enemies'];
-  const [copies, mix, far, marks] = steps.map((text) => page.indexOf(text));
-  assert.ok(copies > 0 && copies < mix && mix < far && far < marks);
+  const steps = ['expandEliteEnemies(_layoutEnemies', 'standLayoutFoes(_stoodEnemies', 'markDungeonChampions(enemies'];
+  const [copies, stand, marks] = steps.map((text) => page.indexOf(text));
+  assert.ok(copies > 0 && copies < stand && stand < marks);
   assert.match(page, /if \(e\?\.kinGroup && entity\) entity\.campId = e\.kinGroup;/);
   const server = readFileSync(new URL('../../game-server/src/foes.js', import.meta.url), 'utf8');
-  const serverSteps = ['standElite(stood', 'mixFoeGroups(stood', 'standFarFoes(mixed', 'this.loot.mark(list, far)'];
-  const [serverCopies, serverMix, serverFar, serverMarks] = serverSteps.map((text) => server.indexOf(text));
-  assert.ok(serverCopies > 0 && serverCopies < serverMix && serverMix < serverFar && serverFar < serverMarks);
+  const serverSteps = ['standElite(stood', 'standLayoutFoes(stood', 'this.loot.mark(list, far)'];
+  const [serverCopies, serverStand, serverMarks] = serverSteps.map((text) => server.indexOf(text));
+  assert.ok(serverCopies > 0 && serverCopies < serverStand && serverStand < serverMarks);
+  // the one step both take: the mix first, so a far foe never leads a group of its own kind
+  const room = [foeAt(DaedraLord, 0), foeAt(DaedraLord, 2), foeAt(DaedraLord, 4)];
+  const terms = { strong: 0, high: 0, championPerMille: 70, elites: 0 };
+  assert.deepEqual(standLayoutFoes(room, { ...OPTIONS, terms, dungeonType: DUNGEON_TYPES.Coven }), mixFoeGroups(room, OPTIONS));
 });

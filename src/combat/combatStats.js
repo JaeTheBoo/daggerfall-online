@@ -59,10 +59,10 @@ import { bowFastDamage, bowKindOf } from './bowBloom.js';
 import { enchantChanceToHitMod } from '../systems/enchantments.js';
 import { weaponDamageMods, weaponBlowMods } from '../systems/entityMods.js';
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS
-import { weaponSkillUsed, WEAPONS } from '../characters/weapons.js';
+import { weaponSkillUsed } from '../characters/weapons.js';
 import { skillsLevel } from '../characters/enemy/enemyEntity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../systems/equip.js';
-import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
+import { swungTwoHanded } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
@@ -188,11 +188,7 @@ function swingContext(entity, held, core) {
   const prof = core.overhaul ? pcaaoProficiencyModifiers(entity, weapon) : proficiencyModifiers(entity, weapon);
   const racial = core.overhaul ? pcaaoRacialModifiers(entity, weapon, entity) : racialModifiers(entity, weapon);
   const isBow = !!weapon && skillId === SKILLS.Archery;
-  const twoHanded =
-    !!weapon &&
-    getItemHands(weapon) === ITEM_HANDS.Both &&
-    weapon.templateIndex !== WEAPONS.Short_Bow &&
-    weapon.templateIndex !== WEAPONS.Long_Bow;
+  const twoHanded = swungTwoHanded(weapon);
   return {
     entity,
     weapon,

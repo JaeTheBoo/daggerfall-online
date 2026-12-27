@@ -8,7 +8,7 @@ import { ENEMY_BASICS, isClassEnemyId } from './enemy/enemyBasics.js';
 import { MOBILE_TYPES } from './mobile/mobileTypes.js';
 import { WATER_SPECIES } from './dungeonEnemies.js';
 import { foeKin, rollableFoes } from './foeKin.js';
-import { mayChange, standsBy } from './foeGroups.js';
+import { mayChange, mixFoeGroups, standsBy } from './foeGroups.js';
 import { DUNGEON_TYPES } from '../formats/mapsFile.js';
 import { seededRolls } from '../systems/seededRolls.js';
 import { CHAMPION_PER_MILLE } from '../systems/champions.js';
@@ -44,12 +44,16 @@ export const FAR_CHANCES = Object.freeze([
   Object.freeze({ strong: 0.3, high: 0.25, championPerMille: 200, elites: 2 }),
 ]);
 
-/** Enemy Expansion's creatures by the ids it gives them, which DFU's own table does not name. */
-const EXPANSION = Object.freeze({ Medusa: 261, HellHound: 264, Minotaur: 269, GloomWraith: 273, FireDaemon: 276, Ogre: 282, DireGhoul: 287 });
+/** Enemy Expansion's strong foes by the ids it gives them, which DFU's own table does not name: its creatures, then its classes. */
+export const EXPANSION_FOES = Object.freeze({
+  ...{ Medusa: 261, HellHound: 264, Minotaur: 269, GloomWraith: 273, FireDaemon: 276, Ogre: 282, DireGhoul: 287 },
+  ...{ Druid: 384, Guard: 385, NecromancerAcolyte: 388, RogueDruid: 389, RoyalKnight: 391, NecromancerGlaivier: 393 },
+  ...{ NecromancerAssassin: 394, DarkSlayer: 395, WitchDefender: 396 },
+});
 const { OrcShaman, OrcWarlord, FrostDaedra, FireDaedra, Daedroth, DaedraSeducer, DaedraLord } = MOBILE_TYPES;
 const { Mummy, Wraith, Vampire, VampireAncient, Lich, AncientLich, Gargoyle, Dragonling } = MOBILE_TYPES;
 const { FireAtronach, IronAtronach, FleshAtronach, IceAtronach } = MOBILE_TYPES;
-const { Medusa, HellHound, Minotaur, GloomWraith, FireDaemon, Ogre, DireGhoul } = EXPANSION;
+const { Medusa, HellHound, Minotaur, GloomWraith, FireDaemon, Ogre, DireGhoul } = EXPANSION_FOES;
 
 /**
  * The strong and high-end creatures that fit each dungeon type, beside the family of the foe they take the place of.
@@ -207,3 +211,14 @@ export function standFarFoes(records, { terms, dungeonType, seed }) {
   });
   return out;
 }
+
+/**
+ * A dungeon layout's records as they stand for a player of `level`: each group of one kind mixed over its kin, then the
+ * far foes among them. The page's build and the game server's stand the same list from it.
+ * @template {FoeRecord} T @param {T[]} records
+ * @param {{ level: number, allows?: ((type: number) => boolean) | null, terms: FarTerms, dungeonType: number, seed: number | string }} dungeon
+ * `allows` says which kinds the place holds, null for any
+ * @returns {T[]}
+ */
+export const standLayoutFoes = (records, { level, allows = null, terms, dungeonType, seed }) =>
+  standFarFoes(mixFoeGroups(records, { seed, level, allows }), { terms, dungeonType, seed });

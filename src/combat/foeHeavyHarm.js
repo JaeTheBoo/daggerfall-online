@@ -11,16 +11,25 @@ export const HEAVY_ROLL_FROM = 30;
 /** The share of a foe's scale that its heavy harm takes. */
 export const HEAVY_SCALE_SHARE = 0.4;
 
+/** The share of `scale` that heavy harm keeps: 1 for a foe with no scale. @param {any} scale */
+export const heavyShareOf = (scale) =>
+  Number.isFinite(scale) && scale > 1 ? Math.max(HEAVY_SCALE_SHARE, 1 / scale) : 1;
+
 /**
- * The share of its scale a foe's heavy harm keeps, where the whole scale is laid on it after: 1 for a foe with no
- * scale. The game server holds the scale out of a roll and lays it later, and names it in `damageScaleHeldOut`.
+ * The share of its scale a foe's heavy harm keeps, where the whole scale is laid on it after. The game server holds the
+ * scale out of a roll and lays it later, and names it in `damageScaleHeldOut`.
  * @param {any} foe
  * @returns {number}
  */
-export function heavyScaleKept(foe) {
-  const scale = foe?.damageScaleHeldOut ?? foe?.damageScale;
-  return Number.isFinite(scale) && scale > 1 ? Math.max(HEAVY_SCALE_SHARE, 1 / scale) : 1;
-}
+export const heavyScaleKept = (foe) => heavyShareOf(foe?.damageScaleHeldOut ?? foe?.damageScale);
+
+/**
+ * The scale a foe's spells take: its blows' own, less what a dungeon far from a city raised on its blows alone
+ * (characters/farFoeStats.js wearFarStats). Undefined for a foe with no scale.
+ * @param {any} foe
+ * @returns {number | undefined}
+ */
+export const spellScaleOf = (foe) => (Number.isFinite(foe?.damageScale) ? foe.damageScale / (foe.farBlows ?? 1) : undefined);
 
 /**
  * A foe's blow at a player as rolled, before a critical strike and armour, with its heavy part cut so that the foe's
