@@ -261,10 +261,10 @@
     ]
   },
   {
-    "name": "GD-the-frame-says-no-level",
+    "name": "GD-the-frame-says-a-group-of-one",
     "file": "game-server/src/groupStand.js",
-    "old": "return { lv: this.room.playerLevel, ...(",
-    "new": "return { ...(",
+    "old": "return this.size > 1 ? { gz: this.size } : {};",
+    "new": "return { gz: this.size };",
     "tests": [
       "test/server/gameserver_groupstand.test.js"
     ]
@@ -438,42 +438,6 @@
     "new": "",
     "tests": [
       "test/server/gameserver_ledcarry.test.js"
-    ]
-  },
-  {
-    "name": "GD-a-weak-friend-unheld",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "Math.max(effectiveLevel(player), foe.stoodLevel ?? 0)",
-    "new": "effectiveLevel(player)",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "GD-the-server-holds-no-weak-friend",
-    "file": "game-server/src/foes.js",
-    "old": "this.farGrade, playerLevel, this.playerLevel);",
-    "new": "this.farGrade, playerLevel, 0);",
-    "tests": [
-      "test/server/gameserver_farstats.test.js"
-    ]
-  },
-  {
-    "name": "GD-the-page-hears-no-level",
-    "file": "src/scenes/gsRoomStand.js",
-    "old": "entity.stoodLevel = data.lv;",
-    "new": "entity.stoodLevel ??= data.lv;",
-    "tests": [
-      "test/scenes/gsroomstand.test.js"
-    ]
-  },
-  {
-    "name": "GD-every-foe-takes-a-level",
-    "file": "src/scenes/gsRoomStand.js",
-    "old": "if (entity?.blowsLimited) ",
-    "new": "if (entity) ",
-    "tests": [
-      "test/scenes/gsroomstand.test.js"
     ]
   },
   {

@@ -13,7 +13,7 @@ import { WEAPONS } from '../../src/characters/weapons.js';
 import { casterDamageScaled } from '../../src/systems/effects.js';
 import { foeMarkStrength } from '../../src/systems/foeStrength.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
-import { limitsBlowsAt, standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
+import { raisesFoesAt, standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { ARENA_FLOOR_LOCATION_ID } from '../../src/world/arena/arenaFloor.js';
@@ -145,20 +145,20 @@ test('a dungeon stands its foes so, but not an ally, nor one whose record names 
     standInDungeon(foe, { mobileType: Vampire, ...record }, location, farGrade, FAR_FOES_FULL_LEVEL);
     return foe;
   };
-  assert.deepEqual([stoodOf({}).fewestHits, stoodOf({}).blowsLimited], [7, true]);
+  assert.equal(stoodOf({}).fewestHits, 7);
   for (const record of [{ level: 12 }, { allied: true }, { ally: true }]) assert.deepEqual([stoodOf(record).fewestHits, stoodOf(record).maxHealth], [undefined, 1000], JSON.stringify(record));
-  assert.equal(stoodOf({}, { farGrade: 0 }).blowsLimited, true, 'near a city its hits are limited all the same');
-  assert.deepEqual(stoodOf({}, { location: { ...CRYPT, building: true } }), plainFoe(Vampire), 'and in a place that is no dungeon nothing is');
+  assert.deepEqual(stoodOf({}, { farGrade: 0 }), plainFoe(Vampire), 'near a city nothing is raised');
+  assert.deepEqual(stoodOf({}, { location: { ...CRYPT, building: true } }), plainFoe(Vampire), 'nor in a place that is no dungeon');
 });
 
-test('a dungeon limits its foes\' hits: a building, a hall of Cyrodiil, the arena\'s sand and a level made for a gate do not', () => {
-  assert.equal(limitsBlowsAt(CRYPT), true);
-  assert.equal(limitsBlowsAt({ ...CRYPT, building: true }), false);
-  assert.equal(limitsBlowsAt({ field: true, mapTableData: {} }), false);
-  assert.equal(limitsBlowsAt({ ...CRYPT, wildHall: { ring: 4, key: '1,2' } }), false);
+test('a dungeon\'s distance raises its foes: not a building\'s, a hall\'s of Cyrodiil, the arena\'s or those of a level made for a gate', () => {
+  assert.equal(raisesFoesAt(CRYPT), true);
+  assert.equal(raisesFoesAt({ ...CRYPT, building: true }), false);
+  assert.equal(raisesFoesAt({ field: true, mapTableData: {} }), false);
+  assert.equal(raisesFoesAt({ ...CRYPT, wildHall: { ring: 4, key: '1,2' } }), false);
   const madeAt = (locationId) => ({ ...CRYPT, dungeon: { recordElement: { header: { locationId } } } });
-  assert.equal(limitsBlowsAt(madeAt(1234)), true);
-  assert.equal(limitsBlowsAt({ ...madeAt(ARENA_FLOOR_LOCATION_ID), arenaFloor: 'pit' }), false);
-  assert.equal(limitsBlowsAt({ ...madeAt(EG_HALL_LOCATION_ID), egBreach: 'a', egCircle: 1 }), false);
-  assert.equal(limitsBlowsAt(null), false);
+  assert.equal(raisesFoesAt(madeAt(1234)), true);
+  assert.equal(raisesFoesAt({ ...madeAt(ARENA_FLOOR_LOCATION_ID), arenaFloor: 'pit' }), false);
+  assert.equal(raisesFoesAt({ ...madeAt(EG_HALL_LOCATION_ID), egBreach: 'a', egCircle: 1 }), false);
+  assert.equal(raisesFoesAt(null), false);
 });

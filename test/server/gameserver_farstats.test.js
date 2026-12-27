@@ -1,6 +1,6 @@
 // A strong foe far from a city on the game server (game-server/src/foes.js _build, _landBlow; seatVitals.js harm;
 // seatMagic.js land): its roster stands at the rows its page's build wears, a hit takes no more than its share of one,
-// and no hit of a dungeon's foe takes more than its limit from a seat.
+// and a foe's own hit lands whole on a seat, however much of its health that is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skip, room as walledRoom, caster } from './spellRoom.mjs';
@@ -9,7 +9,6 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { BALANCE_LINE, noteSeatDied } from '../../game-server/src/balanceLog.js';
 import { farStatsOf, MARKED_HITS } from '../../src/characters/farFoeStats.js';
 import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
-import { BLOW_LIMIT_SHARE } from '../../src/combat/foeBlowLimit.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { isChampionFoe, isEliteFoe } from '../../src/systems/eliteFoes.js';
 
@@ -38,7 +37,6 @@ async function standsAtTheRows(level) {
     assert.ok(strong.length > 0);
     for (const foe of strong) assert.equal(foe.entity.fewestHits, farStatsOf(foe.t, FAR_GRADE_MAX, playerLevel).hits * (isMarked(foe) ? MARKED_HITS : 1), `a ${foe.t}`);
     for (const foe of room.foes) {
-      assert.equal(foe.entity.blowsLimited, true);
       assert.equal(foe.entity.health, foe.entity.maxHealth);
       if (foeRankOf(foe.t) === 0) assert.equal(foe.entity.fewestHits, undefined, `a common ${foe.t}`);
     }
@@ -53,10 +51,10 @@ test('far past the Bay the same holds of a spawned dungeon', { skip }, async () 
   await standsAtTheRows(await spawnPastTheBayOf(FAR_GRADE_MAX));
 });
 
-test('under the first level and near a city no foe is tougher, and its hits are limited all the same', { skip }, async () => {
+test('under the first level and near a city no foe is tougher', { skip }, async () => {
   for (const [grade, playerLevel] of [[FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL - 1], [0, FAR_FOES_FULL_LEVEL]]) {
     const { room } = await stoodRoom(bayDungeonOf(grade), playerLevel);
-    assert.ok(room.foes.every((foe) => foe.entity.fewestHits === undefined && foe.entity.blowsLimited === true), `grade ${grade} at ${playerLevel}`);
+    assert.ok(room.foes.every((foe) => foe.entity.fewestHits === undefined), `grade ${grade} at ${playerLevel}`);
   }
 });
 
@@ -83,29 +81,21 @@ test('a foe called to a rest far from a city stands as the others do', { skip },
   assert.equal(called.entity.fewestHits, farStatsOf(strong.t, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL).hits);
 });
 
-test('no blow of a dungeon\'s foe takes more than its limit from a strong seat, and the seat\'s death says it', { skip }, async () => {
+test('a dungeon foe\'s blow and arrow land whole on a strong seat, and its death says no step took from them', { skip }, async () => {
   const { room, balance } = await stoodRoom(bayDungeonOf(0), FAR_FOES_FULL_LEVEL);
   const foe = room.foes[0];
   foe.entity.damageScale = 1;
-  const { seat, count } = countedSeat(room, FAR_FOES_FROM_LEVEL);
-  room.vitals.harm(seat, foe, 1000, 0, { k: 'melee' });
-  assert.equal(count.hp, 400 - 400 * BLOW_LIMIT_SHARE);
-  room.vitals.harm(seat, foe, 1000, 0, { k: 'arrow' });
-  assert.equal(count.hp, 400 - 2 * 400 * BLOW_LIMIT_SHARE, 'an arrow too');
+  const { seat, count } = countedSeat(room, FAR_FOES_FULL_LEVEL);
+  room.vitals.harm(seat, foe, 300, 0, { k: 'melee' });
+  assert.equal(count.hp, 100, 'three quarters of its health at once');
+  room.vitals.harm(seat, foe, 300, 0, { k: 'arrow' });
+  assert.ok(count.hp <= 0, 'and an arrow past what was left fells it');
   noteSeatDied(room, seat, { why: 'its own', count: 0, max: 400 }, 0);
   const death = balance().find((line) => line.kind === 'death');
-  assert.deepEqual(death.blows.map((blow) => [blow.steps.blowLimit, blow.steps.foeScale]), Array(2).fill([400 * BLOW_LIMIT_SHARE - 1000, undefined]));
-  const friend = countedSeat(room, FAR_FOES_FROM_LEVEL - 1);
-  room.vitals.harm(friend.seat, foe, 1000, 0, { k: 'melee' });
-  assert.equal(friend.count.hp, 400 - 400 * BLOW_LIMIT_SHARE, 'a weak friend in a dungeon stood for a strong player is held by it too');
-  const { room: weakRoom } = await stoodRoom(bayDungeonOf(0), FAR_FOES_FROM_LEVEL - 1);
-  weakRoom.foes[0].entity.damageScale = 1;
-  const weak = countedSeat(weakRoom, FAR_FOES_FROM_LEVEL - 1);
-  weakRoom.vitals.harm(weak.seat, weakRoom.foes[0], 1000, 0, { k: 'melee' });
-  assert.equal(weak.count.hp, 1, 'under the level only a full count is spared');
+  assert.deepEqual(death.blows.map((blow) => [blow.rolled, blow.landed, blow.steps ?? {}]), [[300, 300, {}], [300, 300, {}]]);
 });
 
-test('a foe\'s spell the server lands takes no more either, and its frame says what it took', { skip }, async () => {
+test('a foe\'s spell the server lands lands whole too, and its frame says what it took', { skip }, async () => {
   const { foes, used: [foe], book } = await walledRoom([[1.2, 0, 0]]);
   foes.spells.landsOnSeats();
   foes.nowMs = 1000;
@@ -113,6 +103,6 @@ test('a foe\'s spell the server lands takes no more either, and its frame says w
   foes.rolls = () => 0.99;
   const { seat, count } = countedSeat(foes, FAR_FOES_FROM_LEVEL);
   foes.spells._harm(seat, foe, book.get(SHOCK));
-  assert.equal(seat.sent.at(-1).dmg, 400 * BLOW_LIMIT_SHARE);
-  assert.equal(count.hp, 400 - 400 * BLOW_LIMIT_SHARE);
+  assert.ok(seat.sent.at(-1).dmg > 400, 'more than its whole health');
+  assert.equal(count.hp, 1, 'and a full count keeps 1');
 });
