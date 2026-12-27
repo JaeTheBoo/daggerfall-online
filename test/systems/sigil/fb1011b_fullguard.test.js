@@ -128,8 +128,8 @@ test('a spell of two harms is one hit: together they leave a player who was at f
   registerPlayerHurtListener('test', (_entity, hurt) => told.push(hurt.dmg));
   t.after(() => registerPlayerHurtListener('test', null));
   const e = player();
-  castAt(e, [harm(60), harm(60)]);
-  assert.deepEqual([e.health, v.deaths, told], [1, 0, [60, 39]]);
+  castAt(e, [harm(80), harm(80)]);   // the second harm lands at half, 40: together past the 100
+  assert.deepEqual([e.health, v.deaths, told], [1, 0, [80, 19]]);
   const thrice = player();
   castAt(thrice, [harm(500), harm(500), harm(500)]);
   assert.deepEqual([thrice.health, v.deaths, told.slice(2)], [1, 0, [99]]);

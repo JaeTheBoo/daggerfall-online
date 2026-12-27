@@ -121,6 +121,12 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   hood (`src/systems/passiveSpecials.js`) (the owner).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
+- **A spell's weaker damage effects land at half.** In a spell with more than one Damage Health or Continuous Damage
+  Health effect, the strongest lands in full. Each other one lands, costs gold and magicka, and is absorbed at
+  `EXTRA_DAMAGE_EFFECT_SHARE` (0.5) (`src/systems/spell/damageEffectShares.js`), at every target. The strongest has
+  the most middle magnitude, times its rounds for a continuous effect; a tie goes to the earlier slot. A second
+  continuous effect only renews the first, so it is always an extra. The spellbook and the spellmaker mark an extra
+  effect (half) (the owner: casters stood near three times melee at high levels; the aim is 1.5).
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
   weapon's blow does, in both cores (the owner).
 - Every short blade handles as a dagger in the swing law (`SWING_SHORT_BLADE`) (the owner).
@@ -138,7 +144,8 @@ hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `Calcul
 target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the armour points' cut, the limit on
 life steal (DFU's Vampiric Effect heals the whole of a blow), the share resistance past the saving throw takes off a
 spell, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood,
-the bows' damage and the shaft's speed. DFU's foes never scale past their row.
+the bows' damage, the shaft's speed and a spell's weaker damage effects at half (DFU lands and prices each in full).
+DFU's foes never scale past their row.
 
 ## Code and tests
 
@@ -151,12 +158,15 @@ the bows' damage and the shaft's speed. DFU's foes never scale past their row.
 - `src/systems/lifeSteal.js` - life steal and its limit a strike
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
+- `src/systems/spell/damageEffectShares.js`, `src/systems/spell/effectRolls.js` - a spell's weaker damage effects
 - `src/systems/loot/lineWorth.js` - what a line's points pay: thorns, wellspring, slayer, resistance past the save
 - `src/combat/hitBeforeArmour.js` - how much larger a hit was before armour, which the thorns read
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
+- `test/systems/spell/damageEffectShares.test.js` - the weaker damage effects: the rule, the damage, the rounds, the
+  price and the marks
 - `test/combat/heroAccuracy.test.js` - the hero's accuracy: its table, its writer, the cut and both cores
 - `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
   words, in both cores, on the HUD and on the server's frame
