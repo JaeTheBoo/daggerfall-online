@@ -19,6 +19,10 @@ import { renownBonus } from '../../src/net/renown.js';
 import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
+/** GS_PASS_KEY, which only the relay and the game server hold: the home answers only a read sealed under it. */
+const PASS_KEY = 'ab'.repeat(32);
+/** A seat's nonce, as the game server mints one for each seat (game-server/src/seats.js). */
+const SEAT = '0123456789abcdef';
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 
 const record = async () => recordStats(await characterSave(ARENA2, { name: 'Ann', kind: 'fighter', level: 10 }), { arena2: ARENA2 });
@@ -74,19 +78,24 @@ test('sky: the seat source puts the sky the home or the service hands it on the 
   const firm = skyWith([['speed', 1], ['speed', 1]]);
   let home = { held: true, seq: 1, rev: 'r1', save, firm };
   let service = { seq: 2, save, firm };
+  const asked = [];
   const fetch = async (url, init) => {
     const body = JSON.parse(init.body);
-    const answer = String(url).includes('/v1/gs/seat') ? service : body.rev === home.rev ? { ...home, save: undefined } : home;
+    const door = String(url).includes('/v1/gs/seat') ? 'service' : 'home';
+    asked.push(door);
+    const answer = door === 'service' ? service : body.rev === home.rev ? { ...home, save: undefined } : home;
     return { ok: true, status: 200, json: async () => answer };
   };
   const ci = `r${'b'.repeat(20)}`;
-  const fromHome = createSeatSource({ url: 'http://svc', homeUrl: 'http://home', arena2: ARENA2, fetch });
-  const first = await fromHome('tok', ci);
+  const fromHome = createSeatSource({ url: 'http://svc', homeUrl: 'http://home', arena2: ARENA2, fetch, passKey: PASS_KEY });
+  const readHome = () => fromHome('tok', ci, null, SEAT, 'acct-a');
+  const first = await readHome();
   assert.equal(first.record.sheet.skyFirm, firm, 'the home\'s sky');
   home = { ...home, firm: undefined };
-  const again = await fromHome('tok', ci);
+  const again = await readHome();
   assert.equal(again.record, first.record, 'the same save, kept');
   assert.equal(again.record.sheet.servedSky, null, 'its sky gone with the home\'s word');
+  assert.deepEqual(asked, ['home', 'home'], 'both skies are the home\'s: the service, which still has one, is not asked');
   const fromService = createSeatSource({ url: 'http://svc', arena2: ARENA2, fetch });
   assert.equal((await fromService('tok', ci)).record.sheet.skyFirm, firm, 'the service\'s sky');
   service = { seq: 2, firm: undefined };
