@@ -2437,16 +2437,16 @@
   },
   {
     "name": "GSUSES-used-pieces-unread",
-    "file": "game-server/src/spells.js",
-    "old": "  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : []), ...usedSpells(sheet, std)]) {",
-    "new": "  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : [])]) {",
+    "file": "game-server/src/recordCasts.js",
+    "old": "  return [...(Array.isArray(sheet?.spells) ? sheet.spells : []), ...usedSpells(sheet, std)];",
+    "new": "  return [...(Array.isArray(sheet?.spells) ? sheet.spells : [])];",
     "tests": [
       "test/server/gameserver_savedward.test.js"
     ]
   },
   {
     "name": "GSUSES-used-any-enchantment",
-    "file": "game-server/src/spells.js",
+    "file": "game-server/src/recordCasts.js",
     "old": "      const spell = e?.type === ENCHANTMENT_TYPES.CastWhenUsed ? std?.get(e.param) : null;",
     "new": "      const spell = e ? std?.get(e.param) : null;",
     "tests": [

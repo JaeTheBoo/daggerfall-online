@@ -221,6 +221,8 @@ export class RoomFoes {
     this.ledStruck = new WeakMap();
     /** The blows the clock found, by seat: how many, and how many of each cause (ledClockWhy.js). */
     this.ledUnasked = new WeakMap();
+    // what a seat's own casts, gifts and bottles lay on it is the server's to keep, whoever lands a foe's spell
+    this.spells.keepsSeats();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
     if (foeSpells === 'server') this.spells.landsOnSeats();
     /** The wall clock the realm's game minute is read on (seatSenses.js). */

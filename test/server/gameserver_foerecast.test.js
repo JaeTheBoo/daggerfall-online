@@ -91,10 +91,10 @@ test('the chooser is handed the seat’s live target where the server lands a fo
   live.activeEffects.push({ kind: 'continuousDamageFatigue', roundsRemaining: 3 });
   assert.equal(effectsAlreadyOnTarget(sleep, seen[0]), true, 'what the server holds is what the veto reads');
   assert.equal(effectsAlreadyOnTarget(sleep, served.ana.seat.sheet), false, 'the record’s saved list knows nothing of it');
-  // a room whose pages land a foe's spell: the server holds nothing, and the chooser reads the sheet as it did
+  // a room whose pages land a foe's spell: the server hears nothing of what one left, and the chooser reads the sheet
   const paged = await hunted(t, SLEEP, { foeSpells: 'page' });
   seen.length = 0;
   watch(paged);
   for (let k = 0; k < 4 && !seen.length; k++) paged.R.step();
-  assert.deepEqual([paged.magic, seen[0] === paged.ana.seat.sheet], [null, true]);
+  assert.deepEqual([paged.foes.spells.landsFoes, seen[0] === paged.ana.seat.sheet], [false, true]);
 });
