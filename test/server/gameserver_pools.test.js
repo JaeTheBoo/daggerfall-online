@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { RoomVitals, VIT_PVE, VIT_CUT_MIN } from '../../game-server/src/seatVitals.js';
+import { guardBookOf, GUARD } from '../../game-server/src/seatGuards.js';
 import { poolBookOf, roundGift, crossHeal, shareOf, poolMaxOf, ROUND_S } from '../../game-server/src/poolCount.js';
 import { NEEDS_TOP } from '../../game-server/src/seatBuffs.js';
 import { willpowerRegenPct } from '../../src/systems/attributeVitals.js';
@@ -150,6 +151,25 @@ function table(p, sheet, mode = 'all') {
   return { room, seat, host, lines, down, report, cuts };
 }
 
+/** `sheet` as its record reads in beast form. */
+const beast = (/** @type {any} */ sheet) => Object.assign(Object.create(sheet), { isInBeastForm: true });
+
+test('in beast form the server allows what a path\'s signature gives, and nothing of its passive', { skip }, async () => {
+  const { LongBlade, ShortBlade, Axe, BluntWeapon, HandToHand } = SKILLS;
+  const bookOf = async (/** @type {string} */ martial, /** @type {number} */ skill) => {
+    const { sheet } = await hero({ martial, master: [skill, HandToHand], majors: [skill, HandToHand, ...MAJORS.filter((id) => id !== skill && id !== HandToHand)].slice(0, MAJORS.length) });
+    return { person: guardBookOf(sheet), wolf: guardBookOf(beast(sheet)) };
+  };
+  const skirmisher = await bookOf('bladedancer', LongBlade);
+  assert.deepEqual([skirmisher.person.evaders.has(GUARD.martial), skirmisher.wolf.evaders.has(GUARD.martial)], [true, false], 'Dancer\'s Step sleeps');
+  const shadow = await bookOf('shadowdancer', ShortBlade);
+  assert.equal(shadow.wolf.evaders.get(GUARD.martial), 1 / MARTIAL_NUMBERS.phantomStrike.oneIn, 'Phantom Strike\'s window');
+  const berserker = await bookOf('berserker', Axe);
+  assert.deepEqual([berserker.wolf.leech, berserker.person.leech], [MARTIAL_NUMBERS.savageWhirl.leech, MARTIAL_NUMBERS.savageWhirl.leech], 'Savage Whirl\'s leech');
+  const brawler = await bookOf('brawler', BluntWeapon);
+  assert.equal(brawler.wolf.martial, MARTIAL_NUMBERS.knockout.lighter, 'Knockout\'s lighter blows');
+});
+
 test('pools: the book reads each gift from what the server holds of the record: its sky, its worn pieces and its paths', { skip }, async () => {
   const { BluntWeapon, HandToHand, Mysticism, Thaumaturgy, Axe, Archery, Restoration } = SKILLS;
   const { sheet } = await hero({ martial: 'brawler', arcane: 'soulbinder', master: [BluntWeapon, HandToHand, Mysticism, Thaumaturgy], gear: ['ring-of-artaeum', 'worms-tooth'] });
@@ -177,6 +197,8 @@ test('pools: the book reads each gift from what the server holds of the record: 
   const b3 = poolBookOf(wind.sheet);
   assert.deepEqual([b3.press.path, b3.press.foes, b3.press.f], ['windrunner', M.windstrike.foes, M.windstrike.fatigue], 'Windstrike’s fatigue a foe, to its count');
   assert.equal(b3.loss, (1 / DISH_STAMINA_DIVISOR) * (1 - 25 / 100), 'the Long Road tires a quarter slower');
+  assert.deepEqual(poolBookOf(beast(wind.sheet)).press, b3.press, 'a beast\'s Windstrike pays the same');
+  assert.deepEqual([poolBookOf(beast(sheet)).round.f.pct, poolBookOf(beast(sheet)).round.h.pct], [0, 0], 'and its Grit sleeps');
   const career = { ...wind.sheet.career, abilityFlagsAndSpellPointsBitfield: (wind.sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0) | SPECIAL_ABILITY.Athleticism };
   assert.ok(Math.abs(poolBookOf({ ...wind.sheet, career }).loss - (0.8 / DISH_STAMINA_DIVISOR) * 0.75) < 1e-12, 'and Athleticism a fifth slower again');
 });

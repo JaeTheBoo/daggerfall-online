@@ -282,7 +282,7 @@ function chosenLine(asleep, share = 1) {
     case 'off': return t('growth.spec.why.chosenOff', 'Your specialization. Its powers are off while Master Skills is off.');
     case 'mentor': return pathMentoringText(share);
     case 'duel': return t('growth.spec.why.chosenDuel', 'Your specialization. Its powers are off during a duel.');
-    case 'beast': return t('growth.spec.why.chosenBeast', 'Your specialization. Its powers are off in beast form.');
+    case 'beast': return t('growth.spec.why.chosenBeast', 'Your specialization. Its passive is off in beast form.');
     default: return t('growth.spec.why.chosen', 'Your specialization.');
   }
 }

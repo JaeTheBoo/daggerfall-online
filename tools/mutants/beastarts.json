@@ -1,0 +1,110 @@
+[
+  {
+    "name": "BEAST-ARTS-the-gauntlets-unread",
+    "file": "src/combat/techniques.js",
+    "old": "  return heldWeapon(pw) ?? entity",
+    "new": "  return pw?.restingWeapon ?? pw?.weapon ?? entity",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-riders-asleep",
+    "file": "src/systems/martialPowers.js",
+    "old": "  const id = signatureMartialId(m);\n  if (!form",
+    "new": "  const id = awakeMartialId(m);\n  if (!form",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-windows-unopened",
+    "file": "src/systems/martialPowers.js",
+    "old": "  const path = signatureMartialId(entity);",
+    "new": "  const path = awakeMartialId(entity);",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-quickening-asleep",
+    "file": "src/systems/martialPowers.js",
+    "old": "  const signature = signatureMartialId(e);",
+    "new": "  const signature = awakeMartialId(e);",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-leech-asleep",
+    "file": "src/systems/martialPowers.js",
+    "old": "  if (signatureMartialId(attacker) === 'berserker'",
+    "new": "  if (awakeMartialId(attacker) === 'berserker'",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-guard-asleep",
+    "file": "src/systems/martialPowers.js",
+    "old": "  const signature = signatureMartialId(entity);\n  const blow",
+    "new": "  const signature = awakeMartialId(entity);\n  const blow",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-evasion-asleep",
+    "file": "src/systems/martialPowers.js",
+    "old": "  const signature = signatureMartialId(entity);\n  if (!signature || !pending",
+    "new": "  const signature = awakeMartialId(entity);\n  if (!signature || !pending",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-step-awake",
+    "file": "src/systems/martialPowers.js",
+    "old": "    awakeMartialId(entity) === 'bladedancer'",
+    "new": "    signature === 'bladedancer'",
+    "tests": [
+      "test/systems/martial_paths.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-server-refuses-the-signature",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const signature = signatureMartialId(sheet);",
+    "new": "  const signature = awakeMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-server-allows-the-passive",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const martial = awakeMartialId(sheet);",
+    "new": "  const martial = signatureMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-press-unpaid",
+    "file": "game-server/src/poolCount.js",
+    "old": "  const signature = signatureMartialId(sheet);",
+    "new": "  const signature = awakeMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BEAST-ARTS-the-grit-awake",
+    "file": "game-server/src/poolCount.js",
+    "old": "  const martial = awakeMartialId(sheet);",
+    "new": "  const martial = signatureMartialId(sheet);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  }
+]

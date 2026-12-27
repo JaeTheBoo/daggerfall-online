@@ -52,8 +52,8 @@
   {
     "name": "AUDIT-MARTIAL-L1L2-off-hand-stacks",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
-    "new": "  if (id === 'blademaster' && !info?.giftsOnly) {",
+    "old": "  if (awakeMartialId(attacker) === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
+    "new": "  if (awakeMartialId(attacker) === 'blademaster' && !info?.giftsOnly) {",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -544,8 +544,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-leech-always",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (id === 'berserker' && now < _s.leechUntil)",
-    "new": "  if (id === 'berserker')",
+    "old": "  if (signatureMartialId(attacker) === 'berserker' && now < _s.leechUntil)",
+    "new": "  if (signatureMartialId(attacker) === 'berserker')",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -814,8 +814,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-resting-weapon-unread",
     "file": "src/combat/techniques.js",
-    "old": "  const held = pw?.restingWeapon ?? pw?.weapon ?? null;",
-    "new": "  const held = pw?.weapon ?? null;",
+    "old": "  const weapon = pw?.restingWeapon ?? pw?.weapon ?? null;",
+    "new": "  const weapon = pw?.weapon ?? null;",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
