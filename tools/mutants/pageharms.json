@@ -2,22 +2,22 @@
   {
     "name": "PAGEHARM-served-blow-counted-twice",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
-    "new": "    if (e !== entity || !served() || servedHurtLanding()) return;",
+    "old": "    if (landingServed) {",
+    "new": "    if (false) {",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
   {
     "name": "PAGEHARM-served-spell-counted-twice",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
-    "new": "    if (e !== entity || !served() || landingServed) return;",
+    "old": "    if (e !== entity || !served() || servedHurtLanding()) return;",
+    "new": "    if (e !== entity || !served()) return;",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
   {
     "name": "PAGEHARM-unserved-page-says-harm",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
-    "new": "    if (landingServed || servedHurtLanding()) return;",
+    "old": "    if (e !== entity || !served() || servedHurtLanding()) return;",
+    "new": "    if (servedHurtLanding()) return;",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
   {
@@ -28,10 +28,10 @@
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
   {
-    "name": "PAGEHARM-blow-read-after-the-sets-cleared-it",
-    "file": "src/scenes/gsVitalsHost.js",
-    "old": "    const attacker = blowAtDoor?.attacker;",
-    "new": "    const attacker = pendingPlayerBlow()?.attacker;",
+    "name": "PAGEHARM-a-blow-told-after-the-sets-cleared-it",
+    "file": "src/characters/playerEntity.js",
+    "old": "  tellHarm(entity, dmg, before, cause);\n  if (portSays) tellHurt(entity, dmg, before, entity.health);\n",
+    "new": "  if (portSays) tellHurt(entity, dmg, before, entity.health);\n  tellHarm(entity, dmg, before, cause);\n",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
   {
@@ -79,7 +79,7 @@
   {
     "name": "PAGEHARM-spell-unnamed",
     "file": "src/scenes/hostMagic.js",
-    "old": "    const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : land();",
+    "old": "    const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : withHarmCause(spellHarmCause(caster, playerEntity, extraCtx), land);",
     "new": "    const r = land();",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },
@@ -93,7 +93,7 @@
   {
     "name": "PAGEHARM-fall-counted-as-foe-damage",
     "file": "game-server/src/balanceLog.js",
-    "old": "      visit.otherTaken += harm.n;",
+    "old": "      addBlow(tallyIn(visit.otherTaken, blow.source), blow);",
     "new": "",
     "tests": ["test/server/gameserver_pageharms.test.js"]
   },

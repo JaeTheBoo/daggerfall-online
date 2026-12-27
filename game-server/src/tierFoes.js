@@ -4,7 +4,7 @@
 // stands (scenes/cyrodiilTiersHost.js); in a Cyrodiil hall's room it is the hall's tier. So its copy of the foe is as
 // strong as the page's and its body's list is rolled at the tier's share. A Greater Giant is one of Cyrodiil's eight:
 // one copy of each stands on a thread at a time, and one felled is down until its wait is nearly over.
-import { isCellRoom, mapPixelOfWire } from '../../src/net/wire.js';
+import { cellOfRoom, isCellRoom, mapPixelOfWire, WORLD_CELL } from '../../src/net/wire.js';
 import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildRingAt } from '../../src/systems/wild/wildMask.js';
@@ -22,19 +22,26 @@ export const GIANT_DOWN_SLACK_MS = 60_000;
 /** @typedef {{ ring: number, ground: 'sea' | 'cyrodiil' }} Tier */
 
 /**
- * The tiered ground under a body in a cell's frame, in the world's metres: the open sea's ring where it sails the
- * sea, else Cyrodiil's tier. Null off both. With no continent installed, Cyrodiil's mask would be the authored
- * shape, which is not the page's, so only the sea is read.
- * @param {ArrayLike<number> | null} body @returns {Tier | null}
+ * The tiered ground of a map pixel: the open sea's ring where it is the sea's, else Cyrodiil's tier. Null off both. With
+ * no continent installed, Cyrodiil's mask would be the authored shape, which is not the page's, so only the sea is read.
+ * @param {number} px @param {number} py @returns {Tier | null}
  */
-export function tierAtBody(body) {
-  if (!body) return null;
-  const [px, py] = mapPixelOfWire(body[0] * STEP_UNITS_PER_M, body[2] * STEP_UNITS_PER_M);
+function tierAtPixel(px, py) {
   const sea = etherWildRingAt(px, py);
   if (sea > 0) return { ring: sea, ground: 'sea' };
   const mask = tamrielInstalled() ? cyrodiilMask() : null;
   const ring = mask ? wildRingAt(px, py, mask) : 0;
   return ring > 0 ? { ring, ground: 'cyrodiil' } : null;
+}
+
+/**
+ * The tiered ground under a body in a cell's frame, in the world's metres, or null (tierAtPixel).
+ * @param {ArrayLike<number> | null} body @returns {Tier | null}
+ */
+export function tierAtBody(body) {
+  if (!body) return null;
+  const [px, py] = mapPixelOfWire(body[0] * STEP_UNITS_PER_M, body[2] * STEP_UNITS_PER_M);
+  return tierAtPixel(px, py);
 }
 
 /**
@@ -45,6 +52,18 @@ export function tierAtBody(body) {
 export function hallTier(level) {
   const ring = level?.location?.wildHall?.ring;
   return Number.isInteger(ring) && ring > 0 ? { ring, ground: 'cyrodiil' } : null;
+}
+
+/**
+ * The tiered ground of a whole room: its hall's tier, or for a cell of the open world the tier under its middle. Null
+ * for any other room and off both grounds.
+ * @param {string} key the room's key @param {any} level the room's level @returns {Tier | null}
+ */
+export function roomTier(key, level) {
+  const cell = cellOfRoom(key);
+  if (!cell) return hallTier(level);
+  const [px, py] = cell.map((at) => at * WORLD_CELL + Math.floor(WORLD_CELL / 2));
+  return tierAtPixel(px, py);
 }
 
 /**

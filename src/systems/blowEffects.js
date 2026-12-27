@@ -14,6 +14,7 @@
 // (drainBlowEffects) and ticks the bleed (tickBleed). On the foes' own clock (ai/tacticsClock.js).
 import { tacticsNow } from '../ai/tacticsClock.js';
 import { markPlayerHarm, HARM_MARK_STRUCK_MS } from './harmMark.js';
+import { withHarmCause } from './harmCause.js';
 
 export const BLOW_EFFECT = Object.freeze({
   PUSH: Object.freeze({ lunge: 3, charge: 5 }), // m/s (the decay and the edge: player/motor.js BLOW_PUSH_*)
@@ -122,7 +123,7 @@ export function tickBleed(entity, hurt, now = tacticsNow()) {
     const n = Math.round(rem / b.left);
     if (n > 0) {
       if (b.foe) markPlayerHarm(b.foe, { ms: HARM_MARK_STRUCK_MS }); // REVENANT-HARM: its blow's, still
-      hurt(n);
+      withHarmCause('bleeding', () => hurt(n), b.foe);
       dealt += n;
     }
     b.left--;

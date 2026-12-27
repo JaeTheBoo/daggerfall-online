@@ -177,6 +177,7 @@ import { calculateCastCost } from '../systems/spellcost.js';   // M2
 import { offerCastCost, shopSkills, shopMinutes } from '../systems/spell/spellPrices.js';   // the spell shop's price, the one the realm's spellBuy act charges
 import { SOUND, swingSoundFor } from '../systems/soundClips.js';   // AUDIT 23: the bow loose + no-enemy swing sounds
 import { fetchBytes, applyMotorEffectFlags, applyFallLanding } from './shared.js';
+import { landHarmAs } from '../systems/harmCause.js';
 import { setDeathPresenter, setAvoidDeathHook, hurtPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
 import { DeathScreen } from '../ui/deathScreen.js';   // AUDIT 21 hosts F6: dying in a building
 import { partyCompassPoints } from '../ui/partyMapMarks.js';   // COMPASS-PARTY
@@ -1511,7 +1512,7 @@ export function createWorldModes(host) {
   const drainInteriorFatigue = (n) => {
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) onExhaustedInterior();
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) landHarmAs('exhaustion', onExhaustedInterior);
   };
   const presentInteriorDeath = () => {
     host.csaOnPlayerDeath?.();   // CSA-J (the audit): PlayerEntity.OnDeath -> ComeSailAway.OnPlayerDeath, indoors too

@@ -836,6 +836,7 @@ import { isOnFoot } from '../systems/transport.js';   // TransportManager.IsOnFo
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: the world collider's late solids, withheld from the walking body until it is clear
 import { floorLanding, doorWorldPosition, dungeonEntranceLanding, repositionFeetY, openGroundNear, heldInSolid, safeGroundAt, safeGroundNear } from '../player/enterExit.js';   // FixStanding for the exterior arrivals (2026-08-27); SD2b: where a Hollow's mouth stands, to find it at
 import { jumpSpeedMultiplier, isEnhancedJumping, tallySkill, SKILLS } from '../systems/skills.js';   // TO1: the avoid-encounter roll reads skillValue live (imported above) Stealth   // AUDIT 64 F2: CheckAirControl's IsEnhancedJumping disjunct
+import { landHarmAs } from '../systems/harmCause.js';
 import { playerEntity, surfacePlayer, hurtPlayer, forcePlayerDeath, presentHeardDeath, playerBlowCameToNothing, setDeathPresenter, presentPlayerDeath, setDeathListener, setAvoidDeathHook, setStaffPowers, staffPowers, staffHealed, registerPlayerDamageMod, registerLevitateWard, registerFreeFlight } from '../characters/playerEntity.js';   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { bodySayer } from '../net/bossBody.js';   // INT15: my body, said to a boss fight's room
 import { SOUND } from '../systems/soundClips.js';
@@ -6066,7 +6067,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
     surfacePlayer();
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) onExhaustedExterior();
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) landHarmAs('exhaustion', onExhaustedExterior);
   };
   // SURV7 - THE SURVIVAL ENV: where the player stands, for the minute
   // law (survival/env.js survivalFeed builds the body's half from the
@@ -22180,7 +22181,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     maxHealth: () => playerEntity.maxHealth ?? 0,
     hurt: (n) => {
       if (!(playerEntity.health > 0) || !(n > 0)) return;
-      hurtPlayer(playerEntity, n);
+      hurtPlayer(playerEntity, n, { cause: 'seaSerpent' });
       betterAmbience.weaponKick(0.5);
       playPlayerVoice(audio, playerPainVoice(playerEntity, n));
       surfacePlayer();
@@ -30432,7 +30433,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           if (!_overlayHeld) _dwBreathTimer += dt;
           while (_dwBreathTimer >= CLASSIC_UPDATE_INTERVAL) {
             _dwBreathTimer -= CLASSIC_UPDATE_INTERVAL;
-            if (breathStep(playerEntity, dwPlayer.submerged, _dwBreathState) === 'drowned') hurtPlayer(playerEntity, playerEntity.health, { bypassShield: true });   // SetHealth(0): drowned
+            if (breathStep(playerEntity, dwPlayer.submerged, _dwBreathState) === 'drowned') landHarmAs('drowning', hurtPlayer, playerEntity, playerEntity.health, { bypassShield: true });   // SetHealth(0): drowned
           }
           // UnderwaterPresentationEffects: the listener's low-pass while the presentation is under the sea
           // (UpdateAudioFilter - the swimmer's own IsPresentationUnderwater), and the swim's splash every 2.5 m a

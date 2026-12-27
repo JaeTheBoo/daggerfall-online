@@ -28,7 +28,8 @@ it shows itself at `watch.beta.daggerfalljs.dev` (A box the watch reads, below).
 - **Alloy** reads the box's systemd journal and sends each line to both boxes' Loki.
 - **Loki** keeps the logs of both boxes for 30 days.
 - **Grafana** shows the Boxes dashboard (`infra/ops/dashboards/boxes.json`) as its home page, the Database dashboard
-  (`database.json`) beside it, and both boxes' logs. Each dashboard links to the other at its top.
+  (`database.json`) and the Combat dashboard (`combat.json`) beside it, and both boxes' logs. Each dashboard links to
+  the others at its top.
 - **Caddy** serves Grafana at the box's public name, with a certificate from Let's Encrypt.
 
 Prometheus, the blackbox exporter, Alertmanager's page, Loki, Alloy and Grafana answer on 127.0.0.1 alone. The
@@ -73,6 +74,25 @@ never changes. A box with no backup shows the sizes only. Reading the copy takes
 
 **Disk use.** The box counts no disk reads or writes for each service. `dfo-ops-units` adds up each process's own
 count, so a process that ends takes its share away, and Prometheus reads that as a new count.
+
+## The Combat dashboard
+
+What hurts players most, from the `harm` and `death` lines of the game server's balance log
+(`05-Combat/Balance-Log.md`). Its menus pick the game server, live's or the beta's, the place and the player's level.
+
+- **All that hurt players.** The health taken in whole health bars, the deaths, and the part whose cause is not named.
+  Then each enemy and each other cause, with its share of all harm, its deaths, its average and biggest hit, its hits
+  and the visits it hurt.
+- **How it hurts.** The same by attack and by rank: plain, elite, champion, boss, or no enemy.
+- **Over time.** The average hit and the deaths by place, a point each 6 hours.
+
+A hit is a share of the full health of the player it struck, so players of every level weigh alike. A death counts for
+what took the most health in its last 10 seconds.
+
+**What a load costs.** The page shows 7 days and does not load itself again, since each load searches the game server's
+whole log for the time picked. Open it on the CI box, whose Loki holds the same lines, so the search takes no time
+from the game. The other panels read what the two tables that search have found. Loki answers with at most 500 rows,
+so no query groups by enemy, attack and rank together.
 
 ## Alerts
 

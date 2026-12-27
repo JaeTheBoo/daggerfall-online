@@ -62,8 +62,8 @@
   {
     "name": "AUDIT-CC-E5-the-tick-says-online",
     "file": "src/systems/worldTick.js",
-    "old": "rolls, skyFollows: !_sharedClock });",
-    "new": "rolls, skyFollows: _sharedClock });",
+    "old": "rolls, skyFollows: !_sharedClock }));",
+    "new": "rolls, skyFollows: _sharedClock }));",
     "tests": [
       "test/systems/auditcc.test.js"
     ],

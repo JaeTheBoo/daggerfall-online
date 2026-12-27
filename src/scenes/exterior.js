@@ -60,6 +60,7 @@ import { knockedDown } from '../systems/blowEffects.js';   // TELL6e: knocked do
 import { weaponTypeForItem, WEAPON_TYPES } from '../combat/fpsWeapon.js';
 import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
+import { landHarmAs } from '../systems/harmCause.js';
 import { playerEntity, surfacePlayer, hurtPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
 import { heldPlayerBlow, remarkPlayerBlow } from '../systems/sigil/sigilSetPowers.js';   // AUDIT SETS L3: a guard's blow the arrest flow holds back
 import { SOUND } from '../systems/soundClips.js';
@@ -1372,7 +1373,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
     surfacePlayer();
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) onExhaustedExterior();
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) landHarmAs('exhaustion', onExhaustedExterior);
   };
   // SURV7 - THE SURVIVAL ENV (world.js's twin for the fixed city): where
   // the player stands, for the minute law; the interior ticker and the

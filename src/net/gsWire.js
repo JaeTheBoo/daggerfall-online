@@ -12,6 +12,7 @@ import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
+import { HARM_CAUSE_CODE_MAX } from '../systems/harmCause.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -1159,11 +1160,12 @@ function pageHarm(/** @type {any} */ harm) {
   if (harm.sp != null && !(count(harm.sp) && harm.sp < GS_SPELL_INDEX_MAX)) return false;
   if (harm.el != null && !(count(harm.el) && harm.el < PAGE_HARM_ELEMENTS)) return false;
   if (harm.i != null && !(count(harm.i) && harm.i < VIT_WORD_MAX)) return false;
+  if (harm.c != null && !(count(harm.c) && harm.c >= 1 && harm.c <= HARM_CAUSE_CODE_MAX)) return false;
   return harm.xs == null || (harm.xs === 1 && harm.i != null);
 }
 
 /** The fields a page harm may carry, copied in this order. */
-const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs']);
+const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs', 'c']);
 
 /** The page's harms a report names, each field copied: a malformed one is left out, never the report. */
 function pageHarms(/** @type {unknown} */ said) {
