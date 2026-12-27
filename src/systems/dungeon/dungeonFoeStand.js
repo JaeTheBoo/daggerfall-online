@@ -25,10 +25,11 @@ export const limitsBlowsAt = (location) =>
  * of the player's, keep their own strength.
  * @param {any} entity @param {any} record its layout's record, or the one its page asked for it by
  * @param {any} location @param {number} farGrade how far from a city it stands @param {number} level its player's
+ * @param {number} [roomLevel] the level the dungeon's own foes stand at, where a page asked for this one by its own
  */
-export function standInDungeon(entity, record, location, farGrade, level) {
+export function standInDungeon(entity, record, location, farGrade, level, roomLevel = level) {
   if (!entity || !limitsBlowsAt(location)) return;
-  limitBlowsOf(entity);
+  limitBlowsOf(entity, roomLevel);
   if (record.level != null || record.allied || record.ally) return;
   wearFarStats(entity, record.mobileType, farGrade, level);
 }

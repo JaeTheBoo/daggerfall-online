@@ -170,7 +170,7 @@
   {
     "name": "FT-limit-at-any-level",
     "file": "src/combat/foeBlowLimit.js",
-    "old": "  if (effectiveLevel(player) < BLOW_LIMIT_FROM_LEVEL) return damage;\n",
+    "old": "  if (Math.max(effectiveLevel(player), foe.stoodLevel ?? 0) < BLOW_LIMIT_FROM_LEVEL) return damage;\n",
     "new": "",
     "tests": [
       "test/combat/foeblowlimit.test.js",
@@ -181,8 +181,8 @@
   {
     "name": "FT-limit-by-the-mentors-own-level",
     "file": "src/combat/foeBlowLimit.js",
-    "old": "effectiveLevel(player) < BLOW",
-    "new": "player.level < BLOW",
+    "old": "Math.max(effectiveLevel(player), foe",
+    "new": "Math.max(player.level, foe",
     "tests": [
       "test/combat/foeblowlimit.test.js"
     ]
@@ -245,7 +245,7 @@
   {
     "name": "FT-no-foe-limited",
     "file": "src/systems/dungeon/dungeonFoeStand.js",
-    "old": "  limitBlowsOf(entity);\n",
+    "old": "  limitBlowsOf(entity, roomLevel);\n",
     "new": "",
     "tests": [
       "test/characters/farfoestats.test.js",
@@ -328,7 +328,7 @@
   {
     "name": "FT-server-stands-them-as-anywhere",
     "file": "game-server/src/foes.js",
-    "old": "    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);\n",
+    "old": "    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_farstats.test.js"

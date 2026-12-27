@@ -28,7 +28,11 @@ import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
-import { noteFighter, foeFighters, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { noteFighter, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { fightersWeighed } from '../../src/systems/party/groupStand.js';
+import { foeRosterSeed } from '../../src/systems/dungeon/foeRoster.js';
+import { dungeonDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { instanceOf } from '../../src/net/instanceRoom.js';
 import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX, refusesInstantDeath } from '../../src/systems/eliteFoes.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
@@ -93,6 +97,7 @@ import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
 import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
+import { RoomGroup } from './groupStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 import { drownFoes } from './abyssFoes.js';
@@ -167,6 +172,10 @@ export class RoomFoes {
     this.farGrade = 0;
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
+    /** The UTC day a player's own copy rolled its foes for (systems/dungeon/foeRoster.js), null before they stand. */
+    this.rosterDay = null;
+    /** The seed of every roll of its foes: the dungeon's own until they stand. */
+    this.rosterSeed = this.place.locationId;
     this.ready = null;
     /** Whether the layout's foes stand. No encounter stands before them, so a full frame's count is the layout's. */
     this.laidOut = false;
@@ -187,6 +196,8 @@ export class RoomFoes {
     this.seats = new WeakMap();
     /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
     this.rest = new RestEncounters(this);
+    /** The group its foes stand for (groupStand.js). */
+    this.group = new RoomGroup(this);
     /** The seats' companions' blows on the room's foes, rolled here from each companion's species. */
     this.allies = new AllyBlows(this);
     /** The seats' casts, the foes' own casts and the rounds of what lingers on a foe. */
@@ -217,10 +228,14 @@ export class RoomFoes {
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
-   *  stands at the level it stood at, so its roster and its bodies are the ones it kept. */
+   *  stands at the level it stood at and by its day's roll, so its roster and its bodies are the ones it kept. */
   stand(playerLevel, seat = null) {
-    // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
-    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;
+    if (!this.ready) {
+      // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
+      this.scaleFor = seat ? seatScaleOf(seat) : null;
+      this.rosterDay = this.kept ? (this.kept.day ?? null) : dungeonDayOf(this.wallMs());
+    }
+    this.group.join(seat);
     this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)), seat);
     return this.ready;
   }
@@ -228,12 +243,13 @@ export class RoomFoes {
   async _stand(playerLevel, seat = null) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
+    if (dungeon.blocks.length) this.rosterSeed = foeRosterSeed(location, { owner: instanceOf(this.level.roomKey)?.owner, day: this.rosterDay });
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     // A building has no blocks and lays out none: every foe in it is one a page asked for. A Cyrodiil hall's low tiers
     // are its tier's high ones, before an Elite dungeon's copies are stood, as its page swaps them.
-    const collected = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
-    const laid = hallLayoutFoes(collected, this.level);
+    const collected = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, locationId: this.rosterSeed, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    const laid = hallLayoutFoes(collected, this.level, this.rosterSeed);
     // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
     this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;
     const stood = this.hall ? undercroftFoes(this.hall, laid) : laid;
@@ -243,7 +259,7 @@ export class RoomFoes {
     // as champions and elites, as on its page; a building's list is empty and names no dungeon
     this.farGrade = dungeonFarGrade(location);
     const far = farTermsOf(this.farGrade, playerLevel);
-    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.place.locationId }) : stood;
+    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
     this.loot.mark(list, far);
@@ -264,6 +280,8 @@ export class RoomFoes {
     for (const f of built) if (f.src.abyssGone) Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null }).entity.health = 0;
     if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
+    // a member who came in while they were built raised the group
+    this.group.wearAll();
     // the balance log's line of what the room stood, and for whom
     noteRoomStood(this, seat, built, this.scaleFor);
     await this.loot.laidOut();
@@ -327,7 +345,8 @@ export class RoomFoes {
     // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
     wearHallTier(entity, e, this.level);
     // Over them, what the dungeon itself makes of a foe. One led here is one its page stood loose.
-    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);
+    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);
+    this.group.wear(entity, e);
     if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
@@ -557,7 +576,7 @@ export class RoomFoes {
         }),
       );
       noteChallenge(seat, f, nowMs, this);
-      harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
+      harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), fightersWeighed(f, nowMs), seat));
       Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
@@ -1065,6 +1084,7 @@ export class RoomFoes {
     if (full) {
       data.lc = this.foes.length;
       data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
+      Object.assign(data, this.group.words());
     }
     return data;
   }

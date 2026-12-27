@@ -161,6 +161,7 @@ export function foeOf(foe) {
     health: entity.maxHealth ?? null,
     damageScale: rounded(Number.isFinite(entity.damageScale) ? entity.damageScale : 1),
     ...(entity.fewestHits > 1 ? { fewestHits: rounded(entity.fewestHits) } : {}),
+    ...(entity.groupSize > 1 ? { group: entity.groupSize } : {}),
     place: Number.isFinite(progression?.place) ? rounded(progression.place) : null,
     hero: progression?.hero ?? null,
   };
@@ -734,9 +735,9 @@ export function noteLooted(seat, foe, { gold, item, worth }) {
 }
 
 /**
- * A room's foes stood (foes.js _stand): a line with its place, the seat they stood for and its hero threat
- * (`scale`, seatChallenge.js seatScaleOf), and the roster by kind, level and marks: how many, how many lie dead from
- * before, their health and their blows' scale on the average.
+ * A room's foes stood (foes.js _stand): a line with its place, the group and the seat they stood for and its hero
+ * threat (`scale`, seatChallenge.js seatScaleOf), and the roster by kind, level and marks: how many, how many lie dead
+ * from before, their health and their blows' scale on the average.
  * @param {any} room the room's foes @param {any} seat the seat the room stood for, or null @param {any[]} foes @param {any} scale
  */
 export function noteRoomStood(room, seat, foes, scale) {
@@ -757,8 +758,13 @@ export function noteRoomStood(room, seat, foes, scale) {
   const hero = scale?.hero ? { damage: rounded(scale.hero.damage), health: rounded(scale.hero.health), missCut: scale.hero.missCut ?? 0, level: scale.hero.level, renown: scale.hero.renown } : null;
   room.log?.(
     BALANCE_LINE +
-      JSON.stringify({ kind: 'room', room: room.key, ...placeOf(room), far: room.farGrade ?? 0, level: room.playerLevel ?? null, for: seat ? whoOf(seat, seat.vitals?.max, false) : null, hero, standing: scale?.standing ?? null, foes: roster }),
+      JSON.stringify({ kind: 'room', room: room.key, ...placeOf(room), far: room.farGrade ?? 0, level: room.playerLevel ?? null, group: room.group?.size ?? 1, for: seat ? whoOf(seat, seat.vitals?.max, false) : null, hero, standing: scale?.standing ?? null, foes: roster }),
   );
+}
+
+/** A room's foes rose to stand for a group of `size` (groupStand.js). @param {any} room the room's foes @param {number} size */
+export function noteGroupRaised(room, size) {
+  room.log?.(BALANCE_LINE + JSON.stringify({ kind: 'group', room: room.key, ...placeOf(room), far: room.farGrade ?? 0, level: room.playerLevel ?? null, group: size }));
 }
 
 /** A record of sums with each sum at two places. @param {Record<string, number>} sums */

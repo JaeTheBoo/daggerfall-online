@@ -57,6 +57,8 @@ dungeon stands.
   gold, with an Elite dungeon's own share on top. It moves no foe's body and no piece's rarity. The page and the game
   server read it in the one pile roll (`src/scenes/roomBaseRoll.js` `rollPileLoot`). On the default odds, a day's piles
   hold as much on the whole as if no dungeon were poor or rich. No sign tells a player how rich a dungeon is.
+- **The enemies** are no part of this roll. It fixes the layout and the foes' table for everyone, and each player's
+  copy of the dungeon draws its own enemies from them for the day (`11-Multiplayer/Instances.md`, Its enemies).
 - **The page's book** (`src/net/dungeonDayBook.js` `createDungeonDayBook`), online only. It gathers asks for 250 ms,
   keeps today's rolls, and turns its day at its own moment in the ten minutes past midnight (`src/net/dayTurn.js`), or
   at once when the service answers a later day. After a failed ask it waits a minute. Until a roll comes, a lair

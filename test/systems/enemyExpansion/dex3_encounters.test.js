@@ -391,6 +391,7 @@ test('DEX3 the population reads the dungeon\'s two tables through the door - the
   registerEncounterTableSelector({ table: (i, place) => { places.push([i, place]); return i === 9 ? twenty(260) : null; }, choices: () => null });
   const dfLocation = { regionIndex: 17, dungeon: { recordElement: { header: { locationId: 4242, unknown2: 1234 } } } };
   assert.deepEqual(dungeonPlace(dfLocation), { locationId: 4242, dungeon: { unknown2: 1234, region: 17 } });
+  assert.deepEqual(dungeonPlace(dfLocation, 7), { locationId: 7, dungeon: { unknown2: 1234, region: 17 } }, 'a player\'s own copy rolls its foes by its own seed, off the same table');
   const modded = collectDungeonEnemies(blocks, { ...opts, ...dungeonPlace(dfLocation) });
   assert.deepEqual(places, [[9, { dungeon: { unknown2: 1234, region: 17 }, local: true }], [19, { dungeon: { unknown2: 1234, region: 17 }, local: true }]], 'the type\'s and the water\'s, once each');
   assert.deepEqual(modded.map((e) => [e.x, e.z]), vanilla.map((e) => [e.x, e.z]), 'the same slots');
@@ -405,7 +406,7 @@ test('AUDIT DEX C6 the dungeon hands its population the place - its LocationId a
   const at = dc.indexOf('const _layoutEnemies = collectDungeonEnemies(');
   assert.ok(at > 0, 'the population is built where it was');
   const call = dc.slice(at, dc.indexOf('});', at));
-  assert.match(call, /\n\s*\.\.\.dungeonPlace\(dfLocation\),/, 'the place spread into the options - without it the population reads DFU\'s tables, never the mod\'s pick');
+  assert.match(call, /\n\s*\.\.\.dungeonPlace\(dfLocation, _foesSeed\),/, 'the place spread into the options - without it the population reads DFU\'s tables, never the mod\'s pick');
   assert.match(call, /dungeonType: dfLocation\.mapTableData\.dungeonType,/);
 });
 

@@ -27108,6 +27108,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     spawnLedger: () => _spawnLedger,   // TTL1: so a save made INSIDE a dungeon carries the clocks too
     legacyWillRise: () => legacyHost?.willRise() ?? false,   // AUDIT LEGACY B5: Project Legacy will raise this death - Privateer's Hold's start-marker arm takes it offline too
     legacyRiseLine: () => { const o = legacyHost?.deathOutcome(); return o?.kind === 'rise' ? o.line : null; },   // ...and presents the outcome there: the toll's word
+    dungeonDay: wdunDayNow,   // the day a player's own copy of a dungeon rolls its foes for, on the hub's clock
     dungeonOnline: () => onlineOn,   // AUDIT WORLD34 B2: online, the dungeon that gets built is the ROOM's - one layout (SD-ONLINE: the world's size for it)
     superRift: (s) => sdRiftOf(s),
     superRiftLook: (s) => sdRiftLookOf(s),   // AUDIT SD V (P1): its look alone, a frame's - nothing made   // SD4b: a Super dungeon's Rift and Return - their word off the hub's record, the realm's door
