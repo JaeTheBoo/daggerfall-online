@@ -423,5 +423,15 @@
     "tests": [
       "test/scenes/farfoes_page.test.js"
     ]
+  },
+  {
+    "name": "FT-a-halls-hits-limited",
+    "file": "src/systems/dungeon/dungeonFoeStand.js",
+    "old": "  !location.wildHall &&\n",
+    "new": "",
+    "tests": [
+      "test/characters/farfoestats.test.js",
+      "test/server/gameserver_zonehalls.test.js"
+    ]
   }
 ]

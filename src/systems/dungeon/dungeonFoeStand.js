@@ -9,12 +9,14 @@ import { isArenaFloor } from '../../world/arena/arenaFloor.js';
 
 /**
  * Whether the foes of `location` have their hits limited: a dungeon's. A building's do not, nor do those of the arena's
- * sand and of the levels made for a gate or a breach, which are measured for their own fights.
+ * sand and of the levels made for a gate or a breach, which are measured for their own fights. Nor do those of one of
+ * Cyrodiil's elite halls, whose tier makes them deadly on purpose.
  * @param {any} location a location as the world builds it
  */
 export const limitsBlowsAt = (location) =>
   Number.isInteger(location?.mapTableData?.dungeonType) &&
   location.building !== true &&
+  !location.wildHall &&
   madeLevelOf(location) === null &&
   !isArenaFloor(location);
 

@@ -152,6 +152,7 @@ test('a hall\'s room on the server stands its tier\'s high foes, each wearing it
     for (const foe of foes.foes) {
       assert.equal(wildHallKeeps(foe.t), true, `${hall.key}: species ${foe.t} is a high tier`);
       assert.deepEqual([foe.entity.wildFoe, foe.entity.wildRing], [true, ring], `${hall.key}: foe ${foe.i} wears its tier`);
+      assert.equal(foe.entity.blowsLimited, undefined, `${hall.key}: no limit holds foe ${foe.i}'s hits`);
     }
     assert.equal(foes.respawnMs, dungeonRespawnMsAt(level.location, { wild: true }), 'an elite hall\'s respawn');
     assert.notEqual(foes.respawnMs, dungeonRespawnMsAt(level.location), 'never a plain dungeon\'s');
