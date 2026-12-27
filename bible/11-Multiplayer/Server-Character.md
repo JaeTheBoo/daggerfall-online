@@ -1174,7 +1174,8 @@ feed's events come, the home reads the sky again from the vault, at most each `F
 not a room judges steps. A respec's sky comes with the lease its act gives back. A sky that moved asks the same reread
 as a save that moved. The save is then the one the game server holds, so the home answers with the tree alone and the
 seat's sheet is folded again in place. The seat wears its online layer again, and its count follows
-(`Server-Combat.md`, A layer that moved).
+(`Server-Combat.md`, A layer that moved). A big boss's room hears a sky that moved by its revision
+(`Server-Combat.md`, A star inside the fight).
 
 **A use weighed off the record.** A moved skill keeps its value before until the seat has read the move. A seat's
 use then lands only at the value its skill held when it was sent (`m`): the value before for one sent before that

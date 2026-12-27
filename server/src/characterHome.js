@@ -34,7 +34,7 @@ import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, overKept, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { wearVerdict, wearFolded, wearSpent } from '../../src/net/realm/pieceBook.js';
 import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
-import { bossRoomRead, bossRevTell } from './bossRev.js';
+import { bossRecordOf, bossRevOf, bossRoomRead, bossRevTell } from './bossRev.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, arrivalOrigin, powerNamed, keptWhy, gearPiece, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -966,7 +966,18 @@ export class Character {
     const text = this._spent(h, this._recordText(h));
     if (typeof text !== 'string') return;
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
-    bossRevTell(this.env, this.bossRooms, h.id, this.rev.rev);
+    bossRevTell(this.env, this.bossRooms, h.id, await bossRevOf(this.rev.rev, h.firm));
+  }
+  /**
+   * The record as a big boss's room `rm` reads it (bossDoor.js), by the revision such a room keeps (bossRev.js). The
+   * game server runs no room there whose events would read the sky again, so this read does.
+   * @param {string} player @param {string | null} rev @param {unknown} rm
+   */
+  async _bossRecord(player, rev, rm) {
+    const answer = await bossRecordOf(await this._record(player, null), rev);
+    bossRoomRead(this.bossRooms, rm, answer);
+    if (answer.held && this.held) this._firmAsk(this.held);
+    return answer;
   }
   /** The record and the owned copy in one write, the save left as it is stored: all a gain writes. A save that a
    *  fold moved and nothing stored yet goes whole first, so the copy never says coin is in a save that lacks it. */
@@ -2241,10 +2252,10 @@ export class Character {
     }
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
+      const rev = typeof m.rev === 'string' ? m.rev : null;
+      if (m.rm !== undefined) return json(await this._bossRecord(m.player, rev, m.rm));
       const seat = seatNonceOk(m.seat) && Number.isSafeInteger(m.at) ? { n: m.seat, at: m.at } : null;
-      const answer = await this._record(m.player, typeof m.rev === 'string' ? m.rev : null, seat);
-      bossRoomRead(this.bossRooms, m.rm, answer);
-      return json(answer);
+      return json(await this._record(m.player, rev, seat));
     }
     if (m?.t === 'rel') {
       if (!Array.isArray(m.evs)) return json({ error: 'body' }, 400);
@@ -3141,8 +3152,8 @@ export class Character {
   }
   /**
    * The character's sky read again from the vault, without its save, where the copy held is older than FIRM_AGAIN_MS
-   * or `now` says at once: a star taken or given back since reaches the seat's sheet (_readNow), and the pace while a
-   * room asks it. Never while the record is lent.
+   * or `now` says at once: a star taken or given back since reaches the seat's sheet (_readNow), the boss rooms that
+   * read the record, and the pace while a room asks it. Never while the record is lent.
    * @param {any} h @param {boolean} [now]
    */
   _firmAsk(h, now = false) {
@@ -3156,6 +3167,7 @@ export class Character {
         const firm = firmOk(r.firm) ? r.firm : null;
         if (firm === (h.firm ?? null)) return;
         h.firm = firm;
+        void this._bossRevTold().catch(() => null);
         if (Date.now() - p.wanted < PACE_WANTED_MS) this._paceAsk(h, now);
       },
       () => null,

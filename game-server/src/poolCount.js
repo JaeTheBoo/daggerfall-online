@@ -23,9 +23,20 @@ import { hasSpecialAbility, SPECIAL_ABILITY } from '../../src/systems/rest/rest.
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
 import { willpowerRegenPct } from '../../src/systems/attributeVitals.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
+import { keepFraction } from '../../src/systems/renownLayer.js';
 
 /** A magic round in seconds, as the page's clock runs it: a classic minute. */
 export const ROUND_S = 1 / CLASSIC_MINUTES_PER_SECOND;
+
+/**
+ * Pool `P` goes on under the maximum `most`: it keeps its fraction as its page keeps it (renownLayer.js), and only
+ * ever rises by it, never past the maximum, so no page that kept its count is cut.
+ * @param {{ v: number, max: number }} P @param {number} most
+ */
+export function poolUnder(P, most) {
+  P.v = Math.min(most, Math.max(P.v, keepFraction(P.v, P.max, most)));
+  P.max = most;
+}
 
 /** The most the wardrobe's Long Road takes off the fatigue a minute costs, in per cent (scenes/shared.js). */
 export const WARDROBE_FATIGUE_MOST = 50;

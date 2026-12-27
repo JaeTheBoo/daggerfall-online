@@ -2379,7 +2379,7 @@
   {
     "name": "RAID10-rev-home-tells-none",
     "file": "server/src/characterHome.js",
-    "old": "    bossRevTell(this.env, this.bossRooms, h.id, this.rev.rev);",
+    "old": "    bossRevTell(this.env, this.bossRooms, h.id, await bossRevOf(this.rev.rev, h.firm));",
     "new": "    void bossRevTell;",
     "tests": [
       "test/server/bossrev.test.js"
@@ -2388,8 +2388,8 @@
   {
     "name": "RAID10-rev-room-unread",
     "file": "server/src/characterHome.js",
-    "old": "      bossRoomRead(this.bossRooms, m.rm, answer);",
-    "new": "      void bossRoomRead;",
+    "old": "    bossRoomRead(this.bossRooms, rm, answer);",
+    "new": "    void bossRoomRead;",
     "tests": [
       "test/server/bossrev.test.js"
     ]
@@ -2489,8 +2489,8 @@
   {
     "name": "RAID10-rev-door-names-no-room",
     "file": "server/src/bossDoor.js",
-    "old": "...(rm ? { rm } : {}) });",
-    "new": "});",
+    "old": "{ rev: c.rev } : {}), rm });",
+    "new": "{ rev: c.rev } : {}), rm: null });",
     "tests": [
       "test/server/bossrev.test.js"
     ]
@@ -2502,6 +2502,114 @@
     "new": "      if (!c || (c.rev && !c.owed)) continue;",
     "tests": [
       "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-revision-of-the-save-alone",
+    "file": "server/src/bossRev.js",
+    "old": "(firm ? digest(`${rev}:${firm}`, REV_BYTES) : rev)",
+    "new": "(void digest, void firm, void REV_BYTES, rev)",
+    "tests": [
+      "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-save-sent-each-read",
+    "file": "server/src/bossRev.js",
+    "old": "now === rev ? { ...named, rev: now } : ",
+    "new": "",
+    "tests": [
+      "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-never-read-again",
+    "file": "server/src/characterHome.js",
+    "old": "    if (answer.held && this.held) this._firmAsk(this.held);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-untold",
+    "file": "server/src/characterHome.js",
+    "old": "        h.firm = firm;\n        void this._bossRevTold().catch(() => null);\n",
+    "new": "        h.firm = firm;\n",
+    "tests": [
+      "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-told-by-the-save",
+    "file": "server/src/characterHome.js",
+    "old": "await bossRevOf(this.rev.rev, h.firm)",
+    "new": "this.rev.rev",
+    "tests": [
+      "test/server/bossrev.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-unmoved",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (m && was) poolRecordMoved(m, was.sheet, read.sheet);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-round-kept",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  delete m.round;\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-moved-by-gear",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if ((was.skyFirm ?? null) === (now.skyFirm ?? null)) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-stars-uncounted",
+    "file": "game-server/src/bossBlows.js",
+    "old": " + firmamentVitals(sheet).mp;",
+    "new": " + 0 * firmamentVitals(sheet).mp;",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-as-the-sheet",
+    "file": "game-server/src/bossBlows.js",
+    "old": "m.max + starredMagicka(now) - starredMagicka(was)",
+    "new": "starredMagicka(now)",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-under-the-sheet",
+    "file": "game-server/src/bossBlows.js",
+    "old": "Math.max(Number(now.maxMagicka) || 0, m.max + ",
+    "new": "Math.max(0, m.max + ",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
+    ]
+  },
+  {
+    "name": "RAID10-sky-pool-fraction-lost",
+    "file": "game-server/src/poolCount.js",
+    "old": "Math.max(P.v, keepFraction(P.v, P.max, most))",
+    "new": "Math.max(P.v, 0 * keepFraction(P.v, P.max, most))",
+    "tests": [
+      "test/server/bossblows_sky.test.js"
     ]
   }
 ]

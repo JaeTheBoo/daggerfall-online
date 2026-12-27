@@ -50,7 +50,8 @@ import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { PIECE_UID_RE } from '../../src/net/realm/pieceBookShape.js';
 import { poolAccrued, poolTaken, VIT_PVE } from './seatVitals.js';
-import { poolBookOf } from './poolCount.js';
+import { poolBookOf, poolUnder } from './poolCount.js';
+import { firmamentVitals } from '../../src/systems/firmamentPowers.js';
 import { potionKindsOf } from '../../src/combat/pvpPotions.js';
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { bodyFollowUps } from './seatPowers.js';
@@ -123,6 +124,19 @@ export function bottlesMoved(m, n, each) {
   const pooled = Math.min(m.v, back);
   m.v -= pooled;
   m.owe = (m.owe ?? 0) + back - pooled;
+}
+/** The magicka maximum a sheet gives with its stars' own, which no sheet of this bridge wears. @param {any} sheet */
+const starredMagicka = (sheet) => (Number(sheet.maxMagicka) || 0) + firmamentVitals(sheet).mp;
+/**
+ * A count's magicka pool `m` after its record moved from sheet `was` to `now`: its round gifts are read again, and
+ * where the stars moved, its maximum moves by what they changed. A pool carried from the character's last room holds
+ * its Renown's magicka too, so the difference is what moves it, never below the sheet's own.
+ * @param {any} m @param {any} was @param {any} now
+ */
+export function poolRecordMoved(m, was, now) {
+  delete m.round;
+  if ((was.skyFirm ?? null) === (now.skyFirm ?? null)) return;
+  poolUnder(m, Math.max(Number(now.maxMagicka) || 0, m.max + starredMagicka(now) - starredMagicka(was)));
 }
 /** Whether the record's pack holds the piece a swing named, by its id or its kind; the bare hand is always held. */
 const packHolds = (/** @type {any} */ sheet, /** @type {any} */ hand) =>
@@ -510,10 +524,11 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
 }
 
 /**
- * The bridge's state: each character's fold of its record, by revision, and its clocks; each character's count, read
- * from and written to the carries its next room goes on from (`vitals.read(account, ci)`, `vitals.write(account, ci,
- * count)`); the stand-ins. `answer(ask)` takes a room's ask as readBossAsk reads it and answers what bossBlowLaw.js
- * readBossAnswer reads. `onEvent` takes each event for a character's home: the wear its casts spent.
+ * The bridge's state: each character's fold of its record, by its revision (its save's and its sky's), and its clocks;
+ * each character's count, read from and written to the carries its next room goes on from (`vitals.read(account, ci)`,
+ * `vitals.write(account, ci, count)`); the stand-ins. `answer(ask)` takes a room's ask as readBossAsk reads it and
+ * answers what bossBlowLaw.js readBossAnswer reads. `onEvent` takes each event for a character's home: the wear its
+ * casts spent.
  * @param {{ arena2?: string|null, log?: (line: string) => void, rolls?: () => number, vitals?: { read: (s: string, ci: string) => any, write: (s: string, ci: string, v: any) => void } | null, onEvent?: ((ev: any) => void) | null }} [o]
  */
 export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.random, vitals = null, onEvent = null } = {}) {
@@ -540,6 +555,7 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
     const was = sheets.get(v.ci);
     touch(sheets, v.ci, { rev: v.rev, sheet: read.sheet, clocks: was?.clocks ?? {}, told: was?.told ?? new Set() });
     const m = counts.get(v.ci)?.m;
+    if (m && was) poolRecordMoved(m, was.sheet, read.sheet);
     const moved = was ? magickaBottles(was.sheet) - magickaBottles(read.sheet) : 0;
     if (m && moved) bottlesMoved(m, moved, (m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);
   }

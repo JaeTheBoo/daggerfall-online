@@ -57,8 +57,9 @@ export function createBossDoor({ env, f, room = null, post = postBoss, home = as
   const read = (c, ci) => {
     c.heard = revs?.get(ci) ?? null;
     c.recAt = now();
+    // named even where no socket plays it: `rm` is how the home knows a boss room's read
     const rm = room ? bossSeatOf(room, ci) : null;
-    return home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}), ...(rm ? { rm } : {}) });
+    return home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}), rm });
   };
   /** @type {{ blows: any[], hurts: any[], wait: Promise<any> | null, go: ((a: any) => void) | null } | null} */
   let next = null;

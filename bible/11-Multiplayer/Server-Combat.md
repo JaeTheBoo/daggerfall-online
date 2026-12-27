@@ -2773,8 +2773,8 @@ answers.
 
 The game server rolls on the character's own record (`game-server/src/bossBlows.js`). The room asks the character's
 home for the record (`rec`, no seat named) and hands its save with the character's first blow. The game server folds
-it as it folds a seat's sheet and keeps the fold by its revision. A fold the server let go is answered `need`, and
-the room hands the record with the next blow.
+it as it folds a seat's sheet, under the character's sky, and keeps the fold by its revision. A fold the server let go
+is answered `need`, and the room hands the record with the next blow.
 
 **The home tells the court its revision.** A room's read names the room and layer where the character's socket plays
 (`rm`). The home keeps the newest `BOSS_ROOMS_MOST` such rooms. Each time the record the game server reads moves (a
@@ -2783,6 +2783,14 @@ page's save, a fold, a gain), the home tells each kept room the new revision, un
 its next ask only when that revision is not the one it last read against. So a piece sold stops landing with the next
 blow, and a save that moved nothing tells nothing. A tell that was lost is caught by a safety net: a record read
 more than `BOSS_REC_FRESH_MS` (30 seconds) ago is read again by its revision.
+
+**A star inside the fight.** No save carries the sky, so the revision a boss's room keeps covers both, the save's own
+and the tree (`bossRevOf`). A star taken or given back is then a new revision under the same save, told and read as any
+other. The game server runs no room there whose events would have the home read the sky again, so a boss's room's read
+does (`characterHome.js` `_bossRecord`), at most once a minute. So a star counts within about a minute and a half, and
+a respec with the next blow after its act comes back. The caster's magicka follows (`bossBlows.js` `poolRecordMoved`):
+its maximum moves by what the stars changed, at the pool's fraction, and the regeneration is read again. The count of
+health is told in shares of the whole, so it needs no move. The next room lays the new layer on it.
 
 A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
 (`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab, as the relay's
@@ -3817,8 +3825,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under
   `enforce` a large one is cut.
 - **The Firmament.** A star taken or given back in a room counts on the server once the home has read the sky again,
-  up to about a minute later. A big boss's room keeps a record by its save's revision, so there it waits for the next
-  save. The sky's magicka on a kill and its magicka regeneration are only counted.
+  up to about a minute later, a minute and a half in a big boss's fight. The sky's magicka on a kill and its magicka
+  regeneration are only counted.
 - **A record that is not the live one.** The powers are read from the record's sheet. Gear swapped since the save, or
   a mentor's scale the record does not hold, can leave an honest claim past the record.
 - **Two clocks.** A cooldown or a window is held with `GUARD_CLOCK_SLACK_MS`. A client whose clock strays further
