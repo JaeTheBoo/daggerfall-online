@@ -164,8 +164,8 @@
   {
     "name": "SD8D-a-strike-without-its-base",
     "file": "src/scenes/superDungeon/sdRemnantBlows.js",
-    "old": "    const dmg = strikeDamage(pct, e.maxHealth, base);",
-    "new": "    const dmg = strikeDamage(pct, e.maxHealth, 0);",
+    "old": "    const told = strikeDamage(pct, e.maxHealth, base);",
+    "new": "    const told = strikeDamage(pct, e.maxHealth, 0);",
     "tests": [
       "test/net/superDungeon/sd8d_remnant_blows.test.js"
     ]

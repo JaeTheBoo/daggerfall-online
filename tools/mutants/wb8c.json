@@ -74,8 +74,8 @@
   {
     "name": "WB8c-the-court-asks-fire-s-throw",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "    if (so.saved) dmg = savedShare(dmg, save(e, so.el));",
-    "new": "    if (so.saved) dmg = savedShare(dmg, save(e));",
+    "old": "    const dmg = so.saved ? savedShare(told, save(e, so.el)) : so.el == null ? throughMyArmour(e, told) : told;",
+    "new": "    const dmg = so.saved ? savedShare(told, save(e, 'fire')) : so.el == null ? throughMyArmour(e, told) : told;",
     "tests": [
       "test/net/gate/wb8c_gate_detail.test.js"
     ]

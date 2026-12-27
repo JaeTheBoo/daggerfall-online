@@ -8,8 +8,8 @@
 // WHAT IS COUNTED: the blows no saving throw answers - a plain blow (no element), Dagon's Wrath and Reckoning, the
 // Hour's own (the Mantella Pulse, the Reset, the Hour's End), and every hurt the serpent does a hull (a hull keeps no
 // save). An element's blow is the client's: its save is the client's own (systems/spellcast.js savingThrow), and a
-// lawful character can be immune; its burning ground the same. A share is the blow's `pct` at the least armour could
-// leave of it, without its `base` points: the relay holds neither armour nor a maximum health.
+// lawful character can be immune; its burning ground the same. A share is the blow's `pct` without its `base` points,
+// a body's plain one at the least armour could leave: the relay holds neither armour nor a maximum health.
 //
 // IN THE STRUCK PLAYER'S FAVOUR, ALWAYS: a body is struck only standing BODY_MARGIN deep in a shape (bossBody.js
 // deepIn) both where its last pose before the landing put it and where its first after does (`tr`, the relay's trail of
@@ -236,7 +236,7 @@ export function judgeDragon(f, bodies, now) {
       a.bj = true;
       continue;
     }
-    landing(a, live, Math.min(1, Math.max(0, a.p)), (x, z) => egInBlow(a, x, z), out);
+    landing(a, live, countedShare(Math.min(1, Math.max(0, a.p)), a.el), (x, z) => egInBlow(a, x, z), out);
   }
   return out;
 }
@@ -265,6 +265,7 @@ export function judgeRemnant(f, bodies, now) {
       continue;
     }
     const end = a.at + Math.max(S.active, 0);
+    const bodyShare = countedShare(A.pct, S.el); // a body's own blow, which armour meets; the Hour's own below are whole
     if (A.shape === 'sweep') {
       sweep(
         a,
@@ -272,7 +273,7 @@ export function judgeRemnant(f, bodies, now) {
         Math.max(prev, a.at),
         now,
         end,
-        A.pct,
+        bodyShare,
         (x, z, t0, t1) => handSwept(a, x, z, t0, t1) && !behindPillar(a.x, a.z, x, z),
         out,
       );
@@ -280,8 +281,8 @@ export function judgeRemnant(f, bodies, now) {
     }
     if (A.shape === 'stomp' || A.shape === 'disc') {
       if (now < a.at + BODY_AFTER_MS) continue;
-      if (A.shape === 'stomp') landing(a, live, A.pct, (x, z) => dist(x, z, a.x, a.z) <= S.r, out);
-      else landing(a, live, A.pct, (x, z) => (a.tg ?? []).some((q) => dist(x, z, q[0], q[1]) <= S.r), out);
+      if (A.shape === 'stomp') landing(a, live, bodyShare, (x, z) => dist(x, z, a.x, a.z) <= S.r, out);
+      else landing(a, live, bodyShare, (x, z) => (a.tg ?? []).some((q) => dist(x, z, q[0], q[1]) <= S.r), out);
       continue;
     }
     a.bj = true; // the Hour's own: at its landing (the Reset's Hearts are spent in the beat it lands)

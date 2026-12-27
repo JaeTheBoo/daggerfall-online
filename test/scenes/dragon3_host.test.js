@@ -15,9 +15,11 @@ const om = (w, s = 0x5eed1234) => ({ w, s });
 import { orbitLeg, lineLeg, fallLeg, planAt } from '../../src/net/dragon/dragonBody.js';
 import { DRAGON_ADMIT_R, DRAGON_BLOW } from '../../src/net/dragon/dragonBrain.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
-import { strikeDamage, savedShare } from '../../src/net/gate/gateStrike.js';
+import { strikeDamage, savedShare, armouredBlow } from '../../src/net/gate/gateStrike.js';
+import { ordinaryHitKept } from '../../src/combat/breachArmour.js';
 import { validDragonOut, cellRoomOfWire } from '../../src/net/wire.js';
 import { hostText } from '../hostText.mjs';
+import { playerBody, inSuit, DAEDRIC } from '../armouredBody.mjs';
 
 installDwarvenDragon({ fetchBytes: async () => new Uint8Array(0) });   // its row, as the game's boot registers it (scenes/shared.js)
 let W = 500_000;
@@ -97,6 +99,18 @@ test('DRAGON3 host: A BLOW ON MY FEET LANDS ONCE - a plain one\'s share of my ma
   D.P.health = 100;   // back on my feet within its landing's late span
   D.run(1000);
   assert.equal(D.hurt.length, 0, 'the dead are not struck later');
+});
+
+test('DRAGON3 host: MY ARMOUR takes its part of a plain blow, and nothing of an element\'s', () => {
+  const S = screen(TT.landAt + 1000, [10, 10]);
+  S.P = Object.assign(inSuit(playerBody(50), DAEDRIC), { health: 1000, maxHealth: 1000, level: 20 });
+  S.st();
+  S.word({ k: 'atk', i: 1, a: DRAGON_BLOW.rain.id, at: S.t + 800, wu: 2200, s: [['d', 10, 10, 4]] });
+  S.word({ k: 'atk', i: 2, a: DRAGON_BLOW.volley.id, at: S.t + 900, wu: 2000, s: [['d', 9, 11, 4]] });
+  S.run(3000);
+  const told = strikeDamage(DRAGON_BLOW.rain.p, 1000), landed = armouredBlow(told, ordinaryHitKept(S.P));
+  assert.ok(landed < told);
+  assert.deepEqual(S.hurt, [[landed, null], [savedShare(strikeDamage(DRAGON_BLOW.volley.p, 1000), 50), 'shock']]);
 });
 
 test('DRAGON3 host: MY BLOWS ON IT - a shaft on its body is the dragon\'s door and nothing else\'s; a swing reaches it only while it stands GROUNDED, and goes out a word at a time, DRAGON_HIT_GAP_MS apart; nothing through its ward (mutants: a swing on it aloft; the ward unread; the words unpaced)', () => {

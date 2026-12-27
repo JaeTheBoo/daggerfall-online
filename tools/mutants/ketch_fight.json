@@ -77,7 +77,7 @@
   {
     "name": "KTF-the-ship-unarmoured",
     "file": "src/scenes/ketch/ketchFight.js",
-    "old": "armourMeets(bl) ? breachBlow(e, raw) : raw;",
+    "old": "armourMeets(bl) ? throughMyArmour(e, raw) : raw;",
     "new": "raw;",
     "tests": [
       "test/scenes/ketch_fight.test.js"
@@ -85,8 +85,8 @@
   },
   {
     "name": "KTF-the-stop-unsaid",
-    "file": "src/scenes/ketch/ketchFight.js",
-    "old": "    if (!bl.el) showArmourStopped(raw - dmg);\n",
+    "file": "src/scenes/plainBlowOnMe.js",
+    "old": "  showArmourStopped(told - landed);\n",
     "new": "",
     "tests": [
       "test/scenes/ketch_fight.test.js"

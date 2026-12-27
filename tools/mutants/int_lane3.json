@@ -353,8 +353,8 @@
   {
     "name": "INT12-RING-COUNTED",
     "file": "src/net/bossRef.js",
-    "old": "      if (A.shape === 'stomp') landing(a, live, A.pct, (x, z) => dist(x, z, a.x, a.z) <= S.r, out);",
-    "new": "      if (A.shape === 'stomp') landing(a, live, A.pct, (x, z) => dist(x, z, a.x, a.z) <= S.r1, out);",
+    "old": "      if (A.shape === 'stomp') landing(a, live, bodyShare, (x, z) => dist(x, z, a.x, a.z) <= S.r, out);",
+    "new": "      if (A.shape === 'stomp') landing(a, live, bodyShare, (x, z) => dist(x, z, a.x, a.z) <= S.r1, out);",
     "tests": [
       "test/net/int11_body.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "INT12-SHADE-IGNORED",
     "file": "src/net/bossRef.js",
-    "old": "      sweep(\n        a,\n        live,\n        Math.max(prev, a.at),\n        now,\n        end,\n        A.pct,\n        (x, z, t0, t1) => handSwept(a, x, z, t0, t1) && !behindPillar(a.x, a.z, x, z),\n        out,\n      );",
-    "new": "      sweep(a, live, Math.max(prev, a.at), now, end, A.pct, (x, z, t0, t1) => handSwept(a, x, z, t0, t1), out);",
+    "old": "      sweep(\n        a,\n        live,\n        Math.max(prev, a.at),\n        now,\n        end,\n        bodyShare,\n        (x, z, t0, t1) => handSwept(a, x, z, t0, t1) && !behindPillar(a.x, a.z, x, z),\n        out,\n      );",
+    "new": "      sweep(a, live, Math.max(prev, a.at), now, end, bodyShare, (x, z, t0, t1) => handSwept(a, x, z, t0, t1), out);",
     "tests": [
       "test/net/int11_body.test.js"
     ]

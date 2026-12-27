@@ -11,6 +11,7 @@ import {
 import { lineLeg, orbitLeg, dragonLegAt, planAt, planEnd, orbitFrom, fallLeg, roostLeg, ROOST_ALT, ROOST_R, FLY_V, EASE, DRAGON_BODY_R } from '../../../src/net/dragon/dragonBody.js';
 import * as B from '../../../src/net/dragon/dragonBrain.js';
 import { judgeDragon } from '../../../src/net/bossRef.js';
+import { countedShare } from '../../../src/net/gate/gateStrike.js';
 import { DRAGON_SEAM, BOSS_SEAM_KEYS } from '../../../src/net/bossSeam.js';
 import { egWindupFloorMs, egInShape } from '../../../src/net/eliteGates/egShape.js';
 import { HIT_KINDS, dpsRef, BUCKET_DEPTH_X, HIT_CAP_X } from '../../../src/net/gate/gateBrain.js';
@@ -250,7 +251,7 @@ test('DRAGON2 judge: a plain blow counted at its landing on a body deep in its s
   f.blows = [{ i: 1, a: 3, at: now, p: 0.35, el: null, s: [['d', 0, 0, 9]] }, { i: 2, a: 1, at: now, p: 0.22, el: 'shock', s: [['d', 0, 0, 9]] }];
   const bodies = [{ sub: 'a', x: 1, z: 1, dead: false }, { sub: 'b', x: 8.5, z: 0, dead: false }];
   assert.deepEqual(judgeDragon(f, bodies, now + 100), [], 'not before its landing\'s slack');
-  assert.deepEqual(judgeDragon(f, bodies, now + 500), [{ sub: 'a', share: 0.35 }], 'the one deep in it, the plain blow alone');
+  assert.deepEqual(judgeDragon(f, bodies, now + 500), [{ sub: 'a', share: countedShare(0.35, null) }], 'the one deep in it, the plain blow alone, at the least armour could leave of it');
   assert.deepEqual(judgeDragon(f, bodies, now + 900), [], 'each blow once');
 });
 
