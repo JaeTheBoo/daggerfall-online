@@ -36,6 +36,14 @@ room built from its keep, wears the same marks. A mark its kind refuses, such as
 `eliteCopyRays` on the room's walls, so the count at each record is the page's. The same mark rule then doubles
 each other foe of it.
 
+**Mixed groups.** Before the marks are picked, any dungeon's groups of one kind are mixed over their kin by the
+client's own `mixFoeGroups` (`src/characters/foeGroups.js`; `04-Characters/Characters-Arc.md`, Mixed groups). It draws by
+the dungeon's LocationId at the roster's level, so an Elite dungeon's three at a marker are three kinds.
+
+**Far dungeons.** In a dungeon far from a city, some of the mixed foes then become stronger creatures, and more of them
+are marked champions and elites, by the client's own table (`src/characters/farFoes.js`;
+`03-World/Far-Dungeons.md`). The room keeps its grade as `farGrade`, and its loot is rolled at it.
+
 **A spawned dungeon.** A dungeon the world stands on a Bay pixel with no MAPS.BSA row has an id of its own: the
 spawns' lane over the pixel. `game-server/src/madeDungeons.js` builds it as its page does. It reads the same
 location index, picks the same template by the world's roll (`pickTemplate`) and clones it under the pixel's id,

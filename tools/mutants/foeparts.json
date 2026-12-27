@@ -174,8 +174,8 @@
   {
     "name": "FOE-PARTS-the-finds-before-the-cap",
     "file": "src/scenes/hostCombat.js",
-    "old": "  capFoeLoot(entity);\n  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);",
-    "new": "  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);\n  capFoeLoot(entity);",
+    "old": "  capFoeLoot(entity);\n  entity.items = richerGold(entity.items, goldMult);   // after the cap, which folds the gold and keeps it whole\n  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);",
+    "new": "  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);\n  capFoeLoot(entity);\n  entity.items = richerGold(entity.items, goldMult);   // after the cap, which folds the gold and keeps it whole",
     "tests": [
       "test/scenes/foeparts_room.test.js"
     ],

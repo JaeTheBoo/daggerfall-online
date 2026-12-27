@@ -12,8 +12,8 @@
   {
     "name": "TV6-no-cap",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  return [...out.filter(inGrid), ...rest.slice(0, max)].sort(nearer);",
-    "new": "  return [...out.filter(inGrid), ...rest].sort(nearer);",
+    "old": "      .slice(0, max);\n  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);",
+    "new": "      .slice(0);\n  return [...out.filter(always), ...nearest(true), ...nearest(false)].sort(nearer);",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],
@@ -138,5 +138,159 @@
       "test/systems/travel/tv6_dungeons.test.js"
     ],
     "note": "An undiscovered dungeon looks like another player."
+  },
+  {
+    "name": "TV6-an-unfound-spawn-spends-a-slot",
+    "file": "src/systems/travel/travelDungeons.js",
+    "old": "  const always = (g) => inGrid(g) || (g.spawn && !g.found);",
+    "new": "  const always = (g) => inGrid(g);",
+    "tests": [
+      "test/systems/travel/tv6_dungeons.test.js"
+    ],
+    "note": "The spawns near by take the twelve \"?\"s from the map's own dungeons."
+  },
+  {
+    "name": "TV6-host-no-unfound-spawns",
+    "file": "src/scenes/travelViewDungeonsHost.js",
+    "old": "...tvFiledSpawns(at), ...tvUnfoundSpawns(at)],",
+    "new": "...tvFiledSpawns(at)],",
+    "tests": [
+      "test/systems/travel/tvdworld.test.js"
+    ],
+    "note": "A short land view hides the unfound spawns past it."
+  },
+  {
+    "name": "TV6-host-unfound-offline",
+    "file": "src/scenes/travelViewDungeonsHost.js",
+    "old": "(params.has('online') ? unfoundSpawns.spawnsNear(at) : [])",
+    "new": "unfoundSpawns.spawnsNear(at)",
+    "tests": [
+      "test/systems/travel/tvdworld.test.js"
+    ],
+    "note": "A spawn is marked offline, where none stands."
+  },
+  {
+    "name": "TV6-host-an-indexed-spawn-twice",
+    "file": "src/scenes/travelViewDungeonsHost.js",
+    "old": "listed: (x, y) => locationIndex.has(`${x},${y}`) || ",
+    "new": "listed: (x, y) => ",
+    "tests": [
+      "test/systems/travel/tvdworld.test.js"
+    ],
+    "note": "A spawn whose ground is built has two marks."
+  },
+  {
+    "name": "TV6-host-a-found-spawn-twice",
+    "file": "src/scenes/travelViewDungeonsHost.js",
+    "old": "listed: (x, y) => locationIndex.has(`${x},${y}`) || hasDiscoveredLocationId(spawnedMapId(_spawnSalt, x, y)),",
+    "new": "listed: (x, y) => locationIndex.has(`${x},${y}`),",
+    "tests": [
+      "test/systems/travel/tvdworld.test.js"
+    ],
+    "note": "A found spawn near by has two marks."
+  },
+  {
+    "name": "TV6-host-the-list-rests-early",
+    "file": "src/scenes/travelViewDungeonsHost.js",
+    "old": ":${tvUnfoundSpawns.gen()}`;",
+    "new": "`;",
+    "tests": [
+      "test/systems/travel/tv6_dungeons.test.js"
+    ],
+    "note": "Only the first few spawns are ever worked out."
+  },
+  {
+    "name": "TV6-spawns-all-at-once",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "        if (readsLeft === 0) {",
+    "new": "        if (false) {",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ],
+    "note": "The whole reach is worked out in one frame."
+  },
+  {
+    "name": "TV6-spawns-the-farthest-first",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "a.distance - b.distance",
+    "new": "b.distance - a.distance",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
+  },
+  {
+    "name": "TV6-spawns-never-owed",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "    if (owed) generation++;\n",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ],
+    "note": "The list is never built again with the rest."
+  },
+  {
+    "name": "TV6-spawns-always-owed",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "    if (owed) generation++;",
+    "new": "    generation++;",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ],
+    "note": "The list is built again every frame for good."
+  },
+  {
+    "name": "TV6-spawns-read-again",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "        read.add(key);\n",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ],
+    "note": "The first few pixels spend every call, and the rest are never reached."
+  },
+  {
+    "name": "TV6-spawns-off-the-world",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": " && inWorldGrid(x, y)",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
+  },
+  {
+    "name": "TV6-spawns-a-square",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "distance <= reach && ",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
+  },
+  {
+    "name": "TV6-spawns-where-none-rolls",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": " && rolls(x, y)",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
+  },
+  {
+    "name": "TV6-spawns-listed-twice",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": " && !listed(x, y)",
+    "new": "",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
+  },
+  {
+    "name": "TV6-spawns-nothing-stands",
+    "file": "src/systems/travel/travelSpawns.js",
+    "old": "      if (loc) spawns.push",
+    "new": "      spawns.push",
+    "tests": [
+      "test/systems/travel/travelspawns.test.js"
+    ]
   }
 ]

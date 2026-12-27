@@ -20,7 +20,7 @@ const LADDER = ['magic', 'rare', 'legendary'];
 
 test('DELVE-VAULT THE SOURCE: the dungeon\'s own pile - its type\'s tier, an Elite\'s quality, its family - at the opener\'s level (mutants: the Elite\'s quality dropped; the level unread)', () => {
   const t = DUNGEON_TYPES.VampireHaunt;
-  assert.deepEqual(vaultSource(t, false, 12), { ...pileSource(dungeonRarityTier(t)), qualityMult: 1, family: dungeonFamily(t), rollerLevel: 12 });
+  assert.deepEqual(vaultSource(t, false, 12), { ...pileSource(dungeonRarityTier(t)), qualityMult: 1, goldMult: 1, family: dungeonFamily(t), rollerLevel: 12 });
   assert.equal(vaultSource(t, true, 12).qualityMult, ELITE_LOOT_QUALITY_MULT);
   assert.equal(vaultSource(t, false, 0).rollerLevel, 1, 'at least level 1');
   assert.equal(vaultSource(t, false, 7.9).rollerLevel, 7);
@@ -72,7 +72,7 @@ test('DELVE-VAULT THE LADDER OFF: the piece still comes, known and plain (mutant
 
 test('DELVE-VAULT THE HOST\'S DOOR: the host rolls my vault - offline at the win, online as my share - at its dungeon\'s own type and tier and my level (mutants: the host\'s plain source)', () => {
   const host = readFileSync(new URL('../../../src/scenes/delve/delveHost.js', import.meta.url), 'utf8');
-  assert.match(host, /const myVault = \(\) =>\n\s*rollVault\(rollPile, lv\(\), vaultSource\(location\?\.mapTableData\?\.dungeonType, tier === 'elite', lv\(\)\)\);/);
+  assert.match(host, /const myVault = \(\) =>\n\s*rollVault\(\s*rollPile,\s*lv\(\),\s*vaultSource\(location\?\.mapTableData\?\.dungeonType, tier === 'elite', lv\(\), farLootAt\(farGrade\(\), lv\(\)\)\),?\s*\);/);
   assert.equal(host.match(/myVault\(\)/g).length, 1, 'the win\'s roll');
   assert.match(host, /openVaultShare\(typeof w\.r === 'string' \? w\.r : '', myVault, player\(\),/, 'the share\'s, off its receipt');
 });

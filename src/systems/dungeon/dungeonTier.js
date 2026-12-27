@@ -25,6 +25,8 @@ export const DUNGEON_TIER_TEXT = Object.freeze({
 }); // ABYSS-NAME (2026-10-07, Mac: "lets rename Super Dungeons to Abyss Dungeons (Keep the code in tact, this is for player facing putposes)"): the tier the code calls `super` is the player's Abyss Dungeon
 /** The sizes' words (world/dungeon/dungeonLabel.js reads which, off the built dungeon's blocks and its day's roll). */
 export const DUNGEON_SIZE_TEXT = Object.freeze({ small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge' });
+/** The words for how far from a city a dungeon stands, by its far grade (farDungeon.js); none for one near a city. */
+export const DUNGEON_FAR_TEXT = Object.freeze([null, 'Outlying', 'Remote', 'Forsaken']);
 
 /** The tier of a location's dungeon: 'super', 'elite' or 'regular' - or null when the place has no dungeon. */
 export function dungeonTier(loc) {
@@ -42,6 +44,7 @@ export function dungeonTierText(loc) {
 /** The tiers are said where they differ: online. A surface asks this with its own online flag. */
 export const tierShown = (online) => online === true;
 
-/** A label in the one phrase every surface writes it in: "Regular Dungeon, Large" - the tier's words, the size's after
- *  a comma when it is known; '' for none. */
-export const tierPhrase = (label) => (label?.text ? `${label.text}${label.size ? `, ${label.size}` : ''}` : '');
+/** A label in the one phrase every surface writes it in: "Regular Dungeon, Large, Remote" - the tier's words, the
+ *  size's when it is known, and the distance's when it stands far from a city, a comma between them; '' for none. */
+export const tierPhrase = (label) =>
+  label?.text ? [label.text, label.size, label.far].filter(Boolean).join(', ') : '';

@@ -33,6 +33,8 @@ import { countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { tamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { inEther, ETHER_BOX } from '../../src/world/ethericSea.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
+import { stoodAsPage } from './pageLayout.mjs';
+import { RoomFoes } from '../../game-server/src/foes.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildInside } from '../../src/systems/wild/wildMask.js';
 
@@ -147,6 +149,24 @@ test('made dungeons: no MAPS.BSA id in the spawns\' lane names a spawn the world
   }
   assert.equal(lane, 44, 'MAPS.BSA\'s ids in the lane, below the Bay\'s pixel ids');
   assert.deepEqual(clashes, [], 'the server finds a MAPS.BSA row first, so none may stand for a spawn');
+});
+
+test('made dungeons: an Elite spawn\'s room stands three kinds at each marker, as its page\'s list has them', { skip }, async () => {
+  const LEVEL = 20;
+  const level = dungeonLevel(game(), 'dungeon:m1108769.s');
+  const foes = new RoomFoes({ level, log: () => {} });
+  await foes.stand(LEVEL);
+  const laid = collectDungeonEnemies(
+    level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
+    { ...dungeonPlace(level.location), dungeonType: level.location.mapTableData.dungeonType, playerLevel: LEVEL, alternate: false },
+  );
+  const page = stoodAsPage(standElite(laid, level.location, level.collider), level.location, LEVEL);
+  assert.deepEqual(foes.foes.map((foe) => foe.t), page.map((record) => record.mobileType), 'the page\'s list, by index');
+  const markers = Array.from({ length: page.length / ELITE_FOE_MULTIPLIER }, (_, marker) =>
+    new Set(foes.foes.slice(marker * ELITE_FOE_MULTIPLIER, (marker + 1) * ELITE_FOE_MULTIPLIER).map((foe) => foe.t)).size);
+  const mixed = markers.filter((kinds) => kinds === ELITE_FOE_MULTIPLIER).length;
+  assert.ok(mixed >= markers.length * 0.8, `${mixed} of ${markers.length} markers stand three kinds`);
+  assert.ok(markers.every((kinds) => kinds > 1), `kinds at each marker: ${markers}`);
 });
 
 test('made dungeons: an Elite spawn stands three foes at each record, the record first, as its page stands them', { skip }, () => {

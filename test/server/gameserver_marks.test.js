@@ -22,10 +22,10 @@ import { stockSheet } from '../../game-server/src/character.js';
 import { buildScaling, roomChallenge } from '../../game-server/src/seatChallenge.js';
 import { skip, PARITY, seeded, seatAt, roomFoes, kill, take, claimOf, until } from './gsLootSeats.mjs';
 
-/** A dungeon whose level-1 roster stands an elite (18) and champions its kinds refuse; at level 20 the pick differs. */
+/** A dungeon whose level-1 roster stands an elite (19) and champions its kinds refuse; at level 20 the pick differs. */
 const MARKS_ROOM = 'dungeon:m114723151';
 /** The elite there: a monster whose level takes every mark. */
-const ELITE_AT = 18;
+const ELITE_AT = 19;
 const LONG_BOW = 130;
 
 /** What a foe wears of its marks. */

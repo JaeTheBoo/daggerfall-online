@@ -29,6 +29,7 @@ import { drownedSpawn, abyssFires } from './abyssFoes.js';
 import { eventAskRefusal } from './eventAsks.js';
 import { layDown } from './downBody.js';
 import { askTier, tierMark, greaterGiantRefusal, holdGreaterGiant } from './tierFoes.js';
+import { farFoeTurner, farTermsOf } from '../../src/characters/farFoes.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -520,12 +521,15 @@ export class RestEncounters {
     return gone;
   }
 
-  /** The species rolled at the asker's level, as its own rest rolls it; null where the table gives none. */
+  /** The species rolled at the asker's level, as its own rest rolls it, and in a dungeon far from a city turned into a
+   *  stronger one as its other foes are; null where the table gives none. */
   _species(seat) {
     const level = Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level ?? this.room.playerLevel) || 1));
     const dungeonType = this.room.level.location?.mapTableData?.dungeonType;
-    const t = chooseRandomEnemy({ ...this.room.place, dungeonType, playerLevel: level }, this.room.rolls);
-    if (t === -1 || !ENEMY_BASICS[t]) return null;
+    const rolled = chooseRandomEnemy({ ...this.room.place, dungeonType, playerLevel: level }, this.room.rolls);
+    if (rolled === -1 || !ENEMY_BASICS[rolled]) return null;
+    const turn = farFoeTurner({ terms: farTermsOf(this.room.farGrade, level), dungeonType });
+    const t = turn ? turn(rolled, this.room.rolls) : rolled;
     // an Ocean Hole's abyss destroys a flame foe it spawns and may make another one of the deep's, by its count of spawns
     const abyss = this.room.level.abyss;
     return abyss ? drownedSpawn(t, abyss.pit, ++this.abyssSpawns) : t;

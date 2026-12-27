@@ -1954,7 +1954,7 @@
   "src/systems/travel/travelAutopilot.js": 40,
   "src/systems/travel/travelBands.js": 13,
   "src/systems/travel/travelDungeonModels.js": 25,
-  "src/systems/travel/travelDungeons.js": 40,
+  "src/systems/travel/travelDungeons.js": 24,
   "src/systems/travel/travelFarPlaces.js": 8,
   "src/systems/travel/travelGovernor.js": 38,
   "src/systems/travel/travelLairs.js": 11,

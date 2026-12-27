@@ -194,7 +194,7 @@ test('ETHER-OW, the far places and the dungeons: a charted port past the grid is
     ...h.env, tvPlaceSummary: h.tvPlaceSummary, tvEtherPlace: h.tvEtherPlace, playerTravelPixel: () => at, state: { terrainDistance: 3 }, discoveryGeneration: () => 0,
     farPlaces, settlementPixels, etherPlaceRows, TV_FAR_RANGE, tvPlaceRect: (s) => ({ cx: s.pixel.x, cz: s.pixel.y }),
     onTheBay: inBay, MAX_MAP_PIXEL_X: 1000, MAX_MAP_PIXEL_Y: 500, worldPlaces: null, pastBayPlacesIn: () => [], TV_FAR_TYPES, isCapitalPlaceId: () => false,   // PIN MOVED (BAY-LEFT-MAPS): TV5's settlements the module's near query (scenes/mapPlacesHost.js tvFarSettlements)
-    nearDungeons, dungeonRows, spawnedPixels, tvFiledSpawns: () => [], tvSpawnKnown: () => false, tvSpawnFound: () => false, tvSpawnGone: () => false,
+    nearDungeons, dungeonRows, spawnedPixels, tvFiledSpawns: () => [], tvUnfoundSpawns: Object.assign(() => [], { gen: () => 0 }), tvSpawnFound: () => false, tvSpawnGone: () => false,
     locationWorldRect: (l, x, y) => ({ minX: x, maxX: x + 1, minZ: y, maxZ: y + 1 }),
   };
   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD 2026-10-26): the dungeons' rows, stand and list left world.js for

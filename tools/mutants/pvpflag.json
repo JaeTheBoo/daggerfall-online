@@ -380,8 +380,8 @@
   {
     "name": "PVP-SKULL-OW-the-carry-dropped",
     "file": "src/scenes/travelView.js",
-    "old": "    ...(mark.skull ? { skull: mark.skull } : {}),\n  };",
-    "new": "  };",
+    "old": "    ...(mark.skull ? { skull: mark.skull } : {}),\n",
+    "new": "",
     "tests": [
       "test/net/pvpflag.test.js"
     ]

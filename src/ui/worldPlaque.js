@@ -39,6 +39,7 @@
 // at `(Screen.height - largeHUD.Rectangle.height) / 2` under a docked
 // large HUD (vendor .cs:1097-1112) - so ROAD-E E5's law, that a docked
 // bar moves the reticle, moves the plaque with it for free.
+import { dungeonSkullRow } from './dungeonSkulls.js';
 import { injectEnhancedStyle, PLAQUE_MAX_W, STATS_W, STATS_GAP, STATS_MARGIN } from './enhanced/enhancedStyle.js';   // QUICK-LOOT-STATS: the layout numbers live with the dress that draws them
 import { isEnhanced } from '../systems/uiSkin.js';
 import { isTouchDevice } from './touch/touchDevice.js';
@@ -251,6 +252,8 @@ function paint(n, f, sel = -1, stats = []) {
     sub.textContent = s;
     n.append(sub);
   }
+  const skulls = dungeonSkullRow(f.skulls);   // a far dungeon's, under its words
+  if (skulls) n.append(skulls);
   if (f.fx?.length) {
     // an ingredient's effects, one box each as its card draws them: green helps, red harms, "?" not read yet
     const fx = document.createElement('div');

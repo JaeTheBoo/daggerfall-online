@@ -306,6 +306,20 @@ test('TV1 host: the view rises only where the host allows it and no foe is near 
   assert.equal(r.win.count('pointerdown'), 1);
 });
 
+test('the readout is handed a far dungeon\'s skulls, on the record made for its mark and on the one written over, and none once it has none', () => {
+  let skulls = 3;
+  const r = rig({ marks: () => [{ key: 'dungeon:1', at: [1, 0, 1], label: 'Old Ruin', sub: 'Forsaken', kind: 'place dungeon', ...(skulls ? { skulls } : {}) }] });
+  r.tv.enter();
+  const handed = () => { r.tv.drawHud(); return r.log.last.marks[0]; };
+  const made = handed();
+  assert.equal(made.skulls, 3);
+  skulls = 1;
+  assert.equal(handed(), made, 'the same record');
+  assert.equal(made.skulls, 1);
+  skulls = 0;
+  assert.equal('skulls' in handed(), false);
+});
+
 test('TV1 host: it rises over TV_RISE_S from the head\'s own eye, stays up, and falls over TV_FALL_S back into it - then every hold is let go', () => {
   const r = rig();
   r.tv.enter();

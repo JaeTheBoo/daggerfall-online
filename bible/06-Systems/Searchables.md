@@ -49,12 +49,20 @@ stays the searcher's own pile.
 the game server runs the dungeon's foes, no client steps them, and the relay's seat grants the find's claims
 (`src/scenes/roomLootHost.js` `findJudge`). A claim with no answer in four seconds goes back to the find.
 
-**A mixed group** (`src/characters/foeKin.js`). The named foe stands first. Each other foe is one of its kin, drawn on
-its own: a creature of the same team (the Daedra, the Undead, the Orcs) that an encounter table can roll. A kin is never
-a swimmer, and its level is at most the named foe's or the player's plus three (`KIN_LEVEL_SLACK`). A Daedra Lord can
-bring Frost and Fire Daedra, Daedroths and Seducers; with Daggerfall Enemy Expansion, Hell Hounds, Dremora and Scamps
-too. The tables read are DFU's, the mods' and the biomes' past the Bay, so no unique foe stands as kin. Where a team has
-no other kind in reach, the group is all one kind.
+**A mixed group** (`src/characters/foeKin.js`). The named foe stands first. Each other foe is one of its kin, and no
+kind comes again until every kin has stood once (`kinPickerOf`). A kin is of the foe's family, and an encounter
+table can roll it, so no unique foe stands as kin. Its level is at most the named foe's or the player's plus three
+(`KIN_LEVEL_SLACK`). In a dungeon the table is a dungeon's, so no rider or snow wolf stands there. On dry floor no kin
+is a swimmer. A group shares one truce (`campId`), since a family can span teams that fight.
+
+**Families** (`KIN_FAMILIES`). A foe's family is its own team: the Daedra, the Undead, the Orcs. Daggerfall gives most
+beasts a team of their own, so those are joined:
+
+- the crawlers: vermin, spiders and scorpions
+- the beasts: bears, tigers, werebeasts and dragonlings
+- the wild folk: harpies, centaurs, giants, nymphs, spriggans and Medusas
+
+A Daedra's kin also hold the Imp. Where no kin is in reach, the group is all one kind.
 
 **The plain foe's loot** (`src/systems/foeLootCap.js`). A plain foe (no elite, champion, revenant, named or world-boss
 mark, and not a boss) drops at most 3 items, gold included (`PLAIN_FOE_LOOT_CAP`), or 5 in an Elite Dungeon
@@ -73,7 +81,7 @@ level (`src/systems/eliteFoes.js` `eliteRareChance`).
   one, a third nothing** (Mac).
 - **Two foes a player; when one party member searches, no one else can for five hours; the party sees what the looter
   sees** (Mac). The five hours are the party's, not the room's: a stranger is no one of the party.
-- **The foes a search wakes are mixed within one team, not one creature over and over** (the owner).
+- **The foes a search wakes are mixed within one family, not one creature over and over** (the owner).
 - **Reach is 1.6 m from the body**, a departure from measuring from the eye as a door does.
 - **A plain foe drops at most 3 items, 5 in an Elite Dungeon; white, blue rare, yellow very rare, orange almost
   impossible; bosses are not affected** (Mac).

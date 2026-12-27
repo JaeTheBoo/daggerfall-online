@@ -334,6 +334,9 @@ test('balance log: a room\'s line names what it stood, for whom, and its hero th
     { kind: 'Orc', level: 6, marks: [], count: 2, dead: 1, health: 40, damageScale: 1.25 },
     { kind: 'Orc', level: 6, marks: ['elite'], count: 1, dead: 0, health: 200, damageScale: 3.75 },
   ]);
+  assert.equal(line.far, 0, 'near a city, or in no dungeon');
   noteRoomStood(room, null, [], null);
   assert.equal(balance().length, 1, 'a room with no foes of its own writes nothing');
+  noteRoomStood({ ...room, farGrade: 2 }, null, [orc], null);
+  assert.equal(balance()[1].far, 2, 'a dungeon far from a city says its grade');
 });

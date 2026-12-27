@@ -348,6 +348,7 @@ export function resolveHover(hit, { name = null, contents = null } = {}) {
   // UXB1-N: a namer's TONE - how the title is coloured (worldTooltips.js houseContainerHover's `private`). Carried only
   // when a namer says one, so every other frame keeps its shape.
   if (typeof named.tone === 'string' && named.tone) f.tone = named.tone;
+  if (named.skulls > 0) f.skulls = named.skulls;   // a far dungeon's, under its lines
   return renowned(f);
 }
 
@@ -447,5 +448,5 @@ function withEffects(f, effects) {
 export function frameSignature(f) {
   if (!f) return null;
   const rows = f.rows.map((r) => `${r.name}\u0002${r.stack}\u0002${r.rarity ?? ''}${r.mine ? '\u0002m' : ''}`).join('\u001f');   // PARTY-LOOT: a row's owner is painted, so it is signed
-  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\u001f')}` : ''}`;   // an effect read at a new rank repaints; RENOWN1: the boxed Renown is painted, so it is signed; UXB1-N: a tone that changes repaints
+  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.skulls ? `|skulls:${f.skulls}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\u001f')}` : ''}`;   // an effect read at a new rank repaints; RENOWN1: the boxed Renown is painted, so it is signed; UXB1-N: a tone that changes repaints
 }

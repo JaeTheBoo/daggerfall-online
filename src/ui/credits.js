@@ -159,6 +159,23 @@ export const CREDITS = Object.freeze({
     }),
     Object.freeze({
       get title() {
+        return t('credits.riarey.title', 'Skull Game Icons');
+      },
+      author: 'Tanya Riarey',
+      get what() {
+        return t(
+          'credits.riarey.what',
+          'The skull on the signs of dungeons far from a city, recoloured dark with a green light and red eyes.',
+        );
+      },
+      get terms() {
+        return t('credits.riarey.terms', 'Public domain (CC0).');
+      },
+      vendor: Object.freeze(['riarey-skulls']),
+      link: 'https://opengameart.org/content/skull-game-icons',
+    }),
+    Object.freeze({
+      get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },
       // CSA-A: two codebook headers FMOD strips from a Unity audio clip, needed to turn Come Sail Away's sounds back into Ogg files

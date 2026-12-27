@@ -12,8 +12,8 @@
   {
     "name": "OW5b-D1-lairs-spend-the-twelve",
     "file": "src/systems/travel/travelDungeons.js",
-    "old": "  const inGrid = (g) => (!g.found || g.spawn) && Math.max(Math.abs(g.x - at.x), Math.abs(g.y - at.y)) <= grid;",
-    "new": "  const inGrid = () => false;",
+    "old": "  const always = (g) => inGrid(g) || (g.spawn && !g.found);",
+    "new": "  const always = (g) => g.spawn && !g.found;",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],

@@ -56,6 +56,7 @@ import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
 import { HIT_TAGS, tagHit, showWord } from '../ui/hitNumbers.js';   // TELL9: the words on the hit
 import { backstabCounts, tongueUses } from '../systems/skillUses.js';   // the rules the game server counts by as well
+import { richerGold } from '../world/dungeon/dungeonRichness.js';
 import { comprehendLanguagesChance } from '../systems/effects.js';   // X11: the pacification bonus DFU reads inside its own formula
 
 // ---- DaggerfallUnityItem.GetWeaponSkillUsed / GetWeaponSkillIDAsShort ----
@@ -149,15 +150,15 @@ const PLAIN_FOE_LOOT_KEEP_BEFORE = 0.5;
  *  Renown 1 online, three in four offline and at Renown 20, 87.5% at Renown 40. */
 export const plainFoeLootKeep = (quarters = renownLootQuarters()) => lootEased(PLAIN_FOE_LOOT_KEEP_BEFORE, PLAIN_FOE_LOOT_KEEP, quarters);
 const eliteLooted = (entity) => !!(entity?.eliteFoe || entity?.elite || championOf(entity));
-// ELITE: `lootDropMult` scales every item category's chance (gold untouched, as the humanoid cut);
-// `lootQualityMult` scales the rarity ladder's odds. Both 1 everywhere but an elite dungeon.
+// ELITE: `lootDropMult` scales every item category's chance, `lootQualityMult` the rarity ladder's odds and `goldMult`
+// the body's gold. All 1 everywhere but an elite dungeon and one far from a city (systems/loot/farLoot.js).
 // PARTY-LOOT (2026-10-14, Mac: "Shared base + personal bonus"): EVERY TERM OF THE ROLL IS AN ARGUMENT. A room's shared
 // base (systems/roomLoot.js) is this chain run on the room's dice and the room's terms - the party's level and gender in
 // `player`, Luck 50, RENOWN-LOOT's first stage - so nothing here may read the roller's page behind the caller's back:
 // the dice reach every draw (the table's, the kit's variant and its poison were Math.random), and `quarters`, `luck` and
 // `find` default to the roller's own (renownLootQuarters, the live Luck, legendaryFindMult) only when the caller names
 // none. `rejects`, when given, receives the pieces PLAIN-LOOT's keep let go - the personal bonus's own draw.
-export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null } = {}) {
+export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, goldMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null } = {}) {
   const itemChanceScale = (isHumanoid(entity) ? HUMANOID_LOOT_ITEM_SCALE : 1) * lootDropMult;
   const ease = quarters;   // RENOWN-LOOT: the roller's Renown, read once for the keep and the ladder alike (PARTY-LOOT: the caller's terms)
   const ownParts = isOnlinePage();   // online a body carries its own parts and its ground's herb (systems/loot/foeParts.js)
@@ -180,6 +181,7 @@ export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Mat
   if (plain) entity.lootCap = plain.cap;
   rollCorpseLoot(entity, basics, { rolls, luck, find, qualityMult: lootQualityMult, weights: plain?.plainLadder ? plainFoeRarityWeights(ease) : null, level: lootGateLevel(player) });   // PARTY-LOOT: the caller's Luck and finders; AUDIT UPDATE L4: and its level (LOOT-GATE) - a scene's first foes are rolled before any host frame; MENTOR2: a mentor's real one
   capFoeLoot(entity);
+  entity.items = richerGold(entity.items, goldMult);   // after the cap, which folds the gold and keeps it whole
   if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);   // a herb of the ground its room's roll names, none outside one
   return entity.items;
 }

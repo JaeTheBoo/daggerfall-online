@@ -625,6 +625,7 @@ export function cloneDungeon(template, dungeonName) {
   return {
     ...template,
     name: dungeonName,
+    oceanHole: true, // still on its template's place on the map, which says nothing of the abyss
     dungeon: { ...template.dungeon, blocks: template.dungeon.blocks.map((b) => ({ ...b })) },
   };
 }

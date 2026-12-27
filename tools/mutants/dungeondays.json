@@ -642,8 +642,8 @@
   {
     "name": "dayrich-pile-unmoved",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
-    "new": "scale.itemChanceScale ?? 1;",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness * far;",
+    "new": "(scale.itemChanceScale ?? 1) * far;",
     "tests": [
       "test/world/dungeonrichness.test.js"
     ]
@@ -651,8 +651,8 @@
   {
     "name": "dayrich-elite-share-lost",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
-    "new": "place.richness;",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness * far;",
+    "new": "place.richness * far;",
     "tests": [
       "test/systems/sd4a_super.test.js"
     ]
@@ -660,8 +660,8 @@
   {
     "name": "dayrich-gold-unmoved",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw }), place.richness);",
-    "new": "generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw });",
+    "old": "{ itemChanceScale, plantDraw }), place.richness * far);",
+    "new": "{ itemChanceScale, plantDraw }), far);",
     "tests": [
       "test/world/dungeonrichness.test.js"
     ]

@@ -15,32 +15,9 @@ import { travellerMarkOf, travellerDue, TRAV_SHIP, isShipMark } from '../../src/
 import { TRANSPORT_MODES } from '../../src/systems/transport.js';
 import { readTravellerMarks, travellerMarksKey, TRAVELLER_MARK_CSS } from '../../src/ui/partyMapMarks.js';
 import { paintInkOverlay } from '../../src/ui/ink/inkMap.js';
+import { travelHudDocument } from '../travelHudDocument.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-
-/** A document just real enough for the readout (tv5's own shape, trimmed): elements, and a canvas whose 2D context
- *  records each call with its arguments. */
-function fakeDoc() {
-  const calls = [];
-  const ctx = new Proxy({}, {
-    get: (t, k) => (k in t ? t[k] : k === 'measureText' ? (s) => ({ width: String(s).length * 7 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (...a) => { calls.push([k, ...a]); }),
-    set: (t, k, v) => { t[k] = v; return true; },
-  });
-  const win = { devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720, addEventListener() {}, removeEventListener() {} };
-  const doc = { defaultView: win, fonts: null };
-  const mk = (tag) => {
-    const n = {
-      tagName: tag.toUpperCase(), className: '', textContent: '', id: '', children: [], style: { setProperty() {} }, ownerDocument: doc,
-      attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
-      append(...c) { this.children.push(...c); }, remove() {}, addEventListener() {}, isConnected: true,
-      width: 0, height: 0, getBoundingClientRect() { return { width: 0, height: 0 }; },
-    };
-    if (tag === 'canvas') n.getContext = () => ctx;
-    return n;
-  };
-  Object.assign(doc, { createElement: mk, createElementNS: (_, tag) => mk(tag), getElementById: () => null, querySelectorAll: () => [], head: mk('head'), body: mk('body') });
-  return { doc, calls };
-}
 
 test('OWS1 law: the mark\'s way at sea is TRAV_MODES\' ship - the mark of a traveller at a helm carries it, the relay\'s shape law takes it, and a changed way is sent at once', () => {
   assert.equal(TRAV_SHIP, TRAV_MODES.indexOf('ship'));
@@ -64,7 +41,7 @@ test('OWS1 readout: a mark whose kind says ship is drawn as a hull under a sail 
   assert.equal(hud.isShipKind({ kind: 'place' }), false);
   assert.equal(hud.isShipKind({ kind: 'traveller shipwright' }), false, 'the word, not a part of one');
   const drawn = (kind, badge = undefined) => {
-    const { doc, calls } = fakeDoc();
+    const { doc, calls } = travelHudDocument();
     hud.showTravelViewHud({}, doc);
     try {
       hud.updateTravelViewHud({ feet: null, heading: null, yaw: 0, where: '', marks: [{ key: 'trav:a', x: 400, y: 300, front: true, label: 'Bran', kind, badge }] });

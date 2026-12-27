@@ -106,7 +106,10 @@ import { isPrivateersHold } from '../../systems/startDungeon.js';
 import { isArenaFloor } from '../../world/arena/arenaFloor.js';
 import { chooseRandomEnemy, resolveEncounterTableIndex } from '../../systems/encounters.js';
 import { encounterTableChoices } from '../../characters/encounterTableDoor.js';
-import { pickFoeKin } from '../../characters/foeKin.js';
+import { kinPickerOf } from '../../characters/foeKin.js';
+import { farTermsOf, farWavePickers } from '../../characters/farFoes.js';
+import { farLootAt } from '../../systems/loot/farLoot.js';
+import { dungeonFarGrade } from '../../systems/dungeon/farDungeon.js';
 import { dungeonPlace } from '../../characters/dungeonEnemies.js';
 import { effectiveLevel } from '../../systems/mentorMode.js';
 import { elitesAllowed } from '../../systems/eliteFoes.js';
@@ -328,15 +331,28 @@ export function createDelveHost({
   /** My machine stands this site's foes: offline always, online while the room names it. */
   const foesMine = (r) => !online() || !!r.me?.fm;
   const lv = () => effectiveLevel(player());
+  /** The dungeon's far grade, which the page has online alone. */
+  const farGrade = () => (online() ? dungeonFarGrade(location) : 0);
   /** My vault: the dungeon's pile, its piece and gold at my level (DELVE-VAULT). */
   const myVault = () =>
-    rollVault(rollPile, lv(), vaultSource(location?.mapTableData?.dungeonType, tier === 'elite', lv()));
+    rollVault(
+      rollPile,
+      lv(),
+      vaultSource(location?.mapTableData?.dungeonType, tier === 'elite', lv(), farLootAt(farGrade(), lv())),
+    );
+  const dungeonType = location?.mapTableData?.dungeonType;
+  const wavePickers = farWavePickers(
+    {
+      pick: () => chooseRandomEnemy({ ...place, dungeonType, playerLevel: lv(), local: true }),
+      kin: (type) => kinPickerOf(type, lv(), { underground: true }), // a group's foes past its first: of the first one's family, mixed
+    },
+    // online and far from a city, some are turned into stronger creatures, as the dungeon's own foes are
+    () => ({ terms: farTermsOf(farGrade(), lv()), dungeonType }),
+  );
   const foeHost = {
     spawn: (type, at, opts) => api.spawnLooseFoe(type, at, linked() ? { ...opts, delve: true } : opts), // DLV3: online, the encounter's own grant kind
     remove: (f) => api.removeLooseFoe(f),
-    pick: () =>
-      chooseRandomEnemy({ ...place, dungeonType: location?.mapTableData?.dungeonType, playerLevel: lv(), local: true }),
-    kin: (type) => pickFoeKin(type, lv()), // a group's foes past its first: of the first one's team, mixed
+    ...wavePickers,
     elites: () => elitesAllowed({ inRoom: online() }),
     // online, the game server tells the site's room each of its foes it kills (delveKills.js)
     tag: (stamp) => (linked() ? delveKillTag(hash, stamp.i, stamp.cap ? 0 : stamp.w, delveLayer()) : null),
