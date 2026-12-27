@@ -117,7 +117,7 @@ test('F049: dungeon drowning calls the REAL 3-argument damage door, not the file
   const i = DUNGEON_CTX.indexOf("if (breathStep(playerEntity, submerged, _breathState) === 'drowned')");
   assert.ok(i > 0, 'the drowned arm is there');
   const arm = DUNGEON_CTX.slice(i, i + 800);
-  assert.ok(arm.includes('hurtEntity(playerEntity, playerEntity.health, { bypassShield: true });'),
+  assert.ok(arm.includes("landHarmAs('drowning', hurtEntity, playerEntity, playerEntity.health, { bypassShield: true });"),
     'the import, which takes (entity, dmg, opts)');
   assert.equal(/\bhurtPlayer\(playerEntity, playerEntity\.health/.test(arm), false,
     'never the shadowing wrapper - it would take the entity as the damage');

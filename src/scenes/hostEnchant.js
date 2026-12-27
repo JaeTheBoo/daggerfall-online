@@ -34,6 +34,7 @@ import { raidSpotOpen } from '../player/enterExit.js';   // PACK-OPEN: a raid's 
 import { placeFoeEnv, entityOccupancy, heldSpots, holdSpotWhile } from './quest/questFoeHost.js';   // QUEST-WAVE: the held spots' one home
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { sparedByPlayer } from '../combat/friendlyFire.js';   // AUDIT NAV2 F55: who the drain passes by
+import { withHarmCause } from '../systems/harmCause.js';
 import { summonedBody } from '../systems/foeLootCap.js';   // RPT1026-PROGRESS: an artifact's summon carries no loot
 
 /** The law REFUSES a spot DFU would have rejected - no floor under it,
@@ -164,7 +165,7 @@ export function createEnchantCtx({
     // magic round - and worldTick's per-round ctx was the only mount
     // in the tree that carried hurtSelf, so the -4000-point drawback
     // cost the player nothing at the two doors that spend it.
-    hurtSelf: (n) => { if (n > 0) sinks?.hurt?.(n); },
+    hurtSelf: (n) => { if (n > 0) withHarmCause('wornItem', () => sinks?.hurt?.(n)); },
     say,
     // S40: CastWhenHeld.cs:135 - a held enchantment degrades at 60 per
     // round while the player is resting and 4 otherwise. The rest

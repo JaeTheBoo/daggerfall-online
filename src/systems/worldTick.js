@@ -28,6 +28,7 @@ import { skillValue, tallyMovementSkill, SKILLS } from './skills.js';   // MOVE-
 import { paceJump, JUMP_CREDIT_BANK } from './skillUses.js';   // the jump's pace, the game server's too
 import { timeScale } from './timeScale.js';   // RPT1026-PROGRESS: a journey's acceleration, which trains at the real clock
 import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, killIfAnyLiveStatZero } from './statMods.js';
+import { withHarmCause } from './harmCause.js';
 import { decayEnemyAlert } from './encounters.js';   // PlayerEntity.Update:380-384, the 8-hour alert decay
 import { dice100, setPlayerStruckHook } from '../combat/formulas.js';
 import { installPcaao } from '../combat/pcaao.js';   // PCO1: the mod's RegisterOverride, once, for every host
@@ -352,7 +353,7 @@ function roundSunBurn(sinks) {
   return (amount) => {
     if (hasBurned) return;
     hasBurned = true;
-    sinks?.hurt?.(amount);
+    withHarmCause('sunlight', () => sinks?.hurt?.(amount));
   };
 }
 
@@ -396,7 +397,7 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
   // disease's final day lands and the same round's tick removes the
   // expired entry (DFU removes at the end of the same DoMagicRound).
   for (let r = from; r < to; r++) {
-    updateDiseases(entity, Math.floor((r + 1) / MINUTES_PER_DAY), sinks, rolls, say);
+    withHarmCause('disease', () => updateDiseases(entity, Math.floor((r + 1) / MINUTES_PER_DAY), sinks, rolls, say));
     // V1: the two infections override UpdateDisease and manage their
     // own lifecycle, so diseases.js skips them and they run here - in
     // the SAME round, because in DFU they are the same DoMagicRound
@@ -418,8 +419,8 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     consumeVampirismPending(entity, { now: clockMinutes });
     lycanthropyMagicRound(entity, { nowMinutes: r + 1, clockMinutes, skyMinutes: sky, moonNight: Number.isFinite(skyMinutes), say });   // DISC10-E V1: the round for the nag's cadence, the clock for the kill; LIVED1: the sky's for the moon; TIME2: a sky handed is the online lane, where the full moon forces its night alone
     vampirismMagicRound(entity, { nowMinutes: clockMinutes, skyMinutes: sky });   // DISC10-D V1: IsSatiated reads the clock (VampirismEffect.cs:238-241); LIVED1: VAMP-DAY's day the sky's
-    updatePoisons(entity, r + 1, sinks, rolls, say);
-    tickActiveEffects(entity, sinks, rolls, { worldMinute });
+    withHarmCause('poison', () => updatePoisons(entity, r + 1, sinks, rolls, say));
+    withHarmCause('spell', () => tickActiveEffects(entity, sinks, rolls, { worldMinute }));   // a round of a foe's spell names its foe itself (effects.js)
     // E1: the enchantment pump rides the SAME round (DoMagicRound's
     // tail runs the MagicRound item payloads, EntityEffectManager.cs
     // :1755-1770) - one home here means every host's player AND foes
@@ -427,10 +428,10 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     // damage (UserTakesDamage/HealthLeech) through the caller's own
     // damage sink so death fires.
     const burnInSun = roundSunBurn(sinks);
-    enchantmentMagicRound(entity, r + 1, {
+    withHarmCause('wornItem', () => enchantmentMagicRound(entity, r + 1, {
       nowMinutes: r + 1,
       ctx: { ...(enchantCtx ?? {}), hurtSelf: (n) => sinks?.hurt?.(n), burnInSun, say },
-    });
+    }));
     // RF1: the entity's modifier folds ride the same round, AFTER the
     // enchant fold - the equip listener keeps them current between
     // rounds; here is where a switch press is felt on a worn set.
@@ -438,7 +439,7 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     // V2c: PassiveSpecials rides the same round, AFTER the enchant
     // fold - its magery arm SUMS the two producers into the one
     // maxMagickaModifier the accessor reads. Player-gated inside.
-    passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks, burnInSun });   // DISC10-D V1: the cadence off the round, the sky off the clock (LIVED1: the world's)
+    withHarmCause('holyGround', () => passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks, burnInSun }));   // DISC10-D V1: the cadence off the round, the sky off the clock (LIVED1: the world's)
     for (const fn of _roundHooks.values()) fn(entity, { nowMinutes: r + 1, sinks, say });   // RR1: EntityEffectBroker.OnNewMagicRound's other subscribers (a mod's, by name)
     rounds++;
   }
@@ -984,7 +985,7 @@ function tickPlayerMinutesOnce({
   // for the HUD.
   let felt = null;
   if (survival && nowMinutes > lastMinutes) {
-    felt = runSurvivalMinutes(entity, lastMinutes, nowMinutes, survival.env ?? {}, { ...(survival.deps ?? {}), sinks: survival.deps?.sinks ?? sinks, rolls, skyFollows: !_sharedClock });   // AUDIT C&C E5: offline the sky is this clock, and a jump's minutes are felt at their own hour
+    felt = withHarmCause('survival', () => runSurvivalMinutes(entity, lastMinutes, nowMinutes, survival.env ?? {}, { ...(survival.deps ?? {}), sinks: survival.deps?.sinks ?? sinks, rolls, skyFollows: !_sharedClock }));   // AUDIT C&C E5: offline the sky is this clock, and a jump's minutes are felt at their own hour
   } else if (!survival) {
     clearSurvivalMods(entity);   // AUDIT SURV A: the mod off (or a host with no reader) leaves no drain behind
     if (!survivalOn() && nowMinutes > lastMinutes) pauseSurvival(entity, lastMinutes, nowMinutes);   // AUDIT SURV-TIERS: Off's minutes are nobody's needs (needs.js pauseSurvival) - a host with no reader while the arc is ON keeps WORLD5's clocks
@@ -995,7 +996,7 @@ function tickPlayerMinutesOnce({
   // here rather than in runMagicRounds because DFU's is not a magic
   // round - it is Update()'s refreshMods timer, and Time.deltaTime is
   // zero under a paused UI, which is why a rest cannot kill you this way.
-  killIfAnyLiveStatZero(entity, sinks, realSeconds);
+  withHarmCause('drainedAttribute', () => killIfAnyLiveStatZero(entity, sinks, realSeconds));
 
   // AUDIT 23 (entity-1): NO advancement here. DFU's PlayerEntity.Update
   // (:347-538) runs no RaiseSkills; the only call sites in the whole

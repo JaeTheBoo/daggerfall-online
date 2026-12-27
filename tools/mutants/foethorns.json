@@ -56,8 +56,8 @@
   {
     "name": "FOE-THORNS-logged-as-no-foes",
     "file": "game-server/src/balanceLog.js",
-    "old": ", [GS_PAGE_HARM.thorns]: 'thorns' });",
-    "new": " });",
+    "old": ", [GS_PAGE_HARM.thorns]: 'thorns'",
+    "new": "",
     "tests": [
       "test/server/gameserver_pageharms.test.js"
     ]

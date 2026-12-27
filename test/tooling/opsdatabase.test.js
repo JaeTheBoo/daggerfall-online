@@ -75,7 +75,7 @@ test('database watch: every figure the dashboard asks for is one a collector wri
 
 test("database watch: a link between the dashboards never carries the box, which the other's menu may lack", () => {
   // Boxes opens on the CI box, the first of its two. The Database menu lists only a box with the game.
-  for (const file of ['boxes.json', 'database.json']) {
+  for (const file of ['boxes.json', 'database.json', 'combat.json']) {
     const links = JSON.parse(read(`infra/ops/dashboards/${file}`)).links ?? [];
     assert.ok(links.length > 0, `${file} links to the other dashboards`);
     for (const link of links) assert.equal(link.includeVars, false, `${file}: ${link.title}`);

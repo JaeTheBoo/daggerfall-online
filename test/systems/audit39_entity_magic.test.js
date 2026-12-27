@@ -234,7 +234,7 @@ test('AUDIT 39 #84: the WheneverUsed leech bills the wearer at BOTH doors', () =
   // reaches only the magic round. WAVE D: the mount BODY is
   // scenes/hostEnchant.js, so the drawback bills at both doors in
   // every host that mounts it rather than in the one that had a copy.
-  assert.match(read('src/scenes/hostEnchant.js'), /hurtSelf: \(n\) => \{ if \(n > 0\) sinks\?\.hurt\?\.\(n\); \},/);
+  assert.match(read('src/scenes/hostEnchant.js'), /hurtSelf: \(n\) => \{ if \(n > 0\) withHarmCause\('wornItem', \(\) => sinks\?\.hurt\?\.\(n\)\); \},/);
 });
 
 test('AUDIT 39 #85: the strike stamps the LIVE classic minute, so the timed leech switches off', () => {

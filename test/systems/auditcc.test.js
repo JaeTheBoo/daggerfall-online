@@ -139,7 +139,7 @@ test('AUDIT C&C E5: A JUMP\'S MINUTES ARE FELT AT THEIR OWN HOUR AND MONTH OFFLI
   const one = (skyFollows) => { const e = body(from); runSurvivalMinutes(e, from, from + 1, skyAt(MOUNTAIN, from + 600), deps({ skyFollows })); return e.survival.felt; };
   assert.equal(one(true), one(false), 'one minute is lived in the host\'s env');
   // the tick says it: offline (no shared clock) the sky is the clock
-  assert.match(read('src/systems/worldTick.js'), /runSurvivalMinutes\(entity, lastMinutes, nowMinutes, survival\.env \?\? \{\}, \{ [^\n]*skyFollows: !_sharedClock \}\);/);
+  assert.match(read('src/systems/worldTick.js'), /runSurvivalMinutes\(entity, lastMinutes, nowMinutes, survival\.env \?\? \{\}, \{ [^\n]*skyFollows: !_sharedClock \}\)\);/);
 });
 
 test('AUDIT C&C T1: WHAT THE DOLL DRAWS OVER THE CUIRASS COVERS IT - COVERING_CHEST is the four robes (drawOrder 80 to the cuirass\'s 50; a cloak\'s 90), where SURV1\'s reading of the IL had a strap and a surcoat beside them and the mod\'s own list adds three gowns the doll draws under the cuirass', () => {

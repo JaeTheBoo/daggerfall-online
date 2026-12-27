@@ -1,0 +1,166 @@
+[
+  {
+    "name": "HARMCAUSE-untold-doors-stay-untold",
+    "file": "src/characters/playerEntity.js",
+    "old": "  tellHarm(entity, dmg, before, cause);\n",
+    "new": "  if (portSays) tellHarm(entity, dmg, before, cause);\n",
+    "tests": [
+      "test/systems/harmcause.test.js",
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-a-dead-body-loses-health",
+    "file": "src/characters/playerEntity.js",
+    "old": "  if (!(took > 0)) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/harmcause.test.js",
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-the-landing-outlasts-the-hurts-own-word",
+    "file": "src/characters/playerEntity.js",
+    "old": "  const landing = named ? { cause: named, foe: null } : harmCauseLanding();",
+    "new": "  const landing = harmCauseLanding() ?? { cause: named, foe: null };",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-never-ends",
+    "file": "src/systems/harmCause.js",
+    "old": "    landingNow = outer;",
+    "new": "",
+    "tests": [
+      "test/systems/harmcause.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-a-hosts-call-loses-its-cause",
+    "file": "src/systems/harmCause.js",
+    "old": "withHarmCause(cause, () => land(...given));",
+    "new": "land(...given);",
+    "tests": [
+      "test/systems/harmcause.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-a-potion-read-as-a-trap",
+    "file": "src/systems/harmCause.js",
+    "old": "  return terms ? 'spell' : 'trap';",
+    "new": "  return 'trap';",
+    "tests": [
+      "test/systems/harmcause.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-poison-unnamed",
+    "file": "src/systems/worldTick.js",
+    "old": "    withHarmCause('poison', () => updatePoisons(entity, r + 1, sinks, rolls, say));",
+    "new": "    updatePoisons(entity, r + 1, sinks, rolls, say);",
+    "tests": [
+      "test/systems/harmcause.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-a-drowning-told-whole",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "source && 'foe' in source ? harm.dmg : harm.took",
+    "new": "harm.dmg",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-the-last-blows-foe-blamed",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (harm.cause) return { cause: harm.cause };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-a-counted-blows-bleed-loses-its-foe",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (isFoe(attacker) && harmFrameFoe) foeIds.set(attacker, harmFrameFoe);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-lost-on-the-wire",
+    "file": "src/net/gsWire.js",
+    "old": "'i', 'xs', 'c']);",
+    "new": "'i', 'xs']);",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMCAUSE-causes-summed-together",
+    "file": "src/net/gsPageHarms.js",
+    "old": ",${harm.xs},${harm.c}`;",
+    "new": ",${harm.xs}`;",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMLINE-a-foe-counted-twice-a-visit",
+    "file": "game-server/src/balanceLog.js",
+    "old": "      visits: told.has(harm.source) ? 0 : 1,",
+    "new": "      visits: 1,",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "HARMLINE-no-cap",
+    "file": "game-server/src/balanceLog.js",
+    "old": ".slice(0, HARM_LINES_MOST)) {",
+    "new": ") {",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "HARMLINE-causes-left-out",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  for (const tally of [...visit.taken.values(), ...visit.otherTaken.values()]) {",
+    "new": "  for (const tally of visit.taken.values()) {",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "HARMLINE-elites-among-the-plain",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  if (marks.includes('elite')) return 'elite';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "HARMLINE-a-hall-read-as-a-dungeon",
+    "file": "game-server/src/tierFoes.js",
+    "old": "  if (!cell) return hallTier(level);",
+    "new": "  if (!cell) return null;",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "DEATHLINE-the-last-blow-blamed",
+    "file": "game-server/src/balanceLog.js",
+    "old": "landed: (sums.get(key)?.landed ?? 0) + blow.landed });",
+    "new": "landed: blow.landed });",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  }
+]

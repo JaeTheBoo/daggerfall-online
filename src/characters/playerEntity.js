@@ -25,6 +25,7 @@ import { pageHas } from '../systems/pageQuery.js';   // AUDIT ANTICHEAT A1: the 
 import { openGuardCeiling, closeGuardCeiling } from '../systems/powerCeiling.js';   // POWER-CEILING: the guards composed, held to one share kept
 import { shieldTake, shieldRuleFor, validShieldRule } from '../systems/spell/shieldRule.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
+import { harmCauseLanding } from '../systems/harmCause.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -335,6 +336,14 @@ const namedRegistry = (map) => (name, fn) => { if (typeof fn === 'function') map
 export const registerPlayerDamageMod = namedRegistry(_damageMods);
 export const registerPlayerDeathSave = namedRegistry(_deathSaves);
 export const registerPlayerHurtListener = namedRegistry(_hurtListeners);
+/**
+ * A HARM WITNESS hears every harm that takes the player's health, with its cause: also those a hurt listener is never
+ * told (a drowning, a collapse, a duel's blow). It records the harm and answers nothing. `fn(entity, harm)`, where the
+ * harm is `{ dmg, took, cause, foe }`: what came, the health it took, its cause (systems/harmCause.js) or null, and the
+ * enemy behind that cause, when it is known.
+ */
+const _harmWitnesses = new Map();
+export const registerPlayerHarmWitness = namedRegistry(_harmWitnesses);
 /** AUDIT WORLD-EVENTS L1-4 (RAISE BEFORE THE FALL): a HOLD on the player's body - `fn() -> boolean`, true while it lies down
  *  where it fell for a made level's raise (scenes/ketch/ketchClient.js): the motor held as paralysis holds it (the hosts'
  *  paralysis gate ORs `playerHeld()`, as it does `staffFrozen()`). */
@@ -414,6 +423,15 @@ function tellHurt(entity, dmg, before, after, saved = false) {
   const hurt = saved ? { dmg, before, after, saved: true } : { dmg, before, after };   // AUDIT 625 P1: a death turned aside says so
   for (const fn of _hurtListeners.values()) { try { fn(entity, hurt); } catch { /* as above */ } }
 }
+/** Tells the witnesses of a harm of `dmg` that has just taken `entity` down from `before` health. `named` is the cause
+ *  the hurt gave itself; without one it is the cause landing now (systems/harmCause.js withHarmCause). */
+function tellHarm(entity, dmg, before, named) {
+  const took = before - entity.health;
+  if (!(took > 0)) return;
+  const landing = named ? { cause: named, foe: null } : harmCauseLanding();
+  const harm = { dmg, took, cause: landing?.cause ?? null, foe: landing?.foe ?? null };
+  for (const witness of _harmWitnesses.values()) { try { witness(entity, harm); } catch { /* as above */ } }
+}
 
 /**
  * INT9 (AUDIT): A DEATH ANOTHER'S WORD DECIDED - the open zone's referee's fall (net/wild/wildRef.js): no withholding, no guild's
@@ -455,7 +473,7 @@ export function presentHeardDeath(entity) {
  * the ring - kills as it always has. AUDIT SD III (F10): and the Hour's own costs (scenes/world.js sdCastBack, the void;
  * sdHallHeard, the Orrery's lash) - a setback with one life a Hollow, never the death that ends it.
  */
-export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } = {}) {
+export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null, cause = null } = {}) {   // `cause`: a harm no foe's blow dealt (systems/harmCause.js), told to the witnesses alone
   tellDoorOpen(entity);   // AUDIT FINAL F10: first - whatever the door says below, this call is its word
   if (playerDamageWithheld()) return false;   // ARREST-SHIELD: before the shield pool AND before the SetHealth(0) door
   if (!(dmg > 0)) return false;
@@ -490,8 +508,10 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   }
   const wasAlive = (entity.health ?? 0) > 0;
   if (spare && wasAlive && entity.health - dmg < 1) {
+    const was = entity.health;
     entity.health = 1;
     surfacePlayer();
+    tellHarm(entity, was - 1, was, cause);
     try { spare(entity); } catch { /* the duel's word is not the blow's problem */ }
     return false;
   }
@@ -510,6 +530,7 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
     const was = entity.health;
     entity.health = 1;
     surfacePlayer();
+    tellHarm(entity, was - 1, was, cause);
     tellHurt(entity, was - 1, was, 1);
     return false;
   }
@@ -521,12 +542,14 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
     const was = entity.health;
     entity.health = 1;
     surfacePlayer();
+    tellHarm(entity, was - 1, was, cause);
     tellHurt(entity, was - 1, was, 1, true);
     return false;
   }
   const before = entity.health;
   entity.health = Math.max(0, entity.health - dmg);
   surfacePlayer();
+  tellHarm(entity, dmg, before, cause);
   if (portSays) tellHurt(entity, dmg, before, entity.health);
   // The TRANSITION, not the state. Firing on every call that finds health at
   // zero means an effect still ticking after the killing round re-presents the

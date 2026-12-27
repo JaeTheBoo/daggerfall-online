@@ -3,6 +3,7 @@
 // takes no blow, the exhaustion guard is the box, a rebuilt record takes its body with it, a Destroy()ed foe is no
 // container, a load and the teardown end this context's own flights, a magic round is nobody's blow unless its tick
 // says so, the rest decays the alert on the session's minute, and a bow shot's hit frame skips no draw.
+import { landHarmAs } from '../../src/systems/harmCause.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -198,6 +199,7 @@ function exhaustionHarness() {
     activeOverlay: null, _ctxDead: false, opts: {},   // opts: CSA-J's OnPlayerDeath door, none here
     markOutCold,   // AUDIT C&C N2: the collapse's hour marked a night on the ground for the needs (the real law)
     clampFatigue,   // AUDIT C&C N5: SetFatigue's clamp (the real law)
+    landHarmAs,   // the collapse's harm, by its cause (the real law)
   };
   state.advanceOwnMinutes = (n) => { state.classicMinutesRef.value += n; };   // TIME3: the collapse's hour is a counted raise of the same clock
   const i = D.indexOf('let _exhausted');

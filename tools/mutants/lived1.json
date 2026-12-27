@@ -66,8 +66,8 @@
   {
     "name": "LIVED1-the-disease-day-is-the-worlds",
     "file": "src/systems/worldTick.js",
-    "old": "    updateDiseases(entity, Math.floor((r + 1) / MINUTES_PER_DAY), sinks, rolls, say);",
-    "new": "    updateDiseases(entity, Math.floor(sky / MINUTES_PER_DAY), sinks, rolls, say);",
+    "old": "    withHarmCause('disease', () => updateDiseases(entity, Math.floor((r + 1) / MINUTES_PER_DAY), sinks, rolls, say));",
+    "new": "    withHarmCause('disease', () => updateDiseases(entity, Math.floor(sky / MINUTES_PER_DAY), sinks, rolls, say));",
     "tests": [
       "test/systems/lived1.test.js"
     ]

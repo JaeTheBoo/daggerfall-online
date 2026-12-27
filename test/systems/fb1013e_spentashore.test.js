@@ -211,13 +211,13 @@ function fnOf(src, head) {
 
 test('SPENT-ASHORE: all four hosts take the arm - a line, the share through the one door, no box, no death heard by Come Sail Away - before the box and the death hook; the dungeon asks the sand\'s fall first; no collapse is a SetHealth(0); each host\'s drains reach it', () => {
   const ARMS = {
-    'src/scenes/world.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', 'onExhaustedExterior();'], csa: 'csaRuntime.OnPlayerDeath()',
+    'src/scenes/world.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', "landHarmAs('exhaustion', onExhaustedExterior);"], csa: 'csaRuntime.OnPlayerDeath()',
       arm: /if \(out\.kind === 'spent'\) \{ townTalk\.say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
-    'src/scenes/exterior.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', 'onExhaustedExterior();'], csa: null,
+    'src/scenes/exterior.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', "landHarmAs('exhaustion', onExhaustedExterior);"], csa: null,
       arm: /if \(out\.kind === 'spent'\) \{ townTalk\.say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
-    'src/scenes/worldModes.js': { head: '  function onExhaustedInterior() {', drain: ['  const drainInteriorFatigue = (n) => {', 'onExhaustedInterior();'], csa: 'host.csaOnPlayerDeath?.()',
+    'src/scenes/worldModes.js': { head: '  function onExhaustedInterior() {', drain: ['  const drainInteriorFatigue = (n) => {', "landHarmAs('exhaustion', onExhaustedInterior);"], csa: 'host.csaOnPlayerDeath?.()',
       arm: /if \(out\.kind === 'spent'\) \{ say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
-    'src/scenes/dungeonContext.js': { head: '  function onExhausted() {', drain: ['  function drainFatigue(n) {', 'onExhausted();'], csa: 'opts.csaOnPlayerDeath?.()',
+    'src/scenes/dungeonContext.js': { head: '  function onExhausted() {', drain: ['  function drainFatigue(n) {', "landHarmAs('exhaustion', onExhausted);"], csa: 'opts.csaOnPlayerDeath?.()',
       arm: /if \(out\.kind === 'spent'\) \{ hudText\.add\(out\.line\); hurtEntity\(playerEntity, out\.damage, \{ bypassShield: true \}\); surfacePlayer\(\); return; \}/ },
   };
   for (const [file, h] of Object.entries(ARMS)) {
