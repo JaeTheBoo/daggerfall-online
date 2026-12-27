@@ -140,7 +140,7 @@
   {
     "name": "FULLGUARD-no-guard",
     "file": "src/characters/playerEntity.js",
-    "old": "  if (portSays && wasAlive && entity.health - dmg < 1 && entity.health >= (entity.maxHealth ?? Infinity) && _foeBlow()) {",
+    "old": "  if (metFull && entity.health - dmg < 1) {",
     "new": "  if (false) {",
     "tests": [
       "test/systems/sigil/fb1011b_fullguard.test.js"
@@ -149,8 +149,8 @@
   {
     "name": "FULLGUARD-any-hurt",
     "file": "src/characters/playerEntity.js",
-    "old": "entity.health >= (entity.maxHealth ?? Infinity) && _foeBlow()) {",
-    "new": "entity.health >= (entity.maxHealth ?? Infinity)) {",
+    "old": "return full && (_foeBlow() || _servedHurt);",
+    "new": "return full;",
     "tests": [
       "test/systems/sigil/fb1011b_fullguard.test.js"
     ]
@@ -158,8 +158,8 @@
   {
     "name": "FULLGUARD-from-any-health",
     "file": "src/characters/playerEntity.js",
-    "old": "entity.health >= (entity.maxHealth ?? Infinity) && _foeBlow()) {",
-    "new": "_foeBlow()) {",
+    "old": "return full && (_foeBlow() || _servedHurt);",
+    "new": "return _foeBlow() || _servedHurt;",
     "tests": [
       "test/systems/sigil/fb1011b_fullguard.test.js"
     ]
@@ -169,6 +169,51 @@
     "file": "src/systems/sigil/sigilSetPowers.js",
     "old": "setFoeBlowProbe(() => _pending != null); // FULL-GUARD (FIELD BUGS 2026-10-11b): the door asks this file's law of what a blow is",
     "new": "// FULL-GUARD (FIELD BUGS 2026-10-11b): the door asks this file's law of what a blow is",
+    "tests": [
+      "test/systems/sigil/fb1011b_fullguard.test.js"
+    ]
+  },
+  {
+    "name": "FULLGUARD-a-spell-kills",
+    "file": "src/characters/playerEntity.js",
+    "old": "  if (full) _landingsAtFull.add(landing);\n",
+    "new": "",
+    "tests": [
+      "test/systems/sigil/fb1011b_fullguard.test.js"
+    ]
+  },
+  {
+    "name": "FULLGUARD-a-second-harm-kills",
+    "file": "src/characters/playerEntity.js",
+    "old": "return _landingsAtFull.has(landing);",
+    "new": "return full;",
+    "tests": [
+      "test/systems/sigil/fb1011b_fullguard.test.js"
+    ]
+  },
+  {
+    "name": "FULLGUARD-a-spell-from-any-health",
+    "file": "src/characters/playerEntity.js",
+    "old": "return _landingsAtFull.has(landing);",
+    "new": "return true;",
+    "tests": [
+      "test/systems/sigil/fb1011b_fullguard.test.js"
+    ]
+  },
+  {
+    "name": "FULLGUARD-a-served-spell-kills",
+    "file": "src/characters/playerEntity.js",
+    "old": "return full && (_foeBlow() || _servedHurt);",
+    "new": "return full && _foeBlow();",
+    "tests": [
+      "test/systems/sigil/fb1011b_fullguard.test.js"
+    ]
+  },
+  {
+    "name": "FULLGUARD-a-spared-harm-told",
+    "file": "src/characters/playerEntity.js",
+    "old": "    if (was <= 1) return false;   // the rest of a spell that has already left them at 1\n",
+    "new": "",
     "tests": [
       "test/systems/sigil/fb1011b_fullguard.test.js"
     ]
