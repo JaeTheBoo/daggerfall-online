@@ -306,21 +306,27 @@ test('the picked kind is in every moment of the preview', async () => {
   }
 });
 
-test('Escape shuts the open font list and leaves the settings screen up', () => {
+test('Escape shuts the open font list and leaves the settings screen up', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
   const host = page.createElement('div');
   page.body.append(host);
   const menu = mountEnhancedMenu(host, { mode: 'boot', at: 'settings', hooks: {} });
   const button = (/** @type {string} */ words) =>
     host.querySelectorAll('button').find((/** @type {any} */ each) => each.textContent.startsWith(words));
-  button('Interface').click();
-  button('Customize').click();
-  byClass(host, 'drop-button')[0].click();
-  assert.equal(isDropDownOpen(), true);
-  keydown('Escape');
-  assert.deepEqual([isDropDownOpen(), byClass(host, 'numset').length], [false, 1]);
-  keydown('Escape');
-  assert.equal(byClass(host, 'numset').length, 0, 'the next one leaves the screen');
-  menu.unmount?.();
+  try {
+    button('Interface').click();
+    button('Customize').click();
+    await Promise.resolve(); // the preview starts, on the test's clock
+    byClass(host, 'drop-button')[0].click();
+    assert.equal(isDropDownOpen(), true);
+    keydown('Escape');
+    assert.deepEqual([isDropDownOpen(), byClass(host, 'numset').length], [false, 1]);
+    keydown('Escape');
+    assert.equal(byClass(host, 'numset').length, 0, 'the next one leaves the screen');
+  } finally {
+    menu.unmount();
+    mock.timers.reset();
+  }
 });
 
 test("the settings screen: the row is on the enhanced skin's map, reads as changed, and the tab's restore puts it back", () => {

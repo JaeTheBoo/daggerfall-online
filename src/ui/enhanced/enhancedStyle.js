@@ -166,8 +166,9 @@ button { font: inherit; background: none; border: 0; color: inherit; cursor: poi
    one still in it. The font shorthand only: a control keeps the UA's letter-spacing, as buttons always have. */
 select, input, textarea { font: inherit; }
 #app { height: 100dvh; }
-/* the drifting ground is larger than the window: cut off here, or the page has somewhere to scroll to and no way back */
-#app:has(> .px-ground) { position: relative; overflow: clip; }
+/* the drifting ground is larger than the window it fills. A hidden overflow still scrolls when a script brings a
+   section into view, and nothing brings it back: clipped, the window has nowhere to go. Over the hosts' own styles. */
+:has(> .px-ground) { overflow: clip !important; }
 
 /* ── SHELL ─────────────────────────────────────────────────
    Two columns and nothing else. Daggerfall's own start screen is
