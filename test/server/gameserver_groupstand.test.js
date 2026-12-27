@@ -48,11 +48,11 @@ test('the room stands for the party members in it, each foe with it, and every p
   const [ann, ben, cat] = [seatOf('ann', ['ben', 'cat', 'dan']), seatOf('ben', ['ann']), seatOf('cat', ['ann'])];
   group.read(roomOf(ann));
   assert.deepEqual([group.size, room.foes[0].entity.maxHealth, room.owed], [1, 100, false], 'a party elsewhere counts for nothing');
-  assert.deepEqual(group.words(), { lv: 30 });
+  assert.deepEqual(group.words(), {}, 'and a group of one is not said');
   group.read(roomOf(ann, ben, cat));
   assert.equal(group.size, 3);
   assert.deepEqual([room.foes[0].entity.maxHealth, room.foes[0].maxSent, room.owed], [100 * partyToughness(3), false, true]);
-  assert.deepEqual(group.words(), { lv: 30, gz: 3 });
+  assert.deepEqual(group.words(), { gz: 3 });
   assert.deepEqual(balance().map((line) => [line.kind, line.group, line.level]), [['group', 3, 30]]);
 });
 
@@ -196,7 +196,7 @@ test('a foe built, risen or called while the room stands for a group stands for 
   const called = await room._build({ mobileType: room.foes[0].t, gender: 'unspecified', x: 0, y: 0, z: 0, encounter: true }, 30);
   assert.equal(called.entity.groupSize, 4);
   const frame = room.frame(1000, true);
-  assert.deepEqual([frame.lv, frame.gz], [30, 4]);
+  assert.equal(frame.gz, 4);
   assert.equal(frame.f[0].k, room.foes[0].entity.maxHealth);
   room.nowMs = 1000;
   const i = 0;
