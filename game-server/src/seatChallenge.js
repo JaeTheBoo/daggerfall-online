@@ -57,7 +57,7 @@ export function copyChallengeLevel(e, f, terms) {
 
 /** The level a seat fights at, the mentored one while it mentors. A seat whose record is still being read stands at its
  *  seat's word. @param {any} seat @returns {number} */
-export const seatLevelOf = (seat) => (seat?.events?.tally ? effectiveLevel(seat.events.tally) : (seat?.level ?? 1));
+const seatLevelOf = (seat) => (seat?.events?.tally ? effectiveLevel(seat.events.tally) : (seat?.level ?? 1));
 
 /**
  * The hero's threat of a seat's level and its Renown, as its page reads its own (systems/heroThreat.js heroThreatOf):

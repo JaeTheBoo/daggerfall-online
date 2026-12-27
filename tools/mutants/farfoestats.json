@@ -168,55 +168,7 @@
     ]
   },
   {
-    "name": "FT-limit-at-any-level",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "  if (Math.max(effectiveLevel(player), foe.stoodLevel ?? 0) < BLOW_LIMIT_FROM_LEVEL) return damage;\n",
-    "new": "",
-    "tests": [
-      "test/combat/foeblowlimit.test.js",
-      "test/server/gameserver_farstats.test.js",
-      "test/scenes/farfoes_page.test.js"
-    ]
-  },
-  {
-    "name": "FT-limit-by-the-mentors-own-level",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "Math.max(effectiveLevel(player), foe",
-    "new": "Math.max(player.level, foe",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-limit-everywhere",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "foe?.blowsLimited !== true || ",
-    "new": "",
-    "tests": [
-      "test/combat/foeblowlimit.test.js",
-      "test/scenes/farfoes_page.test.js"
-    ]
-  },
-  {
-    "name": "FT-two-harms-two-hits",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "Math.max(0, most - taken)",
-    "new": "most",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-limit-past-the-share",
-    "file": "src/combat/foeBlowLimit.js",
-    "old": "Math.floor(player.maxHealth * BLOW_LIMIT_SHARE)",
-    "new": "Math.ceil(player.maxHealth * BLOW_LIMIT_SHARE)",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-a-buildings-foe-limited",
+    "name": "FT-a-buildings-foe-raised",
     "file": "src/systems/dungeon/dungeonFoeStand.js",
     "old": "  location.building !== true &&\n",
     "new": "",
@@ -225,7 +177,7 @@
     ]
   },
   {
-    "name": "FT-a-made-levels-foe-limited",
+    "name": "FT-a-made-levels-foe-raised",
     "file": "src/systems/dungeon/dungeonFoeStand.js",
     "old": "  madeLevelOf(location) === null &&\n",
     "new": "",
@@ -234,22 +186,12 @@
     ]
   },
   {
-    "name": "FT-the-arenas-foe-limited",
+    "name": "FT-the-arenas-foe-raised",
     "file": "src/systems/dungeon/dungeonFoeStand.js",
     "old": " &&\n  !isArenaFloor(location);",
     "new": ";",
     "tests": [
       "test/characters/farfoestats.test.js"
-    ]
-  },
-  {
-    "name": "FT-no-foe-limited",
-    "file": "src/systems/dungeon/dungeonFoeStand.js",
-    "old": "  limitBlowsOf(entity, roomLevel);\n",
-    "new": "",
-    "tests": [
-      "test/characters/farfoestats.test.js",
-      "test/server/gameserver_farstats.test.js"
     ]
   },
   {
@@ -280,55 +222,9 @@
     ]
   },
   {
-    "name": "FT-a-spell-unheld",
-    "file": "src/systems/effects.js",
-    "old": "limitedBlow(caster, target, damage, taken) : damage;",
-    "new": "damage : damage;",
-    "tests": [
-      "test/combat/foeblowlimit.test.js",
-      "test/server/gameserver_farstats.test.js"
-    ]
-  },
-  {
-    "name": "FT-a-players-spell-held",
-    "file": "src/systems/effects.js",
-    "old": "target?.isPlayer && !caster?.isPlayer ? limitedBlow",
-    "new": "!caster?.isPlayer ? limitedBlow",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-a-round-unheld",
-    "file": "src/systems/effects.js",
-    "old": "const n = foeSpellLimited(a.caster, target, casterDamageScaled(",
-    "new": "const n = ((_caster, _target, taken) => taken)(a.caster, target, casterDamageScaled(",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-each-harm-a-hit",
-    "file": "src/systems/effects.js",
-    "old": "schoolOf(e)), out.damage);",
-    "new": "schoolOf(e)));",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
-    "name": "FT-a-drain-unheld",
-    "file": "src/systems/effects.js",
-    "old": "foeSpellLimited(caster.entity, target, magnitude(e), out.damage)",
-    "new": "magnitude(e)",
-    "tests": [
-      "test/combat/foeblowlimit.test.js"
-    ]
-  },
-  {
     "name": "FT-server-stands-them-as-anywhere",
     "file": "game-server/src/foes.js",
-    "old": "    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);\n",
+    "old": "    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_farstats.test.js"
@@ -353,27 +249,9 @@
     ]
   },
   {
-    "name": "FT-server-harms-with-the-whole-blow",
-    "file": "game-server/src/seatVitals.js",
-    "old": "limitedBlow(f?.entity, { level: seatLevelOf(seat), maxHealth: L.max }, scaled)",
-    "new": "scaled",
-    "tests": [
-      "test/server/gameserver_farstats.test.js"
-    ]
-  },
-  {
     "name": "FT-log-says-no-fewest-hits",
     "file": "game-server/src/balanceLog.js",
     "old": "  addStep(steps, 'fewestHits', limited - struck);\n",
-    "new": "",
-    "tests": [
-      "test/server/gameserver_farstats.test.js"
-    ]
-  },
-  {
-    "name": "FT-log-says-no-limit",
-    "file": "game-server/src/balanceLog.js",
-    "old": "  addStep(blow.steps, 'blowLimit', raw - scaled);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_farstats.test.js"
@@ -386,24 +264,6 @@
     "new": "",
     "tests": [
       "test/server/gameserver_farstats.test.js"
-    ]
-  },
-  {
-    "name": "FT-page-blow-unheld",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "limitedBlow(f.entity, playerEntity, served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)))",
-    "new": "(served ? rolled : blowScaled(f.ai, _weighHit(f, rolled)))",
-    "tests": [
-      "test/scenes/gsserved_blow.test.js"
-    ]
-  },
-  {
-    "name": "FT-page-arrow-unheld",
-    "file": "src/scenes/foeShaft.js",
-    "old": "limitedBlow(shooter?.entity, playerEntity, served ? rolled : _weighHit(shooter, rolled))",
-    "new": "(served ? rolled : _weighHit(shooter, rolled))",
-    "tests": [
-      "test/scenes/farfoes_page.test.js"
     ]
   },
   {
@@ -425,13 +285,12 @@
     ]
   },
   {
-    "name": "FT-a-halls-hits-limited",
+    "name": "FT-a-halls-foe-raised",
     "file": "src/systems/dungeon/dungeonFoeStand.js",
     "old": "  !location.wildHall &&\n",
     "new": "",
     "tests": [
-      "test/characters/farfoestats.test.js",
-      "test/server/gameserver_zonehalls.test.js"
+      "test/characters/farfoestats.test.js"
     ]
   }
 ]

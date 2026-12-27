@@ -75,9 +75,8 @@ export class RoomGroup {
     }
   }
 
-  /** What a full foes frame says of the room: the level its foes stand at (`lv`), and its group past one (`gz`). */
+  /** What a full foes frame says of the room: its group past one (`gz`). */
   words() {
-    if (!this.room.level.dungeon?.blocks?.length) return {};
-    return { lv: this.room.playerLevel, ...(this.size > 1 ? { gz: this.size } : {}) };
+    return this.size > 1 ? { gz: this.size } : {};
   }
 }

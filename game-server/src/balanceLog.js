@@ -519,15 +519,14 @@ export function noteFelledBlow(foe, seat, { dmg, how, source = null, ally = fals
 
 /**
  * A foe's blow or shaft at a seat as the seat's count took it (seatVitals.js harm): `dmg` as the foe rolled it,
- * `scaled` after the foe's own scale, `raw` after the most one hit of a dungeon's foe takes, and `counted` after the
- * guard that keeps a full count from one blow, 0 for a miss.
+ * `raw` after the foe's own scale, `counted` after the guard that keeps a full count from one blow, 0 for a miss.
  * `counted` is the count's record of it, which the seat's guards are allowed against later (noteGuarded). A spell's
  * blow belongs to the spell landing open on the seat.
  * @param {any} room the room's foes @param {any} seat @param {any} foe
- * @param {{ dmg: number, scaled?: number, raw: number, counted: number, attack: string, spell: boolean, countedBlow: any }} blow
+ * @param {{ dmg: number, raw: number, counted: number, attack: string, spell: boolean, countedBlow: any }} blow
  * @param {number} nowMs
  */
-export function noteSeatStruck(room, seat, foe, { dmg, raw, scaled = raw, counted, attack, spell, countedBlow }, nowMs) {
+export function noteSeatStruck(room, seat, foe, { dmg, raw, counted, attack, spell, countedBlow }, nowMs) {
   const landing = openLanding;
   if (spell && landing && landing.seat === seat && landing.target === null) {
     landing.incoming += raw;
@@ -548,8 +547,7 @@ export function noteSeatStruck(room, seat, foe, { dmg, raw, scaled = raw, counte
     addStep(blow.steps, 'partyAndTelegraph', dmg - resolution.damage);
     blow.outcomes = outcomesOf(resolution);
   }
-  addStep(blow.steps, 'foeScale', scaled - dmg);
-  addStep(blow.steps, 'blowLimit', raw - scaled);
+  addStep(blow.steps, 'foeScale', raw - dmg);
   addStep(blow.steps, 'oneHitGuard', counted - raw);
   blow.landed = counted;
   if (countedBlow) countedBlows.set(countedBlow, blow);

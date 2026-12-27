@@ -102,9 +102,6 @@ row, so it still falls to one good hit.
 The page and the game server stand a foe by the same rule (`src/systems/dungeon/dungeonFoeStand.js` `standInDungeon`).
 Online the server's landing holds the hit, and the page holds its own number to it.
 
-A foe in any dungeon, near a city or far, also has a limit on what one of its hits takes from a strong player
-(`05-Combat/Balance-Arc.md`, A dungeon foe's hit has a limit).
-
 ## Who reads it
 
 - The page (`src/scenes/dungeonContext.js`) and the game server (`game-server/src/foes.js` `_stand`) turn the same

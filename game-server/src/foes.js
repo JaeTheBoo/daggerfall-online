@@ -345,7 +345,7 @@ export class RoomFoes {
     // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
     wearHallTier(entity, e, this.level);
     // Over them, what the dungeon itself makes of a foe. One led here is one its page stood loose.
-    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel, this.playerLevel);
+    standInDungeon(entity, e, this.level.location, this.farGrade, playerLevel);
     this.group.wear(entity, e);
     if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
