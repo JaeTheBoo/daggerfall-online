@@ -9,8 +9,7 @@ import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
-import { equipTableOf } from '../../src/systems/equip.js';
-import { itemEnchantments, ENCHANTMENT_TYPES, DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
+import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { servedRecord } from '../../src/systems/ownPowers.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src/systems/spellcast.js';
 import { allyCastable } from '../../src/systems/allyCast.js';
@@ -37,6 +36,7 @@ import { VIT_ALLY_M } from './seatVitals.js';
 import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
+import { heldEffects, ownCasts } from './recordCasts.js';
 import { BookWaits } from './bookWaits.js';
 import { withSpellLanding } from './balanceLog.js';
 import { bodyBurns } from './downBody.js';
@@ -110,28 +110,15 @@ function ownWardChance(sheet, spell, e, level) {
 /** Whether effect `e` is of the kind an entry names: the two kinds the server reads off a record's saved entries. */
 const ofKind = (kind, e) => (kind === 'spellReflection' ? isSpellReflectionEffect(e) : isComprehendLanguages(e));
 
-/** The spells of SPELLS.STD (`std`, by index) that the record's pieces cast when used. */
-function usedSpells(sheet, std) {
-  const out = [];
-  for (const item of Array.isArray(sheet.items) ? sheet.items : []) {
-    for (const e of (item && itemEnchantments(item)) ?? []) {
-      const spell = e?.type === ENCHANTMENT_TYPES.CastWhenUsed ? std?.get(e.param) : null;
-      if (spell) out.push(spell);
-    }
-  }
-  return out;
-}
-
 /**
- * The most the record casts of `kind` on itself at its casting level, its chance and its rounds: each spell of its own
- * book, and each its pieces cast when used, which land on the user as its own cast (hostMagic.js castByItemSelf). A
- * saved entry is the page's word, so it holds no more than this; a ward's chance is its school's past 100, as a self
- * cast freezes it.
+ * The most the record casts of `kind` on itself at its casting level, its chance and its rounds (recordCasts.js
+ * ownCasts). A saved entry is the page's word, so it holds no more than this; a ward's chance is its school's past
+ * 100, as a self cast freezes it.
  */
 function ownCap(sheet, kind, std) {
   const level = castingLevel(sheet);
   const cap = { chance: 0, rounds: 0 };
-  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : []), ...usedSpells(sheet, std)]) {
+  for (const spell of ownCasts(sheet, std)) {
     for (const e of spell?.effects ?? []) {
       if (!e || !ofKind(kind, e)) continue;
       cap.chance = Math.max(cap.chance, kind === 'spellReflection' ? ownWardChance(sheet, spell, e, level) : chanceValue(e, level));
@@ -201,15 +188,23 @@ export class RoomSpells {
     this.roundAt = -Infinity;
     /** Each Soul Trap a seat's spell laid, by its effect: the seat the soul goes to when the foe dies (`fell`). */
     this.traps = new WeakMap();
-    /** The seats' live magic (seatMagic.js) where the server lands a foe's spell itself; null where the page does. */
+    /** The seats' live magic (seatMagic.js): the wards and the buffs on each. Null until the room keeps it. */
     this.magic = null;
+    /** Whether the server lands a foe's spell on a seat itself (GS_FOE_SPELLS). Else the seat's page does. */
+    this.landsFoes = false;
     /** The casts whose spell a seat's book does not hold yet, waiting while its record is read again. */
     this.waits = new BookWaits(this);
   }
 
+  /** From here the server keeps what a seat's own casts, its mates' gifts and its bottles lay on it. */
+  keepsSeats() {
+    this.magic ??= new SeatMagic({ rolls: () => this.room.rolls(), std: () => this.book, openedOf: sheetOpened, vitals: this.room.vitals, roundMs: ROUND_MS, log: this.room.log, room: this.room.key });
+  }
+
   /** GS_FOE_SPELLS=server: from here a foe's spell lands on the server's own target for the seat it meets. */
   landsOnSeats() {
-    this.magic ??= new SeatMagic({ rolls: () => this.room.rolls(), std: () => this.book, openedOf: sheetOpened, vitals: this.room.vitals, roundMs: ROUND_MS, log: this.room.log, room: this.room.key });
+    this.keepsSeats();
+    this.landsFoes = true;
   }
 
   /**
@@ -440,13 +435,16 @@ export class RoomSpells {
   }
 
   /**
-   * A release made only of gifts, kept for its `gift` frame. An area of them lands on its caster too, as the client's
-   * does (hostMagic.js giveAreaToCaster), so the caster's count is credited now, and its own tongue judged.
+   * A release made only of gifts, kept for its `gift` frame. An area of them lands on its caster too, once, at the
+   * cast, as a self cast of the same effects (hostMagic.js giveAreaToCaster): its heals are credited now, its wards
+   * and its buffs stand on the caster, and its tongue and its reflection are judged.
    */
   _gives(seat, s, n, spell, level, from, nowMs) {
     if (spell.rangeType === 3 || spell.rangeType === 4) {
       this.room.vitals.healCast(seat, spell, level, seat, nowMs);
-      for (const e of spell.effects ?? []) if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
+      const own = { ...spell, rangeType: 0 };
+      this.magic?.selfCast(seat, own, level, nowMs);
+      this._self(seat, s, own, level, nowMs);
     }
     s.gifts.push({ n, spell, level, from: from.slice(), at: nowMs, flies: spell.rangeType === 2 || spell.rangeType === 4, given: new Set() });
     if (s.gifts.length > GIFTS_KEPT) s.gifts.shift();
@@ -790,11 +788,12 @@ export class RoomSpells {
   /**
    * A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat
    * it hunts. The chooser casts no spell whose effects all stand on its target already. Where the server lands a
-   * foe's spell that target is the seat's live one (seatMagic.js), so a hold the server keeps is not cast again.
+   * foe's spell that target is the seat's live one (seatMagic.js), so a hold the server keeps is not cast again. Else
+   * it is the record's sheet, since only the page knows what a foe's spell left.
    */
   decide(f, body, dt) {
     body.seat.sheet ??= stockSheet();
-    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;
+    const target = this.landsFoes ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;
     const dec = f.caster.update(dt, f.ai, f.attack, body.feet, target);
     if (dec) this._foeCast(f, dec.spell, body.seat);
   }
@@ -846,7 +845,7 @@ export class RoomSpells {
       rf = 0;
       for (const e of spell.effects ?? []) if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;
     }
-    if (this.magic) return void this._landed(seat, f, spell, rf === 1, nowMs);
+    if (this.landsFoes) return void this._landed(seat, f, spell, rf === 1, nowMs);
     seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}), ...(rf >= 0 ? { rf } : {}) });
     if (rf !== 1) return;
     s.sent.push({ f, spell, at: nowMs });
@@ -928,12 +927,7 @@ export class RoomSpells {
   /** The best chance of an effect `is` picks that a worn item casts while held: at the record's level and with no school, as the client's held cast lands. */
   _heldChance(sheet, is) {
     let best = 0;
-    for (const item of sheet.equip ? equipTableOf(sheet) : []) {
-      for (const e of (item && itemEnchantments(item)) ?? []) {
-        if (e.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;
-        for (const fx of this.book?.get(e.param)?.effects ?? []) if (fx && is(fx)) best = Math.max(best, chanceValue(fx, sheet.level ?? 1));
-      }
-    }
+    for (const fx of heldEffects(sheet, this.book)) if (is(fx)) best = Math.max(best, chanceValue(fx, sheet.level ?? 1));
     return best;
   }
 

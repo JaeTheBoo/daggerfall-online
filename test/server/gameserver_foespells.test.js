@@ -54,9 +54,10 @@ test('the setting: a foe’s spell is the page’s unless GS_FOE_SPELLS says the
   assert.deepEqual([foeSpellsFromEnv(undefined), foeSpellsFromEnv(''), foeSpellsFromEnv('page'), foeSpellsFromEnv('server')], ['page', 'page', 'page', 'server']);
   assert.throws(() => foeSpellsFromEnv('on'), /GS_FOE_SPELLS must be one of page, server/);
   const { foes, used: [f], book } = await room([[1.2, 0, 0]]);
-  assert.equal(foes.spells.magic, null, 'a room as it was');
-  assert.ok(new RoomFoes({ level: foes.level, log: () => {}, foeSpells: 'server' }).spells.magic instanceof SeatMagic);
-  assert.equal(new RoomFoes({ level: foes.level, log: () => {} }).spells.magic, null);
+  const { spells: served } = new RoomFoes({ level: foes.level, log: () => {}, foeSpells: 'server' });
+  assert.deepEqual([foes.spells.landsFoes, served.landsFoes], [false, true]);
+  // either way the room keeps what a seat's own casts, gifts and bottles lay on it
+  assert.deepEqual([foes.spells.magic instanceof SeatMagic, served.magic instanceof SeatMagic], [true, true]);
   // the page's way: the frame names the spell and nothing of its landing
   const seat = caster([0, 0, 0], []);
   foes.spells._harm(seat, f, book.get(SHOCK));
@@ -359,11 +360,11 @@ test('a seat of a room that lands its foes’ spells: its body is held while the
   magic.died(seat, 2000);
   assert.equal(seat.shadow.held(), false);
   seatLeave(rooms, seat, 3000, () => {});
-  // a room as it was: no magic, and a body nothing holds
+  // a room whose pages land a foe's spell: none is landed here, and nothing holds the body
   const other = new RoomTable({ placeOf: (key) => dungeonLevel(files, key), log: () => {} });
   const plain = seatPlayer({ rooms: other, conn, roomKey: PARITY, who: { s: 'acct-plain', n: 'plain', cl: 5, wa: [1, 0] }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => 1000, foes: true, vitals: 'enforce' });
   await plain.welcomed;
-  assert.deepEqual([other.get(PARITY).foes.spells.magic, plain.shadow.held(), other.get(PARITY).foes.heldSwings], [null, false, 'page']);
+  assert.deepEqual([other.get(PARITY).foes.spells.landsFoes, plain.shadow.held(), other.get(PARITY).foes.heldSwings], [false, false, 'page']);
   seatLeave(other, plain, 3000, () => {});
 });
 

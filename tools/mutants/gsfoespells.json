@@ -29,7 +29,7 @@
   {
     "name": "GSFS-a-death-keeps-the-hold",
     "file": "game-server/src/seatMagic.js",
-    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => isWardEntry(a) || isBuffEntry(a) || hidingEntry(a));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -38,7 +38,7 @@
   {
     "name": "GSFS-a-death-takes-the-wards",
     "file": "game-server/src/seatMagic.js",
-    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => isWardEntry(a) || isBuffEntry(a) || hidingEntry(a));\n",
     "new": "    M.target.activeEffects = [];\n",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -47,8 +47,8 @@
   {
     "name": "GSFS-a-death-untold",
     "file": "game-server/src/seatMagic.js",
-    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);\n",
-    "new": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n",
+    "old": "    this._worn(M);\n    this._wear(M);\n    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);\n",
+    "new": "    this._worn(M);\n    this._wear(M);\n",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -155,7 +155,7 @@
   {
     "name": "GSFS-the-landing-on-the-page",
     "file": "game-server/src/spells.js",
-    "old": "    if (this.magic) return void this._landed(seat, f, spell, rf === 1, nowMs);\n",
+    "old": "    if (this.landsFoes) return void this._landed(seat, f, spell, rf === 1, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -694,7 +694,7 @@
   },
   {
     "name": "GSFS-a-piece-that-casts-when-used-wards",
-    "file": "game-server/src/seatMagic.js",
+    "file": "game-server/src/recordCasts.js",
     "old": "      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;\n",
     "new": "",
     "tests": [
@@ -713,8 +713,8 @@
   {
     "name": "GSFS-a-left-seat-keeps-its-ring",
     "file": "game-server/src/seatMagic.js",
-    "old": "const held = M.sheet && !M.seat.left ? heldWards(M.sheet, this.std()) : [];",
-    "new": "const held = M.sheet ? heldWards(M.sheet, this.std()) : [];",
+    "old": "const held = M.sheet && !M.seat.left ? [...heldWards(",
+    "new": "const held = M.sheet ? [...heldWards(",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
