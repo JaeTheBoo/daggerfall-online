@@ -17,7 +17,12 @@ import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 import { recordCompanions } from './allyBlows.js';
 import { recordSworn } from './swornRecords.js';
-import { toldOff } from './seatBuffs.js';
+import { heldBuffs, toldOff } from './seatBuffs.js';
+import { castingLevel } from '../../src/systems/mentorMode.js';
+import { effectiveAttribute } from '../../src/systems/attributeSoftcap.js';
+import { liveStatTotal } from '../../src/systems/statMods.js';
+import { FORTIFY_PER_LEVEL_MAX, SPINNER_RANGES } from '../../src/systems/spell/spellMaker.js';
+import { CAST_LEVEL_MAX } from '../../src/net/wire.js';
 import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
@@ -159,6 +164,22 @@ export function stockSheet() {
   return sheet;
 }
 
+/** The Fortify its worn pieces cast while held laid on `entity`, for its pace: no save keeps one. @param {any} entity @param {Map<number, any>|null} spellsByIndex */
+function layHeldBuffs(entity, spellsByIndex) {
+  entity.activeEffects = [...(entity.activeEffects ?? []), ...heldBuffs(entity, spellsByIndex)];
+}
+
+/**
+ * The most Speed a record's body moves at under a Fortify Speed its page told: the record's own, and the largest made
+ * Fortify its own caster or a mate could lay on it.
+ * @param {any} entity the sheet, its told Fortify taken off (seatBuffs.js toldOff)
+ */
+function fortifiedSpeedMost(entity) {
+  const casterLevel = Math.max(CAST_LEVEL_MAX, castingLevel(entity));
+  const mostFortify = SPINNER_RANGES.magnitudeBaseHigh[1] + FORTIFY_PER_LEVEL_MAX * casterLevel;
+  return effectiveAttribute('speed', liveStatTotal(entity, 'speed') + mostFortify);
+}
+
 /**
  * The motor stats of a saved realm character, its level, its restored sheet (for the server to roll its blows and
  * judge its casts) and the bonus places of room loot it spent, or null when the save does not restore. A stock spell
@@ -184,9 +205,11 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
     return null;
   }
   if (!entity) return null;
-  const live = motorStats(entity);
-  // what the page told of an attribute raised is no roll's: the server's own buffs stand instead (seatBuffs.js). The
-  // body's pace above is read before, so movement is judged as it was
+  // the body's pace is read under the Fortify the page told and its worn pieces hold, so a hasted body is not put
+  // back (motorStats answers getters: they are read here, before those entries go)
+  layHeldBuffs(entity, spellsByIndex);
+  const live = { ...motorStats(entity) };
+  // what the page told of an attribute raised is no roll's: the server's own buffs stand instead (seatBuffs.js)
   toldOff(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
@@ -199,18 +222,19 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // and whether it holds a boat, which carries its body in the open country (cellPace.js)
   noteBoats(entity, snap);
   const spells = { dropped, held };
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap), sworn: recordSworn(snap) };
+  return { speed: Math.min(live.speed, fortifiedSpeedMost(entity)), running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap), sworn: recordSworn(snap) };
 }
 
 /**
  * A restored character's top speeds in metres a second (systems/sheetPace.js paceOfSheet: the run on foot, the
  * gallop on the best horse there is, the speed its jump leaves the ground at), by the game's own formulas. Its live
- * stats go in, so what it wears, the effects on it and its powers count as they do on its page. With `firm`, the
- * character's sky packed as the account service keeps it, the sheet is folded again under that sky
- * (firmamentPowers.js servedSky), so a star's Speed and Running count too.
- * @param {any} entity a sheet as restoredSheet answers it @param {string | null} [firm]
+ * stats go in, so what it wears, the effects on it and its powers count as they do on its page. With `firm`, its sky
+ * as the account service packs it, so do a star's Speed and Running (firmamentPowers.js servedSky), and with
+ * `spellsByIndex`, SPELLS.STD, what its worn pieces cast while held.
+ * @param {any} entity a sheet as restoredSheet answers it @param {string | null} [firm] @param {Map<number, any>|null} [spellsByIndex]
  */
-export function recordPace(entity, firm = null) {
+export function recordPace(entity, firm = null, spellsByIndex = null) {
+  layHeldBuffs(entity, spellsByIndex);
   if (firm) {
     entity.servedSky = treeStats(unpackTree(firm));
     computeEntityMods(entity);

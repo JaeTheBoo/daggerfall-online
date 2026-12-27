@@ -18,7 +18,7 @@ import { newRemnantFight, joinRemnant, SD_BLOWS, SD_PILLARS, SD_RESET_PCT, SD_EN
 import { SERPENT_ATTACK_TABLE, GRIP, CRUSH, MAEL_GRIND, MAEL_EYE_R, RAM_V } from '../../src/net/serpent/serpentBrain.js';
 import { FIELD_REFLOAT, SEA_REPAIR_PER_S, SEA_REPAIR_UNDER_FIRE, FIELD_MEND_PER_S } from '../../src/systems/naval/navalYard.js';
 import { BODY_WORD_MAX } from '../../src/net/wire.js';
-import { BREACH_BLOW_LEAST } from '../../src/net/gate/gateStrike.js';
+import { BREACH_BLOW_LEAST, countedShare } from '../../src/net/gate/gateStrike.js';
 
 const T = 2_000_000;
 const LINE = Object.freeze({ depth: 1, perS: 0.05 });
@@ -270,11 +270,11 @@ test('INT12 THE ABYSS DUNGEON JUDGED: the Stomp\'s disc at its landing (never it
   const S = SD_BLOWS.stomp;
   f.rem.atk = { i: 1, a: S.id, at: at0, x: 0, z: 0, yw: 0, tg: [], until: at0 + 5000 };
   const ring = (S.r + S.r1) / 2;
-  assert.deepEqual(judgeRemnant(f, [bd('s1', 0, 0), bd('s2', ring, 0)], at0 + BODY_AFTER_MS), [{ sub: 's1', share: S.pct }], 'the disc, never the ring');
+  assert.deepEqual(judgeRemnant(f, [bd('s1', 0, 0), bd('s2', ring, 0)], at0 + BODY_AFTER_MS), [{ sub: 's1', share: countedShare(S.pct, null) }], 'the disc, never the ring; the least armour could leave of it');
   // the Volley
   const V = SD_BLOWS.volley;
   f.rem.atk = { i: 2, a: V.id, at: at0 + 5000, x: 0, z: 0, yw: 0, tg: [[10, 0], [-10, 0]], until: at0 + 7000 };
-  assert.deepEqual(judgeRemnant(f, [bd('s1', 10, 0), bd('s2', 0, 10), bd('s3', -10, 0)], at0 + 5000 + BODY_AFTER_MS).map((h) => h.sub), ['s1', 's3']);
+  assert.deepEqual(judgeRemnant(f, [bd('s1', 10, 0), bd('s2', 0, 10), bd('s3', -10, 0)], at0 + 5000 + BODY_AFTER_MS), ['s1', 's3'].map((sub) => ({ sub, share: countedShare(V.pct, null) })));
   // the Hour-Hand, its shade
   const H = SD_BLOWS.hand, h0 = at0 + 10_000;
   f.rem.atk = { i: 3, a: H.id, at: h0, x: 0, z: 0, yw: 0, sw: 1, tg: [], until: h0 + H.active + H.recover };
@@ -283,7 +283,7 @@ test('INT12 THE ABYSS DUNGEON JUDGED: the Stomp\'s disc at its landing (never it
   const hand = [bd('s1', 0, 10), bd('s2', behind[0], behind[1])];
   const got = [];
   for (let t = h0; t <= h0 + H.active + 250; t += 250) got.push(...judgeRemnant(f, hand, t));
-  assert.deepEqual(got, [{ sub: 's1', share: H.pct }], 'swept once; the one behind a pillar spared');
+  assert.deepEqual(got, [{ sub: 's1', share: countedShare(H.pct, null) }], 'swept once; the one behind a pillar spared');
   assert.equal(f.rem.atk.bj, true);
   // the Hour's own: the Pulse, the End - the whole arena at once
   f.rem.atk = null;
@@ -303,7 +303,7 @@ test('INT12 THE ABYSS DUNGEON JUDGED: the Stomp\'s disc at its landing (never it
   f.rem.atk = null;
   f.ec = [{ e: 0, h: 10, m: 10, up: 0, downAt: null, body: { atk: { i: 8, a: S.id, at: at0 + 50_000, x: 0, z: 0, yw: 0, tg: [], until: at0 + 53_000 } } },
     { e: 1, h: 10, m: 10, up: 0, downAt: null, body: { atk: { i: 9, a: S.id, at: at0 + 50_000, x: 20, z: 0, yw: 0, tg: [], until: at0 + 53_000, sh: { el: 'fire' } } } }];
-  assert.deepEqual(judgeRemnant(f, [bd('s1', 0, 0), bd('s2', 20, 0)], at0 + 50_000 + BODY_AFTER_MS), [{ sub: 's1', share: S.pct }]);
+  assert.deepEqual(judgeRemnant(f, [bd('s1', 0, 0), bd('s2', 20, 0)], at0 + 50_000 + BODY_AFTER_MS), [{ sub: 's1', share: countedShare(S.pct, null) }]);
   assert.equal(f.ec[1].body.atk.bj, true, 'the element\'s, marked and never counted');
   f.ec = null;
   f.rem.atk = { i: 10, a: S.id, at: at0 + 60_000, x: 0, z: 0, yw: 0, tg: [], until: at0 + 63_000 };

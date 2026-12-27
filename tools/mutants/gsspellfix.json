@@ -254,7 +254,7 @@
   {
     "name": "GSSF-the-chooser-reads-the-records-sheet",
     "file": "game-server/src/spells.js",
-    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "old": "    const target = this.landsFoes ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
     "new": "    const target = body.seat.sheet;\n",
     "tests": [
       "test/server/gameserver_foerecast.test.js"
@@ -263,8 +263,8 @@
   {
     "name": "GSSF-the-chooser-reads-a-target-no-room-holds",
     "file": "game-server/src/spells.js",
-    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
-    "new": "    const target = this.magic ? Object.create(body.seat.sheet) : body.seat.sheet;\n",
+    "old": "    const target = this.landsFoes ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "new": "    const target = this.landsFoes ? Object.create(body.seat.sheet) : body.seat.sheet;\n",
     "tests": [
       "test/server/gameserver_foerecast.test.js"
     ]
@@ -488,8 +488,8 @@
   {
     "name": "GSSF-a-seat-with-no-carries-loses-its-wards",
     "file": "game-server/src/seatMagic.js",
-    "old": "    const t = carry ? this.seats.get(keyOf(seat))?.target : null;\n",
-    "new": "    const t = this.seats.get(keyOf(seat))?.target;\n",
+    "old": "    const M = carry ? this.seats.get(keyOf(seat)) : null;\n",
+    "new": "    const M = this.seats.get(keyOf(seat));\n",
     "tests": [
       "test/server/gameserver_wardcarry.test.js"
     ]

@@ -49,6 +49,26 @@ test('sheet watch: the slice is told when the pace moves, and only then', async 
   setSheetHome(null);
 });
 
+test('sheet watch: a Fortify that moves no pace is told as it lands and as it ends, and its rounds alone tell nothing', async () => {
+  const e = sheet();
+  /** @type {any[]} */
+  const told = [];
+  setSheetHome({ sheet: async (/** @type {any} */ s) => (told.push(s), { ok: true }) }, e, { later: () => null });
+  await sheetRead();
+  const before = paceOfSheet(e);
+  e.activeEffects = [{ kind: 'fortifyAttribute', stat: 'personality', settingsKey: 'k', magnitude: 30, roundsRemaining: 9, bundleSelfCast: true }];
+  assert.deepEqual(paceOfSheet(e), before, 'the pace stands still');
+  assert.equal(await sheetRead(), true);
+  assert.deepEqual(told.at(-1).fx, e.activeEffects);
+  e.activeEffects[0].roundsRemaining = 8;
+  assert.equal(await sheetRead(), false, 'a round gone is no news');
+  e.activeEffects[0].magnitude = 20;
+  assert.equal(await sheetRead(), true, 'other points are');
+  e.activeEffects[0].ended = true;
+  assert.equal(await sheetRead(), true, 'and so is its end');
+  setSheetHome(null);
+});
+
 test('sheet slice: held to its shape, and laid on a save it moves only what it names', () => {
   const ok = { q: 1, n: 0, worn: [[U(1), 19]], fx: [{ kind: 'x' }] };
   assert.equal(sheetFrameOk(ok), true);

@@ -56,13 +56,18 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
   the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
   it. A foe's harm at an ally or another foe takes the whole scale.
+- **No one hit kills from full health** (`foeHitAtFull`, `src/characters/playerEntity.js`). A foe's hit that would take a
+  player at full health to dead leaves them at 1, and spends no death save. A hit is a blow, a shot, a spell, or one
+  round of what a spell left. A spell of two harms is one hit. The next hit at 1 kills. A fall, a trap, a poison's
+  round and a world boss's strike are no such hit. The game server's count of a seat keeps the same rule
+  (`11-Multiplayer/Server-Combat.md`).
 - **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an
   armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
   part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
   or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
-  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. The bosses of
-  Dagon's Breach, the Elite Breach and the Sky Ketch strike for a share of health, and armour takes half its usual cut
-  off their plain blows (`World-Bosses.md`, Armour against his blows).
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does. A world
+  boss strikes for a share of health, and armour takes half its usual cut off its plain blows (`World-Bosses.md`,
+  Armour against his blows).
 - **The screen says what armour stopped** (`showArmourStopped`, `src/ui/hitNumbers.js`). When a foe's blow lands on the
   player, the enhanced HUD shows under the reticle how many points of it the armour stopped, at the foe's own scale. The
   number takes in the armour, its points, a shield's block and the body's natural resistance (`beforeArmourTimes`,
@@ -166,6 +171,7 @@ DFU's foes never scale past their row.
 - `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
   words, in both cores, on the HUD and on the server's frame
 - `test/combat/foeHeavyHarm.test.js` - heavy harm: the share, both cores, the spell door and the game server's roll
+- `test/systems/sigil/fb1011b_fullguard.test.js` - the hit from full health: a blow, a spell, its rounds, the server's
 - `test/systems/lifesteal.test.js`, `test/server/gameserver_pools.test.js` - life steal's limit on the page and on the
   server's count
 - `test/systems/lineworth.test.js`, `test/combat/hitBeforeArmour.test.js` - what a line's points pay, and the hit before

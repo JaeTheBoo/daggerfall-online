@@ -26,6 +26,7 @@ import { openGuardCeiling, closeGuardCeiling } from '../systems/powerCeiling.js'
 import { shieldTake, shieldRuleFor, validShieldRule } from '../systems/spell/shieldRule.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
 import { harmCauseLanding } from '../systems/harmCause.js';
+import { foeHarmLanding } from '../systems/harmMark.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -397,6 +398,21 @@ export function withServedHurt(fn) {
 }
 /** Whether the hurt landing now is one the game server counted (withServedHurt). @returns {boolean} */
 export const servedHurtLanding = () => _servedHurt;
+/** The landings of foes' spells and rounds (harmMark.js) that met the player at full health. */
+const _landingsAtFull = new WeakSet();
+/**
+ * Whether the hurt in hand is of a foe's one hit that met `entity` at full health: a blow, a shot, a spell, or a round
+ * of what one left. A spell of two harms is one hit, so its second is part of what met full health too. A spell the
+ * game server landed is one hurt, and so is each round it ran.
+ * @param {any} entity @returns {boolean}
+ */
+function foeHitAtFull(entity) {
+  const full = entity.health >= (entity.maxHealth ?? Infinity);
+  const landing = foeHarmLanding();
+  if (!landing) return full && (_foeBlow() || _servedHurt);
+  if (full) _landingsAtFull.add(landing);
+  return _landingsAtFull.has(landing);
+}
 /** The damage through every registered modifier, in registration order - a modifier that throws is skipped. POWER-CEILING:
  *  inside one share (powerCeiling.js) - each guard asks guardRoom, so together they keep GUARD_LEAST of the hurt. */
 export function playerDamageMods(entity, dmg, kept = null) {
@@ -522,12 +538,13 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null, ca
     dmg = entity.health - 1;
     if (!(dmg > 0)) return false;
   }
-  // FULL-GUARD (FIELD BUGS 2026-10-11b, YeetMaster64: "I get one hit killed several times a day"; Mac: "No kill from full
-  // health"): a foe's one blow never takes a player at full health to dead - it leaves them at 1, told as what it took,
-  // and no death save is spent on it. A blow is the struck tail's mark (setFoeBlowProbe): a fall, a poison's round, a
-  // spell, a trap or a world boss's strike is none, and the next blow at 1 kills as it always has.
-  if (portSays && wasAlive && entity.health - dmg < 1 && entity.health >= (entity.maxHealth ?? Infinity) && _foeBlow()) {
+  // One hit of a foe never takes a player from full health to dead (foeHitAtFull): it leaves them at 1, told as what it
+  // took, and no death save is spent on it. A fall, a trap, a poison's round and a world boss's strike are no such hit,
+  // and the next hit at 1 kills. Asked of every hurt, since a spell's first harm may leave its second to kill.
+  const metFull = portSays && wasAlive && foeHitAtFull(entity);
+  if (metFull && entity.health - dmg < 1) {
     const was = entity.health;
+    if (was <= 1) return false;   // the rest of a spell that has already left them at 1
     entity.health = 1;
     surfacePlayer();
     tellHarm(entity, was - 1, was, cause);

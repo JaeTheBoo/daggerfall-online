@@ -236,7 +236,7 @@ test('AUDIT GROWTH LANE1-2 MASTER SKILLS OFF: a pair with nothing left to climb 
   assert.equal(skillStand(off, LB).value, 150);
 });
 
-test('AUDIT GROWTH LANE1-3 THE CHOSEN PATH ASLEEP: Master Skills off, a duel, the beast (martial only) - its line says its powers are off; MENTOR2: mentoring - its line says the share they act at (mutants: a gate missed; the beast read for the arcane; the share unsaid)', () => {
+test('AUDIT GROWTH LANE1-3 THE CHOSEN PATH ASLEEP: Master Skills off, a duel - its line says its powers are off; beast form leaves both paths at work; MENTOR2: mentoring - its line says the share they act at (mutants: a gate missed; the share unsaid)', () => {
   const c = spellsword({ mastered: [LB, AR, RES, ALT] });
   assert.equal(MP.chooseMartialPath(c, 'ranger').ok, true);
   assert.equal(AP.choosePath(c, 'warden').ok, true);
@@ -249,7 +249,7 @@ test('AUDIT GROWTH LANE1-3 THE CHOSEN PATH ASLEEP: Master Skills off, a duel, th
   setSigilDueling(true);
   try { assert.equal(line('martial'), 'Your specialization. Its powers are off during a duel.'); } finally { setSigilDueling(false); }
   c.isInBeastForm = true;
-  assert.deepEqual([line('martial'), line('arcane')], ['Your specialization. Its powers are off in beast form.', 'Your specialization.']);
+  assert.deepEqual([line('martial'), line('arcane')], ['Your specialization.', 'Your specialization.']);
   c.isInBeastForm = false;
   c._online = false; c.masterSkills = false;
   assert.equal(line('arcane'), 'Your specialization. Its powers are off while Master Skills is off.');

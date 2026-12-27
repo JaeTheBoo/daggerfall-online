@@ -5,9 +5,8 @@
 // The law (systems/martialPaths.js) says which path a fighter chose and when it is AWAKE; the signature technique is the
 // runner's (combat/techniques.js - the key's answer with no line on the weapon); this file does what each path's passive
 // and its signature's RIDER say, through the seams the Sigil Sets, the loot and the Arcane paths opened - registered here at
-// import, each a no-op for anyone but MY entity with its path awake, no refereed fight (sigil.js sigilDueling, the word
-// every loot and set power sleeps on) and not the beast (BAL6: the curse's claws are balanced on their own - "the beast
-// knows no technique"):
+// import, each a no-op for anyone but MY entity with its path awake and no refereed fight (sigil.js sigilDueling, the word
+// every loot and set power sleeps on). A werebeast keeps its path: claws take a passive and a signature as bare hands do:
 //
 //   Flowing Steel, Hunter's       the WEAPON BLOW modifier (entityMods.js - MY blow or arrow at a foe): a percent onto
 //   Instinct, Cheap Shot,         it, the fraction carried, every path's at most MARTIAL_BLOW_MOST together - and the
@@ -142,9 +141,10 @@ const say = (line) => {
   }
 };
 
-/** MY entity's awake martial path's id, or null - none in a refereed fight, none for the beast. */
+/** The id of MY entity's awake martial path, in beast form too, or null: none in a refereed fight.
+ *  @param {any} entity @returns {string | null} */
 export function awakeMartialId(entity) {
-  if (sigilDueling() || entity?.isInBeastForm) return null;
+  if (sigilDueling()) return null;
   return martialAwake(entity)?.id ?? null;
 }
 const me = () => playerDoor()?.player?.() ?? playerEntity;

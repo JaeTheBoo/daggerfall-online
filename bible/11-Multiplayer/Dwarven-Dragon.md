@@ -68,7 +68,8 @@ page's number lands.
 
 **Its blows** (`DRAGON_BLOWS`). Each is a shape on the ground from the Spire's stamps
 (`src/net/eliteGates/egShape.js`), laid with its wind-up and judged on each player's own feet. A hit is a share of the
-struck player's maximum health; shock and fire take the player's saving throw.
+struck player's maximum health. Shock and fire take the player's saving throw; a plain blow, marked with no element
+below, meets the player's armour (`World-Bosses.md`, Armour against his blows).
 
 | blow | where | wind-up | share | phase |
 |---|---|---|---|---|

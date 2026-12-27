@@ -10,12 +10,15 @@ import { createInvasionField, invasionFightHere } from '../../src/scenes/invasio
 import { createInvasionBossHost } from '../../src/scenes/invasionBossHost.js';
 import { invasionFoeAt, INVASION_NATIVE_PER_M, INVASION_RISE_MS, INVASION_WAVE_GAP_MS } from '../../src/net/invasion/invasionBrain.js';
 import { INVASION_BLOW } from '../../src/net/invasion/invasionBlows.js';
+import { armouredBlow, strikeDamage } from '../../src/net/gate/gateStrike.js';
+import { ordinaryHitKept } from '../../src/combat/breachArmour.js';
 import { INVASION_HUD_FELL_MS } from '../../src/ui/toybox/invasionHud.js';
 import { setToyboxSound, _resetToyboxNews } from '../../src/systems/toybox/toyboxNews.js';
 import { _resetLocalInvasions } from '../../src/systems/toybox/localInvasion.js';
 import { INVASION_WAVES, INVASION_FAMILIES } from '../../src/systems/toybox/toyboxLaw.js';
 import { INVASION_BOSS_HP } from '../../src/net/staffEvent/toyboxEvent.js';
 import { PIXEL_UNITS } from '../../src/net/wire.js';
+import { playerBody, inSuit, DAEDRIC } from '../armouredBody.mjs';
 
 afterEach(() => {
   _resetToyboxNews();
@@ -27,7 +30,7 @@ const EV = { id: 'tb12cd34ef', tb: 1, px: 200, py: 100, at: 0, go: 0, ue: 1e15, 
 const local = (nx, nz) => [nx / INVASION_NATIVE_PER_M, nz / INVASION_NATIVE_PER_M];
 const native = (x, z) => [x * INVASION_NATIVE_PER_M, z * INVASION_NATIVE_PER_M];
 
-function rig() {
+function rig(player = { health: 100, maxHealth: 100 }) {
   const clock = { t: 1_800_000_000_000 };
   const log = { trackers: [], bars: [], mids: [], sounds: [], hurt: [], drawn: [] };
   setToyboxSound((cue) => log.sounds.push(cue));
@@ -49,7 +52,7 @@ function rig() {
   const me = { feet: local(EV.px * PIXEL_UNITS + PIXEL_UNITS / 2, (499 - EV.py) * PIXEL_UNITS + PIXEL_UNITS / 2) };
   const field = createInvasionField({
     offline: () => true, now: () => clock.t, clock: () => clock.t, events: () => [EV], pixel: () => ({ x: EV.px, y: EV.py }), pool: () => pool,
-    local, native, ground: () => 0, feet: () => [me.feet[0], 0, me.feet[1]], player: { health: 100, maxHealth: 100 }, level: () => 40, name: () => 'Dev',
+    local, native, ground: () => 0, feet: () => [me.feet[0], 0, me.feet[1]], player, level: () => 40, name: () => 'Dev',
     hurt: (n) => log.hurt.push(n), rand: () => 0.37, sev: () => {},
     renderer: { gl: {} }, makePass: () => ({ draw: (list) => log.drawn.push(list.length) > 0 }),
     drawTracker: (model) => log.trackers.push(model), drawBar: (model) => log.bars.push(model), mid: (text) => log.mids.push(text),
@@ -117,6 +120,37 @@ test('INVASION OFFLINE READOUTS: the panel counts the waves; the bar comes up wa
   assert.equal(r.log.bars.at(-1).fallen, true);
   await r.run(Math.ceil(INVASION_HUD_FELL_MS / 1000) + 1, 1000);
   assert.equal(r.log.trackers.at(-1), null, 'the panel gone a while after the fall');
+});
+
+test('INVASION ARMOUR: my armour takes its part of a wave foe\'s swing and of the boss\'s heavy blow', async () => {
+  const me = Object.assign(inSuit(playerBody(50), DAEDRIC), { health: 1000, maxHealth: 1000 });
+  const r = rig(me);
+  const landed = (share) => armouredBlow(strikeDamage(share, 1000), ordinaryHitKept(me));
+  const stand = (foe) => {
+    const fight = r.fight(), [x, z] = invasionFoeAt(foe, r.clock.t);
+    r.me.feet = local(fight.sx + x * INVASION_NATIVE_PER_M, fight.sz + z * INVASION_NATIVE_PER_M);
+  };
+  const swings = async () => {
+    const seen = new Map();
+    for (let i = 0; i < 24; i++) {
+      await r.run(1);
+      for (const blow of r.fight().blows) seen.set(blow.at, blow);
+    }
+    return [...seen.values()];
+  };
+  await r.run(Math.ceil(INVASION_WAVE_GAP_MS / 250) + 2);
+  stand(r.fight().foes[0]);
+  const share = (await swings()).find((blow) => blow.a === INVASION_BLOW.swing).p;
+  assert.ok(landed(share) < strikeDamage(share, 1000));
+  assert.ok(r.log.hurt.length > 0 && r.log.hurt.every((n) => n === landed(share)), String(r.log.hurt));
+  Object.assign(r.fight(), { wave: INVASION_WAVES, foes: [], nextWaveAt: r.clock.t });
+  await r.run(Math.ceil(INVASION_RISE_MS / 250) + 4);
+  r.log.hurt.length = 0;
+  stand(r.fight().boss);
+  Object.assign(r.fight().boss, { busy: 0, h: r.fight().boss.m * 0.6 });
+  const heavy = (await swings()).find((blow) => blow.a !== INVASION_BLOW.swing);
+  assert.ok(r.log.hurt.includes(landed(heavy.p)), String(r.log.hurt));
+  r.field.away();
 });
 
 test('INVASION GUARDS: while I stand at a live invasion the city guards spare its walkers, as in a raid; off the street, they keep the law again', async () => {

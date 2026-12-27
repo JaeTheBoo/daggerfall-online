@@ -537,7 +537,7 @@ account for and calls a death at 0, and `measure` only logs (`Server-Combat.md`,
 
 `GS_FOE_SPELLS` says who lands a foe's spell on a player in those dungeons: `page` or `server`
 (`Server-Combat.md`, Spells). The script writes it into the game server's file only when its caller names it, so
-a later run keeps it. With none there, `page`.
+a later run keeps it. With none there, `page`. A player's own wards and buffs are the server's under both.
 
 `GS_HELD_SWINGS` says who decides when a held foe swings, in a cell and a building: `page`, `log` or `server`
 (`Server-Combat.md`, The clock of a held foe's blows). The script writes it the same way: only when named.

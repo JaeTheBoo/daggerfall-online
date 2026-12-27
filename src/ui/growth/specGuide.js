@@ -137,14 +137,12 @@ function pathState(entity, law, p, held, open, on) {
   return on && st.every((s) => s === 'mastered' || s === 'ready') ? 'ready' : 'reach';
 }
 
-/** Why a held path does nothing right now, or null (AUDIT GROWTH LANE1-3 - pathAwake, martialAwake and the powers' own
- *  gates: Master Skills off, a refereed duel, and the beast for a martial path). 'mentor' is no sleep since MENTOR2: the
- *  powers act at the mentor's share, and the line says how much. */
-function pathAsleep(entity, id, on) {
+/** Why a held path does nothing right now, or null, by the powers' own gates: Master Skills off, or a refereed duel.
+ *  'mentor' is no sleep: the powers act at the mentor's share, and the line says how much. */
+function pathAsleep(entity, on) {
   if (!on) return 'off';
   if (entity?._mentor) return 'mentor';
   if (sigilDueling()) return 'duel';
-  if (id === 'martial' && entity?.isInBeastForm) return 'beast';
   return null;
 }
 
@@ -212,7 +210,7 @@ export function specGuideModel(entity) {
       signature: law.signature(p),
     })).sort((a, b) => SPEC_STATES.indexOf(a.state) - SPEC_STATES.indexOf(b.state) || owed(a) - owed(b) || a.order - b.order);
     return {
-      id, held: held ? { id: held.id, name: held.name } : null, asleep: held ? pathAsleep(entity, id, on) : null, share: mentorPowerScale(entity),
+      id, held: held ? { id: held.id, name: held.name } : null, asleep: held ? pathAsleep(entity, on) : null, share: mentorPowerScale(entity),
       possible: law.possible(entity), classPossible: law.possible({ career: entity?.career }),
       skills: law.skills.map((s) => skillStand(entity, s)), open: open.length,
       paths: paths.map((p) => ({ ...p, ask: () => law.ask(entity, p.id), choose: (o) => chooseNow(entity, law, p.id, o) })),
@@ -282,7 +280,6 @@ function chosenLine(asleep, share = 1) {
     case 'off': return t('growth.spec.why.chosenOff', 'Your specialization. Its powers are off while Master Skills is off.');
     case 'mentor': return pathMentoringText(share);
     case 'duel': return t('growth.spec.why.chosenDuel', 'Your specialization. Its powers are off during a duel.');
-    case 'beast': return t('growth.spec.why.chosenBeast', 'Your specialization. Its powers are off in beast form.');
     default: return t('growth.spec.why.chosen', 'Your specialization.');
   }
 }

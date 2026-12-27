@@ -83,7 +83,6 @@ export const OUT_OF_REACH_TEXT = 'Out of reach.';
 export const NO_FOE_TEXT = 'No foe there.';
 export const CANNOT_LEAP_TEXT = 'You cannot leap from here.';
 export const NOT_HERE_TEXT = 'Not here.';
-export const BEAST_TEXT = "You can't use techniques in beast form.";
 export const noSignatureText = () => t('technique.noSignature', 'You have no martial technique for this weapon.'); // TECH-KEY2
 export const GAUNTLETS_TEXT = "Your gauntlets' technique is for bare hands.";
 export const NO_ROOM_TEXT = 'No room to leap.';
@@ -129,14 +128,17 @@ const fresh = () => ({
 let _s = fresh();
 
 /** The item a technique is read from: the weapon in the hand that swings (DFU's used hand - PlayerWeapon.weapon, the equip
- *  table's own object), or bare-handed the Gauntlets worn. The beast's claws have none. TWO-HANDS (AUDIT): with both hands
+ *  table's own object), or bare-handed the Gauntlets worn, a werebeast's claws too. TWO-HANDS (AUDIT): with both hands
  *  up, the LEAD's - a technique is always the lead hand's (PlayerWeapon.techniqueStrike), and the off hand's blows must not
  *  swap the chip or cancel an aim. */
 export function techniqueItem(entity, pw) {
-  const w = pw?.restingWeapon ?? pw?.weapon ?? null;
-  if (w?.werecreatureClaws) return null;
-  if (w) return w;
-  return entity?.equip?.slots?.[EQUIP_SLOTS.Gloves] ?? null;
+  return heldWeapon(pw) ?? entity?.equip?.slots?.[EQUIP_SLOTS.Gloves] ?? null;
+}
+/** The weapon a technique is read for, or null for the bare hand. A werebeast's claws are the bare hand, as the blow's
+ *  own formula takes them (PlayerWeapon.strikingWeapon): the marker item that draws them is no weapon. */
+function heldWeapon(pw) {
+  const weapon = pw?.restingWeapon ?? pw?.weapon ?? null;
+  return weapon?.werecreatureClaws ? null : weapon;
 }
 /** The technique in hand - { id, value, tech, item, known } - or null. Read whatever the ladder's switch says (the
  *  refusal says it: a piece found under the ladder keeps its line, and sleeps with it off). AUDIT TECH-FX: the HUD asks
@@ -165,12 +167,12 @@ export function techniqueInHand(entity, pw) {
 }
 /** MARTIAL3 (bible/05-Combat/Martial-Specialisations.md section 6): THE SIGNATURE IN HAND - with no line on the piece, my
  *  held martial path's signature, when the weapon in hand is one of its pair's families (the bare hand Hand-to-Hand's,
- *  whatever gloves are worn; the beast's claws none - "the beast knows no technique"). The owner: "Technique key, when
+ *  whatever gloves are worn, and a werebeast's claws the same). The owner: "Technique key, when
  *  free" - a line on the weapon wins. Its `value` is none (a signature is its base, as a line's power is its own),
  *  `known` always, `signature` its path. Kept while nothing it was read from moves, as the line's hand is. */
 function signatureInHand(entity, pw, item) {
-  const held = pw?.restingWeapon ?? pw?.weapon ?? null;
-  const family = held ? (held.werecreatureClaws ? null : techniqueFamily(held)) : 'handToHand';
+  const held = heldWeapon(pw);
+  const family = held ? techniqueFamily(held) : 'handToHand';
   const tech = family ? signatureFor(entity, family) : null;
   if (!tech) return null;
   const h = _sigMemo;
@@ -641,10 +643,9 @@ export function stepTechnique(dt, ctx) {
 /** Why a press of `key` does nothing now - a line to say, `true` for a silent refusal (the hands are busy), null for none. */
 export function refusal(hand, ctx, key = 1) {
   const pw = ctx.pw;
-  if (pw?.weapon?.werecreatureClaws) return BEAST_TEXT;
   if (!hand && key === 2) return noSignatureText(); // TECH-KEY2: no path held, or the weapon is not one of its pair
   if (!hand)
-    return pw?.weapon && techniqueLineOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
+    return heldWeapon(pw) && techniqueLineOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
       ? GAUNTLETS_TEXT
       : NO_TECHNIQUE_TEXT; // AUDIT TECH1: the gauntlets' line sleeps while a weapon is drawn - say so
   if (!hand.signature && !lootRarityOn()) return LADDER_OFF_TEXT; // Loot-II law 6: off is DFU exactly - a found line sleeps (MARTIAL3: a path's signature is no found line)

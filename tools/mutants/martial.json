@@ -369,10 +369,10 @@
     ]
   },
   {
-    "name": "MARTIAL3-the-claws-strike",
+    "name": "MARTIAL3-the-claws-refused",
     "file": "src/combat/techniques.js",
-    "old": "  const family = held ? (held.werecreatureClaws ? null : techniqueFamily(held)) : 'handToHand';",
-    "new": "  const family = held ? (techniqueFamily(held) ?? 'handToHand') : 'handToHand';",
+    "old": "  const held = heldWeapon(pw);\n  const family",
+    "new": "  const held = pw?.restingWeapon ?? pw?.weapon ?? null;\n  const family",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -885,10 +885,10 @@
     ]
   },
   {
-    "name": "MARTIAL4-the-beast-awake",
+    "name": "MARTIAL4-the-beast-asleep",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (sigilDueling() || entity?.isInBeastForm) return null;",
-    "new": "  if (sigilDueling()) return null;",
+    "old": "  if (sigilDueling()) return null;",
+    "new": "  if (sigilDueling() || entity?.isInBeastForm) return null;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -896,8 +896,8 @@
   {
     "name": "MARTIAL4-the-duel-awake",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (sigilDueling() || entity?.isInBeastForm) return null;",
-    "new": "  if (entity?.isInBeastForm) return null;",
+    "old": "  if (sigilDueling()) return null;\n  return martialAwake",
+    "new": "  return martialAwake",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
