@@ -961,7 +961,7 @@
   {
     "name": "DG-hall-foes-unswapped",
     "file": "game-server/src/foes.js",
-    "old": "const laid = hallLayoutFoes(collected, this.level);",
+    "old": "const laid = hallLayoutFoes(collected, this.level, this.rosterSeed);",
     "new": "const laid = collected;",
     "tests": [
       "test/server/gameserver_zonehalls.test.js"

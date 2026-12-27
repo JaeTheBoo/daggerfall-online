@@ -121,8 +121,8 @@
   {
     "name": "GSLOOT-the-room-level-one-seats",
     "file": "game-server/src/loot.js",
-    "old": "    return levels.length ? roomBaseLevel(levels[0], levels.slice(1)) :",
-    "new": "    return levels.length ? roomBaseLevel(levels[0], []) :",
+    "old": "    const level = levels.length ? roomBaseLevel(levels[0], levels.slice(1)) :",
+    "new": "    const level = levels.length ? roomBaseLevel(levels[0], []) :",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]

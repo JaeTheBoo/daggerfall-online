@@ -137,8 +137,8 @@
  {
   "name": "GSCARRY-the-carried-foe-stands-whole",
   "file": "game-server/src/restEncounters.js",
-  "old": "    e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);\n",
-  "new": "    e.health = carried.dead ? 0 : carried.maxHealth;\n",
+  "old": "    e.health = carried.dead ? 0 : Math.min(e.maxHealth, Math.max(1, Math.round(carried.health * raise)));\n",
+  "new": "    e.health = carried.dead ? 0 : e.maxHealth;\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js",
    "test/server/gameserver_cellpage.test.js"

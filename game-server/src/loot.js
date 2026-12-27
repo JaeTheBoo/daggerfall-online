@@ -190,7 +190,7 @@ export class RoomLoot {
   mark(records, far = null) {
     const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
-    const id = this.foes.place.locationId;
+    const id = this.foes.rosterSeed;
     // no champion among the arena's undercroft's foes, as its page marks none there
     if (!isArenaUndercroft(location)) markDungeonChampions(marked, id, far?.championPerMille);
     pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity, extra: far?.elites });
@@ -334,10 +334,15 @@ export class RoomLoot {
     this.pending.add(canon);
   }
 
-  /** The level the room's terms carry: the reference level over every seat in the room. */
+  /**
+   * The level the room's terms carry: the reference level over every seat in the room. A player's own copy of a dungeon
+   * pays no more than the level its foes stand at, so weak foes stood for a new character pay a strong friend as weak ones.
+   */
   level() {
+    const stood = this.foes.playerLevel ?? 1;
     const levels = [...this.players.values()].map((seat) => seat.level ?? 1);
-    return levels.length ? roomBaseLevel(levels[0], levels.slice(1)) : roomBaseLevel(this.foes.playerLevel ?? 1);
+    const level = levels.length ? roomBaseLevel(levels[0], levels.slice(1)) : roomBaseLevel(stood);
+    return this.foes.group?.place ? Math.min(level, roomBaseLevel(stood)) : level;
   }
 
   /** The container's base, rolled once for its terms. A body's marks are the room's, which every client takes. */

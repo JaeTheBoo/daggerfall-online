@@ -264,6 +264,11 @@ test('shots: a foe looses at the body it hunts; its shaft is rolled as the clien
   fly(foes, [seat, between]);
   assert.deepEqual(sent, [], 'a shaft that meets another body first stops there and pays nobody');
   assert.equal(rolled.length, 1, 'and rolls nothing');
+  // one that stands for a group of four strikes three tenths harder, the part of a point kept for the next
+  f.entity.groupSize = 4;
+  foes.shots.foeLoose(f, { seat }, 4000);
+  fly(foes, [seat]);
+  assert.equal(sent.at(-1).dmg, 7);
 });
 
 test('shots: stepped, a foe with a bow looses at its sprite\'s shaft frame and its shafts reach the seat it hunts as harm frames', { skip }, async (t) => {

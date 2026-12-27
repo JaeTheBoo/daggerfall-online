@@ -322,7 +322,7 @@
   {
     "name": "AUDIT-DEX-C6-the-dungeon-hands-no-place",
     "file": "src/scenes/dungeonContext.js",
-    "old": "      ...dungeonPlace(dfLocation),   // DEX3: its LocationId and the place a mod's table is picked for\n",
+    "old": "      ...dungeonPlace(dfLocation, _foesSeed),   // DEX3: its foes' seed and the place a mod's table is picked for\n",
     "new": "",
     "why": "the dungeon's population is handed no place: no LocationId seeds its random markers and no mod's pick is read - DFU's tables under the mod",
     "tests": [

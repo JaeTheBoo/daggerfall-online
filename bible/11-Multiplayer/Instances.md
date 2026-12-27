@@ -48,6 +48,12 @@ The hub keeps a hall's hour lock by hall and account, whatever room the player s
 its room keeps come back within that hour (`dungeonRespawnMs`), so its room needs no reset of its own. The hub's reset
 still moves the hall's epoch, which keys its chests and other searches for each player.
 
+**Its enemies** (`11-Multiplayer/Server-Combat.md`, The day's foes and A group's dungeon). The layout is the same for
+everyone. The enemies are rolled for the owner and the UTC day, so your copy holds the same enemies all day, and
+another player's holds others. A party meets the leader's. They are as strong as the largest group of one party that
+has stood in the copy that day. That size is kept for each of its members, by dungeon and day. The game tells a player
+so on the way in, and each time the size grows (`src/scenes/gsRoomStand.js`).
+
 **The one popup** (`standingDoor`). Where my quest needs the dungeon whole and my party stands only in its smaller
 layout, the door asks: Join your party, Your quest's full dungeon, or Leave. The full dungeon is the leader's room, so
 the party can follow. Every other dungeon door, and every other way in, never asks. The new game's start asks
@@ -100,6 +106,9 @@ it after a death, so a party that falls together finds the same room. A refused 
 - Layout: an instance is built at the world's layout, whole only where a quest or the line's remains need it (the
   owner).
 - What it remembers: kept per owner under the half-hour respawn.
+- Enemies: rolled for each owner and day, over a layout everyone shares for the day (the owner).
+- Group: the enemies are set for the players in the group. The size is saved for each of them for the day, so the
+  dungeon is as hard when the group breaks up and one comes back (the owner).
 - Privateer's Hold: online a character's start is an instance where every dungeon is one. At an older relay the start
   is the Hold's public room, left for good once (HOLD-ONCE).
 - The page offers only what the relay admits: a partner's room only while its owner is in my party.

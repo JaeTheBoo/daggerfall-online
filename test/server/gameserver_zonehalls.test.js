@@ -145,7 +145,8 @@ test('a hall\'s room on the server stands its tier\'s high foes, each wearing it
     assert.ok(found, `a hall of tier ${ring} whose template lays low tiers`);
     const { hall, mapId, level, records } = found;
     assert.deepEqual(hallTier(level), { ring, ground: 'cyrodiil' });
-    assert.deepEqual(hallLayoutFoes(records, level), wildHallFoes(records, ring, mapId), 'the page\'s swap, keyed by the hall\'s id');
+    assert.deepEqual(hallLayoutFoes(records, level, mapId), wildHallFoes(records, ring, mapId), 'the page\'s swap, by the seed of the room\'s foes');
+    assert.deepEqual(hallLayoutFoes(records, level, mapId + 1), wildHallFoes(records, ring, mapId + 1), 'another seed\'s');
     const foes = new RoomFoes({ level, log: () => {} });
     await foes.stand(20);
     assert.ok(foes.foes.length > 0, `${hall.key}: foes stand`);

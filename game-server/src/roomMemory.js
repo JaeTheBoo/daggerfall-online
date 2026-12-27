@@ -38,6 +38,7 @@ function replay(held, rec) {
   r.w = rec.w;
   if (isNumber(rec.u)) r.u = rec.u;
   if (isNumber(rec.l)) r.l = rec.l;
+  if (isNumber(rec.y)) r.y = rec.y;
   for (const d of Array.isArray(rec.d) ? rec.d : []) if (isDead(d)) r.dead.set(d[0], d);
   for (const i of Array.isArray(rec.a) ? rec.a : []) r.dead.delete(i);
   for (const c of Array.isArray(rec.x) ? rec.x : []) r.boxes.delete(c);
@@ -46,9 +47,9 @@ function replay(held, rec) {
 }
 
 /** A record as the keep a room's build takes (roomKeep.js keepRoom), with the wall time of its last change. */
-const keepOf = (/** @type {any} */ r) => ({ level: r.l, until: r.u, w: r.w, dead: [...r.dead.values()], boxes: [...r.boxes.values()] });
+const keepOf = (/** @type {any} */ r) => ({ level: r.l, day: r.y ?? null, until: r.u, w: r.w, dead: [...r.dead.values()], boxes: [...r.boxes.values()] });
 /** A keep as the line that holds it whole. */
-const wholeLine = (/** @type {string} */ k, /** @type {any} */ kept) => `${JSON.stringify({ k, w: kept.w ?? 0, u: kept.until, f: 1, l: kept.level, d: kept.dead, b: kept.boxes })}\n`;
+const wholeLine = (/** @type {string} */ k, /** @type {any} */ kept) => `${JSON.stringify({ k, w: kept.w ?? 0, u: kept.until, f: 1, l: kept.level, y: kept.day ?? undefined, d: kept.dead, b: kept.boxes })}\n`;
 
 /** The lines of the file at `path` read into `held`; answers how many did not read. A file that is not there is none. */
 function readInto(/** @type {string} */ path, /** @type {Map<string, any>} */ held, /** @type {typeof nodeFs} */ fs) {
@@ -203,7 +204,7 @@ export function openRoomMemory({ dir, gen, index, fs = nodeFs, clock = Date.now,
     }
     states.set(foes, { dead, canons: new Set(b.map((e) => e.canon)), dirty: new Set(), u: wall + foes.respawnMs });
     onDisk.add(key);
-    return `${JSON.stringify({ k: key, w: wall, u: wall + foes.respawnMs, f: 1, l: foes.playerLevel, d, b })}\n`;
+    return `${JSON.stringify({ k: key, w: wall, u: wall + foes.respawnMs, f: 1, l: foes.playerLevel, y: foes.rosterDay ?? undefined, d, b })}\n`;
   };
 
   /** What changed of a room since its last line, or null for nothing; with `fresh`, its time is said anew anyway. */

@@ -107,9 +107,10 @@ A foe in any dungeon, near a city or far, also has a limit on what one of its hi
 
 ## Who reads it
 
-- The page (`src/scenes/dungeonContext.js`) and the game server (`game-server/src/foes.js` `_stand`) turn the same foes,
-  by dice named for the dungeon's LocationId and the foe's place in the list. The server's kinds and marks are the ones
-  that stand.
+- The page (`src/scenes/dungeonContext.js`) and the game server (`game-server/src/foes.js` `_stand`) turn the same
+  foes, by dice named for the roster's seed (`src/systems/dungeon/foeRoster.js`) and the foe's place in the list. In a
+  player's own copy of a dungeon the seed is that player's for the day, so each player meets other strong foes. The
+  server's kinds and marks are the ones that stand.
 - The waves of a delve's encounters turn too (`farWavePickers`, `src/scenes/delve/delveHost.js`), and so does the foe
   that wakes a rest (`game-server/src/restEncounters.js` `_species`).
 - The balance log's `room` line says the grade (`far`), so deaths and kills can be read by it. A foe's own line says its
@@ -127,8 +128,10 @@ its grade multiplies what its foes, piles and vaults hold (`src/systems/loot/far
 | 2 | 1.3 |
 | 3 | 1.5 |
 
-The multiplier starts at level 20 and is whole at 30, by the share the far foes stand by, at the level the loot is rolled
-at. It is of three things: the chance each item drops, the odds of a better rarity, and the gold.
+The multiplier starts at level 20 and is whole at 30, by the share the far foes stand by, at the level the loot is
+rolled at. In a player's own copy of a dungeon that level is no more than the one its foes stand at, so weak foes
+never pay a strong player's loot. It is of three things: the chance each item drops, the odds of a better rarity, and
+the gold.
 
 - **A foe and a pile** (`src/scenes/roomBaseRoll.js` `eliteLootOptions`, `rollPileLoot`). It goes over an Elite
   dungeon's own factors and a day's richness. The page and the server roll one list by it.

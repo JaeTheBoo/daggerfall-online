@@ -95,8 +95,13 @@ test('no blow of a dungeon\'s foe takes more than its limit from a strong seat, 
   noteSeatDied(room, seat, { why: 'its own', count: 0, max: 400 }, 0);
   const death = balance().find((line) => line.kind === 'death');
   assert.deepEqual(death.blows.map((blow) => [blow.steps.blowLimit, blow.steps.foeScale]), Array(2).fill([400 * BLOW_LIMIT_SHARE - 1000, undefined]));
-  const weak = countedSeat(room, FAR_FOES_FROM_LEVEL - 1);
-  room.vitals.harm(weak.seat, foe, 1000, 0, { k: 'melee' });
+  const friend = countedSeat(room, FAR_FOES_FROM_LEVEL - 1);
+  room.vitals.harm(friend.seat, foe, 1000, 0, { k: 'melee' });
+  assert.equal(friend.count.hp, 400 - 400 * BLOW_LIMIT_SHARE, 'a weak friend in a dungeon stood for a strong player is held by it too');
+  const { room: weakRoom } = await stoodRoom(bayDungeonOf(0), FAR_FOES_FROM_LEVEL - 1);
+  weakRoom.foes[0].entity.damageScale = 1;
+  const weak = countedSeat(weakRoom, FAR_FOES_FROM_LEVEL - 1);
+  weakRoom.vitals.harm(weak.seat, weakRoom.foes[0], 1000, 0, { k: 'melee' });
   assert.equal(weak.count.hp, 1, 'under the level only a full count is spared');
 });
 

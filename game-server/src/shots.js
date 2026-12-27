@@ -22,7 +22,8 @@ import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
 import { takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo } from '../../src/scenes/hostCombat.js';
 import { isSummoned, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { ammoTemplateFor, PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';
-import { foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { fightersWeighed } from '../../src/systems/party/groupStand.js';
 import { armsOk, siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
 import { Flights, VS_FOES, VS_SEATS } from './missiles.js';
@@ -620,7 +621,7 @@ export class RoomShots {
         onStruckPart: (part) => part >= 0 && (harm.bp = part),
       }),
     );
-    harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
+    harm.dmg = partyFoeHits(Math.max(0, rolled), fightersWeighed(foe, room.nowMs), seat);
     Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);

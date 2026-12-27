@@ -21,6 +21,7 @@ import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
 import { allyFrame } from './gsAllyFrame.js';
+import { createGsRoomStand } from './gsRoomStand.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 import { setPracticeServed } from '../systems/practiceDoor.js';
@@ -122,6 +123,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   /** The layout's count as the server's last full frame said it: a record under it names a layout foe. */
   let layout = 0;
   const routed = new WeakSet();
+  const roomStand = createGsRoomStand();
   const inDungeon = () => modes?.mode === 'dungeon';
   setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || sendServedShot(shaft, gsShotOf(shaft, drawMs, ++shots, offHand), send)));
   // In a cell and a building the page flies its own shaft, since only the page has the ground it stops on. Where
@@ -203,7 +205,9 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       for (const r of Array.isArray(data.f) ? data.f : []) if (r?.i < run) serverOwnsFoe(modes.dungeonCtx?.foes?.[r.i]);
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
-      return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      const landed = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      if (landed) roomStand.hear(modes.dungeonCtx, data);
+      return landed;
     },
     /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */
     calm(frame) {

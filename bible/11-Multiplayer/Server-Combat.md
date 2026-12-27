@@ -24,6 +24,26 @@ weapon, armour and poison, on the server's own dice. A record the client stands 
 skipped on both sides, so index `i` names the same foe on every machine. The facing is `layoutFoeYawDeg`, one
 function both sides call.
 
+**The day's foes.** Every roll of the list, its kinds, groups, marks and stronger foes, takes one seed
+(`foeRosterSeed`, `src/systems/dungeon/foeRoster.js`). In a player's own copy of a dungeon it is drawn from the
+dungeon, the copy's owner and the UTC day the roster stood on (`rosterDay`). So two players meet different foes in
+one dungeon, each meets the same foes there all day, and a party meets its leader's. A room all players share, a main
+story dungeon, Privateer's Hold and the crowns' castles take the dungeon's LocationId, so their foes are always the
+same. The page draws the same list from the key of its own room. Where a page's day turned a moment before or after
+the server's, the server's kinds stand on the page too.
+
+**A group's dungeon** (`game-server/src/groupStand.js` `RoomGroup`, `src/systems/party/groupStand.js`). In a
+player's own copy of a dungeon, the room counts the members of one party who stand in it, once a second, on the
+relay's word of who shares a party. Each player past the first gives every foe half its health again, and its blows a
+tenth more, up to `PARTY_MAX` players. A strong foe far from a city takes as many more hits. A foe that is hurt
+keeps the share of its health it has. The size only rises. The room keeps the largest of the day, and so does each
+member's carries (`groups`), by dungeon and day. So a member who comes back alone, or with others, finds the
+dungeon as hard as it was. The next UTC day it starts at one again.
+
+A room all players share, a crown's castle, a building and the open world stand for no group: there the players who
+fight a foe weigh its blows. A foe whose record names its level, a player's ally and a staff event's mini boss keep
+their own strength. A foe led into another room stands at the health that room's group gives it.
+
 **The marks.** The room picks each foe's elite and champion marks before its roster is built (`RoomLoot.mark`,
 Loot). Each foe then wears its own before its kit, as the client's build puts them on. The rule is
 `wearDungeonMarks` (`src/systems/dungeon/foeMarks.js`), which both sides call. An elite takes its health, its
@@ -38,7 +58,7 @@ each other foe of it.
 
 **Mixed groups.** Before the marks are picked, any dungeon's groups of one kind are mixed over their kin by the
 client's own `mixFoeGroups` (`src/characters/foeGroups.js`; `04-Characters/Characters-Arc.md`, Mixed groups). It draws by
-the dungeon's LocationId at the roster's level, so an Elite dungeon's three at a marker are three kinds.
+the roster's seed at its level, so an Elite dungeon's three at a marker are three kinds.
 
 **Far dungeons.** In a dungeon far from a city, some of the mixed foes then become stronger creatures, and more of them
 are marked champions and elites, by the client's own table (`src/characters/farFoes.js`;
@@ -563,8 +583,9 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
   scale (`damageScaleHeldOut`; heavy harm, `05-Combat/Balance-Arc.md`). The hit is the server's, so the
   roll reads the struck seat's own
   hero miss cut (`seatThreatOf`) where the foe answers the hero (`answersSeatHero`).
-- **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
-  the foe in the last `PARTY_FIGHT_WINDOW_MS`.
+- **The weight.** `partyFoeHits` by the players fighting the foe, and by no fewer than the group its room stands for
+  (`fightersWeighed`; A group's dungeon). The fighters are the seats that landed a blow on the foe in the last
+  `PARTY_FIGHT_WINDOW_MS`.
 
 The struck seat alone gets a `harm` frame. A swing that does not reach is a miss, with `far` set.
 
@@ -629,11 +650,11 @@ its signed level. A count starts with its bank full: a credit of `VIT_PVE.bank` 
 after a join rises no higher than the start.
 
 **A blow.** A foe's blow or shaft comes off the count at the foe's own scale (`foeDamageScaled`), the one the struck
-client puts on its copy. In a dungeon it takes at most 40% of the count's maximum from level 20 (`limitedBlow`,
-`05-Combat/Balance-Arc.md`). One blow never takes a full count to 0: it leaves 1, as the client's full-health guard does.
-The count keeps each blow: its word, what it took, the foe, the time and the count before it. The `harm` frame carries
-`w`, the word of that change. For a seat that reports, it carries `ev` too, a new 32-bit seed from the server's
-random.
+client puts on its copy. In a dungeon it takes at most 40% of the count's maximum, where the seat or the roster stands
+at level 20 or more (`limitedBlow`, `05-Combat/Balance-Arc.md`). One blow never takes a full count to 0: it leaves 1,
+as the client's full-health guard does. The count keeps each blow: its word, what it took, the foe, the time and the
+count before it. The `harm` frame carries `w`, the word of that change. For a seat that reports, it carries `ev` too,
+a new 32-bit seed from the server's random.
 
 **The door's claims.** The client still lands each blow through its own damage door (`hurtPlayer`,
 `src/characters/playerEntity.js`): its evasions, its guards, a Shield and a death save. While it lands a served blow
@@ -1555,13 +1576,15 @@ encounters' bodies: each list, and every take. A search's find (`srch:`) stays w
 Without the server, the room's host judges the takes, as `bible/06-Systems/Online-Arc.md` says, and the client's
 loot works as it does in any room.
 
-**The terms.** `game-server/src/loot.js` `RoomLoot` mints each container's terms, `{ g, lv, n, tm }`. A pile's
-are minted when the layout stands (`laidOut`), and a body's when its foe dies (`fell`). `g` and `tm` are the wall
-clock, so no two lives of a container share a name. `lv` is the level over every seat in the room
-(`roomBaseLevel`). `n` is the count of seats that fought the foe (`foeFighters`), at most 8. A body lies where
-the client lays its corpse, on the floor under the foe (`floorLanding`), so a flyer killed in the air is looted
-from the floor. A foe that stands again takes its body with it (`rose`). No client mints terms for a container
-the server owns.
+**The terms.** `game-server/src/loot.js` `RoomLoot` mints each container's terms, `{ g, lv, n, tm }`. A pile's are
+minted when the layout stands (`laidOut`), and a body's when its foe dies (`fell`). `g` and `tm` are the wall clock,
+so no two lives of a container share a name. `lv` is the level over every seat in the room (`roomBaseLevel`). `n` is
+the count of seats that fought the foe (`foeFighters`), at most 8. A body lies where the client lays its corpse, on
+the floor under the foe (`floorLanding`), so a flyer killed in the air is looted from the floor. A foe that stands
+again takes its body with it (`rose`). No client mints terms for a container the server owns.
+
+In a player's own copy of a dungeon, `lv` is no more than the level its foes stand at (`level`). So a strong friend
+gets a new character's loot from the weak foes that character's dungeon stands.
 
 **The sweep.** A pile left empty past the respawn time gets new terms at each sweep (`sweep`). The time runs
 from its last take. A pile its room's keep brought back has no base yet, so the sweep rolls it once to see that
@@ -1743,14 +1766,15 @@ health the server's blows take.
 **Marks past the layout.** A record past the client's own layout names no foe of it: a quest's foe or a summon
 stands in that place on the client. Such a record marks nothing there.
 
-**The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It
-keeps the level its roster stood at, and each dead layout foe with its death on the wall clock and where it lies.
-It keeps each pile's and layout body's terms and takes, and each character's bonus places spent and counts left
-(`keep`). The next build of the room stands at that level and takes them back (`restoreDead`, `restore`). A death
-goes on the new thread's clock at its first tick, so the foe stands again on time. A keep lasts the dungeon's
-respawn time past the drop. `KeptRooms` holds at most `KEPT_ROOMS_MAX`, and lets the least recently used go
-first. A room worker posts each keep to the main thread (`pool.js`). The main thread hands it to the worker that
-next builds the room, so a worker that starts again still has it.
+**The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It keeps
+the level and the day its roster stood at, and each dead layout foe with its death on the wall clock and where it
+lies. It keeps each pile's and layout body's terms and takes, and each character's bonus places spent and counts left
+(`keep`). The next build of the room stands at that level, by that day's roll, and takes them back (`restoreDead`,
+`restore`). A death goes on the new thread's clock at its first tick, so the foe stands again on time.
+
+A keep lasts the dungeon's respawn time past the drop. `KeptRooms` holds at most `KEPT_ROOMS_MAX`, and lets the least
+recently used go first. A room worker posts each keep to the main thread (`pool.js`). The main thread hands it to the
+worker that next builds the room, so a worker that starts again still has it.
 
 A drop whose keep throws keeps nothing (`drop`). The room table lets its own keep of the room go, and hands the
 main thread a null keep, which lets that one go too. The log hears of it. So the room's next build stands fresh,
@@ -2516,7 +2540,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A dungeon's full frame also says `lv`, the level its foes stand at, and `gz`, the group they stand for past one (`src/scenes/gsRoomStand.js`). A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told, with `fl` 1 for a fall and `qk` 1 for a quest's kill. The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health (the damage the blow rolled where its own roll felled the foe: A strike that fells), `no` 1 for a blow refused, `pz` 1 for a dose spent, `cr` 1 for a critical strike and `bs` 1 for a backstab on a blow that took health, `ss` what each of the weapon's strike spells took, in order, when any took health (A strike's number), and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
@@ -2996,7 +3020,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
 | A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised or the stock sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
-| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. A landed wind-up's shape weighs it once (`blowScaled`). |
+| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server, and no fewer than the group its room stands for. A landed wind-up's shape weighs it once (`blowScaled`). |
 | A telegraphed blow | None in DFU: our brain winds up at the player its host notes (`Tactics-Arc.md`) | Kept for each seat: the server notes the seat a foe hunts, at its believed body and its view's yaw (`noteSeat`). The shapes, the timing and the record's fields are the client's. |
 | A wind-up's landing | None in DFU: our brain judges where its target's feet stand at the landing, and online each client judges its own | **Departure.** The server judges the seat's body where it stood when its own screen showed the landing: it holds the verdict for the seat's round trip and `HOLD_MARGIN_MS`, at most `HOLD_MAX_MS` (The hold). A round trip past 175 ms is held no longer, so that seat must leave the mark sooner by the rest (Open). |
 | A seat's lag | None in DFU: one player, no server | **Departure.** The median of a seat's last round trips to a socket ping, which the browser answers by itself. A seat with none measured is not held. A lag is no time unless it is a finite count of ms, 0 or more. |
@@ -3059,7 +3083,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A foe's spell on a player | `EntityEffectManager.cs` on the player's own entity | **Departure.** The server decides it and spends the foe's magicka. Under `GS_FOE_SPELLS=page` the client rolls its landing on its own player, from the `harm` frame, and its loss reaches the count in the client's report. Under `server` the server lands it on its own target for the seat, and the client shows it. A missile is drawn on every client and lands nothing there. |
 | A paralysed player | `PlayerMotor.cs` and `WeaponManager.cs`: no input moves it, and its weapon is held | Kept on the page. **Departure.** Under `GS_FOE_SPELLS=server` the server holds the seat as well, for its own rounds: no blow, no shot, and no movement of its own. A cast is not held, as in DFU. |
 | A body's and a pile's list | `EnemyEntity.cs` `SetEnemyCareer` rolls a body's items when it spawns (`GenerateItems`, :328), and `DaggerfallLoot.GenerateItems` a pile's, for one player | **Departure**, the room's rule online: one base for the room, rolled on the container's own dice after the foe dies, by the server and every client alike (`rollContainerBase`). The server mints the terms. |
-| The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), where a client host reads itself and its party. |
+| The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), and in a player's own copy of a dungeon no more than its foes' level, where a client host reads itself and its party. |
 | A container's generation | None: a container lives once, and a save keeps it | **Departure.** `g` is the server's wall clock at the mint. A pile left empty past the dungeon's respawn time since its last take is minted again, one its room's keep brought back too. |
 | A take | The inventory window moves a piece out of the container's items, at the player's word | **Departure.** A claim the server judges by the room's rule (`judgeRoomClaim`), in the seat's own name and at a metered rate. The seat must stand where the server trusts it, `SETTLE_MS` past a jump, within the activation distance (`PlayerActivate.cs`, `src/player/activate.js`) plus `LOOT_REACH_SLACK_M`, with a clear line. |
 | A put | The player puts any piece into a container | **Departure.** The server refuses a put into a container it owns. |
@@ -3670,8 +3694,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The sheet a foe strikes.** The roll reads the record, or the sheet of a seat with none: buffs, drains and
   wounds since the last save, and mentor mode, are not in it. The armour that wears is the server's copy, and the
   client's own armour does not wear.
-- **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow, so a foe
-  a party fights is no tougher on the server.
+- **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow. So in a room
+  all players share, a foe a party fights is no tougher on the server. In a player's own copy of a dungeon the group's
+  size raises the foe's health itself (A group's dungeon).
+- **A group's size and a crash.** The sizes live in the characters' carries, which a planned stop writes down and a
+  crash does not. After a crash a dungeon starts at the group that stands in it.
 - **The hit sound.** The client plays the hit sound for the weapon its own copy of the foe holds.
 - **A blow in flight.** A `harm` frame on a socket that closes is lost.
 - **A shot in flight at a death.** A shaft or a spell missile a seat loosed before its count called it dead still

@@ -32,7 +32,7 @@ test('room memory: a missing folder starts clean with one line, and a torn file 
   assert.deepEqual(lines, [`room memory: 0 rooms kept from the last run, in ${dir}`]);
   assert.deepEqual(readdirSync(dir).sort(), ['rooms.1.0.log', 'rooms.1.1.log'], 'a file for each worker');
   // a run whose files are torn: a line cut short, a line of noise, a change to a room never written whole
-  const whole = JSON.stringify({ k: 'dungeon:m1', w: 10, u: Date.now() + 60_000, f: 1, l: 7, d: [[2, 5, 9, [1, 2, 3]]], b: [] });
+  const whole = JSON.stringify({ k: 'dungeon:m1', w: 10, u: Date.now() + 60_000, f: 1, l: 7, y: 20813, d: [[2, 5, 9, [1, 2, 3]]], b: [] });
   writeFileSync(join(dir, 'rooms.1.0.log'), `${whole}\n{"k":"dungeon:m2","w":1,"u":`);
   writeFileSync(join(dir, 'rooms.1.1.log'), 'not a line\n{"k":"dungeon:m3","w":5,"a":[1]}\n\u0000\u0000\n');
   lines.length = 0;
@@ -41,7 +41,7 @@ test('room memory: a missing folder starts clean with one line, and a torn file 
   assert.deepEqual(lines, [`room memory: 1 rooms kept from the last run, 4 lines that did not read left out, in ${dir}`]);
   assert.deepEqual(readdirSync(dir), ['rooms.2.0.log'], 'the last run\'s files let go once the new one is written');
   const memory = openRoomMemory({ dir, gen, index: 0, log: (l) => lines.push(l) });
-  assert.deepEqual(memory.keeps.map(([k, kept]) => [k, kept.level, kept.dead]), [['dungeon:m1', 7, [[2, 5, 9, [1, 2, 3]]]]], 'the whole room read');
+  assert.deepEqual(memory.keeps.map(([k, kept]) => [k, kept.level, kept.day, kept.dead]), [['dungeon:m1', 7, 20813, [[2, 5, 9, [1, 2, 3]]]]], 'the whole room read, and read again from the file it was written to');
   memory.close({ rooms: new Map() });
   // a file nothing reads at all
   writeFileSync(join(dir, 'rooms.2.0.log'), Buffer.from([0xff, 0xfe, 0x00, 0x7b, 0x0a, 0x7d]));
@@ -124,6 +124,7 @@ test('room memory: a dungeon\'s dead and its takes are written as they change, a
   next.loot._admit = () => true;
   await next.stand(1);
   assert.equal(next.playerLevel, foes.playerLevel, 'it stands at the level it stood at');
+  assert.ok(Number.isInteger(foes.rosterDay) && next.rosterDay === foes.rosterDay, 'and by the roll of the day it stood on');
   assert.deepEqual([next.foes[0].dead, next.foes[0].ai.feet], [true, deadAt], 'the dead foe lies where it fell');
   assert.equal(next.foes.filter((f) => f.dead).length, 1, 'the rest stand');
   assert.deepEqual(next.loot.boxes.get(pile).terms, terms, 'the pile on its terms');

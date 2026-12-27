@@ -8,12 +8,12 @@ from Loki, which keeps it 30 days as it keeps every log (`09-Testing/Box-Watch.m
 
 ## How it works
 
-**Five lines.** The game server (`game-server/src/balanceLog.js`) writes a line when a room's foes stand (`room`),
-when a foe dies (`kill`), when a fallen Troll's body burns (`burn`), when a player dies (`death`) and when a player who
-fought or died leaves a room (`visit`).
-Each line that names a player names its realm character by `id`, as the relay's lines do. Each is `balance: ` and one JSON object,
-in the game server's unit (`dfo-live-gs`, `dfo-beta-gs`). Blows are summed into these lines, never written one by
-one: a busy room's blows would pass the room worker's 50 lines a second, and lines past it are dropped.
+**Six lines.** The game server (`game-server/src/balanceLog.js`) writes a line when a room's foes stand (`room`), when
+they rise to stand for a larger group (`group`), when a foe dies (`kill`), when a fallen Troll's body burns (`burn`),
+when a player dies (`death`) and when a player who fought or died leaves a room (`visit`). Each line that names a
+player names its realm character by `id`, as the relay's lines do. Each is `balance: ` and one JSON object, in the
+game server's unit (`dfo-live-gs`, `dfo-beta-gs`). Blows are summed into these lines, never written one by one: a busy
+room's blows would pass the room worker's 50 lines a second, and lines past it are dropped.
 
 **A blow's path.** Each blow carries what it `rolled`, its `steps` and what `landed`. A step is named and holds what
 it changed: below 0 a cut, above 0 a raise. What landed is what reached the target's health. The attack formula
@@ -65,15 +65,18 @@ such blows in the outcome `felledFirst`. The foe took none of it, so the kill's 
 `killedBy` names what took the last health.
 
 **A room** names its place terms, how far from a city its dungeon stands (`far`, the grade of
-`03-World/Far-Dungeons.md`), the level its foes stood at, the player they stood for with that player's hero
-threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
-health and blows' scale on the average. It shows what players walk into, not only what they kill.
+`03-World/Far-Dungeons.md`), the level its foes stood at, the `group` they stood for, the player they stood for with
+that player's hero threat and standing, and its roster by kind, level and marks: how many, how many lie dead from
+before, and their health and blows' scale on the average. It shows what players walk into, not only what they kill.
+
+**A group** names the room, its place terms, its grade and level, and the size its foes now stand for (`group`;
+`11-Multiplayer/Server-Combat.md`, A group's dungeon).
 
 **A kill** names the room, its place terms, the foe (kind, type, marks, level, most health, `damageScale`, its
-`fewestHits` where it has them, place, hero threat), the seconds from its first blow to its death, the killer (id, name, level, Renown, most health), the
-source that killed it, every seat that fought it, what it took by source and what it dealt by attack. `pays` is
-what the kill told the killer's home: its Renown with the party's bonus, before the home's caps, the Tribute's gold
-and whether it was a hunter's mark.
+`fewestHits` and the `group` it stood for where it has them, place, hero threat), the seconds from its first blow to
+its death, the killer (id, name, level, Renown, most health), the source that killed it, every seat that fought it,
+what it took by source and what it dealt by attack. `pays` is what the kill told the killer's home: its Renown with
+the party's bonus, before the home's caps, the Tribute's gold and whether it was a hunter's mark.
 
 **A burn** names the room, the Troll, the player its kill went to (`killer`), the one whose spell burnt the body
 (`burner`) and what the kill paid. A Troll that can still rise writes a `kill` line at each fall with nothing in `pays`, so its falls
