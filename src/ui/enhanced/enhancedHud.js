@@ -71,7 +71,9 @@ import { createRate, RATE_HZ } from '../../systems/frameRates.js';
 import { getPref } from '../../systems/uiPrefs.js';   // PX30c: the port's own prefs, not DFU's settings
 import { hudRenown } from '../hud/hudRenown.js';   // RENOWN4: my own Renown, under the vitals
 import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5: the needs (UI3: tiles in the status widget)
-import { statusTiles, afflictionRows, statusGlyphSrc, statRoom, statSide, statPlace, statOverflow, STAT_TILE, STAT_GAP, STAT_METRICS, STAT_SHORT_QUERY, STAT_MIDDLE_CLEAR } from '../hud/hudStatus.js';   // UI3: the status widget
+import { statusTiles, afflictionRows, statusGlyphSrc, statRoom, statSide, statPlace, STAT_TILE, STAT_GAP, STAT_METRICS, STAT_SHORT_QUERY, STAT_MIDDLE_CLEAR } from '../hud/hudStatus.js';   // UI3: the status widget
+import { splitStatus, fitLists, panelPlace } from '../hud/statusLists.js';
+import { createBuffsBox } from './statusBox.js';
 import { sigilRuneTileSrc } from '../sigilRune.js';   // UI3: a set power's tile is its set's rune
 import { techniqueGlyphTileSrc } from '../techniqueGlyph.js';   // TECH-CARD: a technique's tile is its own glyph, the card block's
 import { liveVampirism } from '../../systems/racialLive.js';   // AUDIT SURV C: no hunger or sleep chip on a vampire
@@ -103,7 +105,7 @@ import { TECH_CHIP_COLOUR } from '../../combat/technique/techniqueRoster.js';   
 import { rarityAttr, RARITIES } from '../../systems/loot/lootRarity.js';   // RARITY-UI: a quickslot cell's frame wears its item's tier; LOOT5: a power chip the Legendary's colour
 import { validSigil } from '../../systems/sigil/sigil.js';   // SIGIL-UI: and a sigil weapon's rune
 import { markSetFrame, setShades } from '../setCard.js';   // SET5: a set piece's rune in its set's colour; a set power's chip in it
-import { setIdOf, setById } from '../../systems/sigil/sigilSets.js';
+import { setIdOf, setById, ROUND_SECONDS } from '../../systems/sigil/sigilSets.js';
 import { controllerLook } from '../../player/lookFilter.js';   // GP1's own latch: "the last input was the pad"
 import { bindings } from '../input.js';
 // (breathShortThreshold lives in hud.js, imported below with compassScroll)
@@ -516,6 +518,7 @@ export function effectRows(entity) {
       name: String(shownSpellName({ index: b.spellIndex, name: b.name }) ?? '').replace(/^!+/, ''),   // L10N3e: bundle.name, a stock spell's in the player's language (HUDActiveSpells.cs:304, EntityEffectBroker.cs:877)
       rounds,
       expiring: rounds < 2,
+      left: b.bundleType !== 'HeldMagicItem' && rounds > 0 ? rounds * ROUND_SECONDS : null,   // no rounds: a lasting effect, with no end to count to
       item: b.bundleType === 'HeldMagicItem',
       icon: b.icon ?? 0,     // UI3: the widget draws the spell's own icon
       self: !!b.selfCast,    // UI3: a buff (mine on me) or a debuff (another's)...
@@ -920,6 +923,13 @@ function build(doc) {
   // UI3: THE STATUS WIDGET stands on the caption - the block's first child, so it rides the block's corner and scale
   // and grows up from the caption (the block is anchored by its bottom), never down into the diamond
   const stat = el('div', 'hud-stat');
+  const statHelps = el('div', 'hst-list');   // the Buffs box, and beside it the buffs about to end
+  const statBeside = el('div', 'hst-beside');
+  const statHarms = el('div', 'hst-list');   // the debuffs and the needs
+  const buffsBox = createBuffsBox({ tileCell: statTile, tilePicture: statPicture, canPoint: () => last.statEnding === true });
+  holds.push(buffsBox);
+  statHelps.append(statBeside);
+  stat.append(statHelps, statHarms);
   bindStatEnding(stat);   // BUFF-END
   bindStatTips(stat);   // STATUS-TIPS
   // DIAMOND-HB: where the hotbar goes when Quick slots is set to Diamond (ui/enhanced/enhancedHotbar.js mountHotbarDock).
@@ -999,7 +1009,7 @@ function build(doc) {
   doc.body.append(root);
   return { root, bottom, bars, compass, marks, detectMarks: [], partyMarks: [], shipMarks: [], nodeMarks: [], boatMarks: [], gateMark: null, archMark: null, serpentMark: null, sdMark: null, starMark: null, questMark: null, wayOutMark: null, foe, foeName, foeTraits, foeWard, foeFill, foeGhost, foeChunks, foeBladeFull, foePoise, foePoiseFill, foePoiseWord, magicka, health, fatigue,
     temp: { el: temp, glyph: tempGlyph, num: tempNum, word: tempWord, mark: tempMark },   // TEMP-UI: the temperature plate
-    stat, quickCap: cap, quickDiamond: diamond, top,   // UI3: the status widget, the caption it stands on, the diamond it may stand beside and the top block over it (its band is measured from them)
+    stat, statHelps, statBeside, statHarms, buffsBox, quickCap: cap, quickDiamond: diamond, top,   // UI3: the status widget, the caption it stands on, the diamond it may stand beside and the top block over it (its band is measured from them)
     renown, renownBox, renownFill, renownGhost, renownNum, adv,
     breath, breathFill, grip, gripFill, gripLabel, readied, reticle, cross, centreWord, cornerWord,
     quick, quickCells: cells, quickTags: tags, hotDock, gemDock,
@@ -1459,11 +1469,11 @@ const STAT_ABOVE = '.dfchat, .dfsocial[data-open="1"]:not([data-mode="guild"]), 
 const statusRate = createRate(RATE_HZ.hudStatus), handsRate = createRate(RATE_HZ.hudHands);
 
 /**
- * UI3 - ONE FRAME OF THE STATUS WIDGET (ui/hud/hudStatus.js). What it says is rebuilt only when it changes - a countdown
- * that ticks every round would otherwise rebuild it every frame - and its band now and then: the grid's rows are the
- * tiles the band holds (never more than there are tiles), so a long list wraps into a next column before it meets
- * what stands above it; with no band above the caption it stands beside the diamond; and where there is no room for
- * the names (statPlace) they go.
+ * UI3 - ONE FRAME OF THE STATUS WIDGET (ui/hud/hudStatus.js): the buffs, in their box but for the ones about to end, and
+ * the debuffs beside them (ui/hud/statusLists.js). It is rebuilt only when what it says changes, and its band is read
+ * now and then: a list's rows are the tiles the band holds, so a long list wraps into a next column before it meets
+ * what stands above it; with no band above the caption the widget stands beside the diamond; and where there is no
+ * room for the names (statPlace) they go.
  */
 function drawStatus(vitals, opts, live = null) {
   last.statEntity = vitals;   // BUFF-END: the entity a right-click ends a spell on is the one this frame drew
@@ -1471,7 +1481,7 @@ function drawStatus(vitals, opts, live = null) {
   // BUFF-END: the freed mouse (Enter, or FreeMouse) with no window up and no pad in hand - the hotbar's own mouse mode -
   // lets a spell the player may end take the pointer; the rest of the HUD stays pointer-transparent
   const ending = cursorActive() && !overlayOpen() && !controllerLook();
-  if (last.statEnding !== ending) { last.statEnding = ending; parts.stat.classList.toggle('ending', ending); if (!ending && String(hudTipShowing() ?? '').startsWith('stat:')) hideHudTip(); }   // STATUS-TIPS: no pointer, no card
+  if (last.statEnding !== ending) { last.statEnding = ending; parts.stat.classList.toggle('ending', ending); if (!ending) { parts.buffsBox.shut(); if (String(hudTipShowing() ?? '').startsWith('stat:')) hideHudTip(); } }   // STATUS-TIPS: no pointer, no card
   const spells = effectRows(vitals);
   const powers = setPowerChips(vitals);   // SET5: the set powers (the host's - setHudSetChips)
   powers.push(...techniqueChips(vitals));   // TECH1: and the weapon's technique beside them (the host's - setHudTechniqueChips)
@@ -1495,21 +1505,33 @@ function drawStatus(vitals, opts, live = null) {
   last.statTick = ((last.statTick ?? -1) + 1) % STAT_MEASURE_EVERY;
   if (last.statTick === 0) measureStatBand(opts);
   const metrics = last.statShort ? STAT_METRICS.short : STAT_METRICS.full;   // a phone on its side: the smaller tiles
-  const { side, rows, columns, tight, none } = statPlace({ room: last.statRoom ?? STAT_DEFAULT_ROOM, sideRoom: last.statSideRoom ?? 0, count: all.length, metrics,
-    aboveWidth: last.statAboveWidth ?? Infinity, sideWidth: last.statSideWidth ?? Infinity });
-  const tiles = statOverflow(all, { rows, columns });   // past the screen's middle: the last few folded into "+N"
-  const tmpl = `repeat(${Math.max(1, Math.min(tiles.length, rows))}, ${metrics.tile}px)`;
-  if (last.statRows !== tmpl) { last.statRows = tmpl; parts.stat.style.gridTemplateRows = tmpl; }
+  const lists = splitStatus(all);
+  const hasBox = lists.buffs.length > 0;
+  const { side, rows, columns, tight, none } = statPlace({ room: last.statRoom ?? STAT_DEFAULT_ROOM, sideRoom: last.statSideRoom ?? 0, metrics,
+    counts: [lists.beside.length + (hasBox ? 1 : 0), lists.harms.length], aboveWidth: last.statAboveWidth ?? Infinity, sideWidth: last.statSideWidth ?? Infinity });
+  const { beside, harms } = fitLists({ hasBox, ...lists }, { rows, columns });   // past the screen's middle: the last debuffs folded into "+N"
+  const place = panelPlace({ count: lists.buffs.length, rows, side, metrics, reach: (side ? last.statSideReach : last.statReach) ?? { width: Infinity, height: Infinity } });
   if (last.statTight !== tight) { last.statTight = tight; parts.stat.classList.toggle('stat-tight', tight); }
   if (last.statSide !== side) { last.statSide = side; parts.stat.classList.toggle('stat-side', side); }   // HUD-CLASS (AUDIT 2026-10-05): the widget's states are its own words, stat-<state> - as the bare 'side' it took the sheet's .side column (its --ink ground), a dark box behind the tiles beside the diamond
   if (last.statNone !== none) { last.statNone = none; parts.stat.classList.toggle('stat-noroom', none); }   // no band anywhere: it steps aside
   const top = side ? `${last.statSideOffset ?? 0}px` : '';   // beside the diamond: from under what stands above
   if (last.statTop !== top) { last.statTop = top; parts.stat.style.top = top; }
   const dpr = clampDpr(screenDpr() * (last.scale ?? 1));   // the block rides the HUD's scale: a spell's icon is fitted at it
-  const key = `${tiles.map((t) => `${t.key}:${t.kind}:${t.name}:${t.foot ?? ''}:${t.blink ? 1 : 0}:${t.item ? 1 : 0}:${t.recovering ? 1 : 0}:${t.spell ?? ''}:${t.glyph ?? ''}:${t.set ?? ''}:${t.endable ? t.bundle : ''}`).join('|')}#${dpr}#${metrics.pic}`;   // BUFF-END: a tile's bundle rides the key - it is what a right-click ends   // AUDIT UI C: the ratio, not the scale alone - a zoom or a new monitor refits
+  const said = (tiles) => tiles.map((t) => `${t.key}:${t.kind}:${t.name}:${t.foot ?? ''}:${t.blink ? 1 : 0}:${t.item ? 1 : 0}:${t.recovering ? 1 : 0}:${t.spell ?? ''}:${t.glyph ?? ''}:${t.set ?? ''}:${t.endable ? t.bundle : ''}`).join('|');   // BUFF-END: a tile's bundle rides the key - it is what a right-click ends   // AUDIT UI C: the ratio, not the scale alone - a zoom or a new monitor refits
+  const key = `${[beside, harms, lists.buffs].map(said).join('#')}#${rows}#${JSON.stringify(place)}#${dpr}#${metrics.pic}`;
   if (last.stat === key) return;
   last.stat = key;
-  parts.stat.replaceChildren(...tiles.map((t) => statTile(t, dpr, metrics.pic)));
+  if (last.statBox !== hasBox) {
+    last.statBox = hasBox;
+    parts.statHelps.replaceChildren(...(hasBox ? [parts.buffsBox.cell] : []), parts.statBeside);
+  }
+  if (hasBox) parts.buffsBox.draw({ buffs: lists.buffs, place, picture: metrics.pic, dpr }); else parts.buffsBox.shut();
+  const fill = (list, into, tiles, count) => {
+    into.replaceChildren(...tiles.map((tile) => statTile(tile, dpr, metrics.pic)));
+    list.style.gridTemplateRows = `repeat(${Math.max(1, Math.min(count, rows))}, ${metrics.tile}px)`;
+  };
+  fill(parts.statHelps, parts.statBeside, beside, beside.length + (hasBox ? 1 : 0));
+  fill(parts.statHarms, parts.statHarms, harms, harms.length);
   refreshStatTip();   // STATUS-TIPS: a card up over a tile that was just redrawn says the new tile
 }
 
@@ -1536,6 +1558,7 @@ export function endingGesture(cellOf, end) {
       const cell = cellOf(e);
       if (!cell) return;
       e.preventDefault();
+      if (cell.dataset.bundle == null) return;   // the Buffs box itself: its press is the widget's, and ends nothing
       if (took?.bundle !== cell.dataset.bundle || took.button !== 2) return;   // the right press began on THIS spell's tile, or it is no end
       end(Number(cell.dataset.bundle));
     },
@@ -1546,7 +1569,7 @@ export function endingGesture(cellOf, end) {
  *  endBundle) and says so; the press is the widget's, as a hotbar socket's is (HB1c) - every host swings from a
  *  WINDOW mousedown, so it goes no further. Anything else on the widget stays the world's. */
 function bindStatEnding(stat) {
-  const cellOf = (e) => (stat.classList.contains('ending') ? e.target?.closest?.('.hst-cell.can-end') ?? null : null);
+  const cellOf = (e) => (stat.classList.contains('ending') ? e.target?.closest?.('.hst-cell.can-end, .hst-box') ?? null : null);
   const g = endingGesture(cellOf, (bundle) => {
     const name = endBundle(last.statEntity, bundle);
     if (name) hudText(endedSpellText(name));
@@ -1581,6 +1604,10 @@ function setPowerLine(tile) {
 }
 /** STATUS-TIPS: the card a tile's cell asks for. */
 const statTipOf = (cell) => statusTip(cell._tip, last.statEntity, { endHint: END_SPELL_HINT, setLine: setPowerLine });
+/** What a tile's card is called: a buff about to end has two tiles while the box is open, one beside it and one in it. */
+const statTipKey = (cell) => `stat:${cell.closest?.('.hst-panel') ? 'box:' : ''}${cell._tip.key}`;
+/** Where a tile's card stands: over the tile, or over the whole open box, whose other tiles it would cover. */
+const statTipAnchor = (cell) => cell.closest?.('.hst-panel') ?? cell;
 /** STATUS-TIPS (Dudey: "make every other icon of debuffs, buffs, hunger etc hoverable"): every tile takes the pointer
  *  while the mouse is freed (the widget's `ending` state, BUFF-END's) and says what it is in the pack's hover card. */
 function bindStatTips(stat) {
@@ -1588,7 +1615,7 @@ function bindStatTips(stat) {
     if (!stat.classList.contains('ending')) return null;
     const cell = target?.closest?.('.hst-cell');
     if (!cell?._tip) return null;
-    return { node: cell, tip: statTipOf(cell), key: `stat:${cell._tip.key}` };
+    return { node: statTipAnchor(cell), tip: statTipOf(cell), key: statTipKey(cell) };
   });
   holds.push({ off });   // the HUD's teardown takes it
 }
@@ -1597,11 +1624,30 @@ function bindStatTips(stat) {
 function refreshStatTip() {
   const up = hudTipShowing();
   if (typeof up !== 'string' || !up.startsWith('stat:')) return;
-  const cell = [...parts.stat.children].find((c) => c._tip && `stat:${c._tip.key}` === up);
+  const cells = [...parts.statBeside.children, ...parts.statHarms.children, ...parts.buffsBox.panelCells()];
+  const cell = cells.find((candidate) => candidate._tip && statTipKey(candidate) === up);
   hideHudTip();
-  if (cell && parts.stat.classList.contains('ending')) showHudTip(cell, statTipOf(cell), up);
+  if (cell && parts.stat.classList.contains('ending')) showHudTip(statTipAnchor(cell), statTipOf(cell), up);
 }
 
+/** A weapon technique's tile, or a martial path's passive, which wears the technique's blue and glyph. */
+const isTechniqueTile = (tile) => tile.set === 'technique' || tile.set === 'martial';
+/** A power tile's colour: the technique's blue, its set's, or a Legendary power's orange. */
+const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR
+  : setById(tile.set)?.colour ?? (tile.set === 'legendary' ? RARITIES.legendary.colour : undefined));
+/** Puts a tile's picture in `pic`, fitted to `box` pixels: a spell's icon, a set's rune, a technique's mark or a glyph. */
+function statPicture(pic, tile, dpr, box) {
+  if (tile.spell != null) {
+    // the icon lands async: the frame stands empty until it does, and its landing rebuilds the widget
+    const fit = spellIconPicture(tile.spell, { box, dpr, onReady: () => { last.stat = null; } });
+    if (fit) showFitted(pic, fit); else pic.style.visibility = 'hidden';
+  } else if (tile.kind === 'more') {
+    pic.style.display = 'none';   // "+N": its foot is the whole of it, in the tile's middle
+  } else if (tile.set) {
+    const shade = statSetShade(tile);
+    pic.src = isTechniqueTile(tile) ? techniqueGlyphTileSrc(shade) : sigilRuneTileSrc(shade);   // TECH-CARD: the technique's own glyph, as its block on the card wears it
+  } else if (tile.glyph) pic.src = statusGlyphSrc(tile.glyph) ?? '';
+}
 /** UI3: one tile - its frame's kind, its picture (a spell's icon, a set's rune, a glyph), its foot and its name. */
 function statTile(t, dpr, box) {
   const cell = el('div', `hst-cell ${t.kind}${t.blink ? ' blink' : ''}${t.item ? ' item' : ''}${t.recovering ? ' recovering' : ''}${t.cost ? ' hst-cost' : ''}`);   // AUDIT C&C S14: a costing need marked (the sheet's `!`)
@@ -1616,24 +1662,11 @@ function statTile(t, dpr, box) {
   const pic = el('img', 'hst-pic');
   pic.alt = '';
   pic.draggable = false;
-  if (t.spell != null) {
-    // the icon lands async: the frame stands empty until it does, and its landing rebuilds the widget
-    const fit = spellIconPicture(t.spell, { box, dpr, onReady: () => { last.stat = null; } });
-    if (fit) showFitted(pic, fit); else pic.style.visibility = 'hidden';
-  } else if (t.kind === 'more') {
-    pic.style.display = 'none';   // "+N": its foot is the whole of it, in the tile's middle
-  } else if (t.set) {
-    const set = setById(t.set);
-    const colour = set?.colour ?? (t.set === 'legendary' ? RARITIES.legendary.colour : undefined);   // LOOT5: a Legendary power's chip wears the tier's own orange
-    const weapon = t.set === 'technique' || t.set === 'martial';   // RPT1026-PROGRESS: a martial path's passive wears its technique's blue and glyph
-    const shade = weapon ? TECH_CHIP_COLOUR : colour;   // TECH1: a weapon's technique, its marks' own blue
+  statPicture(pic, t, dpr, box);
+  if (t.set) {
     cell.dataset.set = t.set;
-    for (const [k, v] of Object.entries(setShades(shade))) cell.style.setProperty(k, v);
-    pic.src = weapon ? techniqueGlyphTileSrc(shade) : sigilRuneTileSrc(shade);   // TECH-CARD: the technique's own glyph, as its block on the card wears it
-  } else if (t.glyph) {
-    cell.dataset.glyph = t.glyph;
-    pic.src = statusGlyphSrc(t.glyph) ?? '';
-  }
+    for (const [k, v] of Object.entries(setShades(statSetShade(t)))) cell.style.setProperty(k, v);
+  } else if (t.glyph) cell.dataset.glyph = t.glyph;
   tile.append(pic);
   if (t.foot) tile.append(el('span', 'hst-foot', t.foot));
   cell.append(tile, el('span', 'hst-name', t.name));
@@ -1670,6 +1703,11 @@ function measureStatBand(opts) {
   const middle = (Number(globalThis.innerWidth) || 0) / 2 - STAT_MIDDLE_CLEAR;
   last.statAboveWidth = middle > 0 ? (middle - cap.left) / scale : Infinity;
   last.statSideWidth = middle > 0 && block ? (middle - block.right) / scale - 8 : Infinity;
+  // the open Buffs box lies over the world while the pointer is on it, so it may run on to the screen's edges
+  const edge = (Number(globalThis.innerWidth) || 0) - STAT_MIDDLE_CLEAR;
+  const foot = Number(globalThis.innerHeight) || Number.NaN;
+  last.statReach = { width: edge > 0 ? (edge - cap.left) / scale : Infinity, height: statRoom({ captionTop: cap.top, above: 0, scale }) };
+  last.statSideReach = { width: edge > 0 && block ? (edge - block.right) / scale - 8 : Infinity, height: statSide({ captionTop: cap.top, diamondBottom: foot, above: besideAbove, scale }).room };
 }
 
 /**

@@ -228,7 +228,7 @@
   {
     "name": "TECHCARD-the-chip-in-the-sigil-rune",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "pic.src = weapon ? techniqueGlyphTileSrc(shade) : sigilRuneTileSrc(shade)",
+    "old": "pic.src = isTechniqueTile(tile) ? techniqueGlyphTileSrc(shade) : sigilRuneTileSrc(shade)",
     "new": "pic.src = sigilRuneTileSrc(shade)",
     "tests": [
       "test/ui/techcard1.test.js"
@@ -354,8 +354,8 @@
   {
     "name": "TECHCARD-the-hud-frame-off-blue",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "for (const [k, v] of Object.entries(setShades(shade))) cell.style.setProperty(k, v);",
-    "new": "for (const [k, v] of Object.entries(setShades(colour))) cell.style.setProperty(k, v);",
+    "old": "const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR\n  : setById",
+    "new": "const statSetShade = (tile) => (false ? TECH_CHIP_COLOUR\n  : setById",
     "tests": [
       "test/ui/techcard1.test.js"
     ]

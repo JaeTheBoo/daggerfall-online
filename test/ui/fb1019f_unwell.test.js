@@ -13,6 +13,7 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { statusCells } from '../statusCells.mjs';
 import { readFileSync } from 'node:fs';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import * as wt from '../../src/systems/worldTick.js';
@@ -159,7 +160,7 @@ test('DISEASE-UNWELL THE ENHANCED HUD, EXECUTED: the status widget draws the Unw
   const cells = () => {
     drawEnhancedHud(me, 0, 0, opts);
     const stat = find(document.body.children.find((n) => n.className === 'hud'), 'hud-stat');
-    return stat.children.map((c) => [c.className, find(c, 'hst-name').textContent, c.dataset.glyph, find(c, 'hst-pic').src]);
+    return statusCells(stat).cells.map((c) => [c.className, find(c, 'hst-name').textContent, c.dataset.glyph, find(c, 'hst-pic').src]);
   };
   try {
     const plague = startDisease(me, DISEASES.Plague, Math.floor(wt.ownMinutes() / 1440), () => 0.5);

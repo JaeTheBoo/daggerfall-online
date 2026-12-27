@@ -1,0 +1,103 @@
+[
+  {
+    "name": "BUFFSBOX-a-buff-beside-however-long-it-lasts",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "  const ending = buffs.filter(endsSoon).sort(",
+    "new": "  const ending = [...buffs].sort(",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-last-minute-short",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "tile.left <= ENDING_SOON_SECONDS;",
+    "new": "tile.left < ENDING_SOON_SECONDS;",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-technique-in-the-box",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "tile.key === 'mentor' || tile.set === 'technique';",
+    "new": "tile.key === 'mentor';",
+    "tests": [
+      "test/ui/hud/statuslists.test.js",
+      "test/ui/techcard1.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-a-need-in-the-box",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "new Set(['debuff', 'warn', 'danger']);",
+    "new": "new Set(['debuff', 'danger']);",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-buffs-have-the-columns-first",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "  const buffColumns = Math.min(buffColumnsWanted, Math.max(1, columns - harmColumnsWanted));",
+    "new": "  const buffColumns = Math.min(buffColumnsWanted, Math.max(1, columns - 1));",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-list-kept-to-the-widget-s-rows",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "Math.max(ownRows, rowsInside(reach.height + metrics.gap))",
+    "new": "ownRows",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-opened-by-a-mouse-that-turns-the-view",
+    "file": "src/ui/enhanced/statusBox.js",
+    "old": "    if (canPoint()) setOpen(true);",
+    "new": "    setOpen(true);",
+    "tests": [
+      "test/ui/enhanced/statusbox.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-shut-by-a-cut-corner",
+    "file": "src/ui/enhanced/statusBox.js",
+    "old": "    shutting = setTimeout(() => setOpen(false), SHUT_DELAY_MS);",
+    "new": "    setOpen(false);",
+    "tests": [
+      "test/ui/enhanced/statusbox.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-shut-by-a-redraw",
+    "file": "src/ui/enhanced/statusBox.js",
+    "old": "  const draw = (next) => {\n    view = next;",
+    "new": "  const draw = (next) => {\n    setOpen(false);\n    view = next;",
+    "tests": [
+      "test/ui/enhanced/statusbox.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-hud-never-says-the-mouse-is-free",
+    "file": "src/ui/enhanced/enhancedHud.js",
+    "old": "canPoint: () => last.statEnding === true });",
+    "new": "canPoint: () => false });",
+    "tests": [
+      "test/systems/auditcc_ui.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-a-power-s-countdown-unread",
+    "file": "src/ui/hud/hudStatus.js",
+    "old": "      left: chipSecondsLeft(c.text),",
+    "new": "      left: null,",
+    "tests": [
+      "test/ui/hud/statuslists.test.js",
+      "test/ui/techcard1.test.js"
+    ]
+  }
+]

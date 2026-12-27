@@ -50,9 +50,28 @@ edge, standing on the quick slots block's caption and growing up. One tile an ef
 - poison: one "Poisoned" tile; a disease: a tile named by its contracted message once incubation is over, and one
   unnamed "Unwell" tile while it incubates (`src/systems/diseases.js` `diseaseIncubating`).
 
-Its room is measured twice a second, up to whatever stands above (the chat, an escort's portraits, touch presses);
-where the band is too short it stands beside the diamond, or steps aside (`stat-side`, `stat-tight`, `stat-noroom`).
-Extra tiles fold into "+N". The widget takes no pointer; the Status box (I) and the sheet say every effect in words.
+**The widget's two lists** (`src/ui/hud/statusLists.js` `splitStatus`). The buffs are the first list, the debuffs, needs
+and warnings the second, to its right with a wider space between.
+- Every buff is in the **Buffs box** (`src/ui/enhanced/statusBox.js`), one tile at the foot of the first list. It shows
+  the first four buffs' pictures and how many buffs there are.
+- A buff with `ENDING_SOON_SECONDS` (60) or less left stands beside the box as well, the soonest to end first. Held
+  magic and other buffs with no countdown never do.
+- The weapon technique's tile and the mentor's always stand beside the box and are not counted in it: they are
+  readouts, not buffs that run out.
+- Debuffs, poisons, diseases, needs, the zone and an event's rules are always listed.
+
+**Pointing at the widget.** With the mouse freed, and no window up or pad in hand, the widget takes the pointer
+(`ending`). Pointing at the box opens its list: every buff as a whole tile with its name. A tile says what it is in the
+hover card, and a right-click ends a spell the player may end (`endingGesture`), in the box or out of it. The list stays
+`SHUT_DELAY_MS` after the mouse leaves, so a hand that cuts the corner between box and list does not shut it. On a touch
+screen a tap on the box opens and shuts it, and a tap elsewhere shuts it. The Status box (I) and the sheet say every
+effect in words.
+
+**The widget's room** is measured twice a second, up to whatever stands above (the chat, an escort's portraits, touch
+presses). Where the band is too short it stands beside the diamond, or steps aside (`stat-side`, `stat-tight`,
+`stat-noroom`). The debuffs have the columns first (`fitLists`): debuffs that do not fit fold into "+N", and buffs that
+do not fit are still in the box. The open list keeps to the widget's rows while its columns fit the screen, then grows to
+the screen's edge, then scrolls (`panelPlace`).
 
 **The Renown bar** is the vitals' height and shows the level's XP inside it ("5,420 / 13,800 XP", "Highest" at the
 cap). On a phone the vitals show their numbers alone.
@@ -73,6 +92,8 @@ it replaces, and each affected part before and after, green for better and red f
 - The hotbar shows sprite icons and holds spells and any item (Mac).
 - Effects move to their own widget of square glyph tiles, climates and calories included, freeing the bar for XP
   numbers (Mac).
+- Buffs are collapsed into one box that lists them while the mouse is on it; only those about to end are listed outside
+  it. Debuffs are listed as normal, beside the buffs, as a list of their own (the owner).
 - The hotbar is the default quick slots style (Mac).
 - A disease incubating shows one unnamed "Unwell" tile (Mac); the classic skin keeps DFU's (no disease icon).
 - A sprite is never rotated to fit a slot.
@@ -91,10 +112,13 @@ it replaces, and each affected part before and after, green for better and red f
 
 - `src/ui/iconFit.js` - the fit law and slot boxes
 - `src/ui/enhanced/enhancedHotbar.js`, `src/systems/quickslots.js` - the hotbar
-- `src/ui/hud/hudStatus.js` - the status widget's tiles
+- `src/ui/hud/hudStatus.js` - the status widget's tiles and its room
+- `src/ui/hud/statusLists.js` - its two lists, and where the open box lists its buffs
+- `src/ui/enhanced/statusBox.js` - the Buffs box
 - `src/ui/armourCard.js` - armor figures and comparison
 - `test/ui/enhanced/ui1_slots.test.js` - the fit law and slots
 - `test/ui/enhanced/ui3_status.test.js` - the status widget
+- `test/ui/hud/statuslists.test.js`, `test/ui/enhanced/statusbox.test.js` - its two lists and the Buffs box
 - `test/ui/enhanced/diamondhb_hotbar.test.js` - Diamond, Diamonds, hover + key
 - `test/systems/hb_lycfree.test.js` - the free lycanthropy cast and the default
 - `test/systems/fb0929d_accompare.test.js` - armor figures and wear comparison

@@ -33,6 +33,7 @@ import { ENHANCED_CSS } from '../../src/ui/enhanced/enhancedStyle.js';
 import { GRIMOIRE_KIT_CSS, GRIM_TONES, TEMP_INK } from '../../src/ui/grimoireDress.js';
 import { statusReadoutRows } from '../../src/ui/statusBox.js';
 import { CREDITS } from '../../src/ui/credits.js';
+import { setCursorActive } from '../../src/player/pointerLock.js';
 import { TUTORIALS } from '../../src/systems/tutorialCatalogue.js';
 import { rulesOf } from '../sheetRules.mjs';
 import { withDom } from '../invdrag.mjs';
@@ -115,7 +116,7 @@ function hudDoc() {
     return true;
   });
   const mk = (tag = 'div') => {
-    const attrs = {};
+    const attrs = {}, heard = {};
     const n = {
       tagName: String(tag).toUpperCase(), children: [], parentNode: null, className: '', textContent: '', id: '', src: '', alt: '', title: '', dataset: {},
       style: { setProperty(k, v) { this[k] = String(v); }, removeProperty(k) { delete this[k]; }, getPropertyValue(k) { return this[k] ?? ''; } },
@@ -134,7 +135,8 @@ function hudDoc() {
       appendChild(c) { n.append(c); return c; },
       replaceChildren(...cs) { for (const c of n.children) c.parentNode = null; n.children = []; n.append(...cs); },
       remove() { if (n.parentNode) { n.parentNode.children = n.parentNode.children.filter((c) => c !== n); n.parentNode = null; } },
-      addEventListener() {}, removeEventListener() {},
+      addEventListener(type, listener) { (heard[type] ??= []).push(listener); }, removeEventListener() {},
+      hear(type) { for (const listener of heard[type] ?? []) listener({ target: n }); },
       matches: (sel) => matches(n, sel),
       closest: (sel) => { for (let p = n; p; p = p.parentNode) if (p.tagName && matches(p, sel)) return p; return null; },
       querySelectorAll: (sel) => all(n).filter((x) => matches(x, sel)),
@@ -573,21 +575,23 @@ test('AUDIT C&C R5 (B11): THE ENHANCED MENU\'S ATTRIBUTES PAGE, DRIVEN - the pau
   }
 });
 
-test('AUDIT C&C (lens R): THE BOON TILES, DRIVEN THROUGH THE REAL HUD - a Boons body after a minute of the law, fed and watered: the strip draws Well fed and Quenched as green tiles; turned to Casual, the same body draws neither (SURV-BOONS drew them in its own session, and survboons pins the tiles\' builder, `statusTiles`, alone)', async () => {
+test('AUDIT C&C (lens R): THE BOON TILES, DRIVEN THROUGH THE REAL HUD - a Boons body after a minute of the law, fed and watered: the Buffs box holds Well fed and Quenched as green tiles; turned to Casual, the same body draws neither (SURV-BOONS drew them in its own session, and survboons pins the tiles\' builder, `statusTiles`, alone)', async () => {
   const doc = hudDoc();
   await withHud(doc, async ({ drawEnhancedHud }) => {
     const e = realPlayer('boons');
     minute(e, ROOM, 101);
     assert.deepEqual(e.survival.boons, ['fed', 'quenched'], 'the minute law granted them');
     const boonCells = () => {
+      setCursorActive(true);
       drawEnhancedHud(e, 0, 0, {});
-      return doc.querySelectorAll('.hud-stat .hst-cell').map((c) => [c.querySelector('.hst-name')?.textContent, ['buff', 'warn', 'danger'].find((k) => c.classList.contains(k))])
+      doc.querySelector('.hst-box')?.hear('mouseenter');   // the freed mouse on the box: its list opens
+      return doc.querySelectorAll('.hud-stat .hst-panel .hst-cell').map((c) => [c.querySelector('.hst-name')?.textContent, ['buff', 'warn', 'danger'].find((k) => c.classList.contains(k))])
         .filter(([name]) => name === 'Well fed' || name === 'Quenched');
     };
     assert.deepEqual(boonCells(), [['Well fed', 'buff'], ['Quenched', 'buff']], 'green, each by its word');
     setPref(SURVIVAL_PREF, 'casual');
     assert.deepEqual(boonCells(), [], 'Casual earns no boon tile');
-  });
+  }).finally(() => setCursorActive(false));
 });
 
 test('AUDIT C&C (lens S): EVERY LINE OF THE STATUS PAGE\'S THIRD BOX FITS THE CLASSIC BOX - it sizes itself to its widest line and wraps nothing (DaggerfallMessageBox), centred on a 320-pixel screen; Well rested\'s line with its bank ran 59 characters, past the felt line\'s 53, the widest the box has drawn since TEMP-UI - the bank\'s hours are a line of their own, and every line a body\'s record can mint, in every tier, is held to 53 (mutant: the hours back in the boon\'s line)', () => {
