@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { splitStatus, fitLists, panelPlace, ENDING_SOON_SECONDS, PANEL_FRAME } from '../../../src/ui/hud/statusLists.js';
 import {
-  chipSecondsLeft, statusTiles, statPlace, STAT_METRICS, STAT_NAME_GAP, STAT_NAME_MAX, STAT_WIDE_COLUMNS,
+  chipSecondsLeft, statusTiles, statOverflow, statPlace, STAT_METRICS, STAT_NAME_GAP, STAT_NAME_MAX, STAT_WIDE_COLUMNS,
 } from '../../../src/ui/hud/hudStatus.js';
 
 const names = (tiles) => tiles.map((tile) => tile.name);
@@ -46,6 +46,21 @@ test('the weapon technique and the mentor are always shown, first beside the box
   const technique = power('Leap Strike', 'MOUSE3', 'technique'), wrath = power('Wrath', '45s');
   const split = splitStatus([...statusTiles({ powers: [wrath, technique] }), { key: 'mentor', kind: 'buff', name: 'Mentor', left: null }]);
   assert.deepEqual([names(split.buffs), names(split.beside)], [['Wrath'], ['Leap Strike', 'Mentor', 'Wrath']]);
+});
+
+test('without the box every tile is in one list, in the order it came, and fits as one list does', () => {
+  const tiles = statusTiles({
+    spells: [spell('Shield', 600), spell('Paralysis', 5, false), spell('Light', 5)],
+    powers: [power('Wrath', '45s')],
+    needs: [{ key: 'food', level: 'warn', text: 'Hungry' }],
+  });
+  const lists = splitStatus(tiles, { isBoxed: false });
+  assert.deepEqual(lists, { buffs: [], beside: tiles, harms: [] });
+  assert.notEqual(lists.beside, tiles, 'a list of its own');
+  for (const band of [{ rows: 3, columns: 2 }, { rows: 2, columns: 2 }, { rows: 1, columns: 1 }]) {
+    const fitted = fitLists({ hasBox: false, ...lists }, band);
+    assert.deepEqual([fitted.beside, fitted.harms], [statOverflow(tiles, band), []], JSON.stringify(band));
+  }
 });
 
 test('sorting the tiles leaves the list it was handed as it was', () => {

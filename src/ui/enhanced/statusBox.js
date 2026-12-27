@@ -4,6 +4,7 @@
 // that says what it does and can be ended there; a finger opens and shuts it with a tap. What goes in the box and where
 // its list opens are ui/hud/statusLists.js's.
 import { t } from '../../systems/textManager.js';
+import { element } from '../domElement.js';
 
 /** @typedef {import('../hud/hudStatus.js').StatusTile} StatusTile */
 /** @typedef {{ aside: boolean, columns: number, height: number }} PanelPlace */
@@ -32,11 +33,6 @@ const isTouch = (/** @type {PointerEvent} */ event) => event.pointerType === 'to
  * @param {BoxDeps} deps
  */
 export function createBuffsBox({ tileCell, tilePicture, canPoint }) {
-  const element = (/** @type {string} */ tag, /** @type {string} */ className) => {
-    const node = document.createElement(tag);
-    node.className = className;
-    return node;
-  };
   const cell = element('div', 'hst-cell buff hst-box');
   const tile = element('span', 'hst-tile');
   const pictures = element('span', 'hst-mosaic');
@@ -77,7 +73,7 @@ export function createBuffsBox({ tileCell, tilePicture, canPoint }) {
     cell.setAttribute('aria-label', `${buffsBoxName()}: ${buffs.length}`);
     pictures.replaceChildren(
       ...buffs.slice(0, BOX_PICTURES).map((buff) => {
-        const image = /** @type {HTMLImageElement} */ (element('img', 'hst-mini'));
+        const image = element('img', 'hst-mini');
         image.alt = '';
         image.draggable = false;
         tilePicture(image, buff, dpr, picture / 2);

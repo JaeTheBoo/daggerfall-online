@@ -4743,6 +4743,8 @@ menu.home.privateNote,"Server pribadi berjalan di aplikasi desktop: buat permain
 menu.home.privateSub,"Buat permainan atau gabung ke milik teman"
 menu.home.realmHead,"Sang Kerajaan"
 menu.home.where,"Main di mana"
+menu.hud.buffsBox,"Kotak Buff"
+menu.hud.buffsBoxNote,"Semua buff berbagi satu kotak di HUD: arahkan mouse bebas ke kotak itu, atau ketuk, untuk melihat semuanya. Yang hampir habis juga tampil di sampingnya. Nonaktif menampilkan setiap buff dan debuff."
 menu.hud.foeBar,"Bilah sasaran"
 menu.hud.foeBarBar,"Bilah"
 menu.hud.foeBarBarNote,"Bilah polos di bawah kompas."

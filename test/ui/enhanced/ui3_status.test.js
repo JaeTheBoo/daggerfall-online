@@ -30,6 +30,7 @@ import { BLINK_INTERVAL } from '../../../src/ui/hud/hudActiveSpells.js';
 import { _fittedKeys } from '../../../src/ui/textureCanvas.js';
 import { initEscortFaces, restoreEscortFacesSaveData, clearEscortFaces, escortFacesBottom, ESCORT_START_Y, ESCORT_SPECIAL_FACE_SIZE } from '../../../src/ui/hud/hudEscortFaces.js';
 import { escortBottomPx } from '../../../src/ui/hud/hud.js';
+import { setBuffsBoxOn } from '../../../src/ui/enhanced/buffsBoxSetting.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const rule = (sheet, sel) => {
@@ -358,6 +359,14 @@ test('UI3 the HUD, executed: the widget is the quickslot block\'s first child, o
     assert.notEqual(drawn().beside[0], first);
     assert.equal(find(drawn().beside[1], 'hst-foot').textContent, '11');
     assert.equal(drawn().box, box, 'the box is the same node under the pointer, whatever is redrawn around it');
+    // the Buffs box off: every effect a tile in one list, as they come, and the box back when it is on again
+    setBuffsBoxOn(false);
+    drawEnhancedHud(entity, 0, 0, opts);
+    assert.deepEqual([drawn().box, names(drawn().beside), names(drawn().harmCells)], [null, ['Shield', 'Paralysis', 'Wrath', 'Poisoned', 'Plague'], []]);
+    assert.equal(drawn().helps.style.gridTemplateRows, `repeat(5, ${STAT_TILE}px)`, 'one column of five');
+    setBuffsBoxOn(true);
+    drawEnhancedHud(entity, 0, 0, opts);
+    assert.deepEqual([drawn().box, names(drawn().beside), names(drawn().harmCells)], [box, ['Wrath', 'Shield'], ['Paralysis', 'Poisoned', 'Plague']]);
     // THE BAND: the caption at 300, the chat's box ending at 180 - (300 - 180 - 8) - 8 = 104px, two rows
     const cap = find(quick, 'hud-qcap');
     cap.getBoundingClientRect = () => ({ top: 300, bottom: 320, height: 20, left: 54 });

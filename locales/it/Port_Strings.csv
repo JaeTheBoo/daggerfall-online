@@ -4743,6 +4743,8 @@ menu.home.privateNote,"I server privati funzionano nell'app desktop: ospita una 
 menu.home.privateSub,"Ospita una partita o unisciti a quella di un amico"
 menu.home.realmHead,"Il Reame"
 menu.home.where,"Dove giocare"
+menu.hud.buffsBox,"Riquadro dei buff"
+menu.hud.buffsBoxNote,"I tuoi buff condividono un riquadro nell’HUD: puntalo con il mouse libero, o toccalo, per vederli tutti. Quelli che stanno per finire restano anche accanto. Disattivato mostra ogni buff e debuff."
 menu.hud.foeBar,"Barra del bersaglio"
 menu.hud.foeBarBar,"Barra"
 menu.hud.foeBarBarNote,"Una semplice barra sotto la bussola."

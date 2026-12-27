@@ -2085,6 +2085,7 @@
 !/src/ui/enhanced/
 /src/ui/enhanced/*
 !/src/ui/enhanced/bringOnlineButton.js
+!/src/ui/enhanced/buffsBoxSetting.js
 !/src/ui/enhanced/enhancedArt.js
 !/src/ui/enhanced/enhancedCharSheet.js
 !/src/ui/enhanced/enhancedChronicle.js

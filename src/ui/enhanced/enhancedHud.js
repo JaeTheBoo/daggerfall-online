@@ -74,6 +74,7 @@ import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5:
 import { statusTiles, afflictionRows, statusGlyphSrc, statRoom, statSide, statPlace, STAT_TILE, STAT_GAP, STAT_METRICS, STAT_SHORT_QUERY, STAT_MIDDLE_CLEAR } from '../hud/hudStatus.js';   // UI3: the status widget
 import { splitStatus, fitLists, panelPlace } from '../hud/statusLists.js';
 import { createBuffsBox } from './statusBox.js';
+import { isBuffsBoxOn } from './buffsBoxSetting.js';
 import { sigilRuneTileSrc } from '../sigilRune.js';   // UI3: a set power's tile is its set's rune
 import { techniqueGlyphTileSrc } from '../techniqueGlyph.js';   // TECH-CARD: a technique's tile is its own glyph, the card block's
 import { liveVampirism } from '../../systems/racialLive.js';   // AUDIT SURV C: no hunger or sleep chip on a vampire
@@ -1505,7 +1506,7 @@ function drawStatus(vitals, opts, live = null) {
   last.statTick = ((last.statTick ?? -1) + 1) % STAT_MEASURE_EVERY;
   if (last.statTick === 0) measureStatBand(opts);
   const metrics = last.statShort ? STAT_METRICS.short : STAT_METRICS.full;   // a phone on its side: the smaller tiles
-  const lists = splitStatus(all);
+  const lists = splitStatus(all, { isBoxed: isBuffsBoxOn() });
   const hasBox = lists.buffs.length > 0;
   const { side, rows, columns, tight, none } = statPlace({ room: last.statRoom ?? STAT_DEFAULT_ROOM, sideRoom: last.statSideRoom ?? 0, metrics,
     counts: [lists.beside.length + (hasBox ? 1 : 0), lists.harms.length], aboveWidth: last.statAboveWidth ?? Infinity, sideWidth: last.statSideWidth ?? Infinity });

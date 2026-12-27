@@ -4743,6 +4743,8 @@ menu.home.privateNote,"Les serveurs privés fonctionnent dans l'application de b
 menu.home.privateSub,"Héberger une partie ou rejoindre celle d'un ami"
 menu.home.realmHead,"Le Royaume"
 menu.home.where,"Où jouer"
+menu.hud.buffsBox,"Boîte de bonus"
+menu.hud.buffsBoxNote,"Vos bonus partagent une boîte sur l’ATH : pointez-la avec la souris libre, ou touchez-la, pour tous les voir. Ceux qui vont finir restent aussi à côté. Désactivé, chaque bonus et malus est affiché."
 menu.hud.foeBar,"Barre de la cible"
 menu.hud.foeBarBar,"Barre"
 menu.hud.foeBarBarNote,"Une simple barre sous la boussole."

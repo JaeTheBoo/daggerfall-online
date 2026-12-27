@@ -4743,6 +4743,8 @@ menu.home.privateNote,"Частные серверы работают в нас�
 menu.home.privateSub,"Создай игру или подключись к другу"
 menu.home.realmHead,"Королевство"
 menu.home.where,"Где играть"
+menu.hud.buffsBox,"Ячейка баффов"
+menu.hud.buffsBoxNote,"Баффы собраны в одну ячейку на HUD: наведите на неё свободную мышь или коснитесь её, чтобы увидеть все. Те, что скоро закончатся, стоят и рядом с ней. Выключено: показан каждый бафф и дебафф."
 menu.hud.foeBar,"Полоса цели"
 menu.hud.foeBarBar,"Полоса"
 menu.hud.foeBarBarNote,"Простая полоса под компасом."

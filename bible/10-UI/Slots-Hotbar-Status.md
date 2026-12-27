@@ -59,6 +59,10 @@ and warnings the second, to its right with a wider space between.
 - The weapon technique's tile and the mentor's always stand beside the box and are not counted in it: they are
   readouts, not buffs that run out.
 - Debuffs, poisons, diseases, needs, the zone and an event's rules are always listed.
+- The player can turn the box off (Settings, Interface, HUD, **Buffs box**; `src/ui/enhanced/buffsBoxSetting.js`, on by
+  default). Off, every effect is a tile of its own in one list, buffs and debuffs together. It takes effect at once. The
+  choice has its own shelf, `dagger.buffsBox.v1`: `uiPrefs.js` is in the relay's bundle, and what one screen draws is no
+  reason to deploy the relay.
 
 **Pointing at the widget.** With the mouse freed, and no window up or pad in hand, the widget takes the pointer
 (`ending`). Pointing at the box opens its list: every buff as a whole tile with its name. A tile says what it is in the
@@ -93,7 +97,8 @@ it replaces, and each affected part before and after, green for better and red f
 - Effects move to their own widget of square glyph tiles, climates and calories included, freeing the bar for XP
   numbers (Mac).
 - Buffs are collapsed into one box that lists them while the mouse is on it; only those about to end are listed outside
-  it. Debuffs are listed as normal, beside the buffs, as a list of their own (the owner).
+  it. Debuffs are listed as normal, beside the buffs, as a list of their own. The player can turn this off; it is on by
+  default (the owner).
 - The hotbar is the default quick slots style (Mac).
 - A disease incubating shows one unnamed "Unwell" tile (Mac); the classic skin keeps DFU's (no disease icon).
 - A sprite is never rotated to fit a slot.
@@ -115,10 +120,12 @@ it replaces, and each affected part before and after, green for better and red f
 - `src/ui/hud/hudStatus.js` - the status widget's tiles and its room
 - `src/ui/hud/statusLists.js` - its two lists, and where the open box lists its buffs
 - `src/ui/enhanced/statusBox.js` - the Buffs box
+- `src/ui/enhanced/buffsBoxSetting.js` - its switch and settings row
 - `src/ui/armourCard.js` - armor figures and comparison
 - `test/ui/enhanced/ui1_slots.test.js` - the fit law and slots
 - `test/ui/enhanced/ui3_status.test.js` - the status widget
-- `test/ui/hud/statuslists.test.js`, `test/ui/enhanced/statusbox.test.js` - its two lists and the Buffs box
+- `test/ui/hud/statuslists.test.js`, `test/ui/enhanced/statusbox.test.js`,
+  `test/ui/enhanced/buffsboxsetting.test.js` - its two lists, the Buffs box and its switch
 - `test/ui/enhanced/diamondhb_hotbar.test.js` - Diamond, Diamonds, hover + key
 - `test/systems/hb_lycfree.test.js` - the free lycanthropy cast and the default
 - `test/systems/fb0929d_accompare.test.js` - armor figures and wear comparison

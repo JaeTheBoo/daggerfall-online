@@ -4743,6 +4743,8 @@ menu.home.privateNote,"개인 서버는 데스크톱 앱에서 실행됩니다. 
 menu.home.privateSub,"게임을 호스트하거나 친구의 게임에 참가"
 menu.home.realmHead,"왕국"
 menu.home.where,"어디서 플레이할까요"
+menu.hud.buffsBox,"버프 상자"
+menu.hud.buffsBoxNote,"버프가 HUD의 상자 하나에 모입니다. 마우스를 풀고 상자를 가리키거나 탭하면 모두 보입니다. 곧 끝나는 버프는 상자 옆에도 나옵니다. 끄면 모든 버프와 디버프가 나열됩니다."
 menu.hud.foeBar,"대상 막대"
 menu.hud.foeBarBar,"막대"
 menu.hud.foeBarBarNote,"나침반 아래의 단순한 막대입니다."

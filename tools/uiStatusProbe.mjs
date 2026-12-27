@@ -253,6 +253,29 @@ async function openBox(page, v, tag) {
   check(!(await measure()).box.panel, `${tag}: the box stays open with the pointer gone`);
   await page.evaluate(() => globalThis.__freeMouse(false));
 }
+/** Turns the Buffs box off, reads the one list every effect then stands in, and turns it on again. */
+async function turnBoxOff(page, v) {
+  const setBox = (on) =>
+    page.evaluate(async (value) => {
+      (await import('/src/ui/enhanced/buffsBoxSetting.js')).setBuffsBoxOn(value);
+    }, on);
+  await setBox(false);
+  await settle(page);
+  const off = await page.evaluate(() => globalThis.__measure());
+  await page.screenshot({ path: join(OUT, `uistatus-${v.name}-nobox.png`) });
+  const folded = Number(/^\+(\d+)$/.exec(off.tiles.find((t) => t.cls.includes('more'))?.foot ?? '')?.[1] ?? 0);
+  const shown = off.tiles.filter((t) => !t.cls.includes('more')).length;
+  console.log(`${''.padEnd(24)} box off: ${shown} tiles${folded ? `, +${folded}` : ''}`);
+  check(!off.box, `${v.name}: the box stands with its switch off`);
+  check(shown + folded === BUFFS + DEBUFFS, `${v.name}: box off, ${shown} tiles and ${folded} folded`);
+  check(
+    off.tiles.every((t) => t.tile.x >= 0 && t.tile.y >= 0 && t.tile.r <= off.vw && !meets(t.tile, off.cap)),
+    `${v.name}: box off, a tile leaves the screen or covers the caption`,
+  );
+  await setBox(true);
+  await settle(page);
+  check(!!(await page.evaluate(() => globalThis.__measure())).box, `${v.name}: the box did not come back`);
+}
 /** Every state of one screen, in a browser context of its own. */
 async function probeView(v) {
   const ctx = await browser.newContext({
@@ -444,6 +467,7 @@ async function probeView(v) {
       await page.screenshot({ path: join(OUT, `uistatus-${v.name}.png`) });
     }
     await openBox(page, v, tag);
+    if (state === 'closed') await turnBoxOff(page, v);
     if (m.stat) {
       const pad = 12;
       const clip = { x: Math.max(0, m.stat.x - pad), y: Math.max(0, m.stat.y - pad) };

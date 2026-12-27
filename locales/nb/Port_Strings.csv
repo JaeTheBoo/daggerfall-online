@@ -4743,6 +4743,8 @@ menu.home.privateNote,"Private servere kjører i skrivebordsappen: vær vert for
 menu.home.privateSub,"Vær vert for et spill eller bli med i en venns"
 menu.home.realmHead,"Riket"
 menu.home.where,"Hvor vil du spille"
+menu.hud.buffsBox,"Buff-boks"
+menu.hud.buffsBoxNote,"Buffene dine deler én boks på HUD-en: pek på den med fri mus, eller trykk på den, for å se alle. De som snart er over, står også ved siden av. Av viser hver buff og debuff."
 menu.hud.foeBar,"Målstolpe"
 menu.hud.foeBarBar,"Stolpe"
 menu.hud.foeBarBarNote,"En enkel stolpe under kompasset."

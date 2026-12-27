@@ -23719,6 +23719,16 @@
   "tr": "4d0a8b8dff17",
   "by": "claude-in-session"
  },
+ "menu.hud.buffsBox": {
+  "en": "52d819a3e721",
+  "tr": "2bde636f73cb",
+  "by": "claude-in-session"
+ },
+ "menu.hud.buffsBoxNote": {
+  "en": "5e82501a3def",
+  "tr": "cb262390290c",
+  "by": "claude-in-session"
+ },
  "menu.hud.foeBar": {
   "en": "46745d50cb77",
   "tr": "71bac0ac4a43",

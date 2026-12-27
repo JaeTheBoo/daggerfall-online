@@ -4743,6 +4743,8 @@ menu.home.privateNote,"Private Server laufen in der Desktop-App: Hoste ein Spiel
 menu.home.privateSub,"Ein Spiel hosten oder einem Freund beitreten"
 menu.home.realmHead,"Das Reich"
 menu.home.where,"Wo spielen"
+menu.hud.buffsBox,"Buff-Box"
+menu.hud.buffsBoxNote,"Deine Buffs teilen sich eine Box im HUD: Zeige mit freier Maus darauf oder tippe sie an, um alle zu sehen. Bald endende stehen auch daneben. Aus zeigt jeden Buff und Debuff."
 menu.hud.foeBar,"Zielleiste"
 menu.hud.foeBarBar,"Balken"
 menu.hud.foeBarBarNote,"Ein schlichter Balken unter dem Kompass."

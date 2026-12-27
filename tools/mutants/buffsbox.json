@@ -99,5 +99,59 @@
       "test/ui/hud/statuslists.test.js",
       "test/ui/techcard1.test.js"
     ]
+  },
+  {
+    "name": "BUFFSBOX-the-switch-unread",
+    "file": "src/ui/enhanced/enhancedHud.js",
+    "old": "splitStatus(all, { isBoxed: isBuffsBoxOn() });",
+    "new": "splitStatus(all);",
+    "tests": [
+      "test/ui/enhanced/ui3_status.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-off-still-splits-the-debuffs",
+    "file": "src/ui/hud/statusLists.js",
+    "old": "return { buffs: [], beside: [...tiles], harms: [] };",
+    "new": "return { buffs: [], beside: tiles.filter((tile) => !HARM_KINDS.has(tile.kind)), harms: tiles.filter((tile) => HARM_KINDS.has(tile.kind)) };",
+    "tests": [
+      "test/ui/hud/statuslists.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-off-until-turned-on",
+    "file": "src/ui/enhanced/buffsBoxSetting.js",
+    "old": "getItem(BUFFS_BOX_KEY) !== OFF;",
+    "new": "getItem(BUFFS_BOX_KEY) === 'on';",
+    "tests": [
+      "test/ui/enhanced/buffsboxsetting.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-choice-not-kept",
+    "file": "src/ui/enhanced/buffsBoxSetting.js",
+    "old": "    else appStorage()?.setItem(BUFFS_BOX_KEY, OFF);\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/buffsboxsetting.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-the-tab-s-restore-leaves-it-off",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (items.includes(BUFFS_BOX_ITEM)) setBuffsBoxOn(true);\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/buffsboxsetting.test.js"
+    ]
+  },
+  {
+    "name": "BUFFSBOX-off-not-counted-as-changed",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "pool?.has(BUFFS_BOX_OPTION) && !isBuffsBoxOn();",
+    "new": "pool?.has(BUFFS_BOX_OPTION) && isBuffsBoxOn();",
+    "tests": [
+      "test/ui/enhanced/buffsboxsetting.test.js"
+    ]
   }
 ]

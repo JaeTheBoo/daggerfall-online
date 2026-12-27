@@ -22,13 +22,15 @@ const isAlwaysShown = (/** @type {StatusTile} */ tile) => tile.key === 'mentor' 
 const endsSoon = (/** @type {StatusTile} */ tile) => tile.left != null && tile.left <= ENDING_SOON_SECONDS;
 
 /**
- * Sorts the widget's tiles into its lists.
+ * Sorts the widget's tiles into its lists. Without the box they are one list, every tile in the order it came.
  * @param {StatusTile[]} tiles
+ * @param {{ isBoxed?: boolean }} [choice] whether the buffs share the box (ui/enhanced/buffsBoxSetting.js)
  * @returns {{ buffs: StatusTile[], beside: StatusTile[], harms: StatusTile[] }} `buffs` every buff, all of them in the
  *   box; `beside` what stands next to the box: the tiles always shown, then the buffs about to end, soonest first;
  *   `harms` the debuffs, the needs and the warnings
  */
-export function splitStatus(tiles) {
+export function splitStatus(tiles, { isBoxed = true } = {}) {
+  if (!isBoxed) return { buffs: [], beside: [...tiles], harms: [] };
   const harms = tiles.filter((tile) => HARM_KINDS.has(tile.kind));
   const helps = tiles.filter((tile) => !HARM_KINDS.has(tile.kind));
   const buffs = helps.filter((tile) => !isAlwaysShown(tile));
