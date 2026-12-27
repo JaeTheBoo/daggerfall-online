@@ -166,6 +166,8 @@ button { font: inherit; background: none; border: 0; color: inherit; cursor: poi
    one still in it. The font shorthand only: a control keeps the UA's letter-spacing, as buttons always have. */
 select, input, textarea { font: inherit; }
 #app { height: 100dvh; }
+/* the drifting ground is larger than the window: cut off here, or the page has somewhere to scroll to and no way back */
+#app:has(> .px-ground) { position: relative; overflow: clip; }
 
 /* ── SHELL ─────────────────────────────────────────────────
    Two columns and nothing else. Daggerfall's own start screen is

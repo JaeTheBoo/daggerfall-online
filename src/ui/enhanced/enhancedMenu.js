@@ -224,7 +224,7 @@ import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, isIntKey, is
 import { keyCodeForDomCode, KEYCODE_NONE } from '../../systems/keyCodes.js';   // HT1: a TextKey's capture spells the key as Unity would
 import { isOnlinePage, onlineForcedPref, onlineForcedModSetting, onlineForcedSetting, onlineWholeModKey, ONLINE_ROOM_MOD_KEYS } from '../../systems/online/onlineLane.js';   // OL1: online is the enhanced lane, whole - a forced switch is shown locked   // ROADS 24; DS1: the integer keys; UL1: the choice keys
 import { onlineSyncPlan, applyOnlineSync, lastOnlineSync, undoOnlineSync } from '../../systems/online/onlineSync.js';   // UXB1-E: the room's rules, copied home
-import { CREDITS, translationCredits, pictureCredits } from '../credits.js';   // CR1: who made what the port carries
+import { CREDITS, translationCredits, pictureCredits, fontCredits } from '../credits.js';   // CR1: who made what the port carries
 import { SUPPORT_ASKS } from '../supportAsks.js';   // SUPPORT1: the project's asks - the website's corner and this door's
 import { t, tIn, currentLocale, localeInfo, localeTable, availableLocales, BASE_LOCALE, localizedText, formatText } from '../../systems/textManager.js';   // L10N1b: the port's own strings, the language row and the first-run offer; L10N3d: DFU's Internal_Strings
 import { localeForBrowser, catalogLocale } from '../../systems/localeCatalog.js';   // L10N1b
@@ -243,6 +243,7 @@ import { PLUS_THEMES } from './enhancedFrame.js';   // PLUS2: Enhanced Plus's co
 import { plusTheme, setPlusTheme } from './enhancedPlusStyle.js';
 import { plusCursorOn, setPlusCursor } from '../plus/plusCursor.js';   // OVH1: the three looks
 import { CHAT_LANGS } from '../../net/wire.js';   // CHAT-LANG: the language channels, for the Chat rows
+import { closeDropDown, isDropDownOpen } from '../dropDown.js';
 import { fontNameRow } from '../fontNameRow.js';
 import { COMBAT_NUMBERS_OPTION, combatNumbersPanel, combatNumbersRow, isCombatNumbersOpen } from '../combatNumbers/numberSettings.js';
 import { numberStyleChanged, resetNumberStyle } from '../combatNumbers/numberStyles.js';
@@ -4479,6 +4480,7 @@ function creditsCard() {
   const languages = translationCredits();   // L10N6: whose words each language's are, a bundled pack's terms
   if (languages.length) group(t('menu.credits.translations', 'Translations'), languages);
   group(t('menu.credits.pictures', 'Pictures'), pictureCredits());   // the found pictures, each author by name
+  group(t('menu.credits.fonts', 'Fonts'), fontCredits());
   return c;
 }
 
@@ -6451,6 +6453,7 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : isDropDownOpen() ? () => closeDropDown()   // a drop-down list open on the page
     : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }

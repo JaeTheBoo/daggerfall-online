@@ -14,6 +14,10 @@ draw order. An item is a DFU key (`Section/Key`), a Features row (`feat:<id>`), 
 `mods-index`). The map is total and disjoint: every DFU key, Features row and port row stands in exactly one section.
 A key a Features row owns stands in that row's section and draws nothing.
 
+**Quick buttons** at the top of a tab, one a section, scroll its section to the top of the pane. The page itself never
+scrolls: the drifting ground behind the screen is larger than the window, so `#app` cuts it off at the window's edge
+(`src/ui/enhanced/enhancedStyle.js`).
+
 **Every option is one row shape**: name, line, control on the right. DFU keys draw as setting rows; a Features row
 draws as `featureTile` (name, labels, the note's first sentence, its control, a drawer of parts). A press on a row's
 name fills the help pane (`featureCard`: where it lives, its note, when it takes effect, a mod's keys).

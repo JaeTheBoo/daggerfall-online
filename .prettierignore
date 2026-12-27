@@ -353,6 +353,7 @@
 !/src/formats/fnv1a.js
 !/src/formats/gfxFile.js
 !/src/formats/hmiFile.js
+!/src/formats/hsv.js
 !/src/formats/imgFile.js
 !/src/formats/lz4.js
 !/src/formats/magicDef.js
@@ -2053,11 +2054,13 @@
 !/src/ui/collections/*.js
 !/src/ui/collections/*.mjs
 !/src/ui/collectionsPage.js
+!/src/ui/colorChooser.js
 !/src/ui/combatFeelReadout.js
 !/src/ui/combatNumbers/
 /src/ui/combatNumbers/*
 !/src/ui/combatNumbers/*.js
 !/src/ui/combatNumbers/*.mjs
+!/src/ui/combatNumbers/numberFonts.js
 !/src/ui/companionRoster.js
 !/src/ui/conductCard.js
 !/src/ui/covenWindow.js
@@ -2073,6 +2076,7 @@
 !/src/ui/domElement.js
 !/src/ui/domRepaint.js
 !/src/ui/dragonBar.js
+!/src/ui/dropDown.js
 !/src/ui/duelPrompt.js
 !/src/ui/eliteGates/
 /src/ui/eliteGates/*
@@ -2317,6 +2321,7 @@
 /src/ui/settings/*
 !/src/ui/settings/*.js
 !/src/ui/settings/*.mjs
+!/src/ui/shippedFonts.js
 !/src/ui/shipyardWindow.js
 !/src/ui/shotsPane.js
 !/src/ui/siegeHud.js
@@ -2746,6 +2751,7 @@
 !/test/combat/bloodatlasahead.test.js
 !/test/formats/
 /test/formats/*
+!/test/formats/hsv.test.js
 !/test/formats/worldData/
 /test/formats/worldData/*
 !/test/formats/worldData/townfileswarm.test.js
@@ -2775,10 +2781,16 @@
 !/test/systems/weather/snowpackthread.test.js
 !/test/ui/
 /test/ui/*
+!/test/ui/colorChooser.test.js
 !/test/ui/combatNumbers/
 /test/ui/combatNumbers/*
 !/test/ui/combatNumbers/*.js
 !/test/ui/combatNumbers/*.mjs
+!/test/ui/dropDown.test.js
+!/test/ui/enhanced/
+/test/ui/enhanced/*
+!/test/ui/enhanced/groundClip.test.js
+!/test/ui/shippedFonts.test.js
 !/tools/
 /tools/*
 !/tools/_path.mjs

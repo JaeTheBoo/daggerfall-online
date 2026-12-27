@@ -54,9 +54,12 @@ export function createNumberField(host, { now = () => performance.now() } = {}) 
   /** @param {StandingNumber} number */
   function measure(number) {
     const { size, pop } = NUMBER_KINDS[number.kind];
-    const letters = size * numberStyle(number.kind).size;
-    const height = number.node.offsetHeight || letters * LINE_HEIGHT;
-    number.width = (number.node.offsetWidth || number.node.textContent.length * letters * LETTER_WIDTH) * pop;
+    const style = numberStyle(number.kind);
+    const letters = size * style.size;
+    const outlines = 2 * style.outline;
+    const height = number.node.offsetHeight || letters * LINE_HEIGHT + outlines;
+    const width = number.node.offsetWidth || number.node.textContent.length * letters * LETTER_WIDTH + outlines;
+    number.width = width * pop;
     number.height = height * pop;
     number.popInset = (number.height - height) / 2;
   }

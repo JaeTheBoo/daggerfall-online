@@ -142,8 +142,8 @@
   {
     "name": "NUMBERS-FONT-CHOICE-PLAIN",
     "file": "src/ui/combatNumbers/numberSettings.js",
-    "old": "    wearNumberFont(button, font, fontName);\n",
-    "new": "",
+    "old": "wearNumberFont(node, id, fontName)",
+    "new": "{}",
     "tests": [
       "test/ui/combatNumbers/numberSettings.test.js"
     ],
@@ -162,12 +162,12 @@
   {
     "name": "NUMBERS-PICKER-REBUILT",
     "file": "src/ui/combatNumbers/numberSettings.js",
-    "old": "    if (changes.color) return;\n",
+    "old": "    if (changes.color || changes.outlineColor) return;\n",
     "new": "",
     "tests": [
       "test/ui/combatNumbers/numberSettings.test.js"
     ],
-    "why": "the color picker shuts at the first move of the pointer"
+    "why": "the color chooser is rebuilt under the pointer that drags it"
   },
   {
     "name": "NUMBERS-COUNT-STALE",
@@ -178,5 +178,145 @@
       "test/ui/combatNumbers/numberSettings.test.js"
     ],
     "why": "the screen says nothing is changed"
+  },
+  {
+    "name": "NUMBERS-DIM-INSIDE-OUTLINE",
+    "file": "src/ui/combatNumbers/numberStyles.js",
+    "old": "(style.outline ? style.color : kind.color)",
+    "new": "kind.color",
+    "tests": [
+      "test/ui/combatNumbers/numberStyles.test.js"
+    ],
+    "why": "the outline shows through the letters of a dim kind"
+  },
+  {
+    "name": "NUMBERS-OUTLINE-COLOR-ALWAYS",
+    "file": "src/ui/combatNumbers/numberSettings.js",
+    "old": "  if (outline === 0) return [thickness];\n",
+    "new": "",
+    "tests": [
+      "test/ui/combatNumbers/numberSettings.test.js"
+    ],
+    "why": "a color is offered for an outline there is not"
+  },
+  {
+    "name": "NUMBERS-CHOOSER-SHUT-BY-REPAINT",
+    "file": "src/ui/combatNumbers/numberSettings.js",
+    "old": "isOpen: openColors.has(part),",
+    "new": "isOpen: false,",
+    "tests": [
+      "test/ui/combatNumbers/numberSettings.test.js"
+    ],
+    "why": "the open color chooser shuts at every other change"
+  },
+  {
+    "name": "NUMBERS-ESCAPE-LEAVES-SETTINGS",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "    : isDropDownOpen() ? () => closeDropDown()   // a drop-down list open on the page\n",
+    "new": "",
+    "tests": [
+      "test/ui/combatNumbers/numberSettings.test.js"
+    ],
+    "why": "Escape in the open font list closes the settings screen"
+  },
+  {
+    "name": "DROPDOWN-FOCUS-LOST",
+    "file": "src/ui/dropDown.js",
+    "old": "    button.focus(); // before the list is hidden with the focus in it: a repaint then finds where the focus was\n",
+    "new": "",
+    "tests": [
+      "test/ui/dropDown.test.js"
+    ],
+    "why": "after a pick the keyboard has no place on the page"
+  },
+  {
+    "name": "DROPDOWN-GONE-STILL-OPEN",
+    "file": "src/ui/dropDown.js",
+    "old": "!!openList?.list.isConnected",
+    "new": "!!openList",
+    "tests": [
+      "test/ui/dropDown.test.js"
+    ],
+    "why": "a list gone with its window takes the next Escape"
+  },
+  {
+    "name": "DROPDOWN-DRESSED-UNSEEN",
+    "file": "src/ui/dropDown.js",
+    "old": "  box.append(button, list);",
+    "new": "  list.append(...choices.map(option));\n  box.append(button, list);",
+    "tests": [
+      "test/ui/dropDown.test.js"
+    ],
+    "why": "every font file is fetched before the list is opened"
+  },
+  {
+    "name": "COLOR-HALF-TYPED-TAKEN",
+    "file": "src/ui/colorChooser.js",
+    "old": "(!isWhole && hex.value.trim().length < HEX_DIGITS)",
+    "new": "false",
+    "tests": [
+      "test/ui/colorChooser.test.js"
+    ],
+    "why": "the color jumps at the third digit of six"
+  },
+  {
+    "name": "COLOR-HUE-FORGOTTEN",
+    "file": "src/ui/colorChooser.js",
+    "old": "    hsv = next;\n",
+    "new": "    hsv = hexToHsv(hsvToHex(next));\n",
+    "tests": [
+      "test/ui/colorChooser.test.js"
+    ],
+    "why": "a color dragged through black comes back red"
+  },
+  {
+    "name": "COLOR-SETTLED-WHILE-DRAGGED",
+    "file": "src/ui/colorChooser.js",
+    "old": "    if (isDragging) dragTo(e);",
+    "new": "    if (isDragging) dragTo(e);\n    done();",
+    "tests": [
+      "test/ui/colorChooser.test.js"
+    ],
+    "why": "the whole screen is drawn again at every move of a drag"
+  },
+  {
+    "name": "FONT-UNCREDITED-PROJECT",
+    "file": "src/ui/credits.js",
+    "old": "author: author ?? t('credits.author.projectAuthors', 'The {project} Project Authors', { project: family }),",
+    "new": "author: family,",
+    "tests": [
+      "test/ui/shippedFonts.test.js"
+    ],
+    "why": "a font's makers are not named"
+  },
+  {
+    "name": "OUTLINE-HOLLOW",
+    "file": "src/ui/combatNumbers/numberOutline.js",
+    "old": "let ring = 1; ring <= rings",
+    "new": "let ring = rings; ring <= rings",
+    "tests": [
+      "test/ui/combatNumbers/numberOutline.test.js"
+    ],
+    "why": "a gap shows between thin letters and a thick outline"
+  },
+  {
+    "name": "OUTLINE-GAPS-ROUND-IT",
+    "file": "src/ui/combatNumbers/numberOutline.js",
+    "old": "RING_COPIES * ring",
+    "new": "RING_COPIES",
+    "tests": [
+      "test/ui/combatNumbers/numberOutline.test.js"
+    ],
+    "why": "a thick outline is a ring of dots"
+  },
+  {
+    "name": "OUTLINE-HANDED-ON",
+    "file": "src/ui/combatNumbers/numberOutline.js",
+    "old": "if (!pixels) return NO_OUTLINE;",
+    "new": "if (!pixels) return '';",
+    "tests": [
+      "test/ui/combatNumbers/numberOutline.test.js"
+    ],
+    "why": "a tag with no outline wears its number's"
   }
 ]

@@ -1,16 +1,19 @@
 // @ts-check
 // The Combat numbers settings: a row that opens a panel with a live preview, every kind of number as it looks now, and
-// the picked kind's font, size, weight, slant and color.
+// the picked kind's font, size, weight, slant, color and outline.
 import { t } from '../../systems/textManager.js';
+import { colorChooser } from '../colorChooser.js';
 import { element } from '../domElement.js';
+import { repaintKeepingScroll } from '../domRepaint.js';
+import { dropDown } from '../dropDown.js';
 import { enhancedHudScale } from '../enhanced/enhancedHud.js';
 import { fontNameRow } from '../fontNameRow.js';
 import { createNumberField, numberClasses } from './numberField.js';
+import { NAMED_FONT_ID, NUMBER_FONTS, wearNumberFont } from './numberFonts.js';
 import { NUMBER_KINDS, NUMBER_KIND_IDS } from './numberKinds.js';
 import { SAMPLE_FIGHT, sampleNumber } from './numberSamples.js';
 import {
-  NAMED_FONT_ID,
-  NUMBER_FONTS,
+  NUMBER_OUTLINE_MAX,
   NUMBER_SIZE_MAX,
   NUMBER_SIZE_MIN,
   NUMBER_SIZE_STEP,
@@ -19,7 +22,6 @@ import {
   numberStyleChanged,
   resetNumberStyle,
   setNumberStyle,
-  wearNumberFont,
 } from './numberStyles.js';
 
 /** @typedef {import('./numberStyles.js').NumberStyle} NumberStyle */
@@ -35,6 +37,8 @@ export const PREVIEW_MS = 800;
 /** Whether the panel is open, and which kind it is changing. Both outlive a repaint of the settings screen. */
 let isOpen = false;
 let pickedKind = 'hit';
+/** The colors whose choosers stand open. @type {Set<'color' | 'outlineColor'>} */
+const openColors = new Set();
 
 /** Whether the panel stands under its row. */
 export const isCombatNumbersOpen = () => isOpen;
@@ -78,67 +82,102 @@ function switchRow(name, part, change) {
   return controlRow(name, button);
 }
 
-/** The fonts, a press each, every one written in itself; then the row that names the player's own, while it is picked.
- *  They stand on the page and not in a drop-down, whose list the system draws, on some systems in one font throughout.
+/** The fonts, each written in itself; then the row that names the player's own, while it is picked.
  *  @param {(changes: Partial<NumberStyle>) => void} change */
 function fontRows(change) {
   const name = t('menu.numbers.font', 'Font');
   const picked = sharedChoice('font');
   const fontName = sharedChoice('fontName') ?? '';
-  const row = element('div', 'row numset-fontrow');
-  const main = element('div', 'row-main');
-  main.append(element('div', 'row-name', name));
-  if (picked === null) main.append(element('div', 'row-note', mixedWord()));
-  const fonts = element('div', 'numset-fonts');
-  fonts.setAttribute('role', 'group');
-  fonts.setAttribute('aria-label', name);
-  for (const [font, words] of Object.entries(NUMBER_FONTS)) {
-    const button = element('button', 'numset-font', words());
-    button.type = 'button';
-    button.setAttribute('aria-pressed', String(font === picked));
-    button.onclick = () => change({ font });
-    wearNumberFont(button, font, fontName);
-    fonts.append(button);
-  }
-  row.append(main, fonts);
+  const fonts = dropDown({
+    name,
+    choices: Object.entries(NUMBER_FONTS).map(([id, font]) => ({ id, words: font.name() })),
+    picked,
+    unpicked: mixedWord(),
+    dress: (node, id) => wearNumberFont(node, id, fontName),
+    pick: (font) => change({ font }),
+    focusKey: 'numset-font',
+  });
+  const row = controlRow(name, fonts);
   if (picked !== NAMED_FONT_ID) return [row];
   return [row, fontNameRow({ name: fontName, keep: (newName) => change({ fontName: newName }) })];
 }
 
-/** @param {(changes: Partial<NumberStyle>) => void} change */
-function sizeRow(change) {
-  const name = t('menu.numbers.size', 'Size');
-  const size = sharedChoice('size');
-  const step = (/** @type {number} */ by, /** @type {string} */ sign, /** @type {string} */ label) => {
+/**
+ * Less and more of one amount of the picked kinds' look.
+ * @param {object} amount
+ * @param {string} amount.name @param {number | null} amount.now the amount, or null where the kinds differ
+ * @param {number} amount.meet what kinds that differ go to first @param {number} amount.step
+ * @param {number} amount.min @param {number} amount.max @param {(now: number) => string} amount.words
+ * @param {(next: number) => void} amount.set
+ */
+function amountRow({ name, now, meet, step, min, max, words, set }) {
+  const stepButton = (/** @type {number} */ by, /** @type {string} */ sign, /** @type {string} */ label) => {
     const button = element('button', 'step', sign);
     button.type = 'button';
     button.setAttribute('aria-label', label);
-    // sizes that differ meet at the kinds' own first
-    const next = size === null ? 1 : Math.round((size + by) * 100) / 100;
-    button.disabled = next < NUMBER_SIZE_MIN || next > NUMBER_SIZE_MAX;
-    button.onclick = () => change({ size: next });
+    const next = now === null ? meet : Math.round((now + by) * 100) / 100;
+    button.disabled = next < min || next > max;
+    button.onclick = () => set(next);
     return button;
   };
-  const words = size === null ? mixedWord() : `${Math.round(size * 100)}%`;
   return controlRow(
     name,
-    step(-NUMBER_SIZE_STEP, '\u2039', t('menu.settings.less', 'less {name}', { name })),
-    element('span', 'val', words),
-    step(NUMBER_SIZE_STEP, '\u203a', t('menu.settings.more', 'more {name}', { name })),
+    stepButton(-step, '\u2039', t('menu.settings.less', 'less {name}', { name })),
+    element('span', 'val', now === null ? mixedWord() : words(now)),
+    stepButton(step, '\u203a', t('menu.settings.more', 'more {name}', { name })),
   );
 }
 
-/** The picked kind's color. Every kind at once has no such row: one color for all is what tells them apart gone.
- *  @param {(changes: Partial<NumberStyle>) => void} change @param {() => void} done told when the picker is shut */
-function colorRow(change, done) {
-  const name = t('menu.numbers.color', 'Color');
-  const swatch = element('input', 'swatch');
-  swatch.type = 'color';
-  swatch.value = numberStyle(pickedKind).color;
-  swatch.setAttribute('aria-label', name);
-  swatch.oninput = () => change({ color: swatch.value });
-  swatch.onchange = done;
-  return controlRow(name, swatch);
+/** @param {(changes: Partial<NumberStyle>) => void} change */
+const sizeRow = (change) =>
+  amountRow({
+    name: t('menu.numbers.size', 'Size'),
+    now: sharedChoice('size'),
+    meet: 1,
+    step: NUMBER_SIZE_STEP,
+    min: NUMBER_SIZE_MIN,
+    max: NUMBER_SIZE_MAX,
+    words: (size) => `${Math.round(size * 100)}%`,
+    set: (size) => change({ size }),
+  });
+
+/** How thick the outline is, and with one, its color. @param {(changes: Partial<NumberStyle>) => void} change
+ *  @param {() => void} done told when a color is settled on */
+function outlineRows(change, done) {
+  const outline = sharedChoice('outline');
+  const thickness = amountRow({
+    name: t('menu.numbers.outline', 'Outline'),
+    now: outline,
+    meet: 1,
+    step: 1,
+    min: 0,
+    max: NUMBER_OUTLINE_MAX,
+    words: (pixels) => (pixels ? t('menu.numbers.pixels', '{n} px', { n: pixels }) : switchWord(false)),
+    set: (pixels) => change({ outline: pixels }),
+  });
+  if (outline === 0) return [thickness];
+  return [thickness, colorRow(t('menu.numbers.outlineColor', 'Outline color'), 'outlineColor', change, done)];
+}
+
+/**
+ * A color of the picked kinds' look.
+ * @param {string} name @param {'color' | 'outlineColor'} part @param {(changes: Partial<NumberStyle>) => void} change
+ * @param {() => void} done told when a color is settled on
+ */
+function colorRow(name, part, change, done) {
+  const { button, panel } = colorChooser({
+    name,
+    color: sharedChoice(part),
+    mixed: mixedWord(),
+    isOpen: openColors.has(part),
+    keepOpen: (isOpenNow) => (isOpenNow ? openColors.add(part) : openColors.delete(part)),
+    change: (color) => change({ [part]: color }),
+    done,
+    focusKey: `numset-${part}`,
+  });
+  const row = controlRow(name, button);
+  row.append(panel);
+  return row;
 }
 
 /** Every kind as it looks now, a press each, after the one that changes them all. @param {() => void} repaint */
@@ -250,8 +289,8 @@ export function combatNumbersPanel(repaintScreen) {
   const change = (changes) => {
     setNumberStyle(kindsPicked(), changes);
     paintKinds();
-    // the color picker is open while its color is dragged: rebuilding its row would shut it
-    if (changes.color) return;
+    // a color is dragged: its chooser must not be rebuilt under the pointer
+    if (changes.color || changes.outlineColor) return;
     paintLook();
     tellScreen();
   };
@@ -274,14 +313,17 @@ export function combatNumbersPanel(repaintScreen) {
     );
   }
   function paintLook() {
-    look.replaceChildren(
+    const rows = [
       switchRow(t('menu.numbers.show', 'Show'), 'shown', change),
       ...fontRows(change),
       sizeRow(change),
       switchRow(t('menu.numbers.bold', 'Bold'), 'bold', change),
       switchRow(t('menu.numbers.italic', 'Italic'), 'italic', change),
-      ...(pickedKind === EVERY_KIND ? [] : [colorRow(change, tellScreen)]),
-    );
+      // every kind at once has no color of the letters: one for all is what tells them apart gone
+      ...(pickedKind === EVERY_KIND ? [] : [colorRow(t('menu.numbers.color', 'Color'), 'color', change, tellScreen)]),
+      ...outlineRows(change, tellScreen),
+    ];
+    repaintKeepingScroll(look, () => look.replaceChildren(...rows), { focus: true });
   }
   function paint() {
     paintKinds();
@@ -295,4 +337,5 @@ export function combatNumbersPanel(repaintScreen) {
 export function _resetCombatNumbersPanelForTests() {
   isOpen = false;
   pickedKind = 'hit';
+  openColors.clear();
 }

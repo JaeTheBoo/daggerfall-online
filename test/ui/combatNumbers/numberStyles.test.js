@@ -4,8 +4,10 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NUMBER_KINDS, NUMBER_KIND_IDS } from '../../../src/ui/combatNumbers/numberKinds.js';
+import { NUMBER_FONTS } from '../../../src/ui/combatNumbers/numberFonts.js';
+import { outlineShadows } from '../../../src/ui/combatNumbers/numberOutline.js';
 import {
-  NUMBER_FONTS,
+  NUMBER_OUTLINE_MAX,
   NUMBER_STYLES_KEY,
   _forgetNumberStylesForTests,
   dressNumber,
@@ -52,7 +54,7 @@ function dressed(/** @type {string} */ kindId, /** @type {number} */ size = NUMB
   return written;
 }
 
-test('an untouched shelf: every kind shows as it ships, and nothing is written over the sheets', () => {
+test('an untouched shelf: every kind shows as it ships, with no outline, and nothing is written over the sheets', () => {
   assert.equal(numberStyleChanged(), false);
   for (const kindId of NUMBER_KIND_IDS) {
     const { size, weight, color, edge, glow } = NUMBER_KINDS[kindId];
@@ -62,6 +64,8 @@ test('an untouched shelf: every kind shows as it ships, and nothing is written o
       '--num-edge': edge,
       '--num-glow': glow,
       '--num-weight': String(weight),
+      '--num-outline': '0',
+      '--num-outline-shadows': outlineShadows(0, '#000000'),
     });
     assert.equal(numberStyle(kindId).shown, true, kindId);
     assert.match(numberStyle(kindId).color, /^#[0-9a-f]{6}$/, 'a color the picker can hold');
@@ -108,13 +112,13 @@ test('a shelf that makes no sense is not believed: broken text, unknown kinds an
     assert.equal(numberStyleChanged(), false, broken);
   }
   const stored = {
-    hit: { size: 99, font: 'toString', bold: 'yes', color: 'red;}', shown: 0, italic: true, extra: 1 },
+    hit: { size: 99, font: 'toString', bold: 'yes', color: 'red;}', shown: 0, italic: true, extra: 1, outline: 1.5 },
     nobody: { size: 1.2 },
-    crit: { size: 0.1, fontName: 5 },
+    crit: { size: 0.1, fontName: 5, outline: NUMBER_OUTLINE_MAX + 1, outlineColor: '#12345' },
   };
   shelf.set(NUMBER_STYLES_KEY, JSON.stringify(stored));
   _forgetNumberStylesForTests();
-  const shipped = { shown: true, font: 'text', fontName: '', size: 1, bold: true };
+  const shipped = { shown: true, font: 'text', fontName: '', size: 1, bold: true, outline: 0, outlineColor: '#000000' };
   assert.deepEqual(numberStyle('hit'), { ...shipped, italic: true, color: '#e6dcb8' });
   assert.deepEqual(numberStyle('crit'), { ...shipped, italic: false, color: '#f1c04f' });
 });
@@ -155,12 +159,26 @@ test("each font is a face of its own; the player's own font is safe in the style
   assert.match(dressed('hit')['font-family'], /^'Comic Sans/);
 });
 
-test('the pixel font keeps its hard edges and every other is smoothed, whatever the words round it are', () => {
+test('an outline is written as thick as it was chosen, in its color; the letters of a dim kind are solid inside one', () => {
+  assert.equal(dressed('miss')['--num-color'], NUMBER_KINDS.miss.color, 'as it ships');
+  assert.match(NUMBER_KINDS.miss.color, /^#[0-9a-f]{8}$/, 'which is dim');
+  setNumberStyle(['miss'], { outline: 3, outlineColor: '#ff0000' });
+  const miss = dressed('miss');
+  assert.deepEqual([miss['--num-outline'], miss['--num-outline-shadows']], ['3', outlineShadows(3, '#ff0000')]);
+  assert.match(miss['--num-color'], /^#[0-9a-f]{6}$/);
+});
+
+test('the pixel fonts keep their hard edges and every other is smoothed, whatever the words round it are', () => {
   const smoothing = (/** @type {string} */ font) => {
     setNumberStyle(['hit'], { font });
     return dressed('hit')['-webkit-font-smoothing'];
   };
-  assert.deepEqual([smoothing('pixel'), smoothing('serif')], ['none !important', 'auto !important']);
+  assert.deepEqual(['pixel', 'arcade', 'serif', 'cinzel'].map(smoothing), [
+    'none !important',
+    'none !important',
+    'auto !important',
+    'auto !important',
+  ]);
 });
 
 test('under Grimoire, whose face has one weight, a kind reads as not bold until the player asks for it', () => {

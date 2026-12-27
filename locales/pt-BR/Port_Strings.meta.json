@@ -11144,6 +11144,16 @@
   "tr": "17786358f2e5",
   "by": "claude-in-session"
  },
+ "credits.font.terms": {
+  "en": "87656635611d",
+  "tr": "7b96108c6201",
+  "by": "claude-in-session"
+ },
+ "credits.font.what": {
+  "en": "ac80141c3b1a",
+  "tr": "bb98717bf8fe",
+  "by": "claude-in-session"
+ },
  "credits.foraging.terms": {
   "en": "70bb85ac634a",
   "tr": "ad637e1391f8",
@@ -23369,6 +23379,21 @@
   "tr": "3003b0488e2f",
   "by": "claude-in-session"
  },
+ "menu.color.hex": {
+  "en": "fdf317062cec",
+  "tr": "bbc1ac122008",
+  "by": "claude-in-session"
+ },
+ "menu.color.hue": {
+  "en": "7e58a6e8d89e",
+  "tr": "5b4357c948f3",
+  "by": "claude-in-session"
+ },
+ "menu.color.shade": {
+  "en": "e92e3ad44a33",
+  "tr": "0fc524f87323",
+  "by": "claude-in-session"
+ },
  "menu.continue.none": {
   "en": "12f56a0fcace",
   "tr": "e7a3f1d3ff94",
@@ -23407,6 +23432,11 @@
  "menu.credits.contact": {
   "en": "9c40c054df78",
   "tr": "e52f49de81f2",
+  "by": "claude-in-session"
+ },
+ "menu.credits.fonts": {
+  "en": "ffe688a50143",
+  "tr": "8c17f16fb4c3",
   "by": "claude-in-session"
  },
  "menu.credits.mods": {
@@ -24717,6 +24747,21 @@
  "menu.numbers.open": {
   "en": "239dce622324",
   "tr": "fa2bb19684f7",
+  "by": "claude-in-session"
+ },
+ "menu.numbers.outline": {
+  "en": "cdd6290b6b28",
+  "tr": "4e1de10ed349",
+  "by": "claude-in-session"
+ },
+ "menu.numbers.outlineColor": {
+  "en": "9cefc10fc772",
+  "tr": "896b3c7020db",
+  "by": "claude-in-session"
+ },
+ "menu.numbers.pixels": {
+  "en": "3b7fc6f6bef8",
+  "tr": "3b7fc6f6bef8",
   "by": "claude-in-session"
  },
  "menu.numbers.reset": {

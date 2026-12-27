@@ -2,9 +2,10 @@
 // The Combat numbers settings (src/ui/combatNumbers/numberSettings.js): the row on the Interface tab, the panel under it
 // and the fight it previews.
 import '../../modsOff.js';
-import { Node_, byClass } from '../../chargenDom.mjs';
+import { Node_, byClass, keydown } from '../../chargenDom.mjs';
 import { afterEach, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NUMBER_FONTS } from '../../../src/ui/combatNumbers/numberFonts.js';
 import { NUMBER_KINDS, NUMBER_KIND_IDS } from '../../../src/ui/combatNumbers/numberKinds.js';
 import { SAMPLE_FIGHT, sampleNumber } from '../../../src/ui/combatNumbers/numberSamples.js';
 import {
@@ -16,19 +17,21 @@ import {
   isCombatNumbersOpen,
 } from '../../../src/ui/combatNumbers/numberSettings.js';
 import {
-  NUMBER_FONTS,
+  NUMBER_OUTLINE_MAX,
   NUMBER_SIZE_MAX,
   numberStyle,
   numberStyleChanged,
   resetNumberStyle,
   setNumberStyle,
 } from '../../../src/ui/combatNumbers/numberStyles.js';
-import { itemChanged, portPool, restoreTabDefaults } from '../../../src/ui/enhanced/enhancedMenu.js';
+import { itemChanged, mountEnhancedMenu, portPool, restoreTabDefaults } from '../../../src/ui/enhanced/enhancedMenu.js';
+import { isDropDownOpen } from '../../../src/ui/dropDown.js';
 import { CATEGORIES, whereIs } from '../../../src/ui/settings/settingsMap.js';
 
 const page = /** @type {any} */ (globalThis).document;
 const ITEM = `port:${COMBAT_NUMBERS_OPTION}`;
 const COLOR_ROW = 'Color';
+const OUTLINE_COLOR_ROW = 'Outline color';
 
 afterEach(() => {
   page.body.replaceChildren();
@@ -53,16 +56,37 @@ function openPanel({ onPage = false } = {}) {
       .click();
   const reset = (/** @type {string} */ words) =>
     panel.querySelectorAll('button').find((/** @type {any} */ button) => button.textContent === words);
-  const fontButton = (/** @type {string} */ name) =>
-    byClass(panel, 'numset-font').find((/** @type {any} */ button) => button.textContent === name);
-  return { panel, line, press, pick, reset, repaints, fontButton };
+  /** The font list, opened: a change of the look draws it anew, shut. @returns {any[]} */
+  const fontChoices = () => {
+    if (!byClass(panel, 'drop-option').length) byClass(panel, 'drop-button')[0].click();
+    return byClass(panel, 'drop-option');
+  };
+  const fontChoice = (/** @type {string} */ name) => fontChoices().find((choice) => choice.textContent === name);
+  /** Type a color's hex code, as the player does before they leave the field. */
+  const typeColor = (/** @type {string} */ row, /** @type {string} */ code) => {
+    const [field] = byClass(line(row), 'color-hex');
+    field.value = code;
+    field.oninput();
+    return field;
+  };
+  return { panel, line, press, pick, reset, repaints, fontChoice, fontChoices, typeColor };
 }
 
 /** The font a node was told to wear. @param {any} node */
 const fontOf = (node) => node.style['font-family'];
 
-test('the row is on the Interface tab, opens and shuts its panel, and draws the screen again each time', () => {
-  assert.equal(whereIs(ITEM)?.tab?.id ?? whereIs(ITEM)?.id, 'interface');
+test('the row is on the Interface tab in a section of its own, which gives it a quick button at the top', () => {
+  const tab = /** @type {any} */ (CATEGORIES.find((category) => category.id === 'interface'));
+  assert.equal(whereIs(ITEM)?.tab?.id ?? whereIs(ITEM)?.id, tab.id);
+  const own = tab.sections.filter((/** @type {any} */ section) => section.items.includes(ITEM));
+  assert.deepEqual(
+    own.map((/** @type {any} */ section) => section.items),
+    [[ITEM]],
+  );
+  assert.equal(own[0].title, 'Combat numbers');
+});
+
+test('the row opens and shuts its panel, and draws the screen again each time', () => {
   let repaints = 0;
   const row = combatNumbersRow(() => repaints++);
   assert.equal(isCombatNumbersOpen(), false);
@@ -86,24 +110,28 @@ test('every kind has a button that shows how it looks, and the first kind is pic
   );
 });
 
-test('each control changes the picked kind alone: show, font, size, bold, italic and color', () => {
-  const { line, press, pick, fontButton } = openPanel();
+test('each control changes the picked kind alone: show, font, size, bold, italic, color and outline', () => {
+  const { panel, line, press, pick, fontChoice, typeColor } = openPanel();
   pick('Critical strike');
   press('Show');
   press('Bold');
   press('Italic');
   press('Size', 1);
-  fontButton('Serif').click();
-  assert.equal(fontButton('Serif').attrs['aria-pressed'], 'true');
-  assert.equal(fontButton('Same as other text').attrs['aria-pressed'], 'false');
-  const swatch = line(COLOR_ROW).querySelector('input');
-  assert.equal(swatch.value, '#f1c04f', 'it opens on the color the kind has');
-  swatch.value = '#123456';
-  swatch.oninput();
+  fontChoice('Serif').click();
+  assert.equal(byClass(panel, 'drop-words')[0].textContent, 'Serif');
+  assert.deepEqual(
+    ['Serif', 'Same as other text'].map((name) => fontChoice(name).attrs['aria-selected']),
+    ['true', 'false'],
+  );
+  press('Outline', 1);
+  press('Outline', 1);
+  typeColor(OUTLINE_COLOR_ROW, '#ffffff');
+  assert.equal(byClass(line(COLOR_ROW), 'color-hex')[0].value, '#F1C04F', 'it opens on the color the kind has');
+  const field = typeColor(COLOR_ROW, '#123456');
   assert.equal(
-    line(COLOR_ROW).querySelector('input'),
-    swatch,
-    'the picker is not rebuilt under the pointer that drags it',
+    byClass(line(COLOR_ROW), 'color-hex')[0],
+    field,
+    'the chooser is not rebuilt under the pointer that drags it',
   );
   assert.deepEqual(numberStyle('crit'), {
     shown: false,
@@ -113,6 +141,8 @@ test('each control changes the picked kind alone: show, font, size, bold, italic
     bold: false,
     italic: true,
     color: '#123456',
+    outline: 2,
+    outlineColor: '#ffffff',
   });
   assert.deepEqual(
     NUMBER_KIND_IDS.filter((kindId) => numberStyleChanged(kindId)),
@@ -120,31 +150,52 @@ test('each control changes the picked kind alone: show, font, size, bold, italic
   );
 });
 
-test('every font is on the page, its name written in itself', () => {
+test('every font is in the list, its name written in itself', () => {
   setNumberStyle(['hit'], { fontName: 'Papyrus' });
-  const { panel, fontButton } = openPanel();
-  const buttons = byClass(panel, 'numset-font');
+  const { fontChoice, fontChoices } = openPanel();
+  const names = fontChoices().map((choice) => choice.textContent);
   assert.deepEqual(
-    buttons.map((/** @type {any} */ button) => button.textContent),
-    Object.values(NUMBER_FONTS).map((name) => name()),
+    names,
+    Object.values(NUMBER_FONTS).map((font) => font.name()),
   );
-  assert.equal(fontOf(fontButton('Same as other text')), undefined, "it is in the page's own");
-  assert.equal(new Set(buttons.map(fontOf)).size, buttons.length, 'no two alike');
-  assert.match(fontOf(fontButton('Serif')), /serif$/);
-  assert.match(fontOf(fontButton('My font')), /^'Papyrus'/);
+  assert.equal(new Set(names).size, names.length, 'no two called alike');
+  assert.equal(fontOf(fontChoice('Same as other text')), undefined, "it is in the page's own");
+  assert.equal(new Set(fontChoices().map(fontOf)).size, names.length, 'no two look alike');
+  assert.match(fontOf(fontChoice('Serif')), /serif$/);
+  assert.match(fontOf(fontChoice('My font')), /^'Papyrus'/);
+});
+
+test('an outline has a color to choose only when there is one, and stops at its thickest', () => {
+  const { line, press } = openPanel();
+  const [less, more] = [0, 1];
+  assert.equal(line(OUTLINE_COLOR_ROW), undefined);
+  assert.equal(line('Outline').querySelectorAll('button')[less].disabled, true, 'nothing under none');
+  for (let i = 0; i < NUMBER_OUTLINE_MAX; i++) press('Outline', more);
+  assert.equal(numberStyle('hit').outline, NUMBER_OUTLINE_MAX);
+  assert.equal(line('Outline').querySelectorAll('button')[more].disabled, true);
+  assert.ok(line(OUTLINE_COLOR_ROW));
+});
+
+test('a chooser the player opened stays open when the look is drawn again, and when they pick another kind', () => {
+  const { line, press, pick } = openPanel();
+  const isChooserOpen = () => !byClass(line(COLOR_ROW), 'color-panel')[0].hidden;
+  assert.equal(isChooserOpen(), false);
+  byClass(line(COLOR_ROW), 'color-button')[0].click();
+  press('Bold');
+  assert.equal(isChooserOpen(), true);
+  pick('Healing');
+  assert.equal(isChooserOpen(), true);
 });
 
 test('All numbers changes every kind at once, says Mixed where they differ, and offers no one color for them all', () => {
   setNumberStyle(['hit'], { size: 2, shown: false, font: 'mono' });
-  const { line, press, pick } = openPanel();
+  const { panel, line, press, pick, fontChoices } = openPanel();
   pick('All numbers');
   assert.equal(line(COLOR_ROW), undefined);
   assert.equal(byClass(line('Size'), 'val')[0].textContent, 'Mixed');
   assert.equal(line('Show').querySelectorAll('button')[0].textContent, 'Mixed');
-  assert.equal(byClass(line('Font'), 'row-note')[0].textContent, 'Mixed');
-  assert.ok(
-    byClass(line('Font'), 'numset-font').every((/** @type {any} */ button) => button.attrs['aria-pressed'] === 'false'),
-  );
+  assert.equal(byClass(panel, 'drop-words')[0].textContent, 'Mixed');
+  assert.ok(fontChoices().every((choice) => choice.attrs['aria-selected'] === 'false'));
   press('Size', 1);
   assert.deepEqual(
     [...new Set(NUMBER_KIND_IDS.map((kindId) => numberStyle(kindId).size))],
@@ -154,15 +205,16 @@ test('All numbers changes every kind at once, says Mixed where they differ, and 
   press('Size', 1);
   press('Show');
   assert.ok(NUMBER_KIND_IDS.every((kindId) => numberStyle(kindId).size === 1.1 && numberStyle(kindId).shown));
+  press('Outline', 1);
+  assert.ok(NUMBER_KIND_IDS.every((kindId) => numberStyle(kindId).outline === 1));
+  assert.ok(line(OUTLINE_COLOR_ROW), 'one outline for all is no loss: the letters still differ');
 });
 
 test('the screen, which counts and marks what is changed, is drawn again by the first change and by no later one', () => {
   const first = openPanel();
-  const swatch = first.line(COLOR_ROW).querySelector('input');
-  swatch.value = '#123456';
-  swatch.oninput();
+  const field = first.typeColor(COLOR_ROW, '#123456');
   assert.equal(first.repaints(), 0, 'never while a color is being picked');
-  swatch.onchange();
+  field.onchange();
   assert.equal(first.repaints(), 1);
   const next = openPanel();
   next.press('Italic');
@@ -177,16 +229,16 @@ test('a size stops at its ends', () => {
 });
 
 test('My font asks for its name, and wears it', () => {
-  const { panel, fontButton } = openPanel();
+  const { panel, fontChoice } = openPanel();
   assert.equal(byClass(panel, 'look-fontname').length, 0);
-  assert.equal(fontOf(fontButton('My font')), undefined, 'no name yet, no font to show');
-  fontButton('My font').click();
+  assert.equal(fontOf(fontChoice('My font')), undefined, 'no name yet, no font to show');
+  fontChoice('My font').click();
   const [field] = byClass(panel, 'look-fontname');
   field.value = ' Comic  Sans MS';
   field.onchange();
   assert.equal(numberStyle('hit').fontName, 'Comic Sans MS');
   assert.equal(byClass(panel, 'look-fontname')[0].value, 'Comic Sans MS');
-  assert.match(fontOf(fontButton('My font')), /^'Comic Sans MS'/);
+  assert.match(fontOf(fontChoice('My font')), /^'Comic Sans MS'/);
 });
 
 test('a reset for the picked kind and one for all, each to be pressed only when there is something to put back', () => {
@@ -252,6 +304,23 @@ test('the picked kind is in every moment of the preview', async () => {
   } finally {
     mock.timers.reset();
   }
+});
+
+test('Escape shuts the open font list and leaves the settings screen up', () => {
+  const host = page.createElement('div');
+  page.body.append(host);
+  const menu = mountEnhancedMenu(host, { mode: 'boot', at: 'settings', hooks: {} });
+  const button = (/** @type {string} */ words) =>
+    host.querySelectorAll('button').find((/** @type {any} */ each) => each.textContent.startsWith(words));
+  button('Interface').click();
+  button('Customize').click();
+  byClass(host, 'drop-button')[0].click();
+  assert.equal(isDropDownOpen(), true);
+  keydown('Escape');
+  assert.deepEqual([isDropDownOpen(), byClass(host, 'numset').length], [false, 1]);
+  keydown('Escape');
+  assert.equal(byClass(host, 'numset').length, 0, 'the next one leaves the screen');
+  menu.unmount?.();
 });
 
 test("the settings screen: the row is on the enhanced skin's map, reads as changed, and the tab's restore puts it back", () => {

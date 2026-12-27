@@ -6911,7 +6911,7 @@
  "test/tooling/da13_gamechannel.test.js": 3,
  "test/tooling/da8_launcher.test.js": 12,
  "test/tooling/da9_arena2detect.test.js": 2,
- "test/tooling/doctrine.test.js": 91,
+ "test/tooling/doctrine.test.js": 90,
  "test/tooling/dw2_shipped.test.js": 1,
  "test/tooling/eg6a_sweep.test.js": 7,
  "test/tooling/eg6c_bake.test.js": 1,

@@ -27,6 +27,7 @@
 // It is still close to DFU's own pages (DaggerfallAdvancedSettingsWindow.cs:234-238 gamePlay/interface/enhancements/
 // video/accessibility), with AUDIO and MODS doors of their own as before, and three new ones the port's rows earned:
 // COMBAT and WORLD (most of what the mods change), and GRAPHICS, which is DFU's Video page and every row that draws.
+import { t } from '../../systems/textManager.js';
 
 export const CATEGORIES = Object.freeze([
   tab('graphics', 'Graphics', [
@@ -286,7 +287,6 @@ export const CATEGORIES = Object.freeze([
       'port:hudReset',
       'feat:calm-hud',
       'port:foeBarStyle',
-      'port:combatNumbers',
       'feat:quick-slots',
       'GUI/Crosshair',
       'GUI/EnableVitalsIndicators',
@@ -296,6 +296,7 @@ export const CATEGORIES = Object.freeze([
       'feat:near-death-warning',
       'Enhancements/NearDeathWarning',
     ]),
+    sec('combatnumbers', () => t('menu.numbers.name', 'Combat numbers'), ['port:combatNumbers']),
     sec('messages', 'Messages & prompts', [
       'feat:event-board',
       'feat:mod-world-tooltips',
@@ -454,8 +455,15 @@ export const CATEGORIES = Object.freeze([
 function tab(id, title, sections) {
   return Object.freeze({ id, title, sections: Object.freeze(sections) });
 }
+/** A section. A title given as a function is read when it is shown, in the player's language. */
 function sec(id, title, items) {
-  return Object.freeze({ id, title, items: Object.freeze(items) });
+  return Object.freeze({
+    id,
+    get title() {
+      return typeof title === 'function' ? title() : title;
+    },
+    items: Object.freeze(items),
+  });
 }
 
 export const CATEGORY_IDS = Object.freeze(CATEGORIES.map((c) => c.id));

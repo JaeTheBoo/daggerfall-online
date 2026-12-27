@@ -1107,10 +1107,10 @@ ${G} .notice:not(.notice-toast) .notice-hint { color: ${T.inkSoft} !important; b
 ${G} .look-colours-label { color: ${T.ink} !important; text-shadow: none !important; font-size: 12px; }
 ${G} .look-colour { background: none !important; border-color: rgba(92,56,24,0.45) !important; color: ${T.ink} !important; text-shadow: none !important; }
 ${G} .look-colour[aria-pressed="true"] { border-color: ${T.red} !important; color: ${T.red} !important; background: rgba(142,26,16,0.08) !important; }
-/* the Combat numbers settings stand on the desk's wood: the same rows in the light ink, and what is picked in yellow */
+/* the Combat numbers settings stand on the desk's wood: the same rows in the light ink, and the picked kind in yellow */
 ${G} .numset .look-colours-label, ${G} .numset .look-colour { color: ${T.cream} !important; }
 ${G} .numset .look-colour { border-color: rgba(239,220,174,0.3) !important; }
-${G} .numset-kind[aria-pressed="true"], ${G} .numset-font[aria-pressed="true"] { border-color: ${T.yellow} !important; }
+${G} .numset-kind[aria-pressed="true"] { border-color: ${T.yellow} !important; }
 
 /* THE CHOSEN OPTION - the pack's green wax seal (the Options window's Continue) */
 ${at(R.chosen)} { background: linear-gradient(180deg, #4fa064 0 1px, #2f7a46 1px calc(100% - 2px), #1d5530 calc(100% - 2px)); color: #f6efd0;
