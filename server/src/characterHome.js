@@ -353,7 +353,7 @@ export function stockLawNow(env) {
 }
 /** How long after a room asked a character's pace its checkpoints still send the judge the new save. */
 const PACE_WANTED_MS = 120_000;
-/** The fewest milliseconds between two reads of a character's sky from the vault, while a room judges its steps. */
+/** The fewest milliseconds between two reads of a character's sky from the vault, while a seat plays it. */
 const FIRM_AGAIN_MS = 60_000;
 /** Whether `v` is a sky as the vault hands it: the tree packed, a short line. @param {unknown} v */
 const firmOk = (v) => typeof v === 'string' && v.length > 0 && v.length <= 4096;
@@ -575,7 +575,7 @@ export class Character {
     this.rev = null;
     /** @type {Map<string, { wr: string, ly: number, rev: string }>} the boss rooms told the record's revision (bossRev.js) */
     this.bossRooms = new Map();
-    /** @type {{ o: any, text: string } | null} the save the owned copy's read was last moved to (_readNow) */
+    /** @type {{ o: any, text: string, firm: string | null } | null} the save and sky the owned copy's read was last moved to (_readNow) */
     this.readAt = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
@@ -2330,6 +2330,8 @@ export class Character {
       /** @type {any[]} what the game server rolled that lays a piece in the save (homeServedPieces.js) */
       const made = [];
       this._readNow(h);
+      // a star taken or given back since reaches the seat: found here, the next events' answer asks its reread
+      this._firmAsk(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
         if (seatEventTakes(o, ev)) {
@@ -2433,17 +2435,19 @@ export class Character {
   }
 
   /**
-   * The owned copy's read moved to the save the home holds now (src/net/realm/ownRead.js), read once a save. A copy
-   * with none takes the save's as loose and asks its seat to read: that seat may stand on another save.
+   * The owned copy's read moved to the save and the sky the home holds now (src/net/realm/ownRead.js), read once for
+   * each. A copy with none takes the save's as loose and asks its seat to read: that seat may stand on another save.
    * @param {any} h
    */
   _readNow(h) {
     const o = h?.owned;
-    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;
-    const now = ownReadOf(ownOf(parsed(h.save)));
+    if (!o || typeof h.save !== 'string') return;
+    const firm = h.firm ?? null;
+    if (this.readAt?.o === o && this.readAt.text === h.save && this.readAt.firm === firm) return;
+    const now = ownReadOf(ownOf(parsed(h.save)), firm);
     if (o.read) ownReadMoved(o.read, now);
     else o.read = { ...now, rr: true, loose: true };
-    this.readAt = { o, text: h.save };
+    this.readAt = { o, text: h.save, firm };
   }
   /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
   _tellOwn(fresh) {
@@ -3137,7 +3141,8 @@ export class Character {
   }
   /**
    * The character's sky read again from the vault, without its save, where the copy held is older than FIRM_AGAIN_MS
-   * or `now` says at once: a star taken or given back since reaches the pace. Never while the record is lent.
+   * or `now` says at once: a star taken or given back since reaches the seat's sheet (_readNow), and the pace while a
+   * room asks it. Never while the record is lent.
    * @param {any} h @param {boolean} [now]
    */
   _firmAsk(h, now = false) {
@@ -3151,7 +3156,7 @@ export class Character {
         const firm = firmOk(r.firm) ? r.firm : null;
         if (firm === (h.firm ?? null)) return;
         h.firm = firm;
-        this._paceAsk(h, now);
+        if (Date.now() - p.wanted < PACE_WANTED_MS) this._paceAsk(h, now);
       },
       () => null,
     );

@@ -838,7 +838,12 @@ thread holds the identity key, so it reads that one frame after the hello (`seat
 believes an order signed for the seat’s own account whose level rises, and hands the level to the seat’s thread
 (`seatWords.js` `renowned`). The seat stands at it, its record wears the new layer, its books are read again, and its
 count keeps health and magicka at their fraction of the new maximums. Every other frame goes to the seat’s thread
-unread. The sky’s stars and the level’s floor moving inside a room still wait for the next join.
+unread.
+
+**A star or a level inside a room.** The home asks a seat to read its record again when a level, a star or a respec
+moves it (`Server-Character.md`, A star inside a room). The new sheet, or the same one under another sky, wears its
+layer and moves the count as a Renown level does (`seatReread.js`, `vitalsCarry.js` `wearLayerAgain`). A new sheet
+wears the buffs the server holds before its maxima are read, so a running Fortify is not cut from the count.
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
@@ -3811,8 +3816,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under
   `enforce` a large one is cut.
-- **The Firmament.** The server reads the sky the seat's read carried. A star bought in the room counts on the
-  server only from the next read. The sky's magicka on a kill and its magicka regeneration are only counted.
+- **The Firmament.** A star taken or given back in a room counts on the server once the home has read the sky again,
+  up to about a minute later. A big boss's room keeps a record by its save's revision, so there it waits for the next
+  save. The sky's magicka on a kill and its magicka regeneration are only counted.
 - **A record that is not the live one.** The powers are read from the record's sheet. Gear swapped since the save, or
   a mentor's scale the record does not hold, can leave an honest claim past the record.
 - **Two clocks.** A cooldown or a window is held with `GUARD_CLOCK_SLACK_MS`. A client whose clock strays further

@@ -12,6 +12,11 @@ import { framesOf, GS_REC_PATH, GS_REC_MAX_BYTES, GS_REC_REV_RE, HOME_LAW_V } fr
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH } from '../../src/net/realm/vaultWire.js';
 import { GS_SEAT_PATH } from '../../server-account/src/gsSeat.js';
 import { createSeatSource } from '../../game-server/src/character.js';
+import { openSeatEvents } from '../../game-server/src/seatEvents.js';
+import { rereadSeat } from '../../game-server/src/seatReread.js';
+import { RoomVitals } from '../../game-server/src/seatVitals.js';
+import { standSheet } from '../../game-server/src/sheet.js';
+import { FIRM_RESPEC_GOLD } from '../../src/net/firmament/firmamentLaw.js';
 import { sealGsRec, GS_REC_SIG_HEADER, GS_REC_STALE_MS } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
@@ -118,9 +123,9 @@ async function stood() {
       },
     },
   };
-  /** A realm character whose record is `save`, and a fresh token of its player's each call. */
-  const player = async (handle, save) => {
-    const who = await S.seated(handle);
+  /** A realm character whose record is `save`, and a fresh token of its player's each call. `earned` as S.seated takes it. */
+  const player = async (handle, save, earned = {}) => {
+    const who = await S.seated(handle, earned);
     layRecord(S.env, who.character, save);
     const tok = async () => {
       skew += 1000;
@@ -400,4 +405,58 @@ test("seat record: the character's sky reaches the seat's record from its home a
   assert.deepEqual([fromHome.record.sheet.skyFirm, asked.service], [firm, 0], "the home's sky, with its save");
   const fromService = await seatOf(await b.gsTok(), b.character, null, SEAT, b.id);
   assert.deepEqual([fromService.record.sheet.skyFirm, asked.service], [firm, 1], "no home holds it: the service's sky");
+});
+
+/** Waits for `holds` to answer true, a second at most: the home reads its character's sky behind its answers. */
+async function settled(holds) {
+  for (let tries = 0; tries < 200 && !holds(); tries++) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.ok(holds(), 'what the home asked for came');
+}
+
+test("seat record: a star taken and a respec reach a seat already in its room, under the same save, with no room judging its steps", async () => {
+  const { S, player, seat: sit, source } = await stood();
+  S.env.FIRMAMENT_OPEN = 'on';
+  const renown = 9;
+  const a = await player('Aldric', { ...realSave(), goldPieces: FIRM_RESPEC_GOLD + 500 }, { renown });
+  const { home, ws } = await sit(a);
+  const { seatOf, asked } = source();
+  const room = { key: 'dungeon:t', nowMs: 0, foes: [], rest: new Map(), bodies: [], log() {} };
+  const vitals = new RoomVitals(room, { mode: 'enforce' });
+  const seat = { account: a.id, name: 'Aldric', roomKey: room.key, ci: a.character, nonce: SEAT, log() {}, send() {} };
+  const read = await seatOf(await a.gsTok(), a.character, null, SEAT, a.id);
+  standSheet(seat, { who: { s: a.id, n: 'Aldric', rc: 1, ci: a.character, lv: renown }, hello: {}, read, log() {} });
+  openSeatEvents(seat, () => {});
+  vitals.join(seat, { vt: true, signed: seat.sheet.level });
+  const events = async () => (await home._events('0011223344556677', [])).rr;
+  assert.equal(await events(), undefined, 'the seat stands on the record: no reread is asked');
+  const plain = { layer: seat.sheet.renownHp, max: seat.vitals.max };
+
+  const firm = skyWith([['hp', 1], ['blowTaken', -1]]);
+  const taken = await S.call('/v1/firmament/set', { character: a.character, tree: firm, rid: 'firm-000001' }, a.secret);
+  assert.equal(taken.status, 200, JSON.stringify(taken.body));
+  skew += 61_000;
+  await events();
+  await settled(() => home.held.firm === firm);
+  assert.equal(home.pace.at, -Infinity, 'no room asks the pace, so no judge is asked for it');
+  const saves = asked.saves;
+  assert.equal(await events(), SEAT, 'the star moved the sky alone, and its seat is asked to read again');
+  assert.equal(await rereadSeat(seat, SEAT, { seatOf }), true);
+  assert.equal(asked.saves, saves, 'the same save: none is sent again');
+  assert.equal(seat.sheet.skyFirm, firm);
+  assert.ok(seat.sheet.renownHp > plain.layer && seat.vitals.max > plain.max, 'the star counts in the health of the room');
+  assert.equal(vitals._book(seat.vitals, seat).sky.blow, 1, 'and in what the guard keeps off a blow');
+  assert.equal(await events(), undefined, 'read: none is asked');
+
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 1 }));
+  const lent = ws.frames.findLast((frame) => frame.t === 'lent');
+  const realm = { id: a.character, lease: lent.lease, seq: lent.seq };
+  const respec = await S.call('/v1/firmament/respec', { character: a.character, rid: 'firm-000002', realm }, a.secret);
+  assert.equal(respec.status, 200, JSON.stringify(respec.body));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 1, seq: respec.body.realm.seq }));
+  await settled(() => home.held.lent === null);
+  assert.equal(home.held.firm, null, 'the lease taken back brings the sky of the respec');
+  assert.equal(await events(), SEAT, 'and its seat is asked to read again');
+  assert.equal(await rereadSeat(seat, SEAT, { seatOf }), true);
+  assert.equal(seat.sheet.skyFirm ?? null, null);
+  assert.deepEqual({ layer: seat.sheet.renownHp, max: seat.vitals.max }, plain, 'the stars given back count no more');
 });
