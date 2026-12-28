@@ -1,11 +1,12 @@
 // @ts-check
 // What each setting on the staff page's Settings tab does, in the words the page shows under it: what it controls,
 // what each of its values does, and what it does while unset. The relay's own law (server/src/relaySettings.js) and
-// the realm's (budget.js, progress.js) still decide which values stand; these words only explain them.
+// the realm's (budget.js, progress.js, src/net/jewelParts.js) still decide which values stand; these words only explain them.
 import { GRANT_MODES } from '../../src/net/grantLaw.js';
 import { EVENT_KILL_MODES } from '../../src/net/eventKillLaw.js';
 import { BOSS_BLOWS_MODES } from '../../src/net/bossBlowLaw.js';
 import { STOCK_LAW_WORDS } from '../../src/net/realm/stockBook.js';
+import { ENEMY_GEM_SHARE_MAX, JEWEL_PARTS } from '../../src/net/jewelParts.js';
 import { BODY_LINE_MAX } from '../../src/net/bossBody.js';
 
 /**
@@ -222,6 +223,42 @@ export const REALM_SETTING_DOCS = Object.freeze({
     ]),
     unset: "The Bay's own mix of dungeons, the online sizes with one dungeon in 25 huge, as many poor as rich, and one Elite spawn in four.",
   },
+});
+
+/**
+ * A Jewelcrafting part's switch. @param {string} words what the part is @param {string} on what on does
+ * @param {string} off what off does
+ */
+const partDoc = (words, on, off) =>
+  choiceDoc(
+    words,
+    [
+      ['on', on],
+      ['dev', 'Only developers and Admins have it.'],
+      ['off', off],
+    ],
+    'The same as on.',
+  );
+
+/** The switches of the Jewelcrafting release, by part (src/net/jewelParts.js). @type {Readonly<Record<string, any>>} */
+export const JEWEL_PART_DOCS = Object.freeze({
+  gemCrafting: partDoc('Gems in crafting, and the combining of gems.', 'Gear takes gems as it is made, and gems combine.', 'Gear can still be made but takes no gems, and gems do not combine.'),
+  gemVeins: partDoc('Gem veins and Amber Trees.', 'They stand in the world, and ore veins give no gems.', 'No new ones appear, and ore veins give gems again.'),
+  enemyGems: {
+    kind: 'text',
+    words: 'The gems enemies drop, as a share of the odds before the release.',
+    values: `A whole number from 0 to ${ENEMY_GEM_SHARE_MAX}, in per cent.`,
+    options: optionsOf([['0', 'Enemies drop no gems.'], ['33', 'Enemies drop a third as many.'], ['100', 'Enemies drop as many as before the release.']]),
+    unset: `The same as ${JEWEL_PARTS.enemyGems}.`,
+  },
+  sockets: partDoc('Sockets and Socket Kits.', 'Gear can gain sockets, and kits can be made and used.', 'Nobody can try for a socket, or make or use a kit.'),
+  unknownGems: partDoc('Unknown Gems and the refining of them.', 'They are found, and refined at the bench.', 'None are found, and none can be refined.'),
+  imprintGems: partDoc('Imprint gems.', 'They can be made and set.', 'None can be made or set.'),
+  chainArmour: partDoc('Chain and brigandine armour of every metal.', 'The new recipes are open.', 'The new recipes close.'),
+  spellCost: partDoc('The spell cost that worn armour adds.', 'Heavier armour makes spells cost more.', 'Armour adds no spell cost.'),
+  newAffixes: partDoc('The new affixes on gear.', 'New gear can roll them.', 'New gear stops rolling them.'),
+  harderEnemies: partDoc('Bigger enemy packs with more health.', 'New packs are bigger, with more health.', 'New packs have the size and health of before the release.'),
+  toolAffixes: partDoc('Affixes on gathering tools.', 'New tools can roll them.', 'New tools roll none.'),
 });
 
 /** A status limit's two numbers, the same for every metric. */

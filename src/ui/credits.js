@@ -175,6 +175,19 @@ export const CREDITS = Object.freeze({
       link: 'https://opengameart.org/content/skull-game-icons',
     }),
     Object.freeze({
+      // the title is the set's own name, so it is never translated
+      title: 'Memory Icons',
+      author: 'Pictogrammers (Austin Andrews)',
+      get what() {
+        return t('credits.memoryIcons.what', 'The ring beside Jewelcrafting and on the jeweler’s bench.');
+      },
+      get terms() {
+        return t('credits.memoryIcons.terms', 'Apache License 2.0, included with the file. The picture is unchanged.');
+      },
+      vendor: Object.freeze(['memory-icons']),
+      link: 'https://github.com/Pictogrammers/Memory',
+    }),
+    Object.freeze({
       get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },

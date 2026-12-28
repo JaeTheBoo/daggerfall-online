@@ -99,7 +99,7 @@ async function stand() {
 test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put in from the pack is walled to gold for the market (never Drakes) and says its goods walled it; taken apart, its 21 Arcane Essence go into the Stores LOOSE - never "bought with gold" - and the answer says so (mutants: the disenchant reads bought_with alone; the craft never marks the wall its goods\')', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   const ring = await s.craft(mac, RING, { 'metal:gold': 1 });
   const d = await s.disenchant(mac, ring);
   assert.equal(d.status, 200, JSON.stringify(d.body));
@@ -124,7 +124,7 @@ test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put 
 test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then gold\'s, then bought, then own; short of them all it says so; a disenchant past the room the loose Essence fills keeps only what fits (mutants: the decision reads own and bought alone; the spend takes nothing; the room counts no loose)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   s.rank(mac, 'enchanting', 50);
   await s.disenchant(mac, await s.craft(mac, RING, { 'gem:ruby': 1 }));
   assert.deepEqual(s.stores(mac), [['loose', 21]]);
@@ -153,7 +153,7 @@ test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence
   const s = await stand();
   const ann = await s.seated('Ann');
   const tom = await s.seated('Tom', 100_000);
-  s.rank(ann, 'smithing', 25);
+  s.rank(ann, 'jewelcrafting', 25);
   s.rank(tom, 'enchanting', 50);
   const walled = await s.craft(ann, RING, { 'metal:gold': 1 });
   const plain = await s.craft(ann, RING);
@@ -172,7 +172,7 @@ test('FB1020h ESSENCE-LOOSE a temper with a loose ingot walls a made piece by it
   const s = await stand();
   const ann = await s.seated('Ann');
   const mac = await s.seated('Mac', 100_000);
-  for (const who of [ann, mac]) s.rank(who, 'smithing', 0);
+  for (const who of [ann, mac]) s.rank(who, 'jewelcrafting', 0);
   const temper = async (who, pv) => {
     await s.loose(who, 'ingot:iron', 2);
     const q = Number(s.raw.prepare('SELECT quality FROM products WHERE provenance = ?').get(pv).quality);
@@ -196,7 +196,7 @@ test('FB1020h ESSENCE-LOOSE a temper with a loose ingot walls a made piece by it
 test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the Stores page says it - "21 made from pack goods", the stations\' wall under it, never "bought with gold" nor "it can go to your pack"; the enchanting station\'s Reforge counts it and is pressed, the book\'s Stores moving with the answer; gold\'s Essence says it cannot go to the pack (mutants: the split says "from your pack"; the line says the pack; the Reforge counts no loose; the gold line says the pack)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.rank(mac, 'smithing', 25);
+  s.rank(mac, 'jewelcrafting', 25);
   s.rank(mac, 'enchanting', 50);
   const e = { stats: { strength: 50 }, items: [setItemFields({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE })], bagItems: [], goldPieces: 0 };
   const hands = {
@@ -279,7 +279,7 @@ test('FB1020h ESSENCE-LOOSE migration 0142 over the rows the old service wrote: 
   const ann = await s.seated('Ann');
   const mac = await s.seated('Mac', 100_000);
   const eve = await s.seated('Eve');
-  for (const who of [ann, mac, eve]) s.rank(who, 'smithing', 25);
+  for (const who of [ann, mac, eve]) s.rank(who, 'jewelcrafting', 25);
   // the live database's rows, minted by the real routes: Mac's ring of a loose Gold Bar (taken apart, and one standing),
   // a ring Mac bought with gold (taken apart), and Eve's ring of a loose Gold Bar taken apart, 15 of its Essence since
   // sold for gold (gold's Essence leaves the Stores by a gold listing alone)

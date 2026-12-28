@@ -133,7 +133,7 @@ test('PROF12 service: the Apothecaries\' counter sells its sixteen into the Stor
 test('PROF12 service: a Gold Ruby Ring disenchanted - its record\'s 2,160 points 21 Arcane Essence, own (its maker\'s, never sold), Enchanting XP 5 x 3 x 21 (the ring\'s tier - AUDIT PROF12 E2); the piece\'s row gone; asked twice one; asked again under a new id, no piece; a Disenchanter\'s twice and the same 5 x 3 x 21 at 50', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, 'smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
+  s.setXp(mac, 'jewelcrafting', xpForRank(25));
   const pv = await s.craft(mac, 'ring:gold:ruby');
   const id = rid();
   const r = await s.disenchant(mac, pv, id);
@@ -152,7 +152,7 @@ test('PROF12 service: a Gold Ruby Ring disenchanted - its record\'s 2,160 points
   const d = await s.disenchant(mac, pv2);
   assert.deepEqual([d.body.essence, d.body.xp, s.stores(mac, 'essence:arcane')], [42, 315, [['own', 63]]], 'a Disenchanter\'s two an Essence; XP on the one, the piece\'s tier');
   // a Gemcutter's gemmed ring carries its hand's points (+30%: 2,340) into the disenchant, from the service's own row
-  s.setXp(mac, 'smithing', xpForRank(50), { spec50: 'gemcutter' });   // PIN MOVED (CRAFT3): the Gemcutter (Jewelcrafting's choice) stands under Smithing, its craft's track
+  s.setXp(mac, 'jewelcrafting', xpForRank(50), { spec50: 'gemcutter' });
   const cut = await s.craft(mac, 'ring:gold:ruby');
   s.setXp(mac, 'enchanting', 0);
   const g = await s.disenchant(mac, cut);
@@ -165,7 +165,7 @@ test('PROF12 service: a Gold Ruby Ring disenchanted - its record\'s 2,160 points
 test('a disenchant with too little room in the Stores goes ahead: they keep what fits, the rest is lost and the XP comes whole; a full Stores keeps none; asked again it answers the same (mutants: refused when full; all of it stored)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, 'smithing', xpForRank(25));
+  s.setXp(mac, 'jewelcrafting', xpForRank(25));
   s.give(mac, 'essence:arcane', 'loose', 4_990);
   const ring = await s.craft(mac, 'ring:gold:ruby');
   const id = rid();
@@ -186,7 +186,7 @@ test('PROF12 service: what may not be disenchanted - another\'s piece (403), a l
   const s = await stand();
   const mac = await s.seated('Mac');
   const ann = await s.seated('Ann');
-  s.setXp(mac, 'smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
+  s.setXp(mac, 'jewelcrafting', xpForRank(25));
   const mine = await s.craft(mac, 'ring:gold:ruby');
   const hers = await s.disenchant(ann, mine);
   assert.deepEqual([hers.status, hers.body], [403, { error: 'prof-not-yours' }]);
@@ -290,7 +290,7 @@ test('AUDIT PROF12 A1 service: the unbruised count never outlives its herbs - a 
 test('AUDIT PROF-541 B2 service: a realm character\'s piece leaves its RECORD with the disenchant - `realm` asked first (realm-needed without it), refused where the record does not hold it loose (traded away, worn: prof-piece-gone, nothing moved), taken out of the record at the next sequence in the disenchant\'s own batch; a stale record refused `seq` with the service\'s own; and a deleted realm character\'s unbruised count goes with it (B5)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, 'smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
+  s.setXp(mac, 'jewelcrafting', xpForRank(25));
   const pv = await s.craft(mac, 'ring:gold:ruby');
   const worn = await s.craft(mac, 'ring:gold:ruby');
   const away = await s.craft(mac, 'ring:gold:ruby');
@@ -335,7 +335,7 @@ test('AUDIT PROF-541 B2 service: a crafted piece set down in a home stands with 
   // INT16 (Integrity-Arc section 7): a craft is a progression claim, asked of the SEATED realm character - the one the home
   // was claimed by; a crafted piece is the account's (products.owner), so it is set down in that character's home as before
   mac.character = house.character;
-  s.setXp(mac, 'smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
+  s.setXp(mac, 'jewelcrafting', xpForRank(25));
   const pv = await s.craft(mac, 'ring:gold:ruby');
   const piece = (id, p) => ({ id, model: null, flat: [254, 1], pos: [1, 0, 1], rot: [0, 0, 0], scale: 1, light: null, storage: false, paid: 0, item: { t: 135, g: 4, pv: p } });
   const pv2 = await s.craft(mac, 'ring:gold:ruby');

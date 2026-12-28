@@ -34,11 +34,11 @@ test('prof specialize service: a craft at rank 50 is specialized in, its track a
 });
 
 test('prof specialize service: a discipline named is its craft; a craft already past 50 holds its place by its XP and writes none', async () => {
-  const t = await stood({ ranks: { smithing: 50, building: 70 } });
-  assert.equal((await t.specialize('jewelcrafting')).body.track.profession, 'smithing');
-  const past = await t.specialize('building');
+  const t = await stood({ ranks: { building: 50, smithing: 70 } });
+  assert.equal((await t.specialize('masonry')).body.track.profession, 'building');
+  const past = await t.specialize('smithing');
   assert.equal(past.body.ok, true, JSON.stringify(past.body));
-  assert.deepEqual(t.placesNow(), ['smithing']);
+  assert.deepEqual(t.placesNow(), ['building']);
 });
 
 test('prof specialize service: below rank 50, a gathering track, a track never raised, or with every place taken it is refused and writes nothing (mutants: the rank unchecked; the count unread; a gathering track taken)', async () => {

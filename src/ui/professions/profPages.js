@@ -60,7 +60,7 @@ import {
   ALCHEMY_FEE, ENCHANT_FEE, TRANSMUTE_RECIPES, TRANSMUTER, APOTHECARY_STOCK,   // PROF12: the alchemy and enchanting stations
   STORES_MAX, ARCANE_ESSENCE,   // AUDIT PROF-541 B8: a disenchant's room in the Stores
   smeltRecipe,   // CRAFT1: a chain's works said
-  trackOf, disciplinesOf, disciplineName, specDiscipline,   // CRAFT3: five crafts of eight disciplines
+  trackOf, disciplinesOf, disciplineName, specDiscipline,
   SURVEYOR, specOf,   // MINE-PERKS: Mining 100's Surveyor, whose own word witnesses the ground; its name, the card's
   craftLimitOf,   // CRAFT-LIMIT-SAID: the crafter's limit over a track, as the service's decisions bind it
   craftPlaceHoldersOf,
@@ -590,9 +590,8 @@ export function unlocksOf(track) {
   return of.flatMap((d, i) => (UNLOCKS[d]?.() ?? []).map(([what, tier]) => ({ what: `${disciplineName(d)}: ${what}`, tier, i })))
     .sort((a, b) => a.tier - b.tier || a.i - b.i).map((u) => Object.freeze([u.what, u.tier]));
 }
-/** PROF4 (FOUND): Smithing was practised from PROF3 and the page never said so - its cards stood locked. PROF7: Hunting
- *  and Outfitting. CRAFT3: the five crafts. */
-const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);   // PROF8: Fishing; PROF11: Masonry; PROF9: Cooking; PROF10: Jewelcrafting; PROF12: Alchemy and Enchanting - CRAFT3: Building and Provisioning theirs
+/** The tracks a player can raise today. The page draws any other as locked. */
+const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);   // PROF8: Fishing; PROF11: Masonry; PROF9: Cooking; PROF12: Enchanting - CRAFT3: Building and Provisioning theirs
 /** PROF8: how a haul is made, as the page says it. */
 export const FISHING_HOW = 'With a Fishing-Net in your pack, fish while standing or swimming in water, or aboard a ship, at any hour. Hold the use key to draw back and release to cast. When the floats dip, press it again. Then hold to raise the band and release to lower it, keeping the net\'s weight inside the band to fill the net. Cast at a rising school for an extra fish.';
 /** FIELD BUGS 2026-09-30b (TOOL-SAID): how the other three gathering professions gather, as the page says it - the page
@@ -651,7 +650,8 @@ const alchemyHow = () => t('prof.page.how.alchemy', ALCHEMY_HOW);
  *   its craft's track (trackOf); a saw and a cure none (`xp: null`).
  */
 export const CRAFT_HOW = Object.freeze({
-  smithing: () => t('prof.page.how.smithing', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler\'s bench, in Pawn Shops, Gem Stores and your home.'),
+  smithing: () => t('prof.page.how.smith', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots. Its anvil makes weapons, armor and tools, even from raw ore.'),
+  jewelcrafting: () => t('prof.page.how.jewelcrafting', 'Jewelcrafting needs a jeweler\'s bench: Pawn Shops, Gem Stores and your home have one. It makes rings, amulets and other jewelry of Silver, Gold and Platinum. Many of the pieces take a gem.'),
   building: () => t('prof.page.how.building', 'Carpentry needs a workbench: Furniture Stores, joineries and your home have one. It saws logs into planks and makes staves, bows, arrows and furniture. A mason\'s bench, in General Stores and your home, cuts stone and mixes Mortar.'),
   outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),
   provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),
@@ -698,7 +698,7 @@ export function trackHeader(kit, book, track, { onOpen = null } = {}) {
   const head = el(onOpen ? 'button' : 'div', 'prof-track');
   if (onOpen) { head.type = 'button'; head.onclick = onOpen; }
   const top = el('div', 'prof-track-top');
-  top.append(el('b', null, professionName(track)), el('span', 'prof-rank', tr.rank >= PROF_RANK_MAX ? t('prof.page.master', 'Master 100') : t('prof.page.rankOf', '{rankName} {rank}', { rankName: rankName(tr.rank), rank: tr.rank })));
+  top.append(professionNameNode(el, 'b', null, track, professionName(track)), el('span', 'prof-rank', tr.rank >= PROF_RANK_MAX ? t('prof.page.master', 'Master 100') : t('prof.page.rankOf', '{rankName} {rank}', { rankName: rankName(tr.rank), rank: tr.rank })));
   head.append(top);
   const bar = trackBar(tr, limit);
   if (meter) head.append(meter(bar.now, bar.max, ''));
@@ -816,7 +816,7 @@ export function drawProfessionsPage(detail, rerender, kit) {
       const tr = book.track(prof.id);
       const row = el('button', `prof-row${prof.id === _sel ? ' on' : ''}`);
       row.type = 'button';
-      row.append(el('span', 'prof-name', prof.name), el('span', 'prof-rank', t('prof.page.rankOf', '{rankName} {rank}', { rankName: rankName(tr.rank), rank: tr.rank })));
+      row.append(professionNameNode(el, 'span', 'prof-name', prof.id, prof.name), el('span', 'prof-rank', t('prof.page.rankOf', '{rankName} {rank}', { rankName: rankName(tr.rank), rank: tr.rank })));
       const bar = trackBar(tr, craftLimitOf(book.state?.tracks?.values?.() ?? [], prof.id));   // AUDIT HORIZONTAL A2: full where the limit holds it, as its header's
       row.append(meter(bar.now, bar.max, ''));
       row.onclick = () => { _sel = prof.id; _armed = null; rerender(); };
@@ -867,7 +867,7 @@ export function drawProfessionsPage(detail, rerender, kit) {
   }
   drawRaises(pane, kit, book, _sel, tr);   // CRAFT-HALL
   // THE SPECIALISATIONS: two cards a rank (CRAFT3: a merged craft's four, each its discipline's), the chosen one lit; a
-  // change of mind pressed twice - free once where the five crafts' merge lost a choice (`free`); PERK-TRIAL: free and at
+  // change of mind pressed twice - free once where a craft's move lost a choice (`free`); PERK-TRIAL: free and at
   // once on the choice's day of trial (`trial`), else 1,000 silver and at once, and the week after a paid change locked
   const two = disciplinesOf(_sel).length > 1;
   const nowS = Date.now() / 1000;
@@ -992,7 +992,7 @@ function drawRaises(pane, kit, book, id, tr) {
 
 /**
  * CRAFT-HALL: the Crafting page, beside Professions on the Stats rail (a player found crafting "hidden behind 2 tabs").
- * The five crafts' headers, then the stations. The Stores page still shows the stations under its goods.
+ * The seven crafts' headers, then the stations. The Stores page still shows the stations under its goods.
  * @param {HTMLElement} detail @param {() => void} rerender
  * @param {{ el: Function, divider: (w: string) => HTMLElement, meter?: (now: number, max: number, tone: string) => HTMLElement, go?: (page: string) => void, keyName?: (action: string) => string|null }} kit
  */
@@ -1181,8 +1181,23 @@ function matName(el, r, rerender) {
 export const STATION_TILES = Object.freeze({
   forge: ['Forge', 'forge'], anvil: ['Anvil', 'anvil'], 'temper-anvil': ['Temper (anvil)', 'temper'], workbench: ['Workbench', 'saw'],
   loom: ['Loom', 'spool'], 'temper-loom': ['Temper (loom)', 'temper'], mason: ['Mason\'s bench', 'chisel'], fire: ['Fire', 'fire'],
-  jeweller: ['Jeweler\'s bench', 'gem'], alchemy: ['Alchemy', 'flask'], enchant: ['Enchanting', 'rune'],
+  jeweller: ['Jeweler\'s bench', 'ring'], alchemy: ['Alchemy', 'flask'], enchant: ['Enchanting', 'rune'],
 });
+/** The station whose picture stands for each craft, a key of STATION_TILES. */
+const CRAFT_STATIONS = Object.freeze({
+  smithing: 'anvil', jewelcrafting: 'jeweller', building: 'workbench', outfitting: 'loom', provisioning: 'fire', alchemy: 'alchemy', enchanting: 'enchant',
+});
+/** A craft's picture, its own station's (ui/menu/menuGlyphs.js) - null for a gathering profession, which has none.
+ *  @param {string} profession @returns {string|null} */
+export const craftIcon = (profession) => STATION_TILES[CRAFT_STATIONS[trackOf(profession)]]?.[1] ?? null;
+/** A profession's name as a node, its craft's picture before it. @param {Function} el @param {string} tag
+ *  @param {string|null} cls @param {string} profession @param {string} name */
+function professionNameNode(el, tag, cls, profession, name) {
+  const node = el(tag, cls, name);
+  const icon = craftIcon(profession);
+  if (icon) node.setAttribute('data-dficon', icon);   // a fake document's node has no dataset
+  return node;
+}
 /** AUDIT MENU-ORDER C2: WHERE A STATION IS WORKED, by the provider's own word - its station here, or none. A section read
  *  for a press said "Away" at a forge with nothing to temper (its words alone: none to temper), and hid the word a last
  *  piece tempered or disenchanted left there. */

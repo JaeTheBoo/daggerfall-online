@@ -1256,10 +1256,8 @@ export const jewelPoints = (r, templatePoints, hand = null) =>
  *  a PLAIN gem's - 3.3's "any gem" is DFU's eight and the Black Pearl, and a cracked stone set as a Perfect one
  *  would be worth a Perfect's points (gemPointsPct); a graded recipe asks its own grade. */
 export const takesCracked = (r) => !!r && r.kind === 'jewel' && !!r.gem && gemGradeOfKey(r.gem) === 'plain';
-/** The specialisations at 100 that add Masterwork points (MASTERWRIGHT_POINTS): Smithing's Masterwright (3.3) and - PROF10
- *  - Jewelcrafting's Master Jeweller ("jewellery Masterwork chance +5%"). CRAFT3: both are the Smithing track's to
- *  choose now (one at 100), so each acts on its own discipline's work as it did - the Masterwright's on the smith's, the
- *  Master Jeweller's on the jeweller's (`r` the recipe; none asked, the smith's). */
+/** The specialisations at 100 that add Masterwork points (MASTERWRIGHT_POINTS): Smithing's Masterwright on the smith's
+ *  work, and Jewelcrafting's Master Jeweler on the jeweler's (`r` the recipe; none asked, the smith's). */
 export const masterworkSpec = (spec100, r = null) =>
   r?.profession === 'jewelcrafting' ? spec100 === MASTER_JEWELLER : spec100 === 'masterwright';
 
@@ -1540,17 +1538,24 @@ export const firstCraftKin = (r) => (!r ? [] : Object.freeze([...(KIN.get(firstC
 export const brewFirstPays = (potion) =>
   !!potion && !potion.ingredients.every((t) => ingredientKeys(t).every((k) => COUNTER_ONLY.includes(k)));
 /**
- * A first-make pays its track's share, set so each crafting track reaches Master in the crafts Smithing takes
- * (tools/craftPace.mjs firstShares derives them; never under FIRST_MAKE_FLOOR). Alchemy has no share: its first of each
+ * A first-make pays its track's share, set so a track reaches Master in 170 crafts (tools/craftPace.mjs firstShares
+ * derives them; never under FIRST_MAKE_FLOOR). Alchemy has no share: its first of each
  * effect is a discovery on its own curve (firstPayOf). The service keys a first by a recipe's pattern at its tier
  * (firstCraftKey), a mason's work by its id and an effect by its id, each where its first can pay (firstCraftPays).
  * A first a craft judges by its units pays only where they are own. Enchanting has no first-make.
  */
 /** The least a first-make pays: the flat first every track paid before the shares, so no track pays less. */
 export const FIRST_MAKE_FLOOR = 500;
-/** What one first-make pays on each crafting track. Smithing's is the floor; Outfitting's and Building's are derived.
- *  Provisioning's is held: its four dishes alone would derive 16,735, Journeyman in two dishes. */
-export const FIRST_MAKE_SHARE = Object.freeze({ smithing: 500, outfitting: 518, building: 1832, provisioning: 3171 });
+/** What one first-make pays on each crafting track. Smithing's, Outfitting's and Building's are derived. Two are held:
+ *  Provisioning's four dishes would derive 16,735 and reach Journeyman in two dishes, and Jewelcrafting's few pieces
+ *  4,043 and reach it in seven, so each keeps a share that still leaves most of the way to the bench. */
+export const FIRST_MAKE_SHARE = Object.freeze({
+  smithing: 503,
+  jewelcrafting: 2000,
+  outfitting: 518,
+  building: 1832,
+  provisioning: 3171,
+});
 /** Each track's first-makes, in the tables' order: RECIPES, then the mason's works, then the effects a mix makes. */
 const FIRST_MAKES = new Map();
 const firstMake = (/** @type {string} */ track, /** @type {string} */ key) => {

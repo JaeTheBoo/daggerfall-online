@@ -85,6 +85,7 @@ test('PROF12 APOTHECARY: a holder\'s member cutting a piece of jewellery in its 
   const stranger = await s.svc.seated('Stranger');
   assert.equal(stationSteps('jewelcrafting', { apothecary: 2, forge: 2 }), 2, 'the Apothecary\'s two, never the Forge\'s');
   assert.equal((await s.craft(jew, 'ring:silver', null)).quality, 0, 'margin 0, the roll\'s bottom: Crude');
+  s.setXp(jew, 'jewelcrafting', 0);   // the first make lifts the rank: back to a Novice, so every roll below is at margin 0
   assert.equal((await s.craft(jew, 'ring:silver', ANTICLERE.key)).quality, 2, 'the Apothecary at tier 2: Fine');
   assert.equal((await s.craft(stranger, 'ring:silver', ANTICLERE.key)).quality, 0, 'not the holder\'s');
   assert.equal((await s.craft(jew, 'ring:silver', ASHFIELD.key)).quality, 0, 'a town the guild does not hold');

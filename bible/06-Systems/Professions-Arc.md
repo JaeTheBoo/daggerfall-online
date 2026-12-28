@@ -1,8 +1,8 @@
 # Professions
 
-Online play has eleven life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and six that craft
-(Smithing, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the world with Foraging's
-tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
+Online play has twelve life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and seven that craft
+(Smithing, Jewelcrafting, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the
+world with Foraging's tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
 Marks, the server's own currency (shown to the player as silver). Offline play has none of it.
 
 ## How it works
@@ -19,11 +19,16 @@ rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first ma
 track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
 each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
 
-**Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
-masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character
-starts Alchemy at 0: no Provisioning XP counts toward it.
+**Disciplines.** The seven crafts hold eight disciplines: Smithing, Jewelcrafting, Building (carpentry, masonry),
+Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character starts
+Alchemy and Jewelcrafting at 0: no Provisioning XP counts toward Alchemy, and the XP that Smithing earned at the
+jeweller's bench stays in Smithing.
 
-**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four, and
+**First makes across the split.** Jewelry made while the bench raised Smithing pays its first make again, on the
+Jewelcrafting track. The service marks those rows of `prof_crafts` as `old_track`, and reads past them when it asks
+whether a pattern is a first (`server-account/src/professions.js`).
+
+**Specialisations.** At rank 50 and rank 100 a track takes one choice (Building offers its two disciplines' four, and
 Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
 once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
@@ -268,6 +273,12 @@ Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two m
 the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`). The service
 witnesses a province's hub only from a page on today's land (`src/net/landWitnessLaw.js`).
 
+**The Market's filters.** Every view of pieces takes a family, and the service puts each filter in its query, so a page
+holds only matches. The Jewellery family adds two in Crafted and Auctions: the accessory, and its metal. Loose graded
+gems in Goods take a kind and a grade, and the Stores' plain gems in Materials take a kind, both beside the gem icon
+(`src/net/marketJewelLaw.js`). A read carries the pick itself, not the recipes it stands for, since a list of every
+ring would pass the service's 4 KiB body.
+
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
 boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree",
@@ -345,6 +356,8 @@ This is a departure.
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
+- `src/net/marketJewelLaw.js`, `test/net/market_jewel.test.js`, `test/ui/market_jewel_filters.test.js` - the Market's
+  jewellery and gem filters
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
 - `src/net/motherlodeLaw.js`, `src/net/trophyLaw.js`, `src/net/bagLaw.js` - Motherlodes, trophies, carried counts
 - `src/net/realm/landLaw.js`, `game-server/src/landJudge.js`, `server-account/src/judgedLand.js` - the land the judge
@@ -377,6 +390,9 @@ This is a departure.
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
 - `test/net/alchemy_split.test.js`, `test/net/alchemy_ranks.test.js` - Alchemy as its own craft, its curve, the
   migrations that split it from Provisioning
+- `test/net/jewelcrafting_split.test.js` - Jewelcrafting as its own craft, and the migration that split it from Smithing
+- `src/net/jewelParts.js`, `server-account/src/jewelParts.js` - the Jewelcrafting release's switches
+  (`11-Multiplayer/Staff-Page.md`)
 - `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, the crafts, temper,
   consumables
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,

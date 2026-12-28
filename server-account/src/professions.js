@@ -144,7 +144,7 @@ export const shut = (player, env) => (profOpenFor(player, env) ? null : { error:
 // ─── WHAT A CHARACTER HAS ────────────────────────────────────────────
 
 /** A track as the tabs read it: its XP and rank, the specialisations it stands under now, a change on its way. CRAFT3: a
- *  discipline's is its craft's track (`profession` the craft's - 'jewelcrafting' answers 'smithing'), and `free` the
+ *  discipline's is its craft's track (`profession` the craft's - 'cooking' answers 'provisioning'), and `free` the
  *  ranks a change is free at, once - the merge's (0088's `free_respec`: 1 the choice at 50, 2 at 100), said only where
  *  there is one. PERK-TRIAL: `trial` each rank whose choice is still on trial and until when (`{ 50: at }`), and `lock`
  *  the second the track's next paid change opens - each said only where there is one. `respec`, a change on its way, is
@@ -320,9 +320,12 @@ const FIRST_WORKS_SQL = WORK_RECIPES.filter((w) => workFirstXp(w) > 0).map((w) =
 // WOVEN-PAYS: a judged pattern (counterMade) is made only by the craft that laid its first on - a row from before
 // `first_paid` where it was the first and its XP holds the share. craftAtAnvil's `patternMade` and the state's `made` read it
 const PAID_FIRST_SQL = `(first_paid = 1 OR (first_paid IS NULL AND first = 1 AND xp >= ${FIRST_MAKE_FLOOR}))`;
+// A piece made before its craft had this track gave its experience to another (migration 0252's `old_track`): its pattern's
+// first is still to come, so neither reader counts it as made
+const ON_TRACK_SQL = 'old_track = 0';
 const JUDGED_SQL = RECIPES.filter(counterMade).map((r) => `'${r.id}'`).join(', ') || "''";
 const madeStatement = (db, player, character) => db.prepare(`SELECT 'craft' AS kind, recipe AS key FROM prof_crafts WHERE player = ?1 AND char_id = ?2
-    AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe
+    AND ${ON_TRACK_SQL} AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe
   UNION ALL SELECT 'work', recipe FROM prof_smelts WHERE player = ?1 AND char_id = ?2 AND recipe IN (${FIRST_WORKS_SQL}) GROUP BY recipe
   UNION ALL SELECT 'brew', potion FROM prof_brews WHERE player = ?1 AND char_id = ?2 GROUP BY potion
   UNION ALL SELECT 'effect', effect FROM prof_mix_found WHERE player = ?1 AND char_id = ?2`).bind(player, character);
@@ -879,7 +882,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
  */
 export async function chooseSpec(ctx, player, env, { character, profession: asked, rank, spec, from = null, rid, trial: askedTrial = false } = {}) {
   const { db, nowS, rand } = ctx;
-  const profession = trackOf(asked);   // CRAFT3: a discipline named is its craft's track (an older client's 'jewelcrafting')
+  const profession = trackOf(asked);   // CRAFT3: a discipline named is its craft's track ('cooking' Provisioning's)
   const refused = asks(player, { character, rid });
   if (refused) return refused;
   const answer = async (extra = {}, prof = profession, char = character) => ({ ok: true, ...extra, track: trackView(await trackRow(db, player.id, char, prof), prof, nowS) });
@@ -1469,7 +1472,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
   const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   const prof = r.profession;   // the discipline - a hall's steps are its (seatStepsFor)
-  const craft = trackOf(prof);   // CRAFT3: the track it is read and raised on - a Ring's Smithing
+  const craft = trackOf(prof);   // CRAFT3: the track it is read and raised on - a Ring's Jewelcrafting
   const rank = ranks[craft] ?? 0;
   const specs = specsAt(tracks.find((t) => t.profession === craft), nowS);
   if (r.spec && specs[100] !== r.spec) return { error: 'prof-sculptor' };   // PROF11: the stone decor is a Sculptor's (3.3)
@@ -1521,7 +1524,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   // CLOTH-GEMS: the kin ONE bind, a JSON list json_each reads (craftWrits.js's way) - a jewel's pattern at its tier holds
   // every grade of every gem now (a Wand's at tier 6: two woods, 41 gems - 82), past D1's hundred binds one a recipe
   const kin = firstCraftKin(r);
-  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1}))`;
+  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1})) AND ${ON_TRACK_SQL}`;
   binds.push(JSON.stringify(kin));
   // WOVEN-PAYS (FIELD BUGS 2026-10-26b): A PATTERN S1 JUDGES IS MADE BY THE CRAFT THAT LAID ITS FIRST ON (`first_paid`,
   // migration 0177) - a craft of silver-bought cloth before it lays none on and takes nothing, so the first is still owed

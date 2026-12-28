@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct301'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy it with the relay, and the site after both: an older page is told to reload, and keeps its goods.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy it with the relay, and the site after both: an older page is told to reload, and keeps its goods.",
+    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js). Deploy it after the relay and before the site.",
+    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js). Deploy it after the relay and before the site.",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct301\"\n",
+    "old": "ACCOUNT_VERSION = \"acct303\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",

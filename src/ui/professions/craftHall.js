@@ -54,7 +54,7 @@ export const STATION_TRACKS = Object.freeze({
   alchemy: trackOf('alchemy'),
   enchant: trackOf('enchanting'),
 });
-/** The six crafts, in the Professions page's order. */
+/** The seven crafts, in the Professions page's order. */
 export const CRAFT_TRACKS = Object.freeze(PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id));
 
 const tableTop = (/** @type {string[]} */ keys) => Math.max(0, ...keys.map((k) => material(k)?.tier ?? 0));
@@ -227,10 +227,7 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
       rows.push([t('prof.hall.src.haul', 'Hauling a net'), harvest(haulTier(rank))]);
       break;
     case 'smithing':
-      rows.push([
-        t('prof.hall.src.anvil', "A piece at the anvil or jeweler's bench"),
-        piece(['smithing', 'jewelcrafting']),
-      ]);
+      rows.push([t('prof.hall.src.anvilOnly', 'A piece at the anvil'), piece(['smithing'])]);
       rows.push([t('prof.hall.src.firstPiece', 'Your first piece at each grade'), first()]);
       rows.push([t('prof.hall.src.smelt', 'Smelting an ingot'), at(smeltXp(top, 1, rank), top)]);
       rows.push([
@@ -238,6 +235,10 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
         t('prof.hall.src.temper', "The piece's craft XP"),
       ]);
       rows.push([t('prof.hall.src.kitWrit', 'Guild writ for Repair Kits'), twice()]);
+      break;
+    case 'jewelcrafting':
+      rows.push([t('prof.hall.src.jeweler', "A piece at the jeweler's bench"), piece(['jewelcrafting'])]);
+      rows.push([t('prof.hall.src.firstPiece', 'Your first piece at each grade'), first()]);
       break;
     case 'building':
       rows.push([t('prof.hall.src.bench', 'A piece at the workbench'), piece(['carpentry'])]);

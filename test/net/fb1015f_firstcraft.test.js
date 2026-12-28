@@ -70,8 +70,8 @@ test('CRAFT-FIRST-SHOWN the law the words say: the patterns whose first lays on 
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting', {}, 12), COUNTED(12));
   assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
   assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
-  assert.equal(craftXpLine(recipeById('longsword:daedric'), 90, 'Smithing'), '140 Smithing experience, and 500 more the first time you make this piece at this grade.');
-  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 500 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the 500 whole - Smithing\'s share, unchanged');
+  assert.equal(craftXpLine(recipeById('longsword:daedric'), 90, 'Smithing'), '140 Smithing experience, and 503 more the first time you make this piece at this grade.');
+  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 503 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the first whole - Smithing\'s share');
 });
 
 // ─── THE CRAFT'S WORD, FROM THE SERVICE'S ANSWER ─────────────────────
@@ -155,11 +155,10 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     const master = new Set(b.querySelector('.prof-master')?.querySelectorAll('p') ?? []);
     return [b.children[0].textContent, [...b.querySelectorAll('p')].filter((p) => !master.has(p)).map((p) => p.textContent)];
   };
-  // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): the first's XP its track's share - Smithing's 500, Outfitting's 518,
-  // Building's 1,832 (each the least that brings its track to Master in Smithing's crafts)
+  // the first's XP is its track's share (recipeLaw FIRST_MAKE_SHARE)
   // PIN MOVED (CRAFT-HALL): the real Worker says what the character has made (profState's `made`), so a station says
   // the bonus is still to earn, not the rule (craftXpLine's `owed`)
-  const FIRST = (xp, prof, more = 500) => `${xp} ${prof} experience, plus a ${more.toLocaleString('en')} first-time bonus.`;
+  const FIRST = (xp, prof, more = 503) => `${xp} ${prof} experience, plus a ${more.toLocaleString('en')} first-time bonus.`;
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): with no bought cloth held the loom says the made cloth's 500 (ownSpend)
   // PIN MOVED (WOVEN-PAYS, FIELD BUGS 2026-10-26b): the wall named silver
   const SHOP = (xp) => `${xp} Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.`;
@@ -181,19 +180,19 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     press('The Loom', 'Leather', true);
     press('The Loom', 'Cuirass');
     assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Leather Cuirass - rank 10', FIRST(40, 'Outfitting', 518)]);
-    // THE ANVIL, Smithing 0: the Iron Dagger's 20 and the 500; the Silver Dagger past the rank, no line
+    // THE ANVIL, Smithing 0: the Iron Dagger's 20 and its first; the Silver Dagger past the rank, no line
     press('The Anvil', 'Dagger');
     assert.deepEqual(box('The Anvil')[0], 'Iron Dagger - rank 0');
     assert.equal(box('The Anvil')[1].filter((p) => / experience/.test(p)).join('|'), FIRST(20, 'Smithing'));
     press('The Anvil', 'Silver - rank 25', true);
     assert.equal(box('The Anvil')[0], 'Silver Dagger - rank 25');
     assert.deepEqual(box('The Anvil')[1].filter((p) => / experience/.test(p)), [], 'a recipe past the rank says no XP');
-    // THE JEWELLER'S BENCH, a jewel on Smithing's track: the odds without the XP, the XP its own line beside the first's
+    // THE JEWELLER'S BENCH, on Jewelcrafting's track: the odds without the XP, the XP its own line beside the first's
     press('The Jeweler\'s Bench', 'Silver Ring');
     const jewel = box('The Jeweler\'s Bench');
     assert.equal(jewel[0], 'Silver Ring - rank 0');
     assert.ok(jewel[1].includes('Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (0) is above the recipe\'s (0). Stop every turn where the stone catches the light to raise the result one quality.'), jewel[1].join('|'));
-    assert.equal(jewel[1].at(-1), FIRST(20, 'Smithing'));
+    assert.equal(jewel[1].at(-1), FIRST(20, 'Jewelcrafting', 2000));
     // THE WORKBENCH, Building 100. PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track takes no more XP -
     // the service credits MIN(earned, PROF_XP_MAX - held), none - so the Staff, the works and a Sculptor's carving say so
     // (it said "5 Building XP, and 500 more", which the Worker never paid); the quarter and the 500 at Building 99, below

@@ -94,6 +94,7 @@ import {
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
+import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, gemFilterTemplates } from '../../src/net/marketJewelLaw.js';
 import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
@@ -245,6 +246,12 @@ function pieceKeys(family, recipes, listed = null) {
   if (!recipes) return family ? recipeFamilyKeys(family) : listed ? JSON.stringify(recipesNamed('', listed)) : null;
   const families = family ? [family] : listed;
   return JSON.stringify(recipes.filter((id) => !families || families.includes(recipeById(id)?.family ?? '')));
+}
+/** A read's recipes narrowed to the accessories its jewellery filter asks for. No filter changes nothing. */
+function jewelNarrowed(recipes, filter) {
+  if (!filter) return recipes;
+  const jewels = jewelFilterRecipes(filter);
+  return recipes ? recipes.filter((id) => jewels.includes(id)) : jewels;
 }
 /** BOARD-SIFT: each view's orders as SQL - source-owned, chosen by marketLaw marketSortOf's word, never a bound value; each
  *  ends on the row's id, so a page never shares a row with the next. */
@@ -682,7 +689,8 @@ export async function marketStamp(ctx) {
  * word, anything else its default.
  */
 export async function marketRead(ctx, player, env, { character, region, view, family = null, tier = null, material: key = null, materials = null, hubs, currency = 'marks', pieces = null, board = null,
-  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null, affixes: affixesAsked = null } = {}) {
+  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null, affixes: affixesAsked = null,
+  jewel: jewelAsked = null, gem: gemAsked = null } = {}) {
   const { db, nowS } = ctx;
   const refused = asks(player, { character, needRid: false });
   if (refused) return refused;
@@ -706,7 +714,7 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
   const own = hubsOf(hubs);
   const moderator = canModerate(player, env);
   // BOARD-SIFT: what the paged views read - each by the law's own word
-  const page = marketPageOf(pageAsked), sort = marketSortOf(view, sortAsked), recipes = marketRecipesOf(recipesAsked), quality = marketQualityOf(qualityAsked);
+  const page = marketPageOf(pageAsked), sort = marketSortOf(view, sortAsked), recipes = jewelNarrowed(marketRecipesOf(recipesAsked), jewelFilterOf(jewelAsked)), quality = marketQualityOf(qualityAsked);
   /** BOARD-SIFT: a paged view's answer's page and its whole count (MARKET_PAGED_VIEWS - each reads its COUNT beside its rows). */
   const paged = (/** @type {any[]} */ [counted] = []) => ({ page, total: Number(counted?.n ?? 0) });
   // the affix lines asked (marketAffixLaw.js), every one required; Goods reads them in SQL, made pieces below
@@ -842,8 +850,11 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
       return ` AND EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(l.item) THEN l.item ELSE '{}' END, '$.affixes') x
         WHERE json_extract(x.value, '$.id') = ?${n} AND json_extract(x.value, '$.param') IS ?${n + 1} AND json_extract(x.value, '$.value') >= ?${n + 2})`;
     }).join('');
+    const gem = gemFilterOf(gemAsked);
+    if (gem) binds.push(JSON.stringify(gemFilterTemplates(gem)));
+    const gemSql = gem ? ` AND CASE WHEN json_valid(item) THEN json_extract(item, '$.group') = 'Gems' AND json_extract(item, '$.templateIndex') IN (SELECT value FROM json_each(?${binds.length})) ELSE 0 END` : '';
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
-      AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}${affixSql}`;   // a trader's stock stands on the board too
+      AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}${affixSql}${gemSql}`;   // a trader's stock stands on the board too
     // the count beside the page, one walk of the listings (a COUNT of its own walked them twice)
     const { rows: [results], base } = await read([db.prepare(`SELECT *, COUNT(*) OVER () AS goods_n ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(...binds)]);
     const rows = results.filter((l) => { const it = goodOf(l.item); return !!it && (!family || goodFamily(it) === family); });

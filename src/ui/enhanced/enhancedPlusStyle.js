@@ -1750,6 +1750,8 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 4px 8px; text-align: left; font: inherit; font-size: 12px;
   color: var(--bone, #e9e4d9); background: rgba(10,8,6,0.55); border: 1px solid rgba(192,138,62,0.25); cursor: pointer; }
 .prof-row .px-meter { grid-column: 1 / -1; height: 5px; }
+/* a craft's station before its name; the ring's 22 pixels need the size (menuGlyphs.js) */
+.prof-name[data-dficon]::before, .prof-track-top b[data-dficon]::before { width: 16px; height: 16px; vertical-align: -3px; }
 .prof-row.on { border-color: var(--brass, #c08a3e); background: rgba(192,138,62,0.16); }
 .prof-rank { color: #b9ab93; font-size: 11px; }
 .prof-pane { min-width: 0; }
@@ -2008,6 +2010,9 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .market-pic, .prof-matpic { flex: none; vertical-align: middle; margin-right: 8px; image-rendering: pixelated; }
 .market-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .market-search { flex: 1 1 140px; min-width: 0; }
+/* the gem filters share one gem icon */
+.market-gems { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.market-gems[data-dficon]::before { width: 16px; height: 16px; margin: 0; }
 /* BOARD-SIFT: a paged view's pages under its rows - Previous, the page and its count, Next - a finger's press on a phone */
 .market-pager { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: center; margin: 8px 0 4px; }
 .market-pageof { font-size: 13px; letter-spacing: 0.04em; color: #e9e1cf; text-align: center; }

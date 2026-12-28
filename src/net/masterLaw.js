@@ -63,7 +63,7 @@ const shapeOf = (r) => ({ group: masterGroupOf(r), templateIndex: r.templateInde
 
 /** Whether a recipe takes a Master's work: a kind that wears a tier, of a template a slot takes (never the Wand). @param {any} r */
 export const masterRecipe = (r) => !!r && MASTER_KINDS.includes(r.kind) && rollsQuality(r) && wearableItem(shapeOf(r));
-/** The craft track a recipe's Master's work asks Master of (CRAFT3: a Ring's Smithing). @param {any} r */
+/** The craft track a recipe's Master's work asks Master of (a Ring's is Jewelcrafting). @param {any} r */
 export const masterTrackOf = (r) => trackOf(r?.profession);
 
 /** @typedef {{ id: string, param?: any, key: string, proc: boolean }} MasterOption */

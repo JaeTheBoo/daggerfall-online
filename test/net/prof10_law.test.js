@@ -72,8 +72,8 @@ test('PROF10 law: the jeweller\'s bench\'s 504 recipes (CLOTH-GEMS: every grade 
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   assert.deepEqual([recipeOpen(recipeById('ring:gold'), 24), recipeOpen(recipeById('ring:gold'), 25), recipeOpen(recipeById('torc:platinum'), 54), recipeOpen(recipeById('torc:platinum'), 55),
     recipeOpen(recipeById('wand:ironwood:jade'), 69), recipeOpen(recipeById('wand:ironwood:jade'), 70), recipeOpen(recipeById('clothamulet:linen:jade'), 0)], [false, true, false, true, false, true, true]);
-  assert.ok(JEWELCRAFTING_RECIPES.every((r) => firstCraftPays(r)), 'a gathered metal or gem in every one: the first time\'s 500 pays (the Cloth Amulet\'s gem)');
-  assert.deepEqual([craftXp(1, 0), craftXp(3, 25) + firstCraftXp(recipeById('ring:gold')), craftXp(1, 40), craftXp(5, 100)], [20, 60 + 500, 5, 100], 'a craft\'s XP by its tier (3.2) - the ladder\'s first quartered from 40');   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500 - a jewel is Smithing's, its share the 500 it was
+  assert.ok(JEWELCRAFTING_RECIPES.every((r) => firstCraftPays(r)), 'a gathered metal or gem in every one: the first time\'s bonus pays (the Cloth Amulet\'s gem)');
+  assert.deepEqual([craftXp(1, 0), craftXp(3, 25) + firstCraftXp(recipeById('ring:gold')), craftXp(1, 40), craftXp(5, 100)], [20, 60 + 2000, 5, 100], 'a craft\'s XP by its tier (3.2) - the ladder\'s first quartered from 40');
 });
 
 test('PROF10 law: a piece of jewellery takes a quality and lists among the Jewellery (commissioned at a quality; a Masterwork to auction); one piece a craft; a Wand takes a Heartwood for a plank, its step; no family step for a jeweller', () => {
@@ -93,13 +93,13 @@ test('PROF10 law: a piece of jewellery takes a quality and lists among the Jewel
 // ─── THE SPECIALISATIONS AND THE POINTS (3.3, 9.3) ───────────────────
 
 test('PROF10 law: Jewelcrafting\'s four (3.3) - the Gemcutter and the Goldsmith at 50, the Master Jeweler and the Lapidary at 100, every one chosen now', () => {
-  // PIN MOVED (CRAFT3): Jewelcrafting's four stand under the Smithing track now, after the smith's own two at each rank
-  assert.deepEqual(SPECIALISATIONS.smithing[50].map((s) => [s.id, s.name, s.later ?? null]), [['weaponsmith', 'Weaponsmith', null], ['armoursmith', 'Armoursmith', null], ['gemcutter', 'Gemcutter', null], ['goldsmith', 'Goldsmith', null]]);
-  assert.deepEqual(SPECIALISATIONS.smithing[100].map((s) => [s.id, s.name, s.later ?? null]), [['masterwright', 'Masterwright', null], ['quartermaster', 'Quartermaster', null], ['master-jeweller', 'Master Jeweler', null], ['lapidary', 'Lapidary', null]]);
-  assert.equal(SPECIALISATIONS.jewelcrafting, undefined);   // PIN MOVED (CRAFT3): no track of its own
-  assert.deepEqual([GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY].map(specDiscipline), ['jewelcrafting', 'jewelcrafting', 'jewelcrafting', 'jewelcrafting']);   // PIN MOVED (CRAFT3): still Jewelcrafting's choices
+  const choices = (track, rank) => SPECIALISATIONS[track][rank].map((s) => [s.id, s.name, s.later ?? null]);
+  assert.deepEqual(choices('jewelcrafting', 50), [['gemcutter', 'Gemcutter', null], ['goldsmith', 'Goldsmith', null]]);
+  assert.deepEqual(choices('jewelcrafting', 100), [['master-jeweller', 'Master Jeweler', null], ['lapidary', 'Lapidary', null]]);
+  assert.deepEqual([choices('smithing', 50), choices('smithing', 100)], [[['weaponsmith', 'Weaponsmith', null], ['armoursmith', 'Armoursmith', null]], [['masterwright', 'Masterwright', null], ['quartermaster', 'Quartermaster', null]]], 'the smith keeps their own two at each rank');
+  assert.deepEqual([GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY].map(specDiscipline), ['jewelcrafting', 'jewelcrafting', 'jewelcrafting', 'jewelcrafting']);
   assert.deepEqual([GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY], ['gemcutter', 'goldsmith', 'master-jeweller', 'lapidary']);
-  assert.ok([[50, GEMCUTTER], [50, GOLDSMITH], [100, MASTER_JEWELLER], [100, LAPIDARY]].every(([r, s]) => specOk('jewelcrafting', r, s) && specOk('smithing', r, s)));   // PIN MOVED (CRAFT3): asked of the discipline or its track
+  assert.ok([[50, GEMCUTTER], [50, GOLDSMITH], [100, MASTER_JEWELLER], [100, LAPIDARY]].every(([r, s]) => specOk('jewelcrafting', r, s) && !specOk('smithing', r, s)));
 });
 
 test('PROF10 law: the piece\'s enchantment points (9.3) - Silver +0%, Gold +10%, Platinum +20%, a set gem +10% (a Gemcutter\'s +20%), a Goldsmith\'s Silver counted as Gold; over DFU\'s template\'s, floored', () => {

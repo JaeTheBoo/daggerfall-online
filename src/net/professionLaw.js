@@ -3,8 +3,7 @@
 // PROF1 (2026-09-28, Mac: "Begin!"; "Life skills will utilize things
 // like tree chopping, picking up ingredients, fishing, etc. Active player
 // involvement and actual UI integration for life skills") - THE
-// PROFESSIONS' LAW: the ten (the thirteen until CRAFT3 merged eight crafts
-// into five), their ranks and XP, the tiers, the
+// PROFESSIONS' LAW: the twelve, their ranks and XP, the tiers, the
 // specialisations, the day (no cap since CAP-OFF), the Stores, Herbalism's
 // two acts, the materials the Stores hold, and the Court writs. The record is
 // bible/06-Systems/Professions-Arc.md (PROF0) 3, 5, 7, 11 and 22.
@@ -42,11 +41,11 @@ import {
   gradedGemPrice,
 } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a gem's kind and grade, one home (a leaf)
 
-// ─── THE ELEVEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ────────────
+// ─── THE TWELVE ──────────────────────────────────────────────────────
 
 /** Every profession - every TRACK a character holds - in the Professions tab's order: the five that gather, then the
- *  six that craft (Smithing with Jewelcrafting, Building of Carpentry and Masonry, Outfitting, Provisioning of Cooking,
- *  Alchemy, Enchanting). Alchemy is a craft of its own, on its own rank curve (trackXpForRank). */
+ *  seven that craft (Building is Carpentry and Masonry, Provisioning is Cooking). Alchemy climbs its own rank curve
+ *  (trackXpForRank); every other track shares one. */
 export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'mining', name: 'Mining', kind: 'gathering' }),
   Object.freeze({ id: 'logging', name: 'Logging', kind: 'gathering' }),
@@ -54,6 +53,7 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'hunting', name: 'Hunting', kind: 'gathering' }),
   Object.freeze({ id: 'fishing', name: 'Fishing', kind: 'gathering' }),
   Object.freeze({ id: 'smithing', name: 'Smithing', kind: 'crafting' }),
+  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', kind: 'crafting' }),
   Object.freeze({ id: 'building', name: 'Building', kind: 'crafting' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', kind: 'crafting' }),
   Object.freeze({ id: 'provisioning', name: 'Provisioning', kind: 'crafting' }),
@@ -61,14 +61,13 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'enchanting', name: 'Enchanting', kind: 'crafting' }),
 ]);
 /**
- * CRAFT3: THE EIGHT DISCIPLINES - what a recipe, a work or a choice is OF (recipeLaw's `profession`, a work's `xp` and
- * `more.profession`, a choice's own), each the craft whose track it raises and reads. The disciplines stay as they
- * were - a Ring is Jewelcrafting's work, the Gemcutter Jewelcrafting's choice - and the track is the craft's: a Ring
- * made raises Smithing, and a Gemcutter stands under Smithing.
+ * THE EIGHT DISCIPLINES - what a recipe, a work or a choice is OF (recipeLaw's `profession`, a work's `xp` and
+ * `more.profession`, a choice's own), each with the craft whose track it raises and reads. Building alone holds two: a
+ * carpenter's table and a mason's cut both raise it. Every other discipline's track is its own craft's.
  */
 export const DISCIPLINES = Object.freeze([
   Object.freeze({ id: 'smithing', name: 'Smithing', craft: 'smithing' }),
-  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'smithing' }),
+  Object.freeze({ id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'jewelcrafting' }),
   Object.freeze({ id: 'carpentry', name: 'Carpentry', craft: 'building' }),
   Object.freeze({ id: 'masonry', name: 'Masonry', craft: 'building' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', craft: 'outfitting' }),
@@ -80,15 +79,15 @@ export const DISCIPLINES = Object.freeze([
 const BY_ID = new Map(PROFESSIONS.map((p) => [p.id, p]));
 /** @type {Map<string, { id: string, name: string, craft: string }>} */
 const DISCIPLINE_BY_ID = new Map(DISCIPLINES.map((d) => [d.id, d]));
-/** CRAFT3: the track a profession or a discipline is read and raised on - a discipline its craft's ('jewelcrafting'
- *  'smithing', 'masonry' 'building', 'cooking' 'provisioning'), every track its own. */
+/** The track a profession or a discipline is read and raised on - a discipline its craft's ('masonry' 'building',
+ *  'cooking' 'provisioning'), every track its own. */
 export const trackOf = (id) => DISCIPLINE_BY_ID.get(id)?.craft ?? id;
 /** CRAFT3: a craft's disciplines, in the table's order (`building` ['carpentry', 'masonry']); a gathering track none. */
 export const disciplinesOf = (craft) => DISCIPLINES.filter((d) => d.craft === craft).map((d) => d.id);
 /** CRAFT3: a discipline's own name ("Jewelcrafting"), or a track's. */
 export const disciplineName = (id) => DISCIPLINE_BY_ID.get(id)?.name ?? BY_ID.get(id)?.name ?? '';
 export const isProfession = (id) => typeof id === 'string' && BY_ID.has(id);
-/** A track's name - a discipline's its craft's (CRAFT3: "+60 Smithing XP" for a Ring). */
+/** A track's name - a discipline's its craft's ("+20 Building XP" for a Cut Stone). */
 export const professionName = (id) => BY_ID.get(trackOf(id))?.name ?? '';
 export const isGathering = (id) => BY_ID.get(trackOf(id))?.kind === 'gathering';
 
@@ -156,7 +155,7 @@ export function harvestXp(tier, rank, clean) {
 export const herbXpTier = (rank) => topTierOf(rank);
 /** A writ's XP: twice its Mark value - its pay (PROF0 3.2), to the profession its material is gathered by. */
 export const writXp = (pay) => 2 * pay;
-/** The crafter's limit: three crafts above Journeyman, of six. */
+/** The crafter's limit: three crafts above Journeyman, of seven. */
 export const CRAFTS_ABOVE_JOURNEYMAN = 3;
 export const JOURNEYMAN_RANK = 50;
 
@@ -196,8 +195,8 @@ export const SURVEYOR = 'stonebreaker';
 const spec = (id, name, text, later = null) => Object.freeze(later ? { id, name, text, later } : { id, name, text });
 const pair = (a, b) => Object.freeze([a, b]);
 /** Every profession's and discipline's two choices at 50 and at 100 - the record's words. PROF1 gives Herbalism's their
- *  effect; the others take effect with their professions' slices (a track there holds no XP until then). CRAFT3: a
- *  merged craft offers its disciplines' (SPECIALISATIONS, below). */
+ *  effect; the others take effect with their professions' slices (a track there holds no XP until then). Building
+ *  offers its two disciplines' (SPECIALISATIONS, below). */
 const OWN_CHOICES = Object.freeze({
   mining: Object.freeze({
     // the four made worth a choice: the Prospector's compass 500 m, the Deep Delver's x2 and every vein of the dungeon
@@ -360,10 +359,8 @@ const OWN_CHOICES = Object.freeze({
   }),
 });
 /**
- * EVERY TRACK'S CHOICES AT 50 AND AT 100. CRAFT3 (41.2: "its choices at 50 and at 100 are its parents' four, one
- * chosen"): a merged craft offers its two disciplines' - Smithing's Weaponsmith, Armoursmith, Gemcutter and Goldsmith at
- * 50 - one chosen, each acting on its own discipline's work as it did (a Gemcutter's gem, a Weaponsmith's weapons); a
- * track of one discipline offers its own two.
+ * Every track's choices at 50 and at 100. A craft of two disciplines (Building's carpentry and masonry) offers the
+ * choices of both, one chosen, each acting on its own discipline's work. A track of one discipline offers its own two.
  */
 export const SPECIALISATIONS = Object.freeze(
   Object.fromEntries(
@@ -1739,7 +1736,7 @@ export function smeltOrigin(r, count, bought) {
 /** The XP the crafter's limit holds a craft at: one short of rank 51 on its track's own curve. @param {string} profession */
 export const journeymanHoldXp = (profession) => trackXpForRank(profession, JOURNEYMAN_RANK + 1) - 1;
 
-/** Whether `profession` is one of the six crafts, the tracks the crafter's limit holds. @param {string} profession */
+/** Whether `profession` is one of the seven crafts, the tracks the crafter's limit holds. @param {string} profession */
 export const isCraftTrack = (profession) => BY_ID.get(trackOf(profession))?.kind === 'crafting';
 
 /**

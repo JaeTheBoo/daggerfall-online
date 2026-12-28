@@ -7,15 +7,15 @@
 // in the text's own colour (a CSS mask over `currentColor`), so it follows every theme, a pressed chip's brass and a
 // disabled button's grey without a colour of its own.
 //
-// The port's own art: every glyph is the rows below, typed here - no ARENA2 pixel, no picture of the game
-// (Port-Doctrine, A RENDER OF GAME DATA IS GAME DATA). A piece the catalogue has a picture of (a flat) shows that
+// The port's own art: every glyph but one is the rows below, typed here - no ARENA2 pixel, no picture of the game
+// (Port-Doctrine, A RENDER OF GAME DATA IS GAME DATA). The ring is the Pictogrammers' (vendor/memory-icons). A piece the catalogue has a picture of (a flat) shows that
 // picture; a model, which has none until the host turns it in the preview, shows its kind's glyph.
 //
 // An element asks for one by `data-dficon` (its name below); `DFICON_CSS` draws it as the element's ::before.
 // Not a DFU member: the decorator is the port's own (Ledger A).
 // ═══════════════════════════════════════════════════════════════════
 
-/** Each glyph, 12 rows of 12: `#` lit, anything else dark. */
+/** Each glyph, 12 rows of 12 (the ring 22 of 22): `#` lit, anything else dark. */
 export const DFICON_ROWS = Object.freeze({
   // ── the catalogue's kinds (systems/decor/decorCatalogue.js DECOR_KINDS) ──
   bed: [
@@ -554,6 +554,31 @@ export const DFICON_ROWS = Object.freeze({
     '...######...',
     '.###....###.',
   ],
+  // the Pictogrammers' ring, 22 pixels a side (vendor/memory-icons, Apache 2.0): Jewelcrafting and the jeweler's bench
+  ring: [
+    '......................',
+    '......................',
+    '.......########.......',
+    '......##########......',
+    '.......##....##.......',
+    '........##..##........',
+    '......##########......',
+    '.....############.....',
+    '....#####....#####....',
+    '....###........###....',
+    '...####........####...',
+    '...###..........###...',
+    '...###..........###...',
+    '...###..........###...',
+    '...###..........###...',
+    '...####........####...',
+    '....###........###....',
+    '....#####....#####....',
+    '.....############.....',
+    '......##########......',
+    '........######........',
+    '......................',
+  ],
   gem: [
     '............',
     '............',
@@ -966,13 +991,13 @@ export const DFICON_ROWS = Object.freeze({
   ],
 });
 
-/** A glyph as an SVG document: one 1x1 rect a lit pixel, crisp at any size. */
+/** A glyph as an SVG document, as many pixels a side as it has rows: one 1x1 rect a lit pixel, crisp at any size. */
 export function dficonSvg(rows) {
   const rects = [];
   rows.forEach((row, y) => {
-    for (let x = 0; x < 12; x++) if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);
+    for (let x = 0; x < row.length; x++) if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);
   });
-  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'>${rects.join('')}</svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${rows.length} ${rows.length}' shape-rendering='crispEdges'>${rects.join('')}</svg>`;
 }
 /** A glyph's CSS url - the SVG percent-encoded, so no brace or quote of it can end the rule it stands in. */
 export const dficonUrl = (name) =>

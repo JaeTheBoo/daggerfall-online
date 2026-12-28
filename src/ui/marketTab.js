@@ -114,6 +114,14 @@ import { itemLongName } from '../systems/item/itemInfo.js';
 import { walledText } from './storesWalled.js'; // RPT1026-MARKET STORES-SAID: what a listing may not take, said
 import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // RPT1026-LEDGERLAW: a stolen piece said so where another player buys it
 import { marketAffixLines, marketAffixLine, pointsAsked } from '../net/marketAffixLaw.js'; // the Goods searched by affix
+import {
+  GEM_FAMILY,
+  GEM_GRADE_CHOICES,
+  JEWEL_METAL_CHOICES,
+  JEWEL_PIECE_CHOICES,
+  JEWELLERY_FAMILY,
+} from '../net/marketJewelLaw.js';
+import { GEM_IDS, GEM_KIND_NAMES } from '../systems/loot/gemGrades.js';
 /** The views searched by affix: the Goods, and made pieces (a Master's work's lines). */
 const AFFIX_VIEWS = ['goods', 'crafted', 'auctions'];
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
@@ -218,6 +226,13 @@ export const changedPieceWhy = () => t('market.why.changedPiece', CHANGED_PIECE_
 const LISTED_FAMILIES = Object.freeze(MARKET_FAMILIES.filter(([f]) => marketCatalogue().some((c) => c.family === f)));
 /** AUDIT 30 U11: the words that say the market is not this account's. */
 const SHUT = ['market-closed', 'prof-need-account'];
+/** The jewellery and gem filters with nothing picked. */
+const NO_JEWEL_PICKS = Object.freeze({
+  jewelPiece: /** @type {string|null} */ (null),
+  jewelMetal: /** @type {string|null} */ (null),
+  gemKind: /** @type {string|null} */ (null),
+  gemGrade: /** @type {string|null} */ (null),
+});
 /** BOARD-SIFT: the views searched by the pieces' names (the service reads the words as recipes - marketLaw recipesNamed).
  *  and Goods, whose words the service reads against the pieces' own names (`find`). */
 const SEARCHED_VIEWS = Object.freeze(['crafted', 'auctions', 'goods']);
@@ -397,6 +412,7 @@ export function createMarketTab(m, ui) {
     // the Goods' three affix spots, each a line picked (its key and the least value it must carry) or null
     // for any; every line picked required
     affixes: /** @type {Array<{ key: string, min: number } | null>} */ ([null, null, null]),
+    ...NO_JEWEL_PICKS,
     toTop: false,
   };
   const balance = () => m.book.state.balance;
@@ -419,6 +435,12 @@ export function createMarketTab(m, ui) {
       )
       .map((c) => c.key);
   };
+  /** The materials a read names: the search's, narrowed to the one gem picked. Null for neither. */
+  const materialsAsked = () => {
+    const found = searched();
+    if (!st.gemKind) return found;
+    return found ? found.filter((key) => key === st.gemKind) : [st.gemKind];
+  };
   /** MARKET-ANY: a pack piece's name, and its stack ("x12"). */
   const goodName = (rec) =>
     `${m.goodName?.(rec) ?? 'a piece'}${(rec?.stackCount ?? 1) > 1 ? ` x${rec.stackCount}` : ''}`;
@@ -436,7 +458,7 @@ export function createMarketTab(m, ui) {
       .sort()
       .slice(0, MARKET_HELD_MAX);
   const q = () => {
-    const found = st.view === 'materials' ? searched() : null;
+    const found = st.view === 'materials' ? materialsAsked() : null;
     return {
       region: m.region,
       hubs: m.hubs,
@@ -461,6 +483,8 @@ export function createMarketTab(m, ui) {
       ...(sorts && st.sort && st.sort !== sorts[0] ? { sort: st.sort } : {}),
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
+      ...(st.jewelPiece || st.jewelMetal ? { jewel: { piece: st.jewelPiece, metal: st.jewelMetal } } : {}),
+      ...(st.view === 'goods' && (st.gemKind || st.gemGrade) ? { gem: { kind: st.gemKind, grade: st.gemGrade } } : {}),
       ...(AFFIX_VIEWS.includes(st.view) && st.affixes.some(Boolean)
         ? {
             affixes: st.affixes
@@ -600,6 +624,7 @@ export function createMarketTab(m, ui) {
     st.sort = null;
     if (word != null) st.query = st.find = word;
     st.affixes = [null, null, null]; // each view's own
+    Object.assign(st, NO_JEWEL_PICKS);
     st.quality = 0; // BOARD-SIFT: a view opens on its first page, its own order
     st.data = m.book.cached(view, q());
     load(false);
@@ -778,10 +803,12 @@ export function createMarketTab(m, ui) {
         st.family ?? '',
         (v) => {
           st.family = v || null;
+          Object.assign(st, NO_JEWEL_PICKS);
           refilter();
         },
         'Family',
       ),
+      ...jewelFilters(),
     );
     const cur = currencyNode();
     if (cur) row.append(cur);
@@ -833,6 +860,51 @@ export function createMarketTab(m, ui) {
         ),
       );
     return row;
+  }
+  /** One jewellery or gem filter: its first choice is every one of them, and a pick reads the first page again. */
+  function jewelFilter(/** @type {keyof typeof NO_JEWEL_PICKS} */ pick, any, label, choices) {
+    return select(
+      [['', any], ...choices],
+      st[pick] ?? '',
+      (value) => {
+        st[pick] = value || null;
+        refilter();
+      },
+      label,
+    );
+  }
+  /** The filters of the jewellery and gem families: accessories by piece and metal, gems by kind and grade. */
+  function jewelFilters() {
+    const gems = (kinds, grades = null) => {
+      const box = el('span', 'market-gems');
+      box.setAttribute('data-dficon', 'gem');
+      box.append(jewelFilter('gemKind', t('market.jewel.anyGem', 'Any gem'), t('market.jewel.gem', 'Gem'), kinds));
+      if (grades) {
+        const [any, label] = [t('market.jewel.anyGrade', 'Any grade'), t('market.jewel.grade', 'Gem grade')];
+        box.append(jewelFilter('gemGrade', any, label, grades));
+      }
+      return box;
+    };
+    if (st.view === 'materials' && st.family === GEM_FAMILY) {
+      const stored = marketCatalogue().filter((material) => material.family === GEM_FAMILY);
+      return [gems(stored.map((material) => [material.key, m.name(material.key)]))];
+    }
+    if (st.family !== JEWELLERY_FAMILY) return [];
+    if (st.view === 'goods') return [gems(GEM_IDS.map((kind) => [kind, GEM_KIND_NAMES[kind]]), GEM_GRADE_CHOICES)];
+    return [
+      jewelFilter(
+        'jewelPiece',
+        t('market.jewel.anyPiece', 'Any accessory'),
+        t('market.jewel.piece', 'Accessory'),
+        JEWEL_PIECE_CHOICES,
+      ),
+      jewelFilter(
+        'jewelMetal',
+        t('market.jewel.anyMetal', 'Any metal'),
+        t('market.jewel.metal', 'Metal'),
+        JEWEL_METAL_CHOICES,
+      ),
+    ];
   }
   /** The Goods by affix, a row of its own under the filters - three spots, each "Any affix"
    *  until a line is picked from every line a piece may carry, then its least value beside it; every line picked required. */

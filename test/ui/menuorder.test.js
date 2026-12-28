@@ -49,8 +49,9 @@ const lit = (rows) => rows.join('').split('').filter((c) => c === '#').length;
 
 test('MENU-ORDER the glyphs: every one twelve rows of twelve, drawn a rect a lit pixel, each its own mask in the sheet; every kind the catalogue sorts by and every station tile has one (mutants: a glyph a pixel short; a kind with none; the mask never named)', () => {
   for (const [name, rows] of Object.entries(DFICON_ROWS)) {
-    assert.equal(rows.length, 12, `${name}: twelve rows`);
-    for (const r of rows) assert.equal(r.length, 12, `${name}: a row of twelve`);
+    const side = name === 'ring' ? 22 : 12;   // the Pictogrammers' ring, as they drew it (vendor/memory-icons)
+    assert.equal(rows.length, side, `${name}: ${side} rows`);
+    for (const r of rows) assert.equal(r.length, side, `${name}: a row of ${side}`);
     assert.equal((dficonSvg(rows).match(/<rect /g) ?? []).length, lit(rows), `${name}: a rect a lit pixel`);
     assert.ok(DFICON_CSS.includes(`[data-dficon="${name}"] { --dficon: url("data:image/svg+xml,`), `${name}: its mask`);
   }

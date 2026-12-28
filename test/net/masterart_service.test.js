@@ -193,7 +193,7 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const r = recipeById(ring);
   assert.ok(r, 'the Gold Pearl Ring stands');
   assert.deepEqual(masterSpends(r).find((s) => s.key === PEARL.key), { key: PEARL.key, in: 1, cat: 3 });
-  const j = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const j = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   j.give(PEARL.key, 3, 'own');
   j.give(PEARL.key, 1, 'loose');
   const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
@@ -201,12 +201,12 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   assert.equal(jr.body.ok, true, JSON.stringify(jr.body));
   assert.deepEqual([j.held(PEARL.key, 'own'), j.held(PEARL.key, 'loose')], [0, 0], 'the loose one and the three own, all four spent');
   assert.deepEqual({ ...wall(j, jr.body) }, unwalled, 'a loose good walls no Master\'s work, as it would a craft\'s');
-  const k = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const k = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   k.give(PEARL.key, 3, 'own');
   const kr = await k.ask({ rid: 'mastr-000105', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(kr.body.error, 'stores-short', 'three Pearls are the catalysts alone - the ring\'s own is short');
   // four bought with gold: the ring's own and its three catalysts
-  const g = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const g = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   g.give(PEARL.key, 4, 'gold');
   const gr = await g.ask({ rid: 'mastr-000108', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(gr.body.ok, true, JSON.stringify(gr.body));
@@ -318,12 +318,12 @@ test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVIC
   t.mock.method(Date, 'now', () => NOON * 1000);
   const ring = 'ring:gold:pearl';
   const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
-  /** Mac at Smithing 100, the Stores given, and the real book carrying for a bag in an empty pack (scenes/world.js carryHands' shape). */
+  /** Mac at Jewelcrafting 100, the Stores given, and the real book carrying for a bag in an empty pack (scenes/world.js carryHands' shape). */
   const carrying = async (pearls) => {
     const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
     const raw = s.env.DB._raw;
     const mac = await s.seated('Mac');
-    raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'smithing', xpForRank(100));
+    raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'jewelcrafting', xpForRank(100));
     for (const [k, n, o = 'own'] of [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], ...pearls]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)').run(mac.id, mac.character, k, o, n);
     const e = { stats: { strength: 50 }, items: [setItemFields({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE })], bagItems: [], goldPieces: 0 };
     const hands = {

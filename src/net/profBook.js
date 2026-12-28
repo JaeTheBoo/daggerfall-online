@@ -484,7 +484,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      *  cannot confirm). CAP-OFF: the account's day in a craft (`account:<profession>`) closes nothing - there is none. */
     closed(key) { return state.closed.get(key) === dayOf(now()); },
     /** A track as the service last said it (never null: a profession not worked yet is at nothing). */
-    /** A track as the service said it - CRAFT3: a discipline's its craft's ('jewelcrafting' the Smithing track). */
+    /** A track as the service said it - a discipline's is its craft's ('masonry' the Building track). */
     track(profession) {
       const p = trackOf(profession);
       const t = state.tracks.get(p);

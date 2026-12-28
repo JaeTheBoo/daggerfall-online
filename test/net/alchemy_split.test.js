@@ -1,4 +1,4 @@
-// Alchemy as a craft of its own: the law (professionLaw.js) lists it as the eleventh track on its own rank curve, with
+// Alchemy as a craft of its own: the law (professionLaw.js) lists it as a track on its own rank curve, with
 // its choices off Provisioning and three at rank 100; the crafter's limit is three crafts, each read on its curve; and
 // migration 0244 starts every Alchemy track at 0, takes Alchemy's choices off Provisioning and keeps the Transmuters;
 // 0245 moves the open potion writs to Alchemy.
@@ -17,9 +17,8 @@ import { craftCapSql } from '../../server-account/src/professions.js';
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const MIGRATIONS = readdirSync(new URL('../../server-account/migrations', import.meta.url)).filter((f) => f.endsWith('.sql')).sort();
 
-test('Alchemy is the eleventh track, a craft of its own between Provisioning and Enchanting', () => {
-  assert.equal(PROFESSIONS.length, 11);
-  assert.deepEqual(PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id), ['smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);
+test('Alchemy is a craft of its own between Provisioning and Enchanting', () => {
+  assert.deepEqual(PROFESSIONS.map((p) => p.id).slice(-3), ['provisioning', 'alchemy', 'enchanting']);
   assert.equal(trackOf('alchemy'), 'alchemy');
   assert.deepEqual(disciplinesOf('provisioning'), ['cooking']);
   assert.deepEqual(disciplinesOf('alchemy'), ['alchemy']);

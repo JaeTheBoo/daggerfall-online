@@ -14,6 +14,7 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import {
+  FIRST_MAKE_SHARE,
   RECIPES, recipeById, recipeInputs, recipePattern, patternsOf, firstCraftKey, firstCraftKin, firstCraftPays, firstCraftXp, craftXp,
   COOKING_RECIPES,
 } from '../../src/net/recipeLaw.js';
@@ -41,14 +42,12 @@ test('CRAFT2 DONE WHEN: the first-make 500 is a pattern\'s at a tier, through th
     made.push([id, r.data.first, r.data.xp]);
   }
   const t6 = craftXp(6, 70), t5 = craftXp(5, 70);
-  // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): a first's XP its track's first-make share - Smithing's
-  // the 500 it always was, so these stand as they were
-  const first = 500;
+  const first = FIRST_MAKE_SHARE.smithing, jewel = FIRST_MAKE_SHARE.jewelcrafting;
   assert.deepEqual(made, [
     ['longsword:adamantium', true, t6 + first], ['longsword:ebony', false, t6], ['longsword:mithril', true, t5 + first],
-    ['broadsword:ebony', true, t6 + first], ['wand:ironwood:ruby', true, t6 + first], ['wand:ghostwood:ruby', false, t6],
+    ['broadsword:ebony', true, t6 + first], ['wand:ironwood:ruby', true, t6 + jewel], ['wand:ghostwood:ruby', false, t6],
   ]);
-  assert.deepEqual(made.map(([id]) => firstCraftXp(recipeById(id))), [500, 500, 500, 500, 500, 500], 'the law\'s share for each - the service lays it on the first alone');
+  assert.deepEqual(made.map(([id]) => firstCraftXp(recipeById(id))), [first, first, first, first, jewel, jewel], 'the law\'s share for each - the service lays it on the first alone');
   assert.deepEqual(raw.prepare('SELECT recipe FROM prof_crafts WHERE player = ? ORDER BY at, rowid').all(mac.id).map((x) => x.recipe),
     made.map(([id]) => id), 'the service\'s recipes as they were - a craft still asks its material');
 });
@@ -101,7 +100,7 @@ test('CRAFT2 law: the first-make 500 a pattern\'s at a tier - Adamantium, Ebony,
   // gem's spend at most one more), and its kin - PIN MOVED (CLOTH-GEMS): ONE bind, a JSON list (82 kin a Wand's)
   const binds = Math.max(...RECIPES.map((r) => 16 + 2 * Math.max(recipeInputs(r).length, recipeInputs(r, { heartwood: true, cracked: true }).length) + 1));
   assert.ok(binds < 100, `the decision's binds: ${binds}`);
-  assert.match(readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8'), /const madeBefore = `recipe IN \(SELECT value FROM json_each\(\?\$\{binds\.length \+ 1\}\)\)`;\n  binds\.push\(JSON\.stringify\(kin\)\);/);
+  assert.match(readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8'), /const madeBefore = `recipe IN \(SELECT value FROM json_each\(\?\$\{binds\.length \+ 1\}\)\) AND \$\{ON_TRACK_SQL\}`;\n  binds\.push\(JSON\.stringify\(kin\)\);/);
 });
 
 test('CRAFT2 law: what a picked pattern is made of - the last craft\'s material where it can be made; else the highest tier made now, then made from raw; else the open one holding most of its inputs; else the last\'s, else the first', async () => {

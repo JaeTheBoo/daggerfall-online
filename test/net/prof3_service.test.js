@@ -42,7 +42,7 @@ const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, 
 
 // ─── THE ANVIL ───────────────────────────────────────────────────────
 
-test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece written with its provenance id and a record the service signed, 20 x 5 XP and the first craft\'s 500; asked twice one; the second is no first', async () => {
+test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece written with its provenance id and a record the service signed, 20 x 5 XP and the first craft\'s 503; asked twice one; the second is no first', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(55));
@@ -55,8 +55,8 @@ test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece writ
   assert.equal(r.body.pieces.length, 1);
   const [{ provenance, record }] = r.body.pieces;
   assert.match(provenance, PROVENANCE_RE);
-  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 500, true, 'Silverthorn']);   // PIN MOVED (FIRST-BUDGET): Smithing's first-make share, the 500 it always paid (recipeLaw firstCraftXp)
-  assert.equal(s.xpOf(mac), xpForRank(55) + 600);
+  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 503, true, 'Silverthorn']);
+  assert.equal(s.xpOf(mac), xpForRank(55) + 603);
   for (const m of ['ingot:mithril', 'metal:copper', 'leather:cured']) assert.deepEqual(s.stores(mac, m), [], `${m} spent`);
   const v = await verifyProductRecord(record, s.identityPublic, { subtle: webcrypto.subtle });
   assert.equal(v.ok, true, v.why);
@@ -65,7 +65,7 @@ test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece writ
   assert.deepEqual([row.owner, row.char_id, row.maker, row.recipe, row.template, row.material, row.quality, row.record], [mac.id, mac.character, 'Silverthorn', 'longsword:mithril', 120, 5, r.body.quality, record]);
   const again = await s.call('/v1/prof/craft', body, mac.secret);
   assert.deepEqual([again.body.repeat, again.body.pieces[0].provenance, again.body.pieces[0].record], [true, provenance, record]);
-  assert.equal(s.xpOf(mac), xpForRank(55) + 600, 'once');
+  assert.equal(s.xpOf(mac), xpForRank(55) + 603, 'once');
   s.longswordInputs(mac);
   const second = await s.call('/v1/prof/craft', craft(mac, 'longsword:mithril'), mac.secret);
   assert.deepEqual([second.body.first, second.body.xp], [false, 100]);

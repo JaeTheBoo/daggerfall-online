@@ -469,19 +469,26 @@ records `tools/mutants/staff-world-events.json`.
 ## The Settings tab
 
 **What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
-(`server-account/src/staffConfig.js`) answers four groups it changes and three it only shows. Each setting comes with
+(`server-account/src/staffConfig.js`) answers five groups it changes and three it only shows. Each setting comes with
 its value, where that value comes from, and the input it takes. Under each row the page shows what it controls, then a
 line for each value saying what that value does, the one in force marked, then what it does unset (`valueLines`). The
-words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm and the limits,
+words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm, Jewelcrafting and the limits,
 `restartSettings.js` for the settings read at start, and the `shown*.js` lists for the rest.
 
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
 | Realm | `realm_config` rows `budget`, `progress` and `dungeons` (the day's dungeon odds, `03-World/Dungeon-Day-Rolls.md`) | `setBudgetConfig`, `setProgressConfig` and `setDungeonOdds`; the developers' realm doors use the first two too |
+| Jewelcrafting | `realm_config` rows `jewel:<part>`, one a part an Admin has changed (`src/net/jewelParts.js` names the parts and where each starts) | `setJewelPart` (`server-account/src/jewelParts.js`) |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
+
+**The Jewelcrafting switches.** Each part of the Jewelcrafting release has one. It is `on` for everyone, `dev` for
+developers and Admins only, or `off` for everyone. The gems that enemies drop have a share instead, from 0 to 100 per
+cent of the odds before the release. A part reads its own switch where it decides something, so a change works at once
+and with no restart. A switch whose part is not in the game yet changes nothing. The move to the Jewelcrafting
+profession has no switch, because it changed saved characters once.
 
 **What the read-only groups hold** (`server-account/src/shownSettings.js`). Every other value the three servers read
 from their environment: addresses, ports, process counts, folders, keys, the staff and title lists, Discord, Patreon

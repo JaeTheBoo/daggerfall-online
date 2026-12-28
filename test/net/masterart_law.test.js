@@ -39,7 +39,7 @@ test('MASTER-ART WHICH PIECES: every recipe of the nine kinds that wear a tier -
   assert.deepEqual([...new Set(RECIPES.filter((r) => !MASTER_KINDS.includes(r.kind)).filter(masterRecipe))], []);
   assert.deepEqual(['dagger:iron', 'cuirass:steel', 'staff:pine', 'longbow:pine', 'leather-cuirass:cured', 'garment-141:linen', 'ring:silver'].map((id) => masterGroupOf(recipeById(id))),
     ['Weapons', 'Armor', 'Weapons', 'Weapons', 'Armor', 'MensClothing', 'Jewellery']);
-  assert.deepEqual(['dagger:iron', 'staff:pine', 'leather-cuirass:cured', 'ring:silver'].map((id) => masterTrackOf(recipeById(id))), ['smithing', 'building', 'outfitting', 'smithing'], 'CRAFT3\'s merged tracks: a Ring\'s Smithing');
+  assert.deepEqual(['dagger:iron', 'staff:pine', 'leather-cuirass:cured', 'ring:silver'].map((id) => masterTrackOf(recipeById(id))), ['smithing', 'building', 'outfitting', 'jewelcrafting'], 'each its craft\'s track');
 });
 
 test('MASTER-ART THE LINES A PIECE MAY BE GIVEN are the ladder\'s for its group - every number, then every line that does something, each param the kind names on the piece; a garment\'s attribute Personality alone; never a technique (mutants: a proc offered as a number; the garment\'s every attribute; the technique let in)', () => {

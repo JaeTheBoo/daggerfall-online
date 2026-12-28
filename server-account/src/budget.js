@@ -20,6 +20,7 @@
 // refills it. The numbers below are the first setting, a guess the measure exists to replace.
 // ═══════════════════════════════════════════════════════════════════
 
+import { saveRealmConfig } from './realmConfig.js';
 import { DB_ROOT } from './service.js'; // SCALE4d: the binding a request's counted Proxy wraps - what the config is kept by
 
 /** The first setting, by level band: `upTo` the band's top level, `rate` the gold an hour of play may add, `cap` the most
@@ -125,15 +126,9 @@ export const forgetBudgetConfig = (/** @type {any} */ db) => {
 export async function setBudgetConfig(db, value, nowS, by) {
   const config = budgetConfigOf(value);
   if (!config) return null;
-  const was = await budgetRead(db).first();
-  await db
-    .prepare(
-      "INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-    )
-    .bind(JSON.stringify(config), nowS, by)
-    .run();
+  const was = await saveRealmConfig(db, 'budget', config, nowS, by);
   forgetBudgetConfig(db);
-  return { config, was: was?.value ?? null };
+  return { config, was };
 }
 /** The band a level plays in: the first whose top it does not pass, else the last. */
 export const bandOf = (/** @type {{ bands: readonly any[] }} */ config, /** @type {number} */ level) =>

@@ -11,10 +11,11 @@ import { tmpdir } from 'node:os';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import { CONFIG_ROUTES, staffConfig } from '../../server-account/src/staffConfig.js';
-import { RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
+import { RELAY_SETTING_DOCS, JEWEL_PART_DOCS } from '../../server-account/src/staffSettingDocs.js';
 import { RESTART_SETTINGS, RESTART_UNITS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
 import { SHOWN_SETTINGS, SHOWN_NOTE, UNLISTED_WORDS } from '../../server-account/src/shownSettings.js';
 import { createSettingsDoor } from '../../infra/realm/settingsDoor.mjs';
+import { JEWEL_PARTS } from '../../src/net/jewelParts.js';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
@@ -131,7 +132,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['jewel', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
   assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
@@ -343,6 +344,33 @@ test("the dungeons' odds are a realm line too: saved by their own law, read back
   const typeless = { ...odds, dungeonTypes: { 4: DEFAULT_DAY_ODDS.dungeonTypes[4] } };
   assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'realm', key: 'dungeons', value: typeless })).body, { error: 'config-value' });
   assert.deepEqual(service.audits('config-set').map((entry) => [entry.detail.key, entry.outcome]), [['dungeons', 'ok'], ['dungeons', 'failed']]);
+});
+
+test('the Jewelcrafting switches: each part stands at its first setting until an Admin changes it, and a change is read back and audited', async () => {
+  const service = await stand();
+  const switches = async () => groupOf(await service.admin('/v1/staff/config'), 'jewel').settings;
+  const first = await switches();
+  assert.deepEqual(first.map((setting) => [setting.key, setting.value, setting.held]), Object.entries(JEWEL_PARTS).map(([part, value]) => [part, value, false]));
+  assert.deepEqual(Object.keys(JEWEL_PART_DOCS), Object.keys(JEWEL_PARTS), 'each says what it does');
+  assert.ok(first.every((setting) => setting.words && setting.values && setting.unset && setting.options.every((option) => option.words)));
+
+  const set = (key, value) => service.admin('/v1/staff/config/set', { system: 'jewel', key, value });
+  assert.deepEqual((await set('sockets', 'dev')).body, { ok: true, system: 'jewel', key: 'sockets', value: 'dev' });
+  assert.deepEqual((await set('enemyGems', '50')).body, { ok: true, system: 'jewel', key: 'enemyGems', value: 50 }, 'a share typed as digits is kept as a number');
+  assert.equal((await set('sockets', 'off')).body.ok, true);
+  for (const [key, value] of [['sockets', 'maybe'], ['sockets', null], ['enemyGems', '101'], ['enemyGems', 'on']]) {
+    assert.deepEqual((await set(key, value)).body, { error: 'config-value' }, `${key}: ${value}`);
+  }
+  assert.deepEqual((await set('rerolls', 'off')).body, { error: 'config-key' });
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'realm', key: 'sockets', value: 'off' })).body, { error: 'config-key' }, 'a switch is no realm line');
+
+  const after = await switches();
+  const sockets = after.find((setting) => setting.key === 'sockets');
+  assert.deepEqual([sockets.value, sockets.held, sockets.by], ['off', true, 'SirMcMobdon']);
+  assert.equal(after.find((setting) => setting.key === 'enemyGems').value, 50);
+  assert.deepEqual(after.filter((setting) => setting.held).map((setting) => setting.key), ['enemyGems', 'sockets'], 'the others stand as they were');
+  const saved = service.audits('config-set').filter((entry) => entry.outcome === 'ok').map((entry) => entry.detail);
+  assert.deepEqual(saved.at(-1), { system: 'jewel', key: 'sockets', was: '"dev"', value: 'off' });
 });
 
 test("a status limit is set through the status page's own setter, checked and audited there", async () => {

@@ -102,7 +102,7 @@ async function stand() {
   const stores = (m) => raw.prepare('SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin').all(mac.id, mac.character, m).map((r) => [r.origin, Number(r.qty)]);
   const give = (m, origin, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, m, origin, qty);
-  const setXp = (xp, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'smithing', ?, NULL, ?, ?)
+  const setXp = (xp, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'jewelcrafting', ?, NULL, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec100 = excluded.spec100`).run(mac.id, mac.character, xp, spec100, NOON);
   const put = (material, qty, order = 'work') => s.call('/v1/stores/deposit', { character: mac.character, material, qty, held: qty, order, rid: rid() }, mac.secret);
   const cut = (recipe, extra = {}) => s.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra }, mac.secret);
@@ -153,8 +153,8 @@ test('CLOTH-GEMS service: a Flawless Ruby from the pack comes in by the loose do
     give('plank:ghostwood', 'own', 2);
     await put('gem:perfect-amber', 1);
     const wand = await cut('wand:ironwood:perfect-amber');
-    assert.deepEqual([wand.status, wand.body.first, wand.body.xp], [200, true, 6 * 20 + 500], JSON.stringify(wand.body));   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Smithing's share, the 500 it always was
-    assert.equal(firstCraftXp(recipeById('wand:ironwood:perfect-amber')), 500);
+    assert.deepEqual([wand.status, wand.body.first, wand.body.xp], [200, true, 6 * 20 + 2000], JSON.stringify(wand.body));
+    assert.equal(firstCraftXp(recipeById('wand:ironwood:perfect-amber')), 2000, 'Jewelcrafting\'s first-make share');
     give('gem:ruby', 'own', 1);
     const second = await cut('wand:ghostwood:ruby');
     assert.deepEqual([second.status, second.body.first], [200, false], 'the other wood, a plain gem: the same first');
