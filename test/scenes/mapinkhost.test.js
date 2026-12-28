@@ -58,5 +58,5 @@ test('nothing is warmed for a player whose map is the classic one', async () => 
   setPref('heldMap', false);
   const { jobs, regions, deps } = world();
   await warmWorldMap(deps);
-  assert.deepEqual([jobs, regions], [[], []]);
+  assert.deepEqual([jobs.map(({ kind }) => kind), regions], [[], []]);
 });
