@@ -90,7 +90,7 @@ function samePicture(trace, fit) {
 }
 
 /** The handlers a lanes worker serves (jobServer.js serveJobs' shape): states `world`, `tamriel` and `ports`, and the
- *  `lanes` job, worldLanes.js makePastBay's answer for the player's map pixel. */
+ *  `lanes` job, worldLanes.js makePastBay's answer for the player's map pixel, or for every lane (`here` null). */
 export function worldLanesHandlers() {
   /** @type {ReturnType<typeof lanesOfWorld>|null} */ let lanes = null;
   /** @type {any[]} */ let portList = [];
@@ -116,7 +116,7 @@ export function worldLanesHandlers() {
       },
     },
     jobs: {
-      /** @param {{ here: { x: number, y: number } }} input */
+      /** @param {{ here: { x: number, y: number }|null }} input */
       lanes({ here }) {
         if (!lanes) throw new Error('the lanes worker was handed no world');
         return lanes.makePastBay(here);

@@ -81,7 +81,7 @@ export const landedAbout = (pastTheBay, px, py) => pastTheBay.landedIn(px - LIVI
 /**
  * @param {{ places: import('../../world/worldWide/worldPlaces.js').WorldPlaces, populated: (type: number) => boolean,
  *   peopleAt: (px: number, py: number) => number|undefined, maps: { getClimateIndex: (x: number, y: number) => number },
- *   woods: any, roads: () => ({ roads: any, tracks: any } | null), marketBandOf?: (town: any, day: number) => (string|null),
+ *   woods: any, roads: () => ({ roads: any, tracks: any } | null), marketBandOf?: (town: any, day: number) => (string|null|undefined),
  *   pastTheBay?: ?{ build: () => number, landedIn: (x0: number, y0: number, x1: number, y1: number) => boolean,
  *     onRegion: (fn: (grid: { x0: number, y0: number, x1: number, y1: number }) => void) => void } }} o - `woods` the host's
  *   ground (its heightmap, the composed continent's past the Bay where the land stands); `roads` the drawn network

@@ -142,7 +142,7 @@ test('ETHER-CROSSING by source: asked at a helm in the exterior with no window u
   assert.match(src, /if \(!gamePaused\(\) && !_loading\) \{ etherCrossStep\(dt\); veilParty\.step\(dt\); \}/);   // PIN MOVED (VEIL-PARTY): her party's passage stepped beside it - PIN MOVED (AUDIT HORIZONTAL C5): with the frame's dt, its window in stepped time
   // PIN MOVED (HOST-SPLIT, SEA VENTURES 2026-10-22): the distance to land out of bootWorld (etherCrossing.js createCrossLand),
   // over the map's one water law - asked of it here by behaviour
-  assert.match(src, /const crossLandPx = createCrossLand\(seaPixel\), crossSeaPx = createCrossSea\(\(\) => worldLanes, \(\) => serpentOmen\?\.current\?\.\(\)\?\.site\);/);   // PIN MOVED (SEA-ROWS)
+  assert.match(src, /const crossLandPx = createCrossLand\(seaPixel\), crossSeaPx = createCrossSea\(\(\) => \(everyWayStands\(\) \? worldLanes : null\), \(\) => serpentOmen\?\.current\?\.\(\)\?\.site\);/);   // PIN MOVED (SEA-ROWS)
   const asked = [];
   const island = (x, y) => { asked.push(`${x},${y}`); return !(x === 13 && y === 10); };   // one pixel of land, three east
   const landPx = createCrossLand(island, 20);

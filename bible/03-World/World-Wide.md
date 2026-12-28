@@ -32,7 +32,9 @@ Bay's edge, as the same life the Bay has.
   a lane's water is sea at a pixel's four corners by CLIMATE.PAK's own climate; past it, the picture's open sea. Every
   raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A lane sails at most 400 packets. The lanes
   past the Bay are made on their own worker, from the same modules and bytes as the page's
-  (`src/scenes/naval/worldLanesWorker.js`).
+  (`src/scenes/naval/worldLanesWorker.js`). Until they stand no reader makes them: a port town's sea trips and a
+  carter's market past the Bay stay asked, its crews are not ashore, a port past the Bay counts no lane, and the
+  serpent's site and the open sea's crossing are asked again.
 - **Lanes past the Bay** (`src/scenes/naval/worldLanes.js` `beyondLaneWay`). A lane takes a way whose every step holds
   on the lane water and the kernel's ground, where one exists. Where a ragged coast's capes hide inside the picture's
   squares, it takes the picture's own way, and a leg that crosses a cape sails round it a map pixel at a time

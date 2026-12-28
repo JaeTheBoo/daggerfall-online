@@ -145,7 +145,7 @@ export const DRY_STEP_N = 80;
  *   fate?: (trip: Trip) => (Trip | undefined),
  *   lanesFrom?: (town: LwTown) => ({ to: LwTown, len: number, key: string, far?: boolean }[] | undefined),
  *   dryAt?: (nx: number, nz: number) => boolean,
- *   marketBandOf?: (town: LwTown, day: number) => (string | null),
+ *   marketBandOf?: (town: LwTown, day: number) => (string | null | undefined),
  *   waiting?: (town: LwTown) => boolean,
  *   waitingArea?: (area: number) => boolean,
  *   generation?: () => number,
@@ -442,7 +442,7 @@ export const marketDay = (town, day, band = null) => {
  * LW9: A CARTER'S DAY TO MARKET - the nearest town within reach that keeps a market (a city or a village of
  * MARKET_BLOCKS), on its MARKET DAY in the cycle (`marketDay`): out at first light, in by MARKET_IN_H (a walk longer than
  * that is too far - the next nearer), at the stall till MARKET_OUT_H, home by the evening. Null for none; undefined while
- * a way is asked.
+ * a way is asked, or a market's band is not yet known.
  * @param {Resident} res @param {LwTown} home @param {number} k @param {TripWorld} world
  * @param {{ start: number, len: number, pace: number, rng: () => number, memo?: Map<string, any> }} o - `memo` the trips' book, its ways kept by the pair
  * @returns {Trip|null|undefined}
@@ -456,7 +456,11 @@ export function marketTrip(res, home, k, world, { start, len, pace, rng, memo })
   const leave = Math.floor((5 + rng()) * 60);
   for (const to of near) {
     let day = -1;
-    for (let d = start; d < start + len; d++) if (marketDay(to, d, world.marketBandOf?.(to, d) ?? null)) { day = d; break; }   // TOWN-ECON TE3: its band kept for that day (AUDIT TOWN-ECON 2 LIV-9: read at its first asking)
+    for (let d = start; d < start + len; d++) {
+      const band = world.marketBandOf ? world.marketBandOf(to, d) : null; // kept for that day, read at its first asking
+      if (band === undefined) return undefined;
+      if (marketDay(to, d, band)) { day = d; break; }
+    }
     if (day < 0) continue;
     const way = wayBetween(home, to, world, memo, false);
     if (way === undefined) return undefined;

@@ -54,7 +54,8 @@ saved as modSaveData vendor `LivingWorld`.
 **The roads, the ports and the deep.** Travellers' trips are drawn a cycle of days at a time from their seed
 (`trips.js`), walked by day on the Travel Options planner's roads and camped by night. Trouble on a leg is rolled
 against the party's strength, and a player near at that minute sees it fought and can turn it (`trouble.js`). A sea
-leg rides the sea lanes' packets, and a port's sailors are their crews (`portCrews.js`). An adventurer's dive goes in
+leg rides the sea lanes' packets, and a port's sailors are their crews (`portCrews.js`). A port town's lanes, berths and
+crews are told once the ways they read are made (`src/scenes/livingWorld/livingLanes.js`). An adventurer's dive goes in
 at the dungeon's door; the fallen lie where they fell, with a keepsake the player may carry home to their household
 (`keepsake.js`). A traveller slain is gone for good, and a newcomer takes the place after the town mourns (`lives.js`).
 

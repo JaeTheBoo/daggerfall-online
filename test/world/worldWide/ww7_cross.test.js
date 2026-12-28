@@ -546,7 +546,7 @@ test('WW7-10 THE SEA\'S TRADE PAST THE BAY: a port\'s lanes are counted off the 
   assert.equal(host.prosperityOf(12), p(12, 1), 'the lanes moved: counted again');
   lanes = null;
   assert.equal(host.prosperityOf(11), p(11, 0), 'none standing: none');
-  assert.match(hostText('src/scenes/world.js'), /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\), bayLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.bay\(\) : null\) \}\);/, 'the world\'s lanes, and the Bay\'s for a Bay port');
+  assert.match(hostText('src/scenes/world.js'), /portLanes: \(\) => \(lanesStand\(\) \? worldLanes\.all\(\) : null\), bayLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.bay\(\) : null\) \}\);/, 'the world\'s lanes, and the Bay\'s for a Bay port');
 });
 
 test('A BAY PORT\'S LANES ARE THE BAY\'S LIST ALONE: its count is read off the Bay\'s lanes and never makes the world\'s, and it is the count the world\'s list gives; a port past the Bay still reads the world\'s (mutants: the Bay\'s list for a port past the Bay; the world\'s list for a Bay port)', () => {

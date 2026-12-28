@@ -1,10 +1,10 @@
 // @ts-check
 // The lanes past the Bay and across its edge, made on a worker (worldLanesWorker.js) and kept by the page's own book
-// (worldLanes.js keepPastBay). The page posts what the worker's readers are made from - the world once, the picture and
-// the ports past the Bay again whenever they move - and asks for what a list in reach of the player would make. Until
-// it is kept the ship feed waits and makes none of it itself (laneShips.js). With no worker (`?lanesthread=off`, none
-// to be made, or one that died too often) the feed makes it on the page a piece a frame. `?lanesthread=verify` makes
-// every answer on both threads and counts the differences.
+// (worldLanes.js keepPastBay). The page posts what the worker's readers are made from, each part again when it moves,
+// and asks for the lanes with the ways in reach of the player, or with every way. Until an answer is kept each reader
+// waits for the part it reads and makes none of it. With no worker (`?lanesthread=off`, none to be made, or one that
+// died too often) the page makes it. `?lanesthread=verify` makes every answer on both threads and counts the
+// differences.
 import { createJobClient, defaultSameAnswer } from '../../systems/threads/jobClient.js';
 import { tamrielTrace } from '../../world/tamriel/tamrielLand.js';
 import { tamrielFit } from '../../world/tamriel/tamrielFrame.js';
@@ -60,16 +60,17 @@ const pictureOf = (trace) =>
   };
 
 /**
- * The ship feed's worker for the lanes past the Bay and across its edge (laneShips.js `ahead`).
- * @param {{ lanes: ReturnType<typeof import('./worldLanes.js').createWorldLanes>,
- *   ports: { list: () => any[], version: () => string }, world: () => LanesWorldSource,
- *   makeWorker?: () => any, search?: string, log?: { warn: Function }, timer?: any }} o
- *   `lanes` the page's book; `ports` the ports past the Bay; `world` read once, at the first ask
+ * The page's worker for the lanes past the Bay and across its edge, the ship feed's and every other reader's: asked only
+ * once the map's directory stands, since `world` is read once. An ask for the lanes alone brings the ways at `playerAt`.
+ * @param {{ lanes: ReturnType<typeof import('./worldLanes.js').createWorldLanes>, world: () => LanesWorldSource,
+ *   ports: { list: () => any[], version: () => string }, playerAt: () => { x: number, y: number },
+ *   makeWorker?: () => any, search?: string, log?: { warn: Function }, timer?: any }} o `ports` the ones past the Bay
  */
 export function createWorldLanesAhead({
   lanes,
   ports,
   world,
+  playerAt,
   makeWorker = defaultLanesWorker,
   search,
   log = console,
@@ -120,12 +121,13 @@ export function createWorldLanesAhead({
       posted.version = version;
     }
   };
-  /** One ask at a time; its answer kept where the picture and the ports still stand as they stood when it was asked. */
-  const ask = (/** @type {{ x: number, y: number }} */ here) => {
+  /** One ask at a time; its answer kept where the picture and the ports still stand as they stood when it was asked.
+   *  @param {{ x: number, y: number }|null} here a list's place, or null: every lane and its way */
+  const ask = (here) => {
     postState();
     const madeFor = { trace: tamrielTrace(), version: ports.version() };
     asking = true;
-    client.run('lanes', { here: { x: here.x, y: here.y } }).then(
+    client.run('lanes', { here: here && { x: here.x, y: here.y } }).then(
       (made) => {
         asking = false;
         lanes.keepPastBay(made, madeFor);
@@ -137,6 +139,14 @@ export function createWorldLanesAhead({
       },
     );
   };
+  /** Whether a reader goes on: what it reads stands, or the page makes it itself (no worker). Not yet: the worker is
+   *  asked for `askFor()`'s part, and the reader waits and asks again.
+   *  @param {boolean} stands @param {() => { x: number, y: number }|null} askFor */
+  const standsOrAsks = (stands, askFor) => {
+    if (refused || stands || !client.onWorker) return true;
+    if (!asking) ask(askFor());
+    return false;
+  };
   return {
     /** Whether the feed waits for `net` (a LANE_NETS book) while this is at work. @param {string} net */
     makes: (net) => WORKER_LANE_NETS.includes(net),
@@ -145,11 +155,13 @@ export function createWorldLanesAhead({
      * (no worker). Not yet: the worker is asked, and the feed waits.
      * @param {{ x: number, y: number }} here
      */
-    ready(here) {
-      if (refused || !lanes.pastBayUnmade(here) || !client.onWorker) return true;
-      if (!asking) ask(here);
-      return false;
-    },
+    ready: (here) => standsOrAsks(!lanes.pastBayUnmade(here), () => here),
+    /** Whether a reader of the world's lanes (`all()`) finds them made, their ways aside. */
+    lanesReady: () => standsOrAsks(lanes.pastBayStands(), playerAt),
+    /** Whether a reader of one lane's `way` finds it made. @param {any} lane one of the lanes that stand now */
+    wayReady: (lane) => standsOrAsks(lanes.wayStands(lane), () => null),
+    /** Whether a reader of any lane's `way` finds every one made. */
+    everyWayReady: () => standsOrAsks(!lanes.pastBayUnmade(null), () => null),
     /** The job client, for the probes: its counts, and whether a worker takes the jobs. */
     client,
   };
