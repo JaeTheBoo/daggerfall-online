@@ -91,7 +91,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   answer once a frame.
 - **People indoors.** A building's floor is walked out by the collider before anyone stands on it, a tenth of a second
   and more for a tavern. That is done at most 8 ms a frame (`src/scenes/livingWorld/roomMeasure.js` `ROOM_SLICE_MS`),
-  and the people come in once it is done. The room is the same as one measured at once.
+  with the day's trips its lodgers are read from, and the people come in once it is done. The room is the same as one
+  measured at once.
 - **The first frame.** What a game's first frame reads for the first time is kept small or spread out. The ship feed
   makes the lanes past the Bay and each way in reach a piece a frame, and hands its list over once all stand
   (`src/scenes/naval/laneShips.js` `LANE_MAKING_MS`). A Bay port counts the Bay's lanes alone, which give its count

@@ -78,6 +78,7 @@ import { townClassOf, stillFlatOf } from '../../systems/livingWorld/looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { stepsDone } from '../../world/puddleMask.js';
 import { createRoomMeasure } from './roomMeasure.js';
+import { livingBooksNow } from './livingBooks.js';
 
 /** Who is inside is read this often (real seconds). */
 export const INDOOR_TICK_S = 1;
@@ -526,6 +527,8 @@ export function createLivingIndoors(deps) {
           groups.forEach((tb, ti) => { for (const i of tb) tableOf[i] = ti; });
           // AUDIT LW-ROOMS: where one alone at each faces - their table, or the room's open side there
           const face = spots.map((_, i) => faceOf(spots, groups[tableOf[i]], i, collider));
+          // the day's trips, which its lodgers and visitors are read from: after a load inside, nobody has asked them yet
+          if (b.town.o?.town) yield* livingBooksNow()?.warmSteps(b.town.o.town, b.town.dayOf(deps.clock())) ?? [];
           return { spots, groups, tableOf, face, beds };
         };
         if (!measure.isOf(b.key, collider)) { clear(); measure.begin(b.key, collider, lay()); }

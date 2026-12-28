@@ -52,5 +52,14 @@
     "tests": [
       "test/systems/livingWorld/roommeasure.test.js"
     ]
+  },
+  {
+    "name": "ROOM-MEASURE-trips-unasked",
+    "file": "src/scenes/livingWorld/livingIndoors.js",
+    "old": "          if (b.town.o?.town) yield* livingBooksNow()?.warmSteps(b.town.o.town, b.town.dayOf(deps.clock())) ?? [];\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
   }
 ]

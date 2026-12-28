@@ -3,6 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tavernHall } from '../../lwRoom.mjs';
+import { synthMap } from '../../lwRoads.mjs';
+import { TripBook, createLivingBooks } from '../../../src/scenes/livingWorld/livingBooks.js';
+import { CALENDAR_MPM } from '../../../src/systems/livingWorld/trips.js';
 import { createLivingIndoors, soundRoom, INDOOR_HOLD_MIN } from '../../../src/scenes/livingWorld/livingIndoors.js';
 import { createRoomMeasure, ROOM_SLICE_MS } from '../../../src/scenes/livingWorld/roomMeasure.js';
 import { FRAME_RATES } from '../../../src/systems/frameRates.js';
@@ -91,6 +94,24 @@ test('a room left half measured is let go, and the next visit measures its own (
     for (let frames = 0; layer.spots().length === 0 && frames < 500; frames++) frame();
     assert.deepEqual(layer.spots(), soundRoom(small.landing, small.collider, small.floorAt, [], [small.landing]));
   });
+});
+
+test('the day\'s trips are asked in the same slices, before the room\'s people are read (mutant: the trips left to the first look inside)', () => {
+  const map = synthMap({ dives: true, n: 9 });
+  const town = map.towns[Math.floor(map.towns.length / 2)];
+  const book = new TripBook();
+  createLivingBooks({ book, world: map.world, townOfId: (id) => map.towns.find((one) => one.mapId === id) ?? null, relations: () => createRelations(), mpm: () => CALENDAR_MPM, fresh: () => {} });
+  const hall = tavernHall({ w: 10, d: 8, tables: false, stair: false });
+  const today = Math.floor(EVENING / DAY_MIN), isAsked = () => book.has(`town:${town.mapId}:${today}`);
+  let wasAskedByThen = null;
+  const living = { o: { town }, dayOf: () => today, talkBeat: () => null, typeOf: () => BUILDING_TYPES.Tavern, insideAt: () => { wasAskedByThen ??= isAsked(); return []; } };
+  atPlaysRates(() => {
+    const { layer, frame } = tavernLayer(hall, { building: () => ({ key: 7001, town: living }) });
+    frame();
+    assert.equal(isAsked(), false, 'not in the frame the player came in');
+    for (let frames = 0; layer.spots().length === 0 && frames < 2000; frames++) frame();
+  });
+  assert.equal(wasAskedByThen, true);
 });
 
 test('a slice ends once its time is spent, and a step that throws ends the measure', () => {
