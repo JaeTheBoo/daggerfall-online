@@ -24,6 +24,7 @@ import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js';   // AUDIT 65 SL
 import { pageHas } from '../systems/pageQuery.js';   // AUDIT ANTICHEAT A1: the probe gate's one parse a search
 import { openGuardCeiling, closeGuardCeiling } from '../systems/powerCeiling.js';   // POWER-CEILING: the guards composed, held to one share kept
 import { shieldTake, shieldRuleFor, validShieldRule } from '../systems/spell/shieldRule.js';
+import { atFullHealth } from '../combat/armourSaved.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
 import { harmCauseLanding } from '../systems/harmCause.js';
 import { foeHarmLanding } from '../systems/harmMark.js';
@@ -407,7 +408,7 @@ const _landingsAtFull = new WeakSet();
  * @param {any} entity @returns {boolean}
  */
 function foeHitAtFull(entity) {
-  const full = entity.health >= (entity.maxHealth ?? Infinity);
+  const full = atFullHealth(entity);
   const landing = foeHarmLanding();
   if (!landing) return full && (_foeBlow() || _servedHurt);
   if (full) _landingsAtFull.add(landing);

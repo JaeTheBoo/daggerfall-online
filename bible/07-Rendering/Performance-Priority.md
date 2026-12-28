@@ -39,6 +39,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - Work that needs neither the GPU nor the page runs on a worker, with the page's own code, so its answer is the page's
   to the byte. The page keeps its own path for when no worker can run, and a test compares the two.
 - Far things run on a cadence the eye cannot tell from every frame.
+- Nothing in a frame reads the page's layout after the frame has written to it: the browser then lays the page out at
+  once, once for every such read.
 - Settings are read once a search, never parsed per frame: `src/systems/pageQuery.js` `pageParam`.
 
 ## How it works
@@ -89,6 +91,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   the warm). The atlas's check reads a capital only where it stands (`src/scenes/atlasHost.js`). A blade of grass asks
   the snow cover's lattice cell, kept between asks (`src/scenes/snowCoverHost.js`). The skin and two weather switches
   answer once a frame.
+- **People indoors.** A building's floor is walked out by the collider before anyone stands on it, a tenth of a second
+  and more for a tavern. That is done at most 8 ms a frame (`src/scenes/livingWorld/roomMeasure.js` `ROOM_SLICE_MS`),
+  with the day's trips its lodgers are read from, and the people come in once it is done. The room is the same as one
+  measured at once.
 - **The first frame.** What a game's first frame reads for the first time is kept small or spread out. The ship feed
   makes the lanes past the Bay and each way in reach a piece a frame, and hands its list over once all stand
   (`src/scenes/naval/laneShips.js` `LANE_MAKING_MS`). A Bay port counts the Bay's lanes alone, which give its count
@@ -143,6 +149,9 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   models are merged into one mesh and its flats of one picture into one batch (`src/scenes/yardBlockMerge.js`); its
   pieces are culled as the town's models are.
 - **Names** move by their transform, each value compared before it is written.
+- **A glyph that moves.** The browser makes a style pass for each animated picture on every frame. So the small moving
+  glyphs, by a name, in the chat and on the lists, are paused and stepped together on one clock, 15 times a second
+  (`src/ui/glyphMotion.js`). The shop's large drawing stays with the browser (`glyphSvgNode`'s `smooth`).
 - **Horses and boats.** A 3D horse is posed only where it is seen (`src/world/horseView.js`); a far boat, my own
   included, lives on the far law every `FAR_LIFE_EVERY` (4) frames (`src/scenes/comeSailAway/farLife.js`); a far
   captain keeps her watch on the same cadence; a held boat is drawn from what her walk found. A horse's look is dyed a
@@ -182,11 +191,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   `configure`), so the host's one object is keyed once and not every frame.
 - A key binding's answer is kept on the store until a binding changes (`src/systems/inputActions.js` `getBinding`,
   `codeForAction`; `src/ui/input.js` `swingCodes`): the HUD's key words and the swing's latch ask every frame.
-- The world frame reads the canvas's client size at its start and hands that read on. The tap's ray takes it, and
-  outdoors so do the lens, the travel readout, the lock dot, the world rect, the renderer, the name pass and the passes
-  drawn after the names: the ships' tags, the crew's bars and lines and the wild marks (`src/render/renderer.js`
-  `setWorldViewport`, `src/scenes/travelView.js` `drawHud`). A few outdoor passes read the layout themselves, the
-  spyglass among them, as a building's or a dungeon's passes do. A frame handed no size reads it in `beginFrame`.
+- The game canvas keeps its client size (`src/render/canvasSize.js`, set up in `src/main.js`): it is read off the page
+  once, and again after the window's `resize` or an observer's notice. So any pass, outdoors, in a building or in a
+  dungeon, may ask `canvas.clientWidth` with no layout made for it. The world frame also reads it once at its start and
+  hands that read to its outdoor passes (`src/render/renderer.js` `setWorldViewport`).
 - The frame clock trims its window in place; the stream's nearest-first comparator answers a sign, so a sort boxes no
   number; a port's sounding asks the tile under a point from numbers alone (`tileMapIndexAtXZ`), where each ask minted
   two vectors.

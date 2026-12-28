@@ -33,8 +33,9 @@ test('CLASSIC-CURSOR the boot: the arrow is laid before the renderer, with no ga
   const main = rd('src/main.js').toString();
   // PIN MOVED (GPU-TRAIL, 2026-10-24): the crash trail's door stands between the canvas and the renderer - it counts the
   // canvas before the renderer's first object (render/gpuTrail.js) and asks no game data; its lines alone are admitted,
-  // with the door that builds the renderer's first programs before it is made (render/birthPrograms.js): no game data
-  assert.match(main, /\n {2}installCursor\(\);[^\n]*\n {2}const canvas = document\.getElementById\('c'\);\n(?: {2}(?:\/\/ |const gpuTrail = | {2}\? await import\('\.\/render\/gpuTrail\.js'\)|await import\('\.\/render\/birthPrograms\.js'\))[^\n]*\n)* {2}const renderer = new Renderer\(canvas\);/);
+  // with the door that builds the renderer's first programs before it is made (render/birthPrograms.js) and the canvas's
+  // kept size (render/canvasSize.js): no game data
+  assert.match(main, /\n {2}installCursor\(\);[^\n]*\n {2}const canvas = document\.getElementById\('c'\);\n(?: {2}(?:\/\/ |keepCanvasSize\(canvas\);|const gpuTrail = | {2}\? await import\('\.\/render\/gpuTrail\.js'\)|await import\('\.\/render\/birthPrograms\.js'\))[^\n]*\n)* {2}const renderer = new Renderer\(canvas\);/);
   assert.doesNotMatch(main, /installCursor\(getBytes\)/);
   assert.doesNotMatch(rd('src/ui/cursor.js').toString(), /CURSOR\.IMG'|fetchBytes/, 'DFU reads no cursor from the game\'s files');
   const pad = rd('src/ui/gamepadInput.js').toString();

@@ -214,8 +214,8 @@
   {
     "name": "SHOP-origin-moves-for-less-motion",
     "file": "src/ui/playerBadge.js",
-    "old": "  const motion = stillness() ? null : (GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (g.key)] ?? null); // SHOP",
-    "new": "  const motion = GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (g.key)] ?? null; // SHOP",
+    "old": "  stillness() ? null : (GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (key)] ?? null);",
+    "new": "  GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (key)] ?? null;",
     "tests": [
       "test/ui/shop_window.test.js"
     ]

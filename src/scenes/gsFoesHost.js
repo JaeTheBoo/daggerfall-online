@@ -13,6 +13,7 @@ import { ledHeld } from '../systems/ledDoor.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { armourStopped } from '../combat/hitBeforeArmour.js';
+import { healthArmourSaved } from '../combat/armourSaved.js';
 import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { showArmourStopped, showDodgingWord } from '../ui/hitNumbers.js';
@@ -103,7 +104,7 @@ export const servedRoll = (harm) => ({
     // the word the server's roll gave this player's Dodging, and what this player's armour stopped, said as this page's
     // own roll would say them
     showDodgingWord(harm.dodging ?? null);
-    showArmourStopped(armourStopped(damage, harm.armourTimes ?? 1));
+    showArmourStopped(healthArmourSaved(target, damage, armourStopped(damage, harm.armourTimes ?? 1)));
     // the server pays back what answers a blow it rolled, from the same powers
     servedPlayerBlow(attacker);
     return damage;

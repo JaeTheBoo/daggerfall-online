@@ -53,19 +53,19 @@ const forts = (p) => p.activeEffects.filter((a) => a.kind === 'fortifyAttribute'
 test('GIFT-ONE: a mate\'s Mega Shield (Shield twice, level 30) lands ONE pool of 3001 - as the caster\'s own cast of it does - never the report\'s two', () => {
   const mega = buildCustomSpell({ slots: [SHIELD, SHIELD], rangeType: 3, name: 'Mega Shield' });
   const rule = shieldRuleFor(mkPlayer());
-  assert.deepEqual(rule, { share: 40, cap: 45 }, 'the level-30 caster\'s Alteration 50: its cap three times the mark');
+  assert.deepEqual(rule, { share: 40, cap: 58 }, 'the level-30 caster\'s Alteration 50: its cap as many times the mark as foes strike harder');
   const gift = giftOf(mega, 30, rule);
   assert.deepEqual(gift.spell.effects.map((e) => e.type), [35, 35], 'both Shields ride the frame');
   const me = mkPlayer();
   receiver(me).applySpellToPlayer(gift.spell, gift.level, null, { allyCast: true });
-  assert.deepEqual(shields(me).map((a) => [a.startingShield, a.shieldRemaining, !!a.bundleAlly, a.bundleName, a.shieldShare, a.shieldCap]), [[3001, 3001, true, 'Mega Shield', 40, 45]], 'one pool, the mate\'s, of 3001, under the mate\'s rule');
+  assert.deepEqual(shields(me).map((a) => [a.startingShield, a.shieldRemaining, !!a.bundleAlly, a.bundleName, a.shieldShare, a.shieldCap]), [[3001, 3001, true, 'Mega Shield', 40, 58]], 'one pool, the mate\'s, of 3001, under the mate\'s rule');
   // the caster's own cast of the same record: one pool too (the law the gift now keeps)
   const caster = mkPlayer();
   receiver(caster).applySpellToPlayer(buildCustomSpell({ slots: [SHIELD, SHIELD], rangeType: 0, name: 'Mega Shield' }), 30, null, {});
   assert.deepEqual(shields(caster).map((a) => a.startingShield), [3001]);
-  // a blow of 172 gives the one pool its capped 45; a pool's last 5 bust it, with no second pool behind it
-  assert.equal(damageShieldPool(me, 172), 127);
-  assert.equal(shields(me)[0].shieldRemaining, 2956);
+  // a blow of 172 gives the one pool its capped 58; a pool's last 5 bust it, with no second pool behind it
+  assert.equal(damageShieldPool(me, 172), 114);
+  assert.equal(shields(me)[0].shieldRemaining, 2943);
   shields(me)[0].shieldRemaining = 5;
   assert.equal(damageShieldPool(me, 3000), 2995, 'the one pool busts and the rest gets through');
   assert.equal(shields(me).length, 0);

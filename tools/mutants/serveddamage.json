@@ -74,8 +74,8 @@
   {
     "name": "SERVED-a-sigil-at-the-pages-renown",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  const renown = served ? (attacker.servedRenown ?? null) : _renown;",
-    "new": "  const renown = _renown;",
+    "old": "export const powersRenown = (entity) => (servedRecord(entity) ? (entity.servedRenown ?? null) : _renown);",
+    "new": "export const powersRenown = () => _renown;",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
     ]

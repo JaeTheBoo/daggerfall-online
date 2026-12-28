@@ -178,6 +178,6 @@ test('LW-FIX1 the streaming host: the deep passes by the player\'s own dead (sla
   assert.match(w, /return !turns\.fallen\.has\(key\) && !turns\.spared\.has\(key\) && !turns\.slain\.has\(key\) && !turns\.died\.has\(key\) && !livingDivers\?\.stood\(r\.trip\.id, r\.res\.id\);/);
   assert.match(w, /livingTurnsFresh\(\);   \/\/ LW-FIX1: a turn made below[^\n]*\n\s*livingMemoFresh\(\);[^\n]*\n\s*const turns = livingRelations\.turns\(\);\n\s*_livingRemainsList = here \? fallenIn\(/);
   assert.match(w, /livingTurnsFresh\(\);   \/\/ LW-FIX1: the books fresh below too\n\s*livingMemoFresh\(\);[^\n]*\n\s*_livingDiversList = here \? diversAt\(/);
-  assert.match(w, /if \(!livingWorldOn\(\) \|\| _mode\(\) !== 'interior'\) \{ if \(livingIndoors\?\.size \|\| livingIndoors\?\.spots\(\)\.length\) livingIndoors\.clear\(\); return; \}/);
-  assert.match(w, /if \(livingIndoors\?\.size \|\| livingIndoors\?\.spots\(\)\.length\) livingIndoors\.clear\(\);   \/\/ LW8: the street again/);
+  assert.match(w, /if \(!livingWorldOn\(\) \|\| _mode\(\) !== 'interior'\) \{ if \(livingIndoors\?\.holdsRoom\) livingIndoors\.clear\(\); return; \}/);
+  assert.match(w, /if \(livingIndoors\?\.holdsRoom\) livingIndoors\.clear\(\);   \/\/ LW8: the street again/);
 });

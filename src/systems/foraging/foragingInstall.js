@@ -373,10 +373,12 @@ function addLootItems(items, { table, count }, luck, quality, rolls = _random) {
   }
   return added;
 }
-/** ForagingLoot_OnLootSpawned (IL_0520): PlayerActivate's event over a shelf or a house container. */
+/** ForagingLoot_OnLootSpawned (IL_0520): PlayerActivate's event over a shelf or a house container. Drawn on the
+ *  raiser's dice when it hands them: the server's stock names each list's dice, and a list rolled again is the same. */
 export function onForagingContainerLoot(args) {
   if (!foragingOn() || !Array.isArray(args?.items) || args.buildingType == null) return 0; // `Interior != null`
-  return addLootItems(args.items, containerLootDraw(args, _random), args.luck ?? 50, args.quality ?? 0);
+  const rolls = args.rolls ?? _random;
+  return addLootItems(args.items, containerLootDraw(args, rolls), args.luck ?? 50, args.quality ?? 0, rolls);
 }
 /** ForagingLoot_OnDungeonLootSpawned (IL_084c): LootTables' event over a pile, by the index it was generated at. */
 export function onForagingPileLoot(args) {

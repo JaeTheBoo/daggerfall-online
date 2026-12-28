@@ -47,10 +47,55 @@
   {
     "name": "ARMOUR-STOPPED-the-court-silent",
     "file": "src/scenes/plainBlowOnMe.js",
-    "old": "  showArmourStopped(told - landed);\n",
+    "old": "  showArmourStopped(healthArmourSaved(entity, landed, told - landed, { foeHit: false }));\n",
     "new": "",
     "tests": [
       "test/net/gate/breacharmour.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-SAVED-past-the-health",
+    "file": "src/combat/armourSaved.js",
+    "old": "  return Math.min(most, landed + stopped) - Math.min(most, landed);",
+    "new": "  return stopped;",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-SAVED-the-last-point-at-full",
+    "file": "src/combat/armourSaved.js",
+    "old": "foeHit && atFullHealth(entity) ? entity.health - 1 : entity.health",
+    "new": "entity.health",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-SAVED-a-served-blow-whole",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "showArmourStopped(healthArmourSaved(target, damage, armourStopped(damage, harm.armourTimes ?? 1)));",
+    "new": "showArmourStopped(armourStopped(damage, harm.armourTimes ?? 1));",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-SAVED-my-pages-blow-whole",
+    "file": "src/ui/hitNumbers.js",
+    "old": "    showArmourStopped(healthArmourSaved(resolution.target, resolution.damage, stopped));",
+    "new": "    showArmourStopped(stopped);",
+    "tests": [
+      "test/ui/enhanced/armourStopped.test.js"
+    ]
+  },
+  {
+    "name": "ARMOUR-SAVED-a-boss-blow-whole",
+    "file": "src/scenes/plainBlowOnMe.js",
+    "old": "healthArmourSaved(entity, landed, told - landed, { foeHit: false })",
+    "new": "told - landed",
+    "tests": [
+      "test/scenes/plainBlowOnMe.test.js"
     ]
   }
 ]

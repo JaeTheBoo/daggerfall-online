@@ -74,6 +74,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   `src/combat/hitBeforeArmour.js`). Blows within `ARMOUR_JOIN_MS` are one sum. A blow the game server rolled carries
   its share (`ar`, `Server-Combat.md`), and a plain blow of a breach boss or the Sky Ketch says its own cut. A spell
   meets no armour and says nothing. The classic HUD shows no numbers.
+- **That number counts only health the blow could take** (`healthArmourSaved`, `src/combat/armourSaved.js`): what the
+  blow would take without the armour, less what it takes with it. A blow that leaves a player at full health at 1 either
+  way says nothing. The guards that come after the armour, a Shield among them, are not counted.
 - **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). Every strike that lands heals at once. A
   weapon's leech, a Vampiric Effect that strikes and the Berserker's leech together give back at most 5% of the player's
   maximum health a strike, at least a point. Each foe a swing hits is a strike of its own, and no time stands between

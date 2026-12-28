@@ -1,10 +1,12 @@
 // @ts-check
 // What my armour stopped of a blow on me, said under the reticle (src/ui/hitNumbers.js showArmourStopped): for a blow my
-// page rolled, one the game server rolled, and a breach body's.
+// page rolled, one the game server rolled, and a breach body's. It counts only health the blow could take
+// (src/combat/armourSaved.js).
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armourStopped } from '../../../src/combat/hitBeforeArmour.js';
+import { atFullHealth, healthArmourSaved } from '../../../src/combat/armourSaved.js';
 import { calculateAttackDamage, registerAttackResolutionListener } from '../../../src/combat/formulas.js';
 import { installPcaao, uninstallPcaao } from '../../../src/combat/pcaao.js';
 import { GS_HARM_ARMOUR_MAX, readGsHarm } from '../../../src/net/gsWire.js';
@@ -39,6 +41,20 @@ test('armour stopped: the points are of the hit before armour, at the scale the 
   assert.deepEqual([armourStopped(10, 4), armourStopped(30, 1.5), armourStopped(3, 1), armourStopped(0, 4)], [30, 15, 0, 0]);
 });
 
+test('armour saved: only the health the hit could take counts, and a foe\'s hit at full health can take all but a point', () => {
+  const hurt = { health: 300, maxHealth: 500 };
+  const full = { health: 500, maxHealth: 500 };
+  assert.equal(healthArmourSaved(hurt, 100, 50), 50, 'a hit well inside the health: all the armour stopped');
+  assert.equal(healthArmourSaved(hurt, 100, 5000), 200, 'without the armour it takes all 300, with it 100');
+  assert.equal(healthArmourSaved(hurt, 400, 5000), 0, 'it kills either way');
+  assert.equal(healthArmourSaved(full, 450, 5000), 49, 'at full health a foe\'s hit leaves a point');
+  assert.equal(healthArmourSaved(full, 3000, 2500), 0, 'cut to the same 499 with the armour and without it');
+  assert.equal(healthArmourSaved(full, 450, 5000, { foeHit: false }), 50, 'a world boss\'s strike leaves none');
+  assert.equal(healthArmourSaved({ health: 0, maxHealth: 500 }, 5, 5), 0, 'the dead lose nothing more');
+  assert.equal(healthArmourSaved({}, 100, 5000), 5000, 'no health known: no limit');
+  assert.deepEqual([atFullHealth(full), atFullHealth(hurt), atFullHealth({ health: 5 })], [true, false, false]);
+});
+
 test('armour stopped: a sum under the reticle, one line for blows that land together, none without the enhanced HUD', () => {
   assert.equal(showArmourStopped(12), null, 'no enhanced HUD mounted: nothing drawn');
   withNumbers((dom) => {
@@ -70,6 +86,8 @@ test('armour stopped: a blow my page rolled says what the armour took of it; a b
       assert.ok(landed > 0 && heard.armourCut.before > heard.armourCut.after, 'the plate cut it');
       const stopped = Math.round(landed * (heard.armourCut.before / heard.armourCut.after - 1));
       assert.deepEqual(dom.words(), [['hitnum hitnum-armour', `Armor stopped ${stopped}`]], 'at the foe\'s own scale, as the damage is');
+      blowAt(me(true, { health: landed }));
+      assert.deepEqual(dom.words(), [['hitnum hitnum-armour', `Armor stopped ${stopped}`]], 'a blow that takes all my health through the plate adds nothing');
     });
   } finally {
     registerAttackResolutionListener('test:armour', null);
@@ -90,5 +108,7 @@ test('armour stopped: a blow the game server rolled carries the share on its fra
   withNumbers((dom) => {
     const landed = servedRoll(/** @type {any} */ (harm)).calculateAttackDamage(orc({ damageScale: 3 }), me());
     assert.deepEqual([landed, dom.words()], [6, [['hitnum hitnum-armour', 'Armor stopped 18']]]);
+    servedRoll(/** @type {any} */ (harm)).calculateAttackDamage(orc({ damageScale: 3 }), me(true, { health: 10 }));
+    assert.deepEqual(dom.words().at(-1), ['hitnum hitnum-armour', 'Armor stopped 22'], 'joined: 18, and 4 of the 10 health the second could take');
   });
 });

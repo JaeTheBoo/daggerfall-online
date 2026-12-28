@@ -8,6 +8,7 @@
 import { setPlayerAttackHook, registerAttackResolutionListener } from '../combat/formulas.js';
 import { dodgingWord, isFoeBlowAtPlayer } from '../combat/dodgeRoll.js';
 import { armourStopped, beforeArmourTimes } from '../combat/hitBeforeArmour.js';
+import { healthArmourSaved } from '../combat/armourSaved.js';
 import { t } from '../systems/textManager.js';
 import { createNumberField } from './combatNumbers/numberField.js';
 
@@ -144,8 +145,9 @@ export const ARMOUR_JOIN_MS = 600;
 /** What my armour stopped, as it last rose: its node, its sum and when it began. @type {{ node: any, points: number, at: number } | null} */
 let _armourShown = null;
 
-/** What my armour stopped of a blow on me, `points` of damage, under the reticle: nothing under a point or without the
- *  enhanced HUD. A blow the game server rolled says it from its frame, a world boss's from its own landing. */
+/** What my armour stopped of a blow on me, `points` of the health the blow could take (combat/armourSaved.js), under the
+ *  reticle: nothing under a point or without the enhanced HUD. A blow the game server rolled says it from its frame, a
+ *  world boss's from its own landing. */
 export function showArmourStopped(points, { now = Date.now() } = {}) {
   if (!registered || !(points >= 1)) return null;
   const joins = _armourShown?.node.isConnected && now - _armourShown.at <= ARMOUR_JOIN_MS ? _armourShown : null;
@@ -177,7 +179,8 @@ export function mountHitNumbers() {
   registerAttackResolutionListener(FOE_BLOW_HEARD, (resolution) => {
     if (!isFoeBlowAtPlayer(resolution.attacker, resolution.target) || resolution.target.peer) return;
     showDodgingWord(dodgingWord(resolution, resolution.damage));
-    showArmourStopped(armourStopped(resolution.damage, beforeArmourTimes(resolution)));
+    const stopped = armourStopped(resolution.damage, beforeArmourTimes(resolution));
+    showArmourStopped(healthArmourSaved(resolution.target, resolution.damage, stopped));
   });
 }
 /** For tests and the classic skin's guarantee: nothing registered. */
