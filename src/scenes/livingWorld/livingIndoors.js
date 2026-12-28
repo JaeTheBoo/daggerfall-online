@@ -76,6 +76,8 @@ import { roomKindOf, minstrelLine } from '../../systems/livingWorld/lines.js';
 import { lwSeed, textSeed } from '../../systems/livingWorld/seed.js';
 import { townClassOf, stillFlatOf } from '../../systems/livingWorld/looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
+import { stepsDone } from '../../world/puddleMask.js';
+import { createRoomMeasure } from './roomMeasure.js';
 
 /** Who is inside is read this often (real seconds). */
 export const INDOOR_TICK_S = 1;
@@ -145,9 +147,9 @@ export const INDOOR_WALK_SPEED = 1.2;
  *   walked as the room's people walk it (LW8c's `walkable`: the collider's own step up)
  * @param {(x: number, y: number, z: number) => (number|null)} floorAt - the floor's height under a point, or null
  * @param {readonly number[][]} [keepClear] @param {readonly number[][]} [waysIn] - AUDIT-E4: the building's other ways in
- * @returns {number[][]}
+ * @returns {Generator<undefined, number[][]>} its steps, one a cell walked out of
  */
-export function soundRoom(origin, collider, floorAt, keepClear = [], waysIn = []) {
+export function* soundRoomSteps(origin, collider, floorAt, keepClear = [], waysIn = []) {
   const far = (p, list, d) => list.every((q) => Math.hypot(p[0] - q[0], p[2] - q[2]) >= d);
   const y0 = floorAt(origin[0], origin[1] + 0.5, origin[2]);
   const start = [origin[0], y0 != null && Number.isFinite(y0) ? y0 : origin[1], origin[2]];   // on the floor under the way in
@@ -174,6 +176,7 @@ export function soundRoom(origin, collider, floorAt, keepClear = [], waysIn = []
       cells.push([q[0], y, q[2]]);
       if (cells.length >= INDOOR_CELLS) break;
     }
+    yield;
   }
   const spots = [];
   for (const [k, p] of cells.entries()) {
@@ -184,6 +187,9 @@ export function soundRoom(origin, collider, floorAt, keepClear = [], waysIn = []
   }
   return spots;
 }
+/** The room sounded at once (soundRoomSteps, run to its end).
+ * @param {Parameters<typeof soundRoomSteps>} room @returns {number[][]} */
+export const soundRoom = (...room) => stepsDone(soundRoomSteps(...room));
 
 /**
  * LW-LODGE: WHERE A LODGER STANDS BY THEIR BED - from the bed (its Rest marker: where the player is laid to sleep, the
@@ -408,6 +414,8 @@ export function stirPlace(room, standing, id, spot, stirs, walkable) {
 export function createLivingIndoors(deps) {
   /** @type {{ key: number, spots: number[][], face: number[][], order: number[], tableOf: number[], beds: { feet: number[], yaw: number }[], holds: number } | null} */
   let room = null;
+  /** the room's measure while it is taken, a slice a frame (roomMeasure.js) */
+  const measure = createRoomMeasure();
   /** @type {Map<string, { res: any, spot: number, bed: number, next: number, stirs: number, walk: { from: number[], to: number[], t: number, dur: number } | null, flat?: { archive: number, record: number } | null }>}
    *  who stands where - LW8c: when each next stirs (real seconds), how often they have, and a walk under way; LW-LODGE: a
    *  lodger up in their room at their bed (-1: in the common room, at `spot`); LW-LOOKS: the still picture one stands as */
@@ -455,6 +463,7 @@ export function createLivingIndoors(deps) {
     stood.clear();
     inside = [];
     room = null;
+    measure.forget();
     timer = Infinity;
     arriving = true;
     list.length = 0;
@@ -497,19 +506,19 @@ export function createLivingIndoors(deps) {
      */
     frame(dt, feet, viewYaw, eye) {
       const b = deps.building();
-      if (!b?.town || deps.ready?.() === false) { if (room || stood.size) clear(); return; }
+      if (!b?.town || deps.ready?.() === false) { if (room || stood.size || measure.underWay) clear(); return; }
       if (!room || room.key !== b.key) {
-        clear();
         const origin = deps.origin() ?? feet;
         const collider = deps.collider();
         // AUDIT LW-ROOMS: the room as its build hung it - every door shut (an open one is no wall to the collider: a door
         // left open laid the room out anew, its every drinker elsewhere, and walked the common room into the bedrooms)
-        const lay = () => {
+        const lay = function* () {
           // LW-LODGE: where a lodger stands by each of the room's beds - AUDIT LW-ROOMS: kept clear of the floor's places as
           // the building's own people are (every one, at their post at the hour or not: the hour, a shop shut or a
           // guild's door laid out another room)
           const beds = collider ? (deps.beds?.() ?? []).map((m) => bedStand(m, collider, deps.floorAt)) : [];
-          const spots = collider ? soundRoom(origin, collider, deps.floorAt, [...deps.staticFeet(), ...beds.map((x) => x.feet)], deps.waysIn?.() ?? []) : [];
+          yield;
+          const spots = collider ? yield* soundRoomSteps(origin, collider, deps.floorAt, [...deps.staticFeet(), ...beds.map((x) => x.feet)], deps.waysIn?.() ?? []) : [];
           // LW8b: the room fills table by table - the tables in the building's deal, each its spots in turn (LW-ROOMS: a
           // table's people in sight of one another, and the deal's tables apart first)
           const groups = spreadTables(spots, tablesOf(spots, dealOf(b.key, spots.length), (i, j) => inSight(collider, spots[i], spots[j])));
@@ -519,7 +528,10 @@ export function createLivingIndoors(deps) {
           const face = spots.map((_, i) => faceOf(spots, groups[tableOf[i]], i, collider));
           return { spots, groups, tableOf, face, beds };
         };
-        const { spots, groups, tableOf, face, beds } = collider && deps.doorsShut ? deps.doorsShut(lay) : lay();
+        if (!measure.isOf(b.key, collider)) { clear(); measure.begin(b.key, collider, lay()); }
+        const laid = collider && deps.doorsShut ? deps.doorsShut(measure.advance) : measure.advance();
+        if (!laid) return;   // nobody stands in a room not yet measured
+        const { spots, groups, tableOf, face, beds } = laid;
         // LW-ROOMS: what its floor holds - one to every INDOOR_FLOOR_M2 of it (its places, a lattice cell each); AUDIT
         // LW-ROOMS: a household at the least (a house of nine places held two of its family of three)
         const holds = Math.max(INDOOR_HOLD_MIN, Math.ceil((spots.length * INDOOR_APART_M ** 2) / INDOOR_FLOOR_M2));
@@ -756,6 +768,8 @@ export function createLivingIndoors(deps) {
     beds: () => room?.beds ?? [],
     /** The room's spots (the probes; the pins). */
     spots: () => room?.spots ?? [],
+    /** Whether a room is held or being measured: what the host lets go of on the way out. */
+    get holdsRoom() { return stood.size > 0 || measure.underWay || (room?.spots.length ?? 0) > 0; },
     /** LW-ROOMS: the table each of the room's spots is at (the probes; the pins). */
     tableOf: () => room?.tableOf ?? [],
     clear,

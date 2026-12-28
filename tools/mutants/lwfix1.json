@@ -95,7 +95,7 @@
   {
     "name": "LW-FIX1-empty-mode",
     "file": "src/scenes/world.js",
-    "old": "_mode() !== 'interior') { if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear(); return; }",
+    "old": "_mode() !== 'interior') { if (livingIndoors?.holdsRoom) livingIndoors.clear(); return; }",
     "new": "_mode() !== 'interior') { if (livingIndoors?.size) livingIndoors.clear(); return; }",
     "tests": [
       "test/systems/livingWorld/lwfix1_review.test.js"
@@ -104,7 +104,7 @@
   {
     "name": "LW-FIX1-empty-street",
     "file": "src/scenes/world.js",
-    "old": "    if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear();   // LW8: the street again",
+    "old": "    if (livingIndoors?.holdsRoom) livingIndoors.clear();   // LW8: the street again",
     "new": "    if (livingIndoors?.size) livingIndoors.clear();   // LW8: the street again",
     "tests": [
       "test/systems/livingWorld/lwfix1_review.test.js"
