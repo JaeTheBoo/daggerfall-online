@@ -734,9 +734,9 @@ test('AUDIT PROF-541 R2-H1: a station\'s steps where my guild holds the town, by
   // the host's wiring (world.js's boot closure - no test stands its seat and guild books up, the repo's exception): every
   // station's guard is it, written once
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /const myHall = \(profession\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), host\.guildBook\?\.guild\?\.id \?\? null, profession\);/);
+  assert.match(w, /const myHall = \(profession, guildId = host\.guildBook\?\.guildId\(\) \?\? null\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), guildId, profession\);/);
   assert.doesNotMatch(w, /alchemyHall|alchemySteps/, 'a mix takes no hall step');
-  assert.match(w, /const \{ seat \} = myHall\(recipeById\(recipe\)\?\.profession\);/);
+  assert.match(w, /const guildId = \(await host\.guildBook\?\.knownGuildId\(\)\) \?\? null;[^\n]*\n\s+const \{ seat \} = myHall\(recipeById\(recipe\)\?\.profession, guildId\);/);
   assert.match(w, /cookSteps: \(\) => myHall\('cooking'\)\.steps,/);
   assert.equal(w.match(/holder\?\.guild\?\.id === \(guildBook/g), null, 'no guard of its own left in world.js');
 });

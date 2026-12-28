@@ -8,6 +8,7 @@
 //
 // Not a DFU member: Daggerfall's books are files; this one is written from the server's Chronicle. Ledger A row.
 import { RSC, TOKEN_TEXT } from '../formats/textRsc.js';
+import { seatChronicleWords } from './seatChronicle.js';
 import { createBookReaderWindow } from './bookDoor.js'; // EB1: the reader's one door - it picks the skin's face
 import {
   hallOfRecordsChapters,
@@ -41,13 +42,14 @@ export function hallOfRecordsTokens(seat, rows, zero = null, armsOf = null, chap
     nl(),
   ]; // the blank row puts the face and the centring back
   const chapters = hallOfRecordsChapters(rows, seat, zero);
+  const chronicleWords = seatChronicleWords(rows, seat, zero);
   const said = hallOfRecordsChapterLines(chapterBook); // CHAP4d
   if (!chapters.length && !said.length) return [...out, text(HALL_OF_RECORDS_EMPTY), nl()];
   if (!chapters.length) out.push(text(HALL_OF_RECORDS_EMPTY), nl(), nl()); // CHAP4d: the seat's empty, its region's chapters not
   for (const c of chapters) {
     if (c.heading) out.push({ formatting: RSC.JustifyCenter }, text(upper(c.heading)), nl(), nl());
     out.push({ formatting: RSC.JustifyLeft });
-    for (const line of c.lines) out.push(text(line), nl(), nl());
+    for (const line of c.lines) out.push(text(chronicleWords(line)), nl(), nl());
   }
   const roll = hallOfRecordsRoll(rows, seat, armsOf); // HERALDRY-SHOWN
   if (roll.length) {

@@ -81,6 +81,7 @@ import { fightAnnouncement } from '../net/siege/siegeHerald.js'; // AUDIT-SEATS 
 import { GUILD_RANK_MASTER } from '../net/guild/guildLaw.js';
 import { tideLine } from '../net/tideLaw.js';
 import { drawSeatWorks, drawSeatGifts, giftDoneText } from './seatWorks.js'; // SEAT2b: the works; DOMAIN1: a member's gift
+import { seatChronicleWords } from './seatChronicle.js';
 import { towersText } from '../net/fortLaw.js'; // SEAT2b part two: the Watchtowers' word
 import { heraldryIndex, armsNamed } from '../net/heraldryIndex.js'; // HERALDRY-SHOWN: the Chronicle's guilds' heraldry, by tag (and name)
 import { heraldrySwatch, chronicleGuildOf } from './heraldrySwatch.js'; // HERALDRY-SHOWN (Seats-Arc 8.1): a Chronicle line under its guild's shield
@@ -1021,7 +1022,10 @@ export function createSeatTab(host, ui) {
         });
       }
       // SEAT1c: the Chronicle (SEAT0 9.2), newest first
-      const lines = (data.chronicle ?? []).map((r) => chronicleLine(r, seat, book.zero ?? null)).filter(Boolean); // SEASON1 part three: in its Season's words
+      const lines = (data.chronicle ?? [])
+        .map((r) => chronicleLine(r, seat, book.zero ?? null)) // SEASON1 part three: in its Season's words
+        .filter(Boolean)
+        .map(seatChronicleWords(data.chronicle, seat, book.zero ?? null));
       if (lines.length || host.readRecords) {
         const chron = panel(SEAT_PANELS.chronicle, 'seat-chroniclepanel');
         if (lines.length) {

@@ -567,5 +567,14 @@
     "tests": [
       "test/net/season1_client.test.js"
     ]
+  },
+  {
+    "name": "SEASON-WORKS-FELL-unsaid",
+    "file": "src/ui/seatChronicle.js",
+    "old": "return (line) => (seasonEnds.has(line) ? `${line} ${seasonWorksText()}` : line);",
+    "new": "return (line) => line;",
+    "tests": [
+      "test/ui/season1_records.test.js"
+    ]
   }
 ]

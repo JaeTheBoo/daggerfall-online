@@ -9233,6 +9233,7 @@ seat.bounty.denPaid,"Наградата ви плаща {n} сребро за л
 seat.charter.crown,"Кралската харта на {kingdom}"
 seat.charter.region,"Хартата на {region}"
 seat.charter.town,"Хартата на {town}"
+seat.chronicle.worksFell,"Всяко от укрепленията му загуби едно ниво."
 seat.edict.bountyDens,"Скривалищата на разбойниците и леговищата край града: хазната плаща {silver} сребро за всяко прочистено леговище от заделеното."
 seat.gift.campEmpty,"Обсадният лагер е празен."
 seat.gift.campHolds,"Обсадният лагер държи: {list}."

@@ -83,6 +83,12 @@ and change the battle, never the defence. A Bay seat's Bounty pays for camps cle
 hideouts and lairs (`BOUNTY_DEN_KINDS`). Holders wear titles and glyphs (`SEAT_CROWN_GLYPHS`); crowns take vassals by
 fealty (`FEALTY`).
 
+**A work's tier, up and down.** The Forge, Workshop and Apothecary each give the holder's members one quality step a
+tier on crafts made at any station in the town (`stationSteps`; `seatStepsFor` in `server-account/src/professions.js`
+checks the Charter). The page names the town with the craft, so a page's first craft waits for its guild
+(`GuildBook.knownGuildId`). Every work falls one tier at a Season's last Turning (`fortsSeasonStatements`) and when the
+seat changes hands (`fortsAfterCapture`). The holder raises it again from the stockpile.
+
 **The relay's own fighters under the game server.** Under the relay setting `BOSS_BLOWS` at `server`, a swing or a
 shaft on the Barracks' guards, the rebels or the Rebel Captain is rolled by the game server on the striker's record,
 as its page rolls it (`game-server/src/siegeBlows.js`). The referee then clips that number
@@ -90,7 +96,8 @@ as its page rolls it (`game-server/src/siegeBlows.js`). The referee then clips t
 players stays the page's.
 
 **Seasons, records and Tides.** A Season is `SEASON_WEEKS` (8) weeks; Season 0 ran `SEASON_ZERO_WEEKS`. Each seat keeps
-a Chronicle and a Hall of Records (`HALL_OF_RECORDS_ROWS`). Each kingdom, the Marches and the Free Lands roll one Tide a
+a Chronicle and a Hall of Records (`HALL_OF_RECORDS_ROWS`). The line of a Season's end says there that the works lost a
+tier (`src/ui/seatChronicle.js`). Each kingdom, the Marches and the Free Lands roll one Tide a
 week (`src/net/tideLaw.js` `TIDES`) that bends the economy and the Edicts' costs.
 
 ## Rules
@@ -121,6 +128,7 @@ crown castles' fields stand at the castle entrance DFU lands a player at.
 - `src/net/siege/siegeRef.js`, `src/net/siege/siegeSession.js`, `src/net/siege/siegeReceipt.js` - the refereed battle, the page's session, receipts
 - `src/net/fortLaw.js`, `src/net/tideLaw.js` - fortifications, revolts, Tides
 - `src/net/townSeatBook.js`, `src/ui/seatTab.js`, `src/systems/seatEdicts.js` - the page's book, the Seat tab, Edicts in town
+- `src/ui/seatChronicle.js`, `src/ui/hallOfRecords.js` - the Chronicle's words on the page, the Hall of Records
 - `server-account/src/seatInfluence.js`, `server-account/src/seatTurning.js`, `server-account/src/seatHolding.js`, `server-account/src/seatSiege.js`, `server-account/src/seatBattles.js`, `server-account/src/seatForts.js`, `server-account/src/seatPolitics.js`, `server-account/src/seatRoyal.js` - the service
 - `test/net/seat1a_service.test.js`, `test/net/seat1b_service.test.js`, `test/net/seat1c_service.test.js` - seats, influence, the Turning
 - `test/net/siege/seat2a_relay.test.js`, `test/net/seat2b_battle_law.test.js`, `test/net/pvpref_measure.test.js` - sieges

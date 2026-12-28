@@ -386,8 +386,8 @@
   {
     "name": "SEAT1c-tab-no-chronicle",
     "file": "src/ui/seatTab.js",
-    "old": "      const lines = (data.chronicle ?? []).map((r) => chronicleLine(r, seat, book.zero ?? null)).filter(Boolean); // SEASON1 part three: in its Season's words",
-    "new": "      const lines = []; // SEASON1 part three: in its Season's words",
+    "old": "        .map((r) => chronicleLine(r, seat, book.zero ?? null)) // SEASON1 part three: in its Season's words\n",
+    "new": "        .map((r) => r?.kind)\n",
     "tests": [
       "test/ui/seat1c_client.test.js"
     ]
