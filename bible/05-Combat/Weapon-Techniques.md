@@ -55,6 +55,9 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
   needs no ladder.
 - Never at a player: a technique's blow on a player's body takes a plain swing's test and number, and its shaft passes
   them by (`playerBody`). In a duel or bout between players the key refuses.
+- A Piercing Shot strikes each body once and flies on, up to its number (`techniquePierces`). Its shaft remembers the
+  bodies it struck (`StruckBodies`): a foe by its record, and a body the relay runs (a boss, a crystal or a
+  tuning-fork, one of a boss's host) by its stand-in, since the dungeon makes that body's record anew each time it asks.
 - Nothing outruns the referee: a leap or dash moves at most `TECHNIQUE_MAX_SPEED` (12 m/s); a Volley's shafts fall
   0.27 s apart.
 - Paid like a swing: fatigue through the host's drain, one arrow a shaft, a skill tally a shaft, then the cooldown.
@@ -77,10 +80,12 @@ ladder's switch.
 - `src/combat/technique/techniqueRoster.js` - the roster, bands, chances, families
 - `src/combat/techniques.js` - the runner
 - `src/combat/technique/volleyFall.js` - a Volley's fall, the runner's and the game server's
+- `src/combat/technique/struckBodies.js` - the bodies a Piercing Shot has struck
 - `src/combat/technique/techniqueBlow.js`, `techniqueFx.js` - the blow, the feel
 - `src/ui/techniqueCard.js`, `src/ui/techniqueGlyph.js` - the card's block
 - `test/systems/tech1_roster.test.js`, `tech1_runner.test.js`, `tech1_audit.test.js` - roster, line, runner, laws
 - `test/scenes/tech1_hosts.test.js` - the four hosts, the keys
+- `test/scenes/pierceonce.test.js` - a Piercing Shot through every kind of body, in the dungeon's own lane
 - `test/systems/techfx1.test.js`, `test/ui/techcard1.test.js` - the feel, the card
 
 ## Open

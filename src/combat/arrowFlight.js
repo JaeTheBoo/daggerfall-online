@@ -42,6 +42,7 @@ import { playerWeaponHitEntity } from '../systems/worldTick.js';   // DISC10-D H
 import { sparedByPlayer } from './friendlyFire.js';   // SHIPMATES: the player's shaft passes their own crew by
 import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
 import { blowMult, scaleBlowDamage, playerBody, tellTechniqueLanded } from './technique/techniqueBlow.js';   // TECH1: a technique's shaft - its weight, and never a player's body
+import { StruckBodies } from './technique/struckBodies.js';
 import { takeOwed } from '../systems/playerDoor.js';   // AUDIT MARTIAL L2 F5: the follow-ups a shaft owes a body the relay runs
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 
@@ -151,14 +152,14 @@ export function syncStuckArrowDraws(loot, draws, held, meshOf) {
   }
 }
 
-/** TECH1: a piercing technique shaft that has just struck `ref` - it notes the foe and flies on while it has foes left to
+/** A piercing technique's shaft that has just struck `body`: it notes the body and flies on while it has bodies left to
  *  strike (`pierce`, its number); answers whether it flies on. Every other shaft stops on what it strikes. Shared by the
  *  dungeon's own missile lane (scenes/dungeonContext.js). */
-export function techniquePierces(m, ref) {
-  const t = m?.technique;
-  if (!t || !(t.pierce > 1)) return false;
-  (t.struck ??= []).push(ref);
-  return t.struck.length < t.pierce;
+export function techniquePierces(shaft, body) {
+  const technique = shaft?.technique;
+  if (!technique || !(technique.pierce > 1)) return false;
+  (technique.struck ??= new StruckBodies()).add(body);
+  return technique.struck.length < technique.pierce;
 }
 /** AUDIT FB1031 F2: the bodies shaft `m` may strike, and no other (TRUNK-FOES' cover law reads them - a body it flies
  *  through held cover open for it). A drawn one any body; a foe's me (`meetsMe`) and every foe but its shooter
