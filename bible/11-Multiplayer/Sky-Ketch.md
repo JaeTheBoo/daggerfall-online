@@ -51,6 +51,10 @@ A carrier walks at `KT_CARRY_PACE` with its weapon put up. Any blow, a fall, or 
 `KT_CELL_LIES_MS`. A cradle recharges in `KT_CRADLE_BACK_MS`; spiders pour from the vents every `KT_SPIDER_EVERY_MS`,
 at carriers first.
 
+A cell belongs to its room, the hold or the bridge (`inCellRoom`, `src/net/ketch/ketchDeck.js`). A leap of any height
+keeps it, and the mast-lift's foot is part of the hold. Carried out of its room, it is lost. A cell let go in a high
+leap comes to rest on the floor (`restingY`).
+
 **The Tonal Warden** (`src/net/ketch/ketchWarden.js`, the boss seam). Each fighter brings `KW_TTK_S` seconds of reference
 damage to its health; a fight empty for `KW_LOST_MS` is lost.
 

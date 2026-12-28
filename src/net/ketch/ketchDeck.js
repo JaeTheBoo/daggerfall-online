@@ -480,10 +480,18 @@ export function hazardsBetween(t0, t1, { gallery = true, hold = true } = {}) {
 
 // ── WHERE A BODY STANDS ────────────────────────────────────────────────────────────────────────────────────────
 const inBox = (B, x, z, pad = 0) => x >= B.x0 - pad && x <= B.x1 + pad && z >= B.z0 - pad && z <= B.z1 + pad;
-const near = (y, Y, band = 2.5) => Math.abs(y - Y) <= band;
+/** Feet this far over or under a floor still stand on it (m) - a step, a cradle's block, a short leap. */
+const FLOOR_BAND_M = 2.5;
+const near = (y, Y, band = FLOOR_BAND_M) => Math.abs(y - Y) <= band;
+/** The hold ends this far under the gallery's floor (m). The deck between them and a crouched body keep the feet of the
+ *  highest leap below it, and feet on the landing stand above it. */
+const HOLD_TOP_GAP_M = 0.8;
+/** Are feet at (x, y, z) in the hold, from its floor to its ceiling? A leap of any height in the hold stays in it. */
+const inHold = (x, y, z) => y >= KT_HOLD.y - FLOOR_BAND_M && y < KT_GALLERY.y - HOLD_TOP_GAP_M && inBox(KT_HOLD, x, z);
 /**
  * The part of the ship a point (the deck's frame) stands in: 'anchor', 'waist', 'gallery', 'landing', 'hold', 'top' (the
  * main top and its yard), 'sailwalk', 'gangway', 'bridge', 'cabin', 'lift' (in the cage's shaft), or null (the open sky).
+ * The hold reaches to its ceiling and the bridge has only sky over it, so no leap takes a body out of either.
  * @param {number} x @param {number} y @param {number} z
  */
 export function deckZoneAt(x, y, z) {
@@ -495,16 +503,16 @@ export function deckZoneAt(x, y, z) {
     y < KT_LIFT.y1 - 1
   )
     return 'lift';
+  if (y >= KT_BRIDGE.y - FLOOR_BAND_M && onBridge(x, z, 0.5)) return 'bridge';
+  if (inHold(x, y, z)) return 'hold';
   if (near(y, 0)) {
     if (inBox(KT_ANCHOR, x, z)) return 'anchor';
     if (inBox(KT_WAIST, x, z)) return 'waist';
-    if (Math.hypot(x - KT_BRIDGE.x, z - KT_BRIDGE.z) <= KT_BRIDGE.r + 0.5) return 'bridge';
     if (inBox(KT_CABIN, x, z)) return 'cabin';
     if (gangwayHolds(x, z, 0.5)) return 'gangway';
   }
   if (near(y, KT_GALLERY.y) && (inBox(KT_GALLERY, x, z) || inBox(KT_LANDING, x, z)))
     return inBox(KT_LANDING, x, z) ? 'landing' : 'gallery';
-  if (near(y, KT_HOLD.y) && inBox(KT_HOLD, x, z)) return 'hold';
   if (
     near(y, KT_MAIN_TOP.y) &&
     (Math.hypot(x - KT_MAIN_TOP.x, z - KT_MAIN_TOP.z) <= KT_MAIN_TOP.r + 0.5 ||
@@ -520,6 +528,12 @@ export function deckZoneAt(x, y, z) {
     return 'sailwalk';
   return null;
 }
+/**
+ * Are feet at (x, y, z) in `room`, the one an aether cell is of? The mast-lift's foot is in the hold: its cage stands
+ * there until the engine is fed, and its doorway is two steps from a socket.
+ * @param {'hold' | 'bridge'} room @param {number} x @param {number} y @param {number} z @returns {boolean}
+ */
+export const inCellRoom = (room, x, y, z) => (room === 'hold' ? inHold(x, y, z) : deckZoneAt(x, y, z) === room);
 /** Does the gangway hold (x, z), `pad` m about? */
 export function gangwayHolds(x, z, pad = 0) {
   const G = KT_GANGWAY,
@@ -541,3 +555,9 @@ export const zoneFloorY = (zone) =>
       : zone === 'top'
         ? KT_MAIN_TOP.y
         : 0;
+/**
+ * The height a thing let go at feet height `y` in `zone` comes to rest at: that height for feet on the floor or near it,
+ * the floor itself for feet higher up in a leap, so nobody has to leap to take it up again.
+ * @param {string} zone @param {number} y @returns {number}
+ */
+export const restingY = (zone, y) => (near(y, zoneFloorY(zone)) ? y : zoneFloorY(zone));

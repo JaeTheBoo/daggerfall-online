@@ -155,8 +155,8 @@
   {
     "name": "KTB-a-cell-carried-up-the-stair",
     "file": "src/net/ketch/ketchBrain.js",
-    "old": "    else if (c.on === 'hold' ? zone !== 'hold' : zone !== 'bridge') dropCell(V, b.sub, null, now, 'left', out);",
-    "new": "    else if (c.on === 'hold' ? zone === null : zone === null) dropCell(V, b.sub, null, now, 'left', out);",
+    "old": "    else if (!inCellRoom(c.on, b.x, b.y, b.z)) dropCell(V, b.sub, null, now, 'left', out);",
+    "new": "    else if (deckZoneAt(b.x, b.y, b.z) === null) dropCell(V, b.sub, null, now, 'left', out);",
     "tests": [
       "test/net/ketch/ketch_brain.test.js"
     ]
@@ -219,8 +219,8 @@
   {
     "name": "KTB-the-bridge-cells-without-the-ward",
     "file": "src/net/ketch/ketchBrain.js",
-    "old": "      discord = V.sg === KT_STAGE.bridge && zone === 'bridge' && !!V.wf?.ward;",
-    "new": "      discord = V.sg === KT_STAGE.bridge && zone === 'bridge' && !!V.wf;",
+    "old": "      discord = V.sg === KT_STAGE.bridge && inCellRoom('bridge', at.x, at.y, at.z) && !!V.wf?.ward;",
+    "new": "      discord = V.sg === KT_STAGE.bridge && inCellRoom('bridge', at.x, at.y, at.z) && !!V.wf;",
     "tests": [
       "test/net/ketch/ketch_brain.test.js"
     ]
@@ -439,6 +439,33 @@
     "file": "src/net/ketch/ketchBrain.js",
     "old": "    Object.freeze(\n      clearOf('bridge', KT_BRIDGE.x + (x - KT_BRIDGE.x) * 0.62, KT_BRIDGE.z + (z - KT_BRIDGE.z) * 0.62, 1.0),\n    ),",
     "new": "    Object.freeze(clearOf('bridge', KT_BRIDGE.x + (x - KT_BRIDGE.x) * 0.62, KT_BRIDGE.z + (z - KT_BRIDGE.z) * 0.62, 0)),",
+    "tests": [
+      "test/net/ketch/ketch_brain.test.js"
+    ]
+  },
+  {
+    "name": "KTB-a-cell-let-go-in-a-leap-left-in-the-air",
+    "file": "src/net/ketch/ketchBrain.js",
+    "old": "      y: restingY(c.on, at.y),",
+    "new": "      y: at.y,",
+    "tests": [
+      "test/net/ketch/ketch_brain.test.js"
+    ]
+  },
+  {
+    "name": "KTB-a-cell-lost-in-the-lift-doorway",
+    "file": "src/net/ketch/ketchDeck.js",
+    "old": "(room === 'hold' ? inHold(x, y, z) : deckZoneAt(x, y, z) === room)",
+    "new": "(deckZoneAt(x, y, z) === room)",
+    "tests": [
+      "test/net/ketch/ketch_brain.test.js"
+    ]
+  },
+  {
+    "name": "KTB-a-cell-in-the-lift-doorway-past-taking-up",
+    "file": "src/net/ketch/ketchBrain.js",
+    "old": "V.sg === KT_STAGE.engine && inCellRoom('hold', at.x, at.y, at.z),",
+    "new": "V.sg === KT_STAGE.engine && deckZoneAt(at.x, at.y, at.z) === 'hold',",
     "tests": [
       "test/net/ketch/ketch_brain.test.js"
     ]
