@@ -21,7 +21,7 @@ import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
 import { controllerLook } from '../player/lookFilter.js';
-import { craftedText, essenceReforgeRefusal, mintPieces, REFORGE_LOST_TEXT, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT } from '../systems/smithItems.js';
+import { craftedText, essenceReforgeRefusal, REFORGE_LOST_TEXT, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT } from '../systems/smithItems.js';
 import { craftXpText } from '../ui/craftXpWords.js';
 import { createFishItem } from '../systems/deepWater/deepWatersFishItems.js';
 import { createGatherHost } from './gatherHost.js';
@@ -64,6 +64,8 @@ import { skyMinutes } from '../systems/worldTick.js';
 import { createStationFees, stationRoomOf, visitedCaravanOf, workRefusalText } from './stationFeeHost.js';
 import { createProfScrolls } from './profScrollHost.js';
 import { treeKind } from './treeHost.js';
+import { madeByCraft, madeByMix, madeByWork } from '../ui/professions/madeItems.js';
+import { showMade } from '../ui/professions/madeShow.js';
 import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
 import { utcDayOfMs } from '../net/nodeLaw.js';
@@ -177,6 +179,7 @@ export function createProfessionsHost(host) {
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
+        showMade: (press) => showMade(press, { entity: playerEntity, name: (k) => materialLabel(k), picture: (k, wake) => materialPicture(k, { onReady: wake }) }),
         ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft
         // BAG1 (bible/06-Systems/Materials-Bag.md): THE STORES PAGE'S OTHER HALF - what is carried put in (the bag's first,
@@ -221,8 +224,9 @@ export function createProfessionsHost(host) {
           if (!r?.ok) return { ok: false, text: r?.kept ? `${st.kept}${chain ? ` ${chain}` : ''}` : `${workRefusalText(r)}${movedFirstText(r)}${chain ? ` ${chain}` : ''}` };
           const paid = f.fee > 0 && !r.elsewhere;
           const rec = recipeById(recipe);
-          const made = rec?.kind === 'siege' ? storedText(rec.name, Number(r.data.count) || 1) : craftedText(mintPieces(r.data));   // SEAT2b part two: a Ram Kit is the Stores'
-          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${f.fee} gold` : ''}.` };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
+          const pieces = madeByCraft(rec, r.data, st.xp);
+          const made = pieces.stored ? storedText(rec.name, pieces.stored.count) : craftedText(pieces.items);   // SEAT2b part two: a Ram Kit is the Stores'
+          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${f.fee} gold` : ''}.`, made: pieces };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
         },
         stock: async (material, qty, counter = stockOf(material)?.counter) => {
           const r = await profBook.stock(material, qty);
@@ -273,7 +277,7 @@ export function createProfessionsHost(host) {
           const land = () => recordLacks(playerEntity.items, use);
           const r = await profBook.mix(keys, tries, name, { fee: press && !press.home ? fee : 0, pay: press?.pay ?? null, away: !f, land, use }, profMintCraft);
           if (!r?.ok) return { ok: false, text: r?.kept ? mixKeptText() : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
-          return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0) };
+          return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0), made: madeByMix(r.data, professionName('alchemy')) };
         },
         // PROF12: THE ENCHANTING STATION the player stands at (a Mages Guild hall, its fee a piece; a home's), the pack's crafted
         // pieces it lists (DISENCHANT-SAID: made by the page's module - profPages.js disenchantableOf - a piece under one
@@ -420,7 +424,7 @@ export function createProfessionsHost(host) {
           const xpWord = professionName(smeltRecipe(r.data.recipe)?.xp ?? 'smithing');
           const how = [r.data.clean === true ? 'a clean chisel' : null, r.data.first === true ? 'your first' : null].filter(Boolean).join(', ');
           const where = madeWhere(r.data.put);   // AUDIT BAG1 B9: where the work went - the bag, the pack, or the Stores' room
-          return { ok: true, text: `${verb} ${made} ${materialCountLabel(out, made)}${r.data.xp > 0 ? ` (+${r.data.xp} ${xpWord} experience${how ? `, ${how}` : ''})` : ''}${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.${where ? ` ${where}` : ''}` };
+          return { ok: true, text: `${verb} ${made} ${materialCountLabel(out, made)}${r.data.xp > 0 ? ` (+${r.data.xp} ${xpWord} experience${how ? `, ${how}` : ''})` : ''}${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.${where ? ` ${where}` : ''}`, made: madeByWork(out, made, r.data.xp, xpWord) };
         },
       });
       // PROF9 (bible/06-Systems/Professions-Arc.md 9.3: "the whole party"): A FEAST SHARED - eaten, its spell record goes

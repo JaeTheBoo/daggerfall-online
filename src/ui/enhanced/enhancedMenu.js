@@ -180,6 +180,7 @@ import { drawPixelGround } from '../pixelGround.js';
 // renders the tab, so the front door still reads no game state.
 import { sheetModel } from './enhancedCharSheet.js';
 import { profPagesShown, PROF_PAGE_SECTIONS, drawProfessionsPage, drawStoresPage, resetProfPages, profActUnderWay, setDownProfAct } from '../professions/profPages.js';   // PROF1: the Professions and Stores pages, online
+import { madeBoxOpen } from '../professions/madeBox.js';
 import { drawCraftingPage, PROF_STATS_PAGES } from '../professions/profPages.js';   // CRAFT-HALL
 import { boundKeyName } from '../tutorialPopup.js';   // CRAFT-HALL: names the Professions key on the Crafting page
 import { vendorPageShown, VENDOR_PAGE_SECTIONS, drawVendorPage } from '../vendor/vendorPage.js';   // HOME-VENDOR: the Vendor page
@@ -6409,6 +6410,7 @@ function onKey(e) {
   // not walk this screen's back stack out from under it.
   if (assetPickerOpen()) return;
   if (askUp) return;   // AUDIT GROWTH LANE3-9: and the Yes/No card answers its own keys
+  if (madeBoxOpen()) return;   // and the finished-pieces window over a station's page
   // FIX-F: ...and so does an ARMED REBIND. This handler is on the GLOBAL
   // in capture, so it runs before the Controls pane's own listener and
   // would eat the one key DFU lets through: ReservedKeys is empty in DFU

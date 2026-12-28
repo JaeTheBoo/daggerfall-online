@@ -222,6 +222,9 @@ window shows. The ask is kept until it is answered, and its potions are minted o
 `src/systems/alchemyItems.js`). Just above Mix the window says the potions, the XP and the effects found, and the
 cauldron stays.
 
+**The potions shown.** The mixed potions also show in the window of finished pieces, which can mix the same again
+(`Professions-Arc.md`). No window opens once the maker is shut.
+
 **The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect in a box with its
 magnitude and duration, a helpful one green and a harmful one red. A "?" box for each effect its reader cannot read
 yet comes under them (`mixedPotionLines`). A named bottle adds "Named by its maker",
