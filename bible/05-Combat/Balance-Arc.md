@@ -89,9 +89,10 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 ## Rules
 
 - No band-aid: every change removes a cause or extends an existing law (Mac).
-- **A player's attack is never limited** (PLAYER-DAMAGE) (the owner). No rule caps or cuts what a player's blow, shot or
-  spell does to an enemy, by the hit, by the second or by the kind of attack. A fight that is too short or too easy is
-  answered on the enemy: its health first. An enemy's own armour, resistances and saving throws still count.
+- **A player's attack is never limited** (PLAYER-DAMAGE) (the owner). No rule caps what a player's blow, shot or spell
+  does to an enemy, by the hit, by the second or by the kind of attack. A fight that is too short or too easy is
+  answered on the enemy first: its health. A source of a player's damage may be made weaker where it is needed. An
+  enemy's own armour, resistances, immunities and saving throws still count.
 - **The older limits that still stand.** No new one joins them:
   - The Curbing trait: one blow takes at most `CURB_SHARE` (5%) of the foe's health (`Boss-Traits.md`).
   - A staff event's mini boss: a spell lands a tenth, and one hit takes at most `STAFF_BOSS_HIT_SHARE` (1%) of its

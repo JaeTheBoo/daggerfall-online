@@ -30,8 +30,9 @@ every province, or its page says where it does not and why. Key a pixel by `worl
 the Bay's own data, read behind `inBay` with a `BAY-OWN:` comment. Pins hold a case past the Bay.
 `test/tooling/tamrielwide.test.js` holds the tree to `tools/tamrielWideBaseline.json`, which only goes down.
 
-**PLAYER-DAMAGE.** What a player's attack does to an enemy is never limited, capped or cut (the owner). To make a fight last
-longer, scale the enemy: its health first (`05-Combat/Balance-Arc.md`, Rules).
+**PLAYER-DAMAGE.** What a player's attack does to an enemy is never capped or limited (the owner). To make a fight last
+longer, scale the enemy first: its health. A source of a player's damage may be made weaker where it is needed
+(`05-Combat/Balance-Arc.md`, Rules).
 
 **HOST-SPLIT: the hosts do not grow.** `bootWorld`, `createWorldModes`, `buildDungeonContext`, `bootExterior`,
 `createNavalHost` and `createComeSailAwayRuntime` keep their state in one function's scope. New behaviour goes into a
