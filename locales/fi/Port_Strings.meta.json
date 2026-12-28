@@ -18594,6 +18594,16 @@
   "tr": "39763edac409",
   "by": "claude-in-session"
  },
+ "trade.counter.all": {
+  "en": "6b42874e3cd2",
+  "tr": "df15716f5bd3",
+  "by": "claude-in-session"
+ },
+ "trade.counter.identifyAll": {
+  "en": "43d9703d6645",
+  "tr": "5f01e325cf99",
+  "by": "claude-in-session"
+ },
  "travel.carriage.driversFaction": {
   "en": "9fb00692a5af",
   "tr": "e5d82089d1f1",

@@ -45,9 +45,15 @@ formulas. The vendored record is `vendor/pcaao/`.
      (the owner, `Combat.md`).
   9. Past 100 an attribute counts on its curve, so the shield's and natural resistance's discarded clamps hold
      (`04-Characters/Attributes.md`).
+- A tenth departure: a metal of the light or the mail set (Brigandine, Mail) never stops less of a blow than a cheaper
+  one (`firstRowOf`). The mod reads a piece at the row of its own armour value, and its first two rows are plain
+  leather's, strong against blunt weapons, and plain chain's, strong against blades. By those rows Brigandine Steel stops
+  half of what Brigandine Iron does. So such a metal takes the best row from its plain material's to its own. Leather,
+  fur, chain and plate keep the mod's rows.
 - The port's armour points (an affix's, a set's) take a share off the damage, as the mod's armour does, and not off the
   chance to be hit (`Balance-Arc.md`).
-- The part of a foe's blow past 30 points takes less of the foe's scale (heavy harm, `Balance-Arc.md`).
+- The part of a foe's blow past 30 points, its critical strike with it, takes less of the foe's scale (heavy harm,
+  `Balance-Arc.md`).
 - Not the mod's either: a foe built against a player past level 10 misses that player less often, after the clamp
   (the hero's accuracy, `Balance-Arc.md`). A foe's blow at a player takes no Dodging off its sum: the player's Dodging
   rolls after the clamp (`Balance-Arc.md`).
@@ -66,6 +72,7 @@ v1.40 source naming what the decompiler numbered.
 - `src/combat/pcaao.js` - every formula; `src/combat/pcaaoMeanerMonsters.js` - its monster table
 - `src/systems/enchantments.js`, `src/systems/conditionRepair.js` - Repairs Objects, weapon condition pools
 - `test/systems/pcaao.test.js` - the formulas, the departures, the shield
+- `test/systems/rri1_items.test.js` - the light and mail metals in order
 - `test/systems/wear_vanilla.test.js` - the wear modules off
 - `test/systems/mend_worn.test.js`, `test/systems/weaponpool.test.js`, `test/systems/itemwalk.test.js` - repair, pools,
   save walks

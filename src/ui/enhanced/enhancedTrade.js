@@ -74,6 +74,7 @@ import { ownTimeLeftText, ownTimeLeftShort } from '../../systems/worldTick.js'; 
 import { shopliftAttempt } from '../../systems/theft.js';
 import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
 import { serviceServed, askService } from '../../systems/counterServiceAsk.js';
+import { identifyAllLot, identifyAllText } from '../identifyAll.js';
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { entityMaxEncumbrance } from '../../combat/formulas.js';
 import { cannotRemoveItemText } from '../../systems/createItem.js';
@@ -658,11 +659,9 @@ function askedService(price) {
   const d = deps;
   const m = mode;
   void askService(d.entity, m, [...stagedForCost()], price, d.priceCtx?.() ?? {}, (lot, g) => d.commit?.(m, lot, g, null)).then((out) => {
-    if (!out.ok) {
-      if (out.text) d.say?.(out.text, 2);
-      return;
-    }
-    audio.playOneShot(SOUND.GoldPieces, 1);
+    if (out.ok) audio.playOneShot(SOUND.GoldPieces, 1);
+    else if (out.text) d.say?.(out.text, 2);
+    // a refusal too: the parts before the one refused are done and paid for
     if (deps === d) render();
   });
 }
@@ -757,6 +756,22 @@ function sellJunk() {
   modeAction();   // the counter's own price and its confirm
   render();
   return laid;
+}
+
+/** Identify all's pieces at this counter now (ui/identifyAll.js); none in any other mode. */
+function identifyAllNow() {
+  return mode === 'Identify' ? identifyAllLot(deps.packItems?.() ?? [], staged, deps) : { toStage: [], count: 0 };
+}
+/** Every unidentified piece of the pack onto the counter in one press, then the counter's own price and confirm. */
+function identifyAll() {
+  for (const item of identifyAllNow().toStage) {
+    clearLightSourceOnLeave(item, deps.entity, true);
+    move(item, deps.packItems(), staged);
+  }
+  selected = null;
+  playTransferSound();
+  modeAction();
+  render();
 }
 
 /** The footer's one primary button, doing whichever of its jobs the
@@ -1063,6 +1078,12 @@ function footer() {
     const j = el('button', 'act sell-junk', `Sell junk (${junk.length})`);
     j.onclick = sellJunk;
     bar.append(j);
+  }
+  const { count: unidentified } = identifyAllNow();
+  if (unidentified) {
+    const all = el('button', 'act identify-all', identifyAllText(unidentified));
+    all.onclick = identifyAll;
+    bar.append(all);
   }
   const clearBtn = el('button', 'act', 'Clear');
   clearBtn.onclick = () => { clear(); render(); };

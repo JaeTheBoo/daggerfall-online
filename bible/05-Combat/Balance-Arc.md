@@ -53,9 +53,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   and hero multipliers together (`damageScale`). At a player, a blow's roll takes the whole scale up to 30 points
   (`HEAVY_ROLL_FROM`). The part past 30, and all of a foe's spell, take 40% of it (`HEAVY_SCALE_SHARE`), and never less
   than their own roll. So a foe whose scale is 2.5 or less casts at its plain strength, and one at 3.9 casts at 1.55
-  times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
-  the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
-  it. A foe's harm at an ally or another foe takes the whole scale.
+  times it. Health grows slower than the scale, no armour meets a spell, and only a few foes strike past 30: the Liches,
+  the Daedra Lord and their like. A critical strike counts in the roll: both combat cores cut after it and before the
+  armour. A foe's harm at an ally or another foe takes the whole scale.
 - **No one hit kills from full health** (`foeHitAtFull`, `src/characters/playerEntity.js`). A foe's hit that would take a
   player at full health to dead leaves them at 1, and spends no death save. A hit is a blow, a shot, a spell, or one
   round of what a spell left. A spell of two harms is one hit. The next hit at 1 kills. A fall, a trap, a poison's
@@ -89,6 +89,16 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 ## Rules
 
 - No band-aid: every change removes a cause or extends an existing law (Mac).
+- **A player's attack is never limited** (PLAYER-DAMAGE) (the owner). No rule caps or cuts what a player's blow, shot or
+  spell does to an enemy, by the hit, by the second or by the kind of attack. A fight that is too short or too easy is
+  answered on the enemy: its health first. An enemy's own armour, resistances and saving throws still count.
+- **The older limits that still stand.** No new one joins them:
+  - The Curbing trait: one blow takes at most `CURB_SHARE` (5%) of the foe's health (`Boss-Traits.md`).
+  - A staff event's mini boss: a spell lands a tenth, and one hit takes at most `STAFF_BOSS_HIT_SHARE` (1%) of its
+    health, split among its fighters (`11-Multiplayer/Staff-Events.md`).
+  - The world bosses and invasions: a player's damage a second and one blow each have a limit by level
+    (`BUCKET_RATE_X`, `HIT_CAP_X`, `src/net/gate/gateBrain.js`; the Sea Serpent has its own).
+  - A spell's weaker damage effects land at half, and worn Critical Strike counts a quarter past +100 (both on this page).
 - **A blow paid back never kills.** Thorns and Spite never take a foe's last point (`paidBack`,
   `src/systems/playerDoor.js`); the kill is the player's (Mac: make the best balancing decisions). Nor do a foe's
   thorns take the player's, and all of them together take at most 5% of the player's maximum health a second

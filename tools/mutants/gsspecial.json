@@ -353,8 +353,8 @@
   {
     "name": "SPECIAL-a-boss-takes-the-blow-whole",
     "file": "game-server/src/foes.js",
-    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;\n",
-    "new": "    const d = limited;\n",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = struck;\n",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "SPECIAL-a-boss-takes-a-spell-as-a-blade",
     "file": "game-server/src/foes.js",
-    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;\n",
-    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), false) : limited;\n",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), false) : struck;\n",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -371,8 +371,8 @@
   {
     "name": "SPECIAL-a-boss-share-for-one",
     "file": "game-server/src/foes.js",
-    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;\n",
-    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, 1, how.kind === 'spell') : limited;\n",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, 1, how.kind === 'spell') : struck;\n",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -380,8 +380,8 @@
   {
     "name": "SPECIAL-any-foe-takes-a-boss-share",
     "file": "game-server/src/foes.js",
-    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;\n",
-    "new": "    const d = true ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;\n",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = true ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]

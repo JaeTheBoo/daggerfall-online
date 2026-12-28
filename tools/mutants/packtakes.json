@@ -127,5 +127,32 @@
     "tests": [
       "test/systems/takewords.test.js"
     ]
+  },
+  {
+    "name": "PACKTAKES-unproved-units-unsaid",
+    "file": "server/src/packTakes.js",
+    "old": "Math.min(take.u, Math.max(0, fallen.get(take.m) ?? 0))",
+    "new": "0",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-an-unproved-unit-said-twice",
+    "file": "server/src/packTakes.js",
+    "old": "    fallen.set(take.m, /** @type {number} */ (fallen.get(take.m)) - units);\n",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-mark-that-stayed-said-gone",
+    "file": "server/src/packTakes.js",
+    "old": "(unproved.get(material) ?? 0) - unitsUnproved(settledBook, entry)",
+    "new": "(unproved.get(material) ?? 0) - 0 * unitsUnproved(settledBook, entry)",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
   }
 ]

@@ -57,6 +57,8 @@ follows automatically. `tools/realmReview.mjs grants` suggests bucket rates and 
   (Mac).
 - A provably impossible foe at a hand-off is rejected and removed, never rescaled to a legal one; the evidence goes to
   the moderators' queue; the player it was handed to is never blamed (Mac). Limits come from the game's own code.
+- The game server's own foes are not judged: it built them, and a group or a far dungeon raises them past what a page can
+  build (`statsRefused`, `src/scenes/grantHost.js`).
 - Enforcing is a staff setting (`/relay grantMode enforce`), after reading the measure; nothing deploys.
 - The moderators' case needs three credible readers' accounts in ten minutes, or the relay's own count (the owner).
 - A grant is the provenance: what no grant names is taken at its worst, so bounds catch gross forgeries, not a few

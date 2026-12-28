@@ -1,15 +1,13 @@
 // What makes a strong foe tougher in a dungeon far from a city (characters/farFoeStats.js): its row for its kind, how it
-// grows with the grade and the level, how it meets a champion's or an elite's own raise, and the fewest hits.
+// grows with the grade and the level, and how it meets a champion's or an elite's own raise.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FAR_STATS, farStatsOf, hitTaken, MARKED_HITS, SLOW_WEAPON_HITS, wearFarStats } from '../../src/characters/farFoeStats.js';
+import { FAR_HEALTH, FAR_STATS, farStatsOf, wearFarStats } from '../../src/characters/farFoeStats.js';
 import { EXPANSION_FOES, FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
 import { rollableFoes } from '../../src/characters/foeKin.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
-import { ITEM_GROUPS } from '../../src/characters/equipRules.js';
-import { WEAPONS } from '../../src/characters/weapons.js';
 import { casterDamageScaled } from '../../src/systems/effects.js';
 import { foeMarkStrength } from '../../src/systems/foeStrength.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
@@ -35,7 +33,6 @@ function farFoe(mobileType, record = {}, { grade = FAR_GRADE_MAX, level = FAR_FO
   return foe;
 }
 const near = (actual, expected, what) => assert.ok(Math.abs(actual - expected) < 1e-9, `${what ?? ''} ${actual} is not ${expected}`);
-const weapon = (templateIndex) => ({ group: ITEM_GROUPS.Weapons, templateIndex });
 
 test('every strong foe a dungeon can roll has a row, and no common one', () => {
   const rollable = [...rollableFoes({ underground: true })];
@@ -44,31 +41,28 @@ test('every strong foe a dungeon can roll has a row, and no common one', () => {
   assert.deepEqual(strong.filter((type) => !FAR_STATS[type]), []);
   assert.deepEqual(Object.keys(FAR_STATS).map(Number).filter((type) => foeRankOf(type) === 0), []);
   for (const type of [...Object.keys(FAR_STATS), ...Object.values(EXPANSION_FOES)]) assert.ok(ENEMY_BASICS[type], `${type} is a foe of this machine`);
-  for (const [type, { hits, health, blows }] of Object.entries(FAR_STATS)) assert.ok(hits >= 5 && hits <= 8 && health >= 1 && health <= 1.5 && blows >= 1 && blows <= 2.5, type);
+  for (const [type, { health, blows }] of Object.entries(FAR_STATS)) assert.ok(health >= 1 && health <= 1.5 && blows >= 1 && blows <= 2.5, type);
 });
 
 test('the raise is whole at the farthest grade and the full level, and grows evenly to it', () => {
-  assert.deepEqual(farStatsOf(Mummy, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL), { hits: 8, health: 1.25, blows: 2.5 });
-  assert.deepEqual(farStatsOf(Mummy, FAR_GRADE_MAX, 60), { hits: 8, health: 1.25, blows: 2.5 });
+  assert.deepEqual(farStatsOf(Mummy, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL), { health: 1.25, blows: 2.5 });
+  assert.deepEqual(farStatsOf(Mummy, FAR_GRADE_MAX, 60), { health: 1.25, blows: 2.5 });
   const [one, two] = [1, 2].map((grade) => farStatsOf(Vampire, grade, FAR_FOES_FULL_LEVEL));
-  near(one.hits, 3);
-  near(two.hits, 5);
   near(one.health, 1 + 0.25 / 3);
-  near(farStatsOf(Vampire, FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL).hits, 1 + 6 / 11, 'an eleventh of it at the first level');
+  near(two.health, 1 + (0.25 * 2) / 3);
+  near(farStatsOf(Mummy, FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL).blows, 1 + 1.5 / 11, 'an eleventh of it at the first level');
 });
 
 test('nothing changes near a city, under the first level, or for a common creature', () => {
   assert.equal(farStatsOf(Vampire, 0, 60), null);
   assert.equal(farStatsOf(Vampire, FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL - 1), null);
   assert.equal(farStatsOf(Rat, FAR_GRADE_MAX, 60), null);
-  const orc = farFoe(Orc);
-  assert.deepEqual(orc, plainFoe(Orc));
-  assert.equal(hitTaken(orc, 5000, { kind: 'melee' }), 5000, 'a common foe still falls to one hit');
+  assert.deepEqual(farFoe(Orc), plainFoe(Orc));
 });
 
 test('a plain foe stands at its row, at full health, and teaches what it taught', () => {
   const mummy = farFoe(Mummy);
-  assert.deepEqual([mummy.maxHealth, mummy.health, mummy.damageScale, mummy.fewestHits], [1250, 1250, 2.5, 8]);
+  assert.deepEqual([mummy.maxHealth, mummy.health, mummy.damageScale], [2500, 2500, 2.5]);
   assert.equal(foeMarkStrength(mummy), 1, 'the raise is no mark');
   assert.equal(mummy.maxHealth / mummy.healthMult, 1000, 'and its poise reads its kind\'s own health');
 });
@@ -79,7 +73,7 @@ test('a champion\'s or an elite\'s own raise counts toward the row: the larger o
     wearDungeonMarks(marked, record);
     const foe = farFoe(Mummy, record);
     const said = JSON.stringify(record);
-    assert.equal(foe.maxHealth, Math.max(marked.maxHealth, 1250), said);
+    assert.equal(foe.maxHealth, Math.max(marked.maxHealth, 1250) * FAR_HEALTH, said);
     near(foe.damageScale, Math.max(marked.damageScale, 2.5), said);
     assert.ok(marked.maxHealth > 1250, `${said}: this mark's health is past the row`);
   }
@@ -88,38 +82,17 @@ test('a champion\'s or an elite\'s own raise counts toward the row: the larger o
   const scaled = plainFoe(Mummy);
   applyProgressionScaling(scaled, scaling);
   wearFarStats(scaled, Mummy, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL);
-  assert.deepEqual([scaled.maxHealth, scaled.damageScale], [2500, 7.5]);
+  assert.deepEqual([scaled.maxHealth, scaled.damageScale], [5000, 7.5]);
 });
 
-test('no fewer hits than its row fell a strong foe, and half as many again fell a champion or an elite', () => {
-  const hitsToFell = (foe, hit) => {
-    let [health, hits] = [foe.maxHealth, 0];
-    while (health > 0) [health, hits] = [health - hitTaken(foe, 1e6, hit), hits + 1];
-    return hits;
-  };
-  assert.equal(hitsToFell(farFoe(Vampire), { kind: 'melee' }), 7);
-  assert.equal(hitsToFell(farFoe(Vampire), { kind: 'spell' }), 7);
-  assert.equal(hitsToFell(farFoe(Vampire, {}, { grade: 1 }), { kind: 'melee' }), 3);
-  assert.equal(hitsToFell(farFoe(Mummy, { champion: 0 }), { kind: 'melee' }), 8 * MARKED_HITS);
-  assert.equal(hitsToFell(farFoe(Lich, { eliteFoe: true, eliteSeed: 7 }), { kind: 'melee' }), 6 * MARKED_HITS);
-  assert.equal(hitTaken(farFoe(Vampire), 12, { kind: 'melee' }), 12, 'a hit under the limit lands whole');
-});
-
-test('a hit with a bow or a two-handed weapon counts as two', () => {
-  const foe = farFoe(Mummy);
-  const plain = hitTaken(foe, 1e6, { kind: 'melee', weapon: weapon(WEAPONS.Longsword) });
-  assert.equal(plain, Math.ceil(1250 / 8));
-  for (const slow of [{ kind: 'arrow', weapon: weapon(WEAPONS.Long_Bow) }, { kind: 'arrow' }, { kind: 'melee', weapon: weapon(WEAPONS.Claymore) }, { kind: 'melee', weapon: weapon(WEAPONS.Staff) }])
-    assert.equal(hitTaken(foe, 1e6, slow), Math.ceil((1250 * SLOW_WEAPON_HITS) / 8), JSON.stringify(slow));
-  for (const quick of [{ kind: 'melee' }, { kind: 'melee', weapon: weapon(WEAPONS.Dagger) }, { kind: 'spell', weapon: weapon(WEAPONS.Claymore) }])
-    assert.equal(hitTaken(foe, 1e6, quick), plain, JSON.stringify(quick));
-});
-
-test('a kill that is no blow, and a fall, are not limited', () => {
-  const foe = farFoe(Vampire);
-  assert.equal(hitTaken(foe, 1e6, { kind: 'spell', whole: true }), 1e6);
-  assert.equal(hitTaken(foe, 1e6, { kind: 'melee', blow: false }), 1e6);
-  assert.equal(hitTaken(null, 9), 9);
+test('its health is doubled at the full level over its row, at every grade, and the double grows with the level', () => {
+  const healthAt = (type, grade, level) => farFoe(type, {}, { grade, level }).maxHealth;
+  // the Mage's row raises no health, so what stands is the double alone
+  for (const grade of [1, 2, FAR_GRADE_MAX]) assert.equal(healthAt(MOBILE_TYPES.Mage, grade, FAR_FOES_FULL_LEVEL), 1000 * FAR_HEALTH, `grade ${grade}`);
+  assert.equal(healthAt(MOBILE_TYPES.Mage, FAR_GRADE_MAX, 60), 1000 * FAR_HEALTH, 'no more past the full level');
+  assert.equal(healthAt(MOBILE_TYPES.Mage, FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL), 1091, 'an eleventh of it at the first level');
+  assert.equal(healthAt(MOBILE_TYPES.Mage, FAR_GRADE_MAX, 25), 1545, 'six elevenths at level 25');
+  assert.equal(healthAt(MOBILE_TYPES.Mage, FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL - 1), 1000);
 });
 
 test('its spells are as strong as they were: only its blows grow', () => {
@@ -145,8 +118,8 @@ test('a dungeon stands its foes so, but not an ally, nor one whose record names 
     standInDungeon(foe, { mobileType: Vampire, ...record }, location, farGrade, FAR_FOES_FULL_LEVEL);
     return foe;
   };
-  assert.equal(stoodOf({}).fewestHits, 7);
-  for (const record of [{ level: 12 }, { allied: true }, { ally: true }]) assert.deepEqual([stoodOf(record).fewestHits, stoodOf(record).maxHealth], [undefined, 1000], JSON.stringify(record));
+  assert.equal(stoodOf({}).maxHealth, 2500);
+  for (const record of [{ level: 12 }, { allied: true }, { ally: true }]) assert.deepEqual(stoodOf(record), plainFoe(Vampire), JSON.stringify(record));
   assert.deepEqual(stoodOf({}, { farGrade: 0 }), plainFoe(Vampire), 'near a city nothing is raised');
   assert.deepEqual(stoodOf({}, { location: { ...CRYPT, building: true } }), plainFoe(Vampire), 'nor in a place that is no dungeon');
 });

@@ -1,0 +1,137 @@
+[
+  {
+    "name": "IDENTIFY-ALL-a-known-piece-taken",
+    "file": "src/ui/identifyAll.js",
+    "old": "(item) => !itemIsIdentified(item) && !isEquipped(item)",
+    "new": "(item) => !isEquipped(item)",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-a-worn-piece-taken",
+    "file": "src/ui/identifyAll.js",
+    "old": " && !isEquipped(item) && !mustStay(item)",
+    "new": " && !mustStay(item)",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-a-summoned-piece-taken",
+    "file": "src/ui/identifyAll.js",
+    "old": "    isSummoned(item) || questTransferRefused(",
+    "new": "    questTransferRefused(",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-a-quest-piece-taken",
+    "file": "src/ui/identifyAll.js",
+    "old": "isSummoned(item) || questTransferRefused(item, /** @type {any} */ ({ fromLocal: true, getQuest, trade: true }));",
+    "new": "isSummoned(item);",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-the-id-not-asked",
+    "file": "src/ui/identifyAll.js",
+    "old": " && (!realmIdentifies || hasRealmId(item)),",
+    "new": ",",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-the-deed-not-capped",
+    "file": "src/ui/identifyAll.js",
+    "old": "toStage.splice(Math.max(0, DEED_IDENTIFY_MOST - staged.length));",
+    "new": "toStage.splice(Infinity);",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-the-counter-left-out-of-the-deed",
+    "file": "src/ui/identifyAll.js",
+    "old": "DEED_IDENTIFY_MOST - staged.length",
+    "new": "DEED_IDENTIFY_MOST",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-the-staged-uncounted",
+    "file": "src/ui/identifyAll.js",
+    "old": "count: toStage.length + staged.filter((item) => !itemIsIdentified(item)).length",
+    "new": "count: toStage.length",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-the-spell-read-as-the-service",
+    "file": "src/ui/identifyAll.js",
+    "old": "usingIdentifySpell ? identifyPassServed() : serviceServed('Identify')",
+    "new": "serviceServed('Identify')",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-enhanced-on-every-counter",
+    "file": "src/ui/enhanced/enhancedTrade.js",
+    "old": "return mode === 'Identify' ? identifyAllLot(",
+    "new": "return true ? identifyAllLot(",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-enhanced-asks-nothing",
+    "file": "src/ui/enhanced/enhancedTrade.js",
+    "old": "  selected = null;\n  playTransferSound();\n  modeAction();\n",
+    "new": "  selected = null;\n  playTransferSound();\n",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-enhanced-refusal-not-painted",
+    "file": "src/ui/enhanced/enhancedTrade.js",
+    "old": "    if (deps === d) render();\n  });\n}\n\nfunction confirmTrade",
+    "new": "    if (out.ok && deps === d) render();\n  });\n}\n\nfunction confirmTrade",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-classic-in-every-mode",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    if (this.mode !== 'Identify') return { toStage: [], count: 0 };\n",
+    "new": "",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-classic-asks-nothing",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    this.localScroll = 0;\n    this._modeAction();\n",
+    "new": "    this.localScroll = 0;\n",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  },
+  {
+    "name": "IDENTIFY-ALL-classic-key-dead",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    if (code === IDENTIFY_ALL_KEY) { this._identifyAll(); return; }\n",
+    "new": "",
+    "tests": [
+      "test/ui/identifyall.test.js"
+    ]
+  }
+]

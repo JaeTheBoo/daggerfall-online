@@ -7,7 +7,7 @@ import { stackKeyOf } from '../../src/net/realm/pieceBook.js';
 import { heldOf as heldClockOf } from '../../src/net/realm/heldClock.js';
 import { heldOf } from '../../src/systems/materialsBag.js';
 import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
-import { takesCounted, takesOpened } from '../../server/src/packTakes.js';
+import { takesCounted, takesOpened, takesUnproved } from '../../server/src/packTakes.js';
 import { standHome } from '../homeHarness.mjs';
 
 const RUBY = 'gem:ruby';
@@ -171,4 +171,45 @@ test('a count reads the piece book as the settle does: put down and given away o
   assert.deepEqual(unitsOf({ on: { [kind]: 6 }, of: [[UID(1), 'print']], gv: [UID(2)] }), [4, 1]);
   assert.deepEqual(unitsOf({ sk: { [kind]: 5 } }), [15, 3], 'gone again before any save held them');
   assert.equal(takesOpened({ items: [] }, () => assert.fail('the home\'s save is not read for no put-in'), null), null);
+});
+
+/** The lines the home logs of unproved units while `act` runs. @param {() => Promise<unknown>} act */
+async function unprovedSaid(act) {
+  const said = /** @type {string[]} */ ([]);
+  const log = console.log;
+  console.log = (...words) => void said.push(words.join(' '));
+  try {
+    await act();
+  } finally {
+    console.log = log;
+  }
+  return said.filter((line) => line.startsWith('stores: ') && line.includes('unproved'));
+}
+
+test('goods the home took in unproved are named in its log as they go in, and go in all the same', async () => {
+  const s = await stood({ items: [goods(RUBY, 4)] }, 'log');
+  // six more than the home knows of: it only watches, so it takes them in and marks them
+  await s.page([goods(RUBY, 10)], {});
+  assert.deepEqual(s.clock()?.pb?.uc, { [stackKeyOf(goods(RUBY, 1))]: 6 });
+  const clean = await unprovedSaid(() => s.page([goods(RUBY, 7)], { [ID(1)]: stamp(3) }));
+  assert.deepEqual(clean, [], 'the units it knows of go first');
+  const marked = await unprovedSaid(() => s.page([goods(RUBY, 2)], { [ID(1)]: stamp(3), [ID(2)]: stamp(5) }));
+  assert.deepEqual(marked, [`stores: ${s.a.character} put in 5 ${RUBY}, 4 of them unproved`]);
+  assert.match(s.words()[ID(2)], /^5\./, 'signed as any other');
+  assert.equal((await s.put({ qty: 5, held: 7, rid: ID(2), v: s.words()[ID(2)] })).status, 200);
+});
+
+test('unproved units are shared over the put-ins of one save, single pieces by their marks', () => {
+  const kind = stackKeyOf(goods(RUBY, 1));
+  const apple = (/** @type {number} */ n) => ({ ...mintMaterialItem(APPLE), uid: UID(n) });
+  const held = { items: [goods(RUBY, 10), apple(1), apple(2)] };
+  const paged = { items: [goods(RUBY, 1), apple(2)], bagTakes: { [ID(1)]: stamp(4), [ID(2)]: stamp(5), [ID(3)]: stamp(1, APPLE) } };
+  const unitsOf = (/** @type {any} */ was, /** @type {any} */ settled) => {
+    const open = takesOpened(paged, () => held, was);
+    assert.ok(open);
+    return takesUnproved(open, takesCounted(open, paged), settled).map(({ take, unproved }) => [take.i, unproved]);
+  };
+  assert.deepEqual(unitsOf({ uc: { [kind]: 7 }, un: [UID(1), UID(2)] }, { uc: { [kind]: 1 }, un: [UID(2)] }), [[ID(1), 4], [ID(2), 2], [ID(3), 1]]);
+  assert.deepEqual(unitsOf({ uc: { [kind]: 1 }, un: [UID(2)] }, { uc: { [kind]: 1 }, un: [UID(2)] }), [], 'marks that stay in the pack say nothing');
+  assert.deepEqual(unitsOf(null, null), [], 'a home that keeps no piece book');
 });

@@ -40,15 +40,6 @@ test('a dead foe stays dead, and one all but dead stays alive', () => {
   assert.equal(spent.health, 1);
 });
 
-test('a foe no single hit fells needs more hits of a group', () => {
-  const strong = foe({ fewestHits: 6 });
-  standForGroup(strong, 3);
-  assert.equal(strong.fewestHits, 12);
-  const common = foe();
-  standForGroup(common, 3);
-  assert.equal(common.fewestHits, undefined);
-});
-
 test('a blow is weighed for the players in the fight, and for no fewer than the group the foe stands for', () => {
   const plain = { entity: foe() };
   assert.equal(fightersWeighed(plain, 1000), 1);

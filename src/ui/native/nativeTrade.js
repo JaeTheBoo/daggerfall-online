@@ -27,14 +27,15 @@
 // hit rects, the staging collections and the confirm box.
 
 import { BAG_WORDS } from '../../net/bagLaw.js';   // BAG1
-import { loadImg, nativeMetrics, drawImg, drawImgSub, shadowText } from './nativePanel.js';   // MAC-N2: drawImgSub, the selected tab's INVE01I0 cutout
+import { loadImg, nativeMetrics, drawImg, drawImgSub, drawImgCrop, shadowText } from './nativePanel.js';   // MAC-N2: drawImgSub, the selected tab's INVE01I0 cutout
 import { drawScreenDimBackdrop } from '../chargenArt.js';
 import { LIST_SLOTS, CELL_X, CELL_W, SLOT_H, CELL_MARGIN, ARROW_H, DOWN_ARROW_Y, scrollerHit, applyScroll, makeIconDrawer, drawStackLabel,
   preloadScrollerArrowArt, drawScrollerArrows, drawScrollerThumb, playScrollerArrowClick, makeSlotToolTip,
   itemBackgroundColour, drawCellBackground, beginScrollerDrag, dragScrollerIndex } from '../item/itemScroller.js';   // MAC-N2: the thumb drag
 import { getBool } from '../../systems/settings/settings.js';   // AUDIT 64 F53: InstantRepairs, the repair tint's first arm
 import { FntFile } from '../../formats/fntFile.js';
-import { makeFont } from '../text.js';
+import { identifyAllLot, identifyAllShortText } from '../identifyAll.js';
+import { makeFont, measureText } from '../text.js';
 import { planTake, applyTransfer, clearLightSourceOnLeave, cannotCarryText } from '../../systems/item/itemTransfer.js';   // AUDIT 26 F157/F158
 import { isKeptSpellbook, SPELLBOOK_KEPT_TEXT } from '../../systems/item/itemTransfer.js';   // KEEP-SPELLBOOK: never sold
 import { HOW_MANY_ITEMS, SPLIT_INPUT_MAX, parseSplitAmount, splitRequired } from '../../systems/item/itemTransfer.js';   // DISC25-F: TransferItem's split popup, inherited
@@ -161,7 +162,19 @@ export const TRADE_RECTS = Object.freeze({
   // key both gate on the mode - in every other mode this rect falls
   // back through to the consumed action-panel no-op.
   steal: [222 + 4, 10 + 102, 31, 14],
+  // The port's own button (ui/identifyAll.js), which DFU does not have. The Identify panel (INVE14) is bare stone where
+  // the Buy panel has STEAL, over the mode's own button, so it stands there in Identify mode alone.
+  identifyAll: [222 + 4, 10 + 102, 31, 14],
 });
+/** Identify all's key in Identify mode, one no DaggerfallShortcut button of this window has. */
+export const IDENTIFY_ALL_KEY = 'KeyA';
+/** The frame of CLEAR in the panel's art (x, y, width, height), which stands one pixel outside the button's rect, and
+ *  how thick its edges are: Identify all wears it, so it stands in the panel's own stone. */
+const BUTTON_FRAME = Object.freeze([3, 145, 33, 16]);
+const BUTTON_FRAME_OUTSET = 1;
+const BUTTON_FRAME_EDGE = 2;
+/** The label's top inside a 14-pixel button, where the art's own words stand. */
+const BUTTON_LABEL_Y = 4;
 // The ItemListScroller layout lives in itemScroller.js (the 17d UI
 // audit's corrected law, shared with the inventory window).
 
@@ -832,6 +845,46 @@ export class NativeTradeWindow {
     this.box = { rows: this._rows(d.textId, price), buttons: 'YesNo', price, cost, onYes: () => this._confirm(price) };
   }
 
+  /** Identify all's pieces at this counter now (ui/identifyAll.js); none in any other mode. */
+  _identifyAllNow() {
+    if (this.mode !== 'Identify') return { toStage: [], count: 0 };
+    return identifyAllLot(this.hooks.packItems?.() ?? [], this.staged, this.hooks);
+  }
+
+  /** Every unidentified piece of the pack onto the counter in one press, then the counter's own price and confirm. */
+  _identifyAll() {
+    const { toStage, count } = this._identifyAllNow();
+    if (!count) return;
+    audio.playOneShot(SOUND.ButtonClick, 1);
+    for (const item of toStage) {
+      clearLightSourceOnLeave(item, this.hooks.entity, true);
+      this._move(item, this.hooks.packItems(), this.staged);
+    }
+    this.localScroll = 0;
+    this._modeAction();
+  }
+
+  /** Identify all's button, while it has a piece to work on: the panel's CLEAR frame edge by edge, round the label. */
+  _drawIdentifyAll(renderer, m, font, panel) {
+    if (!this._identifyAllNow().count) return;
+    const [x, y, w] = TRADE_RECTS.identifyAll;
+    const [frameX, frameY, frameW, frameH] = BUTTON_FRAME;
+    const edge = BUTTON_FRAME_EDGE;
+    for (const [edgeX, edgeY, edgeW, edgeH] of [
+      [0, 0, frameW, edge],
+      [0, frameH - edge, frameW, edge],
+      [0, 0, edge, frameH],
+      [frameW - edge, 0, edge, frameH],
+    ]) {
+      const to = [x - BUTTON_FRAME_OUTSET + edgeX, y - BUTTON_FRAME_OUTSET + edgeY, edgeW, edgeH];
+      drawImgCrop(renderer, panel, m, [frameX + edgeX, frameY + edgeY, edgeW, edgeH], to);
+    }
+    const label = identifyAllShortText();
+    // a longer word of another language shrinks to stand inside the frame
+    const scale = Math.min(1, (w - 2 * edge) / Math.max(1, measureText(font.fnt, label)));
+    shadowText(renderer, font, label, m, x, y + BUTTON_LABEL_Y, { align: 'center', w, scale });
+  }
+
   /** DoModeAction's SPELL arm (:955-995). ClearSelectedItems + Refresh
    *  close it, which here is the staged lot going back to the pack -
    *  the goods never physically left it (the selection shape, see
@@ -964,6 +1017,7 @@ export class NativeTradeWindow {
     if (hit === 'TradeSteal') { audio.playOneShot(SOUND.ButtonClick, 1); this._doSteal(); return; }
     if (hit === 'TradeClear') { this._clear(); return; }
     if (hit) { this._modeAction(); return; }
+    if (code === IDENTIFY_ALL_KEY) { this._identifyAll(); return; }
     const d = /^Digit([1-4])$/.exec(code);   // digits stage the visible remote slots (the port's own)
     if (d) this._pickRemote(Number(d[1]) - 1);
     // AUDIT 18: KeyN had no upper clamp, so the keyboard alone could
@@ -992,6 +1046,7 @@ export class NativeTradeWindow {
     // then DoSteal. The button exists only in Buy mode (:316-322), so
     // in every other mode this rect stays part of the consumed panel.
     if (this.mode === 'Buy' && inRect(R.steal, vx, vy)) { audio.playOneShot(SOUND.ButtonClick, 1); this._doSteal(); return true; }
+    if (this.mode === 'Identify' && inRect(R.identifyAll, vx, vy)) { this._identifyAll(); return true; }
     // MAC-N2: the four inherited tab pages (:1209-1227).
     for (const t of TABS) if (inRect(TAB_RECT[t], vx, vy)) { this._setTab(t); return true; }
     for (const [rect, which, items, pick] of [
@@ -1074,7 +1129,10 @@ export class NativeTradeWindow {
     // The mode's own panel (:213) - Inventory mode has none, and the
     // guard is DFU's, not a defensive extra.
     const panel = modeActionPanel(this.mode);
-    if (panel) drawImg(renderer, panel, m, R.actionPanel[0], R.actionPanel[1]);
+    if (panel) {
+      drawImg(renderer, panel, m, R.actionPanel[0], R.actionPanel[1]);
+      this._drawIdentifyAll(renderer, m, font, panel);
+    }
     drawImg(renderer, _art.cost, m, R.costPanel[0], R.costPanel[1]);
     // The strip shows the LIVE total of what is staged, re-totalled
     // every frame the way Refresh -> UpdateCostAndGold re-totals it -

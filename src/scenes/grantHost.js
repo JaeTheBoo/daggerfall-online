@@ -58,6 +58,7 @@ import { isNight } from '../world/worldClock.js';
 import { isCellRoom, mapPixelOfWire } from '../net/wire.js';
 import { staffBossBound } from '../systems/staffEvents.js'; // BOSS-BOUND: a staff event's mini boss, past a plain elite's bound
 import { foeStatsRefusal } from '../net/foeBounds.js'; // FOE-BOUNDS: the most health a streamed foe can legally have
+import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { wildHere, tierRing } from '../systems/wild/wildZone.js';
 import { wildMask, wildRingAt, WILD_NEAR_PX } from '../systems/wild/wildMask.js';
 import { inEther } from '../world/ethericSea.js'; // ETHER-WILD: the open sea's foes, read from Veilhaven's peace
@@ -663,6 +664,8 @@ export function createGrantHost({
    */
   function statsRefused(from, r, { lane = 'street', camp = false, ally = false, boss = null } = {}) {
     if (ally || !open() || typeof from !== 'string') return false;
+    // the game server built its foes itself, and raises them past what a player's page can (a group's, a far dungeon's)
+    if (from === GS_FOE_OWNER) return false;
     const s = foeStatsRefusal(r, { lane, wild: wildAbout(r, lane), camp });
     if (!s) return false;
     if (typeof boss === 'string') {
