@@ -1,6 +1,6 @@
 // The held map warmed as a world stands: its painting, its places' names and the Bay's lines, for a player who wears it.
 import '../modsOff.js';
-import { test, afterEach } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { warmWorldMap } from '../../src/scenes/mapInkHost.js';
 import { keptPlaceName } from '../../src/ui/map/keptPlaceNames.js';
@@ -9,7 +9,12 @@ import { setPref } from '../../src/systems/uiPrefs.js';
 import { MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 
 const REGIONS = 3;
+// a browser's idle moments: node has none, and the timer that stands in for them never keeps a test alive
+beforeEach(() => {
+  globalThis.requestIdleCallback = (idle) => setTimeout(idle, 0);
+});
 afterEach(() => {
+  delete globalThis.requestIdleCallback;
   setMapInkClient(null);
   setPref('heldMap', true);
 });
