@@ -486,6 +486,11 @@ void main() {
   float f = fogFactorAt(vWorldPos);
   outColor = vec4(dwWaterFog(vColor.rgb * f, vWorldPos), vColor.a * f);
 }`;
+/** The body's program and the marks', which the play queue starts before a player meets him (playPrograms.js). */
+export const SERPENT_PROGRAMS = Object.freeze([
+  Object.freeze(/** @type {const} */ ([MESH_VS, MESH_FS])),
+  Object.freeze(/** @type {const} */ ([FLAT_VS, FLAT_FS])),
+]);
 
 const LIGHT_FOG = [
   'uAmbient',

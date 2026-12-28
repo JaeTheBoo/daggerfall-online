@@ -6,6 +6,7 @@
 import { provinceAt, coastDistance, WATERFRONT_CANAL } from './tamrielGeography.js';
 import { BAY_W, BAY_H, PICTURE_W, PICTURE_H, bayToPicture, pictureToBay, inBay, tamrielFit } from './tamrielFrame.js';
 import { fineLandLaw } from './fineLandLaw.js';
+import { harbourWaterCells, openSeaCells } from './traceWater.js';
 
 /** The picker's palette index is the race id (CreateCharRaceSelect.cs:30-31,64; systems/races.js RACE_TEMPLATES) and
  *  the race names the province; 9 is the Imperial Province, the picker's inert ninth, which the trace finds as the
@@ -128,45 +129,29 @@ export function pictureLakes(trace) {
   let lakes = _lakes.get(trace);
   if (lakes) return lakes;
   const { w, h, land } = trace;
-  let open;
-  if (trace.labels && trace.cellsPerUnit) {
-    const C = trace.cellsPerUnit, W = w * C, labels = trace.labels;
-    const cells = openFromBorder(W, h * C, (i) => !labels[i]);
-    open = new Uint8Array(w * h);
-    for (let i = 0; i < cells.length; i++) if (cells[i]) { const x = i % W, y = (i - x) / W; open[Math.floor(y / C) * w + Math.floor(x / C)] = 1; }
-  } else open = openFromBorder(w, h, (i) => !land[i]);
+  const { C, W, H } = waterGrid(trace);
+  const open = openSeaCells(C === 1 ? land : /** @type {Uint8Array} */ (trace.labels), W, H);
+  /** Whether a square holds a cell of the open sea. */
+  const meetsSea = (x, y) => {
+    for (let row = y * C; row < (y + 1) * C; row++) for (let cell = row * W + x * C; cell < row * W + (x + 1) * C; cell++) if (open[cell]) return true;
+    return false;
+  };
   lakes = new Uint8Array(w * h);
-  for (let i = 0; i < lakes.length; i++) if (!land[i] && !open[i]) lakes[i] = 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!land[y * w + x] && !meetsSea(x, y)) lakes[y * w + x] = 1;
   _lakes.set(trace, lakes);
   return lakes;
-}
-/**
- * The cells of a w x h grid its border reaches through wet cells, eight ways round, or four with `fourWays`.
- * @param {number} w @param {number} h @param {(i: number) => boolean} wet @param {boolean} [fourWays]
- * @returns {Uint8Array}
- */
-function openFromBorder(w, h, wet, fourWays = false) {
-  const open = new Uint8Array(w * h), stack = [];
-  const reach = (x, y) => { const i = y * w + x; if (!open[i] && wet(i)) { open[i] = 1; stack.push(i); } };
-  for (let x = 0; x < w; x++) { reach(x, 0); reach(x, h - 1); }
-  for (let y = 0; y < h; y++) { reach(0, y); reach(w - 1, y); }
-  while (stack.length) {
-    const i = /** @type {number} */ (stack.pop()), x = i % w, y = (i - x) / w;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && !(fourWays && dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }
-  }
-  return open;
 }
 /** @type {WeakMap<object, Uint8Array>} */
 const _lakes = new WeakMap();
 
-/** The grid harbour water is kept on: a lore trace's fine cells, else its squares. @param {TamrielTrace} trace */
-const harbourGrid = (trace) => {
+/** The grid a trace's water is read on: a lore trace's fine cells, else its squares. @param {TamrielTrace} trace */
+const waterGrid = (trace) => {
   const C = trace.labels && trace.cellsPerUnit ? trace.cellsPerUnit : 1;
   return { C, W: trace.w * C, H: trace.h * C };
 };
 
 /**
- * HARBOUR WATER: the trace's water a ship reaches from the open sea, a mask over harbourGrid's cells. A hull needs a
+ * HARBOUR WATER: the trace's water a ship reaches from the open sea, a mask over waterGrid's cells. A hull needs a
  * pixel's whole square at sea (lane water), and a fine cell is about two pixels, so a channel must be two cells wide.
  * The flood from the border passes only cells of an all-water two-by-two block, four ways round, and the water beside
  * what it reaches is the harbour's too. A pond in the land, or an inlet whose mouth is one cell wide, is none. A trace
@@ -176,30 +161,12 @@ const harbourGrid = (trace) => {
 export function pictureHarbours(trace) {
   let mask = _harbours.get(trace);
   if (mask) return mask;
-  const { C, W, H } = harbourGrid(trace);
+  const { C, W, H } = waterGrid(trace);
   if (C === 1) {
     const lakes = pictureLakes(trace);
     mask = new Uint8Array(W * H);
     for (let i = 0; i < mask.length; i++) if (!trace.land[i] && !lakes[i]) mask[i] = 1;
-  } else {
-    const labels = /** @type {Uint8Array} */ (trace.labels);
-    const wet = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !labels[y * W + x];   // off the grid is the sea's
-    const roomy = new Uint8Array(W * H);
-    for (let y = -1; y < H; y++)
-      for (let x = -1; x < W; x++) {
-        if (!wet(x, y) || !wet(x + 1, y) || !wet(x, y + 1) || !wet(x + 1, y + 1)) continue;
-        for (let cy = Math.max(0, y); cy <= Math.min(H - 1, y + 1); cy++)
-          for (let cx = Math.max(0, x); cx <= Math.min(W - 1, x + 1); cx++) roomy[cy * W + cx] = 1;
-      }
-    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);
-    mask = new Uint8Array(W * H);
-    for (let i = 0; i < reached.length; i++) {
-      if (!reached[i]) continue;
-      const x = i % W, y = (i - x) / W;
-      for (let cy = Math.max(0, y - 1); cy <= Math.min(H - 1, y + 1); cy++)
-        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy)) mask[cy * W + cx] = 1;
-    }
-  }
+  } else mask = harbourWaterCells(/** @type {Uint8Array} */ (trace.labels), W, H);
   _harbours.set(trace, mask);
   return mask;
 }
@@ -212,7 +179,7 @@ const _harbours = new WeakMap();
  * @param {TamrielTrace} trace @param {number} px @param {number} py
  */
 export function harbourWaterAt(trace, px, py) {
-  const { C, W, H } = harbourGrid(trace);
+  const { C, W, H } = waterGrid(trace);
   const cx = Math.floor(px * C), cy = Math.floor(py * C);
   if (cx < 0 || cy < 0 || cx >= W || cy >= H) return true;
   const mask = pictureHarbours(trace), own = cy * W + cx;

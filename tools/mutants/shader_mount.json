@@ -193,8 +193,8 @@
   {
     "name": "QO-long-ones-first-again",
     "file": "src/render/playPrograms.js",
-    "old": "  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,\n  ...ARMORY_PROGRAMS,",
-    "new": "  ...ARMORY_PROGRAMS,\n  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,",
+    "old": "  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,\n  ...SERPENT_PROGRAMS,\n  ...ARMORY_PROGRAMS,",
+    "new": "  ...ARMORY_PROGRAMS,\n  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,\n  ...SERPENT_PROGRAMS,",
     "tests": [
       "test/render/auditshaderstall.test.js",
       "test/render/shadermount.test.js"
@@ -211,6 +211,17 @@
       "test/render/shadermount.test.js"
     ],
     "note": "QUEUE-ORDER: the nodes' glow is queued"
+  },
+  {
+    "name": "QO-the-serpent-left-out",
+    "file": "src/render/playPrograms.js",
+    "old": "  ...SERPENT_PROGRAMS,\n",
+    "new": "",
+    "tests": [
+      "test/render/auditshaderstall.test.js",
+      "test/render/shadermount.test.js"
+    ],
+    "note": "QUEUE-ORDER: Sethrakul's body and marks are queued"
   },
   {
     "name": "QO-naval-pair-drifts",

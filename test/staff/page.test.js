@@ -61,7 +61,7 @@ test('and every game module the page reaches stays light: the map\'s shared modu
     'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielFrame.js',
     'world/tamriel/loreTrace.js', 'world/tamriel/loreLand.js', 'formats/rawDeflate.js', 'world/tamriel/loreSeam.js', 'world/tamriel/loreBorders.js',
     'world/tamriel/loreNiben.js', 'world/tamriel/loreCauseway.js', 'world/tamriel/loreIsles.js',
-    'world/tamriel/tamrielGeography.js', 'world/tamriel/loreRingsData.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js', 'world/tamriel/fineLandLaw.js',
+    'world/tamriel/tamrielGeography.js', 'world/tamriel/loreRingsData.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js', 'world/tamriel/fineLandLaw.js', 'world/tamriel/traceWater.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
     'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
     'systems/armorMaterials.js', 'net/staffGrants.js', 'net/commonDraws.js',

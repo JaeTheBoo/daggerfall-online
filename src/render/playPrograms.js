@@ -26,13 +26,13 @@ import { FIRE_PROGRAMS } from './redMountainFire.js';
 import { GLOW_PROGRAMS } from './ghostfenceGlow.js';
 import { NODE_GLOW_PROGRAMS } from './nodeGlow.js';
 import { NAVAL_PROGRAMS } from './navalRender.js';
+import { SERPENT_PROGRAMS } from './serpentRender.js';
 import { AURORA_PROGRAMS } from './auroraPass.js';
 import { idleTurn } from './idleTurn.js'; // the queue's wait between turns
 
 /** The programs started early: a gate's fire, the court's and the Spire's telegraphs, his blows' sparks, the crystals,
  *  the nodes' glint, the volcano's fire and the fence's glow (AUDIT RED-MOUNTAIN F5); SHADER-EASE QUEUE-ORDER
- *  (2026-10-29): the nodes' glow and the sea fight's effects, first built at a node or a broadside; then the armory's
- *  pieces (ARMORY) last - the longest compiles here, each behind a door that waits for it, so they do not hold the
+ *  (2026-10-29): the nodes' glow, the sea fight's effects and Sethrakul's body and marks; then the armory's pieces last - the longest compiles here, each behind a door that waits for it, so they do not hold the
  *  queue ahead of the cheap ones a first build reads at once. No aura's look is among them. A door that asks for a
  *  pair still brings it to the front (glProgram.js COMPILE-QUEUE `wanted`). SKYRIM-AURORA: the aurora's after all of
  *  them - met only under Skyrim's night sky, and its door never waits (a late one fades in). */
@@ -47,6 +47,7 @@ export const playPrograms = () => [
   ...GLOW_PROGRAMS,
   ...NODE_GLOW_PROGRAMS,
   ...NAVAL_PROGRAMS,
+  ...SERPENT_PROGRAMS,
   ...ARMORY_PROGRAMS,
   ...AURORA_PROGRAMS,
 ];

@@ -66,24 +66,35 @@ export function pastBayLakeAt(bx, by) {
   const ix = Math.floor(px), iy = Math.floor(py);
   return ix >= 0 && iy >= 0 && ix < trace.w && iy < trace.h && pictureLakes(trace)[iy * trace.w + ix] === 1;
 }
-/** TESA6: a province's COAST CELLS - its land's picture pixels with the sea (pictureSea's: off the land, or off the
- *  picture) among their eight - as a predicate over picture points; a Bay pixel beside the sea lies in one of them. */
-function coastCells(trace, own) {
-  const { w, h, land } = trace;
-  const mask = new Uint8Array(w * h), cells = [];
-  const sea = (x, y) => x < 0 || y < 0 || x >= w || y >= h || !land[y * w + x];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (own(x + 0.5, y + 0.5) && RING8.some(([dx, dy]) => sea(x + dx, y + dy))) { mask[y * w + x] = 1; cells.push([x, y]); }
-  const has = (px, py) => { const x = Math.floor(px), y = Math.floor(py); return x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x] === 1; };
-  /** The ring (Chebyshev, Bay pixels from (fx, fy)) no nearer than which a coast cell's Bay pixels lie - where to start. */
-  const ringFrom = (fx, fy) => {
-    let r = Infinity;
-    for (const [cx, cy] of cells) {
-      const [ax, ay] = pictureToBay(cx, cy), [bx, by] = pictureToBay(cx + 1, cy + 1);
-      r = Math.min(r, Math.max(0, Math.floor(ax) - fx, fx - Math.ceil(bx), Math.floor(ay) - fy, fy - Math.ceil(by)));
-    }
-    return r;
+/**
+ * The picture's squares with the sea, or the picture's edge, among their eight neighbours.
+ * @param {{ w: number, h: number, land: Uint8Array }} trace
+ * @returns {Uint8Array} 1 on such a square
+ */
+function squaresBesideSea({ w, h, land }) {
+  const isSea = (x, y) => x < 0 || y < 0 || x >= w || y >= h || !land[y * w + x];
+  const besideSea = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (RING8.some(([dx, dy]) => isSea(x + dx, y + dy))) besideSea[y * w + x] = 1;
+  return besideSea;
+}
+/**
+ * Whether a picture point lies on a province's coast: in a `besideSea` square whose centre is the province's `own` land.
+ * A square's land is asked when a port looks at it, as the first read of a stretch of coast is slow.
+ * @param {{ w: number, h: number }} trace
+ * @param {Uint8Array} besideSea squaresBesideSea's answer
+ * @param {(px: number, py: number) => boolean} own
+ * @returns {(px: number, py: number) => boolean}
+ */
+function coastOf({ w, h }, besideSea, own) {
+  /** @type {Map<number, boolean>} each square asked, and whether it is the province's coast */
+  const asked = new Map();
+  return (px, py) => {
+    const x = Math.floor(px), y = Math.floor(py), square = y * w + x;
+    if (x < 0 || y < 0 || x >= w || y >= h || !besideSea[square]) return false;
+    let isCoast = asked.get(square);
+    if (isCoast === undefined) asked.set(square, isCoast = own(x + 0.5, y + 0.5));
+    return isCoast;
   };
-  return { has, ringFrom };
 }
 /** The nearest pixel to (x, y) `ok` takes, ring by ring from ring `from` out to `reach` and in each ring the nearest
  *  centre, or null. */
@@ -104,13 +115,13 @@ function nearestPixel(x, y, reach, ok, from = 0) {
   return null;
 }
 
-/** AUDIT TESA II P8: a port's shore pixel - ring by ring from ring `from`, in each ring the nearest centre (nearestPixel's
+/** AUDIT TESA II P8: a port's shore pixel - ring by ring, in each ring the nearest centre (nearestPixel's
  *  law): the first a `dry` plateau stands on, within SHORE_DRY_REACH rings of the first ring that holds any shore pixel;
  *  none dry there (or no `dry`), that first ring's nearest; none within SHORE_REACH, null. */
-function nearestShore(x, y, shore, dry, from) {
+function nearestShore(x, y, shore, dry) {
   const fx = Math.floor(x), fy = Math.floor(y);
   let first = null, firstRing = Infinity;
-  for (let r = Math.max(0, from); r <= SHORE_REACH && r <= firstRing + SHORE_DRY_REACH; r++) {
+  for (let r = 0; r <= SHORE_REACH && r <= firstRing + SHORE_DRY_REACH; r++) {
     const ring = [];
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
@@ -150,7 +161,8 @@ function nearestShore(x, y, shore, dry, from) {
  *   beach (arenaPixels' continentDry) - a port takes the nearest such shore pixel near its shore's first ring
  */
 export function standArenaPixels(model, trace, pinned = null, reserved = null, dry = null) {
-  const stood = [], unstood = [], byPixel = new Map(), lands = new Map();
+  const stood = [], unstood = [], byPixel = new Map(), lands = new Map(), coasts = new Map();
+  let besideSea = null;
   // COAST-PORT (FIELD BUGS 2026-10-28b): a place the open sea bears on is a port, whatever the lore says - Farrun, Tear and
   // four more stood a pixel off the sea with no harbour. The open sea is the picture's, its lakes left out.
   const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && harbourSea(trace, bx, by);
@@ -174,11 +186,11 @@ export function standArenaPixels(model, trace, pinned = null, reserved = null, d
     if (!own) lands.set(p.province, own = lawLand(trace, p.province));   // SMOOTH-LAND: a pixel's centre on its province's land by the one law
     const free = (bx, by) => !inBay(bx, by) && !byPixel.has(`${bx},${by}`) && !reserved?.(bx, by) && own(...bayToPicture(bx + 0.5, by + 0.5));   // TESA11: never on a capital's pixel
     const port = !!p.port;
-    let shores = port ? lands.get(`${p.province}:shore`) : null;
-    if (port && !shores) lands.set(`${p.province}:shore`, shores = coastCells(trace, own));
-    // a shore pixel's picture pixel is a coast cell (its province's land beside the sea) - asked first, it spares the rest
-    const shore = (bx, by) => { const [qx, qy] = bayToPicture(bx + 0.5, by + 0.5); return shores.has(qx, qy) && free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && harbourSea(trace, bx + dx, by + dy)); };
-    const onShore = port ? nearestShore(x, y, shore, dry, shores.ringFrom(Math.floor(x), Math.floor(y))) : null;   // AUDIT TESA II P8: above the beach where its shore allows
+    let onCoast = port ? coasts.get(p.province) : null;
+    if (port && !onCoast) coasts.set(p.province, onCoast = coastOf(trace, besideSea ??= squaresBesideSea(trace), own));
+    // a shore pixel lies on its province's coast: asked first, it spares the rest
+    const shore = (bx, by) => { const [qx, qy] = bayToPicture(bx + 0.5, by + 0.5); return onCoast(qx, qy) && free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && harbourSea(trace, bx + dx, by + dy)); };
+    const onShore = port ? nearestShore(x, y, shore, dry) : null;   // AUDIT TESA II P8: above the beach where its shore allows
     const at = onShore ?? nearestPixel(x, y, PIXEL_REACH, free);
     if (!at) { unstood.push(p); continue; }
     const { port: _lore, ...rest } = p;   // TESA12: the lore's word - a port only on its shore

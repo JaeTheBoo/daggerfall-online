@@ -30,6 +30,7 @@ import { SpoilsGlowRenderer } from '../../src/render/spoilsGlow.js';
 import { NpcMarkRenderer } from '../../src/render/npcMarkPass.js';
 import { NodeGlowRenderer, NODE_GLOW_PROGRAMS } from '../../src/render/nodeGlow.js';
 import { NavalRenderer, NAVAL_PROGRAMS } from '../../src/render/navalRender.js';
+import { SerpentRenderer, SERPENT_PROGRAMS } from '../../src/render/serpentRender.js';
 import { playPrograms } from '../../src/render/playPrograms.js';
 import { ARMORY_PROGRAMS } from '../../src/render/armoryPass.js';
 import { AURORA_PROGRAMS } from '../../src/render/auroraPass.js';   // SKYRIM-AURORA: the sky's aurora, after them
@@ -91,6 +92,19 @@ function passBuilds(lane) {
   r.setLightingLane(EL_LANE);
   builds.bodies = rec.built(() => r._shadowPass._ensureBodyPrograms());
   return builds;
+}
+
+/** Sethrakul's body and one of his marks drawn, so both his passes build. */
+function drawSerpent(gl) {
+  const matrix = new Float32Array(16);
+  const colour = new Float32Array(3);
+  const serpent = new SerpentRenderer({
+    gl, _proj: matrix, _view: matrix, _ambient: colour, _sunColor: colour, _lightDir: colour, _camPos: colour, _fogColor: colour, _fogMode: 0, _fogDensity: 0, _fogRange: new Float32Array(2),
+  });
+  const points = Array.from({ length: 24 }, (_, i) => ({ x: i * 6, y: 0, z: 0, r: 3, yw: 0 }));
+  const frame = { t: 0, seaY: 0, points, tele: [], venom: [{ c: [0, 0], r: 10, k: 1 }], glob: null, stunned: false, dying: false };
+  assert.ok(serpent.drawBody(frame), 'his body drawn');
+  assert.ok(serpent.drawSea(frame), 'his marks drawn');
 }
 
 /** Run `fn` under the prefs, put back after. */
@@ -250,14 +264,15 @@ test('SHADER-EASE MOUNT-START: a pass the host built before the queue came is ne
   assert.equal(rec.linked.length - before, list.length - sky.length, 'each but the built sky started once');
 });
 
-test('SHADER-EASE QUEUE-ORDER: the play queue holds the nodes\' glow and the sea fight\'s effects, as their builds compile them, and ends with the auras\' and the armory\'s (mutants: the glow left out; the long ones first again; a pair drifted)', () => {
+test('SHADER-EASE QUEUE-ORDER: the play queue holds the nodes\' glow, the sea fight\'s effects and Sethrakul, as their builds compile them, and ends with the auras\' and the armory\'s (mutants: the glow left out; the long ones first again; a pair drifted)', () => {
   const rec = recordingGl();
   const glow = rec.built(() => new NodeGlowRenderer(rec.gl));
   const naval = rec.built(() => new NavalRenderer({ gl: rec.gl })._ensure());
   assert.deepEqual(glow, NODE_GLOW_PROGRAMS.map(keyOf));
   assert.deepEqual(naval, NAVAL_PROGRAMS.map(keyOf));
+  assert.deepEqual(rec.built(() => drawSerpent(rec.gl)), SERPENT_PROGRAMS.map(keyOf));
   const play = playPrograms().map(keyOf);
-  for (const k of [...glow, ...naval]) assert.ok(play.includes(k), 'queued');
+  for (const k of [...glow, ...naval, ...SERPENT_PROGRAMS.map(keyOf)]) assert.ok(play.includes(k), 'queued');
   const tail = [...ARMORY_PROGRAMS, ...AURORA_PROGRAMS].map(keyOf);   // PIN MOVED (AUDIT SKYRIM-AURORA B5): the aurora's after them
   assert.deepEqual(play.slice(-tail.length), tail, 'the auras and the armory last, the aurora after them');
 });

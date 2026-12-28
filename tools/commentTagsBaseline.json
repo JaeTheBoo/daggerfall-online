@@ -2716,7 +2716,7 @@
  "src/world/arena/arenaPlaques.js": 1,
  "src/world/arena/arenaUndercroft.js": 7,
  "src/world/arenaLocations.js": 4,
- "src/world/arenaPlaces.js": 32,
+ "src/world/arenaPlaces.js": 31,
  "src/world/arenaRoads.js": 20,
  "src/world/atlas/atlas.js": 1,
  "src/world/atlas/atlasServed.js": 1,

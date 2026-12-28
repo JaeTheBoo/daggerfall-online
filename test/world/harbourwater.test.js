@@ -1,11 +1,14 @@
 // Harbour water (src/world/tamriel/tamrielLand.js pictureHarbours, harbourWaterAt): the trace's water a ship reaches from
 // the open sea through channels two fine cells wide. A port stands beside it (world/arenaPlaces.js harbourSea), a shore
 // capital's harbour faces it (world/tamrielCapitals.js), and a lane leaves an inlet by a bent way (scenes/naval/
-// worldLanes.js moorPath).
+// worldLanes.js moorPath). The water is found over runs of cells
+// (src/world/tamriel/traceWater.js) and held here to its rules a cell at a time.
 import '../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { pictureHarbours, harbourWaterAt, pictureLakes, setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
+import { pictureHarbours, harbourWaterAt, pictureLakes, setTamrielTrace, tamrielTrace, landLaw } from '../../src/world/tamriel/tamrielLand.js';
+import { harbourWaterCells, openSeaCells } from '../../src/world/tamriel/traceWater.js';
+import { seededRolls } from '../../src/systems/seededRolls.js';
 import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { moorPath, MOOR_PATH_PX } from '../../src/scenes/naval/worldLanes.js';
 import { SEA_RING } from '../../src/net/fortLaw.js';
@@ -23,6 +26,50 @@ function fineTrace(w, h, water) {
   for (let row = 0; row < h * SCALE; row++)
     for (let column = 0; column < columns; column++) labels[row * columns + column] = water(column, row) ? 0 : 1;
   return { w, h, land: new Uint8Array(w * h).fill(1), province: new Uint8Array(w * h), cellsPerUnit: SCALE, labels };
+}
+
+/** The four ways on from a cell, and the four corners. */
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+const isOnGrid = (column, row, columns, rows) => column >= 0 && row >= 0 && column < columns && row < rows;
+
+/**
+ * The cells a grid's border reaches, a cell at a time.
+ * @param {number} columns @param {number} rows @param {(column: number, row: number) => boolean} isOpen
+ * @param {number[][]} ways the steps on from a cell
+ */
+function reachedByRule(columns, rows, isOpen, ways) {
+  const mask = new Uint8Array(columns * rows);
+  const waiting = [];
+  const reach = (column, row) => {
+    if (!isOnGrid(column, row, columns, rows) || mask[row * columns + column] || !isOpen(column, row)) return;
+    mask[row * columns + column] = 1;
+    waiting.push([column, row]);
+  };
+  for (let row = 0; row < rows; row++)
+    for (let column = 0; column < columns; column++) if (row === 0 || column === 0 || row === rows - 1 || column === columns - 1) reach(column, row);
+  while (waiting.length) {
+    const [column, row] = waiting.pop();
+    for (const [dx, dy] of ways) reach(column + dx, row + dy);
+  }
+  return mask;
+}
+
+/**
+ * Harbour water, a cell at a time: a cell has room in an all-water two-by-two block, the border's roomy cells reach on
+ * through roomy cells four ways round, and the water touching what they reach is a harbour's too.
+ * @param {Uint8Array} labels @param {number} columns @param {number} rows
+ */
+function harbourWaterByRule(labels, columns, rows) {
+  const isWater = (column, row) => !isOnGrid(column, row, columns, rows) || labels[row * columns + column] === 0;
+  const isBlock = (column, row) => isWater(column, row) && isWater(column + 1, row) && isWater(column, row + 1) && isWater(column + 1, row + 1);
+  const hasRoom = (column, row) => isBlock(column, row) || isBlock(column - 1, row) || isBlock(column, row - 1) || isBlock(column - 1, row - 1);
+  const reached = reachedByRule(columns, rows, hasRoom, SIDES);
+  const isReached = (column, row) => isOnGrid(column, row, columns, rows) && reached[row * columns + column] === 1;
+  return reached.map((own, cell) => {
+    const column = cell % columns, row = Math.floor(cell / columns);
+    return own || (isWater(column, row) && [...SIDES, ...CORNERS].some(([dx, dy]) => isReached(column + dx, row + dy))) ? 1 : 0;
+  });
 }
 
 /** A square of cells, inclusive. */
@@ -75,6 +122,30 @@ test('HARBOUR WATER at a picture point: its cell\'s answer; a land cell where th
   assert.equal(harbourWaterAt(trace, ...cellPoint(15, 23)), false, 'the land beside the pond alone');
   assert.equal(harbourWaterAt(trace, ...cellPoint(16, 18)), false, 'the land away from any water');
   assert.equal(harbourWaterAt(trace, -1, -1), true, 'off the picture');
+});
+
+test('THE WATER THE BORDER REACHES, over runs of cells, is its rule\'s cell for cell on grids of every size and share of water: the open sea eight ways round, harbour water four through all-water blocks (mutants: either flood\'s ways the other\'s, the mouth\'s width unasked, runs that touch left apart, the off-grid sea forgotten, the touching water left out or reached from)', () => {
+  const roll = seededRolls('water over runs of cells');
+  for (let grid = 0; grid < 1500; grid++) {
+    const columns = 1 + Math.floor(roll() * 24);
+    const rows = 1 + Math.floor(roll() * 24);
+    const waterShare = roll();
+    const labels = Uint8Array.from({ length: columns * rows }, () => (roll() < waterShare ? 0 : 1 + Math.floor(roll() * 9)));
+    const name = `grid ${grid}: ${columns} x ${rows}, ${waterShare.toFixed(2)} water`;
+    const isWater = (column, row) => labels[row * columns + column] === 0;
+    assert.deepEqual(openSeaCells(labels, columns, rows), reachedByRule(columns, rows, isWater, [...SIDES, ...CORNERS]), `the open sea, ${name}`);
+    assert.deepEqual(harbourWaterCells(labels, columns, rows), harbourWaterByRule(labels, columns, rows), `harbour water, ${name}`);
+  }
+});
+
+test('THE PICTURE\'S LAKES on a trace with fine cells: a square of water that holds no cell of the open sea; a square a strait narrower than itself joins to the sea is none (mutant: a square\'s first row of cells alone read)', () => {
+  // the sea along the top; the strait down through land squares and west into the last row of square (1, 2); a pond in (3, 2)
+  const strait = [23, 4, 23, 23];
+  const straitEnd = [12, 23, 22, 23];
+  const pond = [26, 18, 29, 21];
+  const trace = fineTrace(4, 4, (column, row) => [SEA, strait, straitEnd, pond].some((box) => inBox(column, row, box)));
+  trace.land = Uint8Array.from({ length: 16 }, (_, square) => ([0, 1, 2, 3, 9, 11].includes(square) ? 0 : 1));
+  assert.deepEqual([...pictureLakes(trace)], Array.from({ length: 16 }, (_, square) => (square === 11 ? 1 : 0)), 'the pond\'s square alone');
 });
 
 test('HARBOUR WATER on a trace with no fine cells: its open sea squares, its lakes left out', () => {
@@ -133,6 +204,17 @@ test('THE WAY OUT OF AN INLET (moorPath): a roadstead no straight leg moors runs
   assert.ok(14 - 0 > MOOR_PATH_PX);
   const farWet = (p) => far(Math.floor(p.x), Math.floor(p.z));
   assert.equal(moorPath({ x: 0, y: 10 }, sea, native, farHolds, farWet), null, 'past its reach');
+});
+
+test('THE PORTS on the lore land read the land near them alone: the login stands every place without making the whole coast\'s fields (mutant: each province\'s coast read ahead)', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
+  const { arenaPlaces, standArenaPixels } = await import('../../src/world/arenaPlaces.js');
+  const trace = tamrielTrace();
+  const law = landLaw(trace);
+  const stood = standArenaPixels(arenaPlaces(), trace);
+  assert.ok(stood.stood.filter((place) => place.port).length > 50, 'the ports stand');
+  // the whole coast's fields are some 300 tiles, each a slow read
+  assert.ok(law.tilesMade() < 150, `${law.tilesMade()} tiles of the land's fields made`);
 });
 
 test('HARBOUR WATER on the lore land: every port past the Bay stands beside water a ship reaches, Alinor\'s harbour faces it, and a shore whose water no hull reaches (a Summerset inlet whose mouth no hull passes) bears no port (mutants: a port by any picture sea, a capital\'s sea any water)', { skip: NO_ARENA2 }, async () => {
