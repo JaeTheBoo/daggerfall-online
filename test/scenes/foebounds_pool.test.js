@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createGrantHost } from '../../src/scenes/grantHost.js';
 import { foeHealthBound } from '../../src/net/foeBounds.js';
+import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { staffEventBook, _resetStaffEvents } from '../../src/systems/staffEvents.js';
 import { validStaffEvent, staffEventKey } from '../../src/net/staffEvent/staffEventLaw.js';
 import { signGrant, grantMarksFor, GRANT_TTL_MS, GRANT_TALLY_MS } from '../../src/net/grantLaw.js';
@@ -173,4 +174,12 @@ test('FOE-BOUNDS THE FOUR HOSTS: the street\'s pool and a building\'s (one creat
   assert.ok(dc.includes("if (!r) return;\n    if (grants?.()?.statsRefused?.(f._ownFrom ?? _foesFrom, { ...r, t: r.t ?? f.mobileType, l: r.l ?? f.streamedLevel }, { lane: 'dungeon' })) return;"), 'the host\'s stream');
   assert.ok(rd('src/scenes/worldModes.js').includes('createExteriorFoes'), 'a building\'s pool is the street\'s');
   assert.ok(!rd('src/scenes/exterior.js').includes('applyFoes'), 'the old exterior streams none');
+});
+
+test('the game server\'s own foe is never judged, however much health it has, and a player\'s is', async () => {
+  const { host } = await player(await relay(), READER);
+  const most = foeHealthBound({ t: 32 }, { lane: 'dungeon', wild: true });   // the zone's mask is not read here, so a page takes its worst
+  const record = { i: 1, t: 32, k: most + 1, h: most + 1 };
+  assert.equal(host.statsRefused(GS_FOE_OWNER, record, { lane: 'dungeon' }), false);
+  assert.equal(host.statsRefused(OWNER, record, { lane: 'dungeon' }), true);
 });

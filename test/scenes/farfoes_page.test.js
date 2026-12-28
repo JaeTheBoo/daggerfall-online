@@ -1,20 +1,22 @@
-// A dungeon's foes on the page: the build stands each one in its dungeon, and the player's own hit on a strong foe takes
-// no more than its share (characters/farFoeStats.js).
+// A dungeon's foes on the page: the build stands each one in its dungeon (characters/farFoeStats.js), and the player's own
+// hit on a strong one lands whole.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { strikeTraits } from '../../src/scenes/foeTraitsHost.js';
+import { wearFarStats } from '../../src/characters/farFoeStats.js';
+import { FAR_FOES_FULL_LEVEL } from '../../src/characters/farFoes.js';
+import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
+import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 
 const LONG_BOW = { templateIndex: 130 };
 
-test('my hit takes from a strong foe no more than its share, and twice that with a bow', () => {
-  const foe = () => ({ maxHealth: 800, health: 800, fewestHits: 8 });
-  const struck = (kind, { damage = 5000, weapon = null, whole = false } = {}) => strikeTraits(foe(), damage, kind, weapon, null, whole, () => {}, () => {});
-  assert.equal(struck('melee'), 100);
-  assert.equal(struck('spell'), 100);
-  assert.equal(struck('arrow', { weapon: LONG_BOW }), 200);
-  assert.equal(struck('melee', { damage: 60 }), 60, 'a lighter hit lands whole');
-  assert.equal(struck('melee', { whole: true }), 5000, 'a kill that is no blow');
+test('my hit on a strong foe lands whole, whatever it is dealt with and however much of its health it is', () => {
+  for (const [kind, weapon] of [['melee', null], ['spell', null], ['arrow', LONG_BOW]]) {
+    const foe = { mobileType: MOBILE_TYPES.Lich, maxHealth: 800, health: 800 };
+    wearFarStats(foe, MOBILE_TYPES.Lich, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL);
+    for (const damage of [60, foe.maxHealth - 1, 5000]) assert.equal(strikeTraits(foe, damage, kind, weapon, null, false, () => {}, () => {}), damage, `${kind} of ${damage}`);
+  }
 });
 
 test('the page stands each foe in its dungeon as the server does, after its marks, whichever way it is built', () => {

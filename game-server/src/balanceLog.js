@@ -168,7 +168,6 @@ export function foeOf(foe) {
     level: entity.level ?? null,
     health: entity.maxHealth ?? null,
     damageScale: rounded(Number.isFinite(entity.damageScale) ? entity.damageScale : 1),
-    ...(entity.fewestHits > 1 ? { fewestHits: rounded(entity.fewestHits) } : {}),
     ...(entity.groupSize > 1 ? { group: entity.groupSize } : {}),
     place: Number.isFinite(progression?.place) ? rounded(progression.place) : null,
     hero: progression?.hero ?? null,
@@ -449,22 +448,21 @@ function commitOnSeat(/** @type {any} */ seat, /** @type {any} */ foe, /** @type
 // ---- the hooks -------------------------------------------------------------------------------------------------
 
 /**
- * A blow that came to foe `foe` through the room's one landing (foes.js _land). `dmg` is what came, `struck`, `limited`
- * and `taken` what a boss's traits, the fewest hits that fell the foe and a staff boss's share left of it, `spared` a
- * revenant that took no health, `reached` what the landing answered and `killed` whether the foe fell to it. `how` and
- * `source` name what struck (sourceOf). `paid` is the kill's event its home was told (paysOf). A spell's blow while its
- * landing is open belongs to that landing. A seat's ally (`ally`) is no foe the balance weighs: its blows are left out.
+ * A blow that came to foe `foe` through the room's one landing (foes.js _land). `dmg` is what came, `struck` and `taken`
+ * what a boss's traits and a staff boss's share left of it, `spared` a revenant that took no health, `reached` what the
+ * landing answered and `killed` whether the foe fell to it. `how` and `source` name what struck (sourceOf). `paid` is the
+ * kill's event its home was told (paysOf). A spell's blow while its landing is open belongs to that landing. A seat's
+ * ally (`ally`) is no foe the balance weighs: its blows are left out.
  * @param {any} room the room's foes @param {any} foe @param {any} seat the striker, or null for nobody's blow
- * @param {{ dmg: number, how: any, source: any, struck: number, limited?: number, taken: number, spared: boolean, reached: number, killed: boolean, ally?: boolean, paid?: any }} landing
+ * @param {{ dmg: number, how: any, source: any, struck: number, taken: number, spared: boolean, reached: number, killed: boolean, ally?: boolean, paid?: any }} landing
  * @param {number} nowMs
  */
-export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, limited = struck, taken, spared, reached, killed, ally = false, paid = null }, nowMs) {
+export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, taken, spared, reached, killed, ally = false, paid = null }, nowMs) {
   if (ally) return;
   /** @type {Record<string, number>} */
   const steps = {};
   addStep(steps, 'boss', struck - dmg);
-  addStep(steps, 'fewestHits', limited - struck);
-  addStep(steps, 'staffBoss', taken - limited);
+  addStep(steps, 'staffBoss', taken - struck);
   if (spared) addStep(steps, 'revenant', -taken);
   const landed = spared ? 0 : reached;
   const landing = openLanding;

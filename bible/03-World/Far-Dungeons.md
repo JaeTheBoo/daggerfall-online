@@ -74,25 +74,24 @@ drawn at, the first player's in the room.
 ## What makes a strong foe tougher
 
 A strong or high-end foe of a graded dungeon stands at the row of its kind (`src/characters/farFoeStats.js`
-`FAR_STATS`). Each kind has what its fight lacks. One that dies before it strikes takes more hits, one that hardly
-hurts strikes harder, and one with little health has more. A row holds three values, whole at grade 3 and level 30:
+`FAR_STATS`). Each kind has what its fight lacks. One that hardly hurts strikes harder, and one with little health has
+more. A row holds two values, whole at grade 3 and level 30:
 
-| Kinds | Fewest hits | Health | Blows |
-| --- | --- | --- | --- |
-| Heavy hitters: vampires, liches, wraiths, the Orc Warlord, the Daedra Lord, the Ogre | 5 to 8 | x1 to 1.5 | x1 |
-| Walls: the Mummy, the atronachs, the Gargoyle | 7 to 8 | x1 to 1.5 | x2 to 2.5 |
-| Casters: the Frost and Fire Daedra, the Daedra Seducer, mages, druids | 5 to 7 | x1 to 1.5 | x1 to 2.5 |
-| Fighters: the Knight, the Warrior, the Barbarian, the Archer | 6 to 8 | x1 | x1 to 1.75 |
-| Skirmishers: the Thief, the Assassin, the Monk, the Dire Ghoul | 5 to 6 | x1 to 1.5 | x1.25 to 2.5 |
+| Kinds | Health | Blows |
+| --- | --- | --- |
+| Heavy hitters: vampires, liches, wraiths, the Orc Warlord, the Daedra Lord, the Ogre | x1 to 1.5 | x1 |
+| Walls: the Mummy, the atronachs, the Gargoyle | x1 to 1.5 | x2 to 2.5 |
+| Casters: the Frost and Fire Daedra, the Daedra Seducer, mages, druids | x1 to 1.5 | x1 to 2.5 |
+| Fighters: the Knight, the Warrior, the Barbarian, the Archer | x1 | x1 to 1.75 |
+| Skirmishers: the Thief, the Assassin, the Monk, the Dire Ghoul | x1 to 1.5 | x1.25 to 2.5 |
 
 A value grows by thirds with the grade, and with the level by the share the chances grow by. A common creature has no
-row, so it still falls to one good hit.
+row.
 
-- **The fewest hits** (`hitTaken`). One hit takes at most the foe's full health divided by them. A hit is a blow, a
-  shot, a spell, a round of one, or what a power adds to one. It holds for a sneak attack and a critical hit too. A bow
-  and a two-handed weapon strike about half as often, so a hit of theirs counts as two. Under level 30 the raise is
-  smaller, so one arrow can still fell a strong foe there. A champion or an elite takes half as many hits again. A kill
-  that is no blow, such as a Disintegrate, and a fall are not held.
+- **Its health is doubled** (`FAR_HEALTH`). The double goes over the row and over a champion's or an elite's own health,
+  and it is the same at one skull as at three. It grows from level 20 as the rows do, and is whole at level 30.
+- **A player's hit lands whole.** Only the foe is raised, so one hit can fell any of them
+  (`05-Combat/Balance-Arc.md`, PLAYER-DAMAGE).
 - **Health and blows.** A champion's or an elite's own raise counts toward the row: the larger of the two stands, never
   both. A foe's spells do not grow with its blows.
 - **What it teaches** does not change. The raise answers the place and the player, as the hero's threat does, so a
@@ -100,7 +99,6 @@ row, so it still falls to one good hit.
 - **Who keeps its own strength.** A foe whose record names its level, and an ally of the player's.
 
 The page and the game server stand a foe by the same rule (`src/systems/dungeon/dungeonFoeStand.js` `standInDungeon`).
-Online the server's landing holds the hit, and the page holds its own number to it.
 
 ## Who reads it
 
@@ -110,8 +108,7 @@ Online the server's landing holds the hit, and the page holds its own number to 
   server's kinds and marks are the ones that stand.
 - The waves of a delve's encounters turn too (`farWavePickers`, `src/scenes/delve/delveHost.js`), and so does the foe
   that wakes a rest (`game-server/src/restEncounters.js` `_species`).
-- The balance log's `room` line says the grade (`far`), so deaths and kills can be read by it. A foe's own line says its
-  fewest hits.
+- The balance log's `room` line says the grade (`far`), so deaths and kills can be read by it.
 
 ## The loot
 
@@ -139,15 +136,14 @@ the gold.
 With the foes and the multiplier together, a whole dungeon at level 30 is worth about 1.2, 1.5 and 2 times what it is
 near a city, by grade.
 
-This is a departure: a DFU dungeon is as hard in every place and pays the same, and only the player's level moves it. In
-DFU one hit takes all it rolls.
+This is a departure: a DFU dungeon is as hard in every place and pays the same, and only the player's level moves it.
 
 ## Where it lives
 
 - `src/world/cityDistance.js` - the distance to the nearest city; `setCityMaps` hands it the game's maps
 - `src/systems/dungeon/farDungeon.js` - the grade
 - `src/characters/farFoes.js` - the chance table, the lists by dungeon type, the turn
-- `src/characters/farFoeStats.js` - each strong kind's row, and the most a hit takes from it
+- `src/characters/farFoeStats.js` - each strong kind's row
 - `src/systems/dungeon/dungeonFoeStand.js` - what a foe wears for the dungeon it stands in
 - `src/systems/loot/farLoot.js` - the loot's multiplier
 - `src/ui/dungeonSkulls.js`, `tools/dungeonSkull.mjs`, `vendor/riarey-skulls/` - the skulls
@@ -165,6 +161,5 @@ DFU one hit takes all it rolls.
 - One to three skulls say how hard a dungeon is, one the easiest and three the hardest: a dark skull with a green light
   and red eyes, from free art no AI made.
 - The loot grows with the dungeon's difficulty.
-- Each strong kind has its own raises, by what its fight needs: more hits to fell, more health or harder blows.
-- In a dungeon with skulls, a sneak attack or an arrow does not kill a strong foe in one hit. It still kills a common
-  one.
+- Each strong kind has its own raises, by what its fight needs: more health or harder blows.
+- A player's hit on them is never limited. If their fights are too short, their health is raised: it is doubled.

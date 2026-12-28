@@ -30,6 +30,9 @@ every province, or its page says where it does not and why. Key a pixel by `worl
 the Bay's own data, read behind `inBay` with a `BAY-OWN:` comment. Pins hold a case past the Bay.
 `test/tooling/tamrielwide.test.js` holds the tree to `tools/tamrielWideBaseline.json`, which only goes down.
 
+**PLAYER-DAMAGE.** What a player's attack does to an enemy is never limited, capped or cut (the owner). To make a fight last
+longer, scale the enemy: its health first (`05-Combat/Balance-Arc.md`, Rules).
+
 **HOST-SPLIT: the hosts do not grow.** `bootWorld`, `createWorldModes`, `buildDungeonContext`, `bootExterior`,
 `createNavalHost` and `createComeSailAwayRuntime` keep their state in one function's scope. New behaviour goes into a
 module the host wires (`src/scenes/fishHost.js` is the shape), and on the relay into a Room method of its own, never

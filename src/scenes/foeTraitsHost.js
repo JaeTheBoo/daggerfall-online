@@ -32,7 +32,6 @@ import {
   bossTraitsMetLine,
 } from '../systems/bossTraits.js';
 import { promoteEliteFoe } from '../systems/eliteFoes.js';
-import { hitTaken } from '../characters/farFoeStats.js';
 import { retellHit } from '../ui/hitNumbers.js';
 import { t } from '../systems/textManager.js';
 
@@ -80,13 +79,11 @@ export function hostLordTraits(q, say) {
   if (giveBossTraits(q.entity, relayBossTraits(name, q.mobile), { own: false }))
     say?.(bossTraitsMetLine(name, bossTraitWords(q.entity)));
 }
-/** My blow on a foe of either pool: resisted by its traits, its thorns at me, and held to what one hit takes from a foe
- *  that needs more of them (characters/farFoeStats.js). The number over it is told again as it landed, and each trait's
- *  rule is said once, at my first blow on one. */
+/** My blow on a foe of either pool: resisted by its traits, and its thorns at me. The number over it is told again as it
+ *  landed, and each trait's rule is said once, at my first blow on one. */
 export function strikeTraits(entity, damage, kind, weapon, element, whole, thorns, say) {
-  const resisted = bossStrikeAt(entity, damage, kind, weapon, element, whole, thorns);
-  const landed = hitTaken(entity, resisted, { kind, weapon, whole });
-  if (landed !== damage) retellHit(entity, landed, resisted !== damage ? t('bossTraits.tag.resisted', 'Resisted') : '');
+  const landed = bossStrikeAt(entity, damage, kind, weapon, element, whole, thorns);
+  if (landed !== damage) retellHit(entity, landed, t('bossTraits.tag.resisted', 'Resisted'));
   for (const line of bossTraitsTaught(entity)) say?.(line);
   return landed;
 }

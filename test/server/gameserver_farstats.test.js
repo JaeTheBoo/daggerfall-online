@@ -1,13 +1,13 @@
 // A strong foe far from a city on the game server (game-server/src/foes.js _build, _landBlow; seatVitals.js harm;
-// seatMagic.js land): its roster stands at the rows its page's build wears, a hit takes no more than its share of one,
-// and a foe's own hit lands whole on a seat, however much of its health that is.
+// seatMagic.js land): its roster stands at the rows its page's build wears, a player's hit lands whole on one, and a
+// foe's own hit lands whole on a seat, however much of its health that is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skip, room as walledRoom, caster } from './spellRoom.mjs';
 import { bayDungeonOf, spawnPastTheBayOf } from './farRooms.mjs';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { BALANCE_LINE, noteSeatDied } from '../../game-server/src/balanceLog.js';
-import { farStatsOf, MARKED_HITS } from '../../src/characters/farFoeStats.js';
+import { farStatsOf } from '../../src/characters/farFoeStats.js';
 import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { isChampionFoe, isEliteFoe } from '../../src/systems/eliteFoes.js';
@@ -35,15 +35,20 @@ async function standsAtTheRows(level) {
     const { room } = await stoodRoom(level, playerLevel);
     const strong = room.foes.filter((foe) => foeRankOf(foe.t) > 0);
     assert.ok(strong.length > 0);
-    for (const foe of strong) assert.equal(foe.entity.fewestHits, farStatsOf(foe.t, FAR_GRADE_MAX, playerLevel).hits * (isMarked(foe) ? MARKED_HITS : 1), `a ${foe.t}`);
+    for (const foe of strong) {
+      const { blows } = farStatsOf(foe.t, FAR_GRADE_MAX, playerLevel);
+      // a mark's own blows count toward the row, so a marked foe is raised by what they leave of it
+      if (isMarked(foe)) assert.ok(foe.entity.farBlows >= 1 && foe.entity.farBlows <= blows, `a marked ${foe.t}`);
+      else assert.equal(foe.entity.farBlows, blows, `a ${foe.t}`);
+    }
     for (const foe of room.foes) {
       assert.equal(foe.entity.health, foe.entity.maxHealth);
-      if (foeRankOf(foe.t) === 0) assert.equal(foe.entity.fewestHits, undefined, `a common ${foe.t}`);
+      if (foeRankOf(foe.t) === 0) assert.equal(foe.entity.farBlows, undefined, `a common ${foe.t}`);
     }
   }
 }
 
-test('far from a city in the Bay each strong foe stands at its row, its marked ones at more hits, and no other foe does', { skip }, async () => {
+test('far from a city in the Bay each strong foe stands at its row, and no other foe does', { skip }, async () => {
   await standsAtTheRows(bayDungeonOf(FAR_GRADE_MAX));
 });
 
@@ -54,31 +59,33 @@ test('far past the Bay the same holds of a spawned dungeon', { skip }, async () 
 test('under the first level and near a city no foe is tougher', { skip }, async () => {
   for (const [grade, playerLevel] of [[FAR_GRADE_MAX, FAR_FOES_FROM_LEVEL - 1], [0, FAR_FOES_FULL_LEVEL]]) {
     const { room } = await stoodRoom(bayDungeonOf(grade), playerLevel);
-    assert.ok(room.foes.every((foe) => foe.entity.fewestHits === undefined), `grade ${grade} at ${playerLevel}`);
+    assert.ok(room.foes.every((foe) => foe.entity.farBlows === undefined), `grade ${grade} at ${playerLevel}`);
   }
 });
 
-test('one hit takes its share of a strong foe and no more, the log says what it lost, and a fall is no hit', { skip }, async () => {
+test('a player\'s hit lands whole on a strong foe, however much of its health that is, and the log says no step took from it', { skip }, async () => {
   const { room, balance } = await stoodRoom(bayDungeonOf(FAR_GRADE_MAX), FAR_FOES_FULL_LEVEL);
-  const foe = room.foes.find((each) => foeRankOf(each.t) > 0 && !isMarked(each));
-  const { maxHealth, fewestHits } = foe.entity;
   const { seat } = countedSeat(room, FAR_FOES_FULL_LEVEL);
-  const share = Math.ceil(maxHealth / fewestHits);
-  assert.equal(room._land(foe, seat, 1e6, 1000, { kind: 'melee', weapon: null }), share);
-  assert.equal(foe.entity.health, maxHealth - share);
-  assert.equal(room._land(foe, seat, 1e6, 1100, { kind: 'spell', weapon: null }), share, 'a spell\'s hit too');
-  assert.equal(room._land(foe, null, 1e6, 1200, { kind: 'melee', weapon: null }), 1e6, 'a fall, nobody\'s blow');
-  assert.equal(foe.dead, true);
-  const kill = balance().find((line) => line.kind === 'kill');
-  assert.equal(kill.foe.fewestHits, Math.round(fewestHits * 100) / 100);
-  assert.equal(kill.taken.find((tally) => tally.how === 'melee').steps.fewestHits, share - 1e6);
+  const plain = room.foes.filter((each) => foeRankOf(each.t) > 0 && !isMarked(each));
+  const hits = [{ kind: 'melee', weapon: null }, { kind: 'arrow', weapon: null }, { kind: 'spell', weapon: null }];
+  for (const [index, how] of hits.entries()) {
+    const foe = plain[index];
+    const allButOne = foe.entity.maxHealth - 1;
+    assert.equal(room._land(foe, seat, allButOne, 1000, how), allButOne, how.kind);
+    assert.equal(foe.entity.health, 1, how.kind);
+    assert.equal(room._land(foe, seat, 1e6, 1100, how), 1e6, `${how.kind}, past what it has left`);
+    assert.equal(foe.dead, true);
+  }
+  const kills = balance().filter((line) => line.kind === 'kill');
+  assert.equal(kills.length, hits.length);
+  for (const kill of kills) for (const tally of kill.taken) assert.deepEqual(tally.steps, {}, tally.how);
 });
 
 test('a foe called to a rest far from a city stands as the others do', { skip }, async () => {
   const { room } = await stoodRoom(bayDungeonOf(FAR_GRADE_MAX), FAR_FOES_FULL_LEVEL);
   const strong = room.foes.find((foe) => foeRankOf(foe.t) > 0);
   const called = await room._build({ mobileType: strong.t, gender: 'unspecified', x: 0, y: 0, z: 0, encounter: true }, FAR_FOES_FULL_LEVEL);
-  assert.equal(called.entity.fewestHits, farStatsOf(strong.t, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL).hits);
+  assert.equal(called.entity.farBlows, farStatsOf(strong.t, FAR_GRADE_MAX, FAR_FOES_FULL_LEVEL).blows);
 });
 
 test('a dungeon foe\'s blow and arrow land whole on a strong seat, and its death says no step took from them', { skip }, async () => {
