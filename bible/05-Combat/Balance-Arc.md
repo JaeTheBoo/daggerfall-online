@@ -53,9 +53,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   and hero multipliers together (`damageScale`). At a player, a blow's roll takes the whole scale up to 30 points
   (`HEAVY_ROLL_FROM`). The part past 30, and all of a foe's spell, take 40% of it (`HEAVY_SCALE_SHARE`), and never less
   than their own roll. So a foe whose scale is 2.5 or less casts at its plain strength, and one at 3.9 casts at 1.55
-  times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
-  the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
-  it. A foe's harm at an ally or another foe takes the whole scale.
+  times it. Health grows slower than the scale, no armour meets a spell, and only a few foes strike past 30: the Liches,
+  the Daedra Lord and their like. A critical strike counts in the roll: both combat cores cut after it and before the
+  armour. A foe's harm at an ally or another foe takes the whole scale.
 - **No one hit kills from full health** (`foeHitAtFull`, `src/characters/playerEntity.js`). A foe's hit that would take a
   player at full health to dead leaves them at 1, and spends no death save. A hit is a blow, a shot, a spell, or one
   round of what a spell left. A spell of two harms is one hit. The next hit at 1 kills. A fall, a trap, a poison's

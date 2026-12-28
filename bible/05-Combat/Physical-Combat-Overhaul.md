@@ -47,7 +47,8 @@ formulas. The vendored record is `vendor/pcaao/`.
      (`04-Characters/Attributes.md`).
 - The port's armour points (an affix's, a set's) take a share off the damage, as the mod's armour does, and not off the
   chance to be hit (`Balance-Arc.md`).
-- The part of a foe's blow past 30 points takes less of the foe's scale (heavy harm, `Balance-Arc.md`).
+- The part of a foe's blow past 30 points, its critical strike with it, takes less of the foe's scale (heavy harm,
+  `Balance-Arc.md`).
 - Not the mod's either: a foe built against a player past level 10 misses that player less often, after the clamp
   (the hero's accuracy, `Balance-Arc.md`). A foe's blow at a player takes no Dodging off its sum: the player's Dodging
   rolls after the clamp (`Balance-Arc.md`).
