@@ -101,8 +101,8 @@
   {
     "name": "POWER-CEILING-the-sigil-not-asking",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  const pct = blowRoom(sigilPercent(held.sigil, renown), 'sigil'); // POWER-CEILING: its room under the blow's one product",
-    "new": "  const pct = sigilPercent(held.sigil, renown); // POWER-CEILING: its room under the blow's one product",
+    "old": "  const pct = blowRoom(sigilPercent(held.sigil, powersRenown(attacker)), 'sigil'); // POWER-CEILING: its room under the blow's one product",
+    "new": "  const pct = sigilPercent(held.sigil, powersRenown(attacker)); // POWER-CEILING: its room under the blow's one product",
     "tests": [
       "test/combat/powerceiling.test.js"
     ]

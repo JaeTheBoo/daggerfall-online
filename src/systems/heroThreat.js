@@ -40,7 +40,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { effectiveLevel } from './mentorMode.js';
-import { sigilRenown } from './sigil/sigil.js';
+import { ownPowers, servedRecord } from './ownPowers.js';
+import { powersRenown, sigilRenown } from './sigil/sigil.js';
 import { lootRarityOn } from './loot/lootRarity.js';
 
 /** THE TUNING TABLE. `from`: the first level that pays nothing; `to`: the last that pays; `damage` and `health`: the
@@ -89,4 +90,16 @@ export function heroThreatOf(player, { puppet = false } = {}) {
   const t = heroThreat(effectiveLevel(player), player._mentor ? null : sigilRenown());
   if (!(t.damage > 1 || t.health > 1)) return null;
   return puppet ? { ...t, health: 1 } : t;
+}
+
+/**
+ * How many times harder foes strike `player` for its level and Renown: the threat's damage factor, for what has to keep
+ * pace with their blows (spell/shieldRule.js). It is 1 for anyone whose powers are not its own, and with the ladder off.
+ * A game server's record is always online, where the ladder is on.
+ * @param {any} player @param {number} level the level it fights at
+ * @returns {number}
+ */
+export function foeDamageGrowth(player, level) {
+  if (!ownPowers(player) || !(servedRecord(player) || lootRarityOn())) return 1;
+  return heroThreat(level, player._mentor ? null : powersRenown(player)).damage;
 }

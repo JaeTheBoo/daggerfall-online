@@ -3,13 +3,14 @@
 // pool is spent, so a large pool turned whole fights away. Here the pool still sets how much one cast can take, but each
 // hit gives it only a share of itself, up to a cap, and the rest lands. Share and cap grow with the caster's trained
 // Alteration (spellPower.js fightingClimb). Gear is left out: its points sit above the softcap, so past 100 one gear
-// point would count as four trained ones. The cap also grows with the cast's level, as foes' blows and the pool do.
-// Pure, apart from reading a caster's climb and level.
+// point would count as four trained ones. The cap also grows with the cast's level, and at least as fast as foes' blows
+// grow with the caster's level and Renown. Pure, apart from reading a caster's climb, level and Renown.
 
 import { SKILLS } from '../skills.js';
 import { SKILL_SOFT_CAP, EFFECTIVE_SKILL_MAX } from '../skillSoftcap.js';
 import { LEVEL_CAP } from '../levelCap.js';
 import { castingLevel } from '../mentorMode.js';
+import { foeDamageGrowth } from '../heroThreat.js';
 import { fightingClimb } from './spellPower.js';
 
 /** @typedef {{ share: number, cap: number|null }} ShieldRule per cent of each hit (1..100), most points a hit or null */
@@ -42,29 +43,32 @@ function alongMarks([atZero, atSoftCap, atTop], alteration) {
 }
 
 /**
- * The Shield rule at an effective Alteration (the softcapped value a formula reads: trained 200 reads 140) and a cast's
- * level. Up to level 10 the cap is its mark; past it the cap is the mark times level / 10, so level 30 triples it.
+ * The Shield rule at an effective Alteration (trained 200 reads 140) and a cast's level. Up to level 10 the cap is its
+ * mark; past it the mark times level / 10, or times the growth of foes' blows where that is more.
  * @param {number} alteration effective Alteration; held to 0..EFFECTIVE_SKILL_MAX
  * @param {number} [level] the cast's level; held to 1..LEVEL_CAP
+ * @param {number} [foeGrowth] how many times harder foes strike the caster (heroThreat.js foeDamageGrowth)
  * @returns {ShieldRule}
  */
-export function shieldRuleOf(alteration, level = 1) {
+export function shieldRuleOf(alteration, level = 1, foeGrowth = 1) {
   const held = Math.max(0, Math.min(EFFECTIVE_SKILL_MAX, Number.isFinite(alteration) ? alteration : 0));
   const heldLevel = Math.max(1, Math.min(LEVEL_CAP, Number.isFinite(level) ? Math.floor(level) : 1));
   const capMark = alongMarks(SHIELD_RULE.cap, held);
-  const cap = Math.floor((capMark * Math.max(SHIELD_CAP_LEVEL_STEP, heldLevel)) / SHIELD_CAP_LEVEL_STEP);
-  return { share: alongMarks(SHIELD_RULE.share, held), cap };
+  const capByLevel = Math.floor((capMark * Math.max(SHIELD_CAP_LEVEL_STEP, heldLevel)) / SHIELD_CAP_LEVEL_STEP);
+  const capByFoes = Number.isFinite(foeGrowth) ? Math.floor(capMark * foeGrowth) : 0;
+  return { share: alongMarks(SHIELD_RULE.share, held), cap: Math.max(capByLevel, capByFoes) };
 }
 
 /**
  * The Shield rule a caster's own cast keeps: by their trained Alteration as they fight with it (mastery past 100 when
- * Master Skills is in force, the mentored value while mentoring), never their gear's, and by the cast's level.
+ * Master Skills is in force, the mentored value while mentoring), never their gear's, by the cast's level, and by how
+ * much harder foes strike a player of that level and Renown. A foe's own Shield grows by its level alone.
  * @param {any} entity the caster's sheet; one with no skills reads Alteration 0
  * @param {number} [level] the cast's level; the caster's casting level (the mentored one while mentoring) by default
  * @returns {ShieldRule}
  */
 export const shieldRuleFor = (entity, level = castingLevel(entity)) =>
-  shieldRuleOf(fightingClimb(entity, SKILLS.Alteration), level);
+  shieldRuleOf(fightingClimb(entity, SKILLS.Alteration), level, foeDamageGrowth(entity, level));
 
 /**
  * A rule as data from elsewhere (a save, a gift's frame) checked: a whole share of 1..100 and a whole cap of 1 or more,
