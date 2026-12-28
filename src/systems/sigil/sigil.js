@@ -223,6 +223,12 @@ export function setSigilRenown(level) {
 }
 export const sigilOnline = () => _online;
 export const sigilRenown = () => _renown;
+/**
+ * The Renown `entity`'s own powers stand at: the one laid on a game server's record (`servedRenown`), whatever its page's
+ * session says, else this session's.
+ * @param {any} entity @returns {number|null} null while none is known
+ */
+export const powersRenown = (entity) => (servedRecord(entity) ? (entity.servedRenown ?? null) : _renown);
 /** RENOWN-GATE (2026-10-12, the owner: "gate elite/revenant spawns behind renown level"; asked, offline "Unchanged
  *  offline"): DOES THE PAGE'S RENOWN OPEN WHAT WAITS FOR RENOWN `min`? Offline always - Renown is online's own and
  *  offline earns none, so offline play keeps what it had (RENOWN-LOOT's offline answer). Online once the page's Renown
@@ -285,8 +291,7 @@ export function sigilBlow(weapon, damage, attacker, target, info = null) {
   const served = servedRecord(attacker);
   if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))
     return damage;
-  const renown = served ? (attacker.servedRenown ?? null) : _renown;
-  const pct = blowRoom(sigilPercent(held.sigil, renown), 'sigil'); // POWER-CEILING: its room under the blow's one product
+  const pct = blowRoom(sigilPercent(held.sigil, powersRenown(attacker)), 'sigil'); // POWER-CEILING: its room under the blow's one product
   if (!(pct > 0)) return damage;
   const exact = (damage * pct) / 100 + (_carry.get(held) ?? 0);
   const more = Math.floor(exact + 1e-9);

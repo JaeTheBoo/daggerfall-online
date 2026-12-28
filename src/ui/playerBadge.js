@@ -52,6 +52,7 @@
 import { TITLES, GLYPHS, SEAT_TITLES, CHAPTER_TITLES } from '../net/identityToken.js';
 import { chapterTitleText } from '../net/npcChapterLaw.js'; // CHAP4c: a chapter's seat's title, worded off its claim
 import { seatTitleText } from '../net/townSeatLaw.js'; // SEAT1c: a seat title in words, off its claim
+import { stepGlyph } from './glyphMotion.js';
 import { setTitleFlame, TITLE_PLATE } from './titleFlame.js'; // SHOP: a flame title's plate, on the faces paintTitle paints
 import { t } from '../systems/textManager.js'; // STOREFRONT: the new titles' and auras' words, in the player's language
 import { ETHER_WORD } from '../world/ethericSea.js'; // the sea's name, from its one home
@@ -1100,8 +1101,8 @@ export const glyphDetails = (detail) => (Array.isArray(detail) ? detail : detail
 
 /** SHOP: A GLYPH THAT MOVES - `spin` the seconds its gradient takes to turn once about the middle (light running round
  *  the Origin's scales), and each detail's own motion by its place in GLYPH_DETAIL's list: an `opacity` breathing, or a
- *  `d` it swells to and back. Drawn by the SVG itself (glyphArtNode), so no face runs a clock; none where the player
- *  asked for less motion. */
+ *  `d` it swells to and back. Drawn by the SVG itself (glyphArtNode), so no face runs a clock: the small ones share one
+ *  (ui/glyphMotion.js). None where the player asked for less motion. */
 export const GLYPH_MOTION = Object.freeze({
   origin: Object.freeze({
     spin: 8,
@@ -1616,22 +1617,22 @@ export const glyphMarks = (peer) =>
 
 /** ═══ INSPECT1: ONE GLYPH AS AN SVG NODE - one drawing, every DOM face ═
  *
- * The name over a head (ui/nameLayer.js), the chat's roster and lines
- * (ui/chatPanel.js) and the profile card (ui/profileWindow.js) all
- * draw a glyph, and the first two each wrote the SVG out by hand - so
- * this is the one drawing, and a face only says how thick it draws a
- * stroke at its own size. The path and the colour are the tables
- * above; filled or stroked is GLYPH_STROKE's word. Null where the
- * document has no SVG door (an old WebView): such a document draws NO
- * glyph rather than throwing under somebody's name.
+ * The name over a head (ui/nameLayer.js), the chat's roster and lines (ui/chatPanel.js) and the profile card
+ * (ui/profileWindow.js) all draw a glyph: this is the one drawing, and a face only says how thick it draws a stroke at
+ * its own size, and whether the drawing is large. The path and the colour are the tables above; filled or stroked is
+ * GLYPH_STROKE's word. A small glyph that moves is stepped with every other (ui/glyphMotion.js); a large one the browser
+ * moves on every frame. Null where the document has no SVG door (an old WebView): such a document draws NO glyph rather
+ * than throwing under somebody's name.
  * @param {any} doc
  * @param {{ key: string, rgba: any, path: string }} g - one of glyphBadges' records
  * @param {string} cls
  * @param {number} [strokeWidth]
+ * @param {{ smooth?: boolean }} [drawing] - `smooth`: a large drawing
  */
-export function glyphSvgNode(doc, g, cls, strokeWidth = 1.8) {
+export function glyphSvgNode(doc, g, cls, strokeWidth = 1.8, { smooth = false } = {}) {
   const svg = glyphArtNode(doc, g, cls, strokeWidth);
   if (svg && g.rgba) svg.style.color = cssRgba(g.rgba) ?? '';
+  if (svg && !smooth && motionOfGlyph(g.key)) stepGlyph(svg);
   return svg;
 }
 
@@ -1702,7 +1703,7 @@ export function glyphArtNode(doc, g, cls, strokeWidth = 1.8) {
     } else path.setAttribute('fill', 'currentColor');
     svg.append(path);
   }
-  const motion = stillness() ? null : (GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (g.key)] ?? null); // SHOP
+  const motion = motionOfGlyph(g.key);
   if (motion?.spin && grad) {
     grad.append(
       smil(doc, 'animateTransform', {
@@ -1745,3 +1746,6 @@ function smil(/** @type {any} */ doc, /** @type {string} */ tag, /** @type {Reco
 }
 /** SHOP: whether the player asked for less motion - a moving glyph then stands still. */
 const stillness = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+/** How a glyph moves for this player, or null where it stands still. */
+const motionOfGlyph = (/** @type {string} */ key) =>
+  stillness() ? null : (GLYPH_MOTION[/** @type {keyof typeof GLYPH_MOTION} */ (key)] ?? null);

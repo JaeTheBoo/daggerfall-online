@@ -262,7 +262,7 @@
   {
     "name": "LW8-clear-none",
     "file": "src/scenes/livingWorld/livingIndoors.js",
-    "old": "      if (!b?.town || deps.ready?.() === false) { if (room || stood.size) clear(); return; }",
+    "old": "      if (!b?.town || deps.ready?.() === false) { if (room || stood.size || measure.underWay) clear(); return; }",
     "new": "      if (!b?.town || deps.ready?.() === false) { return; }",
     "tests": [
       "test/systems/livingWorld/lw8_indoors.test.js"
@@ -343,8 +343,8 @@
   {
     "name": "LW8-host-mode",
     "file": "src/scenes/world.js",
-    "old": "    if (!livingWorldOn() || _mode() !== 'interior') { if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear(); return; }",
-    "new": "    if (!livingWorldOn()) { if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear(); return; }",
+    "old": "    if (!livingWorldOn() || _mode() !== 'interior') { if (livingIndoors?.holdsRoom) livingIndoors.clear(); return; }",
+    "new": "    if (!livingWorldOn()) { if (livingIndoors?.holdsRoom) livingIndoors.clear(); return; }",
     "tests": [
       "test/systems/livingWorld/lw8_indoors.test.js"
     ]
@@ -397,7 +397,7 @@
   {
     "name": "LW8-host-street-clear",
     "file": "src/scenes/world.js",
-    "old": "    if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear();   // LW8: the street again",
+    "old": "    if (livingIndoors?.holdsRoom) livingIndoors.clear();   // LW8: the street again",
     "new": "    void 0;   // LW8: the street again",
     "tests": [
       "test/systems/livingWorld/lw8_indoors.test.js"

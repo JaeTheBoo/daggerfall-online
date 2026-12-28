@@ -78,5 +78,45 @@
       "test/systems/spell/shield_rule.test.js"
     ],
     "why": "the Reprieve's share takes its caster's rule"
+  },
+  {
+    "name": "SHIELD-cap-behind-the-foes",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "cap: Math.max(capByLevel, capByFoes)",
+    "new": "cap: capByLevel",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "the cap falls behind foes' blows again"
+  },
+  {
+    "name": "SHIELD-cap-under-the-level",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "cap: Math.max(capByLevel, capByFoes)",
+    "new": "cap: capByFoes",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a high level lowers the cap"
+  },
+  {
+    "name": "SHIELD-foes-cap-grows-too",
+    "file": "src/systems/heroThreat.js",
+    "old": "  if (!ownPowers(player) || !(servedRecord(player) || lootRarityOn())) return 1;",
+    "new": "  if (!(servedRecord(player) || lootRarityOn())) return 1;",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a foe's Shield takes more of a player's hits"
+  },
+  {
+    "name": "SHIELD-mentor-keeps-renown",
+    "file": "src/systems/heroThreat.js",
+    "old": "player._mentor ? null : powersRenown(player)).damage",
+    "new": "powersRenown(player)).damage",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a mentor keeps a Renown its foes do not read"
   }
 ]

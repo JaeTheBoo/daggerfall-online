@@ -1,0 +1,65 @@
+[
+  {
+    "name": "ROOM-MEASURE-one-frame",
+    "file": "src/scenes/livingWorld/roomMeasure.js",
+    "old": "const until = FRAME_RATES.on ? now() + ROOM_SLICE_MS : Infinity;",
+    "new": "const until = Infinity;",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-always-sliced",
+    "file": "src/scenes/livingWorld/roomMeasure.js",
+    "old": "const until = FRAME_RATES.on ? now() + ROOM_SLICE_MS : Infinity;",
+    "new": "const until = now() + ROOM_SLICE_MS;",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-last-visits",
+    "file": "src/scenes/livingWorld/roomMeasure.js",
+    "old": "underWay.key === key && underWay.collider === collider",
+    "new": "underWay.key === key",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-kept-past-a-throw",
+    "file": "src/scenes/livingWorld/roomMeasure.js",
+    "old": "      } catch (error) {\n        underWay = null;\n",
+    "new": "      } catch (error) {\n",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-unheld",
+    "file": "src/scenes/livingWorld/livingIndoors.js",
+    "old": "get holdsRoom() { return stood.size > 0 || measure.underWay || (room?.spots.length ?? 0) > 0; },",
+    "new": "get holdsRoom() { return stood.size > 0 || (room?.spots.length ?? 0) > 0; },",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-never-let-go",
+    "file": "src/scenes/livingWorld/livingIndoors.js",
+    "old": "    measure.forget();\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  },
+  {
+    "name": "ROOM-MEASURE-trips-unasked",
+    "file": "src/scenes/livingWorld/livingIndoors.js",
+    "old": "          if (b.town.o?.town) yield* livingBooksNow()?.warmSteps(b.town.o.town, b.town.dayOf(deps.clock())) ?? [];\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/roommeasure.test.js"
+    ]
+  }
+]
