@@ -547,8 +547,8 @@
   {
     "name": "SEAT2b2-host-ram-kit-made-nothing",
     "file": "src/scenes/professionsHost.js",
-    "old": "const made = rec?.kind === 'siege' ? storedText(rec.name, Number(r.data.count) || 1) : craftedText(mintPieces(r.data));",
-    "new": "const made = craftedText(mintPieces(r.data));",
+    "old": "const made = pieces.stored ? storedText(rec.name, pieces.stored.count) : craftedText(pieces.items);",
+    "new": "const made = craftedText(pieces.items);",
     "tests": [
       "test/ui/seat2b_peace_client.test.js"
     ]

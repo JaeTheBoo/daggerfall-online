@@ -373,7 +373,7 @@
   {
     "name": "MASTER-ART-loom-unwired",
     "file": "src/ui/professions/profPages.js",
-    "old": "drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }) });",
+    "old": "drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }), show: (res) => showMade(_loom, [res]) });",
     "new": "void 0;",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"

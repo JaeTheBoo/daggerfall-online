@@ -2388,8 +2388,9 @@ ${WARDROBE_CSS}
 ${BOUNTY_CSS}
 ${LOCK_CSS}
 ${NOTICE_CSS}
+${MADE_BOX_CSS}
 ${PROF_CSS}
-${MADE_BOX_CSS}${ARENA_WINDOW_CSS}
+${ARENA_WINDOW_CSS}
 /* ── WEAR-UI: THE HOTBAR'S WEAR BAR, ON EVERY PICTURE OF A PIECE THAT WEARS (ui/enhanced/enhancedInventory.js wearBar) ──
    The hotbar's own bar (3px, a hard black ring, its green and its red under 40), a lit pixel on top like every fill
    here. Along the foot of a grid tile or a socket; inside the foot of a list's picture. A broken piece's track goes

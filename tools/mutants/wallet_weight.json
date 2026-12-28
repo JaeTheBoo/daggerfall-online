@@ -94,8 +94,8 @@
   {
     "name": "WALLET-WEIGHT-another-windows-card-adding",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "if (tipEl && tipFor === item) showItemHover(item, ctx, row, side); }, { own: false }); }",
-    "new": "if (tipEl && tipFor === item) showItemHover(item, ctx, row, side); }); }",
+    "old": "return infoCard(item, side, wake, { own: false, countInName }).c;",
+    "new": "return infoCard(item, side, wake, { countInName }).c;",
     "tests": [
       "test/systems/wallet_weight.test.js"
     ]
