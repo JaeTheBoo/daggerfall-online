@@ -8,8 +8,10 @@ import {
   KT_ORIGIN, deckToDungeon, dungeonToDeck, KT_LIFT, KT_LIFT_CYCLE, liftYAt, KT_MAIN_TOP, KT_YARD, KT_LINE, KT_COURSE, KT_COURSE_SPEC,
   KT_BRIDGE, KT_GANGWAY, KT_RESONATORS, KT_BRIDGE_CRADLES, KT_SECTIONS, sectionAt, KT_HAMMER, hammerPhase, KT_STEAM, KT_ARCS, hazardsBetween,
   deckZoneAt, gangwayHolds, onBridge, zoneFloorY, engineNeeds, KT_SOCKETS, KT_ENGINE, KT_SOCKET_R, KT_CRADLES, KT_HOLD, KT_WAIST, KT_MAIN_MAST,
-  KT_STEP_SIZES, KT_ANCHOR_LIFT, KT_ARRIVE,
+  KT_STEP_SIZES, KT_ANCHOR_LIFT, KT_ARRIVE, KT_DECK_H, KT_HOLD_HATCH, restingY,
 } from '../../../src/net/ketch/ketchDeck.js';
+import { KT_FLOOR_T } from '../../../src/world/ketch/ketchModel.js';
+import { CAPSULE_HEIGHT, CROUCH_HEIGHT } from '../../../src/player/motor.js';
 import { SD_REALM_ORIGIN } from '../../../src/net/superDungeon/sdBrain.js';
 import { SD_DRIFT_SIZE, SD_BEAT_SIZE, SD_CRUMBLE_SIZE, SD_RISER_H } from '../../../src/world/superDungeon/sdSteps.js';
 
@@ -122,6 +124,24 @@ test('KETCH WHERE A BODY STANDS: the anchor deck, the waist, the gun deck and it
   assert.equal(z(80, 0, 30), null);
   assert.equal(z(NaN, 0, 0), null);
   assert.deepEqual(['gallery', 'landing', 'hold', 'top', 'bridge'].map(zoneFloorY), [-6, -6, -12, 16, 0]);
+});
+
+test('KETCH A LEAP OF ANY HEIGHT STAYS IN ITS ROOM: the hold up to its ceiling, standing or crouched, under the gallery and the landing alike; the bridge under the open sky; the landing and the gallery above the hold still their own, and under the bridge the sky (mutants: the hold ending at a short leap; the bridge ending at a short leap; the bridge reaching under itself)', () => {
+  const ceiling = KT_HOLD.y + KT_DECK_H - KT_FLOOR_T;
+  for (const height of [CAPSULE_HEIGHT, CROUCH_HEIGHT])
+    for (let y = KT_HOLD.y; y <= ceiling - height; y += 0.1)
+      for (const [x, z] of [[0, 90], [-10, 90], [4, 120]]) assert.equal(deckZoneAt(x, y, z), 'hold', `feet at ${y.toFixed(1)}, over (${x}, ${z})`);
+  assert.equal(deckZoneAt(0, -6.2, 90), 'gallery', 'the gun deck\'s own floor, a pose a little under it');
+  assert.equal(deckZoneAt(0, -6, KT_HOLD_HATCH.z0), 'landing', 'the head of the hold\'s stair');
+  for (const y of [0, 2.4, 2.6, 6, 20]) assert.equal(deckZoneAt(KT_BRIDGE.x + 5, y, KT_BRIDGE.z), 'bridge', `${y} over the bridge`);
+  assert.equal(deckZoneAt(KT_BRIDGE.x, -3, KT_BRIDGE.z), null, 'fallen under the bridge');
+});
+
+test('KETCH WHERE A THING LET GO COMES TO REST: at the feet of a body on the floor or near it, on the floor under a high leap (mutants: left hanging in the air)', () => {
+  assert.equal(restingY('hold', KT_HOLD.y), KT_HOLD.y);
+  assert.equal(restingY('hold', KT_HOLD.y + 1), KT_HOLD.y + 1);
+  assert.equal(restingY('hold', KT_HOLD.y + 3.5), KT_HOLD.y);
+  assert.equal(restingY('bridge', 9), KT_BRIDGE.y);
 });
 
 test('KETCH THE BOSUN\'S LINE SETS ITS RIDER DOWN ON THE GANGWAY, PAST THE GUST, FACING THE BRIDGE: its landing on the gangway, beyond the Rotten Rigging\'s breath (which blows to the course\'s end), the rider\'s forward along the gangway toward the bridge; the line drawn to it (AUDIT KETCH L3-7, L4-6; mutants: set down in the gust; facing the bow)', async () => {

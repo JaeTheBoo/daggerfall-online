@@ -110,8 +110,8 @@
   {
     "name": "KTD-the-hold-read-as-the-gallery",
     "file": "src/net/ketch/ketchDeck.js",
-    "old": "  if (near(y, KT_HOLD.y) && inBox(KT_HOLD, x, z)) return 'hold';",
-    "new": "  if (near(y, KT_HOLD.y) && inBox(KT_HOLD, x, z)) return 'gallery';",
+    "old": "  if (inHold(x, y, z)) return 'hold';",
+    "new": "  if (inHold(x, y, z)) return 'gallery';",
     "tests": [
       "test/net/ketch/ketch_deck.test.js"
     ]
@@ -148,6 +148,42 @@
     "file": "src/world/superDungeon/sdStepsModel.js",
     "old": "    const x = C.x + (rnd() * 2 - 1) * SD_BREATH.halfX,",
     "new": "    const x = (rnd() * 2 - 1) * SD_BREATH.halfX,",
+    "tests": [
+      "test/net/ketch/ketch_deck.test.js"
+    ]
+  },
+  {
+    "name": "KTD-the-hold-ending-at-a-short-leap",
+    "file": "src/net/ketch/ketchDeck.js",
+    "old": "y < KT_GALLERY.y - HOLD_TOP_GAP_M &&",
+    "new": "y < KT_HOLD.y + FLOOR_BAND_M &&",
+    "tests": [
+      "test/net/ketch/ketch_deck.test.js"
+    ]
+  },
+  {
+    "name": "KTD-the-bridge-ending-at-a-short-leap",
+    "file": "src/net/ketch/ketchDeck.js",
+    "old": "  if (y >= KT_BRIDGE.y - FLOOR_BAND_M && onBridge(x, z, 0.5))",
+    "new": "  if (near(y, KT_BRIDGE.y) && onBridge(x, z, 0.5))",
+    "tests": [
+      "test/net/ketch/ketch_deck.test.js"
+    ]
+  },
+  {
+    "name": "KTD-the-bridge-reaching-under-itself",
+    "file": "src/net/ketch/ketchDeck.js",
+    "old": "  if (y >= KT_BRIDGE.y - FLOOR_BAND_M && onBridge(x, z, 0.5))",
+    "new": "  if (onBridge(x, z, 0.5))",
+    "tests": [
+      "test/net/ketch/ketch_deck.test.js"
+    ]
+  },
+  {
+    "name": "KTD-a-thing-let-go-left-hanging-in-the-air",
+    "file": "src/net/ketch/ketchDeck.js",
+    "old": "(near(y, zoneFloorY(zone)) ? y : zoneFloorY(zone))",
+    "new": "(zone ? y : zoneFloorY(zone))",
     "tests": [
       "test/net/ketch/ketch_deck.test.js"
     ]

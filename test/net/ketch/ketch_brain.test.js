@@ -12,7 +12,7 @@ import {
   idlePlaces, freePlace, stampFightFall, fightBodyOf, KT_PLACE_KEEP_MS, KT_SAILWALK_LEAST_MS, KT_CROSS_LEAST_MS, KT_FAST_RUN_MPS, KT_CARRY_PACE, KT_STEP_SLACK, ktLeastMs,
 } from '../../../src/net/ketch/ketchBrain.js';
 import { ketchRoomKey, ketchVoyageOf, KT_STAGE, KT_CREW_MAX, KT_WATCH_WAVES } from '../../../src/net/ketch/ketchLaw.js';
-import { KT_CRADLES, KT_BRIDGE_CRADLES, KT_SOCKETS, KT_RESONATORS, KT_GANGWAY, KT_WARDEN_WAKE_Z, KT_HOLD, KT_MAIN_TOP, engineNeeds } from '../../../src/net/ketch/ketchDeck.js';
+import { KT_CRADLES, KT_BRIDGE_CRADLES, KT_SOCKETS, KT_RESONATORS, KT_GANGWAY, KT_WARDEN_WAKE_Z, KT_HOLD, KT_LIFT, KT_GALLERY, KT_MAIN_TOP, engineNeeds } from '../../../src/net/ketch/ketchDeck.js';
 import { KW_ID, KW_FORK_ID0, KW_PHASE_AT, KW_LOST_MS, KW_ENDS_MS } from '../../../src/net/ketch/ketchWarden.js';
 import { HIT_KINDS, BUCKET_DEPTH_X, dpsRef } from '../../../src/net/gate/gateBrain.js';
 import { validKetchOut, validKetchIn, validKtRcTell, KT_OUT_KINDS, KT_CELL_SPOT_MAX, KT_BODY_ID_MAX, KT_CREW_WIRE_MAX, KT_KIND_MAX } from '../../../src/net/wire.js';
@@ -365,6 +365,50 @@ test('KETCH THE DISCORD\'S RESONATORS TAKE A CELL EACH: one set true takes no se
   assert.deepEqual(voyageWord(V, 'mem1', { k: 'bank', s: KT_RESONATOR0 }, poseOf(RS(0)), t + w + 200, rng), [], 'true already: no cell taken');
   assert.ok(V.cells.carry.mem1, 'its cell still in its hands');
   assert.equal(V.players.mem1.banked, was, 'none counted to it');
+});
+
+test('KETCH A CARRIER\'S LEAP KEEPS ITS CELL: however high, in the hold and on the bridge; struck at the top of a leap, the cell lies on the floor for a member standing there to take up (mutants: a high leap losing the cell; the cell left hanging in the air)', () => {
+  // in the hold: up to the ceiling and down again, the cell set at the end of it
+  const V = ship(2), t = toEngine(V), rng = seeded(5);
+  const [cradleX, cradleZ] = KT_CRADLES[0];
+  const leapInHold = (y) => ({ ...all(V, HOLD_MID), mem0: [2, y, 90] });
+  voyageWord(V, 'mem0', { k: 'pick', c: 0 }, poseOf([cradleX, KT_HOLD.y, cradleZ]), t, rng);
+  let now = t;
+  for (const y of [-12, -10, -9, -8.1, -7.2, -9, -12]) {
+    now += 250;
+    assert.equal(stepVoyage(V, now, bodiesOf(leapInHold(y)), rng).find((f) => f.k === 'drop'), undefined, `its feet at ${y}`);
+    assert.ok(V.cells.carry.mem0, `carried with its feet at ${y}`);
+  }
+  // struck at the top of a leap
+  assert.equal(voyageWord(V, 'mem0', { k: 'hurt' }, poseOf([2, -8.1, 90]), now + 100, rng)[0].why, 'struck');
+  const lying = V.cells.lo[0];
+  assert.deepEqual([lying.x, lying.y, lying.z], [2, KT_HOLD.y, 90], 'on the floor');
+  assert.equal(voyageWord(V, 'mem1', { k: 'pick', l: lying.id }, poseOf([1, KT_HOLD.y, 90]), now + 200, rng)[0].k, 'pick');
+  // on the bridge: as high as the leap goes
+  const { V: B, now: t0, core } = toBridge(2), onBridgeAt = toDiscord(B, t0, core, ['mem0', 'mem1'], rng);
+  voyageWord(B, 'mem0', { k: 'pick', c: KT_BRIDGE_CRADLE0 }, poseOf(BC(0)), onBridgeAt, rng);
+  assert.ok(B.cells.carry.mem0);
+  stepVoyage(B, onBridgeAt + 250, bodiesOf({ ...core, mem0: [BC(0)[0], 7, BC(0)[2]] }), rng);
+  assert.ok(B.cells.carry.mem0, 'carried over the bridge');
+  // off the bridge's edge it is lost, as ever
+  const off = stepVoyage(B, onBridgeAt + 500, bodiesOf({ ...core, mem0: [60, 0, KT_RESONATORS[0][1]] }), rng);
+  assert.equal(off.find((f) => f.k === 'drop')?.why, 'left');
+});
+
+test('KETCH THE LIFT\'S FOOT IS IN THE HOLD: a carrier in the mast-lift\'s doorway or its cage keeps its cell; let go there, it is taken up there; carried up the shaft it is lost (mutants: the cell lost in the doorway; one let go there past taking up)', () => {
+  const V = ship(2), t = toEngine(V), rng = seeded(6);
+  const [cradleX, cradleZ] = KT_CRADLES[0], doorwayX = KT_LIFT.x - KT_LIFT.half + 0.2;
+  const inShaft = (x, y) => ({ ...all(V, HOLD_MID), mem0: [x, y, KT_LIFT.z] });
+  voyageWord(V, 'mem0', { k: 'pick', c: 0 }, poseOf([cradleX, KT_HOLD.y, cradleZ]), t, rng);
+  stepVoyage(V, t + 250, bodiesOf(inShaft(doorwayX, KT_HOLD.y)), rng);
+  assert.ok(V.cells.carry.mem0, 'carried in the doorway');
+  stepVoyage(V, t + 500, bodiesOf(inShaft(KT_LIFT.x, KT_HOLD.y)), rng);
+  assert.ok(V.cells.carry.mem0, 'carried in the cage');
+  const cageFloor = poseOf([KT_LIFT.x, KT_HOLD.y, KT_LIFT.z]);
+  voyageWord(V, 'mem0', { k: 'drop' }, cageFloor, t + 600, rng);
+  assert.equal(voyageWord(V, 'mem0', { k: 'pick', l: V.cells.lo[0].id }, cageFloor, t + 700, rng)[0]?.k, 'pick', 'taken up again where it lay');
+  const risen = stepVoyage(V, t + 750, bodiesOf(inShaft(KT_LIFT.x, KT_GALLERY.y)), rng);
+  assert.equal(risen.find((f) => f.k === 'drop')?.why, 'left', 'carried up out of the hold');
 });
 
 test('KETCH THE FALL EMPTIES EVERY HAND: a member still carrying a bridge cell when the Warden falls carries it no more (mutants: the fall leaving a carrier its cell)', () => {

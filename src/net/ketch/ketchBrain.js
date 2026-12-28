@@ -43,6 +43,8 @@ import {
   KT_GANGWAY,
   engineNeeds,
   deckZoneAt,
+  inCellRoom,
+  restingY,
 } from './ketchDeck.js';
 import {
   KT_KINDS,
@@ -332,7 +334,8 @@ function cellsFrame(V, out) {
   V.cells.sent = key;
   out.push(w);
 }
-/** A carrier lets its cell go where it stands (its feet, the deck's frame) - `why` said with it. */
+/** A carrier lets its cell go where it stands (its feet, the deck's frame), or on the floor under a high leap - `why`
+ *  said with it. */
 export function dropCell(V, sub, at, now, why, out) {
   const c = V.cells.carry[sub];
   if (!c) return false;
@@ -341,7 +344,7 @@ export function dropCell(V, sub, at, now, why, out) {
     V.cells.lo.push({
       id: c.id,
       x: at.x,
-      y: Number.isFinite(at.y) ? at.y : 0,
+      y: restingY(c.on, at.y),
       z: at.z,
       until: now + KT_CELL_LIES_MS,
       on: c.on,
@@ -372,13 +375,12 @@ export function stepVoyage(V, now, bodies, rng) {
     }
   } // AUDIT WORLD-EVENTS L1-4: where a member lies down, and since when (a raise's mark)
   const live = livingCrew(V, bodies);
-  // a carrier fallen, or out of the floor its cell is of, lets it go
+  // a carrier fallen, or out of the room its cell is of, lets it go
   for (const b of bodies) {
     const c = V.cells.carry[b.sub];
     if (!c) continue;
-    const zone = deckZoneAt(b.x, b.y, b.z);
     if (b.dead) dropCell(V, b.sub, b, now, 'fell', out);
-    else if (c.on === 'hold' ? zone !== 'hold' : zone !== 'bridge') dropCell(V, b.sub, null, now, 'left', out);
+    else if (!inCellRoom(c.on, b.x, b.y, b.z)) dropCell(V, b.sub, null, now, 'left', out);
   }
   for (const sub of Object.keys(V.cells.carry))
     if (!bodies.some((b) => b.sub === sub)) dropCell(V, sub, null, now, 'left', out);
@@ -626,9 +628,8 @@ export function voyageWord(V, sub, m, pose, now, rng) {
   const C = V.cells;
   if (m.k === 'pick') {
     if (!at || C.carry[sub]) return out;
-    const zone = deckZoneAt(at.x, at.y, at.z);
-    const engine = V.sg === KT_STAGE.engine && zone === 'hold',
-      discord = V.sg === KT_STAGE.bridge && zone === 'bridge' && !!V.wf?.ward;
+    const engine = V.sg === KT_STAGE.engine && inCellRoom('hold', at.x, at.y, at.z),
+      discord = V.sg === KT_STAGE.bridge && inCellRoom('bridge', at.x, at.y, at.z) && !!V.wf?.ward;
     if (!engine && !discord) return out;
     if (Number.isInteger(m.c)) {
       const list = engine ? C.cr : C.br,
