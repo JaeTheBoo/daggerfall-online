@@ -30,6 +30,8 @@ import { swingSoundFor, SOUND, registerSwingSound } from '../../src/systems/soun
 import { itemEnchantmentPower, armorEnchantmentMultiplier } from '../../src/systems/enchanting.js';
 import { createRandomWeapon, createRandomArmor } from '../../src/systems/loot/loot.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { equipTableOf } from '../../src/systems/equip.js';
+import { pcaaoModules, pcaaoPartKept } from '../../src/combat/pcaao.js';
 import { DYE_COLORS, DYE_TARGETS } from '../../src/characters/dyes.js';
 import { raceByKey } from '../../src/systems/races.js';
 import {
@@ -132,6 +134,38 @@ test('RRI1 the two weapons: ItemArchersAxe (513) and ItemLightFlail (514) throug
     // off: the classic tables' answers for an index they do not hold
     setModSetting(RRI_VENDOR, 'newWeapons', false);
     assert.deepEqual([weaponMinDamage(513), weaponMaxDamage(513), weaponSkillUsed(513), getItemHands(axe)], [0, 0, null, ITEM_HANDS.None]);
+  } finally { done(); }
+});
+
+test('a metal of the light or the mail set never stops less than a cheaper one, against any weapon and at any wear', () => {
+  const METALS = [M.Iron, M.Steel, M.Silver, M.Elven, M.Dwarven, M.Mithril, M.Adamantium, M.Ebony, M.Orcish, M.Daedric];
+  const modules = pcaaoModules((name) => ['Enabled', 'armorHitFormulaRedone', 'conditionBasedEffectiveness'].includes(name), () => undefined);
+  const [CHEST, HAUBERK, JERKIN] = [3, 515, 520];
+  /** What a hundred points keep through one chest piece. */
+  const kept = (templateIndex, material, kind, condition = 100, message = 0) => {
+    const wearer = { isPlayer: true, items: [] };
+    const piece = { group: 'Armor', templateIndex, material, message, maxCondition: 100, currentCondition: condition };
+    equipTableOf(wearer)[EQUIP_SLOTS.ChestArmor] = piece;
+    return pcaaoPartKept(wearer, CHEST, kind, 0, modules);
+  };
+  try {
+    fresh();
+    for (const [templateIndex, plain] of [[JERKIN, M.Leather], [HAUBERK, M.Chain]])
+      for (const kind of ['edged', 'blunt', 'unarmed'])
+        for (const condition of [100, 60, 30, 5]) {
+          const ladder = [plain, ...METALS].map((material) => kept(templateIndex, material, kind, condition));
+          for (let i = 1; i < ladder.length; i++) assert.ok(ladder[i] <= ladder[i - 1], `${templateIndex} ${kind} at ${condition}%: ${ladder.join(' ')}`);
+          assert.ok(ladder.at(-1) < ladder[0], 'and the best metal stops more than the plain material');
+        }
+    const row = (templateIndex, kind) => METALS.map((material) => kept(templateIndex, material, kind));
+    assert.deepEqual(row(JERKIN, 'edged'), [72, 72, 72, 72, 72, 72, 72, 66, 66, 58], 'Brigandine against blades');
+    assert.deepEqual(row(JERKIN, 'blunt'), [72, 72, 72, 72, 72, 72, 72, 72, 72, 64], 'against maces, as its leather does');
+    assert.deepEqual(row(HAUBERK, 'edged'), [72, 72, 72, 72, 72, 66, 66, 58, 50, 42], 'Mail against blades');
+    assert.deepEqual(row(HAUBERK, 'blunt'), [88, 84, 84, 84, 80, 72, 72, 64, 56, 48], 'against maces, no better than chain at Iron');
+    // plain leather, fur, chain and all plate keep their own row
+    assert.deepEqual([kept(JERKIN, M.Leather, 'edged'), kept(JERKIN, M.Leather, 'edged', 100, 1), kept(HAUBERK, M.Chain, 'blunt')], [88, 72, 88]);
+    assert.equal(kept(JERKIN, M.Leather, 'blunt', 100, 1), 88, 'fur is no metal');
+    assert.deepEqual([M.Leather, M.Chain, M.Iron, M.Steel, M.Elven].map((material) => kept(102, material, 'edged')), [88, 86, 86, 78, 74], 'a cuirass is untouched');
   } finally { done(); }
 });
 

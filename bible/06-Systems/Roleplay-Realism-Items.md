@@ -24,6 +24,8 @@ answers only while the mod and its own switch are on.
   is named "Mail".
 - **The light set** (520-526): jerkin, cuisse, helmet, boots, gloves, vambraces on the leather table; a plate material
   is "Brigandine" and counts as leather for class restrictions; Chain becomes Fur.
+- In both sets a better metal never stops less of a blow than a cheaper one
+  (`05-Combat/Physical-Combat-Overhaul.md`, Rules).
 
 `rriVariantWord` gives that word to other systems, so a rarity name reads "Sentinel's Brigandine Helmet of the Bear".
 The mod's `ItemTemplates.json` (the fourteen rows and twenty patches to classic rows) is laid over the classic table at

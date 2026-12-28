@@ -94,7 +94,15 @@ import {
   EQUIP_SLOTS,
   weaponProficiencyFlag,
 } from '../systems/equip.js';
-import { SHIELD_PARTS, isShieldTemplate, itemArmorValue } from '../systems/armorMaterials.js';
+import {
+  MATERIAL_FAMILY,
+  SHIELD_PARTS,
+  familyOfNative,
+  isPlate,
+  isShieldTemplate,
+  itemArmorValue,
+} from '../systems/armorMaterials.js';
+import { rriNativeMaterialValue } from '../systems/roleplayRealismItems/rriItems.js';
 import { conditionPercentage, itemLongName, shownItemName } from '../systems/item/itemInfo.js'; // L10N3e: and the short name, as shown
 import { effectiveUnitWeightInKg } from '../systems/inventory.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
@@ -1181,13 +1189,23 @@ export function pcaaoDamageEquipment(
 }
 
 // ── the reductions ────────────────────────────────────────────────
-/** One row of a reduction table: `Mathf.Round(damage * (Mathf.Min(base
- *  * cond, cap) - naturalDamResist))`, every term a float32, the round
- *  half to even. */
-const reduce = (damage, base, cap, cond, nat) => unityRound(F(damage * F(F(Math.min(F(base * cond), F(cap))) - nat)));
-const table = (rows, material, damage, cond, nat) => {
-  const row = rows[material];
-  return row ? reduce(damage, row[0], row[1], cond, nat) : reduce(damage, 1, 1, cond, nat);
+/** What a row of a reduction table lets through at a piece's condition: `Mathf.Min(base * cond, cap)`, in float32. */
+const rowKept = ([base, cap], cond) => Math.min(F(base * cond), F(cap));
+/** The row of plain leather and of plain chain, by the family a metal of the light or the mail set belongs to. */
+const PLAIN_ROW = Object.freeze({ [MATERIAL_FAMILY.Leather]: 1, [MATERIAL_FAMILY.Chain]: 2 });
+/**
+ * The first row `armor`'s cut may come from, where `ownRow` is the last. A departure: the mod reads a light or a mail
+ * metal at its own row alone, but rows 1 and 2 are leather's and chain's, each strong against one kind of blow. There
+ * light Steel stops half of what light Iron does. So these metals take the best row from their plain one's to their own.
+ */
+const firstRowOf = (armor, ownRow) =>
+  isPlate(nativeMaterial(armor)) ? (PLAIN_ROW[familyOfNative(rriNativeMaterialValue(armor))] ?? ownRow) : ownRow;
+/** A blow after a reduction table: `Mathf.Round(damage * (kept - naturalDamResist))`, the round half to even, at the row
+ *  from `firstRow` to `ownRow` that lets the least through. A row the table lacks lets the whole blow through. */
+const table = (rows, ownRow, damage, cond, nat, firstRow = ownRow) => {
+  let kept = rowKept(rows[ownRow] ?? [1, 1], cond);
+  for (let row = firstRow; row < ownRow; row++) kept = Math.min(kept, rowKept(rows[row], cond));
+  return unityRound(F(damage * F(F(kept) - nat)));
 };
 // [base, cap] by armour material 1..10
 const UNARMED_ROWS = {
@@ -1342,7 +1360,8 @@ export function pcaaoPercentageReductionCalculationWithUnarmed(
       naturalDamResist,
       modules,
     );
-  return table(UNARMED_ROWS, armorMaterial, damage, condOf(item, modules), naturalDamResist);
+  const firstRow = firstRowOf(item, armorMaterial);
+  return table(UNARMED_ROWS, armorMaterial, damage, condOf(item, modules), naturalDamResist, firstRow);
 }
 /** PercentageReductionCalculationWithWeapon: a weapon against a piece
  *  (or the blocking shield) - blunt and edged read different rows. */
@@ -1369,7 +1388,9 @@ export function pcaaoPercentageReductionCalculationWithWeapon(
       naturalDamResist,
       modules,
     );
-  return table(bluntWep ? BLUNT_ROWS : EDGED_ROWS, armorMaterial, damage, condOf(item, modules), naturalDamResist);
+  const rows = bluntWep ? BLUNT_ROWS : EDGED_ROWS;
+  const firstRow = firstRowOf(item, armorMaterial);
+  return table(rows, armorMaterial, damage, condOf(item, modules), naturalDamResist, firstRow);
 }
 /** PercentageReductionAverage: the shield-or-under-armour comparison's
  *  yardstick, over a nominal 100. */
@@ -1387,6 +1408,7 @@ export function pcaaoPercentageReductionAverage(
     damage,
     condOf(item, modules),
     naturalDamResist,
+    firstRowOf(item, armorMaterial),
   );
 }
 /** CalculateArmorDamageReductionWithWeapon / ...WithUnarmed: the
@@ -1479,7 +1501,8 @@ export function pcaaoPartKept(target, part, kind, naturalDamResist, modules) {
   const armor = struckSlotItem(target, part);
   if (!armor) return unityRound(F(100 * F(1 - naturalDamResist)));
   const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? BLUNT_ROWS : EDGED_ROWS;
-  return table(rows, pcaaoArmorMaterialIdentifier(armor), 100, condOf(armor, modules), naturalDamResist);
+  const ownRow = pcaaoArmorMaterialIdentifier(armor);
+  return table(rows, ownRow, 100, condOf(armor, modules), naturalDamResist, firstRowOf(armor, ownRow));
 }
 /**
  * What all of `target`'s armour keeps from a blow of `kind`, per cent: pcaaoPartKept averaged over the body parts as
