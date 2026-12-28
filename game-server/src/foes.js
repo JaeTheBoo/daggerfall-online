@@ -10,7 +10,6 @@ import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/
 import { farTermsOf, standLayoutFoes } from '../../src/characters/farFoes.js';
 import { dungeonFarGrade } from '../../src/systems/dungeon/farDungeon.js';
 import { standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
-import { hitTaken } from '../../src/characters/farFoeStats.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity, loadEnemyCareer, applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { EnemyAI, foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
@@ -791,15 +790,15 @@ export class RoomFoes {
     // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
     if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;
-    const landing = { struck: dmg, limited: dmg, taken: dmg, spared: false, paid: null };
+    const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
     const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);
     if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
     return reached;
   }
 
-  /** The landing itself (`_land`, above). `landing` takes what a boss's traits, the fewest hits that fell the foe and a
-   *  staff boss's share left of the blow, whether a revenant took none of it, and what a kill told its killer's home
-   *  (`paid`), for the balance log. `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
+  /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the blow,
+   *  whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log. `source`
+   *  is `_land`'s, kept on the foe with the blow for the clock's log. */
   _landBlow(f, seat, dmg, nowMs, how, landing, source = null) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
@@ -819,11 +818,9 @@ export class RoomFoes {
     }
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
-    const limited = hitTaken(f.entity, struck, { ...how, blow: !!seat || how.kind !== 'melee' });
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
-    const d = isStaffBoss(f.entity) ? staffBossTaken(limited, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : limited;
+    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
     landing.struck = struck;
-    landing.limited = limited;
     landing.taken = d;
     // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
     if (revenantRoars(f, nowMs)) {

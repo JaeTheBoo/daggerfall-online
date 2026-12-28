@@ -35,6 +35,9 @@ Each is an owner's decision. A rule's name is its label in the bible.
   things work now; update a system's page when you change its behaviour. A comment says why, in 8 lines or fewer,
   with no ticket tag, date, quote or bible pointer. `tools/commentTagsBaseline.json` only goes down;
   `tools/commentSweep.mjs` takes history out folder by folder (`bible/01-Overview/Readability-Arc.md`).
+- **PLAYER-DAMAGE**: never limit, cap or cut what a player's attack does to an enemy, by the hit, by the second or by
+  the kind of attack. If a fight is too short or too easy, scale the enemy to match: its health first. The older
+  limits that still stand are listed in `bible/05-Combat/Balance-Arc.md`. Add none.
 - **LOOT-GATE** (Dudey): never publish the levels, factors or chances in `src/systems/loot/lootLevelGate.js`. Say
   only that Rare and Legendary gear is rarer early on and more common as a character grows.
 - **Patch notes** go in the PR description under `## Patch notes: <title>`, written in STE. Use the `ste-notes`

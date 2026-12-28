@@ -148,7 +148,7 @@
   {
     "name": "AUDIT-WE-L2-13-the-number-unretold",
     "file": "src/scenes/foeTraitsHost.js",
-    "old": "  if (landed !== damage) retellHit(entity, landed, resisted !== damage ? t('bossTraits.tag.resisted', 'Resisted') : '');\n",
+    "old": "  if (landed !== damage) retellHit(entity, landed, t('bossTraits.tag.resisted', 'Resisted'));\n",
     "new": "",
     "tests": [
       "test/scenes/auditwe_traits.test.js"

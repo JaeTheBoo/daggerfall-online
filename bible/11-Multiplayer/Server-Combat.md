@@ -63,7 +63,7 @@ the roster's seed at its level, so an Elite dungeon's three at a marker are thre
 **Far dungeons.** In a dungeon far from a city, some of the mixed foes then become stronger creatures, and more of them
 are marked champions and elites, by the client's own table (`src/characters/farFoes.js`;
 `03-World/Far-Dungeons.md`). The room keeps its grade as `farGrade`, and its loot is rolled at it. The strong ones stand
-at the rows of their kinds (`standInDungeon`), and `_landBlow` holds each hit on one to its share (`hitTaken`).
+at the rows of their kinds (`standInDungeon`).
 
 **A spawned dungeon.** A dungeon the world stands on a Bay pixel with no MAPS.BSA row has an id of its own: the
 spawns' lane over the pixel. `game-server/src/madeDungeons.js` builds it as its page does. It reads the same

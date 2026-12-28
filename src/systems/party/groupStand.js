@@ -26,8 +26,6 @@ export function standForGroup(entity, size) {
   entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * raise));
   entity.health = entity.health > 0 ? Math.max(1, Math.round(entity.maxHealth * share)) : entity.health;
   entity.healthMult = (entity.healthMult ?? 1) * raise;
-  // each player of the group brings hits of their own, so more of them fell a foe no single hit does
-  if (entity.fewestHits > 1) entity.fewestHits *= raise;
   notePlayerScale(entity, { health: raise });
   entity.groupSize = now;
   return true;

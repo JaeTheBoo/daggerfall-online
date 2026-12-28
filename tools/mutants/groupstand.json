@@ -99,15 +99,6 @@
     ]
   },
   {
-    "name": "GD-fewest-hits-stay",
-    "file": "src/systems/party/groupStand.js",
-    "old": "  if (entity.fewestHits > 1) entity.fewestHits *= raise;\n",
-    "new": "",
-    "tests": [
-      "test/systems/party/groupstand.test.js"
-    ]
-  },
-  {
     "name": "GD-skills-learn-from-a-group",
     "file": "src/systems/party/groupStand.js",
     "old": "  notePlayerScale(entity, { health: raise });\n",

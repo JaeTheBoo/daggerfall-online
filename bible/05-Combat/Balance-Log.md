@@ -28,8 +28,7 @@ armour points), `offHand`, `scale`, `mentor`,
 `stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
 (the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and ward),
-`fewestHits` (the most one hit takes from a strong foe far from a city, `03-World/Far-Dungeons.md`), `staffBoss` and
-`revenant`.
+`staffBoss` and `revenant`.
 
 **A spell's steps** are `save` (the target's saving throw on its damage effects) and `spellScale` (the caster's scales,
 the target's stagger and the half a spell's weaker damage effect lands).
@@ -79,8 +78,8 @@ before, and their health and blows' scale on the average. It shows what players 
 **A group** names the room, its place terms, its grade and level, and the size its foes now stand for (`group`;
 `11-Multiplayer/Server-Combat.md`, A group's dungeon).
 
-**A kill** names the room, its place terms, the foe (kind, type, marks, level, most health, `damageScale`, its
-`fewestHits` and the `group` it stood for where it has them, place, hero threat), the seconds from its first blow to
+**A kill** names the room, its place terms, the foe (kind, type, marks, level, most health, `damageScale`,
+the `group` it stood for where it has one, place, hero threat), the seconds from its first blow to
 its death, the killer (id, name, level, Renown, most health), the source that killed it, every seat that fought it,
 what it took by source and what it dealt by attack. `pays` is what the kill told the killer's home: its Renown with
 the party's bonus, before the home's caps, the Tribute's gold and whether it was a hunter's mark.
