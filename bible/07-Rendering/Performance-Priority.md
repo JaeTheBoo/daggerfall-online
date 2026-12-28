@@ -191,6 +191,11 @@ the harbours' water are found over runs of cells, never each of the land's five 
 (`src/world/tamriel/traceWater.js`). A port reads the land near it alone (`src/world/arenaPlaces.js` `coastOf`), since the
 first read of a stretch of coast is slow. `test/world/harbourwater.test.js` holds both.
 
+A capital's own ground (its lake, gardens, approaches and landmarks' squares) holds no building, and its first read
+builds the landmarks. So a walk of a city's buildings passes it by (`src/world/tamrielCapitals.js` `isCapitalGround`),
+whether the city's location is made or a quest looks for a place. The ground is read as the capital's map pixel is
+built, one block a breath (`src/scenes/pixelBuild.js`).
+
 ## Code and tests
 
 - `src/render/perfMeter.js`, `src/ui/fpsCounter.js` - the readouts

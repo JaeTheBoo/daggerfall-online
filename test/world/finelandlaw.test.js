@@ -4,7 +4,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { FINE_TILE, fineLandLaw, squaredDistances } from '../../src/world/tamriel/fineLandLaw.js';
-import { coastDepthAt, landLabelAt, landLaw, landSideAt, provinceLeadAt, setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
+import { coastDepthAt, isProvinceAt, landLabelAt, landLaw, landSideAt, provinceKeyAt, provinceLeadAt, setTamrielTrace, tamrielTrace, PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { lawLines } from '../../src/world/tamriel/tamrielLines.js';
 
@@ -97,6 +97,37 @@ test('fine land law: fields are made only where a read needs them, the same in a
   const reversed = fineLandLaw(fineTrace(24, 16, rule));
   const backward = [...points].reverse().map(([x, y]) => reversed.coastDepthAt(x, y)).reverse();
   assert.deepEqual(backward, forward);
+});
+
+test('fine land law: asking for one province answers as the whole law does, on fine labels, on a picture and on the authored shape, and makes that province\'s fields alone', () => {
+  // Skyrim west of a border with Cyrodiil, Elsweyr past a strait
+  const rule = (column, row) => (row < 12 || column > 170 ? 0 : column < 60 ? 3 : column < 110 ? 9 : column < 122 ? 0 : 7);
+  const fine = fineTrace(24, 16, rule);
+  const picture = { w: 24, h: 16, land: new Uint8Array(24 * 16), province: new Uint8Array(24 * 16) };
+  for (let i = 0; i < picture.land.length; i++) {
+    picture.province[i] = rule((i % 24) * SCALE + 4, Math.floor(i / 24) * SCALE + 4);
+    picture.land[i] = picture.province[i] ? 1 : 0;
+  }
+  const ids = Object.keys(PROVINCE_OF_ID).map(Number);
+  const points = [];
+  for (let y = -0.4; y < 16.5; y += 0.17) for (let x = -0.4; x < 24.5; x += 0.19) points.push([x, y]);
+  for (const trace of [fine, picture, null]) {
+    setTamrielTrace(trace);
+    const held = new Set();
+    for (const [x, y] of points) {
+      const key = provinceKeyAt(x, y);
+      held.add(key);
+      for (const id of ids) if (isProvinceAt(x, y, id) !== (key === PROVINCE_OF_ID[id])) assert.fail(`province ${id} at ${x},${y}`);
+    }
+    if (trace) assert.deepEqual(held, new Set([null, ...[3, 9, 7].map((id) => PROVINCE_OF_ID[id])]));
+  }
+  const tilesFor = (ask) => {
+    setTamrielTrace(fineTrace(24, 16, rule));
+    for (const [x, y] of points) ask(x, y);
+    return landLaw(tamrielTrace()).tilesMade();
+  };
+  const whole = tilesFor(provinceKeyAt), one = tilesFor((x, y) => isProvinceAt(x, y, 7));
+  assert.ok(one > 0 && one < whole, `${one} tiles for one province, ${whole} for all`);
 });
 
 test("fine land law: the map's lines follow the fine coast", () => {

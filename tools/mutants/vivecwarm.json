@@ -1,0 +1,132 @@
+[
+  {
+    "name": "VIVEC-the-ground-read-for-buildings",
+    "file": "src/world/tamrielCapitals.js",
+    "old": "    if (isCapitalGround(name)) return;\n",
+    "new": "",
+    "tests": [
+      "test/world/capitalground.test.js"
+    ],
+    "note": "a capital's landmarks built for its list of buildings"
+  },
+  {
+    "name": "VIVEC-every-block-the-ground",
+    "file": "src/world/tamrielCapitals.js",
+    "old": "  return _groundNames.has(name);",
+    "new": "  return true;",
+    "tests": [
+      "test/world/capitalground.test.js"
+    ],
+    "note": "a classic block's buildings lost"
+  },
+  {
+    "name": "VIVEC-the-ground-read-for-a-quest",
+    "file": "src/scenes/questWorld.js",
+    "old": "(isCapitalGround(name) ? FABRIC_NO_BUILDINGS : fabricQuestBlock(name, blocks))",
+    "new": "fabricQuestBlock(name, blocks)",
+    "tests": [
+      "test/systems/quest/auditrelease_r25f.test.js"
+    ],
+    "note": "a capital's landmarks built for a quest's sites"
+  },
+  {
+    "name": "VIVEC-the-imperial-ground-read-for-a-quest",
+    "file": "src/scenes/questWorld.js",
+    "old": " : questWorld.questBlock(name)) }, loc);",
+    "new": " : null) }, loc);",
+    "tests": [
+      "test/systems/quest/auditrelease_r25f.test.js"
+    ],
+    "note": "the Imperial City's gardens and landmarks built for a quest's sites"
+  },
+  {
+    "name": "VIVEC-the-map-waits-on-the-mask",
+    "file": "src/ui/tamrielInk.js",
+    "old": "  return drain(keptLineSteps(trace));",
+    "new": "  return drain(tracedSteps(trace));",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "the map's first open finishes Cyrodiil's mask"
+  },
+  {
+    "name": "VIVEC-the-idle-job-without-the-mask",
+    "file": "src/ui/tamrielInk.js",
+    "old": "  yield* cyrodiilMaskSteps();\n  return yield* keptLineSteps(trace);",
+    "new": "  return yield* keptLineSteps(trace);",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "with no worker the mask left to its first reader"
+  },
+  {
+    "name": "VIVEC-the-box-asks-the-whole-law",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "      if (!isProvinceAt(px + 0.5, py + 0.5, IMPERIAL_ID)) continue;",
+    "new": "      if (provinceKeyAt(px + 0.5, py + 0.5) !== 'Imperial') continue;",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "every province's border on the picture made for Cyrodiil's box"
+  },
+  {
+    "name": "VIVEC-the-pixels-ask-the-whole-law",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "  return isProvinceAt(px, py, IMPERIAL_ID);",
+    "new": "  return provinceKeyAt(px, py) === 'Imperial';",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "the borders inside the box made for the mask"
+  },
+  {
+    "name": "VIVEC-the-bays-pixel-the-provinces",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "  if (inBay(x, y)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "a pixel of the Bay's own in the mask"
+  },
+  {
+    "name": "VIVEC-the-water-asks-the-law-first",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "  const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);\n  const px = Math.floor(qx),",
+    "new": "  const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);\n  if (provinceKeyAt(qx, qy) !== null) return false;\n  const px = Math.floor(qx),",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "the coasts inside the box made for the province's water"
+  },
+  {
+    "name": "VIVEC-land-between-banks-is-water",
+    "file": "src/systems/wild/cyrodiilZone.js",
+    "old": "  return hasBothBanks && provinceKeyAt(qx, qy) === null;",
+    "new": "  return hasBothBanks;",
+    "tests": [
+      "test/systems/wild/zonemasksteps.test.js"
+    ],
+    "note": "land told as water"
+  },
+  {
+    "name": "VIVEC-a-corner-unread",
+    "file": "src/world/tamriel/fineLandLaw.js",
+    "old": "row <= top + 1 && row < height",
+    "new": "row <= top && row < height",
+    "tests": [
+      "test/world/finelandlaw.test.js"
+    ],
+    "note": "a point beside a label under it refused"
+  },
+  {
+    "name": "VIVEC-the-shortcut-unread",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "  if (_trace?.labels && !isLabelBeside(/** @type {any} */ (_trace), px, py, id)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/world/finelandlaw.test.js"
+    ],
+    "note": "the other provinces' fields made for an ask of one"
+  }
+]

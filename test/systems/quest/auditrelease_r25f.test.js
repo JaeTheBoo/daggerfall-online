@@ -27,7 +27,7 @@ import { LOCATION_TYPES, MapsFile, longitudeLatitudeToMapPixel, mapPixelToLongit
 import { REGION_NAMES } from '../../../src/formats/mapsTables.js';
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
-import { CAPITALS, capitalPixel, capitalOnPixel, capitalSliceName, setCapitalsStanding, dryKinds } from '../../../src/world/tamrielCapitals.js';
+import { CAPITALS, CAPITAL_BLOCKS, capitalGardenName, capitalPixel, capitalOnPixel, capitalSliceName, setCapitalsStanding, dryKinds } from '../../../src/world/tamrielCapitals.js';
 import { fabricCellBuildings, FABRIC_DONORS, _resetFabricInteriors } from '../../../src/world/imperialFabricBuildings.js';
 import { FABRIC_DONOR_MARKED, FABRIC_SITE_SETS, FABRIC_SLICE_SETS } from '../../../src/world/imperialFabricSites.js';
 import { IMPERIAL_SPAN, imperialCell, imperialCodeCell } from '../../../src/world/imperialCity.js';
@@ -402,6 +402,33 @@ test('QUEST-FABRIC A SLICE\'S INDEX through the quest layer (scenes/questWorld.j
   read.length = 0;
   assert.deepEqual(kinds(townSitesIndex(qw, townOf('Elsewhere', ['MARKS1.RMB']))), ['14:0']);
 });
+
+test('A CAPITAL\'S OWN GROUND IS NEVER BUILT FOR A QUEST: the quest layer reads its lake, gardens and landmarks\' squares as holding no building, so a capital\'s index walks its classic blocks alone', () => {
+  const k = CAPITALS.findIndex((cap) => !cap.family), cap = CAPITALS[k];
+  const ground = [CAPITAL_BLOCKS.lake, capitalGardenName(cap, ...gardenOf(cap)), Object.values(cap.blocks)[0].name];
+  const cityOf = (mapId, key) => townOf('Capital', [ground[0], 'MARKS1.RMB', ground[1], ground[2]], { regionIndex: SKYRIM, mapId, capital: { k: key, s: 0 } });
+  let loc = cityOf(0xa9000000, k);
+  const read = [];
+  const blocks = { getBlockByName: (name) => { read.push(name); return rmb([[bld(14), [flat(SPAWN)]]]); } };
+  const maps = Object.create(MapsFile.prototype);
+  maps.getRegion = () => null; maps.getLocation = () => null;
+  const { questWorld: qw } = createQuestWorld({ maps, blocks, params: new URLSearchParams(), _questRegionIndex: () => SKYRIM, _questLoc: () => loc,
+    provinceQuestPlaces: { worldPlaces: createWorldPlaces(), regionAt: () => SKYRIM, lairsNear: () => [], standAt: () => null, sliceAt: () => loc },
+    playerTravelOrigin: () => ({ x: 100, y: 100 }), placeByName: () => null, townTalk: { nameOpts: () => ({}) } });
+  const index = qw.provinceSites.sliceIndexAt(100, 100);
+  assert.deepEqual(index.map(({ buildingType, buildingKey }) => [buildingType, buildingKey]), [[14, makeBuildingKey(1, 0, 0)]], 'the classic block\'s bank, at its own cell');
+  assert.deepEqual([...new Set(read)], ['MARKS1.RMB']);
+  // the Imperial City's index, its own cells' buildings beside the walk
+  read.length = 0;
+  loc = cityOf(0xa9000001, CAPITALS.findIndex(({ family }) => family));
+  assert.ok(qw.provinceSites.sliceIndexAt(101, 100).some(({ buildingType }) => buildingType === 14));
+  assert.deepEqual([...new Set(read)], ['MARKS1.RMB']);
+});
+/** The first garden cell of a capital's plan, [column, row]. */
+function gardenOf(cap) {
+  const row = cap.plan.findIndex((cells) => cells.includes('G'));
+  return [cap.plan[row].indexOf('G'), row];
+}
 
 test('R2-5f the warmer reads each row it warms for its capital slice\'s index, nearest first, as it stands it (mutant: unread)', () => {
   const rows = [3, 1, 2].map((x, i) => provinceRow({ mapId: 300 + i, name: `S${i}`, px: 1700 + x, py: -400, type: LOCATION_TYPES.TownCity }));

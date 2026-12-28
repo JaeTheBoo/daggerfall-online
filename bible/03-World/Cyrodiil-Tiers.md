@@ -8,7 +8,9 @@ is the Eltheric Ocean's alone (`11-Multiplayer/Wild-Zone.md`). Offline, Cyrodiil
 ## How it works
 
 **The mask** (`src/systems/wild/cyrodiilZone.js`, `src/systems/wild/wildMask.js`). Every map pixel the world's grid puts
-in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells.
+in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells. Its walk asks
+the land's law for this one province (`src/world/tamriel/tamrielLand.js` `isProvinceAt`), so no other province's coast is
+made for it. The held map draws its lines without the mask, so its first open never waits for one.
 
 **The tiers** (`wildMask.js` `centredRings`). The tiers lie round the Imperial City (`cyrodiilZone.js` `tiersCentre`).
 A cell's way out is its distance from the city against its depth from the province's edge. The cells nearest the city

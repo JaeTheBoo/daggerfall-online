@@ -11,13 +11,13 @@ import { CITIES } from '../../world/tamriel/tamrielGeography.js';
 import { theatreAt } from '../../world/worldWide/worldGrid.js';
 import {
   IMPERIAL_ID,
-  PROVINCE_OF_ID,
+  isProvinceAt,
   provinceKeyAt,
   tamrielLandVersion,
   tamrielTrace,
 } from '../../world/tamriel/tamrielLand.js';
 import { isOnlinePage } from '../online/onlineLane.js';
-import { tamrielFit, pictureToBay, bayToPicture, PICTURE_W, PICTURE_H } from '../../world/tamriel/tamrielFrame.js';
+import { inBay, tamrielFit, pictureToBay, bayToPicture, PICTURE_W, PICTURE_H } from '../../world/tamriel/tamrielFrame.js';
 
 /** The province's theatre (world/worldWide/worldGrid.js: the Imperial Province, the picker's 9). */
 export const CYRODIIL_THEATRE = IMPERIAL_ID;
@@ -35,11 +35,10 @@ export function cyrodiilBox() {
   return drain(boxSteps());
 }
 
-/** cyrodiilBox a band of the picture's rows a step, some CYRODIIL_MASK_STEP_ASKS pixels: the land's law makes its
- *  tiles as the rows first read them, so a landing's first reads are spread over the steps.
+/** cyrodiilBox a band of the picture's rows a step, some CYRODIIL_MASK_STEP_ASKS pixels: the land's law makes the
+ *  province's tiles as the rows first read them, so a landing's first reads are spread over the steps.
  *  @returns {Generator<undefined, { x0: number, y0: number, x1: number, y1: number }|null, unknown>} */
 function* boxSteps() {
-  const key = PROVINCE_OF_ID[IMPERIAL_ID];
   const rows = Math.max(1, Math.floor(CYRODIIL_MASK_STEP_ASKS / PICTURE_W));
   let x0 = Infinity,
     y0 = Infinity,
@@ -48,7 +47,7 @@ function* boxSteps() {
   for (let py = 0; py < PICTURE_H; py++) {
     if (py > 0 && py % rows === 0) yield;
     for (let px = 0; px < PICTURE_W; px++) {
-      if (provinceKeyAt(px + 0.5, py + 0.5) !== key) continue;
+      if (!isProvinceAt(px + 0.5, py + 0.5, IMPERIAL_ID)) continue;
       if (px < x0) x0 = px;
       if (px > x1) x1 = px;
       if (py < y0) y0 = py;
@@ -63,6 +62,13 @@ function* boxSteps() {
 
 /** Is world map pixel (x, y) the Imperial Province's? */
 export const inCyrodiil = (x, y) => theatreAt(Math.floor(x), Math.floor(y)) === CYRODIIL_THEATRE;
+/** Is a whole map pixel in the province's theatre? theatreAt's answer against this one theatre, for the mask's walk.
+ *  @param {number} x @param {number} y */
+const isProvincePixel = (x, y) => {
+  if (inBay(x, y)) return false;
+  const [px, py] = bayToPicture(x + 0.5, y + 0.5);
+  return isProvinceAt(px, py, IMPERIAL_ID);
+};
 
 /** How far (picture units) a water pixel looks along its row and its column for the province's land each side. */
 export const PROVINCE_WATER_REACH = 12;
@@ -71,13 +77,13 @@ export const PROVINCE_WATER_REACH = 12;
  * both its sides, west and east or north and south, within PROVINCE_WATER_REACH. Lake Rumare and the Niben join the sea
  * down the river, so without this the sea's edge would reach up the river to the Imperial City's isle and the city would
  * stand in the outer tier. Water is the land's own law's (provinceKeyAt's null), so the Waterfront canal's water, a picture
- * pixel of the province's land between its own, is the province's.
+ * pixel of the province's land between its own, is the province's. The law is asked last: its fields are slow to make, and
+ * few pixels have both banks.
  */
 export function provinceWaterAt(x, y) {
   const trace = tamrielTrace();
   if (!trace) return false;
   const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);
-  if (provinceKeyAt(qx, qy) !== null) return false; // land, by the land's own law
   const px = Math.floor(qx),
     py = Math.floor(qy),
     { w, h, land, province } = trace;
@@ -91,7 +97,8 @@ export function provinceWaterAt(x, y) {
     }
     return false;
   };
-  return (bank(-1, 0) && bank(1, 0)) || (bank(0, -1) && bank(0, 1));
+  const hasBothBanks = (bank(-1, 0) && bank(1, 0)) || (bank(0, -1) && bank(0, 1));
+  return hasBothBanks && provinceKeyAt(qx, qy) === null;
 }
 
 let _mask = /** @type {any} */ (null);
@@ -177,7 +184,7 @@ function* maskSteps() {
     height = Math.ceil((box.y1 + 1 - oy) / cell);
   // the province's own law, a pixel at a time, and its own water
   const pixelIn = (/** @type {number} */ x, /** @type {number} */ y) =>
-    theatreAt(x, y) === CYRODIIL_THEATRE || provinceWaterAt(x, y);
+    isProvincePixel(x, y) || provinceWaterAt(x, y);
   const count = width * height,
     middle = Math.floor(cell / 2);
   const middles = new Uint8Array(count),

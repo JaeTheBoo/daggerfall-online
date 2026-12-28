@@ -10,12 +10,12 @@ import assert from 'node:assert/strict';
 import * as zone from '../../../src/systems/wild/cyrodiilZone.js';
 import * as ink from '../../../src/ui/tamrielInk.js';
 import { buildWildMask } from '../../../src/systems/wild/wildMask.js';
-import { setTamrielTrace, tamrielTrace, provinceKeyAt, PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
-import { setTamrielFit, tamrielFit, pictureToBay, PICTURE_W, PICTURE_H } from '../../../src/world/tamriel/tamrielFrame.js';
+import { landLaw, setTamrielTrace, tamrielTrace, provinceKeyAt, isProvinceAt, PROVINCE_OF_ID, IMPERIAL_ID } from '../../../src/world/tamriel/tamrielLand.js';
+import { BAY_W, setTamrielFit, tamrielFit, pictureToBay, bayToPicture, PICTURE_W, PICTURE_H } from '../../../src/world/tamriel/tamrielFrame.js';
 import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 import { theatreAt } from '../../../src/world/worldWide/worldGrid.js';
 
-const { cyrodiilMask, provinceWaterAt, CYRODIIL_THEATRE, CYRODIIL_CELL_PX } = zone;
+const { cyrodiilMask, provinceWaterAt, PROVINCE_WATER_REACH, CYRODIIL_THEATRE, CYRODIIL_CELL_PX } = zone;
 
 const realSkip = NO_ARENA2;
 
@@ -43,6 +43,23 @@ const FIT = { ox: -2000, oy: 0, ppu: 32 };
 const MOVED = { ox: -2003, oy: 0, ppu: 32 };
 const install = (t = picture(), fit = FIT) => { setTamrielFit(fit); setTamrielTrace(t); return t; };
 
+/** The province's own water told the plain way: the land's law first, then the nearest land on both sides of the pixel. */
+function plainWaterAt(x, y) {
+  const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);
+  if (provinceKeyAt(qx, qy) !== null) return false;
+  const { w, h, land, province } = tamrielTrace(), px = Math.floor(qx), py = Math.floor(qy);
+  const isOn = (column, row) => column >= 0 && row >= 0 && column < w && row < h;
+  const nearestLand = (dx, dy) => {
+    for (let k = 1; k <= PROVINCE_WATER_REACH && isOn(px + dx * k, py + dy * k); k++) {
+      const i = (py + dy * k) * w + px + dx * k;
+      if (land[i]) return province[i];
+    }
+    return null;
+  };
+  const isBetween = (dx, dy) => nearestLand(dx, dy) === IMPERIAL_ID && nearestLand(-dx, -dy) === IMPERIAL_ID;
+  return isOn(px, py) && (isBetween(1, 0) || isBetween(0, 1));
+}
+
 /** The mask as one build makes it, asking the law itself: the province's box off the picture, then buildWildMask over
  *  the cells' lattice on it, every pixel the province's law or its own water. */
 function oneShot() {
@@ -59,7 +76,7 @@ function oneShot() {
   const box = { x0: Math.floor(ax), y0: Math.floor(ay), x1: Math.ceil(bx), y1: Math.ceil(by) };
   const cell = CYRODIIL_CELL_PX, ox = Math.floor(box.x0 / cell) * cell, oy = Math.floor(box.y0 / cell) * cell;
   const width = Math.ceil((box.x1 + 1 - ox) / cell), height = Math.ceil((box.y1 + 1 - oy) / cell);
-  return buildWildMask({ width, height, ox, oy, cell, pixelIn: (x, y) => theatreAt(x, y) === CYRODIIL_THEATRE || provinceWaterAt(x, y) });
+  return buildWildMask({ width, height, ox, oy, cell, pixelIn: (x, y) => theatreAt(x, y) === CYRODIIL_THEATRE || plainWaterAt(x, y) });
 }
 const bytesOf = (a) => (a ? Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64') : a);
 /** A mask as text: its numbers, its box and its fields to the byte. */
@@ -237,6 +254,69 @@ test('THE IDLE WALK MAKES THE MASK OVER ITS STEPS: a walk of the traced chains o
   assert.ok(stale - made >= 6, `${stale - made} steps more where the mask was to make`);
   install({ ...t });
   assert.equal(stale - made, stepsToMake(), 'the mask\'s own steps');
+});
+
+test('THE MAP\'S OPEN MAKES NO MASK: the lines a map draws are made without Cyrodiil\'s mask, before the mask is begun and part way through it', () => {
+  const t = install(), begun = zone.maskBuildsBegun();
+  const lines = JSON.stringify(ink.tracedChains({ ...t }));
+  assert.equal(zone.maskBuildsBegun(), begun, 'no build of the mask begun');
+  const steps = zone.cyrodiilMaskSteps();
+  steps.next();
+  assert.equal(zone.maskBuildsBegun(), begun + 1, 'the idle job\'s build under way');
+  assert.equal(JSON.stringify(ink.tracedChains({ ...t })), lines);
+  assert.equal(steps.next().done, false, 'and left where it was');
+});
+
+test('THE PROVINCE\'S WATER IS THE PLAIN LAW\'S: water between two banks of its land and never land, over the whole picture', () => {
+  const lake = picture();
+  for (let y = 9; y < 13; y++) for (let x = 24; x < 27; x++) lake.land[y * lake.w + x] = lake.province[y * lake.w + x] = 0;
+  install(lake);
+  const [left, top] = pictureToBay(0, 0).map(Math.floor), [right, bottom] = pictureToBay(40, 30), counts = { water: 0, inland: 0 };
+  for (let y = top; y < bottom; y += 7) {
+    for (let x = left; x < right; x += 7) {
+      const isWater = provinceWaterAt(x, y);
+      if (isWater !== plainWaterAt(x, y)) assert.fail(`pixel ${x},${y}: ${isWater}`);
+      if (isWater) counts.water++;
+      else if (isProvinceAt(...bayToPicture(x + 0.5, y + 0.5), IMPERIAL_ID)) counts.inland++;
+    }
+  }
+  assert.ok(counts.water > 0 && counts.inland > 0, JSON.stringify(counts));
+});
+
+/** A fine picture of 60 x 40, 8 cells a pixel: Cyrodiil (9) an L down the west and along the south, and inside the L's
+ *  own box but far from its land a lake and a border of Skyrim (3) with Elsweyr (7), a second border past the box. Each
+ *  edge falls where a sample of the mask's lattice, or the middle of a pixel, reads both its sides. */
+function finePicture() {
+  const w = 60, h = 40, cells = 8, labels = new Uint8Array(w * cells * h * cells), pixels = w * h;
+  const labelOf = (x, y) => {
+    if (x < 4 || y < 4 || x >= 56 || y >= 36) return 0;
+    if (x < 10 || (y >= 30 && x < 44)) return 9;
+    if (x >= 20.375 && x < 24.375 && y >= 6.375 && y < 10.375) return 0;
+    return x < 32.375 || x >= 50.5 ? 3 : 7;
+  };
+  const land = new Uint8Array(pixels), province = new Uint8Array(pixels);
+  for (let i = 0; i < pixels; i++) land[i] = (province[i] = labelOf(i % w, Math.floor(i / w))) ? 1 : 0;
+  for (let i = 0; i < labels.length; i++) labels[i] = labelOf((i % (w * cells)) / cells, Math.floor(i / (w * cells)) / cells);
+  return { w, h, land, province, cellsPerUnit: cells, labels };
+}
+
+test('THE MASK MAKES THE PROVINCE\'S FIELDS ALONE: a lake and a border away from Cyrodiil\'s land cost it nothing, inside its box or past it', () => {
+  const fit = { ox: -2000, oy: 0, ppu: 8 };
+  const tilesFor = (walk) => { install(finePicture(), fit); walk(); return landLaw(tamrielTrace()).tilesMade(); };
+  const overThePicture = (ask) => { for (let y = 0; y < 40; y += 0.125) for (let x = 0; x < 60; x += 0.125) ask(x, y); };
+  const made = tilesFor(cyrodiilMask), own = tilesFor(() => overThePicture((x, y) => isProvinceAt(x, y, IMPERIAL_ID)));
+  const whole = tilesFor(() => overThePicture(provinceKeyAt));
+  assert.ok(made > 0 && made <= own, `${made} tiles made, ${own} the province's own`);
+  assert.ok(own < whole, `${whole} for every province`);
+  install(finePicture(), fit);
+  assert.equal(maskText(cyrodiilMask()), maskText(oneShot()));
+});
+
+test('THE BAY\'S OWN PIXELS ARE NEVER THE MASK\'S: a picture whose Cyrodiil crosses the Bay\'s east edge is the province\'s past it alone', () => {
+  install(picture(), { ox: -100, oy: 0, ppu: 32 });
+  const mask = cyrodiilMask();
+  assert.ok(mask.ox < BAY_W && mask.ox + mask.width * mask.cell > BAY_W, 'the mask\'s grid over the edge');
+  assert.equal(maskText(mask), maskText(oneShot()));
 });
 
 test('ON A PAGE THE IDLE PERIOD\'S DEADLINE REACHES THE SLICE: the idle job\'s own scheduler hands requestIdleCallback\'s deadline on, so a spent period takes one step and one with time in it the slice\'s steps', async () => {

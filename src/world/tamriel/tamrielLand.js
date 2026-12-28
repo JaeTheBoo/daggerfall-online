@@ -5,7 +5,7 @@
 // data-free probe, `?tamrieltrace=off`) the authored shape answers. PURE: typed arrays in, answers out.
 import { provinceAt, coastDistance, WATERFRONT_CANAL } from './tamrielGeography.js';
 import { BAY_W, BAY_H, PICTURE_W, PICTURE_H, bayToPicture, pictureToBay, inBay, tamrielFit } from './tamrielFrame.js';
-import { fineLandLaw } from './fineLandLaw.js';
+import { fineLandLaw, isLabelBeside } from './fineLandLaw.js';
 import { harbourWaterCells, openSeaCells } from './traceWater.js';
 
 /** The picker's palette index is the race id (CreateCharRaceSelect.cs:30-31,64; systems/races.js RACE_TEMPLATES) and
@@ -82,6 +82,13 @@ export function provinceKeyAt(px, py) {
     return PROVINCE_OF_ID[/** @type {1} */ (l)] ?? null;
   }
   return provinceAt(px, py)?.key ?? null;
+}
+/** Whether a picture point is province `id`'s (PROVINCE_OF_ID): provinceKeyAt's answer against one province. A walk that
+ *  asks for one province alone reads no other's fields: they are made a tile at a time, and each tile is slow.
+ *  @param {number} px @param {number} py @param {keyof typeof PROVINCE_OF_ID} id */
+export function isProvinceAt(px, py, id) {
+  if (_trace?.labels && !isLabelBeside(/** @type {any} */ (_trace), px, py, id)) return false;
+  return provinceKeyAt(px, py) === PROVINCE_OF_ID[id];
 }
 
 /** @type {{ trace: object|null, fit: object|null, canal: ?{ x0: number, x1: number, y0: number, y1: number, p0: number, p1: number, q0: number, q1: number, cx: number, cy: number } }} */

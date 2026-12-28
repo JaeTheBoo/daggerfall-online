@@ -309,21 +309,31 @@ export function chaikinCapped(chain, passes = SMOOTH_PASSES, maxCut = Infinity) 
  *  pixels with their ends kept. TAMRIEL4's picture contour (contourSegments, chaikinCapped) and its staircase borders are no longer drawn.
  *  @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace */
 export function tracedChains(trace) {
-  return drain(tracedSteps(trace));
+  return drain(keptLineSteps(trace));
 }
 /** The traced chains by the trace, its fit and its land's version: one set, so the held map's open takes what the
  *  worker or the idle job made. @type {WeakMap<object, { key: string, value: any }>} */
 const _traced = new WeakMap();
 /** What the traced chains are made for besides the trace itself: its fit and its land's version. */
 const tracedKey = () => { const { ox, oy, ppu } = tamrielFit(); return `${ox}:${oy}:${ppu}:${tamrielLandVersion()}`; };
+/** @typedef {{ coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }} TracedLines */
 /**
- * tracedChains as steps: Cyrodiil's tiers' mask first (cyrodiilZone.js cyrodiilMaskSteps), the law's walk a square a
- * step, the linking, a chain's thinning and a province's label a step each - kept for the trace (`_traced`).
+ * What the idle job makes where no worker does: Cyrodiil's tiers' mask (cyrodiilZone.js cyrodiilMaskSteps), then the
+ * lines. The map draws the lines alone, so its open takes keptLineSteps and never waits on the mask.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
- * @returns {Generator<undefined, { coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }, unknown>}
+ * @returns {Generator<undefined, TracedLines, unknown>}
  */
 export function* tracedSteps(trace) {
   yield* cyrodiilMaskSteps();
+  return yield* keptLineSteps(trace);
+}
+/**
+ * tracedChains as steps: the law's walk a square a step, the linking, a chain's thinning and a province's label a step
+ * each - kept for the trace (`_traced`).
+ * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
+ * @returns {Generator<undefined, TracedLines, unknown>}
+ */
+function* keptLineSteps(trace) {
   const key = tracedKey();
   const kept = _traced.get(trace);
   if (kept && kept.key === key) return kept.value;

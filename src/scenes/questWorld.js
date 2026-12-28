@@ -29,7 +29,7 @@ import { createQuestProvinceSites, machineSites, questView } from './quest/quest
 import { createProvinceWarm, idleSchedule } from './quest/questProvinceWarm.js';   // AUDIT RELEASE R2-5d: its places made ready in idle time
 import { fabricQuestBlock, fabricSliceSites, FABRIC_NO_BUILDINGS } from '../world/imperialFabricBuildings.js';   // QUEST-FABRIC: a city cell's buildings at its plan's price
 import { imperialBlockOf } from '../world/imperialBlocks.js';   // QUEST-FABRIC: a cell of the city's own
-import { CAPITALS } from '../world/tamrielCapitals.js';
+import { CAPITALS, isCapitalGround } from '../world/tamrielCapitals.js';
 
 /** @param {any} host */
 export function createQuestWorld(host) {
@@ -53,7 +53,7 @@ export function createQuestWorld(host) {
    *  Every other town walked whole. @param {any} loc */
   const sitesIndexOf = (loc) => {
     if (!CAPITALS[loc?.capital?.k]?.family) return townSitesIndex(questWorld, loc);
-    const walked = townSitesIndex({ ...questWorld, questBlock: (name) => (imperialBlockOf(name)?.kind === 'own' ? FABRIC_NO_BUILDINGS : null) }, loc);
+    const walked = townSitesIndex({ ...questWorld, questBlock: (name) => (imperialBlockOf(name)?.kind === 'own' ? FABRIC_NO_BUILDINGS : questWorld.questBlock(name)) }, loc);
     return Object.freeze([...walked, ...fabricSliceSites(loc.capital.s)]);
   };
   /** A place by its region's name and its own (AUDIT-TESA A2-1's, the host's) - AUDIT RELEASE R2-5: and a province's, never
@@ -90,7 +90,9 @@ export function createQuestWorld(host) {
       getLocationByName: { value: (rn, ln) => questSized(placeByName(rn, ln)) },   // AUDIT-TESA A2-1: the clock's travel time to a site past the Bay
     }),
     getBlock: (name) => blocks.getBlockByName(name),
-    questBlock: (name) => fabricQuestBlock(name, blocks),   // QUEST-FABRIC: a site search's read of the Imperial City's own cells - their buildings, never their whole fabric
+    // a site search's read of a capital's own cells: its ground holds no building, and the Imperial City's cells give
+    // their buildings without their whole fabric
+    questBlock: (name) => (isCapitalGround(name) ? FABRIC_NO_BUILDINGS : fabricQuestBlock(name, blocks)),
     // NPC1: the =symbol_ macro's flat caption. The quest machine has
     // declared this seam since Q2 and nothing production-side answered
     // it - every =person_ expanded to nothing. FLATS.CFG answers it now.
