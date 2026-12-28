@@ -343,7 +343,7 @@
   {
     "name": "TECH1-the-pierce-count",
     "file": "src/combat/arrowFlight.js",
-    "old": "  return t.struck.length < t.pierce;",
+    "old": "  return technique.struck.length < technique.pierce;",
     "new": "  return false;",
     "tests": [
       "test/systems/tech1_runner.test.js"
@@ -1025,6 +1025,33 @@
     "new": "      if (may.includes(i)) {",
     "tests": [
       "test/systems/tech1_audit.test.js"
+    ]
+  },
+  {
+    "name": "PIERCE-ONCE-a-relay-body-told-by-its-record",
+    "file": "src/combat/technique/struckBodies.js",
+    "old": "body?.entity?.relayHealth ? body.entity : body",
+    "new": "body",
+    "tests": [
+      "test/scenes/pierceonce.test.js"
+    ]
+  },
+  {
+    "name": "PIERCE-ONCE-every-stand-in-one-body",
+    "file": "src/combat/technique/struckBodies.js",
+    "old": "body?.entity?.relayHealth ? body.entity : body",
+    "new": "body?.entity?.relayHealth ? 'stand-in' : body",
+    "tests": [
+      "test/scenes/pierceonce.test.js"
+    ]
+  },
+  {
+    "name": "PIERCE-ONCE-a-struck-body-forgotten",
+    "file": "src/combat/technique/struckBodies.js",
+    "old": "return this.#identities.has(identityOf(body));",
+    "new": "return false;",
+    "tests": [
+      "test/scenes/pierceonce.test.js"
     ]
   }
 ]
