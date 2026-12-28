@@ -459,9 +459,9 @@ export function setBlow(weapon, damage, attacker, target, info) {
 /** AUDIT SET M2: MY WEAPON'S BLOW, LANDED (formulas.js registerPlayerStrikeListener - the attack's final damage, after
  *  either core's crits, materials and armour): Cleave's share of it, a MELEE blow's alone. Taken here, at the blow
  *  modifiers, the share was of a number PCAAO then reduced for the struck foe's armour alone, so its neighbour could take
- *  more than it did. SERPENT-SET: and Constrict's coil tightens - a bow's blow too (the tier says a weapon blow). */
+ *  more than it did. SERPENT-SET: and Constrict's coil tightens - a bow's blow too (the tier says a weapon blow). Each
+ *  of the three asks for itself whether the blow landed: one its referee turned whole gives, leaves and cleaves nothing. */
 export function setStrike(attacker, target, damage, weapon, info = null) {
-  if (!(damage > 0) || !weapon || target?.warded) return; // AUDIT FB1018f L3-3: a blow its referee turns whole landed nothing - no Discipline's return, no coil, no Cleave off it (setBlow's own AUDIT SETS L4)
   setStrikeGifts(attacker, target, damage, weapon, info);
   setStrikeKept(attacker, target, damage, weapon, info);
   setCleave(attacker, target, damage, weapon);

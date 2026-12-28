@@ -53,11 +53,21 @@
   {
     "name": "VAMPIRIC-WARD-sets-strike-blind",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!(damage > 0) || !weapon || target?.warded) return; // AUDIT FB1018f L3-3: a blow its referee turns whole landed nothing - no Discipline's return, no coil, no Cleave off it (setBlow's own AUDIT SETS L4)",
-    "new": "  if (!(damage > 0) || !weapon) return; // AUDIT FB1018f L3-3: a blow its referee turns whole landed nothing - no Discipline's return, no coil, no Cleave off it (setBlow's own AUDIT SETS L4)",
+    "old": "  if (!(damage > 0) || !weapon || !target || target.warded) return;",
+    "new": "  if (!(damage > 0) || !weapon || !target) return;",
     "tests": [
       "test/systems/fb1018f_vampiricward.test.js"
     ],
-    "why": "AUDIT FB1018f L3-3: the Battlemage's Panoply returns magicka and Coilscale lays Constrict off turned blows"
+    "why": "the Battlemage's Panoply returns magicka off turned blows"
+  },
+  {
+    "name": "VAMPIRIC-WARD-sets-kept-blind",
+    "file": "src/systems/sigil/sigilSetPowers.js",
+    "old": "  if (!(damage > 0) || !weapon || !target || target.warded || !memoryHeldFor(attacker)) return;",
+    "new": "  if (!(damage > 0) || !weapon || !target || !memoryHeldFor(attacker)) return;",
+    "tests": [
+      "test/systems/fb1018f_vampiricward.test.js"
+    ],
+    "why": "Coilscale lays Constrict off turned blows"
   }
 ]
