@@ -264,8 +264,8 @@
   {
     "name": "CRAFT-HALL-state-judged-unread",
     "file": "server-account/src/professions.js",
-    "old": "    AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe",
-    "new": "    GROUP BY recipe",
+    "old": "    AND ${ON_TRACK_SQL} AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe",
+    "new": "    AND ${ON_TRACK_SQL} GROUP BY recipe",
     "tests": [
       "test/net/fb1026b_wovenpays.test.js"
     ],

@@ -121,14 +121,17 @@ async function jeweler({ ranks = {}, stock = {} } = {}) {
 }
 
 test('the service: jewelry raises Jewelcrafting alone, its first craft pays once there, and one made before the split counts for nothing', async () => {
-  const { database, mac, craft, xpOf } = await jeweler({ ranks: { smithing: 60 }, stock: { 'ring:silver': 3 } });
+  const { service, database, mac, craft, xpOf } = await jeweler({ ranks: { smithing: 60 }, stock: { 'ring:silver': 3 } });
   const smithing = xpOf('smithing');
   writeCraft(database, { player: mac.id, character: mac.character, recipe: 'ring:silver', made: 1, oldTrack: true });
+  const madeRings = async () => (await service.call('/v1/prof/state', { character: mac.character }, mac.secret)).body.made.crafts.filter((id) => id.startsWith('ring:'));
+  assert.deepEqual(await madeRings(), [], 'the bench says the bonus is still to come');
   const first = await craft('ring:silver');
   assert.equal(first.status, 200, JSON.stringify(first.body));
   assert.deepEqual([first.body.first, first.body.xp, first.body.track.profession], [true, 20 + 2000, 'jewelcrafting']);
   const second = await craft('ring:silver');
   assert.deepEqual([second.body.first, second.body.xp], [false, 20]);
+  assert.deepEqual(await madeRings(), ['ring:silver']);
   assert.deepEqual([xpOf('jewelcrafting'), xpOf('smithing')], [2040, smithing]);
 });
 

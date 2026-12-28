@@ -1,12 +1,10 @@
 // @ts-check
-// The staff page's Settings tab: every setting the servers take while they run, read in one answer with what each
-// controls, and changed one at a time. The relay's settings are its hub's (net/relayCfg.js), read and set with a signed
-// order of their own kind (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js); the realm's budget and
-// progression lines and the Jewelcrafting switches are this service's own rows (budget.js, progress.js, jewelParts.js);
-// the status tiles' limits are staffStatus.js's. Settings read at start (restartSettings.js) are saved through the box's
-// settings door, which restarts the servers that read them, only once the page's Admin accepted the restart; the rest
-// the servers read are shown, never saved (shownSettings.js). Every read and change is an Admin's alone, asked here as
-// well as at the game door.
+// The staff page's Settings tab: every setting the servers take while they run, with what each controls, changed one at
+// a time. The relay's are its hub's (net/relayCfg.js), read and set with a signed order of their own kind
+// (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js). The realm's lines and the Jewelcrafting switches
+// are this service's own rows (budget.js, progress.js, jewelParts.js), and the status tiles' limits staffStatus.js's.
+// Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts their servers
+// once the Admin accepts it. The rest are shown, never saved (shownSettings.js). Only an Admin reads or changes any.
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintRelayCfgOrder, relayCfgOrderValueOk } from '../../src/net/identityToken.js';

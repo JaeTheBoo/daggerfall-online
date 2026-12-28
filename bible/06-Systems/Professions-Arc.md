@@ -316,7 +316,7 @@ tree draws none: the forest's tree is its node, outlined as Logging's are.
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
 - **Three crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes
-  in it, and three crafts at most of six (`CRAFTS_ABOVE_JOURNEYMAN`).
+  in it, and three crafts at most of seven (`CRAFTS_ABOVE_JOURNEYMAN`).
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.

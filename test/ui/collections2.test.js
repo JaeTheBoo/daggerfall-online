@@ -126,7 +126,7 @@ const CATALOGUE = {
   /* HUNTERS-MARK, MARKS-OF-MASTERY (PIN MOVED): the hunt's four, a Master's ten, the sea's two */
   'title:bloodhound': 'hunt open', 'title:beastbane': 'hunt open', 'title:grandhuntsman': 'hunt open', 'title:huntlegend': 'hunt open',
   'title:mastermining': 'mastery open', 'title:masterlogging': 'mastery open', 'title:masterherbalism': 'mastery open', 'title:masterhunting': 'mastery open',
-  'title:masterfishing': 'mastery open', 'title:mastersmithing': 'mastery open', 'title:masterbuilding': 'mastery open', 'title:masteroutfitting': 'mastery open',
+  'title:masterfishing': 'mastery open', 'title:mastersmithing': 'mastery open', 'title:masterjewelcrafting': 'mastery open', 'title:masterbuilding': 'mastery open', 'title:masteroutfitting': 'mastery open',
   'title:masterprovisioning': 'mastery open', 'title:masterenchanting': 'mastery open', 'title:masteralchemy': 'mastery open', 'title:serpenthunter': 'serpent open', 'title:deepbane': 'serpent open', 'title:wyrmrider': 'dragon chance', 'title:firstwyrmrider': 'dragon closed', 'title:aetherrider': 'dragon chance', 'title:firstaetherrider': 'dragon closed', 'aura:beaconlight': 'spire open', 'aura:burningstair': 'spire open', 'aura:firstlight': 'spire retired',
   'aura:turninghour': 'abyss chance', 'aura:firsthour': 'abyss retired', 'aura:maelstrom': 'serpent chance', 'aura:dagonfire': 'broker open',
   'aura:witchfire': 'festival seasonal', 'aura:seraphwings': 'staff staff', 'aura:oblivionward': 'bestowed bestowed', 'aura:radiance': 'bestowed bestowed',

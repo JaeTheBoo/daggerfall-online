@@ -3800,8 +3800,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profLapidary": {
-  "en": "8c73a108278a",
-  "tr": "8909f7364886",
+  "en": "90c416e01d7b",
+  "tr": "6747fa98ef90",
   "by": "claude-in-session"
  },
  "account.refusal.profLate": {
@@ -11282,6 +11282,16 @@
  "credits.meanerMonsters.what": {
   "en": "28b8603eb4e1",
   "tr": "e4a1b2fdb1b0",
+  "by": "claude-in-session"
+ },
+ "credits.memoryIcons.terms": {
+  "en": "0e2b9ad3b00d",
+  "tr": "43f3c1921740",
+  "by": "claude-in-session"
+ },
+ "credits.memoryIcons.what": {
+  "en": "ee7f41201d21",
+  "tr": "05d47f592b94",
   "by": "claude-in-session"
  },
  "credits.mudex.terms": {
@@ -22227,6 +22237,46 @@
  "market.goods.sell": {
   "en": "c136aded14cc",
   "tr": "2c9b2ddf18fc",
+  "by": "claude-in-session"
+ },
+ "market.jewel.anyGem": {
+  "en": "ccf6620a9b23",
+  "tr": "67ba487d5a14",
+  "by": "claude-in-session"
+ },
+ "market.jewel.anyGrade": {
+  "en": "0f63baf9e31b",
+  "tr": "a77adbdafe6f",
+  "by": "claude-in-session"
+ },
+ "market.jewel.anyMetal": {
+  "en": "f859262b7a08",
+  "tr": "1d751c92a53e",
+  "by": "claude-in-session"
+ },
+ "market.jewel.anyPiece": {
+  "en": "42d5f49d02df",
+  "tr": "f4b953864c35",
+  "by": "claude-in-session"
+ },
+ "market.jewel.gem": {
+  "en": "ae634fdf7461",
+  "tr": "4f641515472e",
+  "by": "claude-in-session"
+ },
+ "market.jewel.grade": {
+  "en": "7e433e0f2f56",
+  "tr": "81be1a0c1aea",
+  "by": "claude-in-session"
+ },
+ "market.jewel.metal": {
+  "en": "90acb406947d",
+  "tr": "bde8839e10de",
+  "by": "claude-in-session"
+ },
+ "market.jewel.piece": {
+  "en": "962403f6dae8",
+  "tr": "5576bbed783f",
   "by": "claude-in-session"
  },
  "market.list.craftedEmpty": {
@@ -36524,9 +36574,9 @@
   "tr": "fca4cb1dd673",
   "by": "claude-in-session"
  },
- "prof.hall.src.anvil": {
-  "en": "5ea21ba61de5",
-  "tr": "051d0432edbf",
+ "prof.hall.src.anvilOnly": {
+  "en": "5efdabc1964c",
+  "tr": "4926e90f0180",
   "by": "claude-in-session"
  },
  "prof.hall.src.atGrade": {
@@ -36647,6 +36697,11 @@
  "prof.hall.src.herb": {
   "en": "8c9ec24bafaa",
   "tr": "060cdc47c21f",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.jeweler": {
+  "en": "d9fef15be812",
+  "tr": "c69368deb2bd",
   "by": "claude-in-session"
  },
  "prof.hall.src.kitWrit": {
@@ -37639,6 +37694,11 @@
   "tr": "8e8128df6740",
   "by": "claude-in-session"
  },
+ "prof.page.how.jewelcrafting": {
+  "en": "c67b53e01fab",
+  "tr": "110d8db75f56",
+  "by": "claude-in-session"
+ },
  "prof.page.how.logging": {
   "en": "85e68d19bf7f",
   "tr": "93708ee40c77",
@@ -37664,9 +37724,9 @@
   "tr": "53871fe7a5c7",
   "by": "claude-in-session"
  },
- "prof.page.how.smithing": {
-  "en": "f28a0079df36",
-  "tr": "467acbb0a8f2",
+ "prof.page.how.smith": {
+  "en": "f8e58e443d71",
+  "tr": "14b6d53747a0",
   "by": "claude-in-session"
  },
  "prof.page.jewel": {

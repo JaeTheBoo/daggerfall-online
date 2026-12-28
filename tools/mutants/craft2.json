@@ -29,7 +29,7 @@
   {
     "name": "CRAFT2-service-asks-its-own-id",
     "file": "server-account/src/professions.js",
-    "old": "  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1}))`;",
+    "old": "  const madeBefore = `recipe IN (SELECT value FROM json_each(?${binds.length + 1})) AND ${ON_TRACK_SQL}`;",
     "new": "  const madeBefore = 'recipe = ?4';",
     "tests": [
       "test/net/craft2_patterns.test.js",

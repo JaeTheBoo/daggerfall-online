@@ -2,7 +2,7 @@
   {
     "name": "CRAFT-HOWTO-smithing-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "  smithing: () => t('prof.page.how.smithing', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler\\'s bench, in Pawn Shops, Gem Stores and your home.'),\n",
+    "old": "  smithing: () => t('prof.page.how.smith', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots. Its anvil makes weapons, armor and tools, even from raw ore.'),\n",
     "new": "",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
@@ -103,12 +103,12 @@
   {
     "name": "CRAFT-HOWTO-gem-store-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "in Pawn Shops, Gem Stores and your home.'",
-    "new": "in Pawn Shops and your home.'",
+    "old": "bench: Pawn Shops, Gem Stores and your home have one. It makes rings",
+    "new": "bench: Pawn Shops and your home have one. It makes rings",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
-    "why": "a jeweller's bench the host answers left out of Smithing's words"
+    "why": "a jeweller's bench the host answers left out of Jewelcrafting's words"
   },
   {
     "name": "CRAFT-HOWTO-loom-home-unsaid",

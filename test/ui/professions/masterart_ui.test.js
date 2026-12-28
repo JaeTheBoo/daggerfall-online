@@ -228,14 +228,14 @@ test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts any Pearl
   };
   const rows = (sec, cls) => [...sec.querySelectorAll(cls)].map((c) => c.textContent + (c.className.split(' ').includes('prof-short') ? ' [short]' : ''));
   try {
-    const loose = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 1, 'loose']]);
+    const loose = await standAt('jewelcrafting', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 1, 'loose']]);
     const sec = boxOf(loose.book);
     assert.deepEqual(rows(sec, '.prof-master-good'), ['metal:gold 1 / 1 (1 stored)', 'gem:pearl 1 / 1 (1 stored)'], 'the ring\'s own Pearl a good, the catalysts\' three set aside');
     assert.deepEqual(rows(sec, '.prof-master-cat'), ['wood:heartwood 2 / 2 (Logging\'s rarest find)', 'gem:pearl 3 / 3 (nets hauled at sea)', 'essence:arcane 10 / 10 (Enchanting)']);
     assert.equal(sec.querySelector('.prof-master-go').disabled, false);
     const made = await loose.s.call('/v1/prof/master', { character: loose.mac.character, rid: 'mastr-pearl1', recipe: ring.id, lines: LINES, name: 'Mac' }, loose.mac.secret);
     assert.equal(made.body.ok, true, 'and the service makes it');
-    const counted = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3]]);
+    const counted = await standAt('jewelcrafting', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3]]);
     const sec2 = boxOf(counted.book);
     assert.deepEqual(rows(sec2, '.prof-master-good'), ['metal:gold 1 / 1 (1 stored)', 'gem:pearl 0 / 1 (0 stored) [short]']);
     assert.equal(sec2.querySelector('.prof-master-go').disabled, true);
@@ -258,16 +258,16 @@ test("A CATALYST OF ANY ORIGIN COUNTS: traded Heartwood (loose) shows 2 / 2 and 
   };
   try {
     const ring = recipeById('ring:gold:pearl');
-    const traded = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2, 'loose'], [ARCANE_ESSENCE.key, 10], [PEARL.key, 4]]);
+    const traded = await standAt('jewelcrafting', [['metal:gold', 1], [HEARTWOOD.key, 2, 'loose'], [ARCANE_ESSENCE.key, 10], [PEARL.key, 4]]);
     const sec = boxOf(ring, traded.book);
     assert.ok([...sec.querySelectorAll('.prof-master-cat')].some((c) => c.textContent.startsWith('wood:heartwood 2 / 2')), 'the traded two count');
     assert.equal(sec.querySelector('.prof-master-go').disabled, false);
     const byTraded = await traded.s.call('/v1/prof/master', { character: traded.mac.character, rid: 'mastr-traded1', recipe: ring.id, lines: LINES, name: 'Mac' }, traded.mac.secret);
     assert.equal(byTraded.body.ok, true, 'the service holds the same rule');
-    const extra = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 2, 'loose']]);
+    const extra = await standAt('jewelcrafting', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 2, 'loose']]);
     const sec2 = boxOf(ring, extra.book);
     assert.ok([...sec2.querySelectorAll('.prof-master-cat')].some((c) => c.textContent.startsWith('gem:pearl 4 / 3')), 'four count past the ring\'s own');
-    const gilt = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3, 'gold'], [PEARL.key, 1]]);
+    const gilt = await standAt('jewelcrafting', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3, 'gold'], [PEARL.key, 1]]);
     const sec3 = boxOf(ring, gilt.book);
     const rows = (cls) => [...sec3.querySelectorAll(cls)].map((c) => c.textContent + (c.className.split(' ').includes('prof-short') ? ' [short]' : ''));
     assert.deepEqual(rows('.prof-master-good'), ['metal:gold 1 / 1 (1 stored)', 'gem:pearl 1 / 1 (1 stored)'], 'four Pearls, three of them gold\'s: the ring\'s own and its three catalysts');

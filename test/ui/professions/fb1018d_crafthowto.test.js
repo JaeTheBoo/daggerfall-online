@@ -67,9 +67,9 @@ function panes() {
   return out;
 }
 
-test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its cooking, Alchemy its mix, Enchanting its disenchanting), every gatherer as before; no profession of the eleven without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
+test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its cooking, Alchemy its mix, Enchanting its disenchanting), every gatherer as before; no profession of the twelve without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
   const said = panes();
-  assert.deepEqual(Object.keys(said), PROFESSIONS.map((p) => p.id), 'the eleven, every one drawn');
+  assert.deepEqual(Object.keys(said), PROFESSIONS.map((p) => p.id), 'the twelve, every one drawn');
   // CRAFT-HALL: a pane's last note is its grade note where it has one (craftHall.js gradeNote), after the how-to
   for (const p of PROFESSIONS) if (gradeNote(p.id, 0)) assert.equal(said[p.id].pop(), gradeNote(p.id, 0), `${p.name}: its grade note last`);
   assert.deepEqual(said, {
@@ -79,6 +79,7 @@ test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each 
     hunting: [said.hunting[0]],
     fishing: [FISHING_HOW],
     smithing: [CRAFT_HOW.smithing()],
+    jewelcrafting: [CRAFT_HOW.jewelcrafting()],
     building: [CRAFT_HOW.building()],
     outfitting: [CRAFT_HOW.outfitting()],
     provisioning: [CRAFT_HOW.provisioning()],
@@ -86,8 +87,8 @@ test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each 
     enchanting: [ENCHANTING_HOW(0)],
   });
   assert.match(said.hunting[0], /^With a Skinning Knife in your pack, you can skin a creature you killed\./, 'PIN MOVED (VOICE2): Hunting\'s own words');
-  // a craft's words are the table's, every one a paragraph of its own (the four crafts the mix and the item maker leave)
-  assert.deepEqual(Object.keys(CRAFT_HOW), ['smithing', 'building', 'outfitting', 'provisioning']);
+  // a craft's words are the table's, every one a paragraph of its own (the five crafts the mix and the item maker leave)
+  assert.deepEqual(Object.keys(CRAFT_HOW), ['smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning']);
   for (const p of PROFESSIONS.filter((x) => x.kind === 'crafting')) {
     assert.ok(said[p.id].length >= 1 && said[p.id].every((w) => w.length > 120), `${p.name}: a how-to, not a word`);
     assert.doesNotMatch(said[p.id].join(' '), /not practised|daggerfall|\bDFU\b/i, `${p.name}: practised, and the old game unnamed`);
@@ -116,7 +117,7 @@ const SHOP_WORDS = Object.freeze({
 });
 /** Each craft's how-to by the station questions it names. */
 const HOW_OF = () => ({
-  forgeHere: CRAFT_HOW.smithing(), jewellerHere: CRAFT_HOW.smithing(), workbenchHere: CRAFT_HOW.building(), masonHere: CRAFT_HOW.building(),
+  forgeHere: CRAFT_HOW.smithing(), jewellerHere: CRAFT_HOW.jewelcrafting(), workbenchHere: CRAFT_HOW.building(), masonHere: CRAFT_HOW.building(),
   loomHere: CRAFT_HOW.outfitting(), alchemyHere: ALCHEMY_HOW,
 });
 
@@ -145,17 +146,17 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
   const menu = src('src/ui/enhanced/enhancedMenu.js');
   assert.match(menu, /const PROF_HOLD_SECTIONS = Object\.freeze\(PROF_PAGE_SECTIONS\.filter\(\(\[id\]\) => !PROF_STATS_PAGES\.includes\(id\)\)\);/);
   assert.match(menu, /\['holdings', 'Holdings'\]/);
-  for (const k of ['smithing', 'building', 'outfitting', 'provisioning']) assert.doesNotMatch(CRAFT_HOW[k](), /Stores page/, `${k}: worked on the Crafting page`);
+  for (const k of Object.keys(CRAFT_HOW)) assert.doesNotMatch(CRAFT_HOW[k](), /Stores page/, `${k}: worked on the Crafting page`);
   assert.match(src('src/ui/professions/profPages.js'), /'Stand at a station to craft\. Press \{key\} there to open this page on it\.'/);
 
   // THE WORKS: the forge's ingots of mined ore pay Smithing; a saw and a cure pay nothing, a mason's work Building
   const ingots = SMELT_RECIPES.filter((r) => r.out.startsWith('ingot:') && r.inputs.every((i) => /^(metal|ore):/.test(i.key)));
   assert.ok(ingots.length >= 8 && ingots.every((r) => trackOf(r.xp) === 'smithing'), 'the forge smelts the ore you mine, for Smithing XP');
-  assert.match(CRAFT_HOW.smithing(), /It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore\./, 'PIN MOVED (PLAIN-TEXT)');
+  assert.match(CRAFT_HOW.smithing(), /It smelts ore into ingots\. Its anvil makes weapons, armor and tools, even from raw ore\./, 'PIN MOVED (PLAIN-TEXT)');
   // PIN MOVED (CRAFT-HALL, PLAIN-TEXT): what pays XP is said once, in the page's What raises rows (craftHall.js xpSources)
   const raises = (id) => Object.fromEntries(xpSources(id, 0));
   const pays = (v) => /^\d[\d,]* XP\b/.test(v ?? '');
-  assert.ok(pays(raises('smithing')['Smelting an ingot']) && pays(raises('smithing')['A piece at the anvil or jeweler\'s bench']));
+  assert.ok(pays(raises('smithing')['Smelting an ingot']) && pays(raises('smithing')['A piece at the anvil']) && pays(raises('jewelcrafting')['A piece at the jeweler\'s bench']));
   assert.ok(SAW_RECIPES.length && SAW_RECIPES.every((r) => r.xp === null && r.station === 'workbench'), 'a saw pays no XP');
   assert.match(CRAFT_HOW.building(), /It saws logs into planks/);
   assert.equal(raises('building')['Sawing planks'], 'No XP');   // AUDIT FB1018D L1-5: each XP clause whole
@@ -174,7 +175,7 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
   // every piece a station makes pays its craft's track, a dish Provisioning's as a brew does, and Linen and Wool are bought
   // too (COUNTER_ONLY) - the Weavers' two, Linen a furnisher's counter's too (AUDIT FB1018D L1-9)
   for (const r of RECIPES) {
-    assert.ok(['smithing', 'building', 'outfitting', 'provisioning'].includes(trackOf(r.profession)), `${r.id} is a craft's`);
+    assert.ok(['smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning'].includes(trackOf(r.profession)), `${r.id} is a craft's`);
     assert.ok(r.kind === 'dish' ? cookXp(0) > 0 : craftXp(r.tier, 0) > 0, `${r.id} pays its craft`);
   }
   assert.deepEqual(WEAVERS_STOCK.map((s) => s.key), ['cloth:linen', 'cloth:wool']);
@@ -236,7 +237,7 @@ test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, af
 });
 
 test('CRAFT-HOWTO IN EVERY WHOLE LANGUAGE: the new words are drafted in each language the catalog holds whole, the Crafting page\'s last point naming the key it fills (the l10n gate holds the rest)', () => {
-  const keys = ['prof.page.how.smithing', 'prof.page.how.building', 'prof.page.how.outfitting', 'prof.page.how.cooking', 'prof.page.how.alchemy',
+  const keys = ['prof.page.how.smith', 'prof.page.how.jewelcrafting', 'prof.page.how.building', 'prof.page.how.outfitting', 'prof.page.how.cooking', 'prof.page.how.alchemy',
     'tutorials.crafting.title', 'tutorials.crafting.trigger', 'tutorials.crafting.body', 'tutorials.crafting.shops1', 'tutorials.crafting.shops2', 'tutorials.crafting.more'];
   const en = src('locales/en/Port_Strings.csv');
   for (const k of keys) assert.ok(en.includes(`\n${k},"`), `${k} in the English catalog`);

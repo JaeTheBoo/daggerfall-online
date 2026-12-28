@@ -995,7 +995,8 @@ export const DFICON_ROWS = Object.freeze({
 export function dficonSvg(rows) {
   const rects = [];
   rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);
+    for (let x = 0; x < row.length; x++)
+      if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);
   });
   return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${rows.length} ${rows.length}' shape-rendering='crispEdges'>${rects.join('')}</svg>`;
 }

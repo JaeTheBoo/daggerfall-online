@@ -97,7 +97,7 @@ test('PROF12 DONE WHEN: a crafted Gold Ruby Ring disenchanted at a Mages Guild h
   const page = pageOf();
   try {
     // A RING DISENCHANTED: pressed twice, the Essence the Stores', the piece gone
-    track('smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
+    track('jewelcrafting', xpForRank(25));
     give('metal:gold', 1); give('gem:ruby', 1);
     const made = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'ring:gold:ruby', clean: false, name: 'Mac', rid: 'ring-for-essence-1' }, mac.secret);
     player.items.push({ group: 'Jewellery', templateIndex: 135, provenance: made.body.pieces[0].provenance, recipe: 'ring:gold:ruby', name: 'Gold Ruby Ring', enchantmentPoints: 2160 });
@@ -220,8 +220,8 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
 test('PROF12 pages: Alchemy and Enchanting practised on the Professions page - their cards chosen at their ranks, Alchemy\'s unlocks by the effects its rank shows, how each is practised said', () => {
   stubPages({ alchemyTrack: { rank: 100, specs: { 50: null, 100: null } } });
   const src0 = src('src/ui/professions/profPages.js');
-  // PRACTISED is the eleven tracks - Alchemy practised as a craft of its own, beside Enchanting
-  assert.match(src0, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting'\]\);/);
+  // PRACTISED is the twelve tracks - Alchemy practised as a craft of its own, beside Enchanting
+  assert.match(src0, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting'\]\);/);
   const page = pageOf(drawProfessionsPage);
   try {
     page.buttonStarting('Alchemy').onclick();   // Alchemy's own pane

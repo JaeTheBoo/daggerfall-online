@@ -127,7 +127,7 @@ test('JEWEL-KIN THE RECORD IS STAMPED WITH THE VERSION ITS CLIENT MINTS (AUDIT F
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
   const r = recipeById('ring:gold');
-  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'smithing\', ?, 1)').run(mac.id, mac.character, xpForRank(100));
+  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'jewelcrafting\', ?, 1)').run(mac.id, mac.character, xpForRank(100));
   for (const { key, n } of r.inputs) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, \'own\', ?)').run(mac.id, mac.character, key, n * 20);
   let n = 0;
   const craft = async (extra) => {

@@ -274,8 +274,8 @@
   {
     "name": "CRAFT3-page-building-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "new": "'logging', 'smithing', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
+    "old": "'logging', 'smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
+    "new": "'logging', 'smithing', 'jewelcrafting', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
     "tests": [
       "test/net/craft3_five.test.js"
     ]

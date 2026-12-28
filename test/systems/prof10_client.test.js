@@ -109,8 +109,7 @@ test('PROF10 DONE WHEN: a Gold Ruby Ring cut with a clean facet at a Gem Store\'
   const mac = await s.seated('Mac');
   const give = (m, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
     ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, m, qty);
-  // PIN MOVED (CRAFT3): a jewel raises and reads the Smithing track - the row seeded is 'smithing'
-  const track = (xp, spec50 = null, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'smithing', ?, ?, ?, ?)
+  const track = (xp, spec50 = null, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'jewelcrafting', ?, ?, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec50 = excluded.spec50, spec100 = excluded.spec100`).run(mac.id, mac.character, xp, spec50, spec100, NOON);
   track(xpForRank(25));
   give('metal:gold', 1); give('gem:ruby', 1);
@@ -123,19 +122,19 @@ test('PROF10 DONE WHEN: a Gold Ruby Ring cut with a clean facet at a Gem Store\'
     book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), jeweller: () => ({ kind: 'shop', fee: JEWEL_FEE }), facetBand: () => 1, purse: () => player.gold,
     craft: async (recipe, opts) => {
       const r = await steered(0x80, () => book.craft(recipe, { ...opts, name: 'Silverthorn', fee: JEWEL_FEE }, (data, kept) => { for (const it of mintPieces(data)) player.items.push(it); paid.push(kept?.fee); }));
-      return { ok: r.ok, text: r.ok ? `${craftedText(mintPieces(r.data))} (+${r.data.xp} Smithing XP).` : accountRefusalText(r.error) };   // PIN MOVED (CRAFT3): the world's words, professionName('jewelcrafting')
+      return { ok: r.ok, text: r.ok ? `${craftedText(mintPieces(r.data))} (+${r.data.xp.toLocaleString('en')} Jewelcrafting XP).` : accountRefusalText(r.error) };   // the world's words, professionName('jewelcrafting')
     },
   });
   const page = pageOf();
   try {
     assert.match(page.text(), /The Jeweler's Bench/);
-    assert.match(page.text(), /The Jeweler's BenchSmithingApprentice 25[^]*?The jeweler's bench - 50 gold a piece\./);   // PIN MOVED (CRAFT3): the bench says the craft's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /The Jeweler's BenchJewelcraftingApprentice 25[^]*?The jeweler's bench - 50 gold a piece\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
     page.family('Gold').onclick();
     page.recipe('Gold Ruby Ring').onclick();
     assert.match(page.text(), /Gold Ruby Ring - rank 25Gold 1 \/ 1 \(1 stored\)Ruby 1 \/ 1 \(1 stored\)/);
     assert.match(page.text(), /2,160 enchantment points \(\+20%\)\. The item maker spends them, beside a Masterwork's own enchantment\./);
-    // PIN MOVED (CRAFT-FIRST-SHOWN, FIELD BUGS 2026-10-15f): the XP its own line under the odds, the first's 500 with it
-    assert.match(page.text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(25\) is above the recipe's \(25\)\. Stop every turn where the stone catches the light to raise the result one quality\.60 Smithing experience, plus a 500 first-time bonus\./);   // PIN MOVED (CRAFT-HALL): the real Worker says it is still to earn   // PIN MOVED (CRAFT3): a jewel's XP is Smithing's; PLAIN-ODDS's odds; VOICE2's experience line
+    // PIN MOVED (CRAFT-FIRST-SHOWN, FIELD BUGS 2026-10-15f): the XP its own line under the odds, the first's share with it
+    assert.match(page.text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(25\) is above the recipe's \(25\)\. Stop every turn where the stone catches the light to raise the result one quality\.60 Jewelcrafting experience, plus a 2,000 first-time bonus\./);   // PIN MOVED (CRAFT-HALL): the real Worker says it is still to earn   // PIN MOVED (CRAFT3): a jewel's XP is Smithing's; PLAIN-ODDS's odds; VOICE2's experience line
     page.button('Craft').onclick();
     assert.equal(profActUnderWay(), true);
     assert.match(page.text(), /The facet \(Gold Ruby Ring\) - stop the turn where the stone catches the light \(Space\): 5 facets/);
@@ -148,9 +147,9 @@ test('PROF10 DONE WHEN: a Gold Ruby Ring cut with a clean facet at a Gem Store\'
     assert.match(ring.provenance, /^[0-9a-f]{16}$/);
     assert.equal(itemEnchantmentPower(ring), 2160, 'the item maker reads the piece\'s own points');
     assert.equal(itemEnchantmentPower({ group: 'Jewellery', templateIndex: 135 }), 1800, 'a looted Ring its template\'s');
-    assert.deepEqual([book.track('jewelcrafting').profession, book.track('jewelcrafting').xp, book.track('smithing').xp], ['smithing', xpForRank(25) + 60 + 500, xpForRank(25) + 60 + 500]);   // PIN MOVED (CRAFT3): the Ring credits the Smithing track, asked by either name
+    assert.deepEqual([book.track('jewelcrafting').profession, book.track('jewelcrafting').xp, book.track('smithing').xp], ['jewelcrafting', xpForRank(25) + 60 + 2000, 0], 'the Ring credits Jewelcrafting, and Smithing nothing');
     assert.deepEqual([book.held('metal:gold'), book.held('gem:ruby'), paid], [0, 0, [JEWEL_FEE]], 'the fee kept with the craft and paid as it was minted');
-    assert.match(page.text(), /You made a Fine Gold Ruby Ring \(\+560 Smithing XP\)\./);   // PIN MOVED (CRAFT3): the world's words
+    assert.match(page.text(), /You made a Fine Gold Ruby Ring \(\+2,060 Jewelcrafting XP\)\./);
     // A GEMCUTTER'S: the gem +20%, the ring +30% - listed, and minted again from the market with its hand
     track(xpForRank(50), 'gemcutter');
     give('metal:gold', 1); give('gem:ruby', 1);
@@ -195,13 +194,13 @@ test('PROF10 DONE WHEN: a Gold Ruby Ring cut with a clean facet at a Gem Store\'
 
 // ─── THE PAGE ────────────────────────────────────────────────────────
 
-/** The Stores page over a stub book - the bench where `bench` says, Smithing (Jewelcrafting's track) at `rank` under `specs`. */
+/** The Stores page over a stub book - the bench where `bench` says, Jewelcrafting at `rank` under `specs`. */
 function stubPages({ bench = { kind: 'shop', fee: JEWEL_FEE }, rank = 0, specs = { 50: null, 100: null }, held: heldIn = {}, purse = 1000, over = {} } = {}) {
   resetProfPages();
   setPref('gentleActs', false);
   const held = new Map(Object.entries({ 'metal:silver': 9, 'gem:ruby': 9, ...heldIn }));
   // PIN MOVED (CRAFT3): the book's tracks are the crafts' - a discipline asked is its craft's (profBook.js track maps through trackOf)
-  const tracks = new Map([['smithing', { profession: 'smithing', xp: xpForRank(rank), rank, specs }], ['provisioning', { profession: 'provisioning', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
+  const tracks = new Map([['jewelcrafting', { profession: 'jewelcrafting', xp: xpForRank(rank), rank, specs }], ['provisioning', { profession: 'provisioning', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
   const book = {
     state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, store: (k) => ({ material: k, own: held.get(k) ?? 0, bought: 0 }),
@@ -296,7 +295,7 @@ test('PROF10 pages: The Jeweler\'s Bench - away, the word; at a Pawn Shop or a G
     page.done();
     stubPages({ bench: { kind: 'home', fee: 0 }, purse: 0 });
     page = pageOf();
-    assert.match(page.text(), /The Jeweler's BenchSmithingNovice 0[^]*?Your jeweler's bench\./);   // PIN MOVED (CRAFT3): the bench says the craft's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /The Jeweler's BenchJewelcraftingNovice 0[^]*?Your jeweler's bench\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
     page.recipe('Silver Ring').onclick();
     assert.equal(page.button('Craft').disabled, false, 'a home\'s asks no fee');
   } finally { page.done(); setProfessionsPages(null); setPref('gentleActs', false); }
@@ -389,27 +388,24 @@ test('PROF10 pages: Jewelcrafting practised on the Professions page - its four c
   stubPages({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
   const page = pageOf(drawProfessionsPage);
   try {
-    // Jewelcrafting is practised on the Smithing track - the six crafts listed, no Jewelcrafting row
+    // Jewelcrafting is a craft of its own - the seven crafts listed, its row under Smithing's
     const rows = page.buttons().filter((b) => b.className.includes('prof-row')).map((b) => b.querySelector('.prof-name').textContent);
-    assert.deepEqual(rows, ['Mining', 'Logging', 'Herbalism', 'Hunting', 'Fishing', 'Smithing', 'Building', 'Outfitting', 'Provisioning', 'Alchemy', 'Enchanting']);
-    page.buttons().find((b) => b.textContent.startsWith('Smithing')).onclick();
+    assert.deepEqual(rows, ['Mining', 'Logging', 'Herbalism', 'Hunting', 'Fishing', 'Smithing', 'Jewelcrafting', 'Building', 'Outfitting', 'Provisioning', 'Alchemy', 'Enchanting']);
+    page.buttons().find((b) => b.textContent.startsWith('Jewelcrafting')).onclick();
     page.draw();
     assert.doesNotMatch(page.text(), /not practiced yet/);   // PIN MOVED (AUDIT TAMRIEL-WIDE D6): the line names no place
     const cards = page.buttons().filter((b) => b.className.includes('prof-spec'));
-    // PIN MOVED (CRAFT3): the track's four a rank, each named its discipline's - Jewelcrafting's four among the smith's
-    assert.deepEqual(cards.map((c) => [c.querySelector('b').textContent, c.querySelector('.prof-of')?.textContent, c.disabled]),
-      [['Weaponsmith', 'Smithing', false], ['Armoursmith', 'Smithing', false], ['Gemcutter', 'Jewelcrafting', false], ['Goldsmith', 'Jewelcrafting', true],
-        ['Masterwright', 'Smithing', true], ['Quartermaster', 'Smithing', true], ['Master Jeweler', 'Jewelcrafting', true], ['Lapidary', 'Jewelcrafting', true]],
-      'the Gemcutter offered (a change, as the smith\'s two), the Goldsmith chosen, the four at 100 shut below it');
-    // PIN MOVED (CRAFT3): the jeweller's ladder among the smith's, each line its discipline's, by the rank it opens at
+    // a craft of one discipline: its own two a rank, none named for a discipline
+    assert.deepEqual(cards.map((c) => [c.querySelector('b').textContent, c.querySelector('.prof-of')?.textContent ?? null, c.disabled]),
+      [['Gemcutter', null, false], ['Goldsmith', null, true], ['Master Jeweler', null, true], ['Lapidary', null, true]],
+      'the Gemcutter offered (a change), the Goldsmith chosen, the two at 100 shut below it');
+    // the jeweler's own ladder, by the rank each line opens at
     // PIN MOVED (CRAFT-HALL): the unlocks' rows, not the What raises rows beside them (prof-raise)
     const unlocks = [...page.root().querySelectorAll('.px-stat')].filter((r) => !r.className.includes('prof-raise')).map((r) => [r.querySelector('.k').textContent, r.querySelector('.v').textContent, r.className.includes('prof-locked')]);
-    assert.deepEqual(unlocks.filter(([k]) => k.startsWith('Jewelcrafting: ')), [
-      ['Jewelcrafting: Silver pieces; the Cloth Amulet', 'rank 0', false], ['Jewelcrafting: Gold pieces', 'rank 25', false],
-      ['Jewelcrafting: Platinum pieces', 'rank 55', false], ['Jewelcrafting: The Wand, in Ironwood or Ghostwood', 'rank 70', true],
+    assert.deepEqual(unlocks, [
+      ['Silver pieces; the Cloth Amulet', 'rank 0', false], ['Gold pieces', 'rank 25', false],
+      ['Platinum pieces', 'rank 55', false], ['The Wand, in Ironwood or Ghostwood', 'rank 70', true],
     ]);
-    assert.deepEqual(unlocks.map(([k, v]) => `${k.split(':')[0]} ${v}`), ['Smithing rank 0', 'Jewelcrafting rank 0', 'Smithing rank 10', 'Smithing rank 25', 'Jewelcrafting rank 25', 'Smithing rank 40',
-      'Smithing rank 55', 'Jewelcrafting rank 55', 'Smithing rank 70', 'Jewelcrafting rank 70', 'Smithing rank 90'], 'the two ladders in one, by tier, the smith\'s first where they share one');
   } finally { page.done(); setProfessionsPages(null); }
 });
 

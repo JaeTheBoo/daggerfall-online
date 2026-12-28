@@ -1,7 +1,7 @@
 # Memory Icons - the ring
 
-`ring.svg` is the **ring** of **Memory Icons** by the **Pictogrammers** (github.com/Pictogrammers/Memory, drawn by Austin
-Andrews), copied unchanged from `src/svg/ring.svg`.
+`ring.svg` is the **ring** of **Memory Icons** by the **Pictogrammers** (github.com/Pictogrammers/Memory), drawn by
+Austin Andrews, copied unchanged from `src/svg/ring.svg`.
 
 The set's own words are in `LICENSE`: its icons are free under the **Apache License 2.0**, whose text is
 `APACHE-2.0.txt`.

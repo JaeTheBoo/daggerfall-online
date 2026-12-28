@@ -743,8 +743,8 @@
   {
     "name": "BOARD-SIFT-market-the-page-kept-through-the-family",
     "file": "src/ui/marketTab.js",
-    "old": "          st.family = v || null;\n          refilter();",
-    "new": "          st.family = v || null;\n          load(false);",
+    "old": "          Object.assign(st, NO_JEWEL_PICKS);\n          refilter();",
+    "new": "          Object.assign(st, NO_JEWEL_PICKS);\n          load(false);",
     "tests": [
       "test/ui/boardsift.test.js"
     ]

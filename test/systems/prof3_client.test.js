@@ -57,7 +57,7 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.equal(readProductRecord(r.data.pieces[0].record).q, sword.quality);
   assert.equal(itemLongName(sword), sword.quality === 4 ? 'Silverthorn\'s Mithril Longsword' : sword.quality === 3 ? itemLongName(sword) : 'Mithril Longsword');
   assert.equal(book.held('ingot:mithril') + book.held('metal:copper') + book.held('leather:cured'), 0, 'the Stores spent, as the answer said');
-  assert.equal(book.track('smithing').xp, xpForRank(55) + 600);
+  assert.equal(book.track('smithing').xp, xpForRank(55) + 603);
   assert.equal(book.pendingCrafts, 0);
 });
 

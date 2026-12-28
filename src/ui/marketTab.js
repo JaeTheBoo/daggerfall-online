@@ -890,7 +890,13 @@ export function createMarketTab(m, ui) {
       return [gems(stored.map((material) => [material.key, m.name(material.key)]))];
     }
     if (st.family !== JEWELLERY_FAMILY) return [];
-    if (st.view === 'goods') return [gems(GEM_IDS.map((kind) => [kind, GEM_KIND_NAMES[kind]]), GEM_GRADE_CHOICES)];
+    if (st.view === 'goods')
+      return [
+        gems(
+          GEM_IDS.map((kind) => [kind, GEM_KIND_NAMES[kind]]),
+          GEM_GRADE_CHOICES,
+        ),
+      ];
     return [
       jewelFilter(
         'jewelPiece',

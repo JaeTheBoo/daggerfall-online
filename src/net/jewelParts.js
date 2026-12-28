@@ -5,7 +5,7 @@
 // characters once. Pure: every server and the game read it.
 
 /** What a switch may say: the part is everyone's, only developers' and Admins', or nobody's. */
-export const JEWEL_PART_STATES = Object.freeze(['on', 'dev', 'off']);
+const JEWEL_PART_STATES = Object.freeze(['on', 'dev', 'off']);
 
 /** Gems from enemies: a share of the old odds, a whole number from 0 (none) to {@link ENEMY_GEM_SHARE_MAX}. */
 export const ENEMY_GEM_SHARE_PART = 'enemyGems';

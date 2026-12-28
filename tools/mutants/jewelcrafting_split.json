@@ -1,0 +1,193 @@
+[
+  {
+    "name": "JEWELCRAFTING-raises-smithing",
+    "file": "src/net/professionLaw.js",
+    "old": "id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'jewelcrafting' }",
+    "new": "id: 'jewelcrafting', name: 'Jewelcrafting', craft: 'smithing' }",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "an accessory raises Smithing again"
+  },
+  {
+    "name": "JEWELCRAFTING-old-crafts-count-as-made",
+    "file": "server-account/src/professions.js",
+    "old": "${binds.length + 1})) AND ${ON_TRACK_SQL}`;",
+    "new": "${binds.length + 1}))`;",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "an accessory made before the split takes its first craft's bonus away"
+  },
+  {
+    "name": "JEWELCRAFTING-every-craft-off-track",
+    "file": "server-account/src/professions.js",
+    "old": "const ON_TRACK_SQL = 'old_track = 0';",
+    "new": "const ON_TRACK_SQL = 'old_track = 1';",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "the first craft's bonus pays every time"
+  },
+  {
+    "name": "JEWELCRAFTING-state-says-old-crafts-made",
+    "file": "server-account/src/professions.js",
+    "old": "    AND ${ON_TRACK_SQL} AND (recipe NOT IN",
+    "new": "    AND (recipe NOT IN",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "the bench says a bonus still to come was already earned"
+  },
+  {
+    "name": "JEWELCRAFTING-first-share-smithings",
+    "file": "src/net/recipeLaw.js",
+    "old": "  jewelcrafting: 2000,",
+    "new": "  jewelcrafting: 503,",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js",
+      "test/net/firstbudget_law.test.js"
+    ],
+    "why": "the few accessories pay a smith's small share"
+  },
+  {
+    "name": "JEWELCRAFTING-stray-track-kept",
+    "file": "server-account/migrations/0252_jewelcrafting_track.sql",
+    "old": "DELETE FROM prof_tracks WHERE profession = 'jewelcrafting';",
+    "new": "SELECT 1;",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "a stray row brings old experience into the new craft"
+  },
+  {
+    "name": "JEWELCRAFTING-gem-choice-left-on-smithing",
+    "file": "server-account/migrations/0252_jewelcrafting_track.sql",
+    "old": "spec50 IN ('gemcutter', 'goldsmith');",
+    "new": "spec50 IN ('goldsmith');",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "a smith keeps the Gemcutter's choice"
+  },
+  {
+    "name": "JEWELCRAFTING-free-change-unmarked",
+    "file": "server-account/migrations/0252_jewelcrafting_track.sql",
+    "old": "CASE respec_rank WHEN 50 THEN 1 WHEN 100 THEN 2 ELSE 0 END",
+    "new": "CASE respec_rank WHEN 50 THEN 0 WHEN 100 THEN 0 ELSE 0 END",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "a smith whose change was dropped pays for another"
+  },
+  {
+    "name": "JEWELCRAFTING-one-accessory-unmarked",
+    "file": "server-account/migrations/0252_jewelcrafting_track.sql",
+    "old": "'torc', 'clothamulet', 'wand'",
+    "new": "'torc', 'wand'",
+    "tests": [
+      "test/net/jewelcrafting_split.test.js"
+    ],
+    "why": "the amulets of cloth made before the split still count as made"
+  },
+  {
+    "name": "JEWELCRAFTING-market-piece-ignored",
+    "file": "src/net/marketJewelLaw.js",
+    "old": "(!piece || recipe.product === piece) && ",
+    "new": "",
+    "tests": [
+      "test/net/market_jewel.test.js"
+    ],
+    "why": "the accessory list changes nothing"
+  },
+  {
+    "name": "JEWELCRAFTING-market-metal-ignored",
+    "file": "src/net/marketJewelLaw.js",
+    "old": " && (!metalKey || recipe.metal === metalKey)",
+    "new": "",
+    "tests": [
+      "test/net/market_jewel.test.js"
+    ],
+    "why": "the metal list changes nothing"
+  },
+  {
+    "name": "JEWELCRAFTING-market-unknown-piece-taken",
+    "file": "src/net/marketJewelLaw.js",
+    "old": "typeof id === 'string' && ids.includes(id) ? id : null;",
+    "new": "typeof id === 'string' ? id : null;",
+    "tests": [
+      "test/net/market_jewel.test.js"
+    ],
+    "why": "a piece no list offers empties the page"
+  },
+  {
+    "name": "JEWELCRAFTING-market-search-beats-filter",
+    "file": "server-account/src/market.js",
+    "old": "  return recipes ? recipes.filter((id) => jewels.includes(id)) : jewels;",
+    "new": "  return recipes ?? jewels;",
+    "tests": [
+      "test/net/market_jewel.test.js"
+    ],
+    "why": "a search drops the accessory filter"
+  },
+  {
+    "name": "JEWELCRAFTING-market-gem-by-number-alone",
+    "file": "server-account/src/market.js",
+    "old": "json_extract(item, '$.group') = 'Gems' AND json_extract(item, '$.templateIndex') IN",
+    "new": "json_extract(item, '$.templateIndex') IN",
+    "tests": [
+      "test/net/market_jewel.test.js"
+    ],
+    "why": "a sword with a gem's number shows among the gems"
+  },
+  {
+    "name": "JEWELCRAFTING-market-answers-shared",
+    "file": "src/net/marketBook.js",
+    "old": "      q.jewel ? `j:${JSON.stringify(q.jewel)}` : '',\n",
+    "new": "",
+    "tests": [
+      "test/ui/market_jewel_filters.test.js"
+    ],
+    "why": "one filter's page is shown for another"
+  },
+  {
+    "name": "JEWELCRAFTING-market-picks-kept",
+    "file": "src/ui/marketTab.js",
+    "old": "          Object.assign(st, NO_JEWEL_PICKS);\n",
+    "new": "",
+    "tests": [
+      "test/ui/market_jewel_filters.test.js"
+    ],
+    "why": "a pick hidden with its family still narrows the page"
+  },
+  {
+    "name": "JEWELCRAFTING-switch-takes-any-word",
+    "file": "src/net/jewelParts.js",
+    "old": "typeof value === 'string' && JEWEL_PART_STATES.includes(value) ? value : null;",
+    "new": "typeof value === 'string' ? value : null;",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ],
+    "why": "a switch saves a word no part reads"
+  },
+  {
+    "name": "JEWELCRAFTING-share-past-the-whole",
+    "file": "src/net/jewelParts.js",
+    "old": "share >= 0 && share <= ENEMY_GEM_SHARE_MAX",
+    "new": "share >= 0",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ],
+    "why": "enemies drop more gems than before the release"
+  },
+  {
+    "name": "JEWELCRAFTING-switch-never-read",
+    "file": "server-account/src/jewelParts.js",
+    "old": "      if (saved === null) return",
+    "new": "      if (saved !== null || row === undefined) return",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ],
+    "why": "a saved switch reads as its first setting"
+  }
+]

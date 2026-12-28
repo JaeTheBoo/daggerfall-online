@@ -2,8 +2,8 @@
   {
     "name": "MENUORDER-glyph-pixel-dropped",
     "file": "src/ui/menu/menuGlyphs.js",
-    "old": "    for (let x = 0; x < 12; x++) if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
-    "new": "    for (let x = 0; x < 12; x++)\n      if (row[x] === '#' && x > 0) rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
+    "old": "    for (let x = 0; x < row.length; x++)\n      if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
+    "new": "    for (let x = 0; x < row.length; x++)\n      if (row[x] === '#' && x > 0) rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
     "tests": [
       "test/ui/menuorder.test.js"
     ]

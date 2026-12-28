@@ -47,10 +47,10 @@ test('HOURS-FIRST the vocabulary: the title and the aura join the closed lists l
   assert.notDeepEqual(HOUR_DAWN, HOUR_GOLD);
   assert.equal(AURA_PAINT.firsthour, 'hoursfirst');
   assert.ok(badgeCss().includes(`.card button.acttitle.actaura.aura-firsthour { color: ${cssRgba(TITLE_RGBA.hoursfirst)}; }`), 'its button in Hour\'s First\'s rose gold');
-  // CSS-safe ids, each no longer than the longest of its list the token was sized for (test/systems/legacy/auditlegacy3.test.js)
+  // CSS-safe ids, each short enough that a seat's title with its term stays the widest a token signs (test/systems/legacy/auditlegacy3.test.js)
   assert.match(TITLES.at(-1), /^[a-z]+$/);
   assert.match(AURAS.at(-1), /^[a-z]+$/);
-  assert.ok(TITLES.at(-1).length <= Math.max(...TITLES.slice(0, -1).map((t) => t.length)) && AURAS.at(-1).length <= Math.max(...AURAS.slice(0, -1).map((a) => a.length)));
+  assert.ok(TITLES.every((title) => title.length <= 20) && AURAS.at(-1).length <= Math.max(...AURAS.slice(0, -1).map((a) => a.length)));
 });
 
 test('HOURS-FIRST held by name: a handle in HOURS_FIRST_HANDLES holds the title and the aura, in any case; a guest - no handle - never; off the list, neither, on the next read; worn only while held; signed into the token and kept by the wire (mutants: the list not case-folded; a guest by its generated name; the aura without the title\'s list)', async () => {
