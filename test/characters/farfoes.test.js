@@ -12,9 +12,9 @@ import {
   farShareAt,
   farTermsOf,
   farWavePickers,
-  foeRankOf,
   standFarFoes,
 } from '../../src/characters/farFoes.js';
+import { foeRankOf } from '../../src/characters/foeRank.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { ENEMY_BASICS, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { expandEliteEnemies, WATER_SPECIES } from '../../src/characters/dungeonEnemies.js';

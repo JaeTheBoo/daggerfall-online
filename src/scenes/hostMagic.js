@@ -906,7 +906,7 @@ export function createPlayerMagic({
     if (caster?.entity === playerEntity && foe?.entity && r) {
       tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf({ damage: (r.damage ?? 0) - shruggedOff }, healthBefore), cast: caster.cast ?? null });
     }
-    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death.'));
+    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death. So are strong enemies in Cyrodiil and in dungeons with skulls.'));
     // SPELL-NUMBERS (2026-10-28, a player: "they only show on the boss"): MY spell's landing on any foe pops its number
     // as a blow's does (ui/hitNumbers.js, the enhanced HUD's) - only the court's boss and the relay's stand-ins said one
     if (dealt > 0) reportPlayerAttack({ hit: true, damage: Math.round(dealt), target: foe.entity });

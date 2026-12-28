@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FAR_HEALTH, FAR_STATS, farStatsOf, wearFarStats } from '../../src/characters/farFoeStats.js';
-import { EXPANSION_FOES, FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
+import { EXPANSION_FOES, FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL } from '../../src/characters/farFoes.js';
 import { rollableFoes } from '../../src/characters/foeKin.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
@@ -12,6 +12,7 @@ import { casterDamageScaled } from '../../src/systems/effects.js';
 import { foeMarkStrength } from '../../src/systems/foeStrength.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { raisesFoesAt, standInDungeon } from '../../src/systems/dungeon/dungeonFoeStand.js';
+import { foeRankOf } from '../../src/characters/foeRank.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
 import { DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { ARENA_FLOOR_LOCATION_ID } from '../../src/world/arena/arenaFloor.js';

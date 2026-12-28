@@ -20,6 +20,8 @@ import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildHallPicks, wildHallRingAt, wildHallKeeps, wildHallFoes } from '../../src/systems/wild/wildDungeons.js';
 import { createZoneHalls } from '../../src/scenes/zoneHallsHost.js';
 import { searchLockValue, searchableKind } from '../../src/systems/searchables.js';
+import { refusesInstantDeath } from '../../src/systems/eliteFoes.js';
+import { foeRankOf } from '../../src/characters/foeRank.js';
 import { loadGameFiles, createLevelSource, boxLockOf } from '../../game-server/src/levels.js';
 import { madeDungeonOf, pastTheBayRoom, spawnIndexOf, zoneHallAt } from '../../game-server/src/madeDungeons.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
@@ -153,6 +155,7 @@ test('a hall\'s room on the server stands its tier\'s high foes, each wearing it
     for (const foe of foes.foes) {
       assert.equal(wildHallKeeps(foe.t), true, `${hall.key}: species ${foe.t} is a high tier`);
       assert.deepEqual([foe.entity.wildFoe, foe.entity.wildRing], [true, ring], `${hall.key}: foe ${foe.i} wears its tier`);
+      if (foeRankOf(foe.t) > 0) assert.equal(refusesInstantDeath(foe.entity, { kind: 'spell', whole: true }), true, `${hall.key}: a strong ${foe.t} takes no instant death`);
     }
     assert.equal(foes.respawnMs, dungeonRespawnMsAt(level.location, { wild: true }), 'an elite hall\'s respawn');
     assert.notEqual(foes.respawnMs, dungeonRespawnMsAt(level.location), 'never a plain dungeon\'s');

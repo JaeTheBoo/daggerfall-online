@@ -111,7 +111,9 @@ dungeon far from a city holds one or two more (`03-World/Far-Dungeons.md`).
 
 **No instant death for hard foes** (`refusesInstantDeath`, `eliteFoes.js`). An instant-death spell (a Disintegrate,
 a stat drained to zero) does nothing to an elite, a champion, a foe with a boss's traits (`05-Combat/Boss-Traits.md`)
-or a Greater Giant. The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
+or a Greater Giant. Nor does it to a strong foe of Cyrodiil's tiers (`03-World/Cyrodiil-Tiers.md`) or of a dungeon
+with skulls (`03-World/Far-Dungeons.md`): a class foe, or a creature of level 13 or more (`src/characters/foeRank.js`).
+The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
 strike is no spell and still lands. Every page's damage door and the game server refuse it. A departure from DFU's
 `Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe: its foes never had the
 health this game's hard foes have. A relay boss never took one: its referee caps every blow.
@@ -139,8 +141,8 @@ Reach, the Ashlands).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
 - Unquiet foes and champions are named by kind and place, lore-accurate; only Unquiet foes glow yellow, champions
   blue (the owner).
-- Elites, champions, foes with a boss's traits and Greater Giants take no instant death; an ordinary foe still does
-  (the owner).
+- Elites, champions, foes with a boss's traits and Greater Giants take no instant death. Nor do strong foes in Cyrodiil
+  and in dungeons with skulls. An ordinary foe still does (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.
 
 ## Daggerfall Unity

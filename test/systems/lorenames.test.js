@@ -264,7 +264,7 @@ test('an instant death does nothing to a hard foe: a spell\'s, never a weapon\'s
   }
   const ordinaryFoes = {
     'a plain foe': {},
-    'a Cyrodiil tier foe': { wildFoe: true, wildRing: 4 },
+    'a common creature of Cyrodiil\'s tiers': { mobileType: MOBILE_TYPES.Rat, wildFoe: true, wildRing: 4, wildGround: 'cyrodiil' },
     'a foe whose trait list is empty': { bossTraits: [] },
     'a foe with no champion trait': { champion: '' },
   };
@@ -305,7 +305,7 @@ test('every page\'s damage door refuses it, the player hears why once, and the e
   }
   const magic = read('src/scenes/hostMagic.js');
   assert.match(magic, /if \(refusesInstantDeath\(foe\.entity, \{ kind: 'spell', whole: o\?\.whole \}\)\) \{ shruggedOff \+= n; return; \}/);
-  assert.match(magic, /say\(t\('eliteFoes\.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death\.'\)\)/);
+  assert.match(magic, /say\(t\('eliteFoes\.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death\. So are strong enemies in Cyrodiil and in dungeons with skulls\.'\)\)/);
   const rim = read('src/systems/hitFlash.js').match(/const vec3 ELITE_RIM = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/);
   assert.ok(rim, 'the elite rim');
   const [red, , blue] = rim.slice(1).map(Number);
