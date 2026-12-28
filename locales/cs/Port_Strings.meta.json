@@ -49459,6 +49459,11 @@
   "tr": "ca0058a12f29",
   "by": "claude-in-session"
  },
+ "trade.counter.all": {
+  "en": "6b42874e3cd2",
+  "tr": "f11e16a8f2dd",
+  "by": "claude-in-session"
+ },
  "trade.counter.cost.get": {
   "en": "53eb1352da0f",
   "tr": "e9083e2e8baf",
@@ -49472,6 +49477,11 @@
  "trade.counter.gold": {
   "en": "742a25a4f468",
   "tr": "95e06a50e97d",
+  "by": "claude-in-session"
+ },
+ "trade.counter.identifyAll": {
+  "en": "43d9703d6645",
+  "tr": "64da4d2c81fd",
   "by": "claude-in-session"
  },
  "trade.counter.ownHead": {

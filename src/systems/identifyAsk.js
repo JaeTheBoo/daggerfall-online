@@ -13,10 +13,12 @@ import { hudText } from './notify.js';
 
 const UID_RE = /^[0-9a-f]{16}$/;
 
-/** Whether a pass over `staged` now is the server's: its cast went to a game server, the home lays what it rolls, and
- *  the deed can name every piece. @param {any[]} staged */
+/** Whether an Identify cast's pass now is the server's: its cast went to a game server and the home lays what it rolls. */
+export const identifyPassServed = () => homeLaysServed() && deedServed() && !!servedCasts();
+
+/** Whether a pass over `staged` now is the server's: such a pass, whose deed can name every piece. @param {any[]} staged */
 export const identifyServed = (staged) =>
-  homeLaysServed() && deedServed() && !!servedCasts() && staged.length >= 1 && staged.length <= DEED_IDENTIFY_MOST
+  identifyPassServed() && staged.length >= 1 && staged.length <= DEED_IDENTIFY_MOST
   && staged.every((it) => typeof it?.uid === 'string' && UID_RE.test(it.uid));
 
 /**

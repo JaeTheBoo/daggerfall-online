@@ -29,6 +29,13 @@ click gives). **List / Pictures** lays both lists as tiles. The player's column 
 figures each stand under a name (`TRADE_COST_WORD`), Steal is set apart in the warn role, and a magic-only counter is
 titled "Sell magic items" (`TRADE_TITLE`).
 
+**Identify all** (`src/ui/identifyAll.js` `identifyAllLot`). In Identify mode one press puts every unidentified piece of
+the pack on the counter and asks the counter's own price and Yes or No. The enhanced footer's button counts the pieces;
+the classic panel has an ALL button over IDENTIFY, and its key is A. Both hide with nothing to identify. Worn, summoned
+and quest pieces stay, and so does a piece the realm has no id for yet, as one has the whole lot refused. The Identify
+spell's window has the press too: it casts at once, one pass over the lot. DFU stages one piece a click
+(`DaggerfallTradeWindow`), so this is a departure.
+
 **Stations** (`src/ui/professions/profPages.js`). The Stores and Crafting pages show a row of station tiles
 (`STATION_TILES`): glyph, short name, and Here or Away. A station worked here is drawn below and its tile scrolls to it.
 The Alchemy tile says Here wherever the pack holds a Mortar and Pestle, which mixes away from a station
@@ -74,7 +81,7 @@ its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 - A price stands on its own row or tile and equals what a click quotes.
 - What is not here waits one press away (an away station, the bar's keys, a phone's filters); nothing is dropped.
 - The classic windows (DFU's trade window, potion maker and item maker) keep DFU's own layout; no pictures are added
-  there.
+  there. The trade window's ALL button stands on stone its Identify panel leaves bare.
 
 ## Code and tests
 
@@ -82,11 +89,13 @@ its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 - `src/ui/menu/menuPicture.js` - item and material pictures
 - `src/ui/decorPanel.js`, `src/scenes/decor/decorTool.js` - the decorator and model pictures
 - `src/ui/enhanced/enhancedTrade.js` - the counter
+- `src/ui/identifyAll.js` - which pieces Identify all takes, for both skins' counters
 - `src/ui/professions/profPages.js` - station tiles
 - `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place, and the card's box
 - `src/ui/imprintTip.js` - what a held imprint does, in a hover card
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits
 - `test/ui/menuorder.test.js` - glyphs, tiles, prices, stations, refused presses, portraits
+- `test/ui/identifyall.test.js` - Identify all on both skins, and the realm's limits on its lot
 - `test/ui/brokerpanes.test.js` - a press leaves the view where it was, and the box beside the Reforge
 - `test/ui/imprinttip.test.js` - a held imprint's hover card
 - `tools/noticeBoardProbe.mjs` - the board's tabs in Chromium at desktop and phone sizes
