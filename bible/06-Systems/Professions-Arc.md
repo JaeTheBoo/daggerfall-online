@@ -84,6 +84,9 @@ half again. A bare first draw draws again among what is in season, but a Seasona
 over its rarity's weight: 1, 2, 5, 13 or 40. Daggerfall's plants keep their group's key (`p1:19`), a new herb has its
 own (`herb:745`), Resin is the woods' (`wood:resin`), and a food is the Stores' food (`food:apple`).
 
+**A herb's rank.** Herbalism opens the rarities at ranks 0, 10, 25, 40 and 55, Common to Fabled (`TIER_RANKS`). The
+Professions page's Unlocks lists all five (`profPages.js` `unlocksOf`).
+
 **A herb node.** A node has one harvest, its herbs. Every herb needs a Basket in the pack, and an Uncommon or rarer one
 a Sickle too (`src/scenes/herbHost.js` `patchPlan`). The act wears the Basket, and the Sickle where it cut. Foraging's
 four foods grow at nodes of their own, Common and all year: the Apple, the Mushroom and the Egg on their climates
