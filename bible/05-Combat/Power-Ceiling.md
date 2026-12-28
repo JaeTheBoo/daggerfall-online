@@ -72,7 +72,7 @@ wearing.
   lands. No line's points, band or rung moves. The loot's top on a blow stays +240%, so a kit whose doubled slayer line
   would pass it is cut there.
 - The Hourlock's third shot doubles the whole hit, its critical strike and backstab with it, in place of its share of the
-  loot's part of the blow (the owner approved it). No line, band or rung moves.
+  loot's part of the blow (wholeBlow 100, a new role; the owner approved it). No line, band or rung moves.
 
 ## Code and tests
 
