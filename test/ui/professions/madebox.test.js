@@ -428,15 +428,24 @@ test('a Master\'s work is shown too, with no button to make another: it is one a
 });
 
 test('a craft whose answer comes after the player left the page shows no window: the piece is in the pack', async (t) => {
-  const stand = await standStations(t, { held: goodsFor('dagger:iron', 1) });
-  try {
-    await stand.press('The Anvil', 'Dagger');
-    stand.button('The Anvil', 'Quick craft').onclick();
-    stand.leave();
-    assert.equal((await stand.answered()).ok, true, 'the piece was made');
-    assert.equal(stand.shown.length, 0);
-  } finally {
-    stand.done();
+  const ways = {
+    'another tab': (stand) => stand.leave(),
+    'the menu closed and opened again': (stand) => {
+      stand.leave();
+      resetProfPages();
+    },
+  };
+  for (const [name, leave] of Object.entries(ways)) {
+    const stand = await standStations(t, { held: goodsFor('dagger:iron', 1) });
+    try {
+      await stand.press('The Anvil', 'Dagger');
+      stand.button('The Anvil', 'Quick craft').onclick();
+      leave(stand);
+      assert.equal((await stand.answered()).ok, true, 'the piece was made');
+      assert.equal(stand.shown.length, 0, name);
+    } finally {
+      stand.done();
+    }
   }
 });
 

@@ -1148,7 +1148,7 @@ let _stationsPage = /** @type {HTMLElement|null} */ (null);
  * @param {number} [asked] how many crafts the press asked for
  */
 function showMade(state, answers, asked = 1) {
-  if (_stationsPage?.isConnected === false) return;
+  if (!_stationsPage || _stationsPage.isConnected === false) return;
   _provider?.showMade?.({ answers, asked, word: state.word, again: pressAgain(state), page: _stationsPage });
 }
 /** Every station, tiled (MENU-ORDER). One list for both the Stores page and the Crafting page (CRAFT-HALL). */
