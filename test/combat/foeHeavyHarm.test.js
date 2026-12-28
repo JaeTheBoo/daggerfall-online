@@ -1,6 +1,6 @@
 // How a foe's scale weighs its heavy harm at a player (src/combat/foeHeavyHarm.js): the part of a blow's roll past the
 // first 30 points, and a spell. Both take four tenths of the scale and never less than their own roll, by either
-// damage core, on the page's roll and on the game server's.
+// damage core, on the page's roll and on the game server's. In the overhaul's core a critical strike is in the roll.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,6 +72,30 @@ test('heavy harm: the overhaul’s core cuts the same roll, ahead of its armour'
   const cut = heavy.notes.steps.find(([name]) => name === 'heavyRoll');
   assert.equal(cut[1], -Math.round((heavy.notes.rolled - 30) * 0.6));
   assert.ok(!rolled(foeOf(100)).notes.steps?.some(([name]) => name === 'heavyRoll'), 'and none without a scale');
+});
+
+test('heavy harm: a critical strike counts in the heavy part, so it never doubles what the cut left', () => {
+  const switches = { Enabled: true, armorHitFormulaRedone: true, criticalStrikesIncreaseDamage: true };
+  const modules = pcaaoModules((name) => switches[name], () => undefined);
+  const undodging = { ...player(), skills: new Array(35).fill(0) };
+  /** One critical blow that lands, by the overhaul's core: what it did, and its steps by name. */
+  const criticalOf = (foe) => {
+    const notes = {};
+    const damage = pcaaoAttackDamage(foe, undodging, { rolls: () => 0.01, dfRand: () => 0, modules, notes });
+    assert.ok(notes.critical && notes.hit, 'the dice strike a critical that lands');
+    return { damage, rolled: notes.rolled, steps: Object.fromEntries(notes.steps ?? []), order: (notes.steps ?? []).map(([name]) => name) };
+  };
+  const heavy = criticalOf(foeOf(40, 10));
+  const whole = heavy.rolled + heavy.steps.critical;
+  assert.ok(whole > 80, 'the critical more than doubles the roll of 40');
+  assert.equal(heavy.damage, 30 + Math.round((whole - 30) * 0.4), 'the cut weighs the whole hit');
+  assert.ok(heavy.order.indexOf('critical') < heavy.order.indexOf('heavyRoll'), 'and the log names the critical first');
+  const passed = criticalOf(foeOf(20, 10));
+  assert.ok(passed.rolled <= 30 && passed.damage < passed.rolled + passed.steps.critical, 'a roll under 30 whose critical passes it is cut too');
+  const light = criticalOf(foeOf(8, 10));
+  assert.equal(light.damage, light.rolled + light.steps.critical, 'an ordinary critical under 30 is untouched');
+  const plain = criticalOf(foeOf(40));
+  assert.equal(plain.damage, plain.rolled + plain.steps.critical, 'and so is a foe with no scale');
 });
 
 test('heavy harm: the game server’s roll holds the scale out and still cuts by it, so the struck page lands the same blow', () => {

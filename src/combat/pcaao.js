@@ -1855,12 +1855,14 @@ export function pcaaoAttackDamage(
   damage = Math.max(0, damage);
   // what the blow rolled before any step below; each step is noted for the report's listeners, never read back
   if (notes) notes.rolled = damage;
-  damage = heavyRollNoted(attacker, target, damage, notes);
   // the backstab joins the roll as a step of its own, so the critical strike below multiplies it with the rest
   damage = backstabDamage(damage, strikerBackstabSkill, say, notes);
   const beforeCritical = damage;
   if (critSuccess) damage = unityRound(F(damage * critDamMulti));
   noteBlowStep(notes, 'critical', beforeCritical, damage);
+  // The heavy cut weighs the whole hit, its critical with it: laid on the roll alone, it would leave the critical's
+  // points the foe's whole scale. Only this core's critical adds damage, so the stock core cuts the roll.
+  damage = heavyRollNoted(attacker, target, damage, notes);
   const preMatReq = F(damage);
   damage = unityRound(F(damage * matReqDamMulti));
   const postMatReq = F(damage);

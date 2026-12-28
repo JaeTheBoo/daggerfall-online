@@ -21,7 +21,7 @@ it changed: below 0 a cut, above 0 a raise. What landed is what reached the targ
 notes its own steps as it rolls (`noteBlowStep`, `src/combat/formulas.js` and `src/combat/pcaao.js`), and hands them
 to its listeners with the blow (`registerAttackResolutionListener`). The game server notes the steps it takes after.
 
-**The steps.** In the roll: `heavyRoll` (the part of a foe's blow past 30 points, `Balance-Arc.md`),
+**The steps.** In the roll: `heavyRoll` (the part of a foe's blow past 30 points, its critical in it, `Balance-Arc.md`),
 `backstab` (a player's blow at a foe's back), `critical`, `material` (a weapon under the foe's metal), `condition` (a worn weapon),
 `armour` (armour, a shield's block and the body's own resistance together), `armourPoints` (an affix's or a set's
 armour points), `offHand`, `scale`, `mentor`,

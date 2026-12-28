@@ -45,6 +45,15 @@
     ]
   },
   {
+    "name": "HEAVY-the-critical-past-the-cut",
+    "file": "src/combat/pcaao.js",
+    "old": "  damage = heavyRollNoted(attacker, target, damage, notes);\n",
+    "new": "  if (beforeCritical > 0) damage = Math.round((heavyRollNoted(attacker, target, beforeCritical, notes) * damage) / beforeCritical);\n",
+    "tests": [
+      "test/combat/foeHeavyHarm.test.js"
+    ]
+  },
+  {
     "name": "HEAVY-the-server-roll-blind-to-the-scale",
     "file": "game-server/src/seatRolls.js",
     "old": "  entity.damageScaleHeldOut = scale;\n",
