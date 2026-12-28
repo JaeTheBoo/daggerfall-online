@@ -1,0 +1,29 @@
+[
+  {
+    "name": "METAL-ORDER-the-own-row-alone",
+    "file": "src/combat/pcaao.js",
+    "old": "  for (let row = firstRow; row < ownRow; row++) kept = Math.min(kept, rowKept(rows[row], cond));\n",
+    "new": "",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ]
+  },
+  {
+    "name": "METAL-ORDER-mail-takes-the-leather-row",
+    "file": "src/combat/pcaao.js",
+    "old": "[MATERIAL_FAMILY.Chain]: 2",
+    "new": "[MATERIAL_FAMILY.Chain]: 1",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ]
+  },
+  {
+    "name": "METAL-ORDER-fur-takes-the-leather-row",
+    "file": "src/combat/pcaao.js",
+    "old": "  isPlate(nativeMaterial(armor)) ? (PLAIN_ROW",
+    "new": "  true ? (PLAIN_ROW",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ]
+  }
+]
