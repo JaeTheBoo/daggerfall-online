@@ -1,0 +1,86 @@
+[
+  {
+    "name": "CANVAS-SIZE-never-kept",
+    "file": "src/render/canvasSize.js",
+    "old": "if (size === undefined) keptSizes.set(name, (size = readNow()));",
+    "new": "size = readNow();",
+    "tests": ["test/render/canvassize.test.js"]
+  },
+  {
+    "name": "CANVAS-SIZE-resize-unheard",
+    "file": "src/render/canvasSize.js",
+    "old": "  view.addEventListener('resize', forgetSizes, { capture: true }); // before any listener that reads the size\n",
+    "new": "",
+    "tests": ["test/render/canvassize.test.js"]
+  },
+  {
+    "name": "CANVAS-SIZE-heard-last",
+    "file": "src/render/canvasSize.js",
+    "old": "forgetSizes, { capture: true });",
+    "new": "forgetSizes);",
+    "tests": ["test/render/canvassize.test.js"]
+  },
+  {
+    "name": "CANVAS-SIZE-unobserved",
+    "file": "src/render/canvasSize.js",
+    "old": "  new view.ResizeObserver(forgetSizes).observe(canvas);\n",
+    "new": "",
+    "tests": ["test/render/canvassize.test.js"]
+  },
+  {
+    "name": "CANVAS-SIZE-kept-for-good",
+    "file": "src/render/canvasSize.js",
+    "old": "typeof view?.ResizeObserver !== 'function' || ",
+    "new": "",
+    "tests": ["test/render/canvassize.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-left-running",
+    "file": "src/ui/glyphMotion.js",
+    "old": "      svg.pauseAnimations();\n",
+    "new": "",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-a-timer-each",
+    "file": "src/ui/glyphMotion.js",
+    "old": "timer ??= startTimer(",
+    "new": "timer = startTimer(",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-off-the-page",
+    "file": "src/ui/glyphMotion.js",
+    "old": "else if (svg.isConnected) svg.setCurrentTime(seconds);",
+    "new": "else svg.setCurrentTime(seconds);",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-never-stopped",
+    "file": "src/ui/glyphMotion.js",
+    "old": "if (glyphs.size === 0) {",
+    "new": "if (glyphs.size < 0) {",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-never-again",
+    "file": "src/ui/glyphMotion.js",
+    "old": "      stopTimer(timer);\n      timer = null;\n",
+    "new": "      stopTimer(timer);\n",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-large-stepped",
+    "file": "src/ui/playerBadge.js",
+    "old": "if (svg && !smooth && motionOfGlyph(g.key)) stepGlyph(svg);",
+    "new": "if (svg && motionOfGlyph(g.key)) stepGlyph(svg);",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  },
+  {
+    "name": "GLYPH-CLOCK-still-stepped",
+    "file": "src/ui/playerBadge.js",
+    "old": "if (svg && !smooth && motionOfGlyph(g.key)) stepGlyph(svg);",
+    "new": "if (svg && !smooth) stepGlyph(svg);",
+    "tests": ["test/ui/glyphmotion.test.js"]
+  }
+]
