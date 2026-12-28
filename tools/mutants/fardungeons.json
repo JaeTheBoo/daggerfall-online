@@ -175,7 +175,7 @@
   {
     "name": "FD-no-high-end",
     "file": "src/characters/farFoes.js",
-    "old": "chance < terms.high ? RANK.high : ",
+    "old": "chance < terms.high ? FOE_RANK.high : ",
     "new": "",
     "tests": [
       "test/characters/farfoes.test.js"
@@ -185,7 +185,7 @@
     "name": "FD-a-high-foe-made-weaker",
     "file": "src/characters/farFoes.js",
     "old": "rank > foeRankOf(type); rank--",
-    "new": "rank > RANK.common; rank--",
+    "new": "rank > FOE_RANK.common; rank--",
     "tests": [
       "test/characters/farfoes.test.js"
     ]

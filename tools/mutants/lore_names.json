@@ -169,5 +169,122 @@
     "tests": [
       "test/systems/lorenames.test.js"
     ]
+  },
+  {
+    "name": "DEATH-WARD-common-foes-warded",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  foeRankOf(entity.mobileType) > FOE_RANK.common;",
+    "new": "  foeRankOf(entity.mobileType) >= FOE_RANK.common;",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-the-sea-too",
+    "file": "src/systems/eliteFoes.js",
+    "old": "entity?.wildGround === TIER_GROUND.cyrodiil ||",
+    "new": "entity?.wildGround !== undefined ||",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-no-skulls",
+    "file": "src/systems/eliteFoes.js",
+    "old": " || entity?.farBlows !== undefined) &&",
+    "new": ") &&",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-every-ground",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  (entity?.wildGround === TIER_GROUND.cyrodiil || entity?.farBlows !== undefined) &&\n",
+    "new": "",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-ground-not-kept",
+    "file": "src/systems/wild/wildZone.js",
+    "old": "  entity.wildGround = ground;",
+    "new": "  void ground;",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-whole-chance",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": "SHARE = 0.25;",
+    "new": "SHARE = 1;",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-every-foe",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": " || !isStrongOnHardGround(entity)) return spell;",
+    "new": ") return spell;",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-past-100-counts",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": "Math.min(SURE_CHANCE, chanceValue(death, casterLevel))",
+    "new": "chanceValue(death, casterLevel)",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-grows-twice",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": ", chanceMod: 0 };",
+    "new": " };",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-first-not-best",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": "chanceOf(death) > chanceOf(kept) ? death : kept",
+    "new": "kept",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-every-one-rolls",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": "effect === best || !deaths.includes(effect)",
+    "new": "effect !== null",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-drain-kills",
+    "file": "src/systems/spell/instantDeath.js",
+    "old": "!isStrongOnHardGround(entity) && killIfAnyLiveStatZero",
+    "new": "killIfAnyLiveStatZero",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-SHARE-server-whole",
+    "file": "game-server/src/spells.js",
+    "old": "applySpell(spellOnFoe(spell, level, f.entity), level,",
+    "new": "applySpell(spell, level,",
+    "tests": [
+      "test/systems/deathward.test.js"
+    ]
   }
 ]

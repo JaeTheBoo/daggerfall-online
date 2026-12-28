@@ -15,7 +15,7 @@ import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TO
 import { allyCastable } from '../../src/systems/allyCast.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { runMagicRoundsFor, CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
-import { killIfAnyLiveStatZero } from '../../src/systems/statMods.js';
+import { killDrainedFoe, spellOnFoe } from '../../src/systems/spell/instantDeath.js';
 import { drainFoeFatigue, restoreFoeFatigue } from '../../src/characters/enemy/foeFatigue.js';
 import { blowTaken } from '../../src/systems/blowTaken.js';
 import { assignEnemySpells } from '../../src/systems/enemySpells.js';
@@ -576,7 +576,7 @@ export class RoomSpells {
       { seat, target: f, foe: null, spell, via },
       () =>
         asSeat(seat.sheet, () => {
-          const landed = applySpell(spell, level, f.entity, sinks, this.room.rolls, caster);
+          const landed = applySpell(spellOnFoe(spell, level, f.entity), level, f.entity, sinks, this.room.rolls, caster);
           if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
           return landed;
         }),
@@ -762,7 +762,7 @@ export class RoomSpells {
       if (!f.dead) {
         const sinks = this._sinks(f, null, null, null, { rounds: true });
         if (rounds) runMagicRoundsFor(f.entity, from, from + rounds, { sinks, rolls: this.room.rolls });
-        if (!f.dead) killIfAnyLiveStatZero(f.entity, sinks, dt);
+        if (!f.dead) killDrainedFoe(f.entity, sinks, dt);
       }
       if (f.dead || !f.entity.activeEffects?.length) this.held.delete(f);
     }

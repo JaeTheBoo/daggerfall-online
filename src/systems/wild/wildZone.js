@@ -378,6 +378,7 @@ export function applyWildFoe(entity, { own = true, ring = WILD_RINGS, ground = T
   if (!entity || entity.wildFoe) return false;
   entity.wildFoe = true;
   entity.wildRing = Math.max(1, Math.min(WILD_RINGS, ring | 0 || WILD_RINGS)); // its loot's ring
+  entity.wildGround = ground; // read by eliteFoes.js: a strong foe of Cyrodiil's tiers takes no instant death
   // the ring's own share - +25% in the outer ring to +100% in the heart - over the ground's own
   const ringShare = wildRingLoot(entity.wildRing);
   entity.wildTierMult = ringShare;

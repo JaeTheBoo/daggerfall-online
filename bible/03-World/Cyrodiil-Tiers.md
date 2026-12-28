@@ -31,6 +31,10 @@ hard (`tierFoeDamageMult`). Packs are four times as many: the street pool's cap 
 tiers (`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by
 another player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
+**A weaker Disintegrate** (`src/systems/spell/instantDeath.js`). On a strong foe of a tier it keeps a quarter of its
+chance, rolled once a spell: a class foe, or a creature of level 13 or more. A common creature and the open sea's foes
+meet its whole chance. An elite still takes none.
+
 **On the game server** (`game-server/src/tierFoes.js`). The server holds a cell's foes: their health, the blows on them
 and by them, and their bodies. It reads the tier itself, under where it believes the asker's body stands: the open sea's
 ring there, else Cyrodiil's tier from the same mask, built as each thread warms. The page's word of the tier counts for
@@ -81,6 +85,7 @@ and the giants are marked. The HUD shows the tier as a tile, and a crossing is s
 - Cyrodiil's tiered areas come back without PvP (the owner).
 - A tier's foes have four times their health and twice their blows, times its share, and its packs are four times as
   many (the owner).
+- A tier's strong foes are immune to instant death, as elites are (the owner).
 - Elite halls (10, 8, 6, 4), two Greater Giants per tier, the tiers on the map and the tier fee all come back (the
   owner).
 - A hall is an instance for each player or party, as every other dungeon is (the owner).

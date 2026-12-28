@@ -35,6 +35,8 @@ import { goldStack } from './inventory.js';
 import { isAmmunition } from './item/itemTemplates.js';
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js'; // ELITE-FLOOR: the watch is never an elite
 import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js'; // ELITE-FLOOR: a kind's own level, the same on every client
+import { FOE_RANK, foeRankOf } from '../characters/foeRank.js';
+import { TIER_GROUND } from './wild/wildZone.js';
 import { WEAPON_MATERIALS } from '../characters/weapons.js'; // BOSS-HARD: Silver, the Troll's floor
 import { renownOpens } from './sigil/sigil.js'; // RENOWN-GATE: the page's Renown, the door every Renown-woken power reads
 import { markUnquiet, isUnquiet } from './revenant/unquietMark.js'; // UNQUIET (Revenants.md section 46): one elite in four carries the mark - its own, never a puppet's
@@ -114,6 +116,16 @@ export const isEliteFoe = (entity) => !!entity?.eliteFoe;
 /** Is this entity a champion: `champion` holds its trait's id (systems/champions.js, which this module cannot import -
  *  it would bring the combat code with it). @param {any} entity @returns {boolean} */
 export const isChampionFoe = (entity) => typeof entity?.champion === 'string' && entity.champion !== '';
+
+/**
+ * Whether a foe is a strong kind (foeRank.js) on a ground made for strong characters: Cyrodiil's tiers (`wildGround`,
+ * wildZone.js applyWildFoe) or a dungeon with skulls (`farBlows`, farFoeStats.js wearFarStats). Its health there is
+ * what makes its fight, and an instant death passes all of it by (spell/instantDeath.js weakens one there).
+ * @param {any} entity @returns {boolean}
+ */
+export const isStrongOnHardGround = (entity) =>
+  (entity?.wildGround === TIER_GROUND.cyrodiil || entity?.farBlows !== undefined) &&
+  foeRankOf(entity.mobileType) > FOE_RANK.common;
 
 /**
  * Whether a foe is too hard a fight for one cast to end: an elite (a staff event's mini boss is one), a champion

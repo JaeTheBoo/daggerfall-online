@@ -14,7 +14,8 @@ import { attemptSoulTrap, fillEmptyTrap, peerSoulTrapOf, SOUL_TRAP_TEMPLATE } fr
 import { applySpell } from '../../src/systems/effects.js';
 import { inflictPoison, POISONS } from '../../src/systems/poisons.js';
 import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
-import { killIfAnyLiveStatZero, clampFatigue, maxFatigue } from '../../src/systems/statMods.js';   // AUDIT C&C N5: the drain's clamp, the real law
+import { killDrainedFoe } from '../../src/systems/spell/instantDeath.js';
+import { clampFatigue, maxFatigue } from '../../src/systems/statMods.js';   // AUDIT C&C N5: the drain's clamp, the real law
 import { decayEnemyAlert, setEnemyAlert, ALERT_DECAY_MINUTES } from '../../src/systems/encounters.js';
 import { PLAYER_TARGET, resetAllyTeamOnPlayerAttack, isLocalPlayerTarget } from '../../src/characters/enemy/enemyTargets.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -384,7 +385,7 @@ const noSave = () => 0.99;
 function foeRoundBlock() {
   const i = D.indexOf('runMagicRoundsFor(f.entity, _tick.magicRoundWindow.from');
   const from = D.lastIndexOf('for (const f of foes) {', i);
-  const kill = D.indexOf('killIfAnyLiveStatZero(f.entity, foeSinks(f', i);
+  const kill = D.indexOf('killDrainedFoe(f.entity, foeSinks(f', i);
   const to = D.indexOf('\n', kill);
   assert.ok(from > 0 && i > from && kill > i && to > kill, 'the frame body\'s foe rounds were found whole');
   return D.slice(from, to);
@@ -395,7 +396,7 @@ function roundHarness(foes) {
   const h = killHarness({ foes, foeDeps: { PLAYER_TARGET, resetAllyTeamOnPlayerAttack, isLocalPlayerTarget, withinYaw: () => true } });
   // PIN MOVED (FIELD BUGS 2026-10-19f BOSS-DOT): the block now also calls the relay's bodies' rounds (scenes/gate/standInSpell.js
   // standInRound) between the foes' rounds and the kill - none here, so its door answers nothing
-  Object.assign(h.state, { runMagicRoundsFor, killIfAnyLiveStatZero, standInRound: () => {}, dt: 1 / 60, foeSinks: h.foeSinks });
+  Object.assign(h.state, { runMagicRoundsFor, killDrainedFoe, standInRound: () => {}, dt: 1 / 60, foeSinks: h.foeSinks });
   const block = foeRoundBlock();
   const frame = mount(`const run = (from, to) => { const _tick = { magicRoundWindow: { from, to } };\n${block}\n}; return { run };`, h.state);
   // the call site's own statements; only the dice are fixed - every round's saving throw rolls Math.random
@@ -434,7 +435,7 @@ test('AUDIT 68 S19-round-ticks-player-provenance: each Continuous Damage tick is
 
 test('AUDIT 68 S19-round-ticks-player-provenance: the rest window\'s rounds and the frame\'s stat-zero kill are nobody\'s blow either', () => {
   assert.match(declSrc('_restAdvance'), /runMagicRoundsFor\(f\.entity, _w\.from, _w\.to, \{ sinks: foeSinks\(f, false\) \}\);/, 'the rest window');
-  assert.match(foeRoundBlock(), /killIfAnyLiveStatZero\(f\.entity, foeSinks\(f, false\), dt\);/, 'SetHealth(0), no source');
+  assert.match(foeRoundBlock(), /killDrainedFoe\(f\.entity, foeSinks\(f, false\), dt\);/, 'SetHealth(0), no source');
 });
 
 test('AUDIT 68 S19-rest-alert-decay-wrong-clock (LIVED1): the rest decays the alert at the span\'s own end - the character\'s clock, which the rested night moves online as offline - an alert past eight hours of rested night goes out, and the night rolls unarmed', () => {

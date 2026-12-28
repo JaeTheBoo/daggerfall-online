@@ -264,7 +264,7 @@ test('an instant death does nothing to a hard foe: a spell\'s, never a weapon\'s
   }
   const ordinaryFoes = {
     'a plain foe': {},
-    'a Cyrodiil tier foe': { wildFoe: true, wildRing: 4 },
+    'a Cyrodiil tier foe': { mobileType: MOBILE_TYPES.Knight, wildFoe: true, wildRing: 4, wildGround: 'cyrodiil' },
     'a foe whose trait list is empty': { bossTraits: [] },
     'a foe with no champion trait': { champion: '' },
   };

@@ -8,9 +8,10 @@ import { bayDungeonOf, spawnPastTheBayOf } from './farRooms.mjs';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { BALANCE_LINE, noteSeatDied } from '../../game-server/src/balanceLog.js';
 import { farStatsOf } from '../../src/characters/farFoeStats.js';
-import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL, foeRankOf } from '../../src/characters/farFoes.js';
+import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL } from '../../src/characters/farFoes.js';
+import { foeRankOf } from '../../src/characters/foeRank.js';
 import { FAR_GRADE_MAX } from '../../src/systems/dungeon/farDungeon.js';
-import { isChampionFoe, isEliteFoe } from '../../src/systems/eliteFoes.js';
+import { isChampionFoe, isEliteFoe, isStrongOnHardGround } from '../../src/systems/eliteFoes.js';
 
 const SHOCK = 8;
 /** A room of `level` stood for a player of `playerLevel`, and its log lines. */
@@ -40,6 +41,7 @@ async function standsAtTheRows(level) {
       // a mark's own blows count toward the row, so a marked foe is raised by what they leave of it
       if (isMarked(foe)) assert.ok(foe.entity.farBlows >= 1 && foe.entity.farBlows <= blows, `a marked ${foe.t}`);
       else assert.equal(foe.entity.farBlows, blows, `a ${foe.t}`);
+      assert.equal(isStrongOnHardGround(foe.entity), true, `a ${foe.t} meets a weakened Disintegrate`);
     }
     for (const foe of room.foes) {
       assert.equal(foe.entity.health, foe.entity.maxHealth);

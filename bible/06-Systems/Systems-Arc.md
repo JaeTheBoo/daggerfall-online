@@ -116,6 +116,15 @@ strike is no spell and still lands. Every page's damage door and the game server
 `Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe: its foes never had the
 health this game's hard foes have. A relay boss never took one: its referee caps every blow.
 
+**A weaker Disintegrate on strong foes of hard ground** (`src/systems/spell/instantDeath.js` `spellOnFoe`). Hard ground is
+Cyrodiil's tiers (`03-World/Cyrodiil-Tiers.md`) and a dungeon with skulls (`03-World/Far-Dungeons.md`). A strong foe is a
+class foe, or a creature of level 13 or more (`src/characters/foeRank.js`). There a Disintegrate keeps
+`STRONG_FOE_DEATH_SHARE` (a quarter) of its chance, before the foe's saving throw. A spell with more than one rolls its
+best one, once, so stacking them does not win the chance back. Its other effects land as they were. A stat drained to
+zero rolls no chance, so it does not kill such a foe (`killDrainedFoe`). The page and the game server share the rule.
+A quarter is where a character who lives by Disintegrate needs about as many hits or casts for such a foe as one of the
+same level without it. In DFU both kill any foe.
+
 **Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
 champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names
 it alike. Only an Unquiet foe glows yellow (`glowsYellow`), as a mini boss does. A champion glows blue, as an elite
@@ -139,8 +148,8 @@ Reach, the Ashlands).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
 - Unquiet foes and champions are named by kind and place, lore-accurate; only Unquiet foes glow yellow, champions
   blue (the owner).
-- Elites, champions, foes with a boss's traits and Greater Giants take no instant death; an ordinary foe still does
-  (the owner).
+- Elites, champions, foes with a boss's traits and Greater Giants take no instant death. Nor do strong foes in Cyrodiil
+  and in dungeons with skulls. An ordinary foe still does (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.
 
 ## Daggerfall Unity

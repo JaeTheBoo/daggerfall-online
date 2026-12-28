@@ -57,6 +57,7 @@ import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spel
 import { isFeastRecord } from '../systems/cookItems.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
+import { spellOnFoe } from '../systems/spell/instantDeath.js';
 import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
 import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { bottleBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle; a mixed potion's own
@@ -899,7 +900,7 @@ export function createPlayerMagic({
       return sinks.hurt(d, { ...(o ?? {}), element: spell?.element ?? null });   // RVN3: the element rides to the door (its weakness's weight)
     } } : sinks;
     const healthBefore = foe?.entity?.health;
-    const r = applySpell(spell, casterLevel, foe.entity, landing, rolls, caster, ctx);
+    const r = applySpell(spellOnFoe(spell, casterLevel, foe.entity), casterLevel, foe.entity, landing, rolls, caster, ctx);
     // SCHOOLS3 (bible/06-Systems/Arcane-Specialisations.md section 5): MY OWN cast landed on a foe - the paths' riders
     // answer it (systems/arcanePowers.js). Never a peer's strike spell landed here (its caster is a stand-in), nor a foe's.
     // AUDIT SCHOOLS L1 M6: `took` is what the foe could lose - a 3-point rat takes 3 of a 95-point bolt

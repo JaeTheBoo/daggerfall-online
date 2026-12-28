@@ -4,10 +4,11 @@
 // likelier a high-end one. It is for strong characters: under FAR_FOES_FROM_LEVEL nothing changes, and the chances grow
 // to their whole by FAR_FOES_FULL_LEVEL. The page and the game server turn the same foes, by dice named for the
 // dungeon and the foe's place in its list. Not a DFU member.
-import { ENEMY_BASICS, isClassEnemyId } from './enemy/enemyBasics.js';
+import { isClassEnemyId } from './enemy/enemyBasics.js';
 import { MOBILE_TYPES } from './mobile/mobileTypes.js';
 import { WATER_SPECIES } from './dungeonEnemies.js';
 import { foeKin, rollableFoes } from './foeKin.js';
+import { FOE_RANK, foeRankOf } from './foeRank.js';
 import { mayChange, mixFoeGroups, standsBy } from './foeGroups.js';
 import { DUNGEON_TYPES } from '../formats/mapsFile.js';
 import { seededRolls } from '../systems/seededRolls.js';
@@ -25,11 +26,6 @@ import { CHAMPION_PER_MILLE } from '../systems/champions.js';
 export const FAR_FOES_FROM_LEVEL = 20;
 /** The level their chances are whole at. */
 export const FAR_FOES_FULL_LEVEL = 30;
-
-/** A creature of this level or more is strong. */
-export const STRONG_FOE_LEVEL = 13;
-/** A creature of this level or more is high-end: a lich, a vampire, a Daedra Lord. */
-export const HIGH_FOE_LEVEL = 19;
 
 /**
  * THE CHANCE TABLE, by far grade. `strong` and `high` are the chances that a foe is turned into one of that rank, of 1.
@@ -80,17 +76,6 @@ export const FAR_FOES = Object.freeze({
   [DUNGEON_TYPES.ScorpionNest]: [Medusa, Minotaur, FleshAtronach, DaedraSeducer, AncientLich],
   [DUNGEON_TYPES.Cemetery]: [Wraith, Mummy, DireGhoul, Lich, Vampire, GloomWraith],
 });
-
-/** A creature's rank in the chance table, weakest first. */
-const RANK = Object.freeze({ common: 0, strong: 1, high: 2 });
-
-/** A foe's rank by its own level. A class foe stands at the player's level, so it is strong. @param {number} type */
-export function foeRankOf(type) {
-  if (isClassEnemyId(type)) return RANK.strong;
-  const level = ENEMY_BASICS[type]?.level ?? 0;
-  if (level >= HIGH_FOE_LEVEL) return RANK.high;
-  return level >= STRONG_FOE_LEVEL ? RANK.strong : RANK.common;
-}
 
 /**
  * How much of the chance table holds for a player of `level`: none under FAR_FOES_FROM_LEVEL, all of it from
@@ -153,7 +138,7 @@ export function farFoeTurner({ terms, dungeonType }) {
   return (type, rolls, standing = new Set()) => {
     const chance = rolls();
     const pick = rolls();
-    const drawn = chance < terms.high ? RANK.high : chance < terms.high + terms.strong ? RANK.strong : RANK.common;
+    const drawn = chance < terms.high ? FOE_RANK.high : chance < terms.high + terms.strong ? FOE_RANK.strong : FOE_RANK.common;
     for (let rank = drawn; rank > foeRankOf(type); rank--) {
       const pool = poolOf(type, rank).filter((id) => !standing.has(id));
       if (pool.length) return pool[Math.floor(pick * pool.length)];
