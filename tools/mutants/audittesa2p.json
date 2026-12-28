@@ -331,11 +331,12 @@
   },
   {
     "name": "P12-flood-four-ways",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "if ((dx || dy) && !(fourWays && dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny);",
-    "new": "if ((dx || dy) && !(dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny);",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "  return reachedCells(water, columns, rows, true);",
+    "new": "  return reachedCells(water, columns, rows, false);",
     "tests": [
-      "test/world/audittesa2p_world.test.js"
+      "test/world/audittesa2p_world.test.js",
+      "test/world/harbourwater.test.js"
     ]
   },
   {

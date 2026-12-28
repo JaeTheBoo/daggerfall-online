@@ -81,8 +81,8 @@ and `Arena-Provinces.md`.
 - **Landmarks** (`src/world/tamriel/tamrielLandmarks.js`). Named isles, peaks, the Moesring, the Spellscar, the Scar
   and the Pale Pass. A peak's name stands on its province's highest cell within `PEAK_SEEK` of its point. The seas'
   names include the Southern Sea, the Sea of Pearls, the Auridon Strait and Zafirbel Bay.
-- **Harbours** (`src/world/tamriel/tamrielLand.js` `pictureHarbours`, `harbourWaterAt`). Harbour water is the trace's
-  water a ship reaches from the open sea. The flood passes only fine cells of an all-water two-by-two block, four ways
+- **Harbours** (`src/world/tamriel/tamrielLand.js` `harbourWaterAt`, `src/world/tamriel/traceWater.js`). Harbour water is
+  the trace's water a ship reaches from the open sea. The flood passes only fine cells of an all-water two-by-two block, four ways
   round, so a channel must be two cells wide; the water beside what it reaches is the harbour's too. A port stands
   beside harbour water (`src/world/arenaPlaces.js` `harbourSea`), and a shore capital's harbour faces it
   (`src/world/tamrielCapitals.js`). A pond, or an inlet behind a one-cell mouth, has no port: Caemwatch, Kibus, Moorham

@@ -1,27 +1,72 @@
 [
   {
     "name": "HARBOUR-the-mouths-width-unasked",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);",
-    "new": "    const reached = openFromBorder(W, H, (i) => !labels[i], true);",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "const HULL_CELLS = 2;",
+    "new": "const HULL_CELLS = 1;",
     "tests": [
       "test/world/harbourwater.test.js"
     ]
   },
   {
     "name": "HARBOUR-the-flood-eight-ways",
-    "file": "src/world/tamriel/tamrielLand.js",
-    "old": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);",
-    "new": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1);",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "  const mask = reachedCells(roomy, columns, rows, false);",
+    "new": "  const mask = reachedCells(roomy, columns, rows, true);",
     "tests": [
       "test/world/harbourwater.test.js"
     ]
   },
   {
     "name": "HARBOUR-the-touching-water-left-out",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "  for (const cell of touching) mask[cell] = 1;\n",
+    "new": "",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-the-touching-water-reached-from",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "touchesMarked(mask, columns, rows, cell)) touching.push(cell);",
+    "new": "touchesMarked(mask, columns, rows, cell)) mask[cell] = 1;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-runs-that-touch-left-apart",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "start <= joined[last]",
+    "new": "start < joined[last]",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-the-off-grid-sea-forgotten",
+    "file": "src/world/tamriel/traceWater.js",
+    "old": "  let wetFrom = -1;",
+    "new": "  let wetFrom = 0;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "LAKES-a-squares-first-row-alone",
     "file": "src/world/tamriel/tamrielLand.js",
-    "old": "        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy)) mask[cy * W + cx] = 1;",
-    "new": "        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy) && cx === x && cy === y) mask[cy * W + cx] = 1;",
+    "old": "for (let row = y * C; row < (y + 1) * C; row++) for",
+    "new": "for (let row = y * C; row < y * C + 1; row++) for",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "PORTS-the-whole-coast-read-ahead",
+    "file": "src/world/arenaPlaces.js",
+    "old": "  const asked = new Map();\n",
+    "new": "  const asked = new Map();\n  for (let i = 0; i < w * h; i++) if (besideSea[i]) asked.set(i, own((i % w) + 0.5, Math.floor(i / w) + 0.5));\n",
     "tests": [
       "test/world/harbourwater.test.js"
     ]

@@ -47,8 +47,9 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 
 - **Programs start together, off the main thread.** Where the driver compiles in parallel
   (`KHR_parallel_shader_compile`), the boot starts every program play will meet while it works
-  (`src/render/bootPrograms.js`, `src/render/warmPrograms.js`, `src/render/playPrograms.js`). The passes play meets are
-  started one at a time, a wanted one moved to the front (`src/render/glProgram.js` `startProgramsInTurn`).
+  (`src/render/bootPrograms.js`, `src/render/warmPrograms.js`, `src/render/playPrograms.js`). The passes play meets,
+  Sethrakul's among them, are started one at a time, a wanted one moved to the front (`src/render/glProgram.js`
+  `startProgramsInTurn`).
 - **A pass never waits.** `compiledPass` builds a pass the first frame its program is done; a fault is that pass's alone,
   warned and not drawn. The clouds arrive when their programs are done (`src/render/cloudsArrival.js`). Auras use one
   program a look, so each compiles small.
@@ -184,6 +185,11 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 Walking the overworld gives the same answers for less; the dry-ground answer is read only until it is certain
 (`src/world/spawnedDungeons.js`); the snow's sweep keeps to the snow's frame budget, and so does its integration
 where no worker runs it (`src/scenes/snowCoverHost.js`).
+
+The places past the Bay stand on the page as the lore land lands at login, so that work is kept small. The open sea and
+the harbours' water are found over runs of cells, never each of the land's five million
+(`src/world/tamriel/traceWater.js`). A port reads the land near it alone (`src/world/arenaPlaces.js` `coastOf`), since the
+first read of a stretch of coast is slow. `test/world/harbourwater.test.js` holds both.
 
 ## Code and tests
 
