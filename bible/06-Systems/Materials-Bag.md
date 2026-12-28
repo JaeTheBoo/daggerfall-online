@@ -68,6 +68,11 @@ and material, and the page sends it with the deposit. A put-in the voucher does 
 (`server-account/src/takeProof.js`). Counted units need no voucher. The homes' door decides: under `measure` a short
 put-in lands and is logged, and with no homes nothing is asked (`Character-Home.md`, The homes' door).
 
+**Unproved units are logged, not refused.** A home may have taken goods in with no proof of where they came from
+(`11-Multiplayer/Server-Character.md`, What nothing proves may be kept). When such units go into the Stores the home
+logs `stores: <id> put in <n> <material>, <u> of them unproved` (`takesUnproved`). Proved units count as gone first,
+as in a hand-over to another player. The mark ends there: the Stores keep no record of it.
+
 **Stations, writs and the potion maker.** A station works the Stores plus everything carried, counted or not, of every
 origin (`src/net/profBook.js` `workable`), the most walled first (`STATION_ORIGINS`). It puts any shortfall in first
 (`ensureInStores`), all inputs covered before any move; a shortfall nothing covers says "You do not have that many - in
