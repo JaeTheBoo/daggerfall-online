@@ -209,8 +209,8 @@
   {
     "name": "TELL1-spell-landing",
     "file": "src/scenes/hostMagic.js",
-    "old": "    const r = applySpell(spell, casterLevel, foe.entity, landing, rolls, caster, ctx);",
-    "new": "    const r = applySpell(spell, casterLevel, foe.entity, sinks, rolls, caster, ctx);",
+    "old": "    const r = applySpell(spellOnFoe(spell, casterLevel, foe.entity), casterLevel, foe.entity, landing, rolls, caster, ctx);",
+    "new": "    const r = applySpell(spellOnFoe(spell, casterLevel, foe.entity), casterLevel, foe.entity, sinks, rolls, caster, ctx);",
     "tests": [
       "test/systems/tell1_poise.test.js"
     ]

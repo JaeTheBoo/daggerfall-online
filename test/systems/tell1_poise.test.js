@@ -322,7 +322,7 @@ test('TELL1: a staggered foe takes a quarter more - the registry, the formulas\'
   const hm = rd('src/scenes/hostMagic.js');
   // PIN MOVED (RVN1: the landing notes my spell in its fight's ledger between the take and the sink)
   assert.match(hm, /hurt: \(n, o\) => \{\n\s*if \(refusesInstantDeath\(foe\.entity, \{ kind: 'spell', whole: o\?\.whole \}\)\) \{ shruggedOff \+= n; return; \}\n\s*const d = o\?\.whole \|\| o\?\.round \? n : blowTaken\(n, striker, foe\.entity, null, \{ kind: 'spell'[^\n]*\n[^\n]*\n\s*return sinks\.hurt\(d, \{ \.\.\.\(o \?\? \{\}\), element: spell\?\.element \?\? null \}\);/, 'a spell\'s landing; a kill and a round as they come (RVN1: the ledger notes it between; PIN MOVED RVN3: its element rides to the door; an elite\'s instant death refused first)');
-  assert.match(hm, /const r = applySpell\(spell, casterLevel, foe\.entity, landing, rolls, caster, ctx\);/);
+  assert.match(hm, /const r = applySpell\(spellOnFoe\(spell, casterLevel, foe\.entity\), casterLevel, foe\.entity, landing, rolls, caster, ctx\);/);
 });
 
 // ── the doors ───────────────────────────────────────────────────────

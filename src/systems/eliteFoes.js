@@ -120,26 +120,25 @@ export const isChampionFoe = (entity) => typeof entity?.champion === 'string' &&
 /**
  * Whether a foe is a strong kind (foeRank.js) on a ground made for strong characters: Cyrodiil's tiers (`wildGround`,
  * wildZone.js applyWildFoe) or a dungeon with skulls (`farBlows`, farFoeStats.js wearFarStats). Its health there is
- * what makes its fight, and an instant death would pass all of it by.
+ * what makes its fight, and an instant death passes all of it by (spell/instantDeath.js weakens one there).
  * @param {any} entity @returns {boolean}
  */
-const isStrongOnHardGround = (entity) =>
+export const isStrongOnHardGround = (entity) =>
   (entity?.wildGround === TIER_GROUND.cyrodiil || entity?.farBlows !== undefined) &&
   foeRankOf(entity.mobileType) > FOE_RANK.common;
 
 /**
  * Whether a foe is too hard a fight for one cast to end: an elite (a staff event's mini boss is one), a champion
  * (`champion`, its trait's id), a foe with a boss's traits (`bossTraits`: a raid's leader, a hunter's named mark, a
- * delve's lord), a Greater Giant (`wildGiant`) or a strong foe of a hard ground. The boss's field is read here, not
- * through bossTraits.js, because bossTraits.js imports this module.
+ * delve's lord) or a Greater Giant (`wildGiant`). The boss's field is read here, not through bossTraits.js, because
+ * bossTraits.js imports this module.
  * @param {any} entity @returns {boolean}
  */
 const isWardedFromInstantDeath = (entity) =>
   isEliteFoe(entity) ||
   isChampionFoe(entity) ||
   (Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0) ||
-  entity?.wildGiant === true ||
-  isStrongOnHardGround(entity);
+  entity?.wildGiant === true;
 
 /**
  * Whether a hard foe (isWardedFromInstantDeath) shrugs off a blow as an instant death: a spell that sets its health to

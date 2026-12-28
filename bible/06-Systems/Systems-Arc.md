@@ -111,12 +111,19 @@ dungeon far from a city holds one or two more (`03-World/Far-Dungeons.md`).
 
 **No instant death for hard foes** (`refusesInstantDeath`, `eliteFoes.js`). An instant-death spell (a Disintegrate,
 a stat drained to zero) does nothing to an elite, a champion, a foe with a boss's traits (`05-Combat/Boss-Traits.md`)
-or a Greater Giant. Nor does it to a strong foe of Cyrodiil's tiers (`03-World/Cyrodiil-Tiers.md`) or of a dungeon
-with skulls (`03-World/Far-Dungeons.md`): a class foe, or a creature of level 13 or more (`src/characters/foeRank.js`).
-The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
+or a Greater Giant. The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
 strike is no spell and still lands. Every page's damage door and the game server refuse it. A departure from DFU's
 `Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe: its foes never had the
 health this game's hard foes have. A relay boss never took one: its referee caps every blow.
+
+**A weaker Disintegrate on strong foes of hard ground** (`src/systems/spell/instantDeath.js` `spellOnFoe`). Hard ground is
+Cyrodiil's tiers (`03-World/Cyrodiil-Tiers.md`) and a dungeon with skulls (`03-World/Far-Dungeons.md`). A strong foe is a
+class foe, or a creature of level 13 or more (`src/characters/foeRank.js`). There a Disintegrate keeps
+`STRONG_FOE_DEATH_SHARE` (a quarter) of its chance, before the foe's saving throw. A spell with more than one rolls its
+best one, once, so stacking them does not win the chance back. Its other effects land as they were. A stat drained to
+zero rolls no chance, so it does not kill such a foe (`killDrainedFoe`). The page and the game server share the rule.
+A quarter is where a character who lives by Disintegrate needs about as many hits or casts for such a foe as one of the
+same level without it. In DFU both kill any foe.
 
 **Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
 champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names

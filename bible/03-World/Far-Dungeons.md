@@ -94,8 +94,8 @@ row.
   (`05-Combat/Balance-Arc.md`, PLAYER-DAMAGE).
 - **Health and blows.** A champion's or an elite's own raise counts toward the row: the larger of the two stands, never
   both. A foe's spells do not grow with its blows.
-- **It takes no instant death** (`src/systems/eliteFoes.js` `refusesInstantDeath`), as no elite does. A Disintegrate
-  passes all of a foe's health by, so no health could answer it. A common creature still dies of one.
+- **A Disintegrate keeps a quarter of its chance on it** (`src/systems/spell/instantDeath.js`), rolled once a spell. It
+  passes all of a foe's health by, so no health could answer it. A common creature meets its whole chance.
 - **What it teaches** does not change. The raise answers the place and the player, as the hero's threat does, so a
   skill gains from the foe what it gained before (`src/systems/foeStrength.js`).
 - **Who keeps its own strength.** A foe whose record names its level, and an ally of the player's.

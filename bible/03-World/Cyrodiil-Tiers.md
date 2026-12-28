@@ -31,8 +31,9 @@ hard (`tierFoeDamageMult`). Packs are four times as many: the street pool's cap 
 tiers (`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by
 another player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
-**No instant death** (`src/systems/eliteFoes.js` `refusesInstantDeath`). A strong foe of a tier takes none, as no elite
-does: a class foe, or a creature of level 13 or more. A common creature still dies of one. The open sea's foes do too.
+**A weaker Disintegrate** (`src/systems/spell/instantDeath.js`). On a strong foe of a tier it keeps a quarter of its
+chance, rolled once a spell: a class foe, or a creature of level 13 or more. A common creature and the open sea's foes
+meet its whole chance. An elite still takes none.
 
 **On the game server** (`game-server/src/tierFoes.js`). The server holds a cell's foes: their health, the blows on them
 and by them, and their bodies. It reads the tier itself, under where it believes the asker's body stands: the open sea's
