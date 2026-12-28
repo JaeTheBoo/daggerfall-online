@@ -170,6 +170,21 @@ test('FORAGE3: Foraging\'s three subscribers add the item it mints at the back, 
   _setForagingRandomForTests(null);
 });
 
+test('Foraging: a shelf\'s and a cupboard\'s added piece is drawn on the dice the raiser hands, never the engine\'s', () => {
+  _resetModSettings();
+  _setForagingRandomForTests(() => assert.fail('a draw left the raiser\'s dice'));
+  try {
+    const fishingNet = at(3 * 87, 7 * foragingItemCount(10, 50, 10));
+    const shelf = [];
+    assert.equal(onForagingContainerLoot({ containerType: SHELF, items: shelf, buildingType: BUILDING_TYPES.GeneralStore, quality: 10, luck: 50, rolls: seq(0.5, 0, fishingNet) }), 1);
+    const cupboard = [];
+    assert.equal(onForagingContainerLoot({ containerType: HOUSE, items: cupboard, buildingType: BUILDING_TYPES.House1, quality: 10, luck: 50, rolls: seq(0.14, 0.5, 0, fishingNet) }), 1);
+    assert.deepEqual([shelf[0].templateIndex, cupboard[0].templateIndex], [FT.FishingNet, FT.FishingNet]);
+  } finally {
+    _setForagingRandomForTests(null);
+  }
+});
+
 test('FORAGE3: PlayerActivate.OnLootSpawned, one home - RRI\'s subscriber first, Foraging\'s after it once installed, a throw never stops the rest', () => {
   _resetModSettings();
   _resetForagingInstall();

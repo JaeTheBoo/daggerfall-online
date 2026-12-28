@@ -1573,7 +1573,8 @@ stocks each ingredient by its homes and sells Alchemy's own goods (`src/systems/
 **Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
 at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
-changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
+changes. A copy keeps only its counts beside the roll, so a crowded shop stays light. The pieces the page's mods add
+are drawn on the same dice, so a list rolled a second time in its day is the same list.
 
 **A theft on a copy.** Under `skills:server` the home asks the stock to judge a theft (`theft` with the pieces as
 asks, `game-server/src/stockTheft.js`). A counter's pieces must stand on the character's copy, and an unseen theft
@@ -2609,6 +2610,8 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `game-server/src/stockKeep.js` - `openStockKeep`: the places' stock on disk, a file a sky day.
   `test/server/gameserver_stockkeep.test.js` - arrows and a bow a page showed before a restart, bought after it; a
   cupboard's taken piece not given again, the rest and another character's copy whole; a torn file and a day past.
+- `test/server/stock_rollrepeats.test.js` - every kind of list, at every building type, rolled twice under one name:
+  the same list both times, the mods' pieces among it.
 - `test/server/containers_played.test.js` - a tavern's treasure pile, a camp's pile and a rite's casket, each the
   server's for its character, their pieces and coin kept once; a take from afar, a hall that stands none, another's
   pile, a coin the list never held; the law's bare take, sea sale and wager, and the stake's room.
