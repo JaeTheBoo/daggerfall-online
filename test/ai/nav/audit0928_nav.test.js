@@ -298,15 +298,15 @@ test('AUDIT PRE-MERGE 0928 N8: every canvas the port makes to read pixels back a
     const { createGlyphFace } = await import('../../../src/ui/glyphFace.js');
     createGlyphFace('Test', { makeCanvas: (w, h) => recordingCanvas(log, w, h) }).add(65);
     assert.deepEqual(log.splice(0), [['2d', null], want], 'the glyph face: its measurer, then its page');
-    // the held map: the painted sheet and the thumbs' offscreen (the hands canvas is only written)
-    globalThis.document = { createElement: () => recordingCanvas(log) };
-    const { HeldMapWindow } = await import('../../../src/ui/heldMap.js');
-    const sprite = { naturalWidth: 64, naturalHeight: 64 };
-    HeldMapWindow.prototype._paintSheet.call({}, sprite, recordingCanvas(log));
-    assert.deepEqual(log.splice(0), [want], '_paintSheet');
-    HeldMapWindow.prototype._keyHands.call({}, sprite, recordingCanvas(log));
-    assert.deepEqual(log.splice(0), [want, ['2d', null]], '_keyHands: the offscreen it reads, then the hands it writes');
+    // the held map: the painting is read back once, where it is cut
+    const { cutHands } = await import('../../../src/ui/map/heldSprite.js');
+    const { layHeldParts } = await import('../../../src/ui/map/heldHands.js');
+    const parts = cutHands({}, 64, 64, (w, h) => recordingCanvas(log, w, h));
+    assert.deepEqual(log.splice(0), [want], 'cutHands: the one canvas it reads');
+    layHeldParts({ ...parts, thumbs: [] }, recordingCanvas(log), recordingCanvas(log));
+    assert.deepEqual(log.splice(0), [['2d', null], ['2d', null]], 'the stage\'s two are only written');
     // the save window's shot
+    globalThis.document = { createElement: () => recordingCanvas(log) };
     const { SaveWindow } = await import('../../../src/ui/saveWindow.js');
     const { SAVE_SHOT_PREFIX } = await import('../../../src/systems/save/saveSlots.js');
     globalThis.localStorage = { getItem: (k) => (k === `${SAVE_SHOT_PREFIX}k1` ? 'data:image/jpeg;base64,X' : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };

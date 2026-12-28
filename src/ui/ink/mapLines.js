@@ -273,3 +273,72 @@ export function labelPoint(inside, w, h) {
   }
   return [bx + 0.5, by + 0.5, bd];
 }
+
+// The eight directions a path may leave a pixel by, north first and clockwise: the bit in its byte, and the step.
+const DIR_BIT = [128, 64, 32, 16, 8, 4, 2, 1];
+const DIR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
+const DIR_DY = [-1, -1, 0, 1, 1, 1, 0, -1];
+/** How many directions a byte holds. */
+const POPCOUNT = Uint8Array.from({ length: 256 }, (_, byte) => DIR_BIT.filter((bit) => byte & bit).length);
+
+/**
+ * A path mask (one byte a pixel, its bits the directions a path leaves by) as chains of pixels between nodes: a
+ * junction, a dead end, anything whose degree is not two. Every edge is walked once; a loop with no node is walked
+ * from any pixel on it.
+ * @param {ArrayLike<number>} mask @param {number} width @param {number} height
+ * @returns {{x: number, y: number}[][]}
+ */
+export function traceChains(mask, width, height) {
+  const walked = new Uint8Array(mask.length); // the bits of each pixel already walked
+  const chains = [];
+  const walk = (start, d) => {
+    const chain = [{ x: start % width, y: (start / width) | 0 }];
+    let i = start;
+    for (;;) {
+      if (walked[i] & DIR_BIT[d]) break;
+      walked[i] |= DIR_BIT[d];
+      const x = (i % width) + DIR_DX[d],
+        y = ((i / width) | 0) + DIR_DY[d];
+      if (x < 0 || y < 0 || x >= width || y >= height) break;
+      const j = y * width + x;
+      const back = (d + 4) & 7;
+      walked[j] |= DIR_BIT[back];
+      chain.push({ x, y });
+      if (POPCOUNT[mask[j]] !== 2) break;
+      let nd = -1;
+      for (let k = 0; k < 8; k++)
+        if (mask[j] & DIR_BIT[k] && k !== back) {
+          nd = k;
+          break;
+        }
+      if (nd < 0) break;
+      i = j;
+      d = nd;
+    }
+    if (chain.length > 1) chains.push(chain);
+  };
+  for (let i = 0; i < mask.length; i++) {
+    const m = mask[i];
+    if (!m || POPCOUNT[m] === 2) continue;
+    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);
+  }
+  for (let i = 0; i < mask.length; i++) {
+    // pure loops
+    const m = mask[i];
+    if (!m) continue;
+    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);
+  }
+  return chains;
+}
+
+/** A pixel chain on its pixels' centres. */
+const centred = (chain) => chain.map((point) => ({ x: point.x + 0.5, y: point.y + 0.5 }));
+/**
+ * A path mask's chains as the sheet inks a road: walked, on pixel centres (so a road meets a town's mark, not its
+ * corner), thinned and rounded; none with no mask.
+ * @param {?ArrayLike<number>} mask @param {number} width @param {number} height
+ * @returns {{x: number, y: number}[][]}
+ */
+export function pathChains(mask, width, height) {
+  return mask ? traceChains(mask, width, height).map((chain) => roundCorners(simplifyChain(centred(chain)))) : [];
+}

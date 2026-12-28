@@ -29,7 +29,7 @@ function recordingCtx() {
 }
 
 const city = { x: 10, y: 10, colorIndex: 11, kind: 'city', name: 'Sentinel', mapId: 1, port: false };
-const model = { coast: [], borders: [], roads: [], tracks: [], regions: [], high: [], marks: [city] };
+const model = { coast: [], borders: [], roads: [], tracks: [], regions: [], marks: [city] };
 
 test('MAP-PAN: a pan shifts the marks layer and does not paint the places again; a zoom does (mutants: marks-repainted-per-pan, marks-layer-on-zoom, marks-keyed-by-pan)', () => {
   const ctx = recordingCtx();

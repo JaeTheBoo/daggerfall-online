@@ -114,6 +114,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
   slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,
   `src/formats/worldData/townFilesWarm.js`).
+- **The held map.** One worker makes the map's lines and cuts its hands (`mapink`), and up to three paint the land past
+  the Bay a tile at a time (`maptiles`): `10-UI/Held-Map-Arc.md`.
 
 ### Online and crowds
 

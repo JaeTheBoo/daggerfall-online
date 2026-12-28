@@ -10,9 +10,9 @@
   },
   {
     "name": "coast-ignores-climate",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "    return !isWaterPixel(climate, byte);",
-    "new": "    return byte > 0 || climate === -2;",
+    "file": "src/ui/ink/bayGrids.js",
+    "old": "return !isWaterPixel(climate, byte);",
+    "new": "return byte > 0 || climate === -2;",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -37,18 +37,18 @@
   },
   {
     "name": "generated-network-inked",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  if (!net || net.source !== 'basic-roads') return { roads: [], tracks: [] };",
-    "new": "  if (!net) return { roads: [], tracks: [] };",
+    "file": "src/ui/ink/bayGrids.js",
+    "old": "if (net?.source !== 'basic-roads') return",
+    "new": "if (!net) return",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
   },
   {
     "name": "tracks-dropped",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  return { roads: pathChains(net.roads, width, height), tracks: pathChains(net.tracks, width, height) };",
-    "new": "  return { roads: pathChains(net.roads, width, height), tracks: [] };",
+    "file": "src/ui/ink/bayGrids.js",
+    "old": "tracks: net.tracks ?? null };",
+    "new": "tracks: null };",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -73,9 +73,9 @@
   },
   {
     "name": "band-boundaries-moved",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  Object.freeze({ name: 'mid', min: 2.4 }),",
-    "new": "  Object.freeze({ name: 'mid', min: 2.5 }),",
+    "file": "src/ui/ink/pen.js",
+    "old": "Object.freeze({ name: 'mid', min: 2.4 }),",
+    "new": "Object.freeze({ name: 'mid', min: 2.5 }),",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -154,7 +154,7 @@
   },
   {
     "name": "roads-flag-ignored",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/pen.js",
     "old": "    if (filters[kind]) continue;",
     "new": "    if (filters[kind] && kind !== 'roads') continue;",
     "tests": [
@@ -164,9 +164,9 @@
   },
   {
     "name": "tracks-at-far",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "    stroke(kind === 'roads' ? roads : tracks, pen.width, pen.style, pen.dash);",
-    "new": "    if (kind === 'roads' || band !== 'far') stroke(kind === 'roads' ? roads : tracks, pen.width, pen.style, pen.dash);",
+    "file": "src/ui/ink/pen.js",
+    "old": "stroke(kind === 'roads' ? roads : tracks, pen.width, pen.style, pen.dash);",
+    "new": "if (kind === 'roads' || band !== 'far')stroke(kind === 'roads' ? roads : tracks, pen.width, pen.style, pen.dash);",
     "tests": [
       "test/ui/heldmap.test.js",
       "test/tesa13_mapink.test.js",
@@ -203,7 +203,7 @@
   },
   {
     "name": "key-chroma-moved",
-    "file": "src/ui/heldMap.js",
+    "file": "src/ui/map/heldSprite.js",
     "old": "export const HAND_CHROMA = 75;",
     "new": "export const HAND_CHROMA = 95;",
     "tests": [
@@ -212,9 +212,9 @@
   },
   {
     "name": "key-floods-through-clear-ground",
-    "file": "src/ui/heldMap.js",
-    "old": "    return data[j + 3] > 128 && data[j] - data[j + 2] < chroma;",
-    "new": "    return data[j] - data[j + 2] < chroma;",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "data[i * 4 + 3] > PAINTED_ALPHA && data[i * 4]",
+    "new": "data[i * 4]",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -311,9 +311,9 @@
   },
   {
     "name": "chains-rebuilt-per-filter",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (!rec || rec.net !== net || rec.width !== this._size.width || rec.height !== this._size.height) {",
-    "new": "    if (true) {",
+    "file": "src/ui/ink/bayChainsKeep.js",
+    "old": "  const had = recordFor(source);\n  if (had) {",
+    "new": "  const had = recordFor(source);\n  if (false) {",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -482,17 +482,17 @@
   },
   {
     "name": "MAPFIELD4-the-brightness-key-comes-back",
-    "file": "src/ui/heldMap.js",
-    "old": "export const CUFF_BAND = 0.827;   // MAP-FIELD8: the fourth painting's silhouette columns end by 0.8158 and its cut cuffs begin at 0.8379 (tools/heldMapArtProbe.mjs) - a 24-row gap, the band in its middle with eleven rows either side",
-    "new": "export const CUFF_BAND = 0.827;   // MAP-FIELD8: the fourth painting's silhouette columns end by 0.8158 and its cut cuffs begin at 0.8379 (tools/heldMapArtProbe.mjs) - a 24-row gap, the band in its middle with eleven rows either side\nexport const MATTE_LUM = 8;",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "export const CUFF_BAND = 0.827;",
+    "new": "export const CUFF_BAND = 0.827;\nexport const MATTE_LUM = 8;",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
   },
   {
     "name": "MAPFIELD2-the-cuffs-end-in-mid-air",
-    "file": "src/ui/heldMap.js",
-    "old": "      extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "  extendCuffs(image.data, w, h);\n",
     "new": "",
     "tests": [
       "test/ui/heldmap.test.js"
@@ -500,27 +500,27 @@
   },
   {
     "name": "MAPFIELD2-the-extension-smears-the-parchment",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (last < band || last >= h - 1) continue;   // not a column the frame cut",
-    "new": "    if (last >= h - 1) continue;",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "if (last < band || last >= h - 1) continue; // not a column the frame cut",
+    "new": "if (last >= h - 1) continue;",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
   },
   {
     "name": "MAPFIELD4-the-foot-is-read-off-a-fringe-pixel",
-    "file": "src/ui/heldMap.js",
-    "old": "export function extendCuffs(data, w, h, foot = CUFF_BAND, alphaMin = 128) {",
-    "new": "export function extendCuffs(data, w, h, foot = CUFF_BAND, alphaMin = 8) {",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "alphaMin = PAINTED_ALPHA) {",
+    "new": "alphaMin = 8) {",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
   },
   {
     "name": "MAPFIELD4-the-thumb-is-seeded-from-one-side-only",
-    "file": "src/ui/heldMap.js",
-    "old": "  const col = side === 'right' ? w - 1 : 0;",
-    "new": "  const col = 0;",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "  const column = side === 'right' ? w - 1 : 0;",
+    "new": "  const column = 0;",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -573,7 +573,7 @@
   },
   {
     "name": "MAPFIELD6-the-halo-is-no-fatter-than-the-pen",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/pen.js",
     "old": "export const HALO_PEN = 1.6;",
     "new": "export const HALO_PEN = 0;",
     "tests": [
@@ -699,18 +699,18 @@
   },
   {
     "name": "AUDITMAPFIELD-the-halo-is-the-pen",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  halo: rgba(PARCHMENT_RGB, 0.8), // MAP-FIELD6: the parchment, quieted under a glyph or a name",
-    "new": "  halo: rgba(INK_RGB, 0.8), // MAP-FIELD6: the parchment, quieted under a glyph or a name",
+    "file": "src/ui/ink/pen.js",
+    "old": "  halo: rgba(PARCHMENT_RGB, 0.8),",
+    "new": "  halo: rgba(INK_RGB, 0.8),",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
   },
   {
     "name": "AUDITMAPFIELD-the-filled-halo-is-not-stroked",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "    if (halo) ctx.stroke();\n  };",
-    "new": "  };",
+    "file": "src/ui/ink/pen.js",
+    "old": "if (halo) ctx.stroke();\n  };",
+    "new": "\n  };",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -726,9 +726,9 @@
   },
   {
     "name": "AUDITMAPFIELD-the-brightness-key-comes-back-unnamed",
-    "file": "src/ui/heldMap.js",
-    "old": "      const img = ctx.getImageData(0, 0, w, h);\n      extendCuffs(img.data, w, h);",
-    "new": "      const img = ctx.getImageData(0, 0, w, h);\n      for (let i = 0; i < img.data.length; i += 4) if (img.data[i] + img.data[i + 1] + img.data[i + 2] < 72) img.data[i + 3] = 0;\n      extendCuffs(img.data, w, h);",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "  extendCuffs(image.data, w, h);\n",
+    "new": "  for (let i = 0; i < image.data.length; i += 4)\n    if (image.data[i] + image.data[i + 1] + image.data[i + 2] < 72) image.data[i + 3] = 0;\n  extendCuffs(image.data, w, h);\n",
     "tests": [
       "test/ui/heldmap.test.js"
     ]

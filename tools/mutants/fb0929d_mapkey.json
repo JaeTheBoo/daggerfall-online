@@ -113,18 +113,18 @@
   },
   {
     "name": "FB0929D-MAPKEY-the-glyph-strokes-in-the-pen",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  ctx.strokeStyle = halo ? PEN.halo : ink;",
-    "new": "  ctx.strokeStyle = halo ? PEN.halo : PEN.line;",
+    "file": "src/ui/ink/pen.js",
+    "old": "ctx.strokeStyle = halo ? PEN.halo : ink;",
+    "new": "ctx.strokeStyle = halo ? PEN.halo : PEN.line;",
     "tests": [
       "test/ui/fb0929d_mapkey.test.js"
     ]
   },
   {
     "name": "FB0929D-MAPKEY-the-glyph-fills-in-the-pen",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  ctx.fillStyle = halo ? PEN.halo : ink;",
-    "new": "  ctx.fillStyle = halo ? PEN.halo : PEN.line;",
+    "file": "src/ui/ink/pen.js",
+    "old": "ctx.fillStyle = halo ? PEN.halo : ink;",
+    "new": "ctx.fillStyle = halo ? PEN.halo : PEN.line;",
     "tests": [
       "test/ui/fb0929d_mapkey.test.js"
     ]

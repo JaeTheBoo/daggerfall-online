@@ -14,6 +14,7 @@ import {
 } from '../../src/systems/travel/travelViewFilters.js';
 import { FRIEND_CSS } from '../../src/net/social.js';
 import { hasCarriageGate } from '../../src/world/carriageStops.js';
+import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { wheelPath, WHEEL_SPOKES } from '../../src/ui/carriageWheel.js';
 import { buildInkMarks, paintCarriageWheel, carriageWheelAt, markReach, placeNames, CARRIAGE_WHEEL_R } from '../../src/ui/ink/inkMap.js';
 import { readTravellerMarks, travellerMarksKey } from '../../src/ui/partyMapMarks.js';
@@ -111,7 +112,11 @@ test('OW-HUBS law: a town stands a carriage when one of its blocks is a city gat
   // the held map's marks carry it
   const marks = buildInkMarks({ summaries: [], carriageAt: () => true });
   assert.deepEqual(marks, []);
-  assert.match(rd('src/ui/ink/inkMap.js'), /carriage: !!carriageAt\(m\.summary\),/);
+  // asked of the towns alone: a gate is a town's, and the answer is read off the place's blocks
+  const asked = [];
+  const summaries = Object.values(LOCATION_TYPES).map((locationType, mapID) => ({ mapPixelX: 207, mapPixelY: 213, locationType, mapID }));
+  const wheels = buildInkMarks({ summaries, isDiscovered: () => true, carriageAt: (s) => asked.push(s.locationType) }).filter((m) => m.carriage);
+  assert.deepEqual([asked, wheels.map((m) => m.kind)], [[LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage], ['city', 'hamlet', 'village']]);
   assert.match(rd('src/ui/ink/inkMap.js'), /for \(const \[beside, x, y, m\] of wheels\) paintCarriageWheel\(ctx, x, y, beside, m\);/);
   assert.match(rd('src/ui/heldMap.js'), /carriageAt: \(s\) => !!this\.deps\.carriageAt\?\.\(s\),/);
 });

@@ -128,9 +128,9 @@
   },
   {
     "name": "cull-per-point",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "        const draw =\n          visible(p.x, p.y, 8) ||\n          (i > 0 && meets(view, paperW, paperH, c[i - 1], p)) ||\n          (i + 1 < c.length && meets(view, paperW, paperH, p, c[i + 1]));",
-    "new": "        const draw = visible(p.x, p.y, 8);",
+    "file": "src/ui/ink/pen.js",
+    "old": "      isOnPaper(paper, point) ||\n      (i > 0 && segmentMeets(paper, chain[i - 1], point)) ||\n      (i + 1 < chain.length && segmentMeets(paper, point, chain[i + 1]));",
+    "new": "      isOnPaper(paper, point);",
     "tests": [
       "test/ui/heldmap.test.js"
     ]
@@ -146,9 +146,9 @@
   },
   {
     "name": "tracer-skips-loops",
-    "file": "src/ui/overworldModel.js",
-    "old": "  for (let i = 0; i < mask.length; i++) {\n    // pure loops\n    const m = mask[i];\n    if (!m) continue;\n    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);\n  }\n  return chains;",
-    "new": "  return chains;",
+    "file": "src/ui/ink/mapLines.js",
+    "old": "for (let i = 0; i < mask.length; i++) {\n    // pure loops\n    const m = mask[i];\n    if (!m) continue;\n    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);\n  }\n  return chains;",
+    "new": "\n  return chains;",
     "tests": [
       "test/ui/heldmap.test.js",
       "test/world/road/roads.test.js"
@@ -156,9 +156,9 @@
   },
   {
     "name": "carets-thinned-per-paint",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "      far: high.filter((h) => h.x % CARET_STEP.far === 0 && h.y % CARET_STEP.far === 0),",
-    "new": "      far: high.filter((h) => h.x % CARET_STEP.mid === 0 && h.y % CARET_STEP.mid === 0),",
+    "file": "src/ui/ink/bayChains.js",
+    "old": "[band, everyNth(step)]",
+    "new": "[band, everyNth(CARET_STEP.mid)]",
     "tests": [
       "test/ui/heldmap.test.js"
     ]

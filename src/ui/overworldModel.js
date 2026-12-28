@@ -36,7 +36,8 @@
 // imported from the classic window - one home, both skins.
 // ═══════════════════════════════════════════════════════════════════
 
-import { simplifyChain, SIMPLIFY_EPSILON } from './ink/mapLines.js';
+import { simplifyChain, SIMPLIFY_EPSILON, traceChains } from './ink/mapLines.js';
+import { TREELINE_BYTE, SNOWLINE_BYTE } from './ink/bayChains.js';
 import { CLIMATES, getPixelFromPixelID } from '../formats/mapsFile.js';
 import { SCALED_OCEAN_ELEVATION, BASE_HEIGHT_SCALE, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js'; // AUDIT EV F-DOC7: one home for the byte*8 base term
 import { getPixelColorIndex, checkLocationDiscovered } from './travel/travelMapWindow.js';
@@ -88,11 +89,6 @@ const DEFAULT_LAND = OVERWORLD_CLIMATE_COLORS[CLIMATES.Woodlands];
 const SHALLOWS = [40, 76, 96]; // byte 1-3 water shades toward the coast
 const HIGHLAND = [148, 142, 130]; // rock creeping in above the treeline
 const SNOWLINE = [232, 236, 240]; // the peaks
-/** Where the land tint starts lending itself to rock and then snow,
- *  in height-map bytes. SKIN. */
-export const TREELINE_BYTE = 64;
-export const SNOWLINE_BYTE = 104;
-
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** One vertex's tint before slope shading: water by depth, land by
@@ -337,7 +333,7 @@ export function reliefPoint(px, py, { heightBytes, width, height }, lift = 0) {
  *  they do at every junction. */
 export const RELIEF_LIFT = Object.freeze({ stream: 0.08, river: 0.11, track: 0.14, trunk: 0.2, route: 0.35 });
 
-export { simplifyChain, SIMPLIFY_EPSILON };
+export { simplifyChain, SIMPLIFY_EPSILON, traceChains, TREELINE_BYTE, SNOWLINE_BYTE };
 
 /** RR1 - Chaikin's corner cut, two passes: every corner becomes two
  *  points a quarter of the way along each leg, and the line rounds. */
@@ -356,71 +352,6 @@ export function chaikin(line, passes = 2) {
     pts = out;
   }
   return pts;
-}
-
-/** ROADS 25: THE TRACER. Basic Roads' arrays are one byte per pixel, an
- *  8-direction mask of the edges a path leaves through; a drawable
- *  chain is a run of pixels between two NODES (a junction, a dead end,
- *  or a bend - anything whose degree is not two). Every edge is walked
- *  once; a pure loop with no node is walked from any pixel on it. The
- *  mask layout is the painter's (N=128 clockwise to NW=1). */
-// The eight directions in the painter's order (N=128 clockwise to
-// NW=1): the bit, and the step it takes.
-const DIR_BIT = [128, 64, 32, 16, 8, 4, 2, 1];
-const DIR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
-const DIR_DY = [-1, -1, 0, 1, 1, 1, 0, -1];
-const POPCOUNT = new Uint8Array(256);
-for (let b = 0; b < 256; b++) {
-  let n = 0;
-  for (let i = 0; i < 8; i++) if (b & (1 << i)) n++;
-  POPCOUNT[b] = n;
-}
-/** AUDIT-MAP (perf): the walked edges are BITS in a per-pixel byte and
- *  the directions a table, where they were strings in a Set and a
- *  `find` per step - the same chains (checked identical on the shipped
- *  masks), eight times faster (roads 44 -> 8 ms, tracks 56 -> 5 ms),
- *  which is a hundred milliseconds off the held map's first open. */
-export function traceChains(mask, width, height) {
-  const walked = new Uint8Array(mask.length); // the bits of each pixel already walked
-  const chains = [];
-  const walk = (start, d) => {
-    const chain = [{ x: start % width, y: (start / width) | 0 }];
-    let i = start;
-    for (;;) {
-      if (walked[i] & DIR_BIT[d]) break;
-      walked[i] |= DIR_BIT[d];
-      const x = (i % width) + DIR_DX[d],
-        y = ((i / width) | 0) + DIR_DY[d];
-      if (x < 0 || y < 0 || x >= width || y >= height) break;
-      const j = y * width + x;
-      const back = (d + 4) & 7;
-      walked[j] |= DIR_BIT[back];
-      chain.push({ x, y });
-      if (POPCOUNT[mask[j]] !== 2) break;
-      let nd = -1;
-      for (let k = 0; k < 8; k++)
-        if (mask[j] & DIR_BIT[k] && k !== back) {
-          nd = k;
-          break;
-        }
-      if (nd < 0) break;
-      i = j;
-      d = nd;
-    }
-    if (chain.length > 1) chains.push(chain);
-  };
-  for (let i = 0; i < mask.length; i++) {
-    const m = mask[i];
-    if (!m || POPCOUNT[m] === 2) continue;
-    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);
-  }
-  for (let i = 0; i < mask.length; i++) {
-    // pure loops
-    const m = mask[i];
-    if (!m) continue;
-    for (let d = 0; d < 8; d++) if (m & DIR_BIT[d] && !(walked[i] & DIR_BIT[d])) walk(i, d);
-  }
-  return chains;
 }
 
 /** Each chain: simplified, rounded, lifted onto the relief. */

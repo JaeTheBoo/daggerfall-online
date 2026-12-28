@@ -380,8 +380,8 @@
   {
     "name": "R4-7-the-job-unheard",
     "file": "src/ui/tamrielInk.js",
-    "old": "onTamrielTrace((trace) => { if (trace) startTracedJob(trace); });",
-    "new": "",
+    "old": "{ startTracedJob(trace); return; }",
+    "new": "return;",
     "tests": [
       "test/world/smoothland.test.js"
     ]
@@ -425,8 +425,8 @@
   {
     "name": "R4-7-the-moved-trace-walked-on",
     "file": "src/ui/tamrielInk.js",
-    "old": "if (tamrielTrace() !== trace) return;",
-    "new": "if (false) return;",
+    "old": "    if (tamrielTrace() !== trace) return;   // another trace landed",
+    "new": "    if (false) return;   // another trace landed",
     "tests": [
       "test/world/smoothland.test.js"
     ]

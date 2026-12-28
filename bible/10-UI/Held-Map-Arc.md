@@ -14,12 +14,24 @@ canvas lies on `PAPER`, the measured sheet; the thumbs, which rest on the sheet,
 on the paper (`SCALE_MAX` 14). The sheet rises and lowers over 0.3 s. Travel is the host's own journey; there is no
 flight.
 
-**The ink** (`src/ui/ink/inkMap.js`). `buildInkModel` is pure: the coast from the land's boundary along pixel edges,
-smoothed; borders between land pixels of different regions; roads and tracks from Hazelnut's arrays only (the port's
+**The ink** (`src/ui/ink/inkMap.js`, its pens `pen.js`). `bayChains` is pure: the coast from the land's boundary along
+pixel edges, smoothed; borders between land pixels of different regions; roads and tracks from Hazelnut's arrays only (the port's
 generated Bay network is never drawn here); high ground as carets; names placed greedily by rank, an overlap dropped.
 Zoom bands: far (under 2.4 paper px per map px) inks coast, borders, roads, cities and region names, with tracks as a
 hair; mid (under 5.5) adds towns, temples, dungeons and tracks; near adds everything discovery admits. Place marks are
 their own layer (`syncMarksLayer`), so a pan does not repaint them. Nothing is a painted asset.
+
+**Off the page's thread.** What the map has to work out is made on workers (`src/ui/ink/mapInkWorker.js`), so the game
+goes on while it is made. One worker makes the Bay's lines, the continent's traced lines and the cut of the hands. Up
+to three more (`workersFor`) paint the land past the Bay as tiles of 256 device pixels (`src/ui/ink/tilePool.js`), each
+with its own copy of the road tiles it needs. The page reads the grids and the marks, asks, and draws what has landed. A
+tile not painted yet shows the nearest one kept, or the whole continent's coarse base, which is asked for while the map
+is still on the Bay. A map waiting for its lines shows its marks, and paints the lines as they land (`onMapInkLanded`).
+
+**Warmed ahead.** Once a world stands, `src/scenes/mapInkHost.js` has the hands cut, the places' names read and the
+Bay's lines made, in idle moments, so the first press of the map key finds them. Only a player who wears the held map
+pays for it. With no worker the page makes and paints all of it itself, as the same picture. `?mapinkthread=off` and
+`?maptilesthread=off` do that on purpose.
 
 **The card and Travel Options.** A click on a mark picks it; the card beside the paper uses the same pure laws as
 the classic window (ship restriction, the teleport fee asked with the pick). Travel Options' additions are ink: the
@@ -82,8 +94,15 @@ Travel Options' additions. The classic skin keeps DFU's window and Travel Option
 ## Code and tests
 
 - `src/ui/heldMap.js` - the window, key, marks and Find me
-- `src/ui/ink/inkMap.js` - the world ink and bands
+- `src/ui/ink/inkMap.js`, `pen.js`, `mapLines.js` - the world ink, its pens and bands, and the line laws
+- `src/ui/ink/bayGrids.js`, `bayChains.js`, `bayChainsKeep.js` - the Bay's lines: read, made and kept
 - `src/ui/tamrielInk.js` - the continent
+- `src/ui/ink/pastBayPaint.js` - the one painter of the land past the Bay, on the page or a worker
+- `src/ui/tamrielTiles.js`, `src/ui/pastBayTiles.js` - that land's kept tiles, and what a tile is painted from
+- `src/ui/ink/mapInkWorker.js`, `mapInkJobs.js`, `mapInkClient.js`, `tilePool.js`, `tilePaintJob.js` - the workers
+- `src/ui/map/heldSprite.js`, `src/ui/map/heldHands.js` - the hands' cut, and its one copy a page
+- `src/ui/map/keptPlaceNames.js` - the Bay's place names, each region read once
+- `src/scenes/mapInkHost.js` - what is warmed as a world stands
 - `src/ui/map/mapSkin.js`, `src/ui/map/mapScale.js` - the switch and the scale
 - `src/combat/heldPose.js`, `src/ui/quadMap.js` - the Morrowind arms
 - `test/ui/heldmap.test.js` - the window
@@ -91,6 +110,9 @@ Travel Options' additions. The classic skin keeps DFU's window and Travel Option
 - `test/ui/fb0929d_mapkey.test.js` - the key and mark colors
 - `test/ui/eventtip.test.js` - event hover cards
 - `test/ui/mappan.test.js` - the marks layer
+- `test/ui/ink/mapinkworker.test.js` - each worker's answer against the page's own
+- `test/ui/ink/awaytiles.test.js` - the tiles painted off the page: asked once, landed, stale, refused and let go
+- `test/ui/map/heldhands.test.js`, `test/scenes/mapinkhost.test.js` - the hands cut once, and the warm-up
 - `test/ui/bayleft_marks.test.js`, `test/ui/bayleft_find.test.js` - marks, waypoints and Find past the Bay
 - `test/ui/findfound.test.js` - found places past the Bay in the Find box, and their order
 - `test/combat/map3_heldpose.test.js` - the held pose and weapon gate

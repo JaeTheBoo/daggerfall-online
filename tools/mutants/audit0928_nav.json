@@ -114,18 +114,9 @@
   },
   {
     "name": "N8-the-held-maps-sheet-unhinted",
-    "file": "src/ui/heldMap.js",
+    "file": "src/ui/map/heldSprite.js",
     "old": "const ctx = sheet.getContext?.('2d', { willReadFrequently: true });",
     "new": "const ctx = sheet.getContext?.('2d');",
-    "tests": [
-      "test/ai/nav/audit0928_nav.test.js"
-    ]
-  },
-  {
-    "name": "N8-the-held-maps-thumbs-unhinted",
-    "file": "src/ui/heldMap.js",
-    "old": "const octx = off.getContext?.('2d', { willReadFrequently: true });",
-    "new": "const octx = off.getContext?.('2d');",
     "tests": [
       "test/ai/nav/audit0928_nav.test.js"
     ]

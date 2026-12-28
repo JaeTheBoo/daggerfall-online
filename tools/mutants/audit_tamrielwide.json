@@ -62,8 +62,8 @@
   {
     "name": "AUDIT-TW-D2-the-stamp-blind-to-a-find",
     "file": "src/ui/tamrielInk.js",
-    "old": "|${watersInkVersion()}|${discoveryGeneration()}`;",
-    "new": "|${watersInkVersion()}`;",
+    "old": "  return `${r}|${p}|${watersInkVersion()}|${discoveryGeneration()}`;",
+    "new": "  return `${r}|${p}|${watersInkVersion()}`;",
     "tests": [
       "test/world/worldWide/audit_tamrielwide.test.js"
     ],

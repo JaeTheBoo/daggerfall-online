@@ -11,19 +11,21 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  setArenaRoads, arenaRoadTiles, arenaRoadTilePixels, arenaRoadsVersion, roadTileKey, roadTileOfKey, beyondKey, ROAD_TILE,
+  setArenaRoads, mergeArenaRoads, arenaRoadTiles, arenaRoadsVersion, roadTileKey, roadTileOfKey, beyondKey, ROAD_TILE,
 } from '../src/world/arenaRoads.js';
 import {
   resetPastBayPlaces, addPastBayPlaces, pastBayPlacesIn, pastBayPlacesStamp, pastBayPlacesVersion, packPastBayPlaces, unpackPastBayPlaces,
 } from '../src/world/pastBayPlaces.js';
-import { arenaRoadInkAt, arenaRoadsIn, arenaRoadInk, arenaRoadSteps, pastBayStamp, paintPastBay, MARK_REACH_PX, DOTS_BELOW } from '../src/ui/tamrielInk.js';
+import { arenaRoadInkAt, arenaRoadsIn, arenaRoadSteps, pastBayStamp, paintPastBay, MARK_REACH_PX, DOTS_BELOW } from '../src/ui/tamrielInk.js';
 import { createTamrielTiles, levelOf, TILE_PX, LEVEL_STEPS, TILES_KEPT, TILE_BUDGET_MS } from '../src/ui/tamrielTiles.js';
 import { buildTamrielRegion, regionLattice, regionOf } from '../src/world/tamrielRoads.js';
 import { createRoadsWorkerState } from '../src/world/tamrielRoadsWorker.js';
 import { createTamrielRoadsHost } from '../src/scenes/tamrielRoadsHost.js';
 import { TerrainGenClient } from '../src/world/terrain/terrainGenClient.js';
 import { DIR } from '../src/world/road/roadNetwork.js';
-import { toPaper, FAR_TRACK_PEN } from '../src/ui/ink/inkMap.js';
+import { toPaper } from '../src/ui/ink/inkMap.js';
+import { FAR_TRACK_PEN } from '../src/ui/ink/pen.js';
+import { wholeRoadInk, tilePixelKeys } from './roadInk.mjs';
 import { LOCATION_TYPES } from '../src/formats/mapsFile.js';
 import { rollSpec } from '../src/world/tamrielRoads.js';
 import { hostText } from './hostText.mjs';   // HOST-SPLIT (at the merge of main): the world host read whole - its pixel build stands in scenes/pixelBuild.js
@@ -65,7 +67,7 @@ test('TESA15 the layer\'s tiles: a whole install stamps every tile holding a pix
   const later = { roads: run(new Map(), 600, 601, -100), tracks: new Map() };
   for (const [k, b] of later.roads) fresh.roads.set(k, b);
   setArenaRoads(fresh, later);
-  assert.equal(arenaRoadTilePixels(0, -1).size, 11, 'the tile the adds missed, its pixels with it');
+  assert.equal(tilePixelKeys(0, -1).length, 11, 'the tile the adds missed, its pixels with it');
   assert.deepEqual([arenaRoadTiles().get(roadTileKey(0, -1)), arenaRoadTiles().get(roadTileKey(9, -2))], [first, arenaRoadsVersion()], 'stamped by the first add, kept through the second');
   setArenaRoads(null);
   assert.equal(arenaRoadTiles().size, 0, 'none');
@@ -78,17 +80,15 @@ test('TESA15 the roads\' ink a tile at a time: each tile walked once and kept wh
   assert.equal(a.roads.length, 1);
   assert.equal(arenaRoadInkAt(0, -1), a, 'kept');
   const add = { roads: run(new Map(), 195, 199, -30), tracks: new Map() };
-  for (const [k, bits] of add.roads) layer.roads.set(k, (layer.roads.get(k) ?? 0) | bits);
-  layer.roads.set(beyondKey(199, -30), layer.roads.get(beyondKey(199, -30)) | DIR.E);
-  layer.roads.set(beyondKey(200, -30), layer.roads.get(beyondKey(200, -30)) | DIR.W);
-  setArenaRoads(layer, add);
+  add.roads.set(beyondKey(199, -30), DIR.W | DIR.E); add.roads.set(beyondKey(200, -30), DIR.W);   // joined to the road that stands
+  setArenaRoads(mergeArenaRoads(layer, add), add);
   assert.equal(arenaRoadInkAt(0, -1), a, 'the tile the add missed: its ink as it was');
   assert.notEqual(arenaRoadInkAt(3, -1), b, 'the add\'s: walked again');
   assert.deepEqual(arenaRoadInkAt(3, -1).roads.flat().map((p) => p.x).sort((p, q) => p - q).at(0), 195.5, 'the longer road');
   assert.deepEqual(arenaRoadInkAt(9, 9), { roads: [], tracks: [] }, 'a tile with none');
   assert.equal(arenaRoadsIn(64, -64, 127, -1).roads.length, 1, 'tile (1, -1) holds none, its rim\'s (0, -1) does');
   assert.equal(arenaRoadsIn(192, -64, 255, -1).roads.length, 1);
-  const whole = arenaRoadInk(layer);
+  const whole = wholeRoadInk(layer);
   assert.equal(whole.roads.length, 2, 'the whole layer: every tile\'s');
 });
 
@@ -98,7 +98,7 @@ test('TESA15 the far view: the pixels\' steps as they lie, two-point chains cent
   layer.roads.set(beyondKey(12, -31), DIR.S); layer.roads.set(beyondKey(12, -30), layer.roads.get(beyondKey(12, -30)) | DIR.N);   // a step north
   layer.tracks.set(beyondKey(100, -30), DIR.W);   // one-sided, west: a gate's step into its city
   setArenaRoads(layer);
-  assert.deepEqual([...arenaRoadTilePixels(0, -1)].sort((a, b) => a - b), [beyondKey(10, -30), beyondKey(11, -30), beyondKey(12, -31), beyondKey(12, -30)].sort((a, b) => a - b));
+  assert.deepEqual(tilePixelKeys(0, -1).sort((a, b) => a - b), [beyondKey(10, -30), beyondKey(11, -30), beyondKey(12, -31), beyondKey(12, -30)].sort((a, b) => a - b));
   const steps = arenaRoadSteps(0, -64, 127, -1);
   const seg = (c) => `${c[0].x},${c[0].y}>${c[1].x},${c[1].y}`;
   assert.deepEqual(steps.roads.map(seg).sort(), ['10.5,-29.5>12.5,-29.5', '12.5,-30.5>12.5,-29.5'].sort(), 'each step once, the run east one chain');
@@ -106,8 +106,8 @@ test('TESA15 the far view: the pixels\' steps as they lie, two-point chains cent
   const add = { roads: run(new Map(), 300, 301, -100), tracks: new Map() };
   for (const [k, b] of add.roads) layer.roads.set(k, b);
   setArenaRoads(layer, add);
-  assert.equal(arenaRoadTilePixels(4, -2).size, 2, 'an add\'s pixels with its tile');
-  assert.equal(arenaRoadTilePixels(0, -1).size, 4);
+  assert.equal(tilePixelKeys(4, -2).length, 2, 'an add\'s pixels with its tile');
+  assert.equal(tilePixelKeys(0, -1).length, 4);
   setArenaRoads(null);
   assert.deepEqual(arenaRoadSteps(0, -64, 127, -1), { roads: [], tracks: [] });
 });
@@ -386,7 +386,7 @@ test('TESA15 the painter: at far each pixel\'s steps, in to the Bay\'s scale the
 
 test('TESA15 the window and the world: the kept tiles over paintPastBay and the word, at the sheet\'s dpr, painted again while owed, let go on close; a landing repaints the window and moves no static key (AUDIT TESA II M9); the hover\'s name off the one roll; the build handed the held pixels (mutant: each seam)', () => {
   const H = read('src/ui/heldMap.js'), W = hostText('src/scenes/world.js'), I = read('src/ui/tamrielInk.js');
-  assert.match(H, /tiles: \(this\._pastBayTiles \?\?= createTamrielTiles\(\{ paint: \(c, v, w, h, o, job\) => paintPastBay\(c, v, \{ \.\.\.o, paperW: w, paperH: h \}, job\), stamp: pastBayStamp \}\)\), dpr: env\.dpr, settling \};/);   // PIN MOVED (AUDIT TESA II M10): the tile's job handed through
+  assert.match(H, /tiles: \(this\._pastBayTiles \?\?= createPastBayTiles\(\)\), dpr: env\.dpr, settling \};/);
   assert.match(H, /if \(this\._pastBayTiles\?\.takePending\(\)\) \{ this\._staticKey = ''; this\._dirty = true; \}/);
   assert.match(H, /this\._pastBayTiles\?\.clear\(\);/);
   // PIN MOVED (AUDIT TESA II M9): the places' and the roads' landing repaints the window from its tick - the tiles compare
@@ -394,7 +394,7 @@ test('TESA15 the window and the world: the kept tiles over paintPastBay and the 
   assert.match(H, /const pastBay = `\$\{arenaRoadsVersion\(\)\}\|\$\{pastBayPlacesVersion\(\)\}`;\n\s+if \(pastBay !== this\._pastBayWord\) \{ this\._pastBayWord = pastBay; this\._staticKey = ''; this\._dirty = true; \}/);
   const staticKey = H.slice(H.indexOf('      staticKey: () => ['), H.indexOf("      ].join('|'),", H.indexOf('      staticKey: () => [')));
   assert.doesNotMatch(staticKey, /pastBayPlacesVersion\(\)|arenaRoadsVersion\(\)/);
-  assert.match(I, /if \(opts\.tiles\) opts\.tiles\.draw\(ctx, view, \{ paperW, paperH, dpr: opts\.dpr \?\? 1, key: `\$\{band\}\|\$\{continent \? 1 : 0\}\|\$\{JSON\.stringify\(past\.filters\)\}\|\$\{JSON\.stringify\(past\.inks\)\}\|\$\{past\.portsOnly \? 1 : 0\}`, paint: past, \.\.\.\(opts\.settling \? \{ budgetMs: 0, force: false \} : \{\}\), base: baseOf\(past, ink\) \}\);/, 'the key: the band, the continent, the filters, the hues, the Ports filter');   // PIN MOVED (MAP-WHOLE): and the base under every tile owed; PIN MOVED (BAY-LEFT-MAPS C11, test/ui/bayleft_find.test.js): and the Ports filter
+  assert.match(I, /if \(opts\.tiles\) opts\.tiles\.draw\(ctx, view, \{ paperW, paperH, dpr: opts\.dpr \?\? 1, key: `\$\{band\}\|\$\{continent \? 1 : 0\}\|\$\{JSON\.stringify\(past\.filters\)\}\|\$\{JSON\.stringify\(past\.inks\)\}\|\$\{past\.portsOnly \? 1 : 0\}`, paint: past, \.\.\.\(opts\.settling \? \{ budgetMs: 0, force: false \} : \{\}\), version: pastBayVersion\(\), base: baseOf\(past, ink\) \}\);/, 'the key: the band, the continent, the filters, the hues, the Ports filter');   // PIN MOVED (MAP-WHOLE): and the base under every tile owed; PIN MOVED (BAY-LEFT-MAPS C11, test/ui/bayleft_find.test.js): and the Ports filter
   assert.match(W, /const tamrielRoadHeld = \(\) => \(_arenaTemplates \? arenaPixels\(\)\?\.stood\.filter\(\(p\) => arenaTemplateOf\(_arenaTemplates, p\)\)\.map\(\(p\) => \(\{ x: p\.bx, y: p\.by \}\)\) : null\) \?\? \[\];/);
   assert.match(W, /window\.__tesaPlaces = \(x0, y0, x1, y1\) => pastBayPlacesIn\(x0, y0, x1, y1\);/);
   assert.match(W, /tamrielPlacesIn: tamrielLand \? \(x0, y0, x1, y1\) => knownPastBayIn\(x0, y0, x1, y1\) : null,/, 'the map seam: the regions\' places - PIN MOVED (AUDIT TAMRIEL-WIDE D2): the known ones');

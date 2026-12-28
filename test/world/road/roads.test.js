@@ -398,14 +398,15 @@ test('ROADS 25: the network is traced into chains, simplified, rounded and lifte
   // same simplify/Chaikin pair, and inked ONLY when the network is the
   // mod's own arrays (the `source` word world/roadsProducer.js puts on
   // it), never the port's generated one (bible/03-World/Roads.md).
-  const ink = fs.readFileSync('src/ui/ink/inkMap.js', 'utf8');
-  assert.match(ink, /if \(!net \|\| net\.source !== 'basic-roads'\) return \{ roads: \[\], tracks: \[\] \};/, 'only the mod\'s arrays are inked');
-  assert.match(ink, /traceChains\(mask, width, height\)\.map\(\(c\) => roundCorners\(simplifyChain\(centre\(c\)\)\)\)/, 'traced, simplified, rounded (the bounded cut) - the ROADS 25 chain');
+  const read = (name) => fs.readFileSync(`src/ui/ink/${name}`, 'utf8');
+  const ink = read('inkMap.js'), pen = read('pen.js');
+  assert.match(read('bayGrids.js'), /if \(net\?\.source !== 'basic-roads'\) return \{ roads: null, tracks: null \};/, 'only the mod\'s arrays are inked');
+  assert.match(read('mapLines.js'), /traceChains\(mask, width, height\)\.map\(\(chain\) => roundCorners\(simplifyChain\(centred\(chain\)\)\)\)/, 'traced, simplified, rounded (the bounded cut) - the ROADS 25 chain');
   // PIN MOVED (TESA13): the two strokes are inkMap's strokePaths now - the Bay's ink and the continent's one home
   assert.match(ink, /strokePaths\(stroke, model, band, opts\.filters \?\? \{\}\);/, 'the Bay\'s paint hands its model');
   // PIN MOVED (AUDIT TESA II M10): a kind's pen is inkMap pathPen's, strokePaths' and the past-Bay paint's one law
-  assert.match(ink, /if \(kind === 'roads'\) return \{ width: band === 'far' \? 1 : 1\.5, style: PEN\.line, dash: null \};/, 'the roads are LINES in the pen');
-  assert.match(ink, /: \{ width: 1, style: PEN\.soft, dash: \[2, 3\] \};/, 'the tracks dotted and softer under them');   // PIN MOVED (AUDIT TESA II M10): pathPen
+  assert.match(pen, /if \(kind === 'roads'\) return \{ width: band === 'far' \? 1 : 1\.5, style: PEN\.line, dash: null \};/, 'the roads are LINES in the pen');
+  assert.match(pen, /: \{ width: 1, style: PEN\.soft, dash: \[2, 3\] \};/, 'the tracks dotted and softer under them');   // PIN MOVED (AUDIT TESA II M10): pathPen
   // the model's own order of the four classes is still the law the
   // retired renderer read: water under the tracks, tracks under the trunk
   assert.deepEqual(Object.keys(roadModel({}, ctx)), ['stream', 'river', 'track', 'trunk']);
@@ -538,9 +539,9 @@ test('ROADS 12: the two chips ride the store, default shown, and the relief is k
   // store, the classic window's chips still set them, and the held map
   // READS them at paint time - a flag TRUE hides its layer, the classic
   // inversion (AUDIT 47 A1's law: read from the store, not assumed).
-  const ink = (await import('node:fs')).readFileSync('src/ui/ink/inkMap.js', 'utf8');
-  assert.match(ink, /for \(const kind of PATH_KINDS\) \{\n\s+if \(filters\[kind\]\) continue;/, 'a hidden roads flag is not inked');   // PIN MOVED (TESA13): inkMap strokePaths; PIN MOVED (AUDIT TESA II M10): a kind at a time
-  assert.match(ink, /return band === 'far'\n\s*\? \{ width: FAR_TRACK_PEN, style: PEN\.soft, dash: null \}\n\s*: \{ width: 1, style: PEN\.soft, dash: \[2, 3\] \};/, 'the tracks likewise - PIN MOVED (TESA15): a hair at the far band; PIN MOVED (AUDIT TESA II M10): pathPen');
+  const pen = (await import('node:fs')).readFileSync('src/ui/ink/pen.js', 'utf8');
+  assert.match(pen, /for \(const kind of PATH_KINDS\) \{\n\s+if \(filters\[kind\]\) continue;/, 'a hidden roads flag is not inked');   // PIN MOVED (TESA13): inkMap strokePaths; PIN MOVED (AUDIT TESA II M10): a kind at a time
+  assert.match(pen, /return band === 'far'\n\s*\? \{ width: FAR_TRACK_PEN, style: PEN\.soft, dash: null \}\n\s*: \{ width: 1, style: PEN\.soft, dash: \[2, 3\] \};/, 'the tracks likewise - PIN MOVED (TESA15): a hair at the far band; PIN MOVED (AUDIT TESA II M10): pathPen');
   // MAP-FIELD2: `names` is a literal null now (Mac: the town names are
   // clutter) - what this pin is about is the FILTERS being the live
   // store object, which is unchanged.
