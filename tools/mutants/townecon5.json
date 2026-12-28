@@ -343,8 +343,8 @@
   {
     "name": "TOWNECON-AUDIT2-LIV2-band-ignored",
     "file": "src/systems/livingWorld/trips.js",
-    "old": "if (marketDay(to, d, world.marketBandOf?.(to, d) ?? null))",
-    "new": "if (marketDay(to, d, world.marketBandOf?.(to, d) && null))",
+    "old": "      if (marketDay(to, d, band)) { day = d; break; }",
+    "new": "      if (marketDay(to, d, band && null)) { day = d; break; }",
     "tests": [
       "test/systems/livingWorld/townecon_living.test.js"
     ],
@@ -353,8 +353,8 @@
   {
     "name": "TOWNECON-AUDIT2-LIV2-band-wrong-day",
     "file": "src/systems/livingWorld/trips.js",
-    "old": "if (marketDay(to, d, world.marketBandOf?.(to, d) ?? null))",
-    "new": "if (marketDay(to, d, world.marketBandOf?.(to, d + 3) ?? null))",
+    "old": "world.marketBandOf(to, d) : null;",
+    "new": "world.marketBandOf(to, d + 3) : null;",
     "tests": [
       "test/systems/livingWorld/townecon_living.test.js"
     ],

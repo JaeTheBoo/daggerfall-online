@@ -81,7 +81,8 @@ a gate first; a pirate flagship starts the quest the mod never starts.
   crew, ship life, wire
 - `src/scenes/naval/navalHost.js` - the host; `src/render/navalRender.js` - the picture; `src/ui/naval/` - the UI
 - `src/scenes/naval/laneShips.js` - the lanes' packets about the player, handed to the host
-- `src/scenes/naval/worldLanesClient.js`, `worldLanesWorker.js` - the lanes past the Bay made on their own worker
+- `src/scenes/naval/worldLanesClient.js`, `worldLanesWorker.js` - the lanes past the Bay made on their own worker,
+  and what each reader of them waits for
 - `test/systems/naval/nav_a_guns.test.js`, `nav_b_picture.test.js`, `nav_c_ships.test.js`, `nav_d_boarding.test.js`,
   `nav_g_online.test.js`, `nav_h_host.test.js`, `nav_r_raiders.test.js` - the slices
 - `test/systems/naval/shiplife.test.js`, `fishboats.test.js`, `crewcompanions.test.js`, `shipwatch.test.js`,

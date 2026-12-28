@@ -2168,7 +2168,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const townEcon = createTownEconHost({ online: isOnlinePage, townOf: (mapId) => _townOfMapId.get(mapId), seatAt: seatHere, nowMs: battleNowMs, chapters: chapterSheet, clockHeard: () => _sharedClockHeard,   // AUDIT TOWN-ECON LAW-2: the relay's clock, as every shared day is (AUDIT TOWN-ECON 2 CLI-6: a tick's life the relay's once heard); TE3: the chapters' patrons
     seats: () => (seatBook?.open === true ? seatBook.data?.seats ?? null : null), seatsHeard: () => !seatBook || seatBook.open != null, onBandsReady: () => _livingTripMemo.clear(),   // unread: nothing said of the area, never "no guild"; AUDIT TOWN-ECON 2 CLI-1: the market's band kept once the shares and the seats have answered, the trips planned before made again
     raidedAt: (px, py) => raidingPartiesOn() && raidState().raids.some((r) => r.px === px && r.py === py && raidActive(r, worldMinutes())), regionHere: () => { const p = playerTravelPixel(); try { return maps.getRegionIndexAt(p.x, p.y); } catch { return null; } },   // AUDIT TOWN-ECON 2 SVC-1: the `/town audit`'s region
-    locAt: (x, y) => locationIndex.get(`${x},${y}`)?.mapTableData ?? null, portLanes: () => (_lanesReady && mapDict ? worldLanes.all() : null), bayLanes: () => (_lanesReady && mapDict ? worldLanes.bay() : null) });   // TE2: a Watch tick is kept where a town stands; SEA-TRADE: a port's town and its lanes (the lanes once they stand - BOOT-TDZ II; WW7-10: the world's)
+    locAt: (x, y) => locationIndex.get(`${x},${y}`)?.mapTableData ?? null, portLanes: () => (lanesStand() ? worldLanes.all() : null), bayLanes: () => (_lanesReady && mapDict ? worldLanes.bay() : null) });   // TE2: a Watch tick is kept where a town stands; SEA-TRADE: a port's town and its lanes (the lanes once they stand - BOOT-TDZ II; WW7-10: the world's)
   // SEASON1 part two: a Storm Season's slow sea, on every voyage this client reckons (systems/travel/travel.js) - online alone
   setSeaTide(seatBook ? (end) => (seatBook.tideAt(maps.getRegionIndexAt(end.x, end.y)) === 'storms' ? TIDE_EFFECTS.stormsSea : 1) : null);
   registerEntityFold(FESTIVE_FOLD, (e) => (e === playerEntity && seatEdicts.festive() ? festiveMods(STAT_KEYS_ORDER) : EMPTY_MODS));
@@ -3258,12 +3258,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // each where her clock has her (the shared one the naval host stands and steers her by, raidNowMs): aboard under way,
   // ashore at home, or ashore at the far port as her visitors - while the Bay's ships sail (the naval host on); off, a
   // port's sailors keep their own days ashore
-  // BOOT-TDZ II (2026-10-10, the owner's players: "boot failed: cannot access 'WW' before initialization"): THE BAY'S
-  // LANES ARE ASKED ONLY ONCE THEY STAND. Their bindings (laneNet's `_laneNet`, `_laneWays`, laneOpen, laneOpenNative,
-  // raidNowMs) are declared thirty thousand lines below, past the boot's own first build - and that build deals a port
-  // town's trips and crews, which asked them in their temporal dead zone and threw. Until they stand the lanes answer
-  // as the map unread does (lanesFrom: undefined, asked again; no crew ashore, no sailor's berth).
+  // The lanes' bindings are declared far below, past the boot's own first build, which already deals a port town's trips
+  // and crews: `_lanesReady` holds every reader off them until then.
   let _lanesReady = false;
+  /** Whether the world's lanes stand for a reader: past the Bay a worker makes them (scenes/naval/worldLanesClient.js), a
+   *  second or more of work. Until then each reader answers "not yet" and asks again: a town's lanes are undefined, no
+   *  crew is ashore, no sailor has a berth. */
+  const lanesStand = () => _lanesReady && !!mapDict && lanesAhead.lanesReady();
+  /** ...and every lane's way with them, for a reader that may ask any of them. */
+  const everyWayStands = () => lanesStand() && lanesAhead.everyWayReady();
   const livingLaneWay = (lane) => worldLanes.way(lane);   // WW3: the world's lanes' one book of ways (scenes/naval/worldLanes.js)
   const livingPacketAt = (b) => { const way = livingLaneWay(b.lane); return way ? packetAt(b.lane, way, raidNowMs(), b.k, b.count) : null; };
   const livingSailing = () => !!naval?.enabled && !!mapDict;
@@ -3276,22 +3279,22 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // for its travellers to sail and its visitors to come off the ships by; the map read first (pure: every reader's alike).
   // AUDIT WW F7: the lanes' books (a lane's packets, a town's lanes, a port's berths) scenes/livingWorld/livingLanes.js's,
   // made again when the world's lanes or places move
-  const livingLanes = createLivingLanes({ lanes: () => laneNet(), way: livingLaneWay, townOfPort: livingTownOfPort, sailorsOf: livingSailorsOf, generation: livingIndex.generation });
+  const livingLanes = createLivingLanes({ lanes: () => laneNet(), way: livingLaneWay, townOfPort: livingTownOfPort, sailorsOf: livingSailorsOf, generation: livingIndex.generation, wayReady: (lane) => lanesAhead.wayReady(lane) });
   livingTripWorld.lanesFrom = (town) => {
     if (!town?.port) return [];
-    if (!mapDict || (typeof _lanesReady !== 'undefined' && !_lanesReady)) return undefined;   // BOOT-TDZ II: the lanes not yet standing are the map unread (typeof: a lifted slice without the flag)
+    if (!lanesStand()) return undefined;
     return livingLanes.from(town);
   };
   /** Where one of a port's sailors is now ('home', 'sea', 'abroad'), null for anyone else or the ships not sailing. */
   const livingAshore = (town, res) => {
-    if ((typeof _lanesReady !== 'undefined' && !_lanesReady) || res.job !== 'sailor' || res.town !== town?.mapId || !town?.port || !livingSailing()) return null;   // its own sailors: a visiting crew is the crews' own
+    if (res.job !== 'sailor' || res.town !== town?.mapId || !town?.port || !lanesStand() || !livingSailing()) return null;   // its own sailors: a visiting crew is the crews' own
     const portId = portIdOf(town), book = livingLanes.berths(portId);
-    return sailorAt(berthOf(res, book.sailors, book.packets), portId, livingPacketAt).at;
+    return book ? sailorAt(berthOf(res, book.sailors, book.packets), portId, livingPacketAt).at : null;
   };
   /** The hands of the packets lying at a port from elsewhere, each ashore from her making fast to her sailing (the
    *  clock's minutes, at its rate now). */
   const livingCrews = (town) => {
-    if ((typeof _lanesReady !== 'undefined' && !_lanesReady) || !town?.port || !livingSailing()) return [];   // BOOT-TDZ II
+    if (!town?.port || !lanesStand() || !livingSailing() || !livingLanes.crewsReady(portIdOf(town))) return [];
     const nowS = raidNowMs() / 1000, t = skyMinutes(), rate = livingBaseRate();
     const day = Math.floor((t - 240) / 1440);
     return crewsAshore(portIdOf(town), laneNet(), livingLanes.count, livingPacketAt, livingSailorsOf).flatMap((c) => {
@@ -9259,7 +9262,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** A map pixel's distance to the nearest land (systems/naval/etherCrossing.js createCrossLand - the map's one water law,
    *  seaPixel; HOST-SPLIT, SEA VENTURES: out of bootWorld), and SEA-ROWS: to the sea the world sails (createCrossSea - the
    *  world's lanes and the day's serpent, read when asked: both stand further down). */
-  const crossLandPx = createCrossLand(seaPixel), crossSeaPx = createCrossSea(() => worldLanes, () => serpentOmen?.current?.()?.site);
+  const crossLandPx = createCrossLand(seaPixel), crossSeaPx = createCrossSea(() => (everyWayStands() ? worldLanes : null), () => serpentOmen?.current?.()?.site);
   /** The way the helm's waters offer now: 'out' only where the crossing out is this game's (AUDIT CAPTAIN'S SEA G2), 'home'
    *  in the Veil under any skin. */
   const crossWayHere = () => {
@@ -22149,7 +22152,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // game standing the land past the Bay whole; a game without it the hub's word of the site the accounts agree on; none
     // before the map's data has come (asked again - systems/serpent/serpentOmen.js SITE_RETRY_MS)
     site: (day) => {
-      if (!maps || !mapDict) return null;
+      if (!maps || !everyWayStands()) return null;
       try {
         return worldSerpentSite(day, worldLanes, serpentLink.toldAt);   // WW7-12: every lane of the world, standing them whole; else the hub's word of the agreed site
       } catch (e) { console.warn('[serpent] no site', e?.message ?? e); return null; }
@@ -29356,9 +29359,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   // over its water, as they always were; and the sea's past it, between the world's ports (world/worldWide/worldPorts.js)
   // over the continent's sea where its land stands - one book of both, each lane's way kept once
   const worldLanes = createWorldLanes({ mapDict: () => mapDict, maps, portIds: PORT_LOCATION_IDS, ports: worldPorts, bayOpen: laneOpen, bayOpenNative: laneOpenNative, water: tvWater, beyond: () => tamrielLand, kernel: kernelSea });   // the kernel's sea
-  const laneFeed = createLaneShips({ lanes: worldLanes, here: () => playerTravelPixel(), clock: () => raidNowMs(), naval: () => naval, ready: () => !!mapDict, state,
-    ahead: createWorldLanesAhead({ lanes: worldLanes, ports: worldPorts, world: () => ({ woodsBytes, climatePak: maps.climatePak, tamriel: tamrielLand, ether: etherSea }) }) });   // the lanes past the Bay off the page's thread
-  _lanesReady = true;   // BOOT-TDZ II: every binding the lanes read stands from here (raidNowMs above it)
+  const lanesAhead = createWorldLanesAhead({ lanes: worldLanes, ports: worldPorts, playerAt: () => playerTravelPixel(), world: () => ({ woodsBytes, climatePak: maps.climatePak, tamriel: tamrielLand, ether: etherSea }) });   // the lanes past the Bay off the page's thread
+  const laneFeed = createLaneShips({ lanes: worldLanes, here: () => playerTravelPixel(), clock: () => raidNowMs(), naval: () => naval, ready: () => !!mapDict, state, ahead: lanesAhead });
+  _lanesReady = true;   // every binding the lanes read stands from here (raidNowMs above it)
   /** The lanes of the whole world - every client's the same: the Bay's, then the ones past it. */
   function laneNet() { return worldLanes.all(); }
   function laneShips() { laneFeed.step(); }

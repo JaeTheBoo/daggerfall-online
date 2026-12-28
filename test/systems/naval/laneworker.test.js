@@ -91,10 +91,15 @@ test("THE FEED WAITS FOR THE WORKER'S BOOKS: while the worker makes what lies pa
   sameList(handed[0], /** @type {any[]} */ (freshList), 'the list a feed making it all at once hands over');
 });
 
-/** A page's lane book the ahead reads, as a fake: `unmade` whether a list would make anything past the Bay. */
+/** A page's lane book the ahead reads, as a fake: `unmade` whether a list would make anything past the Bay, `lanesStand`
+ *  whether the lanes there stand, `ways` the keys of the lanes whose way is made. */
 function fakeBook() {
   const book = {
     unmade: true,
+    lanesStand: false,
+    /** @type {Set<string>} */ ways: new Set(),
+    pastBayStands: () => book.lanesStand,
+    wayStands: (/** @type {any} */ lane) => book.ways.has(lane.key),
     /** @type {any[]} */ kept: [],
     madeHere: 0,
     bayPorts: () => [{ id: 7, name: 'Daggerfall' }],
@@ -147,6 +152,8 @@ function fakeHandlers(
   };
 }
 
+/** Where the ahead's player stands. */
+const PLAYER_AT = Object.freeze({ x: 207, y: 213 });
 /** The ahead over `book` and `handlers`, its ports at `portsAt.version`. */
 function aheadOver(
   book,
@@ -163,6 +170,7 @@ function aheadOver(
       tamriel: true,
       ether: true,
     }),
+    playerAt: () => PLAYER_AT,
     makeWorker,
     search,
     log,
@@ -202,6 +210,40 @@ test('THE PAGE ASKS ONE LIST AT A TIME: asked each frame while the worker is at 
   );
   assert.equal(book.madeHere, 0, 'nothing made on the page');
   assert.equal(ahead.client.counts.answeredOnWorker, 2);
+});
+
+test("EACH READER WAITS FOR ITS OWN PART: the world's lanes are asked for at the player's pixel, one lane's way and every lane's for the whole world; whoever asks, one ask is at work at a time; with no worker each goes on at once and nothing is posted (mutants: the lanes' readers wait for the ways too; a way asked at the player's pixel)", async () => {
+  const book = fakeBook();
+  /** @type {any[]} */ const askedFor = [];
+  const handlers = fakeHandlers((here) => {
+    askedFor.push(here);
+    return { beyond: [], cross: [], beyondWays: [], crossWays: [] };
+  });
+  const { ahead } = aheadOver(book, handlers);
+  const lane = { key: 'far-lane' };
+  assert.equal(ahead.lanesReady(), false);
+  assert.equal(ahead.wayReady(lane), false);
+  assert.equal(ahead.everyWayReady(), false);
+  await settle();
+  assert.deepEqual(askedFor, [{ ...PLAYER_AT }], 'one ask, for the lanes, about the player');
+  book.lanesStand = true;
+  book.unmade = true;
+  assert.equal(ahead.lanesReady(), true, 'the lanes stand: their readers go on, the ways aside');
+  assert.equal(ahead.wayReady(lane), false);
+  await settle();
+  assert.deepEqual(askedFor.slice(1), [null], "a way still to make: every lane's asked for");
+  book.ways.add(lane.key);
+  book.unmade = true;
+  assert.equal(ahead.wayReady(lane), true);
+  assert.equal(ahead.everyWayReady(), false, 'another way still to make');
+  await settle();
+  assert.deepEqual(askedFor.slice(2), [null]);
+  assert.equal(ahead.everyWayReady(), true, 'kept: every way stands');
+  const alone = fakeBook();
+  const idle = fakeHandlers();
+  const onPage = aheadOver(alone, idle, { makeWorker: () => /** @type {any} */ (null) }).ahead;
+  assert.deepEqual([onPage.lanesReady(), onPage.wayReady(lane), onPage.everyWayReady()], [true, true, true]);
+  assert.equal(idle.seen.world + idle.seen.jobs + alone.madeHere, 0, 'no worker: nothing posted, nothing made ahead');
 });
 
 test('WITH NO WORKER THE PAGE MAKES IT: no Worker to be made, ?lanesthread=off and a list with nothing left to make are ready at once and post nothing - the feed makes the lanes a piece a frame as before (mutant: no worker waited for)', () => {
@@ -306,6 +348,25 @@ test("THE PAGE KEEPS AN ANSWER ONLY FOR THE PICTURE AND THE PORTS IT WAS ASKED U
   const other = { ...way, len: 999 };
   book.keepPastBay({ ...made, beyondWays: [['1-2', other]] }, { trace: tamrielTrace(), version: 'ports-2' });
   assert.deepEqual(book.way(lane), way, 'the way made first stays');
+  // the ways of the lanes out of reach: asked of the whole world alone
+  const farLane = { key: '3-4', a: end(3, 4000), b: end(4, 4100) };
+  const bayEnd = { ...end(5, 200), py: 200, road: { x: 200, y: 200 } };
+  portsAt.version = 'ports-4';
+  assert.equal(book.pastBayStands(), false);
+  book.keepPastBay({ ...made, beyond: [lane, farLane] }, { trace: tamrielTrace(), version: 'ports-4' });
+  assert.equal(book.pastBayStands(), true);
+  assert.equal(book.pastBayUnmade(here), false, 'every lane in reach has its way');
+  assert.equal(book.pastBayUnmade(null), true, 'one out of reach has none');
+  assert.deepEqual(
+    [lane, farLane, { key: '5-6', a: bayEnd, b: bayEnd }, { key: '5-1', a: bayEnd, b: lane.a, cross: true }].map(
+      book.wayStands,
+    ),
+    [true, false, true, false],
+    "a made way, one to make, the Bay's own lane, and one across the edge with none",
+  );
+  book.keepPastBay({ ...made, beyondWays: [['3-4', null]] }, { trace: tamrielTrace(), version: 'ports-4' });
+  assert.equal(book.wayStands(farLane), true, 'no water joins its ports: that is known too');
+  assert.equal(book.pastBayUnmade(null), false);
   portsAt.version = 'ports-3';
   assert.equal(book.pastBayUnmade(here), true, 'the ports moved: to make again');
 });

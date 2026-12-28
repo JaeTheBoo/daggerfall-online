@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { HAS_LANES_WORLD, pastBayLanesWorld } from './pastBayLanesWorld.mjs';
 import { inProcessWorker, settle } from '../../inProcessWorker.mjs';
 import { createWorldLanesAhead } from '../../../src/scenes/naval/worldLanesClient.js';
+import { createLivingLanes } from '../../../src/scenes/livingWorld/livingLanes.js';
 import { lanesOfWorld, readersOfWorld, worldLanesHandlers } from '../../../src/scenes/naval/worldLanesWorker.js';
 import { createKernelSea } from '../../../src/world/water/kernelSea.js';
 import { ETHER_BOX } from '../../../src/world/ethericSea.js';
@@ -71,13 +72,32 @@ function placesOf(world, reference) {
   ];
 }
 
-/** Ask until the ahead calls the list ready, the in-process worker answering between asks. */
-async function untilReady(ahead, here) {
+/** Ask until a reader goes on, the in-process worker answering between asks. @param {() => boolean} isReady */
+async function untilGoesOn(isReady) {
   for (let turn = 0; turn < SETTLE_TURNS; turn++) {
-    if (ahead.ready(here)) return turn;
+    if (isReady()) return turn;
     await settle();
   }
   assert.fail(`no answer in ${SETTLE_TURNS} turns`);
+}
+/** Ask until the ahead calls the ship feed's list ready. */
+const untilReady = (/** @type {any} */ ahead, /** @type {{ x: number, y: number }} */ here) =>
+  untilGoesOn(() => ahead.ready(here));
+
+/** The living world's lanes over a lane book, each port its own town. @param {any} book @param {(lane: any) => boolean} [wayReady] */
+function livingOver(book, wayReady) {
+  const towns = new Map(
+    book.all().flatMap((lane) => [lane.a, lane.b].map((port) => [port.id, { ...port, port: true }])),
+  );
+  const living = createLivingLanes({
+    lanes: book.all,
+    way: book.way,
+    townOfPort: (id) => towns.get(id) ?? null,
+    sailorsOf: () => [],
+    generation: () => 1,
+    ...(wayReady ? { wayReady } : {}),
+  });
+  return { living, towns: [...towns.values()] };
 }
 
 test(
@@ -128,6 +148,7 @@ test(
       lanes: page,
       ports: world.ports,
       world: world.source,
+      playerAt: () => ({ x: 0, y: 0 }),
       makeWorker: () => inProcessWorker(worldLanesHandlers()),
       search: '',
       timer: null,
@@ -157,6 +178,44 @@ test(
 );
 
 test(
+  "LANES WORKER PARITY with ARENA2: the readers of every lane are told what the page would make - all the lanes, then each one's way, with no lane sought on the page - and a port town past the Bay waits for its ways, then reads the lanes, berths and packets a book made on the page gives it",
+  { skip: SKIP },
+  async () => {
+    const world = await pastBayLanesWorld();
+    const reference = world.makeBook(createKernelSea(() => world.woods));
+    const kernel = countingKernel(world.woods);
+    const page = world.makeBook(kernel);
+    const ahead = createWorldLanesAhead({
+      lanes: page,
+      ports: world.ports,
+      world: world.source,
+      playerAt: () => ({ x: 207, y: 213 }),
+      makeWorker: () => inProcessWorker(worldLanesHandlers()),
+      search: '',
+      timer: null,
+    });
+    await untilGoesOn(ahead.lanesReady);
+    assert.deepEqual(page.all(), reference.all(), 'the lanes of the whole world');
+    const told = livingOver(page, ahead.wayReady);
+    const waiting = told.towns.filter((town) => told.living.from(town) === undefined);
+    assert.ok(waiting.length > 0, "ports past the Bay wait for their lanes' ways");
+    await untilGoesOn(ahead.everyWayReady);
+    assert.equal(ahead.client.counts.answeredOnWorker, 2, 'the lanes, then every way: two answers');
+    const pastBay = [...page.beyond(), ...page.cross()];
+    const soundedForTheBay = kernel.soundings;
+    for (const lane of pastBay) assert.deepEqual(page.way(lane), reference.way(lane), lane.key);
+    assert.equal(kernel.soundings, soundedForTheBay, 'no way past the Bay was sought on the page');
+    const fresh = livingOver(reference);
+    for (const town of told.towns) {
+      const name = `${town.name} ${town.id}`;
+      assert.deepEqual(told.living.from(town), fresh.living.from(town), `${name}: its lanes`);
+      assert.deepEqual(told.living.berths(town.id), fresh.living.berths(town.id), `${name}: its berths`);
+      assert.equal(told.living.crewsReady(town.id), true, `${name}: its crews`);
+    }
+  },
+);
+
+test(
   'LANES WORKER PARITY with ARENA2: ?lanesthread=verify makes every answer on both threads and finds them alike',
   { skip: SKIP },
   async () => {
@@ -167,6 +226,7 @@ test(
       lanes: page,
       ports: world.ports,
       world: world.source,
+      playerAt: () => ({ x: 0, y: 0 }),
       makeWorker: () => inProcessWorker(worldLanesHandlers()),
       search: '?lanesthread=verify',
       timer: null,

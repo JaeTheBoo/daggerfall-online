@@ -110,7 +110,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **The grass.** A worker places each grass cell with the page's placement and ground code (`grass`,
   `src/render/grassPlaceClient.js`). The page keeps the snow and jungle checks and the GPU writes.
 - **The sea lanes.** The lanes past the Bay and across its edge, with the ways in reach, are made on a worker
-  (`lanes`, `src/scenes/naval/worldLanesClient.js`). The page makes only the Bay's lanes, a piece a frame.
+  (`lanes`, `src/scenes/naval/worldLanesClient.js`). The page makes only the Bay's lanes, a piece a frame. Every
+  reader on the page waits for the part it reads and asks again: the lanes alone (`lanesReady`), one lane's way
+  (`wayReady`) or every way (`everyWayReady`). A new reader of `worldLanes.all()` or `way` must wait too, or it makes
+  them itself, a second or more in one frame.
 - **At the front door.** While the main menu shows, a worker reads the town packs and dilates the climate map
   (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
   slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,

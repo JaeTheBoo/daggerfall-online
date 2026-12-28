@@ -1,0 +1,162 @@
+[
+  {
+    "name": "SEATRIPS-lanes-wait-for-every-way",
+    "file": "src/scenes/naval/worldLanesClient.js",
+    "old": "standsOrAsks(lanes.pastBayStands(), playerAt)",
+    "new": "standsOrAsks(!lanes.pastBayUnmade(null), playerAt)",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "a reader of the lanes alone made to wait for their ways"
+  },
+  {
+    "name": "SEATRIPS-a-way-asked-at-the-player",
+    "file": "src/scenes/naval/worldLanesClient.js",
+    "old": "wayReady: (lane) => standsOrAsks(lanes.wayStands(lane), () => null)",
+    "new": "wayReady: (lane) => standsOrAsks(lanes.wayStands(lane), playerAt)",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "a way out of the player's reach never made"
+  },
+  {
+    "name": "SEATRIPS-no-worker-waits-for-one",
+    "file": "src/scenes/naval/worldLanesClient.js",
+    "old": "if (refused || stands || !client.onWorker) return true;",
+    "new": "if (refused || stands) return true;",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "with no worker every reader waits for one"
+  },
+  {
+    "name": "SEATRIPS-a-far-way-said-to-stand",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "inBay(lane.a.px, lane.a.py) || beyondWays.has(lane.key),",
+    "new": "true,",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "a way past the Bay sought on the page"
+  },
+  {
+    "name": "SEATRIPS-a-crossing-way-said-to-stand",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "lane.cross ? crossWays.has(lane.key) :",
+    "new": "lane.cross ? true :",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "a way across the edge sought on the page"
+  },
+  {
+    "name": "SEATRIPS-everywhere-is-nowhere",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "here === null || near(lane, here)",
+    "new": "here !== null && near(lane, here)",
+    "tests": [
+      "test/systems/naval/laneworker.test.js"
+    ],
+    "note": "every lane's way asked for and none made"
+  },
+  {
+    "name": "SEATRIPS-a-town-told-too-early",
+    "file": "src/scenes/livingWorld/livingLanes.js",
+    "old": "        if (!waysReady(id)) return undefined;\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a town's lanes read before their ways are made"
+  },
+  {
+    "name": "SEATRIPS-a-town-waits-for-every-lane",
+    "file": "src/scenes/livingWorld/livingLanes.js",
+    "old": "        if (!waysReady(id)) return undefined;\n",
+    "new": "        if (!lanes().every(wayReady)) return undefined;\n",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a Bay port waits for lanes it never sails"
+  },
+  {
+    "name": "SEATRIPS-berths-told-too-early",
+    "file": "src/scenes/livingWorld/livingLanes.js",
+    "old": "        if (!waysReady(portId)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a port's berths kept short of a lane's packets"
+  },
+  {
+    "name": "SEATRIPS-crews-dealt-too-early",
+    "file": "src/scenes/livingWorld/livingLanes.js",
+    "old": "waysReady(portId) && callingAt(portId).every((lane) => waysReady(farPortOf(lane, portId)))",
+    "new": "waysReady(portId)",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a hand dealt a berth before their own port's packets are known"
+  },
+  {
+    "name": "SEATRIPS-a-band-without-its-lanes",
+    "file": "src/scenes/townEconHost.js",
+    "old": "      if (waitsForLanes(town?.mapId)) return undefined;\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a market town past the Bay banded as if it had no harbour"
+  },
+  {
+    "name": "SEATRIPS-a-bay-town-made-to-wait",
+    "file": "src/scenes/townEconHost.js",
+    "old": "!!town && !inBay(town.px, town.py) && standingLanes",
+    "new": "!!town && standingLanes",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a Bay town's band waits for lanes it never reads"
+  },
+  {
+    "name": "SEATRIPS-an-unknown-band-read-as-none",
+    "file": "src/systems/livingWorld/trips.js",
+    "old": "      if (band === undefined) return undefined;\n",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "a carter's trip planned and kept without the band"
+  },
+  {
+    "name": "SEATRIPS-the-host-never-waits",
+    "file": "src/scenes/world.js",
+    "old": "_lanesReady && !!mapDict && lanesAhead.lanesReady();",
+    "new": "_lanesReady && !!mapDict;",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "the page makes the lanes past the Bay again"
+  },
+  {
+    "name": "SEATRIPS-the-serpent-never-waits",
+    "file": "src/scenes/world.js",
+    "old": "if (!maps || !everyWayStands()) return null;",
+    "new": "if (!maps || !lanesStand()) return null;",
+    "tests": [
+      "test/systems/livingWorld/laneswait.test.js"
+    ],
+    "note": "the serpent's site walks its ways on the page"
+  },
+  {
+    "name": "SEATRIPS-the-crossing-never-waits",
+    "file": "src/scenes/world.js",
+    "old": "createCrossSea(() => (everyWayStands() ? worldLanes : null), () =>",
+    "new": "createCrossSea(() => worldLanes, () =>",
+    "tests": [
+      "test/systems/naval/auditcaptsea.test.js"
+    ],
+    "note": "the open sea's crossing walks every lane's way on the page"
+  }
+]

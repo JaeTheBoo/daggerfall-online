@@ -1206,6 +1206,9 @@ export function createWorldLanes({
     } // its ellipse the land's whole
     return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own
   };
+  /** Whether `lane` counts for a list made at `here` (map pixels): it is in reach, or `here` is null - every lane.
+   *  @param {any} lane @param {{ x: number, y: number }|null} here */
+  const isInReach = (lane, here) => here === null || near(lane, here);
   /** Whether the lanes past the Bay and across its edge stand for the picture and the ports there are now. */
   const pastBayStands = () => {
     const trace = tamrielTrace(),
@@ -1249,16 +1252,23 @@ export function createWorldLanes({
     },
     way,
     near,
+    /** Whether the lanes past the Bay and across its edge stand for the picture and the ports there are now. */
+    pastBayStands,
+    /** Whether `way(lane)` answers at once: the lane is the Bay's own, whose way is a moment's work, or its way is made.
+     *  @param {any} lane one of the lanes that stand now */
+    wayStands: (lane) =>
+      lane.cross ? crossWays.has(lane.key) : inBay(lane.a.px, lane.a.py) || beyondWays.has(lane.key),
     /**
      * Whether a list in reach of `here` (map pixels) would make anything past the Bay or across its edge: those lanes
      * not made for the picture and the ports there are now, or one of them in reach with no way made. A long lane's
-     * reach is its way, so one with none made counts. Reads only what is made.
-     * @param {{ x: number, y: number }} here
+     * reach is its way, so one with none made counts. With `here` null, whether any of them anywhere has no way made.
+     * Reads only what is made.
+     * @param {{ x: number, y: number }|null} here
      */
     pastBayUnmade(here) {
       if (!pastBayStands()) return true;
       const unmade = (/** @type {any} */ lane, /** @type {Map<string, any>} */ ways) =>
-        !ways.has(lane.key) && (lane.long || near(lane, here));
+        !ways.has(lane.key) && (lane.long || isInReach(lane, here));
       return (
         beyondList.some((lane) => unmade(lane, beyondWays)) ||
         (!!crossPicture() && crossList.some((lane) => unmade(lane, crossWays)))
@@ -1266,13 +1276,14 @@ export function createWorldLanes({
     },
     /**
      * The lanes past the Bay and across its edge as a list in reach of `here` makes them - both books, and the way of
-     * each lane in reach - with every way of theirs made so far: what the lanes' worker hands the page (keepPastBay).
-     * @param {{ x: number, y: number }} here
+     * each lane in reach, or of every lane where `here` is null - with every way of theirs made so far: what the lanes'
+     * worker hands the page (keepPastBay).
+     * @param {{ x: number, y: number }|null} here
      */
     makePastBay(here) {
       const beyondLanes = beyondNet(),
         crossingLanes = crossNet();
-      for (const lane of [...beyondLanes, ...crossingLanes]) if (near(lane, here)) way(lane);
+      for (const lane of [...beyondLanes, ...crossingLanes]) if (isInReach(lane, here)) way(lane);
       return {
         beyond: beyondLanes,
         cross: crossingLanes,

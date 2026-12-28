@@ -254,8 +254,8 @@
   {
     "name": "LW5b-host-harbour",
     "file": "src/scenes/world.js",
-    "old": "    if (!town?.port) return [];\n    if (!mapDict || (typeof _lanesReady",
-    "new": "    if (true) return [];\n    if (!mapDict || (typeof _lanesReady",
+    "old": "    if (!town?.port) return [];\n    if (!lanesStand()) return undefined;",
+    "new": "    if (true) return [];\n    if (!lanesStand()) return undefined;",
     "tests": [
       "test/systems/livingWorld/lw5b_sea.test.js"
     ]
@@ -263,8 +263,8 @@
   {
     "name": "LW5b-host-unread",
     "file": "src/scenes/world.js",
-    "old": "if (!mapDict || (typeof _lanesReady !== 'undefined' && !_lanesReady)) return undefined;",
-    "new": "if (typeof _lanesReady !== 'undefined' && !_lanesReady) return undefined;",
+    "old": "    if (!lanesStand()) return undefined;",
+    "new": "    if (!_lanesReady) return undefined;",
     "tests": [
       "test/systems/livingWorld/lw5b_sea.test.js"
     ]
@@ -272,8 +272,8 @@
   {
     "name": "LW5b-host-far",
     "file": "src/scenes/livingWorld/livingLanes.js",
-    "old": "              to = townOfPort(l.a.id === id ? l.b.id : l.a.id);",
-    "new": "              to = townOfPort(id);",
+    "old": "            to = townOfPort(farPortOf(l, id));",
+    "new": "            to = townOfPort(id);",
     "tests": [
       "test/systems/livingWorld/lw5b_sea.test.js"
     ]

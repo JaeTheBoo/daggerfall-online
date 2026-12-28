@@ -200,8 +200,8 @@
   {
     "name": "LW5-host-visitors-asked",
     "file": "src/scenes/world.js",
-    "old": "res.job !== 'sailor' || res.town !== town?.mapId || !town?.port || !livingSailing()) return null;",
-    "new": "res.job !== 'sailor' || !town?.port || !livingSailing()) return null;",
+    "old": "res.job !== 'sailor' || res.town !== town?.mapId || !town?.port || !lanesStand() || !livingSailing()) return null;",
+    "new": "res.job !== 'sailor' || !town?.port || !lanesStand() || !livingSailing()) return null;",
     "tests": [
       "test/systems/livingWorld/lw5_ports.test.js"
     ]

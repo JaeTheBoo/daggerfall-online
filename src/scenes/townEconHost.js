@@ -30,8 +30,8 @@ export const MARKET_BANDS_MAX = 4096;
  *   regionHere?: () => (number|null) }} host
  *   `townOf` a town's row by its map id (`{ name, px, py, region, location, type }`); `nowMs` the relay's clock (a
  *   shared day's, and a tick's life); `locAt` the MAPS location at a map pixel (its `mapTableData`: `mapId`,
- *   `locationType`), or null; `portLanes` the map's sea lanes (systems/naval/seaLanes.js laneNetwork), null until the
- *   map is read - SEA-TRADE; `bayLanes` the Bay's lanes alone (worldLanes.js `bay`), a Bay port's; `door` the towns' door
+ *   `locationType`), or null; `portLanes` the world's sea lanes (scenes/naval/worldLanes.js `all`), null until
+ *   the map is read and they are all made - SEA-TRADE; `bayLanes` the Bay's lanes alone (worldLanes.js `bay`), a Bay port's; `door` the towns' door
  *   (net/accountClient.js accountTowns - the page's own online, none offline); `chapters` the chapter sheet
  *   (net/chapterSheet.js - TE3: the area's chapters' patrons on the card); AUDIT TOWN-ECON 2: `clockHeard` whether the
  *   relay's clock has been heard (CLI-6: a tick's life is the relay's, never this device's), `seatsHeard` whether the
@@ -67,6 +67,15 @@ export function createTownEconHost({
         turnMs: dayTurnMs(),
       })
     : null; // DAY-TURN
+  /** The host's lanes, or null: the map unread, the host's lanes not yet stood, or still being made.
+   *  @param {() => (ReadonlyArray<CountedLane> | null)} lanesOf */
+  const standingLanes = (lanesOf) => {
+    try {
+      return lanesOf();
+    } catch {
+      return null;
+    }
+  };
   /** SEA-TRADE: a port's sea lanes by its map pixel, counted once the map's lanes stand (a lane at each of its two ports).
    *  WW7-10 (bible/03-World/World-Wide.md): the world's lanes (scenes/naval/worldLanes.js `all`), counted again whenever
    *  they move (the lanes past the Bay are made again as the world's ports do); a Bay port's are the Bay's alone - a lane
@@ -76,12 +85,7 @@ export function createTownEconHost({
     /** @type {Map<string, number>} */ let counts = new Map();
     /** @type {any} */ let countedOf = null;
     return () => {
-      let lanes = null;
-      try {
-        lanes = lanesOf();
-      } catch {
-        lanes = null;
-      } // the map unread, or the host's lanes not yet stood
+      const lanes = standingLanes(lanesOf);
       if (lanes !== countedOf) {
         countedOf = lanes;
         counts = new Map();
@@ -138,14 +142,22 @@ export function createTownEconHost({
     }, 0);
     return true;
   };
+  /** Whether a town's band is still unknown: a town past the Bay reads every lane of the world, and they are still
+   *  being made. A Bay town reads the Bay's own, which stand with the map. @param {any} mapId */
+  const waitsForLanes = (mapId) => {
+    const town = reading.online() ? reading.townOf(mapId >>> 0) : null;
+    return !!town && !inBay(town.px, town.py) && standingLanes(portLanes) === null;
+  };
   return Object.assign(econ, {
     book,
     /** TOWN-ECON TE3: a market town's band on a living-world day (systems/livingWorld/trips.js marketDay), read at its first
      *  asking and kept for that day - a day's market, and the plans made round it, never change under it (two pages
      *  agree for the days both first asked after the same reads: a band's crossing reaches a carter's cycle at its next).
      *  AUDIT TOWN-ECON 2 CLI-1: kept only once the band stands on what was read; LIV-8: the oldest asked let go one by
-     *  one past MARKET_BANDS_MAX, never the whole. @param {any} town @param {number} day */
+     *  one past MARKET_BANDS_MAX, never the whole. Undefined while the lanes it reads are still being made: a trip
+     *  planned on a band without them would keep it. @param {any} town @param {number} day */
     marketBandOf(town, day) {
+      if (waitsForLanes(town?.mapId)) return undefined;
       if (!ready()) return econ.bandOf(town?.mapId);
       const k = `${town?.mapId >>> 0}:${day}`;
       if (!marketBands.has(k)) {

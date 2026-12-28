@@ -97,7 +97,7 @@ test('AUDIT WW F7: THE LIVING WORLD\'S LANES ARE MADE AGAIN WHEN THE WORLD MOVES
   assert.notEqual(lanes.berths(idFar), kept);
   assert.equal(sailors, 3, 'the sailors asked again each time');
   const w = src('src/scenes/world.js');
-  assert.match(w, /const livingLanes = createLivingLanes\(\{ lanes: \(\) => laneNet\(\), way: livingLaneWay, townOfPort: livingTownOfPort, sailorsOf: livingSailorsOf, generation: livingIndex\.generation \}\);/);
+  assert.match(w, /const livingLanes = createLivingLanes\(\{ lanes: \(\) => laneNet\(\), way: livingLaneWay, townOfPort: livingTownOfPort, sailorsOf: livingSailorsOf, generation: livingIndex\.generation, wayReady: \(lane\) => lanesAhead\.wayReady\(lane\) \}\);/);
   assert.match(w, /generation: \(\) => `\$\{livingWays\.generation\}\|\$\{livingIndex\.generation\(\)\}`,/);
   assert.doesNotMatch(wholeWorld(), /_livingLanesFrom|_livingBerths|_livingLaneCounts/, 'no book of the host\'s own');   // PIN MOVED (AUDIT TESA II K6): the host whole
 });

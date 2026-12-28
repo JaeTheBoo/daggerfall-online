@@ -716,6 +716,7 @@ async function crossingWorld(over = {}) {
     // SEA-ROWS: the sea the world sails measured by its own module, over the lanes' book (`w.lanes`: one lane's way, or
     // none) and the day's serpent (none here)
     createCrossSea: EC.createCrossSea, worldLanes: laneBook(over.lanes ?? [], () => !w.unsettled), serpentOmen: null,
+    everyWayStands: () => !w.lanesAtWork,   // the lanes' worker still at work: no lane's way to measure from
     get etherSea() { return w.etherSea; }, get etherOut() { return w.etherOut; }, csaRuntime, CROSS_CHECK_S: EC.CROSS_CHECK_S,
     gamePaused: () => w.paused, get _loading() { return w.loading; }, townTalk, modes: { get transitioning() { return w.transitioning; } }, _mode: () => w.mode,
     worldMoveBusy: () => w.busy, get _partyArrivalPending() { return w.arriving; },
@@ -797,6 +798,11 @@ test('SEA-ROWS: the sea the world sails is no crossing water on any row - a lane
   u.step(); u.w.overlay.answer(false);
   u.w.unsettled = true; u.step(3); u.w.unsettled = false; u.step(3);
   assert.deepEqual(u.log, ['asked'], 'refused, then a check with the sea unmeasured: no word, and the refusal kept');
+  const early = await crossingWorld({ lanesAtWork: true });
+  early.step(3);
+  assert.deepEqual(early.log, [], "the lanes' worker still at work: not asked yet");
+  early.w.lanesAtWork = false; early.step();
+  assert.deepEqual(early.log, ['asked'], 'its ways made: asked');
 });
 
 test('SEA-ROWS: with Travel Options off (its switch, offline) the crossing is asked as it always was - the journey\'s test threw on a null mod and stopped the frame (AUDIT FB1029g F1) (mutants: the journey read unguarded)', async () => {

@@ -22,8 +22,8 @@
   {
     "name": "TOWNECON3-band-unread",
     "file": "src/systems/livingWorld/trips.js",
-    "old": "if (marketDay(to, d, world.marketBandOf?.(to, d) ?? null))",
-    "new": "if (marketDay(to, d))",
+    "old": "      if (marketDay(to, d, band)) { day = d; break; }",
+    "new": "      if (marketDay(to, d)) { day = d; break; }",
     "tests": [
       "test/systems/livingWorld/townecon_living.test.js"
     ],
