@@ -173,8 +173,8 @@
   {
     "name": "SIGIL1-duel-stub-taken",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || _dueling)\n    return damage;",
-    "new": "  if (!(damage > 0) || !held || !attacker?.isPlayer || !target || target.isPlayer || _dueling) return damage;",
+    "old": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
+    "new": "  if (!(damage > 0) || !held || !attacker?.isPlayer || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
     "tests": [
       "test/systems/sigil/sigil1.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "SIGIL1-player-target-taken",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || _dueling)\n    return damage;",
-    "new": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || _dueling) return damage;",
+    "old": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
+    "new": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || (_dueling && !served))\n    return damage;",
     "tests": [
       "test/systems/sigil/sigil1.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "SIGIL1-foe-blow-taken",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || _dueling)\n    return damage;",
-    "new": "  if (!(damage > 0) || !held || attacker?.peer || !target || target.isPlayer || _dueling) return damage;",
+    "old": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
+    "new": "  if (!(damage > 0) || !held || attacker?.peer || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
     "tests": [
       "test/systems/sigil/sigil1.test.js"
     ]

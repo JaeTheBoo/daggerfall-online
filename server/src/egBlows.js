@@ -14,7 +14,7 @@ import { EG_BOSS_KEYS } from '../../src/net/eliteGates/egLords.js';
 import { EG_ECHO_Q, EG_BLOODIED_UNDER, egHolderBlow, egVOf } from '../../src/net/eliteGates/egVestige.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
-import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
+import { bodyShareOf, strikerRenown } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, logged } from './gateBlows.js';
 
 /** The casts' rolls kept for their Echoes, by member, body and blow: the most, the oldest let go first. */
@@ -104,7 +104,7 @@ export async function egBlowHeard(room, B, a, m, pose, now) {
   const echo = m.q >= EG_ECHO_Q && m.q < 2 * EG_ECHO_Q;
   const rolls = (room._egRolls ??= new Map());
   const key = (/** @type {number} */ q) => `${a.sub}|${m.i}|${q}`;
-  const ask = () => door.blow({ s: a.sub, ci: a.ci, r: m.r, t, at: now, ...bodyShareOf(b.hp, b.max), ...terms });
+  const ask = () => door.blow({ s: a.sub, ci: a.ci, ...strikerRenown(a.lv), r: m.r, t, at: now, ...bodyShareOf(b.hp, b.max), ...terms });
   if (!server) {
     if (!echo) void ask().then((d) => logged(door, a.ci, m.d, egHeldOn(B, a.sub, m, d, !!terms.rd)));
     return egBlow(B, a.sub, m, pose, now);

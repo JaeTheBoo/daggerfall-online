@@ -32,7 +32,7 @@ import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
 import { rollNotedAsSeat, rollAtSeatHeard, rollWords, armourWords, dodgingWords } from './seatRolls.js';
-import { seatFollowUps, seatThorns } from './seatPowers.js';
+import { seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
@@ -539,7 +539,7 @@ export class RoomShots {
     const shaft = { weapon, fast, pull, summoned };
     /** @type {number[]} */
     const strikeDamages = [];
-    const noted = rollNotedAsSeat(seat.sheet, foe.entity, () =>
+    const roll = () =>
       playerArrowDamage(shaft, foe, {
         playerEntity: seat.sheet,
         swing: RESTING_SWING,
@@ -548,8 +548,8 @@ export class RoomShots {
         weaponAnimTime: drawMs,
         rolls: room.rolls,
         enchantCtx: strikes ? strikeCtx(room.spells, seat, foe, strikeDamages) : null,
-      }),
-    );
+      });
+    const noted = rollNotedAsSeat(seat.sheet, foe.entity, roll, seatAtSea(room, seat));
     const rolled = noted.dmg;
     seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));

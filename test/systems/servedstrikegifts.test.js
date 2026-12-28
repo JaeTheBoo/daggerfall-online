@@ -11,11 +11,13 @@ import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
+import { mintHourlock } from '../../src/systems/gilded.js';
+import { reportPlayerKill } from '../../src/systems/playerKills.js';
 import { _resetPlayerHealForTests } from '../../src/systems/playerHeal.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { LOOT_RARITY_KEY, legendaryById, applyRarity } from '../../src/systems/loot/lootRarity.js';
-import { _resetLootPowersForTests } from '../../src/systems/loot/lootPowers.js';
-import { _resetSetPowersForTests, _setSetPowersClockForTests, setSetPowersVoice } from '../../src/systems/sigil/sigilSetPowers.js';
+import { flowStacks, _resetLootPowersForTests } from '../../src/systems/loot/lootPowers.js';
+import { coilStacks, setBlow, setCast, _resetSetPowersForTests, _setSetPowersClockForTests, setSetPowersVoice } from '../../src/systems/sigil/sigilSetPowers.js';
 import { _resetSigilSetsForTests } from '../../src/systems/sigil/sigilSets.js';
 import { setSigilOnline, setSigilRenown, _resetSigilForTests } from '../../src/systems/sigil/sigil.js';
 import * as POW from '../../src/systems/martialPowers.js';
@@ -220,4 +222,51 @@ test("served strike gifts: a served blow keeps no mark the page's own rolls read
   assert.equal(POW.martialBlowPct(me, foe.entity), MARTIAL_NUMBERS.openingStrike.pct);
   giveServedStrikeGifts(me, foe, 10, { weapon: leechSword(0) });
   assert.equal(POW.martialBlowPct(me, foe.entity), MARTIAL_NUMBERS.openingStrike.pct, 'the server rolled the blow, and its first-blow bonus');
+});
+
+test("served strike gifts: the page keeps the stacks a served blow built, as the server keeps the seat's: Flow for its chip, the Undertow's for its heal, a tolling shot for the round its kill gives back", (t) => {
+  const me = player();
+  const foe = foeAt(1);
+  fresh(t, me, [foe]);
+  wear(me, Object.assign(applyRarity(createWeapon(legendaryById('anseis-edge').templates[0], 3, () => 0.5), 'legendary', () => 0.5, [legendaryById('anseis-edge')]), { isIdentified: true }));
+  giveServedStrikeGifts(me, foe, 20, { weapon: me.items[0] });
+  giveServedStrikeGifts(me, foe, 20, { weapon: me.items[0] });
+  assert.equal(flowStacks(), 2, 'a stack a blow the server landed');
+  giveServedStrikeGifts(me, foe, 0, { weapon: me.items[0] });
+  assert.equal(flowStacks(), 2, 'none for a miss');
+
+  const archer = player();
+  const other = foeAt(2);
+  fresh(t, archer, [foe, other]);
+  const bow = wear(archer, mintHourlock());
+  const arrows = () => archer.items.filter((item) => item !== bow).reduce((n, item) => n + (item.stackCount ?? 1), 0);
+  giveServedStrikeGifts(archer, foe, 40, { weapon: bow });
+  reportPlayerKill(other.entity);
+  assert.equal(arrows(), 0, 'a foe it did not strike gives none');
+  reportPlayerKill(foe.entity);
+  assert.equal(arrows(), 1, 'the felling shot is back in the pack');
+});
+
+test("served strike gifts: a blow the server landed spends Riposte and the Discipline's element on the page too, and coils its foe", (t) => {
+  const me = player();
+  const foe = foeAt(1);
+  fresh(t, me, [foe]);
+  const pieces = (set, templates) => templates.map((templateIndex) => Object.assign(mintCondition({ group: 'Armor', templateIndex, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set, party: 1, xp: 0 }, isIdentified: true }));
+  setSigilOnline(true);
+  setSigilRenown(1);
+  for (const piece of pieces('panoply', [107, 106, 105, 102])) wear(me, piece);
+  const sword = wear(me, createWeapon(120, 0, () => 0.5));
+  const share = () => setBlow(sword, 1000, me, foe.entity, { estimate: true }) - 1000;
+  setCast(me, { element: 0 }, 10);
+  assert.ok(share() > 0, 'armed by a cast');
+  giveServedStrikeGifts(me, foe, 20, { weapon: sword });
+  assert.equal(share(), 0, 'the server\'s blow took it');
+
+  const coiler = player();
+  fresh(t, coiler, [foe]);
+  setSigilOnline(true);
+  setSigilRenown(1);
+  for (const piece of pieces('coilscale', [107, 106, 105, 102])) wear(coiler, piece);
+  giveServedStrikeGifts(coiler, foe, 20, { weapon: wear(coiler, createWeapon(120, 0, () => 0.5)) });
+  assert.equal(coilStacks(), 1, 'Constrict\'s coil, for its chip');
 });

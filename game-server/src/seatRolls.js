@@ -1,66 +1,92 @@
 // The game server's roll of a seat's own swing, shaft or spell at a foe. A record's sheet is its player's own
-// (src/systems/ownPowers.js), so each power reads it as the seat's own client reads its entity. A path keeps its
-// windows, stacks and marks in its module, the local player's, and one process serves many seats: so each roll runs
-// with that seat's own memory of its martial and arcane paths in their place. Importing the two modules here
-// registers their powers in every worker that rolls. A foe's blow at a seat runs through here too, its scale held out.
+// (src/systems/ownPowers.js), so each power reads it as the seat's own client reads its entity. A path, an item's power
+// and a set keep their windows, stacks and marks in their modules, the local player's, and one process serves many
+// seats: so each roll runs with that seat's own memory of all four in their place. Importing the modules here registers
+// their powers in every worker that rolls. A foe's blow at a seat runs through here too, its scale held out.
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
+import { asLootSeat, lootSeatMemory, lootStrikeKept } from '../../src/systems/loot/lootPowers.js';
+import { asSetSeat, setSeatMemory, setStrikeKept } from '../../src/systems/sigil/sigilSetPowers.js';
+import { asSeated } from '../../src/systems/ownPowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 import { dodgingWord } from '../../src/combat/dodgeRoll.js';
 import { GS_HARM_ARMOUR_MAX, GS_HARM_DODGING } from '../../src/net/gsWire.js';
 import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { seatThreatOf } from './seatChallenge.js';
 
-/** Each sheet's memory of its paths, for as long as the sheet is the seat's. */
+/** Each sheet's memory of its powers, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
 
 /** The seat memory of `sheet`, made the first time it is rolled on. */
 function memoryOf(sheet) {
   let memory = memories.get(sheet);
   if (!memory) {
-    memory = { martial: martialSeatMemory(), arcane: arcaneSeatMemory() };
+    memory = { martial: martialSeatMemory(), arcane: arcaneSeatMemory(), loot: lootSeatMemory(), sets: setSeatMemory() };
     memories.set(sheet, memory);
   }
   return memory;
 }
 
-/** Runs `fn`, a roll on `sheet`, with that seat's memory of its paths in place. Answers what `fn` answers. */
-export function asSeat(sheet, fn) {
-  const memory = memoryOf(sheet);
-  return asMartialSeat(memory.martial, () => asArcaneSeat(memory.arcane, fn));
+/**
+ * The seat's record was read again: its new sheet `to` goes on with the memory its old one `from` had, so no stack,
+ * count or window is lost to a save.
+ * @param {any} from @param {any} to
+ */
+export function memoryCarried(from, to) {
+  const memory = from && to && from !== to ? memories.get(from) : null;
+  if (memory) memories.set(to, memory);
 }
 
+/** `sheet` has struck `target` no blow yet: First Blood, on a body one stand-in plays from fight to fight. */
+export const forgetStruck = (/** @type {any} */ sheet, /** @type {object} */ target) => void memories.get(sheet)?.loot.struck.delete(target);
+
 /**
- * `roll()`, a seat's blow at `target` rolled on `sheet`, with the seat's paths in it as on its client: the passive
- * weighs the blow, and a blow that lands is told to the path, as the client's strike listener is told. Answers the roll.
+ * Runs `fn`, a roll on `sheet`, with that seat's memory of its powers in place. `standsAtSea` answers whether the seat
+ * stands in the open sea, which the Eltheric Tidemail reads. Answers what `fn` answers.
+ * @template T @param {any} sheet @param {() => T} fn @param {() => boolean} [standsAtSea] @returns {T}
  */
-export function rollAsSeat(sheet, target, roll) {
-  return asSeat(sheet, () => {
-    const dmg = roll();
-    if (dmg > 0) martialStrike(sheet, target, dmg);
-    return dmg;
-  });
+export function asSeat(sheet, fn, standsAtSea) {
+  const memory = memoryOf(sheet);
+  return asSeated(sheet, () =>
+    asMartialSeat(memory.martial, () => asArcaneSeat(memory.arcane, () => asLootSeat(memory.loot, () => asSetSeat(memory.sets, fn, standsAtSea)))),
+  );
 }
+
+/** `rollNotedAsSeat`'s roll where nothing asks for its notes. Answers the damage. */
+export const rollAsSeat = (/** @type {any} */ sheet, /** @type {any} */ target, /** @type {() => number} */ roll) => rollNotedAsSeat(sheet, target, roll).dmg;
 
 /** The name a seat's roll is heard under while it rolls (rollNotedAsSeat). */
 const ROLL_HEARD = 'gs:seatRoll';
 
 /**
- * `roll()` as rollAsSeat rolls it, and what the formula said of that blow: whether its critical strike and its
- * backstab came up. The page's own roll tells its hit numbers these; a seat's page hears them in the verdict.
- * Answers `{ dmg, critical, backstab }`.
- * @param {any} sheet @param {any} target @param {() => number} roll
+ * `roll()`, a seat's blow at `target` rolled on `sheet`, with the seat's powers in it as on its client: each weighs the
+ * blow, and a blow that lands is told to the path, the items and the sets, which keep what it leaves for the next one,
+ * as the client's strike listeners do. The formula's own word of the blow is heard as it rolls: whether its critical
+ * strike and its backstab came up, which the seat's page hears in the verdict, and whether an off hand's blow counts
+ * whole. Answers `{ dmg, critical, backstab }`.
+ * @param {any} sheet @param {any} target @param {() => number} roll @param {() => boolean} [standsAtSea] asSeat's own
  */
-export function rollNotedAsSeat(sheet, target, roll) {
-  const noted = { critical: false, backstab: false };
-  registerAttackResolutionListener(ROLL_HEARD, (/** @type {any} */ r) => {
-    if (r.attacker !== sheet || r.target !== target) return;
-    noted.critical = !!r.critical;
-    noted.backstab = !!r.backstab;
+export function rollNotedAsSeat(sheet, target, roll, standsAtSea) {
+  /** @type {any} */
+  let heard = null;
+  registerAttackResolutionListener(ROLL_HEARD, (/** @type {any} */ resolution) => {
+    if (resolution.attacker === sheet && resolution.target === target) heard = resolution;
   });
   try {
-    const dmg = rollAsSeat(sheet, target, roll);
-    return { dmg, ...noted };
+    return asSeat(
+      sheet,
+      () => {
+        const dmg = roll();
+        if (dmg > 0) {
+          martialStrike(sheet, target, dmg);
+          const info = { blow: heard?.blow !== false, wraps: heard?.wraps ?? null };
+          lootStrikeKept(sheet, target, dmg, heard?.weapon ?? null, info);
+          setStrikeKept(sheet, target, dmg, heard?.weapon ?? null, info);
+        }
+        return { dmg, critical: !!heard?.critical, backstab: !!heard?.backstab };
+      },
+      standsAtSea,
+    );
   } finally {
     registerAttackResolutionListener(ROLL_HEARD, null);
   }

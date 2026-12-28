@@ -9,6 +9,7 @@ import { isTrollBody, spellOnBody, roundsOnBody } from '../../src/systems/enemyE
 import { noteFighter } from '../../src/systems/party/partyScale.js';
 import { bodyBurns, layDown } from './downBody.js';
 import { asSeat } from './seatRolls.js';
+import { seatKill } from './seatPowers.js';
 import { tellKill, tellAssists } from './seatEvents.js';
 import { regionOfLevel } from './killRegion.js';
 import { noteSwingKill } from './swingWatch.js';
@@ -37,6 +38,7 @@ function payKill(/** @type {any} */ room, /** @type {any} */ foe, /** @type {any
   const fellMs = foe.killedMs;
   if (killer) {
     room.vitals.killed(killer, nowMs);
+    seatKill(room, killer, foe, nowMs);
     noteSwingKill(room, killer, nowMs);
   }
   const paid = tellKill(killer, foe, false, fellMs, region);

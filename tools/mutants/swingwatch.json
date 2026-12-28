@@ -154,9 +154,9 @@
   },
   {
     "name": "SWINGWATCH-sets-asleep",
-    "file": "game-server/src/swingWatch.js",
-    "old": " + (sets[stat] ?? 0);",
-    "new": ";",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  sheet.servedRenown = renown;\n  computeEntityMods(sheet);",
+    "new": "  sheet.servedRenown = renown;",
     "tests": [
       "test/server/gameserver_swingwatch.test.js"
     ]

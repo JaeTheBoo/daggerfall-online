@@ -52,7 +52,7 @@ import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S }
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
 import { rollNotedAsSeat, rollWords } from './seatRolls.js';
-import { seatFollowUps, seatThorns } from './seatPowers.js';
+import { seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
 import { RestEncounters } from './restEncounters.js';
 import { createSpawnGate } from './spawnGrant.js';
 import { AllyBlows } from './allyBlows.js';
@@ -692,7 +692,7 @@ export class RoomFoes {
       watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }), seatAtSea(this, seat));
       dmg = told.noted.dmg;
       seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);
       dmg = swing.weigh(dmg);

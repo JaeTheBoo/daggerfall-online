@@ -65,8 +65,8 @@
   {
     "name": "SEA-SET-undertow-any-zone",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "const atSea = () => wildZoneKind() === ETHER_KIND;",
-    "new": "const atSea = () => !!wildZoneKind();",
+    "old": "const atSea = () => (_seatAtSea ? _seatAtSea() : wildZoneKind() === ETHER_KIND);",
+    "new": "const atSea = () => (_seatAtSea ? _seatAtSea() : !!wildZoneKind());",
     "tests": [
       "test/systems/sea/seaset.test.js"
     ]

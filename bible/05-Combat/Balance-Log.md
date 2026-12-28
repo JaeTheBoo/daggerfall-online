@@ -24,7 +24,7 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 **The steps.** In the roll: `heavyRoll` (the part of a foe's blow past 30 points, `Balance-Arc.md`),
 `backstab` (a player's blow at a foe's back), `critical`, `material` (a weapon under the foe's metal), `condition` (a worn weapon),
 `armour` (armour, a shield's block and the body's own resistance together), `armourPoints` (an affix's or a set's
-armour points), `offHand`, `scale`, `mentor`,
+armour points), `offHand`, `scale`, `wholeBlow` (the Hourlock's third shot, over the whole hit), `mentor`,
 `stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
 (the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and ward),

@@ -452,8 +452,8 @@
   {
     "name": "EG15-cast-while-asleep",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!tierOf(entity, 'panoply', 1)) return;\n  const el = spell?.element;",
-    "new": "  const el = spell?.element;",
+    "old": "  if (!memoryHeldFor(entity) || !tierOf(entity, 'panoply', 1)) return;",
+    "new": "  if (!memoryHeldFor(entity)) return;",
     "why": "a cast in a duel, offline or on three pieces arms",
     "tests": [
       "test/systems/eliteGates/eg15_panoply.test.js"

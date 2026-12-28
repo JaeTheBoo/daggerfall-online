@@ -4,39 +4,32 @@
 // reflection lands only from a source the server sees, and a carried spell keeps its own path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playerEntity } from '../../src/characters/playerEntity.js';
-import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { applySpell, isSpellReflectionEffect, rollDuration } from '../../src/systems/effects.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
-import { masterSkill } from '../../src/systems/masterSkills.js';
-import { choosePath, PATH_BY_ID, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
-import { chooseMartialPath, MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
+import { PATH_BY_ID, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
+import { MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
 import { pathSpellPower } from '../../src/systems/arcanePowers.js';
 import { martialBlowPct, _resetMartialPowersForTests } from '../../src/systems/martialPowers.js';
 import { signatureSpell } from '../../src/systems/signatureSpells.js';
 import { spellPowerMult, spellPierce } from '../../src/systems/spell/spellPower.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
-import { equipItem } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
-import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { weaponGearRoll } from '../../src/systems/weaponMastery.js';
-import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
-import { computeEnchantmentMods, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
-import { computeEntityMods } from '../../src/systems/entityMods.js';
+import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { FIRM_NODES } from '../../src/net/firmament/firmamentTree.js';
 import { pathTo } from '../../src/net/firmament/firmamentLaw.js';
 import { setFirmamentTree, setFirmamentOnline, _resetFirmamentLiveForTests } from '../../src/systems/firmamentLive.js';
 import { firmamentAwake, withoutFirmament } from '../../src/systems/firmamentPowers.js';
 import { spellKey } from '../../src/net/gsWire.js';
-import { recordStats, stockSheet } from '../../game-server/src/character.js';
+import { stockSheet } from '../../game-server/src/character.js';
 import { carriedSpell, heldBook } from '../../game-server/src/spellBook.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { weaponOf } from '../../game-server/src/foes.js';
-import { asSeat, rollAsSeat } from '../../game-server/src/seatRolls.js';
+import { asSeat } from '../../game-server/src/seatRolls.js';
+import { page, lcg, wear, refold, legendary, ring, character, served, blows } from './servedRecord.mjs';
 import { ARENA2, skip, seeded, room, caster, castOf, clientRig, fly, fx, ROT } from './spellRoom.mjs';
 
 const { Destruction: D, Mysticism: MY, BluntWeapon: BW, Archery: AR, LongBlade: LB, ShortBlade: SB } = SKILLS;
@@ -45,51 +38,8 @@ const minors = [SKILLS.Dodging, SKILLS.Medical, SKILLS.Etiquette, SKILLS.Streetw
 const spellblade = buildCustomCareer({ name: 'Spellblade', hp: 10, stats: STATS, skills: [D, MY, BW, AR, SKILLS.Restoration, SKILLS.Alteration, ...minors] });
 const swordsman = buildCustomCareer({ name: 'Swordsman', hp: 12, stats: STATS, skills: [LB, SB, AR, BW, SKILLS.Axe, SKILLS.Restoration, ...minors] });
 
-/** The page's own switch (onlineLane.js isOnlinePage): the client plays online, the server has no page. */
-function page(online, fn) {
-  const had = Object.hasOwn(globalThis, 'location') ? globalThis.location : undefined;
-  globalThis.location = { search: online ? '?online' : '' };
-  try {
-    return fn();
-  } finally {
-    if (had === undefined) delete globalThis.location;
-    else globalThis.location = had;
-  }
-}
-const lcg = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), (seed >>> 8) / 0x800000);
-const wear = (e, it) => (e.items.push(it), equipItem(e, it), it);
-const refold = (e) => page(true, () => (computeEnchantmentMods(e), computeEntityMods(e)));
-function legendary(id) {
-  const rec = LR.legendaryById(id);
-  const t = rec.templates[0];
-  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group: rec.group, templateIndex: t, name: 'X', flags: 0 });
-  return Object.assign(LR.applyRarity(base, 'legendary', lcg(1), [rec]), { isIdentified: true });
-}
-const ring = (affixes) => Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 }), { rarity: 'rare', affixes, isIdentified: true });
-
-/** A character at level 20, online, of `career`, its `mastered` skills at 150, its paths chosen and `kit` worn. */
-function character(career, mastered, { arcane = null, martial = null } = {}, kit = []) {
-  const data = { ...playerEntity };
-  delete data.equip;
-  const p = structuredClone(data);
-  createCharacter(p, career, -1, { rolls: () => 0.5 });
-  p._online = true;
-  p.level = 20;
-  for (const id of mastered) {
-    p.skills[id] = 100;
-    assert.equal(masterSkill(p, id).ok, true);
-    p.skills[id] = 150;
-  }
-  if (arcane) assert.equal(choosePath(p, arcane).ok, true);
-  if (martial) assert.equal(chooseMartialPath(p, martial).ok, true);
-  for (const it of kit) wear(p, it);
-  refold(p);
-  return p;
-}
 /** A spellblade: Destruction, Mysticism, Blunt Weapon and Archery mastered, the Spellbreaker's path and the Crusader's. */
 const hero = (...kit) => character(spellblade, [D, MY, BW, AR], { arcane: 'spellbreaker', martial: 'crusader' }, kit);
-/** The client's character as a game server restores its record. */
-const served = async (client) => (await recordStats(JSON.stringify(snapshotPlayer(client)), { arena2: ARENA2 })).sheet;
 /** The same sheet as a peer's stand-in: no one's own powers. */
 const standIn = (sheet) => Object.assign(Object.create(Object.getPrototypeOf(sheet)), sheet, { servedPlayer: false });
 
@@ -104,23 +54,6 @@ function dealt(f, who, spell, online) {
     if (online) land();
     else asSeat(who, land);
     return n;
-  });
-}
-/** `count` blows of `weapon` (or arrows from it) from `who` at `f`, each on its own seeded rolls: on the client, or on
- *  the server through the seat's door. Answers each blow. */
-function blows(f, who, weapon, online, { arrow = false, count = 40 } = {}) {
-  return page(online, () => {
-    const each = [];
-    for (let k = 1; k <= count; k++) {
-      f.entity.health = f.entity.maxHealth;
-      f.entity.activeEffects = [];
-      const roll = () =>
-        arrow
-          ? playerArrowDamage({ weapon }, f, { playerEntity: who, swing: { damage: 0, toHit: 0 }, rolls: seeded(k) })
-          : calculateAttackDamage(who, f.entity, { weapon, rolls: seeded(k) });
-      each.push(online ? roll() : rollAsSeat(who, f.entity, roll));
-    }
-    return each;
   });
 }
 const sum = (list) => list.reduce((a, b) => a + b, 0);
@@ -221,13 +154,15 @@ test('own powers: the sky is the client\'s alone - a record plays as its client 
   assert.ok(sum(blows(f, client, mace, true)) > sum(blowsBare), 'where the sky adds to the client\'s blow');
 });
 
-test('own powers: a power whose memory has no seat\'s is the client\'s alone - First Blood rides no served blow', { skip }, async () => {
+test('own powers: a power whose memory is not the seat\'s own stays silent - First Blood rides a served blow in its seat alone', { skip }, async () => {
   const { used: [f] } = await room([[1.5, 0, 0]]);
   LP._resetLootPowersForTests();
   const client = hero(legendary('duelists-vambrace'));
   const sheet = await served(client);
-  assert.ok(page(true, () => LP.lootBlow(null, 20, client, f.entity, {})) > 20, 'the client\'s first blow');
-  assert.equal(page(false, () => asSeat(sheet, () => LP.lootBlow(null, 20, sheet, f.entity, {}))), 20, 'the server\'s: nothing');
+  const first = page(true, () => LP.lootBlow(null, 20, client, f.entity, {}));
+  assert.ok(first > 20, 'the client\'s first blow');
+  assert.equal(page(false, () => LP.lootBlow(null, 20, sheet, f.entity, {})), 20, 'with no seat in place, the memory is the local player\'s');
+  assert.equal(page(false, () => asSeat(sheet, () => LP.lootBlow(null, 20, sheet, f.entity, {}))), first, 'and in its seat, the client\'s own number');
 });
 
 /** A seat on a record of `path`'s, its two schools mastered, with its signature spell in its book. */

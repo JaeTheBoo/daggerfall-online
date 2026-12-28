@@ -12,6 +12,7 @@ import { VIT_PVE } from './seatVitals.js';
 import { keepFraction } from '../../src/systems/renownLayer.js';
 import { poolMaxOf, poolUnder } from './poolCount.js';
 import { wearLayer } from './seatLayer.js';
+import { memoryCarried } from './seatRolls.js';
 
 /** The most of what a foe's spell left that a character carries to its next room. */
 export const HOLDS_CARRIED = 16;
@@ -220,6 +221,7 @@ function layerMoved(/** @type {any} */ seat, /** @type {any} */ L, /** @type {an
 export function wearLayerAgain(seat, vitals, sheet = seat.sheet) {
   const L = vitals && !seat.unserved ? vitals.ledger(seat) : null;
   const under = L ? standsUnder(seat, L) : null;
+  memoryCarried(seat.sheet, sheet);
   seat.sheet = sheet;
   wearLayer(seat);
   if (!L) return;

@@ -138,6 +138,12 @@ test('EG-MIGHT THE KIT\'S PARTS, THE REST: a Master\'s work carries no power; se
   const ketch = GILDED_RECORDS.find((r) => r.power?.kind === 'broadside');
   assert.equal(kitMightParts({ items: [sword(), mintGilded(ketch)] }, all).loot, ketch.power.pct);
   assert.equal(kitMightParts({ items: [mintGilded(ketch)] }, all).loot, 0, 'the pistol\'s own shot rides no mark of its own');
+  // the Hourlock's third shot is over the whole blow, beside the loot's part and past its top
+  const tolling = GILDED_RECORDS.find((r) => r.power?.kind === 'toll');
+  const quiver = { items: [mintGilded(tolling)] }, parts = kitMightParts(quiver, all);
+  assert.deepEqual([parts.whole, parts.loot], [tolling.power.pct, 0]);
+  assert.equal(kitMightParts({ items: [sword()] }, all).whole, 0, 'no other weapon doubles a blow');
+  assert.equal(kitMightOf(quiver, all), mightOf([parts.roll, parts.mastery, tolling.power.pct]), 'and the might counts it');
   const path = (id, mastered) => kitMightParts({ martialPath: id, masteredSkills: mastered }, all).martial;
   assert.deepEqual([path('warblade', [SKILLS.LongBlade, SKILLS.Axe]), path('warblade', [SKILLS.LongBlade]), path('no-such-path', [SKILLS.LongBlade, SKILLS.Axe])], [BLOW_TOPS.martial, 0, 0]);
 });

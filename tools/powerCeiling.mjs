@@ -41,7 +41,7 @@ export const SET_PLACE_COUNT = 9;
 
 // ── what each set tier and each Legendary power does to a blow or a hurt ───────────────────────────────────────────
 // AUDIT POTION-MIGHT D8: what a tier and a power add to a blow, in their one home (src/systems/powerBlows.js)
-export { SET_TIER_BLOW, POWER_BLOW } from '../src/systems/powerBlows.js';
+export { SET_TIER_BLOW, POWER_BLOW, WHOLE_BLOW_POWER } from '../src/systems/powerBlows.js';
 /** A set tier's share off a hurt (per cent) - sigilSetPowers.js setDamageMod. Pools (Iron Hide's ward, the Reprieve's
  *  shield) spend points, not shares, and stand outside the composite as a Shield spell's pool does. */
 export const SET_TIER_GUARD = Object.freeze({
@@ -330,6 +330,7 @@ export const FIELD_ROLES = Object.freeze({
   school: 'id',
   skill: 'id',
   standing: 'line:standing',
+  'toll.pct': 'wholeBlow', // over the whole of one blow, outside the ceiling
   'siphon.pct': 'mana',
   'regen.pct': 'regen',
   'regen.low': 'regen',

@@ -102,9 +102,11 @@ the account service's counts and go through it (`bible/06-Systems/Witches-Festiv
   while it stands, the same stock for everyone, one of each a player a day (Mac).
 - The Broker's prices were doubled at Mac's word; embers and her wares are bound.
 - The breach's Warden is outside every set power's reach: no reflect, cleave, nova or kill-trigger touches him.
-- Where a game server rolls a blow, it rolls Ruhn's Cleave on a seat's melee blow and Spite of the Spurned on a foe's
-  blow at the seat, from the record's pieces at the seat's own Renown and the same code (`setCleave`, `setSpite`;
-  `bible/11-Multiplayer/Server-Combat.md`). The Realm Defender's magicka and health and the Discipline's return come
+- Where a game server rolls a blow, every set tier and sigil counts in it as on the page: the two-piece stats are on
+  the seat's sheet, and each damage tier rides the roll, from the record's pieces at the seat's own Renown and the same
+  code (`wearRenown`, `setBlow`, `sigilBlow`; `bible/11-Multiplayer/Server-Combat.md`, A seat's items and sets). It
+  also rolls Ruhn's Cleave on a seat's melee blow and Spite of the Spurned on a foe's blow at the seat (`setCleave`,
+  `setSpite`). The Realm Defender's magicka and health and the Discipline's return come
   to the player at the server's verdict on the blow (`setStrikeGifts`, `giveServedStrikeGifts`).
 
 ## Daggerfall Unity
@@ -124,6 +126,7 @@ reads fixed tables, never the player's level or registered custom items, so ever
 - `test/systems/set4_drops_growth.test.js`, `test/systems/sigil/setcatchup.test.js` - drops, growth, catch-up
 - `test/systems/set6_aetheric.test.js`, `test/systems/item/set7_broker.test.js` - Aetheric, the Broker
 - `test/systems/auditsetsonline.test.js` - sets online, asleep in duels
+- `test/server/gameserver_setdamage.test.js` - every set's damage and stats, the same on the page and the game server
 - `test/systems/item/bound_destroy.test.js`, `test/server/bound_destroy_service.test.js` - Destroy, in the pack and at
   the service
 

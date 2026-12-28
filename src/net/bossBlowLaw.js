@@ -187,10 +187,20 @@ export function bodyShareOf(hp, max) {
   return s < 1 ? { hs: Math.round(s * 10_000) / 10_000 } : {};
 }
 
+/** The highest Renown a blow names: the most a token signs (net/identityToken.js RENOWN_MAX). */
+export const BOSS_RENOWN_MAX = 50;
+const renownOk = (/** @type {unknown} */ lv) => intIn(lv, 1, BOSS_RENOWN_MAX);
+/**
+ * A striker's Renown for a blow's `lv`, as its token signed it to the room, `{}` where it signed none: the record's
+ * sigils and sets wake at it, as on its page. @param {unknown} lv @returns {{ lv?: number }}
+ */
+export const strikerRenown = (lv) => (renownOk(lv) ? { lv: /** @type {number} */ (lv) } : {});
+
 /**
  * One blow the room asks the roll of: `q` the room's own number for it, `s` the account, `ci` the realm character,
  * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, `hs` the body's share of its
- * health (bodyShareOf), and its terms (readBossTerms). A spell names itself; a swing or a shaft may name nothing.
+ * health (bodyShareOf), `lv` the striker's Renown (strikerRenown), and its terms (readBossTerms). A spell names itself;
+ * a swing or a shaft may name nothing.
  * @param {any} b
  */
 function readBlow(b) {
@@ -199,9 +209,10 @@ function readBlow(b) {
   const t = readBossBody(b.t);
   if (!t || (b.bk != null && b.bk !== 1)) return null;
   if (b.hs != null && !(typeof b.hs === 'number' && Number.isFinite(b.hs) && b.hs >= 0 && b.hs < 1)) return null;
+  if (b.lv != null && !renownOk(b.lv)) return null;
   const terms = readBossTerms(b, b.r);
   if (!terms || (b.r === BOSS_KINDS.Spell && !terms.sp && !terms.it && !terms.rd)) return null;
-  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...(b.hs != null ? { hs: b.hs } : {}), ...terms };
+  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...(b.hs != null ? { hs: b.hs } : {}), ...strikerRenown(b.lv), ...terms };
 }
 
 /**

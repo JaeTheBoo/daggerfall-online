@@ -8,7 +8,7 @@ import { applyEchoHit, applyHeartHit, heartsOpen, remnantOpen, poseIn, SD_REM, S
 import { HIT_KINDS, MELEE_REACH, POSE_SLACK } from '../../src/net/gate/gateBrain.js';
 import { SD_SEAM } from '../../src/net/bossSeam.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
-import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
+import { bodyShareOf, strikerRenown } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, bodiesTold, logged } from './gateBlows.js';
 
 /** The fight's door, made afresh for each fight the realm numbers. @param {any} room @param {any} f */
@@ -64,7 +64,7 @@ export async function sdBlowAsked(room, f, a, m, pose, now) {
   const door = sdDoorOf(room, f);
   const E = m.k === 'ehit' ? f.ec?.[m.e] : null;
   const share = m.k === 'ehit' ? bodyShareOf(E?.h, E?.m) : m.k === 'xhit' ? bodyShareOf(f.cx?.c?.[m.c]?.h, f.cx?.m) : bodyShareOf(f.hp, f.max);
-  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...share, ...terms };
+  const blow = { s: a.sub, ci: a.ci, ...strikerRenown(a.lv), r: m.r, t, at: now, ...share, ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;

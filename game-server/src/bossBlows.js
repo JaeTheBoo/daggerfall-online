@@ -7,7 +7,8 @@
 // boss's blows its count judged: they come off this server's count of the character's health, the one its next room
 // goes on from (vitalsCarry.js), and that count's death is the fight's.
 import { recordStats, wearSky } from './character.js';
-import { rollAsSeat } from './seatRolls.js';
+import { wearRenown } from './seatLayer.js';
+import { forgetStruck, memoryCarried, rollAsSeat } from './seatRolls.js';
 import { swingFloorOf, SWING_BANK } from './seatHands.js';
 import { take } from './bucket.js';
 import { SHOT_FLOOR_S, SHOT_BANK } from './shots.js';
@@ -54,7 +55,7 @@ import { poolBookOf, poolUnder } from './poolCount.js';
 import { firmamentVitals } from '../../src/systems/firmamentPowers.js';
 import { potionKindsOf } from '../../src/combat/pvpPotions.js';
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
-import { bodyFollowUps } from './seatPowers.js';
+import { bodyFollowUps, castTold } from './seatPowers.js';
 import { tell } from './measure.js';
 
 /** The round a relay body's lasting harm ticks on: one game minute of the shared world, as the page's court counts it
@@ -66,6 +67,9 @@ export const carriedOnBody = (/** @type {any} */ a) => a?.kind === 'continuousDa
 export const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms, as a seat's shaft is rolled (shots.js). */
 const RESTING_SWING = Object.freeze({ damage: 0, toHit: 0 });
+/** How long a body goes unstruck by a character before its next blow there is the first of a new fight: a boss's
+ *  stand-in is kept from one fight to the next, and no fight leaves a body this long. */
+export const BODY_FORGOT_MS = 5 * 60_000;
 /** The most characters' folds and counts kept; past it the one heard of least lately goes. */
 export const BOSS_SHEETS_MOST = 1024;
 
@@ -442,6 +446,13 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
   }
 }
 
+/** The character strikes body `key` (stand-in `e`) at `at`: one it left long ago is a foe it has struck no blow yet. */
+function bodyMet(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ clocks, /** @type {number} */ at) {
+  const met = (clocks.met ??= new Map());
+  if (at - (met.get(key) ?? -Infinity) > BODY_FORGOT_MS) forgetStruck(sheet, e);
+  met.set(key, at);
+}
+
 /** rollBossBlow's roll, the stand-in wearing its body's share. */
 function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls, /** @type {any} */ book = null, /** @type {any} */ pool = null) {
   const at = blow.at;
@@ -449,6 +460,7 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
   const struck = { n: 0 };
   // a ship's balls are her record's, never the character's hand: the stand-in and the body's share are not read
   if (blow.r === BOSS_KINDS.Gun) return blow.t.k === 's' ? gunsOn(sheet, blow, clocks, rolls) : { d: 0, why: 'a ship\'s balls on a body that is no sea serpent' };
+  if (e) bodyMet(sheet, e, key, clocks, at);
   if (blow.r === BOSS_KINDS.Melee) {
     // a piece its record's pack does not hold may be one drawn since the save: asked again of its home, never rolled
     const hand = handOfBlow(blow);
@@ -518,6 +530,7 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
   if (!take((clocks.cast ??= { n: CAST_BANK, at }), at, 1 / CAST_FLOOR_S, CAST_BANK)) return { d: 0, why: 'a cast quicker than casting allows' };
   if (wear) wear.use();
   else poolTaken(pool, cost);
+  castTold(sheet, sp, cost);
   // a siege's fighter takes it on a fresh neutral stand-in, as its page counts a cast there
   if (blow.t.k === 'n') return { d: siegeCast(sheet, sp, rolls) };
   return { d: castOn(sp, e, key, sheet, clocks, at, rolls) };
@@ -553,6 +566,11 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
     const read = await p.finally(() => folding.delete(key));
     if (!read?.sheet) return log(`boss: ${v.ci}'s save did not fold`);
     const was = sheets.get(v.ci);
+    // the new sheet goes on with what the old one's blows left, and wears its Renown before the two are weighed
+    if (was) {
+      memoryCarried(was.sheet, read.sheet);
+      wearRenown(read.sheet, was.sheet.servedRenown ?? null);
+    }
     touch(sheets, v.ci, { rev: v.rev, sheet: read.sheet, clocks: was?.clocks ?? {}, told: was?.told ?? new Set() });
     const m = counts.get(v.ci)?.m;
     if (m && was) poolRecordMoved(m, was.sheet, read.sheet);
@@ -622,6 +640,7 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
           continue;
         }
         touch(sheets, b.ci, held);
+        if (b.lv) wearRenown(held.sheet, b.lv);
         // the dead strike nothing, by this server's count, whatever the room's says
         const c = countOf(b.s, b.ci);
         const cast = b.r === BOSS_KINDS.Spell && b.rd !== 1 && !b.it && c && !c.dead;

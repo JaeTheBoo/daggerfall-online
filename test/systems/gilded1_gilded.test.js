@@ -219,7 +219,7 @@ const player = () => ({ isPlayer: true, items: [], stats: stats(), skills: new A
 const wear = (e, it) => { e.items.push(it); equipItem(e, it); return it; };
 const foe = (extra = {}) => ({ careerIndex: 7, career: {}, health: 100, maxHealth: 100, level: 10, ...extra });
 
-test('GILDED1 THE HOUR TOLLS: its shots that LAND are counted, and the third strikes for double (+100% of the blow) - a shot that misses counts nothing; another weapon\'s blows neither toll nor count; asleep in a duel, nothing with the switch off (mutants: every shot tolls; a miss counted; the count never turns)', () => {
+test('GILDED1 THE HOUR TOLLS: its shots that LAND are counted, and the third strikes for double (+100% of the whole blow, its critical strike and backstab with it) - a shot that misses counts nothing; another weapon\'s blows neither toll nor count; asleep in a duel, nothing with the switch off (mutants: every shot tolls; a miss counted; the count never turns)', () => {
   fresh();
   const me = player();
   const h = wear(me, mintHourlock());
@@ -227,20 +227,24 @@ test('GILDED1 THE HOUR TOLLS: its shots that LAND are counted, and the third str
   assert.deepEqual(LP.wornPowers(me).map((p) => p.id), ['the-hourlock'], 'its power worn');
   const f = foe();
   const base = LP.lootBlow(h, 100, me, f, {});
-  const land = () => { const d = LP.lootBlow(h, 100, me, f, {}); LP.lootStrike(me, f, d, h); return d; };
-  assert.deepEqual([land(), land(), land(), land(), land(), land()], [base, base, base + 100, base, base, base + 100], 'one, two - and the third tolls; and again');
+  const CRIT = 30;   // what the formula adds to the blow after its powers: a critical strike, a backstab
+  const shot = () => LP.lootWholeBlow(h, LP.lootBlow(h, 100, me, f, {}) + CRIT, me, f);
+  const land = () => { const d = shot(); LP.lootStrike(me, f, d, h); return d; };
+  const plain = base + CRIT, tolled = 2 * plain;
+  assert.deepEqual([land(), land(), land(), land(), land(), land()], [plain, plain, tolled, plain, plain, tolled], 'one, two - and the third tolls; and again');
   // a shot asked and never landed counts nothing
-  LP.lootBlow(h, 100, me, f, {}); LP.lootBlow(h, 100, me, f, {});
-  assert.deepEqual([land(), land(), land()], [base, base, base + 100], 'misses between are not shots that landed');
+  shot(); shot();
+  assert.deepEqual([land(), land(), land()], [plain, plain, tolled], 'misses between are not shots that landed');
   // another weapon in the hand: its blows neither toll nor move the count
   const other = createWeapon(120, 1);
   land(); land();
-  for (let i = 0; i < 4; i++) { const d = LP.lootBlow(other, 100, me, f, {}); assert.equal(d, LP.lootBlow(other, 100, me, f, {})); LP.lootStrike(me, f, d, other); }
-  assert.equal(land(), base + 100, 'the Hourlock\'s third, whatever fell between');
+  for (let i = 0; i < 4; i++) { const d = LP.lootBlow(other, 100, me, f, {}); assert.equal(LP.lootWholeBlow(other, d, me, f), d); LP.lootStrike(me, f, d, other); }
+  assert.equal(land(), tolled, 'the Hourlock\'s third, whatever fell between');
   land(); land();
+  for (const other of [{ ...foe(), isPlayer: true }, foe({ warded: true })]) assert.equal(LP.lootWholeBlow(h, plain, me, other), plain, 'nothing on another player, nor on a foe whose ward turns the blow');
   setSetsDueling(true);
   assert.deepEqual(LP.wornPowers(me), [], 'asleep in a duel');
-  assert.ok(LP.lootBlow(h, 100, me, f, {}) < base + 100, 'a duel\'s third rings nothing');
+  assert.equal(LP.lootWholeBlow(h, plain, me, f), plain, 'a duel\'s third rings nothing');
   setSetsDueling(false);
   setPref('lootRarity', false);
   assert.deepEqual(LP.wornPowers(me), [], 'off: nothing');

@@ -124,7 +124,7 @@ import { CAST_SETTING_MAX } from '../../net/wire.js'; // EG15: the cast frame's 
 import { registerAbsorptionChance } from '../absorption.js';
 import { registerMagicRoundHook } from '../worldTick.js';
 import { playerDoor, paidBack } from '../playerDoor.js'; // BAL5: a blow paid back never kills
-import { servedRecord } from '../ownPowers.js';
+import { servedRecord, memoryHeldFor } from '../ownPowers.js';
 import { hudText } from '../notify.js';
 import { t } from '../textManager.js'; // STAR7: the Veil's lines
 import { weaponSkillUsed } from '../../characters/weapons.js';
@@ -202,6 +202,27 @@ const fresh = () => ({
   recovering: new Set(), // the powers whose "ready again" is still to be said
 });
 let _s = fresh();
+/** One game-server seat's memory of its sets' powers, as the page keeps its player's. */
+export const setSeatMemory = fresh;
+/** Whether the seat being rolled stands in the open sea, as its server knows it; null on the page, which reads its zone.
+ *  @type {(() => boolean) | null} */
+let _seatAtSea = null;
+/**
+ * Runs `fn`, a game server's roll on a seat's record, with that seat's `memory` in place and `standsAtSea` its word for
+ * the open sea. Its player's page says the powers' lines, so none is said here. Answers what `fn` answers.
+ * @template T @param {ReturnType<typeof fresh>} memory @param {() => T} fn @param {() => boolean} [standsAtSea] @returns {T}
+ */
+export function asSetSeat(memory, fn, standsAtSea = () => false) {
+  const was = { memory: _s, atSea: _seatAtSea };
+  _s = memory;
+  _seatAtSea = standsAtSea;
+  try {
+    return fn();
+  } finally {
+    _s = was.memory;
+    _seatAtSea = was.atSea;
+  }
+}
 /** The host's voice (scenes/world.js): a line on the HUD, and a sound by the power's name ('unbroken', 'wrath',
  *  'eventide'; RAID4b 'mark', 'ward'; SERPENT-SET 'shed'; EG15 'reprieve'; STAR7 'veil'). The line defaults to the HUD's own door; the
  *  sound to none. */
@@ -214,6 +235,7 @@ export function setSetPowersVoice({ say = null, sound = null } = {}) {
   _sound = typeof sound === 'function' ? sound : null;
 }
 const sound = (name) => {
+  if (_seatAtSea) return; // a seat's roll on a game server: its page has the voice
   try {
     _sound?.(name);
   } catch {
@@ -223,6 +245,7 @@ const sound = (name) => {
 /** AUDIT SET L10: the voice, never the power's problem - Unbroken's save had spent its recovery before a voice that
  *  threw could say so, and a throw there turned the save into a death. */
 const say = (line) => {
+  if (_seatAtSea) return; // a seat's roll on a game server: its page has the voice
   try {
     _say(line);
   } catch {
@@ -231,10 +254,13 @@ const say = (line) => {
 };
 
 /** THE ONE READ: every set MY entity wears, as `id -> [tier 1's numbers | null, tier 2's, tier 3's]` - awake tiers only;
- *  null for anyone but me, or while sets sleep. */
+ *  null for anyone but me, or while sets sleep. A game server's record wakes its own at the Renown laid on it
+ *  (`servedRenown`, game-server/src/seatLayer.js wearRenown), and none before one is. */
 export function awakeTiersOf(entity) {
-  if (_servedRenown != null && servedRecord(entity))
-    return tierMap(wornSets(entity, _servedRenown, true, { text: false }));
+  if (servedRecord(entity))
+    return Number.isInteger(entity.servedRenown)
+      ? tierMap(wornSets(entity, entity.servedRenown, true, { text: false }))
+      : null;
   if (!entity?.isPlayer || entity.peer || !setsAwake()) return null;
   const out = new Map();
   for (const st of wornSets(entity, undefined, undefined, { text: false }))
@@ -247,19 +273,6 @@ export function awakeTiersOf(entity) {
 const tierOf = (entity, id, i) => awakeTiersOf(entity)?.get(id)?.[i] ?? null;
 /** Each worn set's awake tiers' numbers, as awakeTiersOf reads them. */
 const tierMap = (sets) => new Map(sets.map((st) => [st.id, st.tiers.map((t) => (t.awake ? t.values : null))]));
-/** The Renown a game server rolls a seat's own record's sets at while it rolls them (asSetSeat), else null: the
- *  sets read the local player's alone. */
-let _servedRenown = null;
-/** Runs `fn`, a game server's roll on a seat's record, with the seat's Renown as its sets' own. Answers what `fn` does. */
-export function asSetSeat(renown, fn) {
-  const was = _servedRenown;
-  _servedRenown = Number.isInteger(renown) ? renown : null;
-  try {
-    return fn();
-  } finally {
-    _servedRenown = was;
-  }
-}
 
 // ── the 2-piece stat tiers: the fold ────────────────────────────────
 const add = (rec, key, v) => {
@@ -389,7 +402,7 @@ let _carry = new WeakMap();
  * resolved here, or a foe's.
  */
 export function setBlow(weapon, damage, attacker, target, info) {
-  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer) return damage;
+  if (!(damage > 0) || !memoryHeldFor(attacker) || !target || target.isPlayer) return damage;
   if (target.warded) return damage; // AUDIT SETS L4: the Warden's ward turns the blow whole - Riposte is not spent on it (dungeonContext.js gateBossBody marks his stand-in)
   const t = awakeTiersOf(attacker);
   if (!t || !t.size) return damage;
@@ -450,9 +463,27 @@ export function setBlow(weapon, damage, attacker, target, info) {
 export function setStrike(attacker, target, damage, weapon, info = null) {
   if (!(damage > 0) || !weapon || target?.warded) return; // AUDIT FB1018f L3-3: a blow its referee turns whole landed nothing - no Discipline's return, no coil, no Cleave off it (setBlow's own AUDIT SETS L4)
   setStrikeGifts(attacker, target, damage, weapon, info);
+  setStrikeKept(attacker, target, damage, weapon, info);
+  setCleave(attacker, target, damage, weapon);
+}
+/**
+ * What a weapon blow of mine that landed leaves for the next ones: Constrict's coil and Bound in Silk's strand on the
+ * foe. The page's own blow leaves it here, and so does a blow a game server rolled, in the seat's own memory
+ * (game-server/src/seatRolls.js) and on the page from its verdict (systems/servedStrikeGifts.js).
+ * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon a fist's blow leaves nothing
+ * @param {{ blow?: boolean }|null} [info] whether the blow counts whole
+ */
+export function setStrikeKept(attacker, target, damage, weapon, info = null) {
+  if (!(damage > 0) || !weapon || !target || target.warded || !memoryHeldFor(attacker)) return;
   if (info?.blow !== false) coiled(attacker, target); // TWO-HANDS (AUDIT 2): a stack a blow, from a blow that counts whole (formulas.js `blow`)
   stranded(attacker, target, info?.blow !== false); // STAR7: Bound in Silk - a strand a blow that counts whole; AUDIT STAR S1: the held blow's landing cuts the count whatever its weight
-  setCleave(attacker, target, damage, weapon);
+}
+/** A blow of mine a game server rolled took the one-blow bonuses there, Riposte's and the Discipline's element: the
+ *  page's next own blow takes neither again. @param {any} attacker @param {any} weapon null for a fist */
+export function setBlowSpent(attacker, weapon) {
+  if (!memoryHeldFor(attacker)) return;
+  _s.riposteUntil = 0;
+  if (weapon) _s.armed = -1;
 }
 /**
  * What a weapon blow of mine that landed gives me by my sets, for a blow that counts whole: the Realm Defender's magicka
@@ -512,7 +543,7 @@ function stranded(attacker, target, whole = true) {
 
 // ── SEA-SET: the open sea, and the Captain's Due ──
 /** SEA-SET: do I stand in the open Eltheric Ocean - the open PvP zone on the sea's ground (Undertow's whole share)? */
-const atSea = () => wildZoneKind() === ETHER_KIND;
+const atSea = () => (_seatAtSea ? _seatAtSea() : wildZoneKind() === ETHER_KIND);
 /** SEA-SET, THE CAPTAIN'S DUE (scenes/naval/navalHost.js): the multipliers my ship's balls and her hull's hurts take while the
  *  tier is awake on me - `{ guns, hull }`, `guns` over 1 (her balls' harm), `hull` under 1 (a ball's or a ram's on her);
  *  1 and 1 while it sleeps or with no player (the door's). One read a ball. */
@@ -546,7 +577,7 @@ const elementShare = (target, element) => {
  *  one each weapon blow returns a share of. Only while the tier is awake on me: a cast while the set sleeps (a duel,
  *  offline) arms nothing and is no spell's cost to return. */
 export function setCast(entity, spell, cost) {
-  if (!tierOf(entity, 'panoply', 1)) return;
+  if (!memoryHeldFor(entity) || !tierOf(entity, 'panoply', 1)) return;
   const el = spell?.element;
   if (Number.isInteger(el) && el >= 0 && el < ELEMENT_FLAGS.length) _s.armed = el;
   _s.lastCost = Number.isFinite(cost) && cost > 0 ? cost : 0;
@@ -810,19 +841,38 @@ export function setHurt(entity, { before, after, saved = false }) {
   shed(entity, before, after, saved); // SERPENT-SET: Shed Skin
   reprieve(entity, before, after, saved); // EG15: Battlemage's Reprieve - Shed Skin's crossing, at its own line
   veil(entity, before, after, saved); // STAR7: Mephala's Veil - Shed Skin's crossing, at its own line
+  const fury = wrathWoken(entity, before, after);
+  if (!fury) return;
+  const struck = nova(fury.nova);
+  say(struck ? `Wrath of the Warden! ${struck} ${struck === 1 ? 'foe' : 'foes'} struck.` : 'Wrath of the Warden!'); // WB12a; WB13b: the burst is seen - the count is the news
+  sound('wrath');
+}
+/** A foe's blow that takes me under the Wrath's line while it is ready: its fury begins and it must recover. Answers the
+ *  tier's numbers as it wakes, else null. */
+function wrathWoken(entity, before, after) {
   const v = tierOf(entity, 'ruhn', 2);
   const max = entity?.maxHealth;
-  if (!v || !(max > 0) || !(after > 0)) return;
+  if (!v || !(max > 0) || !(after > 0)) return null;
   const line = max * WRATH_BELOW;
-  if (!(before >= line && after < line)) return;
+  if (!(before >= line && after < line)) return null;
   const now = _now();
-  if (now < _s.wrathReady) return;
+  if (now < _s.wrathReady) return null;
   _s.wrathReady = now + v.recover;
   _s.wrathUntil = now + WRATH_SECONDS;
   _s.recovering.add('wrath');
-  const struck = nova(v.nova);
-  say(struck ? `Wrath of the Warden! ${struck} ${struck === 1 ? 'foe' : 'foes'} struck.` : 'Wrath of the Warden!'); // WB12a; WB13b: the burst is seen - the count is the news
-  sound('wrath');
+  return v;
+}
+/**
+ * What a foe's blow that took the seat `entity` from `before` health to `after` leaves for its next blows, as a game
+ * server counts it in the seat's own memory: Riposte's window, a stack of Blood for Blood, and the Wrath with its Nova
+ * on the foes of the powers' door. The page leaves the same on its own hurt (setHurt).
+ * @param {any} entity @param {number} before @param {number} after
+ */
+export function setHurtKept(entity, before, after) {
+  if (!memoryHeldFor(entity) || !(before > after)) return;
+  bloodied(entity);
+  const fury = wrathWoken(entity, before, after);
+  if (fury) nova(fury.nova);
 }
 /** RAID4b: A FOE'S BLOW TOOK MY HEALTH - Riposte's window opens (the next blow of mine inside it is sharpened), and
  *  Blood for Blood gains a stack, the new one refreshing every one. */
@@ -1102,11 +1152,14 @@ export const eventideBundle = (rounds) => ({
  *  neverPays): a summoned daedra of mine fed the Rampage. */
 const neverCounts = (entity) =>
   entity?.mobileType === KNIGHT_CITY_WATCH || entity?.team === 'PlayerAlly' || entity?.mobileTeam === 'PlayerAlly';
-export function setKill(entity = null) {
-  if (neverCounts(entity)) return;
-  const door = playerDoor();
-  const me = door?.player?.();
-  const t = awakeTiersOf(me);
+/**
+ * What a kill of mine leaves for the next blows: the Rampage's stack, the fallen foe's mark, coil and strands gone, and
+ * No Escape's mark on the next. The page's own kill leaves it here (setKill), and so does a kill a game server counts,
+ * in the seat's own memory (game-server/src/seatPowers.js seatKill).
+ * @param {any} me whose kill it is @param {any} entity the foe that fell
+ */
+export function setKillKept(me, entity) {
+  const t = memoryHeldFor(me) && !neverCounts(entity) ? awakeTiersOf(me) : null;
   if (!t) return;
   const now = _now();
   if (t.get('dagon')?.[2]) {
@@ -1115,6 +1168,22 @@ export function setKill(entity = null) {
     _s.rampageUntil = now + RAMPAGE_SECONDS; // a kill refreshes them all
     if (_s.rampage > had) say(`Rampage ${'I'.repeat(_s.rampage)}`);
   }
+  if (entity && _s.marked === entity) _s.markUntil = 0; // AUDIT SETS L1: the marked foe's own death ends its mark (its chip counted on over a body)
+  if (entity) _s.coils.delete(entity); // SERPENT-SET: a coiled foe's death ends its coil (AUDIT 625 P3: its own - every other foe keeps theirs)
+  if (entity) _s.strands.delete(entity); // STAR7: and its strands
+  const door = playerDoor();
+  if (door && t.get('thieftaker')?.[2]) markNext(door, entity, now);
+}
+/** A KILL OF MINE (systems/playerKills.js): what it leaves for my blows, then what it gives me - Eventide's shadow, Soul
+ *  Harvest's health and magicka, Iron Hide's ward. */
+export function setKill(entity = null) {
+  if (neverCounts(entity)) return;
+  const door = playerDoor();
+  const me = door?.player?.();
+  const t = awakeTiersOf(me);
+  if (!t) return;
+  setKillKept(me, entity);
+  const now = _now();
   const noc = t.get('nocturnal')?.[2];
   if (noc && now >= _s.eventideReady) {
     _s.eventideReady = now + noc.recover;
@@ -1123,10 +1192,6 @@ export function setKill(entity = null) {
     say("Eventide! Nocturnal's shadows take you."); // WB13b: the procs one shape
     sound('eventide');
   }
-  if (entity && _s.marked === entity) _s.markUntil = 0; // AUDIT SETS L1: the marked foe's own death ends its mark (its chip counted on over a body)
-  if (entity) _s.coils.delete(entity); // SERPENT-SET: a coiled foe's death ends its coil (AUDIT 625 P3: its own - every other foe keeps theirs)
-  if (entity) _s.strands.delete(entity); // STAR7: and its strands
-  if (t.get('thieftaker')?.[2]) markNext(door, entity, now);
   const harvest = t.get('wyrd')?.[2];
   if (harvest && me && now >= _s.harvestReady) {
     // WITCH1: Soul Harvest - the kill's soul sent home, as health and magicka

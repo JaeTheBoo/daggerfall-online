@@ -41,7 +41,7 @@ import {
 } from '../../src/systems/powerCeiling.js';
 import {
   measureBlowTops, measureGuardKeeps, setsBlowTop, setsGuardKeep, lootBlowTop, lootGuardKeep, productOf, keepOf, setKits,
-  SET_TIER_BLOW, SET_TIER_GUARD, SET_TIER_OTHER, POWER_BLOW, POWER_GUARD, POWER_OTHER,
+  SET_TIER_BLOW, SET_TIER_GUARD, SET_TIER_OTHER, POWER_BLOW, WHOLE_BLOW_POWER, POWER_GUARD, POWER_OTHER,
 } from '../../tools/powerCeiling.mjs';
 
 const RULE = 'THE CEILING HOLDS (bible/05-Combat/Power-Ceiling.md): a stronger kit needs the owner\'s word, quoted there';
@@ -106,7 +106,7 @@ test('POWER-CEILING EVERY TIER AND EVERY POWER MEASURED: each set tier and each 
   assert.deepEqual(tiers.filter((k) => !known.has(k)), [], `a set tier the ceiling has not measured - ${RULE}`);
   assert.equal(known.size, tiers.length, 'each named once, none stale');
   const kinds = new Set([...LR.allLegendaries().map((r) => LR.powerOf(r.id)?.kind), ...GILDED_RECORDS.map((r) => r.power.kind)].filter(Boolean));
-  const named = new Set([...Object.keys(POWER_BLOW), ...Object.keys(POWER_GUARD), ...POWER_OTHER]);
+  const named = new Set([...Object.keys(POWER_BLOW), ...Object.keys(WHOLE_BLOW_POWER), ...Object.keys(POWER_GUARD), ...POWER_OTHER]);
   assert.deepEqual([...kinds].filter((k) => !named.has(k)), [], `a power the ceiling has not measured - ${RULE}`);
   assert.deepEqual([...named].filter((k) => !kinds.has(k)), [], 'a kind named that no record carries');
 });

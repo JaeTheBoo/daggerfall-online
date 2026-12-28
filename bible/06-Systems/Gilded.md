@@ -16,7 +16,7 @@ higher; each power is something nothing else has:
 
 | Record | Weapon | Power | From |
 |---|---|---|---|
-| The Hourlock | Dwarven Long Bow | The Hour Tolls: every third hit double, a kill returns the shot | the Brass Remnant's spoils, 1 in 100 |
+| The Hourlock | Dwarven Long Bow | The Hour Tolls: every third hit doubles whole, a kill returns the shot | the Brass Remnant's spoils, 1 in 100 |
 | The Dragonfire Oath | Daedric Dai-Katana | Dragonfire: a hit on a Daedra burns it and every other Daedra within 3 m for a third | the gate Warden's spoils, 1 in 250 |
 | The Sunken Sovereign | Ebony Saber | Undertow: +10% a hit on a foe for 6 s, to +50%; a kill heals 10% | a dealing ship's serpent hoard, 1 in 250 |
 | Volendrung's Echo | Dwarven Thunderlock | Hammerfall: a hit rings half the shot as shock on every other foe within 3.5 m | the Sky-Ketch's Tonal Warden, 1 in 100 |
@@ -27,6 +27,10 @@ Retribution's Call carries +40% damage, +30 Long Blade and +15 Critical Strike. 
 flat a hit reaches (`src/systems/toybox/invasionRewards.js`). Every other drop is the last draw of its spoils, so every earlier spoils stays what it was for its seed. Guns drop only from
 the Sky-Ketch. An Hourlock minted as a Thunderlock or a Sunken Sovereign minted as a Pistolet stays lawful as its
 record's era (`HOURLOCK_GUN_ERA`, `SOVEREIGN_PISTOLET_ERA`) and are never minted again.
+
+**The Hour Tolls.** The third landed shot doubles the whole hit: its critical strike and its backstab too, and what the
+foe's armour left (`lootWholeBlow` in `src/systems/loot/lootPowers.js`). It stands outside the blow's products
+(`05-Combat/Power-Ceiling.md`).
 
 **A static roll.** Every number is the record's, minted whole (`mintGilded`). It is never rolled, reforged, honed,
 socketed, imprinted, cursed, salvaged, tempered or made an heirloom. The wire and the item law hold it to its record

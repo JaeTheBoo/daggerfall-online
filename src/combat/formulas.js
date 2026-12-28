@@ -24,7 +24,7 @@ import { MELEE_DISTANCE } from '../characters/enemy/enemyMotor.js';   // single 
 import { CLASSIC_TO_UNITY_RATIO } from '../player/motor.js';   // C15 knockback units
 import { rand } from '../formats/dfRandom.js';
 import { enchantChanceToHitMod, doItemEnchantmentPayloads, PAYLOAD, isEnchantedItem, entityImprovedAdrenalineRush } from '../systems/enchantments.js';   // E1: the enchantment channels + the Strikes payload; AUDIT 39: ImprovesTalents' adrenaline flag lives in the fold's bag   // the monster multi-attack reflex gate (F2)
-import { entityArmorMod, entityWeightMult, weaponDamageMods, weaponBlowMods, weaponRollWithGear, takeWeaponWearShare } from '../systems/entityMods.js';   // RF1: one read per channel - DFU's enchantment channel and every enhancement fold, summed there
+import { entityArmorMod, entityWeightMult, weaponDamageMods, weaponBlowMods, wholeBlowMods, weaponRollWithGear, takeWeaponWearShare } from '../systems/entityMods.js';   // RF1: one read per channel - DFU's enchantment channel and every enhancement fold, summed there
 import { liveStat } from '../systems/statMods.js';   // S14: fortify-aware stat reads
 import { fortifiedBlow, blindToHit } from '../systems/spell/potionEffects.js';   // a potion's Fortify Attack, after either core; its Blind
 import { skillValue, SKILLS } from '../systems/skills.js';
@@ -837,6 +837,10 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let stepFrom = damage;
   damage = foeDamageScaled(attacker, damage);
   noteBlowStep(notes, 'scale', stepFrom, damage);
+  // A power over the player's whole blow, its critical strike and backstab included (entityMods.js registerWholeBlowMod).
+  stepFrom = damage;
+  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);
+  noteBlowStep(notes, 'wholeBlow', stepFrom, damage);
   // A potion's Fortify Attack: a per cent more on every blow that landed, whichever core rolled it - weapons, fists and
   // arrows, never a spell. Outside the blow powers' ceiling: a potion is not a power the gear stacks.
   stepFrom = damage;
@@ -901,6 +905,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // spell, Potent Vs' five) nor a power's per-blow charge (the strike listeners' `blow`). Every other blow is whole.
   const whole = !(blowWeight < 1) || rolls() < blowWeight;
   const charged = weapon ?? wraps;   // HAND-WRAPS: the wraps' enchantment strikes with the fist
+  Object.assign(notes, { blow: whole, wraps });   // for a server's own reading of a blow it rolled: the strike listeners' two words
   if (charged && isEnchantedItem(charged) && (attacker.isPlayer || damage > 0) && whole) {
     stepFrom = damage;
     damage = doItemEnchantmentPayloads(PAYLOAD.Strikes, charged, {

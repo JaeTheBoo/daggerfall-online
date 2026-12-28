@@ -229,8 +229,8 @@
   {
     "name": "STAR7-death-kept",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (entity) _s.strands.delete(entity); // STAR7: and its strands\n  if (t.get('thieftaker')?.[2]) markNext(door, entity, now);",
-    "new": "  if (t.get('thieftaker')?.[2]) markNext(door, entity, now);",
+    "old": "  if (entity) _s.strands.delete(entity); // STAR7: and its strands\n",
+    "new": "",
     "tests": [
       "test/systems/starfall/star7_rewards.test.js"
     ]
@@ -256,8 +256,8 @@
   {
     "name": "STAR7-veil-unheard",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  veil(entity, before, after, saved); // STAR7: Mephala's Veil - Shed Skin's crossing, at its own line\n  const v = tierOf(entity, 'ruhn', 2);",
-    "new": "  const v = tierOf(entity, 'ruhn', 2);",
+    "old": "  veil(entity, before, after, saved); // STAR7: Mephala's Veil - Shed Skin's crossing, at its own line\n",
+    "new": "",
     "tests": [
       "test/systems/starfall/star7_rewards.test.js"
     ]

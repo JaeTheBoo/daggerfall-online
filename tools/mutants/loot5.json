@@ -65,7 +65,7 @@
   {
     "name": "LOOT5-the-moon-at-noon",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        if (isNight(skyMinutes())) pct += p.pct + (group === 'animal' ? p.beast : 0);",
+    "old": "        if (nightOver(attacker)) pct += p.pct + (group === 'animal' ? p.beast : 0);",
     "new": "        pct += p.pct + (group === 'animal' ? p.beast : 0);",
     "tests": [
       "test/systems/loot5_powers.test.js"
@@ -92,7 +92,7 @@
   {
     "name": "LOOT5-first-blood-forever",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  _struck.add(target); // First Blood: the foe's first landed blow was this one",
+    "old": "  _blows.struck.add(target); // First Blood: the foe's first landed blow was this one",
     "new": "  // First Blood: the foe's first landed blow was this one",
     "tests": [
       "test/systems/loot5_powers.test.js"
@@ -101,8 +101,8 @@
   {
     "name": "LOOT5-flow-past-five",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _s.flow = Math.min(p.max, flowStacks(now) + 1);",
-    "new": "          _s.flow = flowStacks(now) + 1;",
+    "old": "          _blows.flow = Math.min(p.max, flowStacks(now) + 1);",
+    "new": "          _blows.flow = flowStacks(now) + 1;",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]
