@@ -16,8 +16,8 @@ import { materialTemplatesOf } from '../../src/systems/professions/materialTempl
 /** @typedef {{ id: string, material: string, qty: number }} FreshTake a put-in the home's own save does not hold yet */
 /** @typedef {{ units: number, kinds: Set<string>, pieces: Set<string> }} MaterialHeld one material in a save: its units,
  *  the kinds of stack they stand in, and the ids of its single pieces */
-/** @typedef {{ fresh: FreshTake[], byTemplate: Map<number, string>, held: Map<string, number>, before: Map<string, MaterialHeld> }} TakesOpen
- *  the new put-ins of a page's save, and what the home held of their materials before it */
+/** @typedef {{ fresh: FreshTake[], byTemplate: Map<number, string>, held: Map<string, number>, before: Map<string, MaterialHeld>, unproved: Map<string, number> }} TakesOpen
+ *  the new put-ins of a page's save, what the home held of their materials before it, and how much of that unproved */
 
 /** The materials of `takes` by each template their items may have. @param {FreshTake[]} takes */
 function materialsByTemplate(takes) {
@@ -79,7 +79,8 @@ export function takesOpened(paged, heldSaveNow, book) {
   const byTemplate = materialsByTemplate(fresh);
   const before = materialsHeld(heldSave, byTemplate);
   const held = new Map([...before].map(([material, entry]) => [material, unitsOwned(entry, book)]));
-  return { fresh, byTemplate, held, before };
+  const unproved = new Map([...before].map(([material, entry]) => [material, unitsUnproved(book, entry)]));
+  return { fresh, byTemplate, held, before, unproved };
 }
 
 /**
@@ -147,6 +148,31 @@ export function clockWithTakes(clock, settled, takes) {
   return standing.length ? { ...held, tk: standing } : held;
 }
 
+/** The units of `entry` the home took in on the page's word alone, as `book` marks them (pieceBook.js `un`, `uc`).
+ *  @param {any} book @param {MaterialHeld} entry */
+function unitsUnproved(book, entry) {
+  const marked = new Set(book?.un ?? []);
+  return unitsUnder(book?.uc, entry) + [...entry.pieces].filter((uid) => marked.has(uid)).length;
+}
+
+/**
+ * How many units of each put-in were marked unproved: a material's marks that fell with it, as a hand-over to another
+ * player is judged (handOverLaw.js), so unmarked units go first. Only told, never refused.
+ * @param {TakesOpen} open @param {TakeKept[]} takes @param {any} settledBook the piece book once the save is settled
+ * @returns {{ take: TakeKept, unproved: number }[]}
+ */
+export function takesUnproved({ before, unproved }, takes, settledBook) {
+  const fallen = new Map(
+    [...before].map(([material, entry]) => [material, (unproved.get(material) ?? 0) - unitsUnproved(settledBook, entry)]),
+  );
+  return takes.flatMap((take) => {
+    const units = Math.min(take.u, Math.max(0, fallen.get(take.m) ?? 0));
+    if (!units) return [];
+    fallen.set(take.m, /** @type {number} */ (fallen.get(take.m)) - units);
+    return [{ take, unproved: units }];
+  });
+}
+
 /** A log line for each put-in the pack gave up fewer units for than it names. @param {string} id @param {TakesOpen} open @param {TakeKept[]} takes */
 function shortTakesSaid(id, { fresh, byTemplate }, takes) {
   const real = new Set(byTemplate.values());
@@ -166,7 +192,11 @@ function shortTakesSaid(id, { fresh, byTemplate }, takes) {
  */
 export function takesWitnessed(home, h, open, settled) {
   const takes = open ? takesCounted(open, settled) : [];
-  if (open) shortTakesSaid(h.id, open, takes);
+  if (open) {
+    shortTakesSaid(h.id, open, takes);
+    for (const { take, unproved } of takesUnproved(open, takes, home._pieceBook(h)))
+      console.log(`stores: ${h.id} put in ${take.u} ${take.m}, ${unproved} of them unproved`);
+  }
   if (open && takes.length) home._pieceBookSet(h, bookAfterTakes(home._pieceBook(h), open, takes));
   if (takes.length || heldOf(h.heldClock)?.tk) h.heldClock = clockWithTakes(h.heldClock, settled, takes);
 }
