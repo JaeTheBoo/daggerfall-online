@@ -531,7 +531,9 @@ export function resetProfPages() {
  *  discipline makes (CRAFT3: a merged craft's are its two disciplines', unlocksOf). L10N4: each a function, its words
  *  read when the page is drawn (in the player's language); the smith's lone metals are DFU's own words. */
 const UNLOCKS = Object.freeze({
-  herbalism: () => [[t('prof.page.unlocks.herbalism1', 'Common herbs and foods'), 1], [t('prof.page.unlocks.herbalism2', 'Uncommon herbs'), 2], [t('prof.page.unlocks.herbalism3', 'Rare herbs'), 3]],
+  // a row for each rarity a herb has (net/commonDraws.js HERB_RARITY_WEIGHTS), Common to Fabled
+  herbalism: () => [[t('prof.page.unlocks.herbalism1', 'Common herbs and foods'), 1], [t('prof.page.unlocks.herbalism2', 'Uncommon herbs'), 2], [t('prof.page.unlocks.herbalism3', 'Rare herbs'), 3],
+    [t('prof.page.unlocks.herbalism4', 'Very rare herbs'), 4], [t('prof.page.unlocks.herbalism5', 'Fabled herbs'), 5]],
   // PROF2: the metals by their tiers (PROF0 4.1), the stone and the dungeons' deep veins
   mining: () => [[t('prof.page.unlocks.mining1', 'Iron, Tin, Copper, Lead, Sulphur; quarrying'), 1], [t('prof.page.unlocks.mining2', 'Lodestone, Mercury'), 2], [t('prof.page.unlocks.mining3', 'Silver; the dungeons\' deep veins'), 3],
     [t('prof.page.unlocks.mining4', 'Gold, Moonstone, Dwarven Ore'), 4], [t('prof.page.unlocks.mining5', 'Platinum, Mithril'), 5], [t('prof.page.unlocks.mining6', 'Adamantium, Ebony, Orichalcum'), 6]],
