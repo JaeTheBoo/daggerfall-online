@@ -111,7 +111,7 @@
   {
     "name": "GILDED1-every-shot-tolls",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "const tollDue = (weapon, p) => !!weapon && (_tolls.get(weapon) ?? 0) === p.every - 1;",
+    "old": "const tollDue = (weapon, p) => !!weapon && (_blows.tolls.get(pieceKey(weapon)) ?? 0) === p.every - 1;",
     "new": "const tollDue = (weapon, p) => !!weapon && p.every > 0;",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
@@ -120,8 +120,8 @@
   {
     "name": "GILDED1-a-miss-counted",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        break; // GILDED1: the third that lands",
-    "new": "        if (held) _tolls.set(held, ((_tolls.get(held) ?? 0) + 1) % p.every);\n        break; // GILDED1: the third that lands",
+    "old": "    if (p.kind === 'toll' && tollDue(weapon, p)) whole += Math.round((damage * p.pct) / 100);\n",
+    "new": "    if (p.kind === 'toll' && tollDue(weapon, p)) whole += Math.round((damage * p.pct) / 100);\n    if (p.kind === 'toll') _blows.tolls.set(pieceKey(weapon), ((_blows.tolls.get(pieceKey(weapon)) ?? 0) + 1) % p.every);\n",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]
@@ -129,8 +129,8 @@
   {
     "name": "GILDED1-the-count-never-turns",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _tolls.set(held, ((_tolls.get(held) ?? 0) + 1) % p.every);",
-    "new": "          _tolls.set(held, (_tolls.get(held) ?? 0) + 1);",
+    "old": "          _blows.tolls.set(pieceKey(held), ((_blows.tolls.get(pieceKey(held)) ?? 0) + 1) % p.every);",
+    "new": "          _blows.tolls.set(pieceKey(held), (_blows.tolls.get(pieceKey(held)) ?? 0) + 1);",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]
@@ -138,8 +138,8 @@
   {
     "name": "GILDED1-no-refund",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          addItem(me.items, isGunTemplate(_lastToll.weapon?.templateIndex) ? createPellets(1) : bowDamageArrow());\n          _lastToll = null;",
-    "new": "          _lastToll = null;",
+    "old": "          if (by) addItem(me.items, isGunTemplate(by.templateIndex) ? createPellets(1) : bowDamageArrow());\n",
+    "new": "",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]
@@ -147,8 +147,8 @@
   {
     "name": "GILDED1-any-kill-refunds",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        if (p.refund && _lastToll?.foe === foe && now - _lastToll.at <= TOLL_REFUND_S && Array.isArray(me?.items)) {",
-    "new": "        if (p.refund && now - _lastToll.at <= TOLL_REFUND_S && Array.isArray(me?.items)) {",
+    "old": "  if (!p.refund || last?.foe !== foe || now - last.at > TOLL_REFUND_S) return null;",
+    "new": "  if (!p.refund || !last || now - last.at > TOLL_REFUND_S) return null;",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]

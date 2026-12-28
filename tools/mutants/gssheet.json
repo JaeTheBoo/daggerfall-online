@@ -2,7 +2,7 @@
   {
     "name": "GSSHEET-1-a-record-sheet-wears-no-layer",
     "file": "game-server/src/seatLayer.js",
-    "old": "  setRenownLayer(sheet, Number.isSafeInteger(seat.renown) ? seat.renown : null);",
+    "old": "  setRenownLayer(sheet, renown);",
     "new": "  setRenownLayer(sheet, null);",
     "tests": [
       "test/server/gameserver_seatlayer.test.js",

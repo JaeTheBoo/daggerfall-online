@@ -47,8 +47,8 @@
 // is the sets' (his ward turns a blow whole; his strikes carry no mark).
 // ═══════════════════════════════════════════════════════════════════
 
-import { registerWeaponBlowMod, registerEntityFold, newMods, EMPTY_MODS } from '../entityMods.js';
-import { ownPowers, servedRecord } from '../ownPowers.js';
+import { registerWeaponBlowMod, registerWholeBlowMod, registerEntityFold, newMods, EMPTY_MODS } from '../entityMods.js';
+import { ownPowers, servedRecord, memoryHeldFor } from '../ownPowers.js';
 import { blowRoom, guardRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
 import { effectSchool } from '../spellcost.js'; // LOOT15: Stendarr's Mercy reads a spell's school
 import { hoodUp } from '../survival/temperature.js'; // LOOT15: Unseen reads the hood (HOOD-SAID's one law)
@@ -97,6 +97,7 @@ import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gi
 import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
 import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
 import { isNight } from '../../world/worldClock.js';
+import { skyClassicMinutes } from '../../net/skyLaw.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { stealLife } from '../lifeSteal.js';
@@ -129,10 +130,12 @@ export { POTENCY_CAP, SPELL_POWER_MOST };
 
 /** My own powers: the local player's, or a player's record a game server rolls from (ownPowers.js). */
 const mine = ownPowers;
-/** A power that keeps its memory in this module (a stack, a count, a mark, a recovery) is the local player's alone. */
-const here = (e) => mine(e) && !servedRecord(e);
-/** The blow powers that read this module's memory or the world's clock: none of them rides a served record's blow. */
-const KEPT_HERE = new Set(['flow', 'firstblood', 'toll', 'undertow', 'moon']);
+/** Whether this module's memory (a stack, a count, a mark, a recovery) is this entity's now. */
+const here = memoryHeldFor;
+/** The blow powers that read this module's memory: none rides the blow of a record whose own is not in its place. */
+const KEPT_HERE = new Set(['flow', 'firstblood', 'toll', 'undertow']);
+/** Whether it is night in the sky over this entity: a record's by the shared sky, as a game server has no page's clock. */
+const nightOver = (e) => isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes());
 /** A piece's valid lines of one kind - none with the switch off (off is DFU exactly). */
 export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];
@@ -204,8 +207,6 @@ function shareOf(key, damage, pct, keep = true) {
 let _now = () => performance.now() / 1000;
 let _rand = Math.random;
 const freshState = () => ({
-  flow: 0,
-  flowUntil: 0, // Way of the Sword
   bedrock: 0,
   bedrockUntil: 0, // Bedrock
   charges: 0, // Dawnward
@@ -223,24 +224,45 @@ const freshState = () => ({
 let _s = freshState();
 /** @type {WeakMap<object, number>} */
 let _hexed = new WeakMap(); // a foe's entity -> until when its blows are hexed
-/** @type {WeakMap<object, number>} */
-let _tolls = new WeakMap(); // GILDED1: a tolling weapon -> its landed shots since its last toll
-/** @type {{ foe: object, at: number, weapon?: any } | null} */
-let _lastToll = null; // GILDED1: the last foe a tolling weapon's shot landed on, and when (GUNS-UNFOUND: and by what)
-/** @type {WeakSet<object>} */
-let _struck = new WeakSet(); // the foes my blows have landed on (First Blood)
-/** @type {WeakMap<object, { n: number, until: number, at: number }>} */
-let _undertow = new WeakMap(); // GILDED2: a foe -> the Undertow's landed blows on it (its stacks, at most the power's max), until when they hold, and when the last landed (its kill heals - TOLL_REFUND_S's bound; AUDIT WORLD-REWARDS B2: a foe's own, so a swing that strikes two heals for each it fells)
+/**
+ * What a player's landed blows leave for their next ones, one player's memory. `flow` and `flowUntil` are Way of the
+ * Sword's stacks and when they run out. `tolls` counts each tolling weapon's landed shots since its last toll, and
+ * `lastToll` is the last foe such a shot landed on, when, and by what. `struck` are the foes the blows have landed on,
+ * for First Blood. `undertow` is each foe's own stacks, until when they hold and when the last landed, for the heal of
+ * its kill. `broadside` is each foe's mark: the pistol that called it, how much the answer strikes harder, until when.
+ */
+const freshBlows = () => ({
+  flow: 0,
+  flowUntil: 0,
+  tolls: /** @type {Map<string | object, number>} */ (new Map()),
+  lastToll: /** @type {{ foe: object, at: number, weapon?: any } | null} */ (null),
+  struck: /** @type {WeakSet<object>} */ (new WeakSet()),
+  undertow: /** @type {WeakMap<object, { n: number, until: number, at: number }>} */ (new WeakMap()),
+  broadside: /** @type {WeakMap<object, { by: string | object, pct: number, until: number }>} */ (new WeakMap()),
+});
+let _blows = freshBlows();
+/** One game-server seat's memory of its blows, as the page keeps its player's. */
+export const lootSeatMemory = freshBlows;
+/** Runs `fn`, a game server's roll on a seat's record, with that seat's `memory` in place. Answers what `fn` answers. */
+export function asLootSeat(memory, fn) {
+  const was = _blows;
+  _blows = memory;
+  try {
+    return fn();
+  } finally {
+    _blows = was;
+  }
+}
+/** A piece as its counts are kept: by its id, since a record read again holds the same piece in a new object. */
+const pieceKey = (item) => item?.uid ?? item;
 /** GILDED2: a foe's Undertow stacks now - none once the tide lets it go (AUDIT WORLD-REWARDS B4). */
 const undertowStacks = (foe, now) => {
-  const u = _undertow.get(foe);
+  const u = _blows.undertow.get(foe);
   return u && now < u.until ? u.n : 0;
 };
-/** @type {WeakMap<object, { by: any, pct: number, until: number }>} */
-let _broadside = new WeakMap(); // KETCH: a foe -> the Broadside's mark on it: the pistol that called it, how much the answer strikes harder, and until when
 /** GILDED1: THE HOUR TOLLS - is this weapon's next landed shot its toll? Its landed shots are counted on the strike
- *  (lootStrike, after the blow), so the blow asks before the count moves: shots one and two ring nothing, the third tolls. */
-const tollDue = (weapon, p) => !!weapon && (_tolls.get(weapon) ?? 0) === p.every - 1;
+ *  (lootStrikeKept, after the blow), so the blow asks before the count moves: shots one and two ring nothing, the third tolls. */
+const tollDue = (weapon, p) => !!weapon && (_blows.tolls.get(pieceKey(weapon)) ?? 0) === p.every - 1;
 /** GILDED1: how long after its shot landed a foe's fall is the shot's - a kill is told the frame its health ran out,
  *  which is the strike's own frame or the next; a second is a generous bound that a later blow of anything else
  *  replaces (the record is the last landed shot's). */
@@ -302,7 +324,7 @@ const blowPowers = (entity, weapon) =>
  *  double never fired on any of them); a body whose word says nothing reads whole, so no "under" power fires on it. */
 const share = (e) => healthShare(e) ?? 1;
 const ranged = (w) => !!w && weaponSkillUsed(w.templateIndex) === SKILLS.Archery;
-export const flowStacks = (now = _now()) => (now < _s.flowUntil ? _s.flow : 0);
+export const flowStacks = (now = _now()) => (now < _blows.flowUntil ? _blows.flow : 0);
 export const bedrockStacks = (now = _now()) => (now < _s.bedrockUntil ? _s.bedrock : 0);
 const hexed = (foe, now = _now()) => !!foe && now < (_hexed.get(foe) ?? 0);
 /** Restore MY magicka, the fraction carried, never past its maximum. */
@@ -328,10 +350,10 @@ export function lootBlow(weapon, damage, attacker, target, info) {
   // KETCH: BROADSIDE'S ANSWER - a foe the Ketchmaster's Word marked takes the other hand's next blow harder, whatever that
   // hand holds (the mark is the gilded pistol's; the answering weapon carries no power of it), and the mark is spent by a
   // blow that lands (an estimate spends nothing)
-  const mark = here(attacker) ? _broadside.get(target) : null;
-  if (mark && now < mark.until && held !== mark.by) {
+  const mark = here(attacker) ? _blows.broadside.get(target) : null;
+  if (mark && now < mark.until && pieceKey(held) !== mark.by) {
     pct += mark.pct;
-    if (!info?.estimate) _broadside.delete(target);
+    if (!info?.estimate) _blows.broadside.delete(target);
   }
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
@@ -354,7 +376,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
         flat += Math.floor(p.flat * elementShare(target, p.element));
         break; // Retribution's Call: its element on every blow, as an elemental line past the band's top
       case 'moon':
-        if (isNight(skyMinutes())) pct += p.pct + (group === 'animal' ? p.beast : 0);
+        if (nightOver(attacker)) pct += p.pct + (group === 'animal' ? p.beast : 0);
         break;
       case 'rage':
         if (share(attacker) < p.below / 100) pct += p.pct;
@@ -363,11 +385,8 @@ export function lootBlow(weapon, damage, attacker, target, info) {
         if (share(target) < p.below / 100) pct += p.pct;
         break;
       case 'firstblood':
-        if (!_struck.has(target)) pct += p.pct;
+        if (!_blows.struck.has(target)) pct += p.pct;
         break;
-      case 'toll':
-        if (tollDue(held, p)) pct += p.pct;
-        break; // GILDED1: the third that lands
       case 'undertow':
         pct += p.pct * undertowStacks(target, now);
         break; // GILDED2: the blows landed on this foe before (counted to its max at the strike)
@@ -387,6 +406,20 @@ const lootAnswersStrike = (attacker, target, damage) =>
   // (dungeonContext.js swingOnBoss), and lootBlow already refuses a warded foe: nothing landed, so nothing answers it
   here(attacker) && damage > 0 && !!target && !target.isPlayer && !target.warded;
 /**
+ * GILDED1: THE HOUR TOLLS ON THE WHOLE BLOW - a tolling weapon's due shot at `damage`, all of it the power's per cent
+ * more: its critical strike, its backstab and what armour left of it. Outside the blow's one ceiling, as it adds to no
+ * other power's share.
+ * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
+ */
+export function lootWholeBlow(weapon, damage, attacker, target) {
+  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;
+  let whole = damage;
+  for (const { power: p } of blowPowers(attacker, weapon)) {
+    if (p.kind === 'toll' && tollDue(weapon, p)) whole += Math.round((damage * p.pct) / 100);
+  }
+  return whole;
+}
+/**
  * What a blow of mine that landed gives me by my loot: the leech's share of its damage as health, and each Arcane
  * Conduit's magicka for a blow that counts whole. The page's own blow gives it here (lootStrike), and so does a blow a
  * game server rolled and landed (systems/servedStrikeGifts.js), which never reached the formula's listeners.
@@ -405,10 +438,23 @@ export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
 }
 
 /** MY blow, LANDED (formulas.js registerPlayerStrikeListener - the final damage at a foe): its gifts (lootStrikeGifts),
- *  and the powers that keep a memory of it. */
+ *  what it leaves for my next blows (lootStrikeKept) and what lands beside it (lootFollowUps). */
 export function lootStrike(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
   lootStrikeGifts(attacker, target, damage, weapon, info);
+  lootStrikeKept(attacker, target, damage, weapon, info);
+  lootFollowUps(attacker, target, damage, weapon, info);
+}
+
+/**
+ * What a blow of mine that landed leaves for my next ones: Flow's stack, the toll's count, the Undertow's stack, the
+ * Broadside's mark, and that this foe was struck. The page's own blow leaves it here, and so does a blow a game server
+ * rolled: on the page from its verdict, and on the server in the seat's own memory (game-server/src/seatRolls.js).
+ * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon null for a fist
+ * @param {{ wraps?: any, blow?: boolean }|null} [info] a fist's wraps, and whether the blow counts whole
+ */
+export function lootStrikeKept(attacker, target, damage, weapon, info = null) {
+  if (!lootAnswersStrike(attacker, target, damage)) return;
   const held = weapon ?? info?.wraps ?? null;
   // LOOT5: the powers that answer a blow that landed. TWO-HANDS (AUDIT 2): a charge a power takes per blow - Flow's
   // stack, the Undertow's stack - only from a blow that counts whole (formulas.js `blow`:
@@ -420,33 +466,32 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
     switch (p.kind) {
       case 'flow':
         if (whole) {
-          _s.flow = Math.min(p.max, flowStacks(now) + 1);
-          _s.flowUntil = now + p.seconds;
+          _blows.flow = Math.min(p.max, flowStacks(now) + 1);
+          _blows.flowUntil = now + p.seconds;
         }
         break;
       case 'toll':
         if (held) {
-          _tolls.set(held, ((_tolls.get(held) ?? 0) + 1) % p.every);
-          _lastToll = { foe: target, at: now, weapon: held };
+          _blows.tolls.set(pieceKey(held), ((_blows.tolls.get(pieceKey(held)) ?? 0) + 1) % p.every);
+          _blows.lastToll = { foe: target, at: now, weapon: held };
         }
         break; // GILDED1
       case 'undertow':
         if (held && whole)
-          _undertow.set(target, {
+          _blows.undertow.set(target, {
             n: Math.min(p.max, undertowStacks(target, now) + 1),
             until: now + p.seconds,
             at: now,
           });
         break; // GILDED2
       case 'broadside':
-        if (ranged(held)) _broadside.set(target, { by: held, pct: p.pct, until: now + p.seconds });
+        if (ranged(held)) _blows.broadside.set(target, { by: pieceKey(held), pct: p.pct, until: now + p.seconds });
         break; // KETCH: the Ketchmaster's Word calls the mark
       default:
         break;
     }
   }
-  lootFollowUps(attacker, target, damage, weapon, info);
-  _struck.add(target); // First Blood: the foe's first landed blow was this one
+  _blows.struck.add(target); // First Blood: the foe's first landed blow was this one
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
@@ -766,6 +811,21 @@ export function lootMendingHeard(entity, round) {
   if (power && round === 1) mendingWoke(power, _now());
 }
 
+/** The weapon whose tolling shot felled `foe`, once: the last such shot landed on it no more than TOLL_REFUND_S ago. Else null. */
+function tollReturned(p, foe, now) {
+  const last = _blows.lastToll;
+  if (!p.refund || last?.foe !== foe || now - last.at > TOLL_REFUND_S) return null;
+  _blows.lastToll = null;
+  return last.weapon;
+}
+/**
+ * Whether the fall of `foe` gives the player its shot back, as a game server counts the rounds of the seat's record
+ * `me`: its page lays the round in the pack (lootKill). Asked with the seat's memory in place, once a kill.
+ * @param {any} me @param {any} foe the felled foe's entity
+ */
+export const lootShotReturned = (me, foe) =>
+  here(me) && wornPowers(me).some(({ power: p }) => p.kind === 'toll' && tollReturned(p, foe, _now()) !== null);
+
 // ── LOOT5: a kill of mine ───────────────────────────────────────────
 /** A kill that never pays (the sets' own AUDIT SET L8): the city watch, and my own ally. */
 const neverCounts = (e) =>
@@ -826,16 +886,16 @@ export function lootKill(foe) {
         break;
       }
       case 'toll':
-        if (p.refund && _lastToll?.foe === foe && now - _lastToll.at <= TOLL_REFUND_S && Array.isArray(me?.items)) {
-          addItem(me.items, isGunTemplate(_lastToll.weapon?.templateIndex) ? createPellets(1) : bowDamageArrow());
-          _lastToll = null;
+        if (Array.isArray(me?.items)) {
+          const by = tollReturned(p, foe, now);
+          if (by) addItem(me.items, isGunTemplate(by.templateIndex) ? createPellets(1) : bowDamageArrow());
         }
         break; // GILDED1: the felling shot back - GUNS-UNFOUND: the bow's arrow, a gun era's pellet
       case 'undertow': {
-        const u = _undertow.get(foe);
+        const u = _blows.undertow.get(foe);
         if (u && now - u.at <= TOLL_REFUND_S) {
           healMine(me, (me.maxHealth * p.heal) / 100);
-          _undertow.delete(foe);
+          _blows.undertow.delete(foe);
         }
         break;
       } // GILDED2: a foe it fells, the tide's heal - each its own (AUDIT WORLD-REWARDS B2)
@@ -993,6 +1053,7 @@ export function wardrobeFold(entity) {
 // ── registered at import ───────────────────────────────────────────
 export const LOOT_POWERS = 'lootPowers';
 registerWeaponBlowMod(LOOT_POWERS, lootBlow);
+registerWholeBlowMod(LOOT_POWERS, lootWholeBlow);
 registerPlayerStrikeListener(LOOT_POWERS, lootStrike);
 registerPlayerBlowLanded(LOOT_POWERS, lootLanded);
 registerSpellCostMod(LOOT_POWERS, lootCastCost);
@@ -1031,7 +1092,7 @@ export function lootHudChips(entity, now = _now()) {
       key: 'flow',
       set: 'legendary',
       name: `Flow ${flowStacks(now)}`,
-      text: time(left(_s.flowUntil)),
+      text: time(left(_blows.flowUntil)),
       state: 'active',
     });
   if (has('bedrock') && bedrockStacks(now))
@@ -1079,11 +1140,7 @@ export function _resetLootPowersForTests() {
   _resetPlayerHealForTests();
   _s = freshState();
   _hexed = new WeakMap();
-  _struck = new WeakSet();
-  _tolls = new WeakMap();
-  _lastToll = null;
-  _undertow = new WeakMap(); // GILDED2
-  _broadside = new WeakMap(); // KETCH
+  _blows = freshBlows();
   _say = (line) => {
     hudText(line);
   };

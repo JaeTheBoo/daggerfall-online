@@ -3,9 +3,10 @@
 // (combat/playerWeapon.js resolveHit, `served`), so the formula's strike listeners and a technique's rider never hear
 // it. The server's verdict says the damage that landed (scenes/gsBlowHost.js), and each power that gives me health,
 // magicka or fatigue for a blow gives it here, by the same law as on the page's own blow. What a power adds to the
-// blow's damage is rolled on the server, and what a power keeps in memory is built by the page's own blows alone.
-import { lootStrikeGifts } from './loot/lootPowers.js';
-import { setStrikeGifts } from './sigil/sigilSetPowers.js';
+// blow's damage is rolled on the server, with the seat's own stacks and counts there. The page keeps the same ones for
+// what it gives and shows itself: the shot a tolling weapon's kill returns, the Undertow's heal, the HUD's stacks.
+import { lootStrikeGifts, lootStrikeKept } from './loot/lootPowers.js';
+import { setBlowSpent, setStrikeGifts, setStrikeKept } from './sigil/sigilSetPowers.js';
 import { martialStrike, martialLanded } from './martialPowers.js';
 import { OFF_HAND_BLOW } from '../combat/twoHands/handsLaw.js';
 
@@ -32,6 +33,9 @@ export function giveServedStrikeGifts(
   const info = { blow: whole, wraps, strike };
   lootStrikeGifts(player, target, damage, weapon, info);
   setStrikeGifts(player, target, damage, weapon, info);
+  lootStrikeKept(player, target, damage, weapon, info);
+  setBlowSpent(player, weapon);
+  setStrikeKept(player, target, damage, weapon, info);
   martialStrike(player, target, damage, weapon, { blow: whole, giftsOnly: true, healthBefore, strike });
   if (technique) martialLanded({ blow: technique, foe, damage, giftsOnly: true });
 }

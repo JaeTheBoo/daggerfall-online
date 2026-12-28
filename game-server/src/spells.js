@@ -30,6 +30,7 @@ import { unveil } from './seatConceal.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
+import { castTold } from './seatPowers.js';
 import { ledFatigueDrain } from './ledFoes.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
@@ -305,6 +306,7 @@ export class RoomSpells {
     // the cast's number rides its token to each landing, for the landing's word to its seat
     token.n = cast.n;
     told.c = token.cost;
+    if (seat.sheet) castTold(seat.sheet, spell, token.cost);
     s.cast++;
     // the Identify window is shut before its caster can cast again, so the passes it was held for end here
     s.idfy = null;

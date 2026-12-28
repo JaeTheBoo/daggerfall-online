@@ -161,6 +161,34 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
   return d;
 }
 
+const _wholeBlowMods = new Map();
+/**
+ * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target) -> damage`: read at
+ * the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
+ * modifiers of `registerWeaponBlowMod` come before all three and share one ceiling. What is not a function removes it.
+ * @param {string} name @param {((weapon: any, damage: number, attacker: any, target: any) => number) | null} fn
+ */
+export function registerWholeBlowMod(name, fn) {
+  if (typeof fn === 'function') _wholeBlowMods.set(name, fn);
+  else _wholeBlowMods.delete(name);
+}
+/**
+ * The whole blow's damage through every such modifier, in registration order. One that throws is passed over.
+ * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
+ */
+export function wholeBlowMods(weapon, damage, attacker, target) {
+  let whole = damage;
+  for (const fn of _wholeBlowMods.values()) {
+    try {
+      const next = fn(weapon, whole, attacker, target);
+      if (Number.isFinite(next)) whole = next;
+    } catch (e) {
+      console.warn('[entityMods] a whole blow modifier threw', e?.message ?? e);
+    }
+  }
+  return whole;
+}
+
 /** Run every fold and sum the channels onto `entity._mods`. Called at
  *  every equip change and every magic round; cheap for an entity that
  *  wears nothing the folds care about. */

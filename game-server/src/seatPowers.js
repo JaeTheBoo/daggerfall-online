@@ -1,17 +1,20 @@
 // A seat's powers that answer a blow the server rolled, from the seat's own record and the page's own power code
 // (src/systems/loot/lootPowers.js, sigil/sigilSetPowers.js): the loot's follow-ups and Ruhn's Cleave on a blow the
 // seat landed (Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall), and the thorns and
-// Spite it wears on a foe's blow that took its health. The page lands none on a blow the server rolled. The room is
-// the powers' door while they run: its live foes, its walls, and a hurt that lands as the seat's blow, its number
-// told to the seat. A set wakes at the seat's own Renown.
+// Spite it wears on a foe's blow that took its health. The page lands none on a blow the server rolled. Such a blow,
+// a kill and a cast also leave what the seat's next blows are weighed by (Riposte, Rampage, the Discipline), kept in
+// the seat's own memory (seatRolls.js). The room is the powers' door while they run: its live foes, its walls, and a
+// hurt that lands as the seat's blow, its number told to the seat.
 import { playerDoor, setPlayerDoor, takeOwed } from '../../src/systems/playerDoor.js';
 import { bossStrike } from '../../src/systems/bossTraits.js';
-import { lootFollowUps, lootThorns } from '../../src/systems/loot/lootPowers.js';
-import { asSetSeat, setCleave, setSpite } from '../../src/systems/sigil/sigilSetPowers.js';
+import { lootFollowUps, lootShotReturned, lootThorns } from '../../src/systems/loot/lootPowers.js';
+import { setCast, setCleave, setHurtKept, setKillKept, setSpite } from '../../src/systems/sigil/sigilSetPowers.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { heldAlly } from './heldBlows.js';
+import { asSeat } from './seatRolls.js';
+import { askTier } from './tierFoes.js';
 
 /** A power's own blow, for a foe's boss traits: no weapon's, as a spell's rider lands (spells.js `_acts`). */
 export const POWER_BLOW = Object.freeze({ kind: 'spell' });
@@ -35,10 +38,10 @@ function doorOf(room, seat, nowMs) {
   };
 }
 
-/** Runs `fn` with the room as the powers' door for `seat`, and the door before it back after. */
-function throughRoom(room, seat, nowMs, fn) {
+/** Runs `fn` with the room as the powers' door for `seat`, and the door before it back after. `door` narrows the room's. */
+function throughRoom(room, seat, nowMs, fn, door = {}) {
   const was = playerDoor();
-  setPlayerDoor(doorOf(room, seat, nowMs));
+  setPlayerDoor({ ...doorOf(room, seat, nowMs), ...door });
   try {
     fn();
   } finally {
@@ -56,7 +59,7 @@ export function seatFollowUps(room, seat, target, dmg, weapon, nowMs) {
   const wraps = isHandWraps(weapon) ? weapon : null;
   throughRoom(room, seat, nowMs, () => {
     lootFollowUps(seat.sheet, target, dmg, wraps ? null : weapon, { wraps, blow: true });
-    asSetSeat(seat.renown, () => setCleave(seat.sheet, target, dmg, wraps ? null : weapon));
+    setCleave(seat.sheet, target, dmg, wraps ? null : weapon);
   });
 }
 
@@ -98,6 +101,42 @@ export function seatThorns(room, seat, f, harm, nowMs, resolution = null) {
     // what the blow took, at the foe's own scale, as the seat's count took it
     const took = foeDamageScaled(f.entity, harm.dmg);
     lootThorns(seat.sheet, f.entity, took * beforeArmourTimes(resolution));
-    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, took));
+    setSpite(seat.sheet, f.entity, took);
   });
+  seatHurt(room, seat, harm.w, nowMs);
 }
+
+/**
+ * The count took a foe's blow at the seat, its word `w` (seatVitals.js harm): Riposte's window, Blood for Blood's stack
+ * and the Wrath are the seat's from it. The Wrath's Nova reaches the room's own foes. A foe its page leads took the
+ * page's own Nova already, which the server lands as the page tells it (ledFoes.js ledDeclared).
+ */
+function seatHurt(room, seat, w, nowMs) {
+  const blow = seat.vitals?.blows.find((/** @type {any} */ kept) => kept.w === w);
+  if (!blow) return;
+  const foes = () => doorOf(room, seat, nowMs).foes().filter((f) => !f.led);
+  throughRoom(room, seat, nowMs, () => asSeat(seat.sheet, () => setHurtKept(seat.sheet, blow.hp, blow.hp - blow.d)), { foes });
+}
+
+/**
+ * The seat killed `foe` (killPay.js): the Rampage rises, No Escape marks the next foe, and the shot that a tolling
+ * weapon felled it with is a round of the seat's again, as its page lays it back in the pack.
+ */
+export function seatKill(room, seat, foe, nowMs) {
+  if (!seat?.sheet || !foe?.entity) return;
+  throughRoom(room, seat, nowMs, () =>
+    asSeat(seat.sheet, () => {
+      setKillKept(seat.sheet, foe.entity);
+      if (lootShotReturned(seat.sheet, foe.entity)) room.shots?.gained(seat, 1);
+    }),
+  );
+}
+
+/** A spell left the hands of `sheet`, its cast `cost` magicka: the Discipline arms its next weapon blow with the element. */
+export const castTold = (sheet, spell, cost) => asSeat(sheet, () => setCast(sheet, spell, cost));
+
+/**
+ * Whether the seat's body stands in the open sea, as the word a roll takes (seatRolls.js asSeat): the tiered ground
+ * under it, which its page reads for the Eltheric Tidemail.
+ */
+export const seatAtSea = (room, seat) => () => askTier(room.level, seat.shadow?.anchored ? seat.shadow.motor.pos : null, {})?.ground === 'sea';

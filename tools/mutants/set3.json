@@ -174,8 +174,8 @@
   {
     "name": "SET3-a-duels-blow-raised",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer) return damage;",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !target) return damage;",
+    "old": "  if (!(damage > 0) || !memoryHeldFor(attacker) || !target || target.isPlayer) return damage;",
+    "new": "  if (!(damage > 0) || !memoryHeldFor(attacker) || !target) return damage;",
     "tests": [
       "test/systems/set3_powers.test.js"
     ]
@@ -329,8 +329,8 @@
   {
     "name": "SET3-any-blow-under-the-line",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  const line = max * WRATH_BELOW;\n  if (!(before >= line && after < line)) return;",
-    "new": "  const line = max * WRATH_BELOW;\n  if (!(after < line)) return;",
+    "old": "  if (!(before >= line && after < line)) return null;",
+    "new": "  if (!(after < line)) return null;",
     "tests": [
       "test/systems/set3_powers.test.js"
     ],
@@ -357,8 +357,8 @@
   {
     "name": "SET3-wrath-no-recovery",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (now < _s.wrathReady) return;\n  _s.wrathReady = now + v.recover;",
-    "new": "  _s.wrathReady = now + v.recover;",
+    "old": "  if (now < _s.wrathReady) return null;\n",
+    "new": "",
     "tests": [
       "test/systems/set3_powers.test.js"
     ]
@@ -366,8 +366,8 @@
   {
     "name": "SET3-a-killing-blow-waking-it",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!v || !(max > 0) || !(after > 0)) return;",
-    "new": "  if (!v || !(max > 0)) return;",
+    "old": "  if (!v || !(max > 0) || !(after > 0)) return null;",
+    "new": "  if (!v || !(max > 0)) return null;",
     "tests": [
       "test/systems/set3_powers.test.js"
     ],

@@ -2,7 +2,7 @@
 // The swing watch: how soon each seat's melee blows come, held against the fastest its own character can swing. The
 // time is the page's own law (src/characters/weaponStates.js) on the seat's sheet and the weapon the blow named. What
 // quickens the page before the sheet can show it is laid over the sheet: a path's window, a curse's change of form, the
-// live health, a set's tier, a kill's haste. It refuses nothing: the room's own floor (seatHands.js) judges the blow.
+// live health, a kill's haste. It refuses nothing: the room's own floor (seatHands.js) judges the blow.
 // Each line is `swing watch: ` and JSON: `quick`, a blow sooner than its character can swing, and `visit`, what a
 // seat's blows came to as it left.
 import { getMeleeWeaponAnimTime, registerSwingPaceMod, swingPacePct, MELEE_NUM_FRAMES, SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
@@ -17,7 +17,6 @@ import { liveVampirism } from '../../src/systems/racialLive.js';
 import { vampireStatAmount } from '../../src/systems/vampirism.js';
 import { MARTIAL_NUMBERS, signatureById } from '../../src/systems/martialPaths.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
-import { asSetSeat, setFold } from '../../src/systems/sigil/sigilSetPowers.js';
 import '../../src/combat/swingLaw.js'; // registers how a swing's weapon is read
 import '../../src/systems/weaponMastery.js'; // registers the Short Blade's quickening
 import { take } from './bucket.js';
@@ -136,10 +135,8 @@ function curseMore(sheet, bareHand, stat) {
 function fightingSheet(seat, watch, bareHand, nowMs) {
   const { sheet, vitals } = seat;
   const mods = sheet._mods ?? {};
-  // the sheet's own fold leaves the sets out, as they wake at the seat's Renown
-  const sets = asSetSeat(seat.renown, () => setFold(sheet)).stats ?? {};
   const stats = { ...mods.stats };
-  for (const stat of SWING_STATS) stats[stat] = (stats[stat] ?? 0) + curseMore(sheet, bareHand, stat) + (sets[stat] ?? 0);
+  for (const stat of SWING_STATS) stats[stat] = (stats[stat] ?? 0) + curseMore(sheet, bareHand, stat);
   if (nowMs < watch.haste.until) stats.speed += watch.haste.speed;
   const live = { _mods: { ...mods, stats }, ...(vitals?.max > 0 ? { health: vitals.hp, maxHealth: vitals.max } : {}) };
   return Object.create(sheet, Object.getOwnPropertyDescriptors(live));

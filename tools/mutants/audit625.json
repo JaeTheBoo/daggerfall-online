@@ -553,8 +553,8 @@
   {
     "name": "AUDIT625-P2-the-sigil-deaf",
     "file": "src/systems/sigil/sigil.js",
-    "old": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || _dueling)\n    return damage;",
-    "new": "  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer) return damage;",
+    "old": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))\n    return damage;",
+    "new": "  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer) return damage;",
     "why": "the weapon's sigil bites a player's stand-in",
     "tests": [
       "test/systems/audit625_serpent.test.js"

@@ -10,7 +10,7 @@ import { SERPENT_SEAM } from '../../src/net/bossSeam.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { serpentHandReaches } from '../../src/net/serpent/serpentBrain.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
-import { bodyShareOf, BOSS_KINDS } from '../../src/net/bossBlowLaw.js';
+import { bodyShareOf, BOSS_KINDS, strikerRenown } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, logged } from './gateBlows.js';
 
 /** The most serpent fights' doors a cell keeps: the sites it can hold, and room for the ones just forgotten. */
@@ -48,7 +48,7 @@ export async function serpentHitHeard(room, fights, id, f, a, m, pose, now) {
   const named = gun || m.h !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);
   if (m.h === undefined || typeof a.ci !== 'string' || !a.ci || !named || !f.players[a.sub]) return server ? [] : page();
   const door = serpentDoorOf(room, id);
-  const blow = { s: a.sub, ci: a.ci, r: m.h, t: SERPENT_BODY, at: now, ...bodyShareOf(f.hp, f.max), ...terms };
+  const blow = { s: a.sub, ci: a.ci, ...strikerRenown(a.lv), r: m.h, t: SERPENT_BODY, at: now, ...bodyShareOf(f.hp, f.max), ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return page();

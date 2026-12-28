@@ -253,8 +253,8 @@ fallen one fell. Its page still shows such a foe standing, and no blow takes its
 **The swing watch.** The swing's rate above is one for every character. The server also times each blow against its own
 character's swing, and only logs what it finds (`game-server/src/swingWatch.js`). The time is the page's own law
 (`getMeleeWeaponAnimTime`) on the seat's record and the weapon the blow named. It adds what the record cannot show yet:
-War Rhythm and Cyclone for their time, the Courier's Haste after a kill, Frenzy at the health the server counts, a
-curse at its best and a set's awake tier. A blow may come `SWING_EARLY_SHARE` sooner than that time, and the rule never
+War Rhythm and Cyclone for their time, the Courier's Haste after a kill, Frenzy at the health the server counts,
+and a curse at its best. A blow may come `SWING_EARLY_SHARE` sooner than that time, and the rule never
 asks for less than `SWING_LEAST_S`. Only a seat on its character's record is watched.
 
 **Its lines.** Each is `swing watch: ` and one JSON object. `quick` is a blow that came sooner, at most one each
@@ -315,7 +315,8 @@ refused read does.
 
 **The online layer.** A record's sheet wears the layer its page lays over the save's maximums online
 (`src/systems/renownLayer.js`): Renown's health and magicka at the Renown the token signs (`lv`), and the level's
-floor of health from the record's class, level and Endurance (`src/systems/levelEven.js`).
+floor of health from the record's class, level and Endurance (`src/systems/levelEven.js`). The record's sigils and
+sets wake at that Renown too (`wearRenown`), so a set's two-piece stats are on the sheet.
 `game-server/src/seatLayer.js` `wearLayer` lays it at the welcome, on a record that comes late, and on a sheet read
 again (`seatReread.js`). So the most health and magicka the server allows a seat is what its page shows. A token
 that signs no Renown lays none, as its page is then offline. A sheet with no record wears none.
@@ -1113,7 +1114,16 @@ The caster's own power, below), so each path reads it as the seat's own client r
 windows, stacks and marks in its module, and one worker serves many seats. So `asSeat` runs a roll with that seat's
 own memory of its martial and arcane paths in their place (`asMartialSeat`, `asArcaneSeat`). `rollAsSeat` rolls a
 seat's swing and shaft so, and tells a blow that lands to the path, as the client's strike listener is told. A
-spell's landing on a foe runs in `asSeat` too (`RoomSpells._strike`). The client's other folds stay its own (Open).
+spell's landing on a foe runs in `asSeat` too (`RoomSpells._strike`).
+
+**A seat's items and sets.** `asSeat` puts two more memories of the seat's in place: its items' (`lootSeatMemory`)
+and its sets' (`setSeatMemory`). So a power that remembers the blows before it rides the server's roll as it rides
+the page's: Flow, First Blood, the Undertow, the Broadside, the Hourlock's third shot, Constrict, Bound in Silk and
+the rest. A power reads its module's memory for a record only while that seat's own is there (`memoryHeldFor`,
+`src/systems/ownPowers.js`). A landed blow leaves its stacks and marks there (`lootStrikeKept`, `setStrikeKept`). So
+do a foe's blow the count took (`setHurtKept`), a kill the server pays (`setKillKept`) and a spell the seat casts
+(`setCast`). The Hunter's Moon reads the shared sky's night. The Eltheric Undertow reads the tiered ground under the
+seat's body (`seatAtSea`). A record read again takes its seat's memory with it (`memoryCarried`).
 
 **BOW-HELD.** A seat on its record shoots a bow of the named template from the record's pack: the named material
 if the pack holds it, else the least it holds. A seat with no record shoots only where its token signs a bow in
@@ -2187,7 +2197,7 @@ the server rolled, as the page's strike listener hears its own blow (`game-serve
 `seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, a short blade's
 follow-up hits, and the Cleave on a melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
 seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
-hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
+hurt that lands as the seat's blow. A set wakes at the Renown on the seat's sheet (`wearRenown`). A loot power's number goes to
 the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
 `showServedFollowUp`).
 
@@ -2195,7 +2205,9 @@ the seat as `fu`, with the power's name, and the page shows it as its own follow
 thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
 point. Spite's share is of what the count took, at the foe's own scale. The thorns' share is of that hit as it was
 before the seat's armour, which the roll's resolution carries (`beforeArmourTimes`). The page marks such a blow
-(`servedPlayerBlow`) and pays neither for it.
+(`servedPlayerBlow`) and pays neither for it. A blow that takes the count under the Wrath's line also strikes the
+Wrath's Nova on the room's own foes (`seatHurt`). A foe its page leads takes the page's Nova instead, as the page
+tells it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
@@ -2664,8 +2676,10 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
   Whirl's leech and the rider of Judgement or Windstrike. The page's own blow calls the same gift functions
   (`lootStrikeGifts`, `setStrikeGifts`, `martialStrike` and `martialLanded` with `giftsOnly`). The swing keeps
   what they read: its wraps, its off hand, its technique and the foe's health. An off-hand blow charges a per-blow
-  gift only when it counts whole. A gift keeps no memory, such as a stack, a mark or a second cut: the server
-  rolled the blow.
+  gift only when it counts whole. A path's gift keeps no memory.
+- From the same verdict the page keeps the stacks and counts of the items and the sets, as the seat's own on the
+  server (`lootStrikeKept`, `setStrikeKept`). It gives and shows by them: the Hourlock's shot back, the Undertow's
+  heal, a stack's chip. A one-blow bonus the server's roll took is spent here too (`setBlowSpent`).
 - A layout foe the server's stream names wears no Unquiet mark of this page's own draw, and is in no revenant fate
   this page gave it while the page ran it (`serverOwnsFoe`). So a foe the server runs makes no revenant here, and a
   fate left over from an outage does not swallow this player's blows.
@@ -2831,6 +2845,10 @@ body is hurt. The stand-in wears that share for that roll alone, so a power that
 Chop, sees it as the page's stand-in sees the room's. A blow that lands also carries the loot's follow-ups the record
 wears, such as Open Hand's second blow on a fist (`game-server/src/seatPowers.js` bodyFollowUps). A follow-up that
 needs a foe record, such as an arc or a quake, lands nothing on a relay's body, on the page as well.
+
+The room also names the striker's Renown with each blow (`lv`, bossBlowLaw.js strikerRenown), as its token signed it,
+and the record's sigils and sets wake at it. A body's stand-in is kept from one fight to the next, so First Blood
+counts a body the character left `BODY_FORGOT_MS` ago as one it has struck no blow yet.
 
 An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
 spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
@@ -3088,7 +3106,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A shot's hand | None in DFU: our pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: our bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
 | Cover | None in DFU: our Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
-| A seat's paths | None in DFU: our paths weigh the player's blows and spells | Kept: a seat's swing, shaft and spell landing roll on the server with its paths, in that seat's own memory of them (`asSeat`, `rollAsSeat`). **Departure.** The client's other folds are not (Open). |
+| A seat's paths | None in DFU: our paths weigh the player's blows and spells | Kept: a seat's swing, shaft and spell landing roll on the server with its paths, in that seat's own memory of them (`asSeat`, `rollAsSeat`). |
+| A seat's items, sets and sigil | None in DFU: the loot's powers, the sets and the sigil weigh the player's blows | Kept: rolled on the server from the record's pieces at the seat's Renown, in that seat's own memory (A seat's items and sets). |
 | A seat's shot clocks | None: one player | Kept by account and character for `SHOT_MEMORY_MS`, at most `SHOT_MEMORY_MOST` a room. |
 | A player's spell on a foe | `EntityEffectManager.cs` `CastReadySpell` and `AssignBundle`, `FormulaHelper.SavingThrow` | Kept, rolled on the server on its own foe through the client's `applySpell`, from the record's book. |
 | A seat with no record | None: every DFU player has its own spellbook | **Departure.** It casts nothing on the server. |
@@ -3164,6 +3183,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_selfheal.test.js` - a held shaman's Heal on itself landed on the server's copy, and the
   words it refuses. `test/scenes/gsselfheal.test.js` - what the page sends of it and what it lands.
   `test/tooling/playtour_unheld.test.js` plays it under `refuse`.
+- `test/server/gameserver_setdamage.test.js` - each set's damage tier and stats, a sigil and each item's power with a
+  memory, the same number on the page and on the server; what a hurt, a kill and a cast leave for the next blow.
+  `test/server/bossblows_sets.test.js` - a boss's blow at the Renown its room names.
+  `test/server/servedRecord.mjs` - a character on its page and as the server restores it, which these share.
 - `test/server/gameserver_seatpowers.test.js` - Earthshaker, Open Hand and Ruhn's Cleave on a blow the server
   rolled, their reach, and the thorns and Spite on a foe's blow it counted.
   `test/server/gameserver_shotpowers.test.js` - Chain Lightning off a shaft the server flew, and the thorns on a
@@ -3221,7 +3244,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   (`realRoundsOf`, `isRealRound`, `gained`) and the lodge they allow, a foe's loose, the rolls both ways and each
   character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
-  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out and the
+  paths, its items and its sets, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out and the
   seat's own hero miss cut put in.
 - `game-server/src/seatChallenge.js` - `seatThreatOf`, a seat's hero threat, and `answersSeatHero`, whether a served
   foe is rolled at each seat's own miss cut.
@@ -3619,9 +3642,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   traits.
 - **A foe of the server's own and an ally's spells.** It casts at no ally, and an ally's spell on it is its
   page's own.
-- **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
-  strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
-  them for its own blows alone.
+- **What a blow the server rolled does not carry.** A technique's rider on a blow that landed (`martialLanded`). The
+  page keeps it for its own blows alone.
+- **A big boss's room and the sets.** The bridge hears no kill and no hurt for the sets. So the Rampage and No Escape
+  count no kill made there. The page's own Riposte, Blood for Blood and Wrath hear no world boss's blow either. The
+  Tidemail's Undertow stands at half against the sea serpent.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
 
 - **A technique's backstab** is judged at its press on the page and at its blow on the server (`seatSwing`). So a
@@ -3654,21 +3679,20 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   that bow's, whichever the client drew.
 - **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
   door to the server's foe.
-- **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
-  modules, not in the record. The server reads the sky from the seat's read and lays Renown's health and magicka
-  (The seat's sheet). The sets' state it does not read.
+- **The sky and Renown.** The Firmament's tree and Renown are kept in the client's modules, not in the record. The
+  server reads the sky from the seat's read and lays Renown's health and magicka, its sigils and its sets (The seat's
+  sheet).
 - **The temple's mercy.** The rank Stendarr's mercy rolls under is the save's `guildMemberships`, which the page
   writes (`PAGE_FIELDS`). No act holds a temple's membership or a rank yet, so the server cannot vouch for it.
-- **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
-  memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
-  Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
-  served blow carries them. The strike listeners run only on the client's own blows (`formulas.js`). On the server
-  only a seat's paths are told of its blow (`rollAsSeat`) and its spell (`tellSpellLanded`).
+- **Items' powers off a blow.** An item's power that answers a blow taken, a kill, a round or a hurt keeps its memory
+  on the page alone. Bedrock, the hexes and Dawnward are some. The server allows their guards and gifts from the record
+  (`seatGuards.js`, `poolCount.js`). The strike listeners run only on the client's own blows (`formulas.js`).
 - **The record's health and magicka.** Orc Rage, the Berserker's Frenzy, Sanguine Tide and Surge read the sheet's
   health and magicka. Those are the record's at its save, not the seat's count.
 - **Two memories.** A seat's memory of its paths, such as its Conflux, its Seer marks and its martial windows and
   stacks, is kept on the server, and the client's own on the client. The two never meet, so a stack built on one
-  side does not count on the other.
+  side does not count on the other. An item's and a set's stacks from a blow the server landed count on both, and one
+  from the page's own blow on the page alone.
 - **A melee blow's terms.** The server rolls a seat's melee blow with no swing's terms, no backstab and no unaware
   foe. So a power at an unaware foe, such as Silent Death or Cheap Shot, never rides a served melee blow.
 - **A missile on two bodies.** The `o` flag covers only a touch. A player's missile that meets a body the server
@@ -3749,10 +3773,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   lands, with its strike spell, as it left while the seat stood. What it gives back is not sent.
 - **A harm before its shaft.** A foe's `harm` goes as soon as the server's shaft strikes, and the client draws the
   shaft when the foes frame tells it of the loose. A near shaft's hurt can land before its shaft is drawn.
-- **The player's other folds.** A seat's roll on the server holds its paths, its weapon mastery and the loot's
-  powers that keep no memory, and the sky. It holds none of the client's other folds of its own blows: the sets and
-  the sigil, the loot's powers with memory and the champions. A seat with one of them lands less on the server
-  than on its own client.
+- **The player's other folds.** A seat's roll on the server holds its paths, its weapon mastery, its items, its
+  sigils and sets, and the sky. It holds none of the champions' fold of its own blows. A seat with it lands less on
+  the server than on its own client.
 - **Cover.** The server's walls carry none of the client's cover, so a shaft the client sees stop on a flat can
   still land on the server.
 - **A read that does not come.** A read the service refuses, or one past `SEAT_LATE_MS`, is not asked again. The

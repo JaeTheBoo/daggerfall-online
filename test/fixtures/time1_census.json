@@ -896,9 +896,9 @@
   },
   {
    "file": "src/systems/loot/lootPowers.js",
-   "has": "if (isNight(skyMinutes())) pct += p.pct + (group === 'animal' ? p.beast : 0);",
+   "has": "const nightOver = (e) => isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes());",
    "clock": "sky",
-   "why": "a moon power's night"
+   "why": "a moon power's night: a record a game server rolls reads the same shared sky off the wall, as no page's clock runs there"
   },
   {
    "file": "src/combat/pvpGearPowers.js",

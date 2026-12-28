@@ -34,6 +34,7 @@ import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { seatLeave } from '../../game-server/src/seats.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
+import { wearRenown } from '../../game-server/src/seatLayer.js';
 import {
   SWING_WATCH_LINE, SWING_LEAST_S, SWING_EARLY_SHARE, QUICK_TOLD_MS,
   ownSwing, leastSwingSeconds, watchSwing, noteSwingKill, swingWatchEnded,
@@ -74,9 +75,10 @@ function character({ right = null, left = null, path = null, speed = 60, strengt
   return player;
 }
 
-/** A seat on the record the server reads of `player`, and the lines its room logs. */
+/** A seat on the record the server reads of `player`, at its token's Renown, and the lines its room logs. */
 function seated(player, { renown = 1 } = {}) {
   const sheet = restoredSheet(JSON.parse(JSON.stringify(snapshotPlayer(player))));
+  wearRenown(sheet, renown);
   const lines = [];
   const room = { key: 'dungeon:1', log: (line) => lines.push(line) };
   const seat = { ci: 'r0123456789abcdef0123', name: 'Tester', renown, sheet, sheetFrom: 'record', vitals: { hp: 200, max: 200 } };
@@ -273,10 +275,12 @@ test('swing watch: a curse is taken at its best where its page changes before th
 
 test('swing watch: a set\'s awake Speed counts at the seat\'s Renown', () => {
   const pieces = [107, 106].map((templateIndex) => Object.assign(mintCondition({ group: 'Armor', templateIndex, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set: 'eltheric', party: 1, xp: 0 }, isIdentified: true }));
-  const { seat, right } = seated(character({ right: blade('Longsword'), worn: pieces }));
+  const wearer = character({ right: blade('Longsword'), worn: pieces });
+  const { seat, right } = seated(wearer);
   const awake = ownSwing(seat, right, NOW).speed;
   assert.ok(awake > 60, `two pieces of the Tidemail: Speed ${awake}`);
-  assert.equal(ownSwing({ ...seat, renown: null }, right, NOW).speed, 60, 'a seat with no Renown wears no awake set');
+  const asleep = seated(wearer, { renown: null });
+  assert.equal(ownSwing(asleep.seat, asleep.right, NOW).speed, 60, 'a seat with no Renown wears no awake set');
 });
 
 test('swing watch: a seat on no record is not watched, and a weapon in neither hand is counted apart', () => {

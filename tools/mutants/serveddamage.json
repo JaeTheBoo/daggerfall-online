@@ -1,0 +1,245 @@
+[
+  {
+    "name": "SERVED-the-toll-before-the-critical-strike",
+    "file": "src/combat/formulas.js",
+    "old": "  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-player-tolled",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;\n",
+    "new": "  if (!weapon) return damage;\n",
+    "tests": [
+      "test/systems/gilded1_gilded.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-memory-with-no-seat",
+    "file": "src/systems/ownPowers.js",
+    "old": "(!servedRecord(entity) || entity === seated)",
+    "new": "true",
+    "tests": [
+      "test/server/gameserver_ownpowers.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-items-in-the-pages-memory",
+    "file": "game-server/src/seatRolls.js",
+    "old": "asLootSeat(memory.loot, () => asSetSeat(memory.sets, fn, standsAtSea))",
+    "new": "asSetSeat(memory.sets, fn, standsAtSea)",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-sets-in-the-pages-memory",
+    "file": "game-server/src/seatRolls.js",
+    "old": "asLootSeat(memory.loot, () => asSetSeat(memory.sets, fn, standsAtSea))",
+    "new": "asLootSeat(memory.loot, fn)",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-an-item-told-no-blow",
+    "file": "game-server/src/seatRolls.js",
+    "old": "          lootStrikeKept(sheet, target, dmg, heard?.weapon ?? null, info);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-set-told-no-blow",
+    "file": "game-server/src/seatRolls.js",
+    "old": "          setStrikeKept(sheet, target, dmg, heard?.weapon ?? null, info);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-save-loses-the-stacks",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  memoryCarried(seat.sheet, sheet);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-sigil-at-the-pages-renown",
+    "file": "src/systems/sigil/sigil.js",
+    "old": "  const renown = served ? (attacker.servedRenown ?? null) : _renown;",
+    "new": "  const renown = _renown;",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-hurt-untold",
+    "file": "game-server/src/seatPowers.js",
+    "old": "  seatHurt(room, seat, harm.w, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-nova-on-a-led-foe",
+    "file": "game-server/src/seatPowers.js",
+    "old": ".filter((f) => !f.led)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-kill-untold",
+    "file": "game-server/src/killPay.js",
+    "old": "    seatKill(room, killer, foe, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-no-shot-back",
+    "file": "game-server/src/seatPowers.js",
+    "old": "      if (lootShotReturned(seat.sheet, foe.entity)) room.shots?.gained(seat, 1);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-an-allys-fall-a-kill",
+    "file": "src/systems/sigil/sigilSetPowers.js",
+    "old": "  const t = memoryHeldFor(me) && !neverCounts(entity) ? awakeTiersOf(me) : null;",
+    "new": "  const t = memoryHeldFor(me) ? awakeTiersOf(me) : null;",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-cast-untold",
+    "file": "game-server/src/spells.js",
+    "old": "    if (seat.sheet) castTold(seat.sheet, spell, token.cost);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-sea-unread",
+    "file": "game-server/src/foes.js",
+    "old": ", seatAtSea(this, seat));",
+    "new": ");",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-moon-by-the-pages-clock",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes())",
+    "new": "isNight(skyMinutes())",
+    "tests": [
+      "test/server/gameserver_setdamage.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-boss-blow-with-no-renown",
+    "file": "game-server/src/bossBlows.js",
+    "old": "        if (b.lv) wearRenown(held.sheet, b.lv);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-boss-fold-forgets-the-renown",
+    "file": "game-server/src/bossBlows.js",
+    "old": "      wearRenown(read.sheet, was.sheet.servedRenown ?? null);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-first-blood-once-a-boss-for-ever",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (at - (met.get(key) ?? -Infinity) > BODY_FORGOT_MS) forgetStruck(sheet, e);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-first-blood-every-boss-blow",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  met.set(key, at);\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-room-that-names-no-renown",
+    "file": "server/src/gateBlows.js",
+    "old": "...strikerRenown(a.lv), ",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-any-renown-read",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (b.lv != null && !renownOk(b.lv)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/bossblows_sets.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-page-keeps-no-item-stack",
+    "file": "src/systems/servedStrikeGifts.js",
+    "old": "  lootStrikeKept(player, target, damage, weapon, info);\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-page-keeps-no-coil",
+    "file": "src/systems/servedStrikeGifts.js",
+    "old": "  setStrikeKept(player, target, damage, weapon, info);\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-a-bonus-taken-twice",
+    "file": "src/systems/servedStrikeGifts.js",
+    "old": "  setBlowSpent(player, weapon);\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-the-might-without-the-toll",
+    "file": "src/net/kitMight.js",
+    "old": ", p.firmament, p.whole]",
+    "new": ", p.firmament]",
+    "tests": [
+      "test/net/eliteGates/egmight.test.js"
+    ]
+  }
+]

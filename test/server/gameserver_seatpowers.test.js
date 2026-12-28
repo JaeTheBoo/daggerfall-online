@@ -13,6 +13,7 @@ import { noteArmourCut } from '../../src/combat/hitBeforeArmour.js';
 import { readGsHit, readGsFollowUp, GS_FOLLOW_UP_WORD_MAX } from '../../src/net/gsWire.js';
 import { setPlayerDoor, playerDoor } from '../../src/systems/playerDoor.js';
 import { FOLLOW_UP_WORD_MAX } from '../../game-server/src/seatPowers.js';
+import { wearRenown } from '../../game-server/src/seatLayer.js';
 import { skip, room, caster } from './spellRoom.mjs';
 
 const lcg = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), (seed >>> 8) / 0x800000);
@@ -146,11 +147,13 @@ test('seat powers: a blow the count did not take pays no thorns back - a staff m
 
 const setPiece = (t, set) => Object.assign(mintCondition({ group: 'Armor', templateIndex: t, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set, party: 1, xp: 0 }, isIdentified: true });
 const fourOf = (set) => [107, 106, 105, 102].map((t) => setPiece(t, set));
+/** The seat at Renown 1, laid on its sheet as the room lays it: its sets are awake. */
+const awake = (seat) => (wearRenown(seat.sheet, 1), seat);
 
 test('seat powers: Ruhn\'s Cleave shares a sword\'s blow the server rolled with the nearest other foe, at the seat\'s own Renown, and sleeps with none', { skip }, async (t) => {
   const { foes, used: [f, g, h] } = await room([[1.5, 0, 0], [1.5, 0, 1.5], [1.5, 0, -2.5]]);
   rolls(t, 20);
-  const seat = Object.assign(wearer(...fourOf('ruhn'), createWeapon(120, 3, () => 0.5)), { renown: 1 });
+  const seat = awake(wearer(...fourOf('ruhn'), createWeapon(120, 3, () => 0.5)));
   foes.hit(seat, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 1 }), 1000);
   assert.equal(f.entity.health, 480);
   assert.ok(g.entity.health < 500, `the nearest other took its share: ${g.entity.health}`);
@@ -166,7 +169,7 @@ test('seat powers: Spite of the Spurned pays back its share of a foe\'s blow the
   const { foes, used: [f] } = await room([[1.5, 0, 0]]);
   inReach(f);
   rolls(t, 80);
-  const seat = Object.assign(wearer(...fourOf('malacath')), { renown: 1 });
+  const seat = awake(wearer(...fourOf('malacath')));
   foes.blow(f, seat, 1000);
   assert.ok(f.entity.health < 500, `Spite's share went back: ${f.entity.health}`);
   f.entity.health = 3;

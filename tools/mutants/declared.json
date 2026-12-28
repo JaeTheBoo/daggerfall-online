@@ -552,7 +552,7 @@
   {
     "name": "POWERS-no-cleave-on-a-served-blow",
     "file": "game-server/src/seatPowers.js",
-    "old": "    asSetSeat(seat.renown, () => setCleave(seat.sheet, target, dmg, wraps ? null : weapon));\n",
+    "old": "    setCleave(seat.sheet, target, dmg, wraps ? null : weapon);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -561,7 +561,7 @@
   {
     "name": "POWERS-no-spite-on-a-served-blow",
     "file": "game-server/src/seatPowers.js",
-    "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, took));\n",
+    "old": "    setSpite(seat.sheet, f.entity, took);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -599,8 +599,8 @@
   {
     "name": "POWERS-a-served-set-at-the-pages-renown",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (_servedRenown != null && servedRecord(entity))\n    return tierMap(wornSets(entity, _servedRenown, true, { text: false }));",
-    "new": "  if (false) return tierMap(wornSets(entity, _servedRenown, true, { text: false }));",
+    "old": "  if (servedRecord(entity))\n    return Number.isInteger(entity.servedRenown)",
+    "new": "  if (false)\n    return Number.isInteger(entity.servedRenown)",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
     ]

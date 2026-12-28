@@ -227,8 +227,8 @@
   {
     "name": "RAID4b-mark-four-pieces",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (t.get('thieftaker')?.[2]) markNext(door, entity, now);",
-    "new": "  if (t.get('thieftaker')?.[1]) markNext(door, entity, now);",
+    "old": "  if (door && t.get('thieftaker')?.[2]) markNext(door, entity, now);",
+    "new": "  if (door && t.get('thieftaker')?.[1]) markNext(door, entity, now);",
     "tests": [
       "test/systems/raid4b_sets.test.js"
     ]

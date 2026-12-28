@@ -6,7 +6,7 @@
 // net/mightLaw.js. The account Worker's alone (server-account/src/judge.js); it imports only what the Worker bundles.
 import { BLOW_TOPS } from '../systems/powerCeiling.js';
 import {
-  POWER_BLOW, SET_TIER_BLOW, WEAPON_POTENCY_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST,
+  POWER_BLOW, WHOLE_BLOW_POWER, SET_TIER_BLOW, WEAPON_POTENCY_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST,
   POTENCY_CAP, SPELL_POWER_MOST,
 } from '../systems/powerBlows.js';
 import { validAffix, readLines, powerOf, powerIdsOf } from '../systems/loot/lootRarity.js';
@@ -50,6 +50,11 @@ const idsOf = (/** @type {any} */ it) => powerIdsOf(it).filter((id) => typeof id
 const blowOf = (/** @type {string} */ id, /** @type {string} */ moment) => {
   const p = powerOf(id), b = p ? /** @type {any} */ (POWER_BLOW)[p.kind] : null;
   return b && (b.moment === 'any' || b.moment === moment) ? b.pct(p) : 0;
+};
+/** What a power adds to the whole of one blow, per cent - 0 for a power that adds none. */
+const wholeBlowOf = (/** @type {string} */ id) => {
+  const p = powerOf(id);
+  return p ? /** @type {any} */ (WHOLE_BLOW_POWER)[p.kind]?.(p) ?? 0 : 0;
 };
 
 /** The places a piece is worn in - none, one, or a pair's two (rings, bracers) - as the equip table chooses them. */
@@ -173,7 +178,7 @@ const climbOf = (/** @type {any[]} */ sk, /** @type {number[]} */ mastered, /** 
 /**
  * THE PARTS of a kit's might, per cents onto a blow, off the save (its items where `lawful`, skills, masteries, paths and
  * blessings) and the sky's capped stats (`firm`, firmamentLaw.js treeStats; none where it is shut): the held weapon's
- * `roll`, `heirloom`, `loot` (with every worn power) and `sigil`; the kit's `sets`, `mastery`, `martial`, `firmament`.
+ * `roll`, `heirloom`, `loot` (with every worn power), `sigil` and `whole` (over the whole blow); the kit's `sets`, `mastery`, `martial`, `firmament`.
  * `spell` a damage spell's whole multiplier. Each at most its registry's top.
  * @param {any} save @param {(it: any) => boolean} lawful @param {{ firm?: Record<string, number> }} [o]
  */
@@ -184,7 +189,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   const mastered = (Array.isArray(save?.masteredSkills) ? save.masteredSkills : []).filter((s) => Number.isInteger(s));
   const sets = setsPart(pack);
   // THE HELD WEAPON: the one of the pack (or the bare hand) its own parts grow most
-  let held = { roll: 0, heirloom: 0, loot: 0, sigil: 0 }, heldX = 0;
+  let held = { roll: 0, heirloom: 0, loot: 0, sigil: 0, whole: 0 }, heldX = 0;
   for (const w of [null, ...pack.filter(isWeapon)]) {
     const own = new Set(w ? idsOf(w) : []);
     const groups = new Map();
@@ -200,8 +205,9 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
       heirloom: w && isHeirloom(w) ? HEIRLOOM_DAMAGE_PER_GEN * Math.min(HEIRLOOM_GEN_MAX, w.heirloom.gen | 0) : 0,
       loot: Math.min(BLOW_TOPS.loot, loot),
       sigil: w ? Math.min(BLOW_TOPS.sigil, sigilPercent(w.sigil, ANY_RENOWN)) : 0,
+      whole: sumOf([...own].map(wholeBlowOf)),
     };
-    const x = (1 + p.roll / 100) * (1 + p.heirloom / 100) * (1 + p.loot / 100) * (1 + p.sigil / 100);
+    const x = (1 + p.roll / 100) * (1 + p.heirloom / 100) * (1 + p.loot / 100) * (1 + p.sigil / 100) * (1 + p.whole / 100);
     if (x > heldX) { held = p; heldX = x; }
   }
   // MASTERY: a weapon skill's climb and its gear's points (worn pieces, the line's blessings, a set's tier, the sky)
@@ -236,6 +242,6 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
  *  @param {{ firm?: Record<string, number> }} [o] */
 export function kitMightOf(save, lawful, o = {}) {
   const p = kitMightParts(save, lawful, o);
-  const blow = mightOf([p.roll, p.heirloom, p.loot, p.sets, p.sigil, p.mastery, p.martial, p.firmament]);
+  const blow = mightOf([p.roll, p.heirloom, p.loot, p.sets, p.sigil, p.mastery, p.martial, p.firmament, p.whole]);
   return Math.max(blow, mightOf([(p.spell - 1) * 100]));
 }

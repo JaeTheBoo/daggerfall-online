@@ -75,6 +75,7 @@
 
 import { PARTY_MAX } from '../../net/wire.js';
 import { registerWeaponBlowMod } from '../entityMods.js';
+import { ownPowers, servedRecord } from '../ownPowers.js';
 import { blowRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product
 
 /** The power band per tier, per cent at full rank: [min, max] inclusive. */
@@ -276,13 +277,16 @@ let _carry = new WeakMap();
  * THE BLOW (entityMods registerWeaponBlowMod, read at the tail of FormulaHelper's weapon damage): my weapon's sigil on
  * my blow at a foe, online - its per cent of the whole blow, the fraction carried on the weapon. Nothing for a duel (a
  * player on either end - AUDIT 625 P2: or the duel's word, an arena bout's stand-in no player), a peer's blow resolved
- * here, a hand without a sigil, or a session with no Renown.
+ * here, a hand without a sigil, or a session with no Renown. A game server's record wakes its sigils at the Renown laid
+ * on it (`servedRenown`), whatever its page's session says.
  */
 export function sigilBlow(weapon, damage, attacker, target, info = null) {
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS (AUDIT B4): a fist's blow carries its wraps' sigil
-  if (!(damage > 0) || !held || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || _dueling)
+  const served = servedRecord(attacker);
+  if (!(damage > 0) || !held || !ownPowers(attacker) || !target || target.isPlayer || (_dueling && !served))
     return damage;
-  const pct = blowRoom(sigilPercent(held.sigil, _renown), 'sigil'); // POWER-CEILING: its room under the blow's one product
+  const renown = served ? (attacker.servedRenown ?? null) : _renown;
+  const pct = blowRoom(sigilPercent(held.sigil, renown), 'sigil'); // POWER-CEILING: its room under the blow's one product
   if (!(pct > 0)) return damage;
   const exact = (damage * pct) / 100 + (_carry.get(held) ?? 0);
   const more = Math.floor(exact + 1e-9);

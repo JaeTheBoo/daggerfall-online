@@ -29,6 +29,8 @@ wearing.
     hurt keeps at least `GUARD_LEAST` (about 10.7%) of what reached the guards.
 - **Several damage effects in one spell** add less than their sum: the strongest lands in full and each other one
   at half (`src/systems/spell/damageEffectShares.js`, Balance-Arc.md).
+- **The whole blow.** The Hourlock's third shot doubles the finished hit (`registerWholeBlowMod`,
+  `WHOLE_BLOW_POWER`), once the critical strike, the backstab and the armour are in it. No other power does.
 - **Outside the products**, each held by its own record: flat numbers, pools of points, blows turned aside whole,
   heals after a hit, death saves and second blows.
 - **Going sideways costs less** (SET-CATCHUP). A set piece below the highest stage that set has reached for this
@@ -69,6 +71,8 @@ wearing.
   foe's hit, a slayer line double against the undead, Daedra and animals, and resistance past 45 up to 20% off what
   lands. No line's points, band or rung moves. The loot's top on a blow stays +240%, so a kit whose doubled slayer line
   would pass it is cut there.
+- The Hourlock's third shot doubles the whole hit, its critical strike and backstab with it, in place of its share of the
+  loot's part of the blow (wholeBlow 100, a new role; the owner approved it). No line, band or rung moves.
 
 ## Code and tests
 

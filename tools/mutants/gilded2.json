@@ -110,8 +110,8 @@
   {
     "name": "GILDED2-the-undertow-uncapped",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _undertow.set(target, {\n            n: Math.min(p.max, undertowStacks(target, now) + 1),\n            until: now + p.seconds,\n            at: now,\n          });",
-    "new": "          _undertow.set(target, { n: undertowStacks(target, now) + 1, until: now + p.seconds, at: now });",
+    "old": "          _blows.undertow.set(target, {\n            n: Math.min(p.max, undertowStacks(target, now) + 1),\n            until: now + p.seconds,\n            at: now,\n          });",
+    "new": "          _blows.undertow.set(target, { n: undertowStacks(target, now) + 1, until: now + p.seconds, at: now });",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "GILDED2-one-count-for-every-foe",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _undertow.set(target, {",
-    "new": "          _undertow.set(weapon, {",
+    "old": "          _blows.undertow.set(target, {",
+    "new": "          _blows.undertow.set(weapon, {",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "GILDED2-no-tide-heal",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          healMine(me, (me.maxHealth * p.heal) / 100);\n          _undertow.delete(foe);",
-    "new": "          _undertow.delete(foe);",
+    "old": "          healMine(me, (me.maxHealth * p.heal) / 100);\n          _blows.undertow.delete(foe);",
+    "new": "          _blows.undertow.delete(foe);",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
@@ -137,7 +137,7 @@
   {
     "name": "GILDED2-any-kill-heals",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        const u = _undertow.get(foe);",
+    "old": "        const u = _blows.undertow.get(foe);",
     "new": "        const u = { at: now };",
     "tests": [
       "test/systems/gilded2_world.test.js"
@@ -166,8 +166,8 @@
   {
     "name": "GILDED2-no-window",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _undertow.set(target, {\n            n: Math.min(p.max, undertowStacks(target, now) + 1),\n            until: now + p.seconds,\n            at: now,\n          });",
-    "new": "          _undertow.set(target, { n: Math.min(p.max, undertowStacks(target, now) + 1), until: Infinity, at: now });",
+    "old": "          _blows.undertow.set(target, {\n            n: Math.min(p.max, undertowStacks(target, now) + 1),\n            until: now + p.seconds,\n            at: now,\n          });",
+    "new": "          _blows.undertow.set(target, { n: Math.min(p.max, undertowStacks(target, now) + 1), until: Infinity, at: now });",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
@@ -193,8 +193,8 @@
   {
     "name": "GILDED2-one-heal-a-swing",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "          _undertow.delete(foe);",
-    "new": "          _undertow = new WeakMap();",
+    "old": "          _blows.undertow.delete(foe);",
+    "new": "          _blows.undertow = new WeakMap();",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
