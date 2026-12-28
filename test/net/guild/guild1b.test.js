@@ -10,6 +10,7 @@ import {
 } from '../../../src/ui/socialPanel.js';
 import { SocialState } from '../../../src/net/social.js';
 import { REFUSALS } from '../../../src/net/accountClient.js';
+import { hallStepsFor } from '../../../src/net/fortLaw.js';
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 
@@ -52,6 +53,42 @@ const bookOf = ({ gold = 50_000, character = 'char-a' } = {}) => {
 const routes = (door) => door.calls.map((c) => c[0]);
 
 // ─── THE BOOK ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('the guild\'s id on a fresh page: asked for, never read bare - a craft\'s first press waits for the look and takes the held seat\'s step', async () => {
+  const { door, book, tick } = bookOf();
+  door.mineGuild = view();
+  const looks = () => routes(door).filter((route) => route === 'mine').length;
+  const heldSeat = { key: 664113476, holder: { guild: { id: door.mineGuild.id } }, forts: { apothecary: 1 } };
+  assert.deepEqual(hallStepsFor(heldSeat, book.guild?.id ?? null, 'jewelcrafting'), { steps: 0, seat: null }, 'the book read bare knows no guild');
+  assert.equal(looks(), 0);
+  assert.equal(book.guildId(), null, 'the plain ask does not wait');
+  assert.equal(looks(), 1, 'but it has asked');
+  assert.deepEqual(hallStepsFor(heldSeat, await book.knownGuildId(), 'jewelcrafting'), { steps: 1, seat: heldSeat.key });
+  assert.equal(looks(), 1, 'the look already out is the one waited on');
+  assert.equal(await book.knownGuildId(), door.mineGuild.id);
+  assert.equal(looks(), 1, 'a known guild asks nothing');
+  tick(GUILD_FRESH_MS);
+  assert.equal(await book.knownGuildId(), door.mineGuild.id, 'an old look answers at once');
+  assert.equal(looks(), 2, 'and is taken again behind it');
+});
+
+test('the guild\'s id with no answer: a refused look is not waited on again until it is stale, a door that throws is no guild, and a character in no guild has none', async () => {
+  const { door, book, tick } = bookOf();
+  const looks = () => routes(door).filter((route) => route === 'mine').length;
+  door.say('mine', { ok: false, error: 'offline' });
+  assert.equal(await book.knownGuildId(), null);
+  assert.equal(await book.knownGuildId(), null);
+  assert.equal(looks(), 1, 'not a request a craft while the service is away');
+  tick(GUILD_FRESH_MS);
+  door.say('mine', { ok: true, data: { guild: view() } });
+  assert.equal(await book.knownGuildId(), view().id, 'asked again once stale');
+  const broken = bookOf();
+  broken.door.mine = async () => { throw new Error('no road'); };
+  assert.equal(await broken.book.knownGuildId(), null);
+  const alone = bookOf();
+  assert.equal(await alone.book.knownGuildId(), null);
+  assert.equal(alone.book.state, 'ready');
+});
 
 test('GUILD1b the book: a look reads the character\'s guild and the account\'s invitations; no session is signed out, a guest is a guest, another refusal an error; a look is stale after GUILD_FRESH_MS; the version moves only when what it holds does (mutants: the character unread, the guest read as an error, a look always moving the version)', async () => {
   const { door, book, tick } = bookOf();

@@ -382,7 +382,7 @@ test('AUDIT CHAP5 D6: the spellbook\'s haggle line weighs the price against the 
 
 test('AUDIT CHAP5 C1/C2/C5/D2: the host\'s seams - the guild book asked again when old and at a patron\'s hall; the banners\' guild a temple\'s divine; the halls kept online alone; a shut hall\'s services refused, its popup standing (mutants: each seam)', () => {
   const world = hostText('src/scenes/world.js');
-  assert.match(world, /until it was opened\n\s+guildId: \(\) => \{ const g = guildBook; if \(g\?\.stale\?\.\(\)\) g\.refresh\(\)\.catch\(\(\) => \{\}\); return g\?\.guild\?\.id \?\? null; \},/);
+  assert.match(world, /until it was opened\n\s+guildId: \(\) => guildBook\?\.guildId\(\) \?\? null,/);
   assert.match(world, /if \(c\?\.patron && guildBook\?\.stale\?\.\(\)\) guildBook\.refresh\(\)\.catch\(\(\) => \{\}\);/);
   assert.match(world, /chapterOf: \(faction, region\) => chapterSheet\.chapterOf\(chapterFactionOf\(faction, townTalk\?\.factionDict \?\? null\) \?\? faction, region\),/);
   assert.match(world, /const pixelChapterHalls = new Map\(chapterSheet && dfLocation && locBlocks \? buildingSummaries\(/);

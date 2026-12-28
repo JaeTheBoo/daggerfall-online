@@ -280,5 +280,32 @@
     "tests": [
       "test/net/guild/guild1b.test.js"
     ]
+  },
+  {
+    "name": "GUILD-ID-never-asked",
+    "file": "src/net/guild/guildBook.js",
+    "old": "    if (this.stale()) this.refresh().catch(() => {});\n    return this.guild?.id ?? null;",
+    "new": "    return this.guild?.id ?? null;",
+    "tests": [
+      "test/net/guild/guild1b.test.js"
+    ]
+  },
+  {
+    "name": "GUILD-ID-first-look-not-waited",
+    "file": "src/net/guild/guildBook.js",
+    "old": "    if (this.state !== 'ready' && (this._looking || this.stale())) await this.refresh().catch(() => {});\n",
+    "new": "",
+    "tests": [
+      "test/net/guild/guild1b.test.js"
+    ]
+  },
+  {
+    "name": "GUILD-ID-a-refused-look-asked-each-craft",
+    "file": "src/net/guild/guildBook.js",
+    "old": "this.state !== 'ready' && (this._looking || this.stale())",
+    "new": "this.state !== 'ready'",
+    "tests": [
+      "test/net/guild/guild1b.test.js"
+    ]
   }
 ]

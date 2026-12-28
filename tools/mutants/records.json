@@ -128,8 +128,8 @@
   {
     "name": "RECORDS-blank",
     "file": "src/ui/hallOfRecords.js",
-    "old": "    for (const line of c.lines) out.push(text(line), nl(), nl());",
-    "new": "    for (const line of c.lines) out.push(text(line), nl());",
+    "old": "    for (const line of c.lines) out.push(text(chronicleWords(line)), nl(), nl());",
+    "new": "    for (const line of c.lines) out.push(text(chronicleWords(line)), nl());",
     "tests": [
       "test/ui/season1_records.test.js"
     ]
@@ -336,8 +336,8 @@
   {
     "name": "RECORDS-tab-zero",
     "file": "src/ui/seatTab.js",
-    "old": "      const lines = (data.chronicle ?? []).map((r) => chronicleLine(r, seat, book.zero ?? null)).filter(Boolean); // SEASON1 part three: in its Season's words",
-    "new": "      const lines = (data.chronicle ?? []).map((r) => chronicleLine(r, seat)).filter(Boolean); // SEASON1 part three: in its Season's words",
+    "old": "        .map((r) => chronicleLine(r, seat, book.zero ?? null)) // SEASON1 part three: in its Season's words\n",
+    "new": "        .map((r) => chronicleLine(r, seat))\n",
     "tests": [
       "test/ui/season1_records.test.js"
     ]

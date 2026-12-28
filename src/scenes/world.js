@@ -2152,7 +2152,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     seatAt: (mapId) => seatHere(mapId),
     here: () => _musicLoc?.mapTableData?.mapId,
     seats: () => (seatBook?.open === true ? seatBook.data?.seats ?? [] : []),
-    guildId: () => { const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => guildBook?.guildId() ?? null,
     minutes: () => worldMinutes(),
     regionAt: (px, py) => maps.getRegionIndexAt(px, py),
     say: (line, s) => townTalk.say(line, s),
@@ -27324,7 +27324,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // CHAP7b (Chapters-Arc 8): the playing account's player guild - a chapter's patron's members pay the Thriving prices.
     // AUDIT CHAP5 C1: asked again, without waiting, when the book's look is old (the seats' own guildId's way) - the book
     // looks first at the Guild tab, so a fresh page's member paid the band's price until it was opened
-    guildId: () => { const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => guildBook?.guildId() ?? null,
     // CHAP3c: a hall's chapter's Strength, its band on the hall - AUDIT CHAP3 C6: in the region the chapters are keyed by
     // (the politic map's, as the hall's witness and the board read it), never the location record's. CHAP6d: the whole
     // chapter (chapterSheet.js chapterOf) - its band and its Season on the hall

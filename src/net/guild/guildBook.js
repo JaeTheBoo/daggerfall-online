@@ -287,6 +287,26 @@ export class GuildBook {
     return !this._looking && (this.at === 0 || nowMs - this.at >= GUILD_FRESH_MS);
   }
 
+  /**
+   * The id of the character's guild as the last look read it. An old look is taken again without waiting, so a page
+   * that never opened the Guild tab learns its guild too.
+   * @returns {string | null} null while no look has answered, or in no guild
+   */
+  guildId() {
+    if (this.stale()) this.refresh().catch(() => {});
+    return this.guild?.id ?? null;
+  }
+
+  /**
+   * The same id, waiting for the first look where none has answered yet. For an act whose worth hangs on the guild,
+   * such as a craft at a held seat. A look refused a moment ago is not waited on again until it is stale.
+   * @returns {Promise<string | null>}
+   */
+  async knownGuildId() {
+    if (this.state !== 'ready' && (this._looking || this.stale())) await this.refresh().catch(() => {});
+    return this.guildId();
+  }
+
   /** LOOK: the character's guild and the account's invitations. One look at a time. */
   refresh() {
     if (this._looking) return this._looking;

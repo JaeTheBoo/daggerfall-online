@@ -9233,6 +9233,7 @@ seat.bounty.denPaid,"La Prime vous verse {n} pièces d’argent pour le repaire.
 seat.charter.crown,"Charte de la Couronne de {kingdom}"
 seat.charter.region,"Charte de {region}"
 seat.charter.town,"Charte de {town}"
+seat.chronicle.worksFell,"Chacune de ses fortifications a perdu un niveau."
 seat.edict.bountyDens,"Les planques des hors-la-loi et les repaires près de la ville : le trésor verse {silver} pièces d’argent par repaire nettoyé, sur ce qui est mis de côté."
 seat.gift.campEmpty,"Le Camp de siège est vide."
 seat.gift.campHolds,"Le Camp de siège contient : {list}."

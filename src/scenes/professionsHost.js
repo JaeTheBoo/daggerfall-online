@@ -165,8 +165,9 @@ export function createProfessionsHost(host) {
         onSettle: () => { profBook.settle(profMint, profMintCraft).catch(() => {}); }, pointer: (want) => { const relock = () => { if (!cursorActive() && !gamePaused() && !host.pointerSurfaces.size && !(host.modes?.modalWindowUp?.() ?? false) && !overlayOpen() && !host.travelView?.active) requestLook(canvas); }; if (want === 'look') { if (cursorActive()) { setCursorActive(false); relock(); } return null; } if (controllerLook()) return null; const off = holdCursor(); return () => { if (!off()) return; if (host.backButtonHeld) host.escRelock = relock; else relock(); }; },   // HERB-CURSOR (FIELD BUGS 2026-10-02 part four): the Basket's glints are clicked with the cursor, held free while it plays and the look taken back after (never under a window, a surface, an overlay, the travel view or the player's own freed mouse); a vein's, a body's or the net's act is aimed by the look - a mouse the player freed is taken back, under the same gates (AUDIT A4). AUDIT A1: an Escape that ended the act asks on its keyup (escRelock) - a lock taken inside its keydown was the browser's to end on the keyup, and ESC-LOCK read that as a second Escape; C8: a pad in hand strikes with its trigger, and no hold shows the OS pointer
       });
       /** The town a station stands in, where my guild holds it: its Apothecary's steps for a profession, and the seat a
-       *  craft names (null where no step stands), every station's by one law (fortLaw.js hallStepsFor) */
-      const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
+       *  craft names (null where no step stands), every station's by one law (fortLaw.js hallStepsFor). The book is asked
+       *  for the guild, never read bare: it stays empty on a page whose Guild tab was not opened */
+      const myHall = (profession, guildId = host.guildBook?.guildId() ?? null) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), guildId, profession);
       // an ingredient's card shows its effects by the Alchemy rank, while the professions are this account's (mixShown.js)
       setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
@@ -209,7 +210,8 @@ export function createProfessionsHost(host) {
           // answer, or a settle's later; A4: the workbench's kept word its own
           // SEAT2b part two (Seats-Arc 7.5): the town the station stands in, where my guild holds it and its crafting halls
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
-          const { seat } = myHall(recipeById(recipe)?.profession);
+          const guildId = (await host.guildBook?.knownGuildId()) ?? null;   // the page's first craft waits for its guild, or it loses the seat's steps
+          const { seat } = myHall(recipeById(recipe)?.profession, guildId);
           const press = fees.press(workStation('craft', { recipe }) ?? '', f.fee > 0 ? f.fee : 0);   // through the home, the fee is the home's
           const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
           const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);   // PROF10: a Lapidary's cracked gem

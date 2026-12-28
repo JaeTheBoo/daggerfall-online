@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
 import { chronicleWhen, chronicleLine, hallOfRecordsChapters, hallOfRecordsTitle, HALL_OF_RECORDS_EMPTY, HALL_OF_RECORDS_ROWS, seatWeekOf, SEAT_CHRONICLE_SHOWN, seatReportText } from '../../src/net/townSeatLaw.js';
 import { hallOfRecordsTokens, hallOfRecordsBook, hallOfRecordsWindow, HALL_OF_RECORDS_AUTHOR } from '../../src/ui/hallOfRecords.js';
+import { seatChronicleWords } from '../../src/ui/seatChronicle.js';
 import { createBookReaderWindow } from '../../src/ui/bookDoor.js';
 import { BookReaderWindow } from '../../src/ui/bookReader.js';
 import { RSC, TOKEN_TEXT } from '../../src/formats/textRsc.js';
@@ -45,6 +46,19 @@ test('SEASON1 THE HALL OF RECORDS\' LAW: a row\'s week in its Season\'s words - 
   assert.equal(hallOfRecordsTitle(ANTICLERE), 'The Hall of Records of Anticlere');
   assert.equal(HALL_OF_RECORDS_EMPTY, 'No guild has held this seat yet. Its claims, sieges and holders are written here.');   // PIN MOVED (RECORDS-SAID, FIELD BUGS 2026-10-30b): what the book is for
   assert.equal(HALL_OF_RECORDS_ROWS, 400);
+});
+
+test('a Season\'s end says on the page that the seat\'s Works lost a tier - in the Hall of Records and by the words the Seat tab uses - and no other line changes', () => {
+  const held = { kind: 'held', week: 21, data: { guild: SH, standing: 92 } };
+  const seasonEnd = { kind: 'season-end', week: 21, data: { guild: SH, season: 1, kept: false } };
+  const heldLine = 'In the eighth week of the Season of Morning Star, the Silver Hand <SH> held Anticlere unchallenged.';
+  const endLine = 'At the end of the Season of Morning Star, the Silver Hand <SH> held Anticlere. Each of its Works lost a tier.';
+  const words = seatChronicleWords([seasonEnd, held], ANTICLERE, 10);
+  assert.deepEqual([seasonEnd, held].map((row) => words(chronicleLine(row, ANTICLERE, 10))), [endLine, heldLine]);
+  const book = hallOfRecordsTokens(ANTICLERE, [held, seasonEnd], 10).map((token) => token.text).filter(Boolean);
+  assert.deepEqual(book.slice(-2), [heldLine, endLine]);
+  assert.equal(seatChronicleWords(null, ANTICLERE)(heldLine), heldLine, 'no rows: every line as it is');
+  assert.match(src('src/ui/seatTab.js'), /\.filter\(Boolean\)\n\s+\.map\(seatChronicleWords\(data\.chronicle, seat, book\.zero \?\? null\)\);/, 'the Seat tab words its lines the same way');
 });
 
 test('SEASON1 THE HALL OF RECORDS AS A BOOK: the title centred in the title face, each Season\'s name centred and capitalised over its chapter, each line a paragraph with a blank row after; an empty Hall says so; the reader\'s one door reads it as any book - its title, its author, its lines (mutants: the title\'s face; the centring; the capital; the blank rows; the empty page; the book\'s shape)', () => {
