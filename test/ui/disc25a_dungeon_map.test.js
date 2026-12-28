@@ -360,7 +360,7 @@ test('DISC25-A A8: the hands a sheet keeps its words out of are the THUMBS the k
   assert.ok(Math.abs(rects[1].y0 - fy(0.47) * 500) < 1e-9, 'the right thumb where it is');
   assert.ok(Math.abs(rects[1].x0 - fx(0.72) * 1000) < 1e-9);
   assert.ok(rects[1].y0 > Math.max(0, fy(THUMB_ZONES[1].y0)) * 500, 'lower than its generous zone, so the strip has the room');
-  assert.match(src('src/ui/heldMap.js'), /return thumbBox\(img\.data, zw, zh, x0, y0, w, h\);/, 'measured where the key runs');
+  assert.match(src('src/ui/map/heldSprite.js'), /box: thumbBox\(pixels, width, height, x, y, w, h\)/, 'measured where the key runs');
 });
 
 test('DISC25-A A9: a note on a floor of several heights is pinned at the storey under the pointer', () => {

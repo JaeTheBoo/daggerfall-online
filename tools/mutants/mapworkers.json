@@ -1,0 +1,147 @@
+[
+  {
+    "name": "MAP-WORKERS-a-late-picture-taken-after-the-map-shut",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "        if (life !== from) return landed?.close?.();\n",
+    "new": "",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-a-picture-let-go-unclosed",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "        if (t.isGone) landed?.close?.();",
+    "new": "        if (t.isGone) return;",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-a-refused-tile-asked-forever",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "        } else t.isRefused = true;",
+    "new": "        }",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-a-busy-painter-never-asked-again",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "      if (!asked && !ahead) pending = true;\n",
+    "new": "",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-words-read-every-frame",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "    if (t && version !== null && t.readAt === version) return",
+    "new": "    if (false) return",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-base-never-asked-ahead",
+    "file": "src/ui/tamrielTiles.js",
+    "old": "        if (ahead) askBaseAhead();",
+    "new": "        if (ahead) return;",
+    "tests": [
+      "test/ui/ink/awaytiles.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-last-layers-roads-kept",
+    "file": "src/ui/ink/tilePool.js",
+    "old": "      if (sentRoads.size) client.setState('dropRoads', null);\n",
+    "new": "",
+    "tests": [
+      "test/ui/ink/mapinkworker.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-roads-sent-every-tile",
+    "file": "src/ui/ink/tilePool.js",
+    "old": "      for (const key of owed) sentRoads.set(key, stamps.get(key) ?? 0);\n",
+    "new": "",
+    "tests": [
+      "test/ui/ink/mapinkworker.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-a-worker-handed-every-tile",
+    "file": "src/ui/ink/tilePool.js",
+    "old": "hand.isOpen && hand.painting < TILES_A_WORKER",
+    "new": "hand.isOpen",
+    "tests": [
+      "test/ui/ink/mapinkworker.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-lines-of-the-last-fit-kept",
+    "file": "src/ui/tamrielInk.js",
+    "old": "  if (isMoved) return void askTracedLines(trace);\n",
+    "new": "",
+    "tests": [
+      "test/ui/ink/mapinkworker.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-painting-cut-every-open",
+    "file": "src/ui/map/heldHands.js",
+    "old": "  if (_kept.parts && _kept.href === href) return use(_kept.parts);\n",
+    "new": "",
+    "tests": [
+      "test/ui/map/heldhands.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-warmed-for-the-classic-map",
+    "file": "src/scenes/mapInkHost.js",
+    "old": "  if (!heldMapChosen()) return;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/mapinkhost.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-lines-warmed-without-the-roads",
+    "file": "src/scenes/mapInkHost.js",
+    "old": "looks < ROADS_LOOKS; looks++)",
+    "new": "looks < 0; looks++)",
+    "tests": [
+      "test/scenes/mapinkhost.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-carriages-read-for-every-mark",
+    "file": "src/ui/ink/inkMap.js",
+    "old": "TOWN_KINDS.has(kind) && !!carriageAt(m.summary)",
+    "new": "!!carriageAt(m.summary)",
+    "tests": [
+      "test/ui/fb1004e_overworld.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-the-names-read-again-for-every-mark",
+    "file": "src/ui/map/keptPlaceNames.js",
+    "old": "if (!(mapIndex < regions[regionIndex]?.length)) regions",
+    "new": "regions",
+    "tests": [
+      "test/ui/map/keptplacenames.test.js",
+      "test/scenes/mapinkhost.test.js"
+    ]
+  },
+  {
+    "name": "MAP-WORKERS-a-place-laid-later-never-named",
+    "file": "src/ui/map/keptPlaceNames.js",
+    "old": "if (!(mapIndex < regions[regionIndex]?.length)) regions",
+    "new": "if (!regions[regionIndex]) regions",
+    "tests": [
+      "test/ui/map/keptplacenames.test.js"
+    ]
+  }
+]

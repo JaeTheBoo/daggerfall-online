@@ -473,7 +473,7 @@ test('TAMRIEL1 continent: the flag thins the Bay\'s carets to CARET_STEP.contine
   const roads = new Uint8Array(w * h), tracks = new Uint8Array(w * h);
   for (let x = 1; x < 29; x++) { roads[15 * w + x] = 32 | 2; tracks[10 * w + x] = 32 | 2; }
   const model = buildInkModel({ width: w, height: h, heightBytes: bytes, climateAt: () => CLIMATES.Woodlands, regionAt: (x) => (x < 15 ? 0 : 1), regionCount: 2, roads: { source: 'basic-roads', roads, tracks } });
-  assert.equal(model.highBands.continent.length, model.high.filter((p) => p.x % 12 === 0 && p.y % 12 === 0).length);
+  assert.equal(model.highBands.continent.length, 9, 'one caret every twelve pixels of a thirty-pixel square');
   assert.ok(model.highBands.continent.length < model.highBands.far.length);
   const paint = (band, continent = false) => {
     const ctx = recordingCtx();
@@ -555,7 +555,7 @@ test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink, hand
   // PIN MOVED (AUDIT TESA II M7): the layer imports the location types' constant table from formats/mapsFile.js (a place
   // past the Bay's classic bucket) - and that alone; it never opens the maps file
   assert.match(ink, /^import \{ LOCATION_TYPES \} from '\.\.\/formats\/mapsFile\.js';/m);
-  assert.match(ink, /if \(!ink \|\| !viewLeavesBay\(view, paperW, paperH\)\) return false;/, 'the one rectangle test, first');
+  assert.match(ink, /if \(!viewLeavesBay\(view, paperW, paperH\)\) \{/, 'the one rectangle test before any stroke');
   assert.match(ink, /const _inks = new WeakMap\(\);/, 'one model a data set');
   const geo = read('src/world/tamriel/tamrielGeography.js');
   assert.ok(!/TMAP00I0\.IMG|readFileSync|import .*imgFile/.test(geo), 'authored, never traced from the picture');

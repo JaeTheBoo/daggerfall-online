@@ -300,9 +300,9 @@
   },
   {
     "name": "D25A-thumb-red-not-alpha",
-    "file": "src/ui/heldMap.js",
-    "old": "      if (!data[(y * zw + x) * 4 + 3]) continue;",
-    "new": "      if (!data[(y * zw + x) * 4]) continue;",
+    "file": "src/ui/map/heldSprite.js",
+    "old": "if (!data[(y * zw + x) * 4 + 3]) continue;",
+    "new": "if (!data[(y * zw + x) * 4 ]) continue;",
     "tests": [
       "test/ui/disc25a_dungeon_map.test.js"
     ]

@@ -215,7 +215,7 @@ export function imperialCityPlan() {
   return icPlanCache;
 }
 
-/** Metres of the city to the sheet's layout pixels. */
+/** Metres of the city to the sheet's layout pixels. @param {number} x @param {number} z @returns {[number, number]} */
 const icSheetAt = (x, z) => [(x + IC_HALF_M) / WORLD_PER_PX, (z + IC_HALF_M) / WORLD_PER_PX];
 
 /**

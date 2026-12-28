@@ -517,8 +517,8 @@
   },
   {
     "name": "ROAD-LOOK-the-map-filter-unread",
-    "file": "src/ui/tamrielInk.js",
-    "old": "      if (filters[b.kind === 'road' ? 'roads' : 'tracks']) continue;\n",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "      if (filters[bridge.kind === 'road' ? 'roads' : 'tracks']) continue;\n",
     "new": "",
     "tests": [
       "test/world/road/roadlook.test.js"
@@ -526,7 +526,7 @@
   },
   {
     "name": "ROAD-LOOK-the-map-near-band-unasked",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/ink/pastBayPaint.js",
     "old": "if (band === 'near' && waters) paintBridges(",
     "new": "if (false && waters) paintBridges(",
     "tests": [
@@ -535,17 +535,17 @@
   },
   {
     "name": "ROAD-LOOK-the-map-key-row-read-down",
-    "file": "src/ui/tamrielInk.js",
-    "old": "const px = Math.round(k / 65536), py = k - px * 65536;",
-    "new": "const px = Math.floor(k / 65536), py = k - px * 65536;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "Math.round(key / 65536)",
+    "new": "Math.floor(key / 65536)",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
   },
   {
     "name": "ROAD-LOOK-the-map-cull",
-    "file": "src/ui/tamrielInk.js",
-    "old": "    if (px < view.ox - 1 || px > x1 || py < view.oy - 1 || py > y1) continue;\n",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "if (px < view.ox - 1 || px > x1 || py < view.oy - 1 || py > y1) continue;",
     "new": "",
     "tests": [
       "test/world/road/roadlook.test.js"
@@ -553,9 +553,9 @@
   },
   {
     "name": "ROAD-LOOK-the-map-width",
-    "file": "src/ui/tamrielInk.js",
-    "old": "const L = Math.max(b.half / PIXEL_M, BRIDGE_MARK.least / view.scale)",
-    "new": "const L = (BRIDGE_MARK.least / view.scale)",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "Math.max(bridge.half / PIXEL_M, BRIDGE_MARK.least / view.scale)",
+    "new": "BRIDGE_MARK.least / view.scale",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]

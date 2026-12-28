@@ -11,7 +11,7 @@ import { paintPastBay, RASTER_STEP_SHARE, PAST_BAY_STEP, baseOf } from '../../sr
 import { setArenaRoads, beyondKey, arenaRoadsVersion } from '../../src/world/arenaRoads.js';
 import { pastBayPlacesVersion } from '../../src/world/pastBayPlaces.js';
 import { tamrielLandVersion } from '../../src/world/tamriel/tamrielLand.js';
-import { pathPen, penSolid } from '../../src/ui/ink/inkMap.js';
+import { pathPen, penSolid } from '../../src/ui/ink/pen.js';
 import { DIR } from '../../src/world/road/roadNetwork.js';
 
 test('MAP-WHOLE the mask: a square inks the samples its area holds, two squares their union (never twice), a pixel\'s alpha its covered share; the word-wise sum and the sample-wise one agree (mutant: the edge rule, the union, the share, the word sum)', () => {

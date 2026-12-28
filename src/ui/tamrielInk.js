@@ -39,8 +39,7 @@ import { arenaPlaceId } from '../world/arenaLocations.js';   // WW7-6: a place's
 import { countryPixelOfId } from '../world/tamrielCountry.js';   // FIND-FOUND: a found country place's pixel off its id
 import { lairPixelOfId } from '../world/tamrielDungeons.js';   // FIND-FOUND: and a found lair's
 import { seatMapMark } from '../net/townSeatLaw.js';   // WW7-6: how a seat is marked, the Bay's own law
-import { arenaRoadsLayer, arenaRoadTiles, arenaRoadTilePixels, arenaRoadsVersion, beyondKey, beyondPixel, ROAD_TILE, roadTileKey, arenaRoadByte } from '../world/arenaRoads.js';
-import { DIR, DIR_DELTA } from '../world/road/roadNetwork.js';   // TESA15: a pixel's steps, as the far view draws them   // TESA13: the roads past the Bay, as the kernels paint them; TESA15: a tile at a time
+import { arenaRoadTiles, arenaRoadsVersion, ROAD_TILE, roadTileKey } from '../world/arenaRoads.js';   // TESA13: the roads past the Bay, as the kernels paint them; TESA15: a tile at a time
 import { pastBayPlacesStamp, pastBayPlacesVersion } from '../world/pastBayPlaces.js';   // TESA15: the places the roads' regions laid, a bin at a time
 import { getPixelColorIndex } from './travel/travelMapWindow.js';   // TESA13: a place's classic bucket, under the map's filters
 import { LOCATION_TYPES } from '../formats/mapsFile.js';   // AUDIT TESA II M7: a place past the Bay's type, the Bay's own
@@ -48,17 +47,22 @@ import { REGION_NAMES, regionOfTheatre } from '../formats/mapsTables.js';   // B
 import { THEATRE_KEYS } from '../world/worldWide/worldGrid.js';   // BAY-LEFT-MAPS C9: a province's theatre by its key
 import { locationTypeName } from '../systems/travel/travelOptions.js';   // TESA13: MacroHelper.LocationTypeName - a place's kind in words
 import { makeNoise, octaveNoise } from './intro/introMap.js';   // the intro's own seeded value noise - ONE home for it
-import { PEN, NAME_FACE, HALO_PEN, FAR_TRACK_PEN, penOf, pathPen, PATH_KINDS, penSolid, toPaper, paintGlyph, paintSeatRing, paintHarbour, markReach, roundCorners, inkChain, spacedName, boundarySegments, linkSegments, pathChains, strokePaths, zoomBand, BAND_MARKS, markKind } from './ink/inkMap.js';   // BAY-LEFT-MAPS: a port's anchor, the Bay's own
+import { PEN, NAME_FACE, HALO_PEN, penOf, toPaper, paintGlyph, paintSeatRing, paintHarbour, markReach, roundCorners, spacedName, zoomBand, BAND_MARKS, markKind } from './ink/inkMap.js';   // BAY-LEFT-MAPS: a port's anchor, the Bay's own
 import { HUB_CAPITALS } from '../systems/region/regionHubs.js';   // REGION-LINES: the Bay's three kingdoms' capitals, with every province's
-import { simplifyChain } from './overworldModel.js';   // TAMRIEL3: the coast's chain thinned as the overworld's are
-import { stampSquare, coveragePixels, clearCoverage, penRgb } from './inkRaster.js';   // MAP-WHOLE: the continent's dots rasterised by hand
-import { watersInk, watersInkVersion } from '../world/tamriel/watersInk.js';   // MAP-WATERS: stream G's rivers and lakes past the Bay (the worker's copy), inked
-import { bridgesOf, inkBridgeLaw } from '../world/road/roadBridges.js';   // ROAD-LOOK: the bridges where the roads cross those rivers, marked
+import { watersInkVersion } from '../world/tamriel/watersInk.js';   // MAP-WATERS: stream G's rivers and lakes past the Bay, inked
+import { mapInkClient, mapInkLanded } from './ink/mapInkClient.js';
+import { unpackTracedLines } from './ink/mapInkJobs.js';
+import { pastBayJob, MARK_REACH_PX } from './ink/pastBayPaint.js';   // the land past the Bay's paint, the map workers' too
 import { drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
 import { cyrodiilMaskSteps } from '../systems/wild/cyrodiilZone.js';   // Cyrodiil's tiers' mask, made in the same idle time
 import { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, placeCity, lerpPt, tracedLineSteps } from './tamrielTracedLines.js';
 
 export { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, placeCity };
+export { MARK_REACH_PX, ROAD_TILE };
+export {
+  arenaRoadInkAt, arenaRoadsIn, arenaRoadSteps, releasePastBayInk, roadKeptCounts, ROAD_INK_KEPT, ROAD_KEPT_TILES, ROAD_RUNS_KEPT, DOTS_BELOW,
+  PAST_BAY_STEP, PAST_BAY_MARKS_STEP, RASTER_STEP_SHARE, paintBridges, BRIDGE_MARK, riverRuns, RIVER_PEN, watersInView, ringChain,
+} from './ink/pastBayPaint.js';
 import { discoveryGeneration } from '../systems/discovery.js';   // AUDIT TAMRIEL-WIDE D2: a find moves the tiles' stamp
 import { t } from '../systems/textManager.js';   // AUDIT TAMRIEL-WIDE D3: the hover in the player's language
 import { landmarkNames, paintLandmarkNames, landmarkNameAt } from './tamrielLandmarkInk.js';   // the landmarks', lakes' and rivers' names
@@ -307,9 +311,11 @@ export function chaikinCapped(chain, passes = SMOOTH_PASSES, maxCut = Infinity) 
 export function tracedChains(trace) {
   return drain(tracedSteps(trace));
 }
-/** AUDIT RELEASE R4-7: the traced chains a trace, its fit and its land's version made them for - one, so the held map's
- *  open takes what the idle job made. @type {WeakMap<object, { key: string, value: any }>} */
+/** The traced chains by the trace, its fit and its land's version: one set, so the held map's open takes what the
+ *  worker or the idle job made. @type {WeakMap<object, { key: string, value: any }>} */
 const _traced = new WeakMap();
+/** What the traced chains are made for besides the trace itself: its fit and its land's version. */
+const tracedKey = () => { const { ox, oy, ppu } = tamrielFit(); return `${ox}:${oy}:${ppu}:${tamrielLandVersion()}`; };
 /**
  * tracedChains as steps: Cyrodiil's tiers' mask first (cyrodiilZone.js cyrodiilMaskSteps), the law's walk a square a
  * step, the linking, a chain's thinning and a province's label a step each - kept for the trace (`_traced`).
@@ -318,7 +324,7 @@ const _traced = new WeakMap();
  */
 export function* tracedSteps(trace) {
   yield* cyrodiilMaskSteps();
-  const f = tamrielFit(), key = `${f.ox}:${f.oy}:${f.ppu}:${tamrielLandVersion()}`;
+  const key = tracedKey();
   const kept = _traced.get(trace);
   if (kept && kept.key === key) return kept.value;
   const value = yield* tracedLineSteps(trace);
@@ -342,15 +348,17 @@ export function setTracedScheduler(fn) { _schedule = fn; }
  * the map's first open then takes them made. A trace that moves on stops the job (the
  * next one starts its own). Returns the job's state for its pins.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
+ * @param {(trace: any) => Generator<undefined, any, unknown>} [stepsOf] what the job makes: the tiers' mask alone where
+ *   the map worker makes the lines
  */
-export function startTracedJob(trace) {
+export function startTracedJob(trace, stepsOf = tracedSteps) {
   const job = { slices: 0, steps: 0, done: false };
   if (!_schedule || !trace) return job;
   /** @type {Generator<undefined, any, unknown>|null} */
   let gen = null;
   const slice = (/** @type {{ timeRemaining?: () => number }|undefined} */ deadline) => {
     if (tamrielTrace() !== trace) return;   // another trace landed: its own job makes its chains
-    gen ??= tracedSteps(trace);
+    gen ??= stepsOf(trace);
     job.slices++;
     for (let n = 0; n < TRACED_SLICE_STEPS; n++) {
       job.steps++;
@@ -362,7 +370,37 @@ export function startTracedJob(trace) {
   _schedule(slice);
   return job;
 }
-onTamrielTrace((trace) => { if (trace) startTracedJob(trace); });
+/** The lines the map worker is out for: the trace, and what tracedKey was at the ask. @type {?{ trace: object, key: string }} */
+let _tracedAsk = null;
+/** Is the worker making the lines of the land as it stands? */
+const isTracedOut = () => _tracedAsk !== null && _tracedAsk.trace === tamrielTrace() && _tracedAsk.key === tracedKey();
+/**
+ * Ask the map worker for a trace's lines, into the keep the ink is built off. A land that moved while it worked is asked
+ * for again; one it could not trace is traced here at the ink's next build.
+ * @param {object} trace
+ */
+async function askTracedLines(trace) {
+  if (tamrielTrace() !== trace) return;
+  const ask = { trace, key: tracedKey() };
+  _tracedAsk = ask;
+  let lines = null;
+  try {
+    lines = unpackTracedLines(await mapInkClient().run('tracedLines', { trace, fit: tamrielFit() }));
+  } catch (e) { console.warn("[heldmap] the continent's lines would not be made", e); }
+  if (_tracedAsk !== ask) return;
+  const isMoved = !isTracedOut();
+  _tracedAsk = null;
+  if (isMoved) return void askTracedLines(trace);
+  if (lines) _traced.set(trace, { key: ask.key, value: lines });
+  mapInkLanded();
+}
+onTamrielTrace((trace) => {
+  if (!trace) return;
+  if (!mapInkClient().onWorker) { startTracedJob(trace); return; }
+  startTracedJob(trace, cyrodiilMaskSteps);
+  // the trace's fit is set right after it: both are read once the call that sets them is through
+  queueMicrotask(() => askTracedLines(trace));
+});
 
 
 /** TESA1: the ink's cities off the places past the Bay (TESA12: the port's own) - every named place beyond the Bay's
@@ -462,196 +500,6 @@ export function tamrielQuestRows(sites) {
   return out;
 }
 
-export { ROAD_TILE };   // TESA13: the tile the layer is walked in - TESA15: world/arenaRoads.js's, which stamps it
-
-/** TESA13: ARENA'S ROADS AND TRACKS AS THE SHEET'S CHAINS - the layer the kernels paint past the Bay (world/arenaRoads.js:
- *  a Bay pixel's byte its compass bits, ROADS 1's layout, the Bay's own masks'), walked and softened as the Bay's roads are
- *  (inkMap pathChains), a ROAD_TILE tile at a time. A tile's mask has a pixel's margin round it: the walk takes a pixel's
- *  last step over the tile's edge into it (traceChains follows a bit onto any pixel in bounds), so the tiles either side
- *  both draw that step and the road's halves meet. The layer holds none of the Bay's pixels (the crossings' joins are a
- *  map of their own, not read here): the Bay's roads are the Bay's ink. TESA15: one tile's chains (the map keeps each,
- *  arenaRoadInkAt) - the whole layer's are every tile's (arenaRoadInk).
- *  @param {?{ roads: Map<number, number>, tracks: Map<number, number> }} layer */
-export function arenaRoadInkTile(layer, tx, ty) {
-  /** @type {{ roads: Pt[][], tracks: Pt[][] }} */
-  const out = { roads: [], tracks: [] };
-  if (!layer) return out;
-  const side = ROAD_TILE + 2, ox = tx * ROAD_TILE - 1, oy = ty * ROAD_TILE - 1;
-  for (const kind of /** @type {const} */ (['roads', 'tracks'])) {
-    const bytes = layer[kind];
-    if (!bytes?.size) continue;
-    let mask = null;
-    for (let v = 0; v < ROAD_TILE; v++) {
-      for (let u = 0; u < ROAD_TILE; u++) {
-        const bits = bytes.get(beyondKey(tx * ROAD_TILE + u, ty * ROAD_TILE + v));
-        if (bits) (mask ??= new Uint8Array(side * side))[(v + 1) * side + (u + 1)] = bits;
-      }
-    }
-    if (mask) for (const c of pathChains(mask, side, side)) out[kind].push(c.map((p) => ({ x: p.x + ox, y: p.y + oy })));
-  }
-  return out;
-}
-/** Every tile's chains of a layer. @param {?{ roads: Map<number, number>, tracks: Map<number, number> }} layer */
-export function arenaRoadInk(layer) {
-  /** @type {{ roads: Pt[][], tracks: Pt[][] }} */
-  const out = { roads: [], tracks: [] };
-  const tiles = new Set();
-  for (const kind of /** @type {const} */ (['roads', 'tracks'])) {
-    for (const key of layer?.[kind]?.keys() ?? []) { const [x, y] = beyondPixel(key); tiles.add(`${Math.floor(x / ROAD_TILE)},${Math.floor(y / ROAD_TILE)}`); }
-  }
-  for (const t of tiles) {
-    const [tx, ty] = t.split(',').map(Number), ink = arenaRoadInkTile(layer, tx, ty);
-    out.roads.push(...ink.roads); out.tracks.push(...ink.tracks);
-  }
-  return out;
-}
-
-/** TESA15: THE INSTALLED LAYER'S CHAINS ON ONE TILE, kept - walked again only when the install that last moved the tile
- *  (world/arenaRoads.js arenaRoadTiles) is not the one they were walked at, so a region landing re-inks the tiles it
- *  reaches and no others (TESA13 walked the whole layer again on every landing: 6 to 13 seconds a region, past the Bay's
- *  forty-eight). */
-const _roadInk = new Map();
-const NO_ROADS = Object.freeze({ roads: Object.freeze([]), tracks: Object.freeze([]) });
-/** AUDIT TESA II M11: how many road tiles' walked chains are kept - the one read longest ago let go first. They had no
- *  bound: a pan over the whole continent at mid or near kept every tile's, 40 MB on the freeware's network, for the
- *  session. A mid view reads about 150 road tiles (its paint tiles' rectangles and their rims); this is three of them. */
-export const ROAD_INK_KEPT = 512;
-export function arenaRoadInkAt(tx, ty) {
-  const k = roadTileKey(tx, ty), v = arenaRoadTiles().get(k);
-  if (!v) { _roadInk.delete(k); return NO_ROADS; }
-  const had = _roadInk.get(k);
-  if (had?.v === v) { _roadInk.delete(k); _roadInk.set(k, had); return had.ink; }   // read again: to the back of the line
-  const ink = arenaRoadInkTile(arenaRoadsLayer(), tx, ty);
-  _roadInk.delete(k);
-  _roadInk.set(k, { v, ink });
-  while (_roadInk.size > ROAD_INK_KEPT) _roadInk.delete(/** @type {number} */ (_roadInk.keys().next().value));
-  return ink;
-}
-/** TESA15: the chains on the tiles a rectangle of Bay pixels reaches, and one tile round it (a chain's last step reaches
- *  over a tile's edge). */
-export function arenaRoadsIn(x0, y0, x1, y1) {
-  /** @type {{ roads: Pt[][], tracks: Pt[][] }} */
-  const out = { roads: [], tracks: [] };
-  for (let ty = Math.floor(y0 / ROAD_TILE) - 1; ty <= Math.floor(y1 / ROAD_TILE) + 1; ty++) {
-    for (let tx = Math.floor(x0 / ROAD_TILE) - 1; tx <= Math.floor(x1 / ROAD_TILE) + 1; tx++) {
-      const ink = arenaRoadInkAt(tx, ty);
-      for (const c of ink.roads) out.roads.push(c);
-      for (const c of ink.tracks) out.tracks.push(c);
-    }
-  }
-  return out;
-}
-/** TESA15: the steps a layer's bits take on the tiles a rectangle reaches and its rim, as two-point chains from a pixel's
- *  centre - the far view's paint: out there a walked chain and its pixels' own run are the same stroke, and walking the
- *  continent is seconds. ROADS 1's layout stamps a step on both its ends, so each is drawn from the end it leaves east or
- *  south of, or from the one end that holds it (a capital's gate's step into its city); a straight run of steps one way is
- *  one chain, from the pixel that starts it to the one it ends on - a stroke a run, not a step. */
-const FORWARD = /** @type {Set<number>} */ (new Set([DIR.E, DIR.SE, DIR.S, DIR.SW]));
-const OPPOSITE_BIT = new Map(DIR_DELTA.map(([bit], k) => [bit, DIR_DELTA[(k + 4) % 8][0]]));
-/** ZOOM-FAST (2026-10-24, the owner: "The map also is slow to load when zooming in and out"): EACH ROAD TILE'S RUNS AND
- *  DOTS, KEPT - the far painters read eight of the layer's bits a pixel over a tile and its rim at every tile's paint (three
- *  parts in four of a far tile's time, measured); now a road tile's runs (the steps that start on it) and its pixels' dots
- *  are walked once and kept until the roads' layer moves (a run reaches its neighbours' bits, so any install drops them
- *  all) or ROAD_KEPT_TILES are kept. AUDIT TESA II M11: the one read longest ago let go first (they were dropped whole
- *  when full), a tile with no pixel kept as none at all (the contain view asks every tile of the frame, 5,546, and the
- *  empty ones filled the count), and the count past the freeware's network (1,702 road tiles hold a pixel) so the
- *  continent's contain view is kept whole. */
-export const ROAD_KEPT_TILES = 2048;
-/** AUDIT TESA II M11: the runs are dearer to keep than the dots (two points a step against two floats a pixel: the whole
- *  network's runs 85 MB, its dots 7) and are read at far alone, where a view reads some 530 road tiles with their rims -
- *  so they are kept to their own count. */
-export const ROAD_RUNS_KEPT = 768;
-let _keptFor = -1;
-/** @type {Map<number, { roads: Pt[][], tracks: Pt[][] }>} */ const _steps = new Map();
-/** @type {Map<number, { roads: Float32Array, tracks: Float32Array }>} */ const _dots = new Map();
-const NO_STEPS = Object.freeze({ roads: Object.freeze([]), tracks: Object.freeze([]) });
-const NO_DOTS = Object.freeze({ roads: new Float32Array(0), tracks: new Float32Array(0) });
-const keptFresh = () => {
-  const v = arenaRoadsVersion();
-  if (v !== _keptFor) { _keptFor = v; _steps.clear(); _dots.clear(); }
-};
-/** A kept map's entry read again: to the back of the line. */
-const touch = (m, k) => { const had = m.get(k); if (had) { m.delete(k); m.set(k, had); } return had; };
-const keep = (m, k, v, cap) => { m.set(k, v); while (m.size > cap) m.delete(/** @type {number} */ (m.keys().next().value)); return v; };
-/** AUDIT TESA II M11: what the map's road ink keeps, let go - the window shut (ui/heldMap.js _close): the walked chains, the
- *  runs and the dots are walked again from the installed layer the next time the map is open. */
-export function releasePastBayInk() { _roadInk.clear(); _steps.clear(); _dots.clear(); _keptFor = -1; }
-const roadTileOf = (v) => Math.floor(v / ROAD_TILE);
-/** AUDIT TESA II M10: the layer's pixels the far painters have walked to make their kept runs and dots - a step of the
- *  sliced paint counts them as its work beside what it lays, so a cold tile's walk is a step's share, not a stall. */
-let _walked = 0;
-/** A road tile's runs: the steps that start on it, each run one two-point chain. AUDIT TESA II M12: a run is cut where it
- *  leaves its road tile - it ends on the first pixel past it, and that pixel starts the next - so every run lies on its own
- *  tile and one step over its edge, and a far tile, which reads the runs of its road tiles and their one-tile rim, strokes
- *  every step that crosses it whatever the run's length (one longer than ROAD_TILE, starting off the rim, was left off). */
-function tileSteps(layer, tx, ty) {
-  keptFresh();
-  const k = roadTileKey(tx, ty), had = touch(_steps, k);
-  if (had) return had;
-  const keys = arenaRoadTilePixels(tx, ty);
-  if (!keys.size) return NO_STEPS;
-  _walked += keys.size;
-  /** @type {{ roads: Pt[][], tracks: Pt[][] }} */
-  const out = { roads: [], tracks: [] };
-  const home = (x, y) => roadTileOf(x) === tx && roadTileOf(y) === ty;
-  for (const key of keys) {
-    const [x, y] = beyondPixel(key);
-    for (const kind of /** @type {const} */ (['roads', 'tracks'])) {
-      const bits = layer[kind].get(key);
-      if (!bits) continue;
-      for (const [bit, dx, dy] of DIR_DELTA) {
-        if (!(bits & bit) || (!FORWARD.has(bit) && (layer[kind].get(beyondKey(x + dx, y + dy)) ?? 0) & /** @type {number} */ (OPPOSITE_BIT.get(bit)))) continue;
-        let n = 1;
-        if (FORWARD.has(bit)) {
-          if (home(x - dx, y - dy) && (layer[kind].get(beyondKey(x - dx, y - dy)) ?? 0) & bit) continue;   // the run's own start draws it
-          while (home(x + n * dx, y + n * dy) && (layer[kind].get(beyondKey(x + n * dx, y + n * dy)) ?? 0) & bit) n++;
-        }
-        out[kind].push([{ x: x + 0.5, y: y + 0.5 }, { x: x + n * dx + 0.5, y: y + n * dy + 0.5 }]);
-      }
-    }
-  }
-  return keep(_steps, k, out, ROAD_RUNS_KEPT);
-}
-/** A road tile's pixels of each kind, as centres (x, y, x, y, ...). */
-function tileDots(layer, tx, ty) {
-  keptFresh();
-  const k = roadTileKey(tx, ty), had = touch(_dots, k);
-  if (had) return had;
-  const keys = arenaRoadTilePixels(tx, ty);
-  if (!keys.size) return NO_DOTS;
-  _walked += keys.size;
-  const at = { roads: /** @type {number[]} */ ([]), tracks: /** @type {number[]} */ ([]) };
-  for (const key of keys) {
-    for (const kind of /** @type {const} */ (['roads', 'tracks'])) {
-      if (!layer[kind].get(key)) continue;
-      const [x, y] = beyondPixel(key);
-      at[kind].push(x + 0.5, y + 0.5);
-    }
-  }
-  return keep(_dots, k, { roads: Float32Array.from(at.roads), tracks: Float32Array.from(at.tracks) }, ROAD_KEPT_TILES);
-}
-/** AUDIT TESA II M11: how many road tiles the far painters keep now, each kind (the pins' read). */
-export const roadKeptCounts = () => ({ steps: _steps.size, dots: _dots.size, ink: _roadInk.size });
-export function arenaRoadSteps(x0, y0, x1, y1) {
-  /** @type {{ roads: Pt[][], tracks: Pt[][] }} */
-  const out = { roads: [], tracks: [] };
-  const layer = arenaRoadsLayer();
-  if (!layer) return out;
-  for (let ty = Math.floor(y0 / ROAD_TILE) - 1; ty <= Math.floor(y1 / ROAD_TILE) + 1; ty++) {
-    for (let tx = Math.floor(x0 / ROAD_TILE) - 1; tx <= Math.floor(x1 / ROAD_TILE) + 1; tx++) {
-      const kept = tileSteps(layer, tx, ty);
-      for (const c of kept.roads) out.roads.push(c);
-      for (const c of kept.tracks) out.tracks.push(c);
-    }
-  }
-  return out;
-}
-
-/** TESA15: below this scale (paper pixels a Bay pixel) each road's and track's pixel is laid as a dot of the far pen's
- *  width, the dots of a kind one filled path - not stroked: out on the continent a tile's sixty thousand steps were a
- *  frame's time and more each - and while the dots of a run stand under a paper pixel apart, a diagonal's too, the dots
- *  and the stroke are the same ink. */
-export const DOTS_BELOW = 0.7;
 /** TESA15: what a rectangle's paint past the Bay reads, as a word - each tile's roads' install and places' add, the
  *  greatest of each over the tiles it and its rim reach: the same word, the same paint (ui/tamrielTiles.js keeps it). */
 export function pastBayStamp(x0, y0, x1, y1) {
@@ -789,7 +637,12 @@ export function buildTamrielInk({ bayCoast = [] } = {}) {
  *  buffer), rebuilt when the land module's version moves (TAMRIEL3: the trace lands after the boot, the fit with it). */
 const _inks = new WeakMap();
 const _noBay = { ink: null };
+/**
+ * The continent's ink for a Bay model, or null while a map worker still makes the Bay's lines or the continent's.
+ * @param {any} bayModel
+ */
 export function tamrielInkFor(bayModel) {
+  if (bayModel?.isPending || isTracedOut()) return null;
   const key = bayModel?.coast;
   const v = tamrielLandVersion(), a = arenaPlacesVersion(), c = capitalsVersion();   // TESA1: the places' standing moved rebuilds it too; TESA10d: the capitals standing (TESA15: the roads are their own tiles')
   const stale = (ink) => !ink || ink.version !== v || ink.arenaVersion !== a || ink.capitalsVersion !== c;
@@ -818,255 +671,40 @@ export function viewLeavesBay(view, paperW, paperH) {
 /** Is the sheet out on the continent - zoomed past CONTINENT_BELOW of the Bay's own fit? */
 export const onContinent = (scale, bayFit) => scale < bayFit * CONTINENT_BELOW;
 
-/** TESA15: how far a mark's glyph and its halo reach from its pixel's centre, paper pixels - a mark just outside a view
- *  that reaches into it is painted too, so a tile's edge cuts no glyph. */
-export const MARK_REACH_PX = 10;
 /**
- * TESA15: THE ROADS, THE TRACKS AND THE PLACES PAST THE BAY in a view - the Bay's own pens, band and filters (inkMap
- * strokePaths), and in to the Bay's own scale (never out on the continent) the countryside's and the lairs' marks off
- * `placesIn`, every halo before every glyph (MAP-FIELD6), each kind in its classic dot's hue where there is a palette
- * (MAP-KEY). The one painter of them: the window's kept tiles (ui/tamrielTiles.js) are its paint, a tile's view at a time.
- * AUDIT TESA II M10: handed a tile's `job` it answers its paint as steps (pastBayJob) - the tile painted a step at a time
- * under the frame's budget, each translucent pass laid on the job's scratch and down whole - and with none paints whole.
+ * The places' marks a view past the Bay inks, a glyph's reach round it: none out on the continent, where the capitals
+ * stand alone. The page's half of the paint (the bucket a place is in is the classic window's law), so a map worker is
+ * handed the list.
+ * @param {{ox:number,oy:number,scale:number}} view
+ * @param {{ paperW: number, paperH: number, band?: string, continent?: boolean, filters?: any, portsOnly?: boolean,
+ *   placesIn?: ?PlacesIn, frame?: ?{ x0: number, y0: number, w: number, h: number } }} opts
+ * @returns {import('./ink/pastBayPaint.js').PlaceMark[]}
+ */
+export function pastBayMarks(view, opts) {
+  if (opts.continent) return [];
+  const pad = MARK_REACH_PX / view.scale;
+  const near = { ox: view.ox - pad, oy: view.oy - pad, scale: view.scale };
+  const { band, filters, portsOnly = false, frame = null } = opts;
+  const marks = tamrielMarksIn(near, opts.placesIn ?? null, {
+    paperW: opts.paperW + 2 * MARK_REACH_PX, paperH: opts.paperH + 2 * MARK_REACH_PX, band: band ?? zoomBand(view.scale), filters, portsOnly, frame,
+  });
+  return marks.map(({ kind, x, y }) => ({ kind, x, y }));
+}
+/**
+ * The land past the Bay painted into a view (ink/pastBayPaint.js) with its places' marks read here. Handed a tile's `job`
+ * it answers its paint as steps, so a frame's budget is read between them; with none it paints whole.
  * @param {CanvasRenderingContext2D} ctx @param {{ox:number,oy:number,scale:number}} view
  * @param {{ paperW: number, paperH: number, band?: string, continent?: boolean, filters?: any, inks?: any, portsOnly?: boolean,
  *   placesIn?: ?PlacesIn, frame?: ?{ x0: number, y0: number, w: number, h: number } }} opts
- * @param {?{ scratch: () => any, coverage?: () => any, pixels?: () => Uint8ClampedArray }} [job] - MAP-WHOLE: `coverage` the job's mask and `pixels` its RGBA, the continent's dots rasterised by hand (ui/inkRaster.js)
+ * @param {?import('./ink/pastBayPaint.js').PaintJob} [job]
  */
 export function paintPastBay(ctx, view, opts, job = null) {
-  const it = pastBayJob(ctx, view, opts, job);
-  if (job) return it;
+  const steps = pastBayJob(ctx, view, { ...opts, marks: () => pastBayMarks(view, opts) }, job);
+  if (job) return steps;
   ctx.save();
-  for (const _ of it) { /* painted whole, straight onto the sheet */ }
+  drain(steps);
   ctx.restore();
   return undefined;
-}
-/** AUDIT TESA II M10: how much of a tile's paint is one step of it - rects or segments a pass, glyphs of the marks - so a
- *  frame's budget (ui/tamrielTiles.js TILE_BUDGET_MS) is read between steps, not only between tiles: out on the continent
- *  one tile was a path of 302,205 rects (the freeware's network, the contain view at one device pixel a point). */
-export const PAST_BAY_STEP = 2048;
-export const PAST_BAY_MARKS_STEP = 512;
-/** MAP-WHOLE: a rasterised dot's share of a step against a path's rect - a few typed-array writes where the canvas walked
- *  a sub-path (measured on a CPU canvas: 300,000 dots 28 ms against 370-1,500 ms); a step of the raster is eight times
- *  PAST_BAY_STEP dots. */
-export const RASTER_STEP_SHARE = 1 / 8;
-/** A translucent pass laid down: the scratch it was laid on solid, at the pen's alpha, whole. */
-function layDown(ctx, target, alpha) {
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = alpha;
-  ctx.drawImage(target.canvas, 0, 0);
-  ctx.restore();
-}
-/** Where a translucent pass is laid: the job's scratch, solid (layDown lays it at the pen's alpha once, so a pass cut in
- *  steps reads as the one fill or stroke it was), or - painting whole - the canvas itself in the pen. */
-function passOf(ctx, job, style) {
-  if (!job) return { target: ctx, style, alpha: 1 };
-  const { solid, alpha } = penSolid(style), target = job.scratch();
-  target.lineCap = 'round';
-  target.lineJoin = 'round';
-  return { target, style: solid, alpha };
-}
-/**
- * MAP-WHOLE (ui/inkRaster.js): a dots pass RASTERISED - the job's coverage mask (its own, ui/tamrielTiles.js) and its
- * scratch, where the canvas can take pixels (a 2D context with putImageData; anything else paints its paths as before).
- * `stamp` lays the pass's shapes in paper pixels (dpr the scratch's own: its canvas's width over the paper's), `lay`
- * puts the mask on the scratch in the pen's solid colour and lays the scratch down at its alpha - the one fill or stroke
- * the pass was (layDown).
- */
-function rasterPass(ctx, job, style, paperW) {
-  const cov = job?.coverage?.();
-  if (!cov) return null;
-  const target = job.scratch();
-  if (typeof target?.putImageData !== 'function' || typeof ImageData === 'undefined' || !(target.canvas?.width > 0)) return null;
-  clearCoverage(cov);
-  const d = target.canvas.width / paperW, { alpha } = penSolid(style), rgb = penRgb(style);
-  return {
-    dot: (x, y, w) => stampSquare(cov, x * d, y * d, w * d),
-    lay: () => {
-      if (cov.any) target.putImageData(new ImageData(/** @type {Uint8ClampedArray<ArrayBuffer>} */ (coveragePixels(cov, rgb, job.pixels?.())), cov.w, cov.h), 0, 0);
-      layDown(ctx, target, alpha);
-    },
-  };
-}
-
-/** The paint as steps (paintPastBay): the roads and the tracks a pass a kind, then the marks' halos and their glyphs. */
-function* pastBayJob(ctx, view, opts, job) {
-  const { paperW, paperH } = opts;
-  const band = opts.band ?? zoomBand(view.scale), filters = opts.filters ?? {};
-  const step = job ? PAST_BAY_STEP : Infinity;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const x1 = view.ox + paperW / view.scale, y1 = view.oy + paperH / view.scale;
-  // the installed layer read again after every step: an install between two frames is the one the next step walks (a
-  // whole install moves every tile's word, and the tile's paint is begun again)
-  let layer = arenaRoadsLayer();
-  const fresh = () => (layer = arenaRoadsLayer());
-  // MAP-WATERS: stream G's rivers and lakes first, under the roads (a bridge's road over its river), a tile's paint like
-  // the rest - off the worker's copy (world/tamriel/watersInk.js), so the law's compile is never the map's
-  const waters = watersInk();
-  if (waters) { paintWaters(ctx, view, paperW, paperH, waters); if (job) yield; }
-  if (band === 'far' && view.scale < DOTS_BELOW) {
-    // out on the continent each pixel a dot of the far pen's width (DOTS_BELOW), the tracks under the roads
-    const s = view.scale;
-    for (const kind of /** @type {const} */ (['tracks', 'roads'])) {
-      if (filters[kind] || !layer) continue;
-      const pen = pathPen(kind, 'far'), w = pen.width;
-      const ras = rasterPass(ctx, job, pen.style, paperW);
-      if (ras) {   // MAP-WHOLE: each pixel's dot a square of the mask, the pass laid once
-        let n = 0, walked = _walked;
-        for (let ty = Math.floor(view.oy / ROAD_TILE); ty <= Math.floor(y1 / ROAD_TILE); ty++) {
-          for (let tx = Math.floor(view.ox / ROAD_TILE); tx <= Math.floor(x1 / ROAD_TILE); tx++) {
-            const at = tileDots(layer, tx, ty)[kind];
-            for (let i = 0; i < at.length; i += 2) ras.dot((at[i] - view.ox) * s, (at[i + 1] - view.oy) * s, w);
-            n += at.length / 2;
-            if (n * RASTER_STEP_SHARE + _walked - walked >= step) { n = 0; walked = _walked; yield; if (!fresh()) return; }
-          }
-        }
-        ras.lay();
-        continue;
-      }
-      const p = passOf(ctx, job, pen.style);
-      p.target.fillStyle = p.style;
-      p.target.beginPath();
-      let n = 0, walked = _walked;
-      for (let ty = Math.floor(view.oy / ROAD_TILE); ty <= Math.floor(y1 / ROAD_TILE); ty++) {
-        for (let tx = Math.floor(view.ox / ROAD_TILE); tx <= Math.floor(x1 / ROAD_TILE); tx++) {
-          const at = tileDots(layer, tx, ty)[kind];   // ZOOM-FAST: the tile's centres, kept
-          for (let i = 0; i < at.length; i += 2) {
-            p.target.rect((at[i] - view.ox) * s - w / 2, (at[i + 1] - view.oy) * s - w / 2, w, w);
-            if (++n >= step) { p.target.fill(); yield; if (!fresh()) return; p.target.fillStyle = p.style; p.target.beginPath(); n = 0; walked = _walked; }
-          }
-          if (n + _walked - walked >= step) { p.target.fill(); yield; if (!fresh()) return; p.target.fillStyle = p.style; p.target.beginPath(); n = 0; walked = _walked; }
-        }
-      }
-      p.target.fill();
-      if (job) layDown(ctx, p.target, p.alpha);
-    }
-  } else if (band === 'far') {
-    // at far each pixel's steps as they lie (arenaRoadSteps' runs, a road tile's own), the roads under the tracks
-    for (const kind of PATH_KINDS) {
-      if (filters[kind] || !layer) continue;
-      const pen = pathPen(kind, band), p = passOf(ctx, job, pen.style), { stroke } = penOf(p.target, view, paperW, paperH);
-      let batch = [], walked = _walked;
-      for (let ty = Math.floor(view.oy / ROAD_TILE) - 1; ty <= Math.floor(y1 / ROAD_TILE) + 1; ty++) {
-        for (let tx = Math.floor(view.ox / ROAD_TILE) - 1; tx <= Math.floor(x1 / ROAD_TILE) + 1; tx++) {
-          for (const c of tileSteps(layer, tx, ty)[kind]) batch.push(c);
-          // a step's work: the runs it lays and the pixels it walked to make them - a tile at most past PAST_BAY_STEP
-          if (batch.length + _walked - walked >= step) { stroke(batch, pen.width, p.style, pen.dash); batch = []; walked = _walked; yield; if (!fresh()) return; }
-        }
-      }
-      stroke(batch, pen.width, p.style, pen.dash);
-      if (job) layDown(ctx, p.target, p.alpha);
-    }
-  } else {
-    // in to the Bay's scale the walked chains, softened as the Bay's own - a mid or near tile is a few Bay pixels a side
-    strokePaths(penOf(ctx, view, paperW, paperH).stroke, arenaRoadsIn(view.ox, view.oy, x1, y1), band, filters);
-    if (band === 'near' && waters) paintBridges(ctx, view, paperW, paperH, waters, filters);   // ROAD-LOOK: and their bridges over the rivers
-  }
-  if (!opts.continent) {
-    yield;
-    const pad = MARK_REACH_PX / view.scale;
-    const near = { ox: view.ox - pad, oy: view.oy - pad, scale: view.scale };
-    const marks = tamrielMarksIn(near, opts.placesIn ?? null, { paperW: paperW + 2 * MARK_REACH_PX, paperH: paperH + 2 * MARK_REACH_PX, band, filters, portsOnly: !!opts.portsOnly, frame: opts.frame ?? null });   // BAY-LEFT-MAPS C11: the Ports filter
-    const at = marks.map((m) => toPaper(view, m.x, m.y));
-    // MAP-FIELD6: every halo before every glyph - each its own path, so the steps change nothing of how they lie
-    for (const halo of [true, false]) {
-      for (let i = 0; i < marks.length; i++) {
-        paintGlyph(ctx, marks[i].kind, at[i][0], at[i][1], halo, halo ? undefined : opts.inks?.[marks[i].kind]);
-        if ((i + 1) % PAST_BAY_MARKS_STEP === 0 && job) yield;
-      }
-    }
-  }
-}
-
-/** ROAD-LOOK: A BRIDGE'S MARK - the road's two parapets drawn either side of it along it, BRIDGE_MARK.gap paper pixels
- *  out, over the river's width (never under BRIDGE_MARK.least), in the line's own pen. */
-export const BRIDGE_MARK = Object.freeze({ gap: 2.5, least: 3, width: 1.2 });
-/** ROAD-LOOK: THE BRIDGES ON THE SHEET, in to the Bay's scale (`near`): every bridge (world/road/roadBridges.js bridgesOf - its
- *  crossings wider than a ford) of a pixel the map's copy of the rivers reaches and the view holds, off the installed layer
- *  and that copy (inkBridgeLaw: the law's compile never the map's), a kind its filter hides drawn none. */
-export function paintBridges(ctx, view, paperW, paperH, waters, filters = {}) {
-  const law = inkBridgeLaw(waters), { stroke } = penOf(ctx, view, paperW, paperH);
-  const x1 = view.ox + paperW / view.scale, y1 = view.oy + paperH / view.scale, chains = [];
-  for (const k of law.index.keys()) {
-    const px = Math.round(k / 65536), py = k - px * 65536;   // the key x * 65536 + y: a row north of the Bay's (y < 0) its own
-    if (px < view.ox - 1 || px > x1 || py < view.oy - 1 || py > y1) continue;
-    for (const b of bridgesOf(px, py, arenaRoadByte, law)) {
-      if (filters[b.kind === 'road' ? 'roads' : 'tracks']) continue;
-      const L = Math.max(b.half / PIXEL_M, BRIDGE_MARK.least / view.scale), o = BRIDGE_MARK.gap / view.scale, nx = -b.uy, ny = b.ux;
-      for (const side of [-1, 1]) chains.push([{ x: b.x - b.ux * L + side * nx * o, y: b.y - b.uy * L + side * ny * o }, { x: b.x + b.ux * L + side * nx * o, y: b.y + b.uy * L + side * ny * o }]);
-    }
-  }
-  if (chains.length) stroke(chains, BRIDGE_MARK.width, PEN.line);
-  return chains.length / 2;
-}
-
-/** MAP-WATERS: a river's width on the map, paper pixels - its metres at the view's scale, in steps of `step` (so a river's
- *  runs are few), never under `min` (a hairline out on the continent) nor over `max`; `wash` the shore's shade round it. */
-export const RIVER_PEN = Object.freeze({ min: 0.9, step: 0.5, max: 14, wash: 2.5 });
-const PIXEL_M = 819.2;
-/** A river's runs at a scale: its centre line cut where its width's step changes - `{ width, chain }`, the chain the run's
- *  points ({x, y}, Bay coordinates) with its neighbours' shared ends. Kept a river and a scale at a time. */
-const _runs = new WeakMap();
-export function riverRuns(river, scale) {
-  let byScale = _runs.get(river);
-  if (!byScale) _runs.set(river, byScale = new Map());
-  let runs = byScale.get(scale);
-  if (runs) return runs;
-  runs = [];
-  let cur = null;
-  for (let i = 0; i < river.n; i++) {
-    const p = { x: river.pts[2 * i], y: river.pts[2 * i + 1] };
-    const w = Math.min(RIVER_PEN.max, Math.max(RIVER_PEN.min, Math.round((river.width[i] / PIXEL_M) * scale / RIVER_PEN.step) * RIVER_PEN.step));
-    if (!cur) { cur = { width: w, chain: [p] }; runs.push(cur); continue; }
-    if (w !== cur.width) { cur.chain.push(p); cur = { width: w, chain: [p] }; runs.push(cur); continue; }   // the point a step changes at ends one run and opens the next
-    cur.chain.push(p);
-  }
-  // thinned to a third of a paper pixel: a river's points stand some 100 m apart, forty to a paper pixel out on the continent
-  for (const run of runs) if (run.chain.length > 2) run.chain = simplifyChain(run.chain, 0.35 / scale);
-  byScale.set(scale, runs);
-  return runs;
-}
-/** MAP-WATERS: stream G's waters (world/tamriel/watersInk.js - the law's rivers and lakes) in the shore's hand - the wash
- *  round each river's run, then its line at its width; a lake's ring as the coast is drawn - those whose box the view
- *  reaches. */
-function paintWaters(ctx, view, paperW, paperH, waters) {
-  const { stroke } = penOf(ctx, view, paperW, paperH);
-  const s = view.scale, seen = watersInView(view, paperW, paperH, waters);
-  for (const r of seen.rivers) {
-    const runs = riverRuns(r, s);
-    for (const run of runs) stroke([run.chain], Math.max(RIVER_PEN.wash, run.width * 2 + 1), PEN.wash);
-    for (const run of runs) stroke([run.chain], run.width, PEN.line);
-  }
-  const lakes = seen.lakes.map(lakeChainOf);
-  if (!lakes.length) return;
-  stroke(lakes, Math.max(3, s * 1.6), PEN.wash);   // the coast's own hand (paintTamrielInk)
-  stroke(lakes, 1.3, PEN.line);
-}
-/** MAP-WATERS: the rivers and lakes whose box (Bay pixels) the view reaches, a pixel's slack round it - the rest not
- *  walked at all (a river's runs are made a scale at a time, riverRuns). */
-export function watersInView(view, paperW, paperH, waters) {
-  const x1 = view.ox + paperW / view.scale, y1 = view.oy + paperH / view.scale;
-  const off = (b) => b[0] > x1 + 1 || b[2] < view.ox - 1 || b[1] > y1 + 1 || b[3] < view.oy - 1;
-  return { rivers: waters.rivers.filter((r) => !off(boxOf(r.pts, r.n))), lakes: waters.lakes.filter((l) => !off(boxOf(l, l.length / 2))) };
-}
-const _boxes = new WeakMap(), _lakes = new WeakMap();
-function boxOf(pts, n) {
-  let b = _boxes.get(pts);
-  if (b) return b;
-  b = [Infinity, Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < n; i++) { const x = pts[2 * i], y = pts[2 * i + 1]; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
-  _boxes.set(pts, b);
-  return b;
-}
-const lakeChainOf = (ring) => { let c = _lakes.get(ring); if (!c) _lakes.set(ring, c = ringChain(ring)); return c; };
-/** A lake's ring (Bay coordinates, x y pairs) as a closed chain. */
-export function ringChain(ring) {
-  const out = [];
-  for (let i = 0; i < ring.length; i += 2) out.push({ x: ring[i], y: ring[i + 1] });
-  if (out.length) out.push({ ...out[0] });
-  return out;
 }
 
 /** MAP-WHOLE (ui/tamrielTiles.js BASE_SCALE): the base's paint - the continent's whole frame out on the continent, under
@@ -1085,6 +723,9 @@ function provinceLines(ctx, view, paperW, paperH, chains) {
   stroke(chains, PROVINCE_PEN.halo, PEN.halo);
   stroke(chains, PROVINCE_PEN.line, PEN.line);
 }
+
+/** What the past-Bay tiles' words are made of (pastBayStamp), as one: while it stands no tile's word is read again. */
+const pastBayVersion = () => `${arenaRoadsVersion()}|${pastBayPlacesVersion()}|${watersInkVersion()}|${discoveryGeneration()}`;
 
 /**
  * The continent onto the sheet, over the Bay's own static ink (which clears the canvas first, so this comes after).
@@ -1106,11 +747,17 @@ function provinceLines(ctx, view, paperW, paperH, chains) {
  */
 export function paintTamrielInk(ctx, view, ink, opts) {
   const { paperW, paperH } = opts;
-  if (!ink || !viewLeavesBay(view, paperW, paperH)) return false;
+  if (!ink) return false;
   const part = opts.part ?? null;
   const s = view.scale;
   const continent = opts.continent ?? false;
   const band = opts.band ?? zoomBand(s);
+  // TESA13: the roads, the tracks, the countryside and the lairs past the Bay
+  const past = { paperW, paperH, band, continent, filters: opts.filters ?? {}, inks: opts.inks ?? null, placesIn: opts.placesIn ?? null, frame: ink.frame, portsOnly: !!opts.portsOnly };   // BAY-LEFT-MAPS C11: the Ports filter
+  if (!viewLeavesBay(view, paperW, paperH)) {
+    if (!part || part === 'roads') opts.tiles?.prepare?.(baseOf(past, ink), opts.dpr ?? 1);   // their stand-ins, before the first zoom out
+    return false;
+  }
   const { visible, stroke } = penOf(ctx, view, paperW, paperH);
   ctx.save();
   ctx.lineCap = 'round';
@@ -1136,11 +783,10 @@ export function paintTamrielInk(ctx, view, ink, opts) {
     // the rivers (REGION-LINES: the provinces' borders are drawn over the roads' web, below)
     stroke(ink.rivers, 1, PEN.soft);
   }
-  // TESA13: the roads, the tracks, the countryside and the lairs past the Bay - TESA15: off the window's kept tiles of
-  // them (ui/tamrielTiles.js, paintPastBay's paint a tile at a time), or painted here where it keeps none
-  const past = { paperW, paperH, band, continent, filters: opts.filters ?? {}, inks: opts.inks ?? null, placesIn: opts.placesIn ?? null, frame: ink.frame, portsOnly: !!opts.portsOnly };   // BAY-LEFT-MAPS C11: the Ports filter
+  // TESA15: the roads and the marks off the window's kept tiles of them (ui/tamrielTiles.js, paintPastBay's paint a tile
+  // at a time), or painted here where it keeps none
   if (!part || part === 'roads') {
-    if (opts.tiles) opts.tiles.draw(ctx, view, { paperW, paperH, dpr: opts.dpr ?? 1, key: `${band}|${continent ? 1 : 0}|${JSON.stringify(past.filters)}|${JSON.stringify(past.inks)}|${past.portsOnly ? 1 : 0}`, paint: past, ...(opts.settling ? { budgetMs: 0, force: false } : {}), base: baseOf(past, ink) });
+    if (opts.tiles) opts.tiles.draw(ctx, view, { paperW, paperH, dpr: opts.dpr ?? 1, key: `${band}|${continent ? 1 : 0}|${JSON.stringify(past.filters)}|${JSON.stringify(past.inks)}|${past.portsOnly ? 1 : 0}`, paint: past, ...(opts.settling ? { budgetMs: 0, force: false } : {}), version: pastBayVersion(), base: baseOf(past, ink) });
     else paintPastBay(ctx, view, past);
   }
   if (part && part !== 'over') { ctx.restore(); return true; }

@@ -672,8 +672,8 @@
   {
     "name": "BLM-C11-the-tiles'-marks-unfiltered",
     "file": "src/ui/tamrielInk.js",
-    "old": "band, filters, portsOnly: !!opts.portsOnly, frame: opts.frame ?? null });",
-    "new": "band, filters, frame: opts.frame ?? null });",
+    "old": "band: band ?? zoomBand(view.scale), filters, portsOnly, frame,",
+    "new": "band: band ?? zoomBand(view.scale), filters, frame,",
     "tests": [
       "test/ui/bayleft_find.test.js"
     ]

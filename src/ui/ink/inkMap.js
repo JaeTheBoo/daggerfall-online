@@ -35,18 +35,25 @@
 // owning module, never re-spelled here.
 // ═══════════════════════════════════════════════════════════════════
 
-import { CLIMATES, LOCATION_TYPES } from '../../formats/mapsFile.js';
-import { CLASSIC_ARGB, argbChannels } from '../town/townQuarters.js'; // VENDOR-HOUSES: classic's shop blue, the trader's house's fill
-import { isWaterPixel, buildMarkerModel, traceChains, TREELINE_BYTE, SNOWLINE_BYTE } from '../overworldModel.js';
+import { LOCATION_TYPES } from '../../formats/mapsFile.js';
+import { buildMarkerModel } from '../overworldModel.js';
+import { boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids } from './mapLines.js';
+import { bayChains, CARET_STEP } from './bayChains.js';
+import { bayGrids, landAt } from './bayGrids.js';
 import {
-  simplifyChain,
-  boundarySegments,
-  linkSegments,
-  roundCorners,
-  inkChain,
-  borderChains,
-  regionCentroids,
-} from './mapLines.js';
+  INK_RGB,
+  PARCHMENT_RGB,
+  rgba,
+  mixRgb,
+  PEN,
+  GLYPH_PEN,
+  HALO_PEN,
+  zoomBand,
+  strokePaths,
+  toPaper,
+  penOf,
+  paintGlyph,
+} from './pen.js';
 import { getPixelColorIndex, FILTER_SRC } from '../travel/travelMapWindow.js'; // MAP-KEY: the classic's filter law and its four buttons, asked of - never copied
 import { GATE_RING_CSS, GATE_FILL_CSS } from '../gate/gateMapMark.js'; // WB1: the Oblivion Gate's ring, in the omen's own colours
 import { SERPENT_MAP_INK } from '../serpentMapMark.js'; // SERPENT1: the sea serpent's ring, in the sea's colours
@@ -71,38 +78,6 @@ import { STAR_VIOLET_CSS } from '../starfall/starMapMark.js'; // STAR6: a fallen
 import { FISSURE_BRASS_CSS, FISSURE_AETHER_CSS } from '../fissureMapMark.js'; // STOREFRONT: a Brass Fissure's brass and its crack's blue
 
 // ── THE INK (skin): the pen and its washes ───────────────────────────────────────────────
-/** THE TWO GROUNDS EVERY COLOUR ON THIS SHEET IS MIXED FROM. The pen
- *  is one brown and the paper is one cream, and every entry below is
- *  one of them at some strength - which is why the map reads as one
- *  hand rather than a palette. Named (EM7) because the quarters'
- *  colours are MIXED against them: `rgb()` with the numbers typed a
- *  second time is how a derived colour stops being derived. */
-export const INK_RGB = Object.freeze([58, 40, 22]);
-export const PARCHMENT_RGB = Object.freeze([238, 222, 190]);
-/** `rgba(...)` from a channel triple and an alpha - the one place this
- *  string is built, so a colour and the number behind it cannot part.
- *  @param {ArrayLike<number>} rgb @param {number} a */
-export const rgba = (rgb, a) => `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${a})`;
-/** Move `from` this far toward `to`, channel by channel.
- *  @param {ArrayLike<number>} from @param {ArrayLike<number>} to @param {number} t
- *  @returns {number[]} */
-export const mixRgb = (from, to, t) => [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * t);
-
-const SHOP_BLUE = argbChannels(CLASSIC_ARGB.shop);
-export const PEN = Object.freeze({
-  line: rgba(INK_RGB, 0.92), // the pen
-  soft: rgba(INK_RGB, 0.42), // borders, tracks, minor marks
-  relief: rgba(INK_RGB, 0.26), // MAP-FIELD6: the high ground's carets
-  wash: rgba(INK_RGB, 0.1), // the shore's shade
-  name: 'rgba(46, 32, 18, 0.95)', // a place's name
-  region: rgba(INK_RGB, 0.55), // a province's name
-  select: 'rgba(168, 112, 24, 0.95)', // the chosen mark's ring
-  player: 'rgba(120, 28, 20, 0.95)', // the player's own mark
-  coords: 'rgba(120, 28, 20, 0.75)', // MAP2: a bare-pixel destination's cross
-  halo: rgba(PARCHMENT_RGB, 0.8), // MAP-FIELD6: the parchment, quieted under a glyph or a name
-  vendor: rgba([SHOP_BLUE.r, SHOP_BLUE.g, SHOP_BLUE.b], 0.95), // VENDOR-HOUSES: a player's trader's house, in classic's shop blue
-});
-
 /**
  * EM7 — THE FOUR QUARTERS, IN THIS HAND.
  *
@@ -195,46 +170,6 @@ export const quarterInk = (c, mix = QUARTER_INK_MIX) => rgba(mixRgb([c.r, c.g, c
 export const MARK_INK_MIX = 0.58;
 /** @param {{r:number,g:number,b:number}} c */
 export const markInk = (c) => quarterInk(c, MARK_INK_MIX);
-/** MAP-FIELD6 (2026-09-19, Mac: "Some of the glyphs are hard to read. I
- *  want to make everything more readable, without clutter and keeping
- *  the same design").
- *
- *  The trouble was never CONTRAST. The ink sits at luma 43 on parchment
- *  at 172, which is as strong a difference as print. It was that the
- *  parchment is not a flat ground - it is painted with brown cracks and
- *  stains of very nearly the pen's own hue - and a 1.2px line laid over
- *  that has nothing to hold it apart from the paper's own marks.
- *
- *  So each glyph and each name is drawn TWICE: once in `halo`, a wide
- *  soft parchment-light pass that quiets the paper under it, and then
- *  in ink. This is a cartographer's halo and it takes clutter AWAY
- *  rather than adding it - the page keeps exactly the marks it had, and
- *  they stop tangling with the texture. Nothing about the design moves.
- *
- *  The pen is a little heavier with it (1.2 -> 1.5), which thickens
- *  every STROKED glyph - the temple's cross, the dungeon's triangle,
- *  the coven's star, the home's square - and the halo that carries it.
- *
- *  AUDIT MAP-FIELD: the first draft of this sentence said the weight
- *  was "what makes a village's dot and a track's dashes hold together
- *  at the far band", and it was wrong three times over. A village's dot
- *  is `fill()` alone on the ink pass, so `GLYPH_PEN` never touches it -
- *  what changed the dot is its radius, 2 -> 2.2. A track's dashes are
- *  stroked at a width of 1 written into the paint, which this constant
- *  does not reach. And at the FAR band neither is drawn at all: that
- *  band inks cities only, and skips the tracks. */
-export const GLYPH_PEN = 1.5;
-/** How far the halo stands out past the ink it carries, in paper px.
- *
- *  AUDIT MAP-FIELD: it is the STAND-OFF, and the code now matches the
- *  word. A stroke of width W centred on a path stands out W/2, so a
- *  glyph haloed at `GLYPH_PEN + HALO_PEN` stood out HALO_PEN/2 - half
- *  what this said - while `strokeText` used HALO_PEN as the whole width
- *  and happened to land on the same 1.6px by a different road. Two call
- *  sites, one constant, two meanings, and neither was the one written
- *  here. Both add `2 * HALO_PEN` to the width of the ink they carry
- *  now, so the halo stands out exactly this far from both. */
-export const HALO_PEN = 1.6;
 /** The room each kind's glyph takes, as a radius in paper pixels - what
  *  a NAME must keep clear of. Taken off paintGlyph below, which is the
  *  one place these shapes are drawn.
@@ -266,18 +201,6 @@ export const HALL_INK = '#7a1f14';
 export const NAME_FACE = "'Cormorant', Georgia, serif";
 
 // ── THE ZOOM BANDS (skin) ────────────────────────────────────────
-/** `scale` at which each band begins, in paper pixels per map pixel. */
-export const ZOOM_BANDS = Object.freeze([
-  Object.freeze({ name: 'far', min: 0 }),
-  Object.freeze({ name: 'mid', min: 2.4 }),
-  Object.freeze({ name: 'near', min: 5.5 }),
-]);
-export function zoomBand(scale) {
-  let band = ZOOM_BANDS[0].name;
-  for (const b of ZOOM_BANDS) if (scale >= b.min) band = b.name;
-  return band;
-}
-
 /** The classic colour buckets (ui/travel/travelMapWindow.js getPixelColorIndex:
  *  0-2 dungeons, 3 graveyard, 4 coven, 5-7 homes, 8 temple, 9 cult,
  *  10 tavern, 11 city, 12 hamlet, 13 village) read as a GLYPH each. */
@@ -369,95 +292,11 @@ export const BAND_NAMES = Object.freeze({
 });
 /** The order names compete for room: a city's name beats a farm's. */
 export const NAME_RANK = Object.freeze([11, 12, 13, 8, 9, 10, 0, 1, 2, 3, 4, 5, 6, 7]);
-/** How many map pixels apart the high-ground carets sit, per band. */
-export const CARET_STEP = Object.freeze({ continent: 12, far: 6, mid: 3, near: 2 });
-
 // ── THE CHAINS ───────────────────────────────────────────────────
 
-export { boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids };
-
-/** Water, the ONE law: isWaterPixel over the climate and height byte;
- *  -1 (the edge of the data) is not water, it is the edge. */
-export function landAt({ heightBytes, width, climateAt }) {
-  return (x, y) => {
-    const byte = heightBytes[y * width + x] ?? 0;
-    const climate = climateAt?.(x, y) ?? CLIMATES.Woodlands;
-    return !isWaterPixel(climate, byte);
-  };
-}
-
-/** The coast: the land set's boundary, softened. */
-export function coastChains(ctx) {
-  const land = landAt(ctx);
-  return linkSegments(boundarySegments(land, ctx.width, ctx.height)).map((c) => inkChain(c));
-}
-
-/**
- * The roads and tracks - ONLY the mod's arrays. The network object the
- * host hands carries `source: 'basic-roads'` when it was read off
- * vendor/roads-hazelnut (world/roadsProducer.js loadModRoads); the
- * port's own generated network on the Bay carries no such word and is
- * never inked (bible/03-World/Roads.md). Chains are pixel CENTRES, so a
- * road meets a town's mark rather than its corner.
- */
-export function roadChains(net, width, height) {
-  if (!net || net.source !== 'basic-roads') return { roads: [], tracks: [] };
-  return { roads: pathChains(net.roads, width, height), tracks: pathChains(net.tracks, width, height) };
-}
-
-const centre = (chain) => chain.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }));
-/** A path mask's chains as the sheet inks a road: walked (traceChains), on pixel CENTRES, thinned and rounded - or none
- *  with no mask. TESA13: the roads past the Bay are walked through it too (ui/tamrielInk.js arenaRoadInk). */
-export function pathChains(mask, width, height) {
-  return mask ? traceChains(mask, width, height).map((c) => roundCorners(simplifyChain(centre(c)))) : [];
-}
-
-/** How wide a track is at far, paper pixels - a hair: the web reads, and no dash of it does (TESA15). */
-export const FAR_TRACK_PEN = 0.6;
-/** The roads and the tracks onto the sheet through a pen (penOf's `stroke`): the roads at every band, the tracks dotted,
- *  each under its filter (TRUE hides). TESA13: the Bay's and the land past it, one law. TESA15 (the owner, of the map
- *  past the Bay against the network's own picture: "doesnt match ... the fidelity of it"): at far the tracks are a hair
- *  in the soft pen, not left off - a dot and a dash at a pixel a Bay pixel was noise, but the web of them is most of
- *  what a country's ways are (on the freeware's continent two track pixels to every road's). */
-export function strokePaths(stroke, { roads = [], tracks = [] }, band, filters = {}) {
-  for (const kind of PATH_KINDS) {
-    if (filters[kind]) continue;
-    const pen = pathPen(kind, band);
-    stroke(kind === 'roads' ? roads : tracks, pen.width, pen.style, pen.dash);
-  }
-}
-/** AUDIT TESA II M10: the order strokePaths lays the kinds in - the roads, then the tracks over them. */
-export const PATH_KINDS = Object.freeze(/** @type {const} */ (['roads', 'tracks']));
-/** AUDIT TESA II M10: a kind's pen at a band - strokePaths' own, read by the land past the Bay's sliced paint
- *  (ui/tamrielInk.js) so the two cannot part: the roads 1 at far and 1.5 in, the tracks the far hair or dotted.
- *  @param {'roads' | 'tracks'} kind @param {string} band @returns {{ width: number, style: string, dash: ?number[] }} */
-export function pathPen(kind, band) {
-  if (kind === 'roads') return { width: band === 'far' ? 1 : 1.5, style: PEN.line, dash: null };
-  return band === 'far'
-    ? { width: FAR_TRACK_PEN, style: PEN.soft, dash: null }
-    : { width: 1, style: PEN.soft, dash: [2, 3] };
-}
-/** AUDIT TESA II M10: an `rgba(...)` pen as its solid colour and its alpha - a translucent pass laid solid on a scratch
- *  canvas a step at a time, then down whole at the alpha, reads as one stroke (the overlaps of one fill or stroke are
- *  never laid twice). @param {string} style @returns {{ solid: string, alpha: number }} */
-export function penSolid(style) {
-  const m = /^rgba\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\s*\)$/.exec(style);
-  return m ? { solid: `rgb(${m[1]}, ${m[2]}, ${m[3]})`, alpha: Number(m[4]) } : { solid: style, alpha: 1 };
-}
-
-/** The high ground: every land pixel over the treeline, and whether
- *  it is over the snowline - the painter thins these by band. */
-export function highGround({ heightBytes, width, height, isLand }) {
-  const out = [];
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const b = heightBytes[y * width + x] ?? 0;
-      if (b < TREELINE_BYTE || !isLand(x, y)) continue;
-      out.push({ x, y, peak: b >= SNOWLINE_BYTE });
-    }
-  }
-  return out;
-}
+export { boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids, landAt, CARET_STEP };
+export { INK_RGB, PARCHMENT_RGB, rgba, mixRgb, PEN, GLYPH_PEN, HALO_PEN, zoomBand, toPaper, penOf, paintGlyph };
+export { ZOOM_BANDS } from './pen.js';
 
 /**
  * THE MODEL. Pure over the deps; the window caches it per data set and
@@ -472,30 +311,7 @@ export function highGround({ heightBytes, width, height, isLand }) {
  * }} deps
  */
 export function buildInkModel(deps) {
-  const { width, height, heightBytes } = deps;
-  const isLand = landAt({ heightBytes, width, climateAt: deps.climateAt });
-  const regionAt = deps.regionAt ?? (() => -1);
-  const regionCount = deps.regionCount ?? 0;
-  const high = highGround({ heightBytes, width, height, isLand });
-  return {
-    width,
-    height,
-    coast: coastChains({ heightBytes, width, height, climateAt: deps.climateAt }),
-    borders: borderChains({ width, height, regionAt, isLand }),
-    ...roadChains(deps.roads, width, height),
-    regions: regionCentroids({ width, height, regionAt, isLand, regionCount }),
-    high,
-    // AUDIT-MAP (perf): the carets thinned once per band here, not per
-    // paint - the far band iterated a hundred thousand pixels a frame to
-    // draw three thousand carets
-    highBands: {
-      continent: high.filter((h) => h.x % CARET_STEP.continent === 0 && h.y % CARET_STEP.continent === 0), // TAMRIEL1
-      far: high.filter((h) => h.x % CARET_STEP.far === 0 && h.y % CARET_STEP.far === 0),
-      mid: high.filter((h) => h.x % CARET_STEP.mid === 0 && h.y % CARET_STEP.mid === 0),
-      near: high.filter((h) => h.x % CARET_STEP.near === 0 && h.y % CARET_STEP.near === 0),
-    },
-    marks: buildInkMarks(deps),
-  };
+  return { ...bayChains(bayGrids(deps)), marks: buildInkMarks(deps) };
 }
 
 /** The marks alone - the classic window's discovery and bucket laws
@@ -527,20 +343,25 @@ export function buildInkMarks({
   carriageAt = () => false,
 }) {
   const opts = isDiscovered ? { isDiscovered } : {};
-  return buildMarkerModel(summaries, filters, opts).map((m) => ({
-    x: m.x,
-    y: -m.z, // the pixel's centre, in map pixels (y down)
-    colorIndex: m.colorIndex,
-    kind: markKind(m.colorIndex),
-    name: nameOf(m.summary),
-    summary: m.summary,
-    mapId: m.summary?.mapID ?? m.summary?.mapId ?? null,
-    port: !!isPort(m.summary),
-    carriage: !!carriageAt(m.summary), // OW-HUBS
-    hub: hubAt(m.summary) ?? null,
-    ...seatMarkOf(seatAt(m.summary)),
-  }));
+  return buildMarkerModel(summaries, filters, opts).map((m) => {
+    const kind = markKind(m.colorIndex);
+    return {
+      x: m.x,
+      y: -m.z, // the pixel's centre, in map pixels (y down)
+      colorIndex: m.colorIndex,
+      kind,
+      name: nameOf(m.summary),
+      summary: m.summary,
+      mapId: m.summary?.mapID ?? m.summary?.mapId ?? null,
+      port: !!isPort(m.summary),
+      hub: hubAt(m.summary) ?? null,
+      ...seatMarkOf(seatAt(m.summary)),
+      carriage: TOWN_KINDS.has(kind) && !!carriageAt(m.summary), // OW-HUBS
+    };
+  });
 }
+/** The kinds a carriage can stand at: a gate is a town's, and asking reads the place's blocks. */
+const TOWN_KINDS = Object.freeze(new Set(['city', 'hamlet', 'village']));
 /** SEAT1a: a mark's seat and its marks - `{ seat, seatMark }`, or nothing for a place that is none. */
 const seatMarkOf = (seat) => (seat ? { seat, seatMark: seatMapMark(seat) } : {});
 
@@ -619,7 +440,6 @@ export function zoomAt(view, factor, px, py) {
     my = view.oy + py / view.scale;
   return { ox: mx - px / scale, oy: my - py / scale, scale };
 }
-export const toPaper = (view, x, y) => [(x - view.ox) * view.scale, (y - view.oy) * view.scale];
 
 // ── EM4: THE TWO THINGS EVERY SHEET DOES THE SAME WAY ──────────────
 //
@@ -873,56 +693,6 @@ export function paintInk(ctx, model, view, opts) {
   paintInkOverlay(ctx, view, { ...opts, clear: false });
 }
 
-/** The visible test and the chain stroke, shared by the two halves - and by the continent's layer
- *  (ui/tamrielInk.js), which is why it is exported: one pen, one cull. */
-export function penOf(ctx, view, paperW, paperH) {
-  const s = view.scale;
-  const visible = (x, y, pad = 2) =>
-    x >= view.ox - pad && y >= view.oy - pad && x <= view.ox + paperW / s + pad && y <= view.oy + paperH / s + pad;
-  const stroke = (chains, width, style, dash = null) => {
-    ctx.lineWidth = width;
-    ctx.strokeStyle = style;
-    ctx.setLineDash(dash ?? []);
-    ctx.beginPath();
-    for (const c of chains) {
-      // AUDIT-MAP A5: culled per SEGMENT, not per point - a point is
-      // drawn when it or a neighbour is on the sheet, so a long straight
-      // run whose ends are both off the paper still crosses it, and a
-      // chain leaving the view runs to the paper's edge instead of
-      // lifting the pen at its last visible vertex
-      let on = false;
-      for (let i = 0; i < c.length; i++) {
-        const p = c[i];
-        const draw =
-          visible(p.x, p.y, 8) ||
-          (i > 0 && meets(view, paperW, paperH, c[i - 1], p)) ||
-          (i + 1 < c.length && meets(view, paperW, paperH, p, c[i + 1]));
-        if (!draw) {
-          on = false;
-          continue;
-        }
-        const [x, y] = toPaper(view, p.x, p.y);
-        if (!on) {
-          ctx.moveTo(x, y);
-          on = true;
-        } else ctx.lineTo(x, y);
-      }
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  };
-  return { visible, stroke };
-}
-/** Whether the segment a-b might cross the sheet: its bounding box meets
- *  the padded view (the canvas clips the rest). */
-function meets(view, paperW, paperH, a, b) {
-  const x0 = view.ox - 8,
-    y0 = view.oy - 8,
-    x1 = view.ox + paperW / view.scale + 8,
-    y1 = view.oy + paperH / view.scale + 8;
-  return Math.max(a.x, b.x) >= x0 && Math.min(a.x, b.x) <= x1 && Math.max(a.y, b.y) >= y0 && Math.min(a.y, b.y) <= y1;
-}
-
 /**
  * THE STATIC INK: everything that changes only with the view, the band,
  * the marks or the mod's state - the window paints it once per such
@@ -950,8 +720,7 @@ export function paintInkStatic(ctx, model, view, opts) {
   ctx.beginPath();
   const caret = Math.max(2.5, Math.min(7, s * 0.9));
   const caretBand = opts.continent ? CONTINENT_BAND : band; // TAMRIEL1: on the continent the carets thin further
-  const step = CARET_STEP[caretBand] ?? 3;
-  const carets = model.highBands?.[caretBand] ?? model.high.filter((h) => h.x % step === 0 && h.y % step === 0);
+  const carets = model.highBands?.[caretBand] ?? [];
   for (const h of carets) {
     if (!visible(h.x, h.y)) continue;
     const [x, y] = toPaper(view, h.x + 0.5, h.y + 0.5);
@@ -1818,136 +1587,6 @@ export function paintHubCircle(ctx, x, y, r, capital = false) {
   ctx.strokeStyle = c.rim;
   ctx.lineWidth = 1.6;
   ctx.stroke();
-}
-
-/** One glyph per kind, at paper (x, y). Skin.
- *
- *  MAP-FIELD6: `halo` true draws the SAME shape in the parchment-light
- *  halo, fattened, so a later ink pass lands on quiet paper instead of
- *  on the sheet's own cracks. The filled kinds are stroked as well as
- *  filled on that pass, or their halo would sit inside them and show
- *  nothing. Both passes are driven from this one switch, so a glyph
- *  cannot be drawn in ink in a shape its halo did not clear.
- *
- *  MAP-KEY: `ink` is the kind's own (markInks) where the sheet has a
- *  palette to tint with, and the pen where it has none. The halo never
- *  takes it - it is the paper's, whatever the ink over it. */
-export function paintGlyph(ctx, kind, x, y, halo = false, ink = PEN.line) {
-  ctx.strokeStyle = halo ? PEN.halo : ink;
-  ctx.fillStyle = halo ? PEN.halo : ink;
-  ctx.lineWidth = halo ? GLYPH_PEN + 2 * HALO_PEN : GLYPH_PEN;
-  const solid = () => {
-    ctx.fill();
-    if (halo) ctx.stroke();
-  };
-  ctx.beginPath();
-  switch (kind) {
-    case 'city':
-      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-      solid();
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.stroke();
-      return;
-    case 'hamlet':
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
-      solid();
-      return;
-    case 'village':
-      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-      solid();
-      return;
-    case 'temple':
-      ctx.moveTo(x, y - 5);
-      ctx.lineTo(x, y + 4);
-      ctx.moveTo(x - 3, y - 2);
-      ctx.lineTo(x + 3, y - 2);
-      ctx.stroke();
-      return;
-    case 'cult':
-      ctx.moveTo(x, y - 4);
-      ctx.lineTo(x + 4, y);
-      ctx.lineTo(x, y + 4);
-      ctx.lineTo(x - 4, y);
-      ctx.closePath();
-      ctx.stroke();
-      return;
-    case 'dungeon':
-      ctx.moveTo(x, y - 4.5);
-      ctx.lineTo(x + 4, y + 3);
-      ctx.lineTo(x - 4, y + 3);
-      ctx.closePath();
-      ctx.stroke();
-      return;
-    case 'hall': {
-      // PVPDUNGEONS: an arched door in its frame - the dungeon's own footprint (GLYPH_R 5), stroked in the sheet's pen, its
-      // leaf filled light so it reads as a door and not a hole, two planks and a ring
-      const w = 3.4,
-        top = y - 1.2,
-        base = y + 4.2;
-      const arch = () => {
-        ctx.beginPath();
-        ctx.moveTo(x - w, base);
-        ctx.lineTo(x - w, top);
-        ctx.arc(x, top, w, Math.PI, 0);
-        ctx.lineTo(x + w, base);
-        ctx.closePath();
-      };
-      arch();
-      if (halo) {
-        ctx.fill();
-        ctx.stroke();
-        return;
-      }
-      ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.fill();
-      ctx.restore();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x - w * 0.36, top - w * 0.55);
-      ctx.lineTo(x - w * 0.36, base);
-      ctx.moveTo(x + w * 0.36, top - w * 0.55);
-      ctx.lineTo(x + w * 0.36, base);
-      ctx.save();
-      ctx.lineWidth = Math.max(0.8, GLYPH_PEN * 0.6);
-      ctx.stroke();
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(x + w * 0.62, y + 1.6, 0.75, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x - w - 1.1, base + 0.2);
-      ctx.lineTo(x + w + 1.1, base + 0.2);
-      ctx.stroke(); // the sill
-      return;
-    }
-    case 'graveyard':
-      ctx.moveTo(x - 3, y - 3);
-      ctx.lineTo(x + 3, y + 3);
-      ctx.moveTo(x + 3, y - 3);
-      ctx.lineTo(x - 3, y + 3);
-      ctx.stroke();
-      return;
-    case 'coven':
-      for (let i = 0; i < 5; i++) {
-        const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
-        const px = x + Math.cos(a) * 4.5,
-          py = y + Math.sin(a) * 4.5;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.stroke();
-      return;
-    case 'tavern':
-      ctx.rect(x - 2.5, y - 2.5, 5, 5);
-      solid();
-      return;
-    default: // home
-      ctx.rect(x - 2.5, y - 2.5, 5, 5);
-      ctx.stroke();
-  }
 }
 
 /** MAP-KEY: a key chip's side, in CSS px - room for the widest glyph (the city's ring, 6.75 px of ink) and its halo. */

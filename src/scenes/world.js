@@ -41,6 +41,7 @@ import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
 import { readWorldFiles, readWorldFilesBesideJoin, dilateWorldClimate } from './worldFilesHost.js';   // HOST-SPLIT: the world's first files, read and parsed
+import { warmWorldMap } from './mapInkHost.js';
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
@@ -1702,6 +1703,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
     rebuildRoadless();
   });
+  warmWorldMap({ woods, maps, roads: () => terrainGen.roads() });
   // WOD2: WORLD OF DAGGERFALL (Kamer, vendor/world-of-daggerfall/) - the
   // page's one LocationLoader, opened as the world mounts:
   // LocationModLoader.Init stands it at the Start state, and its Awake

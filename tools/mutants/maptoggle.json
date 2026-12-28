@@ -65,7 +65,7 @@
   },
   {
     "name": "MF8-band-under-the-silhouette",
-    "file": "src/ui/heldMap.js",
+    "file": "src/ui/map/heldSprite.js",
     "old": "export const CUFF_BAND = 0.827;",
     "new": "export const CUFF_BAND = 0.80;",
     "tests": [
@@ -74,7 +74,7 @@
   },
   {
     "name": "MF8-third-paintings-width",
-    "file": "src/ui/heldMap.js",
+    "file": "src/ui/map/heldSprite.js",
     "old": "export const SPRITE = Object.freeze({ w: 1648, h: 1086 });",
     "new": "export const SPRITE = Object.freeze({ w: 1448, h: 1086 });",
     "tests": [

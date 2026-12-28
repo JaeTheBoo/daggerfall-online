@@ -26,6 +26,8 @@ import {
 } from '../../src/ui/overworldModel.js';
 import { createTravelMapWindow, travelMapDoorReady } from '../../src/ui/travel/travelMapDoor.js';
 import { hidesHud } from '../../src/ui/windowStack.js';   // MAP-FIELD2: the window that takes the HUD away
+import { baySourceOf } from '../../src/ui/ink/bayGrids.js';
+import { cutHands } from '../../src/ui/map/heldSprite.js';
 import {
   HeldMapWindow, HELD_MAP_URL, appRootFrom, SPRITE, PAPER, THUMB_ZONES, HAND_CHROMA, THUMB_GROW, HELD_MAP_HEIGHT, HELD_MAP_BITE, SPRITE_ART_FOOT, heldStageRect, heldStageRectArm, HELD_MAP_CLOSE, CUFF_BAND, extendCuffs, keyThumbPixels, rgbaCss, wheelPixels,
   TRAVEL_VIEW_BUTTON,
@@ -39,7 +41,7 @@ import { teleportCost } from '../../src/ui/travel/travelMapOptions.js';
 import { guildFastTravel } from '../../src/systems/guild/guildVariants.js';
 import {
   buildInkModel, buildInkMarks, paintInk, placeNames, zoomBand, clampView, scaleMinOf, zoomAt, viewCentredOn,
-  toPaper, toMap, boundarySegments, linkSegments, landAt, roadChains, markKind, roundCorners,
+  toPaper, toMap, boundarySegments, linkSegments, landAt, markKind, roundCorners,
   paintInkStatic, paintInkOverlay, nameFont, HARBOUR_PEN, HARBOUR_HALO,
   BAND_MARKS, BAND_NAMES, SCALE_MAX, PEN, GLYPH_R, paintGlyph, spacedName,   // TAMRIEL1: the region name's spelling
 } from '../../src/ui/ink/inkMap.js';
@@ -484,8 +486,8 @@ test('AUDIT MAP-FIELD: the laws these commits argued for, which nothing was chec
   {
     const fx = island();
     const model = buildInkModel({ ...fx, roads: { roads: new Uint8Array(24), tracks: new Uint8Array(24), source: 'basic-roads' } });
-    model.high = [{ x: 2, y: 1, peak: false }];
-    model.highBands = { far: model.high, mid: model.high, near: model.high };
+    const high = [{ x: 2, y: 1, peak: false }];
+    model.highBands = { far: high, mid: high, near: high };
     const ctx = recordingCtx();
     paintInk(ctx, model, { ox: 0, oy: 0, scale: 8 }, { paperW: 200, paperH: 120, band: 'near' });
     const caret = ctx.calls.find((c) => c.fn === 'moveTo' && c.strokeStyle === PEN.relief);
@@ -959,8 +961,7 @@ test('MAP1 ink: the corner cut is BOUNDED - a pixel staircase rounds, a long str
   assert.ok(rs.some((p) => Math.abs(p.x - 0.75) < 1e-9 && p.y === 0), 'a quarter along a one-pixel leg');
   assert.equal(roundCorners([{ x: 0, y: 0 }, { x: 3, y: 0 }]).length, 2, 'two points are a line, untouched');
   // the roads take the same cut
-  const ink = read('src/ui/ink/inkMap.js');
-  assert.match(ink, /roundCorners\(simplifyChain\(centre\(c\)\)\)/, 'roads');
+  assert.match(read('src/ui/ink/mapLines.js'), /roundCorners\(simplifyChain\(centred\(chain\)\)\)/, 'roads');
   assert.match(read('src/ui/ink/mapLines.js'), /return roundCorners\(simplifyChain\(chain, eps\)\);/, 'and the coast and borders');
 });
 
@@ -999,9 +1000,9 @@ test('MAP1 ink: roads and tracks are inked ONLY from the mod\'s arrays, traced t
   const tracks = new Uint8Array(w * h); tracks[4 * w + 0] = E; tracks[4 * w + 1] = W;
   const mod = { roads, tracks, source: 'basic-roads' };
   const ours = { roads, tracks };   // the port's own network carries no source word
-  assert.deepEqual(roadChains(ours, w, h), { roads: [], tracks: [] }, 'the generated network is never a map\'s');
-  assert.deepEqual(roadChains(null, w, h), { roads: [], tracks: [] });
-  const r = roadChains(mod, w, h);
+  const modelOf = (roads) => buildInkModel({ width: w, height: h, heightBytes: new Uint8Array(w * h).fill(40), climateAt: () => CLIMATES.Woodlands, roads });
+  for (const net of [ours, null]) assert.deepEqual([modelOf(net).roads, modelOf(net).tracks], [[], []], 'the generated network is never a map\'s');
+  const r = modelOf(mod);
   assert.equal(r.roads.length, 3, 'a junction breaks the road into three chains - two arms and the spur');
   assert.equal(r.tracks.length, 1);
   // chains are pixel CENTRES, so a road meets a town's mark
@@ -1009,8 +1010,7 @@ test('MAP1 ink: roads and tracks are inked ONLY from the mod\'s arrays, traced t
   assert.ok(ends.some((p) => Math.abs(p.x - 2.5) < 1e-9 && Math.abs(p.y - 2.5) < 1e-9), 'the junction pixel\'s centre is an endpoint');
   assert.ok(ends.every((p) => Math.abs((p.x - 0.5) % 1) < 1e-9), 'every endpoint sits on a centre');
   // the model carries them, and the painter strokes them under the flags
-  const model = buildInkModel({ width: w, height: h, heightBytes: new Uint8Array(w * h).fill(40), climateAt: () => CLIMATES.Woodlands, roads: mod });
-  assert.equal(model.roads.length, 3);
+  assert.equal(modelOf(mod).roads.length, 3);
 });
 
 test('MAP1 ink: a discovered town is a mark with its name and glyph; an undiscovered one is nothing, through the classic window\'s laws (mutants: undiscovered-inked, filter-ignored, kind-table-copied)', () => {
@@ -1132,7 +1132,7 @@ test('MAP1 ink: names compete for room in rank order - a city\'s beats a hamlet\
   assert.deepEqual(far.map((n) => n.mark.name), ['Cityville']);
   // the painter writes exactly the placed names, in the hand-lettered face
   const ctx = recordingCtx();
-  const model = { coast: [], borders: [], roads: [], tracks: [], regions: [], high: [], marks };
+  const model = { coast: [], borders: [], roads: [], tracks: [], regions: [], marks };
   paintInk(ctx, model, view, { paperW: 300, paperH: 100, band: 'near', names: near });
   const texts = ctx.calls.filter((c) => c.fn === 'fillText');
   assert.deepEqual(texts.map((c) => c.args[0]), ['Cityville', 'Farvale']);
@@ -1940,7 +1940,7 @@ test('MAP2 coordinates: a bare pixel is a destination only when the mod allows i
     tele.dispose();
     // the cross on the sheet
     const ctx = recordingCtx();
-    paintInk(ctx, { coast: [], borders: [], roads: [], tracks: [], regions: [], high: [], marks: [] }, { ox: 0, oy: 0, scale: 10 },
+    paintInk(ctx, { coast: [], borders: [], roads: [], tracks: [], regions: [], marks: [] }, { ox: 0, oy: 0, scale: 10 },
       { paperW: 100, paperH: 100, band: 'near', selected: { x: 1.5, y: 1.5, coords: true } });
     assert.ok(ctx.calls.some((c) => c.fn === 'stroke' && c.strokeStyle === PEN.coords), 'a cross where no mark is');
   });
@@ -2106,7 +2106,7 @@ test('AUDIT-MAP B1: every way out remembers an open panel\'s toggles - the Close
 
 test('AUDIT-MAP B2/B4: the sprite\'s handler is set before its source, the display face landing repaints once, the middle button\'s autoscroll is shut where the browser reads it', () => {
   const src = read('src/ui/heldMap.js');
-  const source = src.indexOf('sprite.src = playerPictureUrl(HELD_MAP_PICTURE) ?? HELD_MAP_URL;');
+  const source = src.indexOf('sprite.src = heldPaintingUrl();');
   assert.ok(source > 0 && src.lastIndexOf('sprite.onload = ', source) > source - 600, 'onload before src - a cached picture cannot land first');
   assert.match(src, /\(fonts\?\.load\?\.\("14px 'Cormorant'"\) \?\? fonts\?\.ready\)\?\.then\?\.\(landed\);/, 'the face is ASKED for (a canvas font never triggers a load), and the sheet repainted when it lands');
   // MAP-FIELD2: the measure cache went with the names - nothing else on
@@ -2263,7 +2263,7 @@ test('AUDIT-MAP U5/Q2: the walked card still shows the purse, and the junction d
 });
 
 test('AUDIT-MAP A5: chains are culled per SEGMENT - a run whose ends are both off the sheet still crosses it, and a chain leaving the view runs to the paper\'s edge (mutants: cull-per-point)', () => {
-  const model = { coast: [[{ x: 0, y: 5 }, { x: 100, y: 5 }]], borders: [], roads: [], tracks: [], regions: [], high: [], marks: [] };
+  const model = { coast: [[{ x: 0, y: 5 }, { x: 100, y: 5 }]], borders: [], roads: [], tracks: [], regions: [], marks: [] };
   const ctx = recordingCtx();
   paintInk(ctx, model, { ox: 40, oy: 0, scale: 14 }, { paperW: 280, paperH: 140, band: 'near' });
   assert.ok(ctx.calls.some((c) => c.fn === 'lineTo'), 'the long run across the sheet is drawn though neither end is on it');
@@ -2317,7 +2317,6 @@ test('AUDIT-MAP perf: the carets are thinned once per band at build; the harbour
   const w = 12, h = 12;
   const bytes = new Uint8Array(w * h).fill(120);
   const model = buildInkModel({ width: w, height: h, heightBytes: bytes, climateAt: () => CLIMATES.Mountain });
-  assert.equal(model.high.length, 144);
   assert.deepEqual([model.highBands.far.length, model.highBands.mid.length, model.highBands.near.length], [4, 16, 36], 'steps of six, three and two');
   const ctx = recordingCtx();
   paintInk(ctx, model, { ox: 0, oy: 0, scale: 5 }, { paperW: 60, paperH: 60, band: 'far' });
@@ -2406,7 +2405,7 @@ test('AUDIT-MAP H6/perf: a box holds the whole chrome (the modal class), the sta
   assert.ok(!ctx.calls.some((c) => c.fn === 'setLineDash' && c.args[0].length), 'no borders in the overlay');
   // the static half alone draws no rings
   const ctx2 = recordingCtx();
-  paintInkStatic(ctx2, { coast: [], borders: [], roads: [], tracks: [], regions: [], high: [], marks: [] }, { ox: 0, oy: 0, scale: 10 }, { paperW: 60, paperH: 40, band: 'near' });
+  paintInkStatic(ctx2, { coast: [], borders: [], roads: [], tracks: [], regions: [], marks: [] }, { ox: 0, oy: 0, scale: 10 }, { paperW: 60, paperH: 40, band: 'near' });
   assert.ok(!ctx2.calls.some((c) => c.fn === 'arc'));
 });
 
@@ -2779,7 +2778,10 @@ test('AUDIT-MAP2 perf and polish: the kept static layer is not reset on every pa
   assert.doesNotMatch(src, /path: walkTravelPath/);
   assert.doesNotMatch(src, /byRoad: false/);
   assert.doesNotMatch(src, /walkTravelPath\(/, 'the walk is calculateTravelTime\'s own');
-  assert.match(src, /typeof maps\?\.getRegionIndexAt === 'function' \? maps\.getRegionIndexAt\(x, y\)/);
+  const maps = { regionCount: 62, getRegionIndexAt: (x) => (x ? 31 : 70), getPoliticIndex: () => 64 };
+  const { regionAt } = baySourceOf({ width: 1, height: 1, heightBytes: [], climateAt: () => 0, maps, roads: null });
+  assert.deepEqual([regionAt(1, 0), regionAt(0, 0)], [31, -1], 'the ink reads the maps file\'s own region, and one past its count is no region');
+  assert.equal(baySourceOf({ maps: { regionCount: 62, getPoliticIndex: () => 133 } }).regionAt(0, 0), 5, 'else the politic byte\'s');
   assert.match(read('src/ui/enhanced/enhancedStyle.js'), /\.hmroot \.hmfoot \{ background: rgba\(10, 12, 17, 0\.94\);/, 'the foot has its own scrim over the world - MAP-FIELD2: on both lanes, neither having a black behind it; EM3-3D fix: near-opaque, so the HUD does not read through it');
   withDocument(() => {
     // the region read: a host maps file whose getRegionIndexAt carries the fixups
@@ -2915,7 +2917,8 @@ test('MAP-FIELD2: the sheet is HELD - bottom-anchored with the arms past the edg
   // reviving it would be a bug, because these gauntlets are grey and
   // reach luma 0. The departure is recorded in the arc; this is the pin
   // that would catch it coming back by feel.
-  assert.doesNotMatch(src, /MATTE_LUM|MATTE_EDGE|keyMattePixels|keyHandPixels/, 'the brightness keys are retired, not merely unused');
+  const cut = readFileSync(new URL('../../src/ui/map/heldSprite.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src + cut, /MATTE_LUM|MATTE_EDGE|keyMattePixels|keyHandPixels/, 'the brightness keys are retired, not merely unused');
   assert.match(src, /const sprite = el\('img'\);/, 'the <img> is the LOADER');
   assert.match(src, /const sprite = el\('img'\);/, 'the <img> is the LOADER');
   assert.match(src, /const sheet = el\('canvas', 'hmsprite'\);/, '...and a canvas is what the stage shows');
@@ -2998,18 +3001,13 @@ test('MAP-FIELD2/4: the cut cuffs are AUTHORED down to the foot, and nothing els
   };
   const data = paint();
   let put = null;
-  const sheet = { width: 0, height: 0, getContext: () => ({
+  const canvasOf = (width, height) => ({ width, height, getContext: () => ({
     drawImage() {}, getImageData: () => ({ data, width: W, height: H }),
     putImageData(img) { put = img; },
-  }) };
-
-  withDocument(() => {
-    const win = mkWin();
-    win._paintSheet({ naturalWidth: W, naturalHeight: H }, sheet);
-    win.dispose();
-  });
-  assert.equal(sheet.width, W, 'the canvas is sized to the file, not left at zero');
-  assert.equal(sheet.height, H);
+  }) });
+  const { sheet, thumbs } = cutHands({}, W, H, canvasOf);
+  assert.deepEqual([sheet.width, sheet.height], [W, H], 'the canvas is sized to the file, not left at zero');
+  assert.deepEqual(thumbs.map(({ x, width }) => [x, width]), THUMB_ZONES.map((z) => [Math.floor(z.x0 * W), Math.ceil((z.x1 - z.x0) * W)]), 'a thumb a zone, where its zone lies');
   assert.ok(put, 'and the painted bytes are written back');
 
   const at = (x, y) => { const i = ((y * W) + x) * 4; return [data[i], data[i + 1], data[i + 2], data[i + 3]]; };
@@ -3052,9 +3050,9 @@ test('MAP-FIELD2/4: the cut cuffs are AUTHORED down to the foot, and nothing els
   extendCuffs(fringe, W, H);
   assert.deepEqual([fringe[((H - 1) * W + 5) * 4], fringe[((H - 1) * W + 5) * 4 + 1]], [ARM[0], ARM[1]],
     'the foot is the last pixel the painter made SOLID, not the fringe below it');
-  const fsrc = read('src/ui/heldMap.js');
+  const fsrc = read('src/ui/map/heldSprite.js');
   assert.match(fsrc, /if \(last < band \|\| last >= h - 1\) continue;/, 'the band is the test, so it is one number to turn if the art changes');
-  assert.match(fsrc, /extendCuffs\(img\.data, w, h\);/, 'and the window runs it on the sprite it shows');
+  assert.match(fsrc, /extendCuffs\(image\.data, w, h\);/, 'and the cut runs it on the painting the stage shows');
 });
 
 // ═══ EM1: ONE MAP, THREE SHEETS ══════════════════════════════════════

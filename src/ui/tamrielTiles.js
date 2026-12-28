@@ -20,6 +20,10 @@
 
 import { createCoverage } from './inkRaster.js'; // MAP-WHOLE: a job's coverage mask, the far passes rasterised by hand
 
+/** A painter off the page's thread (ink/tilePool.js): while it is open it paints every tile. `paint` answers a promise of
+ *  the picture, or null where it is busy; a tile it could not paint is the page's.
+ *  @typedef {{ readonly isOpen: boolean, paint: (view: { ox: number, oy: number, scale: number }, dpr: number,
+ *    opts: any) => ?Promise<any> }} AwayPainter */
 /** A tile's side, device pixels. */
 export const TILE_PX = 256;
 /** Levels a doubling of the scale - a tile is drawn at most a twelfth larger or smaller than it was painted. */
@@ -48,12 +52,11 @@ export const tileLevelIndex = (scale) => Math.round(Math.log2(scale) * LEVEL_STE
 export const levelOf = (scale) => 2 ** (tileLevelIndex(scale) / LEVEL_STEPS);
 
 /**
- * The tiles over a painter. `paint(ctx, view, paperW, paperH, opts, job)` paints a view (ui/tamrielInk.js paintPastBay):
- * whole, or - AUDIT TESA II M10 - it answers an iterator, and the tile is painted a step of it at a time under the frame's
- * budget, the tile owed and partial until it is done (`job.scratch()` a cleared canvas of the tile's size and transform
- * the painter may lay a translucent pass on, a step at a time, and lay down whole). `stamp` answers the word for a
- * rectangle of Bay pixels; `make` a canvas; `now` the clock a budget is spent on.
- * @param {{ paint: (ctx: any, view: { ox: number, oy: number, scale: number }, paperW: number, paperH: number, opts: any, job?: { scratch: () => any, coverage?: () => any, pixels?: () => Uint8ClampedArray }) => any,
+ * The tiles over a painter. `paint(ctx, view, paperW, paperH, opts, job)` paints a view (ui/tamrielInk.js paintPastBay)
+ * whole, or answers an iterator: the tile is then painted a step at a time under the frame's budget, and owed until it is
+ * done (`job.scratch()` a cleared canvas of its size and transform, to lay a translucent pass on and lay down whole).
+ * `stamp` answers the word for a rectangle of Bay pixels; `now` is the clock a budget is spent on.
+ * @param {{ away?: ?AwayPainter, paint: (ctx: any, view: { ox: number, oy: number, scale: number }, paperW: number, paperH: number, opts: any, job?: { scratch: () => any, coverage?: () => any, pixels?: () => Uint8ClampedArray }) => any,
  *   stamp: (x0: number, y0: number, x1: number, y1: number) => string, make?: () => any, now?: () => number, kept?: number }} o
  */
 export function createTamrielTiles({
@@ -62,10 +65,22 @@ export function createTamrielTiles({
   make = () => document.createElement('canvas'),
   now = () => performance.now(),
   kept = TILES_KEPT,
+  away = null,
 }) {
-  /** A tile: `canvas` its last whole paint (null before the first), `word` that paint's word, `job` a paint under way.
-   *  @type {Map<string, { canvas: any, word: ?string, job: any, x0: number, y0: number, span: number }>} */
+  /**
+   * A tile: `canvas` its last whole paint (null before the first), `word` that paint's word, `job` a paint under way.
+   * `seen` its word as last read and `readAt` the version it was read at; `level` the level it is kept under;
+   * `isAsked` while a painter off the page has it, `isRefused` once one could not paint it, `isGone` when it is let go.
+   * @typedef {{ canvas: any, word: ?string, job: any, x0: number, y0: number, span: number, seen?: string, readAt?: any,
+   *   level?: string, isAsked?: boolean, isRefused?: boolean, isGone?: boolean }} Tile
+   */
+  /** @type {Map<string, Tile>} */
   const tiles = new Map();
+  /** How many tiles each level holds: a stand-in is sought at the levels that hold any. @type {Map<string, number>} */
+  const heldAt = new Map();
+  /** Each key asked, as a short number: a key's words are long, and every tile's id begins with it.
+   *  @type {Map<string, number>} */
+  const keyNumbers = new Map();
   /** MAP-WHOLE: the base's tiles (BASE_SCALE), its own map - never let go while the window is open (clear lets it go),
    *  never counted against TILES_KEPT; `baseFor` the base's key, level and frame it was asked for. */
   const baseTiles = new Map();
@@ -87,10 +102,113 @@ export function createTamrielTiles({
   /** MAP-WHOLE (the probe's read, tools/heldMapLoadProbe.mjs): the last draw's tiles - wanted, painted whole in it, shown
    *  by a stand-in, and HOLES (owed with nothing kept to show) - and whether it left one owed. */
   let last = { want: 0, painted: 0, stood: 0, holes: 0, owed: false };
+  /** Moved when the tiles are let go: a picture asked for before then is no one's. */
+  let life = 0;
+  /** How many tiles are out with the painter off the page. */
+  let asked = 0;
+  /** The base asked for ahead of any view of it, and the ratio; null once a view draws. @type {?{ base: any, dpr: number }} */
+  let ahead = null;
+  const isAway = () => !!away?.isOpen;
   const idOf = (key, n, dpr, tx, ty) => `${key}|${n}|${dpr}|${tx}|${ty}`;
+  const levelId = (key, n, dpr) => `${key}|${n}|${dpr}`;
   const release = (canvas) => {
-    if (canvas && spare.length < SPARE) spare.push(canvas);
+    if (typeof canvas?.close === 'function')
+      canvas.close(); // a picture off a worker: nothing paints on it again
+    else if (canvas && spare.length < SPARE) spare.push(canvas);
   };
+  /** A tile let go, with what it holds. */
+  const letGo = (/** @type {Tile} */ t) => {
+    t.isGone = true;
+    release(t.canvas);
+    if (t.job) {
+      release(t.job.canvas);
+      release(t.job.scratch);
+      releaseCov(t.job);
+    }
+  };
+  /** A tile's word, read again only where `version` says that something words are made of has moved. */
+  const wordOf = (/** @type {Tile | undefined} */ t, version, x0, y0, span) => {
+    if (t && version !== null && t.readAt === version) return /** @type {string} */ (t.seen);
+    const word = stamp(x0, y0, x0 + span, y0 + span);
+    if (t) {
+      t.readAt = version;
+      t.seen = word;
+    }
+    return word;
+  };
+  const newTile = (x0, y0, span) => /** @type {Tile} */ ({ canvas: null, word: null, job: null, x0, y0, span });
+  /**
+   * A tile asked of the painter off the page. Its picture is taken as it lands, under the word it was asked at: a word
+   * that moved meanwhile leaves it stale, shown until it is painted again.
+   */
+  function askAway(/** @type {Tile} */ t, level, dpr, word, opts) {
+    if (t.isAsked) return;
+    const picture = away?.paint({ ox: t.x0, oy: t.y0, scale: level }, dpr, opts);
+    if (!picture) {
+      // busy: a tile landing asks again, or the next frame where none of these is out
+      if (!asked && !ahead) pending = true;
+      return;
+    }
+    const from = life;
+    asked++;
+    t.isAsked = true;
+    picture
+      .catch(() => null)
+      .then((landed) => {
+        if (life !== from) return landed?.close?.();
+        asked--;
+        t.isAsked = false;
+        if (t.isGone) landed?.close?.();
+        else if (landed) {
+          release(t.canvas);
+          t.canvas = landed;
+          t.word = word;
+        } else t.isRefused = true;
+        if (ahead) askBaseAhead();
+        else pending = true;
+      });
+  }
+  function askBaseAhead() {
+    if (!ahead || !isAway()) return;
+    const { base, dpr } = ahead;
+    layBase(base, dpr, (t, x0, y0, span, level, word, opts) => {
+      t ??= newTile(x0, y0, span);
+      if (!t.isRefused) askAway(t, level, dpr, word, opts);
+      return t;
+    });
+  }
+  /** The base's tiles that are owed given their `turn`; its words read again only when the caller's version of what they
+   *  read moves. */
+  function layBase(base, dpr, turn) {
+    const bn = baseLevelIndex(dpr),
+      bl = 2 ** (bn / LEVEL_STEPS),
+      bspan = TILE_PX / (bl * dpr),
+      f = base.frame;
+    const wanted = `${base.key}|${bn}|${dpr}|${f.x0}|${f.y0}|${f.w}|${f.h}`;
+    if (wanted !== baseFor) {
+      for (const t of baseTiles.values()) letGo(t);
+      baseTiles.clear();
+      baseFor = wanted;
+      baseWordsAt = null;
+    }
+    const settled =
+      baseWordsAt !== null && baseWordsAt === base.version && [...baseTiles.values()].every((t) => t.canvas && !t.job);
+    if (settled) return;
+    let whole = true;
+    for (let ty = Math.floor(f.y0 / bspan); ty <= Math.floor((f.y0 + f.h - 1e-9) / bspan); ty++) {
+      for (let tx = Math.floor(f.x0 / bspan); tx <= Math.floor((f.x0 + f.w - 1e-9) / bspan); tx++) {
+        const x0 = tx * bspan,
+          y0 = ty * bspan,
+          id = `${tx}|${ty}`;
+        let t = baseTiles.get(id);
+        const word = wordOf(t, base.version ?? null, x0, y0, bspan);
+        if (!t || t.word !== word || t.job) t = turn(t, x0, y0, bspan, bl, word, base.paint);
+        if (t) baseTiles.set(id, t);
+        if (!t?.canvas || t.job || t.word !== word) whole = false;
+      }
+    }
+    if (whole) baseWordsAt = base.version ?? null;
+  }
   /** A canvas of the tile's size, cleared, its context at the tile's transform. */
   const blank = (canvas, dpr) => {
     if (canvas.width !== TILE_PX) canvas.width = TILE_PX;
@@ -155,6 +273,7 @@ export function createTamrielTiles({
   /** A stand-in under one key - its own level too where the key is another's (a band crossed, the level unmoved). */
   function standUnder(ctx, view, dpr, key, n, x0, y0, span, same = false) {
     for (const k of same ? [0, ...STAND_IN_ORDER] : STAND_IN_ORDER) {
+      if (!heldAt.get(levelId(key, n + k, dpr))) continue;
       const other = 2 ** ((n + k) / LEVEL_STEPS),
         os = TILE_PX / (other * dpr);
       const found = [];
@@ -178,19 +297,32 @@ export function createTamrielTiles({
   }
   return {
     /**
-     * The view's tiles onto the sheet: kept ones drawn, owed ones painted nearest the middle first under the budget - a
-     * step of a sliced paint at a time (AUDIT TESA II M10). Answers whether any is still owed.
+     * The view's tiles onto the sheet: kept ones drawn, owed ones painted nearest the middle first under the budget.
+     * Answers whether any is still owed. `force` (default) paints one step at the least, false none past the budget;
+     * `base` is the base's key and its paint over the continent's `frame`. Words are read again when their `version` moves.
      * @param {any} ctx @param {{ ox: number, oy: number, scale: number }} view
      * @param {{ paperW: number, paperH: number, dpr?: number, key?: string, paint?: any, budgetMs?: number, force?: boolean,
-     *   base?: ?{ key: string, paint: any, frame: { x0: number, y0: number, w: number, h: number }, version?: string } }} o
-     *   `force` (default) paints one step at the least; false paints none past the budget (0: none at all). MAP-WHOLE:
-     *   `base` the base's key and paint over the continent's `frame`, its words read again when `version` moves
+     *   base?: ?{ key: string, paint: any, frame: { x0: number, y0: number, w: number, h: number }, version?: string },
+     *   version?: ?string }} o a null `version`: every draw
      */
     draw(
       ctx,
       view,
-      { paperW, paperH, dpr = 1, key = '', paint: opts = {}, budgetMs = TILE_BUDGET_MS, force = true, base = null },
+      {
+        paperW,
+        paperH,
+        dpr = 1,
+        key: keyWords = '',
+        paint: opts = {},
+        budgetMs = TILE_BUDGET_MS,
+        force = true,
+        base = null,
+        version = null,
+      },
     ) {
+      ahead = null;
+      if (!keyNumbers.has(keyWords)) keyNumbers.set(keyWords, keyNumbers.size);
+      const key = keyNumbers.get(keyWords);
       if (key !== curKey) {
         prevKey = curKey;
         curKey = key;
@@ -227,12 +359,19 @@ export function createTamrielTiles({
       const start = now();
       let worked = 0,
         owed = false,
+        owedAway = false,
         painted = 0,
         stood = 0,
         holes = 0;
       const may = () => (force && worked === 0) || now() - start < budgetMs;
       /** A tile's turn: its word read, and its paint begun or carried on a step at a time while the budget lasts. */
       const turn = (t, x0, y0, span, level, word, o) => {
+        if (isAway() && !t?.isRefused) {
+          t ??= newTile(x0, y0, span);
+          askAway(t, level, dpr, word, o);
+          owedAway = true;
+          return t;
+        }
         if (t?.job && t.job.word !== word) {
           release(t.job.canvas);
           release(t.job.scratch);
@@ -240,7 +379,7 @@ export function createTamrielTiles({
           t.job = null;
         } // the word moved under a paint: begun again
         if (may()) {
-          t ??= { canvas: null, word: null, job: null, x0, y0, span };
+          t ??= newTile(x0, y0, span);
           if (!t.job) {
             t.job = begin(x0, y0, span, level, dpr, word, o);
             if (t.job.done) worked++;
@@ -265,57 +404,21 @@ export function createTamrielTiles({
       // MAP-WHOLE: THE BASE FIRST - its tiles painted (a dots pass a tile, rasterised: ui/inkRaster.js) before any of the
       // view's, so a tile owed has a stand-in from the base's first frames; its words read again only when the caller's
       // version of what they read moves (base.version)
-      if (base) {
-        const bn = baseLevelIndex(dpr),
-          bl = 2 ** (bn / LEVEL_STEPS),
-          bspan = TILE_PX / (bl * dpr),
-          f = base.frame;
-        const asked = `${base.key}|${bn}|${dpr}|${f.x0}|${f.y0}|${f.w}|${f.h}`;
-        if (asked !== baseFor) {
-          for (const t of baseTiles.values()) {
-            release(t.canvas);
-            if (t.job) {
-              release(t.job.canvas);
-              release(t.job.scratch);
-              releaseCov(t.job);
-            }
-          }
-          baseTiles.clear();
-          baseFor = asked;
-          baseWordsAt = null;
-        }
-        const settled =
-          baseWordsAt !== null &&
-          baseWordsAt === base.version &&
-          [...baseTiles.values()].every((t) => t.canvas && !t.job);
-        if (!settled) {
-          let whole = true;
-          for (let ty = Math.floor(f.y0 / bspan); ty <= Math.floor((f.y0 + f.h - 1e-9) / bspan); ty++) {
-            for (let tx = Math.floor(f.x0 / bspan); tx <= Math.floor((f.x0 + f.w - 1e-9) / bspan); tx++) {
-              const x0 = tx * bspan,
-                y0 = ty * bspan,
-                id = `${tx}|${ty}`,
-                word = stamp(x0, y0, x0 + bspan, y0 + bspan);
-              let t = baseTiles.get(id);
-              if (!t || t.word !== word || t.job) t = turn(t, x0, y0, bspan, bl, word, base.paint);
-              if (t) baseTiles.set(id, t);
-              if (!t?.canvas || t.job || t.word !== word) whole = false;
-            }
-          }
-          if (whole) baseWordsAt = base.version ?? null;
-        }
-      }
+      if (base) layBase(base, dpr, turn);
       for (const [tx, ty] of want) {
         const x0 = tx * span,
           y0 = ty * span,
           id = idOf(key, n, dpr, tx, ty);
-        const word = stamp(x0, y0, x0 + span, y0 + span);
         let t = tiles.get(id);
+        const word = wordOf(t, version, x0, y0, span);
         if (!t || t.word !== word || t.job) t = turn(t, x0, y0, span, level, word, opts);
         // AUDIT TESA II M1: every tile the frame draws to the back of the line - a fresh one, a stale one showing its last
         // paint, a partial one - so the let-go below never takes one the view is still drawing
         if (t) {
-          tiles.delete(id);
+          if (!tiles.delete(id)) {
+            t.level = levelId(key, n, dpr);
+            heldAt.set(t.level, (heldAt.get(t.level) ?? 0) + 1);
+          }
           tiles.set(id, t);
         }
         if (t?.canvas) place(ctx, view, dpr, t);
@@ -327,16 +430,23 @@ export function createTamrielTiles({
       while (tiles.size > Math.max(kept, want.length)) {
         const [oldest, t] = /** @type {[string, any]} */ (tiles.entries().next().value);
         tiles.delete(oldest);
-        release(t.canvas);
-        if (t.job) {
-          release(t.job.canvas);
-          release(t.job.scratch);
-          releaseCov(t.job);
-        }
+        heldAt.set(t.level, (heldAt.get(t.level) ?? 1) - 1);
+        letGo(t);
       }
+      // a tile out with the painter off the page is owed too, and says so as it lands
       if (owed) pending = true;
-      last = { want: want.length, painted, stood, holes, owed };
-      return owed;
+      last = { want: want.length, painted, stood, holes, owed: owed || owedAway };
+      return last.owed;
+    },
+    /**
+     * The base asked for before any view needs it, where a painter off the page takes it: a map that opens on the Bay has
+     * its stand-ins by the first zoom out. Nothing is drawn, and no frame is asked for.
+     * @param {any} base draw's own @param {number} [dpr]
+     */
+    prepare(base, dpr = 1) {
+      if (!base || !isAway()) return;
+      ahead = { base, dpr };
+      askBaseAhead();
     },
     /** Did a draw since the last call leave a tile owed? Answered once: the flag goes with the answer. */
     takePending() {
@@ -355,6 +465,15 @@ export function createTamrielTiles({
     }),
     /** None kept - the window shut. */
     clear() {
+      for (const t of [...tiles.values(), ...baseTiles.values()])
+        if (typeof t.canvas?.close === 'function') t.canvas.close();
+      life++;
+      asked = 0;
+      ahead = null;
+      heldAt.clear();
+      keyNumbers.clear();
+      curKey = null;
+      prevKey = null;
       tiles.clear();
       baseTiles.clear();
       baseFor = '';

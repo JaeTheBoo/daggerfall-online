@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  arenaRoadInk, arenaRoadsIn, ROAD_TILE, tamrielMarksIn, tamrielMarkAt, tamrielPlaceAt, buildTamrielInk, tamrielInkFor, paintTamrielInk, CITY_HIT_PX,
+  arenaRoadsIn, ROAD_TILE, tamrielMarksIn, tamrielMarkAt, tamrielPlaceAt, buildTamrielInk, tamrielInkFor, paintTamrielInk, CITY_HIT_PX,
 } from '../src/ui/tamrielInk.js';
 import { createTamrielAtlas, atlasStamp, ATLAS_TILE, ATLAS_TILES_KEPT } from '../src/world/tamrielAtlas.js';
 import { beyondKey, beyondPixel, setArenaRoads, arenaRoadsVersion } from '../src/world/arenaRoads.js';
@@ -21,7 +21,9 @@ import { capitalsVersion } from '../src/world/tamrielCapitals.js';
 import { tamrielLandVersion } from '../src/world/tamriel/tamrielLand.js';
 import { tamrielFit, inBay } from '../src/world/tamriel/tamrielFrame.js';
 import { DIR } from '../src/world/road/roadNetwork.js';
-import { PEN, BAND_MARKS, toPaper, FAR_TRACK_PEN } from '../src/ui/ink/inkMap.js';
+import { PEN, BAND_MARKS, toPaper } from '../src/ui/ink/inkMap.js';
+import { FAR_TRACK_PEN } from '../src/ui/ink/pen.js';
+import { wholeRoadInk } from './roadInk.mjs';
 import { LOCATION_TYPES } from '../src/formats/mapsFile.js';
 import { plateauDry, spawnPlateauFloor, SPAWN_DRY_ELEVATION, DRY_COLUMN_STRIDE, DRY_MARGIN } from '../src/world/spawnedDungeons.js';
 import { HEIGHTMAP_DIMENSION } from '../src/world/terrain/terrainSampler.js';
@@ -88,10 +90,10 @@ test('TESA13 the roads: a layer key is its pixel and back, either side of nought
 });
 
 test('TESA13 the roads: the layer walked into chains on pixel centres a tile at a time - a run over a tile\'s edge meets itself there; roads and tracks apart; no layer, none', () => {
-  assert.deepEqual(arenaRoadInk(null), { roads: [], tracks: [] });
+  assert.deepEqual(wholeRoadInk(null), { roads: [], tracks: [] });
   assert.equal(ROAD_TILE, 64);
   // a road over the edge between tiles 0 and 1 (x 63 | 64), and over two edges west of nought (x -65 | -64, -1 | 0)
-  const ink = arenaRoadInk(runLayer([['roads', 60, 70, -20], ['roads', -70, -1, -40], ['tracks', 120, 200, -300], ['roads', -100, -60, -300, 'ns']]));
+  const ink = wholeRoadInk(runLayer([['roads', 60, 70, -20], ['roads', -70, -1, -40], ['tracks', 120, 200, -300], ['roads', -100, -60, -300, 'ns']]));
   assert.ok(covered(ink.roads, 60, 70, -20), 'no gap at the tile\'s edge');
   const down = ink.roads.filter((c) => c.every((p) => p.x === -299.5)).map((c) => [Math.min(...c.map((p) => p.y)), Math.max(...c.map((p) => p.y))]);
   for (let y = -100; y < -60; y++) assert.ok(down.some(([a, b]) => a <= y + 0.5 && b >= y + 1.5), `north-south too, over the edge at y -64 (${y})`);
@@ -103,7 +105,7 @@ test('TESA13 the roads: the layer walked into chains on pixel centres a tile at 
   assert.equal(Math.min(...xs), 60.5, 'the ends on their pixels\' centres');
   assert.equal(Math.max(...xs), 70.5);
   // a single tile's run is one straight chain, thinned to its ends
-  const one = arenaRoadInk(runLayer([['roads', 2, 9, -10]]));
+  const one = wholeRoadInk(runLayer([['roads', 2, 9, -10]]));
   assert.deepEqual(one.roads, [[{ x: 2.5, y: -9.5 }, { x: 9.5, y: -9.5 }]]);
 });
 

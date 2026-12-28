@@ -157,8 +157,8 @@
   {
     "name": "TAMRIEL1-paints-on-the-bay",
     "file": "src/ui/tamrielInk.js",
-    "old": "if (!ink || !viewLeavesBay(view, paperW, paperH)) return false;",
-    "new": "if (!ink) return false;",
+    "old": "  if (!viewLeavesBay(view, paperW, paperH)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/ui/tamriel.test.js"
     ]

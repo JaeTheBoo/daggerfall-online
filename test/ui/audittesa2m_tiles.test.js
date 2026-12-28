@@ -22,7 +22,8 @@ import {
 } from '../../src/ui/tamrielInk.js';
 import { createTamrielTiles, levelOf, tileLevelIndex, TILES_KEPT, LEVEL_STEPS } from '../../src/ui/tamrielTiles.js';
 import { DIR } from '../../src/world/road/roadNetwork.js';
-import { PEN, penSolid, pathPen, FAR_TRACK_PEN, paintInkStatic } from '../../src/ui/ink/inkMap.js';
+import { PEN, paintInkStatic } from '../../src/ui/ink/inkMap.js';
+import { penSolid, pathPen, FAR_TRACK_PEN } from '../../src/ui/ink/pen.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { setTamrielTrace, provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit, tamrielFit, bayToPicture, BAY_W, BAY_H } from '../../src/world/tamriel/tamrielFrame.js';
@@ -254,7 +255,7 @@ test('AUDIT TESA II M14: on the Bay\'s side of the seam a glyph past the Bay ans
 
 test('AUDIT TESA II M10 (TESA15\'s recorded change kept): the Bay\'s own far band strokes its tracks a hair through strokePaths, over the roads, each under its filter - the past-Bay paint reads the same pens (pathPen) (mutants: the Bay\'s far tracks left off; the roads\' filter unread)', () => {
   const track = [{ x: 10.5, y: 10.5 }, { x: 40.5, y: 10.5 }], road = [{ x: 10.5, y: 20.5 }, { x: 40.5, y: 20.5 }];
-  const model = { coast: [], borders: [], high: [], highBands: [], regions: [], roads: [road], tracks: [track], marks: [] };
+  const model = { coast: [], borders: [], highBands: {}, regions: [], roads: [road], tracks: [track], marks: [] };
   /** Each stroke that drew a path: its pen and width (a path's lineTo calls since its beginPath). */
   const strokes = (filters) => {
     const ctx = recCtx({ id: 'bay' });

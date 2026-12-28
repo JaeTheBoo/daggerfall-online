@@ -371,13 +371,13 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/guild/` | The guild window's pages (`11-Multiplayer/Guild-Shop.md`): its look and crest, the shop and its wares, the logo's pick and page, the ranks and the join requests. |
 | `src/ui/hud/` | The classic HUD: vitals, compass, crosshair, active spells - its windows. |
 | `src/ui/icons/` | The drawn icons' art, each drawn by `profileIcons.js` drawnIconNode: the profile icons' shared shapes and motions, Season One's and the daily wares' icons (none a figure, `06-Systems/Aurum.md` section 7) and the effect emblems (`06-Systems/Storefront.md` section 9). |
-| `src/ui/ink/` | The ink maps: town, dungeon, automap - its windows. |
+| `src/ui/ink/` | The ink maps: town, dungeon, automap - its windows; the world map's lines, pens and workers (`10-UI/Held-Map-Arc.md`). |
 | `src/ui/intro/` | The title screen under the main menu (`10-UI/UI-Arc.md`): its screen, view, landscape and shaders, and the continent (`introTamriel.js`), built in its worker (`introBuildWorker.js`, `introBuild.js`); the Bay's authored shape (`introMap.js`). |
 | `src/ui/item/` | Items on screen: the icons, the item maker and the scroller. |
 | `src/ui/ketch/` | The Sky-Ketch on the screen (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the voyage's tracker, the Tonal Warden's bar, her ring on the held map. |
 | `src/ui/legacy/` | Project Legacy: heirs and the realm line (`06-Systems/Legacy-Arc.md`) - its windows. |
 | `src/ui/levelUp/` | Levelling up: the notice, the view - its windows. |
-| `src/ui/map/` | The map's scale, skin and strip. |
+| `src/ui/map/` | The map's scale, skin and strip, and the held painting's hands. |
 | `src/ui/menu/` | The menu's glyphs, pad and pictures - its windows. |
 | `src/ui/merchant/` | A merchant's repair and service windows - its windows. |
 | `src/ui/native/` | The classic native windows: inventory, talk, trade, panel - its windows. |

@@ -627,9 +627,9 @@
   },
   {
     "name": "region-bare-read",
-    "file": "src/ui/heldMap.js",
-    "old": "      const r = typeof maps?.getRegionIndexAt === 'function' ? maps.getRegionIndexAt(x, y) : (maps?.getPoliticIndex?.(x, y) ?? -1) - 128;",
-    "new": "      const r = (maps?.getPoliticIndex?.(x, y) ?? -1) - 128;",
+    "file": "src/ui/ink/bayGrids.js",
+    "old": "    typeof maps?.getRegionIndexAt === 'function'\n",
+    "new": "    false\n",
     "tests": [
       "test/ui/heldmap.test.js"
     ]

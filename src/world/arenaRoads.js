@@ -145,10 +145,11 @@ export function mergeArenaRoads(into, add) {
 // THE INSTALLED LAYER - this thread's.
 let _layer = null;
 let _version = 0;
-/** TESA15: what moved in it, a tile at a time - each ROAD_TILE tile its pixels are in and the install that last touched
- *  it, and the keys of its pixels; null until asked after a whole install (worked out then, from every pixel). */
-let _tiles = null,
-  _tilePixels = null;
+/** Which install last moved each ROAD_TILE tile that holds a pixel, and each tile's roads as bytes; null until asked
+ *  after a whole install (worked out then, from every pixel). @type {?Map<number, number>} */
+let _tiles = null;
+/** @type {?Map<number, RoadTileBytes>} */
+let _tileBytes = null;
 /**
  * Install a layer (null: none). TESA15: `add`, the part merged into the layer already installed (the terrain client's
  * addArenaRoads: a region landing) - only the tiles it touches move; with none, or another layer, every tile does.
@@ -161,7 +162,7 @@ export function setArenaRoads(layer, add = null) {
   _version++;
   if (!merged) {
     _tiles = null;
-    _tilePixels = null;
+    _tileBytes = null;
     return;
   }
   // the first add into a layer works its tiles out whole (it is small yet: the crossings, a region) - every add after
@@ -170,15 +171,12 @@ export function setArenaRoads(layer, add = null) {
     arenaRoadTiles();
     return;
   }
-  for (const kind of /** @type {const} */ (['roads', 'tracks']))
-    for (const key of add[kind]?.keys() ?? []) stampPixel(key);
-}
-function stampPixel(key) {
-  const t = roadTileOfKey(key);
-  _tiles.set(t, _version);
-  let keys = _tilePixels.get(t);
-  if (!keys) _tilePixels.set(t, (keys = new Set()));
-  keys.add(key);
+  const tileBytes = /** @type {Map<number, RoadTileBytes>} */ (_tileBytes);
+  for (const kind of /** @type {const} */ (['roads', 'tracks'])) {
+    for (const key of add[kind]?.keys() ?? []) {
+      _tiles.set(writeRoadPixel(tileBytes, kind, key, layerByteAt(layer, kind, key)), _version);
+    }
+  }
 }
 export const arenaRoadsLayer = () => _layer;
 /** Moves on every install. */
@@ -199,27 +197,95 @@ export const keptArenaRoadsHost = () => _host;
 export const ROAD_TILE = 64;
 /** A ROAD_TILE tile's key from its column and row - a number, both either side of nought. */
 export const roadTileKey = (tx, ty) => (ty + 4096) * 8192 + (tx + 4096);
+/** The column and row a tile's key names, [tx, ty]: roadTileKey's inverse. */
+export const roadTileAt = (key) => [(key % 8192) - 4096, Math.floor(key / 8192) - 4096];
 /** The tile a layer key's pixel is in. */
 export function roadTileOfKey(key) {
   const [x, y] = beyondPixel(key);
   return roadTileKey(Math.floor(x / ROAD_TILE), Math.floor(y / ROAD_TILE));
 }
+
+/** How many pixels a tile holds. */
+const ROAD_TILE_PIXELS = ROAD_TILE * ROAD_TILE;
+/** A tile's roads and tracks: each pixel's compass byte, row by row.
+ *  @typedef {{ roads: Uint8Array, tracks: Uint8Array }} RoadTileBytes */
+/** A layer's byte at a key. */
+const layerByteAt = (layer, kind, key) => layer?.[kind]?.get(key) ?? 0;
+/** Where a pixel stands in its tile's bytes. */
+const pixelInTile = (x, y) =>
+  (y - Math.floor(y / ROAD_TILE) * ROAD_TILE) * ROAD_TILE + (x - Math.floor(x / ROAD_TILE) * ROAD_TILE);
+/** Write one pixel's byte into its tile, a tile made where there was none. Answers the tile's key. */
+function writeRoadPixel(tileBytes, kind, key, byte) {
+  const [x, y] = beyondPixel(key);
+  const tile = roadTileKey(Math.floor(x / ROAD_TILE), Math.floor(y / ROAD_TILE));
+  let bytes = tileBytes.get(tile);
+  if (!bytes) {
+    bytes = { roads: new Uint8Array(ROAD_TILE_PIXELS), tracks: new Uint8Array(ROAD_TILE_PIXELS) };
+    tileBytes.set(tile, bytes);
+  }
+  bytes[kind][pixelInTile(x, y)] = byte;
+  return tile;
+}
+/**
+ * A layer's pixels as tiles of bytes: what the held map walks and what its workers are sent, a flat array a tile where
+ * the layer is a map entry a pixel.
+ * @param {?{ roads: Map<number, number>, tracks: Map<number, number> }} layer
+ * @returns {Map<number, RoadTileBytes>}
+ */
+export function roadTilesOf(layer) {
+  const tileBytes = new Map();
+  for (const kind of /** @type {const} */ (['roads', 'tracks']))
+    for (const [key, byte] of layer?.[kind] ?? []) writeRoadPixel(tileBytes, kind, key, byte);
+  return tileBytes;
+}
 /** TESA15: the installed layer's tiles - each tile holding a road's or a track's pixel, and the install that last moved
- *  it. A tile that held some and holds none now keeps its stamp (its ink is made again, empty). */
+ *  it. */
 export function arenaRoadTiles() {
   if (!_tiles) {
-    _tiles = new Map();
-    _tilePixels = new Map();
-    for (const kind of /** @type {const} */ (['roads', 'tracks']))
-      for (const key of _layer?.[kind]?.keys() ?? []) stampPixel(key);
+    _tileBytes = roadTilesOf(_layer);
+    _tiles = new Map(Array.from(_tileBytes.keys(), (tile) => [tile, _version]));
   }
   return _tiles;
 }
-const NO_PIXELS = Object.freeze(new Set());
-/** TESA15: the keys of the pixels a tile holds a road's or a track's on - the far view draws them as they lie. */
-export function arenaRoadTilePixels(tx, ty) {
+/** A tile's roads and tracks as bytes, or null where it holds none. @returns {?RoadTileBytes} */
+export function arenaRoadTileBytes(tx, ty) {
   arenaRoadTiles();
-  return /** @type {Map<number, Set<number>>} */ (_tilePixels).get(roadTileKey(tx, ty)) ?? NO_PIXELS;
+  return _tileBytes?.get(roadTileKey(tx, ty)) ?? null;
+}
+/** A pixel's byte off the tiles: arenaRoadByte's answer where a thread holds the tiles alone. */
+export const roadTileByte = (kind, x, y) =>
+  arenaRoadTileBytes(Math.floor(x / ROAD_TILE), Math.floor(y / ROAD_TILE))?.[kind][pixelInTile(x, y)] ?? 0;
+
+/**
+ * Tiles copied to post to a worker that draws them (the map's painters): their keys, the installs that last moved
+ * them, and their bytes end to end, a tile's roads then its tracks.
+ * @param {number[]} keys tiles that arenaRoadTiles holds
+ */
+export function packRoadTiles(keys) {
+  const stamps = arenaRoadTiles(),
+    tileBytes = /** @type {Map<number, RoadTileBytes>} */ (_tileBytes);
+  const bytes = new Uint8Array(2 * ROAD_TILE_PIXELS * keys.length);
+  keys.forEach((key, i) => {
+    const tile = /** @type {RoadTileBytes} */ (tileBytes.get(key));
+    bytes.set(tile.roads, 2 * i * ROAD_TILE_PIXELS);
+    bytes.set(tile.tracks, (2 * i + 1) * ROAD_TILE_PIXELS);
+  });
+  return { keys: Float64Array.from(keys), stamps: Float64Array.from(keys, (key) => stamps.get(key) ?? 0), bytes };
+}
+/**
+ * packRoadTiles taken by a thread that holds no layer, only the tiles it was sent.
+ * @param {{ keys: Float64Array, stamps: Float64Array, bytes: Uint8Array }} packed
+ */
+export function takeRoadTiles({ keys, stamps, bytes }) {
+  const tiles = arenaRoadTiles(),
+    tileBytes = /** @type {Map<number, RoadTileBytes>} */ (_tileBytes);
+  keys.forEach((key, i) => {
+    tiles.set(key, stamps[i]);
+    tileBytes.set(key, {
+      roads: bytes.subarray(2 * i * ROAD_TILE_PIXELS, (2 * i + 1) * ROAD_TILE_PIXELS),
+      tracks: bytes.subarray((2 * i + 1) * ROAD_TILE_PIXELS, (2 * i + 2) * ROAD_TILE_PIXELS),
+    });
+  });
 }
 
 /** A Bay pixel's byte in a layer: 'roads' or 'tracks', 0 for none. */

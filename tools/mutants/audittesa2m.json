@@ -30,9 +30,9 @@
   },
   {
     "name": "AUDITTESA2M-M10-the-steps-unread",
-    "file": "src/ui/tamrielInk.js",
-    "old": "const step = job ? PAST_BAY_STEP : Infinity;",
-    "new": "const step = Infinity;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "  const step = job ? PAST_BAY_STEP : Infinity,\n    { scale } = view,",
+    "new": "  const step = Infinity,\n    { scale } = view,",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
@@ -48,9 +48,9 @@
   },
   {
     "name": "AUDITTESA2M-M10-the-pass-laid-straight-on",
-    "file": "src/ui/tamrielInk.js",
-    "old": "  if (!job) return { target: ctx, style, alpha: 1 };",
-    "new": "  if (job || !job) return { target: ctx, style, alpha: 1 };",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "if (!job) return { target: ctx, style, alpha: 1 };",
+    "new": "if (job ||!job) return { target: ctx, style, alpha: 1 };",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
@@ -66,45 +66,45 @@
   },
   {
     "name": "AUDITTESA2M-M10-the-walk-uncounted",
-    "file": "src/ui/tamrielInk.js",
-    "old": "if (batch.length + _walked - walked >= step) {",
-    "new": "if (batch.length >= step) {",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "if (batch.length + _walked - walked < step) continue;",
+    "new": "if (batch.length < step) continue;",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
   },
   {
     "name": "AUDITTESA2M-M11-the-chains-unbounded",
-    "file": "src/ui/tamrielInk.js",
-    "old": "  while (_roadInk.size > ROAD_INK_KEPT) _roadInk.delete(",
-    "new": "  while (false && _roadInk.size > ROAD_INK_KEPT) _roadInk.delete(",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "const _roadInk = createTileKeep(ROAD_INK_KEPT);",
+    "new": "const _roadInk = createTileKeep(Infinity);",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
   },
   {
     "name": "AUDITTESA2M-M11-the-empties-kept",
-    "file": "src/ui/tamrielInk.js",
-    "old": "  if (!keys.size) return NO_STEPS;\n",
-    "new": "",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "  if (!bytes) return /** @type {any} */ (NO_CHAINS);\n  // a run reads",
+    "new": "  if (!bytes) return _roadRuns.read(roadTileKey(tx, ty), 0, () => NO_CHAINS);\n  // a run reads",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
   },
   {
     "name": "AUDITTESA2M-M11-dropped-whole",
-    "file": "src/ui/tamrielInk.js",
-    "old": "const keep = (m, k, v, cap) => { m.set(k, v); while (m.size > cap) m.delete(/** @type {number} */ (m.keys().next().value)); return v; };",
-    "new": "const keep = (m, k, v, cap) => { if (m.size >= cap) m.clear(); m.set(k, v); return v; };",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "      while (kept.size > cap) kept.delete(/** @type {number} */ (kept.keys().next().value));",
+    "new": "      if (kept.size > cap) kept.clear();",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
   },
   {
     "name": "AUDITTESA2M-M11-the-release-a-no-op",
-    "file": "src/ui/tamrielInk.js",
-    "old": "export function releasePastBayInk() { _roadInk.clear(); _steps.clear(); _dots.clear(); _keptFor = -1; }",
-    "new": "export function releasePastBayInk() { }",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "  _roadInk.clear();\n  _roadRuns.clear();\n  _roadDots.clear();\n",
+    "new": "",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js",
       "test/ui/audittesa2m_window.test.js"
@@ -130,18 +130,18 @@
   },
   {
     "name": "AUDITTESA2M-M12-the-run-unbounded",
-    "file": "src/ui/tamrielInk.js",
-    "old": "while (home(x + n * dx, y + n * dy) && (layer[kind].get(",
-    "new": "while ((layer[kind].get(",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "while (isForward && isHome(x + steps * dx, y + steps * dy) && leaves(",
+    "new": "while (isForward && leaves(",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
   },
   {
     "name": "AUDITTESA2M-M12-no-run-starts-at-the-edge",
-    "file": "src/ui/tamrielInk.js",
-    "old": "if (home(x - dx, y - dy) && (layer[kind].get(beyondKey(x - dx, y - dy)) ?? 0) & bit) continue;",
-    "new": "if ((layer[kind].get(beyondKey(x - dx, y - dy)) ?? 0) & bit) continue;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "if (isForward && isHome(x - dx, y - dy) && leaves(",
+    "new": "if (isForward && leaves(",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]
@@ -239,9 +239,9 @@
   },
   {
     "name": "AUDITTESA2M-M11-the-runs-the-dots-count",
-    "file": "src/ui/tamrielInk.js",
-    "old": "  return keep(_steps, k, out, ROAD_RUNS_KEPT);",
-    "new": "  return keep(_steps, k, out, ROAD_KEPT_TILES);",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "const _roadRuns = createTileKeep(ROAD_RUNS_KEPT);",
+    "new": "const _roadRuns = createTileKeep(ROAD_KEPT_TILES);",
     "tests": [
       "test/ui/audittesa2m_tiles.test.js"
     ]

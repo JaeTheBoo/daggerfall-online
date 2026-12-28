@@ -1,36 +1,36 @@
 [
   {
     "name": "TESA13-no-apron",
-    "file": "src/ui/tamrielInk.js",
-    "old": "  const side = ROAD_TILE + 2, ox = tx * ROAD_TILE - 1",
-    "new": "  const side = ROAD_TILE, ox = tx * ROAD_TILE - 1",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "const side = ROAD_TILE + 2,\n    ox = tx * ROAD_TILE - 1",
+    "new": "const side = ROAD_TILE ,\n    ox = tx * ROAD_TILE - 1",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
   },
   {
     "name": "TESA13-no-margin-offset",
-    "file": "src/ui/tamrielInk.js",
-    "old": "(mask ??= new Uint8Array(side * side))[(v + 1) * side + (u + 1)] = bits;",
-    "new": "(mask ??= new Uint8Array(side * side))[v * side + u] = bits;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "(row + 1) * side + 1);",
+    "new": "row * side);",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
   },
   {
     "name": "TESA13-tile-offset-dropped",
-    "file": "src/ui/tamrielInk.js",
-    "old": "ox = tx * ROAD_TILE - 1, oy = ty * ROAD_TILE - 1;",
-    "new": "ox = tx * ROAD_TILE, oy = ty * ROAD_TILE - 1;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "ox = tx * ROAD_TILE - 1,\n    oy = ty * ROAD_TILE - 1;",
+    "new": "ox = tx * ROAD_TILE ,\n    oy = ty * ROAD_TILE - 1;",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
   },
   {
     "name": "TESA13-tracks-as-roads",
-    "file": "src/ui/tamrielInk.js",
-    "old": "    if (mask) for (const c of pathChains(mask, side, side)) out[kind].push(",
-    "new": "    if (mask) for (const c of pathChains(mask, side, side)) out.roads.push(",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "  return { roads: chainsOf('roads'), tracks: chainsOf('tracks') };",
+    "new": "  return { roads: [...chainsOf('roads'), ...chainsOf('tracks')], tracks: [] };",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
@@ -91,16 +91,16 @@
   },
   {
     "name": "TESA13-paths-unpainted",
-    "file": "src/ui/tamrielInk.js",
-    "old": "    strokePaths(penOf(ctx, view, paperW, paperH).stroke, arenaRoadsIn(view.ox, view.oy, x1, y1), band, filters);",
-    "new": "    void 0;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "strokePaths(penOf(ctx, view, paperW, paperH).stroke, arenaRoadsIn(view.ox, view.oy, x1, y1), band, filters);",
+    "new": "void 0;",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
   },
   {
     "name": "TESA13-filters-not-handed",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/ink/pastBayPaint.js",
     "old": "arenaRoadsIn(view.ox, view.oy, x1, y1), band, filters);",
     "new": "arenaRoadsIn(view.ox, view.oy, x1, y1), band, {});",
     "tests": [
@@ -118,18 +118,18 @@
   },
   {
     "name": "TESA13-no-halo",
-    "file": "src/ui/tamrielInk.js",
-    "old": "        paintGlyph(ctx, marks[i].kind, at[i][0], at[i][1], halo, halo ? undefined : opts.inks?.[marks[i].kind]);",
-    "new": "        if (!halo) paintGlyph(ctx, marks[i].kind, at[i][0], at[i][1], halo, halo ? undefined : opts.inks?.[marks[i].kind]);",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "      paintGlyph(ctx, kind, at[i][0]",
+    "new": "      if (!isHalo) paintGlyph(ctx, kind, at[i][0]",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
   },
   {
     "name": "TESA13-no-hue",
-    "file": "src/ui/tamrielInk.js",
-    "old": "        paintGlyph(ctx, marks[i].kind, at[i][0], at[i][1], halo, halo ? undefined : opts.inks?.[marks[i].kind]);",
-    "new": "        paintGlyph(ctx, marks[i].kind, at[i][0], at[i][1], halo, undefined);",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "isHalo ? undefined : inks?.[kind]);",
+    "new": "undefined);",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "TESA13-marks-on-the-continent",
     "file": "src/ui/tamrielInk.js",
-    "old": "  if (!opts.continent) {\n    yield;\n    const pad = MARK_REACH_PX",
-    "new": "  if (true) {\n    yield;\n    const pad = MARK_REACH_PX",
+    "old": "  if (opts.continent) return [];\n",
+    "new": "",
     "tests": [
       "test/tesa13_mapink.test.js"
     ]

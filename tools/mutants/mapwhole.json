@@ -55,25 +55,25 @@
   },
   {
     "name": "MAP-WHOLE-raster-unread",
-    "file": "src/ui/tamrielInk.js",
-    "old": "const ras = rasterPass(ctx, job, pen.style, paperW);",
-    "new": "const ras = null;",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "const raster = rasterPass(ctx, job, pen.style, paperW);",
+    "new": "const raster = null;",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]
   },
   {
     "name": "MAP-WHOLE-dot-a-quarter",
-    "file": "src/ui/tamrielInk.js",
-    "old": "ras.dot((at[i] - view.ox) * s, (at[i + 1] - view.oy) * s, w);",
-    "new": "ras.dot((at[i] - view.ox) * s, (at[i + 1] - view.oy) * s, w / 4);",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "raster.dot(x, y, side);",
+    "new": "raster.dot(x, y, side / 4);",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]
   },
   {
     "name": "MAP-WHOLE-lay-dropped",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/ink/pastBayPaint.js",
     "old": "layDown(ctx, target, alpha);",
     "new": "void alpha;",
     "tests": [
@@ -82,9 +82,9 @@
   },
   {
     "name": "MAP-WHOLE-put-inverted",
-    "file": "src/ui/tamrielInk.js",
-    "old": "if (cov.any) target.putImageData(",
-    "new": "if (!cov.any) target.putImageData(",
+    "file": "src/ui/ink/pastBayPaint.js",
+    "old": "      if (cov.any) {",
+    "new": "      if (!cov.any) {",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "MAP-WHOLE-base-unpainted",
     "file": "src/ui/tamrielTiles.js",
-    "old": "      if (base) {",
-    "new": "      if (false && base) {",
+    "old": "      if (base) layBase(base, dpr, turn);",
+    "new": "      if (false) layBase(base, dpr, turn);",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "MAP-WHOLE-base-words-every-frame",
     "file": "src/ui/tamrielTiles.js",
-    "old": "        const settled =\n          baseWordsAt !== null &&\n          baseWordsAt === base.version &&\n          [...baseTiles.values()].every((t) => t.canvas && !t.job);",
-    "new": "        const settled = false && [...baseTiles.values()].every((t) => t.canvas && !t.job);",
+    "old": "const settled =\n      baseWordsAt !== null && baseWordsAt === base.version && [...baseTiles.values()].every((t) => t.canvas && !t.job);",
+    "new": "const settled =\n      false && [...baseTiles.values()].every((t) => t.canvas && !t.job);",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "MAP-WHOLE-base-version-unkept",
     "file": "src/ui/tamrielTiles.js",
-    "old": "          if (whole) baseWordsAt = base.version ?? null;",
-    "new": "          if (!whole) baseWordsAt = base.version ?? null;",
+    "old": "if (whole) baseWordsAt = base.version ?? null;",
+    "new": "if (!whole) baseWordsAt = base.version ?? null;",
     "tests": [
       "test/ui/mapwhole.test.js"
     ]

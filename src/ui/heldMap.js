@@ -119,7 +119,7 @@ import { readRaidMarksIn, raidMarksKey, placeTip, tipKey, readTip, RAID_MARK_CSS
 import { vendorMarkKey, VENDOR_MARK_CSS, VENDOR_RIM_CSS, VENDOR_LEGEND_TEXT, readVendorMarkIn } from './vendor/vendorMapMark.js';   // HOME-VENDOR: the trader's waypoint
 import { readQuestMarks, questMarksKey, QUEST_MARK_CSS, QUEST_LEGEND_TEXT, QUEST_HIT_PX, QUEST_MARK_LIFT, QUEST_RAID_LIFT, QUEST_FOLLOWED_TEXT } from './quest/questMarks.js';   // GUIDE5: where the quests point
 import {
-  buildInkModel, buildInkMarks, paintInkStatic, paintInkOverlay, zoomBand, clampView, scaleMinOf, SCALE_MAX,   // MAP-FIELD2: placeNames is inkMap's law still, but this sheet no longer inks the names
+  buildInkMarks, paintInkStatic, paintInkOverlay, zoomBand, clampView, scaleMinOf, SCALE_MAX,   // MAP-FIELD2: placeNames is inkMap's law still, but this sheet no longer inks the names
   syncMarksLayer,   // MAP-PAN: the place marks, one layer, shifted while the view pans
   paintInkMarks,   // Cyrodiil's halls, inked over the tiers' wash
   viewCentredOn, zoomAt, toPaper, toMap, BAND_MARKS, PARTY_LABEL_STACK, GATE_RING_MIN_PX,
@@ -144,7 +144,7 @@ import { dungeonMap3dOn, tamrielMapOn } from './map/mapSkin.js';   // EM3-3D: th
 // TAMRIEL1 (2026-10-08, Mac: "the entirety of tamriel ... connected as a gigantic map ... seen by players ingame"): the
 // continent inked round the Bay on the world sheet - the sheet's pan box grows to the whole frame, the home view stays
 // the Bay's own fit, and past that fit the sheet is on the continent (ui/tamrielInk.js; bible/03-World/Tamriel.md)
-import { tamrielInkFor, paintTamrielInk, paintPastBay, pastBayStamp, tamrielHoverAt, tamrielCityAt, tamrielCityBucket, onContinent, ARENA_KIND_GLYPHS, releasePastBayInk, viewLeavesBay, tamrielFindRows, tamrielFoundRows, tamrielQuestRows } from './tamrielInk.js';   // TESA2: the press's city beside the hover's; BAY-LEFT-MAPS C9: the find box's places past the Bay (FIND-FOUND: and the found)
+import { tamrielInkFor, paintTamrielInk, tamrielHoverAt, tamrielCityAt, tamrielCityBucket, onContinent, ARENA_KIND_GLYPHS, releasePastBayInk, viewLeavesBay, tamrielFindRows, tamrielFoundRows, tamrielQuestRows } from './tamrielInk.js';   // TESA2: the press's city beside the hover's; BAY-LEFT-MAPS C9: the find box's places past the Bay (FIND-FOUND: and the found)
 import { foundMadePlaces, discoveryGeneration } from '../systems/discovery.js';   // FIND-FOUND: the places past the Bay found, and when that moves
 import { eventWay } from '../systems/eventBoard.js';   // AUDIT FIND-FOUND F1: a homonym's way from the player, the board's own words
 import { tamrielFrameInBay, inBay } from '../world/tamriel/tamrielFrame.js';
@@ -154,7 +154,7 @@ import { arenaRoadsVersion } from '../world/arenaRoads.js';   // TESA13: and the
 import { pastBayPlacesVersion, pastBayPlaceSummary } from '../world/pastBayPlaces.js';   // TRAVEL-EVERYWHERE: the world's law of a place a journey goes to
 import { capitalOnPixel } from '../world/tamrielCapitals.js';
 import { portalLandAt } from '../systems/travel/pastBayTravel.js';   // PORTAL-ANYWHERE: the land a Portal Stone's portal reaches past the Bay   // TESA15: and the places the roads' regions laid
-import { createTamrielTiles } from './tamrielTiles.js';   // TESA15: the land past the Bay's paint, kept a tile at a time
+import { createPastBayTiles } from './pastBayTiles.js';   // the land past the Bay's paint, kept a tile at a time
 import { pageHas } from '../systems/pageQuery.js';   // MAP-WHOLE: the load probe's door behind the shot gate
 import { NOTE_MAX_CHARACTERS } from '../systems/automap/automap.js';
 /** PLUS-MAP: the 3D map's tool glyphs - line drawings in the button's own colour (currentColor). */
@@ -211,6 +211,7 @@ import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a 
 // F7: the port's own weapon needed the same law and could not import
 // this module to get it). Re-exported here, where MAP-FIELD put it.
 export { appRootFrom, APP_ROOT } from '../systems/appRoot.js';
+export { SPRITE, THUMB_ZONES, HAND_CHROMA, THUMB_GROW, CUFF_BAND, extendCuffs, keyThumbPixels, thumbBox } from './map/heldSprite.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 import { carriagePopUpDefaults, carriageToggleRefusalText, carriageTrip, carriageGoesTo, CARRIAGE_TEXT } from '../systems/travel/carriages.js';   // a carriage driver's map and popup, on this sheet
 import {
@@ -229,6 +230,12 @@ import { TRAVEL_VIEW_BUTTON } from '../scenes/travelView.js';   // TV1: the Over
 import { STAR_VIOLET_CSS } from './starfall/starMapMark.js';   // STAR6: a fallen star's violet
 import { STAR_CARD_TEXT } from '../systems/starfall/starWords.js';   // STAR6: its legend's word
 import { readFissureMarksIn, fissureMarksKey, FISSURE_BRASS_CSS, fissureLegendText } from './fissureMapMark.js';   // STOREFRONT: the season's Brass Fissures
+import { SPRITE, THUMB_ZONES } from './map/heldSprite.js';   // the painting's size, and where its thumbs rest
+import { takeHeldParts, layHeldParts } from './map/heldHands.js';
+import { keptPlaceName } from './map/keptPlaceNames.js';
+import { baySourceOf } from './ink/bayGrids.js';
+import { bayChainsFor } from './ink/bayChainsKeep.js';   // the Bay's lines, made on the map worker where there is one
+import { onMapInkLanded } from './ink/mapInkClient.js';
 import { capturePointer } from './pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 import { buttonLabel } from './teleportPopUp.js';   // a caller's own words on the teleport box's buttons
 import { playerPictureUrl, HELD_MAP_PICTURE } from '../systems/replacements/playerPictures.js';
@@ -237,8 +244,8 @@ export const HELD_MAP_URL = new URL('art/held-map.png', APP_ROOT ?? globalThis.d
 // The painting is asked for as this module loads. Asked for at the first open, it queued behind the boot's game files,
 // and the ink stood over the world with no paper under it. Each open's own loader then lands from the cache.
 export const HELD_ART_WARM = typeof Image === 'function' && globalThis.document ? Object.assign(new Image(), { src: HELD_MAP_URL }) : null;
-/** Its own pixels, and the stage's aspect. */
-export const SPRITE = Object.freeze({ w: 1648, h: 1086 });   // MAP-FIELD8: the FOURTH painting - wider (1648, not 1448), the same height
+/** The painting's address: the player's own (the Replacements pane), or the game's. */
+export const heldPaintingUrl = () => playerPictureUrl(HELD_MAP_PICTURE) ?? HELD_MAP_URL;
 /** MAP-FIELD4 (2026-09-19, Mac: "Try this instead"): THE SECOND
  *  PAINTING, and it changes the rules this module was built on.
  *
@@ -273,58 +280,6 @@ export const SPRITE = Object.freeze({ w: 1648, h: 1086 });   // MAP-FIELD8: the 
  *  column overhangs. The sheet measures x 270-1189, y 210-766; these
  *  are inset a few thousandths inside that for the ragged border. */
 export const PAPER = Object.freeze({ x0: 0.226, x1: 0.775, y0: 0.196, y1: 0.704 });   // MAP-FIELD8: the fourth painting's sheet measures x 364-1285, y 206-772 (tools/heldMapArtProbe.mjs); inset for the ragged border
-/** Where the thumbs rest ON the sheet, as fractions of the sprite. In
- *  each zone the sprite's own thumb is found and keyed back OVER the
- *  ink (keyThumbPixels); the rest of the zone is paper and lets the ink
- *  through. `side` names the edge the thumb reaches in from - the one
- *  nearer its own hand - which is what the search is seeded on, so each
- *  zone is drawn to START on that hand, outside the sheet.
- *
- *  The zones are drawn GENEROUSLY on purpose. Under a bare threshold a
- *  wide zone was a liability, because every dark speck it swept up
- *  landed on the map; under the blob key an island is dropped however
- *  dark it is, so the only cost of a wide zone is the work, and the
- *  only cost of a narrow one is a clipped thumb. */
-export const THUMB_ZONES = Object.freeze([
-  // MAP-FIELD8: the fourth painting's thumbs rest a little higher on the sheet (0.43-0.50 of the file) and reach less far in
-  Object.freeze({ x0: 0.190, x1: 0.300, y0: 0.400, y1: 0.725, side: 'left' }),
-  Object.freeze({ x0: 0.700, x1: 0.810, y0: 0.400, y1: 0.725, side: 'right' }),
-]);
-/** What a pixel's RED minus its BLUE must be under to SEED the thumb's
- *  blob. NOT a brightness - MAP-FIELD4's measurement is that brightness
- *  cannot do this job on any of the three paintings, and that on this
- *  one colour can.
- *
- *  The sheet is parchment: warm all the way through, from its cream
- *  middle to its burnt border, so red runs well ahead of blue
- *  everywhere on it. The gauntlets are steel under a warm light: warmed
- *  at their highlights but neutral, and at times cold, in their body.
- *
- *  Measured by tools/heldMapArtProbe.mjs over the two THUMBS - the only
- *  part of the glove this key ever sees - and over 340,918 pixels of
- *  sheet, its burnt border all round included: under this line sit 36%
- *  of the thumb and 5 pixels of the sheet. Five in three hundred
- *  thousand, and each of them a speck in a crack, which the flood in
- *  keyThumbPixels drops as an island. So what this line claims is glove
- *  very nearly always IS glove, and the two thirds of the thumb it
- *  misses are recovered by shape rather than by loosening it.
- *
- *  (An earlier draft of this comment claimed 61% and ZERO. Both came
- *  from a narrower sample - it took in the forearms, which are darker
- *  than the thumbs, and missed the cracks. The probe measures the
- *  population the key actually works on.)
- *
- *  A luma cut cannot do this at all: measured on the same art, the
- *  sheet's burnt border falls to 37 while the glove's lit ridges reach
- *  212. That is not a near miss, it is a total overlap - which is why
- *  three paintings of brightness-keying left parchment on the map. */
-export const HAND_CHROMA = 75;
-/** The radius of the CLOSE in step 3 of keyThumbPixels, in sprite
- *  pixels: a gap of at most twice this is bridged, and the thumb's
- *  outline is left where it was - except against a zone's own edge,
- *  where the erode treats off-zone as kept and so cannot pull the blob
- *  back, so a blob within `grow` of an edge keeps its bulge. */
-export const THUMB_GROW = 4;
 /** MAP-FIELD2 (Mac, 2026-09-18): "...and is full screen with a BLACK
  *  BACKGROUND" - and MAP-FIELD4, which ended that law.
  *
@@ -340,72 +295,6 @@ export const THUMB_GROW = 4;
  *  Recorded as a departure in bible/10-UI/Held-Map-Arc.md. If a
  *  matted painting is ever supplied again it comes back from there,
  *  keyed to that file - it must not be revived by feel. */
-
-/** MAP-FIELD2, Mac's second look: "there's still a gap at the bottom of
- *  the arms, any way you can author the gap?"
- *
- *  There is, and cropping alone could not close it. The cuffs are CUT
- *  BY THE FRAME - the painting simply stops partway down the forearms -
- *  but not on one row: measured by column (tools/heldMapArtProbe.mjs),
- *  the cut ends run from 0.866 to 0.893 of the file. HELD_MAP_BITE
- *  carries the lowest of them off the bottom edge on its own, which is
- *  why the first fix looked right and Mac still saw a gap; the ones
- *  that end higher leave notches bitten out of the arms, and no further
- *  crop closes those - pushing the sprite down far enough to bury them
- *  takes the paper off the screen with it.
- *
- *  So the pixels are AUTHORED. A column whose art ends in the CUFF BAND
- *  - at or below `foot`, which is to say a column the frame cut - has
- *  its lowest opaque pixel carried straight down to the foot of the
- *  sprite. The arms read as continuing off the bottom edge, which is
- *  what a held thing does.
- *
- *  MAP-FIELD4: the test is WHERE THE COLUMN ENDS, and the band is the
- *  measurement that makes it safe. Two other tests were tried on this
- *  painting and both were wrong. Asking whether the column falls
- *  outside PAPER's x range smears the sheet's own torn edge, because
- *  PAPER is inset a few pixels inside the parchment. Asking whether it
- *  ends below the sheet smears the whole parchment, because the sheet's
- *  ragged bottom (to 0.7330) hangs lower than PAPER's foot.
- *
- *  AUDIT MAP-FIELD: THE BAND'S MARGIN IS SMALL, and the first draft of
- *  this comment said the opposite. It claimed every column under the
- *  sheet ends by 0.737, every cuff at 0.866, and NOTHING in between -
- *  then contradicted itself in its own next sentence, which named what
- *  does end in between. Measured: 64 columns end between the sheet's
- *  lowest row (0.7330) and the highest cut cuff (0.8656), running up
- *  to 0.8435. They are the HAND'S OWN SILHOUETTE - the arm beside the
- *  sheet, drawn to end where it ends, which a streak would ruin.
- *
- *  So the empty band is 0.8435 to 0.8656 - twenty-three rows, not a
- *  hundred and forty-five - and CUFF_BAND sits in it with about six
- *  rows of headroom above and seventeen below. Enough for this
- *  painting; not enough to be casual about, since a repainted arm
- *  eight pixels lower puts silhouette columns under the band and
- *  streaks them. The art probe measures the gap and pins the band
- *  inside it, which is the only reason to trust the number.
- *
- *  `alphaMin` is MORE THAN HALF OPAQUE, not merely visible. A column's
- *  foot has to be a pixel the painter put there: the anti-aliased
- *  fringe below it is half air, and carrying a fringe pixel's colour
- *  down the screen at full opacity paints a streak the arm never had.
- *
- *  Pure, in place, over RGBA bytes - the same shape as the key. */
-export function extendCuffs(data, w, h, foot = CUFF_BAND, alphaMin = 128) {
-  const band = foot * h;
-  for (let x = 0; x < w; x++) {
-    let last = -1;
-    for (let y = h - 1; y >= 0; y--) if (data[((y * w) + x) * 4 + 3] > alphaMin) { last = y; break; }
-    if (last < band || last >= h - 1) continue;   // not a column the frame cut
-    const i = ((last * w) + x) * 4;
-    const r = data[i], g = data[i + 1], b = data[i + 2];
-    for (let y = last + 1; y < h; y++) {
-      const j = ((y * w) + x) * 4;
-      data[j] = r; data[j + 1] = g; data[j + 2] = b; data[j + 3] = 255;
-    }
-  }
-  return data;
-}
 
 /** MAP-FIELD2 (Mac, 2026-09-18): "the held map should be at the bottom
  *  of the screen, arms should sit slighty below where there is no gap".
@@ -486,17 +375,6 @@ export function heldStageRect(vw, vh) {
   sy -= Math.max(0, sy + sh * PAPER.y1 - foot);
   return { x: sx, y: sy, w: sw, h: sh };
 }
-/** Where the CUFF BAND begins, as a fraction of the sprite's height:
- *  the line above which a column's art ends because it was DRAWN to end
- *  there, and below which it ends because the frame cut it. It is what
- *  tells extendCuffs an arm to carry off the screen from a silhouette
- *  to leave alone.
- *
- *  Measured: the hand's silhouette columns end as low as 0.8435 and
- *  the cut cuffs begin at 0.8656, so the gap this sits in is 23 rows
- *  and this line has about six rows of headroom. See extendCuffs for
- *  why that margin is smaller than it first looks. */
-export const CUFF_BAND = 0.827;   // MAP-FIELD8: the fourth painting's silhouette columns end by 0.8158 and its cut cuffs begin at 0.8379 (tools/heldMapArtProbe.mjs) - a 24-row gap, the band in its middle with eleven rows either side
 
 
 // ── THE CLOCKS (skin) ────────────────────────────────────────────
@@ -556,11 +434,6 @@ const el = (t, cls, txt) => {
   if (txt != null) n.textContent = txt;
   return n;
 };
-
-// The chains are built once per data set and kept - the bay does not
-// change shape between opens. Keyed on the height bytes; the roads
-// reference rides in the record so a network that lands later rebuilds.
-const _chainCache = new WeakMap();
 
 export class HeldMapWindow {
   /** deps: the classic map's own bag (ui/travel/travelMapDoor.js lists it)
@@ -756,6 +629,7 @@ export class HeldMapWindow {
     // WAYPOINTS (2026-10-06): the flags - the store's own list, read at each paint; a change repaints the sheet and its key
     this._wpHover = null;
     this._stopWaypoints = onWaypoints(() => { this._dirty = true; this._keySig = ''; });
+    this._stopInkLanded = onMapInkLanded(() => this._inkAgain());
     this._tipKey = '';
     this._hoverAt = null;   // where the pointer last hovered, paper and client - a poll refreshes the card under it
     this._tipUntil = null;  // WB13c: a tap's card stands until this clock
@@ -1115,6 +989,7 @@ export class HeldMapWindow {
     noticeRelease(this);
     noticeRelease(this._infoOwner);
     this._stopWaypoints?.(); this._stopWaypoints = null;   // WAYPOINTS: no listener outlives the window
+    this._stopInkLanded?.(); this._stopInkLanded = null;
     this._marksLayer = null;   // MAP-PAN: the marks' canvas goes with the window
     closeWaypointMenu('heldmap');   // ...nor its menu
     this._unmountChrome();
@@ -1355,7 +1230,7 @@ export class HeldMapWindow {
           band: env.band, filters: this.filters, inks: this._markInks(), placesIn: this.deps.tamrielPlacesIn ?? null,
           portsOnly: this.portsFilter,   // BAY-LEFT-MAPS (C11): the Ports filter past the Bay too - a port alone, its anchor beside it
           seatAt: (c) => this.deps.seatAt?.({ mapId: c.mapId }) ?? null,   // WW7-6: a seat past the Bay ringed as the Bay's (its ring moves with the marks' version)
-          tiles: (this._pastBayTiles ??= createTamrielTiles({ paint: (c, v, w, h, o, job) => paintPastBay(c, v, { ...o, paperW: w, paperH: h }, job), stamp: pastBayStamp })), dpr: env.dpr, settling };
+          tiles: (this._pastBayTiles ??= createPastBayTiles()), dpr: env.dpr, settling };
         // MAP-PAN: the place marks are one layer. A pan shifts it; a zoom, or a pan that
         // walks off what was baked, paints them again. The key is everything but the pan.
         // One opts object, so the bake and the inline ink (no 2D context on the layer) cannot drift.
@@ -1894,32 +1769,14 @@ export class HeldMapWindow {
   _ensureWorldModel() {
     const bytes = this.deps.woods?.heightMapBuffer;
     if (!bytes) return null;
-    const net = this.deps.roads?.() ?? null;
-    const maps = this.deps.maps;
-    const regionCount = maps?.regionCount ?? 0;
-    // AUDIT-MAP2: the INK's region read is the maps file's own
-    // getRegionIndexAt where the host hands a real MapsFile - it carries
-    // the two fixups (politic 64 is the High Rock sea coast, region 31;
-    // the bad byte 105 is the Wrothgarian Mountains) that a bare -128
-    // turns into "nameless", and a nameless pixel erases the border on
-    // its neighbour's side too. The hover and the coordinates name keep
-    // the classic window's own bare read, as the classic does.
-    const regionAt = (x, y) => {
-      const r = typeof maps?.getRegionIndexAt === 'function' ? maps.getRegionIndexAt(x, y) : (maps?.getPoliticIndex?.(x, y) ?? -1) - 128;
-      return r >= 0 && r < regionCount ? r : -1;
-    };
-    let rec = _chainCache.get(bytes);
-    if (!rec || rec.net !== net || rec.width !== this._size.width || rec.height !== this._size.height) {
-      const m = buildInkModel({
-        width: this._size.width, height: this._size.height, heightBytes: bytes,
-        climateAt: (x, y) => this.deps.getClimateIndex?.(x, y) ?? -1,
-        regionAt, regionCount, roads: net,
-      });
-      rec = { net, width: this._size.width, height: this._size.height, chains: m };
-      _chainCache.set(bytes, rec);
-      this._marksDirty = true;
-    }
-    if (this._model?.coast !== rec.chains.coast) this._model = { ...rec.chains, marks: [] };
+    const { chains, isPending } = bayChainsFor(baySourceOf({
+      width: this._size.width, height: this._size.height, heightBytes: bytes,
+      climateAt: (x, y) => this.deps.getClimateIndex?.(x, y) ?? -1,
+      maps: this.deps.maps, roads: this.deps.roads?.() ?? null,
+    }));
+    // the marks are no part of the chains: they stand while the lines are still being made
+    if (this._model?.coast !== chains.coast || this._model.isPending !== isPending)
+      this._model = { ...chains, marks: this._model?.marks ?? [], isPending };
     if (this._marksDirty) {
       this._marksDirty = false;
       this._marksVersion = (this._marksVersion ?? 0) + 1;
@@ -3077,8 +2934,7 @@ export class HeldMapWindow {
     // AUDIT-MAP A9: a summary with no region index (a stub, a malformed
     // row) names nothing rather than throwing out of every paint
     if (!Number.isInteger(summary?.regionIndex)) return '';
-    const region = this.deps.maps?.getRegion?.(summary.regionIndex);
-    return region?.mapNames?.[summary.mapIndex] ?? '';
+    return keptPlaceName(this.deps.maps, summary.regionIndex, summary.mapIndex);
   }
 
   /** The classic wrapper's own pick shape, verbatim - and for a bare
@@ -3611,9 +3467,9 @@ export class HeldMapWindow {
     // the rise waits for the paper (a stand-in DOM's image has no decode, and nothing to wait for)
     this._artIn = typeof sprite.decode !== 'function';
     this._artWait = 0;
-    sprite.onload = () => { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); this._artIn = true; };
+    sprite.onload = () => takeHeldParts(sprite, (parts) => this._layHands(parts, sheet, hands));
     sprite.onerror = () => { this._artIn = true; };
-    sprite.src = playerPictureUrl(HELD_MAP_PICTURE) ?? HELD_MAP_URL;   // the player's own painting (the Replacements pane)
+    sprite.src = heldPaintingUrl();
 
     const top = el('div', 'hmtop');
     const label = el('div', 'hmlabel', '');
@@ -3992,59 +3848,16 @@ export class HeldMapWindow {
     this._chrome = null;
   }
 
-  /** The thumbs, keyed back over the ink: inside each of THUMB_ZONES
-   *  the sprite's own thumb is found as one blob reaching in from that
-   *  hand's side (keyThumbPixels) and copied onto the hands canvas,
-   *  everything else left clear. The painting's matte is keyed here too
-   *  Runs once, when the sprite has loaded; a document with no 2D
-   *  context (node) skips it. */
-  /** The sprite as the stage actually shows it: the painting, with the
-   *  arms carried off the bottom edge. The <img> is only the loader.
-   *
-   *  MAP-FIELD4: this used to key the first painting's black matte out
-   *  here as well. That art is gone and so is the key - Mac's second
-   *  painting carries its own alpha, and keying grey gauntlets by
-   *  brightness would punch holes through them. A failure here leaves
-   *  the canvas blank rather than putting a slab over the world, which
-   *  is the safer of the two. */
-  _paintSheet(sprite, sheet) {
+  /** The painting's cut parts laid on the stage, and the kept ink laid out again round the thumbs they found. A part that
+   *  would not lie leaves its canvas blank, never a slab over the world. */
+  _layHands(parts, sheet, hands) {
+    this._artIn = true;
+    if (this.done || !parts) return;
     try {
-      const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
-      const ctx = sheet.getContext?.('2d', { willReadFrequently: true });   // FIELD 2026-09-27: read back (textureReplacement.decodePng's note)
-      if (!ctx) return;
-      sheet.width = w; sheet.height = h;
-      ctx.drawImage(sprite, 0, 0, w, h);
-      const img = ctx.getImageData(0, 0, w, h);
-      extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it
-      ctx.putImageData(img, 0, 0);
+      this._thumbBoxes = layHeldParts(parts, sheet, hands);
+      this._inkAgain();   // the static key does not carry the hands
     } catch (e) {
-      console.warn('[heldmap] the sheet would not paint', e);
-    }
-  }
-
-  _keyHands(sprite, hands) {
-    try {
-      const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
-      const off = document.createElement('canvas');
-      off.width = w; off.height = h;
-      const octx = off.getContext?.('2d', { willReadFrequently: true });   // FIELD 2026-09-27: a readback per thumb zone
-      const hctx = hands.getContext?.('2d');
-      if (!octx || !hctx) return;
-      hands.width = w; hands.height = h;
-      octx.drawImage(sprite, 0, 0, w, h);
-      this._thumbBoxes = THUMB_ZONES.map((z) => {
-        const x0 = Math.floor(z.x0 * w), y0 = Math.floor(z.y0 * h);
-        const zw = Math.ceil((z.x1 - z.x0) * w), zh = Math.ceil((z.y1 - z.y0) * h);
-        const img = octx.getImageData(x0, y0, zw, zh);
-        keyThumbPixels(img.data, zw, zh, z.side);
-        hctx.putImageData(img, x0, y0);
-        return thumbBox(img.data, zw, zh, x0, y0, w, h);
-      });
-      // DISC25-A: the kept ink was laid out against the zones before the sprite loaded - lay it again against the
-      // thumbs the key found (the static key does not carry the hands)
-      this._inkAgain();
-    } catch (e) {
-      console.warn('[heldmap] the hands would not key', e);
+      console.warn('[heldmap] the hands would not paint', e);
     }
   }
 
@@ -4420,126 +4233,4 @@ export function rgbaCss(rgba) {
   if (!Array.isArray(rgba) || rgba.length < 3) return null;
   const a = rgba.length > 3 ? rgba[3] / 255 : 1;
   return `rgba(${rgba[0]}, ${rgba[1]}, ${rgba[2]}, ${Math.round(a * 1000) / 1000})`;
-}
-
-
-/** MAP-FIELD3/4: THE THUMB IS ONE BLOB, AND IT IS FOUND BY COLOUR.
- *
- *  Three paintings in, the lesson is that BRIGHTNESS never parted glove
- *  from parchment. On Mac's first two it could not: bronze up to luma
- *  148 against shaded parchment down to 130, and saturation no better
- *  (sheet 0.45-0.50, glove 0.50-0.68). Keying on it kept slabs of
- *  shadowed sheet and laid them over the ink. On this painting the
- *  sheet's middle is bright enough to cut, but its BURNT BORDER is not
- *  - so a luma cut kept the border instead, in a ragged halo round each
- *  thumb.
- *
- *  What parts them here is WARMTH, and then SHAPE, on four steps:
- *
- *  1. SEED on red-minus-blue under `chroma`. The sheet is parchment and
- *     warm everywhere, border included; the steel is not. Five pixels
- *     of 340,918 of sheet fall under this line - see HAND_CHROMA. An
- *     earlier draft of THIS sentence said none at all, which was the
- *     narrower sample, and is corrected at the constant itself.
- *  2. FLOOD from the zone's outer column - `side` names the one nearer
- *     that thumb's own hand. The thumb reaches in from there, so
- *     whatever the flood cannot reach is sheet and goes clear, however
- *     dark it is. This is what drops the sheet's own cracks and stains.
- *  3. CLOSE by `grow`, which bridges the warm lit bands inside the
- *     steel that step 1 would not claim - grow then shrink by the same,
- *     so a gap of at most twice `grow` is bridged while it is interior
- *     and the outline returns to where the paint put it - bar a zone's
- *     own edge, where it stays out (see THUMB_GROW).
- *     Growing alone does not answer it: it bridges nothing that reaches
- *     the silhouette and leaves a pale rim round the thumb.
- *  4. FILL what is enclosed, which takes the warm highlights left
- *     inside the blob. Without this the thumb's own shine comes out as
- *     pinholes of map showing through the glove.
- *
- *  Pure, in place, over one zone's RGBA bytes - the same shape as the
- *  other key, and pinned the same way. */
-/**
- * DISC25-A: the box round the pixels keyThumbPixels KEPT in a zone (alpha above zero), as fractions of the whole
- * sprite (`x0`, `y0`: the zone's own corner in sprite pixels; `sw`, `sh`: the sprite's size) - null where it kept
- * nothing, so the caller falls back to the zone.
- */
-export function thumbBox(data, zw, zh, x0, y0, sw, sh) {
-  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
-  for (let y = 0; y < zh; y++) {
-    for (let x = 0; x < zw; x++) {
-      if (!data[(y * zw + x) * 4 + 3]) continue;
-      if (x < bx0) bx0 = x; if (x > bx1) bx1 = x;
-      if (y < by0) by0 = y; if (y > by1) by1 = y;
-    }
-  }
-  if (!(bx1 >= bx0) || !(sw > 0) || !(sh > 0)) return null;
-  return { x0: (x0 + bx0) / sw, x1: (x0 + bx1 + 1) / sw, y0: (y0 + by0) / sh, y1: (y0 + by1 + 1) / sh };
-}
-
-export function keyThumbPixels(data, w, h, side = 'left', chroma = HAND_CHROMA, grow = THUMB_GROW) {
-  const n = w * h;
-  if (n <= 0 || data.length < 4 * n) return data;
-  const keep = new Uint8Array(n);
-  const stack = [];
-  // MAP-FIELD4: OFF THE PAINTING IS NOT GLOVE. A transparent pixel has
-  // no colour to read - it comes back as red 0, blue 0, so a difference
-  // of 0 - and without this the flood would run out through the clear
-  // ground around the hand and call the whole zone thumb.
-  const steel = (i) => {
-    const j = i * 4;
-    return data[j + 3] > 128 && data[j] - data[j + 2] < chroma;
-  };
-  // 2. the flood, seeded down the column nearest this thumb's own hand
-  const col = side === 'right' ? w - 1 : 0;
-  for (let y = 0; y < h; y++) { const i = (y * w) + col; if (steel(i)) { keep[i] = 1; stack.push(i); } }
-  while (stack.length) {
-    const i = stack.pop();
-    const x = i % w, y = (i - x) / w;
-    if (x > 0 && !keep[i - 1] && steel(i - 1)) { keep[i - 1] = 1; stack.push(i - 1); }
-    if (x < w - 1 && !keep[i + 1] && steel(i + 1)) { keep[i + 1] = 1; stack.push(i + 1); }
-    if (y > 0 && !keep[i - w] && steel(i - w)) { keep[i - w] = 1; stack.push(i - w); }
-    if (y < h - 1 && !keep[i + w] && steel(i + w)) { keep[i + w] = 1; stack.push(i + w); }
-  }
-  // 3a. the CLOSE: grow by `grow` rings, then shrink by the same. A gap
-  // narrower than twice `grow` is bridged by the growing and cannot be
-  // reopened by the shrinking - it is interior by then - while the
-  // silhouette itself comes back to where it was. Each ring is
-  // collected in full BEFORE any of it is taken, so one pass moves the
-  // edge by exactly one pixel and not by the width of the zone.
-  for (let g = 0; g < grow; g++) {
-    const ring = [];
-    for (let i = 0; i < n; i++) {
-      if (keep[i]) continue;
-      const x = i % w, y = (i - x) / w;
-      if ((x > 0 && keep[i - 1]) || (x < w - 1 && keep[i + 1])
-        || (y > 0 && keep[i - w]) || (y < h - 1 && keep[i + w])) ring.push(i);
-    }
-    for (const i of ring) keep[i] = 1;
-  }
-  for (let g = 0; g < grow; g++) {
-    const ring = [];
-    for (let i = 0; i < n; i++) {
-      if (!keep[i]) continue;
-      const x = i % w, y = (i - x) / w;
-      // off the zone counts as kept: the thumb runs on into the hand,
-      // and eating its outer edge would peel the blob off that side
-      if ((x > 0 && !keep[i - 1]) || (x < w - 1 && !keep[i + 1])
-        || (y > 0 && !keep[i - w]) || (y < h - 1 && !keep[i + w])) ring.push(i);
-    }
-    for (const i of ring) keep[i] = 0;
-  }
-  // 3b. the fill: whatever the outside cannot reach is inside the thumb
-  const open = new Uint8Array(n);
-  for (let y = 0; y < h; y++) for (const x of [0, w - 1]) { const i = (y * w) + x; if (!keep[i] && !open[i]) { open[i] = 1; stack.push(i); } }
-  for (let x = 0; x < w; x++) for (const y of [0, h - 1]) { const i = (y * w) + x; if (!keep[i] && !open[i]) { open[i] = 1; stack.push(i); } }
-  while (stack.length) {
-    const i = stack.pop();
-    const x = i % w, y = (i - x) / w;
-    if (x > 0 && !keep[i - 1] && !open[i - 1]) { open[i - 1] = 1; stack.push(i - 1); }
-    if (x < w - 1 && !keep[i + 1] && !open[i + 1]) { open[i + 1] = 1; stack.push(i + 1); }
-    if (y > 0 && !keep[i - w] && !open[i - w]) { open[i - w] = 1; stack.push(i - w); }
-    if (y < h - 1 && !keep[i + w] && !open[i + w]) { open[i + w] = 1; stack.push(i + w); }
-  }
-  for (let i = 0; i < n; i++) if (open[i]) data[i * 4 + 3] = 0;
-  return data;
 }
