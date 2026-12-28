@@ -48,8 +48,9 @@ beforeEach(() => {
   heard = [];
   registerPresenter({ hudText: (t) => { heard.push(t); return true; } });
 });
-function sworn({ mobileType = M.Orc, rank = 1, state = 'with', loyalty = 60, xp = 0 } = {}) {
-  const r = N.revenantDeed(me, { mobileType, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster' }, 'fled', { mobileType, rolls: () => 0 });
+/** A revenant sworn to me. `id` fixes the id its draws are made on; left out, the deed mints a fresh one. */
+function sworn({ mobileType = M.Orc, rank = 1, state = 'with', loyalty = 60, xp = 0, id = undefined } = {}) {
+  const r = N.revenantDeed(me, { mobileType, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster', _voiceId: id }, 'fled', { mobileType, rolls: () => 0 });
   r.rank = rank;
   const s = N.revenantSpared(me, { revenant: { id: r.id } }, { state });
   N.revenantCompanionUpdate(me, s.id, (c) => { c.loyalty = loyalty; c.xp = xp; });
@@ -319,7 +320,8 @@ test('RVN-STARS THE ROAD\'S OATH: a loss of loyalty less by its `loyal`, its fra
 test('RVN-STARS THE ROAD ABROAD: `odds` its strength (ERRAND.ODDS.PER a point), `road` a share off the days, `haul` a share more of the gold and the goods - never the pieces; AUDIT RVN-STARS S2, S3: the sky it set out with (its road held by the clamp - the Vigil\'s longer road kept; its odds and haul through a reload that changed its sky at home); S5: Fortune\'s Road\'s hard road brings back nothing; S14: a piece and a fine good a day of its own road (mutants: the odds unread; the road unread; the haul unread; the pieces scaled; the sky unkept; the clamp the place\'s days; the bold unread; the days the place\'s)', async () => {
   const { materialOf } = await import('../../../src/net/professionLaw.js');
   const fineOf = (h) => h.units.reduce((n, [k, c]) => n + ((materialOf(k, () => 1)?.tier ?? 1) >= E.ERRAND.UNITS.FINE_TIER ? c : 0), 0);
-  const r = sworn({ rank: 2, xp: 2100 });   // level 8: seven points and one for its rank
+  // fixed ids: the part days below are counted over 300 draws on them, so a fresh id a run would fail the count by luck
+  const r = sworn({ rank: 2, xp: 2100, id: 'rvstar-road' });   // level 8: seven points and one for its rank
   const p = E.errandPlace('HighRock'), bm = E.errandPlace('BlackMarsh');
   assert.equal(E.errandOdds(rec(r), p), 0.65);
   assert.equal(E.errandMinutes(rec(r), bm), 4 * DAY);
@@ -345,7 +347,7 @@ test('RVN-STARS THE ROAD ABROAD: `odds` its strength (ERRAND.ODDS.PER a point), 
   const partOf = (x, s2) => (idStream(`${x.id}`, `errand-part:${s2}`)() < 4 * (1 - 0.15) - 3 ? 1 : 0);
   const mostFine = [0, 0];
   let mostBare = 0, parts = 0;
-  const bare = sworn({ rank: 2, xp: 2100 });
+  const bare = sworn({ rank: 2, xp: 2100, id: 'rvstar-road-bare' });
   for (let s2 = 0; s2 < 300; s2++) {
     const pt = partOf(r, s2);
     parts += pt;
@@ -368,14 +370,14 @@ test('RVN-STARS THE ROAD ABROAD: `odds` its strength (ERRAND.ODDS.PER a point), 
   assert.ok(wonBy[0] > 30 && wonBy[1] > 20, `won without a part day and with one: ${wonBy}`);
   assert.deepEqual(E.errandHaul(rec(r), at(false), { level: 12 }), { won: false, gold: 0, units: [], items: [] }, 'a hard road brings back nothing');
   // S2: the Vigil's longer road survives the clamp
-  const v = sworn({ rank: 5, xp: 75, state: 'away' });
+  const v = sworn({ rank: 5, xp: 75, state: 'away', id: 'rvstar-road-vigil' });
   RC.setSwornStars(v.id, ['r_loy1', 'r_rest1', 'r_bound', 'r_rest2', 'r_vigil']);
   RC.sendOnErrand(v.id, 'BlackMarsh', 'forage', { now: T0, seed: 2 });
   RC.revenantParty().wake(T0);
   assert.equal(rec(v).companion.errand.until, T0 + Math.round(4 * DAY * 1.1), '10% longer, kept');
   assert.equal(E.errandUntil(rec(v).companion.errand, T0 - 3 * DAY), T0 - 3 * DAY + Math.round(4 * DAY * 1.1), 'the clamp its own road');
   // S3: a reload of a save made abroad, its sky changed at home since - the errand keeps the sky it set out with
-  const w = sworn({ rank: 3, state: 'away' });
+  const w = sworn({ rank: 3, state: 'away', id: 'rvstar-road-reload' });
   RC.sendOnErrand(w.id, 'BlackMarsh', 'forage', { now: T0, seed: 7 });
   const first = E.errandHaul(rec(w), rec(w).companion.errand, { level: 12 });
   const save = JSON.parse(JSON.stringify(modSaveRecords()));
