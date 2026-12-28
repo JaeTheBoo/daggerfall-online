@@ -14,7 +14,7 @@ import { MOBILE_TYPES as M } from '../../../src/characters/mobile/mobileTypes.js
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { drainFoeFatigue, drainLeavesEmpty, staggerAtEmptyDrains, restoreFoeFatigue } from '../../../src/characters/enemy/foeFatigue.js';
 import { setTacticsClock, resetTactics, noteLocalPlayer, windupStruck, staggeredNow, poiseTrack } from '../../../src/ai/tactics.js';
-import { liveBlows, resetBlows, BLOW_COOLDOWN_MIN } from '../../../src/ai/foeBlows.js';
+import { liveBlows, resetBlows, BLOW_CHANCE, BLOW_COOLDOWN_MIN } from '../../../src/ai/foeBlows.js';
 import { blowWire } from '../../../src/ai/puppetBlows.js';
 import { TELL, catchesSecondWind } from '../../../src/ai/tells.js';
 
@@ -24,6 +24,8 @@ const FRAME_SECONDS = 1 / 60;
 const EMPTYING_DRAIN = 1e6;
 /** A bare orc weighs as a medium foe: staggered 1.2 s. */
 const ORC_STAGGER_SECONDS = 1.2;
+/** A roll that passes the chance to wind up a blow: a foe drawing it winds one up as soon as it may. */
+const WINDUP_ROLL = BLOW_CHANCE / 2;
 let clockSeconds = 0;
 setTacticsClock(() => clockSeconds);
 beforeEach(() => {
@@ -70,6 +72,12 @@ function thinkingFoe(options) {
   runFoes([foe], 0.1);
   assert.ok(foe.ai._tac, 'its brain stands');
   return foe;
+}
+
+/** Fixes every random roll at WINDUP_ROLL until the test of context `t` ends, so each run of it is the same run: on
+ *  live rolls a foe can wait longer for its next wind-up than a second wind lasts. */
+function fixRolls(t) {
+  t.mock.method(Math, 'random', () => WINDUP_ROLL);
 }
 
 /** Steps until the foe winds up a blow; answers the blow, or null. */
@@ -137,18 +145,20 @@ test('an elite or stronger foe catches a second wind: no fatigue stagger for SEC
   assert.equal(drainFoeFatigue(foe, 100), true, 'its second wind spent');
 });
 
-test('the second wind holds off fatigue staggers only: a blow past its poise still staggers an elite after the 3 s guard', () => {
+test('the second wind holds off fatigue staggers only: a blow past its poise still staggers an elite after the 3 s guard', (t) => {
+  fixRolls(t);
   const foe = thinkingFoe({ marks: { eliteFoe: true } });
   assert.equal(drainFoeFatigue(foe, EMPTYING_DRAIN), true);
   runFoes([foe], foe.ai.staggerUntil + TELL.STAGGER_IMMUNE + 0.1 - clockSeconds);
   foe.ai._tac.blowReady = 0;
   assert.ok(untilWindup(foe, 30), 'it winds up again');
   assert.ok(clockSeconds < foe.ai._tac.secondWindUntil, 'inside its second wind');
-  foe.ai._tac.blow.guard = 'poise'; // an elite's blow is iron one time in three, and iron never breaks
+  foe.ai._tac.blow.guard = 'poise'; // the fixed roll makes an elite's blow iron, and iron never breaks
   assert.equal(windupStruck(foe.ai, foe.entity, 600, 999), 'stagger');
 });
 
-test('an empty foe winding up: its wind-up breaks, its mark shatters and its blow\'s cooldown begins', () => {
+test('an empty foe winding up: its wind-up breaks, its mark shatters and its blow\'s cooldown begins', (t) => {
+  fixRolls(t);
   const foe = thinkingFoe();
   assert.ok(untilWindup(foe), 'it wound one up');
   const start = clockSeconds;
