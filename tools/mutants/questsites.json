@@ -829,7 +829,7 @@
   {
     "name": "QF-the-quest-world-unwired",
     "file": "src/scenes/questWorld.js",
-    "old": "    questBlock: (name) => fabricQuestBlock(name, blocks),",
+    "old": "    questBlock: (name) => (isCapitalGround(name) ? FABRIC_NO_BUILDINGS : fabricQuestBlock(name, blocks)),",
     "new": "    questBlock: (name) => null,",
     "tests": [
       "test/systems/quest/questfabric.test.js",
@@ -875,7 +875,7 @@
   {
     "name": "QF-the-own-cells-walked",
     "file": "src/scenes/questWorld.js",
-    "old": "    const walked = townSitesIndex({ ...questWorld, questBlock: (name) => (imperialBlockOf(name)?.kind === 'own' ? FABRIC_NO_BUILDINGS : null) }, loc);",
+    "old": "    const walked = townSitesIndex({ ...questWorld, questBlock: (name) => (imperialBlockOf(name)?.kind === 'own' ? FABRIC_NO_BUILDINGS : questWorld.questBlock(name)) }, loc);",
     "new": "    const walked = townSitesIndex(questWorld, loc);",
     "tests": [
       "test/systems/quest/auditrelease_r25f.test.js"

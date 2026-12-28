@@ -619,12 +619,14 @@ const NAMED = new Set([0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
  * THE BUILDINGS: each classic block's own records (its RMB's building data, up to its record count) in grid order, the
  * named ones alone, each under a name seed of the capital's (1 to 65535), its sector the cell and its location id the
  * capital's.
- * TESA11: `seedBase` a slice's (its ordinal's 64 sectors), so no two slices' buildings share a seed.
+ * TESA11: `seedBase` a slice's (its ordinal's 64 sectors), so no two slices' buildings share a seed. The capital's own
+ * ground (isCapitalGround) is never read: it holds none, and reading it builds the capital's landmarks.
  * @param {string[]} blockNames @param {(name: string) => any} blockOf @param {number} k @param {number} locationId
  */
 export function capitalBuildings(blockNames, blockOf, k, locationId, seedBase = 0) {
   const out = [];
   blockNames.forEach((name, sector) => {
+    if (isCapitalGround(name)) return;
     const fh = blockOf(name)?.rmbBlock?.fldHeader;
     if (!fh) return;
     const n = fh.numBlockDataRecords ?? 0;
@@ -837,6 +839,17 @@ export function capitalPortBlocks({ footprint = null, gateThings = null } = {}) 
     }
   }
   return out;
+}
+/** The names capitalPortBlocks lays, the same at every call: read off it once. @type {Set<string>|null} */
+let _groundNames = null;
+/**
+ * Whether a block is the ground of a capital's own (capitalPortBlocks): its lake, its gardens, its approaches or a
+ * landmark's square. None holds a building, so a walk of a city's buildings passes it by.
+ * @param {string} name
+ */
+export function isCapitalGround(name) {
+  _groundNames ??= new Set(capitalPortBlocks().map((block) => block.name));
+  return _groundNames.has(name);
 }
 
 // ---------------------------------------------------------------- the location

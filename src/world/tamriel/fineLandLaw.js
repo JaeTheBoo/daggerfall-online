@@ -71,6 +71,24 @@ export function squaredDistances(targets, width, height) {
 }
 
 /**
+ * Whether a label is one of the four round a picture point. The law's labelAt answers the sea or one of those four, so a
+ * point this refuses is not the label's, known without a field made.
+ * @param {{ w: number, h: number, cellsPerUnit: number, labels: Uint8Array }} trace
+ * @param {number} px @param {number} py the picture point
+ * @param {number} id the label, a province's
+ */
+export function isLabelBeside({ w, h, cellsPerUnit, labels }, px, py, id) {
+  const width = w * cellsPerUnit;
+  const height = h * cellsPerUnit;
+  const left = Math.floor(px * cellsPerUnit - 0.5);
+  const top = Math.floor(py * cellsPerUnit - 0.5);
+  for (let row = Math.max(0, top); row <= top + 1 && row < height; row++)
+    for (let column = Math.max(0, left); column <= left + 1 && column < width; column++)
+      if (labels[row * width + column] === id) return true;
+  return false;
+}
+
+/**
  * The law of a fine trace. Its asks match tamrielLand.js's picture law; `mixedAt` tells the map's lines which squares
  * of cell centres hold more than one label, and `scale` how many of those squares a map square spans.
  * @param {{ w: number, h: number, cellsPerUnit: number, labels: Uint8Array }} trace
