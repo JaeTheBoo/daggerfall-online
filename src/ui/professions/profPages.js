@@ -91,6 +91,7 @@ import {
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
 import { reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
+import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
 import { drawScrollPress } from './profScrollPress.js';   // MASTER-ART: a Master's work, in the craft box at Master
 import { drawSpecializePress, resetSpecializePress } from './craftSpecializePress.js';
 import { createStitchAct } from '../../systems/stitchAct.js';
@@ -154,7 +155,7 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number} [jewelSteps]   AUDIT PROF-541 R2-C6: the town Apothecary's quality steps a piece takes here (0 where my guild holds no hall)
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [alchemy]   PROF12: the alchemy station the player stands at
  * @property {(keys: string[], tries: number, name: string|null, use?: number[]|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix, its potions into the pack, `use` the apparatus chosen
- * @property {() => any} [openMixer]   opens the Potion Maker where the world stands (null: it did not open)
+ * @property {() => any} [openMixer]   opens the Potion Maker where the world stands (null: it did not open) @property {(press: import('./madeShow.js').MadePress) => void} [showMade] shows what a press made, over the page
  * @property {() => number[]} [apparatus]   the templates of the apparatus the pack holds
  * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
@@ -525,6 +526,8 @@ export function resetProfPages() {
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
   resetSpecializePress();
+  for (const station of [_forge, _anvil, _bench, _loom, _mason, _cook, _jewel, _alchemy]) dropPresses(station);
+  _stationsPage = null;
 }
 
 /** What the Professions page says a harvest earns for each profession PROF1 gathers, by tier - and a craft's
@@ -734,7 +737,7 @@ const feesPaid = (station, max) => {
  * CRAFT-HALL: Craft x N - repeats Quick craft up to N times and stops at the first refusal. Shown when two or more can
  * be made. Each craft is its own request, so pieces, fees and experience land as for a single craft.
  * @param {HTMLElement} box @param {Function} el @param {any} state the station's page state @param {() => void} rerender
- * @param {{ ready: boolean, most: number, once: () => Promise<{ ok: boolean, text?: string }|null> }} how
+ * @param {{ ready: boolean, most: number, once: () => Promise<import('./madeItems.js').MadeAnswer> }} how
  */
 function craftTimes(box, el, state, rerender, { ready, most, once }) {
   if (most < 2 && !state.repeat) return;
@@ -753,18 +756,20 @@ function craftTimes(box, el, state, rerender, { ready, most, once }) {
     const want = Math.max(2, Math.min(state.times ?? 2, most));
     state.repeat = { done: 0, of: want };
     state.crafting = true; rerender();
-    let last = null;
+    const answers = [];
     for (let i = 0; i < want; i++) {
       const res = await once();
-      last = res;
+      answers.push(res);
       if (!res?.ok) break;
       state.repeat = { done: i + 1, of: want }; rerender();
     }
     const done = state.repeat.done;
     state.repeat = null; state.crafting = false;
-    state.word = [t('prof.page.times.made', 'Made {done} of {of}.', { done, of: want }), last?.text ?? ''].filter(Boolean).join(' ');
+    state.word = [t('prof.page.times.made', 'Made {done} of {of}.', { done, of: want }), answers.at(-1)?.text ?? ''].filter(Boolean).join(' ');
     rerender();
+    showMade(state, answers, want);
   };
+  keepPress(state, 'times', go);
   row.append(qty, go);
   box.append(row);
 }
@@ -1134,8 +1139,21 @@ export function drawStoresPage(detail, rerender, kit) {
   if (_stores.word) detail.append(el('p', 'prof-word', _stores.word));
   drawStations(detail, rerender, kit);
 }
+/** The page the stations were last drawn on. */
+let _stationsPage = /** @type {HTMLElement|null} */ (null);
+/**
+ * Shows what a station's press made, over its page, once the page is drawn again after it. Nothing shows where the
+ * player left the page while the craft was on its way: the pieces are in the pack, and the station's word says them.
+ * @param {any} state the station's page state @param {import('./madeItems.js').MadeAnswer[]} answers one a craft
+ * @param {number} [asked] how many crafts the press asked for
+ */
+function showMade(state, answers, asked = 1) {
+  if (!_stationsPage || _stationsPage.isConnected === false) return;
+  _provider?.showMade?.({ answers, asked, word: state.word, again: pressAgain(state), page: _stationsPage });
+}
 /** Every station, tiled (MENU-ORDER). One list for both the Stores page and the Crafting page (CRAFT-HALL). */
 function drawStations(detail, rerender, kit, opts = {}) {
+  _stationsPage = detail;
   drawStationTiles(detail, rerender, kit, opts, [
     ['forge', (d) => drawForge(d, rerender, kit)],
     ['anvil', (d) => drawAnvil(d, rerender, kit)],   // PROF3
@@ -1497,14 +1515,17 @@ function workRows(detail, rerender, el, recipes, state, verb, busyVerb, go, shor
     const b = el('button', 'act', state.busy && _workingOn === r.id ? busyVerb : verb);
     b.type = 'button';
     b.disabled = state.busy || hold || most < 1 || !!short;   // AUDIT 32 P5: `hold` - an act under way at the station
+    const count = () => Math.max(1, Math.min(state.counts[r.id] ?? 1, smeltable(r, held, book.embers?.() ?? null)));
     b.onclick = async () => {
       if (state.busy || hold) return;
       state.busy = true; _workingOn = r.id; rerender();
-      const res = await go(r.id, Math.max(1, Math.min(state.counts[r.id] ?? 1, smeltable(r, held, book.embers?.() ?? null))));
+      const res = await go(r.id, count());
       state.busy = false; _workingOn = null;
       state.word = res?.text ?? null;
       rerender();
+      showMade(state, [res]);
     };
+    keepPress(state, `work ${r.id}`, b);
     row.append(qty, b);
     cards.append(row);
   }
@@ -1904,6 +1925,7 @@ function drawAnvil(detail, rerender, kit) {
       _anvil.crafting = true; rerender();
       const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, heartwood: wood });
       _anvil.crafting = false; _anvil.word = res?.text ?? null; rerender();
+      showMade(_anvil, [res]);
     };
     const finish = craftOf(r.id, _anvil.heartwood && takesHeartwood(r));
     if (_anvil.act) {
@@ -1940,13 +1962,15 @@ function drawAnvil(detail, rerender, kit) {
       quick.type = 'button';
       quick.disabled = !ready;
       quick.onclick = () => { void finish(false); };
+      keepPress(_anvil, 'craft', go);
+      keepPress(_anvil, 'quick', quick);
       box.append(go, quick);
       // CRAFT-HALL: Craft x N
       const wood = _anvil.heartwood && takesHeartwood(r);
       craftTimes(box, el, _anvil, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(forge, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood }) });
       // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
       const free = recipeOpen(r, rank) && !elsewhere && !short && !_anvil.busy && !_anvil.crafting && !_anvil.act;
-      drawMasterBox(box, kit, r, { station: 'anvil', book, state: _anvil, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }) });   // MASTER-ART
+      drawMasterBox(box, kit, r, { station: 'anvil', book, state: _anvil, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_anvil, [res]) });   // MASTER-ART
     }
     detail.append(box);
   }
@@ -2133,6 +2157,7 @@ function drawWorkbench(detail, rerender, kit) {
       _bench.crafting = true; rerender();
       const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, heartwood: wood });
       _bench.crafting = false; _bench.word = [planeWord(rep), res?.text ?? ''].filter(Boolean).join(' ') || null; rerender();
+      showMade(_bench, [res]);
     };
     const finish = craftOf(r.id, _bench.heartwood && takesHeartwood(r));
     if (_bench.act) {
@@ -2161,12 +2186,14 @@ function drawWorkbench(detail, rerender, kit) {
       quick.type = 'button';
       quick.disabled = !ready;
       quick.onclick = () => { void finish(false); };
+      keepPress(_bench, 'craft', go);
+      keepPress(_bench, 'quick', quick);
       box.append(go, quick);
       const wood = _bench.heartwood && takesHeartwood(r);
       craftTimes(box, el, _bench, rerender, { ready, most: !r.later && recipeOpen(r, rank) ? feesPaid(bench, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood }) });   // CRAFT-HALL
       // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
       const free = !r.later && recipeOpen(r, rank) && !elsewhere && !short && !_bench.busy && !_bench.crafting && !_bench.act;
-      drawMasterBox(box, kit, r, { station: 'workbench', book, state: _bench, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }) });   // MASTER-ART
+      drawMasterBox(box, kit, r, { station: 'workbench', book, state: _bench, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_bench, [res]) });   // MASTER-ART
     }
     detail.append(box);
   }
@@ -2375,6 +2402,7 @@ function drawLoom(detail, rerender, kit) {
       _loom.crafting = true; rerender();
       const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: d });
       _loom.crafting = false; _loom.word = res?.text ?? null; rerender();
+      showMade(_loom, [res]);
     };
     const finish = craftOf(r.id, dye);
     if (_loom.act) {
@@ -2415,11 +2443,13 @@ function drawLoom(detail, rerender, kit) {
       quick.type = 'button';
       quick.disabled = !ready;
       quick.onclick = () => { void finish(false); };
+      keepPress(_loom, 'craft', go);
+      keepPress(_loom, 'quick', quick);
       box.append(go, quick);
       craftTimes(box, el, _loom, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(loom, craftsHeld(r.inputs, book)) : 0, once: () => p.craft(r.id, { clean: false, dye }) });   // CRAFT-HALL: in the dye chosen
       // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
       const free = recipeOpen(r, rank) && !elsewhere && !short && !_loom.busy && !_loom.crafting && !_loom.act;
-      drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }) });   // MASTER-ART: in the dye chosen
+      drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }), show: (res) => showMade(_loom, [res]) });   // MASTER-ART: in the dye chosen
     }
     detail.append(box);
   }
@@ -2549,11 +2579,13 @@ function drawMasonBench(detail, rerender, kit) {
       _mason.busy = true; _workingOn = what.id; rerender();
       const res = await p.smelt(what.id, what.count, { clean: c });
       _mason.busy = false; _workingOn = null; _mason.word = res?.text ?? null; rerender();
+      showMade(_mason, [res]);
       return;
     }
     _mason.crafting = true; rerender();
     const res = p.craft ? await p.craft(what.id, { clean: c }) : null;
     _mason.crafting = false; _mason.word = res?.text ?? null; rerender();
+    showMade(_mason, [res]);
   };
   /** @returns {any} a work's (MASON_RECIPES) or a carving's (MASONRY_RECIPES) recipe */
   const recipeOfWhat = (what) => (what.kind === 'work' ? MASON_RECIPES : MASONRY_RECIPES).find((x) => x.id === what.id) ?? null;
@@ -2620,6 +2652,8 @@ function drawMasonBench(detail, rerender, kit) {
     quick.type = 'button';
     quick.disabled = shut;
     quick.onclick = () => { if (!quick.disabled) void finishFor({ kind: 'work', id: r.id, count: count() })(false); };
+    keepPress(_mason, `work ${r.id}`, go);
+    keepPress(_mason, `quick ${r.id}`, quick);
     acts.append(go, quick);
     row.append(qty, acts);
     detail.append(row);
@@ -2674,6 +2708,8 @@ function drawMasonBench(detail, rerender, kit) {
     quick.type = 'button';
     quick.disabled = !ready;
     quick.onclick = () => { if (!quick.disabled) void finishFor({ kind: 'carve', id: r.id, count: 1 })(false); };
+    keepPress(_mason, 'craft', go);
+    keepPress(_mason, 'quick', quick);
     box.append(go, quick);
     craftTimes(box, el, _mason, rerender, { ready, most: open ? feesPaid(bench, craftsHeld(r.inputs, book)) : 0, once: () => p.craft?.(r.id, { clean: false }) ?? Promise.resolve(null) });   // CRAFT-HALL: carvings x N
     detail.append(box);
@@ -2789,6 +2825,7 @@ function drawCookFire(detail, rerender, kit) {
     _cook.crafting = true; rerender();
     const res = await p.craft(id, { clean: clean === true && getPref('gentleActs') !== true });
     _cook.crafting = false; _cook.word = res?.text ?? null; rerender();
+    showMade(_cook, [res]);
   };
   if (_cook.act && _cook.actRecipe) {
     const panel = el('div', 'prof-heat prof-pan');
@@ -2861,6 +2898,8 @@ function drawCookFire(detail, rerender, kit) {
     quick.type = 'button';
     quick.disabled = !ready;
     quick.onclick = () => { if (!quick.disabled) void finishFor(r.id)(false); };
+    keepPress(_cook, 'craft', go);
+    keepPress(_cook, 'quick', quick);
     box.append(go, quick);
     craftTimes(box, el, _cook, rerender, { ready, most: recipeOpen(r, rank, specs) ? craftsHeld(r.inputs, book) : 0, once: () => p.craft(r.id, { clean: false }) });   // CRAFT-HALL: Cook x N, a fire's no fee
     detail.append(box);
@@ -3057,6 +3096,7 @@ function drawJewellerBench(detail, rerender, kit) {
     _jewel.crafting = true; rerender();
     const res = await p.craft(id, { clean: clean === true && getPref('gentleActs') !== true, heartwood: wood, cracked });
     _jewel.crafting = false; _jewel.word = res?.text ?? null; rerender();
+    showMade(_jewel, [res]);
   };
   const r = list.find((x) => x.id === _jewel.picked);
   if (r) {
@@ -3140,11 +3180,13 @@ function drawJewellerBench(detail, rerender, kit) {
       quick.type = 'button';
       quick.disabled = !ready;
       quick.onclick = () => { if (!quick.disabled) void finishFor(r.id, wood, crack)(false); };
+      keepPress(_jewel, 'craft', go);
+      keepPress(_jewel, 'quick', quick);
       box.append(go, quick);
       craftTimes(box, el, _jewel, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(bench, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood, cracked: crack }) });   // CRAFT-HALL
       // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
       const free = recipeOpen(r, rank) && !elsewhere && !short && !_jewel.crafting && !_jewel.act;
-      drawMasterBox(box, kit, r, { station: 'jeweller', book, state: _jewel, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }) });   // MASTER-ART
+      drawMasterBox(box, kit, r, { station: 'jeweller', book, state: _jewel, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_jewel, [res]) });   // MASTER-ART
     }
     detail.append(box);
   }

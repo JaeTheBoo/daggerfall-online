@@ -17,6 +17,7 @@ import { MOTION_CSS } from '../windowMotion.js';
 import { CURSOR_CSS } from '../plus/plusCursor.js';   // PLUS7: the gauntlet pointer
 import { SIGIL_RUNE_TILE_URL } from '../sigilRune.js';   // SIGIL-UI: the rune in a sigil weapon's tile corner (AUDIT MERGE-PLUS D5: a picture, its outline drawn in)
 import { PROF_ACT_CSS } from '../professions/profActStyle.js';   // PROF-RETICLE: the acts on the crosshair, dressed
+import { MADE_BOX_CSS } from '../professions/madeBoxStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
 import { plusDress, GRIMOIRE_DRESS, mountGrimoireDress } from '../grimoireDress.js';   // GRIM1: the Daggerfall Online Grimoire dress over the kit
 import { mountTextFont } from '../textFont.js';   // TEXT-FONT: the words' face and the names'
@@ -2387,6 +2388,7 @@ ${WARDROBE_CSS}
 ${BOUNTY_CSS}
 ${LOCK_CSS}
 ${NOTICE_CSS}
+${MADE_BOX_CSS}
 ${PROF_CSS}
 ${ARENA_WINDOW_CSS}
 /* ── WEAR-UI: THE HOTBAR'S WEAR BAR, ON EVERY PICTURE OF A PIECE THAT WEARS (ui/enhanced/enhancedInventory.js wearBar) ──

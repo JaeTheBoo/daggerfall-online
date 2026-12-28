@@ -1,0 +1,74 @@
+[
+  {
+    "name": "MADE-BOX-window-over-a-menu-opened-anew",
+    "file": "src/ui/professions/profPages.js",
+    "old": "if (!_stationsPage || _stationsPage.isConnected === false) return;",
+    "new": "if (_stationsPage?.isConnected === false) return;",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-closed-by-the-last-strike",
+    "file": "src/ui/professions/madeBox.js",
+    "old": "if (isSettled() && !event.repeat) close();",
+    "new": "if (!event.repeat) close();",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-closed-by-a-held-key",
+    "file": "src/ui/professions/madeBox.js",
+    "old": "if (isSettled() && !event.repeat) close();",
+    "new": "if (isSettled()) close();",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-closed-by-a-drag-out",
+    "file": "src/ui/professions/madeBox.js",
+    "old": "event.target === box && isPressBeside && isSettled()",
+    "new": "event.target === box && isSettled()",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-page-left-held",
+    "file": "src/ui/professions/madeBox.js",
+    "old": "if (!wasInert) under?.removeAttribute('inert');",
+    "new": "",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-two-pieces-one-card",
+    "file": "src/ui/professions/madeItems.js",
+    "old": "(!one.quality && !other.quality && !!one.recipe && one.recipe === other.recipe)",
+    "new": "(!!one.recipe && one.recipe === other.recipe)",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-masters-work-again",
+    "file": "src/ui/professions/masterBox.js",
+    "old": "state.pressed = null;",
+    "new": "state.pressed = 'quick';",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  },
+  {
+    "name": "MADE-BOX-window-over-a-shut-maker",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "if (!this.done) this.p.showMade",
+    "new": "this.p.showMade",
+    "tests": [
+      "test/ui/professions/madebox.test.js"
+    ]
+  }
+]

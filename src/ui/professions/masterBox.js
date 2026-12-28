@@ -95,11 +95,11 @@ function goodsFromRaw(r, book, goods) {
  * THE BOX: drawn into a station's craft box where the recipe takes a Master's work and its craft is at Master. `station`
  * the station's name (its choice kept by it), `state` its page state (`crafting`, `word` - handsAt reads them), `free`
  * whether the station could press now, its goods aside (the rank, the fee, the hands - AUDIT HORIZONTAL B4: the box
- * reads its own goods), `go(lines)` the craft door with the lines.
+ * reads its own goods), `go(lines)` the craft door with the lines, `show(answer)` the window of what it made.
  * @param {HTMLElement} box @param {any} kit @param {any} r
- * @param {{ station: string, book: any, state: any, free: boolean, rerender: () => void, name: (k: string) => string, go: (lines: string[]) => Promise<any> }} o
+ * @param {{ station: string, book: any, state: any, free: boolean, rerender: () => void, name: (k: string) => string, go: (lines: string[]) => Promise<any>, show?: (answer: any) => void }} o
  */
-export function drawMasterBox(box, kit, r, { station, book, state, free, rerender, name, go }) {
+export function drawMasterBox(box, kit, r, { station, book, state, free, rerender, name, go, show }) {
   const { el } = kit;
   if (!masterRecipe(r) || (book?.track?.(masterTrackOf(r))?.rank ?? 0) < MASTER_RANK) return null;
   const sec = el('section', 'prof-master');
@@ -210,11 +210,13 @@ export function drawMasterBox(box, kit, r, { station, book, state, free, rerende
   btn.onclick = async () => {
     if (btn.disabled) return;
     state.crafting = true;
+    state.pressed = null; // one a day: the window offers no second
     rerender();
     const res = await go([...picks]);
     state.crafting = false;
     state.word = res?.text ?? null;
     rerender();
+    show?.(res);
   };
   sec.append(btn);
   const card = masterCard(kit, book?.state?.master?.last, r);

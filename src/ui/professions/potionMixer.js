@@ -100,6 +100,11 @@ const TIER_NAMES = Object.freeze({
   grandmaster: () => t('mix.tier.grandmaster', 'Grandmaster'),
 });
 
+/** What the press says. */
+const mixWord = () => t('prof.page.mix.go', 'Mix');
+/** The window's face on the page, under the finished-pieces window. */
+const mixerPage = () => globalThis.document?.querySelector?.(`.port-${POTION_MIXER_PORT.kind}`) ?? null;
+
 /** An apparatus as an item, for its picture and its card. @param {number} template */
 const apparatusItem = (template) =>
   setItemFields({
@@ -284,13 +289,25 @@ export class PotionMixerWindow {
   async mix() {
     if (!this.canMix()) return;
     this.mixing = true;
+    let answer = null;
     const { typed } = this.typedName();
     try {
       const res = await this.p.mix([...this.slots], this.triesNow(), typed || null, this.use());
       this.word = res?.text ?? null;
+      answer = res;
     } finally {
       this.mixing = false;
     }
+    if (!this.done) this.p.showMade?.({ answers: [answer], asked: 1, word: this.word, again: this.again(), page: mixerPage() });
+  }
+  /** The mix to make again: the same ingredients, apparatus, tries and name. */
+  again() {
+    return {
+      words: () => mixWord(),
+      canRun: () => this.canMix(),
+      run: () => void this.mix(),
+      button: () => null,
+    };
   }
 
   close() {
@@ -473,7 +490,7 @@ function potionBlocks(w) {
       layout: 'row',
       items: [
         {
-          label: w.mixing ? t('prof.page.mix.mixing', 'Mixing...') : t('prof.page.mix.go', 'Mix'),
+          label: w.mixing ? t('prof.page.mix.mixing', 'Mixing...') : mixWord(),
           key: 'M',
           primary: true,
           disabled: !w.canMix(),

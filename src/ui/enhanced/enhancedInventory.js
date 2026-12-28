@@ -2769,14 +2769,11 @@ export function showItemHover(item, ctx, row, side = 'shop', { asked = false } =
   // setting says - the setting is about cards that come up under a passing pointer
   if (!item || !row || (!asked && getPref('plusItemHover') === false)) return;
   hideTip();
-  const before = deps;
-  let built;
-  deps = { ...before, ...ctx };
-  try { built = infoCard(item, side, () => { if (tipEl && tipFor === item) showItemHover(item, ctx, row, side); }, { own: false }); } finally { deps = before; }   // AUDIT FB1019 A1: another window's card - each piece where it lies
+  const card = cardForWindow(item, ctx, side, () => { if (tipEl && tipFor === item) showItemHover(item, ctx, row, side); });
   tipEl = el('div', 'inv-tip');
   tipFor = item;
   tipEl.setAttribute('role', 'tooltip');
-  tipEl.append(built.c);
+  tipEl.append(card);
   document.body.append(tipEl);
   fitTip(tipEl);
   placeBeside(tipEl, row);
@@ -2801,6 +2798,20 @@ function placeOutside(node, win, row, want) {
   return true;
 }
 export const hideItemHover = () => hideTip();
+/**
+ * The pack's item card for a window that is not the pack. `ctx`, that window's own `{ entity, getQuest }`, stands in for
+ * the pack's while the card is built and is never left behind. `wake` is told when a late picture lands.
+ */
+function cardForWindow(item, ctx, side, wake, { countInName = false } = {}) {
+  const before = deps;
+  deps = { ...before, ...ctx };
+  try { return infoCard(item, side, wake, { own: false, countInName }).c; } finally { deps = before; }
+}
+/**
+ * The item card of a thing just made, for the finished-pieces window (ui/professions/madeShow.js): a stack's number
+ * stands in its name. @param {any} item @param {{ entity: any }} ctx @param {() => void} wake
+ */
+export const itemCard = (item, ctx, wake) => cardForWindow(item, ctx, 'shop', wake, { countInName: true });
 function openMenu(item, from, x, y) {
   hideTip(); closeMenu();
   // WHERE-ROBES: the menu is the RIGHT click (a long press, the pad's Y), and DFU's right click on a loot row is the
@@ -3512,7 +3523,7 @@ const gemHomes = () => (deps.items?.() ?? []).filter((it) => emptySockets(it) > 
 const techniqueKeyWord = () => actionKeyWord(TECHNIQUE_ACTION);
 /** PLUS7: the item's card WITHOUT its buttons - the detail column's, the hover card's. CARD-FIT: `body` puts its words
  *  in a body of their own (`.card-body`), so the detail column can hang its buttons under it, never inside it. */
-function infoCard(picked, side, ready = render, { body = false, own = true } = {}) {   // AUDIT FB1019 A1: `own` - the pack's own card (its wallet says what it holds), never another window's
+function infoCard(picked, side, ready = render, { body = false, own = true, countInName = false } = {}) {   // AUDIT FB1019 A1: `own` - the pack's own card (its wallet says what it holds), never another window's
   // AUDIT GEM: a well's open chooser, its asked Shatter and a gem's "Set in..." list are the SELECTION's - another piece
   // picked and this one picked again starts clean, never a stale question answered by one press
   if (body && picked !== wellPick) { wellOpen = null; wellAsk = null; gemTargets = null; wellPick = picked; }
@@ -3532,9 +3543,9 @@ function infoCard(picked, side, ready = render, { body = false, own = true } = {
   }
   // GEM3: the piece's sockets as wells under its picture - pressable on the pack's own piece's detail card
   { const w = socketBlock(picked, side === 'local' && body, ready); if (w) into.append(...w); }
-  into.append(el('h3', null, line.name));
+  into.append(el('h3', null, countInName && line.stack ? `${line.name} x${line.stack}` : line.name));
   { const r = rarityAttr(picked); if (r) c.dataset.rarity = r; }   // LR1: the card's heading wears the tier too
-  const meta = [line.material, line.stack ? `${line.stack} of them` : null].filter(Boolean).join(' · ');
+  const meta = [line.material, line.stack && !countInName ? `${line.stack} of them` : null].filter(Boolean).join(' · ');
   if (meta) into.append(el('p', 'meta', meta));
   // LR1: the tier, then each affix as a line, then the enchantment - or
   // "Unidentified" until the Identify spell or the guild reads it.

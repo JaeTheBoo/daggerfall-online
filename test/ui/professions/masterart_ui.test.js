@@ -151,7 +151,7 @@ test('MASTER-ART THE WIRING: world.js\'s craft door hands the page\'s other asks
   const pages = readFileSync(new URL('../../../src/ui/professions/profPages.js', import.meta.url), 'utf8');
   for (const [station, state] of [['anvil', '_anvil'], ['workbench', '_bench'], ['loom', '_loom'], ['jeweller', '_jewel']]) {
     // PIN MOVED (AUDIT HORIZONTAL B4): the station hands the box `free` - its own readiness, its goods aside
-    assert.match(pages, new RegExp(`drawMasterBox\\(box, kit, r, \\{ station: '${station}', book, state: ${state}, free, rerender, name: p\\.name, go: \\(lines\\) => p\\.craft\\(r\\.id, \\{ clean: false, ${station === 'loom' ? 'dye, ' : ''}master: lines \\}\\) \\}\\);`), station);
+    assert.match(pages, new RegExp(`drawMasterBox\\(box, kit, r, \\{ station: '${station}', book, state: ${state}, free, rerender, name: p\\.name, go: \\(lines\\) => p\\.craft\\(r\\.id, \\{ clean: false, ${station === 'loom' ? 'dye, ' : ''}master: lines \\}\\), show: \\(res\\) => showMade\\(${state}, \\[res\\]\\) \\}\\);`), station);
   }
   assert.match(PROF_CSS, /\.prof-master-pick \{ min-height: 40px;/);
   assert.match(PROF_CSS, /\.prof-master-go \{ min-height: 40px;/);

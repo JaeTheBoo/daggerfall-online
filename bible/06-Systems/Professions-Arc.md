@@ -211,6 +211,17 @@ rank over recipe (`qualityMargin`); an Orc's smithing adds 5 to that margin. A c
 and Warforged, Heartwood or Hardened Leather each add a step.
 Superior is Magic and Masterwork is Rare in Loot Rarity. A crafted piece carries a provenance id the service signed.
 
+**The finished pieces.** When a craft, a work or a mix comes out, a window in the middle of the screen shows what was
+made (`src/ui/professions/madeBox.js`). Its cards are the pack's own item cards, three across and then down, or one
+column on a phone. Goods that stack share a card with their number, and so do servings of one dish
+(`src/ui/professions/madeItems.js`). A Ram Kit goes to the Stores, so its card is a picture and a name. Under the cards
+stands the station's word. A press for several crafts says the experience of all of them, and where it stopped, how many
+were made and why. No window opens once the player has left the page.
+
+**Closing it.** The pieces are the player's before the window opens, so closing it loses nothing. Escape, Close or a
+press beside it closes it, but none does in its first 0.4 seconds, so the last strike of a station's act cannot. Its
+other button presses the page's own button again. A Master's work, one a day, has none.
+
 **The anvil's weapons.** The anvil makes every DFU melee weapon but the Staff (a carpenter's), and Roleplay &
 Realism: Items' Light Flail and Archer's Axe, in every metal (`src/net/recipeLaw.js` `WEAPON_PRODUCTS`). The Light
 Flail takes the Flail's 3 ingots, Copper and Cured Leather. The Archer's Axe takes 2 ingots, Copper and an Oak Plank.
@@ -342,6 +353,9 @@ This is a departure.
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the station pages, the Crafting page
+- `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
+  `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
+  shares a card and its words, the cards, the window, the press made again
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
 - `src/net/realm/groundLaw.js`, `game-server/src/groundJudge.js`, `game-server/src/judgePlaces.js`,
   `server-account/src/pixelGround.js` - the ground the judge reads for a harvest, a pixel's and a dungeon's
