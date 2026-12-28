@@ -999,8 +999,8 @@
   {
     "name": "VITALS-layer-not-kept-magicka",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "  if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) [P.v, P.max] =",
-    "new": "  if (false) [P.v, P.max] =",
+    "old": "(sheet.renownMp ?? 0) !== (v.lm ?? 0)) poolUnder(P, most);",
+    "new": "poolUnder === null) poolUnder(P, most);",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
     ]

@@ -10,7 +10,7 @@ import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { VIT_PVE } from './seatVitals.js';
 import { keepFraction } from '../../src/systems/renownLayer.js';
-import { poolMaxOf } from './poolCount.js';
+import { poolMaxOf, poolUnder } from './poolCount.js';
 import { wearLayer } from './seatLayer.js';
 
 /** The most of what a foe's spell left that a character carries to its next room. */
@@ -208,7 +208,7 @@ function layerMoved(/** @type {any} */ seat, /** @type {any} */ L, /** @type {an
   if (!L.dead && v.max > 0 && (sheet.renownHp ?? 0) !== (v.lh ?? 0)) L.hp = Math.min(L.max, Math.max(L.hp, keepFraction(L.hp, v.max, L.max)));
   const most = poolMaxOf(seat, 'm');
   const P = L.m;
-  if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) [P.v, P.max] = [Math.min(most, Math.max(P.v, keepFraction(P.v, P.max, most))), most];
+  if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) poolUnder(P, most);
 }
 
 /**

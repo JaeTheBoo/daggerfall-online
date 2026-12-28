@@ -263,11 +263,11 @@ export function firmamentRound(entity) {
   } // AUDIT WORLD-EVENTS L1-3: held in a made level (systems/courtRules.js)
   if (c.mpRegen && entity.magicka < entity.maxMagicka) manaMine(entity, (entity.maxMagicka * c.mpRegen) / 1000);
 }
-/** The sky's health and magicka on the online layer - none while it sleeps: a key star's raw points, and a small
- *  star's share of the maximum as it stands without the layer (renownLayer.js: the save's own). */
-export function firmamentLayer(entity = me()) {
+/** The health and magicka the sky adds to `entity`'s maxima - none while it sleeps: a key star's raw points, and a
+ *  small star's share of the maximum as it stands without the online layer (renownLayer.js: the save's own).
+ *  @param {any} entity @returns {{ hp: number, mp: number }} */
+export function firmamentVitals(entity) {
   const c = fight(entity);
-  if (!entity) return;
   const baseHp = Number.isFinite(entity.rawMaxHealth)
     ? entity.rawMaxHealth
     : (entity.maxHealth ?? 0) - renownHpOf(entity);
@@ -277,10 +277,14 @@ export function firmamentLayer(entity = me()) {
   // The stars' Endurance reaches health as every bonus's does (statMods.js enduranceHealthOf), never through the floor.
   const floored =
     baseHp + (Number.isFinite(entity.rawMaxHealth) ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0);
-  setOnlineLayerExtra(entity, {
+  return {
     hp: capAt('hp', (c.hp ?? 0) + pctOf(floored, c.hpPct ?? 0)),
     mp: capAt('mp', (c.mp ?? 0) + pctOf(baseMp, c.mpPct ?? 0)),
-  });
+  };
+}
+/** The sky's health and magicka laid on the online layer. */
+export function firmamentLayer(entity = me()) {
+  if (entity) setOnlineLayerExtra(entity, firmamentVitals(entity));
 }
 
 // ── registered at import ───────────────────────────────────────────

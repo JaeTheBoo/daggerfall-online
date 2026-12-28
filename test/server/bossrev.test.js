@@ -1,7 +1,8 @@
 // A character's home tells the boss rooms that read its record each new revision (server/src/bossRev.js), and the
 // room's door reads the record again only then (server/src/bossDoor.js). Here a real home, a room's door over it and
 // the game server's bridge stand in one process: a piece sold stops landing with the next blow after the home's
-// change; a piece drawn since the save lands after one read; stale swings at one revision read the home once.
+// change; a piece drawn since the save lands after one read; stale swings at one revision read the home once; a star
+// taken or given back, which no save carries, counts in the fight.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,13 +10,18 @@ import { existsSync } from 'node:fs';
 import { readBossAsk, readBossAnswer, BOSS_KINDS } from '../../src/net/bossBlowLaw.js';
 import { createBossBlows } from '../../game-server/src/bossBlows.js';
 import { createBossDoor, BOSS_REC_FRESH_MS } from '../../server/src/bossDoor.js';
-import { bossRevInternal, bossRoomRead, bossRevTell, bossRevsOf, bossSeatOf, BOSS_ROOMS_MOST, BOSS_REVS_MOST, BOSS_REV_PATH } from '../../server/src/bossRev.js';
+import { bossRecordOf, bossRevInternal, bossRevOf, bossRoomRead, bossRevTell, bossRevsOf, bossSeatOf, BOSS_ROOMS_MOST, BOSS_REVS_MOST, BOSS_REV_PATH } from '../../server/src/bossRev.js';
 import { askHome } from '../../server/src/characterHome.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { FIRM_RESPEC_GOLD } from '../../src/net/firmament/firmamentLaw.js';
+import { GS_REC_REV_RE } from '../../src/net/realm/charHome.js';
 import { characterSave } from '../../tools/lib/playStage.mjs';
-import { standHome } from '../homeHarness.mjs';
+import { skyWith } from '../../tools/lib/playSky.mjs';
+import { skew, standHome } from '../homeHarness.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const NO_DATA = ARENA2 && existsSync(ARENA2) ? false : 'ARENA2_PATH is not set: the records fold on the game\'s files';
@@ -25,12 +31,13 @@ const seeded = (seed) => () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>
 const settle = () => new Promise((r) => setTimeout(r, 30));
 const CI = (n) => `r${n.toString(16).padStart(20, '0')}`;
 
+/** A court (courtOf) of a fighter whose save holds `pack`. */
+const court = async (pack) => courtOf(JSON.parse(await characterSave(ARENA2, { name: 'Drew', kit: { pack } })));
 /**
- * A home holding a fighter whose save holds `pack`, the gate court's room that seats it, the room's door over the real
- * home and the game server's bridge. Counts the door's reads of the home. The door's clock is `clock.ms`.
+ * A home holding the character of `save`, the gate court's room that seats it, the room's door over the real home and
+ * the game server's bridge. Counts the door's reads of the home. The door's clock is `clock.ms`.
  */
-async function court(pack) {
-  const save = JSON.parse(await characterSave(ARENA2, { name: 'Drew', kit: { pack } }));
+async function courtOf(save) {
   const H = await standHome(null, save, { name: 'Drew' });
   const ci = H.a.character;
   const room = { _reals: () => [[{}, { ci, key: ROOM, ly: 0 }]] };
@@ -124,6 +131,58 @@ test('stale swings at one revision read the home once; past the safety net\'s ti
     await c.blow(40_500, { hw });
     assert.equal(c.seen.reads, 2, 'a tell lost is caught once by the safety net, not once a blow');
   });
+});
+
+test('a star taken in the fight and a respec: the home reads its sky again for the court, tells it a new revision under the same save, and the next blow is rolled under that sky', async (t) => {
+  /** The sky each blow is rolled under. @type {(string | null)[]} */
+  const under = [];
+  registerFormulaOverride('calculateAttackDamage', (attacker) => (under.push(attacker.skyFirm ?? null), 10));
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  await quiet(async () => {
+    const c = await courtOf({ ...snapshotPlayer(playerEntity), goldPieces: FIRM_RESPEC_GOLD + 500 });
+    const { S, a, home, ws } = c.H;
+    S.env.FIRMAMENT_OPEN = 'on';
+    await c.blow(10_000);
+    await settle();
+    const save = home.held.save;
+
+    const firm = skyWith([['weaponDmg', 1]]);
+    S.env.DB._raw.prepare('INSERT INTO firmament (player, char_id, tree, updated_at) VALUES (?, ?, ?, 1)').run(a.id, a.character, firm);
+    await c.blow(13_000);
+    assert.deepEqual([under, c.seen.reads, c.told], [[null, null], 1, []], 'the star taken: nothing told yet, and no read');
+    // the safety net's read, a minute after the home last asked for the sky
+    skew.ms += 61_000;
+    c.clock.ms += BOSS_REC_FRESH_MS;
+    await c.blow(16_000);
+    await settle();
+    assert.equal(home.held.firm, firm, 'that read has the home read its sky again');
+    assert.deepEqual([home.held.save, c.told], [save, [ROOM]], 'which moved no save, and is told');
+    await c.blow(19_000);
+    assert.deepEqual([under.at(-1), c.seen.reads], [firm, 3], 'the next blow is rolled under the star');
+    await c.blow(22_000);
+    assert.deepEqual([under.at(-1), c.seen.reads], [firm, 3], 'and those after, on no more reads');
+
+    await c.H.send({ t: 'lend', n: 1 });
+    const { lease, seq } = ws.last('lent');
+    const respec = await S.call('/v1/firmament/respec', { character: a.character, rid: 'firm-000001', realm: { id: a.character, lease, seq } }, a.secret);
+    assert.equal(respec.status, 200, JSON.stringify(respec.body));
+    await c.H.send({ t: 'acted', n: 1, seq: respec.body.realm.seq });
+    await settle();
+    await c.blow(25_000);
+    assert.equal(under.at(-1), null, 'the stars given back count no more with the next blow');
+  });
+});
+
+test('the revision a court keeps covers the save and the sky: either moved is a new one, handed with its save; the same two hand none', async () => {
+  const SAVE_REV = 'a'.repeat(32);
+  const [plain, starred, other] = await Promise.all([null, 'sky-1', 'sky-2'].map((firm) => bossRevOf(SAVE_REV, firm)));
+  assert.equal(plain, SAVE_REV, 'no sky: the save\'s own');
+  assert.equal(new Set([plain, starred, other, await bossRevOf('b'.repeat(32), 'sky-1')]).size, 4);
+  assert.match(starred, GS_REC_REV_RE, 'a revision the bridge reads');
+  const answer = { held: true, seq: 4, rev: SAVE_REV, save: '{}', firm: 'sky-1' };
+  assert.deepEqual(await bossRecordOf(answer, SAVE_REV), { ...answer, rev: starred }, 'the save the court holds, under another sky');
+  assert.deepEqual(await bossRecordOf(answer, starred), { held: true, seq: 4, rev: starred, firm: 'sky-1' }, 'both held: no save is sent');
+  assert.deepEqual(await bossRecordOf({ held: false }, starred), { held: false });
 });
 
 test('the room\'s keeping and the home\'s: each bounded, a revision told only where it moved, a malformed tell refused', async () => {
