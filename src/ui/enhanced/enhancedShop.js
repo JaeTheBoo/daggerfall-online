@@ -696,7 +696,7 @@ export function shopWindow(
       stage.append(big, tag);
     } else if (w.kind === 'glyph') {
       const g = glyphBadges({ glyphs: [w.key] })[0];
-      const art = g ? glyphSvgNode(doc, g, 'sh-bigglyph', 1.8) : null;
+      const art = g ? glyphSvgNode(doc, g, 'sh-bigglyph', 1.8, { smooth: true }) : null;
       const tag = el('div', 'sh-nametag sh-nameline');
       tag.append(nameEl());
       const small = g ? glyphSvgNode(doc, g, 'sh-smallglyph', 1.8) : null;
