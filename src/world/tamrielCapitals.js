@@ -406,23 +406,29 @@ export function capitalPixel(cap) {
 const _onPixel = { fit: null, land: -1, pixels: [], byPixel: new Map() };
 /** Every capital's pixel (or null), kept a fit and a land. */
 function capitalPixels() {
-  const fit = tamrielFit(), land = tamrielLandVersion();
-  if (_onPixel.fit !== fit || _onPixel.land !== land) {
-    _onPixel.fit = fit;
-    _onPixel.land = land;
-    _onPixel.pixels = CAPITALS.map((cap) => capitalPixel(cap));
-    _onPixel.byPixel = new Map();
-    // TESA11: every slice of a capital over several pixels, each its index (sy * w + sx) and its place in the span
-    _onPixel.pixels.forEach((p, k) => {
-      if (!p) return;
-      const cap = CAPITALS[k], D = capitalDims(cap);
-      for (let sy = 0; sy < D.h; sy++) for (let sx = 0; sx < D.w; sx++) {
-        const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;
-        if (!_onPixel.byPixel.has(key)) _onPixel.byPixel.set(key, Object.freeze({ cap, k, s: sy * D.w + sx, slice: Object.freeze([sx, sy]), centre: p }));
-      }
-    });
-  }
+  if (_onPixel.fit !== tamrielFit() || _onPixel.land !== tamrielLandVersion()) adoptCapitalStands(CAPITALS.map((cap) => capitalPixel(cap)));
   return _onPixel;
+}
+/** Where each capital stands, by its ordinal: its pixel, or null. */
+export const capitalStands = () => capitalPixels().pixels;
+/**
+ * The capitals stood on their pixels for the installed land and fit: capitalPixels' own search, or another thread's
+ * over the same two. @param {Array<{ px: number, py: number } | null>} pixels each capital's, by its ordinal
+ */
+export function adoptCapitalStands(pixels) {
+  _onPixel.fit = tamrielFit();
+  _onPixel.land = tamrielLandVersion();
+  _onPixel.pixels = pixels;
+  _onPixel.byPixel = new Map();
+  // every slice of a capital over several pixels, each its index (sy * w + sx) and its place in the span
+  pixels.forEach((p, k) => {
+    if (!p) return;
+    const cap = CAPITALS[k], D = capitalDims(cap);
+    for (let sy = 0; sy < D.h; sy++) for (let sx = 0; sx < D.w; sx++) {
+      const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;
+      if (!_onPixel.byPixel.has(key)) _onPixel.byPixel.set(key, Object.freeze({ cap, k, s: sy * D.w + sx, slice: Object.freeze([sx, sy]), centre: p }));
+    }
+  });
 }
 /** The capital standing on a Bay pixel, or null - kept a fit and a land: its entry, its ordinal, and (TESA11) the slice
  *  standing there (`s`, `slice`) and its centre's pixel. */

@@ -219,6 +219,9 @@ export function defaultSameAnswer(a, b) {
   }
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((item, i) => defaultSameAnswer(item, b[i]));
+  // a map or a set has no keys of its own, so without this any two of them would be the same
+  if ((a instanceof Map && b instanceof Map) || (a instanceof Set && b instanceof Set))
+    return defaultSameAnswer([...a], [...b]);
   if (a && b && typeof a === 'object' && typeof b === 'object') {
     const keys = Object.keys(a);
     return keys.length === Object.keys(b).length && keys.every((key) => defaultSameAnswer(a[key], b[key]));

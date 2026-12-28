@@ -286,20 +286,7 @@ export const shopBuysItem = (buildingType, item) =>
   // (the online asking price is halved, the buy-back cap is not) it was gold for nothing, and a sold one made any shelf endless
   !(isOnlinePage() && isEndlessStock(item));
 
-/** RMBLayout.IsShop, verbatim (the nine stocked storefronts). */
-export function isShop(buildingType) {
-  return (
-    buildingType === BUILDING_TYPES.Alchemist ||
-    buildingType === BUILDING_TYPES.Armorer ||
-    buildingType === BUILDING_TYPES.Bookseller ||
-    buildingType === BUILDING_TYPES.ClothingStore ||
-    buildingType === BUILDING_TYPES.FurnitureStore ||
-    buildingType === BUILDING_TYPES.GemStore ||
-    buildingType === BUILDING_TYPES.GeneralStore ||
-    buildingType === BUILDING_TYPES.PawnShop ||
-    buildingType === BUILDING_TYPES.WeaponSmith
-  );
-}
+export { isShop } from '../world/shopBuildings.js';
 
 /** RMBLayout.IsRepairShop (:787-797). The three shops that will mend
  *  your gear; PlayerActivate routes their merchant to the repair

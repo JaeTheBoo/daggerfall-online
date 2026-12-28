@@ -72,15 +72,15 @@
   {
     "name": "TAMRIEL-RELIEF-the-worker-not-told",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "relief: trace.relief ? trace.relief.slice() : null, cellsPerUnit:",
-    "new": "relief: null, cellsPerUnit:",
+    "old": "traceCopy(trace);",
+    "new": "traceCopy(trace ? { ...trace, relief: null } : null);",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
   {
     "name": "TAMRIEL-RELIEF-the-print-blind",
     "file": "src/world/tamrielRoads.js",
-    "old": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);",
-    "new": "  if (false) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);",
+    "old": "  if (trace?.relief) hash = hashOver(hash, trace.relief, 256);",
+    "new": "",
     "tests": ["test/world/tamrielrelief.test.js"]
   },
   {

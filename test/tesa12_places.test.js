@@ -221,7 +221,7 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
   assert.match(ds, /export async function clearRetiredArena\(\) \{\n\s+try \{ await clearAssets\(ARENA_STORE\); \} catch \{/);
   const w = hostText('src/scenes/world.js');
   assert.equal(w.match(/clearRetiredArena\(\);/g)?.length, 1, 'the boot asks it once');
-  assert.ok(w.indexOf('  clearRetiredArena();') < w.indexOf('preloadLoreTrace('));
+  assert.ok(w.indexOf('  clearRetiredArena();') < w.indexOf('loadLanding('));
   for (const gone of ['registerArenaData', 'setArenaCityData', 'setArenaRoom', 'arenaBeyondNotice', 'ARENA_PLACES_TEXT', 'arenaReady']) assert.equal(w.includes(gone), false, gone);
   assert.match(w, /const arenaStands = tamrielLand && arenaPlacesOn\(\);\n\s+setArenaStanding\(arenaStands\);/);
   assert.match(w, /arenaWarm\(\);   \/\/ TESA1: the places onto the trace that just landed/);

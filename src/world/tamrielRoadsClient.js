@@ -25,6 +25,7 @@ import { unpackArenaRoads } from './arenaRoads.js';
 import { unpackPastBayPlaces } from './pastBayPlaces.js';
 import { regionKey, regionPrefix, LEGACY_REGION_KEYS } from './tamrielRoads.js';
 import { createRoadsWorkerState } from './tamrielRoadsWorker.js';
+import { traceCopy } from './tamriel/traceCopy.js';
 
 /** How many workers build at once - the cores the page can spare less two, one to four. */
 export const roadsWorkerCount = (cores = globalThis.navigator?.hardwareConcurrency ?? 4) =>
@@ -173,7 +174,12 @@ export function createTamrielRoadsClient({
     for (const slot of pool) {
       if (slot.dead || slot.busy || !queue.length) continue;
       if (slot.run !== live.run) {
-        slot.w.postMessage({ t: 'init', ...live.inputs });
+        const { trace, buffers } = traceCopy(live.inputs.trace);
+        const woodsBytes = live.inputs.woodsBytes?.slice();
+        slot.w.postMessage(
+          { t: 'init', ...live.inputs, trace, woodsBytes },
+          woodsBytes ? [...buffers, woodsBytes.buffer] : buffers,
+        );
         slot.run = live.run;
       }
       const region = queue.shift();

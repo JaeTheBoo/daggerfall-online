@@ -265,6 +265,10 @@ test('TESA14 the build\'s print and a region\'s key: the law\'s version, the bui
     ['spec', { ...base.spec, country: { rates: [[1, []]], counts: [] } }], ['nodes', [{ x: 1, y: 3, type: 0 }]], ['obstacles', []], ['gates', [{ x: 0, y: 0, into: [1, 0] }]]]) {
     assert.notEqual(inputsPrint({ ...base, [k]: v }), p, k);
   }
+  // the kept roads lie under this value: a print worked out another way must still say it
+  const fine = { ...base.trace, relief: new Uint8Array([0, 7, 255]), labels: new Uint8Array([0, 3, 9]) };
+  assert.equal(inputsPrint({ ...base, trace: fine }), `${woods.length}:1,2,15.5:1dfcunt`);
+  assert.equal(inputsPrint({ ...base, trace: null, fit: null }), `${woods.length}:none:1ivwc1l`);
   const detail = woods.slice();
   detail[detail.length - 1000 * 500 - 3] ^= 1;   // a byte before the height map: the roads never read it
   assert.equal(inputsPrint({ ...base, woodsBytes: detail }), p, 'the heights are the print, not the whole file');

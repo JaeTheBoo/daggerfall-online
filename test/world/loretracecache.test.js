@@ -4,9 +4,9 @@
 // under LORE_CACHE_VERSION, so a law moved without it fails here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { drawnBay as bay } from '../drawnBay.mjs';
 import { memoryIdb } from '../memoryIdb.mjs';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
-import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
 import { buildLoreTrace, loreCells, loreTraceAlone, preloadLoreTrace } from '../../src/world/tamriel/loreTrace.js';
 import {
   LORE_CACHE_VERSION,
@@ -23,21 +23,7 @@ import { fnv32 } from '../../src/world/tamriel/tamrielBootRecord.js';
 const keyRange = { bound: (lower, upper) => ({ lower, upper }) };
 const storeOf = () => loreStore(memoryIdb(), keyRange);
 
-const { width, cellsPerUnit } = LORE_LAND;
-const cellsPerBayPixel = cellsPerUnit / LORE_LAND.bayPixelsPerUnit;
-const cells = decodeLoreCells(LORE_LAND);
-/** The fine cell under a Bay pixel's centre. @param {number} x @param {number} y */
-const cellOf = (x, y) =>
-  Math.floor(LORE_LAND.bayOrigin.y * cellsPerUnit + (y + 0.5) * cellsPerBayPixel) * width +
-  Math.floor(LORE_LAND.bayOrigin.x * cellsPerUnit + (x + 0.5) * cellsPerBayPixel);
-/** A Bay drawn from the lore land itself, its west half Breton and its east half Redguard. */
-const bay = {
-  width: 1000,
-  height: 500,
-  landAt: (x, y) => cells[cellOf(x, y)] > 0,
-  heightAt: (x, y) => cells[cellOf(x, y)],
-  provinceAt: (x) => (x < 500 ? 1 : 2),
-};
+const { cellsPerUnit } = LORE_LAND;
 /** A small trace of the lore trace's shape. */
 function smallTrace() {
   const w = 4, h = 3, cellsPerUnit = 2;

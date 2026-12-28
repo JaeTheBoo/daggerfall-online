@@ -179,6 +179,15 @@ export function pictureHarbours(trace) {
 }
 /** @type {WeakMap<object, Uint8Array>} */
 const _harbours = new WeakMap();
+/**
+ * The installed trace's lakes and harbour water as another thread found them, so no read here floods the land again.
+ * @param {{ lakes: Uint8Array, harbours: Uint8Array }} waters pictureLakes' and pictureHarbours' answers over the same trace
+ */
+export function adoptPictureWaters({ lakes, harbours }) {
+  if (!_trace) return;
+  _lakes.set(_trace, lakes);
+  _harbours.set(_trace, harbours);
+}
 
 /**
  * Is a picture point harbour water (pictureHarbours): its cell is, or its cell is land (the smooth law's shore runs

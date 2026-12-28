@@ -8,6 +8,7 @@
 // answer is a miss, never an error.
 
 import { fnv1a } from '../../formats/fnv1a.js';
+import { derivedDoors } from './derivedDoors.js';
 // GENERATED and gitignored (scripts/firstVisitPins.mjs: npm install, every build, each dev page load). Imported, never
 // awaited: a top-level await makes every graph that imports this one async, and WebKit before Safari 27 resolves a
 // second import() of such a graph before it has run (WebKit bug 242740) - the menu's warm-up and Play both import the
@@ -45,28 +46,28 @@ export function firstVisitPin(cache, pins = FIRST_VISIT_PINS) {
   return pin;
 }
 
-/** The player's DERIVED_STORE through dataSource.js, or null where there is no IndexedDB (node). */
+/** The player's DERIVED_STORE through dataSource.js, or null where there is no IndexedDB (node) or no dataSource.js. */
 export function derivedValueStore() {
-  if (!globalThis.indexedDB) return null;
-  const door = import('../../scenes/dataSource.js');
+  const doors = derivedDoors();
+  if (!globalThis.indexedDB || !doors) return null;
   return {
     async get(key) {
       try {
-        return await (await door).loadDerivedValue(key);
+        return await doors.loadDerivedValue(key);
       } catch {
         return null;
       }
     },
     async set(key, value) {
       try {
-        return await (await door).storeDerivedValue(key, value);
+        return await doors.storeDerivedValue(key, value);
       } catch {
         return null;
       }
     },
     async sweep(scope, keep) {
       try {
-        return await (await door).sweepDerived((k) => staleKey(k, scope, keep));
+        return await doors.sweepDerived((k) => staleKey(k, scope, keep));
       } catch {
         return null;
       }

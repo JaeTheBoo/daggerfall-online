@@ -293,7 +293,7 @@ import { createGrassGroundHost } from './grassGroundHost.js';   // the ground th
 import { createGroundSets } from './groundSets.js';   // OW-HITCH: a ground set made and uploaded a breath at a time (HOST-SPLIT)   // PRECIP4: the snow the ground keeps, about the player
 import { realForestsOn, roadVergesOn, climateBlendOn, jungleOn, jungleHazeOn } from './shared.js';   // FOREST1: the Real forests switch, and the places the woods hide; VERGE1: the clear roadsides' switch; ECOTONE1: the blended climates'
 import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn, arenaPlacesOn } from './shared.js';   // LANDFORM1-3: the Landforms switch; TAMRIEL2: the land beyond the Bay's; TAMRIEL3: the trace's door; ETHER-SEA: the Eltheric Ocean's
-import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';   // the continent: the lore land seamed to the player's own Bay
+import { bayOfReads } from '../world/tamriel/loreTrace.js'; import { loadLanding } from '../world/tamriel/landingClient.js';   // the continent: the lore land seamed to the player's own Bay
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // WW2: which picture a theatre's gate scan read
 import { arenaPlaces, arenaPixels, setArenaStanding, pastBayLakeAt } from '../world/arenaPlaces.js';   // TESA1: the places on it (TESA12: the port's own); TESA2: the pixels they stand on
 import { arenaRoadsLayer, setArenaRoads } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
@@ -6530,8 +6530,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (tamrielTraceOn()) {
     arenaTraceAsked = true;
     const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));   // the Bay as its files came, as the game server reads it
-    preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {
-      terrainGen.setTamriel({ trace, fit });
+    loadLanding(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit, adopt }) => {
+      terrainGen.setTamriel({ trace, fit }); adopt();   // and what was found on it, before anything here reads it
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
       arenaWarm();   // TESA1: the places onto the trace that just landed
     }).catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:', e?.message ?? e))

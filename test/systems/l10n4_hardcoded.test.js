@@ -884,6 +884,7 @@ const HARDCODED = {
   // data tables, as the districts' and Lake Rumare's above - none yet shown a player; routing them through t() is their
   // arcs' own to do when a label shows them.
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
+  'src/world/tamriel/landingClient.js': 1,   // the verify switch's warning - a console line through the client's injected logger, as jobClient.js's
   'src/world/tamriel/tamrielWaters.js': 41,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
   'src/world/tamriel/loreIsles.js': 3,   // the isles the lore names and the land had not: their proper names
   'src/world/tamriel/tamrielLandmarks.js': 13,   // the isles, peaks, passes and regions the held map letters: proper names

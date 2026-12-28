@@ -298,19 +298,26 @@ export const regionKey = ({ region, inputs }) => `${regionPrefix(region)}${landL
 export const regionPrefix = (region) => `tamriel-roads:${region.i},${region.j}:`;
 /** AUDIT TESA II R10: the keys TESA14 and TESA15 wrote (`tamriel-roads:v2:...`) - none is read again. */
 export const LEGACY_REGION_KEYS = Object.freeze(['tamriel-roads:v', 'tamriel-roads:v\uffff']);
+const FNV_START = 2166136261, FNV_PRIME = 16777619;
+/**
+ * An FNV-1a hash carried on over `values`, each raised by `offset`. The hash is this loop's own number: kept in a
+ * closure's variable instead, the ten million values of a build's print took several times as long.
+ * @param {number} hash @param {ArrayLike<number>} values @param {number} [offset]
+ */
+function hashOver(hash, values, offset = 0) {
+  for (let i = 0; i < values.length; i++) hash = Math.imul(hash ^ (values[i] + offset), FNV_PRIME);
+  return hash;
+}
 /** The print of a build's inputs - one string, the same on every client that would lay the same roads. */
 export function inputsPrint({ woodsBytes, fit, trace, spec, nodes, obstacles, gates, held = [], trunks = null }) {
-  let h = 2166136261 >>> 0;
-  const mix = (v) => { h = Math.imul(h ^ (v >>> 0), 16777619) >>> 0; };
   // AUDIT TESA II R6: every byte of WOODS.WLD's height map (the boot's smoothing writes it in place - roadsCache.js
   // AUDIT 58 F4) and every relief cell, where every seventh was read and a change on the other six moved nothing
   const heights = heightMapBytes(woodsBytes) ?? woodsBytes;
-  mix(woodsBytes.length);
-  for (let i = 0; i < heights.length; i++) mix(heights[i]);
-  if (trace) for (let i = 0; i < trace.land.length; i++) if (trace.land[i]) mix(i * 977 + trace.province[i]);
-  if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);   // TAMRIEL-RELIEF: the heights the roads are costed on
-  if (trace?.labels) for (let i = 0; i < trace.labels.length; i++) mix(trace.labels[i] + 512);   // a lore trace's fine provinces, which its land law reads
+  let hash = hashOver(Math.imul(FNV_START ^ woodsBytes.length, FNV_PRIME), heights);
+  if (trace) for (let i = 0; i < trace.land.length; i++) if (trace.land[i]) hash = Math.imul(hash ^ (i * 977 + trace.province[i]), FNV_PRIME);
+  if (trace?.relief) hash = hashOver(hash, trace.relief, 256);   // the heights the roads are costed on
+  if (trace?.labels) hash = hashOver(hash, trace.labels, 512);   // a lore trace's fine provinces, which its land law reads
   const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS, trunks]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads
-  for (let i = 0; i < text.length; i++) mix(text.charCodeAt(i));
-  return `${woodsBytes.length}:${fit ? `${fit.ox},${fit.oy},${fit.ppu}` : 'none'}:${h.toString(36)}`;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), FNV_PRIME);
+  return `${woodsBytes.length}:${fit ? `${fit.ox},${fit.oy},${fit.ppu}` : 'none'}:${(hash >>> 0).toString(36)}`;
 }

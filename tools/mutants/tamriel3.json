@@ -203,8 +203,8 @@
   {
     "name": "TAMRIEL3-the-client-posts-the-host-arrays",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null,",
-    "new": "land: trace.land, province: trace.province, relief: trace.relief ? trace.relief.slice() : null,",
+    "old": "    const { trace: copy, buffers } = traceCopy(trace);",
+    "new": "    const { trace: copy, buffers } = { trace, buffers: [] };",
     "tests": [
       "test/world/tamriel3.test.js"
     ],

@@ -181,7 +181,7 @@
   },
   {
     "name": "L10N3d-DIRECTION_HINTS-frozen-english",
-    "file": "src/systems/talk/talk.js",
+    "file": "src/systems/talk/compassHints.js",
     "old": "export const DIRECTION_HINTS = localizedStrings({",
     "new": "export const DIRECTION_HINTS = Object.freeze({",
     "tests": [

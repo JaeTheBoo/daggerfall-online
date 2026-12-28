@@ -120,8 +120,8 @@ test('audit24 wave26: DirectionVector2DirectionHintString, band for band', async
   // to `>` survived them. The bands' inclusivity is pinned on the
   // source instead - C# is `>=` on every lower bound, `<` on every
   // upper, and `<=` only on the 360 that closes the circle.
-  const fn = readFileSync(new URL('../../../src/systems/talk/talk.js', import.meta.url), 'utf8');
-  const body = fn.slice(fn.indexOf('export function directionHintString'), fn.indexOf('/** GetLocationCompassDirection'));
+  const fn = readFileSync(new URL('../../../src/systems/talk/compassHints.js', import.meta.url), 'utf8');
+  const body = fn.slice(fn.indexOf('export function directionHintString'));
   const bounds = [...body.matchAll(/angle (>=|>|<=|<) (\d+(?:\.\d+)?)/g)].map((m) => `${m[1]}${m[2]}`);
   assert.deepEqual(bounds, [
     '>=0.0', '<22.5', '>=337.5', '<=360.0',

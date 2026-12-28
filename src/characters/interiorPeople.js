@@ -17,7 +17,7 @@
 
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
-import { isShop } from '../systems/shopStock.js';
+import { isShop } from '../world/shopBuildings.js';
 import { isBuildingOpen } from '../systems/buildingLocks.js';
 
 /**

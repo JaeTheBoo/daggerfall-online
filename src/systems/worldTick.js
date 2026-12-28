@@ -157,6 +157,8 @@ import { MERCHANTS_FACTION_ID } from './guild/guilds.js';   // AUDIT ALL E8: no 
 import { REGION_COUNT } from './region/regionConditions.js';   // ECON1: the world's walk is region-major, as DFU's
 import { ONLINE_EPOCH_MINUTES, ONLINE_MINUTES_PER_MS } from '../net/wire.js';   // ECON1: the world's economy begins the day the online world stood at the classic start
 import { rollClimateWeathersForDay, evolveClimateWeathers } from './weather/weatherSim.js';
+import { sharedClockOn, noteSharedClock } from './sharedClockOn.js';
+export { sharedClockOn } from './sharedClockOn.js';
 import { setSkyCalendar } from './skyCalendar.js';   // TIME1: the weather's season and hour are the sky's, switched on with the sky      // WeatherManager.SetClimateWeathers (:419); CLK2: the enhanced lane's hourly evolution
 import { seededRng } from './wind/wind.js';   // WORLD6b: the shared day's own generator for the region's walk
 import { removeExpiredRooms } from './tavern.js';                 // PlayerEntity.RemoveExpiredRentedRooms (:257)
@@ -1302,6 +1304,7 @@ export const tickInFlight = () => _tickDepth > 0;
  *  `skyWall` (this machine's ms for a sky minute) install the sky beside it - read only while the shared clock stands. */
 export function setSharedClock(source, wallOf = null, { sky = null, skyWall = null } = {}) {
   _sharedClock = typeof source === 'function' ? source : null;
+  noteSharedClock(_sharedClock !== null);
   _sharedWall = _sharedClock && typeof wallOf === 'function' ? wallOf : null;
   _skySource = _sharedClock && typeof sky === 'function' ? sky : null;
   _skyWall = _skySource && typeof skyWall === 'function' ? skyWall : null;
@@ -1318,7 +1321,6 @@ export function setSharedClock(source, wallOf = null, { sky = null, skyWall = nu
   // world index while the clock stands, and the player's own again when it goes
   setWorldPriceSource(_sharedClock ? (regionIndex) => worldRegionPrice(regionIndex, _sharedClock()) : null);
 }
-export const sharedClockOn = () => _sharedClock !== null;
 
 // LIVED1 (Mac, 2026-09-29: "We need a better system for time online instead of a band aid fix. Something detailed and
 // that really makes sense"): YOUR OWN TIME. DFU has one clock and the player owns it - every "and then time passes"

@@ -13,9 +13,9 @@
 // open, and what is its lock worth.
 
 import { BUILDING_TYPES } from '../world/buildingNames.js';
-import { isShop } from './shopStock.js';
+import { isShop } from '../world/shopBuildings.js';
 import { HOLIDAYS } from './holidays.js';
-import { sharedClockOn } from './worldTick.js'; // OL4 (AUDIT ALL O1): the shared clock IS the reason for the shift, and every other online law keys on it
+import { sharedClockOn } from './sharedClockOn.js'; // OL4 (AUDIT ALL O1): the shared clock IS the reason for the shift, and every other online law keys on it
 import { localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** Opening and closing hours by building type (PlayerActivate.cs:

@@ -118,6 +118,14 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
   slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,
   `src/formats/worldData/townFilesWarm.js`).
+- **The land past the Bay.** At login one worker loads the lore land's trace, kept or new, and finds what the page reads
+  on it as it lands: the lakes and harbours' water, the capitals, the places and the peaks (`landing`,
+  `src/world/tamriel/landingClient.js`). The page installs the trace, then takes the finds (`adoptLandingFinds`). A new
+  find made at that moment belongs in `landingFinds.js`.
+- **A worker's size.** A worker is one file that holds every module its entry reaches, with no part of it shared with
+  the page. So a module a worker reaches imports no save, window or host. A small law such a module needs lives in a
+  leaf (`src/systems/talk/compassHints.js`, `src/systems/sharedClockOn.js`), and `dataSource.js` hands its store to the
+  kept answers (`src/systems/firstVisit/derivedDoors.js`). `test/tooling/workergraph.test.js` holds this for every worker.
 - **The held map.** One worker makes the map's lines and cuts its hands (`mapink`), and up to three paint the land past
   the Bay a tile at a time (`maptiles`): `10-UI/Held-Map-Arc.md`.
 
@@ -189,8 +197,8 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 (`src/world/spawnedDungeons.js`); the snow's sweep keeps to the snow's frame budget, and so does its integration
 where no worker runs it (`src/scenes/snowCoverHost.js`).
 
-The places past the Bay stand on the page as the lore land lands at login, so that work is kept small. The open sea and
-the harbours' water are found over runs of cells, never each of the land's five million
+Where no worker can run, the places past the Bay stand on the page as the lore land lands at login, so that work is
+kept small. The open sea and the harbours' water are found over runs of cells, never each of the land's five million
 (`src/world/tamriel/traceWater.js`). A port reads the land near it alone (`src/world/arenaPlaces.js` `coastOf`), since the
 first read of a stretch of coast is slow. `test/world/harbourwater.test.js` holds both.
 
@@ -208,8 +216,9 @@ built, one block a breath (`src/scenes/pixelBuild.js`).
 - `test/scenes/perfv8.test.js` - the frame functions under V8's ceiling
 - `test/systems/threads/jobclient.test.js`, `test/systems/weather/snowpackthread.test.js`,
   `test/render/grassthread.test.js`, `test/systems/naval/laneworker_parity.test.js`,
-  `test/formats/worldData/townfileswarm.test.js`, `test/combat/bloodatlasahead.test.js` - each worker's answers
-  against the page's
+  `test/formats/worldData/townfileswarm.test.js`, `test/combat/bloodatlasahead.test.js`, `test/world/landthread.test.js` -
+  each worker's answers against the page's
+- `test/tooling/workergraph.test.js` - no worker holds the game's hosts, saves or windows
 - `test/render/shaderstall.test.js`, `test/render/compilequeue.test.js`, `test/render/bootcompile.test.js`,
   `test/render/firstuse.test.js` - no pass waits on its compile
 - `test/systems/naval/laneships_making.test.js`, `test/systems/livingWorld/placeat_dice.test.js` - the first

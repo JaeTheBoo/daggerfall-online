@@ -312,7 +312,7 @@ test('TAMRIEL3 door: `?tamrieltrace=off` keeps the authored shape, and nothing e
 
 test("TAMRIEL3 host: the world host lays the lore land over the Bay as its files came, installs it and its fit through the client and resets the stream's frame; a failure leaves the authored shape and says so; the held map's static key carries the version", () => {
   const src = read('src/scenes/world.js');
-  assert.ok(src.includes("import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';"));
+  assert.ok(src.includes("import { bayOfReads } from '../world/tamriel/loreTrace.js'; import { loadLanding } from '../world/tamriel/landingClient.js';"));
   assert.ok(src.includes("import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';"));
   const i = src.indexOf('if (tamrielTraceOn()) {');
   assert.ok(i > 0);
@@ -320,11 +320,11 @@ test("TAMRIEL3 host: the world host lays the lore land over the Bay as its files
   assert.ok(block.includes('const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));'), 'the heights as the files came');
   assert.ok(
     block.includes(
-      'preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {',
+      'loadLanding(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit, adopt }) => {',
     ),
     "the Bay's land by the one water law",
   );
-  assert.ok(block.includes('terrainGen.setTamriel({ trace, fit });'));
+  assert.ok(block.includes('terrainGen.setTamriel({ trace, fit }); adopt();'));
   assert.ok(block.includes('StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;'), "the stream's frame");
   assert.ok(block.includes(".catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:'"));
   assert.equal(src.split('tamrielTraceOn()').length - 1, 1, 'the door read once');
