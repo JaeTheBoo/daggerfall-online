@@ -23,6 +23,10 @@ import { guardState, guardBookOf, allow, shieldRaised } from '../../../game-serv
 import { stockSheet } from '../../../game-server/src/character.js';
 import { GS_DOOR_STEP } from '../../../src/net/gsWire.js';
 import { ENTRY_WORDS } from '../../../src/ui/hud/statusTips.js';
+import { heroThreat, foeDamageGrowth } from '../../../src/systems/heroThreat.js';
+import { LEVEL_CAP } from '../../../src/systems/levelCap.js';
+import { setSigilOnline, setSigilRenown } from '../../../src/systems/sigil/sigil.js';
+import { setPref } from '../../../src/systems/uiPrefs.js';
 
 /** A sheet with this trained Alteration at this level. */
 const sheet = (alteration, level = 1) => {
@@ -63,6 +67,39 @@ test('a caster\'s rule: their trained Alteration (trained 200 reads 140) and, by
   assert.deepEqual(shieldRuleFor(sheet(200, 30)), { share: 70, cap: 90 });
   assert.deepEqual(shieldRuleFor(sheet(100, 30), 10), { share: 50, cap: 20 }, 'a cast\'s own level when given');
   assert.deepEqual(shieldRuleFor({}), { share: 30, cap: 10 }, 'no skills, no level: the lowest');
+});
+
+test('the cap keeps pace with foes\' blows: it grows as they have for the caster\'s level and Renown, and never less than by level', (t) => {
+  assert.deepEqual(shieldRuleOf(100, 31, 5.01), { share: 50, cap: 100 }, 'foes strike five times harder: the cap is five times its mark');
+  assert.deepEqual(shieldRuleOf(100, 45, 2), { share: 50, cap: 90 }, 'the level\'s own growth stands where it is more');
+  assert.deepEqual(shieldRuleOf(100, 30, NaN), { share: 50, cap: 60 }, 'nonsense grows nothing');
+
+  setPref('lootRarity', true);
+  setSigilOnline(true);
+  setSigilRenown(41);
+  t.after(() => setSigilOnline(false));
+  const player = { ...sheet(100, 31), isPlayer: true };
+  assert.deepEqual(shieldRuleFor(player), { share: 50, cap: Math.floor(20 * heroThreat(31, 41).damage) });
+  assert.equal(shieldRuleFor(player).cap, 100, 'level 31 and Renown 41, where the level alone gives 62');
+  assert.equal(foeDamageGrowth({ ...player, _mentor: { level: 31 } }, 31), heroThreat(31).damage, 'no Renown while mentoring');
+  assert.equal(shieldRuleFor(sheet(100, 31)).cap, 62, 'a foe\'s Shield grows by its level alone');
+  assert.equal(shieldRuleFor({ ...player, peer: true }).cap, 62, 'and so does a peer\'s stand-in\'s');
+
+  // a game server's record reads the Renown laid on it, never this process's session
+  const record = { ...player, peer: true, servedPlayer: true, servedRenown: 20 };
+  assert.equal(foeDamageGrowth(record, 31), heroThreat(31, 20).damage);
+  assert.equal(foeDamageGrowth({ ...record, servedRenown: null }, 31), heroThreat(31).damage);
+
+  setPref('lootRarity', false);
+  t.after(() => setPref('lootRarity', true));
+  assert.equal(shieldRuleFor(player).cap, 62, 'the ladder off: foes strike as Daggerfall\'s, and the cap grows by level alone');
+  assert.equal(foeDamageGrowth(record, 31), heroThreat(31, 20).damage, 'a record is always online, where the ladder is on');
+});
+
+test('the highest cap a caster can reach passes the wire on a gift', () => {
+  const highest = shieldRuleOf(500, LEVEL_CAP, heroThreat(LEVEL_CAP, 99).damage);
+  assert.equal(highest.cap, 164);
+  assert.deepEqual(validCastData(allyCastFrame(shieldSpell(), LEVEL_CAP, 'peer-0002', highest)).spell.shieldRule, highest);
 });
 
 test('a rule from elsewhere is checked; two rules merge part by part, no cap the stronger', () => {
