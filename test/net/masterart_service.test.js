@@ -13,7 +13,7 @@ import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/acco
 import { createProfBook } from '../../src/net/profBook.js';
 import { xpForRank, HEARTWOOD, PEARL, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
 import { recipeById, MASTERWORK } from '../../src/net/recipeLaw.js';
-import { MASTER_CATALYSTS, rollMasterLines, masterSignature, masterRecordLines, masterLinesOfRecord, masterKeyOf } from '../../src/net/masterLaw.js';
+import { MASTER_CATALYSTS, MASTER_ESSENCE, rollMasterLines, masterSignature, masterRecordLines, masterLinesOfRecord, masterKeyOf } from '../../src/net/masterLaw.js';
 import { verifyProductRecord, readProductRecord, mintProductRecord, MINT_V_MASTER } from '../../src/net/productRecord.js';
 import { mintPieces, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_RANGES } from '../../src/systems/loot/lootRarity.js';
@@ -138,7 +138,7 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const m = await stand({ stores: swordGoods() });
   m.give(HEARTWOOD.key, 1, 'loose');
   m.give(HEARTWOOD.key, 1, 'gold');
-  m.give(ARCANE_ESSENCE.key, 10, 'gold');
+  m.give(ARCANE_ESSENCE.key, MASTER_ESSENCE, 'gold');
   m.give(PEARL.key, 3, 'bought');
   const any = await sword(m, 'mastr-000101');
   assert.equal(any.body.ok, true, JSON.stringify(any.body));
@@ -146,7 +146,7 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const unwalled = { bought_with: null, loose: 0 };
   assert.deepEqual({ ...wall(m, any.body) }, unwalled, 'gold\'s and loose catalysts wall no Master\'s work to gold, nor bought ones to silver');
   // short of them all it says so; the second Heartwood, traded, makes it
-  const few = await stand({ stores: { ...swordGoods(), [PEARL.key]: 3, [ARCANE_ESSENCE.key]: 10 } });
+  const few = await stand({ stores: { ...swordGoods(), [PEARL.key]: 3, [ARCANE_ESSENCE.key]: MASTER_ESSENCE } });
   few.give(HEARTWOOD.key, 1, 'gold');
   const short = await sword(few, 'mastr-000102');
   assert.deepEqual([short.body.error, short.status], ['stores-short', 409], 'one Heartwood of the two');
@@ -154,8 +154,15 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const two = await sword(few, 'mastr-000103');
   assert.equal(two.body.ok, true, JSON.stringify(two.body));
   assert.deepEqual({ ...wall(few, two.body) }, unwalled);
+  // one Essence short is short, and spends nothing; the last one, traded, makes it
+  const poor = await stand({ stores: { ...swordGoods(), ...CATS, [ARCANE_ESSENCE.key]: MASTER_ESSENCE - 1 } });
+  const lacks = await sword(poor, 'mastr-000108');
+  assert.deepEqual([lacks.body.error, poor.held(ARCANE_ESSENCE.key)], ['stores-short', MASTER_ESSENCE - 1]);
+  poor.give(ARCANE_ESSENCE.key, 1, 'loose');
+  assert.equal((await sword(poor, 'mastr-000109')).body.ok, true);
+  assert.equal(poor.held(ARCANE_ESSENCE.key), 0, 'all of the price is spent');
   // loose Pearls (looted or traded) make the work, and the piece is never walled
-  const catalysts = { ...swordGoods(), [HEARTWOOD.key]: 2, [ARCANE_ESSENCE.key]: 10 };
+  const catalysts = { ...swordGoods(), [HEARTWOOD.key]: 2, [ARCANE_ESSENCE.key]: MASTER_ESSENCE };
   const lo = await stand({ stores: catalysts, open: { BOARD_OPEN: 'on' } });
   lo.give(PEARL.key, 3, 'loose');
   const byLoose = await sword(lo, 'mastr-000104');
@@ -193,7 +200,7 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const r = recipeById(ring);
   assert.ok(r, 'the Gold Pearl Ring stands');
   assert.deepEqual(masterSpends(r).find((s) => s.key === PEARL.key), { key: PEARL.key, in: 1, cat: 3 });
-  const j = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const j = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
   j.give(PEARL.key, 3, 'own');
   j.give(PEARL.key, 1, 'loose');
   const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
@@ -201,12 +208,12 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   assert.equal(jr.body.ok, true, JSON.stringify(jr.body));
   assert.deepEqual([j.held(PEARL.key, 'own'), j.held(PEARL.key, 'loose')], [0, 0], 'the loose one and the three own, all four spent');
   assert.deepEqual({ ...wall(j, jr.body) }, unwalled, 'a loose good walls no Master\'s work, as it would a craft\'s');
-  const k = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const k = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
   k.give(PEARL.key, 3, 'own');
   const kr = await k.ask({ rid: 'mastr-000105', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(kr.body.error, 'stores-short', 'three Pearls are the catalysts alone - the ring\'s own is short');
   // four bought with gold: the ring's own and its three catalysts
-  const g = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
+  const g = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
   g.give(PEARL.key, 4, 'gold');
   const gr = await g.ask({ rid: 'mastr-000108', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(gr.body.ok, true, JSON.stringify(gr.body));
@@ -324,7 +331,7 @@ test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVIC
     const raw = s.env.DB._raw;
     const mac = await s.seated('Mac');
     raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'smithing', xpForRank(100));
-    for (const [k, n, o = 'own'] of [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], ...pearls]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)').run(mac.id, mac.character, k, o, n);
+    for (const [k, n, o = 'own'] of [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE], ...pearls]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)').run(mac.id, mac.character, k, o, n);
     const e = { stats: { strength: 50 }, items: [setItemFields({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE })], bagItems: [], goldPieces: 0 };
     const hands = {
       held: (k) => heldOf(e, k, { counter: false }), heldAll: (k) => heldOf(e, k), room: (k) => roomFor(e, k), mint: (k, n) => mintCarried(e, k, n),
