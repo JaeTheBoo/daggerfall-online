@@ -2676,10 +2676,10 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
   Whirl's leech and the rider of Judgement or Windstrike. The page's own blow calls the same gift functions
   (`lootStrikeGifts`, `setStrikeGifts`, `martialStrike` and `martialLanded` with `giftsOnly`). The swing keeps
   what they read: its wraps, its off hand, its technique and the foe's health. An off-hand blow charges a per-blow
-  gift only when it counts whole. The page also keeps the stacks and counts of the items and the sets, as the seat's
-  own on the server (`lootStrikeKept`, `setStrikeKept`). It gives and shows by them: the Hourlock's shot back, the
-  Undertow's heal, a stack's chip. A one-blow bonus the server's roll took is spent here too (`setBlowSpent`). A path's
-  gift keeps no memory.
+  gift only when it counts whole. A path's gift keeps no memory.
+- From the same verdict the page keeps the stacks and counts of the items and the sets, as the seat's own on the
+  server (`lootStrikeKept`, `setStrikeKept`). It gives and shows by them: the Hourlock's shot back, the Undertow's
+  heal, a stack's chip. A one-blow bonus the server's roll took is spent here too (`setBlowSpent`).
 - A layout foe the server's stream names wears no Unquiet mark of this page's own draw, and is in no revenant fate
   this page gave it while the page ran it (`serverOwnsFoe`). So a foe the server runs makes no revenant here, and a
   fate left over from an outage does not swallow this player's blows.
