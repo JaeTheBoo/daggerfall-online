@@ -27,8 +27,9 @@ palace and the square), the market spots before shops, and the exits.
 **The day** (`dayPlan.js`). A resident's day runs 04:00 to 04:00, drawn from their seed: wake by temper, work at a
 trade, errands into shops and guild halls, a meal, the evening's tavern, temple or square, home, sleep. Walks follow
 the navgrid's A* (`townPaths.js`) at DFU's walking pace, 1.3 m/s, so a resident beside the player keeps pace with
-them. Indoors, residents stand through the whole room; a traveller, a crew ashore or a tavern-dwelling adventurer
-lodges in a room by one of the inn's beds, never one the player rents.
+them. Indoors, residents stand through the whole room, once it is measured (a slice a frame, `roomMeasure.js`); a
+traveller, a crew ashore or a tavern-dwelling adventurer lodges in a room by one of the inn's beds, never one the
+player rents.
 
 **The street stirs** (`stir.js`). Two or three residents with time free meet at a social spot and talk in short scripted
 exchanges about their trades, the weather, the temple and the roads (`meetups.js`, `lines.js`). Now and then an

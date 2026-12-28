@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-LWR-doors-unshut",
     "file": "src/scenes/livingWorld/livingIndoors.js",
-    "old": "        const { spots, groups, tableOf, face, beds } = collider && deps.doorsShut ? deps.doorsShut(lay) : lay();",
-    "new": "        const { spots, groups, tableOf, face, beds } = lay();",
+    "old": "        const laid = collider && deps.doorsShut ? deps.doorsShut(measure.advance) : measure.advance();",
+    "new": "        const laid = measure.advance();",
     "tests": [
       "test/systems/livingWorld/auditlwrooms.test.js"
     ]
