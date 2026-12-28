@@ -168,10 +168,9 @@ test('TAMRIEL-RELIEF the peaks: a province\'s peaks zone is its highest PEAKS_SH
 test('TAMRIEL-RELIEF the wiring, by source: the relief carried by every copy of the trace - its install, the terrain worker\'s message (transferred), the roads worker\'s - and in the roads\' cache print; the zones\' version moved (mutants: the trace\'s copy dropping it; the worker\'s message dropping it; the print blind to it)', () => {
   assert.match(read('src/world/tamriel/tamrielLand.js'), /relief: trace\.relief \?\? null \};/);
   const client = read('src/world/terrain/terrainGenClient.js');
-  assert.ok(client.includes('relief: trace.relief ? trace.relief.slice() : null, cellsPerUnit: trace.cellsPerUnit, labels: trace.labels ? trace.labels.slice() : null }'), "the relief and a lore trace's labels");
-  assert.match(client, /\.\.\.\(t\.relief \? \[t\.relief\.buffer\] : \[\]\)/);
+  assert.match(client, /const \{ trace: copy, buffers \} = traceCopy\(trace\);\n\s+this\._worker\.postMessage\(\{ t: 'tamriel', trace: copy, [^\n]+ \}, buffers\);/, 'every array of the trace, the relief among them, copied and moved (tracecopy.test.js)');
   assert.match(read('src/scenes/tamrielRoadsHost.js'), /const trace = tamrielTrace\(\), fit = tamrielFit\(\);/, 'the roads worker takes the installed trace whole');
-  assert.match(read('src/world/tamrielRoads.js'), /if \(trace\?\.relief\) for \(let i = 0; i < trace\.relief\.length; i\+\+\) mix\(trace\.relief\[i\] \+ 256\);/);   // PIN MOVED (AUDIT TESA II R6): every cell
+  assert.match(read('src/world/tamrielRoads.js'), /if \(trace\?\.relief\) hash = hashOver\(hash, trace\.relief, 256\);/);   // PIN MOVED (AUDIT TESA II R6): every cell
   assert.match(read('src/world/tamriel/tamrielGround.js'), /if \(reliefStands\(\)\) \{\n\s+const ease = Math\.min\(1, Math\.max\(0, \/\*\* @type \{number\} \*\/ \(coastDepthAt\(px, py\)\)\) \/ reliefCoastReach\(\)\);/);   // AUDIT TESA II G4 (PIN MOVED, and again SMOOTH-LAND): the waterline's ease, the smooth law's own distance
   assert.match(read('src/world/tamriel/tamrielBiomes.js'), /export const BIOMES_VERSION = 7;/);
 });

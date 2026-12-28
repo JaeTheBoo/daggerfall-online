@@ -92,8 +92,8 @@
   {
     "name": "TDEEP-worker-untold",
     "file": "src/world/deepWater/deepWatersClient.js",
-    "old": "        try {\n          worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null });\n        } catch {\n          /* the main thread's bake answers */\n        }",
-    "new": "        void t;",
+    "old": "        try {\n          worker.postMessage(\n            { t: 'tamriel', trace: copy, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null },\n            buffers,\n          );\n        } catch {\n          /* the main thread's bake answers */\n        }",
+    "new": "        void [copy, buffers];",
     "tests": [
       "test/world/deepWater/tamriel_deep.test.js"
     ]

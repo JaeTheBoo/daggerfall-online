@@ -11,7 +11,7 @@ in the pack and hotbar, and as a violet vortex in the open world. It is the port
 (`UselessItems2`, never a gem), the Diamond's picture. The realm's trade service refuses it
 (`src/net/realm/realmTradeLaw.js` `BOUND_TEMPLATES`).
 
-**The counter.** Every shop keeper (`shopStock.js` `isShop`'s nine kinds) carries **Portal Stone (5 shards)** on both
+**The counter.** Every shop keeper (`shopBuildings.js` `isShop`'s nine kinds) carries **Portal Stone (5 shards)** on both
 of their popups: on the classic skin a row under the art (key P), on Enhanced Plus a button above Exit. A bank teller
 and a street merchant never carry it. A press asks how many with DFU's split-stack field, seeded with 1 (never the most:
 a stray Return would spend a purse), then a Yes/No offer ("Buy 3 Portal Stones for 15 Welkynd Shards? You carry 23.").

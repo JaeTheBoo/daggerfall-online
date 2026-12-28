@@ -98,6 +98,17 @@ export function peaksLine(province) {
   return _lines.get(province) ?? 256;
 }
 
+/** Every province's peaks' line (peaksLine) on the installed trace and fit, by the province's key. */
+export function peaksLines() {
+  peaksLine('');
+  return new Map(_lines);
+}
+/** The peaks' lines as another thread found them on the same trace and fit. @param {Map<string, number>} lines */
+export function adoptPeaksLines(lines) {
+  fresh();
+  for (const [province, line] of lines) _lines.set(province, line);
+}
+
 /** THE SUMMIT OF A NAMED RANGE: the highest cell of `province` within `seek` (NAMED_SEEK unless a peak's own) of the
  *  range's authored spine (`pts`, picture units), [px, py] - or null where the province holds none there. Only the
  *  cells in the box `seek` round the spine are read. Made once a trace and a range. */

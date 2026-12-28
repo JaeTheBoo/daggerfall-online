@@ -34,6 +34,7 @@ import { generatePixelTerrain, restrideGrid } from './terrainGen.js';   // PERF-
 import { buildRoadsFromSettlements } from '../roadsProducer.js';   // AUDIT ROADS F2
 import { packArenaRoads, mergeArenaRoads, arenaRoadsLayer, setArenaRoads as installArenaRoads } from '../arenaRoads.js';   // TESA4/TESA14: the roads past the Bay
 import { midRingSide, farFieldSide } from './midRingGrid.js';   // MID-RING / FAR-FIELD: a ground's bands
+import { traceCopy } from '../tamriel/traceCopy.js';
 import { setWatersInk, lawWatersInk } from '../tamriel/watersInk.js';   // MAP-WATERS: the held map's copy of the waters
 
 /** MID-RING / FAR-FIELD: how many of a ground's rows a worker answers at a time - the stream's own jobs run between bands
@@ -170,8 +171,8 @@ export class TerrainGenClient {
     dropGroundCache();
     this.groundEpoch++;   // FLORA-GROUND: the continent's ground, its relief with it
     if (!this._worker) { setWatersInk(lawWatersInk().ink); return; }   // MAP-WATERS: no worker, this thread's own law
-    const t = trace ? { w: trace.w, h: trace.h, land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null, cellsPerUnit: trace.cellsPerUnit, labels: trace.labels ? trace.labels.slice() : null } : null;   // TAMRIEL-RELIEF: the heightmap's cells with it; a lore trace's fine labels too
-    this._worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null }, t ? [t.land.buffer, t.province.buffer, ...(t.relief ? [t.relief.buffer] : []), ...(t.labels ? [t.labels.buffer] : [])] : []);
+    const { trace: copy, buffers } = traceCopy(trace);
+    this._worker.postMessage({ t: 'tamriel', trace: copy, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null }, buffers);
     this._worker.postMessage({ t: 'waters' });   // MAP-WATERS: the map's copy of the waters, compiled there (answered 'watersInk')
   }
 

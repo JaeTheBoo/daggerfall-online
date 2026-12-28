@@ -74,8 +74,8 @@
   {
     "name": "AUDITTESA2R-R6-the-heights-a-stride",
     "file": "src/world/tamrielRoads.js",
-    "old": "  for (let i = 0; i < heights.length; i++) mix(heights[i]);",
-    "new": "  for (let i = 0; i < heights.length; i += 7) mix(heights[i]);",
+    "old": "  for (let i = 0; i < values.length; i++) hash = Math.imul(hash ^ (values[i] + offset), FNV_PRIME);",
+    "new": "  for (let i = 0; i < values.length; i += 7) hash = Math.imul(hash ^ (values[i] + offset), FNV_PRIME);",
     "tests": [
       "test/world/audittesa2r_roads.test.js",
       "test/tesa14_roads.test.js"
@@ -94,8 +94,8 @@
   {
     "name": "AUDITTESA2R-R6-the-relief-a-stride",
     "file": "src/world/tamrielRoads.js",
-    "old": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);",
-    "new": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i += 7) mix(trace.relief[i] + 256);",
+    "old": "  if (trace?.relief) hash = hashOver(hash, trace.relief, 256);",
+    "new": "  if (trace?.relief) hash = hashOver(hash, trace.relief.filter((_, i) => i % 7 === 0), 256);",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]

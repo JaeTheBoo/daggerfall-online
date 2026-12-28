@@ -236,7 +236,7 @@
   {
     "name": "TESA14-the-print-blind-to-the-trace",
     "file": "src/world/tamrielRoads.js",
-    "old": "  if (trace) for (let i = 0; i < trace.land.length; i++) if (trace.land[i]) mix(i * 977 + trace.province[i]);\n",
+    "old": "  if (trace) for (let i = 0; i < trace.land.length; i++) if (trace.land[i]) hash = Math.imul(hash ^ (i * 977 + trace.province[i]), FNV_PRIME);\n",
     "new": "",
     "tests": [
       "test/tesa14_roads.test.js"
@@ -300,7 +300,7 @@
   {
     "name": "TESA14-no-inputs-posted",
     "file": "src/world/tamrielRoadsClient.js",
-    "old": "        slot.w.postMessage({ t: 'init', ...live.inputs });\n        slot.run = live.run;",
+    "old": "        slot.w.postMessage(\n          { t: 'init', ...live.inputs, trace, woodsBytes },\n          woodsBytes ? [...buffers, woodsBytes.buffer] : buffers,\n        );\n        slot.run = live.run;",
     "new": "        slot.run = live.run;",
     "tests": [
       "test/tesa14_roads.test.js"

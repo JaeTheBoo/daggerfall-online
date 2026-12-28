@@ -317,5 +317,8 @@ export default defineConfig({
       },
     },
   },
+  // A worker is one file (Vite's 'iife' format), so what it loads with `import()` goes into that file. Without this the
+  // build refuses a worker that reaches an `import()` of a module it does not also import statically.
+  worker: { rolldownOptions: { output: { codeSplitting: false } } },
   plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), shippedArtPacksPlugin(), noImportedTopLevelAwait()],
 });

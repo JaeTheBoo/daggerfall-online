@@ -47,8 +47,8 @@
   {
     "name": "TESA10-pixel-stale-fit",
     "file": "src/world/tamrielCapitals.js",
-    "old": "  if (_onPixel.fit !== fit || _onPixel.land !== land) {",
-    "new": "  if (!_onPixel.fit) {",
+    "old": "if (_onPixel.fit !== tamrielFit() || _onPixel.land !== tamrielLandVersion())",
+    "new": "if (!_onPixel.fit)",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]
@@ -572,8 +572,8 @@
   {
     "name": "TESA10b-pixel-stale-land",
     "file": "src/world/tamrielCapitals.js",
-    "old": "  if (_onPixel.fit !== fit || _onPixel.land !== land) {",
-    "new": "  if (_onPixel.fit !== fit) {",
+    "old": "if (_onPixel.fit !== tamrielFit() || _onPixel.land !== tamrielLandVersion())",
+    "new": "if (_onPixel.fit !== tamrielFit())",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]

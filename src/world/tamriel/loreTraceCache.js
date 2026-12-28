@@ -6,6 +6,7 @@
 // builds the trace again. With no IndexedDB, or a store that fails, the boot builds and keeps nothing.
 import { idbStore } from '../roadsCache.js';
 import { BOOT_DB, BOOT_STORE, fnv32 } from './tamrielBootRecord.js';
+import { BAY_H, BAY_W } from './tamrielFrame.js';
 
 /** Moved whenever the trace's law moves (the Niben's carve, the seam, the borders' flood, the coarse squares): every
  *  kept trace is then built again. test/world/loretracecache.test.js holds the law's print under it. */
@@ -17,10 +18,11 @@ export const loreStore = (indexedDBRef = globalThis.indexedDB, keyRange = global
   idbStore(indexedDBRef, { db: BOOT_DB, store: BOOT_STORE, keyRange });
 
 /**
- * A print of the Bay as the build reads it: each pixel's land, and its height and province where it is land.
+ * The Bay as the build reads it, three bytes a pixel in row order: 1 on land, then its height and its province. At sea
+ * all three are 0, as the build reads neither there.
  * @param {import('./loreTrace.js').BayMap} bay
  */
-export function bayPrint(bay) {
+export function bayBytes(bay) {
   const bytes = new Uint8Array(bay.width * bay.height * 3);
   for (let y = 0, index = 0; y < bay.height; y++)
     for (let x = 0; x < bay.width; x++, index += 3) {
@@ -29,8 +31,26 @@ export function bayPrint(bay) {
       bytes[index + 1] = bay.heightAt(x, y);
       bytes[index + 2] = bay.provinceAt(x, y);
     }
-  return fnv32(bytes);
+  return bytes;
 }
+/**
+ * The Bay's map off its bytes, on a thread that has none of the game's files.
+ * @param {Uint8Array} bytes bayBytes' answer
+ * @returns {import('./loreTrace.js').BayMap}
+ */
+export function bayOfBytes(bytes) {
+  // BAY-OWN: the Bay's own map, in bayBytes' own grid
+  const byteAt = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ field) => bytes[(y * BAY_W + x) * 3 + field];
+  return {
+    width: BAY_W,
+    height: BAY_H,
+    landAt: (x, y) => byteAt(x, y, 0) === 1,
+    heightAt: (x, y) => byteAt(x, y, 1),
+    provinceAt: (x, y) => byteAt(x, y, 2),
+  };
+}
+/** A print of the Bay as the build reads it. @param {import('./loreTrace.js').BayMap} bay */
+export const bayPrint = (bay) => fnv32(bayBytes(bay));
 
 /**
  * A trace's key: the print of its inputs. @param {{ cells: string }} lore the lore land

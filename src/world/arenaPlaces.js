@@ -245,6 +245,13 @@ export function arenaPixels() {
   if (!_model.pixels) _model.pixels = standArenaPixels(model, /** @type {any} */ (tamrielTrace()), capitalPin, (bx, by) => !!capitalOnPixel(bx, by), continentDry);   // TESA10: the capitals' places on the capitals; TESA11: no other on them; AUDIT TESA II P8: a port above the beach
   return _model.pixels;
 }
+/**
+ * The places and their pixels as another thread found them on the same trace and fit, so none is sought here again.
+ * @param {{ model: ReturnType<typeof makeTamrielPlaces> | null, pixels: ReturnType<typeof standArenaPixels> | null }} found
+ */
+export function adoptArenaPlaces({ model, pixels }) {
+  if (model) _model = { land: tamrielLandVersion(), fit: tamrielFit(), model, pixels };
+}
 /** TESA2: the place standing on a Bay pixel, or null. */
 export const arenaPlaceOnPixel = (bx, by) => arenaPixels()?.byPixel.get(`${bx},${by}`) ?? null;
 

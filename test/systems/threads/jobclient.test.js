@@ -202,4 +202,7 @@ test('defaultSameAnswer compares typed arrays bit for bit and objects key by key
   assert.equal(defaultSameAnswer(new Float32Array([1]), new Float64Array([1])), false);
   assert.equal(defaultSameAnswer({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }), true);
   assert.equal(defaultSameAnswer({ a: 1 }, { a: 1, b: undefined }), false);
+  assert.equal(defaultSameAnswer(new Map([['a', [1]]]), new Map([['a', [1]]])), true, 'maps by their entries');
+  assert.equal(defaultSameAnswer(new Map([['a', 1]]), new Map([['a', 2]])), false, "a map's value");
+  assert.equal(defaultSameAnswer(new Set([1, 2]), new Set([1, 3])), false, "a set's member");
 });

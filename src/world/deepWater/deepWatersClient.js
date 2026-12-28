@@ -34,6 +34,7 @@ import { worldBakes } from '../etherWatersBake.js'; // ETHER-DEEP: the Eltheric 
 import { etherWoods } from '../ethericSea.js';
 import { TamrielWatersBake } from '../tamrielWatersBake.js'; // TAMRIEL-DEEP: the continent's bake, set when its trace lands
 import { groundWoods } from '../tamriel/tamrielGround.js';
+import { traceCopy } from '../tamriel/traceCopy.js';
 
 function defaultWorkerFactory() {
   return new Worker(new URL('./deepWatersWorker.js', import.meta.url), { type: 'module' });
@@ -241,19 +242,12 @@ export function openDeepWaters({
     setTamriel({ trace, fit }) {
       if (!continent || disposed) return;
       if (worker) {
-        const t = trace
-          ? {
-              w: trace.w,
-              h: trace.h,
-              land: trace.land.slice(),
-              province: trace.province.slice(),
-              relief: trace.relief ? trace.relief.slice() : null,
-              cellsPerUnit: trace.cellsPerUnit,
-              labels: trace.labels ? trace.labels.slice() : null,
-            }
-          : null;
+        const { trace: copy, buffers } = traceCopy(trace);
         try {
-          worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null });
+          worker.postMessage(
+            { t: 'tamriel', trace: copy, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null },
+            buffers,
+          );
         } catch {
           /* the main thread's bake answers */
         }

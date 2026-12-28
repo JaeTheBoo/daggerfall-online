@@ -1,0 +1,218 @@
+[
+  {
+    "name": "LANDING-the-worker-kept",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "  client.dispose();\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-kept-regions-unread",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "  if (finds && trace.cacheKey) await loadKeptLands(store, trace.cacheKey);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-finds-dropped",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "      adoptLandingFinds(finds);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-verify-blind-to-the-land",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "      return defaultSameAnswer([here.trace, here.fit], [traceThere, there.fit]);",
+    "new": "      return true;",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-verify-blind-to-the-finds",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "if (unproved && ",
+    "new": "if (false && ",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-verify-sees-the-sea-distances",
+    "file": "src/world/tamriel/landingClient.js",
+    "old": "      delete traceThere.dist;",
+    "new": "      void traceThere.dist;",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-heights-read-as-provinces",
+    "file": "src/world/tamriel/loreTraceCache.js",
+    "old": "heightAt: (x, y) => byteAt(x, y, 1),",
+    "new": "heightAt: (x, y) => byteAt(x, y, 2),",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-sea-distances-not-sent",
+    "file": "src/world/tamriel/landingWorker.js",
+    "old": "const landed = { ...trace, dist: tamrielTrace()?.dist };",
+    "new": "const landed = { ...trace };",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-worker-without-the-fit",
+    "file": "src/world/tamriel/landingWorker.js",
+    "old": "  setTamrielFit(fit);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-no-peaks-found",
+    "file": "src/world/tamriel/landingFinds.js",
+    "old": "    peaks: peaksLines(),",
+    "new": "    peaks: new Map(),",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-waters-not-adopted",
+    "file": "src/world/tamriel/landingFinds.js",
+    "old": "  adoptPictureWaters(finds.waters);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-capitals-not-adopted",
+    "file": "src/world/tamriel/landingFinds.js",
+    "old": "  adoptCapitalStands(finds.capitals);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-places-not-adopted",
+    "file": "src/world/tamriel/landingFinds.js",
+    "old": "  adoptArenaPlaces(finds.places);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-peaks-not-adopted",
+    "file": "src/world/tamriel/landingFinds.js",
+    "old": "  adoptPeaksLines(finds.peaks);\n",
+    "new": "",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-lakes-and-harbours-crossed",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "  _lakes.set(_trace, lakes);\n",
+    "new": "  _lakes.set(_trace, harbours);\n",
+    "tests": [
+      "test/world/landthread.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-page-buffer-moved",
+    "file": "src/world/tamriel/traceCopy.js",
+    "old": "/** @type {Uint8Array} */ (value).slice();",
+    "new": "/** @type {Uint8Array} */ (value);",
+    "tests": [
+      "test/world/tracecopy.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-copy-left-to-the-clone",
+    "file": "src/world/tamriel/traceCopy.js",
+    "old": "    buffers.push(/** @type {ArrayBuffer} */ (array.buffer));\n",
+    "new": "",
+    "tests": [
+      "test/world/tracecopy.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-labels-under-the-heights",
+    "file": "src/world/tamrielRoads.js",
+    "old": "hashOver(hash, trace.labels, 512)",
+    "new": "hashOver(hash, trace.labels, 256)",
+    "tests": [
+      "test/tesa14_roads.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-maps-all-alike",
+    "file": "src/systems/threads/jobClient.js",
+    "old": "    return defaultSameAnswer([...a], [...b]);",
+    "new": "    return true;",
+    "tests": [
+      "test/systems/threads/jobclient.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-a-store-with-no-doors",
+    "file": "src/systems/firstVisit/firstVisitStore.js",
+    "old": "if (!globalThis.indexedDB || !doors) return null;",
+    "new": "if (!globalThis.indexedDB) return null;",
+    "tests": [
+      "test/systems/firstVisit/fv_doors.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-doors-never-opened",
+    "file": "src/scenes/dataSource.js",
+    "old": "openDerivedDoors({ loadDerivedValue, storeDerivedValue, sweepDerived });\n",
+    "new": "",
+    "tests": [
+      "test/systems/firstVisit/fv_doors.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-game-in-a-worker-by-the-store",
+    "file": "src/systems/firstVisit/firstVisitStore.js",
+    "old": "export { fnv1a };\n",
+    "new": "export { fnv1a };\nexport const lateDoor = () => import('../../scenes/dataSource.js');\n",
+    "tests": [
+      "test/tooling/workergraph.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-game-in-a-worker-by-the-hours",
+    "file": "src/systems/buildingLocks.js",
+    "old": "import { sharedClockOn } from './sharedClockOn.js';",
+    "new": "import { sharedClockOn } from './worldTick.js';",
+    "tests": [
+      "test/tooling/workergraph.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-the-shared-clock-untold",
+    "file": "src/systems/worldTick.js",
+    "old": "  noteSharedClock(_sharedClock !== null);\n",
+    "new": "",
+    "tests": [
+      "test/systems/econ1_world_prices.test.js"
+    ]
+  }
+]

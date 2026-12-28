@@ -1917,7 +1917,7 @@
   "src/systems/survival/switch.js": 11,
   "src/systems/survival/tavernMenu.js": 50,
   "src/systems/survival/temperature.js": 38,
-  "src/systems/talk/talk.js": 122,
+  "src/systems/talk/talk.js": 111,
   "src/systems/talk/talkMacros.js": 116,
   "src/systems/talk/talkSession.js": 19,
   "src/systems/talk/talkTopics.js": 116,

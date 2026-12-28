@@ -31,7 +31,7 @@ import { generateBuildingName, isNamedBuildingType, BUILDING_TYPES } from '../..
 import { worldDataDoor } from '../../formats/worldData/worldDataDoor.js'; // RR3b: RMBLayout.cs:662-672's replacement arm
 import { randomRangeInclusive, srand } from '../../formats/dfRandom.js';
 import { RMB_SIDE } from '../../world/locationLayout.js';
-import { directionHintString } from './talk.js'; // wave 27: one compass law
+import { directionHintString } from './compassHints.js'; // one compass law, in its leaf
 import { staticNpcData, isChildNPCData } from '../../characters/staticNpc.js'; // QP1: the one SetLayoutData law
 import { collectInteriorPeople } from '../../characters/interiorPeople.js'; // QP1: the one people mapper
 import { hasInteriorModels, interiorCast } from '../../world/interior/interiorLayout.js'; // FIELD BUGS 2026-10-05 CRYPT-SALE: a room that cannot be laid out is not for sale; IC-INTERIORS: a made room's cast
@@ -505,8 +505,8 @@ export function buildBuildingDirectory(exteriorBuildings, blocks, nameOpts) {
  *  answered 'east' rather than the never-mind. So "where is the shop
  *  I am standing in?" got a confident wrong direction.
  *
- *  One implementation now, in talk.js beside the rest of TalkManager. */
-export { directionHintString as compassHint } from './talk.js';
+ *  One implementation now, in compassHints.js. */
+export { directionHintString as compassHint } from './compassHints.js';
 
 // T3f: the tone tables (TalkManager, verbatim; sgroup >= 5 folds to
 // Merchants before indexing).

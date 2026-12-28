@@ -17,6 +17,7 @@ import { isTouchDevice } from '../ui/touch/touchDevice.js';   // TI3
 import { isEnhanced } from '../systems/uiSkin.js';   // FONT3: the asset picker's face follows the skin
 import { PIXEL_FONT_CSS } from '../ui/pixelifyFive.js';   // FONT3
 import { optionPath } from '../ui/settings/settingsMap.js';   // ORG2
+import { openDerivedDoors } from '../systems/firstVisit/derivedDoors.js';
 
 const DB_NAME = 'project-dagger';
 const STORE = 'arena2';
@@ -698,6 +699,7 @@ export async function sweepDerived(stale) {
   });
   return true;
 }
+openDerivedDoors({ loadDerivedValue, storeDerivedValue, sweepDerived });
 
 /** Drop every derived key under a prefix (a getAllKeys sweep). */
 async function clearDerivedPrefix(prefix) {

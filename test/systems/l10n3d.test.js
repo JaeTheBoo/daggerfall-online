@@ -21,7 +21,7 @@ const EXPORTED = [
   ['src/systems/decor/decorCatalogue.js', 'DECOR_SIZES'],
   ['src/systems/mysticism.js', 'DISPEL_MAGIC_TEXT'], ['src/systems/mysticism.js', 'SOUL_TRAP_TEXT'], ['src/systems/mysticism.js', 'DOOR_SPELL_TEXT'],
   ['src/systems/specialAdvantages.js', 'LABELS'],
-  ['src/systems/talk/talk.js', 'DIRECTION_HINTS'],
+  ['src/systems/talk/compassHints.js', 'DIRECTION_HINTS'],
   ['src/systems/useItem.js', 'USE_TEXT'],
   ['src/ui/automap/automapText.js', 'AUTOMAP_STRINGS'], ['src/ui/automap/automapText.js', 'EXTERIOR_AUTOMAP_STRINGS'],
   ['src/ui/saveWindow.js', 'SW_TEXT'],

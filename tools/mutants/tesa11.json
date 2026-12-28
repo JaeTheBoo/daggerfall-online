@@ -188,8 +188,8 @@
   {
     "name": "TESA11-centre-only",
     "file": "src/world/tamrielCapitals.js",
-    "old": "      for (let sy = 0; sy < D.h; sy++) for (let sx = 0; sx < D.w; sx++) {\n        const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;",
-    "new": "      for (let sy = D.my; sy <= D.my; sy++) for (let sx = D.mx; sx <= D.mx; sx++) {\n        const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;",
+    "old": "    for (let sy = 0; sy < D.h; sy++) for (let sx = 0; sx < D.w; sx++) {\n      const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;",
+    "new": "    for (let sy = D.my; sy <= D.my; sy++) for (let sx = D.mx; sx <= D.mx; sx++) {\n      const key = `${p.px + sx - D.mx},${p.py + sy - D.my}`;",
     "tests": [
       "test/tesa11_imperial.test.js",
       "test/tesa10_capitals.test.js"
