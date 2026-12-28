@@ -86,7 +86,7 @@
   {
     "name": "KTF-the-stop-unsaid",
     "file": "src/scenes/plainBlowOnMe.js",
-    "old": "  showArmourStopped(told - landed);\n",
+    "old": "  showArmourStopped(healthArmourSaved(entity, landed, told - landed, { foeHit: false }));\n",
     "new": "",
     "tests": [
       "test/scenes/ketch_fight.test.js"
