@@ -98,8 +98,10 @@ better, `KT_SPOILS_PELLETS` Pellets, the Dwarven Thunderlock (`KT_THUNDERLOCK_CH
 
 **On screen** (`src/ui/ketch/ketchHud.js`). The voyage tracker (stage, wave, cells, forks, crew, clocks) and the Warden's
 bar. A fork shows no health bar: a blow on it rings and flares at its tines at once (`src/scenes/ketch/ketchFight.js`
-`forkHit`, `KT_FORK_FLARE`). Every line goes through the text core (`src/systems/ketch/ketchWords.js`); the relay's own English refusals are
-read back by key (`ketchRefusal`).
+`forkHit`, `KT_FORK_FLARE`). A fork is drawn and struck by one answer (`src/net/ketch/ketchLink.js` `ktForkStands`). It
+goes from the deck, and from the HUD's count, `KW_FORKS_CLOSE_MS` before the song lands. Each fork's stand-in carries its
+number, so a Cast When Strikes spell on a fork lands on that fork. Every line goes through the text core
+(`src/systems/ketch/ketchWords.js`); the relay's own English refusals are read back by key (`ketchRefusal`).
 
 **The questline** (`skyKetch`, `src/systems/questlines/qlLines.js`, from Imrah Bel-Tavir): The Ketch That Never Lands,
 The Starved Engine, The Tonal Warden (the title Skyfarer), and What the Lodestone Answers.

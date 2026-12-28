@@ -26,7 +26,7 @@ import {
   ketchKindName,
 } from '../../systems/ketch/ketchWords.js';
 import { KT_KIND_BY_K } from '../../net/ketch/ketchConstructs.js';
-import { KW_PHASE_AT, KW_BLOW_BY_A, KW_BLOWS, KW_FORKS_CLOSE_MS } from '../../net/ketch/ketchWarden.js';
+import { KW_PHASE_AT, KW_BLOW_BY_A, KW_BLOWS, forksOpen } from '../../net/ketch/ketchWarden.js';
 import { ktBlowDone } from '../../net/ketch/ketchLink.js';
 import { countdownText } from '../../net/gate/gateLaw.js';
 import { FELL_HOLD_MS, FELL_FADE_MS } from '../gate/gateBossBar.js';
@@ -140,7 +140,7 @@ export function ketchHudModel(V, now, { carrying = false } = {}) {
     } else if (ws.ph === 2 && ws.ward) {
       line = KT_HUD_TEXT.discord;
       sub = KT_HUD_TEXT.resonators((ws.rs ?? []).filter((v) => v === 1).length);
-    } else if (ws.ph === 3 && ws.fk) {
+    } else if (ws.ph === 3 && forksOpen(ws, now)) {
       line = KT_HUD_TEXT.lastNote;
       sub = KT_HUD_TEXT.forks(ws.fk.c.filter((q) => q[2] > 0).length);
     } else {
@@ -267,7 +267,7 @@ export function wardenBarModel(ws, now, endAt = Infinity) {
   const toEnd = Math.min(toFight, toGone);
   const since = ws.fell ? Math.max(0, now - ws.fell.at) : 0;
   const alpha = ws.fell ? Math.max(0, Math.min(1, 1 - (since - FELL_HOLD_MS) / FELL_FADE_MS)) : 1;
-  const forkLive = !ws.fell && ws.fk && now < ws.fk.at - KW_FORKS_CLOSE_MS;
+  const forkLive = !ws.fell && forksOpen(ws, now);
   return {
     theme: 'brass',
     ringCss: KT_BAR_CSS.ring0,

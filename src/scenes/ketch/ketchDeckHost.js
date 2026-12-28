@@ -73,6 +73,7 @@ import { castBackTo, spanAt } from '../../world/superDungeon/sdSteps.js'; // AUD
 import { KT_STAGE } from '../../net/ketch/ketchLaw.js';
 import { REGION_NAMES, isProvinceRegion } from '../../formats/mapsTables.js'; // KETCH-EVERYWHERE: a province's station's ship laid in its province
 import { KW_SECTION_WARN_MS } from '../../net/ketch/ketchWarden.js';
+import { ktForkStands } from '../../net/ketch/ketchLink.js';
 import { MOONLIGHT, moonlightTerm, skyState } from '../../render/enhancedSky.js';
 import { skyMinutes } from '../../systems/worldTick.js';
 import { currentWeather } from '../../systems/weather/weatherSim.js';
@@ -627,13 +628,12 @@ export function createKetchDeck({ renderer = null, palette = true } = {}) {
           translate(D.carried[j].object.matrix, p[0], p[1], p[2]);
         } else hide(D.carried[j]);
       }
-      // the forks the song raised, each while it stands
-      const fk = ws?.fk ?? null;
+      // the forks the song raised, each drawn exactly while a blow can meet it
       for (let j = 0; j < D.forks.length; j++) {
-        const q = fk?.c?.[j];
-        if (q && (q[2] ?? 1) > 0) {
+        if (ktForkStands(ws, j, now)) {
+          const [x, z] = ws.fk.c[j];
           D.forks[j].hidden = false;
-          at(D.forks[j].object.matrix, q[0], KT_BRIDGE.y, q[1]);
+          at(D.forks[j].object.matrix, x, KT_BRIDGE.y, z);
         } else hide(D.forks[j]);
       }
       // the arcs: live through their span, one bolt a strike held still through it (KETCH-LOOK KL0: a frame each 60 ms
@@ -738,8 +738,8 @@ export function createKetchDeck({ renderer = null, palette = true } = {}) {
       }
       for (let j = 0; j < D.forks.length; j++)
         if (!D.forks[j].hidden) {
-          const q = fk.c[j];
-          glow(q[0], KT_BRIDGE.y + 2.2, q[1], KT_GLOWS.fork);
+          const [x, z] = ws.fk.c[j];
+          glow(x, KT_BRIDGE.y + 2.2, z, KT_GLOWS.fork);
         }
     },
     /** The ship's lamps and its lit things, the nearest `cap` to `eye` first (the dungeon's frame). */

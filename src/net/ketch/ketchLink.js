@@ -14,7 +14,7 @@
 //
 // Not a DFU member. Ledger A (KETCH).
 import { KT_STAGE } from './ketchLaw.js';
-import { KW_ID, KW_FORK_ID0, KW_BLOWS } from './ketchWarden.js';
+import { KW_ID, KW_FORK_ID0, KW_BLOWS, forksOpen } from './ketchWarden.js';
 import { KT_KIND_BY_K } from './ketchConstructs.js';
 import { STATE_SEND_MS } from '../gate/gateBrain.js';
 import { t } from '../../systems/textManager.js';
@@ -176,6 +176,14 @@ export function ktBodyAt(B, now, out = [0, 0]) {
 }
 /** Whether a blow is done by `now` (landed, its span spent). */
 export const ktBlowDone = (b, now) => now >= b.at + Math.max(1, b.sp ?? 0) + 1500;
+/**
+ * Whether the fork at `place` in the song of the Warden's fight `ws` stands at `now`: unbroken, while the relay still
+ * takes blows on it. The deck draws a fork and the fight offers it to a blow by this one answer, so no blow passes
+ * through a fork on the screen. The room sends no word when a song lands, so `ws.fk` outlives it until the next whole
+ * state: never read it alone.
+ * @param {any} ws @param {number} place @param {number} now the relay's clock @returns {boolean}
+ */
+export const ktForkStands = (ws, place, now) => !!ws && forksOpen(ws, now) && ws.fk.c[place]?.[2] > 0;
 
 /**
  * One word folded into the ship's state. `st` replaces the voyage (`ws` the fight inside it); the rest move their own
