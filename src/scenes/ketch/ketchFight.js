@@ -40,9 +40,9 @@ import { mobileBillboardSize } from '../../world/rmbFlats.js';
 import { creatureLook } from '../../characters/creatureBodies.js';
 import { rosterActor } from '../../characters/rosterBodies.js';
 import { KT_KIND_BY_K } from '../../net/ketch/ketchConstructs.js';
-import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_FORKS_CLOSE_MS, KW_TRAITS_KEY } from '../../net/ketch/ketchWarden.js';
+import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_TRAITS_KEY } from '../../net/ketch/ketchWarden.js';
 import { KT_BRIDGE, KT_GALLERY, KT_HOLD, deckToDungeon, dungeonToDeck, hazardsBetween, deckZoneAt, onBridge } from '../../net/ketch/ketchDeck.js';
-import { ktBodyAt, ktBlowDone } from '../../net/ketch/ketchLink.js';
+import { ktBodyAt, ktBlowDone, ktForkStands } from '../../net/ketch/ketchLink.js';
 import { ketchKindName } from '../../systems/ketch/ketchWords.js';
 import { blowTerms, setBossServed } from '../gate/bossBlowTerms.js';   // who rolls my blows aboard, and what each carries out for it
 import { changeDyeBitmap, DYE_COLORS, DYE_TARGETS } from '../../characters/dyes.js';
@@ -141,7 +141,10 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
   const bodies = new Map(), textures = new Map();
   const judged = new Set(), heard = new Set();
   const _batches = [], _targets = [], _forkTargets = [], _lights = [], _shapes = [], _slots = [];
-  let warden = null, wardenStandIn = null, forkStandIn = null, blowSeq = 0;
+  let warden = null, wardenStandIn = null, blowSeq = 0;
+  /** Each fork's stand-in by its place in the song, numbered: a Cast When Strikes spell lands on the body its stand-in
+   *  names, and on the Warden where it names none (scenes/gate/standInSpell.js spellOnStandIn). */
+  const forkStandIns = [];
   /** Each fork my blow last met, by its place in the song: when, and its tines (the dungeon's frame) - for its flare. */
   const forkStruck = new Map();
   /** AUDIT SHIP 4: ONE SWING ONE SEQUENCE (gateCourt.js blowQ) - the bodies a blow meets in a frame share it; a body met again is a new one */
@@ -331,11 +334,11 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
       }
       if (judged.size > 4096) { const keep = [...judged].slice(-1024); judged.clear(); for (const k of keep) judged.add(k); }
       // ── THE FORKS as bodies my blows meet ──
-      const fk = ws?.fk;
-      if (fk && t < fk.at - KW_FORKS_CLOSE_MS) {
-        forkStandIn ??= crystalStandIn({ mobile: KT_WARDEN_LOOK.mobile }, null, () => null);
-        fk.c.forEach((q, c) => { if ((q[2] ?? 0) > 0) { const f0 = deckToDungeon(q[0], KT_BRIDGE.y, q[1]); _forkTargets.push({ c, feet: f0, height: KW_FORK.h, radius: KW_FORK.r, entity: forkStandIn }); } });
-      }
+      ws?.fk?.c.forEach(([x, z], place) => {
+        if (!ktForkStands(ws, place, t)) return;
+        const entity = (forkStandIns[place] ??= crystalStandIn({ mobile: KT_WARDEN_LOOK.mobile }, place, () => null));
+        _forkTargets.push({ c: place, feet: deckToDungeon(x, KT_BRIDGE.y, z), height: KW_FORK.h, radius: KW_FORK.r, entity });
+      });
       // a struck fork's flare runs its course even when that blow broke it and the song went with it
       for (const [c, struck] of forkStruck) {
         const strength = hitFlashStrength((t - struck.at) / 1000) * KT_FORK_FLARE.gain;

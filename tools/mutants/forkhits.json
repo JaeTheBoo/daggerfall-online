@@ -70,5 +70,50 @@
     "tests": [
       "test/scenes/ketch_fight.test.js"
     ]
+  },
+  {
+    "name": "FORKHIT-a-fork-with-no-number",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "crystalStandIn({ mobile: KT_WARDEN_LOOK.mobile }, place, () => null)",
+    "new": "crystalStandIn({ mobile: KT_WARDEN_LOOK.mobile }, null, () => null)",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-a-fork-offered-past-its-song",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "        if (!ktForkStands(ws, place, t)) return;",
+    "new": "        if (!(ws.fk.c[place][2] > 0)) return;",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-a-fork-drawn-past-its-song",
+    "file": "src/scenes/ketch/ketchDeckHost.js",
+    "old": "        if (ktForkStands(ws, j, now)) {",
+    "new": "        if (ws?.fk?.c?.[j]?.[2] > 0) {",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-a-broken-fork-standing",
+    "file": "src/net/ketch/ketchLink.js",
+    "old": "!!ws && forksOpen(ws, now) && ws.fk.c[place]?.[2] > 0;",
+    "new": "!!ws && forksOpen(ws, now) && !!ws.fk.c[place];",
+    "tests": [
+      "test/scenes/ketch_fight.test.js"
+    ]
+  },
+  {
+    "name": "FORKHIT-the-tracker-counts-a-landed-song",
+    "file": "src/ui/ketch/ketchHud.js",
+    "old": "    } else if (ws.ph === 3 && forksOpen(ws, now)) {",
+    "new": "    } else if (ws.ph === 3 && ws.fk) {",
+    "tests": [
+      "test/ui/ketch_hud.test.js"
+    ]
   }
 ]

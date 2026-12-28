@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { ketchHudModel, wardenBarModel, drawKetchHud, destroyKetchHud, KT_HUD_TEXT, KT_BAR_TEXT, KT_HUD_LOW_MS, KT_HUD_PULSE_MS } from '../../src/ui/ketch/ketchHud.js';
 import { createKetchLink } from '../../src/net/ketch/ketchLink.js';
 import { KT_STAGE, ketchVoyageOf } from '../../src/net/ketch/ketchLaw.js';
-import { KW_PHASE_AT } from '../../src/net/ketch/ketchWarden.js';
+import { KW_PHASE_AT, KW_FORKS_CLOSE_MS } from '../../src/net/ketch/ketchWarden.js';
 import { ketchStageName, ketchPhaseName } from '../../src/systems/ketch/ketchWords.js';
 import { validKetchOut } from '../../src/net/wire.js';
 import { sailWhole, T0 } from '../net/ketch/ketchSim.mjs';
@@ -139,4 +139,11 @@ test('KETCH THE HELD MAP\'S CARD COUNTS DOWN: the mark\'s key carries its card\'
   const a = mark('over Daggerfall, 5h 2m left'), b = mark('over Daggerfall, 5h 1m left');
   assert.notEqual(gateMarkKey(a), gateMarkKey(b));
   assert.equal(gateMarkKey(a), gateMarkKey(mark('over Daggerfall, 5h 2m left')), 'and nothing new, no repaint');
+});
+
+test('THE HUD COUNTS NO FORK PAST ITS SONG: the tracker and the bar count the forks while blows are taken on them, and neither does once the relay takes no more, though the page holds the landed song until the next whole state (mutants: the tracker counts a landed song\'s forks)', () => {
+  const song = at((f) => f.k === 'fk'), forks = song.s.ws.fk;
+  const counted = (now) => [ketchHudModel(song.s, now).sub === KT_HUD_TEXT.forks(forks.c.length), wardenBarModel(song.s.ws, now).hostNear];
+  const closes = forks.at - KW_FORKS_CLOSE_MS;
+  assert.deepEqual([closes - 1, closes, forks.at + 4000].map(counted), [[true, true], [false, false], [false, false]]);
 });

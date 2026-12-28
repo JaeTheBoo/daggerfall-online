@@ -10,7 +10,11 @@ import { readFileSync } from 'node:fs';
 import { createKetchFight, ktBodyAct, ktFloorOf, KT_FALL_MS, KT_LATE_MS, KT_STOREY_M } from '../../src/scenes/ketch/ketchFight.js';
 import { deckToDungeon, KT_GALLERY, KT_HOLD, KT_BRIDGE, hazardsBetween } from '../../src/net/ketch/ketchDeck.js';
 import { egInBlow } from '../../src/net/eliteGates/egShape.js';
-import { KW_BLOWS, KW_FORK, KW_ID } from '../../src/net/ketch/ketchWarden.js';
+import { KW_BLOWS, KW_FORK, KW_FORKS_CLOSE_MS, KW_ID } from '../../src/net/ketch/ketchWarden.js';
+import { createKetchDeck } from '../../src/scenes/ketch/ketchDeckHost.js';
+import { createStandInSpell } from '../../src/scenes/gate/standInSpell.js';
+import { buildKetchParts } from '../../src/world/ketch/ketchModel.js';
+import { KT_STAGE } from '../../src/net/ketch/ketchLaw.js';
 import { shareCounted } from '../../src/net/ketch/ketchJudge.js';
 import { armouredBlow, strikeDamage } from '../../src/net/gate/gateStrike.js';
 import { mountHitNumbers, unmountHitNumbers } from '../../src/ui/hitNumbers.js';
@@ -249,4 +253,51 @@ test('A FORK MY BLOW MEETS RINGS AND FLARES AT ONCE: the crystal\'s ring at its 
   state.ws = null;
   fight.frame();
   assert.deepEqual([played.length, fight.lights().length], [1, 0], 'a blow that goes nowhere: no ring, no flare');
+});
+
+/** The Last Note's fight as the link holds it, its song landing at `landsAt` over forks at `forks` ([x, z, health]). */
+const songFight = (landsAt, forks) => ({ fi: 1, op: 0, ou: 0, ph: 3, h: 900, m: 1000, wd: { x: 0, z: 210, yw: 0, mv: null }, bl: [], rs: [1, 1, 1, 1], fk: { i: 3, at: landsAt, m: 40, c: forks } });
+/** A ship at the bridge whose fight is `ws`, and the page's fight on it at `clock.t`. */
+function fightOnBridge(ws, clock) {
+  const state = { n: 1, sg: KT_STAGE.bridge, bodies: [], blows: [], ws };
+  const link = { state: () => state, owed: () => [], paid: () => {}, songBroken: () => false, joined: () => true };
+  return { state, fight: createKetchFight({ link, now: () => clock.t, sendHit: () => true }) };
+}
+
+test('A FORK IS DRAWN EXACTLY WHILE A BLOW CAN MEET IT: the deck draws the forks the fight offers, the song\'s whole life through - none from the moment the relay takes no more blows, nor after an unbroken song lands, though the page still holds it until the next whole state (a shaft flew through a fork still drawn and into the Warden; mutants: a fork drawn past its song; a fork offered past its song)', () => {
+  const landsAt = 60_000, clock = { t: 0 };
+  const { state, fight } = fightOnBridge(songFight(landsAt, [[2, 195, 40], [-3, 205, 0], [7, 203, 12]]), clock);
+  const deck = createKetchDeck({ renderer: { createMesh: (model) => ({ model }) } }), draws = [];
+  deck.stand({ dynamicDraws: draws, collider: null });
+  const forkShape = buildKetchParts().fork.model.positions;
+  const forkDraws = draws.filter((d) => d.gpu.model.positions.length === forkShape.length && d.gpu.model.positions.every((v, i) => v === forkShape[i]));
+  assert.equal(forkDraws.length, 7, 'the most forks a song raises');
+  const closes = landsAt - KW_FORKS_CLOSE_MS;
+  for (const [at, standing] of [[landsAt - 7900, 2], [closes - 1, 2], [closes, 0], [landsAt - 1, 0], [landsAt, 0], [landsAt + 4900, 0]]) {
+    clock.t = at;
+    fight.frame();
+    deck.pose(state, at / 1000, at, null);
+    const drawnAt = forkDraws.filter((d) => !d.hidden).map((d) => [...d.object.matrix.slice(12, 15)].map(Math.fround));
+    const struckAt = fight.forkTargets().map((fork) => fork.feet.map(Math.fround));
+    assert.deepEqual(drawnAt, struckAt, `${at - landsAt} ms from the landing: drawn where it is struck`);
+    assert.equal(struckAt.length, standing, `${at - landsAt} ms from the landing`);
+  }
+});
+
+test('A STRIKE SPELL ON A FORK IS THAT FORK\'S: a Cast When Strikes spell lands on the fork the blow met, each by its own number, and never on the Warden across the bridge (mutants: a fork with no number)', () => {
+  const { fight } = fightOnBridge(songFight(60_000, [[2, 195, 40], [-3, 205, 40]]), { t: 55_000 });
+  fight.frame();
+  const forks = fight.forkTargets().map((fork) => ({ crystal: fork.c, entity: fork.entity }));
+  const warden = { entity: fight.bossTarget().entity };
+  const landed = [];
+  const door = createStandInSpell({
+    player: { level: 30, health: 100, spells: [], stats: {} }, say: () => {}, rolls: () => 0.5,
+    boss: () => warden, crystals: () => forks, host: () => [], rival: () => null,
+    landOnBoss: () => (landed.push('the Warden'), true), landOnCrystal: (body) => (landed.push(body.crystal), true), landOnHost: () => true, landOnRival: () => true,
+    nextArenaQ: () => {}, trapNow: () => null, onTrap: () => false,
+  });
+  const fire = { element: 0, rangeType: 2, effects: [{ type: 4, subType: 0, durationBase: 0, durationMod: 0, durationPerLevel: 1, chanceBase: 0, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 40, magnitudeBaseHigh: 40, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
+  for (const fork of [forks[1], forks[0]]) door.spellOnStandIn(fire, fork.entity);
+  door.spellOnStandIn(fire, warden.entity);
+  assert.deepEqual(landed, [1, 0, 'the Warden']);
 });
