@@ -12,11 +12,40 @@
 //
 // Not a DFU member: the port's own powers. Ledger A (LOOT4, SERPENT-SET, EG15).
 
+/** What lessens the heals that land on a player, by name. @type {Map<string, (entity: any) => number>} */
+const _healShares = new Map();
+/**
+ * Registers by `name` a share of every heal that lands: `fn(entity)` answers it, of 1. What is not a function removes it.
+ * @param {string} name @param {((entity: any) => number) | null} fn
+ */
+export function registerHealShare(name, fn) {
+  if (typeof fn === 'function') _healShares.set(name, fn);
+  else _healShares.delete(name);
+}
+/** The share of a heal that lands on `entity`, of 1. @param {any} entity @returns {number} */
+export const healShareOf = (entity) => [..._healShares.values()].reduce((share, fn) => share * fn(entity), 1);
+
+let _landedOwed = 0; // the fraction of a heal a host's own door lands, carried to its next
+/**
+ * The whole points that land on `entity` of a heal of `points` a host's own door gives, the fraction carried. A rest,
+ * a healer and a health a game server sent land whole and never ask.
+ * @param {any} entity @param {number} points @returns {number}
+ */
+export function healLanding(entity, points) {
+  const share = healShareOf(entity);
+  if (share === 1 || !(points > 0)) return points;
+  const exact = points * share + _landedOwed;
+  const whole = Math.floor(exact + 1e-9);
+  _landedOwed = exact - whole;
+  return whole;
+}
+
 let _healOwed = 0; // a heal's fraction, carried to the next heal
-/** Heal MY entity by `amount` - the fraction carried, never past its maximum, never a body. Answers what it healed. */
+/** Heal MY entity by `amount` - the share that lands, the fraction carried, never past its maximum, never a body.
+ *  Answers what it healed. */
 export function healMine(entity, amount) {
   if (!entity || !(entity.health > 0) || !(amount > 0)) return 0;
-  const exact = amount + _healOwed;
+  const exact = amount * healShareOf(entity) + _healOwed;
   const whole = Math.floor(exact + 1e-9);
   _healOwed = exact - whole;
   if (whole <= 0) return 0;
@@ -44,5 +73,6 @@ export function manaMine(entity, amount) {
 /** Tests only: no fraction carried. */
 export function _resetPlayerHealForTests() {
   _healOwed = 0;
+  _landedOwed = 0;
   _manaOwed = 0;
 }

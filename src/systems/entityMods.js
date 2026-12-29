@@ -38,6 +38,9 @@
 //   heatDegrees     LOOT15: degrees the heat is felt less
 //   fatigueLess     LOOT15: % less of the minute's fatigue drain (scenes/shared.js fatigueLossMultiplierFor)
 //   fallLess        LOOT15: % less of a fall's damage (scenes/shared.js applyFallLanding)
+//   runLess         % slower to run on foot (skills.js runStrideOf)
+//   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
+//   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
 //   magicka         EG15: points on the maximum magicka - the Battlemage's Bearing (systems/sigil/sigilSetPowers.js); the live
 //                   accessor reads it beside Renown's term (systems/chargen.js defineLiveMaxMagicka, through
 //                   systems/renownLayer.js foldMpOf), so a save takes it off with Renown's (offlineVitals) and the
@@ -72,6 +75,9 @@ export const WARDROBE_CHANNELS = Object.freeze([
   'heatDegrees',
   'fatigueLess',
   'fallLess',
+  'runLess',
+  'magickaLess',
+  'healthLess',
 ]);
 /** The empty record every fold may answer; frozen, shared. */
 export const EMPTY_MODS = Object.freeze({

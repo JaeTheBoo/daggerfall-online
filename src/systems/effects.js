@@ -53,6 +53,7 @@ import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify match
 import { breakNormalPowerConcealment, handleAttackFromSource } from './concealment.js';
 import { entityAbsorbsSpells, setEnchantmentEffectDoors } from './enchantments.js';   // E1: the AbsorbsSpells fold feeds the absorption gate
 import { markPlayerHarm, withFoeHarmLanding, foeHarmLanding } from './harmMark.js';   // REVENANT-HARM: a lingering effect's round on the player keeps its caster's mark
+import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js';   // WBX6 / EVENT-RULES: a made level holds regeneration
 import { localizedText, localizedTable } from './textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { HEAL_SPELL_POINTS_KEY } from './potionRecipes.js';   // PROF12: Heal-SpellPoints' key, beside the one recipe that names it
@@ -780,7 +781,7 @@ function runEffectRound(a, target, sinks, rolls) {
       const k = schoolMult(a.caster, target, a.school, { self: true });
       if (k !== 1) n = Math.max(1, Math.round(n * k));
     }
-    if (n > 0 && sinks.heal) { const held = regenShare(n, 'spell', target); if (held > 0) sinks.heal(held); }   // WBX6 / EVENT-RULES: a made level holds regeneration - half, and none just after a hurt (systems/courtRules.js)
+    if (n > 0 && sinks.heal) { const held = regenShare(n, 'spell', target); if (held > 0) sinks.heal(healLanding(target, held)); }   // WBX6 / EVENT-RULES: a made level holds regeneration - half, and none just after a hurt (systems/courtRules.js)
   }
 }
 
@@ -1149,7 +1150,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       const k = n > 0 ? potencyOf(e, true) : 1;   // SCHOOLS2: Restoration past 100, on myself
       if (k !== 1) n = Math.max(1, Math.round(n * k));
       out.healed += n;
-      if (n > 0 && sinks.heal) sinks.heal(n);
+      if (n > 0 && sinks.heal) sinks.heal(healLanding(target, n));
       pushInstantMarker(target, 'healHealth', e);
       continue;
     }
@@ -1339,7 +1340,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         out.damage += n;
         if (n > 0) {
           if (sinks.hurt) sinks.hurt(n);
-          if (caster.sinks?.heal) caster.sinks.heal(n);
+          if (caster.sinks?.heal) caster.sinks.heal(healLanding(caster.entity, n));
         }
       }
       pushInstantMarker(target, 'transferHealth', e);   // added to liveEffects at assignment, caster or not

@@ -63,6 +63,7 @@ import { applyDressStanding } from './clothingStanding.js'; // DRESS1 (2026-09-3
 // in the graph; re-exported for this module's many consumers.
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js';
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: PlayerEntity.cs:128-129 sizes reactionMods at socialGroupCount = 11
+import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
 import { stealLife } from './lifeSteal.js';
 import {
@@ -650,7 +651,7 @@ const REGISTRY = new Map([
           (param === 2 && (ctx?.inDarkness?.() ?? false)) ||
           (param === 1 && (ctx?.inSunlight?.() ?? false));
         if (regen && entity.health < entity.maxHealth)
-          entity.health = Math.min(entity.maxHealth, entity.health + regenShare(1, 'item', entity)); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)
+          entity.health = Math.min(entity.maxHealth, entity.health + healLanding(entity, regenShare(1, 'item', entity))); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)
       },
     },
   ],
@@ -670,7 +671,7 @@ const REGISTRY = new Map([
         for (const foe of nearby.filter((n) => !n.spared)) {
           // AUDIT NAV2 F55: the player's own harm passes a shipmate and a town's defender by (the host's rows say which) - the drain too, and the wearer takes nothing of theirs
           foe.hurt?.(1, { fromPlayer: false }); // AUDIT NAV2 F55: DFU writes CurrentHealth and raises no attack (no HandleAttackFromSource) - as the player's blow the drain woke the area (a prize's yielded men) and turned a drained ally on the wearer
-          entity.health = Math.min(entity.maxHealth, entity.health + 1);
+          entity.health = Math.min(entity.maxHealth, entity.health + healLanding(entity, 1));
         }
       },
       strikes({ param, entity, damage, target, strike }) {

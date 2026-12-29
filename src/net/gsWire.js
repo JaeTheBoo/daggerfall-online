@@ -82,10 +82,10 @@ export const GS_VIT_MOST = 1_000_000;
  * The client's damage door (characters/playerEntity.js hurtPlayer) as a report claims it. Each registry of guards is
  * named by its damage modifier's name and has the code of its place here, from 1. A claim is `[w, code, n]`: the word
  * of the blow, then a registry and the points it kept off, Shield and the points its pool took, an evasion and the
- * registry that evaded, a death save and its registry, or the guild's mercy (n 0).
+ * registry that evaded, a death save and its registry, the guild's mercy (n 0), or the points Long Fuse holds back.
  */
 export const GS_GUARD_REGISTRIES = Object.freeze(['lootPowers', 'sigilSets', 'martialPowers', 'firmament', 'arcanePowers']);
-export const GS_DOOR_STEP = Object.freeze({ shield: 6, evade: 7, save: 8, mercy: 9 });
+export const GS_DOOR_STEP = Object.freeze({ shield: 6, evade: 7, save: 8, mercy: 9, fuse: 10 });
 /** The most claims one report carries. */
 export const GS_VIT_CLAIMS_MAX = 32;
 
@@ -1138,7 +1138,7 @@ export function readGsFx(/** @type {any} */ frame) {
 function doorClaim(/** @type {unknown} */ claim) {
   if (!Array.isArray(claim) || claim.length !== 3 || !(count(claim[0]) && claim[0] < VIT_WORD_MAX)) return false;
   const [, code, n] = claim;
-  if (!Number.isInteger(code) || code < 1 || code > GS_DOOR_STEP.mercy) return false;
+  if (!Number.isInteger(code) || code < 1 || code > GS_DOOR_STEP.fuse) return false;
   if (code === GS_DOOR_STEP.mercy) return n === 0;
   if (code === GS_DOOR_STEP.evade || code === GS_DOOR_STEP.save) return Number.isInteger(n) && n >= 1 && n <= GS_GUARD_REGISTRIES.length;
   return finite(n) && n > 0 && n < GS_VIT_MOST;

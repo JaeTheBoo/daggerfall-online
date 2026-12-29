@@ -7,6 +7,7 @@
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { regenerateOverRounds, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
+import { regeneratesHealth } from '../../src/systems/loot/tradeoffs.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { VIT_PVE } from './seatVitals.js';
 import { keepFraction } from '../../src/systems/renownLayer.js';
@@ -93,14 +94,15 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
  * report (seatVitals.js _rested). What runs without one: the sky's regeneration a round (firmamentPowers.js), the
  * rounds of a Regenerate the server credited, and a career's Regenerate Health that holds everywhere, its rounds run
  * from the count's `health` (passiveSpecials.js regenerateOverRounds). One by light, darkness or water, and Rapid
- * Healing, are left to the credit (careerHeal.js).
+ * Healing, are left to the credit (careerHeal.js). A trade-off may stop the natural ones or lessen each (seatVitals.js
+ * landing).
  */
 export function regenAway(/** @type {any} */ vitals, /** @type {any} */ L, /** @type {any} */ seat, /** @type {any} */ timed, /** @type {number} */ away, /** @type {number} */ wallMs, /** @type {number} */ health) {
   if (!(away > 0)) return 0;
   const sky = vitals._book(L, seat).sky?.regen ?? 0;
   let n = (away * L.max * sky) / 1000 / ROUND_MS;
   if (timed?.regenTo != null) n += (Math.max(0, Math.min(wallMs, timed.regenTo) - timed.at) / 1000) * (timed.regenPerS || 0);
-  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general) {
+  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general && regeneratesHealth(seat.sheet)) {
     n += regenerateOverRounds(L.max, health, Math.floor(away / (REGENERATE_PER_ROUNDS * ROUND_MS)));
   }
   return n;
@@ -122,7 +124,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   } else {
     L.dead = false;
     L.rejoined = false;
-    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs, v.hp));
+    L.hp = Math.min(L.max, v.hp + vitals.landing(L, regenAway(vitals, L, seat, timed, away, wallMs, v.hp)));
   }
   L.joinCap = L.max;
   // the credit lapses and refills over the time between as the room's own does over its seconds (seatVitals.js _accrue)

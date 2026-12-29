@@ -2383,6 +2383,11 @@ ${TECH_BLOCK_CSS}
 .setline-pips { display: inline-flex; gap: 4px; padding: 0 2px; }
 .setline-pips i { width: 7px; height: 7px; transform: rotate(45deg); background: rgba(0,0,0,0.6); border: 1px solid #5d5245; }
 .setline-pips i.on { background: var(--set); border-color: var(--set-hi); box-shadow: 0 0 4px rgba(var(--set-rgb),0.7); }
+/* the trade-offs a character wears past the two that work, under the sets' lines in copper (ui/tradeoffStrip.js) */
+.tradeoff-head { margin: 0; font-size: 12px; line-height: 1.25; color: #b9ab93; }
+.tradeoffline { --set: #e6a878; --set-hi: #a8734c; --set-lo: #4a2f1c; --set-rgb: 168,104,60; }
+.tradeoffline:disabled { cursor: default; }
+.tradeoffline:not(:disabled) .setline-name { color: #b9ab93; }
 .setline-stage { min-width: 64px; text-align: right; color: #b9ab93; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 @media (pointer: coarse) { .setline { min-height: 40px; } .setstrip { max-height: 216px; } }   /* AUDIT SET U14: a line a thumb presses, as every other press on a touch screen */
 ${BROKER_CSS}

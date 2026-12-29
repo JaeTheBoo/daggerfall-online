@@ -48,6 +48,7 @@ import {
 import { corpsePrefabStruck, corpsePrefabBodies } from './corpseMarker.js';   // DEX5: a body a mod's corpse prefab stands, which my missile meets (AUDIT FB1031 II K4: and its line names)
 import { toBoxLocal } from '../systems/naval/navalBallistics.js';   // SERPENT4: a missile inside a box mark
 import { silenceBlocksCast, silencedText, pressButtonToFireSpellText, DOOR_SPELL_TEXT, SOUL_TRAP_TEXT } from '../systems/mysticism.js';
+import { costRefusal, payForCast, tooHurtToCastText } from '../systems/spell/bloodCasting.js';
 import { calculateCastCost, castSchool, EFFECT_COST_TABLE } from '../systems/spellcost.js';   // SCHOOLS3: castSchool - the school a signature spell teaches
 import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3: my spell landed - the paths' riders answer it
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
@@ -309,8 +310,9 @@ export function createPlayerMagic({
   const playerCaster = (cast = null) => ({ entity: playerEntity, sinks: playerSinks, cast });
   /** AUDIT SCHOOLS L1 M6: what a landing's damage could take - never past the health the body held before it. */
   const tookOf = (r, before) => { const d = Number.isFinite(r?.damage) ? r.damage : 0; return Number.isFinite(before) ? Math.max(0, Math.min(d, before)) : d; };
-  /** AUDIT SCHOOLS: a release's token - `{ cost }`, the magicka the ready charged (0 for a free one). */
-  const newCast = (cost) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0 });
+  /** AUDIT SCHOOLS: a release's token - `{ cost }`, the magicka the ready charged (0 for a free one) - and what the player
+   *  `paid` for it, magicka and health (spell/bloodCasting.js payForCast), or null. */
+  const newCast = (cost, paid = null) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0, ...(paid ? { paid } : {}) });
   /** GIFT-QUIET (systems/allyCast.js GIFT_LINE_QUIET_S): a gift's line - an armed ready's, a caster's - said at most once
    *  in the window (createGiftLineGate); `fresh` says it whatever the window. */
   const giftGate = createGiftLineGate(giftClockMs);
@@ -1277,7 +1279,7 @@ export function createPlayerMagic({
       return done(true);
     }
     const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
-    const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
+    const cast = newCast(cost, p.paid);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
     if (readiedFree && readiedItem?.sp === sp) bossItemCast(cast, playerEntity.items, readiedItem.item, sp);   // its claims on a relay body name the piece
     servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet, sp), cast, readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     if (sp.rangeType === 0) {
@@ -1418,12 +1420,13 @@ export function createPlayerMagic({
       // at his face was refused here - nothing spent, the spell still readied - while the release would have given it him
       if (!pickTouch(eye, dir, sp) && !(!readiedFree && allyCastable(sp) && (allyInReach(eye, dir, ALLY_TOUCH_REACH) || companionInReach(eye, dir, ALLY_TOUCH_REACH)))) return false;   // AID1 onto ALLY-CAST: a mate's body the touch meets is a target too
     }
+    if (costRefusal(playerEntity, sp, cost) === 'health') { say(tooHurtToCastText()); return false; }
     // :423-425 DecreaseMagicka - the spend is at the CAST, before a
     // single frame of hand motion has run.
     // DecreaseMagicka -> SetMagicka clamps at 0 (DaggerfallEntity.cs:374-381
     // `Mathf.Clamp(amount, 0, MaxMagicka)`), it never refuses the cast.
-    playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - cost);
-    const parked = { cost, eye: eye ? [...eye] : null, dir: dir ? [...dir] : null };
+    const paid = payForCast(playerEntity, sp, cost);
+    const parked = { cost, paid, eye: eye ? [...eye] : null, dir: dir ? [...dir] : null };
     // :430-435 - the player's arm plays the animation and blocks
     // further casting until it releases.
     if (startCastAnim && startCastAnim(sp, () => releaseFrame(parked))) {
@@ -1460,10 +1463,11 @@ export function createPlayerMagic({
     // number is STORED in readySpellCastingCost. Every later reader
     // (the :337 gate, the :423-425 spend) reads the stored number.
     const spellPointCost = free ? 0 : calculateCastCost(sp, playerEntity).sp;
-    if (!free && (playerEntity.magicka ?? 0) < spellPointCost) {
+    const refusal = free ? null : costRefusal(playerEntity, sp, spellPointCost);   // a trade-off lets health pay what magicka does not cover
+    if (refusal) {
       readiedSpell = null;
       readiedCost = 0;   // :341-342
-      say(localizedText('youDontHaveTheSpellPoints', "You don't have the spell points."));   // :339
+      say(refusal === 'health' ? tooHurtToCastText() : localizedText('youDontHaveTheSpellPoints', "You don't have the spell points."));   // :339
       return false;
     }
     readiedSpell = sp;

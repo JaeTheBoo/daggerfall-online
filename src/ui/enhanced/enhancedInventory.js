@@ -155,6 +155,7 @@ import { techniqueCard } from '../techniqueCard.js';   // TECH-CARD: a technique
 import { TECHNIQUE_ACTION } from '../../combat/technique/techniqueRoster.js';   // TECH-CARD: the key its block names (the leaf, never the runner)
 import { actionKeyWord } from '../quickslotTags.js';   // FINAL AUDIT: the word for the key that answers - the HUD chip's too
 import { validSigil } from '../../systems/sigil/sigil.js';   // SIGIL-UI: the tile's corner rune
+import { withTradeoffLines } from '../tradeoffStrip.js';
 import { setCard, setStrip, markSetFrame } from '../setCard.js';   // SET5: a set piece's set on its card, the worn sets on the doll's column, a set piece's rune
 import { alchemyCard } from '../alchemyCard.js';   // a mixed bottle's effects, an ingredient's seen effects
 import { setIdOf, setById, setLines, setSigilLines } from '../../systems/sigil/sigilSets.js';   // CARD-FIT U4/U10: a set piece and its sigil in a line each
@@ -2623,7 +2624,8 @@ function characterCol() {
   // AUDIT FINAL F1: a set line's press is a PICK, and a pick puts the gold field away (AUDIT2 GOLD-DROP 2, main's: one floater
   // at a time) - the line stops its click's propagation (setCard.js), so the frame's click-away never ran either
   const sets = setStrip(deps.entity, { onPick: (it) => { picked = it; goldEntry = null; pickedAt = 'worn'; side = 'local'; notice = null; render(); } });
-  if (sets) col2.append(sets);
+  const strip = withTradeoffLines(deps.entity, sets, () => { refresh(); render(); });   // the trade-offs worn past the two that work
+  if (strip) col2.append(strip);
   return col2;
 }
 

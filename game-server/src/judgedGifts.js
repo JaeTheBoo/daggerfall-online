@@ -146,7 +146,8 @@ export function takeGifts(vitals, seat, L, nowMs) {
     const book = vitals._poolBook(L, seat);
     const running = L.regenTo > nowMs ? (Math.min(L.regenTo - nowMs, away) / 1000) * (L.regenPerS || 0) : 0;
     if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);
-    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp) + running + roundGift(book.round.h, L.hp, L.max, s));
+    const healed = regenAway(vitals, L, seat, null, away, nowMs, L.hp) + running + roundGift(book.round.h, L.hp, L.max, s);
+    L.hp = Math.min(L.max, L.hp + vitals.landing(L, healed));
     for (const which of /** @type {const} */ (['m', 'f'])) {
       const P = L[which];
       if (P.heard) P.v = Math.min(P.max, P.v + roundGift(book.round[which], P.v, P.max, s));

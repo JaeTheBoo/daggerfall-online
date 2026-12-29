@@ -7,6 +7,7 @@ import { wornListOk, SLOT_MAX } from './realm/sheetSlice.js';
 import { validLookItem, whoIdOf, LOOK_ITEM_FIELDS, MAX_LOOK_ITEMS } from './wire.js';
 import { appearanceOf } from './appearanceLaw.js';
 import { equipTableOf } from '../systems/equip.js';
+import { tradeoffPicksOf } from '../systems/loot/tradeoffPicks.js';
 
 /** Why a worn set was refused: a piece the copy does not hold, a slot its rule refuses, a hand the other holds, and a
  *  piece the class may not wear. Each by its place, as `worn`'s `why`. */
@@ -25,14 +26,17 @@ const slotsOk = (x) =>
 
 /**
  * A page's `wear`: its number `q`, the worn set it wears now, `[id, slot]` by piece, and the slots that hold a piece
- * with no id (`x`, wearLaw.js unnamedSlots), which the server leaves as it holds them. Null for anything malformed.
- * @param {any} frame @returns {{ q: number, worn: [string, number][], keep: number[] } | null}
+ * with no id (`x`, wearLaw.js unnamedSlots), which the server leaves as it holds them, and the trade-offs the player
+ * picked to work (`tp`, tradeoffs.js). Null for anything malformed.
+ * @param {any} frame @returns {{ q: number, worn: [string, number][], keep: number[], picks: string[] } | null}
  */
 export function readGsWear(frame) {
   if (!frame || !count(frame.q) || frame.q < 1 || frame.q > GS_WEAR_N_MAX || !wornListOk(frame.worn)) return null;
   const keep = frame.x ?? [];
   if (!slotsOk(keep) || frame.worn.some((/** @type {any[]} */ w) => keep.includes(w[1]))) return null;
-  return { q: frame.q, worn: pairs(frame.worn), keep: [...keep] };
+  const picks = frame.tp ?? [];
+  if (!Array.isArray(picks) || tradeoffPicksOf(picks).length !== picks.length) return null;
+  return { q: frame.q, worn: pairs(frame.worn), keep: [...keep], picks: [...picks] };
 }
 
 /**

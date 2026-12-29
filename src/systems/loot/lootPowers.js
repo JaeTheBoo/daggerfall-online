@@ -55,7 +55,7 @@ import { hoodUp } from '../survival/temperature.js'; // LOOT15: Unseen reads the
 import { registerPlayerStrikeListener, enemyEntityGroup, ENEMY_GROUPS } from '../../combat/formulas.js';
 import { registerSpellCostMod } from '../spellcost.js';
 import { registerCastSpeedMod } from '../castSpeed.js'; // CAST-SPEED: the castSpeed lines' door onto a cast's rate
-import { registerSpellPowerMod, registerSpellPierceMod } from '../spell/spellPower.js'; // BAL9c: potency and the arcane three's doors onto a damage spell
+import { registerSpellPowerMod, registerSpellPierceMod, registerSpellSwing } from '../spell/spellPower.js'; // BAL9c: potency and the arcane three's doors onto a damage spell
 import { hasSpecialAbility, SPECIAL_ABILITY, restIgnoresNoRegen } from '../rest/rest.js'; // BAL9c: a career that cannot regenerate magicka, rest's own gate
 import {
   registerPlayerBlowLanded,
@@ -111,6 +111,16 @@ import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-
 import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
 import { healthCountedByServer } from '../../net/gsHealthCounted.js';
 import { t } from '../textManager.js';
+import {
+  activeTradeoffs,
+  foldTradeoffs,
+  gamble,
+  tradeoffBlow,
+  tradeoffCost,
+  tradeoffLeech,
+  tradeoffSpell,
+} from './tradeoffs.js';
+import { oathHealthLess, tradeoffChips, tradeoffTaken } from './tradeoffPowers.js';
 import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
 
 /** All the focus a wearer's pieces sum to, at most (%). */
@@ -394,6 +404,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
         break;
     }
   }
+  pct += tradeoffBlow(attacker);
   if (pct > 0) pct = blowRoom(pct, 'loot'); // POWER-CEILING: the loot's room under the blow's one product
   if (pct > 0) out += shareOf(held ?? attacker, damage, pct, !info?.estimate);
   return out + flat;
@@ -408,16 +419,17 @@ const lootAnswersStrike = (attacker, target, damage) =>
 /**
  * GILDED1: THE HOUR TOLLS ON THE WHOLE BLOW - a tolling weapon's due shot at `damage`, all of it the power's per cent
  * more: its critical strike, its backstab and what armour left of it. Outside the blow's one ceiling, as it adds to no
- * other power's share.
+ * other power's share. Then the Gambler's roll of any hit, a fist's too.
  * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
  */
 export function lootWholeBlow(weapon, damage, attacker, target) {
-  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;
+  if (!lootAnswersStrike(attacker, target, damage)) return damage;
   let whole = damage;
-  for (const { power: p } of blowPowers(attacker, weapon)) {
+  for (const { power: p } of weapon ? blowPowers(attacker, weapon) : []) {
     if (p.kind === 'toll' && tollDue(weapon, p)) whole += Math.round((damage * p.pct) / 100);
   }
-  return whole;
+  const swing = gamble(attacker, _rand);
+  return swing === 1 ? whole : Math.max(1, Math.round(whole * swing));
 }
 /**
  * What a blow of mine that landed gives me by my loot: the leech's share of its damage as health, and each Arcane
@@ -430,7 +442,7 @@ export function lootWholeBlow(weapon, damage, attacker, target) {
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  stealLife(attacker, (damage * leechOf(held)) / 100, info?.strike);
+  stealLife(attacker, (damage * leechOf(held) * tradeoffLeech(attacker)) / 100, info?.strike);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;
@@ -658,9 +670,15 @@ export function lootThorns(entity, attacker, hit) {
 /** MY damage door's modifier (before a Shield spell's pool): a FOE'S BLOW turned aside whole - Dawnward's five charges,
  *  the Raven's evasion - then lessened by its Hex, by Bedrock's stacks, by Bulwark's points (never under 1); ANY hurt
  *  lessened by the Last Stand under its line. A fall or a poison is no blow (`pendingPlayerBlow` - the sets' own law of
- *  one). */
+ *  one). The trade-offs come after the powers (tradeoffPowers.js tradeoffTaken). */
 export function lootDamageMod(entity, dmg) {
   if (!here(entity) || !(dmg > 0)) return dmg;
+  const left = powersDamageMod(entity, dmg);
+  if (!(left > 0) || !activeTradeoffs(entity).length) return left;
+  return Math.max(1, Math.round(tradeoffTaken(entity, left)));
+}
+/** The powers' part of it (lootDamageMod). */
+function powersDamageMod(entity, dmg) {
   const powers = wornPowers(entity);
   if (!powers.length) return dmg;
   const blow = pendingPlayerBlow();
@@ -918,7 +936,7 @@ export const spellOfSchool = (spell, school) => {
   const fx = (spell?.effects ?? []).filter((e) => e && e.type > -1);
   return fx.length > 0 && fx.every((e) => effectSchool(e) === school);
 };
-/** MY spell's magicka: the focus I wear off it, summed under the cap. */
+/** MY spell's magicka: the focus I wear off it, summed under the cap, then Overchannel's price on what is left. */
 export function lootCastCost(entity, sp, spell = null) {
   if (!mine(entity)) return sp;
   let pct = Math.min(FOCUS_CAP, wornSum(entity, 'focus'));
@@ -933,14 +951,14 @@ export function lootCastCost(entity, sp, spell = null) {
     else if (p.kind === 'school' && spellOfSchool(spell, p.school)) pct += p.less; // LOOT15: Stendarr's Mercy
   }
   pct = Math.min(SPELL_CUT_MOST, pct);
-  return pct > 0 ? (sp * (100 - pct)) / 100 : sp;
+  return (pct > 0 ? (sp * (100 - pct)) / 100 : sp) * tradeoffCost(entity);
 }
 
 /** BAL9c: MY damage spell's power at a foe (systems/spell/spellPower.js spellPowerMult) - the potency lines I wear, summed under
- *  POTENCY_CAP, and Arcane Surge while my magicka stands above its line; all of it under SPELL_POWER_MOST. */
+ *  POTENCY_CAP, Overchannel's, and Arcane Surge while my magicka stands above its line; all under SPELL_POWER_MOST. */
 export function lootSpellPower(entity, target) {
   if (!mine(entity) || !target || target.isPlayer) return 0;
-  let pct = Math.min(POTENCY_CAP, wornSum(entity, 'potency'));
+  let pct = Math.min(POTENCY_CAP, wornSum(entity, 'potency')) + tradeoffSpell(entity);
   const surge = powerKind(entity, 'surge');
   if (
     surge &&
@@ -1022,9 +1040,11 @@ export function lootFind() {
  *  or in a duel. Unseen answers the hood of the piece that carries it - the hood up, 25 Stealth; down, none. */
 export function wardrobeFold(entity) {
   const powers = wornPowers(entity);
-  if (!powers.length) return EMPTY_MODS;
   let mods = null;
   const m = () => (mods ??= newMods());
+  foldTradeoffs(entity, m); // the trade-offs' standing changes, and the health a broken Blood Oath takes
+  const oathLess = oathHealthLess(entity);
+  if (oathLess > 0) m().healthLess += oathLess;
   for (const { power: p, item } of powers) {
     switch (p.kind) {
       case 'climate':
@@ -1060,6 +1080,7 @@ registerSpellCostMod(LOOT_POWERS, lootCastCost);
 registerCastSpeedMod(LOOT_POWERS, lootCastSpeed); // CAST-SPEED
 registerSpellPowerMod(LOOT_POWERS, lootSpellPower); // BAL9c
 registerSpellPierceMod(LOOT_POWERS, lootSpellPierce); // BAL9c
+registerSpellSwing(LOOT_POWERS, (caster) => gamble(caster, _rand)); // the Gambler's roll of a spell's hit
 registerPlayerDamageMod(LOOT_POWERS, lootDamageMod); // LOOT5
 registerPlayerDeathSave(LOOT_POWERS, lootDeathSave);
 registerPlayerHurtListener(LOOT_POWERS, lootHurt);
@@ -1077,8 +1098,11 @@ registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and 
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
  *  `{ key, set: 'legendary', name, text, state }`: Flow's and Bedrock's stacks and seconds, Dawnward's charges, a
- *  recovery running. [] for anyone but me, and while the powers sleep. */
+ *  recovery running, and the trade-offs' own (tradeoffPowers.js). [] for anyone but me, and while the powers sleep. */
 export function lootHudChips(entity, now = _now()) {
+  return [...powersHudChips(entity, now), ...tradeoffChips(entity)];
+}
+function powersHudChips(entity, now) {
   const powers = wornPowers(entity);
   if (!powers.length) return [];
   const has = (k) => powers.some((p) => p.power.kind === k);

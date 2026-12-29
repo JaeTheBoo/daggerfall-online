@@ -31,6 +31,7 @@ import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
 import { castTold } from './seatPowers.js';
+import { castPayment, payCast } from './castPayment.js';
 import { ledFatigueDrain } from './ledFoes.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
@@ -263,6 +264,7 @@ export class RoomSpells {
     const told = { c: 0 };
     const out = this._cast(seat, cast, nowMs, told, how);
     if (out?.held) return out;
+    if (out?.refused) this.room.vitals.castRefused(seat, nowMs);
     // the cast's word goes to its seat at once: what it cost on the server's count, or that it was refused
     const m = this.room.vitals.castRead(seat, cast.n, nowMs);
     seat.send?.({ t: 'spell', n: cast.n, c: told.c, ...(m != null ? { m } : {}), ...(out?.refused ? { no: 1 } : {}) });
@@ -293,7 +295,9 @@ export class RoomSpells {
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
-    if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
+    const cost = item ? 0 : calculateCastCost(spell, seat.sheet, { online: true }).sp;
+    const payment = item ? null : castPayment(this.room.vitals, seat, spell, cost, nowMs);
+    if (!item && !payment) return this._refuse(s, 'no magicka');
     // a seat the server holds silenced casts nothing that costs magicka, as its page's own rule has it
     if (!item && this.magic?.silenced(seat)) {
       // its page cast through a silence it does not show: what lingers is said again before the refusal, so the
@@ -302,7 +306,8 @@ export class RoomSpells {
       return this._refuse(s, 'silenced');
     }
     const worn = s.worn;
-    const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
+    const token = { cost: item ? this._use(seat, s, item) : cost };
+    if (payment) payCast(this.room.vitals, seat, cost, payment, nowMs);
     // the cast's number rides its token to each landing, for the landing's word to its seat
     token.n = cast.n;
     told.c = token.cost;
@@ -494,13 +499,6 @@ export class RoomSpells {
     return struck;
   }
 
-  /** The cast's cost, off the seat's magicka count. Answers the cost. */
-  _spend(seat, spell, nowMs) {
-    const cost = calculateCastCost(spell, seat.sheet, { online: true }).sp;
-    this.room.vitals.spent(seat, 'm', cost, nowMs);
-    return cost;
-  }
-
   /**
    * An item's cast, free of magicka: its use comes off the seat's meter of that piece, which starts at the piece's
    * condition in the record or as granted, as CastWhenUsed.cs spends DURABILITY_LOSS_ON_USE a use. A use past that is
@@ -636,7 +634,8 @@ export class RoomSpells {
     if (this.room.vitals.out(seat)) return;
     const whole = (n) => Math.min(GS_GAIN_MAX, Math.round(n));
     const frame = { t: 'gain' };
-    if (whole(gain.health) > 0) frame.h = whole(gain.health);
+    const health = whole(this.room.vitals.landing(this.room.vitals.ledger(seat), gain.health));
+    if (health > 0) frame.h = health;
     if (whole(gain.fatigue) > 0) frame.f = whole(gain.fatigue);
     if (whole(gain.magicka) > 0) frame.m = whole(gain.magicka);
     if (gain.rider) {

@@ -1,0 +1,65 @@
+// @ts-check
+// The trade-offs' lines on the pack window's figure (src/ui/tradeoffStrip.js): shown when a character wears more than may
+// work at once, and a press on a sleeping one wakes it in place of the one picked longest ago.
+import { byClass } from '../chargenDom.mjs';
+import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TRADEOFF_IDS } from '../../src/systems/loot/tradeoffPicks.js';
+import { activeTradeoffs } from '../../src/systems/loot/tradeoffs.js';
+import { tradeoffName, tradeoffWords } from '../../src/systems/loot/tradeoffWords.js';
+import { _resetForTests, setPref } from '../../src/systems/uiPrefs.js';
+import { withTradeoffLines } from '../../src/ui/tradeoffStrip.js';
+import { plainPlayer, wearTradeoffs } from '../tradeoffPieces.mjs';
+
+beforeEach(() => {
+  _resetForTests();
+  setPref('lootRarity', true);
+});
+
+const linesOf = (/** @type {any} */ strip) =>
+  byClass(strip, 'tradeoffline').map((/** @type {any} */ line) => [line.children[0].textContent, line.disabled]);
+
+test('no more than may work at once shows no line, and leaves the sets’ strip as it is', () => {
+  const player = plainPlayer();
+  wearTradeoffs(player, 'glassEdge', 'heavySet');
+  assert.equal(
+    withTradeoffLines(player, null, () => {}),
+    null,
+  );
+  const sets = document.createElement('div');
+  assert.equal(
+    withTradeoffLines(player, sets, () => {}),
+    sets,
+  );
+  assert.equal(sets.children.length, 0);
+});
+
+test('a third shows a line each, and a press on the sleeping one wakes it in place of the oldest pick', () => {
+  const player = plainPlayer();
+  wearTradeoffs(player, 'glassEdge', 'heavySet', 'gambler');
+  let told = 0;
+  const strip = /** @type {any} */ (withTradeoffLines(player, null, () => told++));
+  assert.equal(strip.className, 'setstrip');
+  const before = activeTradeoffs(player);
+  const asleep = byClass(strip, 'tradeoffline').find((/** @type {any} */ line) => !line.disabled);
+  assert.equal(linesOf(strip).filter(([, works]) => works).length, 2);
+  asleep.onclick({ stopPropagation() {} });
+  const after = activeTradeoffs(player);
+  assert.equal(told, 1);
+  assert.deepEqual([after[0], after.length], [before[1], 2], 'the one picked longest ago gave way');
+  assert.notDeepEqual(after, before);
+  assert.deepEqual(
+    linesOf(withTradeoffLines(player, null, () => {}))
+      .filter(([, works]) => works)
+      .map(([name]) => name)
+      .sort(),
+    after.map(tradeoffName).sort(),
+  );
+});
+
+test('each trade-off’s line starts with its name', () => {
+  for (const id of TRADEOFF_IDS) {
+    const name = tradeoffName(id);
+    assert.ok(name.length > 3 && name.length < 24 && tradeoffWords(id).startsWith(`${name}:`), id);
+  }
+});

@@ -11,6 +11,7 @@ import {
 } from '../systems/powerBlows.js';
 import { validAffix, readLines, powerOf, powerIdsOf } from '../systems/loot/lootRarity.js';
 import { slayerShare } from '../systems/loot/lineWorth.js';
+import { TRADEOFF, tradeoffOf } from '../systems/loot/tradeoffs.js';
 import { sigilPercent, sigilRank } from '../systems/sigil/sigil.js';
 import { setIdOf, setPieceKind, setById, tierValues, SET_BODY_SLOTS } from '../systems/sigil/sigilSets.js';
 import { getEquipSlot, equipTableOf, getItemHands, ITEM_HANDS } from '../systems/equip.js';
@@ -57,6 +58,9 @@ const wholeBlowOf = (/** @type {string} */ id) => {
   return p ? /** @type {any} */ (WHOLE_BLOW_POWER)[p.kind]?.(p) ?? 0 : 0;
 };
 
+/** The trade-offs `pieces` carry, each once: every one may be picked to work. @param {any[]} pieces @returns {Set<string>} */
+const tradeoffsOn = (pieces) => new Set(pieces.map(tradeoffOf).filter((id) => id != null));
+
 /** The places a piece is worn in - none, one, or a pair's two (rings, bracers) - as the equip table chooses them. */
 function placesOf(/** @type {any} */ it) {
   const e = {};
@@ -91,6 +95,10 @@ function wornBest(/** @type {any[]} */ pieces, /** @type {(it: any) => number} *
   }
   return total;
 }
+
+/** Weapon `w` with the weapons the other hand may hold beside it; none for the bare hand, `w` alone for one held in both. */
+const inHandWith = (/** @type {any[]} */ pack, /** @type {any} */ w) =>
+  !w ? [] : getItemHands(w) === ITEM_HANDS.Both ? [w] : [w, ...pack.filter((it) => it !== w && isWeapon(it) && getItemHands(it) !== ITEM_HANDS.Both)];
 
 /** THE PACK THE JUDGE READS: its lawful pieces, a ledger key's copies once (AUDIT POTION-MIGHT A1). */
 function packOf(/** @type {unknown} */ items, /** @type {(it: any) => boolean} */ lawful) {
@@ -192,6 +200,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   let held = { roll: 0, heirloom: 0, loot: 0, sigil: 0, whole: 0 }, heldX = 0;
   for (const w of [null, ...pack.filter(isWeapon)]) {
     const own = new Set(w ? idsOf(w) : []);
+    const tradeoffs = tradeoffsOn([...worn, ...inHandWith(pack, w)]);
     const groups = new Map();
     for (const a of w ? linesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + slayerShare(a.param, a.value));
     const slayer = Math.max(0, ...groups.values());
@@ -203,9 +212,9 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
     const p = {
       roll: w ? sumOf(linesOf(w, 'damage').map((a) => a.value)) : 0,
       heirloom: w && isHeirloom(w) ? HEIRLOOM_DAMAGE_PER_GEN * Math.min(HEIRLOOM_GEN_MAX, w.heirloom.gen | 0) : 0,
-      loot: Math.min(BLOW_TOPS.loot, loot),
+      loot: Math.min(BLOW_TOPS.loot, loot + (tradeoffs.has('glassEdge') ? TRADEOFF.glassEdge.blow : 0)),
       sigil: w ? Math.min(BLOW_TOPS.sigil, sigilPercent(w.sigil, ANY_RENOWN)) : 0,
-      whole: sumOf([...own].map(wholeBlowOf)),
+      whole: (1 + sumOf([...own].map(wholeBlowOf)) / 100) * (tradeoffs.has('gambler') ? TRADEOFF.gambler.most : 100) - 100,
     };
     const x = (1 + p.roll / 100) * (1 + p.heirloom / 100) * (1 + p.loot / 100) * (1 + p.sigil / 100) * (1 + p.whole / 100);
     if (x > heldX) { held = p; heldX = x; }
@@ -225,7 +234,10 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   // THE SPELL (spellPower.js spellPowerMult): the school past 100, then the loot's potency and Surge, the sky, the path
   const school = Math.max(1, ...MAGIC_SKILLS.map((s) => 1 + climbOf(sk, mastered, s) * SCHOOL_POTENCY_PER_POINT));
   const surge = Math.max(0, ...worn.flatMap((it) => idsOf(it).map((id) => (powerOf(id)?.kind === 'surge' ? powerOf(id).pct : 0))));
-  const loot = Math.min(SPELL_POWER_MOST, Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value)))) + surge);
+  const tradeoffs = tradeoffsOn(pack);
+  const potency = Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value))));
+  const loot = Math.min(SPELL_POWER_MOST, potency + surge + (tradeoffs.has('overchannel') ? TRADEOFF.overchannel.spell : 0));
+  const swing = tradeoffs.has('gambler') ? TRADEOFF.gambler.most / 100 : 1;
   const arcane = typeof save?.arcanePath === 'string' && PATH_BY_ID[save.arcanePath] ? /** @type {any} */ (PATH_SPELL_MOST)[save.arcanePath] ?? 0 : 0;
   return {
     ...held,
@@ -233,7 +245,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
     mastery: Math.min(BLOW_TOPS.mastery, mastery),
     martial: path && path.skills.every((/** @type {number} */ s) => mastered.includes(s)) ? BLOW_TOPS.martial : 0,   // AUDIT POTION-MIGHT A3: a path held, both its skills mastered
     firmament: Math.min(BLOW_TOPS.firmament, skyBlow),
-    spell: school * Math.max(SPELL_POWER_FLOOR, 1 + (loot + (firm.spellPower ?? 0) + arcane) / 100),
+    spell: swing * school * Math.max(SPELL_POWER_FLOOR, 1 + (loot + (firm.spellPower ?? 0) + arcane) / 100),
   };
 }
 

@@ -68,7 +68,7 @@ import { pendingPlayerBlow } from './sigil/sigilSetPowers.js'; // the door's one
 import { foeGroup } from './loot/lootPowers.js'; // the loot's one foe group
 import { healMine, manaMine } from './playerHeal.js';
 import { playerDoor } from './playerDoor.js';
-import { setOnlineLayerExtra, renownHpOf, renownMpOf } from './renownLayer.js';
+import { setOnlineLayerExtra, renownHpOf, renownMpOf, uncutMaxMagicka } from './renownLayer.js';
 import { evenHpOf } from './levelEven.js'; // AUDIT LEVEL-EVEN L2-4: the floored body a health star's share is of
 import { weaponSkillUsed } from '../characters/weapons.js';
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';
@@ -271,7 +271,7 @@ export function firmamentVitals(entity) {
   const baseHp = Number.isFinite(entity.rawMaxHealth)
     ? entity.rawMaxHealth
     : (entity.maxHealth ?? 0) - renownHpOf(entity);
-  const baseMp = (entity.maxMagicka ?? 0) - renownMpOf(entity);
+  const baseMp = uncutMaxMagicka(entity) - renownMpOf(entity);
   // AUDIT UICALM-FIRM1 L1 H1: the raw points and the share together inside the budget (+75 Health, +75 Spell Points)
   // AUDIT LEVEL-EVEN L2-4: a small star's share is of the body the floor stands the stored one at (never of the layer).
   // The stars' Endurance reaches health as every bonus's does (statMods.js enduranceHealthOf), never through the floor.

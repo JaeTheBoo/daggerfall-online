@@ -14,6 +14,7 @@ import { lootMendingHeard } from '../systems/loot/lootPowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
 import { silenceBlocksCast, silencedText } from '../systems/mysticism.js';
+import { giveCastBack } from '../systems/spell/bloodCasting.js';
 import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
@@ -81,12 +82,14 @@ function ownSpellOf(book, place, key) {
  */
 export function createGsMagicHost(modes, { live, send, entity, frameOf = null }) {
   let n = 0;
-  /** What this page took off the player's magicka for each cast it sent, by the cast's number, until its verdict. @type {Map<number, number>} */
+  /** What each cast this page sent cost and took of the player, by the cast's number, until its verdict.
+   *  @type {Map<number, { cost: number, paid: { magicka: number, health: number } }>} */
   const costs = new Map();
   /** The number of the last cast whose verdict was applied here, 0 for none: the vitals' reports say it. */
   let seen = 0;
   const paidFor = (/** @type {number} */ cast, /** @type {any} */ token, /** @type {boolean} */ free) => {
-    costs.set(cast, free ? 0 : Number.isFinite(token?.cost) ? token.cost : 0);
+    const cost = !free && Number.isFinite(token?.cost) ? token.cost : 0;
+    costs.set(cast, { cost, paid: token?.paid ?? { magicka: cost, health: 0 } });
     if (costs.size > SERVED_COSTS_KEPT) costs.delete(/** @type {number} */ (costs.keys().next().value));
   };
   const served = () => live() && modes?.mode === 'dungeon';
@@ -263,10 +266,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       const v = readGsSpell(frame);
       if (!v) return false;
       seen = v.n;
-      const paid = costs.get(v.n);
+      const told = costs.get(v.n);
       costs.delete(v.n);
-      if (paid != null && entity) {
-        const owed = (v.no ? 0 : v.c) - paid;
+      if (told && entity && v.no) giveCastBack(entity, told.paid);
+      else if (told && entity) {
+        const owed = v.c - told.cost;
         if (owed) entity.magicka = Math.max(0, Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) - owed));
       }
       // a cast the server refused for a silence it holds says the silence, as the page's own gate does

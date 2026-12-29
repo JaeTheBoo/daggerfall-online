@@ -6,6 +6,7 @@
 // (rriRealism.js) and the enemy kit (combat/rriEnemyEquipment.js) are
 // beside it; this module is the one that mints and equips, so it
 // imports the port's factories and is itself a leaf of nothing.
+import { healLanding } from '../playerHeal.js';
 import { mintCondition, setItemFields, templateByIndex, itemValueOf } from '../item/itemTemplates.js';
 import { addItem, addGoldPieces } from '../inventory.js';
 import { createWeapon } from '../../combat/enemyEquipment.js';
@@ -380,11 +381,12 @@ export function useBandage(item, collection, { entity = null } = {}) {
     if ((item.stackCount ?? 1) > 1) item.stackCount--;
     else collection.splice(i, 1);
   }
-  entity.health = Math.min(entity.maxHealth ?? entity.health ?? 0, (entity.health ?? 0) + heal); // PlayerEntity.IncreaseHealth
+  const landed = healLanding(entity, heal);
+  entity.health = Math.min(entity.maxHealth ?? entity.health ?? 0, (entity.health ?? 0) + landed); // PlayerEntity.IncreaseHealth
   tallySkill(entity, SKILLS.Medical, 1);
   // where the server counts Medical, the bandage is told used up: the home lets it go and gives the use
   if (serverCounts(SKILLS.Medical)) packUsed(item, single);
-  return { kind: 'bandaged', healed: heal };
+  return { kind: 'bandaged', healed: landed };
 }
 /** DISC13-B: what the pack's Use button asks (useItem.js usableItem) - off, the handler hands the click back. */
 useBandage.usable = () => rriModule('bandaging');

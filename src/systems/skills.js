@@ -488,11 +488,13 @@ export const IMPROVED_ATHLETICISM_MULTIPLIER = 0.1; // AcrobatMotor.cs:15
  *  than being restated at each motor construction site. */
 /** How much faster an Athleticism career runs on foot than another. DFU's Athleticism moves only the jump and fatigue. */
 export const ATHLETICISM_RUN_SCALE = 1.1;
-/** The scale of `entity`'s run on foot: Athleticism's, else 1. @param {any} entity */
-export function runStrideOf(entity) {
+/** The scale of `entity`'s run on foot by its career alone: Athleticism's, else 1. @param {any} entity */
+export function careerStrideOf(entity) {
   const bits = entity?.career?.abilityFlagsAndSpellPointsBitfield ?? 0;
   return (bits & SPECIAL_ABILITY_BITS.athleticism) === SPECIAL_ABILITY_BITS.athleticism ? ATHLETICISM_RUN_SCALE : 1;
 }
+/** The scale of `entity`'s run on foot: its career's, less what its gear slows it (entityMods.js `runLess`). @param {any} entity */
+export const runStrideOf = (entity) => careerStrideOf(entity) * (1 - (entity?._mods?.runLess ?? 0) / 100);
 export const isEnhancedJumping = (entity) => !!entity?.activeEffects?.some((a) => a.kind === 'jumping');
 export function jumpSpeedMultiplier(entity) {
   let m = 1 + (skillValue(entity, SKILLS.Jumping) * 0.5) / 100;

@@ -2,8 +2,10 @@
 // The class picks that heal a body by themselves (systems/passiveSpecials.js): Regenerate Health every round, more
 // under half health, and Rapid Healing each round once no harm has reached the body for a while. The server does not
 // run the light, the darkness or the water each flag asks for, nor the page's health between reports, so it counts
-// each at its most: its credit pays a rise the page shows, and is never a rise of its own (seatVitals.js).
+// each at its most: its credit pays a rise the page shows, and is never a rise of its own (seatVitals.js). A trade-off
+// that stops the wearer's natural healing stops both.
 import { regenerateMostAmount, rapidHealingAmount, REGENERATE_PER_ROUNDS, RAPID_HEALING_CALM_MS } from '../../src/systems/passiveSpecials.js';
+import { regeneratesHealth } from '../../src/systems/loot/tradeoffs.js';
 import { ROUND_S } from './poolCount.js';
 
 /** What `sheet`'s Regenerate Health heals a body of `max` health over `s` seconds, at its most. */
@@ -25,5 +27,6 @@ export function careerRapid(sheet, max, fromMs, nowMs, harmedAt) {
 
 /** Both of `sheet`'s heals over `fromMs` to `nowMs`, for a body of `max` health last harmed at `harmedAt`. */
 export function careerHeal(/** @type {any} */ sheet, /** @type {number} */ max, /** @type {number} */ fromMs, /** @type {number} */ nowMs, /** @type {number} */ harmedAt) {
-  return careerRegen(sheet, max, (nowMs - fromMs) / 1000) + careerRapid(sheet, max, fromMs, nowMs, harmedAt);
+  const healed = careerRegen(sheet, max, (nowMs - fromMs) / 1000) + careerRapid(sheet, max, fromMs, nowMs, harmedAt);
+  return healed > 0 && regeneratesHealth(sheet) ? healed : 0;
 }

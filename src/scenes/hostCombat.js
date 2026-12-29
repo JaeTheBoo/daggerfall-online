@@ -51,6 +51,7 @@ import { windupHolds, windupStruck, tacticsNow, overreachOpen, poiseTrack, LOCAL
 import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';   // TELL1: a blow's weight on the poise meter; TELL2: the cues' numbers
 import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my staggers and back hits, in a fight's ledger (a leaf); RVN3: a blow of its weakness
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
+import { payFuse } from '../systems/loot/tradeoffPowers.js';
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
 import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
@@ -900,6 +901,7 @@ export function foeMeleeReaches(foeAi, feet) {
 export function playerBlowFrame({ motor = null, entity = null, shake = null, hurt = null } = {}) {
   drainBlowEffects({ motor, entity, shake });
   if (entity && hurt) tickBleed(entity, hurt);
+  if (entity) payFuse(entity);
 }
 
 // ---- TELL6d: THE AIMED SHOT'S LOOSE (bible/12-Enhanced-AI/Feud-Arc.md section 8.1) ----

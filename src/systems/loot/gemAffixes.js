@@ -35,21 +35,6 @@ export const STRONGER = Object.freeze({ minor: 'good', good: 'strong' });
  *  open socket. A cursed piece keeps its mark when a temple lifts the drawback, so the two can be told apart. */
 export const CHAOS_MARKS = Object.freeze(['cracked', 'cursed', 'overcharged', 'setting']);
 
-// ── The trade-offs ───────────────────────────────────────────────────
-
-/** The eight trade-offs of a Twisted gem, by their ids. Their words are tradeoffWords.js's, and Overchannel is also the
- *  piece's one spell affix (isSpellAffix). */
-export const TRADEOFF_IDS = Object.freeze([
-  'glassEdge',
-  'overchannel',
-  'heavySet',
-  'bloodPrice',
-  'longFuse',
-  'gambler',
-  'bloodCasting',
-  'bloodOath',
-]);
-
 // ── The rows of the lists ────────────────────────────────────────────
 
 /**

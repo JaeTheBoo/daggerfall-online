@@ -11,10 +11,10 @@ import {
   isSpellAffix,
   isStrength,
   STRONGER,
-  TRADEOFF_IDS,
   enchantmentOfKey,
   CHAOS_MARKS,
 } from '../systems/loot/gemAffixes.js';
+import { TRADEOFF_IDS } from '../systems/loot/tradeoffPicks.js';
 import { AFFIX_RANGES, CURSE_DRAWBACKS, curseParams } from '../systems/loot/lootRarity.js';
 import { TECHNIQUE_PER_MILLE, techniquesFor } from '../combat/technique/techniqueRoster.js';
 import { seededRng } from '../systems/wind/wind.js';

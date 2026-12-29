@@ -10,7 +10,7 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
-import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER, ATHLETICISM_RUN_SCALE } from '../../src/systems/skills.js';
+import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER, ATHLETICISM_RUN_SCALE, careerStrideOf } from '../../src/systems/skills.js';
 import { readStats } from '../../src/net/gsWire.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
@@ -208,7 +208,8 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // the body's pace is read under the Fortify the page told and its worn pieces hold, so a hasted body is not put
   // back (motorStats answers getters: they are read here, before those entries go)
   layHeldBuffs(entity, spellsByIndex);
-  const live = { ...motorStats(entity) };
+  // its career's run scale alone: a piece that slows the run may come off mid-room, and a slower page is never put back
+  const live = { ...motorStats(entity), stride: careerStrideOf(entity) };
   // what the page told of an attribute raised is no roll's: the server's own buffs stand instead (seatBuffs.js)
   toldOff(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.

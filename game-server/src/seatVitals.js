@@ -46,8 +46,10 @@ import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 import { SeatMending } from './seatMending.js';
+import { SeatDues } from './seatDues.js';
 import { lifeStealMost } from '../../src/systems/lifeSteal.js';
 import { leechOf } from '../../src/systems/loot/lootPowers.js';
+import { hasTradeoff, tradeoffLeech } from '../../src/systems/loot/tradeoffs.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -219,6 +221,8 @@ export class RoomVitals {
     this.waiting = new Set();
     /** Titan's Mending, run on the counts by the server alone. */
     this.mending = new SeatMending();
+    /** The health the seats owe by their own trade-offs. */
+    this.dues = new SeatDues();
   }
 
   /** Whether the room holds a seat out of the fight: dead under enforce, or seated without a count. */
@@ -294,6 +298,8 @@ export class RoomVitals {
     // nor has it said it rose: what an older seat said of a rise is not this one's to answer for (stayed)
     L.unrisenAt = null;
     L.max = L.cap = this._max(L, seat);
+    // a page that joins again was loaded again, and owes nothing it held in memory
+    this.dues.drop(L);
     if (!known) {
       L.hp = L.joinCap = L.max;
       L.credit = L.max * this.bankShare;
@@ -392,19 +398,30 @@ export class RoomVitals {
     return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;
   }
 
-  _credit(L, n, nowMs) {
+  /** What of a heal of `n` lands on count `L`: a trade-off its seat wears may lessen each (tradeoffs.js). */
+  landing(L, n) {
+    return L.seat ? n * (this._book(L, L.seat).heal ?? 1) : n;
+  }
+
+  /** A heal of `n` credited, as much of it as lands. One that heals `whole` (a rest, the healers) is never lessened. */
+  _credit(L, n, nowMs, whole = false) {
     if (!(n > 0)) return;
-    L.credit = Math.min(L.max * PVP_VITALS.creditMax, L.credit + n);
+    L.credit = Math.min(L.max * PVP_VITALS.creditMax, L.credit + (whole ? n : this.landing(L, n)));
     L.creditAt = nowMs;
   }
 
   /** A heal the server can see, `n` health, credited to the seat's next rise. `cause` names it for the balance log. */
   heal(seat, n, nowMs = this.room.nowMs, cause = 'other') {
+    this._landed(seat, this.landing(this.ledger(seat, nowMs), n), nowMs, cause);
+  }
+
+  /** `n` health of a heal that landed on the seat, credited to its next rise as it is. */
+  _landed(seat, n, nowMs, cause) {
     if (!(n > 0)) return;
     const L = this.ledger(seat, nowMs);
     this._accrue(L, nowMs);
     noteHealed(seat, cause, this._lacked(L, n));
-    this._credit(L, n, nowMs);
+    this._credit(L, n, nowMs, true);
   }
 
   /** What of a heal of `n` the count lacked: the health it can give back now, for the balance log. */
@@ -415,25 +432,31 @@ export class RoomVitals {
   /** `n` health credited for `cause` (a rest, a collapse, the healers, a service), noted as far as the count lacked it. */
   _creditFor(L, seat, n, nowMs, cause) {
     if (n > 0) noteHealed(seat, cause, this._lacked(L, n));
-    this._credit(L, n, nowMs);
+    this._credit(L, n, nowMs, true);
   }
 
-  /** What the seat's record can keep off a blow and heal (seatGuards.js), read again when its sheet changes. */
+  /** What the seat's record can keep off a blow and heal (seatGuards.js), read again when its sheet or what it wears
+   *  changes. */
   _book(L, seat) {
     const sheet = seat.sheet ?? null;
-    if (!L.book || L.bookOf !== sheet) {
+    const worn = seat.wear?.n ?? 0;
+    if (!L.book || L.bookOf !== sheet || (L.bookWorn ?? 0) !== worn) {
       L.book = guardBookOf(sheet ?? {}, Number.isInteger(seat.renown) ? seat.renown : null);
       L.bookOf = sheet;
+      L.bookWorn = worn;
     }
     return L.book;
   }
 
-  /** What the seat's record gives its pools by its own powers (poolCount.js), read again when its sheet changes. */
+  /** What the seat's record gives its pools by its own powers (poolCount.js), read again when its sheet or what it wears
+   *  changes. */
   _poolBook(L, seat) {
     const sheet = seat.sheet ?? null;
-    if (!L.pbook || L.pbookOf !== sheet) {
+    const worn = seat.wear?.n ?? 0;
+    if (!L.pbook || L.pbookOf !== sheet || (L.pbookWorn ?? 0) !== worn) {
       L.pbook = poolBookOf(sheet ?? {}, Number.isInteger(seat.renown) ? seat.renown : null);
       L.pbookOf = sheet;
+      L.pbookWorn = worn;
     }
     return L.pbook;
   }
@@ -463,6 +486,8 @@ export class RoomVitals {
     blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);
     // a spell's blow says so: the guards that answer a foe's blow alone are not allowed on it (seatGuards.js)
     blow.spell = spell === true;
+    // a sworn Revenant of its record may take a share of it, under the Blood Oath
+    blow.sworn = !!seat.sworn?.length;
     L.hp -= d;
     // a path's heal as the blow takes the count under its line (arcanePowers.js pathHurt, martialPowers.js martialHurt)
     const cross = crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max);
@@ -504,10 +529,17 @@ export class RoomVitals {
   }
 
   /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death, then each round of Titan's
-   *  Mending that fell due heals. Nothing else is stepped. */
+   *  Mending that fell due heals, and what a page owed and never paid is taken. Nothing else is stepped. */
   step(nowMs) {
     for (const L of this.pending) if (nowMs - L.lethalAt >= VIT_ACK_MS) this._die(L, nowMs, 'no word', false);
     for (const { ledger, heal, round } of this.mending.due(nowMs)) this._mended(ledger, heal, round, nowMs);
+    for (const { ledger, points } of this.dues.overdue(nowMs)) this._unpaid(ledger, points);
+  }
+
+  /** Health the seat owed by a trade-off and its page never took: off its credit, then off the count and its page. */
+  _unpaid(L, points) {
+    if (!L.seat || L.seat.left === true || L.dead || L.god) return this.dues.drop(L);
+    this._takeBack(L, L.seat, { h: points, m: 0, f: 0 });
   }
 
   /** A round of Titan's Mending due on count `L`: its heal credited and sent, while its seat stands in the room. */
@@ -543,6 +575,7 @@ export class RoomVitals {
     noteSeatDied(this.room, L.seat, { why, count: told ? (L.was ?? L.hp) : L.hp, max: L.max }, nowMs);
     L.dead = true;
     L.hp = 0;
+    this.dues.drop(L);
     L.deaths++;
     // where it fell, for a Resurrect cast beside it
     const at = L.seat?.shadow?.motor?.pos;
@@ -732,6 +765,7 @@ export class RoomVitals {
     L.was = L.hp;
     L.hp = this.enforce ? held : want;
     if (L.hp > L.was) noteHealthRegained(seat, L.hp - L.was);
+    this.dues.settle(L, Math.max(0, L.was - L.hp), nowMs);
     this._mendingJudged(L, seat, w, nowMs);
     return this._settle(L, vit, w, held, nowMs);
   }
@@ -752,11 +786,13 @@ export class RoomVitals {
     for (const [w, said] of byBlow) {
       const blow = L.blows.find((b) => b.w === w);
       if (!blow || blow.claimed) {
-        this._claimPast(L, seat, said.reduce((n, [code, k]) => n + (code <= GS_DOOR_STEP.shield ? k : 0), 0), false);
+        const points = said.filter(([code]) => code <= GS_DOOR_STEP.shield || code === GS_DOOR_STEP.fuse);
+        this._claimPast(L, seat, points.reduce((n, [, k]) => n + k, 0), false);
         continue;
       }
       blow.claimed = true;
-      const { kept, steps, to, heal, refused, denied } = allow(L.g, book, blow, said, L.blows);
+      const { kept, steps, to, heal, refused, denied, fused } = allow(L.g, book, blow, said, L.blows);
+      if (fused >= 1) this.dues.fuse(L, Math.floor(fused), nowMs);
       const back = Math.min(kept, blow.d);
       const after = blow.hp - blow.d + back;
       const raised = to != null && after < to ? to - after : 0;
@@ -973,6 +1009,11 @@ export class RoomVitals {
     this._give(L, itemGift(ti, L.m.max, L.f.max), nowMs);
   }
 
+  /** The gift `gift` with the health of it that lands. */
+  _giftLanded(ledger, gift) {
+    return { ...gift, h: this.landing(ledger, gift.h) };
+  }
+
   /** A gift of health, magicka and fatigue (`{ h, m, f }`), credited. */
   _give(ledger, gift, nowMs) {
     this._credit(ledger, gift.h, nowMs);
@@ -981,8 +1022,8 @@ export class RoomVitals {
   }
 
   /**
-   * A gift credited ahead of the record that never came to hold its cause (an item's use, a cast's heal): off the
-   * credit first, then off the count, cut from the page.
+   * A gift credited ahead of the record that never came to hold its cause (an item's use, a cast's heal), as it landed,
+   * or a debt its page never paid: off the credit first, then off the count, cut from the page.
    */
   _takeBack(ledger, seat, gift) {
     const offCredit = (/** @type {any} */ count, /** @type {number} */ amount) => {
@@ -1047,7 +1088,7 @@ export class RoomVitals {
       }
       if (nowMs - u.at < WEAR_WAIT_MS) return true;
       this._usedUnheld(L, seat, u.ti);
-      this._takeBack(L, seat, itemGift(u.ti, L.m.max, L.f.max));
+      this._takeBack(L, seat, this._giftLanded(L, itemGift(u.ti, L.m.max, L.f.max)));
       return false;
     });
     if (!L.usedWait.length) this.waiting.delete(L);
@@ -1141,7 +1182,8 @@ export class RoomVitals {
 
   /** What healAhead credited, for a cast refused after all: taken back, and cut from the page past the credit. */
   healBack(seat, gift, nowMs = this.room.nowMs) {
-    this._takeBack(this.ledger(seat, nowMs), seat, gift);
+    const ledger = this.ledger(seat, nowMs);
+    this._takeBack(ledger, seat, this._giftLanded(ledger, gift));
   }
 
   /**
@@ -1155,10 +1197,11 @@ export class RoomVitals {
     return true;
   }
 
-  /** What the server's own landing gave the seat (a `gain` frame): exactly that, credited once. */
+  /** What the server's own landing gave the seat (a `gain` frame): exactly that, credited once. Its health is what
+   *  landed (landing), since the page takes the frame as it is. */
   gain(seat, { h = 0, m = 0, f = 0 }, nowMs = this.room.nowMs) {
     const L = this.ledger(seat, nowMs);
-    this.heal(seat, h, nowMs, 'server spell');
+    this._landed(seat, h, nowMs, 'server spell');
     this._poolCredit(L.m, m, nowMs);
     this._poolCredit(L.f, f, nowMs);
   }
@@ -1202,7 +1245,7 @@ export class RoomVitals {
     // ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
     if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) {
-      const leftByLeech = Math.max(0, lifeStealMost(L.max) - (dmg * leechOf(how.weapon)) / 100);
+      const leftByLeech = Math.max(0, lifeStealMost(L.max) - (dmg * leechOf(how.weapon) * tradeoffLeech(seat.sheet)) / 100);
       this.healSent(seat, Math.min(dmg, leftByLeech), nowMs, 'vampiric');
     }
   }
@@ -1214,9 +1257,9 @@ export class RoomVitals {
    * @param {{ mr?: number } | null} [said] what else the frame says: `mr`, the round of Titan's Mending it is
    */
   healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing', said = null) {
-    const h = Math.min(GS_GAIN_MAX, Math.round(n));
+    const h = Math.min(GS_GAIN_MAX, Math.round(this.landing(this.ledger(seat, nowMs), n)));
     if (!(h > 0) || this.out(seat)) return;
-    this.heal(seat, h, nowMs, cause);
+    this._landed(seat, h, nowMs, cause);
     seat.send?.({ t: 'gain', h, ...said });
   }
 
@@ -1256,6 +1299,26 @@ export class RoomVitals {
     if (!most) return;
     Object.assign(P, { heard: true, max: most, v: most, credit: most * this.bankShare, at: nowMs });
     P.round = this._poolBook(L, seat).round[which];
+  }
+
+  /** The magicka a cast may take now: the count, the credit not yet claimed, and what the page paid for it already. */
+  magickaHeld(seat, nowMs = this.room.nowMs) {
+    const P = this.ledger(seat, nowMs).m;
+    return P.v + P.credit + this._prepaid(P, nowMs);
+  }
+
+  /** The health a cast may take now, by the same measure. */
+  healthHeld(seat, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    this._accrue(L, nowMs);
+    return L.hp + L.credit + this.dues.fallen(L, nowMs);
+  }
+
+  /** A cast the server refused after its page paid health for it: the page takes that back too. */
+  castRefused(seat, nowMs = this.room.nowMs) {
+    if (!hasTradeoff(seat.sheet, 'bloodCasting')) return;
+    const L = this.ledger(seat, nowMs);
+    this._credit(L, this.dues.prepaid(L, L.max, nowMs), nowMs, true);
   }
 
   /** What the page's reports showed spent in the moments before now: the payment of the cast it is about to tell. */

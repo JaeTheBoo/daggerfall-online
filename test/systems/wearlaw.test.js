@@ -94,8 +94,9 @@ test('wear law: a set is laid exactly as told, a piece with no id stays, and a k
 test('wear wire: a worn set, its answer and what others wear are read to their bounds', () => {
   const a = '00000000000000a1';
   const b = '00000000000000b2';
-  assert.deepEqual(readGsWear({ t: 'wear', q: 1, worn: [[a, 19]], x: [21] }), { q: 1, worn: [[a, 19]], keep: [21] });
-  assert.deepEqual(readGsWear({ t: 'wear', q: GS_WEAR_N_MAX, worn: [] }), { q: GS_WEAR_N_MAX, worn: [], keep: [] });
+  assert.deepEqual(readGsWear({ t: 'wear', q: 1, worn: [[a, 19]], x: [21] }), { q: 1, worn: [[a, 19]], keep: [21], picks: [] });
+  assert.deepEqual(readGsWear({ t: 'wear', q: GS_WEAR_N_MAX, worn: [] }), { q: GS_WEAR_N_MAX, worn: [], keep: [], picks: [] });
+  assert.deepEqual(readGsWear({ q: 1, worn: [], tp: ['longFuse', 'gambler'] })?.picks, ['longFuse', 'gambler'], 'the trade-offs its player picked');
   for (const bad of [
     { q: 0, worn: [] },
     { q: GS_WEAR_N_MAX + 1, worn: [] },
@@ -106,6 +107,10 @@ test('wear wire: a worn set, its answer and what others wear are read to their b
     { q: 1, worn: [[a, 19]], x: [19] },
     { q: 1, worn: [], x: [3, 3] },
     { q: 1, worn: [], x: [64] },
+    { q: 1, worn: [], tp: ['nope'] },
+    { q: 1, worn: [], tp: ['gambler', 'gambler'] },
+    { q: 1, worn: [], tp: ['gambler', 'longFuse', 'heavySet'] },
+    { q: 1, worn: [], tp: 'gambler' },
     { q: 1 },
   ])
     assert.equal(readGsWear(bad), null, JSON.stringify(bad));

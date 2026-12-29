@@ -63,6 +63,7 @@ import {
 } from './revenantErrands.js'; // RVN-ERRAND: one abroad
 import { errandBook, errandCall, errandHaulNow } from './errandServed.js'; // its booking and its haul, the home's where one decides them
 import { swornArtStep, swornMendStep, forgetSwornArt } from './revenantArts.js'; // RVN-ARTS: its art, for me
+import { setOathBearer, swornFell } from '../loot/tradeoffPowers.js';
 import { playerDoor } from '../playerDoor.js'; // RVN-ARTS: the scene its art reaches through
 import { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK } from './swornStrength.js';
 export { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK };
@@ -108,18 +109,32 @@ const tell = (kind, r, extra = null) => {
 };
 /** @type {((id: string) => any) | null} */
 let _bodies = null;
-/** The host's answer to "where does this sworn one stand now" - its live entity (the roster's health bar). */
+/** The host's answer to "where does this sworn one stand now" - its live record in the pool that holds it. */
 export function setRetinueBodies(fn) {
   _bodies = typeof fn === 'function' ? fn : null;
 }
-/** A sworn one's live body's entity, where one stands, else null. */
-export const swornBodyOf = (id) => {
+/** A sworn one's live record, where one stands, else null. */
+const swornRecordOf = (id) => {
   try {
     return _bodies?.(id) ?? null;
   } catch {
     return null;
   }
 };
+/** A sworn one's live body's entity, where one stands, else null. */
+export const swornBodyOf = (id) => swornRecordOf(id)?.entity ?? null;
+/** The sworn Revenant that stands nearest the player and can take a blow for them, or null (the Blood Oath's). */
+function nearestOathBearer() {
+  const feet = playerDoor()?.feet?.();
+  if (!feet) return null;
+  const distanceTo = (body) => Math.hypot(body.ai.feet[0] - feet[0], body.ai.feet[2] - feet[2]);
+  const standing = revenantsWithYou()
+    .map((sworn) => swornRecordOf(sworn.id))
+    .filter((body) => body?.ai?.feet && body.hurtFromFoe && body.entity?.health > 0)
+    .sort((one, other) => distanceTo(one) - distanceTo(other));
+  return standing.length ? { hurt: (points) => standing[0].hurtFromFoe(points, null) } : null;
+}
+setOathBearer(nearestOathBearer);
 /** The player whose sworn these are (the host's, once it stands one). */
 export function setRetinuePlayer(player) {
   _player = player ?? null;
@@ -646,6 +661,7 @@ export function revenantParty({ onWake = null } = {}) {
         c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KNOCKED, c));
       }); // RVN11: a fall -8 - RVN-STARS: its rest and its loss as its sky bears them
       forgetSwornMember(id);
+      swornFell(_player);
       return true;
     },
     hurt(boat, id, health, maxHealth) {

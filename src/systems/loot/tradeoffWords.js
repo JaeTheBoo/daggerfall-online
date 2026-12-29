@@ -2,7 +2,7 @@
 // The eight trade-offs in words: what each gives and what it takes, as an item's card and the crafting screens say it.
 import { t } from '../textManager.js';
 
-/** Each trade-off's line, read in the player's language when a card draws it. @type {Readonly<Record<string, () => string>>} */
+/** Each trade-off's line, its name first and then a colon, read in the player's language when a card draws it. @type {Readonly<Record<string, () => string>>} */
 const WORDS = Object.freeze({
   glassEdge: () => t('loot.tradeoff.glassEdge', 'Glass Edge: +15% weapon damage, but you take 10% more damage'),
   overchannel: () =>
@@ -27,3 +27,6 @@ const WORDS = Object.freeze({
 
 /** A trade-off's line on a card, or '' for one the game does not know. @param {string} id */
 export const tradeoffWords = (id) => WORDS[id]?.() ?? '';
+
+/** A trade-off's name, which its line starts with. @param {string} id */
+export const tradeoffName = (id) => tradeoffWords(id).split(/\s*[:：]/)[0];

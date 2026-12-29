@@ -19,6 +19,7 @@ import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js'
 import { activeMemberships } from '../../src/systems/guild/guilds.js';
 import { firmamentFight } from '../../src/systems/firmamentPowers.js';
 import { strongerShieldRule } from '../../src/systems/spell/shieldRule.js';
+import { TRADEOFF, activeTradeoffs, heavySetLess, regeneratesHealth, tradeoffHeal, tradeoffLeech } from '../../src/systems/loot/tradeoffs.js';
 
 /** Each registry's code on the wire (gsWire.js GS_GUARD_REGISTRIES). */
 export const GUARD = Object.freeze({ loot: 1, sets: 2, martial: 3, sky: 4, arcane: 5 });
@@ -66,6 +67,7 @@ export function guardBookOf(sheet, renown = null) {
   const lighter = { vanguard: M.ironDiscipline.lighter, juggernaut: M.earthsplitter.lighter, brawler: M.knockout.lighter };
   let leech = 0;
   for (const it of wornPieces(sheet)) leech = Math.max(leech, leechOf(it));
+  leech *= tradeoffLeech(sheet);
   if (martial === 'berserker') leech += scaled(M.savageWhirl.leech);
   let kill = ['rage', 'sanctified', 'undertow'].reduce((n, k) => n + (worn(k)?.heal ?? 0), 0);
   if (martial === 'bloodletter') kill += scaled(M.bloodlust.health);
@@ -76,9 +78,10 @@ export function guardBookOf(sheet, renown = null) {
   let mercy = 0;
   for (const m of Object.values(activeMemberships(sheet) ?? {})) if (m?.guild === 'Temple:Stendarr') mercy = Math.max(mercy, m.rank ?? 0);
   const grace = worn('grace');
+  const tradeoffs = activeTradeoffs(sheet);
   return {
     evaders,
-    loot: { hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
+    loot: { ...tradeoffGuards(tradeoffs), hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
     sets: { unbroken: tier('malacath', 2), hold: tier('oath', 2)?.less ?? 0, ward: tier('orcsbane', 2), gear: tier('numidium', 1), reprieve: tier('panoply', 2) },
     martial: lighter[martial] ? scaled(lighter[martial]) : 0,
     arcane: arcane === 'warden' ? scaled(A.livingAegis.lighter) : 0,
@@ -92,9 +95,27 @@ export function guardBookOf(sheet, renown = null) {
     mercy,
     leech,
     kill,
+    // whether Long Fuse may hold a part of a blow back, and the share of a heal that lands (tradeoffs.js)
+    fuse: tradeoffs.includes('longFuse'),
+    heal: tradeoffHeal(sheet),
     // a share off a blow and off a spell (a negative channel is less taken; a price the page takes whole itself), and
-    // the regeneration a magic round gives, in tenths of a per cent of the maximum
-    sky: { blow: Math.max(0, -(sky.blowTaken ?? 0)), spell: Math.max(0, -(sky.spellTaken ?? 0)), regen: sky.hpRegen ?? 0 },
+    // the regeneration a magic round gives, in tenths of a per cent of the maximum, none under Blood Price
+    sky: { blow: Math.max(0, -(sky.blowTaken ?? 0)), spell: Math.max(0, -(sky.spellTaken ?? 0)), regen: regeneratesHealth(sheet) ? (sky.hpRegen ?? 0) : 0 },
+  };
+}
+
+/**
+ * What the trade-offs at work keep off a blow: `heavy` the share of the count's most that Heavy Set measures a big blow
+ * by, and `oath` the Blood Oath's per cent. The page measures by its own maximum, which stands lower than the count's
+ * by a level or a broken oath, so the line comes down with them.
+ * @param {string[]} tradeoffs
+ */
+function tradeoffGuards(tradeoffs) {
+  const oath = tradeoffs.includes('bloodOath');
+  const broken = oath ? 1 - TRADEOFF.bloodOath.healthLess / 100 : 1;
+  return {
+    heavy: tradeoffs.includes('heavySet') ? (1 - GUARD_LINE_SLACK) * broken : 0,
+    oath: oath ? TRADEOFF.bloodOath.share : 0,
   };
 }
 
@@ -207,16 +228,19 @@ function dawnReady(G, blows, blow, charges) {
   return true;
 }
 
-/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share. */
+/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share and the trade-offs'. */
 const lootOfAnyHurt = (L) => ({ ...L, hex: null, bedrock: null, bulwark: 0, dawn: 0, raven: 0 });
 
-/** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, Bulwark's points; Dawnward, or the Raven on its roll, for a whole blow. */
+/** The loot's guards on `x`: Hex, Bedrock, the Last Stand's and the trade-offs' shares (the Blood Oath's with a sworn
+ *  Revenant on the record alone), Bulwark's points; Dawnward, or the Raven on its roll, for a whole blow. */
 function lootKept(G, book, x, n, blow, blows) {
   const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;
   let k = 1;
   if (L.hex && hexed(blows, blow, L.hex)) k *= 1 - L.hex.less / 100;
   if (L.bedrock) k *= 1 - Math.min(100, L.bedrock.less * stacks(blows, blow, L.bedrock)) / 100;
   if (L.last && below(blow, L.last.below / 100)) k *= 1 - L.last.less / 100;
+  if (L.heavy) k *= 1 - heavySetLess(x * k, blow.max * L.heavy) / 100;
+  if (L.oath && blow.sworn) k *= 1 - L.oath / 100;
   let left = x * Math.max(k, 1 - GUARD_TOPS.loot / 100);
   if (L.bulwark) left = Math.max(1, left - L.bulwark);
   // The door rounds what it leaves to whole points, so its rounding of the least it can leave is the most it keeps.
@@ -286,7 +310,7 @@ function saved(G, book, code, blow) {
  * The claims a report made of one blow, in its door's order, each held to what the record reaches on it. Answers
  * what they keep off the blow as the server rolled it (`kept`), and each claim's part of it by its code (`steps`,
  * `[code, kept]`), what a death save or the guild's mercy leaves (`to`, or null) and heals (`heal`), the points of the
- * claims refused (`refused`), and whether a save was (`denied`).
+ * claims refused (`refused`), whether a save was (`denied`), and what Long Fuse holds back for later (`fused`).
  * @param {any} G @param {any} book @param {{ w: number, d: number, raw: number, foe: string, at: number, hp: number, max: number }} blow
  * @param {number[][]} claims each `[code, n]` @param {any[]} blows the count's kept blows, oldest first
  */
@@ -294,6 +318,7 @@ export function allow(G, book, blow, claims, blows) {
   let x = blow.raw;
   let kept = 0;
   let refused = 0;
+  let fused = 0;
   let end = null;
   /** @type {number[][]} */
   const steps = [];
@@ -312,7 +337,9 @@ export function allow(G, book, blow, claims, blows) {
       else refused += x;
     } else {
       if (code === GS_DOOR_STEP.shield) a = shieldKept(G, x, n, blow);
+      else if (code === GS_DOOR_STEP.fuse) a = book.fuse ? Math.min(n, x, (x * TRADEOFF.longFuse.share) / 100 + GUARD_CARRY) : 0;
       else a = guardKept(G, book, code, x, n, blow, blows);
+      if (code === GS_DOOR_STEP.fuse) fused += a;
       if (code === GS_DOOR_STEP.shield) G.shield -= a;
       refused += n - a;
     }
@@ -327,6 +354,6 @@ export function allow(G, book, blow, claims, blows) {
     if (code === GS_DOOR_STEP.save) outcome = saved(G, book, n, blow);
     else if (Math.floor(rolled(blow, GS_DOOR_STEP.mercy) * MERCY_IN) < book.mercy) outcome = { to: Math.trunc(blow.max * MERCY_LEAVES), heal: 0 };
   }
-  return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, denied: !!end && lethal && !outcome };
+  return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, fused, denied: !!end && lethal && !outcome };
 }
 

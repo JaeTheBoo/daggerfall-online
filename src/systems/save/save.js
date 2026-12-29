@@ -84,6 +84,7 @@ import { storedRewardBook } from '../../net/realm/rewardBook.js';   // the paid 
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { bagTakesSaved } from '../../net/bagLaw.js';   // a put-in's stamp, kept to a put-in's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
+import { forgetTradeoffMemory } from '../loot/tradeoffMemory.js';
 import { resetBlowEffects } from '../blowEffects.js';   // AUDIT TELL L2: a load forgets the last game's landings
 import { imprintChargesRead, imprintChargesFromCodex, CODEX_SAVE_VENDOR } from '../loot/lootImprint.js';
 
@@ -140,6 +141,7 @@ const ENTITY_FIELDS = [
   // model, or no lineage (systems/legacy/family.js NO_LINEAGE), which keeps them out of the system for good. A save
   // written before it carries none, and reads as a character who was never asked.
   'legacyChoice',
+  'tradeoffPicks',   // the trade-offs the player picked to work, by id (systems/loot/tradeoffs.js); absent: the first worn
   // AUDIT 17h F1: the six BIOGRAPHY modifiers, which DFU persists
   // one-for-one (SerializablePlayer.cs:136-141, :305-310). Without
   // them a load reset every biography answer's lasting effect.
@@ -864,6 +866,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   defineLiveMaxMagicka(entity);
   defineLiveMaxHealth(entity);   // DISC10-E L4: the same law for MaxHealth - the setter below writes the RAW value
   for (const k of ENTITY_FIELDS) entity[k] = snap[k];
+  forgetTradeoffMemory();
   resetBlowEffects(entity);   // AUDIT TELL L2: the last game's landings - a bleed, a knockdown, a push queued - are nobody's in this one
   entity.oghmaLevelUp = false;   // AUDIT FB1026d II C2: the Oghma Infinium's latch is never saved - a load ends it, as a fresh entity's; restored in place, the last game's turned this game's next level into the book's thirty points, the book back in the pack
   releaseCapLatch(entity);   // LEVEL-45 (AUDIT FB1026d C1): a level owed past the cap, saved before it, is no window to open

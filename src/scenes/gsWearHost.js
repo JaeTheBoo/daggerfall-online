@@ -6,6 +6,7 @@
 import { addEquipChangeListener } from '../systems/equip.js';
 import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../systems/wearLaw.js';
 import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../net/gsWear.js';
+import { tradeoffPicksOf } from '../systems/loot/tradeoffPicks.js';
 import { CAPE_SLOTS, lookCapesHidden } from '../systems/capeShown.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { t } from '../systems/textManager.js';
@@ -46,7 +47,7 @@ export function dressedLook(look, rows) {
 export function createGsWearHost({ send, entity, session, now = () => performance.now(), say = setMidScreenText }) {
   let live = false;
   let q = 0;
-  /** The set told last, as wornKey makes it; null when the server is owed one. */
+  /** The set told last and its trade-off picks, as toldKey makes it; null when the server is owed one. */
   let sentKey = null;
   let dirty = false;
   let lookedAt = -Infinity;
@@ -57,17 +58,20 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
     if (e === entity) dirty = true;
   });
 
+  /** What the player wears and the trade-offs they picked, as one key. */
+  const toldKey = () => `${wornKey(wornOf(entity), unnamedSlots(entity))}|${tradeoffPicksOf(entity.tradeoffPicks)}`;
+
   /** The set told when it differs from the one told last. */
   const tell = (nowMs) => {
     if (!dirty && nowMs - lookedAt < WEAR_LOOK_MS) return;
     dirty = false;
     lookedAt = nowMs;
-    const worn = wornOf(entity);
-    const keep = unnamedSlots(entity);
-    const key = wornKey(worn, keep);
+    const key = toldKey();
     if (key === sentKey) return;
+    const keep = unnamedSlots(entity);
+    const picks = tradeoffPicksOf(entity.tradeoffPicks);
     const n = (q % GS_WEAR_N_MAX) + 1;
-    if (!send({ t: 'wear', q: n, worn, ...(keep.length ? { x: keep } : {}) })) return;
+    if (!send({ t: 'wear', q: n, worn: wornOf(entity), ...(keep.length ? { x: keep } : {}), ...(picks.length ? { tp: picks } : {}) })) return;
     q = n;
     sentKey = key;
   };
@@ -103,7 +107,7 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
       const a = readGsWorn(frame);
       if (!a || a.ok || a.q !== q || !a.worn) return;
       layWorn(entity, wornPieces(entity, a.worn));
-      sentKey = wornKey(wornOf(entity), unnamedSlots(entity));
+      sentKey = toldKey();
       say(wearRefusedLine(a.why));
     },
     /** What the server holds other players of the room wear. @param {any} frame */

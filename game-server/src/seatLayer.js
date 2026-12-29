@@ -24,6 +24,16 @@ export function wearRenown(sheet, renown) {
 }
 
 /**
+ * Lays the trade-offs its player picked to work on a record's sheet, and folds the sheet again under them.
+ * @param {any} sheet @param {string[]} picks
+ */
+export function wearPicks(sheet, picks) {
+  if (String(sheet.tradeoffPicks ?? '') === String(picks)) return;
+  sheet.tradeoffPicks = [...picks];
+  computeEntityMods(sheet);
+}
+
+/**
  * Lays the online layer on the sheet a seat stands on, at the seat's Renown (`seat.renown`). Only a record's sheet
  * wears it: a sheet with no record is no character's. A sheet is one character's in every room, so laying it again
  * changes nothing.

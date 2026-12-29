@@ -50,6 +50,7 @@ const GUARD_NAMES = new Map([
   [GS_DOOR_STEP.evade, 'evade'],
   [GS_DOOR_STEP.save, 'deathSave'],
   [GS_DOOR_STEP.mercy, 'mercy'],
+  [GS_DOOR_STEP.fuse, 'longFuse'],
 ]);
 /** Each equipment slot's name by its index. */
 const SLOT_NAMES = new Map(Object.entries(EQUIP_SLOTS).map(([name, index]) => [index, name]));

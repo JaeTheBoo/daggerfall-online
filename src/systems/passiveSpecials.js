@@ -37,7 +37,8 @@
 
 import { isDayFromMinutes } from './gameDate.js';
 import { SPECIAL_ABILITY_BITS, REGENERATION_FLAGS } from './specialAdvantages.js';
-import { onlineMpOf } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
+import { onlineMpOf, uncutMaxMagicka } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
+import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
 import { cloakState } from './survival/temperature.js'; // HOOD-CAREER: the ONE "is the hood up" - the felt temperature's, never a second list
 import { playerHarmedWithin } from './harmMark.js';
@@ -201,13 +202,13 @@ export function passiveSpecialsMagicRound(
     else if (career.regeneration === REGENERATION_FLAGS.inLight) regenerate = day && !dungeon;
     else if (career.regeneration === REGENERATION_FLAGS.whileImmersed) regenerate = !!(_host?.isSwimming?.() ?? false);
     const held = regenerate ? regenShare(regenerateAmount(entity.maxHealth, entity.health), 'career', entity) : 0; // WBX6 / EVENT-RULES: held in a made level
-    if (held > 0) sinks?.heal?.(held);
+    if (held > 0) sinks?.heal?.(healLanding(entity, held));
   }
 
   // Rapid Healing out of a fight, every round, where its rest would heal faster (rest.js healthRecoveryRate)
   if (rapidHealingNow(entity, clockMinutes)) {
     const held = regenShare(rapidHealingAmount(entity.maxHealth), 'rapid', entity);
-    if (held > 0) sinks?.heal?.(held);
+    if (held > 0) sinks?.heal?.(healLanding(entity, held));
   }
 
   // DamageFromSunlight (:107-121): the career's flag or the vampire's curse, every 4th round in sunlight, half under
@@ -249,7 +250,7 @@ export function passiveSpecialsMagicRound(
   // thirds of itself online, and a save (offlineVitals, which takes off the whole layer) came back at about 6% of the
   // magicka it had. Taken off here by subtraction, and safely: with the modifier zeroed the accessor's floor cannot
   // bite (the spell points are never below 0), so what it answers is exactly the raw value plus the layer.
-  const raw = Math.max(0, (entity.maxMagicka ?? 0) - onlineMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor
+  const raw = Math.max(0, uncutMaxMagicka(entity) - onlineMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor
   entity.maxMagickaModifier = _mod;
   const dark = !isDay || (_host?.isInside?.() ?? false);
   if (dark) {

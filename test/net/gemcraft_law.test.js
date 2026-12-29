@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAOS_MARKS } from '../../src/systems/loot/gemAffixes.js';
+import { TRADEOFF_IDS } from '../../src/systems/loot/tradeoffPicks.js';
 import {
   AFFIXES_A_PIECE,
   GEM_ODDS,
@@ -24,7 +25,6 @@ import {
 import { RECIPES, gemPlaces, pieceShapeOf, recipeById, takesGems } from '../../src/net/recipeLaw.js';
 import { AFFIX_KINDS, AFFIX_RANGES, RARE_FLAVOURS, affixLabel, validAffix } from '../../src/systems/loot/lootRarity.js';
 import {
-  TRADEOFF_IDS,
   gemAffixKey,
   gemEnchantmentKey,
   enchantmentOfKey,

@@ -63,7 +63,8 @@ import { cardById } from '../../net/iliac/iliacCards.js';
 import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipeLaw.js';
 import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
 import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
-import { gemListsFor, gemAffixKey, isSpellAffix, TRADEOFF_IDS } from '../loot/gemAffixes.js';
+import { gemListsFor, gemAffixKey, isSpellAffix } from '../loot/gemAffixes.js';
+import { TRADEOFF_IDS } from '../loot/tradeoffPicks.js';
 import { ILIAC_CARD_TEMPLATE, CARD_BINDER_TEMPLATE, BINDER_DECKS_MAX } from '../iliac/iliacItems.js';
 import { POTENT } from '../../net/alchemyLaw.js';
 import { BANDAGE_TEMPLATE } from '../roleplayRealismItems/rriRealism.js';
