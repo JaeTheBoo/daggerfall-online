@@ -243,10 +243,11 @@ const partDoc = (words, on, off) =>
 /** The switches of the Jewelcrafting release, by part (src/net/jewelParts.js). @type {Readonly<Record<string, any>>} */
 export const JEWEL_PART_DOCS = Object.freeze({
   gemCrafting: partDoc('Gems in crafting, and the combining of gems.', 'Gear takes gems as it is made, and gems combine.', 'Gear can still be made but takes no gems, and gems do not combine.'),
-  gemVeins: partDoc('Gem veins and Amber Trees.', 'They stand in the world, and ore veins give no gems.', 'No new ones appear, and ore veins give gems again.'),
+  gemVeins: partDoc('Gem veins and Amber Trees. An open game follows a change within half an hour.', 'They stand in the world, and ore veins give no gems.', 'No new ones appear, and ore veins give gems again.'),
   enemyGems: {
     kind: 'text',
-    words: 'The gems enemies drop, as a share of the odds before the release.',
+    words:
+      'The gems enemies drop, as a share of the odds before the release. Dungeons follow a change within five minutes, and open games within half an hour.',
     values: `A whole number from 0 to ${ENEMY_GEM_SHARE_MAX}, in per cent.`,
     options: optionsOf([['0', 'Enemies drop no gems.'], ['33', 'Enemies drop a third as many.'], ['100', 'Enemies drop as many as before the release.']]),
     unset: `The same as ${JEWEL_PARTS.enemyGems}.`,

@@ -9,9 +9,11 @@ import { createMap } from './mapView.js';
 import { bayLandOnce } from './bayLand.js';
 import { continentDrawing } from './continent.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from './regionMap.js';
-import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords, climatesWords, draftCommon, materialNameOf, rarityWords } from './gatherTablesModel.js';
+import { REGION_CHOICES, regionWords, climatesWords } from './gatherFields.js';
+import { gemsOfTables } from './gatherGemModel.js';
+import { resourceChoices, gatherRefusalWords, draftCommon, materialNameOf, rarityWords } from './gatherTablesModel.js';
 import {
-  inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate, regionHerbDraws,
+  draftGems, gemTableRows, inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate, regionHerbDraws,
 } from './gatherMapModel.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
@@ -154,6 +156,16 @@ export function createGatherMap({ staff, setStatus, draft }) {
     return [heading, h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body)))];
   }
 
+  /** The region's gems, from the gem table shown. @param {any} gems */
+  function gemTable(gems) {
+    const rows = gemTableRows(gems, region);
+    const heading = h('h4', { text: 'Gems' });
+    if (!rows.length) return [heading, quiet('No gem veins or Amber Trees of its own.')];
+    const head = h('tr', null, h('th', { text: 'Gem' }), h('th', { text: 'How often' }), h('th', { text: 'Climates' }));
+    const body = rows.map((row) => h('tr', null, h('td', { text: row.name }), h('td', { text: row.amount }), h('td', { class: 'wrap', text: row.climates })));
+    return [heading, h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body)))];
+  }
+
   /** The picked region's tables, from the tables shown. */
   function drawTables() {
     if (region < 0 || !read) {
@@ -173,6 +185,7 @@ export function createGatherMap({ staff, setStatus, draft }) {
       h('h3', { text: regionWords(region) }),
       climates ? quiet(`Climates: ${climatesWords(climates)}.`) : null,
       ...kinds.flatMap((kindRows) => [...kindTable(kindRows), ...commonTable(kindRows, climates, common, resources)]),
+      ...gemTable(shown === 'edit' ? draftGems(draft()) : gemsOfTables(forceTables)),
       quiet("An ore or tree node rolls the region's own first, each on its own roll. One that draws none takes a common one, at its climate's share."),
       quiet("A herb patch draws once over its climate's herbs and the region's own, by rarity and weight. A share counts every herb as in season."),
     );

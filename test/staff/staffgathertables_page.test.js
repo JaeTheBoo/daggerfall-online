@@ -9,13 +9,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, REGION_CHOICES, regionWords, climateWords, percentText, chanceWords, chanceOfPercent,
-  resourceKey, resourceChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords,
-  isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders, acrossChance, acrossWeight, acrossScale, acrossClimates, acrossAdd,
-  acrossChoices, rarityWords, RARITY_CHOICES, draftAmount,
-  acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
-  commonChoices, materialNameOf, weightText, weightOfText, entryKey, newCommonEntry, draftWeight, draftCommon, commonWords, sharesByKey,
-  nameShown, regionsShown, shownWords,
+  CLIMATE_CHOICES, REGION_CHOICES, regionWords, climateWords, percentText, chanceWords, chanceOfPercent, weightText, weightOfText,
+} from '../../staff/app/gatherFields.js';
+import {
+  RESOURCE_KINDS, resourceKey, resourceChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource,
+  regionsWords, resourceAcross, acrossWords, acrossHolders, acrossChance, acrossWeight, acrossScale, acrossClimates, acrossAdd, acrossChoices,
+  rarityWords, RARITY_CHOICES, draftAmount, acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
+  commonChoices, materialNameOf, entryKey, newCommonEntry, draftWeight, draftCommon, commonWords, sharesByKey, nameShown, regionsShown, shownWords,
 } from '../../staff/app/gatherTablesModel.js';
 import { COMMON_WEIGHT_MOST, PINE_SHARE } from '../../src/net/commonDraws.js';
 import { gatherTablesMockData } from '../../staff/app/gatherTablesMock.js';
@@ -157,7 +157,7 @@ test("an edit's common tables: each kind's, one a climate in climate order, each
 });
 
 test('a weight as text and back: above 0 up to the most, an exact start kept until its text changes', () => {
-  assert.deepEqual(['1', ' 0.5 ', String(COMMON_WEIGHT_MOST), '2.25'].map(weightOfText), [1, 0.5, COMMON_WEIGHT_MOST, 2.25]);
+  assert.deepEqual(['1', ' 0.5 ', String(COMMON_WEIGHT_MOST), '2.25'].map((text) => weightOfText(text)), [1, 0.5, COMMON_WEIGHT_MOST, 2.25]);
   for (const text of ['0', '', ' ', 'x', '-1', '1e2', String(COMMON_WEIGHT_MOST + 0.5)]) assert.equal(weightOfText(text), null, JSON.stringify(text));
   assert.equal(weightText(1 / 3), '0.333');
   assert.equal(draftWeight({ weight: weightText(1 / 3), started: 1 / 3 }), 1 / 3, 'a third kept exact');

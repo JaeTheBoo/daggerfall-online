@@ -181,7 +181,7 @@
   },
   {
     "name": "STAFF-GATHER-TABLES-a-percent-past-100",
-    "file": "staff/app/gatherTablesModel.js",
+    "file": "staff/app/gatherFields.js",
     "old": "percent <= 100 ? percent / 100 : null",
     "new": "percent / 100",
     "tests": [
@@ -191,7 +191,7 @@
   },
   {
     "name": "STAFF-GATHER-TABLES-a-percent-under-nought",
-    "file": "staff/app/gatherTablesModel.js",
+    "file": "staff/app/gatherFields.js",
     "old": "return /^\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
     "new": "return /^-?\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
     "tests": [
@@ -231,9 +231,9 @@
   },
   {
     "name": "STAFF-GATHER-TABLES-a-climate-taken-unsaid",
-    "file": "staff/app/gatherTablesModel.js",
-    "old": "const taken = before.filter((item) => !after.includes(item))",
-    "new": "const taken = [].filter((item) => !after.includes(item))",
+    "file": "staff/app/gatherFields.js",
+    "old": "const taken = before.filter((climate) => !after.includes(climate))",
+    "new": "const taken = [].filter((climate) => !after.includes(climate))",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -271,7 +271,7 @@
   },
   {
     "name": "STAFF-GATHER-TABLES-the-bay-s-edge",
-    "file": "staff/app/gatherTablesModel.js",
+    "file": "staff/app/gatherFields.js",
     "old": "region >= BAY_REGION_COUNT ?",
     "new": "region > BAY_REGION_COUNT ?",
     "tests": [
@@ -281,7 +281,7 @@
   },
   {
     "name": "STAFF-GATHER-TABLES-the-sea-offered",
-    "file": "staff/app/gatherTablesModel.js",
+    "file": "staff/app/gatherFields.js",
     "old": ".filter(([name]) => name !== 'Ocean')",
     "new": "",
     "tests": [

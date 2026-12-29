@@ -4,9 +4,10 @@
 // ground, a herb its rarity too; entries may be taken out and added. Above them the Every climate panel changes one entry
 // in every climate's table at once. The tab (gatherTablesTab.js) holds the edit and wires this in.
 import { h, fill } from './dom.js';
+import { CLIMATE_CHOICES } from './gatherFields.js';
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, RARITY_CHOICES, rarityWords, commonChoices, choiceWords, commonWords, entryKey, newCommonEntry, draftCommon,
-  sharesByKey, shareWords,
+  RESOURCE_KINDS, RARITY_CHOICES, rarityWords, commonChoices, choiceWords, commonWords, entryKey, newCommonEntry, draftCommon, sharesByKey,
+  shareWords,
 } from './gatherTablesModel.js';
 import {
   climateCountWords, commonAcross, commonAcrossWords, commonHolders, commonAcrossWeight, commonAcrossScale, commonAcrossTier,
