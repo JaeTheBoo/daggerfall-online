@@ -18,6 +18,9 @@ import {
 } from '../../src/net/gsGatherTablesLaw.js';
 import { sealGsChapters, openGsChapters } from '../../src/net/gsChaptersLaw.js';
 import { createTablesRead, lootTablesFromEnv, containerGround, setLootTables, lootTablesAt, pixelGround } from '../../game-server/src/lootGround.js';
+import { createGemSharePull, gemSharePullFromEnv } from '../../game-server/src/gemSharePull.js';
+import { judgePost } from '../../game-server/src/actVerdict.js';
+import { ENEMY_GEM_SHARE_FIRST, enemyGemShare, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import { lootGroundAt } from '../../src/systems/loot/foeParts.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { herbTableAt } from '../../src/net/nodeLaw.js';
@@ -84,6 +87,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.equal(read.status, 200);
   assert.deepEqual(read.body.versions.map((version) => [version.v, version.from]), [[saved?.v, saved?.from]]);
   assert.ok(Number.isSafeInteger(read.body.until));
+  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST }, "and the share of the enemies' gems, with no player's word");
   const stranger = await keys();
   assert.deepEqual(await askDoor(stood, { privateKey: stranger.privateKey }), { status: 401, body: { error: 'gs-signature' } });
   assert.deepEqual(await askDoor(stood, { sig: null }), { status: 401, body: { error: 'gs-signature' } });
@@ -92,6 +96,28 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   const keyless = await standService({});
   const closed = await askDoor({ ...stood, fetch: (url, init) => worker.fetch(new Request(url, init), keyless.env) });
   assert.deepEqual(closed, { status: 503, body: { error: 'gs-closed' } });
+});
+
+test("the enemies' gem share for the judge: read at once and again on its beat, posted to its threads, a failed read posts nothing, and nothing after it closes", async () => {
+  /** @type {unknown[]} */
+  const posted = [];
+  const answers = [{ ok: true, data: { until: 1, gems: { enemyShare: 12 } } }, { ok: false }, { ok: true, data: { until: 1, gems: { enemyShare: 0 } } }];
+  const pull = createGemSharePull({ ask: async () => answers.shift() ?? { ok: false }, post: (share) => posted.push(share), pullMs: 5 });
+  await until(() => posted.length === 2);
+  pull.close();
+  assert.deepEqual(posted, [12, 0]);
+  answers.push({ ok: true, data: { until: 1, gems: { enemyShare: 90 } } });
+  await pull.pull();
+  assert.deepEqual(posted, [12, 0]);
+  try {
+    judgePost('gemShare', 12);
+    assert.equal(enemyGemShare(), 0.12, 'a thread told it rolls by it');
+    judgePost('gemShare', undefined);
+    assert.equal(enemyGemShare(), 0.12, "an older service's answer leaves the last");
+  } finally {
+    setEnemyGemShare(ENEMY_GEM_SHARE_FIRST);
+  }
+  assert.equal(await gemSharePullFromEnv({}, { url: SERVICE_URL, post: () => assert.fail('no key, no read'), log: () => {} }), null);
 });
 
 test("gathering tables' reader: the code's own until a read lands, then the version in force; a failing service is said; off with no key (mutants: the read unsigned; the answer unread)", async () => {

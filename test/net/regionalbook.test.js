@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createRegionalBook, REGIONAL_RETRY_MS } from '../../src/net/regionalBook.js';
+import { ENEMY_GEM_SHARE_FIRST, enemyGemShare, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
@@ -71,6 +72,29 @@ test('the book answers from what it holds, asks one at a time and only past what
   assert.equal(asks.length, 2, 'the new answer covers more');
   clock.ms = DAY_START + 7_200_000;
   assert.deepEqual(book.tablesNow(), regionalTablesOf(ebonyIn(GLENUMBRA)), 'the map\'s words: in force now');
+});
+
+test("an answer says the gems' switches: the veins stand once it opens them, a change is told, and the enemies' share is taken, one that is no share let go", async () => {
+  const { book, asks, told } = standBook();
+  assert.equal(book.gemVeinsOpen(), false, 'none before an answer');
+  book.tablesAt(DAY_START);
+  let at = DAY_START;
+  const hears = async (/** @type {any} */ gems) => {
+    at += 3_600_000;
+    asks.at(-1)?.({ ok: true, data: { versions: [], until: at, gems } });
+    await tick();
+    book.tablesAt(at);
+  };
+  try {
+    await hears({ veins: true, enemyShare: 50 });
+    assert.deepEqual([book.gemVeinsOpen(), told(), enemyGemShare()], [true, 1, 0.5]);
+    await hears({ veins: true, enemyShare: 101 });
+    assert.deepEqual([told(), enemyGemShare()], [1, 0.5], 'the same switch: nothing told; no share past the whole');
+    await hears(undefined);
+    assert.deepEqual([book.gemVeinsOpen(), told(), enemyGemShare()], [false, 2, 0.5], 'an answer with no word shuts the veins');
+  } finally {
+    setEnemyGemShare(ENEMY_GEM_SHARE_FIRST);
+  }
 });
 
 test('the book waits after a failed ask, and a listener that throws stops no other (mutants: the page\'s versions)', async () => {

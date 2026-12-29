@@ -392,8 +392,8 @@
   {
     "name": "GEM2-luck-ignored",
     "file": "src/systems/gems.js",
-    "old": "  return Math.max(\n    0,\n    Math.min(GEM_FIND.cap, (GEM_FIND.base + GEM_FIND.perTier * Math.max(0, tier)) * mult * luckMult(luck)),\n  );",
-    "new": "  return Math.max(0, Math.min(GEM_FIND.cap, (GEM_FIND.base + GEM_FIND.perTier * Math.max(0, tier)) * mult));",
+    "old": "* mult * luckMult(luck);",
+    "new": "* mult;",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -446,8 +446,8 @@
   {
     "name": "GEM2-a-boss-a-rat-s-grade",
     "file": "src/systems/gems.js",
-    "old": "    const g = rollGem(BOSS_GEM_SOURCE, rolls);",
-    "new": "    const g = rollGem({ tier: 0 }, rolls);",
+    "old": "    const g = gemByWeights(BOSS_GEM_WEIGHTS, rolls);",
+    "new": "    const g = gemByWeights([70, 30, 0, 0, 0], rolls);",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -647,7 +647,7 @@
   {
     "name": "AUDIT-GEM-boss-gems-off",
     "file": "src/systems/gems.js",
-    "old": "  if (!lootRarityOn()) return []; // AUDIT GEM (law 3): with the ladder off no graded gem is found - a boss's last draws, so nothing before them moves",
+    "old": "  if (!lootRarityOn()) return []; // with the ladder off no graded gem is found - a boss's last draws, so nothing before them moves",
     "new": "  // AUDIT GEM (law 3): with the ladder off no graded gem is found - a boss's last draws, so nothing before them moves",
     "tests": [
       "test/systems/gem1_sockets.test.js"

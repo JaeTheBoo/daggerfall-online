@@ -9,6 +9,7 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import { openGsGatherTables } from '../../src/net/gsGatherTablesLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { grantKeyOf } from './gsGrants.js';
+import { gemSwitches } from './gemHarvest.js';
 
 /** How long a process keeps the versions it read, in seconds: well inside REGIONAL_KNOWN_MS. */
 export const GATHER_TABLES_KEEP_S = 60;
@@ -90,7 +91,8 @@ export async function regionalVersionsAnswer(ctx) {
 
 /**
  * The game server's read of the versions (src/net/gsGatherTablesLaw.js), proven by its signature with its grant key,
- * never a session: the answer a page reads, or `{ error }` (gsGrants.js GS_GRANT_STATUS).
+ * never a session: the versions a page reads and the share of the enemies' gems, or `{ error }` (gsGrants.js
+ * GS_GRANT_STATUS).
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes
  * @param {unknown} sig
  */
@@ -101,7 +103,8 @@ export async function gsGatherTables(ctx, env, bytes, sig) {
     audience: gsGrantAudienceOf(env),
   });
   if ('error' in opened) return opened;
-  return regionalVersionsAnswer(ctx);
+  const [answer, { enemyGems }] = await Promise.all([regionalVersionsAnswer(ctx), gemSwitches(ctx)]);
+  return { ...answer, gems: { enemyShare: enemyGems } };
 }
 
 /**

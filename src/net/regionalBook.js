@@ -2,8 +2,10 @@
 // The page's copy of the regional tables' versions (regionalVersions.js), asked from the account service. A pixel's
 // nodes stand by the version in force when its roll's half hour began. The book answers at once from what it holds,
 // the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
-// An answer that changes the versions is told, so the gathering host stands its pixels again.
+// An answer that changes the versions is told, so the gathering host stands its pixels again. The answer says the gems'
+// switches too: whether gem veins stand for this page, and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
+import { setEnemyGemShare } from './enemyGemShare.js';
 
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
@@ -26,7 +28,7 @@ const printOf = (versions) => versions.map((version) => `${version.v}@${version.
 
 /**
  * @param {{ ask: () => Promise<any>, now: () => number }} deps `ask` answers the service's `{ ok, data }` for the
- *   versions (`/v1/prof/tables`); `now` the shared clock's milliseconds
+ *   versions and the gems' switches (`/v1/prof/tables`); `now` the shared clock's milliseconds
  */
 export function createRegionalBook({ ask, now }) {
   /** @type {import('./regionalVersions.js').RegionalVersion[]} */
@@ -36,6 +38,8 @@ export function createRegionalBook({ ask, now }) {
   /** @type {Promise<void> | null} */
   let asking = null;
   let failedAt = -Infinity;
+  /** Whether gem veins and Amber Trees stand, by the last answer: none before the first. */
+  let gemVeins = false;
   /** @type {Set<() => void>} */
   const listeners = new Set();
 
@@ -57,8 +61,11 @@ export function createRegionalBook({ ask, now }) {
       return;
     }
     const next = regionalVersionsOf(answer.data.versions);
-    const changed = printOf(next) !== printOf(versions);
+    const veinsOpen = answer.data.gems?.veins === true;
+    const changed = printOf(next) !== printOf(versions) || veinsOpen !== gemVeins;
     versions = next;
+    gemVeins = veinsOpen;
+    setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
     if (changed) told();
   }
@@ -84,7 +91,9 @@ export function createRegionalBook({ ask, now }) {
     },
     /** The tables in force now, as far as the book holds them: what the map's words read. */
     tablesNow: () => tablesInForce(versions, now()),
-    /** Hear each answer that changed the versions; answers the function that stops it. @param {() => void} hear */
+    /** Whether gem veins and Amber Trees stand for this page. */
+    gemVeinsOpen: () => gemVeins,
+    /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {
       listeners.add(hear);
       return () => listeners.delete(hear);

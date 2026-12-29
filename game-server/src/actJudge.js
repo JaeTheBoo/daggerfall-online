@@ -7,6 +7,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
 import { createActPool, BUSY } from './actPool.js';
 import { chapterPullFromEnv } from './chapterPull.js';
+import { gemSharePullFromEnv } from './gemSharePull.js';
 import { STOCK_PATH, STOCK_BODY_MAX } from '../../src/net/realm/stockBook.js';
 import { createStock } from './stock.js';
 import { memoryFromEnv } from './roomMemory.js';
@@ -188,8 +189,8 @@ export function judgeWorkersFromEnv(raw) {
 /**
  * The judge the environment asks for, started, or null when GS_JUDGE_KEY is unset: on GS_JUDGE_PORT, with
  * GS_JUDGE_WORKERS threads reading the game's files at ARENA2_PATH. A key, port or count that is wrong stops the start.
- * With the account service's `url`, its threads hold the chapter sheet read from there (chapterPull.js), and a delve
- * vault in a rerolled dungeon is rolled on the day's roll read from there too (vaultDayRoll.js).
+ * With the account service's `url`, its threads hold the chapter sheet and the share of the enemies' gems read from there
+ * (chapterPull.js, gemSharePull.js), and a delve vault in a rerolled dungeon is rolled on the day's roll read from there too (vaultDayRoll.js).
  * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, url?: string | null }} [options]
  */
 export async function judgeFromEnv(env, { log = console.log, url = null, onJourney = null, onGift = null, onBoss = null } = {}) {
@@ -199,12 +200,15 @@ export async function judgeFromEnv(env, { log = console.log, url = null, onJourn
   const stockDir = memoryFromEnv(env.GS_MEMORY) === 'on' && env.GS_FEED_DIR ? `${env.GS_FEED_DIR}/stock` : null;
   const dayRolls = url ? await dayRollReadsFromEnv(env, { url, log }) : null;
   const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir, onJourney, onGift, onBoss, dayRolls });
-  const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;
-  if (!chapters) return judge;
+  if (!url) return judge;
+  const pulls = await Promise.all([
+    chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }),
+    gemSharePullFromEnv(env, { url, log, post: (share) => judge.post('gemShare', share) }),
+  ]);
   return {
     ...judge,
     close: async () => {
-      chapters.close();
+      for (const pull of pulls) pull?.close();
       await judge.close();
     },
   };

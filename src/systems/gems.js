@@ -53,6 +53,7 @@ import {
 import { GEM_GRADE_PRICE, gradedGemPrice, ALL_GEM_IDS } from './loot/gemGrades.js'; // GEM-GRADES: the grade's price ladder, one home
 import { GEM_PICTURE_ARCHIVE, gemPictureRecord } from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
+import { enemyGemShare } from '../net/enemyGemShare.js';
 import { UNKNOWN_GEM_ROWS, UNKNOWN_GEM_TEMPLATE_BASE } from '../net/unknownGemLaw.js';
 import { PROVENANCE_RE } from '../net/recipeLaw.js';
 
@@ -111,31 +112,26 @@ export function mintUnknownGem(type, id) {
 }
 
 // ── where they are found ──────────────────────────────────────────────
-/** THE WORLD'S CHANCE AT A GEM, per mille: `base` and `perTier` a tier of the source to `cap`, a pile 1.3 times and a
- *  boss 2.5 (the ladder's SOURCE_MULT), and the player's live Luck through the ladder's own multiplier (luckMult) - the
- *  odds are the source's, the Luck the finder's, as every ladder roll reads it.
- *  GEM-RARE (bible/06-Systems/Gem-Sockets.md; Mac, 2026-10-11: "We need to make gems that can be slotted more rare.
- *  Currently they are too common"): a third of GEM2's 30 + 5 a tier to 150, which found a gem about as often as the
- *  ladder minted a Rare - one body in twelve at tier 10, one source in seven at the cap. */
+/** The world's chance at a gem, per mille: `base` and `perTier` a tier of the source to `cap`, a pile 1.3 times and a
+ *  boss 2.5 (the ladder's SOURCE_MULT), the finder's live Luck through the ladder's own multiplier (luckMult), and of
+ *  all that the share an Admin leaves the enemies (net/enemyGemShare.js): veins are where gems come from. */
 export const GEM_FIND = Object.freeze({ base: 10, perTier: 2, cap: 50 });
-/** THE GRADE A SOURCE'S TIER GIVES: from `tier` on, each grade's weight (GEM_GRADES' order - chipped, flawed, plain,
- *  flawless, perfect). A boss reads GEM_BOSS_TIERS deeper. */
+/** The grade a source's tier gives: from `tier` on, each grade's weight (GEM_GRADES' order - chipped, flawed, plain,
+ *  flawless, perfect), never a Perfect one. A boss reads GEM_BOSS_TIERS deeper. */
 export const GEM_GRADE_BANDS = Object.freeze([
   Object.freeze({ tier: 0, weights: Object.freeze([70, 30, 0, 0, 0]) }),
-  Object.freeze({ tier: 5, weights: Object.freeze([30, 50, 20, 0, 0]) }),
-  Object.freeze({ tier: 10, weights: Object.freeze([0, 30, 45, 25, 0]) }),
-  Object.freeze({ tier: 15, weights: Object.freeze([0, 0, 35, 50, 15]) }),
-  Object.freeze({ tier: 20, weights: Object.freeze([0, 0, 0, 60, 40]) }),
+  Object.freeze({ tier: 5, weights: Object.freeze([40, 45, 15, 0, 0]) }),
+  Object.freeze({ tier: 10, weights: Object.freeze([10, 40, 40, 10, 0]) }),
+  Object.freeze({ tier: 15, weights: Object.freeze([0, 25, 45, 30, 0]) }),
+  Object.freeze({ tier: 20, weights: Object.freeze([0, 0, 60, 40, 0]) }),
 ]);
 export const GEM_BOSS_TIERS = 4;
 /** Per mille that a source finds a gem. Nothing with the ladder off. */
 export function gemFindChance({ kind = 'corpse', tier = 0, boss = false, luck = 50 } = {}) {
   if (!lootRarityOn()) return 0;
   const mult = boss ? SOURCE_MULT.boss : (SOURCE_MULT[kind] ?? 1);
-  return Math.max(
-    0,
-    Math.min(GEM_FIND.cap, (GEM_FIND.base + GEM_FIND.perTier * Math.max(0, tier)) * mult * luckMult(luck)),
-  );
+  const whole = (GEM_FIND.base + GEM_FIND.perTier * Math.max(0, tier)) * mult * luckMult(luck);
+  return Math.max(0, Math.min(GEM_FIND.cap, whole)) * enemyGemShare();
 }
 /** The band a source's tier reads (a boss GEM_BOSS_TIERS deeper). */
 export function gemGradeBand({ tier = 0, boss = false } = {}) {
@@ -144,9 +140,9 @@ export function gemGradeBand({ tier = 0, boss = false } = {}) {
   for (const b of GEM_GRADE_BANDS) if (t >= b.tier) band = b;
   return band;
 }
-/** ONE GEM AT A SOURCE'S GRADE: the grade by its band's weights, then the kind evenly over the eight - two draws. */
-export function rollGem(source, rolls = Math.random) {
-  const { weights } = gemGradeBand(source);
+/** One gem by its grades' weights: the grade, then the kind evenly over the eight - two draws.
+ *  @param {readonly number[]} weights in GEM_GRADES' order @param {() => number} rolls */
+function gemByWeights(weights, rolls) {
   const total = weights.reduce((n, w) => n + w, 0);
   let r = rolls() * total,
     g = 0;
@@ -157,26 +153,28 @@ export function rollGem(source, rolls = Math.random) {
   const kind = GEM_IDS[Math.min(GEM_IDS.length - 1, Math.floor(rolls() * GEM_IDS.length))];
   return mintGem(gemId(kind, GEM_GRADES[g]));
 }
-/** THE WORLD'S GEM FIND at one door: one draw for the chance, two more when it lands (rollGem). Answers the items to add -
- *  most often none. */
+/** One gem at a source's grade (gemGradeBand) - two draws. */
+export const rollGem = (source, rolls = Math.random) => gemByWeights(gemGradeBand(source).weights, rolls);
+/** The world's gem find at one door: one draw for the chance, made whatever the share is so a seed's later draws never
+ *  move, and two more when it lands (rollGem). Answers the items to add - most often none. */
 export function rollGemFind(source, rolls = Math.random) {
-  const chance = gemFindChance(source ?? {});
-  if (!(chance > 0) || !(rolls() * 1000 < chance)) return [];
+  if (!lootRarityOn() || !(rolls() * 1000 < gemFindChance(source ?? {}))) return [];
   const gem = rollGem(source ?? {}, rolls);
   return gem ? [gem] : [];
 }
 registerGemFind(rollGemFind);
 
-/** THE BOSSES' GEMS: how many each boss's spoils carry, at a boss's grade at the ladder's top tier (the bands' last row).
+/** The world bosses' gems: how many each one's spoils carry. An Admin's share of the enemies' gems never touches them.
  *  The Old Coil's go to a ship that dealt (systems/serpent/serpentSpoils.js). */
 export const BOSS_GEMS = Object.freeze({ gate: 1, serpent: 1, abyss: 2, dragon: 1 });
-export const BOSS_GEM_SOURCE = Object.freeze({ tier: 21, boss: true });
+/** A world boss's grades, by weight in GEM_GRADES' order: Flawless, and one in seven or so Perfect. */
+export const BOSS_GEM_WEIGHTS = Object.freeze([0, 0, 0, 85, 15]);
 /** A boss's gems, each known (a gem is always known - it carries no enchantment) - two draws a gem. */
 export function bossGems(/** @type {string} */ boss, rolls = Math.random) {
-  if (!lootRarityOn()) return []; // AUDIT GEM (law 3): with the ladder off no graded gem is found - a boss's last draws, so nothing before them moves
+  if (!lootRarityOn()) return []; // with the ladder off no graded gem is found - a boss's last draws, so nothing before them moves
   const out = [];
   for (let i = 0; i < (BOSS_GEMS[boss] ?? 0); i++) {
-    const g = rollGem(BOSS_GEM_SOURCE, rolls);
+    const g = gemByWeights(BOSS_GEM_WEIGHTS, rolls);
     if (g) out.push(g);
   }
   return out;

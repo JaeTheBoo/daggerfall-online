@@ -12,6 +12,7 @@
 // Pinned by execution through the real doors and presses; LOOT20's own pins (test/systems/loot20_sockets.test.js) moved with
 // the list and stand beside these.
 
+import { ENEMY_GEM_SHARE_FIRST, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -278,15 +279,18 @@ test('GEM2 the graded gems: thirty-two rows of the port\'s own at 1900-1931, eac
   off();
 });
 
-test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE, a third of GEM2\'s), a pile 1.3 times and a boss 2.5, luck the ladder\'s own; the grade the source\'s band, a boss four tiers deeper; at every door, its very last draw; off nothing', () => {
+test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50, a pile 1.3 times and a boss 2.5, luck the ladder\'s own, and the enemies\' share of all that; the grade the source\'s band, never Perfect, a boss four tiers deeper; at every door, its very last draw; off nothing', () => {
   on();
   try {
-    assert.deepEqual(G.GEM_FIND, { base: 10, perTier: 2, cap: 50 });   // PIN MOVED (GEM-RARE, bible/06-Systems/Gem-Sockets.md): GEM2's 30 + 5 a tier to 150, a third
+    assert.deepEqual(G.GEM_FIND, { base: 10, perTier: 2, cap: 50 });
+    assert.equal(ENEMY_GEM_SHARE_FIRST, 33);
+    assert.ok(Math.abs(G.gemFindChance({ tier: 20 }) - 16.5) < 1e-9, 'the release\'s share: a third, of the cap too');
+    setEnemyGemShare(100);
     assert.deepEqual([0, 10, 19, 20, 30].map((tier) => G.gemFindChance({ tier })), [10, 30, 48, 50, 50]);
     assert.deepEqual([G.gemFindChance({ tier: 10, kind: 'pile' }), G.gemFindChance({ tier: 4, boss: true }), G.gemFindChance({ tier: 10, luck: 100 }), G.gemFindChance({ tier: 10, luck: 0 })], [39, 45, 45, 15]);
     assert.deepEqual(JSON.parse(JSON.stringify(G.GEM_GRADE_BANDS)), [
-      { tier: 0, weights: [70, 30, 0, 0, 0] }, { tier: 5, weights: [30, 50, 20, 0, 0] }, { tier: 10, weights: [0, 30, 45, 25, 0] },
-      { tier: 15, weights: [0, 0, 35, 50, 15] }, { tier: 20, weights: [0, 0, 0, 60, 40] },
+      { tier: 0, weights: [70, 30, 0, 0, 0] }, { tier: 5, weights: [40, 45, 15, 0, 0] }, { tier: 10, weights: [10, 40, 40, 10, 0] },
+      { tier: 15, weights: [0, 25, 45, 30, 0] }, { tier: 20, weights: [0, 0, 60, 40, 0] },
     ]);
     assert.equal(G.GEM_BOSS_TIERS, 4);
     assert.deepEqual([0, 4, 5, 14, 15, 20].map((tier) => G.gemGradeBand({ tier }).tier), [0, 0, 5, 10, 15, 20]);
@@ -301,9 +305,9 @@ test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE,
     const low = count({ tier: 2 }), mid = count({ tier: 12 }), top = count({ tier: 21, boss: true });
     assert.deepEqual([low.c.plain, low.c.flawless, low.c.perfect], [0, 0, 0], 'a shallow source: chipped and flawed alone');
     assert.ok(Math.abs(low.c.chipped / 4000 - 0.7) < 0.03);
-    assert.deepEqual([mid.c.chipped, mid.c.perfect], [0, 0]);
-    assert.deepEqual([top.c.chipped, top.c.flawed, top.c.plain], [0, 0, 0], 'the deepest: flawless and perfect');
-    assert.ok(Math.abs(top.c.perfect / 4000 - 0.4) < 0.03, `${top.c.perfect}`);
+    assert.equal(mid.c.perfect, 0);
+    assert.deepEqual([top.c.chipped, top.c.flawed, top.c.perfect], [0, 0, 0], 'the deepest: plain and flawless, no enemy\'s gem a Perfect one');
+    assert.ok(Math.abs(top.c.flawless / 4000 - 0.4) < 0.03, `${top.c.flawless}`);
     assert.deepEqual([low.kinds, top.kinds], [8, 8], 'every kind');
     // at the door: the find its very last draw - nothing after it - and the weapons' pass before it: at every chance, each
     // socket the pass gives is one draw more before the find
@@ -334,25 +338,30 @@ test('GEM2 the world\'s gem find: 10 in a thousand and 2 a tier to 50 (GEM-RARE,
     assert.ok(found > 10, `${found} gems found over 199 piles`);
     LR.registerGemFind(G.rollGemFind);
     assert.deepEqual(G.rollGemFind({ tier: 10 }, () => 0.999), [], 'over the chance: none, and one draw');
+    setEnemyGemShare(0);
+    let draws = 0;
+    assert.deepEqual(G.rollGemFind({ tier: 21, boss: true }, () => (draws++, 0)), [], 'a share of none: no gem on the lowest roll');
+    assert.equal(draws, 1, 'its draw made all the same, so a seed\'s later ones stay');
+    assert.equal(G.bossGems('abyss', () => 0).length, 2, 'the world bosses keep theirs');
     off();
     assert.equal(G.gemFindChance({ tier: 21, boss: true }), 0);
     const offList = [createWeapon(122, 1)];
     LR.rollLootRarity(offList, src, { rolls: () => 0 });
     assert.ok(offList.slice(1).every((it) => /Pellet/.test(it.name)) && !offList.some((it) => it.gem || /Ruby|Sapphire|Emerald|Diamond|Amethyst|Topaz/.test(it.name ?? '')), 'off: DFU\'s list - no gem');   // PIN MOVED (AUDIT SHIP C2): the switch off still drops the Pellet's final find, and nothing else
-  } finally { LR._setWeaponSocketsForTests(null); LR.registerGemFind(G.rollGemFind); LR._setTechniqueForTests(null); off(); }   // AUDIT GEM: the hooks back whatever failed; TECH1: and the technique's chances
+  } finally { setEnemyGemShare(ENEMY_GEM_SHARE_FIRST); LR._setWeaponSocketsForTests(null); LR.registerGemFind(G.rollGemFind); LR._setTechniqueForTests(null); off(); }   // AUDIT GEM: the hooks back whatever failed; TECH1: and the technique's chances
 });
 
 test('GEM2 the world bosses: the Warden one gem, the Old Coil one to a ship that dealt, the Brass Remnant two - each Flawless or Perfect, known; their pieces socketed by both passes; every spoils before them the seed\'s own; the same seed the same spoils', () => {
   on();
   assert.deepEqual(G.BOSS_GEMS, { gate: 1, serpent: 1, abyss: 2, dragon: 1 });
-  assert.deepEqual(G.BOSS_GEM_SOURCE, { tier: 21, boss: true });
+  assert.deepEqual(G.BOSS_GEM_WEIGHTS, [0, 0, 0, 85, 15]);
   let socketed = 0, many = 0, aethericSocketed = 0;
-  const grades = new Set();
+  const grades = [];
   for (let seed = 1; seed <= 300; seed++) {
     const k = (seed * 2654435761) >>> 0;
     const g = rollSpoils(k, 12), s = rollSerpentSpoils(k, 12, 'dealt'), st = rollSerpentSpoils(k, 12, 'stood'), a = rollSdSpoils(k, 12);
     assert.deepEqual([g.gems.length, s.gems.length, st.gems.length, a.gems.length], [1, 1, 0, 2]);
-    for (const gem of [...g.gems, ...s.gems, ...a.gems]) grades.add(LR.gemGrade(LR.gemKindOf(gem)));
+    for (const gem of [...g.gems, ...s.gems, ...a.gems]) grades.push(LR.gemGrade(LR.gemKindOf(gem)));
     for (const p of [...g.pieces, ...s.pieces, ...a.pieces]) {
       const n = LR.socketsOf(p.item).length;
       if (p.tier === 'aetheric' || p.tier === 'gilded') { if (n) aethericSocketed++; continue; }
@@ -362,7 +371,8 @@ test('GEM2 the world bosses: the Warden one gem, the Old Coil one to a ship that
     }
     assert.deepEqual(JSON.parse(JSON.stringify(rollSpoils(k, 12))), JSON.parse(JSON.stringify(g)), 'the seed\'s own');
   }
-  assert.deepEqual([...grades].sort(), ['flawless', 'perfect'], 'a boss\'s grade');
+  assert.deepEqual([...new Set(grades)].sort(), ['flawless', 'perfect'], 'a boss\'s grade');
+  assert.ok(Math.abs(grades.filter((grade) => grade === 'perfect').length / grades.length - 0.15) < 0.04, 'fifteen in a hundred Perfect');
   assert.ok(socketed > 60 && many > 5, `${socketed} socketed, ${many} with more than one`);
   assert.equal(aethericSocketed, 0, 'never an Aetheric or a Gilded piece');
   // every spoils before them the seed's own: the passes at no chance take no draw - the pieces, the gold and the card
