@@ -106,7 +106,7 @@ export function amberTreeCount({
   return countOf(trees * amberShare(tableOf(tables), region, climate), unit(AMBER_TREE, x, y, seed, 0, ROLL.count));
 }
 
-/** One Amber Tree of a square, or null past its count. It is a Pine, whose sap Amber is, so every rank may fell it.
+/** One Amber Tree of a square, or null past its count. It is a Pine, whose sap Amber is; its quality sets its rank.
  *  @param {GemGround & { slot: number }} ground @returns {(GemNode & { material: string }) | null} */
 export function amberTree({ slot, ...ground }) {
   if (!Number.isSafeInteger(slot) || slot < 0 || slot >= amberTreeCount(ground)) return null;

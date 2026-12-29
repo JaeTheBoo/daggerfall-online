@@ -180,7 +180,7 @@ or a caravan's station for its visitor:
 | Forge, anvil | Weaponsmith, Armorer | smelt, burn charcoal, smith, temper |
 | Jeweller's bench | Pawn Shop, Gem Store | accessories, combining gems |
 | Workbench | Furniture Store | saw planks, staves, bows, arrows, furniture |
-| Loom | Clothing Store | cure, weave, spin, leather, garments, temper |
+| Loom | Clothing Store | cure, sew, weave, spin, leather, Brigandine, garments, temper |
 | Mason's bench | General Store | cut, mortar, stone decor |
 | Alchemy | Alchemist, Mages Guild hall | mix, transmute |
 | Enchanting | Mages Guild hall | disenchant, reforge |
@@ -241,7 +241,24 @@ other button presses the page's own button again. A Master's work, one a day, ha
 Realism: Items' Light Flail and Archer's Axe, in every metal (`src/net/recipeLaw.js` `WEAPON_PRODUCTS`). The Light
 Flail takes the Flail's 3 ingots, Copper and Cured Leather. The Archer's Axe takes 2 ingots, Copper and an Oak Plank.
 The anvil lists the two only while the mod's `newWeapons` class is registered (`src/ui/professions/profPages.js`
-`anvilMakes`), and online play always registers it (`src/systems/online/onlineLane.js`).
+`classStands`), and online play always registers it (`src/systems/online/onlineLane.js`).
+
+**Mail and Brigandine.** Both are made in the ten metals from Iron to Daedric, at the metal's rank as plate is, and
+take gems as every armour does (`src/net/recipeLaw.js` `MAIL`, `BRIGANDINE`). Neither is made Warforged. A mail piece
+is Smithing's and takes about three quarters of the plate piece's ingots, 18 for the seven. A Brigandine piece is
+Outfitting's and takes half of the plate's ingots and as much leather, 10 and 10 for the seven. The Armoursmith's step
+counts for mail and the Leatherworker's for Brigandine. The old chain, made in Steel alone, is no longer made. A piece
+of it keeps its name, its numbers and its temper.
+
+**The leather of a metal.** Brigandine of a better metal needs a better leather: Cured for Iron to Silver, Hardened for
+Elven to Mithril, Reinforced for Adamantium to Orcish and Dragonscale for Daedric. The loom sews two Hardened Leather
+and a Spider Silk as one Reinforced, and three Reinforced and a Dragonling Scale as three Dragonscale
+(`src/net/professionLaw.js` `LEATHER_RECIPES`). Neither work asks a rank or gives experience. Hardened Leather's quality
+step is for leather armour alone.
+
+**Their switch.** `chainArmour` on the staff page's Settings (`src/net/jewelParts.js`). While it is off, the service
+makes no mail, no Brigandine and neither leather (`prof-chain-closed`), and the stations do not list them. Pieces already
+made keep their temper, repair and disenchant.
 
 **Temper and reforge.** Tempering raises a piece of Rare or below one quality step, up to Superior, for half its
 recipe's materials. It leaves the affixes alone. Reforging (Enchanting 50) replaces one affix of a Magic or Rare piece

@@ -74,11 +74,11 @@ test('DISENCHANT-SAID: the station\'s list keeps a piece under one Essence - the
   // a Disenchanter's twice - and twice nothing is nothing
   const twice = disenchantableOf(pack, { kept: (pv) => pv === kept.provenance, book: bookOf({ rank: 50, spec50: DISENCHANTER }) });
   assert.deepEqual(twice.map((x) => x.essence), [0, 0, 0, 8, 2, 0, 0]);
-  // every recipe's Greaves and Pauldrons - each metal's plate, the chain, the leather - listed under one: the law's (a
+  // every recipe's leg and shoulder pieces - each metal's plate, mail and Brigandine, the leather - listed under one: the law's (a
   // hundred points an Essence), 50 and 40
-  const legs = RECIPES.filter((r) => /^(chain-|leather-)?(greaves|lpauldron|rpauldron):/.test(r.id)).map((r) => piece(r.id));
-  assert.equal(legs.length, 42, 'eleven metals\' plate, the chain\'s and the leather\'s two');
-  assert.deepEqual(disenchantableOf(legs).map((x) => [x.recipe, x.points, x.essence]), legs.map((x) => [x.recipe, /greaves/.test(x.recipe) ? 50 : 40, 0]));
+  const legs = RECIPES.filter((r) => /^((leather-)?(greaves|lpauldron|rpauldron)|mail-(chausses|[lr]spaulder)|brigandine-(cuisse|[lr]vambrace)):/.test(r.id)).map((r) => piece(r.id));
+  assert.equal(legs.length, 99, 'eleven metals\' plate, ten metals\' mail and Brigandine, and the leather\'s two');
+  assert.deepEqual(disenchantableOf(legs).map((x) => [x.recipe, x.points, x.essence]), legs.map((x) => [x.recipe, /greaves|chausses/.test(x.recipe) ? 50 : 40, 0]));
   assert.equal(ESSENCE_POINTS, 100);
 });
 

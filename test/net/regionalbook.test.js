@@ -134,6 +134,21 @@ test('an answer says whether sockets can be tried for, apart from the crafts, an
   assert.equal(closed.book.socketsOpen(), false, 'an answer with no word of them closes them');
 });
 
+test('an answer says whether the stations make mail and Brigandine, and one with no word of them closes them', async () => {
+  const { book, asks, clock } = standBook();
+  let wakes = 0;
+  assert.equal(book.chainArmourOpen(() => { wakes += 1; }), false, 'not before an answer');
+  const until = DAY_START + 3_600_000;
+  asks[0]({ ok: true, data: { versions: [], until, gems: { chain: true } } });
+  await tick();
+  assert.deepEqual([book.chainArmourOpen(), book.socketsOpen(), wakes, asks.length], [true, false, 1, 1]);
+  clock.ms = until;
+  book.chainArmourOpen();
+  asks[1]({ ok: true, data: { versions: [], until: until + 3_600_000, gems: { sockets: true } } });
+  await tick();
+  assert.equal(book.chainArmourOpen(), false);
+});
+
 test('the book waits after a failed ask, and a listener that throws stops no other (mutants: the page\'s versions)', async () => {
   let thrown = 0;
   const { book, asks, clock, told } = standBook(() => {

@@ -138,6 +138,8 @@ const PLURAL_SAME = Object.freeze([
   'Slaughterfish Scales',
   'Harpy Feathers',
   'Hardened Leather',
+  'Reinforced Leather',
+  'Dragonscale Leather',
   "Standard-bearer's Silk",
   'Mudcrab Chitin', // DEX-HIDES (FIELD BUGS 2026-10-21): the Enemy Expansion's chitin is mass, as the scorpion's
   "Spider's Venom",

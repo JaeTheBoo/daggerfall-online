@@ -464,7 +464,7 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   assert.doesNotMatch(root.textContent, /comes later|not practiced/);
   const weaponsmith = [...root.querySelectorAll('button')].find((b) => b.textContent.startsWith('Weaponsmith'));
   assert.equal(weaponsmith.disabled, false, 'at rank 50 the smith chooses');
-  assert.match(root.textContent, /Steel; the chain/);
+  assert.match(root.textContent, /Iron weapons, plate and mail/);
   setProfessionsPages(null);
   root.remove();
 });

@@ -12,7 +12,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -27,6 +27,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     gemVeins: String(parts.gemVeins.value),
     unknownGems: String(parts.unknownGems.value),
     sockets: String(parts.sockets.value),
+    chainArmour: String(parts.chainArmour.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
   kept.set(primary, { at: nowS, switches });
@@ -37,14 +38,15 @@ export async function gemSwitches({ db, primary = db, nowS }) {
  *  @param {any} player @param {any} env */
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
-/** What the gems' switches say to one player's page: whether gems go in a craft, gem veins stand for them and sockets
- *  can be tried for, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+/** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
+ *  tried for and the stations make mail and Brigandine, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
     crafting: openTo(switches.gemCrafting, player, env),
     veins: openTo(switches.gemVeins, player, env),
     sockets: openTo(switches.sockets, player, env),
+    chain: openTo(switches.chainArmour, player, env),
     enemyShare: switches.enemyGems,
   };
 }
@@ -54,6 +56,9 @@ export const gemCraftingOpen = async (ctx, player, env) => openTo((await gemSwit
 
 /** Whether `player` may try for a socket, and make or use a Socket Kit. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const socketsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).sockets, player, env);
+
+/** Whether `player` may make the mail set, Brigandine and their leathers. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const chainArmourOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).chainArmour, player, env);
 
 /**
  * What a gem harvest needs beside its ground: whether the switches are open to `player`, and how many veins in a row
@@ -97,8 +102,8 @@ export function gemNodeOf(n, ground) {
 
 /**
  * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
- * Amber stands beside its logs, and the extra low gems of a richer one come last. Every rank may work one, so its
- * experience is reckoned at the gatherer's own best tier. `dice()` is the service's, a unit a call.
+ * Amber stands beside its logs, and the extra low gems of a richer one come last. Its quality's tier sets the rank it
+ * asks, and its experience is reckoned at the gatherer's own best tier. `dice()` is the service's, a unit a call.
  * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
  * @param {{ rank: number, march: boolean, tideMult: number }} worker @param {() => number} dice
  */

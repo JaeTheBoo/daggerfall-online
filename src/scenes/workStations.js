@@ -1,6 +1,6 @@
 // @ts-check
 // Where the Stores' works are done (net/professionLaw.js smeltRecipe), and what the page says of them: the forge's smelts
-// and burns, the workbench's saws, the loom's cures and weaves, the mason's cuts and mixes, the Transmuter's
+// and burns, the workbench's saws, the loom's cures, leathers and weaves, the mason's cuts and mixes, the Transmuter's
 // transmutations and the jeweler's combining.
 import { t } from '../systems/textManager.js';
 
@@ -31,6 +31,7 @@ const DONE = Object.freeze({
   saw: (made) => t('prof.work.did.saw', 'Sawed {what}', made),
   burn: (made) => t('prof.work.did.burn', 'Burnt {what}', made),
   cure: (made) => t('prof.work.did.cure', 'Cured {what}', made),
+  sew: (made) => t('prof.work.did.sew', 'Sewed {what}', made),
   weave: (made) => t('prof.work.did.weave', 'Wove {what}', made),
   spin: (made) => t('prof.work.did.spin', 'Spun {what}', made),
   cut: (made) => t('prof.work.did.cut', 'Cut {what}', made),

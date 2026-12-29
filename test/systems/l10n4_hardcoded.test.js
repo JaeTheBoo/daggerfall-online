@@ -163,14 +163,14 @@ const HARDCODED = {
   'src/net/oneSeat.js': 3,
   'src/net/peer/peerBodies.js': 5,
   'src/net/postLaw.js': 1,
-  'src/net/professionLaw.js': 114,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
+  'src/net/professionLaw.js': 116,   // the two leathers of Brigandine, named by their rows as every leather is; FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
   'src/net/raid/raidClaims.js': 5,
   'src/net/realm/ownedFields.js': 2,   // the hub's two ownMode refusals - a developer's words at the hub, never a player's
   'src/net/realm/pieceBook.js': 14,   // why the home kept a piece unproved, in words for the home's log - a developer's, never a player's
   'src/net/realm/questBook.js': 3,   // what a quest step still wants, in words for the home's log - never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
-  'src/net/recipeLaw.js': 108,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
+  'src/net/recipeLaw.js': 112,   // the mail's and the Brigandine's paired pieces, named by their templates; SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
   'src/net/relayCfg.js': 3,
   'src/net/renown.js': 2,
   'src/net/royalLink.js': 10,
@@ -524,7 +524,7 @@ const HARDCODED = {
   'src/systems/portPlaces.js': 8,
   'src/systems/portalStone.js': 21,   // PORTAL-BULK: -2, the counter's offer and its sale's line through t() (portal.buy.ask, portal.buy.bought - their plurals the count's)
   'src/systems/potionRecipes.js': 15,
-  'src/systems/professions/profItems.js': 36,   // AUDIT FB1021 (merged onto FB1020h's DEX-HIDES): 'Mudcrab Chitin' a mass, as the Scorpion's
+  'src/systems/professions/profItems.js': 38,   // AUDIT FB1021 (merged onto FB1020h's DEX-HIDES): 'Mudcrab Chitin' a mass, as the Scorpion's
   'src/systems/professions/profTemplates.js': 1,
   'src/systems/quest/actions.js': 11,
   'src/systems/quest/machine.js': 1,

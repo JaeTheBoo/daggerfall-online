@@ -22,7 +22,7 @@
   {
     "name": "CRAFT-HOWTO-outfitting-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),\n",
+    "old": "  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, Brigandine, clothing and furnishings. Weavers sell Linen and Wool too.'),\n",
     "new": "",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"

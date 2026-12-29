@@ -22,7 +22,7 @@ import { createProfBook } from '../../src/net/profBook.js';
 import * as law from '../../src/net/professionLaw.js';
 import { recipeById, craftXp, cookXp, masonXp, workFirstXp, firstCraftXp } from '../../src/net/recipeLaw.js';
 /** What a Smithing piece's first pays (recipeLaw FIRST_MAKE_SHARE). */
-const FIRST_CRAFT_XP = 503;
+const FIRST_CRAFT_XP = 500;
 import { disenchantXp } from '../../src/net/alchemyLaw.js';   // AUDIT FB1018f L5-6: the stations' own laws
 import { mixXp, mixTemplateOfKey } from '../../src/net/mixLaw.js';
 import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
@@ -226,9 +226,9 @@ test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 be
     const r = await book.craft('tanto:silver', { clean: false, name: 'Mac' }, (data) => mintPieces(data));
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.deepEqual([r.data.xp, r.data.first, xpOf('smithing')], [60 + FIRST_CRAFT_XP, true, HELD + 60 + FIRST_CRAFT_XP]);
-    assert.equal(words.craftXpText(recipeById('tanto:silver'), r.data, 'Smithing', book.limit?.('smithing') ?? null), '(+563 Smithing experience, with the first-time bonus)');   // PIN MOVED (VOICE2)
+    assert.equal(words.craftXpText(recipeById('tanto:silver'), r.data, 'Smithing', book.limit?.('smithing') ?? null), '(+560 Smithing experience, with the first-time bonus)');   // PIN MOVED (VOICE2)
   } finally { again.done(); }
-  assert.equal(tabOf(book, 'smithing').xp, '26,572 / 27,040 XP · 468 XP to rank 52', 'past 51 now: the next rank\'s line');   // PIN MOVED (CRAFT-HALL): what is left said
+  assert.equal(tabOf(book, 'smithing').xp, '26,569 / 27,040 XP · 471 XP to rank 52', 'past 51 now: the next rank\'s line');   // PIN MOVED (CRAFT-HALL): what is left said
 });
 
 // ─── ONE LAW ─────────────────────────────────────────────────────────
@@ -240,8 +240,8 @@ test('CRAFT-LIMIT-SAID one law: at every room the limit leaves - none, one, shor
   track('provisioning', xpForRank(55));
   track('alchemy', xpAt('alchemy', 60));
   for (const [m, n] of [['ingot:silver', 400], ['metal:tin', 100], ['metal:copper', 100], ['leather:cured', 100]]) give(m, n);
-  const earned = craftXp(3, 50) + firstCraftXp(recipeById('dagger:silver'));   // 563: a Silver piece's 60 at Smithing 50, and its first
-  const rooms = [0, 1, 59, 60, 562, 563, 5000];
+  const earned = craftXp(3, 50) + firstCraftXp(recipeById('dagger:silver'));   // 560: a Silver piece's 60 at Smithing 50, and its first
+  const rooms = [0, 1, 59, 60, 559, 560, 5000];
   const patterns = ['dagger', 'tanto', 'shortsword', 'wakizashi', 'broadsword', 'saber', 'longsword'];
   const seen = [];
   for (const [i, room] of rooms.entries()) {
@@ -261,7 +261,7 @@ test('CRAFT-LIMIT-SAID one law: at every room the limit leaves - none, one, shor
     return [room, room >= earned ? FIRST(60, 'Smithing') : LIMIT(room, 'Smithing', BPA), paid, true, HELD - room + paid, word];
   }));
   // the law the line and the Worker share
-  assert.deepEqual([0, 1, 562, 563, 564].map((room) => law.creditedXp?.(earned, room)), [0, 1, 562, 563, 563]);
+  assert.deepEqual([0, 1, 559, 560, 561].map((room) => law.creditedXp?.(earned, room)), [0, 1, 559, 560, 560]);
   assert.deepEqual([law.creditedXp?.(-5, 10), law.creditedXp?.(60, Infinity), law.creditedXp?.(Number.NaN, 10)], [0, 60, 0], 'never below none, no bound unread');
 });
 

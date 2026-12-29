@@ -1,7 +1,7 @@
 # Gem Veins and Amber Trees
 
 Gems come from the ground and the woods. A **gem vein** holds one of seven gems, and an **Amber Tree** holds Amber. Each
-is Sparse, Plentiful or Bountiful, and the gatherer's rank with that quality sets the grade of the gem. Now and then one
+is Sparse, Plentiful or Bountiful. A richer one asks a higher rank, and the rank and the quality set the gem's grade. Now and then one
 also gives an **Unknown Gem**. Daggerfall Unity has none of these: its gems come from loot and counters.
 
 ## How it works
@@ -29,8 +29,9 @@ one anywhere else.
 
 **What one gives** (`src/net/gemVeins.js`). Of a hundred, 70 are Sparse, 24 Plentiful and 6 Bountiful. One roll sets the
 gem's grade by the odds of the quality at rank 0, 50 and 100, in a straight line between them. A Plentiful one adds one
-more gem and a Bountiful one two, always Chipped or Flawed. Any rank may work one. It pays experience at the gatherer's
-own best tier. A gem vein is Mining and an Amber Tree is Logging, which gives its Pine logs too. A March, a Tide and the
+more gem and a Bountiful one two, always Chipped or Flawed. A Sparse one is open to every rank, a Plentiful one asks
+rank 25 and a Bountiful one 55, the ranks of an ore of tier 3 and tier 5 (`TIER_RANKS`). A gatherer below that rank sees
+it and is told the rank. It pays experience at the gatherer's own best tier. A gem vein is Mining and an Amber Tree is Logging, which gives its Pine logs too. A March, a Tide and the
 Firmament move those logs, never a gem.
 
 **Unknown Gems** (`src/net/unknownGemLaw.js`). There are four types, each as likely: Weapon, Technique, Armour and

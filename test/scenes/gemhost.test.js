@@ -146,16 +146,16 @@ test('the rocks of one square face different ways, and each keeps its own', () =
 /** A vein's plan, `over` what is not as it should be. @param {any} [over] */
 const planOf = (over = {}) =>
   gemVeinPlan({
-    node: /** @type {any} */ ({ what: GEM_VEIN, gem: 'ruby', quality: quality('bountiful') }),
+    node: /** @type {any} */ ({ what: GEM_VEIN, gem: 'ruby', quality: quality('bountiful'), tier: 5 }),
     taken: false,
     counting: false,
-    rank: 0,
+    rank: 55,
     pick: true,
     full: null,
     ...over,
   });
 
-test('any rank may mine a gem vein, and one that cannot be mined says why', () => {
+test('a gem vein that cannot be mined says why', () => {
   assert.deepEqual([planOf().ready, planOf().verb, planOf().harvest], [true, 'Mine the Bountiful Ruby Vein', 'ore']);
   const refusals = [{ taken: true }, { counting: true }, { pick: false }, { full: 'Bag full' }].map((over) =>
     planOf(over),
@@ -453,10 +453,37 @@ test("a jungle tree's amber hangs round its own trunk", () => {
   for (const [x, , z] of centers) assert.ok(Math.abs(Math.hypot(x - 10, z - 10) - reach) < 1e-6);
 });
 
-test('any rank may fell an Amber Tree, and it is called by its Amber', () => {
-  const node = { what: AMBER_TREE, gem: 'amber', quality: quality('bountiful'), tier: 5, material: 'wood:pine' };
-  const plan = treePlan({ node, taken: false, counting: false, rank: 0, axe: true, storesFull: () => false });
-  assert.deepEqual([plan.ready, plan.verb], [true, 'Fell the Bountiful Amber Tree']);
+/** The rank each quality asks. */
+const QUALITY_RANKS = Object.freeze([
+  ['sparse', 0],
+  ['plentiful', 25],
+  ['bountiful', 55],
+]);
+
+test('a richer gem vein asks a higher Mining rank, and says which', () => {
+  for (const [id, rank] of /** @type {[string, number][]} */ (QUALITY_RANKS)) {
+    const node = { what: GEM_VEIN, gem: 'ruby', quality: quality(id), tier: quality(id).actTier };
+    assert.equal(planOf({ node, rank }).ready, true, `${id} at ${rank}`);
+    if (rank === 0) continue;
+    const short = planOf({ node, rank: rank - 1 });
+    assert.deepEqual([short.ready, short.rest, short.needsRank], [false, `needs Mining ${rank}`, rank]);
+  }
+});
+
+test('an Amber Tree is called by its Amber, and a richer one asks a higher Logging rank', () => {
+  for (const [id, rank] of /** @type {[string, number][]} */ (QUALITY_RANKS)) {
+    const node = { what: AMBER_TREE, gem: 'amber', quality: quality(id), tier: quality(id).actTier, material: 'wood:pine' };
+    const planAt = (/** @type {number} */ held) =>
+      treePlan({ node, taken: false, counting: false, rank: held, axe: true, storesFull: () => false });
+    assert.deepEqual(
+      [planAt(rank).ready, planAt(rank).verb.toLowerCase()],
+      [true, `fell the ${id} amber tree`],
+      `${id} at ${rank}`,
+    );
+    if (rank === 0) continue;
+    const short = planAt(rank - 1);
+    assert.deepEqual([short.ready, short.rest, short.needsRank], [false, `needs Logging ${rank}`, rank]);
+  }
 });
 
 test('a harvest says the gems it gave and the Unknown Gem it found', () => {

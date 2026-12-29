@@ -16,7 +16,7 @@ import { createSpoilsPool, spoilsList, SPOILS_KEYS, SPOILS_TEXT } from '../../sr
 import { RAID_SPOILS_KEYS } from '../../src/systems/raidSpoils.js';
 import { SERPENT_SPOILS_KEYS } from '../../src/systems/serpent/serpentSpoils.js';
 import { spoilsBase } from '../../src/systems/gate/gateSpoils.js';
-import { applyRarity, rarityChances, lastPass, socketPass, weaponSocketPass, techniquePass } from '../../src/systems/loot/lootRarity.js';
+import { applyRarity, rarityChances, lastPass, socketPass, moreSocketsPass, techniquePass } from '../../src/systems/loot/lootRarity.js';
 import { bossGems } from '../../src/systems/gems.js';   // GEM2: the Remnant's gems
 import { rollNumidiumPiece, NUMIDIUM_SET_CHANCE, AETHERIC } from '../../src/systems/aetheric.js';
 import { rollHourlock, GILDED_CHANCE, GILDED } from '../../src/systems/gilded.js';
@@ -88,7 +88,7 @@ test('SD9e THE ORDER: the roll is its law\'s stream, read in order - the gold, t
     const card = bossCardRoll('abyss', rolls);   // PIN MOVED (CARDS9): the Brass Remnant's own card, one draw after the Hourlock's
     // PIN MOVED (GEM1/GEM2, bible/06-Systems/Gem-Sockets.md): the sockets' passes over the pieces, then its two gems - last
     socketPass(pieces.map((p) => p.item), rolls);
-    weaponSocketPass(pieces.map((p) => p.item), rolls);
+    moreSocketsPass(pieces.map((p) => p.item), rolls);
     const gems = bossGems('abyss', rolls);
     techniquePass(pieces.map((p) => p.item), rolls);   // PIN MOVED (TECH1): a weapon's technique, the door's draw after the gems' (Loot-II law 9)
     return { gold, pieces, card, gems };

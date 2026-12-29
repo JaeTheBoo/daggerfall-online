@@ -365,14 +365,14 @@
     "why": "A richer tree carries more amber."
   },
   {
-    "name": "GEM-VEINS-an-amber-tree-by-rank",
+    "name": "GEM-VEINS-an-amber-tree-at-any-rank",
     "file": "src/scenes/treeHost.js",
-    "old": "  if (!isAmber && !tierOpen(rank, node.tier))",
-    "new": "  if (!tierOpen(rank, node.tier))",
+    "old": "  if (!tierOpen(rank, node.tier))",
+    "new": "  if (node.what !== AMBER_TREE && !tierOpen(rank, node.tier))",
     "tests": [
       "test/scenes/gemhost.test.js"
     ],
-    "why": "Any rank may fell an Amber Tree."
+    "why": "A thick Amber Tree asks its rank in Logging."
   },
   {
     "name": "GEM-VEINS-bark-in-the-leaves",
@@ -553,5 +553,25 @@
       "test/staff/gathergems.test.js"
     ],
     "why": "The map lists a region's Amber Trees."
+  },
+  {
+    "name": "GEM-VEINS-a-vein-at-any-rank",
+    "file": "src/scenes/gemHost.js",
+    "old": "  if (!tierOpen(rank, node.tier)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A better vein asks its rank in Mining."
+  },
+  {
+    "name": "GEM-VEINS-the-service-asks-no-rank",
+    "file": "server-account/src/professions.js",
+    "old": "    ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);\n    if (!tierOpen(rank, tier)) return { error: 'prof-rank' };\n",
+    "new": "    ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);\n",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "The service holds the rank whatever the page says."
   }
 ]

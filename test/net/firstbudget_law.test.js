@@ -25,13 +25,13 @@ const shares = (track) => {
   return out;
 };
 
-test('FIRST-BUDGET the law: a first-make pays its track\'s share - Smithing 503, Jewelcrafting 2,000, Outfitting 518, Building 1,832, Provisioning 3,171 - none under the floor\'s 500; each crafting track\'s every first-make its share, Smithing 215, Jewelcrafting 18, Outfitting 332 (CLOTH-GEMS\' cloth patterns in it), Building 43, Provisioning its 4 dishes; Alchemy\'s potions no share but a discovery at the brewer\'s rank; Enchanting and the gathering tracks none (mutants: a share moved; Smithing\'s moved; the floor moved; a work counted that pays none; a smelt counted; the pool asked as bought; a brew of the Apothecaries\' goods alone counted)', () => {
-  assert.deepEqual({ ...FIRST_MAKE_SHARE }, { smithing: 503, jewelcrafting: 2000, outfitting: 518, building: 1832, provisioning: 3171 });
+test('FIRST-BUDGET the law: a first-make pays its track\'s share - Smithing 500, Jewelcrafting 2,000, Outfitting 504, Building 1,832, Provisioning 3,171 - none under the floor\'s 500; each crafting track\'s every first-make its share, Smithing 257, Jewelcrafting 18, Outfitting 381 (CLOTH-GEMS\' cloth patterns in it), Building 43, Provisioning its 4 dishes; Alchemy\'s potions no share but a discovery at the brewer\'s rank; Enchanting and the gathering tracks none (mutants: a share moved; Smithing\'s moved; the floor moved; a work counted that pays none; a smelt counted; the pool asked as bought; a brew of the Apothecaries\' goods alone counted)', () => {
+  assert.deepEqual({ ...FIRST_MAKE_SHARE }, { smithing: 500, jewelcrafting: 2000, outfitting: 504, building: 1832, provisioning: 3171 });
   assert.ok(Object.isFrozen(FIRST_MAKE_SHARE), 'one home, read, never written');
   assert.equal(FIRST_MAKE_FLOOR, 500, 'the flat first every track paid before - no track pays less');
   for (const t of TRACKS) assert.ok(FIRST_MAKE_SHARE[t] >= FIRST_MAKE_FLOOR, `${t}: no less than the 500 it paid`);
-  assert.deepEqual(TRACKS.map((t) => firstMakesOf(t).length), [215, 18, 332, 43, 4]);
-  assert.deepEqual(TRACKS.map((t) => shares(t)), [{ 503: 215 }, { 2000: 18 }, { 518: 332 }, { 1832: 43 }, { 3171: 4 }], 'every first-make of a track its share');
+  assert.deepEqual(TRACKS.map((t) => firstMakesOf(t).length), [257, 18, 381, 43, 4]);
+  assert.deepEqual(TRACKS.map((t) => shares(t)), [{ 500: 257 }, { 2000: 18 }, { 504: 381 }, { 1832: 43 }, { 3171: 4 }], 'every first-make of a track its share');
   assert.deepEqual(Object.keys(FIRST_MAKE_SHARE).sort(), PROFESSIONS.map((p) => p.id).filter((id) => trackOf(id) === id && id !== 'alchemy' && firstMakesOf(id).length).sort(), 'a share for every track with a first-make but Alchemy, and none other');
   const prov = firstMakesOf('provisioning');
   assert.deepEqual(prov, ['stew@1', 'supper@1', 'tart@2', 'feast@6'], 'the dishes\' patterns alone');
@@ -60,27 +60,27 @@ test('FIRST-BUDGET the keys the service keys a first by: a recipe its pattern at
     assert.ok(firstCraftXp(r, true) > 0 && firstCraftXp(r, true) === firstMakeXp(r.profession, firstCraftKey(r)), `${r.id}: asked as own, its pattern\'s share (CLOTH-GEMS: every recipe\'s first can pay)`);
   }
   assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id))), [0, 0, 0], 'the Weavers\' cloth alone, asked as bought');
-  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id), true)), [518, 518, 518], 'and asked as own - the loom\'s cloth: Outfitting\'s share');
+  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id), true)), [504, 504, 504], 'and asked as own - the loom\'s cloth: Outfitting\'s share');
   assert.deepEqual([firstCraftXp(null), workFirstXp(null)], [0, 0]);
   assert.deepEqual(MASON_RECIPES.map((w) => [w.id, workFirstXp(w)]), [['cut:stone', 1832], ['mix:mortar', 1832]], 'the bench\'s two works, Building\'s share each, as the bench\'s line says');
   assert.deepEqual(WORK_RECIPES.filter((w) => !w.act).map((w) => workFirstXp(w)).filter((x) => x !== 0), [], 'a smelt, a burn, a saw, a cure, a weave, a transmutation: no first');
   assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftXp(r)), Array(COOKING_RECIPES.length).fill(3171), 'every dish Provisioning\'s share, either herb\'s way');
-  assert.deepEqual([firstCraftXp(recipeById('longsword:daedric')), firstCraftXp(recipeById('ring:gold:set')), firstCraftXp(recipeById('staff:pine')), firstCraftXp(recipeById('garment-149:linen'))], [503, 2000, 1832, 518]);
+  assert.deepEqual([firstCraftXp(recipeById('longsword:daedric')), firstCraftXp(recipeById('ring:gold:set')), firstCraftXp(recipeById('staff:pine')), firstCraftXp(recipeById('garment-149:linen'))], [500, 2000, 1832, 504]);
 });
 
 test('FIRST-BUDGET the words say it: the anvil\'s, the workbench\'s and the loom\'s line, the fire\'s and the mason\'s bench\'s say the first\'s share, its thousands grouped (mutants: the floor back in a line; the share unformatted)', () => {
-  assert.equal(craftXpLine(recipeById('dagger:iron'), 0, 'Smithing'), '20 Smithing experience, and 503 more the first time you make this piece at this grade.');
+  assert.equal(craftXpLine(recipeById('dagger:iron'), 0, 'Smithing'), '20 Smithing experience, and 500 more the first time you make this piece at this grade.');
   assert.equal(craftXpLine(recipeById('ring:silver:set'), 0, 'Jewelcrafting'), '20 Jewelcrafting experience, and 2,000 more the first time you make this piece at this grade.');
   assert.equal(craftXpLine(recipeById('staff:pine'), 0, 'Building'), '20 Building experience, and 1,832 more the first time you make this piece at this grade.');
-  assert.equal(craftXpLine(recipeById('leather-boots:cured'), 10, 'Outfitting'), '40 Outfitting experience, and 518 more the first time you make this piece at this grade.');
+  assert.equal(craftXpLine(recipeById('leather-boots:cured'), 10, 'Outfitting'), '40 Outfitting experience, and 504 more the first time you make this piece at this grade.');
   assert.equal(dishFirstLine(recipeById('stew:north'), 'Provisioning'), 'The first time you cook this dish: 3,171 more Provisioning experience.');
   assert.equal(masonWorksFirstLine(0, 'Building'), 'Your first cut and your first mix each earn 1,832 more Building experience.');
 });
 
-test('FIRST-BUDGET the pace it makes (tools/craftPace.mjs), and the shares it derives: crafts to Journeyman and to Master, every act at its best, clean where it can be - the flat 500: Smithing 45 and 171, Jewelcrafting 426 and 1,181, Outfitting 46 and 176, Building 116 and 525, Provisioning\'s four dishes 264 and 699; the law: Smithing, Outfitting and Building at Master in 170 - Outfitting at Journeyman in 44, Building in 14 (one share a track matches Master, not both) - each share the least that does it, one XP less a 171st craft; two held where the walk would derive a share that reaches Journeyman in a handful, Provisioning at 3,171, 149 and 569, and Jewelcrafting at 2,000, 13 and 553; Alchemy walked by its own curve, not here; none under the floor (mutants: a share moved; the target moved; the floor dropped; the bisection off by one; the walk\'s flat ignored; the cloth bought; the pan unclean)', () => {
+test('FIRST-BUDGET the pace it makes (tools/craftPace.mjs), and the shares it derives: crafts to Journeyman and to Master, every act at its best, clean where it can be - the flat 500: Smithing 45 and 168, Jewelcrafting 426 and 1,181, Outfitting 45 and 172, Building 116 and 525, Provisioning\'s four dishes 264 and 699; the law: Outfitting and Building at Master in 170 - Outfitting at Journeyman in 45, Building in 14 (one share a track matches Master, not both) - each share the least that does it, one XP less a 171st craft; Smithing on the floor, at Master in 168; two held where the walk would derive a share that reaches Journeyman in a handful, Provisioning at 3,171, 149 and 569, and Jewelcrafting at 2,000, 13 and 553; Alchemy walked by its own curve, not here; none under the floor (mutants: a share moved; the target moved; the floor dropped; the bisection off by one; the walk\'s flat ignored; the cloth bought; the pan unclean)', () => {
   const pace = (p) => Object.fromEntries(Object.entries(p).map(([t, v]) => [t, [v.journeyman, v.master]]));
-  assert.deepEqual(pace(craftPace(500)), { smithing: [45, 171], jewelcrafting: [426, 1181], building: [116, 525], outfitting: [46, 176], provisioning: [264, 699] }, 'the flat 500 on this recipe set');
-  assert.deepEqual(pace(craftPace()), { smithing: [45, 170], jewelcrafting: [22, 687], building: [14, 170], outfitting: [44, 170], provisioning: [149, 569] }, 'the law: every track but the two held at Master in 170');
+  assert.deepEqual(pace(craftPace(500)), { smithing: [45, 168], jewelcrafting: [426, 1181], building: [116, 525], outfitting: [45, 172], provisioning: [264, 699] }, 'the flat 500 on this recipe set');
+  assert.deepEqual(pace(craftPace()), { smithing: [45, 168], jewelcrafting: [22, 687], building: [14, 170], outfitting: [45, 170], provisioning: [149, 569] }, 'the law: every track but the two held at Master in 170 or sooner');
   assert.ok(!('alchemy' in craftPace()), 'Alchemy is not walked by a share');
   assert.deepEqual(craftPace(), craftPace({ ...FIRST_MAKE_SHARE }), 'the law\'s firsts are its shares, walked');
   // the derivation: each track's share the least that reaches Master in the target
@@ -92,14 +92,15 @@ test('FIRST-BUDGET the pace it makes (tools/craftPace.mjs), and the shares it de
   assert.equal(craftPace({ provisioning: derived.provisioning }, ['provisioning']).provisioning.journeyman, 2);
   assert.equal(derived.jewelcrafting, 4657, 'Jewelcrafting\'s few pieces would derive a share that reaches Journeyman in six: held at 2,000');
   assert.equal(craftPace({ jewelcrafting: derived.jewelcrafting }, ['jewelcrafting']).jewelcrafting.journeyman, 6);
-  for (const t of ['smithing', 'outfitting', 'building']) {
+  assert.equal(derived.smithing, FIRST_MAKE_FLOOR, 'Smithing has patterns enough that the floor\'s 500 is under the target');
+  for (const t of ['outfitting', 'building']) {
     assert.equal(craftPace({ [t]: FIRST_MAKE_SHARE[t] - 1 }, [t])[t].master, 171, `${t}: one XP less and Master is a craft later - the least share`);
   }
   // the floor: a target slower than a track at 500 answers 500 for it - no track pays less
   assert.deepEqual(firstShares(700), { smithing: 500, jewelcrafting: 1949, building: 500, outfitting: 500, provisioning: 500 });
 });
 
-test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first mix pays its XP and its discovery at rank 0, 1, and Provisioning\'s first dish 20 and its 3,171, a second of either its own XP alone; Smithing\'s first piece its 503; Building\'s first cut its 1,832; Outfitting\'s first Linen Boots its 518 (mutants: the service\'s binds the old 500; a brew\'s first unpaid)', async () => {
+test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first mix pays its XP and its discovery at rank 0, 1, and Provisioning\'s first dish 20 and its 3,171, a second of either its own XP alone; Smithing\'s first piece its 500; Building\'s first cut its 1,832; Outfitting\'s first Linen Boots its 504 (mutants: the service\'s binds the old 500; a brew\'s first unpaid)', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
@@ -137,9 +138,9 @@ test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first mix pays
   const d2 = await craft('stew:south');
   assert.deepEqual([d2.body.first, d2.body.xp], [false, cookXp(0)], 'the southern Stew is the same dish: no second first');
   const sword = await craft('dagger:iron');
-  assert.deepEqual([sword.status, sword.body.first, sword.body.xp], [200, true, craftXp(1, 0) + 503], 'Smithing\'s share');
+  assert.deepEqual([sword.status, sword.body.first, sword.body.xp], [200, true, craftXp(1, 0) + 500], 'Smithing\'s share');
   const boot = await craft('garment-149:linen');
-  assert.deepEqual([boot.status, boot.body.first, boot.body.xp], [200, true, craftXp(1, 0) + 518], JSON.stringify(boot.body));
+  assert.deepEqual([boot.status, boot.body.first, boot.body.xp], [200, true, craftXp(1, 0) + 504], JSON.stringify(boot.body));
   give('stone:rough', 2);
   const cut = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'cut:stone', count: 1, rid: rid() }, mac.secret);
   assert.deepEqual([cut.status, cut.body.first, cut.body.xp, cut.body.track.xp], [200, true, 20 + 1832, 20 + 1832], JSON.stringify(cut.body));

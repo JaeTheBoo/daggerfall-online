@@ -114,7 +114,7 @@ test('the crafting switch closed: a piece is made without gems, and gems are nei
     mac.secret,
   );
   assert.deepEqual([combined.status, combined.body], [403, { error: 'prof-gems-closed' }]);
-  const plain = await s.craft(mac, 'ring:silver:set');
+  const plain = await drawing([MIDDLE, 1], () => s.craft(mac, 'ring:silver:set')); // short of a Masterwork, whose weakest affix is stronger
   assert.equal(plain.status, 200, JSON.stringify(plain.body));
   assert.equal(plain.body.gems, null);
   assert.deepEqual(

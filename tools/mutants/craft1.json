@@ -357,7 +357,7 @@
   {
     "name": "AUDIT-CRAFT1-R3-note-verbs",
     "file": "src/ui/professions/profPages.js",
-    "old": "['burn', 'saw', 'cure', 'weave', 'cut', 'mix'].includes(v)",
+    "old": "['burn', 'saw', 'cure', 'sew', 'weave', 'spin', 'cut', 'mix'].includes(v)",
     "new": "['burn', 'cure'].includes(v)",
     "tests": [
       "test/net/craft1_chain.test.js"

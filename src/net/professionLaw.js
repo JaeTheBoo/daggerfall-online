@@ -286,7 +286,7 @@ const OWN_CHOICES = Object.freeze({
   outfitting: Object.freeze({
     50: pair(
       spec('tailor', 'Tailor', 'Clothing +1 quality step.'),
-      spec('leatherworker', 'Leatherworker', 'Leather armor +1 quality step.'),
+      spec('leatherworker', 'Leatherworker', 'Leather armor and Brigandine +1 quality step.'),
     ),
     100: pair(
       spec('couturier', 'Couturier', 'Two-colour dyes.', 'two-colour'), // PROF7: DFU's cloth takes one dye
@@ -950,6 +950,16 @@ export const BEAR_HIDE = HIDES[2];
 /** The leathers (4.4: 665, 666): Cured the cure of tiers 1-3, their middle, tier 2; Hardened of tiers 4-6, tier 5. */
 export const CURED_LEATHER = made('leather:cured', 'hides', 2, 665, 'Cured Leather', ICON_GARMENT, null);
 export const HARDENED_LEATHER = made('leather:hardened', 'hides', 5, 666, 'Hardened Leather', ICON_GARMENT, null);
+/** The two leathers the loom makes from others, for the Brigandine of the best metals: Reinforced at the tier of Ebony,
+ *  Dragonscale at the tier of Daedric. Each is worth the goods in it, so the work itself makes no Marks. */
+export const REINFORCED_LEATHER = Object.freeze({
+  ...made('leather:reinforced', 'hides', 6, 1944, 'Reinforced Leather', ICON_GARMENT, null),
+  value: 22,
+});
+export const DRAGONSCALE_LEATHER = Object.freeze({
+  ...made('leather:dragonscale', 'hides', 7, 1945, 'Dragonscale Leather', ICON_SCALES, null),
+  value: 26,
+});
 /** The cloth (4.5, 668-671), each its step (9.3: Linen 1, Wool 2, Silk 4, Standard-bearer's Silk 5). Linen and Wool the
  *  Weavers' counter sells, and CLOTH-GEMS (Professions-Arc 4.5, 50) the loom makes of the world's goods: Linen woven from
  *  Root Tendrils, Wool spun from a fur (WEAVE_RECIPES, SPIN_RECIPES); a Silk Bolt is woven from Spider Silk;
@@ -960,7 +970,14 @@ export const SILK = made('cloth:silk', 'hides', 4, 670, 'Silk Bolt', ICON_GARMEN
 export const STANDARD_SILK = made('cloth:standard', 'hides', 5, 671, "Standard-bearer's Silk", ICON_GARMENT, null);
 export const CLOTHS = Object.freeze([LINEN, WOOL, SILK, STANDARD_SILK]);
 /** Every new template PROF7 registers, by template: the hides, the leathers, the cloth. */
-export const HIDE_TEMPLATES = Object.freeze([...HIDES, CURED_LEATHER, HARDENED_LEATHER, ...CLOTHS]);
+export const HIDE_TEMPLATES = Object.freeze([
+  ...HIDES,
+  CURED_LEATHER,
+  HARDENED_LEATHER,
+  REINFORCED_LEATHER,
+  DRAGONSCALE_LEATHER,
+  ...CLOTHS,
+]);
 
 // ─── HUNTING (PROF0 5.2, 6, 29) ──────────────────────────────────────
 
@@ -1584,6 +1601,28 @@ export const CURE_RECIPES = Object.freeze(
       }),
     ),
 );
+/** What the loom makes of a leather: Hardened Leather sewn with Spider Silk is Reinforced, and one Dragonling Scale faces
+ *  three Reinforced as Dragonscale. No experience, as a cure gives none: each hide's was its skinning's. */
+export const LEATHER_RECIPES = Object.freeze([
+  recipe(
+    'sew:reinforced',
+    REINFORCED_LEATHER.key,
+    [
+      [HARDENED_LEATHER.key, 2],
+      ['hide:spider', 1],
+    ],
+    { station: 'loom', xp: null },
+  ),
+  recipe(
+    'sew:dragonscale',
+    DRAGONSCALE_LEATHER.key,
+    [
+      [REINFORCED_LEATHER.key, 3],
+      ['hide:dragonling', 1],
+    ],
+    { station: 'loom', per: 3, xp: null },
+  ),
+]);
 /**
  * CLOTH-GEMS (2026-10-25; the player SaberGGaming's "Profession oversights", the owner: "No band aids" and, of Linen and
  * Wool, craft them - Professions-Arc 4.5, 50): THE CLOTH THE LOOM MAKES. Daggerfall grows no flax and keeps no sheep, so
@@ -1718,6 +1757,7 @@ export const WORK_RECIPES = Object.freeze([
   ...BURN_RECIPES,
   ...SAW_RECIPES,
   ...CURE_RECIPES,
+  ...LEATHER_RECIPES,
   ...WEAVE_RECIPES,
   ...SPIN_RECIPES,
   ...MASON_RECIPES,

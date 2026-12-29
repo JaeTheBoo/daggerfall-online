@@ -11,10 +11,12 @@ import {
   GROUND_WHERE,
   GROUND_WHERE_WORDS,
   PROF_RANK_MAX,
+  TIER_RANKS,
   fullWordsIn,
   goneIn,
   pickAxeBand,
   storesFullIn,
+  tierOpen,
 } from '../net/professionLaw.js';
 import { createMineAct } from '../systems/mineAct.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
@@ -110,13 +112,17 @@ export function gemRockMatrix(node) {
   return trs(x, y - ROCK_SUNK * ROCK_HEIGHT * scale, z, 0, turn, 0, scale, scale, scale);
 }
 
-/** What E does at a vein, or what it needs. Every rank may mine one, so no rank is ever short.
+/** What E does at a vein, or what it needs: a richer one asks a higher rank, as an ore of its tier does.
  *  @param {{ node: StoodVein, taken: boolean, counting: boolean, rank: number, pick: boolean, full: string | null }} asked
  *    `full` the words for no room left for the gem, or null while there is some */
 export function gemVeinPlan({ node, taken, counting, rank, pick, full }) {
   const plan = { harvest: 'ore', profession: 'mining', verb: gemNodeVerb(node), ready: false };
   if (taken) return { ...plan, rest: t('gather.gem.worked', 'worked today') };
   if (counting) return { ...plan, rest: 'being counted' };
+  if (!tierOpen(rank, node.tier)) {
+    const needsRank = TIER_RANKS[node.tier - 1];
+    return { ...plan, rest: t('gather.gem.needsRank', 'needs Mining {rank}', { rank: needsRank }), needsRank };
+  }
   if (!pick) return { ...plan, rest: t('gather.gem.needsPick', 'needs a Pick-Axe') };
   if (full) return { ...plan, rest: full };
   return { ...plan, rest: t('gather.gem.rank', 'Mining {rank}', { rank }), ready: true };

@@ -31,7 +31,7 @@
 // Not a DFU member. Ledger A (ELITE-GATES).
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase, magicOrBetter, sigilStone, SPOILS_SOURCE } from '../gate/gateSpoils.js';
-import { applyRarity, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';
+import { applyRarity, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';
 import { bossGems } from '../gems.js';
 import { bossCardRoll } from '../bossCards.js';
 import { mintPanoplyPiece } from '../aetheric.js'; // EG15: THE BATTLEMAGE'S PANOPLY's nine records - which piece, one draw
@@ -116,7 +116,7 @@ function rollPass(seed, lv, w, o) {
     pieces.map((p) => p.item),
     rolls,
   );
-  weaponSocketPass(
+  moreSocketsPass(
     pieces.map((p) => p.item),
     rolls,
   );

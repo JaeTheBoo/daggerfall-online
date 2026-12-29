@@ -328,8 +328,8 @@
   {
     "name": "PROF4-heartwood-two-steps",
     "file": "src/net/recipeLaw.js",
-    "old": "  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
-    "new": "  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key) steps++;\n  if (heartwood && takesHeartwood(r)) steps++;",
+    "old": "  if (r.metal === WARFORGED || hardened || (heartwood && takesHeartwood(r))) steps++;",
+    "new": "  if (r.metal === WARFORGED || hardened) steps++;\n  if (heartwood && takesHeartwood(r)) steps++;",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/net/prof4_service.test.js"

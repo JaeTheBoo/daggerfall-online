@@ -83,7 +83,13 @@ wearing.
   Daggerfall's own, which has no number. No line, band or rung moves.
 - The sockets a jeweler makes (`06-Systems/Gem-Sockets.md`; the owner approved the limits): a weapon can have three,
   armour or a shield two and an accessory one, whatever its size and rarity. No gem goes in one online, so they add no
-  power yet. Offline no gear has more than it is found with. No line, band or rung moves.
+  power yet. Found gear has none, one or two, so a weapon's third is the jeweler's alone. Offline a found two-handed
+  weapon has at most two gems and no longer three, and a found Rare or Legendary short blade or piece of armour can have
+  two in place of one. No line, band or rung moves.
+- Low metals of plate and mail stop more on a player (`Physical-Combat-Overhaul.md`; the owner approved the averages):
+  Iron plate 28% of a blow in place of 14%, Steel and Silver plate 30% in place of 22%, Elven plate 33% in place of 27%,
+  and mail of Iron to Dwarven 26 to 32% in place of 20 to 27%. The top, Daedric plate, did not move, and a foe's armour
+  is as it was. No line, band or rung moves.
 
 ## Code and tests
 

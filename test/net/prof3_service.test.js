@@ -55,8 +55,8 @@ test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece writ
   assert.equal(r.body.pieces.length, 1);
   const [{ provenance, record }] = r.body.pieces;
   assert.match(provenance, PROVENANCE_RE);
-  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 503, true, 'Silverthorn']);
-  assert.equal(s.xpOf(mac), xpForRank(55) + 603);
+  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 500, true, 'Silverthorn']);
+  assert.equal(s.xpOf(mac), xpForRank(55) + 600);
   for (const m of ['ingot:mithril', 'metal:copper', 'leather:cured']) assert.deepEqual(s.stores(mac, m), [], `${m} spent`);
   const v = await verifyProductRecord(record, s.identityPublic, { subtle: webcrypto.subtle });
   assert.equal(v.ok, true, v.why);
@@ -65,7 +65,7 @@ test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece writ
   assert.deepEqual([row.owner, row.char_id, row.maker, row.recipe, row.template, row.material, row.quality, row.record], [mac.id, mac.character, 'Silverthorn', 'longsword:mithril', 120, 5, r.body.quality, record]);
   const again = await s.call('/v1/prof/craft', body, mac.secret);
   assert.deepEqual([again.body.repeat, again.body.pieces[0].provenance, again.body.pieces[0].record], [true, provenance, record]);
-  assert.equal(s.xpOf(mac), xpForRank(55) + 603, 'once');
+  assert.equal(s.xpOf(mac), xpForRank(55) + 600, 'once');
   s.longswordInputs(mac);
   const second = await s.call('/v1/prof/craft', craft(mac, 'longsword:mithril'), mac.secret);
   assert.deepEqual([second.body.first, second.body.xp], [false, 100]);
@@ -92,7 +92,7 @@ test('PROF3 service: the quality is the service\'s roll on the margin, then a st
   assert.equal(await at('longsword:mithril', 0x00, { clean: true }), 2, 'Weaponsmith: the weapons a step more');
   assert.equal(await at('cuirass:mithril', 0x00, { clean: true }), 1, '...and not the armour');
   s.setXp(mac, xpForRank(55), 'smithing', { spec50: 'armoursmith' });
-  assert.equal(await at('chain-helm:steel', 0x00), 3, 'Armoursmith: the chain too - Steel\'s margin 45 bottoms at Fine, a step past it');
+  assert.equal(await at('mail-coif:steel', 0x00), 3, 'Armoursmith: the mail too - Steel\'s margin 45 bottoms at Fine, a step past it');
   assert.equal(await at('buckler:mithril', 0xff, { clean: true }), 4, 'Fine and two steps: Masterwork');
   s.setXp(mac, xpForRank(100), 'smithing', { spec50: 'weaponsmith' });
   assert.equal(await at('longsword:warforged', 0xff, { clean: true }), 4, 'margin 30\'s top and three steps: nothing past Masterwork');

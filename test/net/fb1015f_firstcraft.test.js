@@ -63,15 +63,15 @@ test('CRAFT-FIRST-SHOWN the law the words say: the patterns whose first lays on 
   // weave"; AUDIT WOVEN-PAYS: by the cloth's silver count (`silver`) - none standing, the condition said; one standing, the
   // count said, and no first
   const COUNTED = (n) => `20 Outfitting experience. Bolts of this cloth bought with silver and not yet used: ${n}. Until you have used that many, no piece of it earns a first-time bonus.`;
-  const CONDITION = '20 Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.';   // PIN MOVED (FIRST-BUDGET): Outfitting's share
+  const CONDITION = '20 Outfitting experience, and 504 more the first time you make this piece at this grade from cloth not bought with silver.';   // PIN MOVED (FIRST-BUDGET): Outfitting's share
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting'), CONDITION, 'no count said: the condition');
   assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 0), CONDITION);
   assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 1), COUNTED(1));
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting', {}, 12), COUNTED(12));
-  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
-  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
-  assert.equal(craftXpLine(recipeById('longsword:daedric'), 90, 'Smithing'), '140 Smithing experience, and 503 more the first time you make this piece at this grade.');
-  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 503 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the first whole - Smithing\'s share');
+  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 504 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
+  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 504 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
+  assert.equal(craftXpLine(recipeById('longsword:daedric'), 90, 'Smithing'), '140 Smithing experience, and 500 more the first time you make this piece at this grade.');
+  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 500 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the first whole - Smithing\'s share');
 });
 
 // ─── THE CRAFT'S WORD, FROM THE SERVICE'S ANSWER ─────────────────────
@@ -92,7 +92,7 @@ test('CRAFT-FIRST-SHOWN the craft\'s word, from the real Worker\'s answer throug
     return [r.data.xp, r.data.first, craftXpText(recipeById(id), r.data, 'Outfitting')];
   };
   assert.deepEqual(await word('garment-141:linen'), [20, true, '(+20 Outfitting experience. Cloth bought with silver earns no first-time bonus, so this piece\'s is still yours to earn)']);   // PIN MOVED (CLOTH-GEMS): the answer's `firstPaid` said; (WOVEN-PAYS): the wall named silver
-  assert.deepEqual(await word('garment-149:linen'), [538, true, '(+538 Outfitting experience, with the first-time bonus)']);   // PIN MOVED (FIRST-BUDGET): 20 and Outfitting's 518
+  assert.deepEqual(await word('garment-149:linen'), [524, true, '(+524 Outfitting experience, with the first-time bonus)']);   // PIN MOVED (FIRST-BUDGET): 20 and Outfitting's 504
   assert.deepEqual(await word('garment-149:linen'), [20, false, '(+20 Outfitting experience)'], 'once');
   assert.deepEqual(await word('garment-141:linen'), [20, true, '(+20 Outfitting experience. Cloth bought with silver earns no first-time bonus, so this piece\'s is still yours to earn)'], 'PIN MOVED (WOVEN-PAYS): the bought cloth\'s second - the first laid on none, so the pattern is not made and its first is still owed');
   // in the player's language: the drafts, read when said
@@ -105,7 +105,7 @@ test('CRAFT-FIRST-SHOWN the craft\'s word, from the real Worker\'s answer throug
     const shop = craftXpText(recipeById('garment-141:linen'), { xp: 20, first: true, firstPaid: false }, 'Outfitting');
     assert.equal(shop, tm.formatMessage(fr.get('prof.craft.xpFirstBought'), { xp: 20, profession: 'Outfitting' }));   // PIN MOVED (CLOTH-GEMS): the bought cloth's word
     assert.match(shop, /acheté avec de l’argent/);   // PIN MOVED (WOVEN-PAYS): the wall named silver
-    assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), tm.formatMessage(fr.get('prof.page.craft.xpFirst'), { xp: 20, more: 518, profession: 'Outfitting' }));
+    assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), tm.formatMessage(fr.get('prof.page.craft.xpFirst'), { xp: 20, more: 504, profession: 'Outfitting' }));
   } finally {
     tm.setLocale('en');
   }
@@ -159,10 +159,10 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
   // the first's XP is its track's share (recipeLaw FIRST_MAKE_SHARE)
   // PIN MOVED (CRAFT-HALL): the real Worker says what the character has made (profState's `made`), so a station says
   // the bonus is still to earn, not the rule (craftXpLine's `owed`)
-  const FIRST = (xp, prof, more = 503) => `${xp} ${prof} experience, plus a ${more.toLocaleString('en')} first-time bonus.`;
+  const FIRST = (xp, prof, more = 500) => `${xp} ${prof} experience, plus a ${more.toLocaleString('en')} first-time bonus.`;
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): with no bought cloth held the loom says the made cloth's 500 (ownSpend)
   // PIN MOVED (WOVEN-PAYS, FIELD BUGS 2026-10-26b): the wall named silver
-  const SHOP = (xp) => `${xp} Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.`;
+  const SHOP = (xp) => `${xp} Outfitting experience, and 504 more the first time you make this piece at this grade from cloth not bought with silver.`;
   try {
     draw();
     // THE LOOM, Outfitting 10: the Weavers' cloth alone says it earns none; a boot's Cured Leather and the leathers the 500
@@ -171,7 +171,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     assert.deepEqual([box('The Loom')[0], odds('The Loom'), box('The Loom')[1].at(-1)], ['Linen Straps - rank 0', '0%Crude50%Standard40%Fine10%Superior0%Masterwork', SHOP(20)]);
     press('The Loom', 'Boots');
     assert.equal(box('The Loom')[0], 'Linen Boots - rank 0');
-    assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 518));
+    assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 504));
     press('The Loom', 'Tools', true);
     press('The Loom', 'Fishing-Net');
     assert.equal(box('The Loom')[1].at(-1), SHOP(20), 'the report\'s Fishing-Net: none, and said');
@@ -180,7 +180,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Small Plain Rug - rank 10', SHOP(40)]);
     press('The Loom', 'Leather', true);
     press('The Loom', 'Cuirass');
-    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Leather Cuirass - rank 10', FIRST(40, 'Outfitting', 518)]);
+    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Leather Cuirass - rank 10', FIRST(40, 'Outfitting', 504)]);
     // THE ANVIL, Smithing 0: the Iron Dagger's 20 and its first; the Silver Dagger past the rank, no line
     press('The Anvil', 'Dagger');
     assert.deepEqual(box('The Anvil')[0], 'Iron Dagger - rank 0');

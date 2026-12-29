@@ -2,8 +2,8 @@
   {
     "name": "PVP-GUARD-a-row-swapped",
     "file": "src/combat/pcaao.js",
-    "old": "  const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? BLUNT_ROWS : EDGED_ROWS;",
-    "new": "  const rows = kind === 'unarmed' ? UNARMED_ROWS : kind === 'blunt' ? EDGED_ROWS : EDGED_ROWS;",
+    "old": "  return armourCut(armor, ownRow, kind, 100, naturalDamResist, modules, isPlayer(target));",
+    "new": "  return armourCut(armor, ownRow, kind === 'blunt' ? 'edged' : kind, 100, naturalDamResist, modules, isPlayer(target));",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ]

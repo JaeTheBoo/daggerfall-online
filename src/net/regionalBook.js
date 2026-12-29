@@ -45,6 +45,8 @@ export function createRegionalBook({ ask, now }) {
   let gemCrafting = false;
   /** Whether a try for a socket is open to this page, by the last answer: it is not before the first. */
   let sockets = false;
+  /** Whether the stations make mail, Brigandine and their leathers for this page, by the last answer. */
+  let chainArmour = false;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
   let wakePage = null;
   /** @type {Set<() => void>} */
@@ -74,6 +76,7 @@ export function createRegionalBook({ ask, now }) {
     gemVeins = veinsOpen;
     gemCrafting = answer.data.gems?.crafting === true;
     sockets = answer.data.gems?.sockets === true;
+    chainArmour = answer.data.gems?.chain === true;
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
     if (changed) told();
@@ -122,6 +125,12 @@ export function createRegionalBook({ ask, now }) {
     socketsOpen(wake) {
       askOnce(wake);
       return sockets;
+    },
+    /** Whether the stations make mail, Brigandine and their leathers for this page. Asks and wakes as gemCraftingOpen does.
+     *  @param {() => void} [wake] */
+    chainArmourOpen(wake) {
+      askOnce(wake);
+      return chainArmour;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

@@ -7,7 +7,7 @@ import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import { dice } from './unitRoll.js';
 import { signingKey } from './signing.js';
-import { gemCraftingOpen } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen } from './gemHarvest.js';
 import {
   profAsks,
   profShut,
@@ -25,6 +25,7 @@ import {
   recipeById,
   recipeInputs,
   recipeOpen,
+  isChainArmour,
   makerMark,
   dyeOk,
   MASTERWORK,
@@ -132,6 +133,7 @@ export async function masterWork(
   if (why) return { error: 'prof-master-lines' };
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };
   if (!(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
+  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const craft = masterTrackOf(r);
   const track = await trackRow(db, player.id, character, craft);

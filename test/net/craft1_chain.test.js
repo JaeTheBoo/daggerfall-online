@@ -62,7 +62,7 @@ test('CRAFT1 law: the works a chain may plan - every work of the forge, the work
     'ingot:iron', 'ingot:steel', 'ingot:silver', 'metal:brass', 'ingot:moonstone', 'ingot:dwarven', 'ingot:mithril', 'ingot:adamantium', 'ingot:ebony', 'ingot:orichalcum',
     'burn:pine',
     'saw:pine', 'saw:oak', 'saw:cherry', 'saw:teak', 'saw:mahogany', 'saw:ironwood', 'saw:ghostwood',
-    'cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear', 'cure:scorpion', 'cure:slaughterfish', 'cure:dreugh',   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's three hides
+    'cure:rat', 'cure:mudcrab', 'cure:bat', 'cure:wolf', 'cure:boar', 'cure:bear', 'cure:scorpion', 'cure:slaughterfish', 'cure:dreugh', 'sew:reinforced', 'sew:dragonscale',   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's three hides
     'weave:silk', 'weave:linen-north', 'spin:rat', 'spin:wolf', 'spin:boar', 'spin:bear',   // PIN MOVED (CLOTH-GEMS): the loom's Linen and Wool, the Ram Kit's Bear Hide last
     'cut:stone', 'mix:mortar',
   ]);

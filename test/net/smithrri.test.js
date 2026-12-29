@@ -95,7 +95,7 @@ test('SMITH-RRI DONE WHEN, through the real Worker: a Steel Light Flail and an I
     assert.equal(r.ok, true, `${id}: ${JSON.stringify(r)}`);
     made.push([id, r.data.first, r.data.xp, mintPieces(r.data)[0].templateIndex]);
   }
-  assert.deepEqual(made, [['lightflail:steel', true, craftXp(2, 10) + 503, 514], ['archersaxe:iron', true, craftXp(1, 10) + 503, 513]]);
+  assert.deepEqual(made, [['lightflail:steel', true, craftXp(2, 10) + 500, 514], ['archersaxe:iron', true, craftXp(1, 10) + 500, 513]]);
   const left = raw.prepare('SELECT material, SUM(qty) AS n FROM prof_stores WHERE player = ? GROUP BY material ORDER BY material').all(mac.id).map((x) => [x.material, Number(x.n)]).filter(([, n]) => n > 0);
   assert.deepEqual(left, [], 'every ingot and fitting spent');
 });

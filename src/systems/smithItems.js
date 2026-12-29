@@ -114,6 +114,7 @@ import { mendTold } from './mendTold.js'; // the kit's mend told to the home, so
 import { creditOwnMend, scaleFoundMark } from './item/foundMark.js'; // MEND-THIRD: a kit's mend credited; AUDIT MEND-THIRD L1-6: a temper moves the mark   // AUDIT ECON R2: the card's own percentage; MEND-WORN: the mend order's one home
 import { registerTabledLootHandler, registerEnemyLootExtra } from './loot/loot.js'; // REPAIR-EASE: the field kit's two loot doors
 import { itemLongName } from './item/itemInfo.js';
+import { rriVariantWord } from './roleplayRealismItems/rriItems.js';
 import './professions/profTemplates.js'; // the Repair Kit's row (692), registered with the ores and ingots
 import {
   applyRarity,
@@ -410,7 +411,11 @@ export function mintPiece(
     item.maxCondition = item.currentCondition = Math.max(1, Math.round(item.maxCondition * eff.condition));
     if (eff.weight !== 1)
       item.weightInKg = Math.round(unitWeightInKg({ ...item, weightInKg: undefined }) * eff.weight * 100) / 100;
-    if (q === MASTERWORK && mark) item.name = templateByIndex(r.templateIndex)?.name ?? item.name; // the mark is its name (itemNameParts)
+    if (q === MASTERWORK && mark) {
+      // the mark is its name (itemNameParts), before what the piece is made as: "Mail", "Brigandine"
+      const template = templateByIndex(r.templateIndex)?.name;
+      if (template) item.name = rriVariantWord(item) + template;
+    }
     if (r.kind === 'jewel') setJewel(item, r, hand); // PROF10: its metal's and its gem's name, points and worth
   }
   item.quality = q;

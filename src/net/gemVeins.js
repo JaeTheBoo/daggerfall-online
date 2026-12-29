@@ -1,6 +1,6 @@
 // @ts-check
-// What a gem vein or an Amber Tree gives. Each has one of three qualities. The quality and the gatherer's rank set the
-// grade of its gem in one roll, and a richer one gives extra low gems beside it. Now and then one gives an Unknown Gem
+// What a gem vein or an Amber Tree gives. Each has one of three qualities, and a richer one asks a higher rank. The
+// quality and the gatherer's rank set the grade of its gem in one roll, and a richer one gives extra low gems beside it. Now and then one gives an Unknown Gem
 // too, more likely after each that did not. The account service rolls a harvest (server-account/src/gemHarvest.js); the
 // page reads the qualities for its rocks and its words. Pure: odds and dice in, answers out.
 import { GEM_GRADES, gemId } from '../systems/loot/gemGrades.js';
@@ -8,8 +8,8 @@ import { topTierOf } from './professionLaw.js';
 import { pickByWeight } from './commonDraws.js';
 
 /**
- * A vein's quality: its weight among the veins, the low gems it adds, its own chance of an Unknown Gem, the tier its act is
- * worked at (a richer vein takes more strikes), and its odds of each grade (GEM_GRADES' order, in per cent) at each of
+ * A vein's quality: its weight among the veins, the low gems it adds, its own chance of an Unknown Gem, the tier it is
+ * worked at (which sets the rank it asks, as an ore's does, and how many strikes it takes), and its odds of each grade (GEM_GRADES' order, in per cent) at each of
  * ODDS_RANKS.
  * @typedef {{ id: string, weight: number, extras: number, unknown: number, actTier: number, odds: readonly (readonly number[])[] }} GemQuality
  */
@@ -102,7 +102,7 @@ export function gemFinds({ kind, vein, rank }, dice) {
   return { gem, extra: gemMaterial(kind, gradeAt(odds.slice(0, EXTRA_GRADES), dice())), extraQty: vein.extras };
 }
 
-/** The tier a gem vein's experience is reckoned at: the gatherer's own best, as a herb's is. Every rank may work one.
+/** The tier a gem vein's experience is reckoned at: the gatherer's own best, as a herb's is, whatever its quality.
  *  @param {number} rank */
 export const gemXpTier = (rank) => topTierOf(rank);
 

@@ -2,8 +2,8 @@
   {
     "name": "FIRST-BUDGET-share-off-by-one",
     "file": "src/net/recipeLaw.js",
-    "old": "  smithing: 503,\n  jewelcrafting: 2000,\n  outfitting: 518,\n  building: 1832,\n  provisioning: 3171,",
-    "new": "  smithing: 503,\n  jewelcrafting: 2000,\n  outfitting: 518,\n  building: 1831,\n  provisioning: 3171,",
+    "old": "  smithing: 500,\n  jewelcrafting: 2000,\n  outfitting: 504,\n  building: 1832,\n  provisioning: 3171,",
+    "new": "  smithing: 500,\n  jewelcrafting: 2000,\n  outfitting: 504,\n  building: 1831,\n  provisioning: 3171,",
     "tests": [
       "test/net/firstbudget_law.test.js"
     ],
@@ -12,18 +12,18 @@
   {
     "name": "FIRST-BUDGET-smithing-share-moved",
     "file": "src/net/recipeLaw.js",
-    "old": "  smithing: 503,\n  jewelcrafting: 2000,\n  outfitting: 518,\n  building: 1832,\n  provisioning: 3171,",
-    "new": "  smithing: 502,\n  jewelcrafting: 2000,\n  outfitting: 518,\n  building: 1832,\n  provisioning: 3171,",
+    "old": "  smithing: 500,\n  jewelcrafting: 2000,\n  outfitting: 504,\n  building: 1832,\n  provisioning: 3171,",
+    "new": "  smithing: 499,\n  jewelcrafting: 2000,\n  outfitting: 504,\n  building: 1832,\n  provisioning: 3171,",
     "tests": [
       "test/net/firstbudget_law.test.js"
     ],
-    "note": "Smithing's share one XP short: at 502 Smithing takes a 171st craft to Master."
+    "note": "Smithing's share under the floor: its own would derive less than 500 now, so the floor is its share."
   },
   {
     "name": "FIRST-BUDGET-share-past-the-least",
     "file": "src/net/recipeLaw.js",
-    "old": "  smithing: 503,\n  jewelcrafting: 2000,\n  outfitting: 518,\n  building: 1832,\n  provisioning: 3171,",
-    "new": "  smithing: 503,\n  jewelcrafting: 2000,\n  outfitting: 519,\n  building: 1832,\n  provisioning: 3171,",
+    "old": "  smithing: 500,\n  jewelcrafting: 2000,\n  outfitting: 504,\n  building: 1832,\n  provisioning: 3171,",
+    "new": "  smithing: 500,\n  jewelcrafting: 2000,\n  outfitting: 505,\n  building: 1832,\n  provisioning: 3171,",
     "tests": [
       "test/net/firstbudget_law.test.js"
     ],

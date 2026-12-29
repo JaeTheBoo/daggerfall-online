@@ -90,8 +90,8 @@ export const CRAFTED_FAMILIES = Object.freeze([
   Object.freeze(['kits', 'Repair Kits']),
   Object.freeze([SOCKET_KIT_FAMILY, SOCKET_KIT_FAMILY]), // its words are the page's (ui/craftedFamilies.js)
   Object.freeze(['furniture', 'Furniture']),
-  // PROF7: the loom's - the leather armour, the clothing (its dye carried with the piece), the rugs, tapestries and skins
-  Object.freeze(['leather', 'Leather Armor']),
+  // PROF7: the loom's - the leather armour and the Brigandine, the clothing (its dye carried with the piece), the rugs, tapestries and skins
+  Object.freeze(['leather', 'Leather and Brigandine']),
   Object.freeze(['clothing', 'Clothing']),
   Object.freeze(['furnishings', 'Furnishings']),
   // PROF11: the mason's bench's - the Sculptor's column, bench, font and plinth (recipeLaw STONE_DECOR)

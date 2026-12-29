@@ -29,7 +29,7 @@ test('a listable piece of a material nothing yields yet is never commissioned, a
   assert.equal(listable.filter((r) => r.kind === 'jewel').length, 18, 'six pieces in three metals');
   for (const r of RETIRED_JEWEL_RECIPES) assert.equal(commissionable(r.id), false, `${r.id}: nobody can make it any more`);
   const daedric = listable.filter((r) => /:daedric$/.test(r.id));
-  assert.equal(daedric.length, 29, 'every Daedric work the anvil makes');   // PIN MOVED (SMITH-RRI): the Light Flail and the Archer's Axe
+  assert.equal(daedric.length, 28 + 1 + 7 + 7, 'every Daedric work: the anvil\'s weapons, plate, shields, kit and mail, and the loom\'s Brigandine');
   for (const r of daedric) assert.equal(commissionable(r.id), true, r.id);
   assert.equal(listable.filter((r) => /:(warforged|standard)$/.test(r.id) && !commissionUnyielded(r.id)).length, 28 + 76, 'the Spoils\' pieces are commissioned');   // PIN MOVED (SMITH-RRI): two Warforged weapons more
   for (const r of listable.filter((x) => !commissionUnyielded(x.id))) assert.equal(commissionable(r.id), true, r.id);

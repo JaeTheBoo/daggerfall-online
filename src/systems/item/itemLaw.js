@@ -68,6 +68,7 @@ import { gemListsFor, gemAffixKey, isSpellAffix } from '../loot/gemAffixes.js';
 import { TRADEOFF_IDS } from '../loot/tradeoffPicks.js';
 import { ILIAC_CARD_TEMPLATE, CARD_BINDER_TEMPLATE, BINDER_DECKS_MAX } from '../iliac/iliacItems.js';
 import { POTENT } from '../../net/alchemyLaw.js';
+import { COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE } from '../roleplayRealismItems/rriItems.js';
 import { BANDAGE_TEMPLATE } from '../roleplayRealismItems/rriRealism.js';
 import { LAW_ONLY } from './lawLeafRows.js';   // the rows of the homes that cannot load headless
 import { DEX_ENEMY_IDS } from '../enemyExpansion/dexIds.js';   // SOUL-LAW: the mod's fifty, whose souls a gem holds - read from its tables, no install
@@ -148,7 +149,7 @@ const CLASSIC_GROUPS = (() => {
  *  (test/systems/item/int1_itemlaw.test.js): every custom index a producer mints, in the group it mints it in. */
 export const CUSTOM_TEMPLATE_GROUPS = Object.freeze({
   Weapons: Object.freeze([513, 514, 560, 561, 562, 563]),   // HAND-WRAPS: 563
-  Armor: Object.freeze([515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526]),
+  Armor: Object.freeze([515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE]),
   Gems: Object.freeze([570, 571, ...GEM_GRADE_TEMPLATES]),   // GEM2: the graded gems (systems/gems.js)
   Jewellery: Object.freeze([]),
   Furniture: Object.freeze([696, 697, 698, 699]),

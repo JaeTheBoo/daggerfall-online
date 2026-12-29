@@ -252,7 +252,7 @@ test('QL11 noteAct: an unknown kind is refused with a warning and never reaches 
 
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 const known = (it) => Object.assign(it, { isIdentified: true });
-const lootOn = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setWeaponSocketsForTests(null); };
+const lootOn = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setMoreSocketsForTests(null); };
 
 test('QL11 piece-reforged (systems/reforge.js reforgePiece): heard once when the line is rolled again and paid; a refused reforge says nothing (mutants: the act before the refusals)', () => {
   lootOn();
@@ -273,7 +273,7 @@ test('QL11 gem-socketed (systems/reforge.js setGemPiece): heard once when the ge
   listen();
   try {
     const holder = known(LR.applyRarity(createWeapon(122, 1), 'rare', lcg(3)));
-    holder.sockets = Array(LR.socketMax(holder)).fill(LR.SOCKET_EMPTY);
+    holder.sockets = Array(2).fill(LR.SOCKET_EMPTY);
     const me = { isPlayer: true, items: [holder], goldPieces: 0 };
     assert.equal(setGemPiece(holder, 'ruby', me, 0).ok, false, 'no Ruby in the pack');
     assert.deepEqual(heard, []);

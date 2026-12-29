@@ -265,7 +265,9 @@ test('RRI2 realisticEnemyEquipment: the armor ladder, the archer\'s quiver, the 
   assert.equal(getArmorTemplateIndex('ChestArmor', false, true, () => 0.9), RRI_ITEM.Jerkin, 'coin flip 1: the Jerkin');
   assert.equal(getArmorTemplateIndex('ChestArmor', true, false, () => 0.9), RRI_ITEM.Hauberk, 'chain: the Hauberk');
   assert.equal(getArmorTemplateIndex('Head', false, true, () => 0.9), RRI_ITEM.Helmet);
-  assert.equal(getArmorTemplateIndex('Gloves', true, false, () => 0.9), RRI_ITEM.Gloves, 'no chain gloves: the leather pair');
+  assert.equal(getArmorTemplateIndex('Gloves', true, false, () => 0.9), RRI_ITEM.MailGloves, 'chain: the Mail Gloves');
+  assert.equal(getArmorTemplateIndex('Head', true, false, () => 0.9), RRI_ITEM.Coif, 'and the Coif');
+  assert.equal(getArmorTemplateIndex('Gloves', false, true, () => 0.9), RRI_ITEM.Gloves);
   assert.equal(getArmorTemplateIndex('ChestArmor', false, false, () => 0.9), 102, 'no preference: classic');
   on('newArmor', false);
   assert.equal(getArmorTemplateIndex('ChestArmor', false, true, () => 0.9), 102, 'newArmor off: classic');

@@ -8,10 +8,11 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 
 import {
-  RECIPES, SMITH_RECIPES, recipeById, recipeOpen, WEAPON_PRODUCTS, PLATE, SHIELDS, CHAIN, TOOLS, INGOT_MATERIAL, ARMOR_CHAIN, ARMOR_PLATE,
+  RECIPES, SMITH_RECIPES, recipeById, recipeOpen, WEAPON_PRODUCTS, PLATE, SHIELDS, MAIL, RETIRED_CHAIN_RECIPES, TOOLS, INGOT_MATERIAL, ARMOR_CHAIN, ARMOR_PLATE,
   QUALITY_ROWS, qualityOdds, rollQuality, qualitySteps, craftQuality, QUALITY_EFFECTS, TOOL_LIFE, takesQuality, craftXp,
-  craftCount, firstCraftXp, HEAT_ACT, heatWindow, glowAt, heatBand, makerName, MAKER_MAX, pieceLines, MASTERWORK,
+  craftCount, firstCraftXp, HEAT_ACT, heatWindow, glowAt, heatBand, makerName, MAKER_MAX, pieceLines, MASTERWORK, takesGems,
 } from '../../src/net/recipeLaw.js';
+import { COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { SMITH_STOCK, stockOf, withdrawable, TIER_RANKS, materialOf } from '../../src/net/professionLaw.js';
 import { herbTier } from '../../src/net/nodeLaw.js';
 import { mintProductRecord, readProductRecord, verifyProductRecord, productRecordValid } from '../../src/net/productRecord.js';
@@ -19,9 +20,9 @@ import { MARKS_KINDS } from '../../src/net/marksLaw.js';
 
 const subtle = webcrypto.subtle;
 
-test('PROF3 law: 9.3\'s recipes - the weapons, the plate and the shields at every metal, the chain at Steel, the tools at Iron, the kits at every metal but the Warforged\'s; each its ingots and fittings', () => {
+test('PROF3 law: 9.3\'s recipes - the weapons, the plate and the shields at every metal, the mail at the ten metals, the tools at Iron, the kits at every metal but the Warforged\'s; each its ingots and fittings', () => {
   // PROF4: the anvil's are SMITH_RECIPES now; RECIPES holds the workbench's beside them (prof4_law)
-  assert.equal(SMITH_RECIPES.length, (WEAPON_PRODUCTS.length + PLATE.length + SHIELDS.length) * 11 + CHAIN.length + TOOLS.length + 10);
+  assert.equal(SMITH_RECIPES.length, (WEAPON_PRODUCTS.length + PLATE.length + SHIELDS.length) * 11 + MAIL.length * 10 + TOOLS.length + 10);
   assert.ok(SMITH_RECIPES.every((r) => r.profession === 'smithing' && RECIPES.includes(r)));
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'one id a recipe');
   const ins = (id) => recipeById(id).inputs.map((i) => [i.key, i.n]);
@@ -33,9 +34,13 @@ test('PROF3 law: 9.3\'s recipes - the weapons, the plate and the shields at ever
   assert.deepEqual(ins('cuirass:silver'), [['ingot:silver', 6], ['leather:cured', 2]]);
   assert.deepEqual([ins('helm:iron'), ins('buckler:iron'), ins('greaves:iron')], [[['ingot:iron', 2], ['leather:cured', 1]], [['ingot:iron', 3], ['leather:cured', 1]], [['ingot:iron', 4], ['leather:cured', 1]]]);
   assert.deepEqual([ins('roundshield:iron'), ins('kiteshield:iron'), ins('towershield:iron')].map((x) => x[0][1]), [3, 4, 5]);
-  assert.deepEqual(CHAIN.map((p) => [p.id, p.ingots]), [['chain-cuirass', 5], ['chain-greaves', 3], ['chain-helm', 2], ['chain-lpauldron', 2], ['chain-rpauldron', 2], ['chain-gauntlets', 2], ['chain-boots', 2]], 'the plate piece x 0.75, rounded up');
-  assert.deepEqual(ins('chain-cuirass:steel'), [['ingot:steel', 5]], 'Steel only, nothing else');
-  assert.equal(recipeById('chain-cuirass:iron'), null);
+  assert.deepEqual(MAIL.map((p) => [p.id, p.templateIndex, p.ingots]), [['mail-hauberk', 515, 5], ['mail-chausses', 516, 3], ['mail-coif', COIF_TEMPLATE, 2], ['mail-lspaulder', 517, 2], ['mail-rspaulder', 518, 2], ['mail-gloves', MAIL_GLOVES_TEMPLATE, 2], ['mail-sollerets', 519, 2]], 'the plate piece x 0.75, rounded up');
+  assert.deepEqual(ins('mail-hauberk:daedric'), [['ingot:daedric', 5]], 'ingots and nothing else');
+  assert.equal(recipeById('mail-hauberk:warforged'), null, 'the ten metals, never the Warforged');
+  // the plain chain in Steel is made no more: its recipes are read for the pieces they made
+  assert.deepEqual(RETIRED_CHAIN_RECIPES.map((r) => r.id), ['cuirass', 'greaves', 'helm', 'lpauldron', 'rpauldron', 'gauntlets', 'boots'].map((id) => `chain-${id}:steel`));
+  assert.ok(RETIRED_CHAIN_RECIPES.every((r) => r.retired === true && r.material === ARMOR_CHAIN && !RECIPES.includes(r) && recipeById(r.id) === r && !takesGems(r)));
+  assert.deepEqual([ins('chain-cuirass:steel'), recipeById('chain-cuirass:steel').name], [[['ingot:steel', 5]], 'Chain Cuirass']);
   assert.deepEqual([ins('woodaxe:iron'), ins('pickaxe:iron'), ins('sickle:iron'), ins('spade:iron')], [
     [['ingot:iron', 2], ['plank:pine', 1]], [['ingot:iron', 2], ['plank:pine', 1]], [['ingot:iron', 1], ['plank:pine', 1]], [['ingot:iron', 2], ['plank:oak', 1]]]);
   assert.deepEqual(ins('kit:mithril'), [['ingot:mithril', 1], ['leather:cured', 1]]);
@@ -44,7 +49,7 @@ test('PROF3 law: 9.3\'s recipes - the weapons, the plate and the shields at ever
   // the piece is DFU's: its template and its material
   const ls = recipeById('longsword:mithril');
   assert.deepEqual([ls.templateIndex, ls.material, ls.name, ls.family], [120, 5, 'Mithril Longsword', 'weapons']);
-  assert.deepEqual([recipeById('cuirass:ebony').material, recipeById('chain-helm:steel').material, recipeById('towershield:daedric').material], [ARMOR_PLATE + 7, ARMOR_CHAIN, ARMOR_PLATE + 9]);
+  assert.deepEqual([recipeById('cuirass:ebony').material, recipeById('mail-coif:steel').material, recipeById('towershield:daedric').material], [ARMOR_PLATE + 7, ARMOR_PLATE + 1, ARMOR_PLATE + 9]);
   assert.deepEqual([recipeById('longsword:moonstone').name, recipeById('longsword:orichalcum').name, recipeById('longsword:warforged').material], ['Elven Longsword', 'Orcish Longsword', INGOT_MATERIAL['ingot:ebony']], 'Warforged counts as Ebony');
   assert.deepEqual([recipeById('spade:iron').templateIndex, recipeById('woodaxe:iron').templateIndex], [1606, 1600], 'Foraging\'s own templates');
 });
@@ -54,7 +59,7 @@ test('PROF3 law: a recipe\'s rank is its material\'s tier\'s (0 10 25 40 55 70 9
   assert.deepEqual(['dagger:iron', 'dagger:steel', 'dagger:silver', 'dagger:moonstone', 'dagger:dwarven', 'dagger:mithril', 'dagger:adamantium', 'dagger:ebony', 'dagger:orichalcum', 'dagger:daedric', 'dagger:warforged'].map(rank),
     [0, 10, 25, 40, 40, 55, 70, 70, 70, 90, 70]);
   assert.deepEqual(TIER_RANKS, [0, 10, 25, 40, 55, 70, 90]);
-  assert.deepEqual(['woodaxe:iron', 'sickle:iron', 'spade:iron', 'chain-boots:steel', 'kit:daedric'].map(rank), [0, 0, 10, 10, 90]);
+  assert.deepEqual(['woodaxe:iron', 'sickle:iron', 'spade:iron', 'mail-sollerets:steel', 'kit:daedric'].map(rank), [0, 0, 10, 10, 90]);
   assert.equal(recipeOpen(recipeById('longsword:mithril'), 54), false);
   assert.equal(recipeOpen(recipeById('longsword:mithril'), 55), true);
 });
@@ -78,8 +83,8 @@ test('PROF3 law: the quality - the margin\'s four rows, a roll on them, a step e
 });
 
 test('PROF3 law: the XP - 20 x the tier, a quarter more than two tiers below the rank\'s top, Smithing\'s first-make share the first; the heat\'s band and glow; the maker\'s name; a piece\'s lines', () => {
-  assert.deepEqual([craftXp(5, 55) + firstCraftXp(recipeById('longsword:mithril')), craftXp(5, 55), craftXp(1, 55), craftXp(1, 25), craftXp(7, 100)], [603, 100, 5, 20, 140]);
-  assert.equal(firstCraftXp(recipeById('longsword:mithril')), 503, 'Smithing\'s share');
+  assert.deepEqual([craftXp(5, 55) + firstCraftXp(recipeById('longsword:mithril')), craftXp(5, 55), craftXp(1, 55), craftXp(1, 25), craftXp(7, 100)], [600, 100, 5, 20, 140]);
+  assert.equal(firstCraftXp(recipeById('longsword:mithril')), 500, 'Smithing\'s share');
   assert.deepEqual(HEAT_ACT, { strikes: 3, periodS: 2, bandLo: 0.62, bandW: 0.2, gapS: 0.35 });
   assert.deepEqual(heatWindow(1).map((x) => +x.toFixed(3)), [0.62, 0.82]);
   assert.deepEqual(heatWindow(1.3).map((x) => +x.toFixed(3)), [0.62, 0.88]);

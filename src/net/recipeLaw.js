@@ -37,6 +37,8 @@ import {
   HIDES,
   CURED_LEATHER,
   HARDENED_LEATHER,
+  REINFORCED_LEATHER,
+  DRAGONSCALE_LEATHER,
   SKINNING_KNIFE,
   COUNTER_ONLY,
   CUT_STONE,
@@ -103,7 +105,7 @@ const TIN = 'metal:tin',
   OAK = 'plank:oak',
   PINE = 'plank:pine';
 /**
- * @typedef {{ id: string, name: string, kind: 'weapon'|'plate'|'shield'|'chain'|'tool'|'kit', templateIndex: number,
+ * @typedef {{ id: string, name: string, kind: 'weapon'|'plate'|'shield'|'mail'|'chain'|'tool'|'kit', templateIndex: number,
  *   ingots: number, also: readonly (readonly [string, number])[] }} Product
  */
 /** @returns {Product} */
@@ -187,9 +189,31 @@ export const SHIELDS = Object.freeze([
   product('kiteshield', 'Kite Shield', 'shield', 111, 4, [[OAK, 1]]),
   product('towershield', 'Tower Shield', 'shield', 112, 5, [[OAK, 1]]),
 ]);
-/** The chain (the plate's seven - DFU has no chain shield): the plate piece's ingots x 0.75 rounded up, nothing else. */
-export const CHAIN = Object.freeze(
-  PLATE.map((p) => product(`chain-${p.id}`, p.name, 'chain', p.templateIndex, Math.ceil(p.ingots * 0.75))),
+/** The ingots of a mail piece and of a Brigandine one, as a share of those of the plate piece worn in its place. */
+const MAIL_INGOTS = 0.75;
+const BRIGANDINE_SHARE = 0.5;
+/** The ingots the plate piece `plateId` takes. @param {string} plateId */
+const plateIngots = (plateId) => PLATE.find((p) => p.id === plateId)?.ingots ?? 0;
+/** The mail set, in the ten metals: Roleplay & Realism's five pieces and the Coif and Mail Gloves (rriItems.js), each
+ *  named with the plate piece it stands in for. Ingots and nothing else. */
+export const MAIL = Object.freeze(
+  /** @type {[string, string, number, string][]} */ ([
+    ['hauberk', 'Hauberk', 515, 'cuirass'],
+    ['chausses', 'Chausses', 516, 'greaves'],
+    ['coif', 'Coif', 1942, 'helm'],
+    ['lspaulder', 'Left Spaulder', 517, 'lpauldron'],
+    ['rspaulder', 'Right Spaulder', 518, 'rpauldron'],
+    ['gloves', 'Gloves', 1943, 'gauntlets'],
+    ['sollerets', 'Sollerets', 519, 'boots'],
+  ]).map(([id, name, templateIndex, plateId]) =>
+    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS)),
+  ),
+);
+/** The plain chain the anvil made before the mail set, in Steel alone: the plate's seven pieces at its ingots' share. */
+const PLAIN_CHAIN = Object.freeze(
+  PLATE.map((p) =>
+    product(`chain-${p.id}`, `Chain ${p.name}`, 'chain', p.templateIndex, Math.ceil(p.ingots * MAIL_INGOTS)),
+  ),
 );
 /** Foraging's tools (FORAGE0 14.7), at Iron: their templates are Foraging's own (foragingLaw.js FT). PROF7: and the
  *  Skinning Knife (603, the port's own - FORAGE0 14.7's row), 1 Iron Ingot and 1 Pine Plank at rank 0. */
@@ -229,7 +253,8 @@ export const kitReach = (kit) =>
 
 /** The metals a recipe is made in: every ingot but the Daedric's and the Warforged's for the tools (Iron alone). */
 const SMITH_INGOTS = Object.freeze(INGOTS.map((i) => i.key));
-const KIT_INGOTS = Object.freeze(SMITH_INGOTS.filter((k) => k !== WARFORGED));
+/** The ten metals' own ingots: what the kits, the mail set and Brigandine are made in. */
+const METAL_INGOTS = Object.freeze(SMITH_INGOTS.filter((k) => k !== WARFORGED));
 
 /**
  * @typedef {{ id: string, product: string, name: string, kind: string, family: string,
@@ -247,24 +272,28 @@ const FAMILY = Object.freeze({
   weapon: 'weapons',
   plate: 'armour',
   shield: 'armour',
+  mail: 'armour',
   chain: 'armour',
   tool: 'tools',
   kit: 'kits',
 });
+/** The smith's kinds whose piece carries its metal as armour does, from the plate materials up. */
+const METAL_ARMOUR = Object.freeze(['plate', 'shield', 'mail']);
+/** A metal's word, as a recipe names it. @param {string} metal */
+const metalWord = (metal) => (metal === WARFORGED ? 'Warforged' : METAL_WORDS[INGOT_MATERIAL[metal]]);
 /** @returns {Recipe} */
 function recipeOf(p, metal) {
   const m = INGOT_MATERIAL[metal];
   const tier = p.kind === 'tool' ? (TOOL_TIER[p.id] ?? 1) : minedMaterial(metal).tier;
-  const material =
-    p.kind === 'plate' || p.kind === 'shield'
-      ? ARMOR_PLATE + m
-      : p.kind === 'chain'
-        ? ARMOR_CHAIN
-        : p.kind === 'weapon'
-          ? m
-          : 0;
-  const word = metal === WARFORGED ? 'Warforged' : METAL_WORDS[m];
-  const name = p.kind === 'chain' ? `Chain ${p.name}` : p.kind === 'tool' ? p.name : `${word} ${p.name}`;
+  const material = METAL_ARMOUR.includes(p.kind)
+    ? ARMOR_PLATE + m
+    : p.kind === 'chain'
+      ? ARMOR_CHAIN
+      : p.kind === 'weapon'
+        ? m
+        : 0;
+  const word = metalWord(metal);
+  const name = p.kind === 'chain' || p.kind === 'tool' ? p.name : `${word} ${p.name}`;
   return Object.freeze({
     id: `${p.id}:${metal.slice('ingot:'.length)}`,
     product: p.id,
@@ -277,7 +306,7 @@ function recipeOf(p, metal) {
     material,
     tier,
     rank: TIER_RANKS[tier - 1],
-    pattern: p.kind === 'chain' ? `Chain ${p.name}` : p.name,
+    pattern: p.name,
     madeOf: word, // CRAFT2
     inputs: Object.freeze([
       Object.freeze({ key: metal, n: p.ingots }),
@@ -285,14 +314,19 @@ function recipeOf(p, metal) {
     ]),
   });
 }
-/** EVERY RECIPE the anvil knows, in its window's order: the weapons, the plate, the shields at every metal; the chain
- *  at Steel; the tools at Iron; the kits at every metal. */
+/** EVERY RECIPE the anvil knows, in its window's order: the weapons, the plate, the shields at every metal; the mail
+ *  set at the ten metals; the tools at Iron; the kits at every metal. */
 export const SMITH_RECIPES = Object.freeze([
   ...[...WEAPON_PRODUCTS, ...PLATE, ...SHIELDS].flatMap((p) => SMITH_INGOTS.map((metal) => recipeOf(p, metal))),
-  ...CHAIN.map((p) => recipeOf(p, 'ingot:steel')),
+  ...MAIL.flatMap((p) => METAL_INGOTS.map((metal) => recipeOf(p, metal))),
   ...TOOLS.map((p) => recipeOf(p, 'ingot:iron')),
-  ...KIT_INGOTS.map((metal) => recipeOf(KIT_PRODUCT, metal)),
+  ...METAL_INGOTS.map((metal) => recipeOf(KIT_PRODUCT, metal)),
 ]);
+/** The seven plain chain recipes the mail set took the place of. No anvil makes them; a piece made by one keeps its
+ *  record, and a chain piece found is still tempered by them. @type {readonly Recipe[]} */
+export const RETIRED_CHAIN_RECIPES = Object.freeze(
+  PLAIN_CHAIN.map((p) => Object.freeze({ ...recipeOf(p, 'ingot:steel'), retired: true })),
+);
 
 // ─── CARPENTRY (PROF0 9.3, 25) ───────────────────────────────────────
 
@@ -548,6 +582,40 @@ export const LEATHER_PIECES = Object.freeze(
     ['boots', 'Boots', 108, 2],
   ].map((a) => Object.freeze(a)),
 );
+/** The leather each metal's Brigandine is sewn on: a better metal asks a better one. It is a need and never a step. */
+export const BRIGANDINE_LEATHER = Object.freeze({
+  'ingot:iron': CURED_LEATHER.key,
+  'ingot:steel': CURED_LEATHER.key,
+  'ingot:silver': CURED_LEATHER.key,
+  'ingot:moonstone': HARDENED_LEATHER.key,
+  'ingot:dwarven': HARDENED_LEATHER.key,
+  'ingot:mithril': HARDENED_LEATHER.key,
+  'ingot:adamantium': REINFORCED_LEATHER.key,
+  'ingot:ebony': REINFORCED_LEATHER.key,
+  'ingot:orichalcum': REINFORCED_LEATHER.key,
+  'ingot:daedric': DRAGONSCALE_LEATHER.key,
+});
+/** The Brigandine set, Roleplay & Realism's seven (rriItems.js): each piece's word, its template and the piece worn in
+ *  its place, whose plate gives half its ingots and whose leather gives half its leather. */
+export const BRIGANDINE = Object.freeze(
+  /** @type {[string, string, number, string][]} */ ([
+    ['jerkin', 'Jerkin', 520, 'cuirass'],
+    ['cuisse', 'Cuisse', 521, 'greaves'],
+    ['helmet', 'Helmet', 522, 'helm'],
+    ['lvambrace', 'Left Vambrace', 525, 'lpauldron'],
+    ['rvambrace', 'Right Vambrace', 526, 'rpauldron'],
+    ['gloves', 'Gloves', 524, 'gauntlets'],
+    ['boots', 'Boots', 523, 'boots'],
+  ]).map(([id, word, templateIndex, worn]) =>
+    Object.freeze({
+      id: `brigandine-${id}`,
+      name: `Brigandine ${word}`,
+      templateIndex,
+      ingots: Math.ceil(plateIngots(worn) * BRIGANDINE_SHARE),
+      leather: Math.ceil(Number(LEATHER_PIECES.find(([piece]) => piece === worn)?.[3] ?? 0) * BRIGANDINE_SHARE),
+    }),
+  ),
+);
 /**
  * DFU's CLOTHING (MensClothing 141-181, WomensClothing 182-216), each its 9.3 size - small a bolt, middle two, large
  * three, boots a bolt and a Cured Leather. Every one takes a dye: AUDIT 32 L3 - DFU's "unchangeable" shirts (178, 179,
@@ -691,8 +759,8 @@ function outfitting({
     inputs: Object.freeze(inputs.map(([key, n]) => Object.freeze({ key, n }))),
   });
 }
-/** EVERY RECIPE the loom knows, in its window's order: the leather armour in its two leathers; every garment in each
- *  cloth; the rugs, tapestries and skins; the Fishing-Net. */
+/** EVERY RECIPE the loom knows, in its window's order: the leather armour in its two leathers; the Brigandine in the ten
+ *  metals; every garment in each cloth; the rugs, tapestries and skins; the Fishing-Net. */
 export const OUTFITTING_RECIPES = Object.freeze([
   ...LEATHER_PIECES.flatMap(([id, name, t, n]) =>
     [CURED_LEATHER, HARDENED_LEATHER].map((l) =>
@@ -710,6 +778,28 @@ export const OUTFITTING_RECIPES = Object.freeze([
         madeOf: l.name, // CRAFT2
       }),
     ),
+  ),
+  ...BRIGANDINE.flatMap((piece) =>
+    METAL_INGOTS.map((metal) => {
+      const leather = BRIGANDINE_LEATHER[metal];
+      return outfitting({
+        id: `${piece.id}:${metal.slice('ingot:'.length)}`,
+        name: `${metalWord(metal)} ${piece.name}`,
+        kind: 'brigandine',
+        family: 'leather',
+        templateIndex: piece.templateIndex,
+        tier: tierOfKey(metal),
+        metal,
+        material: ARMOR_PLATE + INGOT_MATERIAL[metal],
+        leather,
+        inputs: [
+          [metal, piece.ingots],
+          [leather, piece.leather],
+        ],
+        pattern: piece.name,
+        madeOf: metalWord(metal),
+      });
+    }),
   ),
   ...GARMENTS.flatMap(([t, name, size]) =>
     CLOTHS.map((c) =>
@@ -1260,15 +1350,16 @@ export const jewelPoints = (r, templatePoints, hand = null, how = {}) =>
 // ─── The gems of a craft ─────────────────────────────────────────────
 
 /** The kinds of recipe whose piece has affixes, and so takes gems: the smith's weapons and armour, the workbench's
- *  Staves and bows, the loom's leather and garments, the jeweler's pieces. */
+ *  Staves and bows, the loom's leather, Brigandine and garments, the jeweler's pieces. */
 export const GEM_CRAFT_KINDS = Object.freeze([
   'weapon',
   'staff',
   'bow',
   'plate',
   'shield',
-  'chain',
+  'mail',
   'leather',
+  'brigandine',
   'garment',
   'jewel',
 ]);
@@ -1403,7 +1494,14 @@ export const SOCKET_KIT_RECIPES = Object.freeze(
   }),
 );
 /** Every recipe a piece may have been made by, a kit's and the retired ones too: what the Market's reads name. */
-export const RECIPES_EVER = Object.freeze([...RECIPES, ...SOCKET_KIT_RECIPES, ...RETIRED_JEWEL_RECIPES]);
+export const RECIPES_EVER = Object.freeze([
+  ...RECIPES,
+  ...SOCKET_KIT_RECIPES,
+  ...RETIRED_CHAIN_RECIPES,
+  ...RETIRED_JEWEL_RECIPES,
+]);
+/** The kinds the switch `chainArmour` opens (net/jewelParts.js): the mail set and Brigandine, in every metal. */
+export const isChainArmour = (/** @type {Recipe|null|undefined} */ r) => r?.kind === 'mail' || r?.kind === 'brigandine';
 const BY_ID = new Map(RECIPES_EVER.map((r) => [r.id, r]));
 /** The southern recipes retired when a plant of both groups became one ingredient, each read as its northern twin, so
  *  a craft kept or written under one still reads. */
@@ -1412,13 +1510,13 @@ const RETIRED_IDS = new Map(
     (id) => /** @type {[string, string]} */ ([`${id}:south`, `${id}:north`]),
   ),
 );
-/** A recipe by its id (`longsword:mithril`, `chain-cuirass:steel`, `kit:iron`, `table-small:oak`), or null. */
+/** A recipe by its id (`longsword:mithril`, `mail-hauberk:steel`, `kit:iron`, `table-small:oak`), or null. */
 export const recipeById = (id) => (typeof id === 'string' ? (BY_ID.get(RETIRED_IDS.get(id) ?? id) ?? null) : null);
 
 // ─── CRAFT2: PATTERNS, NOT A MATRIX (Professions-Arc 41.2) ─────────────
 
 /**
- * A RECIPE'S PATTERN: the piece it makes, whatever it is made of - its `product` (`longsword`, `chain-cuirass`,
+ * A RECIPE'S PATTERN: the piece it makes, whatever it is made of - its `product` (`longsword`, `mail-hauberk`,
  * `garment-163`, `arrows`, `stew`, `ring`). A station lists its patterns, and the material is chosen from what is held
  * (ui/professions/profPages.js); the service's recipes stand as they are - a craft still asks `longsword:mithril`. FACT, pinned: no
  * product id is two professions'.
@@ -1517,9 +1615,9 @@ export function rollQuality(u, odds) {
   return odds.length - 1;
 }
 /** The steps a craft takes, each source at most one (PROF0 9.2): the clean act (the honest bound, 5.1), the family's
- *  specialisation (Weaponsmith the weapons, Armoursmith the plate, the chain and the shields; PROF4: Bowyer the bows;
- *  PROF7: Tailor the clothing, Leatherworker the leather armour), a Warforged ingot, a Heartwood or (PROF7) Hardened
- *  Leather - one step between them (9.2's "Heartwood or a Warforged ingot"; 9.3's "the tier 4-6 leathers' step"). */
+ *  specialisation (Weaponsmith the weapons, Armoursmith the plate, the mail and the shields; Bowyer the bows; Tailor
+ *  the clothing, Leatherworker the leather armour and the Brigandine), a Warforged ingot, a Heartwood or leather armour's
+ *  Hardened Leather - one step between them. Brigandine's leather is what its metal asks, and adds none. */
 export function qualitySteps(r, { clean = false, spec50 = null, heartwood = false } = {}) {
   let steps = clean ? 1 : 0;
   if (
@@ -1530,7 +1628,8 @@ export function qualitySteps(r, { clean = false, spec50 = null, heartwood = fals
     (spec50 === 'leatherworker' && r.family === 'leather')
   )
     steps++;
-  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;
+  const hardened = r.kind === 'leather' && r.leather === HARDENED_LEATHER.key;
+  if (r.metal === WARFORGED || hardened || (heartwood && takesHeartwood(r))) steps++;
   return steps;
 }
 /** The quality a craft is made at: the roll, then the steps; nothing past Masterwork. */
@@ -1647,9 +1746,9 @@ export const FIRST_MAKE_FLOOR = 500;
  *  Provisioning's four dishes would derive 16,735 and reach Journeyman in two dishes, and Jewelcrafting's few pieces
  *  4,043 and reach it in seven, so each keeps a share that still leaves most of the way to the bench. */
 export const FIRST_MAKE_SHARE = Object.freeze({
-  smithing: 503,
+  smithing: 500,
   jewelcrafting: 2000,
-  outfitting: 518,
+  outfitting: 504,
   building: 1832,
   provisioning: 3171,
 });

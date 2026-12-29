@@ -59,7 +59,7 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.match(itemLongName(sword), /Mithril .*Longsword/, 'named for its metal and its kind, whatever its affixes add');
   assert.equal(itemLongName(sword).startsWith('Silverthorn\'s '), sword.quality === 4, 'and signed where it is a Masterwork');
   assert.equal(book.held('ingot:mithril') + book.held('metal:copper') + book.held('leather:cured'), 0, 'the Stores spent, as the answer said');
-  assert.equal(book.track('smithing').xp, xpForRank(55) + 603);
+  assert.equal(book.track('smithing').xp, xpForRank(55) + 600);
   assert.equal(book.pendingCrafts, 0);
 });
 

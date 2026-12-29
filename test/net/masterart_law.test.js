@@ -38,10 +38,10 @@ test('a Master\'s work is made of every wearable piece whose material holds thre
   assert.equal(MASTER_RANK, PROF_RANK_MAX);
   const taken = RECIPES.filter(masterRecipe);
   assert.deepEqual(taken, RECIPES.filter((r) => gemPlaces(r) === MASTER_LINES), 'three places, and nothing else asked');
-  assert.deepEqual([...new Set(taken.map((r) => r.kind))].sort(), ['bow', 'chain', 'garment', 'jewel', 'leather', 'plate', 'shield', 'staff', 'weapon'].filter((kind) => taken.some((r) => r.kind === kind)));
+  assert.deepEqual([...new Set(taken.map((r) => r.kind))].sort(), ['bow', 'brigandine', 'garment', 'jewel', 'leather', 'mail', 'plate', 'shield', 'staff', 'weapon'].filter((kind) => taken.some((r) => r.kind === kind)));
   assert.deepEqual([...new Set(taken.filter((r) => r.kind === 'jewel').map((r) => r.metal))], ['metal:platinum']);
   assert.deepEqual(['dagger:iron', 'cuirass:dwarven', 'staff:teak', 'leather-cuirass:cured', 'garment-141:silk', 'ring:gold:set', 'ring:platinum:ruby', 'wand:ghostwood:ruby', 'kit:iron'].filter((id) => masterRecipe(recipeById(id))), []);
-  assert.deepEqual(['dagger:mithril', 'cuirass:ebony', 'staff:mahogany', 'longbow:ghostwood', 'leather-cuirass:hardened', 'garment-141:standard', 'ring:platinum:set'].filter((id) => !masterRecipe(recipeById(id))), []);
+  assert.deepEqual(['dagger:mithril', 'cuirass:ebony', 'mail-hauberk:mithril', 'brigandine-jerkin:daedric', 'staff:mahogany', 'longbow:ghostwood', 'leather-cuirass:hardened', 'garment-141:standard', 'ring:platinum:set'].filter((id) => !masterRecipe(recipeById(id))), []);
   assert.deepEqual(['dagger:mithril', 'staff:mahogany', 'leather-cuirass:hardened', 'ring:platinum:set'].map((id) => masterTrackOf(recipeById(id))), ['smithing', 'building', 'outfitting', 'jewelcrafting'], 'each its craft\'s track');
 });
 

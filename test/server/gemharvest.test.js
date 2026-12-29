@@ -195,6 +195,26 @@ for (const [where, corner, mountain, wood] of PLACES) {
       }
       assert.equal(rig.misses(), null, 'and nothing counted');
     }));
+
+  test(`${where}, a richer vein or Amber Tree is refused below its rank and given at it`, () =>
+    atNow(async () => {
+      for (const [quality, rank] of /** @type {[string, number][]} */ ([
+        ['plentiful', 25],
+        ['bountiful', 55],
+      ])) {
+        for (const [kind, ground, nodesOf] of /** @type {[string, any, (ground: any) => any[]][]} */ ([
+          [GEM_VEIN, mountain, gemVeins],
+          [AMBER_TREE, wood, amberTrees],
+        ])) {
+          const node = nodesNear(corner, kind, ground, nodesOf, 120).find((one) => one.quality.id === quality);
+          assert.ok(node, `a ${quality} ${kind}`);
+          const answerAt = async (/** @type {number} */ held) =>
+            (await (await stand(ground, { rank: held })).harvest(node.key, ground)).body;
+          assert.equal((await answerAt(rank - 1)).error, 'prof-rank', `${quality} ${kind} at ${rank - 1}`);
+          assert.equal((await answerAt(rank)).error, undefined, `${quality} ${kind} at ${rank}`);
+        }
+      }
+    }));
 }
 
 /** A Firmament of every star that raises what mining and logging give. */
@@ -384,7 +404,7 @@ test("the switches: veins shut to everyone at off, to all but developers at dev,
         { character: rig.gatherer.character },
         rig.gatherer.secret,
       );
-      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true }, `${state}`);
+      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true }, `${state}`);
       const { body } = await rig.harvest(vein.key, mountain);
       assert.equal(body.error ?? null, open ? null : 'prof-gems-off', state);
     }

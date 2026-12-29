@@ -24,7 +24,7 @@
 // Not a DFU member. Ledger A (KETCH).
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase } from '../gate/gateSpoils.js';
-import { applyRarity, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';
+import { applyRarity, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';
 import { rareOrBetter } from '../superDungeon/sdSpoils.js';
 import { createThunderlock, createPellets } from '../thunderlock.js';
 import { createPistolet } from '../pistolet.js';
@@ -137,7 +137,7 @@ export function rollKetchSpoils(seed, level) {
     pieces.map((p) => p.item),
     rolls,
   );
-  weaponSocketPass(
+  moreSocketsPass(
     pieces.map((p) => p.item),
     rolls,
   );

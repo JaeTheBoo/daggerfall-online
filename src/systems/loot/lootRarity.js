@@ -85,8 +85,7 @@ import { weaponSkillUsed } from '../../characters/weapons.js';   // LOOT1: a wea
 import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
 import { enchantmentName, enchantmentParamName } from '../enchantmentCatalogue.js';
 import { rollSigil, sigilOnline, SIGIL_BANDS } from '../sigil/sigil.js';   // SIGIL1: a weapon won online may carry a sigil
-import { SLOT_RULES, WEAPON_HANDS } from '../../characters/equipRules.js';   // LOOT14: a garment's slot - the feet lean to the feet's skills; GEM1: a weapon's hands, its sockets
-import { THUNDERLOCK_TEMPLATE } from '../../characters/thunderlockIds.js';   // GEM1: the Thunderlock holds a two-hander's sockets - a leaf with no imports
+import { SLOT_RULES } from '../../characters/equipRules.js';   // LOOT14: a garment's slot - the feet lean to the feet's skills
 import { dressClassOf } from '../clothingStanding.js';   // LOOT14: a garment's standing leans to its dress
 import { survivalOn } from '../survival/switch.js';   // LOOT14: the warmth and weatherproof lines' reader - a leaf
 import { hoodCapable } from '../survival/temperature.js';   // LOOT15: Unseen answers a hood (HOOD-SAID's one law)
@@ -1380,15 +1379,15 @@ const nameAround = (base, tier, affixes) => {
  *  name"): A NAME IS THE LADDER'S, OR THE PIECE'S OWN. The ladder's is its words around its BASE, read off the piece -
  *  never off its name (AUDIT FB1025i A1-A5: a name parsed by the lines it had kept a curse's or an unset gem's word
  *  stale, and a name an older reforge had broken broken). The base a piece's name is built around now: a crafted jewel's
- *  recipe name (smithItems.js setJewel - "Silver Ruby Ring"), a Masterwork's bare template (mintPiece - its maker's mark
- *  names it), else the Roleplay & Realism: Items word and the template (rarityName's). */
+ *  recipe name (smithItems.js setJewel - "Silver Ruby Ring"), else the Roleplay & Realism: Items word and the template
+ *  (rarityName's) - a Masterwork's with no word of its lines, its maker's mark names it (mintPiece). */
 const markNamed = (item) => item?.quality === MASTERWORK && typeof item.maker === 'string' && item.maker !== '' && !!recipeById(item.recipe);
 function ladderBase(item) {
   const template = templateByIndex(item?.templateIndex)?.name;
   const r = recipeById(item?.recipe);
   if (r?.kind === 'jewel') return r.name;
   if (template == null) return null;
-  return markNamed(item) ? template : rriVariantWord(item) + template;
+  return rriVariantWord(item) + template;
 }
 /** NAME-KEPT: every word a line of `tier` may put on the `slot` side of a name (a line that does something never names a
  *  piece - LOOT4), kept by tier and side. */
@@ -1601,7 +1600,7 @@ export function rollLootRarity(items, sourceIn, { rolls = Math.random, luck = 50
   cursePass([...minted, ...dressed], rolls);   // LOOT16: one Rare or Legendary in twelve cursed, after that
   socketPass(minted, rolls);   // LOOT20: and a socket, after the curse (a garment never takes one)
   items.push(...rollLateFinds({ ...source, luck }, rolls));   // LOOT21: the late finds - the Ayleid stones - after all of it
-  weaponSocketPass(minted, rolls);   // GEM1: the weapons' own sockets, after every draw before them (law 9)
+  moreSocketsPass(minted, rolls);   // GEM1: a weapon's own sockets and every piece's second, after every draw before them (law 9)
   items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)
   damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)
   techniquePass(minted, rolls);   // TECH1: a weapon's technique - after even GEM2's find and TRUE-CURSE's damning (law 9: every draw above is the one it was)
@@ -1998,8 +1997,8 @@ export function enchantmentWords(row) {
  *  band, is never reforged or honed, and never names the piece (the gems' lines are last, after the lines that name a
  *  Rare). Unset, the gem shatters.
  *  GEM1 (bible/06-Systems/Gem-Sockets.md section 3): A SOCKET LIST. `sockets` - one to three values, each 'empty' or
- *  the gem set in it, a declared item field - where LOOT20 wrote one string (`socket`): a weapon holds as many as its
- *  size (socketMax), and the weapons' own pass (weaponSocketPass) gives the rest. LOOT20's string is still READ wherever
+ *  the gem set in it, a declared item field - where LOOT20 wrote one string (`socket`): the second pass
+ *  (moreSocketsPass) gives a found piece the rest. LOOT20's string is still READ wherever
  *  a socket is read (socketsOf) - a save, a room's memory, a listing written before - and the first write makes it the
  *  list. */
 export const SOCKET_PER_MILLE = Object.freeze({ rare: 150, legendary: 300 });
@@ -2041,25 +2040,14 @@ export function gemKindOf(item) {
   const at = GEM_GRADE_TEMPLATES.indexOf(item.templateIndex);
   return at < 0 ? null : ALL_GEM_IDS[GEM_IDS.length + at];
 }
-/** The most sockets a piece is FOUND with, by its size: a short blade one, a one-handed weapon two, a two-handed one
- *  three - DFU's own hands table (WEAPON_HANDS: 'Both'), read without the bow-hand setting so a piece's sockets never
- *  move with a switch, and the Thunderlock with the two-handers; a piece of armour or a jewel one; none for ammunition,
- *  a garment or anything else. A jeweler makes the rest, up to socketGear.js socketMost. */
-export const WEAPON_SOCKETS = Object.freeze({ short: 1, one: 2, two: 3 });
-export function socketMax(item) {
-  if (!SOCKET_GROUPS.includes(item?.group)) return 0;
-  if (item.group !== 'Weapons') return 1;
-  if (isAmmunition(item)) return 0;
-  const t = item.templateIndex;
-  if (weaponSkillUsed(t) === SKILLS.ShortBlade) return WEAPON_SOCKETS.short;
-  return WEAPON_HANDS[t] === 'Both' || t === THUNDERLOCK_TEMPLATE ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;
-}
-/** The most sockets a door's pass gives this piece at its tier - a Rare's or a Legendary's its size; a Magic WEAPON one
- *  (the weapons' pass gives it); none else. */
+/** The most sockets a piece is found with, its own most apart (socketGear.js socketMost): only a jeweler makes the third. */
+export const FOUND_SOCKETS_MOST = 2;
+/** The most sockets a door's passes give this piece at its tier: a Rare or a Legendary weapon, piece of armour or shield
+ *  two, an accessory one; a Magic weapon one; none else. @param {any} item */
 export function socketCap(item) {
-  const max = socketMax(item);
-  if (item?.rarity === 'rare' || item?.rarity === 'legendary') return max;
-  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, max) : 0;
+  const most = Math.min(FOUND_SOCKETS_MOST, socketMost(item));
+  if (item?.rarity === 'rare' || item?.rarity === 'legendary') return most;
+  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, most) : 0;
 }
 /** GEM1: A PIECE'S SOCKETS, in order - the list, or LOOT20's one string as a list of one; none for a piece without. */
 export function socketsOf(item) {
@@ -2099,23 +2087,23 @@ export function socketPass(pieces, rolls = Math.random) {
   }
   return given;
 }
-/** GEM1: THE WEAPONS' OWN PASS, after every draw a door already makes (the late finds' too - law 9): a laddered weapon
- *  with no socket gets one (WEAPON_SOCKET_PER_MILLE), then each further socket up to its size by MORE_SOCKET_PER_MILLE,
- *  stopping at the first miss - a Magic weapon holds one. Answers the weapons it gave a socket. */
+/** THE SECOND PASS, after every draw a door already makes (the late finds' too - law 9): a laddered weapon with no socket
+ *  gets one (WEAPON_SOCKET_PER_MILLE), then any piece with a socket gets each further one up to its cap
+ *  (MORE_SOCKET_PER_MILLE), stopping at the first miss. Answers the pieces it gave a socket. */
 export const WEAPON_SOCKET_PER_MILLE = Object.freeze({ magic: 120, rare: 250, legendary: 400 });
 export const MORE_SOCKET_PER_MILLE = Object.freeze({ rare: 300, legendary: 450 });
-let _weaponSockets = null;
+let _moreSockets = null;
 /** Tests only: `{ first, more }` per mille for every tier (null puts the tables back). */
-export function _setWeaponSocketsForTests(t) { _weaponSockets = t; }
-export function weaponSocketPass(pieces, rolls = Math.random) {
+export function _setMoreSocketsForTests(t) { _moreSockets = t; }
+export function moreSocketsPass(pieces, rolls = Math.random) {
   const given = [];
   if (!lootRarityOn()) return given;
   for (const it of pieces ?? []) {
-    const cap = it?.group === 'Weapons' ? socketCap(it) : 0;
+    const cap = socketCap(it);
     if (!cap) continue;
     const list = [...socketsOf(it)];
-    const first = _weaponSockets?.first ?? WEAPON_SOCKET_PER_MILLE[it.rarity] ?? 0;
-    const more = _weaponSockets?.more ?? MORE_SOCKET_PER_MILLE[it.rarity] ?? 0;
+    const first = it.group === 'Weapons' ? (_moreSockets?.first ?? WEAPON_SOCKET_PER_MILLE[it.rarity] ?? 0) : 0;
+    const more = _moreSockets?.more ?? MORE_SOCKET_PER_MILLE[it.rarity] ?? 0;
     let gave = false;
     if (!list.length) {
       if (!(first > 0) || !(rolls() * 1000 < first)) continue;   // a chance of none costs a seed no draw

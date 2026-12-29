@@ -65,8 +65,8 @@ import {
   professionName,
 } from './professionLaw.js';
 
-/** The deepest a chain plans. FACT: no product's works are more than two deep (the Iron Ingot and the Charcoal under the
- *  Steel), so the bound is a guard, never a limit a real recipe meets. */
+/** The deepest a chain plans. No product's works are more than three deep (the cure and the Reinforced Leather under the
+ *  Dragonscale), so the bound is a guard, never a limit a real recipe meets. */
 export const CHAIN_DEPTH = 4;
 
 /** A material's tier, the ladder's (professionLaw materialOf) - 0 for a key no table names. CLOTH-GEMS: and for an herb, read

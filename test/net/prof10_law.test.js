@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  JEWEL_METALS, JEWEL_GEMS, JEWEL_PIECES, EVERY_JEWEL_PIECE, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES, RECIPES, RECIPES_EVER, SOCKET_KIT_RECIPES, COOKING_RECIPES, recipeById, gemWord,
+  JEWEL_METALS, JEWEL_GEMS, JEWEL_PIECES, EVERY_JEWEL_PIECE, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES, RETIRED_CHAIN_RECIPES, RECIPES, RECIPES_EVER, SOCKET_KIT_RECIPES, COOKING_RECIPES, recipeById, gemWord,
   GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY, GEM_POINTS, GEMCUTTER_POINTS, JEWEL_HAND_GOLDSMITH, JEWEL_HAND_GEMCUTTER,
   jewelHand, jewelHandOk, jewelPointsPct, jewelPoints, masterworkSpec, recipeInputs, qualityOdds, takesQuality, takesGems, gemPlaces,
   takesHeartwood, qualitySteps, craftXp, firstCraftPays, recipeOpen, craftCount, firstCraftXp, pieceLines,
@@ -60,7 +60,7 @@ test('the recipes that named their one gem are closed: no bench lists one, none 
   assert.equal(RETIRED_JEWEL_RECIPES.length, 504);
   assert.ok(RETIRED_JEWEL_RECIPES.every((r) => r.retired === true && !takesGems(r) && gemPlaces(r) === 0 && !commissionable(r.id) && recipeById(r.id) === r));
   assert.deepEqual(RETIRED_JEWEL_RECIPES.filter((r) => RECIPES.includes(r)), []);
-  assert.equal(RECIPES_EVER.length, RECIPES.length + 504 + SOCKET_KIT_RECIPES.length, 'and the Socket Kits, on a tab of their own');
+  assert.equal(RECIPES_EVER.length, RECIPES.length + 504 + RETIRED_CHAIN_RECIPES.length + SOCKET_KIT_RECIPES.length, 'and the plain chain, and the Socket Kits, on a tab of their own');
   assert.equal(new Set(RECIPES_EVER.map((r) => r.id)).size, RECIPES_EVER.length, 'every id its own');
   const names = (id) => { const r = recipeById(id); return [r.name, r.tier, r.rank, r.inputs.map((i) => `${i.n} ${i.key}`).join()]; };
   assert.deepEqual(names('ring:platinum:pearl'), ['Platinum Black Pearl Ring', 5, 55, '1 metal:platinum,1 gem:pearl']);

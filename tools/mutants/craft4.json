@@ -2,8 +2,8 @@
   {
     "name": "CRAFT4-law-kinds-no-garment",
     "file": "src/net/temperLaw.js",
-    "old": "export const TEMPER_KINDS = Object.freeze(['weapon', 'plate', 'shield', 'chain', 'leather', 'garment']);",
-    "new": "export const TEMPER_KINDS = Object.freeze(['weapon', 'plate', 'shield', 'chain', 'leather']);",
+    "old": "  'brigandine',\n  'garment',\n]);",
+    "new": "  'brigandine',\n]);",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -67,8 +67,8 @@
   {
     "name": "CRAFT4-law-chain-as-plate",
     "file": "src/net/temperLaw.js",
-    "old": "    if ((m & 0xff00) === ARMOR_CHAIN) return RECIPES.find((r) => r.kind === 'chain' && r.templateIndex === t) ?? null;",
-    "new": "    if (m === ARMOR_CHAIN + 1) return RECIPES.find((r) => r.kind === 'chain' && r.templateIndex === t) ?? null;",
+    "old": "    if ((m & 0xff00) === ARMOR_CHAIN) return RETIRED",
+    "new": "    if (m === ARMOR_CHAIN + 1) return RETIRED",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -76,8 +76,8 @@
   {
     "name": "CRAFT4-law-plate-any-metal",
     "file": "src/net/temperLaw.js",
-    "old": "    return (\n      RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t && r.material === m) ??\n      null\n    );",
-    "new": "    return RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t) ?? null;",
+    "old": "      RECIPES.find((r) => METAL_ARMOUR_KINDS.includes(r.kind) && r.templateIndex === t && r.material === m) ?? null",
+    "new": "      RECIPES.find((r) => METAL_ARMOUR_KINDS.includes(r.kind) && r.templateIndex === t) ?? null",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -85,8 +85,8 @@
   {
     "name": "CRAFT4-law-no-shield",
     "file": "src/net/temperLaw.js",
-    "old": "    return (\n      RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t && r.material === m) ??\n      null\n    );",
-    "new": "    return RECIPES.find((r) => r.kind === 'plate' && r.templateIndex === t && r.material === m) ?? null;",
+    "old": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail', 'brigandine']);",
+    "new": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'mail', 'brigandine']);",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -640,5 +640,15 @@
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
+  },
+  {
+    "name": "CRAFT4-law-no-brigandine",
+    "file": "src/net/temperLaw.js",
+    "old": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail', 'brigandine']);",
+    "new": "const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail']);",
+    "tests": [
+      "test/net/craft4_temper.test.js"
+    ],
+    "why": "A found Brigandine piece is tempered in its metal."
   }
 ]

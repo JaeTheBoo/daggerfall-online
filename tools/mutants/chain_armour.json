@@ -1,0 +1,263 @@
+[
+  {
+    "name": "CHAIN-ARMOUR-a-foe-raised",
+    "file": "src/combat/pcaao.js",
+    "old": "  const raised = onPlayer ? playerRowOf(item, kind) : null;",
+    "new": "  const raised = playerRowOf(item, kind);",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "A foe's armour keeps the mod's rows."
+  },
+  {
+    "name": "CHAIN-ARMOUR-no-raise",
+    "file": "src/combat/pcaao.js",
+    "old": "  const raised = onPlayer ? playerRowOf(item, kind) : null;",
+    "new": "  const raised = null;",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "A player's first metals stop more than the mod's rows do."
+  },
+  {
+    "name": "CHAIN-ARMOUR-silver-plate-not-raised",
+    "file": "src/combat/pcaao.js",
+    "old": "    [ARMOR_MATERIAL.Silver]: STEEL_PLATE_ROWS,\n",
+    "new": "",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "Silver plate reads Steel's raised row."
+  },
+  {
+    "name": "CHAIN-ARMOUR-dwarven-mail-not-raised",
+    "file": "src/combat/pcaao.js",
+    "old": "    [ARMOR_MATERIAL.Dwarven]: { unarmed: [0.62, 0.86], blunt: [0.72, 0.88], edged: [0.7, 0.85], average: [0.68, 0.86] },\n",
+    "new": "",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "Dwarven mail is over Dwarven Brigandine."
+  },
+  {
+    "name": "CHAIN-ARMOUR-worn-plate-under-mail",
+    "file": "src/combat/pcaao.js",
+    "old": "{ unarmed: [0.72, 0.9], blunt: [0.72, 0.89], edged: [0.72, 0.88], average: [0.72, 0.89] }",
+    "new": "{ unarmed: [0.72, 0.99], blunt: [0.72, 0.99], edged: [0.72, 0.99], average: [0.72, 0.99] }",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "A worn plate piece still leads a worn mail one."
+  },
+  {
+    "name": "CHAIN-ARMOUR-mail-in-warforged",
+    "file": "src/net/recipeLaw.js",
+    "old": "  ...MAIL.flatMap((p) => METAL_INGOTS.map((metal) => recipeOf(p, metal))),",
+    "new": "  ...MAIL.flatMap((p) => [...METAL_INGOTS, WARFORGED].map((metal) => recipeOf(p, metal))),",
+    "tests": [
+      "test/net/prof3_law.test.js"
+    ],
+    "why": "No mail is made of Warforged Steel."
+  },
+  {
+    "name": "CHAIN-ARMOUR-mail-as-plate",
+    "file": "src/net/recipeLaw.js",
+    "old": "const METAL_ARMOUR = Object.freeze(['plate', 'shield', 'mail']);",
+    "new": "const METAL_ARMOUR = Object.freeze(['plate', 'shield']);",
+    "tests": [
+      "test/net/prof3_law.test.js"
+    ],
+    "why": "Mail is made in its metal."
+  },
+  {
+    "name": "CHAIN-ARMOUR-a-cheap-leather-for-orcish",
+    "file": "src/net/recipeLaw.js",
+    "old": "  'ingot:orichalcum': REINFORCED_LEATHER.key,",
+    "new": "  'ingot:orichalcum': HARDENED_LEATHER.key,",
+    "tests": [
+      "test/net/prof7_law.test.js"
+    ],
+    "why": "Orcish Brigandine takes Reinforced Leather."
+  },
+  {
+    "name": "CHAIN-ARMOUR-daedric-without-dragonscale",
+    "file": "src/net/recipeLaw.js",
+    "old": "  'ingot:daedric': DRAGONSCALE_LEATHER.key,",
+    "new": "  'ingot:daedric': REINFORCED_LEATHER.key,",
+    "tests": [
+      "test/net/prof7_law.test.js"
+    ],
+    "why": "Daedric Brigandine takes Dragonscale Leather."
+  },
+  {
+    "name": "CHAIN-ARMOUR-a-step-from-brigandines-leather",
+    "file": "src/net/recipeLaw.js",
+    "old": "  const hardened = r.kind === 'leather' && r.leather === HARDENED_LEATHER.key;",
+    "new": "  const hardened = r.leather === HARDENED_LEATHER.key;",
+    "tests": [
+      "test/net/prof7_law.test.js"
+    ],
+    "why": "Hardened Leather's quality step is plain leather armour's."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-old-chain-still-made",
+    "file": "src/net/recipeLaw.js",
+    "old": "{ ...recipeOf(p, 'ingot:steel'), retired: true }",
+    "new": "recipeOf(p, 'ingot:steel')",
+    "tests": [
+      "test/net/prof3_law.test.js"
+    ],
+    "why": "The Steel chain the mail set replaced is not made again."
+  },
+  {
+    "name": "CHAIN-ARMOUR-brigandine-outside-the-switch",
+    "file": "src/net/recipeLaw.js",
+    "old": " r?.kind === 'mail' || r?.kind === 'brigandine';",
+    "new": " r?.kind === 'mail';",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "The switch closes Brigandine too."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-switch-unread-at-the-craft",
+    "file": "server-account/src/professions.js",
+    "old": "  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "The service refuses the craft while the switch is shut."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-switch-unread-at-the-work",
+    "file": "server-account/src/professions.js",
+    "old": "  if (LEATHER_RECIPES.some((work) => work.id === r.id) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "The two leathers close with the armour."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-switch-unread-at-the-masters-work",
+    "file": "server-account/src/masterWork.js",
+    "old": "  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "A Master's mail waits for the switch too."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-switch-of-another-part",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "openTo((await gemSwitches(ctx)).chainArmour, player, env)",
+    "new": "openTo((await gemSwitches(ctx)).sockets, player, env)",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "The switch is its own."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-page-told-of-another-part",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "    chain: openTo(switches.chainArmour, player, env),",
+    "new": "    chain: true,",
+    "tests": [
+      "test/net/chainarmour_service.test.js",
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "The page hears the switch as it stands."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-page-guesses-open",
+    "file": "src/net/regionalBook.js",
+    "old": "    chainArmour = answer.data.gems?.chain === true;",
+    "new": "    chainArmour = true;",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The page lists the armour only on the service's word."
+  },
+  {
+    "name": "CHAIN-ARMOUR-listed-while-shut",
+    "file": "src/ui/professions/profPages.js",
+    "old": "(!recipes.some(isChainArmour) || _provider?.chainArmourOpen?.(frameWake(rerender)) === true ? recipes : recipes.filter((r) => !isChainArmour(r)))",
+    "new": "recipes",
+    "tests": [
+      "test/ui/chainarmourstations.test.js"
+    ],
+    "why": "A station lists no armour the service refuses."
+  },
+  {
+    "name": "CHAIN-ARMOUR-leathers-sewn-while-shut",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (p.chainArmourOpen?.(frameWake(rerender)) === true) works(LEATHER_RECIPES,",
+    "new": "  works(LEATHER_RECIPES,",
+    "tests": [
+      "test/ui/chainarmourstations.test.js"
+    ],
+    "why": "The loom offers no leather the service refuses."
+  },
+  {
+    "name": "CHAIN-ARMOUR-no-essence-from-mail",
+    "file": "src/net/alchemyLaw.js",
+    "old": "([...TEMPLATES_JSON, ...RRI_TEMPLATES, ...MAIL_PIECE_TEMPLATES])",
+    "new": "([...TEMPLATES_JSON, ...RRI_TEMPLATES])",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "A Coif comes apart to its points' Essence."
+  },
+  {
+    "name": "CHAIN-ARMOUR-no-essence-from-the-mods-pieces",
+    "file": "src/net/alchemyLaw.js",
+    "old": "([...TEMPLATES_JSON, ...RRI_TEMPLATES, ...MAIL_PIECE_TEMPLATES])",
+    "new": "([...TEMPLATES_JSON, ...MAIL_PIECE_TEMPLATES])",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "So does every piece the mod adds."
+  },
+  {
+    "name": "CHAIN-ARMOUR-a-masterwork-without-its-word",
+    "file": "src/systems/smithItems.js",
+    "old": "item.name = rriVariantWord(item) + template;",
+    "new": "item.name = template;",
+    "tests": [
+      "test/net/chainarmour_service.test.js"
+    ],
+    "why": "A Masterwork's name says Mail or Brigandine."
+  },
+  {
+    "name": "CHAIN-ARMOUR-a-chain-foe-in-leather-gloves",
+    "file": "src/systems/enemyExpansion/dexEquipment.js",
+    "old": "  Gloves: RRI_ITEM.MailGloves,",
+    "new": "  Gloves: RRI_ITEM.Gloves,",
+    "tests": [
+      "test/systems/enemyExpansion/dex6_equipment.test.js"
+    ],
+    "why": "A foe that prefers chain wears the Mail Gloves."
+  },
+  {
+    "name": "CHAIN-ARMOUR-the-coif-unregistered",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "  registerCustomTemplates(MAIL_PIECE_TEMPLATES);\n",
+    "new": "",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "The two pieces are items of the game."
+  },
+  {
+    "name": "CHAIN-ARMOUR-mail-folds-to-fur",
+    "file": "src/systems/roleplayRealismItems/rriItems.js",
+    "old": " || cls.inventoryTextureArchive === null) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/systems/rri1_items.test.js"
+    ],
+    "why": "Only the light set folds to fur."
+  }
+]

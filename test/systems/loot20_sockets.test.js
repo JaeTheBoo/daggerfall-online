@@ -149,7 +149,7 @@ test('LOOT20: a set gem\'s line through every reader - the fold, LOOT12\'s cap, 
 
 test('LOOT20: the door\'s pass - a Rare 150 in a thousand, a Legendary 300, never a garment; after every draw the door made; a body\'s kit too; off nothing', () => {
   on();
-  LR._setWeaponSocketsForTests({ first: 0, more: 0 });   // GEM1: the weapons' own pass held off - LOOT20's alone is measured here
+  LR._setMoreSocketsForTests({ first: 0, more: 0 });   // GEM1: the weapons' own pass held off - LOOT20's alone is measured here
   LR.registerGemFind(null);   // GEM2: and the gem find, the door's last draw since, which a socket's draw moves
   try {
     const n = { rare: 0, legendary: 0 }, s = { rare: 0, legendary: 0 };
@@ -207,7 +207,7 @@ test('LOOT20: the door\'s pass - a Rare 150 in a thousand, a Legendary 300, neve
     assert.deepEqual(LR.socketPass([known(LR.applyRarity(sword(), 'rare', lcg(2)))], () => 0), [], 'off: nothing');
     LR._setSocketForTests(null);
   } finally {
-    LR._setWeaponSocketsForTests(null);
+    LR._setMoreSocketsForTests(null);
     LR.registerGemFind(rollGemFind);
   }
 });

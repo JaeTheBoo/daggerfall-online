@@ -10,11 +10,11 @@ no socket takes these ordinary gems. Daggerfall has no sockets: this builds on t
 **Sockets** (`src/systems/loot/lootRarity.js`). An item's `sockets` is a list of values, each `'empty'` or the id of the
 gem set in it; the older single `socket` field is still read (`socketsOf`).
 
-**What gear is found with.** At most, by its size (`WEAPON_SOCKETS`, DFU's hands table): a short blade one, a one-handed
-weapon two, a two-handed weapon or bow three, armour or an accessory one. The ladder's own pass gives a Rare a socket
-150 times in a thousand and a Legendary 300, any group. Then the weapons' pass (`weaponSocketPass`) gives a weapon with
-none a socket (Magic 120, Rare 250, Legendary 400 in a thousand), and each further socket up to its size (Rare 300,
-Legendary 450), stopping at the first miss. A Magic weapon is found with one at most.
+**What gear is found with** (`socketCap`). None, one or two: a weapon, a piece of armour or a shield two at most, and an
+accessory one. A weapon's third comes only from a jeweler. The ladder's own pass gives a Rare a socket 150 times in a
+thousand and a Legendary 300, any group. Then the second pass (`moreSocketsPass`) gives a weapon with none a socket
+(Magic 120, Rare 250, Legendary 400 in a thousand). It gives a weapon or a piece of armour with one a second (Rare 300,
+Legendary 450). A Magic weapon is found with one at most.
 
 **The most a piece can have** (`src/systems/loot/socketGear.js`), found and made together, whatever its rarity: a weapon
 three, armour or a shield two, an accessory one. Hand Wraps are a weapon. An artifact, a quest item, a conjured piece,

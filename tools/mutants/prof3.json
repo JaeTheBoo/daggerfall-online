@@ -19,19 +19,10 @@
     ]
   },
   {
-    "name": "PROF3-law-chain-rounds-down",
+    "name": "PROF3-law-mail-rounds-down",
     "file": "src/net/recipeLaw.js",
-    "old": "  PLATE.map((p) => product(`chain-${p.id}`, p.name, 'chain', p.templateIndex, Math.ceil(p.ingots * 0.75))),",
-    "new": "  PLATE.map((p) => product(`chain-${p.id}`, p.name, 'chain', p.templateIndex, Math.floor(p.ingots * 0.75))),",
-    "tests": [
-      "test/net/prof3_law.test.js"
-    ]
-  },
-  {
-    "name": "PROF3-law-chain-at-every-metal",
-    "file": "src/net/recipeLaw.js",
-    "old": "  ...CHAIN.map((p) => recipeOf(p, 'ingot:steel')),",
-    "new": "  ...CHAIN.flatMap((p) => SMITH_INGOTS.map((metal) => recipeOf(p, metal))),",
+    "old": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.ceil(plateIngots(plateId) * MAIL_INGOTS)),",
+    "new": "    product(`mail-${id}`, `Mail ${name}`, 'mail', templateIndex, Math.floor(plateIngots(plateId) * MAIL_INGOTS)),",
     "tests": [
       "test/net/prof3_law.test.js"
     ]
@@ -57,8 +48,8 @@
   {
     "name": "PROF3-law-plate-no-flag",
     "file": "src/net/recipeLaw.js",
-    "old": "    p.kind === 'plate' || p.kind === 'shield'\n      ? ARMOR_PLATE + m\n      : p.kind === 'chain'\n        ? ARMOR_CHAIN\n        : p.kind === 'weapon'\n          ? m\n          : 0;",
-    "new": "    p.kind === 'plate' ? ARMOR_PLATE + m : p.kind === 'chain' ? ARMOR_CHAIN : p.kind === 'weapon' ? m : 0;",
+    "old": "const METAL_ARMOUR = Object.freeze(['plate', 'shield', 'mail']);",
+    "new": "const METAL_ARMOUR = Object.freeze(['plate', 'mail']);",
     "tests": [
       "test/net/prof3_law.test.js",
       "test/systems/prof3_client.test.js"
@@ -115,8 +106,8 @@
   {
     "name": "PROF3-law-warforged-no-step",
     "file": "src/net/recipeLaw.js",
-    "old": "  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
-    "new": "  if (r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
+    "old": "  if (r.metal === WARFORGED || hardened || (heartwood && takesHeartwood(r))) steps++;",
+    "new": "  if (hardened || (heartwood && takesHeartwood(r))) steps++;",
     "tests": [
       "test/net/prof3_law.test.js",
       "test/net/prof3_service.test.js"
@@ -420,8 +411,8 @@
   {
     "name": "PROF3-piece-mark-kept-affix",
     "file": "src/systems/smithItems.js",
-    "old": "    if (q === MASTERWORK && mark) item.name = templateByIndex(r.templateIndex)?.name ?? item.name; // the mark is its name (itemNameParts)\n    if (r.kind === 'jewel') setJewel(item, r, hand); // PROF10: its metal's and its gem's name, points and worth",
-    "new": "    if (r.kind === 'jewel') setJewel(item, r, hand); // PROF10: its metal's and its gem's name, points and worth",
+    "old": "      if (template) item.name = rriVariantWord(item) + template;\n",
+    "new": "",
     "tests": [
       "test/systems/prof3_client.test.js"
     ]

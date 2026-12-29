@@ -52,7 +52,7 @@ import { sellableUnits } from '../storesWalled.js';
 import {
   PROFESSIONS, SPECIALISATIONS, SPEC_RANKS, RESPEC, trackXpForRank, rankName, PROF_RANK_MAX, TIER_RANKS, CRAFTS_ABOVE_JOURNEYMAN, specTrialShown,   // PERK-TRIAL
   MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
-  withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES,
+  withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES, LEATHER_RECIPES,
   WEAVE_RECIPES, SPIN_RECIPES, LINEN, LOOM_FEE, WEAVERS_STOCK, STANDARD_SILK,   // CLOTH-GEMS: the loom's Linen and Wool
   MASON_RECIPES, MASON_FEE, workOpen,   // PROF11: the mason's bench
   JEWEL_FEE,   // PROF10: the jeweller's bench
@@ -79,6 +79,7 @@ import {
   recipeById,   // AUDIT PROF12 E2: a disenchant's XP is its piece's recipe's tier
   counterMade,   // CLOTH-GEMS: the recipes AUDIT 32 S1 judges by their units
   patternsOf,   // CRAFT2: a station lists its patterns, the material chosen from what is held
+  isChainArmour,
 } from '../../net/recipeLaw.js';
 import { SOCKET_KITS_A_PRESS } from '../../net/socketLaw.js';
 import { combineXpLine, craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine, socketKitXpLine, socketXpLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
@@ -140,8 +141,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  *   a craft at its recipe's station, `gems` the gems set in it, and `chooseWild` asks for the affixes of those that roll Wild
  * @property {ReturnType<typeof import('../../scenes/socketBenchHost.js').createSocketBench>} [sockets] the pack's pieces that take sockets, its Socket Kits, and a try with either
  * @property {(wake?: () => void) => boolean} [gemsOpen] whether gems can be set in a craft, and combined; `wake` told once if the answer is still to come
- * @property {(material: string, qty: number, counter?: string) => Promise<{ ok: boolean, text: string }>} [stock]   PROF3: the
- *   smith's stock (PROF4: and the furnisher's; PROF7: the Weavers' at the tailor's loom - `counter`)
+ * @property {(wake?: () => void) => boolean} [chainArmourOpen] whether the stations make mail, Brigandine and their leathers; `wake` as gemsOpen's
+ * @property {(material: string, qty: number, counter?: string) => Promise<{ ok: boolean, text: string }>} [stock] buys a counter's stock: the smith's, the furnisher's or, at the tailor's loom, the Weavers' (`counter`)
  * @property {() => number} [heatBand]   PROF3: the heat's attribute band (recipeLaw heatBand)
  * @property {() => ({ kind: 'shop'|'home', fee: number, who?: string, yard?: boolean }|null)} [workbench]   PROF4: the workbench the player stands at; CARP-YARD: a joinery's names its carpenter (`who`) and is a yard's (`yard`)
  * @property {() => number} [planeBand]   PROF4: the plane's attribute band (recipeLaw planeBand)
@@ -498,23 +499,24 @@ const UNLOCKS = Object.freeze({
   logging: () => [[t('prof.page.unlocks.logging1', 'Pine'), 1], [t('prof.page.unlocks.logging2', 'Oak'), 2], [t('prof.page.unlocks.logging3', 'Cherry'), 3], [t('prof.page.unlocks.logging4', 'Teak'), 4],
     [t('prof.page.unlocks.logging5', 'Mahogany'), 5], [t('prof.page.unlocks.logging6', 'Ironwood, Ghostwood'), 6]],
   // AUDIT 30 U19: the Spade is rank 10's. PROF7 (FOUND): that note once swallowed Silver, Elven and Dwarven, and Mithril
-  smithing: () => [[t('prof.page.unlocks.smithing1', 'Iron; the Wood-Axe, Pick-Axe, Sickle and Skinning Knife'), 1], [t('prof.page.unlocks.smithing2', 'Steel; the chain; the Spade'), 2],
+  smithing: () => [[t('prof.page.unlocks.smithing1', 'Iron weapons, plate and mail; the Wood-Axe, Pick-Axe, Sickle and Skinning Knife'), 1], [t('prof.page.unlocks.smithing2', 'Steel; the Spade'), 2],
     [localizedText('silver', 'Silver'), 3], [t('prof.page.unlocks.smithing4', 'Elven, Dwarven'), 4], [localizedText('mithril', 'Mithril'), 5], [t('prof.page.unlocks.smithing6', 'Adamantium, Ebony, Orcish; Warforged'), 6],
     [localizedText('daedric', 'Daedric'), 7]],
   carpentry: () => [[t('prof.page.unlocks.carpentry1', 'Pine: staves, bows, arrows, the Basket, a plain single bed'), 1], [t('prof.page.unlocks.carpentry2', 'Oak: tables, chairs, a plain double bed'), 2],
     [t('prof.page.unlocks.carpentry3', 'Cherry: a fancy single bed'), 3], [t('prof.page.unlocks.carpentry4', 'Teak: a fancy double bed'), 4], [t('prof.page.unlocks.logging5', 'Mahogany'), 5],
     [t('prof.page.unlocks.carpentry6', 'Ironwood, Ghostwood: staves and bows'), 6]],
   // PROF7: the hides by their tiers (PROF0 4.4) - DEX-HIDES (FIELD BUGS 2026-10-20h): Daggerfall Enemy Expansion's three
-  // with them; Outfitting's leathers and cloths by theirs (9.3)
+  // with them; Outfitting's leathers, cloths and Brigandine by theirs
   hunting: () => [[t('prof.page.unlocks.hunting1', 'Rat Pelt, Mudcrab Chitin'), 1], [t('prof.page.unlocks.hunting2', 'Bat Leather, Bear Hide, Wolf Pelt, Boar Hide'), 2], [t('prof.page.unlocks.hunting3', 'Tiger Pelt, Spider Silk'), 3],
     [t('prof.page.unlocks.hunting4', 'Scorpion Chitin, Slaughterfish Scales'), 4], [t('prof.page.unlocks.hunting5', 'Harpy Feathers, Dreugh Shell'), 5], [t('prof.page.unlocks.hunting6', 'Dragonling Scale'), 6]],
   // AUDIT 32 R4: the skins by their pelt's tier (the Rat's open at 0, the Bat's, the Bear's, the Wolf's and the Boar's at
   // 10 - DEX-HIDES - the Tiger's at 25),
   // and Standard-bearer's Silk said for what it waits on
-  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\'s skins; the Fishing-Net'), 1],
-    [t('prof.page.unlocks.outfitting2', 'Cured Leather armor; Wool clothing, rugs and tapestries; the Bat\'s, the Bear\'s, the Wolf\'s and the Boar\'s skins'), 2],
-    [t('prof.page.unlocks.outfitting3', 'The Tiger\'s skins'), 3], [t('prof.page.unlocks.outfitting4', 'Silk clothing'), 4],
-    [t('prof.page.unlocks.outfitting5', 'Hardened Leather armor; Standard-bearer\'s Silk clothing (its silk comes with the sieges)'), 5]],
+  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; Iron Brigandine; the Rat\'s skins; the Fishing-Net'), 1],
+    [t('prof.page.unlocks.outfitting2', 'Cured Leather armor; Steel Brigandine; Wool clothing, rugs and tapestries; the Bat\'s, the Bear\'s, the Wolf\'s and the Boar\'s skins'), 2],
+    [t('prof.page.unlocks.outfitting3', 'Silver Brigandine; the Tiger\'s skins'), 3], [t('prof.page.unlocks.outfitting4', 'Elven and Dwarven Brigandine; Silk clothing'), 4],
+    [t('prof.page.unlocks.outfitting5', 'Hardened Leather armor; Mithril Brigandine; Standard-bearer\'s Silk clothing (its silk comes with the sieges)'), 5],
+    [t('prof.page.unlocks.outfitting6', 'Adamantium, Ebony and Orcish Brigandine'), 6], [t('prof.page.unlocks.outfitting7', 'Daedric Brigandine'), 7]],
   // every haul is Raw Fish - the rank sets its XP (a haul is worked at the rank's own tier); the sea's finds need no rank
   fishing: () => [[t('prof.page.unlocks.fishing1', 'Raw Fish in any water; extra fish from a school; a Black Pearl or a Slaughterfish at sea; a trophy'), 1]],
   // PROF11: the bench's two works by their ranks - the cut Rough Stone's (tier 1), the mix Mortar's (tier 2); the
@@ -607,7 +609,7 @@ export const CRAFT_HOW = Object.freeze({
   smithing: () => t('prof.page.how.smith', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots. Its anvil makes weapons, armor and tools, even from raw ore.'),
   jewelcrafting: () => t('prof.page.how.jewelcrafting', 'Jewelcrafting needs a jeweler\'s bench: Pawn Shops, Gem Stores and your home have one. It makes rings, amulets and other jewelry of Silver, Gold and Platinum, which hold up to three gems.'),
   building: () => t('prof.page.how.building', 'Carpentry needs a workbench: Furniture Stores, joineries and your home have one. It saws logs into planks and makes staves, bows, arrows and furniture. A mason\'s bench, in General Stores and your home, cuts stone and mixes Mortar.'),
-  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),
+  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, Brigandine, clothing and furnishings. Weavers sell Linen and Wool too.'),
   provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),
 });
 /** The potion maker's door (scenes/potionMakerHost.js): whether the professions are this account's, so a classic mix
@@ -1581,12 +1583,15 @@ const daedricWord = () => t('prof.page.forge.daedric', DAEDRIC_LINE);
 const toolsWord = () => t('prof.page.family.tools', 'Tools');
 export const ANVIL_FAMILIES = Object.freeze([wordRow('weapons', () => t('prof.page.family.weapons', 'Weapons')), wordRow('armour', () => t('prof.page.family.armour', 'Armour')),
   wordRow('tools', toolsWord), wordRow('kits', () => t('prof.page.family.kits', 'Repair Kits'))]);
-/** SMITH-RRI: a mod's weapon (RRI's Light Flail and Archer's Axe) is made only while its class stands - unregistered,
- *  the piece swings as nothing (fpsWeapon.js weaponTypeForItem). Online it always stands (onlineLane.js newWeapons). */
-const anvilMakes = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);
-/** The recipes the anvil makes for a family - at a metal where one is named (the tools are Iron's alone; the chain is
- *  Steel's). CRAFT2: the anvil lists them as patterns (patternsOf), every metal under its piece. */
-export const anvilRecipes = (family, metal = null) => RECIPES.filter((r) => r.profession === 'smithing' && r.family === family && (metal == null || family === 'tools' || r.metal === metal) && anvilMakes(r));
+/** A mod's piece (Roleplay & Realism: Items' two weapons, its mail and its Brigandine) is made only while its class
+ *  stands: unregistered, a weapon swings as nothing (fpsWeapon.js weaponTypeForItem). Online it always stands
+ *  (onlineLane.js newWeapons). */
+const classStands = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);
+/** The recipes the anvil makes for a family - at a metal where one is named (the tools are Iron's alone). CRAFT2: the anvil lists them as patterns (patternsOf), every metal under its piece. */
+export const anvilRecipes = (family, metal = null) => RECIPES.filter((r) => r.profession === 'smithing' && r.family === family && (metal == null || family === 'tools' || r.metal === metal) && classStands(r));
+/** A station's list as this player may make it: without the mail and the Brigandine while they are shut, as they are until
+ *  the service has answered. @param {readonly any[]} recipes @param {() => void} rerender */
+const openList = (recipes, rerender) => (!recipes.some(isChainArmour) || _provider?.chainArmourOpen?.(frameWake(rerender)) === true ? recipes : recipes.filter((r) => !isChainArmour(r)));
 /** What a craft spends as this crafter would spend it: a Joiner's half the planks, a Heartwood for one, and its gems.
  *  @param {any} r @param {any} book @param {boolean} heartwood @param {readonly string[]} [gems] their keys in the Stores */
 const spendsOf = (r, book, heartwood, gems = []) => recipeInputs(r, { heartwood: heartwood && takesHeartwood(r), joiner: book.track(r.profession)?.specs?.[50] === 'joiner', gems });
@@ -1606,8 +1611,8 @@ export function chainOf(inputs, book) {
 export const fromRaw = (inputs, book) => chainOf(inputs, book)?.ok === true;
 /** A recipe row's word: held now, made from raw, or wanting its inputs. */
 export const makeWord = (can, raw) => (can ? t('prof.page.craft.canMake', 'can make now') : raw ? t('prof.page.craft.fromRaw', 'can make from raw') : t('prof.page.craft.wants', 'needs materials'));   // L10N4: in the player's language (the recipe rows' words, where CRAFT1 moved them)
-/** A work's verb, as the stations' own rows say it ('Smelt', 'Burn', 'Saw', 'Cure', 'Weave', 'Cut', 'Mix'). */
-const workVerb = (id) => { const v = String(id).split(':')[0]; return ['burn', 'saw', 'cure', 'weave', 'cut', 'mix'].includes(v) ? v : 'smelt'; };
+/** A work's verb, as the stations' own rows say it ('Smelt', 'Burn', 'Saw', 'Cure', 'Sew', 'Weave', 'Spin', 'Cut', 'Mix'). */
+const workVerb = (id) => { const v = String(id).split(':')[0]; return ['burn', 'saw', 'cure', 'sew', 'weave', 'spin', 'cut', 'mix'].includes(v) ? v : 'smelt'; };
 /**
  * CRAFT1: THE CHAIN SAID under a recipe whose inputs are not held as they stand - the works the craft runs first and the
  * goods they take ("Refined first: smelt Iron Ingot x3, ... - from Iron x6, ..."), or what the bottom of the chain is
@@ -2104,7 +2109,7 @@ function drawAnvil(detail, rerender, kit) {
   if (!top) return;
   familyRow(detail, el, ANVIL_FAMILIES, _anvil, rerender);
   drawCraftStation(detail, kit, rerender, {
-    id: 'anvil', state: _anvil, place: forge, profession: 'smithing', list: anvilRecipes(_anvil.family), short: top.short,
+    id: 'anvil', state: _anvil, place: forge, profession: 'smithing', list: openList(anvilRecipes(_anvil.family), rerender), short: top.short,
     clean: () => t('prof.page.anvil.clean', 'Land all three strikes in the gold band to raise the quality one step.'),
     busy: t('prof.page.anvil.crafting', 'At the anvil...'),
     saleOf: (key) => ({ sale: stockOf(key), who: 'smith' }),
@@ -2271,7 +2276,7 @@ function drawWorkbench(detail, rerender, kit) {
 
 // ─── PROF7: THE LOOM AND THE TANNING RACK (bible/06-Systems/Professions-Arc.md 4.4, 4.5, 9.3, 9.4, 29) ─────
 
-/** The loom's families, in its row's order: the leather armour, the clothing, the rugs, tapestries and skins, the
+/** The loom's families, in its row's order: the leather armour and the Brigandine, the clothing, the rugs, tapestries and skins, the
  *  Fishing-Net. */
 export const LOOM_FAMILIES = Object.freeze([wordRow('leather', () => localizedText('leather', 'Leather')), wordRow('clothing', () => t('prof.page.family.clothing', 'Clothing')),
   wordRow('furnishings', () => t('prof.page.family.furnishings', 'Furnishings')), wordRow('tools', toolsWord)]);
@@ -2280,7 +2285,7 @@ const CLOTHING_ROW = Object.freeze([wordRow('MensClothing', () => t('prof.page.l
 /** The recipes the loom makes for a family - a garment of the group shown, of the cloth where one is named. CRAFT2: listed
  *  as patterns, every cloth under its garment. */
 export const loomRecipes = (family, cloth = null, clothing = 'MensClothing') => RECIPES.filter((r) => r.profession === 'outfitting' && r.family === family
-  && (family !== 'clothing' || ((cloth == null || r.cloth === cloth) && r.group === clothing)));
+  && (family !== 'clothing' || ((cloth == null || r.cloth === cloth) && r.group === clothing)) && classStands(r));
 /** A dye's name as the loom says it ("Dark Brown"). */
 export const dyeWord = (dye) => DYE_WORDS[DYE_NAMES[dye]]?.() ?? String(DYE_NAMES[dye] ?? dye).replace(/([a-z])([A-Z])/g, '$1 $2');
 /** L10N4: DFU's ten clothing dyes as the loom says them, in the player's language. */
@@ -2302,7 +2307,7 @@ const loomNotes = (r, name) => [
 ];
 
 /**
- * The loom: the tanning rack's cures, the weave and the spin, then Outfitting's recipes, a garment's dye and the stitch. A
+ * The loom: the tanning rack's cures, the better leathers, the weave and the spin, then Outfitting's recipes, a garment's dye and the stitch. A
  * Clothing Store's also sells the Weavers' Linen and Wool.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
@@ -2327,6 +2332,7 @@ function drawLoom(detail, rerender, kit) {
   };
   if (!works(CURE_RECIPES, t('prof.page.loom.cure', 'Cure'), t('prof.page.loom.curing', 'Curing...')).length)
     detail.append(el('p', 'px-note', t('prof.page.loom.noHides', 'Two hides cure into one leather here (one hide for a Tanner). Hides come from skinning bodies you kill (Hunting).')));
+  if (p.chainArmourOpen?.(frameWake(rerender)) === true) works(LEATHER_RECIPES, t('prof.page.loom.sew', 'Sew'), t('prof.page.loom.sewing', 'Sewing...'));
   const weaves = works(WEAVE_RECIPES, t('prof.page.loom.weave', 'Weave'), t('prof.page.loom.weaving', 'Weaving...'));
   const spins = works(SPIN_RECIPES, t('prof.page.loom.spin', 'Spin'), t('prof.page.loom.spinning', 'Spinning...'));
   if (!spins.length && !weaves.some((r) => r.out === LINEN.key)) detail.append(el('p', 'px-note', t('prof.page.loom.noCloth', 'Two Root Tendrils weave into a Linen Bolt here, and two furs - a Rat, Wolf or Tiger Pelt, a Boar or Bear Hide - spin into a Wool Bolt. Root Tendrils grow in the mountain woods, the haunted woods and the swamps.')));
@@ -2338,7 +2344,7 @@ function drawLoom(detail, rerender, kit) {
   }
   const dyes = [[null, t('prof.page.loom.undyed', 'Undyed')], ...GARMENT_DYES.map((dye) => [dye, dyeWord(dye), dyeSwatch(dye)])];
   drawCraftStation(detail, kit, rerender, {
-    id: 'loom', state: _loom, place: loom, profession: 'outfitting', list: loomRecipes(_loom.family, null, clothing), short: top.short,
+    id: 'loom', state: _loom, place: loom, profession: 'outfitting', list: openList(loomRecipes(_loom.family, null, clothing), rerender), short: top.short,
     clean: () => t('prof.page.loom.clean', 'Sew all eight stitches on the beat to raise the quality one step.'),
     busy: t('prof.page.loom.crafting', 'At the loom...'),
     saleOf: (key) => ({ sale: WEAVERS_STOCK.find((x) => x.key === key), who: 'weavers', counter: 'weavers' }),
@@ -3020,7 +3026,7 @@ function drawEnchantingStation(detail, rerender, kit) {
 export const KIT_REACH_LINE = 'A Repair Kit restores a quarter of the condition of a weapon or armor of its metal, once. It repairs up to three quarters, or nine tenths with a Superior or Masterwork kit.';
 /** What the temper says it is, at the anvil and at the loom. */
 export const TEMPER_HOW = (where) => (where === 'loom'
-  ? 'A tailor tempers leather armor or a garment one grade better, up to Superior. It takes a found or made piece of Rare or below, half its recipe\'s leather or bolts, and that recipe\'s rank.'
+  ? 'A tailor tempers leather armor, Brigandine or a garment one grade better, up to Superior. It takes a found or made piece of Rare or below, half its recipe\'s main material, and that recipe\'s rank.'
   : 'A smith tempers a weapon or a piece of metal armor one grade better, up to Superior. It takes a found or made piece of Rare or below, half its recipe\'s ingots, and that recipe\'s rank.');
 /** What the temper says with nothing to take. */
 export const TEMPER_NONE = 'Nothing in your pack can be tempered here. Legendary, Aetheric, artifact and Sigil pieces can\'t be tempered, Superior and Masterwork pieces are already at the top, and worn pieces must be taken off first.';
@@ -3028,8 +3034,8 @@ export const TEMPER_NONE = 'Nothing in your pack can be tempered here. Legendary
 export const _temperForTests = () => _temper;
 export const _essReforgeForTests = () => _essReforge;
 /**
- * CRAFT4: THE TEMPER - at the anvil the smith's pieces of the pack (a weapon, plate, a shield, chain), at the loom the
- * tailor's (leather armour, a garment): each a quality step better, up to Superior, for half its recipe's main input
+ * CRAFT4: THE TEMPER - at the anvil the smith's pieces of the pack (a weapon, plate, a shield, mail), at the loom the
+ * tailor's (leather armour, Brigandine, a garment): each a quality step better, up to Superior, for half its recipe's main input
  * from the Stores (temperLaw temperCost) and the craft's XP, at the recipe's rank. Loot and made pieces alike, Rare or
  * below (law 7). Only where the station stands.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit

@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import {
   RRI_MOD, RRI_VENDOR, RRI_TEMPLATES, RRI_TEMPLATE_PATCHES, RRI_CLASSES, RRI_TEXT, FIRST_FEMALE_ARCHIVE,
   leatherMaterialArmorValue, chainmailMaterialArmorValue, customItemClass, rriCustomItemsForGroup, rriVariantFields, rriSpriteEntries, rriEnabled, rriModule,
+  COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE, rriNativeMaterialValue, rriStoredWeight,
 } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { installRoleplayRealismItems, _resetRoleplayRealismItems, rriSpriteUrl } from '../../src/systems/roleplayRealismItems/rriInstall.js';
 import { templateByIndex, templateOverrideCount, registerTemplateOverrides, inventoryItemImage, setItemFields, ITEM_TEMPLATES } from '../../src/systems/item/itemTemplates.js';
@@ -31,6 +32,7 @@ import { itemEnchantmentPower, armorEnchantmentMultiplier } from '../../src/syst
 import { createRandomWeapon, createRandomArmor } from '../../src/systems/loot/loot.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { equipTableOf } from '../../src/systems/equip.js';
+import { armorOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { pcaaoModules, pcaaoPartKept } from '../../src/combat/pcaao.js';
 import { DYE_COLORS, DYE_TARGETS } from '../../src/characters/dyes.js';
 import { raceByKey } from '../../src/systems/races.js';
@@ -98,7 +100,7 @@ test('RRI1 switches: the mod\'s eleven modules and Enabled on the Mods pane, the
     assert.equal(rriEnabled(), true); assert.equal(rriModule('newWeapons'), true);
     assert.ok(customItemClass(513) && customItemClass(520));
     assert.deepEqual(rriCustomItemsForGroup('Weapons'), [513, 514]);
-    assert.deepEqual(rriCustomItemsForGroup('Armor'), [515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526], 'the chain five, then the leather seven - InitMod\'s order');
+    assert.deepEqual(rriCustomItemsForGroup('Armor'), [515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE], 'the chain five, the leather seven (InitMod\'s order), then the mail head and hands');
     setModSetting(RRI_VENDOR, 'newWeapons', false);
     assert.equal(customItemClass(513), null, 'newWeapons off: the class is not registered'); assert.ok(customItemClass(520)); assert.deepEqual(rriCustomItemsForGroup('Weapons'), []);
     setModSetting(RRI_VENDOR, 'newWeapons', true); setModSetting(RRI_VENDOR, 'newArmor', false);
@@ -140,10 +142,10 @@ test('RRI1 the two weapons: ItemArchersAxe (513) and ItemLightFlail (514) throug
 test('a metal of the light or the mail set never stops less than a cheaper one, against any weapon and at any wear', () => {
   const METALS = [M.Iron, M.Steel, M.Silver, M.Elven, M.Dwarven, M.Mithril, M.Adamantium, M.Ebony, M.Orcish, M.Daedric];
   const modules = pcaaoModules((name) => ['Enabled', 'armorHitFormulaRedone', 'conditionBasedEffectiveness'].includes(name), () => undefined);
-  const [CHEST, HAUBERK, JERKIN] = [3, 515, 520];
-  /** What a hundred points keep through one chest piece. */
-  const kept = (templateIndex, material, kind, condition = 100, message = 0) => {
-    const wearer = { isPlayer: true, items: [] };
+  const [CHEST, HAUBERK, JERKIN, CUIRASS] = [3, 515, 520, 102];
+  /** What a hundred points keep through one chest piece, on a player or (`foe`) on a foe. */
+  const kept = (templateIndex, material, kind, condition = 100, message = 0, foe = false) => {
+    const wearer = { isPlayer: !foe, items: [] };
     const piece = { group: 'Armor', templateIndex, material, message, maxCondition: 100, currentCondition: condition };
     equipTableOf(wearer)[EQUIP_SLOTS.ChestArmor] = piece;
     return pcaaoPartKept(wearer, CHEST, kind, 0, modules);
@@ -160,12 +162,39 @@ test('a metal of the light or the mail set never stops less than a cheaper one, 
     const row = (templateIndex, kind) => METALS.map((material) => kept(templateIndex, material, kind));
     assert.deepEqual(row(JERKIN, 'edged'), [72, 72, 72, 72, 72, 72, 72, 66, 66, 58], 'Brigandine against blades');
     assert.deepEqual(row(JERKIN, 'blunt'), [72, 72, 72, 72, 72, 72, 72, 72, 72, 64], 'against maces, as its leather does');
-    assert.deepEqual(row(HAUBERK, 'edged'), [72, 72, 72, 72, 72, 66, 66, 58, 50, 42], 'Mail against blades');
-    assert.deepEqual(row(HAUBERK, 'blunt'), [88, 84, 84, 84, 80, 72, 72, 64, 56, 48], 'against maces, no better than chain at Iron');
+    assert.deepEqual(row(HAUBERK, 'edged'), [72, 72, 72, 72, 70, 66, 66, 58, 50, 42], 'Mail against blades');
+    assert.deepEqual(row(HAUBERK, 'blunt'), [75, 75, 75, 72, 72, 72, 72, 64, 56, 48], 'against maces');
+    assert.deepEqual(row(HAUBERK, 'unarmed'), [75, 72, 72, 66, 62, 58, 58, 52, 46, 36], 'against fists and claws');
+    assert.deepEqual(row(CUIRASS, 'edged'), [72, 70, 70, 66, 66, 58, 58, 50, 42, 34], 'plate against blades');
+    assert.deepEqual(row(CUIRASS, 'blunt'), [72, 72, 72, 72, 72, 64, 64, 56, 48, 40], 'against maces');
+    assert.deepEqual(row(CUIRASS, 'unarmed'), [72, 68, 68, 63, 58, 52, 52, 46, 36, 30], 'against fists and claws');
     // plain leather, fur, chain and all plate keep their own row
     assert.deepEqual([kept(JERKIN, M.Leather, 'edged'), kept(JERKIN, M.Leather, 'edged', 100, 1), kept(HAUBERK, M.Chain, 'blunt')], [88, 72, 88]);
     assert.equal(kept(JERKIN, M.Leather, 'blunt', 100, 1), 88, 'fur is no metal');
-    assert.deepEqual([M.Leather, M.Chain, M.Iron, M.Steel, M.Elven].map((material) => kept(102, material, 'edged')), [88, 86, 86, 78, 74], 'a cuirass is untouched');
+    assert.deepEqual([M.Leather, M.Chain].map((material) => kept(CUIRASS, material, 'edged')), [88, 86], 'a leather and a chain cuirass are untouched');
+    // a foe's armour keeps the mod's rows
+    const foeRow = (templateIndex, kind) => METALS.map((material) => kept(templateIndex, material, kind, 100, 0, true));
+    assert.deepEqual(foeRow(HAUBERK, 'blunt'), [88, 84, 84, 84, 80, 72, 72, 64, 56, 48], 'a foe in Mail');
+    assert.deepEqual(foeRow(CUIRASS, 'edged'), [86, 78, 78, 74, 66, 58, 58, 50, 42, 34], 'a foe in plate');
+    // on a player plate leads, then Mail, then Brigandine, and no piece is weaker than on a foe
+    const KINDS = ['edged', 'blunt', 'unarmed'];
+    const average = (piece, material, condition = 100) => KINDS.reduce((sum, kind) => sum + kept(piece, material, kind, condition), 0) / KINDS.length;
+    for (const material of METALS)
+      for (const condition of [100, 60, 30, 5]) {
+        const [plate, mail, brigandine] = [CUIRASS, HAUBERK, JERKIN].map((piece) => average(piece, material, condition));
+        assert.ok(plate <= mail && mail <= brigandine, `${material} at ${condition}%: ${plate} ${mail} ${brigandine}`);
+        for (const kind of KINDS) {
+          assert.ok(kept(CUIRASS, material, kind, condition) <= kept(HAUBERK, material, kind, condition), `plate and Mail, ${material} ${kind} at ${condition}%`);
+          for (const piece of [CUIRASS, HAUBERK, JERKIN])
+            assert.ok(kept(piece, material, kind, condition) <= kept(piece, material, kind, condition, 0, true), `${piece} ${material} ${kind} at ${condition}%`);
+        }
+      }
+    const plateLadder = KINDS.map((kind) => [100, 60, 30, 5].map((condition) => METALS.map((material) => kept(CUIRASS, material, kind, condition))));
+    for (const ladder of plateLadder.flat()) assert.deepEqual(ladder, [...ladder].sort((a, b) => b - a), 'each better plate metal lets no more through');
+    const stopped = (piece, material) => 100 - Math.round(average(piece, material));
+    assert.deepEqual(METALS.map((material) => stopped(CUIRASS, material)), [28, 30, 30, 33, 35, 42, 42, 49, 58, 65], 'what plate stops, on average');
+    assert.deepEqual(METALS.map((material) => stopped(HAUBERK, material)), [26, 27, 27, 30, 32, 35, 35, 42, 49, 58], 'what Mail stops');
+    assert.deepEqual(METALS.map((material) => stopped(JERKIN, material)), [24, 25, 25, 28, 28, 30, 30, 35, 35, 42], 'what Brigandine stops');
   } finally { done(); }
 });
 
@@ -200,6 +229,39 @@ test('RRI1 the armor classes: the two material tables cell for cell, the slots, 
     assert.equal(equipSoundFor({ group: 'Armor', templateIndex: 520, material: M.Iron }), SOUND.EquipLeather, 'the light set: EquipLeather (417)');
     assert.equal(equipSoundFor({ group: 'Armor', templateIndex: 515, material: M.Iron }), null, 'the chain set: SoundClips.None, as the base class');
     assert.equal(SOUND.EquipLeather, 417);
+  } finally { done(); }
+});
+
+test('the mail set has a head and hands: a Coif and Mail Gloves of every metal, between plate and Brigandine', () => {
+  try {
+    fresh();
+    for (const template of [515, 516, 517, 518, 519, COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE])
+      assert.equal(rriStoredWeight({ group: 'Armor', templateIndex: template, message: 1 }), null, 'no mail folds to fur');
+    const METALS = [M.Iron, M.Steel, M.Silver, M.Elven, M.Dwarven, M.Mithril, M.Adamantium, M.Ebony, M.Orcish, M.Daedric];
+    const table = createEquipTable();
+    for (const [template, slot, name, record, [plate, brigandine]] of [
+      [COIF_TEMPLATE, 'Head', 'Mail Coif', 28, [107, 522]],
+      [MAIL_GLOVES_TEMPLATE, 'Gloves', 'Mail Gloves', 9, [103, 524]],
+    ]) {
+      assert.equal(table.getEquipSlot({ group: ITEM_GROUPS.Armor, templateIndex: template }), EQUIP_SLOTS[slot]);
+      for (const material of METALS) {
+        const piece = armorOfMaterial(template, material);
+        assert.equal(piece.name, name);
+        assert.equal(itemArmorValue(piece), chainmailMaterialArmorValue(material), 'the mail set\'s own value');
+        assert.equal(rriNativeMaterialValue(piece), material - 0x0100, 'chain to a class that may not wear plate');
+        const picture = inventoryItemImage(piece, { gender: 'male', race: 'Breton' });
+        assert.equal(picture.record, record, 'the game\'s own picture');
+        assert.ok(picture.archive >= 249 && picture.archive <= 252, 'on the body\'s own archive');
+      }
+      const between = (field) => {
+        const [high, own, low] = [plate, template, brigandine].map((index) => templateByIndex(index)[field]);
+        assert.ok(high > own && own > low, `${name} ${field}: ${high} ${own} ${low}`);
+      };
+      for (const field of ['baseWeight', 'basePrice', 'enchantmentPoints']) between(field);
+      setModSetting(RRI_VENDOR, 'newArmor', false);
+      assert.equal(customItemClass(template), null, 'with the mod\'s new armor off, as its own pieces');
+      setModSetting(RRI_VENDOR, 'newArmor', true);
+    }
   } finally { done(); }
 });
 
@@ -329,12 +391,13 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
     assert.equal(createRandomWeapon(1, at(20, 21)).templateIndex, 514);
     assert.equal(createRandomWeapon(1, at(0, 21)).templateIndex, 113, 'slot 0: the dagger, as before');
     assert.equal(createRandomWeapon(1, at(18, 21)).templateIndex, 131, 'slot 18: arrows, as before');
-    const hauberk = createRandomArmor(1, at(11, 23));
-    assert.equal(hauberk.templateIndex, 515, 'slot 11 of 23: the Hauberk');
+    const hauberk = createRandomArmor(1, at(11, 25));
+    assert.equal(hauberk.templateIndex, 515, 'slot 11 of 25: the Hauberk');
     if (hauberk.material >= M.Iron) assert.equal(hauberk.name, 'Mail Hauberk'); else assert.equal(hauberk.name, 'Hauberk');   // AUDIT-RR F6: the ctor's template name, then the class's prefix
     assert.ok(Number.isFinite(hauberk.value), 'priced at the mint, at the rolled material');
-    assert.equal(createRandomArmor(1, at(22, 23)).templateIndex, 526);
-    assert.equal(createRandomArmor(1, at(10, 23)).templateIndex, 112, 'slot 10: the tower shield, as before');
+    assert.equal(createRandomArmor(1, at(22, 25)).templateIndex, 526);
+    assert.deepEqual([23, 24].map((slot) => createRandomArmor(1, at(slot, 25)).templateIndex), [COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE], 'the mail head and hands, last');
+    assert.equal(createRandomArmor(1, at(10, 25)).templateIndex, 112, 'slot 10: the tower shield, as before');
     setModSetting(RRI_VENDOR, 'Enabled', false);
     assert.equal(createRandomWeapon(1, at(18, 19)).templateIndex, 131, 'off: 19 slots');
     assert.equal(createRandomArmor(1, at(10, 11)).templateIndex, 112, 'off: 11 slots');

@@ -630,6 +630,7 @@ const REFUSAL_WORDS = {
   // a craft with gems (server-account/src/gemCraft.js)
   'prof-gems': () => t('account.refusal.profGems', 'That piece cannot take those gems.'),
   'prof-gems-closed': () => t('account.refusal.profGemsClosed', 'Gems cannot be set or combined right now. You can still make the piece without them.'),
+  'prof-chain-closed': () => t('account.refusal.profChainClosed', 'Nobody can make mail, Brigandine or their leathers right now.'),
   // a try for a socket (server-account/src/sockets.js)
   'prof-sockets-closed': () => t('account.refusal.profSocketsClosed', 'Nobody can try for a socket or make a Socket Kit right now.'),
   'prof-socket': () => t('account.refusal.profSocket', 'That piece cannot take another socket.'),

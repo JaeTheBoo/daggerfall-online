@@ -503,8 +503,8 @@
   {
     "name": "PROF7-hardened-no-step",
     "file": "src/net/recipeLaw.js",
-    "old": "  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
-    "new": "  if (r.metal === WARFORGED || r.leather === CURED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
+    "old": "  const hardened = r.kind === 'leather' && r.leather === HARDENED_LEATHER.key;",
+    "new": "  const hardened = r.kind === 'leather' && r.leather === CURED_LEATHER.key;",
     "tests": [
       "test/net/prof7_law.test.js"
     ]

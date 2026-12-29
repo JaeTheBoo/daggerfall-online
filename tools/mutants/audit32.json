@@ -425,8 +425,8 @@
   {
     "name": "AUDIT32-R4-skins-at-ten",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing-Net'), 1],",
-    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing-Net'), 1],",
+    "old": "'Linen clothing; Iron Brigandine; the Rat\\'s skins; the Fishing-Net'",
+    "new": "'Linen clothing; Iron Brigandine; the Fishing-Net'",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]

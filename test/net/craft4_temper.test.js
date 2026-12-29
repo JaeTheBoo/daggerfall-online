@@ -179,11 +179,14 @@ test('CRAFT4 the temper\'s refusals: the rank, the Stores (gold\'s units count, 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
 test('CRAFT4 law: the recipe a piece is tempered by - its own where made; a found weapon or plate in its metal, chain the Steel\'s, leather the Cured Leather\'s, a garment the Linen\'s, none for a staff; law 7 refused; half the main input rounded up; the step\'s shares', () => {
-  assert.deepEqual([...TEMPER_KINDS], ['weapon', 'plate', 'shield', 'chain', 'leather', 'garment']);
+  assert.deepEqual([...TEMPER_KINDS], ['weapon', 'plate', 'shield', 'mail', 'chain', 'leather', 'brigandine', 'garment']);
   assert.deepEqual(['longsword:steel', 'ring:silver', 'staff:pine', 'leather-cuirass:cured'].map((id) => temperableRecipe(recipeById(id))), [true, false, false, true]);
   assert.equal(temperRecipeOf(weaponOfMaterial(120, 7))?.id, 'longsword:ebony', 'Ebony\'s, never the Warforged\'s');
   assert.equal(temperRecipeOf({ recipe: 'longsword:warforged' })?.id, 'longsword:warforged', 'a made piece its own');
-  assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_CHAIN))?.id, 'chain-cuirass:steel');
+  assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_CHAIN))?.id, 'chain-cuirass:steel', 'plain chain by the recipe that made it');
+  assert.equal(temperRecipeOf(armorOfMaterial(515, 0x0203))?.id, 'mail-hauberk:moonstone', 'mail in its metal');
+  assert.equal(temperRecipeOf(armorOfMaterial(1942, 0x0207))?.id, 'mail-coif:ebony', 'the Coif too');
+  assert.equal(temperRecipeOf(armorOfMaterial(522, 0x0209))?.id, 'brigandine-helmet:daedric', 'Brigandine in its metal');
   assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_PLATE + 1))?.id, 'cuirass:steel');
   assert.equal(temperRecipeOf(armorOfMaterial(102, ARMOR_LEATHER))?.id, 'leather-cuirass:cured');
   assert.equal(temperRecipeOf(armorOfMaterial(109, ARMOR_PLATE))?.id, 'buckler:iron');

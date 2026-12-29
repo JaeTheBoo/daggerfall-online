@@ -1,54 +1,18 @@
 [
   {
-    "name": "GEM1-a-short-blade-two",
+    "name": "GEM1-armour-one",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (weaponSkillUsed(t) === SKILLS.ShortBlade) return WEAPON_SOCKETS.short;",
-    "new": "  if (weaponSkillUsed(t) === SKILLS.ShortBlade) return WEAPON_SOCKETS.one;",
+    "old": "  const most = Math.min(FOUND_SOCKETS_MOST, socketMost(item));",
+    "new": "  const most = item.group === 'Weapons' ? Math.min(FOUND_SOCKETS_MOST, socketMost(item)) : 1;",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
   },
   {
-    "name": "GEM1-the-thunderlock-one-handed",
+    "name": "GEM1-a-third-found",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return WEAPON_HANDS[t] === 'Both' || t === THUNDERLOCK_TEMPLATE ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;",
-    "new": "  return WEAPON_HANDS[t] === 'Both' ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;",
-    "tests": [
-      "test/systems/gem1_sockets.test.js"
-    ]
-  },
-  {
-    "name": "GEM1-the-hands-read-backwards",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  return WEAPON_HANDS[t] === 'Both' || t === THUNDERLOCK_TEMPLATE ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;",
-    "new": "  return WEAPON_HANDS[t] === 'Either' || t === THUNDERLOCK_TEMPLATE ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;",
-    "tests": [
-      "test/systems/gem1_sockets.test.js"
-    ]
-  },
-  {
-    "name": "GEM1-armour-two",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (item.group !== 'Weapons') return 1;",
-    "new": "  if (item.group !== 'Weapons') return 2;",
-    "tests": [
-      "test/systems/gem1_sockets.test.js"
-    ]
-  },
-  {
-    "name": "GEM1-an-arrow-socketed",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (isAmmunition(item)) return 0;\n  const t = item.templateIndex;",
-    "new": "  const t = item.templateIndex;",
-    "tests": [
-      "test/systems/gem1_sockets.test.js"
-    ]
-  },
-  {
-    "name": "GEM1-four-on-a-two-hander",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "export const WEAPON_SOCKETS = Object.freeze({ short: 1, one: 2, two: 3 });",
-    "new": "export const WEAPON_SOCKETS = Object.freeze({ short: 1, one: 2, two: 4 });",
+    "old": "export const FOUND_SOCKETS_MOST = 2;",
+    "new": "export const FOUND_SOCKETS_MOST = 3;",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -56,8 +20,8 @@
   {
     "name": "GEM1-a-magic-weapon-its-size",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, max) : 0;",
-    "new": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? max : 0;",
+    "old": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, most) : 0;",
+    "new": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? most : 0;",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -65,8 +29,8 @@
   {
     "name": "GEM1-a-magic-armour-socketed",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, max) : 0;",
-    "new": "  return item?.rarity === 'magic' ? Math.min(1, max) : 0;",
+    "old": "  return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, most) : 0;",
+    "new": "  return item?.rarity === 'magic' ? Math.min(1, most) : 0;",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -265,7 +229,7 @@
   {
     "name": "GEM1-the-door-no-weapon-sockets",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  weaponSocketPass(minted, rolls);   // GEM1: the weapons' own sockets, after every draw before them (law 9)\n",
+    "old": "  moreSocketsPass(minted, rolls);   // GEM1: a weapon's own sockets and every piece's second, after every draw before them (law 9)\n",
     "new": "",
     "tests": [
       "test/systems/gem1_sockets.test.js"
@@ -274,7 +238,7 @@
   {
     "name": "GEM1-the-kit-no-weapon-sockets",
     "file": "src/systems/foeLootCap.js",
-    "old": "  weaponSocketPass(kit, opts.rolls ?? Math.random); // GEM1: and a weapon's own sockets, after that (law 9)\n  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)",
+    "old": "  moreSocketsPass(kit, opts.rolls ?? Math.random); // and a weapon's own sockets and every piece's second, after that (law 9)\n  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)",
     "new": "  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)",
     "tests": [
       "test/systems/gem1_sockets.test.js"
@@ -292,8 +256,8 @@
   {
     "name": "GEM2-the-gem-before-the-sockets",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  weaponSocketPass(minted, rolls);   // GEM1: the weapons' own sockets, after every draw before them (law 9)\n  items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)\n",
-    "new": "  items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)\n  weaponSocketPass(minted, rolls);   // GEM1: the weapons' own sockets, after every draw before them (law 9)\n",
+    "old": "  moreSocketsPass(minted, rolls);   // GEM1: a weapon's own sockets and every piece's second, after every draw before them (law 9)\n  items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)\n",
+    "new": "  items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)\n  moreSocketsPass(minted, rolls);   // GEM1: a weapon's own sockets and every piece's second, after every draw before them (law 9)\n",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -464,7 +428,7 @@
   {
     "name": "GEM2-the-warden-no-sockets",
     "file": "src/systems/gate/gateSpoils.js",
-    "old": "  socketPass(pieces.map((p) => p.item), rolls);\n  weaponSocketPass(pieces.map((p) => p.item), rolls);\n  const gems = bossGems('gate', rolls);",
+    "old": "  socketPass(pieces.map((p) => p.item), rolls);\n  moreSocketsPass(pieces.map((p) => p.item), rolls);\n  const gems = bossGems('gate', rolls);",
     "new": "  const gems = bossGems('gate', rolls);",
     "tests": [
       "test/systems/gem1_sockets.test.js"

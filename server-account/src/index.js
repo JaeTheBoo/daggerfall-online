@@ -693,6 +693,7 @@ const PROF_STATUS = Object.freeze({
   // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that
   // is none or comes too late
   'prof-socket': 400, 'prof-socket-kit': 409, 'prof-sockets-closed': 403,   // no such socket, a kit for another, the switch closed
+  'prof-chain-closed': 403,   // the switch over mail, Brigandine and their leathers closed
   'prof-gems': 400, 'prof-gems-closed': 403, 'prof-reload': 409, 'prof-wild': 400, 'prof-wild-late': 409,
   // PROF12: a transmutation is a Transmuter's (a skill's door); a cauldron DFU's law answers with no such potion, a bad piece's id;
   // no such piece, another's; one listed, on the road or set down; one that makes no Essence

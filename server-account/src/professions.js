@@ -63,6 +63,7 @@ import {
   workEmbers,   // DAEDRIC-SMELT: the Deadlands Embers a work spends out of the account's purse
   SCHOOL_HAULS_DAY,   // AUDIT GATHER F3: the school's fish bounded as the day's forty bound them
   WORK_RECIPES,   // CRAFT-HALL: the works whose first pays, read with the state
+  LEATHER_RECIPES,
 } from '../../src/net/professionLaw.js';
 import {
   recipeById, recipeOpen, qualityOdds, qualityMargin, rollQuality, qualitySteps, craftQuality, rollsQuality, craftXp, craftCount,
@@ -74,6 +75,7 @@ import {
   cookXp, dishHand,   // PROF9: a dish's XP and its cook's hand
   jewelHand, masterworkSpec, takesGems, LAPIDARY,   // PROF10: the jeweller's hand, the Master Jeweller's points
   PROVENANCE_RE,   // CRAFT4: a tempered piece's id
+  isChainArmour,
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, craftMintVersion, claimsToMint, mintsGemCraft } from '../../src/net/productRecord.js';   // CRAFT4: a tempered piece's record re-signed; CRAFT-PROCS: the mint's version (AUDIT FB1026d C3: the client's, at most ours)
 import { craftGemsRefusal, gemIdOfKey } from '../../src/net/gemCraftLaw.js';
@@ -96,7 +98,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
-import { gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, socketsOpen, unknownGemOf } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, socketsOpen, unknownGemOf } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -732,6 +734,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     if (!found) return { error: 'bad-node' };
     const goods = gemHarvestGoods(n, found, { rank, march, tideMult: tideYield(tide, 'tree') }, () => dice(rand));
     ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);
+    if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
     clean = n.kind === AMBER_TREE ? cutsOf(act, tier, specs[50] === 'lumberjack').clean : strikesOf(act, tier).clean;
     unknownGem = unknownGemOf(found, /** @type {NonNullable<typeof gemReads>} */ (gemReads), carry, () => dice(rand), () => provenanceId(rand));
   } else if (n.kind === 'tree') {
@@ -1309,6 +1312,7 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
   if (!workSpecOk(r, r.spec ? specsAt(tracks.find((t) => t.profession === trackOf(r.spec.profession)), nowS) : null)) return { error: 'prof-transmuter' };
   if (!workOpen(r, rank)) return { error: 'prof-rank' };   // PROF11: a mason's work asks its tier's rank (Mortar's 10)
   if (r.unitXp && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };   // gems combined
+  if (LEATHER_RECIPES.some((work) => work.id === r.id) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   // PROF11: a mason's work's XP is a craft's (recipeLaw masonXp: the rank's tier a unit, a clean chisel's half again) and
   // its first time's - Building's first-make share (?11, recipeLaw workFirstXp) laid on in the decision; every other work's the smelt's
   const act = r.act ? clean === true : false;
@@ -1515,6 +1519,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };
   if (kit && !(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };
   if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
+  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };   // PROF7: a garment's dye, of its ten - nothing else is dyed
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
@@ -1672,7 +1677,7 @@ async function temperAnswer(db, player, row, nowS, extra = {}) {
 
 /**
  * A TEMPER (CRAFT4, Professions-Arc 41.2 and 41.7): `{ character, recipe, quality, provenance?, rid }` - a piece of the
- * smith's (a weapon, plate, a shield, chain) or the tailor's (leather armour, a garment) made a quality step better, from
+ * smith's (a weapon, plate, a shield, mail) or the tailor's (leather armour, Brigandine, a garment) made a quality step better, from
  * `quality` (Crude, Standard or Fine - temperLaw temperFrom; a found piece is Standard) to the next, up to Superior. The
  * service cannot see the pack (as it cannot see the anvil, PROF0 23): `recipe` is the piece's, which the client reads off
  * its template and material (temperLaw temperRecipeOf), and the save's piece is the save's word, as its condition is - the
