@@ -24,6 +24,27 @@ const json = (/** @type {unknown} */ body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /**
+ * The hub's answer to `ask` about parties (index.js _gatePartyInternal) within `waitMs`, or null where it gives none.
+ * @param {any} env @param {object} ask @param {number} waitMs
+ */
+export async function askHubParty(env, ask, waitMs) {
+  const rooms = env?.ROOMS;
+  if (!rooms?.idFromName || !rooms?.get) return null;
+  try {
+    const res = await rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(
+      new Request(`https://relay.internal${GATE_INTERNAL_PARTY}`, {
+        method: 'POST',
+        body: JSON.stringify(ask),
+        signal: AbortSignal.timeout(waitMs),
+      }),
+    );
+    return res?.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The accounts in the party of each of `accounts` on the hub, read in one ask of it within `waitMs`: none for an
  * account the hub does not say.
  * @param {any} env @param {string[]} accounts @param {number} [waitMs]
@@ -31,23 +52,10 @@ const json = (/** @type {unknown} */ body, status = 200) =>
 async function partiesOf(env, accounts, waitMs = KIN_HUB_MS) {
   /** @type {Map<string, string[]>} */
   const parties = new Map();
-  const rooms = env?.ROOMS;
-  if (!rooms?.idFromName || !rooms?.get) return parties;
-  try {
-    const res = await rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(
-      new Request(`https://relay.internal${GATE_INTERNAL_PARTY}`, {
-        method: 'POST',
-        body: JSON.stringify({ as: accounts }),
-        signal: AbortSignal.timeout(waitMs),
-      }),
-    );
-    const ms = res?.ok ? (await res.json())?.ms : null;
-    if (Array.isArray(ms))
-      accounts.forEach((s, i) => Array.isArray(ms[i]) && parties.set(s, ms[i].filter((/** @type {unknown} */ x) => typeof x === 'string')));
-    return parties;
-  } catch {
-    return parties;
-  }
+  const ms = (await askHubParty(env, { as: accounts }, waitMs))?.ms;
+  if (Array.isArray(ms))
+    accounts.forEach((s, i) => Array.isArray(ms[i]) && parties.set(s, ms[i].filter((/** @type {unknown} */ x) => typeof x === 'string')));
+  return parties;
 }
 
 /**

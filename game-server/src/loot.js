@@ -202,6 +202,23 @@ export class RoomLoot {
     });
   }
 
+  /** Whether a layout record stands as an elite or a champion. @param {any} record */
+  isMarked(record) {
+    const marks = this.marks.get(record);
+    return !!marks?.eliteFoe || Number.isInteger(marks?.champion);
+  }
+
+  /** Stands a companion of a grown pack among the marks, with none of its own. @param {any} record */
+  standCompanion(record) {
+    this.marks.set(record, {});
+  }
+
+  /** Marks one of the layout's own foes a champion after the room's pick: a large pack's leader.
+   *  @param {any} record @param {number} champion its trait's index */
+  markChampion(record, champion) {
+    Object.assign(this.marks.get(record), { champion });
+  }
+
   /** A layout record with the room's marks on it, for its foe to wear (systems/dungeon/foeMarks.js), or null. */
   wornBy(record) {
     const marks = this.marks.get(record);

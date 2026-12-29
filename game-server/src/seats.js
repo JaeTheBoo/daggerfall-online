@@ -152,7 +152,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     read?.late?.then(() => seatJoined(seat));
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, spawnGrants, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });
+      room.foes ??= new RoomFoes({ level, log, spawnGrants, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead: room.askLead });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
       // A Spell Reflection the record saved runs its rounds from the welcome on.

@@ -54,7 +54,7 @@ function joiner() {
     const _layoutFoes = foes.length, _locationKey = 'dungeon:7';
     const _retypeFails = new Map(), _retyping = new Set(), RETYPE_TRIES = 3, GENDER_BIT = ['male', 'female'];
     const setFoeDead = (f, d) => { f.dead = !!d; };
-    const _surplus = new Map(), _surplusPending = new Map(), clearSurplus = () => {}, hideBeyondHostLayout = () => {}, surplusRecord = () => {}, dropSurplus = () => {};   // DESYNC-ZERO: a host's layout foes past mine - none in this room (test/scenes/desynczero.test.js)
+    const _surplus = new Map(), _surplusPending = new Map(), clearSurplus = () => {}, followHostLayout = () => {}, surplusRecord = () => {}, dropSurplus = () => {};   // DESYNC-ZERO: a host's layout foes past mine - none in this room (test/scenes/desynczero.test.js)
     const roomLootOn = () => false, roomCanonOfFoe = () => null, roomTakeSeat = () => {};   // PIN MOVED (PARTY-LOOT): no room's loot in this seat's subject (test/roomLootOff.mjs's answers) - no claim for the seat to judge either
     const _sharedById = new Map(), applySharedRecords = () => {};   // REST-SYNC: the room's shared encounters - none stand in this room (test/net/restsync.test.js)
     ${fnSrc(D, 'applyFoeRecord')}

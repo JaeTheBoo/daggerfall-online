@@ -229,7 +229,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     // the joiner's stream doors around the records (test/net/seatheal.test.js's, test/net/restsync.test.js's): no surplus, one species
     validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, ARENA_PUPPET_OWNER, foeSeed, applyWireLook,
     _foesSeq: 0, _foesSeqIn: -1, _foesFrom: null, _keyMismatchSaid: false, _retypeFails: new Map(), RETYPE_TRIES: 3, GENDER_BIT: ['male', 'female'], _retyping: new Set(),
-    _surplus: new Map(), _surplusPending: new Map(), hideBeyondHostLayout: () => {}, surplusRecord: () => {}, dropSurplus: () => {},
+    _surplus: new Map(), _surplusPending: new Map(), followHostLayout: () => {}, surplusRecord: () => {}, dropSurplus: () => {},
     _sharedSeq: 0, _sharedPending: new Map(), canStandFoe: () => true,
     standSharedPuppet: async () => assert.fail('the encounter stands here already'), dropSharedFoe: () => assert.fail('the room lists no encounter'),
     retypeFoe: async () => assert.fail('one species at the marker'), console,

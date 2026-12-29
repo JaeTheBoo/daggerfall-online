@@ -20,6 +20,7 @@ import { playFoeVoice } from '../../src/scenes/hostCombat.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the harness's scope   // BOSS-TRAITS: the damage door's two halves, in the harness's scope
 import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 import { refusesInstantDeath } from '../../src/systems/eliteFoes.js';
+import { HOST_LAYOUT_STATE, hostLayoutSource } from '../hostLayoutSource.mjs';
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };   // AUDIT WORLD-EVENTS
 const CALM_DOORS = { calmPuppet, handBackCalm };   // the calm doors applyFoeRecord and setAuthority call, free names of the mount
 
@@ -54,7 +55,7 @@ const scoped = (state) => new Proxy(state, {
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
 /** DESYNC-ZERO: the host's layout count and the surplus puppets ride the same frame door. */
-const surplusSrc = () => ['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n') + '\n' + ['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n');
+const surplusSrc = () => hostLayoutSource(D);
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_POS_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
@@ -167,7 +168,7 @@ function side({ authority, layout = [], shared = [], over = {} }) {
     _authority: authority, _layoutFoes: layout.length, foes, _sharedById: new Map(shared.map((f) => [f._encId, f])),
     _sharedSeq: Math.max(0, ...shared.map((f) => f._encId)), _sharedPending: new Map(), _ctxDead: false,
     _foesSeq: 0, _foesSeqIn: -1, _foesFrom: null, _locationKey: 'dungeon:7', _keyMismatchSaid: false, _retypeFails: new Map(), RETYPE_TRIES: 3,
-    isClassEnemyId, enemyEntityType, FOE_HEALTH_MAX, FOE_LEVEL_MAX, validFoeRecord, GENDER_BIT: ['male', 'female'],
+    ...HOST_LAYOUT_STATE, isClassEnemyId, enemyEntityType, FOE_HEALTH_MAX, FOE_LEVEL_MAX, validFoeRecord, GENDER_BIT: ['male', 'female'],
     fightN: () => 1, canStandFoe: () => true, retypeFoe: () => assert.fail('the layout agrees'),
     applyFoeRecord: (f, r) => { applied.push([f, r]); f.ai.feet = [...(r.f ?? f.ai.feet)]; if (r.d === 1) f.dead = true; },
     buildFoeAt: async (e) => { const f = foe({ mobileType: e.mobileType, gender: e.gender, ai: { feet: [e.x, e.y, e.z], yaw: 0 } }); built.push(f); foes.push(f); return f; },
@@ -371,7 +372,7 @@ test('REST-SYNC: the encounter is weighed by who fights it and hands over with t
     ai: { feet: [0, 0, 0], yaw: 0, target: { id: 'p' }, resumeLive() { resumed.push(this); } },
     attack: { machine: { state: 'Swing', acc: 3 }, firedRanged: true, swingSeq: 4 }, mobile: { doMeleeDamage: true, shootArrow: true },
   });
-  const s = { _authority: false, _foesSeqIn: 5, _foesFrom: 'old', foes: [layout0, own, enc, ally], _layoutFoes: 1, _sharedById: new Map([[3, enc], [9, ally]]), ownRides: () => false, roomTakeSeat: () => {}, ...TRAIT_DOORS, ...CALM_DOORS };   // PARTY-LOOT: the seat's claims (test/systems/partyloot.test.js judges them)   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
+  const s = { ...HOST_LAYOUT_STATE, _authority: false, _foesSeqIn: 5, _foesFrom: 'old', foes: [layout0, own, enc, ally], _layoutFoes: 1, _sharedById: new Map([[3, enc], [9, ally]]), ownRides: () => false, roomTakeSeat: () => {}, ...TRAIT_DOORS, ...CALM_DOORS };   // PARTY-LOOT: the seat's claims (test/systems/partyloot.test.js judges them)   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
   const d = mount(`${declSrc('isRoomFoe')}\n${fnSrc('_sharedFoe')}\n${fnSrc('setAuthority')}\n${surplusSrc()}\nreturn { _sharedFoe, setAuthority };`, s);
   assert.equal(d._sharedFoe(enc), true, 'the room\'s encounter is weighed by its fighters');
   assert.equal(d._sharedFoe(layout0), true);

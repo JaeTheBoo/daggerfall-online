@@ -12,6 +12,7 @@ import { importGsPassKey } from '../../src/net/gsPass.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { senseSeat, sneakSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
+import { SeatWounds } from '../../game-server/src/seatWounds.js';
 import { seatPlayer, seatFrame } from '../../game-server/src/seats.js';
 import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
 import { RoomShots } from '../../game-server/src/shots.js';
@@ -911,6 +912,7 @@ function roomOf(f, over = {}) {
       vitals: { pending: new Map(), out: () => false, spent() {}, harm() {} },
       spells: { book: null, strikeSpell() {}, step() {}, decide() {}, tongueChance: () => 0 },
       shots: { step() {} },
+      wounds: new SeatWounds(),
       level: { collider: { raycast: () => Infinity } },
       log() {},
       _land: (_f, _s, dmg) => dmg,

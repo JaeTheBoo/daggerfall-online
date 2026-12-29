@@ -98,6 +98,8 @@ import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
 import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
+import { roomPackLevel } from './packLead.js';
+import { standRoomPacks } from './roomPacks.js';
 import { RoomGroup } from './groupStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
@@ -155,8 +157,12 @@ export class RoomFoes {
    *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js),
    *   and `rise` GS_RISE, whether they refuse a rise in place that nothing explains; `bank` GS_VIT_BANK.
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, askLead = null }) {
     installRoomMods({ log });
+    /** Who says the level of a party's leader (packLead.js), or null. */
+    this.askLead = askLead;
+    /** The level its packs grow by, 0 where they do not. */
+    this.packLevel = 0;
     this.level = level;
     this.log = log;
     this.rolls = rolls;
@@ -248,6 +254,7 @@ export class RoomFoes {
   async _stand(playerLevel, seat = null) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
+    this.packLevel = await roomPackLevel({ location, kept: this.kept, account: seat?.account, level: playerLevel, askLead: this.askLead });
     if (dungeon.blocks.length) this.rosterSeed = foeRosterSeed(location, { owner: instanceOf(this.level.roomKey)?.owner, day: this.rosterDay });
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
@@ -264,10 +271,11 @@ export class RoomFoes {
     // as champions and elites, as on its page; a building's list is empty and names no dungeon
     this.farGrade = dungeonFarGrade(location);
     const far = farTermsOf(this.farGrade, playerLevel);
-    const list = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
+    const own = stood.length ? standLayoutFoes(stood, { level: playerLevel, allows: hallAllows(this.level), terms: far, dungeonType: location.mapTableData?.dungeonType, seed: this.rosterSeed }) : stood;
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
-    this.loot.mark(list, far);
+    this.loot.mark(own, far);
+    const list = standRoomPacks(own, { seed: this.rosterSeed, level: playerLevel, packLevel: this.packLevel, collider: this.level.collider, loot: this.loot, allows: hallAllows(this.level) });
     // an Ocean Hole's abyss destroys its flame foes and gives the deep some of the rest, after the marks as its page does
     if (this.level.abyss) drownFoes(list, this.level.abyss.pit);
     const built = [];

@@ -25,6 +25,7 @@ import { questShareTag, questPrivateTag, partyQuestFoe, sharedQuestFoe, questBeh
 import { puppetLead, LEAD_MAX_S, LEAD_DIST_MAX } from '../../src/scenes/puppetLead.js';
 import { QuestMachine } from '../../src/systems/quest/machine.js';
 import { loadQuestTables } from '../../src/systems/quest/tables.js';
+import { HOST_LAYOUT_STATE, hostLayoutSource } from '../hostLayoutSource.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const src = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -191,29 +192,28 @@ function room(layout = 5) {
     foes, _layoutFoes: layout, _authority: false, _ctxDead: false, CELL_FRAME_RECORDS_MAX, GENDER_BIT: ['male', 'female'],
     renderer: { destroyBillboardBatch: (b) => destroyed.push(b) }, freeCorpse() {}, dropCandidate() {},
     hudText: { add: (t) => said.push(t) }, LAYOUT_MISMATCH_TEXT: 'MISMATCH',
-    validFoeRecord: (r) => (r && Number.isInteger(r.i) ? r : null), canStandFoe: () => true,
+    ...HOST_LAYOUT_STATE, canStandFoe: () => true,
     applyFoeRecord: (f, r) => { if (r.h != null) f.entity.health = r.h; if (r.d === 1) f.dead = true; },
     buildFoeAt: async (e, _w, o) => { const f = { mobileType: e.mobileType, dead: false, batch: { b: 'pup' }, ai: { feet: [e.x, e.y, e.z] }, entity: { health: 1 }, puppet: o?.puppet }; foes.push(f); built.push(f); return f; },
     console: { warn() {}, error: (...a) => assert.fail(a.join(' ')) },
   };
   const api = mount(`
-    ${['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n')}
-    ${['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n')}
-    return { hideBeyondHostLayout, surplusRecord, clearSurplus, surplus: () => _surplus };
+    ${hostLayoutSource(D)}
+    return { followHostLayout, surplusRecord, clearSurplus, surplus: () => _surplus };
   `, state);
   return { ...api, state, foes, said, destroyed, built };
 }
 
 test('DESYNC-ZERO: a dungeon host whose layout runs SHORTER - my foes past its count are not the room\'s: hidden here, said once', () => {
   const r = room(5);
-  r.hideBeyondHostLayout(3);
+  r.followHostLayout(3);
   assert.deepEqual(r.foes.map((f) => f.dead), [false, false, false, true, true], 'the two past the host\'s count go');
   assert.ok(r.foes.slice(3).every((f) => f._absentHere && f._gone && f.batch === null), 'unseen, unstruck, unbodied');
   assert.deepEqual(r.said, ['MISMATCH'], 'the player is told');
-  r.hideBeyondHostLayout(3); r.hideBeyondHostLayout(4);
+  r.followHostLayout(3); r.followHostLayout(4);
   assert.deepEqual(r.said, ['MISMATCH'], 'once a dungeon - and a longer count later stands nothing back up');
   const same = room(5);
-  same.hideBeyondHostLayout(5); same.hideBeyondHostLayout(9);
+  same.followHostLayout(5); same.followHostLayout(9);
   assert.deepEqual(same.said, [], 'a host as long or longer hides nothing here');
 });
 

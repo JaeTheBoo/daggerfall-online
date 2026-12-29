@@ -4,6 +4,7 @@
 import { promoteEliteFoe, promoteRaidLeader, promoteColossus, promoteStaffBoss } from '../eliteFoes.js';
 import { eliteTraits, giveBossTraits, bossTraitsOfMask, bossTraitsMost } from '../bossTraits.js';
 import { applyChampion } from '../champions.js';
+import { wearMarkedHealth } from '../harderFoes.js';
 import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
@@ -94,6 +95,7 @@ export function wearStreetMarks(entity, e) {
   if (!elite) applyChampion(entity, e?.champion);
   // the tier's strength over an elite's or a champion's, as its page stands it; a mini boss's health is set over it
   if (entity && e?.tier) wearTier(entity, e.tier);
+  if (!e?.revenant || e.revenant.named === true) wearMarkedHealth(entity);
   if (e?.boss && entity)
     promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
   // a body that took the name as it stood wears the name's stamp alone, on its kind's own sheet

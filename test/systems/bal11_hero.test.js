@@ -28,6 +28,10 @@ import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { casterDamageScaled } from '../../src/systems/effects.js';
 import { HEAVY_SCALE_SHARE, foeHeavyRoll } from '../../src/combat/foeHeavyHarm.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { setHarderEnemiesBook } from '../../src/net/harderEnemiesSwitch.js';
+
+// the threat with harder enemies off; test/systems/harderenemies.test.js holds what the switch adds
+setHarderEnemiesBook({ harderEnemiesOpen: () => false });
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ladder = (on) => { _resetForTests(); setPref('lootRarity', on); };
@@ -58,7 +62,7 @@ test('BAL11 the law: nothing at or under level 10 and Renown 15; each level past
   assert.deepEqual([heroThreat(20, 30).level, heroThreat(20, 30).renown], [10, 15], 'the steps paid');
   assert.deepEqual([heroThreat(30, 50).level, heroThreat(30, 50).renown], [20, 35], 'the steps at the top');
   assert.deepEqual([heroThreat(12.9, 15.9).level, heroThreat(12.9, 15.9).renown], [2, 0], 'whole levels only');
-  for (const bad of [NaN, undefined, null, Infinity, -Infinity, '20']) assert.deepEqual(heroThreat(/** @type {any} */ (bad), /** @type {any} */ (bad)), { damage: 1, health: 1, missCut: 0, level: 0, renown: 0 }, `${String(bad)}: nothing`);
+  for (const bad of [NaN, undefined, null, Infinity, -Infinity, '20']) assert.deepEqual(heroThreat(/** @type {any} */ (bad), /** @type {any} */ (bad)), { damage: 1, health: 1, missCut: 0, level: 0, renown: 0, harder: 1, marked: 1 }, `${String(bad)}: nothing`);
   // the report's own ask, reached at the top of the curve and not at its foot (4x-6x the blows, 2x-3x the health)
   const top = heroThreat(30, 50);
   assert.ok(top.damage >= 4 && top.damage <= 6 && top.health >= 2 && top.health <= 3, 'the top is the report\'s');

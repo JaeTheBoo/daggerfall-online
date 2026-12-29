@@ -182,7 +182,7 @@ function client(roster, locationKey) {
     _surplus: new Map(),
     _surplusPending: new Map(),
     clearSurplus: () => {},
-    hideBeyondHostLayout: () => {},
+    followHostLayout: () => {},
     surplusRecord: () => {},
     dropSurplus: () => {},
     applySharedRecords: () => {},

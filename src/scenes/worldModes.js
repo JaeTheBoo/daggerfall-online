@@ -9466,6 +9466,7 @@ export function createWorldModes(host) {
         dfLocation, hit.blocksFile ?? blocks, dfLocation.climate.climateType, {   // WB3b: the court's blocks file answers its one made block
           standingLook,   // MWNPC8b: the dungeon's people read for their bodies as the building's are (dungeonContext.js drawPeople)
           placeRecord: () => ({ ...(place?.instance ? { ins: instanceWord(place.instance) } : {}), ...(dayRollOf(dfLocation) ? { dayRoll: dayRollOf(dfLocation) } : {}) }),   // INSTANCES (the audit): the save's word for the instance this build is (a load re-enters it); a lair's or a spawn's day roll past the Bay, its layout
+          social: () => host.social?.() ?? null,   // whose party its packs are sized for
           foesRoll: () => ({ owner: place?.instance?.owner ?? null, day: host.dungeonDay?.() ?? null }),   // whose copy this is and the day, which its foes are rolled for
           automapFromLoad: fromLoad,   // MAP-KEEP: a load enters the saved record on the LOAD arm - its colour tier kept, nothing stamped or pruned
           placePlayer: placeLoadedPlayer,   // DIAL-LOAD: the host's load law, for every load the context runs - not routeKey's alone

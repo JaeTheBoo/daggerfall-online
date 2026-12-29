@@ -1356,8 +1356,8 @@
   {
     "name": "GSUSES-rec-seal-unchecked",
     "file": "src/net/gsRecLaw.js",
-    "old": "    if (!(await subtle.verify('HMAC', key, bytes, covered(read)))) return null;",
-    "new": "    await subtle.verify('HMAC', key, bytes, covered(read));",
+    "old": "  if (!(await gsSealHolds(key, DOMAIN, covered(read), sig, subtle))) return null;",
+    "new": "  await gsSealHolds(key, DOMAIN, covered(read), sig, subtle);",
     "tests": [
       "test/net/gsreclaw.test.js",
       "test/server/charhome_record.test.js"
@@ -1366,8 +1366,8 @@
   {
     "name": "GSUSES-rec-fields-unchecked",
     "file": "src/net/gsRecLaw.js",
-    "old": "  if (!key || typeof sig !== 'string' || !/^[0-9a-f]{64}$/.test(sig) || !gsRecFieldsOk(read)) return null;",
-    "new": "  if (!key || typeof sig !== 'string' || !/^[0-9a-f]{64}$/.test(sig)) return null;",
+    "old": "  if (!gsRecFieldsOk(read)) return null;\n",
+    "new": "",
     "tests": [
       "test/net/gsreclaw.test.js"
     ]

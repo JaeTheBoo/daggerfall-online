@@ -384,6 +384,9 @@ import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first tou
 import { isStartDungeon } from '../systems/startDungeon.js';   // TUT1: the starting cave is the welcome tour's
 import { takeOwed } from '../systems/playerDoor.js';   // FIELD BUGS 2026-10-12g OPEN-HAND: a follow-up blow owed a body the relay runs, sent in its blow's one claim
 import { createRoomLoot } from './roomLootHost.js';   // HOST-SPLIT
+import { createHostLayout } from './hostLayout.js';
+import { standDungeonPacks } from './dungeonPacks.js';
+import { ownPackLevel } from '../systems/packLevel.js';
 import { createSearchRoom } from './searchRoom.js';   // GRAVE-PARTY: whose a searched object's word is - the searcher's party's, never a stranger's
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 import { isAbyssMapId, boundsTopY } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
@@ -1204,6 +1207,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // (ARENA-FIX 4: the undercroft's chained beasts stand passive, which the pick never takes)
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
   if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, _foesSeed, { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)), extra: _farTerms.elites });   // SD4a: a Super dungeon's six
+  // the companions its packs grow by stand after the layout's own foes, whose marks are picked by now
+  const _packs = standDungeonPacks(enemies, { location: dfLocation, seed: _foesSeed, level: effectiveLevel(playerEntity), packLevel: ownPackLevel(playerEntity, opts.social?.()), collider, allows: wildHallAllows(dfLocation.wildRing) });
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig
@@ -1722,7 +1727,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // SUMMON-SYNC (2026-09-27, Mac: "Finish the 2 gaps") paid the last, a summon's foe - a loose stand, its spawner's, on
   // the same lane, to the whole room. RETIRED there: every foe past the run the room should see, it sees, and hunts it.
   // A PRIVATE quest's foe stays its player's own - the party's law, Mac's ("Party shares them"), not a hole.
-  const _layoutFoes = foes.length;   // AUDIT WORLD B2: the layout's run - every foe past it (an encounter's, a summon's, a quest's) is this player's own
+  let _layoutFoes = foes.length;   // AUDIT WORLD B2: the layout's run - every foe past it (an encounter's, a summon's, a quest's) is this player's own
   // ARENA-FIX 4: a chained beast - the bout team's tag nobody else carries, always held (it targets nobody and nobody
   // it), held at the yield floor if struck, no loot; the keepers' warning when it is
   for (const f of foes) {
@@ -5155,7 +5160,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (from !== _foesFrom) { clearSurplus(); _foesFrom = from; _foesSeqIn = -1; for (let i = 0; i < _layoutFoes; i++) { const f = foes[i]; if (f) { f._pup = null; f._pupMismatch = false; } } for (const f of _sharedById.values()) f._pup = null; }   // REST-SYNC: the room's encounters re-latch too
     if (Number.isFinite(data.n)) { if (data.n <= _foesSeqIn) return false; _foesSeqIn = data.n; }
     if (data.k != null && data.k !== _locationKey) { if (!_keyMismatchSaid) { _keyMismatchSaid = true; console.warn(`[online] the host streams ${data.k}, this dungeon is ${_locationKey} - the stream is refused`); } return false; }   // C8: another dungeon's stream; AUDIT WORLD34 B2: said once
-    if (Number.isInteger(data.lc) && data.lc >= 0) hideBeyondHostLayout(data.lc);   // DESYNC-ZERO: my layout foes the host has none of
+    if (Number.isInteger(data.lc) && data.lc >= 0) followHostLayout(data.lc);   // DESYNC-ZERO: my layout foes the host has none of
     const listed = data.full === 1 || Number.isInteger(data.lc) ? new Set() : null;
     for (const r of data.f) {
       if (!r || typeof r !== 'object') continue;
@@ -5195,77 +5200,16 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return true;
   }
 
-  // DESYNC-ZERO (2026-10-09, the owner: "monster desyncs should never happen in dungeons and outside"): TWO LAYOUTS OF
-  // ONE ROOM. The host's index names the same marker on every client while every client builds the same run - and a
-  // client on another build, or with a mod or setting that stands foes differently, builds another: the host's foes past
-  // my run were DROPPED (a foe hunting me that I could not see), and my foes past the host's stood here for me alone (I
-  // struck the air the host had nothing at). Now the host's full frame says its count (`lc`): mine past it go, and every
-  // host record past mine stands as a puppet of the room (`_surI`, its index on the host), struck through the host by
-  // that index. A seat that changes hands takes them down - they were the old host's layout.
-  const FOE_SEQ_MAX_SURPLUS = 4096;   // a layout index past this is no layout's
-  const _surplus = new Map();   // host index -> its puppet here
-  const _surplusPending = new Map();   // host index -> the newest record while it builds
-  let _hiddenFrom = Infinity;   // my layout foes from this index on are hidden (the host has none of them)
-  let _layoutMismatchSaid = false;
-  /** DESYNC-ZERO: said to the PLAYER once a dungeon - the console line alone reached nobody who could act on it. The
-   *  usual cause is one of the two on an older build (BUILD_TAG); the room still plays as the host has it. */
-  function sayLayoutMismatch() {
-    if (_layoutMismatchSaid) return;
-    _layoutMismatchSaid = true;
-    hudText.add(LAYOUT_MISMATCH_TEXT);
-  }
-  function hideBeyondHostLayout(lc) {
-    if (lc >= _layoutFoes || lc >= _hiddenFrom) return;
-    for (let i = lc; i < Math.min(_hiddenFrom, _layoutFoes); i++) {
-      const f = foes[i];
-      if (!f || f.dead) continue;
-      if (f.batch) { renderer.destroyBillboardBatch(f.batch); f.batch = null; }
-      freeCorpse(f);
-      f.dead = true; f._gone = true; f._absentHere = true;
-      dropCandidate(f);
-    }
-    _hiddenFrom = lc;
-    sayLayoutMismatch();
-    console.warn(`[online] this dungeon's host builds ${lc} foes, this client ${_layoutFoes} - the ${_layoutFoes - lc} past the host's are not the room's and are hidden (a different game build or foe setting?)`);
-  }
-  function surplusRecord(i, raw) {
-    const r = validFoeRecord(raw);   // the wire's one door, as every streamed record
-    if (!r || i < 0 || i > FOE_SEQ_MAX_SURPLUS) return;
-    const f = _surplus.get(i);
-    if (f) {
-      if (r.t == null || r.t === f.mobileType) { applyFoeRecord(f, r); return; }
-      dropSurplus(i, f);
-    }
-    if (_surplusPending.has(i)) { _surplusPending.set(i, r); return; }
-    if (r.d === 1 || r.t == null || !Array.isArray(r.f) || !canStandFoe(r.t)) return;
-    if (_surplus.size + _surplusPending.size >= CELL_FRAME_RECORDS_MAX) return;   // a bound on a forged stream: a frame's records
-    _surplusPending.set(i, r);
-    sayLayoutMismatch();
-    (async () => {
-      const nf = await buildFoeAt({ mobileType: r.t, gender: GENDER_BIT[r.x === 1 ? 1 : 0], x: r.f[0], y: r.f[1], z: r.f[2], spawnDistanceType: 0 }, false, { puppet: true, feetGiven: true });
-      const newest = _surplusPending.get(i) ?? r;
-      _surplusPending.delete(i);
-      if (!nf) return;
-      if (_ctxDead || _authority || _surplus.has(i)) { dropSurplus(null, nf); return; }
-      nf._surI = i;
-      _surplus.set(i, nf);
-      applyFoeRecord(nf, newest);
-    })().catch((e) => { _surplusPending.delete(i); console.error('[online] a host foe past this layout could not stand here:', e); });
-  }
-  function dropSurplus(i, f) {
-    if (i != null) _surplus.delete(i);
-    if (!f) return;
-    if (f.batch) { renderer.destroyBillboardBatch(f.batch); f.batch = null; }
-    freeCorpse(f);
-    f.dead = true; f._gone = true;
-    dropCandidate(f);
-    const at = foes.indexOf(f);
-    if (at >= _layoutFoes) foes.splice(at, 1);
-  }
-  function clearSurplus() {
-    for (const [i, f] of [..._surplus]) dropSurplus(i, f);
-    _surplusPending.clear();
-  }
+  // two layouts of one room (scenes/hostLayout.js): my packs follow the room's, and a foe past my run is its puppet here
+  const _hostLayout = createHostLayout({
+    foes, packs: _packs, buildFoeAt, applyFoeRecord, canStandFoe, freeCorpse, dropCandidate,
+    get layoutRun() { return _layoutFoes; }, set layoutRun(count) { _layoutFoes = count; },
+    get authority() { return _authority; },
+    destroyBatch: (batch) => renderer.destroyBillboardBatch(batch),
+    dead: () => _ctxDead,
+    sayMismatch: () => hudText.add(LAYOUT_MISMATCH_TEXT),
+  });
+  const { clearSurplus, dropSurplus, followHostLayout, followSave, surplusRecord, surplus: _surplus, surplusPending: _surplusPending } = _hostLayout;
 
   /** REST-SYNC: the host's word on the room's encounters - each record onto its puppet (the layout's door), a new id
    *  stood as a puppet from its first record (the newest record landing on it when the build does), and on a FULL
@@ -6457,6 +6401,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // A PRE-PASS over the WHOLE live pool, not a line in the loop
     // below: that loop visits only the indices the record carries.
     for (const f of foes) if (f?.entity) f.entity.pickpocketAttempted = false;
+    if (!wire) followSave(w.layout);   // the save's foes are known by their place, so its dungeon stands the packs it had
     // REVENANT-FATE (the 2026-10-02 audit): a judgement in flight is the replaced game's - a same-dungeon load patched the
     // foe whole and left it kneeling, or burning (its pile dropped after the load)
     for (const f of foes) { if (!f) continue; f.yielded = null; f.executing = null; f.sparing = null; f.trophy = null; f.yieldEvent = null; }
@@ -9231,6 +9176,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  database's. */
     automapCommand(name) { return executeConsoleCommand(name, []); },
     enemies,
+    get _layoutFoes() { return _layoutFoes; },
     foes,
     rebuildFoe: (i, how) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null, how),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js), with its `keep`
     corpseAt: (f) => corpseAt(f),   // AUDIT 32 H3: where a body lies (Hunting's bodies)
@@ -9550,7 +9496,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // no longer exist. FT1: the size BUILT, not the raw setting - the
         // departure and its reason are on the export.
         smallerDungeonsState: smallerDungeonsStamp(dfLocation),
-        world: { ...collectWorld(), outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
+        world: { ...collectWorld(), layout: _layoutFoes, outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
         // AUDIT HCC H3: DFU's per-mod save data rides a dungeon save too - Horse Cart and Cargo's record (the horse,
         // its name, the parked wagon, the entrance it waits at) from the world host that runs the mod
         // WA1: DFU's per-mod slot - HCC's record through its own seam (AUDIT HCC H3), every mod after it through the

@@ -19,6 +19,7 @@ import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
+import { leadAskerOf } from './packLead.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { budgetedLog } from './logBudget.js';
 import { setDeclared } from './ledFoes.js';
@@ -28,6 +29,7 @@ import { roomMeterFor, threadReport } from './roomMeter.js';
 import { setLootTables, lootTablesFromEnv } from './lootGround.js';
 import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
 import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
+import { setHarderEnemiesBook } from '../../src/net/harderEnemiesSwitch.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 // GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
@@ -100,9 +102,10 @@ const dayRolls = accountUrl ? await dayRollReadsFromEnv(process.env, { url: acco
 const lootTables = accountUrl ? await lootTablesFromEnv(process.env, { url: accountUrl, log }) : null;
 setLootTables(lootTables);
 // and the same answer says whether worn armour adds to the cost of a cast this thread prices (spells.js), and whether
-// the gear it rolls may have the newer affixes
+// the gear it rolls may have the newer affixes, and how large and how tough its dungeons' packs are
 setArmourCostBook(lootTables);
 setNewAffixBook(lootTables);
+setHarderEnemiesBook(lootTables);
 const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach, dayRolls }));
 // what a first build works out once a thread is worked out now, before any seat: it takes hundreds of milliseconds,
 // and a build has only a tick's gap
@@ -121,9 +124,11 @@ const onEvent = (ev) => {
 };
 // The seats' parties are the relay's to say (seatKin.js), asked under the pass's key, only where the seats count.
 const kin = events ? await kinAskerOf({ url: homeUrl, secret: passKey, log }) : null;
+// The level a party's packs grow by is its leader's, which the relay says (packLead.js).
+const askLead = foes ? await leadAskerOf({ url: homeUrl, secret: passKey, log }) : null;
 // The rooms' memory on disk, this worker's own file (roomMemory.js): read before any join, so its rooms stand as kept.
 const memory = workerData.memory ? openRoomMemory({ ...workerData.memory, index, log }) : null;
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}), memory, meter });
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, askLead, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}), memory, meter });
 for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log, passKey }) : null;
 /** @type {Map<number, any>} */

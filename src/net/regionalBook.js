@@ -11,8 +11,8 @@ import { setEnemyGemShare } from './enemyGemShare.js';
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
 
-/** How long an answer's word on armour's spell cost, and on the newer affixes, is kept before it is asked again, in
- *  milliseconds. */
+/** How long an answer's word on armour's spell cost, the newer affixes and harder enemies is kept before it is asked
+ *  again, in milliseconds. */
 export const SPELL_COST_KEEP_MS = 10 * 60_000;
 
 /** The page's book, the one its professions keep (profBook.js), or none. @type {{ tablesAt: (startMs: number) => any } | null} */
@@ -55,6 +55,8 @@ export function createRegionalBook({ ask, now }) {
   let spellCost = false;
   /** Whether new gear rolls the newer affixes, by the last answer: it does before the first. */
   let newAffixes = true;
+  /** Whether new enemies come in bigger packs with more health, by the last answer: they do before the first. */
+  let harderEnemies = true;
   /** When the last answer came. */
   let heardAt = -Infinity;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
@@ -89,6 +91,7 @@ export function createRegionalBook({ ask, now }) {
     chainArmour = answer.data.gems?.chain === true;
     spellCost = answer.data.gems?.spellCost === true;
     newAffixes = answer.data.gems?.newAffixes !== false;
+    harderEnemies = answer.data.gems?.harderEnemies !== false;
     heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
@@ -155,6 +158,11 @@ export function createRegionalBook({ ask, now }) {
     newAffixesOpen() {
       if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
       return newAffixes;
+    },
+    /** Whether new enemies are built harder here. Asks again as spellCostOpen does. */
+    harderEnemiesOpen() {
+      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
+      return harderEnemies;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

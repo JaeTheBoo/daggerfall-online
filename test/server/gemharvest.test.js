@@ -432,7 +432,7 @@ test("the switches: veins shut to everyone at off, to all but developers at dev,
         { character: rig.gatherer.character },
         rig.gatherer.secret,
       );
-      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true, spellCost: true, newAffixes: true }, `${state}`);
+      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true, spellCost: true, newAffixes: true, harderEnemies: true }, `${state}`);
       const { body } = await rig.harvest(vein.key, mountain);
       assert.equal(body.error ?? null, open ? null : 'prof-gems-off', state);
     }

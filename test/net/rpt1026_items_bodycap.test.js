@@ -14,6 +14,7 @@ import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';
 import { isClassEnemyId, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { bossClockS } from '../../src/systems/bossTraits.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
+import { HOST_LAYOUT_STATE, hostLayoutSource } from '../hostLayoutSource.mjs';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -45,8 +46,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const CONSTS = ['SHARED_FOES_MAX', 'XF_WHOLE', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
 const consts = () => CONSTS.map(declSrc).join('\n');
 const { SHARED_FOES_MAX } = mount(`${consts()}\nreturn { SHARED_FOES_MAX };`, {});
-const surplusSrc = () => ['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n') + '\n'
-  + ['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n');
+const surplusSrc = () => hostLayoutSource(D);
 
 const foe = (over = {}) => ({
   mobileType: 5, gender: 'male', dead: false, corpse: false, batch: { b: 1 },
@@ -63,7 +63,7 @@ function side({ authority, shared = [] }) {
     _authority: authority, _layoutFoes: 0, foes, _sharedById: new Map(shared.map((f) => [f._encId, f])),
     _sharedSeq: Math.max(0, ...shared.map((f) => f._encId)), _sharedPending: new Map(), _ctxDead: false,
     _foesSeq: 0, _foesSeqIn: -1, _foesFrom: null, _locationKey: 'dungeon:7', _keyMismatchSaid: false, _retypeFails: new Map(), RETYPE_TRIES: 3,
-    isClassEnemyId, enemyEntityType, FOE_HEALTH_MAX, FOE_LEVEL_MAX, validFoeRecord, GENDER_BIT: ['male', 'female'],
+    ...HOST_LAYOUT_STATE, isClassEnemyId, enemyEntityType, FOE_HEALTH_MAX, FOE_LEVEL_MAX, validFoeRecord, GENDER_BIT: ['male', 'female'],
     fightN: () => 1, canStandFoe: () => true, retypeFoe: () => assert.fail('no layout here'),
     applyFoeRecord: (f, r) => { if (r.d === 1) f.dead = true; },
     buildFoeAt: async (e) => { const f = foe({ mobileType: e.mobileType }); foes.push(f); return f; },

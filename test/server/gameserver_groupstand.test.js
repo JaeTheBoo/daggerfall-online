@@ -19,6 +19,7 @@ import { roomBaseLevel } from '../../src/systems/roomLoot.js';
 import { partyToughness } from '../../src/systems/party/partyScale.js';
 import { keepGroupSize } from '../../src/systems/party/groupStand.js';
 import { DUNGEON_DAY_MS } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { packedAsPage } from './pageLayout.mjs';
 
 const [ANN, BEN] = [{ owner: '0123456789abcdef', epoch: '01234567' }, { owner: 'fedcba9876543210', epoch: '89abcdef' }];
 const CRYPT = 'dungeon:m12345678';
@@ -165,7 +166,7 @@ test('a copy stands the list its page draws, by the same seed', { skip }, async 
     const { dungeonType } = location.mapTableData;
     const blocks = dungeon.blocks.map((block) => ({ markers: block.layout.markers, waterLevel: block.layout.waterLevel, originX: block.originX, originZ: block.originZ }));
     const laid = collectDungeonEnemies(blocks, { ...dungeonPlace(location, seed), dungeonType, playerLevel: 30, alternate: false });
-    const page = standLayoutFoes(laid, { level: 30, terms: farTermsOf(grade, 30), dungeonType, seed });
+    const page = packedAsPage(standLayoutFoes(laid, { level: 30, terms: farTermsOf(grade, 30), dungeonType, seed }), level, 30, seed);
     assert.deepEqual(
       room.foes.map((foe) => foe.t),
       page.map((record) => record.mobileType),

@@ -425,7 +425,7 @@ export const wildernessThreat = (night) => (night ? PLACE_THREAT.wilderness.nigh
  *  (dShare), whichever is more; the overcap is the player's climb, in this kind of place. `hero` (BAL11,
  *  systems/heroThreat.js heroThreatOf - the host hands it in, as it hands the place) multiplies onto both: its own
  *  `damage` and `health`, whatever the foe's share - every kind answers the hero - and hands its `missCut` on
- *  whole as `heroMissCut`. null = none. */
+ *  whole as `heroMissCut`, as it does what harder enemies add (`heroRaise`, systems/harderFoes.js). null = none. */
 export function progressionScaling(standing, dShare, fShare, place = 0, hero = null) {
   const share = clamp01(dShare) * clamp01(fShare);
   const v = clamp01(standing?.veteran ?? 0);
@@ -450,6 +450,7 @@ export function progressionScaling(standing, dShare, fShare, place = 0, hero = n
     heroHealth: hh,
     heroDamage: hd,
     heroMissCut,
+    heroRaise: { worn: hero?.harder ?? 1, marked: hero?.marked ?? 1 },
     challengeLevels: Math.round(skillGain * CHALLENGE_LEVELS_PER_SKILL),
   };
 }
