@@ -68,8 +68,9 @@ test('PROF10 DONE WHEN: a Gold Ring with two gems, ground clean at a Gem Store\'
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(25));
   s.stock(mac, 'ring:gold:set', 2);
+  // plain gems, which never roll chaos: a Dud would give its gem back, and a Twinned piece would hold four affixes
   s.give(mac, 'gem:ruby', 'own', 1);
-  s.give(mac, 'gem:flawless-emerald', 'own', 1);
+  s.give(mac, 'gem:emerald', 'own', 1);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
@@ -94,7 +95,7 @@ test('PROF10 DONE WHEN: a Gold Ring with two gems, ground clean at a Gem Store\'
     assert.match(page.text(), /Gold Ring - rank 25/);
     assert.deepEqual(page.sockets().map((socket) => socket.disabled), [false, false, true], 'Gold holds two gems');
     pickGem(page, 0, 'Ruby');
-    pickGem(page, 1, 'Flawless Emerald');
+    pickGem(page, 1, 'Emerald');
     assert.match(page.text(), /2,340 enchantment points/, 'Gold\'s 30% over the Ring\'s 1,800');
     assert.match(page.text(), /60 Jewelcrafting experience, plus a 2,000 first-time bonus\./);
     page.button('Grind the 2 gems').onclick();
@@ -104,14 +105,14 @@ test('PROF10 DONE WHEN: a Gold Ring with two gems, ground clean at a Gem Store\'
     assert.equal(pack.length, 1, page.text());
     const [ring] = pack;
     assert.deepEqual([ring.group, ring.templateIndex, ring.recipe, ring.maker, ring.affixes.length, ring.chaos],
-      ['Jewellery', 135, 'ring:gold:set', 'Silverthorn', 3, ring.chaos]);
+      ['Jewellery', 135, 'ring:gold:set', 'Silverthorn', 3, undefined]);
     assert.ok(ring.name.includes('Gold Ring') || ring.quality === MASTERWORK, ring.name);
     assert.ok(ring.quality >= 1, 'a clean wheel at margin 0 is Standard or better');
     const tables = ring.affixes.map((affix) => affix.gemTable);
     assert.ok(tables.includes('emerald') && tables.includes('ruby'), 'an affix from each gem, and one of no gem');
     assert.match(ring.provenance, /^[0-9a-f]{16}$/);
     assert.deepEqual([book.track('jewelcrafting').xp, book.track('smithing').xp], [xpForRank(25) + 60 + 2000, 0]);
-    assert.deepEqual([book.held('metal:gold'), book.held('gem:ruby'), book.held('gem:flawless-emerald'), paid], [1, 0, 0, [JEWEL_FEE]]);
+    assert.deepEqual([book.held('metal:gold'), book.held('gem:ruby'), book.held('gem:emerald'), paid], [1, 0, 0, [JEWEL_FEE]]);
     // the sockets keep their gems and say there is none left: the second ring is made without them
     assert.equal(page.button('Grind the 2 gems').disabled, true);
     for (const place of [0, 1]) {
