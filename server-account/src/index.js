@@ -126,9 +126,9 @@
 //        decided once a request (prof_carried_gate) - and a Motherlode's strike (PROF2b) the same  -> { ..., carry, carried }   (BUTCHER-STORES: `butcheryStores`, a body's meat to the Stores)
 //   POST /v1/prof/spec { character, profession, rank, spec, rid }      -> { ok, track, marks?, balance? }   (/v1/prof/scroll { character, profession, v } -> { ok, track, firmament? } | { error, rs? }: a Profession Scroll's read; /v1/prof/specialize { character, profession } -> { ok, track }: a craft's place past rank 50)
 //   POST /v1/prof/smelt { character, recipe, count, clean?, rid }      -> { ok, recipe, count, own, bought, xp, first?, clean?, track, stores } | { repeat, ... }   (PROF2; PROF4 the burns and saws; PROF7 the loom's cures and weave - a weave's `track` null; PROF11 the mason's bench's cut and mix - `clean` the chisel's, `first` its 500)
-//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, gems?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, gems, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`; `gems` the gems set in it, answered with what each gave; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion)
-//   POST /v1/prof/wild { character, rid, picks }                       -> the craft's answer, its record signed again   (a Wild gem's affix picked, gemCraft.js; `rid` the craft's own)
+//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, gems?, ore?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, gems, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`; `gems` the gems set in it, answered with what each gave; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion) (/v1/prof/wild { character, rid, picks } -> the craft's answer, its record signed again: a Wild gem's affix picked, gemCraft.js; `rid` the craft's own)
 //   POST /v1/prof/brew { character, potion, keys, seat?, rid } -> { ok, potion, keys, count, potent, unbruised, steps, xp, first, track, stores } | { repeat, ... }   (PROF12: Alchemy's brewing act - DFU's own recipe law on the Stores' cauldron; Potent rolled, the Apothecary's steps)
+//   POST /v1/prof/socket { character, gear, nth, fails, hard, gem?, ore?, kit?, rid, realm? } -> { ok, gear, nth, fails, hard, opened, kit, kept, xp, track, stores, mw?, realm? }   (a try for a socket, sockets.js: by hand `gem` and a third's `ore`, or `kit` a Socket Kit's record id)
 //   POST /v1/prof/disenchant { character, provenance, rid, realm? } -> { ok, provenance, recipe, points, essence, origin, xp, track, store, realm? } | { repeat, ... } | { error: 'prof-no-piece', why? }   (PROF12: a crafted piece into Arcane Essence, gone; AUDIT PROF-541 B2: a realm character's out of its record - `realm` where it stands, `realm.seq` the record's new sequence, `why: 'disenchanted'` a piece this account's disenchant took)
 //   POST /v1/prof/stock { character, material, qty, rid }             -> { ok, ... } | { repeat, ... }   (PROF3 the smith's stock; PROF4 the furnisher's; PROF5 the Weavers')
 //   POST /v1/prof/temper { character, recipe, quality, provenance?, rid } -> { ok, recipe, quality, provenance, record?, xp, track, stores } | { repeat, ... }   (CRAFT4: a piece a quality step better, up to Superior)
@@ -344,6 +344,7 @@ import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawSto
 import { readProfScroll } from './profScroll.js';
 import { specializeCraft } from './craftSpecialize.js';
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
+import { trySocket } from './sockets.js';
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
 import { mixAtStation } from './mixing.js';   // a mix of Morrowind's rules at an alchemy station
 import { stationWork } from './stationVouchers.js';
@@ -691,6 +692,7 @@ const PROF_STATUS = Object.freeze({
   'prof-master': 400, 'prof-master-gems': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
   // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that
   // is none or comes too late
+  'prof-socket': 400, 'prof-socket-kit': 409, 'prof-sockets-closed': 403,   // no such socket, a kit for another, the switch closed
   'prof-gems': 400, 'prof-gems-closed': 403, 'prof-reload': 409, 'prof-wild': 400, 'prof-wild-late': 409,
   // PROF12: a transmutation is a Transmuter's (a skill's door); a cauldron DFU's law answers with no such potion, a bad piece's id;
   // no such piece, another's; one listed, on the road or set down; one that makes no Essence
@@ -2394,6 +2396,7 @@ const service = {
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
           '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better
           '/v1/prof/reforge': () => stationWork(ctx, who.player, env, 'reforge', body, (c) => reforgeWithEssence(ctx, who.player, env, body, c)),   // CRAFT4: a line rolled again for Arcane Essence
+          '/v1/prof/socket': () => trySocket({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // a socket tried for, by hand or with a kit
           '/v1/prof/master': () => stationWork(ctx, who.player, env, 'master', body, (c) => masterWork(ctx, who.player, env, body, c)),   // MASTER-ART: a Master's work, its lines chosen
           '/v1/stores/withdraw': () => withdrawStores(ctx, who.player, env, body),
           '/v1/stores/deposit': () => depositStores(ctx, who.player, env, body),   // BAG1: what is carried, into the Stores

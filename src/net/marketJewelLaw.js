@@ -1,8 +1,9 @@
 // @ts-check
-// The Market's jewellery and gem filters. The Market tab draws them and sends what a player picked, and the account
-// service reads the same picks into its query, so a page of results holds only what matches. Pure: both ends read it.
+// The Market's jewellery, gem and Socket Kit filters. The Market tab draws them and sends what a player picked, and the
+// account service reads the same picks into its query, so a page of results holds only what matches. Pure: both ends read it.
 
 import { EVERY_JEWEL_PIECE, JEWEL_METALS, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES } from './recipeLaw.js';
+import { SOCKET_GEAR, SOCKET_KITS } from './socketLaw.js';
 import { GEM_GRADE_WORDS, GEM_IDS, GEM_ROW_GRADES, gemId, gemTemplateOf } from '../systems/loot/gemGrades.js';
 
 /** The family a view files jewellery and loose gems under. */
@@ -74,3 +75,13 @@ export function gemFilterTemplates({ kind, grade }) {
     kinds.map((eachKind) => /** @type {number} */ (gemTemplateOf(gemId(eachKind, eachGrade)))),
   );
 }
+
+/**
+ * The gear whose Socket Kits a read asks for, or null when it asks for none.
+ * @param {any} asked `{ gear? }` as the request carries it
+ * @returns {string|null}
+ */
+export const kitFilterOf = (asked) => offered(asked?.gear, SOCKET_GEAR);
+
+/** The recipe ids of the Socket Kits made for a kind of gear. @param {string} gear @returns {string[]} */
+export const kitFilterRecipes = (gear) => SOCKET_KITS.filter((kit) => kit.gear === gear).map((kit) => kit.id);

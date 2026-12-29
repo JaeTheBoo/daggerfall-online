@@ -135,6 +135,7 @@ test('GILDED-MAKER THE LAW: item law 15 - the maker\'s rows on every Gilded reco
     assert.ok(wire(it), `${it.gilded}: the wire`);
   }
   const forge = (f) => { const it = copy(made(HOURLOCK)); f(it); return it; };
+  assert.deepEqual(itemFindings(forge((it) => { it.sockets = ['empty']; })), [], 'a socket a jeweler made beside the rows');
   const cases = [
     ['a row no maker laid', forge((it) => { it.enchantments = [{ type: T.FeatherWeight, param: -1 }]; }), 'gilded'],
     ['a found row beside the maker\'s', forge((it) => { it.enchantments.push({ type: T.FeatherWeight, param: -1 }); }), 'gilded'],
@@ -142,7 +143,7 @@ test('GILDED-MAKER THE LAW: item law 15 - the maker\'s rows on every Gilded reco
     ['a cost lied', forge((it) => { it.enchantments = [{ ...it.enchantments[0], type: T.RegensHealth, param: 0, enchantCost: 0 }]; }), 'enchantments'],
     ['past its points', copy(applyEnchantments(mintHourlock(), [REGENS])), 'enchantments'],
     ['one of a kind twice', copy(applyEnchantments(mintHourlock(), [FEATHER, FEATHER])), 'enchantments'],
-    ['a socket beside the rows', forge((it) => { it.sockets = ['empty']; }), 'gilded'],
+    ['more sockets than any piece can have', forge((it) => { it.sockets = Array(4).fill('empty'); }), 'socket'],
     ['a line moved beside the rows', forge((it) => { it.affixes[0].value = 39; }), 'gilded'],
   ];
   for (const [what, it, code] of cases) {

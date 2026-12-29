@@ -1248,6 +1248,7 @@ const PICTURE_EDITS = Object.freeze({
   small: () => t('credits.picture.edit.small', 'scaled to 13 pixels at most'),
   wide: () => t('credits.picture.edit.wide', 'scaled to 42 pixels at most'),
   large: () => t('credits.picture.edit.large', 'scaled to 96 pixels'),
+  kit: () => t('credits.picture.edit.kit', 'scaled to 44 pixels'),
   grey: () => t('credits.picture.edit.grey', 'made grey'),
 });
 

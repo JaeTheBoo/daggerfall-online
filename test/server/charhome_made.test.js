@@ -13,7 +13,9 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { setPackHome, packRead, PACK_POWER_EVERY } from '../../src/systems/packWatch.js';
 import { proofsCleared } from '../../src/systems/proofTold.js';
-import { madeReset, madeTempered, madeReforged, madeAnswered } from '../../src/systems/madeWords.js';
+import { madeReset, madeSocketed, madeTempered, madeReforged, madeAnswered } from '../../src/systems/madeWords.js';
+import { nextSocket } from '../../src/systems/loot/socketCraft.js';
+import { isSocketKit } from '../../src/systems/socketKitItems.js';
 import { brewItems, potionsMadeOf } from '../../src/systems/alchemyItems.js';
 import { mintPieces, temperItem } from '../../src/systems/smithItems.js';
 import { addItem } from '../../src/systems/inventory.js';
@@ -298,6 +300,80 @@ test('made goods, played under claims on: a temper and a reforge are the service
   assert.equal(two.us.find((u) => u.i === re.i).ok, true, JSON.stringify(two));
   const back = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
   assert.equal(printOf(back.items.find((it) => it.uid === magic.uid)), printOf(magic), 'the home keeps the reforged line');
+});
+
+/** A try for the next socket of `item` by hand, with a Chipped Ruby, as the bench asks it. @param {any} c @param {any} item */
+const tryBySelf = (c, item) => {
+  const { gear, nth, fails, isHard } = nextSocket(item);
+  return c.book.socket({ gear, nth, fails, hard: isHard, gem: 'chipped-ruby', ore: null }, { on: item.uid });
+};
+/** A Jewelcrafter of rank `rank` with the goods of a first socket. @param {any} c @param {number} [rank] */
+const jeweler = async (c, rank = 25) => {
+  c.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(c.who.id, c.who.character, 'jewelcrafting', xpForRank(rank));
+  c.give('metal:silver', 30);
+  c.give('gem:chipped-ruby', 10);
+  assert.equal((await c.book.refresh({ force: true })).ok, true);
+};
+
+test('made goods, played under claims on: a failed try for a socket and the one that opens it are kept on the found sword, and a Socket Kit arrives with its record (mutants: no socket made at the judge; the kit unread)', async (t) => {
+  const c = await crafter(t);
+  await jeweler(c);
+  const sword = c.pieceOf((it) => it.uid && it.templateIndex === c.sword.templateIndex && it.rarity === undefined);
+  const told = async () => {
+    const answer = await c.read();
+    const change = c.frames.at(-1).us?.find((u) => u.it.uid === sword.uid);
+    assert.equal(change?.k, 'made', 'the change goes with its word');
+    assert.equal(answer.us.find((u) => u.i === change.i).ok, true, JSON.stringify(answer));
+    const after = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
+    return after.items.find((it) => it.uid === sword.uid);
+  };
+  const failed = await steered(0xff, () => tryBySelf(c, sword));
+  assert.deepEqual([failed.ok, failed.data?.opened], [true, false], JSON.stringify(failed));
+  assert.equal(madeSocketed(sword, failed.data), true);
+  assert.deepEqual([(await told()).socketFails, sword.sockets], [1, undefined]);
+  const opened = await steered(0x00, () => tryBySelf(c, sword));
+  assert.equal(opened.data?.opened, true, JSON.stringify(opened));
+  assert.equal(madeSocketed(sword, opened.data), true);
+  const held = await told();
+  assert.deepEqual([held.socketFails, held.sockets], [undefined, ['empty']]);
+  // a kit made at the bench arrives as every crafted piece does, by its record
+  const kit = await c.book.craft('socket-kit-weapon:silver', { gems: ['gem:chipped-ruby'], pay: async () => ({ ok: true, st: null }) }, c.mintCraft);
+  assert.equal(kit.ok, true, JSON.stringify(kit));
+  const came = await c.read();
+  assert.equal(came.rs.every((r) => !r.no), true, JSON.stringify(came));
+  assert.equal(c.keptOf(isSocketKit).length, 1);
+});
+
+test("made goods, a cheating bot under claims on: a socket with no word, one try's word laid twice, on another sword or on a piece with other failed tries are refused, and the home's piece stands (mutants: the socket's good not matched to the piece)", async (t) => {
+  const c = await crafter(t);
+  await jeweler(c);
+  let q = 1000;
+  const send = async (it, mg = null) => {
+    q += 1;
+    await c.H.sendOnce({ t: 'pack', q, us: [{ i: hex(0xd000 + q), it, ...(mg ? { k: 'made', pf: { mg } } : {}) }] });
+    return c.H.ws.frames.find((x) => x.t === 'packed' && x.q === q).us[0];
+  };
+  const [first, second] = c.entity.items.filter((it) => it.uid && it.templateIndex === c.sword.templateIndex && it.rarity === undefined);
+  const word = (await steered(0x00, () => tryBySelf(c, first))).data;
+  assert.equal(word.opened, true);
+  const own = { ...structuredClone(first), sockets: ['empty'] };
+  assert.equal((await send(own)).ok, false, "the page's own socket");
+  const two = { ...structuredClone(first), sockets: ['empty', 'empty'] };
+  assert.equal((await send(two, [word.mw])).ok, false, 'two sockets for one try');
+  assert.equal((await send(own, [word.mw])).ok, true, "the service's word");
+  assert.equal((await send({ ...structuredClone(second), sockets: ['empty'] }, [word.mw])).ok, false, 'a word already spent');
+  // the second sword has a failed try: a word for a sword with none is not its word
+  const fail = (await steered(0xff, () => tryBySelf(c, second))).data;
+  const once = { ...structuredClone(second), socketFails: 1 };
+  assert.equal((await send(once, [fail.mw])).ok, true);
+  const fresh = (await steered(0x00, () => c.book.socket({ gear: 'weapon', nth: 1, fails: 0, hard: false, gem: 'chipped-ruby', ore: null }, { on: 'another piece' }))).data;
+  assert.equal(fresh.opened, true);
+  assert.equal((await send({ ...structuredClone(second), sockets: ['empty'] }, [fresh.mw])).ok, false, 'a word for other failed tries');
+  // the page's save says a socket on the second one all the same: the home's copy stands
+  const cheat = c.entity.items.map((it) => (it.uid === second.uid ? { ...it, sockets: ['empty'] } : it.uid === first.uid ? own : it));
+  const after = await c.H.checkpoint({ ...c.H.kept(), items: cheat });
+  const shown = (/** @type {any} */ piece) => after.items.filter((it) => it.uid === piece.uid).map((it) => [it.sockets, it.socketFails]);
+  assert.deepEqual([shown(first), shown(second)], [[[['empty'], undefined]], [[undefined, 1]]]);
 });
 
 /** A made word with its claims changed and its signature kept, as a bot forges one. @param {string} word @param {(c: any) => void} edit */

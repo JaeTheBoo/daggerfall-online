@@ -23,7 +23,9 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { hostText } from '../hostText.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const online = (fn) => { const was = globalThis.location; globalThis.location = { search: '?online=1' }; try { return fn(); } finally { globalThis.location = was; } };
+const pageAt = (search) => (fn) => { const was = globalThis.location; globalThis.location = { search }; try { return fn(); } finally { globalThis.location = was; } };
+const online = pageAt('?online=1');
+const offline = pageAt('');   // a gem goes in a socket, and comes out of one, offline alone
 const BEST = Object.freeze({ mercantile: 100, personality: 100 });
 const seeded = (n) => { let x = n >>> 0; return () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0209, name: 'Cuirass', flags: 0 });
@@ -145,9 +147,9 @@ test('AUDIT TOWN-ECON 2 PRICE-2: A STONE A COUNTER SOLD KEEPS ITS MARK IN THE SO
       const bought = Object.assign(G.mintGem('diamond'), { [PATRON_COUNTER_MARK]: true, [COUNTER_PAID_MARK]: 205 });
       const w = blade();
       const me = player([w, bought, G.mintGem('ruby')]);
-      assert.equal(RF.setGemPiece(w, 'diamond', me, 0).ok, true);
+      assert.equal(offline(() => RF.setGemPiece(w, 'diamond', me, 0)).ok, true);
       assert.deepEqual(w.socketBought, [[0, 205]]);
-      assert.equal(RF.setGemPiece(w, 'ruby', me, 1).ok, true);
+      assert.equal(offline(() => RF.setGemPiece(w, 'ruby', me, 1)).ok, true);
       assert.deepEqual(w.socketBought, [[0, 205]], 'a found stone none');
       const plainOf = (it) => { const p = { ...it }; delete p.socketBought; return p; };
       assert.deepEqual(itemFindings(w), itemFindings(plainOf(w)), 'the law takes it');
@@ -158,7 +160,7 @@ test('AUDIT TOWN-ECON 2 PRICE-2: A STONE A COUNTER SOLD KEEPS ITS MARK IN THE SO
       const capped = sellOf(w, 20), free = sellOf(bare, 20);
       assert.ok(capped < free, `${capped} < ${free}: the stone's share held to what it cost`);
       // extracted: marked as it went in
-      assert.equal(RF.extractGemPiece(w, me, 0).ok, true);
+      assert.equal(offline(() => RF.extractGemPiece(w, me, 0)).ok, true);
       const out = me.items.find((it) => it.group === 'Gems' && LR.gemKindOf?.(it) !== undefined && it[PATRON_COUNTER_MARK] === true);
       assert.ok(out, 'the stone out marked');
       assert.deepEqual([out[COUNTER_PAID_MARK], out[COUNTER_VALUE_MARK] > 0], [205, true]);
@@ -166,9 +168,9 @@ test('AUDIT TOWN-ECON 2 PRICE-2: A STONE A COUNTER SOLD KEEPS ITS MARK IN THE SO
       // shattered: the mark with it
       const v = blade();
       const you = player([v, Object.assign(G.mintGem('diamond'), { [PATRON_COUNTER_MARK]: true })]);
-      RF.setGemPiece(v, 'diamond', you, 1);
+      offline(() => RF.setGemPiece(v, 'diamond', you, 1));
       assert.deepEqual(v.socketBought, [[1, null]], 'a stone marked before LAW-3: its mark, no price');
-      assert.equal(RF.unsetGemPiece(v, you, 1).ok, true);
+      assert.equal(offline(() => RF.unsetGemPiece(v, you, 1)).ok, true);
       assert.equal(v.socketBought, undefined);
     });
   } finally { _resetForTests(); setPref('lootRarity', false); LR._setSocketForTests(null); }

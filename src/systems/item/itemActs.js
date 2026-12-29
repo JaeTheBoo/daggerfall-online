@@ -11,9 +11,7 @@ import {
   honePiece,
   reforgePiece,
   imbuePiece,
-  setGemPiece,
-  unsetGemPiece,
-  extractGemPiece,
+  returnSetGems,
   salvageMany,
 } from '../reforge.js';
 import { liftCurse } from '../loot/lootCurse.js';
@@ -174,9 +172,7 @@ export const CRAFT_RULES = Object.freeze({
   hone: onPiece('hone', true, (entity, it, a, rolls) => honePiece(it, a.x, entity, rolls)),
   reforge: onPiece('reforge', true, (entity, it, a, rolls) => reforgePiece(it, a.x, entity, rolls)),
   imbue: onPiece('imbue', true, (entity, it, a, rolls) => imbuePiece(it, entity, rolls)),
-  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, entity, a.x ?? null)),
-  gemUnset: onPiece('gemUnset', false, (entity, it, a) => unsetGemPiece(it, entity, a.x ?? null)),
-  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, entity, a.x ?? null)),
+  gemReturn: onPiece('gemReturn', false, (entity, it) => returnSetGems(it, entity)),
   curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),
   // the imprints counted are the ones in the save the home holds (saveOwners.js imprintCharges), never the page's word
   imprintGain: onPiece('imprintGain', true, (entity, it) => imprintGainOf(it, entity)),

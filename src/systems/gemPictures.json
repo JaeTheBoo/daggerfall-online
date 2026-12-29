@@ -1,10 +1,11 @@
 {
-  "Title": "The gems' found pictures",
+  "Title": "The gems' and the Socket Kits' found pictures",
   "Source": "Wikimedia Commons",
-  "Note": "Each row is a photograph from Wikimedia Commons and the item pictures made from it, to match Daggerfall's: the background cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/gems/. The star on a Perfect gem is not in its file: the game lays it on from the player's own data (src/systems/gemArt.js).",
+  "Note": "Each row is a photograph from Wikimedia Commons and the item pictures made from it, to match Daggerfall's: the background cleared, scaled to at most 24 pixels (a Socket Kit's to 44), set to Daggerfall's palette and recoloured for each gem or kit. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/gems/. The star on a Perfect gem is not in its file: the game lays it on from the player's own data (src/systems/gemArt.js).",
   "Licenses": {
     "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
     "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
     "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
@@ -52,7 +53,10 @@
     "unknown-weapon.png",
     "unknown-technique.png",
     "unknown-armour.png",
-    "unknown-accessory.png"
+    "unknown-accessory.png",
+    "socket-kit-first.png",
+    "socket-kit-second.png",
+    "socket-kit-third.png"
   ],
   "Pictures": [
     {
@@ -188,6 +192,25 @@
         "cropped",
         "background",
         "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Socket Kit",
+      "files": [
+        "socket-kit-first.png",
+        "socket-kit-second.png",
+        "socket-kit-third.png"
+      ],
+      "title": "Jewelling tools (AM 2016.30.40-1).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Jewelling_tools_(AM_2016.30.40-1).jpg",
+      "author": "Auckland Museum",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "kit",
         "palette",
         "recoloured"
       ]

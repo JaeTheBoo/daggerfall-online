@@ -32,13 +32,14 @@ whether a pattern is a first (`server-account/src/professions.js`).
 **Specialisations.** At rank 50 and rank 100 a track takes one choice (Building offers its two disciplines' four, and
 Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
-once and locks the track's next paid change for seven days. Three choices (Couturier, Saddler, Lapidary) are shown but
-cannot be chosen yet.
+once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but cannot be
+chosen yet.
 
-**Four choices about gems.** A Prospector (Mining 50) finds gem veins twice as often, on the land and in dungeons. A
+**Five choices about gems.** A Prospector (Mining 50) finds gem veins twice as often, on the land and in dungeons. A
 Gemcutter (Jewelcrafting 50) rolls a gem's Minor result again, once an accessory. A Goldsmith's Silver accessory has the
 enchantment points and the worth of Gold, and still holds one gem. A Master Jeweler's (100) accessories have 5% more
-chance to be a Masterwork.
+chance to be a Masterwork. A Lapidary's (100) failed socket try keeps its gem, by hand or with a kit the Lapidary made
+(`Gem-Sockets.md`).
 
 **Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
 one of three places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
@@ -372,7 +373,7 @@ This is a departure.
 - `src/net/gemCraftLaw.js` and the crafting screen's modules - crafting with gems (`Gem-Crafting.md`)
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
 - `src/net/marketJewelLaw.js`, `test/net/market_jewel.test.js`, `test/ui/market_jewel_filters.test.js` - the Market's
-  jewellery and gem filters
+  jewellery, gem and Socket Kit filters
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
 - `src/net/motherlodeLaw.js`, `src/net/trophyLaw.js`, `src/net/bagLaw.js` - Motherlodes, trophies, carried counts
 - `src/net/realm/landLaw.js`, `game-server/src/landJudge.js`, `server-account/src/judgedLand.js` - the land the judge
@@ -425,7 +426,6 @@ This is a departure.
 
 ## Open
 
-- Couturier (two-colour dyes), Saddler (a wagon upgrade) and Lapidary (a failed socket try keeps its gem) wait for
-  their systems and cannot be chosen.
+- Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
 - Frugal (a chance to keep each ingredient) waits for potion mixing and cannot be chosen.
 - A fee paid for a work that never reaches the service, and is never asked again, stays paid.

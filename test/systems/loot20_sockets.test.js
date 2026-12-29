@@ -283,7 +283,7 @@ test('LOOT20: the Reforge\'s presses - a gem from the pack, every refusal taking
   assert.equal(wire({ ...set, affixes: set.affixes.map((a) => (a.gem ? { ...a, value: 40 } : a)) }), null, 'a forged value');
   assert.equal(wire({ ...set, sockets: undefined }), null, 'a gem\'s line with no socket');
   assert.equal(wire({ ...socketed(ring, 'rare', 16), sockets: ['opal'] }), null);
-  assert.equal(wire({ ...known(LR.applyRarity(ring(), 'magic', lcg(2))), sockets: [LR.SOCKET_EMPTY] }), null, 'never a Magic jewel');
+  assert.equal(wire({ ...known(LR.applyRarity(ring(), 'magic', lcg(2))), sockets: [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY] }), null, 'a jewel\'s one, whatever its rarity');
   assert.equal(wire({ ...known(LR.applyRarity(mintCondition({ group: 'MensClothing', templateIndex: 155, name: 'c', flags: 0, variant: 0 }), 'rare', lcg(2))), sockets: [LR.SOCKET_EMPTY] }), null, 'never a garment');
   // GEM1: LOOT20's string, as a save or a room's memory carries it, is read - and never beside a list
   const old = { ...JSON.parse(JSON.stringify(set)), sockets: undefined, socket: 'ruby' };

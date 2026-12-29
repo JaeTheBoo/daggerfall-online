@@ -338,8 +338,8 @@
   {
     "name": "PROF4-arrows-take-quality",
     "file": "src/net/recipeLaw.js",
-    "old": "export const takesQuality = (r) => r.kind !== 'kit' && r.kind !== 'arrows' && r.kind !== 'siege' && r.kind !== 'dish'; // PROF9: nor a dish - it is eaten, and its worth is its effect",
-    "new": "export const takesQuality = (r) => r.kind !== 'kit' && r.kind !== 'siege' && r.kind !== 'dish'; // PROF9: nor a dish - it is eaten, and its worth is its effect",
+    "old": "['kit', 'arrows', 'siege', 'dish', SOCKET_KIT_KIND]",
+    "new": "['kit', 'siege', 'dish', SOCKET_KIT_KIND]",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/net/prof4_service.test.js"

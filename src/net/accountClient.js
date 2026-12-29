@@ -630,6 +630,10 @@ const REFUSAL_WORDS = {
   // a craft with gems (server-account/src/gemCraft.js)
   'prof-gems': () => t('account.refusal.profGems', 'That piece cannot take those gems.'),
   'prof-gems-closed': () => t('account.refusal.profGemsClosed', 'Gems cannot be set or combined right now. You can still make the piece without them.'),
+  // a try for a socket (server-account/src/sockets.js)
+  'prof-sockets-closed': () => t('account.refusal.profSocketsClosed', 'Nobody can try for a socket or make a Socket Kit right now.'),
+  'prof-socket': () => t('account.refusal.profSocket', 'That piece cannot take another socket.'),
+  'prof-socket-kit': () => t('account.refusal.profSocketKit', 'That Socket Kit is for another kind of gear or another socket.'),
   'prof-reload': () => t('account.refusal.profReload', 'The game has been updated. Reload it to craft this piece.'),
   'prof-wild': () => t('account.refusal.profWild', 'That is not one of the affixes the Wild gem offered.'),
   'prof-wild-late': () => t('account.refusal.profWildLate', 'It is too late to choose. The piece keeps the first affix the Wild gem offered.'),
@@ -2701,7 +2705,10 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     deposit: (character, material, qty, held, order, rid, seen = null, v = '') => post('/v1/stores/deposit', { character, material, qty, held, order, rid, ...(seen == null ? {} : { seen }), v }),
     // a station's work carries the station's word last (`st`): a held character's voucher, or that the station is free
     smelt: (character, recipe, count, rid, clean = false, st = null) => post('/v1/prof/smelt', { character, recipe, count, rid, ...(clean === true ? { clean: true } : {}), ...stationWord(st) }),   // PROF2: the forge; PROF11: the mason's bench, `clean` the chisel's report
-    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = [], st = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(gems.length ? { gems } : {}), mint: MINT_VERSION, ...stationWord(st) }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
+    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = [], st = null, ore = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(gems.length ? { gems } : {}), ...(ore == null ? {} : { ore }), mint: MINT_VERSION, ...stationWord(st) }),   // `ore` a third Socket Kit's   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
+    // a try for a socket: `attempt` names the gear, the socket, the failed tries on it, whether it is hard to work, and the
+    // gem and the ore it uses or the kit it is made with; `realm` where a realm character's record stands, for a kit's
+    socket: (character, attempt, rid, realm = null) => post('/v1/prof/socket', { character, ...attempt, rid, ...(realm ? { realm } : {}) }),
     wild: (character, rid, picks) => post('/v1/prof/wild', { character, rid, picks }),   // a craft's Wild gems, an affix picked for each
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
     brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in

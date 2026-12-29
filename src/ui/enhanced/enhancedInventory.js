@@ -62,7 +62,7 @@ import { USE_PENDING, powersRows, INFO_TEXT_POWERS } from '../native/nativeInven
 import { itemInfoRows, questLetterName } from '../../systems/item/itemInfo.js';   // PLUS10: the classic Info popup's own text
 import { magicPowersLines } from '../../systems/item/itemPowers.js';   // PLUS10: %mpw
 import { itemIsIdentified } from '../../systems/tradeModes.js';   // PLUS10: MagicPowers' identified arm
-import { PACK_PAGES, PAGE_IDS, pageOf, filterByPage } from '../packPages.js';   // PX31: the pack's nine pages (the classic keeps DFU's four)
+import { PACK_PAGES, PAGE_IDS, pageOf, filterByPage } from '../packPages.js';   // the pack's own pages (the classic keeps DFU's four)
 import { isCardBinder, isIliacCard, binderDecks } from '../../systems/iliac/iliacItems.js';   // CARDS8: the binder holds the cards
 import { isWalletItem, walletContents, walletLedger, refreshWalletSilver, letterWorthGold, walletKg } from '../../systems/walletItem.js';   // WALLET1: the wallet's sheet; WALLET-UI: its ledger; WALLET-WEIGHT: what it holds weighs
 import { useItem, isLightSource, usableItem, isPotionRecipe, toggleHood, HOOD_TEXT, nextDrape, drapeCount, DRAPE_TEXT } from '../../systems/useItem.js';   // PLUS10: isPotionRecipe, a recipe's second Info box   // HT2: the light source's own act; Mac: Use only where the law has an arm   // HOOD-SAID: the hood's button and its lines   // CLOAK-DRAPE: the drape's
@@ -148,8 +148,7 @@ import { isSurvivalItem } from '../../systems/survival/items.js';
 import { hoodCapable, hoodUp } from '../../systems/survival/temperature.js';   // HOOD-SAID: the one hood law, on the card and the panel
 import { heirloomLine } from '../../systems/legacy/heirloom.js';   // LEGACY4: Project Legacy's heirlooms, named on the card
 import { rarityAttr, rarityLines, lootRarityOn } from '../../systems/loot/lootRarity.js';   // LR1: the row's tier attribute and the card's lines
-import { pieceLines } from '../../net/recipeLaw.js';   // PROF3: a crafted piece's quality and maker, above its powers
-import { craftedJewelPoints } from '../../systems/enchanting.js';   // AUDIT PROF-541 R2-C4: a jewel's points as the item maker reads them
+import { craftedLines } from '../item/craftedLines.js';
 import { sigilCard } from '../sigilCard.js';   // SIGIL-UI: the sigil's own block on the card
 import { techniqueCard } from '../techniqueCard.js';   // TECH-CARD: a technique's own block on the card
 import { TECHNIQUE_ACTION } from '../../combat/technique/techniqueRoster.js';   // TECH-CARD: the key its block names (the leaf, never the runner)
@@ -174,7 +173,7 @@ import { audio } from '../../systems/audio.js';   // MAC-O6: the pack's own tran
 import { dismantleStones, dismantleRefusal, dismantleWare, dismantleAsk, DISMANTLED, DISMANTLE_WORN, wareName } from '../../systems/sigil/sigilBroker.js';   // SS5: a Broker ware back into stones
 import { discardRefusal, destroyPiece, destroyAct, destroyAsk, destroyedText, destroyRefusalText } from '../../systems/item/itemDiscard.js';   // BOUND-DESTROY: a bound piece nothing else takes
 import { salvageShards, salvageRefusal, salvagePiece, salvageMany, salvageable, shardsText } from '../../systems/reforge.js';   // LOOT9: a laddered piece broken into Welkynd Shards
-import { gemsHeld, setGemPiece, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
+import { gemsHeld, setGemPiece, socketsTakeGems, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
 import { craftDoorServed, craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';   // where acts go through a home, the realm's crafts
 import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
 import { mintGem } from '../../systems/gems.js';   // GEM3: a set gem's picture, as its own item draws it
@@ -3328,12 +3327,11 @@ function goldField() {
 function catsCol() {
   const col = el('section', 'packcol packcats');
   const tabs = el('div', 'packtabs');
-  // PX31: the nine pages, each with its count; an empty page stays in
-  // its place, dimmed, so the spine never shuffles under the hand.
+  // Each page with its count; an empty page stays in its place, dimmed, so the strip never shuffles under the hand.
   for (const { tab: t, label, items: rows } of model.tabs) {
     const n = rows.length;
     // PLUS1: an empty page dims under its own class - the sheet's .empty (a dashed box with 26px of padding) landed on
-    // the zero tabs and pushed them out of the three-by-three grid.
+    // the zero tabs and pushed them out of the grid.
     const b = el('button', `packtab${t === tab ? ' on' : ''}${n ? '' : ' tabempty'}`, label);
     b.append(el('span', 'count', String(n)));
     b.onclick = () => { tab = t; picked = null; render(); };
@@ -3428,7 +3426,7 @@ function quickslotActs(item) {
  *  popup's own words; "powers unknown" until it is identified). The card and the trade window read this one list. */
 export function itemPowerLines(item, d = deps, { set = true, lore = true, technique = true } = {}) {
   const lines = rarityLines(item, { sigil: false, set, lore, technique });   // TECH-CARD: the card draws a technique's block (technique: false)   // SET5: the card draws the set in its own block (set: false); CARD-FIT: and leaves the lore to the Info box (lore: false)
-  lines.unshift(...pieceLines(item, craftedJewelPoints(item)));   // PROF3: a crafted piece's quality and maker above them
+  lines.unshift(...craftedLines(item));   // how it was made, above them
   { const h = heirloomLine(item); if (h) lines.unshift(h); }   // LEGACY4: an heirloom's house and its generations, first
   if (item && !(item.rarity && lootRarityOn()) && isEnchanted(item)) {
     // unidentified: DFU's "powers unknown" - unless the tier list already said "Unidentified"
@@ -3478,10 +3476,12 @@ function gemPicture(id, ready) {
   const pic = g ? linePicture(itemLine(g, deps.entity), { box: SLOT_BOX.wornHalf, onReady: ready }) : null;
   return pic ? fittedImg(pic) : null;
 }
-/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. `live`: the pack's own piece's detail card,
+/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. Online the wells only show, since no
+ *  socket takes an ordinary gem there (systems/reforge.js socketsTakeGems). `live`: the pack's own piece's detail card,
  *  whose wells press - an empty one opens the chooser (pressed again, it closes), a set one asks first and its second
  *  press shatters the gem (systems/reforge.js unsetGemPiece); a gem picked sets in that well (setGemPiece). */
-function socketBlock(item, live, ready) {
+function socketBlock(item, isOwn, ready) {
+  const live = isOwn && socketsTakeGems();
   const name = () => itemLongName(item, { getQuest: deps.getQuest ?? null });
   const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.';
   const onWell = !live ? null : (at, v) => {
@@ -3493,7 +3493,7 @@ function socketBlock(item, live, ready) {
     }
     if (wellAsk?.item !== item || wellAsk.at !== at) { wellAsk = { item, at }; wellOpen = null; notice = UNSET_ASK(v); render(); return; }
     wellAsk = null;
-    craftSettled(craftDoorServed() ? realmCrafts().unsetGem(item, at) : unsetGemPiece(item, gemWho(), at), (r) => {
+    craftSettled(unsetGemPiece(item, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SHATTERED(name(), v) : refused(r);
       refresh();
       render();
@@ -3508,7 +3508,7 @@ function socketBlock(item, live, ready) {
   const at = wellOpen.at;
   return [wells, socketChooser(item, heldGems(), (id) => {
     wellOpen = null;
-    craftSettled(craftDoorServed() ? realmCrafts().setGem(item, id, at) : setGemPiece(item, id, gemWho(), at), (r) => {
+    craftSettled(setGemPiece(item, id, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SET(name(), id) : refused(r);
       refresh();
       render();
@@ -3724,7 +3724,7 @@ function itemActs(picked, side, { qty = true } = {}) {
   if (side === 'local') for (const b of quickslotActs(picked)) acts.append(b);
   // GEM3 (bible/06-Systems/Gem-Sockets.md section 3): A LOOSE GEM'S "SET IN..." - pressed, the pieces with an empty socket,
   // a press each that sets the gem in the first empty one (systems/reforge.js setGemPiece); the card stays up
-  if (side === 'local' && lootRarityOn() && gemKindOf(picked) && !picked.questItem && gemHomes().length) {   // AUDIT GEM: law 3 - with the ladder off there is no setting to offer
+  if (side === 'local' && lootRarityOn() && socketsTakeGems() && gemKindOf(picked) && !picked.questItem && gemHomes().length) {   // AUDIT GEM: law 3 - with the ladder off there is no setting to offer
     const open = gemTargets === picked;
     const g = el('button', `act${open ? ' on' : ''}`, 'Set in...');
     g.onclick = () => { gemTargets = open ? null : picked; render(); };
@@ -3735,7 +3735,7 @@ function itemActs(picked, side, { qty = true } = {}) {
         t.onclick = () => {
           const gem = gemKindOf(picked);
           gemTargets = null;
-          const asked = craftDoorServed() ? realmCrafts().setGem(home, /** @type {string} */ (gem), null) : setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
+          const asked = setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
           craftSettled(asked, (r) => {
             notice = r.ok ? GEM_SET(itemLongName(home, { getQuest: deps.getQuest ?? null }), /** @type {string} */ (gem)) : (REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.');
             if (r.ok && !(deps.items?.() ?? []).includes(picked)) picked = null;   // the last of the stack went into the socket

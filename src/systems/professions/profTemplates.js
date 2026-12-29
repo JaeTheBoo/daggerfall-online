@@ -61,6 +61,7 @@ import {
   ICON_LODESTONE,
   ESSENCE_TEMPLATES,
 } from '../../net/professionLaw.js'; // PROF11: Mortar; PROF12: Arcane Essence
+import { SOCKET_KIT_ROWS } from '../../net/socketLaw.js';
 import { REPAIR_KIT_TEMPLATE, STONE_DECOR, DISHES } from '../../net/recipeLaw.js'; // PROF11: the Sculptor's four; PROF9: the dishes
 import { SURVIVAL_TEMPLATES } from '../survival/items.js'; // PROF9: C&C's food rows the dishes stand on
 import { TEMPLATE as CC, FOOD, registerFoods } from '../survival/food.js';
@@ -176,6 +177,7 @@ export const REPAIR_KIT_ROW = Object.freeze({
   kitDye: true,
 });
 registerCustomTemplates([REPAIR_KIT_ROW]);
+registerCustomTemplates(SOCKET_KIT_ROWS);
 /** DFU's metal names by material, the dye each kit takes. */
 const KIT_DYES = Object.freeze([
   'Iron',

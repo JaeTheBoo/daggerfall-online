@@ -14,7 +14,7 @@
 // measured in Chromium, a phone on its side kept 1 px of the wagon's list (it had 203), and a 1366x625 screen 3 rows of
 // 7.
 //
-// The categories are the pack's own nine pages (packPages.js pageOf - one law for where an item lives, never a second
+// The categories are the pack's own pages (packPages.js pageOf - one law for where an item lives, never a second
 // copy) plus MATERIALS, the Materials Bag's own test (materialsBag.js isMaterialItem: every herb, food, ore, ingot,
 // log, hide and reagent the professions mint). It crosses the pages - an ingot is Misc and a herb Ingredients - which
 // is why it stands beside them rather than among them. The search matches the row's own name, lower-cased.

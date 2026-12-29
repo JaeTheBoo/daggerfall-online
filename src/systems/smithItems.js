@@ -90,6 +90,7 @@ import {
   ARMOR_PLATE,
   ARMOR_CHAIN,
   PROVENANCE_RE,
+  SOCKET_KIT_KIND,
   makerMark,
   QUALITY_NAMES,
   jewelPoints,
@@ -148,6 +149,7 @@ import { unitWeightInKg, ARROW_TEMPLATE } from './inventory.js'; // MEND-AIM: th
 import { seededRng } from './wind/wind.js';
 import { createForagingItem } from './foraging/foragingInstall.js';
 import { mintDish, isDish } from './cookItems.js'; // PROF9: the fire's dishes
+import { mintSocketKit } from './socketKitItems.js';
 import { wearCondition } from '../net/marketLaw.js'; // MARKET-LOOK: a market piece at its wear
 
 /** DFU's metal names by material (itemInfo.js MATERIAL_NAMES' first ten) - a kit's word and its dye. */
@@ -276,7 +278,7 @@ function applyGemCraft(item, { affixes, marks, curse }) {
  *  does not know. `version` is the mint's version its record names (net/productRecord.js mintVersionOf), 0 for a record
  *  made before versions; `lines` a Master's work's as its record signs them (masterLinesOf); `gemCraft` what a craft with
  *  gems left on the piece (gemCraftOf), or null for a piece made before.
- * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null, gemCraft?: import('../net/productRecord.js').GemCraftMade|null }} made
+ * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null, gemCraft?: import('../net/productRecord.js').GemCraftMade|null, gemBack?: string|null }} made
  * @param {string} provenance */
 export function mintPiece(
   {
@@ -290,6 +292,7 @@ export function mintPiece(
     version = 0,
     lines = null,
     gemCraft = null,
+    gemBack = null,
   },
   provenance,
 ) {
@@ -298,6 +301,7 @@ export function mintPiece(
   const mark = makerMark(maker); // TEXT-F1
   if (r.kind === 'siege') return null; // PROF4: the Ram Kit is the Stores' (and made with the sieges)
   if (r.kind === 'dish') return mintDish({ recipe, maker, hand }, provenance); // PROF9: a dish, its cook's hand the record's
+  if (r.kind === SOCKET_KIT_KIND) return mintSocketKit({ recipe, maker, gemBack }, provenance);
   if (r.kind === 'arrows') {
     // PROF4: CreateWeapon's arrow arm (combat/enemyEquipment.js), the stack the recipe's - no quality, no provenance
     const arrows = createWeapon(r.templateIndex, 0, () => 0);
@@ -443,6 +447,9 @@ export function asMinted(item) {
   if (item.reforged !== undefined || item.reforges !== undefined || item.imprint !== undefined) return false; // AUDIT LOOT F3: a line the Reforge rolled again (REFORGE-REPLACE: replaced, counted), a power imprinted - the record mints neither
   if (item.honed !== undefined) return false; // AUDIT LOOT II C1: nor a line honed past its roll (LOOT17) - the market's mint would hand back the roll, the shards and the gold gone
   if ((item.foodStage ?? 0) > 0) return false; // PROF9: a dish spoiled since it was cooked - the record mints it fresh
+  // a socket made since, or a try that failed: a record knows only the socket chaos left on its piece
+  const bornWith = (item.chaos ?? []).includes('setting') ? 1 : 0;
+  if (item.socketFails !== undefined || socketsOf(item).length !== bornWith) return false;
   const e = item.enchantments ?? [];
   if (isGemCrafted(item)) {
     const cursed = (item.chaos ?? []).includes('cursed');
@@ -459,11 +466,11 @@ export function asMinted(item) {
 export const mintPieces = (data) =>
   (data?.pieces ?? [])
     .map((p) => {
-      const { version = 0, lines = null, gemCraft = null } = signedOf(p.record);
-      return mintPiece({ ...data, version, lines, gemCraft }, p.provenance);
+      const { version = 0, lines = null, gemCraft = null, gemBack = null } = signedOf(p.record);
+      return mintPiece({ ...data, version, lines, gemCraft, gemBack }, p.provenance);
     })
     .filter(Boolean);
-/** What a record alone says of its piece - the mint's version, a Master's lines, a gem craft's affixes. @param {unknown} record @returns {any} */
+/** What a record alone says of its piece - the mint's version, a Master's lines, a gem craft's affixes, a kit's gem. @param {unknown} record @returns {any} */
 const signedOf = (record) => {
   const claims = readProductRecord(record);
   return claims ? madeOfClaims(claims) : {};

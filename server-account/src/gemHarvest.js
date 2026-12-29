@@ -26,6 +26,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     gemCrafting: String(parts.gemCrafting.value),
     gemVeins: String(parts.gemVeins.value),
     unknownGems: String(parts.unknownGems.value),
+    sockets: String(parts.sockets.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
   kept.set(primary, { at: nowS, switches });
@@ -36,19 +37,23 @@ export async function gemSwitches({ db, primary = db, nowS }) {
  *  @param {any} player @param {any} env */
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
-/** What the gems' switches say to one player's page: whether gems go in a craft and gem veins stand for them, and the
- *  enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+/** What the gems' switches say to one player's page: whether gems go in a craft, gem veins stand for them and sockets
+ *  can be tried for, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
     crafting: openTo(switches.gemCrafting, player, env),
     veins: openTo(switches.gemVeins, player, env),
+    sockets: openTo(switches.sockets, player, env),
     enemyShare: switches.enemyGems,
   };
 }
 
 /** Whether `player` may set gems at a craft and combine them. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const gemCraftingOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).gemCrafting, player, env);
+
+/** Whether `player` may try for a socket, and make or use a Socket Kit. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const socketsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).sockets, player, env);
 
 /**
  * What a gem harvest needs beside its ground: whether the switches are open to `player`, and how many veins in a row

@@ -245,8 +245,8 @@
   {
     "name": "CRAFT-HALL-book-unpaid-cloth-noted",
     "file": "src/net/profBook.js",
-    "old": "|| r.data?.firstPaid === true) noteMade('crafts', w.recipe);",
-    "new": "|| true) noteMade('crafts', w.recipe);",
+    "old": " || r.data?.firstPaid === true)) noteMade('crafts', w.recipe);",
+    "new": " || true)) noteMade('crafts', w.recipe);",
     "tests": [
       "test/net/fb1026b_wovenpays.test.js"
     ],

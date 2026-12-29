@@ -123,6 +123,28 @@ ${AFFIX_LIST_CSS}
 .gem-trade { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; font-size: 14px; color: ${INK_DIM}; }
 .gem-trade b { font-weight: normal; color: ${INK_HI}; }
 
+/* the Sockets tab: the pack's pieces, the one on the bench with its sockets, and what the last try came to */
+.socket-pieces { max-height: 300px; overflow-y: auto; padding: 2px; }
+.prof-tiles .prof-family img.gem-piece-picture { max-width: 100%; }
+.socket-bench { display: grid; gap: 12px; margin: 10px 0; padding: 12px; border: 2px solid; border-color: ${SUNK}; background: ${WELL}; }
+.socket-stand { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 120px; text-align: center; line-height: 1.2; }
+.socket-stand img { image-rendering: pixelated; margin-bottom: 6px; }
+.socket-stand b, .socket-rows b { font-weight: normal; color: ${INK_HI}; }
+.socket-stand b { font-size: 18px; }
+.socket-stand span, .socket-rows small { font-size: 13px; color: ${INK_DIM}; }
+.socket-rows { list-style: none; margin: 0; padding: 0; display: grid; align-content: center; gap: 10px; }
+.socket-rows li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; line-height: 1.25; }
+.socket-rows li.closed b { color: ${INK_DIM}; }
+.socket-rows small { display: block; }
+.socket-well { width: 38px; height: 38px; border: 3px solid; border-color: #5c3f1a ${T.brass} ${T.brass} #5c3f1a; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #050608 0 45%, #1a1712 75%); box-shadow: 0 0 0 1px ${T.outline}; }
+.socket-well.shut { opacity: 0.55; border-color: ${SUNK}; background: repeating-linear-gradient(0deg, #2a2620 0 5px, #14120e 5px 10px); }
+.socket-told { margin: 8px 0; font-size: 15px; color: #ffdc82; }
+.socket-told.bad { color: ${SHORT}; }
+.socket-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; }
+.socket-choices.named { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.socket-choices.named b { font-weight: normal; line-height: 1.15; }
+.prof-craft > .gem-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
 /* the wheel: the stone, the word on it, and the piece's gems under it */
 .grind { display: grid; justify-items: center; gap: 8px; margin-top: 8px; text-align: center; }
 .prof-craft .grind .prof-heatword { margin: 0; font-size: 14px; line-height: 1.3; }
@@ -147,9 +169,11 @@ ${AFFIX_LIST_CSS}
   .gem-place-2 { left: 17%; top: 124px; }
   .gem-place-3 { left: 83%; top: 124px; }
   .gem-piece { width: 56%; }
+  .socket-choices:not(.named) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .quality-boxes { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .quality-box { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; padding: 3px 9px; font-size: 13px; }
 }
+@container craft (min-width: 520px) { .socket-bench { grid-template-columns: 230px minmax(0, 1fr); } }
 @media (max-width: 480px) {
   .gem-grid { gap: 3px; }
   .gem-grade { justify-self: center; writing-mode: vertical-rl; rotate: 180deg; text-align: start; }

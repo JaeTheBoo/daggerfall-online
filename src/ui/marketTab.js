@@ -104,7 +104,8 @@ import {
   marketQueryOf,
   recipesNamed, // BOARD-SIFT
 } from '../net/marketLaw.js';
-import { QUALITY_NAMES, MASTERWORK } from '../net/recipeLaw.js';
+import { QUALITY_NAMES, MASTERWORK, SOCKET_KIT_FAMILY } from '../net/recipeLaw.js';
+import { SOCKET_GEAR } from '../net/socketLaw.js';
 import { marksText, MARK_WORTH_GOLD } from '../net/marksLaw.js';
 import { pictureNode, frameWake } from './menu/menuGlyphs.js'; // MENU-ORDER: a row's picture, the host's
 import { t, currentLocale } from '../systems/textManager.js'; // BOARD-SIFT: the pages' and the orders' words in the player's language
@@ -122,8 +123,10 @@ import {
   JEWELLERY_FAMILY,
 } from '../net/marketJewelLaw.js';
 import { GEM_IDS, GEM_KIND_NAMES } from '../systems/loot/gemGrades.js';
+import { socketGearWord } from './professions/gemCraft/socketWords.js';
 /** The views searched by affix: the Goods, and made pieces (a Master's work's lines). */
 const AFFIX_VIEWS = ['goods', 'crafted', 'auctions'];
+import { craftedFamilies } from './craftedFamilies.js';
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
 import { packPickerNode, packCardNode, freshPackSift, packTierWord } from './packPicker.js'; // PACK-PICK: a piece chosen from its picture
 import { itemLookRows } from '../systems/item/itemLook.js'; // PACK-PICK: and looked at before it is listed; MARKET-LOOK: and before it is bought
@@ -226,12 +229,13 @@ export const changedPieceWhy = () => t('market.why.changedPiece', CHANGED_PIECE_
 const LISTED_FAMILIES = Object.freeze(MARKET_FAMILIES.filter(([f]) => marketCatalogue().some((c) => c.family === f)));
 /** AUDIT 30 U11: the words that say the market is not this account's. */
 const SHUT = ['market-closed', 'prof-need-account'];
-/** The jewellery and gem filters with nothing picked. */
+/** The jewellery, gem and Socket Kit filters with nothing picked. */
 const NO_JEWEL_PICKS = Object.freeze({
   jewelPiece: /** @type {string|null} */ (null),
   jewelMetal: /** @type {string|null} */ (null),
   gemKind: /** @type {string|null} */ (null),
   gemGrade: /** @type {string|null} */ (null),
+  kitGear: /** @type {string|null} */ (null),
 });
 /** BOARD-SIFT: the views searched by the pieces' names (the service reads the words as recipes - marketLaw recipesNamed).
  *  and Goods, whose words the service reads against the pieces' own names (`find`). */
@@ -484,6 +488,7 @@ export function createMarketTab(m, ui) {
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
       ...(st.jewelPiece || st.jewelMetal ? { jewel: { piece: st.jewelPiece, metal: st.jewelMetal } } : {}),
+      ...(st.kitGear ? { kit: { gear: st.kitGear } } : {}),
       ...(st.view === 'goods' && (st.gemKind || st.gemGrade) ? { gem: { kind: st.gemKind, grade: st.gemGrade } } : {}),
       ...(AFFIX_VIEWS.includes(st.view) && st.affixes.some(Boolean)
         ? {
@@ -861,7 +866,7 @@ export function createMarketTab(m, ui) {
       );
     return row;
   }
-  /** One jewellery or gem filter: its first choice is every one of them, and a pick reads the first page again. */
+  /** One jewellery, gem or kit filter: its first choice is every one of them, and a pick reads the first page again. */
   function jewelFilter(/** @type {keyof typeof NO_JEWEL_PICKS} */ pick, any, label, choices) {
     return select(
       [['', any], ...choices],
@@ -873,7 +878,8 @@ export function createMarketTab(m, ui) {
       label,
     );
   }
-  /** The filters of the jewellery and gem families: accessories by piece and metal, gems by kind and grade. */
+  /** The filters of the jewellery, gem and Socket Kit families: accessories by piece and metal, gems by kind and grade,
+   *  kits by the gear they are for. */
   function jewelFilters() {
     const gems = (kinds, grades = null) => {
       const box = el('span', 'market-gems');
@@ -889,6 +895,15 @@ export function createMarketTab(m, ui) {
       const stored = marketCatalogue().filter((material) => material.family === GEM_FAMILY);
       return [gems(stored.map((material) => [material.key, m.name(material.key)]))];
     }
+    if (st.family === SOCKET_KIT_FAMILY)
+      return [
+        jewelFilter(
+          'kitGear',
+          t('market.kit.anyGear', 'Any gear'),
+          t('market.kit.gear', 'Gear the kit is for'),
+          SOCKET_GEAR.map((gear) => [gear, socketGearWord(/** @type {any} */ (gear))]),
+        ),
+      ];
     if (st.family !== JEWELLERY_FAMILY) return [];
     if (st.view === 'goods')
       return [
@@ -2187,7 +2202,7 @@ export function createMarketTab(m, ui) {
     }
     if (st.loading && !st.data) box.append(el('p', 'notice-empty', MARKET_WORDS.reading));
     if (st.view === 'auctions') {
-      box.append(filtersNode(CRAFTED_FAMILIES), affixesNode());
+      box.append(filtersNode(craftedFamilies()), affixesNode());
       const rows = st.data?.rows ?? [];
       const list = el('div', 'market-rows');
       if (rows.length) list.append(listHead('market-auction', ['Masterwork', 'Quality', 'Standing bid']));
@@ -2209,7 +2224,7 @@ export function createMarketTab(m, ui) {
       box.append(list);
       paged(box, list);
     } else if (st.view === 'materials' || st.view === 'crafted') {
-      box.append(filtersNode(st.view === 'materials' ? LISTED_FAMILIES : CRAFTED_FAMILIES));
+      box.append(filtersNode(st.view === 'materials' ? LISTED_FAMILIES : craftedFamilies()));
       if (st.view === 'crafted') box.append(affixesNode());
       const rows = byLanded(st.data?.rows ?? []);
       const list = el('div', 'market-rows');

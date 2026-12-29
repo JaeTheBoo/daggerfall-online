@@ -1057,7 +1057,7 @@ const BUNDLE_ART = new Map([
   // Perfect gem's star is Daggerfall's own and is no part of its file: the game lays it on from the player's data.
   ['public/art/gems/',
     { manifest: 'src/systems/gemPictures.json',
-      why: "THIRD-PARTY - the gems' pictures (forty gems and four Unknown Gems): six photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem; the listing names each source, author, license and edit, and the About screen credits them" }],
+      why: "THIRD-PARTY - the gems' pictures (forty gems, four Unknown Gems and three Socket Kits): seven photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 44 pixels, set to Daggerfall's palette and recoloured for each gem or kit; the listing names each source, author, license and edit, and the About screen credits them" }],
   // The woods' pictures and the rough stone's surface: photographs from Wikimedia Commons, each listed with its credit.
   ['public/art/wood/',
     { manifest: 'src/systems/professions/woodPictures.json',

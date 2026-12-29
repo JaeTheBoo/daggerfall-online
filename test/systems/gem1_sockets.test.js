@@ -105,13 +105,13 @@ test('GEM1: a weapon holds its size\'s sockets - a short blade one, a one-handed
   const wire = (it) => validLootItem(JSON.parse(JSON.stringify(it)));
   assert.ok(wire(bow));
   assert.equal(wire({ ...bow, sockets: [...bow.sockets, LR.SOCKET_EMPTY] }), null, 'past its three');
-  assert.equal(wire({ ...holes(weapon(120)), sockets: Array(3).fill(LR.SOCKET_EMPTY) }), null, 'a longsword\'s two');
+  assert.equal(wire({ ...holes(weapon(120)), sockets: Array(4).fill(LR.SOCKET_EMPTY) }), null, 'a longsword\'s three, found and added');
   assert.equal(wire({ ...bow, affixes: [...bow.affixes.slice(0, own), ...bow.affixes.slice(own).reverse()] }), null, 'the gems out of order');
   assert.equal(wire({ ...bow, socket: LR.SOCKET_EMPTY }), null, 'both shapes');
   assert.ok(wire(holes(weapon(113, 'magic'), 1)), 'a Magic weapon\'s one');
-  assert.equal(wire({ ...weapon(122, 'magic'), sockets: [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY] }), null, 'a Magic weapon\'s two');
+  assert.equal(wire({ ...weapon(122, 'magic'), sockets: Array(4).fill(LR.SOCKET_EMPTY) }), null, 'a Magic weapon\'s three');
   assert.deepEqual(itemFindings(JSON.parse(JSON.stringify(bow))), [], 'the realm\'s law: lawful');
-  assert.ok(itemFindings({ ...JSON.parse(JSON.stringify(bow)), provenance: 'p' }).includes('socket'), 'never a made piece');
+  assert.ok(itemFindings({ ...JSON.parse(JSON.stringify(bow)), provenance: 'p' }).includes('socket'), 'no ordinary gem in a made piece');
   off();
 });
 
@@ -460,7 +460,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
         assert.ok(said().startsWith('The Flawless Ruby in') && said().endsWith('shatters. The socket is empty.'), said());
         assert.equal(ruby.stackCount, 1, 'the gem gone, not back');
         // a loose gem's "Set in..."
-        page('valuables');
+        page('gems');
         rowOf('Flawless Ruby').onclick({ timeStamp: 2e9, detail: 1 });
         const act = (label) => host.querySelectorAll('.act').find((b) => b.closest('.acts') && b.textContent === label) ?? null;
         act('Set in...').onclick();
@@ -480,7 +480,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
         wellsNow()[2].onclick({ stopPropagation() {} });
         assert.equal(said(), UNSET_ASK('ruby'), 'asked');
         // AUDIT GEM: another piece picked and this one picked again - the question is gone, one press only asks again
-        page('valuables');
+        page('gems');
         rowOf('Ruby').onclick({ timeStamp: 4e9, detail: 1 });
         page('magic');
         rowOf('Socket Bow').onclick({ timeStamp: 5e9, detail: 1 });
@@ -500,7 +500,7 @@ test('GEM3 the wells, the chooser and the pips - and in the pack: an empty well 
       const e = { ...player([bow, gemItem]), name: 'Aelwyn', career: { name: 'Spellsword' } };
       const view = mountEnhancedInventory(host, { entity: e, items: () => e.items, onExit: () => {} });
       try {
-        host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().includes('valuables')).onclick();
+        host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().startsWith('gems')).onclick();
         host.querySelectorAll('.itemrow').find((r) => !r.closest('.loot-win') && textOf(r).includes('Ruby')).onclick({ timeStamp: 6e9, detail: 1 });
         return !!host.querySelectorAll('.act').find((b) => b.closest('.acts') && b.textContent === 'Set in...');
       } finally { view.unmount(); }

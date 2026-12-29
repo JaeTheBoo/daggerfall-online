@@ -444,14 +444,14 @@ export const TUTORIALS = Object.freeze([
   page({
     id: 'reforge', group: 'loot', title: 'Reforging', trigger: 'When you first visit the Reforge.',
     body: [
-      'The Reforge at the Mages Guild remakes one power on a Magic or Rare item for Welkynd Shards and gold. It can also take a gem out of its socket.',
+      'The Reforge at the Mages Guild remakes one power on a Magic or Rare item for Welkynd Shards and gold. Offline, it can also take a gem out of its socket.',
       'Salvage breaks down gear you have no use for into Welkynd Shards.',
     ],
   }),
   page({
     id: 'gem-sockets', group: 'loot', title: 'Gems', trigger: 'When you first set a gem.',
     body: [
-      'Weapons have one to three sockets, depending on their size. Armor has one. Setting a gem costs nothing and lends its power to the item.',
+      'A gem set in an open socket lends its power to the item, and setting it costs nothing. Online, a jeweler can try for new sockets on your gear, and makes Socket Kits.',
     ],
   }),
   page({

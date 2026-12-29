@@ -123,8 +123,8 @@
   {
     "name": "JEWELCRAFTING-market-search-beats-filter",
     "file": "server-account/src/market.js",
-    "old": "  return recipes ? recipes.filter((id) => jewels.includes(id)) : jewels;",
-    "new": "  return recipes ?? jewels;",
+    "old": "  return recipes ? recipes.filter((id) => asked.includes(id)) : asked;",
+    "new": "  return recipes ?? asked;",
     "tests": [
       "test/net/market_jewel.test.js"
     ],

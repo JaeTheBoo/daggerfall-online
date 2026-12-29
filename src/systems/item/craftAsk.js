@@ -18,10 +18,6 @@ import {
   imbueRefusal,
   imbueTarget,
   imbuePrice,
-  setGemRefusal,
-  unsetGemRefusal,
-  extractGemRefusal,
-  extractPrice,
   reforgePrice,
   honePrice,
   salvageRefusal,
@@ -30,11 +26,8 @@ import {
   honePiece,
   reforgePiece,
   imbuePiece,
-  setGemPiece,
-  unsetGemPiece,
-  extractGemPiece,
+  returnSetGems,
 } from '../reforge.js';
-import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
 import { imprintRefusal, imprintGainRefusal } from '../loot/lootCodex.js';
 import { foodStage } from '../survival/food.js';
@@ -132,6 +125,18 @@ export async function salvageAsk(entity, pieces) {
 }
 
 /**
+ * The ordinary gems set in `item` given back (reforge.js returnSetGems): asked of the realm where it holds the piece,
+ * else done on the page. A piece the realm has no id for yet answers not ok, to be asked again.
+ * @param {any} entity @param {any} item @returns {Promise<{ ok: boolean }>}
+ */
+export async function gemReturnAsk(entity, item) {
+  if (!craftServed(item)) return { ok: returnSetGems(item, entity).ok };
+  if (!uidOk(item)) return { ok: false };
+  const out = await askCraft(entity, 'gemReturn', { u: item.uid });
+  return { ok: out.ok };
+}
+
+/**
  * The Reforge's presses (ui/reforgeWindow.js deps) asked of the realm where acts go through a home, each answering
  * a promise of what its own function answers; offline `deps` stand as the host built them. The payer is the host's.
  * @param {any} deps
@@ -164,24 +169,6 @@ export function craftPresses(deps) {
       const tier = imbueTarget(item);
       const price = imbuePrice(item);
       return pressedBy('imbue', item, {}, imbueRefusal(item, who()), () => ({ tier, price }));
-    },
-    setGem: (/** @type {any} */ item, /** @type {string} */ gem, /** @type {number | null} */ at = null) => {
-      if (!named(item)) return own('setGem', (it, gemKey, x) => setGemPiece(it, gemKey, who(), x))(item, gem, at);
-      return pressedBy('gemSet', item, { g: gem, ...(at == null ? {} : { x: at }) }, setGemRefusal(item, gem, who(), at), () => {
-        noteAct('gem-socketed');
-        return {};
-      });
-    },
-    unsetGem: (/** @type {any} */ item, /** @type {number | null} */ at = null) => {
-      if (!named(item)) return own('unsetGem', (it, x) => unsetGemPiece(it, who(), x))(item, at);
-      const gem = socketGem(item, at);
-      return pressedBy('gemUnset', item, at == null ? {} : { x: at }, unsetGemRefusal(item, at), () => ({ gem }));
-    },
-    extractGem: (/** @type {any} */ item, /** @type {number | null} */ at = null) => {
-      if (!named(item)) return own('extractGem', (it, x) => extractGemPiece(it, who(), x))(item, at);
-      const gem = socketGem(item, at);
-      const price = extractPrice(item, at);
-      return pressedBy('gemExtract', item, at == null ? {} : { x: at }, extractGemRefusal(item, who(), at), () => ({ gem, price }));
     },
     ...(deps.lift
       ? {

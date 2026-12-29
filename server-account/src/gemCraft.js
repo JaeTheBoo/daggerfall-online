@@ -4,12 +4,14 @@
 // are every craft's (professions.js craftAtAnvil).
 import {
   rollGemCraft,
+  gemIdOfKey,
   gemLinesOf,
   affixesOfGemLines,
   withWildChoice,
   WILD_CHOICES,
 } from '../../src/net/gemCraftLaw.js';
 import { mintProductRecord, readProductRecord, gemCraftOfClaims, claimsToMint } from '../../src/net/productRecord.js';
+import { socketGoods } from '../../src/net/socketLaw.js';
 import { dice } from './unitRoll.js';
 import { signingKey } from './signing.js';
 
@@ -42,10 +44,27 @@ const textOfRoll = ({ results, kept, wild, picks }) =>
     ...(picks ? { picks } : {}),
   });
 
-/** A row's roll read back, or null for a craft with no gem. @param {unknown} text @returns {GemRoll|null} */
+/**
+ * What a kit's craft uses beside its recipe's own goods, as the jeweler picked it: one gem of the try's grade, and for a
+ * third kit one of the three ores. Null where the picks are not the kit's.
+ * @param {import('../../src/net/socketLaw.js').SocketKit} kit @param {unknown} gems the gems' keys @param {unknown} ore the ore's key
+ * @returns {string[]|null} their Stores keys
+ */
+export function kitPicks(kit, gems, ore) {
+  if (!Array.isArray(gems) || gems.length !== 1) return null;
+  if (!socketGoods(kit.attempt, gemIdOfKey(gems[0]), ore)) return null;
+  return [gems[0], ...(kit.attempt.ore ? [String(ore)] : [])];
+}
+
+/** What a Socket Kit's craft used of the jeweler's own choice, the gem's key and an ore's, as its row keeps it. A kit's
+ *  gem is not rolled. @param {readonly string[]} picked */
+export const textOfPicks = (picked) => JSON.stringify({ picked });
+
+/** A row's roll read back, or null for a craft with no gem and for a Socket Kit's. @param {unknown} text @returns {GemRoll|null} */
 export function gemRollOf(text) {
   if (typeof text !== 'string') return null;
   const kept = JSON.parse(text);
+  if (kept.picked) return null;
   return {
     results: kept.results.map((/** @type {string[]} */ [gem, result]) => ({ gem, result })),
     kept: kept.kept,
@@ -57,8 +76,11 @@ export function gemRollOf(text) {
   };
 }
 
-/** The Stores' keys of every gem a craft set, a Dud's too. @param {unknown} text the row's roll */
-export const gemKeysOf = (text) => (gemRollOf(text)?.results ?? []).map(({ gem }) => `gem:${gem}`);
+/** The Stores' keys of every gem a craft set, a Dud's too, or of a kit's gem and ore. @param {unknown} text the row's roll
+ *  @returns {string[]} */
+export const gemKeysOf = (text) =>
+  (typeof text === 'string' ? JSON.parse(text).picked : null) ??
+  (gemRollOf(text)?.results ?? []).map(({ gem }) => `gem:${gem}`);
 
 /** The gems each of a player's pieces was made with, by its provenance; a piece made with none is not in it.
  *  @param {any} db @param {string} player @param {readonly string[]} provenances @returns {Promise<Map<string, string[]>>} */

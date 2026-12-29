@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, HERB_STORE_KEYS } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
-import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES_EVER } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
+import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES_EVER, SOCKET_KIT_FAMILY } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
 import { MARKS_MAX } from './marksLaw.js';
 import { witnessedFact, factConfirmed, material, pixelOk } from './nodeLaw.js'; // WW7-5: a board's pixel the world's grid's
 import {
@@ -88,6 +88,7 @@ export const CRAFTED_FAMILIES = Object.freeze([
   Object.freeze(['bows', 'Bows']),
   Object.freeze(['tools', 'Tools']),
   Object.freeze(['kits', 'Repair Kits']),
+  Object.freeze([SOCKET_KIT_FAMILY, SOCKET_KIT_FAMILY]), // its words are the page's (ui/craftedFamilies.js)
   Object.freeze(['furniture', 'Furniture']),
   // PROF7: the loom's - the leather armour, the clothing (its dye carried with the piece), the rugs, tapestries and skins
   Object.freeze(['leather', 'Leather Armor']),

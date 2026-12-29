@@ -94,9 +94,9 @@ import {
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
-import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, gemFilterTemplates } from '../../src/net/marketJewelLaw.js';
+import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, gemFilterTemplates, kitFilterOf, kitFilterRecipes } from '../../src/net/marketJewelLaw.js';
 import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
-import { mintVersionOf, masterLinesOf, gemCraftOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
+import { mintVersionOf, masterLinesOf, gemBackOf, gemCraftOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
 import { vendorOf, VENDOR_STATION, VENDOR_LISTING_S, VENDOR_STOCK_SHOWN, VENDOR_STOCK_MAX, VENDOR_BOARD_SHOWN } from '../../src/net/vendorLaw.js';   // HOME-VENDOR: a home's trader
@@ -213,6 +213,7 @@ const pieceOf = (p, wear) => (p ? {
   ...mintVersionView(p.record),   // CRAFT-PROCS: a piece made before mints as it was
   ...(masterLinesOf(p.record) ? { lines: masterLinesOf(p.record) } : {}),   // MASTER-ART: a Master's work mints its chosen lines
   ...gemCraftView(p.record),
+  ...(gemBackOf(p.record) ? { gemBack: gemBackOf(p.record) } : {}),   // a Lapidary's Socket Kit
 } : null);
 /** AUDIT PROF-541 R2-S4: an auction's piece's recipe - its products row's, or, the piece disenchanted since (the row
  *  deleted), its disenchant's (prof_disenchants.provenance is UNIQUE: one look-up). `a` the auction, `p` its row. */
@@ -252,11 +253,11 @@ function pieceKeys(family, recipes, listed = null) {
   const families = family ? [family] : listed;
   return JSON.stringify(recipes.filter((id) => !families || families.includes(recipeById(id)?.family ?? '')));
 }
-/** A read's recipes narrowed to the accessories its jewellery filter asks for. No filter changes nothing. */
-function jewelNarrowed(recipes, filter) {
-  if (!filter) return recipes;
-  const jewels = jewelFilterRecipes(filter);
-  return recipes ? recipes.filter((id) => jewels.includes(id)) : jewels;
+/** A read's recipes narrowed to those its jewellery filter or its Socket Kit filter asks for. Neither changes nothing. */
+function filterNarrowed(recipes, jewel, kitGear) {
+  if (!jewel && !kitGear) return recipes;
+  const asked = kitGear ? kitFilterRecipes(kitGear) : jewelFilterRecipes(jewel);
+  return recipes ? recipes.filter((id) => asked.includes(id)) : asked;
 }
 /** BOARD-SIFT: each view's orders as SQL - source-owned, chosen by marketLaw marketSortOf's word, never a bound value; each
  *  ends on the row's id, so a page never shares a row with the next. */
@@ -695,7 +696,7 @@ export async function marketStamp(ctx) {
  */
 export async function marketRead(ctx, player, env, { character, region, view, family = null, tier = null, material: key = null, materials = null, hubs, currency = 'marks', pieces = null, board = null,
   page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null, affixes: affixesAsked = null,
-  jewel: jewelAsked = null, gem: gemAsked = null } = {}) {
+  jewel: jewelAsked = null, gem: gemAsked = null, kit: kitAsked = null } = {}) {
   const { db, nowS } = ctx;
   const refused = asks(player, { character, needRid: false });
   if (refused) return refused;
@@ -719,7 +720,7 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
   const own = hubsOf(hubs);
   const moderator = canModerate(player, env);
   // BOARD-SIFT: what the paged views read - each by the law's own word
-  const page = marketPageOf(pageAsked), sort = marketSortOf(view, sortAsked), recipes = jewelNarrowed(marketRecipesOf(recipesAsked), jewelFilterOf(jewelAsked)), quality = marketQualityOf(qualityAsked);
+  const page = marketPageOf(pageAsked), sort = marketSortOf(view, sortAsked), recipes = filterNarrowed(marketRecipesOf(recipesAsked), jewelFilterOf(jewelAsked), kitFilterOf(kitAsked)), quality = marketQualityOf(qualityAsked);
   /** BOARD-SIFT: a paged view's answer's page and its whole count (MARKET_PAGED_VIEWS - each reads its COUNT beside its rows). */
   const paged = (/** @type {any[]} */ [counted] = []) => ({ page, total: Number(counted?.n ?? 0) });
   // the affix lines asked (marketAffixLaw.js), every one required; Goods reads them in SQL, made pieces below

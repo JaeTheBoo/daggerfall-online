@@ -73,6 +73,7 @@ import { turnOnConditionFlag, turnOffConditionFlag, REGION_FLAGS, REGION_COUNT }
 import { isOnlinePage } from './online/onlineLane.js'; // REALM P0.4: online, a shop pays at most half what it asks
 import { isPotion } from './item/itemKinds.js'; // online an Alchemist buys a potion
 import { isUnknownGem } from '../net/unknownGemLaw.js';
+import { isSocketKit } from './socketKitItems.js';
 import { alchemistRegion, placeStockChance, alchemistOwnStock, priceAwayFromHome } from './alchemistStock.js';
 import { shopPotions } from './potionShelves.js';
 import { BAG_TEMPLATE, isBagItem } from '../net/bagLaw.js'; // BAG1: the Materials Bag, at every General Store online
@@ -278,8 +279,9 @@ export const shopBuysItem = (buildingType, item) =>
   // AUDIT CAPTAIN'S SEA B2: nor the exchange's goods - the exchange alone deals in them (a General Store paid more for a
   // tusk of ivory than the quay where it is made asked: a money loop without a voyage)
   !goodOfTemplate(item.templateIndex) &&
-  // an Unknown Gem is worth what a player gives for it: it has no price at a counter, and a shelf would lose it
+  // an Unknown Gem and a Socket Kit are worth what a player gives for them: neither has a price at a counter
   !isUnknownGem(item) &&
+  !isSocketKit(item) &&
   // SHIPYARDS (2026-10-11, Mac: "Shipyard only"): nor a boat's parts or deed - a port town's shipyard buys a ship back
   // (systems/shipyards.js), as the Stable and the Wagon Yard took the horse and the cart (Come Sail Away's rows are on no
   // shelf now - comeSailAwayItems.js)

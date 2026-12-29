@@ -48,6 +48,7 @@ import {
   reforgeAffix,
   reforgeableLines,
   gemRerollRows,
+  setGem,
 } from '../../src/systems/loot/lootRarity.js';
 import { gemAffixKey, gemListsFor } from '../../src/systems/loot/gemAffixes.js';
 import { GEM_IDS } from '../../src/systems/loot/gemGrades.js';
@@ -56,6 +57,7 @@ import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { NOW_S, PROVENANCE, pieceOf, recordOf, rolledWith } from '../gemPieces.mjs';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
+import { mintSocketKit } from '../../src/systems/socketKitItems.js';
 
 const markOf = (mark) => (made) => made.marks.includes(mark);
 
@@ -334,6 +336,8 @@ test('a lifted curse and a filled socket are changes the market refuses', async 
   const open = pieceOf(await recordOf(PLATINUM_RING, 2, rolledWith(PLATINUM_RING, PERFECT, 2, markOf('setting'))));
   assert.deepEqual(open.sockets, ['empty']);
   assert.equal(asMinted(open), true);
+  assert.ok(!itemFindings(open).includes('socket'));
+  assert.ok(itemFindings({ ...open, sockets: undefined }).includes('socket'), 'an Open Setting never closes');
 });
 
 test('the item law finds an affix of another list, a value past its strength and a rarity the strengths do not give', async () => {
@@ -355,8 +359,22 @@ test('the item law finds an affix of another list, a value past its strength and
   assert.ok(itemFindings(changed(0, { gemTable: other })).includes('affixes'));
   assert.ok(itemFindings({ ...ring, rarity: 'magic' }).length > 0);
   assert.ok(itemFindings({ ...ring, provenance: undefined }).includes('crafted'));
-  assert.ok(itemFindings({ ...ring, sockets: ['empty'] }).includes('socket'));
+  assert.ok(!itemFindings({ ...ring, sockets: ['empty'] }).includes('socket'), 'a socket added since');
+  assert.ok(itemFindings({ ...ring, sockets: ['empty', 'empty'] }).includes('socket'), 'one more than an accessory can have');
   assert.ok(isGemCrafted(ring));
+  // a socket made since, or a failed try for one, is a change the record does not know
+  assert.ok(asMinted(ring));
+  assert.equal(asMinted({ ...ring, sockets: ['empty'] }), false);
+  assert.equal(asMinted({ ...ring, socketFails: 1 }), false);
+  // an ordinary gem was only ever set in found gear
+  const jade = { ...ring, sockets: ['empty'] };
+  setGem(jade, 'jade');
+  assert.ok(itemFindings(jade).includes('socket'), 'an ordinary gem in a crafted piece');
+  // only a Socket Kit names a gem to give back, and one its try uses
+  assert.ok(itemFindings({ ...ring, gemBack: 'jade' }).includes('crafted'));
+  const kit = mintSocketKit({ recipe: 'socket-kit-accessory:gold', gemBack: 'jade' }, PROVENANCE);
+  assert.deepEqual(itemFindings(kit), []);
+  assert.deepEqual(itemFindings({ ...kit, gemBack: 'flawless-jade' }), ['crafted']);
 });
 
 test('two pieces of one answer mint from their own records', async () => {

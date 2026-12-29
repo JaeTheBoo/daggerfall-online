@@ -769,19 +769,17 @@ empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 
 ## Crafts
 
-**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are
-money acts. The Reforge's hone, reforge, imbue, gem extraction, Gain Imprint and imprint, a temple's curse lift and the Item
-Maker's enchant need a seat in a building. A gem set or shattered out, a salvage, a fletching, the classic potion maker's mix that
-makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
-function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll
-ahead.
+**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are money
+acts. The Reforge's hone, reforge, imbue, Gain Imprint and imprint, a temple's curse lift and the Item Maker's enchant
+need a seat in a building. The return of a piece's ordinary gems, a salvage, a fletching, the classic potion maker's mix
+that makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
+function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll ahead.
 
 | Act | Arguments |
 | --- | --- |
 | `hone`, `reforge` | `u`, the piece by its id; `x`, the line |
 | `imbue`, `curseLift` | `u` |
-| `gemSet` | `u`; `g`, the gem; `x`, the socket, or none for the first that fits |
-| `gemUnset`, `gemExtract` | `u`; `x` |
+| `gemReturn` | `u`, the piece whose set gems all go back to the pack |
 | `salvage` | `u`, the pieces by their ids, 1 to 16 |
 | `fletch` | `t`, the wood's template; `w`, its list: `i` the pack, `w` the cart, `b` the Materials Bag |
 | `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name. The home writes `d`, the rank's share off, and `m`, the classic minute |
@@ -1347,13 +1345,13 @@ seconds, the rooms it sits in, the claims setting, the save the home holds (`sav
 the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
-**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
-the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix,
-a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
-the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
-words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
-to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
-print or the stack by its kind, its Potent share and count.
+**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by the
+service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix, a
+withdrawal from the Stores, a carried harvest, a temper, a reforge and a try for a socket answer `mw`, a word the
+service signs over the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind
+`made` with the words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's
+key, holds it to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the
+piece by its print or the stack by its kind, its Potent share and count.
 
 **A Potent stack.** A stack's kind leaves out a potion's Potent share (`potent`), so the prover reads it beside the
 kind: a plain brew's word proves no Potent potions, and a Potent word no plain ones. The page sends a made stack's

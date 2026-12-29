@@ -59,6 +59,7 @@ import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf,
 import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored, looseOrder } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
+import { socketKitById } from './socketLaw.js';
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
 import { parseNodeKey } from './nodeLaw.js';
@@ -844,12 +845,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * The chain: inputs that the Stores and the bag lack are made first by the works chainLaw plans, each its own smelt
      * kept in the Stores (`stay`); a plan that cannot cover them asks no work, and a work refused stops the craft with
      * the works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
-     * `gems` are the Stores' keys of the gems set in the piece, one for each place; a Master's work's three too.
+     * `gems` are the Stores' keys of the gems it uses, a piece's one for each place, and `ore` a third Socket Kit's ore.
      * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each. The craft stays kept until it does, so a
      * game closed meanwhile keeps the first of each.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], chooseWild = null, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], ore = null, chooseWild = null, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -858,7 +859,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // BAG1: what the Stores lack, from the bag and the pack first - the anvil's route spends the Stores
         const r0 = recipeById(recipe);
         const inputs = !r0 ? [] : Array.isArray(master) ? recipeInputs(r0, { gems })   // MASTER-ART: a Master's work spends its recipe's own goods, no stand-in
-          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', gems });
+          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', gems: ore ? [...gems, ore] : gems });
         // CRAFT1: the chain's works first, their products kept in the Stores for the craft
         /** @type {{ id: string, count: number, xp: number, made: number }[]} */
         const refined = [];
@@ -895,7 +896,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
           ...(lines ? { master: lines } : {}),   // MASTER-ART: a Master's work, its lines chosen
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isInteger(dye) ? { dye } : {}),   // PROF7: a garment's dye
           ...(Number.isSafeInteger(seat) && seat >= 0 ? { seat } : {}),   // SEAT2b part two: the held town the station stands in (its crafting halls' steps)
-          ...(gems.length ? { gems: [...gems] } : {}) };
+          ...(gems.length ? { gems: [...gems] } : {}), ...(ore ? { ore } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
         writeKept(kept, key);
@@ -1034,6 +1035,43 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
         if (origin !== slot()) return { ...r, elsewhere: true };
         if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);
+        return r;
+      })();
+      return m.promise;
+    },
+    /**
+     * A try for a socket (net/socketLaw.js) on the piece `on` names: `attempt` as the service reads it, and `goods` what
+     * a try by hand spends, put in the Stores first from what is carried. A kit's try spends none, and `realm` says where
+     * a realm character's record stands (realmSaves.js realmGoldAct). The id is the piece's and this socket's own until an
+     * answer comes, so a press after a lost answer is the same try, whatever gem it names, and its answer the one to lay.
+     * @param {{ gear: string, nth: number, fails: number, hard: boolean, gem?: string, ore?: string|null, kit?: string }} attempt
+     * @param {{ on: string, goods?: { key: string, n: number }[], realm?: any }} o
+     */
+    async socket(attempt, { on, goods = [], realm = null }) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const origin = slot();
+      const key = `socket|${origin}|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`;
+      const m = idFor(key, PROF_QUEUE_MS);
+      if (m.promise) return m.promise;
+      m.promise = (async () => {
+        const ready = goods.length ? await book.ensureInStores(goods, { work: true }) : { ok: true };
+        if (!ready.ok) { m.promise = null; return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 }; }
+        const once = (/** @type {any} */ at) => origin === slot()
+          ? door.socket(c, attempt, m.id, at).catch(() => ({ ok: false, error: 'offline' }))
+          : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
+        // a realm act asks once, and asks again itself (realmSaves.js realmGoldAct)
+        let r = realm ? await once(realm) : await ask(() => once(null), origin);
+        // the record one on after a lost answer says this try landed: it is asked there for what it came to
+        if (realm && m.asked && r?.error === 'seq' && r.seq === realm.seq + 1) {
+          const landed = await once({ ...realm, seq: r.seq });
+          if (landed?.ok) r = { ...landed, data: { ...landed.data, realm: { seq: r.seq } } };
+        }
+        m.asked = true;
+        m.promise = null;
+        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
+        if (origin !== slot()) return { ...r, elsewhere: true };
+        if (r?.ok) { for (const s of r.data?.stores ?? []) applyStore(s); applyTrack(r.data?.track); } else shutBy(r);
         return r;
       })();
       return m.promise;
@@ -1409,7 +1447,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       : w.brew === true   // a brew kept from before the mix, asked again
       ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
       : Array.isArray(w.master) ? door.master(w.character, w.recipe, gems, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
-      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, gems, st)), key);
+      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, gems, st, typeof w.ore === 'string' ? w.ore : null)), key);
     const r = await wildPicked(w, key, answered, chooseWild);
     if (!keptAnswer(r) && key === slot()) stationBack(st, r);
     // AUDIT 32 B5: heard after a switch, the craft waits kept for its own character's settle - asked again there, the
@@ -1426,7 +1464,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (w.brew === true) noteMade('brews', w.recipe);
       else if (w.mix === true) { if (r.data?.found > 0) for (const [id] of r.data?.record?.e ?? []) noteMade('effects', id); }   // a mix's discoveries
       else if (Array.isArray(w.master)) state.master = { made: state.master.made === true || Number(r.data?.day) === masterDayOf(now() / 1000), last: r.data };   // MASTER-ART: the work made, its card; AUDIT HORIZONTAL B5: today's by an answer of today's day alone
-      else if (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true) noteMade('crafts', w.recipe);
+      else if (!socketKitById(w.recipe) && (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true)) noteMade('crafts', w.recipe);
       // AUDIT CRAFT-WRITS C7: a mix, a dish or a kit moves what a crafting writ's card holds (its `mixed`, its `pieces`)
       const made = w.brew === true || w.mix === true ? null : recipeById(w.recipe);
       if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.kind === 'jewel' || made?.product === 'kit') { writCache.clear(); writGen++; }

@@ -153,7 +153,7 @@ test('CRAFT3 law: twelve tracks - the five that gather, the seven that craft; ei
   assert.deepEqual([ids('alchemy', 50), ids('alchemy', 100)], [['brewer', 'distiller'], ['master-alchemist', 'transmuter', 'frugal']]);
   assert.deepEqual([ids('outfitting', 50), ids('enchanting', 100), ids('mining', 50)], [['tailor', 'leatherworker'], ['soulbinder', 'runecaster'], ['prospector', 'deep-delver']]);
   assert.deepEqual(['gemcutter', 'sculptor', 'chef', 'tailor', 'prospector', 'nobody'].map(specDiscipline), ['jewelcrafting', 'masonry', 'cooking', 'outfitting', 'mining', null]);
-  assert.deepEqual([specOk('masonry', 50, 'joiner'), specOk('jewelcrafting', 100, 'lapidary'), specOk('smithing', 100, 'lapidary'), specOk('building', 50, 'sculptor'), specOf('masonry', 100, 'sculptor')?.name], [true, false, false, false, 'Sculptor'], 'the Lapidary waits for the sockets');
+  assert.deepEqual([specOk('masonry', 50, 'joiner'), specOk('jewelcrafting', 100, 'lapidary'), specOk('smithing', 100, 'lapidary'), specOk('building', 50, 'sculptor'), specOf('masonry', 100, 'sculptor')?.name], [true, true, false, false, 'Sculptor']);
   // a choice whose slice is to come is named, never chosen (AUDIT 29 A17) - the Couturier, the Saddler; PIN MOVED
   // (HUNTERS-MARK): the Trophy Hunter is chosen since its trophy was built (Professions-Arc 58)
   assert.deepEqual([specOk('hunting', 100, 'trophy-hunter'), specOk('outfitting', 100, 'couturier'), specOk('outfitting', 100, 'saddler'), specOk('hunting', 100, 'butcher')], [true, false, false, true]);

@@ -80,7 +80,8 @@ import {
   counterMade,   // CLOTH-GEMS: the recipes AUDIT 32 S1 judges by their units
   patternsOf,   // CRAFT2: a station lists its patterns, the material chosen from what is held
 } from '../../net/recipeLaw.js';
-import { combineXpLine, craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
+import { SOCKET_KITS_A_PRESS } from '../../net/socketLaw.js';
+import { combineXpLine, craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine, socketKitXpLine, socketXpLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
 import {
   STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstsLine, firstBadge, recipeFirstOwed, workFirstOwed,
   owedOpenFirsts, owedName, xpSources, gradeNote, madeShown,
@@ -99,6 +100,9 @@ import { gemsSet, kindOfKey, resetGemPicks } from './gemCraft/gemPicks.js';
 import { piecePictureNode } from './gemCraft/shownPiece.js';
 import { createGrinding } from './gemCraft/grindPanel.js';
 import { drawCombineTab } from './gemCraft/combineTab.js';
+import { drawKitTab } from './gemCraft/kitTab.js';
+import { drawSocketTab } from './gemCraft/socketTab.js';
+import { resetSocketPicks, socketPicksOf } from './gemCraft/socketPicks.js';
 import { chooseWild } from './gemCraft/wildWindow.js';
 import { drawScrollPress } from './profScrollPress.js';   // MASTER-ART: a Master's work, in the craft box at Master
 import { drawSpecializePress, resetSpecializePress } from './craftSpecializePress.js';
@@ -133,8 +137,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {(recipe: string, count: number, opts?: { clean?: boolean }) => Promise<{ ok: boolean, text: string }>} [smelt]   a smelt, its fee paid, or a mason's work, `clean` the chisel's report
  * @property {() => Promise<any>} [settle]   the kept withdrawals asked again (the Stores page opened)
  * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, gems?: readonly string[], chooseWild?: (data: any) => Promise<number[]|null>, master?: readonly string[] }) => Promise<{ ok: boolean, text: string }>} [craft]
- *   a craft at the station the recipe's profession asks, its pieces made and its fee paid; `gems` are the gems set in the
- *   piece, and `chooseWild` asks the player for the affixes of those that roll Wild
+ *   a craft at its recipe's station, `gems` the gems set in it, and `chooseWild` asks for the affixes of those that roll Wild
+ * @property {ReturnType<typeof import('../../scenes/socketBenchHost.js').createSocketBench>} [sockets] the pack's pieces that take sockets, its Socket Kits, and a try with either
  * @property {(wake?: () => void) => boolean} [gemsOpen] whether gems can be set in a craft, and combined; `wake` told once if the answer is still to come
  * @property {(material: string, qty: number, counter?: string) => Promise<{ ok: boolean, text: string }>} [stock]   PROF3: the
  *   smith's stock (PROF4: and the furnisher's; PROF7: the Weavers' at the tailor's loom - `counter`)
@@ -471,7 +475,7 @@ export function resetProfPages() {
     Object.assign(station, { word: null, picked: null, pattern: null, madeOf: null, counts: {}, heartwood: false, chained: false });
     resetGemPicks(station);
   }
-  _loom.dye = null; _cook.crafting = false; _jewel.crafting = false; _jewel.tab = 'make'; _jewel.combine = null;
+  _loom.dye = null; _cook.crafting = false; _jewel.crafting = false; _jewel.tab = 'make'; _jewel.combine = null; resetSocketPicks(_jewel);
   _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {};   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
@@ -518,10 +522,10 @@ const UNLOCKS = Object.freeze({
   masonry: () => [[t('prof.page.unlocks.masonry1', 'Cut Stone, from Rough Stone'), 1], [t('prof.page.unlocks.masonry2', 'Mortar, from Sulphur, Lead and Rough Stone'), 2]],
   // PROF9: the four dishes by their ranks (9.3; recipeLaw DISHES) - a dish's XP follows the rank, not the dish
   cooking: () => [[t('prof.page.unlocks.cooking1', 'Hunter\'s Stew, Fisherman\'s Supper'), 1], [t('prof.page.unlocks.cooking2', 'Orchard Tart'), 2], [t('prof.page.unlocks.cooking6', 'Feast of the Hearth'), 6]],
-  // PROF10: the jeweller's ladder (recipeLaw JEWEL_METALS) - Silver and the Cloth Amulet at 0, Gold at 25, Platinum at 55,
-  // the Wand (its Ironwood or Ghostwood) at 70
-  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1], [t('prof.page.unlocks.jewelcrafting3', 'Gold pieces'), 3],
-    [t('prof.page.unlocks.jewelcrafting5', 'Platinum pieces'), 5], [t('prof.page.unlocks.jewelcrafting6', 'The Wand, in Ironwood or Ghostwood'), 6]],
+  // the metals by their ranks (recipeLaw JEWEL_METALS), and the sockets by theirs (socketLaw SOCKET_TRIES)
+  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver jewelry'), 1], [t('prof.page.unlocks.jewelcrafting2', 'The first socket of a weapon or armor'), 2],
+    [t('prof.page.unlocks.jewelcrafting3', 'Gold jewelry; the socket of an accessory'), 3], [t('prof.page.unlocks.jewelcrafting4', 'The second socket of a weapon or armor'), 4],
+    [t('prof.page.unlocks.jewelcrafting5', 'Platinum jewelry'), 5], [t('prof.page.unlocks.jewelcrafting6', 'The third socket of a weapon'), 6]],
   // Alchemy's ladder: mixing from rank 0, and the rank each of an ingredient's effects shows from (mixLaw MIX_SHOWN_FROM),
   // each row its own rank, third
   alchemy: () => [[t('prof.page.unlocks.alchemy1', 'Mixing potions; the first effect of each ingredient'), 1, MIX_SHOWN_FROM[0]],
@@ -1872,7 +1876,7 @@ const paintHeatBar = (isCalm) => (els, heat, isIn) => {
 
 // ─── THE CRAFT STATIONS: THE ANVIL, THE WORKBENCH, THE LOOM AND THE JEWELER'S BENCH ─────
 
-/** What the crafter chose: `gems` by their keys in the Stores, in the order of their places. @typedef {{ id: string, heartwood: boolean, dye: number | null, gems: readonly string[] }} CraftAsk */
+/** What the crafter chose: `gems` by their keys in the Stores, in the order of their places, and the `ore` of a third Socket Kit. @typedef {{ id: string, heartwood: boolean, dye: number | null, gems: readonly string[], ore?: string | null }} CraftAsk */
 /** What one station adds to the page that the four share. `place` is where the crafter stands and its fee, `short` why the
  *  purse cannot pay it; `clean` says what a clean act does, `busy`, `start` and `plain` are its button's words; `begin` makes
  *  the small game, `drawAct` draws it, and `isGemGame` marks one that a craft without a gem has not; `saleOf` is what the
@@ -1933,10 +1937,11 @@ function familyRow(detail, el, families, state, rerender) {
 
 /** What the craft door is told of a craft. A gem can roll Wild, and the player then chooses before the piece is made.
  *  @param {CraftAsk} ask @param {boolean} clean */
-const craftOptions = ({ heartwood, dye, gems }, clean) => ({
+const craftOptions = ({ heartwood, dye, gems, ore = null }, clean) => ({
   clean,
   heartwood,
   dye,
+  ...(ore ? { ore } : {}),
   ...(gems.length ? { gems, chooseWild: (/** @type {any} */ data) => chooseWild(data, _stationsPage) } : {}),
 });
 /** Asks for a craft, and shows what it made. @param {any} state @param {() => void} rerender @param {CraftAsk} ask @param {boolean} clean @param {string} [said] what its small game says */
@@ -1959,9 +1964,10 @@ function materialNote(r) {
     : t('prof.gem.material', '{n, plural, one {# gem} other {# gems}}', { n: gemPlaces(r) });
 }
 /** The goods a craft spends, each with its picture and how many are held, and a button to buy what is short.
- *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number }[]} spends @param {CraftStation} station
+ *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number }[]} spends
+ *  @param {Pick<CraftStation, 'state' | 'place' | 'saleOf'> & { takes?: string }} station `takes` heads the row
  *  @param {() => void} rerender @param {() => void} wake */
-function goodsRow(box, el, spends, { state, place, saleOf }, rerender, wake) {
+function goodsRow(box, el, spends, { state, place, saleOf, takes = t('prof.page.craft.takes', 'What it takes') }, rerender, wake) {
   const p = /** @type {ProfPagesProvider} */ (_provider);
   const row = el('div', 'prof-goods');
   for (const { key, n } of spends) {
@@ -1973,7 +1979,7 @@ function goodsRow(box, el, spends, { state, place, saleOf }, rerender, wake) {
     if (offer?.sale) counterBuy(line, { el, p, state, rerender, key, need: n - have, ...offer });
     row.append(line);
   }
-  box.append(el('b', 'gem-head', t('prof.page.craft.takes', 'What it takes')), row);
+  box.append(el('b', 'gem-head', takes), row);
 }
 /** The quality a recipe comes out at, and what can still change it. @param {HTMLElement} box @param {Function} el @param {any} r @param {CraftStation} station
  *  @param {{ rank: number, specs: any, gemCraft: import('./gemCraft/gemSockets.js').GemCraft | null, gems: readonly string[] }} crafter */
@@ -2690,7 +2696,14 @@ const stonesDownLine = () => t('prof.grind.down', 'You set the stones down. Noth
 /** Tests: the bench's state - its grinding ticked by hand, as a frame would. */
 export const _jewelForTests = () => _jewel;
 /** The bench's tabs. */
-const JEWEL_TABS = Object.freeze([wordRow('make', () => t('prof.page.jewel.tab.make', 'Make jewelry')), wordRow('combine', () => t('prof.page.jewel.tab.combine', 'Combine gems'))]);
+const JEWEL_TABS = Object.freeze([
+  wordRow('make', () => t('prof.page.jewel.tab.make', 'Make jewelry')),
+  wordRow('sockets', () => t('prof.page.jewel.tab.sockets', 'Sockets')),
+  wordRow('kits', () => t('prof.page.jewel.tab.kits', 'Socket Kits')),
+  wordRow('combine', () => t('prof.page.jewel.tab.combine', 'Combine gems')),
+]);
+/** The tabs for the pack's pieces and their kits, which take no fee. */
+const SOCKET_TABS = Object.freeze(['sockets', 'kits']);
 
 /** The jeweler's crafts: the six pieces in three metals, and the grinding of their gems. @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {any} bench @param {string | null} short */
 function drawJewelry(detail, kit, rerender, bench, short) {
@@ -2747,6 +2760,61 @@ function drawCombining(detail, { el }, rerender, short) {
     wake,
   });
 }
+/** The Sockets tab or the Socket Kits tab. @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {any} bench */
+function drawSockets(detail, { el }, rerender, bench) {
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const wake = frameWake(rerender);
+  if (p.sockets?.isOpen(wake) !== true) {
+    detail.append(el('p', 'px-note', t('account.refusal.profSocketsClosed', 'Nobody can try for a socket or make a Socket Kit right now.')));
+    return;
+  }
+  const elsewhere = handsAt(_jewel);
+  if (elsewhere) detail.append(el('p', 'px-note', handsLine(elsewhere)));
+  const { rank = 0, specs = {} } = p.book.track('jewelcrafting') ?? {};
+  const pays = /** @type {const} */ ([professionName('jewelcrafting'), craftPayOf(p.book, 'jewelcrafting')]);
+  const held = (/** @type {string} */ key) => workOf(p.book, key);
+  const openTab = (/** @type {string} */ tab) => { _jewel.tab = tab; _jewel.word = null; rerender(); };
+  const page = {
+    el, state: _jewel, provider: p, rank, isLapidary: specs[100] === 'lapidary', held, openTab, rerender, wake,
+    canPress: !elsewhere && !chaining() && !_jewel.busy && !_jewel.crafting,
+    goodsRow: (/** @type {HTMLElement} */ box, /** @type {readonly { key: string, n: number }[]} */ goods, /** @type {string} */ takes) =>
+      goodsRow(box, el, goods, { state: _jewel, place: bench, takes }, rerender, wake),
+  };
+  if (_jewel.tab === 'sockets') {
+    const run = async (/** @type {() => Promise<import('../../scenes/socketBenchHost.js').SocketAnswer>} */ ask) => {
+      _jewel.busy = true;
+      rerender();
+      const { opened, text } = await ask();
+      _jewel.busy = false;
+      if (opened !== undefined) p.grindEar?.facet(opened);
+      socketPicksOf(_jewel).told = { words: text, isGood: opened === true };
+      rerender();
+    };
+    drawSocketTab(detail, { ...page, run: (ask) => void run(ask), payLine: (attempt) => socketXpLine(attempt, ...pays) });
+    return;
+  }
+  drawKitTab(detail, {
+    ...page,
+    payLine: (attempt) => socketKitXpLine(attempt, ...pays),
+    isReady: (box, goods) => {
+      const chain = chainNote(box, el, p, p.book, goods);
+      _jewel.chained = chain?.ok === true;
+      return _jewel.chained || goods.every(({ key, n }) => held(key) >= n);
+    },
+    makeRow: (acts, { kit: made, gem, ore, goods, isReady }) => {
+      const ask = Object.freeze({ id: made.id, heartwood: false, dye: null, gems: [`gem:${gem}`], ore });
+      const make = el('button', 'act primary', _jewel.crafting ? benchBusyWord() : t('prof.kits.make', 'Make the kit'));
+      make.type = 'button';
+      make.disabled = !isReady;
+      make.onclick = () => void askCraft(_jewel, rerender, ask, false);
+      keepPress(_jewel, 'kit', make);
+      acts.append(make);
+      craftTimes(acts, el, _jewel, rerender, {
+        ready: isReady, most: craftsHeld(goods, p.book, SOCKET_KITS_A_PRESS), once: async () => p.craft?.(made.id, craftOptions(ask, false)),
+      });
+    },
+  });
+}
 /**
  * The jeweler's bench: a Pawn Shop's or a Gem Store's, its fee a piece, or the player's own home's.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
@@ -2756,14 +2824,19 @@ function drawJewellerBench(detail, rerender, kit) {
   const p = _provider;
   if (!p?.jeweller || !p.craft) return;
   const bench = p.jeweller();
+  const isFree = SOCKET_TABS.includes(_jewel.tab);
+  const shopWords = () => (isFree ? t('prof.page.jewel.shopFree', 'The jeweler\'s bench. Sockets and Socket Kits take no fee.') : t('prof.page.jewel.shop', 'The jeweler\'s bench - {fee} gold a piece.', { fee: bench?.fee ?? 0 }));
   const top = stationTop(detail, kit, {
-    id: 'jeweller', state: _jewel, place: bench, head: t('prof.page.jewel', 'The Jeweler\'s Bench'), down: stonesDownLine(),
+    id: 'jeweller', state: _jewel, place: bench && isFree ? { ...bench, fee: 0 } : bench, head: t('prof.page.jewel', 'The Jeweler\'s Bench'), down: stonesDownLine(),
     away: t('prof.page.jewel.away', 'Jewelcrafting is done at a jeweler\'s bench: a Pawn Shop\'s or a Gem Store\'s ({fee} gold a piece), or your own home\'s.', { fee: JEWEL_FEE }),
-    here: () => (bench?.kind === 'shop' ? t('prof.page.jewel.shop', 'The jeweler\'s bench - {fee} gold a piece.', { fee: bench.fee }) : t('prof.page.jewel.home', 'Your jeweler\'s bench.')),
+    here: () => (bench?.kind === 'shop' ? shopWords() : t('prof.page.jewel.home', 'Your jeweler\'s bench.')),
   });
   if (!top) return;
-  choiceRow(detail, el, JEWEL_TABS, { on: _jewel.tab, pick: (id) => { _jewel.tab = id; rerender(); }, isLocked: !!_jewel.act });
+  const tabs = JEWEL_TABS.filter(([id]) => p.sockets || !SOCKET_TABS.includes(id));
+  const pick = (/** @type {string} */ id) => { _jewel.tab = id; _jewel.word = null; socketPicksOf(_jewel).told = null; rerender(); };
+  choiceRow(detail, el, tabs, { on: _jewel.tab, pick, isLocked: !!_jewel.act });
   if (_jewel.tab === 'combine') drawCombining(detail, kit, rerender, top.short);
+  else if (isFree) drawSockets(detail, kit, rerender, bench);
   else drawJewelry(detail, kit, rerender, bench, top.short);
   if (_jewel.word) detail.append(el('p', 'prof-word', _jewel.word));
 }

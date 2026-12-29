@@ -97,6 +97,7 @@ import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled ti
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
 import { TRADEOFF_IDS } from './tradeoffPicks.js';
+import { socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
 import { strengthRange, isStrength, gemListsFor, gemAffixKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
 import { tradeoffWords } from './tradeoffWords.js';
 import { pickByWeight } from '../../net/commonDraws.js';
@@ -2040,10 +2041,10 @@ export function gemKindOf(item) {
   const at = GEM_GRADE_TEMPLATES.indexOf(item.templateIndex);
   return at < 0 ? null : ALL_GEM_IDS[GEM_IDS.length + at];
 }
-/** GEM1: HOW MANY SOCKETS A PIECE CAN HOLD - its size's. A short blade one, a one-handed weapon two, a two-handed one
+/** The most sockets a piece is FOUND with, by its size: a short blade one, a one-handed weapon two, a two-handed one
  *  three - DFU's own hands table (WEAPON_HANDS: 'Both'), read without the bow-hand setting so a piece's sockets never
- *  move with a switch, and the Thunderlock with the two-handers; a piece of armour or a jewel one (LOOT20's); none for
- *  ammunition, a garment or anything else. */
+ *  move with a switch, and the Thunderlock with the two-handers; a piece of armour or a jewel one; none for ammunition,
+ *  a garment or anything else. A jeweler makes the rest, up to socketGear.js socketMost. */
 export const WEAPON_SOCKETS = Object.freeze({ short: 1, one: 2, two: 3 });
 export function socketMax(item) {
   if (!SOCKET_GROUPS.includes(item?.group)) return 0;
@@ -2053,8 +2054,8 @@ export function socketMax(item) {
   if (weaponSkillUsed(t) === SKILLS.ShortBlade) return WEAPON_SOCKETS.short;
   return WEAPON_HANDS[t] === 'Both' || t === THUNDERLOCK_TEMPLATE ? WEAPON_SOCKETS.two : WEAPON_SOCKETS.one;
 }
-/** GEM1: how many this piece may carry at its tier - a Rare's or a Legendary's its size; a Magic WEAPON one (the weapons'
- *  pass gives it); none else. */
+/** The most sockets a door's pass gives this piece at its tier - a Rare's or a Legendary's its size; a Magic WEAPON one
+ *  (the weapons' pass gives it); none else. */
 export function socketCap(item) {
   const max = socketMax(item);
   if (item?.rarity === 'rare' || item?.rarity === 'legendary') return max;
@@ -2065,8 +2066,9 @@ export function socketsOf(item) {
   if (Array.isArray(item?.sockets)) return item.sockets;
   return SOCKET_VALUES.includes(item?.socket) ? [item.socket] : [];
 }
-/** Lay a socket list on a piece - LOOT20's string goes, the list is the piece's from now on. */
-function writeSockets(item, list) {
+/** Lay a socket list on a piece, in place: an old piece's one string goes, and the list is the piece's from now on.
+ *  @param {any} item @param {string[]} list */
+export function writeSockets(item, list) {
   item.sockets = list;
   delete item.socket;
 }
@@ -2164,18 +2166,19 @@ export function unsetGem(item, at = null) {
   item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - (legacy ? affixesWorth([line], item) : gemWorth(gem));
   return gem;
 }
-/** LOOT20, GEM1: a socket only as the passes and the presses make one (loot.js validLootItem) - none and no gem's line;
- *  or a list (or LOOT20's one string, never both) on a piece whose group and tier may hold it, no longer than its
- *  socketCap, every value a socket's - and the gems' lines one a set socket, in the sockets' order, each exactly its
- *  gem's own line for this piece. */
+/** A socket only as the passes, the presses and a jeweler's try make one (loot.js validLootItem) - none and no gem's
+ *  line; or a list (or an old piece's one string, never both) on a piece that takes sockets, no longer than the most it
+ *  can have, every value a socket's - and the gems' lines one a set socket, in the sockets' order, each exactly its
+ *  gem's own line for this piece. Its failed tries are ones the next socket could have had. */
 export function validSocket(item) {
+  if (!validSocketFails(item, socketsOf(item).length)) return false;
   const gems = (Array.isArray(item?.affixes) ? item.affixes : []).filter((a) => a?.gem != null);
   if (item?.socket == null && item?.sockets == null) return gems.length === 0;
   if (item.socket != null && item.sockets != null) return false;
   const list = item.sockets != null ? item.sockets : [item.socket];
   if (!Array.isArray(list)) return false;
   if (!list.length) return gems.length === 0;   // an empty list is no socket
-  if (list.length > socketCap(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;
+  if (list.length > socketMost(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;
   const set = list.filter(isGemId);
   if (gems.length !== set.length) return false;
   return set.every((g, i) => {
@@ -2623,6 +2626,7 @@ export function rarityLines(item, { sigil = true, set = true, lore = true, techn
     }
   }
   { const s = socketLine(item); if (s) out.push(s); }   // LOOT20: an empty socket says so; a set gem's line said itself above
+  { const failed = socketFailsLine(item); if (failed) out.push(failed); }
   { const c = gemCapLine(item); if (c) out.push(c); }   // GEM1: and law 6, when it holds the gems
   { const p = item.legendary ? powerOf(item.legendary) : item.gilded ? powerOf(item.gilded) : null; if (p) out.push(powerLine(p)); }   // LOOT5: its power, by name and brief - GILDED1: a Gilded record's too
   { const im = imprintLine(item); if (im) out.push(im); }   // LOOT10: a Rare's imprinted power

@@ -1925,7 +1925,7 @@ ${G} .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn {
     grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tabs tabs tabs" "shelf doll list"; gap: 10px 12px; padding: 8px 14px 10px; }
   ${G} .pack-shell .pack-main, ${G} .pack-shell .charcol, ${G} .pack-shell .pack-dock { display: contents; }
   ${G} .pack-shell .packcats { grid-area: tabs; padding: 0; border: 0; overflow: visible; }
-  ${G} .pack-shell .pack-dock .packcats .packtabs, ${G} .pack-shell .packtabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  ${G} .pack-shell .pack-dock .packcats .packtabs, ${G} .pack-shell .packtabs { display: grid; grid-template-columns: repeat(10, minmax(0, auto)); gap: 4px; }
   ${G} .pack-shell .pack-dock .packtab { min-height: 30px; padding: 2px 6px; justify-content: center; font-size: 13px; }
   ${G} .pack-shell .equipped { grid-area: doll; min-height: 0; padding: 10px; background: ${v('stone')} 0 0 / 310px auto repeat, #6b6b68;
     border: 2px solid; border-color: ${T.outline} ${T.woodLit} ${T.goldLeaf} ${T.woodMid};

@@ -258,7 +258,7 @@
   {
     "name": "PROF3-svc-no-first-bonus",
     "file": "server-account/src/professions.js",
-    "old": "FROM (SELECT CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)",
+    "old": "FROM (SELECT ${kit ? 0 : 1} * CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)",
     "new": "FROM (SELECT 0 AS f, ${pays} AS p)",
     "tests": [
       "test/net/prof3_service.test.js",

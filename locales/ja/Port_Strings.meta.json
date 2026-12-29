@@ -15855,23 +15855,33 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting1": {
-  "en": "ff7226bfbbb2",
-  "tr": "c04ebc7aa6b6",
+  "en": "2b6491801598",
+  "tr": "d9f87e6fb170",
+  "by": "claude-in-session"
+ },
+ "prof.page.unlocks.jewelcrafting2": {
+  "en": "ae634d622967",
+  "tr": "0bfc6b8507b7",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting3": {
-  "en": "db36ab8a1781",
-  "tr": "c7e09ea5dba5",
+  "en": "3d6fdc5c4b57",
+  "tr": "654587bfa3cd",
+  "by": "claude-in-session"
+ },
+ "prof.page.unlocks.jewelcrafting4": {
+  "en": "83017ac4cc63",
+  "tr": "3200360db65b",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting5": {
-  "en": "a5957dcfb656",
-  "tr": "74a1cfc4d1c1",
+  "en": "e50456b5026a",
+  "tr": "7c2efaefeebe",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting6": {
-  "en": "c4ee5f9d739f",
-  "tr": "2729f7fe1390",
+  "en": "3623aeda0767",
+  "tr": "789c1a430695",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.logging1": {

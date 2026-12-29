@@ -194,8 +194,8 @@
   {
     "name": "PROF10-a-smiths-piece",
     "file": "src/net/recipeLaw.js",
-    "old": "    profession: 'jewelcrafting',",
-    "new": "    profession: 'smithing',",
+    "old": "    family: 'jewellery',\n    profession: 'jewelcrafting',",
+    "new": "    family: 'jewellery',\n    profession: 'smithing',",
     "tests": [
       "test/net/prof10_law.test.js",
       "test/net/prof10_service.test.js",
@@ -589,8 +589,8 @@
   {
     "name": "PROF10-pages-gold-at-40",
     "file": "src/ui/professions/profPages.js",
-    "old": "  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1], [t('prof.page.unlocks.jewelcrafting3', 'Gold pieces'), 3],",
-    "new": "  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1], [t('prof.page.unlocks.jewelcrafting3', 'Gold pieces'), 4],",
+    "old": "[t('prof.page.unlocks.jewelcrafting3', 'Gold jewelry; the socket of an accessory'), 3]",
+    "new": "[t('prof.page.unlocks.jewelcrafting3', 'Gold jewelry; the socket of an accessory'), 4]",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]
@@ -598,8 +598,8 @@
   {
     "name": "PROF10-pages-jewelcrafting-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1],",
-    "new": "  jewels: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1],",
+    "old": "  jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver jewelry'), 1],",
+    "new": "  jewels: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver jewelry'), 1],",
     "tests": [
       "test/systems/prof10_client.test.js"
     ],
@@ -907,16 +907,7 @@
   },
   {
     "name": "PROF-541-R2-C4-tooltip-raw",
-    "file": "src/ui/item/itemScroller.js",
-    "old": "pieceLines(item, craftedJewelPoints(item))",
-    "new": "pieceLines(item)",
-    "tests": [
-      "test/systems/prof10_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF-541-R2-C4-card-raw",
-    "file": "src/ui/enhanced/enhancedInventory.js",
+    "file": "src/ui/item/craftedLines.js",
     "old": "pieceLines(item, craftedJewelPoints(item))",
     "new": "pieceLines(item)",
     "tests": [

@@ -1,9 +1,9 @@
 [
   {
     "name": "ESSENCE-LOOSE-the-disenchant-reads-bought_with-alone",
-    "file": "server-account/src/alchemy.js",
-    "old": "(Number(p.loose) === 1 ? LOOSE_ORIGIN : 'gold')",
-    "new": "'gold'",
+    "file": "server-account/src/craftedPiece.js",
+    "old": "return Number(piece.loose) === 1 ? LOOSE_ORIGIN : 'gold';",
+    "new": "return 'gold';",
     "tests": [
       "test/net/fb1020h_essence.test.js"
     ]

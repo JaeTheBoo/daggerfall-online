@@ -331,7 +331,7 @@ test('PROF10 pages: Combine gems - three of a kind and grade into one of the nex
   } finally { page.close(); }
 });
 
-test('PROF10 pages: Jewelcrafting practised on the Professions page - its four cards chosen at their ranks, its unlocks by the jeweller\'s ladder (Silver and the Cloth Amulet at 0, Gold at 25, Platinum at 55, the Wand at 70)', () => {
+test('PROF10 pages: Jewelcrafting practised on the Professions page - its four cards chosen at their ranks, its unlocks by the jeweler\'s ladder, the metals and the sockets each at their rank', () => {
   bench({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
   const page = openPage(drawProfessionsPage);
   try {
@@ -350,8 +350,9 @@ test('PROF10 pages: Jewelcrafting practised on the Professions page - its four c
     // PIN MOVED (CRAFT-HALL): the unlocks' rows, not the What raises rows beside them (prof-raise)
     const unlocks = [...page.root().querySelectorAll('.px-stat')].filter((r) => !r.className.includes('prof-raise')).map((r) => [r.querySelector('.k').textContent, r.querySelector('.v').textContent, r.className.includes('prof-locked')]);
     assert.deepEqual(unlocks, [
-      ['Silver pieces; the Cloth Amulet', 'rank 0', false], ['Gold pieces', 'rank 25', false],
-      ['Platinum pieces', 'rank 55', false], ['The Wand, in Ironwood or Ghostwood', 'rank 70', true],
+      ['Silver jewelry', 'rank 0', false], ['The first socket of a weapon or armor', 'rank 10', false],
+      ['Gold jewelry; the socket of an accessory', 'rank 25', false], ['The second socket of a weapon or armor', 'rank 40', false],
+      ['Platinum jewelry', 'rank 55', false], ['The third socket of a weapon', 'rank 70', true],
     ]);
   } finally { page.close(); }
 });
@@ -413,7 +414,7 @@ test('PROF10 book: a craft carries its gems to the door, none as an empty list; 
   assert.equal(minted.length, 1);
   await book.craft('ring:gold:set', { clean: true }, () => {});
   assert.deepEqual(asked.at(-1)[2], []);
-  assert.match(src('src/net/accountClient.js'), /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null, ore = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), \.\.\.\(ore == null \? \{\} : \{ ore \}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);
   for (const word of ['prof-gems', 'prof-gems-closed', 'prof-reload', 'prof-wild', 'prof-wild-late']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
 });
 
@@ -432,14 +433,14 @@ test('PROF10 wiring: the jeweller\'s bench a Pawn Shop\'s or a Gem Store\'s (ope
   assert.match(w, /craft: async \(recipe, \{ clean, heartwood = false, dye = null, \.\.\.more \}\) => \{/);   // the door hands the page's other asks (the gems, a Master's work's lines) on
   assert.match(w, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, fee: [^\n]*\.\.\.more, pay: press\.pay, payAt \}, profMintCraft\);/);
   const b = src('src/net/profBook.js');
-  assert.match(b, /Number\.isSafeInteger\(w\.seat\) \? w\.seat : null, gems, st\)\), key\);/);   // PIN MOVED (PROF12): a brew kept as a craft is asks its own door first
+  assert.match(b, /Number\.isSafeInteger\(w\.seat\) \? w\.seat : null, gems, st, typeof w\.ore === 'string' \? w\.ore : null\)\), key\);/);   // PIN MOVED (PROF12): a brew kept as a craft is asks its own door first
   const svc = src('server-account/src/professions.js');
-  assert.match(svc, /export async function craftAtAnvil\(ctx, player, env, \{ character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = \[\], mint = null \} = \{\}, claim = null\)/);   // PIN MOVED (AUDIT FB1026d C3): and the service stamps it, at most its own
+  assert.match(svc, /export async function craftAtAnvil\(ctx, player, env, \{ character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = \[\], ore = null, mint = null \} = \{\}, claim = null\)/);   // PIN MOVED (AUDIT FB1026d C3): and the service stamps it, at most its own
   assert.match(svc, /const hand = dishHand\(r, specs\[100\]\) \?\? jewelHand\(r, specs\[50\]\);/);
   assert.match(svc, /qualityOdds\(qualityMargin\(r, rank, race\), \{ masterwright: masterworkSpec\(specs\[100\], r\) \}\)/);   // PIN MOVED (CRAFT3): the Master Jeweler's points asked of the recipe (a jewel's alone)
   const idx = src('server-account/src/index.js');
   assert.match(idx, /'prof-gems': 400,/);
-  assert.match(idx, /POST \/v1\/prof\/craft \{ character, recipe, clean, name\?, heartwood\?, dye\?, gems\?, mint\?, rid \}/);   // PIN MOVED (AUDIT FB1026d II D5): JEWEL-KIN's `mint` in the route's contract
+  assert.match(idx, /POST \/v1\/prof\/craft \{ character, recipe, clean, name\?, heartwood\?, dye\?, gems\?, ore\?, mint\?, rid \}/);
   const p = src('src/ui/professions/profPages.js');
   assert.match(p, /\['fire', \(d\) => drawCookFire\(d, rerender, kit\)\],   \/\/ PROF9\n\s*\['jeweller', \(d\) => drawJewellerBench\(d, rerender, kit\)\],   \/\/ PROF10/);   // PIN MOVED (MENU-ORDER): the stations a list of tiles
   assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\$\{GEM_CRAFT_CSS\}/);

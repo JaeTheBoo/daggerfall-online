@@ -363,7 +363,7 @@ const OWN_CHOICES = Object.freeze({
     ), // RPT1026-PROGRESS: "Silver counts as Gold" read as Silver standing in for Gold in a recipe, which it never did (recipeLaw.js jewelHand)
     100: pair(
       spec('master-jeweller', 'Master Jeweler', 'Jewelry Masterwork chance +5%.'),
-      spec('lapidary', 'Lapidary', 'A failed socket try does not use up its gem.', 'sockets'),
+      spec('lapidary', 'Lapidary', 'A failed socket try keeps its gem, by hand or with a Socket Kit you made.'),
     ),
   }),
 });

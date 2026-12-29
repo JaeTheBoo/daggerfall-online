@@ -1,6 +1,6 @@
 // @ts-check
 // The gems' pictures, under the site's `art/gems/` folder: a photograph's stone for each grade, recoloured for each kind,
-// and a geode for each Unknown Gem. gemPictures.json names each photograph, its author, its licence and the edits.
+// a geode for each Unknown Gem, and a jeweler's case for each Socket Kit. gemPictures.json names each photograph, its author, its licence and the edits.
 // systems/worldTick.js installs them. The game server runs that boot too: there they are registered and never fetched.
 //
 // A Perfect gem has a small star on it, cut from Daggerfall's own spell stars. Those are the player's data and never
@@ -9,7 +9,7 @@ import { addVendorTextures, decodePng, vendorTextureCount } from './textureRepla
 import { composeDerivedPicture } from '../formats/derivedTexture.js';
 import { fetchSiteArt, siteArtUrl } from './siteArt.js';
 import { ALL_GEM_IDS, gemGrade, gemKind } from './loot/gemGrades.js';
-import { GEM_PICTURE_ARCHIVE, gemPictureRecord, unknownGemPictureRecord } from './loot/gemPicture.js';
+import { GEM_PICTURE_ARCHIVE, gemPictureRecord, socketKitPictureRecord, unknownGemPictureRecord } from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
 
 /** The folder under the site's root the pictures are served from. */
@@ -18,7 +18,10 @@ export const GEM_ART_DIR = 'art/gems';
 /** Where a picture is served: the site's root, never the document's. @param {string} file */
 export const gemArtUrl = (file) => siteArtUrl(`${GEM_ART_DIR}/${file}`);
 
-/** Every gem's picture: its file, its record and its grade (null for an Unknown Gem). */
+/** The Socket Kits' files, by the socket each kit is for. */
+const KIT_FILES = Object.freeze(['socket-kit-first.png', 'socket-kit-second.png', 'socket-kit-third.png']);
+
+/** Every gem's picture and every Socket Kit's: its file, its record and its grade (null for what has none). */
 export const GEM_ART = Object.freeze([
   ...ALL_GEM_IDS.map((id) =>
     Object.freeze({ file: `${gemGrade(id)}-${gemKind(id)}.png`, record: gemPictureRecord(id), grade: gemGrade(id) }),
@@ -26,6 +29,7 @@ export const GEM_ART = Object.freeze([
   ...UNKNOWN_GEM_TYPES.map((type) =>
     Object.freeze({ file: `unknown-${type}.png`, record: unknownGemPictureRecord(type), grade: null }),
   ),
+  ...KIT_FILES.map((file, at) => Object.freeze({ file, record: socketKitPictureRecord(at + 1), grade: null })),
 ]);
 
 /** The star: where it is in the player's data (a texture's archive, record and frame, and its corner there), its side,

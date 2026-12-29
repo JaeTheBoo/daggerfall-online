@@ -285,7 +285,7 @@ test('CARP-YARD THE HOSTS: the street\'s workbench is the host\'s own question -
   assert.match(w, /const f = \(station\.here === 'workbenchHere' \? workbenchHere\(\) : host\.modes\?\.\[station\.here\]\?\.\(\)\) \?\? null;/);
   assert.match(w, /bench: \(\) => openYardBench\(\),/);
   assert.match(w, /function openYardBench\(\) \{\n\s+if \(!forgeOffered\(\)\) \{ townTalk\.say\(stationColdLine\('workbench'\)\); return true; \}[^\n]*\n\s+hudCtx\.togglePause\(\{ at: stationDoorAt\('workbench'\) \}\);/);   // PIN MOVED (CRAFT-HALL): the Crafting page at the bench, its focus handed by stationDoorAt
-  assert.match(w, /`The \$\{f\.who \?\? st\.who\} asks \$\{f\.fee\} gold for the use of the \$\{st\.noun\}\.`/);
+  assert.match(w, /`The \$\{f\.who \?\? st\.who\} asks \$\{fee\} gold for the use of the \$\{st\.noun\}\.`/);
   assert.match(w, /const who = f\.who \?\? station\.who;/);
   const pp = read('src/ui/professions/profPages.js');
   assert.match(pp, /id: 'workbench', state: _bench, place: bench, head: t\('prof\.page\.bench', 'The Workbench'\)/);

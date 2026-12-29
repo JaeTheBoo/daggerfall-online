@@ -538,8 +538,8 @@
   {
     "name": "LOOT16-the-guild-shows-the-temple",
     "file": "src/ui/reforgeWindow.js",
-    "old": "  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter((id) => REFORGE_PAGES[id]); // LOOT16: the guild's four unless the host names its own",
-    "new": "  const pages = (deps.pages ?? Object.keys(REFORGE_PAGES)).filter((id) => REFORGE_PAGES[id]); // LOOT16: the guild's four unless the host names its own",
+    "old": "  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter(",
+    "new": "  const pages = (deps.pages ?? Object.keys(REFORGE_PAGES)).filter(",
     "tests": [
       "test/systems/loot10_codex.test.js",
       "test/systems/loot16_curses.test.js"

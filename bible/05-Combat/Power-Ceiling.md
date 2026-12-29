@@ -81,6 +81,9 @@ wearing.
 - The affixes of a craft's gems (`06-Systems/Gem-Crafting.md`; the owner approved them): each strength is a part of the
   Magic and Rare bands, and a Master's work rolls inside the Legendary one. An affix may be an enchantment of
   Daggerfall's own, which has no number. No line, band or rung moves.
+- The sockets a jeweler makes (`06-Systems/Gem-Sockets.md`; the owner approved the limits): a weapon can have three,
+  armour or a shield two and an accessory one, whatever its size and rarity. No gem goes in one online, so they add no
+  power yet. Offline no gear has more than it is found with. No line, band or rung moves.
 
 ## Code and tests
 

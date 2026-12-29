@@ -72,12 +72,13 @@ import {
   firstCraftXp, workFirstXp, FIRST_MAKE_FLOOR,   // FIRST-BUDGET: its track's first-make share (Professions-Arc 52); WOVEN-PAYS: an old row's paid first
   masonXp,   // PROF11: the mason's bench's XP
   cookXp, dishHand,   // PROF9: a dish's XP and its cook's hand
-  jewelHand, masterworkSpec, takesGems,   // PROF10: the jeweller's hand, the Master Jeweller's points
+  jewelHand, masterworkSpec, takesGems, LAPIDARY,   // PROF10: the jeweller's hand, the Master Jeweller's points
   PROVENANCE_RE,   // CRAFT4: a tempered piece's id
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, craftMintVersion, claimsToMint, mintsGemCraft } from '../../src/net/productRecord.js';   // CRAFT4: a tempered piece's record re-signed; CRAFT-PROCS: the mint's version (AUDIT FB1026d C3: the client's, at most ours)
-import { craftGemsRefusal } from '../../src/net/gemCraftLaw.js';
-import { gemCraftWord, gemKeysOf, pickWild, rollCraftGems } from './gemCraft.js';
+import { craftGemsRefusal, gemIdOfKey } from '../../src/net/gemCraftLaw.js';
+import { gemCraftWord, gemKeysOf, kitPicks, pickWild, rollCraftGems, textOfPicks } from './gemCraft.js';
+import { socketKitById } from '../../src/net/socketLaw.js';
 import { temperableRecipe, temperFrom, temperCost, temperXp } from '../../src/net/temperLaw.js';   // CRAFT4: the temper
 import { signingKey } from './signing.js';
 import {
@@ -95,7 +96,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
-import { gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, unknownGemOf } from './gemHarvest.js';
+import { gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, socketsOpen, unknownGemOf } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -1466,10 +1467,10 @@ export async function wildPickAt(ctx, player, env, { character, rid, picks } = {
  * (`prof-sculptor`). A dish (COOKING_RECIPES) has no quality (-1); its XP is the rank's tier's (cookXp), half again for a
  * clean pan, and the cook's hand at 100 (dishHand) is signed into the record (`f`) and kept on the piece (`hand`).
  * A jeweller's piece (JEWELCRAFTING_RECIPES) keeps the jeweller's hand the same way (jewelHand: a Goldsmith's Silver).
- * A piece that takes gems (recipeLaw takesGems) has three affixes: `gems` the Stores' keys of the gems set in it, as many
- * as its material holds at most, each deciding one (gemCraft.js), and a Dud's kept. Refused: a page whose build cannot
- * mint such a piece (`prof-reload`), gems no piece takes (`prof-gems`), and any gem while the switch is closed
- * (`prof-gems-closed`).
+ * A piece that takes gems (recipeLaw takesGems) has three affixes: `gems` the Stores' keys of the gems set in it, each
+ * deciding one (gemCraft.js), and a Dud's kept. A Socket Kit (SOCKET_KIT_RECIPES) names its try's gem in `gems` and a
+ * third kit's ore in `ore`, and has no quality, no first and its try's XP. Refused: a page too old to mint either
+ * (`prof-reload`), gems it does not take (`prof-gems`), and either while its switch is closed.
  */
 /**
  * SEAT2b part two (Seats-Arc 7.5: "members smithing here: quality +1 step" a tier - the Forge's, and the Workshop's and
@@ -1495,7 +1496,7 @@ async function crafterRace(db, player, character) {
   return typeof row?.race === 'string' ? row.race : null;
 }
 
-export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = [], mint = null } = {}, claim = null) {
+export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = [], ore = null, mint = null } = {}, claim = null) {
   const { db, nowS, rand, subtle } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1507,10 +1508,13 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   if (!r) return { error: 'bad-recipe' };
   if (r.retired) return { error: 'bad-recipe' };   // an accessory made before its metals: its record still reads, none is made
   if (r.later) return { error: 'prof-later' };   // PROF4: a recipe named before its slice (the Ram Kit until SEAT2b part two - none now)
-  if (craftGemsRefusal(r, gems)) return { error: 'prof-gems' };
+  const kit = socketKitById(r.id);
+  const picked = kit ? kitPicks(kit, gems, ore) : ore === null && !craftGemsRefusal(r, gems) ? gems : null;
+  if (!picked) return { error: 'prof-gems' };
   const gemmed = takesGems(r);
-  if (gemmed && !mintsGemCraft(mint)) return { error: 'prof-reload' };
-  if (gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
+  if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };
+  if (kit && !(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };
+  if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };   // PROF7: a garment's dye, of its ten - nothing else is dyed
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
@@ -1532,8 +1536,8 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
     : -1;
   const rolled = gemmed ? rollCraftGems({ recipe: r, gems, quality, spec50: specs[50] }, rand) : null;
   const goods = { heartwood: wood, joiner: specs[50] === 'joiner' };
-  const asked = recipeInputs(r, { ...goods, gems });   // what the Stores must hold
-  const inputs = recipeInputs(r, { ...goods, gems: rolled?.spent ?? [] });   // what goes: a Dud's gem stays
+  const asked = recipeInputs(r, { ...goods, gems: picked });   // what the Stores must hold
+  const inputs = recipeInputs(r, { ...goods, gems: kit ? picked : rolled?.spent ?? [] });   // what goes: a Dud's gem stays
   // SEAT2b part two (PROF0 4.8: "690 | Ram Kit | Stores (a siege work)"): A SIEGE WORK goes into the crafter's Stores, never
   // the pack - of the most walled origin its inputs held (a station spends those first - the smelt's rule, professionLaw
   // smeltOrigin, read before the spend), within the Stores' room. AUDIT
@@ -1548,16 +1552,17 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const key = await signingKey(env, subtle);
   const u = dye ?? null;
   const hand = dishHand(r, specs[100]) ?? jewelHand(r, specs[50]);   // PROF9: a Chef's feast, a Provisioner's dish - the dish's wherever it goes; PROF10: a Goldsmith's Silver, a Gemcutter's gem
-  const records = await Promise.all(provs.map((p) => mintProductRecord({ p, s: player.id, h: character, r: r.id, q: quality, m: maker, c: seed, a: marked === 1 && maker !== null, u, f: hand, v: craftMintVersion(mint), gemCraft: rolled?.made ?? null }, key, { subtle, nowS })));   // AUDIT 30 L4: the mark signed; PROF7: the dye; PROF9: the hand; CRAFT-PROCS: the law it mints under (its last pass) - AUDIT FB1026d C3: the one its client mints
+  const gemBack = kit && specs[100] === LAPIDARY ? gemIdOfKey(gems[0]) : null;   // a Lapidary's kit gives its gem back when its try fails
+  const records = await Promise.all(provs.map((p) => mintProductRecord({ p, s: player.id, h: character, r: r.id, q: quality, m: maker, c: seed, a: marked === 1 && maker !== null, u, f: hand, v: craftMintVersion(mint), gemCraft: rolled?.made ?? null, gemBack }, key, { subtle, nowS })));   // AUDIT 30 L4: the mark signed; PROF7: the dye; PROF9: the hand; CRAFT-PROCS: the law it mints under (its last pass) - AUDIT FB1026d C3: the one its client mints
   const nonce = mintId(rand);
   // ?1 player ?2 character ?3 rid ?4 recipe ?5 quality ?6 count ?7 provenance ?8 provenance2 ?9 seed ?10 the XP before the
   // first craft's ?13 (AUDIT 32 S1: CLOTH-GEMS - laid on a recipe wholly of the counter's goods only where its units are
   // own, `p` in the decision) ?11 now ?12 nonce ?14 the profession ?15 heartwood ?16 the dye ?17 the gems' roll; the
   // inputs ?18 on, two a one
   // PROF9: a dish's XP follows the rank, a clean pan's half again (cookXp); every other craft's its tier's (craftXp)
-  const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : craftXp(r.tier, rank),   // PROF12: the Apothecary's steps
+  const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : kit ? kit.attempt.xp : craftXp(r.tier, rank),   // PROF12: the Apothecary's steps; a kit pays what its try would
     xpPct(await firmStatsOf(db, player, env, character), craft));   // FIRM1: the Firmament's hand on the craft's XP
-  const binds = [player.id, character, rid, r.id, quality, count, provs[0], provs[1] ?? null, seed, xp, nowS, nonce, firstCraftXp(r, true), craft, wood ? 1 : 0, u, rolled?.roll ?? null];   // FIRST-BUDGET: ?13 its track's first-make share (recipeLaw firstCraftXp, asked as own) - CLOTH-GEMS' `p` says whether the units pay it
+  const binds = [player.id, character, rid, r.id, quality, count, provs[0], provs[1] ?? null, seed, xp, nowS, nonce, firstCraftXp(r, true), craft, wood ? 1 : 0, u, kit ? textOfPicks(picked) : rolled?.roll ?? null];   // FIRST-BUDGET: ?13 its track's first-make share (recipeLaw firstCraftXp, asked as own) - CLOTH-GEMS' `p` says whether the units pay it
   const held = [];
   asked.forEach((inp, i) => {
     binds.push(inp.key, inp.n);
@@ -1614,7 +1619,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9,
         MAX(0, MIN(?10 + f * p * ?13, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?14), 0))),
         f, ?11, ?12, ?15, ?16, f * p, ?17
-      FROM (SELECT CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)
+      FROM (SELECT ${kit ? 0 : 1} * CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)
       WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),
     // the pieces, each its provenance id, its owner (this account), its signed record, its mark and (PROF7) its dye -
     // AUDIT PROF-541 B7: and bought where its inputs were, minted BEFORE the inputs go (their bought units read as they stand) -

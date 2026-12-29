@@ -1,4 +1,4 @@
-// The Market tab's jewellery and gem filters: which view shows which, what each read asks, and a new family or view
+// The Market tab's jewellery, gem and Socket Kit filters: which view shows which, what each read asks, and a new family or view
 // starting with nothing picked.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
@@ -60,6 +60,17 @@ test('Goods offer the gem and grade lists, Materials the gem list, each beside t
   assert.deepEqual((await market.pick('Gem', 'gem:ruby')).materials, [], 'with a search, both hold');
 });
 
+test('Crafted offers the gear list for Socket Kits alone, by the words of the bench', async () => {
+  const market = emptyMarket();
+  await market.open('crafted');
+  assert.equal('kit' in await market.pick('Family', 'socket-kits'), false, 'nothing picked asks nothing');
+  assert.equal(market.field('Accessory'), null);
+  assert.deepEqual(optionsOf(market.field('Gear the kit is for')), ['Any gear', 'Weapon', 'Armor or shield', 'Accessory']);
+  assert.deepEqual((await market.pick('Gear the kit is for', 'armour')).kit, { gear: 'armour' });
+  assert.equal('kit' in await market.pick('Family', 'kits'), false, 'another family starts clean');
+  assert.equal(market.field('Gear the kit is for'), null);
+});
+
 test('the market book keeps each filter\'s answer apart', async () => {
   const reads = [];
   const door = { account: () => 'account-1', read: async (query) => { reads.push(query); return { ok: true, data: { rows: [] } }; } };
@@ -71,5 +82,7 @@ test('the market book keeps each filter\'s answer apart', async () => {
   await book.read('crafted', { ...query, jewel: { piece: null, metal: 'gold' } });
   await book.read('goods', { ...query, gem: { kind: 'ruby', grade: null } });
   await book.read('goods', { ...query, gem: { kind: 'jade', grade: null } });
-  assert.equal(reads.length, 5);
+  await book.read('crafted', { ...query, kit: { gear: 'weapon' } });
+  await book.read('crafted', { ...query, kit: { gear: 'armour' } });
+  assert.equal(reads.length, 7);
 });

@@ -121,17 +121,12 @@ const money = (keys, ok, frame = BANK_FRAME_MAX) =>
 const homeWorked = (ok, frame = BANK_FRAME_MAX) => Object.freeze({ ...money([], ok, frame), home: true });
 /** A piece's id as the home writes it. @param {unknown} v */
 const uidOk = (v) => typeof v === 'string' && PIECE_UID_RE.test(v);
-/** A gem's id as the sockets name it (loot/gemGrades.js ALL_GEM_IDS), which the rule looks up. @param {unknown} v */
-const gemWord = (v) => typeof v === 'string' && /^[a-z]{1,12}(-[a-z]{1,12})?$/.test(v);
 /** A Mastery Scroll read's levels and points at most (systems/scrolls/masteryScroll.js MASTERY_LEVELS_MOST and
  *  MASTERY_GIVE_BACK_MOST, pinned by test). */
 const MASTERY_LEVELS_MOST = 44;
 const MASTERY_GIVE_BACK_MOST = 220;
-/** The most lines a piece carries and the most sockets it has, past any the ladder rolls. */
+/** The most lines a piece carries, past any the ladder rolls. */
 const CRAFT_LINES_MOST = 15;
-const CRAFT_SOCKETS_MOST = 7;
-/** A socket a press names, or none for the first that fits. @param {unknown} v */
-const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
 /** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
  *  its answer (net/realm/craftBook.js), and `keys` the server fields its rule may change.
  *  @param {(a: any) => boolean} ok @param {readonly string[]} [keys] @param {number} [frame] */
@@ -499,14 +494,13 @@ export const ACT_KINDS = Object.freeze({
       (a.w === 0 || a.w === 1) &&
       (a.o === undefined || whole(a.o, 0, 200)),
   }),
-  // the crafts the page once rolled: `u` the piece by its id (a salvage's pieces), `x` a line or a socket, `g` a gem,
-  // `t` and `w` a fletching's wood by its template and the list it lies in
+  // the crafts the page once rolled: `u` the piece by its id (a salvage's pieces), `x` a line, `t` and `w` a
+  // fletching's wood by its template and the list it lies in
   hone: craft((a) => uidOk(a?.u) && whole(a.x, 0, CRAFT_LINES_MOST)),
   reforge: craft((a) => uidOk(a?.u) && whole(a.x, 0, CRAFT_LINES_MOST)),
   imbue: craft((a) => uidOk(a?.u)),
-  gemSet: craft((a) => uidOk(a?.u) && gemWord(a.g) && socketOk(a.x)),
-  gemUnset: craft((a) => uidOk(a?.u) && socketOk(a.x)),
-  gemExtract: craft((a) => uidOk(a?.u) && socketOk(a.x)),
+  // the ordinary gems set in a piece back whole in the pack, its sockets left open (systems/reforge.js returnSetGems)
+  gemReturn: craft((a) => uidOk(a?.u)),
   curseLift: craft((a) => uidOk(a?.u)),
   salvage: craft((a) => pieceIds(a?.u)),
   fletch: craft((a) => whole(a?.t, 0, 0xffff) && (a.w === 'i' || a.w === 'w' || a.w === 'b')),
@@ -577,9 +571,7 @@ export const CRAFT_KINDS = Object.freeze([
   'hone',
   'reforge',
   'imbue',
-  'gemSet',
-  'gemUnset',
-  'gemExtract',
+  'gemReturn',
   'curseLift',
   'salvage',
   'fletch',
@@ -666,7 +658,6 @@ export const SEAT_OF = Object.freeze({
   hone: 'building',
   reforge: 'building',
   imbue: 'building',
-  gemExtract: 'building',
   curseLift: 'building',
   // the Item Maker stands in the Mages Guild, and a home's or a caravan's enchanting station opens it too
   enchant: 'station',

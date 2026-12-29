@@ -364,8 +364,9 @@ test('station fees: new page, old service: no voucher is sent and the home is as
 test('station fees: the host asks the fee through the module, and pays itself only where the home does not', () => {
   const host = src('src/scenes/professionsHost.js');
   assert.match(host, /createStationFees\(\{ book: profBook/);
-  for (const station of ["'alchemy'", "'enchant'", "loom ? 'loom' : 'forge'", "workStation('smelt', { recipe }) ?? 'forge'", "workStation('craft', { recipe }) ?? ''"])
+  for (const station of ["'alchemy'", "'enchant'", "loom ? 'loom' : 'forge'", "workStation('smelt', { recipe }) ?? 'forge'", "station ?? ''"])
     assert.ok(host.includes(`fees.press(${station}`), station);
+  assert.match(host, /const station = workStation\('craft', \{ recipe \}\);/, "a craft's own station, none for a dish or a Socket Kit");
   // every fee the page pays itself is off the home's path; a lost disenchant's owed fee is worked out a line before
   const lines = host.split('\n').filter((l) => /deductGold\(playerEntity/.test(l));
   assert.equal(lines.length, 5);
@@ -373,7 +374,7 @@ test('station fees: the host asks the fee through the module, and pays itself on
   assert.ok(host.includes('const owed = f.fee > 0 && !press.home ?'));
   // the kept craft's and mix's fee, paid by the world host on the answer, is nought through the home; a mix away
   // from a station has no press and no fee
-  assert.equal((host.match(/fee: f\.fee > 0 && !press\.home \? f\.fee : 0/g) ?? []).length, 1);
+  assert.equal((host.match(/fee: press\.home \? 0 : fee,/g) ?? []).length, 1);
   assert.ok(host.includes('fee: press && !press.home ? fee : 0'));
   // a craft's chain works each press their own station, which the book asks once a work
   assert.ok(host.includes("const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;"));

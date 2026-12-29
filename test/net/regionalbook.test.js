@@ -120,6 +120,20 @@ test("an answer says whether the stations' crafts take gems: a page that asks ea
   assert.deepEqual([book.gemCraftingOpen(), wakes], [false, 2]);
 });
 
+test('an answer says whether sockets can be tried for, apart from the crafts, and a page that asks early is told once', async () => {
+  const { book, asks } = standBook();
+  let wakes = 0;
+  assert.equal(book.socketsOpen(() => { wakes += 1; }), false, 'not before an answer');
+  asks[0]({ ok: true, data: { versions: [], until: DAY_START + 3_600_000, gems: { sockets: true } } });
+  await tick();
+  assert.deepEqual([book.socketsOpen(), book.gemCraftingOpen(), wakes, asks.length], [true, false, 1, 1]);
+  const closed = standBook();
+  closed.book.socketsOpen();
+  closed.asks[0]({ ok: true, data: { versions: [], until: DAY_START + 3_600_000, gems: { crafting: true } } });
+  await tick();
+  assert.equal(closed.book.socketsOpen(), false, 'an answer with no word of them closes them');
+});
+
 test('the book waits after a failed ask, and a listener that throws stops no other (mutants: the page\'s versions)', async () => {
   let thrown = 0;
   const { book, asks, clock, told } = standBook(() => {

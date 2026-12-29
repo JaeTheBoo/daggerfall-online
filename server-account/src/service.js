@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct303'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253); a craft takes gems, which give the piece its affixes, and a Wild gem's choice is asked after it (gemCraft.js, migration 0254, which also ends the open commissions for the accessories of before), a Master's work takes three Perfect gems, and crafting writs ask for accessories. Deploy it after the relay and before the site.
+export const ACCOUNT_VERSION = 'acct303'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253); a craft takes gems, which give the piece its affixes, and a Wild gem's choice is asked after it (gemCraft.js, migration 0254, which also ends the open commissions for the accessories of before), a Master's work takes three Perfect gems, and crafting writs ask for accessories; a try for a socket is decided and recorded, by hand or with a Socket Kit, which is a crafted product the Market and commissions take (sockets.js, migration 0255). Deploy it after the relay and before the site.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
@@ -1028,6 +1028,7 @@ export const ROUTES = new Set([
   // CRAFT4: a temper (professions.js) and an Enchanter's Reforge with Essence (alchemy.js) - the same doors
   '/v1/prof/temper',
   '/v1/prof/reforge',
+  '/v1/prof/socket', // a try for a socket, by hand or with a Socket Kit (sockets.js)
   // MASTER-ART: a Master's work (masterWork.js) - the same doors
   '/v1/prof/master',
   // a mixed potion at an alchemy station (mixing.js) - the same doors

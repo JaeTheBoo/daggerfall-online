@@ -436,8 +436,8 @@
   {
     "name": "CRAFT4-svc-routes",
     "file": "server-account/src/service.js",
-    "old": "  '/v1/prof/temper',\n  '/v1/prof/reforge',\n  // MASTER-ART: a Master's work (masterWork.js) - the same doors",
-    "new": "  // MASTER-ART: a Master's work (masterWork.js) - the same doors",
+    "old": "  '/v1/prof/temper',\n  '/v1/prof/reforge',\n  '/v1/prof/socket', //",
+    "new": "  '/v1/prof/socket', //",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -571,8 +571,8 @@
   {
     "name": "CRAFT4-book-reforge-no-store",
     "file": "src/net/profBook.js",
-    "old": "        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n        return r;\n      })();\n      return m.promise;\n    },\n    /** The smith's stock",
-    "new": "        return r;\n      })();\n      return m.promise;\n    },\n    /** The smith's stock",
+    "old": "        const r = await ask(() => door.reforge(c, tier, m.id, count, m.st ?? null), origin);\n        m.promise = null;\n        stationBack(m.st, r);\n        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);\n        if (origin !== slot()) return { ...r, elsewhere: true };\n        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n",
+    "new": "        const r = await ask(() => door.reforge(c, tier, m.id, count, m.st ?? null), origin);\n        m.promise = null;\n        stationBack(m.st, r);\n        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);\n        if (origin !== slot()) return { ...r, elsewhere: true };\n",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]

@@ -7,6 +7,7 @@ import { pictureNode } from '../../menu/menuGlyphs.js';
 import { keepPress } from '../stationPresses.js';
 import { gemGradeWord, gemThemeWord } from './gemCraftWords.js';
 import { GEM_TABLE, gemKeyOf } from './gemPicks.js';
+import { gemTile } from './gemTile.js';
 
 /** The side of a gem's picture in the arrow from the three to the one, in the page's pixels. */
 const GEM_BOX = 40;
@@ -43,21 +44,17 @@ export function drawCombineTab(
     grid.append(head);
     for (const key of keys) {
       const count = held(key);
-      const tile = el('button', `gem-tile${state.combine === key ? ' on' : ''}`);
-      tile.type = 'button';
-      tile.disabled = !combineOf(key) || count === 0;
-      tile.setAttribute('aria-pressed', String(state.combine === key));
-      tile.setAttribute(
-        'aria-label',
-        t('prof.gem.pick.tile', '{gem}, {n} left', { gem: provider.name(key), n: count }),
-      );
-      const picture = pictureNode(provider.picture?.(key, wake) ?? null, el, 'gem-tile-picture');
-      tile.append(...(picture ? [picture] : []), el('span', null, String(count)));
-      tile.onclick = () => {
+      const pick = () => {
         state.combine = key;
         rerender();
       };
-      grid.append(tile);
+      grid.append(
+        gemTile(
+          key,
+          { el, provider, wake },
+          { count, isOn: state.combine === key, isDisabled: !combineOf(key) || count === 0, pick },
+        ),
+      );
     }
   }
   box.append(grid);

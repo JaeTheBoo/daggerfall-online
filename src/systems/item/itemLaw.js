@@ -44,7 +44,7 @@ import { WAGON_KINDS, validWagonKind } from '../wagon/wagonKinds.js';   // WAGON
 import { TRANSPORT_SMALL_CART, TRANSPORT_HORSE } from './itemTemplates.js';
 import {
   AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
-  isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
+  isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, socketsOf, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
   GEM_GRADE_TEMPLATES,   // GEM2
 } from '../loot/lootRarity.js';
 import { ROLLED_TIERS } from '../rarityTier.js';
@@ -61,6 +61,7 @@ import { setItemLaw, LOOT_STACK_MAX, ITEM_GROUP_NAME_BY_CLASS } from '../loot/lo
 import { CREATE_ITEM_ROWS, MENS_PLAIN_ROBES, WOMENS_PLAIN_ROBES } from '../createItemRows.js';
 import { cardById } from '../../net/iliac/iliacCards.js';
 import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipeLaw.js';
+import { socketGemIds, socketKitOf } from '../../net/socketLaw.js';
 import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
 import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
 import { gemListsFor, gemAffixKey, isSpellAffix } from '../loot/gemAffixes.js';
@@ -277,6 +278,7 @@ export function itemFindings(v, opts = {}) {
   if (has(item, 'uid') && !ITEM_UID_RE.test(item.uid)) out.add('uid');
   if (has(item, 'quality') && !has(item, 'provenance') && item.quality !== 2 && item.quality !== 3) out.add('crafted');   // a found piece tempered reaches 3 (temperLaw TEMPER_TOP)
   if ((has(item, 'kitMetal') || item.fieldKit === true) && item.templateIndex !== REPAIR_KIT_TEMPLATE) out.add('crafted');
+  if (has(item, 'gemBack') && !(has(item, 'provenance') && socketGemIds(socketKitOf(item)?.attempt).includes(item.gemBack))) out.add('crafted');
   if (has(item, 'hand') && !(item.group === 'Jewellery' && has(item, 'provenance'))) out.add('crafted');
   if (has(item, 'potent') && !(item.templateIndex === GLASS_BOTTLE_TEMPLATE && POTENT_SHARES.includes(item.potent))) out.add('crafted');
   if (has(item, 'card') && !(item.templateIndex === ILIAC_CARD_TEMPLATE && cardById(item.card))) out.add('card');
@@ -312,8 +314,8 @@ const isGemLine = (/** @type {any} */ a) => a?.gem != null;
 /** The groups a rolled tier may stand on (lootRarity.js rarityEligible's - a weapon, a piece of armour, a jewel, a
  *  garment). */
 const TIER_GROUPS = Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]);
-/** The marks only a rolled tier carries. */
-const TIER_MARKS = Object.freeze(['legendary', 'exalted', 'reforged', 'reforges', 'honed', 'imprint', 'socket', 'sockets', 'cursed', 'chaos']);   // GEM1: and the socket list; REFORGE-REPLACE: the reforges' count
+/** The marks only a rolled tier carries. A socket list is none of them: a jeweler makes a socket in gear of any rarity. */
+const TIER_MARKS = Object.freeze(['legendary', 'exalted', 'reforged', 'reforges', 'honed', 'imprint', 'socket', 'cursed', 'chaos']);
 
 /** The ladder's findings: a tier only where a door rolls one, its lines its tier's, a record's lines its record's. */
 function tierFindings(/** @type {any} */ item) {
@@ -321,8 +323,9 @@ function tierFindings(/** @type {any} */ item) {
   const out = [];
   const tier = item.rarity;
   const lines = Array.isArray(item.affixes) ? item.affixes : [];
-  if (tier === 'aetheric') return aethericFindings(item);
-  if (tier === 'gilded' || has(item, 'gilded')) return validGildedMarks(copyOf(item)) ? [] : ['gilded'];
+  if (!validSocket(item)) out.push('socket');
+  if (tier === 'aetheric') return [...out, ...aethericFindings(item)];
+  if (tier === 'gilded' || has(item, 'gilded')) return validGildedMarks(copyOf(item)) ? out : ['gilded'];
   if (has(item, 'aetheric')) return ['aetheric'];
   if (tier == null) {
     // no tier: no line, and none of a tier's marks
@@ -352,10 +355,8 @@ function tierFindings(/** @type {any} */ item) {
   if (techs.length > 1 || (techs.length === 1 && own[own.length - 1] !== techs[0])) out.push('affixes');
   const body = own.filter((a) => !AFFIX_KINDS[a?.id]?.technique);
   if (!validCurse(item)) out.push('curse');
-  if (!validSocket(item)) out.push('socket');
+  if ((has(item, 'provenance') || item.bound === true) && lines.some(isGemLine)) out.push('socket');   // an ordinary gem was only ever set in found gear
   if (!validImprint(item)) out.push('imprint');
-  const openSetting = Array.isArray(item.chaos) && item.chaos.includes('setting');
-  if ((has(item, 'socket') || has(item, 'sockets')) && ((has(item, 'provenance') && !openSetting) || item.bound === true)) out.push('socket');   // GEM1: the list as the string
   if (tier !== 'legendary' && isGemCrafted(item)) return [...out, ...gemCraftFindings(item, body, techs)];
   if (has(item, 'chaos')) out.push('crafted');
   const procs = body.filter((a) => AFFIX_KINDS[a?.id]?.proc);
@@ -418,8 +419,8 @@ function tierFindings(/** @type {any} */ item) {
 
 /** A PIECE MADE WITH GEMS (net/gemCraftLaw.js): made by the service, its three affixes (a Twinned gem's a fourth), each
  *  one its gem's list holds for this gear at a value its strength allows, one spell affix at most, and the rarity those
- *  strengths give. Its enchantments are its affixes' and its curse's; its socket is an Open Setting's. Which gems and
- *  strengths they are is the judge's to hold to the record. @param {any} item @param {any[]} body @param {any[]} techs */
+ *  strengths give. Its enchantments are its affixes' and its curse's; an Open Setting's socket never closes. Which gems
+ *  and strengths they are is the judge's to hold to the record. @param {any} item @param {any[]} body @param {any[]} techs */
 function gemCraftFindings(item, body, techs) {
   /** @type {string[]} */
   const out = [];
@@ -438,7 +439,7 @@ function gemCraftFindings(item, body, techs) {
   const marks = has(item, 'chaos') ? item.chaos : [];
   if (marks.length && !gemMarksValid(marks)) out.push('crafted');
   if (isCursed(item) && !marks.includes('cursed')) out.push('curse');
-  if (has(item, 'sockets') !== marks.includes('setting')) out.push('socket');
+  if (marks.includes('setting') && !socketsOf(item).length) out.push('socket');
   const rows = (Array.isArray(item.enchantments) ? item.enchantments : []).filter((/** @type {any} */ e) => !isMakerRow(e));
   if (rows.length !== gemEnchantments(item).length + (isCursed(item) ? 1 : 0)) out.push('enchantments');
   if (enchantmentsBesideGems({ ...item, enchantments: rows }).length !== (isCursed(item) ? 1 : 0)) out.push('enchantments');

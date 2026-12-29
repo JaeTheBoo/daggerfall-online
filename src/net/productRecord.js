@@ -18,8 +18,8 @@
 //         v the mint's version, stamped at the craft and kept by a temper's re-sign - the law the piece is minted under
 //           (systems/smithItems.js mintPiece; each MINT_V_* below says what it changed). Stamped with the version the
 //           craft's client mints (craftMintVersion); absent on every record made before, which mints as it always did
-//         g the affixes of a piece made with gems (gemCraftLaw.js gemLinesOf), x what chaos did to the piece, z a cursed
-//           one's drawback as `[type, param]` (MINT_V_GEMCRAFT)
+//         g the affixes of a piece made with gems (gemCraftLaw.js gemLinesOf), x what chaos did to it, z its drawback as
+//           `[type, param]`, j the gem that a Lapidary's Socket Kit gives back when its try fails (MINT_V_GEMCRAFT)
 //
 // ONE KEY, SEVERAL THINGS, NEVER CONFUSED: the identity key signs tokens (`v1`) and orders; this is `p1`, the version
 // inside the signed bytes and read before a byte of the body is, and the claim shapes are disjoint besides - a record
@@ -44,6 +44,7 @@ import {
   jewelHandOk,
   GEM_CRAFT_KINDS,
 } from './recipeLaw.js';
+import { socketGemIds, socketKitById } from './socketLaw.js';
 import { masterRecordLinesValid } from './masterLaw.js'; // MASTER-ART: a Master's work's lines, as signed
 import { affixesOfGemLines, gemMarksValid, gemLinesOf } from './gemCraftLaw.js';
 
@@ -130,7 +131,13 @@ export function productRecordValid(c) {
   if (c.f !== undefined && !handOk(r, c.f)) return false; // PROF9: a dish's cook's hand; PROF10: a jeweller's
   if (c.v !== undefined && !(Number.isSafeInteger(c.v) && c.v >= MINT_V_LAST_PASS)) return false; // CRAFT-PROCS: the mint's version
   if (c.l !== undefined && !(c.q === MASTERWORK && c.v >= MINT_V_MASTER && masterRecordLinesValid(c.l))) return false; // MASTER-ART: a Master's lines; AUDIT HORIZONTAL B1: their shape, never today's pool
+  if (c.j !== undefined && !kitGemOk(r, c.j)) return false;
   return gemClaimsOk(r, c);
+}
+/** Whether a gem is one the kit's try uses. @param {any} r the record's recipe @param {unknown} gem its id */
+function kitGemOk(r, gem) {
+  const kit = socketKitById(r.id);
+  return !!kit && typeof gem === 'string' && socketGemIds(kit.attempt).includes(gem);
 }
 /** Whether a record's gem claims are whole: `g` on a kind of piece gems go in, never beside a Master's lines, and its
  *  marks and its drawback only with it. @param {any} r the record's recipe @param {any} c its claims */
@@ -153,13 +160,13 @@ function handOk(r, f) {
 /** What a craft with gems left on a piece, as its record carries it. @typedef {{ affixes: import('./gemCraftLaw.js').CraftedAffix[], marks: string[], curse: { type: number, param: number }|null }} GemCraftMade */
 /**
  * MINT - the account service's half. With no key the record goes out unsigned (`p1.<body>.`).
- * @param {{p: string, s: string, h: string, r: string, q: number, m: string|null, c: number, a?: boolean, u?: number|null, f?: number|null, v?: number|null, l?: (string|number)[][]|null, gemCraft?: GemCraftMade|null}} what
+ * @param {{p: string, s: string, h: string, r: string, q: number, m: string|null, c: number, a?: boolean, u?: number|null, f?: number|null, v?: number|null, l?: (string|number)[][]|null, gemCraft?: GemCraftMade|null, gemBack?: string|null}} what
  * @param {CryptoKey|null} privateKey the service's Ed25519 identity key (server-account/src/signing.js), or null
  * @param {{subtle: SubtleCrypto, nowS: number}} env
  * @returns {Promise<string>}
  */
 export async function mintProductRecord(
-  { p, s, h, r, q, m, c, a = false, u = null, f = null, v = null, l = null, gemCraft = null },
+  { p, s, h, r, q, m, c, a = false, u = null, f = null, v = null, l = null, gemCraft = null, gemBack = null },
   privateKey,
   { subtle, nowS },
 ) {
@@ -178,6 +185,7 @@ export async function mintProductRecord(
     ...(v == null ? {} : { v }),
     ...(l == null ? {} : { l }),
     ...(gemCraft == null ? {} : gemClaimsOf(gemCraft)),
+    ...(gemBack == null ? {} : { j: gemBack }),
   }; // PROF9: a dish's hand; CRAFT-PROCS: the mint's version; MASTER-ART: a Master's lines
   if (!productRecordValid(claims)) throw new TypeError('mintProductRecord refused a claim set it could not verify');
   const body = _b64url.encode(enc.encode(JSON.stringify(claims)));
@@ -228,6 +236,8 @@ export function gemCraftOfClaims(claims) {
 }
 /** The same off a record. @param {unknown} rec */
 export const gemCraftOf = (rec) => gemCraftOfClaims(readProductRecord(rec));
+/** The gem a Lapidary's Socket Kit gives back when its try fails, by its id, or null. @param {unknown} rec @returns {string|null} */
+export const gemBackOf = (rec) => readProductRecord(rec)?.j ?? null;
 /**
  * A record's claims as mintProductRecord takes them, for a record signed again: a temper's new quality, a Wild gem's pick.
  * @param {any} claims
@@ -246,6 +256,7 @@ export const claimsToMint = (claims) => ({
   v: claims.v ?? null,
   l: claims.l ?? null,
   gemCraft: gemCraftOfClaims(claims),
+  gemBack: claims.j ?? null,
 });
 /**
  * A record's claims as the mint asks for a piece (systems/smithItems.js mintPiece): the one place a claim's letter becomes
@@ -262,6 +273,7 @@ export const madeOfClaims = (claims) => ({
   version: claims.v ?? 0,
   lines: claims.l ?? null,
   gemCraft: gemCraftOfClaims(claims),
+  gemBack: claims.j ?? null,
 });
 
 /**

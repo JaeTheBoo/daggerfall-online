@@ -3949,6 +3949,21 @@
   "tr": "2b1dfd3df004",
   "by": "claude-in-session"
  },
+ "account.refusal.profSocket": {
+  "en": "e61909998c99",
+  "tr": "29c2d073b5db",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSocketKit": {
+  "en": "abd11adf87ed",
+  "tr": "72f3ad71a18f",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSocketsClosed": {
+  "en": "c68a747dd410",
+  "tr": "85741db83538",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpawn": {
   "en": "197ce18bdcaf",
   "tr": "f0028221bfb0",
@@ -11389,6 +11404,11 @@
   "tr": "d121fc8dd2ff",
   "by": "claude-in-session"
  },
+ "credits.picture.edit.kit": {
+  "en": "1084194496e2",
+  "tr": "170459bcae61",
+  "by": "claude-in-session"
+ },
  "credits.picture.edit.large": {
   "en": "680fd6971f36",
   "tr": "f346b13e194d",
@@ -17159,6 +17179,16 @@
   "tr": "81203b835b12",
   "by": "claude-in-session"
  },
+ "gems.returned.many": {
+  "en": "cd89c2f7613b",
+  "tr": "8436bb127fe0",
+  "by": "claude-in-session"
+ },
+ "gems.returned.one": {
+  "en": "bd97c3bc9b1c",
+  "tr": "d564394c32a6",
+  "by": "claude-in-session"
+ },
  "gfx.bar.preparing": {
   "en": "62a6d1012582",
   "tr": "640ac1046c9e",
@@ -19802,6 +19832,16 @@
  "inventory.store.takeAll": {
   "en": "d3b3b1b348b9",
   "tr": "27682742cd17",
+  "by": "claude-in-session"
+ },
+ "item.socket.fails": {
+  "en": "755ee651df4a",
+  "tr": "506a0e603d90",
+  "by": "claude-in-session"
+ },
+ "item.socket.failsOne": {
+  "en": "367714af90aa",
+  "tr": "27d1e6d2226a",
   "by": "claude-in-session"
  },
  "items.gold.sharedFull": {
@@ -22487,6 +22527,16 @@
  "market.jewel.piece": {
   "en": "962403f6dae8",
   "tr": "8642ccaddd11",
+  "by": "claude-in-session"
+ },
+ "market.kit.anyGear": {
+  "en": "83f8503c3818",
+  "tr": "7ea98a72334e",
+  "by": "claude-in-session"
+ },
+ "market.kit.gear": {
+  "en": "35c97f4c7b87",
+  "tr": "bb7dce39ec87",
   "by": "claude-in-session"
  },
  "market.list.craftedEmpty": {
@@ -37444,6 +37494,71 @@
   "tr": "4c340fb97372",
   "by": "claude-in-session"
  },
+ "prof.kits.anyone": {
+  "en": "25770b608ce6",
+  "tr": "fdc08757b559",
+  "by": "claude-in-session"
+ },
+ "prof.kits.chance": {
+  "en": "c7c6025fc66e",
+  "tr": "0934273adafa",
+  "by": "claude-in-session"
+ },
+ "prof.kits.gear": {
+  "en": "25ac615af1af",
+  "tr": "27f7a6f1b3df",
+  "by": "claude-in-session"
+ },
+ "prof.kits.held": {
+  "en": "0d4e3b505d8f",
+  "tr": "02c7f2e9482a",
+  "by": "claude-in-session"
+ },
+ "prof.kits.kit": {
+  "en": "345dd628b379",
+  "tr": "b53ce51d580b",
+  "by": "claude-in-session"
+ },
+ "prof.kits.lapidary": {
+  "en": "a64470e221bb",
+  "tr": "351e2477d8b0",
+  "by": "claude-in-session"
+ },
+ "prof.kits.make": {
+  "en": "899067c80634",
+  "tr": "b2d723a5922f",
+  "by": "claude-in-session"
+ },
+ "prof.kits.noSocket": {
+  "en": "ec14d373cddb",
+  "tr": "cbabaa2e64df",
+  "by": "claude-in-session"
+ },
+ "prof.kits.one": {
+  "en": "15c5b539e8e8",
+  "tr": "e274d890f067",
+  "by": "claude-in-session"
+ },
+ "prof.kits.rank": {
+  "en": "233a1c428afc",
+  "tr": "f9c76d0e44fc",
+  "by": "claude-in-session"
+ },
+ "prof.kits.toPieces": {
+  "en": "035e76025ece",
+  "tr": "f94f851bdfb8",
+  "by": "claude-in-session"
+ },
+ "prof.kits.uses": {
+  "en": "6d2fd9cf3e6f",
+  "tr": "e3a5d39afb03",
+  "by": "claude-in-session"
+ },
+ "prof.kits.xp": {
+  "en": "1bc8ac70224c",
+  "tr": "e4de28712e8d",
+  "by": "claude-in-session"
+ },
  "prof.lode.legend": {
   "en": "80b1736b1dfb",
   "tr": "4a640707ab47",
@@ -38434,6 +38549,11 @@
   "tr": "6b2a18284bf7",
   "by": "claude-in-session"
  },
+ "prof.page.jewel.shopFree": {
+  "en": "a6a82dae4442",
+  "tr": "5353d8ec1a39",
+  "by": "claude-in-session"
+ },
  "prof.page.jewel.sources": {
   "en": "16a450fc8b28",
   "tr": "617430edcc63",
@@ -38449,9 +38569,19 @@
   "tr": "e32d7a099e7b",
   "by": "claude-in-session"
  },
+ "prof.page.jewel.tab.kits": {
+  "en": "8f905cba4680",
+  "tr": "b53ce51d580b",
+  "by": "claude-in-session"
+ },
  "prof.page.jewel.tab.make": {
   "en": "5dd24c827f89",
   "tr": "2dbdbb6f3906",
+  "by": "claude-in-session"
+ },
+ "prof.page.jewel.tab.sockets": {
+  "en": "508c36b3241a",
+  "tr": "686ed763a61b",
   "by": "claude-in-session"
  },
  "prof.page.later.any": {
@@ -39335,23 +39465,33 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting1": {
-  "en": "ff7226bfbbb2",
-  "tr": "3ed23e34b97f",
+  "en": "2b6491801598",
+  "tr": "7eb57722b746",
+  "by": "claude-in-session"
+ },
+ "prof.page.unlocks.jewelcrafting2": {
+  "en": "ae634d622967",
+  "tr": "8718cb913b8d",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting3": {
-  "en": "db36ab8a1781",
-  "tr": "7e6598d6005a",
+  "en": "3d6fdc5c4b57",
+  "tr": "9b549b22db48",
+  "by": "claude-in-session"
+ },
+ "prof.page.unlocks.jewelcrafting4": {
+  "en": "83017ac4cc63",
+  "tr": "85af301a5ec2",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting5": {
-  "en": "a5957dcfb656",
-  "tr": "9562e95d156b",
+  "en": "e50456b5026a",
+  "tr": "760a667b71c1",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.jewelcrafting6": {
-  "en": "c4ee5f9d739f",
-  "tr": "676da3a9cb8f",
+  "en": "3623aeda0767",
+  "tr": "14a17cf15286",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.logging1": {
@@ -39677,6 +39817,231 @@
  "prof.reticle.useKey": {
   "en": "d576872c213b",
   "tr": "028e74cb970f",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.average": {
+  "en": "acdf164afc53",
+  "tr": "0d1a56ce5c83",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.away": {
+  "en": "e038d25a7c74",
+  "tr": "1e2e4131a1a8",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.chance": {
+  "en": "f49f577d627d",
+  "tr": "f49f577d627d",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.chanceAdded": {
+  "en": "7d70dfeb962d",
+  "tr": "204651fa1784",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.closed": {
+  "en": "731152a028c6",
+  "tr": "495bedca469f",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.count": {
+  "en": "87dbfd83aa1a",
+  "tr": "efa309e4a4e7",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.failed": {
+  "en": "6884ebf7d5f2",
+  "tr": "8090d784d0aa",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.filled": {
+  "en": "87e5baa231ee",
+  "tr": "87e2c248c2c5",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.full": {
+  "en": "5c5a372b5469",
+  "tr": "f33764add0c9",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.gear.accessory": {
+  "en": "962403f6dae8",
+  "tr": "8642ccaddd11",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.gear.armour": {
+  "en": "8056079217ae",
+  "tr": "d0553d4aa58f",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.gear.weapon": {
+  "en": "ead533685e26",
+  "tr": "228496bbdc0e",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.gem": {
+  "en": "b152879e277e",
+  "tr": "9f6fe76b5184",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.hard": {
+  "en": "fb9f95420687",
+  "tr": "70877dc22278",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kept": {
+  "en": "04bce0891562",
+  "tr": "9936be56d2bc",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.busy": {
+  "en": "febc98066e75",
+  "tr": "fb7817280f85",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.first": {
+  "en": "8784f77d788a",
+  "tr": "e5ec8ad003e4",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.gone": {
+  "en": "1a0b8e4ef140",
+  "tr": "ba432fa2366c",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.second": {
+  "en": "5680789a35ff",
+  "tr": "e9a87fc446fb",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.third": {
+  "en": "827afb3f4d22",
+  "tr": "92c2d30bfea5",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.kit.used": {
+  "en": "0e60af8cbf78",
+  "tr": "6a6236b159d2",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.lapidary": {
+  "en": "b19e01f2c15b",
+  "tr": "622e9d483d45",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.left": {
+  "en": "adb68355a996",
+  "tr": "b151bccadde5",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.lost": {
+  "en": "c4e6b0db175f",
+  "tr": "d7d1daf41464",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.moved": {
+  "en": "85dd1a80bfcb",
+  "tr": "8e49d70bf115",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.next": {
+  "en": "02fcb9c19e18",
+  "tr": "fefe7da032dc",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.noHarm": {
+  "en": "4f945362589e",
+  "tr": "f884e2b913c4",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.none": {
+  "en": "8b461b1a6332",
+  "tr": "f875cb65f863",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.open": {
+  "en": "2b7beb1812c9",
+  "tr": "f7969ad20aad",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.opened": {
+  "en": "73326a73e373",
+  "tr": "e14b6b474a56",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.ore": {
+  "en": "d6be9a85723c",
+  "tr": "939f40aefa2f",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.pays": {
+  "en": "b0681175210f",
+  "tr": "177a4fddeab1",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.piece": {
+  "en": "5079eb7a0e72",
+  "tr": "a26041d319b7",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.rank": {
+  "en": "6850f709a103",
+  "tr": "f275c9b14227",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.row.first": {
+  "en": "0cfe8ffde728",
+  "tr": "4eda2cf9a5af",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.row.second": {
+  "en": "4eba30b22acb",
+  "tr": "5c757fafa124",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.row.third": {
+  "en": "0b5add41d09d",
+  "tr": "644206f723b7",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.takes": {
+  "en": "2b9da91e14b7",
+  "tr": "428012df9759",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.toKits": {
+  "en": "8e6f4aa6a556",
+  "tr": "3c2e43cb1f1c",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.try": {
+  "en": "625c0d4cef95",
+  "tr": "da0665dc0a7a",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.unheard": {
+  "en": "b7378e054d57",
+  "tr": "3d9683cd5f1c",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.unknown": {
+  "en": "11daf957c545",
+  "tr": "48a8b9182f60",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.useKit": {
+  "en": "541accb04eed",
+  "tr": "7c7d8057fb48",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.uses": {
+  "en": "9296318c07f5",
+  "tr": "3e871472176a",
+  "by": "claude-in-session"
+ },
+ "prof.sockets.xp": {
+  "en": "40fd99741c51",
+  "tr": "a7facda9f1ae",
   "by": "claude-in-session"
  },
  "prof.specialize.armed": {
@@ -42727,6 +43092,11 @@
  "reforge.refusal.line": {
   "en": "4686986101b3",
   "tr": "06fdaacac61f",
+  "by": "claude-in-session"
+ },
+ "reforge.refusal.online": {
+  "en": "4185a4521fd6",
+  "tr": "7a8e5e590eb7",
   "by": "claude-in-session"
  },
  "reforge.refusal.unheld": {
@@ -48512,6 +48882,46 @@
  "social.vault.rarity": {
   "en": "2eb0674c7553",
   "tr": "8afee6690302",
+  "by": "claude-in-session"
+ },
+ "socket.for.accessory": {
+  "en": "0d247513d98c",
+  "tr": "ecd6f6e0babf",
+  "by": "claude-in-session"
+ },
+ "socket.for.armour": {
+  "en": "16589663cf2b",
+  "tr": "bfcae921bda0",
+  "by": "claude-in-session"
+ },
+ "socket.for.weapon": {
+  "en": "9d5e928cc99e",
+  "tr": "c283ab666aef",
+  "by": "claude-in-session"
+ },
+ "socket.kit.gemBack": {
+  "en": "17906c80b00e",
+  "tr": "c09b4a77b3c5",
+  "by": "claude-in-session"
+ },
+ "socket.kit.holds": {
+  "en": "2ac5112fdb4f",
+  "tr": "90c3ca851061",
+  "by": "claude-in-session"
+ },
+ "socket.nth.first": {
+  "en": "19b674a9cb8d",
+  "tr": "3f9fb075a41b",
+  "by": "claude-in-session"
+ },
+ "socket.nth.second": {
+  "en": "cc243a57de29",
+  "tr": "3fb971f5a08f",
+  "by": "claude-in-session"
+ },
+ "socket.nth.third": {
+  "en": "8a4f2e81d1f4",
+  "tr": "91c0e7fd8140",
   "by": "claude-in-session"
  },
  "spellMaker.halfDamageTip": {

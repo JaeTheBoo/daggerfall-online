@@ -137,8 +137,8 @@
   {
     "name": "MARKET-AUDIT2-spoils-offered",
     "file": "src/ui/marketTab.js",
-    "old": "      box.append(filtersNode(st.view === 'materials' ? LISTED_FAMILIES : CRAFTED_FAMILIES));",
-    "new": "      box.append(filtersNode(st.view === 'materials' ? MARKET_FAMILIES : CRAFTED_FAMILIES));",
+    "old": "      box.append(filtersNode(st.view === 'materials' ? LISTED_FAMILIES : craftedFamilies()));",
+    "new": "      box.append(filtersNode(st.view === 'materials' ? MARKET_FAMILIES : craftedFamilies()));",
     "tests": [
       "test/systems/marketaudit2.test.js"
     ]

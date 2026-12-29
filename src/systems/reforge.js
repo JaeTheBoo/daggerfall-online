@@ -73,6 +73,7 @@ import { isLocked } from './item/itemLock.js';
 import { isEquipped, notifyEquipChange } from './equip.js'; // GEM1: a worn piece's wearer folded again
 import { addItem, isEnchanted, isSummoned } from './inventory.js'; // AUDIT GEM: an enchanted gem is no loose stone
 import { totalGoldAmount, deductGold } from './court.js';
+import { isOnlinePage } from './online/onlineLane.js';
 import { itemIsIdentified } from './tradeModes.js';
 import { noteAct } from './questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
@@ -405,10 +406,14 @@ const unbought = (/** @type {any} */ item, /** @type {number} */ i) => {
   if (left.length) item.socketBought = left;
   else delete item.socketBought;
 };
-/** What every socket press asks of a piece first, or null: 'off', 'not' (no socket), 'unknown'. GEM1: a WORN piece is
- *  filled where it is worn - the press runs the wearer's fold again (refold) - where LOOT20 asked it taken off. */
+/** Whether a socket takes the ordinary gems on this page: in play offline only. Online a socket waits for the gems that
+ *  never come out, and an ordinary gem set before goes back to its owner (returnSetGems). */
+export const socketsTakeGems = () => !isOnlinePage();
+/** What every socket press asks of a piece first, or null: 'off', 'online' (no socket takes these gems), 'not' (no
+ *  socket), 'unknown'. A worn piece is filled where it is worn: the press runs the wearer's fold again (refold). */
 function socketWork(item) {
   if (!lootRarityOn()) return 'off';
+  if (!socketsTakeGems()) return 'online';
   if (!hasSocket(item)) return 'not';
   return !itemIsIdentified(item) ? 'unknown' : null;
 }
@@ -464,6 +469,22 @@ export function unsetGemPiece(item, player, at = null) {
   refold(item, player);
   return { ok: true, gem };
 }
+/**
+ * The gem of socket `i` out of the piece whole, the socket left empty. A stone a counter sold comes out as it went in:
+ * with the counter's mark, and what it cost. @param {any} item @param {number} i @returns {{ gem: string, stone: any }}
+ */
+function gemOutWhole(item, i) {
+  const bought = (Array.isArray(item.socketBought) ? item.socketBought : []).find(([j]) => j === i) ?? null;
+  const gem = /** @type {string} */ (unsetGem(item, i));
+  const stone = /** @type {any} */ (mintGem(gem));
+  if (bought) {
+    stone[PATRON_COUNTER_MARK] = true;
+    if (bought[1] != null) stone[COUNTER_PAID_MARK] = bought[1];
+    stone[COUNTER_VALUE_MARK] = gemWorthOf(gem);
+  }
+  unbought(item, i);
+  return { gem, stone };
+}
 /** What extracting a set gem costs - its grade's EXTRACT_PRICE - or null for an empty socket. */
 export const extractPrice = (item, at = null) => {
   const g = socketGem(item, at);
@@ -481,20 +502,31 @@ export function extractGemPiece(item, player, at = null) {
   if (why) return { ok: false, reason: why };
   const price = /** @type {number} */ (extractPrice(item, at));
   const i = at == null ? socketsOf(item).findIndex((v) => ALL_GEM_IDS.includes(v)) : at;
-  const bought = (Array.isArray(item.socketBought) ? item.socketBought : []).find(([j]) => j === i) ?? null;
-  const gem = /** @type {string} */ (unsetGem(item, at));
+  const { gem, stone } = gemOutWhole(item, i);
   deductGold(player, price);
-  const stone = /** @type {any} */ (mintGem(gem));
-  // AUDIT TOWN-ECON 2 PRICE-2: a stone a counter sold comes out as it went in - the counter's mark, and what it cost
-  if (bought) {
-    stone[PATRON_COUNTER_MARK] = true;
-    if (bought[1] != null) stone[COUNTER_PAID_MARK] = bought[1];
-    stone[COUNTER_VALUE_MARK] = gemWorthOf(gem);
-  }
-  unbought(item, i);
   addItem(player.items, stone);
   refold(item, player);
   return { ok: true, gem, price };
+}
+/**
+ * Every ordinary gem set in a piece back in the pack whole, for nothing, its sockets left open: what online play does
+ * with the gems set before its sockets stopped taking them. Answers `{ ok: true, gems }`, the ids given back, or
+ * `{ ok: false, reason }` for a piece not in the pack ('gone') or with none set ('empty').
+ * @param {any} item @param {any} player @returns {{ ok: true, gems: string[] } | { ok: false, reason: 'gone' | 'empty' }}
+ */
+export function returnSetGems(item, player) {
+  if (!Array.isArray(player?.items) || !player.items.includes(item)) return { ok: false, reason: 'gone' };
+  const filled = socketsOf(item).flatMap((/** @type {string} */ held, /** @type {number} */ i) =>
+    ALL_GEM_IDS.includes(held) ? [i] : [],
+  );
+  if (!filled.length) return { ok: false, reason: 'empty' };
+  const gems = filled.map((/** @type {number} */ i) => {
+    const { gem, stone } = gemOutWhole(item, i);
+    addItem(player.items, stone);
+    return gem;
+  });
+  refold(item, player);
+  return { ok: true, gems };
 }
 /** THE REFORGE, MADE: paid at the price before it (the shards, then the gold - DFU's purse-then-letters law), the line
  *  replaced and the reforge counted (REFORGE-REPLACE: so the next costs twice). Answers

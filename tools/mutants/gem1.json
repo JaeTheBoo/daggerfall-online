@@ -527,8 +527,8 @@
   {
     "name": "GEM1-extract-free",
     "file": "src/systems/reforge.js",
-    "old": "  deductGold(player, price);\n  const stone = /** @type {any} */ (mintGem(gem));",
-    "new": "  const stone = /** @type {any} */ (mintGem(gem));",
+    "old": "  deductGold(player, price);\n  addItem(player.items, stone);",
+    "new": "  addItem(player.items, stone);",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]
@@ -599,8 +599,8 @@
   {
     "name": "GEM3-the-gem-goes-nowhere",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": ": setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });",
-    "new": ": { ok: false, reason: 'not' };",
+    "old": "const asked = setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });",
+    "new": "const asked = { ok: false, reason: 'not' };",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ],
@@ -656,8 +656,8 @@
   {
     "name": "AUDIT-GEM-set-in-off",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "side === 'local' && lootRarityOn() && gemKindOf(picked)",
-    "new": "side === 'local' && gemKindOf(picked)",
+    "old": "side === 'local' && lootRarityOn() && socketsTakeGems() && gemKindOf(picked)",
+    "new": "side === 'local' && socketsTakeGems() && gemKindOf(picked)",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]

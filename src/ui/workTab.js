@@ -28,10 +28,11 @@
 //
 // BOARD-SIFT (2026-10-21): each card handed to the board as an entry (`entries`) - its kind, whether it is open and
 // fillable now, its silver, its end, its name and words - so the Work tab's bar sifts and orders it (ui/workSift.js).
+import { craftedFamilies } from './craftedFamilies.js';
 import { wordsOf } from './workSift.js';   // BOARD-SIFT: a card's words, as the bar searches them
 import { accountRefusalText } from '../net/accountClient.js';
-import { CRAFTED_FAMILIES, marketCatalogue, saleTax, MARKET_PRICE_MAX, WEAR_WHOLE } from '../net/marketLaw.js';
-import { RECIPES, QUALITY_NAMES, MASTERWORK, gemPlaces, recipeById } from '../net/recipeLaw.js';
+import { marketCatalogue, saleTax, MARKET_PRICE_MAX, WEAR_WHOLE } from '../net/marketLaw.js';
+import { RECIPES, SOCKET_KIT_RECIPES, QUALITY_NAMES, MASTERWORK, gemPlaces, recipeById } from '../net/recipeLaw.js';
 import { GEM_TABLE, PLACES_MOST } from './professions/gemCraft/gemPicks.js';
 import { placeWord } from './professions/gemCraft/gemPicker.js';
 import { gemIdOfKey } from '../net/gemCraftLaw.js';
@@ -179,7 +180,7 @@ export function createWorkTab(w, ui) {
   // AUDIT 31 U12: the drafts are the writs' book's - they outlive the window a stray tap closed
   const keep = w.writs?.state ?? null;
   const st = keep ? (keep.workDrafts ??= fresh()) : fresh();
-  const recipesOf = (family) => RECIPES.filter((r) => r.family === family && commissionable(r.id));
+  const recipesOf = (family) => [...RECIPES, ...SOCKET_KIT_RECIPES].filter((r) => r.family === family && commissionable(r.id));
   const firstRecipe = (family) => recipesOf(family)[0]?.id ?? '';
   if (!st.comm.recipe) st.comm.recipe = firstRecipe(st.comm.family);
 
@@ -474,7 +475,7 @@ export function createWorkTab(w, ui) {
     const who = input('text', f.crafter, t('prof.work.comm.crafterLabel', 'The crafter\'s name'), 'comm|crafter', 'notice-input work-text');
     who.maxLength = 24;
     who.placeholder = t('prof.work.comm.crafterHint', 'Their username');
-    const fam = select(CRAFTED_FAMILIES.map(([k, label]) => [k, label]), f.family, (v) => { f.family = v; f.recipe = firstRecipe(v); ui.rerender(); }, t('prof.work.comm.familyLabel', 'The family of piece'));
+    const fam = select(craftedFamilies(), f.family, (v) => { f.family = v; f.recipe = firstRecipe(v); ui.rerender(); }, t('prof.work.comm.familyLabel', 'The family of piece'));
     const rec = select(recipesOf(f.family).map((r) => [r.id, r.name]), f.recipe, (v) => { f.recipe = v; ui.rerender(); }, t('prof.work.comm.recipeLabel', 'The piece'));
     const takesQ = commissionTakesQuality(f.recipe);
     const q = takesQ ? select(QUALITY_NAMES.map((n, i) => [String(i), t('prof.work.comm.orBetter', '{quality} or better', { quality: n })]), String(f.quality), (v) => { f.quality = intOf(v, 0, MASTERWORK); },

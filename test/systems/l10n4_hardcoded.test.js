@@ -155,6 +155,7 @@ const HARDCODED = {
   'src/net/mixTables.js': 177,   // the alchemy effects' and ingredients' names - the law's English (the account service and the game read it alike), owed its localization with the Potion Maker's text; +16, the apparatus' names, each its template row's canonical name as an ingredient's is
   'src/net/unknownGemLaw.js': 4,   // the four Unknown Gems' names, read as an item template's name is (systems/item/itemInfo.js templateText), as the graded gems' are
   'src/net/motherlodeBook.js': 5,
+  'src/net/socketLaw.js': 6,   // the six Socket Kits' names, read as an item template's name is (systems/item/itemInfo.js templateText)
   'src/net/nameFilter.js': 4,
   'src/net/noticeBook.js': 18,
   'src/net/npcChapterLaw.js': 80,

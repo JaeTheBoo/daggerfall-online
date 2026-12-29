@@ -58,6 +58,8 @@ import { professionName, smeltRecipe, stockOf, trackOf } from '../net/profession
 import { workStation } from '../net/stationLaw.js';
 import { workDoneText, workHeldText, workStationOf } from './workStations.js';
 import { createGemBench } from './gemBenchHost.js';
+import { createGemReturn } from './gemReturnHost.js';
+import { createSocketBench } from './socketBenchHost.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
 import { reticleAnchor, worldPlaqueOn } from '../ui/worldPlaque.js';
@@ -180,12 +182,17 @@ export function createProfessionsHost(host) {
       setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
       const recordLacks = createRecordLacks(realmSession);
+      createGemReturn({ player: playerEntity, say: (text) => townTalk.say(text), changed: () => saveSoon.changed() }).start();
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake, box) => materialPicture(k, { box, onReady: wake }),   // MENU-ORDER: a material card's picture
         ...createGemBench({ book: profBook, player: playerEntity, audio }),
+        sockets: createSocketBench({
+          book: profBook, player: playerEntity, session: realmSession, isKept: pieceKept, changed: () => saveSoon.changed(),
+          atBench: () => !!host.modes?.jewellerHere?.(), checkpoint: () => host.onlineCheckpoint(),
+        }),
         showMade: (press) => showMade(press, { entity: playerEntity, name: (k) => materialLabel(k), picture: (k, wake) => materialPicture(k, { onReady: wake }) }),
         ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft
@@ -215,25 +222,27 @@ export function createProfessionsHost(host) {
           const st = craftStation(recipeById(recipe)?.profession);
           const f = st.here();
           if (!f) return { ok: false, text: `You are not at ${st.a}.` };
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The ${f.who ?? st.who} asks ${f.fee} gold for the use of the ${st.noun}.` };   // CARP-YARD: the joinery's carpenter
+          const station = workStation('craft', { recipe });
+          const fee = station && f.fee > 0 ? f.fee : 0;   // a dish and a Socket Kit take no fee
+          if (fee > 0 && totalGoldAmount(playerEntity) < fee) return { ok: false, text: `The ${f.who ?? st.who} asks ${fee} gold for the use of the ${st.noun}.` };   // CARP-YARD: the joinery's carpenter
           // AUDIT 30 C4: the fee rides the kept craft and is paid as its pieces are minted (profMintCraft) - by this press's
           // answer, or a settle's later; A4: the workbench's kept word its own
           // SEAT2b part two (Seats-Arc 7.5): the town the station stands in, where my guild holds it and its crafting halls
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
           const guildId = (await host.guildBook?.knownGuildId()) ?? null;   // the page's first craft waits for its guild, or it loses the seat's steps
           const { seat } = myHall(recipeById(recipe)?.profession, guildId);
-          const press = fees.press(workStation('craft', { recipe }) ?? '', f.fee > 0 ? f.fee : 0);   // through the home, the fee is the home's
+          const press = fees.press(station ?? '', fee);   // through the home, the fee is the home's
           const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
-          const r = await profBook.craft(recipe, { clean, heartwood, dye, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);
+          const r = await profBook.craft(recipe, { clean, heartwood, dye, fee: press.home ? 0 : fee, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);
           // CRAFT1 (bible/06-Systems/Professions-Arc.md 41): the chain's works the craft ran first - said, made or refused
           // AUDIT CRAFT1 F3: a kept craft says it too; F4: and a refused one where the chain stopped
           const chain = [refinedText(r?.refined, materialLabel, (prof) => profBook.track(prof)), r?.ok ? '' : chainStopText(r?.stopped, r?.material, materialLabel)].filter(Boolean).join(' ');
           if (!r?.ok) return { ok: false, text: r?.kept ? `${st.kept}${chain ? ` ${chain}` : ''}` : `${workRefusalText(r)}${movedFirstText(r)}${chain ? ` ${chain}` : ''}` };
-          const paid = f.fee > 0 && !r.elsewhere;
+          const paid = fee > 0 && !r.elsewhere;
           const rec = recipeById(recipe);
           const pieces = madeByCraft(rec, r.data, st.xp);
           const made = pieces.stored ? storedText(rec.name, pieces.stored.count) : craftedText(pieces.items);   // SEAT2b part two: a Ram Kit is the Stores'
-          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${f.fee} gold` : ''}.`, made: pieces };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
+          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${fee} gold` : ''}.`, made: pieces };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
         },
         stock: async (material, qty, counter = stockOf(material)?.counter) => {
           const r = await profBook.stock(material, qty);

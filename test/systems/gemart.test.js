@@ -7,10 +7,17 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 import { GEM_ART, PERFECT_STAR, gemArtUrl, installGemArt, withPerfectStar } from '../../src/systems/gemArt.js';
-import { GEM_PICTURE_ARCHIVE, gemPictureRecord, unknownGemPictureRecord } from '../../src/systems/loot/gemPicture.js';
+import {
+  GEM_PICTURE_ARCHIVE,
+  gemPictureRecord,
+  socketKitPictureRecord,
+  unknownGemPictureRecord,
+} from '../../src/systems/loot/gemPicture.js';
 import { ALL_GEM_IDS, gemGrade } from '../../src/systems/loot/gemGrades.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
+import { SOCKET_KITS } from '../../src/net/socketLaw.js';
 import { mintGem, mintUnknownGem } from '../../src/systems/gems.js';
+import { mintSocketKit } from '../../src/systems/socketKitItems.js';
 import { inventoryItemImage, ownItemImage } from '../../src/systems/item/itemTemplates.js';
 import {
   clearVendorTextures,
@@ -24,11 +31,12 @@ import { readPng } from '../../tools/pngIO.mjs';
 import PICTURES from '../../src/systems/gemPictures.json' with { type: 'json' };
 
 const ART = new URL('../../public/art/gems/', import.meta.url);
-/** The tallest and widest an item's picture may be. */
+/** The tallest and widest a gem's picture may be, and a Socket Kit's. */
 const ICON_SIDE = 24;
+const KIT_SIDE = 44;
 
-test('a picture for each of the forty gems and the four Unknown Gems: a file each, a record each, cleared and icon-sized', () => {
-  assert.equal(GEM_ART.length, 44);
+test('a picture for each of the forty gems, the four Unknown Gems and the three Socket Kits: a file each, a record each, cleared and icon-sized', () => {
+  assert.equal(GEM_ART.length, 47);
   assert.deepEqual(
     GEM_ART.map((art) => art.record),
     GEM_ART.map((_, index) => index),
@@ -43,7 +51,8 @@ test('a picture for each of the forty gems and the four Unknown Gems: a file eac
   );
   for (const file of files) {
     const { width, height, data } = readPng(readFileSync(new URL(file, ART)));
-    assert.ok(width <= ICON_SIDE && height <= ICON_SIDE, `${file}: ${width}x${height}`);
+    const most = file.startsWith('socket-kit-') ? KIT_SIDE : ICON_SIDE;
+    assert.ok(width <= most && height <= most, `${file}: ${width}x${height}`);
     assert.ok(
       data.some((/** @type {number} */ value, /** @type {number} */ index) => index % 4 === 3 && value === 0),
       `${file} has no see-through background`,
@@ -63,6 +72,11 @@ test('each gem draws its own picture in a list, a worn one keeps its place on th
       [GEM_PICTURE_ARCHIVE, unknownGemPictureRecord(type)],
       type,
     );
+  for (const { id, nth, templateIndex } of SOCKET_KITS) {
+    const kit = mintSocketKit({ recipe: id }, '0123456789abcdef');
+    assert.equal(kit.templateIndex, templateIndex);
+    assert.deepEqual(drawn(kit), [GEM_PICTURE_ARCHIVE, socketKitPictureRecord(nth)], id);
+  }
   assert.equal(ownItemImage(mintGem('ruby'), { forPaperDoll: true }), null);
   // an artifact made on a gem carries the archive and record its own art was given (SetArtifact)
   assert.deepEqual(

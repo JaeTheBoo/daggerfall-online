@@ -810,18 +810,18 @@
   },
   {
     "name": "PROF12-svc-dis-origin-own",
-    "file": "server-account/src/alchemy.js",
-    "old": "p.char_id === character && p.bought_with == null ? 'own' : 'bought'",
-    "new": "p.bought_with == null ? 'own' : 'bought'",
+    "file": "server-account/src/craftedPiece.js",
+    "old": "piece.char_id === character && piece.bought_with == null ? 'own' : 'bought'",
+    "new": "piece.bought_with == null ? 'own' : 'bought'",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-origin-gold",
-    "file": "server-account/src/alchemy.js",
-    "old": "const origin = p.bought_with === 'gold' ? (Number(p.loose)",
-    "new": "const origin = p.bought_with === 'gold!' ? (Number(p.loose)",
+    "file": "server-account/src/craftedPiece.js",
+    "old": "if (piece.bought_with === 'gold') return",
+    "new": "if (piece.bought_with === 'gold!') return",
     "tests": [
       "test/net/prof12_service.test.js"
     ],

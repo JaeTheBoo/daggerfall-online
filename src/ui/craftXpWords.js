@@ -207,6 +207,23 @@ export function combineXpLine({ unitXp }, profession, pay = {}) {
   );
 }
 
+/** What a try for a socket pays, on its page: the same whether it works or fails. @param {{ xp: number }} attempt
+ *  @param {string} profession @param {CraftPay} [pay] */
+export function socketXpLine(attempt, profession, pay = {}) {
+  const xp = scaleXp(attempt.xp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.sockets.xp', 'A try pays {xp} {profession} experience, whether it works or fails.', { xp, profession })
+  );
+}
+/** What making a Socket Kit pays, on its page. @param {{ xp: number }} attempt @param {string} profession @param {CraftPay} [pay] */
+export function socketKitXpLine(attempt, profession, pay = {}) {
+  const xp = scaleXp(attempt.xp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) || t('prof.kits.xp', '{xp} {profession} experience for each kit.', { xp, profession })
+  );
+}
+
 /**
  * The mason's bench's works' first-time line: the first cut and the first mix each lay on their first's XP (FIRST-BUDGET:
  * Building's first-make share, each work's, workFirstXp - the service's, keyed by the work, professions.js smeltAtForge;

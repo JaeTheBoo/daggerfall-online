@@ -168,18 +168,9 @@
     ]
   },
   {
-    "name": "LOOT20-wire-any-tier",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (list.length > socketCap(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "new": "  if (list.length > socketMax(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "tests": [
-      "test/systems/loot20_sockets.test.js"
-    ]
-  },
-  {
     "name": "LOOT20-wire-any-group",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (list.length > socketCap(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
+    "old": "  if (list.length > socketMost(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
     "new": "  if (list.length > 3 || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
     "tests": [
       "test/systems/loot20_sockets.test.js"

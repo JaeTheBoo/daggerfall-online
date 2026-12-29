@@ -223,7 +223,7 @@ test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, af
   assert.match(words, /Workbench: Furniture Stores, joineries\./);
   assert.match(words, /Enchanting: Mages Guild halls\./);
   assert.match(words, /Your home can hold stations too\. Each crafting profession under \[DOWN\] says more\.$/);
-  assert.deepEqual(tutorialsMatching('jeweler').map((p) => p.id), ['crafting'], 'PIN MOVED (VOICE2): the pane\'s search finds it, by its American spelling');
+  assert.deepEqual(tutorialsMatching('jeweler').map((p) => p.id), ['gem-sockets', 'crafting'], 'the pane\'s search finds it and the sockets\' page, by the American spelling');
   // the Professions page: the key lands on the Professions page (input.js), the Stores page is Holdings'
   assert.match(src('src/ui/input.js'), /case 'Professions': return ctx\.togglePause && ctx\.sailing\?\.\(\) !== true \? \(ctx\.togglePause\(\{ at: 'professions', setPlayerPos \}\), true\)/);
   const prof = tutorialText(tutorialById('professions'), () => 'DOWN').body.join(' ');

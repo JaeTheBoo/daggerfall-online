@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  JEWEL_METALS, JEWEL_GEMS, JEWEL_PIECES, EVERY_JEWEL_PIECE, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES, RECIPES, RECIPES_EVER, COOKING_RECIPES, recipeById, gemWord,
+  JEWEL_METALS, JEWEL_GEMS, JEWEL_PIECES, EVERY_JEWEL_PIECE, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES, RECIPES, RECIPES_EVER, SOCKET_KIT_RECIPES, COOKING_RECIPES, recipeById, gemWord,
   GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY, GEM_POINTS, GEMCUTTER_POINTS, JEWEL_HAND_GOLDSMITH, JEWEL_HAND_GEMCUTTER,
   jewelHand, jewelHandOk, jewelPointsPct, jewelPoints, masterworkSpec, recipeInputs, qualityOdds, takesQuality, takesGems, gemPlaces,
   takesHeartwood, qualitySteps, craftXp, firstCraftPays, recipeOpen, craftCount, firstCraftXp, pieceLines,
@@ -60,7 +60,7 @@ test('the recipes that named their one gem are closed: no bench lists one, none 
   assert.equal(RETIRED_JEWEL_RECIPES.length, 504);
   assert.ok(RETIRED_JEWEL_RECIPES.every((r) => r.retired === true && !takesGems(r) && gemPlaces(r) === 0 && !commissionable(r.id) && recipeById(r.id) === r));
   assert.deepEqual(RETIRED_JEWEL_RECIPES.filter((r) => RECIPES.includes(r)), []);
-  assert.equal(RECIPES_EVER.length, RECIPES.length + 504);
+  assert.equal(RECIPES_EVER.length, RECIPES.length + 504 + SOCKET_KIT_RECIPES.length, 'and the Socket Kits, on a tab of their own');
   assert.equal(new Set(RECIPES_EVER.map((r) => r.id)).size, RECIPES_EVER.length, 'every id its own');
   const names = (id) => { const r = recipeById(id); return [r.name, r.tier, r.rank, r.inputs.map((i) => `${i.n} ${i.key}`).join()]; };
   assert.deepEqual(names('ring:platinum:pearl'), ['Platinum Black Pearl Ring', 5, 55, '1 metal:platinum,1 gem:pearl']);
@@ -71,12 +71,12 @@ test('the recipes that named their one gem are closed: no bench lists one, none 
 
 // ─── The specialisations and the points ──────────────────────────────
 
-test("Jewelcrafting's four: the Gemcutter and the Goldsmith at 50, the Master Jeweler and the Lapidary at 100; the Lapidary waits for the sockets, and nobody chooses one before", () => {
+test("Jewelcrafting's four: the Gemcutter and the Goldsmith at 50, the Master Jeweler and the Lapidary at 100, each chosen on its own track alone", () => {
   const choices = (track, rank) => SPECIALISATIONS[track][rank].map((choice) => [choice.id, choice.name, choice.later ?? null]);
   assert.deepEqual(choices('jewelcrafting', 50), [['gemcutter', 'Gemcutter', null], ['goldsmith', 'Goldsmith', null]]);
-  assert.deepEqual(choices('jewelcrafting', 100), [['master-jeweller', 'Master Jeweler', null], ['lapidary', 'Lapidary', 'sockets']]);
+  assert.deepEqual(choices('jewelcrafting', 100), [['master-jeweller', 'Master Jeweler', null], ['lapidary', 'Lapidary', null]]);
   assert.deepEqual([GEMCUTTER, GOLDSMITH, MASTER_JEWELLER, LAPIDARY].map(specDiscipline), ['jewelcrafting', 'jewelcrafting', 'jewelcrafting', 'jewelcrafting']);
-  assert.deepEqual([[50, GEMCUTTER], [50, GOLDSMITH], [100, MASTER_JEWELLER], [100, LAPIDARY]].map(([rank, choice]) => [specOk('jewelcrafting', rank, choice), specOk('smithing', rank, choice)]), [[true, false], [true, false], [true, false], [false, false]]);
+  assert.deepEqual([[50, GEMCUTTER], [50, GOLDSMITH], [100, MASTER_JEWELLER], [100, LAPIDARY]].map(([rank, choice]) => [specOk('jewelcrafting', rank, choice), specOk('smithing', rank, choice)]), [[true, false], [true, false], [true, false], [true, false]]);
 });
 
 test("a piece's enchantment points: Silver its template's, Gold 30% more, Platinum 60% more, a Goldsmith's Silver as Gold; a piece of an older recipe keeps the points it was made with, and what a piece breaks down into did not rise", () => {

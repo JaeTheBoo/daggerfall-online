@@ -175,7 +175,7 @@ test('no box below Master, nor for a piece whose material holds fewer than three
 test('the wiring: the world\'s craft door hands the page\'s other asks to the book, and every craft station draws the box through its own craft door, in its dye and with its gems; Enhanced Plus gives its pickers and its press 40px', () => {
   const world = hostText('src/scenes/world.js');
   assert.match(world, /craft: async \(recipe, \{ clean, heartwood = false, dye = null, \.\.\.more \}\) => \{/);
-  assert.match(world, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, fee: f\.fee > 0 && !press\.home \? f\.fee : 0, name: [^\n]*, seat, \.\.\.more, pay: press\.pay, payAt \}, profMintCraft\);/);
+  assert.match(world, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, fee: press\.home \? 0 : fee, name: [^\n]*, seat, \.\.\.more, pay: press\.pay, payAt \}, profMintCraft\);/);
   const pages = readFileSync(new URL('../../../src/ui/professions/profPages.js', import.meta.url), 'utf8');
   assert.match(pages, /drawMasterBox\(box, kit, r, \{\n\s*station: id, book, state, gems, free, rerender, name: p\.name,\n\s*go: async \(lines\) => p\.craft\?\.\(r\.id, \{ clean: false, dye, gems, master: lines \}\),/, 'one page for every craft station');
   assert.match(PROF_CSS, /\.prof-master-pick \{ min-height: 40px;/);

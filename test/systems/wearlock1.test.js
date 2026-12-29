@@ -43,7 +43,7 @@ function withPack(items, fn) {
     const rowOf = (name) => host.querySelectorAll('.itemrow').find((r) => textOf(r).includes(name)) ?? null;
     const wornOf = (name) => host.querySelectorAll('.wornrow').find((r) => textOf(r).includes(name)) ?? null;
     const actOf = (label) => host.querySelectorAll('.act').find((b) => b.textContent === label) ?? null;
-    /** Turn the pack to a page (PX31: it opens on Weapons; a gem is a Valuable). */
+    /** Turn the pack to a page (PX31: it opens on Weapons; a gem is on Gems). */
     const page = (word) => host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().includes(word))?.onclick();
     try { return fn({ dom, host, e, view, dropped, rowOf, wornOf, actOf, page }); } finally { view.unmount(); }
   });
@@ -90,7 +90,7 @@ test('WEAR-UI the bar: green, red under the line, a blood track when broken, its
     assert.equal(byClass(helm, 'wear')[0]?.className, 'wear worn', 'the worn panel carries it too');
   });
   withPack([mk('Ruby', 'Gems')], ({ rowOf, page }) => {
-    page('valuables');
+    page('gems');
     assert.ok(rowOf('Ruby'), 'the gem\'s page');
     assert.equal(byClass(rowOf('Ruby'), 'wear').length, 0);
     assert.equal(rowOf('Ruby').classList.contains('hasbar'), false);

@@ -109,7 +109,8 @@ No Perfect gem is made this way. It pays 5, 10 or 15 experience a gem made.
 
 **The crafting screen** (`src/ui/professions/stationWindow.js`, `gemCraft/`). One screen serves the three trades: the
 patterns, the materials, the sockets, the odds, the quality boxes and the piece as it will look. A socket opens a picker
-of the gems in the Stores, the bag and the pack.
+of the gems in the Stores, the bag and the pack. At the jeweller's bench the screen has tabs beside Craft: Sockets,
+Socket Kits (`Gem-Sockets.md`) and Combine Gems.
 
 **The record** (`src/net/productRecord.js`). The service signs each affix with its gem and its strength, and what chaos
 left on the piece. The judge holds a piece to them, so a reroll moves an affix only inside its own list. A piece made
@@ -159,4 +160,4 @@ page colours it from the player's own game files (`src/characters/pieceFinish.js
 
 - Gathering tools take no gems yet.
 - Chaos comes only from crafting, not from found gear.
-- The affix for languages waits, and so does a Lapidary's socket work.
+- The affix for languages waits.

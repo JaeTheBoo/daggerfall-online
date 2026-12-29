@@ -10,6 +10,17 @@
 
 import { prepareRealmRecord } from './realm.js';
 import { takeTradeGoods, tradeableRecord } from '../../src/net/realm/realmTradeLaw.js';
+import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
+
+/**
+ * The Stores' origin of what a crafted piece turns into for `character`: gold's where gold bought it, loose where only
+ * its goods were, the character's own where they made it and nobody bought it, else bought.
+ * @param {{ bought_with: string|null, loose: unknown, char_id: string }} piece its products row @param {string} character
+ */
+export function originOfPiece(piece, character) {
+  if (piece.bought_with === 'gold') return Number(piece.loose) === 1 ? LOOSE_ORIGIN : 'gold';
+  return piece.char_id === character && piece.bought_with == null ? 'own' : 'bought';
+}
 
 /**
  * THE RECORD'S OWN CRAFTED PIECE, taken out of a realm record `save` - the piece of `provenance` loose in its pack (the trade's

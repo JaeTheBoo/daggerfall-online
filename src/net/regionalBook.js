@@ -3,7 +3,8 @@
 // nodes stand by the version in force when its roll's half hour began. The book answers at once from what it holds,
 // the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
 // An answer that changes the versions is told, so the gathering host stands its pixels again. The answer says the gems'
-// switches too: whether gem veins stand for this page, whether its crafts take gems, and the share of the enemies' gems.
+// switches too: whether gem veins stand for this page, whether its crafts take gems, whether sockets can be tried for,
+// and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 import { setEnemyGemShare } from './enemyGemShare.js';
 
@@ -42,6 +43,8 @@ export function createRegionalBook({ ask, now }) {
   let gemVeins = false;
   /** Whether the stations' crafts take gems, by the last answer: they do not before the first. */
   let gemCrafting = false;
+  /** Whether a try for a socket is open to this page, by the last answer: it is not before the first. */
+  let sockets = false;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
   let wakePage = null;
   /** @type {Set<() => void>} */
@@ -70,6 +73,7 @@ export function createRegionalBook({ ask, now }) {
     versions = next;
     gemVeins = veinsOpen;
     gemCrafting = answer.data.gems?.crafting === true;
+    sockets = answer.data.gems?.sockets === true;
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
     if (changed) told();
@@ -90,6 +94,12 @@ export function createRegionalBook({ ask, now }) {
       });
   }
 
+  /** Ask where no answer covers now, and tell `wake` once when one comes. @param {() => void} [wake] */
+  function askOnce(wake) {
+    if (now() >= until) askVersions();
+    if (asking) wakePage = wake ?? wakePage;
+  }
+
   return {
     /** The tables a roll whose half hour began at `startMs` draws by, from what the book holds. Asks again where the
      *  roll began past what the last answer covers. @param {number} startMs */
@@ -104,9 +114,14 @@ export function createRegionalBook({ ask, now }) {
     /** Whether the stations' crafts take gems. Asks where no answer covers now, and tells `wake` once when one comes.
      *  @param {() => void} [wake] */
     gemCraftingOpen(wake) {
-      if (now() >= until) askVersions();
-      if (asking) wakePage = wake ?? wakePage;
+      askOnce(wake);
       return gemCrafting;
+    },
+    /** Whether a try for a socket is open to this page, and so are the Socket Kits. Asks and wakes as gemCraftingOpen does.
+     *  @param {() => void} [wake] */
+    socketsOpen(wake) {
+      askOnce(wake);
+      return sockets;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

@@ -56,6 +56,7 @@ import { GROUP_TEMPLATE_INDICES } from '../systems/item/itemTemplatesData.js'; /
 import { CLOTHING_DYES } from '../characters/dyes.js'; // DFU's ten clothing dyes (DyeColors 0-9), one home
 import { textCaught } from './nameFilter.js'; // TEXT-F1: a mark's words, read as a name's (nameFilter.js imports nothing)
 import { alchemyDiscoveryXp } from './alchemyRanks.js';
+import { SOCKET_KITS } from './socketLaw.js'; // a leaf: the six Socket Kits
 
 // ─── THE METALS (PROF0 4.1) ──────────────────────────────────────────
 
@@ -1370,8 +1371,39 @@ export const RECIPES = Object.freeze([
   ...COOKING_RECIPES,
   ...JEWELCRAFTING_RECIPES,
 ]);
-/** Every recipe a piece may have been made by, the retired ones too: what the Market's reads name. */
-export const RECIPES_EVER = Object.freeze([...RECIPES, ...RETIRED_JEWEL_RECIPES]);
+/** The kind of a Socket Kit's recipe. */
+export const SOCKET_KIT_KIND = 'socketKit';
+/** The family the six Socket Kits are sold and ordered in. */
+export const SOCKET_KIT_FAMILY = 'socket-kits';
+/**
+ * The six Socket Kits' recipes, one for each socket (net/socketLaw.js SOCKET_KITS). They stand apart from RECIPES: a kit
+ * has no quality and no first craft, no writ asks for one, and it is made on a tab of its own. `inputs` are the goods
+ * every kit of its kind uses; the gem, and a third kit's ore, are the jeweler's to pick (socketGoods).
+ * @type {readonly Recipe[]}
+ */
+export const SOCKET_KIT_RECIPES = Object.freeze(
+  SOCKET_KITS.map(({ id, product: made, name, templateIndex, attempt }) => {
+    const metal = JEWEL_METALS.find((base) => base.key === attempt.metal);
+    return Object.freeze({
+      id,
+      product: made,
+      name,
+      kind: SOCKET_KIT_KIND,
+      family: SOCKET_KIT_FAMILY,
+      profession: 'jewelcrafting',
+      templateIndex,
+      metal: attempt.metal,
+      material: 0,
+      tier: metal?.tier ?? 1,
+      rank: attempt.rank,
+      pattern: name,
+      madeOf: metal?.word ?? '',
+      inputs: attempt.goods,
+    });
+  }),
+);
+/** Every recipe a piece may have been made by, a kit's and the retired ones too: what the Market's reads name. */
+export const RECIPES_EVER = Object.freeze([...RECIPES, ...SOCKET_KIT_RECIPES, ...RETIRED_JEWEL_RECIPES]);
 const BY_ID = new Map(RECIPES_EVER.map((r) => [r.id, r]));
 /** The southern recipes retired when a plant of both groups became one ingredient, each read as its northern twin, so
  *  a craft kept or written under one still reads. */
@@ -1515,9 +1547,11 @@ export const QUALITY_EFFECTS = Object.freeze([
 ]);
 /** A tool's life by its quality (FORAGE0 14.7): Crude 37 uses, Standard 50, Fine 57, Superior and Masterwork 65. */
 export const TOOL_LIFE = Object.freeze([37, 50, 57, 65, 65]);
+/** The kinds of recipe whose piece takes no quality. */
+const NO_QUALITY_KINDS = Object.freeze(['kit', 'arrows', 'siege', 'dish', SOCKET_KIT_KIND]);
 /** Whether a recipe's piece takes a quality at all: a Repair Kit does not (it is measured by its work); PROF4: nor
  *  arrows (DFU mints a quiver at condition 0 - nothing for a quality to act on) nor the Ram Kit (a siege work). */
-export const takesQuality = (r) => r.kind !== 'kit' && r.kind !== 'arrows' && r.kind !== 'siege' && r.kind !== 'dish'; // PROF9: nor a dish - it is eaten, and its worth is its effect
+export const takesQuality = (r) => !NO_QUALITY_KINDS.includes(r.kind); // PROF9: nor a dish - it is eaten, and its worth is its effect
 /** CRAFT5 (Professions-Arc 41.8): whether a recipe's craft ROLLS a quality - every piece that takes one, and a Repair Kit,
  *  whose quality is its reach (kitReach), never its condition or its weight; the kit stays out of everything takesQuality
  *  rules (a commission's least quality, an auction's Masterwork). */

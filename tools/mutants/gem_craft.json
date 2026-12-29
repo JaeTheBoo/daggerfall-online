@@ -159,7 +159,7 @@
   {
     "name": "GEM-CRAFT-an-old-page-served",
     "file": "server-account/src/professions.js",
-    "old": "  if (gemmed && !mintsGemCraft(mint)) return { error: 'prof-reload' };\n",
+    "old": "  if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };\n",
     "new": "",
     "tests": [
       "test/net/gemcraft_service.test.js"
@@ -169,7 +169,7 @@
   {
     "name": "GEM-CRAFT-gems-while-shut",
     "file": "server-account/src/professions.js",
-    "old": "  if (gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };\n",
+    "old": "  if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };\n",
     "new": "",
     "tests": [
       "test/net/gemcraft_service.test.js"

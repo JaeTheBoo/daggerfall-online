@@ -42,7 +42,14 @@ import {
   GEM_NAMES,
   SOCKET_EMPTY,
 } from '../systems/loot/lootRarity.js'; // LOOT20: the sockets; GEM1: a list of them, every grade of gem
-import { gemsHeld, setGemRefusal, unsetGemRefusal, extractGemRefusal, extractPrice } from '../systems/reforge.js'; // GEM1: and the extraction
+import {
+  gemsHeld,
+  setGemRefusal,
+  unsetGemRefusal,
+  extractGemRefusal,
+  extractPrice,
+  socketsTakeGems,
+} from '../systems/reforge.js'; // GEM1: and the extraction
 import {
   codexRows,
   codexSets,
@@ -276,6 +283,9 @@ export const REFORGE_REFUSALS = Object.freeze({
   get unheld() {
     return t('reforge.refusal.unheld', 'You hold no imprint of that power for it');
   },
+  get online() {
+    return t('reforge.refusal.online', 'Sockets no longer take this gem');
+  },
   none: 'Nothing left to find in this region',
   nowhere: 'No map to scry here',
   family: 'No such kin', // LOOT19
@@ -419,7 +429,10 @@ export function mountReforgeWindow(host, deps) {
   injectSkinStyle();
   const nameOf = deps.nameOf ?? ((it) => String(it?.name ?? ''));
   const exit = () => deps.onExit?.();
-  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter((id) => REFORGE_PAGES[id]); // LOOT16: the guild's four unless the host names its own
+  // the guild's pages unless the host names its own; no Sockets page where no socket takes the pack's gems
+  const pages = (deps.pages ?? REFORGE_GUILD_PAGES).filter(
+    (id) => REFORGE_PAGES[id] && (id !== 'sockets' || socketsTakeGems()),
+  );
   let page = pages.includes(deps.page ?? '') ? deps.page : (pages[0] ?? 'reforge');
   const codexOnly = pages.length === 1 && pages[0] === 'codex';
   const liftOnly = pages.length === 1 && pages[0] === 'lift'; // LOOT16: the temple's

@@ -1,7 +1,7 @@
 // @ts-check
 // The service's signed word on what a professions answer put in a character's pack or laid on a held piece
 // (src/net/realm/madeGrant.js): a brew's potions, a withdrawal's units, a carried harvest's goods and its trophy, a
-// temper, a reforge with Essence. The home holding the character takes in only what such a word names, once. A crafted
+// temper, a reforge with Essence, a try for a socket. The home holding the character takes in only what such a word names, once. A crafted
 // piece needs no word here: its product record, signed at the craft, is its word. The goods are read off the answer
 // the service itself made from its row, and the word's time is the row's: a repeat of the same request carries the
 // same word, so a home that let a spent one go by its time refuses it still.
@@ -19,6 +19,7 @@ const WORKS = Object.freeze({
   '/v1/prof/harvest': 'haul',
   '/v1/prof/temper': 'temper',
   '/v1/prof/reforge': 'reforge',
+  '/v1/prof/socket': 'socket',
 });
 
 /** The row each work's request is kept in, by its id: its time is the work's. */
@@ -29,6 +30,7 @@ const ROWS = Object.freeze({
   haul: 'node_harvests',
   temper: 'prof_tempers',
   reforge: 'prof_reforges',
+  socket: 'prof_sockets',
 });
 
 /** The reforges a piece had when a reforge cost `essence` at `tier`: the count its price doubles by. */
@@ -78,6 +80,7 @@ export function madeGoodsOf(w, r, body = null) {
     const n = reforgesFor(r.tier, r.essence);
     return n === null ? null : [['reforge', r.tier, n, r.seed]];
   }
+  if (w === 'socket') return [['socket', r.gear, r.nth, r.fails, r.hard, r.opened]];
   return null;
 }
 
