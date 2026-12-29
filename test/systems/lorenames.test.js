@@ -273,6 +273,7 @@ test('an instant death does nothing to a hard foe: a spell\'s, never a weapon\'s
 
 test('the game server lands no instant death on a hard foe, and still lands a weapon\'s and an ordinary foe\'s', () => {
   const room = {
+    rest: { holds: () => true },
     _landBlow: () => {
       throw new Error('reached the blow');
     },

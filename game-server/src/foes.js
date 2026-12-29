@@ -788,6 +788,8 @@ export class RoomFoes {
    * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
+    // one that left while a blow was on its way: it stands in another room now, or nowhere, and falls there if at all
+    if (!this.rest.holds(f)) return 0;
     // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
     if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;

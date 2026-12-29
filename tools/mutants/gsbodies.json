@@ -553,7 +553,7 @@
   {
     "name": "GSBODY-a-standing-rooms-body-read-as-let-go",
     "file": "game-server/src/loot.js",
-    "old": "    return !!foe?.enc && this.foes.rest.get(foe.i) !== foe;",
+    "old": "    return !!foe && !this.foes.rest.holds(foe);",
     "new": "    return !!foe?.enc;",
     "tests": [
       "test/server/gameserver_cellpage.test.js"

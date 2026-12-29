@@ -1,0 +1,56 @@
+[
+  {
+    "name": "CARRIEDFOE-the-room-it-left-runs-its-rounds",
+    "file": "game-server/src/spells.js",
+    "old": "      if (!this.room.rest.holds(f)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "CARRIEDFOE-a-late-blow-lands-on-one-that-left",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!this.rest.holds(f)) return 0;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "CARRIEDFOE-only-the-rooms-own-are-held",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return !f.enc || this.get(f.i) === f;",
+    "new": "    return !f.enc;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "CARRIEDFOE-every-foe-is-held",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return !f.enc || this.get(f.i) === f;",
+    "new": "    return true;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "CARRIEDFOE-another-under-its-number-is-it",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return !f.enc || this.get(f.i) === f;",
+    "new": "    return !f.enc || this.byId.has(f.i);",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "CARRIEDFOE-the-dungeons-own-are-not-held",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return !f.enc || this.get(f.i) === f;",
+    "new": "    return this.get(f.i) === f;",
+    "tests": [
+      "test/server/gameserver_spells.test.js"
+    ]
+  }
+]
