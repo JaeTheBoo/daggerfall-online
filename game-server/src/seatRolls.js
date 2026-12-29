@@ -5,7 +5,7 @@
 // their powers in every worker that rolls. A foe's blow at a seat runs through here too, its scale held out.
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
-import { asLootSeat, lootSeatMemory, lootStrikeKept } from '../../src/systems/loot/lootPowers.js';
+import { asLootSeat, lootBlocked, lootSeatMemory, lootStrikeKept } from '../../src/systems/loot/lootPowers.js';
 import { asSetSeat, setSeatMemory, setStrikeKept } from '../../src/systems/sigil/sigilSetPowers.js';
 import { asSeated } from '../../src/systems/ownPowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
@@ -162,6 +162,17 @@ export function rollAtSeatHeard(entity, seat, roll) {
 export function dodgingWords(resolution, landed) {
   const word = dodgingWord(resolution, landed);
   return word ? { dw: GS_HARM_DODGING[/** @type {'dodge'|'graze'} */ (word)] } : {};
+}
+
+/**
+ * A `harm` frame's word for a foe's blow that the seat's shield blocked (`bl`), which arms Shield Counter in the seat's
+ * own memory here, and in the page's as it reads the word.
+ * @param {any} seat @param {any} resolution the blow's resolution (rollAtSeatHeard)
+ */
+export function blockWords(seat, resolution) {
+  if (!resolution?.shieldBlocked) return {};
+  asSeat(seat.sheet, () => lootBlocked(seat.sheet));
+  return { bl: 1 };
 }
 
 /**

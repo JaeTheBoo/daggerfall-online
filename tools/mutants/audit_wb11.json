@@ -140,7 +140,7 @@
   {
     "name": "AUDIT-WB11-W3-the-bucket-at-eight",
     "file": "src/net/wire.js",
-    "old": "export const GATE_HZ_MAX = 28;",
+    "old": "export const GATE_HZ_MAX = 54;",
     "new": "export const GATE_HZ_MAX = 8;",
     "tests": [
       "test/net/gate/audit_wb11.test.js"

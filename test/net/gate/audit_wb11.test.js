@@ -159,7 +159,7 @@ test('AUDIT WB11 W3 ONE BLOW, ONE TOKEN: every frame of one blow (its `q`) on a 
   h.c.hostHit({ i: 2, d: 10, r: HIT_KINDS.Melee });
   assert.deepEqual([h.sent.map((m) => m.q), h.hsent.map((m) => m.q)], [[1], [1, 1, 2, 3]], 'him and two of his host by one swing: one sequence');
   h.c.leave(); clean();
-  assert.ok(W.GATE_HZ_MAX >= 2 * (GB.HOST_STANDING_MAX + 1), 'two swings a second through a pack of his host and him pass the frame bucket');
+  assert.ok(W.GATE_HZ_MAX >= 4 * (GB.HOST_STANDING_MAX + 1), 'four swings a second through a pack of his host and him pass the frame bucket');
 });
 
 test('AUDIT WB11 W4 one of his host still rising out of the stone is met where it is DRAWN - its offered body sinks with its sprite and stands at its hover once risen (it was offered whole from its first moment: a shaft stopped by nothing seen) (mutant: the sink not followed)', () => {

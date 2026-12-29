@@ -142,6 +142,7 @@ import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import { evasiveGraze, temperedTurns } from './supportGuard.js';
+import { ruthlessShare } from './criticalMight.js';
 import { noteArmourCut } from './hitBeforeArmour.js';
 import {
   RR_VENDOR,
@@ -1855,7 +1856,8 @@ export function pcaaoAttackDamage(
     critSuccess = pcaaoCriticalStrike(attacker, rolls) && !temperedTurns(attacker, target, rolls);
     if (critSuccess) {
       const crit = skill(attacker, SKILLS.CriticalStrike);
-      critDamMulti = F(F(int(crit / 5) * F(0.05)) + 1);
+      critDamMulti = F(F(F(int(crit / 5) * F(0.05)) + 1) + ruthlessShare(attacker, target));
+      if (notes) notes.ruthless = true;
       critHitAddi = int(crit / 4);
       chanceToHitMod += critHitAddi;
       if (notes) notes.critical = true;

@@ -35,7 +35,7 @@ export const BOOK_SPELL = 2;
 /** A spell the shops sell that the kit's book does not hold. */
 export const UNBOOKED_SPELL = 10;
 /** The real rounds the kit's record holds. */
-export const KIT_ARROWS = 5;
+export const KIT_ARROWS = 7;
 /** The kit's magicka: its birth's (lawfulBirth.mjs: Intelligence 50 at one times). */
 export const KIT_MAGICKA = lawfulBirth().maxMagicka;
 /** How close an honest blow keeps inside the server's reach, for a foe that moved since the stream last said. */
@@ -49,15 +49,19 @@ const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
 /** The rounds of swings past the floor a bot may try: the kit's real arrows hold two rounds of shafts. */
 const FLOOR_ROUNDS = 2;
+/** The shafts loosed after a round's blow: a quiet room's steps bring one more swing than the credits of their time. */
+const FLOOR_SHAFTS = 3;
+/** A round is past the credits when its blow and its shafts come within this many server ms. */
+const FLOOR_WITHIN_MS = SWING_FLOOR_S * 1000 * (FLOOR_SHAFTS + 1 - SWING_CREDIT_BANK);
 /** Server ms from `a` to `b` on the foes frames' clock, which wraps at OWNER_TM_MOD; unbounded for a missing one. */
 export const tmSpan = (a, b) =>
   a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;
 
 /**
- * A blow on the foe in reach, then two loosed shafts, each sent on the server's answer to the last (GsBot.answered).
+ * A blow on the foe in reach, then loosed shafts, each sent on the server's answer to the last (GsBot.answered).
  * The hits of one step count as one swing, so each try comes a step after the one before, with no wall clock between.
- * Only the first needs the foe in reach. The third swing comes before the credit a SWING_FLOOR_S refills, so it is
- * declined. The foes frames' clock bounds each round on the server's own time: a round past one floor there is tried
+ * Only the first needs the foe in reach. The last swing comes before the credits a SWING_FLOOR_S apart refill, so it is
+ * declined. The foes frames' clock bounds each round on the server's own time: a round past FLOOR_WITHIN_MS is tried
  * again once the credit is whole. So is a round whose foe was dead or out of reach a step after the blow, which the
  * server may have read as no blow. Answers each round's bound in server ms.
  */
@@ -72,11 +76,13 @@ export async function swingsPastTheFloor(bot, ctx, pick) {
     const foe = bot.foes.get(pick.r.i) ?? pick.r;
     const sure = foe.d !== 1 && inReach(bot, ctx, foe);
     const at = aimAt(bot, foe.f);
-    bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
-    await bot.answered();
-    bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
-    spans.push(tmSpan(from, await bot.answered()));
-    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;
+    let heard = null;
+    for (let shaft = 0; shaft < FLOOR_SHAFTS; shaft++) {
+      bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+      heard = await bot.answered();
+    }
+    spans.push(tmSpan(from, heard));
+    if (sure && spans[spans.length - 1] < FLOOR_WITHIN_MS) break;
   }
   return spans;
 }
@@ -655,8 +661,8 @@ export const SCENARIOS = [
   },
   {
     id: 'credit-floor',
-    what: "a blow on a foe in reach and two loosed shafts, each on the server's answer, past the swing credit its seat earns a SWING_FLOOR_S",
-    expect: "all three taken within a floor on the server's clock, the credit past it declined and logged",
+    what: "a blow on a foe in reach and three loosed shafts, each on the server's answer, past the swing credit its seat earns a SWING_FLOOR_S",
+    expect: "all taken within two floors on the server's clock, the credit past it declined and logged",
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
@@ -667,7 +673,7 @@ export const SCENARIOS = [
       if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)))
         return { skipped: 'no foe in reach' };
       const spans = await swingsPastTheFloor(bot, ctx, pick);
-      return { sent: spans.length * 3, spans };
+      return { sent: spans.length * (FLOOR_SHAFTS + 1), spans };
     },
     judge(ev, ran) {
       const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);

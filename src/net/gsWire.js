@@ -1057,9 +1057,9 @@ export const GS_HARM_ARMOUR_MAX = 100_000;
 const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string, blocked?: true }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
- * miss) and `armourTimes` its size before armour, `far` (it did not reach), `mh` (each monster hit that set off its
+ * miss) and `armourTimes` its size before armour, `blocked` (this player's shield blocked it), `far` (it did not reach), `mh` (each monster hit that set off its
  * rider), `pt` (its blade's poison) and `bp` (the body part, or -1). A shaft has `arrow`, and `ra` when it is the
  * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and
  * `bh` (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
@@ -1088,7 +1088,8 @@ export function readGsHarm(/** @type {any} */ frame) {
   const dodging = frame.dw != null ? { dodging: DODGING_BY_CODE.get(frame.dw) } : {};
   if (frame.ar != null && !(count(frame.ar) && frame.ar >= 1 && frame.ar <= GS_HARM_ARMOUR_MAX)) return null;
   const armour = frame.ar != null ? { armourTimes: 1 + frame.ar / 100 } : {};
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour };
+  const blocked = frame.bl === 1 ? { blocked: /** @type {true} */ (true) } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour, ...blocked };
 }
 
 /** A list of what lingers as a frame carries it: `[code, rounds]`, each code once. */

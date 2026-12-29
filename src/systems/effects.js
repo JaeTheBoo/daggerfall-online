@@ -727,7 +727,7 @@ function foeSpellScaled(damage, caster, target) {
 }
 /** SOFTCAP2: and a MENTORED player takes a foe's spell as it takes a foe's blow - at the mentored health pool
  *  (mentorMode.js damageTakenMult, formulas.js's own tail for blows). `target` optional: without it, as before. */
-export const casterDamageScaled = (n, ent, target = null, school = null) => {
+export const casterDamageScaled = (n, ent, target = null, school = null, element = null) => {
   let v = foeSpellScaled(n, ent, target);
   if (v > 0 && target?.isPlayer && !target.peer && !ent?.isPlayer) {
     const m = mentorDamageTakenMult(target);
@@ -738,7 +738,7 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
   // floor of one; a spell the throw turned whole stays nothing. SCHOOLS3: `school` the school the effect is cast in
   // (spellcost.js castSchool - a signature spell's path's), Destruction's when none is said.
   if (v > 0) {
-    const p = spellPowerMult(ent, target, school == null ? {} : { school });
+    const p = spellPowerMult(ent, target, { element, ...(school == null ? {} : { school }) });
     if (p !== 1) v = Math.max(1, Math.round(v * p));
   }
   return v;
@@ -750,7 +750,7 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
  *  applies via liveStat / hasActiveEffect). */
 function runEffectRound(a, target, sinks, rolls) {
   if (a.kind === 'continuousDamage') {
-    const n = casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
+    const n = casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school, a.element);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
     // AUDIT 68 S19-round-ticks-player-provenance: the tick is DamageHealthFromSource(caster) - the player's blow only
     // when the player cast it (no caster is the player, hostMagic's `!caster` law). A round sink bills nobody else.
     // DUEL1: and the entry's duel tag rides along - a duel's damage over time (bundleDuel) stops at the duel's floor
@@ -1164,7 +1164,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       continue;
     }
     if (isDamageHealth(e)) {
-      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
+      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e), spell.element);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
       out.damage += n;
       if (n > 0 && sinks.hurt) sinks.hurt(n, { element: spell.element ?? null });   // BOSS-TRAITS: the spell's element (a resistance reads it - systems/bossTraits.js)
       // DamageHealthFromSource runs HandleAttackFromSource whatever the

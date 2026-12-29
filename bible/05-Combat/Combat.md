@@ -71,7 +71,7 @@ every fight.
   where better (Mac). Short blades swing faster (the owner).
 - A short blade's blow lands again in smaller follow-up hits, more of them the smaller the blade (the owner).
 - A bow's quick shot loses damage, and the game shows the pace at the crosshair and on the Stats page (the owner).
-- A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
+- A blow is never quicker than 0.25 s, or 0.45 s in a fight between players, or slower than 2 s. A frame is never zero.
 - A melee strike takes the same time whichever way it goes, with a weapon, bare hands or a werewolf's claws (the owner).
 - The Morrowind arm's blows scale with attack speed (Mac).
 - A backstab always lands its whole bonus, never by chance. The bonus is the bigger of the skill's flat damage and 1.5

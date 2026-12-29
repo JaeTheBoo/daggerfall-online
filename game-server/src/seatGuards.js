@@ -32,8 +32,8 @@ export const GUARD_CLOCK_SLACK_MS = 1000;
 export const GUARD_LINE_SLACK = 0.1;
 /** A guard keeps whole points and carries the fraction, so a blow may lose this many points more than its share. */
 export const GUARD_CARRY = 1;
-/** How much farther than Hold Fast's reach, in metres, a foe may stand on the server and still count as near. */
-const HOLD_FAST_SLACK_M = 2;
+/** How much farther than an affix's reach, in metres, a foe may stand on the server and still count as near. */
+const CROWD_SLACK_M = 2;
 /** A blow the guild's mercy turns leaves this share of the maximum (playerEntity.js, DFU's SetHealth). */
 const MERCY_LEAVES = 0.1;
 /** Stendarr's mercy: a rank in this many (guildServices.js avoidDeath, DFU's Random.Range(0, 50) < rank). */
@@ -133,10 +133,13 @@ const supportGuards = (sheet) => ({
   ward: entitySupport(sheet, 'ward'),
 });
 
-/** How many of the room's `foes` that fight players stand near enough to `at` for Hold Fast. @param {any[]} foes @param {number[]|null|undefined} at */
-export function foesNear(foes, at) {
+/**
+ * How many of the room's `foes` that fight players stand within `metres` of `at`, for Hold Fast and Outnumbered.
+ * @param {any[]} foes @param {number[]|null|undefined} at @param {number} [metres] Hold Fast's reach where none is said
+ */
+export function foesNear(foes, at, metres = HOLD_FAST_M) {
   if (!at) return 0;
-  const near = HOLD_FAST_M + HOLD_FAST_SLACK_M;
+  const near = metres + CROWD_SLACK_M;
   return foes.filter((foe) => foeHostile(foe) && Math.hypot(foe.ai.feet[0] - at[0], foe.ai.feet[1] - at[1], foe.ai.feet[2] - at[2]) <= near).length;
 }
 

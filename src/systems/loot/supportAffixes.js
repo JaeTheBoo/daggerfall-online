@@ -3,29 +3,22 @@
 // and gathering, and the one that holds all nine languages. Here is what each may be: its values, the gear that holds
 // it, how it reads, and the most that everything worn gives together. What each does is in supportPowers.js and in the
 // systems it names. The loot ladder (lootRarity.js) lays these beside its older kinds, so this file never imports it.
-import { MATERIAL_FAMILY, familyOfNative, isShieldTemplate } from '../armorMaterials.js';
+import { MATERIAL_FAMILY, familyOfNative } from '../armorMaterials.js';
 import { rriNativeMaterialValue } from '../roleplayRealismItems/rriItems.js';
-import { SLOT_RULES } from '../../characters/equipRules.js';
 import { SKILLS } from '../skills.js';
 import { t } from '../textManager.js';
+import {
+  ACCESSORY_GEAR,
+  ARMOUR_GEAR,
+  CLOTHING_GEAR,
+  WEAPON_GEAR,
+  affixBands,
+  isFootwear,
+  isShieldPiece,
+  specialKind,
+} from './affixShape.js';
 import { worthText } from './lineWorth.js';
 import { APOTHECARY_MOST, GATHERER_MOST, HEALING_HANDS_MOST, LASTING_MOST } from './supportRules.js';
-
-/** @typedef {{ id: string, param?: any, value: any }} AffixLine an affix, its value a number or a range in words */
-/** @typedef {{ magic: readonly number[], rare: readonly number[], legendary: readonly number[] }} AffixBands */
-
-const CLOTHING = ['MensClothing', 'WomensClothing'];
-const ACCESSORIES = Object.freeze(['Jewellery']);
-const ARMOUR = Object.freeze(['Armor']);
-const WEAPONS = Object.freeze(['Weapons']);
-
-/** Whether a piece is worn on the feet: Boots, or shoes, sandals and boots in clothing. @param {any} item */
-export function isFootwear(item) {
-  const table = item?.group === 'Armor' || CLOTHING.includes(item?.group) ? SLOT_RULES[item.group] : null;
-  return table?.[item.templateIndex]?.slot === 'Feet';
-}
-/** @param {any} item */
-const isShield = (item) => item?.group === 'Armor' && isShieldTemplate(item.templateIndex);
 
 /** The nine languages, which one affix raises together. */
 export const LANGUAGES = Object.freeze([
@@ -42,34 +35,31 @@ export const LANGUAGES = Object.freeze([
 /** The elements a sworn Revenant's added damage can have. */
 export const SWORN_ELEMENTS = Object.freeze(['fire', 'frost', 'shock']);
 
-/** @returns {Readonly<AffixBands>} */
-const bands = (magic, rare, legendary) => Object.freeze({ magic, rare, legendary });
-
 /** The values each kind rolls at each rarity, in points: per cent, unless lineWorth.js pays a point otherwise. */
 export const SUPPORT_RANGES = Object.freeze({
-  tongues: bands([5, 10], [10, 20], [20, 30]),
-  bracing: bands([5, 10], [10, 15], [15, 20]),
-  spellguard: bands([2, 4], [4, 7], [7, 10]),
-  tempered: bands([5, 10], [10, 15], [15, 20]),
-  guarding: bands([2, 4], [4, 7], [7, 10]),
-  evasive: bands([1, 2], [2, 3], [3, 4]),
-  vigour: bands([1, 2], [2, 4], [4, 6]),
-  recovery: bands([5, 8], [8, 12], [12, 15]),
-  holdFast: bands([1, 1], [2, 2], [3, 3]),
-  wearying: bands([1, 2], [2, 4], [4, 6]),
-  weakening: bands([1, 1], [2, 2], [3, 3]),
-  deepReserve: bands([1, 2], [2, 4], [4, 6]),
-  lasting: bands([5, 10], [10, 15], [15, 20]),
-  magicFind: bands([4, 8], [8, 12], [12, 18]),
-  springstep: bands([10, 20], [20, 30], [30, 40]),
-  longStride: bands([2, 4], [4, 7], [7, 10]),
-  ward: bands([2, 3], [3, 5], [5, 8]),
-  healingHands: bands([4, 8], [8, 12], [12, 18]),
-  apothecary: bands([5, 10], [10, 20], [20, 30]),
-  swornMight: bands([5, 10], [10, 15], [15, 25]),
-  swornElement: bands([3, 5], [5, 10], [10, 15]),
-  swornBond: bands([10, 15], [15, 25], [25, 35]),
-  gatherer: bands([2, 4], [4, 7], [7, 10]),
+  tongues: affixBands([5, 10], [10, 20], [20, 30]),
+  bracing: affixBands([5, 10], [10, 15], [15, 20]),
+  spellguard: affixBands([2, 4], [4, 7], [7, 10]),
+  tempered: affixBands([5, 10], [10, 15], [15, 20]),
+  guarding: affixBands([2, 4], [4, 7], [7, 10]),
+  evasive: affixBands([1, 2], [2, 3], [3, 4]),
+  vigour: affixBands([1, 2], [2, 4], [4, 6]),
+  recovery: affixBands([5, 8], [8, 12], [12, 15]),
+  holdFast: affixBands([1, 1], [2, 2], [3, 3]),
+  wearying: affixBands([1, 2], [2, 4], [4, 6]),
+  weakening: affixBands([1, 1], [2, 2], [3, 3]),
+  deepReserve: affixBands([1, 2], [2, 4], [4, 6]),
+  lasting: affixBands([5, 10], [10, 15], [15, 20]),
+  magicFind: affixBands([4, 8], [8, 12], [12, 18]),
+  springstep: affixBands([10, 20], [20, 30], [30, 40]),
+  longStride: affixBands([2, 4], [4, 7], [7, 10]),
+  ward: affixBands([2, 3], [3, 5], [5, 8]),
+  healingHands: affixBands([4, 8], [8, 12], [12, 18]),
+  apothecary: affixBands([5, 10], [10, 20], [20, 30]),
+  swornMight: affixBands([5, 10], [10, 15], [15, 25]),
+  swornElement: affixBands([3, 5], [5, 10], [10, 15]),
+  swornBond: affixBands([10, 15], [15, 25], [25, 35]),
+  gatherer: affixBands([2, 4], [4, 7], [7, 10]),
 });
 
 /** The most that everything a character wears gives of each kind together, in what its points pay. Guarding has no top of
@@ -188,96 +178,100 @@ const SWORN_ELEMENT_WORDS = Object.freeze({
 /** The name a piece takes from the nine languages, by its rarity. */
 const TONGUES_SUFFIX = Object.freeze(['of Speech', 'of Tongues', 'of Every Tongue']);
 
-/**
- * A kind as the ladder holds one (lootRarity.js AFFIX_KINDS). All but the languages are special affixes, which roll in a
- * door's last pass and never name a piece.
- * @param {readonly string[]} groups @param {(line: AffixLine) => string} label @param {Record<string, any>} [extra]
- */
-const kind = (groups, label, extra = {}) =>
-  Object.freeze({ slot: null, groups, params: null, proc: true, word: () => '', label, ...extra });
-
-/** Every kind of this file, as the ladder's table holds them. */
+/** Every kind of this file, as the ladder's table holds them. All but the languages are special affixes. */
 export const SUPPORT_KINDS = Object.freeze({
-  tongues: kind(ACCESSORIES, (a) => t('loot.line.tongues', '+{value} to all nine languages', { value: a.value }), {
-    slot: 'suffix',
-    proc: false,
-    word: (/** @type {number} */ band) => TONGUES_SUFFIX[band],
-  }),
-  bracing: kind(ARMOUR, (a) =>
+  tongues: specialKind(
+    ACCESSORY_GEAR,
+    (a) => t('loot.line.tongues', '+{value} to all nine languages', { value: a.value }),
+    {
+      slot: 'suffix',
+      proc: false,
+      word: (/** @type {number} */ band) => TONGUES_SUFFIX[band],
+    },
+  ),
+  bracing: specialKind(ARMOUR_GEAR, (a) =>
     t('loot.line.bracing', '-{share}% from the part of a hit above a quarter of your health', { share: a.value }),
   ),
-  spellguard: kind(ARMOUR, (a) => t('loot.line.spellguard', '-{share}% enemy spell damage', { share: a.value })),
-  tempered: kind(ARMOUR, (a) =>
+  spellguard: specialKind(ARMOUR_GEAR, (a) =>
+    t('loot.line.spellguard', '-{share}% enemy spell damage', { share: a.value }),
+  ),
+  tempered: specialKind(ARMOUR_GEAR, (a) =>
     t('loot.line.tempered', '{chance}% chance that a critical hit on you is a normal one', { chance: a.value }),
   ),
-  guarding: kind(ARMOUR, (a) => t('loot.line.guarding', '+{chance}% shield block chance', { chance: a.value }), {
-    fits: isShield,
-  }),
-  evasive: kind(ARMOUR, (a) =>
+  guarding: specialKind(
+    ARMOUR_GEAR,
+    (a) => t('loot.line.guarding', '+{chance}% shield block chance', { chance: a.value }),
+    {
+      fits: isShieldPiece,
+    },
+  ),
+  evasive: specialKind(ARMOUR_GEAR, (a) =>
     t('loot.line.evasive', '+{chance}% chance that a hit only grazes you', { chance: a.value }),
   ),
-  vigour: kind(Object.freeze([...ACCESSORIES, ...ARMOUR]), (a) =>
+  vigour: specialKind(Object.freeze([...ACCESSORY_GEAR, ...ARMOUR_GEAR]), (a) =>
     t('loot.line.vigour', '+{share}% maximum health', { share: a.value }),
   ),
-  recovery: kind(ACCESSORIES, (a) =>
+  recovery: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.recovery', '{share}% of each hit healed over 10 seconds', { share: a.value }),
   ),
-  holdFast: kind(ACCESSORIES, (a) =>
+  holdFast: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.holdFast', '-{share}% damage taken for each enemy that fights you nearby', {
       share: worthText('holdFast', null, a.value),
     }),
   ),
-  wearying: kind(WEAPONS, (a) =>
+  wearying: specialKind(WEAPON_GEAR, (a) =>
     t('loot.line.wearying', 'Each hit drains {points} of the enemy’s fatigue', { points: a.value }),
   ),
-  weakening: kind(WEAPONS, (a) =>
+  weakening: specialKind(WEAPON_GEAR, (a) =>
     t('loot.line.weakening', 'Each hit lowers the enemy’s damage by {share}%, up to 5 times', { share: a.value }),
   ),
-  deepReserve: kind(Object.freeze([...ACCESSORIES, ...CLOTHING]), (a) =>
+  deepReserve: specialKind(Object.freeze([...ACCESSORY_GEAR, ...CLOTHING_GEAR]), (a) =>
     t('loot.line.deepReserve', '+{share}% maximum magicka', { share: a.value }),
   ),
-  lasting: kind(ACCESSORIES, (a) =>
+  lasting: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.lasting', 'Your helpful spells last {share}% longer', { share: a.value }),
   ),
-  magicFind: kind(Object.freeze([...ACCESSORIES, ...CLOTHING]), (a) =>
+  magicFind: specialKind(Object.freeze([...ACCESSORY_GEAR, ...CLOTHING_GEAR]), (a) =>
     t('loot.line.magicFind', '+{share}% magic find', { share: a.value }),
   ),
-  springstep: kind(
-    Object.freeze([...ARMOUR, ...CLOTHING]),
+  springstep: specialKind(
+    Object.freeze([...ARMOUR_GEAR, ...CLOTHING_GEAR]),
     (a) => t('loot.line.springstep', '+{share}% jump height', { share: a.value }),
     { fits: isFootwear },
   ),
-  longStride: kind(
-    Object.freeze([...ARMOUR, ...CLOTHING]),
+  longStride: specialKind(
+    Object.freeze([...ARMOUR_GEAR, ...CLOTHING_GEAR]),
     (a) => t('loot.line.longStride', '+{share}% speed on foot', { share: a.value }),
     { fits: isFootwear },
   ),
-  ward: kind(ARMOUR, (a) => t('loot.line.ward', 'A ward worth {share}% of your health', { share: a.value })),
-  healingHands: kind(ACCESSORIES, (a) =>
+  ward: specialKind(ARMOUR_GEAR, (a) =>
+    t('loot.line.ward', 'A ward worth {share}% of your health', { share: a.value }),
+  ),
+  healingHands: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.healingHands', 'Your healing spells restore {share}% more', { share: a.value }),
   ),
-  apothecary: kind(Object.freeze([...ACCESSORIES, ...CLOTHING]), (a) =>
+  apothecary: specialKind(Object.freeze([...ACCESSORY_GEAR, ...CLOTHING_GEAR]), (a) =>
     t('loot.line.apothecary', 'Potions heal {share}% more and last {share}% longer', { share: a.value }),
   ),
-  swornMight: kind(ACCESSORIES, (a) =>
+  swornMight: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.swornMight', '+{share}% health and damage for your sworn Revenants', { share: a.value }),
   ),
-  swornElement: kind(
-    ACCESSORIES,
+  swornElement: specialKind(
+    ACCESSORY_GEAR,
     (a) => SWORN_ELEMENT_WORDS[/** @type {keyof typeof SWORN_ELEMENT_WORDS} */ (a.param)](a.value),
     { params: SWORN_ELEMENTS },
   ),
-  swornBond: kind(ACCESSORIES, (a) =>
+  swornBond: specialKind(ACCESSORY_GEAR, (a) =>
     t('loot.line.swornBond', 'Your sworn Revenants get up {share}% faster and lose {share}% less loyalty', {
       share: a.value,
     }),
   ),
-  gatherer: kind(Object.freeze(CLOTHING), (a) =>
+  gatherer: specialKind(CLOTHING_GEAR, (a) =>
     t('loot.line.gatherer', '{chance}% chance of one more material when you gather', { chance: a.value }),
   ),
 });
 
-/** Whether an affix kind is one of this file's, which the switch `newAffixes` stops new gear rolling. @param {string} id */
+/** Whether an affix kind is one of this file's. @param {string} id */
 export const isSupportKind = (id) => Object.hasOwn(SUPPORT_KINDS, id);
 /** Their ids, in the ladder's order. */
 export const SUPPORT_IDS = Object.freeze(Object.keys(SUPPORT_KINDS));

@@ -45,6 +45,7 @@ import { EQUIP_SLOTS } from '../systems/equip.js';
 import { sigilDueling } from '../systems/sigil/sigil.js';
 import { FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { spendAmmoFor, ammoCountFor } from '../systems/inventory.js';
+import { techniqueCooldown } from '../systems/loot/attackSpeed.js';
 import { tallySwingSkills, SWING_FATIGUE_COST, backstabSkillOf } from '../scenes/hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js'; // TECH-BACKSTAB: the hosts' own back test
 import { playerDoor } from '../systems/playerDoor.js';
@@ -700,7 +701,7 @@ function pay(hand, ctx, use) {
   const n = techniqueFatigue(hand.tech);
   if (ctx.door?.drainFatigue) ctx.door.drainFatigue(n);
   else ctx.entity.fatigue = Math.max(0, (ctx.entity.fatigue ?? 0) - n);
-  _s.wait[TECH_INDEX[hand.id]] = hand.tech.cooldown;
+  _s.wait[TECH_INDEX[hand.id]] = techniqueCooldown(ctx.entity, hand.tech);
   tellTechniqueUsed(hand.id, use, ctx.entity);
 }
 

@@ -9,7 +9,7 @@ import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { castHelpOf, helpedRounds } from '../../src/systems/spell/spellHelp.js';
 import { dice100 } from '../../src/combat/formulas.js';
-import { near } from '../../src/systems/loot/lootPowers.js';
+import { near } from '../../src/systems/loot/foeReach.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { servedRecord } from '../../src/systems/ownPowers.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src/systems/spellcast.js';
@@ -31,7 +31,7 @@ import { unveil } from './seatConceal.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
-import { castTold } from './seatPowers.js';
+import { castTold, inCrowd } from './seatPowers.js';
 import { castPayment, payCast } from './castPayment.js';
 import { ledFatigueDrain } from './ledFoes.js';
 import { usedItem, liveTrap } from './itemSpells.js';
@@ -577,11 +577,13 @@ export class RoomSpells {
       this.room,
       { seat, target: f, foe: null, spell, via },
       () =>
-        asSeat(seat.sheet, () => {
-          const landed = applySpell(spellOnFoe(spell, level, f.entity), level, f.entity, sinks, this.room.rolls, caster);
-          if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
-          return landed;
-        }),
+        inCrowd(this.room, seat, () =>
+          asSeat(seat.sheet, () => {
+            const landed = applySpell(spellOnFoe(spell, level, f.entity), level, f.entity, sinks, this.room.rolls, caster);
+            if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
+            return landed;
+          }),
+        ),
       (landed) => ({ landed: !!landed, resisted: landed?.resisted, reflected: landed?.reflected, absorbed: landed?.absorbed }),
     );
     noteChallenge(seat, f, this.room.nowMs, this.room);

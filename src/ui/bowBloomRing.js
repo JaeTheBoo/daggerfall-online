@@ -2,7 +2,7 @@
 // BOW-BLOOM's ring: a circle round the screen's centre the size of the bow's bloom, drawn while it is open. Started
 // by the first bloomed shot (bowShotAim), so no host wires it; the bow's pace mark starts with it. A departure: DFU
 // has no bloom.
-import { bowBloomNow, bowBloomShot, bowKindOf, bowShotStamp } from '../combat/bowBloom.js';
+import { bowBloomNow, bowBloomShot, bowShotStamp, ownBowKind } from '../combat/bowBloom.js';
 import { startBowPaceMark } from './bowPaceMark.js';
 import { fieldOfView } from './viewSettings.js';
 
@@ -54,7 +54,7 @@ function startRing() {
 export function bowShotAim(dir, weapon = null) {
   startRing();
   startBowPaceMark();
-  return bowBloomShot(dir, undefined, undefined, bowKindOf(weapon));
+  return bowBloomShot(dir, undefined, undefined, ownBowKind(weapon));
 }
 /** The dungeon lane's `extra` for a player's shot: BOW-FAST's stacks and BOW-KINDS' pull for a bow's (a gun's none), and a
  *  conjured round's word. */

@@ -42,7 +42,7 @@ import { FEATURES, checkFeatures } from '../../src/systems/features.js';
 import '../../src/world/landView.js';   // RF4: the condensed rows' lanes register themselves; checkFeatures reads them
 import '../../src/world/outdoors.js';
 import '../../src/systems/featureLanes.js';   // FT18: the wind, the quick slots and the blood lanes register themselves too
-import { SUPPORT_IDS, isSupportKind } from '../../src/systems/loot/supportAffixes.js';
+import { NEWER_KINDS, isNewerKind } from '../../src/systems/loot/newerAffixes.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import { AETHERIC_RECORDS } from '../../src/systems/aetheric.js';   // SET6: the test room shows the Aetheric rung too (RAID4b: the raids' sets with it)
 import { TECHNIQUE_IDS } from '../../src/combat/technique/techniqueRoster.js';   // TECH1: the Test Room lays one Rare a technique
@@ -172,14 +172,14 @@ test('LR1: the odds follow the SOURCE - monotone in tier, luck and boss, capped,
 test('LR2: the affix kinds - six, each banded per tier, each with a word for the name and a line for the tooltip', () => {
   // LOOT4 (bible/06-Systems/Loot-Arc.md section 6): the six numbers LR1 shipped, and five that DO something after them
   // LOOT14 (bible/06-Systems/Loot-II-Arc.md section 6): and the wardrobe's own three, after every kind before them
-  assert.deepEqual(LR.AFFIX_IDS.filter((id) => !LR.AFFIX_KINDS[id].proc), ['damage', 'armor', 'weight', 'stat', 'resist', 'skill', 'standing', 'warmth', 'dry', 'tongues']);
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => !LR.AFFIX_KINDS[id].proc), ['damage', 'armor', 'weight', 'stat', 'resist', 'skill', 'standing', 'warmth', 'dry', 'tongues', 'statPct']);
   // TECH1 (bible/05-Combat/Weapon-Techniques.md): a weapon's technique is a kind after every kind, and in no pool - never
   // drawn by the numbers' pass, the proc line, the Exalted, a curse or the Reforge (its door's own pass)
   assert.deepEqual(Object.keys(LR.AFFIX_KINDS).filter((id) => !LR.AFFIX_IDS.includes(id)), ['technique', 'enchantment', 'tradeoff'], 'nor are the two that only a gem of a craft gives');
-  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc), ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring', 'unburdened', ...SUPPORT_IDS.filter((id) => id !== 'tongues')]);   // CAST-SPEED: after every kind before it; PIN MOVED (BAL9c): the caster's two after it
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc), ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring', 'unburdened', ...Object.keys(NEWER_KINDS).filter((id) => NEWER_KINDS[id].proc)]);   // CAST-SPEED: after every kind before it; PIN MOVED (BAL9c): the caster's two after it
   for (const id of LR.AFFIX_IDS) {
     const k = LR.AFFIX_KINDS[id];
-    const names = !(isSupportKind(id) && k.proc);   // a support affix but the languages' never names a piece
+    const names = !(isNewerKind(id) && k.proc);   // a support affix but the languages' never names a piece
     assert.ok(names ? ['prefix', 'suffix'].includes(k.slot) : k.slot === null, id);
     for (const tier of ['magic', 'rare', 'legendary']) {
       const [lo, hi] = LR.AFFIX_RANGES[id][tier];

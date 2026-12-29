@@ -2,8 +2,8 @@
   {
     "name": "LOOT4-the-procs-in-the-draw",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc && !(languages && isSupportKind(id)));",
-    "new": "rollableKinds(item).filter((id) => !(languages && isSupportKind(id)));",
+    "old": "rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc && !(languages && isNewerKind(id)));",
+    "new": "rollableKinds(item).filter((id) => !(languages && isNewerKind(id)));",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]

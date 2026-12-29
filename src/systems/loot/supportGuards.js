@@ -4,15 +4,14 @@
 // it for its one player. A game server counts its own from the seat's record (game-server/src/seatGuards.js), and none
 // of this memory is a record's.
 import { servedHurtLanding } from '../../characters/playerEntity.js';
-import { foeAlerted } from '../encounters.js';
 import { entitySupport } from '../entityMods.js';
 import { foeHarmLanding } from '../harmMark.js';
 import { memoryHeldFor } from '../ownPowers.js';
-import { playerDoor } from '../playerDoor.js';
 import { healMine } from '../playerHeal.js';
 import { guardRoom } from '../powerCeiling.js';
 import { pendingPlayerBlow } from '../sigil/sigilSetPowers.js';
 import { t } from '../textManager.js';
+import { foesFighting } from './foesFighting.js';
 import { HOLD_FAST_M, RecoveryDues, WARD_BACK_S, bigHitLess, holdFastLess, wardPoints } from './supportRules.js';
 
 /** What the page remembers for its player: the ward's points left, when a hurt last came, and what Recovery owes. */
@@ -29,17 +28,6 @@ const foeHurtLanding = () => {
   return blow ? !blow.attacker?.isPlayer : foeSpellLanding();
 };
 
-/** How many enemies that fight the player stand near enough for Hold Fast. */
-function foesNear() {
-  const door = playerDoor();
-  const feet = door?.feet?.();
-  if (!door || !feet) return 0;
-  return door.foes().filter((foe) => {
-    const at = foeAlerted(foe) ? foe.ai.feet : null;
-    return !!at && Math.hypot(at[0] - feet[0], at[1] - feet[1], at[2] - feet[2]) <= HOLD_FAST_M;
-  }).length;
-}
-
 /**
  * What Bracing, Spellguard and Hold Fast leave of a hurt of `damage` on the player. Each asks the guards' room
  * (powerCeiling.js), so they stand under the loot's one top with its other guards.
@@ -54,7 +42,7 @@ export function supportTaken(entity, damage) {
   if (bracing > 0) cut(bigHitLess(left, entity.maxHealth, bracing));
   if (foeSpellLanding()) cut(entitySupport(entity, 'spellguard'));
   const holdFast = entitySupport(entity, 'holdFast');
-  if (holdFast > 0 && foeHurtLanding()) cut(holdFastLess(holdFast, foesNear()));
+  if (holdFast > 0 && foeHurtLanding()) cut(holdFastLess(holdFast, foesFighting(HOLD_FAST_M)));
   return left;
 }
 

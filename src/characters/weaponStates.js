@@ -118,19 +118,29 @@ export const SWING_TWO_HANDED = 1.06;
 export const SWING_SHORT_BLADE = SWING_HANDLING[4];
 export const swingHandling = (weaponType, twoHanded = false, shortBlade = false) =>
   (shortBlade ? SWING_SHORT_BLADE : (SWING_HANDLING[weaponType] ?? 1)) * (twoHanded ? SWING_TWO_HANDED : 1);
-/** The bounds of a frame: no swing is quicker than 0.45 s (five frames) or slower than 2 s, whatever a mod reads. */
-export const SWING_FRAME_MIN = 0.09;
+/** The bounds of a frame: no swing is quicker than 0.25 s (five frames) or slower than 2 s, whatever a mod reads. */
+export const SWING_FRAME_MIN = 0.05;
 export const SWING_FRAME_MAX = 0.4;
+/** The shortest frame in a fight with a player, 0.45 s a swing: the relay that judges one reads nobody's own speed. */
+export const PVP_SWING_FRAME_MIN = 0.09;
+let _fightsPlayers = () => false;
+/** Who says whether the player may be in a fight with another now (combat/swingLaw.js). @param {(() => boolean) | null} fn */
+export function registerSwingFight(fn) {
+  _fightsPlayers = typeof fn === 'function' ? fn : () => false;
+}
+/** The shortest frame of a swing begun now. */
+const shortestFrame = () => (_fightsPlayers() ? PVP_SWING_FRAME_MIN : SWING_FRAME_MIN);
 /** Seconds a frame of a melee swing at an effective Speed, with the weapon's heft and handling (both 1 by default). */
 export function swingFrameSeconds(speed, { heft = 1, handling = 1 } = {}) {
-  return Math.max(SWING_FRAME_MIN, Math.min(SWING_FRAME_MAX, SWING_BASE_FRAME * swingTempo(speed) * heft * handling));
+  return Math.max(shortestFrame(), Math.min(SWING_FRAME_MAX, SWING_BASE_FRAME * swingTempo(speed) * heft * handling));
 }
 // ── the swing's pace ───────────────────────────────────────────────
 // Named modifiers that quicken a swing: a Short Blade past 100 (systems/weaponMastery.js), three martial paths
-// (systems/martialPowers.js) and Speed past 100 (combat/swingLaw.js). Each is `fn(ctx, w) -> percent`, `w` the swing
+// (systems/martialPowers.js), Speed past 100 (combat/swingLaw.js) and the attack speed of gear
+// (systems/loot/attackSpeed.js). Each is `fn(ctx, w) -> percent`, `w` the swing
 // reader's answer where the frame's law has read it already, else null: the reader is no free call, so a modifier
 // reads the weapon itself only once it may pay. A frame's time is divided by 1 + their sum. The sum has no ceiling,
-// and SWING_FRAME_MIN alone holds it: no swing is quicker than 0.45 s. Asked every frame of a swing, only for a
+// and SWING_FRAME_MIN alone holds it: no swing is quicker than 0.25 s. Asked every frame of a swing, only for a
 // wielder the port knows (`ctx.entity`), so it is a list, never a Map's iterator.
 /** @type {Array<[string, (ctx: any, w: any) => number]>} */
 let _pace = [];
@@ -157,7 +167,7 @@ export function swingPacePct(ctx, w = null) {
 function paced(t, ctx, w) {
   if (!ctx?.entity || _pace.length === 0 || !(t > 0)) return t;
   const pct = swingPacePct(ctx, w);
-  return pct > 0 ? Math.max(SWING_FRAME_MIN, t / (1 + pct / 100)) : t;
+  return pct > 0 ? Math.max(shortestFrame(), t / (1 + pct / 100)) : t;
 }
 
 /** The weapon in the hand as the law reads it - `(ctx) => {weaponType, weight, strength, twoHanded, shortBlade, family}` or null - from a
@@ -232,6 +242,8 @@ export const MELEE_NUM_FRAMES = {
 };
 /** The quickest melee swing the weapon machine allows, in seconds: five frames at the shortest frame. */
 export const SWING_FLOOR_S = MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN;
+/** The same in a fight between players. */
+export const PVP_SWING_FLOOR_S = MELEE_NUM_FRAMES.StrikeDown * PVP_SWING_FRAME_MIN;
 // FPSWeapon.cs verbatim hit frames: damage lands when
 // currentFrame == GetHitFrame().
 export const HIT_FRAME_MELEE = 2;

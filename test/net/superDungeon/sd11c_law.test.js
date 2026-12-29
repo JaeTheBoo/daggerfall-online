@@ -69,34 +69,34 @@ test('SD11c THE ECHOES AND THE HEARTS BELIEVE A POSE IN THE ARENA, AND A MELEE B
   assert.equal(q.h, qh - 5, 'off the arena: nothing');
 });
 
-test('SD11c ONE HAND FOR EVERY BODY (L8 G6): the fifth blow inside a second is nothing - on the Remnant, on an Echo and on a Heart; one blow\'s number that meets both Echoes is one blow (counted once, the second rides it) - pinned before by a count of call sites alone, which a refusal neutered with its text kept survived on all three (mutants: the hand unread on each body; each body charged)', () => {
-  assert.equal(GATE_HIT_HZ_MAX, 4);
+test('SD11c ONE HAND FOR EVERY BODY (L8 G6): the sixth blow inside a second is nothing - on the Remnant, on an Echo and on a Heart; one blow\'s number that meets both Echoes is one blow (counted once, the second rides it) - pinned before by a count of call sites alone, which a refusal neutered with its text kept survived on all three (mutants: the hand unread on each body; each body charged)', () => {
+  assert.equal(GATE_HIT_HZ_MAX, 5);
   // the Remnant
   const r = fightAt(1);
   const pose = { x: 0, z: -4 };
-  const landed = [1, 2, 3, 4, 5].map((q) => applyRemnantHit(r.f, 'a', 1, HIT_KINDS.Spell, pose, r.now, q));
-  assert.deepEqual(landed, [1, 1, 1, 1, 0], 'four a second, the fifth nothing');
-  assert.equal(applyRemnantHit(r.f, 'a', 1, HIT_KINDS.Spell, pose, r.now + 250, 6), 1, 'a quarter second on: a token back');
+  const landed = [1, 2, 3, 4, 5, 6].map((q) => applyRemnantHit(r.f, 'a', 1, HIT_KINDS.Spell, pose, r.now, q));
+  assert.deepEqual(landed, [1, 1, 1, 1, 1, 0], 'five a second, the sixth nothing');
+  assert.equal(applyRemnantHit(r.f, 'a', 1, HIT_KINDS.Spell, pose, r.now + 200, 7), 1, 'a fifth of a second on: a token back');
   // an Echo
   const e = fightAt(2);
   const h0 = e.f.ec[0].h;
-  for (let q = 1; q <= 5; q++) applyEchoHit(e.f, 'a', 0, 1, HIT_KINDS.Spell, pose, e.now, q);
-  assert.equal(e.f.ec[0].h, h0 - 4, 'four landed, the fifth nothing');
+  for (let q = 1; q <= 6; q++) applyEchoHit(e.f, 'a', 0, 1, HIT_KINDS.Spell, pose, e.now, q);
+  assert.equal(e.f.ec[0].h, h0 - 5, 'five landed, the sixth nothing');
   // one number meeting both Echoes is one blow
   const p = fightAt(2);
   const g0 = p.f.ec[0].h, s0 = p.f.ec[1].h;
-  for (let q = 1; q <= 3; q++) applyEchoHit(p.f, 'a', 0, 1, HIT_KINDS.Spell, pose, p.now, q);
-  applyEchoHit(p.f, 'a', 0, 1, HIT_KINDS.Spell, pose, p.now, 4);
-  applyEchoHit(p.f, 'a', 1, 1, HIT_KINDS.Spell, pose, p.now, 4);
-  assert.deepEqual([p.f.ec[0].h, p.f.ec[1].h], [g0 - 4, s0 - 1], 'the fourth blow met both - one token');
+  for (let q = 1; q <= 4; q++) applyEchoHit(p.f, 'a', 0, 1, HIT_KINDS.Spell, pose, p.now, q);
+  applyEchoHit(p.f, 'a', 0, 1, HIT_KINDS.Spell, pose, p.now, 5);
   applyEchoHit(p.f, 'a', 1, 1, HIT_KINDS.Spell, pose, p.now, 5);
-  assert.equal(p.f.ec[1].h, s0 - 1, 'the fifth number: nothing');
+  assert.deepEqual([p.f.ec[0].h, p.f.ec[1].h], [g0 - 5, s0 - 1], 'the fifth blow met both - one token');
+  applyEchoHit(p.f, 'a', 1, 1, HIT_KINDS.Spell, pose, p.now, 6);
+  assert.equal(p.f.ec[1].h, s0 - 1, 'the sixth number: nothing');
   // a Heart
   const x = fightAt(3);
   const hearts = x.f.cx.c;
   for (const o of hearts) o.h = 100;
-  for (let q = 1; q <= 5; q++) applyHeartHit(x.f, 'a', 0, 1, HIT_KINDS.Spell, pose, x.now, q);
-  assert.equal(hearts[0].h, 96, 'four landed, the fifth nothing');
+  for (let q = 1; q <= 6; q++) applyHeartHit(x.f, 'a', 0, 1, HIT_KINDS.Spell, pose, x.now, q);
+  assert.equal(hearts[0].h, 95, 'five landed, the sixth nothing');
 });
 
 test('SD11c A FIGHTER AWAY TAKES ITS SHARE OUT, AND BRINGS IT BACK (L8 G7): a fighter whose body stands off the arena for ABSENT_RETIRE_MS takes its share out of the Remnant at the fraction it stands at - in the Dragon Break the Echoes rescaled with it; back in the arena, its share comes back at the fraction it stands at then (a return never heals) (mutants: never retired; retired whole; restored whole)', () => {

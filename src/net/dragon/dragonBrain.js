@@ -62,7 +62,7 @@ export const DRAGON_FAN_R = 4000;
 export const DRAGON_TTK_S = 720; // DRAGON-HARDER (the owner: "The dragon is way too easy to kill"): 200 before - the bucket deals 3x its reference, so it fell in a minute; 720 is twelve minutes at reference, four at the cap
 export const DRAGON_FIGHTERS_MAX = 128;
 /** The most blows one account lands a second. */
-export const DRAGON_HIT_HZ_MAX = 4;
+export const DRAGON_HIT_HZ_MAX = 5;
 /** A share leaves its health when its fighter is gone this long; it comes back, at its fraction, when it returns. */
 export const DRAGON_ABSENT_RETIRE_MS = 45_000;
 /** Who earned it (section 7): dealt this share of its own share, or stood within DRAGON_STAND_R this share of the fight. */

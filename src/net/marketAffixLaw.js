@@ -6,7 +6,7 @@
 
 import { AFFIX_KINDS, AFFIX_RANGES, affixLabel } from '../systems/loot/lootRarity.js';
 import { pointsForWorth } from '../systems/loot/lineWorth.js';
-import { SUPPORT_NAMES } from '../systems/loot/supportAffixes.js';
+import { NEWER_NAMES } from '../systems/loot/newerAffixes.js';
 import { tradeoffName } from '../systems/loot/tradeoffWords.js';
 
 /** The most affix lines one search asks for, all of them required. */
@@ -15,12 +15,12 @@ export const MARKET_AFFIX_MAX = 3;
 /** A line's key on the wire and in the list: its kind, or its kind and param ("stat:strength", "skill:9"). */
 export const affixKeyOf = (/** @type {string} */ id, /** @type {any} */ param) => (param === undefined || param === null ? id : `${id}:${param}`);
 
-/** The lines whose tooltip is a sentence, by the name a list gives them. */
-const LIST_NAMES = Object.freeze({ thorns: () => 'Thorns', tradeoff: tradeoffName, ...SUPPORT_NAMES });
+/** The lines whose tooltip is a sentence, by the name a list gives them. @type {Readonly<Record<string, (param: any) => string>>} */
+const LIST_NAMES = Object.freeze({ thorns: () => 'Thorns', tradeoff: tradeoffName, ...NEWER_NAMES });
 
 /** A line's name, its number dropped: the tooltip's label of a value of one ("+1 Strength" -> "Strength"). */
 function lineName(id, param) {
-  if (Object.hasOwn(LIST_NAMES, id)) return LIST_NAMES[/** @type {keyof typeof LIST_NAMES} */ (id)](param);
+  if (Object.hasOwn(LIST_NAMES, id)) return LIST_NAMES[id](param);
   const label = affixLabel(param === undefined ? { id, value: 1 } : { id, param, value: 1 });
   // a leech line's tail ("... on this weapon's own blows") is no list's word
   const bare = label.replace(/^[+-]?[\d.]+%?\s*/, '').replace(/\s*\+1%$/, '').replace(/ on this weapon.*$/, '').trim();

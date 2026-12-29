@@ -14,6 +14,7 @@ import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { armourStopped } from '../combat/hitBeforeArmour.js';
 import { healthArmourSaved } from '../combat/armourSaved.js';
+import { lootBlocked } from '../systems/loot/lootPowers.js';
 import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { showArmourStopped, showDodgingWord } from '../ui/hitNumbers.js';
@@ -105,6 +106,7 @@ export const servedRoll = (harm) => ({
     // own roll would say them
     showDodgingWord(harm.dodging ?? null);
     showArmourStopped(healthArmourSaved(target, damage, armourStopped(damage, harm.armourTimes ?? 1)));
+    if (harm.blocked) lootBlocked(target);
     // the server pays back what answers a blow it rolled, from the same powers
     servedPlayerBlow(attacker);
     return damage;

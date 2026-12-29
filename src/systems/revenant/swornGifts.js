@@ -3,7 +3,7 @@
 // frost or shock damage on its hits, and a shorter rest and smaller losses of loyalty. The page lays the first two on the
 // body it stands, and the game server on the stand-in it rolls the revenant's blows from.
 import { entitySupport } from '../entityMods.js';
-import { elementShare } from '../loot/lootPowers.js';
+import { elementShare } from '../loot/foeReach.js';
 import { SUPPORT_MOST, SWORN_ELEMENTS } from '../loot/supportAffixes.js';
 
 /** Per cent as a share. */

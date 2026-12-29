@@ -8,6 +8,7 @@
 //
 // Not a DFU member. Ledger A (SWING-LAW).
 import {
+  registerSwingFight,
   registerSwingReader,
   registerSwingPaceMod,
   SWING_TEMPO_AT_0,
@@ -18,6 +19,8 @@ import { EQUIP_SLOTS } from '../systems/equip.js';
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
 import { liveStat } from '../systems/statMods.js';
+import { playerInPvpFight } from './pvpPotions.js';
+import { setsDueling } from '../systems/sigil/sigilSets.js';
 import { techniqueFamily } from './technique/techniqueRoster.js'; // BAL10, MARTIAL2: the family a swing is made with (its skill's, an RRI class's own)
 
 /**
@@ -74,6 +77,7 @@ export function swingFamily(ctx) {
 export function installSwingLaw() {
   registerSwingReader(readSwing);
   registerSwingPaceMod(SWING_SPEED_PACE, speedPace);
+  registerSwingFight(() => playerInPvpFight() || setsDueling()); // the PvP flag, a siege, a duel and the arena
 }
 
 /** The pace modifier for Speed past 100. swingTempo holds Speed at 100, so the rest quickens a swing as a pace

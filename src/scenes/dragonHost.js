@@ -16,7 +16,7 @@ import { cellRoomOfWire, mapPixelOfWire } from '../net/wire.js';
 import { bossStandIn, bossFrame, bossReach, hostCue, gateHitFlash, standInBlowCap } from '../world/gate/gateBoss.js';
 import { wordShare } from '../combat/healthShare.js';
 import { calculateAttackDamage } from '../combat/formulas.js';
-import { shaftOnRelayBody } from '../combat/arrowFlight.js';
+import { shaftLanding, shaftOnRelayBody } from '../combat/arrowFlight.js';
 import { setBatchHitFlash, setBatchGlint } from '../systems/hitFlash.js';
 import { hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
 import { savingThrow, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js';
@@ -435,7 +435,7 @@ export function createDragonHost(deps) {
     /** A SHAFT OF MINE that met `target`: true when it was the dragon's (its damage counted on its stand-in and queued). */
     arrow(m, target) {
       if (target?.id !== DRAGON_TARGET) return false;
-      const e = standIn(), dmg = shaftOnRelayBody(m, e, calculateAttackDamage(player(), e, { weapon: m.weapon ?? null, rolls: Math.random }));
+      const e = standIn(), dmg = shaftOnRelayBody(m, e, calculateAttackDamage(player(), e, { weapon: m.weapon ?? null, rolls: Math.random, landing: shaftLanding(m, { entity: e }) }));
       hit(dmg, HIT_KINDS.Shaft);   // a miss too, where the game server rolls the shaft whole
       return true;
     },

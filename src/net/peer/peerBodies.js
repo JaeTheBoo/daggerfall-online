@@ -169,8 +169,8 @@ export const PENDING_FRAMES = 60;
  *  fight only lengthens a gap), its hit two fifths in (the machine's HIT_FRAME_MELEE of MELEE_NUM_FRAMES); a gap past
  *  PEER_BLOW_MAX_S (seconds) ends the burst, and its first blow keeps the record's pace. The bounds: the slowest blow
  *  the swing law draws (characters/weaponStates.js SWING_FRAME_MAX, 2 s) with a pose's lag on top, and under the
- *  fastest (0.45 s) by a pose's jitter. */
-export const PEER_BLOW_MIN_S = 0.3;
+ *  fastest (0.25 s) by a pose's jitter. */
+export const PEER_BLOW_MIN_S = 0.17;
 export const PEER_BLOW_MAX_S = 2.2;
 /** The burst's pace after a gap of `gapS` seconds (null: none yet), and the schedule a blow is fitted into. Pure. */
 export function peerBlowPace(pace, gapS) {

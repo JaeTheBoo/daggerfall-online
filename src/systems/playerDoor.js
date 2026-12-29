@@ -15,6 +15,8 @@
 //                   pool's door; drainFatigue(f, n) (optional): raw fatigue off it, where another end holds its brain
 //   castOnPlayer(b, { power })  a spell bundle on me, no saving throw and no chance roll (a potion's way); `power` (AUDIT
 //                   SCHOOLS): a path's rider - a merge with it takes the larger Shield pool or ward chance (effects.js powerCast)
+//   wounds (optional) { book, at }: the book my hits' wounds are kept in and its time in ms, where the page's own does
+//                   not serve (loot/foeWounds.js; a game server's room)
 //   player()        my entity (a kill's word names the foe, not me); clear(a, b) AUDIT SET M4 (optional): whether
 //                   nothing solid stands between feet a and feet b, chest high
 //   say(line), sfx(id, at)  RVN3 (optional): a line the scene's HUD speaks; a sound where a foe stands
@@ -27,7 +29,7 @@
 //                   the effects engine's bursts (o.ambient: the breaths' own cap) - each whether it began - and the eye
 // }
 
-/** @type {null | { foes: () => any[], feet: () => number[]|null, hurtFoe: (f: any, n: number, word?: string) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, drainFatigue?: (f: any, n: number) => void, restore?: (health: number, fatigue: number, magicka?: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null, servedRound?: (round: any) => boolean }} */
+/** @type {null | { foes: () => any[], feet: () => number[]|null, hurtFoe: (f: any, n: number, word?: string) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, drainFatigue?: (f: any, n: number) => void, restore?: (health: number, fatigue: number, magicka?: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null, servedRound?: (round: any) => boolean, wounds?: { book?: any, at?: number } }} */
 let _door = null;
 /** The running host's word: this is the scene now. `null` takes it down. */
 export function setPlayerDoor(door) {

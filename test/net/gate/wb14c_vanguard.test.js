@@ -62,7 +62,7 @@ test('WB14c the kinds and their blows: the Brute (a Daedroth), the Caster (a Dae
   assert.deepEqual(HOST_RISE_MS.slice(3, 6), [1500, 1500, 2500]);   // PIN MOVED (WB14e): the Tithe-Imp's after them
   assert.equal(GATE_HOST_KINDS, HOST_KINDS.length);
   assert.ok(VG_STANDING_MAX <= GATE_HOST_MAX && HOST_STANDING_MAX === VG_STANDING_MAX);
-  assert.ok(GATE_HZ_MAX >= 2 * (VG_STANDING_MAX + 1), 'two swings a second through the whole Vanguard and him pass the frame bucket');
+  assert.ok(GATE_HZ_MAX >= 4 * (VG_STANDING_MAX + 1), 'four swings a second through the whole Vanguard and him pass the frame bucket');
   // the looks: Daggerfall's own bodies
   const look = (k, a) => hostLookOf(k, a).mobile;
   assert.deepEqual(['burning', 'rime', 'storm', 'venom'].map((a) => look(HOST.brute, a)), [27, 27, 27, 27]);

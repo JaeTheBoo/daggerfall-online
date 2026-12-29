@@ -1278,6 +1278,7 @@ export class PlayerWeapon {
         Object.assign(opts, OFF_HAND_BLOW);
       } // TWO-HANDS (AUDIT): the share inside the formula, ahead of every report; AUDIT 2: and the blow's weight
       if (techOn(foe) && Number.isFinite(tb.toHit)) opts.toHitMod += tb.toHit; // the technique's own term beside the swing's
+      const times = techOn(foe) ? blowMult(tb, foe) : 1; // how many times the formula's damage the technique lands with
       const rolled = calculateAttackDamage(playerCombat, foe.entity, {
         ...opts,
         say, // DISC10-E L2: the hand's item, never the claws marker
@@ -1286,8 +1287,9 @@ export class PlayerWeapon {
         // infects ITS victim - the formulas clear the weapon's poison
         // either way, so without this hook the dose vanished unspent.
         onInflictPoison: onPoison ? (att, tgt, pt) => onPoison(foe, pt) : null,
+        landing: { times },
       });
-      const blow = techOn(foe) ? scaleBlowDamage(rolled, blowMult(tb, foe)) : rolled; // TECH1: a miss stays a miss
+      const blow = techOn(foe) ? scaleBlowDamage(rolled, times) : rolled; // TECH1: a miss stays a miss
       if (techOn(foe)) tellTechniqueLanded(tb, foe, blow); // MARTIAL3: a path's rider answers its signature's blow
       const damage = blow; // TWO-HANDS (AUDIT): the off hand's share was laid inside the formula (blowShare)
       results.push({ foe, damage });

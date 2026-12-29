@@ -54,6 +54,7 @@ import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
 import { payFuse } from '../systems/loot/tradeoffPowers.js';
 import { payRecovery } from '../systems/loot/supportGuards.js';
+import { payWounds } from '../systems/loot/damageWounds.js';
 import { swornElementBlow } from '../systems/revenant/swornGifts.js';
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
 import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
@@ -903,7 +904,7 @@ export function foeMeleeReaches(foeAi, feet) {
 export function playerBlowFrame({ motor = null, entity = null, shake = null, hurt = null } = {}) {
   drainBlowEffects({ motor, entity, shake });
   if (entity && hurt) tickBleed(entity, hurt);
-  if (entity) { payFuse(entity); payRecovery(entity); }
+  if (entity) { payFuse(entity); payRecovery(entity); payWounds(); }
 }
 
 // ---- TELL6d: THE AIMED SHOT'S LOOSE (bible/12-Enhanced-AI/Feud-Arc.md section 8.1) ----

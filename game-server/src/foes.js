@@ -51,7 +51,8 @@ import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S }
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
 import { rollNotedAsSeat, rollWords } from './seatRolls.js';
-import { seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { inCrowd, seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { SeatWounds } from './seatWounds.js';
 import { RestEncounters } from './restEncounters.js';
 import { createSpawnGate } from './spawnGrant.js';
 import { AllyBlows } from './allyBlows.js';
@@ -74,7 +75,7 @@ import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './sea
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
-import { armourWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
+import { armourWords, blockWords, dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
@@ -206,6 +207,8 @@ export class RoomFoes {
     this.bodies = [];
     /** The shots in the air, the seats' and the foes'. Spells' missiles fly on its flights too. */
     this.shots = new RoomShots(this);
+    /** The wounds the seats' hits left on its foes. */
+    this.wounds = new SeatWounds();
     this.spells.flight = spellFlight(this.shots.flights);
     /** The room's loot: each body's and pile's terms, and every take. */
     this.loot = new RoomLoot({ foes: this, onGrant, log });
@@ -521,6 +524,7 @@ export class RoomFoes {
       this.shots.step(dt, bodies);
     } finally {
       this.spells.step(nowMs, dt);
+      this.wounds.step(this, nowMs);
     }
   }
 
@@ -579,7 +583,7 @@ export class RoomFoes {
       );
       noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), fightersWeighed(f, nowMs), seat));
-      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
+      Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg), blockWords(seat, resolution));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
       seatThorns(this, seat, f, harm, nowMs, resolution);
@@ -692,9 +696,10 @@ export class RoomFoes {
       watchSwing(this, seat, f, { weapon, technique: swing.technique }, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }), seatAtSea(this, seat));
+      const roll = () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison });
+      told.noted = inCrowd(this, seat, () => rollNotedAsSeat(seat.sheet, f.entity, roll, seatAtSea(this, seat)));
       dmg = told.noted.dmg;
-      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);
+      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs, { behind: swing.opts.backstabSkill > 0, landing: { times: swing.times } });
       dmg = swing.weigh(dmg);
       // the weapon's strike spell or a power's follow-up may have taken the foe's last health inside the roll
       felledByRoll = f.dead;

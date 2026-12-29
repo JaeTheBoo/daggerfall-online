@@ -46,8 +46,8 @@ test("own uses: the seats' swings draw one bank a character on their send time; 
   // another seat's batch at the same time: the bank holds what is left of HOME_SWING_BANK
   const left = HOME_SWING_BANK - 10;
   assert.deepEqual(
-    ownUsesOf(own, seatUses({ [LB]: 12, [CS]: 12, [SKILLS.Dodging]: 4 }, 12), NOW),
-    { [LB]: Math.floor((12 * left) / 12), [CS]: Math.floor((12 * left) / 12), [SKILLS.Dodging]: 4 },
+    ownUsesOf(own, seatUses({ [LB]: left + 6, [CS]: left + 6, [SKILLS.Dodging]: 4 }, left + 6), NOW),
+    { [LB]: left, [CS]: left, [SKILLS.Dodging]: 4 },
     'the swings past the bank earn nothing, and Dodging is no swing',
   );
   assert.deepEqual(ownUsesOf(own, seatUses({ [LB]: 3, [CS]: 3 }, 3), NOW), {}, 'a spent bank gives nothing');

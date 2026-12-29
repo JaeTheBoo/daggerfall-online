@@ -6,7 +6,7 @@
 // A technique's loose comes once: a Piercing Shot flies through its foes, and a Volley's shafts fall where the client's
 // runner lets them, each judged by the client's own technique rule. A seat's clocks are its character's, not its socket's.
 import { ARROW_FLIGHT_SPEED, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src/systems/spellcast.js';
-import { playerArrowDamage, lodgeShaft, techniquePierces, STUCK_ARROWS_MAX } from '../../src/combat/arrowFlight.js';
+import { playerArrowDamage, lodgeShaft, shaftLanding, techniquePierces, STUCK_ARROWS_MAX } from '../../src/combat/arrowFlight.js';
 import { TECHNIQUES, techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { volleyShafts, volleyShaftAt } from '../../src/combat/technique/volleyFall.js';
@@ -14,6 +14,8 @@ import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
 import { SIGNATURE_TECHNIQUES, signatureFor } from '../../src/systems/martialPaths.js';
 import { holdsPair } from './seatHands.js';
 import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
+import { attackSpeedPct, techniqueCooldown } from '../../src/systems/loot/attackSpeed.js';
+import { roundsKept } from '../../src/systems/loot/damagePowers.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { enemyArrowOrigin, enemyTransformPoint, arrowAimDirection } from '../../src/characters/enemy/enemyTargets.js';
@@ -31,8 +33,8 @@ import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
-import { rollNotedAsSeat, rollAtSeatHeard, rollWords, armourWords, dodgingWords } from './seatRolls.js';
-import { seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { rollNotedAsSeat, rollAtSeatHeard, rollWords, armourWords, blockWords, dodgingWords } from './seatRolls.js';
+import { inCrowd, seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
@@ -52,6 +54,10 @@ export const SHOT_MEMORY_MS =
   Math.max(...[...Object.values(TECHNIQUES), ...Object.values(SIGNATURE_TECHNIQUES)].filter((t) => t.mech === 'rain' || t.mech === 'pierce').map((t) => t.cooldown)) * 1000;
 /** The most characters' shot clocks a room keeps; past it the longest unheard of goes first. */
 export const SHOT_MEMORY_MOST = 256;
+/** The rounds a Thrifty Quiver may have kept before the seat has shot any, and how much luckier than its share it may be:
+ *  the page rolls each, so a lucky run is allowed and a page that keeps them all is not. */
+const KEPT_AHEAD = 10;
+const KEPT_SLACK = 1.25;
 /** The longest draw the shared bow machine holds before it lets the arrow down. */
 const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms: the client reads the bow's live state when the shaft lands, which the server never sees. */
@@ -207,7 +213,7 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, earlyMs: 0, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, conjured: null, conjuredSpent: 0, stuck: [], past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, earlyMs: 0, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, conjured: null, conjuredSpent: 0, mayKeep: null, stuck: [], past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
     }
     // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent, and
     // holds the pieces granted before it. The check is here, not at a shot, so a foe's or a take's gift before the
@@ -293,7 +299,7 @@ export class RoomShots {
     if (!met && this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
     const loosedMs = fall && met ? nowMs - volleyAgeMs(technique.rule, fall) : nowMs;
-    if (technique) s.ready.set(technique.slot, loosedMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+    if (technique) s.ready.set(technique.slot, loosedMs + techniqueCooldown(seat.sheet, technique.rule) * 1000 - SHOT_CLOCK_SLACK_MS);
     const gun = !!orbArchiveFor(bow);
     // A technique has no draw: the client's bow machine is cut for it (playerWeapon.js techniqueStrike). Any other is
     // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
@@ -302,17 +308,18 @@ export class RoomShots {
     // A bow's own shot alone takes BOW-FAST's stacks and its pull, on the server's own clock, as the client stamps them;
     // a gun's and a technique's carry neither and leave the chain as it stood. The clock allows the seat's slack, so a
     // paced shot that the network or the room's tick brings early stays whole.
+    const quickerPct = technique || gun ? 0 : attackSpeedPct(seat.sheet);
     let fast = 0;
     let pull = 1;
     if (!technique && !gun) {
-      const kind = bowKindOf(bow);
+      const kind = bowKindOf(bow, quickerPct);
       Object.assign(s, bowFastHeard(s, nowMs, kind, SHOT_CLOCK_SLACK_MS));
       fast = s.stacks;
       pull = kind.pull;
     }
     const off = !!shot.offHand && seat.sheetFrom === 'record' && holdsPair(seat.sheet);
     const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes, n: shot.n };
-    const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
+    const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED * (1 + quickerPct / 100);
     if (fall && met) {
       this._volley(seat, s, bow, technique, fall, data, nowMs);
       return this._volleyShaft(seat, s, fall.place, met, shot.n);
@@ -505,19 +512,26 @@ export class RoomShots {
   /**
    * A shaft's round. A real one comes from the real rounds the seat's record began with, the arrows foes' shafts gave
    * it since, the rounds the room granted it and its shafts taken back from the walls: only such a shaft may lodge. A
-   * conjured one, as the client says, comes from the record's own conjured rounds (conjuredRoundsOf). Answers `'real'`,
-   * `'conjured'`, or null for none: a seat with no record spends none. The server never sees an arrow conjured since
+   * conjured one, as the client says, comes from the record's own conjured rounds (conjuredRoundsOf), and past them may be
+   * one a Thrifty Quiver kept (`s.mayKeep`, KEPT_AHEAD). Answers `'real'`, `'conjured'`, `'kept'`, or null for none: a
+   * seat with no record spends none. The server never sees an arrow conjured since
    * the save, so a shot past either count is told once and flown as conjured. Rounds a place's stock gave up are in the
    * record at once (server/src/homeRounds.js), and counted once the seat reads it again.
    */
   _spend(seat, s, bow, conjured) {
     if (seat.sheetFrom !== 'record') return null;
+    const share = roundsKept(bow);
+    if (share > 0) s.mayKeep = (s.mayKeep ?? KEPT_AHEAD) + share * KEPT_SLACK;
     if (conjured) s.conjured ??= conjuredRoundsOf(seat.sheet?.items, bow);
     else s.arrows ??= realRoundsOf(seat.sheet?.items, bow);
     if (conjured ? s.conjuredSpent < s.conjured : s.spent < s.arrows + s.kept) {
       if (conjured) s.conjuredSpent++;
       else s.spent++;
       return conjured ? 'conjured' : 'real';
+    }
+    if (conjured && share > 0 && s.mayKeep >= 1) {
+      s.mayKeep--;
+      return 'kept';
     }
     if (s.past++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} shot past the ${conjured ? s.conjured : s.arrows} ${conjured ? 'conjured ' : ''}rounds its record holds`);
     return null;
@@ -549,9 +563,9 @@ export class RoomShots {
         rolls: room.rolls,
         enchantCtx: strikes ? strikeCtx(room.spells, seat, foe, strikeDamages) : null,
       });
-    const noted = rollNotedAsSeat(seat.sheet, foe.entity, roll, seatAtSea(room, seat));
+    const noted = inCrowd(room, seat, () => rollNotedAsSeat(seat.sheet, foe.entity, roll, seatAtSea(room, seat)));
     const rolled = noted.dmg;
-    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);
+    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs, { behind, landing: shaftLanding(flight.data, foe) });
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     // the bow's strike spell or a power's follow-up may have taken the foe's last health inside the roll
     const felledByRoll = foe.dead;
@@ -622,7 +636,7 @@ export class RoomShots {
       }),
     );
     harm.dmg = partyFoeHits(Math.max(0, rolled), fightersWeighed(foe, room.nowMs), seat);
-    Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg));
+    Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg), blockWords(seat, resolution));
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
     seatThorns(room, seat, foe, harm, room.nowMs, resolution);

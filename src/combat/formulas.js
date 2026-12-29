@@ -52,6 +52,7 @@ import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import { foeHeavyRoll } from './foeHeavyHarm.js';
 import { evasiveGraze, temperedTurns, weakenedBlow } from './supportGuard.js';
+import { ruthlessBlow } from './criticalMight.js';
 import { beforeArmourTimes } from './hitBeforeArmour.js';
 
 // ---- Dice100.cs verbatim ----
@@ -668,7 +669,7 @@ export function heavyRollNoted(attacker, target, rolled, notes) {
   return cut;
 }
 
-export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
+export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null, landing = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
   // listeners see no weapon. What the wraps carry rides beside it: their lines (`wraps`, to the blow modifiers and the
@@ -831,6 +832,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
   }   // PCO1: the stock core ends here; the tail is the callers' law
+  // a critical strike that only hits more often still does more for a Ruthless striker; the other core counts it itself
+  if (notes.critical && !notes.ruthless) damage = ruthlessBlow(attacker, target, damage);
   // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (systems/dungeon/foeMarks.js
   // wearDungeonMarks). After either core - stock or a mod's override - so the multiplier holds
   // whichever formula rolled the hit; the concealment break and the HUD below see the real number.
@@ -940,7 +943,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
   // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
   if (attacker.isPlayer && !attacker.peer && !target.isPlayer && damage > 0) {
-    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
+    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes, behind: backstabSkill > 0, landing };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
     for (const fn of _playerStrikeListeners.values()) { try { fn(attacker, target, damage, weapon, info); } catch { /* a set is not the blow's problem */ } }
   }
   return report(damage);
@@ -1014,8 +1017,9 @@ const _playerStrikeListeners = new Map();
 /** AUDIT SET M2: NAMED listeners at the same tail for the other direction - `fn(attacker, target, damage, weapon, info)`
  *  (RVN1: `info.backstab` - the blow landed as a backstab), told
  *  when MY attack (never a peer's resolved here) resolves with damage on a foe (never a player: a duel's blow is its
- *  own), the damage final, before any host subtracts it. A name re-registered replaces, `null` removes; an answer is
- *  ignored. */
+ *  own), the damage final, before any host subtracts it. `info.behind` says the blow came from behind, and
+ *  `info.landing` what the caller said of how it lands: `times` its damage, and `later` for an arrow that struck another
+ *  foe first. A name re-registered replaces, `null` removes; an answer is ignored. */
 export function registerPlayerStrikeListener(name, fn) { if (typeof fn === 'function') _playerStrikeListeners.set(name, fn); else _playerStrikeListeners.delete(name); }
 let _attackOnPlayerHook = null;
 /** SW1: the registration seam for PCAAO's `onAttackDamageCalculated` -

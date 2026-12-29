@@ -41,6 +41,8 @@
 //   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
 //   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
 //   support{kind}   what the affixes that add no damage give together, by kind (loot/supportPowers.js; entitySupport)
+//   might{kind}     what the affixes that add damage give together, by kind (loot/damagePowers.js; entityMight)
+//   statPct{name}   % on an attribute's own points and the `stats` above together (statMods.js liveStatTotal)
 //   magicka         points on the maximum magicka, read beside Renown's (chargen.js defineLiveMaxMagicka), so a save takes
 //                   both off (offlineVitals) and the magery's third is never taken of them (passiveSpecials.js)
 // and, for the item in hand rather than the wearer:
@@ -90,6 +92,8 @@ export const EMPTY_MODS = Object.freeze({
   magicka: 0, // EG15: the maximum magicka's points
   healthPct: 0, // per cent on Daggerfall's own maximum health (chargen.js defineLiveMaxHealth reads it)
   support: Object.freeze({}),
+  might: Object.freeze({}),
+  statPct: Object.freeze({}),
 });
 /** A fresh, writable record for a fold to fill. */
 export const newMods = () => ({
@@ -105,6 +109,8 @@ export const newMods = () => ({
   magicka: 0,
   healthPct: 0,
   support: {},
+  might: {},
+  statPct: {},
 });
 
 const _folds = new Map();
@@ -194,6 +200,8 @@ export function wholeBlowMods(weapon, damage, attacker, target) {
   return whole;
 }
 
+/** The channels that hold a plain number for each kind or name. */
+const KIND_CHANNELS = Object.freeze(['support', 'might', 'statPct']);
 /** Run every fold and sum the channels onto `entity._mods`. Called at
  *  every equip change and every magic round; cheap for an entity that
  *  wears nothing the folds care about. */
@@ -226,7 +234,9 @@ export function computeEntityMods(entity) {
     for (const k of WARDROBE_CHANNELS) out[k] += Number(m[k]) || 0;
     out.healthPct += m.healthPct | 0;
     out.magicka += m.magicka | 0; // EG15: whole points
-    for (const [k, v] of Object.entries(m.support ?? {})) out.support[k] = (out.support[k] ?? 0) + (Number(v) || 0);
+    for (const channel of KIND_CHANNELS)
+      for (const [k, v] of Object.entries(m[channel] ?? {}))
+        out[channel][k] = (out[channel][k] ?? 0) + (Number(v) || 0);
   }
   entity._mods = out;
   return out;
@@ -237,6 +247,11 @@ export const entityModsOf = (entity) => entity?._mods ?? EMPTY_MODS;
  * @param {any} entity @param {string} kind @returns {number}
  */
 export const entitySupport = (entity, kind) => entityModsOf(entity).support?.[kind] ?? 0;
+/**
+ * What the affixes of `kind` that add damage (loot/damageAffixes.js) give `entity` together, 0 for none.
+ * @param {any} entity @param {string} kind @returns {number}
+ */
+export const entityMight = (entity, kind) => entityModsOf(entity).might?.[kind] ?? 0;
 addEquipChangeListener(computeEntityMods); // every equipItem/unequipItem, and the save's rebuildEquipState
 
 // ── the accessors: ONE read per channel, DFU's channel included ─────

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
-import { isSupportKind } from '../../src/systems/loot/supportAffixes.js';
+import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import { setStruck, _resetSetPowersForTests, pendingPlayerBlow } from '../../src/systems/sigil/sigilSetPowers.js';
@@ -55,7 +55,7 @@ const PROCS = ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', '
 
 test('LOOT4: the kinds - five that do things, banded, worded, valid; never in the ladder\'s own draw, never a name', () => {
   on();
-  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc && !isSupportKind(id)), PROCS);   // the support affixes: test/systems/supportaffixes.test.js
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc && !isNewerKind(id)), PROCS);   // the support affixes: test/systems/supportaffixes.test.js
   assert.deepEqual(LR.AFFIX_KINDS.elemental.groups, ['Weapons']);
   assert.deepEqual(LR.AFFIX_KINDS.slayer.groups, ['Weapons']);
   assert.deepEqual(LR.AFFIX_KINDS.leech.groups, ['Weapons']);

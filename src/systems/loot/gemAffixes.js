@@ -8,8 +8,11 @@ import { SKILLS } from '../skills.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { GEM_IDS } from './gemGrades.js';
 import { pieceSpellCost } from '../../combat/armourSpellCost.js';
-import { isShieldTemplate } from '../armorMaterials.js';
-import { isFootwear, isSupportKind, SWORN_ELEMENTS } from './supportAffixes.js';
+import { techniqueFamily } from '../../combat/technique/techniqueRoster.js';
+import { isBow, isFootwear, isHandwear, isShieldPiece } from './affixShape.js';
+import { lineShare } from './damageAffixes.js';
+import { isNewerKind } from './newerAffixes.js';
+import { SWORN_ELEMENTS } from './supportAffixes.js';
 
 /** @typedef {'minor'|'good'|'strong'|'prized'|'twisted'} Strength */
 /** The strengths of a gem's affix, weakest first. `prized` is an affix of the Prized list, `twisted` a trade-off. */
@@ -55,7 +58,9 @@ const SWORN_ELEMENT_WEIGHT = 1 / SWORN_ELEMENTS.length;
 /** @returns {Readonly<GemRow>} */
 const row = (id, param = undefined, extra = {}) =>
   Object.freeze({ id, ...(param === undefined ? {} : { param }), weight: 1, ...extra });
-const attribute = (name) => row('stat', name);
+/** An attribute's two rows: its points, and the share of it that is half as likely. */
+const attribute = (name) => [row('stat', name), row('statPct', name, { weight: lineShare('statPct') })];
+const element = (name) => row('elementPower', name);
 const skill = (index) => row('skill', index);
 const resistance = (element) => row('resist', element);
 const spell = (id) => row(id, undefined, { spell: true });
@@ -107,15 +112,29 @@ const lists = (rows) =>
 
 // ── The lists, one set for each kind of gear ─────────────────────────
 
+/** What the gems' Prized lists hold besides on a bow. */
+const BOW_PRIZED = Object.freeze({
+  ruby: [row('blastArrows')],
+  emerald: [row('poisonArrows')],
+  amber: [row('thriftyQuiver')],
+});
+
 /** A weapon's lists: its Ruby holds the skill that swings it. @param {number} ownSkill */
 const weaponLists = (ownSkill) =>
   lists({
     ruby: [
-      [row('damage', undefined, { weight: MAIN_WEIGHT }), skill(ownSkill), attribute('strength')],
-      [row('elemental', 'fire'), criticalStrike, enchantment(T.CastWhenStrikes, 7)],
+      [row('damage', undefined, { weight: MAIN_WEIGHT }), skill(ownSkill), ...attribute('strength')],
+      [
+        row('elemental', 'fire'),
+        row('flurry'),
+        row('venomStrike'),
+        row('ruthless'),
+        criticalStrike,
+        enchantment(T.CastWhenStrikes, 7),
+      ],
     ],
     sapphire: [
-      [attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
+      [...attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
       [
         row('elemental', 'frost'),
         spell('potency'),
@@ -124,15 +143,15 @@ const weaponLists = (ownSkill) =>
       ],
     ],
     emerald: [
-      [attribute('endurance'), ...LIFE],
+      [...attribute('endurance'), ...LIFE],
       [row('leech'), enchantment(T.CastWhenStrikes, 52)],
     ],
     diamond: [
-      [attribute('endurance'), skill(SKILLS.Dodging)],
+      [...attribute('endurance'), skill(SKILLS.Dodging)],
       [row('elemental', 'shock'), repairsObjects],
     ],
     jade: [
-      [attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
+      [...attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
       [
         spell('castSpeed'),
         row('slayer', 'undead'),
@@ -142,41 +161,59 @@ const weaponLists = (ownSkill) =>
       ],
     ],
     turquoise: [
-      [attribute('personality'), attribute('agility'), ...STREET_SKILLS.map(skill)],
+      [...attribute('personality'), ...attribute('agility'), ...STREET_SKILLS.map(skill)],
       [row('slayer', 'humanoid'), row('slayer', 'animal'), enchantment(T.PotentVs, 2), enchantment(T.PotentVs, 3)],
     ],
-    malachite: [[attribute('strength'), attribute('endurance'), ...MIGHT], [row('wearying')]],
+    malachite: [
+      [...attribute('strength'), ...attribute('endurance'), ...MIGHT],
+      [row('wearying'), row('brawn'), row('swiftTechnique')],
+    ],
     amber: [
-      [attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)],
-      [row('weakening'), enchantment(T.CastWhenStrikes, 33)],
+      [...attribute('luck'), ...attribute('speed'), ...SHADOW_SKILLS.map(skill)],
+      [row('weakening'), row('openWound'), enchantment(T.CastWhenStrikes, 33)],
     ],
   });
 
 /** The Common lists of the body: an accessory's, and armour's, which adds the armour itself to Diamond. */
 const BODY_COMMONS = Object.freeze({
   ruby: [resistance('fire'), ...WEAPON_SKILLS.map(skill)],
-  sapphire: [resistance('frost'), attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
+  sapphire: [resistance('frost'), ...attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
   emerald: [resistance('poison'), ...LIFE],
   diamond: [resistance('magic'), resistance('shock'), skill(SKILLS.Dodging)],
-  jade: [attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
-  turquoise: [attribute('personality'), attribute('agility'), ...STREET_SKILLS.map(skill)],
-  malachite: [attribute('strength'), attribute('endurance'), ...MIGHT],
-  amber: [attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)],
+  jade: [...attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
+  turquoise: [...attribute('personality'), ...attribute('agility'), ...STREET_SKILLS.map(skill)],
+  malachite: [...attribute('strength'), ...attribute('endurance'), ...MIGHT],
+  amber: [...attribute('luck'), ...attribute('speed'), ...SHADOW_SKILLS.map(skill)],
 });
 
 const ACCESSORY_LISTS = lists({
-  ruby: [BODY_COMMONS.ruby, [criticalStrike, enchantment(T.ImprovesTalents, 2)]],
+  ruby: [
+    BODY_COMMONS.ruby,
+    [row('ruthless'), row('outnumbered'), element('fire'), criticalStrike, enchantment(T.ImprovesTalents, 2)],
+  ],
   sapphire: [
     BODY_COMMONS.sapphire,
-    [spell('potency'), row('deepReserve'), enchantment(T.ExtraSpellPts, 8), enchantment(T.ExtraSpellPts, 7)],
+    [
+      spell('potency'),
+      row('deepReserve'),
+      element('frost'),
+      enchantment(T.ExtraSpellPts, 8),
+      enchantment(T.ExtraSpellPts, 7),
+    ],
   ],
   emerald: [
     BODY_COMMONS.emerald,
-    [spell('wellspring'), row('vigour'), row('recovery'), row('healingHands'), row('apothecary')],
+    [spell('wellspring'), row('vigour'), row('recovery'), row('healingHands'), row('apothecary'), element('poison')],
   ],
   diamond: [
     BODY_COMMONS.diamond,
-    [row('holdFast'), enchantment(T.AbsorbsSpells, -1), enchantment(T.CastWhenHeld, 39)],
+    [
+      row('holdFast'),
+      element('shock'),
+      element('magic'),
+      enchantment(T.AbsorbsSpells, -1),
+      enchantment(T.CastWhenHeld, 39),
+    ],
   ],
   jade: [BODY_COMMONS.jade, [spell('focus'), spell('castSpeed'), row('lasting')]],
   turquoise: [
@@ -189,7 +226,7 @@ const ACCESSORY_LISTS = lists({
       enchantment(T.CastWhenHeld, 49),
     ],
   ],
-  malachite: [BODY_COMMONS.malachite, [row('weight')]],
+  malachite: [BODY_COMMONS.malachite, [row('weight'), row('swiftTechnique')]],
   amber: [
     BODY_COMMONS.amber,
     [
@@ -225,7 +262,7 @@ const CLOTHING_LISTS = lists({
   diamond: [[row('warmth'), row('dry'), skill(SKILLS.Dodging)]],
   jade: [FOCUS_SKILLS.map(skill)],
   turquoise: [
-    [attribute('personality'), ...STREET_SKILLS.map(skill), ...STANDING_WITH.map(standing)],
+    [...attribute('personality'), ...STREET_SKILLS.map(skill), ...STANDING_WITH.map(standing)],
     STANDING_WITH.map((_, group) => enchantment(T.GoodRepWith, group)),
   ],
   malachite: [[row('dry'), ...MIGHT], [enchantment(T.ImprovesTalents, 1)]],
@@ -233,10 +270,6 @@ const CLOTHING_LISTS = lists({
 });
 
 /** @typedef {Readonly<Record<string, GemList>>} GemLists */
-/** What a gem's Prized list holds besides on some pieces: chain and plate, which add spell cost, a shield, footwear. */
-const HEAVY_PRIZED = Object.freeze({ jade: [row('unburdened')] });
-const SHIELD_PRIZED = Object.freeze({ diamond: [row('guarding')] });
-const FOOTWEAR_PRIZED = Object.freeze({ malachite: [row('springstep')], amber: [row('longStride')] });
 
 /** Lists with more Prized rows. @param {GemLists} base @param {Record<string, readonly GemRow[]>} more @returns {GemLists} */
 const withPrized = (base, more) =>
@@ -250,22 +283,46 @@ const withPrized = (base, more) =>
     ),
   });
 
-const HEAVY_ARMOUR_LISTS = withPrized(ARMOUR_LISTS, HEAVY_PRIZED);
-const SHIELD_LISTS = withPrized(ARMOUR_LISTS, SHIELD_PRIZED);
-const BOOTS_LISTS = withPrized(ARMOUR_LISTS, FOOTWEAR_PRIZED);
-const HEAVY_BOOTS_LISTS = withPrized(HEAVY_ARMOUR_LISTS, FOOTWEAR_PRIZED);
+const FOOTWEAR_PRIZED = Object.freeze({ malachite: [row('springstep')], amber: [row('longStride')] });
+/** What the gems' Prized lists hold besides on some armour: the pieces that add spell cost, shields, and what is worn on
+ *  the feet or the hands. */
+const ARMOUR_PRIZED = Object.freeze([
+  { fits: (/** @type {any} */ item) => pieceSpellCost(item) > 0, prized: { jade: [row('unburdened')] } },
+  { fits: isShieldPiece, prized: { diamond: [row('guarding'), row('shieldCounter')] } },
+  { fits: isFootwear, prized: FOOTWEAR_PRIZED },
+  { fits: isHandwear, prized: { ruby: [row('flurry')] } },
+  {
+    fits: (/** @type {any} */ item) => techniqueFamily(item) !== null,
+    prized: { malachite: [row('swiftTechnique')] },
+  },
+]);
 const SHOES_LISTS = withPrized(CLOTHING_LISTS, FOOTWEAR_PRIZED);
 
-/** A piece of armour's lists. @param {any} item */
-function armourListsFor(item) {
-  if (isShieldTemplate(item.templateIndex)) return SHIELD_LISTS;
-  const heavy = pieceSpellCost(item) > 0;
-  if (isFootwear(item)) return heavy ? HEAVY_BOOTS_LISTS : BOOTS_LISTS;
-  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;
+/** The lists made so far, by the word of what they are for. @type {Map<string, GemLists>} */
+const madeLists = new Map();
+/** The lists of `key`, made the first time a piece asks. @param {string} key @param {() => GemLists} make */
+function listsOnce(key, make) {
+  const made = madeLists.get(key) ?? make();
+  madeLists.set(key, made);
+  return made;
 }
 
-/** Each weapon skill's lists, made the first time a piece asks. @type {Map<number, Readonly<Record<string, GemList>>>} */
-const weaponListsBySkill = new Map();
+/** A piece of armour's lists. @param {any} item @returns {GemLists} */
+function armourListsFor(item) {
+  const extras = ARMOUR_PRIZED.filter((extra) => extra.fits(item));
+  const key = `armour:${ARMOUR_PRIZED.map((extra) => Number(extras.includes(extra))).join('')}`;
+  return listsOnce(key, () => extras.reduce((lists, extra) => withPrized(lists, extra.prized), ARMOUR_LISTS));
+}
+
+/** A weapon's lists, or null for one that no skill swings. @param {any} item @returns {GemLists | null} */
+function weaponListsFor(item) {
+  const ownSkill = weaponSkillUsed(/** @type {number} */ (item.templateIndex));
+  if (!WEAPON_SKILLS.includes(ownSkill)) return null;
+  const bow = isBow(item);
+  return listsOnce(`weapon:${ownSkill}:${bow}`, () =>
+    bow ? withPrized(weaponLists(ownSkill), BOW_PRIZED) : weaponLists(ownSkill),
+  );
+}
 
 /**
  * The eight gems' lists for a piece, by its group, its template and, for armour, its material; null for a thing no gem
@@ -278,17 +335,13 @@ export function gemListsFor(item) {
   if (item?.group === 'Jewellery') return ACCESSORY_LISTS;
   if (item?.group === 'MensClothing' || item?.group === 'WomensClothing')
     return isFootwear(item) ? SHOES_LISTS : CLOTHING_LISTS;
-  if (item?.group !== 'Weapons') return null;
-  const ownSkill = weaponSkillUsed(/** @type {number} */ (item.templateIndex));
-  if (!WEAPON_SKILLS.includes(ownSkill)) return null;
-  if (!weaponListsBySkill.has(ownSkill)) weaponListsBySkill.set(ownSkill, weaponLists(ownSkill));
-  return weaponListsBySkill.get(ownSkill) ?? null;
+  return item?.group === 'Weapons' ? weaponListsFor(item) : null;
 }
 
 /** Each piece's lists without the newer affixes, made the first time they are asked for. @type {WeakMap<GemLists, GemLists>} */
 const olderLists = new WeakMap();
 /** @param {readonly GemRow[]} rows */
-const olderRows = (rows) => Object.freeze(rows.filter((entry) => !isSupportKind(entry.id)));
+const olderRows = (rows) => Object.freeze(rows.filter((entry) => !isNewerKind(entry.id)));
 
 /**
  * The lists a piece rolls from: gemListsFor's, without the newer affixes where their switch is off

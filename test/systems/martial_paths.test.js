@@ -344,14 +344,14 @@ test('MARTIAL2 + BAL10 THE SWING: every short blade handles as the Dagger in all
   // the mods' arms
   assert.ok(Math.abs(rriMeleeWeaponAnimTime({ liveSpeed: 50, liveStrength: 100, weaponWeight: 1, weaponType: 0, shortBlade: true }) / rriMeleeWeaponAnimTime({ liveSpeed: 50, liveStrength: 100, weaponWeight: 1, weaponType: 0 }) - 0.9) < 1e-12);
   assert.ok(Math.abs(rrMeleeWeaponAnimTime({ liveSpeed: 50, liveStrength: 50, weaponType: 0, shortBlade: true }) / rrMeleeWeaponAnimTime({ liveSpeed: 50, liveStrength: 50, weaponType: 0 }) - 0.9) < 1e-12);
-  // the pace: a Short Blade at 200 online, a 40% quicker swing; the floor holds at the top of Speed
+  // the pace: a Short Blade at 200 online, a 40% quicker swing, at the top of Speed too
   page(true, () => {
     const sb = held(fighter([SB], 200), weapon(WEAPONS.Shortsword)); Object.assign(sb.stats, stout);
     const ctx = { entity: sb, weaponType: 0, usingRightHand: true };
     assert.equal(swingPacePct(ctx, readSwing(ctx)), 40);
     const plain = swingFrameSeconds(50, { handling: SWING_SHORT_BLADE });
     assert.ok(Math.abs(getMeleeWeaponAnimTime(50, ctx) - plain / 1.4) < 1e-12, 'x1.4 the swings');
-    assert.equal(getMeleeWeaponAnimTime(100, ctx), SWING_FRAME_MIN, 'never under the swing law\'s floor');
+    assert.ok(Math.abs(getMeleeWeaponAnimTime(100, ctx) - swingFrameSeconds(100, { handling: SWING_SHORT_BLADE }) / 1.4) < 1e-12, 'and at the top of Speed');
     assert.equal(getMeleeWeaponAnimTime(50, null), (3 * 65) / 980, 'a wielder the port does not know keeps DFU\'s line, unpaced');
     // a mod's arm answering (Roleplay & Realism: Items' weaponBalance is on by default): its answer is paced alike
     registerMeleeWeaponAnimTime(() => 0.28);

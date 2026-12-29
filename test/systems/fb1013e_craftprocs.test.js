@@ -22,7 +22,7 @@ import { RECIPES, RECIPES_EVER, recipeById, QUALITY_EFFECTS } from '../../src/ne
 import { mintProductRecord, readProductRecord, productRecordValid, mintVersionOf, MINT_VERSION, MINT_V_JEWEL_KIN, MINT_V_LAST_PASS, MINT_V_LINES } from '../../src/net/productRecord.js';
 import { mintPiece, mintPieces, temperItem, reforgeItem, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_IDS, AFFIX_KINDS, AFFIX_RANGES, PROC_PER_MILLE, LOOT_RARITY_KEY, affixesWorth, applyRarity, lastPass, reforgeableLines } from '../../src/systems/loot/lootRarity.js';
-import { isSupportKind } from '../../src/systems/loot/supportAffixes.js';
+import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
@@ -33,7 +33,7 @@ const isProc = (a) => !!AFFIX_KINDS[a?.id]?.proc;
 const procsOf = (it) => (it.affixes ?? []).filter(isProc);
 const numbersOf = (it) => (it.affixes ?? []).filter((a) => !isProc(a));
 /** The proc kinds a group's pieces may carry - the ladder's own table, without the kinds younger than these records. */
-const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !isSupportKind(id) && AFFIX_KINDS[id].groups.includes(group));
+const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !isNewerKind(id) && AFFIX_KINDS[id].groups.includes(group));
 /** A seed per draw, spread over the 32 bits (the service's are). */
 const seedOf = (i) => (Math.imul(i + 1, 2654435761) >>> 0);
 const TIERS = Object.freeze({ 3: 'magic', 4: 'rare' });

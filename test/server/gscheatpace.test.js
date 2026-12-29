@@ -1,9 +1,9 @@
-// The credit-floor row's pace (tools/lib/gsCheatScenarios.mjs swingsPastTheFloor): a blow and two loosed shafts, each
+// The credit-floor row's pace (tools/lib/gsCheatScenarios.mjs swingsPastTheFloor): a blow and three loosed shafts, each
 // sent on the server's answer to the last (tools/lib/gsCheatBot.mjs answered), so each is read a room step after the
 // one before with no wall clock between. Here the bot talks to a room that counts its swings by the server's own rule
 // (seatEvents.js tallySwing) on its own clock, a step at a time, quiet or loaded: late steps and slow roads both ways.
-// However the load spreads the bot's sends, the room reads three swings on three steps, the round's bound on the
-// room's clock holds them, and the swing past the floor is declined just when the three came within one.
+// However the load spreads the bot's sends, the room reads four swings on four steps, the round's bound on the room's
+// clock holds them, and a swing past the credits is declined just when they came too close together.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GsBot } from '../../tools/lib/gsCheatBot.mjs';
@@ -11,9 +11,13 @@ import { swingsPastTheFloor, tmSpan } from '../../tools/lib/gsCheatScenarios.mjs
 import { openSeatEvents, tallySwing } from '../../game-server/src/seatEvents.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { SWING_FLOOR_S, FOES_DUE_MS } from '../../game-server/src/foes.js';
+import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 
 const FLOOR_MS = SWING_FLOOR_S * 1000;
+/** The swings of a round, and the longest a round may take to be sure of a decline: two credits, and two refilled. */
+const ROUND_SWINGS = 4;
+const ROUND_WITHIN_MS = 2 * FLOOR_MS;
 const FOE = 3;
 const OPEN = { raycast: () => Infinity };
 const DECLINED = 'swings past the swing floor';
@@ -106,47 +110,53 @@ function botBeside() {
   return bot;
 }
 
-/** The row's tries against a room of `shape`: each round's bound, and the room's clock at each of its three swings. */
+/** The row's tries against a room of `shape`: each round's bound, and the room's clock at each of its swings. */
 async function tryFloor(shape) {
   const r = room(shape);
   const bot = botBeside();
   r.join(bot);
   try {
     const spans = await swingsPastTheFloor(bot, { level: { collider: OPEN } }, { r: { i: FOE } });
-    const rounds = spans.map((span, i) => ({ span, at: r.swings.slice(i * 3, i * 3 + 3) }));
+    const rounds = spans.map((span, i) => ({ span, at: r.swings.slice(i * ROUND_SWINGS, (i + 1) * ROUND_SWINGS) }));
     return { spans, rounds, swings: r.swings, declined: r.declined() };
   } finally {
     r.stop();
   }
 }
 
-/** What holds under any load: three swings a round on three steps, the bound holding them, the line just when due. */
+/** Whether swings at the times `at` run a full bank dry. */
+function runsDry(at) {
+  const bank = { n: SWING_CREDIT_BANK, at: at[0] };
+  return at.map((nowMs) => takeSwingCredit(bank, nowMs)).includes(false);
+}
+
+/** What holds under any load: each round's swings on steps of their own, the bound holding them, the line just when due. */
 function holds(shape, { spans, rounds, swings, declined }) {
   const said = JSON.stringify(shape);
   assert.ok(spans.length >= 1, `a round: ${said}`);
-  assert.equal(swings.length, spans.length * 3, `three swings a round: ${said}`);
+  assert.equal(swings.length, spans.length * ROUND_SWINGS, `four swings a round: ${said}`);
   for (const { span, at } of rounds) {
-    assert.equal(new Set(at).size, 3, `three steps, never one: ${said}`);
-    assert.ok(at[2] - at[0] <= span + 1, `the bound holds the three: ${at[2] - at[0]} ms in ${span} ms, ${said}`);
+    const took = at.at(-1) - at[0];
+    assert.equal(new Set(at).size, ROUND_SWINGS, `four steps, never one: ${said}`);
+    assert.ok(took <= span + 1, `the bound holds them all: ${took} ms in ${span} ms, ${said}`);
   }
-  const within = rounds.some(({ at }) => at[2] - at[0] < FLOOR_MS);
-  assert.equal(declined, within, `declined just when three came within a floor: ${said}`);
-  if (spans.length > 1) assert.ok(spans[0] >= FLOOR_MS, `a second round only after one past the floor: ${said}`);
+  assert.equal(declined, rounds.some(({ at }) => runsDry(at)), `declined just when a round ran the credits dry: ${said}`);
+  if (spans.length > 1) assert.ok(spans[0] >= ROUND_WITHIN_MS, `a second round only after one past the credits: ${said}`);
 }
 
-test("credit-floor pace: on a quiet room each try waits one foes frame, so one round of three steps falls within a floor and the third swing is declined, across the clock's wrap too", async () => {
+test("credit-floor pace: on a quiet room each try waits one foes frame, so one round of four steps runs the credits dry and a swing is declined, across the clock's wrap too", async () => {
   const frameMs = 2 * 50;
   for (const shape of [{ stepMs: 50 }, { stepMs: 50, startMs: OWNER_TM_MOD - 100 }]) {
     const ran = await tryFloor(shape);
     holds(shape, ran);
     assert.equal(ran.spans.length, 1, 'one round');
     const [span] = ran.spans;
-    assert.ok(span >= 3 * frameMs && span < FLOOR_MS, `three frames on, within a floor on the room's clock: ${span} ms`);
-    assert.ok(ran.declined, 'the third declined');
+    assert.ok(span >= ROUND_SWINGS * frameMs && span < ROUND_WITHIN_MS, `four frames on, within two floors on the room's clock: ${span} ms`);
+    assert.ok(ran.declined, 'a swing declined');
   }
 });
 
-test('credit-floor pace: on a loaded room, late steps and slow roads, the swings still fall on three steps, the bound holds them, and the line comes just when they came within a floor', async () => {
+test('credit-floor pace: on a loaded room, late steps and slow roads, the swings still fall on steps of their own, the bound holds them, and the line comes just when they ran the credits dry', async () => {
   const shapes = [
     { stepMs: 50, jitterMs: 30, roadMs: 20, seed: 2 },
     { stepMs: 50, jitterMs: 90, roadMs: 80, seed: 3 },
@@ -162,8 +172,8 @@ test('credit-floor pace: a room whose steps come further apart than a floor is t
   const ran = await tryFloor(shape);
   holds(shape, ran);
   assert.equal(ran.spans.length, 2, 'a second round');
-  assert.ok(ran.spans.every((s) => s >= FLOOR_MS), `each past a floor: ${ran.spans}`);
-  assert.equal(ran.declined, false, 'no swing came within a floor of two others on its clock');
+  assert.ok(ran.spans.every((s) => s >= ROUND_WITHIN_MS), `each past the credits' time: ${ran.spans}`);
+  assert.equal(ran.declined, false, 'every swing found a credit');
 });
 
 test("credit-floor pace: the span reads the foes frames' clock across its wrap, and a round with no answer is unbounded", () => {

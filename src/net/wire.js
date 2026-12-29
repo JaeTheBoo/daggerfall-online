@@ -5417,12 +5417,12 @@ export const GATE_LV_WIRE_MAX = 999;
 export const GATE_DMG_WIRE_MAX = 100_000;
 /** A blow's sequence number. */
 export const GATE_SEQ_MAX = 0x7fffffff;
-/** The gate frames' own bucket: blows at the brain's GATE_HIT_HZ_MAX (4), the `in`, and slack for a spell's burst.
+/** The gate frames' own bucket: blows at the brain's GATE_HIT_HZ_MAX (5), the `in`, and slack for a spell's burst.
  *  AUDIT WB11 W3: a blow is a frame a BODY it met (one `q` - net/gate/gateBrain.js BLOW_GROUP_MS), and a swing through a
- *  pack of his host is six of them: 16, two such blows a second (8 refused the sixth frame of the second swing). WB14c:
- *  the Vanguard stands twelve (net/gate/gateBrain.js VG_STANDING_MAX) - two swings a second through all of them and him,
- *  and two frames' slack: 28. The brain's hand still charges a blow once (GATE_HIT_HZ_MAX, BLOW_BODIES_MAX). */
-export const GATE_HZ_MAX = 28;
+ *  pack of his host is six of them. The Vanguard stands twelve (net/gate/gateBrain.js VG_STANDING_MAX): four swings a
+ *  second through all of them and him, and two frames' slack: 54. The brain's hand still charges a blow once
+ *  (GATE_HIT_HZ_MAX, BLOW_BODIES_MAX). */
+export const GATE_HZ_MAX = 54;
 /** INT11: a body's (or a hull's) share in its own word (`vt` - the gate's, the Abyss Dungeon's, the serpent's), in
  *  thousandths of the whole (net/bossBody.js bodySaid reads v / 1000). */
 export const BODY_WORD_MAX = 1000;
@@ -6824,7 +6824,7 @@ export const DRAGON_KINDS = Object.freeze(['in', 'hit', 'ask', 'vt']);
 /** What the cell (or the hub) says back: the whole state, its plan, a blow begun, its health, a phase, a mode (air or
  *  ground), the kill, its leaving, a refusal, a receipt. */
 export const DRAGON_OUT_KINDS = Object.freeze(['st', 'mv', 'atk', 'hp', 'ph', 'md', 'fell', 'gone', 'no', 'rcpt', 'bd', 'omen']);   // `bd`: the relay's count of my body felled me (net/bossBody.js); `omen`: DRAGON-HIDDEN
-/** The dragon frames' own bucket: its blow rate (net/dragon/dragonBrain.js DRAGON_HIT_HZ_MAX, 4), the `in`, slack. */
+/** The dragon frames' own bucket: its blow rate (net/dragon/dragonBrain.js DRAGON_HIT_HZ_MAX, 5), the `in`, slack. */
 export const DRAGON_HZ_MAX = 8;
 export const dragonGate = (bucket, nowMs) => tokenGate(bucket, nowMs, DRAGON_HZ_MAX);
 /** An invasion's words a socket says a second: a blow on each foe a swing meets, and its `in`. */
@@ -7076,9 +7076,9 @@ export const SD_OUT_KINDS = Object.freeze(['ev', 'pz', 'st', 'mv', 'atk', 'hp', 
  *  the Last Moment, the Hour's own blows. */
 export const SD_BRAIN_V = 1;
 export const SD_BRAIN_MIN = 1;
-/** SD8b: the fight frames' own bucket - the gate's (GATE_HZ_MAX: the hand's four blows a second, a swing's bodies under
+/** SD8b: the fight frames' own bucket - the gate's (GATE_HZ_MAX: the hand's five blows a second, a swing's bodies under
  *  one `q`, the `in`), the relay's deeper. */
-export const SD_FIGHT_HZ = 16;
+export const SD_FIGHT_HZ = 20;
 export const sdFightGate = (bucket, nowMs) => tokenGate(bucket, nowMs, SD_FIGHT_HZ);
 export const sdFightRelayGate = (bucket, nowMs) => tokenGate(bucket, nowMs, SD_FIGHT_HZ, SD_FIGHT_HZ + 4);
 /** SD9a: THE FALL'S RECEIPT on the wire - an `h1` (net/superDungeon/sdReceipt.js; the wire imports no law, so its bound is pinned
@@ -7786,9 +7786,9 @@ export const KT_OUT_KINDS = Object.freeze(['st', 'nb', 'mv', 'bl', 'hp', 'dn', '
 /** The fight's brain, by number (the Hour's SD_BRAIN_V law): said on every `in`, refused below KT_BRAIN_MIN. */
 export const KT_BRAIN_V = 1;
 export const KT_BRAIN_MIN = 1;
-/** The ship's words' own bucket - the gate's fight's (its four blows a second, a swing's bodies under one `q`, the cells'
+/** The ship's words' own bucket - the gate's fight's (its five blows a second, a swing's bodies under one `q`, the cells'
  *  words), the relay's deeper. */
-export const KT_HZ = 16;
+export const KT_HZ = 20;
 export const ketchGate = (bucket, nowMs) => tokenGate(bucket, nowMs, KT_HZ);
 export const ketchRelayGate = (bucket, nowMs) => tokenGate(bucket, nowMs, KT_HZ, KT_HZ + 4);
 /** The ship's bounds the wire reads (net/ketch/ketchDeck.js and ketchBrain.js - the wire imports no law, so they are pinned

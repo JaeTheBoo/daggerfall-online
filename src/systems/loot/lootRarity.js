@@ -81,7 +81,10 @@ import { familyOfNative, MATERIAL_FAMILY } from '../armorMaterials.js';   // ARM
 import { pieceSpellCost } from '../../combat/armourSpellCost.js';
 import { armourCostOn } from '../../net/armourCostSwitch.js';
 import { newAffixesOpen } from '../../net/newAffixSwitch.js';
-import { SUPPORT_KINDS, SUPPORT_RANGES, SUPPORT_WORTH, LANGUAGES, isSupportKind, specialWeight } from './supportAffixes.js';
+import { LANGUAGES, specialWeight } from './supportAffixes.js';
+import { ATTRIBUTE_SUFFIXES } from './affixShape.js';
+import { NEWER_KINDS, NEWER_RANGES, NEWER_WORTH, isNewerKind } from './newerAffixes.js';
+import { lineShare } from './damageAffixes.js';
 import { recipeById, MASTERWORK } from '../../net/recipeLaw.js';   // NAME-KEPT: a crafted piece's base - a jewel's recipe name, a Masterwork's mark (the Worker's law too; it imports no loot)
 import { STAT_KEYS_ORDER } from '../statMods.js';
 import { SKILL_NAMES, SKILL_COUNT, SKILLS, MAGIC_SKILLS } from '../skills.js';
@@ -517,23 +520,13 @@ export const AFFIX_RANGES = Object.freeze({
   // a crafted piece's two that carry no number: one of DFU's enchantments, and a trade-off
   enchantment: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
   tradeoff: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
-  ...SUPPORT_RANGES,
+  ...NEWER_RANGES,
 });
 /** How many affixes a tier rolls: [min, max]. A Legendary's are its record's, and special ones up to {@link LEGENDARY_AFFIXES}. */
 export const AFFIX_COUNTS = Object.freeze({ magic: [1, 2], rare: [3, 4] });
 /** How many affixes a found Legendary has, its record's among them. No found piece has more. */
 export const LEGENDARY_AFFIXES = 5;
 
-const STAT_SUFFIX = Object.freeze({
-  strength: ['of the Ox', 'of the Bear', 'of the Titan'],
-  intelligence: ['of the Owl', 'of the Sage', 'of the Archmage'],
-  willpower: ['of the Oak', 'of Iron Will', 'of the Unbroken'],
-  agility: ['of the Cat', 'of the Falcon', 'of the Wind'],
-  endurance: ['of the Boar', 'of the Mountain', 'of the Ageless'],
-  personality: ['of the Peacock', 'of the Silver Tongue', 'of Kings'],
-  speed: ['of the Hare', 'of the Stag', 'of Lightning'],
-  luck: ['of the Fox', 'of Fortune', 'of the Gods'],
-});
 const RESIST_SUFFIX = Object.freeze({
   fire: ['of Embers', 'of Flame', 'of the Inferno'],
   frost: ['of Rime', 'of Winter', 'of the Glacier'],
@@ -589,7 +582,7 @@ export const AFFIX_KINDS = Object.freeze({
   weight: Object.freeze({ slot: 'prefix', groups: Object.freeze(['Armor', 'Jewellery']), params: null,
     word: (band) => WEIGHT_PREFIX[band], label: (a) => `+${a.value}% carrying capacity` }),
   stat:   Object.freeze({ slot: 'suffix', groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: STAT_KEYS_ORDER,   // LOOT14: a garment's is Personality alone (kindParams)
-    word: (band, p) => STAT_SUFFIX[p][band], label: (a) => `+${a.value} ${cap(a.param)}` }),
+    word: (band, p) => ATTRIBUTE_SUFFIXES[p][band], label: (a) => `+${a.value} ${cap(a.param)}` }),
   resist: Object.freeze({ slot: 'suffix', groups: Object.freeze(['Armor', 'Jewellery']), params: ELEMENTS,
     word: (band, p) => RESIST_SUFFIX[p][band], label: (a) => `+${a.value}% ${cap(a.param)} resistance` }),
   skill:  Object.freeze({ slot: 'suffix', groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: Object.freeze([...Array(SKILL_COUNT).keys()]),
@@ -657,7 +650,7 @@ export const AFFIX_KINDS = Object.freeze({
     word: () => '', label: (a) => enchantmentWords(enchantmentOfKey(a.param)) }),
   tradeoff: Object.freeze({ slot: null, groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: TRADEOFF_IDS, crafted: true, found: true,
     word: () => '', label: (a) => tradeoffWords(a.param) }),
-  ...SUPPORT_KINDS,
+  ...NEWER_KINDS,
 });
 /** The kinds the ladder's pools draw from, in their order - every kind but a technique (TECH1: its door's own pass) and
  *  the two only a gem gives. */
@@ -675,7 +668,7 @@ export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, st
   unburdened: 20,   // a Rare's 20% is 400 gold, beside a Rare focus's 420
   technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about
   enchantment: 600, tradeoff: 600,   // a Rare's found enchantment's worth (RARE_ENCHANT_WORTH)
-  ...SUPPORT_WORTH });
+  ...NEWER_WORTH });
 /** LOOT14: A GARMENT'S LINES ARE WORTH HALF - its slots carry no fight, and it weighs a quarter of a kilo to two and a
  *  half: at a weapon's price a Rare pair of Tights was the best gold a kilo in the game, against the Economy Arc's own
  *  pressure home (capacity). Its Rare enchantment is worth GARMENT_RARE_ENCHANT_WORTH where a weapon's is 600. */
@@ -684,11 +677,15 @@ export const GARMENT_WORTH_SHARE = 0.5;
  *  slots carry no fight and no find - no Luck). Every other piece: the kind's whole list, the same array, so no other
  *  piece's draw moves. */
 const GARMENT_STATS = Object.freeze(['personality']);
+/** Whether a kind raises an attribute: by points, or by a share of it. Both take the same params and the same leans. */
+const attributeKind = (id) => id === 'stat' || id === 'statPct';
+/** The kind whose lean an armour family gives this one (ARMOR_LEAN). */
+const leanKind = (id) => (attributeKind(id) ? 'stat' : id);
 export function kindParams(id, item) {
   const k = AFFIX_KINDS[id];
   if (!k?.params) return null;
   if (id === 'technique') return techniquesFor(item);   // TECH1: the piece's own family's - a bow's Volley, a sword's Leap Strike
-  return id === 'stat' && isGarment(item) ? GARMENT_STATS : k.params;
+  return attributeKind(id) && isGarment(item) ? GARMENT_STATS : k.params;
 }
 /** The skills a new skill line may name. The languages have one affix for all nine, and an older line keeps its one. */
 const ROLLED_SKILLS = Object.freeze([...Array(SKILL_COUNT).keys()].filter((skill) => !LANGUAGES.includes(skill)));
@@ -700,7 +697,7 @@ const ROLLED_SKILLS = Object.freeze([...Array(SKILL_COUNT).keys()].filter((skill
 const rolledParams = (id, item, languages = false) => (id === 'skill' && !languages ? ROLLED_SKILLS : kindParams(id, item));
 /** The kinds a new line may be on a piece now, in the ladder's order: without the newer ones where their switch is off
  *  (src/net/newAffixSwitch.js). @param {any} item */
-const rollableKinds = (item) => AFFIX_IDS.filter((id) => kindGoesOn(id, item) && (!isSupportKind(id) || newAffixesOpen()));
+const rollableKinds = (item) => AFFIX_IDS.filter((id) => kindGoesOn(id, item) && (!isNewerKind(id) || newAffixesOpen()));
 
 const rangeInt = (min, max, rolls) => min + Math.floor(rolls() * (max + 1 - min));
 const pick = (list, rolls) => list[Math.floor(rolls() * list.length)];
@@ -735,7 +732,7 @@ export function kindLines(id, item, held = [], languages = false) {
  *  the proc pass's even draw over its kinds (addProcLine) is this draw too. */
 export const drawWeight = (id, item, held = [], lean = armorLean(item), languages = false) => {
   const n = kindLines(id, item, held, languages);
-  return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) : n * (lean?.kinds[id] ?? 1);   // ARMOR-LEAN: a family's weight on a number kind
+  return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) : n * (lean?.kinds[leanKind(id)] ?? 1) * lineShare(id);   // ARMOR-LEAN: a family's weight on a number kind
 };
 
 /** LOOT1 (the Loot arc, bible/06-Systems/Loot-Arc.md - AUDIT-LR's second note: "a warhammer can roll +20 Impish ... a
@@ -822,8 +819,8 @@ function pickWeighted(list, weightOf, rolls) {
   return list[list.length - 1];
 }
 /** ARMOR-LEAN: a stat's or a resistance's param on a family's lean; any other kind, or no lean, the even `pick`. */
-const leanedParam = (lean, id, free, rolls) => (lean?.[id] && (id === 'stat' || id === 'resist')
-  ? pickWeighted(free, (p) => lean[id][p] ?? 1, rolls) : pick(free, rolls));
+const leanedParam = (lean, id, free, rolls) => (lean && (attributeKind(id) || id === 'resist')
+  ? pickWeighted(free, (p) => lean[leanKind(id)]?.[p] ?? 1, rolls) : pick(free, rolls));
 /** Tests only. */
 export const _pickWeightedForTests = pickWeighted;
 
@@ -930,7 +927,7 @@ export const affixWord = (a, tier) => (validAffix(a) ? AFFIX_KINDS[a.id].word(BA
  *  `languages` true is every such record's law: each language a skill line, and none of the newer kinds. */
 export function rollAffixes(item, tier, rolls = Math.random, { byLines = true, lean: leans = true, fists = true, flat = false, languages = false } = {}) {   // ARMOR-LEAN: `lean` false a product record's law before MINT_V_ARMOR_LEAN; JEWEL-KIN: `fists` false a record's old lean (skillKin); PRESS-FLAT: `flat` no lean at all
   const lean = leans && byLines && !flat ? armorLean(item) : null;
-  const kinds = rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc && !(languages && isSupportKind(id)));   // the numbers alone - a door's last pass adds a kind that does something
+  const kinds = rollableKinds(item).filter((id) => !AFFIX_KINDS[id].proc && !(languages && isNewerKind(id)));   // the numbers alone - a door's last pass adds a kind that does something
   const [min, max] = AFFIX_COUNTS[tier] ?? [0, 0];
   const count = rangeInt(min, max, rolls);
   const out = [];
