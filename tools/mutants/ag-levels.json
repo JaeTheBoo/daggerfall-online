@@ -95,7 +95,7 @@
   {
     "name": "LV-renown-assist-none",
     "file": "game-server/src/killPay.js",
-    "old": "  tellAssists(room.bodies ?? [], killer, foe, fellMs, region);",
+    "old": "  if (!foe.unpaid) tellAssists(room.bodies ?? [], killer, foe, fellMs, region);",
     "new": "  void tellAssists;",
     "tests": [
       "test/server/gameserver_killrenown.test.js",

@@ -32,20 +32,22 @@ export function foeFell(room, foe, killer, nowMs) {
   return rises && !countsAtFall(foe) ? null : payKill(room, foe, killer, nowMs);
 }
 
-/** A kill pays: the killer's powers, its home, and every other seat that fought the foe as it fell. */
-function payKill(/** @type {any} */ room, /** @type {any} */ foe, /** @type {any} */ killer, /** @type {number} */ nowMs) {
+/** A kill pays: the killer's powers, its home, and every other seat that fought the foe as it fell. One marked `unpaid`
+ *  (unprovedKills.js) pays none of them. */
+function payKill(/** @type {any} */ room, /** @type {any} */ foe, /** @type {any} */ feller, /** @type {number} */ nowMs) {
   const region = regionOfLevel(room.level);
   const fellMs = foe.killedMs;
+  const killer = foe.unpaid ? null : feller;
   if (killer) {
     room.vitals.killed(killer, nowMs);
     seatKill(room, killer, foe, nowMs);
     noteSwingKill(room, killer, nowMs);
   }
   const paid = tellKill(killer, foe, false, fellMs, region);
-  // a world event's foe that no seat's blow felled is still one of the event's dead
+  // a world event's foe that no seat is paid for is still one of the event's dead
   if (!killer && foe.evt && foe.askSeat?.left !== true) tellKill(foe.askSeat, foe, true, fellMs, region);
   // every other seat that fought it lately earns its Renown, as each page pays its own player who fought it
-  tellAssists(room.bodies ?? [], killer, foe, fellMs, region);
+  if (!foe.unpaid) tellAssists(room.bodies ?? [], killer, foe, fellMs, region);
   return paid;
 }
 

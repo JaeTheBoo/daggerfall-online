@@ -7,6 +7,8 @@
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { calculatePickpocketingChance, dice100 } from '../../src/combat/formulas.js';
 import { tallyUse, decline } from './seatEvents.js';
+import { takeAllowance } from './allowances.js';
+import { tell } from './measure.js';
 import { picksOf, snapsOwed } from './seatPicks.js';
 import { frontDoorHeld } from './frontDoors.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
@@ -27,6 +29,12 @@ export function deedFrame(rooms, seat, d) {
 /** Steal mode's reach to a person (PlayerActivate.PickpocketDistance, 128 classic units), and slack for lag. */
 export const PICKPOCKET_REACH_M = 3.2;
 export const PICKPOCKET_SLACK_M = 1.5;
+/**
+ * The people whose pockets a character may pick. The server holds no townsfolk, so the person is the page's word. A
+ * thief who goes from one to the next tries one in about six seconds: this holds some ten minutes of that at once.
+ * @type {import('./allowances.js').Allowance}
+ */
+export const PERSON_POCKETS = Object.freeze({ name: 'personPockets', most: 120, everyMs: 15_000 });
 /** The marks a character's deeds keep in a room; past it the oldest is let go, so memory stays bounded. */
 export const DEED_MARKS_MAX = 4096;
 /** DFU's 33 in a hundred for a pocket with nothing of value in it (PlayerActivate.Pickpocket, Dice100.FailedRoll(33)). */
@@ -62,8 +70,8 @@ function fresh(/** @type {Set<string>} */ marks, /** @type {string} */ mark) {
  * A pocket picked, rolled as PlayerActivate.Pickpocket rolls it: the use is tallied first, whatever comes of it;
  * FormulaHelper.CalculatePickpocketingChance on the record's live Pickpocket, with the level against a foe's; then
  * 33 in a hundred for nothing of value, else Random.Range(0, 6) + 1 gold. A person is tried once, as DFU's
- * PickpocketByPlayerAttempted holds it; a foe is tried once a body, must be a class foe, and must stand within steal
- * mode's reach.
+ * PickpocketByPlayerAttempted holds it, and only while the character's allowance of people lasts; a foe is tried once
+ * a body, must be a class foe, and must stand within steal mode's reach.
  * Answers the roll, or null for an attempt that is no attempt.
  * @param {any} room the room (rooms.js), whose foes the server runs @param {any} seat @param {{ m?: string, i?: number, xs?: boolean }} d
  * @returns {{ ok: boolean, g: number } | null}
@@ -84,6 +92,10 @@ export function pickPocket(room, seat, d, nowMs = performance.now()) {
     if (!fresh(f.picked, `${seat.account ?? ''}\n${seat.ci ?? ''}`)) return declined(seat, 'a pocket it tried before');
     targetLevel = Math.max(0, Math.trunc(Number(f.entity?.level) || 0));
   } else if (!fresh(deedsOf(room, seat), `pp:${d.m}`)) return declined(seat, 'a pocket it tried before');
+  else if (!takeAllowance(seat, PERSON_POCKETS, foes?.wallMs?.() ?? Date.now())) {
+    tell('cheat', 'pockets', seat);
+    return declined(seat, 'more pockets than there are people');
+  }
   tallyUse(seat, SKILLS.Pickpocket, 1, false, nowMs);
   const level = Math.max(1, Math.trunc(Number(seat.level ?? seat.sheet?.level) || 1));
   const chance = calculatePickpocketingChance(skillValue(seat.sheet, SKILLS.Pickpocket), level, targetLevel);

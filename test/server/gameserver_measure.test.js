@@ -195,6 +195,7 @@ const KEYS = [
   'move.act', 'move.unfixed', 'move.wall', 'move.ahead', 'move.up', 'move.free', 'move.jump', 'move.placed', 'move.turn', 'move.outside', 'move.speed', 'move.put-back',
   ...LOOT_REFUSALS.map((why) => `cheat.loot-${why}`),
   'cheat.blow-number', 'cheat.use-potion', 'cheat.use-service', 'cheat.use-item', 'cheat.page-build', 'cheat.pass', 'cheat.boss-blow',
+  'cheat.stated-kill', 'cheat.called-kill', 'cheat.pockets',
   'acts.ok', 'acts.refused', 'acts.failed',
   'deaths', 'events.slow', 'events.error', 'events.dropped',
 ];
