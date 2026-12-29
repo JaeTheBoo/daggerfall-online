@@ -344,7 +344,7 @@
   {
     "name": "REGIONAL-TABLES-the-harvest-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n",
+    "old": "    pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n",
     "new": "    REGIONAL_DEFAULTS,\n",
     "tests": [
       "test/server/gather_tables.test.js"
@@ -374,8 +374,8 @@
   {
     "name": "REGIONAL-TABLES-the-service-s-tree-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "confirmed, jungle: jungleSaid, tables });",
-    "new": "confirmed, jungle: jungleSaid });",
+    "old": "const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });",
+    "new": "const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid });",
     "tests": [
       "test/server/gather_tables.test.js"
     ],
@@ -754,8 +754,8 @@
   {
     "name": "REGIONAL-TABLES-the-tree-host-unhanded",
     "file": "src/scenes/treeHost.js",
-    "old": "standTrees({ px, py, day, seed, w, tables, climate: info.climate",
-    "new": "standTrees({ px, py, day, seed, w, climate: info.climate",
+    "old": "const law = { px, py, day, seed, w, tables, climate: info.climate",
+    "new": "const law = { px, py, day, seed, w, climate: info.climate",
     "tests": [
       "test/net/regionalbook.test.js"
     ],

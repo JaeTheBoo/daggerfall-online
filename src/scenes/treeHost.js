@@ -38,6 +38,9 @@ import { getPref } from '../systems/uiPrefs.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { JUNGLE_MEASURES, FOOT_TOP } from '../world/jungle/jungleModels.js';   // AUDIT BANTHA1 TREE-3: a jungle tree's mark
 import { insideRocks, TREE_RECORDS, isTreeRecord, FOREST } from '../world/terrain/terrainNature.js';   // NODE-CLEAR: the rock check's one home; FOREST1: and the Tree records', and what the woods are
+import { AMBER_TREE } from '../net/gemNodes.js';
+import { standAmberTrees } from './amberTrees.js';
+import { gemNodeName, gemNodeVerb } from '../systems/professions/gemNodeWords.js';
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 
 /** World of Daggerfall's Tree records (FOREST1: their home is world/terrain/terrainNature.js, where the forests read them). */
@@ -79,38 +82,48 @@ const CHOP_FRAMES = 5;
 export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', frame: Math.min(CHOP_FRAMES - 1, Math.floor((1 - swing) * CHOP_FRAMES)) } : { state: 'Idle', frame: 0 });
 
 /**
+ * A FOREST'S TREES, TAKEN ONE AT A TIME: answers `(x, z) => flat`, the tree flat nearest a pixel-local place that no node
+ * has taken, or null when none is left. One node a flat, whichever law stood it.
+ * NODE-CLEAR: never a flat inside a rock piece (`rocks`), where no look reaches it - the next outside.
+ * FOREST1: under Real forests a flat carries how wooded its tile is (`wood`), and the trees stand at the woods' own
+ * (FOREST.woods and over) where the pixel has any. DFU's scatter carries no `wood`: any flat of it may be taken.
+ * @param {{ forest?: { trees: Array<{ id: number, x: number, z: number, wood?: number }> }|null, rocks?: number[][] }} ground
+ */
+export function treeClaims({ forest = null, rocks = [] }) {
+  const all = forest?.trees ?? [];
+  const woods = all.filter((f) => (f.wood ?? 0) >= FOREST.woods);   // FOREST1 (F3)
+  // asked once a flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
+  const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
+  const claimed = new Set();
+  return (x, z) => {
+    let best = null, bestD = Infinity;
+    for (const f of flats) {
+      if (claimed.has(f.id)) continue;
+      const d = (f.x - x) ** 2 + (f.z - z) ** 2;
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    if (best) claimed.add(best.id);
+    return best;
+  };
+}
+
+/**
  * A PIXEL'S TREES AS THE CLIENT STANDS THEM: the law's trees of the day, each at the unclaimed forest tree flat nearest
  * its law point - `{ key, what: 'tree', slot, tier, material, rare, flat, local, lift }`, `local` pixel-local metres,
  * `flat` the forest flat it is (`{ id, group, i, x, y, z }`). A pixel whose forest holds no tree flat stands none.
- * NODE-CLEAR: never a flat inside a rock piece (`rocks`, the pixel's) - the next outside.
- * FOREST1: under Real forests a flat carries how wooded its tile is (`wood`), and the trees stand at the woods' own
- * (FOREST.woods and over) where the pixel has any. DFU's scatter carries no `wood`: any flat of it may be taken.
  * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
  * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
  * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
  * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
  *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
- *   rocks?: number[][] }} p
+ *   rocks?: number[][], claim?: (x: number, z: number) => any }} p `claim` the forest's, where another law takes trees of it too
  */
-export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [] }) {
+export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [], claim = treeClaims({ forest, rocks }) }) {
   const out = [];
-  const all = forest?.trees ?? [];
-  if (!WOOD_TABLES[climate] || !all.length) return out;
-  const woods = all.filter((f) => (f.wood ?? 0) >= FOREST.woods);   // FOREST1 (F3)
-  // NODE-CLEAR (AUDIT 2026-10-01 part four): never a tree inside a rock piece, where no look reaches it - asked once a
-  // flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
-  const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
-  const claimed = new Set();
+  if (!WOOD_TABLES[climate]) return out;
   for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
-    const lx = t.u * TERRAIN_SIZE, lz = t.v * TERRAIN_SIZE;
-    let best = null, bestD = Infinity;
-    for (const f of flats) {
-      if (claimed.has(f.id)) continue;
-      const d = (f.x - lx) ** 2 + (f.z - lz) ** 2;
-      if (d < bestD) { bestD = d; best = f; }
-    }
+    const best = claim(t.u * TERRAIN_SIZE, t.v * TERRAIN_SIZE);
     if (!best) break;
-    claimed.add(best.id);
     out.push({
       key: nodeKey({ kind: 'tree', x: px, y: py, day, slot: t.slot, w }), what: 'tree', slot: t.slot, tier: t.tier, material: t.material,
       rare: t.rare, flat: best, local: [best.x, best.y, best.z], lift: TRUNK_LIFT,
@@ -167,18 +180,19 @@ export function sinkFelled(forest, sunk, renderer) {
 /** A tree's plan: what E does at it, or what it needs (a rank short: the rank, `needsRank` - VEIN-NEED). CAP-OFF: no day's
  *  cap - a tree is felled once a character a day, and that is the whole of the day's bound. */
 export function treePlan({ node, taken, counting, rank, axe, storesFull, lumberjack = false, fullWords = 'Stores full' }) {   // BAG1: `fullWords` the book's
+  const isAmber = node.what === AMBER_TREE;   // an Amber Tree is a Pine that every rank may fell: its richness is no rank's
   const name = materialLabel(node.material).replace(/ Log$/, '');
-  const verb = `Chop ${name}`;
+  const verb = isAmber ? gemNodeVerb(node) : `Chop ${name}`;
   const rankWord = `Logging ${rank} - ${chopsFor(node.tier, lumberjack)} chops`;   // AUDIT 30 A8: a Lumberjack's two fewer, as the act counts them
   if (taken || counting) return { harvest: 'logs', verb, rest: 'felled today', ready: false };
-  if (!tierOpen(rank, node.tier)) return { harvest: 'logs', verb, rest: `needs Logging ${TIER_RANKS[node.tier - 1]}`, ready: false, needsRank: TIER_RANKS[node.tier - 1] };
+  if (!isAmber && !tierOpen(rank, node.tier)) return { harvest: 'logs', verb, rest: `needs Logging ${TIER_RANKS[node.tier - 1]}`, ready: false, needsRank: TIER_RANKS[node.tier - 1] };
   if (!axe) return { harvest: 'logs', verb, rest: 'needs a Wood-Axe', ready: false };
   if (storesFull(node.material)) return { harvest: 'logs', verb, rest: `${fullWords} - ${materialLabel(node.material)}`, ready: false };
   return { harvest: 'logs', verb, rest: rankWord, ready: true };
 }
 
-/** A tree's name, by the wood it gives ("Oak Tree"): the menu's title, and its own mark on the Overworld. */
-const treeNodeName = (tree) => `${materialLabel(tree.material).replace(/ Log$/, '')} Tree`;
+/** A tree's name, by the wood it gives ("Oak Tree") or its Amber: the menu's title, and its own mark on the Overworld. */
+const treeNodeName = (tree) => (tree.what === AMBER_TREE ? gemNodeName(tree) : `${materialLabel(tree.material).replace(/ Log$/, '')} Tree`);
 
 /**
  * LOGGING'S KIND in the gathering host: the trees, their stumps, the plan, the act, the fall.
@@ -208,10 +222,13 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     professions: Object.freeze(['logging']),
     nodesOf({ px, py, day, seed, w, tables, info, confirmed, entry, near }) {
       if (seed === null) return [];   // the character's home rolled no trees here: the forest stands whole
-      return standTrees({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR; AUDIT TESA II J5
+      const claim = treeClaims({ forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR
+      const law = { px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, claim };   // AUDIT TESA II J5
+      const nodes = standTrees(law);
+      return book.regional?.gemVeinsOpen?.() ? [...nodes, ...standAmberTrees({ ...law, forest: entry.forest ?? null, lift: TRUNK_LIFT })] : nodes;
     },
-    /** A standing tree is the forest's own flat: the node adds none. */
-    flatsOf: () => [],
+    /** A standing tree is the forest's own flat: the node adds none, but an Amber Tree its drops. */
+    flatsOf: (n) => n.drops ?? [],
     /** A felled tree's stump, where the archive has one. */
     goneFlatsOf(n, entry) {
       const f = entry?.forest;

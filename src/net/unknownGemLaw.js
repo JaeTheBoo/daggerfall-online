@@ -16,6 +16,9 @@ const NAMES = Object.freeze({
   accessory: 'Unknown Accessory Gem',
 });
 
+/** A type's name, or undefined for no type of ours. @param {string} type */
+export const unknownGemName = (type) => NAMES[type];
+
 /** The four rows: no weight, no price, no stack, and too rare for a shelf or a chest to roll. */
 export const UNKNOWN_GEM_ROWS = Object.freeze(
   UNKNOWN_GEM_TYPES.map((type, index) =>

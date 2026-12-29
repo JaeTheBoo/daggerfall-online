@@ -20,6 +20,7 @@ import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
 import { COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
+import { ENEMY_GEM_SHARE_FIRST } from '../../src/net/enemyGemShare.js';
 
 const KEY = 'vault-key-for-the-regional-tables';
 const MINER_RANK = 90;
@@ -87,7 +88,7 @@ test('the versions: none saved names none, a save is numbered and in force from 
     assert.equal(answer.status, 200, JSON.stringify(answer.body));
     return answer.body;
   };
-  assert.deepEqual(await ask(), { versions: [], until: NOW * 1000 + REGIONAL_KNOWN_MS }, 'none saved');
+  assert.deepEqual(await ask(), { versions: [], until: NOW * 1000 + REGIONAL_KNOWN_MS, gems: { veins: true, enemyShare: ENEMY_GEM_SHARE_FIRST } }, 'none saved, with whether gem veins stand and the share of the enemies\' gems');
   assert.deepEqual(await regionalTablesSave(ctx(), { ...ebonyIn(23), surveyor: 0 }, 'staff-account'), null, 'out of bounds: unsaved');
   const first = await regionalTablesSave(ctx(), ebonyIn(23), 'staff-account', 'x'.repeat(GATHER_NOTE_MOST + 50));
   assert.deepEqual(first, { v: 1, from: regionalFromOf(NOW * 1000) });

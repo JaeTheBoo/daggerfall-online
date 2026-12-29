@@ -15,6 +15,7 @@ import {
 } from '../../src/systems/decor/decorItems.js';
 import { setMagicItemTemplates } from '../../src/systems/loot/loot.js';
 import { bookTitle } from '../../src/systems/books.js';
+import { GEM_PICTURE_ARCHIVE } from '../../src/systems/loot/gemPicture.js';
 import { createDecorRoom } from '../../src/scenes/decor/decorRoom.js';
 import { createSceneCache, cacheScene, restoreCachedScene, takeSceneOwn } from '../../src/systems/sceneCache.js';
 import { createDecorPanel, DECOR_OWN_LINE, decorPlacedSub } from '../../src/ui/decorPanel.js';
@@ -101,7 +102,8 @@ test('DECOR2a what of the pack can stand, and as what: a statue, a painting, a g
   const e = decorOwnEntry(candles(), 4);
   assert.deepEqual([e.key, e.kind, e.name, e.count, e.flat, e.storage, !!e.light], ['own:4', 'own', 'Candle', 3, [210, 3], false, true]);
   assert.ok(e.icon && Number.isInteger(e.icon.archive), 'the pack\'s own picture');
-  assert.equal(decorOwnEntry(ruby(), 0).icon.archive, 254, 'a gem with no pack picture draws its world one');
+  assert.equal(decorOwnEntry(ruby(), 0).icon.archive, GEM_PICTURE_ARCHIVE, 'a gem\'s own picture for its grade');
+  assert.equal(decorOwnEntry({ templateIndex: 8, group: 'PlantIngredients1' }, 0).icon.archive, 254, 'a plant with no pack picture draws its world one');
   const armbands = decorOwnEntry({ templateIndex: 142, group: 'MensClothing' }, 1);
   assert.deepEqual([armbands.flat, armbands.icon.archive !== armbands.flat[0], Number.isInteger(armbands.icon.dye)], [[204, 0], true, true], 'the pack\'s own picture, dye and all - not the world\'s');
   assert.equal(decorOwnEntry({ templateIndex: 120, group: 'Weapons' }, 0)?.mount, true, 'a blade stands not - it hangs (DECOR2c)');

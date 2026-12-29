@@ -192,24 +192,19 @@ function nearestStone(samples, tilemap, locationRect, tx, ty, reach, rocks, clea
 }
 
 /**
- * A PIXEL'S VEINS AND BOULDERS AS THE CLIENT STANDS THEM (PROF0 23): the law's nodes of the day, each at its anchor -
- * `{ key, what: 'vein'|'boulder', slot, tier, material, regional?, local, rock?, lift }`, `local` pixel-local metres.
- * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
- * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
- * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
- *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
- *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
+ * WHERE A PIXEL'S NODES OF THE ROCK MAY STAND: beside its rock pieces, or on its stone. Mining's ore veins and boulders
+ * and the gem veins (scenes/gemHost.js) are placed by it, each clear of the nodes placed before it.
+ * @param {{ samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
+ *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, stood?: { local: number[] }[] }} ground
+ *   `near` the neighbours' pieces that reach in, `stood` the nodes already on the pixel
  */
-export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
-  const out = [];
+export function nodePlacer({ samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, stood = [] }) {
   const pieces = rocks ?? [];
   // ROCK-NEAR (FIELD BUGS 2026-10-09b): what no node may stand inside - this pixel's pieces and the ones its built
   // neighbours stand that reach into it (`near`, gatherHost.js nearRocks). A node stands BESIDE its own pixel's alone.
   const solid = near?.length ? [...pieces, ...near] : pieces;
   /** ROCK-SHARE: the feet taken - a piece holds a node on each of its sides NODE_SPACING_M apart */
-  const taken = [];
+  const taken = stood.map((n) => [n.local[0], n.local[2]]);
   // STONE-HEAPS: `fields` - whether World of Daggerfall's rock fields stand on this ground (the Bay's alone, pixelBuild.js
   // TAMRIEL2). Where none does, a boulder is a heap on the stone, and the heaps and the veins keep apart where it allows
   const spaced = (x, z) => !taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < NODE_SPACING_M);
@@ -240,6 +235,40 @@ export function standMineNodes({ px, py, day, seed = day, w, tables, climate, re
     }
     return null;
   };
+  /** A vein's place, `{ local, rock }`: a rock piece's foot, else the stone nearest its point, where nature stands; null
+   *  where neither is. `half` keeps it off the roads, `apart` keeps it NODE_SPACING_M from the nodes stood before it
+   *  where the stone allows. */
+  const veinAt = (v, half, apart) => {
+    const claimed = claim(v.u * TERRAIN_SIZE, v.v * TERRAIN_SIZE);
+    if (claimed) {
+      const [fx, fz] = claimed.foot;
+      return { local: [fx, groundAt(samples, fx, fz), fz], rock: claimed.rock };
+    }
+    // VEIN-CLEAR: a rock field stands on stone, so the stone tile nearest could lie under a piece of it - a vein stood
+    // inside the rock, glowing and marked, that no look could reach. It stands on the nearest stone outside every piece,
+    // as a rock's foot does
+    const at = (apart ? onStone(v.u, v.v, half, spaced) : null) ?? onStone(v.u, v.v, half);
+    if (!at) return null;
+    if (apart) taken.push([at.x, at.z]);
+    return { local: [at.x, at.y, at.z], rock: null };
+  };
+  return { claim, onStone, spaced, taken, veinAt };
+}
+
+/**
+ * A PIXEL'S VEINS AND BOULDERS AS THE CLIENT STANDS THEM (PROF0 23): the law's nodes of the day, each at its anchor -
+ * `{ key, what: 'vein'|'boulder', slot, tier, material, regional?, local, rock?, lift }`, `local` pixel-local metres.
+ * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
+ * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
+ * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
+ * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
+ *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
+ *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
+ */
+export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
+  const out = [];
+  const { claim, onStone, spaced, taken, veinAt } = nodePlacer({ samples, tilemap, locationRect, rocks, near, verge, beach });
   // ROCK-FOOT: the boulders claim their pieces first - a vein with no piece left stands on the stone beside the field, a
   // boulder with none stands nowhere (the veins took the field's clear pieces, and its boulders were rarely seen)
   const stones = [];
@@ -261,26 +290,10 @@ export function standMineNodes({ px, py, day, seed = day, w, tables, climate, re
   }
   if (VEIN_TABLES[climate]) {
     for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, surveyed })) {
-      const x = v.u * TERRAIN_SIZE, z = v.v * TERRAIN_SIZE;
-      const claimed = claim(x, z);
-      const rock = claimed?.rock ?? null;
-      let local = null;
-      if (claimed) {
-        const [fx, fz] = claimed.foot;
-        local = [fx, groundAt(samples, fx, fz), fz];
-      }
-      if (!local) {
-        // VEIN-CLEAR (FIELD BUGS 2026-10-01): a rock field stands on stone, so the stone tile nearest could lie under a
-        // piece of it - a vein stood inside the rock, glowing and marked, that no look could reach (the ray to it is the
-        // rock's); it stands on the nearest stone outside every piece, as a rock's foot does (AUDIT 29 C11). STONE-HEAPS:
-        // with no rock field, NODE_SPACING_M from the nodes stood before it where the stone allows
-        const half = MINE_MARKS.vein.w / 2;
-        const at = (fields ? null : onStone(v.u, v.v, half, spaced)) ?? onStone(v.u, v.v, half);
-        if (at) local = [at.x, at.y, at.z];
-        if (at && !fields) taken.push([at.x, at.z]);
-      }
-      if (!local) continue;
-      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot, w }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, regional: v.regional, local, rock: rock ?? null, lift: 0.5 });
+      const half = MINE_MARKS.vein.w / 2;
+      const at = veinAt(v, half, !fields);   // STONE-HEAPS: apart where no rock field stands
+      if (!at) continue;
+      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot, w }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, regional: v.regional, local: at.local, rock: at.rock, lift: 0.5 });
     }
   }
   out.push(...stones);

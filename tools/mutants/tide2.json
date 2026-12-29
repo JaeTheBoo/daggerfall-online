@@ -137,8 +137,8 @@
   {
     "name": "TIDE2-pr-tree",
     "file": "server-account/src/professions.js",
-    "old": "tideMult: tideYield(tide, 'tree')",
-    "new": "tideMult: tideYield(tide, 'herb')",
+    "old": "qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'tree') }",
+    "new": "qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'herb') }",
     "tests": [
       "test/net/tide_economy.test.js"
     ]

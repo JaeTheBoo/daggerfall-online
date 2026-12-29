@@ -140,17 +140,15 @@ const dayOf = (ms) => Math.floor(ms / 86_400_000);
  *   stamped?: (id: string) => boolean, unstamp?: (id: string) => void,
  *   stamps?: () => { id: string, material: string, qty: number, order?: string }[],
  *   flush?: () => (boolean|Promise<boolean>), saved?: (key: string) => number|null, word?: (id: string) => string,
- *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } },
- *   unknownGem?: (answer: any) => boolean }} CarryHands
+ *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } }, unknownGem?: (answer: any) => boolean }} CarryHands
  *   BAG1: the host's hands on the bag and the pack - what they hold of a material, how many more fit, the units minted
  *   into them (the bag first), and the units taken out of them with the undo that puts them back. AUDIT2 BAG1: `give` the
  *   units the service handed over, every one minted (what finds no room into the pack past its weight - B5's law);
  *   `stamped`/`unstamp`/`stamps` a deposit's stamp in the save (takeCarried's `stamp` - its id, material, units and
  *   order); `flush` a checkpoint that LANDED (the save holding the take is the realm's before the deposit is asked);
  *   `saved` what the home's last save held of a material (null: no home), `word` its voucher of a put-in (takeWords.js);
- *   `embers` the pack's Deadlands Embers - how many it holds unlocked, and a take of them with its undo
- *   (systems/sigil/sigilBroker.js emberHands) - spent by a work as the Broker's sale takes its price; `unknownGem` the
- *   Unknown Gem a harvest's answer names, put in the pack (systems/professions/unknownGemHand.js).
+ *   `embers` the pack's Deadlands Embers (systems/sigil/sigilBroker.js emberHands): how many it holds unlocked, and a take
+ *   with its undo; `unknownGem` puts a harvest's Unknown Gem in the pack (systems/professions/unknownGemHand.js).
  */
 export function createProfBook({ door, storage = null, character = () => null, now = () => Date.now(), rid = () => mintProfRid(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), carry = /** @type {CarryHands|null} */ (null), turnMs = 0 }) {
   /** DAY-TURN (net/dayTurn.js): the day this book holds its answers for - the UTC day, turned at this page's moment past

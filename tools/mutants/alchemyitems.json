@@ -100,8 +100,8 @@
   {
     "name": "ALCHEMY-ITEMS-credit-picture-left-out",
     "file": "src/ui/credits.js",
-    "old": "  return doc.Pictures.map((p) => {",
-    "new": "  return doc.Pictures.slice(1).map((p) => {",
+    "old": "  return pictures.map((p) => {",
+    "new": "  return pictures.slice(1).map((p) => {",
     "tests": ["test/systems/alchemyitems.test.js"]
   },
   {

@@ -281,6 +281,8 @@ test("a dungeon's Diamond vein: about one dungeon in sixteen a day, never one th
     ).filter((vein) => vein !== null);
     near(found.length / SQUARES, 1 / 16, 0.012, 'the share');
     assert.ok(found.every((vein) => vein.gem === 'diamond' && vein.slot === 0 && vein.marker >= 0 && vein.marker < 1));
+    for (let index = 0; index < SQUARES; index++)
+      assert.equal(dungeonGemVein({ dungeon: base + index, day: DAY, confirmed: true, slot: 1 }), null, 'no second vein');
     const known = Array.from({ length: SQUARES }, (_, index) => base + index).find((dungeon) =>
       dungeonGemVein({ dungeon, day: DAY, confirmed: true }),
     );

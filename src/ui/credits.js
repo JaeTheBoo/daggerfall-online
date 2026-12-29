@@ -35,6 +35,7 @@
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
+import GEM_NODE_PICTURES from '../systems/gemNodePictures.json' with { type: 'json' };
 import GEM_PICTURES from '../systems/gemPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
@@ -253,6 +254,21 @@ export const CREDITS = Object.freeze({
         );
       },
       link: 'https://sketchfab.com/3d-models/poker-table-1a3b5e5169d4477ea5a057189d300bbf',
+    }),
+    Object.freeze({
+      // the title is the work's own name on its page, so it is never translated
+      title: 'Proptober Day 11: Iron Ore Vein',
+      author: 'Nicholas DaRocha',
+      get what() {
+        return t('credits.gemRock.what', 'The model and the pictures of the gem veins.');
+      },
+      get terms() {
+        return t(
+          'credits.gemRock.terms',
+          'CC BY 4.0 (creativecommons.org/licenses/by/4.0). Its pictures scaled down, set to Daggerfall\u2019s colours and recoloured for each gem.',
+        );
+      },
+      link: 'https://sketchfab.com/3d-models/proptober-day-11-iron-ore-vein-3b71de02d90e48e5b11824da99c37ccf',
     }),
   ]),
   mods: Object.freeze([
@@ -1225,13 +1241,16 @@ const PICTURE_EDITS = Object.freeze({
   scaled: () => t('credits.picture.edit.scaled', 'scaled to 24 pixels'),
   palette: () => t('credits.picture.edit.palette', 'set to Daggerfall\u2019s colours'),
   recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
+  turned: () => t('credits.picture.edit.turned', 'turned'),
+  small: () => t('credits.picture.edit.small', 'scaled to 13 pixels at most'),
 });
 
 /**
- * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', one row a photograph.
+ * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems' and the Amber Trees', one
+ * row a photograph.
  * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
-const FOUND_PICTURES = Object.freeze([ALCHEMY_PICTURES, GEM_PICTURES]);
+const FOUND_PICTURES = Object.freeze([ALCHEMY_PICTURES, GEM_PICTURES, GEM_NODE_PICTURES]);
 
 /**
  * The found pictures, one row each: the item it draws, its author, its source on Wikimedia Commons, what was changed,

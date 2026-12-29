@@ -6,7 +6,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import worker from '../../server-account/src/index.js';
 import { standService, T0 } from '../accountDb.mjs';
+import { freshSave } from '../realmSeat.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import {
   AMBER_TREE,
@@ -28,6 +30,9 @@ import { setJewelPart } from '../../server-account/src/jewelParts.js';
 import { GEM_SWITCHES_KEEP_S, gemSwitches } from '../../server-account/src/gemHarvest.js';
 import { judgeGemRecords } from '../../server-account/src/gemRecords.js';
 import { UNKNOWN_GEM_TEMPLATE_BASE } from '../../src/net/unknownGemLaw.js';
+import { mintUnknownGem } from '../../src/systems/gems.js';
+import { FIRM_NODES } from '../../src/net/firmament/firmamentTree.js';
+import { packTree, pathTo, treeStats, yieldPct } from '../../src/net/firmament/firmamentLaw.js';
 
 const NOW = utcDay(T0) * 86_400 + 4 * 3600;
 const DAY = utcDay(NOW);
@@ -176,6 +181,35 @@ for (const [where, corner, mountain, wood] of PLACES) {
     }));
 }
 
+/** A Firmament of every star that raises what mining and logging give. */
+function yieldTree() {
+  const tree = { start: 'st.start', keys: /** @type {string[]} */ ([]) };
+  for (const [key, { stats }] of FIRM_NODES)
+    if (stats?.['yield.mining'] || stats?.['yield.logging']) tree.keys.push(...pathTo(tree, key));
+  return tree;
+}
+
+test("a gem vein gives one gem whatever the gatherer's Firmament, and an Amber Tree's logs follow it", () =>
+  atNow(async () => {
+    const [, corner, mountain, wood] = PLACES[1];
+    const tree = yieldTree();
+    assert.ok(yieldPct(treeStats(tree), 'mining') >= 20, 'a sky that would give a second gem in five veins');
+    /** What 20 nodes gave, under `sky` or none. @param {any} ground @param {string} kind @param {(ground: any) => any[]} nodesOf @param {string} sky */
+    const given = async (ground, kind, nodesOf, sky) => {
+      const rig = await stand(ground, { parts: { unknownGems: 'off' }, env: { FIRMAMENT_OPEN: 'on' } });
+      rig.raw
+        .prepare('INSERT INTO firmament (player, char_id, tree, updated_at) VALUES (?, ?, ?, 1)')
+        .run(rig.gatherer.id, rig.gatherer.character, sky);
+      const counts = [];
+      for (const node of nodesNear(corner, kind, ground, nodesOf, 20)) counts.push((await rig.harvest(node.key, ground)).body.qty);
+      return counts;
+    };
+    assert.deepEqual(await given(mountain, GEM_VEIN, gemVeins, packTree(tree)), Array(20).fill(1));
+    const sum = (/** @type {number[]} */ counts) => counts.reduce((total, count) => total + count, 0);
+    const [plain, raised] = [await given(wood, AMBER_TREE, amberTrees, ''), await given(wood, AMBER_TREE, amberTrees, packTree(tree))];
+    assert.ok(sum(raised) > sum(plain), `${sum(raised)} logs over ${sum(plain)}`);
+  }));
+
 test("a dungeon's Diamond vein: worked in the dungeon the judge reads, never in one it does not know", () =>
   atNow(async () => {
     const known = (/** @type {number} */ from) =>
@@ -273,6 +307,41 @@ test("a save's Unknown Gems are held to their records: true ones pass; an id nev
     t: UNKNOWN_GEM_TEMPLATE_BASE,
   }));
   assert.equal((await named(many)).length, many.length, 'more ids than one statement binds');
+});
+
+test("a save that holds an Unknown Gem no vein gave is found out by the save's own check, and one that a vein gave is not", async () => {
+  const service = await standService();
+  const holder = await service.seated('Holder');
+  const { _raw: raw } = service.env.DB;
+  raw
+    .prepare(
+      "INSERT INTO gem_records (id, kind, type, source, player, char_id, found_at) VALUES (?, 'unknown', 'weapon', 'gemvein:1:1:1:0', ?, ?, ?)",
+    )
+    .run('a'.repeat(16), holder.id, holder.character, NOW);
+  /** The findings a save with an Unknown Gem of `id` is written with. @param {string} id */
+  const found = async (id) => {
+    const { lease, seq } = holder.at();
+    const response = await worker.fetch(
+      new Request(`https://accounts.invalid/v1/realm/${holder.character}/data`, {
+        method: 'PUT',
+        headers: {
+          authorization: `Bearer ${holder.secret}`,
+          'x-realm-lease': lease,
+          'x-realm-seq': String(seq + 1),
+          'x-realm-summary': JSON.stringify({ level: 1 }),
+        },
+        body: JSON.stringify(freshSave({ name: 'Holder', items: [mintUnknownGem('weapon', id)] })),
+      }),
+      service.env,
+    );
+    assert.equal(response.status, 200);
+    return raw
+      .prepare("SELECT detail FROM realm_findings WHERE char_id = ? AND kind = 'law'")
+      .all(holder.character)
+      .flatMap((/** @type {any} */ row) => JSON.parse(row.detail).findings.map((/** @type {any} */ finding) => finding.code));
+  };
+  assert.deepEqual(await found('a'.repeat(16)), []);
+  assert.deepEqual(await found('d'.repeat(16)), ['provenance']);
 });
 
 test("the switches: veins shut to everyone at off, to all but developers at dev, and the page told which, with the share of the enemies' gems", () =>

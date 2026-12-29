@@ -23,21 +23,21 @@
   {
     "name": "STONEHEAPS-a-vein-unspaced",
     "file": "src/scenes/mineHost.js",
-    "old": "const at = (fields ? null : onStone(v.u, v.v, half, spaced)) ?? onStone(v.u, v.v, half);",
+    "old": "const at = (apart ? onStone(v.u, v.v, half, spaced) : null) ?? onStone(v.u, v.v, half);",
     "new": "const at = onStone(v.u, v.v, half);",
     "tests": ["test/scenes/stoneheaps.test.js"]
   },
   {
     "name": "STONEHEAPS-a-vein-lost-to-the-spacing",
     "file": "src/scenes/mineHost.js",
-    "old": "const at = (fields ? null : onStone(v.u, v.v, half, spaced)) ?? onStone(v.u, v.v, half);",
-    "new": "const at = fields ? onStone(v.u, v.v, half) : onStone(v.u, v.v, half, spaced);",
+    "old": "const at = (apart ? onStone(v.u, v.v, half, spaced) : null) ?? onStone(v.u, v.v, half);",
+    "new": "const at = apart ? onStone(v.u, v.v, half, spaced) : onStone(v.u, v.v, half);",
     "tests": ["test/scenes/stoneheaps.test.js"]
   },
   {
     "name": "STONEHEAPS-a-veins-foot-untaken",
     "file": "src/scenes/mineHost.js",
-    "old": "        if (at && !fields) taken.push([at.x, at.z]);",
+    "old": "    if (apart) taken.push([at.x, at.z]);",
     "new": "",
     "tests": ["test/scenes/stoneheaps.test.js"]
   },

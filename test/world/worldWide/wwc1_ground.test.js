@@ -171,7 +171,7 @@ test('WW-C1 the service: a Skyrim vein past the Mountain\'s twelve is refused on
 
 test('WW-C1 both ends: the client stands the pixel\'s region into every kind, the service bounds every slot by nodeSlots (mutants: a host without the region; the service\'s old ternary)', () => {
   const src = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
-  assert.match(src('src/scenes/treeHost.js'), /standTrees\(\{ px, py, day, seed, w, tables, climate: info\.climate, region: info\.region, confirmed,/);
+  assert.match(src('src/scenes/treeHost.js'), /const law = \{ px, py, day, seed, w, tables, climate: info\.climate, region: info\.region, confirmed, jungle: info\.jungle === true, claim \};[^\n]*\n\s*const nodes = standTrees\(law\);/);
   assert.match(src('src/scenes/herbHost.js'), /px,\n\s*py,\n\s*day,\n\s*seed,\n\s*w,\n\s*tables,\n\s*climate: info\.climate,\n\s*region: info\.region,\n\s*confirmed,\n\s*seasonalEye:/);
   assert.match(src('src/scenes/mineHost.js'), /boulders\(\{ x: px, y: py, day, seed, climate, region, confirmed \}\)/);
   const svc = src('server-account/src/professions.js');

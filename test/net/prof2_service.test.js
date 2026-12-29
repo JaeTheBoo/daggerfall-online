@@ -14,6 +14,7 @@ import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
 import { dungeonJudge, judgeBound } from '../fakeJudge.mjs';
 
 const DAY = 86_400;
@@ -180,8 +181,9 @@ test('PROF2 service: a dungeon\'s vein - no hours underground; its whole deep ta
   forgetJudgedGround();
 });
 
-test('PROF2 service: a gem - a strike on the glint a chance, a dungeon\'s a Diamond whatever its ground, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
+test('PROF2 service: a gem while gem veins are shut - a strike on the glint a chance, a dungeon\'s a Diamond whatever its ground, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
   const s = await stand();
+  assert.ok(await setJewelPart(s.env.DB, 'gemVeins', 'off', _now, 'Admin'));
   const id = 777;
   const deep = (who, extra = {}) => ({ character: who.character, node: dveinKey({ dungeon: id, day: today(), slot: 0 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { glints: 1 }, at: _now - 2, rid: rid(), ...extra });
   // the service's dice at their lowest: every chance taken

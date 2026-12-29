@@ -31,7 +31,7 @@
   {
     "name": "GATHERSAID-gem-own-line-again",
     "file": "src/scenes/gatherHost.js",
-    "old": "  if (d.gem) { const g = materialCountLabel(d.gem, 1); goods.push(`${/^[aeiou]/i.test(g) ? 'an' : 'a'} ${g}`); }",
+    "old": "  if (d.gem) goods.push(oneOf(materialCountLabel(d.gem, 1)));",
     "new": "",
     "tests": [
       "test/net/gathersaid.test.js",
@@ -41,8 +41,8 @@
   {
     "name": "GATHERSAID-gem-article-always-a",
     "file": "src/scenes/gatherHost.js",
-    "old": "${/^[aeiou]/i.test(g) ? 'an' : 'a'} ${g}",
-    "new": "a ${g}",
+    "old": "`${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`",
+    "new": "`a ${name}`",
     "tests": [
       "test/net/gathersaid.test.js",
       "test/net/prof2_client.test.js"

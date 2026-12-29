@@ -49,8 +49,8 @@
   {
     "name": "BUTCHER-STORES-row-unmarked",
     "file": "server-account/src/professions.js",
-    "old": "extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0),",
-    "new": "extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, 0),",
+    "old": "extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0,\n        unknownGem?.type",
+    "new": "extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, 0,\n        unknownGem?.type",
     "tests": [
       "test/net/butcherstores.test.js"
     ]

@@ -11045,7 +11045,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   });
   createProfessionsHost({   // HOST-SPLIT: src/scenes/professionsHost.js
     BAG_DEPOSIT_KEPT_TEXT, actKeyWord, built, cam, canvas, collider, cookFireHere, craftStation, csaRuntime,
-    deepWaters, exteriorFoes, gamePaused, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
+    deepWaters, exteriorFoes, gamePaused, getGpuMesh, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
     pieceKept, player, playerTravelPixel, profBook, profChoose, profMint, profMintCraft, realmSession, renderer,
     saveSoon, seatHere, state, toldBalance, townTalk, uploadRecord, walkMode, workbenchHere,
     get _musicLoc() { return _musicLoc; },
@@ -27170,7 +27170,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const id = ctx?.profIdentity?.();
       gatherHost.enterDungeon({
         id: id?.id ?? null, climate: id?.climate ?? null, region: id?.region ?? null, wall: (m, b) => ctx.veinWall(m, b),
-        stand: (a, r, s, c, o) => ctx.standProfFlats(a, r, s, c, o), drop: (b) => ctx.dropProfFlats(b),   // VEIN-CRACKS: `o` a chunks' dynamic batch
+        stand: (a, r, s, c, o) => ctx.standProfFlats(a, r, s, c, o), drop: (b) => ctx.dropProfFlats(b), draws: ctx.dynamicDraws,   // VEIN-CRACKS: `o` a chunks' dynamic batch
       });
     },
     profPress: () => gatherHost?.press() ?? false,

@@ -48,6 +48,8 @@ import { liveStat, lootLuck } from '../systems/statMods.js';
 import { materialCountLabel, materialLabel } from '../systems/professions/profItems.js';
 import { materialPicture } from '../ui/menu/menuPicture.js';
 import { mineKind } from './mineHost.js';
+import { gemKind } from './gemHost.js';
+import { registerGemNodeArt } from '../world/gemNodeArt.js';
 import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { pieceQuality, reforgeEssence, temperRecipeOf, temperRefusal } from '../net/temperLaw.js';
 import { plaqueActionFor, plaqueStep } from '../systems/quickLoot.js';
@@ -74,7 +76,7 @@ import { utcDayOfMs } from '../net/nodeLaw.js';
 export function createProfessionsHost(host) {
   const {
     BAG_DEPOSIT_KEPT_TEXT, actKeyWord, built, cam, canvas, collider, cookFireHere, craftStation, csaRuntime,
-    deepWaters, exteriorFoes, gamePaused, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
+    deepWaters, exteriorFoes, gamePaused, getGpuMesh, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
     pieceKept, player, playerTravelPixel, profBook, profChoose, profMint, profMintCraft, realmSession, renderer,
     saveSoon, seatHere, state, toldBalance, townTalk, uploadRecord, walkMode, workbenchHere
   } = host;
@@ -83,6 +85,7 @@ export function createProfessionsHost(host) {
   // its kinds scenes/herbHost.js and scenes/mineHost.js); the HUD's pieces its (ui/professions/profHud.js). Online only, and only once
   // the account service has said the professions are this account's.
   if (profBook) {
+    registerGemNodeArt();
     const hud = createProfHud({ anchor: () => reticleAnchor(canvas, fieldOfView()) });   // PROF-RETICLE: the act's marks round the crosshair, through the frame's own lens
     if (hud) {
       // PROF7 (bible/06-Systems/Professions-Arc.md 29): A BODY MY OWN BLOW FELLED - stamped at the kill (the street's, the
@@ -100,6 +103,7 @@ export function createProfessionsHost(host) {
       host.gatherHost = createGatherHost({
         book: profBook, hud, kinds: [herbKind({ book: profBook }), mineKind({ book: profBook, lodes: motherlodeBook, marks: marksBook }),   // PROF2b: and the Motherlodes
           treeKind({ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord }),   // PROF4: Logging's trees
+          gemKind({ book: profBook, rockMesh: getGpuMesh }),   // after the ore and the trees, whose places it keeps clear of
           huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon, madeGiven) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
           // PROF8: Fishing's casts - the net in its water, the pixel and its ground the player stands in, the game clock's
           // hour and a storm for the wait, a trophy into the pack (the species' own Deep Waters item)

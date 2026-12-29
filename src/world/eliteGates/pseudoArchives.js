@@ -264,6 +264,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the gems' pictures - the forty graded gems and the four Unknown Gems, from free photographs",
   ),
   N(
+    38392,
+    'world/gemNodeArt.js',
+    'GEM_NODE_ARCHIVE',
+    'port',
+    "the gem veins' rock in seven gems' colours and the Amber Trees' drops, from a free model and a free photograph",
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

@@ -831,6 +831,8 @@ const PUBLIC_ALLOWLIST = new Map([
   // THE HOME CARD TABLE: spoffordj's model, its mesh alone (the download is mostly pictures the game does not use)
   ['src/assets/cardtable/source/pokerTable.mesh.json', 'THIRD-PARTY - "Poker Table" by spoffordj (Sketchfab, CC BY 4.0, credited in src/ui/credits.js): the mesh of the downloaded FBX, taken out by tools/bakePokerTable.mjs, committed so pokerTable.json is a DERIVATION the gate can re-run; no picture, no ARENA2 data'],
   ['src/assets/cardtable/pokerTable.json', 'THIRD-PARTY - pokerTable.mesh.json fitted to a card table for six by tools/bakePokerTable.mjs (CC BY 4.0, its author and changes named in the file); geometry only, dressed by world/card/cardTableProp.js\'s painted wood and felt'],
+  // THE GEM VEINS' ROCK: Nicholas DaRocha's model, its mesh alone (the download is mostly pictures larger than the game draws)
+  ['src/assets/gemvein/gemRock.json', 'THIRD-PARTY - "Proptober Day 11: Iron Ore Vein" by Nicholas DaRocha (Sketchfab, CC BY 4.0, credited in src/ui/credits.js): the mesh of the downloaded GLB, taken out by tools/bakeGemRock.mjs, the download\'s sha256 in the file; geometry only, no picture, no ARENA2 data'],
   ['src/assets/wagons/cart.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Wagon Cart baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/openWagon.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Open Wagon baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/caravan.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Caravan baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
@@ -1053,6 +1055,10 @@ const BUNDLE_ART = new Map([
   ['public/art/gems/',
     { manifest: 'src/systems/gemPictures.json',
       why: "THIRD-PARTY - the gems' pictures (forty gems and four Unknown Gems): six photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem; the listing names each source, author, license and edit, and the About screen credits them" }],
+  // The gem veins' and the Amber Trees' pictures: one free model's own pictures recoloured, and drops cut from a photograph.
+  ['public/art/gem-nodes/',
+    { manifest: 'src/systems/gemNodePictures.json',
+      why: "THIRD-PARTY - the gem veins' rock in seven gems' colours (the pictures of Nicholas DaRocha's Sketchfab model, CC BY 4.0, scaled, set to Daggerfall's palette and its metal recoloured) and four amber drops (one Wikimedia Commons photograph by W.carter, CC BY-SA 4.0, cut out, turned and scaled); the listing names each source, author, license and edit, and the About screen credits both" }],
   // SKIN2 (2026-09-25, Mac: "Implement these as new skin options"): Mac's ExistingClasses archive, twenty redrawn
   // enemy-class sheets worn as on-foot skins. A LOOSE-FILE pack (no .dfmod), so GrimoireUI's way: the listing
   // generated from the archive is the authority - and these names were changed on the way in (three port archive

@@ -169,9 +169,9 @@ const HERB_MASS = new Set([
   739, 740, 741, 742, 747, 748, 750, 751, 752, 753, 754, 755, 756, 757, 759, 760, 761, 765, 766, 771, 774, 775, 780,
   781, 782, 783, 784, 785, 786, 788, 789, 790, 792, 794, 796, 798, 800, 801, 802, 807, 810, 811, 812, 813,
 ]);
-/** An herb's English plural: one that ends in an s already stays ('3 Fire Petals'), a berry or poppy takes -ies
- *  ('Comberries'), a leaf leaves ('Hackle-Lo Leaves'); the rest take an s. @param {string} name */
-const herbPlural = (name) => {
+/** An herb's or a gem's English plural: one that ends in an s already stays ('3 Fire Petals'), a berry, a poppy or a
+ *  Ruby takes -ies ('Flawed Rubies'), a leaf leaves ('Hackle-Lo Leaves'); the rest take an s. @param {string} name */
+const namePlural = (name) => {
   if (name.endsWith('s')) return name;
   if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
   if (name.endsWith('Leaf')) return `${name.slice(0, -1)}ves`;
@@ -180,17 +180,16 @@ const herbPlural = (name) => {
 const PLURAL_OF = Object.freeze({
   Cactus: 'Cacti',
   'Pine Branch': 'Pine Branches',
-  Ruby: 'Rubies',
   'Big Tooth': 'Big Teeth',
   'Small Tooth': 'Small Teeth',
 }); // PROF12: the Apothecaries' Small Tooth
 export function materialCountLabel(key, n, cc = survivalOn()) {
   const base = materialLabel(key, cc);
   if (n === 1) return base;
-  const herb = material(key);
-  const same = PLURAL_SAME.includes(base) || HERB_MASS.has(herb?.templateIndex ?? -1);
-  const plural = PLURAL_OF[base] ?? (same ? base : herb?.family === 'herbs' ? herbPlural(base) : `${base}s`);
-  return plural;
+  const own = material(key);
+  const same = PLURAL_SAME.includes(base) || HERB_MASS.has(own?.templateIndex ?? -1);
+  const isNamed = own?.family === 'herbs' || own?.family === 'gems';
+  return PLURAL_OF[base] ?? (same ? base : isNamed ? namePlural(base) : `${base}s`);
 }
 
 /**

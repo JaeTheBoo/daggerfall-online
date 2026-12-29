@@ -12,7 +12,7 @@
   {
     "name": "AUDIT29-A1-a-dungeon-vein-in-any-spelling",
     "file": "src/net/nodeLaw.js",
-    "old": "dungeonOk(dungeon) && dveinKey({ dungeon, day, slot }) === s ?",
+    "old": "dungeonOk(dungeon) && dungeonNodeKey(kind, { dungeon, day, slot }) === s ?",
     "new": "dungeonOk(dungeon) ?",
     "tests": [
       "test/net/audit29_laws.test.js"

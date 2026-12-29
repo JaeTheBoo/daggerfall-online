@@ -159,7 +159,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'hour-broken': ['src/net/superDungeon/sdClaims.js'],
     'ketch-boarded': ['src/scenes/ketch/ketchClient.js'],   // KETCH: the anchor-lift ridden up (test/scenes/ketch/ketch_client.test.js drives it)
     'ketch-cell-banked': ['src/scenes/ketch/ketchClient.js'],   // KETCH: my cell set, the ship's room's word
-    'ore-mined': ['src/scenes/mineHost.js'],
+    'ore-mined': ['src/scenes/gemHost.js', 'src/scenes/mineHost.js'],
     'piece-crafted': ['src/net/profBook.js'],
     'piece-reforged': ['src/systems/item/craftAsk.js', 'src/systems/reforge.js'],
     'port-reached': ['src/scenes/harbourOffice.js'],

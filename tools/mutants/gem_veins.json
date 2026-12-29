@@ -1,0 +1,557 @@
+[
+  {
+    "name": "GEM-VEINS-on-ground-not-read",
+    "file": "src/net/gemNodes.js",
+    "old": "  if (!confirmed || region === null || !gemsOnGround(table, region, climate).length) return 0;",
+    "new": "  if (region === null || !gemsOnGround(table, region, climate).length) return 0;",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A vein stands only on ground the game server has read."
+  },
+  {
+    "name": "GEM-VEINS-amber-on-ground-not-read",
+    "file": "src/net/gemNodes.js",
+    "old": "  if (!confirmed) return 0;",
+    "new": "",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "An Amber Tree stands only on ground the game server has read."
+  },
+  {
+    "name": "GEM-VEINS-past-the-count",
+    "file": "src/net/gemNodes.js",
+    "old": "slot < 0 || slot >= gemVeinCount(ground)) return null;",
+    "new": "slot < 0) return null;",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "A slot past a square's count is no vein."
+  },
+  {
+    "name": "GEM-VEINS-a-dungeon-unknown",
+    "file": "src/net/gemNodes.js",
+    "old": "  if (!confirmed || slot !== 0 || !dungeonOk(dungeon)) return null;",
+    "new": "  if (slot !== 0 || !dungeonOk(dungeon)) return null;",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "Only a dungeon the game server knows holds a vein."
+  },
+  {
+    "name": "GEM-VEINS-two-in-a-dungeon",
+    "file": "src/net/gemNodes.js",
+    "old": "  if (!confirmed || slot !== 0 || !dungeonOk(dungeon)) return null;",
+    "new": "  if (!confirmed || !dungeonOk(dungeon)) return null;",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "A dungeon holds one vein at most."
+  },
+  {
+    "name": "GEM-VEINS-odds-by-no-rank",
+    "file": "src/net/gemVeins.js",
+    "old": "  const along = (held - from) / (to - from);",
+    "new": "  const along = 0;",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "The odds move with the rank between two of their rows."
+  },
+  {
+    "name": "GEM-VEINS-extras-of-any-grade",
+    "file": "src/net/gemVeins.js",
+    "old": "gradeAt(odds.slice(0, EXTRA_GRADES), dice())",
+    "new": "gradeAt(odds, dice())",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "The extra gems are Chipped or Flawed."
+  },
+  {
+    "name": "GEM-VEINS-misses-add-nothing",
+    "file": "src/net/gemVeins.js",
+    "old": "Math.min(1, vein.unknown + UNKNOWN_GEM_STEP * Math.max(0, misses))",
+    "new": "Math.min(1, vein.unknown)",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "Each vein with no Unknown Gem makes the next more likely."
+  },
+  {
+    "name": "GEM-VEINS-any-key-spelling",
+    "file": "src/net/nodeLaw.js",
+    "old": "dungeonNodeKey(kind, { dungeon, day, slot }) === s ? { kind, dungeon, day, slot } : null;",
+    "new": "true ? { kind, dungeon, day, slot } : null;",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/net/audit29_laws.test.js"
+    ],
+    "why": "A dungeon node has one spelling."
+  },
+  {
+    "name": "GEM-VEINS-worked-while-shut",
+    "file": "server-account/src/professions.js",
+    "old": "  if (gemReads && !gemReads.open) return { error: 'prof-gems-off' };",
+    "new": "",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A shut switch refuses the harvest."
+  },
+  {
+    "name": "GEM-VEINS-no-node-there",
+    "file": "server-account/src/professions.js",
+    "old": "    if (!found) return { error: 'bad-node' };\n    const goods = gemHarvestGoods(",
+    "new": "    const goods = gemHarvestGoods(",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A node the law does not stand is refused."
+  },
+  {
+    "name": "GEM-VEINS-ore-gives-gems-still",
+    "file": "server-account/src/professions.js",
+    "old": "      if ((await gemSwitches(ctx)).gemVeins !== 'on') gem = veinGem(",
+    "new": "      gem = veinGem(",
+    "tests": [
+      "test/server/gemharvest.test.js",
+      "test/ui/mineperks.test.js"
+    ],
+    "why": "Ore gives no gem once the gem veins are open."
+  },
+  {
+    "name": "GEM-VEINS-a-vein-follows-the-sky",
+    "file": "server-account/src/professions.js",
+    "old": "gemNode && n.kind !== AMBER_TREE ? 0 : yieldPct(firm, profession)",
+    "new": "yieldPct(firm, profession)",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A vein holds one gem whatever the sky."
+  },
+  {
+    "name": "GEM-VEINS-unknown-to-no-pack",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "  if (!unknowns || !carry) return null;",
+    "new": "  if (!unknowns) return null;",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "An Unknown Gem goes to a page that carries its goods alone."
+  },
+  {
+    "name": "GEM-VEINS-unknown-while-shut",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "  if (!unknowns || !carry) return null;",
+    "new": "  if (!carry) return null;",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "Its own switch shuts the Unknown Gems."
+  },
+  {
+    "name": "GEM-VEINS-misses-never-cleared",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "DO UPDATE SET misses = CASE WHEN excluded.misses = 0 THEN 0 ELSE gem_vein_misses.misses + 1 END",
+    "new": "DO UPDATE SET misses = gem_vein_misses.misses + 1",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A find clears the count."
+  },
+  {
+    "name": "GEM-VEINS-a-find-unrecorded",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "AND unknown_id IS NOT NULL`,",
+    "new": "AND unknown_id IS NULL`,",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A found Unknown Gem has its record."
+  },
+  {
+    "name": "GEM-VEINS-a-spent-gem-lawful",
+    "file": "server-account/src/gemRecords.js",
+    "old": "        !record.spent &&\n",
+    "new": "",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A spent record makes no gem lawful."
+  },
+  {
+    "name": "GEM-VEINS-a-copy-lawful",
+    "file": "server-account/src/gemRecords.js",
+    "old": "        !seen.has(gem.id) &&\n",
+    "new": "",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "One record stands for one gem."
+  },
+  {
+    "name": "GEM-VEINS-another-type-lawful",
+    "file": "server-account/src/gemRecords.js",
+    "old": "        !seen.has(gem.id) &&\n        UNKNOWN_GEM_TYPES.indexOf(record.type) === gem.t - UNKNOWN_GEM_TEMPLATE_BASE;",
+    "new": "        !seen.has(gem.id);",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A gem is its record's own type."
+  },
+  {
+    "name": "GEM-VEINS-gems-unjudged",
+    "file": "server-account/src/verdict.js",
+    "old": "  const products = judged.gems.length",
+    "new": "  const products = !judged.gems.length",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A save is held to the gem records."
+  },
+  {
+    "name": "GEM-VEINS-no-record-minted",
+    "file": "src/systems/gems.js",
+    "old": "typeof id !== 'string' || !PROVENANCE_RE.test(id)",
+    "new": "typeof id !== 'string'",
+    "tests": [
+      "test/systems/unknowngems.test.js"
+    ],
+    "why": "No Unknown Gem without a record."
+  },
+  {
+    "name": "GEM-VEINS-sold-to-a-shop",
+    "file": "src/systems/shopStock.js",
+    "old": "  !isUnknownGem(item) &&\n",
+    "new": "",
+    "tests": [
+      "test/systems/unknowngems.test.js"
+    ],
+    "why": "No shop buys an Unknown Gem."
+  },
+  {
+    "name": "GEM-VEINS-a-perfect-with-no-star",
+    "file": "src/systems/gemArt.js",
+    "old": "      if (star.data[source + 3] === 0) continue;",
+    "new": "      if (star.data[source + 3] !== 0) continue;",
+    "tests": [
+      "test/systems/gemart.test.js"
+    ],
+    "why": "The star lies on a Perfect gem."
+  },
+  {
+    "name": "GEM-VEINS-stood-while-shut",
+    "file": "src/scenes/gemHost.js",
+    "old": "      if (seed === null || !isOpen()) return [];",
+    "new": "      if (seed === null) return [];",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A page told of no gem veins stands none."
+  },
+  {
+    "name": "GEM-VEINS-on-the-ore",
+    "file": "src/scenes/mineHost.js",
+    "old": "  const taken = stood.map((n) => [n.local[0], n.local[2]]);",
+    "new": "  const taken = [];",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A gem vein keeps clear of the ore."
+  },
+  {
+    "name": "GEM-VEINS-the-ore-unsaid",
+    "file": "src/scenes/gatherHost.js",
+    "old": "k.nodesOf({ ...ctx, stood: rec.nodes })",
+    "new": "k.nodesOf(ctx)",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "The host says which nodes stand already."
+  },
+  {
+    "name": "GEM-VEINS-one-size-of-rock",
+    "file": "src/scenes/gemHost.js",
+    "old": "  return trs(x, y - ROCK_SUNK * ROCK_HEIGHT * scale, z, 0, turn, 0, scale, scale, scale);",
+    "new": "  return trs(x, y - ROCK_SUNK * ROCK_HEIGHT * scale, z, 0, turn, 0, 1, 1, 1);",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A richer vein is a larger rock."
+  },
+  {
+    "name": "GEM-VEINS-rocks-all-one-way",
+    "file": "src/scenes/gemHost.js",
+    "old": "  const turn = hash32(hashKey(node.key)) * DEGREES_A_STEP;",
+    "new": "  const turn = hashKey(node.key) * DEGREES_A_STEP;",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "The veins of a square face different ways."
+  },
+  {
+    "name": "GEM-VEINS-a-mined-rock-stays",
+    "file": "src/scenes/gemHost.js",
+    "old": "    nodes.filter((node) => !gone(node) || landing(node.key));",
+    "new": "    nodes;",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A mined vein has no rock."
+  },
+  {
+    "name": "GEM-VEINS-rocks-twice",
+    "file": "src/scenes/gemHost.js",
+    "old": "      if (at >= 0) models.splice(at, 1);",
+    "new": "",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A stand again takes the old rocks away."
+  },
+  {
+    "name": "GEM-VEINS-a-dungeon-keeps-its-rock",
+    "file": "src/scenes/gatherHost.js",
+    "old": "      d.batches = [];\n      for (const k of kinds) k.stoodDungeon?.(d, []);",
+    "new": "      d.batches = [];",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A dungeon left keeps none of the host's models."
+  },
+  {
+    "name": "GEM-VEINS-one-tree-two-nodes",
+    "file": "src/scenes/treeHost.js",
+    "old": "    if (best) claimed.add(best.id);",
+    "new": "",
+    "tests": [
+      "test/scenes/gemhost.test.js",
+      "test/scenes/fb1001_nodes.test.js"
+    ],
+    "why": "A tree is one node."
+  },
+  {
+    "name": "GEM-VEINS-amber-in-the-air",
+    "file": "src/scenes/amberTrees.js",
+    "old": "    const out = scale + CLEAR_OF_BARK_M / reach;",
+    "new": "    const out = 1 + CLEAR_OF_BARK_M / reach;",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "Amber sits on the bark at the tree's own scale."
+  },
+  {
+    "name": "GEM-VEINS-amber-unturned",
+    "file": "src/scenes/amberTrees.js",
+    "old": "    const [x, z] = turnedAsTree(bark[spot], turn);",
+    "new": "    const [x, z] = bark[spot];",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "Amber turns with its tree."
+  },
+  {
+    "name": "GEM-VEINS-amber-of-one-quality",
+    "file": "src/scenes/amberTrees.js",
+    "old": "  const places = spots.slice(0, count)",
+    "new": "  const places = spots.slice(0, MOST_DROPS)",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A richer tree carries more amber."
+  },
+  {
+    "name": "GEM-VEINS-an-amber-tree-by-rank",
+    "file": "src/scenes/treeHost.js",
+    "old": "  if (!isAmber && !tierOpen(rank, node.tier))",
+    "new": "  if (!tierOpen(rank, node.tier))",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "Any rank may fell an Amber Tree."
+  },
+  {
+    "name": "GEM-VEINS-bark-in-the-leaves",
+    "file": "src/world/treeBark.js",
+    "old": "    if (hasSolid && !tree.subs[part].opaque) return;",
+    "new": "",
+    "tests": [
+      "test/world/treebark.test.js"
+    ],
+    "why": "A solid trunk's leaves are no bark."
+  },
+  {
+    "name": "GEM-VEINS-bark-from-the-root",
+    "file": "src/world/treeBark.js",
+    "old": "    const middle = middleOf(cut);",
+    "new": "    const middle = [0, 0];",
+    "tests": [
+      "test/world/treebark.test.js"
+    ],
+    "why": "The bark is met from the trunk's own middle."
+  },
+  {
+    "name": "GEM-VEINS-bark-at-the-middle",
+    "file": "src/world/treeBark.js",
+    "old": "      if (distance >= LEAST_RADIUS_M) nearest",
+    "new": "      if (distance > 0) nearest",
+    "tests": [
+      "test/world/treebark.test.js"
+    ],
+    "why": "The crossing of two cards is no bark."
+  },
+  {
+    "name": "GEM-VEINS-registered-twice",
+    "file": "src/world/gemNodeArt.js",
+    "old": "  if (registered) return;",
+    "new": "",
+    "tests": [
+      "test/world/gemnodeart.test.js"
+    ],
+    "why": "The rocks and pictures are registered once."
+  },
+  {
+    "name": "GEM-VEINS-rocks-in-the-climate-s-colours",
+    "file": "src/world/gemNodeArt.js",
+    "old": "      { climateFree: true },",
+    "new": "      { climateFree: false },",
+    "tests": [
+      "test/world/gemnodeart.test.js"
+    ],
+    "why": "No climate changes a rock's picture."
+  },
+  {
+    "name": "GEM-VEINS-enemies-give-as-before",
+    "file": "src/systems/gems.js",
+    "old": "Math.min(GEM_FIND.cap, whole)) * enemyGemShare();",
+    "new": "Math.min(GEM_FIND.cap, whole));",
+    "tests": [
+      "test/systems/gem1_sockets.test.js"
+    ],
+    "why": "Enemies give their share of the gems alone."
+  },
+  {
+    "name": "GEM-VEINS-the-judge-untold",
+    "file": "game-server/src/actVerdict.js",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, gemShare: setEnemyGemShare });",
+    "new": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The judge's threads hear the share."
+  },
+  {
+    "name": "GEM-VEINS-the-server-told-no-share",
+    "file": "server-account/src/gatherTables.js",
+    "old": "  return { ...answer, gems: { enemyShare: enemyGems } };",
+    "new": "  return answer;",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The game server is told the share."
+  },
+  {
+    "name": "GEM-VEINS-the-switch-unheard",
+    "file": "src/net/regionalBook.js",
+    "old": "printOf(next) !== printOf(versions) || veinsOpen !== gemVeins;",
+    "new": "printOf(next) !== printOf(versions);",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A page stands its squares again when the switch turns."
+  },
+  {
+    "name": "GEM-VEINS-the-share-unheard",
+    "file": "src/net/regionalBook.js",
+    "old": "    setEnemyGemShare(answer.data.gems?.enemyShare);\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A page keeps the share it is told."
+  },
+  {
+    "name": "GEM-VEINS-an-unknown-gem-unsaid",
+    "file": "src/ui/haulCards.js",
+    "old": "  if (unknown) out.push(unknown);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "A harvest says the Unknown Gem it found."
+  },
+  {
+    "name": "GEM-VEINS-staff-an-old-version-with-no-gems",
+    "file": "staff/app/gatherGemModel.js",
+    "old": "tables.gems ?? GEM_DEFAULTS",
+    "new": "tables.gems ?? { counts: {}, dungeon: 0, regions: [] }",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "A version saved before gems had a table edits by the code's own."
+  },
+  {
+    "name": "GEM-VEINS-staff-a-weight-rounded",
+    "file": "staff/app/gatherGemModel.js",
+    "old": "  started !== null && text === textOf(started) ? started : numberOf(text);",
+    "new": "  numberOf(text);",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "A field left as it was keeps its exact number."
+  },
+  {
+    "name": "GEM-VEINS-staff-a-fault-unsaid",
+    "file": "staff/app/gatherGemModel.js",
+    "old": "    if (home.amber && home.amber.share === null)",
+    "new": "    if (false)",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "A share that is no percent holds the save."
+  },
+  {
+    "name": "GEM-VEINS-staff-a-gem-taken-out-unsaid",
+    "file": "staff/app/gatherGemModel.js",
+    "old": "  for (const gem of before.keys()) if (!after.has(gem)) lines.push(`${where}, ${gemName(gem)} veins: taken out.`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "A gem taken out of a region is said."
+  },
+  {
+    "name": "GEM-VEINS-staff-the-gems-unsaved",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "  return faults.length ? { faults } : { tables: { surveyor, regions, common, gems } };",
+    "new": "  return faults.length ? { faults } : { tables: { surveyor, regions, common } };",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "A save sends the gem table."
+  },
+  {
+    "name": "GEM-VEINS-staff-the-gems-change-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ", ...gemChanges(gemsOfTables(before), gemsOfTables(after))];",
+    "new": "];",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "An edit of the gems says what it changes."
+  },
+  {
+    "name": "GEM-VEINS-staff-the-map-s-amber",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "  if (!home?.amber) return veins;",
+    "new": "  return veins;",
+    "tests": [
+      "test/staff/gathergems.test.js"
+    ],
+    "why": "The map lists a region's Amber Trees."
+  }
+]

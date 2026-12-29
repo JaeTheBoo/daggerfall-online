@@ -1,0 +1,44 @@
+{
+  "Title": "The gem veins' and the Amber Trees' pictures",
+  "Source": "Sketchfab and Wikimedia Commons",
+  "Note": "The seven rock pictures are the pictures of one free model (src/assets/gemvein/gemRock.json names it), scaled to 192 pixels, set to Daggerfall's palette, its metal recoloured for each gem. The model's own row on the About screen credits them. The four amber drops are cut from one photograph from Wikimedia Commons, turned, scaled to 6, 8, 10 and 13 pixels and set to Daggerfall's palette. test/tooling/doctrine.test.js reads Files as what may stand under public/art/gem-nodes/.",
+  "Licenses": {
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Files": [
+    "vein-ruby.png",
+    "vein-emerald.png",
+    "vein-sapphire.png",
+    "vein-diamond.png",
+    "vein-jade.png",
+    "vein-turquoise.png",
+    "vein-malachite.png",
+    "amber-drop-1.png",
+    "amber-drop-2.png",
+    "amber-drop-3.png",
+    "amber-drop-4.png"
+  ],
+  "Pictures": [
+    {
+      "name": "Amber Tree",
+      "files": [
+        "amber-drop-1.png",
+        "amber-drop-2.png",
+        "amber-drop-3.png",
+        "amber-drop-4.png"
+      ],
+      "title": "A piece of raw Baltic amber 2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:A_piece_of_raw_Baltic_amber_2.jpg",
+      "author": "W.carter",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "turned",
+        "small",
+        "palette",
+        "recoloured"
+      ]
+    }
+  ]
+}
