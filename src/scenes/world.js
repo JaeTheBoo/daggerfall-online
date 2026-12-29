@@ -10397,9 +10397,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const exteriorFoes = createExteriorFoes({
     oneVoice: () => livingWorldOn(),   // HALT-ONE: a peer's watchman calls on his owner's client, not here
     inLocation: () => _musicInLocationRect(),   // SOFTCAP5: only the wilderness scales its foes (towns and cities never)
-    packLevel,
     skyMinute: () => Math.floor(skyMinutes()),   // TIME1: the wilds' night is the sky's
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects, groundStands: (x, z) => Number.isFinite(heightAt(x, z)),   // FALL-HOLD: a foe over a pixel not built is held, not stepped
+    packLevel,
     // REVENANT-FATE: this host opens a beaten revenant's choice; an executed one's pile is the street's dropped loot
     fates: true,
     dropLoot: (items, feet) => droppedLoot.dropPile(items, feet, `${playerTravelPixel().x},${playerTravelPixel().y}`),
@@ -11488,7 +11488,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // random, so the same ground/occupancy law that places one foe near
   // the player places several near a point, with no new geometry code.
   /** The groups met outdoors, grown with the party they meet and with its leader's level, never past the pool's bound. */
-  const wildPacks = createWildPacks({ partySize, level: packLevel, cap: () => encounterCap(packLevel()) });
+  const wildPacks = createWildPacks({ partySize: () => partySize(), level: packLevel, cap: () => encounterCap(packLevel()) });
   const _standCampEncounter = (hit, feet) => {
     const { members, spacing } = wildPacks.standing(hit);   // a bounty's pack (`fixed`) is the posting's own count, never grown: its purse and its tally are the notice's
     // CAMP-FAR: the anchor stands a hundred to a hundred and fifty metres

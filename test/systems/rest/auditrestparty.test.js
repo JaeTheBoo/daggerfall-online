@@ -191,6 +191,6 @@ test('AUDIT REST-PARTY A1 by source: both hosts that stand a resting encounter t
   const spawn = d.slice(d.indexOf('async function _spawnEncounter('), d.indexOf('function restEncounter(hit)'));
   assert.match(spawn, /if \(!spot\) return null;\n    ambushNight\(\);[^\n]*\n[\s\S]*await buildFoeAt\(/, 'the dungeon: before buildFoeAt');
   const w = rd('src/scenes/world.js');
-  const stand = w.slice(w.indexOf('const _standEncounterFoe = (hit, feet) => {'), w.indexOf('journeyMet();   // AUDIT OW5b E1'));
+  const stand = w.slice(w.indexOf('const _standEncounterFoe = (hit, feet, inPack = null) => {'), w.indexOf('journeyMet();   // AUDIT OW5b E1'));
   assert.match(stand, /if \(!spot\) return null;\n    ambushNight\(\);[^\n]*\n[\s\S]*exteriorFoes\.spawnFoe\(/, 'the open world: before spawnFoe');
 });

@@ -82,9 +82,8 @@ async function regionShares(ctx, env, account, character, each, regions, credite
  * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, s?, qs?, rid }`: `l` the level of each foe the game server
  * credited, `p` the party each paid for (1 alone), `g` the region of each (-1 for none), `s` the share of its Renown
  * each pays, in thousandths, `qs` the character's level at each quest won whose steps the server saw. Each is priced as
- * the page prices it, with no bound of a report or an hour; the cap and a repeat by `rid` stand. The checkout's account
- * gets its war guild's share by `g`. Answers `{ ok, credited, level, rose }` or `{ error }`: 'not-found' while the
- * Renown is the page's, 'body', or 'stale'.
+ * the page prices it, with no bound of a report or an hour; the cap and a repeat by `rid` stand. The account's war
+ * guild gets its share by `g`. Answers `{ ok, credited, level, rose }` or `{ error }`: 'not-found', 'body' or 'stale'.
  * @param {any} ctx `{ db, nowS }` @param {any} env @param {any} body
  */
 export async function vaultRenown(ctx, env, body) {
