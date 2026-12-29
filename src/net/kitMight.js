@@ -9,13 +9,12 @@ import {
   POWER_BLOW, WHOLE_BLOW_POWER, SET_TIER_BLOW, WEAPON_POTENCY_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST,
   POTENCY_CAP, SPELL_POWER_MOST,
 } from '../systems/powerBlows.js';
-import { validAffix, readLines, powerOf, powerIdsOf } from '../systems/loot/lootRarity.js';
+import { powerOf, powerIdsOf } from '../systems/loot/lootRarity.js';
 import { slayerShare } from '../systems/loot/lineWorth.js';
 import { TRADEOFF, tradeoffOf } from '../systems/loot/tradeoffs.js';
 import { sigilPercent, sigilRank } from '../systems/sigil/sigil.js';
 import { setIdOf, setPieceKind, setById, tierValues, SET_BODY_SLOTS } from '../systems/sigil/sigilSets.js';
-import { getEquipSlot, equipTableOf, getItemHands, ITEM_HANDS } from '../systems/equip.js';
-import { EQUIP_SLOTS } from '../characters/paperdoll/paperdoll.js';
+import { getItemHands, ITEM_HANDS } from '../systems/equip.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';
 import { ENCHANTMENT_TYPES, ENHANCE_SKILL_MOD } from '../systems/enchantments.js';
 import { isHeirloom, HEIRLOOM_DAMAGE_PER_GEN, HEIRLOOM_GEN_MAX, BLESSING_POINTS, BLESSING_SKILL_MAX } from '../systems/legacy/heirloom.js';
@@ -27,6 +26,8 @@ import { MARTIAL_BY_ID } from '../systems/martialPaths.js';
 import { PATH_BY_ID, PATH_SPELL_MOST } from '../systems/arcanePaths.js';
 import { blowPct, statDef, pctOf } from './firmament/firmamentLaw.js';
 import { mightOf } from './mightLaw.js';
+import { affixBlow, affixWhole, affixSpell } from './kitAffixes.js';
+import { linesOf, placesOf, sumOf, wornBest } from './kitPieces.js';
 
 /** The places a set fills at once (sigilSets.js SET_PLACES: seven body pieces, the left hand, the right). */
 export const KIT_SET_PLACES = SET_BODY_SLOTS.length + 2;
@@ -41,9 +42,6 @@ const CLIMB_PER_POINT = Object.freeze({ [SKILLS.LongBlade]: WEAPON_POTENCY_PER_P
 const TIER_SKILL = Object.freeze({ 'keen-eyed': ['archery', SKILLS.Archery], 'thick-skinned': ['blunt', SKILLS.BluntWeapon] });
 const FOE_GROUPS = Object.freeze(['undead', 'daedra', 'animal', 'humanoid', null]);
 
-const sumOf = (/** @type {number[]} */ xs) => xs.reduce((s, x) => s + x, 0);
-/** A piece's valid lines of kind `id`, as the card reads them (a gem's share held - lootRarity.js readLines). */
-const linesOf = (/** @type {any} */ it, /** @type {string} */ id) => readLines(it).filter((a) => validAffix(a) && a.id === id);
 const isWeapon = (/** @type {any} */ it) => it?.group === 'Weapons' || isHandWraps(it);
 /** The power ids a piece carries, each a record's. */
 const idsOf = (/** @type {any} */ it) => powerIdsOf(it).filter((id) => typeof id === 'string' && powerOf(id));
@@ -60,41 +58,6 @@ const wholeBlowOf = (/** @type {string} */ id) => {
 
 /** The trade-offs `pieces` carry, each once: every one may be picked to work. @param {any[]} pieces @returns {Set<string>} */
 const tradeoffsOn = (pieces) => new Set(pieces.map(tradeoffOf).filter((id) => id != null));
-
-/** The places a piece is worn in - none, one, or a pair's two (rings, bracers) - as the equip table chooses them. */
-function placesOf(/** @type {any} */ it) {
-  const e = {};
-  const a = getEquipSlot(e, it);
-  if (!Number.isInteger(a) || a === EQUIP_SLOTS.None) return [];
-  equipTableOf(e)[a] = it;
-  const b = getEquipSlot(e, it);
-  return Number.isInteger(b) && b !== EQUIP_SLOTS.None && b !== a ? [a, b] : [a];
-}
-/** THE MOST `valueOf` SUMS TO OVER PIECES WORN AT ONCE: in each place's class (a pair's two), its best pieces - a Legendary
- *  once (lootRarity.js countedPieces). Each class apart, so a bound, never under what one kit wears. */
-function wornBest(/** @type {any[]} */ pieces, /** @type {(it: any) => number} */ valueOf) {
-  /** @type {Map<string, { cap: number, v: [number, any][] }>} */
-  const byClass = new Map();
-  for (const it of pieces) {
-    const places = placesOf(it), v = valueOf(it);
-    if (!places.length || !(v > 0)) continue;
-    const k = places.join(',');
-    if (!byClass.has(k)) byClass.set(k, { cap: places.length, v: [] });
-    /** @type {any} */ (byClass.get(k)).v.push([v, it]);
-  }
-  let total = 0;
-  for (const { cap, v } of byClass.values()) {
-    const seen = new Set();
-    let n = 0;
-    for (const [x, it] of v.sort((a, b) => b[0] - a[0])) {
-      const id = it?.rarity === 'legendary' ? it.legendary : null;
-      if (n >= cap || (id && seen.has(id))) continue;
-      if (id) seen.add(id);
-      total += x; n++;
-    }
-  }
-  return total;
-}
 
 /** Weapon `w` with the weapons the other hand may hold beside it; none for the bare hand, `w` alone for one held in both. */
 const inHandWith = (/** @type {any[]} */ pack, /** @type {any} */ w) =>
@@ -129,7 +92,7 @@ function setsPart(/** @type {any[]} */ pack) {
   for (const it of pack) {
     const id = setIdOf(it), kind = setPieceKind(it);
     if (!id || !kind) continue;
-    const place = kind === 'armor' ? String(placesOf(it).find((s) => SET_BODY_SLOTS.includes(s)) ?? '') : kind;
+    const place = kind === 'armor' ? String(placesOf(it).find((s) => SET_BODY_SLOTS.includes(/** @type {any} */ (s))) ?? '') : kind;
     if (!place) continue;
     if (!ranks.has(id)) ranks.set(id, new Map());
     const m = /** @type {Map<string, number>} */ (ranks.get(id));
@@ -200,7 +163,8 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   let held = { roll: 0, heirloom: 0, loot: 0, sigil: 0, whole: 0 }, heldX = 0;
   for (const w of [null, ...pack.filter(isWeapon)]) {
     const own = new Set(w ? idsOf(w) : []);
-    const tradeoffs = tradeoffsOn([...worn, ...inHandWith(pack, w)]);
+    const inHand = inHandWith(pack, w);
+    const tradeoffs = tradeoffsOn([...worn, ...inHand]);
     const groups = new Map();
     for (const a of w ? linesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + slayerShare(a.param, a.value));
     const slayer = Math.max(0, ...groups.values());
@@ -212,9 +176,9 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
     const p = {
       roll: w ? sumOf(linesOf(w, 'damage').map((a) => a.value)) : 0,
       heirloom: w && isHeirloom(w) ? HEIRLOOM_DAMAGE_PER_GEN * Math.min(HEIRLOOM_GEN_MAX, w.heirloom.gen | 0) : 0,
-      loot: Math.min(BLOW_TOPS.loot, loot + (tradeoffs.has('glassEdge') ? TRADEOFF.glassEdge.blow : 0)),
+      loot: Math.min(BLOW_TOPS.loot, loot + (tradeoffs.has('glassEdge') ? TRADEOFF.glassEdge.blow : 0) + affixBlow(save, worn, inHand)),
       sigil: w ? Math.min(BLOW_TOPS.sigil, sigilPercent(w.sigil, ANY_RENOWN)) : 0,
-      whole: (1 + sumOf([...own].map(wholeBlowOf)) / 100) * (tradeoffs.has('gambler') ? TRADEOFF.gambler.most : 100) - 100,
+      whole: (1 + sumOf([...own].map(wholeBlowOf)) / 100) * (1 + affixWhole(save, worn, inHand) / 100) * (tradeoffs.has('gambler') ? TRADEOFF.gambler.most : 100) - 100,
     };
     const x = (1 + p.roll / 100) * (1 + p.heirloom / 100) * (1 + p.loot / 100) * (1 + p.sigil / 100) * (1 + p.whole / 100);
     if (x > heldX) { held = p; heldX = x; }
@@ -236,7 +200,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   const surge = Math.max(0, ...worn.flatMap((it) => idsOf(it).map((id) => (powerOf(id)?.kind === 'surge' ? powerOf(id).pct : 0))));
   const tradeoffs = tradeoffsOn(pack);
   const potency = Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value))));
-  const loot = Math.min(SPELL_POWER_MOST, potency + surge + (tradeoffs.has('overchannel') ? TRADEOFF.overchannel.spell : 0));
+  const loot = Math.min(SPELL_POWER_MOST, potency + surge + (tradeoffs.has('overchannel') ? TRADEOFF.overchannel.spell : 0) + Math.max(...[null, ...pack.filter(isWeapon)].map((w) => affixSpell(worn, inHandWith(pack, w)))));
   const swing = tradeoffs.has('gambler') ? TRADEOFF.gambler.most / 100 : 1;
   const arcane = typeof save?.arcanePath === 'string' && PATH_BY_ID[save.arcanePath] ? /** @type {any} */ (PATH_SPELL_MOST)[save.arcanePath] ?? 0 : 0;
   return {
