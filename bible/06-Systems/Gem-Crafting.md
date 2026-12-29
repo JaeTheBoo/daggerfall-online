@@ -25,8 +25,8 @@ piece has one spell affix at most. A Masterwork's weakest affix comes one streng
 affixes is Magic, and any other is Rare. Arrows, furniture, Ram Kits and gathering tools take no gems.
 
 **What a gem gives** (`src/systems/loot/gemAffixes.js`). A gem's kind sets its category, and the piece's group sets the
-list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. The affixes that add no
-damage are in the lists too (`Support-Affixes.md`), and Sworn Element's three elements share one Prized place. Each
+list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. The newer affixes are in
+the lists too (`Support-Affixes.md`, `Damage-Affixes.md`), and Sworn Element's three elements share one Prized place. Each
 strength is a part of the ladder's own bands, so no craft passes the Rare band's top. Where a gem has no Prized affix for
 a piece, that share goes to Strong.
 

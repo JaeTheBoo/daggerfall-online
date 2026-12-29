@@ -100,7 +100,8 @@ moves between them.
 
 **Wilderness camps and packs** (`campEncounters.js`, the port's own). When the single encounter roll comes back empty, a
 second roll may stand a camp (`CAMP_SIZE` 3-5 close together) or a pack (`PACK_SIZE` 2-4 loose) from the same climate
-table, `MIN_CAMP_SPAWN_DISTANCE` to `MAX_CAMP_SPAWN_DISTANCE` (100-150 m) away, never landed on. A member that notices
+table, `MIN_CAMP_SPAWN_DISTANCE` to `MAX_CAMP_SPAWN_DISTANCE` (100-150 m) away, never landed on. Both grow with the
+player's level, to twice their size from level 30 (`05-Combat/Harder-Enemies.md`). A member that notices
 a target hands it to every campmate in reach.
 
 **Spawned dungeons** (`src/world/spawnedDungeons.js`, the port's own). A pixel of wilderness may hold a spawned dungeon

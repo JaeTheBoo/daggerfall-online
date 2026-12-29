@@ -19,8 +19,10 @@ every fight.
   the pace, `04-Characters/Attributes.md`) times `swingHeft` (the weapon's base weight as the arm feels it,
   `(150 - Strength)%` of it with Strength read up to 150, 4.5% a kilogram past 2.5 kg, at most 35%) times
   `swingHandling` (per weapon type; every short blade handles as a dagger; two-handers 6% more). A frame is held to
-  `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.09 to 0.4 s). `src/combat/swingLaw.js` reads the weapon in hand for it.
-  Foes, peers' walkers and viewers keep DFU's line.
+  `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.05 to 0.4 s), and to `PVP_SWING_FRAME_MIN` (0.09 s) at the least in a fight
+  between players. `src/combat/swingLaw.js` reads the weapon in hand for it. Each other source of attack speed joins as
+  a pace modifier (`registerSwingPaceMod`), Flurry's among them (`06-Systems/Damage-Affixes.md`). Foes, peers' walkers
+  and viewers keep DFU's line.
 - **The player's swing clock** (`src/combat/swingClock.js`): a melee swing takes the time its law gives, at any frame
   rate. A swing step keeps the time a frame leaves over, and a swing begun on the next frame starts with what the last
   one left. A departure from `FPSWeapon.AnimateWeapon`, which drops it and so rounds each step up to whole frames.
@@ -56,7 +58,8 @@ every fight.
 - **Bows** (`src/combat/bowBloom.js`): a quick shot blooms its aim and loses damage. A bow's own shot within its
   bow's window of the last loses 20%, and 20% more for each quick shot in a row, up to 80% (BOW-FAST). The Short
   Bow's window is 0.75 s, the Long Bow's 1.25 s, and the Long Bow's draw multiplies each shot by 1.5 (BOW-KINDS).
-  Techniques and guns carry no stacks and leave them as they stood. A bow can loose again inside its window, so the
+  Techniques and guns leave the stacks alone. Flurry shortens the window, closes the aim sooner and
+  speeds the arrow (`registerBowQuickness`). A bow can loose again inside its window, so the
   game shows the pace: a ring at the crosshair fills until the next shot lands whole, with a red pip for each stack
   it would carry (`src/ui/bowPaceMark.js`). The Stats page names the window as Full damage and the Long Bow's Draw.
   Online the game server counts the stacks on its own clock, with the seat's slack (`11-Multiplayer/Server-Combat.md`).
@@ -95,7 +98,9 @@ centre, which stands far over the eye on a tall boss and off the screen beside a
 - `Two-Hands.md` - dual wielding and the off hand, spell hand
 - `Armour-Spell-Cost.md` - what plate and chain add to a spell's magicka, and the Unburdened affix
 - `Weapon-Techniques.md`, `Martial-Specialisations.md` - weapon techniques and martial paths
-- `Balance-Arc.md`, `Power-Ceiling.md`, `Boss-Traits.md` - balance, the power ceiling, boss traits
+- `Balance-Arc.md`, `Harder-Enemies.md`, `Power-Ceiling.md`, `Boss-Traits.md` - balance, how enemies grow with a
+  character, the power ceiling, boss traits
+- `06-Systems/Damage-Affixes.md` - the affixes that make a hit harder or faster, and the wounds they leave
 - `Weapon-Glow.md`, `Blood-Arc.md` - enchanted weapon glow, blood
 - `Weapon-Widget.md`, `Shield-Widget.md`, `Diverse-Weapons.md`, `Physical-Combat-Overhaul.md`,
   `Readied-Spellcasting-Hands.md` - the combat mods
@@ -115,4 +120,5 @@ centre, which stands far over the eye on a tall boss and off the screen beside a
 - `src/characters/weaponStates.js` - the swing machine and the swing law
 - `src/combat/swingLaw.js` - the weapon the swing reads
 - `src/combat/playerWeapon.js`, `src/combat/fpsWeapon.js`, `src/combat/weapon/weaponRig.js` - the player's weapon
+- `src/combat/criticalMight.js` - what gear adds to a critical hit
 - `test/systems/swinglaw.test.js`, `test/systems/audit0929_swing.test.js` - the swing law, one clip a blow

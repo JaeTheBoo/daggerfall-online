@@ -33,7 +33,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   down (`deathGoldLoss`, `src/net/realm/deathToll.js`); a death with no rise takes nothing (Mac). Online the
   character's home takes it where it holds the rules (`Server-Character.md`, A death's toll).
 - **The hero's threat** (`HERO_THREAT`, `heroThreat`, `heroThreatOf` in `src/systems/heroThreat.js`). Each level past
-  10, to 30, a foe's blows land x1.07 and its health x1.04; each Renown past 15, to 50, x1.01 and x1.005, compounding.
+  10, to 30, a foe's blows land x1.07 and its health x1.06; each Renown past 15, to 50, x1.01 and x1.005, compounding.
+  Elites and champions have more health over that, and packs grow with the level (`Harder-Enemies.md`).
   It answers three quarters of the hero's measured growth, mostly in the blow. It stands while the loot ladder does; a
   mentor's Renown is not read; a puppet takes the blows only.
 - **The hero's accuracy** (`HERO_THREAT.level.missCut`; `hitChanceWithHeroAccuracy`, `src/combat/heroAccuracy.js`).
@@ -166,6 +167,7 @@ DFU's foes never scale past their row.
 - `src/combat/pcaao.js` - the overhaul's hit, crit and condition laws
 - `src/systems/skillSoftcap.js` - place threat and Master Skills layers
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
+- `src/systems/harderFoes.js`, `src/systems/packGrowth.js` - an elite's added health, and bigger packs
 - `src/combat/heroAccuracy.js` - the share of a foe's misses at the player that the hero's threat cuts
 - `src/combat/dodgeRoll.js` - Dodging's curves, the bands of a foe's roll at a player, the graze and its words
 - `src/combat/foeHeavyHarm.js` - the share of its scale a foe's spell and the heavy part of its blow take

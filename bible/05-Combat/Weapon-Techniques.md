@@ -61,6 +61,8 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
 - Nothing outruns the referee: a leap or dash moves at most `TECHNIQUE_MAX_SPEED` (12 m/s); a Volley's shafts fall
   0.27 s apart.
 - Paid like a swing: fatigue through the host's drain, one arrow a shaft, a skill tally a shaft, then the cooldown.
+  Swift Technique gear shortens the cooldown, a signature's too (`techniqueCooldown`,
+  `src/systems/loot/attackSpeed.js`; `06-Systems/Damage-Affixes.md`).
   The key refuses a price that would leave the body exhausted.
 - One runner, every host: `src/scenes/exterior.js`, `src/scenes/world.js`, `src/scenes/worldModes.js` and
   `src/scenes/dungeonContext.js` hand the rig a door (motor, arrows, fatigue, facing, effects); none performs a part

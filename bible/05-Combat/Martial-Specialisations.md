@@ -86,7 +86,6 @@ port's own departure. The swing pace divides even a mod's overridden answer, so 
 
 ## Open
 
-- The Short Blade's pace meets the swing floor at the top of Speed (x1.19 at Speed 100).
 - The rogue's set (Backstabbing, Critical Strike, Dodging, Stealth, Lockpicking, Pickpocket) and spellsword hybrids
   are left for later arcs.
 - A forged save listing every weapon mastered at 200 judges clean and takes every weapon's past-100 bonus in PvE; the

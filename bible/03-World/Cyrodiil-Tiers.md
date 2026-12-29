@@ -30,7 +30,7 @@ ring. The flag also names its ground (`tierGround`), which sets how hard a foe h
 (`applyWildFoe`, `CYRODIIL_FOE_DAMAGE_MULT`). That is x5 health and x2.5 blows at the Borderlands, up to x8 and x4 in
 the Heart. Elites, champions and Greater Giants take it too, and a hall's foes alike. The open sea's foes hit twice as
 hard (`tierFoeDamageMult`). Packs are four times as many: the street pool's cap (`encounterCap`) and a band born on the
-tiers (`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by
+tiers (`wildBornHere`). They do not grow further with a player's level (`05-Combat/Harder-Enemies.md`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by
 another player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
 **A weaker Disintegrate** (`src/systems/spell/instantDeath.js`). On a strong foe of a tier it keeps a quarter of its

@@ -16,7 +16,8 @@ formulas. The vendored record is `vendor/pcaao/`.
   resolve as the mod resolves them. Offline the switches are the player's; online the room reads the defaults.
 - **The blow** (`pcaaoAttackDamage`): the enemy weapon-or-natural swap, the material gate or soft-material multiplier,
   the 150% skill, the critical, the swing, proficiency and racial terms, the struck part (`pcaaoStruckBodyPart`,
-  feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, then armour reduction by material, weapon kind and piece or shield, and the monsters'
+  feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, to which Ruthless gear
+  adds (`src/combat/criticalMight.js`), then armour reduction by material, weapon kind and piece or shield, and the monsters'
   hides, then the port's armour points. Seventeen monsters' blows count as the weapon their sprite carries (`SPECIAL_WEAPON_MONSTERS`).
 - **Shields.** A shield is DFU's `GetIsShield` (`isShield`); every read of the left hand goes through
   `leftHandShield`, so a weapon in the left hand never blocks as a shield.

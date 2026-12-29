@@ -11,7 +11,8 @@ wearing.
   `src/systems/loot/lootRarity.js`). The tops by kind: damage 40, armour 20, attribute 15, resistance 50, skill 30,
   carrying capacity 50, elemental 10, leech 10, thorns 10, focus 10, slayer 30, standing 8, warmth 10, weatherproof 50,
   casting speed 15, potency 15, wellspring 10, unburdened 40, technique 50; a weapon's sigil 12. The affixes that add
-  no damage have theirs in `06-Systems/Support-Affixes.md`, with the most that all worn gear gives of each.
+  no damage have theirs in `06-Systems/Support-Affixes.md` and the newer ones that add it in
+  `06-Systems/Damage-Affixes.md`, each with the most that all worn gear gives.
 - **What a point pays.** The tops above are points, and points are what a piece keeps. Thorns, wellspring, slayer and
   resistance past the saving throw pay by a table (`src/systems/loot/lineWorth.js`, `Balance-Arc.md`). A higher worth
   is a stronger number, so it needs the owner's approval as a band does.
@@ -132,6 +133,28 @@ No older line, band or rung moves for them, and no composite ceiling.
   one; the owner approved both), for the points of the piece's own make. Its rows are Daggerfall's own.
 - Trade-offs and a chaos roll on what elites and bosses drop (`06-Systems/Loot-Rarity.md`; the owner approved the
   chances). Each result stays inside the bands. No line, band or rung moves.
+
+The affixes that add damage (`06-Systems/Damage-Affixes.md`; the owner approved each value and each top). None works in
+a fight between players. After each stand the most one Legendary line gives and the most all worn gear gives:
+
+- Percent attribute: 11%, 25% of one attribute's own points and flat gear bonuses, never of a spell's or a potion's.
+- Brawn: 1% for each 8 points of Strength, on the weapon that strikes. It asks the loot's room of the blow, as Shield
+  Counter (40%, 40%) and Outnumbered (3%, 4% an enemy, five at most) do. So the loot's top of +240% stands.
+- Ruthless: 50%, 75% on a critical hit's own multiplier. It adds to it and never multiplies the hit.
+- Venom Strike: 15%, 20% of a hit again as poison. Open Wound: 30%, 40% of a hit from behind.
+- Blast Arrows: 30%, 30% of a hit to the enemies near its target. Poison Arrows: 35%, 35% for 60% of a hit.
+- Kindling, Hoarfrost, Stormcharge and Virulence: 18%, 40% for each element. Attunement: 15%, 30%. For a spell they and
+  Outnumbered share the loot's top of +50%.
+- Flurry: 8%, 20% attack speed. Swift Technique: 18%, 40% off a technique's wait. Thrifty Quiver: 30%, 50% of shots.
+
+No older line, band or rung moves for them, and no composite ceiling.
+
+- The fastest swing (`Combat.md`; the owner approved it): 0.25 s against an enemy in place of 0.45 s, for every bonus to
+  swing speed. A fight between players keeps 0.45 s. A boss the relay runs takes five of a fighter's blows a second in
+  place of four.
+- What answers it (`11-Multiplayer/Server-Combat.md`; the owner approved it): from level 10 to 30 enemies gain 6% health
+  a level in place of 4%, elites and champions up to 2.5 times that, and packs grow to twice their size. The numbers are
+  the first ones, and the owner measures them again. No enemy hits harder.
 
 ## Code and tests
 

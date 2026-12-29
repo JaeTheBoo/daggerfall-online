@@ -36,6 +36,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **A plain foe's loot.** A foe with no title (not an elite, champion, revenant, named foe or boss) drops at most
   `PLAIN_FOE_LOOT_CAP` items, gold included, and an Elite Dungeon's ordinary foe at most `ELITE_DUNGEON_FOE_LOOT_CAP`
   (`src/systems/foeLootCap.js`). `spawnEnemyLoot` in `src/scenes/hostCombat.js` keeps a share of a plain foe's pieces.
+  In a pack that grew, only that part of the plain bodies carries loot which the pack's share says
+  (`05-Combat/Harder-Enemies.md`).
 - **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, rest supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
   half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff, with the healing and
   Restore Power potions.
@@ -101,6 +103,7 @@ keeps a share of what it made.
 - `src/systems/loot/lootPowers.js` - Legendary powers and the doing affixes
 - `src/systems/loot/lineWorth.js` - what a line's points pay
 - `src/systems/loot/supportAffixes.js` - the affixes that add no damage (`Support-Affixes.md`)
+- `src/systems/loot/damageAffixes.js` - the newer affixes that add damage (`Damage-Affixes.md`)
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint

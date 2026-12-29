@@ -113,9 +113,9 @@ stands, and a level is owed only on the server's skills (`heldSum` reads the sav
 against paces of their own at each checkpoint (`src/net/realm/skillPace.js`, `server/src/homeSkillPace.js`). It
 keeps the page's word and logs a `skills:` line: each skill whose practice rose, the held seconds since the last
 checkpoint, and what a pace would hold back. Thirteen skills have a pace. A weapon skill, Archery and Critical
-Strike take a pair's swing floor each, 0.36 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
+Strike take a pair's swing floor each, 0.2 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
 0.35 s, since a spell holds three effects. Each lane has room for the held time since the last checkpoint and a bank
-of 16 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
+of 27 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
 opened again, a trade confirmed, a foe met, a bandage used. Their counts are only logged. The held clock keeps the
 record (`sp`).
 
@@ -183,11 +183,12 @@ page's.
 **Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
 server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
 `VAULT_RENOWN_PATH`). A seat whose blow struck the foe within 30 seconds but did not fell it is told the kill too
-(`as`), as each page pays every player who fought a foe that fell (`tellAssists`). The party is the seat and each
-partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
-`skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
-or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
-`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it.
+(`as`), as each page pays all who fought it (`tellAssists`). The party is the seat and each partymate the relay names
+who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says `skills:server`, prices
+each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's or hour's bound. A
+grown pack's foe pays a share, in thousandths (`ps`, told as `s`). The cap and the telling's id stand
+(`server-account/src/renownServed.js`). The page's `/v1/renown/xp` then only answers the track (`served`). Both
+settings must say it.
 
 **A quest's Renown.** A quest won (`quest { k: 'end', ok: 1 }`) whose steps the game server saw
 (`questStepsSeen`) is told to the vault with the character's level (`qs`, `renownQuest`). The account service prices
@@ -2116,11 +2117,12 @@ home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole
 
 **A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
 `game-server/src/seatTribute.js`), a whole number past 0. The worn pieces are read at each kill, so a Tribute put on
-or taken off counts from the next. Under `on` the home pays it on the kill, with the batch's coin, and tells it in the
-change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed` claim with no key is
-then paid nothing. A kill told while the home holds no character keeps its Tribute for the next checkout. Under `log`
-the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of `tp`, and one that
-finds none is paid whole and counted. Nothing waits.
+or taken off counts from the next. A grown pack's foe pays its share, at least 1 (`05-Combat/Harder-Enemies.md`).
+Under `on` the home pays it on the kill, with the batch's coin, and tells it in the change (`tg`), and the page says
+"Tribute: N gold." and adds none of its own. A `deed` claim with no key is then paid nothing. A kill told while the
+home holds no character keeps its Tribute for the next checkout. Under `log` the home keeps the told gold in the book
+(`tp`) and the page claims it: a claim is paid out of `tp`, and one that finds none is paid whole and counted. Nothing
+waits.
 
 **Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
 the game server tells it in the book (`k`, `src/net/realm/spoilKills.js`): only kills of beasts a board posts, one row

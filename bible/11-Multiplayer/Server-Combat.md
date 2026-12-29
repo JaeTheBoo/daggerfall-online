@@ -241,7 +241,8 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`). The hands are read at each swing, so a pair taken up or
-  put away during a visit changes the pace at its next swing.
+  put away during a visit changes the pace at its next swing. A fighter in a fight between players keeps the older
+  floor (`PVP_SWING_FLOOR_S`).
 
 **A refused blow.** The seat's leave line counts its refused blows by reason (`BLOW_REFUSALS`,
 `game-server/src/refusalTally.js`), as it counts its companions' and its shots'. The log says the first of each
@@ -252,7 +253,8 @@ fallen one fell. Its page still shows such a foe standing, and no blow takes its
 
 **The swing watch.** The swing's rate above is one for every character. The server also times each blow against its own
 character's swing, and only logs what it finds (`game-server/src/swingWatch.js`). The time is the page's own law
-(`getMeleeWeaponAnimTime`) on the seat's record and the weapon the blow named. It adds what the record cannot show yet:
+(`getMeleeWeaponAnimTime`) on the seat's record and the weapon the blow named, its Flurry with it
+(`06-Systems/Damage-Affixes.md`). It adds what the record cannot show yet:
 War Rhythm and Cyclone for their time, the Courier's Haste after a kill, Frenzy at the health the server counts,
 and a curse at its best. A blow may come `SWING_EARLY_SHARE` sooner than that time, and the rule never
 asks for less than `SWING_LEAST_S`. Only a seat on its character's record is watched.
@@ -1074,7 +1076,7 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 - **The bow.** The seat holds the bow the shot names (BOW-HELD, below).
 - **The point.** The shot leaves within `SHOT_FROM_SLACK_M` of the believed eye, with no wall between.
 - **The rate.** A seat banks `SHOT_BANK` shots, refilled one every `SHOT_FLOOR_S`: a bow's release at the classic
-  rate, the quickest the shared weapon machine allows.
+  rate, the quickest the shared weapon machine allows, and sooner for a bow by its seat's Flurry.
 - **The draw.** The draw the shot claims is held to the time since the seat's last shot, plus
   `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. A technique has no draw: the client's bow
   machine is cut for it (`techniqueStrike`), so the server rolls its draw as 0, whatever the shot claims. Every
@@ -1092,7 +1094,8 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 - **The technique.** A shot may name one in `tc`. It must be the technique the client's key would loose with that
   bow (`shotTechnique`): the line on the bow, else the signature of the seat's martial path for the bow's family.
   Only a Volley or a Piercing Shot looses shafts. Each technique waits out its own cooldown on the server's clock,
-  less `SHOT_CLOCK_SLACK_MS`, and a signature's waits with its path's.
+  shorter by the seat's Swift Technique (`techniqueCooldown`), less `SHOT_CLOCK_SLACK_MS`. A signature's waits with
+  its path's.
 
 A refused shot is counted for the seat's leave line and logged once for each reason.
 
@@ -1155,6 +1158,8 @@ with counts afresh.
 
 **Conjured rounds and stuck shafts.** A shaft the client says was conjured (`s`, or a Volley's bit) spends one of
 the record's own conjured rounds (`conjuredRoundsOf`), an allowance apart from the real ones, and lodges none. A
+shaft that a Thrifty Quiver kept says so too. It spends nothing, lodges none and sticks nowhere, and the server holds
+such shots to the bow's own share (`_spend`, `game-server/src/shots.js`). A
 real arrow that ends on a wall stays there, as the page's does (`arrowFlight.js` `stickable`); a gun's pellet does
 not. A character keeps its newest `STUCK_ARROWS_MAX`, through a sheet it joins again with. Once the seat's body is
 within `ACT_REACH_M` of one, that shaft is a real round again. A tick looks only at the characters with one stuck.
@@ -1821,7 +1826,7 @@ health the server's blows take.
 stands in that place on the client. Such a record marks nothing there.
 
 **The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It keeps
-the level and the day its roster stood at, and each dead layout foe with its death on the wall clock and where it
+the level and the day its roster stood at, the level its packs grew by, and each dead layout foe with its death on the wall clock and where it
 lies. It keeps each pile's and layout body's terms and takes, and each character's bonus places spent and counts left
 (`keep`). The next build of the room stands at that level, by that day's roll, and takes them back (`restoreDead`,
 `restore`). A death goes on the new thread's clock at its first tick, so the foe stands again on time.
@@ -2216,6 +2221,12 @@ hurt that lands as the seat's blow. A set wakes at the Renown on the seat's shee
 the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
 `showServedFollowUp`).
 
+**A wound a rolled blow leaves.** Venom Strike, Open Wound and an arrow's poison are kept in a book for each seat
+(`game-server/src/seatWounds.js`), paid once a step as the seat's own blow, and go with the seat. An arrow's explosion
+lands with its blow. The foes that fight a seat, for Outnumbered, are the held ones that hunt it within reach, with 2 m
+of slack (`seatPowers.js` `inCrowd`). A blow the seat's shield blocked says so on its `harm` (`bl` 1), which arms the
+page's Shield Counter as it does the server's (`06-Systems/Damage-Affixes.md`).
+
 **A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
 thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
 point. Spite's share is of what the count took, at the foe's own scale. The thorns' share is of that hit as it was
@@ -2370,7 +2381,9 @@ foe is scaled. Past the Bay the server holds no map, and takes the ask's word (`
 **A dungeon's foes.** The server's build scales a dungeon's foe as its page's build does (`foes.js` `_build`,
 `seatChallenge.js` `buildScaling`): by the place's veteran and, for a layout's foe, by the standing and the hero's
 threat of the seat the room first stood for (`seatScaleOf`, kept as `scaleFor`). A seat that joins after changes
-nothing. A rest's encounter, which every page stands as a puppet, takes the place's alone. A record that names its
+nothing. An elite or a champion takes its own part of the health over that, and the room's packs grow by the level of
+the party's leader (`05-Combat/Harder-Enemies.md`). A rest's encounter, which every page stands as a puppet, takes the
+place's alone. A record that names its
 level takes none, and an ally answers no hero. A room built again from its keep is scaled for the seat that stands
 it then.
 
@@ -2406,14 +2419,14 @@ at once, a pack round its bounty. A room with no walls holds `LED_ASKED_STANDING
 `askedMost`), since every foe of its page's pools is asked for there: a raid at its most with its leader and a
 wave of the watch beside it. It is one frame's worth, so a seat is told every standing foe of its own.
 
-**How fast one player asks.** An account asks a room for at most `ASKED_PER_WINDOW` foes in `ASKED_WINDOW_MS`
-while its body stays put (`restEncounters.js` `asksAllowed`). In a room with no walls a body that moves may ask
-for more: `LED_ASKED_STANDING_MAX` more for each `ASKED_RENEW_M` it moved across the ground since the first ask
-of the window. The page lets a foe go that far behind its player (`exteriorFoes.js` `ENCOUNTER_CULL_DISTANCE`), so
-a fast journey meets a whole standing set anew in that distance. The distance is the server's belief of the body,
-which runs at a journey's top and, while `GS_PLACES` is off, follows an unexplained placement. A page may take its
-foes down and ask again, so moving earns at most `ASKED_MOVING_SETS` (two) sets a window. A body that stands still,
-climbs or walks back and forth asks for no more, and a walled room takes no more at all.
+**How fast one player asks.** An account asks a room for at most `ASKED_PER_WINDOW` foes in `ASKED_WINDOW_MS` while
+its body stays put (`restEncounters.js` `asksAllowed`), or `LED_ASKED_PER_WINDOW` in a room with no walls. There a
+body that moves may ask for more: `LED_ASKED_STANDING_MAX` more for each `ASKED_RENEW_M` it moved since the first ask
+of the window. The page lets a foe go that far behind its player (`exteriorFoes.js` `ENCOUNTER_CULL_DISTANCE`), so a
+fast journey meets a whole standing set anew in that distance. The distance is the server's belief of the body, which
+runs at a journey's top and, while `GS_PLACES` is off, follows an unexplained placement. A page may take its foes down
+and ask again, so moving earns at most `ASKED_MOVING_SETS` (two) sets a window. A body that stands still, climbs or
+walks back and forth asks for no more, and a walled room takes no more at all.
 
 **A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
 whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,

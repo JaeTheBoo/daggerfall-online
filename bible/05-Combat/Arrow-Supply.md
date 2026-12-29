@@ -16,6 +16,9 @@ quiver on its counter. The player meets them when shooting, looting, using wood 
   loosed in an arena bout (the healers refund those).
 - **Conjured rounds.** `spendAmmoFor` reports a summoned shot (`shot.summoned`) and every loose carries it, so a
   conjured shaft neither sticks nor lodges, as DFU's `isArrowSummoned` skips recovery.
+- **Kept rounds.** A bow with Thrifty Quiver keeps the arrow of some of its shots (`registerRoundKeeper`,
+  `06-Systems/Damage-Affixes.md`). The pack still holds that arrow, so its shaft flies as a conjured one and nobody
+  finds a second.
 - **Lodged arrows.** A real shaft that strikes a foe lodges in its pack half the time (`ARROW_LODGE_CHANCE`), rolled
   last on the blow's stream so the damage rolls are unchanged. Arrows are ammunition, not loot: they ride past the
   three-item foe cap (`isQuiverArrow`, `src/systems/foeLootCap.js`).

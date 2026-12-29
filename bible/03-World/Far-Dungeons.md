@@ -68,8 +68,9 @@ drawn at, the first player's in the room.
 - **No kind twice in a room.** A foe never becomes a kind that already stands by it. With every high-end kind standing,
   it draws a strong one.
 - **Who never changes.** A foe a block's maker placed, and a passive one.
-- **The count never changes.** The table changes kinds alone, so the page and the server list the same foes in the same
-  order at any level.
+- **The count stays.** The table changes kinds alone, so the page and the server list the same foes in the same order at
+  any level. A bigger pack's companions stand after them, and the table never turns one
+  (`05-Combat/Harder-Enemies.md`).
 
 ## What makes a strong foe tougher
 
@@ -93,7 +94,8 @@ row.
 - **A player's hit lands whole.** Only the foe is raised, so one hit can fell any of them
   (`05-Combat/Balance-Arc.md`, PLAYER-DAMAGE).
 - **Health and blows.** A champion's or an elite's own raise counts toward the row: the larger of the two stands, never
-  both. A foe's spells do not grow with its blows.
+  both. So does the health that enemies gain with the player's level (`05-Combat/Harder-Enemies.md`): a kind's row and
+  that raise never add up. A foe's spells do not grow with its blows.
 - **A Disintegrate keeps a quarter of its chance on it** (`src/systems/spell/instantDeath.js`), rolled once a spell. It
   passes all of a foe's health by, so no health could answer it. A common creature meets its whole chance.
 - **What it teaches** does not change. The raise answers the place and the player, as the hero's threat does, so a
