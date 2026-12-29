@@ -31,7 +31,13 @@
 // so every host has the rows before a save carrying one loads.
 // ═══════════════════════════════════════════════════════════════════
 
-import { registerCustomTemplates, templateByIndex, mintCondition, setItemFields } from './item/itemTemplates.js';
+import {
+  registerCustomTemplates,
+  registerOwnItemImage,
+  templateByIndex,
+  mintCondition,
+  setItemFields,
+} from './item/itemTemplates.js';
 import {
   GEM_IDS,
   GEM_ROW_GRADES,
@@ -44,7 +50,11 @@ import {
   luckMult,
   lootRarityOn,
 } from './loot/lootRarity.js';
-import { GEM_GRADE_PRICE, gradedGemPrice } from './loot/gemGrades.js'; // GEM-GRADES: the grade's price ladder, one home
+import { GEM_GRADE_PRICE, gradedGemPrice, ALL_GEM_IDS } from './loot/gemGrades.js'; // GEM-GRADES: the grade's price ladder, one home
+import { GEM_PICTURE_ARCHIVE, gemPictureRecord } from './loot/gemPicture.js';
+import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
+import { UNKNOWN_GEM_ROWS, UNKNOWN_GEM_TEMPLATE_BASE } from '../net/unknownGemLaw.js';
+import { PROVENANCE_RE } from '../net/recipeLaw.js';
 
 /** A graded row's price against its kind's DFU row - GEM-GRADES (CLOTH-GEMS): its one home is the leaf the jeweller's
  *  law reads too (systems/loot/gemGrades.js GEM_GRADE_PRICE, gradedGemPrice), re-exported here. Its rarity against the
@@ -73,11 +83,31 @@ export const GEM_GRADE_ROWS = Object.freeze(
   ),
 );
 registerCustomTemplates(GEM_GRADE_ROWS);
+registerCustomTemplates(UNKNOWN_GEM_ROWS);
+for (const id of ALL_GEM_IDS) {
+  const picture = Object.freeze({ archive: GEM_PICTURE_ARCHIVE, record: gemPictureRecord(id) });
+  // each kind and grade its own picture in a list. A worn gem keeps DFU's place on the doll, and an artifact made on a
+  // gem keeps its own art
+  registerOwnItemImage(gemTemplateOf(id), (item, { forPaperDoll = false } = {}) =>
+    forPaperDoll || item.artifact ? null : picture,
+  );
+}
 
 /** ONE GEM, minted on its row - DFU's own for a plain id, the port's for a graded one; null for no gem. */
 export function mintGem(/** @type {string} */ id) {
   const t = gemTemplateOf(id);
   return t == null ? null : mintCondition(setItemFields({ group: 'Gems', templateIndex: t }));
+}
+
+/**
+ * One Unknown Gem of `type`, carrying the service's record of it, or null for no type or no id.
+ * @param {string} type @param {string} id the record's id, 16 hex digits
+ */
+export function mintUnknownGem(type, id) {
+  const index = UNKNOWN_GEM_TYPES.indexOf(type);
+  if (index < 0 || typeof id !== 'string' || !PROVENANCE_RE.test(id)) return null;
+  const templateIndex = UNKNOWN_GEM_TEMPLATE_BASE + index;
+  return mintCondition(setItemFields({ group: 'UselessItems2', templateIndex, provenance: id }));
 }
 
 // ── where they are found ──────────────────────────────────────────────

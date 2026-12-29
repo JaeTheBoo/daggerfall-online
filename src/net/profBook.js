@@ -140,7 +140,8 @@ const dayOf = (ms) => Math.floor(ms / 86_400_000);
  *   stamped?: (id: string) => boolean, unstamp?: (id: string) => void,
  *   stamps?: () => { id: string, material: string, qty: number, order?: string }[],
  *   flush?: () => (boolean|Promise<boolean>), saved?: (key: string) => number|null, word?: (id: string) => string,
- *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } } }} CarryHands
+ *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } },
+ *   unknownGem?: (answer: any) => boolean }} CarryHands
  *   BAG1: the host's hands on the bag and the pack - what they hold of a material, how many more fit, the units minted
  *   into them (the bag first), and the units taken out of them with the undo that puts them back. AUDIT2 BAG1: `give` the
  *   units the service handed over, every one minted (what finds no room into the pack past its weight - B5's law);
@@ -148,7 +149,8 @@ const dayOf = (ms) => Math.floor(ms / 86_400_000);
  *   order); `flush` a checkpoint that LANDED (the save holding the take is the realm's before the deposit is asked);
  *   `saved` what the home's last save held of a material (null: no home), `word` its voucher of a put-in (takeWords.js);
  *   `embers` the pack's Deadlands Embers - how many it holds unlocked, and a take of them with its undo
- *   (systems/sigil/sigilBroker.js emberHands) - spent by a work as the Broker's sale takes its price.
+ *   (systems/sigil/sigilBroker.js emberHands) - spent by a work as the Broker's sale takes its price; `unknownGem` the
+ *   Unknown Gem a harvest's answer names, put in the pack (systems/professions/unknownGemHand.js).
  */
 export function createProfBook({ door, storage = null, character = () => null, now = () => Date.now(), rid = () => mintProfRid(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), carry = /** @type {CarryHands|null} */ (null), turnMs = 0 }) {
   /** DAY-TURN (net/dayTurn.js): the day this book holds its answers for - the UTC day, turned at this page's moment past
@@ -360,7 +362,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
    */
   function staleGround(node) {
     const n = parseNodeKey(node);
-    const ground = n?.kind === 'dvein' ? dungeons.get(n.dungeon) : null;
+    const ground = n?.kind === 'dvein' || n?.kind === 'dgemvein' ? dungeons.get(n.dungeon) : null;
     if (ground && ground.state !== 'confirmed') ground.stale = true;
   }
   /** The writs' cache: `slot|region` -> { at, data, error } (AUDIT 31 B7: the list carries this account's and
@@ -1384,6 +1386,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     add(d.material, Number(d.qty) || 0);
     if (d.gem) add(d.gem, 1);
     if (d.extra && !extraStored(d)) add(d.extra, Number(d.extraQty) || 1);   // BUTCHER-STORES: the Stores' meat is never minted
+    if (d.unknownGem) carry?.unknownGem?.(d);   // one of a kind, so it goes in the pack itself and never the bag
     return out;
   }
   function drop(id, key) {

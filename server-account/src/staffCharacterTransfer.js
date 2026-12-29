@@ -46,6 +46,8 @@ export const TRANSFER_MOVES = Object.freeze(
     ['fest_offerings', 'player', 'char_id'],
     ['firmament', 'player', 'char_id'],
     ['firmament_sets', 'player', 'char_id'],
+    ['gem_records', 'player', 'char_id'],
+    ['gem_vein_misses', 'player', 'char_id'],
     ['gs_grants', 'player', 'char_id'],
     ['guild_contracts', 'poster', 'poster_char'],
     ['guild_members', 'player', 'char_id'],

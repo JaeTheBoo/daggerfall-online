@@ -70,6 +70,7 @@ export function madeGoodsOf(w, r, body = null) {
     }
     const trophy = trophyGoodOf(r, body);
     if (trophy) g.push(trophy);
+    if (r.unknownGem) g.push(['ugem', r.unknownGem.type, r.unknownGem.id]);
     return g.length ? g : null;
   }
   if (w === 'temper') return [['temper', r.recipe, r.quality, r.provenance ?? null]];

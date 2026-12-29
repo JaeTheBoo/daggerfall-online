@@ -56,6 +56,7 @@ import {
   lawValuesOf,
   LAW_VALUES_CUT,
 } from './judge.js';
+import { judgeGemRecords } from './gemRecords.js';
 import { ledgerStep, chargeSteps, ledgerMoves } from './ledger.js';
 import {
   grantShown,
@@ -208,7 +209,10 @@ export async function verdictOn(
   const crafts = judged.provenances.length
     ? await judgeProducts(db, judged.provenances, player)
     : { findings: [], arrived: [] };
-  const products = crafts.findings;
+  // a crafted piece's row and an Unknown Gem's are the service's own: one it never wrote is a finding of one kind
+  const products = judged.gems.length
+    ? [...crafts.findings, ...(await judgeGemRecords(db, judged.gems))]
+    : crafts.findings;
   const tames = judged.dragons.length ? await judgeDragons(db, judged.dragons, player, char) : []; // DRAGON5: a held dragon a tame made
   const ledger = await ledgerStep(
     db,

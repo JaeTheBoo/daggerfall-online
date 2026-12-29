@@ -92,6 +92,8 @@ import { harvestSeed } from './harvestSpawns.js';
 import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
+import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
+import { gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, unknownGemOf } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -401,13 +403,15 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
 // ─── THE REGIONAL TABLES ─────────────────────────────────────────────
 
 /**
- * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`.
+ * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`,
+ * with `gems`, whether gem veins stand for this player and the share of the enemies' gems (gemHarvest.js gemWordOf).
  * @param {{ db: any, primary?: any, nowS: number }} ctx @param {any} player @param {any} env @param {{ character?: string }} [body]
  */
 export async function profTables(ctx, player, env, { character } = {}) {
   const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
   if (refused) return refused;
-  return regionalVersionsAnswer(ctx);
+  const [answer, gems] = await Promise.all([regionalVersionsAnswer(ctx), gemWordOf(ctx, player, env)]);
+  return { ...answer, gems };
 }
 
 // ─── THE DUNGEONS' GROUND ────────────────────────────────────────────
@@ -511,6 +515,7 @@ function answerOf(row, /** @type {Map<string, any[]>} */ r, nowS, extra, rankBef
     ...(row.profession === 'hunting' ? { hunt: huntFrom(r.get('hunt')?.[0]) } : {}),   // PROF7: the account's hides today
     ...(row.profession === 'fishing' ? { hauls: Number(r.get('hauls')?.[0]?.n ?? 0) } : {}),   // PROF8: the account's hauls today
     ...(Number(row.trophy) === 1 ? { trophy: true } : {}),   // PROF8: a trophy the client puts in the pack
+    ...(row.unknown_id ? { unknownGem: { type: row.unknown_type, id: row.unknown_id } } : {}),   // an Unknown Gem the client puts in the pack
   };
 }
 
@@ -524,15 +529,18 @@ const NODE_HARVESTS = Object.freeze({
   boulder: Object.freeze({ kinds: Object.freeze(['stone']), profession: 'mining' }),
   dvein: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
   haul: Object.freeze({ kinds: Object.freeze(['fish']), profession: 'fishing' }),   // PROF8: a haul's Raw Fish
+  [GEM_VEIN]: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
+  [DEEP_GEM_VEIN]: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
+  [AMBER_TREE]: Object.freeze({ kinds: Object.freeze(['logs']), profession: 'logging' }),
 });
 /** Whether a climate may hold the node kind: a patch where herbs grow, a vein where veins run, a boulder where the
  *  climate has boulders, a dungeon vein in any climate a location has. */
 function climateHolds(nodeKind, climate) {
   if (!Number.isSafeInteger(climate)) return false;
   if (nodeKind === 'herb') return !!HERB_TABLES[climate];
-  if (nodeKind === 'vein') return !!VEIN_TABLES[climate];
+  if (nodeKind === 'vein' || nodeKind === GEM_VEIN) return !!VEIN_TABLES[climate];
   if (nodeKind === 'boulder') return nodeCount(climate, 'boulder') > 0;
-  if (nodeKind === 'tree') return !!WOOD_TABLES[climate] && nodeCount(climate, 'tree') > 0;
+  if (nodeKind === 'tree' || nodeKind === AMBER_TREE) return !!WOOD_TABLES[climate] && nodeCount(climate, 'tree') > 0;
   return Object.values(CLIMATES).includes(climate);
 }
 /** A Pick-Axe's report, bounded (PROF0 23): the strikes on the glint, at most the finish's; a clean finish only with
@@ -624,11 +632,11 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const TX = carry && !butcheryStores ? 'prof_carried' : 'prof_stores';   // the second find's count
   const ROOMX = TX === 'prof_carried' ? CARRIED_MAX : STORES_MAX;
   if (!isBody && (!climateHolds(n.kind, climate) || !regionOk(region))) return { error: 'prof-pixel' };
-  if (n.kind !== 'dvein' && !isBody && !regionOnPixel(region, n.x, n.y)) return { error: 'prof-pixel' };   // WW-C1: a province's richness never claimed on the Bay's own ground
+  const deep = n.kind === 'dvein' || n.kind === DEEP_GEM_VEIN;   // a node of a dungeon, its id the dungeon's
+  if (!deep && !isBody && !regionOnPixel(region, n.x, n.y)) return { error: 'prof-pixel' };   // WW-C1: a province's richness never claimed on the Bay's own ground
   const day = utcDay(nowS);
   if (n.day !== day) return { error: 'prof-day' };   // PROF0 19: a node whose UTC day has ended lapses
   if (!Number.isSafeInteger(at) || at < nowS - HARVEST_LATE_S || at > nowS + HARVEST_EARLY_S || utcDay(at) !== day) return { error: 'prof-late' };
-  const deep = n.kind === 'dvein';
   // ANY-HOUR (2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): no node keeps
   // hours - the wilderness kept Foraging's day (FORAGE0 14.3) and refused the night with `prof-night`; a dungeon vein and
   // Hunting never kept any
@@ -640,7 +648,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const profession = law.profession;
   // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
   // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
-  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([
+  const gemNode = isGemNode(n.kind);
+  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables, gemReads] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
     readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
     // A dungeon's vein and a body name no ground of a town
@@ -649,11 +658,14 @@ export async function harvestNode(ctx, player, env, body = {}) {
     deep ? judgedDungeon(env, n.dungeon) : null,
     // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)
     pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },
-    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none
-    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
+    // and by the regional tables in force when that roll's half hour began, a dungeon's gem vein by the day's first; a
+    // dungeon's ore and a body draw none
+    pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
+    gemNode ? gemHarvestReads(ctx, player, env, character) : null,
   ]);
   if (over) return { error: 'prof-rate' };
   if ('error' in rolled) return { error: rolled.error };
+  if (gemReads && !gemReads.open) return { error: 'prof-gems-off' };
   const { seed } = rolled;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
   if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // no jungle word where no jungle zone can stand
@@ -665,7 +677,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     : pixelJudged !== null;
   // a node's slots are its kind's count for the climate, a province's richness on read ground and the jungle's on its
   // ground; a body has none (AUDIT 32 S2: its unchecked ground is never read). One law, the client's (nodeLaw.js nodeSlots)
-  if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
+  if (!deep && !isBody && !isHaul && !gemNode && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
 
   // THE TRACK it is worked under
   const row = trackRows[0] ?? null;
@@ -678,6 +690,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const roll = (lo, hi) => lo + Math.floor(dice(rand) * (hi - lo + 1));
   let tier, key2, qty, clean, gem = null, extra = null, extraQty = 1, trophy = 0, schooled = 0;
   let xpTier = /** @type {number|null} */ (null);   // HERB-XP: the tier the XP is reckoned at, where it is not the node's
+  let unknownGem = /** @type {{ type: string, id: string } | null} */ (null);
   if (isHaul) {
     // PROF8: THE NET - a haul's Raw Fish, worked at the rank's own tier (Mac: "XP follows your rank"); a full net x1.5
     // (the act's bound); a school's fish; at sea on confirmed ground a Black Pearl and a Slaughterfish; a trophy anywhere
@@ -712,6 +725,13 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // HUNTERS-MARK (Professions-Arc 58): a Trophy Hunter's clean pelt of a tier 5+ body mounts its beast - written on the
     // row the rare hides' day decides, so it is bounded by their three
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
+  } else if (gemNode) {
+    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, tables });
+    if (!found) return { error: 'bad-node' };
+    const goods = gemHarvestGoods(n, found, { rank, march, tideMult: tideYield(tide, 'tree') }, () => dice(rand));
+    ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);
+    clean = n.kind === AMBER_TREE ? cutsOf(act, tier, specs[50] === 'lumberjack').clean : strikesOf(act, tier).clean;
+    unknownGem = unknownGemOf(found, /** @type {NonNullable<typeof gemReads>} */ (gemReads), carry, () => dice(rand), () => provenanceId(rand));
   } else if (n.kind === 'tree') {
     // PROF4: THE WOOD-AXE - a tree's logs; Resin one in four, Heartwood a Clean Cut's find on confirmed ground (PROF0 25)
     const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });
@@ -761,8 +781,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     } else {
       key2 = found.material;
       qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein') }, dice(rand));
-      // a gem: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
-      gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
+      // a gem while gem veins are shut: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
+      if ((await gemSwitches(ctx)).gemVeins !== 'on') gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
     }
   }
   if (!key2) return { error: 'bad-node' };
@@ -770,7 +790,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // yield (the service's own die for the fraction) and the XP of the profession worked; after every draw above, so each
   // of them is what it was
   const firm = firmStatsFrom(firmRows?.[0], player, env);
-  const firmYield = yieldPct(firm, profession);
+  // a gem vein holds one gem, whatever the sky: only an Amber Tree's logs follow it
+  const firmYield = gemNode && n.kind !== AMBER_TREE ? 0 : yieldPct(firm, profession);
   if (firmYield) qty = scaleQty(qty, firmYield, dice(rand));   // a die drawn only for a tree that moves the yield
   const xp = scaleXp(harvestXp(xpTier ?? tier, rank, clean), xpPct(firm, profession));
   const nonce = mintId(rand);
@@ -805,18 +826,19 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // says what was credited); the second find kept where one of it fits, its count cut to its room (AUDIT 32 S3: a
     // Butcher's two at 4,999 were both lost). CAP-OFF: no day's cap - a character's sixty in a profession, an account's
     // 120 (A3), Hunting's thirty hides and Fishing's forty hauls are asked no more
-    db.prepare(`INSERT OR IGNORE INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, gem, at, rid, n, deep_unconfirmed, extra, tier, extra_qty, trophy, carry, school, extra_stores)
+    db.prepare(`INSERT OR IGNORE INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, gem, at, rid, n, deep_unconfirmed, extra, tier, extra_qty, trophy, carry, school, extra_stores, unknown_type, unknown_id)
       SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored},
           CASE WHEN ?9 = 'hunting' AND ?19 >= ?20 THEN ?21 - ${huntedHigh} ELSE ?10 END),
         MAX(0, MIN(?12, ?17 - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?4 AND profession = ?9), 0))),
         CASE WHEN COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?14), 0) < ?11 THEN ?14 END, ?13, ?2, ?3, ?15,
-        CASE WHEN ${storedExtra} < ?26 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?26 THEN MIN(?22, ?26 - ${storedExtra}) ELSE 1 END, ?23, ?24, ?25, ?27
+        CASE WHEN ${storedExtra} < ?26 THEN ?18 END, ?19, CASE WHEN ${storedExtra} < ?26 THEN MIN(?22, ?26 - ${storedExtra}) ELSE 1 END, ?23, ?24, ?25, ?27, ?28, ?29
       WHERE (?15 = 0 OR (SELECT COUNT(*) FROM node_harvests WHERE player = ?1 AND day = ?6 AND deep_unconfirmed = 1) < ?16)
         AND (?9 <> 'hunting' OR ?19 < ?20 OR ${huntedHigh} < ?21)
         AND ?11 - ${stored} >= 1`)
       .bind(player.id, rid, nonce, character, key2, day, node, kind, profession, kept, ROOM, xp, at, gem,
         deepUnconfirmed, DEEP_UNCONFIRMED_PER_DAY, PROF_XP_MAX, extra,
-        tier, HIGH_HIDE_TIER, HIGH_HIDES_PER_DAY, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0),
+        tier, HIGH_HIDE_TIER, HIGH_HIDES_PER_DAY, extraQty, trophy, carry ? 1 : 0, schooled, ROOMX, butcheryStores ? 1 : 0,
+        unknownGem?.type ?? null, unknownGem?.id ?? null),
     db.prepare(`INSERT INTO ${T} (player, char_id, material, origin, qty)
       SELECT player, char_id, material, 'own', qty FROM node_harvests WHERE ${mine}
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = ${T}.qty + excluded.qty`).bind(player.id, rid, nonce),
@@ -835,6 +857,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     db.prepare(`INSERT INTO ${TX} (player, char_id, material, origin, qty)
       SELECT player, char_id, extra, 'own', extra_qty FROM node_harvests WHERE ${mine} AND extra IS NOT NULL
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = ${TX}.qty + excluded.qty`).bind(player.id, rid, nonce),
+    ...(gemNode ? gemHarvestSteps(db, { player: player.id, rid, nonce, nowS, counted: carry && gemReads?.unknowns === true }) : []),
     // SEAT1d: the Levy's units to the seat's stockpile, beside the harvest that paid them - once (the request's own row)
     ...(levy > 0 ? [
       db.prepare(`INSERT OR IGNORE INTO town_seat_levies (player, rid, key, week, material, qty, at)

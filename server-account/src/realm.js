@@ -1530,6 +1530,7 @@ export async function deleteRealm(
     db.prepare('DELETE FROM prof_places WHERE player = ? AND char_id = ?').bind(playerId, id), // its crafts' places past rank 50
     db.prepare('DELETE FROM firmament WHERE player = ? AND char_id = ?').bind(playerId, id), // AUDIT UICALM-FIRM1 L2 L2: its sky with it (firmament_sets stay - the ids' memory, so a replay is answered, never made again)
     db.prepare('DELETE FROM prof_unbruised WHERE player = ? AND char_id = ?').bind(playerId, id), // AUDIT PROF-541 B5: the unbruised count goes with the Stores it counts
+    db.prepare('DELETE FROM gem_vein_misses WHERE player = ? AND char_id = ?').bind(playerId, id), // and its count of gem veins with no Unknown Gem
     db.prepare('DELETE FROM prof_carried WHERE player = ? AND char_id = ?').bind(playerId, id), // BAG1: and what it was counted as carrying
     db.prepare('DELETE FROM prof_silver_cloth WHERE player = ? AND char_id = ?').bind(playerId, id), // WOVEN-PAYS: and its cloth's silver counts
     db.prepare('DELETE FROM npc_roll WHERE player = ? AND char_id = ?').bind(playerId, id), // CHAP1: its standing with the guilds (npcRoll.js)

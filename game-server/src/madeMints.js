@@ -15,6 +15,7 @@ import { speciesOfHaul } from '../../src/world/haulSpecies.js';
 import { createFishItem } from '../../src/systems/deepWater/deepWatersFishItems.js';
 import { mintTrophy } from '../../src/systems/hunt/trophies.js';
 import { HIDES } from '../../src/net/professionLaw.js';
+import { mintUnknownGem } from '../../src/systems/gems.js';
 
 /** The most words one ask names. */
 const ASK_MAX = 24;
@@ -72,6 +73,10 @@ function goodOf(w, g) {
     return it ? { it } : null;
   }
   if (g[0] === 'mount') return mountOf(g[1]);
+  if (g[0] === 'ugem') {
+    const it = mintUnknownGem(g[1], g[2]);
+    return it ? { it } : null;
+  }
   if (g[0] === 'temper' && record(w.was)) {
     // the home's own copy of the piece, a step better: its recipe and its id as the service tempered it
     const it = globalThis.structuredClone(w.was);

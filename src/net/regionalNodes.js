@@ -11,6 +11,7 @@ import { KINGDOMS } from './kingdomLaw.js';
 import { minedMaterial } from './professionLaw.js';
 import { COMMON_DEFAULTS, HERB_TABLES, PLANTS, commonTablesOf, isRawOf } from './commonNodes.js';
 import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from './commonDraws.js';
+import { GEM_DEFAULTS, gemTablesOf } from './gemTables.js';
 import { BAY_LAND, HERB_LANDS, NATIVE_WEIGHT, growsEverywhere } from './herbLands.js';
 
 /** The share of its tier's chance a home holds in the code's own tables: a main source all of it, a lesser source half. */
@@ -148,12 +149,12 @@ function homesOfTheCode() {
 }
 
 /**
- * A whole set of gathering tables: a Surveyor's raise, each region that holds a resource, in map order, and each
- * climate's common tables (commonNodes.js).
- * @typedef {{ surveyor: number, regions: readonly RegionHome[], common: import('./commonNodes.js').CommonTables }} RegionalTables
+ * A whole set of gathering tables: a Surveyor's raise, each region that holds a resource, in map order, each climate's
+ * common tables (commonNodes.js) and the gem table (gemTables.js).
+ * @typedef {{ surveyor: number, regions: readonly RegionHome[], common: import('./commonNodes.js').CommonTables, gems: import('./gemTables.js').GemTables }} RegionalTables
  */
 /** The code's own tables, which every roll draws by until staff save tables of their own. @type {RegionalTables} */
-export const REGIONAL_DEFAULTS = Object.freeze({ surveyor: SURVEYOR_REGIONAL_MULT, regions: homesOfTheCode(), common: COMMON_DEFAULTS });
+export const REGIONAL_DEFAULTS = Object.freeze({ surveyor: SURVEYOR_REGIONAL_MULT, regions: homesOfTheCode(), common: COMMON_DEFAULTS, gems: GEM_DEFAULTS });
 
 /** The resources `region` holds in `tables`, or none. @param {number | null} region @param {RegionalTables} tables */
 const resourcesOf = (region, tables) => (region === null ? [] : (tables.regions.find((home) => home.region === region)?.resources ?? []));
@@ -268,10 +269,10 @@ function savedRegion(saved, dropsStale) {
 
 /**
  * Tables as staff saved them, in REGIONAL_DEFAULTS' shape (a material's tier read off the material), checked and frozen:
- * the regions in map order, a region with nothing left out, and the code's own common tables where none were saved.
+ * the regions in map order, a region with nothing left out, and the code's own common or gem tables where none were saved.
  * Null where any part is out of bounds: a Surveyor's raise outside 1 to SURVEYOR_MULT_MOST, a region twice or past the
- * map's, a resource out of bounds (savedResource) or twice in its region, or common tables out of bounds
- * (commonNodes.js commonTablesOf). A version saved before herbs drew by weight keeps all but its STALE herb rows.
+ * map's, a resource out of bounds (savedResource) or twice in its region, or common or gem tables out of bounds
+ * (commonNodes.js commonTablesOf, gemTables.js gemTablesOf). A version saved before herbs drew by weight keeps all but its STALE herb rows.
  * @param {unknown} raw @returns {RegionalTables | null}
  */
 export const regionalTablesOf = (raw) => tablesOf(raw, true);
@@ -288,7 +289,8 @@ function tablesOf(raw, dropsStale) {
   const regions = saved.regions.map((/** @type {any} */ home) => savedRegion(home, dropsStale));
   if (regions.includes(null) || new Set(regions.map((home) => home.region)).size !== regions.length) return null;
   const common = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);
-  if (!common) return null;
+  const gems = saved.gems === undefined ? GEM_DEFAULTS : gemTablesOf(saved.gems);
+  if (!common || !gems) return null;
   const held = /** @type {RegionHome[]} */ (regions).filter((home) => home.resources.length > 0).sort((first, second) => first.region - second.region);
-  return Object.freeze({ surveyor: saved.surveyor, regions: Object.freeze(held), common });
+  return Object.freeze({ surveyor: saved.surveyor, regions: Object.freeze(held), common, gems });
 }

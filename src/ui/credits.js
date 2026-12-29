@@ -35,6 +35,7 @@
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
+import GEM_PICTURES from '../systems/gemPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -1227,15 +1228,22 @@ const PICTURE_EDITS = Object.freeze({
 });
 
 /**
- * Alchemy's found pictures, one row a picture: the item it draws, its author, its source on Wikimedia Commons, what
- * was changed, and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game.
- * Read as the About pane draws it, so every sentence is the player's language's.
- * @param {typeof ALCHEMY_PICTURES} [doc] the pictures' file (systems/professions/alchemyPictures.json)
+ * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', one row a photograph.
+ * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
-export function pictureCredits(doc = ALCHEMY_PICTURES) {
-  /** @type {Record<string, string>} */
-  const deeds = doc.Licenses;
-  return doc.Pictures.map((p) => {
+const FOUND_PICTURES = Object.freeze([ALCHEMY_PICTURES, GEM_PICTURES]);
+
+/**
+ * The found pictures, one row each: the item it draws, its author, its source on Wikimedia Commons, what was changed,
+ * and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game. Read as the About
+ * pane draws it, so every sentence is the player's language's.
+ */
+export function pictureCredits() {
+  return FOUND_PICTURES.flatMap(creditsOf);
+}
+/** One listing's rows. @param {(typeof FOUND_PICTURES)[number]} listing */
+function creditsOf({ Licenses: deeds, Pictures: pictures }) {
+  return pictures.map((p) => {
     const deed = deeds[p.license];
     return Object.freeze({
       title: p.name,

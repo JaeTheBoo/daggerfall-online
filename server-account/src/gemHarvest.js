@@ -1,0 +1,145 @@
+// @ts-check
+// A gem vein's or an Amber Tree's harvest (src/net/gemNodes.js, src/net/gemVeins.js): what the node is by the law, the
+// goods the service's dice give of it, and the Unknown Gem it may hold, each a row of its own (gem_records). The
+// decision, the counts and the experience are every harvest's (professions.js harvestNode). The part has two switches
+// (src/net/jewelParts.js): `gemVeins` for the veins and the trees, `unknownGems` for what they hide.
+import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, amberTree, dungeonGemVein, gemVein } from '../../src/net/gemNodes.js';
+import { gemFinds, gemXpTier, unknownGemFind } from '../../src/net/gemVeins.js';
+import { TREE_YIELD, treeYield } from '../../src/net/nodeLaw.js';
+import { ENEMY_GEM_SHARE_PART } from '../../src/net/jewelParts.js';
+import { jewelParts } from './jewelParts.js';
+import { isDeveloper } from './titles.js';
+
+/** How long a process keeps the switches it read, in seconds. */
+export const GEM_SWITCHES_KEEP_S = 30;
+/** @typedef {{ gemVeins: string, unknownGems: string, enemyGems: number }} GemSwitches */
+/** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
+const kept = new WeakMap();
+
+/** The switches as they stand, read at most once in GEM_SWITCHES_KEEP_S, from the primary: a request's own session is
+ *  a new object each time. @param {{ db: any, primary?: any, nowS: number }} ctx @returns {Promise<GemSwitches>} */
+export async function gemSwitches({ db, primary = db, nowS }) {
+  const held = kept.get(primary);
+  if (held && nowS >= held.at && nowS - held.at < GEM_SWITCHES_KEEP_S) return held.switches;
+  const parts = await jewelParts(primary);
+  const switches = {
+    gemVeins: String(parts.gemVeins.value),
+    unknownGems: String(parts.unknownGems.value),
+    enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
+  };
+  kept.set(primary, { at: nowS, switches });
+  return switches;
+}
+
+/** Whether a switch lets `player` in: everyone at `on`, developers alone at `dev`. @param {string} state
+ *  @param {any} player @param {any} env */
+const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
+
+/** What the gems' switches say to one player's page: whether gem veins stand for them, and the enemies' share.
+ *  @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export async function gemWordOf(ctx, player, env) {
+  const switches = await gemSwitches(ctx);
+  return { veins: openTo(switches.gemVeins, player, env), enemyShare: switches.enemyGems };
+}
+
+/**
+ * What a gem harvest needs beside its ground: whether the switches are open to `player`, and how many veins in a row
+ * gave this character no Unknown Gem.
+ * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env @param {string} character
+ */
+export async function gemHarvestReads(ctx, player, env, character) {
+  const [switches, row] = await Promise.all([
+    gemSwitches(ctx),
+    ctx.db
+      .prepare('SELECT misses FROM gem_vein_misses WHERE player = ?1 AND char_id = ?2')
+      .bind(player.id, character)
+      .first(),
+  ]);
+  return {
+    open: openTo(switches.gemVeins, player, env),
+    unknowns: openTo(switches.unknownGems, player, env),
+    misses: Number(row?.misses ?? 0),
+  };
+}
+
+/**
+ * The gem node `n` names, by the law, or null where none stands there.
+ * @param {{ kind: string, x?: number, y?: number, dungeon?: number, day: number, slot: number }} n a parsed node id
+ * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, tables: any }} ground
+ */
+export function gemNodeOf(n, ground) {
+  if (n.kind === DEEP_GEM_VEIN)
+    return dungeonGemVein({
+      dungeon: Number(n.dungeon),
+      day: n.day,
+      slot: n.slot,
+      confirmed: ground.confirmed,
+      tables: ground.tables,
+    });
+  const place = { x: Number(n.x), y: Number(n.y), day: n.day, slot: n.slot, ...ground };
+  return n.kind === GEM_VEIN ? gemVein(place) : amberTree(place);
+}
+
+/**
+ * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
+ * Amber stands beside its logs, and the extra low gems of a richer one come last. Every rank may work one, so its
+ * experience is reckoned at the gatherer's own best tier. `dice()` is the service's, a unit a call.
+ * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
+ * @param {{ rank: number, march: boolean, tideMult: number }} worker @param {() => number} dice
+ */
+export function gemHarvestGoods(n, found, { rank, march, tideMult }, dice) {
+  const finds = gemFinds({ kind: found.gem, vein: found.quality, rank }, dice);
+  const goods = {
+    tier: found.quality.actTier,
+    xpTier: gemXpTier(rank),
+    extra: finds.extra,
+    extraQty: finds.extraQty || 1,
+  };
+  if (n.kind !== AMBER_TREE) return { ...goods, material: finds.gem, qty: 1, gem: null };
+  const [least, most] = TREE_YIELD;
+  const logs = least + Math.floor(dice() * (most - least + 1));
+  return {
+    ...goods,
+    material: /** @type {{ material: string }} */ (/** @type {any} */ (found)).material,
+    qty: treeYield({ roll: logs, march, tideMult }, dice()),
+    gem: finds.gem,
+  };
+}
+
+/**
+ * The Unknown Gem a harvest of `found` gives, `{ type, id }`, or null: only while its switch is open, and only to a page
+ * that carries its goods, for it is an item of the pack and never a count of the Stores.
+ * @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
+ * @param {{ unknowns: boolean, misses: number }} reads @param {boolean} carry @param {() => number} dice
+ * @param {() => string} mintRecordId
+ */
+export function unknownGemOf(found, { unknowns, misses }, carry, dice, mintRecordId) {
+  if (!unknowns || !carry) return null;
+  const type = unknownGemFind({ vein: found.quality, misses }, dice);
+  return type === null ? null : { type, id: mintRecordId() };
+}
+
+/**
+ * What a gem harvest writes beside every harvest's own rows, each only where the decision's row stands: the Unknown
+ * Gem's record, and the count of veins without one, which a find clears. Nothing is counted while none can be found.
+ * @param {any} db @param {{ player: string, rid: string, nonce: string, nowS: number, counted: boolean }} harvest
+ */
+export function gemHarvestSteps(db, { player, rid, nonce, nowS, counted }) {
+  if (!counted) return [];
+  const row = 'FROM node_harvests WHERE player = ?1 AND rid = ?2 AND n = ?3';
+  return [
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO gem_records (id, kind, type, source, player, char_id, found_at)
+        SELECT unknown_id, 'unknown', unknown_type, node, player, char_id, ?4 ${row} AND unknown_id IS NOT NULL`,
+      )
+      .bind(player, rid, nonce, nowS),
+    db
+      .prepare(
+        `INSERT INTO gem_vein_misses (player, char_id, misses)
+        SELECT player, char_id, CASE WHEN unknown_id IS NULL THEN 1 ELSE 0 END ${row}
+        ON CONFLICT (player, char_id) DO UPDATE SET misses = CASE WHEN excluded.misses = 0 THEN 0 ELSE gem_vein_misses.misses + 1 END`,
+      )
+      .bind(player, rid, nonce),
+  ];
+}

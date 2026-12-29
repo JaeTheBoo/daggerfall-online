@@ -34,8 +34,8 @@ export const NODE_SALT = 0x5e3d;
 /** The salt a region's Court writs are drawn with. */
 export const WRIT_SALT = 0x3c17;
 /** A node's kind, as its id and its hash write it. A dungeon's vein is its own kind: its id names a dungeon, not a
- *  pixel (PROF2). */
-export const NODE_KINDS = Object.freeze({ tree: 1, herb: 2, vein: 3, boulder: 4, dvein: 5 });
+ *  pixel. 6 is a school of fish's (SCHOOL_KIND). The last three are the gems' (gemNodes.js). */
+export const NODE_KINDS = Object.freeze({ tree: 1, herb: 2, vein: 3, boulder: 4, dvein: 5, gemvein: 7, ambertree: 8, dgemvein: 9 });
 
 // ─── HOW MANY (PROF0 6) ──────────────────────────────────────────────
 
@@ -165,15 +165,18 @@ export const bayRegionOk = (r) => Number.isSafeInteger(r) && r >= 0 && r < BAY_R
  *  the half hour of that roll after them (`w`). A dungeon's vein names its dungeon instead: `dvein:<id>:<day>:<slot>`.
  *  @param {{ kind: string, x: number, y: number, day: number, slot: number, w?: number }} node */
 export const nodeKey = ({ kind, x, y, day, slot, w }) => `${kind}:${x}:${y}:${day}:${slot}${w === undefined ? '' : `:${w}`}`;
-export const dveinKey = ({ dungeon, day, slot }) => `dvein:${dungeon}:${day}:${slot}`;
+export const dveinKey = ({ dungeon, day, slot }) => dungeonNodeKey('dvein', { dungeon, day, slot });
+/** A dungeon node's id: its kind (`dvein`, or a gem vein's `dgemvein`), its dungeon, its UTC day and its slot.
+ *  @param {string} kind @param {{ dungeon: number, day: number, slot: number }} node */
+export const dungeonNodeKey = (kind, { dungeon, day, slot }) => `${kind}:${dungeon}:${day}:${slot}`;
 /** PROF7: a body's id - `body:<day>:<id>`, the UTC day of the kill and twelve hex digits the killer's client drew at it
  *  (scenes/huntHost.js). Hunting is bounded, not witnessed (PROF0 6): the id is the client's word and the hour's writes
  *  and the day's rare hides its bound (CAP-OFF) - so it names no pixel, no dungeon and no foe, and the service reads
  *  none of it but the day. */
 export const bodyKey = ({ day, id }) => `body:${day}:${id}`;
 export const BODY_ID_RE = /^[0-9a-f]{12}$/;
-const NODE_KEY_RE = /^(tree|herb|vein|boulder):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
-const DVEIN_KEY_RE = /^dvein:(\d{1,10}):(\d{1,6}):(\d{1,2})$/;   // AUDIT TAMRIEL-WIDE C3: a dungeon past the Bay by its whole id
+const NODE_KEY_RE = /^(tree|herb|vein|boulder|gemvein|ambertree):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
+const DUNGEON_KEY_RE = /^(dvein|dgemvein):(\d{1,10}):(\d{1,6}):(\d{1,2})$/;   // AUDIT TAMRIEL-WIDE C3: a dungeon past the Bay by its whole id
 const BODY_KEY_RE = /^body:(\d{1,6}):([0-9a-f]{12})$/;
 /** PROF8: a haul's id - `haul:<x>:<y>:<day>:<id>`, the map pixel the net was cast from, its UTC day and twelve hex
  *  digits the angler's client drew at the cast (scenes/fishHost.js). Fishing is bounded, not witnessed (PROF0 6): the
@@ -197,10 +200,10 @@ export function parseNodeKey(s) {
     const [x, y, day] = [Number(h[1]), Number(h[2]), Number(h[3])];
     return pixelOk(x, y) && haulKey({ x, y, day, id: h[4] }) === s ? { kind: 'haul', x, y, day, id: h[4] } : null;
   }
-  const d = DVEIN_KEY_RE.exec(s);
-  if (d) {
-    const [dungeon, day, slot] = [Number(d[1]), Number(d[2]), Number(d[3])];
-    return dungeonOk(dungeon) && dveinKey({ dungeon, day, slot }) === s ? { kind: 'dvein', dungeon, day, slot } : null;
+  const inDungeon = DUNGEON_KEY_RE.exec(s);
+  if (inDungeon) {
+    const [kind, dungeon, day, slot] = [inDungeon[1], Number(inDungeon[2]), Number(inDungeon[3]), Number(inDungeon[4])];
+    return dungeonOk(dungeon) && dungeonNodeKey(kind, { dungeon, day, slot }) === s ? { kind, dungeon, day, slot } : null;
   }
   const m = NODE_KEY_RE.exec(s);
   if (!m) return null;

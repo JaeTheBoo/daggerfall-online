@@ -1,0 +1,196 @@
+{
+  "Title": "The gems' found pictures",
+  "Source": "Wikimedia Commons",
+  "Note": "Each row is a photograph from Wikimedia Commons and the item pictures made from it, to match Daggerfall's: the background cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/gems/. The star on a Perfect gem is not in its file: the game lays it on from the player's own data (src/systems/gemArt.js).",
+  "Licenses": {
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Files": [
+    "chipped-ruby.png",
+    "chipped-emerald.png",
+    "chipped-sapphire.png",
+    "chipped-diamond.png",
+    "chipped-jade.png",
+    "chipped-turquoise.png",
+    "chipped-malachite.png",
+    "chipped-amber.png",
+    "flawed-ruby.png",
+    "flawed-emerald.png",
+    "flawed-sapphire.png",
+    "flawed-diamond.png",
+    "flawed-jade.png",
+    "flawed-turquoise.png",
+    "flawed-malachite.png",
+    "flawed-amber.png",
+    "plain-ruby.png",
+    "plain-emerald.png",
+    "plain-sapphire.png",
+    "plain-diamond.png",
+    "plain-jade.png",
+    "plain-turquoise.png",
+    "plain-malachite.png",
+    "plain-amber.png",
+    "flawless-ruby.png",
+    "flawless-emerald.png",
+    "flawless-sapphire.png",
+    "flawless-diamond.png",
+    "flawless-jade.png",
+    "flawless-turquoise.png",
+    "flawless-malachite.png",
+    "flawless-amber.png",
+    "perfect-ruby.png",
+    "perfect-emerald.png",
+    "perfect-sapphire.png",
+    "perfect-diamond.png",
+    "perfect-jade.png",
+    "perfect-turquoise.png",
+    "perfect-malachite.png",
+    "perfect-amber.png",
+    "unknown-weapon.png",
+    "unknown-technique.png",
+    "unknown-armour.png",
+    "unknown-accessory.png"
+  ],
+  "Pictures": [
+    {
+      "name": "Chipped Gem",
+      "files": [
+        "chipped-ruby.png",
+        "chipped-emerald.png",
+        "chipped-sapphire.png",
+        "chipped-diamond.png",
+        "chipped-jade.png",
+        "chipped-turquoise.png",
+        "chipped-malachite.png",
+        "chipped-amber.png"
+      ],
+      "title": "Carnelian from New Jersey.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Carnelian_from_New_Jersey.jpg",
+      "author": "Kelly Nash",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Flawed Gem",
+      "files": [
+        "flawed-ruby.png",
+        "flawed-emerald.png",
+        "flawed-sapphire.png",
+        "flawed-diamond.png",
+        "flawed-jade.png",
+        "flawed-turquoise.png",
+        "flawed-malachite.png",
+        "flawed-amber.png"
+      ],
+      "title": "Estonian Museum of Natural History Specimen No 202445 photo (g27 g27-810 2 jpg).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Estonian_Museum_of_Natural_History_Specimen_No_202445_photo_(g27_g27-810_2_jpg).jpg",
+      "author": "Mai Seppel",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Plain Gem",
+      "files": [
+        "plain-ruby.png",
+        "plain-emerald.png",
+        "plain-sapphire.png",
+        "plain-diamond.png",
+        "plain-jade.png",
+        "plain-turquoise.png",
+        "plain-malachite.png",
+        "plain-amber.png"
+      ],
+      "title": "Aventurine (2933051750).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Aventurine_(2933051750).jpg",
+      "author": "Stephanie Clifford from Arlington, VA, USA",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Flawless Gem",
+      "files": [
+        "flawless-ruby.png",
+        "flawless-emerald.png",
+        "flawless-sapphire.png",
+        "flawless-diamond.png",
+        "flawless-jade.png",
+        "flawless-turquoise.png",
+        "flawless-malachite.png",
+        "flawless-amber.png"
+      ],
+      "title": "Natural blue topaz gemstone.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Natural_blue_topaz_gemstone.jpg",
+      "author": "Gemsphoto",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Perfect Gem",
+      "files": [
+        "perfect-ruby.png",
+        "perfect-emerald.png",
+        "perfect-sapphire.png",
+        "perfect-diamond.png",
+        "perfect-jade.png",
+        "perfect-turquoise.png",
+        "perfect-malachite.png",
+        "perfect-amber.png"
+      ],
+      "title": "Iolite.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Iolite.JPG",
+      "author": "Humanfeather / Michelle Jo",
+      "license": "CC BY 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Unknown Gem",
+      "files": [
+        "unknown-weapon.png",
+        "unknown-technique.png",
+        "unknown-armour.png",
+        "unknown-accessory.png"
+      ],
+      "title": "Geode inside outside.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Geode_inside_outside.jpg",
+      "author": "Manfred Heyde",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    }
+  ]
+}

@@ -55,6 +55,7 @@ import { ROLLED_START_MIN, skillsWhole } from '../../src/systems/levelClimb.js';
 import { pathFindings } from '../../src/systems/arcanePaths.js';   // SCHOOLS5: a save's specialisation
 import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';   // MASTER-ART: a Master's work's lines, its record's
 import { readProductRecord } from '../../src/net/productRecord.js';
+import { isUnknownGem } from '../../src/net/unknownGemLaw.js';
 import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed, dragonLookOfItem } from '../../src/systems/dragon/dragonMount.js';   // DRAGON5: a tamed dragon's provenance
 import { isStolen } from '../../src/systems/stolenGoods.js';
 
@@ -246,7 +247,7 @@ const findingsOf = (/** @type {any} */ it) => { try { return itemFindings(it); }
  * ONE SAVE JUDGED, with no database: the character law and the item law over every list it holds. Answers `{ findings,
  * count, wealth, items, provenances, pieces, arms }` - `findings` the first FINDINGS_KEPT of them (`{ code, list, at, t }`
  * an item's), `items` the count judged, `provenances` every crafted piece's provenance, template, material and quality
- * (judgeProducts reads them), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
+ * (judgeProducts reads them), `gems` every Unknown Gem's record id and template (gemRecords.js judgeGemRecords), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
  * INT7's `[reach, bow]` (net/siege/siegeRef.js armsOf - the pack's lawful weapons alone); `might` EG-MIGHT's (net/kitMight.js).
  * @param {any} save @param {{ level?: unknown } | null} [summary] @param {{ level?: number, firm?: Record<string, number> }} [o] its debt's level; its sky
  */
@@ -255,11 +256,13 @@ export function judgeSave(save, summary = null, o = {}) {
   const findings = [];
   let count = 0;
   const keep = (/** @type {any} */ f) => { count++; if (findings.length < FINDINGS_KEPT) findings.push(f); };
-  if (!save || typeof save !== 'object' || Array.isArray(save)) return { findings: [{ code: 'save' }], count: 1, wealth: 0, items: 0, provenances: [], pieces: [], arms: [0, 0], might: MIGHT_NONE, dragons: [] };
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return { findings: [{ code: 'save' }], count: 1, wealth: 0, items: 0, provenances: [], gems: [], pieces: [], arms: [0, 0], might: MIGHT_NONE, dragons: [] };
   for (const f of characterFindings(save, summary)) keep(f);
   let items = 0;
   /** @type {{ provenance: string, t: number, m: unknown, q: unknown, w: number, l?: string }[]} */
   const provenances = [];
+  /** @type {{ id: string, t: number }[]} */
+  const gems = [];
   /** @type {{ id: string, look: number }[]} */
   const dragons = [];   // DRAGON5: every tamed dragon it holds (judgeDragons reads them)
   possessedItemLists(save).forEach((list, li) => {
@@ -267,7 +270,8 @@ export function judgeSave(save, summary = null, o = {}) {
       items++;
       for (const code of findingsOf(it)) keep({ code, list: li, at: i, t: it?.templateIndex ?? null });
       if (isDragonMount(it) && dragonMountWellFormed(it)) dragons.push({ id: it.dragonId, look: dragonLookOfItem(it) });
-      if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}) });   // MASTER-ART: a Master's work's lines
+      if (isUnknownGem(it)) gems.push({ id: String(it.provenance ?? ''), t: it.templateIndex });
+      else if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}) });   // MASTER-ART: a Master's work's lines
     });
   });
   // INT7: THE ARMS - the most reach of the weapons in the pack the law takes, and whether a lawful bow is among them
@@ -276,7 +280,7 @@ export function judgeSave(save, summary = null, o = {}) {
   const arms = armsOf(save.items, lawful);
   // EG-MIGHT: AND ITS MIGHT - the most its lawful kit worn at once, and its sky, can grow a blow or a spell over the gate's
   // reference (net/kitMight.js); the mint signs it (`mg`) and an Elite Breach's purse grows by it
-  return { findings, count, wealth: wealthOf(save, o), items, provenances, pieces: ledgerPieces(save), arms, might: kitMightOf(save, lawful, { firm: o.firm ?? {} }), dragons };
+  return { findings, count, wealth: wealthOf(save, o), items, provenances, gems, pieces: ledgerPieces(save), arms, might: kitMightOf(save, lawful, { firm: o.firm ?? {} }), dragons };
 }
 
 /** INT4: A PIECE'S KEY IN THE LEDGER - systems/item/itemIds.js ledgerKeyOf, its one home since AUTO-HOLD (the client's room

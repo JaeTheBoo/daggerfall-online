@@ -1,0 +1,327 @@
+// @ts-check
+// A gem vein's and an Amber Tree's harvest at the service (server-account/src/gemHarvest.js, professions.js
+// harvestNode): the gem the node's own law names, its extras, the experience of the gatherer's own tier, and the
+// Unknown Gem with its record and its count of misses. A node only on ground the judge read, taken once, a request
+// asked twice answered the same. The two switches, and an ore vein's gems while gem veins are shut. In the Bay and past.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
+import {
+  AMBER_TREE,
+  DEEP_GEM_VEIN,
+  GEM_VEIN,
+  amberTrees,
+  dungeonGemVein,
+  gemVeinCount,
+  gemVeins,
+} from '../../src/net/gemNodes.js';
+import { UNKNOWN_GEM_TYPES, gemXpTier } from '../../src/net/gemVeins.js';
+import { TREE_YIELD, dungeonNodeKey, nodeKey, veins } from '../../src/net/nodeLaw.js';
+import { harvestXp, xpForRank } from '../../src/net/professionLaw.js';
+import { PINE_WOOD } from '../../src/net/commonDraws.js';
+import { utcDay } from '../../src/net/marksLaw.js';
+import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
+import { GEM_SWITCHES_KEEP_S, gemSwitches } from '../../server-account/src/gemHarvest.js';
+import { judgeGemRecords } from '../../server-account/src/gemRecords.js';
+import { UNKNOWN_GEM_TEMPLATE_BASE } from '../../src/net/unknownGemLaw.js';
+
+const NOW = utcDay(T0) * 86_400 + 4 * 3600;
+const DAY = utcDay(NOW);
+const SKYRIM = regionOfTheatre(3);
+const CYRODIIL = regionOfTheatre(9);
+const DRAGONTAIL = 1;
+/** Misses enough that the next vein must give an Unknown Gem. */
+const CERTAIN = 1000;
+/** A dungeon's ground past the Bay, for ids from RUINS on. */
+const RUINS = 0x80000;
+const RUIN_GROUND = { climate: CLIMATES.Woodlands, region: CYRODIIL };
+
+const PLACES = /** @type {const} */ ([
+  [
+    'in the Bay',
+    { left: 200, top: 100 },
+    { climate: CLIMATES.Mountain, region: DRAGONTAIL, jungle: false },
+    { climate: CLIMATES.Woodlands, region: DRAGONTAIL, jungle: false },
+  ],
+  [
+    'past the Bay',
+    { left: -160, top: 620 },
+    { climate: CLIMATES.Mountain, region: SKYRIM, jungle: false },
+    { climate: CLIMATES.Woodlands, region: CYRODIIL, jungle: false },
+  ],
+]);
+
+/** Runs `body` with the clock at NOW. @param {() => Promise<void>} body */
+async function atNow(body) {
+  const realNow = Date.now;
+  Date.now = () => NOW * 1000;
+  try {
+    await body();
+  } finally {
+    Date.now = realNow;
+    forgetJudgedGround();
+  }
+}
+
+/**
+ * The service with a judge that reads `ground` everywhere, `parts` set on the switches, and a gatherer of `rank` in
+ * Mining and Logging. @param {any} ground
+ * @param {{ parts?: Record<string, string | number>, rank?: number, env?: object, down?: boolean }} [setting]
+ */
+async function stand(ground, { parts = {}, rank = 40, env = {}, down = false } = {}) {
+  forgetJudgedGround();
+  const judge = fakeJudge(ground, { down, dungeons: (id) => (id >= RUINS ? RUIN_GROUND : null) });
+  const service = await standService({ PROFESSIONS_OPEN: 'on', ...judgeBound(judge), ...env });
+  for (const [part, value] of Object.entries(parts))
+    assert.ok(await setJewelPart(service.env.DB, part, value, NOW, 'Admin'));
+  const raw = service.env.DB._raw;
+  const gatherer = await service.seated('Gatherer');
+  for (const profession of ['mining', 'logging'])
+    raw
+      .prepare(
+        'INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, ?)',
+      )
+      .run(gatherer.id, gatherer.character, profession, xpForRank(rank), NOW);
+  const misses = () =>
+    raw.prepare('SELECT misses FROM gem_vein_misses WHERE player = ?').get(gatherer.id)?.misses ?? null;
+  const setMisses = (/** @type {number} */ count) =>
+    raw
+      .prepare('INSERT OR REPLACE INTO gem_vein_misses (player, char_id, misses) VALUES (?, ?, ?)')
+      .run(gatherer.id, gatherer.character, count);
+  let requests = 0;
+  /** A harvest of node `key` on `where`. @param {string} key @param {{ climate: number, region: number }} where @param {object} [said] */
+  const harvest = (key, where, said = {}) =>
+    service.call(
+      '/v1/prof/harvest',
+      {
+        character: gatherer.character,
+        node: key,
+        kind: key.startsWith(AMBER_TREE) ? 'logs' : 'ore',
+        climate: where.climate,
+        region: where.region,
+        act: {},
+        at: NOW - 2,
+        rid: `gem-${String(requests++).padStart(6, '0')}`,
+        carry: true,
+        held: 0,
+        ...said,
+      },
+      gatherer.secret,
+    );
+  return { service, raw, gatherer, misses, setMisses, harvest };
+}
+
+/** Every pixel of a block of the land, with the nodes `nodesOf` stands on it, until `count` nodes are found.
+ *  @template Node @param {{ left: number, top: number }} corner @param {string} kind @param {any} ground
+ *  @param {(ground: any) => Node[]} nodesOf @param {number} count @returns {(Node & { key: string })[]} */
+function nodesNear({ left, top }, kind, ground, nodesOf, count) {
+  const found = [];
+  for (let index = 0; found.length < count; index++) {
+    assert.ok(index < 5000, 'nodes enough on the land');
+    const pixel = { x: left + (index % 70), y: top + Math.floor(index / 70) };
+    for (const node of nodesOf({ ...pixel, day: DAY, ...ground, confirmed: true }))
+      found.push({ ...node, key: nodeKey({ kind, ...pixel, day: DAY, slot: /** @type {any} */ (node).slot }) });
+  }
+  return found.slice(0, count);
+}
+
+for (const [where, corner, mountain, wood] of PLACES) {
+  test(`a gem vein ${where}: one gem of its region, the extras of its quality, the rank's own experience, and once`, () =>
+    atNow(async () => {
+      const rank = 40;
+      const rig = await stand(mountain, { rank });
+      const found = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 12);
+      let given = 0;
+      for (const vein of found) {
+        const { status, body } = await rig.harvest(vein.key, mountain);
+        assert.equal(status, 200, JSON.stringify(body));
+        assert.match(body.material, new RegExp(`^gem:(?:(?:chipped|flawed|flawless|perfect)-)?${vein.gem}$`));
+        assert.equal(body.qty, 1, 'one gem a vein');
+        if (vein.quality.extras === 0) assert.equal(body.extra ?? null, null);
+        else assert.match(body.extra, new RegExp(`^gem:(?:chipped|flawed)-${vein.gem}$`));
+        const row = rig.raw.prepare('SELECT * FROM node_harvests WHERE node = ?').get(vein.key);
+        assert.equal(row.profession, 'mining');
+        if (vein.quality.extras > 0) assert.equal(row.extra_qty, vein.quality.extras);
+        assert.equal(row.xp, harvestXp(gemXpTier(rank), rank, false));
+        if (body.unknownGem) given++;
+      }
+      assert.equal((await rig.harvest(found[0].key, mountain)).body.error, 'node-taken');
+      assert.equal(
+        rig.raw.prepare('SELECT COUNT(*) AS count FROM gem_records').get().count,
+        given,
+        'a record for each Unknown Gem, and none without',
+      );
+    }));
+
+  test(`an Amber Tree ${where}: its Pine logs with its Amber beside them, in Logging`, () =>
+    atNow(async () => {
+      const rig = await stand(wood, { parts: { unknownGems: 'off' } });
+      for (const tree of nodesNear(corner, AMBER_TREE, wood, amberTrees, 6)) {
+        const { status, body } = await rig.harvest(tree.key, wood);
+        assert.equal(status, 200, JSON.stringify(body));
+        assert.equal(body.material, PINE_WOOD);
+        assert.ok(body.qty >= TREE_YIELD[0] && body.qty <= TREE_YIELD[1] * 2, `${body.qty} logs`);
+        assert.match(body.gem, /^gem:(?:(?:chipped|flawed|flawless|perfect)-)?amber$/);
+        assert.equal(
+          rig.raw.prepare('SELECT profession FROM node_harvests WHERE node = ?').get(tree.key).profession,
+          'logging',
+        );
+        assert.equal(body.unknownGem, undefined, 'none while its switch is off');
+      }
+      assert.equal(rig.misses(), null, 'and nothing counted');
+    }));
+}
+
+test("a dungeon's Diamond vein: worked in the dungeon the judge reads, never in one it does not know", () =>
+  atNow(async () => {
+    const known = (/** @type {number} */ from) =>
+      Array.from({ length: 500 }, (_, index) => from + index).find((dungeon) =>
+        dungeonGemVein({ dungeon, day: DAY, confirmed: true }),
+      );
+    const rig = await stand(PLACES[1][2]);
+    const ruin = /** @type {number} */ (known(RUINS));
+    const { status, body } = await rig.harvest(
+      dungeonNodeKey(DEEP_GEM_VEIN, { dungeon: ruin, day: DAY, slot: 0 }),
+      RUIN_GROUND,
+    );
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.match(body.material, /^gem:(?:(?:chipped|flawed|flawless|perfect)-)?diamond$/);
+    const unread = /** @type {number} */ (known(5000));
+    assert.equal(
+      (await rig.harvest(dungeonNodeKey(DEEP_GEM_VEIN, { dungeon: unread, day: DAY, slot: 0 }), RUIN_GROUND)).body
+        .error,
+      'bad-node',
+    );
+  }));
+
+test('a gem node stands on read ground alone: past the count, on ground the judge cannot read, and on another ground than the one read, it is no node', () =>
+  atNow(async () => {
+    const [, corner, mountain] = PLACES[1];
+    const [vein] = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 1);
+    const rig = await stand(mountain);
+    const [, x, y] = vein.key.split(':').map(Number);
+    const past = gemVeinCount({ x, y, day: DAY, ...mountain, confirmed: true });
+    assert.equal(
+      (await rig.harvest(nodeKey({ kind: GEM_VEIN, x, y, day: DAY, slot: past }), mountain)).body.error,
+      'bad-node',
+    );
+    assert.equal((await rig.harvest(vein.key, { ...mountain, climate: CLIMATES.Desert })).body.error, 'prof-pixel');
+    assert.equal((await rig.harvest(vein.key, mountain, { kind: 'logs' })).status, 400);
+    const blind = await stand(mountain, { down: true });
+    assert.equal((await blind.harvest(vein.key, mountain)).body.error, 'bad-node');
+  }));
+
+test('an Unknown Gem: sure after enough misses, its record its own, the count cleared, the same gem to a request asked twice, and none to a page that carries no goods', () =>
+  atNow(async () => {
+    const [, corner, mountain] = PLACES[0];
+    const rig = await stand(mountain);
+    const [first, second, third] = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 3);
+    rig.setMisses(CERTAIN);
+    const plain = await rig.harvest(first.key, mountain, { carry: false, held: undefined });
+    assert.equal(plain.status, 200, JSON.stringify(plain.body));
+    assert.equal(plain.body.unknownGem, undefined);
+    assert.equal(rig.misses(), CERTAIN, 'and its vein is not counted');
+    const found = await rig.harvest(second.key, mountain, { rid: 'gem-again-1' });
+    const { type, id } = found.body.unknownGem;
+    assert.ok(UNKNOWN_GEM_TYPES.includes(type));
+    assert.match(id, /^[0-9a-f]{16}$/);
+    assert.equal(rig.misses(), 0);
+    const record = { ...rig.raw.prepare('SELECT * FROM gem_records').get() };
+    assert.deepEqual(record, {
+      id,
+      kind: 'unknown',
+      type,
+      source: second.key,
+      player: rig.gatherer.id,
+      char_id: rig.gatherer.character,
+      found_at: NOW,
+      spent_at: null,
+    });
+    const again = await rig.harvest(second.key, mountain, { rid: 'gem-again-1' });
+    assert.deepEqual(again.body.unknownGem, { type, id });
+    assert.equal(rig.raw.prepare('SELECT COUNT(*) AS count FROM gem_records').get().count, 1);
+    assert.equal(rig.misses(), 0);
+    const next = await rig.harvest(third.key, mountain);
+    assert.equal(rig.misses(), next.body.unknownGem ? 0 : 1, 'the next vein starts the count again');
+  }));
+
+test("a save's Unknown Gems are held to their records: true ones pass; an id never written, another type, a spent one and a second of the same are named", async () => {
+  const service = await standService();
+  const record = service.env.DB._raw.prepare(
+    "INSERT INTO gem_records (id, kind, type, source, player, char_id, found_at, spent_at) VALUES (?, 'unknown', ?, 'gemvein:1:1:1:0', 'someone', 'r1', ?, ?)",
+  );
+  record.run('a'.repeat(16), 'weapon', NOW, null);
+  record.run('b'.repeat(16), 'accessory', NOW, null);
+  record.run('c'.repeat(16), 'armour', NOW, NOW);
+  const gem = (/** @type {string} */ letter, /** @type {number} */ type) => ({
+    id: letter.repeat(16),
+    t: UNKNOWN_GEM_TEMPLATE_BASE + type,
+  });
+  const named = async (/** @type {any[]} */ gems) =>
+    (await judgeGemRecords(service.env.DB, gems)).map((finding) => [finding.code, finding.at[0]]);
+  assert.deepEqual(await named([gem('a', 0), gem('b', 3)]), []);
+  assert.deepEqual(await named([gem('d', 0)]), [['provenance', 'd']]);
+  assert.deepEqual(await named([gem('a', 1)]), [['provenance', 'a']]);
+  assert.deepEqual(await named([gem('c', 2)]), [['provenance', 'c']]);
+  assert.deepEqual(await named([gem('a', 0), gem('a', 0)]), [['provenance', 'a']]);
+  const many = Array.from({ length: 250 }, (_, index) => ({
+    id: index.toString(16).padStart(16, '0'),
+    t: UNKNOWN_GEM_TEMPLATE_BASE,
+  }));
+  assert.equal((await named(many)).length, many.length, 'more ids than one statement binds');
+});
+
+test("the switches: veins shut to everyone at off, to all but developers at dev, and the page told which, with the share of the enemies' gems", () =>
+  atNow(async () => {
+    const [, corner, mountain] = PLACES[1];
+    const [vein] = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 1);
+    const cases = /** @type {const} */ ([
+      ['off', {}, false],
+      ['off', { DEVELOPER_HANDLES: 'gatherer' }, false],
+      ['dev', {}, false],
+      ['dev', { DEVELOPER_HANDLES: 'gatherer' }, true],
+      ['on', {}, true],
+    ]);
+    for (const [state, env, open] of cases) {
+      const rig = await stand(mountain, { parts: { gemVeins: state, enemyGems: 12 }, env });
+      const tables = await rig.service.call(
+        '/v1/prof/tables',
+        { character: rig.gatherer.character },
+        rig.gatherer.secret,
+      );
+      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12 }, `${state}`);
+      const { body } = await rig.harvest(vein.key, mountain);
+      assert.equal(body.error ?? null, open ? null : 'prof-gems-off', state);
+    }
+  }));
+
+test('a switch an Admin turns is read again within its keep, from the primary, whatever session asks', async () => {
+  const service = await standService();
+  const { DB } = service.env;
+  const read = async (/** @type {number} */ nowS) =>
+    (await gemSwitches({ db: DB.withSession('first-unconstrained'), primary: DB, nowS })).gemVeins;
+  assert.equal(await read(NOW), 'on');
+  await setJewelPart(DB, 'gemVeins', 'off', NOW, 'Admin');
+  assert.equal(await read(NOW + GEM_SWITCHES_KEEP_S - 1), 'on', 'kept');
+  assert.equal(await read(NOW + GEM_SWITCHES_KEEP_S), 'off');
+});
+
+test('an ore vein holds gems only while gem veins are shut', () =>
+  atNow(async () => {
+    const [, corner, mountain] = PLACES[0];
+    const gemsOf = async (/** @type {string} */ state) => {
+      const rig = await stand(mountain, { parts: { gemVeins: state }, rank: 100 });
+      let gems = 0;
+      for (const vein of nodesNear(corner, 'vein', mountain, veins, 60)) {
+        const { body } = await rig.harvest(vein.key, mountain, { act: { glints: 9, clean: true } });
+        if (body.gem) gems++;
+      }
+      return gems;
+    };
+    assert.equal(await gemsOf('on'), 0);
+    assert.ok((await gemsOf('off')) > 0);
+  }));

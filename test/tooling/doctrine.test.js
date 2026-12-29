@@ -1048,6 +1048,11 @@ const BUNDLE_ART = new Map([
   ['public/art/alchemy/',
     { manifest: 'src/systems/professions/alchemyPictures.json',
       why: "THIRD-PARTY - Alchemy's found pictures (the new ingredients and the Mortar and Pestle): photographs and plates from Wikimedia Commons, each public domain, CC0, CC BY or CC BY-SA, cleared, scaled to 24 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits each author (src/ui/credits.js pictureCredits)" }],
+  // The gems' pictures: photographs from Wikimedia Commons, so the listing that credits them says what may stand here. A
+  // Perfect gem's star is Daggerfall's own and is no part of its file: the game lays it on from the player's data.
+  ['public/art/gems/',
+    { manifest: 'src/systems/gemPictures.json',
+      why: "THIRD-PARTY - the gems' pictures (forty gems and four Unknown Gems): six photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem; the listing names each source, author, license and edit, and the About screen credits them" }],
   // SKIN2 (2026-09-25, Mac: "Implement these as new skin options"): Mac's ExistingClasses archive, twenty redrawn
   // enemy-class sheets worn as on-foot skins. A LOOSE-FILE pack (no .dfmod), so GrimoireUI's way: the listing
   // generated from the archive is the authority - and these names were changed on the way in (three port archive

@@ -578,6 +578,7 @@ const REFUSAL_WORDS = {
   'prof-day': () => t('account.refusal.profDay', 'The day that gathering belonged to has ended.'),
   'prof-late': () => t('account.refusal.profLate', 'That gathering arrived too late to count.'),
   'prof-night': () => t('account.refusal.profNight', 'You need daylight to gather.'),   // ANY-HOUR: the service says it no more - kept for one not yet redeployed
+  'prof-gems-off': () => t('account.refusal.profGemsOff', 'Gem veins and Amber Trees are closed for now.'),
   'prof-rank': () => t('account.refusal.profRank', 'Your craft is not yet skilled enough for that.'),
   'prof-scroll-voucher': () => t('account.refusal.profScrollVoucher', 'The realm could not confirm your Profession Scroll. Try again.'),
   'prof-scroll-used': () => t('account.refusal.profScrollUsed', 'That Profession Scroll was already read.'),

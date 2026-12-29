@@ -38,6 +38,7 @@ import { MINING_SURVEYOR_LINE } from '../../src/ui/professions/profPages.js';
 import { readBountyMarks, BOUNTY_RING_R } from '../../src/ui/bounty/bountyMapMark.js';
 import { createMotherlodeBook } from '../../src/net/motherlodeBook.js';
 import { motherlodeKey } from '../../src/net/motherlodeLaw.js';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const tick = () => new Promise((r) => setImmediate(r));
@@ -278,6 +279,7 @@ test('MINE-PERKS the Surveyor at the service: on ground the judge read, a vein t
     /** The service with a Surveyor (Mac) and a miner of no choice (Sab), both Mining 100, a judge bound when `judge`. */
     const standMiners = async (judge) => {
       const service = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac,Sab', ...(judge ? judgeBound(judge) : {}) });
+      await setJewelPart(service.env.DB, 'gemVeins', 'off', now, 'Admin');   // an ore vein holds gems only while gem veins are shut
       const raw = service.env.DB._raw;
       const miners = { mac: await service.seated('Mac'), sab: await service.seated('Sab') };
       const track = raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'mining', ?, NULL, ?, ?)`);

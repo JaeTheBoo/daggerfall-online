@@ -432,6 +432,7 @@ import { egRecapsKept } from '../ui/eliteGates/egHud.js';   // AUDIT EG V (c, L7
 import { registerEgFind, egFindThrow, egFindPlace } from '../systems/eliteGates/egFind.js';   // EG-E3: the dungeon's find; AUDIT RPT1026 K1: where it stands, the visit with the tier
 import { setSetPowersAllies, setSpireRecovery, spireRedoubtTaken } from '../systems/sigil/sigilSetPowers.js';   // EG15: the Reprieve's allies, the death saves held to a Redoubt in a breach
 import { brokerStock, brokerDay, brokerBought, makeBrokerSale, spendableStonesIn, lockedStonesIn, stoneCount, stonesText, brokerOwedDoor, brokerOwedText, emberHands } from '../systems/sigil/sigilBroker.js';   // SET7: the day's stock, the record, the sale   // SS1: the stones counted over their stacks   // BROKER-RID (AUDIT FB1024): her two sales by their request ids, an unheard one owed and settled at her next open
+import { unknownGemHand } from '../systems/professions/unknownGemHand.js';
 import { drawGateBanner } from '../ui/gate/gateBanner.js';
 import { drawGateGround } from '../ui/gate/gateGroundView.js';   // WB9d: his ground's rim and warning - hidden with a held frame (the court draws it); SD15: and the Hour's
 import { drawGateDamageChart } from '../ui/gate/gateDamageChart.js';   // GATE-UX: the kill's damage chart (the court draws it - scenes/gate/gateCourt.js); a held frame hides it with the rest
@@ -2358,6 +2359,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // DAEDRIC-SMELT (bible/06-Systems/Professions-Arc.md section 53): AND THE BOOK'S HANDS ON THE PACK'S DEADLANDS EMBERS - the
   // pack's half of the Daedric smelt (systems/sigil/sigilBroker.js emberHands, the Broker's own law), each take saved
   carryHands.embers = emberHands(playerEntity, saveSoon.changed);
+  carryHands.unknownGem = unknownGemHand(playerEntity, () => saveSoon.changed());
   /** BAG1: a deposit whose answer did not come - its goods stay out of the bag until the counting-house answers.
    *  FB1020c ONE-SAVE: the Stores page's own words (profPages.js BAG_PAGE_WORDS.kept), one home. */
   const BAG_DEPOSIT_KEPT_TEXT = BAG_PAGE_WORDS.kept;

@@ -257,6 +257,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the home card table's wood and felt, painted as the tavern table's are",
   ),
   N(
+    38391,
+    'systems/loot/gemPicture.js',
+    'GEM_PICTURE_ARCHIVE',
+    'port',
+    "the gems' pictures - the forty graded gems and the four Unknown Gems, from free photographs",
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

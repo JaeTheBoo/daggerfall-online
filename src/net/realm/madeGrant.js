@@ -11,6 +11,7 @@ import { verifyProductRecord, PRODUCT_RECORD_V, PRODUCT_RECORD_MAX } from '../pr
 import { madeBookOf, madeSpent, madeSpentIn, madeUnderFloor } from './madeBook.js';
 import { pieceBookOf, WORN_MAX, wearOk } from './pieceBookShape.js';
 import { mixGoodOk } from '../mixLaw.js';
+import { UNKNOWN_GEM_TYPES } from '../gemVeins.js';
 
 /** The only version of a made word. */
 export const MADE_V = 'm1';
@@ -24,7 +25,7 @@ export const MADE_LIFE_S = 30 * 86_400;
 export const MADE_PER_ENTRY = 4;
 /** The works a made word names. */
 export const MADE_WORKS = Object.freeze(['brew', 'mix', 'stores', 'haul', 'temper', 'reforge']);
-/** The most goods one word names: a harvest's material, its gem, its second find and its trophy. */
+/** The most goods one word names: a harvest's material, its gem, its second find, and its trophy or its Unknown Gem. */
 const GOODS_MAX = 4;
 /** A haul's key (net/nodeLaw.js haulKey): its pixel, its day and its id. */
 const HAUL_KEY = /^haul:-?\d{1,4}:-?\d{1,4}:\d{1,6}:[0-9a-f]{12}$/;
@@ -43,6 +44,7 @@ const named = (/** @type {unknown} */ v) => typeof v === 'string' && NAME_RE.tes
  * Whether `g` is one of the goods work `w` names: a brew's `['potion', id, count, potent]`, a mix's (mixLaw.js
  * mixGoodOf), a withdrawal's or a
  * harvest's `['stuff', material, n]`, a haul's trophy `['fish', haul, climate]`, a Trophy Hunter's `['mount', hide]`,
+ * a gem vein's Unknown Gem `['ugem', type, id]`,
  * a temper's `['temper', recipe, quality, provenance | null]`, a reforge's `['reforge', tier, count, seed]`.
  * @param {string} w @param {unknown} g
  */
@@ -56,7 +58,12 @@ export function madeGoodOk(w, g) {
     return (
       stuff ||
       (g.length === 3 && g[0] === 'fish' && typeof g[1] === 'string' && HAUL_KEY.test(g[1]) && int(g[2], 0, 255)) ||
-      (g.length === 2 && g[0] === 'mount' && named(g[1]))
+      (g.length === 2 && g[0] === 'mount' && named(g[1])) ||
+      (g.length === 3 &&
+        g[0] === 'ugem' &&
+        UNKNOWN_GEM_TYPES.includes(g[1]) &&
+        typeof g[2] === 'string' &&
+        PROVENANCE.test(g[2]))
     );
   if (w === 'temper')
     return (
