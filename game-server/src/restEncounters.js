@@ -7,6 +7,7 @@
 import { wildsTermsOf } from './wilds.js';
 import { seatScaleOf } from './seatChallenge.js';
 import { takeCarried, putCarried } from './ledCarry.js';
+import { restoreHealthLost } from './unprovedKills.js';
 import { ENEMY_BASICS, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
@@ -434,6 +435,7 @@ export class RestEncounters {
     if (carried.quest) foe.quest = true;
     if (carried.rec?.evt) foe.evt = carried.rec.evt;
     if (carried.rev) revenantCarried(foe, carried.rev);
+    restoreHealthLost(foe, carried);
     // a Greater Giant at its asker's heels is still its one standing copy
     const giant = carried.rec?.street?.tier?.giant;
     if (Number.isInteger(giant) && !carried.dead) holdGreaterGiant(giant, foe, this.byId);

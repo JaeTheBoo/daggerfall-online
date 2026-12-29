@@ -90,6 +90,10 @@ export function allySwingS(basics) {
   return Math.min(...rows.map((row) => row.length)) / PRIMARY_ATTACK_ANIM_SPEED;
 }
 
+/** A companion's blow as the room's landing names it (foes.js _land): one the record does not list stands on its page's
+ *  word, as an ally it called does (unprovedKills.js). */
+const companionSource = (/** @type {number} */ species, /** @type {boolean} */ listed) => ({ companion: species, ...(listed ? {} : { called: true }) });
+
 /** The id of the revenant's record a blow names, or null for a crew hand's. */
 const revenantOf = (/** @type {{ rv?: string }} */ blow) => blow.rv ?? null;
 
@@ -139,15 +143,16 @@ export class AllyBlows {
     if (companion.revenant !== revenantOf(blow)) return this._refuse(seat, state, 'a number another companion holds', nowMs);
     this._wears(seat, companion, swornNamed(seat, blow));
     if (ground(blow.f, body.pos) > CATCH_UP_M + ALLY_LEASH_SLACK_M) return this._refuse(seat, state, 'too far from its player', nowMs);
-    if (blow.sp != null) return this._spell(seat, state, foe, companion, blow, nowMs);
+    const source = companionSource(blow.m, listed);
+    if (blow.sp != null) return this._spell(seat, state, foe, companion, blow, nowMs, source);
     const shaft = blow.sh === true;
     if (shaft && !hasBowAttack(ENEMY_BASICS[blow.m])) return this._refuse(seat, state, 'a shaft from a kind with no bow', nowMs);
     if (!(shaft ? this._shoots(blow.f, foe) : this._reaches(blow.f, foe))) return this._refuse(seat, state, 'out of reach', nowMs);
     if (!take(companion.bank, nowMs, 1 / companion.swingS, ALLY_SWING_BANK)) return this._refuse(seat, state, 'quicker than its swing', nowMs);
     companion.at = nowMs;
     state.landed++;
-    if (companion.entity) return this._strike(seat, foe, companion.entity, nowMs, shaft);
-    return companion.ready.then((entity) => (entity ? this._strike(seat, foe, entity, this.foes.nowMs, shaft) : null));
+    if (companion.entity) return this._strike(seat, foe, companion.entity, nowMs, source, shaft);
+    return companion.ready.then((entity) => (entity ? this._strike(seat, foe, entity, this.foes.nowMs, source, shaft) : null));
   }
 
   /**
@@ -155,7 +160,7 @@ export class AllyBlows {
    * reaches the foe by its own range, no quicker than the companion swings. It lands as the seat's spell on a foe
    * does, through the room's spells, and its rounds are the room's to run.
    */
-  _spell(seat, state, foe, companion, blow, nowMs) {
+  _spell(seat, state, foe, companion, blow, nowMs, source) {
     const land = (/** @type {any} */ entity, /** @type {number} */ at) => {
       const spell = entity.spells?.find((s) => s?.index === blow.sp && s.rangeType !== RANGE.self) ?? null;
       if (!spell) return this._refuse(seat, state, 'a spell its kind does not cast', at);
@@ -163,7 +168,7 @@ export class AllyBlows {
       if (!this._casts(companion, spell, foe, at)) return this._refuse(seat, state, 'quicker than its cast', at);
       companion.at = at;
       state.landed++;
-      return this._cast(seat, foe, entity, spell);
+      return this._cast(seat, foe, entity, spell, source);
     };
     if (companion.entity) return land(companion.entity, nowMs);
     return companion.ready.then((entity) => (entity ? land(entity, this.foes.nowMs) : null));
@@ -200,11 +205,11 @@ export class AllyBlows {
   }
 
   /** The stand-in's spell landed on the foe as the seat's, as a foe's spell lands on another (spells.js `_strikeFoe`). */
-  _cast(seat, foe, entity, spell) {
+  _cast(seat, foe, entity, spell, source) {
     if (foe.dead) return 0;
     const spells = this.foes.spells;
     const before = foe.entity.health;
-    applySpell(spell, entity.level, foe.entity, spells._sinks(foe, seat, entity, spell.element ?? null, { source: { companion: entity.mobileType } }), this.foes.rolls, { entity, sinks: {} });
+    applySpell(spell, entity.level, foe.entity, spells._sinks(foe, seat, entity, spell.element ?? null, { source }), this.foes.rolls, { entity, sinks: {} });
     spells._hold(foe, seat);
     return Math.max(0, before - foe.entity.health);
   }
@@ -315,11 +320,11 @@ export class AllyBlows {
 
   /** The blow rolled from the stand-in, as DFU rolls a foe's blow at another foe, and landed as the seat's own. A
    *  shaft is rolled on its bow, as a held foe's shaft at another is (heldBlows.js). */
-  _strike(seat, foe, entity, nowMs, shaft = false) {
+  _strike(seat, foe, entity, nowMs, source, shaft = false) {
     if (foe.dead) return 0;
     const weapon = shaft ? entity.weapon : chooseEnemyWeapon(dropWeaponIfTargetImmune(entity.weapon, foe.entity), ENEMY_BASICS[entity.mobileType]);
     const rolled = calculateAttackDamage(entity, foe.entity, { weapon, rolls: this.foes.rolls });
-    return this.foes._land(foe, seat, Math.max(0, Number(rolled) || 0), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon }, { companion: entity.mobileType });
+    return this.foes._land(foe, seat, Math.max(0, Number(rolled) || 0), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon }, source);
   }
 
   /** A refused blow, counted for the seat's leave line and written to the log once an `ALLY_TOLD_MS` with its reason. */

@@ -140,6 +140,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     giftsTaken: c.giftsTaken?.length ? c.giftsTaken : undefined,
     // the largest groups it met its dungeons with, by dungeon and day (groupStand.js): plain data already
     groups: c.groups ?? undefined,
+    // what is left of its allowances (allowances.js): plain data on the wall clock
+    allowances: c.allowances ?? undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -165,6 +167,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.gifts = Array.isArray(d.gifts) ? d.gifts : null;
   c.giftsTaken = Array.isArray(d.giftsTaken) ? d.giftsTaken : null;
   if (d.groups && typeof d.groups === 'object' && !Array.isArray(d.groups)) c.groups = d.groups;
+  if (d.allowances && typeof d.allowances === 'object' && !Array.isArray(d.allowances)) c.allowances = d.allowances;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];
@@ -421,7 +424,9 @@ export function seatLeft(/** @type {any} */ seat) {
  */
 function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {boolean} */ unstruck, /** @type {number} */ nowMs) {
   if (!f?.evt) return {};
-  const others = foeStrikers(f, nowMs, EVENT_STRIKERS_MAX + 1).filter((who) => typeof who === 'string' && who !== seat.account);
+  // a kill that pays nobody (unprovedKills.js) names no other striker, whom the event's ledger would credit
+  const strikers = f.unpaid ? [] : foeStrikers(f, nowMs, EVENT_STRIKERS_MAX + 1);
+  const others = strikers.filter((who) => typeof who === 'string' && who !== seat.account);
   const h = Math.max(1, Math.min(EVENT_HEALTH_MAX, Math.round(Number(f.entity?.maxHealth) || 1)));
   const tag = { e: f.evt.k, r: f.evt.r, q: seat.roomKey, a: seat.account, h, w: others.slice(0, EVENT_STRIKERS_MAX), ...(unstruck ? { nb: 1 } : {}) };
   // the relay hands a kill to the cell its room names, where the event's ledger is: the room the foe was stood in,

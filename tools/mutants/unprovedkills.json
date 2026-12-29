@@ -1,0 +1,174 @@
+[
+  {
+    "name": "UK-stated-is-proved",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "  if (source?.told != null) return 'stated';",
+    "new": "  if (source?.told != null) return 'proved';",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-called-is-proved",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "  if (source?.called) return 'called';",
+    "new": "  if (source?.called) return 'proved';",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-any-proof-pays",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "proved > 0 && proved >= stated + called",
+    "new": "proved > 0",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-left-spender-is-charged",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "seat && seat.left !== true) ?? null",
+    "new": "seat) ?? null",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-every-foe-judged",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "foe.led === true ? allowanceFor(foe) : null",
+    "new": "allowanceFor(foe)",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-nobody-here-pays",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "  if (seat && takeAllowance(",
+    "new": "  if (!seat || takeAllowance(",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-edge-clears-health-lost",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "  if (carried.healthLost) foe.healthLost = { ...carried.healthLost };",
+    "new": "  void carried.healthLost;",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-edge-pays-the-body",
+    "file": "game-server/src/unprovedKills.js",
+    "old": "  if (carried.unpaid) foe.unpaid = true;",
+    "new": "  void carried.unpaid;",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-allowance-never-spent",
+    "file": "game-server/src/allowances.js",
+    "old": "  return take(bank, wallMs, MS_PER_SECOND / everyMs, most);",
+    "new": "  return take({ ...bank }, wallMs, MS_PER_SECOND / everyMs, most);",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js",
+      "test/server/gameserver_pockets.test.js"
+    ]
+  },
+  {
+    "name": "UK-allowance-not-carried",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    allowances: c.allowances ?? undefined,",
+    "new": "    allowances: undefined,",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-event-names-strikers",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const strikers = f.unpaid ? [] : foeStrikers(",
+    "new": "  const strikers = foeStrikers(",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-unpaid-kill-is-told",
+    "file": "game-server/src/killPay.js",
+    "old": "  const killer = foe.unpaid ? null : feller;",
+    "new": "  const killer = feller;",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-unpaid-kill-pays-assists",
+    "file": "game-server/src/killPay.js",
+    "old": "  if (!foe.unpaid) tellAssists(",
+    "new": "  tellAssists(",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-unpaid-body-holds-loot",
+    "file": "game-server/src/loot.js",
+    "old": "    if (foe.unpaid) this.boxes.get(canon).bare = true;",
+    "new": "    void foe.unpaid;",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-unlisted-companion-is-listed",
+    "file": "game-server/src/allyBlows.js",
+    "old": "...(listed ? {} : { called: true })",
+    "new": "...(listed || true ? {} : { called: true })",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-called-ally-swing",
+    "file": "game-server/src/heldBlows.js",
+    "old": "by ? { companion: f.t, called: true } : null",
+    "new": "by ? { companion: f.t } : null",
+    "tests": [
+      "test/server/gameserver_unprovedkills.test.js"
+    ]
+  },
+  {
+    "name": "UK-box-left-behind-pays",
+    "file": "game-server/src/loot.js",
+    "old": "    box.carriedOff = true;",
+    "new": "    void box.carriedOff;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "UK-box-left-behind-opens",
+    "file": "game-server/src/loot.js",
+    "old": "return box.carriedOff ? this._unborn(seat, read) : (this._open(box, seat) ?? []);",
+    "new": "return this._open(box, seat) ?? [];",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "UK-people-without-end",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  else if (!takeAllowance(seat, PERSON_POCKETS, foes?.wallMs?.() ?? Date.now())) {",
+    "new": "  else if (!takeAllowance({}, PERSON_POCKETS, foes?.wallMs?.() ?? Date.now())) {",
+    "tests": [
+      "test/server/gameserver_pockets.test.js"
+    ]
+  }
+]

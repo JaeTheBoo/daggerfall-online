@@ -144,6 +144,8 @@ export function ledBodyLaid(room, seat, foe, place) {
  */
 export function ledDeclared(room, f, seat, s, hit, nowMs) {
   if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(seat, s, BLOW_REFUSALS.blowRate, nowMs);
+  // whose allowance the kill spends, should stated numbers fell it (unprovedKills.js)
+  f.statedBy = seat;
   if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);
   const own = hit.wy == null;
   const refused = own && declared === 'refuse';

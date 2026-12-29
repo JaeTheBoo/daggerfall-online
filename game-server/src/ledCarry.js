@@ -4,6 +4,7 @@
 // character's carries (seatEvents.js), which the room table keeps between seats and the pool hands from thread to
 // thread: each as plain data, stood again when its page asks for it by the number it asked with.
 import { bodyBurns } from './downBody.js';
+import { carriedHealthLost } from './unprovedKills.js';
 
 /** The most foes and bodies a character carries; the newest are kept. */
 export const LED_CARRY_MAX = 24;
@@ -44,6 +45,8 @@ function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {num
     ...(bodyBurns(f) ? { down: true } : {}),
     // a revenant's last stands, its phase two and whether it is down go with it
     ...(f.rev ? { rev: { ...f.rev } } : {}),
+    // and what took its health, or a cell's edge would clear it
+    ...carriedHealthLost(f),
     box: f.dead ? room.loot.carryOut(`enc:${f.i}`) : null,
     at: wallMs,
   };

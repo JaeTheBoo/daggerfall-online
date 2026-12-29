@@ -658,7 +658,8 @@ The counters, a number a key a minute:
 - `move.<why>`: a flag of the movement judge by its own name (`act`, `unfixed`, `wall`, `ahead`, `up`, `free`,
   `jump`, `placed`, `turn`, `outside`), a cell's body held to its pace (`speed`), and a fix sent (`put-back`).
 - `cheat.loot-<why>` (a claim refused, by loot.js `LOOT_REFUSALS`), `cheat.blow-number`, `cheat.use-potion`,
-  `cheat.use-service`, `cheat.use-item`, `cheat.page-build`, `cheat.pass`, `cheat.boss-blow`.
+  `cheat.use-service`, `cheat.use-item`, `cheat.page-build`, `cheat.pass`, `cheat.boss-blow`, `cheat.stated-kill`,
+  `cheat.called-kill` (a kill past its allowance), `cheat.pockets`.
 - `acts.ok`, `acts.refused`, `acts.failed`: the judge's verdicts.
 - `events.slow`, `events.error`, `events.dropped`.
 

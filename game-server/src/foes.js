@@ -80,6 +80,7 @@ import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { foeFell } from './killPay.js';
+import { judgeUnprovedKill, noteHealthLost } from './unprovedKills.js';
 import { watchStruck } from './seatCrimes.js';
 import { swingFloorOf, SWING_BANK } from './seatHands.js';
 import { watchSwing } from './swingWatch.js';
@@ -828,8 +829,10 @@ export class RoomFoes {
       return d;
     }
     // a chained beast is held at 1 by the yield floor, as its page holds a bout's fighter: no death, no body
-    const left = f.entity.health - d;
+    const before = f.entity.health;
+    const left = before - d;
     f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;
+    noteHealthLost(f, seat, source, before - f.entity.health);
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     // a blow on a watchman is a crime the home keeps, and his death a murder (seatCrimes.js)
@@ -850,6 +853,7 @@ export class RoomFoes {
     // a Greater Giant felled is down for its wait, and no page stands it here again before then
     if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
+    judgeUnprovedKill(this, f);
     // what the kill pays, or a body that may yet get up and pays when a spell burns it (killPay.js)
     landing.paid = foeFell(this, f, seat, nowMs);
     // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for
