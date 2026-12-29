@@ -57,8 +57,8 @@
   {
     "name": "AFFIX-LINES-a-proc-by-its-flavours",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) : n * (lean?.kinds[id] ?? 1);",
-    "new": "return AFFIX_KINDS[id]?.proc ? n * specialWeight(id, item) : n * (lean?.kinds[id] ?? 1);",
+    "old": "return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) :",
+    "new": "return AFFIX_KINDS[id]?.proc ? n * specialWeight(id, item) :",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]

@@ -1,0 +1,374 @@
+[
+  {
+    "name": "DAMAGE-AFFIX-past-its-top",
+    "file": "src/systems/loot/affixTotals.js",
+    "old": "totals[key] = Math.min(mostOf(line.id, line.param), total);",
+    "new": "totals[key] = total;",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "Every piece together stops at the kind's top."
+  },
+  {
+    "name": "DAMAGE-AFFIX-brawn-of-another-weapon",
+    "file": "src/systems/loot/damagePowers.js",
+    "old": "const STRIKE_KINDS = Object.freeze(['brawn', 'thriftyQuiver', 'blastArrows', 'poisonArrows']);",
+    "new": "const STRIKE_KINDS = Object.freeze(['thriftyQuiver', 'blastArrows', 'poisonArrows']);",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "Brawn is the striking weapon's alone, never a total."
+  },
+  {
+    "name": "DAMAGE-AFFIX-brawn-of-no-strength",
+    "file": "src/systems/loot/damagePowers.js",
+    "old": "liveStat(attacker, 'strength') / brawnStrength(brawn)",
+    "new": "brawnStrength(brawn)",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "It grows with the wielder's Strength."
+  },
+  {
+    "name": "DAMAGE-AFFIX-outnumbered-by-everyone",
+    "file": "src/systems/loot/damageRules.js",
+    "old": "each * Math.min(OUTNUMBERED_FOES, Math.max(0, foes));",
+    "new": "each * Math.max(0, foes);",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "Five enemies count at the most."
+  },
+  {
+    "name": "DAMAGE-AFFIX-outnumbered-across-the-room",
+    "file": "src/systems/loot/damageRules.js",
+    "old": "export const OUTNUMBERED_M = 8;",
+    "new": "export const OUTNUMBERED_M = 80;",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "Only the ones near."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-element-unread-by-a-spell",
+    "file": "src/systems/loot/damagePowers.js",
+    "old": "(name ? entityMight(caster, `elementPower.${name}`) : 0) +",
+    "new": "0 +",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "A spell of the element is raised as its weapon damage is."
+  },
+  {
+    "name": "DAMAGE-AFFIX-ruthless-at-a-player",
+    "file": "src/combat/criticalMight.js",
+    "old": "target?.isPlayer ? 0 : ",
+    "new": "",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "None of them works between players."
+  },
+  {
+    "name": "DAMAGE-AFFIX-attribute-share-of-the-points-alone",
+    "file": "src/systems/loot/damagePowers.js",
+    "old": "key.startsWith(ATTRIBUTE_KEY));\n  return",
+    "new": "key.startsWith('none'));\n  return",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "A share of an attribute is a channel of its own."
+  },
+  {
+    "name": "DAMAGE-AFFIX-virulence-unread",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "const poison = elementTimes(attacker, 'poison') * elementShare(target, 'poison');",
+    "new": "const poison = elementShare(target, 'poison');",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "Virulence raises a wound of poison."
+  },
+  {
+    "name": "DAMAGE-AFFIX-poison-through-immunity",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "const poison = elementTimes(attacker, 'poison') * elementShare(target, 'poison');",
+    "new": "const poison = elementTimes(attacker, 'poison');",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "An immune enemy takes none, a resistant one half."
+  },
+  {
+    "name": "DAMAGE-AFFIX-bleeds-from-the-front",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "if (info?.behind && marksBlood(",
+    "new": "if (marksBlood(",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "Open Wound is for a hit from behind."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-skeleton-bleeds",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "if (info?.behind && marksBlood(target.basics?.bloodIndex))",
+    "new": "if (info?.behind)",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "And for an enemy with blood."
+  },
+  {
+    "name": "DAMAGE-AFFIX-every-arrow-poisoned",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "if (chance > 0 && rolls() * 100 < chance)",
+    "new": "if (chance > 0)",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "An arrow is poisoned by its chance."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-sword-poisons-as-a-bow",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "  if (!isBow(held)) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "The arrow kinds are a bow's alone."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-blast-on-the-struck",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "blastReach(share), target))",
+    "new": "blastReach(share)))",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "The struck enemy took the hit, never its explosion."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-blast-one-reach",
+    "file": "src/systems/loot/damageRules.js",
+    "old": "(BLAST_REACHES.find((row) => share >= row.from) ?? BLAST_REACHES[2]).reach",
+    "new": "BLAST_REACHES[2].reach",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "A stronger explosion reaches farther."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-second-body-explodes-again",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "const share = info?.landing?.later ? 0 : strikeMight",
+    "new": "const share = strikeMight",
+    "tests": [
+      "test/systems/loot/foewounds.test.js",
+      "test/server/gameserver_wounds.test.js"
+    ],
+    "why": "An arrow through several explodes once."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-new-wound-forgets-the-last",
+    "file": "src/systems/loot/foeWounds.js",
+    "old": "    wound.left += points;",
+    "new": "    wound.left = points;",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "What the last had left is added."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-poison-stays-on-the-dead",
+    "file": "src/systems/loot/foeWounds.js",
+    "old": "        this.#spread(door, foe, wounds.get('poisonArrows'), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "An arrow's poison jumps on."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-poison-grows-as-it-jumps",
+    "file": "src/systems/loot/foeWounds.js",
+    "old": "const points = poison ? poison.left + poison.due : 0;",
+    "new": "const points = poison ? 2 * (poison.left + poison.due) : 0;",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "It never grows."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-poison-to-the-farthest",
+    "file": "src/systems/loot/foeWounds.js",
+    "old": ".sort((a, b) => apartOnGround(a.ai.feet, feet) - apartOnGround(b.ai.feet, feet));",
+    "new": ".sort((a, b) => apartOnGround(b.ai.feet, feet) - apartOnGround(a.ai.feet, feet));",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "The nearest it can harm."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-relays-body-unwounded",
+    "file": "src/systems/loot/damageWounds.js",
+    "old": "  oweFoe(target, whole);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/foewounds.test.js"
+    ],
+    "why": "An enemy that no scene holds takes its wound at once."
+  },
+  {
+    "name": "DAMAGE-AFFIX-flurry-untold-to-the-swing",
+    "file": "src/systems/loot/attackSpeed.js",
+    "old": "registerSwingPaceMod('attackSpeed', (/** @type {any} */ ctx) => attackSpeedPct(ctx.entity));\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/attackspeed.test.js"
+    ],
+    "why": "Flurry is a pace modifier of the swing's law."
+  },
+  {
+    "name": "DAMAGE-AFFIX-flurry-untold-to-the-bow",
+    "file": "src/systems/loot/attackSpeed.js",
+    "old": "registerBowQuickness(() => attackSpeedPct(playerDoor()?.player?.()));",
+    "new": "registerBowQuickness(null);",
+    "tests": [
+      "test/systems/loot/attackspeed.test.js"
+    ],
+    "why": "And a bow's wait and aim read it."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-fast-floor-at-a-player",
+    "file": "src/characters/weaponStates.js",
+    "old": "(_fightsPlayers() ? PVP_SWING_FRAME_MIN : SWING_FRAME_MIN)",
+    "new": "SWING_FRAME_MIN",
+    "tests": [
+      "test/systems/loot/attackspeed.test.js"
+    ],
+    "why": "A fight between players keeps the old limit."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-server-floor-at-a-player",
+    "file": "game-server/src/seatHands.js",
+    "old": "return atPlayer ? floor * BETWEEN_PLAYERS : floor;",
+    "new": "return floor;",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ],
+    "why": "On the server too."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-technique-waits-in-full",
+    "file": "src/systems/loot/attackSpeed.js",
+    "old": "rule.cooldown * (1 - entityMight(entity, 'swiftTechnique') / 100);",
+    "new": "rule.cooldown;",
+    "tests": [
+      "test/systems/loot/attackspeed.test.js",
+      "test/server/gameserver_attackspeed.test.js"
+    ],
+    "why": "Swift Technique shortens the wait."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-kept-arrow-found-again",
+    "file": "src/systems/inventory.js",
+    "old": "if (shot && round && _keepsRound(weapon)) {",
+    "new": "if (round && _keepsRound(weapon)) {",
+    "tests": [
+      "test/systems/loot/attackspeed.test.js"
+    ],
+    "why": "Only a shot that can carry the word keeps its round."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-gone-seats-wounds",
+    "file": "game-server/src/seatWounds.js",
+    "old": "if (seat.left || !book.size) this.#books.delete(seat);",
+    "new": "if (!book.size) this.#books.delete(seat);",
+    "tests": [
+      "test/server/gameserver_wounds.test.js"
+    ],
+    "why": "A seat that left takes its wounds with it."
+  },
+  {
+    "name": "KIT-AFFIX-a-shield-counter-with-no-shield",
+    "file": "src/net/kitAffixes.js",
+    "old": "(worn.some(isShieldPiece) ? kitGives(worn, inHand, 'shieldCounter') : 0)",
+    "new": "kitGives(worn, inHand, 'shieldCounter')",
+    "tests": [
+      "test/net/kitaffixes.test.js"
+    ],
+    "why": "It takes a block."
+  },
+  {
+    "name": "KIT-AFFIX-every-weapon-of-the-pack",
+    "file": "src/net/kitAffixes.js",
+    "old": "weapon ? valueOf(weapon) + Math.max(0, ...others.map(valueOf)) : 0;",
+    "new": "weapon ? valueOf(weapon) + sumOf(others.map(valueOf)) : 0;",
+    "tests": [
+      "test/net/kitaffixes.test.js"
+    ],
+    "why": "Two hands hold two weapons."
+  },
+  {
+    "name": "KIT-AFFIX-past-its-top",
+    "file": "src/net/kitAffixes.js",
+    "old": "return Math.min(mostDamageOf(id, param), wornBest(worn, paid) + handsBest(inHand, paid));",
+    "new": "return wornBest(worn, paid) + handsBest(inHand, paid);",
+    "tests": [
+      "test/net/kitaffixes.test.js"
+    ],
+    "why": "As the wearer's totals are held."
+  },
+  {
+    "name": "KIT-AFFIX-the-wounds-uncounted",
+    "file": "src/net/kitAffixes.js",
+    "old": "(1 + wounds / 100) - 1) * 100;",
+    "new": "1 - 1) * 100;",
+    "tests": [
+      "test/net/kitaffixes.test.js"
+    ],
+    "why": "An Elite Breach allows for the wounds."
+  },
+  {
+    "name": "KIT-AFFIX-arrow-poison-every-time",
+    "file": "src/net/kitAffixes.js",
+    "old": "(weaponGives(weapon, 'poisonArrows') * ARROW_POISON_SHARE) / 100",
+    "new": "(weaponGives(weapon, 'poisonArrows') > 0 ? ARROW_POISON_SHARE : 0)",
+    "tests": [
+      "test/net/kitaffixes.test.js"
+    ],
+    "why": "A chance is counted at its odds."
+  },
+  {
+    "name": "DAMAGE-AFFIX-the-room-crowd-of-every-foe",
+    "file": "game-server/src/seatPowers.js",
+    "old": "(room.spells?._live() ?? []).filter((f) => fights(f, seat))",
+    "new": "(room.spells?._live() ?? [])",
+    "tests": [
+      "test/server/gameserver_wounds.test.js"
+    ],
+    "why": "Only the foes that hunt the seat outnumber it."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-critical-forgets-ruthless-under-stock",
+    "file": "src/combat/formulas.js",
+    "old": "  if (notes.critical && !notes.ruthless) damage = ruthlessBlow(attacker, target, damage);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "A stock critical is raised by Ruthless too."
+  },
+  {
+    "name": "DAMAGE-AFFIX-a-counter-never-spent",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  _blows.counterReady = false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/damagepowers.test.js"
+    ],
+    "why": "The next hit that lands spends it."
+  }
+]

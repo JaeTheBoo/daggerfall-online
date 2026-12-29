@@ -91,18 +91,18 @@
   },
   {
     "name": "LOOT4-the-fire-through-immunity",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "  return t === 'Immune' ? 0 : t === 'Resistant' ? 0.5 : 1;",
-    "new": "  return t === 'Resistant' ? 0.5 : 1;",
+    "file": "src/systems/loot/foeReach.js",
+    "old": "  if (tolerance === 'Immune') return 0;\n",
+    "new": "",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
   },
   {
     "name": "LOOT4-resisting-whole",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "  return t === 'Immune' ? 0 : t === 'Resistant' ? 0.5 : 1;",
-    "new": "  return t === 'Immune' ? 0 : 1;",
+    "file": "src/systems/loot/foeReach.js",
+    "old": "return tolerance === 'Resistant' ? 0.5 : 1;",
+    "new": "return 1;",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]

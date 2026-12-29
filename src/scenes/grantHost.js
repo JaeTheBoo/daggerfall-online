@@ -109,8 +109,7 @@ const LEVELLED_KINDS = new Set(['enc', 'camp', 'band', 'encr']);
  *  level (1 where it signs none), drawn from the member's own species die (net/grantLaw.js grantDice). -1 where the place
  *  rolls none. DEX3: a roll every machine agrees on, so where a mod offers more than one table for the place the die picks
  *  one of them first (characters/encounterTableDoor.js) - never a table a machine's own events picked. Pure.
- *  TESA-BIOME: `fauna` the pixel's zone's band past the Bay (systems/tamrielFauna.js faunaBandAt) - its tables before the climate's.
- *  A member its pack's growth added (`b` on) is of one of the pack's own kinds, or rolls its own where that is a solitary one.
+ *  TESA-BIOME: `fauna` the pixel's zone's band past the Bay (systems/tamrielFauna.js faunaBandAt) - its tables before the climate's. A member the pack's growth added is of the pack's own kinds, or rolls its own for a solitary one.
  *  @param {{ s: number, m: number, l: number, b?: number }} gr @param {number} i @param {number} climate @param {boolean} inRect
  *  @param {ReadonlyArray<number>|null} [fauna] */
 export function grantSpecies(gr, i, climate, inRect, fauna = null) {

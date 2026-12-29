@@ -193,9 +193,10 @@ test('SET6 the drop: the spoils\' LAST roll - a Regalia piece a sixth of the tim
 });
 
 test('SET6 the floor and the card: a Regalia piece is laid as an item in its tier\'s line - between the Legendary\'s height and the Artifact\'s, in the rung\'s colour - before the Deadlands Ember and the gold; its card names the rung, its affixes, its sigil and its lore, and its name is its record\'s with no material before it (mutants: the line at a lower tier\'s height; the lore unsaid; the Daedric prefix)', () => {
+  const hasCard = (hoard) => hoard.some((p) => p.item?.templateIndex === 581);
   let seed = 1;
-  while (seed < 500 && rollSpoils(seed, 12).pieces.length !== 4) seed++;
-  assert.ok(seed < 500, 'a kill whose spoils carry a Regalia piece, within the first five hundred seeds');
+  while (seed < 500 && (rollSpoils(seed, 12).pieces.length !== 4 || hasCard(spoilsList(seed, 12)))) seed++;
+  assert.ok(seed < 500, 'a kill whose spoils carry a Regalia piece and no card, within the first five hundred seeds');
   const list = spoilsList(seed, 12);
   assert.equal(list.length, 7, 'three graded pieces, the Regalia piece, (GEM2, PIN MOVED) the Warden\'s gem, the stone, the gold');
   assert.equal(list[3].kind, 'item');

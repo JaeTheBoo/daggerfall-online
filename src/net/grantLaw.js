@@ -298,10 +298,8 @@ export async function verifyGrant(g, publicKey, { subtle }) {
  * THE MINT'S GATE - the relay's word on an account's ask for `n` members of kind `k`, the cell holding `live` granted
  * hostile members now: `refusal` null to mint, else the first that stands of 'kind', 'size', 'ceiling', 'bucket'. The
  * ceiling is asked before the bucket, so an ask the cell refuses spends nothing of the asker's. `bucket` is the
- * account's own for the kind (tokenGate's shape; undefined for a first ask), and the answer's is the one to keep. `b` a
- * grown pack's count before it grew. Pure.
- * @param {string} k @param {number} n @param {{ tokens: number, at: number }|undefined} bucket @param {number} live @param {number} nowMs
- * @param {number} [b]
+ * account's own for the kind (undefined for a first ask), the answer's the one to keep; `b` a grown pack's old size. Pure.
+ * @param {string} k @param {number} n @param {{ tokens: number, at: number }|undefined} bucket @param {number} live @param {number} nowMs @param {number} [b]
  * @returns {{ bucket: { tokens: number, at: number }|undefined, refusal: string|null }}
  */
 export function grantMintGate(k, n, bucket, live, nowMs, b) {

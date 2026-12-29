@@ -10,23 +10,13 @@ import { createPackFollower } from './dungeonPacks.js';
 /** A place past this is no layout's. */
 const LAYOUT_INDEX_MAX = 4096;
 
-/**
- * @typedef {object} LayoutHost
- * @property {any[]} foes the dungeon's foes, the layout's first
- * @property {number} layoutRun how many of them are the layout's
- * @property {boolean} authority whether this client runs the room
- * @property {import('./dungeonPacks.js').DungeonPacks} packs its packs
- * @property {(record: any, fallbackFlat: boolean, options?: any) => Promise<any>} buildFoeAt
- * @property {(foe: any, record: any) => void} applyFoeRecord
- * @property {(type: number) => boolean} canStandFoe
- * @property {(foe: any) => void} freeCorpse
- * @property {(foe: any) => void} dropCandidate
- * @property {(batch: any) => void} destroyBatch
- * @property {() => boolean} dead whether the dungeon is gone
- * @property {() => void} sayMismatch tells the player the layouts differ
- */
-
-/** @param {LayoutHost} host */
+/** The dungeon as its page hands it over: its `foes`, the layout's first and `layoutRun` of them, `authority` whether this
+ *  client runs the room, its `packs`, and `sayMismatch` to tell the player the layouts differ.
+ * @typedef {{ foes: any[], layoutRun: number, authority: boolean, packs: import('./dungeonPacks.js').DungeonPacks,
+ *   buildFoeAt: (record: any, fallbackFlat: boolean, options?: any) => Promise<any>, dead: () => boolean,
+ *   applyFoeRecord: (foe: any, record: any) => void, canStandFoe: (type: number) => boolean, sayMismatch: () => void,
+ *   freeCorpse: (foe: any) => void, dropCandidate: (foe: any) => void, destroyBatch: (batch: any) => void }} LayoutHost
+ * @param {LayoutHost} host */
 export function createHostLayout(host) {
   /** The room's number -> its puppet here. @type {Map<number, any>} */
   const surplus = new Map();

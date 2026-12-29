@@ -2,8 +2,8 @@
   {
     "name": "SUPPORT-rolled-with-the-switch-off",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "(!isSupportKind(id) || newAffixesOpen())",
-    "new": "(!isSupportKind(id) || true)",
+    "old": "(!isNewerKind(id) || newAffixesOpen())",
+    "new": "(!isNewerKind(id) || true)",
     "tests": [
       "test/systems/supportaffixes.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "SUPPORT-guarding-on-any-armour",
     "file": "src/systems/loot/supportAffixes.js",
-    "old": "{ chance: a.value }), {\n    fits: isShield,\n  }),",
-    "new": "{ chance: a.value })),",
+    "old": "{ chance: a.value }),\n    {\n      fits: isShieldPiece,\n    },\n  ),",
+    "new": "{ chance: a.value }),\n  ),",
     "tests": [
       "test/systems/supportaffixes.test.js"
     ],
@@ -61,9 +61,9 @@
   },
   {
     "name": "SUPPORT-past-its-top",
-    "file": "src/systems/loot/supportPowers.js",
-    "old": "totals[key] = Math.min(mostOf(key), (totals[key] ?? 0) + lineWorth(line.id, line.param, line.value));",
-    "new": "totals[key] = (totals[key] ?? 0) + lineWorth(line.id, line.param, line.value);",
+    "file": "src/systems/loot/affixTotals.js",
+    "old": "totals[key] = Math.min(mostOf(line.id, line.param), total);",
+    "new": "totals[key] = total;",
     "tests": [
       "test/systems/loot/supportpowers.test.js"
     ],
@@ -71,9 +71,9 @@
   },
   {
     "name": "SUPPORT-awake-in-a-duel",
-    "file": "src/systems/loot/supportPowers.js",
-    "old": "|| setsDueling() || playerInPvpFight()) return null;",
-    "new": ") return null;",
+    "file": "src/systems/loot/affixTotals.js",
+    "old": "!lootRarityOn() || setsDueling() || playerInPvpFight()) return null;",
+    "new": "!lootRarityOn()) return null;",
     "tests": [
       "test/systems/loot/supportpowers.test.js"
     ],
@@ -81,7 +81,7 @@
   },
   {
     "name": "SUPPORT-awake-in-a-refereed-fight",
-    "file": "src/systems/loot/supportPowers.js",
+    "file": "src/systems/loot/affixTotals.js",
     "old": "setsDueling() || playerInPvpFight()) return null;",
     "new": "setsDueling()) return null;",
     "tests": [
@@ -102,7 +102,7 @@
   {
     "name": "SUPPORT-a-weapons-own-worn",
     "file": "src/systems/loot/supportPowers.js",
-    "old": "STRIKE_KINDS.includes(line.id) || ",
+    "old": "    !STRIKE_KINDS.includes(line.id) &&\n",
     "new": "",
     "tests": [
       "test/systems/loot/supportpowers.test.js"
@@ -121,9 +121,9 @@
   },
   {
     "name": "SUPPORT-a-strike-in-a-duel",
-    "file": "src/systems/loot/supportPowers.js",
-    "old": "  if (!held || !lootRarityOn() || setsDueling()) return 0;",
-    "new": "  if (!held || !lootRarityOn()) return 0;",
+    "file": "src/systems/loot/affixTotals.js",
+    "old": "if (!held || !lootRarityOn() || setsDueling() || playerInPvpFight()) return 0;",
+    "new": "if (!held || !lootRarityOn()) return 0;",
     "tests": [
       "test/systems/loot/supportpowers.test.js"
     ],
@@ -161,7 +161,7 @@
   },
   {
     "name": "SUPPORT-hold-fast-of-the-calm",
-    "file": "src/systems/loot/supportGuards.js",
+    "file": "src/systems/loot/foesFighting.js",
     "old": "foeAlerted(foe) ? foe.ai.feet : null",
     "new": "foe.ai.feet",
     "tests": [

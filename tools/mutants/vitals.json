@@ -2148,8 +2148,8 @@
   {
     "name": "BANK-thread-seat",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
-    "new": "kept: room.kept, vitals, foeSpells, heldSwings, rise });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings, rise, askLead",
     "tests": [
       "test/server/gameserver_vitbank_stage.test.js"
     ]

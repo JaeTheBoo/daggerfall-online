@@ -143,12 +143,10 @@ const ridOf = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.
 /**
  * The levels of the foes the game server credited the character held with killing, told to the vault while every
  * skill slot is the server's: its Renown is then the server's too (server-account/src/renownServed.js). Each telling
- * keeps its own id, so one whose answer was lost is not credited again; one at a time. Each kill names the party it
- * paid for (`parties`, a kill the seat fought but did not fell among them), its region (`regions`, -1 for none) and the
- * share of its Renown it pays (`shares`, in thousandths).
+ * keeps its own id, so one whose answer was lost is not credited again; one at a time. For each level: the party it paid
+ * for (1 alone), its region (-1 for none) and the share of its Renown it pays, in thousandths.
  * @param {(path: string, body: unknown) => Promise<any>} ask the home's vaultAsk @param {any} h the character held
- * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone @param {number[]} [regions]
- * @param {number[]} [shares]
+ * @param {number[]} levels @param {number[]} [parties] @param {number[]} [regions] @param {number[]} [shares]
  */
 export function renownKills(ask, h, levels, parties = [], regions = [], shares = []) {
   if (!skillsAllHeld() || !h?.id || !h.lease) return;

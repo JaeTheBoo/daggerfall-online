@@ -30,8 +30,8 @@
   {
     "name": "LOOT14-a-garment-any-attribute",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return id === 'stat' && isGarment(item) ? GARMENT_STATS : k.params;",
-    "new": "  return k.params;",
+    "old": "return attributeKind(id) && isGarment(item) ? GARMENT_STATS : k.params;",
+    "new": "return k.params;",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]

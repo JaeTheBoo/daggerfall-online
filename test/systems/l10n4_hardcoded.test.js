@@ -485,10 +485,11 @@ const HARDCODED = {
   'src/systems/livingWorld/people.js': 10,
   'src/systems/livingWorld/trips.js': 1,
   'src/systems/localeCatalog.js': 3,
+  'src/systems/loot/affixShape.js': 24,   // the words a piece takes from an attribute, stored on it: the ladder's own, moved here whole for the per cent line that shares them
   'src/systems/loot/loot.js': 2,
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
-  'src/systems/loot/lootRarity.js': 249,
+  'src/systems/loot/lootRarity.js': 225,
   'src/systems/loot/supportAffixes.js': 3,   // the names a piece takes from the languages' affix, stored on it as the ladder's other name words are
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,

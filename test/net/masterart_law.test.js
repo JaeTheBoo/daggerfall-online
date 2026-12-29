@@ -47,10 +47,10 @@ test('a Master\'s work is made of every wearable piece whose material holds thre
 
 test('each Perfect gem offers its own affixes for the piece, the Common ones and then the Prized ones; a gem of a lower grade offers none, and no enchantment, trade-off or technique is offered', () => {
   const keys = (id, kind) => masterOptions(recipeById(id), `gem:perfect-${kind}`).map((option) => option.key);
-  assert.deepEqual(keys('longsword:daedric', 'ruby'), ['damage', 'skill:29', 'stat:strength', 'elemental:fire', 'skill:34']);
-  assert.deepEqual(keys('longsword:daedric', 'emerald'), ['stat:endurance', 'skill:0', 'skill:17', 'leech']);
+  assert.deepEqual(keys('longsword:daedric', 'ruby'), ['damage', 'skill:29', 'stat:strength', 'statPct:strength', 'elemental:fire', 'flurry', 'venomStrike', 'ruthless', 'skill:34']);
+  assert.deepEqual(keys('longsword:daedric', 'emerald'), ['stat:endurance', 'statPct:endurance', 'skill:0', 'skill:17', 'leech']);
   assert.deepEqual(keys('cuirass:ebony', 'diamond'), ['armor', 'resist:magic', 'resist:shock', 'skill:20', 'bracing', 'spellguard', 'tempered', 'ward']);
-  assert.deepEqual(keys('ring:platinum:set', 'jade'), ['stat:willpower', 'skill:23', 'skill:27', 'skill:26', 'focus', 'castSpeed', 'lasting']);
+  assert.deepEqual(keys('ring:platinum:set', 'jade'), ['stat:willpower', 'statPct:willpower', 'skill:23', 'skill:27', 'skill:26', 'focus', 'castSpeed', 'lasting']);
   assert.deepEqual(keys('garment-141:standard', 'turquoise').filter((key) => key.startsWith('standing:')).length, 5, 'only a garment holds standing');
   const every = RECIPES.filter(masterRecipe).flatMap((r) => GEM_IDS.flatMap((kind) => masterOptions(r, `gem:perfect-${kind}`)));
   assert.deepEqual(every.filter((option) => !AFFIX_RANGES[option.id]?.legendary), [], 'each has a Legendary band');

@@ -15,8 +15,6 @@
 //                   pool's door; drainFatigue(f, n) (optional): raw fatigue off it, where another end holds its brain
 //   castOnPlayer(b, { power })  a spell bundle on me, no saving throw and no chance roll (a potion's way); `power` (AUDIT
 //                   SCHOOLS): a path's rider - a merge with it takes the larger Shield pool or ward chance (effects.js powerCast)
-//   wounds (optional) { book, at }: the book my hits' wounds are kept in and its time in ms, where the page's own does
-//                   not serve (loot/foeWounds.js; a game server's room)
 //   player()        my entity (a kill's word names the foe, not me); clear(a, b) AUDIT SET M4 (optional): whether
 //                   nothing solid stands between feet a and feet b, chest high
 //   say(line), sfx(id, at)  RVN3 (optional): a line the scene's HUD speaks; a sound where a foe stands

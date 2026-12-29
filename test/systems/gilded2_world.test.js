@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
+import { elementShare } from '../../src/systems/loot/foeReach.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
 import {
   GILDED, GILDED_WORTH, GILDED_RECORDS, HOURLOCK, HOURLOCK_GUN_ERA, DRAGONFIRE_OATH, SUNKEN_SOVEREIGN, DRAGONFIRE, UNDERTOW, VOLENDRUNGS_ECHO, KETCHMASTERS_WORD, RETRIBUTIONS_CALL,
@@ -223,7 +224,7 @@ test('GILDED2 DRAGONFIRE: a landed blow of the Oath on a Daedra burns it again f
   assert.equal(LP.foeGroup(struck), 'daedra');
   LP.lootStrike(me, struck, 90, oath);
   assert.deepEqual(hurts.sort(), [['near1', 30], ['near2', 30], ['struck', 30]], 'a third again to the struck Daedra, a third to each within 3 m - unresisted, the orc and the far one untouched');
-  assert.equal(LP.elementShare(near1, 'fire'), 0, 'the fire-immune one, immune to any flame but this');
+  assert.equal(elementShare(near1, 'fire'), 0, 'the fire-immune one, immune to any flame but this');
   hurts.length = 0;
   LP.lootStrike(me, orc, 90, oath);
   assert.deepEqual(hurts, [], 'a blow on a foe that is no Daedra burns nothing');

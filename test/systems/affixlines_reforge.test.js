@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { LANGUAGES } from '../../src/systems/loot/supportAffixes.js';
+import { lineShare } from '../../src/systems/loot/damageAffixes.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as RF from '../../src/systems/reforge.js';
 import { reforgeEssence } from '../../src/net/temperLaw.js';
@@ -49,14 +50,14 @@ const known = (it) => Object.assign(it, { isIdentified: true });
 const graded = (make, tier, seed) => known(LR.applyRarity(make(), tier, seededRng(seedOf(seed))));
 const slotOf = (a) => LR.AFFIX_KINDS[a.id].slot;
 const names = (it, slot) => it.affixes.some((a) => a.gem == null && slotOf(a) === slot && !LR.AFFIX_KINDS[a.id].proc);
-/** The number kinds a group's roll draws, and the lines each may give a fresh piece. */
-const lineTable = (item) => Object.fromEntries(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes(item.group) && !LR.AFFIX_KINDS[id].proc).map((id) => [id, LR.kindLines(id, item)]));
+/** The number kinds a group's roll draws, and the lines each may give a fresh piece: a per cent attribute's count half. */
+const lineTable = (item) => Object.fromEntries(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes(item.group) && !LR.AFFIX_KINDS[id].proc).map((id) => [id, LR.kindLines(id, item) * lineShare(id)]));
 
-test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines: no kind above its line share, carrying capacity at its own (a Rare jewel\'s one line in 41, where the old law put it on every one)', () => {
-  assert.deepEqual(lineTable(ring()), { weight: 1, stat: 8, resist: 5, skill: 26, tongues: 1 }, 'a jewel\'s lines');
-  assert.deepEqual(lineTable(cuirass()), { armor: 1, weight: 1, stat: 8, resist: 5, skill: 26 }, 'armour\'s');
-  assert.deepEqual(lineTable(sword()), { damage: 1, stat: 8, skill: 26 }, 'a weapon\'s');
-  assert.deepEqual(lineTable(gown()), { stat: 1, skill: 26, standing: 5, warmth: 1, dry: 1 }, 'a garment\'s (LOOT14: Personality alone)');
+test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines: no kind above its line share, carrying capacity at its own (a Rare jewel\'s one line in 45, where the old law put it on every one)', () => {
+  assert.deepEqual(lineTable(ring()), { weight: 1, stat: 8, statPct: 4, resist: 5, skill: 26, tongues: 1 }, 'a jewel\'s lines');
+  assert.deepEqual(lineTable(cuirass()), { armor: 1, weight: 1, stat: 8, statPct: 4, resist: 5, skill: 26 }, 'armour\'s');
+  assert.deepEqual(lineTable(sword()), { damage: 1, stat: 8, statPct: 4, skill: 26 }, 'a weapon\'s');
+  assert.deepEqual(lineTable(gown()), { stat: 1, statPct: 0.5, skill: 26, standing: 5, warmth: 1, dry: 1 }, 'a garment\'s (LOOT14: Personality alone)');
   const N = 10_000;
   const tally = (make, tier, byLines) => {
     const lines = {}, pieces = {};
@@ -84,12 +85,13 @@ test('AFFIX-LINES: 10,000 seeded mints a piece - a line is drawn over the lines:
   // the report's number, and the law that made it
   const rareJewel = tally(ring, 'rare', true), oldJewel = tally(ring, 'rare', false);
   assert.equal(oldJewel.on('weight'), 1, 'the old law: carrying capacity on every Rare jewel (the last pick held to the empty prefix)');
-  assert.ok(rareJewel.on('weight') > 0.06 && rareJewel.on('weight') < 0.1, `carrying capacity on ${rareJewel.on('weight')} of Rare jewels - 3.5 lines in 41`);
+  assert.ok(rareJewel.on('weight') > 0.06 && rareJewel.on('weight') < 0.1, `carrying capacity on ${rareJewel.on('weight')} of Rare jewels - 3.5 lines in 45`);
   const magicJewel = tally(ring, 'magic', true);
-  assert.ok(tally(ring, 'magic', false).on('weight') > 0.27, 'the old law: a Magic jewel\'s one kind in five');
-  assert.ok(magicJewel.on('weight') > 0.022 && magicJewel.on('weight') < 0.05, `carrying capacity on ${magicJewel.on('weight')} of Magic jewels - 1.5 lines in 41`);
+  assert.ok(tally(ring, 'magic', false).on('weight') > 0.22, 'the old law: a Magic jewel\'s one kind in six');
+  assert.ok(magicJewel.on('weight') > 0.022 && magicJewel.on('weight') < 0.05, `carrying capacity on ${magicJewel.on('weight')} of Magic jewels - 1.5 lines in 45`);
   const rareArmour = tally(cuirass, 'rare', true);
-  assert.ok(tally(cuirass, 'rare', false).on('weight') > 0.55, 'the old law: carrying capacity on most Rare armour');
+  const oldArmour = tally(cuirass, 'rare', false).on('weight');
+  assert.ok(oldArmour > 0.5, `the old law: carrying capacity on most Rare armour, ${oldArmour}`);
   assert.ok(rareArmour.on('weight') > 0.045 && rareArmour.on('weight') < 0.09, `carrying capacity on ${rareArmour.on('weight')} of Rare armour`);
 });
 
@@ -186,22 +188,22 @@ test('AFFIX-LINES: a curse\'s line and a reforge\'s are drawn over the lines too
     for (let s = 0; s < N; s++) { const id = door(s); if (id) got[id] = (got[id] ?? 0) + 1; }
     return got;
   };
-  // THE CURSE: a Rare jewel of three skills - its pool the numbers it does not carry: 1, 8, 5 and the nine languages' 1 - 15 lines, not four kinds
+  // THE CURSE: a Rare jewel of three skills - its pool the numbers it does not carry: 1, 8, the per cent attributes' 4, 5 and the nine languages' 1 - 19 lines, not five kinds
   const curse = draw((s) => {
     const rare = known(LR.applyRarity(ring(), 'rare', seededRng(seedOf(s))));
     rare.affixes = skills(3);
     return LR.cursePiece(rare, seededRng(seedOf(s + 90_000))) ? rare.affixes[3].id : null;
   });
   // THE REFORGE: an attribute replaced on a Rare jewel of two skills - carrying capacity 1, the resistances 5, the 25 skills
-  // left and the languages' 1 - 32 lines, not four kinds
+  // left, the per cent attributes' 4 and the languages' 1 - 36 lines, not five kinds
   const reforge = draw((s) => {
     const rare = known(LR.applyRarity(ring(), 'rare', seededRng(seedOf(s))));
     rare.affixes = [...skills(2), { id: 'stat', param: 'strength', value: 6 }];
     return LR.reforgeAffix(rare, 2, seededRng(seedOf(s + 3)))?.id ?? null;
   });
   for (const [door, got, lines] of [
-    ['curse', curse, { weight: 1, stat: 8, resist: 5, tongues: 1 }],
-    ['reforge', reforge, { weight: 1, resist: 5, skill: SKILLS_LEFT, tongues: 1 }],
+    ['curse', curse, { weight: 1, stat: 8, statPct: 4, resist: 5, tongues: 1 }],
+    ['reforge', reforge, { weight: 1, statPct: 4, resist: 5, skill: SKILLS_LEFT, tongues: 1 }],
   ]) {
     const total = Object.values(lines).reduce((n, w) => n + w, 0);
     assert.deepEqual(Object.keys(got).sort(), Object.keys(lines).sort(), `${door}: every kind of its pool, and no other`);

@@ -526,19 +526,10 @@ export function registerRoundKeeper(fn) {
 }
 
 /**
- * THE SHOT'S AMMUNITION, by the weapon that fires it.
- *
- * DFU has one ranged weapon family and therefore one ammunition, so
- * `spendArrow` was the whole law and every host said it by name. The
- * port has two now - the Dwarven Thunderlock spends a Dwemer Pellet -
- * and a host that asks "spend an arrow" while holding a gun is asking
- * the wrong question. This asks the weapon.
- *
- * A bow, or anything else that reaches here, still spends an Arrow:
- * the answer for every classic weapon is unchanged.
- *
- * A shot whose shaft can carry the word (`shot`) may keep its round (registerRoundKeeper). The pack still holds that
- * round, so its shaft flies as a conjured one does: nobody finds a second arrow in a wall or a body.
+ * Spends the round a shot of `weapon` takes: a Dwemer Pellet for the Dwarven Thunderlock, an Arrow for a bow and for
+ * anything else, as DFU's one kind of ranged weapon does. A shot whose shaft can carry the word (`shot`) may keep its
+ * round (registerRoundKeeper). The pack still holds that round, so its shaft flies as a conjured one does: nobody finds
+ * a second arrow in a wall or a body.
  */
 export function spendAmmoFor(list, weapon, shot = null) {
   const template = ammoTemplateFor(weapon) ?? ARROW_TEMPLATE;

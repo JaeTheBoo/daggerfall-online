@@ -1,8 +1,8 @@
-// The credit-floor row's pace (tools/lib/gsCheatScenarios.mjs swingsPastTheFloor): a blow and three loosed shafts, each
+// The credit-floor row's pace (tools/lib/gsCheatScenarios.mjs swingsPastTheFloor): a blow and four loosed shafts, each
 // sent on the server's answer to the last (tools/lib/gsCheatBot.mjs answered), so each is read a room step after the
 // one before with no wall clock between. Here the bot talks to a room that counts its swings by the server's own rule
 // (seatEvents.js tallySwing) on its own clock, a step at a time, quiet or loaded: late steps and slow roads both ways.
-// However the load spreads the bot's sends, the room reads four swings on four steps, the round's bound on the room's
+// However the load spreads the bot's sends, the room reads five swings on five steps, the round's bound on the room's
 // clock holds them, and a swing past the credits is declined just when they came too close together.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,9 +15,9 @@ import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 
 const FLOOR_MS = SWING_FLOOR_S * 1000;
-/** The swings of a round, and the longest a round may take to be sure of a decline: two credits, and two refilled. */
-const ROUND_SWINGS = 4;
-const ROUND_WITHIN_MS = 2 * FLOOR_MS;
+/** The swings of a round, and the longest a round may take to be sure of a decline: two credits, and three refilled. */
+const ROUND_SWINGS = 5;
+const ROUND_WITHIN_MS = 3 * FLOOR_MS;
 const FOE = 3;
 const OPEN = { raycast: () => Infinity };
 const DECLINED = 'swings past the swing floor';
@@ -56,10 +56,13 @@ function room({ stepMs, jitterMs = 0, roadMs = 0, seed = 1, startMs = 1_000_000 
   /** One way of the road: each message after its delay, never before the one sent ahead of it. */
   const road = () => {
     let last = 0;
+    const waiting = [];
     return (fn) => {
       const due = Math.max(last, performance.now() + roll() * roadMs);
       last = due;
-      setTimeout(fn, Math.max(0, due - performance.now()));
+      waiting.push(fn);
+      // a timer drops the part of a millisecond, so two set in turn can ring in either order: each ring takes the first
+      setTimeout(() => waiting.shift()(), Math.max(0, due - performance.now()));
     };
   };
   const up = road();
@@ -134,24 +137,24 @@ function runsDry(at) {
 function holds(shape, { spans, rounds, swings, declined }) {
   const said = JSON.stringify(shape);
   assert.ok(spans.length >= 1, `a round: ${said}`);
-  assert.equal(swings.length, spans.length * ROUND_SWINGS, `four swings a round: ${said}`);
+  assert.equal(swings.length, spans.length * ROUND_SWINGS, `five swings a round: ${said}`);
   for (const { span, at } of rounds) {
     const took = at.at(-1) - at[0];
-    assert.equal(new Set(at).size, ROUND_SWINGS, `four steps, never one: ${said}`);
+    assert.equal(new Set(at).size, ROUND_SWINGS, `five steps, never one: ${said}`);
     assert.ok(took <= span + 1, `the bound holds them all: ${took} ms in ${span} ms, ${said}`);
   }
   assert.equal(declined, rounds.some(({ at }) => runsDry(at)), `declined just when a round ran the credits dry: ${said}`);
   if (spans.length > 1) assert.ok(spans[0] >= ROUND_WITHIN_MS, `a second round only after one past the credits: ${said}`);
 }
 
-test("credit-floor pace: on a quiet room each try waits one foes frame, so one round of four steps runs the credits dry and a swing is declined, across the clock's wrap too", async () => {
+test("credit-floor pace: on a quiet room each try waits one foes frame, so one round of five steps runs the credits dry and a swing is declined, across the clock's wrap too", async () => {
   const frameMs = 2 * 50;
   for (const shape of [{ stepMs: 50 }, { stepMs: 50, startMs: OWNER_TM_MOD - 100 }]) {
     const ran = await tryFloor(shape);
     holds(shape, ran);
     assert.equal(ran.spans.length, 1, 'one round');
     const [span] = ran.spans;
-    assert.ok(span >= ROUND_SWINGS * frameMs && span < ROUND_WITHIN_MS, `four frames on, within two floors on the room's clock: ${span} ms`);
+    assert.ok(span >= ROUND_SWINGS * frameMs && span < ROUND_WITHIN_MS, `five frames on, within three floors on the room's clock: ${span} ms`);
     assert.ok(ran.declined, 'a swing declined');
   }
 });

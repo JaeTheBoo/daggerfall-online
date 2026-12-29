@@ -136,12 +136,10 @@ export function swingFrameSeconds(speed, { heft = 1, handling = 1 } = {}) {
 }
 // ── the swing's pace ───────────────────────────────────────────────
 // Named modifiers that quicken a swing: a Short Blade past 100 (systems/weaponMastery.js), three martial paths
-// (systems/martialPowers.js), Speed past 100 (combat/swingLaw.js) and the attack speed of gear
-// (systems/loot/attackSpeed.js). Each is `fn(ctx, w) -> percent`, `w` the swing
-// reader's answer where the frame's law has read it already, else null: the reader is no free call, so a modifier
-// reads the weapon itself only once it may pay. A frame's time is divided by 1 + their sum. The sum has no ceiling,
-// and SWING_FRAME_MIN alone holds it: no swing is quicker than 0.25 s. Asked every frame of a swing, only for a
-// wielder the port knows (`ctx.entity`), so it is a list, never a Map's iterator.
+// (systems/martialPowers.js), Speed past 100 (combat/swingLaw.js) and the attack speed of gear (systems/loot/attackSpeed.js).
+// Each is `fn(ctx, w) -> percent`, `w` the swing reader's answer where the frame's law has read it already, else null: a
+// modifier reads the weapon itself only once it may pay. A frame's time is divided by 1 + their sum. Only SWING_FRAME_MIN
+// holds the sum: no swing is quicker than 0.25 s. Asked every frame of a swing, so it is a list, never a Map's iterator.
 /** @type {Array<[string, (ctx: any, w: any) => number]>} */
 let _pace = [];
 /** Register a swing pace modifier by name; a non-function removes the name. */

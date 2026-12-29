@@ -2079,13 +2079,12 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  loop carries the passive-guard and NPC-guard-conversion arms with
    *  it (world.js:"runEncounterTick(playerFeet, isResting = false, { spawns = true } = {})") and is its own slice; this pool does not
    *  wait on it. */
-  /** The level the packs met here grow by: my own, as this host has no party. */
-  const packLevel = () => wildPackLevel(playerEntity);
+  const packLevel = () => wildPackLevel(playerEntity);   // my own level: this host has no party
   const wildPacks = createWildPacks({ partySize: () => 1, level: packLevel, cap: () => encounterCap(packLevel()) });
   const exteriorFoes = createExteriorFoes({
-    packLevel,
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick, as world.js's street pool has it
+    packLevel,
     playerWeaponSheathed: () => !!weaponRig.playerWeapon.sheathed,   // AUDIT 24 (wave 42): pacification's drawn-weapon penalty
     currentMinute: () => Math.floor(playerTicker.ownMinutes),
     // GameObjectHelper.CreateEnemyCorpseMarker (:836-839) hands an

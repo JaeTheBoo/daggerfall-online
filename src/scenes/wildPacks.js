@@ -4,8 +4,8 @@
 // grant of a grown pack rolls its marks (net/grantLaw.js); with no grants the pack rolls them itself, once for all of
 // it, by the same rule. The host draws the places and stands the foes. Not a DFU member.
 import { SOLITARY_TYPES } from '../characters/mobile/mobileFactions.js';
-import { GRANT_ELITE_MIN_RENOWN, grantElite, grantMarks } from '../net/grantLaw.js';
-import { eliteRenownOpen } from '../systems/eliteFoes.js';
+import { grantElite, grantMarks } from '../net/grantLaw.js';
+import { packMarksRenown } from '../systems/eliteFoes.js';
 import { grownCount, grownMembers, packPay, packPayOf, packSize, wearPackShare } from '../systems/packGrowth.js';
 import { ownPackLevel } from '../systems/packLevel.js';
 import { partyGroupMembers } from '../systems/party/partyScale.js';
@@ -57,8 +57,7 @@ export const savedPackPay = ({ packPay: pay }) => (packPayOf(pay) < 1 ? { packPa
 export function ownPackMarks(place, rolls = Math.random) {
   if (!place || !packGrew(place.pack)) return null;
   const { pack, index } = place;
-  const renown = eliteRenownOpen() ? GRANT_ELITE_MIN_RENOWN : 0;
-  pack.marks ??= grantMarks(Math.floor(rolls() * 2 ** 32), pack.size, renown, pack.own);
+  pack.marks ??= grantMarks(Math.floor(rolls() * 2 ** 32), pack.size, packMarksRenown(), pack.own);
   return { elite: grantElite(pack.marks, index), champion: pack.marks.c[index] >= 0 ? pack.marks.c[index] : null };
 }
 

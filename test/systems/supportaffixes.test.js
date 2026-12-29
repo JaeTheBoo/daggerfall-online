@@ -130,6 +130,15 @@ test('each kind goes on its own gear alone: footwear, shields, armour, clothing,
   assert.deepEqual(Object.fromEntries(SUPPORT_IDS.map((id) => [id, goesOn(id)])), wanted);
 });
 
+test("the mail and leather sets' own footwear takes the footwear affixes, with their mod on or off", () => {
+  const SOLLERETS = 519;
+  const LEATHER_BOOTS = 523;
+  for (const template of [BOOTS, SOLLERETS, LEATHER_BOOTS])
+    for (const id of ['springstep', 'longStride']) assert.ok(LR.kindGoesOn(id, armour(template)), `${id} ${template}`);
+  const [CUIRASS, GAUNTLETS] = [102, 103];
+  for (const template of [CUIRASS, GAUNTLETS]) assert.equal(LR.kindGoesOn('springstep', armour(template)), false);
+});
+
 test('found gear rolls every kind it can hold, each piece lawful, and a language alone never', () => {
   LR._setProcForTests({ magic: 1000, rare: 1000 });
   for (const make of [ring, garment, armour, sword, () => armour(111), () => armour(BOOTS), () => garment(SHOES)]) {

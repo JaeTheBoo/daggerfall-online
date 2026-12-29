@@ -199,18 +199,18 @@
   },
   {
     "name": "EG-MIGHT-a-bag-of-rings-worn",
-    "file": "src/net/kitMight.js",
-    "old": "      if (n >= cap || (id && seen.has(id))) continue;",
-    "new": "      if (id && seen.has(id)) continue;",
+    "file": "src/net/kitPieces.js",
+    "old": "if (taken >= places || (legendary && seen.has(legendary))) continue;",
+    "new": "if (legendary && seen.has(legendary)) continue;",
     "tests": [
       "test/net/eliteGates/egmight.test.js"
     ]
   },
   {
     "name": "EG-MIGHT-a-legendary-twice-in-a-place",
-    "file": "src/net/kitMight.js",
-    "old": "      const id = it?.rarity === 'legendary' ? it.legendary : null;",
-    "new": "      const id = null;",
+    "file": "src/net/kitPieces.js",
+    "old": "const legendary = piece?.rarity === 'legendary' ? piece.legendary : null;",
+    "new": "const legendary = null;",
     "tests": [
       "test/net/eliteGates/egmight.test.js"
     ]

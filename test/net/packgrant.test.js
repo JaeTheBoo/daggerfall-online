@@ -134,6 +134,7 @@ test('the added members carry no mark, the pack’s own roll as they did, and a 
   }
   assert.ok(leaders > 300, `most packs roll no mark of their own: ${leaders}`);
   // a pack one short of the size, and a pack of the size that did not grow, get none
+  let plain = 0;
   for (let seed = 1; seed <= 200; seed++) {
     const small = grantMarks(seed, PACK_LEADER_SIZE - 1, OWNER_RENOWN, 2),
       first = grantMarks(seed, 2, OWNER_RENOWN);
@@ -143,7 +144,10 @@ test('the added members carry no mark, the pack’s own roll as they did, and a 
       grantMarks(seed, 8, OWNER_RENOWN),
       'a pack that did not grow',
     );
+    const { e, c } = grantMarks(seed, 8, OWNER_RENOWN);
+    if (!e && c.every((trait) => trait === -1)) plain++;
   }
+  assert.ok(plain > 0, 'eight that did not grow may stand with no leader');
 });
 
 test('every member of a grown pack counts against the cell’s ceiling, and the ask is one of the account’s', () => {

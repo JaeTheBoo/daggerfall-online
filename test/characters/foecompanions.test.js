@@ -129,5 +129,10 @@ test("a large grown pack with no elite or champion gets a champion out of the la
 test('the packs of an Elite Dungeon and of a place that sets its own difficulty do not grow', () => {
   const place = (over = {}) => ({ regionIndex: 17, mapTableData: { mapId: 5000, dungeonType: 0 }, ...over });
   assert.equal(packsGrowAt(place()), true);
+  assert.equal(packsGrowAt(place({ regionIndex: 64 })), true, 'a province past the Bay');
+  assert.equal(packsGrowAt(place({ regionIndex: 64, wildRing: 1 })), false, 'a tier of Cyrodiil');
   assert.equal(packsGrowAt(place({ elite: true })), false);
+  assert.equal(packsGrowAt(place({ capital: true })), false, "a capital's castle");
+  assert.equal(packsGrowAt(place({ superTier: true })), false, 'an Abyss Dungeon');
+  assert.equal(packsGrowAt(place({ mapTableData: { mapId: 0, dungeonType: 0 } })), false, 'a made place on no map');
 });

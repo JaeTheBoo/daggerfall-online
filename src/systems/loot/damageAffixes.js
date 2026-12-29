@@ -207,7 +207,7 @@ export const DAMAGE_KINDS = Object.freeze({
     (a) =>
       t(
         'loot.line.blastArrows',
-        'An arrow that hits explodes: {share}% of the hit as fire to enemies within {reach} metres of the target',
+        'An arrow that hits explodes: {share}% of the hit as fire to enemies within {reach} meters of the target',
         { share: a.value, reach: blastReachText(a.value) },
       ),
     { fits: isBow },

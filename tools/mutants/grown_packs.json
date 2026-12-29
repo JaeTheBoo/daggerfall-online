@@ -1,0 +1,420 @@
+[
+  {
+    "name": "PACKS-grow-from-the-first-level",
+    "file": "src/systems/packGrowth.js",
+    "old": "Object.freeze({ from: 10, to: 30, most: 2 })",
+    "new": "Object.freeze({ from: 1, to: 30, most: 2 })",
+    "tests": [
+      "test/characters/foecompanions.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "A pack is as it was up to level 10."
+  },
+  {
+    "name": "PACKS-three-times-as-many",
+    "file": "src/systems/packGrowth.js",
+    "old": "Object.freeze({ from: 10, to: 30, most: 2 })",
+    "new": "Object.freeze({ from: 10, to: 30, most: 3 })",
+    "tests": [
+      "test/characters/foecompanions.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "Twice as many at the most."
+  },
+  {
+    "name": "PACKS-each-pays-in-full",
+    "file": "src/systems/packGrowth.js",
+    "old": "grown > count && count > 0 ? (count + (grown - count) * ADDED_PAY) / grown : 1;",
+    "new": "1;",
+    "tests": [
+      "test/characters/foecompanions.test.js",
+      "test/systems/packshares.test.js"
+    ],
+    "why": "The rewards are shared over the pack."
+  },
+  {
+    "name": "PACKS-an-added-foe-pays-nothing",
+    "file": "src/systems/packGrowth.js",
+    "old": "const ADDED_PAY = 0.5;",
+    "new": "const ADDED_PAY = 0;",
+    "tests": [
+      "test/characters/foecompanions.test.js",
+      "test/systems/packshares.test.js"
+    ],
+    "why": "Each added enemy brings half of one enemy's pay."
+  },
+  {
+    "name": "PACKS-a-share-rounded-to-nothing",
+    "file": "src/systems/packGrowth.js",
+    "old": "Math.max(1, Math.round(amount * share)) : amount;",
+    "new": "Math.round(amount * share) : amount;",
+    "tests": [
+      "test/systems/packshares.test.js"
+    ],
+    "why": "A share is at least 1."
+  },
+  {
+    "name": "PACKS-the-leader-unread",
+    "file": "src/systems/packLevel.js",
+    "old": "packLevelFor(leaderPackLevel(leader?.p?.cl, rest) ?? effectiveLevel(player));",
+    "new": "packLevelFor(effectiveLevel(player));",
+    "tests": [
+      "test/systems/harderenemies.test.js"
+    ],
+    "why": "A party's packs grow by its leader's level."
+  },
+  {
+    "name": "PACKS-grow-with-the-switch-off",
+    "file": "src/systems/packLevel.js",
+    "old": "(harderEnemiesOpen() && lootRarityOn() ? level : 0)",
+    "new": "(lootRarityOn() ? level : 0)",
+    "tests": [
+      "test/systems/harderenemies.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "Off, new packs have the size they had."
+  },
+  {
+    "name": "PACKS-grow-with-the-ladder-off",
+    "file": "src/systems/packLevel.js",
+    "old": "(harderEnemiesOpen() && lootRarityOn() ? level : 0)",
+    "new": "(harderEnemiesOpen() ? level : 0)",
+    "tests": [
+      "test/systems/harderenemies.test.js"
+    ],
+    "why": "Daggerfall's own foes stay as they are."
+  },
+  {
+    "name": "PACKS-an-elite-dungeon-grows",
+    "file": "src/characters/foeCompanions.js",
+    "old": " && location.elite !== true && ",
+    "new": " && ",
+    "tests": [
+      "test/characters/foecompanions.test.js"
+    ],
+    "why": "It stands three at every marker already."
+  },
+  {
+    "name": "PACKS-a-place-of-its-own-difficulty-grows",
+    "file": "src/characters/foeCompanions.js",
+    "old": " && !setsItsOwn(location);",
+    "new": ";",
+    "tests": [
+      "test/characters/foecompanions.test.js",
+      "test/server/packlead.test.js"
+    ],
+    "why": "Main quest dungeons, castles and their like keep theirs."
+  },
+  {
+    "name": "PACKS-the-passive-bring-one",
+    "file": "src/characters/foeCompanions.js",
+    "old": "record.reaction !== 'passive' && !!ENEMY_BASICS",
+    "new": "!!ENEMY_BASICS",
+    "tests": [
+      "test/characters/foecompanions.test.js"
+    ],
+    "why": "An enemy placed to be left alone brings nobody."
+  },
+  {
+    "name": "PACKS-a-companion-marked",
+    "file": "src/characters/foeCompanions.js",
+    "old": "    for (const mark of /** @type {const} */ (['champion', 'eliteFoe', 'eliteSeed'])) delete companion[mark];\n",
+    "new": "",
+    "tests": [
+      "test/characters/foecompanions.test.js"
+    ],
+    "why": "The lead's marks are its own."
+  },
+  {
+    "name": "PACKS-a-companion-leads",
+    "file": "src/characters/foeCompanions.js",
+    "old": "  !companion && (isClassEnemyId",
+    "new": "  (isClassEnemyId",
+    "tests": [
+      "test/characters/foecompanions.test.js"
+    ],
+    "why": "The champion is one of the layout's own."
+  },
+  {
+    "name": "PACKS-a-second-leader",
+    "file": "src/characters/foeCompanions.js",
+    "old": " || pack.some(isMarked)) return;",
+    "new": ") return;",
+    "tests": [
+      "test/characters/foecompanions.test.js"
+    ],
+    "why": "A pack with an elite or a champion gets no other."
+  },
+  {
+    "name": "PACKS-the-room-uncopied",
+    "file": "src/scenes/dungeonPacks.js",
+    "old": "      while (standing > wanted) takeLastDown();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonpacks.test.js"
+    ],
+    "why": "A page follows the room's count down."
+  },
+  {
+    "name": "PACKS-the-room-not-grown-to",
+    "file": "src/scenes/dungeonPacks.js",
+    "old": "      if (standing < wanted) grow().catch((e) => console.error(\"[foes] the room's companion could not stand here:\", e));\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonpacks.test.js"
+    ],
+    "why": "And up."
+  },
+  {
+    "name": "PACKS-a-lone-lead-still-shares",
+    "file": "src/characters/foeCompanions.js",
+    "old": "  delete lead.packPay;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonpacks.test.js"
+    ],
+    "why": "A lead without its companion pays in full."
+  },
+  {
+    "name": "PACKS-a-kept-room-stands-anew",
+    "file": "game-server/src/packLead.js",
+    "old": "  if (kept) return kept.pack ?? 0;\n",
+    "new": "",
+    "tests": [
+      "test/server/packlead.test.js"
+    ],
+    "why": "The dead of a kept room are known by their place."
+  },
+  {
+    "name": "PACKS-the-relay-unasked",
+    "file": "game-server/src/packLead.js",
+    "old": "(account && askLead ? await askLead(account) : null) ?? level;",
+    "new": "level;",
+    "tests": [
+      "test/server/packlead.test.js"
+    ],
+    "why": "The first one in may not be the leader."
+  },
+  {
+    "name": "PACKS-the-levels-door-unsealed",
+    "file": "server/src/gsLead.js",
+    "old": "  if (!ask) return json({ error: 'gs-lead' }, 403);\n",
+    "new": "  if (!ask) return json({ ok: true, lead: 1, rest: [] });\n",
+    "tests": [
+      "test/server/packlead.test.js"
+    ],
+    "why": "Only the game server's sealed ask is answered."
+  },
+  {
+    "name": "PACKS-a-bounty-grows",
+    "file": "src/scenes/wildPacks.js",
+    "old": "      if (fixed) return { members:",
+    "new": "      if (false) return { members:",
+    "tests": [
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "Its pack is the posting's own count."
+  },
+  {
+    "name": "PACKS-two-rolls-a-group",
+    "file": "src/scenes/wildPacks.js",
+    "old": "    if (!growthRolls.has(types)) growthRolls.set(types, rolls());\n",
+    "new": "    growthRolls.set(types, rolls());\n",
+    "tests": [
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "The room is asked for the size that stands."
+  },
+  {
+    "name": "PACKS-a-solitary-kind-in-company",
+    "file": "src/scenes/wildPacks.js",
+    "old": "const added = alone ? 0 : grownCount(",
+    "new": "const added = grownCount(",
+    "tests": [
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "It stays alone."
+  },
+  {
+    "name": "PACKS-the-partys-extra-grows",
+    "file": "src/scenes/wildPacks.js",
+    "old": "const growing = Math.max(1, count - extra);",
+    "new": "const growing = count;",
+    "tests": [
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "What a party adds does not grow."
+  },
+  {
+    "name": "PACKS-grow-on-a-tier",
+    "file": "src/scenes/wildPacks.js",
+    "old": "(tierRing() > 0 ? 0 : ownPackLevel(player, social))",
+    "new": "ownPackLevel(player, social)",
+    "tests": [
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "Its packs are four times as many already."
+  },
+  {
+    "name": "PACKS-the-added-are-marked",
+    "file": "src/net/grantLaw.js",
+    "old": "    if (i >= b) { c.push(-1); continue; }",
+    "new": "    // gone",
+    "tests": [
+      "test/net/packgrant.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "An added member is an ordinary foe."
+  },
+  {
+    "name": "PACKS-no-leader-by-grant",
+    "file": "src/net/grantLaw.js",
+    "old": "if (b < n && n >= GRANT_PACK_LEADER_SIZE && !e &&",
+    "new": "if (false && !e &&",
+    "tests": [
+      "test/net/packgrant.test.js",
+      "test/scenes/wildpacks.test.js"
+    ],
+    "why": "A large pack with no mark has a champion."
+  },
+  {
+    "name": "PACKS-a-leader-for-a-pack-that-did-not-grow",
+    "file": "src/net/grantLaw.js",
+    "old": "if (b < n && n >= GRANT_PACK_LEADER_SIZE",
+    "new": "if (n >= GRANT_PACK_LEADER_SIZE",
+    "tests": [
+      "test/net/packgrant.test.js"
+    ],
+    "why": "An ordinary pack's marks are as they were."
+  },
+  {
+    "name": "PACKS-any-kind-grows",
+    "file": "src/net/grantLaw.js",
+    "old": "b === undefined || (GRANT_GROWN_KINDS.includes(k) && intIn(",
+    "new": "b === undefined || (intIn(",
+    "tests": [
+      "test/net/packgrant.test.js"
+    ],
+    "why": "Encounters, camps and bands alone."
+  },
+  {
+    "name": "PACKS-every-body-carries",
+    "file": "src/systems/foeLootCap.js",
+    "old": "titledFoe(entity) || roll < packPayOf(entity?.packPay);",
+    "new": "true;",
+    "tests": [
+      "test/systems/packshares.test.js"
+    ],
+    "why": "A pack leaves its share of loot."
+  },
+  {
+    "name": "PACKS-an-elites-body-bare",
+    "file": "src/systems/foeLootCap.js",
+    "old": "titledFoe(entity) || roll < packPayOf(entity?.packPay);",
+    "new": "roll < packPayOf(entity?.packPay);",
+    "tests": [
+      "test/systems/packshares.test.js"
+    ],
+    "why": "An elite, a champion and a named foe keep theirs."
+  },
+  {
+    "name": "PACKS-a-quests-item-lost",
+    "file": "src/systems/foeLootCap.js",
+    "old": "item?.questItem || isQuiverArrow(item)",
+    "new": "isQuiverArrow(item)",
+    "tests": [
+      "test/systems/packshares.test.js"
+    ],
+    "why": "A quest's item stays on the body."
+  },
+  {
+    "name": "PACKS-the-servers-body-carries",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!bodyCarriesLoot(foe.entity, packLootRoll(name))) this.boxes.get(canon).bare = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ],
+    "why": "The room's bodies share it too."
+  },
+  {
+    "name": "PACKS-a-kill-says-no-share",
+    "file": "game-server/src/seatEvents.js",
+    "old": "...(p > 1 ? { p } : {}), ...share, ...(rg != null ? { rg } : {}), ...eventOfKill",
+    "new": "...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ],
+    "why": "The server's kill says what its foe pays."
+  },
+  {
+    "name": "PACKS-the-share-unbounded",
+    "file": "src/net/realm/killRenown.js",
+    "old": "if (ev.ps !== undefined && !shareOk(ev.ps, KILL_SHARE_WHOLE - 1)) return false;",
+    "new": "if (false) return false;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ],
+    "why": "A share is less than whole."
+  },
+  {
+    "name": "HARDER-marked-worn-twice",
+    "file": "src/systems/harderFoes.js",
+    "old": "marked: 1 };",
+    "new": "marked: raise.marked };",
+    "tests": [
+      "test/systems/harderenemies.test.js"
+    ],
+    "why": "A mark's health is worn once."
+  },
+  {
+    "name": "HARDER-the-marked-as-plain",
+    "file": "src/systems/harderFoes.js",
+    "old": "  raiseFoeHealth(entity, raise.marked);\n",
+    "new": "",
+    "tests": [
+      "test/systems/harderenemies.test.js"
+    ],
+    "why": "An elite and a champion gain a part of their own."
+  },
+  {
+    "name": "HARDER-the-switch-unread",
+    "file": "src/systems/heroThreat.js",
+    "old": "harderOpen ? HARDER_THREAT.health : HERO_THREAT.level.health",
+    "new": "HARDER_THREAT.health",
+    "tests": [
+      "test/systems/harderenemies.test.js"
+    ],
+    "why": "Off, enemies have the health they had."
+  },
+  {
+    "name": "PACKS-the-ungrown-count-dropped-on-the-wire",
+    "file": "src/net/wire.js",
+    "old": "Object.freeze(['k', 'id', 'kind', 'n', 'b', 'gs',",
+    "new": "Object.freeze(['k', 'id', 'kind', 'n', 'gs',",
+    "tests": [
+      "test/net/packgrant.test.js"
+    ],
+    "why": "The relay hears how many the pack had."
+  },
+  {
+    "name": "PACKS-the-vault-pays-in-full",
+    "file": "server-account/src/renownServed.js",
+    "old": "(s?.[i] ?? KILL_SHARE_WHOLE) / KILL_SHARE_WHOLE",
+    "new": "1",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ],
+    "why": "A share of the Renown is what the vault adds."
+  },
+  {
+    "name": "PACKS-the-home-tells-no-share",
+    "file": "server/src/homeSkills.js",
+    "old": "...(s.some((n) => n < KILL_SHARE_WHOLE) ? { s } : {}), rid",
+    "new": "rid",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ],
+    "why": "The home hands the vault each kill's share."
+  }
+]

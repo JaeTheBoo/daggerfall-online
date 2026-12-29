@@ -302,8 +302,8 @@
   {
     "name": "PSCALE1-no-foes-more-a-wanderer",
     "file": "src/scenes/world.js",
-    "old": "n = wandererCount(hit.mobileType, partyExtraFoes(partySize()), _company);",
-    "new": "n = 1;",
+    "old": "wandererCount(hit.mobileType, _extra, _company), _extra)",
+    "new": "1, _extra)",
     "note": "re-aimed BY CONTENT (FIELD BUGS 2026-10-04e WILD-ROAD): the count asked of roadEncounters.js wandererCount",
     "tests": [
       "test/systems/party/pscale1.test.js",
@@ -312,9 +312,9 @@
   },
   {
     "name": "PSCALE1-camp-does-not-grow",
-    "file": "src/scenes/world.js",
-    "old": "hit.fixed ? hit.mobileTypes : campMembers(hit.mobileTypes)",
-    "new": "hit.fixed ? hit.mobileTypes : hit.mobileTypes",
+    "file": "src/scenes/wildPacks.js",
+    "old": "const own = partyGroupMembers(types, partySize());",
+    "new": "const own = types;",
     "tests": [
       "test/systems/party/pscale1.test.js",
       "test/systems/auditpscale1.test.js"

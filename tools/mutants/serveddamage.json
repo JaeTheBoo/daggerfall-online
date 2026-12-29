@@ -137,8 +137,8 @@
   {
     "name": "SERVED-the-sea-unread",
     "file": "game-server/src/foes.js",
-    "old": ", seatAtSea(this, seat));",
-    "new": ");",
+    "old": "rollNotedAsSeat(seat.sheet, f.entity, roll, seatAtSea(this, seat))",
+    "new": "rollNotedAsSeat(seat.sheet, f.entity, roll)",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
     ]

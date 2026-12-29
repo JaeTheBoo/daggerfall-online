@@ -44,6 +44,9 @@ const TOPS = Object.freeze({
   tongues: 30, bracing: 20, spellguard: 10, tempered: 20, guarding: 10, evasive: 4, vigour: 6, recovery: 15, holdFast: 3,
   wearying: 6, weakening: 3, deepReserve: 6, lasting: 20, magicFind: 18, springstep: 40, longStride: 10, ward: 8,
   healingHands: 18, apothecary: 30, swornMight: 25, swornElement: 15, swornBond: 35, gatherer: 10,
+  // the damage affixes
+  statPct: 11, flurry: 8, venomStrike: 15, openWound: 30, brawn: 3, ruthless: 50, shieldCounter: 40, swiftTechnique: 18,
+  thriftyQuiver: 30, blastArrows: 30, poisonArrows: 35, outnumbered: 3, elementPower: 18,
 });
 
 test('POWER-CEILING THE LADDER: seven rungs in their order, three rolled bands and none above the Legendary, the Legendary band\'s tops and the sigil\'s, all literal (mutants: a rung added; a top raised; a band above the Legendary)', () => {

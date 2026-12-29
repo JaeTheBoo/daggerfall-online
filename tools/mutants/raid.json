@@ -2,8 +2,8 @@
   {
     "name": "RAID-swing-pace-gone",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (!take(banks.get(key), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };",
-    "new": "    void take;",
+    "old": "if (!take(banks.get(key), at, 1 / swingFloorOf(sheet, blow.t.k === 'n'), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };",
+    "new": "void take;",
     "tests": [
       "test/server/bossblows.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "RAID-shaft-lands-nothing",
     "file": "game-server/src/bossBlows.js",
-    "old": "    const d = bossStrike(e, Math.max(0, bowFastDamage(shaft, weighed)), { kind: 'arrow' }).damage + struck.n + bodyFollowUps(sheet, e, rolled, bow, 'arrow');",
-    "new": "    const d = 0 * weighed;",
+    "old": "const d = bossStrike(e, Math.max(0, bowFastDamage(shaft, weighed)), { kind: 'arrow' }).damage + struck.n + bodyFollowUps(sheet, e, rolled, bow, 'arrow', { behind: !!blow.bk, landing: shaftLanding({ ...shaft, technique: tech }, foe) });",
+    "new": "const d = 0 * weighed;",
     "tests": [
       "test/server/bossblows.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "RAID-strike-spell-dropped",
     "file": "game-server/src/bossBlows.js",
-    "old": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee');",
-    "new": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + bodyFollowUps(sheet, e, d, weapon, 'melee');",
+    "old": "{ kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(",
+    "new": "{ kind: 'melee', weapon }).damage + bodyFollowUps(",
     "tests": [
       "test/server/bossblows_terms.test.js"
     ]
@@ -696,8 +696,8 @@
   {
     "name": "RAID-arrows-unspent",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (ammo) ammo.spent++;",
-    "new": "    if (ammo) ammo.spent += 0;",
+    "old": "ammo.spent += 1 - roundsKept(bow);",
+    "new": "ammo.spent += 0;",
     "tests": [
       "test/server/bossblows.test.js"
     ]
@@ -1610,7 +1610,7 @@
   {
     "name": "RAID8-fu-melee-unridden",
     "file": "game-server/src/bossBlows.js",
-    "old": "struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee');",
+    "old": "struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: { times: swing.times } });",
     "new": "struck.n;",
     "tests": [
       "test/server/bossblows_followups.test.js"

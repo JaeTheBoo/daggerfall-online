@@ -41,8 +41,6 @@
 //   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
 //   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
 //   support{kind}   what the affixes that add no damage give together, by kind (loot/supportPowers.js; entitySupport)
-//   might{kind}     what the affixes that add damage give together, by kind (loot/damagePowers.js; entityMight)
-//   statPct{name}   % on an attribute's own points and the `stats` above together (statMods.js liveStatTotal)
 //   magicka         points on the maximum magicka, read beside Renown's (chargen.js defineLiveMaxMagicka), so a save takes
 //                   both off (offlineVitals) and the magery's third is never taken of them (passiveSpecials.js)
 // and, for the item in hand rather than the wearer:
@@ -92,8 +90,8 @@ export const EMPTY_MODS = Object.freeze({
   magicka: 0, // EG15: the maximum magicka's points
   healthPct: 0, // per cent on Daggerfall's own maximum health (chargen.js defineLiveMaxHealth reads it)
   support: Object.freeze({}),
-  might: Object.freeze({}),
-  statPct: Object.freeze({}),
+  might: Object.freeze({}), // what the affixes that add damage give together, by kind (loot/damagePowers.js)
+  statPct: Object.freeze({}), // per cent on an attribute's own points and the `stats` above (statMods.js liveStatTotal)
 });
 /** A fresh, writable record for a fold to fill. */
 export const newMods = () => ({

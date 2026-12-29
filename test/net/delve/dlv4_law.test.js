@@ -343,7 +343,7 @@ test('DLV4 THE SEALS, WHOLE: they rise 3 s, counted and sized by the party then;
   assert.equal(led.p, DP.won);
 });
 
-test('DLV4 A BLOW\'S CAPS: a member\'s hand (four blows a second) and purse (fifteen seconds of their reference damage, three a second back), a shaft or a spell from anywhere in the ward, nothing on a piece already broken (mutants: the hand unread; a shaft held to a swing\'s reach)', () => {
+test('DLV4 A BLOW\'S CAPS: a member\'s hand (five blows a second) and purse (fifteen seconds of their reference damage, three a second back), a shaft or a spell from anywhere in the ward, nothing on a piece already broken (mutants: the hand unread; a shaft held to a swing\'s reach)', () => {
   const s = site(), led = newDelveLedger(s, 'A', 3, T0);
   say(led, 'A', word({ o: 1, lv: 10 }), T0);
   stepDelve(led, T0 + HOLD_GATHER_MS);
@@ -352,7 +352,7 @@ test('DLV4 A BLOW\'S CAPS: a member\'s hand (four blows a second) and purse (fif
   hit(led, s, 'A', 0, 10, t + 1, { pose: far, hit: { r: HIT_KINDS.Shaft } });
   assert.equal(led.hp[0], hp0 - 10, 'a shaft from across the ward');
   for (let k = 0; k < 8; k++) hit(led, s, 'A', 0, 10, t + 2 + k, { pose: far, hit: { r: HIT_KINDS.Spell, q: 100 + k } });
-  assert.equal(led.hp[0], hp0 - 10 - 30, 'a hand of four, three left in it: the rest refused');
+  assert.equal(led.hp[0], hp0 - 10 - 40, 'a hand of five, four left in it: the rest refused');
   assert.ok(led.a.A.bucket < BUCKET_DEPTH_X * dpsRef(10));
 });
 

@@ -515,8 +515,8 @@
   {
     "name": "GSHELD-clock-the-seat-not-told-the-setting",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
-    "new": "kept: room.kept, vitals, foeSpells, rise, bank });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead",
+    "new": "kept: room.kept, vitals, foeSpells, rise, bank, askLead",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

@@ -244,7 +244,7 @@ test('ARENA-FIX 4: a chained beast - targets nobody, nobody targets it, and the 
   const list = undercroftFoes(h, layout);
   assert.deepEqual(list.slice(0, h.beasts.length).map((e) => [e.mobileType, e.reaction, e.arenaChained]), h.beasts.map((b, i) => [b.mobileType, 'passive', i]), 'the chained beasts first');
   assert.deepEqual(list.slice(h.beasts.length), layout.slice(0, h.deep.length), 'then the deep cellars\' own foes, and none nearer the hall');
-  assert.match(D, /const _layoutFoes = foes\.length;[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*for \(const f of foes\) \{\n\s*if \(f\.src\?\.arenaChained == null/, 'the chains tagged after the layout\'s run is measured');
+  assert.match(D, /let _layoutFoes = foes\.length;[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*for \(const f of foes\) \{\n\s*if \(f\.src\?\.arenaChained == null/, 'the chains tagged after the layout\'s run is measured');
   assert.match(D, /for \(let l = 0; l < n && !\(_undercroftHall && undercroftHallNear\(_undercroftHall, lastPlayerFeet\)\); l\+\+\) \{/, 'no rest broken in the hall (UNDERCROFT-DEEP: the deep cellars are a keep\'s)');
   assert.match(D, /if \(!_undercroftHall\) markDungeonChampions\(/);
   assert.match(D, /arenaRole: f\.role \?\? null,/);

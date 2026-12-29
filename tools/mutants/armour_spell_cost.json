@@ -192,8 +192,8 @@
   {
     "name": "ARMOUR-SPELL-COST-the-jade-empty-on-plate",
     "file": "src/systems/loot/gemAffixes.js",
-    "old": "  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;",
-    "new": "  return ARMOUR_LISTS;",
+    "old": "fits: (/** @type {any} */ item) => pieceSpellCost(item) > 0, prized: { jade",
+    "new": "fits: () => false, prized: { jade",
     "tests": [
       "test/systems/unburdened.test.js"
     ],
@@ -202,8 +202,8 @@
   {
     "name": "ARMOUR-SPELL-COST-the-jade-on-leather",
     "file": "src/systems/loot/gemAffixes.js",
-    "old": "  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;",
-    "new": "  return HEAVY_ARMOUR_LISTS;",
+    "old": "fits: (/** @type {any} */ item) => pieceSpellCost(item) > 0, prized: { jade",
+    "new": "fits: () => true, prized: { jade",
     "tests": [
       "test/systems/unburdened.test.js"
     ],

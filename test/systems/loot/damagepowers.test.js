@@ -4,6 +4,7 @@ import '../../modsOff.js';
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ruthlessBlow, ruthlessShare } from '../../../src/combat/criticalMight.js';
+import { calculateAttackDamage, setPlayerAttackHook } from '../../../src/combat/formulas.js';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
 import { setPvpFight } from '../../../src/combat/pvpPotions.js';
 import { computeEntityMods, entityMight } from '../../../src/systems/entityMods.js';
@@ -13,6 +14,7 @@ import { blowMight, spellMight } from '../../../src/systems/loot/damagePowers.js
 import { setPlayerDoor } from '../../../src/systems/playerDoor.js';
 import { setSetsDueling } from '../../../src/systems/sigil/sigilSets.js';
 import { liveStatTotal } from '../../../src/systems/statMods.js';
+import { seededRolls } from '../../../src/systems/seededRolls.js';
 import { _resetForTests, setPref } from '../../../src/systems/uiPrefs.js';
 import { affix, wearSupport } from '../../supportPieces.mjs';
 import { plainPlayer } from '../../tradeoffPieces.mjs';
@@ -120,6 +122,28 @@ test('Ruthless adds to a critical hit’s own bonus, and only against an enemy',
   assert.equal(ruthlessShare(player, foe().entity), 0.3);
   assert.equal(ruthlessShare(player, { isPlayer: true }), 0);
   assert.equal(ruthlessBlow(player, foe().entity, 100), 130);
+});
+
+test('Ruthless raises each critical hit under the game’s own combat rules too, which only make one likelier to land', () => {
+  /** What the 60 swings of `player` did, each with the same rolls whoever swings it. */
+  const swings = (player) => {
+    const told = [];
+    setPlayerAttackHook((blow) => told.push(blow));
+    for (let seed = 1; seed <= 60; seed++) {
+      const target = { ...foe().entity, skills: {}, stats: {}, armorValues: [90, 90, 90, 90, 90, 90, 90] };
+      calculateAttackDamage(player, target, { weapon: sword(), rolls: seededRolls(String(seed)), dfRand: () => 0 });
+    }
+    setPlayerAttackHook(null);
+    return told;
+  };
+  const plain = swings(wearer());
+  const ruthless = swings(wearer([affix('ruthless', 50)]));
+  const criticals = plain.map((blow, i) => i).filter((i) => plain[i].hit && plain[i].critical);
+  assert.ok(criticals.length > 0 && criticals.length < 60, `${criticals.length} critical hits`);
+  plain.forEach((blow, i) => {
+    const more = criticals.includes(i) ? 1.5 : 1;
+    assert.ok(Math.abs(ruthless[i].damage - blow.damage * more) <= 1, `${blow.damage} then ${ruthless[i].damage}`);
+  });
 });
 
 test('Shield Counter waits for a block, and the next hit that lands spends it', () => {

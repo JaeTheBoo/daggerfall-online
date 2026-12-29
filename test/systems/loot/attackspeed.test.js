@@ -134,6 +134,8 @@ test('Thrifty Quiver keeps an arrow by its share of the shots, and the shaft fli
   assert.equal(spendAmmoFor(pack, bow(), { summoned: false }), true);
   assert.equal(ammoCountFor(pack, held), 3, 'a plain bow spends each');
   assert.equal(spendAmmoFor([], held, { summoned: false }), false, 'an empty quiver keeps nothing');
+  assert.equal(spendAmmoFor(pack, held), true);
+  assert.equal(ammoCountFor(pack, held), 2, 'a shot whose shaft cannot carry the word spends its arrow');
   setPvpFight(true);
   assert.equal(roundsKept(held), 0, 'nothing in a fight between players');
   assert.equal(isSummoned(pack[0]), false);

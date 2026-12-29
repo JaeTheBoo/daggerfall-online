@@ -4,7 +4,7 @@
 // own foes, in an order the dungeon's seed sets and no level moves, so the foe at one place in the list is the same
 // companion on every machine and the count alone says which of them stand. The layout's marks are picked before they
 // come and none is theirs, but a large pack with no elite or champion gets a champion out of its own. Pure: the page's
-// build and the game server's both call it. Not a DFU member: DFU stands one foe at each marker.
+// build and the game server's both call it. Not a DFU member.
 import { ENEMY_BASICS, isClassEnemyId } from './enemy/enemyBasics.js';
 import { besideMarker } from './dungeonEnemies.js';
 import { standsBy } from './foeGroups.js';
@@ -16,18 +16,18 @@ import { PACK_LEADER_SIZE, PAIR_PAY, packSize } from '../systems/packGrowth.js';
 import { hashStream, seededRolls } from '../systems/seededRolls.js';
 
 /**
- * A layout's foe record as this rule reads it. `pack` is the place in the list of the enemy a pair stands at, on both of
- * them, `companion` marks the one that came with it, and `packPay` is what each pays of its own rewards.
- * @typedef {import('./foeGroups.js').FoeRecord & { champion?: number | null, eliteFoe?: boolean, eliteSeed?: number,
- *   pack?: number, companion?: boolean, packPay?: number }} PackRecord
- */
-
-/**
  * Whether the packs of the dungeon at `location` grow. Those of an Elite Dungeon, which stands three foes at every
  * marker already, do not, and neither do those of a place that sets its own difficulty.
  * @param {any} location a location as the world builds it
  */
 export const packsGrowAt = (location) => raisesFoesAt(location) && location.elite !== true && !setsItsOwn(location);
+
+/**
+ * A layout's foe record as this rule reads it. `pack` is the place in the list of the enemy a pair stands at, on both of
+ * them, `companion` marks the one that came with it, and `packPay` is what each pays of its own rewards.
+ * @typedef {import('./foeGroups.js').FoeRecord & { champion?: number | null, eliteFoe?: boolean, eliteSeed?: number,
+ *   pack?: number, companion?: boolean, packPay?: number }} PackRecord
+ */
 
 /** Whether an enemy can bring a companion: one the game can draw, that was not placed to be left alone.
  *  @param {PackRecord} record */

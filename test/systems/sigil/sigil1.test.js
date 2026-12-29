@@ -306,7 +306,7 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   const on = W.indexOf("setSigilOnline(params.has('online'));");
   assert.ok(boot >= 0 && on > boot && on < W.indexOf('openWodWorld(', boot), 'online from the boot\'s first lines - before any list is minted');
   assert.match(W, /setRenownLayer\(playerEntity, level\);\s*setSigilRenown\(level\);\s*computeEntityMods\(playerEntity\);\s*return renownNow;/, 'my Renown, where the page adopts it (SET3: and the sets\' stat fold recomputed with it)');
-  assert.match(W, /const xp = renownPartyXp\([^;]*;\s*renownTracker\.earn\(xp, villainMonsterLowers\(playerEntity\.level, renownFoeLevel\(foe\)\)\);\s*sigilDrinks\(xp\);/, 'a kill feeds what it earns');
+  assert.match(W, /const xp = sharedReward\(renownPartyXp\([^;]*;\s*renownTracker\.earn\(xp, villainMonsterLowers\(playerEntity\.level, renownFoeLevel\(foe\)\)\);\s*sigilDrinks\(xp\);/, 'a kill feeds what it earns');
   assert.match(W, /const xp = renownQuestXp\(playerEntity\.level, renownNow\);[^\n]*\s*renownTracker\.earn\(xp, villainQuestLowers\(\)\);[^\n]*\s*sigilDrinks\(xp\);/, 'and a quest');
   assert.match(W, /stockPile\(campStockSource\(wodSiteOf\(p, w\), seatEdicts\.bountyAt\(p\.px, p\.py\)\)\) \?\? campPileItems\(\{ level: playerEntity\.level, gender: playerEntity\.gender, luck: lootLuck\(playerEntity\), bounty: seatEdicts\.bountyAt\(p\.px, p\.py\) \}\);/, 'a World of Daggerfall pile, off the server or the one camp roll');
   assert.match(strip(read('src/systems/loot/pileRolls.js')), /rollLootRarity\(items, pileSource\(dungeonRarityTier\(CAMP_LOOT_LOCATION_INDEX\)\), \{ rolls, luck, level \}\);\s*stampWonWeapons\(items, 1, \{ rolls \}\);/, 'whose sigils it stamps');

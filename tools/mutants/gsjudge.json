@@ -114,8 +114,8 @@
   {
     "name": "GSJUDGE-rounds-stop-on-a-throw",
     "file": "game-server/src/foes.js",
-    "old": "    try {\n      this.shots.step(dt, bodies);\n    } finally {\n      this.spells.step(nowMs, dt);\n    }\n",
-    "new": "    this.shots.step(dt, bodies);\n    this.spells.step(nowMs, dt);\n",
+    "old": "    try {\n      this.shots.step(dt, bodies);\n    } finally {\n      this.spells.step(nowMs, dt);\n      this.wounds.step(this, nowMs);\n    }\n",
+    "new": "    this.shots.step(dt, bodies);\n    this.spells.step(nowMs, dt);\n    this.wounds.step(this, nowMs);\n",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

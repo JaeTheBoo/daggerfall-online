@@ -34,11 +34,11 @@ test('BOUGHT-YOURS the report\'s window, minted off its day: the six rows by nam
   assert.equal(TODAY - OLD, 3);
   assert.equal(brokerTurnText(brokerTurnsIn(SHOT)), '3h 31m');
   assert.deepEqual(brokerStock(TODAY).map((o) => [itemLongName(o.item), offerSetName(o), RARITIES[o.item.rarity].label, stonesText(o.price)]), [
-    ['Guardian\'s Buckler of Skill', 'Malacath\'s Bulwark', 'Rare', '4 Deadlands Embers'],
+    ['Guardian\'s Buckler of the Silver Tongue', 'Malacath\'s Bulwark', 'Rare', '4 Deadlands Embers'],
     ['Adamantium Guardian\'s Cuirass of Skill', 'Dagon\'s Brand', 'Rare', '4 Deadlands Embers'],
     ['Kite Shield of Skill', 'Nocturnal\'s Shroud', 'Rare', '4 Deadlands Embers'],
     ['The Warden', 'Mora\'s Mantle', 'Legendary', '6 Deadlands Embers'],
-    ['Adamantium Warrior\'s Staff of Skill', 'Dagon\'s Brand', 'Rare', '6 Deadlands Embers'],
+    ['Adamantium Warrior\'s Staff of the Mountain', 'Dagon\'s Brand', 'Rare', '6 Deadlands Embers'],
     ['Ruhn\'s Horned Crown', 'Ruhn\'s Regalia', 'Aetheric', '12 Deadlands Embers'],
   ]);
   for (const o of brokerStock(TODAY)) assert.equal(brokerSale(o, { items: [stack(12)], bought: [], day: TODAY }).ok, true, `${o.id} at its shown price`);

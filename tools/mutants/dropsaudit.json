@@ -2,7 +2,7 @@
   {
     "name": "DA-ELITE-SPELLS-instant-unscaled",
     "file": "src/systems/effects.js",
-    "old": "casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e))",
+    "old": "casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e), spell.element)",
     "new": "landedShare(magnitude(e), damageShares[slot])",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
@@ -11,7 +11,7 @@
   {
     "name": "DA-ELITE-SPELLS-rounds-unscaled",
     "file": "src/systems/effects.js",
-    "old": "casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school)",
+    "old": "casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school, a.element)",
     "new": "landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1)",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
@@ -29,8 +29,8 @@
   {
     "name": "DA-ELITE-LEDGE-no-floor-test",
     "file": "src/characters/dungeonEnemies.js",
-    "old": "          if (f == null || Math.abs(f - base) > ELITE_FLOOR_STEP) continue;",
-    "new": "          void f;",
+    "old": "if (under != null && Math.abs(under - base) <= ELITE_FLOOR_STEP) return beside;",
+    "new": "if (under !== undefined) return beside;",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "DA-ELITE-LEDGE-no-quarter-turns",
     "file": "src/characters/dungeonEnemies.js",
-    "old": "      for (const turn of [0, 0.5, -0.5, 1]) {",
-    "new": "      for (const turn of [0]) {",
+    "old": "const COPY_TURNS = [0, 0.5, -0.5, 1];",
+    "new": "const COPY_TURNS = [0];",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]

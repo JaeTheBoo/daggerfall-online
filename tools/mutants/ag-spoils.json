@@ -595,8 +595,8 @@
   {
     "name": "MARK-4-no-mark-on-an-assist",
     "file": "game-server/src/seatEvents.js",
-    "old": "    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...markOf(seat, f), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });",
-    "new": "    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });",
+    "old": "k: 'kill', t, l, as: 1, ...markOf(seat, f), ",
+    "new": "k: 'kill', t, l, as: 1, ",
     "tests": [
       "test/server/gameserver_killrenown.test.js",
       "test/tooling/playtour_spoils.test.js"

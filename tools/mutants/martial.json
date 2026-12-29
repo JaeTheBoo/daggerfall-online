@@ -551,8 +551,8 @@
   {
     "name": "MARTIAL2-the-pace-multiplied",
     "file": "src/characters/weaponStates.js",
-    "old": "  return pct > 0 ? Math.max(SWING_FRAME_MIN, t / (1 + pct / 100)) : t;",
-    "new": "  return pct > 0 ? Math.max(SWING_FRAME_MIN, t * (1 - pct / 100)) : t;",
+    "old": "return pct > 0 ? Math.max(shortestFrame(), t / (1 + pct / 100)) : t;",
+    "new": "return pct > 0 ? Math.max(shortestFrame(), t * (1 - pct / 100)) : t;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -560,8 +560,8 @@
   {
     "name": "MARTIAL2-no-floor",
     "file": "src/characters/weaponStates.js",
-    "old": "  return pct > 0 ? Math.max(SWING_FRAME_MIN, t / (1 + pct / 100)) : t;",
-    "new": "  return pct > 0 ? t / (1 + pct / 100) : t;",
+    "old": "return pct > 0 ? Math.max(shortestFrame(), t / (1 + pct / 100)) : t;",
+    "new": "return pct > 0 ? t / (1 + pct / 100) : t;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

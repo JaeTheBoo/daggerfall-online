@@ -43,16 +43,11 @@ export function standDungeonPacks(enemies, { location, seed, level, packLevel, c
 }
 
 /**
- * What a page's dungeon hands the follower: its `foes`, the layout's first and `layoutRun` of them, its one foe build,
- * and whether it is gone.
+ * Keeps a page's companions to the count the room stands. `host` hands its `foes`, the layout's first and `layoutRun` of
+ * them, its one foe build, and whether it is gone; `takeDown` takes a foe past the layout's run out of the dungeon.
  * @typedef {{ foes: any[], layoutRun: number, dead: () => boolean,
  *   buildFoeAt: (record: any, fallbackFlat: boolean) => Promise<any> }} PackHost
- */
-
-/**
- * Keeps a page's companions to the count the room stands.
- * @param {DungeonPacks} packs @param {PackHost} host
- * @param {(foe: any) => void} takeDown takes a foe past the layout's run out of the dungeon
+ * @param {DungeonPacks} packs @param {PackHost} host @param {(foe: any) => void} takeDown
  */
 export function createPackFollower(packs, host, takeDown) {
   /** How many foes of the layout are its own, which no level moves. */

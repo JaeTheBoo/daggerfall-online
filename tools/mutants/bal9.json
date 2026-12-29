@@ -110,8 +110,8 @@
   {
     "name": "BAL9b-a-resisted-spell-made-one",
     "file": "src/systems/effects.js",
-    "old": "  if (v > 0) {\n    const p = spellPowerMult(ent, target, school == null ? {} : { school });",
-    "new": "  if (v >= 0) {\n    const p = spellPowerMult(ent, target, school == null ? {} : { school });",
+    "old": "if (v > 0) {\n    const p = spellPowerMult(ent, target, { element,",
+    "new": "if (v >= 0) {\n    const p = spellPowerMult(ent, target, { element,",
     "tests": [
       "test/systems/bal9_destruction.test.js"
     ]

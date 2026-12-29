@@ -263,8 +263,8 @@
   {
     "name": "STAFF-PANEL5-FEEDS-members-unchecked",
     "file": "server/src/staffFeedLaw.js",
-    "old": "  r.n <= GRANT_KINDS[/** @type {'enc'|'encr'} */ (r.k)].max &&",
-    "new": "  0 <= GRANT_KINDS[/** @type {'enc'|'encr'} */ (r.k)].max &&",
+    "old": "r.n <= grantMembersMost(r.k) &&",
+    "new": "0 <= grantMembersMost(r.k) &&",
     "why": "an encounter bigger than its kind allows taken",
     "tests": [
       "test/net/staffpanel5feeds_relay.test.js"

@@ -2402,8 +2402,8 @@
   {
     "name": "GSUSES-pair-floor-unread",
     "file": "game-server/src/seatHands.js",
-    "old": "  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
-    "new": "  return SWING_FLOOR_S;",
+    "old": "const floor = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "const floor = SWING_FLOOR_S;",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]
@@ -2411,8 +2411,8 @@
   {
     "name": "GSUSES-pair-floor-kept-for-the-visit",
     "file": "game-server/src/seatHands.js",
-    "old": "  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
-    "new": "  return sheet ? (sheet.floorOnce ??= holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S) : SWING_FLOOR_S;",
+    "old": "const floor = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "const floor = sheet ? (sheet.floorOnce ??= holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S) : SWING_FLOOR_S;",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]
@@ -3299,8 +3299,8 @@
   {
     "name": "GSUSES-hub-answer-unread",
     "file": "server/src/gsKin.js",
-    "old": "    if (Array.isArray(ms))",
-    "new": "    if (false)",
+    "old": "  if (Array.isArray(ms))\n",
+    "new": "  if (false)\n",
     "tests": [
       "test/server/gskin.test.js"
     ]
@@ -3641,8 +3641,8 @@
   {
     "name": "GSUSES-pace-always-again",
     "file": "tools/lib/gsCheatScenarios.mjs",
-    "old": "    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;\n  }",
-    "new": "  }",
+    "old": "    if (sure && spans[spans.length - 1] < FLOOR_WITHIN_MS) break;\n",
+    "new": "",
     "tests": [
       "test/server/gscheatpace.test.js"
     ]

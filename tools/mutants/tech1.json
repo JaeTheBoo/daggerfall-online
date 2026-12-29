@@ -298,8 +298,8 @@
   {
     "name": "TECH1-the-swing-weight-unread",
     "file": "src/combat/playerWeapon.js",
-    "old": "      const blow = techOn(foe) ? scaleBlowDamage(rolled, blowMult(tb, foe)) : rolled;",
-    "new": "      const blow = rolled;",
+    "old": "const blow = techOn(foe) ? scaleBlowDamage(rolled, times) : rolled;",
+    "new": "const blow = rolled;",
     "tests": [
       "test/systems/tech1_runner.test.js"
     ]

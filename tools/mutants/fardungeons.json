@@ -355,8 +355,8 @@
   {
     "name": "FD-server-marks-as-anywhere",
     "file": "game-server/src/foes.js",
-    "old": "this.loot.mark(list, far);",
-    "new": "this.loot.mark(list);",
+    "old": "this.loot.mark(own, far);",
+    "new": "this.loot.mark(own);",
     "tests": [
       "test/server/gameserver_fardungeon.test.js"
     ]

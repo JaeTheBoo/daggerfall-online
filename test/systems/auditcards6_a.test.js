@@ -264,10 +264,10 @@ test('AUDIT CARDS-6 A6: a card\'s value is its worth - one split off a stack (it
 });
 
 test('AUDIT CARDS-6 A7: a boss\'s card taken off the spoils floor is said by its own name - "Card: Valkynaz Ruhn", the plaque\'s and the pack\'s - and every other piece by its own as before (mutant: the stored name)', () => {
-  const seed = 7;
+  const wardensCard = (hoard) => hoard.some((p) => p.item?.templateIndex === 581 && p.item.card === 'valkynaz-ruhn');
+  const seed = [...Array(400).keys()].find((n) => wardensCard(spoilsList(n, 10)));
+  assert.ok(seed !== undefined, 'one of the Gate\'s first hoards carries the Warden\'s card');
   const list = spoilsList(seed, 10);
-  const card = list.find((p) => p.item?.templateIndex === 581);
-  assert.equal(card?.item.card, 'valkynaz-ruhn', 'the Gate\'s hoard at this seed carries the Warden\'s card');
   const said = [];
   const mem = new Map();
   const store = { get: (k) => (mem.has(k) ? JSON.parse(mem.get(k)) : null), set: (k, v) => mem.set(k, JSON.stringify(v)), remove: (k) => mem.delete(k) };

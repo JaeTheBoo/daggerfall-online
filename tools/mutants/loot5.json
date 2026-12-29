@@ -56,8 +56,8 @@
   {
     "name": "LOOT5-the-venom-never-doubled",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        flat += Math.floor(p.flat * (share(target) < 0.5 ? 2 : 1) * elementShare(target, 'poison'));",
-    "new": "        flat += Math.floor(p.flat * elementShare(target, 'poison'));",
+    "old": "p.flat * (share(target) < 0.5 ? 2 : 1) * elementShare(target, 'poison')",
+    "new": "p.flat * elementShare(target, 'poison')",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]
@@ -118,9 +118,9 @@
   },
   {
     "name": "LOOT5-the-quake-everywhere",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "        flat2(f.ai.feet, feet) <= metres &&\n        (!door.clear || door.clear(feet, f.ai.feet)),",
-    "new": "        (!door.clear || door.clear(feet, f.ai.feet)),",
+    "file": "src/systems/loot/foeReach.js",
+    "old": "        apartOnGround(foe.ai.feet, feet) <= metres &&\n",
+    "new": "",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]
@@ -291,8 +291,8 @@
   {
     "name": "LOOT5-tribute-flat",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        const g = p.gold * Math.max(1, foe.level | 0);",
-    "new": "        const g = p.gold;",
+    "old": "sharedReward(p.gold * Math.max(1, foe.level | 0), packPayOf(foe.packPay))",
+    "new": "sharedReward(p.gold, packPayOf(foe.packPay))",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

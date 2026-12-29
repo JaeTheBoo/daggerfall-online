@@ -92,6 +92,9 @@ export const ELITE_FOE_MIN_RENOWN = 5;
 /** RENOWN-GATE: does the page's Renown open an elite of its own? Offline always (sigil.js renownOpens).
  *  @param {{ online?: boolean, renown?: number|null }} [o] */
 export const eliteRenownOpen = (o) => renownOpens(ELITE_FOE_MIN_RENOWN, o);
+/** The Renown a pack that rolls its own marks rolls them at (net/grantLaw.js grantMarks): an elite's least where the
+ *  page's Renown opens one, else none. */
+export const packMarksRenown = () => (eliteRenownOpen() ? ELITE_FOE_MIN_RENOWN : 0);
 
 /** ELITE-FLOOR: may this freshly built foe stand as an elite? Never under ELITE_FOE_MIN_LEVEL, never the city watch,
  *  never an ally - LOOT7's own exclusions (systems/champions.js applyChampion). */

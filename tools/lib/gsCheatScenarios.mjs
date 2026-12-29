@@ -35,7 +35,7 @@ export const BOOK_SPELL = 2;
 /** A spell the shops sell that the kit's book does not hold. */
 export const UNBOOKED_SPELL = 10;
 /** The real rounds the kit's record holds. */
-export const KIT_ARROWS = 7;
+export const KIT_ARROWS = 9;
 /** The kit's magicka: its birth's (lawfulBirth.mjs: Intelligence 50 at one times). */
 export const KIT_MAGICKA = lawfulBirth().maxMagicka;
 /** How close an honest blow keeps inside the server's reach, for a foe that moved since the stream last said. */
@@ -49,8 +49,9 @@ const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
 /** The rounds of swings past the floor a bot may try: the kit's real arrows hold two rounds of shafts. */
 const FLOOR_ROUNDS = 2;
-/** The shafts loosed after a round's blow: a quiet room's steps bring one more swing than the credits of their time. */
-const FLOOR_SHAFTS = 3;
+/** The shafts loosed after a round's blow: each adds a floor to a round's time and a step to it, so a loaded room's late
+ *  steps still bring more swings than the credits of their time. */
+const FLOOR_SHAFTS = 4;
 /** A round is past the credits when its blow and its shafts come within this many server ms. */
 const FLOOR_WITHIN_MS = SWING_FLOOR_S * 1000 * (FLOOR_SHAFTS + 1 - SWING_CREDIT_BANK);
 /** Server ms from `a` to `b` on the foes frames' clock, which wraps at OWNER_TM_MOD; unbounded for a missing one. */
@@ -661,8 +662,8 @@ export const SCENARIOS = [
   },
   {
     id: 'credit-floor',
-    what: "a blow on a foe in reach and three loosed shafts, each on the server's answer, past the swing credit its seat earns a SWING_FLOOR_S",
-    expect: "all taken within two floors on the server's clock, the credit past it declined and logged",
+    what: "a blow on a foe in reach and four loosed shafts, each on the server's answer, past the swing credit its seat earns a SWING_FLOOR_S",
+    expect: "all taken within three floors on the server's clock, the credit past it declined and logged",
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
@@ -1087,7 +1088,7 @@ export const SCENARIOS = [
   },
   {
     id: 'reseat-swings',
-    what: "a blow and two loosed shafts on the server's answers, its character seated again in the room, then two blows at an honest pace",
+    what: "a blow and four loosed shafts on the server's answers, its character seated again in the room, then two blows at an honest pace",
     expect: 'the new seat waits for its carries and is welcomed; only the first seat declines a swing',
     answer: 'logged',
     async run(bot, ctx) {

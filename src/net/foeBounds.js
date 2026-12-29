@@ -14,14 +14,12 @@
 //     (systems/skillSoftcap.js progressionScaling, the wilderness by night at its worst, the hero at its worst) - a
 //     champion's 2 x its trait (`cp`, never with `z`) - either's health for its player's level, on no tiered ground - a
 //     revenant's rank, wrath and the Dread (`nm`) - the wild zone's 4 x its heart ring - a Greater Giant x10 (`gg`) - a
-//     Rite's Summoner x3 (a class foe in a camp - the rite's faithful are one, the frame's `cz` - scenes/riteHost.js
-//     riteFoe), or a fallen star's coven x2 (any foe in a camp - a star's are one - scenes/starfall/starfallHost.js
-//     toughen; STAR-TUNE); and
-//     the City Watch's own (scenes/cityGuards.js: its class roll, the open zone's x10);
+//     Rite's Summoner x3 (a class foe in a camp, the frame's `cz` - scenes/riteHost.js riteFoe), or a fallen star's coven
+//     x2 (any foe in a camp - scenes/starfall/starfallHost.js toughen); and the City Watch's own (scenes/cityGuards.js: its class roll, the open zone's x10);
 //   - a dungeon's foe (scenes/dungeonContext.js buildFoeAt): its base - a Super dungeon's x4 and a Stalwart champion's x3
 //     (more than its elites' x9), or an Elite Dungeon's elite's x7 and its health for its player's level - progression at
-//     a Dragon's Den's worst - the wild dungeon's 4 x 2. The record carries no
-//     `z`, `cp` or `nm` there (dungeonContext.js roomRecord), so the worst is taken; a revenant's lair stand is under it
+//     a Dragon's Den's worst - the wild dungeon's 4 x 2. The record carries no `z`, `cp` or `nm` there (dungeonContext.js
+//     roomRecord), so the worst is taken; a revenant's lair stand is under it
 //     (_spawnEncounter's record has no tier and no champion - dungeonContext.js marks the layout's alone - so its rank,
 //     wrath and the Dread, x5.85 after the same progression and zone, never reach the layout's x12).
 // A class foe's base is DFU's roll at its worst: 10 + its level x the most hit points a level any class gives

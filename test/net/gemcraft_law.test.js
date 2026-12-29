@@ -119,7 +119,7 @@ test('every gem has a Common list on every kind of gear, each affix one that gea
       lists = gemListsFor(shape);
     assert.ok(lists, made.id);
     for (const gem of GEM_IDS) {
-      assert.ok(lists[gem].common.length >= 2 && lists[gem].common.length <= 9, `${made.id} ${gem}`);
+      assert.ok(lists[gem].common.length >= 2 && lists[gem].common.length <= 10, `${made.id} ${gem}`);
       for (const row of [...lists[gem].common, ...lists[gem].prized])
         assert.ok(AFFIX_KINDS[row.id].groups.includes(shape.group), `${made.id} ${gem} ${gemAffixKey(row)}`);
       assert.ok(Math.abs(listChances(gem, shape, 'common').reduce((sum, row) => sum + row.chance, 0) - 100) < 1e-9);

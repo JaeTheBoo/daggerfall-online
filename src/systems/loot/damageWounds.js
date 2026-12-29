@@ -14,7 +14,8 @@ import { ARROW_POISON_SHARE, blastReach } from './damageRules.js';
 import { elementShare, near } from './foeReach.js';
 import { FoeWounds } from './foeWounds.js';
 
-/** The page player's own wounds, for a door that keeps none. */
+/** The page player's own wounds, for a door that keeps none: a game server's names its room's book and time in ms as
+ *  `wounds` ({ book, at }). */
 const pageWounds = new FoeWounds();
 let pageClock = () => performance.now();
 /** The time a scene's wounds run on: a game server's room its own, the page its clock. @param {any} door */

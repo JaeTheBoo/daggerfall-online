@@ -65,9 +65,10 @@ test('line worth: a slayer line pays double against the undead, Daedra and anima
 });
 
 test('line worth: every other kind pays its points, so its card reads as it did', () => {
-  for (const id of Object.keys(AFFIX_KINDS).filter((kind) => !['thorns', 'wellspring', 'slayer', 'holdFast'].includes(kind)))
+  for (const id of Object.keys(AFFIX_KINDS).filter((kind) => !['thorns', 'wellspring', 'slayer', 'holdFast', 'brawn'].includes(kind)))
     assert.equal(lineWorth(id, null, 7), 7, id);
   assert.equal(lineWorth('holdFast', null, 3), 1.5, 'half a per cent a point');
+  assert.deepEqual([1, 2, 3].map((points) => lineWorth('brawn', null, points)), [20, 12, 8], 'the Strength a per cent more asks for');
   assert.equal(worthText('focus', null, '7 to 10'), '7 to 10');
   assert.equal(worthText('thorns', null, '6 to 10'), '35 to 50', 'a band in words reads as worth');
   assert.equal(worthText('wellspring', null, '7-10'), '3.5-5');
