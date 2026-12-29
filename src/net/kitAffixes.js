@@ -7,7 +7,7 @@ import { DAMAGE_ELEMENTS, mostDamageOf } from '../systems/loot/damageAffixes.js'
 import { ARROW_POISON_SHARE, OUTNUMBERED_FOES, outnumberedMore } from '../systems/loot/damageRules.js';
 import { brawnStrength, lineWorth } from '../systems/loot/lineWorth.js';
 import { SKILLS } from '../systems/skills.js';
-import { linesOf, sumOf, wornBest } from './kitPieces.js';
+import { kindLinesOf, sumOf, wornBest } from './kitPieces.js';
 
 /** What a critical strike adds for each step of its skill, and how many points a step is (combat/pcaao.js). */
 const CRITICAL_PER_STEP = 0.05;
@@ -16,7 +16,7 @@ const CRITICAL_STEP = 5;
 /** What one piece's lines of a kind pay. @param {any} piece @param {string} id @param {string} [param] */
 const paidBy = (piece, id, param) =>
   sumOf(
-    linesOf(piece, id)
+    kindLinesOf(piece, id)
       .filter((line) => param === undefined || line.param === param)
       .map((line) => lineWorth(line.id, line.param, line.value)),
   );
@@ -37,14 +37,14 @@ function kitGives(worn, inHand, id, param) {
 
 /** The weapon's own points of a kind that counts for its own hits alone. @param {any} weapon @param {string} id */
 const weaponGives = (weapon, id) =>
-  weapon ? Math.min(mostDamageOf(id), sumOf(linesOf(weapon, id).map((line) => line.value))) : 0;
+  weapon ? Math.min(mostDamageOf(id), sumOf(kindLinesOf(weapon, id).map((line) => line.value))) : 0;
 
 /** The Strength of a save with its worn gear's points and shares on it. @param {any} save @param {any[]} worn @param {any[]} inHand */
 function strengthOf(save, worn, inHand) {
   const own = Number(save?.stats?.strength) || 0;
   const points = (/** @type {any} */ piece) =>
     sumOf(
-      linesOf(piece, 'stat')
+      kindLinesOf(piece, 'stat')
         .filter((line) => line.param === 'strength')
         .map((line) => line.value),
     );

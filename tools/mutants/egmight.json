@@ -236,7 +236,7 @@
   {
     "name": "EG-MIGHT-no-roll",
     "file": "src/net/kitMight.js",
-    "old": "      roll: w ? sumOf(linesOf(w, 'damage').map((a) => a.value)) : 0,",
+    "old": "      roll: w ? sumOf(kindLinesOf(w, 'damage').map((a) => a.value)) : 0,",
     "new": "      roll: 0,",
     "tests": [
       "test/net/eliteGates/egmight.test.js"
@@ -398,8 +398,8 @@
   {
     "name": "EG-MIGHT-potency-past-its-cap",
     "file": "src/net/kitMight.js",
-    "old": "Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value))))",
-    "new": "wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value)))",
+    "old": "Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(kindLinesOf(it, 'potency').map((a) => a.value))))",
+    "new": "wornBest(worn, (it) => sumOf(kindLinesOf(it, 'potency').map((a) => a.value)))",
     "tests": [
       "test/net/eliteGates/egmight.test.js"
     ]

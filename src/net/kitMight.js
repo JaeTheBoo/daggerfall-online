@@ -27,7 +27,7 @@ import { PATH_BY_ID, PATH_SPELL_MOST } from '../systems/arcanePaths.js';
 import { blowPct, statDef, pctOf } from './firmament/firmamentLaw.js';
 import { mightOf } from './mightLaw.js';
 import { affixBlow, affixWhole, affixSpell } from './kitAffixes.js';
-import { linesOf, placesOf, sumOf, wornBest } from './kitPieces.js';
+import { kindLinesOf, placesOf, sumOf, wornBest } from './kitPieces.js';
 
 /** The places a set fills at once (sigilSets.js SET_PLACES: seven body pieces, the left hand, the right). */
 export const KIT_SET_PLACES = SET_BODY_SLOTS.length + 2;
@@ -129,7 +129,7 @@ function setsPart(/** @type {any[]} */ pack) {
 }
 
 /** A piece's points on weapon skill `s`: its skill lines and its Enhances Skill enchantments (enchantments.js's +15 each). */
-const skillPoints = (/** @type {any} */ it, /** @type {number} */ s) => sumOf(linesOf(it, 'skill').filter((a) => a.param === s).map((a) => a.value))
+const skillPoints = (/** @type {any} */ it, /** @type {number} */ s) => sumOf(kindLinesOf(it, 'skill').filter((a) => a.param === s).map((a) => a.value))
   + ENHANCE_SKILL_MOD * (Array.isArray(it?.enchantments) ? it.enchantments.filter((e) => e?.type === ENCHANTMENT_TYPES.EnhancesSkill && e.param === s).length : 0);
 /** The sky's capped points on skill `s` (firmamentPowers.js firmamentFold), off the save's own value. */
 function firmSkill(/** @type {Record<string, number>} */ firm, /** @type {number} */ s, /** @type {any[]} */ sk) {
@@ -166,7 +166,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
     const inHand = inHandWith(pack, w);
     const tradeoffs = tradeoffsOn([...worn, ...inHand]);
     const groups = new Map();
-    for (const a of w ? linesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + slayerShare(a.param, a.value));
+    for (const a of w ? kindLinesOf(w, 'slayer') : []) groups.set(a.param, (groups.get(a.param) ?? 0) + slayerShare(a.param, a.value));
     const slayer = Math.max(0, ...groups.values());
     const mark = w && getItemHands(w) !== ITEM_HANDS.Both
       ? Math.max(0, ...pack.filter((x) => isWeapon(x) && x !== w).flatMap((x) => idsOf(x).map((id) => (powerOf(id)?.kind === 'broadside' ? blowOf(id, 'struck') : 0)))) : 0;
@@ -174,7 +174,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
     const ownBlow = (/** @type {string} */ m) => sumOf([...own].map((id) => (powerOf(id)?.kind === 'broadside' ? 0 : blowOf(id, m))));
     const loot = Math.max(...['fresh', 'struck'].map((m) => slayer + ownBlow(m) + wornPowers(worn, m, own) + (m === 'struck' ? mark : 0)));
     const p = {
-      roll: w ? sumOf(linesOf(w, 'damage').map((a) => a.value)) : 0,
+      roll: w ? sumOf(kindLinesOf(w, 'damage').map((a) => a.value)) : 0,
       heirloom: w && isHeirloom(w) ? HEIRLOOM_DAMAGE_PER_GEN * Math.min(HEIRLOOM_GEN_MAX, w.heirloom.gen | 0) : 0,
       loot: Math.min(BLOW_TOPS.loot, loot + (tradeoffs.has('glassEdge') ? TRADEOFF.glassEdge.blow : 0) + affixBlow(save, worn, inHand)),
       sigil: w ? Math.min(BLOW_TOPS.sigil, sigilPercent(w.sigil, ANY_RENOWN)) : 0,
@@ -199,7 +199,7 @@ export function kitMightParts(save, lawful, { firm = {} } = {}) {
   const school = Math.max(1, ...MAGIC_SKILLS.map((s) => 1 + climbOf(sk, mastered, s) * SCHOOL_POTENCY_PER_POINT));
   const surge = Math.max(0, ...worn.flatMap((it) => idsOf(it).map((id) => (powerOf(id)?.kind === 'surge' ? powerOf(id).pct : 0))));
   const tradeoffs = tradeoffsOn(pack);
-  const potency = Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(linesOf(it, 'potency').map((a) => a.value))));
+  const potency = Math.min(POTENCY_CAP, wornBest(worn, (it) => sumOf(kindLinesOf(it, 'potency').map((a) => a.value))));
   const loot = Math.min(SPELL_POWER_MOST, potency + surge + (tradeoffs.has('overchannel') ? TRADEOFF.overchannel.spell : 0) + Math.max(...[null, ...pack.filter(isWeapon)].map((w) => affixSpell(worn, inHandWith(pack, w)))));
   const swing = tradeoffs.has('gambler') ? TRADEOFF.gambler.most / 100 : 1;
   const arcane = typeof save?.arcanePath === 'string' && PATH_BY_ID[save.arcanePath] ? /** @type {any} */ (PATH_SPELL_MOST)[save.arcanePath] ?? 0 : 0;

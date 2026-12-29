@@ -9,7 +9,7 @@ import { readLines, validAffix } from '../systems/loot/lootRarity.js';
 export const sumOf = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
 
 /** A piece's valid lines of kind `id`, as its card reads them. @param {any} piece @param {string} id @returns {any[]} */
-export const linesOf = (piece, id) => readLines(piece).filter((line) => validAffix(line) && line.id === id);
+export const kindLinesOf = (piece, id) => readLines(piece).filter((line) => validAffix(line) && line.id === id);
 
 /** The places a piece is worn in, as the equip table chooses them: none, one, or a pair's two (rings, bracers).
  *  @param {any} piece @returns {number[]} */
