@@ -11,6 +11,7 @@ import { hasSpecialAbility, SPECIAL_ABILITY, restIgnoresNoRegen } from './rest/r
 import { registerMagicRoundHook } from './worldTick.js';
 import { manaMine } from './playerHeal.js';
 import { ownPowers, servedRecord } from './ownPowers.js';
+import { wornHpOn } from './renownLayer.js';
 
 /** Per cent of the maximum magicka each point of live Willpower restores a magic round. */
 export const WILLPOWER_REGEN_PER_POINT = 0.006;
@@ -28,21 +29,21 @@ export const willpowerRegenPct = (entity) => Math.max(0, liveStat(entity ?? {}, 
 export const regeneratesMagicka = (entity) =>
   !(hasSpecialAbility(entity?.career, SPECIAL_ABILITY.NoRegenSpellPoints) && !restIgnoresNoRegen());
 
-/** What the last round read of each entity's Endurance health, so a fall is seen. */
-const _enduranceHp = new WeakMap();
+/** What the last round read of the health each entity's Endurance and worn Vigour lend it, so a fall is seen. */
+const _lentHp = new WeakMap();
 
 /**
- * The round for MY entity: the health an ended Endurance bonus lent taken back, down to the lower maximum, then
- * Willpower's magicka.
+ * The round for MY entity: the health an ended Endurance bonus or a piece taken off lent is taken back, down to the
+ * lower maximum, then Willpower's magicka.
  * @param {any} entity
  */
 export function attributeVitalsRound(entity) {
   if (!ownPowers(entity) || servedRecord(entity)) return;
-  const enduranceHp = enduranceHealthOf(entity);
-  const was = _enduranceHp.get(entity) ?? enduranceHp;
-  _enduranceHp.set(entity, enduranceHp);
-  if (enduranceHp < was && entity.health > entity.maxHealth)
-    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));
+  const lentHp = enduranceHealthOf(entity) + wornHpOn(entity, entity.rawMaxHealth);
+  const was = _lentHp.get(entity) ?? lentHp;
+  _lentHp.set(entity, lentHp);
+  if (lentHp < was && entity.health > entity.maxHealth)
+    entity.health = Math.max(entity.maxHealth, entity.health - (was - lentHp));
   if (!(entity.health > 0) || !(entity.maxMagicka > 0) || !Number.isFinite(entity.magicka)) return;
   if (entity.magicka >= entity.maxMagicka || !regeneratesMagicka(entity)) return;
   manaMine(entity, (entity.maxMagicka * willpowerRegenPct(entity)) / 100);

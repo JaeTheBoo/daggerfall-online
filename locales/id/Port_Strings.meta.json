@@ -14059,14 +14059,19 @@
   "tr": "8700cbb44b73",
   "by": "claude-in-session"
  },
- "enchant.gildedName": {
-  "en": "7112548c12b9",
-  "tr": "1b30d73e4782",
-  "by": "claude-in-session"
- },
  "enchant.overcharged.one": {
   "en": "db53af868685",
   "tr": "32a9ab861b81",
+  "by": "claude-in-session"
+ },
+ "enchant.ownName": {
+  "en": "ef97c5ddcc1a",
+  "tr": "b92c62088cd9",
+  "by": "claude-in-session"
+ },
+ "enchant.refused": {
+  "en": "b7f0443652f9",
+  "tr": "ace253b82f51",
   "by": "claude-in-session"
  },
  "enchant.soulGone": {
@@ -21714,9 +21719,124 @@
   "tr": "b3458990d7f8",
   "by": "claude-in-session"
  },
+ "loot.chaos.cracked": {
+  "en": "796c6f0dc555",
+  "tr": "de20d68d7a8b",
+  "by": "claude-in-session"
+ },
+ "loot.chaos.overcharged": {
+  "en": "eecce66533bf",
+  "tr": "42ad9fb59088",
+  "by": "claude-in-session"
+ },
+ "loot.line.apothecary": {
+  "en": "ad47bb43df38",
+  "tr": "ad45f6610023",
+  "by": "claude-in-session"
+ },
+ "loot.line.bracing": {
+  "en": "a9c218a0b652",
+  "tr": "a7880c821cbb",
+  "by": "claude-in-session"
+ },
+ "loot.line.deepReserve": {
+  "en": "c677642b4f4c",
+  "tr": "a9272c7eda23",
+  "by": "claude-in-session"
+ },
+ "loot.line.evasive": {
+  "en": "e5170355d5ae",
+  "tr": "12d5192a4819",
+  "by": "claude-in-session"
+ },
+ "loot.line.gatherer": {
+  "en": "da19505a881b",
+  "tr": "9bfed6c72fe0",
+  "by": "claude-in-session"
+ },
+ "loot.line.guarding": {
+  "en": "894fb1e18506",
+  "tr": "38519351ece4",
+  "by": "claude-in-session"
+ },
+ "loot.line.healingHands": {
+  "en": "6a330bb1ea8f",
+  "tr": "ec80b29e60d3",
+  "by": "claude-in-session"
+ },
+ "loot.line.holdFast": {
+  "en": "ce8b09136b3e",
+  "tr": "9173b1d59dd6",
+  "by": "claude-in-session"
+ },
+ "loot.line.lasting": {
+  "en": "259692b44d23",
+  "tr": "ab61fbdc62cc",
+  "by": "claude-in-session"
+ },
+ "loot.line.longStride": {
+  "en": "ac18abe9a9ff",
+  "tr": "4995d75037f7",
+  "by": "claude-in-session"
+ },
+ "loot.line.magicFind": {
+  "en": "46d6a3315c3a",
+  "tr": "c4847f3c1da9",
+  "by": "claude-in-session"
+ },
+ "loot.line.recovery": {
+  "en": "6565d8bbe5cb",
+  "tr": "9dcc68a0716e",
+  "by": "claude-in-session"
+ },
+ "loot.line.spellguard": {
+  "en": "14d07d744df0",
+  "tr": "690b2222e9e3",
+  "by": "claude-in-session"
+ },
+ "loot.line.springstep": {
+  "en": "312075614da6",
+  "tr": "8fcd6e91238e",
+  "by": "claude-in-session"
+ },
+ "loot.line.swornBond": {
+  "en": "5a5bedfc6c6a",
+  "tr": "a58f317f31a5",
+  "by": "claude-in-session"
+ },
+ "loot.line.swornElement.fire": {
+  "en": "f130e09224ff",
+  "tr": "cff009826a7b",
+  "by": "claude-in-session"
+ },
+ "loot.line.swornElement.frost": {
+  "en": "80ac02946ae7",
+  "tr": "efc2cc19d135",
+  "by": "claude-in-session"
+ },
+ "loot.line.swornElement.shock": {
+  "en": "94ac09ce6023",
+  "tr": "8a79a49f387d",
+  "by": "claude-in-session"
+ },
+ "loot.line.swornMight": {
+  "en": "a29c66ef9ec9",
+  "tr": "209a98dab52d",
+  "by": "claude-in-session"
+ },
+ "loot.line.tempered": {
+  "en": "0b61cfe575e8",
+  "tr": "4ae593b56eb5",
+  "by": "claude-in-session"
+ },
  "loot.line.thorns": {
   "en": "796d790a70cb",
   "tr": "962d6a8a727d",
+  "by": "claude-in-session"
+ },
+ "loot.line.tongues": {
+  "en": "be491ca557cd",
+  "tr": "812b50ae5fad",
   "by": "claude-in-session"
  },
  "loot.line.unburdened": {
@@ -21727,6 +21847,151 @@
  "loot.line.unburdened.asleep": {
   "en": "8c983a2818c9",
   "tr": "a9d664265538",
+  "by": "claude-in-session"
+ },
+ "loot.line.vigour": {
+  "en": "5be1e22d247a",
+  "tr": "48c3973deb58",
+  "by": "claude-in-session"
+ },
+ "loot.line.ward": {
+  "en": "81782dba6438",
+  "tr": "2bab49a91365",
+  "by": "claude-in-session"
+ },
+ "loot.line.weakening": {
+  "en": "a510e6c2b6b7",
+  "tr": "58788ac45b42",
+  "by": "claude-in-session"
+ },
+ "loot.line.wearying": {
+  "en": "df87d6af3d82",
+  "tr": "30f07c29eec3",
+  "by": "claude-in-session"
+ },
+ "loot.name.apothecary": {
+  "en": "3edecdc8eeb4",
+  "tr": "886ad3e65e02",
+  "by": "claude-in-session"
+ },
+ "loot.name.bracing": {
+  "en": "ca5477940a3d",
+  "tr": "1eab699528d1",
+  "by": "claude-in-session"
+ },
+ "loot.name.deepReserve": {
+  "en": "a25e40015eaf",
+  "tr": "da8607ea4875",
+  "by": "claude-in-session"
+ },
+ "loot.name.evasive": {
+  "en": "98e057c7bea1",
+  "tr": "2d144a42b57d",
+  "by": "claude-in-session"
+ },
+ "loot.name.gatherer": {
+  "en": "a65947580c2b",
+  "tr": "2e5167df53a8",
+  "by": "claude-in-session"
+ },
+ "loot.name.guarding": {
+  "en": "3079d60c524d",
+  "tr": "af3425314e48",
+  "by": "claude-in-session"
+ },
+ "loot.name.healingHands": {
+  "en": "0e442335ed4a",
+  "tr": "2906e632cfda",
+  "by": "claude-in-session"
+ },
+ "loot.name.holdFast": {
+  "en": "3ac06fde8c81",
+  "tr": "f7e3c49fc75d",
+  "by": "claude-in-session"
+ },
+ "loot.name.lasting": {
+  "en": "8de501fe3c04",
+  "tr": "fc7465a214cb",
+  "by": "claude-in-session"
+ },
+ "loot.name.longStride": {
+  "en": "27e43b172d81",
+  "tr": "e1c158a945f1",
+  "by": "claude-in-session"
+ },
+ "loot.name.magicFind": {
+  "en": "e9c96b870c61",
+  "tr": "166824afe8ea",
+  "by": "claude-in-session"
+ },
+ "loot.name.recovery": {
+  "en": "ea924f72d31e",
+  "tr": "7927841a202f",
+  "by": "claude-in-session"
+ },
+ "loot.name.spellguard": {
+  "en": "256d54898c48",
+  "tr": "56195dc427e5",
+  "by": "claude-in-session"
+ },
+ "loot.name.springstep": {
+  "en": "e50edac39802",
+  "tr": "139c8bcc49fb",
+  "by": "claude-in-session"
+ },
+ "loot.name.swornBond": {
+  "en": "d773f3ea834d",
+  "tr": "164101530160",
+  "by": "claude-in-session"
+ },
+ "loot.name.swornElement.fire": {
+  "en": "5c775d224dc4",
+  "tr": "fcbe73a174b0",
+  "by": "claude-in-session"
+ },
+ "loot.name.swornElement.frost": {
+  "en": "402ccb9352e1",
+  "tr": "58d37e3432a7",
+  "by": "claude-in-session"
+ },
+ "loot.name.swornElement.shock": {
+  "en": "a4c59dbea916",
+  "tr": "13fddab3c9dc",
+  "by": "claude-in-session"
+ },
+ "loot.name.swornMight": {
+  "en": "70356b044131",
+  "tr": "be90e403af8a",
+  "by": "claude-in-session"
+ },
+ "loot.name.tempered": {
+  "en": "7f402b219673",
+  "tr": "bb9ec60f1825",
+  "by": "claude-in-session"
+ },
+ "loot.name.tongues": {
+  "en": "56488c32a9fb",
+  "tr": "94ce2cc0b820",
+  "by": "claude-in-session"
+ },
+ "loot.name.vigour": {
+  "en": "6d02509ac3fe",
+  "tr": "4cd1c4ab2058",
+  "by": "claude-in-session"
+ },
+ "loot.name.ward": {
+  "en": "31d20079cb16",
+  "tr": "c66039aba0d4",
+  "by": "claude-in-session"
+ },
+ "loot.name.weakening": {
+  "en": "bc21f33c462d",
+  "tr": "2b572cc1242a",
+  "by": "claude-in-session"
+ },
+ "loot.name.wearying": {
+  "en": "20452bf0f11a",
+  "tr": "3bf48936ce39",
   "by": "claude-in-session"
  },
  "loot.room.lapsed": {
@@ -49919,9 +50184,9 @@
   "tr": "dcfdd0d679a2",
   "by": "claude-in-session"
  },
- "stats.defence.grazeTip": {
-  "en": "12bf613ba26f",
-  "tr": "6153c19e7a9b",
+ "stats.defence.grazeDealsTip": {
+  "en": "b15383d9b9ae",
+  "tr": "0912b39fd102",
   "by": "claude-in-session"
  },
  "stats.defence.partTip": {

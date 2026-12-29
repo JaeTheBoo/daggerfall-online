@@ -25,6 +25,7 @@
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase } from '../gate/gateSpoils.js';
 import { applyRarity, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';
+import { bossPass } from '../loot/dropChaos.js';
 import { rareOrBetter } from '../superDungeon/sdSpoils.js';
 import { createThunderlock, createPellets } from '../thunderlock.js';
 import { createPistolet } from '../pistolet.js';
@@ -145,7 +146,11 @@ export function rollKetchSpoils(seed, level) {
     pieces.map((p) => p.item),
     rolls,
   );
-  const gilded = rollKetchGilded(rolls); // LAST OF ALL
+  const gilded = rollKetchGilded(rolls);
+  bossPass(
+    pieces.map((p) => p.item),
+    rolls,
+  );
   return { gold, pieces, pellets, guns, gilded };
 }
 

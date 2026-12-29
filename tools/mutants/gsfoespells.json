@@ -749,7 +749,7 @@
   {
     "name": "GSFS-a-gift-unseen",
     "file": "game-server/src/spells.js",
-    "old": "    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);\n",
+    "old": "    if (to) this.magic?.selfCast(to, { ...spell, help: castHelpOf(seat.sheet) }, level, nowMs, true);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -758,8 +758,8 @@
   {
     "name": "GSFS-a-gift-as-the-seats-own",
     "file": "game-server/src/spells.js",
-    "old": "this.magic?.selfCast(to, spell, level, nowMs, true);",
-    "new": "this.magic?.selfCast(to, spell, level, nowMs);",
+    "old": "this.magic?.selfCast(to, { ...spell, help: castHelpOf(seat.sheet) }, level, nowMs, true);",
+    "new": "this.magic?.selfCast(to, { ...spell, help: castHelpOf(seat.sheet) }, level, nowMs);",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -767,8 +767,8 @@
   {
     "name": "GSFS-a-gift-merged-with-its-own",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
-    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true, help: potionHelpOf(seat.sheet) } : ally ? { allyCast: true } : { help: castHelpOf(seat.sheet) };",
+    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true, help: potionHelpOf(seat.sheet) } : { help: castHelpOf(seat.sheet) };",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -857,8 +857,8 @@
   {
     "name": "GSFS-a-bottle-rolls-its-chance",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
-    "new": "const ctx = ally ? { allyCast: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true, help: potionHelpOf(seat.sheet) } : ally ? { allyCast: true } : { help: castHelpOf(seat.sheet) };",
+    "new": "const ctx = ally ? { allyCast: true } : { help: castHelpOf(seat.sheet) };",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

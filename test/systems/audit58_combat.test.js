@@ -275,7 +275,7 @@ test('AUDIT 58: all five foe-vs-foe payload sites hand the poison seam their hos
   }
   assert.match(src('scenes/hostCombat.js'), /onInflictPoison = null, say = null,/,
     'the shared payload accepts both seams');
-  assert.match(src('scenes/hostCombat.js'), /playerReflexes: attacker\.attack\?\.reflexes \?\? null, onInflictPoison, say \}\);/,
+  assert.match(src('scenes/hostCombat.js'), /playerReflexes: attacker\.attack\?\.reflexes \?\? null, onInflictPoison, say \}\)\);/,
     'and forwards them into the formula');
 });
 

@@ -27,6 +27,7 @@ import { setMeasure } from './measure.js';
 import { roomMeterFor, threadReport } from './roomMeter.js';
 import { setLootTables, lootTablesFromEnv } from './lootGround.js';
 import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 // GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
@@ -98,8 +99,10 @@ const dayRolls = accountUrl ? await dayRollReadsFromEnv(process.env, { url: acco
 // a body's herb and a pile's are drawn by the gathering tables the account service keeps in force (lootGround.js)
 const lootTables = accountUrl ? await lootTablesFromEnv(process.env, { url: accountUrl, log }) : null;
 setLootTables(lootTables);
-// and the same answer says whether worn armour adds to the cost of a cast this thread prices (spells.js)
+// and the same answer says whether worn armour adds to the cost of a cast this thread prices (spells.js), and whether
+// the gear it rolls may have the newer affixes
 setArmourCostBook(lootTables);
+setNewAffixBook(lootTables);
 const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach, dayRolls }));
 // what a first build works out once a thread is worked out now, before any seat: it takes hundreds of milliseconds,
 // and a build has only a tick's gap

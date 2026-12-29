@@ -825,8 +825,8 @@
   {
     "name": "PROF7-gather-ground-sent",
     "file": "src/scenes/gatherHost.js",
-    "old": "climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,",
-    "new": "climate: a.info?.climate ?? 0, region: a.info?.region ?? 0, act: report,",
+    "old": "climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: {",
+    "new": "climate: a.info?.climate ?? 0, region: a.info?.region ?? 0, act: {",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]

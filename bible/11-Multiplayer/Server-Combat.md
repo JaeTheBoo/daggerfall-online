@@ -338,7 +338,7 @@ the beast and a vampire need silver, and any other character needs no metal.
 
 **Waiting for the record.** On a game server that reads records (a seat source), no claim stands for a seat with
 none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost and no
-Athleticism stride. A
+longer stride. A
 claim under them stands (`game-server/src/seatUnread.js` `unreadStats`). Where the server runs the room's foes, the
 seat sees them but stands out of the fight and the loot (`unserved`): its blows, casts, takes and reports are
 refused, and no foe strikes it. Its read goes on, and it is asked again at `UNREAD_ASKS_MS`, about a minute and a
@@ -670,7 +670,9 @@ the client's clock against the server's.
 
 - **An evasion** stands only where the seed's roll for its registry is under the record's chance.
 - **A registry's guards** keep at most their share of the blow, never past the registry's top (`GUARD_TOPS`), with
-  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's. Hex and Bedrock
+  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's and the Ward's, whose pool the count
+  keeps. Bracing, Spellguard and Hold Fast are shares (`06-Systems/Support-Affixes.md`), and Hold Fast counts the foes the
+  room holds near, with 2 m of slack. Hex and Bedrock
   read the blows the count kept. The Last Stand and Hold the Line read the count before the blow, with
   `GUARD_LINE_SLACK`.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
@@ -688,7 +690,7 @@ or claimed already. It is counted, the first is logged, and the leave line names
 **A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
 (`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
 the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
-Stand; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+Stand and worn guards; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
 death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
 blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
 could roll, so it cannot count the pool itself: the claim says what the pool kept.
@@ -713,9 +715,14 @@ a foe's spell lands on the client alone.
 - a landing's leech, within life steal's limit, and a kill's heal, as far as the record's powers give them, and a
   `gain` frame;
 - a death save's heal;
+- what Recovery gives back of the blows a report applied (`seatRecovery.js`);
 - a rest (A rest, below).
 
-The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank. A
+Each heal is counted with what the record's Healing Hands, Lasting and Apothecary add to it
+(`src/systems/spell/spellHelp.js`).
+
+The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank, but for
+the one point a page may still carry as parts of a point (`HEAL_CARRY`). A
 report at no health is a death and never a rise, however far under 0 the killing blow took the count.
 
 **The bank** is all that a client which keeps nothing off its blows may ignore: a quarter of its maximum once, then a

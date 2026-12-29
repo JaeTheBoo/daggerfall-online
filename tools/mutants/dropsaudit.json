@@ -20,8 +20,8 @@
   {
     "name": "DA-ELITE-SPELLS-the-player-scaled-too",
     "file": "src/systems/effects.js",
-    "old": "  const scale = caster?.isPlayer ? 1 : spellScaleOf(caster);\n",
-    "new": "  const scale = spellScaleOf(caster);\n",
+    "old": "  if (!(damage > 0) || !caster || caster.isPlayer) return damage;\n  const scale",
+    "new": "  if (!(damage > 0) || !caster) return damage;\n  const scale",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]

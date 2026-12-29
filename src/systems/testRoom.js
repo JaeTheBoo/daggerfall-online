@@ -342,8 +342,8 @@ export function seedTestLoot(entity, rolls = Math.random) {
   // like on the floor, before the Mages Guild has been paid.
   put(applyRarity(base(TEST_LOOT_BASES[0]), 'rare', rolls), { identified: false });
   if (LEGENDARIES.length) put(legendaryItem(LEGENDARIES[0]), { identified: false });
-  // LOOT2 (bible/06-Systems/Loot-Arc.md section 4): and one Exalted, known - its fourth pip and its extra line's band
-  if (LEGENDARIES.length) { const ex = legendaryItem(LEGENDARIES[0]); exaltLegendary(ex, rolls); put(ex); }
+  // LOOT2 (bible/06-Systems/Loot-Arc.md section 4): and one Exalted, known - its fourth pip and its lines at their best
+  if (LEGENDARIES.length) { const ex = legendaryItem(LEGENDARIES[0]); exaltLegendary(ex); put(ex); }
   // LOOT14/LOOT15 (bible/06-Systems/Loot-II-Arc.md sections 6 and 7): THE WARDROBE - a Magic and a Rare of each of its
   // bases, then each of the wardrobe's Legendaries on its first garment - after every draw the room made before
   for (const t of TEST_WARDROBE_BASES) for (const tier of ['magic', 'rare']) put(applyRarity(testGarment(t), tier, rolls));

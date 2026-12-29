@@ -192,8 +192,8 @@
   {
     "name": "ARMOUR-SPELL-COST-the-jade-empty-on-plate",
     "file": "src/systems/loot/gemAffixes.js",
-    "old": "pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS",
-    "new": "ARMOUR_LISTS",
+    "old": "  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;",
+    "new": "  return ARMOUR_LISTS;",
     "tests": [
       "test/systems/unburdened.test.js"
     ],
@@ -202,8 +202,8 @@
   {
     "name": "ARMOUR-SPELL-COST-the-jade-on-leather",
     "file": "src/systems/loot/gemAffixes.js",
-    "old": "pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS",
-    "new": "HEAVY_ARMOUR_LISTS",
+    "old": "  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;",
+    "new": "  return HEAVY_ARMOUR_LISTS;",
     "tests": [
       "test/systems/unburdened.test.js"
     ],
@@ -222,8 +222,8 @@
   {
     "name": "ARMOUR-SPELL-COST-asked-at-every-price",
     "file": "src/net/regionalBook.js",
-    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();",
-    "new": "      askVersions();",
+    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();\n      return spellCost;",
+    "new": "      askVersions();\n      return spellCost;",
     "tests": [
       "test/net/regionalbook.test.js"
     ],
@@ -232,8 +232,8 @@
   {
     "name": "ARMOUR-SPELL-COST-never-asked-again",
     "file": "src/net/regionalBook.js",
-    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();",
-    "new": "      if (heardAt === -Infinity) askVersions();",
+    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();\n      return spellCost;",
+    "new": "      if (heardAt === -Infinity) askVersions();\n      return spellCost;",
     "tests": [
       "test/net/regionalbook.test.js"
     ],
@@ -242,8 +242,8 @@
   {
     "name": "ARMOUR-SPELL-COST-on-at-dev-for-the-server",
     "file": "server-account/src/gatherTables.js",
-    "old": "spellCost: spellCost === 'on' }",
-    "new": "spellCost: spellCost !== 'off' }",
+    "old": "spellCost: spellCost === 'on',",
+    "new": "spellCost: spellCost !== 'off',",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

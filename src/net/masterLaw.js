@@ -6,7 +6,8 @@
 import { PROF_RANK_MAX, HEARTWOOD, PEARL, ARCANE_ESSENCE, trackOf } from './professionLaw.js';
 import { gemPlaces, pieceShapeOf, takesGems } from './recipeLaw.js';
 import { utcDay } from './marksLaw.js';
-import { gemListsFor, gemAffixKey, isSpellAffix } from '../systems/loot/gemAffixes.js';
+import { openGemLists, gemAffixKey, isSpellAffix } from '../systems/loot/gemAffixes.js';
+import { newAffixesOpen } from './newAffixSwitch.js';
 import { gemGrade, gemKind, isGemId } from '../systems/loot/gemGrades.js';
 import { AFFIX_KINDS, AFFIX_RANGES } from '../systems/loot/lootRarity.js';
 import { wearableItem } from '../systems/equip.js';
@@ -54,11 +55,13 @@ export function masterGemOf(key) {
 /**
  * The affixes a Master may choose from one gem for a recipe's piece: its Common ones, then its Prized ones. An enchantment
  * has no number, so it is not among them. `key` is the wire's form: the kind, or `kind:param`.
- * @param {any} r @param {unknown} gem the gem's key @returns {MasterOption[]}
+ * @param {any} r @param {unknown} gem the gem's key
+ * @param {boolean} [newAffixes] whether the newer affixes may be chosen: here, by this page's switch
+ * @returns {MasterOption[]}
  */
-export function masterOptions(r, gem) {
+export function masterOptions(r, gem, newAffixes = newAffixesOpen()) {
   const id = masterGemOf(gem);
-  const list = masterRecipe(r) && id ? gemListsFor(pieceShapeOf(r))?.[String(gemKind(id))] : null;
+  const list = masterRecipe(r) && id ? openGemLists(pieceShapeOf(r), newAffixes)?.[String(gemKind(id))] : null;
   if (!list) return [];
   return [...list.common, ...list.prized]
     .filter((entry) => !AFFIX_KINDS[entry.id].crafted)
@@ -69,21 +72,22 @@ export function masterOptions(r, gem) {
       spell: isSpellAffix(entry),
     }));
 }
-/** The affix a wire key names in a gem's list, or null for one the gem does not hold. @param {any} r @param {unknown} gem @param {unknown} key */
-export const masterLineOf = (r, gem, key) =>
-  typeof key === 'string' ? (masterOptions(r, gem).find((option) => option.key === key) ?? null) : null;
+/** The affix a wire key names in a gem's list, or null for one the gem does not hold. @param {any} r @param {unknown} gem @param {unknown} key @param {boolean} [newAffixes] */
+export const masterLineOf = (r, gem, key, newAffixes) =>
+  typeof key === 'string' ? (masterOptions(r, gem, newAffixes).find((option) => option.key === key) ?? null) : null;
 
 /**
  * Why a choice is refused, or null: `recipe` (no Master's work makes its piece), `gems` (not three Perfect gems), `count`
  * (not one affix a gem), `line` (one its gem does not hold), `twice` (an affix chosen twice), `spell` (a second spell
  * affix).
  * @param {any} r @param {unknown} gems the gems' keys @param {unknown} keys the affix chosen from each, in the gems' order
+ * @param {boolean} [newAffixes] as masterOptions
  */
-export function masterChoiceRefusal(r, gems, keys) {
+export function masterChoiceRefusal(r, gems, keys, newAffixes) {
   if (!masterRecipe(r)) return 'recipe';
   if (!Array.isArray(gems) || gems.length !== MASTER_LINES || !gems.every((gem) => masterGemOf(gem))) return 'gems';
   if (!Array.isArray(keys) || keys.length !== MASTER_LINES) return 'count';
-  const lines = keys.map((key, at) => masterLineOf(r, gems[at], key));
+  const lines = keys.map((key, at) => masterLineOf(r, gems[at], key, newAffixes));
   if (lines.some((line) => !line)) return 'line';
   if (new Set(keys).size !== keys.length) return 'twice';
   return lines.filter((line) => line?.spell).length > 1 ? 'spell' : null;
@@ -95,14 +99,14 @@ export const masterBand = (id) => AFFIX_RANGES[id]?.legendary ?? null;
 /**
  * The roll: each chosen line's value in the Legendary band, off the service's seed, in the order chosen. Null for a choice
  * the law refuses. The service's alone, once: the record signs what it rolled (masterRecordLines).
- * @param {any} r @param {unknown} gems @param {unknown} keys @param {number} seed
+ * @param {any} r @param {unknown} gems @param {unknown} keys @param {number} seed @param {boolean} [newAffixes] as masterOptions
  * @returns {{ id: string, param?: any, value: number }[] | null}
  */
-export function rollMasterLines(r, gems, keys, seed) {
-  if (masterChoiceRefusal(r, gems, keys) || !Number.isSafeInteger(seed)) return null;
+export function rollMasterLines(r, gems, keys, seed, newAffixes) {
+  if (masterChoiceRefusal(r, gems, keys, newAffixes) || !Number.isSafeInteger(seed)) return null;
   const rolls = seededRng(seed >>> 0);
   return /** @type {string[]} */ (keys).map((key, at) => {
-    const option = /** @type {MasterOption} */ (masterLineOf(r, /** @type {string[]} */ (gems)[at], key));
+    const option = /** @type {MasterOption} */ (masterLineOf(r, /** @type {string[]} */ (gems)[at], key, newAffixes));
     const [lo, hi] = /** @type {number[]} */ (masterBand(option.id));
     const value = lo + Math.floor(rolls() * (hi + 1 - lo));
     return { id: option.id, ...(option.param === undefined ? {} : { param: option.param }), value };

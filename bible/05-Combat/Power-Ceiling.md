@@ -10,7 +10,8 @@ wearing.
 - **Lines.** No line of any piece goes above the Legendary band's top (`AFFIX_RANGES`, `validAffix` in
   `src/systems/loot/lootRarity.js`). The tops by kind: damage 40, armour 20, attribute 15, resistance 50, skill 30,
   carrying capacity 50, elemental 10, leech 10, thorns 10, focus 10, slayer 30, standing 8, warmth 10, weatherproof 50,
-  casting speed 15, potency 15, wellspring 10, unburdened 40, technique 50; a weapon's sigil 12.
+  casting speed 15, potency 15, wellspring 10, unburdened 40, technique 50; a weapon's sigil 12. The affixes that add
+  no damage have theirs in `06-Systems/Support-Affixes.md`, with the most that all worn gear gives of each.
 - **What a point pays.** The tops above are points, and points are what a piece keeps. Thorns, wellspring, slayer and
   resistance past the saving throw pay by a table (`src/systems/loot/lineWorth.js`, `Balance-Arc.md`). A higher worth
   is a stronger number, so it needs the owner's approval as a band does.
@@ -95,6 +96,43 @@ wearing.
   Unburdened, a new line of 10 to 40, takes off 75% of that cost at most and never the whole of it. No other line, band
   or rung moves.
 
+The affixes that add no damage (`06-Systems/Support-Affixes.md`; the owner approved each value and each top). None works
+in a fight between players. After each stand the most one Legendary line gives and the most all worn gear gives:
+
+- All languages: 30, no top. It takes the place of nine lines of up to 30, one a language.
+- Bracing: 20%, 30%, off the part of a hit above a quarter of the maximum health. It asks the loot's guards' room, so
+  their top of 55% stands, as do Spellguard and Hold Fast.
+- Spellguard: 10%, 25%, off enemy spell damage.
+- Tempered: 20%, 50% of enemy critical hits.
+- Guarding: 10%, with no top but the block's own limit, which does not move.
+- Evasive: 4%, 10% more grazes. A graze leaves half of a hit, and 35% at the most Evasive.
+- Vigour: 6%, 20% of the maximum health.
+- Recovery: 15%, 30% of each enemy hit, over 10 seconds.
+- Hold Fast: 1.5%, 3% off a hit for each enemy near, five at most, so 15%.
+- Wearying: 6 points of fatigue a hit, on the weapon that strikes alone.
+- Weakening: 3% off the enemy's damage a hit, five hits at most, so 15%.
+- Deep Reserve: 6%, 20% of the maximum magicka.
+- Lasting: 20%, 30% on helpful spells.
+- Magic Find: 18, 40 points of Luck for an enemy's drops alone. The level gate and each chance's cap stand.
+- Springstep: 40%, one pair. Long Stride: 10%, one pair. Neither works in an Elite Gate.
+- Ward: 8%, 20% of the maximum health, whole again after 10 seconds without a hurt.
+- Healing Hands: 18%, 40% on healing spells. Apothecary: 30%, 75% on potions.
+- Sworn Might: 25%, 60% on a sworn Revenant's health and blows. Sworn Element: 15%, 30% of its hits, the three elements
+  together. Sworn Bond: 35%, 60% off its rest and its losses of loyalty.
+- Gatherer: 10%, 25% for one more material.
+
+No older line, band or rung moves for them, and no composite ceiling.
+
+- Regenerates Health on worn gear (`04-Characters/Class-Specials.md`; the owner approved it): 0.2% of the maximum health
+  a round for each, 0.6% at most, in place of 1 point every four rounds, and never less than that.
+- Five affixes on every found Legendary (`06-Systems/Loot-Rarity.md`; the owner approved it). A record keeps its own, and
+  special ones fill the rest. An Exalted has all five at the top of the Legendary band, in place of one line more from
+  its top half. Each line stays inside the band, and each kind keeps its top for all worn gear.
+- The item maker takes an identified Legendary and an Aetheric piece (`06-Systems/Gilded.md` tells how it takes a Gilded
+  one; the owner approved both), for the points of the piece's own make. Its rows are Daggerfall's own.
+- Trade-offs and a chaos roll on what elites and bosses drop (`06-Systems/Loot-Rarity.md`; the owner approved the
+  chances). Each result stays inside the bands. No line, band or rung moves.
+
 ## Code and tests
 
 - `src/systems/powerCeiling.js` - the composite ceilings
@@ -108,5 +146,6 @@ wearing.
 ## Open
 
 - A line and its gems of one kind on one piece can sum past one line's top (each keeps its own law).
+- What a sworn Revenant deals has no composite ceiling. Sworn Might and Sworn Element are held by their own tops.
 - Spells compose under their own caps (loot 50, sky 30); no composite spell ceiling is measured yet.
 - The offline bench (`src/scenes/exterior.js`) earns no Renown, so set catch-up never drinks there.

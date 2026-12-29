@@ -200,8 +200,8 @@
   {
     "name": "SCHOOLS2-the-rounds-unscaled",
     "file": "src/systems/effects.js",
-    "old": "const rounds = CONCEALMENT_KINDS.has(kind) ? Math.round(rollDuration(e, casterLevel) * potencyOf(e, true)) : rollDuration(e, casterLevel);",
-    "new": "const rounds = rollDuration(e, casterLevel);",
+    "old": "const rounds = CONCEALMENT_KINDS.has(kind) ? Math.round(roundsOf(e) * potencyOf(e, true)) : roundsOf(e);",
+    "new": "const rounds = roundsOf(e);",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]

@@ -49,8 +49,8 @@ test('each Perfect gem offers its own affixes for the piece, the Common ones and
   const keys = (id, kind) => masterOptions(recipeById(id), `gem:perfect-${kind}`).map((option) => option.key);
   assert.deepEqual(keys('longsword:daedric', 'ruby'), ['damage', 'skill:29', 'stat:strength', 'elemental:fire', 'skill:34']);
   assert.deepEqual(keys('longsword:daedric', 'emerald'), ['stat:endurance', 'skill:0', 'skill:17', 'leech']);
-  assert.deepEqual(keys('cuirass:ebony', 'diamond'), ['armor', 'resist:magic', 'resist:shock', 'skill:20']);
-  assert.deepEqual(keys('ring:platinum:set', 'jade'), ['stat:willpower', 'skill:23', 'skill:27', 'skill:26', 'focus', 'castSpeed']);
+  assert.deepEqual(keys('cuirass:ebony', 'diamond'), ['armor', 'resist:magic', 'resist:shock', 'skill:20', 'bracing', 'spellguard', 'tempered', 'ward']);
+  assert.deepEqual(keys('ring:platinum:set', 'jade'), ['stat:willpower', 'skill:23', 'skill:27', 'skill:26', 'focus', 'castSpeed', 'lasting']);
   assert.deepEqual(keys('garment-141:standard', 'turquoise').filter((key) => key.startsWith('standing:')).length, 5, 'only a garment holds standing');
   const every = RECIPES.filter(masterRecipe).flatMap((r) => GEM_IDS.flatMap((kind) => masterOptions(r, `gem:perfect-${kind}`)));
   assert.deepEqual(every.filter((option) => !AFFIX_RANGES[option.id]?.legendary), [], 'each has a Legendary band');
@@ -191,8 +191,8 @@ test('MASTER-ART THE MINT: a Master\'s record makes a Legendary of exactly its l
   assert.equal(temperRefusal(sword), 'rarity', 'no temper - law 7\'s tiers');
   assert.equal(salvageShards(sword), 0, 'no shards - a made piece breaks at the Enchanting Station alone');
   assert.equal(reforgeEssence(sword.rarity), null, 'no Reforge with Essence');
-  assert.equal(keptEnchantments(sword), null, 'the item maker refuses a Legendary');
-  assert.equal(itemMakerFilter(sword, 'WeaponsAndArmor'), false);
+  assert.deepEqual([sword.isIdentified, keptEnchantments(sword)], [true, []], 'the item maker takes a Master\'s work too');
+  assert.equal(itemMakerFilter(sword, 'WeaponsAndArmor'), true);
   assert.equal(itemMakerFilter(mintPiece({ ...made, lines: null }, 'c1b2c3d4e5f60718'), 'WeaponsAndArmor'), true, 'a Masterwork Rare still goes in (MAKER-RARE)');
 });
 

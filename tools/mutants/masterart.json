@@ -154,8 +154,8 @@
   {
     "name": "MASTER-ART-law-enchantment-let-through",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (Array.isArray(item.enchantments) && item.enchantments.length) out.push('enchantments');",
-    "new": "  if (Array.isArray(item.enchantments) && item.enchantments.length > 1) out.push('enchantments');",
+    "old": "  if (firstOwnRow(item)) out.push('enchantments');\n  return out;",
+    "new": "  return out;",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "MASTER-ART-maker-takes-a-legendary",
     "file": "src/systems/enchanting.js",
-    "old": "if (item?.rarity === 'legendary') return null;",
-    "new": "if (item?.rarity === 'artifact') return null;",
+    "old": "  const given = legendaryById(item.legendary)?.enchantment;\n  const isGiven = !!given && ",
+    "new": "  const given = legendaryById(item.legendary)?.enchantment;\n  const isGiven = ",
     "tests": [
       "test/net/masterart_law.test.js"
     ]

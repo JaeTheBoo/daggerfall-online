@@ -36,6 +36,7 @@ import { setBindings } from '../../../src/ui/input.js';
 import { createBindings, setBinding } from '../../../src/systems/inputActions.js';
 import { TAP_PX } from '../../../src/ui/touch/touchGestures.js';
 import { egGive8 } from '../../egGive8.mjs';
+import { withRecordAffixes } from '../../recordLegendary.mjs';
 
 // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): these pins were written on spec law 8's ground (its courses along +z
 // from the plate, its courts and its lords where law 8 lays them) and stand on it still - the halls they read are law 8's,
@@ -62,7 +63,7 @@ function legendary(id) {
   const rec = LR.legendaryById(id);
   const t = rec.templates?.[0];
   const base = mintCondition({ group: rec.group, templateIndex: t ?? (rec.group === 'Armor' ? 102 : 135), material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  const it = withRecordAffixes(LR.applyRarity(base, 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 }

@@ -24,6 +24,7 @@
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase } from '../gate/gateSpoils.js';
 import { applyRarity, rarityChances, lastPass, socketPass, moreSocketsPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes; TECH1: the technique pass, a door's last draw
+import { bossPass } from '../loot/dropChaos.js';
 import { bossGems } from '../gems.js';   // GEM2: the Brass Remnant's gems
 import { rollNumidiumPiece } from '../aetheric.js';   // SD9d: the Brass Remnant's own set
 import { rollHourlock } from '../gilded.js';   // GILDED1: the Hourlock - the spoils' last roll
@@ -101,6 +102,7 @@ export function rollSdSpoils(seed, level) {
   moreSocketsPass(pieces.map((p) => p.item), rolls);
   const gems = bossGems('abyss', rolls);
   techniquePass(pieces.map((p) => p.item), rolls);   // TECH1: a weapon's technique - after even the Remnant's gems (law 9); a fixed record (the Brass, the Hourlock) takes none
+  bossPass(pieces.map((p) => p.item), rolls);
   return { gold, pieces, card, gems };
 }
 

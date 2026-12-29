@@ -1,6 +1,6 @@
 // A seat's powers that answer a blow the server rolled, from the seat's own record and the page's own power code
 // (src/systems/loot/lootPowers.js, sigil/sigilSetPowers.js): the loot's follow-ups and Ruhn's Cleave on a blow the
-// seat landed (Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall), and the thorns and
+// seat landed (Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, a Wearying drain), and the thorns and
 // Spite it wears on a foe's blow that took its health. The page lands none on a blow the server rolled. Such a blow,
 // a kill and a cast also leave what the seat's next blows are weighed by (Riposte, Rampage, the Discipline), kept in
 // the seat's own memory (seatRolls.js). The room is the powers' door while they run: its live foes, its walls, and a
@@ -12,7 +12,9 @@ import { setCast, setCleave, setHurtKept, setKillKept, setSpite } from '../../sr
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { isHandWraps } from '../../src/characters/handWrapsIds.js';
+import { drainFoeFatigue } from '../../src/characters/enemy/foeFatigue.js';
 import { heldAlly } from './heldBlows.js';
+import { ledFatigueDrain } from './ledFoes.js';
 import { asSeat } from './seatRolls.js';
 import { askTier } from './tierFoes.js';
 
@@ -29,6 +31,7 @@ function doorOf(room, seat, nowMs) {
     feet: () => seat.shadow?.motor?.pos ?? null,
     player: () => seat.sheet,
     clear: (a, b) => room._clear(a, b),
+    drainFatigue: (f, n) => (f.led ? ledFatigueDrain(f, n) : drainFoeFatigue(f, n)), // a led foe's brain is its page's
     hurtFoe: (f, n, word) => {
       if (!f || f.dead || !(n >= 1)) return;
       const d = room._land(f, seat, Math.round(n), nowMs, POWER_BLOW, { power: word || 'a power' });

@@ -493,9 +493,21 @@ export function careerStrideOf(entity) {
   const bits = entity?.career?.abilityFlagsAndSpellPointsBitfield ?? 0;
   return (bits & SPECIAL_ABILITY_BITS.athleticism) === SPECIAL_ABILITY_BITS.athleticism ? ATHLETICISM_RUN_SCALE : 1;
 }
-/** The scale of `entity`'s run on foot: its career's, less what its gear slows it (entityMods.js `runLess`). @param {any} entity */
-export const runStrideOf = (entity) => careerStrideOf(entity) * (1 - (entity?._mods?.runLess ?? 0) / 100);
+/** The share worn Long Stride adds to `entity`'s pace on foot, of 1. @param {any} entity */
+const longStrideOf = (entity) => (entity?._mods?.support?.longStride ?? 0) / 100;
+/** The scale of `entity`'s walk: its Long Stride's alone. @param {any} entity */
+export const walkStrideOf = (entity) => 1 + longStrideOf(entity);
+/** The most an entity's career and its Long Stride scale its run by: the two are added, never multiplied. @param {any} entity */
+export const fullStrideOf = (entity) => careerStrideOf(entity) + longStrideOf(entity);
+/** The scale of `entity`'s run on foot: its full stride, less what its gear slows it (entityMods.js `runLess`). @param {any} entity */
+export const runStrideOf = (entity) => fullStrideOf(entity) * (1 - (entity?._mods?.runLess ?? 0) / 100);
 export const isEnhancedJumping = (entity) => !!entity?.activeEffects?.some((a) => a.kind === 'jumping');
+/** What worn Springstep scales a jump's speed by. A jump's height goes by the square of its speed, so the share of height
+ *  the affix gives is a root here. @param {any} entity */
+const springScale = (entity) => Math.sqrt(1 + (entity?._mods?.support?.springstep ?? 0) / 100);
+/** What a Jump spell adds to {@link jumpSpeedMultiplier} on `entity`. @param {any} entity */
+export const jumpSpellLift = (entity) => JUMP_SPELL_MULTIPLIER * springScale(entity);
+/** The speed of `entity`'s jump against a plain one: its skill, its abilities, a Jump spell on it and its Springstep. */
 export function jumpSpeedMultiplier(entity) {
   let m = 1 + (skillValue(entity, SKILLS.Jumping) * 0.5) / 100;
   if (isEnhancedJumping(entity)) m += JUMP_SPELL_MULTIPLIER;
@@ -510,5 +522,5 @@ export function jumpSpeedMultiplier(entity) {
     // the skillMods read above (:86) is spelled out the same way.
     if (entity._enchantMods?.improvedAthleticism) m += IMPROVED_ATHLETICISM_MULTIPLIER;
   }
-  return m;
+  return m * springScale(entity);
 }

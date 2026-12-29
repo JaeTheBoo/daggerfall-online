@@ -46,7 +46,7 @@ import { weatherSunlightScale, FOG_SETTINGS } from '../world/weather.js';   // D
 import { airLight, airColor, litFog, nightFogOn } from '../systems/weather/nightFog.js';   // NIGHT-FOG: the fog lit by the land's own light
 import { seasonValue, SEASONS, dateFromClassicMinutes } from '../systems/gameDate.js';   // DS1: the winter arm of that scale
 import { hasActiveEffect, isEntityWaterWalking, isBlending, isInvisible, isAShade } from '../systems/effects.js';
-import { skillValue, displaySkillValue, tallySkill, tallyMovementSkill, runStrideOf, SKILLS, SKILL_NAMES } from '../systems/skills.js';   // MOVE-REAL: the climb's check is a motion tally
+import { skillValue, displaySkillValue, tallySkill, tallyMovementSkill, runStrideOf, walkStrideOf, SKILLS, SKILL_NAMES } from '../systems/skills.js';   // MOVE-REAL: the climb's check is a motion tally
 import { expandRowValues } from '../systems/quest/questMacros.js';   // MACRO-3: the mastery box's %pcn and %ski
 // LV2: the level-up notification's seams. The CLASSIC lane's line and
 // box are still this file's - the seam takes them and uses them - so
@@ -896,6 +896,7 @@ export function motorStats(entity) {
     get running() { return skillValue(entity, SKILLS.Running); },
     get swimming() { return skillValue(entity, SKILLS.Swimming); },
     get stride() { return runStrideOf(entity); },
+    get walkStride() { return walkStrideOf(entity); },
     get swimBoost() { return swimBoost(entity); },   // a potion's Swift Swim
   };
 }

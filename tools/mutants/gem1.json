@@ -238,8 +238,8 @@
   {
     "name": "GEM1-the-kit-no-weapon-sockets",
     "file": "src/systems/foeLootCap.js",
-    "old": "  moreSocketsPass(kit, opts.rolls ?? Math.random); // and a weapon's own sockets and every piece's second, after that (law 9)\n  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)",
-    "new": "  damnPass(kit, opts.rolls ?? Math.random); // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the kit made (law 9)",
+    "old": "  moreSocketsPass(kit, opts.rolls ?? Math.random); // and a weapon's own sockets and every piece's second, after that (law 9)\n",
+    "new": "",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]

@@ -7,6 +7,7 @@ import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuratio
 import { isCreateItem, isIdentifyEffect } from '../../src/systems/effects.js';
 import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
+import { castHelpOf, helpedRounds } from '../../src/systems/spell/spellHelp.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
@@ -109,6 +110,9 @@ function ownWardChance(sheet, spell, e, level) {
   return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;
 }
 
+/** How many rounds an effect lasts that the record casts, on itself or on a mate. */
+const castRounds = (sheet, e, level) => helpedRounds(e, rollDuration(e, level), castHelpOf(sheet).longer);
+
 /** Whether effect `e` is of the kind an entry names: the two kinds the server reads off a record's saved entries. */
 const ofKind = (kind, e) => (kind === 'spellReflection' ? isSpellReflectionEffect(e) : isComprehendLanguages(e));
 
@@ -124,7 +128,7 @@ function ownCap(sheet, kind, std) {
     for (const e of spell?.effects ?? []) {
       if (!e || !ofKind(kind, e)) continue;
       cap.chance = Math.max(cap.chance, kind === 'spellReflection' ? ownWardChance(sheet, spell, e, level) : chanceValue(e, level));
-      cap.rounds = Math.max(cap.rounds, rollDuration(e, level));
+      cap.rounds = Math.max(cap.rounds, castRounds(sheet, e, level));
     }
   }
   return cap;
@@ -365,7 +369,7 @@ export class RoomSpells {
       if (e && (isCreateItem(e) || isIdentifyEffect(e))) s.owedMs = nowMs;
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
-      const rounds = rollDuration(e, level);
+      const rounds = castRounds(seat.sheet, e, level);
       if (rounds <= 0) continue;
       renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
     }
@@ -404,7 +408,7 @@ export class RoomSpells {
    * caster's level for its rounds, onto the seat's own live one, judged here or saved, as `_self` lands a ward.
    */
   _tongue(seat, s, e, level, nowMs) {
-    const rounds = rollDuration(e, level);
+    const rounds = castRounds(seat.sheet, e, level);
     if (rounds > 0) renew(s.tongue, rounds, nowMs, () => savedEntry(seat.sheet, 'comprehendLanguages', nowMs, this.book, true) ?? { chance: chanceValue(e, level), until: -Infinity });
   }
 
@@ -418,10 +422,10 @@ export class RoomSpells {
     if (!this.room.vitals.allyCast(seat, spell, level, rid, nowMs, near)) return false;
     const to = this.room.bodies.find((b) => b.seat !== seat && b.seat.rid === rid)?.seat;
     // its wards and its cure stand on the mate's target, where a foe's spell lands (seatMagic.js)
-    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);
+    if (to) this.magic?.selfCast(to, { ...spell, help: castHelpOf(seat.sheet) }, level, nowMs, true);
     for (const e of to ? (spell.effects ?? []) : []) {
       const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;
-      const rounds = kept ? rollDuration(e, level) : 0;
+      const rounds = kept ? castRounds(seat.sheet, e, level) : 0;
       if (rounds > 0) renew(this._seat(to, nowMs)[kept], rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));
     }
     return true;

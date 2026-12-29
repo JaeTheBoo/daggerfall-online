@@ -113,6 +113,7 @@ import { stampedTier } from '../systems/rarityTier.js'; // RARE-BREAK1: a piece 
 import {
   entityEnchantArmorMod,
   entityArmorPoints,
+  entitySupport,
   weaponDamageMods,
   weaponBlowMods,
   weaponRollWithGear,
@@ -140,6 +141,7 @@ import {
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { evasiveGraze, temperedTurns } from './supportGuard.js';
 import { noteArmourCut } from './hitBeforeArmour.js';
 import {
   RR_VENDOR,
@@ -498,7 +500,7 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
   const roll = rolls();
   // not the mod's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
   if (isFoeBlowAtPlayer(attacker, target))
-    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);
+    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes, evasiveGraze(target));
   return dice100(heroChance, roll);
 }
 
@@ -1645,10 +1647,11 @@ export function pcaaoArmorStruckVerification(target, struckBodyPart) {
  *  0..50) and discards them; this game applies them, a departure, so stats past 100 never make a
  *  block certain. Buckler 30/20, Round 35/10, Kite 45/5, Tower
  *  55/-5; the C#'s default, 40/0, was anything else in the hand - kept as written, and handed a shield alone since the
- *  sixth departure (`leftHandShield`). */
+ *  sixth departure (`leftHandShield`). A shield's Guarding (systems/loot/supportAffixes.js) counts inside both clamps. */
 export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shield, rolls) {
   let strong = 0,
     weak = 0;
+  const guarding = entitySupport(target, 'guarding');
   const d = (k) => stat(target, k) - 50;
   const agi = d('agility'),
     spd = d('speed'),
@@ -1686,7 +1689,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
     n = F(n + F(end * F(0.2)));
     n = F(n + F(wil * F(0.1)));
     n = F(n + F(luk * F(0.1)));
-    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
+    return dice100(clampChance(unityRound(n) + guarding, SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
   }
   let n = F(weak);
   n = F(n + F(agi * F(0.3)));
@@ -1695,7 +1698,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
   n = F(n + F(end * F(0.1)));
   n = F(n + F(wil * F(0.1)));
   n = F(n + F(luk * F(0.1)));
-  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());
+  return dice100(clampChance(unityRound(n) + guarding, 0, SHIELD_WEAK_MAX), rolls());
 }
 /** The strong spot's block chance bounds, and the weak spot's top: the C#'s own `Mathf.Clamp` bounds. */
 export const SHIELD_STRONG_MIN = 7;
@@ -1849,7 +1852,7 @@ export function pcaaoAttackDamage(
   // premise (armour reduces damage, never the chance to be hit), and every even version of it eases the fight.
   chanceToHitMod = Math.ceil(F(skill(attacker, skillID) * F(1.5)));
   if (modules.criticalStrikesIncreaseDamage) {
-    critSuccess = pcaaoCriticalStrike(attacker, rolls);
+    critSuccess = pcaaoCriticalStrike(attacker, rolls) && !temperedTurns(attacker, target, rolls);
     if (critSuccess) {
       const crit = skill(attacker, SKILLS.CriticalStrike);
       critDamMulti = F(F(int(crit / 5) * F(0.05)) + 1);

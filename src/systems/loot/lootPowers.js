@@ -124,6 +124,9 @@ import {
   tradeoffSpell,
 } from './tradeoffs.js';
 import { oathHealthLess, tradeoffChips, tradeoffTaken } from './tradeoffPowers.js';
+import { recoverHurt, supportChips, supportTaken, wardTaken } from './supportGuards.js';
+import { strikeSupport, wearyingStrike } from './supportPowers.js';
+import { weakenFoe } from '../../combat/supportGuard.js';
 import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
 
 /** All the focus a wearer's pieces sum to, at most (%). */
@@ -507,16 +510,19 @@ export function lootStrikeKept(attacker, target, damage, weapon, info = null) {
     }
   }
   _blows.struck.add(target); // First Blood: the foe's first landed blow was this one
+  const weakening = whole ? strikeSupport(held, 'weakening') : 0;
+  if (weakening > 0) weakenFoe(target, weakening);
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
- *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, and a short blade's own follow-up hits. They keep no
- *  memory of their own, so a game server rolls them on a blow it rolled, from the seat's record, with its room as the
- *  door; the page rolls them on its own. */
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, a short blade's own follow-up hits, and the fatigue a
+ *  Wearying weapon drains. They keep no memory of their own, so a game server rolls them on a blow it rolled, from the
+ *  seat's record, with its room as the door; the page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
   for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
   const held = weapon ?? info?.wraps ?? null;
+  if (info?.blow !== false) wearyingStrike(held, target);
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
       case 'chain':
@@ -673,12 +679,15 @@ export function lootThorns(entity, attacker, hit) {
 /** MY damage door's modifier (before a Shield spell's pool): a FOE'S BLOW turned aside whole - Dawnward's five charges,
  *  the Raven's evasion - then lessened by its Hex, by Bedrock's stacks, by Bulwark's points (never under 1); ANY hurt
  *  lessened by the Last Stand under its line. A fall or a poison is no blow (`pendingPlayerBlow` - the sets' own law of
- *  one). The trade-offs come after the powers (tradeoffPowers.js tradeoffTaken). */
+ *  one). The worn guards and the trade-offs come after the powers (supportGuards.js, tradeoffPowers.js), and the ward
+ *  takes what is left. */
 export function lootDamageMod(entity, dmg) {
   if (!here(entity) || !(dmg > 0)) return dmg;
   const left = powersDamageMod(entity, dmg);
-  if (!(left > 0) || !activeTradeoffs(entity).length) return left;
-  return Math.max(1, Math.round(tradeoffTaken(entity, left)));
+  if (!(left > 0)) return left;
+  const guarded = supportTaken(entity, left);
+  const taken = activeTradeoffs(entity).length ? tradeoffTaken(entity, guarded) : guarded;
+  return wardTaken(entity, taken === left ? left : Math.max(1, Math.round(taken)));
 }
 /** The powers' part of it (lootDamageMod). */
 function powersDamageMod(entity, dmg) {
@@ -762,6 +771,7 @@ export function lootHurt(entity, { before, after, saved = false }) {
     _s.graceHeal = 0;
   }
   if (foeHit) mendingHurt(entity, before - after, after, saved);
+  recoverHurt(entity, before - after, saved, foeHit);
   const v = powerKind(entity, 'vigil');
   // AUDIT SD II (L5 F7): nor a killing blow a death save turned aside (`saved` - AUDIT 625 P1's law for Shed Skin): The
   // Hour Turns (and Unbroken, and Divine Grace) left 1 and healed, and the Vigil healed again on top and spent its
@@ -1112,9 +1122,9 @@ registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and 
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
  *  `{ key, set: 'legendary', name, text, state }`: Flow's and Bedrock's stacks and seconds, Dawnward's charges, a
- *  recovery running, and the trade-offs' own (tradeoffPowers.js). [] for anyone but me, and while the powers sleep. */
+ *  recovery running, the trade-offs' own (tradeoffPowers.js) and a ward's (supportGuards.js). [] for anyone but me, and while the powers sleep. */
 export function lootHudChips(entity, now = _now()) {
-  return [...powersHudChips(entity, now), ...tradeoffChips(entity)];
+  return [...powersHudChips(entity, now), ...tradeoffChips(entity), ...supportChips(entity)];
 }
 function powersHudChips(entity, now) {
   const powers = wornPowers(entity);

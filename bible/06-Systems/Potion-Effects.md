@@ -5,6 +5,7 @@ Morrowind, and Alchemy mixes them (`Potion-Mixing.md`). A Fortify of a vital, of
 is one of each in force. Resist Common Disease, Weakness, Blind, a temporary Drain, Feather, Burden, Swift Swim and
 Night Eye stack, as Morrowind's do. A Fire, Frost or Lightning Shield joins the game's own Shield and resistance, and
 Recall goes to the Teleport anchor. This page says how each lands, how long it holds and what it leaves when it ends.
+Apothecary gear makes a heal larger and a helpful effect longer (`Support-Affixes.md`).
 
 ## How it works
 

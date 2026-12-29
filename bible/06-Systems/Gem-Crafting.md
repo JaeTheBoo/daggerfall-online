@@ -25,9 +25,10 @@ piece has one spell affix at most. A Masterwork's weakest affix comes one streng
 affixes is Magic, and any other is Rare. Arrows, furniture, Ram Kits and gathering tools take no gems.
 
 **What a gem gives** (`src/systems/loot/gemAffixes.js`). A gem's kind sets its category, and the piece's group sets the
-list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. Each strength is a part
-of the ladder's own bands, so no craft passes the Rare band's top. Where a gem has no Prized affix for a piece, that
-share goes to Strong. A Jade has one on plate and chain alone, Unburdened (`05-Combat/Armour-Spell-Cost.md`).
+list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. The affixes that add no
+damage are in the lists too (`Support-Affixes.md`), and Sworn Element's three elements share one Prized place. Each
+strength is a part of the ladder's own bands, so no craft passes the Rare band's top. Where a gem has no Prized affix for
+a piece, that share goes to Strong.
 
 | Strength | Its number |
 |---|---|
@@ -46,7 +47,8 @@ share goes to Strong. A Jade has one on plate and chain alone, Unburdened (`05-C
 | Flawless | 22 | 38 | 27 | 8 | 5 |
 | Perfect | 8 | 32 | 40 | 15 | 5 |
 
-**Chaos.** A Flawless or a Perfect gem may roll one of nine results in place of an affix's strength:
+**Chaos.** A Flawless or a Perfect gem may roll one of nine results in place of an affix's strength. What elites and
+bosses drop has a chaos roll of its own (`Loot-Rarity.md`). A gem's:
 
 | Result | Of 100 | What it does |
 |---|---|---|
@@ -70,7 +72,8 @@ stands for ten minutes. Past that, or once a save, a sale or a gift has taken th
 **An Overcharged piece** (`src/systems/enchanting.js`). It holds as many enchantments as its points pay for, up to a
 technical bound of 40. Past ten it takes one drawback or one bound soul and no more.
 
-**The trade-offs** (`src/systems/loot/tradeoffs.js`, `tradeoffPowers.js`). Eight, each on a piece as an affix:
+**The trade-offs** (`src/systems/loot/tradeoffs.js`, `tradeoffPowers.js`). Eight, each on a piece as an affix, from a
+Twisted gem or a boss's drop:
 
 | Trade-off | Gain | Price |
 |---|---|---|
@@ -159,5 +162,3 @@ page colours it from the player's own game files (`src/characters/pieceFinish.js
 ## Open
 
 - Gathering tools take no gems yet.
-- Chaos comes only from crafting, not from found gear.
-- The affix for languages waits.

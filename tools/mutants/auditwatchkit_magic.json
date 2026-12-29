@@ -110,8 +110,8 @@
   {
     "name": "WK-M4-gift-unstripped",
     "file": "src/scenes/hostMagic.js",
-    "old": "shieldRule: shieldRuleFor(playerEntity) }, { companion: true });",
-    "new": "shieldRule: shieldRuleFor(playerEntity) });",
+    "old": "help: castHelpOf(playerEntity) }, { companion: true });",
+    "new": "help: castHelpOf(playerEntity) });",
     "tests": [
       "test/systems/auditwatchkit_magic.test.js"
     ]

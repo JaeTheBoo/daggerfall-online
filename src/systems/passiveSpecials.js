@@ -37,7 +37,7 @@
 
 import { isDayFromMinutes } from './gameDate.js';
 import { SPECIAL_ABILITY_BITS, REGENERATION_FLAGS } from './specialAdvantages.js';
-import { onlineMpOf, uncutMaxMagicka } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
+import { onlineMpOf, uncutMaxMagicka, wornMpOf } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
 import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
 import { cloakState } from './survival/temperature.js'; // HOOD-CAREER: the ONE "is the hood up" - the felt temperature's, never a second list
@@ -250,7 +250,7 @@ export function passiveSpecialsMagicRound(
   // thirds of itself online, and a save (offlineVitals, which takes off the whole layer) came back at about 6% of the
   // magicka it had. Taken off here by subtraction, and safely: with the modifier zeroed the accessor's floor cannot
   // bite (the spell points are never below 0), so what it answers is exactly the raw value plus the layer.
-  const raw = Math.max(0, uncutMaxMagicka(entity) - onlineMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor
+  const raw = Math.max(0, uncutMaxMagicka(entity) - onlineMpOf(entity) - wornMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor
   entity.maxMagickaModifier = _mod;
   const dark = !isDay || (_host?.isInside?.() ?? false);
   if (dark) {

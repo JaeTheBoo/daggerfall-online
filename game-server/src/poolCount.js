@@ -5,6 +5,7 @@
 // server does not run is counted at its most: credit pays a rise the page shows, and is never a rise of its own.
 import { wornPowers, wellspringOf } from '../../src/systems/loot/lootPowers.js';
 import { MENDING_KIND } from '../../src/systems/loot/titansMending.js';
+import { itemRegenPct } from '../../src/systems/itemRegen.js';
 import { regeneratesHealth } from '../../src/systems/loot/tradeoffs.js';
 import { wornSets } from '../../src/systems/sigil/sigilSets.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
@@ -48,7 +49,8 @@ const share = (pct, low) => Object.freeze({ pct, low });
 /**
  * The record's gifts to its pools, in per cent of each pool's maximum unless named otherwise:
  * - `round` each magic round (no health under Blood Price): Willpower's magicka (attributeVitals.js, every career's online), the sky's mpRegen
- *   (tenths of a per cent), the Wellspring of Artaeum, Grit's health and fatigue, Hist-Sap and Steadfast;
+ *   (tenths of a per cent), the Wellspring of Artaeum, Grit's health and fatigue, Hist-Sap, Steadfast and the
+ *   Regenerates Health enchantments worn, whatever light they ask for;
  * - `kill` each foe its blow fells: the sky's killMana, the wellspring lines, Soul Siphon, Death's Due, Soul Well,
  *   Soul Harvest and Tireless;
  * - `blow` each weapon blow that lands: Conduit and Azura magicka (points), the Discipline's refund, Meridia's `h`;
@@ -76,7 +78,7 @@ export function poolBookOf(sheet, renown = null) {
   const hist = first('regen');
   const skyM = (Number(sky.mpRegen) || 0) / 10;
   const willM = willpowerRegenPct(sheet);
-  const healthRound = (martial === 'brawler' ? scaled(M.grit.health) : 0) + (arcane === 'warden' ? scaled(A.steadfast.pct) : 0);
+  const healthRound = (martial === 'brawler' ? scaled(M.grit.health) : 0) + (arcane === 'warden' ? scaled(A.steadfast.pct) : 0) + itemRegenPct(sheet, sheet?.maxHealth);
   const regenerates = regeneratesHealth(sheet);
   const grit = martial === 'brawler' ? scaled(M.grit.fatigue) : 0;
   const soulWell = arcane === 'soulbinder' ? scaled(Math.max(A.soulWell.magicka, A.soulWell.trapped)) : 0;

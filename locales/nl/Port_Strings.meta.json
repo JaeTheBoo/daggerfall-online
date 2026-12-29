@@ -5199,11 +5199,6 @@
   "tr": "0531fd65cfd8",
   "by": "claude-in-session"
  },
- "enchant.gildedName": {
-  "en": "7112548c12b9",
-  "tr": "69f207e41bbe",
-  "by": "claude-in-session"
- },
  "enemy.dwarvenDragon": {
   "en": "55c68ec2d30f",
   "tr": "e5f0e4af1af7",
@@ -14662,11 +14657,6 @@
  "stats.defence.graze": {
   "en": "534bab088a4b",
   "tr": "e0557f94c743",
-  "by": "claude-in-session"
- },
- "stats.defence.grazeTip": {
-  "en": "12bf613ba26f",
-  "tr": "02ac6c5814fd",
   "by": "claude-in-session"
  },
  "stats.defence.partTip": {

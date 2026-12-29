@@ -65,6 +65,7 @@ import { ENCHANTMENT_TYPES } from '../formats/magicDef.js';
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: PlayerEntity.cs:128-129 sizes reactionMods at socialGroupCount = 11
 import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
+import { itemRegenTick } from './itemRegen.js'; // what a player's regenerating gear gives
 import { stealLife } from './lifeSteal.js';
 import {
   ITEM_TEMPLATES,
@@ -639,22 +640,24 @@ const REGISTRY = new Map([
     },
   ],
   /** RegensHealth.cs - MagicRound: +1 every 4 rounds while the
-   *  condition holds (AllTheTime / InDarkness / InSunlight). */
+   *  condition holds (AllTheTime / InDarkness / InSunlight). A departure: a player's is a share of their maximum
+   *  health every round, and never less than that (itemRegen.js). */
   [
     T.RegensHealth,
     {
       flags: PAYLOAD.Held, // RegensHealth.cs:34 - the round tick is its held bundle's
       magicRound({ param, round, entity, ctx }) {
-        if (round % REGEN_PER_ROUNDS !== 0) return;
+        if (!entity.isPlayer && round % REGEN_PER_ROUNDS !== 0) return;
         const regen =
           param === 0 ||
           (param === 2 && (ctx?.inDarkness?.() ?? false)) ||
           (param === 1 && (ctx?.inSunlight?.() ?? false));
-        if (regen && entity.health < entity.maxHealth)
-          entity.health = Math.min(
-            entity.maxHealth,
-            entity.health + healLanding(entity, regenShare(1, 'item', entity)),
-          ); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)
+        if (!regen || entity.health >= entity.maxHealth) return;
+        const points = entity.isPlayer ? itemRegenTick(entity, round) : 1;
+        entity.health = Math.min(
+          entity.maxHealth,
+          entity.health + healLanding(entity, regenShare(points, 'item', entity)),
+        ); // held in a made level (courtRules.js)
       },
     },
   ],

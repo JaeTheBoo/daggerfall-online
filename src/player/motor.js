@@ -3362,7 +3362,7 @@ export class PlayerMotor {
       // sneak instead of under it, so a sneaking rider trotted.
       speed = rideBase != null
         ? rideSpeed(this.stats.speed, this._rideBaseNow()) * this._rideScale()   // STEED1/WAGONS4: the horse's pace, the wagon's; HORSE-WALK: a walk where horse care walks it
-        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed());   // DW-D: GetBaseSpeed's walk arm is RefreshWalkSpeed
+        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed()) * (this.stats.walkStride ?? 1);   // DW-D: GetBaseSpeed's walk arm is RefreshWalkSpeed; a worn Long Stride's walk
       if (this.isSneaking) speed = sneakSpeed(speed);
     }
     if (rideBase == null && _footMods.size) speed *= footSpeedMult();   // KETCH: the burden - an aether cell in both hands, on every pace on foot

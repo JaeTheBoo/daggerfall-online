@@ -8,6 +8,8 @@ import { SKILLS } from '../skills.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { GEM_IDS } from './gemGrades.js';
 import { pieceSpellCost } from '../../combat/armourSpellCost.js';
+import { isShieldTemplate } from '../armorMaterials.js';
+import { isFootwear, isSupportKind, SWORN_ELEMENTS } from './supportAffixes.js';
 
 /** @typedef {'minor'|'good'|'strong'|'prized'|'twisted'} Strength */
 /** The strengths of a gem's affix, weakest first. `prized` is an affix of the Prized list, `twisted` a trade-off. */
@@ -47,6 +49,8 @@ export const CHAOS_MARKS = Object.freeze(['cracked', 'cursed', 'overcharged', 's
 const MAIN_WEIGHT = 2;
 /** The five groups share the odds of two affixes, so standing does not fill Turquoise's list. */
 const STANDING_WEIGHT = 0.4;
+/** A sworn Revenant's three elements share the odds of one affix. */
+const SWORN_ELEMENT_WEIGHT = 1 / SWORN_ELEMENTS.length;
 
 /** @returns {Readonly<GemRow>} */
 const row = (id, param = undefined, extra = {}) =>
@@ -141,8 +145,11 @@ const weaponLists = (ownSkill) =>
       [attribute('personality'), attribute('agility'), ...STREET_SKILLS.map(skill)],
       [row('slayer', 'humanoid'), row('slayer', 'animal'), enchantment(T.PotentVs, 2), enchantment(T.PotentVs, 3)],
     ],
-    malachite: [[attribute('strength'), attribute('endurance'), ...MIGHT]],
-    amber: [[attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)], [enchantment(T.CastWhenStrikes, 33)]],
+    malachite: [[attribute('strength'), attribute('endurance'), ...MIGHT], [row('wearying')]],
+    amber: [
+      [attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)],
+      [row('weakening'), enchantment(T.CastWhenStrikes, 33)],
+    ],
   });
 
 /** The Common lists of the body: an accessory's, and armour's, which adds the armour itself to Diamond. */
@@ -161,16 +168,36 @@ const ACCESSORY_LISTS = lists({
   ruby: [BODY_COMMONS.ruby, [criticalStrike, enchantment(T.ImprovesTalents, 2)]],
   sapphire: [
     BODY_COMMONS.sapphire,
-    [spell('potency'), enchantment(T.ExtraSpellPts, 8), enchantment(T.ExtraSpellPts, 7)],
+    [spell('potency'), row('deepReserve'), enchantment(T.ExtraSpellPts, 8), enchantment(T.ExtraSpellPts, 7)],
   ],
-  emerald: [BODY_COMMONS.emerald, [spell('wellspring')]],
-  diamond: [BODY_COMMONS.diamond, [enchantment(T.AbsorbsSpells, -1), enchantment(T.CastWhenHeld, 39)]],
-  jade: [BODY_COMMONS.jade, [spell('focus'), spell('castSpeed')]],
-  turquoise: [BODY_COMMONS.turquoise, [enchantment(T.GoodRepWith, 1), enchantment(T.CastWhenHeld, 49)]],
+  emerald: [
+    BODY_COMMONS.emerald,
+    [spell('wellspring'), row('vigour'), row('recovery'), row('healingHands'), row('apothecary')],
+  ],
+  diamond: [
+    BODY_COMMONS.diamond,
+    [row('holdFast'), enchantment(T.AbsorbsSpells, -1), enchantment(T.CastWhenHeld, 39)],
+  ],
+  jade: [BODY_COMMONS.jade, [spell('focus'), spell('castSpeed'), row('lasting')]],
+  turquoise: [
+    [...BODY_COMMONS.turquoise, row('tongues')],
+    [
+      row('swornMight'),
+      ...SWORN_ELEMENTS.map((element) => row('swornElement', element, { weight: SWORN_ELEMENT_WEIGHT })),
+      row('swornBond'),
+      enchantment(T.GoodRepWith, 1),
+      enchantment(T.CastWhenHeld, 49),
+    ],
+  ],
   malachite: [BODY_COMMONS.malachite, [row('weight')]],
   amber: [
     BODY_COMMONS.amber,
-    [enchantment(T.CastWhenHeld, 44), enchantment(T.CastWhenHeld, 45), enchantment(T.ImprovesTalents, 0)],
+    [
+      row('magicFind'),
+      enchantment(T.CastWhenHeld, 44),
+      enchantment(T.CastWhenHeld, 45),
+      enchantment(T.ImprovesTalents, 0),
+    ],
   ],
 });
 
@@ -180,24 +207,21 @@ const ARMOUR_LISTS = lists({
     BODY_COMMONS.sapphire,
     [enchantment(T.CastWhenHeld, 37), enchantment(T.CastWhenHeld, 41), enchantment(T.CastWhenHeld, 42)],
   ],
-  emerald: [BODY_COMMONS.emerald, [enchantment(T.RegensHealth, 2), enchantment(T.RegensHealth, 1)]],
-  diamond: [[row('armor', undefined, { weight: MAIN_WEIGHT }), ...BODY_COMMONS.diamond]],
+  emerald: [BODY_COMMONS.emerald, [row('vigour'), enchantment(T.RegensHealth, 2), enchantment(T.RegensHealth, 1)]],
+  diamond: [
+    [row('armor', undefined, { weight: MAIN_WEIGHT }), ...BODY_COMMONS.diamond],
+    [row('bracing'), row('spellguard'), row('tempered'), row('ward')],
+  ],
   jade: [BODY_COMMONS.jade],
-  turquoise: [BODY_COMMONS.turquoise],
+  turquoise: [BODY_COMMONS.turquoise, [row('evasive')]],
   malachite: [BODY_COMMONS.malachite, [row('weight'), enchantment(T.ImprovesTalents, 1)]],
   amber: [BODY_COMMONS.amber, [repairsObjects]],
 });
 
-/** Armour's lists on a piece that adds spell cost, chain and plate: its Jade can take part of that cost off. */
-const HEAVY_ARMOUR_LISTS = Object.freeze({
-  ...ARMOUR_LISTS,
-  jade: Object.freeze({ ...ARMOUR_LISTS.jade, prized: Object.freeze([row('unburdened')]) }),
-});
-
 const CLOTHING_LISTS = lists({
   ruby: [[row('warmth'), ...WEAPON_SKILLS.map(skill)], [criticalStrike]],
-  sapphire: [[row('dry'), ...SPELL_SKILLS.map(skill)]],
-  emerald: [[row('warmth'), ...LIFE]],
+  sapphire: [[row('dry'), ...SPELL_SKILLS.map(skill)], [row('deepReserve')]],
+  emerald: [[row('warmth'), ...LIFE], [row('apothecary')]],
   diamond: [[row('warmth'), row('dry'), skill(SKILLS.Dodging)]],
   jade: [FOCUS_SKILLS.map(skill)],
   turquoise: [
@@ -205,27 +229,83 @@ const CLOTHING_LISTS = lists({
     STANDING_WITH.map((_, group) => enchantment(T.GoodRepWith, group)),
   ],
   malachite: [[row('dry'), ...MIGHT], [enchantment(T.ImprovesTalents, 1)]],
-  amber: [SHADOW_SKILLS.map(skill), [enchantment(T.ImprovesTalents, 0)]],
+  amber: [SHADOW_SKILLS.map(skill), [row('magicFind'), row('gatherer'), enchantment(T.ImprovesTalents, 0)]],
 });
+
+/** @typedef {Readonly<Record<string, GemList>>} GemLists */
+/** What a gem's Prized list holds besides on some pieces: chain and plate, which add spell cost, a shield, footwear. */
+const HEAVY_PRIZED = Object.freeze({ jade: [row('unburdened')] });
+const SHIELD_PRIZED = Object.freeze({ diamond: [row('guarding')] });
+const FOOTWEAR_PRIZED = Object.freeze({ malachite: [row('springstep')], amber: [row('longStride')] });
+
+/** Lists with more Prized rows. @param {GemLists} base @param {Record<string, readonly GemRow[]>} more @returns {GemLists} */
+const withPrized = (base, more) =>
+  Object.freeze({
+    ...base,
+    ...Object.fromEntries(
+      Object.entries(more).map(([gem, rows]) => [
+        gem,
+        Object.freeze({ ...base[gem], prized: Object.freeze([...rows, ...base[gem].prized]) }),
+      ]),
+    ),
+  });
+
+const HEAVY_ARMOUR_LISTS = withPrized(ARMOUR_LISTS, HEAVY_PRIZED);
+const SHIELD_LISTS = withPrized(ARMOUR_LISTS, SHIELD_PRIZED);
+const BOOTS_LISTS = withPrized(ARMOUR_LISTS, FOOTWEAR_PRIZED);
+const HEAVY_BOOTS_LISTS = withPrized(HEAVY_ARMOUR_LISTS, FOOTWEAR_PRIZED);
+const SHOES_LISTS = withPrized(CLOTHING_LISTS, FOOTWEAR_PRIZED);
+
+/** A piece of armour's lists. @param {any} item */
+function armourListsFor(item) {
+  if (isShieldTemplate(item.templateIndex)) return SHIELD_LISTS;
+  const heavy = pieceSpellCost(item) > 0;
+  if (isFootwear(item)) return heavy ? HEAVY_BOOTS_LISTS : BOOTS_LISTS;
+  return heavy ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;
+}
 
 /** Each weapon skill's lists, made the first time a piece asks. @type {Map<number, Readonly<Record<string, GemList>>>} */
 const weaponListsBySkill = new Map();
 
 /**
  * The eight gems' lists for a piece, by its group, its template and, for armour, its material; null for a thing no gem
- * goes in.
+ * goes in. These are all the affixes such a piece may hold; what a new one rolls from now is openGemLists.
  * @param {{ group?: string, templateIndex?: number, material?: number }|null|undefined} item
  * @returns {Readonly<Record<string, GemList>>|null}
  */
 export function gemListsFor(item) {
-  if (item?.group === 'Armor') return pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;
+  if (item?.group === 'Armor') return armourListsFor(item);
   if (item?.group === 'Jewellery') return ACCESSORY_LISTS;
-  if (item?.group === 'MensClothing' || item?.group === 'WomensClothing') return CLOTHING_LISTS;
+  if (item?.group === 'MensClothing' || item?.group === 'WomensClothing')
+    return isFootwear(item) ? SHOES_LISTS : CLOTHING_LISTS;
   if (item?.group !== 'Weapons') return null;
   const ownSkill = weaponSkillUsed(/** @type {number} */ (item.templateIndex));
   if (!WEAPON_SKILLS.includes(ownSkill)) return null;
   if (!weaponListsBySkill.has(ownSkill)) weaponListsBySkill.set(ownSkill, weaponLists(ownSkill));
   return weaponListsBySkill.get(ownSkill) ?? null;
+}
+
+/** Each piece's lists without the newer affixes, made the first time they are asked for. @type {WeakMap<GemLists, GemLists>} */
+const olderLists = new WeakMap();
+/** @param {readonly GemRow[]} rows */
+const olderRows = (rows) => Object.freeze(rows.filter((entry) => !isSupportKind(entry.id)));
+
+/**
+ * The lists a piece rolls from: gemListsFor's, without the newer affixes where their switch is off
+ * (src/net/newAffixSwitch.js).
+ * @param {any} item @param {boolean} newAffixes @returns {GemLists|null}
+ */
+export function openGemLists(item, newAffixes) {
+  const lists = gemListsFor(item);
+  if (!lists || newAffixes) return lists;
+  if (!olderLists.has(lists)) {
+    const older = Object.entries(lists).map(([gem, { common, prized }]) => [
+      gem,
+      Object.freeze({ common: olderRows(common), prized: olderRows(prized) }),
+    ]);
+    olderLists.set(lists, Object.freeze(Object.fromEntries(older)));
+  }
+  return olderLists.get(lists) ?? null;
 }
 
 /** An affix as one word: its kind, or `kind:param`. Two affixes of one word are the same affix. @param {{ id: string, param?: string|number }} affix */

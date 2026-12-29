@@ -61,25 +61,25 @@ const player = () => ({ isPlayer: true, items: [], stats: stats(), skills: new A
 const wear = (e, ...items) => { for (const it of items) { e.items.push(it); equipItem(e, it); } return e; };
 const ascendant = (it, set, power) => { it.sigil = { ...(power ? { power } : {}), set, party: 1, xp: SIGIL_XP_MAX }; return it; };
 /** A Legendary of a record, minted by the ladder's own door. */
-function legendary(id, templateIndex = null) {
+function legendary(id, templateIndex = null, seed = 1) {
   const rec = LR.legendaryById(id);
   const t = templateIndex ?? rec.templates?.[0];
   const base = rec.group === 'Weapons' ? createWeapon(t ?? 120, 0, () => 0.5)
     : mintCondition({ group: rec.group, templateIndex: t, material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  const it = LR.applyRarity(base, 'legendary', lcg(seed), [rec]);
   it.isIdentified = true;
   return it;
 }
 const rareArmor = (templateIndex) => { const it = mintCondition({ group: 'Armor', templateIndex, material: ARMOR_MATERIAL.Ebony, flags: 0 }); it.rarity = 'rare'; it.affixes = []; return it; };
-/** Nightwhisper, Exalted by its own door with a slayer's line against humanoids at the band's top. */
+/** Nightwhisper with a slayer's line against humanoids among its five, Exalted, so that it is at the band's top. */
 function nightwhisperExalted() {
   for (let seed = 1; seed < 20000; seed++) {
-    const it = legendary('nightwhisper');
-    LR.exaltLegendary(it, lcg(seed));
-    const a = it.affixes.at(-1);
-    if (a.id === 'slayer' && a.param === 'humanoid' && a.value === LR.AFFIX_RANGES.slayer.legendary[1]) return it;
+    const it = legendary('nightwhisper', null, seed);
+    if (!it.affixes.some((line) => line.id === 'slayer' && line.param === 'humanoid')) continue;
+    LR.exaltLegendary(it);
+    return it;
   }
-  throw new Error('no seed exalts a slayer at the top');
+  throw new Error('no seed gives it a line against humanoids');
 }
 
 test('POWER-CEILING THE TOPS, MEASURED: each registry\'s own most from the records and laws it reads - the blow\'s +12 / +200 / +240 / +50 / +80 / +40, the guards\' 55 / 50 / 15 / 30 / 20 off - and the law\'s tables are those numbers (mutants: a top in the law raised; Bound in Silk at 150; Last Stand at 30)', () => {

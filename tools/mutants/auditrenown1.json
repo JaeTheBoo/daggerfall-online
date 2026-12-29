@@ -423,8 +423,8 @@
     "name": "AUDIT-RENOWN1-limiter-caps-the-layer",
     "note": "EG-ZR (PIN MOVED): re-aimed by content - the live maximum reads the Spire's Stoneskin beside Renown's (systems/renownLayer.js spireHpOf)",
     "file": "src/systems/chargen.js",
-    "old": "      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
-    "new": "      const max = Math.min(stored + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this), limiter >= 1 ? limiter : Infinity) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "old": "        own + enduranceHealthOf(this) + foldHpOn(this, own) + wornHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR",
+    "new": "        Math.min(stored + enduranceHealthOf(this) + foldHpOn(this, own) + wornHpOn(this, own) + renownHpOf(this), limiter >= 1 ? limiter : Infinity) + spireHpOf(this); // EG-ZR",
     "tests": [
       "test/net/auditrenown1.test.js",
       "test/net/renown1.test.js"
@@ -460,8 +460,8 @@
   {
     "name": "AUDIT-RENOWN1-magery-of-the-layer",
     "file": "src/systems/passiveSpecials.js",
-    "old": "const raw = Math.max(0, uncutMaxMagicka(entity) - onlineMpOf(entity));",
-    "new": "const raw = uncutMaxMagicka(entity);",
+    "old": "uncutMaxMagicka(entity) - onlineMpOf(entity) - wornMpOf(entity)",
+    "new": "uncutMaxMagicka(entity) - wornMpOf(entity)",
     "tests": [
       "test/net/auditrenown1.test.js"
     ],

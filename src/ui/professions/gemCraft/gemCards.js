@@ -1,10 +1,9 @@
 // @ts-check
 // What goes into a gem craft's piece: its enchantment points, and a card for each gem with the odds of its five results and
 // the affixes it can give at the one the player looks at.
-import { AFFIXES_A_PIECE, commonChances, gemIdOfKey, gemOddsOn, GEM_RESULTS } from '../../../net/gemCraftLaw.js';
+import { AFFIXES_A_PIECE, listChances, gemIdOfKey, gemOddsOn, GEM_RESULTS } from '../../../net/gemCraftLaw.js';
 import { JEWEL_HAND_GOLDSMITH, jewelHand, pieceShapeOf } from '../../../net/recipeLaw.js';
 import { techniquesFor } from '../../../combat/technique/techniqueRoster.js';
-import { gemListsFor } from '../../../systems/loot/gemAffixes.js';
 import { t } from '../../../systems/textManager.js';
 import { affixRangeWords, chaosDoes, chaosWord, gemThemeWord, percentWords, strengthWord } from './gemCraftWords.js';
 import { CHAOS_IDS, gemPicksOf, gemsSet, kindOfKey } from './gemPicks.js';
@@ -61,7 +60,7 @@ function affixTable({ el, recipe, provider }, gem, kind, shown) {
     return list;
   }
   if (shown === 'prized') {
-    const prized = gemListsFor(shape)?.[kind]?.prized ?? [];
+    const prized = listChances(kind, shape, 'prized');
     if (!prized.length)
       return el(
         'p',
@@ -70,11 +69,12 @@ function affixTable({ el, recipe, provider }, gem, kind, shown) {
           gem: provider.name(`gem:${kind}`),
         }),
       );
-    for (const affix of prized) row(affixRangeWords(affix, 'prized'), percentWords(odds.prized / prized.length));
+    for (const affix of prized)
+      row(affixRangeWords(affix, 'prized'), percentWords((odds.prized * affix.chance) / 100));
     return list;
   }
   const strength = /** @type {'minor' | 'good' | 'strong'} */ (shown);
-  for (const affix of commonChances(kind, shape))
+  for (const affix of listChances(kind, shape, 'common'))
     row(affixRangeWords(affix, strength), percentWords((odds[strength] * affix.chance) / 100));
   return list;
 }

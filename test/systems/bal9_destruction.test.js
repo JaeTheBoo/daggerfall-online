@@ -38,6 +38,9 @@ import { masterSkill } from '../../src/systems/masterSkills.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
+import { isSupportKind } from '../../src/systems/loot/supportAffixes.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 const D = SKILLS.Destruction;
 const on = () => { _resetForTests(); setPref('lootRarity', true); LP._resetLootPowersForTests(); _resetSetPowersForTests(); setPlayerDoor(null); };
@@ -71,7 +74,7 @@ function legendary(id) {
   const rec = LR.legendaryById(id);
   const t = rec.templates[0];
   const base = rec.group === 'Weapons' ? createWeapon(t, 1, () => 0.5) : mintCondition({ group: rec.group, templateIndex: t, name: 'X', flags: 0 });
-  const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  const it = withRecordAffixes(LR.applyRarity(base, 'legendary', lcg(1), [rec]), rec);
   it.isIdentified = true;
   return it;
 }
@@ -157,7 +160,8 @@ test('BAL9b THE SCHOOL PAST 100 IS ITS POTENCY: online, 1% a point of Destructio
 
 test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus\'s, worded, never past their ceilings; the last pass lands them on their groups alone, lawful on the wire and to the law (mutants: wellspring on a blade)', () => {
   on();
-  assert.deepEqual(LR.AFFIX_IDS.slice(-4), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before them');
+  setNewAffixBook({ newAffixesOpen: () => false });   // the pools these two stand in, the newer affixes aside
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => !isSupportKind(id)).slice(-4), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before them');
   const pot = LR.AFFIX_KINDS.potency, well = LR.AFFIX_KINDS.wellspring;
   assert.deepEqual([...pot.groups], ['Jewellery', 'Weapons']);
   assert.deepEqual([...well.groups], ['Jewellery']);
@@ -190,6 +194,7 @@ test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus
     assert.ok(validLootItem(it), `${line.id} rides the wire`);
     assert.deepEqual(itemFindings(it), [], `${line.id}: lawful`);
   }
+  setNewAffixBook(null);
   off();
 });
 

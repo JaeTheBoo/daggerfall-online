@@ -62,6 +62,14 @@ export const foldHealthPctOf = (e) => {
   const healthPct = e?._mods?.healthPct;
   return Number.isFinite(healthPct) && healthPct > 0 ? Math.trunc(healthPct) : 0;
 };
+/** A per cent of `own`, whole and never negative. @param {unknown} own @param {unknown} pct */
+const partOf = (own, pct) =>
+  Math.max(0, Math.trunc(((Number(own) || 0) * (typeof pct === 'number' && pct > 0 ? pct : 0)) / 100));
+/** The health worn affixes add to a maximum of `own` (loot/supportAffixes.js `vigour`). They work offline too, so a save
+ *  keeps the vitals under it, as one keeps the magicka of `wornMpOf`. */
+export const wornHpOn = (e, own) => partOf(own, e?._mods?.support?.vigour);
+/** The magicka worn affixes (`deepReserve`) add to Daggerfall's own maximum (chargen.js `ownMaxMagicka`). */
+export const wornMpOf = (e) => partOf(e?.ownMaxMagicka, e?._mods?.support?.deepReserve);
 /** The folds' health on a maximum of `own`: its per cent, whole. */
 export const foldHpOn = (e, own) => Math.trunc(((Number(own) || 0) * foldHealthPctOf(e)) / 100);
 /** What `less` per cent off leaves, of 1. @param {unknown} less */
@@ -158,6 +166,7 @@ export function maxHealthWith(entity, { raw, level, endurance }) {
   const own = lim >= 1 && lim < raw ? lim : raw;
   return (
     own +
+    wornHpOn(entity, own) +
     enduranceHealthOf(entity, level) +
     renownHpOf(entity) -
     (on ? (entity.evenHp ?? 0) : 0) +
@@ -198,7 +207,8 @@ export function offlineVitals(entity) {
       ? entity.rawMaxHealth
       : Math.max(0, Math.trunc((entity.maxHealth - hp) / (1 + pct / 100)));
     const lim = entity.maxHealthLimiter;
-    const off = lim >= 1 && lim < raw ? lim : raw;
+    const own = lim >= 1 && lim < raw ? lim : raw;
+    const off = own + wornHpOn(entity, own);
     // health a fold took for a time comes back by itself: the fraction kept is of the whole
     out.health = keepFraction(entity.health, entity.maxHealth / healthShareLeft(entity), off);
   }

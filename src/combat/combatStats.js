@@ -67,6 +67,7 @@ import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
 import { dodgeChance, grazeChance } from './dodgeRoll.js';
+import { evasiveGraze } from './supportGuard.js';
 
 const int = Math.trunc;
 const clamp = (x) => Math.max(3, Math.min(97, x)); // CalculateSuccessfulHit / pcaaoSuccessfulHit: 3..97
@@ -357,6 +358,7 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
+  const evasive = evasiveGraze(entity);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
@@ -401,9 +403,11 @@ export function computeCombatStats(entity, opts = {}) {
     // what it adds to a blow at a foe's back is each swing's own (damageModel `backstab`), before a critical strike
     backstab: { skill: ctx.backstabSkill },
     dodging: skillValue(entity, SKILLS.Dodging),
-    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
+    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands,
+    // with what worn armour adds to the graze and the share of its damage a graze still deals
     dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
-    graze: grazeChance(skillValue(entity, SKILLS.Dodging)),
+    graze: grazeChance(skillValue(entity, SKILLS.Dodging)) + evasive.chance,
+    grazeDeals: Math.round(evasive.keeps * 100),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,
     derived: {

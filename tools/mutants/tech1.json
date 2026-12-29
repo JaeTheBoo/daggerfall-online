@@ -84,15 +84,6 @@
     ]
   },
   {
-    "name": "TECH1-the-pass-before-the-damning",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)\n  techniquePass(minted, rolls);",
-    "new": "  techniquePass(minted, rolls);\n  damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)",
-    "tests": [
-      "test/systems/tech1_roster.test.js"
-    ]
-  },
-  {
     "name": "TECH1-a-line-after-the-technique",
     "file": "src/systems/loot/lootRarity.js",
     "old": "  const at = affixes.findIndex((a) => a?.gem != null || !!AFFIX_KINDS[a?.id]?.technique);",
@@ -122,8 +113,8 @@
   {
     "name": "TECH1-the-reforge-out-of-the-family",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const ids = (was.technique ? ['technique'] : AFFIX_IDS).filter((id) => {",
-    "new": "  const ids = AFFIX_IDS.filter((id) => {",
+    "old": "  const ids = (was.technique ? ['technique'] : rollableKinds(item)).filter((id) => {",
+    "new": "  const ids = rollableKinds(item).filter((id) => {",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ],

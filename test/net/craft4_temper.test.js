@@ -24,6 +24,7 @@ import {
 import { mintProductRecord, readProductRecord } from '../../src/net/productRecord.js';
 import { mintPiece, asMinted, temperItem, reforgeItem, essenceReforgeRefusal } from '../../src/systems/smithItems.js';
 import { weaponOfMaterial, armorOfMaterial } from '../../src/combat/enemyEquipment.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { applyRarity, reforgeAffix, reforgeableLines, reforgeCount, REFORGES_MAX } from '../../src/systems/loot/lootRarity.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { unitWeightInKg } from '../../src/systems/inventory.js';
@@ -287,15 +288,18 @@ test('CRAFT4 the Reforge with Essence on the piece: the Loot arc\'s own Reforge 
   assert.equal(reforgeCount(it), 1);
   for (const i of reforgeableLines(it)) assert.equal(essenceReforgeRefusal(it, i), null, 'PIN MOVED (REFORGE-REPLACE): once reforged, still every line');
   assert.deepEqual(reforgeableLines(it), lines, 'the same lines as before it');
-  // a line nothing else can take the place of is never offered: armour's thorns, the one line that does something it
-  // may carry (REFORGE-REPLACE - no proc kind but its own, and its own never comes back)
+  // a line nothing else can take the place of is never offered: armour's thorns while the newer affixes do not roll, the
+  // one line that does something it may then carry (its own kind never comes back)
   const plate = armorOfMaterial(102, 1);
   applyRarity(plate, 'magic', seededRng(5));
   plate.isIdentified = true;
   plate.affixes = [...plate.affixes, { id: 'thorns', value: 4 }];
   const thorns = plate.affixes.length - 1;
+  setNewAffixBook({ newAffixesOpen: () => false });
   assert.deepEqual([reforgeableLines(plate).includes(thorns), essenceReforgeRefusal(plate, thorns), reforgeItem(plate, thorns, 7)], [false, 'line', null]);
   assert.ok(reforgeableLines(plate).length > 0 && reforgeableLines(plate).every((i) => i !== thorns), 'its number lines are');
+  setNewAffixBook(null);
+  assert.ok(reforgeableLines(plate).includes(thorns), 'and with the newer affixes it is offered too');
   const kept = JSON.stringify(it);
   assert.equal(reforgeItem(it, lines[0], 1.5), null, 'a seed that is no integer rolls nothing');
   assert.equal(reforgeItem({ ...it, equipSlot: 2 }, lines[0], 7), null);

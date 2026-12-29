@@ -7,7 +7,7 @@
 // run (skills.js runStrideOf) is left out: this is the most the body may cover, and such a piece may come off.
 import { runSpeed, JUMP_SPEED } from '../player/motor.js';
 import { liveStat } from './statMods.js';
-import { skillValue, jumpSpeedMultiplier, careerStrideOf, SKILLS } from './skills.js';
+import { skillValue, jumpSpeedMultiplier, fullStrideOf, SKILLS } from './skills.js';
 import { steedSpeedScale } from './steedCare.js';
 import { DF_RIDE_BASE } from './transport.js';
 
@@ -23,7 +23,7 @@ export function paceOfSheet(entity) {
   const speed = entity?.stats?.speed != null ? liveStat(entity, 'speed') : 50;
   const running = skillValue(entity, SKILLS.Running);
   return {
-    foot: two(runSpeed(speed, running) * careerStrideOf(entity)),
+    foot: two(runSpeed(speed, running) * fullStrideOf(entity)),
     ride: two(runSpeed(speed, running, false, DF_RIDE_BASE) * steedSpeedScale(STEED_SPEED_TOP)),
     // Jumping, Athleticism and a Jump spell on it
     jump: two(JUMP_SPEED * jumpSpeedMultiplier(entity)),

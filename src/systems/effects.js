@@ -34,6 +34,7 @@ import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, careerImmune
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
+import { NO_HELP, castHelpOf, heldSpellHelp, helpedHeal, helpedRounds } from './spell/spellHelp.js';
 import { castSchool } from './spellcost.js';   // SCHOOLS3: the school an effect is cast in (a signature spell's path's)
 import { rollDuration, isDamageHealth, isContinuousDamage } from './spell/effectRolls.js';   // shared with spellcost.js, which the account service loads
 import { damageEffectShares, landedShare } from './spell/damageEffectShares.js';   // a spell's weaker damage effects land at a share
@@ -42,6 +43,7 @@ import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the 
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { heavyShareOf, spellScaleOf } from '../combat/foeHeavyHarm.js';
+import { weakenedShare } from '../combat/supportGuard.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
 import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect, potionWorldRoundsDue } from './spell/potionEffects.js';   // the potion effects DFU has no class for, and a potion's world rounds
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
@@ -713,14 +715,15 @@ export function healAttributeDamage(entity, stat, amount) {
 /**
  * A foe's spell at its caster's `damageScale` (its elite, champion, place and hero scales), at least 1 for a spell that
  * hurt. At a player it is heavy harm, since no armour meets it, and takes a share of that scale
- * (combat/foeHeavyHarm.js). At any other target it takes the whole. The player's own casts, and a caster with no
- * scale, are untouched here.
+ * (combat/foeHeavyHarm.js). At any other target it takes the whole. A foe that a weakening weapon struck deals less
+ * for a time. The player's own casts are untouched here.
  * @param {number} damage @param {any} caster @param {any} target
  */
 function foeSpellScaled(damage, caster, target) {
-  const scale = caster?.isPlayer ? 1 : spellScaleOf(caster);
-  if (!(damage > 0) || scale === undefined || scale === 1) return damage;
-  return Math.max(1, Math.round(damage * scale * (target?.isPlayer ? heavyShareOf(scale) : 1)));
+  if (!(damage > 0) || !caster || caster.isPlayer) return damage;
+  const scale = spellScaleOf(caster) ?? 1;
+  const share = scale * (target?.isPlayer ? heavyShareOf(scale) : 1) * weakenedShare(caster);
+  return share === 1 ? damage : Math.max(1, Math.round(damage * share));
 }
 /** SOFTCAP2: and a MENTORED player takes a foe's spell as it takes a foe's blow - at the mentored health pool
  *  (mentorMode.js damageTakenMult, formulas.js's own tail for blows). `target` optional: without it, as before. */
@@ -781,6 +784,7 @@ function runEffectRound(a, target, sinks, rolls) {
       const k = schoolMult(a.caster, target, a.school, { self: true });
       if (k !== 1) n = Math.max(1, Math.round(n * k));
     }
+    n = helpedHeal(n, a.more ?? 0);
     if (n > 0 && sinks.heal) { const held = regenShare(n, 'spell', target); if (held > 0) sinks.heal(healLanding(target, held)); }   // WBX6 / EVENT-RULES: a made level holds regeneration - half, and none just after a hurt (systems/courtRules.js)
   }
 }
@@ -927,6 +931,10 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
   // item's reroll - past a duel's start and a mentoring alike); never my own spell a foe turned back at me
   const noSchool = ctx.heldItem != null || (ctx.reflectedCount ?? 0) > 0 || spell?.pvpKit != null;   // PVP-KIT: the PvP bar's numbers are its own
   const potencyOf = (e, self) => (noSchool ? 1 : schoolMult(caster?.entity ?? null, target, schoolOf(e), { self }));
+  // What gear adds to a helpful effect: a gift's comes with it, a self cast's is the caster's, and a potion's (or a game
+  // server's landing) is handed in. A worn item's bundle and a reflected spell take none, as they take no school.
+  const help = ctx.help ?? (ctx.allyCast === true ? heldSpellHelp(spell.help) : !noSchool && caster?.entity === target ? castHelpOf(target) : NO_HELP);
+  const roundsOf = (e) => helpedRounds(e, rollDuration(e, casterLevel), help.longer);
   /** The caster a regenerate entry keeps for its rounds' school: mine, when the school may read at all. */
   const selfSchoolCaster = () => (noSchool ? null : caster?.entity ?? null);
   const chanceOf = (e, self) => {
@@ -1149,6 +1157,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       let n = magnitude(e);
       const k = n > 0 ? potencyOf(e, true) : 1;   // SCHOOLS2: Restoration past 100, on myself
       if (k !== 1) n = Math.max(1, Math.round(n * k));
+      n = helpedHeal(n, help.more);
       out.healed += n;
       if (n > 0 && sinks.heal) sinks.heal(healLanding(target, n));
       pushInstantMarker(target, 'healHealth', e);
@@ -1219,7 +1228,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     const oneSpec = onePotionSpec(e, ctx.onePotion === true && spell?.bundleType === 'potion');
     if (oneSpec) {
       const push = (entry) => pushActive(target, entry, sinks, rolls);
-      const landed = landOnePotion(oneSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push });
+      const landed = landOnePotion(oneSpec, target, { magnitude: magnitude(e), rounds: roundsOf(e), sinks, push });
       if (landed === 'refused') out.refused = (out.refused ?? 0) + 1;
       else if (landed) out.fortified = (out.fortified ?? 0) + 1;
       continue;
@@ -1228,7 +1237,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     const lastSpec = lastingPotionSpec(e);
     if (lastSpec) {
       const push = (entry) => pushActive(target, entry, sinks, rolls);
-      if (landLasting(lastSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push }))
+      if (landLasting(lastSpec, target, { magnitude: magnitude(e), rounds: roundsOf(e), sinks, push }))
         out.lasting = (out.lasting ?? 0) + 1;
       continue;
     }
@@ -1236,7 +1245,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     // joining one in force as a Shield or an Elemental Resistance cast again does
     const shieldElement = elementalShieldElement(e);
     if (shieldElement !== null) {
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       const n = Math.min(ELEMENTAL_SHIELD_MAX, magnitude(e));
       if (rounds > 0 && n > 0) {
         landShieldPool(n, rounds);
@@ -1259,7 +1268,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // same stat coexists as its own entry, as DFU's parallel instances do,
       // but of the Fortify spells on a stat only the strongest counts
       // (statMods.js isSpellFortify).
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       if (rounds > 0) {
         const stat = STAT_KEYS_ORDER[e.subType];
         const sKey = settingsKeyOf(e);
@@ -1364,7 +1373,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     }
     if (isHealFatigue(e)) {
       // HealFatigue (10, 9): instant IncreaseFatigue(mag, x64).
-      const n = magnitude(e);
+      const n = helpedHeal(magnitude(e), help.more);
       if (n > 0 && sinks.restoreFatigue) sinks.restoreFatigue(n * FATIGUE_MULTIPLIER);
       pushInstantMarker(target, 'healFatigue', e);
       out.fatigueHealed = (out.fatigueHealed ?? 0) + 1;
@@ -1375,7 +1384,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // and NO multiplier, where its fatigue sibling above carries the
       // x64 (HealSpellPoints.cs:62-64). This is the `restoreMagicka
       // returns with potions` the sink list has promised since S15.
-      const n = magnitude(e);
+      const n = helpedHeal(magnitude(e), help.more);
       if (n > 0 && sinks.restoreMagicka) sinks.restoreMagicka(n);
       pushInstantMarker(target, 'healSpellPoints', e);
       out.magickaHealed = (out.magickaHealed ?? 0) + n;
@@ -1423,12 +1432,12 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     if (isRegenerate(e)) {
       // Regenerate (18, 255): IncreaseHealth(GetMagnitude) every round
       // for the duration. IsLikeKind = Regenerate AND CompareSettings.
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       if (rounds > 0) {
         const sKey = settingsKeyOf(e);
         const inc = findInc((a) => a.kind === 'regenerate' && a.settingsKey === sKey);
         if (inc) renewActing(inc, rounds, target, sinks, rolls);
-        else pushActive(target, { kind: 'regenerate', effect: e, casterLevel, element: saveElement(e), flag: saveFlag(e), saveScaled, settingsKey: sKey, caster: selfSchoolCaster(), school: schoolOf(e), roundsRemaining: rounds }, sinks, rolls);   // magic-11; SCHOOLS2: Restoration past 100, read each round (runEffectRound)
+        else pushActive(target, { kind: 'regenerate', effect: e, casterLevel, element: saveElement(e), flag: saveFlag(e), saveScaled, settingsKey: sKey, caster: selfSchoolCaster(), school: schoolOf(e), roundsRemaining: rounds, ...(help.more > 0 && { more: help.more }) }, sinks, rolls);   // magic-11; SCHOOLS2: Restoration past 100, read each round (runEffectRound)
         // F078: Start's HUD line. base.Start precedes the incumbency
         // resolution, so it prints on EVERY cast that takes - the
         // merge into an incumbent does not silence it.
@@ -1496,7 +1505,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     // never above it, and startingShield itself never rises
     // (Shield.cs:53-63).
     if (isShieldEffect(e)) {
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       // REVIEW FIX: the pool rides the SAME magnitude path every other
       // magnitude family uses, which is what GetMagnitude does - so a
       // By-Touch or ranged Shield really does run the target's saving
@@ -1543,7 +1552,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         out.saved = (out.saved ?? 0) + 1;
         continue;
       }
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       if (rounds > 0) {
         const k = isSpellAbsorptionEffect(e) ? 'spellAbsorption'
           : isSpellReflectionEffect(e) ? 'spellReflection'
@@ -1591,7 +1600,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         out.saved = (out.saved ?? 0) + 1;
         continue;
       }
-      const rounds = rollDuration(e, casterLevel);
+      const rounds = roundsOf(e);
       if (rounds > 0) {
         landWard(e.subType, chanceValue(e, casterLevel), rounds);
         out.buffs = (out.buffs ?? 0) + 1;
@@ -1859,7 +1868,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // supports chance (Silence.cs:32 - every other buff class sets
       // duration alone), on the OnCast default.
       // SCHOOLS2: Illusion past 100 - a concealment on myself lasts longer
-      const rounds = CONCEALMENT_KINDS.has(kind) ? Math.round(rollDuration(e, casterLevel) * potencyOf(e, true)) : rollDuration(e, casterLevel);
+      const rounds = CONCEALMENT_KINDS.has(kind) ? Math.round(roundsOf(e) * potencyOf(e, true)) : roundsOf(e);
       // AUDIT 26 F075: Silence.Start opens with PlayerAggro()
       // (Silence.cs:48) - Start runs at AssignBundle:531, BEFORE the
       // chance and save gates, so an invisible player silencing a foe

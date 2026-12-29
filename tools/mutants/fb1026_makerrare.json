@@ -2,8 +2,8 @@
   {
     "name": "MAKER-RARE-no-rare-door",
     "file": "src/systems/enchanting.js",
-    "old": "  if (!jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
-    "new": "  if (!jewel && !gildedKeeps(item)) return null;",
+    "old": "  if (!hasRecord && !jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
+    "new": "  if (!hasRecord && !jewel && !gildedKeeps(item)) return null;",
     "note": "Re-aimed by content (GILDED-MAKER): the guard names the Gilded door beside the Rare's now; the mutant still shuts the Rare's alone.",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
@@ -168,8 +168,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C3-no-curses",
     "file": "test/honestItems.mjs",
-    "old": "    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400), ...rares.filter((it) => LR.isCursed(it))]) {",
-    "new": "    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400)]) {",
+    "old": "    for (const base of [...spread(plain, 400), ...cursed, ...rares.filter((it) => LR.isCursed(it))]) {",
+    "new": "    for (const base of [...spread(plain, 400)]) {",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]
@@ -177,8 +177,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C3-one-piece",
     "file": "test/honestItems.mjs",
-    "old": "spread(rares.filter((it) => !LR.isCursed(it)), 400)",
-    "new": "spread(rares.filter((it) => !LR.isCursed(it)), 1)",
+    "old": "[...spread(plain, 400), ...cursed",
+    "new": "[...spread(plain, 1), ...cursed",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"
     ]

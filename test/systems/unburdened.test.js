@@ -5,6 +5,7 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { gemOddsOn, rollGemCraft } from '../../src/net/gemCraftLaw.js';
 import { masterLineOf } from '../../src/net/masterLaw.js';
 import { MINT_V_GEMCRAFT } from '../../src/net/productRecord.js';
@@ -22,6 +23,8 @@ import { seededRng } from '../../src/systems/wind/wind.js';
 const PROVENANCE = '0123456789abcdef';
 const CUIRASS = 102;
 const line = (/** @type {number} */ value) => ({ id: 'unburdened', value });
+/** Leaves thorns and this affix alone in an armour's pool, as while the switch for the newer affixes is off. */
+const withoutNewerAffixes = () => setNewAffixBook({ newAffixesOpen: () => false });
 /** A found piece of a rarity, its number lines rolled on a seed, before a door's last pass. */
 function found(
   /** @type {number} */ template,
@@ -42,6 +45,7 @@ beforeEach(() => {
 afterEach(() => {
   LR._setProcForTests(null);
   setArmourCostBook(null);
+  setNewAffixBook(null);
   _resetForTests();
 });
 
@@ -98,6 +102,13 @@ test('found plate and chain roll it as often as thorns, and leather and shields 
     }
     return count;
   };
+  assert.ok(rolledOn(CUIRASS, ARMOR_MATERIAL.Steel).unburdened > 20, 'beside the newer affixes too');
+  for (const [template, material] of [
+    [CUIRASS, ARMOR_MATERIAL.Leather],
+    [111, ARMOR_MATERIAL.Steel],
+  ])
+    assert.equal(rolledOn(template, material).unburdened, undefined);
+  withoutNewerAffixes();
   for (const material of [ARMOR_MATERIAL.Steel, ARMOR_MATERIAL.Chain]) {
     const count = rolledOn(CUIRASS, material);
     assert.ok(count.unburdened > 160 && count.unburdened < 240, JSON.stringify(count));
@@ -122,6 +133,7 @@ test('the item law refuses it on leather, on Brigandine and on a shield', () => 
 });
 
 test("the Enchanter's reroll turns thorns into it on plate, where leather's thorns have nothing to become", () => {
+  withoutNewerAffixes();
   const withThorns = (/** @type {number} */ material) => {
     const item = found(CUIRASS, material, 5);
     item.affixes = [...item.affixes, { id: 'thorns', value: 4 }];
@@ -136,18 +148,16 @@ test("the Enchanter's reroll turns thorns into it on plate, where leather's thor
   assert.ok(!LR.reforgeableLines(leather).includes(at));
 });
 
-test('an Exalted Legendary can gain it on plate, and never on leather', () => {
-  const exaltedOn = (/** @type {number} */ material) => {
+test('a Legendary can gain it on plate as its affixes are filled, and never on leather', () => {
+  const filledOn = (/** @type {number} */ material) => {
     const kinds = new Set();
     for (let seed = 1; seed <= 600; seed++) {
-      const item = { ...armorOfMaterial(CUIRASS, material), rarity: 'legendary', affixes: [], value: 0 };
-      LR.exaltLegendary(item, seededRng(seed));
-      kinds.add(item.affixes[0].id);
+      for (const affix of found(CUIRASS, material, seed, 'legendary').affixes) kinds.add(affix.id);
     }
     return kinds.has('unburdened');
   };
-  assert.equal(exaltedOn(ARMOR_MATERIAL.Steel), true);
-  assert.equal(exaltedOn(ARMOR_MATERIAL.Leather), false);
+  assert.equal(filledOn(ARMOR_MATERIAL.Steel), true);
+  assert.equal(filledOn(ARMOR_MATERIAL.Leather), false);
 });
 
 test("Jade's Prized list holds it on plate and Mail, and is empty on Brigandine, leather and shields", () => {

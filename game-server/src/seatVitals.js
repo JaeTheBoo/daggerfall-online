@@ -26,8 +26,9 @@ import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
-import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
+import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised, foesNear } from './seatGuards.js';
 import { shieldRuleFor } from '../../src/systems/spell/shieldRule.js';
+import { castHelpOf, helpedHeal, helpedRounds, potionHelpOf } from '../../src/systems/spell/spellHelp.js';
 import { tellDeath, tellRaised, tallyUse } from './seatEvents.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -47,6 +48,7 @@ import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 import { SeatMending } from './seatMending.js';
 import { SeatDues } from './seatDues.js';
+import { SeatRecovery } from './seatRecovery.js';
 import { lifeStealMost } from '../../src/systems/lifeSteal.js';
 import { leechOf } from '../../src/systems/loot/lootPowers.js';
 import { hasTradeoff, tradeoffLeech } from '../../src/systems/loot/tradeoffs.js';
@@ -135,6 +137,9 @@ function fellTold(L, count, nowMs, why, told) {
 export const VIT_DUE_MS = 10_000;
 /** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
 export const VIT_CUT_MIN = 2;
+/** What a count keeps of a credit that lapses, and past full health, in points: a page keeps the part of a point that its
+ *  heals leave over, and the next one adds it (playerHeal.js). */
+const HEAL_CARRY = 1;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
 export const VIT_REPORT_HZ = 8;
 export const VIT_REPORT_BANK = 8;
@@ -221,6 +226,8 @@ export class RoomVitals {
     this.waiting = new Set();
     /** Titan's Mending, run on the counts by the server alone. */
     this.mending = new SeatMending();
+    /** What Recovery gives back of the blows the seats took. */
+    this.recovery = new SeatRecovery();
     /** The health the seats owe by their own trade-offs. */
     this.dues = new SeatDues();
   }
@@ -380,22 +387,24 @@ export class RoomVitals {
     const s = Math.max(0, nowMs - from) / 1000;
     L.at = Math.max(L.at, nowMs);
     const bank = L.max * this.bankShare;
-    if (nowMs - L.creditAt > PVP_VITALS.creditMs) L.credit = Math.min(L.credit, bank);
+    if (nowMs - L.creditAt > PVP_VITALS.creditMs) L.credit = Math.min(L.credit, Math.max(bank, HEAL_CARRY));
     if (L.credit < bank) L.credit = Math.min(bank, L.credit + (s * VIT_PVE.hpRegen * L.max) / VITAL_WHOLE);
     const rs = Math.max(0, Math.min(nowMs, L.regenTo) - from) / 1000;
     if (rs > 0) this._credit(L, this._lack(L, rs * L.regenPerS), nowMs);
     // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
     const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
     if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);
+    this._credit(L, this._lack(L, this.recovery.due(L, nowMs), HEAL_CARRY), nowMs);
     // the record's other round heals (poolCount.js) and its career's (careerHeal.js), never past what the count lacks,
     // as its page's rounds stop at full
     const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) + careerHeal(L.seat.sheet, L.max, from, nowMs, L.harmedAt) : 0;
     if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));
   }
 
-  /** A round's heal of `n`, held to what the count lacks past its credit where no bank is kept (BANK_MODES). */
-  _lack(L, n) {
-    return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;
+  /** A round's heal of `n`, held to what the count lacks past its credit where no bank is kept (BANK_MODES), and to
+   *  `carry` points more. */
+  _lack(L, n, carry = 0) {
+    return this.lacking ? Math.min(n, Math.max(0, L.max + carry - L.hp - L.credit)) : n;
   }
 
   /** What of a heal of `n` lands on count `L`: a trade-off its seat wears may lessen each (tradeoffs.js). */
@@ -488,6 +497,7 @@ export class RoomVitals {
     blow.spell = spell === true;
     // a sworn Revenant of its record may take a share of it, under the Blood Oath
     blow.sworn = !!seat.sworn?.length;
+    if (this._book(L, seat).loot.holdFast) blow.near = foesNear(this.room.spells?._live() ?? [], seat.shadow?.motor?.pos);
     L.hp -= d;
     // a path's heal as the blow takes the count under its line (arcanePowers.js pathHurt, martialPowers.js martialHurt)
     const cross = crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max);
@@ -576,6 +586,7 @@ export class RoomVitals {
     L.dead = true;
     L.hp = 0;
     this.dues.drop(L);
+    this.recovery.drop(L);
     L.deaths++;
     // where it fell, for a Resurrect cast beside it
     const at = L.seat?.shadow?.motor?.pos;
@@ -734,6 +745,7 @@ export class RoomVitals {
     for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
+    this._recovers(L, seat, vit.w, nowMs);
     // the harm the page landed itself, for the balance log: before the count settles, so a death's line holds it
     if (vit.ph?.length) notePageHarms(this.room, seat, vit.ph, nowMs);
     this._pools(L, seat, vit, nowMs);
@@ -768,6 +780,14 @@ export class RoomVitals {
     this.dues.settle(L, Math.max(0, L.was - L.hp), nowMs);
     this._mendingJudged(L, seat, w, nowMs);
     return this._settle(L, vit, w, held, nowMs);
+  }
+
+  /** Recovery owes its share of the blows the report's word `said` covers: what of it fell due by now is credited. */
+  _recovers(L, seat, said, nowMs) {
+    const share = this._book(L, seat).recovery;
+    if (!share) return;
+    this.recovery.judge(L, share, Math.max(L.joinW, Math.min(L.word, said)));
+    this._accrue(L, nowMs);
   }
 
   /**
@@ -966,10 +986,11 @@ export class RoomVitals {
     }
     L.potionAt = nowMs;
     noteUsed(seat, 'potion', u === DECLARE.hpPotion ? 'health' : u === DECLARE.mpPotion ? 'magicka' : 'fatigue');
-    if (u === DECLARE.hpPotion) noteHealed(seat, 'potion', this._lacked(L, potionHealAt(L.signed)));
-    if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);
-    else if (u === DECLARE.mpPotion) this._poolCredit(L.m, (L.m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE, nowMs);
-    else this._poolCredit(L.f, (L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE, nowMs);
+    const given = (/** @type {number} */ most) => helpedHeal(most, potionHelpOf(seat.sheet).more);
+    if (u === DECLARE.hpPotion) noteHealed(seat, 'potion', this._lacked(L, given(potionHealAt(L.signed))));
+    if (u === DECLARE.hpPotion) this._credit(L, given(potionHealAt(L.signed)), nowMs);
+    else if (u === DECLARE.mpPotion) this._poolCredit(L.m, given((L.m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE), nowMs);
+    else this._poolCredit(L.f, given((L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE), nowMs);
   }
 
   /**
@@ -1126,13 +1147,15 @@ export class RoomVitals {
       noteHealed(target, `spell: ${spell?.name ?? 'a spell'}`, this._lacked(L, gift.h));
       this._give(L, gift, nowMs);
     }
+    const help = castHelpOf(seat.sheet);
     for (const e of spell?.effects ?? []) {
       if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
       const most = rollMagnitude(e, level, TOP) * this._school(seat, spell, e);
-      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
+      const until = nowMs + Math.max(0, helpedRounds(e, rollDuration(e, level), help.longer)) * ROUND_MS;
+      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), until, nowMs, shieldRuleFor(seat.sheet, level));
       else {
-        L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
-        L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));
+        L.regenTo = Math.max(L.regenTo, until);
+        L.regenPerS = Math.max(L.regenPerS, helpedHeal(most, help.more) / (ROUND_MS / 1000));
       }
     }
   }
@@ -1146,7 +1169,8 @@ export class RoomVitals {
     for (const e of spell?.effects ?? []) {
       if (elementalShieldElement(e) === null) continue;
       const pool = Math.round(Math.min(ELEMENTAL_SHIELD_MAX, rollMagnitude(e, level, TOP)));
-      shieldRaised(L.g, pool, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
+      const rounds = helpedRounds(e, rollDuration(e, level), potionHelpOf(seat.sheet).longer);
+      shieldRaised(L.g, pool, nowMs + Math.max(0, rounds) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
     }
   }
 
@@ -1155,13 +1179,14 @@ export class RoomVitals {
     return Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, effect), { self: true }));
   }
 
-  /** The heals a spell gives at once (`{ h, m, f }`), each at its most, the cast's level and the caster's school. */
+  /** The heals a spell gives at once (`{ h, m, f }`), each at its most: the cast's level, the caster's school and gear. */
   _instantHeals(seat, spell, level) {
     const gift = { h: 0, m: 0, f: 0 };
+    const { more } = castHelpOf(seat.sheet);
     for (const effect of spell?.effects ?? []) {
       const pool = !effect ? null : isHealHealth(effect) ? 'h' : isHealSpellPoints(effect) ? 'm' : isHealFatigue(effect) ? 'f' : null;
       if (!pool) continue;
-      const most = rollMagnitude(effect, level, TOP) * this._school(seat, spell, effect);
+      const most = helpedHeal(rollMagnitude(effect, level, TOP) * this._school(seat, spell, effect), more);
       gift[pool] += pool === 'f' ? most * FATIGUE_MULTIPLIER : most;
     }
     return gift;

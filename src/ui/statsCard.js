@@ -360,8 +360,9 @@ export function buildStatsPage(entity, repaint, opts = {}) {
       t('stats.defence.graze', 'Graze'),
       `${one(s.graze)}%`,
       t(
-        'stats.defence.grazeTip',
-        'The chance that a foe\u2019s blow that hits you only grazes you, for half its damage.',
+        'stats.defence.grazeDealsTip',
+        'The chance that a foe\u2019s blow that hits you only grazes you. A graze deals {share}% of its damage.',
+        { share: s.grazeDeals },
       ),
     ),
   );

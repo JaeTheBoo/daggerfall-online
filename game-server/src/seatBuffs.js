@@ -6,6 +6,7 @@
 // the character to its next room. The sheet every roll reads wears what the target holds (wearBuffs).
 import { isFortifyAttribute, rollDuration, settingsKeyOf } from '../../src/systems/effects.js';
 import { rollMagnitude } from '../../src/systems/spellcast.js';
+import { castHelpOf, helpedRounds } from '../../src/systems/spell/spellHelp.js';
 import { POTION_ENTRY_KINDS, POTION_EFFECT_KINDS, landsPotionEntry } from '../../src/systems/spell/potionEffects.js';
 import { STAT_KEYS_ORDER, isSpellFortify } from '../../src/systems/statMods.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
@@ -94,13 +95,14 @@ export function toldOff(sheet) {
  */
 function ownFortifies(sheet, std) {
   const level = castingLevel(sheet);
+  const { longer } = castHelpOf(sheet);
   const most = new Map();
   for (const spell of ownCasts(sheet, std)) {
     for (const e of spell?.effects ?? []) {
       if (!e || !isFortifyAttribute(e)) continue;
       const stat = STAT_KEYS_ORDER[e.subType];
       const had = most.get(stat);
-      most.set(stat, { magnitude: Math.max(had?.magnitude ?? 0, rollMagnitude(e, level, MOST)), rounds: Math.max(had?.rounds ?? 0, rollDuration(e, level)) });
+      most.set(stat, { magnitude: Math.max(had?.magnitude ?? 0, rollMagnitude(e, level, MOST)), rounds: Math.max(had?.rounds ?? 0, helpedRounds(e, rollDuration(e, level), longer)) });
     }
   }
   return most;

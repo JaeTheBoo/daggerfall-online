@@ -20,6 +20,7 @@
 // invite-only), and - SPELL-GIFT, 2026-09-27 - the stranger's list alone from anyone else, while the receiver's
 // "Spells from strangers" switch is on (STRANGER_CAST_TYPES below). A crafted frame carrying Damage Health or Paralyze
 // lands nothing from anyone. So friendly fire is off by construction, and the relay never has to judge a spell.
+import { allyEffect } from './spell/spellHelp.js';
 import { MAX_EFFECTS_PER_SPELL, SPELL_ICON_COUNT } from './spell/spellMaker.js';
 import { TOUCH_RANGE, TOUCH_SPHERE_CAST_RADIUS } from './spellcast.js';
 import { CAST_LEVEL_MAX } from '../net/wire.js'; // PEER-CAST: the frame's level bound, clamped to at the sender
@@ -38,21 +39,6 @@ export const ALLY_TOUCH_REACH = TOUCH_RANGE + TOUCH_SPHERE_CAST_RADIUS + PERSON_
 /** ...and for a SingleTargetAtRange cast: the missile would have flown, so the reach is a missile's honest range at
  *  which a player can still tell who they are aiming at - 24 scene units (metres). */
 export const ALLY_RANGE_REACH = 24;
-
-/** The BENEFICIAL effect families, by DFU's classic `type,subType` key (spellEffects.js ROWS/FAMILIES): what a
- *  party mate may put on you. Cure (3), Elemental Resistance (8), Fortify Attribute (9), Heal (10, the eight stats
- *  and Health/Fatigue), Invisibility (13), Levitate (14), Light (15), Regenerate (18), Spell Absorption (20), Spell
- *  Reflection (21), Spell Resistance (22), Chameleon (23), Shadow (24), Slowfall (25), Free Action (26), Jumping
- *  (27), Climbing (28), Water Breathing (30), Water Walking (31), Shield (35), Detect (39), Comprehend Languages
- *  (44). NOT here, deliberately: Paralyze, Continuous Damage, Damage, Disintegrate, Drain, Transfer (it drains the
- *  target to heal the caster), Soul Trap, Silence, Lock/Open, Pacify/Charm, Dispel (a mate stripping your buffs),
- *  Create Item, Identify, Teleport, Morph Self. */
-export const ALLY_CAST_TYPES = Object.freeze(
-  new Set([3, 8, 9, 10, 13, 14, 15, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 35, 39, 44]),
-);
-
-/** An effect entry that is one of the beneficial families (an empty slot, type -1, is neither). */
-export const allyEffect = (e) => !!e && Number.isInteger(e.type) && e.type >= 0 && ALLY_CAST_TYPES.has(e.type);
 
 /** Whether a spell may be cast on an ally at all: it carries at least one real effect and EVERY real effect is
  *  beneficial - a Heal + Damage Health spell is not a gift, and goes the ordinary way. */
@@ -167,6 +153,7 @@ export function allyCastSpell(d, { stranger = false, companion = false } = {}) {
     custom: true,
     // a Shield's share and cap are its caster's (effects.js checks the rule where it lands)
     ...(d.shieldRule ? { shieldRule: d.shieldRule } : {}),
+    ...(d.help ? { help: d.help } : {}), // and so is what its gear adds (spell/spellHelp.js)
   };
 }
 
@@ -179,16 +166,17 @@ export function allyReachFor(rangeType) {
 }
 
 /**
- * The frame the caster sends: the spell's real effects, the caster's level and the target. A CasterOnly spell goes
- * out as a touch (rangeType 1), which it is on the ally. The level is clamped to the wire's bound (net/wire.js
- * CAST_LEVEL_MAX), so an honest frame is never refused. A Shield's rule rides with it, the spell's own (the Reprieve's
- * whole one) or else the caster's, so a mate's pool takes the caster's share of each hit (spell/shieldRule.js).
+ * The frame the caster sends. A CasterOnly spell goes out as a touch, which it is on the ally, and the level is held to
+ * the wire's bound. A Shield's rule rides with it, the spell's own or else the caster's (spell/shieldRule.js). What the
+ * caster's gear adds rides too, but not on a power's gift, which names its own rule.
  * @param {any} spell @param {number} level @param {string} to
  * @param {{ share: number, cap: number|null }|null} [shieldRule] the caster's Shield rule
+ * @param {import('./spell/spellHelp.js').SpellHelp|null} [help] what the caster's gear adds
  */
-export function allyCastFrame(spell, level, to, shieldRule = null) {
+export function allyCastFrame(spell, level, to, shieldRule = null, help = null) {
   const shields = Array.isArray(spell?.effects) && spell.effects.some((e) => e?.type === SHIELD_EFFECT_TYPE);
   const rule = shields ? (spell?.shieldRule ?? shieldRule) : null;
+  const helps = !spell?.shieldRule && !!help && (help.more > 0 || help.longer > 0);
   return {
     to,
     level: Math.min(CAST_LEVEL_MAX, Math.max(1, Math.trunc(Number(level) || 1))),
@@ -201,6 +189,7 @@ export function allyCastFrame(spell, level, to, shieldRule = null) {
         .filter((e) => e && Number.isInteger(e.type) && e.type >= 0)
         .slice(0, MAX_EFFECTS_PER_SPELL),
       ...(rule ? { shieldRule: { share: rule.share, cap: rule.cap } } : {}),
+      ...(helps ? { help: { more: help.more, longer: help.longer } } : {}),
     },
   };
 }

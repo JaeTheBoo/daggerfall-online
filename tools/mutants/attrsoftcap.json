@@ -38,8 +38,8 @@
   {
     "name": "ATTR-SOFTCAP-the-getter-leaves-endurance-out",
     "file": "src/systems/chargen.js",
-    "old": "const max = own + enduranceHealthOf(this) + foldHpOn(this, own)",
-    "new": "const max = own + foldHpOn(this, own)",
+    "old": "        own + enduranceHealthOf(this) + foldHpOn(this, own) + wornHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR",
+    "new": "        own + foldHpOn(this, own) + wornHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR",
     "tests": [
       "test/systems/attributesoftcap.test.js"
     ]
@@ -56,7 +56,7 @@
   {
     "name": "ATTR-SOFTCAP-never-held-on-a-fall",
     "file": "src/systems/attributeVitals.js",
-    "old": "  if (enduranceHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));\n",
+    "old": "  if (lentHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - lentHp));",
     "new": "",
     "tests": [
       "test/systems/attributesoftcap.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "ATTR-SOFTCAP-held-on-any-fall",
     "file": "src/systems/attributeVitals.js",
-    "old": "  if (enduranceHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
-    "new": "  if (entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
+    "old": "  if (lentHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - lentHp));",
+    "new": "  if (entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - lentHp));",
     "tests": [
       "test/systems/attributesoftcap.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "ATTR-SOFTCAP-a-fall-takes-it-all",
     "file": "src/systems/attributeVitals.js",
-    "old": "    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
+    "old": "    entity.health = Math.max(entity.maxHealth, entity.health - (was - lentHp));",
     "new": "    entity.health = entity.maxHealth;",
     "tests": [
       "test/systems/attributesoftcap.test.js"
@@ -155,8 +155,8 @@
   {
     "name": "ATTR-SOFTCAP-a-strong-block-certain",
     "file": "src/combat/pcaao.js",
-    "old": "    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());",
-    "new": "    return dice100(unityRound(n), rolls());",
+    "old": "    return dice100(clampChance(unityRound(n) + guarding, SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());",
+    "new": "    return dice100(unityRound(n) + guarding, rolls());",
     "tests": [
       "test/systems/attributesoftcap.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "ATTR-SOFTCAP-a-weak-block-uncapped",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());",
-    "new": "  return dice100(unityRound(n), rolls());",
+    "old": "  return dice100(clampChance(unityRound(n) + guarding, 0, SHIELD_WEAK_MAX), rolls());",
+    "new": "  return dice100(unityRound(n) + guarding, rolls());",
     "tests": [
       "test/systems/attributesoftcap.test.js"
     ]

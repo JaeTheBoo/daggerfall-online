@@ -46,8 +46,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   sum. After the clamp and the hero's accuracy, its one roll is split into bands: a share of its hits is dodged, and
   a share of what lands grazes for half its damage, at least 1, before the gear wears. Each point of live Dodging
   dodges 0.25% and grazes 0.15% up to 140, trained Dodging's most: 25% and 15% at 100, 35% and 21% at 140. Past 140
-  each point adds less, toward 50% and 30%: 200 dodges 42.5% and grazes 25.5%. With no Dodging a blow lands as
-  before. Both combat cores and the game server roll it. The enhanced HUD says Dodge or Graze, and the Stats card
+  each point adds less, toward 50% and 30%: 200 dodges 42.5% and grazes 25.5%. Evasive armour grazes more
+  (`06-Systems/Support-Affixes.md`). With neither a blow lands as before. Both combat cores and the game server roll it. The enhanced HUD says Dodge or Graze, and the Stats card
   shows both chances. A player's blow and a blow between foes keep DFU's Dodging term.
 - **Heavy harm takes less of a foe's scale** (`src/combat/foeHeavyHarm.js`). A foe's scale is its elite, champion, place
   and hero multipliers together (`damageScale`). At a player, a blow's roll takes the whole scale up to 30 points

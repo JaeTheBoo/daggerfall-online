@@ -76,6 +76,7 @@ import { BAG_WORDS, goodsWhere, extraStored } from '../net/bagLaw.js';   // BAG1
 import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyph in its profession's compass colour
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
+import { gathererWord } from '../systems/loot/supportPowers.js';
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
 import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
@@ -915,7 +916,7 @@ export function createGatherHost(deps) {
     for (const tool of a.wears ?? (a.tool ? [a.tool] : [])) wearForagingTool(tool, deps.entity());   // FORAGE0 14.1: a completed act wears each tool it used by one
     const before = rank(a.profession);
     book.harvest({
-      node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,   // PROF7: a body names no ground
+      node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: { ...report, ...gathererWord(deps.entity()) },   // PROF7: a body names no ground
       ...(a.info?.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: the jungle's word, which the game server's reading must agree with
       at: Math.floor(deps.nowMs() / 1000), ...((typeof a.ask === 'function' ? a.ask() : a.ask) ?? {}),   // AUDIT SILVER-WAYS D5: a kind's ask may be asked at the act's end
       // AUDIT BAG1 B4: the material the act's goods are, where the kind knows it - the book reads what the bag and the pack

@@ -268,6 +268,7 @@ test('REALM P1.3: a realm checkpoint that lands clears the gate\'s spoils it was
   const who = 'r' + 'a'.repeat(20);
   assert.equal(pool.grant({ day: 700, seed: 99, level: 8, acct: 'acct-a' }), true);
   const composed = pool.heldIds(who);   // a checkpoint composed now holds these
+  const ofFirst = pack.length;
   assert.equal(composed.length, 1);
   assert.equal(pool.grant({ day: 701, seed: 7, level: 8, acct: 'acct-a' }), true);   // more spoils come in before it lands
   assert.equal(store.get(SPOILS_STORE_KEY).length, 2);
@@ -277,7 +278,8 @@ test('REALM P1.3: a realm checkpoint that lands clears the gate\'s spoils it was
   // and at the next boot, what no landed checkpoint held is handed over; what one held is not
   const again = [];
   assert.ok(recoverSpoils(store, (x) => again.push(x), { who, saves: [] }) > 0);
-  assert.equal(again.length, pack.length - again.length, 'only the second grant\'s pieces come back');
+  assert.ok(ofFirst > 0);
+  assert.equal(again.length, pack.length - ofFirst, 'only the second grant\'s pieces come back');
   // the world host wires it: the sink captures what the pool holds and tells it when the checkpoint lands
   const w = hostText('src/scenes/world.js');
   assert.match(w, /const holding = _realmSaveHooks\.held\(who\);\s*\n\s*return realmSession\.checkpoint\(realmSaveWithHeld\(snap, holding\), realmSummaryOf\(playerEntity\)\)\.then\(\(r\) => \{ if \(r\?\.ok && holding\?\.length\) _realmSaveHooks\.landed\(who, holding\); return r; \}\)/);

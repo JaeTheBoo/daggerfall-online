@@ -14,7 +14,7 @@ import { STEP_UNITS_PER_M } from '../net/realm/stepLaw.js';
 import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
-import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
+import { jumpSpellLift } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
 import { createGsFileCheck } from './gsFileCheck.js';
@@ -53,8 +53,8 @@ export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetO
  *  (net/realmHosts.js): the host hands it the player's sign-in. Any other is read as none, so the relay's is joined. */
 const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');
 
-/** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
-export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
+/** The jump boost of the body's own skill, abilities and gear, without a Jump spell: what the hello claims. */
+export const jumpBase = (motor, entity = null) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? jumpSpellLift(entity) : 0) : 1);
 
 /**
  * Movement the server does not model yet, which it holds only to a speed and the walls. A PvP cap
@@ -71,7 +71,7 @@ export function unmodelled(motor, held = null) {
     || motor.movedByStroke
     || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && (motor.swimSpeedScale > 1 || (stats.swimBoost ?? 1) > 1))
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
-    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1)))
+    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1) || (stats.walkStride ?? 1) > (held.walkStride ?? 1)))
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
@@ -263,7 +263,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
       sock.onopen = () => {
-        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor), stride: stats.stride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor, entity), stride: stats.stride ?? 1, walkStride: stats.walkStride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
         session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
       };
       sock.onmessage = (e) => {

@@ -53,8 +53,8 @@
   {
     "name": "JEWEL-KIN-rollAffixes-drops-the-flag",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, fists, flat });",
-    "new": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, flat });",
+    "old": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, fists, flat, languages });",
+    "new": "    affixes = rollAffixes(item, tier, rolls, { byLines, lean, flat, languages });",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
     ],
@@ -93,8 +93,8 @@
   {
     "name": "JEWEL-KIN-fallback-drops-the-flag",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (!pool.length) return applyRarity(item, 'rare', rolls, null, { byLines, lean, fists });",
-    "new": "    if (!pool.length) return applyRarity(item, 'rare', rolls, null, { byLines, lean });",
+    "old": "return applyRarity(item, 'rare', rolls, null, { byLines, lean, fists, languages });",
+    "new": "return applyRarity(item, 'rare', rolls, null, { byLines, lean, languages });",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
     ],

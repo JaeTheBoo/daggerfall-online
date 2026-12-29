@@ -267,7 +267,8 @@ the same gem's list, at the same strength.
 
 **A Master's work.** A Master may make one Legendary piece a UTC day, of a material that holds three gems. It takes
 three Perfect gems. The crafter chooses one affix of each gem's list (at most one spell affix), and the service rolls
-their values inside the Legendary band. It has no Legendary power and no enchantment. It spends the recipe's goods, the
+their values inside the Legendary band. It has no Legendary power, and no enchantment until its owner has one put on it
+at the item maker, which keeps its name. It spends the recipe's goods, the
 gems, 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`). They are spent as the goods are, of
 any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own last.
 

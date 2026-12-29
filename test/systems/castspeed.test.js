@@ -21,6 +21,8 @@ import { MW_WEAPON_TYPE } from '../../src/formats/morrowind/mwFirstPerson.js';
 import { castClip } from '../fixtures/mw/castClip.mjs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
+import { isSupportKind } from '../../src/systems/loot/supportAffixes.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import { _resetSetPowersForTests } from '../../src/systems/sigil/sigilSetPowers.js';
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
@@ -178,7 +180,7 @@ test('CAST-SPEED: the Morrowind arm plays its spellcast group at the cast\'s rat
 test('CAST-SPEED: the loot line - casting speed, a line that does something on jewellery and weapons; what I wear, summed under its cap, mine alone', () => {
   on();
   const k = LR.AFFIX_KINDS.castSpeed;
-  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
+  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')).filter((id) => !isSupportKind(id)), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
   assert.deepEqual(k.groups, ['Jewellery', 'Weapons']);
   assert.equal(k.proc, true);
   assert.equal(k.params, null);
@@ -192,12 +194,14 @@ test('CAST-SPEED: the loot line - casting speed, a line that does something on j
   // proc kind (a roll of 0.999); potency follows it on both and wellspring on a jewel, so it is the second of a jewel's
   // four (focus, castSpeed, potency, wellspring) and the fourth of a blade's five (elemental, leech, slayer, castSpeed,
   // potency)
+  setNewAffixBook({ newAffixesOpen: () => false });   // the pools these two stand in, the newer affixes aside
   for (const [make, roll] of [[() => ring([]), 0.375], [() => Object.assign(createWeapon(120, 1), { rarity: 'rare', affixes: [] }), 0.7]]) {
     const it = make();
     const line = LR.addProcLine(it, () => roll);
     assert.equal(line.id, 'castSpeed', `a proc kind of ${it.group}`);
     assert.ok(validLootItem(it), 'and the item it rides is a valid loot item, on the wire and in a save');
   }
+  setNewAffixBook(null);
   // the sum
   const me = caster(50);
   assert.equal(LP.lootCastSpeed(me), 0);

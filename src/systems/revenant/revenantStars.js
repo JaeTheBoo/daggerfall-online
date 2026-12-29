@@ -317,11 +317,11 @@ export const rvnAwakened = (r) => rvnStatsOf(r).awaken > 0;
  * A loyalty move `d` as its oath bears it: a gain whole; a loss less by its `loyal` share, the fraction carried on its oath
  * (`c.lossCarry`, -1..0) to the next loss - AUDIT RVN-STARS S6: rounded each time, a day away's -0.9 was -1 and -0.5 none,
  * so every share under a half did nothing to it and a half made it never desert. Answers the whole points to move; `c`
- * the companion it is moved on (the record's, by default).
+ * the companion it is moved on (the record's, by default), and `bond` the share of a loss its player's gear takes off.
  */
-export function rvnLoyaltyMove(r, d, c = r?.companion) {
+export function rvnLoyaltyMove(r, d, c = r?.companion, bond = 0) {
   if (!(d < 0)) return d;
-  const exact = d * (1 - rvnStatsOf(r).loyal) + (Number.isFinite(c?.lossCarry) ? c.lossCarry : 0);
+  const exact = d * (1 - rvnStatsOf(r).loyal) * (1 - bond) + (Number.isFinite(c?.lossCarry) ? c.lossCarry : 0);
   const whole = Math.ceil(exact - 1e-9);
   if (c) c.lossCarry = Math.round((exact - whole) * 1e6) / 1e6;
   return whole;

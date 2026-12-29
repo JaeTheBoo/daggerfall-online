@@ -98,6 +98,19 @@ test('KETCH-FIX THE WAIST\'S LID IS THE SKY\'S: a body standing on it is cast ba
   assert.equal(ketchOnLid(KT_LIFT.x, 16, KT_LIFT.z), false, 'the main top');
 });
 
+test('a thrown piece never falls through a floor its last step stopped a hair above, for a ray that sees nothing nearer than a tenth of a millimetre', () => {
+  const NEAREST = 1e-4;
+  const floor = (from, dir, len) => {
+    const dist = from[1] / -dir[1];
+    return dir[1] < 0 && dist > NEAREST && dist <= len ? { dist, normal: [0, 1, 0] } : null;
+  };
+  for (let i = 0; i < 4000; i++) {
+    const piece = spewPiece([0, 1 + i * 1e-5, 0], { at: 0, dir: [Math.SQRT1_2, Math.SQRT1_2, 0], speed: 9 });
+    for (let k = 0; k < 600 && !piece.rest; k++) flySpew(piece, 1 / 60, floor);
+    assert.ok(Math.abs(piece.pos[1]) < 0.03, `thrown from ${1 + i * 1e-5}: it rests at ${piece.pos[1]}`);
+  }
+});
+
 test('KETCH-FIX THE SHARE LEAVES THE CHEST\'S MOUTH AND LIES ON THE CABIN\'S FLOOR: every piece of every share, thrown toward a player standing anywhere in the cabin, comes to rest on its floor - never inside the chest (from its middle, 0.6 m up inside its own solid box, every piece of 80 did), never out of the door, never in the stern lift\'s ring (mutants: thrown from the chest\'s middle; the cabin\'s keep dropped)', () => {
   const S = ship(KT_STAGE.vault);
   const fly = (f, d, l) => { const h = S.col.raycastHit(f, d, l); return Number.isFinite(h?.dist) ? h : null; };

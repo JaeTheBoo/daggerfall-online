@@ -18,6 +18,7 @@ import { levelSourceFor } from './levels.js';
 import { dayRollReadsFromEnv } from './dayRollReads.js';
 import { setLootTables, lootTablesFromEnv } from './lootGround.js';
 import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { gsReachOf } from '../../src/net/gsReach.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
@@ -356,6 +357,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const lootTables = await lootTablesFromEnv(process.env, { url: setup.accountUrl });
   if (workers === 0) setLootTables(lootTables);
   setArmourCostBook(lootTables);
+  setNewAffixBook(lootTables);
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);

@@ -41,7 +41,7 @@ import { lineCompareBlock, wearComparison } from '../../src/ui/armourCard.js';
 import { withDom } from '../invdrag.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); LR._setCurseForTests(null); };
+const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setSocketForTests(null); };
 const off = () => { _resetForTests(); setPref('lootRarity', false); };
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -210,7 +210,7 @@ test('AUDIT LOOT II A6: a curse\'s drawback never undoes a line of its piece - a
   assert.ok(gowns > 30 && blades > 30, `${gowns} gowns, ${blades} blades soured where they could be`);
 });
 
-test('AUDIT LOOT II A7: a line minted past the roll leans as its rolled lines do - a cursed garment\'s skill to the street\'s, an Exalted garment\'s too; armour\'s Exalted line the even draw its seeded spoils keep', () => {
+test('AUDIT LOOT II A7: a line minted past the roll leans as its rolled lines do - a cursed garment\'s skill to the street\'s', () => {
   on();
   const lean = (make, mint, kinOf) => {
     let kin = 0, all = 0;
@@ -229,22 +229,6 @@ test('AUDIT LOOT II A7: a line minted past the roll leans as its rolled lines do
   // PIN MOVED (AFFIX-LINES, 2026-10-25): a Rare gown's roll draws over its lines, the skills' 35 among them, so it
   // carries a skill far oftener and a curse finds the kind free less often - 37 in the 6,000 seeds, where 50 were
   assert.ok(cursed.all >= 30 && cursed.kin / cursed.all > 0.6, `a cursed gown's skill the street's ${cursed.kin} in ${cursed.all} (an even draw: 7 in 35)`);
-  // an Exalted garment's: a Legendary whose lines carry every kind but a skill (the six records carry one already, so
-  // their Exalted line is another kind - a standing on the same lean when it is one)
-  const recs = LR.WARDROBE_LEGENDARIES;
-  const full = (s) => {
-    const r = recs[s % recs.length];
-    const g = LR.applyRarity(garment(r.templates[0]), 'legendary', () => 0, [r]);
-    g.affixes = [{ id: 'warmth', value: 30 }, { id: 'dry', value: 45 }, { id: 'stat', param: 'personality', value: 12 }, ...LR.STANDING_GROUPS.map((p) => ({ id: 'standing', param: p, value: 6 }))];
-    return g;
-  };
-  const exalted = lean(full, LR.exaltLegendary, street);
-  assert.ok(exalted.all >= 100 && exalted.kin / exalted.all > 0.6, `an Exalted garment's skill the street's ${exalted.kin} in ${exalted.all}`);
-  // armour's and jewellery's the even draw the seeded spoils keep (the gate's, a raid's, a serpent's exalt them through
-  // lastPass): a cuirass's Exalted skill is the body's twelve about twelve times in thirty-five, never the lean's 85
-  const cuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'Cuirass', flags: 0 });
-  const plated = lean((s) => LR.applyRarity(cuirass(), 'legendary', mulberry(s)), LR.exaltLegendary, (c) => LR.skillKin(c).kin);
-  assert.ok(plated.all >= 100 && plated.kin / plated.all < 0.5, `a cuirass's ${plated.kin} in ${plated.all} - the even draw`);
 });
 
 test('AUDIT LOOT II A8: the cap is the gear\'s whole - the rolled lines fill to 45 beside an Aetheric piece\'s own and never past it; a line its arc set whole stands', () => {

@@ -6,6 +6,7 @@
 import { GEM_IDS, gemKind, gemGrade, isGemId } from '../systems/loot/gemGrades.js';
 import {
   gemListsFor,
+  openGemLists,
   strengthRange,
   gemAffixKey,
   isSpellAffix,
@@ -19,6 +20,7 @@ import { AFFIX_RANGES, CURSE_DRAWBACKS, curseParams } from '../systems/loot/loot
 import { TECHNIQUE_PER_MILLE, techniquesFor } from '../combat/technique/techniqueRoster.js';
 import { seededRng } from '../systems/wind/wind.js';
 import { pickByWeight } from './commonDraws.js';
+import { newAffixesOpen } from './newAffixSwitch.js';
 import { gemPlaces, pieceShapeOf, GEMCUTTER, MASTERWORK } from './recipeLaw.js';
 
 /** @typedef {import('../systems/loot/gemAffixes.js').Strength} Strength */
@@ -80,21 +82,23 @@ const holdsSocket = (shape) => shape.group === 'Weapons' || shape.group === 'Arm
 /**
  * The odds of one gem on a piece, of 100. Where the gem has no Prized affix for that gear, its share goes to Strong.
  * @param {string} gem a gem's id, `perfect-ruby` @param {PieceShape} shape
+ * @param {boolean} [newAffixes] whether a craft may roll the newer affixes: here, by this page's switch
  * @returns {{ minor: number, good: number, strong: number, prized: number, chaos: number }}
  */
-export function gemOddsOn(gem, shape) {
+export function gemOddsOn(gem, shape, newAffixes = newAffixesOpen()) {
   const odds = GEM_ODDS[/** @type {keyof typeof GEM_ODDS} */ (gemGrade(gem))];
-  const list = gemListsFor(shape)?.[String(gemKind(gem))];
+  const list = openGemLists(shape, newAffixes)?.[String(gemKind(gem))];
   if (list?.prized.length) return { ...odds };
   return { ...odds, strong: odds.strong + odds.prized, prized: 0 };
 }
 
 /**
- * A gem's Common affixes on a piece, each with its own chance of 100.
- * @param {string} kind a gem's kind, `ruby` @param {PieceShape} shape @returns {(GemRow & { chance: number })[]}
+ * A gem's Common or Prized affixes on a piece, as this page's crafts roll them, each with its own chance of 100.
+ * @param {string} kind a gem's kind, `ruby` @param {PieceShape} shape @param {'common'|'prized'} list
+ * @returns {(GemRow & { chance: number })[]}
  */
-export function commonChances(kind, shape) {
-  const rows = gemListsFor(shape)?.[kind]?.common ?? [];
+export function listChances(kind, shape, list) {
+  const rows = openGemLists(shape, newAffixesOpen())?.[kind]?.[list] ?? [];
   const total = rows.reduce((sum, entry) => sum + entry.weight, 0);
   return rows.map((entry) => ({ ...entry, chance: (100 * entry.weight) / total }));
 }
@@ -115,9 +119,9 @@ export function craftGemsRefusal(recipe, gems) {
 // ── The roll ─────────────────────────────────────────────────────────
 
 /**
- * What a craft's roll knows so far of the piece: what it is, the affixes it has, whether one is a spell affix, the chaos
- * results it may not take again, and whether a Gemcutter's second roll is still to come.
- * @typedef {{ shape: PieceShape, lists: NonNullable<ReturnType<typeof gemListsFor>>, rolls: () => number, taken: Set<string>,
+ * What a craft's roll knows so far of the piece: what it is, the lists it rolls from, the affixes it has, whether one is
+ * a spell affix, the chaos results it may not take again, and whether a Gemcutter's second roll is still to come.
+ * @typedef {{ shape: PieceShape, newAffixes: boolean, lists: NonNullable<ReturnType<typeof gemListsFor>>, rolls: () => number, taken: Set<string>,
  *   spellTaken: boolean, chaosDone: Set<string>, rollsMinorAgain: boolean }} RollState
  */
 
@@ -167,7 +171,7 @@ const rollOwnCommon = (kind, strength, state) => rollCommon(kind, strength, stat
 function rollPrized(kind, state, highest = false) {
   const open = openRows(state.lists[kind].prized, state);
   if (!open.length) return rollOwnCommon(kind, 'strong', state);
-  return affixFrom(open[Math.floor(state.rolls() * open.length)], kind, 'prized', state.rolls, highest);
+  return affixFrom(pickByWeight(open, state.rolls()), kind, 'prized', state.rolls, highest);
 }
 
 /** One of the eight trade-offs the piece does not have. @param {string} kind @param {RollState} state @returns {CraftedAffix} */
@@ -207,7 +211,7 @@ function chaosAffixes(result, kind, state) {
  */
 function rollGem(gem, state) {
   const kind = /** @type {string} */ (gemKind(gem));
-  const odds = gemOddsOn(gem, state.shape);
+  const odds = gemOddsOn(gem, state.shape, state.newAffixes);
   const wheel = GEM_RESULTS.map((id) => ({ id, weight: odds[id] }));
   let rolled = pickByWeight(wheel, state.rolls()).id;
   if (rolled === 'minor' && state.rollsMinorAgain) {
@@ -260,17 +264,19 @@ function rollCurse(shape, affixes, rolls) {
 
 /** The roll of a craft: each gem's affixes in the order of their places, a Minor one for each place left, a Masterwork's
  *  raise, Wild's choices, then a technique. The service's alone, once; the piece's record signs it.
- *  @param {{ recipe: import('./recipeLaw.js').Recipe, gems: readonly string[], quality: number, spec50?: string|null, seed: number }} craft
- *    `gems` the keys in the Stores, `spec50` the crafter's choice at rank 50 @returns {GemCraft} */
-export function rollGemCraft({ recipe, gems, quality, spec50 = null, seed }) {
+ *  @param {{ recipe: import('./recipeLaw.js').Recipe, gems: readonly string[], quality: number, spec50?: string|null, newAffixes?: boolean, seed: number }} craft
+ *    `gems` the keys in the Stores, `spec50` the crafter's choice at rank 50, `newAffixes` whether the crafter may roll
+ *    the newer affixes @returns {GemCraft} */
+export function rollGemCraft({ recipe, gems, quality, spec50 = null, newAffixes = true, seed }) {
   const shape = pieceShapeOf(recipe);
-  const lists = gemListsFor(shape);
+  const lists = openGemLists(shape, newAffixes);
   if (!lists || craftGemsRefusal(recipe, gems))
     throw new TypeError('rollGemCraft was asked for a craft the law refuses');
   const rolls = seededRng(seed >>> 0);
   /** @type {RollState} */
   const state = {
     shape,
+    newAffixes,
     lists,
     rolls,
     taken: new Set(),

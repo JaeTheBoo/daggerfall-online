@@ -51,6 +51,7 @@ import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import { foeHeavyRoll } from './foeHeavyHarm.js';
+import { evasiveGraze, temperedTurns, weakenedBlow } from './supportGuard.js';
 import { beforeArmourTimes } from './hitBeforeArmour.js';
 
 // ---- Dice100.cs verbatim ----
@@ -323,7 +324,7 @@ export const statsToHit = (a, t) =>
   Math.trunc((liveStat(a, 'luck') - liveStat(t, 'luck')) / 10) + Math.trunc((liveStat(a, 'agility') - liveStat(t, 'agility')) / 10);
 
 // ---- CalculateSkillsToHit (classic's /4 dodging; crit roll adds crit/10) ----
-export function skillsToHit(a, t, roll01 = Math.random(), notes = null) {
+export function skillsToHit(a, t, roll01 = Math.random(), notes = null, rolls = Math.random) {
   // classic's /4 bug preserved; a foe's blow at a player rolls past the player's Dodging after the clamp instead
   let mod = isFoeBlowAtPlayer(a, t) ? 0 : -Math.floor(skillValue(t, SKILLS.Dodging) / 4);
   const crit = skillValue(a, SKILLS.CriticalStrike);
@@ -331,7 +332,7 @@ export function skillsToHit(a, t, roll01 = Math.random(), notes = null) {
   // it lands on the chance to hit, not the damage (classic parity) -
   // and the enhanced HUD's numbers name it when it succeeds. The notes
   // channel is read-only reporting: no roll and no value changes.
-  if (dice100(crit, roll01)) { mod += Math.floor(crit / 10); if (notes) notes.critical = true; }
+  if (dice100(crit, roll01) && !temperedTurns(a, t, rolls)) { mod += Math.floor(crit / 10); if (notes) notes.critical = true; }
   return mod;
 }
 
@@ -431,13 +432,13 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
   chance += enchantChanceToHitMod(attacker);
   chance -= blindToHit(attacker);   // a potion's Blind: its points off the striker's chance, at most 50
   chance += statsToHit(attacker, target);
-  chance += skillsToHit(attacker, target, rolls(), notes);
+  chance += skillsToHit(attacker, target, rolls(), notes, rolls);
   chance += adjustmentsToHit(target);   // the +40 monster mod and flat -50 (F1)
   chance = Math.max(HIT_CHANCE_MIN, Math.min(HIT_CHANCE_MAX, chance));
   chance = hitChanceWithHeroAccuracy(attacker, target, chance, HIT_CHANCE_MAX);   // not DFU's: a foe built against a high-level player misses it less often
   const roll = rolls();
   // not DFU's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
-  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes);
+  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes, evasiveGraze(target));
   return dice100(chance, roll);
 }
 
@@ -837,6 +838,10 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let stepFrom = damage;
   damage = foeDamageScaled(attacker, damage);
   noteBlowStep(notes, 'scale', stepFrom, damage);
+  // a foe that a weakening weapon struck deals less for a time, at whatever it strikes (supportGuard.js)
+  stepFrom = damage;
+  damage = weakenedBlow(attacker, damage);
+  noteBlowStep(notes, 'weakened', stepFrom, damage);
   // A power over the player's whole blow, its critical strike and backstab included (entityMods.js registerWholeBlowMod).
   stepFrom = damage;
   if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);

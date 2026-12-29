@@ -12,6 +12,7 @@ import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { PAYLOAD, doItemEnchantmentPayloads, LEECH_WEAPON_AMOUNT } from '../../src/systems/enchantments.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
+import { _setDropChaosForTests, bossPass } from '../../src/systems/loot/dropChaos.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
 import { LIFT_REFUSALS, reforgeLabel, mountReforgeWindow } from '../../src/ui/reforgeWindow.js';
 import { hurtPlayer } from '../../src/characters/playerEntity.js';
@@ -22,7 +23,7 @@ import { readFileSync } from 'node:fs';
 
 const T = ENCHANTMENT_TYPES;
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setCurseForTests(null); LR._setExaltedForTests(null); };
+const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setExaltedForTests(null); };
 const WEAPON = LR.LEGENDARIES.find((r) => r.group === 'Weapons');
 const ARMOUR = LR.LEGENDARIES.find((r) => r.group === 'Armor');
 const known = (it) => Object.assign(it, { isIdentified: true });
@@ -33,61 +34,48 @@ const legendaryArmour = () => LR.applyRarity(mintCondition({ group: 'Armor', tem
 const all = (v) => () => v;
 const lineBand = (it) => LR.AFFIX_RANGES[it.affixes.at(-1).id].legendary;
 
-test('TRUE-CURSE: the damning\'s pass damns a cursed Legendary weapon whose draw falls in the top quarter - its curse line raised to the top of its band, its worth with it, Health Leech: Whenever Used in the drawback\'s place', () => {
+test('TRUE-CURSE: a cursed Legendary weapon can be damned - its last own line raised to the top of its band, its worth with it, Health Leech: Whenever Used in the drawback\'s place', () => {
   on();
   assert.equal(LR.DAMNED_IN, 4);
-  const cursed = () => { const it = legendaryWeapon(); assert.equal(LR.cursePiece(it, all(0.5)), true); return it; };
-  const it = cursed();
-  const before = { line: { ...it.affixes.at(-1) }, value: it.value, n: it.enchantments.length, own: it.enchantments.slice(0, -1) };
-  assert.deepEqual(LR.damnPass([it], all(0.75)), [it]);
+  const it = legendaryWeapon();
+  assert.equal(LR.cursePiece(it, all(0.5)), true);
+  const last = () => LR.ownAffixes(it).at(-1);
+  const before = { line: { ...last() }, value: it.value, n: it.enchantments.length, own: it.enchantments.slice(0, -1) };
+  assert.equal(LR.isDamned(it), false, 'the curse itself never damns');
+  assert.equal(LR.damnPiece(it), true);
   assert.deepEqual(it.cursed, { type: T.HealthLeech, param: 0 });
   assert.equal(LR.isDamned(it), true);
-  assert.equal(it.affixes.at(-1).id, before.line.id, 'the curse\'s own line');
-  assert.equal(it.affixes.at(-1).value, lineBand(it)[1], 'at the very top of its band');
-  assert.equal(it.value, before.value - LR.affixesWorth([before.line], it) + LR.affixesWorth([it.affixes.at(-1)], it), 'its worth with it');
+  assert.equal(last().id, before.line.id, 'the same line');
+  assert.equal(last().value, lineBand(it)[1], 'at the very top of its band');
+  assert.equal(it.value, before.value - LR.affixesWorth([before.line], it) + LR.affixesWorth([last()], it), 'its worth with it');
   assert.deepEqual(it.enchantments, [...before.own, { type: T.HealthLeech, param: 0 }], 'the drawback in the curse\'s place, its own enchantment kept');
-  assert.deepEqual(LR.damnPass([it], all(0.99)), [], 'never twice');
-  assert.deepEqual(LR.damnPass([cursed()], all(0.74)), [], 'below the top quarter: a curse as LOOT16\'s');
+  assert.equal(LR.damnPiece(it), false, 'never twice');
   for (const make of [() => { const a = legendaryArmour(); LR.cursePiece(a, all(0.5)); return a; },
     () => { const r = LR.applyRarity(mintCondition({ group: 'Weapons', templateIndex: 116, material: 0, name: 'Shortsword', flags: 0 }), 'rare', all(0.75)); LR.cursePiece(r, all(0.5)); return r; },
     () => legendaryWeapon()]) {
     const piece = make();
-    assert.deepEqual(LR.damnPass([piece], all(0.99)), [], `${piece.rarity} ${piece.group}${LR.isCursed(piece) ? '' : ' uncursed'}: never damned - a cursed Legendary weapon alone`);
+    assert.equal(LR.damnPiece(piece), false, `${piece.rarity} ${piece.group}${LR.isCursed(piece) ? '' : ' uncursed'}: never damned - a cursed Legendary weapon alone`);
   }
-  const plain = legendaryWeapon();
-  LR.cursePiece(plain, all(0.99));
-  assert.equal(LR.isDamned(plain), false, 'the curse itself never damns: its draws are LOOT16\'s');
   const forced = legendaryWeapon();
   LR.cursePiece(forced, all(0), { damned: true });
-  assert.equal(LR.isDamned(forced), true, 'the caller may damn it (the Test Room)');
-  _resetForTests(); setPref('lootRarity', false);
-  assert.deepEqual(LR.damnPass([cursed()], all(0.99)), [], 'off: nothing damned');
+  assert.equal(LR.isDamned(forced), true, 'the caller may damn it (the Test Room, a chaos roll)');
 });
 
-test('TRUE-CURSE: one cursed Legendary weapon in four, over the pass\'s own draws', () => {
+test('TRUE-CURSE: one Legendary weapon in four that a chaos roll curses is damned', () => {
   on();
-  LR._setCurseForTests(1);
-  let damned = 0, n = 0, a = 7;
+  _setDropChaosForTests(1000, Infinity);
+  let damned = 0, cursed = 0, a = 7;
   const mulberry = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  for (let i = 0; i < 4000; i++) {
-    const it = legendaryWeapon();
-    if (!LR.cursePass([it], mulberry).length) continue;
-    n++;
-    if (LR.damnPass([it], mulberry).length) damned++;
-  }
-  LR._setCurseForTests(null);
-  assert.ok(n > 3900, 'every pass cursed');
-  assert.ok(Math.abs(damned / n - 1 / LR.DAMNED_IN) < 0.03, `a quarter damned (${damned} of ${n})`);
-});
-
-test('TRUE-CURSE (AUDIT FB1010 E3): the damning is each door\'s LAST draw (law 9) - after the curse\'s, the socket\'s and the late finds\' - so every other draw a door makes is the one it made before', () => {
-  const lr = read('src/systems/loot/lootRarity.js');
-  const door = lr.slice(lr.indexOf('export function rollLootRarity'), lr.indexOf('\n}\n', lr.indexOf('export function rollLootRarity')));
-  assert.match(door, /items\.push\(\.\.\.\(_gemFind\?\.\(\{ \.\.\.source, luck \}, rolls\) \?\? \[\]\)\);[^\n]*\n  damnPass\(minted, rolls\);[^\n]*\n  techniquePass\(minted, rolls\);[^\n]*\n  items\.push\(\.\.\.rollFinalFinds\(\{ \.\.\.source, luck \}, rolls\)\);[^\n]*\n  return items;$/, 'the loot door: last of all, after GEM2\'s gem find');   // PIN MOVED (PELLETS-SCARCE): the final finds - the Dwemer Pellet - after it, a draw appended below every one it made; PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique the one draw after it - every draw the damning shipped with is the one it made
-  assert.ok(door.indexOf('rollLateFinds(') < door.indexOf('moreSocketsPass(') && door.indexOf('moreSocketsPass(') < door.indexOf('damnPass('), '...after the late finds and GEM1\'s weapon sockets');
-  const kit = read('src/systems/foeLootCap.js');
-  assert.match(kit, /moreSocketsPass\(kit, opts\.rolls \?\? Math\.random\);[^\n]*\n  damnPass\(kit, opts\.rolls \?\? Math\.random\);[^\n]*\n  techniquePass\(kit, opts\.rolls \?\? Math\.random\);[^\n]*\n  return kit;/, 'a body\'s kit: last of all, after GEM1\'s weapon sockets');   // PIN MOVED (TECH1): and the kit's technique after it
-  assert.doesNotMatch(lr.slice(lr.indexOf('export function cursePiece'), lr.indexOf('export function damnPiece')), /DAMNED_IN/, 'the curse draws nothing for the damning');
+  try {
+    for (let i = 0; i < 12000; i++) {
+      const it = legendaryWeapon();
+      bossPass([it], mulberry);
+      if (LR.isCursed(it)) cursed++;
+      if (LR.isDamned(it)) damned++;
+    }
+  } finally { _setDropChaosForTests(null); }
+  assert.ok(cursed > 1000, `${cursed} cursed`);
+  assert.ok(Math.abs(damned / cursed - 1 / LR.DAMNED_IN) < 0.04, `a quarter damned (${damned} of ${cursed})`);
 });
 
 test('TRUE-CURSE: the law stands behind a damned Legendary weapon, and behind no other piece carrying its row', () => {

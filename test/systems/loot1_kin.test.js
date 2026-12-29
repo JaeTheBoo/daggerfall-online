@@ -59,18 +59,16 @@ test('LOOT1: the kin - a weapon\'s own skill and the strike\'s three, the body\'
   assert.deepEqual(LR.skillKin({ group: 'Books' }), { own: null, kin: [] }, 'nothing else leans');
 });
 
-test('LOOT1: a weapon\'s skill affix is its own half the time and the hand\'s 85 in a hundred; a language about one in 30', () => {
+test('LOOT1: a weapon\'s skill affix is its own half the time and the hand\'s 85 in a hundred; a language never', () => {
   on();
   const draws = skillDraws(() => createWeapon(126, 1), 'rare', 1500, 11);   // a warhammer - AUDIT-LR's own example
   assert.ok(draws.length > 400, `enough draws (${draws.length})`);
   const firsts = skillDraws(() => createWeapon(126, 1), 'rare', 1500, 11, { first: true });
   const own = share(firsts, (s) => s === SKILLS.BluntWeapon);
   const hand = share(draws, (s) => [SKILLS.BluntWeapon, SKILLS.CriticalStrike, SKILLS.Backstabbing, SKILLS.Dodging].includes(s));
-  const tongue = share(draws, (s) => LANGUAGES.includes(s));
   assert.ok(own > 0.42 && own < 0.62, `its own skill about half the time (${own.toFixed(3)})`);
   assert.ok(hand > 0.82, `the hand's 85 times in a hundred or so (${hand.toFixed(3)})`);
-  assert.ok(tongue < 0.06, `a language rarely (${tongue.toFixed(3)}) - it was 9 in 35 before`);
-  assert.ok(draws.some((s) => LANGUAGES.includes(s)), 'but never fenced off: a weighting');
+  assert.ok(!draws.some((s) => LANGUAGES.includes(s)), 'and never a language: one affix of a jewel\'s raises all nine');
 });
 
 test('LOOT1: armour leans to the body and jewellery to the mind, 85 times in a hundred', () => {

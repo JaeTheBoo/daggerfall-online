@@ -7,7 +7,7 @@ import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import { dice } from './unitRoll.js';
 import { signingKey } from './signing.js';
-import { chainArmourOpen, gemCraftingOpen } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen, newAffixesOpenTo } from './gemHarvest.js';
 import {
   profAsks,
   profShut,
@@ -127,7 +127,8 @@ export async function masterWork(
   if (closed) return closed;
   const r = recipeById(id);
   if (!r) return { error: 'bad-recipe' };
-  const why = masterChoiceRefusal(r, gems, lines);
+  const newAffixes = await newAffixesOpenTo(ctx, player, env);
+  const why = masterChoiceRefusal(r, gems, lines, newAffixes);
   if (why === 'recipe') return { error: 'prof-master' };
   if (why === 'gems') return { error: 'prof-master-gems' };
   if (why) return { error: 'prof-master-lines' };
@@ -144,7 +145,7 @@ export async function masterWork(
   const seed = Math.floor(dice(rand) * 4294967296);
   const provenance = provenanceId(rand);
   // AUDIT HORIZONTAL B1: THE ROLL, ONCE - the record and the row keep its values, so no reader rolls today's bands again
-  const rolled = rollMasterLines(r, gems, lines, seed);
+  const rolled = rollMasterLines(r, gems, lines, seed, newAffixes);
   if (!rolled) return { error: 'prof-master-lines' };
   const signed = masterRecordLines(rolled);
   const record = await mintProductRecord(

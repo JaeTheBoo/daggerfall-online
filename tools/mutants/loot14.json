@@ -120,8 +120,8 @@
   {
     "name": "LOOT14-no-wardrobe-pass",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const dressed = wardrobePass(items, source, { rolls, luck, find });   // LOOT14: the garments, after all of it",
-    "new": "  const dressed = [];",
+    "old": "  wardrobePass(items, source, { rolls, luck: terms.luck, find, onRoll });   // LOOT14: the garments, after all of it\n",
+    "new": "",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]

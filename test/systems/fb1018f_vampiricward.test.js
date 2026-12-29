@@ -37,6 +37,7 @@ import { PANOPLY_SET_PIECES, SERPENT_SET_PIECES, mintAetheric } from '../../src/
 import { tellPlayerCast } from '../../src/systems/playerCasts.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
+import { withRecordAffixes } from '../recordLegendary.mjs';
 
 const T = ENCHANTMENT_TYPES;
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
@@ -57,7 +58,7 @@ test('VAMPIRIC-WARD THE PAYLOAD: Vampiric Effect when strikes heals the damage a
 test('VAMPIRIC-WARD GORTWOG\'S CLEAVER ON THE WARDEN: the Legendary as the loot maker mints it, swung through the real formula at the Warden\'s own stand-in - while his ward stands (the stand-in warded, as the court\'s door marks it) twenty blows heal nothing; with it down each heals its whole damage', () => {
   const rec = LR.legendaryById('gortwogs-cleaver');
   assert.deepEqual(rec.enchantment, { type: T.VampiricEffect, param: 1 }, 'the Cleaver carries Vampiric Effect when strikes');
-  const cleaver = LR.applyRarity(createWeapon(rec.templates[0], 0, () => 0.5), 'legendary', lcg(1), [rec]);
+  const cleaver = withRecordAffixes(LR.applyRarity(createWeapon(rec.templates[0], 0, () => 0.5), 'legendary', lcg(1), [rec]), rec);
   cleaver.isIdentified = true;
   assert.ok((cleaver.enchantments ?? []).some((e) => e.type === T.VampiricEffect && e.param === 1), 'minted with it');
   const warden = bossStandIn(bossLookOf('warden'), 'The Warden');

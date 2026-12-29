@@ -56,6 +56,7 @@ import '../systems/attributeVitals.js';   // Willpower's magicka and Endurance's
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
 import { isFeastRecord } from '../systems/cookItems.js';
+import { castHelpOf, potionHelpOf } from '../systems/spell/spellHelp.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { spellOnFoe } from '../systems/spell/instantDeath.js';
@@ -427,7 +428,7 @@ export function createPlayerMagic({
   function giveToCompanion(mark, sp, { quiet = false } = {}) {
     const rec = mark?.rec;
     if (!rec || rec.dead || rec._knockedOut || !rec.entity) return false;
-    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon, shieldRule: shieldRuleFor(playerEntity) }, { companion: true });   // a Shield I give him takes my share of each hit
+    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon, shieldRule: shieldRuleFor(playerEntity), help: castHelpOf(playerEntity) }, { companion: true });   // a Shield I give him takes my share of each hit
     if (!gift) return false;
     applySpellToFoe(gift, castingLevel(playerEntity), rec, null, { allyCast: true }, foeSinks(rec, false));
     if (!quiet) sayGift(allyCastCasterLine(sp.name, mark.name));   // GIFT-QUIET
@@ -545,7 +546,7 @@ export function createPlayerMagic({
    *  mate's own client applies it (ALLY-CAST's receiver). */
   function giveToAlly(mark, sp, { quiet = false, cast = null, tell = true } = {}) {
     let sent = false;
-    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id, shieldRuleFor(playerEntity))); } catch { sent = false; }
+    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id, shieldRuleFor(playerEntity), castHelpOf(playerEntity))); } catch { sent = false; }
     if (sent && tell) servedCasts()?.gift?.(cast, [mark.id]);   // a game server counting the mate's health hears of the gift
     if (sent && !quiet) sayGift(allyCastCasterLine(shownSpellName(sp), mark.name));   // GIFT-QUIET; L10N3e: composed here, so as shown; the frame above carries the canonical name
     return sent;
@@ -1259,7 +1260,7 @@ export function createPlayerMagic({
     }
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
-    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id, shieldRuleFor(playerEntity)))) {
+    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id, shieldRuleFor(playerEntity), castHelpOf(playerEntity)))) {
       servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);
@@ -1841,7 +1842,7 @@ export function createPlayerMagic({
       const onePotion = isOnlinePage();
       const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
       if (refused) return { refused };
-      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion });
+      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion, help: potionHelpOf(playerEntity) });
       if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;

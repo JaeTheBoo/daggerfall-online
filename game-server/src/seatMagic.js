@@ -13,6 +13,7 @@ import { mixBundle, mixKeyOf, mixRecordOk } from '../../src/net/mixLaw.js';
 import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { elementalShieldElement } from '../../src/systems/spell/potionEffects.js';
+import { castHelpOf, helpedRounds, potionHelpOf } from '../../src/systems/spell/spellHelp.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
 import { HOLD_MARGIN_MS } from './windups.js';
 import { isBuffEffect, isBuffEntry, wearBuffs, savedBuffs, heldBuffs, roundsOnArrival } from './seatBuffs.js';
@@ -94,7 +95,7 @@ function ownMost(sheet, is, std) {
       const chance = chanceValue(e, level);
       if (!most.effect || chance > most.chance) most.effect = e;
       most.chance = Math.max(most.chance, Number.isFinite(chance) ? chance : 0);
-      most.rounds = Math.max(most.rounds, rollDuration(e, level));
+      most.rounds = Math.max(most.rounds, helpedRounds(e, rollDuration(e, level), castHelpOf(sheet).longer));
     }
   }
   return most;
@@ -435,7 +436,7 @@ export class SeatMagic {
     try {
       const by = ally || bottle ? null : { entity: M.target, sinks: {} };
       // a bottle lands as its page lands one online: one potion of each Fortify in force (potionEffects.js)
-      const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};
+      const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true, help: potionHelpOf(seat.sheet) } : ally ? { allyCast: true } : { help: castHelpOf(seat.sheet) };
       // a party feast's gift adds as a dish does, as on the page (hostMagic.js applySpellToPlayer)
       if (ally && isFeastRecord(spell)) Object.assign(ctx, { feast: true });
       if (bottle) lend(M.target, this._currents(seat));

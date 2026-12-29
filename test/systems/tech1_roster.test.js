@@ -5,6 +5,7 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as RO from '../../src/combat/technique/techniqueRoster.js';
 import { itemFindings, ITEM_LAW_VERSION } from '../../src/systems/item/itemLaw.js';
@@ -90,9 +91,8 @@ test('TECH1 THE NUMBERS: one power band for every technique, the per-mille at a 
 test('TECH1 THE LINE: a kind of its own, appended last, a weapon\'s or the Gauntlets\' - its params the piece\'s family\'s, its label the technique\'s name and power, a name it never gives (mutants: a technique in the numbers\' pool, the proc pool, the Exalted\'s or the curse\'s; another family\'s param)', () => {
   on();
   const k = LR.AFFIX_KINDS.technique;
-  assert.deepEqual(Object.keys(LR.AFFIX_KINDS).slice(-3), ['technique', 'enchantment', 'tradeoff'], 'after every kind a pool draws, before the two that only a gem of a craft gives');
+  assert.deepEqual(Object.keys(LR.AFFIX_KINDS).filter((id) => !LR.AFFIX_IDS.includes(id)), ['technique', 'enchantment', 'tradeoff'], 'in no pool, as the two that only a gem of a craft gives');
   assert.equal(LR.AFFIX_IDS.includes('technique'), false, 'in no pool: AFFIX_IDS are the draws\' kinds');
-  assert.equal(LR.AFFIX_IDS.at(-1), 'unburdened', 'so every pool is the pool it was');   // PIN MOVED (BAL9c): the caster's two after castSpeed
   assert.equal(k.technique, true);
   assert.equal(k.slot, null, 'no slot: it never names a piece');
   assert.equal(k.proc, undefined, 'no proc - one line of its own beside the proc slot');
@@ -188,21 +188,8 @@ test('TECH1 THE DOOR: one roll a piece at its tier\'s chance, the door\'s LAST d
     a.forEach((it, i) => { if (LR.techniqueLineOf(it)) tech++; assert.deepEqual(noTech(it), b[i], `seed ${seed}: piece ${i} its seed's but the technique`); });
   }
   assert.ok(tech > 10, `the corpse door minted techniques (${tech})`);
-  // TRUE-CURSE's damning draws before it (merged from main): every cursed piece's damning roll is its seed's - the curse
-  // forced on, so a door's Legendary weapons are cursed and the damning draws for each
-  LR._setCurseForTests(1);
-  let damned = 0;
-  try {
-    for (let seed = 1; seed < 400; seed++) {
-      const make = () => [createWeapon(120, 1), createWeapon(130, 1), createWeapon(118, 1), createWeapon(126, 1)];
-      const a = make(); LR.rollLootRarity(a, src, { rolls: lcg(seed) });
-      LR._setTechniqueForTests({});
-      const b = make(); LR.rollLootRarity(b, src, { rolls: lcg(seed) });
-      LR._setTechniqueForTests(null);
-      a.forEach((it, i) => { if (LR.isDamned(it)) damned++; assert.deepEqual(noTech(it), b[i], `seed ${seed}: piece ${i}, damned or not, its seed's`); });
-    }
-  } finally { LR._setCurseForTests(null); LR._holdFinalFindsForTests(false); }
-  assert.ok(damned > 10, `the damning drew and damned (${damned})`);
+  LR._holdFinalFindsForTests(false);
+  _setDropChaosForTests(0, Infinity);   // a boss's chaos and trade-offs draw after it
   // the seeded doors: the gate's, the Abyss's, the serpent's, a town's thanks - and a body's kit
   for (let seed = 1; seed < 80; seed++) {
     const doors = [() => rollSpoils(seed, 14), () => rollSdSpoils(seed, 20), () => rollSerpentSpoils(seed, 14, 'dealt'), () => rollRaidSpoils(seed, 14, 2)];

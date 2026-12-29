@@ -14,6 +14,7 @@
 import { createWeapon, randomMaterialWithDaedric, WEAPONS_ENUM } from '../../combat/enemyEquipment.js';
 import { mintCondition, setItemFields, templateByIndex } from '../item/itemTemplates.js';
 import { applyRarity } from '../loot/lootRarity.js';
+import { bossPass } from '../loot/dropChaos.js';
 import { MOBILE_TYPES as M } from '../../characters/mobile/mobileTypes.js';
 import { possessive } from './revenantPersonality.js'; // one possessive for every title
 
@@ -162,6 +163,7 @@ export function revenantTrophy(r, { entity = null, level = 1, rolls = Math.rando
   const tier = trophyRarity(r?.rank ?? 1, rolls);
   applyRarity(item, r?.dread ? 'legendary' : tier, rolls); // UNQUIET II (Revenants.md section 47): the Dread's, Legendary always (its tier's roll drawn first all the same)
   item.name = trophyName(r, templateIndex); // over the ladder's name - a Legendary's record keeps its powers, not its name
+  bossPass([item], rolls);
   return item;
 }
 /** The choice's words for a trophy: "Rare War Axe". */

@@ -40,6 +40,10 @@ const TOPS = Object.freeze({
   damage: 40, armor: 20, stat: 15, resist: 50, skill: 30, weight: 50, elemental: 10, leech: 10, thorns: 10, focus: 10, slayer: 30,
   standing: 8, warmth: 10, dry: 50, castSpeed: 15, potency: 15, wellspring: 10, unburdened: 40, technique: 50,
   enchantment: 1, tradeoff: 1,   // the two a gem of a craft gives: neither has a number of its own
+  // the support affixes, none of which adds damage of the player's own
+  tongues: 30, bracing: 20, spellguard: 10, tempered: 20, guarding: 10, evasive: 4, vigour: 6, recovery: 15, holdFast: 3,
+  wearying: 6, weakening: 3, deepReserve: 6, lasting: 20, magicFind: 18, springstep: 40, longStride: 10, ward: 8,
+  healingHands: 18, apothecary: 30, swornMight: 25, swornElement: 15, swornBond: 35, gatherer: 10,
 });
 
 test('POWER-CEILING THE LADDER: seven rungs in their order, three rolled bands and none above the Legendary, the Legendary band\'s tops and the sigil\'s, all literal (mutants: a rung added; a top raised; a band above the Legendary)', () => {

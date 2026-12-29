@@ -32,6 +32,7 @@ async function load(path) {
 
 const LOOT = await load('../src/systems/loot/loot.js');
 const LR = await load('../src/systems/loot/lootRarity.js');
+const DROP_CHAOS = await load('../src/systems/loot/dropChaos.js');   // what an elite's and a boss's pieces take last
 const LCURSE = await load('../src/systems/loot/lootCurse.js');   // AUDIT MAKER-RARE A1: the temple's lift, after the item maker
 const TECH_ROSTER = await load('../src/combat/technique/techniqueRoster.js');   // TECH1: a piece's technique family
 const PREFS = await load('../src/systems/uiPrefs.js');
@@ -167,15 +168,15 @@ function withSigilOnline(fn) {
   SIGIL.setSigilOnline(true);
   try { return fn(); } finally { SIGIL.setSigilOnline(was); }
 }
-/** The ladder's rare marks forced up (the curse, the socket, the Exalted and the proc line), the module's own seams. */
+/** The ladder's rare marks forced up (the chaos roll, the socket, the Exalted and the proc line), the modules' own seams. */
 function withForcedMarks(fn) {
-  LR._setCurseForTests(1);
+  DROP_CHAOS._setDropChaosForTests(1000, 2);
   LR._setSocketForTests(1000);   // every tier the pass takes (a Rare, a Legendary), per mille
   LR._setExaltedForTests(1000);
   LR._setProcForTests({ magic: 1000, rare: 1000 });
   LR._setTechniqueForTests({ magic: 1000, rare: 1000, legendary: 1000 });   // TECH1: every weapon and gauntlet a door ladders takes a technique
   try { return fn(); } finally {
-    LR._setCurseForTests(null);
+    DROP_CHAOS._setDropChaosForTests(null);
     LR._setSocketForTests(null);
     LR._setExaltedForTests(null);
     LR._setProcForTests(null);
@@ -341,6 +342,7 @@ function sweep({ seeds, run, skip }) {
               const items = LOOT.generateItems(key, { level, gender: genders[n % 2] }, rolls);
               LOOT.addPileLootExtras(items, key, rolls, { locationIndex: n % 19, luck: 50, level });
               LR.rollLootRarity(items, { ...src, qualityMult: [1, 1.2, 1.5][n % 3] }, { rolls, luck: [10, 50, 90][n % 3] });
+              if (forced) DROP_CHAOS.bossPass(items, rolls);
               withSigilOnline(() => LR.stampWonWeapons(items, 1 + (n % 8), { rolls }));
               all(items); keep(items);
             }
@@ -350,7 +352,7 @@ function sweep({ seeds, run, skip }) {
       if (forced) withForcedMarks(go); else go();
     });
     ladder('', false);
-    ladder(' (forced curse/socket/exalted/proc)', true);
+    ladder(' (forced chaos/socket/exalted/proc)', true);
     // the same door over hand-made weapon and armour lists, so every base the ladder takes is rolled at every tier
     run('lootRarity.applyRarity over every weapon and armour base', (one, all) => withForcedMarks(() => {
       const weapons = Object.values(ENEMY_EQ.WEAPONS_ENUM);
@@ -364,6 +366,7 @@ function sweep({ seeds, run, skip }) {
           ...range(8).map(() => TPL.mintCondition(TPL.setItemFields(LOOT.createRandomClothing(genders[s & 1], rolls)))),
         ];
         LR.rollLootRarity(list, LR.pileSource(18, true), { rolls, luck: 100 });
+        DROP_CHAOS.bossPass(list, rolls);
         all(list); keep(list);
       }
     }));
@@ -889,7 +892,7 @@ function runCrafts(run, seedsOf, S, minted) {
 /** ui/item/itemMakerWindow.js itemMakerFilter's predicate, any tab: what the window lists at all. */
 function makerTakes(item) {
   if (MAKER_UI?.itemMakerFilter) return ['WeaponsAndArmor', 'Ingredients', 'ClothingAndMisc'].some((tab) => MAKER_UI.itemMakerFilter(item, tab, null));
-  if (!ENCH.keptEnchantments(item) || item.group === 'UselessItems2' || ENCH.itemMakerRefuses(item)) return false;
+  if (!ENCH.keptEnchantments(item) || item.group === 'UselessItems2') return false;
   return ['Weapons', 'Armor', 'Gems', 'MensClothing', 'WomensClothing', 'Jewellery'].includes(item.group) && !(item.group === 'Weapons' && item.name === 'Arrow');
 }
 
@@ -1006,7 +1009,10 @@ function runItemMaker(run, seedsOf, S, crafted, minted) {
   run('enchanting.applyEnchantments (an identified Rare, found, cursed or a Masterwork, its ladder\'s rows kept)', (one) => {
     let n = 0;
     const rares = [...minted, ...crafted.map((c) => c.item)].filter((it) => it?.rarity === 'rare');
-    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400), ...rares.filter((it) => LR.isCursed(it))]) {
+    const plain = rares.filter((it) => !LR.isCursed(it));
+    // only a boss's or an elite's piece is cursed as it drops, so a spread of the found ones is cursed here beside them
+    const cursed = spread(plain.filter((it) => !it.provenance), 60).map(copyItem).filter((it, i) => LR.cursePiece(it, seeded(hashOf(`curse${i}`))));
+    for (const base of [...spread(plain, 400), ...cursed, ...rares.filter((it) => LR.isCursed(it))]) {
       const item = copyItem(base);
       item.isIdentified = true;   // the Mages Guild's identify, first
       if (!makerTakes(item)) continue;

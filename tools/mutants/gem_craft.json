@@ -271,8 +271,8 @@
   {
     "name": "GEM-CRAFT-a-reroll-of-another-table",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const list = gemListsFor(item)?.[old.gemTable];",
-    "new": "  const list = gemListsFor(item)?.ruby;",
+    "old": "  const list = openGemLists(item, newAffixesOpen())?.[old.gemTable];",
+    "new": "  const list = openGemLists(item, newAffixesOpen())?.ruby;",
     "tests": [
       "test/net/gemcraft_piece.test.js"
     ],
@@ -352,8 +352,8 @@
   },
   {
     "name": "GEM-CRAFT-heavy-set-of-every-hit",
-    "file": "src/systems/loot/tradeoffs.js",
-    "old": "  const over = damage - (maxHealth * TRADEOFF.heavySet.above) / 100;",
+    "file": "src/systems/loot/supportRules.js",
+    "old": "  const over = damage - (maxHealth * BIG_HIT_ABOVE) / 100;",
     "new": "  const over = damage;",
     "tests": [
       "test/systems/loot/tradeoff_powers.test.js"

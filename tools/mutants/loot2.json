@@ -2,8 +2,8 @@
   {
     "name": "LOOT2-a-record-line-banded",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    return own != null && i >= own ? AFFIX_RANGES[a.id].legendary : null;",
-    "new": "    return AFFIX_RANGES[a.id].legendary;",
+    "old": "  return record != null && (i >= record || standsAtTop(item)) ? AFFIX_RANGES[a.id].legendary : null;",
+    "new": "  return AFFIX_RANGES[a.id].legendary;",
     "tests": [
       "test/systems/loot2_exalted.test.js"
     ]
@@ -11,7 +11,7 @@
   {
     "name": "LOOT2-the-band-unsaid",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return band ? `${label} [${band[0]}-${band[1]}]` : label;",
+    "old": "  return `${label} [${worthText(item.affixes[i].id, item.affixes[i].param, band.join('-'))}]`;",
     "new": "  return label;",
     "tests": [
       "test/systems/loot2_exalted.test.js",
@@ -58,17 +58,18 @@
   {
     "name": "LOOT2-a-carried-kind-first",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  let pool = kinds.filter((id) => !carried.has(id));",
-    "new": "  let pool = kinds;",
+    "old": "  let pool = numbers.filter((id) => !carried.has(id));",
+    "new": "  let pool = numbers;",
     "tests": [
-      "test/systems/loot2_exalted.test.js"
+      "test/systems/loot16_curses.test.js",
+      "test/systems/loot/dropchaos.test.js"
     ]
   },
   {
     "name": "LOOT2-the-whole-band",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const value = rangeInt(Math.ceil((lo + hi) / 2), hi, rolls);",
-    "new": "  const value = rangeInt(lo, hi, rolls);",
+    "old": "(own.has(a) ? { ...a, value: AFFIX_RANGES[a.id].legendary[1] } : a)",
+    "new": "(own.has(a) ? { ...a, value: Math.max(a.value, AFFIX_RANGES[a.id].legendary[0]) } : a)",
     "tests": [
       "test/systems/loot2_exalted.test.js"
     ]
@@ -85,8 +86,8 @@
   {
     "name": "LOOT2-the-worth-forgotten",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) + exaltedWorth(item) + affixesWorth([line], item);   // LOOT14: a garment's at half",
-    "new": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) + affixesWorth([line], item);",
+    "old": " + exaltedWorth(item) + affixesWorth(raised, item)",
+    "new": " + affixesWorth(raised, item)",
     "tests": [
       "test/systems/loot2_exalted.test.js"
     ],
@@ -158,7 +159,7 @@
   {
     "name": "LOOT2-the-room-without-one",
     "file": "src/systems/testRoom.js",
-    "old": "  if (LEGENDARIES.length) { const ex = legendaryItem(LEGENDARIES[0]); exaltLegendary(ex, rolls); put(ex); }",
+    "old": "  if (LEGENDARIES.length) { const ex = legendaryItem(LEGENDARIES[0]); exaltLegendary(ex); put(ex); }\n",
     "new": "",
     "tests": [
       "test/systems/loot2_exalted.test.js"

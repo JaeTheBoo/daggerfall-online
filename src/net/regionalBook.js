@@ -4,14 +4,15 @@
 // the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
 // An answer that changes the versions is told, so the gathering host stands its pixels again. The answer says the gems'
 // switches too: whether gem veins stand for this page, whether its crafts take gems, whether sockets can be tried for,
-// whether worn armour adds spell cost, and the share of the enemies' gems.
+// whether worn armour adds spell cost, whether new gear rolls the newer affixes, and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 import { setEnemyGemShare } from './enemyGemShare.js';
 
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
 
-/** How long an answer's word on armour's spell cost is kept before a cast asks again, in milliseconds. */
+/** How long an answer's word on armour's spell cost, and on the newer affixes, is kept before it is asked again, in
+ *  milliseconds. */
 export const SPELL_COST_KEEP_MS = 10 * 60_000;
 
 /** The page's book, the one its professions keep (profBook.js), or none. @type {{ tablesAt: (startMs: number) => any } | null} */
@@ -52,6 +53,8 @@ export function createRegionalBook({ ask, now }) {
   let chainArmour = false;
   /** Whether worn armour adds spell cost, by the last answer: it does not before the first. */
   let spellCost = false;
+  /** Whether new gear rolls the newer affixes, by the last answer: it does before the first. */
+  let newAffixes = true;
   /** When the last answer came. */
   let heardAt = -Infinity;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
@@ -85,6 +88,7 @@ export function createRegionalBook({ ask, now }) {
     sockets = answer.data.gems?.sockets === true;
     chainArmour = answer.data.gems?.chain === true;
     spellCost = answer.data.gems?.spellCost === true;
+    newAffixes = answer.data.gems?.newAffixes !== false;
     heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
@@ -146,6 +150,11 @@ export function createRegionalBook({ ask, now }) {
     spellCostOpen() {
       if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
       return spellCost;
+    },
+    /** Whether new gear rolls the newer affixes here. Asks again as spellCostOpen does. */
+    newAffixesOpen() {
+      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
+      return newAffixes;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

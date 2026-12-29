@@ -51,8 +51,15 @@ import { recipeById, jewelPoints } from '../net/recipeLaw.js'; // AUDIT PROF10 J
 import { chaosPoints } from '../net/gemCraftLaw.js'; // what a craft's chaos did to a piece's points
 import { enchantmentSettings, forcedEnchantments } from './enchantmentCatalogue.js'; // AUDIT PROF10 J2: a crafted piece's own enchantments, costed as the maker costs a row
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js'; // and their classic type back to the catalogue's key
-import { isAetheric } from './aetheric.js'; // AETHERIC-MAKER: an Aetheric piece is the port's own tier, never the maker's
-import { isCursed, lootRarityOn, RARE_FLAVOURS, isGemCrafted, enchantmentsBesideGems } from './loot/lootRarity.js'; // MAKER-RARE: a Rare's own rows - its flavour, a curse's drawback - and the ladder's switch
+import { isAetheric } from './aetheric.js';
+import {
+  isCursed,
+  legendaryById,
+  lootRarityOn,
+  RARE_FLAVOURS,
+  isGemCrafted,
+  enchantmentsBesideGems,
+} from './loot/lootRarity.js'; // MAKER-RARE: a Rare's own rows - its flavour, a curse's drawback - and the ladder's switch
 
 /** SetEnchantments' `maxEnchantments` (:1273) - and the same ten the
  *  two picker buttons test against (DaggerfallItemMakerWindow.cs:629,
@@ -201,9 +208,8 @@ export function repairSoulSets(list) {
  * enchanted item (AddFilteredItem :419-422) left every Rare out of every tab; J2 had opened the door for a crafted
  * jewel alone. A DEPARTURE (Port-Ledger A): an identified Rare is taken with the rows the ladder rolled on it - and the
  * maker's own laid since - and no other. Unidentified it stays out: the maker would show its rows and identify it
- * (DaggerfallUnityItem.cs:1341) for nothing (tradeModes.js itemIsIdentified - a Rare is enchanted, so its flag alone). A
- * Legendary keeps DFU's refusal with the artifacts it is named like, as DFU's own magic does. AUDIT MAKER-RARE A2: and
- * with the ladder switched off the item maker is DFU's (Loot-Rarity.md: "Off ... DFU's loot, exactly"), as a garment and
+ * (DaggerfallUnityItem.cs:1341) for nothing (tradeModes.js itemIsIdentified - a Rare is enchanted, so its flag alone).
+ * DFU's own magic and its artifacts keep DFU's refusal. AUDIT MAKER-RARE A2: and with the ladder switched off the item maker is DFU's (Loot-Rarity.md: "Off ... DFU's loot, exactly"), as a garment and
  * a Masterwork are DFU's off (AUDIT LOOT II A9) - online the lane forces the ladder on.
  */
 export function rareKeeps(item) {
@@ -223,6 +229,20 @@ export function rareKeeps(item) {
   const flavours = RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery;
   if (flavour && !flavours.some((f) => f.type === flavour.type && f.param === flavour.param)) return false;
   return isCurseAlone(rest, item);
+}
+/**
+ * Whether the item maker takes a Legendary or an Aetheric piece, by a Rare's rules: once it is identified, with the
+ * enchantments its record gave it, its curse's drawback and the maker's own rows, and no other. A Master's work, a
+ * Legendary with no record, has only the maker's. @param {any} item @returns {boolean}
+ */
+export function recordKeeps(item) {
+  if (!lootRarityOn() || item?.isIdentified !== true || item.magic === true || item.artifact === true) return false;
+  const own = (item.enchantments ?? []).filter((row) => !makerLaid(row));
+  if (isAetheric(item)) return own.length === 0;
+  if (item.rarity !== 'legendary') return false;
+  const given = legendaryById(item.legendary)?.enchantment;
+  const isGiven = !!given && own[0]?.type === given.type && own[0]?.param === given.param;
+  return isCurseAlone(isGiven ? own.slice(1) : own, item);
 }
 /** Whether rows are none, or the one drawback of a piece's own curse. @param {any[]} rows @param {any} item */
 const isCurseAlone = (rows, item) =>
@@ -246,13 +266,14 @@ export function gildedKeeps(item) {
   if (!lootRarityOn() || item?.rarity !== 'gilded') return false;
   return (item.enchantments ?? []).every(makerLaid);
 }
-/** GILDED-MAKER: the item maker leaves a Gilded piece's name alone - it is its record's, named as an artifact is
- *  (itemInfo.js withholdsMaterialPrefix), and its codex row, card and lore read that record. */
-export const makerKeepsName = (item) => item?.rarity === 'gilded';
-export const gildedKeepsNameText = () => t('enchant.gildedName', 'A Gilded piece keeps its own name.');
+/** The item maker leaves the name of a Legendary, an Aetheric or a Gilded piece alone: it is its record's or its
+ *  Master's, and the codex row, the card and the lore are found by it. @param {any} item */
+export const makerKeepsName = (item) => ['legendary', 'aetheric', 'gilded'].includes(item?.rarity);
+/** What the maker says when a player asks to rename one of them. */
+export const keepsNameText = () => t('enchant.ownName', 'This piece keeps its own name.');
 /**
  * THE ENCHANTMENTS A PIECE KEEPS in the item maker. DFU's maker refuses any enchanted item (AddFilteredItem :415-443);
- * three doors take one with its rows: each at its list's head, counted in the guard and the filters, never taken off:
+ * four doors take one with its rows: each at its list's head, counted in the guard and the filters, never taken off:
  * - AUDIT PROF10 J2 (DECIDED, Mac: "Item maker can add to it" - bible/06-Systems/Professions-Arc.md 36): a crafted piece
  *   of jewellery (craftedJewelRecipe), every row costed as the maker costs a row (the catalogue's - never a cost the item
  *   says of itself) against its budget - its Rare roll was drawn among those its points hold (J4).
@@ -260,16 +281,18 @@ export const gildedKeepsNameText = () => t('enchant.gildedName', 'A Gilded piece
  *   whatever the points and many would start over budget; the maker's own cost as ever. The item law counts the same way
  *   (itemLaw.js makerFindings).
  * - GILDED-MAKER: a Gilded piece (gildedKeeps), whose rows are all the maker's own, each costing as ever.
+ * - An identified Legendary or Aetheric piece (recordKeeps), its record's own rows free as a Rare's are.
  * A piece made with gems, an accessory too, is taken as a Rare is: the enchantments its gems gave are free.
  * Answers [] for an item with none, the rows as EnchantmentSettings for any of the doors, and null for any other
- * enchanted item (DFU's refusal) or a row the catalogue cannot cost.
+ * enchanted item (DFU's refusal), a Legendary or Aetheric piece not yet identified, or a row the catalogue cannot cost.
  */
 export function keptEnchantments(item) {
-  if (item?.rarity === 'legendary') return null; // MASTER-ART: a Master's work carries no rows, and is refused with every Legendary
   const list = item?.enchantments ?? [];
+  const hasRecord = item?.rarity === 'legendary' || isAetheric(item);
+  if (hasRecord && !recordKeeps(item)) return null;
   if (!list.length) return [];
   const jewel = !isGemCrafted(item) && craftedJewelRecipe(item) != null;
-  if (!jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;
+  if (!hasRecord && !jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;
   const out = [];
   for (const e of list) {
     const parent = typeof e?.parentEnchantment === 'string' ? e.parentEnchantment : 0;
@@ -346,16 +369,8 @@ export const pastTenRefused = (item, rows) =>
   rows.length > MAX_ENCHANTMENTS &&
   (pointGivers(rows) > 1 || rows.length > OVERCHARGED_ENCHANTMENTS_MAX);
 
-/**
- * AETHERIC-MAKER (FIELD BUGS 2026-10-03b, Discord: "You can enchant Ruhn's gear"): THE PIECES THE MAKER REFUSES beyond
- * DFU's own. An Aetheric piece carries no DFU enchantment (aetheric.js's header: its affixes and its sigil are the
- * port's own), so DFU's IsEnchanted refusal (AddFilteredItem :419-422) never met it and the maker spent its Daedric
- * budget over its powers. It is refused as the port's other services refuse it (reforge.js salvageRefusal,
- * reforgePrice). The line is the port's own. GILDED-MAKER: a Gilded piece is the maker's now (gildedKeeps), so the
- * one piece refused is the Aetheric, and the line is its own.
- */
-export const itemMakerRefuses = (item) => isAetheric(item);
-export const AETHERIC_TAKES_NO_ENCHANTMENT = 'An Aetheric piece takes no enchantment.';
+/** What the maker says of a piece it does not take ({@link keptEnchantments} answers null). */
+export const makerRefusesText = () => t('enchant.refused', 'The enchanter cannot work on this piece.');
 
 /**
  * PowersButton / SideEffectsButton_OnMouseClick's guard (:614-633,
@@ -388,7 +403,7 @@ export function openPickerDecision(selectingPowers, { item = null, powers = [], 
  * EnchantItemButton_OnMouseClick's ladder (:705-751) as a decision, its arms in DFU's order: no item, nothing prepared,
  * the gold, then the item's power - so a player who can afford neither is told about the gold. Answers one of
  *   { kind: 'noItem', text }
- *   { kind: 'refused', text }   (AETHERIC-MAKER: an item the maker refuses, the port's own arm)
+ *   { kind: 'refused', text }   (an item the maker does not take, the port's own arm)
  *   { kind: 'noEnchantments', text }
  *   { kind: 'soulGone', text }   (RPT1026-PROGRESS: a bound soul the pack no longer holds, the port's own arm)
  *   { kind: 'noGold', text, goldCost }
@@ -400,7 +415,8 @@ export function openPickerDecision(selectingPowers, { item = null, powers = [], 
  */
 export function enchantDecision(item, powers = [], sideEffects = [], { gold = 0, discountPct = 0, souls = null } = {}) {
   if (!item) return { kind: 'noItem', text: ITEM_MUST_BE_SELECTED };
-  if (itemMakerRefuses(item)) return { kind: 'refused', text: AETHERIC_TAKES_NO_ENCHANTMENT }; // AETHERIC-MAKER
+  const kept = keptEnchantments(item);
+  if (!kept) return { kind: 'refused', text: makerRefusesText() };
   if (powers.length === 0 && sideEffects.length === 0) {
     return { kind: 'noEnchantments', text: localizedText('noEnchantments', NO_ENCHANTMENTS_PREPARED) }; // L10N3d: DaggerfallItemMakerWindow.cs:724
   }
@@ -415,7 +431,6 @@ export function enchantDecision(item, powers = [], sideEffects = [], { gold = 0,
   }
   // AUDIT PROF10 J2: a kept piece's enchantments count against its points (GetTotalEnchantmentCost's own walk - a Rare's own
   // at nothing, MAKER-RARE), and cost no gold - they are on it already
-  const kept = keptEnchantments(item) ?? [];
   if (pastTenRefused(item, [...kept, ...powers, ...sideEffects])) return { kind: 'pastTen', text: oneGiverText() };
   const cost = totalEnchantmentCost(powers, sideEffects) + enchantmentListCost(kept);
   // PROF12 (bible/06-Systems/Professions-Arc.md 9.3: "Enchanting (DFU's item maker, unchanged): cost -10% at Journeyman,

@@ -16,6 +16,8 @@ import {
   foldMpOf,
   spireHpOf,
   foldHpOn,
+  wornHpOn,
+  wornMpOf,
   magickaShareOf,
   healthShareLeft,
 } from './renownLayer.js'; // RENOWN1: Renown's online health and magicka, on top of both live maximums; EG15: and the folds' magicka; EG-ZR: and the Spire's Stoneskin
@@ -367,7 +369,8 @@ export function defineLiveMaxHealth(entity) {
       const own = limiter >= 1 && limiter < stored ? limiter : stored; // "Limiter must be 1 or greater"
       // a set's per cent is of Daggerfall's own maximum, never of the online terms above it; Endurance bonuses ride
       // above the limiter too (statMods.js enduranceHealthOf)
-      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms
+      const max =
+        own + enduranceHealthOf(this) + foldHpOn(this, own) + wornHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms
       const whole = max + fortifyPoolOn(this, 'health', max); // a potion's Fortify Health: a per cent of all the rest
       return Math.round(whole * healthShareLeft(this));
     },
@@ -425,8 +428,8 @@ export function defineLiveMaxMagicka(entity) {
       stored = v;
     },
   });
-  // the maximum before a worn piece takes a share off the whole of it
-  Object.defineProperty(entity, 'uncutMaxMagicka', {
+  // Daggerfall's own maximum: the spell points and an enchantment's or a magery's change of them
+  Object.defineProperty(entity, 'ownMaxMagicka', {
     configurable: true,
     enumerable: false, // a view, not a second field to serialize
     get() {
@@ -437,13 +440,21 @@ export function defineLiveMaxMagicka(entity) {
             spellPointMultiplier(career.abilityFlagsAndSpellPointsBitfield ?? 0x1000),
           )
         : stored;
+      return raw + (this.maxMagickaModifier ?? 0);
+    },
+  });
+  // the maximum before a worn piece takes a share off the whole of it
+  Object.defineProperty(entity, 'uncutMaxMagicka', {
+    configurable: true,
+    enumerable: false,
+    get() {
       // RENOWN1: and Renown's online magicka, a term of the sum the magic round never rewrites
       // (systems/renownLayer.js) - inside the floor, so a magery that makes the character unable still leaves 0.
       // EG15: and the folds' magicka beside it (entityMods.js's channel - the Battlemage's Bearing), on the same terms
       // and a potion's Fortify Maximum Magicka (a per cent of Intelligence) inside the floor, its Fortify Magicka (a per
       // cent of all the rest) above it
       const effective =
-        raw + (this.maxMagickaModifier ?? 0) + renownMpOf(this) + foldMpOf(this) + fortifyMaxMagickaOn(this);
+        this.ownMaxMagicka + renownMpOf(this) + foldMpOf(this) + wornMpOf(this) + fortifyMaxMagickaOn(this);
       return effective < 0 ? 0 : effective + fortifyPoolOn(this, 'magicka', effective);
     },
   });

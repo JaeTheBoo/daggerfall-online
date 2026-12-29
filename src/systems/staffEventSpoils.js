@@ -18,6 +18,7 @@
 import { seededRng } from './wind/wind.js';
 import { spoilsBase, magicOrBetter } from './gate/gateSpoils.js';
 import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js';
+import { bossPass } from './loot/dropChaos.js';
 import { t } from './textManager.js';
 import { servedGrant } from './spoilHome.js';
 import { rollInvasionReward } from './toybox/invasionRewards.js';
@@ -79,7 +80,11 @@ export function rollStaffSpoils(seed, level, rank) {
   techniquePass(
     pieces.map((p) => p.item),
     rolls,
-  ); // TECH1: a weapon's technique - LAST of all
+  );
+  bossPass(
+    pieces.map((p) => p.item),
+    rolls,
+  );
   return { gold, pieces };
 }
 

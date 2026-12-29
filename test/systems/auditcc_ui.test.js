@@ -9,7 +9,7 @@ import { survivalFeed, feltNow } from '../../src/systems/survival/env.js';
 import { HUD_NEED_WORDS, LEVEL_WORDS, needLevel, levelSaid, survivalHudChips, temperatureReadout, survivalStatusLines, STATUS_TEXT, STATUS_LINE_MAX } from '../../src/systems/survival/status.js';
 import { SURVIVAL_PREF } from '../../src/systems/survival/switch.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
-import { LOOT_RARITY_KEY, applyRarity, WARDROBE_LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
+import { LEGENDARY_AFFIXES, LOOT_RARITY_KEY, applyRarity, WARDROBE_LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
 import '../../src/systems/loot/lootPowers.js';   // the game imports it, and its folds register at import (LOOT15's degrees)
 import { itemIsIdentified } from '../../src/systems/tradeModes.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
@@ -381,7 +381,7 @@ test('AUDIT C&C S6 (decision D4): AN UNIDENTIFIED PIECE\'S COMPARISON IS AS ITS 
   // the one view: an unknown piece without its lines and its power ids, a known one itself
   const view = asKnown(hidden);
   assert.deepEqual([view.affixes, view.legendary, view.imprint, view.gilded, view.templateIndex, view.rarity], [[], null, null, null, 155, 'legendary']);
-  assert.deepEqual(hidden.affixes.length, 3, 'the piece itself untouched');
+  assert.equal(hidden.affixes.length, LEGENDARY_AFFIXES, 'the piece itself untouched');
   assert.equal(asKnown(known), known);
   assert.equal(wearComparison(e, hidden).worn[wearComparison(e, hidden).slot].legendary, null, 'the comparison wears the view');
 });

@@ -24,12 +24,13 @@ const SEEDS = 2 ** 32;
 
 /**
  * A craft's gems rolled by the service's dice.
- * @param {{ recipe: any, gems: readonly string[], quality: number, spec50: string|null }} craft @param {any} rand
+ * @param {{ recipe: any, gems: readonly string[], quality: number, spec50: string|null, newAffixes: boolean }} craft
+ * @param {any} rand
  * @returns {{ made: import('../../src/net/productRecord.js').GemCraftMade, spent: string[], roll: string|null }} what the
  *   record signs, the gems the craft spends, and the text its row keeps
  */
-export function rollCraftGems({ recipe, gems, quality, spec50 }, rand) {
-  const made = rollGemCraft({ recipe, gems, quality, spec50, seed: Math.floor(dice(rand) * SEEDS) });
+export function rollCraftGems({ recipe, gems, quality, spec50, newAffixes }, rand) {
+  const made = rollGemCraft({ recipe, gems, quality, spec50, newAffixes, seed: Math.floor(dice(rand) * SEEDS) });
   const spent = [...gems];
   for (const key of made.kept) spent.splice(spent.indexOf(key), 1);
   return { made, spent, roll: gems.length ? textOfRoll({ ...made, picks: null }) : null };

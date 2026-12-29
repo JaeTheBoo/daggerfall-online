@@ -137,8 +137,8 @@
   {
     "name": "DW-D-walk-arm-without-the-modifier",
     "file": "src/player/motor.js",
-    "old": "        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed());",
-    "new": "        : (this.crouching ? crouchSpeed(this.stats.speed) : walkSpeed(this.stats.speed));",
+    "old": "        : (this.crouching ? crouchSpeed(this.stats.speed) : this._refreshWalkSpeed()) * (this.stats.walkStride ?? 1);",
+    "new": "        : (this.crouching ? crouchSpeed(this.stats.speed) : walkSpeed(this.stats.speed)) * (this.stats.walkStride ?? 1);",
     "tests": [
       "test/scenes/dwd_swim.test.js"
     ]

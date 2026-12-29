@@ -10,7 +10,8 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
-import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER, ATHLETICISM_RUN_SCALE, careerStrideOf } from '../../src/systems/skills.js';
+import { jumpSpeedMultiplier, isEnhancedJumping, jumpSpellLift, ATHLETICISM_RUN_SCALE, fullStrideOf, walkStrideOf } from '../../src/systems/skills.js';
+import { SUPPORT_MOST } from '../../src/systems/loot/supportAffixes.js';
 import { readStats } from '../../src/net/gsWire.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
@@ -53,15 +54,21 @@ let folds = null;
 export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((load) => load())));
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
-export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025, stride: 0 });
-/** The highest run scale a hello may claim: Athleticism's (src/systems/skills.js ATHLETICISM_RUN_SCALE). */
-export const STRIDE_MAX = ATHLETICISM_RUN_SCALE;
+export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025, stride: 0, walkStride: 0 });
+/** The highest scales a hello may claim: of the run, Athleticism's with the most Long Stride, and of the walk, Long
+ *  Stride's alone (src/systems/skills.js fullStrideOf, walkStrideOf). */
+const STRIDES_MOST = Object.freeze({
+  stride: ATHLETICISM_RUN_SCALE + SUPPORT_MOST.longStride / 100,
+  walkStride: 1 + SUPPORT_MOST.longStride / 100,
+});
 
-/** A hello's motor stats as the wire reads them (gsWire.js readStats), and `stride`, the run's Athleticism scale, read
- *  only when the hello carries it. */
+/** A hello's motor stats as the wire reads them (gsWire.js readStats), and the scales of the body's run and walk,
+ *  `stride` and `walkStride`, each read only when the hello carries it. */
 export function readSeatStats(/** @type {any} */ stats) {
-  const s = stats?.stride;
-  return { ...readStats(stats), ...(Number.isFinite(s) ? { stride: Math.min(STRIDE_MAX, Math.max(1, s)) } : {}) };
+  const strides = Object.entries(STRIDES_MOST)
+    .filter(([key]) => Number.isFinite(stats?.[key]))
+    .map(([key, most]) => [key, Math.min(most, Math.max(1, stats[key]))]);
+  return { ...readStats(stats), ...Object.fromEntries(strides) };
 }
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
@@ -208,12 +215,12 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // the body's pace is read under the Fortify the page told and its worn pieces hold, so a hasted body is not put
   // back (motorStats answers getters: they are read here, before those entries go)
   layHeldBuffs(entity, spellsByIndex);
-  // its career's run scale alone: a piece that slows the run may come off mid-room, and a slower page is never put back
-  const live = { ...motorStats(entity), stride: careerStrideOf(entity) };
+  // its full run scale: a piece that slows the run may come off mid-room, and a slower page is never put back
+  const live = { ...motorStats(entity), stride: fullStrideOf(entity), walkStride: walkStrideOf(entity) };
   // what the page told of an attribute raised is no roll's: the server's own buffs stand instead (seatBuffs.js)
   toldOff(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
-  const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
+  const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? jumpSpellLift(entity) : 0);
   const { book, dropped, held } = heldBook(entity.spells, spellsByIndex, entity);
   entity.spells = book;
   entity.peer = true;
@@ -223,7 +230,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // and whether it holds a boat, which carries its body in the open country (cellPace.js)
   noteBoats(entity, snap);
   const spells = { dropped, held };
-  return { speed: Math.min(live.speed, fortifiedSpeedMost(entity)), running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap), sworn: recordSworn(snap) };
+  return { speed: Math.min(live.speed, fortifiedSpeedMost(entity)), running: live.running, swimming: live.swimming, jump, stride: live.stride, walkStride: live.walkStride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap), sworn: recordSworn(snap) };
 }
 
 /**
@@ -274,7 +281,7 @@ export function boundStats(claim, record) {
   if (!record) return { stats: claim, over: [] };
   const stats = {};
   const over = [];
-  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump', 'stride'])) {
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump', 'stride', 'walkStride'])) {
     if (claim[k] == null) continue;
     if (record[k] == null) {
       stats[k] = claim[k];

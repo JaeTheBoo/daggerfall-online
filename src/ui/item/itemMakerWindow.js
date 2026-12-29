@@ -89,9 +89,8 @@ import {
   openPickerDecision,
   keptEnchantments,
   enchantmentListCost,
-  itemMakerRefuses,
   makerKeepsName,
-  gildedKeepsNameText,
+  keepsNameText,
 } from '../../systems/enchanting.js';
 import { enchantGold } from '../../net/alchemyLaw.js'; // PROF12: Enchanting's layer - the gold with the rank's share off
 import {
@@ -176,13 +175,12 @@ export const FORCED_TEXT_COLOR = [186 / 255, 207 / 255, 125 / 255, 1];
  *  roll); MAKER-RARE (FIELD BUGS 2026-10-26): and an identified Rare,
  *  loot's or a Masterwork's, its ladder's rows riding free
  *  (enchanting.js rareKeeps); GILDED-MAKER: and a Gilded piece with
- *  the maker's own rows (gildedKeeps); every other enchanted item is
- *  refused as DFU refuses it. AETHERIC-MAKER (FIELD BUGS 2026-10-03b): an
- *  Aetheric piece is refused all the same (itemMakerRefuses). */
+ *  the maker's own rows (gildedKeeps), and an identified Legendary or
+ *  Aetheric piece with its record's (recordKeeps); every other
+ *  enchanted item is refused as DFU refuses it. */
 export function itemMakerFilter(item, tabPage, selected = null) {
   if (!item || item === selected) return false;
   if (!keptEnchantments(item) || item.group === 'UselessItems2') return false;
-  if (itemMakerRefuses(item)) return false; // AETHERIC-MAKER: an Aetheric piece is out of every tab
   if (item.potionRecipe !== undefined && item.potionRecipe !== null) return false;
   const isWeaponOrArmor =
     (item.group === 'Weapons' || item.group === 'Armor') && !(item.group === 'Weapons' && item.name === 'Arrow');
@@ -391,7 +389,7 @@ export class ItemMakerWindow {
     // name is its record's
     audio.playOneShot(SOUND.ButtonClick, 1);
     if (makerKeepsName(this.selected)) {
-      this._say(gildedKeepsNameText());
+      this._say(keepsNameText());
       return;
     }
     this.renameBox = new InputMessageBoxWindow({

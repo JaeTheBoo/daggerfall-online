@@ -1,0 +1,802 @@
+[
+  {
+    "name": "SUPPORT-rolled-with-the-switch-off",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "(!isSupportKind(id) || newAffixesOpen())",
+    "new": "(!isSupportKind(id) || true)",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "The switch stops new gear rolling them."
+  },
+  {
+    "name": "SUPPORT-stopped-with-no-word",
+    "file": "src/net/newAffixSwitch.js",
+    "old": "affixBook?.newAffixesOpen() !== false",
+    "new": "affixBook?.newAffixesOpen() === true",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "With no book gear rolls them all."
+  },
+  {
+    "name": "SUPPORT-a-language-alone",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "(id === 'skill' && !languages ? ROLLED_SKILLS : kindParams(id, item))",
+    "new": "(kindParams(id, item))",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "New gear has one affix for all nine languages."
+  },
+  {
+    "name": "SUPPORT-a-legendary-of-three",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  if (tier === 'legendary') while (item.affixes.length < LEGENDARY_AFFIXES && addProcLine(item, rolls));\n",
+    "new": "",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "A Legendary has five affixes."
+  },
+  {
+    "name": "SUPPORT-no-family-suits",
+    "file": "src/systems/loot/supportAffixes.js",
+    "old": "? MOSTLY : 1;",
+    "new": "? 1 : 1;",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "An armour family rolls its own more often."
+  },
+  {
+    "name": "SUPPORT-guarding-on-any-armour",
+    "file": "src/systems/loot/supportAffixes.js",
+    "old": "{ chance: a.value }), {\n    fits: isShield,\n  }),",
+    "new": "{ chance: a.value })),",
+    "tests": [
+      "test/systems/supportaffixes.test.js"
+    ],
+    "why": "Guarding goes on a shield alone."
+  },
+  {
+    "name": "SUPPORT-past-its-top",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "totals[key] = Math.min(mostOf(key), (totals[key] ?? 0) + lineWorth(line.id, line.param, line.value));",
+    "new": "totals[key] = (totals[key] ?? 0) + lineWorth(line.id, line.param, line.value);",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "All worn gear is held to a kind’s top."
+  },
+  {
+    "name": "SUPPORT-awake-in-a-duel",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "|| setsDueling() || playerInPvpFight()) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "None works in a fight with a player."
+  },
+  {
+    "name": "SUPPORT-awake-in-a-refereed-fight",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "setsDueling() || playerInPvpFight()) return null;",
+    "new": "setsDueling()) return null;",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Nor in one a referee holds."
+  },
+  {
+    "name": "SUPPORT-jumps-in-the-spire",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "(inSpire && NOT_IN_THE_SPIRE.includes(line.id))",
+    "new": "(false && NOT_IN_THE_SPIRE.includes(line.id))",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Springstep and Long Stride do nothing in an Elite Gate."
+  },
+  {
+    "name": "SUPPORT-a-weapons-own-worn",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "STRIKE_KINDS.includes(line.id) || ",
+    "new": "",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "A weapon’s own two count on its hits alone."
+  },
+  {
+    "name": "SUPPORT-wearying-unsent",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "  if (foe && !foe.dead) (door?.drainFatigue ?? drainFoeFatigue)(foe, points * FATIGUE_MULTIPLIER);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "A Wearying hit drains the foe."
+  },
+  {
+    "name": "SUPPORT-a-strike-in-a-duel",
+    "file": "src/systems/loot/supportPowers.js",
+    "old": "  if (!held || !lootRarityOn() || setsDueling()) return 0;",
+    "new": "  if (!held || !lootRarityOn()) return 0;",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "A weapon’s two sleep in a duel."
+  },
+  {
+    "name": "SUPPORT-bracing-off-the-whole",
+    "file": "src/systems/loot/supportRules.js",
+    "old": "(less * over) / damage : 0",
+    "new": "less : 0",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Bracing takes its share off the part above the line alone."
+  },
+  {
+    "name": "SUPPORT-hold-fast-of-any-number",
+    "file": "src/systems/loot/supportRules.js",
+    "old": "Math.min(HOLD_FAST_FOES, Math.max(0, foes))",
+    "new": "Math.max(0, foes)",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Five enemies count at most."
+  },
+  {
+    "name": "SUPPORT-spellguard-on-blows",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "  if (foeSpellLanding()) cut(entitySupport(entity, 'spellguard'));",
+    "new": "  cut(entitySupport(entity, 'spellguard'));",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Spellguard answers spells alone."
+  },
+  {
+    "name": "SUPPORT-hold-fast-of-the-calm",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "foeAlerted(foe) ? foe.ai.feet : null",
+    "new": "foe.ai.feet",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Only an enemy that fights the player counts."
+  },
+  {
+    "name": "SUPPORT-the-ward-never-back",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "  if (now() - memory.hurtAt >= WARD_BACK_S) memory.ward = most;",
+    "new": "  if (memory.hurtAt === -Infinity) memory.ward = most;",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "The ward is whole again after a time."
+  },
+  {
+    "name": "SUPPORT-the-ward-never-spent",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "  memory.ward = held - kept;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "What it takes is gone from it."
+  },
+  {
+    "name": "SUPPORT-the-ward-waits-for-nothing",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "  memory.hurtAt = now();\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Each hurt starts its wait again."
+  },
+  {
+    "name": "SUPPORT-recovery-after-a-death-save",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "if (!(share > 0) || saved || ",
+    "new": "if (!(share > 0) || ",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "A hit that a death save turned gives nothing back."
+  },
+  {
+    "name": "SUPPORT-recovery-of-a-fall",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "!(foeBlow || foeSpellLanding())",
+    "new": "false",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Only an enemy’s hit gives back."
+  },
+  {
+    "name": "SUPPORT-recovery-of-the-dead",
+    "file": "src/systems/loot/supportGuards.js",
+    "old": "  if (!(entity.health > 0)) return void memory.recovery.drop();\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "A death ends it."
+  },
+  {
+    "name": "SUPPORT-recovery-at-once",
+    "file": "src/systems/loot/supportRules.js",
+    "old": "hit.points * Math.min(1, Math.max(0, (now - hit.from) / RECOVERY_S))",
+    "new": "hit.points",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "It comes back over ten seconds."
+  },
+  {
+    "name": "SUPPORT-tempered-on-a-players-blow",
+    "file": "src/combat/supportGuard.js",
+    "old": "isFoeBlowAtPlayer(attacker, target) ? entitySupport(target, 'tempered') : 0",
+    "new": "entitySupport(target, 'tempered')",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "It answers a foe’s blow at a player."
+  },
+  {
+    "name": "SUPPORT-evasive-keeps-half",
+    "file": "src/combat/supportGuard.js",
+    "old": "keeps: GRAZE_KEEPS - ((GRAZE_KEEPS - GRAZE_KEEPS_AT_MOST_EVASIVE) * chance) / SUPPORT_MOST.evasive",
+    "new": "keeps: GRAZE_KEEPS",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "More Evasive keeps less of a graze."
+  },
+  {
+    "name": "SUPPORT-weakened-for-ever",
+    "file": "src/combat/supportGuard.js",
+    "old": "now < held.until ? 1 -",
+    "new": "true ? 1 -",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "It lasts six seconds."
+  },
+  {
+    "name": "SUPPORT-weakened-by-every-hit",
+    "file": "src/combat/supportGuard.js",
+    "old": "hits < WEAKENED_HITS ? Math.min(SUPPORT_MOST.weakening, before + less) : before",
+    "new": "before + less",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Five hits add up, to 15%."
+  },
+  {
+    "name": "SUPPORT-vigour-of-nothing",
+    "file": "src/systems/renownLayer.js",
+    "old": "partOf(own, e?._mods?.support?.vigour)",
+    "new": "0",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Vigour raises the health maximum."
+  },
+  {
+    "name": "SUPPORT-deep-reserve-of-nothing",
+    "file": "src/systems/renownLayer.js",
+    "old": "partOf(e?.ownMaxMagicka, e?._mods?.support?.deepReserve)",
+    "new": "0",
+    "tests": [
+      "test/systems/loot/supportpowers.test.js"
+    ],
+    "why": "Deep Reserve raises the magicka maximum."
+  },
+  {
+    "name": "SUPPORT-chaos-by-its-weight",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "DROP_CHAOS_PER_MILLE = 30;",
+    "new": "DROP_CHAOS_PER_MILLE = 60;",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "Three in a hundred."
+  },
+  {
+    "name": "SUPPORT-chaos-on-a-magic-piece",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "(item?.rarity !== 'rare' && item?.rarity !== 'legendary') || ",
+    "new": "!item?.rarity || ",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "Rare and Legendary alone."
+  },
+  {
+    "name": "SUPPORT-chaos-with-the-ladder-off",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "  if (!lootRarityOn()) return pieces;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "With loot rarity off drops are Daggerfall’s."
+  },
+  {
+    "name": "SUPPORT-blessed-a-main-one",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "const index = pickEven(specialFirst(item, underTheirTop(item)), rolls);",
+    "new": "const index = pickEven(underTheirTop(item), rolls);",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "A special affix first."
+  },
+  {
+    "name": "SUPPORT-blessed-short-of-the-top",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "const [, value] = /** @type {readonly number[]} */ (rolledRange(item, index));",
+    "new": "const [value] = /** @type {readonly number[]} */ (rolledRange(item, index));",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "It rises to the top of its range."
+  },
+  {
+    "name": "SUPPORT-twinned-a-legendary",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "item.rarity === 'rare' && ownAffixes(item).length < LEGENDARY_AFFIXES",
+    "new": "ownAffixes(item).length <= LEGENDARY_AFFIXES",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "A Legendary has all it may."
+  },
+  {
+    "name": "SUPPORT-twinned-a-main-one",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "if (hasSpecial || !addProcLine(item, rolls)) addNumberLine(item, rolls);",
+    "new": "addNumberLine(item, rolls);",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "A special one where it has none."
+  },
+  {
+    "name": "SUPPORT-a-third-setting",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "socketsOf(item).length < socketCap(item)",
+    "new": "socketsOf(item).length < 3",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "Found gear has two sockets at most."
+  },
+  {
+    "name": "SUPPORT-two-trade-offs",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "!item.affixes.some(isTradeoff) && rolledPlaces",
+    "new": "rolledPlaces",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "One trade-off a piece."
+  },
+  {
+    "name": "SUPPORT-two-spells",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "!(besideSpell && isSpellAffix(line))",
+    "new": "true",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "Never two spell affixes."
+  },
+  {
+    "name": "SUPPORT-cursed-exalted",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "item.exalted !== true && (ownAffixes",
+    "new": "(ownAffixes",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "An Exalted is never cursed."
+  },
+  {
+    "name": "SUPPORT-trade-offs-each-time",
+    "file": "src/systems/loot/dropChaos.js",
+    "old": "rolls() * tradeoffIn < 1",
+    "new": "rolls() * tradeoffIn < 2",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "One in twenty."
+  },
+  {
+    "name": "SUPPORT-an-elites-body-passed-over",
+    "file": "src/systems/foeLootCap.js",
+    "old": "  if (entity?.eliteFoe || entity?.wildGiant) bossPass(",
+    "new": "  if (entity?.wildGiant) bossPass(",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "All an elite carries has the pass."
+  },
+  {
+    "name": "SUPPORT-a-plain-body-passed",
+    "file": "src/systems/foeLootCap.js",
+    "old": "  if (entity?.eliteFoe || entity?.wildGiant) bossPass(",
+    "new": "  if (entity) bossPass(",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "A plain foe’s has none."
+  },
+  {
+    "name": "SUPPORT-found-again",
+    "file": "src/systems/loot/magicFind.js",
+    "old": "    carried.delete(piece);\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/magicfind.test.js"
+    ],
+    "why": "A body gives once."
+  },
+  {
+    "name": "SUPPORT-found-for-nothing",
+    "file": "src/systems/loot/magicFind.js",
+    "old": "    if (tier === rarityTierAt(was.source, was.roll)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/magicfind.test.js"
+    ],
+    "why": "A piece Magic Find does not change is left alone."
+  },
+  {
+    "name": "SUPPORT-found-no-rarer",
+    "file": "src/systems/loot/magicFind.js",
+    "old": "    if (rarityRank(rarer) <= rarityRank(piece)) continue;",
+    "new": "    if (rarityRank(rarer) < rarityRank(piece)) continue;",
+    "tests": [
+      "test/systems/loot/magicfind.test.js"
+    ],
+    "why": "Never a piece as rare as before."
+  },
+  {
+    "name": "SUPPORT-found-by-luck-alone",
+    "file": "src/systems/loot/magicFind.js",
+    "old": "luck: was.source.luck + magicFind }",
+    "new": "luck: was.source.luck }",
+    "tests": [
+      "test/systems/loot/magicfind.test.js"
+    ],
+    "why": "Magic Find adds to Luck."
+  },
+  {
+    "name": "SUPPORT-found-by-the-affix-unread",
+    "file": "src/systems/foeLootCap.js",
+    "old": "magicFind: entitySupport(player, 'magicFind') }",
+    "new": "magicFind: 0 }",
+    "tests": [
+      "test/systems/loot/magicfind.test.js"
+    ],
+    "why": "A player’s own counts as an enemy dies."
+  },
+  {
+    "name": "SUPPORT-a-magic-weapon-each-time",
+    "file": "src/systems/loot/magicPiece.js",
+    "old": "BASES[Math.floor(rolls() * BASES.length)]",
+    "new": "BASES[0]",
+    "tests": [
+      "test/systems/loot/magicpiece.test.js"
+    ],
+    "why": "Four sorts, each as likely."
+  },
+  {
+    "name": "SUPPORT-a-ready-made-item",
+    "file": "src/systems/loot/magicPiece.js",
+    "old": "  lootRarityOn() ? rollMagicPiece(who, rolls) : createRegularMagicItem(",
+    "new": "  !lootRarityOn() ? rollMagicPiece(who, rolls) : createRegularMagicItem(",
+    "tests": [
+      "test/systems/loot/magicpiece.test.js"
+    ],
+    "why": "A Magic piece in its place."
+  },
+  {
+    "name": "SUPPORT-a-harm-made-longer",
+    "file": "src/systems/spell/spellHelp.js",
+    "old": "longer > 0 && rounds > 0 && onlyHelps(effect) ?",
+    "new": "longer > 0 && rounds > 0 ?",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "Only a helpful effect lasts longer."
+  },
+  {
+    "name": "SUPPORT-a-heal-unhelped",
+    "file": "src/systems/spell/spellHelp.js",
+    "old": "more > 0 && points > 0 ? Math.round(points * (1 + more / 100)) : points",
+    "new": "points",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "A heal gives more."
+  },
+  {
+    "name": "SUPPORT-a-crafted-gift",
+    "file": "src/systems/spell/spellHelp.js",
+    "old": "Math.min(MOST[key], Math.max(0, help[key]))",
+    "new": "Math.max(0, help[key])",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "A gift is held to what gear can give."
+  },
+  {
+    "name": "SUPPORT-a-gift-without-its-share",
+    "file": "src/systems/allyCast.js",
+    "old": "    ...(d.help ? { help: d.help } : {}),",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "It carries its caster’s own."
+  },
+  {
+    "name": "SUPPORT-a-powers-gift-helped",
+    "file": "src/systems/allyCast.js",
+    "old": "const helps = !spell?.shieldRule && !!help &&",
+    "new": "const helps = !!help &&",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "A power’s gift is its own."
+  },
+  {
+    "name": "SUPPORT-a-gift-by-the-mates-gear",
+    "file": "src/systems/effects.js",
+    "old": "(ctx.allyCast === true ? heldSpellHelp(spell.help) : ",
+    "new": "(ctx.allyCast === true ? castHelpOf(target) : ",
+    "tests": [
+      "test/systems/spell/spellhelp.test.js"
+    ],
+    "why": "Never the mate’s own gear."
+  },
+  {
+    "name": "SUPPORT-might-kept",
+    "file": "src/systems/revenant/swornGifts.js",
+    "old": "  const change = (1 + share) / (1 + worn);",
+    "new": "  const change = 1 + share;",
+    "tests": [
+      "test/systems/revenant/sworngifts.test.js"
+    ],
+    "why": "It leaves with the gear."
+  },
+  {
+    "name": "SUPPORT-might-on-the-record",
+    "file": "src/systems/revenant/swornGifts.js",
+    "old": "  if (!body?._swornMight || !(maxHealth > 0)) return { health, maxHealth };",
+    "new": "  return { health, maxHealth };",
+    "tests": [
+      "test/systems/revenant/sworngifts.test.js"
+    ],
+    "why": "A record keeps the bare health."
+  },
+  {
+    "name": "SUPPORT-elements-each-to-the-top",
+    "file": "src/systems/revenant/swornGifts.js",
+    "old": "const held = together > most ? most / together : 1;",
+    "new": "const held = 1;",
+    "tests": [
+      "test/systems/revenant/sworngifts.test.js"
+    ],
+    "why": "The three share one top."
+  },
+  {
+    "name": "SUPPORT-elements-on-the-immune",
+    "file": "src/systems/revenant/swornGifts.js",
+    "old": " * share * elementShare(target, element),",
+    "new": " * share,",
+    "tests": [
+      "test/systems/revenant/sworngifts.test.js"
+    ],
+    "why": "An immune foe takes none."
+  },
+  {
+    "name": "SUPPORT-a-point-lost",
+    "file": "src/systems/revenant/swornGifts.js",
+    "old": "  attacker._swornElementCarry = Math.max(0, added - whole);",
+    "new": "  attacker._swornElementCarry = 0;",
+    "tests": [
+      "test/systems/revenant/sworngifts.test.js"
+    ],
+    "why": "The rest of a point goes to the next hit."
+  },
+  {
+    "name": "SUPPORT-gatherer-past-its-most",
+    "file": "src/net/gathererLaw.js",
+    "old": "Math.min(GATHERER_MOST, act.gatherer)",
+    "new": "act.gatherer",
+    "tests": [
+      "test/net/gathererlaw.test.js"
+    ],
+    "why": "A page’s word is held to the affix’s most."
+  },
+  {
+    "name": "SUPPORT-gatherer-in-a-gem-vein",
+    "file": "server-account/src/professions.js",
+    "old": "const oneMore = gemNode && n.kind !== AMBER_TREE ? 0 : gathererChance(act);",
+    "new": "const oneMore = gathererChance(act);",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "A vein gives one gem."
+  },
+  {
+    "name": "SUPPORT-gatherer-unrolled",
+    "file": "server-account/src/professions.js",
+    "old": "  if (oneMore && dice(rand) < oneMore) qty += 1;",
+    "new": "  if (oneMore) qty += 1;",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "By the service’s own die."
+  },
+  {
+    "name": "SUPPORT-the-server-knows-no-ward",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (!(share > 0)) return 0;\n  G.lootWard ??= ",
+    "new": "  return 0;\n  G.lootWard ??= ",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "The count allows the ward its points."
+  },
+  {
+    "name": "SUPPORT-the-servers-ward-never-spent",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  G.lootWard -= taken;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "And once."
+  },
+  {
+    "name": "SUPPORT-the-servers-ward-always-whole",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (blow.at + GUARD_CLOCK_SLACK_MS >= G.lootHurtAt + ms(WARD_BACK_S)) G.lootWard = null;",
+    "new": "  G.lootWard = null;",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "Whole again only after a time."
+  },
+  {
+    "name": "SUPPORT-the-server-spellguards-a-blow",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (L.spellguard && blow.spell)",
+    "new": "  if (L.spellguard)",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "A spell alone."
+  },
+  {
+    "name": "SUPPORT-the-server-counts-the-far",
+    "file": "game-server/src/seatGuards.js",
+    "old": "foeHostile(foe) && Math.hypot(foe.ai.feet[0] - at[0], foe.ai.feet[1] - at[1], foe.ai.feet[2] - at[2]) <= near",
+    "new": "foeHostile(foe)",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "Foes near alone."
+  },
+  {
+    "name": "SUPPORT-the-server-recovers-a-saved-blow",
+    "file": "game-server/src/seatRecovery.js",
+    "old": "      if (!(blow.raised > 0)) state.dues.add(",
+    "new": "      state.dues.add(",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "None after a death save."
+  },
+  {
+    "name": "SUPPORT-the-server-recovers-twice",
+    "file": "game-server/src/seatRecovery.js",
+    "old": "      state.judgedWord = blow.w;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "Each blow once."
+  },
+  {
+    "name": "SUPPORT-the-server-recovers-what-was-kept",
+    "file": "game-server/src/seatRecovery.js",
+    "old": "((blow.d - (blow.back ?? 0)) * share)",
+    "new": "(blow.d * share)",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "Of what truly landed."
+  },
+  {
+    "name": "SUPPORT-recovery-uncredited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._credit(L, this._lack(L, this.recovery.due(L, nowMs), HEAL_CARRY), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "The count credits it."
+  },
+  {
+    "name": "SUPPORT-a-lapse-takes-the-carry",
+    "file": "game-server/src/seatVitals.js",
+    "old": "Math.min(L.credit, Math.max(bank, HEAL_CARRY))",
+    "new": "Math.min(L.credit, bank)",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "An honest page is never short of a part of a point."
+  },
+  {
+    "name": "SUPPORT-a-potion-unhelped",
+    "file": "game-server/src/seatVitals.js",
+    "old": "helpedHeal(most, potionHelpOf(seat.sheet).more)",
+    "new": "most",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "A drinker’s Apothecary is credited."
+  },
+  {
+    "name": "SUPPORT-a-stride-of-any-length",
+    "file": "game-server/src/character.js",
+    "old": "Math.min(most, Math.max(1, stats[key]))",
+    "new": "Math.max(1, stats[key])",
+    "tests": [
+      "test/server/gameserver_support.test.js"
+    ],
+    "why": "A hello claims what gear can give."
+  },
+  {
+    "name": "SUPPORT-a-range-of-one-value",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  if (!band || band[0] === band[1]) return label;",
+    "new": "  if (!band) return label;",
+    "tests": [
+      "test/systems/loot2_exalted.test.js"
+    ],
+    "why": "An affix with one value shows no range."
+  },
+  {
+    "name": "SUPPORT-a-range-in-points",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "worthText(item.affixes[i].id, item.affixes[i].param, band.join('-'))",
+    "new": "band.join('-')",
+    "tests": [
+      "test/systems/loot2_exalted.test.js"
+    ],
+    "why": "A range is in its line’s own unit."
+  },
+  {
+    "name": "SUPPORT-chaos-unsaid",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  out.push(...chaosLines(item));\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/dropchaos.test.js"
+    ],
+    "why": "The card says what chaos left."
+  }
+]

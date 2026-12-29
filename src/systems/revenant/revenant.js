@@ -102,6 +102,7 @@ import { sanitizeErrand } from './revenantErrands.js';   // RVN-ERRAND: one abro
 import { rvnHeldStars, rvnLevelOf, rvnStarPoints, rvnLoyaltyMove, rvnXpOf } from './revenantStars.js';   // RVN-STARS: its sky and its level, read back; its loyalty's losses as its oath bears them
 import { setUnquietGate, isUnquiet, isEventFoe } from './unquietMark.js';   // UNQUIET (section 46): the mark - who may rise; STAR-MASTER-FLED: never an event's own
 import { BLOOD_DEEDS, deedRanks, sanitizeBlood, sanitizeTears, revenantCraft, craftPace, beginCraft, craftStep, endCraft, woundOf, withWound, sanitizeWounds, woundedEdge, ambitionOf, AMBITION, masteryFestersOn, plunderGold, hoardOf, DREAD, mayAscend, craftFleeWords, woundWords, ambitionRumor, HUNT, trailWarm, trailHours, sanitizeTrail, trailWords, omenWords, healsOn, trainLesson, trainedHow, trainedWords, nearestLair } from './revenantUnquiet.js';   // UNQUIET: born of flight, its craft, its wounds, its ambition, the Dread
+import { swornBond } from './swornGifts.js';
 import { t } from '../textManager.js';   // AUDIT RVN D7: the new cards' kickers in the player's language
 import { tagHit, HIT_TAGS } from '../../ui/hitNumbers.js';   // RVN3: the "Weakness" word on my blow's number
 import { SOUND } from '../soundClips.js';   // RVN3: the hiss of a weakness found
@@ -226,7 +227,7 @@ export const REVENANT_EPITHETS = Object.freeze({
  *  and `sentDay` (the day it was last sent away). RVN-GEAR: `gear`, its kit (systems/revenant/revenantGear.js - a slot's
  *  key -> the item it wears). RVN-ERRAND: `errand` while its state is 'errand' - abroad (systems/revenant/revenantErrands.js). RVN-STARS:
  *  `xp` its level's, earned at my side, and `stars` its sky (systems/revenant/revenantStars.js).
- *  @typedef {{ state: 'with'|'away'|'resting'|'errand', health: number|null, maxHealth: number|null, until: number|null, items: any[], loyalty: number, rested: boolean, sentDay: number|null, gear: Record<string, any>, errand: any, worn: boolean, paid: number[], xp: number, stars: string[], lossCarry: number }} RevenantCompanion */
+ *  @typedef {{ state: 'with'|'away'|'resting'|'errand', health: number|null, maxHealth: number|null, until: number|null, items: any[], loyalty: number, rested: boolean, sentDay: number|null, gear: Record<string, any>, errand: any, worn: boolean, paid: number[], xp: number, stars: string[], lossCarry: number, bond?: number }} RevenantCompanion */
 /** @typedef {{ id: string, rev: number, mobileType: number, gender: 'male'|'female', given: string, epithet: string,
  *   name: string, rank: number, kills: number, escapes: number, returns: number, trait: string|null, elite: boolean,
  *   born: number, dueAt: number, out: boolean, outAt: number, defeated: boolean, defeatedAt: number|null,
@@ -350,6 +351,7 @@ function sanitizeCompanion(c, personality = null, rank = 1) {
     paid: paidOf(c?.paid),   // AUDIT RVN F7, AUDIT RVN-STARS S4: the seeds of the last PAID_KEEP errands its loyalty and XP were paid for
     xp: rvnXpOf(c?.xp),   // RVN-STARS: its level, earned at my side (AUDIT RVN-STARS S12: whole, to the top level's)
     stars: rvnHeldStars(c?.stars, rvnStarPoints(rvnLevelOf(rvnXpOf(c?.xp)), rank)),   // RVN-STARS: its sky through the law, as its level and its rank allow
+    ...(state !== 'with' && c?.bond > 0 && c.bond < 1 ? { bond: c.bond } : {}),   // the share its player's gear took off this rest, till its next call
     lossCarry: Number.isFinite(c?.lossCarry) ? Math.max(-0.999999, Math.min(0, c.lossCarry)) : 0,   // AUDIT RVN-STARS S6: a loss's fraction its oath carries
   };
 }
@@ -1453,7 +1455,7 @@ export function revenantFester(player, { now = nowMinutes(), rolls = Math.random
     for (const r of swornRevenants()) {
       const st = r.companion?.state;
       if (st !== 'with' && st !== 'away') continue;
-      r.companion.loyalty = movedLoyalty(r.companion.loyalty, st === 'with' ? LOYALTY.DAY_WITH : rvnLoyaltyMove(r, LOYALTY.DAY_AWAY));
+      r.companion.loyalty = movedLoyalty(r.companion.loyalty, st === 'with' ? LOYALTY.DAY_WITH : rvnLoyaltyMove(r, LOYALTY.DAY_AWAY, r.companion, swornBond(player)));
       touch(r);
     }
     // RVN11b (22.2): DESERTION - under DESERT.AT, once a day (a resting one too), one time in DESERT.CHANCE. AUDIT RVN F9:

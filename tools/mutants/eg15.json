@@ -242,8 +242,8 @@
   {
     "name": "EG15-magicka-unsummed",
     "file": "src/systems/entityMods.js",
-    "old": "    out.magicka += m.magicka | 0; // EG15: whole points\n  }",
-    "new": "  }",
+    "old": "    out.magicka += m.magicka | 0; // EG15: whole points\n",
+    "new": "",
     "why": "the channel folds nothing",
     "tests": [
       "test/systems/eliteGates/eg15_panoply.test.js"
@@ -262,8 +262,8 @@
   {
     "name": "EG15-fold-unread",
     "file": "src/systems/chargen.js",
-    "old": "        raw + (this.maxMagickaModifier ?? 0) + renownMpOf(this) + foldMpOf(this) + fortifyMaxMagickaOn(this);",
-    "new": "        raw + (this.maxMagickaModifier ?? 0) + renownMpOf(this) + fortifyMaxMagickaOn(this);",
+    "old": "this.ownMaxMagicka + renownMpOf(this) + foldMpOf(this) + wornMpOf(this)",
+    "new": "this.ownMaxMagicka + renownMpOf(this) + wornMpOf(this)",
     "why": "the live maximum never reads the Bearing",
     "tests": [
       "test/systems/eliteGates/eg15_panoply.test.js"
@@ -292,8 +292,8 @@
   {
     "name": "EG15-magery-of-the-bearing",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  const raw = Math.max(0, uncutMaxMagicka(entity) - onlineMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor",
-    "new": "  const raw = Math.max(0, uncutMaxMagicka(entity) - (entity.renownMp | 0)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor",
+    "old": "uncutMaxMagicka(entity) - onlineMpOf(entity) - wornMpOf(entity)",
+    "new": "uncutMaxMagicka(entity) - (entity.renownMp | 0) - wornMpOf(entity)",
     "why": "the magery takes a third of the Bearing",
     "tests": [
       "test/systems/eliteGates/eg15_panoply.test.js"

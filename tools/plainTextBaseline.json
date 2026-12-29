@@ -1600,7 +1600,7 @@
   "src/systems/loot/lootDrought.js": 21,
   "src/systems/loot/lootLevelGate.js": 25,
   "src/systems/loot/lootPowers.js": 40,
-  "src/systems/loot/lootRarity.js": 122,
+  "src/systems/loot/lootRarity.js": 120,
   "src/systems/loot/lootScry.js": 16,
   "src/systems/loot/lootThemes.js": 22,
   "src/systems/loot/roomCarriedList.js": 4,

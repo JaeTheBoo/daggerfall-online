@@ -61,6 +61,9 @@ a set but the Realm Defender's.
 
 Each is rolled after everything its event's spoils already roll, so earlier rolls never move.
 
+**Its enchantments.** The item maker takes an Aetheric piece, by the points of its own make, beside its record's affixes
+and sigil. It keeps its name (`src/systems/enchanting.js` `recordKeeps`).
+
 **The Realm Defender** (`DEFENDER_SET_PIECES`). The invasion boss's own set has a record for every Daedric piece a set
 is worn as: seven body pieces, four shields and every weapon but the arrow. Each is named "The Realm Defender's" and the
 piece's own name, such as the Cuirass or the Dai-Katana. Every number is the Legendary band's top. No piece carries a

@@ -494,8 +494,8 @@
   {
     "name": "SET3-the-duels-recompute-missing",
     "file": "src/scenes/world.js",
-    "old": "    if (setsDueling() !== setsWere) computeEntityMods(playerEntity);",
-    "new": "    if (false) computeEntityMods(playerEntity);",
+    "old": "    if (supportPlaceMoved() || setsDueling() !== setsWere) computeEntityMods(playerEntity);",
+    "new": "    if (supportPlaceMoved()) computeEntityMods(playerEntity);",
     "tests": [
       "test/systems/set3_powers.test.js"
     ]

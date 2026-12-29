@@ -12,7 +12,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -29,6 +29,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     sockets: String(parts.sockets.value),
     chainArmour: String(parts.chainArmour.value),
     spellCost: String(parts.spellCost.value),
+    newAffixes: String(parts.newAffixes.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
   kept.set(primary, { at: nowS, switches });
@@ -40,7 +41,8 @@ export async function gemSwitches({ db, primary = db, nowS }) {
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
 /** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
- *  tried for, the stations make mail and Brigandine and worn armour adds spell cost, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+ *  tried for, the stations make mail and Brigandine, worn armour adds spell cost and new gear rolls the newer affixes, and
+ *  the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
@@ -49,12 +51,16 @@ export async function gemWordOf(ctx, player, env) {
     sockets: openTo(switches.sockets, player, env),
     chain: openTo(switches.chainArmour, player, env),
     spellCost: openTo(switches.spellCost, player, env),
+    newAffixes: openTo(switches.newAffixes, player, env),
     enemyShare: switches.enemyGems,
   };
 }
 
 /** Whether `player` may set gems at a craft and combine them. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const gemCraftingOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).gemCrafting, player, env);
+
+/** Whether what `player` makes and rerolls may take the newer affixes. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const newAffixesOpenTo = async (ctx, player, env) => openTo((await gemSwitches(ctx)).newAffixes, player, env);
 
 /** Whether `player` may try for a socket, and make or use a Socket Kit. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const socketsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).sockets, player, env);

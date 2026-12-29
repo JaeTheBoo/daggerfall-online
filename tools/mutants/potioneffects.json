@@ -263,8 +263,8 @@
   {
     "name": "PE-the-online-rule-not-passed",
     "file": "src/scenes/hostMagic.js",
-    "old": "{ bypassSavingThrows: true, bypassChance: true, onePotion });",
-    "new": "{ bypassSavingThrows: true, bypassChance: true });",
+    "old": "bypassChance: true, onePotion, help: potionHelpOf(playerEntity) });",
+    "new": "bypassChance: true, help: potionHelpOf(playerEntity) });",
     "tests": [
       "test/systems/spell/potion_effects.test.js"
     ]

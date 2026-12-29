@@ -15,6 +15,8 @@ export const WELLSPRING_MOST = 5;
 /** How many times its points a slayer line pays against each kind of foe. Class foes are about half of all kills and
  *  keep the plain worth. The other three kinds are met far less often, so a line against one of them pays double. */
 export const SLAYER_WORTH = Object.freeze({ undead: 2, daedra: 2, humanoid: 1, animal: 2 });
+/** The per cent less damage for each enemy near that a Hold Fast point gives: half, since a Magic piece gives half of one. */
+export const HOLD_FAST_PER_POINT = 0.5;
 /** The points of one element's resistance that raise the saving throw. Points past these cut what still lands. */
 export const RESIST_SAVE_POINTS = 45;
 /** Points past RESIST_SAVE_POINTS for each per cent off what lands of that element. */
@@ -41,6 +43,7 @@ export const resistPastCut = (points) =>
 const WORTH_OF = Object.freeze({
   thorns: (/** @type {number} */ points) => thornsShare(points),
   wellspring: (/** @type {number} */ points) => wellspringShare(points),
+  holdFast: (/** @type {number} */ points) => points * HOLD_FAST_PER_POINT,
   slayer: (/** @type {number} */ points, /** @type {any} */ foeKind) => slayerShare(foeKind, points),
 });
 

@@ -32,6 +32,7 @@ import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
+import { entitySupport } from '../../src/systems/entityMods.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
@@ -103,7 +104,7 @@ const boxIsFor = (box, seat) => box.only == null || box.only === (seat.account ?
 /** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */
 const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
 /** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth. */
-const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), only: null, bare: false });
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), finds: new Map(), only: null, bare: false });
 /** Stored pieces into a container's state, each named by its place among them, as a host's birth names them. */
 const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   box.state.stored = pieces;
@@ -242,6 +243,8 @@ export class RoomLoot {
     const canon = bodyCanon(foe);
     this._mint(canon, { foe, pos: this._bodyPlace(foe.ai.feet) }, fightCount(foeFighters(foe, nowMs)));
     this.boxes.get(canon).alive = foe;
+    // each seat's Magic Find is what it wears now, whenever it opens the body
+    this.boxes.get(canon).finds = new Map([...this.players.values()].map((seat) => [seat.ci, entitySupport(seat.sheet, 'magicFind')]));
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
@@ -300,7 +303,7 @@ export class RoomLoot {
     }
     const { taken, counts, stored, ids } = box.state;
     const bonus = [...box.bonus].map(([who, own]) => [who, { pieces: copy(own.pieces), h: own.h, spent: [...own.spent], left: [...own.left] }]);
-    return { terms: { ...box.terms }, pos: [...box.holder.pos], base, taken: [...taken], counts: [...counts], stored: copy(stored), ids: [...ids], stock: ids.map((id) => box.stock.get(id) ?? 1), takenAt: box.takenAt, bonus, only: box.only, bare: box.bare };
+    return { terms: { ...box.terms }, pos: [...box.holder.pos], base, taken: [...taken], counts: [...counts], stored: copy(stored), ids: [...ids], stock: ids.map((id) => box.stock.get(id) ?? 1), takenAt: box.takenAt, bonus, only: box.only, bare: box.bare, finds: [...box.finds] };
   }
 
   /** A carried body's box lies again here, as `canon`, on its foe stood dead again (`foe`). */
@@ -314,6 +317,7 @@ export class RoomLoot {
     if (d.base) box.base = d.base;
     for (const [who, own] of d.bonus ?? []) box.bonus.set(who, { pieces: own.pieces, h: own.h, spent: new Set(own.spent), left: new Map(own.left), sentTo: new WeakSet() });
     box.only = d.only ?? null;
+    box.finds = new Map(d.finds ?? []);
     box.bare = d.bare === true;
     this.boxes.set(canon, box);
     this.pending.add(canon);
@@ -398,6 +402,7 @@ export class RoomLoot {
           lootCap: base.lootCap,
           baseItems: base.items,
           fighters: base.terms.n ?? 1,
+          magicFind: box.finds.get(who) ?? 0,
         });
       const level = Math.max(1, Math.min(ROOM_LEVEL_MAX, Math.trunc(Number(seat.level)) || 1));
       const pieces = asOnlinePage(() => withRollerLevel(level, roll), seat.renown ?? null);
@@ -922,7 +927,7 @@ export class RoomLoot {
       for (const [who, own] of box.bonus) bonus.set(who, [[...own.spent], [...own.left]]);
       const { taken, counts, stored, ids } = box.state;
       const stock = ids.map((id) => box.stock.get(id) ?? 1);
-      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], stored: stored.map((it) => ({ ...it })), ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) });
+      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], stored: stored.map((it) => ({ ...it })), ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]), finds: [...box.finds] });
     }
     return out;
   }
@@ -937,7 +942,7 @@ export class RoomLoot {
     const stored = box.alive ? lifeAddsOf(box.alive) : box.state.stored;
     const ids = box.alive ? stored.map((_, i) => `s:${i}`) : box.state.ids;
     const stock = box.alive ? stored.map((it) => pieceCount(it)) : ids.map((id) => box.stock.get(id) ?? 1);
-    return { canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...box.state.taken], counts: [...box.state.counts], stored, ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) };
+    return { canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...box.state.taken], counts: [...box.state.counts], stored, ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]), finds: [...box.finds] };
   }
 
   /** The containers a dropped room kept, back over the new build's: a pile's in its place, a body's on its foe, which
@@ -957,6 +962,7 @@ export class RoomLoot {
       }
       box.takenAt = k.takenAt;
       box.kept = new Map(k.bonus.map(([who, spent, left]) => [who, { spent, left }]));
+      box.finds = new Map(k.finds ?? []);
       this.boxes.set(k.canon, box);
       this.pending.add(k.canon);
     }

@@ -42,7 +42,7 @@
   {
     "name": "AUDIT625-L6-luck-dropped",
     "file": "src/systems/foeLootCap.js",
-    "old": "    const tier = rollRarity({ ...source, luck, find }, rolls);",
+    "old": "    const tier = rollRarity({ ...source, luck: luck + magicFind, find }, rolls);",
     "new": "    const tier = rollRarity({ ...source, find }, rolls);",
     "why": "the player's luck unread",
     "tests": [
@@ -52,8 +52,8 @@
   {
     "name": "AUDIT625-L6-finders-dropped",
     "file": "src/systems/foeLootCap.js",
-    "old": "    const tier = rollRarity({ ...source, luck, find }, rolls);",
-    "new": "    const tier = rollRarity({ ...source, luck }, rolls);",
+    "old": "    const tier = rollRarity({ ...source, luck: luck + magicFind, find }, rolls);",
+    "new": "    const tier = rollRarity({ ...source, luck: luck + magicFind }, rolls);",
     "why": "the finders unread",
     "tests": [
       "test/systems/audit625_loot.test.js"

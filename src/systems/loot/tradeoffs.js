@@ -8,6 +8,7 @@ import { equipTableOf } from '../equip.js';
 import { ownPowers } from '../ownPowers.js';
 import { setsDueling } from '../sigil/sigilSets.js';
 import { countedPieces, lootRarityOn, validAffix } from './lootRarity.js';
+import { BIG_HIT_ABOVE, bigHitLess } from './supportRules.js';
 import { TRADEOFFS_AT_ONCE, tradeoffPicksOf } from './tradeoffPicks.js';
 
 /** Each trade-off's numbers: shares in per cent, times in seconds. `glassEdge` `blow` more weapon damage, `taken` more
@@ -19,7 +20,7 @@ import { TRADEOFFS_AT_ONCE, tradeoffPicksOf } from './tradeoffPicks.js';
 export const TRADEOFF = Object.freeze({
   glassEdge: Object.freeze({ blow: 15, taken: 10 }),
   overchannel: Object.freeze({ spell: 15, cost: 25 }),
-  heavySet: Object.freeze({ above: 25, less: 20, slower: 10 }),
+  heavySet: Object.freeze({ above: BIG_HIT_ABOVE, less: 20, slower: 10 }),
   bloodPrice: Object.freeze({ leech: 2 }),
   longFuse: Object.freeze({ share: 30, seconds: 6, healLess: 20 }),
   gambler: Object.freeze({ least: 60, most: 150 }),
@@ -106,10 +107,7 @@ export const gamble = (entity, rolls) =>
  * What Heavy Set takes off a hit of `damage` on a body of `maxHealth`, as per cent of the whole hit.
  * @param {number} damage @param {number} maxHealth
  */
-export function heavySetLess(damage, maxHealth) {
-  const over = damage - (maxHealth * TRADEOFF.heavySet.above) / 100;
-  return over > 0 && maxHealth > 0 ? (TRADEOFF.heavySet.less * over) / damage : 0;
-}
+export const heavySetLess = (damage, maxHealth) => bigHitLess(damage, maxHealth, TRADEOFF.heavySet.less);
 
 /** The whole points of a hit of `damage` that Long Fuse holds back. @param {number} damage */
 export const fuseHeld = (damage) => Math.floor((damage * TRADEOFF.longFuse.share) / 100 + 1e-9);

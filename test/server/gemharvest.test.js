@@ -3,7 +3,7 @@
 // harvestNode): the gem the node's own law names, its extras, the experience of the gatherer's own tier, and the
 // Unknown Gem with its record and its count of misses. A node only on ground the judge read, taken once, a request
 // asked twice answered the same. The two switches, and an ore vein's gems while gem veins are shut. In the Bay and past.
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import worker from '../../server-account/src/index.js';
@@ -32,6 +32,7 @@ import { judgeGemRecords } from '../../server-account/src/gemRecords.js';
 import { UNKNOWN_GEM_TEMPLATE_BASE } from '../../src/net/unknownGemLaw.js';
 import { mintUnknownGem } from '../../src/systems/gems.js';
 import { FIRM_NODES } from '../../src/net/firmament/firmamentTree.js';
+import { seededRng } from '../../src/systems/wind/wind.js';
 import { packTree, pathTo, treeStats, yieldPct } from '../../src/net/firmament/firmamentLaw.js';
 
 const NOW = utcDay(T0) * 86_400 + 4 * 3600;
@@ -250,6 +251,33 @@ test("a gem vein gives one gem whatever the gatherer's Firmament, and an Amber T
     assert.ok(sum(raised) > sum(plain), `${sum(raised)} logs over ${sum(plain)}`);
   }));
 
+test("the Gatherer affix gives one more log of a tree now and then, never past its most, and never a second gem of a vein", () =>
+  atNow(async () => {
+    const [, corner, mountain, wood] = PLACES[1];
+    const TREES = 150;
+    /** What `count` nodes gave to a report that names `gatherer`, the service's dice the same for the same node.
+     *  @param {any} ground @param {string} kind @param {(ground: any) => any[]} nodesOf @param {number} count @param {number} gatherer */
+    const given = async (ground, kind, nodesOf, count, gatherer) => {
+      const rig = await stand(ground, { parts: { unknownGems: 'off' }, rank: 60 });
+      const counts = [];
+      for (const [index, node] of nodesNear(corner, kind, ground, nodesOf, count).entries()) {
+        const rolls = seededRng(index + 1);
+        const dice = mock.method(globalThis.crypto, 'getRandomValues', (/** @type {Uint8Array} */ bytes) =>
+          bytes.set(Array.from(bytes, () => Math.floor(rolls() * 256))),
+        );
+        counts.push((await rig.harvest(node.key, ground, { act: { gatherer } })).body.qty);
+        dice.mock.restore();
+      }
+      return counts;
+    };
+    const plain = await given(wood, AMBER_TREE, amberTrees, TREES, 0);
+    const more = (await given(wood, AMBER_TREE, amberTrees, TREES, 1000)).map((logs, index) => logs - plain[index]);
+    const extra = more.filter((logs) => logs === 1).length;
+    assert.ok(more.every((logs) => logs === 0 || logs === 1), 'one more, or none');
+    assert.ok(extra > TREES * 0.12 && extra < TREES * 0.4, `${extra} of ${TREES}, about one in four`);
+    assert.deepEqual(await given(mountain, GEM_VEIN, gemVeins, 25, 1000), Array(25).fill(1));
+  }));
+
 test("a dungeon's Diamond vein: worked in the dungeon the judge reads, never in one it does not know", () =>
   atNow(async () => {
     const known = (/** @type {number} */ from) =>
@@ -404,7 +432,7 @@ test("the switches: veins shut to everyone at off, to all but developers at dev,
         { character: rig.gatherer.character },
         rig.gatherer.secret,
       );
-      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true, spellCost: true }, `${state}`);
+      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true, spellCost: true, newAffixes: true }, `${state}`);
       const { body } = await rig.harvest(vein.key, mountain);
       assert.equal(body.error ?? null, open ? null : 'prof-gems-off', state);
     }

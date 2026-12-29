@@ -208,6 +208,7 @@ test('AUDIT LOOT F8: every Legendary a power - the Thunderlock\'s Last Lock too,
   assert.deepEqual([p.name, p.kind, p.pct, [...p.foes]], ['Dwemer Defiance', 'bane', 50, [...LR.FOE_FAMILIES.daedra]]);
   const lock = legend('the-last-lock', createThunderlock());
   assert.equal(lock.legendary, 'the-last-lock');
+  lock.affixes = lock.affixes.slice(0, LR.legendaryById('the-last-lock').affixes.length);   // its record's own, to count its power alone
   const me = { isPlayer: true, items: [lock], health: 50, maxHealth: 100 };
   equipItem(me, lock);
   const daedra = { affinity: 'Daedra', careerIndex: 26, health: 100, maxHealth: 100 };   // a Fire Daedra

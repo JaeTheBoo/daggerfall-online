@@ -98,7 +98,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
-import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, socketsOpen, unknownGemOf } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, unknownGemOf } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -112,6 +112,7 @@ import { yieldPct, xpPct, scaleQty, scaleXp } from '../../src/net/firmament/firm
 import { stationSteps } from '../../src/net/fortLaw.js';   // SEAT2b part two (7.5): a seat's crafting halls
 import { fortTiersOf } from './seatForts.js';   // SEAT2b part two: the halls standing at the seat
 import { RAM_KIT } from '../../src/net/professionLaw.js';   // SEAT2b part two: a siege work's place in the Stores
+import { gathererChance } from '../../src/net/gathererLaw.js';
 import { SURVEYOR } from '../../src/net/professionLaw.js';   // MINE-PERKS: Mining 100's Surveyor (the Stonebreaker's id)
 import { trophyHunted } from '../../src/net/professionLaw.js';   // HUNTERS-MARK: a Trophy Hunter's clean pelt of a tier 5+ body
 import { CARRIED_MAX, DEPOSIT_MAX, CLAMP_ORDER, DEPOSIT_ORDERS, CARRIED_ROW_DAYS, heldOk, seenOk, depositOrderOk, looseOrder, LOOSE_ORIGIN, STATION_ORIGINS, WRIT_ORIGINS } from '../../src/net/bagLaw.js';   // BAG1: what a character carries, counted
@@ -798,6 +799,9 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // a gem vein holds one gem, whatever the sky: only an Amber Tree's logs follow it
   const firmYield = gemNode && n.kind !== AMBER_TREE ? 0 : yieldPct(firm, profession);
   if (firmYield) qty = scaleQty(qty, firmYield, dice(rand));   // a die drawn only for a tree that moves the yield
+  // one more of it, by the chance the player's clothing gives, and never a second gem of a vein
+  const oneMore = gemNode && n.kind !== AMBER_TREE ? 0 : gathererChance(act);
+  if (oneMore && dice(rand) < oneMore) qty += 1;
   const xp = scaleXp(harvestXp(xpTier ?? tier, rank, clean), xpPct(firm, profession));
   const nonce = mintId(rand);
   // SEAT1d (SEAT0 7.6): THE LEVY - a tenth of a harvest on ground in the bailiwick of a seat whose Levy rules this week
@@ -1539,7 +1543,8 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const quality = rollsQuality(r)   // CRAFT5: a Repair Kit's too - its quality its reach
     ? craftQuality(rollQuality(dice(rand), qualityOdds(qualityMargin(r, rank, race), { masterwright: masterworkSpec(specs[100], r) })), qualitySteps(r, { clean: clean === true, spec50: specs[50], heartwood: wood }) + halls)
     : -1;
-  const rolled = gemmed ? rollCraftGems({ recipe: r, gems, quality, spec50: specs[50] }, rand) : null;
+  const newAffixes = gemmed && (await newAffixesOpenTo(ctx, player, env));
+  const rolled = gemmed ? rollCraftGems({ recipe: r, gems, quality, spec50: specs[50], newAffixes }, rand) : null;
   const goods = { heartwood: wood, joiner: specs[50] === 'joiner' };
   const asked = recipeInputs(r, { ...goods, gems: picked });   // what the Stores must hold
   const inputs = recipeInputs(r, { ...goods, gems: kit ? picked : rolled?.spent ?? [] });   // what goes: a Dud's gem stays

@@ -22,6 +22,7 @@ import { RECIPES, RECIPES_EVER, recipeById, QUALITY_EFFECTS } from '../../src/ne
 import { mintProductRecord, readProductRecord, productRecordValid, mintVersionOf, MINT_VERSION, MINT_V_JEWEL_KIN, MINT_V_LAST_PASS, MINT_V_LINES } from '../../src/net/productRecord.js';
 import { mintPiece, mintPieces, temperItem, reforgeItem, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_IDS, AFFIX_KINDS, AFFIX_RANGES, PROC_PER_MILLE, LOOT_RARITY_KEY, affixesWorth, applyRarity, lastPass, reforgeableLines } from '../../src/systems/loot/lootRarity.js';
+import { isSupportKind } from '../../src/systems/loot/supportAffixes.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
@@ -31,8 +32,8 @@ const PROV = '0123456789abcdef';
 const isProc = (a) => !!AFFIX_KINDS[a?.id]?.proc;
 const procsOf = (it) => (it.affixes ?? []).filter(isProc);
 const numbersOf = (it) => (it.affixes ?? []).filter((a) => !isProc(a));
-/** The proc kinds a group's pieces may carry - the ladder's own table. */
-const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(group));
+/** The proc kinds a group's pieces may carry - the ladder's own table, without the kinds younger than these records. */
+const procKinds = (group) => AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !isSupportKind(id) && AFFIX_KINDS[id].groups.includes(group));
 /** A seed per draw, spread over the 32 bits (the service's are). */
 const seedOf = (i) => (Math.imul(i + 1, 2654435761) >>> 0);
 const TIERS = Object.freeze({ 3: 'magic', 4: 'rare' });
@@ -102,8 +103,8 @@ test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - 
     // the loot door's law, step by step on one stream: the tier's roll, then the door's last pass
     const rolls = seededRng(seed >>> 0);
     const door = weaponOfMaterial(r.templateIndex, r.material);
-    applyRarity(door, TIERS[q], rolls);
-    lastPass([door], rolls);
+    applyRarity(door, TIERS[q], rolls, null, { languages: true });   // a record's skills keep the nine languages among them
+    lastPass([door], rolls, { among: procKinds('Weapons') });
     assert.deepEqual(now.affixes, door.affixes, `${r.id} q${q} ${seed}: the door's lines`);
     for (const a of procsOf(now)) { seen.add(a.id); carried++; }
     assert.deepEqual(mint(r, q, seed, MINT_VERSION), now, 'the same seed, the same piece');
@@ -278,7 +279,7 @@ test('CRAFT-PROCS: the item law finds nothing on a piece the new law mints, and 
       const b = structuredClone(base);
       assert.ok(reforgeItem(b, at, 2000 + i), 'the line reforged');
       assert.equal(procsOf(b).length, 1);
-      assert.ok(procKinds('Jewellery').includes(b.affixes[at].id), `${b.affixes[at].id}: still one of the jewel's four`);
+      assert.ok(AFFIX_KINDS[b.affixes[at].id].groups.includes('Jewellery'), `${b.affixes[at].id}: still one of a jewel's`);
       assert.deepEqual(itemFindings(a), []);
       assert.deepEqual(itemFindings(b), []);
       checked++;

@@ -1,7 +1,7 @@
 // LOOT16 - CURSED FINDS, AND THE TEMPLE'S LIFTING (2026-10-07; bible/06-Systems/Loot-II-Arc.md section 8; Mac: "what
 // could we do to make it even more amazing, while also balancing everyrhing?", then "Lets go all in").
 //
-// One Rare or Legendary in twelve that a body or a pile mints is cursed in the door's last pass: a line more - a number
+// A Rare or Legendary piece from an elite or a boss may be cursed by its chaos roll (dropChaos.js): a line more - a number
 // kind its group may carry and it does not, from the top half of its tier's band - and ONE drawback from DFU's own
 // catalogue that the port reads live, beside its flavour or its record's enchantment. Known, its tier reads "Cursed
 // Rare" and the drawback is named; worn unknowing, it bites unsaid (DFU's IsIdentified gates the words, never the
@@ -10,7 +10,7 @@
 //
 // Pinned by execution: the law of a curse (the line, the drawback, the table and its groups, never a dead row, never
 // one that undoes the piece's own good, never on an Exalted or a Magic, never twice, the name and the price); the doors
-// (one in twelve over 30,000 seeded bodies, after every draw the door made, a body's kit too, off nothing); each
+// (none curses of itself, an elite's chaos does); each
 // drawback through DFU's own payload walk, unknown and worn; the card; the lifting's law and the wire; the temple's row
 // on either skin, its host hook and its page.
 
@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
+import { _setDropChaosForTests, bossPass } from '../../src/systems/loot/dropChaos.js';
 import { LIFT_FLOOR, LIFT_SHARE, liftPrice, liftRefusal, liftCurse, cursedKnown } from '../../src/systems/loot/lootCurse.js';
 import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
@@ -38,8 +39,8 @@ const T = ENCHANTMENT_TYPES;
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 // PIN MOVED (PELLETS-SCARCE, 2026-10-24): the Dwemer Pellet's final find is the door's draw after every pass these laws
 // read - held off here (test/systems/pelletsscarce.test.js holds it the door's very last)
-const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setCurseForTests(null); LR._setExaltedForTests(null); LR._holdFinalFindsForTests(true); };
-const off = () => { _resetForTests(); setPref('lootRarity', false); LR._setCurseForTests(null); LR._holdFinalFindsForTests(false); };
+const on = () => { _resetForTests(); setPref('lootRarity', true); LR._setExaltedForTests(null); LR._holdFinalFindsForTests(true); };
+const off = () => { _resetForTests(); setPref('lootRarity', false); LR._holdFinalFindsForTests(false); };
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 /** A generator with no pattern between draws - for a rate over many seeds (the LCG's draws lean on each other). */
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -64,7 +65,6 @@ test('LOOT16: a curse - a line more from the top half of its band, of a kind its
   // the table: six live rows, never a dead one (law 8)
   assert.deepEqual(LR.CURSE_DRAWBACKS.map((r) => r.type), [T.BadRepWith, T.BadReactionsFrom, T.ItemDeteriorates, T.UserTakesDamage, T.LowDamageVs, T.HealthLeech]);
   for (const dead of [T.ExtraWeight, T.WeakensArmor, T.VisionProblems, T.WalkingProblems]) assert.ok(!LR.CURSE_DRAWBACKS.some((r) => r.type === dead));
-  assert.equal(LR.CURSE_IN, 12);
   const params = (type, item) => LR.curseParams(LR.CURSE_DRAWBACKS.find((r) => r.type === type), item);
   assert.deepEqual(params(T.BadRepWith, amulet()), [0, 1, 2, 3, 4], 'a social group - never All');
   assert.deepEqual(params(T.ItemDeteriorates, garment(155)), [2], 'cloth: in holy places alone');
@@ -79,6 +79,15 @@ test('LOOT16: a curse - a line more from the top half of its band, of a kind its
   assert.deepEqual(params(T.BadRepWith, { ...amulet(), enchantments: [{ type: T.GoodRepWith, param: 3 }] }), [0, 1, 2, 4]);
   assert.deepEqual(params(T.BadRepWith, { ...amulet(), enchantments: [{ type: T.GoodRepWith, param: 5 }] }), []);
   assert.deepEqual(params(T.LowDamageVs, { ...createWeapon(120, 1), enchantments: [{ type: T.PotentVs, param: 0 }] }), [1, 2, 3]);
+  // a Legendary found before one had five affixes: a line more, from the Legendary band's top half
+  for (let seed = 1; seed < 40; seed++) {
+    const it = LR.applyRarity(createWeapon(120, 1), 'legendary', lcg(seed));
+    it.affixes = it.affixes.slice(0, LR.legendaryById(it.legendary).affixes.length);
+    assert.ok(LR.cursePiece(it, lcg(seed)));
+    const line = it.affixes.at(-1);
+    const [low, high] = LR.AFFIX_RANGES[line.id].legendary;
+    assert.ok(line.value >= Math.ceil((low + high) / 2) && line.value <= high, JSON.stringify(line));
+  }
   // the mint, over many seeds and every group
   const makes = [['rare', () => createWeapon(120, 1)], ['rare', cuirass], ['rare', amulet], ['rare', () => garment(155)], ['rare', () => garment(195)],
     ['legendary', () => createWeapon(120, 1)], ['legendary', () => garment(163)]];
@@ -87,7 +96,22 @@ test('LOOT16: a curse - a line more from the top half of its band, of a kind its
     for (const [tier, make] of makes) {
       const it = LR.applyRarity(make(), tier, lcg(seed));
       const before = { name: it.name, value: it.value, ench: it.enchantments.map((e) => ({ ...e })), kinds: kinds(it), n: it.affixes.length, lines: it.affixes.map((a) => ({ ...a })) };
-      assert.equal(LR.cursePiece(it, lcg(seed * 7 + 3)), true, `${it.group} ${tier} seed ${seed}`);
+      const canPay = tier === 'rare' || it.affixes.some((line, at) => line.value < (LR.affixBand(it, at)?.[1] ?? 0));
+      assert.equal(LR.cursePiece(it, lcg(seed * 7 + 3)), canPay, `${it.group} ${tier} seed ${seed}`);
+      if (!canPay) continue;   // a Legendary with every rolled affix at its best has nothing to gain
+      if (tier === 'legendary') {
+        // five affixes already: one of its own at a better value instead
+        assert.equal(before.n, LR.LEGENDARY_AFFIXES);
+        const raised = it.affixes.filter((line, at) => line.value !== before.lines[at].value);
+        assert.deepEqual([it.affixes.length, raised.length], [before.n, 1]);
+        const at = it.affixes.indexOf(raised[0]);
+        const [low, high] = LR.affixBand(it, at);
+        assert.ok(raised[0].value > before.lines[at].value && raised[0].value >= Math.ceil((low + high) / 2) && raised[0].value <= high);
+        assert.equal(it.value, before.value + LR.affixesWorth(it.affixes, it) - LR.affixesWorth(before.lines, it));
+        assert.ok(LR.validCurse(it));
+        seenTypes.add(it.cursed.type);
+        continue;
+      }
       assert.equal(it.affixes.length, before.n + 1);
       const line = it.affixes[before.n];
       const k = LR.AFFIX_KINDS[line.id];
@@ -119,89 +143,33 @@ test('LOOT16: a curse - a line more from the top half of its band, of a kind its
   assert.equal(LR.cursePiece(null), false);
 });
 
-test('LOOT16: the doors - one Rare or Legendary in twelve a body or a pile mints, after every draw the door made; a body\'s kit too; never an Exalted; off nothing', () => {
+test('LOOT16: no body, pile or kit curses what it mints of itself; an elite\'s and a boss\'s pieces are cursed by their chaos roll alone', () => {
   on();
-  // the rate, over 30,000 seeded bodies through the real door
-  let laddered = 0, cursed = 0, magicCursed = 0;
   const rolls = mulberry(16);
-  for (let n = 0; n < 30000; n++) {
+  let laddered = 0;
+  for (let n = 0; n < 3000; n++) {
     const items = [createWeapon(113 + (n % 18), n % 6, rolls), garment(155)];
     LR.rollLootRarity(items, { kind: 'corpse', tier: 18, boss: true, family: null }, { rolls, luck: 50 });
-    for (const it of items) {
-      if (it.rarity === 'rare' || it.rarity === 'legendary') { laddered++; if (LR.isCursed(it)) cursed++; } else if (LR.isCursed(it)) magicCursed++;
-    }
+    for (const it of items) { if (it.rarity === 'rare' || it.rarity === 'legendary') laddered++; assert.ok(!LR.isCursed(it)); }
   }
-  const rate = cursed / laddered;
-  assert.ok(laddered > 10000 && Math.abs(rate - 1 / 12) < 0.01, `one in twelve: ${cursed} of ${laddered} (${(rate * 12).toFixed(3)} x)`);
-  assert.equal(magicCursed, 0, 'never a Magic or a plain piece');
-  // after every draw the door made: the same seed with every piece cursed and with none - the pieces' own draws the same
-  const src = { kind: 'pile', tier: 14, boss: false, family: null };
-  const list = () => [createWeapon(120, 1), cuirass(), amulet(), garment(155), garment(195)];
-  let both = 0;
-  LR.registerGemFind(null);   // PIN MOVED (GEM2, bible/06-Systems/Gem-Sockets.md): the gem find is the door's last draw since - a curse's draw moves it, and its gem is no piece of the list
-  try {
-    for (let seed = 1; seed < 80; seed++) {
-      LR._setCurseForTests(1);
-      const all = list(); LR.rollLootRarity(all, src, { rolls: lcg(seed) });
-      LR._setCurseForTests(Infinity);
-      const none = list(); LR.rollLootRarity(none, src, { rolls: lcg(seed) });
-      LR._setCurseForTests(null);
-      // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique is the door's very last draw, after the
-      // curse's - where a curse drew, the two runs' techniques differ, so it is set aside on both sides
-      const own = (x) => (x.affixes ?? []).filter((a) => !LR.isTechniqueAffix(a));
-      all.forEach((it, i) => {
-        const twin = none[i];
-        assert.deepEqual([it.rarity, it.name, it.legendary], [twin.rarity, twin.name, twin.legendary], `seed ${seed}: piece ${i}'s tier and name`);
-        assert.ok(!LR.isCursed(twin));
-        if (it.rarity === 'rare' || it.rarity === 'legendary') {
-          if (it.exalted) { assert.ok(!LR.isCursed(it)); return; }
-          both++;
-          assert.ok(LR.isCursed(it), `seed ${seed}: piece ${i} cursed`);
-          assert.deepEqual(own(it).slice(0, -1), own(twin), 'its own lines its seed\'s');
-        } else assert.deepEqual(own(it), own(twin));
-      });
-    }
-    assert.ok(both > 20, `${both} Rares and Legendaries compared`);
-  } finally {
-    LR.registerGemFind(rollGemFind);
-  }
-  // never an Exalted: every Legendary exalted in the last pass, every one passed by
-  LR._setExaltedForTests(1000);
-  LR._setCurseForTests(1);
-  const legs = [createWeapon(120, 1)];
-  LR.rollLootRarity(legs, { kind: 'corpse', tier: 21, boss: true, family: null }, { rolls: () => 0 });
-  assert.equal(legs[0].rarity, 'legendary');
-  assert.deepEqual([legs[0].exalted, LR.isCursed(legs[0])], [true, false]);
-  LR._setExaltedForTests(null);
-  // a body's kit: its own Rares and Legendaries, cursed by the same pass
-  let kitCursed = 0;
-  for (let seed = 1; seed < 400 && !kitCursed; seed++) {
+  assert.ok(laddered > 1000, `${laddered} Rares and Legendaries`);
+  for (let seed = 1; seed < 400; seed++) {
     const body = { mobileType: 141, level: 16, equip: null, items: [createWeapon(120, 1), cuirass()] };
-    const out = rollCorpseKit(body, { rolls: lcg(seed) });
-    for (const it of out) if (it.rarity === 'rare' || it.rarity === 'legendary') { assert.ok(LR.isCursed(it)); kitCursed++; }
-    for (const it of body.items) if (it.rarity === 'magic') assert.ok(!LR.isCursed(it));
+    for (const it of rollCorpseKit(body, { rolls: lcg(seed) })) assert.ok(!LR.isCursed(it));
   }
-  assert.ok(kitCursed, 'a body\'s kit can come off it cursed');
-  // the pass alone answers the pieces it cursed, and nothing with the switch off
-  const two = [LR.applyRarity(createWeapon(120, 1), 'rare', lcg(4)), LR.applyRarity(createWeapon(120, 1), 'magic', lcg(4))];
-  assert.deepEqual(LR.cursePass(two, lcg(9)), [two[0]]);
-  LR._setCurseForTests(null);
-  // the pass draws for a piece it may curse alone - a Magic, an Exalted, a plain piece and a cursed one cost a seeded
-  // stream nothing, so what its door's caller draws next (a kit's sigils, a hold's) moves only for a Rare or a Legendary
-  let drawn = 0;
-  const counting = () => { drawn++; return 0.99; };
-  const ex = LR.applyRarity(createWeapon(120, 1), 'legendary', lcg(2));
-  LR.exaltLegendary(ex, lcg(3));
-  const already = LR.applyRarity(createWeapon(120, 1), 'rare', lcg(5));
-  LR.cursePiece(already, lcg(6));
-  LR.cursePass([LR.applyRarity(createWeapon(120, 1), 'magic', lcg(4)), LR.applyRarity(createWeapon(120, 1), 'rare', lcg(4)), ex, createWeapon(120, 1), already], counting);
-  assert.equal(drawn, 1, 'one draw: the Rare\'s');
-  off();
-  LR._setCurseForTests(1);
-  const plain = [LR.applyRarity(createWeapon(120, 1), 'rare', lcg(4))];
-  assert.deepEqual(LR.cursePass(plain, () => 0), [], 'off: nothing');
-  assert.ok(!LR.isCursed(plain[0]));
-  LR._setCurseForTests(null);
+  // every piece of an elite given a chaos roll: some of them cursed, each as cursePiece makes one
+  _setDropChaosForTests(1000);
+  try {
+    let cursed = 0;
+    for (let seed = 1; seed < 400; seed++) {
+      const piece = LR.applyRarity(createWeapon(120, 1), seed % 2 ? 'rare' : 'legendary', lcg(seed));
+      bossPass([piece], mulberry(seed));
+      if (!LR.isCursed(piece)) continue;
+      cursed++;
+      assert.ok(LR.validCurse(piece));
+    }
+    assert.ok(cursed > 30, `${cursed} cursed`);
+  } finally { _setDropChaosForTests(null); }
 });
 
 test('LOOT16: each drawback bites through DFU\'s own payload walk - worn unknowing as known; the card says it once it is known, and a Legendary\'s curse line its band', () => {

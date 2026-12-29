@@ -17,6 +17,7 @@ import { RAID_SPOILS_KEYS } from '../../src/systems/raidSpoils.js';
 import { SERPENT_SPOILS_KEYS } from '../../src/systems/serpent/serpentSpoils.js';
 import { spoilsBase } from '../../src/systems/gate/gateSpoils.js';
 import { applyRarity, rarityChances, lastPass, socketPass, moreSocketsPass, techniquePass } from '../../src/systems/loot/lootRarity.js';
+import { bossPass } from '../../src/systems/loot/dropChaos.js';
 import { bossGems } from '../../src/systems/gems.js';   // GEM2: the Remnant's gems
 import { rollNumidiumPiece, NUMIDIUM_SET_CHANCE, AETHERIC } from '../../src/systems/aetheric.js';
 import { rollHourlock, GILDED_CHANCE, GILDED } from '../../src/systems/gilded.js';
@@ -91,6 +92,7 @@ test('SD9e THE ORDER: the roll is its law\'s stream, read in order - the gold, t
     moreSocketsPass(pieces.map((p) => p.item), rolls);
     const gems = bossGems('abyss', rolls);
     techniquePass(pieces.map((p) => p.item), rolls);   // PIN MOVED (TECH1): a weapon's technique, the door's draw after the gems' (Loot-II law 9)
+    bossPass(pieces.map((p) => p.item), rolls);   // the trade-offs and the chaos of a boss's piece, last of all
     return { gold, pieces, card, gems };
   };
   for (let seed = 1; seed <= 300; seed++) {

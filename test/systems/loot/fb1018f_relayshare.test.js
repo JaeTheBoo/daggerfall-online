@@ -76,6 +76,7 @@ import { newSerpentFight, joinSerpentFight, serpentStateOf } from '../../../src/
 import { validSerpentOut } from '../../../src/net/wire.js';
 import { numberFor } from '../../../src/ui/hitNumbers.js';   // AUDIT FB1018f L6-7: a turned blow's word
 import { HIT_KINDS } from '../../../src/net/gate/gateBrain.js';
+import { withRecordAffixes } from '../../recordLegendary.mjs';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -270,7 +271,7 @@ test('RELAY-SHARE THE FAMILY on a body the relay runs: Serpent\'s Kiss doubles u
   fresh();
   // Serpent's Kiss (the Tsaesci Fang): 8 poison, twice under half - a Legendary's own power, as the imprint's
   const fangRec = LR.legendaryById('tsaesci-fang');
-  const fang = LR.applyRarity(createWeapon(fangRec.templates?.[0] ?? 120, 0, ROLL), 'legendary', lcg(1), [fangRec]);
+  const fang = withRecordAffixes(LR.applyRarity(createWeapon(fangRec.templates?.[0] ?? 120, 0, ROLL), 'legendary', lcg(1), [fangRec]), fangRec);
   fang.isIdentified = true;
   const me = player(); me.items.push(fang); equipItem(me, fang);
   assert.equal(LP.lootBlow(fang, 10, me, relayBody(0.6), {}), 18, 'over half: 8');

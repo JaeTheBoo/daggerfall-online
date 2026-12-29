@@ -38,8 +38,8 @@
   {
     "name": "PS-bottle-without-the-one-potion-rule",
     "file": "game-server/src/seatMagic.js",
-    "old": "bypassChance: true, onePotion: true }",
-    "new": "bypassChance: true }",
+    "old": "bypassChance: true, onePotion: true, help",
+    "new": "bypassChance: true, help",
     "tests": [
       "test/server/gameserver_potioneffects.test.js"
     ]

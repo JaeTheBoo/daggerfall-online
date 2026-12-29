@@ -66,6 +66,7 @@ import { swornArtStep, swornMendStep, forgetSwornArt } from './revenantArts.js';
 import { setOathBearer, swornFell } from '../loot/tradeoffPowers.js';
 import { playerDoor } from '../playerDoor.js'; // RVN-ARTS: the scene its art reaches through
 import { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK } from './swornStrength.js';
+import { bareSwornHealth, laySwornGifts, swornBond } from './swornGifts.js'; // what the player's worn gear gives them
 export { applySwornStrength, SWORN_HEALTH_PER_RANK, SWORN_DAMAGE_PER_RANK };
 import {
   rvnStatsOf,
@@ -250,9 +251,10 @@ export function callRevenant(id, now) {
   revenantCompanionUpdate(_player, id, (c) => {
     c.state = 'with';
     c.until = null;
+    // a rest the gear made shorter is a smaller bonus too, as one its sky shortened is
     if (c.rested) {
       c.rested = false;
-      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest)));
+      c.loyalty = movedLoyalty(c.loyalty, Math.round(LOYALTY.CALLED * (1 - rvnStatsOf(r).rest) * (1 - (c.bond ?? 0))));
     }
   });
   tell('arrive', r);
@@ -267,7 +269,8 @@ export function sendRevenantAway(id, { now = Math.floor(ownMinutes()), byYou = t
     c.state = 'away';
     if (!byYou) return;
     const day = Math.floor(now / MINUTES_PER_DAY);
-    if (c.sentDay === day) c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c)); // RVN-STARS: a loss as its oath bears it
+    if (c.sentDay === day)
+      c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.SENT_TWICE, c, swornBond(_player))); // RVN-STARS: a loss as its oath bears it
     c.sentDay = day;
   });
   forgetSwornMember(id);
@@ -579,6 +582,7 @@ function rescaleBody(e, k) {
   e.maxHealth = max;
   if (Number.isFinite(e.healthMult)) e.healthMult *= k;
   if (Number.isFinite(e._swornWhole)) e._swornWhole *= k;
+  if (Number.isFinite(e._swornBareHealth)) e._swornBareHealth *= k;
 }
 /** The stars' window's ledger for one sworn one (ui/revenantStarsWindow.js): its reading, its sky, its art, the act. */
 export function swornStarsBook(id) {
@@ -655,18 +659,22 @@ export function revenantParty({ onWake = null } = {}) {
       const r = revenantRecord(_player, id);
       if (!r?.sworn || stateOf(r) !== 'with') return false;
       revenantCompanionUpdate(_player, id, (c) => {
+        const bond = swornBond(_player);
         c.state = 'resting';
-        c.until = now + rvnRestMinutes(r, REVENANT_REST_MIN);
+        c.until = now + Math.round(rvnRestMinutes(r, REVENANT_REST_MIN) * (1 - bond));
+        if (bond > 0) c.bond = bond;
+        else delete c.bond;
         c.health = null;
-        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KNOCKED, c));
+        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KNOCKED, c, bond));
       }); // RVN11: a fall -8 - RVN-STARS: its rest and its loss as its sky bears them
       forgetSwornMember(id);
       swornFell(_player);
       return true;
     },
-    hurt(boat, id, health, maxHealth) {
+    hurt(boat, id, bodyHealth, bodyMaxHealth) {
       const r = revenantRecord(_player, id);
       const c = r?.companion;
+      const { health, maxHealth } = bareSwornHealth(swornBodyOf(id), bodyHealth, bodyMaxHealth);
       if (!c || (c.health === health && c.maxHealth === maxHealth)) return;
       // the body's own numbers, kept without a revision each frame: the save reads them, and the next stand does
       c.health = Number.isFinite(health) && health > 0 ? Math.min(health, maxHealth || health) : null;
@@ -689,6 +697,7 @@ export function revenantParty({ onWake = null } = {}) {
  *  win; a target held after its death is none). Answers true on that frame. */
 export function swornFightStep(rec) {
   if (rec?.revenantCompanion) {
+    laySwornGifts(rec.entity, _player);
     try {
       const r = revenantRecord(_player, rec.revenantCompanion);
       if (r) swornArtStep(rec, r, playerDoor(), { say: popupMessage });
@@ -749,7 +758,7 @@ export function swornWitness(mobileType) {
     if (!sameKin(r.mobileType, mobileType) || !(swornBodyOf(r.id)?.health > 0)) continue;
     if (
       revenantCompanionUpdate(_player, r.id, (c) => {
-        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KIN_EXECUTED, c));
+        c.loyalty = movedLoyalty(c.loyalty, rvnLoyaltyMove(r, LOYALTY.KIN_EXECUTED, c, swornBond(_player)));
       })
     )
       out.push(r); // RVN-STARS: a loss as its oath bears it

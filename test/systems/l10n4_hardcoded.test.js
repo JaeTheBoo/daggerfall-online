@@ -430,7 +430,7 @@ const HARDCODED = {
   'src/systems/eliteGates/egFind.js': 1,
   'src/systems/eliteGates/egLordArms.js': 8,
   'src/systems/eliteGates/egSpoils.js': 8,
-  'src/systems/enchanting.js': 7,
+  'src/systems/enchanting.js': 6,
   'src/systems/enchantmentCatalogue.js': 65,
   'src/systems/enemyExpansion/dexTableText.js': 5,   // DEX0: the mod's tables as text, verbatim (data, read by its own parser). AUDIT DEX A6: the fifty enemies' names among it are the game's own English (the Foes table's keys, the save); a player reads them through enemyExpansion/dexNames.js, in the player's language (getLocalizedEnemyName's custom arm), where DFU shows a custom enemy's English in every language
   'src/systems/enemyExpansion/mudexTableText.js': 2,   // MUDEX1: MUDEX's two tables as text, verbatim (data, read by DEX's parser) - its classic lines' names ("Sabertooth Tiger") are a classic row's properties, never shown; its enemies' names are DEX's
@@ -489,6 +489,7 @@ const HARDCODED = {
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
   'src/systems/loot/lootRarity.js': 249,
+  'src/systems/loot/supportAffixes.js': 3,   // the names a piece takes from the languages' affix, stored on it as the ladder's other name words are
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,
   'src/systems/lycanthropy.js': 3,

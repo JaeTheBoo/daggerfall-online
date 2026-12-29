@@ -22,6 +22,7 @@ import { bodyStruck, BODY_DEFAULT } from '../../../src/net/bossBody.js';
 import { healRef } from '../../../src/net/gate/gateBrain.js';
 import { potionHealAt, PVP_VITALS } from '../../../src/net/wild/pvpVitals.js';
 import { validEgIn, EG_POT_RELAY_MIN, relaySupportsEgPot } from '../../../src/net/wire.js';
+import { APOTHECARY_MOST } from '../../../src/systems/loot/supportRules.js';
 import { EG_SEALED_MS } from '../../../src/net/eliteGates/egLaw.js';
 
 const key = (name) => potionRecipeKey(POTION_RECIPES.find((r) => r.name === name).ingredients);
@@ -89,7 +90,8 @@ test('AUDIT POTION-MIGHT C2, THE ROOM\'S HALF: a health potion\'s word is believ
   bodyStruck(m, 0.9, now, line);
   const v0 = m.bd.v, budget0 = m.bd.m;
   const share = egPotion({ mem: { 'acct-0': m }, end: null }, 'acct-0', now + 10, line);
-  assert.ok(Math.abs(share - potionHealAt(45) / healRef(45)) < 1e-9, `a Heal True at level 45 is ${potionHealAt(45)} of a reference ${healRef(45)}`);
+  const most = (potionHealAt(45) * (1 + APOTHECARY_MOST / 100)) / healRef(45);   // the drinker's gear can make it stronger
+  assert.ok(Math.abs(share - most) < 1e-9, `a Heal True at level 45 is ${potionHealAt(45)} of a reference ${healRef(45)}`);
   assert.equal(m.bd.v, 1, 'the count whole again');
   assert.ok(m.bd.m >= budget0 - 1e-9, 'the member\'s own budget untouched');
   assert.ok(m.bd.v > v0);

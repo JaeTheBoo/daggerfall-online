@@ -38,8 +38,8 @@ test('BOUGHT-YOURS the report\'s window, minted off its day: the six rows by nam
     ['Adamantium Guardian\'s Cuirass of Skill', 'Dagon\'s Brand', 'Rare', '4 Deadlands Embers'],
     ['Kite Shield of Skill', 'Nocturnal\'s Shroud', 'Rare', '4 Deadlands Embers'],
     ['The Warden', 'Mora\'s Mantle', 'Legendary', '6 Deadlands Embers'],
-    ['Dwarven Warrior\'s Mace of Skill', 'Malacath\'s Bulwark', 'Rare', '6 Deadlands Embers'],
-    ['Ruhn\'s Gatecleaver', 'Ruhn\'s Regalia', 'Aetheric', '12 Deadlands Embers'],
+    ['Adamantium Warrior\'s Staff of Skill', 'Dagon\'s Brand', 'Rare', '6 Deadlands Embers'],
+    ['Ruhn\'s Horned Crown', 'Ruhn\'s Regalia', 'Aetheric', '12 Deadlands Embers'],
   ]);
   for (const o of brokerStock(TODAY)) assert.equal(brokerSale(o, { items: [stack(12)], bought: [], day: TODAY }).ok, true, `${o.id} at its shown price`);
   const gatebreaker = INSIGNIA.find((g) => g.key === 'gatebreaker');

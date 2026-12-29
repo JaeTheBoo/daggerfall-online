@@ -22,8 +22,8 @@ const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
 /** The timed reflections and tongues a room's spells keep for a seat (spells.js _seat). */
 const SPELL_TIMERS = Object.freeze(['mirror', 'mateMirror', 'tongue', 'mateTongue']);
 /** The guards' times and pools (seatGuards.js guardState). The blow word a Dawn's charges count from is the room's own. */
-const GUARD_TIMES = Object.freeze(['gearAt', 'halvedUntil', 'wardAt', 'reprieveUntil', 'reprieveAt', 'shieldUntil']);
-const GUARD_VALUES = Object.freeze(['ward', 'reprieve', 'shield', 'shieldTop', 'shieldShare', 'shieldCap']);
+const GUARD_TIMES = Object.freeze(['gearAt', 'halvedUntil', 'wardAt', 'reprieveUntil', 'reprieveAt', 'shieldUntil', 'lootHurtAt']);
+const GUARD_VALUES = Object.freeze(['ward', 'lootWard', 'reprieve', 'shield', 'shieldTop', 'shieldShare', 'shieldCap']);
 /** The drains a foe's spell leaves, which hold until a cure and run no rounds (effects.js). */
 const DRAINS = Object.freeze(['drainAttribute', 'transferAttribute']);
 const keyOf = (/** @type {any} */ seat) => `${seat.account}\n${seat.ci ?? ''}`;
@@ -78,7 +78,7 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
   const sp = {};
   const s = foes.spells?.seats?.get?.(keyOf(seat));
   for (const k of SPELL_TIMERS) if (s?.[k] && s[k].until > nowMs) sp[k] = { chance: s[k].chance, until: wall(s[k].until) };
-  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp };
+  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp, recovery: vitals.recovery.parked(L, wall) };
   const t = foes.spells?.magic?.targetOf?.(seat);
   carry.holds = null;
   if (t) {
@@ -158,6 +158,7 @@ function timedArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @ty
     L.regenTo = here(timed.regenTo);
     L.regenPerS = timed.regenPerS;
   }
+  vitals.recovery.carried(L, timed.recovery ?? [], here);
   const g = timed.g ?? {};
   for (const k of GUARD_TIMES) L.g[k] = here(g[k]);
   for (const k of GUARD_VALUES) if (g[k] !== undefined) L.g[k] = g[k];

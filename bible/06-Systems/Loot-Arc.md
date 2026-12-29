@@ -19,7 +19,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
   (`05-Combat/Balance-Arc.md`).
 - **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted
-  `EXALTED_PER_MILLE` in a thousand: a variant with an extra line, not a new tier.
+  `EXALTED_PER_MILLE` in a thousand: a variant with every affix at its range's top, its record's among them, and not a
+  new tier. A Legendary found before five affixes were the rule keeps what it has, and so does an Exalted.
 - **The roll seen.** The item card shows each line's band and marks a perfect roll.
 
 ### The chase
@@ -49,9 +50,10 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Salvage** (`src/systems/reforge.js`). A graded Magic or better piece breaks into Welkynd Shards
   (`SALVAGE_SHARDS`). Never an artifact, a quest item, a bound, worn or locked piece, or a piece the ladder did not
   grade. The shard is bound.
-- **The Reforge**, at the Mages Guild: one line of a Magic or Rare piece, or an Exalted's extra line, replaced by a
-  line of another kind for shards and gold. The price doubles with each reforge on the piece. The hone and sockets
-  share the window (`src/ui/reforgeWindow.js`).
+- **The Reforge**, at the Mages Guild: one line of a Magic or Rare piece, or an Exalted's last line, replaced by a
+  line of another kind for shards and gold. An Exalted's new line stands at its top. A found trade-off is replaced by a
+  special affix, and none ever comes of a reforge. The price doubles with each reforge on the piece. The hone and
+  sockets share the window (`src/ui/reforgeWindow.js`).
 - **The Imbue**, at the same window: a piece raised one tier for a flat price at any level, plain to Magic or Magic
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
 - **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
@@ -98,6 +100,7 @@ keeps a share of what it made.
 - `src/systems/loot/lootRarity.js` - affixes, Legendaries, the Exalted, signatures, Luck, the imprint line
 - `src/systems/loot/lootPowers.js` - Legendary powers and the doing affixes
 - `src/systems/loot/lineWorth.js` - what a line's points pay
+- `src/systems/loot/supportAffixes.js` - the affixes that add no damage (`Support-Affixes.md`)
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint

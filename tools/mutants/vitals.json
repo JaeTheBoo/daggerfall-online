@@ -2067,8 +2067,8 @@
   {
     "name": "BANK-lack-none",
     "file": "game-server/src/seatVitals.js",
-    "old": "return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;",
-    "new": "return n;",
+    "old": "    return this.lacking ? Math.min(n, Math.max(0, L.max + carry - L.hp - L.credit)) : n;",
+    "new": "    return n;",
     "tests": [
       "test/server/gameserver_vitbank.test.js"
     ]

@@ -62,6 +62,15 @@ function mintMagic(element, top = true) {
   const line = LR.addProcLine(it, seq(0, top ? 0.99 : 0, ELEMENT_ROLL[element]));
   return { it, line };
 }
+/** The draw that lands on a special affix's place among those a piece may still take. */
+function drawOf(item, id) {
+  const kinds = LR.AFFIX_IDS.filter((kind) => LR.AFFIX_KINDS[kind].proc && LR.kindLines(kind, item) > 0 && LR.AFFIX_KINDS[kind].groups.includes(item.group));
+  for (let place = 0; place < kinds.length * 8; place++) {
+    const probe = { ...item, affixes: [...item.affixes] };
+    if (LR.addProcLine(probe, seq((place + 0.5) / (kinds.length * 8), 0.5))?.id === id) return (place + 0.5) / (kinds.length * 8);
+  }
+  throw new Error(`no draw gives ${id}`);
+}
 /** A Rare longsword, identified, two sockets empty. */
 function mintRare() {
   const it = sword();
@@ -106,7 +115,7 @@ test('WEAPON-GLOW1: the element is the blow\'s - a minted line names it, at the 
   // a weapon with no element shows nothing, and no other kind names one
   const plain = sword();
   LR.applyRarity(plain, 'magic', lcg(7));
-  assert.equal(LR.addProcLine(plain, seq(0.3, 0.5)).id, 'leech');
+  assert.equal(LR.addProcLine(plain, seq(drawOf(plain, 'leech'), 0.5)).id, 'leech');
   assert.equal(WG.weaponElement(plain), null);
   assert.equal(WG.weaponGlow(plain, { on: true }), null);
   // AUDIT WEAPON-GLOW LAW-1: a line the law does not hold names nothing - past the Legendary band, a param no blow
@@ -121,15 +130,19 @@ test('WEAPON-GLOW1: the element is the blow\'s - a minted line names it, at the 
 
 test('WEAPON-GLOW1: the Legendary band reads level 3 - an Exalted\'s own elemental line, and the Hourlock\'s (its hand the rung\'s crimson since GILDED-GLOW)', () => {
   on();
-  // exaltLegendary, the producer of the Exalted line, aimed at its elemental kind
-  const it = sword();
-  LR.applyRarity(it, 'legendary', lcg(5));
-  it.isIdentified = true;   // its lines read - a Legendary drops unknown, as every enchanted piece does
-  const pool = LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes(it.group) && !it.affixes.some((a) => a?.id === id));
-  assert.ok(pool.includes('elemental'), 'the fixture\'s Legendary carries no element of its own');
-  assert.equal(WG.weaponGlow(it, { on: true }), null);
-  assert.equal(LR.exaltLegendary(it, seq((pool.indexOf('elemental') + 0.5) / pool.length, 0.99, 0)), true);
-  const line = it.affixes.find((a) => a.id === 'elemental');
+  // a Legendary with an element among its five affixes, made Exalted
+  const elementOf = (it) => it.affixes?.find((a) => a.id === 'elemental');
+  let it = sword(), bare = null;
+  for (let seed = 1; !elementOf(it) || !bare; seed++) {
+    const minted = LR.applyRarity(sword(), 'legendary', lcg(seed));
+    if (elementOf(minted)) it = minted;
+    else bare = minted;
+  }
+  it.isIdentified = bare.isIdentified = true;   // their lines read - a Legendary drops unknown, as every enchanted piece does
+  assert.equal(WG.weaponGlow(bare, { on: true }), null, 'one with no element');
+  assert.equal(LR.exaltLegendary(it), true);
+  const line = elementOf(it);
+  assert.equal(line.value, LR.AFFIX_RANGES.elemental.legendary[1]);
   assert.ok(line.value > LR.AFFIX_RANGES.elemental.rare[1]);
   assert.deepEqual(WG.weaponGlow(it, { on: true }), { look: line.param, level: 3 });
   // the Gilded rung's: the Hourlock's line is the Legendary band's top, its element shock at level 3 - PIN MOVED

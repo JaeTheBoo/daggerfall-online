@@ -413,6 +413,7 @@ export function mintPiece(
         byLines: at(MINT_V_LINES),
         lean: at(MINT_V_ARMOR_LEAN),
         fists: at(MINT_V_JEWEL_KIN),
+        languages: true, // each language was a skill line of its own
       });
       // CRAFT-PROCS (FIELD BUGS 2026-10-13e): AND THE LADDER'S LAST PASS, on the same stream after the roll - a Superior's
       // (a Magic's) and a Masterwork's (a Rare's) chance at ONE line that does something, as every loot door's piece of its

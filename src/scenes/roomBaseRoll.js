@@ -163,7 +163,7 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
     entity.equip = undefined;
     const basics = ENEMY_BASICS[foe.mobileType];
     const factors = place.lootOptions ? place.lootOptions(src, terms.lv) : eliteLootOptions(src, place, terms.lv);
-    const options = { ...factors, where: 'dungeon', ...dice, rejects };
+    const options = { ...factors, where: 'dungeon', ...dice, rejects, onRoll: null };
     spawnEnemyLoot(entity, foe.mobileType, basics, roller, options);
     if (place.wild || src?.tierRing > 0) wildLootAfter(entity);
     if (src?.eliteFoe) grantEliteLoot(entity, terms.lv, rolls);
