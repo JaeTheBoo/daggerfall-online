@@ -155,7 +155,7 @@
   {
     "name": "AUDIT-SAFE-RELAY-10-the-body-unbounded",
     "file": "server/src/index.js",
-    "old": "  const raw = await bodyCapped(request, LAW_BODY_MAX);",
+    "old": "  const raw = await bodyUpTo(request, LAW_BODY_MAX);",
     "new": "  const raw = new Uint8Array(await request.arrayBuffer());",
     "tests": [
       "test/net/safety/safe_relay_audit.test.js"

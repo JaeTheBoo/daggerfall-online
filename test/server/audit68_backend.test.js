@@ -4,6 +4,7 @@
 // account service over node:sqlite with its real migrations, through its own functions and its own worker.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { chunked } from '../chunkedBody.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import {
@@ -244,20 +245,6 @@ test('AUDIT 68 S01-changepw-unthrottled-oracle: a guess at the old password spen
   const fresh = (await resolveSession(ctx, h.secret)).player;
   assert.equal((await changePassword(ctx, fresh, session, { oldPassword: 'wrong wrong', password: 'another password' })).error, 'bad-login', 'the count started over');
 }, NOW * 1000));
-
-/** A body that ANNOUNCES nothing: `total` bytes in 64 KiB chunks, counting what was pulled. */
-function chunked(total) {
-  const stats = { pulled: 0 };
-  const body = new ReadableStream({
-    pull(c) {
-      if (stats.pulled >= total) { c.close(); return; }
-      const n = Math.min(64 * 1024, total - stats.pulled);
-      stats.pulled += n;
-      c.enqueue(new Uint8Array(n).fill(0x20));
-    },
-  });
-  return { body, stats };
-}
 
 test('AUDIT 68 X8-account-body-cap-not-enforced-without-content-length: a body with no content-length is refused as its bytes ARRIVE - on an open route and a blob route - never buffered whole first', async () => {
   const saves = new Map();

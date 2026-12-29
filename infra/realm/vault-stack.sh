@@ -124,6 +124,7 @@ TimeoutStopSec=20
 Restart=always
 RestartSec=3
 LimitNOFILE=200000
+MemoryMax=$ACCOUNTS_MEMORY_MAX
 
 [Install]
 WantedBy=multi-user.target

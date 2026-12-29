@@ -184,6 +184,11 @@ room workers, 10 relay processes and 4 account service workers. That leaves the 
 Caddy and the system (`Live-Move.md`). On that box, at 2,000 bots the game server used about 4 cores; at 800, the
 relay used about 3. The beta's box has 18 cores, each about three times slower than live's.
 
+**A service that runs away is stopped alone.** systemd stops and starts again an account service past
+`ACCOUNTS_MEMORY_MAX` and a relay process past `RELAY_MEMORY_MAX`, both in `realm.sh`. Each is about twice the most
+live's held in a month: 8 GB over 4.1, and 4 GB over 2.0. The game server has no such cap. It holds every room and is
+the box's biggest process, so without the others' caps it is the one the system would stop.
+
 **Each realm is apart from Cloudflare** by generated `wrangler.<realm>.toml` files, kept out of git. They hold the
 realm's own identity keys and addresses. Where Discord signs players in, a staff list grants no power
 (`titles.js` `powerList`): Discord's roles make the staff. A name a list holds is still one a new account never
@@ -256,6 +261,12 @@ sockets (`127.0.0.1:8400+n`) strip that header from what Caddy sends, so no requ
 also closes `/__*`. A stopped process drains for its unit's stop timeout, then is killed: a peer's open connection to
 its door keeps workerd's drain going.
 
+**An upload no door trusts yet.** The game server's asks and events, the account service's orders and every upload to
+the account service are proven by a signature or a session, often over the whole body. So a door reads a body before
+it knows the sender. Each reads it with `src/net/bodyUpTo.js`, up to the most that door takes. A body that announces
+more is refused unread. One that announces nothing, as a chunked upload does, is let go as it passes the most. Tiny
+chunks cost no more memory than large ones. `test/server/uploaddoors.test.js` holds each door to it.
+
 **Storage.** Each process keeps its rooms in its own directory, `state/relay/p<n>/daggerfall-online-Room/`: one sqlite
 file a room, named as `wrangler dev` names it, and its own alarm file. `layout.json` holds the count the files are laid
 out for, and a process refuses to start under another. `infra/relay/relayMigrate.mjs` lays the files out for a new
@@ -323,6 +334,9 @@ box's Caddy keeps it, and only the realm's box can reach that Caddy. Only the lo
 `realm-stack.sh`, may name others: their requests that carry the key in `secrets/load.env` give their own address in
 `X-DFO-Load-Ip`. Caddy reads the key from its environment, so it is never in the Caddyfile. A run that names no
 `LOAD_FROM`, such as a deploy's, writes a Caddyfile that ignores the key.
+
+**The characters' store** (`/v1/store/*`, `infra/accounts/node/storeDoor.mjs`) is the game server's alone, on Caddy's
+internal site. The public site answers 404 for it.
 
 **The service's files.** On one box the account service keeps its data under `/srv/dfo/<realm>/state` and its keys
 in `secrets/account.env`, beside the relay's and the game server's. On a second box under Node, its data is in

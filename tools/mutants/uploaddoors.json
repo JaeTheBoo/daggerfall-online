@@ -1,0 +1,110 @@
+[
+  {
+    "name": "UD-announced-length-unread",
+    "file": "src/net/bodyUpTo.js",
+    "old": "  if (Number.isFinite(announced) && announced > max) return null;",
+    "new": "  void announced;",
+    "tests": [
+      "test/net/bodyupto.test.js"
+    ]
+  },
+  {
+    "name": "UD-past-the-most-read-on",
+    "file": "src/net/bodyUpTo.js",
+    "old": "    if (grown > max) {",
+    "new": "    if (grown > 4 * max) {",
+    "tests": [
+      "test/net/bodyupto.test.js"
+    ]
+  },
+  {
+    "name": "UD-the-rest-never-let-go",
+    "file": "src/net/bodyUpTo.js",
+    "old": "      await reader.cancel().catch(() => {});",
+    "new": "      void reader.cancel;",
+    "tests": [
+      "test/net/bodyupto.test.js"
+    ]
+  },
+  {
+    "name": "UD-a-gone-sender-is-a-fault",
+    "file": "src/net/bodyUpTo.js",
+    "old": "      await reader.cancel().catch(() => {});",
+    "new": "      await reader.cancel();",
+    "tests": [
+      "test/net/bodyupto.test.js"
+    ]
+  },
+  {
+    "name": "UD-the-room-kept-whole",
+    "file": "src/net/bodyUpTo.js",
+    "old": "    if (done) return room.slice(0, size);",
+    "new": "    if (done) return room.subarray(0, size);",
+    "tests": [
+      "test/net/bodyupto.test.js"
+    ]
+  },
+  {
+    "name": "UD-kin-door-reads-on",
+    "file": "server/src/gsKin.js",
+    "old": "await bodyUpTo(request, GS_KIN_MAX_BYTES)",
+    "new": "await bodyUpTo(request, 16 * GS_KIN_MAX_BYTES)",
+    "tests": [
+      "test/server/uploaddoors.test.js"
+    ]
+  },
+  {
+    "name": "UD-event-door-reads-on",
+    "file": "server/src/characterHome.js",
+    "old": "await bodyUpTo(request, GS_EV_MAX_BYTES)",
+    "new": "await bodyUpTo(request, 16 * GS_EV_MAX_BYTES)",
+    "tests": [
+      "test/server/uploaddoors.test.js"
+    ]
+  },
+  {
+    "name": "UD-record-door-reads-on",
+    "file": "server/src/characterHome.js",
+    "old": "await bodyUpTo(request, GS_REC_MAX_BYTES)",
+    "new": "await bodyUpTo(request, 16 * GS_REC_MAX_BYTES)",
+    "tests": [
+      "test/server/uploaddoors.test.js"
+    ]
+  },
+  {
+    "name": "UD-store-door-reads-on",
+    "file": "infra/accounts/node/storeDoor.mjs",
+    "old": "await bodyUpTo(request, STORE_BODY_MAX)",
+    "new": "await bodyUpTo(request, 4 * STORE_BODY_MAX)",
+    "tests": [
+      "test/server/uploaddoors.test.js"
+    ]
+  },
+  {
+    "name": "UD-store-open-to-the-public",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "\trespond @store 404\n",
+    "new": "",
+    "tests": [
+      "test/tooling/realmcaddy.test.js"
+    ]
+  },
+  {
+    "name": "UD-relay-uncapped",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "MemoryMax=$RELAY_MEMORY_MAX\n",
+    "new": "",
+    "tests": [
+      "test/tooling/realmcaddy.test.js"
+    ]
+  },
+  {
+    "name": "UD-second-box-uncapped",
+    "file": "infra/realm/vault-stack.sh",
+    "old": "MemoryMax=$ACCOUNTS_MEMORY_MAX\n",
+    "new": "",
+    "tests": [
+      "test/tooling/realmcaddy.test.js"
+    ]
+  }
+]

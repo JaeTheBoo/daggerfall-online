@@ -464,6 +464,7 @@ TimeoutStopSec=20
 Restart=always
 RestartSec=3
 LimitNOFILE=200000
+MemoryMax=$ACCOUNTS_MEMORY_MAX
 
 [Install]
 WantedBy=multi-user.target
@@ -489,6 +490,7 @@ Restart=always
 RestartSec=2
 TimeoutStopSec=5
 LimitNOFILE=200000
+MemoryMax=$RELAY_MEMORY_MAX
 
 [Install]
 WantedBy=$REALM_UNIT-relay.target
@@ -688,6 +690,8 @@ cat > /etc/caddy/Caddyfile <<EOF
 
 $ACCOUNTS_HOST {
 	import runtime_closed
+	@store path /v1/store/*
+	respond @store 404
 	$OWN_ADDRESS
 	reverse_proxy$ACCOUNTS {
 		lb_policy least_conn
