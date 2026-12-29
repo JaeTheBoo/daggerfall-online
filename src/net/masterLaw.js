@@ -32,6 +32,10 @@ export const MASTER_KINDS = Object.freeze([
   'jewel',
 ]);
 
+/** The Arcane Essence a Master's work spends: a fifth of what the Stores hold of one material, so an active enchanter
+ *  saves for it. A platinum ring disenchants into 21, or 42 for a Disenchanter. */
+export const MASTER_ESSENCE = 1000;
+
 /**
  * THE CATALYSTS, ONE TABLE: what a Master's work spends besides its recipe's goods, each from a pursuit of its own - the
  * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (a Black Pearl, a net hauled at sea
@@ -43,7 +47,7 @@ export const MASTER_KINDS = Object.freeze([
 export const MASTER_CATALYSTS = Object.freeze([
   Object.freeze({ key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }),
   Object.freeze({ key: PEARL.key, n: 3, pursuit: 'sea' }),
-  Object.freeze({ key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' }),
+  Object.freeze({ key: ARCANE_ESSENCE.key, n: MASTER_ESSENCE, pursuit: 'enchanting' }),
 ]);
 
 /** The UTC day a Master's work is counted on - one a character a day. @param {number} nowS */
