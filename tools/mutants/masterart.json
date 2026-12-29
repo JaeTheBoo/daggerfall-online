@@ -1,5 +1,15 @@
 [
   {
+    "name": "MASTER-ART-the-old-price",
+    "file": "src/net/masterLaw.js",
+    "old": "export const MASTER_ESSENCE = 1000;",
+    "new": "export const MASTER_ESSENCE = 10;",
+    "tests": [
+      "test/net/masterart_law.test.js",
+      "test/ui/professions/masterart_ui.test.js"
+    ]
+  },
+  {
     "name": "MASTER-ART-four-lines",
     "file": "src/net/masterLaw.js",
     "old": "export const MASTER_LINES = 3;",

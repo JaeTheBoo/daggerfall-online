@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 
 import {
-  MASTER_RANK, MASTER_LINES, MASTER_PROCS_MAX, MASTER_KINDS, MASTER_CATALYSTS, masterRecipe, masterOptions, masterLineOf, masterChoiceRefusal,
+  MASTER_RANK, MASTER_LINES, MASTER_PROCS_MAX, MASTER_KINDS, MASTER_CATALYSTS, MASTER_ESSENCE, masterRecipe, masterOptions, masterLineOf, masterChoiceRefusal,
   masterBand, rollMasterLines, isMasterWork, masterSignature, masterGroupOf, masterTrackOf, masterDayOf,
   masterRecordLines, masterRecordLinesValid, masterLinesOfRecord, masterKeyOf,
 } from '../../src/net/masterLaw.js';
 import { RECIPES, recipeById, MASTERWORK, makerMark } from '../../src/net/recipeLaw.js';
-import { HEARTWOOD, PEARL, ARCANE_ESSENCE, PROF_RANK_MAX, minedMaterial, NO_PACK_FORM } from '../../src/net/professionLaw.js';
+import { HEARTWOOD, PEARL, ARCANE_ESSENCE, PROF_RANK_MAX, minedMaterial, NO_PACK_FORM, STORES_MAX } from '../../src/net/professionLaw.js';
 import { haulFinds, treeFinds } from '../../src/net/nodeLaw.js';
 import { mintProductRecord, readProductRecord, productRecordValid, PRODUCT_RECORD_MAX, MINT_V_MASTER, MINT_VERSION, masterLinesOf } from '../../src/net/productRecord.js';
 import { AFFIX_RANGES, AFFIX_KINDS, affixesWorth } from '../../src/systems/loot/lootRarity.js';
@@ -96,8 +96,9 @@ test('MASTER-ART THE ROLL: each line in its Legendary band off the seed, in the 
 
 test('MASTER-ART THE CATALYSTS ARE ONE TABLE, three pursuits: Logging\'s rarest find (Heartwood, on witnessed ground alone), the sea\'s own (a Pearl, a haul at sea alone) and Enchanting\'s Arcane Essence - each a registered material, a later one a row; each takes a unit of any origin, as the goods do (mutants: a row\'s count moved; the Pearl found ashore; a catalyst given origins of its own)', () => {
   assert.deepEqual(MASTER_CATALYSTS.map((c) => ({ ...c })), [
-    { key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }, { key: PEARL.key, n: 3, pursuit: 'sea' }, { key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' },
+    { key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }, { key: PEARL.key, n: 3, pursuit: 'sea' }, { key: ARCANE_ESSENCE.key, n: 1000, pursuit: 'enchanting' },
   ]);
+  assert.equal(MASTER_ESSENCE * 5, STORES_MAX, 'a fifth of the Stores: a character can always hold the price');
   assert.equal(new Set(MASTER_CATALYSTS.map((c) => c.pursuit)).size, MASTER_CATALYSTS.length, 'every catalyst its own pursuit');
   assert.equal(MASTER_CATALYSTS.some((c) => Object.keys(c).some((k) => !['key', 'n', 'pursuit'].includes(k))), false, 'no catalyst its own origins: each spent as goods are');
   for (const c of MASTER_CATALYSTS) assert.ok(minedMaterial(c.key), c.key);

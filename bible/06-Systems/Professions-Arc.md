@@ -234,7 +234,7 @@ doubled for each earlier reforge of that piece.
 
 **A Master's work.** A Master may make one Legendary piece a UTC day of a wearable kind. The crafter chooses its three
 lines (at most one that procs); the service rolls their values inside the Legendary band. It spends the recipe's goods
-plus 2 Heartwood, 3 Black Pearls and 10 Arcane Essence (`src/net/masterLaw.js`). The catalysts are spent as the goods
+plus 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`). The catalysts are spent as the goods
 are, of any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own
 last. A Black Pearl jewel's own pearl is a good beside its three catalysts.
 
