@@ -22,7 +22,7 @@ import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { templateByIndex, inventoryItemImage, itemUseHandler } from '../../src/systems/item/itemTemplates.js';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import { ITEM_FIELDS } from '../../src/systems/item/itemFields.js';
-import { lootRarityOn } from '../../src/systems/loot/lootRarity.js';
+import { isTechniqueAffix, lootRarityOn } from '../../src/systems/loot/lootRarity.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -55,7 +55,8 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.equal(sword.maxCondition, Math.round(dfu.maxCondition * QUALITY_EFFECTS[sword.quality].condition), 'its quality on its condition');
   assert.equal(sword.provenance, r.data.pieces[0].provenance);
   assert.equal(readProductRecord(r.data.pieces[0].record).q, sword.quality);
-  assert.equal(sword.affixes.length, 3, 'a crafted piece has three affixes');
+  // a weapon can roll a technique beside them, by a chance of its own
+  assert.equal(sword.affixes.filter((affix) => !isTechniqueAffix(affix)).length, 3, 'a crafted piece has three affixes');
   assert.match(itemLongName(sword), /Mithril .*Longsword/, 'named for its metal and its kind, whatever its affixes add');
   assert.equal(itemLongName(sword).startsWith('Silverthorn\'s '), sword.quality === 4, 'and signed where it is a Masterwork');
   assert.equal(book.held('ingot:mithril') + book.held('metal:copper') + book.held('leather:cured'), 0, 'the Stores spent, as the answer said');
