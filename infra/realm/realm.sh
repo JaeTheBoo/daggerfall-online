@@ -13,6 +13,12 @@ fi
 REALM_LINES=$(node "$APP/infra/realm/realms.mjs" --shell "$REALM") || { echo "realms.mjs named no folders for $REALM"; exit 1; }
 eval "$REALM_LINES"
 
+# The most memory one of the realm's services may hold before systemd stops it and starts it again. Without a cap, one
+# service that runs away fills the box and takes the game server, its biggest, down with it. Each is about twice the
+# most live's held in a month. The game server has none: it holds every room, so it is the last to stop.
+ACCOUNTS_MEMORY_MAX=8G
+RELAY_MEMORY_MAX=4G
+
 # The commit the served page was built from, which realm-page.sh records beside the services' records. Deleting it has
 # the next deploy build the page again.
 REALM_PAGE_RECORD=$REALM_DIR/running/page

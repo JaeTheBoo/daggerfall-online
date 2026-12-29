@@ -164,8 +164,8 @@ plain one of its species, and so does a revenant the record does not hold yet.
 crew hand ashore in its record, each hand on a boat's roster and each sworn revenant (`recordCompanions`), and each
 held revenant that knelt to the seat since (`ledRevenant.js` `noteOath`). So a hand taken ashore, or a revenant
 sworn, after the record was read fights. Under `GS_DECLARED=log` a blow on a held foe by any other species the
-server can stand is rolled all the same, and the log names it once each `ALLY_TOLD_MS`. Under `refuse` it is
-refused.
+server can stand is rolled all the same, and the log names it once each `ALLY_TOLD_MS`. Such a blow is a called
+striker's, not the player's own work (Kills no work is proved for). Under `refuse` it is refused.
 
 **A companion's judgement.** A seat holds at most `COMPANION_SLOTS`
 numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species and its
@@ -2236,7 +2236,29 @@ as told, capped and counted (`ledDeclared`). Under `refuse` it stands only where
 holds itself, whatever reason it names. A fall stands as the drop the server saw in the foe's reported feet over
 `FALL_SEEN_MS`, by the pools' own rule (`FALL_HP_PER_METRE` past `FALL_DAMAGE_THRESHOLD`), and never more than
 told; the drop is then spent. A quest's kill stands on a foe this seat's account asked for as a quest's, and takes
-its whole health. Both are nobody's blow. Any other told number is refused.
+its whole health. Both are nobody's blow. Any other told number is refused. In both modes a kill made mostly by told
+numbers pays from an allowance (Kills no work is proved for).
+
+**Kills no work is proved for.** A page asks for its held foes, tells some of the numbers that land on them and calls
+up allies, so a kill of those alone proves no fight. Each foe keeps what took its health in three parts
+(`game-server/src/unprovedKills.js` `noteHealthLost`): numbers its page told, blows of strikers its page called up (a
+held ally, a foe on another foe, a companion the record does not list), and the player's own blows as the server
+rolled them. A held foe that lost at least half to the last pays as any foe does.
+
+**Whose allowance a kill takes.** Any other kill of a held foe takes one from a character's allowance:
+`STATED_KILLS` where told numbers did more, `CALLED_KILLS` where called strikers did. The character charged is the one
+that told the numbers, else the killer, else the asker, whichever is still in the room.
+
+**A kill past the allowance.** The damage still lands and the foe still dies. The kill pays nobody: no home hears of
+it, no other fighter has its Renown, and the body lies bare. A world event still counts the foe among its dead. Each
+is counted (`cheat.stated-kill`, `cheat.called-kill`) and logged (`unproved kill:`). A foe carried over a room's edge
+keeps its parts, and a body that paid nothing pays nothing there.
+
+**An allowance.** `game-server/src/allowances.js` `takeAllowance` holds a number of tries that come back with time, on
+the wall clock. It is kept in the character's carries, so another room, another worker, a new socket and a restart
+that keeps the carries all go on with what is left. A seat that plays no realm character has none and is never
+short, since none of its kills reaches a home. An honest player's kills by told numbers or allies stay well inside
+theirs.
 
 **An item's missile.** A wand's or a staff's missile at a held foe in a cell or a building is flown by the page, as
 a book's is. Its `cast` names the piece (`it`) and the held foes it reached (`on`), and no book place
@@ -2524,6 +2546,9 @@ with what was taken. A foe that stands always goes. A body goes too, from a room
 others stand, unless another seat fought for it (`bodyStays`: its box was minted for more than one fighter, and
 it is not its asker's alone): then it lies on for that seat.
 
+**A box carried off.** It is closed where it lay (`loot.js` `carryOut`), so a piece is taken in one room only. A claim
+answered there before is answered the same again. Any other is refused as `unborn`, and an open shows nothing.
+
 **A carried foe asked for.** In the next room the page asks by the same number, and the server stands the
 carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
 and marks. A body is kept within `LED_CARRY_MS`. A foe that stands is kept until its page asks for it or newer
@@ -2532,8 +2557,8 @@ was judged where it first stood, so no grant is asked again. A character carries
 
 **Carried over a restart.** Under `GS_MEMORY=on` the stop writes every character's carries once, after each worker
 drained and each seat handed its carries back (`game-server/src/carryMemory.js`, `carries.log` in the rooms'
-memory). With its held foes and bodies go the wards and buffs the server judged on it, its skill uses' fractions
-and its swing and jump buckets. The next start reads them once and deletes the file, so a crash later brings back
+memory). With its held foes and bodies go the wards and buffs the server judged on it, its skill uses' fractions,
+its swing and jump buckets and its allowances. The next start reads them once and deletes the file, so a crash later brings back
 nothing older. A page left open asks for its foes again by their numbers: each carried foe stands at its wounds,
 and each body lies with its list. A crash keeps no carries.
 
@@ -3171,8 +3196,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/seatSenses.js` - `senseBag`: the senses a foe's brain hunts a seat with, and its memory of each
   seat. `senseSeat`: what a foe keeps of each seat, its first contact and language check. `sneakSeat`: a `sneak`
   frame's check, in the same minute.
-- `game-server/src/seatDeeds.js` - `seatDeed`: a `deed` frame's pocket rolled, and its talk, plea and front door
-  counted; `src/net/gsDeedLaw.js` is the frame's law and `src/systems/deedDoor.js` the page's door to it.
+- `game-server/src/seatDeeds.js` - `seatDeed`: a `deed` frame's pocket rolled, within `PERSON_POCKETS` for people, and
+  its talk, plea and front door counted; `test/server/gameserver_pockets.test.js`; `src/net/gsDeedLaw.js` is the frame's law and `src/systems/deedDoor.js` the page's door to it.
 - `game-server/src/frontDoors.js` - `frontDoorHeld`: a front door's mark proved by MAPS.BSA, BLOCKS.BSA and the town
   packs' layout, in the seat's street.
 - `game-server/src/seatConceal.js` - `concealOf`, what hides a seat as the server knows it; `unveil`, a landed blow's
@@ -3274,6 +3299,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   character's spell state.
 - `game-server/src/killPay.js`, `game-server/src/downBody.js` - what a kill pays and when, and a body that may yet get
   up; `test/server/gameserver_trollbody.test.js`
+- `game-server/src/unprovedKills.js` - `noteHealthLost`, what took a foe's health; `judgeUnprovedKill`, whether a held
+  foe's kill pays; `STATED_KILLS` and `CALLED_KILLS`; `test/server/gameserver_unprovedkills.test.js`
+- `game-server/src/allowances.js` - `takeAllowance`, a character's tries at what its page alone vouches for.
 - `game-server/src/spellFlight.js` - `spellFlight`, the spells' door to the room's flights: a seat's missile, a
   foe's aimed at its seat, and an area's burst.
 - `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's

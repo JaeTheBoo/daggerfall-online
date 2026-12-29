@@ -154,6 +154,7 @@ import {
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { bodyUpTo } from '../../src/net/bodyUpTo.js';
 import { judgeSave } from '../../server-account/src/judge.js';
 import {
   CHAR_HOME_PREFIX,
@@ -372,14 +373,6 @@ async function evKeyOf(env) {
   if (evKeyHeld.raw !== raw)
     evKeyHeld = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
   return evKeyHeld.key;
-}
-
-/** A request's body, `max` bytes at most: null past it, unread where its length says so. @param {Request} request @param {number} max */
-async function bodyUpTo(request, max) {
-  const said = Number(request.headers.get('content-length'));
-  if (Number.isFinite(said) && said > max) return null;
-  const body = new Uint8Array(await request.arrayBuffer());
-  return body.byteLength > max ? null : body;
 }
 
 /** One home asked by the game server's doors and the relay's rooms: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */

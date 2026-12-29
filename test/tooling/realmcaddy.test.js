@@ -8,10 +8,12 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { STORE_LOAD_PATH, STORE_SAVE_PATH } from '../../infra/accounts/node/storeDoor.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const realm = read('infra/realm/realm.sh');
 const stack = read('infra/realm/realm-stack.sh');
+const vault = read('infra/realm/vault-stack.sh');
 const page = read('infra/realm/realm-page.sh');
 /** The account service's internal site in the stack's Caddyfile. */
 const internalSite = /\nhttp:\/\/:8787 \{\n[\s\S]*?\n\}\n/.exec(stack)?.[0] ?? '';
@@ -37,6 +39,21 @@ test("the relay's and the game server's proxies keep a socket open through a rel
   assert.match(internalSite, /\n\tbind 127\.0\.0\.1\n/, 'only this box reaches it');
   assert.match(internalSite, /\n\t\theader_up -CF-Connecting-IP\n/, 'it names no address');
   assert.doesNotMatch(internalSite, /CF-Connecting-IP \{/, 'and sets none');
+});
+
+test("a stranger cannot reach the characters' store, and one service that runs away is stopped alone", () => {
+  const accountsSite = /\n\$ACCOUNTS_HOST \{\n[\s\S]*?\n\}\n/.exec(stack)?.[0] ?? '';
+  assert.match(accountsSite, /\n\t@store path \/v1\/store\/\*\n\trespond @store 404\n/, 'the public site answers for it');
+  assert.doesNotMatch(internalSite, /@store/, 'the game server still reaches it inside the box');
+  for (const path of [STORE_LOAD_PATH, STORE_SAVE_PATH]) assert.ok(path.startsWith('/v1/store/'), path);
+  /** The unit a script writes under `name`. @param {string} script @param {string} name */
+  const unit = (script, name) => new RegExp(`> /etc/systemd/system/\\$REALM_UNIT-${name}\\.service <<EOF\\n[\\s\\S]*?\\nEOF\\n`).exec(script)?.[0] ?? '';
+  assert.match(unit(stack, 'accounts'), /\nMemoryMax=\$ACCOUNTS_MEMORY_MAX\n/);
+  assert.match(unit(vault, 'accounts'), /\nMemoryMax=\$ACCOUNTS_MEMORY_MAX\n/);
+  assert.match(unit(stack, 'relay@'), /\nMemoryMax=\$RELAY_MEMORY_MAX\n/);
+  assert.match(unit(stack, 'gs'), /\nExecStart=/, 'the game server has a unit');
+  assert.doesNotMatch(unit(stack, 'gs'), /MemoryMax/, 'and holds every room, so it is never stopped for its size');
+  for (const name of ['ACCOUNTS_MEMORY_MAX', 'RELAY_MEMORY_MAX']) assert.match(realm, new RegExp(`^${name}=\\d+G$`, 'm'), `${name} is set where both stacks read it`);
 });
 
 const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';

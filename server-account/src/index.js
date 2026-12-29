@@ -423,6 +423,7 @@ import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';  
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
 import { devGrantItem, DEV_GRANT_PATH, DEV_GRANT_STATUS } from './devToybox.js';   // the toybox's grant, a developer's
 import { devStageEvent, DEV_EVENT_PATH, DEV_EVENT_STATUS } from './devEvents.js';   // the toybox's events, a developer's
+import { bodyUpTo } from '../../src/net/bodyUpTo.js';
 
 // THIS MODULE EXPORTS `default` AND NOTHING ELSE, and that is a
 // runtime requirement rather than a preference: in a module Worker
@@ -796,30 +797,8 @@ async function homeOrdersOf(r, s, env, subtle, nowS) {
   return { ...answer, homeOrders };
 }
 
-/** A body's bytes, or null past `max` - refused on the length it
- *  ANNOUNCES before a byte is read, and on the bytes that ARRIVE as
- *  they arrive. AUDIT 68 X8-account-body-cap-not-enforced-without-content-length:
- *  a chunked body announces nothing, and `request.text()` buffered all
- *  of it - pre-auth, before any limiter - to refuse it afterwards. */
-async function readCapped(request, max) {
-  const len = Number(request.headers.get('content-length') ?? '0');
-  if (Number.isFinite(len) && len > max) return null;
-  if (!request.body) return new ArrayBuffer(0);
-  const reader = request.body.getReader();
-  const parts = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) { await reader.cancel(); return null; }
-    parts.push(value);
-  }
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.byteLength; }
-  return out.buffer;
-}
+/** A body's bytes as a buffer, or null past `max` (src/net/bodyUpTo.js). @param {Request} request @param {number} max */
+const readCapped = async (request, max) => (await bodyUpTo(request, max))?.buffer ?? null;
 
 /** A JSON object body within `max` bytes - or null (not a JSON object), or undefined (past the bound: AUDIT LEGACY III
  *  O2, which the line's route answers in its own word). Both refuse alike wherever a route asks only `!body`. */

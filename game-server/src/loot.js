@@ -103,8 +103,9 @@ export const isWatchman = (foe) => foe.led === true && foe.askN > LED_NUMBERS;
 const boxIsFor = (box, seat) => box.only == null || box.only === (seat.account ?? seat);
 /** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */
 const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
-/** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth. */
-const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), finds: new Map(), only: null, bare: false });
+/** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth, and
+ *  `carriedOff` whether its body went on to another room, so nothing more is taken here (carryOut). */
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), finds: new Map(), only: null, bare: false, carriedOff: false });
 /** Stored pieces into a container's state, each named by its place among them, as a host's birth names them. */
 const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   box.state.stored = pieces;
@@ -250,6 +251,8 @@ export class RoomLoot {
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
     // A Troll's body that may yet get up is never searched (killPay.js): it carries nothing, burnt or not.
     if (foe.down) this.boxes.get(canon).bare = true;
+    // A kill no player's work is proved for, past its character's allowance, pays nothing (unprovedKills.js).
+    if (foe.unpaid) this.boxes.get(canon).bare = true;
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }
@@ -287,11 +290,13 @@ export class RoomLoot {
   /**
    * A body's box as plain data, to lie again in the next room its seat stands in (ledCarry.js): its terms, its list
    * as rolled, what is taken of it, what reached the foe alive, each character's bonus and whose it is. The list
-   * is rolled here where no seat was told it yet, so the body holds the same list wherever it lies. Null for none.
+   * is rolled here where no seat was told it yet, so the body holds the same list wherever it lies. The box left here
+   * gives nothing more from now on, or the same piece would be taken in both rooms. Null for none.
    */
   carryOut(canon) {
     const box = this.boxes.get(canon);
     if (!box) return null;
+    box.carriedOff = true;
     const copy = (/** @type {any} */ v) => globalThis.structuredClone(v);
     let base = null;
     try {
@@ -476,7 +481,7 @@ export class RoomLoot {
    * and its bonus claims are judged against its own bonus alone. Every claim is keyed by the seat's account and
    * character, so one seat's ids never reach another's answers. A claim answered before is answered again from the
    * ledger, once. A frame with no claims is an open, which rolls the seat's bonus and sends it when the seat stands
-   * at the container. Answers the verdicts.
+   * at the container. A body carried off answers what it was asked before, and holds nothing new. Answers the verdicts.
    * @returns {[string, number][]}
    */
   claim(seat, read) {
@@ -485,7 +490,7 @@ export class RoomLoot {
     if (!box || !boxIsFor(box, seat)) return this._unborn(seat, read);
     this._settle(box);
     const claims = [...read.q, ...read.a, ...read.bq];
-    if (!claims.length) return this._open(box, seat) ?? [];
+    if (!claims.length) return box.carriedOff ? this._unborn(seat, read) : (this._open(box, seat) ?? []);
     const who = ledgerWho(seat);
     const ledger = this._ledger(box, seat);
     /** @type {[string, number][]} */
@@ -505,7 +510,7 @@ export class RoomLoot {
       }
     }
     const base = fresh.length ? this._base(box) : box.base;
-    const why = !fresh.length ? null : !sameRoomTerms(read, box.terms) ? 'stale' : read.h !== undefined && read.h !== base.h ? 'skew' : this.refusal(seat, box);
+    const why = !fresh.length ? null : box.carriedOff ? 'unborn' : !sameRoomTerms(read, box.terms) ? 'stale' : read.h !== undefined && read.h !== base.h ? 'skew' : this.refusal(seat, box);
     for (const keyed of fresh) {
       const own = keyed.id.slice(who.length + 1);
       const refused = why ?? ('it' in keyed ? 'put' : null);

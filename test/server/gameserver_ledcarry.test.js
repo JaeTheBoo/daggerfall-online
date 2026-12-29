@@ -9,15 +9,19 @@ import { ASKED_PER_WINDOW, ASKED_STANDING_MAX } from '../../game-server/src/rest
 import { parkLed, bodyStays, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS, LED_UNHEARD_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 import { MOBILE_TEAMS } from '../../src/characters/enemy/enemyTargets.js';
+import { claimOf, take, pieceOf } from './gsLootSeats.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const files = ARENA2 ? loadGameFiles(ARENA2) : null;
 const CEMETERY = 'dungeon:m131233';
 const CELL = 'world:12,27';
+/** A cell of Tamriel past the Bay's own thousand pixels. */
+const FAR_CELL = 'world:150,27';
 /** Where a cell's seats and foes stand in these tests: a cell has no walls, so any spot of it is ground. */
 const HERE = [10000, -3, 21800];
 const RAT = 0;
 const BAT = 3;
+const ORC = 7;
 const WALL = 1_700_000_000_000;
 
 // ---- the carries themselves, on a room of plain data ----
@@ -236,6 +240,51 @@ test('led carry: a body its asker alone fought goes with it though another seat 
   kill(room, visitor, bat);
   assert.equal(room.ledLeft(visitor, false), 0);
   assert.deepEqual([...room.rest.byId.keys()], [bat.i]);
+});
+
+test('led carry: a body carried off is taken from once: the box left behind repeats what it answered and gives nothing more, in the Bay and past it', { skip: !files }, async () => {
+  for (const cell of [CELL, FAR_CELL]) {
+    const grants = [];
+    const room = async () => {
+      const foes = await roomAt(WALL, fieldLevel(files, cell));
+      foes.loot.onGrant = (grant) => grants.push(grant);
+      foes.loot._admit = () => true;
+      return foes;
+    };
+    const first = await room();
+    const store = new Map();
+    const seat = seatAt(HERE, store);
+    const orc = await first.askStand(seat, ask(4, HERE, { t: ORC }), 1000).stood;
+    kill(first, seat, orc);
+    const left = `enc:${orc.i}`;
+    const { p, n } = pieceOf(first, left);
+    // answered before the walk: said again, and paid once
+    const answered = claimOf(first, left, { q: [take(seat, p, n)] });
+    const other = claimOf(first, left, { q: [take(seat, p, n)] });
+    const second = await first.askStand(seat, ask(5, HERE, { t: ORC }), 70_000).stood;
+    kill(first, seat, second);
+    const leftWhole = `enc:${second.i}`;
+    const whole = pieceOf(first, leftWhole);
+    const late = claimOf(first, leftWhole, { q: [take(seat, whole.p, whole.n)] });
+    assert.equal(first.loot.claim(seat, answered)[0][1], n, cell);
+    first.ledLeft(seat, true);
+    assert.equal(first.loot.claim(seat, answered)[0][1], n, 'the ledger answers again');
+    assert.equal(first.loot.claim(seat, other)[0][1], 0);
+    assert.equal(first.loot.claim(seat, late)[0][1], 0, 'a whole body, already in the next room’s hands');
+    // one who stands in the first room yet opens nothing: no bonus of its own is rolled there
+    const stranger = Object.assign(seatAt(HERE, new Map(), 'acct-2'), { ci: 'r00000000000000000002', lootRead: true });
+    first.loot.claim(stranger, claimOf(first, leftWhole));
+    assert.equal(first.loot.boxes.get(leftWhole).bonus.has(stranger.ci), false, 'an open shows nothing');
+    assert.equal(grants.length, 1);
+    // the next room holds the body, and gives it once
+    const next = await room();
+    const there = seatAt(HERE, store);
+    const body = await next.askStand(there, ask(5, HERE, { t: ORC, carry: true }), 1000).stood;
+    const laid = `enc:${body.i}`;
+    assert.equal(next.loot.claim(there, claimOf(next, laid, { q: [take(there, whole.p, whole.n)] }))[0][1], whole.n);
+    assert.equal(next.loot.claim(there, claimOf(next, laid, { q: [take(there, whole.p, whole.n)] }))[0][1], 0);
+    assert.equal(grants.length, 2, 'one grant a body, however many rooms it lay in');
+  }
 });
 
 test('led carry: a body another seat fought for stays where it lies while that seat stands there, and it is its asker’s again when that account asks for it there', { skip: !files }, async () => {

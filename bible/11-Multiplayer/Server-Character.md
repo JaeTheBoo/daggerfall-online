@@ -133,8 +133,13 @@ marked `used`: the home lets it go for nowhere and gives Medical once for each i
 record's Pickpocket and level, as `PlayerActivate.Pickpocket` rolls it, then DFU's gold or nothing. The page shows
 that roll, and nothing when none comes (`src/systems/deedDoor.js`). The coin goes to the character's home as the
 rooms' loot does, and the page adds none. Where the server counts every skill, the home pays a `pick` gold claim
-nothing under claims `on` (`picksUnjudged`). A person is tried once. A held class foe's purse
+nothing under claims `on` (`picksUnjudged`). A held class foe's purse
 is the server's whole: the foe, its reach and its level.
+
+**A person's pocket.** The server holds no townsfolk, so the person is the page's word. A person is tried once a room.
+Each character also has an allowance of people (`PERSON_POCKETS`, kept as `Server-Combat.md` "An allowance" says),
+which comes back one at a time. Past it a pocket is refused as no attempt: no use, no roll and no coin. It is counted
+as `cheat.pockets`. A thief who works through a town stays inside it.
 
 **A pocket the home rolls.** Under `skills:server` the page rolls no pocket of its own. Where the game server rolls
 none (its socket not open, a room it does not run, a foe it does not hold), the page sends the home a `pocket` frame:
