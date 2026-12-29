@@ -300,6 +300,13 @@ tier 1 to 4, or any herb. A table keeps one entry at
 least, and a kind keeps the climates the code's own tables hold. Where a forest holds no tier 1 wood, Pine stands in
 40% of its trees first, and the section says so. A version saved with no common tables draws by the code's own.
 
+**Gem veins and Amber Trees**, a card under the common tables (`gatherGemEdit.js`, `gatherGemModel.js`), edits the gem
+table (`06-Systems/Gem-Veins.md`): how many gem veins a square of each climate stands, from 0 to 4, a dungeon's chance of
+its own vein, and a section for each region. A section lists its gems, each with a weight from above 0 to 100, its share
+of the region's veins on each climate, and its climates. Its Amber Trees have their share of the region's trees as a
+percent. A select adds a gem the region does not hold, or Amber Trees. The world map lists a region's gems under its
+herbs.
+
 **Every climate**, a panel at the top of the card (`gatherCommonAcrossModel.js`), edits one entry in every climate's
 table of its kind at once, as Every region does for a region's resources. Its select names each ore, tree and herb
 and how many climates hold it; a line gives its weights there and a herb's rarities. Each climate that holds it is a
@@ -565,5 +572,6 @@ the audit log's Admin door, the town naming and the Settlements doors; `boardpla
 the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
 signing in again without leaving the page.
 
-`staffgathertables.test.js` holds the Gathering doors, and `staffgathertables_page.test.js` the tab's view models
-and made-up answers. Their mutant record is `tools/mutants/staffGatherTables.json`.
+`staffgathertables.test.js` holds the Gathering doors, `staffgathertables_page.test.js` the tab's view models and
+made-up answers, and `gathergems.test.js` its gem table. Their mutant records are `tools/mutants/staffGatherTables.json`
+and `tools/mutants/gem_veins.json`.

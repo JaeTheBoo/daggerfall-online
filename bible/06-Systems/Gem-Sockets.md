@@ -34,8 +34,9 @@ grade gives its line:
 
 **In the world** (`rollGemFind`, `GEM_FIND`). Every door the ladder rolls at (a corpse, a pile, a tavern's or guild's
 marker) may find one graded gem: 10 in a thousand, 2 more a tier of the source, at most 50; a pile 1.3 times, a boss 2.5,
-times the finder's Luck multiplier. The grade follows the source's tier (`GEM_GRADE_BANDS`; a boss reads four tiers
-deeper), the kind is even over the eight. World bosses' spoils run the socket passes over their pieces and add gems at
+times the finder's Luck multiplier, and a third of that (`enemyGemShare.js`). The grade follows the source's tier
+(`GEM_GRADE_BANDS`; a boss reads four tiers deeper) and is never Perfect. The kind is even over the eight. Most gems
+come from gem veins and Amber Trees (`06-Systems/Gem-Veins.md`). World bosses' spoils run the socket passes over their pieces and add gems at
 the top band: the Oblivion Gate's Warden one, the Old Coil one to a ship that dealt, the Brass Remnant two. No counter
 stocks a graded gem.
 

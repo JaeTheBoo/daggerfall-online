@@ -78,6 +78,9 @@ Skyrim's mountains, Moonstone in Sumurset Isle and Elsweyr. A region that holds 
 Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
 it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
 
+**Gems.** Gem veins stand beside the ore veins and Amber Trees beside the trees, by a gem table of their own. An ore
+vein gives no gem while they are on (`Gem-Veins.md`).
+
 **Herbs.** A herb patch draws one herb from its climate's list and its region's own (`src/net/herbLands.js`). Each
 weighs its rarity's weight times its own: Common 40, Uncommon 20, Rare 8, Very rare 3 and Fabled 1 (`commonDraws.js`
 `drawHerb`). A region's row of a herb stands in for the climate's row of it. A Bay region holds the Bay's plants and
@@ -107,8 +110,8 @@ retired southern id reads as the one recipe (`recipeLaw.js` `recipeById`, `profe
 Migration 0247 added each southern row to its northern twin, up to the row's cap, and renamed what named one.
 
 **The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, in each region each material's chance and climates and each herb's rarity, weight and climates, and each
-climate's common table
+raise, in each region each material's chance and climates and each herb's rarity, weight and climates, each climate's
+common table, and the gem table
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
