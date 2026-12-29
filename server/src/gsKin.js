@@ -11,6 +11,7 @@ import { mentorEngages, pupilMentorLevel } from '../../src/systems/mentorMode.js
 import { GATE_INTERNAL_PARTY, SOCIAL_ROOM } from '../../src/net/wire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { armsOk } from '../../src/net/siege/siegeRef.js';
+import { bodyUpTo } from '../../src/net/bodyUpTo.js';
 import { askHome } from './characterHome.js';
 import { gsPassKeyOf } from './gsPassKey.js';
 
@@ -58,10 +59,8 @@ export async function gsKinDoor(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const key = await gsPassKeyOf(env);
   if (!key) return json({ error: 'no such room' }, 404);
-  const said = Number(request.headers.get('content-length'));
-  if (Number.isFinite(said) && said > GS_KIN_MAX_BYTES) return json({ error: 'body' }, 413);
-  const raw = new Uint8Array(await request.arrayBuffer());
-  if (raw.byteLength > GS_KIN_MAX_BYTES) return json({ error: 'body' }, 413);
+  const raw = await bodyUpTo(request, GS_KIN_MAX_BYTES);
+  if (!raw) return json({ error: 'body' }, 413);
   const ask = await openGsKin(key, raw, request.headers.get(GS_KIN_SIG_HEADER), Date.now());
   if (!ask) return json({ error: 'gs-kin' }, 403);
   const parties = await partiesOf(env, [...new Set(ask.asks.map((/** @type {any} */ k) => k.s))]);

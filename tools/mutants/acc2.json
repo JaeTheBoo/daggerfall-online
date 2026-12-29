@@ -72,8 +72,8 @@
   {
     "name": "ACC2-8-the-announced-length-is-believed-and-nothing-else-is",
     "file": "server-account/src/index.js",
-    "old": "    if (size > max) { await reader.cancel(); return null; }",
-    "new": "    if (false) { await reader.cancel(); return null; }",
+    "old": "const readCapped = async (request, max) => (await bodyUpTo(request, max))?.buffer ?? null;",
+    "new": "const readCapped = async (request, max) => (Number(request.headers.get('content-length')) > max ? null : request.arrayBuffer());",
     "tests": [
       "test/server/cloudsaves.test.js"
     ],

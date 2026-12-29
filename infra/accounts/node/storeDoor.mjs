@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { loadCharacter, applyChanges, writeCharacter } from '../../../game-server/src/store/characterStore.js';
 import { mintItemId } from '../../../src/systems/item/itemIds.js';
+import { bodyUpTo } from '../../../src/net/bodyUpTo.js';
 import { openedSave } from '../../../tools/importCharacters.mjs';
 import { objectPath } from './objects.mjs';
 
@@ -54,9 +55,8 @@ export async function storeDoor({ raw, objects, allowed, writes = false }, reque
   if (!STORE_PATHS.has(path)) return null;
   const hidden = () => json({ error: 'not-found' }, 404);
   if (request.method !== 'POST') return hidden();
-  if (Number(request.headers.get('content-length') ?? 0) > STORE_BODY_MAX) return hidden();
-  const body = new Uint8Array(await request.arrayBuffer());
-  if (body.byteLength > STORE_BODY_MAX || !(await allowed(body, request))) return hidden();
+  const body = await bodyUpTo(request, STORE_BODY_MAX);
+  if (!body || !(await allowed(body, request))) return hidden();
   let asked = null;
   try {
     asked = JSON.parse(new TextDecoder().decode(body));

@@ -463,6 +463,7 @@ import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   /
 import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
 import { riteWordCompared } from './riteKills.js';   // a rite's word under log, against the kills' strikers
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
+import { bodyUpTo } from '../../src/net/bodyUpTo.js';
 export { Character, VaultLine } from './characterHome.js';
 
 // AUDIT WORLD34 D4: the relay names itself in /health. SLAM13 (AUDIT SLAM A5): the name lives in net/wire.js, so the
@@ -619,7 +620,7 @@ async function lawDoor(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const rooms = env.ROOMS;
   if (!rooms?.idFromName || !rooms?.get) return json({ error: 'unavailable' }, 503);
-  const raw = await bodyCapped(request, LAW_BODY_MAX);
+  const raw = await bodyUpTo(request, LAW_BODY_MAX);
   if (!raw) return json({ error: 'too large' }, 413);
   let body = null;
   try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { body = null; }
@@ -662,27 +663,6 @@ function lawKindOf(order) {
   const raw = parts.length === 3 ? _b64url.decode(parts[1]) : null;
   if (!raw) return null;
   try { const o = JSON.parse(new TextDecoder().decode(raw))?.o; return typeof o === 'string' ? o : null; } catch { return null; }
-}
-/** AUDIT SAFE RELAY-10: a request's body, `max` bytes at most - null past it (a length that says more is refused unread;
- *  a stream that runs past it is cancelled there), the bytes otherwise. */
-async function bodyCapped(request, max) {
-  const said = Number(request.headers.get('content-length'));
-  if (Number.isFinite(said) && said > max) return null;
-  if (!request.body) return new Uint8Array(0);
-  const reader = request.body.getReader();
-  const parts = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    n += value.byteLength;
-    if (n > max) { try { await reader.cancel(); } catch { /* gone */ } return null; }
-    parts.push(value);
-  }
-  const out = new Uint8Array(n);
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.byteLength; }
-  return out;
 }
 /** SAFE4: the door's verifying key, imported once an isolate (by the config's text, so a test's new key is a new import). */
 let lawKeyHeld = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
