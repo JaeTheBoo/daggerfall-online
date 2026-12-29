@@ -11,10 +11,8 @@
 // MASON_RECIPES).
 // PROF9 (Professions-Arc 3.3, 9.3, 9.4; section 35): Cooking's - the four dishes of 9.3 at any fire, into the pack, the
 // pan they are taken off the fire with, their effects (the feast's to the whole table), and Cooking's XP.
-// PROF10 (Professions-Arc 3.3, 4.6, 9.3, 9.4; section 36): Jewelcrafting's - DFU's eight pieces of jewellery in Silver,
-// Gold and Platinum (a Cloth Amulet in Linen, a Wand in Ironwood or Ghostwood), a gem set in the pieces that take one,
-// the enchantment points the metal and the gem add, the jeweller's hand (a Goldsmith's Silver, a Gemcutter's gem), a
-// Lapidary's Siege-cracked Gem, and the facet they are cut with.
+// Jewelcrafting's - six of DFU's accessories in Silver, Gold and Platinum, the enchantment points each metal gives, and
+// the rough stones their gems are ground from - and how many gems each kind of gear takes, by what it is made of.
 //
 // PURE, and both ends import it: the account service decides a craft by it (server-account/src/professions.js
 // craftAtAnvil), the client draws the anvil by it (ui/professions/profPages.js) and mints the piece by it (systems/smithItems.js).
@@ -46,7 +44,6 @@ import {
   PROF_RANK_MAX, // PROF11: the mason's stone
   GEMS,
   PEARL,
-  SIEGE_GEM, // PROF10: the gems a jeweller sets, and a Lapidary's Siege-cracked one
   GRADED_GEMS,
   gemGradeOfKey, // CLOTH-GEMS: and every grade of them
   WORK_RECIPES,
@@ -237,7 +234,7 @@ const KIT_INGOTS = Object.freeze(SMITH_INGOTS.filter((k) => k !== WARFORGED));
  * @typedef {{ id: string, product: string, name: string, kind: string, family: string,
  *   profession: 'smithing'|'carpentry'|'outfitting'|'masonry'|'cooking'|'jewelcrafting', templateIndex: number, metal: string|null, wood?: string|null,
  *   material: number, tier: number, rank: number, stack?: number, later?: string, group?: string, cloth?: string,
- *   leather?: string, dyes?: boolean, spec?: string, gem?: string|null, pattern: string, madeOf: string,
+ *   leather?: string, dyes?: boolean, spec?: string, gem?: string|null, retired?: boolean, pattern: string, madeOf: string,
  *   inputs: readonly { key: string, n: number }[] }} Recipe
  *   PROF11: `spec` the specialisation at 100 a recipe asks besides its rank (the Sculptor's stone decor)
  *   PROF9: a dish's `kind` is 'dish' and its `family` 'dishes'
@@ -1098,74 +1095,60 @@ export function dishEffectText(d, hand = null) {
 // ─── PROF10: JEWELCRAFTING (PROF0 3.3, 4.6, 9.3, 9.4; section 36) ────
 
 /**
- * THE JEWELLER'S METALS (4.1: "Gold, Platinum (Jewelcrafting)"; 9.3: "1 Silver, Gold or Platinum"): DFU's own three, as
- * the Stores keep them (professionLaw METALS - the raw metal a vein gives, never the smith's Silver Ingot: a jeweller works
- * the precious metal itself), each the enchantment points it adds to the piece (9.3: "Silver +0%, Gold +10%, Platinum
- * +20%"). DECIDED - THE JEWELLER'S LADDER: a piece's tier is its metal's place on the jeweller's own track, not the
- * Mining tier the vein is struck at (4.1's 3, 4 and 5) - the three precious metals are Jewelcrafting's whole ladder, as
- * Iron to Daedric are the smith's, and at 4.1's tiers a Novice jeweller had nothing to make: Silver at the Novice's door
- * (tier 1, rank 0), Gold at the Apprentice's (tier 3, rank 25), Platinum at its own 4.1 tier (5, rank 55).
+ * The jeweler's metals, the raw metal a vein gives, not the smith's Silver Ingot. A piece's tier is its metal's place on
+ * the jeweler's own track: Silver at the start, Gold at rank 25, Platinum at rank 55. `points` is what the metal adds to
+ * the piece's enchantment points, in percent. `oldPoints` is what it added before the gems of a craft gave affixes: a
+ * piece made then keeps it, and so does the Essence that any piece breaks down into.
  */
 export const JEWEL_METALS = Object.freeze([
-  Object.freeze({ id: 'silver', key: 'metal:silver', word: 'Silver', tier: 1, points: 0 }),
-  Object.freeze({ id: 'gold', key: 'metal:gold', word: 'Gold', tier: 3, points: 10 }),
-  Object.freeze({ id: 'platinum', key: 'metal:platinum', word: 'Platinum', tier: 5, points: 20 }),
+  Object.freeze({ id: 'silver', key: 'metal:silver', word: 'Silver', tier: 1, points: 0, oldPoints: 0 }),
+  Object.freeze({ id: 'gold', key: 'metal:gold', word: 'Gold', tier: 3, points: 30, oldPoints: 10 }),
+  Object.freeze({ id: 'platinum', key: 'metal:platinum', word: 'Platinum', tier: 5, points: 60, oldPoints: 20 }),
 ]);
-/** The Cloth Amulet's cloth (9.3: "1 Linen"), Linen's own tier (1, rank 0); the Wand's woods (9.3: "Ironwood or
- *  Ghostwood Planks"), their own tier (6, rank 70) - the jeweller's crown piece. Neither adds points: 9.3 names the metals'. */
-const JEWEL_CLOTH = Object.freeze({ id: 'linen', key: LINEN.key, word: '', tier: LINEN.tier, points: 0 });
-const JEWEL_WOODS = Object.freeze(
+/** The bases of the two accessories no jeweler makes any more: the Cloth Amulet's Linen and the Wand's woods. */
+const RETIRED_CLOTH = Object.freeze({ id: 'linen', key: LINEN.key, word: '', tier: LINEN.tier });
+const RETIRED_WOODS = Object.freeze(
   ['ironwood', 'ghostwood'].map((w) =>
-    Object.freeze({ id: w, key: `plank:${w}`, word: woodName(w), tier: woodTier(w), points: 0 }),
+    Object.freeze({ id: w, key: `plank:${w}`, word: woodName(w), tier: woodTier(w) }),
   ),
 );
-/** THE GEMS A JEWELLER SETS (4.6): DFU's eight (professionLaw GEMS - the veins') and the sea's Black Pearl (Fishing's) -
- *  CLOTH-GEMS (Professions-Arc 50; the owner: accept every grade): and the port's thirty-two graded ones (professionLaw
- *  GRADED_GEMS - Gem-Sockets 4: Chipped, Flawed, Flawless and Perfect, the socket loot), each its own recipe, brought in by
- *  the loose door. The Siege-cracked Gem is none of them - a Lapidary's stands in for a plain one (LAPIDARY, takesCracked). */
+/** Every gem that has set an accessory: DFU's eight, the sea's Black Pearl, and the port's thirty-two graded ones. */
 export const JEWEL_GEMS = Object.freeze([...GEMS.map((g) => g.key), PEARL.key, ...GRADED_GEMS.map((g) => g.key)]);
-/** A gem's word, DFU's template's name ('gem:ruby' Ruby - pinned equal to the rows, test/net/prof10_law.test.js); a graded
- *  one's its row's ('gem:flawless-ruby' Flawless Ruby - systems/gems.js GEM_GRADE_ROWS, the same names), and the sea's
- *  its own ('gem:pearl' Black Pearl). */
+/** A gem's word, DFU's template's name ('gem:ruby' Ruby); a graded one's its row's ('gem:flawless-ruby' Flawless Ruby -
+ *  systems/gems.js GEM_GRADE_ROWS, the same names), and the sea's its own ('gem:pearl' Black Pearl). */
 export const gemWord = (key) =>
   typeof key === 'string' && key.startsWith('gem:')
     ? ([PEARL, ...GRADED_GEMS].find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))
     : '';
 /**
- * THE EIGHT PIECES (9.3: "Ring - 1 Silver, Gold or Platinum (+ a gem); Mark - 1 metal + 1 gem; Bracelet - 2 metal; Bracer
- * - 2 metal + 1 Cured Leather; Amulet - 2 metal + 1 gem; Torc - 3 metal; Cloth Amulet - 1 Linen + 1 gem; Wand - 2 Ironwood
- * or Ghostwood Planks + 1 gem"), in 9.3's order: each DFU's own Jewellery template, read by its place in DFU's Jewellery
- * enum (itemTemplatesData.js GROUP_TEMPLATE_INDICES, IMPORTED - ItemEnums.cs: Amulet, Bracer, Ring, Bracelet, Mark, Torc,
- * Cloth_amulet, Wand), `word` its name (9.3's, DFU's template name - pinned equal: the service's bundle carries no item
- * table), `n` the units of its metal (or cloth, or planks), `gem` whether it takes one ('may' the Ring's "(+ a gem)",
- * 'yes', or none), `also` the rest.
+ * One accessory: DFU's own Jewellery template, read by its place in DFU's Jewellery enum (itemTemplatesData.js
+ * GROUP_TEMPLATE_INDICES - Amulet, Bracer, Ring, Bracelet, Mark, Torc, Cloth_amulet, Wand), `word` its name, `n` the
+ * units of its metal, `also` the rest it takes.
  */
-const jewelPiece = (id, word, enumAt, n, gem = null, also = []) =>
+const jewelPiece = (id, word, enumAt, n, also = []) =>
   Object.freeze({
     id,
     word,
     templateIndex: GROUP_TEMPLATE_INDICES.Jewellery[enumAt],
     n,
-    gem,
     also: Object.freeze(also.map((a) => Object.freeze(a))),
   });
+/** The six accessories a jeweler makes, in the bench's order. */
 export const JEWEL_PIECES = Object.freeze([
-  jewelPiece('ring', 'Ring', 2, 1, 'may'),
-  jewelPiece('mark', 'Mark', 4, 1, 'yes'),
+  jewelPiece('ring', 'Ring', 2, 1),
+  jewelPiece('mark', 'Mark', 4, 1),
   jewelPiece('bracelet', 'Bracelet', 3, 2),
-  jewelPiece('bracer', 'Bracer', 1, 2, null, [[CURED_LEATHER.key, 1]]),
-  jewelPiece('amulet', 'Amulet', 0, 2, 'yes'),
+  jewelPiece('bracer', 'Bracer', 1, 2, [[CURED_LEATHER.key, 1]]),
+  jewelPiece('amulet', 'Amulet', 0, 2),
   jewelPiece('torc', 'Torc', 5, 3),
-  jewelPiece('clothamulet', 'Cloth Amulet', 6, 1, 'yes'),
-  jewelPiece('wand', 'Wand', 7, 2, 'yes'),
 ]);
-/** The bases a piece is made of: the Cloth Amulet its Linen, the Wand its two woods, every other piece the three metals. */
-export const jewelBases = (pieceId) =>
-  pieceId === 'clothamulet' ? [JEWEL_CLOTH] : pieceId === 'wand' ? [...JEWEL_WOODS] : [...JEWEL_METALS];
-/** @returns {Recipe} */
-function jewelRecipe(p, base, gem) {
+/** The third word of an accessory's recipe id (`ring:gold:set`): its points are its metal's alone, and its gems are the
+ *  crafter's to choose. The older recipes named their one gem there (`ring:gold:ruby`), or nothing. */
+const GEM_SET = 'set';
+/** @param {any} p @param {any} base @param {string|null} gem @param {{ id: string, retired?: boolean }} how @returns {Recipe} */
+function jewelRecipe(p, base, gem, { id, retired = false }) {
   return Object.freeze({
-    id: `${p.id}:${base.id}${gem ? `:${gem.slice('gem:'.length)}` : ''}`,
+    id,
     product: p.id,
     name: [base.word, gemWord(gem), p.word].filter(Boolean).join(' '),
     kind: 'jewel',
@@ -1176,6 +1159,7 @@ function jewelRecipe(p, base, gem) {
     wood: base.key.startsWith('plank:') ? base.key : null,
     cloth: base.key.startsWith('cloth:') ? base.key : null,
     gem: gem ?? null,
+    ...(retired ? { retired: true } : {}),
     material: 0,
     tier: base.tier,
     rank: TIER_RANKS[base.tier - 1],
@@ -1188,15 +1172,38 @@ function jewelRecipe(p, base, gem) {
     ),
   });
 }
-/** EVERY RECIPE THE JEWELLER'S BENCH KNOWS, in its window's order: each piece in 9.3's order, each of its bases, the plain
- *  piece where it may go without a gem (the Ring), then a recipe a gem - DFU's eight and the Black Pearl. */
-/** @type {readonly Recipe[]} */
+/** Every recipe the jeweler's bench makes, in its order: each piece in each of the three metals.
+ *  @type {readonly Recipe[]} */
 export const JEWELCRAFTING_RECIPES = Object.freeze(
   JEWEL_PIECES.flatMap((p) =>
-    jewelBases(p.id).flatMap((base) => [
-      ...(p.gem === 'yes' ? [] : [jewelRecipe(p, base, null)]),
-      ...(p.gem ? JEWEL_GEMS.map((g) => jewelRecipe(p, base, g)) : []),
-    ]),
+    JEWEL_METALS.map((base) => jewelRecipe(p, base, null, { id: `${p.id}:${base.id}:${GEM_SET}` })),
+  ),
+);
+/** The two accessories that left the bench. Players keep the ones they own, and still find them. */
+const RETIRED_PIECES = Object.freeze([
+  jewelPiece('clothamulet', 'Cloth Amulet', 6, 1),
+  jewelPiece('wand', 'Wand', 7, 2),
+]);
+/** Every accessory a jeweler has ever made: the bench's, then the two that left it. */
+export const EVERY_JEWEL_PIECE = Object.freeze([...JEWEL_PIECES, ...RETIRED_PIECES]);
+/** The accessories that never went without a gem, when a recipe named the one it took. */
+const ALWAYS_GEMMED = Object.freeze(['mark', 'amulet', 'clothamulet', 'wand']);
+const GEMMED = Object.freeze(['ring', ...ALWAYS_GEMMED]);
+const retiredBases = (/** @type {string} */ piece) =>
+  piece === 'clothamulet' ? [RETIRED_CLOTH] : piece === 'wand' ? RETIRED_WOODS : JEWEL_METALS;
+/** The recipes no bench makes any more: each accessory with the one gem its recipe named, or none. A piece made by one
+ *  keeps its record, its points and its price, so they are still read by their id (recipeById).
+ *  @type {readonly Recipe[]} */
+export const RETIRED_JEWEL_RECIPES = Object.freeze(
+  EVERY_JEWEL_PIECE.flatMap((p) =>
+    retiredBases(p.id).flatMap((base) =>
+      [...(ALWAYS_GEMMED.includes(p.id) ? [] : [null]), ...(GEMMED.includes(p.id) ? JEWEL_GEMS : [])].map((gem) =>
+        jewelRecipe(p, base, gem, {
+          id: [p.id, base.id, ...(gem ? [gem.slice('gem:'.length)] : [])].join(':'),
+          retired: true,
+        }),
+      ),
+    ),
   ),
 );
 /** Jewelcrafting's four (3.3): the Gemcutter and the Goldsmith at 50, the Master Jeweller and the Lapidary at 100. */
@@ -1204,99 +1211,154 @@ export const GEMCUTTER = 'gemcutter',
   GOLDSMITH = 'goldsmith',
   MASTER_JEWELLER = 'master-jeweller',
   LAPIDARY = 'lapidary';
-/** A set gem's points (9.3: "a set gem +10%"), and a Gemcutter's more (3.3: "a set gem adds +10% enchantment points"). */
+/** What a set gem added to an older accessory's points, in percent, and how much more a Gemcutter's did. */
 export const GEM_POINTS = 10;
 export const GEMCUTTER_POINTS = 10;
 /**
- * CLOTH-GEMS (Gem-Sockets 7's next slice, "a road up" for the low grades): WHAT A SET GEM ADDS, percent - 9.3's +10% for a
- * plain gem (DFU's eight, the Black Pearl, a Lapidary's cracked one standing in for a plain one), and for a graded
- * one that +10% on its grade's own ladder, the price's (gemGrades.js GEM_GRADE_PRICE): a Chipped 2.5, a Flawed 5, a
- * Flawless 20, a Perfect 40. A Gemcutter's +10% is the cutter's hand, never the stone's, and stands beside it whole. 0 for no gem.
+ * What the one gem of an older recipe adds to its piece's points, in percent: 10 for a plain gem (DFU's eight, the Black
+ * Pearl), and a graded one's on its grade's own ladder, the price's (gemGrades.js GEM_GRADE_PRICE). 0 for no gem.
  */
 export const gemPointsPct = (key) => {
   const g = gemGradeOfKey(key);
   return g ? GEM_POINTS * GEM_GRADE_PRICE[g] : 0;
 };
 /**
- * THE JEWELLER'S HAND (the record's `f`, the service's `products.hand` - the cook's column, PROF9): what of the jeweller's
- * choice at 50 a piece carries wherever it goes - 1 a GOLDSMITH's Silver piece (3.3: "Silver counts as Gold" - DECIDED: the
- * piece's points, and so its worth, are Gold's +10%; its rank stays Silver's, the metal it was made of), 2 a GEMCUTTER's
- * gemmed piece (its gem +20%, not +10%); none for a Goldsmith's Gold or Platinum, a Gemcutter's piece with no gem, and
- * every other piece. A choice at 50 is one of the two, so a piece carries one hand at most. DECIDED: the piece's, never
- * its wearer's - a Gemcutter's ring bought at the market holds its points in the buyer's hands.
+ * The jeweler's hand (the record's `f`, the service's `products.hand`): what of the jeweler's choice at 50 a piece
+ * carries wherever it goes, whoever holds it. 1 is a Goldsmith's Silver piece, whose points are Gold's while it still
+ * holds one gem. 2 is a Gemcutter's piece of an older recipe that named a gem. Every other piece carries none.
  */
 export const JEWEL_HAND_GOLDSMITH = 1,
   JEWEL_HAND_GEMCUTTER = 2;
 export function jewelHand(r, spec50) {
   if (!r || r.kind !== 'jewel') return null;
   if (spec50 === GOLDSMITH && r.metal === JEWEL_METALS[0].key) return JEWEL_HAND_GOLDSMITH;
-  if (spec50 === GEMCUTTER && r.gem) return JEWEL_HAND_GEMCUTTER;
   return null;
 }
-/** Whether hand `f` is one a recipe's piece may carry: a Goldsmith's on a Silver piece, a Gemcutter's on a gemmed one. */
+/** Whether hand `f` is one a recipe's piece may carry: a Goldsmith's on a Silver piece, a Gemcutter's on an older gemmed one. */
 export const jewelHandOk = (r, f) =>
   r?.kind === 'jewel' &&
   ((f === JEWEL_HAND_GOLDSMITH && r.metal === JEWEL_METALS[0].key) || (f === JEWEL_HAND_GEMCUTTER && !!r.gem));
-/** THE POINTS A PIECE ADDS (9.3: "The piece's enchantment points: Silver +0%, Gold +10%, Platinum +20%, a set gem +10%
- *  (Gemcutter +10% more)"), percent over its DFU template's: its metal's (a Goldsmith's Silver Gold's), and its gem's. */
-export function jewelPointsPct(r, hand = null) {
+/**
+ * What a piece adds to its DFU template's enchantment points, in percent: its metal's (a Goldsmith's Silver counts as
+ * Gold), and an older recipe's gem. `essence` asks for the metal's older share, whichever recipe made the piece: what a
+ * piece breaks down into did not rise with its points.
+ * @param {Recipe|null} r @param {number|null} [hand] @param {{ essence?: boolean }} [how]
+ */
+export function jewelPointsPct(r, hand = null, { essence = false } = {}) {
   if (!r || r.kind !== 'jewel') return 0;
-  const metal =
-    hand === JEWEL_HAND_GOLDSMITH && r.metal === JEWEL_METALS[0].key
-      ? JEWEL_METALS[1].points
-      : (JEWEL_METALS.find((m) => m.key === r.metal)?.points ?? 0);
-  return metal + (r.gem ? gemPointsPct(r.gem) + (hand === JEWEL_HAND_GEMCUTTER ? GEMCUTTER_POINTS : 0) : 0); // CLOTH-GEMS: the gem's grade's share
+  const asGold = hand === JEWEL_HAND_GOLDSMITH && r.metal === JEWEL_METALS[0].key;
+  const metal = asGold ? JEWEL_METALS[1] : JEWEL_METALS.find((m) => m.key === r.metal);
+  const share = (r.retired || essence ? metal?.oldPoints : metal?.points) ?? 0;
+  return share + (r.gem ? gemPointsPct(r.gem) + (hand === JEWEL_HAND_GEMCUTTER ? GEMCUTTER_POINTS : 0) : 0);
 }
 /** A piece's enchantment points - its DFU template's (`templatePoints`, the Ring's 1,800) and the share it adds, floored:
  *  the budget DFU's item maker reads off the piece (systems/enchanting.js itemEnchantmentPower). */
-export const jewelPoints = (r, templatePoints, hand = null) =>
-  Math.floor((Math.max(0, Number(templatePoints) || 0) * (100 + jewelPointsPct(r, hand))) / 100);
-/** Whether a recipe takes a Lapidary's Siege-cracked Gem (3.3: "Siege-cracked Gems set as any gem"): a piece that sets a
- *  gem - the cracked one stands in for the recipe's, and the piece is the recipe's (its gem the one chosen). CLOTH-GEMS:
- *  a PLAIN gem's - 3.3's "any gem" is DFU's eight and the Black Pearl, and a cracked stone set as a Perfect one
- *  would be worth a Perfect's points (gemPointsPct); a graded recipe asks its own grade. */
-export const takesCracked = (r) => !!r && r.kind === 'jewel' && !!r.gem && gemGradeOfKey(r.gem) === 'plain';
+export const jewelPoints = (r, templatePoints, hand = null, how = {}) =>
+  Math.floor((Math.max(0, Number(templatePoints) || 0) * (100 + jewelPointsPct(r, hand, how))) / 100);
+
+// ─── The gems of a craft ─────────────────────────────────────────────
+
+/** The kinds of recipe whose piece has affixes, and so takes gems: the smith's weapons and armour, the workbench's
+ *  Staves and bows, the loom's leather and garments, the jeweler's pieces. */
+export const GEM_CRAFT_KINDS = Object.freeze([
+  'weapon',
+  'staff',
+  'bow',
+  'plate',
+  'shield',
+  'chain',
+  'leather',
+  'garment',
+  'jewel',
+]);
+/** How many gems a piece holds, by what it is made of. A bow or a Staff takes as many as the metal its wood strikes as. */
+const GEM_PLACES = Object.freeze({
+  'metal:silver': 1,
+  'metal:gold': 2,
+  'metal:platinum': 3,
+  'ingot:iron': 1,
+  'ingot:steel': 1,
+  'ingot:silver': 2,
+  'ingot:moonstone': 2,
+  'ingot:dwarven': 2,
+  'ingot:mithril': 3,
+  'ingot:adamantium': 3,
+  'ingot:ebony': 3,
+  'ingot:orichalcum': 3,
+  'ingot:daedric': 3,
+  'ingot:warforged': 3,
+  'plank:pine': 1,
+  'plank:oak': 1,
+  'plank:cherry': 2,
+  'plank:teak': 2,
+  'plank:mahogany': 3,
+  'plank:ironwood': 3,
+  'plank:ghostwood': 3,
+  'leather:cured': 1,
+  'leather:hardened': 3,
+  'cloth:linen': 1,
+  'cloth:wool': 1,
+  'cloth:silk': 2,
+  'cloth:standard': 3,
+});
+/** The material a recipe is named for: its metal, wood, leather or cloth. @param {Recipe|null|undefined} r */
+export const mainMaterialOf = (r) => r?.metal ?? r?.wood ?? r?.leather ?? r?.cloth ?? null;
+/** Whether a recipe's piece is made with gems and has a craft's three affixes. @param {Recipe|null|undefined} r */
+export const takesGems = (r) => !!r && !r.retired && GEM_CRAFT_KINDS.includes(r.kind);
+/** How many gems a recipe's piece holds: 0 for one that takes none. @param {Recipe|null|undefined} r */
+export const gemPlaces = (r) => {
+  /** @type {Record<string, number>} */
+  const places = GEM_PLACES;
+  return takesGems(r) ? (places[String(mainMaterialOf(r))] ?? 0) : 0;
+};
+/** The group a recipe's piece is minted in. @param {Recipe|null|undefined} r */
+export const groupOfRecipe = (r) => {
+  if (r?.kind === 'weapon' || r?.kind === 'staff' || r?.kind === 'bow') return 'Weapons';
+  if (r?.kind === 'jewel') return 'Jewellery';
+  return r?.kind === 'garment' ? String(r.group) : 'Armor';
+};
+/** A recipe's piece as the affix laws read one: its group and its template. @param {Recipe} r */
+export const pieceShapeOf = (r) => ({ group: groupOfRecipe(r), templateIndex: r.templateIndex });
+
 /** The specialisations at 100 that add Masterwork points (MASTERWRIGHT_POINTS): Smithing's Masterwright on the smith's
  *  work, and Jewelcrafting's Master Jeweler on the jeweler's (`r` the recipe; none asked, the smith's). */
 export const masterworkSpec = (spec100, r = null) =>
   r?.profession === 'jewelcrafting' ? spec100 === MASTER_JEWELLER : spec100 === 'masterwright';
 
-// ─── PROF10: THE FACET (PROF0 9.4) ───────────────────────────────────
+// ─── The grinding of the gems ────────────────────────────────────────
 
 /**
- * "The facet: a slow turn stopped where the gem catches the light (a 10-degree window)". DECIDED: a piece is cut in
- * `facets` facets (a gemmed piece `gemFacets` - the gem's crown its own), each a slow turn of the stone from 0 at
- * `degPerS` (a turn in six seconds) toward the light, which stands at a bearing the bench draws each facet (`lightLo` to
- * `lightHi` - never where the turn begins); the turn STOPPED while the stone stands within the window about the light -
- * `windowDeg` wide x the attribute band, widening by `masterWiden` at Master - catches it. Let pass `turns` times round
- * and the facet is lost. Every facet caught is a clean act. Each stop at least `gapS` after the last.
+ * A jeweler grinds each gem of a piece from a rough stone. The first stone is the easiest and the third the hardest: more
+ * facets, a stone that sinks faster (`speed`, in units of the drawing a second), and a light that it crosses in less time
+ * (`lightS`). `spareS` is the least and the most seconds of stone to grind away before the light.
  */
-export const FACET_ACT = Object.freeze({
-  facets: 3,
-  gemFacets: 5,
-  degPerS: 60,
-  windowDeg: 10,
+export const GRIND_ACT = Object.freeze({
+  stones: Object.freeze([
+    Object.freeze({ facets: 4, speed: 36, lightS: 0.17, spareS: Object.freeze([0.3, 0.75]) }),
+    Object.freeze({ facets: 6, speed: 48, lightS: 0.13, spareS: Object.freeze([0.25, 0.6]) }),
+    Object.freeze({ facets: 8, speed: 60, lightS: 0.09, spareS: Object.freeze([0.2, 0.5]) }),
+  ]),
+  /** How much wider the light is at the last rank, as a share of its width at rank 0. */
   masterWiden: 0.5,
-  turns: 2,
-  lightLo: 60,
-  lightHi: 300,
-  gapS: 0.3,
 });
-/** Jewelcrafting's attribute pair - DECIDED: (WIL + LUC) / 2, the patience to let the stone turn and the fortune of where
- *  it breaks (no other act reads Luck), on Foraging's four bands. */
-export const facetBand = ({ willpower, luck }) => actBand(Math.trunc((willpower + luck) / 2));
-/** The facets a recipe's piece takes: a gemmed piece's five, every other piece's three. */
-export const facetCount = (r) => (r?.gem ? FACET_ACT.gemFacets : FACET_ACT.facets);
-/** The facet's window at a rank, x the band: degrees wide, centred on the light - 10 at Novice to 15 at Master. */
-export const facetWindow = (rank, band = 1) =>
-  FACET_ACT.windowDeg *
-  band *
-  (1 + (FACET_ACT.masterWiden * Math.max(0, Math.min(PROF_RANK_MAX, rank))) / PROF_RANK_MAX);
-/** The angle between two bearings, degrees: 0 to 180. */
-export const bearingGap = (a, b) => {
-  const d = Math.abs((((a - b) % 360) + 360) % 360);
-  return Math.min(d, 360 - d);
-};
+/** Jewelcrafting's two attributes: Willpower for the steady hand and Luck for the way a stone breaks, on the bands the
+ *  gathering acts use. */
+export const grindBand = ({ willpower, luck }) => actBand(Math.trunc((willpower + luck) / 2));
+/**
+ * One rough stone of a piece, for the crafter who grinds it.
+ * @param {number} index the gem's place in the piece, from 0 @param {number} rank @param {number} [band] the attributes' band
+ * @returns {{ facets: number, speed: number, light: number, spare: [number, number] }} lengths in units of the drawing
+ */
+export function grindStone(index, rank, band = 1) {
+  const { facets, speed, lightS, spareS } = GRIND_ACT.stones[index];
+  const rankShare = Math.max(0, Math.min(PROF_RANK_MAX, rank)) / PROF_RANK_MAX;
+  return {
+    facets,
+    speed,
+    light: speed * lightS * band * (1 + GRIND_ACT.masterWiden * rankShare),
+    spare: [speed * spareS[0], speed * spareS[1]],
+  };
+}
 
 /** Every recipe, the anvil's, the workbench's and (PROF7) the loom's - PROF11: and the mason's bench's carvings; PROF9:
  *  and the fire's dishes; PROF10: and the jeweller's bench's pieces. */
@@ -1308,7 +1370,9 @@ export const RECIPES = Object.freeze([
   ...COOKING_RECIPES,
   ...JEWELCRAFTING_RECIPES,
 ]);
-const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
+/** Every recipe a piece may have been made by, the retired ones too: what the Market's reads name. */
+export const RECIPES_EVER = Object.freeze([...RECIPES, ...RETIRED_JEWEL_RECIPES]);
+const BY_ID = new Map(RECIPES_EVER.map((r) => [r.id, r]));
 /** The southern recipes retired when a plant of both groups became one ingredient, each read as its northern twin, so
  *  a craft kept or written under one still reads. */
 const RETIRED_IDS = new Map(
@@ -1352,11 +1416,11 @@ export const recipeOpen = (r, rank, specs = null) =>
 export const takesHeartwood = (r) => !!r && takesQuality(r) && r.inputs.some((i) => i.key.startsWith('plank:'));
 /**
  * WHAT A CRAFT SPENDS (PROF0 25): the recipe's inputs - a Joiner's furniture at half the planks, rounded up; a Heartwood
- * standing in for one plank where the recipe takes one; PROF10: a Siege-cracked Gem for the gem (`cracked`, a Lapidary's).
+ * standing in for one plank where the recipe takes one; and each gem set (`gems`, their keys), one unit a place.
  * Both ends spend and show by this.
- * @param {Recipe} r @param {{ heartwood?: boolean, joiner?: boolean, cracked?: boolean }} [opts]
+ * @param {Recipe} r @param {{ heartwood?: boolean, joiner?: boolean, gems?: readonly string[] }} [opts]
  */
-export function recipeInputs(r, { heartwood = false, joiner = false, cracked = false } = {}) {
+export function recipeInputs(r, { heartwood = false, joiner = false, gems = [] } = {}) {
   let inputs = r.inputs.map((i) => ({
     key: i.key,
     n: joiner && r.family === 'furniture' && i.key.startsWith('plank:') ? Math.ceil(i.n / 2) : i.n,
@@ -1366,10 +1430,9 @@ export function recipeInputs(r, { heartwood = false, joiner = false, cracked = f
     p.n -= 1;
     inputs = [...inputs.filter((i) => i.n > 0), { key: HEARTWOOD.key, n: 1 }];
   }
-  // PROF10: a Lapidary's Siege-cracked Gem stands in for the piece's gem (3.3: "set as any gem") - the asker's door to it
-  // is the Lapidary's choice, which the service asks first (professions.js craftAtAnvil, `prof-lapidary`)
-  if (cracked && takesCracked(r)) inputs = inputs.map((i) => (i.key === r.gem ? { key: SIEGE_GEM.key, n: i.n } : i));
-  return inputs;
+  const counts = new Map();
+  for (const key of gems) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return [...inputs, ...[...counts].map(([key, n]) => ({ key, n }))];
 }
 
 // ─── THE QUALITY (PROF0 9.2) ─────────────────────────────────────────

@@ -32,6 +32,7 @@
 // equip, repair, loot rarity) is here; test/systems/rf5_itemfields.test.js
 // runs the mints and pins that no undeclared key appears.
 
+import { CHAOS_MARKS } from '../loot/gemAffixes.js';
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { validAffix, RARITY_ORDER, SOCKET_VALUES, REFORGES_MAX } from '../loot/lootRarity.js'; // REFORGE-REPLACE: the count's bound
 import { validSigil } from '../sigil/sigil.js'; // SIGIL1
@@ -129,6 +130,7 @@ export const ITEM_FIELDS = Object.freeze({
   aetheric: str(), // SET6: an Aetheric piece's record (systems/aetheric.js) - Ruhn's Regalia
   gilded: str(), // GILDED1: a Gilded piece's record (systems/gilded.js) - the Hourlock
   affixes: list(validAffix),
+  chaos: list((mark) => CHAOS_MARKS.includes(mark)), // what a craft's chaos rolls left on the piece (net/gemCraftLaw.js), or absent
   qlNamed: bool(), // AUDIT QUESTLINES REWARD-5: a questline's named piece - its name stands without a metal before it (itemInfo.js withholdsMaterialPrefix)
   exalted: bool(), // LOOT2 (bible/06-Systems/Loot-Arc.md section 4): a Legendary minted Exalted - one line more, true or absent
   untaken: bool(), // LOOT8 (bible/06-Systems/Loot-Arc.md section 10): a piece a source door rolled that no player has taken - true or absent; its first take clears it and counts for the drought

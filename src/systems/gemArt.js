@@ -7,7 +7,7 @@
 // ship, so the star is laid on here as the picture loads.
 import { addVendorTextures, decodePng, vendorTextureCount } from './textureReplacement.js';
 import { composeDerivedPicture } from '../formats/derivedTexture.js';
-import { APP_ROOT } from './appRoot.js';
+import { fetchSiteArt, siteArtUrl } from './siteArt.js';
 import { ALL_GEM_IDS, gemGrade, gemKind } from './loot/gemGrades.js';
 import { GEM_PICTURE_ARCHIVE, gemPictureRecord, unknownGemPictureRecord } from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
@@ -16,8 +16,7 @@ import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
 export const GEM_ART_DIR = 'art/gems';
 
 /** Where a picture is served: the site's root, never the document's. @param {string} file */
-export const gemArtUrl = (file) =>
-  new URL(`${GEM_ART_DIR}/${file}`, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
+export const gemArtUrl = (file) => siteArtUrl(`${GEM_ART_DIR}/${file}`);
 
 /** Every gem's picture: its file, its record and its grade (null for an Unknown Gem). */
 export const GEM_ART = Object.freeze([
@@ -59,11 +58,7 @@ export function withPerfectStar(gem, stars) {
 }
 
 /** A picture's bytes off the site. @param {string} file */
-async function fetchPicture(file) {
-  const response = await fetch(gemArtUrl(file));
-  if (!response.ok) throw new Error(`${file}: ${response.status}`);
-  return new Uint8Array(await response.arrayBuffer());
-}
+const fetchPicture = (file) => fetchSiteArt(`${GEM_ART_DIR}/${file}`);
 
 let installed = false;
 /**

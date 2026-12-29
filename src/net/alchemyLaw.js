@@ -232,7 +232,7 @@ export const templatePoints = (templateIndex) => POINTS.get(templateIndex) ?? 0;
 export function piecePoints(r, hand = null) {
   if (!r) return 0;
   const base = templatePoints(r.templateIndex);
-  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;
+  return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;
 }
 /** A hundred points an Essence (9.3); a Disenchanter's twice (3.3: "Arcane Essence x2"). */
 export const ESSENCE_POINTS = 100;

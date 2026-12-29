@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
-import { MASTERWORK, RECIPES, recipeById } from '../../src/net/recipeLaw.js';
+import { MASTERWORK, RECIPES_EVER, recipeById } from '../../src/net/recipeLaw.js';
 import {
   GEM_GRADE_CHOICES, JEWEL_METAL_CHOICES, JEWEL_PIECE_CHOICES, gemFilterOf, gemFilterTemplates, jewelFilterOf, jewelFilterRecipes,
 } from '../../src/net/marketJewelLaw.js';
@@ -16,11 +16,11 @@ test('the jewellery filter: a known piece and metal, either alone or both, and n
   assert.deepEqual(jewelFilterOf({ metal: 'gold', piece: 'sword' }), { piece: null, metal: 'gold' });
   for (const nothing of [null, undefined, 'ring', {}, { piece: ['ring'] }, { piece: '', metal: 7 }]) assert.equal(jewelFilterOf(nothing), null);
   const rings = jewelFilterRecipes({ piece: 'ring', metal: 'gold' });
-  assert.ok(rings.includes('ring:gold') && rings.includes('ring:gold:flawless-ruby'));
+  assert.ok(rings.includes('ring:gold:set') && rings.includes('ring:gold') && rings.includes('ring:gold:flawless-ruby'));
   assert.ok(rings.every((id) => id.startsWith('ring:gold')));
   const gold = jewelFilterRecipes({ piece: null, metal: 'gold' });
-  assert.deepEqual(gold, RECIPES.filter((recipe) => recipe.kind === 'jewel' && recipe.metal === 'metal:gold').map((recipe) => recipe.id));
-  assert.equal(jewelFilterRecipes({ piece: 'wand', metal: null }).length, RECIPES.filter((recipe) => recipe.product === 'wand').length);
+  assert.deepEqual(gold, RECIPES_EVER.filter((recipe) => recipe.kind === 'jewel' && recipe.metal === 'metal:gold').map((recipe) => recipe.id));
+  assert.equal(jewelFilterRecipes({ piece: 'wand', metal: null }).length, RECIPES_EVER.filter((recipe) => recipe.product === 'wand').length);
   assert.deepEqual(jewelFilterRecipes({ piece: 'wand', metal: 'gold' }), [], 'no wand is made of gold');
 });
 

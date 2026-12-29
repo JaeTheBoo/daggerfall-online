@@ -96,6 +96,9 @@ import { t } from '../textManager.js';   // a line's words in the player's langu
 import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled tiers' one home
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
+import { strengthRange, isStrength, gemListsFor, gemAffixKey, isSpellAffix, enchantmentOfKey, TRADEOFF_IDS, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
+import { tradeoffWords } from './tradeoffWords.js';
+import { pickByWeight } from '../../net/commonDraws.js';
 import { TECHNIQUE_IDS, TECHNIQUE_BANDS, TECHNIQUE_PER_MILLE, techniqueById, techniquesFor, techniqueBrief, techniqueParts } from '../../combat/technique/techniqueRoster.js';   // TECH1: a weapon's technique - the roster's one table (a leaf)
 
 export const LOOT_RARITY_KEY = 'lootRarity';
@@ -503,6 +506,9 @@ export const AFFIX_RANGES = Object.freeze({
   wellspring: Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),    // points: the share of my magicka back on a kill (lineWorth.js)
   // TECH1: a technique's power - +% on its own multiplier (combat/technique/techniqueRoster.js TECHNIQUE_BANDS, one band for all)
   technique: TECHNIQUE_BANDS,
+  // a crafted piece's two that carry no number: one of DFU's enchantments, and a trade-off
+  enchantment: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
+  tradeoff: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
 });
 /** How many affixes a tier rolls: [min, max]. A Legendary's are its record's. */
 export const AFFIX_COUNTS = Object.freeze({ magic: [1, 2], rare: [3, 4] });
@@ -628,9 +634,17 @@ export const AFFIX_KINDS = Object.freeze({
   // (techniqueFamily).
   technique: Object.freeze({ slot: null, groups: Object.freeze(['Weapons', 'Armor']), params: TECHNIQUE_IDS, technique: true,
     word: (band, p) => techniqueById(p)?.name ?? '', label: (a) => `${techniqueById(a.param)?.name ?? 'Technique'} +${a.value}%` }),   // its word is its name (no piece's - it has no slot)
+  // What only a gem set at a craft gives (src/net/gemCraftLaw.js): one of DFU's enchantments as an affix, whose row also
+  // stands in the piece's `enchantments` for the readers of those, and a trade-off. Neither has a number or names a piece,
+  // and no pool below draws them.
+  enchantment: Object.freeze({ slot: null, groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: GEM_ENCHANTMENT_KEYS, crafted: true,
+    word: () => '', label: (a) => enchantmentWords(enchantmentOfKey(a.param)) }),
+  tradeoff: Object.freeze({ slot: null, groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: TRADEOFF_IDS, crafted: true,
+    word: () => '', label: (a) => tradeoffWords(a.param) }),
 });
-/** The kinds the ladder's pools draw from, in their order - every kind but a technique (TECH1: its door's own pass). */
-export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].technique));
+/** The kinds the ladder's pools draw from, in their order - every kind but a technique (TECH1: its door's own pass) and
+ *  the two only a gem gives. */
+export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].technique && !AFFIX_KINDS[id].crafted));
 
 /** Gold per point of each affix, for the item's value. */
 export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, stat: 90, resist: 20, skill: 25,
@@ -638,7 +652,8 @@ export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, st
   standing: 60, warmth: 30, dry: 8,   // LOOT14
   castSpeed: 60,   // CAST-SPEED: focus's own worth, its fellow at the cast
   potency: 60, wellspring: 60,   // BAL9c: focus's own worth, the cast's other two
-  technique: 30 });   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about
+  technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about
+  enchantment: 600, tradeoff: 600 });   // a Rare's found enchantment's worth (RARE_ENCHANT_WORTH)
 /** LOOT14: A GARMENT'S LINES ARE WORTH HALF - its slots carry no fight, and it weighs a quarter of a kilo to two and a
  *  half: at a weapon's price a Rare pair of Tights was the best gold a kilo in the game, against the Economy Arc's own
  *  pressure home (capacity). Its Rare enchantment is worth GARMENT_RARE_ENCHANT_WORTH where a weapon's is 600. */
@@ -844,10 +859,28 @@ export function validAffix(a) {
   const k = Object.hasOwn(AFFIX_KINDS, a.id) ? AFFIX_KINDS[a.id] : null;
   if (!k) return false;
   if (k.params ? !k.params.includes(a.param) : a.param !== undefined) return false;
+  if (a.gemTable !== undefined || a.strength !== undefined || k.crafted) { if (!GEM_IDS.includes(a.gemTable) || !isStrength(a.strength)) return false; }   // a crafted affix names its gem and its strength
   const max = AFFIX_RANGES[a.id].legendary[1];
   return Number.isInteger(a.value) && a.value >= 1 && a.value <= max;
 }
 export const validAffixList = (list) => Array.isArray(list) && list.every(validAffix);
+
+// ── what a gem gave a crafted piece ──────────────────────────────────
+/** Whether a craft with gems made a piece: its affixes name the gem's table each came from. @param {any} item */
+export const isGemCrafted = (item) => Array.isArray(item?.affixes) && item.affixes.some((a) => a?.gemTable !== undefined);
+/** The enchantment rows a piece's own affixes stand for, in their order. @param {any} item */
+export const gemEnchantments = (item) => (Array.isArray(item?.affixes) ? item.affixes : [])
+  .filter((a) => a?.id === 'enchantment').map((a) => enchantmentOfKey(a.param)).filter(Boolean);
+/** A piece's enchantment rows without those its affixes stand for - one row for each such affix, and never one an item
+ *  maker laid, which carries its cost. @param {any} item */
+export function enchantmentsBesideGems(item) {
+  const left = [...(Array.isArray(item?.enchantments) ? item.enchantments : [])];
+  for (const given of gemEnchantments(item)) {
+    const at = left.findIndex((row) => row?.type === given?.type && row?.param === given?.param && row?.enchantCost === undefined);
+    if (at >= 0) left.splice(at, 1);
+  }
+  return left;
+}
 /** One affix's label - the tooltip line; '' for a malformed record. */
 export const affixLabel = (a) => (validAffix(a) ? AFFIX_KINDS[a.id].label(a) : '');
 /** The name-word an affix contributes, by the tier's band. */
@@ -1525,7 +1558,7 @@ export const rareEnchantWorth = (item) => Math.round(RARE_ENCHANT_WORTH * (isGar
 export function craftedRarityWorth(item) {
   if ((typeof item?.provenance !== 'string' && item?.imbued !== true) || !ROLLED_TIERS.includes(item.rarity)) return 0;   // LOOT-GATE: an imbued piece too - its tier was bought, so a counter pays for the piece it was
   // AUDIT CRAFT-WORTH: a record's lines only as a list - a malformed one is worth nothing here, never a throw in the Sell walk
-  const rolled = affixesWorth(Array.isArray(item.affixes) ? item.affixes : [], item) + (item.rarity === 'rare' ? rareEnchantWorth(item) : 0);
+  const rolled = affixesWorth(Array.isArray(item.affixes) ? item.affixes : [], item) + (item.rarity === 'rare' && !isGemCrafted(item) ? rareEnchantWorth(item) : 0);
   // AUDIT UPDATE L5: an imbued piece's counter takes off what the Imbue added, so a found Magic made Rare sells as the
   // Magic it was (reforge.js imbuePiece imbueWorth) - never more than its lines are worth
   return typeof item.provenance !== 'string' && Number.isInteger(item.imbueWorth) ? Math.min(rolled, Math.max(0, item.imbueWorth)) : rolled;
@@ -1724,6 +1757,8 @@ export function affixBand(item, i) {
   const a = item?.affixes?.[i];
   if (!validAffix(a)) return null;
   if (a.gem != null) return null;   // LOOT20: a set gem's line is the gem's, fixed - no roll made it
+  if (AFFIX_KINDS[a.id].crafted) return null;   // an enchantment or a trade-off has no number
+  if (a.strength !== undefined) return strengthRange(AFFIX_RANGES[a.id], a.strength);   // a crafted affix's range is its strength's
   if (item.rarity === 'magic' || item.rarity === 'rare') return AFFIX_RANGES[a.id][item.rarity];
   if (item.rarity === 'legendary' && isTechniqueAffix(a)) return AFFIX_RANGES.technique.legendary;   // TECH1: a Legendary's technique line was rolled in its band, Exalted or not
   if (item.rarity === 'legendary' && (item.exalted === true || isCursed(item))) {   // LOOT16: and a curse's line
@@ -1750,6 +1785,7 @@ export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival && !survivalOn() 
 export function isPerfect(item) {
   if (item?.rarity !== 'rare' || !Array.isArray(item.affixes) || !item.affixes.length) return false;
   if (item.affixes.some((a) => a?.gem != null)) return isPerfect({ ...item, affixes: item.affixes.filter((a) => a?.gem == null) });   // LOOT20: a gem's line is no roll's
+  if (isGemCrafted(item)) return item.affixes.every((a, i) => isTechniqueAffix(a) || ((a.strength === 'strong' || a.strength === 'prized') && a.value === (affixBand(item, i)?.[1] ?? 1)));   // a Minor affix at its best is no perfect one
   return item.affixes.every((a, i) => { const b = affixBand(item, i); return !!b && a.value === b[1]; });
 }
 /** LOOT16: the word a known curse puts before its tier - "Cursed Rare", "Cursed Legendary". */
@@ -1941,9 +1977,14 @@ export function validCurse(item) {
 /** LOOT16: a curse's drawback as the card names it - "Bad Rep With: Commoners" - or '' for a piece with none. */
 export function curseLine(item) {
   if (!isCursed(item)) return '';
-  const key = Object.keys(T).find((k) => T[k] === item.cursed.type);
-  if (!key) return '';
-  const param = enchantmentParamName(key, item.cursed.param);
+  return enchantmentWords(item.cursed);
+}
+/** One of DFU's enchantments as a card names it - "Bad Rep With: Commoners" - or '' for a row of no known type.
+ *  @param {{ type: number, param: number }|null} row */
+export function enchantmentWords(row) {
+  const key = Object.keys(T).find((k) => T[k] === row?.type);
+  if (!key || !row) return '';
+  const param = enchantmentParamName(key, row.param);
   return param && param !== 'None' ? `${enchantmentName(key)}: ${param}` : enchantmentName(key);
 }
 // ── LOOT20: sockets ─────────────────────────────────────────────────
@@ -2180,6 +2221,7 @@ export function gemCapLine(item) {
  *  slot: a Rare's name follows its lines (nameAround). `{ ids, freeParams }`, ids empty for a line nothing can replace. */
 function reforgePool(item, index) {
   const old = item.affixes[index];
+  if (old.strength !== undefined) return { ids: gemRerollRows(item, index).map((entry) => entry.id), others: [], freeParams: () => [] };
   const was = AFFIX_KINDS[old.id];
   const others = item.affixes.filter((a, i) => i !== index && a?.gem == null);   // AUDIT LOOT II A4: a gem's line is its socket's, no roll's - it never takes a kind or a param from the piece's own (a Diamond's damage left a weapon's damage line nothing to become)
   const freeParams = (id) => kindParams(id, item).filter((p) => !others.some((a) => a?.id === id && a.param === p));   // LOOT14: a garment's own params
@@ -2211,6 +2253,36 @@ export const REFORGES_MAX = 31;
  *  marked (`reforged`, the line it locked the piece to: that mark is a reforge taken, honoured as a count, never a lock
  *  now), or none. What the next reforge costs (systems/reforge.js reforgePrice; net/temperLaw.js reforgeEssence). */
 export const reforgeCount = (item) => (Number.isInteger(item?.reforges) && item.reforges > 0 ? item.reforges : Number.isInteger(item?.reforged) ? 1 : 0);
+/**
+ * The affixes a crafted affix may become, each with its weight: the list of its own gem that it came from, Common or
+ * Prized, or the eight trade-offs. Never itself, never one the piece already has, and never a second spell affix.
+ * @param {any} item @param {number} index @returns {{ id: string, param?: string|number, weight: number }[]}
+ */
+export function gemRerollRows(item, index) {
+  const old = item.affixes[index];
+  const list = gemListsFor(item)?.[old.gemTable];
+  const rows = old.strength === 'twisted' ? TRADEOFF_IDS.map((param) => ({ id: 'tradeoff', param, weight: 1 }))
+    : (old.strength === 'prized' ? list?.prized : list?.common) ?? [];
+  const held = item.affixes.filter((a) => a?.gem == null);
+  const spellHeld = held.some((a) => a !== old && isSpellAffix(a));
+  return rows.filter((entry) => !held.some((a) => gemAffixKey(a) === gemAffixKey(entry)) && !(spellHeld && isSpellAffix(entry)));
+}
+/** Reroll one crafted affix, in place: another of its own list, at the strength it had, with a new value inside it. Its
+ *  price, its name and an enchantment's row follow. @param {any} item @param {number} index @param {() => number} rolls */
+function rerollGemAffix(item, index, rolls) {
+  const old = item.affixes[index];
+  const entry = pickByWeight(gemRerollRows(item, index), rolls());
+  const [low, high] = strengthRange(AFFIX_RANGES[entry.id], old.strength);
+  const line = { id: entry.id, ...(entry.param === undefined ? {} : { param: entry.param }), value: rangeInt(low, high, rolls), gemTable: old.gemTable, strength: old.strength };
+  const beside = enchantmentsBesideGems(item);
+  item.affixes = item.affixes.map((a, i) => (i === index ? line : a));
+  item.reforges = Math.min(REFORGES_MAX, reforgeCount(item) + 1);
+  delete item.reforged;
+  if (old.id === 'enchantment' || line.id === 'enchantment') item.enchantments = [...gemEnchantments(item), ...beside];
+  item.name = linesName(item, item.rarity);
+  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - affixesWorth([old], item) + affixesWorth([line], item);
+  return line;
+}
 /** LOOT9: REFORGE ONE LINE, IN PLACE. REFORGE-REPLACE: the line REPLACED - a kind of its pool (reforgePool: never its own,
  *  never one another line carries; a proc for a proc, a number for a number; any name slot), drawn over the pool's
  *  lines as the roll draws (AFFIX-LINES, pickByLines), its value from its tier's band - an Exalted Legendary's line from
@@ -2224,6 +2296,7 @@ export function reforgeAffix(item, index, rolls = Math.random) {
   if (!reforgeableLines(item).includes(index)) return null;
   const tier = item.rarity;
   const old = item.affixes[index];
+  if (old.strength !== undefined) return rerollGemAffix(item, index, rolls);
   const { ids: pool, others, freeParams } = reforgePool(item, index);
   // PRESS-FLAT (2026-10-28): a reforge's kind and param are
   // drawn with no lean - no skill to the item's own, no armour family's weight, no garment's dress
@@ -2543,11 +2616,9 @@ export function rarityLines(item, { sigil = true, set = true, lore = true, techn
     if (d) out.push(d);
   });
   if (item.rarity && Array.isArray(item.enchantments)) {
-    for (const e of item.enchantments) {
+    for (const e of enchantmentsBesideGems(item)) {
       if (!e || e.type === T.None) continue;
-      const key = Object.keys(T).find((k) => T[k] === e.type);
-      const param = key ? enchantmentParamName(key, e.param) : null;
-      out.push(param && param !== 'None' ? `${enchantmentName(key)}: ${param}` : enchantmentName(key ?? ''));
+      out.push(enchantmentWords(e));
     }
   }
   { const s = socketLine(item); if (s) out.push(s); }   // LOOT20: an empty socket says so; a set gem's line said itself above

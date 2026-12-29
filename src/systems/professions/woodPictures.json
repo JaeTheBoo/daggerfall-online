@@ -1,0 +1,195 @@
+{
+  "Title": "The woods' found pictures",
+  "Source": "Wikimedia Commons",
+  "Note": "Each row is a photograph from Wikimedia Commons and the item pictures made from it, to match Daggerfall's: cut out, scaled to at most 42 pixels and set to Daggerfall's palette. Every log is one willow log in the colours of its wood. The game invented Ghostwood, so its board is a birch board recoloured. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/wood/.",
+  "Licenses": {
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Files": [
+    "log-pine.png",
+    "log-oak.png",
+    "log-cherry.png",
+    "log-teak.png",
+    "log-mahogany.png",
+    "log-ironwood.png",
+    "log-ghostwood.png",
+    "plank-pine.png",
+    "plank-oak.png",
+    "plank-cherry.png",
+    "plank-teak.png",
+    "plank-mahogany.png",
+    "plank-ironwood.png",
+    "plank-ghostwood.png",
+    "resin.png",
+    "heartwood.png"
+  ],
+  "Pictures": [
+    {
+      "name": "Log",
+      "files": [
+        "log-pine.png",
+        "log-oak.png",
+        "log-cherry.png",
+        "log-teak.png",
+        "log-mahogany.png",
+        "log-ironwood.png",
+        "log-ghostwood.png"
+      ],
+      "title": "Willow Logs for making Cricket Bats (14387643178).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Willow_Logs_for_making_Cricket_Bats_(14387643178).jpg",
+      "author": "Mike Prince",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "wide",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Pine Plank",
+      "files": [
+        "plank-pine.png"
+      ],
+      "title": "Kiefer Holz.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Kiefer_Holz.JPG",
+      "author": "Philipp Zinger",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Oak Plank",
+      "files": [
+        "plank-oak.png"
+      ],
+      "title": "Eiche (Holz).JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Eiche_(Holz).JPG",
+      "author": "Fabian R",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Cherry Plank",
+      "files": [
+        "plank-cherry.png"
+      ],
+      "title": "Kirschbaum Holz.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Kirschbaum_Holz.JPG",
+      "author": "Philipp Zinger",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Teak Plank",
+      "files": [
+        "plank-teak.png"
+      ],
+      "title": "Teak wood.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Teak_wood.JPG",
+      "author": "Philipp Zinger",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Mahogany Plank",
+      "files": [
+        "plank-mahogany.png"
+      ],
+      "title": "Swietenia macrophylla wood.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Swietenia_macrophylla_wood.jpg",
+      "author": "Philipp Zinger",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Ironwood Plank",
+      "files": [
+        "plank-ironwood.png"
+      ],
+      "title": "Lignum Vitae.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lignum_Vitae.jpg",
+      "author": "Tim van de Staak",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette"
+      ]
+    },
+    {
+      "name": "Ghostwood Plank",
+      "files": [
+        "plank-ghostwood.png"
+      ],
+      "title": "Birke Holz.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Birke_Holz.JPG",
+      "author": "Philipp Zinger",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "turned",
+        "wide",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "name": "Resin",
+      "files": [
+        "resin.png"
+      ],
+      "title": "Rosin.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Rosin.JPG",
+      "author": "Jibi44, edited by historicair",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "name": "Heartwood",
+      "files": [
+        "heartwood.png"
+      ],
+      "title": "Combretum apiculatum, hout, Phakama, b.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Combretum_apiculatum,_hout,_Phakama,_b.jpg",
+      "author": "JMK",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "wide",
+        "palette"
+      ]
+    }
+  ]
+}

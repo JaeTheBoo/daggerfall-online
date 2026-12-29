@@ -70,6 +70,8 @@ const RRI_INSTALL = await load('../src/systems/roleplayRealismItems/rriInstall.j
 const ILIAC = await load('../src/systems/iliac/iliacItems.js');
 const CARDS = await load('../src/net/iliac/iliacCards.js');
 const RECIPES = await load('../src/net/recipeLaw.js');
+const GEM_CRAFT = await load('../src/net/gemCraftLaw.js');
+const GEM_GRADES = await load('../src/systems/loot/gemGrades.js');
 const SMITH = await load('../src/systems/smithItems.js');
 const COOK = await load('../src/systems/cookItems.js');
 const BAG = await load('../src/systems/materialsBag.js');
@@ -764,7 +766,7 @@ function runCrafts(run, seedsOf, S, minted) {
   const R = RECIPES;
   run('smithItems.mintPiece (every recipe, every quality, hands, dyes, marks)', (one) => {
     let n = 0;
-    for (const r of R.RECIPES) {
+    for (const r of R.RECIPES_EVER) {   // the closed ones too: their pieces stay lawful
       for (let q = 0; q <= 4; q++) {
         if (!R.rollsQuality(r) && q > 0) break;
         const quality = R.rollsQuality(r) ? q : -1;
@@ -779,13 +781,23 @@ function runCrafts(run, seedsOf, S, minted) {
           if (!item) continue;
           one(item);
           crafted.push({ item, claims: { p: prov, s: 'acct_honest', h: 'char_honest', r: r.id, q: quality, m: maker, c: seed, i: 1_760_000_000, ...(marked ? { a: 1 } : {}), ...(dye == null ? {} : { u: dye }), ...(hand == null ? {} : { f: hand }) } });
-          // CRAFT-PROCS (FIELD BUGS 2026-10-13e): a quality the ladder rolls mints at both laws - the record made before
-          // (above, no `v`) and the one a craft stamps now, its last pass taken - each its own provenance
+          const claims = crafted.at(-1).claims;
+          if (R.takesGems(r)) {
+            const gems = Array.from({ length: n % (R.gemPlaces(r) + 1) }, (_, at) => `gem:${GEM_GRADES.gemId(GEM_GRADES.GEM_IDS[(n + at) % GEM_GRADES.GEM_IDS.length], GEM_GRADES.GEM_GRADES[(n * 3 + at) % GEM_GRADES.GEM_GRADES.length])}`);
+            const gemCraft = GEM_CRAFT.rollGemCraft({ recipe: r, gems, quality, seed });
+            const { affixes, marks, curse } = gemCraft;
+            const own = provenanceOf(100_000 + n);
+            const made = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_V_GEMCRAFT, gemCraft }, own);
+            one(made);
+            crafted.push({ item: made, claims: { ...claims, p: own, v: PRODUCT.MINT_V_GEMCRAFT, g: GEM_CRAFT.gemLinesOf(affixes), ...(marks.length ? { x: marks } : {}), ...(curse ? { z: [curse.type, curse.param] } : {}) } });
+          }
+          // a quality the ladder rolls mints at both older laws too: the record made before the versions (above, no `v`)
+          // and the last before gems, its last pass taken - each its own provenance
           if (!R.QUALITY_EFFECTS[quality]?.rarity) continue;
           const now = provenanceOf(50_000 + n);
-          const stamped = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_VERSION }, now);
+          const stamped = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_V_JEWEL_KIN }, now);
           one(stamped);
-          crafted.push({ item: stamped, claims: { ...crafted.at(-1).claims, p: now, v: PRODUCT.MINT_VERSION } });
+          crafted.push({ item: stamped, claims: { ...claims, p: now, v: PRODUCT.MINT_V_JEWEL_KIN } });
         }
       }
     }

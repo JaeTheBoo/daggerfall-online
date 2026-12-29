@@ -3,7 +3,7 @@
 // nodes stand by the version in force when its roll's half hour began. The book answers at once from what it holds,
 // the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
 // An answer that changes the versions is told, so the gathering host stands its pixels again. The answer says the gems'
-// switches too: whether gem veins stand for this page, and the share of the enemies' gems.
+// switches too: whether gem veins stand for this page, whether its crafts take gems, and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 import { setEnemyGemShare } from './enemyGemShare.js';
 
@@ -40,6 +40,10 @@ export function createRegionalBook({ ask, now }) {
   let failedAt = -Infinity;
   /** Whether gem veins and Amber Trees stand, by the last answer: none before the first. */
   let gemVeins = false;
+  /** Whether the stations' crafts take gems, by the last answer: they do not before the first. */
+  let gemCrafting = false;
+  /** The page waiting to hear whether they do. @type {(() => void) | null} */
+  let wakePage = null;
   /** @type {Set<() => void>} */
   const listeners = new Set();
 
@@ -65,6 +69,7 @@ export function createRegionalBook({ ask, now }) {
     const changed = printOf(next) !== printOf(versions) || veinsOpen !== gemVeins;
     versions = next;
     gemVeins = veinsOpen;
+    gemCrafting = answer.data.gems?.crafting === true;
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
     if (changed) told();
@@ -79,6 +84,9 @@ export function createRegionalBook({ ask, now }) {
       })
       .finally(() => {
         asking = null;
+        const wake = wakePage;
+        wakePage = null;
+        wake?.();
       });
   }
 
@@ -93,6 +101,13 @@ export function createRegionalBook({ ask, now }) {
     tablesNow: () => tablesInForce(versions, now()),
     /** Whether gem veins and Amber Trees stand for this page. */
     gemVeinsOpen: () => gemVeins,
+    /** Whether the stations' crafts take gems. Asks where no answer covers now, and tells `wake` once when one comes.
+     *  @param {() => void} [wake] */
+    gemCraftingOpen(wake) {
+      if (now() >= until) askVersions();
+      if (asking) wakePage = wake ?? wakePage;
+      return gemCrafting;
+    },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {
       listeners.add(hear);

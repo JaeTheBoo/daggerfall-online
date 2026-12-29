@@ -271,6 +271,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the gem veins' rock in seven gems' colours and the Amber Trees' drops, from a free model and a free photograph",
   ),
   N(
+    38393,
+    'systems/professions/woodArt.js',
+    'WOOD_PICTURE_ARCHIVE',
+    'port',
+    "the woods' pictures - each log, each plank, the Resin and the Heartwood, from free photographs",
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

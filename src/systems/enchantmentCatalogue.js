@@ -484,15 +484,16 @@ export const NO_ROOM_IN_ITEM = 'There is no room in the item for these enchantme
  *   room.
  *
  * Answers { kind: 'noRoom', text } or { kind: 'add', powers,
- * sideEffects } with the forced children to add alongside.
+ * sideEffects } with the forced children to add alongside. `room` is the
+ * piece's own limit (enchanting.js enchantmentRoom).
  */
-export function pickEnchantment(type, param, { powers = [], sideEffects = [] } = {}) {
+export function pickEnchantment(type, param, { powers = [], sideEffects = [], room = 10 } = {}) {
   const settings = enchantmentSettings(type, param);
   if (!settings) return null;
   const forced = forcedEnchantments(type, param);
   if (forced) {
     const after = powers.length + sideEffects.length + forced.powers.length + forced.sideEffects.length + 1;
-    if (after > 10) return { kind: 'noRoom', text: NO_ROOM_IN_ITEM };
+    if (after > room) return { kind: 'noRoom', text: NO_ROOM_IN_ITEM };
   }
   return {
     kind: 'add',

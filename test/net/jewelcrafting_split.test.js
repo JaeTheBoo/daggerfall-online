@@ -9,9 +9,10 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   CRAFTS_ABOVE_JOURNEYMAN, PROFESSIONS, SPECIALISATIONS, disciplinesOf, specOk, trackOf, trackXpForRank, xpForRank,
 } from '../../src/net/professionLaw.js';
-import { FIRST_MAKE_SHARE, RECIPES, firstCraftXp, recipeById } from '../../src/net/recipeLaw.js';
+import { FIRST_MAKE_SHARE, RECIPES, RECIPES_EVER, firstCraftXp, recipeById } from '../../src/net/recipeLaw.js';
 import { STATION_PROFESSIONS, stationSteps } from '../../src/net/fortLaw.js';
 import { standService } from '../accountDb.mjs';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const MIGRATION = '0252_jewelcrafting_track.sql';
 const FOLDER = new URL('../../server-account/migrations/', import.meta.url);
@@ -97,11 +98,11 @@ test('0252: a change written for the jeweler\'s choice is dropped with its lock 
 test('0252: the marked crafts are exactly the accessories', () => {
   const database = migrated((before) => {
     before.exec('BEGIN');
-    RECIPES.forEach((recipe, made) => writeCraft(before, { player: 'a', character: 'c', recipe: recipe.id, made }));
+    RECIPES_EVER.forEach((recipe, made) => writeCraft(before, { player: 'a', character: 'c', recipe: recipe.id, made }));
     before.exec('COMMIT');
   });
   const marked = database.prepare('SELECT recipe FROM prof_crafts WHERE old_track = 1 ORDER BY recipe').all().map((row) => row.recipe);
-  assert.deepEqual(marked, RECIPES.filter((recipe) => recipe.kind === 'jewel').map((recipe) => recipe.id).sort());
+  assert.deepEqual(marked, RECIPES_EVER.filter((recipe) => recipe.kind === 'jewel').map((recipe) => recipe.id).sort());
 });
 
 /** Mac at the service, with goods for `times` of each recipe and his tracks at `ranks`. */
@@ -115,29 +116,29 @@ async function jeweler({ ranks = {}, stock = {} } = {}) {
     ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = qty + excluded.qty`);
   for (const [recipe, times] of Object.entries(stock)) for (const { key, n } of recipeById(recipe).inputs) give.run(mac.id, mac.character, key, n * times);
   let asked = 0;
-  const craft = (recipe) => service.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, name: 'Mac', rid: `split-${String(++asked).padStart(6, '0')}` }, mac.secret);
+  const craft = (recipe) => service.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, mint: MINT_VERSION, name: 'Mac', rid: `split-${String(++asked).padStart(6, '0')}` }, mac.secret);
   const xpOf = (profession) => Number(database.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(mac.id, mac.character, profession)?.xp ?? 0);
   return { service, database, mac, craft, xpOf };
 }
 
 test('the service: jewelry raises Jewelcrafting alone, its first craft pays once there, and one made before the split counts for nothing', async () => {
-  const { service, database, mac, craft, xpOf } = await jeweler({ ranks: { smithing: 60 }, stock: { 'ring:silver': 3 } });
+  const { service, database, mac, craft, xpOf } = await jeweler({ ranks: { smithing: 60 }, stock: { 'ring:silver:set': 3 } });
   const smithing = xpOf('smithing');
   writeCraft(database, { player: mac.id, character: mac.character, recipe: 'ring:silver', made: 1, oldTrack: true });
   const madeRings = async () => (await service.call('/v1/prof/state', { character: mac.character }, mac.secret)).body.made.crafts.filter((id) => id.startsWith('ring:'));
   assert.deepEqual(await madeRings(), [], 'the bench says the bonus is still to come');
-  const first = await craft('ring:silver');
+  const first = await craft('ring:silver:set');
   assert.equal(first.status, 200, JSON.stringify(first.body));
   assert.deepEqual([first.body.first, first.body.xp, first.body.track.profession], [true, 20 + 2000, 'jewelcrafting']);
-  const second = await craft('ring:silver');
+  const second = await craft('ring:silver:set');
   assert.deepEqual([second.body.first, second.body.xp], [false, 20]);
-  assert.deepEqual(await madeRings(), ['ring:silver']);
+  assert.deepEqual(await madeRings(), ['ring:silver:set']);
   assert.deepEqual([xpOf('jewelcrafting'), xpOf('smithing')], [2040, smithing]);
 });
 
 test('the service: a piece asks the jeweler\'s rank, never the smith\'s, and a seventh craft takes one of the three places', async () => {
-  const smith = await jeweler({ ranks: { smithing: 100 }, stock: { 'ring:gold': 1 } });
-  assert.equal((await smith.craft('ring:gold')).body.error, 'prof-rank');
+  const smith = await jeweler({ ranks: { smithing: 100 }, stock: { 'ring:gold:set': 1 } });
+  assert.equal((await smith.craft('ring:gold:set')).body.error, 'prof-rank');
 
   const full = await jeweler({ ranks: { smithing: 60, building: 60, outfitting: 60, jewelcrafting: 50 } });
   const specialize = ({ service, mac }) => service.call('/v1/prof/specialize', { character: mac.character, profession: 'jewelcrafting' }, mac.secret);

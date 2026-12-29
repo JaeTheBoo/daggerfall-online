@@ -88,12 +88,12 @@ export function standGemVeins({ px, py, w, ...law }, ground) {
 
 /**
  * A dungeon's gem vein as the client stands it, on the wall its ray finds, or none.
- * @param {{ dungeon: number, day: number, confirmed: boolean, tables: any,
+ * @param {{ dungeon: number, day: number, confirmed: boolean, prospector?: boolean, tables: any,
  *   wall: (marker: number, bearing: number) => number[] | null }} place
  * @returns {StoodVein[]}
  */
-export function standDungeonGemVein({ dungeon, day, confirmed, tables, wall }) {
-  const vein = dungeonGemVein({ dungeon, day, confirmed, tables });
+export function standDungeonGemVein({ dungeon, day, confirmed, prospector, tables, wall }) {
+  const vein = dungeonGemVein({ dungeon, day, confirmed, prospector, tables });
   const local = vein && wall(vein.marker, vein.bearing);
   if (!vein || !local) return [];
   const key = dungeonNodeKey(DEEP_GEM_VEIN, { dungeon, day, slot: vein.slot });
@@ -121,6 +121,10 @@ export function gemVeinPlan({ node, taken, counting, rank, pick, full }) {
   if (full) return { ...plan, rest: full };
   return { ...plan, rest: t('gather.gem.rank', 'Mining {rank}', { rank }), ready: true };
 }
+
+/** Whether the player chose Prospector, by the host's reader of a profession's choices.
+ *  @param {((profession: string) => Record<number, string | null>) | undefined} specs */
+const isProspector = (specs) => specs?.('mining')?.[50] === 'prospector';
 
 /**
  * The gem veins' kind in the gathering host.
@@ -161,9 +165,10 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
   return {
     id: 'gem',
     professions: Object.freeze(['mining']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, entry, near, stood }) {
+    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near, stood }) {
       if (seed === null || !isOpen()) return [];
-      const law = { px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed };
+      const { climate, region } = info;
+      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs) };
       return standGemVeins(law, {
         samples: entry.samples,
         tilemap: entry.tilemap,
@@ -175,8 +180,8 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
         stood,
       });
     },
-    dungeonNodesOf({ dungeon, day, confirmed, tables, wall }) {
-      return isOpen() ? standDungeonGemVein({ dungeon, day, confirmed, tables, wall }) : [];
+    dungeonNodesOf({ dungeon, day, confirmed, specs, tables, wall }) {
+      return isOpen() ? standDungeonGemVein({ dungeon, day, confirmed, prospector: isProspector(specs), tables, wall }) : [];
     },
     /** Its rock is a model, so it stands no flats. */
     flatsOf: () => [],
@@ -201,7 +206,7 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       const specialisation = specs('mining')[50];
       const isDeep = node.what === DEEP_GEM_VEIN;
       if (isDeep && specialisation === 'deep-delver') return { ...size, reach: DEEP_DELVER_M };
-      return specialisation === 'prospector' ? { ...size, reach: isDeep ? PROSPECT_DEEP_M : PROSPECT_M } : size;
+      return isProspector(specs) ? { ...size, reach: isDeep ? PROSPECT_DEEP_M : PROSPECT_M } : size;
     },
     overworldOne: gemNodeName,
     nodeName: gemNodeName,

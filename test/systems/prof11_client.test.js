@@ -362,7 +362,7 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
   try {
     both.buttons().find((b) => b.textContent === 'Tools').onclick();
     both.buttons().find((b) => b.textContent.startsWith('Fishing-Net')).onclick();
-    both.button('Craft').onclick();
+    both.button('Start sewing').onclick();
     assert.ok(_loomForTests().act, 'the stitch under way');
     both.draw();
     assert.match(both.text(), /Your hands are at the loom\. Finish there first\./);
@@ -512,7 +512,7 @@ test('PROF11 wiring: the mason\'s bench a General Store\'s (open for trade) or a
   assert.match(w, /smelt: async \(recipe, count, \{ clean = false \} = \{\}\) => \{/);
   assert.match(w, /const r = await profBook\.smelt\(recipe, count, \{ clean, pay: press\.pay \}\);/);
   assert.match(w, /const xpWord = professionName\(smeltRecipe\(r\.data\.recipe\)\?\.xp \?\? 'smithing'\);/);
-  assert.match(w, /: id\.startsWith\('cut:'\) \? 'Cut' : id\.startsWith\('mix:'\) \? 'Mixed' : alch \? 'Transmuted into' : 'Smelted';/);   // PIN MOVED (PROF12): the Transmuter's word between
+  assert.match(w, /const verb = workVerbOf\(String\(r\.data\.recipe\)\);/);
   const b = src('src/net/profBook.js');
   assert.match(b, /const r = await ask\(\(\) => door\.smelt\(c, recipe, count, m\.id, clean === true, m\.st \?\? null\)\);/);
   const svc = src('server-account/src/professions.js');

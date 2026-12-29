@@ -98,7 +98,7 @@ test('AUDIT 32 P1: a stitch and a strike judged at the press\'s own moment (`lea
   const p = pages();
   try {
     pickShirt(p);
-    p.btn('Craft').onclick();
+    p.btn('Start sewing').onclick();
     const act = _loomForTests().act;
     const stitch = p.btn('Stitch');
     stitch.onpointerdown({ preventDefault() {} });
@@ -120,17 +120,17 @@ test('AUDIT 32 P2/P4: one act a page - the loom\'s Craft held while the anvil\'s
   const p = pages();
   try {
     p.btn('Dagger').onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-    p.btn('Craft').onclick();   // the anvil's heat begins
+    p.btn('Heat the metal').onclick();   // the anvil's heat begins
     assert.ok(p.btn('Strike'), 'the heat under way');
     pickShirt(p);
-    const loomCraft = p.buttons().filter((b) => b.textContent === 'Craft').at(-1);
+    const loomCraft = p.btn('Start sewing');
     assert.equal(loomCraft.disabled, true, 'the loom waits');
     assert.match(p.text(), /Your hands are at the anvil\. Finish there first\./);
     assert.equal(docKeys.size, 1, 'one act, one loop');
     setDownProfAct();
     p.draw();
     pickShirt(p);
-    p.buttons().filter((b) => b.textContent === 'Craft').at(-1).onclick();   // the stitch now
+    p.btn('Start sewing').onclick();   // the stitch now
     const act = _loomForTests().act;
     key({ repeat: true });
     assert.equal(act.state.stitches.length, 0, 'a repeat is no press');
@@ -146,7 +146,7 @@ test('AUDIT 32 P5: the loom\'s cures held while it sews; a craft in flight keeps
   const p = pages({ craft: () => new Promise((r) => { answerCraft = r; }) });
   try {
     pickShirt(p);
-    p.btn('Craft').onclick();
+    p.btn('Start sewing').onclick();
     assert.equal(p.btn('Cure').disabled, true, 'held under the stitch');
     setDownProfAct();
     p.draw();
@@ -233,7 +233,7 @@ test('AUDIT 32 P12: Escape sets an act under way down before it closes the windo
   const p = pages();
   try {
     pickShirt(p);
-    p.btn('Craft').onclick();
+    p.btn('Start sewing').onclick();
     assert.equal(profActUnderWay(), true);
     assert.equal(setDownProfAct(), true);
     assert.deepEqual([profActUnderWay(), setDownProfAct()], [false, false]);

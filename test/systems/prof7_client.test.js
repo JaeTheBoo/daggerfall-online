@@ -441,15 +441,19 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);
   // PLAIN-ODDS: a Leatherworker's leather says its step, and the plain stitch's line stands for anyone else's
   const loomTrack = tracks.get('outfitting');
-  const ODDS_EVEN = 'Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (10) is above the recipe\'s (10). Press every stitch on the beat to raise the result one quality.';
+  const EVEN = /20%Crude60%Standard20%Fine0%Superior0%Masterwork/, RAISED = /0%Crude20%Standard60%Fine20%Superior0%Masterwork/;
+  const STEP = /The odds include 1 step up from your specialization, your materials or your guild's halls\./;
   press('Leather');
   buttons().find((b) => b.textContent.startsWith('Cuirass')).onclick();
   assert.match(text(), /Leather Cuirass - rank 10/);
-  assert.ok(text().includes(ODDS_EVEN) && !text().includes('Being a'), text());
+  assert.match(text(), EVEN);
+  assert.doesNotMatch(text(), STEP);
+  assert.match(text(), /Sew all eight stitches on the beat to raise the quality one step\./);
   loomTrack.specs[50] = 'leatherworker'; draw();
-  assert.ok(text().includes(`${ODDS_EVEN} Being a Leatherworker raises leather one more.`), text());
+  assert.match(text(), RAISED, 'a Leatherworker\'s step counted in the odds');
+  assert.match(text(), STEP);
   loomTrack.specs[50] = 'tailor'; draw();
-  assert.ok(text().includes(ODDS_EVEN) && !text().includes('Being a'), 'a Tailor\'s step is clothing\'s alone');
+  assert.match(text(), EVEN, 'a Tailor\'s step is clothing\'s alone');
   loomTrack.specs[50] = null;
   press('Clothing');
   assert.ok(buttons().some((b) => b.textContent === 'Women\'s' && b.className.includes(' on')), 'the player\'s own clothing first');
@@ -462,18 +466,19 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.match(shirt.textContent, /can make from raw/);
   shirt.onclick();
   assert.match(text(), /Wool Short Shirt - rank 10/);
-  buttons().find((b) => b.parentNode?.className?.includes('prof-made') && b.textContent === 'Linen').onclick();
+  const cloths = () => buttons().filter((b) => b.parentNode?.className?.includes('prof-made')).map((b) => b.textContent);
+  buttons().find((b) => b.parentNode?.className?.includes('prof-made') && b.textContent.startsWith('Linen')).onclick();
   assert.match(text(), /Linen Short Shirt - rank 0/);
   loomTrack.specs[50] = 'tailor'; draw();   // PLAIN-ODDS: a Tailor's clothing says its step
-  assert.ok(text().includes('Quality chances: Standard 50% | Fine 40% | Superior 10%. They get better the further your rank (10) is above the recipe\'s (0). Press every stitch on the beat to raise the result one quality. Being a Tailor raises clothing one more.'), text());
+  assert.match(text(), /0%Crude0%Standard50%Fine40%Superior10%Masterwork/);
   loomTrack.specs[50] = null; draw();
-  assert.deepEqual(buttons().filter((b) => b.parentNode?.className?.includes('prof-made')).map((b) => b.textContent), ['Linen', 'Wool', 'Silk - rank 40', 'Standard-bearer\'s Silk - rank 55'], 'CRAFT2: its four cloths, the two past the rank naming it');
+  assert.deepEqual(cloths(), ['Linen1 gem', 'Wool1 gem', 'SilkOpens at rank 40', 'Standard-bearer\'s SilkOpens at rank 55'], 'CRAFT2: its four cloths, the two past the rank naming it');
   await press('Buy 2 from the Weavers - 4 silver');
   assert.deepEqual(bought, [['cloth:linen', 2, 'weavers']]);
   assert.deepEqual(GARMENT_WORDS(buttons()), ['Undyed', 'Blue', 'Grey', 'Red', 'Dark Brown', 'Purple', 'Light Brown', 'White', 'Aquamarine', 'Yellow', 'Green']);
   assert.equal(dyeWord(3), 'Dark Brown');
   press('Aquamarine');
-  press('Craft');
+  press('Start sewing');
   const bar = root.querySelector('.prof-heatbar');
   assert.ok(bar, 'the stitch\'s bar');
   assert.match(text(), /The stitch: press on the beat, 8 in a row/);
@@ -554,8 +559,6 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(w, /stitchBand: \(\) => stitchBand\(\{ agility: liveStat\(playerEntity, 'agility'\), speed: liveStat\(playerEntity, 'speed'\) \}\),/);
   assert.match(w, /clothing: \(\) => \(playerEntity\?\.gender === 'female' \? 'WomensClothing' : 'MensClothing'\),/);
   assert.match(w, /: profession === 'outfitting'\n\s*\? \{ here: \(\) => modes\?\.loomHere\?\.\(\) \?\? null, a: 'a loom', who: 'tailor', noun: 'loom', kept: LOOM_KEPT_TEXT, xp: 'Outfitting' \}/);   // PIN MOVED (AUDIT PROF-541 R2-C2): no station's own busy word
-  // PIN MOVED (PROF11): a work at the mason's bench asks it first
-  assert.match(w, /const f = \(alch \? host\.modes\?\.alchemyHere\?\.\(\) : mason \? host\.modes\?\.masonHere\?\.\(\) : loom \? host\.modes\?\.loomHere\?\.\(\) : bench \? workbenchHere\(\) : host\.modes\?\.forgeHere\?\.\(\)\) \?\? null;/);   // PIN MOVED (PROF12): the alchemy station's transmutations first; PIN MOVED (CARP-YARD): a saw at a joinery's bench too
   assert.match(w, /const who = counter === 'furnisher' \? 'furnisher' : counter === 'weavers' \? 'Weavers' : counter === 'apothecaries' \? 'Apothecaries' : 'smith';/);   // PIN MOVED (PROF12): the Apothecaries'
   // PIN MOVED (BAG1): the rot's options are one function now, the pack's withdrawal's and the bag's mint's alike
   assert.match(w, /const carryOpts = \(key\) => \(\{ slowRot: key === 'food:meat' && profBook\?\.track\('hunting'\)\?\.specs\?\.\[100\] === 'butcher', noRot: /);   // PIN MOVED (PROF9): a Provisioner's provisions beside the Butcher's meat
@@ -576,7 +579,7 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.doesNotMatch(idx, /'prof-hunt-cap':/);
   const c = src('src/net/accountClient.js');
   // SEAT2b part two (PIN MOVED): and the held town the station stands in (`seat`, its crafting halls' steps)
-  assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(cracked === true \? \{ cracked: true \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (PROF10): a Lapidary's `cracked` gem; PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
+  assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
   for (const word of ['prof-hunt-cap', 'prof-hunt-high', 'prof-foe', 'prof-dye']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);

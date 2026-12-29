@@ -1,11 +1,7 @@
-// CLOTH-GEMS (2026-10-25; the player SaberGGaming's "Profession oversights", the owner: "No band aids") - EVERY GEM'S GRADE
-// AT THE JEWELLER'S BENCH. The jeweller took DFU's eight and the Pearl alone; the port's graded gems (Chipped, Flawed,
-// Flawless, Perfect - templates 1900-1931, systems/gems.js) were pack-only socket loot and no material at all. The
-// owner's decision: accept every grade. Each grade has a material key (net/professionLaw.js GRADED_GEMS) that enters the
-// Stores by the loose door alone (net/bagLaw.js looseOrder), a recipe id a grade (net/recipeLaw.js JEWEL_GEMS -
-// 'ring:gold:flawless-ruby'), the first-craft key still the pattern at its tier, and a gem's points its grade's own ladder
-// (gemPointsPct over systems/loot/gemGrades.js GEM_GRADE_PRICE). The law, then the real Worker over node:sqlite.
-// bible/06-Systems/Professions-Arc.md 50; bible/06-Systems/Gem-Sockets.md 7.
+// Every gem's grade as a material. Each graded gem (Chipped, Flawed, Flawless, Perfect: templates 1900 to 1931,
+// systems/gems.js) has a key in the Stores that comes in by the loose door alone (net/bagLaw.js looseOrder). A craft sets
+// one in a piece that takes gems, and an accessory of an older recipe that named its gem keeps that gem's points. The law,
+// then the real Worker over node:sqlite.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -15,8 +11,8 @@ import {
   MINED_KEYS, withdrawable, PEARL, SIEGE_GEM,
 } from '../../src/net/professionLaw.js';
 import {
-  JEWEL_GEMS, JEWELCRAFTING_RECIPES, recipeById, gemWord, gemPointsPct, jewelPointsPct, jewelPoints, takesCracked, firstCraftKey,
-  firstCraftKin, firstCraftPays, GEM_POINTS, JEWEL_HAND_GEMCUTTER, firstCraftXp,
+  JEWEL_GEMS, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES, recipeById, gemWord, gemPointsPct, jewelPointsPct, jewelPoints, firstCraftKey,
+  firstCraftKin, GEM_POINTS, JEWEL_HAND_GEMCUTTER,
 } from '../../src/net/recipeLaw.js';
 import { GEM_IDS, GEM_ROW_GRADES, GEM_GRADE_PRICE, GEM_NAMES, gemId, gemTemplateOf, gradedGemPrice } from '../../src/systems/loot/gemGrades.js';
 import { looseOrder, LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
@@ -25,6 +21,7 @@ import { writMaterialOk } from '../../src/net/writLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { GEM_GRADE_ROWS } from '../../src/systems/gems.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 
@@ -59,35 +56,29 @@ test('CLOTH-GEMS law: THE LOOSE DOOR ALONE - a graded gem is a material a statio
   assert.equal(LOOSE_ORIGIN, 'loose');
 });
 
-test('CLOTH-GEMS law: EVERY GRADE AT THE JEWELLER\'S BENCH - 41 gems, a recipe each in every piece that sets one, its id the gem\'s grade and kind; the first-craft key still the piece and base at its tier, no key new; a gem\'s points its grade\'s ladder - Chipped 2.5 and Flawed 5 below the plain 10, Flawless 20 and Perfect 40 above - a Gemcutter\'s +10 beside it whole; a Lapidary\'s cracked gem for a plain one alone (mutants: a grade left out, the ladder flat, the cracked gem anywhere)', () => {
-  assert.deepEqual(JEWEL_GEMS, [...GEMS.map((g) => g.key), PEARL.key, ...GRADED_GEMS.map((g) => g.key)]);
+test("an accessory of an older recipe keeps its gem's points by its grade, whole beside a Gemcutter's; every recipe of a piece in a metal is one first craft", () => {
   assert.equal(JEWEL_GEMS.length, 41);
-  for (const g of GRADED_GEMS) {
-    for (const id of [`ring:gold:${g.key.slice(4)}`, `mark:silver:${g.key.slice(4)}`, `amulet:platinum:${g.key.slice(4)}`, `clothamulet:linen:${g.key.slice(4)}`, `wand:ironwood:${g.key.slice(4)}`]) {
-      const r = recipeById(id);
-      assert.ok(r && r.gem === g.key && r.inputs.some((i) => i.key === g.key), id);
+  for (const gem of GRADED_GEMS) {
+    const word = gem.key.slice('gem:'.length);
+    for (const id of [`ring:gold:${word}`, `mark:silver:${word}`, `amulet:platinum:${word}`, `clothamulet:linen:${word}`, `wand:ironwood:${word}`]) {
+      const recipe = recipeById(id);
+      assert.ok(recipe?.gem === gem.key && recipe.retired === true, id);
     }
   }
-  assert.deepEqual(['name', 'madeOf', 'tier', 'rank'].map((f) => recipeById('ring:gold:flawless-ruby')[f]), ['Gold Flawless Ruby Ring', 'Gold Flawless Ruby', 3, 25]);
-  // the first-craft keys: pattern@tier, the very set the plain gems made
+  assert.deepEqual(['name', 'madeOf', 'tier', 'rank'].map((field) => recipeById('ring:gold:flawless-ruby')[field]), ['Gold Flawless Ruby Ring', 'Gold Flawless Ruby', 3, 25]);
   const keys = new Set(JEWELCRAFTING_RECIPES.map(firstCraftKey));
-  const plain = new Set(JEWELCRAFTING_RECIPES.filter((r) => gemGradeOfKey(r.gem) !== null ? gemGradeOfKey(r.gem) === 'plain' : true).map(firstCraftKey));
-  assert.deepEqual([...keys].sort(), [...plain].sort());
-  assert.equal(keys.size, 20);
-  assert.equal(firstCraftKey(recipeById('ring:gold:perfect-ruby')), 'ring@3');
-  assert.ok(firstCraftKin(recipeById('ring:gold:perfect-ruby')).includes('ring:gold:ruby'), 'a Perfect Ruby Ring after a Ruby Ring is no first');
-  assert.ok(JEWELCRAFTING_RECIPES.every((r) => firstCraftPays(r)), 'a jewel is never S1\'s');
-  // the points, by grade
+  assert.equal(keys.size, 18, 'a first for each piece in each metal');
+  const older = RETIRED_JEWEL_RECIPES.filter((recipe) => recipe.metal).map(firstCraftKey);
+  assert.ok(older.every((key) => keys.has(key)), 'an older recipe made the same first');
+  assert.deepEqual(firstCraftKin(recipeById('ring:gold:set')), ['ring:gold:set']);
   assert.deepEqual(GEM_GRADE_PRICE, { chipped: 0.25, flawed: 0.5, plain: 1, flawless: 2, perfect: 4 });
   assert.equal(GEM_POINTS, 10);
-  assert.deepEqual(['chipped', 'flawed', 'plain', 'flawless', 'perfect'].map((gr) => gemPointsPct(`gem:${gemId('ruby', gr)}`)), [2.5, 5, 10, 20, 40]);
+  assert.deepEqual(['chipped', 'flawed', 'plain', 'flawless', 'perfect'].map((grade) => gemPointsPct(`gem:${gemId('ruby', grade)}`)), [2.5, 5, 10, 20, 40]);
   assert.deepEqual([gemPointsPct(PEARL.key), gemPointsPct(SIEGE_GEM.key), gemPointsPct('metal:gold'), gemPointsPct(null)], [10, 10, 0, 0]);
-  const pct = (id, hand = null) => jewelPointsPct(recipeById(id), hand);
-  assert.deepEqual(['chipped-ruby', 'flawed-ruby', 'ruby', 'flawless-ruby', 'perfect-ruby'].map((g) => pct(`ring:gold:${g}`)), [12.5, 15, 20, 30, 50], 'Gold\'s 10 and the stone\'s');
-  assert.deepEqual(['chipped-ruby', 'perfect-ruby'].map((g) => pct(`ring:silver:${g}`, JEWEL_HAND_GEMCUTTER)), [12.5, 50], 'a Gemcutter\'s +10, whole');
+  const share = (id, hand = null) => jewelPointsPct(recipeById(id), hand);
+  assert.deepEqual(['chipped-ruby', 'flawed-ruby', 'ruby', 'flawless-ruby', 'perfect-ruby'].map((gem) => share(`ring:gold:${gem}`)), [12.5, 15, 20, 30, 50], "the metal's older 10 and the stone's");
+  assert.deepEqual(['chipped-ruby', 'perfect-ruby'].map((gem) => share(`ring:silver:${gem}`, JEWEL_HAND_GEMCUTTER)), [12.5, 50], "a Gemcutter's 10, whole");
   assert.deepEqual(['ring:gold:chipped-jade', 'ring:gold:jade', 'ring:gold:perfect-jade'].map((id) => jewelPoints(recipeById(id), 1800)), [2025, 2160, 2700]);
-  assert.deepEqual([takesCracked(recipeById('ring:gold:ruby')), takesCracked(recipeById('ring:gold:pearl')), takesCracked(recipeById('ring:gold:perfect-ruby')), takesCracked(recipeById('ring:gold:chipped-ruby'))],
-    [true, true, false, false], 'a cracked stone stands in for a plain gem, never a graded one');
 });
 
 /** The real Worker: a seated character, its Stores and track written as the service keeps them. */
@@ -105,12 +96,12 @@ async function stand() {
   const setXp = (xp, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'jewelcrafting', ?, NULL, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec100 = excluded.spec100`).run(mac.id, mac.character, xp, spec100, NOON);
   const put = (material, qty, order = 'work') => s.call('/v1/stores/deposit', { character: mac.character, material, qty, held: qty, order, rid: rid() }, mac.secret);
-  const cut = (recipe, extra = {}) => s.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra }, mac.secret);
+  const cut = (recipe, extra = {}) => s.call('/v1/prof/craft', { character: mac.character, recipe, clean: false, name: 'Silverthorn', mint: MINT_VERSION, rid: rid(), ...extra }, mac.secret);
   const fund = (marks) => raw.prepare('INSERT INTO marks (account, balance) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET balance = excluded.balance').run(mac.id, marks);
   return { s, raw, mac, rid, stores, give, setXp, put, cut, fund, done: () => { Date.now = realNow; } };
 }
 
-test('CLOTH-GEMS service: a Flawless Ruby from the pack comes in by the loose door and is set in a Gold Ring - the piece walled to gold as every loose good\'s, its first the Ring\'s at tier 3; the counted doors move none; a withdrawal gives it back; no buy order and no Stores listing names a graded gem; a Lapidary\'s cracked gem is no Perfect; a Wand\'s 82 kin are one bind (mutants: the kin\'s bind, the market\'s wall)', async () => {
+test('the service: a Flawless Ruby from the pack comes in by the loose door and is set in a Gold Ring, a piece walled to gold as every loose good\'s and its first the Ring\'s in Gold; the counted doors move none; a withdrawal gives it back; no buy order and no Stores listing names a graded gem; an older recipe is refused', async () => {
   const w = await stand();
   try {
     const { raw, mac, stores, give, setXp, put, cut, fund, s, rid } = w;
@@ -122,13 +113,13 @@ test('CLOTH-GEMS service: a Flawless Ruby from the pack comes in by the loose do
     assert.deepEqual([loose.status, loose.body.loose, stores('gem:flawless-ruby')], [200, 2, [[LOOSE_ORIGIN, 2]]]);
     give('metal:gold', 'own', 3);
     setXp(26 * 26 * 10);
-    const ring = await cut('ring:gold:flawless-ruby');
+    const ring = await cut('ring:gold:set', { gems: ['gem:flawless-ruby'] });
     assert.equal(ring.status, 200, JSON.stringify(ring.body));
-    assert.deepEqual([ring.body.recipe, ring.body.first, ring.body.firstPaid, stores('gem:flawless-ruby'), stores('metal:gold')], ['ring:gold:flawless-ruby', true, true, [[LOOSE_ORIGIN, 1]], [['own', 2]]]);
+    assert.deepEqual([ring.body.recipe, ring.body.first, ring.body.firstPaid, stores('gem:flawless-ruby'), stores('metal:gold')], ['ring:gold:set', true, true, [[LOOSE_ORIGIN, 1]], [['own', 2]]]);
     const p = raw.prepare('SELECT recipe, bought_with, loose FROM products WHERE provenance = ?').get(ring.body.pieces[0].provenance);
-    assert.deepEqual([p.recipe, p.bought_with, Number(p.loose)], ['ring:gold:flawless-ruby', 'gold', 1], 'a piece of loose goods: for gold alone');
-    const again = await cut('ring:gold');
-    assert.deepEqual([again.status, again.body.first], [200, false], 'the Ring at tier 3 was made - one first, whatever the gem\'s grade');
+    assert.deepEqual([p.recipe, p.bought_with, Number(p.loose)], ['ring:gold:set', 'gold', 1], 'a piece of loose goods: for gold alone');
+    const again = await cut('ring:gold:set');
+    assert.deepEqual([again.status, again.body.first], [200, false], 'the Ring in Gold was made: one first, whatever its gems');
     // a withdrawal gives the loose gem back to the pack, uncounted
     const back = await s.call('/v1/stores/withdraw', { character: mac.character, material: 'gem:flawless-ruby', qty: 1, held: 0, carry: true, rid: rid() }, mac.secret);
     assert.deepEqual([back.status, back.body.qty, stores('gem:flawless-ruby'), back.body.carried?.own ?? 0], [200, 1, [], 0]);
@@ -142,22 +133,12 @@ test('CLOTH-GEMS service: a Flawless Ruby from the pack comes in by the loose do
     await put('gem:chipped-jade', 1);
     const list = await s.call('/v1/market/list', { character: mac.character, region: DF, kind: 'material', material: 'gem:chipped-jade', units: 1, price: 5, hubs: HUBS, rid: rid() }, mac.secret);
     assert.equal(list.body.error, 'bad-material');
-    // a Lapidary's cracked gem stands in for a plain gem alone
+    // the recipes that named their gem are closed, and a Siege-cracked Gem is no gem a craft sets
     setXp(100 * 100 * 10, 'lapidary');
     give('gem:siege', 'own', 1);
-    assert.equal((await cut('ring:gold:perfect-ruby', { cracked: true })).body.error, 'prof-lapidary');
-    assert.equal((await cut('ring:gold:emerald', { cracked: true })).status, 200);
-    // a Wand's pattern at tier 6 is 82 recipes - read as one bind (at rank 70, the Wand's own, with room for its XP)
-    setXp(70 * 70 * 10);
-    give('plank:ironwood', 'own', 2);
-    give('plank:ghostwood', 'own', 2);
-    await put('gem:perfect-amber', 1);
-    const wand = await cut('wand:ironwood:perfect-amber');
-    assert.deepEqual([wand.status, wand.body.first, wand.body.xp], [200, true, 6 * 20 + 2000], JSON.stringify(wand.body));
-    assert.equal(firstCraftXp(recipeById('wand:ironwood:perfect-amber')), 2000, 'Jewelcrafting\'s first-make share');
-    give('gem:ruby', 'own', 1);
-    const second = await cut('wand:ghostwood:ruby');
-    assert.deepEqual([second.status, second.body.first], [200, false], 'the other wood, a plain gem: the same first');
+    assert.equal((await cut('ring:gold:perfect-ruby')).body.error, 'bad-recipe');
+    assert.equal((await cut('ring:gold:set', { gems: ['gem:siege'] })).body.error, 'prof-gems');
+    assert.deepEqual(stores('gem:siege'), [['own', 1]]);
   } finally {
     w.done();
   }

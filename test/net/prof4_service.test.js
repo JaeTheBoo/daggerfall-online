@@ -13,7 +13,7 @@ import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { trees, tree, nodeKey, TREE_YIELD } from '../../src/net/nodeLaw.js';
 import { xpForRank, harvestXp, cutsMax, STOCK_MAX } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp, PROVENANCE_RE, RAM_KIT_RANK } from '../../src/net/recipeLaw.js';
-import { readProductRecord } from '../../src/net/productRecord.js';
+import { MINT_VERSION, readProductRecord } from '../../src/net/productRecord.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 
@@ -73,7 +73,7 @@ const chop = (who, n, extra = {}) => ({
   character: who.character, node: n.key, kind: 'logs', climate: n.climate, region: n.region, act: { cuts: 0, clean: false },
   at: _now - 2, rid: rid(), ...extra,
 });
-const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra });
+const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', mint: MINT_VERSION, rid: rid(), ...extra });
 
 // ─── A TREE ──────────────────────────────────────────────────────────
 

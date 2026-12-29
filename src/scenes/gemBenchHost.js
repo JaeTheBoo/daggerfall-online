@@ -1,0 +1,22 @@
+// @ts-check
+// What the running game hands the stations' pages for a craft with gems (ui/professions/profPages.js): whether gems are
+// open to this player, a piece's picture before it is made, and the player's hand and ears at the grinding wheel.
+import { grindBand } from '../net/recipeLaw.js';
+import { createGrindEar, installGrindSounds } from '../systems/grindSounds.js';
+import { liveStat, lootLuck } from '../systems/statMods.js';
+import { itemPicture } from '../ui/menu/menuPicture.js';
+
+/**
+ * @param {{ book: any, player: any, audio: any }} host the professions' book, the player's entity and the sound bus
+ */
+export const createGemBench = ({ book, player, audio }) => ({
+  /** Whether gems can be set and combined. `wake` is told once if the answer is still to come. @param {() => void} [wake] */
+  gemsOpen(wake) {
+    installGrindSounds(audio); // a page that shows sockets may soon show the wheel
+    return book.regional.gemCraftingOpen(wake);
+  },
+  /** @param {any} item @param {() => void} wake told when a late picture lands @param {number} box the side of its square */
+  itemPicture: (item, wake, box) => itemPicture(item, { box, onReady: wake }),
+  grindBand: () => grindBand({ willpower: liveStat(player, 'willpower'), luck: lootLuck(player) }),
+  grindEar: createGrindEar(audio),
+});

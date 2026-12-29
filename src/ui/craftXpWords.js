@@ -198,6 +198,15 @@ export const dishFirstLine = (r, profession, pay = {}, clean = 0, owed = null) =
             )
         : '');
 
+/** What combining gems once pays, on the jeweler's Combine tab. @param {{ unitXp: number }} work @param {string} profession the track's name @param {CraftPay} [pay] */
+export function combineXpLine({ unitXp }, profession, pay = {}) {
+  const xp = scaleXp(unitXp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.combine.xp', '{xp} {profession} experience for every three gems.', { xp, profession })
+  );
+}
+
 /**
  * The mason's bench's works' first-time line: the first cut and the first mix each lay on their first's XP (FIRST-BUDGET:
  * Building's first-make share, each work's, workFirstXp - the service's, keyed by the work, professions.js smeltAtForge;

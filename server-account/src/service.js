@@ -1017,6 +1017,7 @@ export const ROUTES = new Set([
   '/v1/prof/specialize',
   '/v1/prof/smelt',
   '/v1/prof/craft',
+  '/v1/prof/wild', // a craft's Wild gem, its affix picked (gemCraft.js)
   '/v1/prof/stock',
   '/v1/stores/withdraw',
   '/v1/writs/list',

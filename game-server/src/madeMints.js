@@ -4,7 +4,7 @@
 // record, a brew's potions and a material's units as the station and the Stores mint them, a haul's and a hunt's
 // trophy as the harvest's answer mints them, a temper and a reforge laid on the home's own copy of the piece. The home compares them with what its page holds; nothing here reads a save.
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
-import { readProductRecord } from '../../src/net/productRecord.js';
+import { readProductRecord, madeOfClaims } from '../../src/net/productRecord.js';
 import { mintPiece, temperItem, reforgeItem } from '../../src/systems/smithItems.js';
 import { brewItems, mixedPotionOf } from '../../src/systems/alchemyItems.js';
 import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
@@ -31,7 +31,7 @@ function pieceOf(rec) {
   const c = readProductRecord(rec);
   if (!c) return null;
   const mint = (/** @type {boolean} */ marked) =>
-    mintPiece({ recipe: c.r, quality: c.q, seed: c.c, maker: c.m, marked, dye: c.u ?? null, hand: c.f ?? null, version: c.v ?? 0, lines: c.l ?? null }, c.p);
+    mintPiece({ ...madeOfClaims(c), marked }, c.p);
   const it = mint(c.a === 1);
   const unnamed = it && c.a !== 1 && c.m == null ? mint(true) : null;
   return it ? { it, ...(unnamed && unnamed.marked === true ? { alt: [unnamed] } : {}) } : null;

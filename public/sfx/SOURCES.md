@@ -61,6 +61,10 @@ diffuse bloom mixed under it, its sparkle's flicker evened out with a slow 3:1 c
 450 ms fade out. It is kept at **22050 Hz 16-bit mono** rather than baked to 11025 Hz 8-bit: 84% of its energy lies
 over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be filled in by the owner before merge.**
 
+The `gem-*.wav` files are the gem grinding's (`src/systems/grindSounds.js`): the wheel, a facet ground clean and a facet
+spoiled. RECORDED: each is cut from the recordings the table names, made level and baked to the same format. The game
+credits them on its About screen (`src/systems/foundSounds.json`).
+
 | file | slot | source | by | license | why |
 | --- | --- | --- | --- | --- | --- |
 | `fire-shotgun.wav` | fire | [Shotgun Shot 03.wav](https://freesound.org/people/LilMati/sounds/473846/) | LilMati | CC0 | a 6ms transient - the cleanest crack in the set, and the reason it is the default |
@@ -188,3 +192,6 @@ over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be f
 | `town-anvil-1.wav` | town: a smithy | [blacksmithhammer.wav](https://opengameart.org/content/blacksmiths-hammer) | VishwaJai | CC0 | one hammer blow on an anvil, ringing - a smithy at work |
 | `town-anvil-2.wav` | town: a smithy | [forger_0.ogg](https://opengameart.org/content/hammer-on-anvil) | themightyglider | CC0 | a run of blows on an anvil, a smith's rhythm |
 | `spell-heal.wav` | heal impact | `02_Heal_02.wav`, supplied by the project owner (2026-10-05) | TO FILL IN | TO FILL IN | the heal the player picked as perfect, softened and smoothed; kept at 22050 Hz 16-bit so its shimmer survives |
+| `gem-wheel.wav` | gem grinding: the wheel | [Sharpening the wood planer (lutherie)](https://commons.wikimedia.org/wiki/File:WWS_Sharpeningthewoodplanerlutherie.ogg) | Work With Sounds / La Fonderie | CC BY 4.0 | a guitar maker sharpens a blade on a wet grindstone; cut, made level and looped |
+| `gem-facet-clean.wav` | gem grinding: a facet ground clean | [Sharpening machine “Feinpließtbock”](https://commons.wikimedia.org/wiki/File:WWS_SharpeningmachineFeinplietbock.ogg) and [Vase, Dings](https://archive.org/details/designers-choice-complete) | Work With Sounds / Konrad Gutkowski; Nicholas A. Judy | CC BY 4.0; CC0 | a soft grind and a ring of glass, cut and mixed |
+| `gem-facet-spoiled.wav` | gem grinding: a facet spoiled | [Axe grinder](https://commons.wikimedia.org/wiki/File:WWS_Axegrinder.ogg) | Work With Sounds / Torsten Nilsson | CC BY 4.0 | a harsh bite of a grindstone, cut and made level |

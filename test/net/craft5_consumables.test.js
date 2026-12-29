@@ -135,8 +135,8 @@ test('CRAFT5 MEASURED: a dish\'s buff and a Potent potion stand together - the F
 
 test('CRAFT5 the anvil\'s kit box: its quality odds, and the reach a Superior or Masterwork kit gives', () => {
   const p = src('src/ui/professions/profPages.js');
-  assert.match(p, /if \(rollsQuality\(r\) && recipeOpen\(r, rank\)\) \{   \/\/ CRAFT5: a Repair Kit's quality too/);
-  assert.match(p, /if \(r\.kind === 'kit'\) box\.append\(el\('p', 'px-note', KIT_REACH_LINE\)\);/);
+  assert.match(p, /if \(rollsQuality\(r\) && recipeOpen\(r, rank\)\) qualityPart\(/, 'a Repair Kit\'s quality too');
+  assert.match(p, /notesOf: \(r\) => \(r\.kind === 'kit' \? \[KIT_REACH_LINE\] : \[\]\),/);
   assert.match(p, /It repairs up to three quarters, or nine tenths with a Superior or Masterwork kit\./);
   assert.match(src('server-account/src/professions.js'), /const quality = rollsQuality\(r\)   \/\/ CRAFT5: a Repair Kit's too - its quality its reach\n/);
 });

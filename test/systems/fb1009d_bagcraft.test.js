@@ -221,7 +221,7 @@ test('BAG-CRAFT the stations read what may be worked: a Steel Longsword whose go
     assert.equal(sword?.textContent, 'Longswordcan make nowFirst-time bonus', 'the bag\'s goods, uncounted, held as they stand');   // PIN MOVED (CRAFT-HALL): its first-time bonus still to earn, starred
     sword.onclick();
     buttons().find((b) => b.textContent.startsWith('Steel')).onclick();
-    buttons().find((b) => b.textContent.startsWith('Quick craft')).onclick();
+    buttons().find((b) => b.textContent === 'Craft').onclick();
     await new Promise((r) => setTimeout(r, 5));
     assert.deepEqual(crafted, ['longsword:steel']);
   } finally { setProfessionsPages(null); setPref('gentleActs', false); resetProfPages(); root?.remove(); }

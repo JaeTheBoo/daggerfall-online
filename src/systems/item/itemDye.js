@@ -17,6 +17,7 @@
 // derived from its material where it is drawn (ui/paperDoll.js). This
 // is the one read.
 import { DYE_COLORS, DYE_TARGETS } from '../../characters/dyes.js';
+import { woodTargetOf } from '../../characters/pieceFinish.js';
 import { weaponDyeColor } from '../../characters/weapons.js';
 import { ARMOR_MATERIAL } from '../armorMaterials.js';
 
@@ -52,10 +53,11 @@ export function armorDyeColor(material) {
 
 /** DYE-ICON: WHICH SWATCH GetItemImage's ChangeDye dyes (ItemHelper.cs:473-476) - a weapon's or a piece of armour's
  *  metal one (never an artifact's: it wears its own colours, :473 `!item.IsArtifact`), a garment's cloth one, and
- *  anything else none. */
+ *  anything else none. A bow or a Staff a player made takes its wood's, which dyes its metal parts too. */
 export function itemDyeTarget(item) {
   if (!item) return null;
-  if ((item.group === 'Weapons' || item.group === 'Armor') && !item.artifact) return DYE_TARGETS.WeaponsAndArmor;
+  if ((item.group === 'Weapons' || item.group === 'Armor') && !item.artifact)
+    return woodTargetOf(item) ?? DYE_TARGETS.WeaponsAndArmor;
   if (item.group === 'MensClothing' || item.group === 'WomensClothing') return DYE_TARGETS.Clothing;
   return null;
 }

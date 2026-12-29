@@ -19,7 +19,7 @@ import { TECHNIQUE_BANDS } from '../../src/combat/technique/techniqueRoster.js';
 import { createArtifact } from '../../src/systems/loot/loot.js';
 import { readMagicDef, MAGIC_ITEM_RECORD_SIZE } from '../../src/formats/magicDef.js';
 import { mintPiece } from '../../src/systems/smithItems.js';
-import { RECIPES, MASTERWORK } from '../../src/net/recipeLaw.js';
+import { RECIPES_EVER, MASTERWORK } from '../../src/net/recipeLaw.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
@@ -39,6 +39,7 @@ const past = (where, item) => { const p = linesPastCeiling(item); assert.deepEqu
 const TOPS = Object.freeze({
   damage: 40, armor: 20, stat: 15, resist: 50, skill: 30, weight: 50, elemental: 10, leech: 10, thorns: 10, focus: 10, slayer: 30,
   standing: 8, warmth: 10, dry: 50, castSpeed: 15, potency: 15, wellspring: 10, technique: 50,
+  enchantment: 1, tradeoff: 1,   // the two a gem of a craft gives: neither has a number of its own
 });
 
 test('POWER-CEILING THE LADDER: seven rungs in their order, three rolled bands and none above the Legendary, the Legendary band\'s tops and the sigil\'s, all literal (mutants: a rung added; a top raised; a band above the Legendary)', () => {
@@ -57,7 +58,7 @@ test('POWER-CEILING THE LADDER: seven rungs in their order, three rolled bands a
 test('POWER-CEILING THE LINE LAW: a line at its kind\'s top is lawful and one past it is refused - the wire\'s own check (lootRarity.js validAffix) and the walk\'s, every kind (mutants: validAffix reading the Rare band; the walk\'s top one high)', () => {
   for (const id of Object.keys(AFFIX_KINDS)) {
     const params = kindParams(id, { group: AFFIX_KINDS[id].groups[0], templateIndex: 120 });
-    const at = { id, ...(params ? { param: params[0] } : {}), value: TOPS[id] };
+    const at = { id, ...(params ? { param: params[0] } : {}), value: TOPS[id], ...(AFFIX_KINDS[id].crafted ? { gemTable: 'ruby', strength: 'prized' } : {}) };
     assert.equal(validAffix(at), true, `${id} at its top`);
     assert.equal(validAffix({ ...at, value: TOPS[id] + 1 }), false, `${id} one past its top is no line`);
     assert.deepEqual(linesPastCeiling({ affixes: [at] }), []);
@@ -209,14 +210,15 @@ test('POWER-CEILING EVERY ITEM MINTED: the honest producers\' sweep (every loot 
 
 test('POWER-CEILING A CRAFTED LEGENDARY (MASTER-ART\'s shape): a Masterwork piece at the Legendary rung, every line its group may carry at the band\'s very top, keeps the law; one point past is refused by the walk and the wire (mutant: the walk letting the top plus one through)', () => {
   setPref('lootRarity', true);
-  const recipes = RECIPES.filter((r) => ['weapon', 'staff', 'bow', 'plate', 'chain', 'leather', 'shield', 'garment', 'jewel'].includes(r.kind)).filter((_, i) => i % 9 === 0);
+  const recipes = RECIPES_EVER.filter((r) => ['weapon', 'staff', 'bow', 'plate', 'chain', 'leather', 'shield', 'garment', 'jewel'].includes(r.kind)).filter((_, i) => i % 9 === 0);
   let minted = 0;
   for (const r of recipes) {
     const it = mintPiece({ recipe: r.id, quality: MASTERWORK, seed: 77, maker: 'Mac', version: 2 }, 'a1b2c3d4e5f60718');
     assert.ok(it, `${r.id} mints`);
     minted++;
     past(`crafted ${r.id}`, it);
-    const kinds = Object.keys(AFFIX_KINDS).filter((id) => AFFIX_KINDS[id].groups.includes(it.group) && kindParams(id, it)?.length !== 0);   // a technique only where the piece has one
+    // a technique only where the piece has one, and never an enchantment or a trade-off: no Legendary holds those
+    const kinds = Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].crafted && AFFIX_KINDS[id].groups.includes(it.group) && kindParams(id, it)?.length !== 0);
     it.rarity = 'legendary';
     it.affixes = kinds.map((id) => { const ps = kindParams(id, it); return { id, ...(ps ? { param: ps[0] } : {}), value: TOPS[id] }; });
     past(`crafted ${r.id} at the Legendary rung, every line at its top`, it);

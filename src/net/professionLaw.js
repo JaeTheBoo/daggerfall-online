@@ -33,6 +33,7 @@ import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
 import { MIX_INGREDIENTS } from './mixTables.js';
 import {
   GEM_IDS,
+  GEM_GRADES,
   GEM_ROW_GRADES,
   GEM_NAMES,
   gemId,
@@ -206,7 +207,7 @@ const OWN_CHOICES = Object.freeze({
       spec(
         'prospector',
         'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come twice as often.",
+        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m), and you find gem veins twice as often.",
       ),
       spec(
         'deep-delver',
@@ -349,12 +350,12 @@ const OWN_CHOICES = Object.freeze({
   }),
   jewelcrafting: Object.freeze({
     50: pair(
-      spec('gemcutter', 'Gemcutter', 'A set gem adds +10% enchantment points.'),
-      spec('goldsmith', 'Goldsmith', 'Silver jewelry you make has the enchantment points and worth of Gold.'),
+      spec('gemcutter', 'Gemcutter', 'When a gem gives your jewelry a Minor affix, it rolls once more. This happens once a piece.'),
+      spec('goldsmith', 'Goldsmith', 'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.'),
     ), // RPT1026-PROGRESS: "Silver counts as Gold" read as Silver standing in for Gold in a recipe, which it never did (recipeLaw.js jewelHand)
     100: pair(
       spec('master-jeweller', 'Master Jeweler', 'Jewelry Masterwork chance +5%.'),
-      spec('lapidary', 'Lapidary', 'Siege-cracked Gems set as any gem.'),
+      spec('lapidary', 'Lapidary', 'A failed socket try does not use up its gem.', 'sockets'),
     ),
   }),
 });
@@ -1681,6 +1682,27 @@ export const TRANSMUTE_RECIPES = Object.freeze(
 /** PROF12: whether a work's choice (`r.spec` - the Transmuter's) stands for a track's choices (specsAt's `{ 50, 100 }`) -
  *  every work that asks none is open. */
 export const workSpecOk = (r, specs) => !r?.spec || specs?.[r.spec.rank] === r.spec.id;
+/** How many gems of one kind and grade combine into one of the next grade. */
+export const COMBINE_IN = 3;
+/** The Jewelcrafting experience a gem combined gives, by its grade. A Perfect gem is only found, so none is combined. */
+const COMBINE_XP = Object.freeze({ flawed: 5, plain: 10, flawless: 15 });
+/** The works that combine gems at the jeweler's station, kind by kind and each from the grade below it. `unitXp` is the
+ *  experience a unit gives at any rank; the account service refuses them while gems are closed to crafting. */
+export const COMBINE_RECIPES = Object.freeze(
+  GEM_IDS.flatMap((kind) =>
+    Object.entries(COMBINE_XP).map(([grade, unitXp]) => {
+      const below = GEM_GRADES[GEM_GRADES.indexOf(grade) - 1];
+      const made = gemId(kind, grade);
+      return Object.freeze({
+        ...recipe(`combine:${made}`, `gem:${made}`, [[`gem:${gemId(kind, below)}`, COMBINE_IN]], {
+          station: 'jewel',
+          xp: 'jewelcrafting',
+        }),
+        unitXp,
+      });
+    }),
+  ),
+);
 /** Every work of the forge, the workbench and the loom - PROF11: and the mason's bench; PROF12: and the alchemy station's
  *  transmutations - by its id. */
 export const WORK_RECIPES = Object.freeze([
@@ -1692,6 +1714,7 @@ export const WORK_RECIPES = Object.freeze([
   ...SPIN_RECIPES,
   ...MASON_RECIPES,
   ...TRANSMUTE_RECIPES,
+  ...COMBINE_RECIPES,
 ]); // CLOTH-GEMS: the loom's Linen and Wool
 /** The retired southern linen weave answers as the northern, so a kept ask of it still reads. */
 const RETIRED_WORKS = Object.freeze({ 'weave:linen-south': 'weave:linen-north' });

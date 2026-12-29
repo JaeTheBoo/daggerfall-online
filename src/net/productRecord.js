@@ -22,6 +22,8 @@
 //           ARMOR-LEAN); 4 a jewel's skill lines leaning to the bare hand's two as well (MINT_V_JEWEL_KIN, JEWEL-KIN); 5 a
 //           Master's work, its lines signed in `l` (MINT_V_MASTER). Stamped with the version the craft's client mints
 //           (craftMintVersion); absent on every record made before, which mints as it always did
+//         g the affixes of a piece made with gems (gemCraftLaw.js gemLinesOf), x what chaos did to the piece, z a cursed
+//           one's drawback as `[type, param]` (MINT_V_GEMCRAFT)
 //
 // ONE KEY, SEVERAL THINGS, NEVER CONFUSED: the identity key signs tokens (`v1`) and orders; this is `p1`, the version
 // inside the signed bytes and read before a byte of the body is, and the claim shapes are disjoint besides - a record
@@ -44,15 +46,18 @@ import {
   HAND_PROVISIONER,
   dishOf,
   jewelHandOk,
+  GEM_CRAFT_KINDS,
 } from './recipeLaw.js';
 import { masterRecordLinesValid } from './masterLaw.js'; // MASTER-ART: a Master's work's lines, as signed
+import { affixesOfGemLines, gemMarksValid, gemLinesOf } from './gemCraftLaw.js';
 
 /** The only version this file reads or writes. */
 export const PRODUCT_RECORD_V = 'p1';
 /** The bound on a record's length. MASTER-ART: 704, it was 512 - a Master's work's record carries its three lines and
  *  their values (`l`, AUDIT HORIZONTAL B1), and the widest the law signs - its longest ids and lines, a mark of 32
- *  three-byte letters - runs to 649 (test/net/masterart_law.test.js). A reader older than it refuses one past 512. */
-export const PRODUCT_RECORD_MAX = 704;
+ *  three-byte letters - runs to 649 (test/net/masterart_law.test.js). A piece made with gems signs up to five affixes with
+ *  the gem and the strength of each, which runs to about 1,000. */
+export const PRODUCT_RECORD_MAX = 1088;
 /** CRAFT-PROCS (FIELD BUGS 2026-10-13e, a player: "Added potency and cast speed, cast cost affixes are not rolling on
  *  crafted jewelry"): the first mint version whose Superior and Masterwork take the ladder's last pass - a line that does
  *  something, as a loot door's Magic and Rare take one (systems/smithItems.js mintPiece). */
@@ -73,9 +78,16 @@ export const MINT_V_ARMOR_LEAN = 3;
  *  Hand-to-Hand and Critical Strike beside the mind's thirteen (systems/loot/lootRarity.js skillKin `fists`). A record
  *  of 3 or less mints as it always did (3 on this branch, renumbered past ARMOR-LEAN's 3 at the merge). */
 export const MINT_V_JEWEL_KIN = 4;
+/** MASTER-ART (Professions-Arc 57): the mint version a Master's work stamps (4 on its branch, renumbered past JEWEL-KIN's
+ *  4 at the merge). Its record's `l` holds its three lines at the values the service rolled - `[kind, value]` or
+ *  `[kind, value, param]` (net/masterLaw.js masterRecordLines; AUDIT HORIZONTAL B1: signed, never rolled again). */
+export const MINT_V_MASTER = 5;
+/** The first mint version of a piece made with gems: its record signs the affixes the service rolled (`g`), so no client
+ *  rolls a piece again. A kind of piece no gem goes in mints as it did. */
+export const MINT_V_GEMCRAFT = 6;
 /** The mint version this build mints a craft at, and asks its record be stamped with (`v` - the service's,
  *  server-account/src/professions.js, at most this; craftMintVersion). */
-export const MINT_VERSION = MINT_V_JEWEL_KIN;
+export const MINT_VERSION = MINT_V_GEMCRAFT;
 /**
  * AUDIT FB1026d C3: THE VERSION A CRAFT'S RECORD IS STAMPED WITH - the one its client says it mints (`mint` on the craft,
  * net/accountClient.js craft), and never past this service's MINT_VERSION; a client that says none is one from before
@@ -90,11 +102,9 @@ export const craftMintVersion = (asked) =>
   typeof asked === 'number' && Number.isSafeInteger(asked) && asked >= MINT_V_JEWEL_KIN
     ? Math.min(asked, MINT_VERSION)
     : MINT_V_LINES;
-/** MASTER-ART (Professions-Arc 57): the mint version a Master's work stamps (4 on its branch, renumbered past JEWEL-KIN's
- *  4 at the merge). Its record's `l` holds its three lines at the values the service rolled - `[kind, value]` or
- *  `[kind, value, param]` (net/masterLaw.js masterRecordLines; AUDIT HORIZONTAL B1: signed, never rolled again).
- *  Every other craft's law is MINT_VERSION's. */
-export const MINT_V_MASTER = 5;
+/** Whether a client's build mints a piece made with gems. An older page would mint another piece than its record says.
+ *  @param {unknown} asked the mint version its craft names */
+export const mintsGemCraft = (asked) => craftMintVersion(asked) >= MINT_V_GEMCRAFT;
 /** A character id's shape (the account service's CHAR_ID_RE). */
 const CHAR_RE = /^[A-Za-z0-9_-]{4,64}$/;
 
@@ -124,7 +134,17 @@ export function productRecordValid(c) {
   if (c.f !== undefined && !handOk(r, c.f)) return false; // PROF9: a dish's cook's hand; PROF10: a jeweller's
   if (c.v !== undefined && !(Number.isSafeInteger(c.v) && c.v >= MINT_V_LAST_PASS)) return false; // CRAFT-PROCS: the mint's version
   if (c.l !== undefined && !(c.q === MASTERWORK && c.v >= MINT_V_MASTER && masterRecordLinesValid(c.l))) return false; // MASTER-ART: a Master's lines; AUDIT HORIZONTAL B1: their shape, never today's pool
-  return true;
+  return gemClaimsOk(r, c);
+}
+/** Whether a record's gem claims are whole: `g` on a kind of piece gems go in, never beside a Master's lines, and its
+ *  marks and its drawback only with it. @param {any} r the record's recipe @param {any} c its claims */
+function gemClaimsOk(r, c) {
+  if (c.g === undefined) return c.x === undefined && c.z === undefined;
+  if (!GEM_CRAFT_KINDS.includes(r.kind) || !(c.v >= MINT_V_GEMCRAFT) || c.l !== undefined || !affixesOfGemLines(c.g))
+    return false;
+  if (c.x !== undefined && !gemMarksValid(c.x)) return false;
+  if ((c.z !== undefined) !== (c.x ?? []).includes('cursed')) return false;
+  return c.z === undefined || (Array.isArray(c.z) && c.z.length === 2 && c.z.every(Number.isSafeInteger));
 }
 /** PROF9: whether `f` is a hand recipe `r`'s piece may carry - a Provisioner's on any dish, a Chef's on a feast alone.
  *  PROF10: or a jeweller's - a Goldsmith's on a Silver piece, a Gemcutter's on a gemmed one (recipeLaw jewelHandOk). */
@@ -134,15 +154,18 @@ function handOk(r, f) {
   return f === HAND_PROVISIONER || (f === HAND_CHEF && dishOf(r.id)?.effect.party === true);
 }
 
+/** What a craft with gems left on a piece, as its record carries it.
+ * @typedef {{ affixes: import('./gemCraftLaw.js').CraftedAffix[], marks: string[], curse: { type: number, param: number }|null }} GemCraftMade
+ */
 /**
  * MINT - the account service's half. With no key the record goes out unsigned (`p1.<body>.`).
- * @param {{p: string, s: string, h: string, r: string, q: number, m: string|null, c: number, a?: boolean, u?: number|null, f?: number|null, v?: number|null, l?: (string|number)[][]|null}} what
+ * @param {{p: string, s: string, h: string, r: string, q: number, m: string|null, c: number, a?: boolean, u?: number|null, f?: number|null, v?: number|null, l?: (string|number)[][]|null, gemCraft?: GemCraftMade|null}} what
  * @param {CryptoKey|null} privateKey the service's Ed25519 identity key (server-account/src/signing.js), or null
  * @param {{subtle: SubtleCrypto, nowS: number}} env
  * @returns {Promise<string>}
  */
 export async function mintProductRecord(
-  { p, s, h, r, q, m, c, a = false, u = null, f = null, v = null, l = null },
+  { p, s, h, r, q, m, c, a = false, u = null, f = null, v = null, l = null, gemCraft = null },
   privateKey,
   { subtle, nowS },
 ) {
@@ -160,6 +183,7 @@ export async function mintProductRecord(
     ...(f == null ? {} : { f }),
     ...(v == null ? {} : { v }),
     ...(l == null ? {} : { l }),
+    ...(gemCraft == null ? {} : gemClaimsOf(gemCraft)),
   }; // PROF9: a dish's hand; CRAFT-PROCS: the mint's version; MASTER-ART: a Master's lines
   if (!productRecordValid(claims)) throw new TypeError('mintProductRecord refused a claim set it could not verify');
   const body = _b64url.encode(enc.encode(JSON.stringify(claims)));
@@ -194,6 +218,57 @@ export const mintVersionOf = (rec) => readProductRecord(rec)?.v ?? 0;
 /** MASTER-ART: a Master's work's lines as its record signs them (`l`, masterLaw.js masterRecordLines), or null - the mint's
  *  and the market's piece read them here, as they read the version. @param {unknown} rec */
 export const masterLinesOf = (rec) => readProductRecord(rec)?.l ?? null;
+
+/** A gem craft as a record's claims. @param {GemCraftMade} gemCraft */
+const gemClaimsOf = ({ affixes, marks, curse }) => ({
+  g: gemLinesOf(affixes),
+  ...(marks.length ? { x: marks } : {}),
+  ...(curse ? { z: [curse.type, curse.param] } : {}),
+});
+/** A record's claims as what the craft left on the piece, or null for a piece made without gems' law. @param {any} claims @returns {GemCraftMade|null} */
+export function gemCraftOfClaims(claims) {
+  const affixes = claims?.g ? affixesOfGemLines(claims.g) : null;
+  return (
+    affixes && { affixes, marks: claims.x ?? [], curse: claims.z ? { type: claims.z[0], param: claims.z[1] } : null }
+  );
+}
+/** The same off a record. @param {unknown} rec */
+export const gemCraftOf = (rec) => gemCraftOfClaims(readProductRecord(rec));
+/**
+ * A record's claims as mintProductRecord takes them, for a record signed again: a temper's new quality, a Wild gem's pick.
+ * @param {any} claims
+ */
+export const claimsToMint = (claims) => ({
+  p: claims.p,
+  s: claims.s,
+  h: claims.h,
+  r: claims.r,
+  q: claims.q,
+  m: claims.m,
+  c: claims.c,
+  a: claims.a === 1,
+  u: claims.u ?? null,
+  f: claims.f ?? null,
+  v: claims.v ?? null,
+  l: claims.l ?? null,
+  gemCraft: gemCraftOfClaims(claims),
+});
+/**
+ * A record's claims as the mint asks for a piece (systems/smithItems.js mintPiece): the one place a claim's letter becomes
+ * the piece's word. @param {any} claims
+ */
+export const madeOfClaims = (claims) => ({
+  recipe: claims.r,
+  quality: claims.q,
+  seed: claims.c,
+  maker: claims.m,
+  marked: claims.a === 1,
+  dye: claims.u ?? null,
+  hand: claims.f ?? null,
+  version: claims.v ?? 0,
+  lines: claims.l ?? null,
+  gemCraft: gemCraftOfClaims(claims),
+});
 
 /**
  * VERIFY - `{ ok: true, claims }` or `{ ok: false, why }`, never a throw: the version first, the signature before the

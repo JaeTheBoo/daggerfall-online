@@ -21,6 +21,7 @@ import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mo
 import { setDfLookPalette } from '../world/dfLook.js';   // DF-LOOK: the port's own painted pictures in this palette's colours
 import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } from '../world/customModels.js';   // DS1: models no ARCH3D carries; WD3: a classic model with its pictures swapped
 import { registerChestModels } from '../world/chestModel.js';   // CHEST3D: the owner's chest over ARCH3D's three, on the model door
+import { isWoodTarget, tintedForFinish } from '../characters/pieceFinish.js';   // a bow or a Staff in its wood
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the per-dye UI variant; DYE-ICON: and the classic arm's ChangeDye
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
@@ -222,7 +223,8 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // first upload of a key is every later asker's (renderer.js), and a
     // replacement decoded after a classic dyed upload must still land.
     const dyed = mips === false && !swap && dyeTarget != null && dye != null && dye !== '';
-    const variant = mips === false ? (swap && token ? `#ui_${token}` : dyed ? `#ui_dye${dye}_${dyeTarget}` : '#ui') : undefined;
+    const wood = swap && isWoodTarget(dyeTarget) ? `_${dyeTarget}` : '';   // each wood its own copy of a pack's picture
+    const variant = mips === false ? (swap && (token || wood) ? `#ui_${token}${wood}` : dyed ? `#ui_dye${dye}_${dyeTarget}` : '#ui') : undefined;
     // INCIDENT (2026-09-04, the see-through lines in dungeon walls): a
     // MODEL texture is opaque. DaggerfallMesh.cs:141/:169 fetch a mesh's
     // material through MaterialReader.GetMaterial(archive, record) whose
@@ -243,7 +245,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       return variant;
     }
     const masked = swap ? null : removeMask ? changeMask(bitmap) : bitmap;   // HM1: a clone - the cached record keeps its mask for the doll
-    const color32 = swap ?? t.getColor32(dyed ? changeDyeBitmap(masked, dye, dyeTarget) : masked, opaque ? -1 : 0);   // DYE-ICON: the mask first, then the dye (:467-474)
+    const color32 = swap ? tintedForFinish(swap, dyeTarget) : t.getColor32(dyed ? changeDyeBitmap(masked, dye, dyeTarget) : masked, opaque ? -1 : 0);   // DYE-ICON: the mask first, then the dye (:467-474)
     // AUDIT RETRO1 A4: a replacement is flagged - TextureReader's retro arm (no mip chain) never reaches TryImportTexture's.
     // AUDIT GN2-PF5: a stand-in the port paints as a hull's classic art (markClassicArt) is no replacement
     const replacement = !!swap && !classicArt.has(Number(archive));

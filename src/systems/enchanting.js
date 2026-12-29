@@ -48,16 +48,26 @@ import { customItemClass } from './roleplayRealismItems/rriItems.js'; // RRI1: G
 import { localizedText, t } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { enchantGold } from '../net/alchemyLaw.js'; // PROF12: Enchanting's layer - the gold with the rank's share off
 import { recipeById, jewelPoints } from '../net/recipeLaw.js'; // AUDIT PROF10 J1: the most a crafted piece's recipe mints
+import { chaosPoints } from '../net/gemCraftLaw.js'; // what a craft's chaos did to a piece's points
 import { enchantmentSettings, forcedEnchantments } from './enchantmentCatalogue.js'; // AUDIT PROF10 J2: a crafted piece's own enchantments, costed as the maker costs a row
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js'; // and their classic type back to the catalogue's key
 import { isAetheric } from './aetheric.js'; // AETHERIC-MAKER: an Aetheric piece is the port's own tier, never the maker's
-import { isCursed, lootRarityOn, RARE_FLAVOURS } from './loot/lootRarity.js'; // MAKER-RARE: a Rare's own rows - its flavour, a curse's drawback - and the ladder's switch
+import { isCursed, lootRarityOn, RARE_FLAVOURS, isGemCrafted, enchantmentsBesideGems } from './loot/lootRarity.js'; // MAKER-RARE: a Rare's own rows - its flavour, a curse's drawback - and the ladder's switch
 
 /** SetEnchantments' `maxEnchantments` (:1273) - and the same ten the
  *  two picker buttons test against (DaggerfallItemMakerWindow.cs:629,
  *  :675). DFU truncates rather than refusing; see applyEnchantments
  *  for why the truncation keeps eleven rows, not ten. */
 export const MAX_ENCHANTMENTS = 10;
+/** An Overcharged piece has no such limit, only its points. This is the wire's and the save's own bound, past what the
+ *  points of any piece buy. */
+export const OVERCHARGED_ENCHANTMENTS_MAX = 40;
+/** Whether chaos took the limit of ten off a piece (gemCraftLaw.js CHAOS_MARKS). @param {any} item */
+export const isOvercharged = (item) => Array.isArray(item?.chaos) && item.chaos.includes('overcharged');
+/** The most enchantments the picker lets a bound soul fill a piece to (enchantmentCatalogue.js pickEnchantment). @param {any} item */
+export const enchantmentRoom = (item) => (isOvercharged(item) ? OVERCHARGED_ENCHANTMENTS_MAX : MAX_ENCHANTMENTS);
+/** The most enchantment rows a piece stores: DFU's eleven (applyEnchantments), or an Overcharged piece's. @param {any} item */
+export const enchantmentRowsMax = (item) => (isOvercharged(item) ? OVERCHARGED_ENCHANTMENTS_MAX : MAX_ENCHANTMENTS + 1);
 
 /** GetTotalGoldCost's scale (:236). */
 export const GOLD_PER_ENCHANTMENT_POINT = 10;
@@ -125,7 +135,7 @@ export function craftedJewelPoints(item) {
   // (a Goldsmith's Silver, a Gemcutter's gem): a piece forged over the wire or in a save carries no budget of its own.
   // AUDIT PROF-541 J6: the piece's OWN hand (written at its mint, smithItems.js setJewel) - no hand, no hand's share
   const tpl = templateByIndex(r.templateIndex)?.enchantmentPoints ?? 0;
-  return Math.min(item.enchantmentPoints, jewelPoints(r, tpl, item.hand ?? null));
+  return Math.min(item.enchantmentPoints, chaosPoints(jewelPoints(r, tpl, item.hand ?? null), tpl, item.chaos));
 }
 /** AUDIT PROF10 J1: a CRAFTED piece of jewellery's recipe - DFU's Jewellery with the service's 16-hex provenance, its
  *  record a jeweller's (recipeLaw JEWELCRAFTING_RECIPES) of the very template it is - or null for every other item. */
@@ -171,7 +181,7 @@ export function repairSoulSets(list) {
     }
     if (!missing.length) continue;
     const kept = rows.slice();
-    let over = kept.length + missing.length - (MAX_ENCHANTMENTS + 1);
+    let over = kept.length + missing.length - enchantmentRowsMax(item);
     for (let at = kept.length - 1; over > 0 && at >= 0; at--) {
       if (chosen(kept[at]) && TYPE_KEY[kept[at].type] !== 'SoulBound') {
         kept.splice(at, 1);
@@ -205,12 +215,22 @@ export function rareKeeps(item) {
     item.isIdentified !== true
   )
     return false;
+  if (isGemCrafted(item)) return gemCraftKeeps(item);
   // AUDIT MAKER-RARE C5: the ladder's rows, as the item law reads them (itemLaw.js tierFindings, enchantmentFindings) - its
   // flavour first, one of its group's, and a curse's drawback after it, the curse's own; a row its ladder never rolls is
   // no row this door keeps free
   const [flavour, ...rest] = (item.enchantments ?? []).filter((e) => !makerLaid(e));
   const flavours = RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery;
   if (flavour && !flavours.some((f) => f.type === flavour.type && f.param === flavour.param)) return false;
+  if (!rest.length) return true;
+  return (
+    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param
+  );
+}
+/** Whether a piece made with gems carries nothing beside its own affixes' enchantments and the maker's rows but its
+ *  curse's drawback. @param {any} item */
+function gemCraftKeeps(item) {
+  const rest = enchantmentsBesideGems(item).filter((row) => !makerLaid(row));
   if (!rest.length) return true;
   return (
     rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param
@@ -243,6 +263,7 @@ export const gildedKeepsNameText = () => t('enchant.gildedName', 'A Gilded piece
  *   this door's choice, not a cap's (Field-Bugs-2026-10-26.md MAKER-RARE), and it is the item law's budget already - it
  *   costs a crafted jewel's kept rows alone (itemLaw.js makerFindings).
  * - GILDED-MAKER: a Gilded piece (gildedKeeps), whose rows are all the maker's own, each costing as ever.
+ * A piece made with gems, an accessory too, is taken as a Rare is: the enchantments its gems gave are free.
  * Answers [] for an item with none, the rows as EnchantmentSettings for any of the doors, and null for any other
  * enchanted item (DFU's refusal) or a row the catalogue cannot cost.
  */
@@ -250,7 +271,7 @@ export function keptEnchantments(item) {
   if (item?.rarity === 'legendary') return null; // MASTER-ART: a Master's work carries no rows, and is refused with every Legendary
   const list = item?.enchantments ?? [];
   if (!list.length) return [];
-  const jewel = craftedJewelRecipe(item) != null;
+  const jewel = !isGemCrafted(item) && craftedJewelRecipe(item) != null;
   if (!jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;
   const out = [];
   for (const e of list) {
@@ -266,14 +287,20 @@ export function keptEnchantments(item) {
  *  never registers. */
 export function itemEnchantmentPower(item, lookup = templateByIndex) {
   if (!item) throw new Error('itemEnchantmentPower: item is null');
-  const basePower = craftedJewelPoints(item) ?? lookup(item.templateIndex)?.enchantmentPoints ?? 0;
+  const jewel = craftedJewelPoints(item); // its metal's and its chaos's share are in it
+  if (jewel !== null) return jewel;
+  const basePower = lookup(item.templateIndex)?.enchantmentPoints ?? 0;
   const cls = customItemClass(item.templateIndex);
   if (cls?.enchantmentPower)
-    return cls.enchantmentPower(item, { enchantmentPoints: basePower, armorEnchantmentMultiplier });
+    return chaosPoints(
+      cls.enchantmentPower(item, { enchantmentPoints: basePower, armorEnchantmentMultiplier }),
+      basePower,
+      item.chaos,
+    );
   let multiplier = 0;
   if (item.group === 'Weapons') multiplier = weaponEnchantmentMultiplier(item.material);
   else if (item.group === 'Armor') multiplier = armorEnchantmentMultiplier(item.material);
-  return basePower + Math.floor(basePower * multiplier);
+  return chaosPoints(basePower + Math.floor(basePower * multiplier), basePower, item.chaos);
 }
 
 /** EnchantmentListPicker.GetTotalEnchantmentCost (:138-151). A FORCED
@@ -306,6 +333,21 @@ export const ITEM_MUST_BE_SELECTED = 'An item must be selected to be enchanted.'
 export const NO_ENCHANTMENTS_PREPARED = 'You have not prepared enchantments for this item.'; // DFU's own
 export const CANNOT_ENCHANT_MORE_POWERS = 'You cannot enchant this item with any more powers.'; // 1657
 export const NO_MORE_SIDE_EFFECTS = 'No further side-effects may be enchanted in this item.'; // 1658
+/** What an Overcharged piece says when a list past ten would hold a second drawback or bound soul. */
+export const oneGiverText = () =>
+  t('enchant.overcharged.one', 'Past ten enchantments, an Overcharged piece takes one drawback or bound soul.');
+
+/** How many rows of a list give points instead of costing them: each drawback and each soul the player chose. A soul's own
+ *  forced rows are the soul's, and the rows a piece came with cost nothing (keptEnchantments). @param {readonly any[]} rows */
+export const pointGivers = (rows) => rows.filter((e) => (e.parentEnchantment ?? 0) === 0 && e.enchantCost < 0).length;
+/**
+ * Whether an Overcharged piece may not hold a list: past ten rows, only one of them may give points, since each gives room
+ * for more. @param {any} item @param {readonly any[]} rows every row the piece would hold
+ */
+export const pastTenRefused = (item, rows) =>
+  isOvercharged(item) &&
+  rows.length > MAX_ENCHANTMENTS &&
+  (pointGivers(rows) > 1 || rows.length > OVERCHARGED_ENCHANTMENTS_MAX);
 
 /**
  * AETHERIC-MAKER (FIELD BUGS 2026-10-03b, Discord: "You can enchant Ruhn's gear"): THE PIECES THE MAKER REFUSES beyond
@@ -333,7 +375,13 @@ export const AETHERIC_TAKES_NO_ENCHANTMENT = 'An Aetheric piece takes no enchant
  */
 export function openPickerDecision(selectingPowers, { item = null, powers = [], sideEffects = [] } = {}) {
   if (!item) return { kind: 'refuse', text: ITEM_MUST_BE_SELECTED };
-  if (powers.length + sideEffects.length === MAX_ENCHANTMENTS) {
+  const rows = [...powers, ...sideEffects];
+  if (isOvercharged(item)) {
+    // the row the picker would add: a drawback gives points, and a power does not
+    const next = { enchantCost: selectingPowers ? 1 : -1 };
+    return pastTenRefused(item, [...rows, next]) ? { kind: 'refuse', text: oneGiverText() } : { kind: 'open' };
+  }
+  if (rows.length === MAX_ENCHANTMENTS) {
     return { kind: 'refuse', text: selectingPowers ? CANNOT_ENCHANT_MORE_POWERS : NO_MORE_SIDE_EFFECTS };
   }
   return { kind: 'open' };
@@ -350,6 +398,7 @@ export function openPickerDecision(selectingPowers, { item = null, powers = [], 
  *   { kind: 'noEnchantments', text }
  *   { kind: 'soulGone', text }   (RPT1026-PROGRESS: a bound soul the pack no longer holds, the port's own arm)
  *   { kind: 'noGold', text, goldCost }
+ *   { kind: 'pastTen', text }   (an Overcharged piece's list past ten, with a second drawback or soul)
  *   { kind: 'overLimit', text, cost, power }
  *   { kind: 'enchant', text, goldCost, cost, power }
  * `souls` (mysticism.js enumerateFilledTraps over the pack, now) - when given, every Soul Bound row must name a soul the
@@ -372,7 +421,9 @@ export function enchantDecision(item, powers = [], sideEffects = [], { gold = 0,
   }
   // AUDIT PROF10 J2: a kept piece's enchantments count against its points (GetTotalEnchantmentCost's own walk - a Rare's own
   // at nothing, MAKER-RARE), and cost no gold - they are on it already
-  const cost = totalEnchantmentCost(powers, sideEffects) + enchantmentListCost(keptEnchantments(item) ?? []);
+  const kept = keptEnchantments(item) ?? [];
+  if (pastTenRefused(item, [...kept, ...powers, ...sideEffects])) return { kind: 'pastTen', text: oneGiverText() };
+  const cost = totalEnchantmentCost(powers, sideEffects) + enchantmentListCost(kept);
   // PROF12 (bible/06-Systems/Professions-Arc.md 9.3: "Enchanting (DFU's item maker, unchanged): cost -10% at Journeyman,
   // -20% at Master (Efficient -5% more)"): online, the enchanter's gold with the rank's share off (net/alchemyLaw.js
   // enchantGold) - none offline and none asked, DFU's own ladder whole
@@ -424,13 +475,13 @@ export function applyEnchantments(item, enchantments, { owner = null, ctx = null
   let count = 0;
   for (const e of enchantments) {
     applied.push({ ...e });
-    if (++count > MAX_ENCHANTMENTS) break;
+    if (++count >= enchantmentRowsMax(item)) break;
   }
   // AUDIT PROF10 J2: a kept piece's own rows (a crafted jewel's, a Rare's) stay ahead of the new (keptEnchantments) - their
   // created payloads ran when they were laid on, and run no second time
   const kept = keptEnchantments(item)?.length ? item.enchantments : [];
   // AUDIT PROF-541 R2-C5: and count in the cap - DFU's eleven rows the most the item stores, kept and new together
-  applied.length = Math.min(applied.length, Math.max(0, MAX_ENCHANTMENTS + 1 - kept.length));
+  applied.length = Math.min(applied.length, Math.max(0, enchantmentRowsMax(item) - kept.length));
   doEnchantedPayloads(item, applied, { entity: owner, ctx, nowMinutes });
   unequipItem(owner, item);
   // 3. AND WHAT IS STORED IS THE CLASSIC TYPE (:1316-1320). The

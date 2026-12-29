@@ -849,9 +849,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * the plan's order; a plan that cannot cover them asks no work (the craft is asked as before - the book's view of the
      * Stores is not the service's, and the service says what is short), and a work refused stops the craft with the
      * works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
+     * `gems` are the Stores' keys of the gems set in the piece, one for each place; a Master's work's three too.
+     * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each: the craft stays kept until it does, so a
+     * game closed meanwhile keeps the first of each.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], chooseWild = null, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -859,8 +862,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
       _craftBusy = (async () => {
         // BAG1: what the Stores lack, from the bag and the pack first - the anvil's route spends the Stores
         const r0 = recipeById(recipe);
-        const inputs = !r0 ? [] : Array.isArray(master) ? recipeInputs(r0)   // MASTER-ART: a Master's work spends its recipe's own goods, no stand-in
-          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', cracked: cracked === true });
+        const inputs = !r0 ? [] : Array.isArray(master) ? recipeInputs(r0, { gems })   // MASTER-ART: a Master's work spends its recipe's own goods, no stand-in
+          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', gems });
         // CRAFT1: the chain's works first, their products kept in the Stores for the craft
         /** @type {{ id: string, count: number, xp: number, made: number }[]} */
         const refined = [];
@@ -897,11 +900,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
           ...(lines ? { master: lines } : {}),   // MASTER-ART: a Master's work, its lines chosen
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isInteger(dye) ? { dye } : {}),   // PROF7: a garment's dye
           ...(Number.isSafeInteger(seat) && seat >= 0 ? { seat } : {}),   // SEAT2b part two: the held town the station stands in (its crafting halls' steps)
-          ...(cracked === true ? { cracked: true } : {}) };   // PROF10: a Lapidary's Siege-cracked Gem for the piece's gem
+          ...(gems.length ? { gems: [...gems] } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
         writeKept(kept, key);
-        const res = await craftOne(w, key, mint);
+        const res = await craftOne(w, key, mint, chooseWild);
         return refined.length ? { ...res, refined } : res;
       })().finally(() => { _craftBusy = null; });
       return _craftBusy;
@@ -1392,15 +1395,27 @@ export function createProfBook({ door, storage = null, character = () => null, n
     kept.harvests = kept.harvests.filter((x) => x.rid !== id);
     writeKept(kept, key);
   }
+  /** A craft's answer once its Wild gems are picked: `chooseWild` asks the player, and the service signs the piece's
+   *  record again. With nobody to ask, or no answer, the first choice stands. */
+  async function wildPicked(w, key, answer, chooseWild) {
+    if (!answer?.ok || !chooseWild || !answer.data?.gems?.wild?.length) return answer;
+    const picks = await chooseWild(answer.data);
+    if (!Array.isArray(picks) || key !== slot()) return answer;
+    const picked = await ask(() => door.wild(w.character, w.rid, picks), key);
+    if (keptAnswer(picked)) return picked;   // unheard: the craft waits kept, and its row answers with what it took
+    return picked?.ok ? { ...answer, data: { ...answer.data, gems: picked.data.gems, pieces: picked.data.pieces } } : answer;
+  }
   /** A kept craft's ask (PROF3): its pieces minted and the craft let go on an answer, let go on a refusal, kept on
    *  silence - the service's row answers the same id with the same pieces whenever it is asked again. */
-  async function craftOne(w, key, mint) {
+  async function craftOne(w, key, mint, chooseWild = null) {
     const st = w.st && typeof w.st === 'object' ? w.st : null;   // the station's word, kept with the craft
-    const r = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true, Array.isArray(w.use) ? w.use : null)
+    const gems = Array.isArray(w.gems) ? w.gems : [];
+    const answered = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true, Array.isArray(w.use) ? w.use : null)
       : w.brew === true   // a brew kept from before the mix, asked again
       ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
-      : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
-      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true, st)), key);   // PROF10: the cracked gem
+      : Array.isArray(w.master) ? door.master(w.character, w.recipe, gems, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
+      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, gems, st)), key);
+    const r = await wildPicked(w, key, answered, chooseWild);
     if (!keptAnswer(r) && key === slot()) stationBack(st, r);
     // AUDIT 32 B5: heard after a switch, the craft waits kept for its own character's settle - asked again there, the
     // service's row answers the same pieces into the right pack
@@ -1419,7 +1434,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       else if (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true) noteMade('crafts', w.recipe);
       // AUDIT CRAFT-WRITS C7: a mix, a dish or a kit moves what a crafting writ's card holds (its `mixed`, its `pieces`)
       const made = w.brew === true || w.mix === true ? null : recipeById(w.recipe);
-      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
+      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.kind === 'jewel' || made?.product === 'kit') { writCache.clear(); writGen++; }
       if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
       if (!had) return { ok: true, data: r.data, elsewhere: true };
       try { mint(r.data, w); } catch (e) { console.warn('[prof] a craft would not mint', e); }   // AUDIT 30 C4: the kept craft its fee

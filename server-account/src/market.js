@@ -77,7 +77,7 @@ import { STORES_MAX, looseOnly } from '../../src/net/professionLaw.js';   // CLO
 import { material, regionOk, WITNESS } from '../../src/net/nodeLaw.js';   // WW7-5: a town book's region any of the world's
 import { REGION_NAMES } from '../../src/formats/mapsTables.js';   // WW7-5: the world's regions, the hubs' count
 import { witnessLandOk } from '../../src/net/landWitnessLaw.js';
-import { RECIPES, recipeById } from '../../src/net/recipeLaw.js';
+import { RECIPES_EVER, recipeById } from '../../src/net/recipeLaw.js';
 import {
   MARKET_LISTING_S, MARKET_ORDER_S, MARKET_ORDERS_MAX, MARKET_POSTS_MAX, MARKET_OPS_MAX, MARKET_WINDOW_S,
   MARKET_SHOWN, MARKET_HISTORY_SHOWN, MARKET_TRADES_SHOWN, MARKET_MEDIAN_DAYS, MARKET_KEEP_DAYS, MARKET_RID_RE, MARKET_ID_RE,
@@ -96,7 +96,7 @@ import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
 import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, gemFilterTemplates } from '../../src/net/marketJewelLaw.js';
 import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
-import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
+import { mintVersionOf, masterLinesOf, gemCraftOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
 import { vendorOf, VENDOR_STATION, VENDOR_LISTING_S, VENDOR_STOCK_SHOWN, VENDOR_STOCK_MAX, VENDOR_BOARD_SHOWN } from '../../src/net/vendorLaw.js';   // HOME-VENDOR: a home's trader
@@ -201,6 +201,10 @@ function witnessStatements(db, player, nowS, regions, own, guardSql, guardBinds)
 /** CRAFT-PROCS (FIELD BUGS 2026-10-13e): a piece's `version` as the client's mint reads it (smithItems.js mintPiece) -
  *  its record's, so every row a piece is read from selects `p.record`; none for a record made before the stamp. */
 const mintVersionView = (record) => { const v = mintVersionOf(record); return v ? { version: v } : {}; };
+/** What the gems of a piece's craft gave it, as its record signs it; nothing for a piece made without the law. */
+const gemCraftView = (record) => { const gemCraft = gemCraftOf(record); return gemCraft ? { gemCraft } : {}; };
+/** The affixes a made piece's record signs: a Master's work's lines, or its craft's. */
+const madeAffixesOf = (record) => masterLinesOfRecord(masterLinesOf(record)) ?? gemCraftOf(record)?.affixes ?? null;
 const pieceOf = (p, wear) => (p ? {
   provenance: p.provenance, recipe: p.recipe, quality: Number(p.quality), seed: Number(p.seed), maker: p.maker ?? null,
   marked: Number(p.marked) === 1, template: Number(p.template), material: Number(p.material), wear: Number(wear),
@@ -208,6 +212,7 @@ const pieceOf = (p, wear) => (p ? {
   ...(p.hand == null ? {} : { hand: Number(p.hand) }),   // PROF9: a dish keeps its cook's hand (0069)
   ...mintVersionView(p.record),   // CRAFT-PROCS: a piece made before mints as it was
   ...(masterLinesOf(p.record) ? { lines: masterLinesOf(p.record) } : {}),   // MASTER-ART: a Master's work mints its chosen lines
+  ...gemCraftView(p.record),
 } : null);
 /** AUDIT PROF-541 R2-S4: an auction's piece's recipe - its products row's, or, the piece disenchanted since (the row
  *  deleted), its disenchant's (prof_disenchants.provenance is UNIQUE: one look-up). `a` the auction, `p` its row. */
@@ -226,8 +231,8 @@ const GOODS_FAMILY_SQL = `CASE WHEN json_valid(item) THEN CASE json_extract(item
   ELSE 'other' END ELSE NULL END`;
 // Recipe families are source-owned. One JSON binding keeps filtering ahead of the row cutoff
 // without spending one D1 parameter per recipe; truthy unsupported families retain their empty result.
-const RECIPE_FAMILY_KEYS = new Map([...new Set(RECIPES.map((r) => r.family))]
-  .map((family) => [family, JSON.stringify(RECIPES.filter((r) => r.family === family).map((r) => r.id))]));
+const RECIPE_FAMILY_KEYS = new Map([...new Set(RECIPES_EVER.map((r) => r.family))]
+  .map((family) => [family, JSON.stringify(RECIPES_EVER.filter((r) => r.family === family).map((r) => r.id))]));
 const recipeFamilyKeys = (family) => family ? (RECIPE_FAMILY_KEYS.get(family) ?? '[]') : null;
 /** BOARD-SIFT: THE RECIPES A READ OF PIECES ASKS, one bound JSON array, so a page is a page: its family's (a family that is
  *  no string, or not `listed`, names none - recipeFamilyKeys' law), narrowed to a search's recipes (`recipes`, the
@@ -803,8 +808,8 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
       medians: Object.fromEntries([...medians].map(([k, v]) => [k, v])),
     };
   }
-  /** Made pieces' rows, a page and its count. Asked by affix, a Master's work's lines are in its signed record, which
-   *  SQL cannot read: the view's rows are read in its order and sifted here, then paged. */
+  /** Made pieces' rows, a page and its count. Asked by affix, a piece's affixes are in its signed record, which SQL
+   *  cannot read: the view's rows are read in its order and sifted here, then paged. */
   const piecesRead = async (/** @type {any} */ counting, /** @type {string} */ rowsSql, /** @type {any[]} */ binds) => {
     if (!affixes.length) {
       const { rows: [counted, rows], base } = await read([counting, db.prepare(`${rowsSql} ${pageSql(page)}`).bind(...binds)]);
@@ -812,7 +817,7 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     }
     // shortcut: sifts the first MARKET_AFFIX_SCAN rows of a search; sift in SQL if one search ever lists more
     const { rows: [all], base } = await read([db.prepare(`${rowsSql} LIMIT ${MARKET_AFFIX_SCAN}`).bind(...binds)]);
-    const hit = all.filter((row) => affixesCarried(masterLinesOfRecord(masterLinesOf(row.record)), affixes));
+    const hit = all.filter((row) => affixesCarried(madeAffixesOf(row.record), affixes));
     return { rows: hit.slice(page * MARKET_SHOWN, (page + 1) * MARKET_SHOWN), base, total: { page, total: hit.length } };
   };
   if (view === 'crafted') {

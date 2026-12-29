@@ -11,7 +11,7 @@ import { webcrypto } from 'node:crypto';
 import { standService, T0 } from '../accountDb.mjs';
 import { xpForRank, rankOfXp, STORES_MAX, STOCK_MAX, SMITH_STOCK } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
-import { verifyProductRecord, readProductRecord } from '../../src/net/productRecord.js';
+import { verifyProductRecord, readProductRecord, MINT_VERSION } from '../../src/net/productRecord.js';
 
 let _rid = 0;
 const rid = () => `smith-${String(++_rid).padStart(6, '0')}`;
@@ -38,7 +38,7 @@ async function stand(extra = {}) {
   const longswordInputs = (who, leather = 'own') => { give(who, 'ingot:mithril', 'own', 3); give(who, 'metal:copper', 'own', 1); give(who, 'leather:cured', leather, 1); };
   return { ...s, raw, stores, give, xpOf, setXp, balance, longswordInputs };
 }
-const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra });
+const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Silverthorn', rid: rid(), ...extra });
 
 // ─── THE ANVIL ───────────────────────────────────────────────────────
 

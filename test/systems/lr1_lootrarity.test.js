@@ -174,7 +174,7 @@ test('LR2: the affix kinds - six, each banded per tier, each with a word for the
   assert.deepEqual(LR.AFFIX_IDS.filter((id) => !LR.AFFIX_KINDS[id].proc), ['damage', 'armor', 'weight', 'stat', 'resist', 'skill', 'standing', 'warmth', 'dry']);
   // TECH1 (bible/05-Combat/Weapon-Techniques.md): a weapon's technique is a kind after every kind, and in no pool - never
   // drawn by the numbers' pass, the proc line, the Exalted, a curse or the Reforge (its door's own pass)
-  assert.deepEqual(Object.keys(LR.AFFIX_KINDS).filter((id) => !LR.AFFIX_IDS.includes(id)), ['technique']);
+  assert.deepEqual(Object.keys(LR.AFFIX_KINDS).filter((id) => !LR.AFFIX_IDS.includes(id)), ['technique', 'enchantment', 'tradeoff'], 'nor are the two that only a gem of a craft gives');
   assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc), ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring']);   // CAST-SPEED: after every kind before it; PIN MOVED (BAL9c): the caster's two after it
   for (const id of LR.AFFIX_IDS) {
     const k = LR.AFFIX_KINDS[id];

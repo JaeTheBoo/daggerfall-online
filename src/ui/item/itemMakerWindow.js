@@ -85,6 +85,7 @@ import {
   totalGoldCost,
   totalEnchantmentCost,
   itemEnchantmentPower,
+  enchantmentRoom,
   openPickerDecision,
   keptEnchantments,
   enchantmentListCost,
@@ -486,7 +487,11 @@ export class ItemMakerWindow {
    *  window can refuse for room. */
   _pickSecondary(type, param) {
     const all = this._lists(); // AUDIT PROF10 J2: and in the room a bound soul's set needs
-    const result = pickEnchantment(type, param, { powers: all.powers, sideEffects: all.sideEffects });
+    const result = pickEnchantment(type, param, {
+      powers: all.powers,
+      sideEffects: all.sideEffects,
+      room: enchantmentRoom(this.selected),
+    });
     if (!result) return;
     if (result.kind === 'noRoom') {
       this._say(result.text);

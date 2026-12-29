@@ -54,7 +54,6 @@ import {
   MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
   withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES,
   WEAVE_RECIPES, SPIN_RECIPES, LINEN, LOOM_FEE, WEAVERS_STOCK, STANDARD_SILK,   // CLOTH-GEMS: the loom's Linen and Wool
-  gemGradeOfKey,   // CLOTH-GEMS: a gem's grade at the jeweller's bench
   MASON_RECIPES, MASON_FEE, workOpen,   // PROF11: the mason's bench
   JEWEL_FEE,   // PROF10: the jeweller's bench
   ALCHEMY_FEE, ENCHANT_FEE, TRANSMUTE_RECIPES, TRANSMUTER, APOTHECARY_STOCK,   // PROF12: the alchemy and enchanting stations
@@ -66,7 +65,6 @@ import {
   craftPlaceHoldersOf,
 } from '../../net/professionLaw.js';
 import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SAID: the Firmament's hand on a craft's XP, as the service applies it
-import { GEM_GRADES } from '../../systems/loot/gemGrades.js';   // CLOTH-GEMS: the grades the jeweller's bench lists, poorest first
 import { firmamentStats } from '../../systems/firmamentLive.js';   // CRAFT-LIMIT-SAID: the stars in force
 import {
   enchantDiscountPct, DISENCHANTER, disenchantXp, essenceOf,
@@ -77,34 +75,41 @@ import {
   RECIPES, recipeOpen, qualityOdds, qualityMargin, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
   GARMENT_DYES, MASONRY_RECIPES, CHISEL_ACT, chiselStrikes, chiselMarkS, SCULPTOR,   // PROF11: the Sculptor's stone and the chisel
   COOKING_RECIPES, dishOf, dishEffectText, dishHand, craftCount, cookXp, panCount, panWindow, HAND_PROVISIONER,   // PROF9: the fire's dishes and the pan
-  JEWELCRAFTING_RECIPES, JEWEL_PIECES, jewelBases, jewelHand, jewelPointsPct, jewelPoints, takesCracked, masterworkSpec, facetCount,
-  facetWindow, LAPIDARY, JEWEL_HAND_GOLDSMITH, JEWEL_HAND_GEMCUTTER, gemWord,   // PROF10: the jeweller's pieces and the facet
+  JEWELCRAFTING_RECIPES, jewelPointsPct, masterworkSpec, takesGems, gemPlaces, qualitySteps,
   recipeById,   // AUDIT PROF12 E2: a disenchant's XP is its piece's recipe's tier
   counterMade,   // CLOTH-GEMS: the recipes AUDIT 32 S1 judges by their units
   patternsOf,   // CRAFT2: a station lists its patterns, the material chosen from what is held
 } from '../../net/recipeLaw.js';
-import { craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
+import { combineXpLine, craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
 import {
   STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstsLine, firstBadge, recipeFirstOwed, workFirstOwed,
   owedOpenFirsts, owedName, xpSources, gradeNote, madeShown,
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
-import { reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
+import { affixLine, reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
+import { rerollOdds, spentAffixes } from './gemCraft/rerollOdds.js';
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
+import { actButton, actKey, startActLoop, wantsCalm } from './stationActs.js';
+import { drawQualityBoxes, oddsAfterSteps } from './qualityBoxes.js';
+import { drawGemSockets } from './gemCraft/gemSockets.js';
+import { drawGemCards, gemFacts } from './gemCraft/gemCards.js';
+import { gemsSet, kindOfKey, resetGemPicks } from './gemCraft/gemPicks.js';
+import { piecePictureNode } from './gemCraft/shownPiece.js';
+import { createGrinding } from './gemCraft/grindPanel.js';
+import { drawCombineTab } from './gemCraft/combineTab.js';
+import { chooseWild } from './gemCraft/wildWindow.js';
 import { drawScrollPress } from './profScrollPress.js';   // MASTER-ART: a Master's work, in the craft box at Master
 import { drawSpecializePress, resetSpecializePress } from './craftSpecializePress.js';
 import { createStitchAct } from '../../systems/stitchAct.js';
 import { createChiselAct } from '../../systems/chiselAct.js';   // PROF11
 import { createPanAct } from '../../systems/panAct.js';   // PROF9
-import { createFacetAct } from '../../systems/facetAct.js';   // PROF10
-import { templateByIndex } from '../../systems/item/itemTemplates.js';   // PROF10: a piece's DFU template - its enchantment points
 import { RRI_CLASSES, customItemClass } from '../../systems/roleplayRealismItems/rriItems.js';   // SMITH-RRI: a mod's weapon, made while its class stands
 import { itemLongName } from '../../systems/item/itemInfo.js';   // DISENCHANT-SAID: a piece the station lists, named as the pack names it
 import { tradeRefusal } from '../../systems/tradePack.js';   // DISENCHANT-SAID: a piece that may not leave the pack is not the station's (PROF12)
 import { isLocked } from '../../systems/item/itemLock.js';   // DISENCHANT-SAID: nor a locked one (PROF5)
 import { DYE_NAMES } from '../../characters/dyes.js';
-import { isTextEntryTarget, isDomControlTarget } from '../input.js';   // AUDIT 30 A9: a field's keys and a button's are their own
+import { isTextEntryTarget } from '../input.js';
 import { createHeatAct } from '../../systems/heatAct.js';
 import { createPlaneAct } from '../../systems/planeAct.js';
 import { material } from '../../net/nodeLaw.js';
@@ -112,7 +117,7 @@ import { marksText } from '../../net/marksLaw.js';   // AUDIT 32 R13: "1 Drake",
 import { accountRefusalText } from '../../net/accountClient.js';
 import { chainPlan, chainNeeded, chainYield, storesRoom } from '../../net/chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { getPref, setPref } from '../../systems/uiPrefs.js';
-import { pictureNode } from '../menu/menuGlyphs.js';   // MENU-ORDER: a material's picture, the host's
+import { frameWake, pictureNode } from '../menu/menuGlyphs.js';   // MENU-ORDER: a material's picture, the host's
 import { t, localizedText, formatMessage, formatNumber, intlLocale } from '../../systems/textManager.js';   // L10N4: the pages' words in the player's language; the smith's lone metals, Leather, Arrows and All are DFU's own
 import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
@@ -120,15 +125,18 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @typedef {object} ProfPagesBase
  * @property {any} book                                   net/profBook.js - the character's professions
  * @property {(key: string) => string} name               a material's name (systems/professions/profItems.js materialLabel)
- * @property {(key: string, wake: () => void) => ({ src: string, w: number, h: number }|null)} [picture]   MENU-ORDER: a material's picture (ui/menu/menuPicture.js), null while made
+ * @property {(key: string, wake: () => void, box?: number) => ({ src: string, w: number, h: number }|null)} [picture]   MENU-ORDER: a material's picture (ui/menu/menuPicture.js), null while made
+ * @property {(item: any, wake: () => void, box: number) => ({ src: string, w: number, h: number }|null)} [itemPicture] an item's picture, in the square it is fitted to
  * @property {(key: string, qty: number) => Promise<{ ok: boolean, text: string }>} withdraw   out of the Stores, into the pack
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [forge]   PROF2: the forge the player stands at, or null
  * @property {(recipe: string, count: number, opts?: { clean?: boolean }) => Promise<{ ok: boolean, text: string }>} [smelt]   PROF2: a
  *   smelt, its fee paid; PROF11: or a mason's work, `clean` the chisel's report
  * @property {() => Promise<any>} [settle]   AUDIT 29 C4: the kept withdrawals asked again (the Stores page opened)
- * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, cracked?: boolean, master?: string[] }) => Promise<{ ok: boolean, text: string }>} [craft]
+ * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, gems?: readonly string[], chooseWild?: (data: any) => Promise<number[]|null>, master?: readonly string[] }) => Promise<{ ok: boolean, text: string }>} [craft]
  *   PROF3: a craft at the anvil (PROF4: or the workbench, by the recipe's profession; PROF7: or the loom, a garment's
- *   `dye`; PROF10: or the jeweller's bench, a Lapidary's `cracked` gem), its pieces made and its fee paid
+ *   `dye`; or the jeweller's bench), its pieces made and its fee paid. `gems` are the gems set in the piece, and
+ *   `chooseWild` asks the player for the affixes of those that roll Wild
+ * @property {(wake?: () => void) => boolean} [gemsOpen] whether gems can be set in a craft, and combined; `wake` told once if the answer is still to come
  * @property {(material: string, qty: number, counter?: string) => Promise<{ ok: boolean, text: string }>} [stock]   PROF3: the
  *   smith's stock (PROF4: and the furnisher's; PROF7: the Weavers' at the tailor's loom - `counter`)
  * @property {() => number} [heatBand]   PROF3: the heat's attribute band (recipeLaw heatBand)
@@ -151,8 +159,9 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => boolean} [skillet]   PROF9: whether the pack holds C&C's Skillet (the pan's window half again)
  * @property {() => number} [cookSteps]   AUDIT PROF-541 K7: the town Apothecary's steps a dish's XP takes here (0 where my guild holds no hall)
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [jeweller]   PROF10: the jeweller's bench the player stands at
- * @property {() => number} [facetBand]   PROF10: the facet's attribute band (recipeLaw facetBand)
- * @property {() => number} [jewelSteps]   AUDIT PROF-541 R2-C6: the town Apothecary's quality steps a piece takes here (0 where my guild holds no hall)
+ * @property {() => number} [grindBand]   the grinding's attribute band (recipeLaw grindBand)
+ * @property {ReturnType<typeof import('../../systems/grindSounds.js').createGrindEar>} [grindEar] what the grinding sounds with
+ * @property {(profession: string) => number} [hallSteps]   the quality steps the guild's town halls give a craft here
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [alchemy]   PROF12: the alchemy station the player stands at
  * @property {(keys: string[], tries: number, name: string|null, use?: number[]|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix, its potions into the pack, `use` the apparatus chosen
  * @property {() => any} [openMixer]   opens the Potion Maker where the world stands (null: it did not open) @property {(press: import('./madeShow.js').MadePress) => void} [showMade] shows what a press made, over the page
@@ -344,56 +353,25 @@ export function carryRows(book, carriedHeld, heldKeys = null) {
 }
 /** PROF2: the forge's counts by recipe, a smelt in flight, and its last word. */
 const _forge = { counts: /** @type {Record<string, number>} */ ({}), busy: false, word: /** @type {string|null} */ (null) };
-/** PROF3: the anvil's family shown, the recipe chosen, the heat being struck, a craft in flight and its word. CRAFT2: the
- *  pattern picked and what the last was made of (`madeOf` - the next pattern's first choice, pickedOf). */
-const _anvil = {
-  family: 'weapons', pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null), act: /** @type {any} */ (null),
-  busy: false, crafting: false, word: /** @type {string|null} */ (null), els: /** @type {any} */ (null), off: /** @type {(() => void)|null} */ (null),
-  strike: /** @type {((e?: any) => void)|null} */ (null), heartwood: false,   // AUDIT 32 P1: strike takes the press's event, its moment
-  /** AUDIT 30 A3: the recipe the heat under way makes, and its Heartwood - what the page shows may not be */
-  actRecipe: /** @type {string|null} */ (null), actWood: false,
-};
-/** PROF4: the workbench's family shown, the recipe chosen, the plane being drawn, a craft in flight, its word, the saws'
- *  counts and whether a Heartwood stands in for a plank. CRAFT2: the pattern picked, and what the last was made of. */
-const _bench = {
-  family: 'staves', pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null), act: /** @type {any} */ (null),
-  busy: false, crafting: false, word: /** @type {string|null} */ (null), counts: /** @type {Record<string, number>} */ ({}), heartwood: false,
-  actRecipe: /** @type {string|null} */ (null), actWood: false,   // AUDIT 30 A3: the plane's own recipe
-};
-/** PROF7: the loom's family and clothing shown, the recipe chosen, the dye, the stitch being sewn, a craft in flight and
- *  its word, the cures' and the weave's counts. CRAFT2: the pattern picked, and what the last was made of. */
-const _loom = {
-  family: 'leather', pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), clothing: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null),
-  dye: /** @type {number|null} */ (null), act: /** @type {any} */ (null), busy: false, crafting: false, word: /** @type {string|null} */ (null),
-  counts: /** @type {Record<string, number>} */ ({}), els: /** @type {any} */ (null), off: /** @type {(() => void)|null} */ (null),
-  stitch: /** @type {((e?: any) => void)|null} */ (null),   // AUDIT 32 P1: the press's event, its moment
-  actRecipe: /** @type {string|null} */ (null), actDye: /** @type {number|null} */ (null),   // AUDIT 30 A3's law: the stitch's own recipe and dye
-};
-/** PROF11: the mason's bench - the carving chosen, the chisel being struck and what it makes (`actWhat`: a work and
- *  its count, or a carving), a work or a carving in flight, its word, the works' counts. */
-const _mason = {
-  picked: /** @type {string|null} */ (null), act: /** @type {any} */ (null), busy: false, crafting: false,
-  word: /** @type {string|null} */ (null), counts: /** @type {Record<string, number>} */ ({}), els: /** @type {any} */ (null),
-  off: /** @type {(() => void)|null} */ (null), strike: /** @type {((e?: any) => void)|null} */ (null),
-  actWhat: /** @type {{ kind: 'work'|'carve', id: string, count: number }|null} */ (null),
-};
-/** PROF9: the fire - the dish chosen, the pan on the fire and what it cooks (`actRecipe`), a dish in flight, its word.
- *  CRAFT2: the dish picked (its pattern), and the herb's way the last was cooked. */
-const _cook = {
-  pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null),
-  picked: /** @type {string|null} */ (null), act: /** @type {any} */ (null), crafting: false, word: /** @type {string|null} */ (null),
-  els: /** @type {any} */ (null), off: /** @type {(() => void)|null} */ (null), take: /** @type {((e?: any) => void)|null} */ (null),
-  actRecipe: /** @type {string|null} */ (null),
-};
-/** PROF10: the jeweller's bench - the piece and its base shown, the recipe chosen, a Heartwood for a Wand's plank and a
- *  Lapidary's Siege-cracked Gem for the gem, the facet being cut and what it cuts (`actRecipe`, its stand-ins), a piece
- *  in flight, its word. */
-const _jewel = {
-  piece: 'ring', base: 'silver', grade: 'plain', picked: /** @type {string|null} */ (null), heartwood: false, cracked: false,   // CLOTH-GEMS: the gems' grade shown
-  act: /** @type {any} */ (null), crafting: false, word: /** @type {string|null} */ (null), els: /** @type {any} */ (null),
-  off: /** @type {(() => void)|null} */ (null), stop: /** @type {((e?: any) => void)|null} */ (null),
-  actRecipe: /** @type {string|null} */ (null), actWood: false, actCracked: false,
-};
+/** What every craft station's page keeps: the family shown, the pattern picked and what the last was made of (the next
+ *  pattern's first choice), the recipe picked, a craft in flight, a counter's purchase or a work in flight, the station's
+ *  last word, and its small game. The gems chosen stand in `gems` (gemCraft/gemPicks.js). */
+const craftPage = () => ({
+  family: '', pattern: /** @type {string|null} */ (null), madeOf: /** @type {string|null} */ (null), picked: /** @type {string|null} */ (null),
+  busy: false, crafting: false, word: /** @type {string|null} */ (null), counts: /** @type {Record<string, number>} */ ({}), heartwood: false, ...noGame(),
+});
+/** @type {any} */
+const _anvil = { ...craftPage(), family: 'weapons' };
+/** @type {any} */
+const _bench = { ...craftPage(), family: 'staves' };
+/** The loom keeps the clothing shown and the dye chosen too. @type {any} */
+const _loom = { ...craftPage(), family: 'leather', clothing: null, dye: null };
+/** The jeweler's bench keeps the tab shown, and the gem picked to combine. @type {any} */
+const _jewel = { ...craftPage(), tab: 'make', combine: null };
+/** The mason's bench: its small game makes a work and its count, or a carving. @type {any} */
+const _mason = craftPage();
+/** The fire: its small game cooks a dish, by its recipe. @type {any} */
+const _cook = craftPage();
 /** PROF12: the alchemy station - the potion chosen, a brew in flight and its word, the transmutations' counts and busy. */
 const _alchemy = {
   picked: /** @type {string|null} */ (null), crafting: false, word: /** @type {string|null} */ (null),
@@ -422,31 +400,6 @@ const handsLine = (at) => t('prof.page.hands', 'Your hands are at {at, select, a
  *  so no work row is pressed under it (a press would spend what the chain planned on). A craft of what is held keeps
  *  AUDIT 32 P5's word: a station's works stay live under it. */
 const chaining = () => [_anvil, _bench, _loom, _mason, _jewel].some((s) => s.crafting && s.chained === true);
-/**
- * AUDIT 32 P1: AN ACT'S PRESS BUTTON (the heat's Strike, the stitch's Stitch) - pressed on the pointer's DOWN, the focus
- * left where it was (the click comes on the release: a tap on the beat was scored 90-150 ms late, and a phone has no
- * Space), and a click nobody pointed at (a screen reader's) pressed once; its Space and Enter are the act's key loop's.
- * @param {Function} el @param {string} word @param {(e?: any) => void} press
- */
-function actButton(el, word, press) {
-  const b = el('button', 'act primary', word);
-  b.type = 'button';
-  let pointed = false;
-  b.onpointerdown = (e) => { e?.preventDefault?.(); pointed = true; press(e); };
-  b.onclick = (e) => { if (pointed) { pointed = false; return; } press(e); };
-  return b;
-}
-/** AUDIT 32 P1: how long after the act's last frame a press came, seconds - its event's own time (the loops' clock is
- *  the event's, performance.now's), or none. */
-const pressLead = (e, frameAt) => (e && Number.isFinite(e.timeStamp) && Number.isFinite(frameAt) ? (e.timeStamp - frameAt) / 1000 : 0);
-/** AUDIT 32 P1/P2/P4: an act's keys - Space and Enter anywhere but a field or another control (the act's own button is
- *  its), one act a press (no second capture listener hears it), a held key's repeats no presses. */
-function actKey(e, ownButton, press) {
-  if (isTextEntryTarget(e.target) || (isDomControlTarget(e.target) && e.target !== ownButton)) return;   // AUDIT 30 A9: a field's Space, a button's Enter
-  if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'NumpadEnter') return;
-  e.preventDefault?.(); e.stopImmediatePropagation?.(); e.stopPropagation?.();
-  if (!e.repeat) press(e);
-}
 /** AUDIT 30 U13: a station's fee the purse cannot meet - its words, or null. `which` the station (L10N4: each its own
  *  sentence: 'forge', 'anvil', 'workbench', 'loom', 'mason', 'jeweller', 'alchemy', 'enchanter'; CRAFT4's 'temperAnvil' and
  *  'temperLoom'). */
@@ -500,12 +453,12 @@ const staysLine = (pick) => (pick.family === 'essences' ? essenceStaysLine(pick)
  * the act was dropped silently with the page. True when there was one.
  */
 export function setDownProfAct() {
-  if (_anvil.act) { _anvil.act.cancel(); endHeat(); _anvil.word = heatDownLine(); return true; }
-  if (_bench.act) { _bench.act.cancel?.(); _bench.act = null; _bench.actRecipe = null; _bench.word = planeDownLine(); return true; }
-  if (_loom.act) { _loom.act.cancel(); endStitch(); _loom.word = needleDownLine(); return true; }
-  if (_mason.act) { _mason.act.cancel(); endChisel(); _mason.word = chiselDownLine(); return true; }   // PROF11
-  if (_cook.act) { _cook.act.cancel(); endPan(); _cook.word = panDownLine(); return true; }   // PROF9
-  if (_jewel.act) { _jewel.act.cancel(); endFacet(); _jewel.word = facetDownLine(); return true; }   // PROF10
+  const games = [[_anvil, heatDownLine], [_bench, planeDownLine], [_loom, needleDownLine], [_mason, chiselDownLine], [_cook, panDownLine], [_jewel, stonesDownLine]];
+  for (const [state, said] of games) {
+    if (!state.act) continue;
+    setGameDown(state, said());
+    return true;
+  }
   return false;
 }
 /** Whether an act is under way on the Stores page (the back stack's question). */
@@ -514,14 +467,12 @@ export const profActUnderWay = () => !!(_anvil.act || _bench.act || _loom.act ||
 export function resetProfPages() {
   _armed = null; _profWord = null; _stores.word = null; _stores.benchWord = null; _stores.benchAt = null; _stores.picked = null;   // AUDIT FB1031 P2: and the bench bar's
   _stores.qty = 1; _forge.word = null; _forge.counts = {};
-  endHeat(); _anvil.word = null; _anvil.picked = null; _anvil.heartwood = false;
-  _bench.act?.cancel(); _bench.act = null; _bench.actRecipe = null; _bench.word = null; _bench.picked = null; _bench.counts = {}; _bench.heartwood = false;   // PROF4
-  endStitch(); _loom.word = null; _loom.picked = null; _loom.counts = {}; _loom.dye = null;   // PROF7
-  for (const st of [_anvil, _bench, _loom, _cook]) { st.pattern = null; st.madeOf = null; }   // CRAFT2
-  endChisel(); _mason.word = null; _mason.picked = null; _mason.counts = {};   // PROF11
-  endPan(); _cook.word = null; _cook.picked = null; _cook.crafting = false;   // PROF9
-  _anvil.chained = _bench.chained = _loom.chained = _mason.chained = _jewel.chained = false;   // AUDIT CRAFT1 F1
-  endFacet(); _jewel.word = null; _jewel.piece = 'ring'; _jewel.base = 'silver'; _jewel.grade = 'plain'; _jewel.picked = null; _jewel.crafting = false; _jewel.heartwood = false; _jewel.cracked = false;   // PROF10
+  for (const station of [_anvil, _bench, _loom, _jewel, _mason, _cook]) {
+    endGame(station);
+    Object.assign(station, { word: null, picked: null, pattern: null, madeOf: null, counts: {}, heartwood: false, chained: false });
+    resetGemPicks(station);
+  }
+  _loom.dye = null; _cook.crafting = false; _jewel.crafting = false; _jewel.tab = 'make'; _jewel.combine = null;
   _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {};   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
@@ -651,7 +602,7 @@ const alchemyHow = () => t('prof.page.how.alchemy', ALCHEMY_HOW);
  */
 export const CRAFT_HOW = Object.freeze({
   smithing: () => t('prof.page.how.smith', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots. Its anvil makes weapons, armor and tools, even from raw ore.'),
-  jewelcrafting: () => t('prof.page.how.jewelcrafting', 'Jewelcrafting needs a jeweler\'s bench: Pawn Shops, Gem Stores and your home have one. It makes rings, amulets and other jewelry of Silver, Gold and Platinum. Many of the pieces take a gem.'),
+  jewelcrafting: () => t('prof.page.how.jewelcrafting', 'Jewelcrafting needs a jeweler\'s bench: Pawn Shops, Gem Stores and your home have one. It makes rings, amulets and other jewelry of Silver, Gold and Platinum, which hold up to three gems.'),
   building: () => t('prof.page.how.building', 'Carpentry needs a workbench: Furniture Stores, joineries and your home have one. It saws logs into planks and makes staves, bows, arrows and furniture. A mason\'s bench, in General Stores and your home, cuts stone and mixes Mortar.'),
   outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),
   provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),
@@ -1621,7 +1572,7 @@ const daedricWaits = (book) => !!DAEDRIC_SMELT && smeltable(DAEDRIC_SMELT, (k) =
 export const DAEDRIC_LINE = 'A Daedric Ingot takes an Ebony Ingot, a Daedra\'s Heart and a Deadlands Ember. Hearts are carried by the daedra you slay and won at Dagon\'s Breaches; embers are won closing the Breaches, slaying Sea Serpents and taking Elite Breach Redoubts, and each one is spent from what your account has won.';
 const daedricWord = () => t('prof.page.forge.daedric', DAEDRIC_LINE);
 
-// ─── PROF3: THE ANVIL (bible/06-Systems/Professions-Arc.md 9, 24) ─────
+// ─── WHAT THE STATIONS MAKE ─────
 
 /** The anvil's families, in its row's order, and the metals a family is made in. */
 const toolsWord = () => t('prof.page.family.tools', 'Tools');
@@ -1633,8 +1584,9 @@ const anvilMakes = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.t
 /** The recipes the anvil makes for a family - at a metal where one is named (the tools are Iron's alone; the chain is
  *  Steel's). CRAFT2: the anvil lists them as patterns (patternsOf), every metal under its piece. */
 export const anvilRecipes = (family, metal = null) => RECIPES.filter((r) => r.profession === 'smithing' && r.family === family && (metal == null || family === 'tools' || r.metal === metal) && anvilMakes(r));
-/** PROF4: what a craft spends as this character would spend it - a Joiner's half the planks, a Heartwood for one. */
-const spendsOf = (r, book, heartwood) => recipeInputs(r, { heartwood: heartwood && takesHeartwood(r), joiner: book.track(r.profession)?.specs?.[50] === 'joiner' });
+/** What a craft spends as this crafter would spend it: a Joiner's half the planks, a Heartwood for one, and its gems.
+ *  @param {any} r @param {any} book @param {boolean} heartwood @param {readonly string[]} [gems] their keys in the Stores */
+const spendsOf = (r, book, heartwood, gems = []) => recipeInputs(r, { heartwood: heartwood && takesHeartwood(r), joiner: book.track(r.profession)?.specs?.[50] === 'joiner', gems });
 /** Whether the Stores make a recipe now - its inputs, or (PROF4) what it would spend (`inputs`). */
 export const craftable = (r, held, inputs = r.inputs) => inputs.every((inp) => held(inp.key) >= inp.n);
 
@@ -1744,9 +1696,10 @@ export function patternFirst(/** @type {{ recipes: readonly any[] }} */ pt, /** 
  * furthest its materials go (`word` the station's own, of the recipe that goes furthest); picking one chooses what it is
  * made of from what is held (pickedOf). CRAFT-HALL adds the filters and each card's first-time mark.
  * @param {HTMLElement} detail @param {Function} el @param {readonly any[]} list @param {any} state @param {() => void} rerender
- * @param {{ stand: (r: any) => Standing, word: (r: any, s: Standing) => string, locked?: boolean, first?: ((r: any) => boolean|null)|null }} how
+ * @param {{ stand: (r: any) => Standing, word: (r: any, s: Standing) => string, locked?: boolean, first?: ((r: any) => boolean|null)|null,
+ *   picture?: (r: any) => HTMLElement | null }} how `picture` a card's, in the material last chosen where it is made of it
  */
-export function patternRows(detail, el, list, state, rerender, { stand, word, locked = false, first = null }) {
+export function patternRows(detail, el, list, state, rerender, { stand, word, locked = false, first = null, picture }) {
   const patterns = patternsOf(list);
   const known = !!first && list.some((r) => first(r) !== null);
   const show = state.show === 'first' && !known ? 'all' : state.show ?? 'all';
@@ -1773,7 +1726,8 @@ export function patternRows(detail, el, list, state, rerender, { stand, word, lo
     const row = el('button', `prof-recipe${state.pattern === pt.id ? ' on' : ''}${s.can || s.raw ? '' : ' prof-locked'}`);
     row.type = 'button';
     row.disabled = locked;
-    row.append(el('b', null, pt.name), el('span', 'prof-split', word(lead, s)));
+    const shownPicture = picture?.(pt.recipes.find((r) => r.madeOf === state.madeOf) ?? lead);
+    row.append(...(shownPicture ? [shownPicture] : []), el('b', null, pt.name), el('span', 'prof-split', word(lead, s)));
     const f = patternFirst(pt, stand, first);
     if (f) row.append(el('span', `prof-first${f === 'made' ? ' made' : ''}`, firstBadge(f === 'owed')));
     row.onclick = () => { const r = pickedOf(pt, stand, state.madeOf); state.pattern = pt.id; state.picked = r.id; state.madeOf = r.madeOf; rerender(); };
@@ -1790,15 +1744,20 @@ export const pickedIn = (/** @type {readonly any[]} */ list, /** @type {any} */ 
  * a star where that grade's first-time bonus is owed.
  * @param {HTMLElement} box @param {Function} el @param {readonly any[]} list @param {any} r @param {any} state
  * @param {() => void} rerender @param {(r: any) => Standing} stand @param {boolean} [locked] @param {((r: any) => boolean|null)|null} [first]
+ * @param {{ picture: (r: any) => HTMLElement | null, note: (r: any) => string } | null} [tile] a material's picture, and what it gives
  */
-export function materialRow(box, el, list, r, state, rerender, stand, locked = false, first = null) {
+export function materialRow(box, el, list, r, state, rerender, stand, locked = false, first = null, tile = null) {
   const made = list.filter((x) => x.product === r.product);
   if (made.length < 2) return;
-  const row = el('div', 'prof-families prof-metals prof-made');
+  const row = el('div', `prof-families prof-metals prof-made${tile ? ' prof-tiles' : ''}`);
   for (const x of made) {
     const s = stand(x);
     const star = s.open && first?.(x) === true ? ` ${FIRST_STAR}` : '';
-    const b = el('button', `prof-family${x.id === r.id ? ' on' : ''}${s.can || s.raw ? '' : ' prof-locked'}`, s.open ? `${x.madeOf}${star}` : `${x.madeOf} - rank ${x.rank}`);
+    const b = el('button', `prof-family${x.id === r.id ? ' on' : ''}${s.can || s.raw ? '' : ' prof-locked'}`, tile ? '' : s.open ? `${x.madeOf}${star}` : `${x.madeOf} - rank ${x.rank}`);
+    if (tile) {
+      const picture = tile.picture(x);
+      b.append(...(picture ? [picture] : []), el('b', null, `${x.madeOf}${star}`), el('span', null, s.open ? tile.note(x) : t('prof.page.material.opens', 'Opens at rank {rank}', { rank: x.rank })));
+    }
     b.type = 'button';
     b.disabled = locked;
     b.onclick = () => { state.picked = x.id; state.madeOf = x.madeOf; rerender(); };
@@ -1807,207 +1766,382 @@ export function materialRow(box, el, list, r, state, rerender, stand, locked = f
   box.append(row);
 }
 
-/** The heat let go: its loop and its keys. */
-function endHeat() {
-  _anvil.off?.();
-  _anvil.off = null;
-  _anvil.strike = null;
-  _anvil.act = null;
-  _anvil.els = null;
-  _anvil.actRecipe = null; _anvil.actWood = false;
+// ─── THE SMALL GAMES ─────
+
+/** What a station's page keeps of its small game: the act, the loop that runs it, the nodes it is drawn on, the press its
+ *  button and its keys make, and what it makes, bound as it starts because the page may show another recipe by its end.
+ *  @returns {{ act: any, loop: any, els: any, press: ((event?: any) => void) | null, making: any }} */
+function noGame() {
+  return { act: null, loop: null, els: null, press: null, making: null };
 }
-/** The heat's frame: the glow ticked, its bar drawn, the act ended when the page is gone; the craft asked on the third
- *  strike. */
-function heatLoop(rerender, finish) {
-  const raf = globalThis.requestAnimationFrame?.bind(globalThis) ?? ((fn) => setTimeout(() => fn(Date.now()), 16));
-  const caf = globalThis.cancelAnimationFrame?.bind(globalThis) ?? clearTimeout;
-  let last = null, id = 0, live = true, inStep = false;
-  const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const clock = () => globalThis.performance?.now?.() ?? Date.now();
-  // the next frame - never inside this one (a frame source that answers at once, as a test's does, is a timer's then)
-  const next = () => { id = raf(() => { if (inStep) setTimeout(step, 16); else step(); }); };
-  const step = () => {
-    if (!live || !_anvil.act) return;
-    inStep = true;
-    try {
-      const els = _anvil.els;
-      if (!els?.bar || els.bar.isConnected === false) { _anvil.act.cancel(); endHeat(); return; }   // the page shut under the act: nothing spent
-      const t = clock();
-      const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
-      last = t;
-      _anvil.act.tick(dt);
-      const g = _anvil.act.glow;
-      els.marker.style.left = `${(g * 100).toFixed(1)}%`;
-      if (!reduced) els.bar.style.setProperty?.('--heat', g.toFixed(3));
-      els.bar.classList.toggle('prof-inband', _anvil.act.inBand);
-      next();
-    } finally { inStep = false; }
+/** Lets a station's small game go, with its loop and its keys. @param {any} state the station's page state */
+function endGame(state) {
+  state.loop?.stop();
+  Object.assign(state, noGame());
+}
+/** Sets a small game down: nothing is spent, and the page says so. @param {any} state @param {string} said */
+function setGameDown(state, said) {
+  state.act?.cancel?.();
+  endGame(state);
+  state.word = said;
+}
+/**
+ * Runs the small game a page has just drawn, until its last press.
+ * @param {any} state the station's page state: its `act`, and in `els` the `surface` the act is drawn on, its `marks`, a
+ *   pip a press, and `hit`, the button it is pressed with
+ * @param {object} game
+ * @param {(act: any, lead: number) => boolean | null} game.press judges a press made `lead` seconds after the last frame; null for one that does not count
+ * @param {(act: any) => readonly boolean[]} game.presses the presses judged so far
+ * @param {(act: any, els: any) => void} game.paint draws the act
+ * @param {(clean: boolean) => void} game.finish told when the last press is made
+ * @param {(event: any, press: (event?: any) => void) => void} [game.key] hears a key in place of the act's own keys
+ */
+function runGame(state, { press, presses, paint, finish, key = (event, hit) => actKey(event, state.els?.hit, hit) }) {
+  const end = () => {
+    const clean = state.act.report().clean === true;
+    endGame(state);
+    finish(clean);
   };
-  const strike = (e) => {
-    const a = _anvil.act;
-    if (!a) return;
-    const hit = a.strike(pressLead(e, last));   // AUDIT 32 P1: at the press's own moment
-    if (hit == null) return;
-    _anvil.els?.marks?.[a.state.strikes.length - 1]?.classList.add(hit ? 'hit' : 'miss');
-    if (a.state.done) { const clean = a.report().clean; endHeat(); finish(clean); }
+  const draw = () => {
+    const { act, els } = state;
+    paint(act, els);
+    presses(act).forEach((isHit, i) => els.marks?.[i]?.classList.add(isHit ? 'hit' : 'miss'));
   };
-  const key = (e) => actKey(e, _anvil.els?.hit, strike);
-  globalThis.document?.addEventListener?.('keydown', key, true);
-  // AUDIT 31: the first frame once the page that drew the heat is in the document - a frame source that answers at once
-  // (a test's) ran it inside the draw, and a bar not yet attached read as "the page shut under the act"
-  Promise.resolve().then(() => { if (live) next(); });
-  _anvil.off = () => { live = false; caf(id); globalThis.document?.removeEventListener?.('keydown', key, true); };
-  return strike;
+  const hit = (/** @type {any} */ event) => {
+    if (!state.act || press(state.act, state.loop?.lead(event) ?? 0) === null) return;
+    if (state.act.state.done) end();
+    else draw();
+  };
+  state.press = hit;
+  state.loop = startActLoop({
+    act: () => state.act,
+    surface: () => state.els?.surface,
+    onGone: () => endGame(state),
+    draw: () => {
+      if (!state.act.state.done) return draw();
+      end();
+      return false;
+    },
+    keys: { keydown: (event) => key(event, hit) },
+  });
+}
+/** A pip for each press of a small game, the ones made marked. @param {Function} el @param {readonly boolean[]} presses @param {number} of
+ *  @returns {{ row: HTMLElement, marks: HTMLElement[] }} */
+function pipRow(el, presses, of) {
+  const row = el('div', 'prof-strikes');
+  const marks = Array.from({ length: of }, (_, i) => el('span', `prof-strike${i < presses.length ? (presses[i] ? ' hit' : ' miss') : ''}`, 'o'));
+  row.append(...marks);
+  return { row, marks };
+}
+/** The button that sets a small game down. @param {Function} el @param {string} words @param {() => void} setDown */
+function setDownButton(el, words, setDown) {
+  const button = el('button', 'act', words);
+  button.type = 'button';
+  button.onclick = setDown;
+  return button;
+}
+/**
+ * A small game drawn as a bar: the bands a press lands on, the marker that runs along it, a pip a press, and its buttons.
+ * @param {Function} el @param {any} state the station's page state, which keeps the nodes in `els`
+ * @param {{ how: string, bands: readonly (readonly [number, number])[], presses: readonly boolean[], of: number, press: string,
+ *   setDown: string, onSetDown: () => void, shape?: string }} game `bands` each its start and its width, of the bar's 1
+ */
+function barPanel(el, state, { how, bands, presses, of, press, setDown, onSetDown, shape = '' }) {
+  const panel = el('div', `prof-heat${shape && ` ${shape}`}`);
+  const bar = el('div', 'prof-heatbar');
+  for (const [left, width] of bands) {
+    const band = el('div', 'prof-heatband');
+    band.style.left = `${(left * 100).toFixed(1)}%`;
+    band.style.width = `${(width * 100).toFixed(1)}%`;
+    bar.append(band);
+  }
+  const marker = el('div', 'prof-heatmark');
+  bar.append(marker);
+  const { row, marks } = pipRow(el, presses, of);
+  const hit = actButton(el, press, (event) => state.press?.(event));
+  panel.append(el('span', 'prof-heatword', how), bar, row, hit, setDownButton(el, setDown, onSetDown));
+  state.els = { surface: bar, marker, marks, hit };
+  return panel;
+}
+/** Draws a bar's marker at `at` of its length, lit while a press would land. @param {any} els @param {number} at @param {boolean} isIn */
+function paintBar({ surface, marker }, at, isIn) {
+  marker.style.left = `${(Math.min(1, at) * 100).toFixed(1)}%`;
+  surface.classList.toggle('prof-inband', isIn);
+}
+/** A bar that also glows with its heat, unless the player asked for less motion. @param {boolean} isCalm
+ *  @returns {(els: any, heat: number, isIn: boolean) => void} */
+const paintHeatBar = (isCalm) => (els, heat, isIn) => {
+  paintBar(els, heat, isIn);
+  if (!isCalm) els.surface.style.setProperty?.('--heat', heat.toFixed(3));
+};
+
+// ─── THE CRAFT STATIONS: THE ANVIL, THE WORKBENCH, THE LOOM AND THE JEWELER'S BENCH ─────
+
+/** The side of a piece's picture on its card and on a material's tile, in the page's pixels. */
+const CARD_PICTURE = 40;
+/** What the crafter chose for a craft: `gems` by their keys in the Stores, in the order of their places.
+ *  @typedef {{ id: string, heartwood: boolean, dye: number | null, gems: readonly string[] }} CraftAsk */
+/**
+ * What one station adds to the page that the four share.
+ * @typedef {object} CraftStation
+ * @property {'anvil'|'workbench'|'loom'|'jeweller'} id @property {any} state its page state
+ * @property {any} place where the crafter stands: a shop's station or a home's, and its fee
+ * @property {string} profession the craft whose rank it asks @property {readonly any[]} list the recipes shown
+ * @property {string | null} short why the purse cannot pay the fee, in words
+ * @property {(gems: readonly string[]) => string} clean what a clean act does, with the gems set @property {string} busy what its button says while a craft is on its way
+ * @property {(gems: readonly string[]) => string} start what the button says that starts the small game
+ * @property {(ask: CraftAsk) => void} begin makes the small game
+ * @property {(box: HTMLElement, finish: (clean: boolean, said?: string) => void) => void} drawAct draws the small game under way
+ * @property {boolean} [isGemGame] whether the small game is the gems' own, so a craft without a gem has none
+ * @property {string} [plain] what the button says of a craft with no small game, where it is not Craft
+ * @property {(key: string) => { sale: any, who: string, counter?: string } | null} [saleOf] what the counter beside it sells
+ * @property {(r: any) => string[]} [notesOf] what the crafter should know of a recipe
+ * @property {(r: any) => number | null} [dyeOf] @property {(box: HTMLElement, r: any) => void} [choices] a garment's dyes
+ */
+
+/**
+ * The top of a station's page: its heading, its craft's track, where the crafter stands, and a fee the purse cannot pay.
+ * Away from the station its small game ends and the page says where one is; and Gentle acts switched on under a small game
+ * sets it down.
+ * @param {HTMLElement} detail @param {any} kit
+ * @param {{ id: string, state: any, place: any, head: string, away: string, here: () => string, down: string }} top
+ * @returns {{ short: string | null } | null} null away from the station
+ */
+function stationTop(detail, kit, { id, state, place, head, away, here, down }) {
+  const { el, divider } = kit;
+  detail.append(stationHead(divider, head, id));
+  if (!place) {
+    endGame(state);
+    detail.append(el('p', 'px-note', away));
+    return null;
+  }
+  stationTrack(detail, kit, /** @type {ProfPagesProvider} */ (_provider).book, id);
+  detail.append(el('p', 'px-note', here()));
+  const short = purseShort(place, id);
+  if (short) detail.append(el('p', 'px-note prof-short', short));
+  if (state.act && getPref('gentleActs') === true) setGameDown(state, down);
+  return { short };
+}
+/** A row of choices, a button each. @param {HTMLElement} box @param {Function} el @param {readonly (readonly any[])[]} choices each its id and its word
+ *  @param {{ on: any, pick: (id: any) => void, isLocked: boolean, shape?: string }} how */
+function choiceRow(box, el, choices, { on, pick, isLocked, shape = 'prof-families' }) {
+  const row = el('div', shape);
+  for (const [id, word] of choices) {
+    const button = el('button', `prof-family${on === id ? ' on' : ''}`, word);
+    button.type = 'button';
+    button.disabled = isLocked;
+    button.onclick = () => pick(id);
+    row.append(button);
+  }
+  box.append(row);
+}
+/** The kinds of gear a station makes, a button each. @param {HTMLElement} detail @param {Function} el @param {readonly any[]} families @param {any} state @param {() => void} rerender */
+function familyRow(detail, el, families, state, rerender) {
+  const pick = (/** @type {string} */ id) => { Object.assign(state, { family: id, picked: null, pattern: null }); rerender(); };
+  choiceRow(detail, el, families, { on: state.family, pick, isLocked: !!state.act });
+}
+
+/** What the craft door is told of a craft. A gem can roll Wild, and the player then chooses before the piece is made.
+ *  @param {CraftAsk} ask @param {boolean} clean */
+const craftOptions = ({ heartwood, dye, gems }, clean) => ({
+  clean,
+  heartwood,
+  dye,
+  ...(gems.length ? { gems, chooseWild: (/** @type {any} */ data) => chooseWild(data, _stationsPage) } : {}),
+});
+/** Asks for a craft, and shows what it made. @param {any} state @param {() => void} rerender @param {CraftAsk} ask @param {boolean} clean @param {string} [said] what its small game says */
+async function askCraft(state, rerender, ask, clean, said = '') {
+  state.crafting = true;
+  rerender();
+  const res = await _provider?.craft?.(ask.id, craftOptions(ask, clean && getPref('gentleActs') !== true));
+  state.crafting = false;
+  state.word = [said, res?.text ?? ''].filter(Boolean).join(' ') || null;
+  rerender();
+  showMade(state, [res]);
+}
+
+/** What a material gives, under its name: how many gems the piece holds, and an accessory's share of points. @param {any} r */
+function materialNote(r) {
+  if (!takesGems(r)) return '';
+  const percent = jewelPointsPct(r);
+  return percent
+    ? t('prof.gem.material.points', '{n, plural, one {# gem} other {# gems}}, +{percent}% points', { n: gemPlaces(r), percent })
+    : t('prof.gem.material', '{n, plural, one {# gem} other {# gems}}', { n: gemPlaces(r) });
+}
+/** The goods a craft spends, each with its picture and how many are held, and a button to buy what is short.
+ *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number }[]} spends @param {CraftStation} station
+ *  @param {() => void} rerender @param {() => void} wake */
+function goodsRow(box, el, spends, { state, place, saleOf }, rerender, wake) {
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const row = el('div', 'prof-goods');
+  for (const { key, n } of spends) {
+    const have = workOf(p.book, key);
+    const line = el('div', `prof-input${have >= n ? '' : ' prof-short'}`);
+    const picture = pictureNode(p.picture?.(key, wake) ?? null, el, 'prof-matpic');
+    line.append(...(picture ? [picture] : []), el('span', null, inputLine(p.name(key), have, n)));
+    const offer = have < n && place.kind === 'shop' ? saleOf?.(key) : null;
+    if (offer?.sale) counterBuy(line, { el, p, state, rerender, key, need: n - have, ...offer });
+    row.append(line);
+  }
+  box.append(el('b', 'gem-head', t('prof.page.craft.takes', 'What it takes')), row);
+}
+/** The quality a recipe comes out at, and what can still change it. @param {HTMLElement} box @param {Function} el @param {any} r @param {CraftStation} station
+ *  @param {{ rank: number, specs: any, gemCraft: import('./gemCraft/gemSockets.js').GemCraft | null, gems: readonly string[] }} crafter */
+function qualityPart(box, el, r, { state, clean }, { rank, specs, gemCraft, gems }) {
+  const rolled = qualityOdds(qualityMargin(r, rank, _provider?.race?.()), { masterwright: masterworkSpec(specs[100], r) });
+  const halls = Math.max(0, Math.trunc(Number(_provider?.hallSteps?.(r.profession)) || 0));
+  const steps = qualitySteps(r, { spec50: specs[50], heartwood: state.heartwood }) + halls;
+  const facts = [t('prof.quality.rank', 'Your rank is {rank}, and this piece asks for {need}. The further you are above it, the better the odds.', { rank, need: r.rank })];
+  if (steps) facts.push(t('prof.quality.steps', 'The odds include {n, plural, one {# step} other {# steps}} up from your specialization, your materials or your guild\'s halls.', { n: steps }));
+  if (getPref('gentleActs') !== true) facts.push(clean(gems));
+  if (gemCraft) facts.push(...gemFacts(gemCraft));
+  drawQualityBoxes(box, el, { odds: oddsAfterSteps(rolled, steps), facts });
 }
 
 /**
- * PROF3: THE ANVIL - beside the forge (section 24: the anvil stands wherever the forge does), named and not pictured: the
- * families and the metals, each recipe with its inputs as the Stores hold them, the rank it asks and the odds the smith's
- * margin rolls on; the smith's stock where a fitting is short (a smith's forge alone); Craft (the heat) and Quick craft.
+ * A craft station's page from its patterns down. The box of the pattern picked holds its materials, its gems and what they
+ * can give, the quality it comes out at, the goods it takes, and the buttons that make it.
+ * @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {CraftStation} station
+ */
+function drawCraftStation(detail, kit, rerender, station) {
+  const { el } = kit;
+  const { id, state, place, profession, list, short } = station;
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const book = p.book;
+  const { rank = 0, specs = {} } = book.track(profession) ?? {};
+  const held = (/** @type {string} */ key) => workOf(book, key);
+  const wake = frameWake(rerender);
+  const isLocked = !!state.act;   // nothing else is picked while the small game runs: it makes the recipe it began on
+  const stand = standings((x) => {
+    const spends = spendsOf(x, book, false);
+    const open = recipeOpen(x, rank), can = open && craftable(x, held, spends);
+    return { open, can, raw: open && !can && fromRaw(spends, book), share: heldShare(spends, held) };
+  });
+  const made = madeOf(book), first = (/** @type {any} */ x) => recipeFirstOwed(made, x);
+  const dyeOf = (/** @type {any} */ x) => station.dyeOf?.(x) ?? null;
+  const pictureOf = (/** @type {any} */ x) => piecePictureNode(x, { el, provider: p, wake, box: CARD_PICTURE, dye: dyeOf(x) });
+  patternRows(detail, el, list, state, rerender, { stand, word: (x, s) => (s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: isLocked, first, picture: pictureOf });
+  const r = pickedIn(list, state);
+  if (!r) return;
+  const box = el('div', 'prof-craft');
+  detail.append(box);
+  box.append(el('b', null, craftHead(r.name, r.rank)));
+  const woodOf = (/** @type {any} */ x) => (x.wood ? pictureNode(p.picture?.(x.wood, wake) ?? null, el, 'prof-matpic') : null);   // a wood shows its planks, for the piece alone hardly shows it
+  materialRow(box, el, list, r, state, rerender, stand, isLocked, first, { picture: (x) => woodOf(x) ?? pictureOf(x), note: materialNote });
+  station.choices?.(box, r);
+  const isOpen = takesGems(r) && p.gemsOpen?.(wake) === true;
+  const gems = gemsSet(state, r, isOpen);
+  const dye = dyeOf(r);
+  const gemCraft = takesGems(r) ? { el, recipe: r, list, state, spec50: specs[50] ?? null, isOpen, isLocked, dye, provider: p, held, page: _stationsPage, rerender, wake } : null;
+  if (gemCraft) {
+    drawGemSockets(box, gemCraft);
+    drawGemCards(box, gemCraft);
+  }
+  if (!canUseHeartwood(r, book)) state.heartwood = false;
+  // whether pressing Craft starts a small game: Gentle acts have none, and neither has a gems' game without a gem
+  const hasGame = getPref('gentleActs') !== true && (station.isGemGame !== true || gems.length > 0);
+  if (rollsQuality(r) && recipeOpen(r, rank)) qualityPart(box, el, r, station, { rank, specs, gemCraft, gems });
+  const spends = spendsOf(r, book, state.heartwood, gems);
+  goodsRow(box, el, spends, station, rerender, wake);
+  const chain = chainNote(box, el, p, book, spends);
+  state.chained = chain?.ok === true;   // a craft pressed now runs its chain, so the work rows are held under it
+  for (const note of station.notesOf?.(r) ?? []) box.append(el('p', 'px-note', note));
+  if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName(profession), craftPayOf(book, profession), silverOf(book, r), first(r))));
+  heartwoodToggle(box, el, r, book, state, rerender, isLocked);
+  const ask = Object.freeze({ id: r.id, heartwood: state.heartwood && takesHeartwood(r), dye, gems });
+  if (state.act) {
+    const { making } = state;
+    station.drawAct(box, (clean, said) => void askCraft(state, rerender, making, clean, said));
+    return;
+  }
+  const elsewhere = handsAt(state);
+  if (elsewhere) box.append(el('p', 'px-note', handsLine(elsewhere)));
+  // the station free, its goods aside: a Master's work spends goods of its own
+  const free = recipeOpen(r, rank) && !elsewhere && !short && !state.busy && !state.crafting;
+  const ready = free && (craftable(r, held, spends) || chain?.ok === true);
+  const acts = el('div', 'prof-acts');
+  const press = (/** @type {string} */ name, /** @type {string} */ look, /** @type {string} */ words, /** @type {() => void} */ run) => {
+    const button = el('button', look, words);
+    button.type = 'button';
+    button.disabled = !ready;
+    button.onclick = () => { if (!button.disabled) run(); };
+    keepPress(state, name, button);
+    acts.append(button);
+  };
+  const plain = () => void askCraft(state, rerender, ask, false);
+  const start = () => {
+    state.making = ask;
+    station.begin(ask);
+    rerender();
+  };
+  press('craft', 'act primary', state.crafting ? station.busy : hasGame ? station.start(gems) : station.plain ?? craftWord(), hasGame ? start : plain);
+  if (hasGame) press('quick', 'act', quickWord(), plain);
+  craftTimes(acts, el, state, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(place, craftsHeld(spends, book)) : 0, once: async () => p.craft?.(r.id, craftOptions(ask, false)) });
+  box.append(acts);
+  drawMasterBox(box, kit, r, {
+    station: id, book, state, gems, free, rerender, name: p.name,
+    go: async (lines) => p.craft?.(r.id, { clean: false, dye, gems, master: lines }),
+    show: (res) => showMade(state, [res]),
+  });
+}
+
+// ─── PROF3: THE ANVIL (bible/06-Systems/Professions-Arc.md 9, 24) ─────
+
+/**
+ * The anvil, which stands wherever a forge does: the smith's weapons, armour, tools and Repair Kits, the smith's stock
+ * where a fitting is short, and the heat.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawAnvil(detail, rerender, kit) {
-  const { el, divider } = kit;
+  const { el } = kit;
   const p = _provider;
   if (!p?.forge || !p.craft) return;
-  const book = p.book;
   const forge = p.forge();
-  detail.append(stationHead(divider, t('prof.page.anvil', 'The Anvil'), 'anvil'));   // CRAFT-HALL: a forge's landing
-  if (!forge) {
-    endHeat();
-    detail.append(el('p', 'px-note', t('prof.page.anvil.away', 'Smithing is done at an anvil, beside a forge: a Weaponsmith\'s or an Armorer\'s ({fee} gold a craft), or your own home\'s forge.', { fee: FORGE_FEE })));
-    return;
-  }
-  const rank = book.track('smithing')?.rank ?? 0;
-  const specs = book.track('smithing')?.specs ?? {};
-  stationTrack(detail, kit, book, 'anvil');   // CRAFT-HALL: one Smithing header for the forge and the anvil
-  detail.append(el('p', 'px-note', forge.kind === 'shop' ? t('prof.page.anvil.shop', 'The smith\'s anvil - {fee} gold a craft.', { fee: forge.fee }) : t('prof.page.anvil.home', 'Your anvil.')));
-  const short = purseShort(forge, 'anvil');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  // AUDIT 30 A2: Gentle acts switched on under a heat lets it cool - nothing is spent, and the craft is a plain one
-  if (_anvil.act && getPref('gentleActs') === true) { _anvil.act.cancel(); endHeat(); _anvil.word = heatDownLine(); }
-  // AUDIT 30 A3: nothing else is picked while the heat is struck - the heat makes the recipe it began on
-  const striking = !!_anvil.act;
-  const held = (k) => workOf(book, k);
-  const fams = el('div', 'prof-families');
-  for (const [id, word] of ANVIL_FAMILIES) {
-    const b = el('button', `prof-family${_anvil.family === id ? ' on' : ''}`, word);
-    b.type = 'button';
-    b.disabled = striking;
-    b.onclick = () => { _anvil.family = id; _anvil.picked = null; _anvil.pattern = null; rerender(); };
-    fams.append(b);
-  }
-  detail.append(fams);
-  // CRAFT2: the family's patterns, every metal under its piece - the metal chosen from what is held (pickedOf)
-  const list = anvilRecipes(_anvil.family);
-  const stand = standings((x) => {
-    const sp = spendsOf(x, book, false);
-    const open = recipeOpen(x, rank), can = open && craftable(x, held, sp);
-    return { open, can, raw: open && !can && fromRaw(sp, book), share: heldShare(sp, held) };   // CRAFT1: made from raw
+  const top = stationTop(detail, kit, {
+    id: 'anvil', state: _anvil, place: forge, head: t('prof.page.anvil', 'The Anvil'), down: heatDownLine(),
+    away: t('prof.page.anvil.away', 'Smithing is done at an anvil, beside a forge: a Weaponsmith\'s or an Armorer\'s ({fee} gold a craft), or your own home\'s forge.', { fee: FORGE_FEE }),
+    here: () => (forge?.kind === 'shop' ? t('prof.page.anvil.shop', 'The smith\'s anvil - {fee} gold a craft.', { fee: forge.fee }) : t('prof.page.anvil.home', 'Your anvil.')),
   });
-  const made = madeOf(book), first = (/** @type {any} */ x) => recipeFirstOwed(made, x);   // CRAFT-HALL
-  patternRows(detail, el, list, _anvil, rerender, { stand, word: (x, s) => (s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: striking, first });
-  const r = pickedIn(list, _anvil);
-  if (r) {
-    const box = el('div', 'prof-craft');
-    box.append(el('b', null, craftHead(r.name, r.rank)));
-    materialRow(box, el, list, r, _anvil, rerender, stand, striking, first);   // CRAFT2: its metals
-    const spends = spendsOf(r, book, _anvil.heartwood);
-    for (const inp of spends) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      const sale = stockOf(inp.key);
-      if (sale && have < inp.n && forge.kind === 'shop') counterBuy(line, { el, p, state: _anvil, rerender, key: inp.key, need: inp.n - have, sale, who: 'smith' });   // COUNTER-GATES
-      box.append(line);
-    }
-    const chain = chainNote(box, el, p, book, spends);   // CRAFT1: the works it runs first
-    _anvil.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
-    if (rollsQuality(r) && recipeOpen(r, rank)) {   // CRAFT5: a Repair Kit's quality too
-      const odds = qualityOdds(qualityMargin(r, rank, p.race?.()), { masterwright: specs[100] === 'masterwright' });
-      box.append(el('p', 'px-note', t('prof.page.anvil.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Land every strike while the glow is in the band to raise the result one quality.', { odds: oddsText(odds), rank, need: r.rank })));
-    }
-    if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('smithing'), craftPayOf(book, 'smithing'), 0, first(r))));   // CRAFT-FIRST-SHOWN; CRAFT-LIMIT-SAID: as the service credits it; CRAFT-HALL: owed or made
-    if (r.kind === 'kit') box.append(el('p', 'px-note', KIT_REACH_LINE));
-    heartwoodToggle(box, el, r, book, _anvil, rerender, striking);   // PROF4: a Heartwood for a plank - the axes, hammers, shields, the Spade
-    const gentle = getPref('gentleActs') === true;
-    const elsewhere = handsAt(_anvil);   // AUDIT 32 P2
-    if (elsewhere && !_anvil.act) box.append(el('p', 'px-note', handsLine(elsewhere)));
-    const ready = recipeOpen(r, rank) && (craftable(r, held, spends) || chain?.ok === true) && !_anvil.busy && !_anvil.crafting && !_anvil.act && !elsewhere && !short;
-    // AUDIT 30 A3: a craft bound to its recipe and its Heartwood when the heat began, never to the page's pick at its end;
-    // AUDIT 32 P5: its own flag in flight - a stock purchase answered under it re-offered Craft mid-craft
-    const craftOf = (id, wood) => async (clean) => {
-      _anvil.crafting = true; rerender();
-      const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, heartwood: wood });
-      _anvil.crafting = false; _anvil.word = res?.text ?? null; rerender();
-      showMade(_anvil, [res]);
-    };
-    const finish = craftOf(r.id, _anvil.heartwood && takesHeartwood(r));
-    if (_anvil.act) {
-      // THE HEAT: the glow's bar, its band, the strikes so far
-      const panel = el('div', 'prof-heat');
-      const bar = el('div', 'prof-heatbar');
-      const band = el('div', 'prof-heatband');
-      band.style.left = `${(_anvil.act.state.lo * 100).toFixed(1)}%`;
-      band.style.width = `${((_anvil.act.state.hi - _anvil.act.state.lo) * 100).toFixed(1)}%`;
-      const marker = el('div', 'prof-heatmark');
-      bar.append(band, marker);
-      const marks = el('div', 'prof-strikes');
-      const dots = [];
-      for (let i = 0; i < HEAT_ACT.strikes; i++) { const d = el('span', `prof-strike${i < _anvil.act.state.strikes.length ? (_anvil.act.state.strikes[i] ? ' hit' : ' miss') : ''}`, 'o'); dots.push(d); marks.append(d); }
-      const hit = actButton(el, strikeWord(), (e) => _anvil.strike?.(e));   // AUDIT 32 P1
-      const cancel = el('button', 'act', t('prof.page.anvil.cool', 'Let it cool'));
-      cancel.type = 'button';
-      cancel.onclick = () => { _anvil.act?.cancel(); endHeat(); _anvil.word = heatDownLine(); rerender(); };
-      panel.append(el('span', 'prof-heatword', t('prof.page.anvil.heat', 'The heat: strike while the glow is in the band (Space)')), bar, marks, hit, cancel);
-      box.append(panel);
-      _anvil.els = { bar, marker, marks: dots, hit };
-      if (!_anvil.off) _anvil.strike = heatLoop(rerender, craftOf(_anvil.actRecipe ?? r.id, _anvil.actRecipe ? _anvil.actWood : _anvil.heartwood && takesHeartwood(r)));
-    } else {
-      const go = el('button', 'act primary', _anvil.crafting ? t('prof.page.anvil.crafting', 'At the anvil...') : craftWord());
-      go.type = 'button';
-      go.disabled = !ready;
-      go.onclick = () => {
-        if (gentle) { void finish(false); return; }   // Gentle acts: a plain craft, no heat
-        _anvil.act = createHeatAct({ band: p.heatBand?.() ?? 1 });
-        _anvil.actRecipe = r.id; _anvil.actWood = _anvil.heartwood && takesHeartwood(r);
-        rerender();
-      };
-      const quick = el('button', 'act', quickWord());
-      quick.type = 'button';
-      quick.disabled = !ready;
-      quick.onclick = () => { void finish(false); };
-      keepPress(_anvil, 'craft', go);
-      keepPress(_anvil, 'quick', quick);
-      box.append(go, quick);
-      // CRAFT-HALL: Craft x N
-      const wood = _anvil.heartwood && takesHeartwood(r);
-      craftTimes(box, el, _anvil, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(forge, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood }) });
-      // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
-      const free = recipeOpen(r, rank) && !elsewhere && !short && !_anvil.busy && !_anvil.crafting && !_anvil.act;
-      drawMasterBox(box, kit, r, { station: 'anvil', book, state: _anvil, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_anvil, [res]) });   // MASTER-ART
-    }
-    detail.append(box);
-  }
+  if (!top) return;
+  familyRow(detail, el, ANVIL_FAMILIES, _anvil, rerender);
+  drawCraftStation(detail, kit, rerender, {
+    id: 'anvil', state: _anvil, place: forge, profession: 'smithing', list: anvilRecipes(_anvil.family), short: top.short,
+    clean: () => t('prof.page.anvil.clean', 'Land all three strikes in the gold band to raise the quality one step.'),
+    busy: t('prof.page.anvil.crafting', 'At the anvil...'),
+    saleOf: (key) => ({ sale: stockOf(key), who: 'smith' }),
+    notesOf: (r) => (r.kind === 'kit' ? [KIT_REACH_LINE] : []),
+    start: () => t('prof.page.anvil.start', 'Heat the metal'),
+    begin: () => { _anvil.act = createHeatAct({ band: p.heatBand?.() ?? 1 }); },
+    drawAct: (box, finish) => {
+      const { lo, hi, strikes } = _anvil.act.state;
+      box.append(barPanel(el, _anvil, {
+        how: t('prof.page.anvil.heat', 'The heat: strike while the glow is in the band (Space)'),
+        bands: [[lo, hi - lo]], presses: strikes, of: HEAT_ACT.strikes, press: strikeWord(),
+        setDown: t('prof.page.anvil.cool', 'Let it cool'), onSetDown: () => { setGameDown(_anvil, heatDownLine()); rerender(); },
+      }));
+      if (_anvil.loop) return;
+      const paint = paintHeatBar(wantsCalm());
+      runGame(_anvil, { finish, press: (act, lead) => act.strike(lead), presses: (act) => act.state.strikes, paint: (act, els) => paint(els, act.glow, act.inBand) });
+    },
+  });
   if (_anvil.word) detail.append(el('p', 'prof-word', _anvil.word));
 }
 
 // ─── PROF4: THE WORKBENCH (bible/06-Systems/Professions-Arc.md 4.2, 9.3, 9.4, 25) ─────
 
-/** A Heartwood for one of a recipe's planks (PROF0 25) - a quality step, one with a Warforged ingot; offered where the
- *  recipe asks a plank and takes a quality, and the Stores hold one. */
+/** Whether a Heartwood can stand in for a recipe's plank now: the recipe asks one, and one is held. @param {any} r @param {any} book */
+const canUseHeartwood = (r, book) => takesHeartwood(r) && workOf(book, 'wood:heartwood') > 0;
+/** The choice of a Heartwood for one of a recipe's planks. */
 function heartwoodToggle(box, el, r, book, state, rerender, locked = false) {
-  if (!takesHeartwood(r)) { state.heartwood = false; return; }
-  const have = workOf(book, 'wood:heartwood');
-  if (have < 1) { state.heartwood = false; return; }
-  const lab = el('label', 'prof-gentle');
-  const cb = el('input');
-  cb.type = 'checkbox';
-  cb.checked = state.heartwood === true;
-  cb.disabled = locked;   // AUDIT 30 A3: the act under way keeps the wood it began with
-  cb.onchange = () => { state.heartwood = !!cb.checked; rerender(); };
-  lab.append(cb, globalThis.document.createTextNode(` ${t('prof.page.heartwood', 'Use a Heartwood for a plank one grade better ({n} stored)', { n: have })}`));
-  box.append(lab);
+  if (!canUseHeartwood(r, book)) return;
+  const choice = el('label', 'prof-gentle');
+  const tick = el('input');
+  tick.type = 'checkbox';
+  tick.checked = state.heartwood === true;
+  tick.disabled = locked;   // the small game under way keeps the wood it began with
+  tick.onchange = () => { state.heartwood = !!tick.checked; rerender(); };
+  choice.append(tick, globalThis.document.createTextNode(` ${t('prof.page.heartwood', 'Use a Heartwood for one plank ({n} stored). It raises the quality one step.', { n: workOf(book, 'wood:heartwood') })}`));
+  box.append(choice);
 }
 /** The workbench's families, in its row's order: staves and bows by wood, the arrows, the furniture by wood, the Basket,
  *  the Ram Kit. */
@@ -2083,135 +2217,56 @@ function planeBoard(el, act, finish, rerender) {
   return board;
 }
 
+/** What the crafter should know of a workbench's recipe. @param {any} r @returns {string[]} */
+function benchNotes(r) {
+  if (r.kind === 'siege') return [t('prof.page.bench.ramKit', 'A Ram Kit goes to your Stores. Deliver it to your guild\'s Siege Camp with a seat writ. If the camp wins a Right of Siege, it goes to the battle against a Gatehouse.')];
+  if (r.kind === 'arrows') return [t('prof.page.bench.arrows', 'Makes a quiver of 20 arrows. Arrows have no quality.')];
+  if (r.family === 'furniture') return [t('prof.page.bench.furniture', 'Furniture goes to your things. Place it in a room of your own with Decorate.')];
+  return [];
+}
 /**
- * PROF4: THE WORKBENCH - the sawing (a log to planks), and Carpentry's recipes by family and wood, each with its inputs
- * as the Stores hold them (a Joiner's half the planks; a Heartwood for one), the rank it asks and the odds; the
- * furnisher's Linen where a bed wants it (a Furniture Store's alone); Craft (the plane) and Quick craft. Only at a
- * workbench: a Furniture Store's, its fee a craft or a saw, or the player's own home's - CARP-YARD: or a joinery's in the
- * street (systems/merchantYards.js YARD_BENCH: its carpenter paid the same fee; the landing a press on it makes).
+ * The workbench: the saw, which makes a log into planks, then Carpentry's recipes and the plane. A Furniture Store's also
+ * sells the Linen a bed wants, and a joinery's in the street is its carpenter's.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawWorkbench(detail, rerender, kit) {
-  const { el, divider } = kit;
+  const { el } = kit;
   const p = _provider;
   if (!p?.workbench || !p.craft || !p.smelt) return;
+  const smelt = p.smelt;
   const book = p.book;
   const bench = p.workbench();
-  detail.append(stationHead(divider, t('prof.page.bench', 'The Workbench'), 'workbench'));   // CARP-YARD: a joinery's press lands here
-  if (!bench) {
-    _bench.act?.cancel(); _bench.act = null; _bench.actRecipe = null;
-    detail.append(el('p', 'px-note', t('prof.page.bench.away', 'Carpentry is done at a workbench: a Furniture Store\'s or a joinery\'s ({fee} gold a craft or a saw), or your own home\'s.', { fee: WORKBENCH_FEE })));
-    return;
-  }
-  const rank = book.track('carpentry')?.rank ?? 0;
-  const who = bench.who ?? 'furnisher';   // CARP-YARD: a joinery's carpenter
-  stationTrack(detail, kit, book, 'workbench');   // CRAFT-HALL
-  detail.append(el('p', 'px-note', bench.kind === 'shop' ? t('prof.page.bench.shop', 'The {who, select, carpenter {carpenter} other {furnisher}}\'s workbench - {fee} gold a craft or a saw.', { who, fee: bench.fee }) : t('prof.page.bench.home', 'Your workbench.')));
-  const short = purseShort(bench, 'workbench');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  // AUDIT 30 A2: Gentle acts switched on under a pass sets the plane down - nothing spent, the craft a plain one
-  if (_bench.act && getPref('gentleActs') === true) { _bench.act.cancel(); _bench.act = null; _bench.actRecipe = null; _bench.word = planeDownLine(); }
-  const planing = !!_bench.act;   // AUDIT 30 A3: nothing else picked while the plane is drawn
-  // THE SAW: the logs the Stores hold, to planks (a Timberwright's three)
-  const saws = SAW_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (saws.length) workRows(detail, rerender, el, saws, _bench, t('prof.page.bench.saw', 'Saw'), t('prof.page.bench.sawing', 'Sawing...'), (id, n) => p.smelt(id, n), short, !!_bench.act);   // AUDIT 32 P5: held while planing
-  else detail.append(el('p', 'px-note', t('prof.page.bench.noLogs', 'A log saws into two planks here. Logs come from Logging.')));
-  const held = (k) => workOf(book, k);
-  const fams = el('div', 'prof-families');
-  for (const [id, word] of BENCH_FAMILIES) {
-    const b = el('button', `prof-family${_bench.family === id ? ' on' : ''}`, word);
-    b.type = 'button';
-    b.disabled = planing;
-    b.onclick = () => { _bench.family = id; _bench.picked = null; _bench.pattern = null; rerender(); };
-    fams.append(b);
-  }
-  detail.append(fams);
-  // CRAFT2: the family's patterns, every wood (an arrow's fletching) under its piece - chosen from what is held
-  const list = benchRecipes(_bench.family);
-  const stand = standings((x) => {
-    const sp = spendsOf(x, book, false);
-    const open = !x.later && recipeOpen(x, rank), can = open && craftable(x, held, sp);
-    return { open, can, raw: open && !can && fromRaw(sp, book), share: heldShare(sp, held) };   // CRAFT1: made from raw (a log sawn first)
+  const top = stationTop(detail, kit, {
+    id: 'workbench', state: _bench, place: bench, head: t('prof.page.bench', 'The Workbench'), down: planeDownLine(),
+    away: t('prof.page.bench.away', 'Carpentry is done at a workbench: a Furniture Store\'s or a joinery\'s ({fee} gold a craft or a saw), or your own home\'s.', { fee: WORKBENCH_FEE }),
+    here: () => (bench?.kind === 'shop' ? t('prof.page.bench.shop', 'The {who, select, carpenter {carpenter} other {furnisher}}\'s workbench - {fee} gold a craft or a saw.', { who: bench.who ?? 'furnisher', fee: bench.fee }) : t('prof.page.bench.home', 'Your workbench.')),
   });
-  const made = madeOf(book), first = (/** @type {any} */ x) => recipeFirstOwed(made, x);   // CRAFT-HALL
-  patternRows(detail, el, list, _bench, rerender, { stand, word: (x, s) => (x.later ? LATER_WORDS.SEAT2 : s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: planing, first });
-  const r = pickedIn(list, _bench);
-  if (r) {
-    const box = el('div', 'prof-craft');
-    box.append(el('b', null, craftHead(r.name, r.rank)));
-    materialRow(box, el, list, r, _bench, rerender, stand, planing, first);   // CRAFT2: its woods
-    const spends = spendsOf(r, book, _bench.heartwood);
-    for (const inp of spends) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      const sale = stockOf(inp.key);
-      if (sale?.counter === 'furnisher' && have < inp.n && bench.kind === 'shop' && !bench.yard) counterBuy(line, { el, p, state: _bench, rerender, key: inp.key, need: inp.n - have, sale, who: 'furnisher' });   // COUNTER-GATES
-      box.append(line);
-    }
-    const chain = chainNote(box, el, p, book, spends);   // CRAFT1: the works it runs first
-    _bench.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
-    if (r.later) box.append(el('p', 'px-note', t('prof.page.later.anyLine', 'Comes with a later work.')));   // a recipe named before its slice (none since SEAT2b part two)
-    else if (r.kind === 'siege') box.append(el('p', 'px-note', t('prof.page.bench.ramKit', 'A Ram Kit goes to your Stores. Deliver it to your guild\'s Siege Camp with a seat writ. If the camp wins a Right of Siege, it goes to the battle against a Gatehouse.')));   // SEAT2b part two: a siege work's road
-    else if (r.kind === 'arrows') box.append(el('p', 'px-note', t('prof.page.bench.arrows', 'Makes a quiver of 20 arrows. Arrows have no quality.')));
-    else if (r.family === 'furniture') box.append(el('p', 'px-note', t('prof.page.bench.furniture', 'Furniture goes to your things. Place it in a room of your own with Decorate.')));
-    if (takesQuality(r) && recipeOpen(r, rank)) {
-      const odds = qualityOdds(rank - r.rank, { masterwright: false });
-      box.append(el('p', 'px-note', t('prof.page.bench.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Draw the plane true to the grain to raise the result one quality.', { odds: oddsText(odds), rank, need: r.rank })));
-    }
-    if (!r.later && recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('carpentry'), craftPayOf(book, 'carpentry'), 0, first(r))));   // CRAFT-FIRST-SHOWN: Building's; CRAFT-LIMIT-SAID; CRAFT-HALL
-    heartwoodToggle(box, el, r, book, _bench, rerender, planing);
-    const gentle = getPref('gentleActs') === true;
-    const elsewhere = handsAt(_bench);   // AUDIT 32 P2
-    if (elsewhere && !_bench.act) box.append(el('p', 'px-note', handsLine(elsewhere)));
-    const ready = !r.later && recipeOpen(r, rank) && (craftable(r, held, spends) || chain?.ok === true) && !_bench.busy && !_bench.crafting && !_bench.act && !elsewhere && !short;
-    // AUDIT 30 A3: the pass makes the recipe it began on, with its Heartwood - never the page's pick when it lands; AUDIT 32
-    // P5: its own flag in flight, as the loom's
-    const craftOf = (id, wood) => async (clean, rep = null) => {
-      _bench.act = null; _bench.actRecipe = null;
-      _bench.crafting = true; rerender();
-      const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, heartwood: wood });
-      _bench.crafting = false; _bench.word = [planeWord(rep), res?.text ?? ''].filter(Boolean).join(' ') || null; rerender();
-      showMade(_bench, [res]);
-    };
-    const finish = craftOf(r.id, _bench.heartwood && takesHeartwood(r));
-    if (_bench.act) {
-      // THE PLANE: draw along the grain from its head to its foot
+  if (!top) return;
+  const saws = SAW_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
+  if (saws.length) workRows(detail, rerender, el, saws, _bench, t('prof.page.bench.saw', 'Saw'), t('prof.page.bench.sawing', 'Sawing...'), (id, n) => smelt(id, n), top.short, !!_bench.act);
+  else detail.append(el('p', 'px-note', t('prof.page.bench.noLogs', 'A log saws into two planks here. Logs come from Logging.')));
+  familyRow(detail, el, BENCH_FAMILIES, _bench, rerender);
+  drawCraftStation(detail, kit, rerender, {
+    id: 'workbench', state: _bench, place: bench, profession: 'carpentry', list: benchRecipes(_bench.family), short: top.short,
+    clean: () => t('prof.page.bench.clean', 'Draw the plane true to the grain to raise the quality one step.'),
+    busy: t('prof.page.bench.crafting', 'At the workbench...'),
+    saleOf: (key) => { const sale = stockOf(key); return sale?.counter === 'furnisher' && !bench?.yard ? { sale, who: 'furnisher' } : null; },
+    notesOf: benchNotes,
+    start: () => t('prof.page.bench.start', 'Plane the wood'),
+    begin: () => { _bench.act = createPlaneAct({ rank: book.track('carpentry')?.rank ?? 0, band: p.planeBand?.() ?? 1 }); },
+    drawAct: (box, finish) => {
       const panel = el('div', 'prof-plane');
-      panel.append(el('span', 'prof-heatword', t('prof.page.plane.how', 'The plane: press at the top of the board and draw along the grain to the bottom')));
-      const planed = craftOf(_bench.actRecipe ?? r.id, _bench.actRecipe ? _bench.actWood : _bench.heartwood && takesHeartwood(r));
-      panel.append(planeBoard(el, _bench.act, (clean, rep) => { void planed(clean, rep); }, rerender));
-      if (_bench.act.state.slips) panel.append(el('span', 'prof-split', t('prof.page.plane.slips', '{n, plural, one {let go # time - start again at the head} other {let go # times - start again at the head}}', { n: _bench.act.state.slips })));
-      const cancel = el('button', 'act', t('prof.page.plane.setDown', 'Set the plane down'));
-      cancel.type = 'button';
-      cancel.onclick = () => { _bench.act?.cancel(); _bench.act = null; _bench.actRecipe = null; _bench.word = planeDownLine(); rerender(); };
-      panel.append(cancel);
+      const board = planeBoard(el, _bench.act, (clean, rep) => { endGame(_bench); finish(clean, planeWord(rep)); }, rerender);
+      const { slips } = _bench.act.state;   // read after the board, which lets go of a drag the last one lost
+      panel.append(
+        el('span', 'prof-heatword', t('prof.page.plane.how', 'The plane: press at the top of the board and draw along the grain to the bottom')),
+        board,
+        ...(slips ? [el('span', 'prof-split', t('prof.page.plane.slips', '{n, plural, one {let go # time - start again at the head} other {let go # times - start again at the head}}', { n: slips }))] : []),
+        setDownButton(el, t('prof.page.plane.setDown', 'Set the plane down'), () => { setGameDown(_bench, planeDownLine()); rerender(); }),
+      );
       box.append(panel);
-    } else {
-      const go = el('button', 'act primary', _bench.crafting ? t('prof.page.bench.crafting', 'At the workbench...') : craftWord());
-      go.type = 'button';
-      go.disabled = !ready;
-      go.onclick = () => {
-        if (gentle) { void finish(false); return; }   // Gentle acts: a plain craft, no plane
-        _bench.act = createPlaneAct({ rank, band: p.planeBand?.() ?? 1 });
-        _bench.actRecipe = r.id; _bench.actWood = _bench.heartwood && takesHeartwood(r);
-        rerender();
-      };
-      const quick = el('button', 'act', quickWord());
-      quick.type = 'button';
-      quick.disabled = !ready;
-      quick.onclick = () => { void finish(false); };
-      keepPress(_bench, 'craft', go);
-      keepPress(_bench, 'quick', quick);
-      box.append(go, quick);
-      const wood = _bench.heartwood && takesHeartwood(r);
-      craftTimes(box, el, _bench, rerender, { ready, most: !r.later && recipeOpen(r, rank) ? feesPaid(bench, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood }) });   // CRAFT-HALL
-      // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
-      const free = !r.later && recipeOpen(r, rank) && !elsewhere && !short && !_bench.busy && !_bench.crafting && !_bench.act;
-      drawMasterBox(box, kit, r, { station: 'workbench', book, state: _bench, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_bench, [res]) });   // MASTER-ART
-    }
-    detail.append(box);
-  }
+    },
+  });
   if (_bench.word) detail.append(el('p', 'prof-word', _bench.word));
 }
 
@@ -2239,235 +2294,72 @@ const DYE_WORDS = Object.freeze({
 
 /** Tests: the loom's state - its stitch ticked by hand, as a frame would. */
 export const _loomForTests = () => _loom;
-/** The stitch let go: its loop and its keys. */
-function endStitch() {
-  _loom.off?.();
-  _loom.off = null;
-  _loom.stitch = null;
-  _loom.act = null;
-  _loom.els = null;
-  _loom.actRecipe = null; _loom.actDye = null;
-}
-/** The stitch's frame: the beat ticked and its marker drawn, the act ended when the page is gone; the craft asked on the
- *  eighth stitch (the heat's loop, a beat for a glow). */
-function stitchLoop(finish) {
-  const raf = globalThis.requestAnimationFrame?.bind(globalThis) ?? ((fn) => setTimeout(() => fn(Date.now()), 16));
-  const caf = globalThis.cancelAnimationFrame?.bind(globalThis) ?? clearTimeout;
-  let last = null, id = 0, live = true, inStep = false;
-  const clock = () => globalThis.performance?.now?.() ?? Date.now();
-  const next = () => { id = raf(() => { if (inStep) setTimeout(step, 16); else step(); }); };
-  const step = () => {
-    if (!live || !_loom.act) return;
-    inStep = true;
-    try {
-      const els = _loom.els;
-      if (!els?.bar || els.bar.isConnected === false) { _loom.act.cancel(); endStitch(); return; }   // the page shut under the act: nothing spent
-      const t = clock();
-      const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
-      last = t;
-      _loom.act.tick(dt);
-      els.marker.style.left = `${(_loom.act.beat * 100).toFixed(1)}%`;
-      els.bar.classList.toggle('prof-inband', _loom.act.onBeat);
-      next();
-    } finally { inStep = false; }
-  };
-  const stitch = (e) => {
-    const a = _loom.act;
-    if (!a) return;
-    const hit = a.stitch(pressLead(e, last));   // AUDIT 32 P1: at the press's own moment
-    if (hit == null) return;
-    _loom.els?.marks?.[a.state.stitches.length - 1]?.classList.add(hit ? 'hit' : 'miss');
-    if (a.state.done) { const clean = a.report().clean; endStitch(); finish(clean); }
-  };
-  const key = (e) => actKey(e, _loom.els?.hit, stitch);
-  globalThis.document?.addEventListener?.('keydown', key, true);
-  Promise.resolve().then(() => { if (live) next(); });
-  _loom.off = () => { live = false; caf(id); globalThis.document?.removeEventListener?.('keydown', key, true); };
-  return stitch;
-}
+/** Whether a recipe's piece is sewn in a dye the crafter chooses: every garment's is. @param {any} r */
+const takesDye = (r) => r.kind === 'garment' && r.dyes === true;
+/** What the crafter should know of a loom's recipe. @param {any} r @param {(key: string) => string} name @returns {string[]} */
+const loomNotes = (r, name) => [
+  ...(r.cloth === STANDARD_SILK.key ? [t('prof.page.loom.silk', '{name} comes only from the sieges, as a Siege Honor\'s Spoils.', { name: name(r.cloth) })] : []),
+  ...(r.family === 'furnishings' ? [t('prof.page.loom.furnishings', 'Furnishings go to your things. Place them in a room of your own with Decorate.')] : []),
+];
 
 /**
- * PROF7: THE LOOM - the tanning rack's cures (a hide to its leather, a Tanner's 1:1) and the weave (Spider Silk to a Silk
- * Bolt), then Outfitting's recipes by family (a garment by its cloth and its clothing, the men's or the women's), each
- * with its inputs as the Stores hold them, the rank it asks and the odds; the Weavers' Linen and Wool where the Stores
- * are short (a Clothing Store's alone); a garment's dye; Craft (the stitch) and Quick craft. Only at a loom: a Clothing
- * Store's, its fee a craft, a cure or a weave, or the player's own home's.
+ * The loom: the tanning rack's cures, the weave and the spin, then Outfitting's recipes, a garment's dye and the stitch. A
+ * Clothing Store's also sells the Weavers' Linen and Wool.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawLoom(detail, rerender, kit) {
-  const { el, divider } = kit;
+  const { el } = kit;
   const p = _provider;
   if (!p?.loom || !p.craft || !p.smelt) return;
+  const smelt = p.smelt;
   const book = p.book;
   const loom = p.loom();
-  detail.append(stationHead(divider, t('prof.page.loom', 'The Loom'), 'loom'));   // CRAFT-HALL: a landing
-  if (!loom) {
-    endStitch();
-    detail.append(el('p', 'px-note', t('prof.page.loom.away', 'Outfitting, and the tanning of hides, is done at a loom: a Clothing Store\'s ({fee} gold a craft, a cure or a weave), or your own home\'s.', { fee: LOOM_FEE })));
-    return;
-  }
-  const rank = book.track('outfitting')?.rank ?? 0;
-  const specs = book.track('outfitting')?.specs ?? {};
-  stationTrack(detail, kit, book, 'loom');   // CRAFT-HALL
-  detail.append(el('p', 'px-note', loom.kind === 'shop' ? t('prof.page.loom.shop', 'The tailor\'s loom and tanning rack - {fee} gold a craft, a cure or a weave.', { fee: loom.fee }) : t('prof.page.loom.home', 'Your loom.')));
-  const short = purseShort(loom, 'loom');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  // AUDIT 30 A2's law: Gentle acts switched on under a stitch sets the needle down - nothing spent, the craft a plain one
-  if (_loom.act && getPref('gentleActs') === true) { _loom.act.cancel(); endStitch(); _loom.word = needleDownLine(); }
-  const sewing = !!_loom.act;
-  // THE TANNING RACK AND THE LOOM'S OWN WORK: the hides the Stores hold, cured; Spider Silk, woven
-  const cures = CURE_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (cures.length) workRows(detail, rerender, el, cures, _loom, t('prof.page.loom.cure', 'Cure'), t('prof.page.loom.curing', 'Curing...'), (id, n) => p.smelt(id, n), short, sewing);   // AUDIT 32 P5: held while sewing
-  else detail.append(el('p', 'px-note', t('prof.page.loom.noHides', 'Two hides cure into one leather here (one hide for a Tanner). Hides come from skinning bodies you kill (Hunting).')));
-  const weaves = WEAVE_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (weaves.length) workRows(detail, rerender, el, weaves, _loom, t('prof.page.loom.weave', 'Weave'), t('prof.page.loom.weaving', 'Weaving...'), (id, n) => p.smelt(id, n), short, sewing);
-  // CLOTH-GEMS: furs spun to Wool (SPIN_RECIPES) - and, where the Stores and the pack hold no goods for either, where the
-  // loom's Linen and Wool come from
-  const spins = SPIN_RECIPES.filter((r) => workOf(book, r.inputs[0].key) > 0);
-  if (spins.length) workRows(detail, rerender, el, spins, _loom, t('prof.page.loom.spin', 'Spin'), t('prof.page.loom.spinning', 'Spinning...'), (id, n) => p.smelt(id, n), short, sewing);
+  const top = stationTop(detail, kit, {
+    id: 'loom', state: _loom, place: loom, head: t('prof.page.loom', 'The Loom'), down: needleDownLine(),
+    away: t('prof.page.loom.away', 'Outfitting, and the tanning of hides, is done at a loom: a Clothing Store\'s ({fee} gold a craft, a cure or a weave), or your own home\'s.', { fee: LOOM_FEE }),
+    here: () => (loom?.kind === 'shop' ? t('prof.page.loom.shop', 'The tailor\'s loom and tanning rack - {fee} gold a craft, a cure or a weave.', { fee: loom.fee }) : t('prof.page.loom.home', 'Your loom.')),
+  });
+  if (!top) return;
+  const isLocked = !!_loom.act;
+  const works = (/** @type {readonly any[]} */ recipes, /** @type {string} */ verb, /** @type {string} */ busyVerb) => {
+    const ready = recipes.filter((r) => workOf(book, r.inputs[0].key) > 0);
+    if (ready.length) workRows(detail, rerender, el, ready, _loom, verb, busyVerb, (id, n) => smelt(id, n), top.short, isLocked);
+    return ready;
+  };
+  if (!works(CURE_RECIPES, t('prof.page.loom.cure', 'Cure'), t('prof.page.loom.curing', 'Curing...')).length)
+    detail.append(el('p', 'px-note', t('prof.page.loom.noHides', 'Two hides cure into one leather here (one hide for a Tanner). Hides come from skinning bodies you kill (Hunting).')));
+  const weaves = works(WEAVE_RECIPES, t('prof.page.loom.weave', 'Weave'), t('prof.page.loom.weaving', 'Weaving...'));
+  const spins = works(SPIN_RECIPES, t('prof.page.loom.spin', 'Spin'), t('prof.page.loom.spinning', 'Spinning...'));
   if (!spins.length && !weaves.some((r) => r.out === LINEN.key)) detail.append(el('p', 'px-note', t('prof.page.loom.noCloth', 'Two Root Tendrils weave into a Linen Bolt here, and two furs - a Rat, Wolf or Tiger Pelt, a Boar or Bear Hide - spin into a Wool Bolt. Root Tendrils grow in the mountain woods, the haunted woods and the swamps.')));
-  const held = (k) => workOf(book, k);
-  const fams = el('div', 'prof-families');
-  for (const [id, word] of LOOM_FAMILIES) {
-    const b = el('button', `prof-family${_loom.family === id ? ' on' : ''}`, word);
-    b.type = 'button';
-    b.disabled = sewing;
-    b.onclick = () => { _loom.family = id; _loom.picked = null; _loom.pattern = null; rerender(); };
-    fams.append(b);
-  }
-  detail.append(fams);
+  familyRow(detail, el, LOOM_FAMILIES, _loom, rerender);
   const clothing = _loom.clothing ?? p.clothing?.() ?? 'MensClothing';
   if (_loom.family === 'clothing') {
-    const row = el('div', 'prof-families prof-metals');
-    for (const [id, word] of CLOTHING_ROW) {
-      const b = el('button', `prof-family${clothing === id ? ' on' : ''}`, word);
-      b.type = 'button';
-      b.disabled = sewing;
-      b.onclick = () => { _loom.clothing = id; _loom.picked = null; _loom.pattern = null; rerender(); };
-      row.append(b);
-    }
-    detail.append(row);
+    const pick = (/** @type {string} */ id) => { Object.assign(_loom, { clothing: id, picked: null, pattern: null }); rerender(); };
+    choiceRow(detail, el, CLOTHING_ROW, { on: clothing, pick, isLocked, shape: 'prof-families prof-metals' });
   }
-  // CRAFT2: the family's patterns (a garment of the clothing shown), every cloth or leather under its piece - chosen from
-  // what is held
-  const list = loomRecipes(_loom.family, null, clothing);
-  const stand = standings((x) => {
-    const open = recipeOpen(x, rank), can = open && craftable(x, held);
-    return { open, can, raw: open && !can && fromRaw(x.inputs, book), share: heldShare(x.inputs, held) };   // CRAFT1: made from raw
+  const dyes = [[null, t('prof.page.loom.undyed', 'Undyed')], ...GARMENT_DYES.map((dye) => [dye, dyeWord(dye)])];
+  drawCraftStation(detail, kit, rerender, {
+    id: 'loom', state: _loom, place: loom, profession: 'outfitting', list: loomRecipes(_loom.family, null, clothing), short: top.short,
+    clean: () => t('prof.page.loom.clean', 'Sew all eight stitches on the beat to raise the quality one step.'),
+    busy: t('prof.page.loom.crafting', 'At the loom...'),
+    saleOf: (key) => ({ sale: WEAVERS_STOCK.find((x) => x.key === key), who: 'weavers', counter: 'weavers' }),
+    notesOf: (r) => loomNotes(r, p.name),
+    dyeOf: (r) => (takesDye(r) ? _loom.dye : null),
+    choices: (box, r) => {
+      if (takesDye(r)) choiceRow(box, el, dyes, { on: _loom.dye, pick: (dye) => { _loom.dye = dye; rerender(); }, isLocked, shape: 'prof-families prof-metals prof-dyes' });
+    },
+    start: () => t('prof.page.loom.start', 'Start sewing'),
+    begin: () => { _loom.act = createStitchAct({ band: p.stitchBand?.() ?? 1 }); },
+    drawAct: (box, finish) => {
+      const { w, stitches } = _loom.act.state;
+      box.append(barPanel(el, _loom, {
+        how: t('prof.page.loom.how', 'The stitch: press on the beat, {n} in a row (Space)', { n: STITCH_ACT.stitches }),
+        bands: [[0, w / 2], [1 - w / 2, w / 2]], presses: stitches, of: STITCH_ACT.stitches, press: t('prof.page.loom.stitch', 'Stitch'),
+        setDown: t('prof.page.loom.setDown', 'Set the needle down'), onSetDown: () => { setGameDown(_loom, needleDownLine()); rerender(); },
+      }));
+      if (!_loom.loop) runGame(_loom, { finish, press: (act, lead) => act.stitch(lead), presses: (act) => act.state.stitches, paint: (act, els) => paintBar(els, act.beat, act.onBeat) });
+    },
   });
-  const made = madeOf(book), first = (/** @type {any} */ x) => recipeFirstOwed(made, x);   // CRAFT-HALL
-  patternRows(detail, el, list, _loom, rerender, { stand, word: (x, s) => (s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: sewing, first });
-  const r = pickedIn(list, _loom);
-  if (r) {
-    const box = el('div', 'prof-craft');
-    box.append(el('b', null, craftHead(r.name, r.rank)));
-    materialRow(box, el, list, r, _loom, rerender, stand, sewing, first);   // CRAFT2: its cloths, its leathers, its pelts
-    // AUDIT 32 P8: Standard-bearer's Silk says where it comes from - a siege's Spoils (PROF0 4.7), the one door to its 76
-    // garments; AUDIT-SEATS: the sieges yield it now (townSeatLaw.js SIEGE_SPOILS), so no longer "nothing yields it yet"
-    if (r.cloth === STANDARD_SILK.key) box.append(el('p', 'px-note', t('prof.page.loom.silk', '{name} comes only from the sieges, as a Siege Honor\'s Spoils.', { name: p.name(r.cloth) })));
-    for (const inp of r.inputs) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      const sale = WEAVERS_STOCK.find((x) => x.key === inp.key);   // the Weavers' Linen and Wool (4.5), at the tailor's
-      // AUDIT 32 P6: the Marks the purchase asks, held or said before the press (the Market tab's counter's law, AUDIT 30
-      // U12/U13) - it was offered whatever the balance, and refused after; COUNTER-GATES: the one counter's buy now
-      if (sale && have < inp.n && loom.kind === 'shop') counterBuy(line, { el, p, state: _loom, rerender, key: inp.key, need: inp.n - have, sale, who: 'weavers', counter: 'weavers' });
-      box.append(line);
-    }
-    const chain = chainNote(box, el, p, book, r.inputs);   // CRAFT1: the works it runs first
-    _loom.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
-    if (r.family === 'furnishings') box.append(el('p', 'px-note', t('prof.page.loom.furnishings', 'Furnishings go to your things. Place them in a room of your own with Decorate.')));
-    // A GARMENT'S DYE (9.3: "itemDye.js's colours"): one of DFU's ten, chosen here and sewn in, or none (AUDIT 32 L3:
-    // every garment takes one, DFU's "unchangeable" shirts too - the word is their variant's)
-    if (r.kind === 'garment' && r.dyes === true) {
-      const dyes = el('div', 'prof-families prof-metals');
-      const none = el('button', `prof-family${_loom.dye == null ? ' on' : ''}`, t('prof.page.loom.undyed', 'Undyed'));
-      none.type = 'button';
-      none.disabled = sewing;
-      none.onclick = () => { _loom.dye = null; rerender(); };
-      dyes.append(none);
-      for (const d of GARMENT_DYES) {
-        const b = el('button', `prof-family${_loom.dye === d ? ' on' : ''}`, dyeWord(d));
-        b.type = 'button';
-        b.disabled = sewing;
-        b.onclick = () => { _loom.dye = d; rerender(); };
-        dyes.append(b);
-      }
-      box.append(dyes);
-    }
-    if (takesQuality(r) && recipeOpen(r, rank)) {
-      const odds = qualityOdds(rank - r.rank, { masterwright: false });
-      const a = { odds: oddsText(odds), rank, need: r.rank };
-      box.append(el('p', 'px-note', specs[50] === 'tailor' && r.family === 'clothing' ? t('prof.page.loom.oddsTailor', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Press every stitch on the beat to raise the result one quality. Being a Tailor raises clothing one more.', a)
-        : specs[50] === 'leatherworker' && r.family === 'leather' ? t('prof.page.loom.oddsLeather', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Press every stitch on the beat to raise the result one quality. Being a Leatherworker raises leather one more.', a)
-          : t('prof.page.loom.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Press every stitch on the beat to raise the result one quality.', a)));
-    }
-    // CRAFT-FIRST-SHOWN: its XP and its first's - CLOTH-GEMS: wholly of cloth, its first where no bolt counts as bought
-    // with silver (AUDIT 32 S1 - WOVEN-PAYS: silverOf); CRAFT-HALL: and whether it is still owed
-    if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('outfitting'), craftPayOf(book, 'outfitting'), silverOf(book, r), first(r))));   // CRAFT-LIMIT-SAID; CRAFT-HALL
-    const gentle = getPref('gentleActs') === true;
-    const dye = r.kind === 'garment' && r.dyes === true ? _loom.dye : null;
-    const elsewhere = handsAt(_loom);   // AUDIT 32 P2
-    if (elsewhere && !_loom.act) box.append(el('p', 'px-note', handsLine(elsewhere)));
-    const ready = recipeOpen(r, rank) && (craftable(r, held) || chain?.ok === true) && !_loom.busy && !_loom.crafting && !_loom.act && !elsewhere && !short;
-    // AUDIT 30 A3's law: the stitch makes the recipe it began on, in the dye it began in; AUDIT 32 P5: a craft's own flag
-    // in flight - a cure answered under it cleared the loom's one flag, and Craft was offered again mid-craft
-    const craftOf = (id, d) => async (clean) => {
-      _loom.crafting = true; rerender();
-      const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: d });
-      _loom.crafting = false; _loom.word = res?.text ?? null; rerender();
-      showMade(_loom, [res]);
-    };
-    const finish = craftOf(r.id, dye);
-    if (_loom.act) {
-      // THE STITCH: the needle's beat along its bar, the band a stitch lands on, the stitches so far
-      const panel = el('div', 'prof-heat');
-      const bar = el('div', 'prof-heatbar');
-      const w = _loom.act.state.w;
-      for (const [left, width] of [[0, w / 2], [1 - w / 2, w / 2]]) {
-        const band = el('div', 'prof-heatband');
-        band.style.left = `${(left * 100).toFixed(1)}%`;
-        band.style.width = `${(width * 100).toFixed(1)}%`;
-        bar.append(band);
-      }
-      const marker = el('div', 'prof-heatmark');
-      bar.append(marker);
-      const marks = el('div', 'prof-strikes');
-      const dots = [];
-      for (let i = 0; i < STITCH_ACT.stitches; i++) { const d = el('span', `prof-strike${i < _loom.act.state.stitches.length ? (_loom.act.state.stitches[i] ? ' hit' : ' miss') : ''}`, 'o'); dots.push(d); marks.append(d); }
-      const hit = actButton(el, t('prof.page.loom.stitch', 'Stitch'), (e) => _loom.stitch?.(e));   // AUDIT 32 P1
-      const cancel = el('button', 'act', t('prof.page.loom.setDown', 'Set the needle down'));
-      cancel.type = 'button';
-      cancel.onclick = () => { _loom.act?.cancel(); endStitch(); _loom.word = needleDownLine(); rerender(); };
-      panel.append(el('span', 'prof-heatword', t('prof.page.loom.how', 'The stitch: press on the beat, {n} in a row (Space)', { n: STITCH_ACT.stitches })), bar, marks, hit, cancel);
-      box.append(panel);
-      _loom.els = { bar, marker, marks: dots, hit };
-      if (!_loom.off) _loom.stitch = stitchLoop(craftOf(_loom.actRecipe ?? r.id, _loom.actRecipe ? _loom.actDye : dye));
-    } else {
-      const go = el('button', 'act primary', _loom.crafting ? t('prof.page.loom.crafting', 'At the loom...') : craftWord());
-      go.type = 'button';
-      go.disabled = !ready;
-      go.onclick = () => {
-        if (gentle) { void finish(false); return; }   // Gentle acts: a plain craft, no stitch
-        _loom.act = createStitchAct({ band: p.stitchBand?.() ?? 1 });
-        _loom.actRecipe = r.id; _loom.actDye = dye;
-        rerender();
-      };
-      const quick = el('button', 'act', quickWord());
-      quick.type = 'button';
-      quick.disabled = !ready;
-      quick.onclick = () => { void finish(false); };
-      keepPress(_loom, 'craft', go);
-      keepPress(_loom, 'quick', quick);
-      box.append(go, quick);
-      craftTimes(box, el, _loom, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(loom, craftsHeld(r.inputs, book)) : 0, once: () => p.craft(r.id, { clean: false, dye }) });   // CRAFT-HALL: in the dye chosen
-      // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
-      const free = recipeOpen(r, rank) && !elsewhere && !short && !_loom.busy && !_loom.crafting && !_loom.act;
-      drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }), show: (res) => showMade(_loom, [res]) });   // MASTER-ART: in the dye chosen
-    }
-    detail.append(box);
-  }
   if (_loom.word) detail.append(el('p', 'prof-word', _loom.word));
 }
 
@@ -2478,21 +2370,10 @@ export const CHISEL_DOWN_LINE = 'You set the chisel down; nothing is spent.';
 const chiselDownLine = () => t('prof.page.mason.down', CHISEL_DOWN_LINE);
 /** Tests: the bench's state - its chisel ticked by hand, as a frame would. */
 export const _masonForTests = () => _mason;
-/** The chisel let go: its loop, its keys and what it was making. */
-function endChisel() {
-  _mason.off?.();
-  _mason.off = null;
-  _mason.strike = null;
-  _mason.act = null;
-  _mason.els = null;
-  _mason.actWhat = null;
-}
-/** The chisel's stone redrawn from the act: the marked line lit, the line the chisel is set on shown. */
-function paintChisel() {
-  const a = _mason.act, els = _mason.els;
-  if (!a || !els?.lines) return;
-  els.lines.forEach((b, i) => { b.classList.toggle('marked', i === a.mark); b.classList.toggle('at', i === a.state.at); });
-  els.stone?.classList.toggle('prof-inband', a.onMark);
+/** The chisel's stone drawn from the act: the marked line lit, and the line the chisel is set on. @param {any} act @param {any} els */
+function paintChisel(act, { surface, lines }) {
+  lines.forEach((line, i) => { line.classList.toggle('marked', i === act.mark); line.classList.toggle('at', i === act.state.at); });
+  surface.classList.toggle('prof-inband', act.onMark);
 }
 /**
  * THE CHISEL'S KEYS (AUDIT 32 P1/P2/P4's law, the act's own and no other's): the arrows move the chisel a line; a digit
@@ -2507,45 +2388,10 @@ function chiselKey(e, strike) {
   if (!d && !(line >= 0 && line < CHISEL_ACT.lines)) { actKey(e, _mason.els?.hit, strike); return; }
   e.preventDefault?.(); e.stopImmediatePropagation?.(); e.stopPropagation?.();
   if (e.repeat) return;
-  if (d) { _mason.act?.move(d); paintChisel(); return; }
+  const { act, els } = _mason;
+  if (d) { act?.move(d); if (act && els) paintChisel(act, els); return; }
   _mason.act?.aim(line);
   strike(e);
-}
-/** The chisel's frame: the mark ticked and the stone drawn, the act ended when the page is gone; the work asked on the
- *  last strike (the stitch's loop, a stone for a beat). */
-function chiselLoop(finish) {
-  const raf = globalThis.requestAnimationFrame?.bind(globalThis) ?? ((fn) => setTimeout(() => fn(Date.now()), 16));
-  const caf = globalThis.cancelAnimationFrame?.bind(globalThis) ?? clearTimeout;
-  let last = null, id = 0, live = true, inStep = false;
-  const clock = () => globalThis.performance?.now?.() ?? Date.now();
-  const next = () => { id = raf(() => { if (inStep) setTimeout(step, 16); else step(); }); };
-  const step = () => {
-    if (!live || !_mason.act) return;
-    inStep = true;
-    try {
-      const els = _mason.els;
-      if (!els?.stone || els.stone.isConnected === false) { _mason.act.cancel(); endChisel(); return; }   // the page shut under the act: nothing spent
-      const t = clock();
-      const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
-      last = t;
-      _mason.act.tick(dt);
-      paintChisel();
-      next();
-    } finally { inStep = false; }
-  };
-  const strike = (e) => {
-    const a = _mason.act;
-    if (!a) return;
-    const hit = a.strike(pressLead(e, last));   // AUDIT 32 P1: at the press's own moment
-    if (hit == null) return;
-    _mason.els?.marks?.[a.state.strikes.length - 1]?.classList.add(hit ? 'hit' : 'miss');
-    if (a.state.done) { const clean = a.report().clean; endChisel(); finish(clean); } else paintChisel();
-  };
-  const key = (e) => chiselKey(e, strike);
-  globalThis.document?.addEventListener?.('keydown', key, true);
-  Promise.resolve().then(() => { if (live) next(); });
-  _mason.off = () => { live = false; caf(id); globalThis.document?.removeEventListener?.('keydown', key, true); };
-  return strike;
 }
 /** The verb a mason's work is done with on its button: the cut's "Cut", the mix's "Mix". */
 export const masonVerb = (id) => (id === 'cut:stone' ? t('prof.page.mason.cut', 'Cut') : t('prof.page.mason.mix', 'Mix'));
@@ -2568,7 +2414,7 @@ function drawMasonBench(detail, rerender, kit) {
   const bench = p.mason();
   detail.append(stationHead(divider, t('prof.page.mason', 'The Mason\'s Bench'), 'mason'));   // CRAFT-HALL: a landing
   if (!bench) {
-    endChisel();
+    endGame(_mason);
     detail.append(el('p', 'px-note', t('prof.page.mason.away', 'Masonry is done at a mason\'s bench: a General Store\'s ({fee} gold a cut, a mix or a carving), or your own home\'s.', { fee: MASON_FEE })));
     return;
   }
@@ -2581,7 +2427,7 @@ function drawMasonBench(detail, rerender, kit) {
   const short = purseShort(bench, 'mason');
   if (short) detail.append(el('p', 'px-note prof-short', short));
   // AUDIT 30 A2's law: Gentle acts switched on under the chisel sets it down - nothing spent, the work a plain one
-  if (_mason.act && getPref('gentleActs') === true) { _mason.act.cancel(); endChisel(); _mason.word = chiselDownLine(); }
+  if (_mason.act && getPref('gentleActs') === true) setGameDown(_mason, chiselDownLine());
   const striking = !!_mason.act;
   const gentle = getPref('gentleActs') === true;
   const elsewhere = handsAt(_mason);   // AUDIT 32 P2: one act a page
@@ -2607,12 +2453,12 @@ function drawMasonBench(detail, rerender, kit) {
   const begin = (what) => {
     if (gentle) { void finishFor(what)(false); return; }   // Gentle acts: a plain work, no chisel
     _mason.act = createChiselAct({ strikes: chiselStrikes(recipeOfWhat(what)), markS: chiselMarkS(rank, p.chiselBand?.() ?? 1) });
-    _mason.actWhat = what;
+    _mason.making = what;
     rerender();
   };
   // THE CHISEL under way: the stone's lines, the marked one lit, the strikes so far
-  if (_mason.act && _mason.actWhat) {
-    const what = _mason.actWhat;
+  if (_mason.act) {
+    const what = _mason.making;
     const r = recipeOfWhat(what);
     const label = what.kind === 'work' ? t('prof.page.chisel.work', '{name}, {n, plural, one {# time} other {# times}}', { name: p.name(r?.out ?? ''), n: what.count }) : (r?.name ?? '');
     const panel = el('div', 'prof-heat prof-chisel');
@@ -2625,22 +2471,17 @@ function drawMasonBench(detail, rerender, kit) {
       b.setAttribute?.('aria-label', t('prof.page.chisel.line', 'Strike line {n}', { n: i + 1 }));
       // AUDIT 32 P1's law: struck on the pointer's DOWN, its own moment; a click nobody pointed at (a screen reader's) once
       let pointed = false;
-      b.onpointerdown = (e) => { e?.preventDefault?.(); pointed = true; _mason.act?.aim(i); _mason.strike?.(e); };
-      b.onclick = (e) => { if (pointed) { pointed = false; return; } _mason.act?.aim(i); _mason.strike?.(e); };
+      b.onpointerdown = (e) => { e?.preventDefault?.(); pointed = true; _mason.act?.aim(i); _mason.press?.(e); };
+      b.onclick = (e) => { if (pointed) { pointed = false; return; } _mason.act?.aim(i); _mason.press?.(e); };
       lines.push(b);
       stone.append(b);
     }
-    const marks = el('div', 'prof-strikes');
-    const dots = [];
-    for (let i = 0; i < _mason.act.state.need; i++) { const d = el('span', `prof-strike${i < _mason.act.state.strikes.length ? (_mason.act.state.strikes[i] ? ' hit' : ' miss') : ''}`, 'o'); dots.push(d); marks.append(d); }
-    const hit = actButton(el, strikeWord(), (e) => _mason.strike?.(e));
-    const cancel = el('button', 'act', t('prof.page.chisel.setDown', 'Set the chisel down'));
-    cancel.type = 'button';
-    cancel.onclick = () => { _mason.act?.cancel(); endChisel(); _mason.word = chiselDownLine(); rerender(); };
-    panel.append(stone, marks, hit, cancel);
+    const { row, marks } = pipRow(el, _mason.act.state.strikes, _mason.act.state.need);
+    const hit = actButton(el, strikeWord(), (e) => _mason.press?.(e));
+    panel.append(stone, row, hit, setDownButton(el, t('prof.page.chisel.setDown', 'Set the chisel down'), () => { setGameDown(_mason, chiselDownLine()); rerender(); }));
     detail.append(panel);
-    _mason.els = { stone, lines, marks: dots, hit };
-    if (!_mason.off) _mason.strike = chiselLoop(finishFor(what));
+    _mason.els = { surface: stone, lines, marks, hit };
+    if (!_mason.loop) runGame(_mason, { finish: finishFor(what), press: (act, lead) => act.strike(lead), presses: (act) => act.state.strikes, paint: paintChisel, key: chiselKey });
   }
   // THE WORKS: the cut and the mix, each the rank it asks
   for (const r of MASON_RECIPES) {
@@ -2742,67 +2583,6 @@ export const FIRE_AWAY_LINE = 'Cook at a fire, such as a campfire, a hearth or a
 const fireAwayLine = () => t('prof.page.fire.away', FIRE_AWAY_LINE);
 /** Tests: the fire's state - its pan ticked by hand, as a frame would. */
 export const _cookForTests = () => _cook;
-/** The pan let go: its loop, its keys and what it was cooking. */
-function endPan() {
-  _cook.off?.();
-  _cook.off = null;
-  _cook.take = null;
-  _cook.act = null;
-  _cook.els = null;
-  _cook.actRecipe = null;
-}
-/** The pan's bar redrawn from the act: its heat, the window lit while the pan is done, the pans so far. */
-function paintPan(reduced = false) {
-  const a = _cook.act, els = _cook.els;
-  if (!a || !els?.bar) return;
-  els.marker.style.left = `${(Math.min(1, a.state.heat) * 100).toFixed(1)}%`;
-  if (!reduced) els.bar.style.setProperty?.('--heat', a.state.heat.toFixed(3));
-  els.bar.classList.toggle('prof-inband', a.inWindow);
-  const n = a.state.takes.length;
-  for (let i = 0; i < (els.marks?.length ?? 0); i++) {
-    els.marks[i].classList.toggle('hit', i < n && a.state.takes[i] === true);
-    els.marks[i].classList.toggle('miss', i < n && a.state.takes[i] === false);
-  }
-}
-/** The pan's frame: its heat ticked and drawn, the act ended when the page is gone; the dish asked when the last pan is
- *  off - taken, or burnt on the fire (the heat's loop, a pan for a glow). */
-function panLoop(finish) {
-  const raf = globalThis.requestAnimationFrame?.bind(globalThis) ?? ((fn) => setTimeout(() => fn(Date.now()), 16));
-  const caf = globalThis.cancelAnimationFrame?.bind(globalThis) ?? clearTimeout;
-  let last = null, id = 0, live = true, inStep = false;
-  const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const clock = () => globalThis.performance?.now?.() ?? Date.now();
-  const next = () => { id = raf(() => { if (inStep) setTimeout(step, 16); else step(); }); };
-  const ended = () => { const clean = _cook.act?.report().clean === true; endPan(); finish(clean); };
-  const step = () => {
-    if (!live || !_cook.act) return;
-    inStep = true;
-    try {
-      const els = _cook.els;
-      if (!els?.bar || els.bar.isConnected === false) { _cook.act.cancel(); endPan(); return; }   // the page shut under the act: nothing spent
-      const t = clock();
-      const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
-      last = t;
-      _cook.act.tick(dt);
-      if (_cook.act.state.done) { ended(); return; }   // the last pan burnt on the fire
-      paintPan(reduced);
-      next();
-    } finally { inStep = false; }
-  };
-  const take = (e) => {
-    const a = _cook.act;
-    if (!a) return;
-    const ok = a.take(pressLead(e, last));   // AUDIT 32 P1: at the press's own moment
-    if (ok == null) return;
-    if (a.state.done) ended(); else paintPan(reduced);
-  };
-  const key = (e) => actKey(e, _cook.els?.hit, take);
-  globalThis.document?.addEventListener?.('keydown', key, true);
-  Promise.resolve().then(() => { if (live) next(); });
-  _cook.off = () => { live = false; caf(id); globalThis.document?.removeEventListener?.('keydown', key, true); };
-  return take;
-}
-
 /**
  * PROF9: THE FIRE - Cooking's dishes (9.3), each its inputs as the Stores hold them, the rank it asks, its effect and its
  * servings (a Cook's two); Cook (the pan, 9.4) and Quick cook. THE PAN: the dish's pans in turn, each heating from raw
@@ -2820,7 +2600,7 @@ function drawCookFire(detail, rerender, kit) {
   const fire = p.fire();
   detail.append(stationHead(divider, t('prof.page.fire', 'The Fire'), 'fire'));   // AUDIT DECOR-USE D2: a cooking station's press lands here
   if (!fire) {
-    endPan();
+    endGame(_cook);
     detail.append(el('p', 'px-note', fireAwayLine()));
     return;
   }
@@ -2831,7 +2611,7 @@ function drawCookFire(detail, rerender, kit) {
   stationTrack(detail, kit, book, 'fire');   // CRAFT-HALL
   detail.append(el('p', 'px-note', `${t('prof.page.fire.here', 'A fire to cook at.')} ${skillet ? t('prof.page.fire.skillet', 'Your Skillet widens the pan\'s window.') : t('prof.page.fire.noSkillet', 'A Skillet in your pack would widen the pan\'s window.')}`));
   // AUDIT 30 A2's law: Gentle acts switched on under the pan takes it off - nothing spent, the dish a plain one
-  if (_cook.act && getPref('gentleActs') === true) { _cook.act.cancel(); endPan(); _cook.word = panDownLine(); }
+  if (_cook.act && getPref('gentleActs') === true) setGameDown(_cook, panDownLine());
   const gentle = getPref('gentleActs') === true;
   const elsewhere = handsAt(_cook);   // AUDIT 32 P2: one act a page
   const held = (k) => workOf(book, k);
@@ -2842,31 +2622,17 @@ function drawCookFire(detail, rerender, kit) {
     _cook.crafting = false; _cook.word = res?.text ?? null; rerender();
     showMade(_cook, [res]);
   };
-  if (_cook.act && _cook.actRecipe) {
-    const panel = el('div', 'prof-heat prof-pan');
-    panel.append(el('span', 'prof-heatword', t('prof.page.fire.how', 'The pan ({dish}): take each pan off when it is done, inside the window (Space). {n, plural, one {# pan} other {# pans}}', { dish: dishOf(_cook.actRecipe)?.name ?? '', n: _cook.act.state.need })));
-    const bar = el('div', 'prof-heatbar prof-panbar');
-    const band = el('div', 'prof-heatband');
-    band.style.left = `${(_cook.act.state.lo * 100).toFixed(1)}%`;
-    band.style.width = `${((_cook.act.state.hi - _cook.act.state.lo) * 100).toFixed(1)}%`;
-    const marker = el('div', 'prof-heatmark');
-    bar.append(band, marker);
-    const marks = el('div', 'prof-strikes');
-    const dots = [];
-    for (let i = 0; i < _cook.act.state.need; i++) {
-      const t = _cook.act.state.takes[i];
-      const d = el('span', `prof-strike${t === true ? ' hit' : t === false ? ' miss' : ''}`, 'o');
-      dots.push(d);
-      marks.append(d);
+  if (_cook.act) {
+    const { lo, hi, takes, need } = _cook.act.state;
+    detail.append(barPanel(el, _cook, {
+      how: t('prof.page.fire.how', 'The pan ({dish}): take each pan off when it is done, inside the window (Space). {n, plural, one {# pan} other {# pans}}', { dish: dishOf(_cook.making)?.name ?? '', n: _cook.act.state.need }),
+      bands: [[lo, hi - lo]], presses: takes, of: need, press: t('prof.page.fire.take', 'Take it off'), shape: 'prof-pan',
+      setDown: t('prof.page.fire.setAside', 'Set the pan aside'), onSetDown: () => { setGameDown(_cook, panDownLine()); rerender(); },
+    }));
+    if (!_cook.loop) {
+      const paint = paintHeatBar(wantsCalm());
+      runGame(_cook, { finish: finishFor(_cook.making), press: (act, lead) => act.take(lead), presses: (act) => act.state.takes, paint: (act, els) => paint(els, act.state.heat, act.inWindow) });
     }
-    const hit = actButton(el, t('prof.page.fire.take', 'Take it off'), (e) => _cook.take?.(e));
-    const cancel = el('button', 'act', t('prof.page.fire.setAside', 'Set the pan aside'));
-    cancel.type = 'button';
-    cancel.onclick = () => { _cook.act?.cancel(); endPan(); _cook.word = panDownLine(); rerender(); };
-    panel.append(bar, marks, hit, cancel);
-    detail.append(panel);
-    _cook.els = { bar, marker, marks: dots, hit };
-    if (!_cook.off) _cook.take = panLoop(finishFor(_cook.actRecipe));
   }
   // THE DISHES (9.3), in the fire's order - CRAFT2: each dish once, the herb's way chosen from what is held
   const stand = standings((x) => {
@@ -2906,7 +2672,7 @@ function drawCookFire(detail, rerender, kit) {
       if (go.disabled) return;
       if (gentle) { void finishFor(r.id)(false); return; }   // Gentle acts: a plain dish, no pan
       _cook.act = createPanAct({ pans: panCount(r), done: panWindow(rank, p.panBand?.() ?? 1, skillet) });
-      _cook.actRecipe = r.id;
+      _cook.making = r.id;
       rerender();
     };
     const quick = el('button', 'act', t('prof.page.fire.quick', 'Quick cook'));
@@ -2926,286 +2692,86 @@ function drawCookFire(detail, rerender, kit) {
 
 // ─── PROF10: THE JEWELLER'S BENCH (bible/06-Systems/Professions-Arc.md 9.3, 9.4, 36) ─────
 
-/** What setting the stone down says. */
-export const FACET_DOWN_LINE = 'You set the stone down; nothing is spent.';
-const facetDownLine = () => t('prof.page.jewel.down', FACET_DOWN_LINE);
-/** Tests: the bench's state - its facet ticked by hand, as a frame would. */
+/** What setting the stones down says. */
+const stonesDownLine = () => t('prof.grind.down', 'You set the stones down. Nothing is spent.');
+/** Tests: the bench's state - its grinding ticked by hand, as a frame would. */
 export const _jewelForTests = () => _jewel;
-/** The recipes the bench lists for a piece in a base (its metal, its Linen, its wood): the plain piece, then a gem each -
- *  CLOTH-GEMS (Professions-Arc 50): of one GRADE of gem (`grade`, gemGrades.js GEM_GRADES'), the plain grade DFU's eight
- *  and the Black Pearl with the gemless piece. */
-export const jewelRecipes = (piece, base, grade = 'plain') => JEWELCRAFTING_RECIPES.filter((r) => r.product === piece && r.id.split(':')[1] === base && (gemGradeOfKey(r.gem) ?? 'plain') === grade);
-/** CLOTH-GEMS: a gem grade's word on the bench's row (the plain grade's the gems DFU has; the four the port's rows'). */
-export function gemGradeWord(grade) {
-  switch (grade) {
-    case 'chipped': return t('prof.page.jewel.grade.chipped', 'Chipped');
-    case 'flawed': return t('prof.page.jewel.grade.flawed', 'Flawed');
-    case 'flawless': return t('prof.page.jewel.grade.flawless', 'Flawless');
-    case 'perfect': return t('prof.page.jewel.grade.perfect', 'Perfect');
-    default: return t('prof.page.jewel.grade.plain', 'Plain gems');
-  }
-}
-/** What the bench says a piece's points are: "1,980 enchantment points (+10%)", its DFU template's and the share added. */
-export function jewelPointsLine(r, hand = null) {
-  const pct = jewelPointsPct(r, hand);
-  const pts = jewelPoints(r, templateByIndex(r.templateIndex)?.enchantmentPoints ?? 0, hand);
-  return pct ? t('prof.page.jewel.pointsPct', '{pts, number} enchantment points (+{pct}%)', { pts, pct }) : t('prof.page.jewel.points', '{pts, number} enchantment points', { pts });
-}
-/** The facet let go: its loop, its keys and what it was cutting. */
-function endFacet() {
-  _jewel.off?.();
-  _jewel.off = null;
-  _jewel.stop = null;
-  _jewel.act = null;
-  _jewel.els = null;
-  _jewel.actRecipe = null; _jewel.actWood = false; _jewel.actCracked = false;
-}
-/** The facet's dial redrawn from the act: the stone's bearing along the turn, the window lit while it stands in the light,
- *  the facets so far. */
-function paintFacet(reduced = false) {
-  const a = _jewel.act, els = _jewel.els;
-  if (!a || !els?.bar) return;
-  els.marker.style.left = `${((a.bearing / 360) * 100).toFixed(1)}%`;
-  if (!reduced) els.gem?.style?.setProperty?.('transform', `rotate(${a.bearing.toFixed(1)}deg)`);
-  els.band.style.left = `${(((a.state.light - a.state.half) / 360) * 100).toFixed(1)}%`;
-  els.bar.classList.toggle('prof-inband', a.inWindow);
-  const n = a.state.cuts.length;
-  for (let i = 0; i < (els.marks?.length ?? 0); i++) {
-    els.marks[i].classList.toggle('hit', i < n && a.state.cuts[i] === true);
-    els.marks[i].classList.toggle('miss', i < n && a.state.cuts[i] === false);
-  }
-}
-/** The facet's frame: the stone turned and drawn, the act ended when the page is gone; the piece asked when the last
- *  facet ends - stopped, or let go round (the pan's loop, a stone for a pan). */
-function facetLoop(finish) {
-  const raf = globalThis.requestAnimationFrame?.bind(globalThis) ?? ((fn) => setTimeout(() => fn(Date.now()), 16));
-  const caf = globalThis.cancelAnimationFrame?.bind(globalThis) ?? clearTimeout;
-  let last = null, id = 0, live = true, inStep = false;
-  const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const clock = () => globalThis.performance?.now?.() ?? Date.now();
-  const next = () => { id = raf(() => { if (inStep) setTimeout(step, 16); else step(); }); };
-  const ended = () => { const clean = _jewel.act?.report().clean === true; endFacet(); finish(clean); };
-  const step = () => {
-    if (!live || !_jewel.act) return;
-    inStep = true;
-    try {
-      const els = _jewel.els;
-      if (!els?.bar || els.bar.isConnected === false) { _jewel.act.cancel(); endFacet(); return; }   // the page shut under the act: nothing spent
-      const t = clock();
-      const dt = last == null ? 0 : Math.min(0.1, (t - last) / 1000);
-      last = t;
-      _jewel.act.tick(dt);
-      if (_jewel.act.state.done) { ended(); return; }   // the last facet let go round
-      paintFacet(reduced);
-      next();
-    } finally { inStep = false; }
-  };
-  const stop = (e) => {
-    const a = _jewel.act;
-    if (!a) return;
-    const ok = a.stop(pressLead(e, last));   // AUDIT 32 P1: at the press's own moment
-    if (ok == null) return;
-    if (a.state.done) ended(); else paintFacet(reduced);
-  };
-  const key = (e) => actKey(e, _jewel.els?.hit, stop);
-  globalThis.document?.addEventListener?.('keydown', key, true);
-  Promise.resolve().then(() => { if (live) next(); });
-  _jewel.off = () => { live = false; caf(id); globalThis.document?.removeEventListener?.('keydown', key, true); };
-  return stop;
-}
+/** The bench's tabs. */
+const JEWEL_TABS = Object.freeze([wordRow('make', () => t('prof.page.jewel.tab.make', 'Make jewelry')), wordRow('combine', () => t('prof.page.jewel.tab.combine', 'Combine gems'))]);
 
+/** The jeweler's crafts: the six pieces in three metals, and the grinding of their gems. @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {any} bench @param {string | null} short */
+function drawJewelry(detail, kit, rerender, bench, short) {
+  const { el } = kit;
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const wake = frameWake(rerender);
+  const groundGem = (/** @type {string} */ key) => ({
+    kind: kindOfKey(key),
+    name: p.name(key),
+    picture: () => pictureNode(p.picture?.(key, wake) ?? null, el, 'gem-tile-picture'),
+  });
+  drawCraftStation(detail, kit, rerender, {
+    id: 'jeweller', state: _jewel, place: bench, profession: 'jewelcrafting', list: JEWELCRAFTING_RECIPES, short, isGemGame: true,
+    clean: (gems) => (gems.length ? t('prof.page.jewel.clean', 'Grind every facet clean to raise the quality one step.') : t('prof.page.jewel.noGems', 'With no gem to grind, the piece keeps the quality it rolls.')),
+    busy: benchBusyWord(),
+    plain: t('prof.page.jewel.make', 'Make the piece'),
+    start: (gems) => t('prof.page.jewel.start', '{n, plural, one {Grind the gem} other {Grind the # gems}}', { n: gems.length }),
+    begin: (ask) => {
+      _jewel.loop = createGrinding({
+        gems: ask.gems.map(groundGem),
+        rank: p.book.track('jewelcrafting')?.rank ?? 0,
+        band: p.grindBand?.() ?? 1,
+        ear: p.grindEar ?? null,
+        onEnd: (clean) => { endGame(_jewel); void askCraft(_jewel, rerender, ask, clean); },
+        onGone: () => endGame(_jewel),
+      });
+      _jewel.act = _jewel.loop.act;
+    },
+    drawAct: (box) => box.append(_jewel.loop.draw(el), setDownButton(el, t('prof.grind.setDown', 'Set the stones down'), () => { setGameDown(_jewel, stonesDownLine()); rerender(); })),
+  });
+  detail.append(el('p', 'px-note', t('prof.page.jewel.sources', 'Silver, Gold and Platinum come from metal veins, and gems from gem veins (Mining). Amber comes from Amber Trees (Logging). Your piece goes to your pack.')));
+}
+/** The gems combined, three into one. @param {HTMLElement} detail @param {any} kit @param {() => void} rerender @param {string | null} short */
+function drawCombining(detail, { el }, rerender, short) {
+  const p = /** @type {ProfPagesProvider} */ (_provider);
+  const elsewhere = handsAt(_jewel);
+  const wake = frameWake(rerender);
+  if (elsewhere) detail.append(el('p', 'px-note', handsLine(elsewhere)));
+  drawCombineTab(detail, {
+    el, state: _jewel, provider: p, rerender,
+    held: (key) => workOf(p.book, key),
+    isOpen: p.gemsOpen?.(wake) === true && !!p.smelt,
+    canPress: !short && !elsewhere && !chaining() && !_jewel.busy && !_jewel.crafting,
+    paysLine: (work) => combineXpLine(work, professionName('jewelcrafting'), craftPayOf(p.book, 'jewelcrafting')),
+    combine: async (work, times) => {
+      _jewel.busy = true;
+      rerender();
+      const res = await p.smelt?.(work.id, times);
+      _jewel.busy = false;
+      _jewel.word = res?.text ?? null;
+      rerender();
+      showMade(_jewel, [res]);
+    },
+    wake,
+  });
+}
 /**
- * PROF10: THE JEWELLER'S BENCH - Jewelcrafting's pieces (9.3) by piece (DFU's eight) and base (Silver, Gold or Platinum;
- * the Cloth Amulet's Linen; the Wand's Ironwood or Ghostwood), each recipe a gem (the Ring's plain one first), its inputs as
- * the Stores hold them, the rank it asks, the odds (a Master Jeweller's Masterwork points), the piece's enchantment points
- * (the metal's, the gem's and the jeweller's hand - a Goldsmith's Silver, a Gemcutter's gem); a Heartwood for a Wand's
- * plank; a Lapidary's Siege-cracked Gem for the gem; Craft (the facet, 9.4) and Quick craft. THE FACET: the stone turns
- * slowly along the dial toward the light, its window drawn about it - wider at a higher rank and a better (WIL + LUC) / 2;
- * Space, Enter or "Stop the turn" stops it, every facet caught a clean act (a quality step). Only at a jeweller's bench: a
- * Pawn Shop's or a Gem Store's, its fee a piece, or the player's own home's.
+ * The jeweler's bench: a Pawn Shop's or a Gem Store's, its fee a piece, or the player's own home's.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawJewellerBench(detail, rerender, kit) {
-  const { el, divider } = kit;
+  const { el } = kit;
   const p = _provider;
   if (!p?.jeweller || !p.craft) return;
-  const book = p.book;
   const bench = p.jeweller();
-  detail.append(stationHead(divider, t('prof.page.jewel', 'The Jeweler\'s Bench'), 'jeweller'));   // CRAFT-HALL: a landing
-  if (!bench) {
-    endFacet();
-    detail.append(el('p', 'px-note', t('prof.page.jewel.away', 'Jewelcrafting is done at a jeweler\'s bench: a Pawn Shop\'s or a Gem Store\'s ({fee} gold a piece), or your own home\'s.', { fee: JEWEL_FEE })));
-    return;
-  }
-  const track = book.track('jewelcrafting');
-  const rank = track?.rank ?? 0;
-  const specs = track?.specs ?? {};
-  stationTrack(detail, kit, book, 'jeweller');   // CRAFT-HALL
-  detail.append(el('p', 'px-note', bench.kind === 'shop' ? t('prof.page.jewel.shop', 'The jeweler\'s bench - {fee} gold a piece.', { fee: bench.fee }) : t('prof.page.jewel.home', 'Your jeweler\'s bench.')));
-  // CRAFT-HALL: a jewel's first-time bonus is per piece and base (AUDIT PROF-541 J7), so the stars go on those, not gems
-  const made = madeOf(book);
-  const owedIn = (/** @type {readonly any[]} */ rs) => rs.some((x) => recipeOpen(x, rank) && recipeFirstOwed(made, x) === true);
-  const short = purseShort(bench, 'jeweller');
-  if (short) detail.append(el('p', 'px-note prof-short', short));
-  // AUDIT 30 A2's law: Gentle acts switched on under the facet sets the stone down - nothing spent, the piece a plain one
-  if (_jewel.act && getPref('gentleActs') === true) { _jewel.act.cancel(); endFacet(); _jewel.word = facetDownLine(); }
-  const cutting = !!_jewel.act;
-  const gentle = getPref('gentleActs') === true;
-  const elsewhere = handsAt(_jewel);   // AUDIT 32 P2: one act a page
-  const held = (k) => workOf(book, k);
-  // THE PIECES, then the piece's bases
-  const pieces = el('div', 'prof-families');
-  for (const pc of JEWEL_PIECES) {
-    const b = el('button', `prof-family${_jewel.piece === pc.id ? ' on' : ''}`, owedIn(JEWELCRAFTING_RECIPES.filter((x) => x.product === pc.id)) ? `${pc.word} ${FIRST_STAR}` : pc.word);
-    b.type = 'button';
-    b.disabled = cutting;
-    b.onclick = () => { _jewel.piece = pc.id; _jewel.picked = null; rerender(); };   // its base kept where the piece is made of it (a Ring's Gold an Amulet's)
-    pieces.append(b);
-  }
-  detail.append(pieces);
-  const bases = jewelBases(_jewel.piece);
-  if (!bases.some((b) => b.id === _jewel.base)) _jewel.base = bases[0].id;
-  if (bases.length > 1) {
-    const row = el('div', 'prof-families prof-metals');
-    for (const base of bases) {
-      const b = el('button', `prof-family${_jewel.base === base.id ? ' on' : ''}`, owedIn(JEWELCRAFTING_RECIPES.filter((x) => x.product === _jewel.piece && x.id.split(':')[1] === base.id)) ? `${base.word} ${FIRST_STAR}` : base.word);
-      b.type = 'button';
-      b.disabled = cutting;
-      b.onclick = () => { _jewel.base = base.id; _jewel.picked = null; rerender(); };
-      row.append(b);
-    }
-    detail.append(row);
-  }
-  // CLOTH-GEMS: the gems' grade, where the piece sets one - DFU's own (plain), and the port's four (Gem-Sockets 4); a graded
-  // gem in the pack is put in by the loose door when the piece is made (the station's shortfall, as any looted gem's)
-  if (!JEWEL_PIECES.find((x) => x.id === _jewel.piece)?.gem) _jewel.grade = 'plain';
-  else {
-    const row = el('div', 'prof-families prof-metals');
-    for (const g of GEM_GRADES) {
-      const b = el('button', `prof-family${_jewel.grade === g ? ' on' : ''}`, gemGradeWord(g));
-      b.type = 'button';
-      b.disabled = cutting;
-      b.onclick = () => { _jewel.grade = g; _jewel.picked = null; rerender(); };
-      row.append(b);
-    }
-    detail.append(row);
-  }
-  const crackedHeld = held('gem:siege');
-  const lapidary = specs[100] === LAPIDARY;
-  /** What the piece spends as this jeweller would: a Heartwood for a plank, a Siege-cracked Gem for the gem. */
-  const spendsFor = (r, wood, cracked) => recipeInputs(r, { heartwood: wood && takesHeartwood(r), cracked: cracked && lapidary && takesCracked(r) });
-  const list = jewelRecipes(_jewel.piece, _jewel.base, _jewel.grade);
-  for (const r of list) {
-    const open = recipeOpen(r, rank);
-    const can = open && (craftable(r, held) || (lapidary && takesCracked(r) && craftable(r, held, spendsFor(r, false, true))));
-    const raw = open && !can && fromRaw(r.inputs, book);   // CRAFT1
-    const row = el('button', `prof-recipe${_jewel.picked === r.id ? ' on' : ''}${can || raw ? '' : ' prof-locked'}`);
-    row.type = 'button';
-    row.disabled = cutting;
-    row.append(el('b', null, r.name), el('span', 'prof-split', open ? makeWord(can, raw) : rankWord(r.rank)));
-    row.onclick = () => { _jewel.picked = r.id; rerender(); };
-    detail.append(row);
-  }
-  // WHAT THE FACET'S END ASKS (AUDIT 30 A3's law: the piece, the Heartwood and the cracked gem it began with)
-  const finishFor = (id, wood, cracked) => async (clean) => {
-    _jewel.crafting = true; rerender();
-    const res = await p.craft(id, { clean: clean === true && getPref('gentleActs') !== true, heartwood: wood, cracked });
-    _jewel.crafting = false; _jewel.word = res?.text ?? null; rerender();
-    showMade(_jewel, [res]);
-  };
-  const r = list.find((x) => x.id === _jewel.picked);
-  if (r) {
-    const box = el('div', 'prof-craft');
-    box.append(el('b', null, craftHead(r.name, r.rank)));
-    if (!(lapidary && takesCracked(r) && crackedHeld > 0)) _jewel.cracked = false;
-    const spends = spendsFor(r, _jewel.heartwood, _jewel.cracked);
-    for (const inp of spends) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      box.append(line);
-    }
-    const chain = chainNote(box, el, p, book, spends);   // CRAFT1: the works it runs first
-    _jewel.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
-    const hand = jewelHand(r, specs[50]);
-    box.append(el('p', 'px-note', t('prof.page.jewel.pointsNote', '{points}{hand, select, goldsmith { - a Goldsmith\'s Silver, counted as Gold} gemcutter { - a Gemcutter\'s gem} other {}}. The item maker spends them{wand, select, yes {} other {, beside a Masterwork\'s own enchantment}}.',
-      { points: jewelPointsLine(r, hand), hand: hand === JEWEL_HAND_GOLDSMITH ? 'goldsmith' : hand === JEWEL_HAND_GEMCUTTER ? 'gemcutter' : 'none', wand: r.product === 'wand' ? 'yes' : 'no' })));   // AUDIT PROF10 J2: it takes a crafted piece with its Rare roll (itemMakerWindow.js itemMakerFilter); AUDIT PROF-541 J5: a Wand rolls none (lootRarity.js rarityEligible: no slot)
-    if (recipeOpen(r, rank)) {
-      const odds = qualityOdds(rank - r.rank, { masterwright: masterworkSpec(specs[100], r) });   // CRAFT3: the Master Jeweller's, on a jewel
-      // AUDIT PROF-541 R2-C6: and the town Apothecary's quality steps the service adds (professions.js seatStepsFor)
-      const steps = Math.max(0, Math.trunc(Number(p.jewelSteps?.()) || 0));
-      box.append(el('p', 'px-note', t('prof.page.jewel.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Stop every turn where the stone catches the light to raise the result one quality.{steps, plural, =0 {} one { The town\'s Apothecary raises it one more.} other { The town\'s Apothecary raises it # more.}}',
-        { odds: oddsText(odds), rank, need: r.rank, steps })));
-      box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('jewelcrafting'), craftPayOf(book, 'jewelcrafting'), 0, recipeFirstOwed(made, r))));   // CRAFT-FIRST-SHOWN: its XP moved here, beside its first's; CRAFT-LIMIT-SAID; CRAFT-HALL
-    }
-    heartwoodToggle(box, el, r, book, _jewel, rerender, cutting);   // a Wand's plank (4.2: Heartwood "worth one quality step in any recipe")
-    if (lapidary && takesCracked(r) && crackedHeld > 0) {
-      // A LAPIDARY'S SIEGE-CRACKED GEM (3.3: "set as any gem") - the piece is the recipe's, its gem the one chosen
-      const lab = el('label', 'prof-gentle');
-      const cb = el('input');
-      cb.type = 'checkbox';
-      cb.checked = _jewel.cracked === true;
-      cb.disabled = cutting;
-      cb.onchange = () => { _jewel.cracked = !!cb.checked; rerender(); };
-      lab.append(cb, globalThis.document.createTextNode(` ${t('prof.page.jewel.cracked', 'Set a Siege-cracked Gem as the {gem} ({n} stored)', { gem: gemWord(r.gem), n: crackedHeld })}`));
-      box.append(lab);
-    }
-    const ready = recipeOpen(r, rank) && (craftable(r, held, spends) || chain?.ok === true) && !_jewel.crafting && !_jewel.act && !elsewhere && !short;
-    if (elsewhere && !_jewel.act) box.append(el('p', 'px-note', handsLine(elsewhere)));
-    const wood = _jewel.heartwood && takesHeartwood(r), crack = _jewel.cracked === true && lapidary && takesCracked(r);
-    if (_jewel.act && _jewel.actRecipe) {
-      // THE FACET: the dial, the light's window on it, the stone's bearing, the facets so far
-      const panel = el('div', 'prof-heat prof-facet');
-      panel.append(el('span', 'prof-heatword', t('prof.page.jewel.how', 'The facet ({name}) - stop the turn where the stone catches the light (Space): {n, plural, one {# facet} other {# facets}}', { name: r.name, n: _jewel.act.state.need })));
-      const bar = el('div', 'prof-heatbar prof-facetbar');
-      const band = el('div', 'prof-heatband');
-      band.style.left = `${(((_jewel.act.state.light - _jewel.act.state.half) / 360) * 100).toFixed(1)}%`;
-      band.style.width = `${(((2 * _jewel.act.state.half) / 360) * 100).toFixed(1)}%`;
-      const marker = el('div', 'prof-heatmark');
-      bar.append(band, marker);
-      const gem = el('span', 'prof-gem', '<>');
-      const marks = el('div', 'prof-strikes');
-      const dots = [];
-      for (let i = 0; i < _jewel.act.state.need; i++) {
-        const c = _jewel.act.state.cuts[i];
-        const d = el('span', `prof-strike${c === true ? ' hit' : c === false ? ' miss' : ''}`, 'o');
-        dots.push(d);
-        marks.append(d);
-      }
-      const hit = actButton(el, t('prof.page.jewel.stop', 'Stop the turn'), (e) => _jewel.stop?.(e));
-      const cancel = el('button', 'act', t('prof.page.jewel.setDown', 'Set the stone down'));
-      cancel.type = 'button';
-      cancel.onclick = () => { _jewel.act?.cancel(); endFacet(); _jewel.word = facetDownLine(); rerender(); };
-      panel.append(gem, bar, marks, hit, cancel);
-      box.append(panel);
-      _jewel.els = { bar, band, marker, gem, marks: dots, hit };
-      if (!_jewel.off) _jewel.stop = facetLoop(finishFor(_jewel.actRecipe, _jewel.actWood, _jewel.actCracked));
-    } else {
-      const go = el('button', 'act primary', _jewel.crafting ? benchBusyWord() : craftWord());
-      go.type = 'button';
-      go.disabled = !ready;
-      go.onclick = () => {
-        if (go.disabled) return;
-        if (gentle) { void finishFor(r.id, wood, crack)(false); return; }   // Gentle acts: a plain piece, no facet
-        _jewel.act = createFacetAct({ facets: facetCount(r), windowDeg: facetWindow(rank, p.facetBand?.() ?? 1) });
-        _jewel.actRecipe = r.id; _jewel.actWood = wood; _jewel.actCracked = crack;
-        rerender();
-      };
-      const quick = el('button', 'act', quickWord());
-      quick.type = 'button';
-      quick.disabled = !ready;
-      quick.onclick = () => { if (!quick.disabled) void finishFor(r.id, wood, crack)(false); };
-      keepPress(_jewel, 'craft', go);
-      keepPress(_jewel, 'quick', quick);
-      box.append(go, quick);
-      craftTimes(box, el, _jewel, rerender, { ready, most: recipeOpen(r, rank) ? feesPaid(bench, craftsHeld(spends, book)) : 0, once: () => p.craft(r.id, { clean: false, heartwood: wood, cracked: crack }) });   // CRAFT-HALL
-      // AUDIT HORIZONTAL B4: the station free, its goods aside - a Master's work spends its recipe's own, never a stand-in's
-      const free = recipeOpen(r, rank) && !elsewhere && !short && !_jewel.crafting && !_jewel.act;
-      drawMasterBox(box, kit, r, { station: 'jeweller', book, state: _jewel, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, master: lines }), show: (res) => showMade(_jewel, [res]) });   // MASTER-ART
-    }
-    detail.append(box);
-  }
-  detail.append(el('p', 'px-note', t('prof.page.jewel.sources', 'Silver, Gold and Platinum come from veins (Mining), and gems from a clean strike on a vein\'s glint. Black Pearls come from nets at sea, and Linen from the Weavers. Your pieces go to your pack.')));
+  const top = stationTop(detail, kit, {
+    id: 'jeweller', state: _jewel, place: bench, head: t('prof.page.jewel', 'The Jeweler\'s Bench'), down: stonesDownLine(),
+    away: t('prof.page.jewel.away', 'Jewelcrafting is done at a jeweler\'s bench: a Pawn Shop\'s or a Gem Store\'s ({fee} gold a piece), or your own home\'s.', { fee: JEWEL_FEE }),
+    here: () => (bench?.kind === 'shop' ? t('prof.page.jewel.shop', 'The jeweler\'s bench - {fee} gold a piece.', { fee: bench.fee }) : t('prof.page.jewel.home', 'Your jeweler\'s bench.')),
+  });
+  if (!top) return;
+  choiceRow(detail, el, JEWEL_TABS, { on: _jewel.tab, pick: (id) => { _jewel.tab = id; rerender(); }, isLocked: !!_jewel.act });
+  if (_jewel.tab === 'combine') drawCombining(detail, kit, rerender, top.short);
+  else drawJewelry(detail, kit, rerender, bench, top.short);
   if (_jewel.word) detail.append(el('p', 'prof-word', _jewel.word));
 }
 
@@ -3297,7 +2863,7 @@ export function disenchantableOf(items, { kept = () => false, book = null } = {}
   return (items ?? []).filter((it) => it?.provenance && typeof it.recipe === 'string' && !tradeRefusal(it) && !isLocked(it) && !kept(it.provenance))
     .map((it) => {
       const r = recipeById(it.recipe);
-      const points = r?.kind === 'jewel' && Number.isSafeInteger(it.enchantmentPoints) ? it.enchantmentPoints : piecePoints(r);
+      const points = piecePoints(r, it.hand ?? null);   // as the service counts them: a jewel's Essence did not rise with its points
       return { provenance: it.provenance, name: itemLongName(it), points, essence: essenceOf(points, disenchanter), recipe: it.recipe };
     }).filter((x) => x.points > 0);
 }
@@ -3486,8 +3052,10 @@ function drawEssenceReforge(detail, rerender, { el, divider }, rank, short) {
         const res = await /** @type {any} */ (p.essenceReforge)(pc, line.index);
         _essReforge.busy = null; _essReforge.word = res?.text ?? null; rerender();
       };
-      presses.append(b);
+      const odds = rerollOdds(el, pc.item, line.index);   // a gem's affix: what it can become, before the player pays
+      presses.append(b, ...(odds ? [odds] : []));
     }
+    for (const index of spentAffixes(pc.item)) presses.append(el('p', 'px-note', affixLine(pc.item, index)), /** @type {HTMLElement} */ (rerollOdds(el, pc.item, index)));
     row.append(presses);
     detail.append(row);
   }

@@ -194,7 +194,7 @@ export function paperdollItemImage(worn, { gender = 'male', race = 'Breton' } = 
     let record = t.playerTextureRecord;
     // an Either-hand weapon worn RIGHT uses the +1 record
     if (item.equipSlot === EQUIP_SLOTS.RightHand && getItemHands(item) === ITEM_HANDS.Either) record += 1;
-    return { archive: t.playerTextureArchive, record, dye: MATERIAL_DYES[item.material ?? 0] ?? DYE_COLORS.Unchanged, target: DYE_TARGETS.WeaponsAndArmor };
+    return { archive: t.playerTextureArchive, record, dye: MATERIAL_DYES[item.material ?? 0] ?? DYE_COLORS.Unchanged, target: itemDyeTarget(item) };
   }
   if (item.group === 'Jewellery' && (item.equipSlot ?? -1) > 11) {   // IsEquippedToBody
     return { archive: t.playerTextureArchive, record: t.playerTextureRecord, dye: null, target: null };

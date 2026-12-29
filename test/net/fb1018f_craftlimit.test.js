@@ -125,7 +125,7 @@ function standPage(book, here = {}) {
     return s;
   };
   const press = (title, label, exact = false) => {
-    const b = [...station(title).querySelectorAll('button')].find((x) => (exact ? x.textContent.replace(/ \u2605$/, '') === label : x.textContent.startsWith(label)));   // PIN MOVED (CRAFT-HALL): a metal with a first-time bonus to earn carries a star
+    const b = [...station(title).querySelectorAll('button')].find((x) => (exact ? (x.querySelector('b') ?? x).textContent.replace(/ \u2605$/, '') === label : x.textContent.startsWith(label)));   // PIN MOVED (CRAFT-HALL): a metal with a first-time bonus to earn carries a star
     assert.ok(b, `${title}: ${label}`);
     b.onclick();
   };
@@ -187,8 +187,9 @@ test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 be
     page.press('The Anvil', 'Silver', true);
     const [head, lines] = page.box('The Anvil');
     assert.equal(head, 'Silver Dagger - rank 25');
-    assert.equal(lines[0], 'Quality chances: Standard 20% | Fine 50% | Superior 28% | Masterwork 2%. They get better the further your rank (50) is above the recipe\'s (25). Land every strike while the glow is in the band to raise the result one quality.', 'the screenshot\'s odds line');   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-    assert.equal(lines[1], LIMIT(0, 'Smithing', BPA), 'where the screenshot read "60 Smithing XP, and 500 more the first time you make this piece at this tier."');
+    assert.equal(page.station('The Anvil').querySelector('.quality-boxes').textContent, '0%Crude20%Standard50%Fine28%Superior2%Masterwork', 'the screenshot\'s odds');
+    assert.equal(lines.find((line) => line.startsWith('Your rank')), 'Your rank is 50, and this piece asks for 25. The further you are above it, the better the odds.');
+    assert.equal(lines.at(-1), LIMIT(0, 'Smithing', BPA), 'where the screenshot read "60 Smithing XP, and 500 more the first time you make this piece at this tier."');
     // the Worker: the craft made, its XP none - the first's 500 eaten by the cap as well
     const r = await book.craft('dagger:silver', { clean: false, name: 'Mac' }, (data) => mintPieces(data));
     assert.equal(r.ok, true, JSON.stringify(r));
@@ -290,7 +291,7 @@ test('CRAFT-LIMIT-SAID the Firmament\'s hand: a tree to Anvil\'s Song in force, 
     page.press('The Anvil', 'Silver', true);
     assert.ok(xp > 60, `the percent moves it (${pct}%)`);
     assert.equal(page.box('The Anvil')[1].at(-1), OWED(xp, 'Smithing'));
-    page.press('The Jeweler\'s Bench', 'Silver Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
+    page.press('The Jeweler\'s Bench', 'Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
     assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), OWED(scaleXp(craftXp(1, 0), xpPct(treeStats(tree), 'jewelcrafting')), 'Jewelcrafting', 2000), 'a Ring is Jewelcrafting\'s, and takes that craft\'s percent');
     assert.match(page.text('Temper at the Anvil'), new RegExp(`Steel Longsword.*Standard to Fine - 2 ingot:steel, \\+${temper} Smithing XP`));
     const r = await book.craft('dagger:silver', { clean: false, name: 'Mac' }, (data) => mintPieces(data));
@@ -316,11 +317,11 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   const BP = BPA;
   let page = standPage(A.book, {
     jeweller: true, loom: true, enchanter: true,
-    disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' }],
+    disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:set' }],
     temperable: (where) => (where === 'loom' ? [{ item: {}, name: 'Leather Cuirass', recipe: 'leather-cuirass:cured', quality: 1, provenance: null }] : []),
   });
   try {
-    page.press('The Jeweler\'s Bench', 'Silver Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
+    page.press('The Jeweler\'s Bench', 'Ring');   // PIN MOVED (VOICE2): American spelling (Voice.md rule 8)
     assert.equal(page.box('The Jeweler\'s Bench')[1].at(-1), LIMIT(0, 'Jewelcrafting', BP), 'a jewel raises Jewelcrafting');
     page.press('The Loom', 'Clothing', true);
     page.press('The Loom', 'Boots');
@@ -390,7 +391,7 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     const [chosen, held] = last ? [other, 'smithing'] : ['smithing', other];
     place(chosen);
     for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40], ['stone:rough', 9], ['p1:16', 9], ['p1:13', 9], ['leather:cured', 9]]) give(m, n);
-    const r = recipeById('ring:gold:ruby');
+    const r = recipeById('ring:gold:set');
     raw.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at)
       VALUES (?, ?, ?, 'Mac', ?, ?, ?, 1, 7, 'x', 1)`).run(ring, mac.id, mac.character, r.id, r.templateIndex, r.material ?? 0);
     // the Ring in the seated character's pack, as its save after the craft carries it (prof12_service.test.js's way)
@@ -670,7 +671,7 @@ const craftSky = () => {
   for (const n of ['Anvil\'s Song', 'Master Builder', 'Master Brewer', 'Runic Fluency']) tree.keys.push(...pathTo(tree, [...FIRM_NODES.values()].find((x) => x.name === n).key));
   return tree;
 };
-const RING = { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' };
+const RING = { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:set' };
 
 test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station and the enchanting station, as the Worker pays the fire and the mix - and on the held lines of the temper, the disenchant and the mason\'s works, a room between the unscaled figure and the scaled one saying "At most" (mutants: the fire\'s clean and plain pans, the mix, the disenchant\'s row and line, the temper\'s line and the works\' most each unscaled)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);

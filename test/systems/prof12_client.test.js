@@ -16,7 +16,7 @@ import { layRecord, freshSave } from '../realmSeat.mjs';   // INT16: the crafted
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { realmGoldAct } from '../../src/systems/realmSaves.js';   // AUDIT PROF-541 R2-C1
-import { xpForRank, ALCHEMY_FEE, ENCHANT_FEE, stockOf, trackOf, professionName } from '../../src/net/professionLaw.js';   // CRAFT3: trackOf, professionName
+import { xpForRank, ALCHEMY_FEE, ENCHANT_FEE, stockOf, trackOf, professionName, smeltRecipe } from '../../src/net/professionLaw.js';   // CRAFT3: trackOf, professionName
 import { potionById, POTENT, enchantGold } from '../../src/net/alchemyLaw.js';
 import { FORT_EFFECT_WORDS, STATION_PROFESSIONS } from '../../src/net/fortLaw.js';
 import { cookXp } from '../../src/net/recipeLaw.js';
@@ -31,6 +31,8 @@ import { ItemMakerWindow } from '../../src/ui/item/itemMakerWindow.js';
 import { ITEM_FIELDS, isDeclaredItemField } from '../../src/systems/item/itemFields.js';
 import { materialLabel, materialCountLabel, mintMaterialItem } from '../../src/systems/professions/profItems.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
+import { workStationOf } from '../../src/scenes/workStations.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPiece } from '../../src/systems/smithItems.js';   // DISENCHANT-SAID: a crafted ring, as the jeweller's craft mints it
 import '../../src/systems/professions/profTemplates.js';
 import {
@@ -67,7 +69,7 @@ const settle = async (state) => { for (let i = 0; i < 400 && (state.crafting || 
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF12 DONE WHEN: a crafted Gold Ruby Ring disenchanted at a Mages Guild hall - pressed twice, its 2,160 points 21 Arcane Essence into the Stores, 315 Enchanting experience, the piece gone from the pack and its record (mutants: the Essence; the XP; the piece kept)', async (t) => {
+test('PROF12 DONE WHEN: a crafted Gold Ring disenchanted at a Mages Guild hall - pressed twice, its 1,980 points 19 Arcane Essence into the Stores, 285 Enchanting experience, the piece gone from the pack and its record (mutants: the Essence; the XP; the piece kept)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
@@ -84,7 +86,7 @@ test('PROF12 DONE WHEN: a crafted Gold Ruby Ring disenchanted at a Mages Guild h
   setProfessionsPages({
     book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), purse: () => player.gold,
     enchanter: () => ({ kind: 'shop', fee: ENCHANT_FEE }),
-    disenchantable: () => player.items.filter((it) => it.provenance).map((it) => ({ provenance: it.provenance, name: itemLongName(it), points: 2160, essence: 21, recipe: it.recipe })),
+    disenchantable: () => player.items.filter((it) => it.provenance).map((it) => ({ provenance: it.provenance, name: itemLongName(it), points: 1980, essence: 19, recipe: it.recipe })),
     // PIN MOVED (INT16, Integrity-Arc section 7): a disenchant is a progression claim, asked of the account's SEATED realm
     // character - and a realm character's disenchant names where its record stands, as world.js's realmGoldAct hands it
     // (AUDIT PROF-541 B2), the piece taken out of that record in the disenchant's own batch
@@ -98,18 +100,18 @@ test('PROF12 DONE WHEN: a crafted Gold Ruby Ring disenchanted at a Mages Guild h
   try {
     // A RING DISENCHANTED: pressed twice, the Essence the Stores', the piece gone
     track('jewelcrafting', xpForRank(25));
-    give('metal:gold', 1); give('gem:ruby', 1);
-    const made = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'ring:gold:ruby', clean: false, name: 'Mac', rid: 'ring-for-essence-1' }, mac.secret);
-    player.items.push({ group: 'Jewellery', templateIndex: 135, provenance: made.body.pieces[0].provenance, recipe: 'ring:gold:ruby', name: 'Gold Ruby Ring', enchantmentPoints: 2160 });
+    give('metal:gold', 1);
+    const made = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'ring:gold:set', clean: false, mint: MINT_VERSION, name: 'Mac', rid: 'ring-for-essence-1' }, mac.secret);
+    player.items.push({ group: 'Jewellery', templateIndex: 135, provenance: made.body.pieces[0].provenance, recipe: 'ring:gold:set', name: 'Gold Ring', enchantmentPoints: 1980 });
     layRecord(s.env, mac.character, freshSave({ name: 'Mac', items: [{ ...player.items.at(-1), stackCount: 1 }] }));   // INT16: the ring in the realm character's record, as its checkpoint would hold it
     page.draw();
     assert.match(page.text(), /The Enchanting StationEnchantingNovice 0[^]*?The guild's enchanter - 50 gold a piece\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    assert.match(page.text(), /2,160 points: 21 Arcane Essence, \+315 Enchanting experience/);   // AUDIT PROF12 E2: 5 x the Gold ring's tier 3 x 21
+    assert.match(page.text(), /1,980 points: 19 Arcane Essence, \+285 Enchanting experience/);   // AUDIT PROF12 E2: 5 x the Gold ring's tier 3 x 19
     page.button('Disenchant').onclick();
     assert.ok(page.button('Press again to destroy it'), 'pressed once: armed, nothing asked');
     page.button('Press again to destroy it').onclick();
     for (let i = 0; i < 40 && book.held('essence:arcane') === 0; i++) await new Promise((r) => setTimeout(r, 5));
-    assert.deepEqual([book.held('essence:arcane'), book.track('enchanting').xp, player.items.some((it) => it.provenance)], [21, 315, false]);
+    assert.deepEqual([book.held('essence:arcane'), book.track('enchanting').xp, player.items.some((it) => it.provenance)], [19, 285, false]);
   } finally { page.done(); setProfessionsPages(null); }
 });
 
@@ -354,7 +356,7 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.match(w, /mixer: \(\) => \(\{ intelligence: playerEntity\.stats\?\.intelligence \?\? 0, luck: playerEntity\.stats\?\.luck \?\? 0 \}\),/, 'the base stats the service reads');
   assert.doesNotMatch(w, /alchemyHall|alchemySteps|profBook\.brew\(/, 'no brew, and no hall step for a mix');
   assert.match(w, /const potions = potionsMadeOf\(data\);\n\s*if \(potions\) \{/);
-  assert.match(w, /const f = \(alch \? host\.modes\?\.alchemyHere\?\.\(\) : mason \?/);
+  assert.equal(workStationOf(smeltRecipe('transmute:tin')).here, 'alchemyHere', 'a transmutation asks the alchemy station');
   assert.match(w, /r = await profBook\.disenchant\(provenance, null, \{ pay: press\.pay \}\);\n\s*if \(r\?\.ok && here\(\) && !r\.elsewhere\) takeOut\(\);/);
   assert.match(w, /if \(at >= 0\) out = \{ piece: playerEntity\.items\.splice\(at, 1\)\[0\], at \};/);
   const idx = src('server-account/src/index.js');
@@ -397,13 +399,13 @@ test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Esse
 
 test('AUDIT PROF12 E2 client: the Enchanting Station says a piece\'s XP by its recipe\'s tier (a Gold ring\'s 3, an Expert\'s Iron sword quartered, a garment of cloth an own piece\'s figure and its rule - CLOTH-GEMS), and the streaming world hands each piece its recipe', async () => {
   const pieces = [
-    { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' },
+    { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ring', points: 1980, essence: 19, recipe: 'ring:gold:set' },
     { provenance: 'bbbbbbbbbbbbbbbb', name: 'Linen Plain Robes', points: 700, essence: 7, recipe: 'garment-163:linen' },
     { provenance: 'cccccccccccccccc', name: 'Iron Longsword', points: 600, essence: 6, recipe: 'longsword:iron' },
   ];
   stubPages({ enchanter: { kind: 'home', fee: 0 }, enchantingTrack: { rank: 0, specs: { 50: null, 100: null } }, over: { disenchantable: () => pieces } });
   let page = pageOf();
-  assert.match(page.text(), /Gold Ruby Ring2,160 points: 21 Arcane Essence, \+315 Enchanting experience/);
+  assert.match(page.text(), /Gold Ring1,980 points: 19 Arcane Essence, \+285 Enchanting experience/);
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): a piece wholly of cloth gives its XP where its maker's own cloth made it and
   // it was never sold - the station says that figure (tier 1: 35), and the rule once
   assert.match(page.text(), /Linen Plain Robes700 points: 7 Arcane Essence, \+35 Enchanting experience/);
@@ -417,15 +419,15 @@ test('AUDIT PROF12 E2 client: the Enchanting Station says a piece\'s XP by its r
   // with room left to take it (a Master's track takes none: the service credits MIN(earned, PROF_XP_MAX - held))
   stubPages({ enchanter: { kind: 'home', fee: 0 }, enchantingTrack: { rank: 90, specs: { 50: null, 100: null } }, over: { disenchantable: () => pieces } });
   page = pageOf();
-  assert.match(page.text(), /Gold Ruby Ring2,160 points: 21 Arcane Essence, \+78 Enchanting experience/, 'tier 3 at an Expert\'s 7: quartered');
+  assert.match(page.text(), /Gold Ring1,980 points: 19 Arcane Essence, \+71 Enchanting experience/, 'tier 3 at an Expert\'s 7: quartered');
   assert.match(page.text(), /Iron Longsword600 points: 6 Arcane Essence, \+7 Enchanting experience/, 'AUDIT PROF12 E2: the Iron sword\'s tier 1, quartered at 7 - 30 / 4');   // PIN MOVED (VOICE2): no dash aside, no "XP" in a sentence (Voice.md rules 3, 5)
   page.done();
   setProfessionsPages(null);
   // PIN MOVED (FIELD BUGS 2026-10-19f DISENCHANT-SAID): the list is made by the page's module (profPages.js
   // disenchantableOf) and the host wires it - each piece its recipe, a Disenchanter's twice, from the real producer
-  const ring = mintPiece({ recipe: 'ring:gold:ruby', quality: 1, seed: 1, maker: 'Mac' }, 'dddddddddddddddd');
-  assert.deepEqual(disenchantableOf([ring]), [{ provenance: 'dddddddddddddddd', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' }]);
-  assert.equal(disenchantableOf([ring], { book: { track: () => ({ specs: { 50: 'disenchanter', 100: null } }) } })[0].essence, 42, 'a Disenchanter\'s twice');
+  const ring = mintPiece({ recipe: 'ring:gold:set', quality: 1, seed: 1, maker: 'Mac' }, 'dddddddddddddddd');
+  assert.deepEqual(disenchantableOf([ring]), [{ provenance: 'dddddddddddddddd', name: 'Gold Ring', points: 1980, essence: 19, recipe: 'ring:gold:set' }]);
+  assert.equal(disenchantableOf([ring], { book: { track: () => ({ specs: { 50: 'disenchanter', 100: null } }) } })[0].essence, 38, 'a Disenchanter\'s twice');
   assert.match(hostText('src/scenes/world.js'), /disenchantable: \(\) => disenchantableOf\(playerEntity\.items, \{ kept: pieceKept, book: profBook \}\),/);
 });
 

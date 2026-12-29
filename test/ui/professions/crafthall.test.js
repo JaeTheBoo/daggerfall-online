@@ -157,7 +157,7 @@ test('CRAFT-HALL the bar: the rank\'s floor to the next, full at Master and wher
   assert.deepEqual(trackBar({ xp: xpForRank(10), rank: 10 }, held), { now: 0, max: xpForRank(11) - xpForRank(10) }, 'a third craft at 10 climbs to 11 as ever');
 });
 
-test('CRAFT-HALL the owed first-makes a rank opens: still owed and makeable, the highest grade first, a jewel\'s every gem said as a count past four kinds; the stations\' tracks the service credits (mutants: a spent one listed; a locked one listed; the order)', () => {
+test('CRAFT-HALL the owed first-makes a rank opens: still owed and makeable, the highest grade first, more than four kinds said as a count; the stations\' tracks the service credits (mutants: a spent one listed; a locked one listed; the order)', () => {
   const made = { crafts: new Set(['longsword:ebony']), works: new Set(), brews: new Set() };
   const owed = owedOpenFirsts(made, 'smithing', 70);
   assert.ok(!owed.some((f) => f.key === 'longsword@6'), 'spent');
@@ -166,8 +166,9 @@ test('CRAFT-HALL the owed first-makes a rank opens: still owed and makeable, the
   assert.equal(owed[0].tier, 6);
   const sword = owedOpenFirsts({ crafts: new Set(), works: new Set(), brews: new Set() }, 'smithing', 70).find((f) => f.key === 'longsword@6');
   assert.equal(owedName(sword), 'Longsword, grade 6 (Adamantium, Ebony, Orcish, or Warforged)');
-  const amulet = owedOpenFirsts(made, 'jewelcrafting', 70).find((f) => f.kinds.length > OWED_KINDS_MAX);
-  assert.match(owedName(amulet), /^[A-Za-z ]+, grade \d \(any of \d+ kinds\)$/);
+  assert.equal(owedName({ name: 'Amulet', tier: 3, kinds: Array(OWED_KINDS_MAX + 1).fill('Ruby') }), 'Amulet, grade 3 (any of 5 kinds)');
+  const amulet = owedOpenFirsts(made, 'jewelcrafting', 70).find((f) => f.key.startsWith('amulet@'));
+  assert.equal(owedName(amulet), 'Amulet, grade 5 (Platinum)');
   assert.deepEqual(owedOpenFirsts(null, 'smithing', 70), []);
   assert.deepEqual(Object.fromEntries(Object.entries(STATION_TRACKS)), {
     forge: 'smithing', anvil: 'smithing', 'temper-anvil': 'smithing', jeweller: 'jewelcrafting', workbench: 'building', mason: 'building',
@@ -349,7 +350,7 @@ test('CRAFT-HALL the anvil: the show row (All, Can make now, First-time bonus - 
     // the iron the held goods make - the box its metal's
     const made = () => [...anvil().querySelector('.prof-made').querySelectorAll('.prof-family')];
     made().find((b) => b.textContent.startsWith('Iron')).onclick();
-    const metals = made().map((b) => b.textContent);
+    const metals = made().map((b) => b.querySelector('b').textContent);
     assert.ok(metals.includes('Iron'), 'iron made before: no star');
     assert.ok(metals.some((m) => m === 'Steel ★'), 'steel owed and open: starred');
     const notes = [...anvil().querySelector('.prof-craft').querySelectorAll('p')].map((p) => p.textContent);

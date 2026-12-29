@@ -198,10 +198,10 @@ test('RPT1026-PROGRESS (the Goldsmith\'s card, "Silver counts as Gold"): it work
   const { itemEnchantmentPower } = await import('../../src/systems/enchanting.js');
   const { JEWEL_HAND_GOLDSMITH } = await import('../../src/net/recipeLaw.js');
   const goldsmith = Object.values(SPECIALISATIONS).flatMap((r) => [...(r[50] ?? []), ...(r[100] ?? [])]).find((s) => s.id === 'goldsmith');
-  assert.equal(goldsmith.text, 'Silver jewelry you make has the enchantment points and worth of Gold.');
+  assert.equal(goldsmith.text, 'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.');
   const PROV = '0123456789abcdef';
   const ring = (recipe, hand = null) => mintPiece({ recipe, quality: 0, seed: 1, maker: 'X', hand }, PROV);
-  const silver = ring('ring:silver'), gold = ring('ring:gold'), goldsmiths = ring('ring:silver', JEWEL_HAND_GOLDSMITH);
+  const silver = ring('ring:silver:set'), gold = ring('ring:gold:set'), goldsmiths = ring('ring:silver:set', JEWEL_HAND_GOLDSMITH);
   assert.ok(itemEnchantmentPower(silver) < itemEnchantmentPower(gold), 'a plain Silver Ring holds fewer points than a Gold one');
   assert.equal(itemEnchantmentPower(goldsmiths), itemEnchantmentPower(gold), 'a Goldsmith\'s Silver Ring holds a Gold Ring\'s');
   assert.ok(goldsmiths.value > silver.value, 'and is worth more than a plain Silver Ring');

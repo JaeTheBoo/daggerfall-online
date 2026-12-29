@@ -1,0 +1,42 @@
+{
+  "Title": "The game's found sounds",
+  "Source": "Wikimedia Commons and the Internet Archive",
+  "Note": "Each row is a recording and the sounds under public/sfx/ made from it: cut to length, made level and baked to Daggerfall's own format. Two recordings are mixed in the sound of a clean facet. Each keeps its own licence. The game credits each author on the About screen (src/ui/credits.js soundCredits).",
+  "Licenses": {
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "Sounds": [
+    {
+      "name": "Grinding wheel",
+      "files": ["gem-wheel.wav"],
+      "title": "Sharpening the wood planer (lutherie)",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_Sharpeningthewoodplanerlutherie.ogg",
+      "author": "Work With Sounds / La Fonderie",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A facet ground clean",
+      "files": ["gem-facet-clean.wav"],
+      "title": "Sharpening machine “Feinpließtbock”",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_SharpeningmachineFeinplietbock.ogg",
+      "author": "Work With Sounds / Konrad Gutkowski",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A facet ground clean, its ring",
+      "files": ["gem-facet-clean.wav"],
+      "title": "Vase, Dings",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A facet spoiled",
+      "files": ["gem-facet-spoiled.wav"],
+      "title": "Axe grinder",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_Axegrinder.ogg",
+      "author": "Work With Sounds / Torsten Nilsson",
+      "license": "CC BY 4.0"
+    }
+  ]
+}

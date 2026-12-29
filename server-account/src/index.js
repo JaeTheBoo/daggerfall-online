@@ -129,7 +129,8 @@
 //        decided once a request (prof_carried_gate) - and a Motherlode's strike (PROF2b) the same  -> { ..., carry, carried }   (BUTCHER-STORES: `butcheryStores`, a body's meat to the Stores)
 //   POST /v1/prof/spec { character, profession, rank, spec, rid }      -> { ok, track, marks?, balance? }   (/v1/prof/scroll { character, profession, v } -> { ok, track, firmament? } | { error, rs? }: a Profession Scroll's read; /v1/prof/specialize { character, profession } -> { ok, track }: a craft's place past rank 50)
 //   POST /v1/prof/smelt { character, recipe, count, clean?, rid }      -> { ok, recipe, count, own, bought, xp, first?, clean?, track, stores } | { repeat, ... }   (PROF2; PROF4 the burns and saws; PROF7 the loom's cures and weave - a weave's `track` null; PROF11 the mason's bench's cut and mix - `clean` the chisel's, `first` its 500)
-//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, cracked?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`, a Lapidary's `cracked` gem; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion)
+//   POST /v1/prof/craft { character, recipe, clean, name?, heartwood?, dye?, gems?, mint?, rid } -> { ok, recipe, quality, count, seed, maker, marked, xp, first, heartwood, dye, hand?, gems, pieces, track, stores } | { repeat, ... }   (PROF3 the anvil; PROF4 the workbench; PROF7 the loom and a garment's `dye`; PROF11 the Sculptor's stone decor; PROF9 the fire's dishes and a dish's `hand`; PROF10 the jeweller's bench - a piece's `hand`; `gems` the gems set in it, answered with what each gave; JEWEL-KIN the `mint` its client mints, net/productRecord.js craftMintVersion)
+//   POST /v1/prof/wild { character, rid, picks }                       -> the craft's answer, its record signed again   (a Wild gem's affix picked, gemCraft.js; `rid` the craft's own)
 //   POST /v1/prof/brew { character, potion, keys, seat?, rid } -> { ok, potion, keys, count, potent, unbruised, steps, xp, first, track, stores } | { repeat, ... }   (PROF12: Alchemy's brewing act - DFU's own recipe law on the Stores' cauldron; Potent rolled, the Apothecary's steps)
 //   POST /v1/prof/disenchant { character, provenance, rid, realm? } -> { ok, provenance, recipe, points, essence, origin, xp, track, store, realm? } | { repeat, ... } | { error: 'prof-no-piece', why? }   (PROF12: a crafted piece into Arcane Essence, gone; AUDIT PROF-541 B2: a realm character's out of its record - `realm` where it stands, `realm.seq` the record's new sequence, `why: 'disenchanted'` a piece this account's disenchant took)
 //   POST /v1/prof/stock { character, material, qty, rid }             -> { ok, ... } | { repeat, ... }   (PROF3 the smith's stock; PROF4 the furnisher's; PROF5 the Weavers')
@@ -342,7 +343,7 @@ import { gateStrikeStatement, gateStrikeAnswer, raidStrikeStatement, combatStrik
 import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice, boardOpenFor } from './board.js';   // NOTICE1: the Notice Board
 import { nameBoardPlace } from './boardPlaces.js';   // a town's board named by the player's game, for the staff page's Settlements
 import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-WRITS: the guilds' asks of a crafter
-import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
+import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, wildPickAt, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { readProfScroll } from './profScroll.js';
 import { specializeCraft } from './craftSpecialize.js';
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
@@ -690,8 +691,10 @@ const PROF_STATUS = Object.freeze({
   'prof-later': 409,   // PROF4: a recipe whose slice is to come - the Ram Kit (PROF0 25)
   'prof-hunt-high': 409, 'prof-foe': 400, 'prof-dye': 400,   // PROF7: Hunting's rare hides (3 of tiers 5-6 a day - CAP-OFF: no `prof-hunt-cap`, nor PROF8's `prof-fish-cap`), a body no knife skins, a dye asked of what takes none
   'prof-sculptor': 403,   // PROF11: the stone decor is a Sculptor's - a skill's door, as the rank's
-  'prof-master': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
-  'prof-lapidary': 403,   // PROF10: a Siege-cracked Gem is set as a gem by a Lapidary alone - a skill's door, as the Sculptor's
+  'prof-master': 400, 'prof-master-gems': 400, 'prof-master-lines': 400, 'prof-master-day': 409,   // MASTER-ART: no tier, lines the piece may not carry, the day's work made
+  // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that
+  // is none or comes too late
+  'prof-gems': 400, 'prof-gems-closed': 403, 'prof-reload': 409, 'prof-wild': 400, 'prof-wild-late': 409,
   // PROF12: a transmutation is a Transmuter's (a skill's door); a cauldron DFU's law answers with no such potion, a bad piece's id;
   // no such piece, another's; one listed, on the road or set down; one that makes no Essence
   'prof-embers': 409,   // DAEDRIC-SMELT: the Daedric smelt's embers, the account's purse short
@@ -2387,6 +2390,7 @@ const service = {
           // a station's work carries its fee's voucher where a home holds the character (stationVouchers.js)
           '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
           '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
+          '/v1/prof/wild': () => wildPickAt(ctx, who.player, env, body),   // a craft's Wild gem, its affix picked
           '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
           '/v1/prof/mix': () => stationWork(ctx, who.player, env, 'mix', body, (c) => mixAtStation({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // a mix of Morrowind's rules, its mixer's stats in R2
           '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2

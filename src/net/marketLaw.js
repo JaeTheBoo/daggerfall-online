@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, HERB_STORE_KEYS } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
-import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
+import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES_EVER } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
 import { MARKS_MAX } from './marksLaw.js';
 import { witnessedFact, factConfirmed, material, pixelOk } from './nodeLaw.js'; // WW7-5: a board's pixel the world's grid's
 import {
@@ -157,7 +157,7 @@ export const marketQualityOf = (n) => (Number.isSafeInteger(n) && n > 0 && n <= 
  */
 export function recipesNamed(query, families = null, shown = null) {
   const words = searchWords(query);
-  return RECIPES.filter(
+  return RECIPES_EVER.filter(
     (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),
   ).map((r) => r.id);
 }
@@ -165,7 +165,9 @@ export function recipesNamed(query, families = null, shown = null) {
  *  empty list is a search that named none). */
 export function marketRecipesOf(list) {
   if (!Array.isArray(list)) return null;
-  return [...new Set(list.slice(0, 2 * RECIPES.length).filter((id) => typeof id === 'string' && !!recipeById(id)))];
+  return [
+    ...new Set(list.slice(0, 2 * RECIPES_EVER.length).filter((id) => typeof id === 'string' && !!recipeById(id))),
+  ];
 }
 /** A request id, as every account act's: 8-40 of [A-Za-z0-9_-]. A listing's or an order's id is the service's own
  *  (SOC1's id shape, minted by `mintId`). */

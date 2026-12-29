@@ -93,6 +93,7 @@ export const PROGRESS_ROUTES = Object.freeze({
   '/v1/prof/harvest': Object.freeze(['prof', true]),
   '/v1/prof/smelt': Object.freeze(['prof', true]),
   '/v1/prof/craft': Object.freeze(['prof', true]),
+  '/v1/prof/wild': Object.freeze(['prof', true]), // a craft's Wild gem, its affix picked
   '/v1/prof/brew': Object.freeze(['prof', true]),
   '/v1/prof/mix': Object.freeze(['prof', true]),
   '/v1/prof/disenchant': Object.freeze(['prof', true]),

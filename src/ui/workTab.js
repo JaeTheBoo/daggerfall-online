@@ -31,7 +31,10 @@
 import { wordsOf } from './workSift.js';   // BOARD-SIFT: a card's words, as the bar searches them
 import { accountRefusalText } from '../net/accountClient.js';
 import { CRAFTED_FAMILIES, marketCatalogue, saleTax, MARKET_PRICE_MAX, WEAR_WHOLE } from '../net/marketLaw.js';
-import { RECIPES, QUALITY_NAMES, MASTERWORK } from '../net/recipeLaw.js';
+import { RECIPES, QUALITY_NAMES, MASTERWORK, gemPlaces, recipeById } from '../net/recipeLaw.js';
+import { GEM_TABLE, PLACES_MOST } from './professions/gemCraft/gemPicks.js';
+import { placeWord } from './professions/gemCraft/gemPicker.js';
+import { gemIdOfKey } from '../net/gemCraftLaw.js';
 import { marksText } from '../net/marksLaw.js';
 import {
   WRIT_UNITS_MAX, writPayMax, commissionable, commissionTakesQuality, COMMISSIONS_MAX, GUILD_WRITS_MAX, writDeliverMay,
@@ -116,7 +119,7 @@ export function writLeftText(atS, nowS) {
   if (s >= 3600) return t('prof.work.left.hours', '{n, plural, one {{n, number} hour left} other {{n, number} hours left}}', { n: Math.floor(s / 3600) });
   return t('prof.work.left.underHour', 'under an hour left');
 }
-const recipeName = (id) => RECIPES.find((r) => r.id === id)?.name ?? id;
+const recipeName = (id) => recipeById(id)?.name ?? id;
 /** "a Mithril Longsword, Fine or better" - a commission's piece in words. */
 export function commissionPieceText(c) {
   const name = recipeName(c.recipe);
@@ -164,7 +167,7 @@ export function createWorkTab(w, ui) {
     form: /** @type {string|null} */ (null),
     writ: { material: catalogue.find((m) => m.key === 'log:oak')?.key ?? catalogue[0]?.key ?? '', units: 100, pay: 1 },
     contract: { pay: 20, deeds: 10 },   // SILVER-WAYS
-    comm: { crafter: '', family: 'weapons', recipe: '', quality: 2, pay: 100 },
+    comm: { crafter: '', family: 'weapons', recipe: '', quality: 2, pay: 100, gems: Array(PLACES_MOST).fill('') },
     /** a delivery's units typed, by writ; a commission's piece picked, by commission */
     supply: /** @type {Record<string, number>} */ ({}),
     pick: /** @type {Record<string, string>} */ ({}),
@@ -188,6 +191,10 @@ export function createWorkTab(w, ui) {
     return { ok: false, text: r?.text ?? accountRefusalText(r?.error) };
   });
   const busyWhy = () => (ui.busy() ? t('prof.work.busy', 'A moment') : '');
+  /** The gems a commission asks for, each at the lowest grade that answers it, or null for one that asks none. */
+  const gemsNode = (c) => (c.gems?.length
+    ? el('p', 'writ-gems', t('prof.work.comm.gems', 'Made with these gems or better: {gems}', { gems: c.gems.map((id) => w.countName(`gem:${id}`, 1)).join(', ') }))
+    : null);
   const guildName = (g) => (g?.tag ? `${g.name} [${g.tag}]` : g?.name ?? t('prof.work.aGuild', 'A guild'));
   /** The bounds a guild's writ and contract share, said before the press (AUDIT 31 U10). */
   const treasuryShort = (g) => t('prof.work.treasuryShort', 'The guild\'s treasury holds only {held}.', { held: marksText(g.marks ?? 0) });
@@ -286,6 +293,8 @@ export function createWorkTab(w, ui) {
     li.append(el('span', 'notice-pin'), el('span', 'writ-kind', t('prof.work.comm.kind', 'Commission')));
     li.append(el('p', 'writ-need', c.crafter != null ? t('prof.work.comm.for', 'For {crafter} only: {piece}', { crafter: c.crafter, piece: commissionPieceText(c) })
       : t('prof.work.comm.forAny', 'For a crafter only: {piece}', { piece: commissionPieceText(c) })));
+    const gems = gemsNode(c);
+    if (gems) li.append(gems);
     li.append(el('p', 'writ-pay', c.poster ? t('prof.work.comm.payFrom', 'Pays {pay} - from {poster}', { pay: marksText(c.pay), poster: c.poster }) : t('prof.work.comm.pay', 'Pays {pay}', { pay: marksText(c.pay) })));
     li.append(el('p', 'writ-left', writLeftText(c.expiresAt, ui.nowS())));
     const bar = el('div', 'writ-take');
@@ -341,6 +350,8 @@ export function createWorkTab(w, ui) {
           : !c.mine ? commissionSaid(c.state)
             : c.returned ? t('prof.work.yours.silverBack', '{state} - silver back', { state: commissionSaid(c.state) }) : t('prof.work.yours.silverToCome', '{state} - silver to come back', { state: commissionSaid(c.state) });
       li.append(el('span', 'work-what', who), el('span', 'work-where', t('prof.work.yours.where', '{where} · {said}', { where, said })));
+      const gems = gemsNode(c);
+      if (gems) li.append(gems);
       if (c.state === 'open' && c.mine) {
         li.append(why(button('work-withdraw', t('prof.work.withdraw', 'Withdraw'), () => act(() => w.writs.cancel(c.id), t('prof.work.comm.withdrawn', 'Withdrawn. {pay} back to your account.', { pay: marksText(c.pay) }))), busyWhy()));
       }
@@ -468,12 +479,21 @@ export function createWorkTab(w, ui) {
     const takesQ = commissionTakesQuality(f.recipe);
     const q = takesQ ? select(QUALITY_NAMES.map((n, i) => [String(i), t('prof.work.comm.orBetter', '{quality} or better', { quality: n })]), String(f.quality), (v) => { f.quality = intOf(v, 0, MASTERWORK); },
       t('prof.work.comm.qualityLabel', 'The least quality it takes')) : null;
+    // a gem for each place the piece has, none asked until one is chosen; the choices outlast a change of piece
+    const places = gemPlaces(recipeById(f.recipe));
+    f.gems ??= Array(PLACES_MOST).fill('');   // a draft kept by the book from before a commission could ask gems
+    const gemOptions = [['', t('prof.work.comm.anyGem', 'Any or none')],
+      ...GEM_TABLE.flatMap(({ keys }) => keys.map((key) => [String(gemIdOfKey(key)), t('prof.work.comm.gemOrBetter', '{gem} or better', { gem: w.countName(key, 1) })]))];
+    const gemFields = f.gems.slice(0, places).map((asked, place) => labelled(placeWord(place),
+      select(gemOptions, asked, (v) => { f.gems = f.gems.map((held, index) => (index === place ? v : held)); }, t('prof.work.comm.gemLabel', '{place} the piece is made with', { place: placeWord(place) }))));
+    const askedGems = () => f.gems.slice(0, places).filter(Boolean);
     const pay = input('number', f.pay, t('prof.work.comm.payLabel', 'Silver it pays'), 'comm|pay');
     pay.min = '1'; pay.max = String(MARKET_PRICE_MAX);
     const said = el('p', 'work-hint');
     said.setAttribute('aria-live', 'polite');
     const go = button('primary work-post', t('prof.work.comm.go', 'Commission'), () => act(() => w.writs.commission({
       region: w.region, crafter: f.crafter.trim(), recipe: f.recipe, quality: takesQ ? f.quality : null, pay: f.pay,
+      ...(askedGems().length ? { gems: askedGems() } : {}),
     }), () => { st.form = null; return t('prof.work.comm.done', 'Commissioned from {crafter}. The pay is held until it is filled, withdrawn or declined.', { crafter: f.crafter.trim() }); }));
     const mineOpen = (data?.yours?.commissions ?? []).filter((c) => c.mine && c.state === 'open').length;
     const balance = Number.isSafeInteger(data?.balance) ? data.balance : null;
@@ -497,7 +517,7 @@ export function createWorkTab(w, ui) {
     refresh();
     const row = el('div', 'work-fields');
     row.append(labelled(t('prof.work.label.crafter', 'Crafter'), who, 'work-label-wide'), labelled(t('prof.work.label.kind', 'Kind'), fam), labelled(t('prof.work.label.piece', 'Piece'), rec, 'work-label-wide'),
-      ...(q ? [labelled(t('prof.work.label.leastQuality', 'Least quality'), q)] : []), labelled(t('prof.work.label.paySilver', 'Pay (silver)'), pay), go);
+      ...(q ? [labelled(t('prof.work.label.leastQuality', 'Least quality'), q)] : []), ...gemFields, labelled(t('prof.work.label.paySilver', 'Pay (silver)'), pay), go);
     box.append(row, said);
     return box;
   }

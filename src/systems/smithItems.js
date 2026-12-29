@@ -123,18 +123,24 @@ import {
   lastPass,
   rarityName,
   affixesWorth,
+  isGemCrafted,
+  gemEnchantments,
+  enchantmentsBesideGems,
+  isCursed,
+  socketsOf,
+  SOCKET_EMPTY,
 } from './loot/lootRarity.js'; // CRAFT4: and the Reforge with Essence's roll; CRAFT-PROCS: the last pass; MASTER-ART: a Master's work's name and worth
 import { pieceQuality, temperRefusal, temperStep, reforgeEssence } from '../net/temperLaw.js'; // CRAFT4: the temper
 import {
   readProductRecord,
-  mintVersionOf,
   MINT_V_LAST_PASS,
   MINT_V_LINES,
   MINT_V_ARMOR_LEAN,
   MINT_V_JEWEL_KIN,
   MINT_V_MASTER,
-  masterLinesOf,
+  madeOfClaims,
 } from '../net/productRecord.js'; // CRAFT4: a tempered piece's record, re-signed; CRAFT-PROCS: the mint's version; AFFIX-LINES: its lines' law; MASTER-ART: a Master's lines
+import { craftedRarity, chaosPoints } from '../net/gemCraftLaw.js'; // a piece made with gems: its rarity and its points
 import { masterLinesOfRecord } from '../net/masterLaw.js'; // MASTER-ART: a Master's work's lines, as its record signs them
 import { itemIsIdentified } from './tradeModes.js'; // CRAFT4: a line the Reforge sees, known
 import { isEquipped } from './equip.js'; // CRAFT4: and never on a worn piece
@@ -208,7 +214,8 @@ export function jewelItem(r) {
  * PROF10: what a piece of jewellery's metal and gem make of it once its quality is laid on - its name the recipe's ("Gold
  * Ruby Ring"; a Magic or Rare roll's words kept about it, a Masterwork's mark before it - itemNameParts), its enchantment
  * points (jewelPoints: the template's, and the share the metal, the gem and the jeweller's hand add), and its worth: the
- * template's price by that share, and the set gem's own (a Ruby set is a Ruby's worth carried).
+ * template's price by that share, and the set gem's own (a Ruby set is a Ruby's worth carried). What chaos did to the
+ * piece's points is in them already.
  * @param {any} item @param {import('../net/recipeLaw.js').Recipe} r @param {number|null} hand
  */
 function setJewel(item, r, hand) {
@@ -216,7 +223,8 @@ function setJewel(item, r, hand) {
   const word = base?.name ?? '';
   item.name =
     word && typeof item.name === 'string' && item.name.includes(word) ? item.name.replace(word, r.name) : r.name;
-  item.enchantmentPoints = jewelPoints(r, base?.enchantmentPoints ?? 0, hand);
+  const basePoints = base?.enchantmentPoints ?? 0;
+  item.enchantmentPoints = chaosPoints(jewelPoints(r, basePoints, hand), basePoints, item.chaos);
   if (jewelHandOk(r, hand)) item.hand = hand; // AUDIT PROF-541 J6: the jeweller's hand kept on the piece - its points' cap its own (enchanting.js craftedJewelPoints)
   const gem = r.gem ? (templateByIndex(minedMaterial(r.gem)?.templateIndex ?? -1)?.basePrice ?? 0) : 0;
   item.value = Math.max(
@@ -247,15 +255,45 @@ function applyMasterWork(item, lines) {
 }
 
 /**
+ * A craft with gems laid on its piece, at the values its record signs: the affixes, the enchantments they stand for, a
+ * curse's drawback after them, and what chaos left on the piece.
+ * @param {any} item @param {import('../net/productRecord.js').GemCraftMade} made
+ */
+function applyGemCraft(item, { affixes, marks, curse }) {
+  item.rarity = craftedRarity(affixes);
+  item.affixes = affixes.map((affix) => ({ ...affix }));
+  if (marks.length) item.chaos = [...marks];
+  const rows = [...gemEnchantments(item), ...(curse ? [{ ...curse }] : [])];
+  if (rows.length) item.enchantments = rows;
+  if (curse) item.cursed = { ...curse };
+  if (marks.includes('setting')) item.sockets = [SOCKET_EMPTY];
+  item.name = rarityName(item, item.rarity, item.affixes);
+  item.value = itemBaseValue(item) + affixesWorth(item.affixes, item);
+  item.isIdentified = true;
+}
+
+/**
  * One piece of a craft's answer - `{ recipe, quality, seed, maker, marked, dye }` and the piece's `provenance` - as the
  * pack (or, furniture, the home's things) holds it, or null for a recipe this client does not know. CRAFT-PROCS:
  * `version` the mint's version its record names (net/productRecord.js `v`, mintVersionOf) - 0 for a record made before.
  * MASTER-ART: `lines` a Master's work's lines as its record signs them (its `l`, masterLinesOf), minted at MINT_V_MASTER.
- * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null }} made
+ * `gemCraft` what a craft with gems left on the piece (productRecord.js gemCraftOf), or null for a piece made before.
+ * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null, gemCraft?: import('../net/productRecord.js').GemCraftMade|null }} made
  * @param {string} provenance
  */
 export function mintPiece(
-  { recipe, quality, seed, maker = null, marked = false, dye = null, hand = null, version = 0, lines = null },
+  {
+    recipe,
+    quality,
+    seed,
+    maker = null,
+    marked = false,
+    dye = null,
+    hand = null,
+    version = 0,
+    lines = null,
+    gemCraft = null,
+  },
   provenance,
 ) {
   const r = recipeById(recipe);
@@ -345,7 +383,8 @@ export function mintPiece(
       version >= MINT_V_MASTER &&
       Array.isArray(lines) &&
       applyMasterWork(item, lines);
-    if (!master && eff.rarity && rarityEligible(item)) {
+    if (gemCraft) applyGemCraft(item, gemCraft);
+    if (!master && !gemCraft && eff.rarity && rarityEligible(item)) {
       const rolls = seededRng(seed >>> 0);
       // AFFIX-LINES: a record of MINT_V_LINES on draws its lines over the lines and names the piece by them; one made
       // before draws over the kinds, a Rare's last pick held to its empty name slot - the piece it always minted.
@@ -398,6 +437,8 @@ export function mintMarketPiece(piece) {
  * AUDIT 30 C2: whether a piece is still what its record mints - no enchantment but its quality's roll (a Rare's one
  * flavour, of its group's), none written by the item maker (DFU's own door writes over `enchantments`). What crosses the
  * market is minted again from its record at the other end, so a piece enchanted since would lose what it was paid for.
+ * A piece made with gems is one while it carries its affixes' own enchantments and its curse alone, and its socket is
+ * still open: a lifted curse or a set gem is a change its record does not know.
  * @param {any} item
  */
 export function asMinted(item) {
@@ -406,6 +447,11 @@ export function asMinted(item) {
   if (item.honed !== undefined) return false; // AUDIT LOOT II C1: nor a line honed past its roll (LOOT17) - the market's mint would hand back the roll, the shards and the gold gone
   if ((item.foodStage ?? 0) > 0) return false; // PROF9: a dish spoiled since it was cooked - the record mints it fresh
   const e = item.enchantments ?? [];
+  if (isGemCrafted(item)) {
+    const cursed = (item.chaos ?? []).includes('cursed');
+    if (cursed !== isCursed(item) || enchantmentsBesideGems(item).length !== (cursed ? 1 : 0)) return false;
+    return socketsOf(item).every((socket) => socket === SOCKET_EMPTY);
+  }
   if (item.rarity !== 'rare') return e.length === 0;
   const roll = RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery;
   return e.length === 1 && roll.some((f) => f.type === e[0]?.type && f.param === e[0]?.param);
@@ -415,8 +461,16 @@ export function asMinted(item) {
  *  own record names. @param {any} data */
 export const mintPieces = (data) =>
   (data?.pieces ?? [])
-    .map((p) => mintPiece({ ...data, version: mintVersionOf(p.record), lines: masterLinesOf(p.record) }, p.provenance))
-    .filter(Boolean); // MASTER-ART: a Master's lines
+    .map((p) => {
+      const { version = 0, lines = null, gemCraft = null } = signedOf(p.record);
+      return mintPiece({ ...data, version, lines, gemCraft }, p.provenance);
+    })
+    .filter(Boolean);
+/** What a record alone says of its piece - the mint's version, a Master's lines, a gem craft's affixes. @param {unknown} record @returns {any} */
+const signedOf = (record) => {
+  const claims = readProductRecord(record);
+  return claims ? madeOfClaims(claims) : {};
+};
 
 /** PROF6 (Professions-Arc 28): whether a crafted piece is of a recipe - DFU's group, template and material (a kit's
  *  metal) as the recipe mints them - so the Work tab offers a commission only the pieces that answer it (the service
@@ -453,8 +507,8 @@ const TEMPER_MINTED = Object.freeze([
  * A TEMPER, ON THE PIECE (temperLaw.js): the service's answer - `quality` the quality it made, a made piece's `record`
  * re-signed - laid on the pack's piece, one step from its own. A made piece still as its record mints (asMinted) is
  * what the new record mints: the quality's condition, weight and roll (a Superior's Magic, off the record's seed), its
- * wear kept as a share. Any other piece - a found one, a made one enchanted since - takes the step's condition and
- * weight alone (temperStep): its Loot Rarity and its lines are its own. Answers whether the piece took it (an answer of
+ * wear kept as a share. Any other piece - a found one, a made one enchanted since, one made with gems - takes the step's
+ * condition and weight alone (temperStep): its Loot Rarity and its lines are its own. Answers whether the piece took it (an answer of
  * another step, or a record of another piece, changes nothing).
  * @param {any} item @param {{ quality?: number, record?: string|null }} answer
  */
@@ -463,24 +517,10 @@ export function temperItem(item, { quality, record = null } = {}) {
   if (!item || temperRefusal(item) || quality !== from + 1) return false;
   const share = item.maxCondition > 0 ? conditionShare(item) : 1,
     oldMax = item.maxCondition;
-  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;
+  const again = typeof item.provenance === 'string' && !isGemCrafted(item) && asMinted(item);
+  const c = again ? readProductRecord(record) : null;
   const fresh =
-    c && c.p === item.provenance && c.r === item.recipe && c.q === quality
-      ? mintPiece(
-          {
-            recipe: c.r,
-            quality: c.q,
-            seed: c.c,
-            maker: c.m,
-            marked: c.a === 1,
-            dye: c.u ?? null,
-            hand: c.f ?? null,
-            version: c.v ?? 0,
-            lines: c.l ?? null,
-          },
-          c.p,
-        )
-      : null; // CRAFT-PROCS: at its record's mint version
+    c && c.p === item.provenance && c.r === item.recipe && c.q === quality ? mintPiece(madeOfClaims(c), c.p) : null; // CRAFT-PROCS: at its record's mint version
   if (fresh) {
     for (const k of TEMPER_MINTED) {
       if (fresh[k] === undefined) delete item[k];

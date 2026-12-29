@@ -35,8 +35,11 @@
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
+import WOOD_PICTURES from '../systems/professions/woodPictures.json' with { type: 'json' };
+import FOUND_SOUNDS from '../systems/foundSounds.json' with { type: 'json' };
 import GEM_NODE_PICTURES from '../systems/gemNodePictures.json' with { type: 'json' };
 import GEM_PICTURES from '../systems/gemPictures.json' with { type: 'json' };
+import GRIND_PICTURES from '../systems/grindPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -1243,14 +1246,23 @@ const PICTURE_EDITS = Object.freeze({
   recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
   turned: () => t('credits.picture.edit.turned', 'turned'),
   small: () => t('credits.picture.edit.small', 'scaled to 13 pixels at most'),
+  wide: () => t('credits.picture.edit.wide', 'scaled to 42 pixels at most'),
+  large: () => t('credits.picture.edit.large', 'scaled to 96 pixels'),
+  grey: () => t('credits.picture.edit.grey', 'made grey'),
 });
 
 /**
- * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems' and the Amber Trees', one
- * row a photograph.
+ * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', the Amber Trees', the
+ * woods' and the rough stone's, one row a photograph.
  * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
-const FOUND_PICTURES = Object.freeze([ALCHEMY_PICTURES, GEM_PICTURES, GEM_NODE_PICTURES]);
+const FOUND_PICTURES = Object.freeze([
+  ALCHEMY_PICTURES,
+  GEM_PICTURES,
+  GEM_NODE_PICTURES,
+  WOOD_PICTURES,
+  GRIND_PICTURES,
+]);
 
 /**
  * The found pictures, one row each: the item it draws, its author, its source on Wikimedia Commons, what was changed,
@@ -1260,11 +1272,18 @@ const FOUND_PICTURES = Object.freeze([ALCHEMY_PICTURES, GEM_PICTURES, GEM_NODE_P
 export function pictureCredits() {
   return FOUND_PICTURES.flatMap(creditsOf);
 }
+/**
+ * A found work's licence in the player's language, with its deed; a public-domain work has none.
+ * @param {string} license its short name @param {string | undefined} deed where its text is
+ */
+const licenceTerms = (license, deed) =>
+  deed
+    ? t('credits.picture.terms', 'License: {license} ({deed}).', { license, deed })
+    : t('credits.picture.publicDomain', 'Public domain.');
 /** One listing's rows. @param {(typeof FOUND_PICTURES)[number]} listing */
 function creditsOf({ Licenses: deeds, Pictures: pictures }) {
-  return pictures.map((p) => {
-    const deed = deeds[p.license];
-    return Object.freeze({
+  return pictures.map((p) =>
+    Object.freeze({
       title: p.name,
       author: p.author,
       what: t(
@@ -1276,10 +1295,28 @@ function creditsOf({ Licenses: deeds, Pictures: pictures }) {
           changes: listOf(p.edits.map((e) => PICTURE_EDITS[e]?.() ?? e)),
         },
       ),
-      terms: deed
-        ? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })
-        : t('credits.picture.publicDomain', 'Public domain.'),
+      terms: licenceTerms(p.license, deeds[p.license]),
       link: p.page,
-    });
-  });
+    }),
+  );
+}
+
+/**
+ * The found recordings, one row each: the sound made from it, its author, its page and its license. Read as the About
+ * pane draws it, so every sentence is the player's language's.
+ */
+export function soundCredits() {
+  /** @type {Record<string, string>} */
+  const deeds = FOUND_SOUNDS.Licenses;
+  return FOUND_SOUNDS.Sounds.map((sound) =>
+    Object.freeze({
+      title: sound.name,
+      author: sound.author,
+      what: t('credits.sound.what', 'Made from the recording {recording}. It was cut to length and made level.', {
+        recording: sound.title,
+      }),
+      terms: licenceTerms(sound.license, deeds[sound.license]),
+      link: sound.page,
+    }),
+  );
 }

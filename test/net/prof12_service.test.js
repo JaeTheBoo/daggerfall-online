@@ -14,6 +14,7 @@ import { recipeById } from '../../src/net/recipeLaw.js';
 import { herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { ACCOUNT_VERSION } from '../../server-account/src/service.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 import { seatRealm, layRecord } from '../realmSeat.mjs';   // AUDIT PROF-541 B2: a realm character's record
 
 const DAY = 86_400;
@@ -43,7 +44,7 @@ async function stand(extra = {}) {
   // CLOTH-GEMS: `origin` the inputs' - own, as a gatherer's; bought, as the counter's (AUDIT 32 S1 judged by the units)
   const craft = async (who, recipe, origin = 'own') => {
     for (const { key, n } of recipeById(recipe).inputs) give(who, key, origin, n + (raw.prepare('SELECT qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? AND origin = ?').get(who.id, who.character, key, origin)?.qty ?? 0));
-    const r = await s.call('/v1/prof/craft', { character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid() }, who.secret);
+    const r = await s.call('/v1/prof/craft', { character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Silverthorn', rid: rid() }, who.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body.pieces[0].provenance;
   };
@@ -130,36 +131,36 @@ test('PROF12 service: the Apothecaries\' counter sells its sixteen into the Stor
 
 // ─── DISENCHANTING (9.3) ─────────────────────────────────────────────
 
-test('PROF12 service: a Gold Ruby Ring disenchanted - its record\'s 2,160 points 21 Arcane Essence, own (its maker\'s, never sold), Enchanting XP 5 x 3 x 21 (the ring\'s tier - AUDIT PROF12 E2); the piece\'s row gone; asked twice one; asked again under a new id, no piece; a Disenchanter\'s twice and the same 5 x 3 x 21 at 50', async () => {
+test('PROF12 service: a Gold Ring disenchanted - its record\'s 1,980 points 19 Arcane Essence, own (its maker\'s, never sold), Enchanting XP 5 x 3 x 19 (the ring\'s tier - AUDIT PROF12 E2); the piece\'s row gone; asked twice one; asked again under a new id, no piece; a Disenchanter\'s twice and the same 5 x 3 x 19 at 50', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, 'jewelcrafting', xpForRank(25));
-  const pv = await s.craft(mac, 'ring:gold:ruby');
+  const pv = await s.craft(mac, 'ring:gold:set');
   const id = rid();
   const r = await s.disenchant(mac, pv, id);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual([r.body.provenance, r.body.recipe, r.body.points, r.body.essence, r.body.origin, r.body.xp], [pv, 'ring:gold:ruby', 2160, 21, 'own', 315]);
-  assert.deepEqual([r.body.track.profession, r.body.track.xp, r.body.store], ['enchanting', 315, { material: 'essence:arcane', own: 21, bought: 0 }]);
+  assert.deepEqual([r.body.provenance, r.body.recipe, r.body.points, r.body.essence, r.body.origin, r.body.xp], [pv, 'ring:gold:set', 1980, 19, 'own', 285]);
+  assert.deepEqual([r.body.track.profession, r.body.track.xp, r.body.store], ['enchanting', 285, { material: 'essence:arcane', own: 19, bought: 0 }]);
   assert.equal(s.product(pv), null, 'the piece is gone');
   const again = await s.disenchant(mac, pv, id);
-  assert.deepEqual([again.body.repeat, again.body.essence, s.stores(mac, 'essence:arcane'), s.xpOf(mac, 'enchanting')], [true, 21, [['own', 21]], 315]);
+  assert.deepEqual([again.body.repeat, again.body.essence, s.stores(mac, 'essence:arcane'), s.xpOf(mac, 'enchanting')], [true, 19, [['own', 19]], 285]);
   const gone = await s.disenchant(mac, pv);
   assert.deepEqual([gone.status, gone.body], [404, { error: 'prof-no-piece', why: 'disenchanted' }], 'AUDIT PROF-541 B2: this account\'s disenchant took it - a save that kept it lets it go');
   const ann = await s.seated('Ann');
   assert.deepEqual((await s.disenchant(ann, pv)).body, { error: 'prof-no-piece' }, 'another account is told nothing of it');
   s.setXp(mac, 'enchanting', xpForRank(50), { spec50: 'disenchanter' });
-  const pv2 = await s.craft(mac, 'ring:gold:ruby');
+  const pv2 = await s.craft(mac, 'ring:gold:set');
   const d = await s.disenchant(mac, pv2);
-  assert.deepEqual([d.body.essence, d.body.xp, s.stores(mac, 'essence:arcane')], [42, 315, [['own', 63]]], 'a Disenchanter\'s two an Essence; XP on the one, the piece\'s tier');
-  // a Gemcutter's gemmed ring carries its hand's points (+30%: 2,340) into the disenchant, from the service's own row
-  s.setXp(mac, 'jewelcrafting', xpForRank(50), { spec50: 'gemcutter' });
-  const cut = await s.craft(mac, 'ring:gold:ruby');
+  assert.deepEqual([d.body.essence, d.body.xp, s.stores(mac, 'essence:arcane')], [38, 285, [['own', 57]]], 'a Disenchanter\'s two an Essence; XP on the one, the piece\'s tier');
+  // a Goldsmith's Silver Ring breaks down as a Gold one, from the service's own row
+  s.setXp(mac, 'jewelcrafting', xpForRank(50), { spec50: 'goldsmith' });
+  const cut = await s.craft(mac, 'ring:silver:set');
   s.setXp(mac, 'enchanting', 0);
   const g = await s.disenchant(mac, cut);
-  assert.deepEqual([g.body.points, g.body.essence], [2340, 23], 'the jeweller\'s hand read off the piece');
+  assert.deepEqual([g.body.points, g.body.essence], [1980, 19], 'the jeweler\'s hand read off the piece');
   // ONE disenchant a piece, whatever came before it: the row's provenance is UNIQUE
   assert.throws(() => s.raw.prepare(`INSERT INTO prof_disenchants (player, rid, char_id, provenance, recipe, points, essence, origin, xp, at, n)
-    VALUES (?, 'again-000001', ?, ?, 'ring:gold:ruby', 2160, 21, 'own', 0, 1, 'x')`).run(mac.id, mac.character, pv), /UNIQUE/);
+    VALUES (?, 'again-000001', ?, ?, 'ring:gold:set', 1980, 19, 'own', 0, 1, 'x')`).run(mac.id, mac.character, pv), /UNIQUE/);
 });
 
 test('a disenchant with too little room in the Stores goes ahead: they keep what fits, the rest is lost and the XP comes whole; a full Stores keeps none; asked again it answers the same (mutants: refused when full; all of it stored)', async () => {
@@ -167,18 +168,18 @@ test('a disenchant with too little room in the Stores goes ahead: they keep what
   const mac = await s.seated('Mac');
   s.setXp(mac, 'jewelcrafting', xpForRank(25));
   s.give(mac, 'essence:arcane', 'loose', 4_990);
-  const ring = await s.craft(mac, 'ring:gold:ruby');
+  const ring = await s.craft(mac, 'ring:gold:set');
   const id = rid();
   const short = await s.disenchant(mac, ring, id);
   assert.equal(short.status, 200, JSON.stringify(short.body));
-  assert.deepEqual([short.body.essence, short.body.kept, short.body.xp, s.xpOf(mac, 'enchanting')], [21, 10, 315, 315], 'ten of 21 kept, the XP whole');
+  assert.deepEqual([short.body.essence, short.body.kept, short.body.xp, s.xpOf(mac, 'enchanting')], [19, 10, 285, 285], 'ten of 19 kept, the XP whole');
   assert.deepEqual(s.stores(mac, 'essence:arcane'), [['loose', 4_990], ['own', 10]], 'the room every origin leaves, filled');
   assert.equal(s.product(ring), null, 'the piece is gone');
   const again = await s.disenchant(mac, ring, id);
   assert.deepEqual([again.body.repeat, again.body.kept, s.stores(mac, 'essence:arcane')], [true, 10, [['loose', 4_990], ['own', 10]]], 'asked again: nothing more stored');
-  const full = await s.disenchant(mac, await s.craft(mac, 'ring:gold:ruby'));
+  const full = await s.disenchant(mac, await s.craft(mac, 'ring:gold:set'));
   assert.equal(full.status, 200, JSON.stringify(full.body));
-  assert.deepEqual([full.body.kept, full.body.xp, s.xpOf(mac, 'enchanting')], [0, 315, 630], 'a full Stores keeps none, and the XP still comes');
+  assert.deepEqual([full.body.kept, full.body.xp, s.xpOf(mac, 'enchanting')], [0, 285, 570], 'a full Stores keeps none, and the XP still comes');
   assert.deepEqual(s.stores(mac, 'essence:arcane'), [['loose', 4_990], ['own', 10]]);
 });
 
@@ -187,7 +188,7 @@ test('PROF12 service: what may not be disenchanted - another\'s piece (403), a l
   const mac = await s.seated('Mac');
   const ann = await s.seated('Ann');
   s.setXp(mac, 'jewelcrafting', xpForRank(25));
-  const mine = await s.craft(mac, 'ring:gold:ruby');
+  const mine = await s.craft(mac, 'ring:gold:set');
   const hers = await s.disenchant(ann, mine);
   assert.deepEqual([hers.status, hers.body], [403, { error: 'prof-not-yours' }]);
   s.raw.prepare('UPDATE products SET listed = 1 WHERE provenance = ?').run(mine);
@@ -207,13 +208,13 @@ test('PROF12 service: what may not be disenchanted - another\'s piece (403), a l
   assert.deepEqual([s.stores(mac, 'essence:arcane'), s.xpOf(mac, 'enchanting')], [[], 0], 'nothing moved');
   s.raw.prepare("UPDATE products SET bought_with = 'marks' WHERE provenance = ?").run(mine);
   assert.equal((await s.disenchant(mac, mine)).body.origin, 'bought');
-  const theirs = await s.craft(mac, 'ring:gold:ruby');
+  const theirs = await s.craft(mac, 'ring:gold:set');
   s.raw.prepare("UPDATE products SET char_id = 'char-another' WHERE provenance = ?").run(theirs);
   assert.equal((await s.disenchant(mac, theirs)).body.origin, 'bought', 'another character\'s make, never sold: bought - own is the maker\'s alone');
-  const other = await s.craft(mac, 'ring:gold:ruby');
+  const other = await s.craft(mac, 'ring:gold:set');
   s.raw.prepare("UPDATE products SET bought_with = 'gold' WHERE provenance = ?").run(other);
   assert.equal((await s.disenchant(mac, other)).body.origin, 'gold');
-  assert.deepEqual(s.stores(mac, 'essence:arcane'), [['bought', 42], ['gold', 21]]);
+  assert.deepEqual(s.stores(mac, 'essence:arcane'), [['bought', 38], ['gold', 19]]);
 });
 
 // ─── AUDIT PROF12 (2026-10-03): E1, E2, A1 ───────────────────────────
@@ -240,12 +241,12 @@ test('AUDIT PROF12 E2 service: a disenchant\'s Enchanting XP is the PIECE\'s tie
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, 'enchanting', xpForRank(39));
-  const a = await s.disenchant(mac, await s.craft(mac, 'ring:silver'));
+  const a = await s.disenchant(mac, await s.craft(mac, 'ring:silver:set'));
   assert.equal(a.status, 200, JSON.stringify(a.body));
   assert.ok(a.body.essence > 0);
   assert.equal(a.body.xp, 5 * 1 * a.body.essence, 'rank 39 works tier 3: tier 1 is not more than two below');
   s.setXp(mac, 'enchanting', xpForRank(40));
-  const b = await s.disenchant(mac, await s.craft(mac, 'ring:silver'));
+  const b = await s.disenchant(mac, await s.craft(mac, 'ring:silver:set'));
   assert.deepEqual([b.body.essence, b.body.xp], [a.body.essence, Math.floor((5 * 1 * a.body.essence) / 4)], 'rank 40 works tier 4: a tier-1 piece quartered');
   s.setXp(mac, 'enchanting', 0);
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): the counter's Linen is BOUGHT - the robes made of it are bought too (B7), and
@@ -291,10 +292,10 @@ test('AUDIT PROF-541 B2 service: a realm character\'s piece leaves its RECORD wi
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, 'jewelcrafting', xpForRank(25));
-  const pv = await s.craft(mac, 'ring:gold:ruby');
-  const worn = await s.craft(mac, 'ring:gold:ruby');
-  const away = await s.craft(mac, 'ring:gold:ruby');
-  const ring = (p, extra = {}) => ({ group: 'Jewellery', templateIndex: 135, provenance: p, recipe: 'ring:gold:ruby', name: 'Gold Ruby Ring', ...extra });
+  const pv = await s.craft(mac, 'ring:gold:set');
+  const worn = await s.craft(mac, 'ring:gold:set');
+  const away = await s.craft(mac, 'ring:gold:set');
+  const ring = (p, extra = {}) => ({ group: 'Jewellery', templateIndex: 135, provenance: p, recipe: 'ring:gold:set', name: 'Gold Ring', ...extra });
   const R = await seatRealm(s.env, mac.secret, 'Mac', { name: 'Mac', level: 9, goldPieces: 100, items: [ring(pv), { templateIndex: 1, name: 'Torch' }, ring(worn, { equipSlot: 3 })], lightSourceIndex: 1 });
   const rmac = { ...mac, character: R.id };
   const ask = (p, extra = {}) => s.call('/v1/prof/disenchant', { character: R.id, provenance: p, rid: rid(), ...extra }, mac.secret);
@@ -313,10 +314,10 @@ test('AUDIT PROF-541 B2 service: a realm character\'s piece leaves its RECORD wi
   assert.deepEqual([was.seq, s.stores(rmac, 'essence:arcane')], [1, []], 'nothing moved');
   const ok = await ask(pv, { realm: was });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
-  assert.deepEqual([ok.body.essence, ok.body.origin, ok.body.realm, R.at().seq, s.product(pv)], [21, 'bought', { seq: 2 }, 2, null], 'its row gone, its record one on - the Essence bought: another character made it');
+  assert.deepEqual([ok.body.essence, ok.body.origin, ok.body.realm, R.at().seq, s.product(pv)], [19, 'bought', { seq: 2 }, 2, null], 'its row gone, its record one on - the Essence bought: another character made it');
   const rec = record();
   assert.deepEqual([rec.items.map((it) => it.provenance ?? it.name), rec.lightSourceIndex], [['Torch', worn], 0], 'out of the record - the lit Torch followed to where it stands');
-  assert.deepEqual(s.stores(rmac, 'essence:arcane'), [['bought', 21]]);
+  assert.deepEqual(s.stores(rmac, 'essence:arcane'), [['bought', 19]]);
   const stale = await ask(away, { realm: was });
   assert.deepEqual([stale.status, stale.body], [409, { error: 'seq', seq: 2 }], 'the record asked first: the service\'s own sequence');
   // B5: the character deleted - its unbruised count with its Stores
@@ -336,9 +337,9 @@ test('AUDIT PROF-541 B2 service: a crafted piece set down in a home stands with 
   // was claimed by; a crafted piece is the account's (products.owner), so it is set down in that character's home as before
   mac.character = house.character;
   s.setXp(mac, 'jewelcrafting', xpForRank(25));
-  const pv = await s.craft(mac, 'ring:gold:ruby');
+  const pv = await s.craft(mac, 'ring:gold:set');
   const piece = (id, p) => ({ id, model: null, flat: [254, 1], pos: [1, 0, 1], rot: [0, 0, 0], scale: 1, light: null, storage: false, paid: 0, item: { t: 135, g: 4, pv: p } });
-  const pv2 = await s.craft(mac, 'ring:gold:ruby');
+  const pv2 = await s.craft(mac, 'ring:gold:set');
   const fine = await s.call('/v1/homes/decor/place', { ...HOME, character: house.character, piece: piece('rg2', pv2) }, mac.secret);
   assert.deepEqual([fine.status, fine.body.piece?.item?.pv], [200, pv2], 'no race: it stands, its provenance kept');
   const real = s.env.DB.prepare.bind(s.env.DB);
@@ -357,7 +358,7 @@ test('AUDIT PROF-541 B7 service: a piece made of BOUGHT goods is bought - Linen 
     s.raw.prepare("DELETE FROM prof_stores WHERE player = ? AND material = 'cloth:linen'").run(mac.id);
     if (own) s.give(mac, 'cloth:linen', 'own', own);
     if (bought) s.give(mac, 'cloth:linen', 'bought', bought);
-    const r = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'garment-163:linen', clean: false, name: 'Mac', rid: rid() }, mac.secret);
+    const r = await s.call('/v1/prof/craft', { character: mac.character, recipe: 'garment-163:linen', clean: false, mint: MINT_VERSION, name: 'Mac', rid: rid() }, mac.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body.pieces[0].provenance;
   };

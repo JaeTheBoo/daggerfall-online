@@ -180,7 +180,7 @@ import { drawPixelGround } from '../pixelGround.js';
 // renders the tab, so the front door still reads no game state.
 import { sheetModel } from './enhancedCharSheet.js';
 import { profPagesShown, PROF_PAGE_SECTIONS, drawProfessionsPage, drawStoresPage, resetProfPages, profActUnderWay, setDownProfAct } from '../professions/profPages.js';   // PROF1: the Professions and Stores pages, online
-import { madeBoxOpen } from '../professions/madeBox.js';
+import { stationWindowOpen } from '../professions/stationWindow.js';
 import { drawCraftingPage, PROF_STATS_PAGES } from '../professions/profPages.js';   // CRAFT-HALL
 import { boundKeyName } from '../tutorialPopup.js';   // CRAFT-HALL: names the Professions key on the Crafting page
 import { vendorPageShown, VENDOR_PAGE_SECTIONS, drawVendorPage } from '../vendor/vendorPage.js';   // HOME-VENDOR: the Vendor page
@@ -225,7 +225,7 @@ import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, isIntKey, is
 import { keyCodeForDomCode, KEYCODE_NONE } from '../../systems/keyCodes.js';   // HT1: a TextKey's capture spells the key as Unity would
 import { isOnlinePage, onlineForcedPref, onlineForcedModSetting, onlineForcedSetting, onlineWholeModKey, ONLINE_ROOM_MOD_KEYS } from '../../systems/online/onlineLane.js';   // OL1: online is the enhanced lane, whole - a forced switch is shown locked   // ROADS 24; DS1: the integer keys; UL1: the choice keys
 import { onlineSyncPlan, applyOnlineSync, lastOnlineSync, undoOnlineSync } from '../../systems/online/onlineSync.js';   // UXB1-E: the room's rules, copied home
-import { CREDITS, translationCredits, pictureCredits, fontCredits } from '../credits.js';   // CR1: who made what the port carries
+import { CREDITS, translationCredits, pictureCredits, soundCredits, fontCredits } from '../credits.js';   // CR1: who made what the port carries
 import { SUPPORT_ASKS } from '../supportAsks.js';   // SUPPORT1: the project's asks - the website's corner and this door's
 import { t, tIn, currentLocale, localeInfo, localeTable, availableLocales, BASE_LOCALE, localizedText, formatText } from '../../systems/textManager.js';   // L10N1b: the port's own strings, the language row and the first-run offer; L10N3d: DFU's Internal_Strings
 import { localeForBrowser, catalogLocale } from '../../systems/localeCatalog.js';   // L10N1b
@@ -4486,6 +4486,7 @@ function creditsCard() {
   const languages = translationCredits();   // L10N6: whose words each language's are, a bundled pack's terms
   if (languages.length) group(t('menu.credits.translations', 'Translations'), languages);
   group(t('menu.credits.pictures', 'Pictures'), pictureCredits());   // the found pictures, each author by name
+  group(t('menu.credits.sounds', 'Sounds'), soundCredits());
   group(t('menu.credits.fonts', 'Fonts'), fontCredits());
   return c;
 }
@@ -6410,7 +6411,7 @@ function onKey(e) {
   // not walk this screen's back stack out from under it.
   if (assetPickerOpen()) return;
   if (askUp) return;   // AUDIT GROWTH LANE3-9: and the Yes/No card answers its own keys
-  if (madeBoxOpen()) return;   // and the finished-pieces window over a station's page
+  if (stationWindowOpen()) return;   // and a station's own window over its page
   // FIX-F: ...and so does an ARMED REBIND. This handler is on the GLOBAL
   // in capture, so it runs before the Controls pane's own listener and
   // would eat the one key DFU lets through: ReservedKeys is empty in DFU

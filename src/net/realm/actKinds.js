@@ -134,17 +134,22 @@ const CRAFT_SOCKETS_MOST = 7;
 const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
 /** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
  *  its answer (net/realm/craftBook.js), and `keys` the server fields its rule may change.
- *  @param {(a: any) => boolean} ok @param {readonly string[]} [keys] */
-const craft = (ok, keys = []) => money(keys, (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
+ *  @param {(a: any) => boolean} ok @param {readonly string[]} [keys] @param {number} [frame] */
+const craft = (ok, keys = [], frame = ACT_FRAME_MAX) => money(keys, (a) => seedOk(a?.r) && ok(a), frame);
+/** The most picks an enchant names: an Overcharged piece's bound (enchanting.js OVERCHARGED_ENCHANTMENTS_MAX). */
+const ENCHANT_PICKS_MAX = 40;
+/** The longest enchant frame: forty picks and the piece's word. */
+const ENCHANT_FRAME_MAX = 2048;
 /** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
 const enchantPiece = (a) =>
   a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k);
 /** An enchant's picks as the Item Maker took them: `[effect, setting, list]`, list 0 the powers and 1 the side effects,
- *  no more than the item holds (enchanting.js MAX_ENCHANTMENTS and the one it keeps past it). @param {unknown} v */
+ *  no more than any item holds (enchanting.js: ten and the one it keeps past them, or an Overcharged piece's bound).
+ *  @param {unknown} v */
 const enchantPicks = (v) =>
   Array.isArray(v) &&
   v.length >= 1 &&
-  v.length <= 11 &&
+  v.length <= ENCHANT_PICKS_MAX &&
   v.every(
     (e) =>
       Array.isArray(e) &&
@@ -513,6 +518,8 @@ export const ACT_KINDS = Object.freeze({
       makerName(a.nm) &&
       enchantShare(a.d) &&
       (a.m === undefined || whole(a.m, 0, 2 ** 40)),
+    [],
+    ENCHANT_FRAME_MAX,
   ),
   // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
   potionMix: craft((a) => cauldronOk(a?.c)),

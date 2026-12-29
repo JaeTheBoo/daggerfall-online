@@ -117,6 +117,9 @@ const PUBLIC_ALLOWLIST = new Map([
   // The one raster here that IS game data: the owner chose to ship this recolour as a file over one built at load.
   ['public/art/black-pearl.png', "EXCEPTION - the owner's Black Pearl picture, 14x11, its pixels as supplied: DFU's Pearl (TEXTURE.254 record 6) recoloured black, so it keeps ARENA2's outline. Shipped by the owner's decision; systems/professions/blackPearlArt.js draws it on archive 679"],
   ['public/sfx/SOURCES.md', 'documentation - where every sound in this folder came from, with its license'],
+  ['public/sfx/gem-wheel.wav', "THIRD-PARTY - Work With Sounds / La Fonderie (Wikimedia Commons, CC BY 4.0): a wet grindstone, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-facet-clean.wav', "THIRD-PARTY - Work With Sounds / Konrad Gutkowski (Wikimedia Commons, CC BY 4.0) mixed with Nicholas A. Judy's glass (CC0); credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-facet-spoiled.wav', "THIRD-PARTY - Work With Sounds / Torsten Nilsson (Wikimedia Commons, CC BY 4.0): an axe grinder, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
   ['public/sfx/spell-heal.wav', "IMPACTFX HEAL-FILE: the owner's chosen heal sound (02_Heal_02.wav, 2026-10-05), softened; 22050Hz 16-bit mono - SOURCE/LICENSE TO BE CONFIRMED in public/sfx/SOURCES.md"],
   ['public/sfx/fire-shotgun.wav', 'CC0 (Freesound 473846, LilMati), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/sndify.mjs; see public/sfx/SOURCES.md'],
   ['public/sfx/fire-20gauge.wav', 'CC0 (Freesound 427595, michorvath), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/sndify.mjs; see public/sfx/SOURCES.md'],
@@ -1055,6 +1058,13 @@ const BUNDLE_ART = new Map([
   ['public/art/gems/',
     { manifest: 'src/systems/gemPictures.json',
       why: "THIRD-PARTY - the gems' pictures (forty gems and four Unknown Gems): six photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 24 pixels, set to Daggerfall's palette and recoloured for each gem; the listing names each source, author, license and edit, and the About screen credits them" }],
+  // The woods' pictures and the rough stone's surface: photographs from Wikimedia Commons, each listed with its credit.
+  ['public/art/wood/',
+    { manifest: 'src/systems/professions/woodPictures.json',
+      why: "THIRD-PARTY - the woods' pictures (seven logs, seven planks, the Resin and the Heartwood): ten photographs from Wikimedia Commons, each CC BY or CC BY-SA, cut out, scaled to at most 42 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits them" }],
+  ['public/art/grinding/',
+    { manifest: 'src/systems/grindPictures.json',
+      why: "THIRD-PARTY - the rough stone's surface for the gem grinding: one Wikimedia Commons photograph by Kelly Nash, CC BY 3.0, cropped, scaled to 96 pixels and made grey; the listing names it, and the About screen credits it" }],
   // The gem veins' and the Amber Trees' pictures: one free model's own pictures recoloured, and drops cut from a photograph.
   ['public/art/gem-nodes/',
     { manifest: 'src/systems/gemNodePictures.json',

@@ -1,0 +1,254 @@
+// @ts-check
+// What each of the eight gems can put on a crafted piece. A gem keeps its theme on every kind of gear, and gives only the
+// affixes that gear can hold: a list of Common ones, and a list of Prized ones that good gems find more often. Here too
+// are the strengths a gem's affix comes in, and the eight trade-offs of the chaos roll. A leaf over the enchantment and
+// skill tables: the loot ladder reads it, and the craft's law (src/net/gemCraftLaw.js) rolls from it.
+import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
+import { SKILLS } from '../skills.js';
+import { weaponSkillUsed } from '../../characters/weapons.js';
+import { GEM_IDS } from './gemGrades.js';
+
+/** @typedef {'minor'|'good'|'strong'|'prized'|'twisted'} Strength */
+/** The strengths of a gem's affix, weakest first. `prized` is an affix of the Prized list, `twisted` a trade-off. */
+export const STRENGTHS = Object.freeze(/** @type {Strength[]} */ (['minor', 'good', 'strong', 'prized', 'twisted']));
+/** @param {unknown} strength */
+export const isStrength = (strength) => STRENGTHS.includes(/** @type {any} */ (strength));
+
+/**
+ * The values an affix can have at a strength. Minor is the Magic range, Good and Strong are the two halves of the Rare
+ * range, and a Prized affix has the whole Rare range, so no gem passes the ladder's own top.
+ * @param {{ magic: number[], rare: number[] }} ranges the affix's ranges on the ladder @param {Strength} strength
+ * @returns {[number, number]}
+ */
+export function strengthRange(ranges, strength) {
+  const [low, high] = strength === 'minor' ? ranges.magic : ranges.rare;
+  const middle = Math.floor((low + high) / 2);
+  if (strength === 'good') return [low, middle];
+  if (strength === 'strong') return [Math.min(middle + 1, high), high];
+  return [low, high];
+}
+
+/** The strength one step up, for a Masterwork's weakest affix. A Strong one is already the best a Common list gives. */
+export const STRONGER = Object.freeze({ minor: 'good', good: 'strong' });
+
+/** The chaos results that stay with a piece: fewer points, a drawback, more points and no limit on its enchantments, or an
+ *  open socket. A cursed piece keeps its mark when a temple lifts the drawback, so the two can be told apart. */
+export const CHAOS_MARKS = Object.freeze(['cracked', 'cursed', 'overcharged', 'setting']);
+
+// ── The trade-offs ───────────────────────────────────────────────────
+
+/** The eight trade-offs of a Twisted gem, by their ids. Their words are tradeoffWords.js's, and Overchannel is also the
+ *  piece's one spell affix (isSpellAffix). */
+export const TRADEOFF_IDS = Object.freeze([
+  'glassEdge',
+  'overchannel',
+  'heavySet',
+  'bloodPrice',
+  'longFuse',
+  'gambler',
+  'bloodCasting',
+  'bloodOath',
+]);
+
+// ── The rows of the lists ────────────────────────────────────────────
+
+/**
+ * One row of a gem's list: an affix kind of the ladder, its param where the kind has one, how likely it is beside the
+ * others, and whether it counts as the piece's one spell affix.
+ * @typedef {{ id: string, param?: string|number, weight: number, spell?: boolean }} GemRow
+ */
+/** The affix a weapon or a piece of armour wants most is twice as likely as the others in its list. */
+const MAIN_WEIGHT = 2;
+/** The five groups share the odds of two affixes, so standing does not fill Turquoise's list. */
+const STANDING_WEIGHT = 0.4;
+
+/** @returns {Readonly<GemRow>} */
+const row = (id, param = undefined, extra = {}) =>
+  Object.freeze({ id, ...(param === undefined ? {} : { param }), weight: 1, ...extra });
+const attribute = (name) => row('stat', name);
+const skill = (index) => row('skill', index);
+const resistance = (element) => row('resist', element);
+const spell = (id) => row(id, undefined, { spell: true });
+const standing = (group) => row('standing', group, { weight: STANDING_WEIGHT });
+
+/** An enchantment of Daggerfall's own as an affix's param: its type's name and its param, `CastWhenStrikes:7`. */
+export const gemEnchantmentKey = (type, param) =>
+  `${Object.keys(ENCHANTMENT_TYPES).find((name) => ENCHANTMENT_TYPES[name] === type) ?? ''}:${param}`;
+/** The enchantment an affix's param names, as the pack's rows hold one; null for a param that names none. @param {unknown} key */
+export function enchantmentOfKey(key) {
+  if (typeof key !== 'string') return null;
+  const [name, param] = key.split(':');
+  const type = Object.hasOwn(ENCHANTMENT_TYPES, name) ? ENCHANTMENT_TYPES[name] : null;
+  return type === null || !/^-?\d+$/.test(param ?? '') ? null : { type, param: Number(param) };
+}
+const T = ENCHANTMENT_TYPES;
+const enchantment = (type, param) => row('enchantment', gemEnchantmentKey(type, param));
+
+const WEAPON_SKILLS = [
+  SKILLS.ShortBlade,
+  SKILLS.LongBlade,
+  SKILLS.Axe,
+  SKILLS.BluntWeapon,
+  SKILLS.Archery,
+  SKILLS.HandToHand,
+];
+const SPELL_SKILLS = [SKILLS.Destruction, SKILLS.Illusion, SKILLS.Alteration];
+const FOCUS_SKILLS = [SKILLS.Restoration, SKILLS.Mysticism, SKILLS.Thaumaturgy];
+const STREET_SKILLS = [SKILLS.Etiquette, SKILLS.Streetwise, SKILLS.Mercantile];
+const SHADOW_SKILLS = [SKILLS.Running, SKILLS.Stealth, SKILLS.Lockpicking, SKILLS.Pickpocket, SKILLS.Backstabbing];
+const STANDING_WITH = ['commoners', 'merchants', 'scholars', 'nobility', 'underworld'];
+
+const LIFE = [...[SKILLS.Medical, SKILLS.Swimming].map(skill)];
+const MIGHT = [...[SKILLS.Climbing, SKILLS.Jumping].map(skill)];
+const criticalStrike = skill(SKILLS.CriticalStrike);
+const repairsObjects = enchantment(T.RepairsObjects, -1);
+
+/** @typedef {{ common: readonly GemRow[], prized: readonly GemRow[] }} GemList */
+/** @param {Record<string, [readonly GemRow[], (readonly GemRow[])?]>} rows @returns {Readonly<Record<string, GemList>>} */
+const lists = (rows) =>
+  Object.freeze(
+    Object.fromEntries(
+      GEM_IDS.map((gem) => [
+        gem,
+        Object.freeze({ common: Object.freeze([...rows[gem][0]]), prized: Object.freeze([...(rows[gem][1] ?? [])]) }),
+      ]),
+    ),
+  );
+
+// ── The lists, one set for each kind of gear ─────────────────────────
+
+/** A weapon's lists: its Ruby holds the skill that swings it. @param {number} ownSkill */
+const weaponLists = (ownSkill) =>
+  lists({
+    ruby: [
+      [row('damage', undefined, { weight: MAIN_WEIGHT }), skill(ownSkill), attribute('strength')],
+      [row('elemental', 'fire'), criticalStrike, enchantment(T.CastWhenStrikes, 7)],
+    ],
+    sapphire: [
+      [attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
+      [
+        row('elemental', 'frost'),
+        spell('potency'),
+        enchantment(T.CastWhenStrikes, 16),
+        enchantment(T.CastWhenStrikes, 53),
+      ],
+    ],
+    emerald: [
+      [attribute('endurance'), ...LIFE],
+      [row('leech'), enchantment(T.CastWhenStrikes, 52)],
+    ],
+    diamond: [
+      [attribute('endurance'), skill(SKILLS.Dodging)],
+      [row('elemental', 'shock'), repairsObjects],
+    ],
+    jade: [
+      [attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
+      [
+        spell('castSpeed'),
+        row('slayer', 'undead'),
+        row('slayer', 'daedra'),
+        enchantment(T.PotentVs, 0),
+        enchantment(T.PotentVs, 1),
+      ],
+    ],
+    turquoise: [
+      [attribute('personality'), attribute('agility'), ...STREET_SKILLS.map(skill)],
+      [row('slayer', 'humanoid'), row('slayer', 'animal'), enchantment(T.PotentVs, 2), enchantment(T.PotentVs, 3)],
+    ],
+    malachite: [[attribute('strength'), attribute('endurance'), ...MIGHT]],
+    amber: [[attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)], [enchantment(T.CastWhenStrikes, 33)]],
+  });
+
+/** The Common lists of the body: an accessory's, and armour's, which adds the armour itself to Diamond. */
+const BODY_COMMONS = Object.freeze({
+  ruby: [resistance('fire'), ...WEAPON_SKILLS.map(skill)],
+  sapphire: [resistance('frost'), attribute('intelligence'), ...SPELL_SKILLS.map(skill)],
+  emerald: [resistance('poison'), ...LIFE],
+  diamond: [resistance('magic'), resistance('shock'), skill(SKILLS.Dodging)],
+  jade: [attribute('willpower'), ...FOCUS_SKILLS.map(skill)],
+  turquoise: [attribute('personality'), attribute('agility'), ...STREET_SKILLS.map(skill)],
+  malachite: [attribute('strength'), attribute('endurance'), ...MIGHT],
+  amber: [attribute('luck'), attribute('speed'), ...SHADOW_SKILLS.map(skill)],
+});
+
+const ACCESSORY_LISTS = lists({
+  ruby: [BODY_COMMONS.ruby, [criticalStrike, enchantment(T.ImprovesTalents, 2)]],
+  sapphire: [
+    BODY_COMMONS.sapphire,
+    [spell('potency'), enchantment(T.ExtraSpellPts, 8), enchantment(T.ExtraSpellPts, 7)],
+  ],
+  emerald: [BODY_COMMONS.emerald, [spell('wellspring')]],
+  diamond: [BODY_COMMONS.diamond, [enchantment(T.AbsorbsSpells, -1), enchantment(T.CastWhenHeld, 39)]],
+  jade: [BODY_COMMONS.jade, [spell('focus'), spell('castSpeed')]],
+  turquoise: [BODY_COMMONS.turquoise, [enchantment(T.GoodRepWith, 1), enchantment(T.CastWhenHeld, 49)]],
+  malachite: [BODY_COMMONS.malachite, [row('weight')]],
+  amber: [
+    BODY_COMMONS.amber,
+    [enchantment(T.CastWhenHeld, 44), enchantment(T.CastWhenHeld, 45), enchantment(T.ImprovesTalents, 0)],
+  ],
+});
+
+const ARMOUR_LISTS = lists({
+  ruby: [BODY_COMMONS.ruby, [row('thorns'), criticalStrike]],
+  sapphire: [
+    BODY_COMMONS.sapphire,
+    [enchantment(T.CastWhenHeld, 37), enchantment(T.CastWhenHeld, 41), enchantment(T.CastWhenHeld, 42)],
+  ],
+  emerald: [BODY_COMMONS.emerald, [enchantment(T.RegensHealth, 2), enchantment(T.RegensHealth, 1)]],
+  diamond: [[row('armor', undefined, { weight: MAIN_WEIGHT }), ...BODY_COMMONS.diamond]],
+  jade: [BODY_COMMONS.jade],
+  turquoise: [BODY_COMMONS.turquoise],
+  malachite: [BODY_COMMONS.malachite, [row('weight'), enchantment(T.ImprovesTalents, 1)]],
+  amber: [BODY_COMMONS.amber, [repairsObjects]],
+});
+
+const CLOTHING_LISTS = lists({
+  ruby: [[row('warmth'), ...WEAPON_SKILLS.map(skill)], [criticalStrike]],
+  sapphire: [[row('dry'), ...SPELL_SKILLS.map(skill)]],
+  emerald: [[row('warmth'), ...LIFE]],
+  diamond: [[row('warmth'), row('dry'), skill(SKILLS.Dodging)]],
+  jade: [FOCUS_SKILLS.map(skill)],
+  turquoise: [
+    [attribute('personality'), ...STREET_SKILLS.map(skill), ...STANDING_WITH.map(standing)],
+    STANDING_WITH.map((_, group) => enchantment(T.GoodRepWith, group)),
+  ],
+  malachite: [[row('dry'), ...MIGHT], [enchantment(T.ImprovesTalents, 1)]],
+  amber: [SHADOW_SKILLS.map(skill), [enchantment(T.ImprovesTalents, 0)]],
+});
+
+/** Each weapon skill's lists, made the first time a piece asks. @type {Map<number, Readonly<Record<string, GemList>>>} */
+const weaponListsBySkill = new Map();
+
+/**
+ * The eight gems' lists for a piece, by its group and its template; null for a thing no gem goes in.
+ * @param {{ group?: string, templateIndex?: number }|null|undefined} item
+ * @returns {Readonly<Record<string, GemList>>|null}
+ */
+export function gemListsFor(item) {
+  if (item?.group === 'Armor') return ARMOUR_LISTS;
+  if (item?.group === 'Jewellery') return ACCESSORY_LISTS;
+  if (item?.group === 'MensClothing' || item?.group === 'WomensClothing') return CLOTHING_LISTS;
+  if (item?.group !== 'Weapons') return null;
+  const ownSkill = weaponSkillUsed(/** @type {number} */ (item.templateIndex));
+  if (!WEAPON_SKILLS.includes(ownSkill)) return null;
+  if (!weaponListsBySkill.has(ownSkill)) weaponListsBySkill.set(ownSkill, weaponLists(ownSkill));
+  return weaponListsBySkill.get(ownSkill) ?? null;
+}
+
+/** An affix as one word: its kind, or `kind:param`. Two affixes of one word are the same affix. @param {{ id: string, param?: string|number }} affix */
+export const gemAffixKey = (affix) => (affix.param === undefined ? affix.id : `${affix.id}:${affix.param}`);
+
+/** Every enchantment a gem can give, as the ladder's `enchantment` kind names it. */
+export const GEM_ENCHANTMENT_KEYS = Object.freeze([
+  ...new Set(
+    [ACCESSORY_LISTS, ARMOUR_LISTS, CLOTHING_LISTS, weaponLists(SKILLS.LongBlade)]
+      .flatMap((set) => Object.values(set).flatMap((list) => list.prized))
+      .filter((entry) => entry.id === 'enchantment')
+      .map((entry) => String(entry.param)),
+  ),
+]);
+
+/** The affixes that share a piece's one place for a spell affix. */
+const SPELL_KEYS = Object.freeze(['focus', 'castSpeed', 'potency', 'wellspring', 'tradeoff:overchannel']);
+/** Whether an affix is a spell affix, of which a crafted piece holds one. @param {{ id: string, param?: string|number }} affix */
+export const isSpellAffix = (affix) => SPELL_KEYS.includes(gemAffixKey(affix));

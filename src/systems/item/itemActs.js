@@ -21,7 +21,7 @@ import { imprintPieceOf, imprintGainOf } from '../loot/lootImprint.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
-import { enchantDecision, applyEnchantments, keptEnchantments, openPickerDecision, makerKeepsName } from '../enchanting.js';
+import { enchantDecision, applyEnchantments, keptEnchantments, openPickerDecision, makerKeepsName, enchantmentRoom } from '../enchanting.js';
 import { primaryPickerList, primaryPick, pickEnchantment, isSideEffect } from '../enchantmentCatalogue.js';
 // the soul trap's law: its import also gives a bound soul's created payload the gem it takes (enchantments.js)
 import { enumerateFilledTraps } from '../mysticism.js';
@@ -109,7 +109,7 @@ export function enchantPicked(item, picks, souls) {
       continue;
     }
     if (pick?.kind !== 'choose' || !pick.options.some((o) => o.param === param)) return null;
-    const got = pickEnchantment(type, param, all);
+    const got = pickEnchantment(type, param, { ...all, room: enchantmentRoom(item) });
     if (got?.kind !== 'add') return null;
     (selectingPowers ? powers : sideEffects).push(got.settings);
     powers.push(...got.powers);

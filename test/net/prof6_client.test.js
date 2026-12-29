@@ -417,7 +417,7 @@ test('PROF6 wiring: the routes behind a session and in the Worker\'s table with 
   assert.match(world, /writs: writBook, regionNameOf: \(r\) => REGION_NAMES\[r\] \?\? 'another region', pieces: commissionPieces,/);
   assert.match(world, /settle: \(\) => writBook\.settle\(marketPutBack, marketDrop\)/);
   assert.match(world, /profStores: writBook \? \{\n\s*writs: writBook, open: \(\) => profBook\?\.state\.open === true/);
-  assert.match(world, /\(!named \|\| named\.has\(it\.provenance\)\)\n\s*&& commissionFilledBy\(c, \{ recipe: pieceOfRecipe\(it, c\.recipe\) \? c\.recipe : null, quality: it\.quality \?\? null \}\) && wearOf\(it\) === WEAR_WHOLE/);
+  assert.match(world, /\(!named \|\| named\.has\(it\.provenance\)\)\n\s*&& commissionFilledBy\(asked, \{ recipe: pieceOfRecipe\(it, c\.recipe\) \? c\.recipe : null, quality: it\.quality \?\? null \}\) && wearOf\(it\) === WEAR_WHOLE/);
   assert.match(world, /const prof = professionName\(d\.track\?\.profession\) \|\| 'profession';/);
   assert.doesNotMatch(world, /Herbalism XP\./, 'the XP its writ\'s own profession\'s');
   const css = src('src/ui/enhanced/enhancedPlusStyle.js');

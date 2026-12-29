@@ -23,6 +23,8 @@ import {
 } from '../../src/systems/professions/alchemyArt.js';
 import PICTURES from '../../src/systems/professions/alchemyPictures.json' with { type: 'json' };
 import GEM_NODE_PICTURES from '../../src/systems/gemNodePictures.json' with { type: 'json' };
+import WOOD_PICTURES from '../../src/systems/professions/woodPictures.json' with { type: 'json' };
+import GRIND_PICTURES from '../../src/systems/grindPictures.json' with { type: 'json' };
 import GEM_PICTURES from '../../src/systems/gemPictures.json' with { type: 'json' };
 import {
   clearVendorTextures,
@@ -200,8 +202,9 @@ test('ALCHEMY ITEMS the pictures stand on archives of their own: registered once
 });
 
 test("ALCHEMY ITEMS the About screen credits each picture: the item, its author, its source, its changes and its license (mutants: a picture left out; the deed dropped; the changes unsaid; the group not drawn)", () => {
-  const rows = pictureCredits();   // the gems' pictures follow Alchemy's
-  assert.equal(rows.length, ALCHEMY_PICTURES.length + GEM_PICTURES.Pictures.length + GEM_NODE_PICTURES.Pictures.length);
+  const rows = pictureCredits();   // the gems' and the woods' pictures follow Alchemy's
+  const others = [GEM_PICTURES, GEM_NODE_PICTURES, WOOD_PICTURES, GRIND_PICTURES].flatMap((listing) => listing.Pictures);
+  assert.equal(rows.length, ALCHEMY_PICTURES.length + others.length);
   for (const [i, p] of ALCHEMY_PICTURES.entries()) {
     const row = rows[i];
     assert.deepEqual([row.title, row.author, row.link], [p.name, p.author, p.page]);

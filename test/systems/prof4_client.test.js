@@ -411,12 +411,14 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   assert.deepEqual(bought, [['cloth:linen', 2]]);
   press('Small Table');   // PIN MOVED (CRAFT2): the pattern - in the wood the last craft here was made of, held
   assert.match(text(), /Small Oak Table - rank 10/);
-  assert.match(text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(10\) is above the recipe's \(10\)\. Draw the plane true to the grain to raise the result one quality\./);   // PLAIN-ODDS
-  assert.match(text(), /Use a Heartwood for a plank one grade better \(1 stored\)/);
+  assert.match(text(), /20%Crude60%Standard20%Fine0%Superior0%MasterworkYour rank is 10, and this piece asks for 10\./);
+  assert.match(text(), /Draw the plane true to the grain to raise the quality one step\./);
+  assert.match(text(), /Use a Heartwood for one plank \(1 stored\)\. It raises the quality one step\./);
   const box = [...root.querySelectorAll('input')].find((i) => i.type === 'checkbox' && /Heartwood/.test(i.parentNode?.textContent ?? ''));
   box.checked = true; box.onchange();
   assert.match(text(), /wood:heartwood 1 \/ 1/, 'the Heartwood in a plank\'s place');
-  press('Craft');
+  assert.match(text(), /0%Crude20%Standard60%Fine20%Superior0%Masterwork/, 'its step counted in the odds');
+  press('Plane the wood');
   const board = root.querySelector('.prof-board');
   assert.ok(board, 'the plane\'s board');
   const r = { left: 0, top: 0, width: 100, height: 40 };
@@ -481,8 +483,7 @@ test('PROF4 wiring: a built pixel keeps its forest (the tree flats by World of D
   // PROF7 moved it: the station a recipe's profession names (craftStation) - the workbench Carpentry's, the loom Outfitting's
   assert.match(w, /const st = craftStation\(recipeById\(recipe\)\?\.profession\);\n\s*const f = st\.here\(\);/);
   assert.match(w, /const craftStation = \(profession\) => \(profession === 'carpentry'\n\s*\? \{ here: \(\) => workbenchHere\(\),/);   // PIN MOVED (CARP-YARD, 2026-10-12): the host's own question - a joinery's bench in the street
-  // PIN MOVED (PROF11): the work names the mason's bench too
-  assert.match(w, /const bench = work\?\.station === 'workbench', loom = work\?\.station === 'loom', mason = work\?\.station === 'mason';/);
+  assert.match(w, /const f = \(station\.here === 'workbenchHere' \? workbenchHere\(\) : host\.modes\?\.\[station\.here\]\?\.\(\)\) \?\? null;/, 'a work asks its own station');
   assert.match(w, /planeBand: \(\) => planeBand\(\{ agility: liveStat\(playerEntity, 'agility'\), willpower: liveStat\(playerEntity, 'willpower'\) \}\),/);
   const m = src('src/scenes/worldModes.js');
   assert.match(m, /if \(interiorBuilding\.buildingType === BUILDING_TYPES\.FurnitureStore\) return interiorBuilding\.insideOpenShop === false \? null : \{ kind: 'shop', fee: WORKBENCH_FEE \};/);

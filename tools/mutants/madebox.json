@@ -10,25 +10,25 @@
   },
   {
     "name": "MADE-BOX-closed-by-the-last-strike",
-    "file": "src/ui/professions/madeBox.js",
-    "old": "if (isSettled() && !event.repeat) close();",
-    "new": "if (!event.repeat) close();",
+    "file": "src/ui/professions/stationWindow.js",
+    "old": "canLeave && isSettled() && !event.repeat",
+    "new": "canLeave && !event.repeat",
     "tests": [
       "test/ui/professions/madebox.test.js"
     ]
   },
   {
     "name": "MADE-BOX-closed-by-a-held-key",
-    "file": "src/ui/professions/madeBox.js",
-    "old": "if (isSettled() && !event.repeat) close();",
-    "new": "if (isSettled()) close();",
+    "file": "src/ui/professions/stationWindow.js",
+    "old": "canLeave && isSettled() && !event.repeat",
+    "new": "canLeave && isSettled()",
     "tests": [
       "test/ui/professions/madebox.test.js"
     ]
   },
   {
     "name": "MADE-BOX-closed-by-a-drag-out",
-    "file": "src/ui/professions/madeBox.js",
+    "file": "src/ui/professions/stationWindow.js",
     "old": "event.target === box && isPressBeside && isSettled()",
     "new": "event.target === box && isSettled()",
     "tests": [
@@ -37,7 +37,7 @@
   },
   {
     "name": "MADE-BOX-page-left-held",
-    "file": "src/ui/professions/madeBox.js",
+    "file": "src/ui/professions/stationWindow.js",
     "old": "if (!wasInert) under?.removeAttribute('inert');",
     "new": "",
     "tests": [

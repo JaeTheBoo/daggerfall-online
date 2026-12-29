@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0, sessionStorageOf } from '../../accountDb.mjs';
 import { hostText } from '../../hostText.mjs';
+import { pickGem } from '../../craftStation.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
 import { createProfBook } from '../../../src/net/profBook.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
@@ -16,7 +17,8 @@ import { recipeById } from '../../../src/net/recipeLaw.js';
 import { mintMaterialItem } from '../../../src/systems/professions/profItems.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { element } from '../../../src/ui/domElement.js';
-import { MADE_SETTLE_MS, madeBoxOpen, openMadeBox } from '../../../src/ui/professions/madeBox.js';
+import { openMadeBox } from '../../../src/ui/professions/madeBox.js';
+import { SETTLE_MS, stationWindowOpen } from '../../../src/ui/professions/stationWindow.js';
 import { MADE_BOX_CSS } from '../../../src/ui/professions/madeBoxStyle.js';
 import {
   madeByCraft,
@@ -150,10 +152,10 @@ test('the window holds the page under it still, takes every key, and closes by E
       assert.equal(page.hasAttribute('inert'), true, `${name}: the page is held`);
       listening(true);
       close();
-      assert.equal(madeBoxOpen(), true, `${name}: the last strike of a small game does not close it`);
-      pass(MADE_SETTLE_MS);
+      assert.equal(stationWindowOpen(), true, `${name}: the last strike of a small game does not close it`);
+      pass(SETTLE_MS);
       close();
-      assert.deepEqual([madeBoxOpen(), boxOf(), page.hasAttribute('inert')], [false, null, false], name);
+      assert.deepEqual([stationWindowOpen(), boxOf(), page.hasAttribute('inert')], [false, null, false], name);
       listening(false);
       page.remove();
     }
@@ -163,15 +165,15 @@ test('the window holds the page under it still, takes every key, and closes by E
 test('a held Escape does not close it, a press inside it does not, and one that began inside and ended beside it does not', async (t) => {
   await withClock(t, async ({ pass }) => {
     const { page } = standBox();
-    pass(MADE_SETTLE_MS);
+    pass(SETTLE_MS);
     keydown('Escape', { repeat: true });
     const inside = boxOf().querySelector('.card');
     boxOf().dispatch('pointerdown', { stopPropagation() {}, target: inside });
     boxOf().dispatch('click', { stopPropagation() {}, target: inside });
     boxOf().dispatch('click', { stopPropagation() {}, target: boxOf() });
-    assert.equal(madeBoxOpen(), true);
+    assert.equal(stationWindowOpen(), true);
     keydown('Escape');
-    assert.equal(madeBoxOpen(), false);
+    assert.equal(stationWindowOpen(), false);
     page.remove();
   });
 });
@@ -195,8 +197,8 @@ test('the window makes the same again through its own button, which is off where
     const first = standBox({ again });
     assert.deepEqual(buttonsOf().map((button) => button.textContent), ['Craft x5 again', 'Close']);
     buttonsOf()[0].click();
-    assert.deepEqual([made, madeBoxOpen()], [0, true], 'never in its first moment');
-    pass(MADE_SETTLE_MS);
+    assert.deepEqual([made, stationWindowOpen()], [0, true], 'never in its first moment');
+    pass(SETTLE_MS);
     keydown('Tab');
     assert.equal(globalThis.document.activeElement, buttonsOf()[0], 'Tab walks its own buttons');
     keydown('Tab');
@@ -204,14 +206,14 @@ test('the window makes the same again through its own button, which is off where
     keydown('Tab', { shiftKey: true });
     assert.equal(globalThis.document.activeElement, buttonsOf()[0]);
     buttonsOf()[0].click();
-    assert.deepEqual([made, madeBoxOpen()], [1, false]);
+    assert.deepEqual([made, stationWindowOpen()], [1, false]);
     canRun = false;
     const second = standBox({ again });
     assert.equal(buttonsOf()[0].disabled, true);
     const third = standBox();
     assert.deepEqual(buttonsOf().map((button) => button.textContent), ['Close'], 'the new window stands in place of the old');
     assert.equal(body.children.filter((node) => node.classList?.contains('made-box')).length, 1);
-    pass(MADE_SETTLE_MS);
+    pass(SETTLE_MS);
     keydown('Escape');
     for (const { page } of [first, second, third]) page.remove();
   });
@@ -259,10 +261,10 @@ test('the cards are the pack\'s own item cards, a stack\'s number in its name; a
 });
 
 test('nothing made opens nothing', () => {
-  const standing = madeBoxOpen();
+  const standing = stationWindowOpen();
   const before = boxOf();
   showMade({ answers: [{ ok: false, text: 'no' }, null], asked: 1, word: 'no', again: null, page: null }, { entity: {}, name: String, picture: () => null });
-  assert.deepEqual([madeBoxOpen(), boxOf()], [standing, before]);
+  assert.deepEqual([stationWindowOpen(), boxOf()], [standing, before]);
 });
 
 // ─── THE STATIONS ────────────────────────────────────────────────────
@@ -315,6 +317,7 @@ async function standStations(t, { rank = 60, held = {} } = {}) {
     book,
     name: (key) => key,
     forge: home,
+    gemsOpen: () => true,
     heatBand: () => 1,
     purse: () => 1e9,
     showMade: (press) => shown.push(press),
@@ -406,15 +409,18 @@ test('the forge shows what it smelted', async (t) => {
 
 test('a Master\'s work is shown too, with no button to make another: it is one a day', async (t) => {
   const recipe = recipeById('longsword:daedric');
-  const goods = [...recipe.inputs.map((input) => [input.key, input.n]), ...MASTER_CATALYSTS.map((catalyst) => [catalyst.key, catalyst.n])];
+  const gems = ['gem:perfect-ruby', 'gem:perfect-emerald', 'gem:perfect-sapphire'];
+  const goods = [...recipe.inputs.map((input) => [input.key, input.n]), ...MASTER_CATALYSTS.map((catalyst) => [catalyst.key, catalyst.n]), ...gems.map((gem) => [gem, 1])];
   const held = {};
   for (const [key, count] of goods) held[key] = (held[key] ?? 0) + count;
   const stand = await standStations(t, { rank: 100, held });
   try {
     await stand.press('The Anvil', 'Longsword');
     await stand.press('The Anvil', 'Daedric');
+    const anvil = { sockets: () => [...stand.station('The Anvil').querySelectorAll('button')].filter((button) => button.className.includes('gem-socket')) };
+    gems.forEach((gem, place) => pickGem(anvil, place, gem));
     const choices = () => [...stand.station('The Anvil').querySelectorAll('select')];
-    for (const [at, line] of ['damage', 'stat:strength', 'skill:29'].entries()) {
+    for (const [at, line] of ['damage', 'leech', 'stat:intelligence'].entries()) {
       choices()[at].value = line;
       choices()[at].onchange();
     }

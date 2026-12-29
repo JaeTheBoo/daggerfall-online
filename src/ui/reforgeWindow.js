@@ -75,6 +75,7 @@ import { SLOT_BOX, screenDpr } from './iconFit.js';
 import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
 import { createBrokerPanes } from './brokerPanes.js';
 import { bindImprintTips, imprintTip } from './imprintTip.js';
+import { rerollOdds } from './professions/gemCraft/rerollOdds.js';
 import { overlayAction } from './input.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from './brokerWindow.js'; // MENU-ORDER: and a refused press that says why
@@ -749,6 +750,9 @@ export function mountReforgeWindow(host, deps) {
         if (why) refusePress(hb, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
         li.append(hb);
       }
+      // what a reroll of a gem's affix can become, or that nothing is left, before the player pays
+      const odds = price ? rerollOdds(el, it, i) : null;
+      if (odds) li.append(odds);
       ul.append(li);
     });
     card.append(ul);

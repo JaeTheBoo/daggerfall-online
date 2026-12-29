@@ -1,0 +1,28 @@
+{
+  "Title": "The grinding's found picture",
+  "Source": "Wikimedia Commons",
+  "Note": "The rough stone's surface: a photograph from Wikimedia Commons cropped to the stone, scaled to 96 pixels and kept as its lightness alone, so the game can lay any gem's colours on it (src/ui/professions/gemCraft/grindStage.js). It keeps its licence. The game credits its author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/grinding/.",
+  "Licenses": {
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "Files": [
+    "rough-stone.png"
+  ],
+  "Pictures": [
+    {
+      "name": "Rough Stone",
+      "files": [
+        "rough-stone.png"
+      ],
+      "title": "Carnelian from New Jersey.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Carnelian_from_New_Jersey.jpg",
+      "author": "Kelly Nash",
+      "license": "CC BY 3.0",
+      "edits": [
+        "cropped",
+        "large",
+        "grey"
+      ]
+    }
+  ]
+}

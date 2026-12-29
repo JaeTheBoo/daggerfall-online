@@ -155,6 +155,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     const master = new Set(b.querySelector('.prof-master')?.querySelectorAll('p') ?? []);
     return [b.children[0].textContent, [...b.querySelectorAll('p')].filter((p) => !master.has(p)).map((p) => p.textContent)];
   };
+  const odds = (title) => station(title).querySelector('.quality-boxes').textContent;
   // the first's XP is its track's share (recipeLaw FIRST_MAKE_SHARE)
   // PIN MOVED (CRAFT-HALL): the real Worker says what the character has made (profState's `made`), so a station says
   // the bonus is still to earn, not the rule (craftXpLine's `owed`)
@@ -167,7 +168,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     // THE LOOM, Outfitting 10: the Weavers' cloth alone says it earns none; a boot's Cured Leather and the leathers the 500
     press('The Loom', 'Clothing', true);
     press('The Loom', 'Straps');
-    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].slice(-2)], ['Linen Straps - rank 0', ['Quality chances: Standard 50% | Fine 40% | Superior 10%. They get better the further your rank (10) is above the recipe\'s (0). Press every stitch on the beat to raise the result one quality.', SHOP(20)]], 'under the odds');   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
+    assert.deepEqual([box('The Loom')[0], odds('The Loom'), box('The Loom')[1].at(-1)], ['Linen Straps - rank 0', '0%Crude50%Standard40%Fine10%Superior0%Masterwork', SHOP(20)]);
     press('The Loom', 'Boots');
     assert.equal(box('The Loom')[0], 'Linen Boots - rank 0');
     assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 518));
@@ -184,14 +185,14 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     press('The Anvil', 'Dagger');
     assert.deepEqual(box('The Anvil')[0], 'Iron Dagger - rank 0');
     assert.equal(box('The Anvil')[1].filter((p) => / experience/.test(p)).join('|'), FIRST(20, 'Smithing'));
-    press('The Anvil', 'Silver - rank 25', true);
+    press('The Anvil', 'Silver');
     assert.equal(box('The Anvil')[0], 'Silver Dagger - rank 25');
     assert.deepEqual(box('The Anvil')[1].filter((p) => / experience/.test(p)), [], 'a recipe past the rank says no XP');
     // THE JEWELLER'S BENCH, on Jewelcrafting's track: the odds without the XP, the XP its own line beside the first's
-    press('The Jeweler\'s Bench', 'Silver Ring');
+    press('The Jeweler\'s Bench', 'Ring');
     const jewel = box('The Jeweler\'s Bench');
     assert.equal(jewel[0], 'Silver Ring - rank 0');
-    assert.ok(jewel[1].includes('Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (0) is above the recipe\'s (0). Stop every turn where the stone catches the light to raise the result one quality.'), jewel[1].join('|'));
+    assert.equal(odds('The Jeweler\'s Bench'), '20%Crude60%Standard20%Fine0%Superior0%Masterwork');
     assert.equal(jewel[1].at(-1), FIRST(20, 'Jewelcrafting', 2000));
     // THE WORKBENCH, Building 100. PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track takes no more XP -
     // the service credits MIN(earned, PROF_XP_MAX - held), none - so the Staff, the works and a Sculptor's carving say so

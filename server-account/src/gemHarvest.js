@@ -12,7 +12,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemVeins: string, unknownGems: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -23,6 +23,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
   if (held && nowS >= held.at && nowS - held.at < GEM_SWITCHES_KEEP_S) return held.switches;
   const parts = await jewelParts(primary);
   const switches = {
+    gemCrafting: String(parts.gemCrafting.value),
     gemVeins: String(parts.gemVeins.value),
     unknownGems: String(parts.unknownGems.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
@@ -35,12 +36,19 @@ export async function gemSwitches({ db, primary = db, nowS }) {
  *  @param {any} player @param {any} env */
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
-/** What the gems' switches say to one player's page: whether gem veins stand for them, and the enemies' share.
- *  @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+/** What the gems' switches say to one player's page: whether gems go in a craft and gem veins stand for them, and the
+ *  enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
-  return { veins: openTo(switches.gemVeins, player, env), enemyShare: switches.enemyGems };
+  return {
+    crafting: openTo(switches.gemCrafting, player, env),
+    veins: openTo(switches.gemVeins, player, env),
+    enemyShare: switches.enemyGems,
+  };
 }
+
+/** Whether `player` may set gems at a craft and combine them. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const gemCraftingOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).gemCrafting, player, env);
 
 /**
  * What a gem harvest needs beside its ground: whether the switches are open to `player`, and how many veins in a row
@@ -65,7 +73,8 @@ export async function gemHarvestReads(ctx, player, env, character) {
 /**
  * The gem node `n` names, by the law, or null where none stands there.
  * @param {{ kind: string, x?: number, y?: number, dungeon?: number, day: number, slot: number }} n a parsed node id
- * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, tables: any }} ground
+ * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, prospector: boolean, tables: any }} ground
+ *   `prospector` whether the miner is one, who finds twice as many veins
  */
 export function gemNodeOf(n, ground) {
   if (n.kind === DEEP_GEM_VEIN)
@@ -74,6 +83,7 @@ export function gemNodeOf(n, ground) {
       day: n.day,
       slot: n.slot,
       confirmed: ground.confirmed,
+      prospector: ground.prospector,
       tables: ground.tables,
     });
   const place = { x: Number(n.x), y: Number(n.y), day: n.day, slot: n.slot, ...ground };

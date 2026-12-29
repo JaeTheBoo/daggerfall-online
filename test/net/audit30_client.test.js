@@ -323,7 +323,7 @@ test('AUDIT 30 U13 + U20: a station\'s fee the purse cannot meet is not offered,
   assert.match(p.root.textContent, /The smith asks 25 gold a smelt; you carry 10\./);
   assert.ok(p.buttons().filter((b) => b.textContent === 'Smelt').every((b) => b.disabled), 'refused after the press');
   p.buttons().find((b) => b.textContent.startsWith('Dagger')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-  assert.equal(p.buttons().find((b) => b.textContent === 'Craft').disabled, true, 'the heat struck, then the smith refused');
+  assert.equal(p.buttons().find((b) => b.textContent === 'Heat the metal').disabled, true, 'the heat struck, then the smith refused');
   const q = pagesAt({ held: { 'metal:iron': 10, 'log:pine': 4 }, tracks: { smithing: 0, mining: 0, logging: 0 }, forge: { kind: 'home', fee: 0 } });
   const smelts = q.buttons().filter((b) => b.textContent === 'Smelt');
   const burns = q.buttons().filter((b) => b.textContent === 'Burn');
@@ -341,7 +341,7 @@ test('AUDIT 30 A2 + A3: the plane\'s pickers are held while it is drawn and it m
   const p = pagesAt({ held: { 'plank:pine': 20 }, tracks: { carpentry: 0 }, workbench: { kind: 'home', fee: 0 } });
   p.buttons().find((b) => b.textContent === 'Staves').onclick();
   p.buttons().find((b) => b.textContent.startsWith('Staff')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Pine the wood held
-  p.buttons().filter((b) => b.textContent === 'Craft' && !b.disabled).at(-1).onclick();
+  p.buttons().find((b) => b.textContent === 'Plane the wood' && !b.disabled).onclick();
   const bench = ['Staves', 'Bows', 'Arrows', 'Furniture', 'Tools', 'Siege'];
   // PIN MOVED (CRAFT2): the pickers the pattern rows, the families and the box's woods
   const rows = p.buttons().filter((b) => /prof-recipe/.test(b.className) || bench.includes(b.textContent) || b.parentNode?.className?.includes('prof-made'));
@@ -378,7 +378,7 @@ test('AUDIT 30 A9: the heat\'s Space and Enter are not taken from a text field o
   globalThis.document.addEventListener = (type, f, o) => { if (type === 'keydown') heard.push(f); return orig.call(globalThis.document, type, f, o); };
   const p = pagesAt({ held: { 'metal:tin': 5, 'ingot:iron': 20 }, tracks: { smithing: 0 }, forge: { kind: 'home', fee: 0 } });
   p.buttons().find((b) => b.textContent.startsWith('Dagger')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-  p.buttons().find((b) => b.textContent === 'Craft' && !b.disabled).onclick();
+  p.buttons().find((b) => b.textContent === 'Heat the metal' && !b.disabled).onclick();
   globalThis.document.addEventListener = orig;
   await new Promise((r) => setTimeout(r, 30));
   assert.ok(heard.length, 'the heat listens');

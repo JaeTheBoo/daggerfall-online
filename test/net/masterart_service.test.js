@@ -14,7 +14,7 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { xpForRank, HEARTWOOD, PEARL, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
 import { recipeById, MASTERWORK } from '../../src/net/recipeLaw.js';
 import { MASTER_CATALYSTS, MASTER_ESSENCE, rollMasterLines, masterSignature, masterRecordLines, masterLinesOfRecord, masterKeyOf } from '../../src/net/masterLaw.js';
-import { verifyProductRecord, readProductRecord, mintProductRecord, MINT_V_MASTER } from '../../src/net/productRecord.js';
+import { verifyProductRecord, readProductRecord, mintProductRecord, MINT_V_MASTER, MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPieces, asMinted } from '../../src/systems/smithItems.js';
 import { AFFIX_RANGES } from '../../src/systems/loot/lootRarity.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
@@ -32,7 +32,12 @@ const noWait = () => Promise.resolve();
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 const SWORD = 'longsword:daedric';
-const LINES = ['damage', 'stat:strength', 'elemental:fire'];
+/** The three Perfect gems of the sword, and the affix chosen from each. */
+const GEMS = ['gem:perfect-ruby', 'gem:perfect-malachite', 'gem:perfect-sapphire'];
+const LINES = ['damage', 'stat:strength', 'elemental:frost'];
+const RING = 'ring:platinum:set';
+const RING_GEMS = ['gem:perfect-sapphire', 'gem:perfect-diamond', 'gem:perfect-jade'];
+const RING_LINES = ['stat:intelligence', 'resist:magic', 'focus'];
 const CATS = Object.fromEntries(MASTER_CATALYSTS.map((c) => [c.key, c.n]));
 
 /** A service, Mac in it with tracks at ranks and the Stores given, and Mac's book on the service's clock; `open` more
@@ -52,17 +57,19 @@ async function stand({ tracks = { smithing: 100 }, stores = {}, now = NOON, open
   const ask = (body) => s.call('/v1/prof/master', { character: mac.character, ...body }, mac.secret);
   return { s, raw, mac, door, book, give, held, ask };
 }
-const swordGoods = () => Object.fromEntries(recipeById(SWORD).inputs.map((i) => [i.key, i.n]));
+/** A recipe's goods and its three gems. */
+const goodsOf = (id, gems) => Object.fromEntries([...recipeById(id).inputs.map((i) => [i.key, i.n]), ...gems.map((gem) => [gem, 1])]);
+const swordGoods = () => goodsOf(SWORD, GEMS);
 
 test('MASTER-ART DONE WHEN: a Smith at Master makes a Daedric Longsword her own way - the three lines she chose at the values the service rolled in the Legendary band, a Masterwork with her mark, the record signed and naming the lines; the goods and the three catalysts spent; the piece is what its record mints, lawful to the item law and to the judge; the craft\'s word says it (mutants: the record without its lines; the catalysts unspent; the lines minted off another seed)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const m = await stand({ stores: { ...swordGoods(), ...CATS } });
   const minted = [];
-  const r = await m.book.craft(SWORD, { clean: false, name: 'Mac', master: LINES }, (data) => minted.push(...mintPieces(data)));
+  const r = await m.book.craft(SWORD, { clean: false, name: 'Mac', gems: GEMS, master: LINES }, (data) => minted.push(...mintPieces(data)));
   assert.equal(r.ok, true, JSON.stringify(r));
   const d = r.data;
   assert.deepEqual([d.master, d.quality, d.xp, d.first, d.chosen], [true, MASTERWORK, 0, false, LINES]);
-  assert.deepEqual(d.lines, rollMasterLines(recipeById(SWORD), LINES, d.seed), 'the lines at the values its seed rolls');
+  assert.deepEqual(d.lines, rollMasterLines(recipeById(SWORD), GEMS, LINES, d.seed), 'the lines at the values its seed rolls');
   for (const a of d.lines) assert.ok(a.value >= [20, 10, 6][LINES.indexOf(a.param ? `${a.id}:${a.param}` : a.id)], 'in the Legendary band');
   // the record: signed, Masterwork, the master's version and its lines
   const v = await verifyProductRecord(d.pieces[0].record, m.s.identityPublic, { subtle });
@@ -100,14 +107,16 @@ test('MASTER-ART THE SERVICE REFUSES what it was not asked for or cannot see: a 
   let now = NOON;
   t.mock.method(Date, 'now', () => now * 1000);
   const m = await stand({ tracks: { smithing: 99 }, stores: { ...swordGoods(), ...CATS } });
-  const ask = (rid, body = {}) => m.ask({ rid, recipe: SWORD, lines: LINES, name: 'Mac', ...body });
+  const ask = (rid, body = {}) => m.ask({ rid, recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac', ...body });
   assert.equal((await ask('mastr-000001')).body.error, 'prof-rank', 'Smithing 99 is no Master');
   m.raw.prepare('UPDATE prof_tracks SET xp = ? WHERE player = ?').run(xpForRank(100), m.mac.id);
   assert.equal((await ask('mastr-000002', { recipe: 'nothing:here' })).body.error, 'bad-recipe');
   assert.equal((await ask('mastr-000003', { recipe: 'kit:iron' })).body.error, 'prof-master', 'a Repair Kit wears no tier');
-  assert.equal((await ask('mastr-000004', { lines: ['damage', 'armor', 'stat:strength'] })).body.error, 'prof-master-lines', 'a sword carries no armour line');
-  assert.equal((await ask('mastr-000005', { lines: ['damage', 'leech', 'elemental:fire'] })).body.error, 'prof-master-lines', 'one effect at most');
-  assert.equal((await ask('mastr-000006', { lines: ['damage', 'damage', 'stat:strength'] })).body.error, 'prof-master-lines', 'a line chosen twice');
+  assert.equal((await ask('mastr-000004', { lines: ['damage', 'armor', 'elemental:frost'] })).body.error, 'prof-master-lines', 'a sword carries no armour line');
+  assert.equal((await ask('mastr-000005', { gems: ['gem:perfect-jade', 'gem:perfect-malachite', 'gem:perfect-sapphire'], lines: ['castSpeed', 'stat:strength', 'potency'] })).body.error, 'prof-master-lines', 'one spell affix at most');
+  assert.equal((await ask('mastr-000006', { lines: ['stat:strength', 'stat:strength', 'elemental:frost'] })).body.error, 'prof-master-lines', 'an affix chosen twice');
+  assert.equal((await ask('mastr-000013', { gems: ['gem:flawless-ruby', GEMS[1], GEMS[2]] })).body.error, 'prof-master-gems', 'a Flawless Ruby is no Perfect one');
+  assert.equal((await ask('mastr-000014', { recipe: 'longsword:iron' })).body.error, 'prof-master', 'iron holds one gem');
   assert.equal((await ask('mastr-000007', { lines: ['damage', 'stat:strength'] })).body.error, 'prof-master-lines', 'three lines');
   assert.equal((await ask('mastr-000008', { dye: 2 })).body.error, 'prof-dye');
   const one = await ask('mastr-000009');
@@ -126,13 +135,13 @@ test('MASTER-ART THE SERVICE REFUSES what it was not asked for or cannot see: a 
   assert.equal(accountRefusalText('prof-master-day').includes('midnight UTC'), true);
   // a progression claim: asked of an account with no seated realm character, refused before the route reads a word
   const bare = await m.s.registered('bare');
-  const unseated = await m.s.call('/v1/prof/master', { character: 'char-bare', rid: 'mastr-000012', recipe: SWORD, lines: LINES }, bare.secret);
+  const unseated = await m.s.call('/v1/prof/master', { character: 'char-bare', rid: 'mastr-000012', recipe: SWORD, gems: GEMS, lines: LINES }, bare.secret);
   assert.deepEqual([unseated.status, unseated.body.error], [403, 'progress-seat']);
 });
 
-test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own, bought, loose (looted or traded) or bought with gold - loose first, then gold\'s, then bought, own last; a Pearl jewel\'s own Pearl spent beside its three, any origin too; and the piece is never walled, whatever it was made of, so it sells for gold or silver (mutants: a catalyst spent over the writ\'s origins; the shared key read once; own spent first; a Master\'s work walled to gold; one walled to silver)', async (t) => {
+test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own, bought, loose (looted or traded) or bought with gold - loose first, then gold\'s, then bought, own last; an accessory\'s gems spent beside them; and the piece is never walled, whatever it was made of, so it sells for gold or silver (mutants: a catalyst spent over the writ\'s origins; the shared key read once; own spent first; a Master\'s work walled to gold; one walled to silver)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
-  const sword = (who, rid) => who.ask({ rid, recipe: SWORD, lines: LINES, name: 'Mac' });
+  const sword = (who, rid) => who.ask({ rid, recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
   const wall = (who, body) => who.raw.prepare('SELECT bought_with, loose FROM products WHERE provenance = ?').get(body.pieces[0].provenance);
   // Heartwood traded and bought with gold, Essence bought with gold, Pearls bought with silver: every one a catalyst
   const m = await stand({ stores: swordGoods() });
@@ -195,32 +204,18 @@ test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own
   const byOwn = await sword(own, 'mastr-000107');
   assert.equal(byOwn.body.ok, true, JSON.stringify(byOwn.body));
   assert.deepEqual({ ...wall(own, byOwn.body) }, unwalled);
-  // a Pearl jewel: its Pearl a good and three more a catalyst, all four any origin
-  const ring = 'ring:gold:pearl';
-  const r = recipeById(ring);
-  assert.ok(r, 'the Gold Pearl Ring stands');
-  assert.deepEqual(masterSpends(r).find((s) => s.key === PEARL.key), { key: PEARL.key, in: 1, cat: 3 });
-  const j = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
-  j.give(PEARL.key, 3, 'own');
-  j.give(PEARL.key, 1, 'loose');
-  const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
-  const jr = await j.ask({ rid: 'mastr-000104', recipe: ring, lines: ringLines, name: 'Mac' });
-  assert.equal(jr.body.ok, true, JSON.stringify(jr.body));
-  assert.deepEqual([j.held(PEARL.key, 'own'), j.held(PEARL.key, 'loose')], [0, 0], 'the loose one and the three own, all four spent');
-  assert.deepEqual({ ...wall(j, jr.body) }, unwalled, 'a loose good walls no Master\'s work, as it would a craft\'s');
-  const k = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
-  k.give(PEARL.key, 3, 'own');
-  const kr = await k.ask({ rid: 'mastr-000105', recipe: ring, lines: ringLines, name: 'Mac' });
-  assert.equal(kr.body.error, 'stores-short', 'three Pearls are the catalysts alone - the ring\'s own is short');
-  // four bought with gold: the ring's own and its three catalysts
-  const g = await stand({ tracks: { jewelcrafting: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE]]) });
-  g.give(PEARL.key, 4, 'gold');
-  const gr = await g.ask({ rid: 'mastr-000108', recipe: ring, lines: ringLines, name: 'Mac' });
-  assert.equal(gr.body.ok, true, JSON.stringify(gr.body));
-  assert.equal(g.held(PEARL.key), 0, 'all four of gold\'s spent');
-  assert.deepEqual({ ...wall(g, gr.body) }, unwalled);
-  assert.deepEqual(masterLinesOfRecord(readProductRecord(jr.body.pieces[0].record).l).map(masterKeyOf), ringLines);
-  assert.equal(masterSignature(jr.body.lines).split('|').length, 3);
+  // an accessory: a Platinum Ring's metal, its three gems and the catalysts, a good of any origin
+  assert.deepEqual(masterSpends(recipeById(RING), RING_GEMS).map((spend) => [spend.key, spend.in, spend.cat]), [
+    ['metal:platinum', 1, 0], ...RING_GEMS.map((gem) => [gem, 1, 0]), [HEARTWOOD.key, 0, 2], [PEARL.key, 0, 3], [ARCANE_ESSENCE.key, 0, MASTER_ESSENCE],
+  ]);
+  const jeweler = await stand({ tracks: { jewelcrafting: 100 }, stores: { ...goodsOf(RING, RING_GEMS), ...CATS } });
+  jeweler.raw.prepare("UPDATE prof_stores SET origin = 'loose' WHERE material = ?").run(RING_GEMS[0]);
+  const ring = await jeweler.ask({ rid: 'mastr-000110', recipe: RING, gems: RING_GEMS, lines: RING_LINES, name: 'Mac' });
+  assert.equal(ring.body.ok, true, JSON.stringify(ring.body));
+  assert.deepEqual([ring.body.gems, RING_GEMS.map((gem) => jeweler.held(gem))], [RING_GEMS, [0, 0, 0]], 'the gems are spent');
+  assert.deepEqual({ ...wall(jeweler, ring.body) }, unwalled, 'a loose gem walls no Master\'s work, as it would a craft\'s');
+  assert.deepEqual(masterLinesOfRecord(readProductRecord(ring.body.pieces[0].record).l).map(masterKeyOf), RING_LINES);
+  assert.equal(masterSignature(ring.body.lines).split('|').length, 3);
 });
 
 /** A record's `l` as the piece carries its lines, spelled out here (the law's own reader is what these pins hold). */
@@ -229,7 +224,7 @@ const asAffixes = (l) => l.map(([id, value, ...p]) => (p.length ? { id, param: p
 test('AUDIT HORIZONTAL B1 THE VALUES ARE THE RECORD\'S: the service rolls once and signs what it rolled - the row keeps it, a request asked again answers it, the mint lays it and the judge holds the piece to it; a record whose values its seed no longer rolls (a band moved since) is still its piece\'s word, and today\'s roll is not (mutants: the record signing the keys; the row keeping the keys; the values read at today\'s band)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const m = await stand({ stores: { ...swordGoods(), ...CATS } });
-  const one = await m.ask({ rid: 'mastr-000201', recipe: SWORD, lines: LINES, name: 'Mac' });
+  const one = await m.ask({ rid: 'mastr-000201', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
   assert.equal(one.body.ok, true, JSON.stringify(one.body));
   const prov = one.body.pieces[0].provenance;
   const c = readProductRecord(one.body.pieces[0].record);
@@ -241,14 +236,14 @@ test('AUDIT HORIZONTAL B1 THE VALUES ARE THE RECORD\'S: the service rolls once a
   const rec = await mintProductRecord({ p: c.p, s: c.s, h: c.h, r: c.r, q: c.q, m: c.m, c: c.c, a: c.a === 1, v: c.v, l: then }, await signingKey(m.s.env, subtle), { subtle, nowS: NOON });
   m.raw.prepare('UPDATE products SET record = ? WHERE provenance = ?').run(rec, prov);
   m.raw.prepare('UPDATE prof_masters SET lines = ? WHERE provenance = ?').run(JSON.stringify(then), prov);
-  const again = await m.ask({ rid: 'mastr-000201', recipe: SWORD, lines: LINES, name: 'Mac' });
+  const again = await m.ask({ rid: 'mastr-000201', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
   assert.deepEqual([again.body.repeat, again.body.lines, again.body.chosen], [true, asAffixes(then), LINES], 'the row\'s values, never a roll');
   const [piece] = mintPieces(again.body);
   assert.deepEqual(piece.affixes, asAffixes(then), 'the mint lays what was signed');
   assert.deepEqual(itemFindings(piece), []);
   const judged = judgeSave({ level: 10, goldPieces: 0, items: [piece] });
   assert.deepEqual((await judgeProducts(m.s.env.DB, judged.provenances)).findings, [], 'the judge holds it to its record');
-  const rolled = { ...piece, affixes: rollMasterLines(recipeById(SWORD), LINES, c.c) };
+  const rolled = { ...piece, affixes: rollMasterLines(recipeById(SWORD), GEMS, LINES, c.c) };
   assert.deepEqual(itemFindings(rolled), []);
   assert.deepEqual((await judgeProducts(m.s.env.DB, judgeSave({ level: 10, goldPieces: 0, items: [rolled] }).provenances)).findings.map((f) => f.code), ['provenance'], 'today\'s roll of its seed is not what was signed');
 });
@@ -260,13 +255,13 @@ test('AUDIT HORIZONTAL B2 A PLAIN CRAFT IS NO MASTER\'S WORK: a Smith at 90\'s M
   m.raw.prepare("INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, updated_at) VALUES (?, ?, 'smithing', ?, 'weaponsmith', 1)").run(m.mac.id, m.mac.character, xpForRank(90));
   const R = 'dagger:iron';
   for (const i of recipeById(R).inputs) m.give(i.key, i.n);
-  const made = await m.s.call('/v1/prof/craft', { character: m.mac.character, rid: 'craft-plain01', recipe: R, clean: true, name: 'Mac' }, m.mac.secret);
+  const made = await m.s.call('/v1/prof/craft', { character: m.mac.character, rid: 'craft-plain01', recipe: R, clean: true, mint: MINT_VERSION, name: 'Mac' }, m.mac.secret);
   assert.deepEqual([made.body.ok, made.body.quality], [true, MASTERWORK], JSON.stringify(made.body));
   assert.equal(readProductRecord(made.body.pieces[0].record).l, undefined, 'a plain craft\'s record names no lines');
   const [plain] = mintPieces(made.body);
   assert.deepEqual((await judgeProducts(m.s.env.DB, judgeSave({ level: 10, goldPieces: 0, items: [plain] }).provenances)).findings, [], 'the dagger as made is lawful');
-  const forged = { ...plain, rarity: 'legendary', affixes: [{ id: 'damage', value: 40 }, { id: 'stat', param: 'strength', value: 15 }, { id: 'elemental', param: 'fire', value: 10 }], enchantments: [], name: 'Dagger' };
-  for (const k of ['reforged', 'reforges', 'honed', 'imprint']) delete forged[k];
+  const forged = { ...plain, rarity: 'legendary', affixes: [{ id: 'damage', value: 40 }, { id: 'stat', param: 'strength', value: 15 }, { id: 'elemental', param: 'frost', value: 10 }], enchantments: [], name: 'Dagger' };
+  for (const k of ['reforged', 'reforges', 'honed', 'imprint', 'chaos']) delete forged[k];
   assert.deepEqual(itemFindings(forged), [], 'a Masterwork, three lines in the band: the item law cannot tell');
   const j = judgeSave({ level: 10, goldPieces: 0, items: [forged] });
   assert.equal(j.provenances[0].l, masterSignature(forged.affixes));
@@ -276,18 +271,18 @@ test('AUDIT HORIZONTAL B2 A PLAIN CRAFT IS NO MASTER\'S WORK: a Smith at 90\'s M
 test('AUDIT HORIZONTAL B3 THE DECISION HOLDS THE RECIPE\'S GOODS AND ASKS THE RECIPE\'S OWN CRAFT: the catalysts alone make nothing (stores-short, nothing spent); a Smith at Master is no Outfitter - a leather cuirass asks Outfitting at Master, and an Outfitter at Master makes it (mutants: the goods unheld; the rank read off Smithing)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const bare = await stand({ stores: { ...CATS } });
-  const short = await bare.ask({ rid: 'mastr-000301', recipe: SWORD, lines: LINES, name: 'Mac' });
+  const short = await bare.ask({ rid: 'mastr-000301', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
   assert.deepEqual([short.status, short.body.error], [409, 'stores-short'], 'no ingots, no sword');
   for (const [k, n] of Object.entries(CATS)) assert.equal(bare.held(k), n, `${k} unspent`);
   assert.equal(bare.raw.prepare('SELECT COUNT(*) AS n FROM prof_masters').get().n, 0);
-  const LEATHER = 'leather-cuirass:cured';
-  const goods = Object.fromEntries(recipeById(LEATHER).inputs.map((i) => [i.key, i.n]));
+  const LEATHER = 'leather-cuirass:hardened', gems = ['gem:perfect-diamond', 'gem:perfect-turquoise', 'gem:perfect-ruby'];
+  const goods = goodsOf(LEATHER, gems);
   const smith = await stand({ stores: { ...goods, ...CATS } });
   const lines = ['armor', 'stat:agility', 'thorns'];
-  assert.equal((await smith.ask({ rid: 'mastr-000302', recipe: LEATHER, lines, name: 'Mac' })).body.error, 'prof-rank', 'Smithing 100 makes no leather');
+  assert.equal((await smith.ask({ rid: 'mastr-000302', recipe: LEATHER, gems, lines, name: 'Mac' })).body.error, 'prof-rank', 'Smithing 100 makes no leather');
   for (const [k, n] of Object.entries({ ...goods, ...CATS })) assert.equal(smith.held(k), n, `${k} unspent`);
   smith.raw.prepare("INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'outfitting', ?, 1)").run(smith.mac.id, smith.mac.character, xpForRank(100));
-  const made = await smith.ask({ rid: 'mastr-000303', recipe: LEATHER, lines, name: 'Mac' });
+  const made = await smith.ask({ rid: 'mastr-000303', recipe: LEATHER, gems, lines, name: 'Mac' });
   assert.equal(made.body.ok, true, JSON.stringify(made.body));
   assert.equal(made.body.track.profession, 'outfitting', 'the work answers its own craft\'s track');
 });
@@ -306,7 +301,7 @@ test('AUDIT HORIZONTAL B5 A KEPT WORK ANSWERED PAST MIDNIGHT IS THE DAY BEFORE\'
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => now * 1000, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
   lose = true;
-  const kept = await book.craft(SWORD, { clean: false, name: 'Mac', master: LINES }, () => {});
+  const kept = await book.craft(SWORD, { clean: false, name: 'Mac', gems: GEMS, master: LINES }, () => {});
   assert.deepEqual([kept.ok, kept.kept], [false, true], 'made, its answer lost: kept');
   lose = false;
   now += 20;
@@ -316,22 +311,20 @@ test('AUDIT HORIZONTAL B5 A KEPT WORK ANSWERED PAST MIDNIGHT IS THE DAY BEFORE\'
   assert.deepEqual(out.map((x) => [x.ok, x.data?.repeat, x.data?.day]), [[true, true, utcDay(now) - 1]], 'the day before\'s work, answered');
   assert.equal(book.state.master.made, false, 'today\'s still to make');
   assert.equal(book.state.master.last?.recipe, SWORD, 'its card kept');
-  const today = await book.craft(SWORD, { clean: false, name: 'Mac', master: LINES }, () => {});
+  const today = await book.craft(SWORD, { clean: false, name: 'Mac', gems: GEMS, master: LINES }, () => {});
   assert.equal(today.ok, true, JSON.stringify(today));
   assert.equal(book.state.master.made, true, 'today\'s made');
 });
 
-test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVICE HOLDS THEM: a carrying book, the Stores 3 counted Pearls and 1 loose - its catalysts and the ring\'s own any Pearl - asks the service, which makes it; 3 counted alone are short before any ask; 3 bought with gold count where they stand (mutants: four counted Pearls asked; the Stores\' gold unread)', async (t) => {
+test('the book puts a Master\'s gems and Pearls in as the service holds them: a carrying book asks where any origin makes up the count; three Pearls counted and one gem short is short before any ask', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
-  const ring = 'ring:gold:pearl';
-  const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
   /** Mac at Jewelcrafting 100, the Stores given, and the real book carrying for a bag in an empty pack (scenes/world.js carryHands' shape). */
-  const carrying = async (pearls) => {
+  const carrying = async (extra) => {
     const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
     const raw = s.env.DB._raw;
     const mac = await s.seated('Mac');
     raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'jewelcrafting', xpForRank(100));
-    for (const [k, n, o = 'own'] of [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE], ...pearls]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)').run(mac.id, mac.character, k, o, n);
+    for (const [k, n, o = 'own'] of [['metal:platinum', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, MASTER_ESSENCE], [RING_GEMS[0], 1], [RING_GEMS[1], 1], ...extra]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)').run(mac.id, mac.character, k, o, n);
     const e = { stats: { strength: 50 }, items: [setItemFields({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE })], bagItems: [], goldPieces: 0 };
     const hands = {
       held: (k) => heldOf(e, k, { counter: false }), heldAll: (k) => heldOf(e, k), room: (k) => roomFor(e, k), mint: (k, n) => mintCarried(e, k, n),
@@ -345,17 +338,18 @@ test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVIC
     const pearlsLeft = () => Number(raw.prepare('SELECT COALESCE(SUM(qty), 0) AS n FROM prof_stores WHERE player = ? AND material = ?').get(mac.id, PEARL.key).n);
     return { raw, book, pearlsLeft };
   };
-  const loose = await carrying([[PEARL.key, 3], [PEARL.key, 1, 'loose']]);
-  const made = await loose.book.craft(ring, { clean: false, name: 'Mac', master: ringLines }, () => {});
+  const make = (who) => who.book.craft(RING, { clean: false, name: 'Mac', gems: RING_GEMS, master: RING_LINES }, () => {});
+  const loose = await carrying([[PEARL.key, 2], [PEARL.key, 1, 'loose'], [RING_GEMS[2], 1, 'loose']]);
+  const made = await make(loose);
   assert.equal(made.ok, true, JSON.stringify(made));
-  assert.equal(loose.pearlsLeft(), 0, 'the loose one the ring\'s, the three counted the catalysts');
-  const counted = await carrying([[PEARL.key, 3]]);
-  const short = await counted.book.craft(ring, { clean: false, name: 'Mac', master: ringLines }, () => {});
-  assert.deepEqual([short.ok, short.error, short.material], [false, 'materials-short', PEARL.key], 'short before any ask');
-  assert.equal(counted.raw.prepare('SELECT COUNT(*) AS n FROM prof_masters').get().n, 0);
-  assert.equal(counted.pearlsLeft(), 3);
-  const gilt = await carrying([[PEARL.key, 3, 'gold'], [PEARL.key, 1, 'loose']]);
-  const byGilt = await gilt.book.craft(ring, { clean: false, name: 'Mac', master: ringLines }, () => {});
+  assert.equal(loose.pearlsLeft(), 0, 'the loose one and the two counted');
+  const noJade = await carrying([[PEARL.key, 3]]);
+  const short = await make(noJade);
+  assert.deepEqual([short.ok, short.error, short.material], [false, 'materials-short', RING_GEMS[2]], 'short before any ask');
+  assert.equal(noJade.raw.prepare('SELECT COUNT(*) AS n FROM prof_masters').get().n, 0);
+  assert.equal(noJade.pearlsLeft(), 3);
+  const gilt = await carrying([[PEARL.key, 3, 'gold'], [RING_GEMS[2], 1, 'gold']]);
+  const byGilt = await make(gilt);
   assert.equal(byGilt.ok, true, JSON.stringify(byGilt));
-  assert.equal(gilt.pearlsLeft(), 0, 'three of gold\'s the catalysts, the loose one the ring\'s');
+  assert.equal(gilt.pearlsLeft(), 0, 'Pearls bought with gold count where they stand');
 });

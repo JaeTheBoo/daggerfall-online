@@ -84,8 +84,8 @@ export function marketAffixesOf(raw) {
 
 /**
  * Whether a piece's lines (`[{ id, param?, value }]`, or none) carry every line asked (marketAffixesOf's): each its kind,
- * its param and at least its value. A made piece's lines are a Master's work's alone, read off its record; others carry
- * none, so any line asked leaves them out.
+ * its param and at least its value. A made piece's lines are read off its record: a Master's work's, or what the gems of
+ * its craft gave it. An older one has none, so any line asked leaves it out.
  * @param {ReadonlyArray<{ id: string, param?: any, value: number }> | null | undefined} lines
  * @param {ReadonlyArray<{ id: string, param: any, min: number }>} asked
  */

@@ -18,6 +18,7 @@ import { CURSOR_CSS } from '../plus/plusCursor.js';   // PLUS7: the gauntlet poi
 import { SIGIL_RUNE_TILE_URL } from '../sigilRune.js';   // SIGIL-UI: the rune in a sigil weapon's tile corner (AUDIT MERGE-PLUS D5: a picture, its outline drawn in)
 import { PROF_ACT_CSS } from '../professions/profActStyle.js';   // PROF-RETICLE: the acts on the crosshair, dressed
 import { MADE_BOX_CSS } from '../professions/madeBoxStyle.js';
+import { AFFIX_LIST_CSS, GEM_CRAFT_CSS } from '../professions/gemCraft/gemCraftStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
 import { plusDress, GRIMOIRE_DRESS, mountGrimoireDress } from '../grimoireDress.js';   // GRIM1: the Daggerfall Online Grimoire dress over the kit
 import { mountTextFont } from '../textFont.js';   // TEXT-FONT: the words' face and the names'
@@ -1150,7 +1151,7 @@ export const REFORGE_CSS = `/* ── LOOT9/LOOT10: THE REFORGE'S WINDOW (ui/ref
 .reforge-card .reforge-press, .imprint-card .imprint-press { width: auto; flex: 0 0 auto; }
 .reforge-card .hone-press { width: auto; flex: 0 0 auto; }   /* LOOT17: the hone's press, beside the line's Reforge */
 .reforge-card .reforge-detail { order: 1; flex: 1 0 100%; font-size: 0.85em; opacity: 0.8; }   /* AUDIT TECH1: a technique's "what a press does", the row under its line */
-@media (max-width: 720px) {
+${AFFIX_LIST_CSS}@media (max-width: 720px) {
   .reforge-tabs { padding: 6px 12px 0; }
   .broker-offer > .reforge-keep { grid-column: 3; grid-row: 3; }   /* the Broker's phone rule spans every press over two rows: Keep sat on Break it */
 }
@@ -1722,7 +1723,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .notice-writ { cursor: default; }
 .notice-writ .writ-kind { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #5b3c86; }
 .notice-writ .writ-need { margin: 0; font-size: 15px; line-height: 1.3; color: #1d150b; }
-.notice-writ .writ-pay, .notice-writ .writ-left { margin: 0; font-size: 13px; color: #4a3a25; }
+.notice-writ .writ-pay, .notice-writ .writ-left, .notice-writ .writ-gems { margin: 0; font-size: 13px; color: #4a3a25; }
 .notice-writ .writ-take { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-size: 12px; color: #5a4630; }
 /* WRIT-WALL (FIELD BUGS 2026-10-13e): what is held and no writ may spend, and why - under the Take, in the card's ink */
 .notice-writ .writ-walled { margin: 0; font-size: 12px; line-height: 1.35; font-style: italic; color: #6b3a22; overflow-wrap: anywhere; }
@@ -1910,10 +1911,6 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 /* PROF9: the pan on the fire - its bar runs raw to burnt (a pale dough, a browned crust, the char), the heat's window
    and marker over it; the window a shape as well as a colour (its edged band) */
 .prof-heatbar.prof-panbar { background: linear-gradient(90deg, #d9c9a0, #c79a58 40%, #9a5a24 62%, #5a2a14 82%, #1a0e08); }
-/* PROF10: the facet - the dial runs the stone's whole turn (dark stone, the light's window an edged band on it, the
-   bearing's marker), the stone itself turning beside it; under reduced motion it stands still */
-.prof-heatbar.prof-facetbar { background: linear-gradient(90deg, #2a3040, #4a5a78 50%, #2a3040); }
-.prof-gem { display: inline-block; min-width: 1.6em; text-align: center; color: #cfe3ff; font-weight: bold; }
 @media (pointer: coarse) { .prof-recipe { min-height: 40px; } }
 .prof-matline { flex: 1 1 220px; }
 @media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs, .prof-specs.three { grid-template-columns: 1fr; } }
@@ -2212,7 +2209,8 @@ button.packpick-tile[data-rarity]:hover { border-color: var(--rar); background-c
   .market-row b { white-space: normal; overflow-wrap: anywhere; } }
 @media (prefers-reduced-motion: reduce) { .prof-glint { animation: none; } .prof-toast { transition: none; } }
 ${PROF_ACT_CSS}
-${PROF_STATION_CSS}`;
+${PROF_STATION_CSS}
+${GEM_CRAFT_CSS}`;
 export const ITEM_FRAME_CSS = `
 /* ── RARITY-UI: THE TIER ON THE ICON'S FRAME ── */
 ${rarityVarsCss()}

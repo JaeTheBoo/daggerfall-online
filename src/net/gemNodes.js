@@ -21,12 +21,14 @@ const ROLL = Object.freeze({ east: 1, north: 2, gem: 3, quality: 4, count: 5 });
 /** A dungeon's rolls stand on its id alone: it has no second coordinate. */
 const NO_ROW = 0;
 const UNITS = 2 ** 32;
+/** How many times as often a Prospector finds a gem vein, on the surface and in a dungeon. */
+const PROSPECTOR_VEINS = 2;
 /** The narrowest edge of a square a node keeps clear of, as a share of the square. */
 const EDGE = 0.04;
 
 /**
  * A square's ground as a gem node reads it.
- * @typedef {{ x: number, y: number, day: number, seed?: number, climate: number, region?: number | null, confirmed?: boolean, jungle?: boolean, tables?: { gems?: import('./gemTables.js').GemTables } }} GemGround
+ * @typedef {{ x: number, y: number, day: number, seed?: number, climate: number, region?: number | null, confirmed?: boolean, jungle?: boolean, prospector?: boolean, tables?: { gems?: import('./gemTables.js').GemTables } }} GemGround
  * @typedef {{ slot: number, u: number, v: number, gem: string, quality: import('./gemVeins.js').GemQuality }} GemNode
  */
 
@@ -55,12 +57,24 @@ function nodeAt(kind, { x, y, day, seed = day }, slot, gem) {
   };
 }
 
-/** How many gem veins a square stands: its climate's average times its province's richness in veins, or none where its
+/** How many gem veins a square stands: its climate's average times its province's richness in veins, and twice that for a
+ *  Prospector, or none where its
  *  region holds no gem on that climate. @param {GemGround} ground */
-export function gemVeinCount({ x, y, day, seed = day, climate, region = null, confirmed = false, tables }) {
+export function gemVeinCount({
+  x,
+  y,
+  day,
+  seed = day,
+  climate,
+  region = null,
+  confirmed = false,
+  prospector = false,
+  tables,
+}) {
   const table = tableOf(tables);
   if (!confirmed || region === null || !gemsOnGround(table, region, climate).length) return 0;
-  return countOf((table.counts[climate] ?? 0) * richness(region, 'vein'), unit(GEM_VEIN, x, y, seed, 0, ROLL.count));
+  const average = (table.counts[climate] ?? 0) * richness(region, 'vein') * (prospector ? PROSPECTOR_VEINS : 1);
+  return countOf(average, unit(GEM_VEIN, x, y, seed, 0, ROLL.count));
 }
 
 /** One gem vein of a square, or null past its count. Its gem is drawn from its region's by weight.
@@ -111,13 +125,13 @@ export const amberTrees = (ground) => allOf(amberTreeCount(ground), (slot) => am
 /**
  * A dungeon's Diamond vein of a day, or null for none: one in a dungeon at most, only in a dungeon the game server
  * knows. `marker` and `bearing` say where it stands, as a dungeon's ore vein's do (nodeLaw.js dungeonVein).
- * @param {{ dungeon: number, day: number, slot?: number, confirmed?: boolean, tables?: GemGround['tables'] }} place
+ * @param {{ dungeon: number, day: number, slot?: number, confirmed?: boolean, prospector?: boolean, tables?: GemGround['tables'] }} place
  * @returns {{ slot: number, gem: string, quality: import('./gemVeins.js').GemQuality, marker: number, bearing: number } | null}
  */
-export function dungeonGemVein({ dungeon, day, slot = 0, confirmed = false, tables }) {
+export function dungeonGemVein({ dungeon, day, slot = 0, confirmed = false, prospector = false, tables }) {
   if (!confirmed || slot !== 0 || !dungeonOk(dungeon)) return null;
   const roll = (/** @type {number} */ what) => unit(DEEP_GEM_VEIN, dungeon, NO_ROW, day, slot, what);
-  if (roll(ROLL.count) >= tableOf(tables).dungeon) return null;
+  if (roll(ROLL.count) >= tableOf(tables).dungeon * (prospector ? PROSPECTOR_VEINS : 1)) return null;
   return {
     slot,
     gem: DUNGEON_VEIN_GEM,

@@ -2,7 +2,7 @@
 // The Market's jewellery and gem filters. The Market tab draws them and sends what a player picked, and the account
 // service reads the same picks into its query, so a page of results holds only what matches. Pure: both ends read it.
 
-import { JEWEL_METALS, JEWEL_PIECES, JEWELCRAFTING_RECIPES } from './recipeLaw.js';
+import { EVERY_JEWEL_PIECE, JEWEL_METALS, JEWELCRAFTING_RECIPES, RETIRED_JEWEL_RECIPES } from './recipeLaw.js';
 import { GEM_GRADE_WORDS, GEM_IDS, GEM_ROW_GRADES, gemId, gemTemplateOf } from '../systems/loot/gemGrades.js';
 
 /** The family a view files jewellery and loose gems under. */
@@ -12,7 +12,7 @@ export const GEM_FAMILY = 'gems';
 
 /** The accessories the filter offers, each `[id, name]`, in the bench's order. */
 export const JEWEL_PIECE_CHOICES = Object.freeze(
-  JEWEL_PIECES.map((piece) => Object.freeze(/** @type {[string, string]} */ ([piece.id, piece.word]))),
+  EVERY_JEWEL_PIECE.map((piece) => Object.freeze(/** @type {[string, string]} */ ([piece.id, piece.word]))),
 );
 /** The metals the filter offers, each `[id, name]`, plainest first. */
 export const JEWEL_METAL_CHOICES = Object.freeze(
@@ -46,7 +46,7 @@ export function jewelFilterOf(asked) {
  */
 export function jewelFilterRecipes({ piece, metal }) {
   const metalKey = JEWEL_METALS.find((row) => row.id === metal)?.key ?? null;
-  return JEWELCRAFTING_RECIPES.filter(
+  return [...JEWELCRAFTING_RECIPES, ...RETIRED_JEWEL_RECIPES].filter(
     (recipe) => (!piece || recipe.product === piece) && (!metalKey || recipe.metal === metalKey),
   ).map((recipe) => recipe.id);
 }

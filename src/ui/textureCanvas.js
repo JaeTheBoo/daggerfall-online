@@ -47,6 +47,7 @@ import {
   hasTextureReplacement,
   preloadTextureRecord,
 } from '../systems/textureReplacement.js';
+import { tintedForFinish } from '../characters/pieceFinish.js';
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js'; // DW3: the dye is part of the ask, so it is part of the key; DYE-ICON: and the classic arm dyes by it
 // The name rule lives with the READER (U54 moved it there): both this
 // module and scenes/shared.js need it, and neither can import the
@@ -243,7 +244,7 @@ export function requestIcon(archive, record, { scale = 2, onReady = null, dye = 
   swap
     .then((img) => {
       if (img) {
-        const canvas = color32Canvas(img, { scale });
+        const canvas = color32Canvas(tintedForFinish(img, dyeTarget), { scale });
         if (!canvas) {
           missed();
           return;

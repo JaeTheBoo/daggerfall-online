@@ -19,6 +19,7 @@ import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
 import { playerArchiveFor, resolvePaperdollRecord } from '../../characters/paperdoll/paperdollArt.js'; // AUDIT 17f: SetRace, one home; NT3 (F006): the record law too
 import { itemDyeColor, itemDyeTarget } from './itemDye.js';
+import { accessoryPicture } from '../../characters/pieceFinish.js';
 import { DYE_TARGETS } from '../../characters/dyes.js'; // PROF2: a new material's picture dyed on DFU's metal swatch
 import {
   customItemClass,
@@ -527,5 +528,7 @@ export function inventoryItemImage(item, identity = undefined) {
   // PROF3: a Repair Kit's picture is the Warhammer's, dyed by the metal it mends (the item's `kitMetal`, profTemplates.js kitDye)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
+  const accessory = accessoryPicture(item, { archive, record }); // one a jeweler made shows its metal
+  if (accessory) return accessory;
   return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
 }

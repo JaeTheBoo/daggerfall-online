@@ -13,12 +13,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
+import { T0, sessionStorageOf } from '../accountDb.mjs';
 import { recordOf, layRecord } from '../realmSeat.mjs';   // INT19: the pack's piece in the record the listing takes it out of
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { xpForRank, JEWEL_FEE, trackOf } from '../../src/net/professionLaw.js';
-import { recipeById, MASTERWORK, facetWindow, FACET_ACT, QUALITY_EFFECTS } from '../../src/net/recipeLaw.js';
+import { xpForRank, JEWEL_FEE } from '../../src/net/professionLaw.js';
+import { recipeById, MASTERWORK, QUALITY_EFFECTS } from '../../src/net/recipeLaw.js';
 import { mintPiece, mintPieces, craftedText, asMinted, JEWEL_KEPT_TEXT, pieceOfRecipe, jewelItem } from '../../src/systems/smithItems.js';
 import { materialLabel } from '../../src/systems/professions/profItems.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
@@ -35,358 +35,305 @@ import { MAX_ENCHANTMENTS } from '../../src/systems/enchanting.js';   // AUDIT P
 import { pieceLines } from '../../src/net/recipeLaw.js';   // AUDIT PROF-541 R2-C4
 import { scrollerToolTipText } from '../../src/ui/item/itemScroller.js';
 import { itemPowerLines } from '../../src/ui/enhanced/enhancedInventory.js';
-import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, setDownProfAct, profActUnderWay, _jewelForTests, _cookForTests,
-  PROF_STATIONS, stationColdLine, JEWEL_COLD_LINE, FACET_DOWN_LINE, jewelRecipes, jewelPointsLine,
-} from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage, setDownProfAct, profActUnderWay, _jewelForTests, _cookForTests, PROF_STATIONS, stationColdLine, JEWEL_COLD_LINE } from '../../src/ui/professions/profPages.js';
+import { crafted, grindAll, hostStations, later, openPage, pickGem } from '../craftStation.mjs';
+import { standJeweler } from '../jewelStand.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const noWait = () => Promise.resolve();
-const tick = () => new Promise((r) => setImmediate(r));
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 const PROV = '0123456789abcdef';
 const DF = 17;
 const HUBS = { [DF]: [207, 212], 23: [590, 166] };
-const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-/** The service's dice steered: every four-byte draw all `b` while `fn` runs. */
-async function steered(b, fn) {
-  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
-  try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
-}
-// the act loops' capture listeners on the document, heard as a browser dispatches them (a stopImmediatePropagation ends it)
-const docKeys = new Set();
+// the act's capture listeners on the document, heard as a browser dispatches them (a stopImmediatePropagation ends it)
+const heard = { keydown: new Set(), keyup: new Set() };
 const realAdd = document.addEventListener, realRemove = document.removeEventListener;
-document.addEventListener = (t, f, c) => { if (t === 'keydown') docKeys.add(f); return realAdd.call(document, t, f, c); };
-document.removeEventListener = (t, f, c) => { if (t === 'keydown') docKeys.delete(f); return realRemove?.call(document, t, f, c); };
-const key = (ev) => {
+document.addEventListener = (type, listener, how) => { heard[type]?.add(listener); return realAdd.call(document, type, listener, how); };
+document.removeEventListener = (type, listener, how) => { heard[type]?.delete(listener); return realRemove?.call(document, type, listener, how); };
+const key = ({ type = 'keydown', ...more }) => {
   let stopped = false;
-  const e = { code: 'Space', target: document.body, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; }, ...ev };
-  for (const f of [...docKeys]) { if (stopped) break; f(e); }
-  return e;
+  const event = { code: 'Space', target: document.body, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; }, ...more };
+  for (const listener of [...heard[type]]) { if (stopped) break; listener(event); }
 };
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-
-/** The Stores page drawn into the document, and its buttons. */
-function pageOf(draw0 = drawStoresPage) {
-  let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, kit); };
-  draw();
-  return {
-    draw, text: () => root.textContent, buttons: () => [...root.querySelectorAll('button')], root: () => root,
-    button: (label) => [...root.querySelectorAll('button')].find((b) => b.textContent === label) ?? null,
-    recipe: (prefix) => [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith(prefix)) ?? null,
-    family: (word) => [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-family') && b.textContent.replace(/ \u2605$/, '') === word) ?? null,   // PIN MOVED (CRAFT-HALL): a base with a first-time bonus to earn carries a star
-    box: (words) => [...root.querySelectorAll('label')].find((l) => l.textContent.includes(words))?.querySelector('input') ?? null,
-    done() { root?.remove?.(); },
-  };
-}
-/** The stone turned `off` degrees past the light (0: on it) and the turn stopped with the page's own button. */
-function facet(page, off = 0) {
-  const a = _jewelForTests().act;
-  assert.ok(a, 'the facet under way');
-  a.tick(Math.max(0.001, (a.state.light + off - a.bearing) / FACET_ACT.degPerS));
-  page.button('Stop the turn').onclick();
-}
-/** A piece the facet asked, answered. */
-async function settled() {
-  for (let i = 0; i < 400 && _jewelForTests().crafting; i++) await new Promise((r) => setTimeout(r, 5));
-  for (let i = 0; i < 4; i++) await tick();
-}
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF10 DONE WHEN: a Gold Ruby Ring cut with a clean facet at a Gem Store\'s bench from the Stores\' Gold and Ruby (Jewelcrafting XP and the first time\'s 500), into the pack as DFU\'s own Ring carrying Gold\'s and the gem\'s points (2,160) to the item maker; a Gemcutter\'s ring at +30%, listed and minted again from the market with its hand; a Lapidary\'s Siege-cracked Gem set as a Diamond - through the real Worker', async (t) => {
+test('PROF10 DONE WHEN: a Gold Ring with two gems, ground clean at a Gem Store\'s bench from the Stores\' Gold and gems, into the pack as DFU\'s own Ring with Gold\'s points and three affixes, two from its gems; a second one, asked with Quick craft and no gems, listed and minted again from the market', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
-  setPref('gentleActs', false);
-  resetProfPages();
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
-  const raw = s.env.DB._raw;
+  const s = await standJeweler({ now: () => NOON });
   const mac = await s.seated('Mac');
-  const give = (m, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
-    ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, m, qty);
-  const track = (xp, spec50 = null, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'jewelcrafting', ?, ?, ?, ?)
-    ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec50 = excluded.spec50, spec100 = excluded.spec100`).run(mac.id, mac.character, xp, spec50, spec100, NOON);
-  track(xpForRank(25));
-  give('metal:gold', 1); give('gem:ruby', 1);
+  s.setXp(mac, xpForRank(25));
+  s.stock(mac, 'ring:gold:set', 2);
+  s.give(mac, 'gem:ruby', 'own', 1);
+  s.give(mac, 'gem:flawless-emerald', 'own', 1);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
-  const player = { items: [], gold: 500 };
-  const paid = [];
-  setProfessionsPages({
-    book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), jeweller: () => ({ kind: 'shop', fee: JEWEL_FEE }), facetBand: () => 1, purse: () => player.gold,
-    craft: async (recipe, opts) => {
-      const r = await steered(0x80, () => book.craft(recipe, { ...opts, name: 'Silverthorn', fee: JEWEL_FEE }, (data, kept) => { for (const it of mintPieces(data)) player.items.push(it); paid.push(kept?.fee); }));
-      return { ok: r.ok, text: r.ok ? `${craftedText(mintPieces(r.data))} (+${r.data.xp.toLocaleString('en')} Jewelcrafting XP).` : accountRefusalText(r.error) };   // the world's words, professionName('jewelcrafting')
+  const pack = [], paid = [];
+  hostStations({
+    stations: { jeweller: { kind: 'shop', fee: JEWEL_FEE } },
+    over: {
+      book, name: materialLabel, gemsOpen: (wake) => book.regional.gemCraftingOpen(wake), smelt: undefined,
+      craft: async (recipe, asked) => {
+        const mint = (data, kept) => { pack.push(...mintPieces(data)); paid.push(kept?.fee); };
+        const r = await book.craft(recipe, { ...asked, name: 'Silverthorn', fee: JEWEL_FEE }, mint);
+        return { ok: r.ok, text: r.ok ? `${craftedText(mintPieces(r.data))}.` : accountRefusalText(r.error) };
+      },
     },
   });
-  const page = pageOf();
+  const page = openPage();
   try {
-    assert.match(page.text(), /The Jeweler's Bench/);
-    assert.match(page.text(), /The Jeweler's BenchJewelcraftingApprentice 25[^]*?The jeweler's bench - 50 gold a piece\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    page.family('Gold').onclick();
-    page.recipe('Gold Ruby Ring').onclick();
-    assert.match(page.text(), /Gold Ruby Ring - rank 25Gold 1 \/ 1 \(1 stored\)Ruby 1 \/ 1 \(1 stored\)/);
-    assert.match(page.text(), /2,160 enchantment points \(\+20%\)\. The item maker spends them, beside a Masterwork's own enchantment\./);
-    // PIN MOVED (CRAFT-FIRST-SHOWN, FIELD BUGS 2026-10-15f): the XP its own line under the odds, the first's share with it
-    assert.match(page.text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(25\) is above the recipe's \(25\)\. Stop every turn where the stone catches the light to raise the result one quality\.60 Jewelcrafting experience, plus a 2,000 first-time bonus\./);   // PIN MOVED (CRAFT-HALL): the real Worker says it is still to earn   // PIN MOVED (CRAFT3): a jewel's XP is Smithing's; PLAIN-ODDS's odds; VOICE2's experience line
-    page.button('Craft').onclick();
+    assert.match(page.text(), /The Jeweler's BenchJewelcraftingApprentice 25[^]*?The jeweler's bench - 50 gold a piece\./);
+    page.pattern('Ring').onclick();
+    page.choice('Gold').onclick();
+    for (let tries = 0; tries < 200 && !page.sockets().length; tries += 1) { await later(5); page.draw(); }   // the page asks once whether gems are open to this account
+    assert.match(page.text(), /Gold Ring - rank 25/);
+    assert.deepEqual(page.sockets().map((socket) => socket.disabled), [false, false, true], 'Gold holds two gems');
+    pickGem(page, 0, 'Ruby');
+    pickGem(page, 1, 'Flawless Emerald');
+    assert.match(page.text(), /2,340 enchantment points/, 'Gold\'s 30% over the Ring\'s 1,800');
+    assert.match(page.text(), /60 Jewelcrafting experience, plus a 2,000 first-time bonus\./);
+    page.button('Grind the 2 gems').onclick();
     assert.equal(profActUnderWay(), true);
-    assert.match(page.text(), /The facet \(Gold Ruby Ring\) - stop the turn where the stone catches the light \(Space\): 5 facets/);
-    for (let i = 0; i < 5; i++) facet(page);
-    await settled();
+    await grindAll();
     assert.equal(profActUnderWay(), false);
-    assert.equal(player.items.length, 1);
-    const [ring] = player.items;
-    assert.deepEqual([ring.group, ring.templateIndex, ring.name, ring.recipe, ring.maker, ring.quality, ring.enchantmentPoints], ['Jewellery', 135, 'Gold Ruby Ring', 'ring:gold:ruby', 'Silverthorn', 2, 2160], 'margin 0\'s middle (Standard) and a clean facet: Fine');
+    assert.equal(pack.length, 1, page.text());
+    const [ring] = pack;
+    assert.deepEqual([ring.group, ring.templateIndex, ring.recipe, ring.maker, ring.affixes.length, ring.chaos],
+      ['Jewellery', 135, 'ring:gold:set', 'Silverthorn', 3, ring.chaos]);
+    assert.ok(ring.name.includes('Gold Ring') || ring.quality === MASTERWORK, ring.name);
+    assert.ok(ring.quality >= 1, 'a clean wheel at margin 0 is Standard or better');
+    const tables = ring.affixes.map((affix) => affix.gemTable);
+    assert.ok(tables.includes('emerald') && tables.includes('ruby'), 'an affix from each gem, and one of no gem');
     assert.match(ring.provenance, /^[0-9a-f]{16}$/);
-    assert.equal(itemEnchantmentPower(ring), 2160, 'the item maker reads the piece\'s own points');
-    assert.equal(itemEnchantmentPower({ group: 'Jewellery', templateIndex: 135 }), 1800, 'a looted Ring its template\'s');
-    assert.deepEqual([book.track('jewelcrafting').profession, book.track('jewelcrafting').xp, book.track('smithing').xp], ['jewelcrafting', xpForRank(25) + 60 + 2000, 0], 'the Ring credits Jewelcrafting, and Smithing nothing');
-    assert.deepEqual([book.held('metal:gold'), book.held('gem:ruby'), paid], [0, 0, [JEWEL_FEE]], 'the fee kept with the craft and paid as it was minted');
-    assert.match(page.text(), /You made a Fine Gold Ruby Ring \(\+2,060 Jewelcrafting XP\)\./);
-    // A GEMCUTTER'S: the gem +20%, the ring +30% - listed, and minted again from the market with its hand
-    track(xpForRank(50), 'gemcutter');
-    give('metal:gold', 1); give('gem:ruby', 1);
-    assert.equal((await book.refresh({ force: true })).ok, true);
-    page.draw();
-    page.recipe('Gold Ruby Ring').onclick();
-    assert.match(page.text(), /2,340 enchantment points \(\+30%\) - a Gemcutter's gem\./);
-    page.button('Quick craft').onclick();
-    await settled();
-    const cut = player.items[1];
-    assert.deepEqual([cut.enchantmentPoints, itemEnchantmentPower(cut)], [2340, 2340]);
-    raw.prepare('INSERT INTO marks (account, balance) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET balance = excluded.balance').run(mac.id, 100);
-    // PIN MOVED (INT19, Integrity-Arc section 7): the pack is the record's - its checkpoint wrote the ring there
-    layRecord(s.env, mac.character, { ...recordOf(s.env, mac.character), items: [JSON.parse(JSON.stringify(cut))] });
-    const l = await s.call('/v1/market/list', { character: mac.character, region: DF, kind: 'piece', provenance: cut.provenance, wear: 1000, price: 25, hubs: HUBS, rid: 'jewel-list-01' }, mac.secret);
-    assert.equal(l.status, 200, JSON.stringify(l.body));
-    const crafted = await s.call('/v1/market/read', { character: mac.character, region: DF, view: 'crafted', family: 'jewellery', hubs: HUBS }, mac.secret);
-    const piece = crafted.body.rows.find((x) => x.piece?.provenance === cut.provenance)?.piece;
-    assert.equal(piece?.hand, 2);
+    assert.deepEqual([book.track('jewelcrafting').xp, book.track('smithing').xp], [xpForRank(25) + 60 + 2000, 0]);
+    assert.deepEqual([book.held('metal:gold'), book.held('gem:ruby'), book.held('gem:flawless-emerald'), paid], [1, 0, 0, [JEWEL_FEE]]);
+    // the sockets keep their gems and say there is none left: the second ring is made without them
+    assert.equal(page.button('Grind the 2 gems').disabled, true);
+    for (const place of [0, 1]) {
+      page.sockets()[place].onclick();
+      [...document.body.querySelectorAll('button')].find((button) => button.textContent === 'Leave it empty').onclick();
+    }
+    assert.equal(page.button('Quick craft'), null, 'with no gem to grind there is one button');
+    page.button('Make the piece').onclick();
+    await crafted();
+    const plain = pack[1];
+    assert.deepEqual([plain.affixes.length, plain.affixes.every((affix) => affix.strength === 'minor'), plain.enchantmentPoints], [3, true, 2340]);
+    s.fund(mac, 100);
+    layRecord(s.env, mac.character, { ...recordOf(s.env, mac.character), items: [JSON.parse(JSON.stringify(plain))] });
+    const listed = await s.call('/v1/market/list', { character: mac.character, region: DF, kind: 'piece', provenance: plain.provenance, wear: 1000, price: 25, hubs: HUBS, rid: 'jewel-list-01' }, mac.secret);
+    assert.equal(listed.status, 200, JSON.stringify(listed.body));
+    const read = await s.call('/v1/market/read', { character: mac.character, region: DF, view: 'crafted', family: 'jewellery', hubs: HUBS }, mac.secret);
+    const piece = read.body.rows.find((row) => row.piece?.provenance === plain.provenance)?.piece;
     const again = mintPiece(piece, piece.provenance);
-    assert.deepEqual([again.name, again.enchantmentPoints, again.quality, asMinted(again)], [cut.name, 2340, cut.quality, true], 'the market\'s piece is the jeweller\'s, its hand carried');
-    // A LAPIDARY'S: a Siege-cracked Gem set as a Diamond
-    track(xpForRank(100), 'gemcutter', 'lapidary');
-    give('metal:platinum', 1); give('gem:siege', 1);
-    assert.equal((await book.refresh({ force: true })).ok, true);
-    page.draw();
-    page.family('Platinum').onclick();
-    assert.equal(page.recipe('Platinum Diamond Ring').textContent, 'Platinum Diamond Ringcan make now', 'a cracked gem in hand makes it');
-    page.recipe('Platinum Diamond Ring').onclick();
-    assert.match(page.text(), /Diamond 0 \/ 1 \(0 stored\)/);
-    assert.equal(page.button('Quick craft').disabled, true, 'no Diamond, no cracked gem chosen');
-    const box = page.box('Set a Siege-cracked Gem as the Diamond (1 stored)');
-    box.checked = true; box.onchange();
-    assert.match(page.text(), /Siege-cracked Gem 1 \/ 1 \(1 stored\)/);
-    page.button('Quick craft').onclick();
-    await settled();
-    const lap = player.items[2];
-    assert.deepEqual([lap?.recipe, lap?.quality, lap?.enchantmentPoints, book.held('gem:siege')], ['ring:platinum:diamond', 3, Math.floor(1800 * 1.4), 0], 'a Diamond Ring - margin 45\'s middle, Superior; its points Platinum\'s and the gem a Gemcutter\'s (the choice at 50 stands): +40%');
-    assert.ok(lap.name.includes('Platinum Diamond Ring'), lap.name);
-  } finally { page.done(); setProfessionsPages(null); }
+    assert.deepEqual([again.name, again.affixes, again.quality, asMinted(again)], [plain.name, plain.affixes, plain.quality, true], 'the market\'s piece is the jeweler\'s');
+  } finally { page.close(); }
 });
 
 // ─── THE PAGE ────────────────────────────────────────────────────────
 
-/** The Stores page over a stub book - the bench where `bench` says, Jewelcrafting at `rank` under `specs`. */
-function stubPages({ bench = { kind: 'shop', fee: JEWEL_FEE }, rank = 0, specs = { 50: null, 100: null }, held: heldIn = {}, purse = 1000, over = {} } = {}) {
-  resetProfPages();
-  setPref('gentleActs', false);
-  const held = new Map(Object.entries({ 'metal:silver': 9, 'gem:ruby': 9, ...heldIn }));
-  // PIN MOVED (CRAFT3): the book's tracks are the crafts' - a discipline asked is its craft's (profBook.js track maps through trackOf)
-  const tracks = new Map([['jewelcrafting', { profession: 'jewelcrafting', xp: xpForRank(rank), rank, specs }], ['provisioning', { profession: 'provisioning', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
-  const book = {
-    state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
-    held: (k) => held.get(k) ?? 0, store: (k) => ({ material: k, own: held.get(k) ?? 0, bought: 0 }),
-    track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, materials: () => [], pendingWithdrawals: 0, pendingCrafts: 0,   // PIN MOVED (CRAFT3): as the book's
-    choose: async () => ({ ok: true }),
-  };
-  const calls = [];
-  setProfessionsPages({
-    book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), jeweller: () => bench, facetBand: () => 1, purse: () => purse,
-    craft: async (r, o) => { calls.push(['craft', r, o.clean, o.heartwood === true, o.cracked === true]); return { ok: true, text: 'cut' }; },
-    ...over,
-  });
-  return { book, calls, held, tracks };
-}
+const JEWEL_GOODS = Object.freeze({ 'metal:silver': 9, 'metal:gold': 9, 'metal:platinum': 9, 'leather:cured': 9, 'gem:ruby': 3, 'gem:perfect-diamond': 1, 'gem:flawed-jade': 2 });
+/** The bench with goods for every piece, the jeweler at `rank`. */
+const bench = ({ rank = 100, specs = { 50: null, 100: null }, held = JEWEL_GOODS, ...more } = {}) =>
+  hostStations({ held, ranks: { jewelcrafting: rank }, specs: { jewelcrafting: specs }, ...more });
+/** What the last craft was asked with. */
+const lastCraft = (calls) => { const { id, asked } = calls.at(-1); return [id, asked.clean, asked.gems ?? []]; };
 
-test('PROF10 pages: The Jeweler\'s Bench - away, the word; at a Pawn Shop or a Gem Store its fee; the eight pieces and a piece\'s bases; the recipes with their ranks; every facet caught asks the piece clean, one lost not, one let go round not; Quick craft plain; Gentle acts plain; the purse short; a home\'s bench', async () => {
-  let { calls } = stubPages({ bench: null });
-  let page = pageOf();
+test('PROF10 pages: The Jeweler\'s Bench - away, the word; six pieces in three metals; the metal says its gems and its points; the purse short; a home\'s bench asks no fee', () => {
+  bench({ stations: { jeweller: null } });
+  let page = openPage();
   try {
     assert.deepEqual([...PROF_STATIONS], ['forge', 'workbench', 'loom', 'mason', 'jeweller']);
     assert.equal(stationColdLine('jeweller'), JEWEL_COLD_LINE);
-    assert.match(JEWEL_COLD_LINE, /Jewelcrafting is done online, from your Crafting page/);   // PIN MOVED (CRAFT-HALL): the stations are worked from the Crafting page
     assert.match(page.text(), /The Jeweler's BenchJewelcrafting is done at a jeweler's bench: a Pawn Shop's or a Gem Store's \(50 gold a piece\), or your own home's\./);
-    assert.equal(page.recipe('Silver Ring'), null, 'no piece offered away from a bench');
-    page.done();
-    ({ calls } = stubPages());
-    page = pageOf();
-    const benchFamilies = () => { const f = page.buttons().filter((b) => b.className.includes('prof-family')); return f.slice(f.findIndex((b) => b.textContent === 'Ring')); };
-    // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): and the gems' grades, the plain shown (test/systems/clothgems_jewel.test.js)
-    assert.deepEqual(benchFamilies().map((b) => b.textContent), ['Ring', 'Mark', 'Bracelet', 'Bracer', 'Amulet', 'Torc', 'Cloth Amulet', 'Wand', 'Silver', 'Gold', 'Platinum',
-      'Chipped', 'Flawed', 'Plain gems', 'Flawless', 'Perfect']);
-    assert.deepEqual(page.buttons().filter((b) => b.className.includes('prof-recipe')).map((b) => b.textContent).slice(0, 4),
-      ['Silver Ringcan make now', 'Silver Ruby Ringcan make now', 'Silver Emerald Ringneeds materials', 'Silver Sapphire Ringneeds materials']);
-    assert.equal(page.buttons().filter((b) => b.className.includes('prof-recipe')).length, 10, 'the plain Ring and a gem each');
-    assert.deepEqual(jewelRecipes('ring', 'gold').map((r) => r.id).slice(0, 2), ['ring:gold', 'ring:gold:ruby']);
-    page.family('Gold').onclick();
-    assert.equal(page.recipe('Gold Ring').textContent, 'Gold Ringrank 25');
-    page.family('Wand').onclick();
-    assert.deepEqual(benchFamilies().slice(8, 10).map((b) => b.textContent), ['Ironwood', 'Ghostwood']);   // PIN MOVED (CLOTH-GEMS): the grades after them
-    assert.equal(page.recipe('Ironwood Ruby Wand').textContent, 'Ironwood Ruby Wandrank 70');
-    page.family('Cloth Amulet').onclick();
-    assert.equal(benchFamilies().length, 8 + 5, 'the Cloth Amulet\'s Linen, no row of its own - PIN MOVED (CLOTH-GEMS): its gems\' five grades');
-    assert.equal(page.recipe('Ruby Cloth Amulet').textContent, 'Ruby Cloth Amuletneeds materials');
-    page.family('Ring').onclick();
-    page.recipe('Silver Ruby Ring').onclick();
-    assert.match(page.text(), /Silver Ruby Ring - rank 0metal:silver 1 \/ 1 \(9 stored\)gem:ruby 1 \/ 1 \(9 stored\)/);
-    assert.match(page.text(), /1,980 enchantment points \(\+10%\)\. The item maker spends them, beside a Masterwork's own enchantment\./);
-    // the facet: five caught, clean
-    page.button('Craft').onclick();
-    assert.deepEqual([page.recipe('Silver Ring').disabled, page.family('Gold').disabled, page.button('Quick craft')], [true, true, null], 'nothing else picked while the stone turns');
-    assert.deepEqual([_jewelForTests().act.state.need, _jewelForTests().act.state.half], [5, facetWindow(0) / 2]);
-    for (let i = 0; i < 5; i++) facet(page);
-    await tick(); await tick();
-    assert.deepEqual(calls.at(-1), ['craft', 'ring:silver:ruby', true, false, false]);
-    // one lost: not clean
-    page.draw();
-    page.button('Craft').onclick();
-    facet(page); facet(page, 30); facet(page); facet(page); facet(page);
-    await tick(); await tick();
-    assert.deepEqual(calls.at(-1), ['craft', 'ring:silver:ruby', false, false, false], 'a facet stopped in the dark: not clean');
-    // one let go round twice - the loop's own frame ends the act
-    page.draw();
-    page.recipe('Silver Ring').onclick();
-    page.button('Craft').onclick();
-    assert.equal(_jewelForTests().act.state.need, 3, 'a plain piece\'s three');
-    facet(page); facet(page);
-    const a = _jewelForTests().act;
-    a.tick((720 - a.state.turned) / FACET_ACT.degPerS + 0.01);
-    assert.deepEqual([a.state.done, a.report().passed, a.report().clean], [true, 1, false]);
-    for (let i = 0; i < 6 && _jewelForTests().act; i++) await new Promise((r) => setTimeout(r, 20));
-    await tick();
-    assert.deepEqual([_jewelForTests().act, calls.at(-1)], [null, ['craft', 'ring:silver', false, false, false]], 'the bench\'s own frame ends the act and asks the piece, not clean');
-    // Quick craft: no facet, plain
-    page.draw();
+    assert.equal(page.pattern('Ring'), null, 'no piece offered away from a bench');
+    page.close();
+    bench({ rank: 25 });
+    page = openPage();
+    const tabs = page.buttons().filter((button) => button.className.includes('prof-family')).map((button) => button.textContent);
+    assert.deepEqual(tabs.slice(tabs.indexOf('Make jewelry')), ['Make jewelry', 'Combine gems']);
+    assert.deepEqual(page.buttons().filter((button) => button.className.includes('prof-recipe')).map((button) => button.querySelector('b').textContent), ['Ring', 'Mark', 'Bracelet', 'Bracer', 'Amulet', 'Torc'], 'no Cloth Amulet and no Wand');
+    page.pattern('Torc').onclick();
+    const metals = page.buttons().filter((button) => button.parentNode.className.includes('prof-made')).map((button) => button.textContent);
+    assert.deepEqual(metals, ['Silver1 gem', 'Gold2 gems, +30% points', 'PlatinumOpens at rank 55']);
+    page.choice('Platinum').onclick();
+    assert.equal(page.button('Make the piece').disabled, true, 'past the rank');
+    page.close();
+    bench({ stations: { jeweller: { kind: 'shop', fee: JEWEL_FEE } }, over: { purse: () => 20 } });
+    page = openPage();
+    page.pattern('Ring').onclick();
+    assert.match(page.text(), /The jeweler asks 50 gold a piece; you carry 20\./);
+    assert.equal(page.button('Make the piece').disabled, true);
+    page.close();
+    bench({ over: { purse: () => 0 } });
+    page = openPage();
+    assert.match(page.text(), /Your jeweler's bench\./);
+    page.pattern('Ring').onclick();
+    assert.equal(page.button('Make the piece').disabled, false, 'a home\'s asks no fee');
+  } finally { page.close(); }
+});
+
+test('PROF10 pages: the sockets and what goes into the piece - a gem chosen in its window, its card with the odds of its five results and the affixes behind each; the same gem set no more often than it is held; a closed socket names the metal that opens it; gems shut, the sockets gone', () => {
+  bench();
+  let page = openPage();
+  try {
+    page.pattern('Ring').onclick();
+    page.choice('Gold').onclick();
+    assert.match(page.text(), /First gemChoose a gem\+Second gemChoose a gemThird gemOpens with PlatinumGold Ring2,340 enchantment pointsUsually Magic: three Minor affixes/);
+    assert.match(page.text(), /Every piece has three affixes\. Without a gem, they are Minor and random\./);
+    pickGem(page, 0, 'gem:perfect-diamond');
+    assert.match(page.text(), /gem:perfect-diamondDefense/);
+    page.sockets()[1].onclick();
+    const same = [...document.body.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === 'gem:perfect-diamond, 0 left');
+    assert.equal(same.disabled, true, 'the only Perfect Diamond is in the first socket');
+    [...document.body.querySelectorAll('button')].find((button) => button.textContent === 'Close').onclick();
+    assert.match(page.text(), /Minor8%Good32%Strong40%Prized15%Chaos5%/, 'a Perfect gem\'s odds');
+    assert.match(page.text(), /Usually Magic or Rare/);
+    assert.match(page.text(), /The other two affixes are Minor and random/);
+    const strong = page.nodes('li').map((row) => row.textContent);
+    page.buttons().find((button) => button.className.includes('gem-tone-chaos')).onclick();
+    const chaos = page.nodes('li').map((row) => row.textContent);
+    assert.equal(chaos.length, 9, 'the nine results of chaos');
+    assert.notDeepEqual(chaos, strong);
+    assert.match(chaos[0], /^Wild: three Strong affixes/);
+    page.choice('Platinum').onclick();
+    assert.equal(page.sockets().every((socket) => !socket.disabled), true, 'the gem kept, the third place open');
+    assert.match(page.text(), /gem:perfect-diamondDefense/);
+    page.close();
+    bench({ gemsOpen: false });
+    page = openPage();
+    page.pattern('Ring').onclick();
+    assert.equal(page.sockets().length, 0);
+    assert.match(page.text(), /Gems cannot be set right now\./);
+    assert.ok(page.button('Make the piece'), 'and the piece is still made');
+  } finally { page.close(); }
+});
+
+test('PROF10 pages: the grinding - a stone a gem, every facet smooth asks the piece clean, one too deep does not; Quick craft and Gentle acts skip the wheel; nothing else is picked while it turns', async () => {
+  const { calls } = bench({ rank: 0 });
+  const page = openPage();
+  try {
+    page.pattern('Ring').onclick();
+    pickGem(page, 0, 'gem:ruby');
+    page.button('Grind the gem').onclick();
+    assert.deepEqual([page.pattern('Mark').disabled, page.choice('Combine gems').disabled, page.sockets()[0].disabled, page.button('Quick craft')], [true, true, true, null]);
+    assert.match(page.text(), /gem:ruby: facet 1 of 4/);
+    await grindAll();
+    assert.deepEqual(lastCraft(calls), ['ring:silver:set', true, ['gem:ruby']]);
+    page.button('Grind the gem').onclick();
+    await grindAll(1);
+    assert.deepEqual(lastCraft(calls), ['ring:silver:set', false, ['gem:ruby']], 'one facet too deep');
     page.button('Quick craft').onclick();
-    await tick();
-    assert.deepEqual([_jewelForTests().act, calls.at(-1)], [null, ['craft', 'ring:silver', false, false, false]]);
-    // Gentle acts: Craft is plain, no facet
+    await crafted();
+    assert.deepEqual(lastCraft(calls), ['ring:silver:set', false, ['gem:ruby']]);
+    assert.equal(calls.length, 3);
     setPref('gentleActs', true);
     page.draw();
-    page.button('Craft').onclick();
-    await tick();
-    assert.deepEqual([_jewelForTests().act, calls.length], [null, 5]);
-    setPref('gentleActs', false);
-    page.done();
-    // the purse short; a home's bench
-    stubPages({ purse: 20 });
-    page = pageOf();
-    page.recipe('Silver Ring').onclick();
-    assert.match(page.text(), /The jeweler asks 50 gold a piece; you carry 20\./);
-    assert.equal(page.button('Craft').disabled, true);
-    page.done();
-    stubPages({ bench: { kind: 'home', fee: 0 }, purse: 0 });
-    page = pageOf();
-    assert.match(page.text(), /The Jeweler's BenchJewelcraftingNovice 0[^]*?Your jeweler's bench\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    page.recipe('Silver Ring').onclick();
-    assert.equal(page.button('Craft').disabled, false, 'a home\'s asks no fee');
-  } finally { page.done(); setProfessionsPages(null); setPref('gentleActs', false); }
+    assert.equal(page.button('Quick craft'), null);
+    page.button('Make the piece').onclick();
+    await crafted();
+    assert.deepEqual([calls.length, _jewelForTests().act], [4, null], 'Gentle acts: no wheel');
+  } finally { page.close(); setPref('gentleActs', false); }
 });
 
-test('PROF10 pages: a Wand\'s Heartwood for a plank and a Lapidary\'s Siege-cracked Gem for its gem - offered where held, each carried to the craft as the facet began; the cracked gem a Lapidary\'s alone; the odds a Master Jeweler\'s', async () => {
-  let { calls } = stubPages({ rank: 100, specs: { 50: null, 100: 'lapidary' }, held: { 'plank:ironwood': 1, 'wood:heartwood': 1, 'gem:siege': 2, 'gem:ruby': 0 } });
-  let page = pageOf();
+test('PROF10 pages: the odds in their boxes - a Master Jeweler\'s, the steps a guild hall adds, whole ones alone', () => {
+  bench({ specs: { 50: null, 100: 'master-jeweller' } });
+  let page = openPage();
   try {
-    page.family('Wand').onclick();
-    page.recipe('Ironwood Ruby Wand').onclick();
-    assert.match(page.text(), /plank:ironwood 1 \/ 2 \(1 stored\)gem:ruby 0 \/ 1 \(0 stored\)/);
-    assert.equal(page.button('Craft').disabled, true);
-    const wood = page.box('Use a Heartwood for a plank');
-    wood.checked = true; wood.onchange();
-    const crack = page.box('Set a Siege-cracked Gem as the Ruby (2 stored)');
-    crack.checked = true; crack.onchange();
-    assert.match(page.text(), /plank:ironwood 1 \/ 1 \(1 stored\)gem:siege 1 \/ 1 \(2 stored\)wood:heartwood 1 \/ 1 \(1 stored\)/);
-    assert.match(page.text(), /Quality chances: Standard 20% \| Fine 50% \| Superior 28% \| Masterwork 2%\. They get better the further your rank \(100\) is above the recipe's \(70\)\./, 'a Lapidary\'s odds: no Masterwork points');   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-    page.button('Craft').onclick();
-    assert.deepEqual([page.box('Use a Heartwood for a plank').disabled, page.box('Set a Siege-cracked Gem').disabled], [true, true], 'held as the facet began');
-    assert.equal(_jewelForTests().act.state.half, facetWindow(100) / 2, 'a Master\'s window, 15 degrees');
-    for (let i = 0; i < 5; i++) facet(page);
-    await tick(); await tick();
-    assert.deepEqual(calls.at(-1), ['craft', 'wand:ironwood:ruby', true, true, true]);
-    page.done();
-    // a Master Jeweler: no cracked gem offered, the odds his
-    ({ calls } = stubPages({ rank: 100, specs: { 50: null, 100: 'master-jeweller' }, held: { 'gem:siege': 2 } }));
-    page = pageOf();
-    page.family('Ring').onclick();
-    page.recipe('Silver Emerald Ring').onclick();
-    assert.equal(page.box('Set a Siege-cracked Gem'), null);
-    assert.equal(page.recipe('Silver Emerald Ring').textContent, 'Silver Emerald Ringneeds materials');
-    page.recipe('Silver Ruby Ring').onclick();
-    assert.match(page.text(), /Quality chances: Fine 35% \| Superior 52% \| Masterwork 13%\. They get better the further your rank \(100\) is above the recipe's \(0\)\./);   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-    page.button('Quick craft').onclick();
-    await tick();
-    assert.deepEqual(calls.at(-1), ['craft', 'ring:silver:ruby', false, false, false]);
-  } finally { page.done(); setProfessionsPages(null); }
-});
-
-test('PROF10 pages: the facet\'s keys - Space stops the turn (a held key\'s repeat nothing); Escape sets the stone down (nothing spent, said); the page shut under it lets it go; one act a page - the fire\'s pan holds the bench, and the bench the pan', async () => {
-  const { calls } = stubPages({ held: { 'food:meat': 9, 'food:mushroom': 9, 'p1:13': 9 }, over: { fire: () => ({ kind: 'fire', fee: 0 }), panBand: () => 1, skillet: () => false } });
-  const page = pageOf();
-  try {
-    page.family('Ring').onclick();
-    page.recipe('Silver Ring').onclick();
-    page.button('Craft').onclick();
-    for (let i = 0; i < 3; i++) {
-      const a = _jewelForTests().act;
-      a.tick((a.state.light - a.bearing) / FACET_ACT.degPerS);
-      key({ repeat: true });
-      assert.equal(a.state.cuts.length, i, 'a repeat stops nothing');
-      key({});
+    page.pattern('Ring').onclick();
+    assert.match(page.text(), /0%Crude0%Standard35%Fine52%Superior13%Masterwork/);
+    page.close();
+    for (const [steps, boxes, word] of [[2, /0%Crude0%Standard20%Fine60%Superior20%Masterwork|0%Crude0%Standard20%Fine80%Superior0%Masterwork/, /The odds include 2 steps up/], [1.6, /0%Crude20%Standard60%Fine20%Superior0%Masterwork/, /The odds include 1 step up/],
+      [0, /20%Crude60%Standard20%Fine0%Superior0%Masterwork/, null], [-2, /20%Crude60%Standard20%Fine0%Superior0%Masterwork/, null]]) {
+      bench({ rank: 25, over: { hallSteps: (profession) => (profession === 'jewelcrafting' ? steps : 9) } });
+      page = openPage();
+      page.pattern('Ring').onclick();
+      page.choice('Gold').onclick();
+      assert.match(page.text(), boxes, String(steps));
+      if (word) assert.match(page.text(), word);
+      else assert.doesNotMatch(page.text(), /The odds include/);
+      page.close();
     }
-    await tick(); await tick();
-    assert.deepEqual(calls.at(-1), ['craft', 'ring:silver', true, false, false], 'Space stopped each turn in the light');
-    // Escape
-    page.draw();
-    page.button('Craft').onclick();
+  } finally { page.close(); }
+  assert.match(hostText('src/scenes/world.js'), /hallSteps: \(profession\) => myHall\(profession\)\.steps,/);
+});
+
+test('PROF10 pages: the wheel\'s keys - Space holds the stone and lets it go (a held key\'s repeat nothing); Escape sets the stones down, nothing spent; the page shut under it stops it; one act a page - the fire\'s pan holds the bench, and the bench the pan', async () => {
+  const { calls } = bench({
+    rank: 0,
+    held: { ...JEWEL_GOODS, 'food:meat': 9, 'food:mushroom': 9, 'p1:13': 9 },
+    stations: { jeweller: { kind: 'home', fee: 0 }, fire: { kind: 'fire', fee: 0 } },
+    over: { panBand: () => 1, skillet: () => false },
+  });
+  const page = openPage();
+  const wheel = () => page.button('Grind the gem');
+  try {
+    page.pattern('Ring').onclick();
+    pickGem(page, 0, 'gem:ruby');
+    wheel().onclick();
+    const { act } = _jewelForTests();
+    while (act.state.phase !== 'ready') act.tick(0.01);
+    key({});
+    assert.equal(act.state.isHeld, true, 'Space lowers the stone');
+    key({ repeat: true });
+    key({ type: 'keyup' });
+    assert.equal(act.state.isHeld, false, 'and letting it go lifts it');
     assert.equal(setDownProfAct(), true);
     page.draw();
-    assert.ok(page.text().includes(FACET_DOWN_LINE), 'Escape sets the stone down, nothing spent, said');
-    assert.equal(calls.length, 1);
-    // one act a page
-    page.recipe('Hunter\'s Stew').onclick();   // PIN MOVED (CRAFT2): the fire lists each dish once
-    page.button('Craft').onclick();
+    assert.match(page.text(), /You set the stones down\. Nothing is spent\./);
+    assert.equal(calls.length, 0);
+    page.pattern('Hunter\'s Stew').onclick();
+    wheel().onclick();
     page.draw();
-    assert.equal(page.button('Cook').disabled, true, 'the facet holds the fire');
+    assert.equal(page.button('Cook').disabled, true, 'the wheel holds the fire');
     assert.match(page.text(), /Your hands are at the jeweler's bench\. Finish there first\./);
     setDownProfAct();
     page.draw();
     page.button('Cook').onclick();
     page.draw();
-    assert.equal(page.button('Craft').disabled, true, 'the pan holds the bench');
+    assert.equal(wheel().disabled, true, 'the pan holds the bench');
     assert.match(page.text(), /Your hands are at the fire\. Finish there first\./);
     assert.ok(_cookForTests().act);
     setDownProfAct();
-    // the page shut under the facet: let go, nothing asked
     page.draw();
-    page.button('Craft').onclick();
-    const n = calls.length;
-    page.done();
-    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 20));
-    assert.deepEqual([_jewelForTests().act, calls.length], [null, n]);
-  } finally { page.done(); setProfessionsPages(null); }
+    wheel().onclick();
+    page.root().remove();
+    for (let i = 0; i < 6; i++) await later(20);
+    assert.deepEqual([_jewelForTests().act, calls.length], [null, 0], 'the page gone: the stones let go, nothing asked');
+  } finally { page.close(); }
+});
+
+test('PROF10 pages: Combine gems - three of a kind and grade into one of the next, once or for all held; a Perfect gem and too few combine into nothing; the answer said', async () => {
+  const { calls, held } = bench({ held: { 'gem:ruby': 7, 'gem:flawed-jade': 2, 'gem:perfect-diamond': 5 }, answer: () => ({ ok: true, text: 'Combined gems into 1 Flawless Ruby' }) });
+  const page = openPage();
+  const tile = (name) => page.buttons().find((button) => button.getAttribute('aria-label')?.startsWith(`${name},`));
+  try {
+    page.choice('Combine gems').onclick();
+    assert.match(page.text(), /Three gems of one kind and grade make one of the next grade, up to Flawless\./);
+    assert.equal(tile('gem:perfect-diamond').disabled, true);
+    tile('gem:flawed-jade').onclick();
+    assert.equal(page.button('Combine three').disabled, true, 'two are too few');
+    tile('gem:ruby').onclick();
+    assert.match(page.text(), /3 gem:ruby of 7make1 gem:flawless-ruby/);
+    page.button('Combine all 6').onclick();
+    await later();
+    assert.deepEqual(calls, [{ kind: 'smelt', id: 'combine:flawless-ruby', asked: 2 }]);
+    assert.match(page.text(), /Combined gems into 1 Flawless Ruby/);
+    held.set('gem:ruby', 3);
+    page.draw();
+    page.button('Combine three').onclick();
+    await later();
+    assert.deepEqual(calls.at(-1), { kind: 'smelt', id: 'combine:flawless-ruby', asked: 1 });
+  } finally { page.close(); }
 });
 
 test('PROF10 pages: Jewelcrafting practised on the Professions page - its four cards chosen at their ranks, its unlocks by the jeweller\'s ladder (Silver and the Cloth Amulet at 0, Gold at 25, Platinum at 55, the Wand at 70)', () => {
-  stubPages({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
-  const page = pageOf(drawProfessionsPage);
+  bench({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
+  const page = openPage(drawProfessionsPage);
   try {
     // Jewelcrafting is a craft of its own - the seven crafts listed, its row under Smithing's
     const rows = page.buttons().filter((b) => b.className.includes('prof-row')).map((b) => b.querySelector('.prof-name').textContent);
@@ -406,7 +353,7 @@ test('PROF10 pages: Jewelcrafting practised on the Professions page - its four c
       ['Silver pieces; the Cloth Amulet', 'rank 0', false], ['Gold pieces', 'rank 25', false],
       ['Platinum pieces', 'rank 55', false], ['The Wand, in Ironwood or Ghostwood', 'rank 70', true],
     ]);
-  } finally { page.done(); setProfessionsPages(null); }
+  } finally { page.close(); }
 });
 
 // ─── THE ITEMS ───────────────────────────────────────────────────────
@@ -444,37 +391,35 @@ test('PROF10 items: a piece is DFU\'s own jewellery - its template and group, it
   const wand = mintPiece({ recipe: 'wand:ghostwood:diamond', quality: 2, seed: 3 }, PROV);
   assert.deepEqual([wand.templateIndex, wand.name, wand.enchantmentPoints], [140, 'Ghostwood Diamond Wand', 1320]);
   assert.match(JEWEL_KEPT_TEXT, /The last facet caught the light, but the realm has not answered yet/);
-  assert.equal(jewelPointsLine(recipeById('ring:silver')), '1,800 enchantment points');
 });
 
 // ─── THE BOOK AND THE DOOR ───────────────────────────────────────────
 
-test('PROF10 book: a piece carries a Lapidary\'s cracked gem to the door - `cracked` only when true; a lost answer asked again is the same piece, its gem with it; the door sends `cracked` only when true', async () => {
+test('PROF10 book: a craft carries its gems to the door, none as an empty list; a lost answer asked again is the same piece, its gems with it; the door sends no `gems` for none', async () => {
   const asked = [];
   const door = {
     account: () => 'acct-1',
-    craft: async (c, r, clean, name, rid, heartwood, dye, seat, cracked) => {
-      asked.push([r, rid, cracked]);
+    craft: async (c, r, clean, name, rid, heartwood, dye, seat, gems) => {
+      asked.push([r, rid, gems]);
       return asked.length === 1 ? { ok: false, error: 'offline' } : { ok: true, data: { recipe: r, quality: 2, count: 1, seed: 1, xp: 20, first: false, hand: null, pieces: [{ provenance: PROV, record: null }], track: null, stores: [] } };
     },
   };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => 0, sleep: noWait });
   const minted = [];
-  const r = await book.craft('ring:gold:diamond', { clean: true, cracked: true }, (data) => minted.push(...mintPieces(data)));
+  const r = await book.craft('ring:gold:set', { clean: true, gems: ['gem:ruby', 'gem:flawless-jade'] }, (data) => minted.push(...mintPieces(data)));
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.deepEqual(asked.map(([rec, , c]) => [rec, c]), [['ring:gold:diamond', true], ['ring:gold:diamond', true]], 'asked again by the book\'s own retry, the gem with it');
+  assert.deepEqual(asked.map(([recipe, , gems]) => [recipe, gems]), [['ring:gold:set', ['gem:ruby', 'gem:flawless-jade']], ['ring:gold:set', ['gem:ruby', 'gem:flawless-jade']]], 'asked again by the book\'s own retry, the gems with it');
   assert.equal(asked[0][1], asked[1][1], 'the same id');
-  assert.equal(minted[0]?.name, 'Gold Diamond Ring');
-  await book.craft('ring:gold:diamond', { clean: true }, () => {});
-  assert.equal(asked.at(-1)[2], false);
-  assert.match(src('src/net/accountClient.js'), /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(cracked === true \? \{ cracked: true \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (AUDIT FB1026d C3): a craft names the mint version this build mints
-  assert.doesNotMatch(accountRefusalText('prof-lapidary'), /problem|could not be read/);
-  assert.match(accountRefusalText('prof-lapidary'), /Only a Lapidary/);
+  assert.equal(minted.length, 1);
+  await book.craft('ring:gold:set', { clean: true }, () => {});
+  assert.deepEqual(asked.at(-1)[2], []);
+  assert.match(src('src/net/accountClient.js'), /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);
+  for (const word of ['prof-gems', 'prof-gems-closed', 'prof-reload', 'prof-wild', 'prof-wild-late']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
 });
 
 // ─── THE WIRING ──────────────────────────────────────────────────────
 
-test('PROF10 wiring: the jeweller\'s bench a Pawn Shop\'s or a Gem Store\'s (open for trade) or a home\'s station; the world crafts a piece there by Jewelcrafting\'s station, the facet\'s band off WIL and LUC, a Lapidary\'s gem through the book; the service\'s route reads it, refuses it to all but a Lapidary and answers a piece\'s hand; the pages draw the bench beside the fire; the bench sold where it works', () => {
+test('PROF10 wiring: the jeweller\'s bench a Pawn Shop\'s or a Gem Store\'s (open for trade) or a home\'s station; the world crafts a piece there by Jewelcrafting\'s station, the wheel\'s band off WIL and LUC, its gems through the book; the service\'s route reads them and answers a piece\'s hand; the pages draw the bench beside the fire; the bench sold where it works', () => {
   const m = src('src/scenes/worldModes.js');
   assert.match(m, /if \(t === BUILDING_TYPES\.PawnShop \|\| t === BUILDING_TYPES\.GemStore\) return interiorBuilding\.insideOpenShop === false \? null : \{ kind: 'shop', fee: JEWEL_FEE \};/);
   assert.match(m, /if \(stationOwnerHere\(\) && interiorDecor\.list\(\)\.some\(\(p\) => p\?\.station === 'jeweller'\)\) return \{ kind: 'home', fee: 0 \};/);   // PIN MOVED (FB1018D HOME-BENCH, test/scenes/fb1018d_homebench.test.js): a home's stations serve its owner's account
@@ -482,26 +427,25 @@ test('PROF10 wiring: the jeweller\'s bench a Pawn Shop\'s or a Gem Store\'s (ope
   const w = hostText('src/scenes/world.js');
   assert.match(w, /: profession === 'jewelcrafting'[^\n]*\n\s*\? \{ here: \(\) => modes\?\.jewellerHere\?\.\(\) \?\? null, a: 'a jeweller\\'s bench', who: 'jeweller', noun: 'jeweller\\'s bench', kept: JEWEL_KEPT_TEXT, xp: professionName\('jewelcrafting'\) \}/);   // PIN MOVED (AUDIT PROF-541 R2-C2): no station's own busy word; PIN MOVED (CRAFT3): the XP word the craft's track's
   assert.match(w, /jeweller: \(\) => host\.modes\?\.jewellerHere\?\.\(\) \?\? null,/);
-  assert.match(w, /facetBand: \(\) => facetBand\(\{ willpower: liveStat\(playerEntity, 'willpower'\), luck: lootLuck\(playerEntity\) \}\),/);
-  assert.match(w, /craft: async \(recipe, \{ clean, heartwood = false, dye = null, cracked = false, \.\.\.more \}\) => \{/);   // PIN MOVED (MASTER-ART): the door hands the page's other asks (a Master's work's lines) on
-  assert.match(w, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, cracked, fee: /);
+  assert.match(w, /\.\.\.createGemBench\(\{ book: profBook, player: playerEntity, audio \}\),/);
+  assert.match(src('src/scenes/gemBenchHost.js'), /grindBand: \(\) => grindBand\(\{ willpower: liveStat\(player, 'willpower'\), luck: lootLuck\(player\) \}\),/);
+  assert.match(w, /craft: async \(recipe, \{ clean, heartwood = false, dye = null, \.\.\.more \}\) => \{/);   // the door hands the page's other asks (the gems, a Master's work's lines) on
+  assert.match(w, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, fee: [^\n]*\.\.\.more, pay: press\.pay, payAt \}, profMintCraft\);/);
   const b = src('src/net/profBook.js');
-  assert.match(b, /\.\.\.\(cracked === true \? \{ cracked: true \} : \{\}\) \};/);
-  assert.match(b, /Number\.isSafeInteger\(w\.seat\) \? w\.seat : null, w\.cracked === true, st\)\), key\);/);   // PIN MOVED (PROF12): a brew kept as a craft is asks its own door first
+  assert.match(b, /Number\.isSafeInteger\(w\.seat\) \? w\.seat : null, gems, st\)\), key\);/);   // PIN MOVED (PROF12): a brew kept as a craft is asks its own door first
   const svc = src('server-account/src/professions.js');
-  assert.match(svc, /export async function craftAtAnvil\(ctx, player, env, \{ character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, cracked = false, mint = null \} = \{\}, claim = null\)/);   // PIN MOVED (AUDIT FB1026d C3): and the service stamps it, at most its own
-  assert.match(svc, /if \(crack && !\(takesCracked\(r\) && specs\[100\] === LAPIDARY\)\) return \{ error: 'prof-lapidary' \};/);
+  assert.match(svc, /export async function craftAtAnvil\(ctx, player, env, \{ character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, gems = \[\], mint = null \} = \{\}, claim = null\)/);   // PIN MOVED (AUDIT FB1026d C3): and the service stamps it, at most its own
   assert.match(svc, /const hand = dishHand\(r, specs\[100\]\) \?\? jewelHand\(r, specs\[50\]\);/);
   assert.match(svc, /qualityOdds\(qualityMargin\(r, rank, race\), \{ masterwright: masterworkSpec\(specs\[100\], r\) \}\)/);   // PIN MOVED (CRAFT3): the Master Jeweler's points asked of the recipe (a jewel's alone)
   const idx = src('server-account/src/index.js');
-  assert.match(idx, /'prof-lapidary': 403,/);
-  assert.match(idx, /POST \/v1\/prof\/craft \{ character, recipe, clean, name\?, heartwood\?, dye\?, cracked\?, mint\?, rid \}/);   // PIN MOVED (AUDIT FB1026d II D5): JEWEL-KIN's `mint` in the route's contract
+  assert.match(idx, /'prof-gems': 400,/);
+  assert.match(idx, /POST \/v1\/prof\/craft \{ character, recipe, clean, name\?, heartwood\?, dye\?, gems\?, mint\?, rid \}/);   // PIN MOVED (AUDIT FB1026d II D5): JEWEL-KIN's `mint` in the route's contract
   const p = src('src/ui/professions/profPages.js');
   assert.match(p, /\['fire', \(d\) => drawCookFire\(d, rerender, kit\)\],   \/\/ PROF9\n\s*\['jeweller', \(d\) => drawJewellerBench\(d, rerender, kit\)\],   \/\/ PROF10/);   // PIN MOVED (MENU-ORDER): the stations a list of tiles
-  assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\.prof-heatbar\.prof-facetbar \{/);
+  assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\$\{GEM_CRAFT_CSS\}/);
   assert.match(src('src/scenes/decor/decorTool.js'), /if \(PROF_STATIONS\.includes\(want\) && !forgeOffered\(\)\) \{ deps\.say\?\.\(stationColdLine\(want\)\); return false; \}/, 'the jeweller\'s bench sold where the bench works, as the forge');
   // INT1 (PIN MOVED): the template read through `lookup` - templateByIndex by default, the item law's own on the service
-  assert.match(src('src/systems/enchanting.js'), /export function itemEnchantmentPower\(item, lookup = templateByIndex\) \{[^]*?const basePower = craftedJewelPoints\(item\) \?\? lookup\(item\.templateIndex\)\?\.enchantmentPoints \?\? 0;/);
+  assert.match(src('src/systems/enchanting.js'), /export function itemEnchantmentPower\(item, lookup = templateByIndex\) \{[^]*?craftedJewelPoints\(item\)[^]*?const basePower = lookup\(item\.templateIndex\)\?\.enchantmentPoints \?\? 0;/);
 });
 
 // ─── AUDIT PROF10 (2026-10-03): THE ITEM MAKER'S BUDGET ──────────────
@@ -641,20 +585,9 @@ test('AUDIT PROF-541 J4: a Masterwork jewel\'s Rare roll is one its points hold 
   assert.deepEqual(mintPiece({ recipe: 'mark:platinum:diamond', quality: MASTERWORK, seed: 1 }, PROV).enchantments, [{ type: ENCHANTMENT_TYPES.CastWhenHeld, param: 45 }]);
 });
 
-test('AUDIT PROF-541 J5: a Wand rolls no Magic or Rare (no slot: lootRarity.js rarityEligible), so its bench promises no Masterwork\'s enchantment - every other piece\'s does', () => {
+test('AUDIT PROF-541 J5: a Wand made before its recipe closed rolls no Magic or Rare (no slot: lootRarity.js rarityEligible)', () => {
   const wand = mintPiece({ recipe: 'wand:ironwood:ruby', quality: MASTERWORK, seed: 1 }, PROV);
   assert.deepEqual([wand.rarity, wand.enchantments ?? []], [undefined, []]);
-  stubPages({ rank: 100, held: { 'plank:ironwood': 2 } });
-  const page = pageOf();
-  try {
-    page.family('Wand').onclick();
-    page.recipe('Ironwood Ruby Wand').onclick();
-    assert.match(page.text(), /enchantment points \(\+\d+%\)\. The item maker spends them\./);
-    assert.doesNotMatch(page.text(), /Masterwork's own enchantment/);
-    page.family('Ring').onclick();
-    page.recipe('Silver Ruby Ring').onclick();
-    assert.match(page.text(), /The item maker spends them, beside a Masterwork's own enchantment\./);
-  } finally { page.done(); setProfessionsPages(null); }
 });
 
 // ─── AUDIT PROF-541 ROUND 2 (2026-10-03) ─────────────────────────────
@@ -679,17 +612,4 @@ test('AUDIT PROF-541 R2-C5: the item maker\'s cap counts a crafted piece\'s kept
   const plain = mintPiece({ recipe: 'ring:silver', quality: 1, seed: 1 }, PROV);
   applyEnchantments(plain, rows);
   assert.equal(plain.enchantments.length, MAX_ENCHANTMENTS + 1, 'DFU\'s own eleventh row');
-});
-
-test('AUDIT PROF-541 R2-C6: the jeweller\'s bench\'s odds say the town Apothecary\'s quality steps the service adds (professions.js seatStepsFor) - a whole number or none; the world hands them by Jewelcrafting\'s station', () => {
-  for (const [steps, says] of [[2, ' The town\'s Apothecary raises it 2 more.'], [1.6, ' The town\'s Apothecary raises it one more.'], [0, ''], [-2, '']]) {
-    stubPages({ rank: 25, held: { 'metal:gold': 9 }, over: { jewelSteps: () => steps } });
-    const page = pageOf();
-    try {
-      page.family('Gold').onclick();
-      page.recipe('Gold Ring').onclick();
-      assert.ok(page.text().includes(`Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (25) is above the recipe's (25). Stop every turn where the stone catches the light to raise the result one quality.${says}`), String(steps));   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-    } finally { page.done(); setProfessionsPages(null); }
-  }
-  assert.match(hostText('src/scenes/world.js'), /jewelSteps: \(\) => myHall\('jewelcrafting'\)\.steps,/);
 });
