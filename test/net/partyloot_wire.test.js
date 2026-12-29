@@ -47,7 +47,7 @@ import { isEquipped, unequipItem } from '../../src/systems/equip.js';
 import { planTake, applyTransfer } from '../../src/systems/item/itemTransfer.js';
 import { spawnEnemyLoot, wildLootAfter, rollRoomBonus } from '../../src/scenes/hostCombat.js';
 import { raiseEnemyDeath, corpseTextureOf } from '../../src/scenes/corpseMarker.js';
-import { deathLuck, rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
+import { bodyCarriesLoot, deathLuck, rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
 import { championTraitFor } from '../../src/systems/champions.js';   // PIN MOVED (CHAMP-BASE): the room block's import - a body's mark at the room's level
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -210,7 +210,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     isClassEnemyId, enemyEntityType,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
-    spawnEnemyLoot, wildLootAfter, grantEliteLoot, deathLuck, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
+    spawnEnemyLoot, wildLootAfter, grantEliteLoot, deathLuck, rollCorpseKit, raiseEnemyDeath, capFoeLoot, bodyCarriesLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
     CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes,   // OUTDOOR-LOOT: the claim ledger's and the search find's constants the room block reads
     wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, entitySupport, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, pageLootGround, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,

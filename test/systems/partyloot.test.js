@@ -24,7 +24,7 @@ import { addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, piece
 import { isEquipped, unequipItem } from '../../src/systems/equip.js';
 import { spawnEnemyLoot, wildLootAfter, rollRoomBonus } from '../../src/scenes/hostCombat.js';
 import { raiseEnemyDeath, corpseTextureOf } from '../../src/scenes/corpseMarker.js';
-import { deathLuck, rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
+import { bodyCarriesLoot, deathLuck, rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { entitySupport } from '../../src/systems/entityMods.js';   // the room block asks the player's Magic Find
@@ -202,7 +202,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, lootOff = fa
     packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (offline here: no filter)
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
-    spawnEnemyLoot, wildLootAfter, grantEliteLoot, deathLuck, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (wearDungeonMarks) and the base's
+    spawnEnemyLoot, wildLootAfter, grantEliteLoot, deathLuck, rollCorpseKit, raiseEnemyDeath, capFoeLoot, bodyCarriesLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (wearDungeonMarks) and the base's
     wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, entitySupport, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, pageLootGround, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},

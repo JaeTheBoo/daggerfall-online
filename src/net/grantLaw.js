@@ -60,6 +60,9 @@ export const GRANT_ELITE_MIN_RENOWN = 5;
 export const GRANT_CHAMPION_PER_MILLE = 70;
 /** systems/champions.js CHAMPION_TRAITS.length - `c` holds an index into them. */
 export const GRANT_CHAMPION_TRAITS = 5;
+/** systems/packGrowth.js PACK_LEADER_SIZE and PACK_GROWTH.most. */
+export const GRANT_PACK_LEADER_SIZE = 5;
+export const GRANT_PACK_GROWTH = 2;
 
 /** THE KINDS (section 4.9): `max` the most members one grant stands (at most 24 - a bigger group asks two grants, and the
  *  elite mask stays a small integer), `rate` and `cap` the account's bucket - asks a second, and the burst (PROVISIONAL:
@@ -93,7 +96,7 @@ export const GRANT_CHAMPION_TRAITS = 5;
  *  enc's, camp's, star's and delve's `max` are held equal to their homes by the test; the rest are bounds. */
 export const GRANT_KINDS = Object.freeze({
   enc: Object.freeze({ max: 4, rate: 1 / 60, cap: 6, hostile: true }),
-  camp: Object.freeze({ max: 8, rate: 1 / 20, cap: 9, hostile: true }),
+  camp: Object.freeze({ max: 8, rate: 1 / 15, cap: 14, hostile: true }),
   band: Object.freeze({ max: 24, rate: 1 / 30, cap: 6, hostile: true }),
   bounty: Object.freeze({ max: 8, rate: 1 / 60, cap: 4, hostile: true }),
   loose: Object.freeze({ max: 12, rate: 1 / 10, cap: 12, hostile: true }),
@@ -109,6 +112,25 @@ export const GRANT_KINDS = Object.freeze({
   star: Object.freeze({ max: 24, rate: 1 / 10, cap: 8, hostile: true }),
   delve: Object.freeze({ max: 12, rate: 1 / 3, cap: 8, hostile: true }),   // DLV3: a dungeon encounter's foes - its law's largest wave a grant (net/delve/delveLaw.js HOLD_WAVE_MAX), a Wellsprings' four pours each 12 s the rate; a world room's alone
 });
+/** The kinds whose packs grow with a character's level (systems/packGrowth.js). A grown pack's grant says how many of its
+ *  members the pack had before it grew (`b`): the first `b` roll marks as any others do and the added ones carry none, a
+ *  pack of GRANT_PACK_LEADER_SIZE or more whose members rolled none has a champion among its first, and each pays the
+ *  pack's share of its rewards (packGrowth.js packPay). An asker's word, which only makes its own foes more and poorer. */
+export const GRANT_GROWN_KINDS = Object.freeze(['enc', 'encr', 'camp', 'band']);
+/** The most members one grant ever stands: the elite mask stays a small integer. */
+const GRANT_MEMBERS_MAX = 24;
+/** The most members a grant of kind `k` stands, `b` of them before its pack grew (undefined where it did not).
+ *  @param {string} k @param {number} [b] */
+export const grantSizeMax = (k, b) => {
+  const { max } = GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (k)];
+  return b === undefined ? max : Math.min(GRANT_MEMBERS_MAX, max * GRANT_PACK_GROWTH);
+};
+/** The most members any grant of kind `k` stands, grown or not. @param {string} k */
+export const grantMembersMost = (k) => grantSizeMax(k, GRANT_GROWN_KINDS.includes(k) ? 1 : undefined);
+/** Whether `b` may be the ungrown count of a grant of kind `k` for `n` members: none, or fewer than stand, within the
+ *  kind's own most. @param {string} k @param {number} n @param {any} b */
+const grownFrom = (k, n, b) =>
+  b === undefined || (GRANT_GROWN_KINDS.includes(k) && intIn(b, 1, Math.min(n - 1, grantSizeMax(k))));
 /** GRANT4: the kinds of the open country alone - a world room (a building's, a dungeon's) refuses them `kind`: its stands
  *  roll no road's table, carry no bounty and call no Greater Giant. */
 export const GRANT_OPEN_KINDS = Object.freeze(['enc', 'camp', 'bounty', 'giant', 'encr', 'star']);
@@ -136,7 +158,7 @@ export function grantKindOf(o) {
 }
 /** The cell's ceiling on live granted hostile members, every sender together (section 4.6; Mac, 2026-10-18, question
  *  5: on, at the number the measure gives - PROVISIONAL until GRANT5). */
-export const GRANT_CELL_CEILING = 192;
+export const GRANT_CELL_CEILING = 384;
 
 /** What a refusal says - the relay's mint (kind, size, bucket, ceiling) and a reader's (the rest); a reader's tally
  *  counts by it (GRANT3). */
@@ -176,16 +198,29 @@ export function grantDice(s, i) {
   return Object.freeze(Object.fromEntries(GRANT_DICE.map((d) => [d, grantRng(s, `${d}:${i}`)])));
 }
 
-/** THE MARKS - the relay's roll of `e` and `c` for `n` members of seed `s`, its owner of Renown `r`. Pure.
- *  @param {number} s @param {number} n @param {number} r @returns {{ e: number, c: number[] }} */
-export function grantMarks(s, n, r) {
+/** A grown pack's leader where its members rolled no mark: one of the first `b` and its champion's trait, off a stream of
+ *  its own, so the marks' draws are the same for a pack that did not grow. @param {number} s @param {number} b */
+function grantLeader(s, b) {
+  const rng = grantRng(s, 'leader');
+  return { i: Math.floor(rng() * b), trait: Math.floor(rng() * GRANT_CHAMPION_TRAITS) };
+}
+
+/** THE MARKS - the relay's roll of `e` and `c` for `n` members of seed `s`, its owner of Renown `r`, the pack `b` of them
+ *  before it grew. Pure.
+ *  @param {number} s @param {number} n @param {number} r @param {number} [b] @returns {{ e: number, c: number[] }} */
+export function grantMarks(s, n, r, b = n) {
   const rng = grantRng(s, 'marks');
   let e = 0;
   const c = [];
   for (let i = 0; i < n; i++) {
     const elite = rng() < GRANT_ELITE_CHANCE, chance = rng(), trait = rng();   // three draws a member, always
+    if (i >= b) { c.push(-1); continue; }   // a member the pack's growth added is an ordinary foe
     if (elite && r >= GRANT_ELITE_MIN_RENOWN) { e |= 1 << i; c.push(-1); continue; }
     c.push(chance * 1000 < GRANT_CHAMPION_PER_MILLE ? Math.floor(trait * GRANT_CHAMPION_TRAITS) : -1);
+  }
+  if (b < n && n >= GRANT_PACK_LEADER_SIZE && !e && c.every((trait) => trait < 0)) {
+    const leader = grantLeader(s, b);
+    c[leader.i] = leader.trait;
   }
   return { e, c };
 }
@@ -195,9 +230,9 @@ export function grantMarks(s, n, r) {
  *  believes such a member's marks (grantMarksAllow): its own law decides them, and its kind's bucket bounds them. */
 export const GRANT_MARKLESS = Object.freeze(['quest', 'ally', 'rev', 'watch', 'kept']);
 /** The marks a grant of kind `k` carries: none for a markless kind, else the seed's (grantMarks). Pure. */
-export const grantMarksFor = (k, s, n, r) => (GRANT_MARKLESS.includes(k) ? { e: 0, c: Array(n).fill(-1) } : grantMarks(s, n, r));
+export const grantMarksFor = (k, s, n, r, b = n) => (GRANT_MARKLESS.includes(k) ? { e: 0, c: Array(n).fill(-1) } : grantMarks(s, n, r, b));
 
-/** @typedef {{ g: number, o: string, q: string, a: string, k: string, p: [number, number], m: number, l: number, r: number, n: number, s: number, e: number, c: number[], h: number, x: number, sg?: string }} SpawnGrant */
+/** @typedef {{ g: number, o: string, q: string, a: string, k: string, p: [number, number], m: number, l: number, r: number, n: number, b?: number, s: number, e: number, c: number[], h: number, x: number, sg?: string }} SpawnGrant */
 
 const intIn = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 /**
@@ -215,7 +250,8 @@ export function validGrant(v) {
   if (!Array.isArray(v.p) || v.p.length !== 2 || !worldPixelOk(v.p[0]) || !worldPixelOk(v.p[1])) return null;   // AUDIT TESA-BIOME F2: the world's pixel (TV-BEYOND, net/wire.js WORLD_PIXEL_BOUND) - a cell past the Bay mints its own, as the relay reads it off the pose
   if (!intIn(v.m, 0, Number.MAX_SAFE_INTEGER) || !intIn(v.x, 1, Number.MAX_SAFE_INTEGER)) return null;
   if (!(v.l === 0 || characterLevelIssuable(v.l)) || !(v.r === 0 || renownIssuable(v.r))) return null;
-  if (!intIn(v.n, 1, law.max) || !intIn(v.s, 0, 0xffffffff) || !intIn(v.e, 0, (1 << v.n) - 1)) return null;
+  if (!intIn(v.n, 1, grantSizeMax(v.k, v.b)) || !grownFrom(v.k, v.n, v.b)) return null;
+  if (!intIn(v.s, 0, 0xffffffff) || !intIn(v.e, 0, (1 << v.n) - 1)) return null;
   if (!Array.isArray(v.c) || v.c.length !== v.n) return null;
   for (let i = 0; i < v.n; i++) {
     if (!intIn(v.c[i], -1, GRANT_CHAMPION_TRAITS - 1)) return null;
@@ -225,13 +261,14 @@ export function validGrant(v) {
   if (v.sg !== undefined && (typeof v.sg !== 'string' || !EG_CALL_SG_RE.test(v.sg))) return null;
   /** @type {SpawnGrant} */
   const g = { g: v.g, o: v.o, q: v.q, a: v.a, k: v.k, p: [v.p[0], v.p[1]], m: v.m, l: v.l, r: v.r, n: v.n, s: v.s, e: v.e, c: v.c.slice(), h: v.h, x: v.x };
+  if (v.b !== undefined) g.b = v.b;
   if (v.sg !== undefined) g.sg = v.sg;
   return g;
 }
 
-/** THE SIGNED BYTES: every field but `sg`, in one fixed order. Pure. @param {SpawnGrant} g */
+/** THE SIGNED BYTES: every field but `sg`, in one fixed order, a grown pack's `b` last where it has one. Pure. @param {SpawnGrant} g */
 export function grantBytes(g) {
-  return `${GRANT_SIG_V}\n${g.g}|${g.o}|${g.q}|${g.a}|${g.k}|${g.p[0]},${g.p[1]}|${g.m}|${g.l}|${g.r}|${g.n}|${g.s}|${g.e}|${g.c.join(',')}|${g.h}|${g.x}`;
+  return `${GRANT_SIG_V}\n${g.g}|${g.o}|${g.q}|${g.a}|${g.k}|${g.p[0]},${g.p[1]}|${g.m}|${g.l}|${g.r}|${g.n}|${g.s}|${g.e}|${g.c.join(',')}|${g.h}|${g.x}${g.b === undefined ? '' : `|${g.b}`}`;
 }
 
 const enc = new TextEncoder();
@@ -261,14 +298,16 @@ export async function verifyGrant(g, publicKey, { subtle }) {
  * THE MINT'S GATE - the relay's word on an account's ask for `n` members of kind `k`, the cell holding `live` granted
  * hostile members now: `refusal` null to mint, else the first that stands of 'kind', 'size', 'ceiling', 'bucket'. The
  * ceiling is asked before the bucket, so an ask the cell refuses spends nothing of the asker's. `bucket` is the
- * account's own for the kind (tokenGate's shape; undefined for a first ask), and the answer's is the one to keep. Pure.
+ * account's own for the kind (tokenGate's shape; undefined for a first ask), and the answer's is the one to keep. `b` a
+ * grown pack's count before it grew. Pure.
  * @param {string} k @param {number} n @param {{ tokens: number, at: number }|undefined} bucket @param {number} live @param {number} nowMs
+ * @param {number} [b]
  * @returns {{ bucket: { tokens: number, at: number }|undefined, refusal: string|null }}
  */
-export function grantMintGate(k, n, bucket, live, nowMs) {
+export function grantMintGate(k, n, bucket, live, nowMs, b) {
   const law = Object.hasOwn(GRANT_KINDS, k) ? GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (k)] : null;
   if (!law) return { bucket, refusal: 'kind' };
-  if (!intIn(n, 1, law.max)) return { bucket, refusal: 'size' };
+  if (!intIn(n, 1, grantSizeMax(k, b)) || !grownFrom(k, n, b)) return { bucket, refusal: 'size' };
   if (law.hostile && live + n > GRANT_CELL_CEILING) return { bucket, refusal: 'ceiling' };
   const gate = tokenGate(bucket, nowMs, law.rate, law.cap);
   return { bucket: gate.bucket, refusal: gate.pass ? null : 'bucket' };
@@ -314,6 +353,11 @@ export const relaySupportsGrantStats = (v) => Number(/^world(\d+)$/.exec(String(
 export const STAR_GRANT_RELAY_MIN = 238;
 /** Does the relay at version `v` mint the `star` kind? */
 export const relaySupportsStarGrant = (v) => Number(/^world(\d+)$/.exec(String(v ?? ''))?.[1]) >= STAR_GRANT_RELAY_MIN;
+/** The first relay that mints a grown pack's grant (`b`). An older one takes the ask as no ask at all, so a page asks it
+ *  for the pack's members as an ungrown one's. */
+export const PACK_GRANT_RELAY_MIN = 456;
+/** Does the relay at version `v` mint a grown pack's grant? */
+export const relaySupportsPackGrant = (v) => Number(/^world(\d+)$/.exec(String(v ?? ''))?.[1]) >= PACK_GRANT_RELAY_MIN;
 /** AUDIT TESA II Z6: THE FIRST RELAY THAT READS A GRANT'S PIXEL PAST THE BAY - AUDIT TESA-BIOME F2's `validGrant` on the
  *  world's pixel, which shipped in the world-wide relay (net/wire.js WORLD_WIDE_RELAY_MIN, one number for all its gates).
  *  An older relay MINTS a grant on any pose's pixel (its mapPixelOfWire has no bound) but reads it back nowhere: a renewal,
@@ -361,7 +405,7 @@ const uniqInts = (a, max) => Array.isArray(a) && a.length >= 1 && a.length <= ma
 const signedGrant = (v) => { const g = validGrant(v); return g && typeof g.sg === 'string' ? g : null; };
 /**
  * An ask as the relay reads it, or null (GRANT2's mint, GRANT3's others). Pure.
- *   {k:'mint', id, kind, n}            a grant for `n` members of `kind`
+ *   {k:'mint', id, kind, n, b?}        a grant for `n` members of `kind`, a pack that was `b` before it grew
  *   {k:'renew', id, grs}               my grants signed again with a new expiry - whole (AUDIT GRANT A8: a relay that
  *                                      forgot them signs its own again)
  *   {k:'free', id, gs}                 my grants' members are all gone - believed only downward (AUDIT GRANT A7: a turn's)
@@ -374,8 +418,8 @@ export function validGrantAsk(m) {
   if (!m || typeof m !== 'object' || !intIn(m.id, 0, GRANT_ASK_ID_MAX)) return null;
   if (m.k === 'mint') {
     if (typeof m.kind !== 'string' || !Object.hasOwn(GRANT_KINDS, m.kind) || m.kind === 'encr') return null;   // GRANT8: `encr` the relay's word, never asked
-    if (!intIn(m.n, 1, GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (m.kind)].max)) return null;
-    return { k: 'mint', id: m.id, kind: m.kind, n: m.n };
+    if (!intIn(m.n, 1, grantSizeMax(m.kind, m.b)) || !grownFrom(m.kind, m.n, m.b)) return null;
+    return { k: 'mint', id: m.id, kind: m.kind, n: m.n, ...(m.b === undefined ? {} : { b: m.b }) };
   }
   if (m.k === 'free') return uniqInts(m.gs, GRANT_RENEW_MAX) ? { k: 'free', id: m.id, gs: m.gs.slice() } : null;   // AUDIT GRANT A7: a turn's frees in one ask
   if (m.k === 'renew' || m.k === 'carry') {   // AUDIT GRANT A8: a renewal carries its grants whole, so a relay that forgot them signs them again
@@ -527,6 +571,6 @@ export const GRANT_RENEW_LEAD_MS = 2 * 60 * 1000;
 export const GRANT_FRAME_GRANTS_MAX = 32;
 /** A grant as the wire carries it: its fields alone, in a fresh object (a host's bookkeeping on it stays home). Pure.
  *  @param {any} g */
-export const wireGrant = (g) => ({ g: g.g, o: g.o, q: g.q, a: g.a, k: g.k, p: [g.p[0], g.p[1]], m: g.m, l: g.l, r: g.r, n: g.n, s: g.s, e: g.e, c: g.c.slice(), h: g.h, x: g.x, ...(typeof g.sg === 'string' ? { sg: g.sg } : {}) });
+export const wireGrant = (g) => ({ g: g.g, o: g.o, q: g.q, a: g.a, k: g.k, p: [g.p[0], g.p[1]], m: g.m, l: g.l, r: g.r, n: g.n, s: g.s, e: g.e, c: g.c.slice(), h: g.h, x: g.x, ...(g.b === undefined ? {} : { b: g.b }), ...(typeof g.sg === 'string' ? { sg: g.sg } : {}) });
 /** Is member `i` of grant `g` an elite? Pure. */
 export const grantElite = (g, i) => ((g.e >>> i) & 1) === 1;

@@ -48,6 +48,16 @@ export const PAIR_PAY = packPay(1, 2);
  *  @param {unknown} share */
 export const packPayOf = (share) => (typeof share === 'number' && share > 0 && share < 1 ? share : 1);
 
+/** Gives a foe the share of its rewards that the record it is built from names.
+ *  @param {{ packPay?: number }} entity @param {{ packPay?: number } | null | undefined} record */
+export function wearPackShare(entity, record) {
+  if (packPayOf(record?.packPay) < 1) entity.packPay = record?.packPay;
+}
+
+/** A share of a whole reward, which is at least 1 of whatever there was. @param {number} amount @param {number} share */
+export const sharedReward = (amount, share) =>
+  share < 1 && amount > 0 ? Math.max(1, Math.round(amount * share)) : amount;
+
 /**
  * A group's members at `level`, more drawn from its own in order: a gang grows by its own kinds.
  * @param {number[]} types @param {number} level @param {number} [roll] 0 to 1

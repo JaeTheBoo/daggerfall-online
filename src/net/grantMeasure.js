@@ -27,7 +27,7 @@
 //
 // PURE; the relay (server/src/index.js) and the service (server-account/src/grants.js) import it. Not a DFU member.
 import { _b64url, SIG_BYTES, ID_RE } from './identityToken.js';
-import { GRANT_KINDS, GRANT_READER_REFUSALS } from './grantLaw.js';
+import { GRANT_KINDS, GRANT_READER_REFUSALS, grantMembersMost } from './grantLaw.js';
 
 /** The only version this file writes or reads - a word of its own, never a receipt's or the chat feed's. */
 export const GRANT_MEASURE_V = 'grant-measure1';
@@ -167,7 +167,7 @@ export function grantMeasureValid(b) {
         count(r.asks) &&
         r.asks >= 1 &&
         count(r.members) &&
-        r.members <= r.asks * GRANT_KINDS[/** @type {keyof typeof GRANT_KINDS} */ (r.k)].max &&
+        r.members <= r.asks * grantMembersMost(r.k) &&
         count(r.bucket) &&
         count(r.ceiling) &&
         r.bucket + r.ceiling <= r.asks,

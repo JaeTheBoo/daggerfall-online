@@ -10,6 +10,7 @@ import {
   judgeRoomClaim,
   pieceCount,
   roomBaseLevel,
+  packLootRoll,
   roomContainerName,
   roomEmptied,
   roomState,
@@ -35,6 +36,7 @@ import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { entitySupport } from '../../src/systems/entityMods.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
+import { bodyCarriesLoot } from '../../src/systems/foeLootCap.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
@@ -270,6 +272,9 @@ export class RoomLoot {
     if (foe.down) this.boxes.get(canon).bare = true;
     // A kill no player's work is proved for, past its character's allowance, pays nothing (unprovedKills.js).
     if (foe.unpaid) this.boxes.get(canon).bare = true;
+    // A plain foe of a grown pack leaves its loot as often as the pack's share of the rewards says.
+    const name = roomContainerName(this.foes.key, canon, this.boxes.get(canon).terms.g);
+    if (!bodyCarriesLoot(foe.entity, packLootRoll(name))) this.boxes.get(canon).bare = true;
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }

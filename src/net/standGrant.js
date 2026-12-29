@@ -4,6 +4,7 @@
 // on, and the game server then takes an elite's and a champion's mark from the relay's roll, never from the page's
 // word. Pure: the page, the game server and the tests run it.
 import { validGrant, wireGrant, grantMarksAllow, GRANT_SKEW_MS } from './grantLaw.js';
+import { packPay } from '../systems/packGrowth.js';
 
 /** Why an ask that names a mark stands on no good grant, in the order the rule asks them. */
 export const STAND_GRANT_REASONS = Object.freeze(['none', 'unsigned', 'owner', 'room', 'expired', 'member', 'marks', 'spent']);
@@ -28,6 +29,10 @@ export function readStandGrant(frame) {
   if (!gr || typeof gr.sg !== 'string' || !Number.isSafeInteger(frame.gi) || frame.gi < 0) return null;
   return { gr, i: frame.gi };
 }
+
+/** What an asked foe pays of its own rewards by the grant it stands on: a grown pack's share, or the whole of them.
+ *  @param {{ gr: { n: number, b?: number } } | null | undefined} grant */
+export const grantedPay = (grant) => (grant?.gr.b ? packPay(grant.gr.b, grant.gr.n) : 1);
 
 /**
  * The mark of an ask that only a grant gives, by its name, or null for a plain foe: a mini boss, a leader, an

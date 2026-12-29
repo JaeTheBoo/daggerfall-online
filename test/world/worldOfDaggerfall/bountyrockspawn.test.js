@@ -15,6 +15,7 @@ import { loadLocationPrefab } from '../../../src/world/worldOfDaggerfall/wodLoca
 import { objectMatrix } from '../../../src/world/worldOfDaggerfall/wodLocationObjects.js';
 import { rockFootprint } from '../../../src/world/terrain/terrainNature.js';
 import { createBountyHost, BOUNTY_RETRY_S } from '../../../src/scenes/bountyHost.js';
+import { wildPacksOf } from '../../wildPacksOf.mjs';
 
 const world = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
 const camp = world.slice(world.indexOf('  const _standCampEncounter ='), world.indexOf('  // BOUNTY1: A BOUNTY\'S PACK'));
@@ -27,7 +28,7 @@ export function worldStand({collider, feet, inRock=(x,y,z)=>collider.insideSolid
     cam:{yaw:0}, fieldOfView:()=>Math.PI/2, campAnchorSpot, LOOSE_FOE_PLACE_ATTEMPTS,
     _inAnyLocationRect:()=>false, _nearRoad:()=>false, _overDeepWater:()=>false,
     CAMP_ROAD_CLEAR_M, PACK_SPACING, PACK_ALERT_RADIUS, CAMP_SIGHT_RADIUS,
-    campMembers:a=>a, placeFoeEnv, placeFoeFreely, entityOccupancy, _placingPool:()=>spawned,
+    wildPacks:wildPacksOf(), placeFoeEnv, placeFoeFreely, entityOccupancy, _placingPool:()=>spawned,
     ENEMY_BASICS:{0:{behaviour:'General'}}, BOUNTY_GROUP_REACH_M:150, _bountyTrailSpot:()=>null,
     exteriorFoes:{newCampId:()=>1,spawnFoe:async (mobileType,p,opts)=>{
       const f={mobileType,ai:{feet:p},entity:{},opts};spawned.push(f);return f;

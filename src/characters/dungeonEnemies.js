@@ -248,7 +248,11 @@ const COPY_TURNS = [0, 0.5, -0.5, 1];
  *   floor?: ((at: number[]) => number | null) | null }} [ground] as expandEliteEnemies takes them
  * @returns {{ x: number, z: number }}
  */
-export function besideMarker({ x, y, z }, bearing, { offset = ELITE_COPY_OFFSET, clearance = null, floor = null } = {}) {
+export function besideMarker(
+  { x, y, z },
+  bearing,
+  { offset = ELITE_COPY_OFFSET, clearance = null, floor = null } = {},
+) {
   const base = floor ? floor([x, y, z]) : null;
   for (const turn of COPY_TURNS) {
     const angle = bearing + turn * Math.PI;

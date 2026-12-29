@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGameFiles, dungeonLevel, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
-import { ASKED_PER_WINDOW, ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
+import { ASKED_STANDING_MAX, LED_ASKED_PER_WINDOW } from '../../game-server/src/restEncounters.js';
 import { parkLed, bodyStays, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS, LED_UNHEARD_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 import { MOBILE_TEAMS } from '../../src/characters/enemy/enemyTargets.js';
@@ -325,7 +325,7 @@ test('led carry: a fight at a cell’s edge crosses it again and again: the foes
   const spot = [...HERE];
   const store = new Map();
   const pack = 5;
-  assert.ok(pack <= ASKED_STANDING_MAX && pack * 3 > ASKED_PER_WINDOW, 'a pack whose crossings would spend the room’s asks');
+  assert.ok(pack <= ASKED_STANDING_MAX && pack * 6 > LED_ASKED_PER_WINDOW, 'a pack whose crossings would spend the room’s asks');
   let seat = seatAt(spot, store);
   for (let n = 1; n <= pack; n++) assert.ok(await here.askStand(seat, ask(n, spot), 1000).stood);
   // six crossings inside one of the room's windows, the pack carried each time
@@ -345,7 +345,7 @@ test('led carry: a fight at a cell’s edge crosses it again and again: the foes
   const fresh = (n) => room.askStand(seat, ask(n, spot), 1010).refused ?? null;
   for (const f of room.rest.values()) Object.assign(f, { dead: true, told: true, killedMs: 1005 });
   const taken = [];
-  for (let n = 100; n < 100 + ASKED_PER_WINDOW + 2; n++) taken.push(fresh(n));
+  for (let n = 100; n < 100 + LED_ASKED_PER_WINDOW + 2; n++) taken.push(fresh(n));
   for (const f of room.rest.values()) Object.assign(f, { dead: true, told: true, killedMs: 1005 });
   assert.ok(taken.includes('too many asks') || taken.includes('the asker has its most standing'), taken.join(', '));
 });

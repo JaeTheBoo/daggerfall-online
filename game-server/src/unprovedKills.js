@@ -9,16 +9,16 @@ import { tell } from './measure.js';
 
 /**
  * The kills by stated numbers a character is paid for: a spell laid just before the server took the foe over, a fall,
- * a quest's kill. More at once than the busiest honest hour makes, and more a day than the busiest honest day.
+ * a quest's kill. Twice what the busiest honest hour and day make of packs that did not grow, as the largest packs do.
  * @type {import('./allowances.js').Allowance}
  */
-export const STATED_KILLS = Object.freeze({ name: 'statedKills', most: 40, everyMs: 30 * 60_000 });
+export const STATED_KILLS = Object.freeze({ name: 'statedKills', most: 80, everyMs: 15 * 60_000 });
 /**
  * The kills by called strikers a character is paid for: a town's defenders, a summon, foes that fight each other. Twice
- * what the busiest honest hour makes at once, and a kill a minute after that.
+ * what the busiest honest hour makes at once with packs grown to their most, and two kills a minute after that.
  * @type {import('./allowances.js').Allowance}
  */
-export const CALLED_KILLS = Object.freeze({ name: 'calledKills', most: 120, everyMs: 60_000 });
+export const CALLED_KILLS = Object.freeze({ name: 'calledKills', most: 240, everyMs: 30_000 });
 
 /**
  * @typedef {object} HealthLost what took a foe's health

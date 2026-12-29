@@ -107,7 +107,7 @@ import { renownQuest } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
 import { lessonUnowed } from './homeSkills.js';
-import { killRenownOf } from '../../src/net/realm/killRenown.js';
+import { killRenownOf, KILL_SHARE_WHOLE } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { fleetCarryAsk, fleetCarriedBy } from './homeFleet.js';
@@ -2321,6 +2321,8 @@ export class Character {
       const parties = [];
       /** @type {number[]} the region each was earned in, where a war guild's seat counts it (killRenown.js) */
       const regions = [];
+      /** @type {number[]} each kill's share of its Renown, in thousandths */
+      const shares = [];
       /** @type {number[]} the kinds of foe it killed, a quest's steps where its script names them (questBook.js) */
       const killed = [];
       /** @type {number[]} each grant of loot's gold in the batch, for the log */
@@ -2358,6 +2360,7 @@ export class Character {
           if (ev.k === 'beside') heard.push(ev);
           if (ev.k === 'kill' && ev.nb !== 1) parties.push(killRenownOf(ev)?.p ?? 1);
           if (ev.k === 'kill' && ev.nb !== 1) regions.push(killRenownOf(ev)?.g ?? -1);
+          if (ev.k === 'kill' && ev.nb !== 1) shares.push(killRenownOf(ev)?.s ?? KILL_SHARE_WHOLE);
           if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a mate's kill the seat stood beside is a quest's step too: a shared quest's foe falls to whoever strikes it
           if (ev.k === 'beside' && Number.isSafeInteger(ev.t)) killed.push(ev.t);
@@ -2395,7 +2398,7 @@ export class Character {
       if (tg) Object.assign(ch, { tg });
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
-      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions, shares);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();

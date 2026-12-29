@@ -55,6 +55,7 @@ import { wildFoeLoot } from './wild/wildZone.js'; // WILD1: a foe of the open zo
 import { isPotion } from './useItem.js'; // CAP-SUPPLIES: a potion IS the glass bottle - DFU's IsPotion, its one export (AUDIT 625 L7)
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js'; // KIT-ROLL: the row every host hands its spawn
 import { renownLootQuarters, lootEased } from './renownLoot.js';
+import { packPayOf } from './packGrowth.js';
 import { isCardRecord } from '../net/card/cardWorthLaw.js'; // CARDS9: a foe's card   // RENOWN-LOOT: the plain ladder by the roller's Renown
 
 /** CARDS9 (Tavern-Cards section 32): A FOE'S CARD IS KEPT AS A MAGIC PIECE - its one rare draw is never thrown away for a
@@ -275,9 +276,31 @@ export function markSummoned(f, r) {
  *  summon's (`summoned`) nothing at all. */
 export function capFoeLoot(entity) {
   if (entity?.summoned === true && Array.isArray(entity.items)) return entity.items.splice(0); // RPT1026-PROGRESS: a summon's body (summonedBody)
+  if (entity?.packBare === true && Array.isArray(entity.items)) return bareBody(entity); // and what its death's handlers laid on it
   const cap = entity?.lootCap;
   if (!Number.isInteger(cap) || !Array.isArray(entity.items) || titledFoe(entity)) return []; // a foe promoted after its spawn (the street's elite) is titled by its death
   return capLootList(entity.items, cap);
+}
+
+/**
+ * Whether the body of a foe carries its loot, by one roll of 0 to 1: a plain foe of a grown pack does as often as its
+ * pack's share of the rewards says (packGrowth.js), so the pack leaves its share of loot, and every other always does.
+ * @param {any} entity @param {number} roll
+ */
+export const bodyCarriesLoot = (entity, roll) => titledFoe(entity) || roll < packPayOf(entity?.packPay);
+
+/** Decides, once, whether a dead foe's body is `packBare`: its pack's share leaves it no loot.
+ *  @param {any} entity @param {() => number} rolls */
+function sharePackLoot(entity, rolls) {
+  if (packPayOf(entity?.packPay) === 1) return;
+  entity.packBare ??= !bodyCarriesLoot(entity, rolls());
+  if (entity.packBare) bareBody(entity);
+}
+
+/** Empties a body but for a quest's items and the arrows in it. Answers what went. @param {any} entity @returns {any[]} */
+function bareBody(entity) {
+  const kept = entity.items.filter((/** @type {any} */ item) => item?.questItem || isQuiverArrow(item));
+  return entity.items.splice(0, entity.items.length, ...kept).filter((/** @type {any} */ item) => !kept.includes(item));
 }
 
 /**
@@ -315,6 +338,7 @@ export const deathLuck = (player) => ({ luck: lootLuck(player), magicFind: entit
  *    their better ladders stay their carried loot's. A revenant never: its list holds a player's own pieces.
  */
 export function rollCorpseKit(entity, opts = {}) {
+  if (!opts.room && Array.isArray(entity?.items)) sharePackLoot(entity, opts.rolls ?? Math.random); // a room's body has one list on every machine, which its room shares (scenes/roomLootHost.js)
   if (opts.magicFind > 0) findRarer(entity?.items, opts.magicFind, opts.rolls ?? Math.random);
   const kit = [...rollKitPieces(entity, opts), ...rollKitGarments(entity, opts)]; // LOOT14: the garments after every draw the kit made
   socketPass(kit, opts.rolls ?? Math.random); // and a socket, after all of it

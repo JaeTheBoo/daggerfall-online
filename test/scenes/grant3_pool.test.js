@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createGrantHost, grantSpeciesOf } from '../../src/scenes/grantHost.js';
+import { packPay } from '../../src/systems/packGrowth.js';
+import { createWildPacks } from '../../src/scenes/wildPacks.js';
 import { signGrant, grantMarksFor, grantMarksAllow, grantKindOf, validGrant, GRANT_TTL_MS, GRANT_TALLY_MS, GRANT_RENEW_LEAD_MS, GRANT_KINDS, GRANT_MARKLESS, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS } from '../../src/net/grantLaw.js';
 
 const { subtle } = globalThis.crypto;
@@ -54,7 +56,7 @@ async function relay() {
   async function reply(s, ask) {
     let out = null;
     if (ask.k === 'mint') {
-      const seed = (n * 2654435761) >>> 0, gr = { g: ++n, o: s.id, q: s.room, a: `acct-${s.id}`, k: ask.kind, p: [3, 12], m: 9, l: 9, r: 7, n: ask.n, s: seed, ...(s.marks ?? grantMarksFor(ask.kind, seed, ask.n, 7)), h: -1, x: clock + GRANT_TTL_MS };
+      const seed = (n * 2654435761) >>> 0, gr = { g: ++n, o: s.id, q: s.room, a: `acct-${s.id}`, k: ask.kind, p: [3, 12], m: 9, l: 9, r: 7, n: ask.n, ...(ask.b === undefined ? {} : { b: ask.b }), s: seed, ...(s.marks ?? grantMarksFor(ask.kind, seed, ask.n, 7, ask.b)), h: -1, x: clock + GRANT_TTL_MS };
       out = { k: 'ok', id: ask.id, gr: await sign(gr) };
     } else if (ask.k === 'renew') out = { k: 'renew', id: ask.id, grs: await Promise.all(ask.grs.filter((g) => s.live.some((x) => x.g === g.g)).map((g) => sign({ ...strip(g), x: clock + GRANT_TTL_MS }))) };
     else if (ask.k === 'carry') out = { k: 'carry', id: ask.id, grs: await Promise.all(ask.grs.map((g) => sign({ ...strip(g), g: ++n, q: s.room, x: clock + GRANT_TTL_MS }))) };
@@ -163,6 +165,49 @@ test('GRANT3 THE OWNER: a turn\'s stands of a kind are one ask; each stands as i
   const marked = await Promise.all([0, 1].map((k) => O.pool.spawnFoe(GIANT, [140 + k, 0, 100], { grantKind: 'enc' })));
   assert.ok(marked.every((f) => (f.entity.level | 0) >= 3), 'a foe a trait may stand on');
   assert.deepEqual(marked.map((f) => f.entity.champion), ['thorned', 'thorned']);
+});
+
+/** A camp of `types` stood in one turn by pool `p`, at a level that doubles it. */
+async function standCamp(p, types) {
+  const packs = createWildPacks({ partySize: () => 1, level: () => 34, cap: () => 16, rolls: () => 0 });
+  const { members } = packs.standing({ mobileTypes: types, spacing: 6 });
+  const foes = await Promise.all(members.map(({ mobileType, place }, k) => p.spawnFoe(mobileType, [100 + k, 0, 100], { grantKind: 'camp', inPack: place })));
+  await settle();
+  return foes;
+}
+
+test('a grown pack stands on one grant of its own: its first members the pack\'s, each paying the pack\'s share, which its save keeps', async () => {
+  const R = await relay();
+  const O = await player(R, OWNER);
+  O.session.packGrantOk = true;
+  const foes = await standCamp(O.pool, [GIANT, GIANT, GIANT, GIANT]);
+  assert.deepEqual(O.session.asks.filter((a) => a.k === 'mint').map((a) => [a.kind, a.n, a.b]), [['camp', 8, 4]]);
+  const gr = foes[0]._grant;
+  assert.ok(foes.every((f, i) => f._grant === gr && f._grantI === i), 'each its member, in order');
+  assert.ok(foes.every((f) => f.entity.packPay === packPay(4, 8)));
+  assert.ok(foes.slice(4).every((f) => !f.entity.eliteFoe && !f.entity.champion), 'an added foe is an ordinary one');
+  assert.ok(foes.some((f) => f.entity.eliteFoe || f.entity.champion), 'and the pack has its leader');
+  assert.ok(validGrant(O.pool.foesFrame(true).gs[0])?.b === 4, 'a reader is told the pack grew');
+  // an older relay is asked for the same eight as a pack that did not grow, which pays its share by its own count
+  const older = await player(R, READER);
+  const others = await standCamp(older.pool, [GIANT, GIANT, GIANT, GIANT]);
+  assert.deepEqual(older.session.asks.filter((a) => a.k === 'mint').map((a) => [a.n, a.b]), [[8, undefined]]);
+  assert.ok(others.every((f) => f.entity.packPay === packPay(4, 8)));
+});
+
+test('a grown pack with no grants stands the same: its marks its own roll, its share kept through a save', async () => {
+  const alone = pool(OWNER, { host: undefined, session: null });
+  const foes = await standCamp(alone, [GIANT, GIANT, GIANT, GIANT]);
+  assert.equal(foes.filter(Boolean).length, 8);
+  assert.ok(foes.every((f) => f.entity.packPay === packPay(4, 8)));
+  assert.ok(foes.slice(4).every((f) => !f.entity.eliteFoe && !f.entity.champion));
+  assert.ok(foes.some((f) => f.entity.eliteFoe || f.entity.champion), 'its leader');
+  const saved = alone.snapshotWorld((feet) => ({ x: feet[0], z: feet[2] }));
+  const again = pool(OWNER, { host: undefined, session: null });
+  again.restoreWorld(JSON.parse(JSON.stringify(saved)), (x, z) => [x, z]);
+  await settle(20);
+  assert.equal(again.foes.length, 8);
+  assert.ok(again.foes.every((f) => f.entity.packPay === packPay(4, 8)));
 });
 
 test('GRANT3 THE READER: an honest owner\'s foes stand untallied; a forged elite, a species its pixel\'s tables do not hold, a class foe over the owner\'s level, a member standing twice, a grant under another\'s name, a record with none from an owner that carries them - each tallied by sender and reason, and handed to the cell; while the law enforces a forged grant or none stands down, never to be rebuilt on that grant, and a species off its tables stands (mutants: the marks unchecked; the species unchecked; the sender unchecked; the tally never handed on; every refusal stood down; a stood-down record rebuilt)', async () => {

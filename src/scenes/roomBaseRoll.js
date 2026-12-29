@@ -169,7 +169,7 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
     if (src?.eliteFoe) grantEliteLoot(entity, terms.lv, rolls);
     // a Greater Giant is no elite, and carries an elite's drop twice, as its page's build gives it
     if (src?.greaterGiant) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));
-    rollCorpseKit(entity, dice);
+    rollCorpseKit(entity, { ...dice, room: true });
     stampWonWeapons(entity.items, terms.n ?? 1, { rolls });
     raiseEnemyDeath(entity, { ...dice, level: terms.lv, room: true });
     const lootCap = Number.isInteger(entity.lootCap) ? entity.lootCap : null;

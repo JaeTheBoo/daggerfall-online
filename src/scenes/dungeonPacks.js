@@ -6,7 +6,7 @@
 // every machine, so this page builds the ones it lacks, or takes the last ones down, until it has the same.
 import { companionCount, layoutCompanions, packLeaders, packsGrowAt, pairWith } from '../characters/foeCompanions.js';
 import { eliteCopyRays } from '../characters/dungeonEnemies.js';
-import { packSize } from '../systems/packGrowth.js';
+import { packSize, wearPackShare } from '../systems/packGrowth.js';
 
 /** @typedef {import('../characters/foeCompanions.js').PackRecord} PackRecord */
 /** @typedef {{ companions: () => PackRecord[], standing: number }} DungeonPacks
@@ -67,13 +67,22 @@ export function createPackFollower(packs, host, takeDown) {
   const leadOf = (companion) =>
     host.foes.slice(0, own).find((foe) => foe?.src?.pack === companion.pack && !foe.src.companion);
 
+  /** Pairs a lead with its companion, or leaves it alone: its record and the foe that stands say the same share.
+   *  @param {any} lead @param {PackRecord | null} companion */
+  function pair(lead, companion) {
+    pairWith(lead.src, companion);
+    if (!lead.entity) return;
+    delete lead.entity.packPay;
+    wearPackShare(lead.entity, lead.src);
+  }
+
   /** The last companion goes, and its lead stands alone. */
   function takeLastDown() {
     host.layoutRun--;
     standing--;
     const foe = host.foes[host.layoutRun];
     const lead = foe?.src ? leadOf(foe.src) : null;
-    if (lead) pairWith(lead.src, null);
+    if (lead) pair(lead, null);
     takeDown(foe);
   }
 
@@ -97,7 +106,7 @@ export function createPackFollower(packs, host, takeDown) {
         standing++;
         const lead = leadOf(record);
         if (!lead) continue;
-        pairWith(lead.src, record);
+        pair(lead, record);
         if (lead.entity) lead.entity.campId ??= record.kinGroup;
       }
     } finally {

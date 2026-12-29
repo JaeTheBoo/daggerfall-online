@@ -686,3 +686,28 @@ test('game server: the welcome says the server rolls a seat a bonus only when it
   assert.deepEqual(await welcomeOf(async () => ({ record: null, hidden: null, refused: true })), [true, undefined], 'its read refused: no bonus is rolled it');
   assert.deepEqual(await welcomeOf(async () => null), [true, undefined], 'nor for a seat whose account service did not answer');
 });
+
+test('loot: a plain body of a grown pack is bare as often as its pack\'s share says, by the roll its page reads, and a marked one never is', { skip }, async () => {
+  const { foes } = await roomFoes(PARITY);
+  const seat = seatAt([0, 0, 0]);
+  foes.loot.players = new Map([[seat.account, seat]]);
+  let bare = 0, plain = 0;
+  for (const [i, f] of foes.foes.entries()) {
+    const titled = i % 5 === 0;
+    f.entity.packPay = 0.75;
+    if (titled) f.entity.champion ??= 'swift';
+    else for (const mark of ['champion', 'eliteFoe', 'revenant']) delete f.entity[mark];
+    kill(foes, i, seat);
+    const box = foes.loot.boxes.get(`corpse:${i}`);
+    const roll = RL.packLootRoll(RL.roomContainerName(foes.key, `corpse:${i}`, box.terms.g));
+    assert.equal(!!box.bare, !titled && roll >= 0.75, `corpse:${i}`);
+    if (titled) continue;
+    plain++;
+    if (!box.bare) continue;
+    bare++;
+    const base = foes.loot._base(box);
+    assert.equal(box.state.taken.size, base.items.length, 'every place of it is gone');
+    assert.equal(foes.loot._bonus(box, seat), null, 'and it gives no bonus');
+  }
+  assert.ok(bare > 0 && bare < plain, `some of ${plain} plain bodies are bare: ${bare}`);
+});

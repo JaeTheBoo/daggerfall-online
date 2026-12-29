@@ -17,6 +17,7 @@ import { SOLITARY_TYPES } from '../../src/characters/mobile/mobileFactions.js';
 import { amGroupRollOwner } from '../../src/systems/campEncounters.js';
 import { partyExtraFoes } from '../../src/systems/party/partyScale.js';
 import { FEATURES } from '../../src/systems/features.js';
+import { wildPacksOf } from '../wildPacksOf.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -69,7 +70,7 @@ function stands(over = {}) {
     _standEncounterFoe: (hit) => out.push(hit.mobileType), playerFeet: [0, 0, 0],
     revenantToReturn: () => null, now: 0, sharedClockOn: () => false, worldMinutes: () => 0, spawns: true,
     wildHere: () => false, tierRing: () => 0, WILD_GIANT: 16,   // not on a tiered ground here
-    getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount,
+    getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount, wildPacks: wildPacksOf(),
     Math: Object.create(Math, { random: { value: () => over.roll ?? 0.99 } }),
     ...over.scope,
   }, '}');

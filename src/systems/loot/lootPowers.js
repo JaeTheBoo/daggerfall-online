@@ -102,6 +102,7 @@ import { registerAbsorptionChance } from '../absorption.js';
 import { registerMagicRoundHook, skyMinutes } from '../worldTick.js'; // TIME1: a moon power answers to the sky's night
 import { setsDueling } from '../sigil/sigilSets.js';
 import { addGoldPieces, addItem } from '../inventory.js';
+import { packPayOf, sharedReward } from '../packGrowth.js';
 import { tributeServed, tributeOfChange } from '../spoilHome.js'; // a home's Tribute, paid on the server's kill
 import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gives a felling shot's pellet back
 import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
@@ -903,7 +904,7 @@ export function lootKill(foe) {
       case 'tribute': {
         // a home that holds the rules pays it on the game server's kill, and the page says what it told (lootTributeTold)
         if (tributeServed()) break;
-        const g = p.gold * Math.max(1, foe.level | 0);
+        const g = sharedReward(p.gold * Math.max(1, foe.level | 0), packPayOf(foe.packPay));
         addGoldPieces(me, g, 'deed');
         say(`Tribute: ${g} gold.`);
         break;

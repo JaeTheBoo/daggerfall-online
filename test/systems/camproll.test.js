@@ -305,7 +305,7 @@ test('CAMP-ROLL by source: both windows open the camp and take the one step; the
   assert.match(w, /if \(!night \|\| !social\?\.party \|\| !sharedClockOn\(\) \|\| !restTogether\(\)\) \{ _campWatch\.close\(\); return; \}/, 'a party resting together, online, on a night');
   assert.match(w, /settle: \(\) => \{ if \(social && campMarkOf\(_partyRestJustStartedAt\) === 'open'\) campStampNow\('done'\); \},/, 'a night heard is never overwritten');
   assert.match(w, /if \(!act \|\| \(act === 'busy' && _campWatch\.isOpen\(\)\)\) continue;/, 'my window takes that night: no "too busy"');
-  const stand = w.slice(w.indexOf('const _standEncounterFoe = (hit, feet) => {'), w.indexOf('journeyMet();   // AUDIT OW5b E1'));
+  const stand = w.slice(w.indexOf('const _standEncounterFoe = (hit, feet, inPack = null) => {'), w.indexOf('journeyMet();   // AUDIT OW5b E1'));
   assert.match(stand, /for \(const env of campPasses\(base, campFeet\(\), hit\.minDistance\)\) \{/, 'the camp\'s band first, DFU\'s placement after');
   assert.match(w, /const campFeet = \(\) => \(playerEntity\.isResting \? /, 'only a rest\'s roll');
 });
@@ -321,7 +321,7 @@ test('CAMP-ROLL the placement\'s passes: no camp, DFU\'s one; a camp, its band f
   assert.equal(camp.overlapSphere({ x: 99, z: 0 }, 0.65), true, 'DFU\'s own refusal kept');
   // the stander itself (test/systems/wild/encounterplace.test.js's run): a camp's first pass refuses its spot, DFU's stands it
   const w = rd('src/scenes/world.js');
-  const at = w.indexOf('  const _standEncounterFoe = (hit, feet) => {');
+  const at = w.indexOf('  const _standEncounterFoe = (hit, feet, inPack = null) => {');
   const src = w.slice(at, w.indexOf('\n  };\n', at) + 5);
   const seen = [];
   const scope = {

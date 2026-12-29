@@ -51,7 +51,7 @@ test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health 
   // the copies are the LAYOUT's: the expanded list is built before the load loop, and the layout's run is counted after it,
   // so every copy is `i < _layoutFoes` - shared, streamed by index, weighed by who fights it, the same on every client
   const expand = d.indexOf('const _stoodEnemies = dfLocation?.elite');
-  const layout = d.indexOf('const _layoutFoes = foes.length;');
+  const layout = d.indexOf('let _layoutFoes = foes.length;');
   assert.ok(expand > 0 && layout > expand, 'expanded before the layout run is counted');
   // REST-SYNC re-aim: the layout's run, or a rest's shared encounter (test/net/restsync.test.js) - a copy is still the former
   // PSCALE-OWN re-aim: or a shared quest's foe on the own lane (test/scenes/quest/pscaleown.test.js) - asked after the room's predicate;
@@ -88,9 +88,9 @@ test('ELITE x AUDIT SET P-M3 (AUDIT FINAL F7): a joiner\'s name rides a death\'s
 
 test('ELITE x PSCALE1 outdoors: a camp grows by the party it meets, and CAMP-RING\'s room is asked for the grown group', () => {
   assert.deepEqual(partyGroupMembers([1, 2, 3], 5), [1, 2, 3, 1, 2], 'five together: two more, drawn from its own');
-  assert.match(rd('src/scenes/world.js'), /const size = campMembers\(h\.mobileTypes\)\.length;\n\s*if \(size > room\) continue;/);
-  assert.match(rd('src/scenes/world.js'), /for \(const mobileType of \(hit\.fixed \? hit\.mobileTypes : campMembers\(hit\.mobileTypes\)\)\) \{/, 'the stand grows it the same way (a camp; BOUNTY1\'s `fixed` pack is the posting\'s count - auditbounty1 B2)');
+  assert.match(rd('src/scenes/world.js'), /const size = wildPacks\.sizeOf\(h\.mobileTypes\);\n\s*if \(size > room\) continue;/);
+  assert.match(rd('src/scenes/world.js'), /const \{ members, spacing \} = wildPacks\.standing\(hit\);/, 'the stand grows it the same way (a camp; BOUNTY1\'s `fixed` pack is the posting\'s count - auditbounty1 B2)');
   // the pool's bound is its encounterCap() - MAX_ACTIVE_ENCOUNTER_FOES, four times it on a tiered ground
-  assert.match(rd('src/scenes/world.js'), /const campMembers = \(types\) => partyGroupMembers\(types, partySize\(\)\)\.slice\(0, encounterCap\(\)\);/, 'OW6: one home for the growth, bounded by the pool');
-  assert.match(rd('src/scenes/exteriorFoes.js'), /export const encounterCap = \(\) => \(tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES\);/, 'the pool\'s cap, a tiered ground\'s four times');
+  assert.match(rd('src/scenes/world.js'), /const wildPacks = createWildPacks\(\{ partySize, level: packLevel, cap: \(\) => encounterCap\(packLevel\(\)\) \}\);/, 'OW6: one home for the growth, bounded by the pool');
+  assert.match(rd('src/scenes/exteriorFoes.js'), /export const encounterCap = \(level = 0\) =>\n\s*tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : grownPoolCap\(MAX_ACTIVE_ENCOUNTER_FOES, level\);/, 'the pool\'s cap, a tiered ground\'s four times');
 });

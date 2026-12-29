@@ -12379,7 +12379,7 @@ export class Room {
     if (isWorldRoom(a.key) ? GRANT_OPEN_KINDS.includes(ask.kind) : GRANT_ROOM_KINDS.includes(ask.kind)) { this._send(ws, JSON.stringify({ t: 'grant', k: 'no', id: ask.id, r: 'kind' })); return; }   // GRANT4: the open country's kinds, never a room's; DLV3: and a room's, never the open country's
     const who = a.sub || a.id;   // the account's (a guest's token has its own - the same budget, Spawn-Grants section 10)
     const key = `${who}|${ask.kind}`;
-    const gate = grantMintGate(ask.kind, ask.n, G.buckets.get(key), G.liveN, now);
+    const gate = grantMintGate(ask.kind, ask.n, G.buckets.get(key), G.liveN, now, ask.b);
     if (gate.bucket) G.buckets.set(key, gate.bucket);
     if (gate.refusal && mode === 'enforce') {
       this._grantFold(G, who, ask, gate.refusal, now);
@@ -12401,7 +12401,7 @@ export class Room {
     const l = Number.isSafeInteger(a.cl) ? a.cl : 0, r = renownIssuable(a.lv) ? a.lv : 0;
     const s = rand32(), k = grantKindRolled(ask.kind, relayCfgValue(this._relayCfg, this.env, 'grantRoll') === 'on');   // GRANT8: an encounter's species its seed's, while `grantRoll` is on
     (G.askers ??= new Set()).add(a.id);   // GRANT9: a socket that stands on grants here - a record of its with none is stripped
-    const gr = { g: this._grantNext(G), o: a.id, q: a.key, a: a.sub ?? '', k, p: [px[0], px[1]], m: Math.floor(sharedClassicMinutes(now)), l, r, n: ask.n, s, ...grantMarksFor(k, s, ask.n, r), h: -1, x: now + GRANT_TTL_MS };
+    const gr = { g: this._grantNext(G), o: a.id, q: a.key, a: a.sub ?? '', k, p: [px[0], px[1]], m: Math.floor(sharedClassicMinutes(now)), l, r, n: ask.n, ...(ask.b === undefined ? {} : { b: ask.b }), s, ...grantMarksFor(k, s, ask.n, r, ask.b), h: -1, x: now + GRANT_TTL_MS };
     return this._grantSign(G, gr, ask.n);
   }
   /** GRANT2-GRANT3: the cell's next grant number. */

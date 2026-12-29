@@ -12,6 +12,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { BANDAGE_TEMPLATE } from '../../src/systems/roleplayRealismItems/rriRealism.js';
 import { stackKeyOf, giveVerdict } from '../../src/net/realm/pieceBook.js';
 import { questStepsDone } from '../../src/net/realm/questBook.js';
+import { KILL_SHARE_WHOLE } from '../../src/net/realm/killRenown.js';
 
 /** The slots held set by the home's modes (ownedFields.js ownModesOf). Answers whether every slot is held. @param {Record<string, string>} modes */
 export function skillsHeldBy(modes) {
@@ -143,24 +144,27 @@ const ridOf = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.
  * The levels of the foes the game server credited the character held with killing, told to the vault while every
  * skill slot is the server's: its Renown is then the server's too (server-account/src/renownServed.js). Each telling
  * keeps its own id, so one whose answer was lost is not credited again; one at a time. Each kill names the party it
- * paid for (`parties`, a kill the seat fought but did not fell among them) and its region (`regions`, -1 for none).
+ * paid for (`parties`, a kill the seat fought but did not fell among them), its region (`regions`, -1 for none) and the
+ * share of its Renown it pays (`shares`, in thousandths).
  * @param {(path: string, body: unknown) => Promise<any>} ask the home's vaultAsk @param {any} h the character held
  * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone @param {number[]} [regions]
+ * @param {number[]} [shares]
  */
-export function renownKills(ask, h, levels, parties = [], regions = []) {
+export function renownKills(ask, h, levels, parties = [], regions = [], shares = []) {
   if (!skillsAllHeld() || !h?.id || !h.lease) return;
   const owed = owedOf(h);
   for (let at = 0; at < levels.length; at += VAULT_RENOWN_KILLS_MAX) {
     const p = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => parties[at + j] ?? 1);
     const g = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => regions[at + j] ?? -1);
-    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), ...(g.some((r) => r >= 0) ? { g } : {}), rid: ridOf() });
+    const s = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => shares[at + j] ?? KILL_SHARE_WHOLE);
+    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), ...(g.some((r) => r >= 0) ? { g } : {}), ...(s.some((n) => n < KILL_SHARE_WHOLE) ? { s } : {}), rid: ridOf() });
   }
   tellOwed(ask, h, owed);
 }
 
 /** The tellings the vault owes the character held, made the first time. @param {any} h */
 function owedOf(h) {
-  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], g?: number[], qs?: number[], rid: string }[]} */ ([]), busy: false };
+  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], g?: number[], s?: number[], qs?: number[], rid: string }[]} */ ([]), busy: false };
   killsOwed.set(h, owed);
   return owed;
 }

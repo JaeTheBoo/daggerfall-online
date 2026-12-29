@@ -184,7 +184,8 @@ import { createCityGuards } from './cityGuards.js';   // G1
 // ROAD-G G2: the encounter pool's ONE factory - the same one the
 // streaming world host and the interior host mount. See the mount
 // below for what stands foes in it on this route.
-import { createExteriorFoes } from './exteriorFoes.js';
+import { createExteriorFoes, encounterCap } from './exteriorFoes.js';
+import { createWildPacks, wildPackLevel } from './wildPacks.js';
 import { createPopulationLane } from '../characters/npcBodies.js'; import { folkActor } from '../characters/folkBodies.js';   // MWNPC7: the walkers in Morrowind bodies
 import { personLook, personActor, figureLook } from '../characters/peopleBodies.js'; import { staticNpcData } from '../characters/staticNpc.js';   // MWNPC8c: and its standing people
 import { createNpcMarks } from './npcMarksHost.js';   // NPC-MARKS: the marks over its people who do something
@@ -2078,7 +2079,11 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  loop carries the passive-guard and NPC-guard-conversion arms with
    *  it (world.js:"runEncounterTick(playerFeet, isResting = false, { spawns = true } = {})") and is its own slice; this pool does not
    *  wait on it. */
+  /** The level the packs met here grow by: my own, as this host has no party. */
+  const packLevel = () => wildPackLevel(playerEntity);
+  const wildPacks = createWildPacks({ partySize: () => 1, level: packLevel, cap: () => encounterCap(packLevel()) });
   const exteriorFoes = createExteriorFoes({
+    packLevel,
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick, as world.js's street pool has it
     playerWeaponSheathed: () => !!weaponRig.playerWeapon.sheathed,   // AUDIT 24 (wave 42): pacification's drawn-weapon penalty
@@ -2352,7 +2357,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       // REVENANT: a due revenant may take the roll instead (the world host's twin)
       const _revenant = hit && _m === 'exterior' ? revenantToReturn(playerEntity, { now }) : null;
       if (_revenant) { Promise.resolve(_standEncounterFoe({ ...hit, mobileType: _revenant.mobileType, revenant: _revenant }, playerFeet)).then((f) => { if (!f) releaseRevenantStand(_revenant); }); break; }   // claimed by the roll; a stand that stood nobody frees it
-      if (hit) { _standEncounterFoe(hit, playerFeet); break; }
+      if (hit) { for (const place of wildPacks.wanderers(hit.mobileType, 1, 0)) _standEncounterFoe(hit, playerFeet, place); break; }
       // CAMP1 - GROUP ENCOUNTERS (camps and packs, systems/campEncounters.js):
       // only reached when the single-encounter roll above was empty.
       // Same `inLocationRect` gate as that roll, but unconditional - a
@@ -2402,7 +2407,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   /** The intermittent roll's placement - CreateFoeSpawner = PlaceFoeFreely
    *  with the arm's own band and line-of-sight flag (the world host's
    *  _standEncounterFoe, verbatim over this host's pool). */
-  const _standEncounterFoe = (hit, feet) => {
+  const _standEncounterFoe = (hit, feet, inPack = null) => {
     if (!walkMode) return null;   // the fly camera has no controller capsule to place around
     const env = placeFoeEnv({
       collider,
@@ -2421,7 +2426,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (!spot) return null;
     const fly = (ENEMY_BASICS[hit.mobileType]?.behaviour ?? 'General') === 'Flying';
     return exteriorFoes.spawnFoe(hit.mobileType, [spot.x, fly ? spot.y + 1.5 : spot.y, spot.z], {   // FinalizeFoe (CreateFoe.cs:341-359): a FLYING foe lifts 1.5
-      yaw: Math.atan2(feet[0] - spot.x, feet[2] - spot.z),   // LookAt player
+      yaw: Math.atan2(feet[0] - spot.x, feet[2] - spot.z), inPack,   // LookAt player
       ...(hit.revenant ? revenantSpawnOptions(hit.revenant, effectiveLevel(playerEntity)) : {}),   // REVENANT: a returning one
     }).catch(() => null);
   };
@@ -2443,7 +2448,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     if (!anchor) return;
     const campId = _nextCampId++;
     const anchorFeet = [anchor.x, anchor.y, anchor.z];
-    for (const mobileType of hit.mobileTypes) {
+    const { members, spacing } = wildPacks.standing(hit);
+    for (const { mobileType, place } of members) {
       const memberEnv = placeFoeEnv({
         collider,
         playerFeet: [anchorFeet[0], anchorFeet[1] + 0.9, anchorFeet[2]],
@@ -2453,12 +2459,12 @@ export async function bootExterior(canvas, renderer, params, status) {
       });
       let spot = null;
       for (let i = 0; i < LOOSE_FOE_PLACE_ATTEMPTS && !spot; i++) {
-        spot = placeFoeFreely(memberEnv, { minDistance: 1, maxDistance: hit.spacing, lineOfSightCheck: false });
+        spot = placeFoeFreely(memberEnv, { minDistance: 1, maxDistance: spacing, lineOfSightCheck: false });
       }
       if (!spot) continue;
       const fly = (ENEMY_BASICS[mobileType]?.behaviour ?? 'General') === 'Flying';
       exteriorFoes.spawnFoe(mobileType, [spot.x, fly ? spot.y + 1.5 : spot.y, spot.z], {
-        yaw: Math.atan2(anchorFeet[0] - spot.x, anchorFeet[2] - spot.z),
+        yaw: Math.atan2(anchorFeet[0] - spot.x, anchorFeet[2] - spot.z), inPack: place,
       }).then((f) => {
         if (f) {
           f.campId = campId; f.campAlertRadius = hit.alertRadius;

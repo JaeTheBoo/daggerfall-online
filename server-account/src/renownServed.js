@@ -8,7 +8,8 @@ import { VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { renownKillXp, renownForXp, renownRidOf, renownPartyXp, RENOWN_XP_REPORT_MAX } from '../../src/net/renown.js';
 import { renownQuestXp } from '../../src/net/renown.js';
-import { killPartiesOk, killRegionsOk } from '../../src/net/realm/killRenown.js';
+import { killPartiesOk, killRegionsOk, killSharesOk, KILL_SHARE_WHOLE } from '../../src/net/realm/killRenown.js';
+import { sharedReward } from '../../src/systems/packGrowth.js';
 import { reportRenownXp, renownTrackOf, renownCharacterOk } from './renownTracks.js';
 import { creditRenown } from './seatInfluence.js';
 
@@ -78,8 +79,9 @@ async function regionShares(ctx, env, account, character, each, regions, credite
 }
 
 /**
- * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, qs?, rid }`: `l` the level of each foe the game server
- * credited, `p` the party each paid for (1 alone), `g` the region of each (-1 for none), `qs` the character's level at
+ * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, s?, qs?, rid }`: `l` the level of each foe the game server
+ * credited, `p` the party each paid for (1 alone), `g` the region of each (-1 for none), `s` the
+ * share of its Renown each pays, in thousandths, `qs` the character's level at
  * each quest won whose steps the server saw. Each is priced as the page prices it, with no bound of a report or an
  * hour; the cap and a repeat by `rid` stand. The checkout's account gets its war guild's share by `g`. Answers
  * `{ ok, credited, level, rose }` or `{ error }`: 'not-found' while the Renown is the page's, 'body', or 'stale'.
@@ -87,12 +89,12 @@ async function regionShares(ctx, env, account, character, each, regions, credite
  */
 export async function vaultRenown(ctx, env, body) {
   if (!renownServed(env)) return { error: 'not-found' };
-  const { id, lease, epoch, l, p, g, qs, rid } = body ?? {};
+  const { id, lease, epoch, l, p, g, s, qs, rid } = body ?? {};
   if (!renownRealmOf(id) || typeof lease !== 'string' || !LEASE_RE.test(lease) || !Number.isSafeInteger(epoch) || epoch < 0)
     return { error: 'body' };
   if (!questLevelsOk(qs) || !Array.isArray(l) || !(l.length || qs) || l.length > VAULT_RENOWN_KILLS_MAX) return { error: 'body' };
   if (!l.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= KILL_LEVEL_MAX) || !renownRidOf(rid)) return { error: 'body' };
-  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };
+  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length) || !killSharesOk(s, l.length)) return { error: 'body' };
   const row = await ctx.db
     .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')
     .bind(id, lease, epoch)
@@ -100,7 +102,7 @@ export async function vaultRenown(ctx, env, body) {
   if (!row) return { error: 'stale' };
   const player = { id: String(row.player) };
   const renown = renownForXp((await renownTrackOf(ctx, player.id, id))?.xp ?? 0);
-  const each = l.map((lv, i) => renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1));
+  const each = l.map((lv, i) => sharedReward(renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1), (s?.[i] ?? KILL_SHARE_WHOLE) / KILL_SHARE_WHOLE));
   const xp = each.reduce((n, x) => n + x, 0) + (qs ?? []).reduce((n, lv) => n + renownQuestXp(lv, renown), 0);
   if (xp < 1) return { ok: true, credited: 0 };
   const r = await reportRenownXp(ctx, player, { character: id, xp, rid, hourly: false });

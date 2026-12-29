@@ -78,10 +78,11 @@ test('AUDIT TESA III E2-1 the relay: an account\'s bucket and the cell\'s ceilin
   C.r.wake();   // the hibernation: a fresh object over the same storage and sockets
   assert.equal(said(await mac.ask({ k: 'mint', kind: 'giant', n: 1 })), 'bucket', 'the giant\'s bucket is the account\'s still');
   assert.equal(C.r.room._grants.liveN, before, 'the ceiling counts what stood before the sleep');
-  const zed = await C.join('sock-zed-01');
   const over = [];
-  for (let i = 0; i < 6; i++) over.push(said(await zed.ask({ k: 'mint', kind: 'loose', n: 12 })));
-  assert.equal(over.filter((x) => x === 'ok').length, Math.floor((GRANT_CELL_CEILING - before) / 12), 'a fresh account fills only what the ceiling has left');
+  for (const fresh of [await C.join('sock-zed-01'), await C.join('sock-kim-01')]) {
+    for (let i = 0; i < 12; i++) over.push(said(await fresh.ask({ k: 'mint', kind: 'loose', n: 12 })));
+  }
+  assert.equal(over.filter((x) => x === 'ok').length, Math.floor((GRANT_CELL_CEILING - before) / 12), 'fresh accounts fill only what the ceiling has left');
   assert.ok(over.includes('ceiling'), over.join());
   assert.deepEqual(armed, [], 'and still no timer');
 });

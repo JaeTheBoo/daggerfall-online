@@ -11,6 +11,7 @@ import { SPAWNER_ARMS } from '../../../src/systems/encounters.js';
 import { NATIVE_PER_M } from '../../../src/systems/travel/travelDungeons.js';
 import { createBandTrailLost } from '../../../src/systems/travel/bandTrailLost.js';
 import { hostText } from '../../hostText.mjs';
+import { wildPacksOf } from '../../wildPacksOf.mjs';
 
 test('BAND-NEAR BN1: THE STAND-OFF - 45 m, so every member of a band stood there stands inside its own sight, and none inside DFU\'s wilderness ring; the 18 m floor never binds it; the camps keep CAMP-FAR\'s 100-150 m (mutants: back to 140, inside the ring)', () => {
   assert.equal(BAND_STAND_M, 45);
@@ -43,7 +44,7 @@ test('BAND-NEAR BN2 host run: WITH THE VIEW DOWN A CHASE STOPS THE JOURNEY AT TH
       bandMake: () => ({ mobileTypes: [1, 2] }), bandPeerChase: () => null, playerAfloat: () => false, owSaySpent: () => {},
       journeyMet: () => { at.met.push(c.dist); return null; }, wildBands: { step: () => ({ alerted: false }) }, wildStealth: () => 50,
       bandAttacked: () => false, bandTrailLost: createBandTrailLost({ wanderPlaceOf: (band) => band.at }),
-      wildFoes: { alert: () => {} }, exteriorFoes: { noticedPlayer: () => {}, encounterRoom: () => Infinity },
+      wildPacks: wildPacksOf(), wildFoes: { alert: () => {} }, exteriorFoes: { noticedPlayer: () => {}, encounterRoom: () => Infinity },
       cam: { yaw: Math.PI / 4 }, fieldOfView: () => 0.5, renderer: { _camPos: [0, 0, 0] },   // AUDIT FB1031 B1 (PIN MOVED): a view turned off its bearing
       largeHudWorldAspect: (w, h) => w / h, canvas: { clientWidth: 16, clientHeight: 9 },   // AUDIT FB1031 II K6: the frame's shape (PIN MOVED)
       _standCampEncounter: (hit) => { at.stood.push([hit.minDistance, hit.maxDistance]); return { foes: Promise.resolve([]) }; },
@@ -51,7 +52,7 @@ test('BAND-NEAR BN2 host run: WITH THE VIEW DOWN A CHASE STOPS THE JOURNEY AT TH
     const f = new Function('d', 'law', 'PACK_SPACING', `const { ${Object.keys(d).join(', ')} } = d;
       const { bandChaseStep, bandSight, bandStandBearing, BAND_CONTACT_M, BAND_STAND_M, BAND_STAND_MIN_M, BAND_STAND_TRIES, BAND_STAND_RETRY_MS, BANDS_WIRE_MAX } = law;
       const NATIVE_PER_M = ${NATIVE_PER_M}, PACK_ALERT_RADIUS = PACK_SPACING * 2; let _bandClock = 0;
-      const campMembers = (t) => t, bandYaw = () => 0, bandSpend = (id) => _bandSpent.add(id), bandDrop = () => {}, performance = { now: () => 0 };
+      const bandYaw = () => 0, bandSpend = (id) => _bandSpent.add(id), bandDrop = () => {}, performance = { now: () => 0 };
       ${cut('bandRoom')} ${cut('bandStand')} ${cut('bandFrame')} return bandFrame;`)(d, law, PACK_SPACING);
     for (let t = 1000; d._bandChase.size && t < 1000 + 600000; t += 100) f(t, 0.1);
     return at;
