@@ -1322,7 +1322,8 @@ rounds once each classic minute (`ROUND_MS`), at most `ROUNDS_AT_ONCE` after a s
 `runMagicRoundsFor` and `killIfAnyLiveStatZero`. A round names the caster of its effect, and its damage is the blow
 of that caster's seat. An effect a player cast with no caster named is the last seat's whose spell stuck to the foe,
 and a foe's effect is nobody's. A live stat that reaches nothing kills as the blow of the seat whose drain last
-took. A foe that holds nothing more drops out. A room with no such foe pays one check a tick, about 5 ns.
+took. A foe that holds nothing more, or that the room no longer holds, drops out. A room with no such foe pays one
+check a tick, about 5 ns.
 
 **A foe's cast.** A foe of a casting kind gets its spells and its magicka from `assignEnemySpells`, as the client's
 build gives them, and an `EnemyCaster` (`src/characters/enemy/enemyCasting.js`). While it hunts a seat, the caster
@@ -2530,6 +2531,11 @@ table keeps between seats. Each is carried as what it was built from, the health
 with what was taken. A foe that stands always goes. A body goes too, from a room left empty and from one where
 others stand, unless another seat fought for it (`bodyStays`: its box was minted for more than one fighter, and
 it is not its asker's alone): then it lies on for that seat.
+
+**A foe that left falls once.** A room holds a foe until its page takes it down or its seat walks on
+(`restEncounters.js` `holds`). After that nothing lands on it there: no round of a spell it held, and no blow of a
+companion still on its way (`foes.js` `_land`). So it falls in the room it stands in, and pays its kill there. A
+lasting spell does not go with it.
 
 **A box carried off.** It is closed where it lay (`loot.js` `carryOut`), so a piece is taken in one room only. A claim
 answered there before is answered the same again. Any other is refused as `unborn`, and an open shows nothing.

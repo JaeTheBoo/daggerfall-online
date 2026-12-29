@@ -91,9 +91,9 @@
  },
  {
   "name": "TROLLKILL-a-body-its-page-took-burns-on",
-  "file": "game-server/src/killPay.js",
-  "old": "if (!bodyBurns(foe) || room.rest.get(foe.i) !== foe) return false;",
-  "new": "if (!bodyBurns(foe)) return false;",
+  "file": "game-server/src/spells.js",
+  "old": "      if (!this.room.rest.holds(f)) {",
+  "new": "      if (!bodyBurns(f) && !this.room.rest.holds(f)) {",
   "tests": [
    "test/server/gameserver_trollbody.test.js"
   ]
