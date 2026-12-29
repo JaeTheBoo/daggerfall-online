@@ -193,6 +193,7 @@ function client(roster, locationKey) {
     hudText: { add: () => {} },
     opts: { selfId: () => 'relay0009' },
     ...KILL_DOORS,
+    deathLuck: () => ({}),
     rollCorpseKit: () => {},
     addCorpseFood: () => {},
     stampWonWeapons: () => {},
