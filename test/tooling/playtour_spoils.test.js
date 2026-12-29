@@ -35,7 +35,7 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { setPackHome, packRead } from '../../src/systems/packWatch.js';
 import { setGainHome } from '../../src/systems/gainGate.js';
 import { addGoldPieces, addItem } from '../../src/systems/inventory.js';
-import { printOf } from '../../src/net/realm/pieceBook.js';
+import { printOf, stackKeyOf, stacks } from '../../src/net/realm/pieceBook.js';
 import { spoilBookHeld } from '../../server/src/homeSpoils.js';
 import { createBountyHost } from '../../src/scenes/bountyHost.js';
 import { createHuntersMark } from '../../src/scenes/huntersMark.js';
@@ -260,12 +260,16 @@ test("spoils played, every pool: a town's thanks, a staff event's, a dragon's, a
   for (const [name, rolled] of Object.entries(ROLLED)) {
     const r = await MINT[/** @type {keyof typeof MINT} */ (name)](P.player);
     const had = P.purse();
-    const before = P.entity.items.length;
+    const before = P.entity.items.map((it) => ({ ...it }));
     // the page's own roll is at the receipt's level (30); the server's at the home's (12), the receipt's cap above it
     assert.equal(await servedGrant(P.pool, name, r, { day: name, roll: () => rolled(30), acct: P.player }), true, name);
     const shown = rolled(12);
     const items = shown.filter((p) => p.kind === 'item');
-    assert.deepEqual(P.entity.items.slice(before).map((it) => printOf(it)), items.map((p) => printOf(p.item)), `${name}: the server's pieces`);
+    // a second gem of a kind joins the first one's stack: the pack gains its count, not a row
+    const joins = (it) => before.some((had) => stacks(it) && stackKeyOf(had) === stackKeyOf(it));
+    assert.deepEqual(P.entity.items.slice(before.length).map((it) => printOf(it)), items.filter((p) => !joins(p.item)).map((p) => printOf(p.item)), `${name}: the server's pieces`);
+    const counted = (list) => list.reduce((n, it) => n + (it.stackCount ?? 1), 0);
+    assert.equal(counted(P.entity.items), counted(before) + counted(items.map((p) => p.item)), `${name}: every piece in the pack`);
     await P.read();
     const gold = shown.filter((p) => p.kind === 'gold').reduce((n, p) => n + p.gold, 0);
     assert.equal(P.purse(), had + gold, `${name}: the server's gold`);

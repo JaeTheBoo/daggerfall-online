@@ -48,7 +48,7 @@ import { liveStat, lootLuck } from '../systems/statMods.js';
 import { materialCountLabel, materialLabel } from '../systems/professions/profItems.js';
 import { materialPicture } from '../ui/menu/menuPicture.js';
 import { mineKind } from './mineHost.js';
-import { gemKind } from './gemHost.js';
+import { gemVeinKind } from './gemHost.js';
 import { registerGemNodeArt } from '../world/gemNodeArt.js';
 import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { pieceQuality, reforgeEssence, temperRecipeOf, temperRefusal } from '../net/temperLaw.js';
@@ -103,7 +103,7 @@ export function createProfessionsHost(host) {
       host.gatherHost = createGatherHost({
         book: profBook, hud, kinds: [herbKind({ book: profBook }), mineKind({ book: profBook, lodes: motherlodeBook, marks: marksBook }),   // PROF2b: and the Motherlodes
           treeKind({ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord }),   // PROF4: Logging's trees
-          gemKind({ book: profBook, rockMesh: getGpuMesh }),   // after the ore and the trees, whose places it keeps clear of
+          gemVeinKind({ book: profBook, rockMesh: getGpuMesh }),   // after the ore and the trees, whose places it keeps clear of
           huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon, madeGiven) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
           // PROF8: Fishing's casts - the net in its water, the pixel and its ground the player stands in, the game clock's
           // hour and a storm for the wait, a trophy into the pack (the species' own Deep Waters item)

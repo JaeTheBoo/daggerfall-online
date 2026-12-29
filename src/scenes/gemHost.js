@@ -127,7 +127,7 @@ export function gemVeinPlan({ node, taken, counting, rank, pick, full }) {
  * @param {{ book: any, rockMesh?: (model: number) => Promise<any> }} deps `rockMesh` the pipeline's door to a model's mesh
  * @returns {import('./gatherHost.js').GatherKind}
  */
-export function gemKind({ book, rockMesh = async () => null }) {
+export function gemVeinKind({ book, rockMesh = async () => null }) {
   const isOpen = () => book.regional?.gemVeinsOpen?.() === true;
   const gone = (/** @type {StoodVein} */ node) => goneIn(book, node.key, 'ore');
   /** Whether no grade of a vein's gem has room: the service rolls which one a vein gives. @param {StoodVein} node */

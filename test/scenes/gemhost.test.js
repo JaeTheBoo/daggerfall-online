@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 import {
   GEM_ROCK_SCALE,
-  gemKind,
+  gemVeinKind,
   gemRockMatrix,
   gemVeinPlan,
   standDungeonGemVein,
@@ -192,7 +192,7 @@ const bookOf = ({ open = true, gone = new Set() } = {}) => ({
 function hostOf(book, entry, square, before = /** @type {any[]} */ ([])) {
   /** @type {number[]} */
   const asked = [];
-  const kind = gemKind({ book, rockMesh: async (model) => (asked.push(model), { model }) });
+  const kind = gemVeinKind({ book, rockMesh: async (model) => (asked.push(model), { model }) });
   const host = createGatherHost(
     /** @type {any} */ ({
       book,
