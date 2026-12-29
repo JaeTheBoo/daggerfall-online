@@ -447,8 +447,8 @@
   {
     "name": "GEM-VEINS-the-server-told-no-share",
     "file": "server-account/src/gatherTables.js",
-    "old": "  return { ...answer, gems: { enemyShare: enemyGems } };",
-    "new": "  return answer;",
+    "old": "  return { ...answer, gems: { enemyShare: enemyGems, spellCost: spellCost === 'on' } };",
+    "new": "  return { ...answer, gems: { spellCost: spellCost === 'on' } };",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

@@ -2,8 +2,8 @@
   {
     "name": "LOOT4-the-procs-in-the-draw",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group) && !AFFIX_KINDS[id].proc);",
-    "new": "const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));",
+    "old": "const kinds = AFFIX_IDS.filter((id) => kindGoesOn(id, item) && !AFFIX_KINDS[id].proc);",
+    "new": "const kinds = AFFIX_IDS.filter((id) => kindGoesOn(id, item));",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "LOOT4-the-exalted-before-the-procs",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);",
-    "new": "  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);",
+    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);\n  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);",
+    "new": "  for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);\n  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]
@@ -29,7 +29,7 @@
   {
     "name": "LOOT4-the-last-pass-without-procs",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);\n",
+    "old": "  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);\n",
     "new": "\n",
     "tests": [
       "test/systems/loot4_procs.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "LOOT4-a-kind-of-another-group",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group) && !item.affixes.some((a) => a?.id === id));",
-    "new": "  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && !item.affixes.some((a) => a?.id === id));",
+    "old": "AFFIX_KINDS[id].proc && kindGoesOn(id, item) && among?.includes(id) !== false",
+    "new": "AFFIX_KINDS[id].proc && among?.includes(id) !== false",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]

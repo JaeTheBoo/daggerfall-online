@@ -3,6 +3,7 @@
 // reader each room thread keeps and the ground it reads a container's herbs off (game-server/src/lootGround.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker from '../../server-account/src/index.js';
 import { standService } from '../accountDb.mjs';
 import { keys, until, skip, roomFoes, PARITY } from './gsLootSeats.mjs';
@@ -29,6 +30,9 @@ import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { worldLaneMapId, ABYSS_WORLD_LANE } from '../../src/world/worldWide/worldLanes.js';
 import { regionHolding, herbAt } from '../regionalTables.mjs';
+import { armourCostOn, setArmourCostBook } from '../../src/net/armourCostSwitch.js';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
+import { gemWordOf } from '../../server-account/src/gemHarvest.js';
 import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 
 const { subtle } = globalThis.crypto;
@@ -87,7 +91,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.equal(read.status, 200);
   assert.deepEqual(read.body.versions.map((version) => [version.v, version.from]), [[saved?.v, saved?.from]]);
   assert.ok(Number.isSafeInteger(read.body.until));
-  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST }, "and the share of the enemies' gems, with no player's word");
+  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true }, "and the share of the enemies' gems and armour's spell cost, with no player's word");
   const stranger = await keys();
   assert.deepEqual(await askDoor(stood, { privateKey: stranger.privateKey }), { status: 401, body: { error: 'gs-signature' } });
   assert.deepEqual(await askDoor(stood, { sig: null }), { status: 401, body: { error: 'gs-signature' } });
@@ -96,6 +100,40 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   const keyless = await standService({});
   const closed = await askDoor({ ...stood, fetch: (url, init) => worker.fetch(new Request(url, init), keyless.env) });
   assert.deepEqual(closed, { status: 503, body: { error: 'gs-closed' } });
+});
+
+test("armour's spell cost at each state of its switch: a page hears whether it is its player's, and the game server only whether it is everyone's", async () => {
+  const cases = /** @type {const} */ ([
+    ['on', false, true, true],
+    ['dev', false, false, false],
+    ['dev', true, true, false],
+    ['off', true, false, false],
+  ]);
+  for (const [state, developer, page, server] of cases) {
+    const stood = await stand();
+    assert.ok(await setJewelPart(stood.service.env.DB, 'spellCost', state, 1, 'Admin'));
+    const nowS = Math.floor(Date.now() / 1000);
+    const env = developer ? { DEVELOPER_HANDLES: 'smith' } : {};
+    const said = await gemWordOf({ db: stood.service.env.DB, nowS }, { id: 'a'.repeat(24), handle: 'smith' }, env);
+    assert.equal(said.spellCost, page, `${state}, ${developer ? 'a developer' : 'a player'}`);
+    assert.equal((await askDoor(stood)).body.gems.spellCost, server, `the game server at ${state}`);
+  }
+});
+
+test("the threads that price a cast hear it: a room's, and the main one with rooms of its own or without", async () => {
+  const stood = await stand();
+  const read = createTablesRead({ url: SERVICE_URL, key: stood.pair.privateKey, fetch: stood.fetch, log: () => assert.fail('nothing failed') });
+  try {
+    setArmourCostBook(read);
+    assert.equal(armourCostOn(), false, 'not before the first answer');
+    await until(() => armourCostOn());
+    assert.equal(stood.asks.length, 1, 'one ask, however many casts are priced');
+  } finally {
+    setArmourCostBook(null);
+  }
+  const source = (/** @type {string} */ file) => readFileSync(new URL(`../../game-server/src/${file}`, import.meta.url), 'utf8');
+  assert.match(source('roomWorker.js'), /^setArmourCostBook\(lootTables\);$/m);
+  assert.match(source('gameServer.js'), /^ {2}setArmourCostBook\(lootTables\);$/m, 'whatever the workers');
 });
 
 test("the enemies' gem share for the judge: read at once and again on its beat, posted to its threads, a failed read posts nothing, and nothing after it closes", async () => {

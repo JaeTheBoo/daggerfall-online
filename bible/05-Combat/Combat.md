@@ -93,6 +93,7 @@ centre, which stands far over the eye on a tall boss and off the screen beside a
 ## Pages
 
 - `Two-Hands.md` - dual wielding and the off hand, spell hand
+- `Armour-Spell-Cost.md` - what plate and chain add to a spell's magicka, and the Unburdened affix
 - `Weapon-Techniques.md`, `Martial-Specialisations.md` - weapon techniques and martial paths
 - `Balance-Arc.md`, `Power-Ceiling.md`, `Boss-Traits.md` - balance, the power ceiling, boss traits
 - `Weapon-Glow.md`, `Blood-Arc.md` - enchanted weapon glow, blood

@@ -178,7 +178,7 @@ test('CAST-SPEED: the Morrowind arm plays its spellcast group at the cast\'s rat
 test('CAST-SPEED: the loot line - casting speed, a line that does something on jewellery and weapons; what I wear, summed under its cap, mine alone', () => {
   on();
   const k = LR.AFFIX_KINDS.castSpeed;
-  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')), ['castSpeed', 'potency', 'wellspring'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
+  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
   assert.deepEqual(k.groups, ['Jewellery', 'Weapons']);
   assert.equal(k.proc, true);
   assert.equal(k.params, null);

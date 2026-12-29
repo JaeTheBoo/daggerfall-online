@@ -35,7 +35,8 @@ archer: a player's arrow at a player is scaled up and a harmful spell down, more
   (`src/combat/pvpPotions.js`); a blow reads the striker's Fortify Attack and Blind (`duelAttackerOf`,
   `Potion-Effects.md`);
 - each worn plate or chain piece raises spell cost and slows casting (`src/combat/pvpArmourCasting.js`
-  `PVP_ARMOUR_CAST`), chain half of plate, leather nothing;
+  `PVP_ARMOUR_CAST`), chain half of plate, leather nothing. The lower cost of outside a fight
+  (`05-Combat/Armour-Spell-Cost.md`) is never added to it, and Unburdened takes nothing off it;
 - a harmful spell at a player is held to 0.15 x the caster's live Destruction, then crits as a blow does under the
   overhaul (`src/combat/pvpSpellCrit.js` `pvpCastHold`, `pvpSpellCrit`).
 

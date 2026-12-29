@@ -19,6 +19,7 @@ import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEM
 import { savingChance, wardChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
 import { countsAsText } from './attributeText.js';
 import { RESIST_SAVE_POINTS } from '../systems/loot/lineWorth.js';
+import { wornArmourCost } from '../systems/loot/lootPowers.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -364,6 +365,18 @@ export function buildStatsPage(entity, repaint, opts = {}) {
       ),
     ),
   );
+  const armourCost = wornArmourCost(entity);
+  if (armourCost > 0)
+    def.append(
+      row(
+        t('stats.defence.spellCost', 'Spell cost'),
+        `+${tenth(armourCost)}%`,
+        t(
+          'stats.defence.spellCostTip',
+          'The magicka your armor adds to your spells. A plate piece adds 3%, a chain piece 1.5%, and leather nothing.',
+        ),
+      ),
+    );
   if (s.avoidHit)
     def.append(
       row(

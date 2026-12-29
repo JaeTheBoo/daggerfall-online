@@ -19854,6 +19854,11 @@
   "tr": "66d1dbd85d67",
   "by": "claude-in-session"
  },
+ "item.spellCost": {
+  "en": "7068d6c7ba37",
+  "tr": "500e45d78d30",
+  "by": "claude-in-session"
+ },
  "items.gold.sharedFull": {
   "en": "7eb608a65f56",
   "tr": "9d76b6eba3ba",
@@ -21712,6 +21717,16 @@
  "loot.line.thorns": {
   "en": "796d790a70cb",
   "tr": "de8ddde257db",
+  "by": "claude-in-session"
+ },
+ "loot.line.unburdened": {
+  "en": "3f4f9a6814ed",
+  "tr": "c974ce3047f5",
+  "by": "claude-in-session"
+ },
+ "loot.line.unburdened.asleep": {
+  "en": "8c983a2818c9",
+  "tr": "e77fcd8c23fa",
   "by": "claude-in-session"
  },
  "loot.room.lapsed": {
@@ -49912,6 +49927,16 @@
  "stats.defence.partTip": {
   "en": "27fe85764068",
   "tr": "9c36a6ed537f",
+  "by": "claude-in-session"
+ },
+ "stats.defence.spellCost": {
+  "en": "7068d6c7ba37",
+  "tr": "500e45d78d30",
+  "by": "claude-in-session"
+ },
+ "stats.defence.spellCostTip": {
+  "en": "0522cb41c241",
+  "tr": "c5b896a3bb7f",
   "by": "claude-in-session"
  },
  "stats.defence.toBeHit": {

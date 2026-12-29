@@ -174,8 +174,8 @@
   {
     "name": "LOOT14-always-asleep",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : '');",
-    "new": "export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival ? SURVIVAL_OFF_NOTE : '');",
+    "old": "  if (AFFIX_KINDS[a?.id]?.survival && !survivalOn()) return SURVIVAL_OFF_NOTE;",
+    "new": "  if (AFFIX_KINDS[a?.id]?.survival) return SURVIVAL_OFF_NOTE;",
     "tests": [
       "test/systems/loot14_wardrobe.test.js"
     ]

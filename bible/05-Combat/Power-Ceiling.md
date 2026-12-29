@@ -10,7 +10,7 @@ wearing.
 - **Lines.** No line of any piece goes above the Legendary band's top (`AFFIX_RANGES`, `validAffix` in
   `src/systems/loot/lootRarity.js`). The tops by kind: damage 40, armour 20, attribute 15, resistance 50, skill 30,
   carrying capacity 50, elemental 10, leech 10, thorns 10, focus 10, slayer 30, standing 8, warmth 10, weatherproof 50,
-  casting speed 15, potency 15, wellspring 10, technique 50; a weapon's sigil 12.
+  casting speed 15, potency 15, wellspring 10, unburdened 40, technique 50; a weapon's sigil 12.
 - **What a point pays.** The tops above are points, and points are what a piece keeps. Thorns, wellspring, slayer and
   resistance past the saving throw pay by a table (`src/systems/loot/lineWorth.js`, `Balance-Arc.md`). A higher worth
   is a stronger number, so it needs the owner's approval as a band does.
@@ -90,6 +90,10 @@ wearing.
   Iron plate 28% of a blow in place of 14%, Steel and Silver plate 30% in place of 22%, Elven plate 33% in place of 27%,
   and mail of Iron to Dwarven 26 to 32% in place of 20 to 27%. The top, Daedric plate, did not move, and a foe's armour
   is as it was. No line, band or rung moves.
+- The spell cost of worn plate and chain, and the Unburdened affix (`Armour-Spell-Cost.md`; the owner approved both).
+  Plate adds 3% to a spell's magicka and chain 1.5% a piece, 21% at most, so a caster in armour is weaker than before.
+  Unburdened, a new line of 10 to 40, takes off 75% of that cost at most and never the whole of it. No other line, band
+  or rung moves.
 
 ## Code and tests
 

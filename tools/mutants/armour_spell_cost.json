@@ -1,0 +1,272 @@
+[
+  {
+    "name": "ARMOUR-SPELL-COST-plate-as-chain",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "[MATERIAL_FAMILY.Plate]: 3,",
+    "new": "[MATERIAL_FAMILY.Plate]: 1.5,",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "Plate adds 3% a piece."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-chain-as-plate",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "[MATERIAL_FAMILY.Chain]: 1.5,",
+    "new": "[MATERIAL_FAMILY.Chain]: 3,",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "Chain adds half of plate."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-leather-pays",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "[MATERIAL_FAMILY.Leather]: 0,",
+    "new": "[MATERIAL_FAMILY.Leather]: 1,",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "Leather and Brigandine add nothing."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-a-shield-pays",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "item?.group === 'Armor' && !isShieldTemplate(item.templateIndex)",
+    "new": "item?.group === 'Armor'",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "A shield adds nothing."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-unburdened-takes-all",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "export const UNBURDENED_MOST = 75;",
+    "new": "export const UNBURDENED_MOST = 100;",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "Plate is never as cheap to cast in as leather."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-unburdened-past-its-most",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "Math.min(UNBURDENED_MOST, unburdened)",
+    "new": "unburdened",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "The most is held to."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-unburdened-unread",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "armourSpellCost(equipTableOf(entity), wornSum(entity, 'unburdened'))",
+    "new": "armourSpellCost(equipTableOf(entity))",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "The affix takes its share off."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-in-a-duel-too",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "mine(entity) && armourCostOn() && !playerInPvpFight()",
+    "new": "mine(entity) && armourCostOn()",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "A fight with a player has numbers of its own."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-switch-unasked",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "mine(entity) && armourCostOn() && !playerInPvpFight()",
+    "new": "mine(entity) && !playerInPvpFight()",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "With the switch off armour adds nothing."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-a-peer-pays",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "mine(entity) && armourCostOn() && !playerInPvpFight()",
+    "new": "armourCostOn() && !playerInPvpFight()",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "The cost is a player's own."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-added-after-the-focus",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "  return (pct > 0 ? (armoured * (100 - pct)) / 100 : armoured) * tradeoffCost(entity);",
+    "new": "  return ((pct > 0 ? (sp * (100 - pct)) / 100 : sp) + armoured - sp) * tradeoffCost(entity);",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "A spell-cost affix takes its share off the whole price."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-on-with-no-word",
+    "file": "src/net/armourCostSwitch.js",
+    "old": "costBook?.spellCostOpen() === true",
+    "new": "costBook?.spellCostOpen() !== false",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "With no book armour adds nothing."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-card-says-it-switched-off",
+    "file": "src/systems/item/itemInfo.js",
+    "old": "  const added = armourCostOn() ? pieceSpellCost(item) : 0;",
+    "new": "  const added = pieceSpellCost(item);",
+    "tests": [
+      "test/combat/armour_spell_cost.test.js"
+    ],
+    "why": "No card names a cost the game does not take."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-stats-page-silent",
+    "file": "src/ui/statsCard.js",
+    "old": "  if (armourCost > 0)",
+    "new": "  if (armourCost > 100)",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ],
+    "why": "The Stats page says the cost."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-unburdened-on-leather",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "fits: (item) => pieceSpellCost(item) > 0, params",
+    "new": "fits: () => true, params",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "It goes on the pieces that add a cost."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-fits-unread",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "AFFIX_KINDS[id].groups.includes(item.group) && AFFIX_KINDS[id].fits?.(item) !== false;",
+    "new": "AFFIX_KINDS[id].groups.includes(item.group);",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "A kind asks what the piece is."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-unburdened-past-its-band",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "legendary: [25, 40] }),",
+    "new": "legendary: [25, 50] }),",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "A Legendary gives 40% at most."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-an-old-craft-draws-it",
+    "file": "src/systems/smithItems.js",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], rolls, { on: true });",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "A piece crafted before gems stays the piece it was."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-law-lets-leather-have-it",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "kindGoesOn(",
+    "new": "((id) => id === 'unburdened' || true)(",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "The item law refuses it on leather."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-jade-empty-on-plate",
+    "file": "src/systems/loot/gemAffixes.js",
+    "old": "pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS",
+    "new": "ARMOUR_LISTS",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "A Jade gives it on plate and chain."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-jade-on-leather",
+    "file": "src/systems/loot/gemAffixes.js",
+    "old": "pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS",
+    "new": "HEAVY_ARMOUR_LISTS",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "And on no other armour."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-never-asleep",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "  return a?.id === 'unburdened' && !armourCostOn() ? ",
+    "new": "  return a?.id === 'unburdened' && false ? ",
+    "tests": [
+      "test/systems/unburdened.test.js"
+    ],
+    "why": "A card says when it does nothing."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-asked-at-every-price",
+    "file": "src/net/regionalBook.js",
+    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();",
+    "new": "      askVersions();",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A cast asks only where the last answer is ten minutes old."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-never-asked-again",
+    "file": "src/net/regionalBook.js",
+    "old": "      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();",
+    "new": "      if (heardAt === -Infinity) askVersions();",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A page follows the switch while it casts."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-on-at-dev-for-the-server",
+    "file": "server-account/src/gatherTables.js",
+    "old": "spellCost: spellCost === 'on' }",
+    "new": "spellCost: spellCost !== 'off' }",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The server counts everyone's cost alone."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-a-room-unheard",
+    "file": "game-server/src/roomWorker.js",
+    "old": "setArmourCostBook(lootTables);",
+    "new": "",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "A room's thread prices a cast by the switch."
+  },
+  {
+    "name": "ARMOUR-SPELL-COST-the-main-thread-unheard",
+    "file": "game-server/src/gameServer.js",
+    "old": "  setArmourCostBook(lootTables);",
+    "new": "",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The main thread prices the casts at a siege."
+  }
+]

@@ -70,6 +70,7 @@ import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the featur
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
 import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
 import { createRegionalBook, setPageRegionalBook } from './regionalBook.js';
+import { setArmourCostBook } from './armourCostSwitch.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -1604,7 +1605,9 @@ export function createProfBook({ door, storage = null, character = () => null, n
     return { ok: false, text: accountRefusalText(r?.error) };
   }
 
-  // a page keeps one book, and its regional tables are the page's: its room loot draws herbs by them too
+  // a page keeps one book, and its regional tables are the page's: its room loot draws herbs by them too, and its casts
+  // ask it whether armour adds to their cost
   setPageRegionalBook(book.regional);
+  setArmourCostBook(book.regional);
   return book;
 }

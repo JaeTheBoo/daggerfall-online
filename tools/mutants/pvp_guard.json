@@ -348,8 +348,8 @@
   {
     "name": "PVP-ARMOUR-CAST-a-piece-unread",
     "file": "src/combat/pvpArmourCasting.js",
-    "old": "const PIECES = ['Head', 'RightArm', 'LeftArm', 'ChestArmor', 'Gloves', 'LegsArmor', 'Feet'];",
-    "new": "const PIECES = ['RightArm', 'LeftArm', 'ChestArmor', 'Gloves', 'LegsArmor', 'Feet'];",
+    "old": "  for (const piece of entity ? equipTableOf(entity) : []) {",
+    "new": "  for (const piece of entity ? equipTableOf(entity).filter((worn) => ![102, 107].includes(worn?.templateIndex)) : []) {",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ],
@@ -357,9 +357,9 @@
   },
   {
     "name": "PVP-ARMOUR-CAST-the-material-not-the-class",
-    "file": "src/combat/pvpArmourCasting.js",
-    "old": "    const kind = Math.max(0, Math.min(2, rriNativeMaterialValue(it) >> 8));",
-    "new": "    const kind = Math.max(0, Math.min(2, it.material >> 8));",
+    "file": "src/combat/armourSpellCost.js",
+    "old": "    ? familyOfNative(rriNativeMaterialValue(item))",
+    "new": "    ? familyOfNative(item.material)",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ],

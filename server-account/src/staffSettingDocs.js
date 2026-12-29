@@ -256,7 +256,7 @@ export const JEWEL_PART_DOCS = Object.freeze({
   unknownGems: partDoc('Unknown Gems and the refining of them.', 'They are found, and refined at the bench.', 'None are found, and none can be refined.'),
   imprintGems: partDoc('Imprint gems.', 'They can be made and set.', 'None can be made or set.'),
   chainArmour: partDoc('Chain and brigandine armour of every metal.', 'The new recipes are open.', 'The new recipes close.'),
-  spellCost: partDoc('The spell cost that worn armour adds.', 'Heavier armour makes spells cost more.', 'Armour adds no spell cost.'),
+  spellCost: partDoc('The spell cost that worn armour adds. Open games and dungeons follow a change within ten minutes.', 'Heavier armour makes spells cost more.', 'Armour adds no spell cost.'),
   newAffixes: partDoc('The new affixes on gear.', 'New gear can roll them.', 'New gear stops rolling them.'),
   harderEnemies: partDoc('Bigger enemy packs with more health.', 'New packs are bigger, with more health.', 'New packs have the size and health of before the release.'),
   toolAffixes: partDoc('Affixes on gathering tools.', 'New tools can roll them.', 'New tools roll none.'),

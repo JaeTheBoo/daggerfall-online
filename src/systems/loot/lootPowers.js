@@ -105,6 +105,9 @@ import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
 import { friendlyProtected } from '../../combat/playerWeapon.js';
+import { armourSpellCost } from '../../combat/armourSpellCost.js';
+import { playerInPvpFight } from '../../combat/pvpPotions.js';
+import { armourCostOn } from '../../net/armourCostSwitch.js';
 import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
 import { healthShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-Sap is a natural regeneration - a made level holds it
@@ -936,9 +939,20 @@ export const spellOfSchool = (spell, school) => {
   const fx = (spell?.effects ?? []).filter((e) => e && e.type > -1);
   return fx.length > 0 && fx.every((e) => effectSchool(e) === school);
 };
-/** MY spell's magicka: the focus I wear off it, summed under the cap, then Overchannel's price on what is left. */
+/**
+ * The per cent my worn armour adds to my spells' magicka now, less what the Unburdened I wear takes off. None in a fight
+ * with a player, which has a cost of its own (combat/pvpArmourCasting.js), and none while the switch is off.
+ * @param {any} entity @returns {number}
+ */
+export const wornArmourCost = (entity) =>
+  mine(entity) && armourCostOn() && !playerInPvpFight()
+    ? armourSpellCost(equipTableOf(entity), wornSum(entity, 'unburdened'))
+    : 0;
+/** MY spell's magicka: what my armour adds to it, then the focus I wear off that, summed under the cap, then
+ *  Overchannel's price on what is left. */
 export function lootCastCost(entity, sp, spell = null) {
   if (!mine(entity)) return sp;
+  const armoured = sp * (1 + wornArmourCost(entity) / 100);
   let pct = Math.min(FOCUS_CAP, wornSum(entity, 'focus'));
   for (const { power: p } of wornPowers(entity)) {
     // LOOT5: the Direnni Staff wielded, the Archmage's Loop
@@ -951,7 +965,7 @@ export function lootCastCost(entity, sp, spell = null) {
     else if (p.kind === 'school' && spellOfSchool(spell, p.school)) pct += p.less; // LOOT15: Stendarr's Mercy
   }
   pct = Math.min(SPELL_CUT_MOST, pct);
-  return (pct > 0 ? (sp * (100 - pct)) / 100 : sp) * tradeoffCost(entity);
+  return (pct > 0 ? (armoured * (100 - pct)) / 100 : armoured) * tradeoffCost(entity);
 }
 
 /** BAL9c: MY damage spell's power at a foe (systems/spell/spellPower.js spellPowerMult) - the potency lines I wear, summed under

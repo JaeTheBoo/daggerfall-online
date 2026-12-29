@@ -143,8 +143,8 @@
   {
     "name": "REFORGE-REPLACE-the-same-kind-back",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (!k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== !!was.proc) return false;",
+    "new": "    if (!kindGoesOn(id, item) || !!k.proc !== !!was.proc) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"

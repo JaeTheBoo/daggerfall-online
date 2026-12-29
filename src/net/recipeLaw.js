@@ -1409,8 +1409,8 @@ export const groupOfRecipe = (r) => {
   if (r?.kind === 'jewel') return 'Jewellery';
   return r?.kind === 'garment' ? String(r.group) : 'Armor';
 };
-/** A recipe's piece as the affix laws read one: its group and its template. @param {Recipe} r */
-export const pieceShapeOf = (r) => ({ group: groupOfRecipe(r), templateIndex: r.templateIndex });
+/** A recipe's piece as the affix laws read one: its group, its template and its material. @param {Recipe} r */
+export const pieceShapeOf = (r) => ({ group: groupOfRecipe(r), templateIndex: r.templateIndex, material: r.material });
 
 /** The specialisations at 100 that add Masterwork points (MASTERWRIGHT_POINTS): Smithing's Masterwright on the smith's
  *  work, and Jewelcrafting's Master Jeweler on the jeweler's (`r` the recipe; none asked, the smith's). */

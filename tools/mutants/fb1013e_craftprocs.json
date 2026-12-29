@@ -2,7 +2,7 @@
   {
     "name": "CRAFT-PROCS-the-pass-removed",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });\n      item.isIdentified = true;",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });\n      item.isIdentified = true;",
     "new": "      item.isIdentified = true;",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
@@ -11,8 +11,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-on-a-fresh-stream",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], seededRng(seed >>> 0), { on: true });",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], seededRng(seed >>> 0), { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-on-Math.random",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], Math.random, { on: true });",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], Math.random, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -39,8 +39,8 @@
   {
     "name": "CRAFT-PROCS-the-gate-inverted",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version < MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "      if (Number.isSafeInteger(version) && version < MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -48,8 +48,8 @@
   {
     "name": "CRAFT-PROCS-the-gate-removed",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      lastPass([item], rolls, { on: true });",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "      lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -57,8 +57,8 @@
   {
     "name": "CRAFT-PROCS-the-craft-pass-asks-the-switch",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls);",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], rolls, { among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -66,8 +66,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-hands-the-proc-roll-no-switch",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "rollProcLine(it, rolls, on);",
-    "new": "rollProcLine(it, rolls);",
+    "old": "rollProcLine(it, rolls, on, among);",
+    "new": "rollProcLine(it, rolls, undefined, among);",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]

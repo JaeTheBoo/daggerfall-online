@@ -321,8 +321,8 @@
   {
     "name": "LOOT9-proc-to-number",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (id === old.id || !k.groups.includes(item.group)) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== !!was.proc) return false;",
+    "new": "    if (id === old.id || !kindGoesOn(id, item)) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -332,8 +332,8 @@
   {
     "name": "LOOT9-rare-held-to-its-slot",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc || (item.rarity === 'rare' && k.slot !== was.slot)) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== !!was.proc) return false;",
+    "new": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== !!was.proc || (item.rarity === 'rare' && k.slot !== was.slot)) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"

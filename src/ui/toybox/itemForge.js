@@ -20,6 +20,7 @@ import {
 } from '../../systems/toybox/toyboxItem.js';
 import {
   specialChoices,
+  specialFits,
   specialParams,
   specialView,
   specialLines,
@@ -259,7 +260,7 @@ export function createItemForge({
     ...(state.special.length ? { tier: 'rare' } : {}),
     ...(state.bound ? { bound: true } : {}),
   });
-  const piece = () => ({ group: state.group, templateIndex: state.template });
+  const piece = () => ({ group: state.group, templateIndex: state.template, material: state.material });
   const say = (/** @type {string} */ line) => {
     status.textContent = line;
   };
@@ -509,6 +510,7 @@ export function createItemForge({
   });
   matSel.addEventListener('change', () => {
     state.material = Number(matSel.value);
+    state.special = state.special.filter((entry) => specialFits(piece(), entry));
     paint();
   });
   nameBox.addEventListener('input', () => {

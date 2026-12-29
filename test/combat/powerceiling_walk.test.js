@@ -38,7 +38,7 @@ const past = (where, item) => { const p = linesPastCeiling(item); assert.deepEqu
 /** THE LEGENDARY BAND'S TOPS, every kind - the ceiling of every line in the game. */
 const TOPS = Object.freeze({
   damage: 40, armor: 20, stat: 15, resist: 50, skill: 30, weight: 50, elemental: 10, leech: 10, thorns: 10, focus: 10, slayer: 30,
-  standing: 8, warmth: 10, dry: 50, castSpeed: 15, potency: 15, wellspring: 10, technique: 50,
+  standing: 8, warmth: 10, dry: 50, castSpeed: 15, potency: 15, wellspring: 10, unburdened: 40, technique: 50,
   enchantment: 1, tradeoff: 1,   // the two a gem of a craft gives: neither has a number of its own
 });
 

@@ -38,8 +38,11 @@ const on = () => { _resetForTests(); setPref('lootRarity', true); };
 const seedOf = (i) => (Math.imul(i + 1, 2654435761) >>> 0);
 const ring = () => mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 });
 const cuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0201, name: 'Cuirass', flags: 0 });
+const leatherCuirass = () => mintCondition({ group: 'Armor', templateIndex: 102, material: 0, name: 'Cuirass', flags: 0 });
 const sword = () => createWeapon(120, 1);
 const gown = () => mintCondition({ group: 'WomensClothing', templateIndex: 195, name: 'garment', flags: 0, variant: 0 });
+/** The special kinds a record made before gems draws from. */
+const KINDS_BEFORE_GEMS = ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring'];
 const known = (it) => Object.assign(it, { isIdentified: true });
 const graded = (make, tier, seed) => known(LR.applyRarity(make(), tier, seededRng(seedOf(seed))));
 const slotOf = (a) => LR.AFFIX_KINDS[a.id].slot;
@@ -140,7 +143,8 @@ test('AFFIX-LINES: the mint version - a record of 0 or 1 mints the old law\'s pi
       const rolls = seededRng(seed >>> 0);
       const it = r.kind === 'weapon' ? weaponOfMaterial(r.templateIndex, r.material) : armorOfMaterial(r.templateIndex, r.material);
       LR.applyRarity(it, tier, rolls, null, { byLines, lean });
-      if (pass) LR.lastPass([it], rolls, { on: true });
+      // a record made before gems keeps the special kinds of its time
+      if (pass) LR.lastPass([it], rolls, { on: true, among: KINDS_BEFORE_GEMS });
       return it.affixes;
     };
     const mint = (version) => mintPiece({ recipe: r.id, quality: q, seed, maker: null, version }, '0123456789abcdef');
@@ -253,15 +257,18 @@ test('REFORGE-REPLACE: the Reforge replaces - never the line\'s own kind, never 
   assert.equal(REFORGED(piece.name, LR.affixLine(piece, 0)), `Reforged: ${piece.name} - ${LR.affixLine(piece, 0)}.`);
 });
 
-test('REFORGE-REPLACE: a line nothing else can take the place of is never offered - armour\'s thorns, a technique; a jewel\'s proc is (three kinds besides it)', () => {
+test('REFORGE-REPLACE: a line nothing else can take the place of is never offered - a leather piece\'s thorns, a technique; a jewel\'s proc is (three kinds besides it)', () => {
   on();
   const plate = graded(cuirass, 'magic', 3);
   plate.affixes = [...plate.affixes, { id: 'thorns', value: 4 }];
-  const thorns = plate.affixes.length - 1;
-  const me = { items: [plate, welkyndShards(99)], goldPieces: 99_999 };
-  assert.ok(!LR.reforgeableLines(plate).includes(thorns), 'thorns: armour\'s one proc - its own kind never comes back');
-  assert.deepEqual([RF.reforgeRefusal(plate, thorns, me), essenceReforgeRefusal(plate, thorns), LR.reforgeAffix(plate, thorns, () => 0.5)], ['line', 'line', null]);
-  assert.ok(LR.reforgeableLines(plate).length === thorns && RF.reforgeRefusal(plate, 0, me) === null, 'its numbers are');
+  assert.equal(LR.reforgeAffix(plate, plate.affixes.length - 1, () => 0.5).id, 'unburdened', 'plate has another special kind');
+  const leather = graded(leatherCuirass, 'magic', 3);
+  leather.affixes = [...leather.affixes, { id: 'thorns', value: 4 }];
+  const thorns = leather.affixes.length - 1;
+  const me = { items: [leather, welkyndShards(99)], goldPieces: 99_999 };
+  assert.ok(!LR.reforgeableLines(leather).includes(thorns), 'thorns: leather\'s one proc - its own kind never comes back');
+  assert.deepEqual([RF.reforgeRefusal(leather, thorns, me), essenceReforgeRefusal(leather, thorns), LR.reforgeAffix(leather, thorns, () => 0.5)], ['line', 'line', null]);
+  assert.ok(LR.reforgeableLines(leather).length === thorns && RF.reforgeRefusal(leather, 0, me) === null, 'its numbers are');
   assert.equal(REFORGE_REFUSALS.line, 'No other kind of line can take its place');
   const jewel = graded(ring, 'rare', 8);
   jewel.affixes = [...jewel.affixes, { id: 'focus', value: 5 }];

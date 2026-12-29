@@ -43,7 +43,7 @@ import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { WAGON_KINDS, validWagonKind } from '../wagon/wagonKinds.js';   // WAGONS2 (AUDIT): a wagon's kind and its price
 import { TRANSPORT_SMALL_CART, TRANSPORT_HORSE } from './itemTemplates.js';
 import {
-  AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
+  AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindGoesOn, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
   isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, socketsOf, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
   GEM_GRADE_TEMPLATES,   // GEM2
 } from '../loot/lootRarity.js';
@@ -341,7 +341,7 @@ function tierFindings(/** @type {any} */ item) {
   const gems = lines.filter(isGemLine);
   if (gems.length && !isGemLine(lines[lines.length - 1])) out.push('affixes');   // a gem's line is set last
   for (const a of own) {
-    if (!validAffix(a) || !AFFIX_KINDS[a.id].groups.includes(item.group)) { out.push('affixes'); continue; }
+    if (!validAffix(a) || !kindGoesOn(a.id, item)) { out.push('affixes'); continue; }
     const params = kindParams(a.id, item);
     if (params && !params.includes(a.param)) out.push('affixes');
   }

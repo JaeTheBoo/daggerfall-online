@@ -4,12 +4,15 @@
 // the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
 // An answer that changes the versions is told, so the gathering host stands its pixels again. The answer says the gems'
 // switches too: whether gem veins stand for this page, whether its crafts take gems, whether sockets can be tried for,
-// and the share of the enemies' gems.
+// whether worn armour adds spell cost, and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 import { setEnemyGemShare } from './enemyGemShare.js';
 
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
+
+/** How long an answer's word on armour's spell cost is kept before a cast asks again, in milliseconds. */
+export const SPELL_COST_KEEP_MS = 10 * 60_000;
 
 /** The page's book, the one its professions keep (profBook.js), or none. @type {{ tablesAt: (startMs: number) => any } | null} */
 let pageBook = null;
@@ -47,6 +50,10 @@ export function createRegionalBook({ ask, now }) {
   let sockets = false;
   /** Whether the stations make mail, Brigandine and their leathers for this page, by the last answer. */
   let chainArmour = false;
+  /** Whether worn armour adds spell cost, by the last answer: it does not before the first. */
+  let spellCost = false;
+  /** When the last answer came. */
+  let heardAt = -Infinity;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
   let wakePage = null;
   /** @type {Set<() => void>} */
@@ -77,6 +84,8 @@ export function createRegionalBook({ ask, now }) {
     gemCrafting = answer.data.gems?.crafting === true;
     sockets = answer.data.gems?.sockets === true;
     chainArmour = answer.data.gems?.chain === true;
+    spellCost = answer.data.gems?.spellCost === true;
+    heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
     if (changed) told();
@@ -131,6 +140,12 @@ export function createRegionalBook({ ask, now }) {
     chainArmourOpen(wake) {
       askOnce(wake);
       return chainArmour;
+    },
+    /** Whether worn armour adds spell cost here. Each price of a cast reads this, so it asks again only where the last
+     *  answer is SPELL_COST_KEEP_MS old. */
+    spellCostOpen() {
+      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
+      return spellCost;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

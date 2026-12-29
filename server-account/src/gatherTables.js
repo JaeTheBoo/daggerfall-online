@@ -91,8 +91,9 @@ export async function regionalVersionsAnswer(ctx) {
 
 /**
  * The game server's read of the versions (src/net/gsGatherTablesLaw.js), proven by its signature with its grant key,
- * never a session: the versions a page reads and the share of the enemies' gems, or `{ error }` (gsGrants.js
- * GS_GRANT_STATUS).
+ * never a session: the versions a page reads, the share of the enemies' gems and whether everyone's armour adds spell
+ * cost, or `{ error }` (gsGrants.js GS_GRANT_STATUS). While only developers have that cost the server counts none, and a
+ * cast that their pages price dearer than the server does is still within what it allows.
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes
  * @param {unknown} sig
  */
@@ -103,8 +104,8 @@ export async function gsGatherTables(ctx, env, bytes, sig) {
     audience: gsGrantAudienceOf(env),
   });
   if ('error' in opened) return opened;
-  const [answer, { enemyGems }] = await Promise.all([regionalVersionsAnswer(ctx), gemSwitches(ctx)]);
-  return { ...answer, gems: { enemyShare: enemyGems } };
+  const [answer, { enemyGems, spellCost }] = await Promise.all([regionalVersionsAnswer(ctx), gemSwitches(ctx)]);
+  return { ...answer, gems: { enemyShare: enemyGems, spellCost: spellCost === 'on' } };
 }
 
 /**

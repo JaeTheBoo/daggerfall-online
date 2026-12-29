@@ -7,6 +7,7 @@ import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
 import { SKILLS } from '../skills.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { GEM_IDS } from './gemGrades.js';
+import { pieceSpellCost } from '../../combat/armourSpellCost.js';
 
 /** @typedef {'minor'|'good'|'strong'|'prized'|'twisted'} Strength */
 /** The strengths of a gem's affix, weakest first. `prized` is an affix of the Prized list, `twisted` a trade-off. */
@@ -187,6 +188,12 @@ const ARMOUR_LISTS = lists({
   amber: [BODY_COMMONS.amber, [repairsObjects]],
 });
 
+/** Armour's lists on a piece that adds spell cost, chain and plate: its Jade can take part of that cost off. */
+const HEAVY_ARMOUR_LISTS = Object.freeze({
+  ...ARMOUR_LISTS,
+  jade: Object.freeze({ ...ARMOUR_LISTS.jade, prized: Object.freeze([row('unburdened')]) }),
+});
+
 const CLOTHING_LISTS = lists({
   ruby: [[row('warmth'), ...WEAPON_SKILLS.map(skill)], [criticalStrike]],
   sapphire: [[row('dry'), ...SPELL_SKILLS.map(skill)]],
@@ -205,12 +212,13 @@ const CLOTHING_LISTS = lists({
 const weaponListsBySkill = new Map();
 
 /**
- * The eight gems' lists for a piece, by its group and its template; null for a thing no gem goes in.
- * @param {{ group?: string, templateIndex?: number }|null|undefined} item
+ * The eight gems' lists for a piece, by its group, its template and, for armour, its material; null for a thing no gem
+ * goes in.
+ * @param {{ group?: string, templateIndex?: number, material?: number }|null|undefined} item
  * @returns {Readonly<Record<string, GemList>>|null}
  */
 export function gemListsFor(item) {
-  if (item?.group === 'Armor') return ARMOUR_LISTS;
+  if (item?.group === 'Armor') return pieceSpellCost(item) > 0 ? HEAVY_ARMOUR_LISTS : ARMOUR_LISTS;
   if (item?.group === 'Jewellery') return ACCESSORY_LISTS;
   if (item?.group === 'MensClothing' || item?.group === 'WomensClothing') return CLOTHING_LISTS;
   if (item?.group !== 'Weapons') return null;

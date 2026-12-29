@@ -231,7 +231,9 @@ test("the rolls keep to the odds: a Perfect gem's strengths and chaos, and a gem
     assert.ok(Math.abs(shareOf(made, (entry) => entry === result) - share) < 0.025, result);
   assert.ok(Math.abs(chaos - 0.05) < 0.012);
   const cuirass = pieceShapeOf(recipe('cuirass:iron'));
-  assert.deepEqual(gemOddsOn('perfect-jade', cuirass), { minor: 8, good: 32, strong: 55, prized: 0, chaos: 5 });
+  const leather = pieceShapeOf(recipe('leather-cuirass:cured'));
+  assert.deepEqual(gemOddsOn('perfect-jade', leather), { minor: 8, good: 32, strong: 55, prized: 0, chaos: 5 });
+  assert.equal(gemOddsOn('perfect-jade', cuirass).prized, 15, 'on plate a Jade has one');
   assert.deepEqual(gemOddsOn('chipped-ruby', cuirass), { minor: 75, good: 20, strong: 4, prized: 1, chaos: 0 });
 });
 

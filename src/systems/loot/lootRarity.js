@@ -78,6 +78,8 @@ import { registerEntityFold, registerWeaponDamageMod, newMods, EMPTY_MODS } from
 import { templateByIndex, itemBaseValue, isAmmunition } from '../item/itemTemplates.js';   // AUDIT 68 S27-ammo-arrow-only: the ammunition registry's home
 import { rriVariantWord, rriNativeMaterialValue } from '../roleplayRealismItems/rriItems.js';   // DISC29-B: the word Roleplay & Realism: Items' mint put before the template's name; ARMOR-LEAN: and the class's NativeMaterialValue, the family a piece of armour belongs to
 import { familyOfNative, MATERIAL_FAMILY } from '../armorMaterials.js';   // ARMOR-LEAN: leather, chain or plate
+import { pieceSpellCost } from '../../combat/armourSpellCost.js';
+import { armourCostOn } from '../../net/armourCostSwitch.js';
 import { recipeById, MASTERWORK } from '../../net/recipeLaw.js';   // NAME-KEPT: a crafted piece's base - a jewel's recipe name, a Masterwork's mark (the Worker's law too; it imports no loot)
 import { STAT_KEYS_ORDER } from '../statMods.js';
 import { SKILL_NAMES, SKILL_COUNT, SKILLS, MAGIC_SKILLS } from '../skills.js';
@@ -505,6 +507,8 @@ export const AFFIX_RANGES = Object.freeze({
   // BAL9c: the caster's damage and its magicka (systems/spell/spellPower.js, systems/loot/lootPowers.js)
   potency:    Object.freeze({ magic: [3, 6], rare: [6, 10], legendary: [10, 15] }),  // % more of a damage spell's landing
   wellspring: Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),    // points: the share of my magicka back on a kill (lineWorth.js)
+  // the per cent it takes off what worn armour adds to a spell's magicka (combat/armourSpellCost.js)
+  unburdened: Object.freeze({ magic: [10, 15], rare: [15, 25], legendary: [25, 40] }),
   // TECH1: a technique's power - +% on its own multiplier (combat/technique/techniqueRoster.js TECHNIQUE_BANDS, one band for all)
   technique: TECHNIQUE_BANDS,
   // a crafted piece's two that carry no number: one of DFU's enchantments, and a trade-off
@@ -561,6 +565,7 @@ const DRY_PREFIX = Object.freeze(['Waxed', 'Oiled', 'Stormproof']);
 const CAST_SPEED_SUFFIX = Object.freeze(['of Quickening', 'of Alacrity', 'of the Swift Hand']);   // CAST-SPEED
 const POTENCY_PREFIX = Object.freeze(["Evoker's", "Battlemage's", "Warlock's"]);   // BAL9c
 const WELLSPRING_SUFFIX = Object.freeze(['of the Spring', 'of the Wellspring', 'of the Font']);   // BAL9c
+const UNBURDENED_PREFIX = Object.freeze(['Eased', 'Unburdened', 'Weightless']);
 const DAMAGE_PREFIX = Object.freeze(["Soldier's", "Warrior's", "Slayer's"]);
 const ARMOR_PREFIX = Object.freeze(["Sentinel's", "Guardian's", "Bulwark"]);
 const WEIGHT_PREFIX = Object.freeze(["Porter's", "Mule's", "Giant's"]);
@@ -626,6 +631,10 @@ export const AFFIX_KINDS = Object.freeze({
     word: (band) => POTENCY_PREFIX[band], label: (a) => `+${a.value}% spell damage` }),
   wellspring: Object.freeze({ slot: 'suffix', groups: Object.freeze(['Jewellery']), params: null, proc: true,
     word: (band) => WELLSPRING_SUFFIX[band], label: (a) => `${worthText('wellspring', null, a.value)}% magicka on a kill` }),
+  // Part of what worn armour adds to a spell's magicka, off again: on the pieces that add some, so never on leather, on
+  // Brigandine or on a shield.
+  unburdened: Object.freeze({ slot: 'prefix', groups: Object.freeze(['Armor']), fits: (item) => pieceSpellCost(item) > 0, params: null, proc: true,
+    word: (band) => UNBURDENED_PREFIX[band], label: (a) => t('loot.line.unburdened', "-{share}% of your armor's added spell cost", { share: a.value }) }),
   // TECH1 (2026-10-10, bible/05-Combat/Weapon-Techniques.md): A WEAPON'S TECHNIQUE - what the WeaponTechnique key does
   // with the weapon in hand (combat/techniques.js): its param the technique (combat/technique/techniqueRoster.js, the piece's own
   // family alone - kindParams), its value the power over the technique's own multiplier. APPENDED LAST and drawn in no
@@ -646,6 +655,9 @@ export const AFFIX_KINDS = Object.freeze({
 /** The kinds the ladder's pools draw from, in their order - every kind but a technique (TECH1: its door's own pass) and
  *  the two only a gem gives. */
 export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].technique && !AFFIX_KINDS[id].crafted));
+/** Whether a piece may carry a kind: its group is one of the kind's, and the piece fits a kind that asks for more.
+ *  @param {string} id @param {any} item */
+export const kindGoesOn = (id, item) => AFFIX_KINDS[id].groups.includes(item.group) && AFFIX_KINDS[id].fits?.(item) !== false;
 
 /** Gold per point of each affix, for the item's value. */
 export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, stat: 90, resist: 20, skill: 25,
@@ -653,6 +665,7 @@ export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, st
   standing: 60, warmth: 30, dry: 8,   // LOOT14
   castSpeed: 60,   // CAST-SPEED: focus's own worth, its fellow at the cast
   potency: 60, wellspring: 60,   // BAL9c: focus's own worth, the cast's other two
+  unburdened: 20,   // a Rare's 20% is 400 gold, beside a Rare focus's 420
   technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about
   enchantment: 600, tradeoff: 600 });   // a Rare's found enchantment's worth (RARE_ENCHANT_WORTH)
 /** LOOT14: A GARMENT'S LINES ARE WORTH HALF - its slots carry no fight, and it weighs a quarter of a kilo to two and a
@@ -901,7 +914,7 @@ export const affixWord = (a, tier) => (validAffix(a) ? AFFIX_KINDS[a.id].word(BA
  *  mints the piece it always did. */
 export function rollAffixes(item, tier, rolls = Math.random, { byLines = true, lean: leans = true, fists = true, flat = false } = {}) {   // ARMOR-LEAN: `lean` false a product record's law before MINT_V_ARMOR_LEAN; JEWEL-KIN: `fists` false a record's old lean (skillKin); PRESS-FLAT: `flat` no lean at all
   const lean = leans && byLines && !flat ? armorLean(item) : null;
-  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group) && !AFFIX_KINDS[id].proc);   // LOOT4: the numbers alone - a door's last pass adds a kind that does something
+  const kinds = AFFIX_IDS.filter((id) => kindGoesOn(id, item) && !AFFIX_KINDS[id].proc);   // LOOT4: the numbers alone - a door's last pass adds a kind that does something
   const [min, max] = AFFIX_COUNTS[tier] ?? [0, 0];
   const count = rangeInt(min, max, rolls);
   const out = [];
@@ -1633,9 +1646,9 @@ export function wardrobePass(items, source, { rolls = Math.random, luck = 50, fi
  *  spoils, a town's thanks). The commoner draw first: an Exalted never moves a proc line's roll. CRAFT-PROCS (FIELD BUGS
  *  2026-10-13e): `on` the switch as the pass reads it - a door's is the ladder's own; a crafted piece's is on whatever
  *  the switch (systems/smithItems.js mintPiece: the piece is its record's on every client, as its quality's roll is, and
- *  the line's READER asks the switch - systems/loot/lootPowers.js). */
-export function lastPass(pieces, rolls = Math.random, { on = lootRarityOn() } = {}) {
-  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on);
+ *  the line's READER asks the switch - systems/loot/lootPowers.js). `among` the only kinds it may draw (none: any). */
+export function lastPass(pieces, rolls = Math.random, { on = lootRarityOn(), among = null } = {}) {
+  for (const it of pieces ?? []) if (it?.rarity === 'magic' || it?.rarity === 'rare') rollProcLine(it, rolls, on, among);
   for (const it of pieces ?? []) if (it?.rarity === 'legendary') rollExalted(it, rolls, on);
 }
 
@@ -1651,10 +1664,10 @@ let _procPerMille = PROC_PER_MILLE;
 /** Tests only: the chances (null puts them back). */
 export function _setProcForTests(table) { _procPerMille = table == null ? PROC_PER_MILLE : table; }
 /** ADD a line that does something to a Magic or Rare IN PLACE: a kind its group may carry that it does not, from its
- *  tier's band, its price with it. Answers the line, or null when no such kind is left. */
-export function addProcLine(item, rolls = Math.random) {
+ *  tier's band, its price with it. Answers the line, or null when no such kind is left. `among` as lastPass's. */
+export function addProcLine(item, rolls = Math.random, among = null) {
   if ((item?.rarity !== 'magic' && item?.rarity !== 'rare') || !Array.isArray(item.affixes)) return null;
-  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group) && !item.affixes.some((a) => a?.id === id));
+  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].proc && kindGoesOn(id, item) && among?.includes(id) !== false && !item.affixes.some((a) => a?.id === id));
   if (!kinds.length) return null;
   const id = pick(kinds, rolls);
   const k = AFFIX_KINDS[id];
@@ -1666,12 +1679,12 @@ export function addProcLine(item, rolls = Math.random) {
   return line;
 }
 /** The chance, for a Magic or a Rare just minted at a source: one roll, then the line - never a second on a piece that
- *  carries one. Answers the line, or null. `on` the switch (lastPass's). */
-export function rollProcLine(item, rolls = Math.random, on = lootRarityOn()) {
+ *  carries one. Answers the line, or null. `on` and `among` are lastPass's. */
+export function rollProcLine(item, rolls = Math.random, on = lootRarityOn(), among = null) {
   if (!on || (item?.rarity !== 'magic' && item?.rarity !== 'rare') || !Array.isArray(item.affixes)) return null;
   if (item.affixes.some((a) => AFFIX_KINDS[a?.id]?.proc)) return null;
   if (!(rolls() * 1000 < (_procPerMille[item.rarity] ?? 0))) return null;
-  return addProcLine(item, rolls);
+  return addProcLine(item, rolls, among);
 }
 /** Does a line do something (LOOT4's five)? */
 export const isProcAffix = (a) => !!AFFIX_KINDS[a?.id]?.proc;
@@ -1780,7 +1793,11 @@ export function affixLine(item, i) {
 /** LOOT14 (the Loot arc II's law 8, NO DEAD LINES): a line whose reader the player has switched off says so - the
  *  wardrobe's warmth and weatherproofing are Climates & Calories', and read nothing with its survival Off. */
 export const SURVIVAL_OFF_NOTE = ' (survival off)';
-export const asleepNote = (a) => (AFFIX_KINDS[a?.id]?.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : '');
+export function asleepNote(a) {
+  if (AFFIX_KINDS[a?.id]?.survival && !survivalOn()) return SURVIVAL_OFF_NOTE;
+  // offline, and while an Admin has the cost off, armour adds nothing to take off
+  return a?.id === 'unburdened' && !armourCostOn() ? ` (${t('loot.line.unburdened.asleep', 'armor adds none here')})` : '';
+}
 /** PERFECT: a Rare whose every line stands at the top of its band. Never a Magic piece - one line at its top is one
  *  Magic in eight, no word's worth. */
 export function isPerfect(item) {
@@ -1809,7 +1826,7 @@ export function tierLabel(item) {
  *  Answers whether it was exalted (never twice, never a piece that is not a Legendary, never one with no line left). */
 export function exaltLegendary(item, rolls = Math.random) {
   if (item?.rarity !== 'legendary' || item.exalted === true || !Array.isArray(item.affixes)) return false;
-  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));
+  const kinds = AFFIX_IDS.filter((id) => kindGoesOn(id, item));
   const carried = new Set(item.affixes.map((a) => a?.id));
   const freeParams = (id) => kindParams(id, item).filter((p) => !item.affixes.some((a) => a?.id === id && a.param === p));   // LOOT14: a garment's own params
   let pool = kinds.filter((id) => !carried.has(id));
@@ -1897,7 +1914,7 @@ const damnable = (item) => item?.rarity === 'legendary' && item.group === 'Weapo
  *  after every draw it makes). Answers whether it was cursed. */
 export function cursePiece(item, rolls = Math.random, { damned = false } = {}) {
   if ((item?.rarity !== 'rare' && item?.rarity !== 'legendary') || item.exalted === true || isCursed(item) || !Array.isArray(item.affixes)) return false;
-  const numbers = AFFIX_IDS.filter((id) => !AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group));   // a number - LOOT4's kinds that do something are the last pass's
+  const numbers = AFFIX_IDS.filter((id) => !AFFIX_KINDS[id].proc && kindGoesOn(id, item));   // a number - LOOT4's kinds that do something are the last pass's
   const carried = new Set(item.affixes.map((a) => a?.id));
   const unclaimed = (id) => kindParams(id, item).filter((p) => !item.affixes.some((a) => a?.id === id && a.param === p));
   let pool = numbers.filter((id) => !carried.has(id));
@@ -2219,7 +2236,7 @@ function reforgePool(item, index) {
   const freeParams = (id) => kindParams(id, item).filter((p) => !others.some((a) => a?.id === id && a.param === p));   // LOOT14: a garment's own params
   const ids = (was.technique ? ['technique'] : AFFIX_IDS).filter((id) => {
     const k = AFFIX_KINDS[id];
-    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;
+    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== !!was.proc) return false;
     return k.params ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);
   });
   return { ids, others, freeParams };
@@ -2228,7 +2245,7 @@ function reforgePool(item, index) {
  *  piece; an Exalted Legendary's own extra line (its last - exaltLegendary appends it) and never a record's. REFORGE-
  *  REPLACE: any of them, however often the piece was reforged (the one-line lock is gone - an old piece's `reforged`
  *  mark is a reforge counted, reforgeCount), and never a line nothing else can take the place of (reforgePool: a
- *  technique's, an armour's thorns - no other kind could be put there). Indices into `affixes`; none for anything else,
+ *  technique's, a leather piece's thorns - no other kind could be put there). Indices into `affixes`; none for anything else,
  *  and none that is not a valid line. */
 export function reforgeableLines(item) {
   const list = Array.isArray(item?.affixes) ? item.affixes : [];

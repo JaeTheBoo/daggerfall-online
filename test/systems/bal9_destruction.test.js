@@ -157,7 +157,7 @@ test('BAL9b THE SCHOOL PAST 100 IS ITS POTENCY: online, 1% a point of Destructio
 
 test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus\'s, worded, never past their ceilings; the last pass lands them on their groups alone, lawful on the wire and to the law (mutants: wellspring on a blade)', () => {
   on();
-  assert.deepEqual(LR.AFFIX_IDS.slice(-3), ['castSpeed', 'potency', 'wellspring'], 'after every kind before them');
+  assert.deepEqual(LR.AFFIX_IDS.slice(-4), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before them');
   const pot = LR.AFFIX_KINDS.potency, well = LR.AFFIX_KINDS.wellspring;
   assert.deepEqual([...pot.groups], ['Jewellery', 'Weapons']);
   assert.deepEqual([...well.groups], ['Jewellery']);
@@ -173,14 +173,14 @@ test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus
   assert.equal(LR.validAffix({ id: 'potency', value: 16 }), false);
   assert.equal(LR.validAffix({ id: 'wellspring', value: 11 }), false);
   assert.equal(LR.validAffix({ id: 'potency', param: 'fire', value: 5 }), false, 'no param');
-  // the last pass: a jewel's four (focus, castSpeed, potency, wellspring), a blade's five (... castSpeed, potency), armour none
+  // the last pass: a jewel's four (focus, castSpeed, potency, wellspring), a blade's five (... castSpeed, potency), armour neither
   const jewel = () => ring([]);
   const blade = () => Object.assign(createWeapon(120, 1), { rarity: 'rare', affixes: [] });
   assert.equal(LR.addProcLine(jewel(), () => 0.6).id, 'potency');
   assert.equal(LR.addProcLine(jewel(), () => 0.999).id, 'wellspring');
   assert.equal(LR.addProcLine(blade(), () => 0.999).id, 'potency');
   const cuirass = Object.assign(mintCondition({ group: 'Armor', templateIndex: 102, material: 0x0200 + 1, name: 'Cuirass', flags: 0 }), { rarity: 'rare', affixes: [] });
-  assert.equal(LR.addProcLine(cuirass, () => 0.999).id, 'thorns', 'armour carries neither');
+  assert.deepEqual([0, 0.999].map((roll) => LR.addProcLine({ ...cuirass, affixes: [] }, () => roll).id), ['thorns', 'unburdened'], 'armour carries neither');
   // a minted Rare carrying either is a lawful loot item - on the wire and to the law the account service judges by
   for (const [make, roll] of [[jewel, 0.6], [jewel, 0.999], [blade, 0.999]]) {
     const it = LR.applyRarity(make(), 'rare', lcg(7));

@@ -170,6 +170,21 @@ const METALS = Object.freeze([
 /** A kit's worth: 10 gold and 10 a tier of its metal. */
 const kitValue = (tier) => 10 + 10 * tier;
 
+/**
+ * The kinds a craft's own special affix was drawn from before gems. A record of that time mints its piece again, so a
+ * kind the ladder gained since is never among them: a craft with gems takes its affixes from its record.
+ */
+const CRAFT_PASS_KINDS = Object.freeze([
+  'elemental',
+  'leech',
+  'thorns',
+  'focus',
+  'slayer',
+  'castSpeed',
+  'potency',
+  'wellspring',
+]);
+
 // ─── THE PIECE ───────────────────────────────────────────────────────
 
 /**
@@ -405,7 +420,8 @@ export function mintPiece(
       // weapon's of five, armour's thorns. On whatever the switch - the piece is its record's on every client, and the
       // line's reader asks the switch. A record stamped before it (no `v`) mints as it always did, so no piece made
       // before changes when the market or a temper mints it again.
-      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });
+      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)
+        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });
       item.isIdentified = true;
     }
     item.maxCondition = item.currentCondition = Math.max(1, Math.round(item.maxCondition * eff.condition));

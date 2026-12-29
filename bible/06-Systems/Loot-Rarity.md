@@ -43,6 +43,11 @@ The core six are damage, armour, carrying weight, attribute, resistance and skil
 repeats on an item. The first pick leans to the group's own number; later picks are drawn over the lines still open.
 Armour leans by family (`ARMOR_LEAN`): leather, chain and plate weigh different lines, at the same bands.
 
+**The kinds that do something** (`proc`: thorns, leech, focus and the rest) are no part of that draw. Each loot door's
+last pass gives a Magic or Rare piece one of them at most, by a chance of its own (`lastPass`). `kindGoesOn` says
+whether a piece may carry a kind: its group is one of the kind's, and the kind's own `fits` allows it. Unburdened fits
+plate and chain alone (`05-Combat/Armour-Spell-Cost.md`).
+
 **What a craft adds.** A crafted piece's affixes come from its gems (`Gem-Crafting.md`). Such an affix carries its gem
 (`gemTable`) and its strength, and `affixBand` bounds it by that strength. Two kinds come only from a craft: an
 `enchantment`, one of DFU's own held as an affix, and a `tradeoff`. A piece holds an enchantment's row beside its affix,

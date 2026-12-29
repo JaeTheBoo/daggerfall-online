@@ -23,7 +23,7 @@ import { gemPlaces, pieceShapeOf, GEMCUTTER, MASTERWORK } from './recipeLaw.js';
 
 /** @typedef {import('../systems/loot/gemAffixes.js').Strength} Strength */
 /** @typedef {import('../systems/loot/gemAffixes.js').GemRow} GemRow */
-/** @typedef {{ group: string, templateIndex: number }} PieceShape */
+/** @typedef {{ group: string, templateIndex: number, material?: number }} PieceShape */
 /** One affix a craft rolled. `gemTable` is the gem whose list it came from and `strength` how strong it came, which a
  *  later reroll and hone keep; a technique line has neither.
  *  @typedef {{ id: string, param?: string|number, value: number, gemTable?: string, strength?: Strength }} CraftedAffix */

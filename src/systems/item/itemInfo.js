@@ -35,6 +35,8 @@ import { itemArmorValue, isShieldTemplate } from '../armorMaterials.js';
 import { weaponMaterialModifier, weaponMinDamage, weaponMaxDamage, WEAPON_MATERIALS } from '../../characters/weapons.js';
 import { getItemHands, ITEM_HANDS } from '../../characters/equipTable.js';   // MAC-M2: GetItemHands, the one home
 import { ARMOR_MATERIAL, familyOfNative } from '../armorMaterials.js';
+import { pieceSpellCost } from '../../combat/armourSpellCost.js';
+import { armourCostOn } from '../../net/armourCostSwitch.js';
 import { rriNativeMaterialValue } from '../roleplayRealismItems/rriItems.js';   // ARMOR-TYPE: the class's NativeMaterialValue, the family the equip gate reads
 import { getInt } from '../settings/settings.js';   // AUDIT 28 W3: HelmAndShieldMaterialDisplay
 import { srand, rand, randomRangeInclusive } from '../../formats/dfRandom.js';   // the painting identity's whole PRNG
@@ -322,6 +324,12 @@ export const ARMOR_TYPE_WORDS = Object.freeze(['Leather', 'Chain', 'Plate']);
 export function itemArmorTypeLine(item) {
   if (item?.group !== 'Armor') return null;
   return ARMOR_TYPE_WORDS[familyOfNative(rriNativeMaterialValue(item))] ?? null;   // null for ArmorMaterialTypes.None
+}
+/** What wearing a piece of armour adds to my spells' magicka, `+3%`, or null for one that adds none, offline and while
+ *  the cost is switched off. The enhanced card's alone, as the row above. @param {any} item @returns {string | null} */
+export function itemSpellCostLine(item) {
+  const added = armourCostOn() ? pieceSpellCost(item) : 0;
+  return added > 0 ? `+${added}%` : null;
 }
 
 /** AC-COMPARE (FIELD BUGS 2026-09-29d): WeaponDamage()'s two NUMBERS (:150-154) - the template's base damage, both ends

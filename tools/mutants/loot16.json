@@ -165,8 +165,8 @@
   {
     "name": "LOOT16-a-proc-for-a-curse",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const numbers = AFFIX_IDS.filter((id) => !AFFIX_KINDS[id].proc && AFFIX_KINDS[id].groups.includes(item.group));",
-    "new": "  const numbers = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));",
+    "old": "  const numbers = AFFIX_IDS.filter((id) => !AFFIX_KINDS[id].proc && kindGoesOn(id, item));",
+    "new": "  const numbers = AFFIX_IDS.filter((id) => kindGoesOn(id, item));",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]

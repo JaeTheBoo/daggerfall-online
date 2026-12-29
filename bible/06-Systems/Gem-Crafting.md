@@ -27,7 +27,7 @@ affixes is Magic, and any other is Rare. Arrows, furniture, Ram Kits and gatheri
 **What a gem gives** (`src/systems/loot/gemAffixes.js`). A gem's kind sets its category, and the piece's group sets the
 list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. Each strength is a part
 of the ladder's own bands, so no craft passes the Rare band's top. Where a gem has no Prized affix for a piece, that
-share goes to Strong.
+share goes to Strong. A Jade has one on plate and chain alone, Unburdened (`05-Combat/Armour-Spell-Cost.md`).
 
 | Strength | Its number |
 |---|---|

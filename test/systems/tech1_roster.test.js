@@ -92,7 +92,7 @@ test('TECH1 THE LINE: a kind of its own, appended last, a weapon\'s or the Gaunt
   const k = LR.AFFIX_KINDS.technique;
   assert.deepEqual(Object.keys(LR.AFFIX_KINDS).slice(-3), ['technique', 'enchantment', 'tradeoff'], 'after every kind a pool draws, before the two that only a gem of a craft gives');
   assert.equal(LR.AFFIX_IDS.includes('technique'), false, 'in no pool: AFFIX_IDS are the draws\' kinds');
-  assert.equal(LR.AFFIX_IDS.at(-1), 'wellspring', 'so every pool is the pool it was');   // PIN MOVED (BAL9c): the caster's two after castSpeed
+  assert.equal(LR.AFFIX_IDS.at(-1), 'unburdened', 'so every pool is the pool it was');   // PIN MOVED (BAL9c): the caster's two after castSpeed
   assert.equal(k.technique, true);
   assert.equal(k.slot, null, 'no slot: it never names a piece');
   assert.equal(k.proc, undefined, 'no proc - one line of its own beside the proc slot');

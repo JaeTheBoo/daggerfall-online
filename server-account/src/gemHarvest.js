@@ -12,7 +12,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -28,6 +28,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     unknownGems: String(parts.unknownGems.value),
     sockets: String(parts.sockets.value),
     chainArmour: String(parts.chainArmour.value),
+    spellCost: String(parts.spellCost.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
   kept.set(primary, { at: nowS, switches });
@@ -39,7 +40,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
 /** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
- *  tried for and the stations make mail and Brigandine, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+ *  tried for, the stations make mail and Brigandine and worn armour adds spell cost, and the enemies' share. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
@@ -47,6 +48,7 @@ export async function gemWordOf(ctx, player, env) {
     veins: openTo(switches.gemVeins, player, env),
     sockets: openTo(switches.sockets, player, env),
     chain: openTo(switches.chainArmour, player, env),
+    spellCost: openTo(switches.spellCost, player, env),
     enemyShare: switches.enemyGems,
   };
 }

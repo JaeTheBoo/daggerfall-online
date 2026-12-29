@@ -90,7 +90,7 @@ test('CRAFT-PROCS: the report\'s jewel - a Superior and a Masterwork take the la
 
 test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - each the loot door\'s law on the one stream (applyRarity, then lastPass); a garment nothing; the same seed the same piece, and the Loot Rarity switch never asked', () => {
   assert.deepEqual(procKinds('Weapons'), ['elemental', 'leech', 'slayer', 'castSpeed', 'potency']);
-  assert.deepEqual(procKinds('Armor'), ['thorns']);
+  assert.deepEqual(procKinds('Armor'), ['thorns', 'unburdened']);
   const weapons = recipesOf('weapon', 'staff', 'bow');
   const seen = new Set();
   let carried = 0;
@@ -116,7 +116,7 @@ test('CRAFT-PROCS: a crafted weapon takes a weapon\'s kinds and armour thorns - 
     const it = mint(armour[i % armour.length], 3 + (i % 2), seedOf(i + 9_000), MINT_VERSION);
     for (const a of procsOf(it)) { assert.equal(a.id, 'thorns'); thorns++; }
   }
-  assert.ok(thorns > 300 * 0.2, `${thorns} pieces of armour of 300 carry thorns`);
+  assert.ok(thorns > 300 * 0.2, `${thorns} pieces of armour of 300 carry thorns, and none a kind younger than its record`);
   // a garment: its group carries no such kind - the pass's chance draws, and nothing follows it
   for (const [i, r] of recipesOf('garment').slice(0, 60).entries()) {
     for (const q of [3, 4]) assert.deepEqual(mint(r, q, seedOf(i), MINT_V_LAST_PASS), mint(r, q, seedOf(i), 0), `${r.id} q${q}`);   // PIN MOVED (AFFIX-LINES): the pass's version - the lines' moves a garment's numbers

@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createRegionalBook, REGIONAL_RETRY_MS } from '../../src/net/regionalBook.js';
+import { createRegionalBook, REGIONAL_RETRY_MS, SPELL_COST_KEEP_MS } from '../../src/net/regionalBook.js';
 import { ENEMY_GEM_SHARE_FIRST, enemyGemShare, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
@@ -95,6 +95,28 @@ test("an answer says the gems' switches: the veins stand once it opens them, a c
   } finally {
     setEnemyGemShare(ENEMY_GEM_SHARE_FIRST);
   }
+});
+
+test("an answer says whether worn armour adds spell cost: each price of a cast reads the last word, and only one ten minutes old is asked for again", async () => {
+  const { book, asks, clock, told } = standBook();
+  assert.equal(book.spellCostOpen(), false, 'not before an answer');
+  assert.equal(book.spellCostOpen(), false);
+  assert.equal(asks.length, 1, 'one ask in flight');
+  asks[0]({ ok: true, data: { versions: [], until: DAY_START + 1000, gems: { spellCost: true } } });
+  await tick();
+  assert.equal(told(), 0, 'nothing on the ground changed');
+  clock.ms += SPELL_COST_KEEP_MS - 1;
+  assert.deepEqual([book.spellCostOpen(), asks.length], [true, 1], 'kept past what the tables cover');
+  clock.ms += 1;
+  assert.deepEqual([book.spellCostOpen(), asks.length], [true, 2], 'the last word while it asks');
+  asks[1]({ ok: false });
+  await tick();
+  assert.deepEqual([book.spellCostOpen(), asks.length], [true, 2], 'a failed ask changes nothing, and waits');
+  clock.ms += REGIONAL_RETRY_MS;
+  book.spellCostOpen();
+  asks[2]({ ok: true, data: { versions: [], until: clock.ms, gems: {} } });
+  await tick();
+  assert.equal(book.spellCostOpen(), false, 'an answer with no word: no cost');
 });
 
 test("an answer says whether the stations' crafts take gems: a page that asks early is told once when it comes, and an answer with no word closes them", async () => {
