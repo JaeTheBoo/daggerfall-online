@@ -616,7 +616,7 @@ test('FONT1: the F-menu over a body is the skin\'s face too, and the two online 
   // share no selector - so each carries the five's @font-face itself
   // rather than relying on the other having been injected.
   for (const [name, css] of [['the F-menu', SOCIAL_MENU_CSS], ['the friends panel', SOCIAL_CSS]]) {
-    assert.match(css, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035;/, `${name} carries the five itself`);
+    assert.match(css, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037;/, `${name} carries the five itself`);
   }
   // ...and the finger keeps its 44px: a wider face is no reason to
   // shrink a target (AUDIT SOC C8).
