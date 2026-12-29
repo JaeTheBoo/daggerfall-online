@@ -1151,7 +1151,8 @@ export const REFORGE_CSS = `/* ── LOOT9/LOOT10: THE REFORGE'S WINDOW (ui/ref
 .reforge-card .reforge-press, .imprint-card .imprint-press { width: auto; flex: 0 0 auto; }
 .reforge-card .hone-press { width: auto; flex: 0 0 auto; }   /* LOOT17: the hone's press, beside the line's Reforge */
 .reforge-card .reforge-detail { order: 1; flex: 1 0 100%; font-size: 0.85em; opacity: 0.8; }   /* AUDIT TECH1: a technique's "what a press does", the row under its line */
-${AFFIX_LIST_CSS}@media (max-width: 720px) {
+${AFFIX_LIST_CSS}
+@media (max-width: 720px) {
   .reforge-tabs { padding: 6px 12px 0; }
   .broker-offer > .reforge-keep { grid-column: 3; grid-row: 3; }   /* the Broker's phone rule spans every press over two rows: Keep sat on Break it */
 }
@@ -1846,7 +1847,7 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-master { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(224,122,46,0.45); }
 .prof-master-head { color: #e07a2e; font-weight: normal; letter-spacing: 0.06em; }
 .prof-master-lines { display: flex; flex-direction: column; gap: 6px; }
-.prof-master-line { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 8px; color: #d9cfbd; }
+.prof-master-line { display: grid; grid-template-columns: minmax(56px, 34%) minmax(0, 1fr); align-items: center; gap: 8px; color: #d9cfbd; }
 .prof-master-pick { min-height: 40px; min-width: 0; padding: 4px 8px; font: inherit; font-size: 13px; color: var(--bone, #e9e4d9);
   background: rgba(10,8,6,0.75); border: 1px solid rgba(192,138,62,0.35); }
 .prof-master-pick:focus-visible, .prof-master-go:focus-visible { outline: 2px solid #e07a2e; outline-offset: 1px; }

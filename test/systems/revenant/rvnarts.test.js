@@ -438,7 +438,7 @@ test('RVN-ARTS AUDIT RVN B5, B6, B7, E8 THE SWORN STRIKE\'S FOES AND ITS WORDS: 
 test('RVN-ARTS SWORN MENDING: a hurt that leaves me under two fifths (through hurtPlayer - the hurt listener) is mended by a sworn one at my side whose body stands here - 12% and 2% a rank of my health - every two minutes (mutants: the listener unregistered; the line moved; the share moved; no cooldown; one away mends)', () => {
   const m = withArt('mending', { rank: 3, sworn: true });
   let standing = true;
-  RC.setRetinueBodies((id) => (id === m.id && standing ? { health: 40 } : null));
+  RC.setRetinueBodies((id) => (id === m.id && standing ? { entity: { health: 40 } } : null));
   me.health = 60;
   hurtPlayer(me, 10);
   assert.equal(me.health, 50, 'over two fifths: nothing');

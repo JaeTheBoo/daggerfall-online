@@ -10,7 +10,7 @@ const TWO_RULE = /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+
 
 test('TWO: the face carries the five first and then the 2 and the Z, each face over its own code points, in the same family', () => {
   const [five, two] = PIXELIFY_FIVE_FACE.split('\n');
-  assert.match(five, /unicode-range: U\+0035;/);
+  assert.match(five, /unicode-range: U\+0035, U\+0037;/);
   assert.ok(five.includes(PIXELIFY_FIVE_WOFF2_BASE64));
   assert.equal(two.match(TWO_RULE)?.[2], PIXELIFY_GLYPHS_WOFF2_BASE64);
   assert.equal(PIXEL_STACK, "'Pixelify Five', 'Pixelify Sans', monospace", 'the stack is unchanged - the family already stands first');

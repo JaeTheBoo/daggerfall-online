@@ -47,7 +47,7 @@ export const tradeoffOf = (item) =>
  */
 export function wornTradeoffs(entity) {
   if (!entity || !lootRarityOn()) return [];
-  const worn = countedPieces(equipTableOf(entity).filter(Boolean)).map(tradeoffOf).filter(Boolean);
+  const worn = countedPieces(Object.values(equipTableOf(entity)).filter(Boolean)).map(tradeoffOf).filter(Boolean);
   return [...new Set(worn)];
 }
 

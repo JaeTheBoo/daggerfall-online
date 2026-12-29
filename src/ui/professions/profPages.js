@@ -91,6 +91,7 @@ import { rerollOdds, spentAffixes } from './gemCraft/rerollOdds.js';
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
 import { actButton, actKey, startActLoop, wantsCalm } from './stationActs.js';
+import { dyeSwatch } from './dyeSwatch.js';
 import { drawQualityBoxes, oddsAfterSteps } from './qualityBoxes.js';
 import { drawGemSockets } from './gemCraft/gemSockets.js';
 import { drawGemCards, gemFacts } from './gemCraft/gemCards.js';
@@ -1922,12 +1923,20 @@ function stationTop(detail, kit, { id, state, place, head, away, here, down }) {
   if (state.act && getPref('gentleActs') === true) setGameDown(state, down);
   return { short };
 }
-/** A row of choices, a button each. @param {HTMLElement} box @param {Function} el @param {readonly (readonly any[])[]} choices each its id and its word
+/** Brings the small game just started into view: it opens at the foot of the craft box, below the page's edge on most
+ *  screens. @param {any} state its page state */
+const showGame = (state) => globalThis.requestAnimationFrame?.(() => state.game?.scrollIntoView?.({ block: 'center' }));
+/** A row of choices, a button each. @param {HTMLElement} box @param {Function} el @param {readonly (readonly any[])[]} choices each its id, its word and the colour that shows it
  *  @param {{ on: any, pick: (id: any) => void, isLocked: boolean, shape?: string }} how */
 function choiceRow(box, el, choices, { on, pick, isLocked, shape = 'prof-families' }) {
   const row = el('div', shape);
-  for (const [id, word] of choices) {
-    const button = el('button', `prof-family${on === id ? ' on' : ''}`, word);
+  for (const [id, word, colour = null] of choices) {
+    const button = el('button', `prof-family${on === id ? ' on' : ''}`, colour ? null : word);
+    if (colour) {
+      const swatch = el('i', 'prof-swatch');
+      swatch.style.background = colour;
+      button.append(swatch, el('span', null, word));
+    }
     button.type = 'button';
     button.disabled = isLocked;
     button.onclick = () => pick(id);
@@ -2051,7 +2060,9 @@ function drawCraftStation(detail, kit, rerender, station) {
   const ask = Object.freeze({ id: r.id, heartwood: state.heartwood && takesHeartwood(r), dye, gems });
   if (state.act) {
     const { making } = state;
+    const above = box.lastElementChild;
     station.drawAct(box, (clean, said) => void askCraft(state, rerender, making, clean, said));
+    state.game = above?.nextElementSibling ?? null;
     return;
   }
   const elsewhere = handsAt(state);
@@ -2073,6 +2084,7 @@ function drawCraftStation(detail, kit, rerender, station) {
     state.making = ask;
     station.begin(ask);
     rerender();
+    showGame(state);
   };
   press('craft', 'act primary', state.crafting ? station.busy : hasGame ? station.start(gems) : station.plain ?? craftWord(), hasGame ? start : plain);
   if (hasGame) press('quick', 'act', quickWord(), plain);
@@ -2337,7 +2349,7 @@ function drawLoom(detail, rerender, kit) {
     const pick = (/** @type {string} */ id) => { Object.assign(_loom, { clothing: id, picked: null, pattern: null }); rerender(); };
     choiceRow(detail, el, CLOTHING_ROW, { on: clothing, pick, isLocked, shape: 'prof-families prof-metals' });
   }
-  const dyes = [[null, t('prof.page.loom.undyed', 'Undyed')], ...GARMENT_DYES.map((dye) => [dye, dyeWord(dye)])];
+  const dyes = [[null, t('prof.page.loom.undyed', 'Undyed')], ...GARMENT_DYES.map((dye) => [dye, dyeWord(dye), dyeSwatch(dye)])];
   drawCraftStation(detail, kit, rerender, {
     id: 'loom', state: _loom, place: loom, profession: 'outfitting', list: loomRecipes(_loom.family, null, clothing), short: top.short,
     clean: () => t('prof.page.loom.clean', 'Sew all eight stitches on the beat to raise the quality one step.'),

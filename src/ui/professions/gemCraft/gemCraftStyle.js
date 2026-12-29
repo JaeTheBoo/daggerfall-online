@@ -19,7 +19,8 @@ export const AFFIX_LIST_CSS = `.gem-share { text-align: end; font-variant-numeri
 .gem-affixes { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.2; }
 .gem-affixes li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid ${T.stoneDark}; color: ${INK}; }
 .gem-affixes .gem-share { flex: none; color: ${INK_DIM}; }
-.reroll-odds, .reroll-none { flex: 1 0 100%; order: 2; margin: 2px 0 6px; font-size: 13px; line-height: 1.25; color: ${INK_DIM}; }
+.reforge-card .reroll-odds, .reforge-card .reroll-none { flex: 1 0 100%; order: 2; }
+.reroll-odds, .reroll-none { margin: 2px 0 6px; font-size: 13px; line-height: 1.25; color: ${INK_DIM}; }
 .reroll-odds summary { cursor: pointer; padding: 4px 0; }
 .reroll-odds summary:focus-visible { outline: 2px solid ${T.brassHi}; outline-offset: 2px; }
 `;
@@ -39,6 +40,8 @@ export const GEM_CRAFT_CSS = `/* ── A CRAFT WITH GEMS ── */
 .prof-tiles .prof-matpic { margin: 0; }
 .prof-recipe:has(> .gem-piece-picture) { justify-items: center; align-content: end; text-align: center; }
 .prof-dyes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.prof-dyes .prof-family { display: inline-flex; align-items: center; gap: 6px; }
+.prof-swatch { width: 14px; height: 14px; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px rgba(255,255,255,0.25); }
 
 /* the sockets: the first at the top, the second to its left, the third to its right, the piece under them */
 .gem-arc { position: relative; height: 330px; margin: 12px auto 0; width: 100%; max-width: 560px; text-shadow: none; }
@@ -94,8 +97,8 @@ ${AFFIX_LIST_CSS}
 .quality-box { display: grid; align-content: end; gap: 2px; padding: 5px 3px; border: 2px solid ${T.stoneDim}; background: ${WELL}; text-align: center; font-size: 12px; line-height: 1.2; color: ${INK_DIM}; }
 .quality-box b { font-weight: normal; font-size: 17px; color: ${INK_HI}; }
 .quality-box.none { opacity: 0.45; }
-.quality-fact { margin: 6px 0 0; font-size: 13px; line-height: 1.3; color: ${INK}; }
-.quality-fact + .quality-fact { margin-top: 2px; }
+.prof-craft .quality-fact, .prof-craft .px-note { margin: 6px 0 0; font-size: 13px; line-height: 1.35; text-align: start; color: ${INK}; }
+.prof-craft .quality-fact + .quality-fact { margin-top: 2px; }
 .prof-goods { display: flex; flex-wrap: wrap; gap: 6px; }
 .prof-goods .prof-input { gap: 6px; min-height: 32px; padding: 3px 8px; border: 2px solid ${T.stoneDim}; background: ${WELL}; }
 .prof-goods .prof-input.prof-short { color: ${SHORT}; border-color: #7a3a2c; }
@@ -122,7 +125,8 @@ ${AFFIX_LIST_CSS}
 
 /* the wheel: the stone, the word on it, and the piece's gems under it */
 .grind { display: grid; justify-items: center; gap: 8px; margin-top: 8px; text-align: center; }
-.grind-stage { width: min(480px, 100%); aspect-ratio: 6 / 5; background: ${WELL}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 2px ${T.stoneLo}; cursor: pointer; }
+.prof-craft .grind .prof-heatword { margin: 0; font-size: 14px; line-height: 1.3; }
+.grind-stage { width: min(480px, 100%, max(44vh, 280px)); aspect-ratio: 6 / 5; background: ${WELL}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 2px ${T.stoneLo}; cursor: pointer; }
 .grind-stage, .grind-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .grind-hold { min-width: 210px; min-height: 46px; }
 .grind-hold.held { background-color: #4a3720; }

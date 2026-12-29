@@ -56,7 +56,7 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.equal(sword.provenance, r.data.pieces[0].provenance);
   assert.equal(readProductRecord(r.data.pieces[0].record).q, sword.quality);
   assert.equal(sword.affixes.length, 3, 'a crafted piece has three affixes');
-  assert.ok(itemLongName(sword).includes('Mithril Longsword'), 'named for its metal and its kind, whatever its affixes add');
+  assert.match(itemLongName(sword), /Mithril .*Longsword/, 'named for its metal and its kind, whatever its affixes add');
   assert.equal(itemLongName(sword).startsWith('Silverthorn\'s '), sword.quality === 4, 'and signed where it is a Masterwork');
   assert.equal(book.held('ingot:mithril') + book.held('metal:copper') + book.held('leather:cured'), 0, 'the Stores spent, as the answer said');
   assert.equal(book.track('smithing').xp, xpForRank(55) + 603);

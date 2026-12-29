@@ -72,7 +72,7 @@ const CHAOS_WORDS = Object.freeze({
   },
   twisted: {
     name: () => t('prof.gem.chaos.twisted', 'Twisted'),
-    does: () => t('prof.gem.chaos.twisted.does', 'a strong affix with a price'),
+    does: () => t('prof.gem.chaos.twisted.does', 'a trade-off, a big gain with a price'),
   },
   cursed: {
     name: () => t('prof.gem.chaos.cursed', 'Cursed'),

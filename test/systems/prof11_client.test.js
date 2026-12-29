@@ -512,7 +512,7 @@ test('PROF11 wiring: the mason\'s bench a General Store\'s (open for trade) or a
   assert.match(w, /smelt: async \(recipe, count, \{ clean = false \} = \{\}\) => \{/);
   assert.match(w, /const r = await profBook\.smelt\(recipe, count, \{ clean, pay: press\.pay \}\);/);
   assert.match(w, /const xpWord = professionName\(smeltRecipe\(r\.data\.recipe\)\?\.xp \?\? 'smithing'\);/);
-  assert.match(w, /const verb = workVerbOf\(String\(r\.data\.recipe\)\);/);
+  assert.match(w, /const did = workDoneText\(String\(r\.data\.recipe\), `\$\{made\} \$\{materialCountLabel\(out, made\)\}`\);/);
   const b = src('src/net/profBook.js');
   assert.match(b, /const r = await ask\(\(\) => door\.smelt\(c, recipe, count, m\.id, clean === true, m\.st \?\? null\)\);/);
   const svc = src('server-account/src/professions.js');

@@ -76,7 +76,7 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.silkscreen.what',
-          'The digit 5 in the Enhanced skin\u2019s numbers. Pixelify Sans\u2019s 5 looks like an 8, so this one digit comes from Silkscreen.',
+          'The digits 5 and 7 in the Enhanced skin\u2019s numbers. Pixelify Sans\u2019s 5 looks like an 8 and its 7 looks like a 1, so these two digits come from Silkscreen.',
         );
       },
       get terms() {

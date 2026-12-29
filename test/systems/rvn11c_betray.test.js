@@ -59,7 +59,7 @@ function sworn(state = 'with', { loyalty = 5, personality = 'brutal', rank = 1 }
   s.personality = personality;
   return s;
 }
-const bodies = (map) => RC.setRetinueBodies((id) => map[id] ?? null);
+const bodies = (map) => RC.setRetinueBodies((id) => (map[id] ? { entity: map[id] } : null));
 
 test('RVN11c THE LAW: under 10, under a quarter of my health, the Unhinged, the Craven and the Brutal alone (mutants: a number moved; a kind added or lost)', () => {
   assert.deepEqual({ ...F.BETRAY, KINDS: [...F.BETRAY.KINDS] }, { AT: 10, HEALTH: 0.25, KINDS: ['unhinged', 'craven', 'brutal'] });

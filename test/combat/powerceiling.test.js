@@ -281,6 +281,13 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
     for (let j = i; j < src.length; j++) { if (src[j] === '{') depth++; else if (src[j] === '}' && --depth === 0) return src.slice(i, j + 1); }
     return null;
   };
+  /** A named function's body with those of its own module's functions it hands the hurt to, or null. */
+  const bodyAndHelpers = (src, name) => {
+    const own = body(src, name);
+    if (!own) return null;
+    const helpers = [...new Set([...own.matchAll(/([A-Za-z_$][\w$]*)\(/g)].map(([, called]) => called))].filter((called) => called !== name && new RegExp(`function ${called.replace(/\$/g, '\\$')}\\s*\\(`).test(src));
+    return [own, ...helpers.map((called) => body(src, called))].join('\n');
+  };
   const VETOES = Object.freeze(['eg-witness', 'poi-editor', 'kt-down']);   // a witness, an editor's body, a body lying down: no blow lands at all
   /** A veto lands nothing or the blow whole: `(e, d) => (<cond> ? 0 : d)` - a share in it would step round the product. */
   const veto = (fn) => /^\(\s*[\w$]+\s*,\s*([\w$]+)\s*\)\s*=>\s*\(?.+\?\s*0\s*:\s*([\w$]+)\s*\)?$/.exec(fn);
@@ -303,7 +310,7 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
         continue;
       }
       assert.match(fn ?? '', /^[A-Za-z_$][\w$]*$/, `${f}: the damage modifier ${name} is a named function (an inline one is a veto, named in VETOES)`);
-      const b = body(src, fn);
+      const b = bodyAndHelpers(src, fn);
       assert.ok(b, `${f}: ${fn}'s body, a function or an arrow with braces`);
       assert.match(b, /guardRoom\(/, `${f}: the damage modifier ${fn} never asks guardRoom - ${RULE}`);
       seen.guard.push(fn);

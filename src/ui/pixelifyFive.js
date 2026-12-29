@@ -1,13 +1,10 @@
-// FIX-D (2026-09-08, Mac: "the enhanced font number 5 looks like an 8").
 // Pixelify Sans, the enhanced skin's face, draws its 5 with a cut
-// top-left corner, and at every size and weight it reads as an 8 or an
-// S - a rendering of the digits proved it is the glyph, not the
-// smoothing, the weight or the shadow. The face ships no alternate. So
-// the FIVE comes from Silkscreen (OFL 1.1, vendor/silkscreen-five/),
-// subset to the one code point and carried here as a data URI: no
-// request, 520 bytes, one glyph. The family is declared over
-// unicode-range U+0035 only and stands FIRST in every Pixelify stack,
-// so the browser takes the 5 from it and everything else from Pixelify.
+// top-left corner, so it reads as an 8, and its 7 with a short top, so
+// it reads as a 1. The face ships no alternate. So the 5 and the 7 come
+// from Silkscreen (OFL 1.1, vendor/silkscreen-five/), carried here as a
+// data URI: no request, 688 bytes. The family is declared over those two
+// digits only and stands FIRST in every Pixelify stack, so the browser
+// takes the two from it and everything else from Pixelify.
 //
 // TWO (2026-10-18, Dudey: "the number 2 looks like a Z"). Pixelify's 2
 // is its Z with one corner changed, so the two read alike. The family
@@ -18,10 +15,10 @@
 // that already puts the five first takes the 2 and the Z from it too.
 export const PIXELIFY_FIVE_FAMILY = 'Pixelify Five';
 export const PIXELIFY_FIVE_WOFF2_BASE64 =
-  'd09GMgABAAAAAAIIAA0AAAAABKQAAAG5AAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcIAZgADQRCAo8UQE2AiQDCAsGAAQgBYQEByAb0gMRFZQRZF8mbyrtyKnsmUtW0uh5eajRkkYiwmd9zzwevvZ7PXd3A4jjU0BFqJDHE1p0Mq4uqiyrUX1VpBcA/QCAwLv/sfo5F6Rn9t09Ls65/8pEjkFdE/m2A84AIXIHmiZwJJFm0pbQC2cFlGjCRS2xqAUWJRAZpScLgtmEN4H2INg9T6DZqHGxacuuvRoVqAhYvaSloI70IIWdVRLHLfgNBOxl356deyxZYUWpr+rJNb8JiK/pmJSRkNErC/QqJlEUgRWVXLV6ESBEVQESKEjoRA+gAFJrOROtuU2rFi1ORpsvt1y9+lW3f3N7TL8NBMKGS6Nj8yes/za5Bg8HfwuvHq+zWX05l2uol0Dwz5V3RP1cQJeUzrud3rstkMyqCwJGSQINDsuiNGGRJvRaJGn3iGytlxSz0U6dvbHww+rNxh0babDbhyLLJzB13YBvnsCnqKuRDUnSwnPAMmETnOcpx2EEPp+mbgw1LSumfKYqw0bLELM6SbGdRm08TAsa7XeSzTUZDFX+dPS7X+6RR5RVmJvg9p8MY4EtHAlMk2kyC+YFf/8E/GKovmqrnuLEDhW0/Ak2MwEAAA==';
+  'd09GMgABAAAAAAKwAA0AAAAABrwAAAJjAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcIAZgADwRCApocQE2AiQDCgsIAAQgBYdiByAb2gURVZRTZF8k8FQ8L4u0PoofCVTG01TVRigRLd1/y/Hw/2vpff/Pzi6rJEXUBIpQpRbo+CoeW+Djqyor4+oIZWVZrSpBMAD6AQCBd/9j9XvenOtBmchnUMx2WBpl12YPRpyqGUt0fYZYLqQRGV3TJuA+nwssgB0LtFdrKVexUkArHDKqOh1j0uFX8fCoz8hRJBTM0cgTaJltrti6fe+whgKmCNDrIt2PW2qkKynsee6Jg1YY5QgIjwP79+x332pri3KqJPeNEhC/0jFfRkLGgCwwoLAcpUJIaa9IfIZx6vXUKwEIMTUFyKBExlwsBBSAJDpF71h0cldHW9vh6GrHJXaiq9Xz83x16tSvVa1GK/de9cqouZb9dXx9FATC5nkP/61l0+/Jfbg3fVR4/2w125TFidxHKYHgH8rFZyD8po/gwVI6qUpfVCqBbLHaiYBPSQJdd2RRNDFCIAwYQdLzFNkGb1BYHD3UDMcKlBbHBTRMj7vmJtqWxkNzB91YGP1/WM+a3LIFFtO/VkISdFqtNjwlg4eKQuNpxhK4agyYRzDLSKI2UJJEqZk0m0KRzNyGh3FTIIqIcUzINA1xd7nG+zsTWeTodqP8r6ev8+E8XVvqqdnYCppvpmtlEWyQggIRdzJCqRLSEOWfdmPU6DWG9b7fd8uzvXcMr3FAin/I9K6Fe3eIqMWzp1QG1vYYHsjp61gBYDNSHt9omA9OkD6hK9SH/t0RLqmi8U83j2myNlOYe8f7NZuZLNJ0Po6apuNG28K3Qy7IMhuzW+ynCciIC22otFNsY0zLBS7rY6JRdDu3Ow==';
 export const PIXELIFY_GLYPHS_WOFF2_BASE64 =
   'd09GMgABAAAAAAGgAAoAAAAAAxAAAAFVAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBJIEfATYCJAMKCwgABCAFaQcoG08CEK4G7CZ4Jq7VZnqPaS6YXuWQw1RbJh6+H/t27nvrmtQMbRCLt0hnKJGdvlT+z5/rbZqg29elVx1WpXCJB/CNL2EDTlNMNbGZr4i7wsrKf1Qlsx1PdmMc+kB2w92NINLQ3/I4DzSggLvLbQzxeALBIZ3X3J0op6mYYkWkA21shWnP+fr/hfwzOID4lQKdICGjSRZoUmQQJYqEZNpzAflL4Y8FADIoQSVGsQwoApTJRWg/BOVjEKpJt/zRejXl4RPResYon4PypSPKH6ezwgzNirNnNhfmUC4f5rlc/pHOPd3f5P95UE+t19nX6YofP9MAgeB3e0qV0f6R8wv8LSXHVguvqTEFZAkEBz1d7mKtI1ileMUFqwJZpzKQABWZFyBUUDgpVSGLonKhSX2hpEbfbhBlI6P9rLf8Vr0BeAJRrAMjezM9SwltXWsjdQs4kyybrQEAAAA=';
-/** The @font-face rules (the five, then the 2 and the Z); go at the top of any
+/** The @font-face rules (the 5 and the 7, then the 2 and the Z); go at the top of any
  *  stylesheet that sets Pixelify Sans.
  *
  *  AUDIT FONT F10: IT IS INTERPOLATED INTO FIVE SHEETS AND THAT IS THE
@@ -30,7 +27,7 @@ export const PIXELIFY_GLYPHS_WOFF2_BASE64 =
  *  socialMenu) are each injected ALONE - the chat mounts on a document
  *  that may never have mounted the skin's stylesheet - so each has to
  *  be able to draw its own 5. There is one HOME (this constant, these
- *  520 bytes and the 2 and Z's 416) and five USES, which is the law, not five copies of the
+ *  688 bytes and the 2 and Z's 416) and five USES, which is the law, not five copies of the
  *  bytes; @font-face is idempotent and the browser loads the data URI
  *  once. The "one home" sentence under PIXEL_FONT_CSS below is about
  *  the DECLARATION TRIO - the stack, the smoothing and the ligatures -
@@ -38,7 +35,7 @@ export const PIXELIFY_GLYPHS_WOFF2_BASE64 =
  *  would retype wrong. An `ensurePixelifyFive(doc)` injector keyed by a
  *  style id was considered and refused: it would put a JS call between
  *  a sheet and a face it already carries, for no byte saved. */
-export const PIXELIFY_FIVE_FACE = `@font-face { font-family: '${PIXELIFY_FIVE_FAMILY}'; unicode-range: U+0035; font-display: swap; src: url(data:font/woff2;base64,${PIXELIFY_FIVE_WOFF2_BASE64}) format('woff2'); }
+export const PIXELIFY_FIVE_FACE = `@font-face { font-family: '${PIXELIFY_FIVE_FAMILY}'; unicode-range: U+0035, U+0037; font-display: swap; src: url(data:font/woff2;base64,${PIXELIFY_FIVE_WOFF2_BASE64}) format('woff2'); }
 @font-face { font-family: '${PIXELIFY_FIVE_FAMILY}'; unicode-range: U+0032, U+005A; font-display: swap; src: url(data:font/woff2;base64,${PIXELIFY_GLYPHS_WOFF2_BASE64}) format('woff2'); }`;
 /** The two faces, the five first - for a stack that falls back to something other than monospace (FONT3: the two
  *  inline-only cards, ui/enhanced/enhancedChunk.js and ui/charSheetDoor.js, fall to the system face if the request never came). */
