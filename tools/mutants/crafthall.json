@@ -234,15 +234,6 @@
     ]
   },
   {
-    "name": "CRAFT-HALL-station-header-gone",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  stationTrack(detail, kit, book, 'anvil');",
-    "new": "  void 0;",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
     "name": "CRAFT-HALL-metal-star",
     "file": "src/ui/professions/profPages.js",
     "old": "    const star = s.open && first?.(x) === true ? ` ${FIRST_STAR}` : '';",

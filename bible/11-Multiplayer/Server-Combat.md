@@ -923,6 +923,14 @@ step credits its heal and sends it in a `gain` frame with `mr`, the round's numb
 first round. While a server counts its health (`src/net/gsHealthCounted.js`) the page never wakes or heals for the
 power, so a client cannot wake it, speed it up or repeat it. Offline, `lootPowers.js` runs it.
 
+**The trade-offs of crafted gear** (`06-Systems/Gem-Crafting.md`). The seat's record says which ones are worn and which
+the player picked, and `seatGuards.js` counts what they take off a blow and add to it. The Blood Oath's share counts
+only where the saved record holds a sworn Revenant. What the count owes later stands in `game-server/src/seatDues.js`:
+each second's part of a hit that Long Fuse held back, and the health a spell cost under Blood Casting
+(`castPayment.js`). The page takes each off its own player, and the fall in its report pays the oldest debt. A debt left
+unpaid for ten seconds comes off the count and is cut from the page. The debts go with the seat from room to room
+(`vitalsCarry.js`).
+
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
 spell’s area met, if any (`gsFoeCasts.js` `absorbed`). The server spends the cast as any other and credits the most

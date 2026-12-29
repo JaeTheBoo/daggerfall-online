@@ -11,8 +11,8 @@
   {
     "name": "SERVED-a-player-tolled",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;\n",
-    "new": "  if (!weapon) return damage;\n",
+    "old": "  if (!lootAnswersStrike(attacker, target, damage)) return damage;",
+    "new": "",
     "tests": [
       "test/systems/gilded1_gilded.test.js"
     ]

@@ -651,7 +651,10 @@ const REGISTRY = new Map([
           (param === 2 && (ctx?.inDarkness?.() ?? false)) ||
           (param === 1 && (ctx?.inSunlight?.() ?? false));
         if (regen && entity.health < entity.maxHealth)
-          entity.health = Math.min(entity.maxHealth, entity.health + healLanding(entity, regenShare(1, 'item', entity))); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)
+          entity.health = Math.min(
+            entity.maxHealth,
+            entity.health + healLanding(entity, regenShare(1, 'item', entity)),
+          ); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)
       },
     },
   ],

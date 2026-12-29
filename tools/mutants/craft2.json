@@ -138,15 +138,6 @@
     ]
   },
   {
-    "name": "CRAFT2-rows-free-under-an-act",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    row.disabled = locked;\n    row.append(el('b', null, pt.name), el('span', 'prof-split', word(lead, s)));",
-    "new": "    row.disabled = false;\n    row.append(el('b', null, pt.name), el('span', 'prof-split', word(lead, s)));",
-    "tests": [
-      "test/net/audit30_client.test.js"
-    ]
-  },
-  {
     "name": "CRAFT2-materials-free-under-an-act",
     "file": "src/ui/professions/profPages.js",
     "old": "    b.disabled = locked;\n    b.onclick = () => { state.picked = x.id; state.madeOf = x.madeOf; rerender(); };",
@@ -199,25 +190,6 @@
     "new": "    row.onclick = () => { const r = pickedOf(pt, stand, null); state.pattern = pt.id; state.picked = r.id; state.madeOf = r.madeOf; rerender(); };",
     "tests": [
       "test/net/craft2_patterns.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT2-family-keeps-pattern",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    b.onclick = () => { _anvil.family = id; _anvil.picked = null; _anvil.pattern = null; rerender(); };",
-    "new": "    b.onclick = () => { _anvil.family = id; rerender(); };",
-    "tests": [
-      "test/net/craft2_patterns.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT2-loom-silk-note-shown-always",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (r.cloth === STANDARD_SILK.key) box.append(",
-    "new": "    if (true) box.append(",
-    "tests": [
-      "test/net/craft2_patterns.test.js",
-      "test/ui/audit32_pages.test.js"
     ]
   }
 ]

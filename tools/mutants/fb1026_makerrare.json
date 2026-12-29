@@ -132,8 +132,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C4-two-rows-more",
     "file": "src/systems/enchanting.js",
-    "old": "    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param",
-    "new": "    rest.length <= 2 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param",
+    "old": "rows.length === 1 && isCursed(item) &&",
+    "new": "rows.length <= 2 && isCursed(item) &&",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]
@@ -141,8 +141,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C5-uncursed-second-row",
     "file": "src/systems/enchanting.js",
-    "old": "  return (\n    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param\n  );",
-    "new": "  return rest.length === 1;",
+    "old": "rows.length === 1 && isCursed(item) && rows[0]?.type === item.cursed.type && rows[0]?.param === item.cursed.param",
+    "new": "rows.length === 1",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]
@@ -150,8 +150,8 @@
   {
     "name": "AUDIT-MAKER-RARE-C4-any-curse-row",
     "file": "src/systems/enchanting.js",
-    "old": "  return (\n    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param\n  );",
-    "new": "  return rest.length === 1 && isCursed(item);",
+    "old": "rows.length === 1 && isCursed(item) && rows[0]?.type === item.cursed.type && rows[0]?.param === item.cursed.param",
+    "new": "rows.length === 1 && isCursed(item)",
     "tests": [
       "test/systems/fb1026_makerrare.test.js"
     ]

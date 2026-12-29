@@ -454,8 +454,8 @@
   {
     "name": "PROF4-saw-smithing-xp",
     "file": "server-account/src/professions.js",
-    "old": "  const cap = r.xp ? craftCapSql('?1', '?2', r.xp) : '0';\n  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : r.xp ? smeltXp(out.tier, count, rank) : 0,",
-    "new": "  const cap = craftCapSql('?1', '?2', r.xp ?? 'smithing');\n  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : smeltXp(out.tier, count, rank),",
+    "old": "  const cap = r.xp ? craftCapSql('?1', '?2', r.xp) : '0';\n  const plainXp = () => (r.unitXp ? r.unitXp * count : smeltXp(out.tier, count, rank));   // AUDIT 29 A7: the record's quarter, at the smith's rank\n  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : r.xp ? plainXp() : 0,\n",
+    "new": "  const cap = craftCapSql('?1', '?2', r.xp ?? 'smithing');\n  const plainXp = () => (r.unitXp ? r.unitXp * count : smeltXp(out.tier, count, rank));   // AUDIT 29 A7: the record's quarter, at the smith's rank\n  const xp = scaleXp(r.act ? masonXp(count, rank, { clean: act }) : plainXp(),\n",
     "tests": [
       "test/net/prof4_service.test.js"
     ],
@@ -485,8 +485,8 @@
   {
     "name": "PROF4-joiner-unread",
     "file": "server-account/src/professions.js",
-    "old": "  const inputs = recipeInputs(r, { heartwood: wood, joiner: specs[50] === 'joiner', cracked: crack });",
-    "new": "  const inputs = recipeInputs(r, { heartwood: wood, joiner: false, cracked: crack });",
+    "old": "joiner: specs[50] === 'joiner' };",
+    "new": "joiner: false };",
     "tests": [
       "test/net/prof4_service.test.js"
     ]
@@ -748,24 +748,6 @@
       "test/systems/prof4_client.test.js"
     ],
     "note": "PROF9 (RE-AIMED by content): the fire's code beside it. PROF12 (PIN MOVED): re-aimed by content. CRAFT3: re-aimed by content."
-  },
-  {
-    "name": "PROF4-workbench-no-linen",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (sale?.counter === 'furnisher' && have < inp.n && bench.kind === 'shop' && !bench.yard) counterBuy(",
-    "new": "      if (sale?.counter === 'smith' && have < inp.n && bench.kind === 'shop' && !bench.yard) counterBuy(",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-bench-no-heartwood",
-    "file": "src/ui/professions/profPages.js",
-    "old": "        _bench.actRecipe = r.id; _bench.actWood = _bench.heartwood && takesHeartwood(r);",
-    "new": "        _bench.actRecipe = r.id; _bench.actWood = false;",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
   },
   {
     "name": "PROF4-anvil-lists-basket",

@@ -1,16 +1,7 @@
 // @ts-check
-// THE ONE HEAL A POWER GIVES MY ENTITY (and SCHOOLS3: the one magicka gift, manaMine) - LOOT4's leech and its heals (systems/loot/lootPowers.js: Divine Grace, the Vigil,
-// the Sanctified, Rage, the Histrionic's) and SERPENT-SET's Shed Skin (systems/sigil/sigilSetPowers.js). It lived in
-// lootPowers.js until the serpent's set needed it, and lootPowers.js reads the blow's law out of sigilSetPowers.js - so
-// it stands here, below both, and neither imports the other to reach it (an import cycle there would read the set
-// powers' registries before they stood). Pure but for the fraction it carries.
-//
-// EG15 (2026-10-12, the Elite Gates arc): AND THE ONE MAGICKA A POWER RETURNS - the Legendary Arcane Conduit's
-// (systems/loot/lootPowers.js lootStrike) and the Battlemage's Discipline's refund (systems/sigil/sigilSetPowers.js setStrike). It
-// lived in lootPowers.js, private, until the Battlemages' set needed it: moved here whole, byte for byte, by the heal's
-// own law.
-//
-// Not a DFU member: the port's own powers. Ledger A (LOOT4, SERPENT-SET, EG15).
+// The one heal and the one magicka gift a power gives the player's own entity: the loot's leech and heals, the sets', and
+// the magicka they return. It stands below lootPowers.js and sigilSetPowers.js, so neither imports the other to reach it:
+// a cycle there would read the set powers' registries before they stood. Pure but for the fraction it carries.
 
 /** What lessens the heals that land on a player, by name. @type {Map<string, (entity: any) => number>} */
 const _healShares = new Map();

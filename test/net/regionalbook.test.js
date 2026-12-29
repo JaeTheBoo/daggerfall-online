@@ -97,6 +97,29 @@ test("an answer says the gems' switches: the veins stand once it opens them, a c
   }
 });
 
+test("an answer says whether the stations' crafts take gems: a page that asks early is told once when it comes, and an answer with no word closes them", async () => {
+  const { book, asks, clock, told } = standBook();
+  let wakes = 0;
+  const wake = () => { wakes += 1; };
+  assert.equal(book.gemCraftingOpen(wake), false, 'not before an answer');
+  assert.equal(book.gemCraftingOpen(wake), false);
+  assert.equal(asks.length, 1, 'one ask in flight');
+  const until = DAY_START + 3_600_000;
+  asks[0]({ ok: true, data: { versions: [], until, gems: { crafting: true } } });
+  await tick();
+  assert.equal(wakes, 1, 'the page is told once');
+  assert.equal(told(), 0, 'nothing on the ground changed');
+  assert.equal(book.gemCraftingOpen(wake), true);
+  await tick();
+  assert.deepEqual([asks.length, wakes], [1, 1], 'an answer that covers now is not asked for again');
+  clock.ms = until;
+  assert.equal(book.gemCraftingOpen(wake), true, 'the last word until the next');
+  assert.equal(asks.length, 2);
+  asks[1]({ ok: true, data: { versions: [], until: until + 3_600_000 } });
+  await tick();
+  assert.deepEqual([book.gemCraftingOpen(), wakes], [false, 2]);
+});
+
 test('the book waits after a failed ask, and a listener that throws stops no other (mutants: the page\'s versions)', async () => {
   let thrown = 0;
   const { book, asks, clock, told } = standBook(() => {

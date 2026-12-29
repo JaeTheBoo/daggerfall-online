@@ -100,15 +100,13 @@ async function masterAnswer(db, player, row, nowS, extra = {}) {
   };
 }
 
-/**
- * A MASTER'S WORK: `{ character, recipe, gems, lines, name, dye, rid }` - a Legendary piece of `recipe` with the three
- * `lines` chosen, one from each of three Perfect `gems` in their order (masterLaw.js: `kind` or `kind:param`), its
- * values the service's roll in the Legendary band, a Masterwork with the maker's mark. Refused: a piece that does not
- * hold three gems (`prof-master`), gems that are not three Perfect ones (`prof-master-gems`), lines the gems do not give
- * or the piece may not carry (`prof-master-lines`), any while gems are closed to crafting (`prof-gems-closed`), a dye on anything but a garment (`prof-dye`), a craft not at Master (`prof-rank`), the day's
- * work made (`prof-master-day`), goods or catalysts short (`stores-short`, with the `material`). No XP: a
- * Master's track is at its top. Its row is looked for before the switch (AUDIT 28 M2's rule).
- */
+/** A Master's work: a Legendary piece of `recipe` with the three `lines` chosen, one from each of three Perfect `gems` in
+ *  their order (masterLaw.js: `kind` or `kind:param`), the values the service's roll, a Masterwork with the maker's mark.
+ *  Refused: a piece that does not hold three gems (`prof-master`), gems that are not three Perfect ones
+ *  (`prof-master-gems`), lines the gems or the piece do not take (`prof-master-lines`), any while gems are closed to
+ *  crafting (`prof-gems-closed`), a dye on no garment (`prof-dye`), a craft not at Master (`prof-rank`), a second work in a
+ *  day (`prof-master-day`), and goods short (`stores-short`). No XP: the track is at its top. A work already made is
+ *  answered whatever the switches say. */
 export async function masterWork(
   ctx,
   player,

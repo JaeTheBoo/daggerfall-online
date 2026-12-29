@@ -304,15 +304,6 @@
     ]
   },
   {
-    "name": "CRAFT4-svc-record-same-q",
-    "file": "server-account/src/professions.js",
-    "old": "r: c.r, q: quality + 1, m: c.m",
-    "new": "r: c.r, q: quality, m: c.m",
-    "tests": [
-      "test/net/craft4_temper.test.js"
-    ]
-  },
-  {
     "name": "CRAFT4-svc-gold-spends",
     "file": "server-account/src/professions.js",
     "old": "      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)",
@@ -472,8 +463,8 @@
   {
     "name": "CRAFT4-piece-no-remint",
     "file": "src/systems/smithItems.js",
-    "old": "  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;",
-    "new": "  const c = null;",
+    "old": "const c = again ? readProductRecord(record) : null;",
+    "new": "const c = null;",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -481,8 +472,8 @@
   {
     "name": "CRAFT4-piece-remint-enchanted",
     "file": "src/systems/smithItems.js",
-    "old": "  const c = typeof item.provenance === 'string' && asMinted(item) ? readProductRecord(record) : null;",
-    "new": "  const c = typeof item.provenance === 'string' ? readProductRecord(record) : null;",
+    "old": "  const again = typeof item.provenance === 'string' && !isGemCrafted(item) && asMinted(item);\n  const c = again ? readProductRecord(record) : null;",
+    "new": "  const again = typeof item.provenance === 'string' && !isGemCrafted(item) ;\n  const c = again ? readProductRecord(record) : null;",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]

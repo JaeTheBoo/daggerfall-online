@@ -774,15 +774,6 @@
     ]
   },
   {
-    "name": "GSVIT-unknown-claims-unlogged",
-    "file": "game-server/src/seatVitals.js",
-    "old": "        this._claimPast(L, seat, said.reduce((n, [code, k]) => n + (code <= GS_DOOR_STEP.shield ? k : 0), 0), false);\n",
-    "new": "",
-    "tests": [
-      "test/server/gameserver_guards.test.js"
-    ]
-  },
-  {
     "name": "GSVIT-refused-claims-unlogged",
     "file": "game-server/src/seatVitals.js",
     "old": "      if (refused > 0 || denied) this._claimPast(L, seat, refused, denied);\n",

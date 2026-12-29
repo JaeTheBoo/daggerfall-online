@@ -128,7 +128,7 @@
   {
     "name": "INT1-found-rows-unread",
     "file": "src/systems/item/itemLaw.js",
-    "old": "if (found.length > expected) out.push('enchantments');",
+    "old": "if (!isGemCrafted(item) && found.length > expected) out.push('enchantments');",
     "new": "",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js"

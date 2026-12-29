@@ -10,17 +10,12 @@ import { setsDueling } from '../sigil/sigilSets.js';
 import { countedPieces, lootRarityOn, validAffix } from './lootRarity.js';
 import { TRADEOFFS_AT_ONCE, tradeoffPicksOf } from './tradeoffPicks.js';
 
-/**
- * Each trade-off's numbers. Shares are per cent, times are seconds.
- * - `glassEdge` `blow` more weapon damage, `taken` more damage taken;
- * - `overchannel` `spell` more spell damage, `cost` more magicka a spell;
- * - `heavySet` `less` off the part of a hit above `above` of the maximum health, `slower` to run;
- * - `bloodPrice` `leech` times the health leech;
- * - `longFuse` `share` of each enemy hit held back over `seconds`, `healLess` off each heal;
- * - `gambler` each hit from `least` to `most` of itself;
- * - `bloodCasting` `magickaLess` off the maximum magicka;
- * - `bloodOath` `share` of each hit to the sworn Revenant, `healthLess` off the maximum health for `seconds` at its fall.
- */
+/** Each trade-off's numbers: shares in per cent, times in seconds. `glassEdge` `blow` more weapon damage, `taken` more
+ *  damage taken; `overchannel` `spell` more spell damage, `cost` more magicka a spell; `heavySet` `less` off the part of a
+ *  hit above `above` of the maximum health, `slower` to run; `bloodPrice` `leech` times the health leech; `longFuse`
+ *  `share` of each enemy hit held back over `seconds`, `healLess` off each heal; `gambler` each hit from `least` to `most`
+ *  of itself; `bloodCasting` `magickaLess` off the maximum magicka; `bloodOath` `share` of each hit to the sworn Revenant,
+ *  `healthLess` off the maximum health for `seconds` at its fall. */
 export const TRADEOFF = Object.freeze({
   glassEdge: Object.freeze({ blow: 15, taken: 10 }),
   overchannel: Object.freeze({ spell: 15, cost: 25 }),
@@ -47,7 +42,9 @@ export const tradeoffOf = (item) =>
  */
 export function wornTradeoffs(entity) {
   if (!entity || !lootRarityOn()) return [];
-  const worn = countedPieces(Object.values(equipTableOf(entity)).filter(Boolean)).map(tradeoffOf).filter(Boolean);
+  const worn = countedPieces(Object.values(equipTableOf(entity)).filter(Boolean))
+    .map(tradeoffOf)
+    .filter(Boolean);
   return [...new Set(worn)];
 }
 
@@ -85,8 +82,7 @@ export const tradeoffBlow = (entity) => (hasTradeoff(entity, 'glassEdge') ? TRAD
 export const tradeoffSpell = (entity) => (hasTradeoff(entity, 'overchannel') ? TRADEOFF.overchannel.spell : 0);
 
 /** What they multiply a spell's magicka by. @param {any} entity */
-export const tradeoffCost = (entity) =>
-  hasTradeoff(entity, 'overchannel') ? 1 + TRADEOFF.overchannel.cost / 100 : 1;
+export const tradeoffCost = (entity) => (hasTradeoff(entity, 'overchannel') ? 1 + TRADEOFF.overchannel.cost / 100 : 1);
 
 /** What they multiply the health leech by. @param {any} entity */
 export const tradeoffLeech = (entity) => (hasTradeoff(entity, 'bloodPrice') ? TRADEOFF.bloodPrice.leech : 1);

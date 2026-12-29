@@ -17,7 +17,9 @@ export async function drawing(draws, run) {
   let next = 0;
   globalThis.crypto.getRandomValues = (bytes) => {
     if (bytes.byteLength !== 4) return realRandom(bytes);
-    new Uint8Array(bytes.buffer, bytes.byteOffset, 4).set(new Uint8Array(new Uint32Array([draws[Math.min(next, draws.length - 1)]]).buffer));
+    new Uint8Array(bytes.buffer, bytes.byteOffset, 4).set(
+      new Uint8Array(new Uint32Array([draws[Math.min(next, draws.length - 1)]]).buffer),
+    );
     next += 1;
     return bytes;
   };
@@ -47,7 +49,9 @@ export async function standJeweler({ now = () => T0, ...env } = {}) {
     /** What the Stores hold of a material, by its origins. */
     stores: (who, material) =>
       raw
-        .prepare('SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin')
+        .prepare(
+          'SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin',
+        )
         .all(who.id, who.character, material)
         .map((row) => [row.origin, Number(row.qty)]),
     /** The goods of `times` crafts of a recipe, without gems. */
@@ -56,7 +60,9 @@ export async function standJeweler({ now = () => T0, ...env } = {}) {
     },
     xpOf: (who, profession = 'jewelcrafting') =>
       Number(
-        raw.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(who.id, who.character, profession)?.xp ?? 0,
+        raw
+          .prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?')
+          .get(who.id, who.character, profession)?.xp ?? 0,
       ),
     setXp: (who, xp, { spec50 = null, spec100 = null, profession = 'jewelcrafting' } = {}) =>
       raw
@@ -69,13 +75,23 @@ export async function standJeweler({ now = () => T0, ...env } = {}) {
     craft: (who, recipe, asked = {}) =>
       service.call(
         '/v1/prof/craft',
-        { character: who.character, recipe, clean: false, name: 'Silverthorn', mint: MINT_VERSION, rid: freshRid(), ...asked },
+        {
+          character: who.character,
+          recipe,
+          clean: false,
+          name: 'Silverthorn',
+          mint: MINT_VERSION,
+          rid: freshRid(),
+          ...asked,
+        },
         who.secret,
       ),
     product: (provenance) => raw.prepare('SELECT * FROM products WHERE provenance = ?').get(provenance),
     fund: (who, silver) =>
       raw
-        .prepare('INSERT INTO marks (account, balance) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET balance = excluded.balance')
+        .prepare(
+          'INSERT INTO marks (account, balance) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET balance = excluded.balance',
+        )
         .run(who.id, silver),
     /** One switch of the release as an Admin sets it, before any request reads it. */
     setPart: (part, value) =>

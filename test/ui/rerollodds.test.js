@@ -13,6 +13,7 @@ import { affixLine, gemRerollRows, reforgeableLines } from '../../src/systems/lo
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { isListedAffix, rerollOdds, spentAffixes } from '../../src/ui/professions/gemCraft/rerollOdds.js';
 import { mountReforgeWindow } from '../../src/ui/reforgeWindow.js';
+import { BROKER_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 
 const RING = /** @type {any} */ (recipeById('ring:platinum:set'));
 const PERFECT = ['gem:perfect-malachite', 'gem:perfect-diamond', 'gem:perfect-amber'];
@@ -25,7 +26,13 @@ const el = (/** @type {string} */ tag, /** @type {string | null} */ className, /
 /** A platinum ring whose affixes are what is asked. @param {(affixes: any[]) => boolean} wanted */
 const ringWith = async (wanted) =>
   /** @type {any} */ (
-    pieceOf(await recordOf(RING, 2, rolledWith(RING, PERFECT, 2, (made) => !made.marks.length && wanted(made.affixes))))
+    pieceOf(
+      await recordOf(
+        RING,
+        2,
+        rolledWith(RING, PERFECT, 2, (made) => !made.marks.length && wanted(made.affixes)),
+      ),
+    )
   );
 const sharesOf = (/** @type {any} */ odds) =>
   byClass(odds, 'gem-share').map((/** @type {any} */ share) => parseFloat(share.textContent));
@@ -63,7 +70,9 @@ test('a list with nothing left is said, and no other affix has a panel', async (
 });
 
 test('the Reforge shows the panel under each affix it takes, and so does the Enchanter', async () => {
-  const ring = await ringWith((affixes) => affixes.every((affix) => ['minor', 'good', 'strong'].includes(affix.strength)));
+  const ring = await ringWith((affixes) =>
+    affixes.every((affix) => ['minor', 'good', 'strong'].includes(affix.strength)),
+  );
   ring.isIdentified = true;
   setPref('lootRarity', true);
   const lines = reforgeableLines(ring);
@@ -86,6 +95,8 @@ test('the Reforge shows the panel under each affix it takes, and so does the Enc
   } finally {
     view.unmount();
   }
+  // the card's first line is its tier, dressed as a heading: the odds stand in the same list, and are none
+  assert.doesNotMatch(BROKER_CSS, /ul\.rarity li:first-child/);
   hostStations({
     held: { [ARCANE_ESSENCE.key]: 30 },
     ranks: { enchanting: 60 },

@@ -2,8 +2,8 @@
   {
     "name": "CRAFT1-law-trades-down",
     "file": "src/net/chainLaw.js",
-    "old": "export const chainWorkOk = (/** @type {any} */ r) =>\n  !!r && !r.spec && !r.embers && r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));",
-    "new": "export const chainWorkOk = (/** @type {any} */ r) => !!r && !r.spec && !r.embers;",
+    "old": "  r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));",
+    "new": "  true;",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "CRAFT1-law-transmutes",
     "file": "src/net/chainLaw.js",
-    "old": "  !!r && !r.spec && !r.embers && r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));",
-    "new": "  !!r && !r.embers && r.inputs.every((/** @type {any} */ inp) => tierOf(inp.key) <= tierOf(r.out));",
+    "old": "  !r.spec &&\n",
+    "new": "",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -110,17 +110,8 @@
   {
     "name": "CRAFT1-anvil-not-offered",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const ready = recipeOpen(r, rank) && (craftable(r, held, spends) || chain?.ok === true) && !_anvil.busy",
-    "new": "    const ready = recipeOpen(r, rank) && craftable(r, held, spends) && !_anvil.busy",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT1-loom-not-offered",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    const ready = recipeOpen(r, rank) && (craftable(r, held) || chain?.ok === true) && !_loom.busy",
-    "new": "    const ready = recipeOpen(r, rank) && craftable(r, held) && !_loom.busy",
+    "old": "  const ready = free && (craftable(r, held, spends) || chain?.ok === true);",
+    "new": "  const ready = free && craftable(r, held, spends);",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
@@ -319,22 +310,12 @@
   {
     "name": "AUDIT-CRAFT1-R2-bench-locked-anyway",
     "file": "src/ui/professions/profPages.js",
-    "old": "    return { open, can, raw: open && !can && fromRaw(sp, book), share: heldShare(sp, held) };   // CRAFT1: made from raw (a log sawn first)",
-    "new": "    return { open, can, raw: false, share: heldShare(sp, held) };   // CRAFT1: made from raw (a log sawn first)",
+    "old": "raw: open && !can && fromRaw(spends, book), share: heldShare(spends, held)",
+    "new": "raw: false, share: heldShare(spends, held)",
     "tests": [
       "test/net/craft1_chain.test.js"
     ],
     "note": "CRAFT2: re-aimed by content - the workbench's standing its raw."
-  },
-  {
-    "name": "AUDIT-CRAFT1-R2-loom-locked-anyway",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    return { open, can, raw: open && !can && fromRaw(x.inputs, book), share: heldShare(x.inputs, held) };   // CRAFT1: made from raw",
-    "new": "    return { open, can, raw: false, share: heldShare(x.inputs, held) };   // CRAFT1: made from raw",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ],
-    "note": "CRAFT2: re-aimed by content - the loom's standing its raw."
   },
   {
     "name": "AUDIT-CRAFT1-R2-mason-locked-anyway",
@@ -344,25 +325,6 @@
     "tests": [
       "test/net/craft1_chain.test.js"
     ]
-  },
-  {
-    "name": "AUDIT-CRAFT1-R2-jewel-locked-anyway",
-    "file": "src/ui/professions/profPages.js",
-    "old": "${_jewel.picked === r.id ? ' on' : ''}${can || raw ? '' : ' prof-locked'}",
-    "new": "${_jewel.picked === r.id ? ' on' : ''}${can ? '' : ' prof-locked'}",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CRAFT1-R2-bench-word",
-    "file": "src/ui/professions/profPages.js",
-    "old": "x.later ? LATER_WORDS.SEAT2 : s.open ? makeWord(s.can, s.raw)",
-    "new": "x.later ? LATER_WORDS.SEAT2 : s.open ? makeWord(s.can, false)",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ],
-    "note": "CRAFT2: re-aimed by content - the workbench's pattern word."
   },
   {
     "name": "AUDIT-CRAFT1-R2-mason-word",
@@ -382,25 +344,6 @@
       "test/net/craft1_chain.test.js"
     ],
     "note": "CRAFT2: re-aimed by content - a material made from raw unlocked in its box (the loom's Cured Leather)."
-  },
-  {
-    "name": "AUDIT-CRAFT1-R2-jewel-raw",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    const raw = open && !can && fromRaw(r.inputs, book);   // CRAFT1\n    const row = el('button', `prof-recipe${_jewel.picked",
-    "new": "    const raw = false;\n    const row = el('button', `prof-recipe${_jewel.picked",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CRAFT1-R2-rank-locked-raw",
-    "file": "src/ui/professions/profPages.js",
-    "old": "raw: open && !can && fromRaw(x.inputs, book), share",
-    "new": "raw: !can && fromRaw(x.inputs, book), share",
-    "tests": [
-      "test/net/craft1_chain.test.js"
-    ],
-    "note": "CRAFT2: re-aimed by content - the loom's standing: a material past the rank never from raw."
   },
   {
     "name": "AUDIT-CRAFT1-R3-note-yield",

@@ -2,15 +2,32 @@
 // the temper, the market's word and the judge's signature.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import { asMinted, temperItem, mintPieces } from '../../src/systems/smithItems.js';
 import {
   gemCraftOf,
   MINT_V_GEMCRAFT,
-  PRODUCT_RECORD_MAX,
+  mintProductRecord,
   mintsGemCraft,
+  PRODUCT_RECORD_MAX,
 } from '../../src/net/productRecord.js';
-import { rollGemCraft, gemSignature, gemMarksValid } from '../../src/net/gemCraftLaw.js';
-import { recipeById, RECIPES, takesGems, gemPlaces, MASTERWORK } from '../../src/net/recipeLaw.js';
+import {
+  AFFIXES_MOST,
+  affixRangeAt,
+  gemLinesOf,
+  gemMarksValid,
+  gemSignature,
+  rollGemCraft,
+} from '../../src/net/gemCraftLaw.js';
+import {
+  recipeById,
+  RECIPES,
+  takesGems,
+  gemPlaces,
+  makerMark,
+  pieceShapeOf,
+  MASTERWORK,
+} from '../../src/net/recipeLaw.js';
 import { itemFindings, lawTemplate } from '../../src/systems/item/itemLaw.js';
 import {
   itemEnchantmentPower,
@@ -19,6 +36,7 @@ import {
   applyEnchantments,
   openPickerDecision,
   craftedJewelPoints,
+  enchantmentRoom,
 } from '../../src/systems/enchanting.js';
 import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
 import {
@@ -70,6 +88,52 @@ test('every recipe that takes gems mints a lawful piece at each quality, and its
     assert.deepEqual(received?.chaos, piece.chaos);
   }
   assert.ok(longest < PRODUCT_RECORD_MAX - 87, `${longest} characters unsigned`);
+});
+
+test('the widest record a craft with gems signs still fits the bound: the longest ids, five lines and three marks', async () => {
+  const { subtle } = webcrypto;
+  const key = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const widthOf = (line) => JSON.stringify(gemLinesOf([line])).length;
+  const recipes = RECIPES.filter(takesGems);
+  const longestIds = [...recipes].sort((one, other) => other.id.length - one.id.length).slice(0, 12);
+  let longest = 0;
+  for (const recipe of longestIds) {
+    const lists = gemListsFor(pieceShapeOf(recipe));
+    const lines = GEM_IDS.flatMap((gemTable) =>
+      [...lists[gemTable].common, ...lists[gemTable].prized].map(({ id, param }) => {
+        const strength = id === 'tradeoff' ? 'twisted' : 'prized';
+        const row = param === undefined ? { id } : { id, param };
+        return { ...row, value: affixRangeAt(row, strength)[1], gemTable, strength };
+      }),
+    )
+      .sort((one, other) => widthOf(other) - widthOf(one))
+      .slice(0, AFFIXES_MOST);
+    const technique = { id: 'technique', param: 'shadowstep', value: 999 };
+    const record = await mintProductRecord(
+      {
+        p: 'f'.repeat(16),
+        s: 'S'.repeat(40),
+        h: 'H'.repeat(64),
+        r: recipe.id,
+        q: MASTERWORK,
+        m: makerMark('中'.repeat(40)),
+        c: 0xffffffff,
+        a: true,
+        u: recipe.kind === 'garment' ? 9 : null,
+        v: MINT_V_GEMCRAFT,
+        gemCraft: {
+          affixes: [...lines, technique],
+          marks: ['overcharged', 'overcharged', 'cursed'],
+          curse: { type: 65535, param: 65535 },
+        },
+      },
+      key.privateKey,
+      { subtle, nowS: 9_999_999_999 },
+    );
+    longest = Math.max(longest, record.length);
+    assert.equal(gemCraftOf(record).affixes.length, AFFIXES_MOST + 1, `${recipe.id}: and it reads back whole`);
+  }
+  assert.ok(longest > 900 && longest <= PRODUCT_RECORD_MAX, `${longest}`);
 });
 
 test('a craft of a page that mints no gems is not a gem craft', () => {
@@ -154,6 +218,7 @@ test('the enchanter keeps the enchantments the gems gave, free, and past ten an 
         rolledWith(PLATINUM_RING, PERFECT, 2, (m) => !m.marks.length && !m.affixes.some((a) => a.id === 'enchantment')),
       ),
     );
+    assert.deepEqual([enchantmentRoom(ring), enchantmentRoom(usual)], [40, 10], 'the rows the picker leaves room for');
     assert.equal(
       openPickerDecision(true, { item: usual, powers: powers.slice(0, 10) }).kind,
       'refuse',

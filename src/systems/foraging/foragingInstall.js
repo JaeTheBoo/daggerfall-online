@@ -333,7 +333,8 @@ export function eatForagingFood(item, collection, { entity } = {}) {
   if (!f) return null;
   hudText(f.text);
   entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + f.fatigue * FATIGUE_MULTIPLIER); // IncreaseFatigue(n, true)
-  if (f.health) entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + healLanding(entity, f.health)); // IncreaseHealth
+  if (f.health)
+    entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + healLanding(entity, f.health)); // IncreaseHealth
   if (f.magicka) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + f.magicka); // IncreaseMagicka
   itemUsed(item);
   if (collection) {

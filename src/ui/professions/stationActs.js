@@ -60,17 +60,13 @@ export function actButton(el, word, press) {
   return button;
 }
 
-/**
- * Runs an act frame by frame until it is stopped. An act whose page is gone is cancelled, and spends nothing.
- * @param {object} loop
- * @param {() => { tick: (seconds: number) => void, cancel: () => void } | null} loop.act the act under way, or null once it ended
- * @param {() => any} loop.surface what the act is drawn on
- * @param {() => void} loop.onGone told when the page went away under the act, once it is cancelled
- * @param {(seconds: number) => boolean | void} loop.draw draws a frame, `seconds` after the last; `false` ends the loop
- * @param {Record<string, (event: any) => void>} loop.keys the document's key events the act hears first, by their names
- * @param {() => void} [loop.onAway] told when the player's hand leaves the page: another window, or another tab
- * @returns {{ stop: () => void, lead: (event: any) => number }} `lead` is how long after the last frame a press came, in seconds
- */
+/** Runs an act frame by frame until it is stopped, or its `draw` answers false. An act whose page is gone is cancelled,
+ *  spends nothing, and `onGone` is told. `surface` is what it is drawn on, `keys` the document's key events it hears first,
+ *  and `onAway` is told when the player's hand leaves the page. `lead` is how long after the last frame a press came.
+ * @param {{ act: () => { tick: (seconds: number) => void, cancel: () => void } | null, surface: () => any,
+ *   onGone: () => void, draw: (seconds: number) => boolean | void, keys: Record<string, (event: any) => void>,
+ *   onAway?: () => void }} loop
+ * @returns {{ stop: () => void, lead: (event: any) => number }} */
 export function startActLoop({ act, surface, onGone, draw, keys, onAway }) {
   const page = globalThis.document;
   const nextFrame =

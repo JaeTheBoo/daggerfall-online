@@ -19,7 +19,12 @@ function element(tag, className, text) {
 }
 
 /** One trade-off's line: its name, whether it works, and what it does under the pointer. */
-function tradeoffLine(/** @type {any} */ wearer, /** @type {string} */ id, /** @type {boolean} */ works, /** @type {() => void} */ onPicked) {
+function tradeoffLine(
+  /** @type {any} */ wearer,
+  /** @type {string} */ id,
+  /** @type {boolean} */ works,
+  /** @type {() => void} */ onPicked,
+) {
   const line = /** @type {HTMLButtonElement} */ (element('button', 'setline tradeoffline'));
   line.type = 'button';
   line.disabled = works;
@@ -48,7 +53,11 @@ export function withTradeoffLines(wearer, strip, onPicked) {
   const shown = strip ?? element('div', 'setstrip');
   const count = TRADEOFFS_AT_ONCE;
   shown.append(
-    element('p', 'tradeoff-head', t('loot.tradeoff.pick', 'Only {count} trade-offs work at once. Choose yours.', { count })),
+    element(
+      'p',
+      'tradeoff-head',
+      t('loot.tradeoff.pick', 'Only {count} trade-offs work at once. Choose yours.', { count }),
+    ),
     ...worn.map((id) => tradeoffLine(wearer, id, working.includes(id), onPicked)),
   );
   return shown;

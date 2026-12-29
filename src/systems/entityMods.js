@@ -41,16 +41,13 @@
 //   runLess         % slower to run on foot (skills.js runStrideOf)
 //   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
 //   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
-//   magicka         EG15: points on the maximum magicka - the Battlemage's Bearing (systems/sigil/sigilSetPowers.js); the live
-//                   accessor reads it beside Renown's term (systems/chargen.js defineLiveMaxMagicka, through
-//                   systems/renownLayer.js foldMpOf), so a save takes it off with Renown's (offlineVitals) and the
-//                   magery's third is never taken of it (passiveSpecials.js)
+//   magicka         points on the maximum magicka, read beside Renown's (chargen.js defineLiveMaxMagicka), so a save takes
+//                   both off (offlineVitals) and the magery's third is never taken of them (passiveSpecials.js)
 // and, for the item in hand rather than the wearer:
 //   weapon damage   registerWeaponDamageMod - a function over the
 //                   weapon's rolled damage (calculateAttackDamage)
 //
-// statMods.js and skills.js stay IMPORT-FREE LEAVES: they read the one
-// field (`entity._mods`) directly, as they read `_enchantMods`.
+// statMods.js and skills.js stay import-free leaves: they read `entity._mods` directly, as they read `_enchantMods`.
 //
 // OFF IS DFU EXACTLY: with no fold registered, or every fold answering
 // EMPTY, every accessor answers the enchantment channel alone.

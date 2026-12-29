@@ -10,7 +10,15 @@ import {
   fortifyPoolOn,
   fortifyMaxMagickaOn,
 } from './statMods.js'; // wave 28: MaxMagicka reads LiveIntelligence; a potion's Fortify on both maximums
-import { renownHpOf, renownMpOf, foldMpOf, spireHpOf, foldHpOn, magickaShareOf, healthShareLeft } from './renownLayer.js'; // RENOWN1: Renown's online health and magicka, on top of both live maximums; EG15: and the folds' magicka; EG-ZR: and the Spire's Stoneskin
+import {
+  renownHpOf,
+  renownMpOf,
+  foldMpOf,
+  spireHpOf,
+  foldHpOn,
+  magickaShareOf,
+  healthShareLeft,
+} from './renownLayer.js'; // RENOWN1: Renown's online health and magicka, on top of both live maximums; EG15: and the folds' magicka; EG-ZR: and the Spire's Stoneskin
 
 // Character creation (Systems S3). Verbatim ports from DFU
 // StatsRollout.cs / SkillsRollout.cs / DaggerfallSkills.cs /

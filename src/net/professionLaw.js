@@ -350,8 +350,16 @@ const OWN_CHOICES = Object.freeze({
   }),
   jewelcrafting: Object.freeze({
     50: pair(
-      spec('gemcutter', 'Gemcutter', 'When a gem gives your jewelry a Minor affix, it rolls once more. This happens once a piece.'),
-      spec('goldsmith', 'Goldsmith', 'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.'),
+      spec(
+        'gemcutter',
+        'Gemcutter',
+        'When a gem gives your jewelry a Minor affix, it rolls once more. This happens once a piece.',
+      ),
+      spec(
+        'goldsmith',
+        'Goldsmith',
+        'Silver jewelry you make has the enchantment points and worth of Gold. It still holds one gem.',
+      ),
     ), // RPT1026-PROGRESS: "Silver counts as Gold" read as Silver standing in for Gold in a recipe, which it never did (recipeLaw.js jewelHand)
     100: pair(
       spec('master-jeweller', 'Master Jeweler', 'Jewelry Masterwork chance +5%.'),

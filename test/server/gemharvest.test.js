@@ -162,6 +162,22 @@ for (const [where, corner, mountain, wood] of PLACES) {
       );
     }));
 
+  test(`a vein ${where} that a Prospector alone finds is a Prospector's alone to mine`, () =>
+    atNow(async () => {
+      const rig = await stand(mountain, { rank: 60 });
+      const prospected = { ...mountain, prospector: true };
+      const everyone = new Set(nodesNear(corner, GEM_VEIN, mountain, gemVeins, 40).map(({ key }) => key));
+      const own = nodesNear(corner, GEM_VEIN, prospected, gemVeins, 40).find(({ key }) => !everyone.has(key));
+      assert.ok(own);
+      assert.equal((await rig.harvest(own.key, mountain)).body.error, 'bad-node', 'no such vein for another miner');
+      rig.raw
+        .prepare("UPDATE prof_tracks SET spec50 = 'prospector' WHERE player = ? AND profession = 'mining'")
+        .run(rig.gatherer.id);
+      const mined = await rig.harvest(own.key, mountain);
+      assert.equal(mined.status, 200, JSON.stringify(mined.body));
+      assert.match(mined.body.material, new RegExp(`${own.gem}$`));
+    }));
+
   test(`an Amber Tree ${where}: its Pine logs with its Amber beside them, in Logging`, () =>
     atNow(async () => {
       const rig = await stand(wood, { parts: { unknownGems: 'off' } });
@@ -201,12 +217,16 @@ test("a gem vein gives one gem whatever the gatherer's Firmament, and an Amber T
         .prepare('INSERT INTO firmament (player, char_id, tree, updated_at) VALUES (?, ?, ?, 1)')
         .run(rig.gatherer.id, rig.gatherer.character, sky);
       const counts = [];
-      for (const node of nodesNear(corner, kind, ground, nodesOf, 20)) counts.push((await rig.harvest(node.key, ground)).body.qty);
+      for (const node of nodesNear(corner, kind, ground, nodesOf, 20))
+        counts.push((await rig.harvest(node.key, ground)).body.qty);
       return counts;
     };
     assert.deepEqual(await given(mountain, GEM_VEIN, gemVeins, packTree(tree)), Array(20).fill(1));
     const sum = (/** @type {number[]} */ counts) => counts.reduce((total, count) => total + count, 0);
-    const [plain, raised] = [await given(wood, AMBER_TREE, amberTrees, ''), await given(wood, AMBER_TREE, amberTrees, packTree(tree))];
+    const [plain, raised] = [
+      await given(wood, AMBER_TREE, amberTrees, ''),
+      await given(wood, AMBER_TREE, amberTrees, packTree(tree)),
+    ];
     assert.ok(sum(raised) > sum(plain), `${sum(raised)} logs over ${sum(plain)}`);
   }));
 
@@ -338,7 +358,9 @@ test("a save that holds an Unknown Gem no vein gave is found out by the save's o
     return raw
       .prepare("SELECT detail FROM realm_findings WHERE char_id = ? AND kind = 'law'")
       .all(holder.character)
-      .flatMap((/** @type {any} */ row) => JSON.parse(row.detail).findings.map((/** @type {any} */ finding) => finding.code));
+      .flatMap((/** @type {any} */ row) =>
+        JSON.parse(row.detail).findings.map((/** @type {any} */ finding) => finding.code),
+      );
   };
   assert.deepEqual(await found('a'.repeat(16)), []);
   assert.deepEqual(await found('d'.repeat(16)), ['provenance']);

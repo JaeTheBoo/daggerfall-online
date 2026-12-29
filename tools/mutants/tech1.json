@@ -57,8 +57,8 @@
   {
     "name": "TECH1-a-technique-in-the-pools",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].technique));",
-    "new": "export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS));",
+    "old": "!AFFIX_KINDS[id].technique && !AFFIX_KINDS[id].crafted",
+    "new": "!AFFIX_KINDS[id].crafted",
     "tests": [
       "test/systems/tech1_roster.test.js",
       "test/systems/lr1_lootrarity.test.js"
@@ -159,8 +159,8 @@
   {
     "name": "TECH1-the-worth-moved",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  technique: 30 });",
-    "new": "  technique: 31 });",
+    "old": "  technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about",
+    "new": "  technique: 31,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ]
@@ -214,7 +214,7 @@
   {
     "name": "TECH1-law-the-version",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
+    "old": "export const ITEM_LAW_VERSION = 17;",
     "new": "export const ITEM_LAW_VERSION = 1;",
     "tests": [
       "test/systems/tech1_roster.test.js",
@@ -678,8 +678,8 @@
   {
     "name": "TECH1-AUDIT-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253). Deploy it after the relay and before the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct107'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253). Deploy it after the relay and before the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct303';",
+    "new": "export const ACCOUNT_VERSION = 'acct107';",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ],

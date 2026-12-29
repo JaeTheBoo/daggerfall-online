@@ -43,7 +43,7 @@
   {
     "name": "JEWEL-KIN-craft-stamps-old",
     "file": "src/net/productRecord.js",
-    "old": "export const MINT_VERSION = MINT_V_JEWEL_KIN;",
+    "old": "export const MINT_VERSION = MINT_V_GEMCRAFT;",
     "new": "export const MINT_VERSION = MINT_V_LINES;",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
@@ -59,16 +59,6 @@
       "test/systems/fb1026d_jewelkin.test.js"
     ],
     "note": "applyRarity forgets the record's lean"
-  },
-  {
-    "name": "JEWEL-KIN-service-stamps-its-own",
-    "file": "server-account/src/professions.js",
-    "old": "v: craftMintVersion(mint) }",
-    "new": "v: craftMintVersion(4) }",
-    "tests": [
-      "test/systems/fb1026d_jewelkin.test.js"
-    ],
-    "note": "AUDIT FB1026d C3: a stale client's ring stamped with the service's version - two sets of lines on one piece"
   },
   {
     "name": "JEWEL-KIN-client-names-none",

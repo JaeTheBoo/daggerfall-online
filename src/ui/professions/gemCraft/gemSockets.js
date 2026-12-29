@@ -14,18 +14,13 @@ import { piecePictureNode, shownPoints } from './shownPiece.js';
 const PIECE_BOX = 112;
 const GEM_BOX = 48;
 
-/**
- * What a station's page hands the parts of its gem craft.
- * @typedef {object} GemCraft
- * @property {Function} el makes an element: its tag, its class, its words
- * @property {any} recipe @property {readonly any[]} list the station's recipes, the piece's other materials among them
- * @property {any} state the station's page state @property {string | null} spec50 the crafter's choice at 50
- * @property {boolean} isOpen whether the crafter may set gems now @property {boolean} isLocked while a small game runs
- * @property {number | null} [dye] a garment's dye
- * @property {any} provider the pages' host @property {(key: string) => number} held how many of a good the station may use
- * @property {Element | null} page @property {() => void} rerender draws the page again
- * @property {() => void} wake told when a late picture lands
- */
+/** What a station's page hands the parts of its gem craft. `el` makes an element; `list` is the station's recipes, the
+ *  piece's other materials among them; `state` its page state; `spec50` the crafter's choice at 50; `isOpen` whether gems
+ *  may be set now, `isLocked` while a small game runs; `held` how many of a good the station may use; `rerender` draws the
+ *  page again, and `wake` is told when a late picture lands.
+ * @typedef {{ el: Function, recipe: any, list: readonly any[], state: any, spec50: string | null, isOpen: boolean,
+ *   isLocked: boolean, dye?: number | null, provider: any, held: (key: string) => number, page: Element | null,
+ *   rerender: () => void, wake: () => void }} GemCraft */
 
 /** The word under a closed socket: the first material that opens it. @param {GemCraft} craft @param {number} place */
 function closedWord({ recipe, list }, place) {

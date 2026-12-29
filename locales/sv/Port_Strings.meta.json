@@ -2574,11 +2574,6 @@
   "tr": "dfb25923adab",
   "by": "claude-in-session"
  },
- "account.refusal.profLapidary": {
-  "en": "90c416e01d7b",
-  "tr": "7637ee65bdfc",
-  "by": "claude-in-session"
- },
  "account.refusal.profLate": {
   "en": "3dea4b18d626",
   "tr": "6d090feae55a",
@@ -4685,8 +4680,8 @@
   "by": "claude-in-session"
  },
  "credits.silkscreen.what": {
-  "en": "394d2d009d49",
-  "tr": "6864215e09eb",
+  "en": "2272a268832d",
+  "tr": "50a739359e77",
   "by": "claude-in-session"
  },
  "credits.travelOptions.terms": {
@@ -13037,11 +13032,6 @@
  "prof.page.jewel.grade.perfect": {
   "en": "241f20a8a1ff",
   "tr": "a5267d3f5c2a",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.grade.plain": {
-  "en": "7fa3b040ed4e",
-  "tr": "8b78086aeaf2",
   "by": "claude-in-session"
  },
  "prof.page.limit.places": {

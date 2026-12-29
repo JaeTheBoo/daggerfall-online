@@ -4,8 +4,7 @@
 import { APP_ROOT } from './appRoot.js';
 
 /** Where a picture is served. @param {string} path under the site's root, `art/gems/plain-ruby.png` @returns {string} */
-export const siteArtUrl = (path) =>
-  new URL(path, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
+export const siteArtUrl = (path) => new URL(path, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
 
 /** A picture's bytes. Throws when the site does not serve it. @param {string} path @returns {Promise<Uint8Array>} */
 export async function fetchSiteArt(path) {

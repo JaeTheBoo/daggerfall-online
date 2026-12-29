@@ -1462,15 +1462,10 @@ export async function wildPickAt(ctx, player, env, { character, rid, picks } = {
  * Joiner's furniture); and the XP - 20 x the recipe's tier, and the character's first of its pattern at its tier its
  * track's first-make share (FIRST-BUDGET, recipeLaw firstCraftXp - none for a recipe made wholly of goods only a
  * counter sells, AUDIT 32 S1), under the crafter's limit (3.2), answered as credited.
- * PROF11: or the mason's bench's carvings - the Sculptor's stone decor (recipeLaw MASONRY_RECIPES), the chisel its act,
- * furniture among the home's things; a character not standing as a Sculptor at 100 is refused (`prof-sculptor`).
- * PROF9: or the fire's dishes (recipeLaw COOKING_RECIPES) - no quality (-1), each serving its own piece (a Cook's two:
- * craftCount), its XP the rank's tier's (cookXp - XP follows the rank), half again for a clean pan, and the cook's hand
- * at 100 (dishHand: a Chef's feast, a Provisioner's dish) signed into the record (`f`) and kept on the piece (`hand`,
- * 0069). The service cannot see the fire (as it cannot see the anvil): the inputs are the Stores' and their units the bound.
- * PROF10: or the jeweller's bench's pieces (recipeLaw JEWELCRAFTING_RECIPES) - DFU's jewellery at a quality, a Master
- * Jeweller's Masterwork points (masterworkSpec), the jeweller's hand at 50 (jewelHand: a Goldsmith's Silver, a Gemcutter's
- * gem) signed into the record (`f`) and kept on the piece (`hand`, 0069's column - no migration).
+ * A mason's carving (recipeLaw MASONRY_RECIPES) is furniture among the home's things, and asks a Sculptor at 100
+ * (`prof-sculptor`). A dish (COOKING_RECIPES) has no quality (-1); its XP is the rank's tier's (cookXp), half again for a
+ * clean pan, and the cook's hand at 100 (dishHand) is signed into the record (`f`) and kept on the piece (`hand`).
+ * A jeweller's piece (JEWELCRAFTING_RECIPES) keeps the jeweller's hand the same way (jewelHand: a Goldsmith's Silver).
  * A piece that takes gems (recipeLaw takesGems) has three affixes: `gems` the Stores' keys of the gems set in it, as many
  * as its material holds at most, each deciding one (gemCraft.js), and a Dud's kept. Refused: a page whose build cannot
  * mint such a piece (`prof-reload`), gems no piece takes (`prof-gems`), and any gem while the switch is closed

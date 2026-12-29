@@ -992,7 +992,7 @@ test('FONT1: the friends + party panel and its toast wear the enhanced face, uns
       `${sel} mutant: the smoothing left on, which blurs every pixel glyph`);
   }
   assert.doesNotMatch(SOCIAL_CSS, /--data/, 'no corner of this sheet is still in the menu\'s face');
-  assert.match(SOCIAL_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035;/,
+  assert.match(SOCIAL_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037;/,
     'mutant: the face dropped from this sheet - it is injected on its own, and a panel without the skin\'s stylesheet would draw Pixelify\'s 5');
   assert.ok(SOCIAL_CSS.indexOf('@font-face') < SOCIAL_CSS.indexOf('\n.dfsocial {'), 'and it stands before the first rule that sets the stack');
   // The pixel face runs about 1.29x the width of the one it replaced

@@ -15,13 +15,9 @@
 //           dish (it never spoils) - so a dish bought at the market keeps what its cook gave it; absent for every other.
 //           PROF10: or a piece of jewellery's jeweller's hand (recipeLaw jewelHand) - 1 a Goldsmith's Silver (its points
 //           Gold's), 2 a Gemcutter's gem (+20%, not +10%)
-//         v CRAFT-PROCS (FIELD BUGS 2026-10-13e): the mint's version, stamped at the craft and kept by a temper's re-sign
-//           - the law the piece is minted under (systems/smithItems.js mintPiece): 1 its quality's roll and the ladder's
-//           last pass (MINT_V_LAST_PASS); 2 its roll's lines drawn over the lines and its name following them
-//           (MINT_V_LINES, AFFIX-LINES); 3 a piece of armour's lines on its family's leans (MINT_V_ARMOR_LEAN,
-//           ARMOR-LEAN); 4 a jewel's skill lines leaning to the bare hand's two as well (MINT_V_JEWEL_KIN, JEWEL-KIN); 5 a
-//           Master's work, its lines signed in `l` (MINT_V_MASTER). Stamped with the version the craft's client mints
-//           (craftMintVersion); absent on every record made before, which mints as it always did
+//         v the mint's version, stamped at the craft and kept by a temper's re-sign - the law the piece is minted under
+//           (systems/smithItems.js mintPiece; each MINT_V_* below says what it changed). Stamped with the version the
+//           craft's client mints (craftMintVersion); absent on every record made before, which mints as it always did
 //         g the affixes of a piece made with gems (gemCraftLaw.js gemLinesOf), x what chaos did to the piece, z a cursed
 //           one's drawback as `[type, param]` (MINT_V_GEMCRAFT)
 //
@@ -154,9 +150,7 @@ function handOk(r, f) {
   return f === HAND_PROVISIONER || (f === HAND_CHEF && dishOf(r.id)?.effect.party === true);
 }
 
-/** What a craft with gems left on a piece, as its record carries it.
- * @typedef {{ affixes: import('./gemCraftLaw.js').CraftedAffix[], marks: string[], curse: { type: number, param: number }|null }} GemCraftMade
- */
+/** What a craft with gems left on a piece, as its record carries it. @typedef {{ affixes: import('./gemCraftLaw.js').CraftedAffix[], marks: string[], curse: { type: number, param: number }|null }} GemCraftMade */
 /**
  * MINT - the account service's half. With no key the record goes out unsigned (`p1.<body>.`).
  * @param {{p: string, s: string, h: string, r: string, q: number, m: string|null, c: number, a?: boolean, u?: number|null, f?: number|null, v?: number|null, l?: (string|number)[][]|null, gemCraft?: GemCraftMade|null}} what

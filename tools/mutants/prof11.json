@@ -938,15 +938,6 @@
     "note": "PROF9 (RE-AIMED by content): the fire's code beside it."
   },
   {
-    "name": "PROF11-pages-escape-forgets-the-chisel",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (_mason.act) { _mason.act.cancel(); endChisel(); _mason.word = chiselDownLine(); return true; }   // PROF11\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
     "name": "PROF11-pages-chisel-no-act",
     "file": "src/ui/professions/profPages.js",
     "old": "!!(_anvil.act || _bench.act || _loom.act || _mason.act || _cook.act || _jewel.act)",
@@ -1110,28 +1101,10 @@
     ]
   },
   {
-    "name": "PROF11-keys-digit-repeats",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (e.repeat) return;\n  if (d) {",
-    "new": "  if (d) {",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
     "name": "PROF11-keys-ninth-line",
     "file": "src/ui/professions/profPages.js",
     "old": "if (!d && !(line >= 0 && line < CHISEL_ACT.lines))",
     "new": "if (!d && !(line >= 0 && line < 9))",
-    "tests": [
-      "test/systems/prof11_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF11-loop-stone-gone-unseen",
-    "file": "src/ui/professions/profPages.js",
-    "old": "if (!els?.stone || els.stone.isConnected === false) { _mason.act.cancel(); endChisel(); return; }",
-    "new": "if (!els?.stone) { _mason.act.cancel(); endChisel(); return; }",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]

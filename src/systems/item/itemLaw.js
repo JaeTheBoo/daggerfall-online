@@ -125,10 +125,8 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  it on, so a finding a law of 12 made against either is a finding to ask again. AFFIX-LINES and REFORGE-REPLACE moved it
  *  to 14 (2026-10-25): the Reforge's count (`reforges`, systems/loot/lootRarity.js reforgeCount) is a mark of the tiers
  *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on (a law of 13 knew no
- *  such field). Nothing a law of 13 found is lawful now. MASTER-ART left it at 14: a Master's work (net/masterLaw.js) is a
- *  shape no earlier law met honestly - none was made before the service that makes it, whose judge is this law - so no
- *  finding of 14 is one to ask again. GILDED-MAKER moved it to 16 (15 on its branch): a maker's row on a Gilded piece is lawful. 17: a piece
- *  made with gems is lawful, its affixes each of its gem's list and strength (gemCraftFindings). */
+ *  such field). Nothing a law of 13 found is lawful now. 16: a maker's row
+ *  on a Gilded piece is lawful. 17: a piece made with gems is (gemCraftFindings). */
 export const ITEM_LAW_VERSION = 17;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
 
 const T = ENCHANTMENT_TYPES;

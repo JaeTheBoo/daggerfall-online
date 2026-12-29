@@ -143,7 +143,8 @@ test('the enchantments a gem gives are the ones a found Rare of that gear can ca
       [],
       id,
     );
-    for (const key of given) assert.equal(gemEnchantmentKey(enchantmentOfKey(key).type, enchantmentOfKey(key).param), key);
+    for (const key of given)
+      assert.equal(gemEnchantmentKey(enchantmentOfKey(key).type, enchantmentOfKey(key).param), key);
   }
   assert.equal(enchantmentOfKey('constructor:1'), null);
   assert.equal(enchantmentOfKey('CastWhenHeld:x'), null);
@@ -252,8 +253,15 @@ const craftWith = (result, over = {}) => {
 
 test('each chaos result does what it says', () => {
   const at = (craft, result) => craft.affixes[craft.results.findIndex((entry) => entry.result === result)];
-  const blessed = at(craftWith('blessed'), 'blessed');
-  assert.ok(blessed.strength === 'prized' && blessed.value === AFFIX_RANGES[blessed.id].rare[1]);
+  const allBlessed = rollMany(4000, { gems: ['gem:perfect-ruby', 'gem:perfect-sapphire', 'gem:perfect-amber'] }).filter(
+    (craft) => craft.results.some((entry) => entry.result === 'blessed'),
+  );
+  assert.ok(allBlessed.length >= 20, `${allBlessed.length} Blessed crafts are enough to tell a rule from luck`);
+  for (const craft of allBlessed) {
+    const blessed = at(craft, 'blessed');
+    assert.equal(blessed.strength, 'prized');
+    assert.equal(blessed.value, AFFIX_RANGES[blessed.id].rare[1], `${blessed.id} at the best value it can have`);
+  }
   assert.equal(craftWith('twinned').affixes.length, 4);
   assert.deepEqual([at(craftWith('setting'), 'setting').strength, craftWith('setting').marks], ['good', ['setting']]);
   const twisted = at(craftWith('twisted'), 'twisted');

@@ -41,7 +41,7 @@ test('a picture for each log and plank, the Resin and the Heartwood: a file each
   }
 });
 
-test('each wood draws its own picture in a list, Charcoal keeps the game\'s, and the file is fetched when a slot asks', async () => {
+test("each wood draws its own picture in a list, Charcoal keeps the game's, and the file is fetched when a slot asks", async () => {
   WOOD_ART.forEach(({ key }, record) => {
     const image = inventoryItemImage(mintMaterialItem(key));
     assert.deepEqual([image?.archive, image?.record], [WOOD_PICTURE_ARCHIVE, record], key);
@@ -78,7 +78,10 @@ test('each photograph and each recording is credited: its title, its author, its
     const row = pictures.find((credit) => credit.link === picture.page);
     assert.deepEqual([row?.title, row?.author], [picture.name, picture.author]);
     assert.ok(row?.what.includes(picture.title), row?.what);
-    assert.ok(!/\b(wide|palette|turned,|large)\b/.test(row?.what.split('Changes:')[1] ?? ''), 'each change is said in words');
+    assert.ok(
+      !/\b(wide|palette|turned,|large)\b/.test(row?.what.split('Changes:')[1] ?? ''),
+      'each change is said in words',
+    );
     assert.ok(row?.terms.includes(picture.license), row?.terms);
   }
   const sounds = soundCredits();

@@ -74,6 +74,14 @@ wearing.
 - The Hourlock's third shot doubles the whole hit, its critical strike and backstab with it, in place of its share of the
   loot's part of the blow (wholeBlow 100, a new role; the owner approved it). No line, band or rung moves.
 
+- The eight trade-offs a craft may give (`06-Systems/Gem-Crafting.md`; the owner approved the numbers, and two at once):
+  15% more weapon damage, 15% more spell damage, twice the leech, a hit from 60 to 150%, and four that lessen or delay a
+  hit. Each has a price the player pays with it. Their shares of a blow and of a hurt ask the loot's own room, so its
+  tops of +240% and 55% stand. No line, band or rung moves.
+- The affixes of a craft's gems (`06-Systems/Gem-Crafting.md`; the owner approved them): each strength is a part of the
+  Magic and Rare bands, and a Master's work rolls inside the Legendary one. An affix may be an enchantment of
+  Daggerfall's own, which has no number. No line, band or rung moves.
+
 ## Code and tests
 
 - `src/systems/powerCeiling.js` - the composite ceilings

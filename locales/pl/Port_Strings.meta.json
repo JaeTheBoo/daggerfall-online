@@ -2574,11 +2574,6 @@
   "tr": "d1eb7f37aeeb",
   "by": "claude-in-session"
  },
- "account.refusal.profLapidary": {
-  "en": "90c416e01d7b",
-  "tr": "71b394bdb16e",
-  "by": "claude-in-session"
- },
  "account.refusal.profLate": {
   "en": "3dea4b18d626",
   "tr": "52c8274a86c2",
@@ -4675,8 +4670,8 @@
   "by": "claude-in-session"
  },
  "credits.silkscreen.what": {
-  "en": "394d2d009d49",
-  "tr": "e353228a360a",
+  "en": "2272a268832d",
+  "tr": "f0d71ab867b4",
   "by": "claude-in-session"
  },
  "credits.travelOptions.terms": {
@@ -15134,11 +15129,6 @@
   "tr": "6992cc0e904c",
   "by": "claude-in-session"
  },
- "prof.page.anvil.odds": {
-  "en": "c1a325764f8d",
-  "tr": "4b9f44a5e055",
-  "by": "claude-in-session"
- },
  "prof.page.anvil.shop": {
   "en": "44ca9132a672",
   "tr": "24a32f3be10d",
@@ -15182,11 +15172,6 @@
  "prof.page.bench.noLogs": {
   "en": "ad44bee2d0d0",
   "tr": "f9ceb3551458",
-  "by": "claude-in-session"
- },
- "prof.page.bench.odds": {
-  "en": "f042a02ce767",
-  "tr": "1a4235a0cd1b",
   "by": "claude-in-session"
  },
  "prof.page.bench.ramKit": {
@@ -15660,8 +15645,8 @@
   "by": "claude-in-session"
  },
  "prof.page.heartwood": {
-  "en": "83c20dc21c59",
-  "tr": "961bae915ec9",
+  "en": "3ab0593b1808",
+  "tr": "01473ebe88d8",
   "by": "claude-in-session"
  },
  "prof.page.how.alchemy": {
@@ -15719,16 +15704,6 @@
   "tr": "55e9f17f3e14",
   "by": "claude-in-session"
  },
- "prof.page.jewel.cracked": {
-  "en": "561cc7063d13",
-  "tr": "b8b301ed6e58",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.down": {
-  "en": "681cbf9d68d9",
-  "tr": "81095e724d9e",
-  "by": "claude-in-session"
- },
  "prof.page.jewel.grade.chipped": {
   "en": "b437eae3da51",
   "tr": "44f590657af9",
@@ -15749,44 +15724,14 @@
   "tr": "2aae89599032",
   "by": "claude-in-session"
  },
- "prof.page.jewel.grade.plain": {
-  "en": "7fa3b040ed4e",
-  "tr": "87f0dc15b281",
-  "by": "claude-in-session"
- },
  "prof.page.jewel.home": {
   "en": "76661767dd92",
   "tr": "15cb81c17a04",
   "by": "claude-in-session"
  },
- "prof.page.jewel.how": {
-  "en": "d31cfefc2f33",
-  "tr": "45bb59b80798",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.odds": {
-  "en": "221374f8e4d8",
-  "tr": "ccb3144dd079",
-  "by": "claude-in-session"
- },
  "prof.page.jewel.points": {
   "en": "f81fdce208cb",
   "tr": "8999079b5474",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.pointsNote": {
-  "en": "81b499c34aaf",
-  "tr": "a26fadec8403",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.pointsPct": {
-  "en": "69e51a141b30",
-  "tr": "ecd7a4b2b8ee",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.setDown": {
-  "en": "4980ebb09723",
-  "tr": "61149ba75490",
   "by": "claude-in-session"
  },
  "prof.page.jewel.shop": {
@@ -15795,23 +15740,13 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "db18345d253c",
-  "tr": "d55ab2f22018",
-  "by": "claude-in-session"
- },
- "prof.page.jewel.stop": {
-  "en": "5f0b3b69186f",
-  "tr": "57aaf228c48d",
+  "en": "16a450fc8b28",
+  "tr": "028e19d01bd0",
   "by": "claude-in-session"
  },
  "prof.page.later.any": {
   "en": "56091ec59e56",
   "tr": "de1600f0d74e",
-  "by": "claude-in-session"
- },
- "prof.page.later.anyLine": {
-  "en": "a806b7b62d6b",
-  "tr": "160f560dd860",
   "by": "claude-in-session"
  },
  "prof.page.later.seat2": {
@@ -15902,21 +15837,6 @@
  "prof.page.loom.noHides": {
   "en": "9a88556636db",
   "tr": "7b29f101332b",
-  "by": "claude-in-session"
- },
- "prof.page.loom.odds": {
-  "en": "5f78a1cd2040",
-  "tr": "1beae0c16966",
-  "by": "claude-in-session"
- },
- "prof.page.loom.oddsLeather": {
-  "en": "1fd2bec1813b",
-  "tr": "766eb588e3b9",
-  "by": "claude-in-session"
- },
- "prof.page.loom.oddsTailor": {
-  "en": "555fefee329f",
-  "tr": "599616d37c53",
   "by": "claude-in-session"
  },
  "prof.page.loom.setDown": {

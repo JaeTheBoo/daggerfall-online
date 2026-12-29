@@ -64,8 +64,8 @@
   {
     "name": "AUDIT-WE-L6-9-the-ring-unheld",
     "file": "src/systems/enchantments.js",
-    "old": "        if (regen && entity.health < entity.maxHealth)\n          entity.health = Math.min(entity.maxHealth, entity.health + regenShare(1, 'item', entity)); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)",
-    "new": "        if (regen && entity.health < entity.maxHealth) entity.health = Math.min(entity.maxHealth, entity.health + 1); // WBX6 / EVENT-RULES: held in a made level (systems/courtRules.js)",
+    "old": "healLanding(entity, regenShare(1, 'item', entity))",
+    "new": "1",
     "tests": [
       "test/systems/auditwe_rules.test.js",
       "test/world/gate/wbx_gate_fixes.test.js",

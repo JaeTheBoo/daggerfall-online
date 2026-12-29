@@ -14,17 +14,12 @@ const GEM_BOX = 40;
 /** The work that combines a gem, or null for one that no work takes. @param {string} key the gem's key in the Stores */
 const combineOf = (key) => COMBINE_RECIPES.find((work) => work.inputs[0].key === key) ?? null;
 
-/**
- * Draws the tab.
+/** Draws the tab. `state` is the bench's page state, whose `combine` is the gem chosen; `isOpen` whether the crafter may
+ *  combine now; `canPress` whether the bench takes a press now, its goods aside; `paysLine` what one combining pays.
  * @param {HTMLElement} box
- * @param {object} tab
- * @param {Function} tab.el @param {any} tab.state the bench's page state: `combine` is the gem chosen
- * @param {any} tab.provider the pages' host @param {(key: string) => number} tab.held
- * @param {boolean} tab.isOpen whether the crafter may combine now
- * @param {boolean} tab.canPress whether the bench takes a press now, its goods aside
- * @param {(work: any) => string} tab.paysLine what one combining pays, in words
- * @param {(work: any, times: number) => void} tab.combine @param {() => void} tab.rerender @param {() => void} tab.wake
- */
+ * @param {{ el: Function, state: any, provider: any, held: (key: string) => number, isOpen: boolean, canPress: boolean,
+ *   paysLine: (work: any) => string, combine: (work: any, times: number) => void, rerender: () => void,
+ *   wake: () => void }} tab */
 export function drawCombineTab(
   box,
   { el, state, provider, held, isOpen, canPress, paysLine, combine, rerender, wake },

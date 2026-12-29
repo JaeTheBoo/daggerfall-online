@@ -23,6 +23,4 @@ export const TRADEOFFS_AT_ONCE = 2;
  * @param {unknown} picks @returns {string[]}
  */
 export const tradeoffPicksOf = (picks) =>
-  Array.isArray(picks)
-    ? [...new Set(picks.filter((id) => TRADEOFF_IDS.includes(id)))].slice(0, TRADEOFFS_AT_ONCE)
-    : [];
+  Array.isArray(picks) ? [...new Set(picks.filter((id) => TRADEOFF_IDS.includes(id)))].slice(0, TRADEOFFS_AT_ONCE) : [];

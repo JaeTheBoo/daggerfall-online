@@ -126,17 +126,15 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @typedef {object} ProfPagesBase
  * @property {any} book                                   net/profBook.js - the character's professions
  * @property {(key: string) => string} name               a material's name (systems/professions/profItems.js materialLabel)
- * @property {(key: string, wake: () => void, box?: number) => ({ src: string, w: number, h: number }|null)} [picture]   MENU-ORDER: a material's picture (ui/menu/menuPicture.js), null while made
+ * @property {(key: string, wake: () => void, box?: number) => ({ src: string, w: number, h: number }|null)} [picture]   a material's picture (ui/menu/menuPicture.js), null while made
  * @property {(item: any, wake: () => void, box: number) => ({ src: string, w: number, h: number }|null)} [itemPicture] an item's picture, in the square it is fitted to
  * @property {(key: string, qty: number) => Promise<{ ok: boolean, text: string }>} withdraw   out of the Stores, into the pack
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [forge]   PROF2: the forge the player stands at, or null
- * @property {(recipe: string, count: number, opts?: { clean?: boolean }) => Promise<{ ok: boolean, text: string }>} [smelt]   PROF2: a
- *   smelt, its fee paid; PROF11: or a mason's work, `clean` the chisel's report
- * @property {() => Promise<any>} [settle]   AUDIT 29 C4: the kept withdrawals asked again (the Stores page opened)
+ * @property {(recipe: string, count: number, opts?: { clean?: boolean }) => Promise<{ ok: boolean, text: string }>} [smelt]   a smelt, its fee paid, or a mason's work, `clean` the chisel's report
+ * @property {() => Promise<any>} [settle]   the kept withdrawals asked again (the Stores page opened)
  * @property {(recipe: string, opts: { clean: boolean, heartwood?: boolean, dye?: number|null, gems?: readonly string[], chooseWild?: (data: any) => Promise<number[]|null>, master?: readonly string[] }) => Promise<{ ok: boolean, text: string }>} [craft]
- *   PROF3: a craft at the anvil (PROF4: or the workbench, by the recipe's profession; PROF7: or the loom, a garment's
- *   `dye`; or the jeweller's bench), its pieces made and its fee paid. `gems` are the gems set in the piece, and
- *   `chooseWild` asks the player for the affixes of those that roll Wild
+ *   a craft at the station the recipe's profession asks, its pieces made and its fee paid; `gems` are the gems set in the
+ *   piece, and `chooseWild` asks the player for the affixes of those that roll Wild
  * @property {(wake?: () => void) => boolean} [gemsOpen] whether gems can be set in a craft, and combined; `wake` told once if the answer is still to come
  * @property {(material: string, qty: number, counter?: string) => Promise<{ ok: boolean, text: string }>} [stock]   PROF3: the
  *   smith's stock (PROF4: and the furnisher's; PROF7: the Weavers' at the tailor's loom - `counter`)
@@ -1786,17 +1784,13 @@ function setGameDown(state, said) {
   endGame(state);
   state.word = said;
 }
-/**
- * Runs the small game a page has just drawn, until its last press.
- * @param {any} state the station's page state: its `act`, and in `els` the `surface` the act is drawn on, its `marks`, a
- *   pip a press, and `hit`, the button it is pressed with
- * @param {object} game
- * @param {(act: any, lead: number) => boolean | null} game.press judges a press made `lead` seconds after the last frame; null for one that does not count
- * @param {(act: any) => readonly boolean[]} game.presses the presses judged so far
- * @param {(act: any, els: any) => void} game.paint draws the act
- * @param {(clean: boolean) => void} game.finish told when the last press is made
- * @param {(event: any, press: (event?: any) => void) => void} [game.key] hears a key in place of the act's own keys
- */
+/** Runs the small game a page has just drawn, until its last press. `state` keeps its `act`, and in `els` the `surface` it is
+ *  drawn on, its `marks`, a pip a press, and `hit`, its button. `press` judges a press made `lead` seconds after the last
+ *  frame, null for one that does not count; `presses` are those judged; `key` hears a key in place of the act's own.
+ * @param {any} state
+ * @param {{ press: (act: any, lead: number) => boolean | null, presses: (act: any) => readonly boolean[],
+ *   paint: (act: any, els: any) => void, finish: (clean: boolean) => void,
+ *   key?: (event: any, press: (event?: any) => void) => void }} game */
 function runGame(state, { press, presses, paint, finish, key = (event, hit) => actKey(event, state.els?.hit, hit) }) {
   const end = () => {
     const clean = state.act.report().clean === true;
@@ -1878,27 +1872,14 @@ const paintHeatBar = (isCalm) => (els, heat, isIn) => {
 
 // ─── THE CRAFT STATIONS: THE ANVIL, THE WORKBENCH, THE LOOM AND THE JEWELER'S BENCH ─────
 
+/** What the crafter chose: `gems` by their keys in the Stores, in the order of their places. @typedef {{ id: string, heartwood: boolean, dye: number | null, gems: readonly string[] }} CraftAsk */
+/** What one station adds to the page that the four share. `place` is where the crafter stands and its fee, `short` why the
+ *  purse cannot pay it; `clean` says what a clean act does, `busy`, `start` and `plain` are its button's words; `begin` makes
+ *  the small game, `drawAct` draws it, and `isGemGame` marks one that a craft without a gem has not; `saleOf` is what the
+ *  counter beside it sells, `notesOf` what to know of a recipe, `dyeOf` and `choices` a garment's dyes.
+ * @typedef {{ id: 'anvil'|'workbench'|'loom'|'jeweller', state: any, place: any, profession: string, list: readonly any[], short: string | null, clean: (gems: readonly string[]) => string, busy: string, start: (gems: readonly string[]) => string, begin: (ask: CraftAsk) => void, drawAct: (box: HTMLElement, finish: (clean: boolean, said?: string) => void) => void, isGemGame?: boolean, plain?: string, saleOf?: (key: string) => { sale: any, who: string, counter?: string } | null, notesOf?: (r: any) => string[], dyeOf?: (r: any) => number | null, choices?: (box: HTMLElement, r: any) => void }} CraftStation */
 /** The side of a piece's picture on its card and on a material's tile, in the page's pixels. */
 const CARD_PICTURE = 40;
-/** What the crafter chose for a craft: `gems` by their keys in the Stores, in the order of their places.
- *  @typedef {{ id: string, heartwood: boolean, dye: number | null, gems: readonly string[] }} CraftAsk */
-/**
- * What one station adds to the page that the four share.
- * @typedef {object} CraftStation
- * @property {'anvil'|'workbench'|'loom'|'jeweller'} id @property {any} state its page state
- * @property {any} place where the crafter stands: a shop's station or a home's, and its fee
- * @property {string} profession the craft whose rank it asks @property {readonly any[]} list the recipes shown
- * @property {string | null} short why the purse cannot pay the fee, in words
- * @property {(gems: readonly string[]) => string} clean what a clean act does, with the gems set @property {string} busy what its button says while a craft is on its way
- * @property {(gems: readonly string[]) => string} start what the button says that starts the small game
- * @property {(ask: CraftAsk) => void} begin makes the small game
- * @property {(box: HTMLElement, finish: (clean: boolean, said?: string) => void) => void} drawAct draws the small game under way
- * @property {boolean} [isGemGame] whether the small game is the gems' own, so a craft without a gem has none
- * @property {string} [plain] what the button says of a craft with no small game, where it is not Craft
- * @property {(key: string) => { sale: any, who: string, counter?: string } | null} [saleOf] what the counter beside it sells
- * @property {(r: any) => string[]} [notesOf] what the crafter should know of a recipe
- * @property {(r: any) => number | null} [dyeOf] @property {(box: HTMLElement, r: any) => void} [choices] a garment's dyes
- */
 
 /**
  * The top of a station's page: its heading, its craft's track, where the crafter stands, and a fee the purse cannot pay.

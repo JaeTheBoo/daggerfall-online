@@ -837,20 +837,15 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return { ok: false, error: r?.kept === true ? 'deposit-kept' : (r?.error ?? 'offline'), material: plan[i].material, kept: r?.kept === true, moved };
     },
 
-    // ─── A CRAFT AT THE ANVIL (PROF3) ───────────────────────────────
     /**
-     * A recipe made at the anvil (net/recipeLaw.js): `clean` the heat's report (the service lays one step on it at most),
-     * `name` the maker's mark. The craft is KEPT before it is asked - its pieces are the save's once the service answers,
-     * so a lost answer is asked again (the same id, the same pieces) and `mint` makes them on the answer, once: the tab
-     * that lets the craft go mints it (AUDIT 29 C5's law). One at a time. AUDIT 30 C4: `fee` the station's gold, kept with
-     * the craft and handed to `mint` with it - the tab that mints the pieces pays it, whenever the answer comes.
-     * CRAFT1 (bible/06-Systems/Professions-Arc.md 41): THE CHAIN - inputs the Stores and what is carried lack are made
-     * first by the works chainLaw plans from what is held, each the service's own smelt kept in the Stores (`stay`), in
-     * the plan's order; a plan that cannot cover them asks no work (the craft is asked as before - the book's view of the
-     * Stores is not the service's, and the service says what is short), and a work refused stops the craft with the
-     * works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
+     * A recipe made at a station (net/recipeLaw.js): `clean` the small game's report, `name` the maker's mark. The craft is
+     * kept before it is asked, so a lost answer is asked again (the same id, the same pieces), and `mint` makes the pieces
+     * once, in the tab that lets the craft go; that tab pays `fee`, the station's gold kept with it. One craft at a time.
+     * The chain: inputs that the Stores and the bag lack are made first by the works chainLaw plans, each its own smelt
+     * kept in the Stores (`stay`); a plan that cannot cover them asks no work, and a work refused stops the craft with
+     * the works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
      * `gems` are the Stores' keys of the gems set in the piece, one for each place; a Master's work's three too.
-     * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each: the craft stays kept until it does, so a
+     * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each. The craft stays kept until it does, so a
      * game closed meanwhile keeps the first of each.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */

@@ -22,19 +22,12 @@ function pageRoot(node) {
   return root?.parentNode ? /** @type {HTMLElement} */ (root) : null;
 }
 
-/**
- * Opens a window over `page`, in place of one that stands.
- * @param {object} setup
- * @param {string} setup.title @param {HTMLElement} setup.body what scrolls between the title and the buttons
- * @param {string} [setup.shape] a class for the window's width
- * @param {string[]} [setup.notes] the lines under the body
- * @param {HTMLButtonElement[]} [setup.buttons]
- * @param {() => HTMLButtonElement[]} setup.stops the buttons that Tab walks, in their order
- * @param {Element | null} setup.page what it stands over; the window closes when that goes
- * @param {boolean} [setup.canLeave] whether Escape and a press beside the card close it
- * @param {() => void} [setup.onClosed] told once, however it closed
- * @returns {{ close: () => void, isSettled: () => boolean }}
- */
+/** Opens a window over `page`, in place of one that stands, and closes it when the page goes. `body` scrolls between the
+ *  title and the buttons, with `notes` under it; `shape` is a class for its width; `stops` the buttons that Tab walks;
+ *  `canLeave` whether Escape and a press beside the card close it; `onClosed` is told once, however it closed.
+ * @param {{ title: string, body: HTMLElement, shape?: string, notes?: string[], buttons?: HTMLButtonElement[],
+ *   stops: () => HTMLButtonElement[], page: Element | null, canLeave?: boolean, onClosed?: () => void }} setup
+ * @returns {{ close: () => void, isSettled: () => boolean }} */
 export function openStationWindow({
   title,
   body,

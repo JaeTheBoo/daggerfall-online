@@ -373,8 +373,8 @@
   {
     "name": "LOOT9-price-stays",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - affixesWorth([old], item) + affixesWorth([line], item);\n",
-    "new": "\n",
+    "old": "  item.value = (Number.isFinite(item.value) ? item.value : itemBaseValue(item)) - affixesWorth([old], item) + affixesWorth([line], item);\n  return line;\n}\n// ── LOOT17",
+    "new": "  return line;\n}\n// ── LOOT17",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ],

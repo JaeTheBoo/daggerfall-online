@@ -166,8 +166,8 @@
   {
     "name": "INSURE-ALL-the-service-version",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253). Deploy it after the relay and before the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct303: Jewelcrafting is a craft of its own, from 0 XP for everyone (migration 0252, which also lets the first craft of each accessory pay again); the market reads jewelry by piece and metal and graded gems by kind and grade; the staff page's Settings hold the Jewelcrafting switches (jewelParts.js); gem veins and Amber Trees are worked, and each Unknown Gem has a record (gemHarvest.js, gemRecords.js, migration 0253). Deploy it after the relay and before the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct303';",
+    "new": "export const ACCOUNT_VERSION = 'acct216';",
     "tests": [
       "test/server/realm1.test.js"
     ]

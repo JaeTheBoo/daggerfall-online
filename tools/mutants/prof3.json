@@ -499,24 +499,6 @@
     ]
   },
   {
-    "name": "PROF3-page-stock-at-home",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (sale && have < inp.n && forge.kind === 'shop') counterBuy(line, { el, p, state: _anvil,",
-    "new": "      if (sale && have < inp.n) counterBuy(line, { el, p, state: _anvil,",
-    "tests": [
-      "test/systems/prof3_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF3-page-quick-clean",
-    "file": "src/ui/professions/profPages.js",
-    "old": "        _anvil.act = createHeatAct({ band: p.heatBand?.() ?? 1 });\n        _anvil.actRecipe = r.id; _anvil.actWood = _anvil.heartwood && takesHeartwood(r);\n        rerender();\n      };\n      const quick = el('button', 'act', quickWord());\n      quick.type = 'button';\n      quick.disabled = !ready;\n      quick.onclick = () => { void finish(false); };",
-    "new": "        _anvil.act = createHeatAct({ band: p.heatBand?.() ?? 1 });\n        _anvil.actRecipe = r.id; _anvil.actWood = _anvil.heartwood && takesHeartwood(r);\n        rerender();\n      };\n      const quick = el('button', 'act', quickWord());\n      quick.type = 'button';\n      quick.disabled = !ready;\n      quick.onclick = () => { void finish(true); };",
-    "tests": [
-      "test/systems/prof3_client.test.js"
-    ]
-  },
-  {
     "name": "PROF3-page-withdraw-stock",
     "file": "src/ui/professions/profPages.js",
     "old": "    go.disabled = _stores.busy || !withdrawable(pick.material);",

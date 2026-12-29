@@ -7,14 +7,11 @@
 //
 // ═══ WHY THIS IS NOT A ROUTE ON THE RELAY ══════════════════════════
 //
-// A relay deploy restarts every Durable Object and DROPS EVERY
-// CONNECTED PLAYER. That is a fair price for changing the relay's own
-// law and an absurd one for fixing the wording on a sign-in button -
-// and it is not hypothetical: SLAM8 hashes the RAW BYTES of every file
-// the relay bundles, comments included, so a one-line comment fix in
-// `src/net/wire.js` was abandoned on 2026-09-21 rather than drop a
-// room full of people (DEPLOY-PROSE). Accounts in that bundle would
-// mean every auth tweak drops everyone mid-dungeon.
+// A relay deploy restarts every Durable Object and drops every
+// connected player: a fair price for changing the relay's own law, and
+// an absurd one for the wording on a sign-in button. The relay's
+// version hashes every file it bundles, comments included, so accounts
+// in that bundle would drop everyone with every tweak.
 //
 // So: two Workers, and the seam between them is a SIGNATURE. This
 // service holds the private key; the relay holds the public half and

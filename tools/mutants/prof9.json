@@ -529,15 +529,6 @@
     ]
   },
   {
-    "name": "PROF9-svc-hand-unsigned",
-    "file": "server-account/src/professions.js",
-    "old": "u, f: hand, v: craftMintVersion(mint) }, key, { subtle, nowS })",
-    "new": "u, v: craftMintVersion(mint) }, key, { subtle, nowS })",
-    "tests": [
-      "test/net/prof9_service.test.js"
-    ]
-  },
-  {
     "name": "PROF9-svc-hand-unkept",
     "file": "server-account/src/professions.js",
     "old": "records[i], marked, hand, ...inputs",
@@ -1085,42 +1076,6 @@
     "file": "src/ui/professions/profPages.js",
     "old": ": me !== _cook && (_cook.act || _cook.crafting) ? 'fire' : me !== _jewel",
     "new": ": me !== _jewel",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-escape-leaves-the-pan",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (_cook.act) { _cook.act.cancel(); endPan(); _cook.word = panDownLine(); return true; }   // PROF9\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-burnt-never-ends",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (_cook.act.state.done) { ended(); return; }   // the last pan burnt on the fire\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-shut-page-holds-the-pan",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (!els?.bar || els.bar.isConnected === false) { _cook.act.cancel(); endPan(); return; }   // the page shut under the act: nothing spent",
-    "new": "      if (!els?.bar || els.bar.isConnected === false) { return; }   // the page shut under the act: nothing spent",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-repeat-takes",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const key = (e) => actKey(e, _cook.els?.hit, take);",
-    "new": "  const key = (e) => { if (e.code === 'Space') take(e); };",
     "tests": [
       "test/systems/prof9_client.test.js"
     ]

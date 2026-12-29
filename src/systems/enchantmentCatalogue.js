@@ -470,22 +470,11 @@ export function forcedEnchantments(type, param) {
 export const NO_ROOM_IN_ITEM = 'There is no room in the item for these enchantments.';
 
 /**
- * EnchantmentPicker_OnItemPicked's room check (:884-897) as a
- * decision. TWO THINGS ARE OBSERVABLE HERE AND BOTH ARE ODD:
- *
- *   the `+1` is the INCOMING enchantment, which is not in either list
- *   yet - so the check is on what the lists would hold afterwards;
- *
- *   and the whole check sits INSIDE `if (forcedEnchantmentSet !=
- *   null)`. An enchantment with no forced children is never checked
- *   for room at all, so a player can pile plain enchantments past ten
- *   and meet no refusal - M3's SetEnchantments cap is what finally
- *   truncates them, silently. Only a bound soul can be refused for
- *   room.
- *
- * Answers { kind: 'noRoom', text } or { kind: 'add', powers,
- * sideEffects } with the forced children to add alongside. `room` is the
- * piece's own limit (enchanting.js enchantmentRoom).
+ * EnchantmentPicker_OnItemPicked's room check (:884-897) as a decision. The `+1` is the enchantment being picked, which is
+ * in neither list yet. DFU checks only an enchantment with forced children: plain ones pass ten with no refusal, and
+ * SetEnchantments' cap drops the last of them in silence. So only a bound soul is refused for room.
+ * Answers { kind: 'noRoom', text } or { kind: 'add', powers, sideEffects } with the forced children to add alongside.
+ * `room` is the piece's own limit (enchanting.js enchantmentRoom).
  */
 export function pickEnchantment(type, param, { powers = [], sideEffects = [], room = 10 } = {}) {
   const settings = enchantmentSettings(type, param);

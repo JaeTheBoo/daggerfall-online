@@ -42,8 +42,8 @@
   {
     "name": "ALCH-SPLIT-writ-potion-provisioning",
     "file": "src/net/craftWritLaw.js",
-    "old": "export const CRAFT_KINDS = Object.freeze({ potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });",
-    "new": "export const CRAFT_KINDS = Object.freeze({ potion: 'provisioning', dish: 'provisioning', kit: 'smithing' });",
+    "old": "export const CRAFT_KINDS = Object.freeze({\n  potion: 'alchemy',\n  dish: 'provisioning',",
+    "new": "export const CRAFT_KINDS = Object.freeze({\n  potion: 'provisioning',\n  dish: 'provisioning',",
     "tests": [
       "test/net/craftwrits_law.test.js",
       "test/net/craftwrits_service.test.js"

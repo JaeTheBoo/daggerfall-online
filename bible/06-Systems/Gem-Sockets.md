@@ -46,8 +46,9 @@ an empty socket. Setting is free and works on a worn piece. At the Reforge's Soc
 by grade (`src/systems/reforge.js` `EXTRACT_PRICE`: 50, 100, 200, 400, 800). A stone a counter sold keeps its counter
 mark through the socket (`socketBought`).
 
-**At the jeweller's bench.** Every grade is also a Jewelcrafting material and recipe, its enchantment points by grade
-(`06-Systems/Professions-Arc.md`).
+**In a craft.** Every grade also goes into crafted gear, where it gives the piece an affix for good
+(`06-Systems/Gem-Crafting.md`). That is not a socket: such a gem cannot come out. An Open Setting is a chaos result of
+such a craft, and starts the piece with one empty socket.
 
 **Online, the server sets them.** Where acts go through a home, a gem set, shattered out or extracted is a realm act,
 worked on the home's copy and laid there at once (`11-Multiplayer/Server-Character.md`, Crafts). A gem set from a
@@ -61,7 +62,7 @@ piece. Gem lines stay in `affixes`, marked with their gem.
 
 - **Physical gem slots shown on the weapon, new gems in world loot and from world bosses** (Mac).
 - **Gems that can be slotted are rare** (Mac): `GEM_FIND`.
-- **Every grade is accepted at the jeweller's bench** (the owner).
+- **Every grade goes into a craft** (the owner).
 - **A piece's gems give at most one Rare line of a kind**: gems of one kind together read no more than the top of that
   kind's Rare band (fire 6, leech 7, damage 25, an attribute 10). The card shows each gem's number and says when the cap
   bites.
@@ -84,8 +85,6 @@ lists it; no potion recipe takes one.
 
 ## Open
 
-- Combining three gems of a grade into the next is not built; it would turn loose stones into gold, and it is the
-  owner's question.
 - Gem kinds of the bosses' own wait for lines the game reads.
 - Sockets show on the card and tile only; the 3D weapon models carry no socket mesh.
 - Setting a gem changes a quickslot weapon's key, so its hotbar slot goes to a ghost.

@@ -92,8 +92,8 @@
   {
     "name": "PE-the-health-maximum-unread",
     "file": "src/systems/chargen.js",
-    "old": "return max + fortifyPoolOn(this, 'health', max);",
-    "new": "return max;",
+    "old": "      const whole = max + fortifyPoolOn(this, 'health', max); // a potion's Fortify Health: a per cent of all the rest",
+    "new": "      const whole = max ; // a potion's Fortify Health: a per cent of all the rest",
     "tests": [
       "test/systems/spell/potion_effects.test.js"
     ]

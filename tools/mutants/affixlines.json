@@ -106,7 +106,7 @@
   {
     "name": "AFFIX-LINES-the-craft-stamps-1",
     "file": "src/net/productRecord.js",
-    "old": "export const MINT_VERSION = MINT_V_JEWEL_KIN;",
+    "old": "export const MINT_VERSION = MINT_V_GEMCRAFT;",
     "new": "export const MINT_VERSION = MINT_V_LAST_PASS;",
     "tests": [
       "test/systems/affixlines_reforge.test.js",

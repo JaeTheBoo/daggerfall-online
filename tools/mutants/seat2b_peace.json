@@ -473,15 +473,6 @@
     ]
   },
   {
-    "name": "SEAT2b2-door-seat-unposted",
-    "file": "src/net/accountClient.js",
-    "old": ", ...(seat == null ? {} : { seat }), ...(cracked === true",
-    "new": ", ...(cracked === true",
-    "tests": [
-      "test/ui/seat2b_peace_client.test.js"
-    ]
-  },
-  {
     "name": "SEAT2b2-harbour-word-truthy",
     "file": "src/systems/travel/travelPorts.js",
     "old": "    return _seatHarbour(mapId) === true;",

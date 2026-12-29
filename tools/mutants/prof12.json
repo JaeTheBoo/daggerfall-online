@@ -360,8 +360,8 @@
   {
     "name": "PROF12-points-jewel-template",
     "file": "src/net/alchemyLaw.js",
-    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;",
-    "new": "  return base;",
+    "old": "return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;",
+    "new": "return base;",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js"
@@ -370,8 +370,8 @@
   {
     "name": "PROF12-points-jewel-no-hand",
     "file": "src/net/alchemyLaw.js",
-    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;",
-    "new": "  return r.kind === 'jewel' ? jewelPoints(r, base, null) : base;",
+    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;",
+    "new": "  return r.kind === 'jewel' ? jewelPoints(r, base, null, { essence: true }) : base;",
     "tests": [
       "test/systems/prof12_law.test.js"
     ]
@@ -715,8 +715,8 @@
   {
     "name": "PROF12-transmute-unlisted",
     "file": "src/net/professionLaw.js",
-    "old": "  ...TRANSMUTE_RECIPES,\n]); // CLOTH-GEMS: the loom's Linen and Wool",
-    "new": "]); // CLOTH-GEMS: the loom's Linen and Wool",
+    "old": "  ...TRANSMUTE_RECIPES,",
+    "new": "  ",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js",
@@ -1164,15 +1164,6 @@
     "file": "src/ui/professions/profPages.js",
     "old": "    if (specs[100] === TRANSMUTER.id) workRows(",
     "new": "    if (specs[100] !== 'nobody') workRows(",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-world-alchemy-forge",
-    "file": "src/scenes/professionsHost.js",
-    "old": "          const f = (alch ? host.modes?.alchemyHere?.() : mason ?",
-    "new": "          const f = (alch ? host.modes?.forgeHere?.() : mason ?",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

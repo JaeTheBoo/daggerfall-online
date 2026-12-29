@@ -222,20 +222,19 @@ export function rareKeeps(item) {
   const [flavour, ...rest] = (item.enchantments ?? []).filter((e) => !makerLaid(e));
   const flavours = RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery;
   if (flavour && !flavours.some((f) => f.type === flavour.type && f.param === flavour.param)) return false;
-  if (!rest.length) return true;
-  return (
-    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param
-  );
+  return isCurseAlone(rest, item);
 }
+/** Whether rows are none, or the one drawback of a piece's own curse. @param {any[]} rows @param {any} item */
+const isCurseAlone = (rows, item) =>
+  rows.length === 0 ||
+  (rows.length === 1 && isCursed(item) && rows[0]?.type === item.cursed.type && rows[0]?.param === item.cursed.param);
 /** Whether a piece made with gems carries nothing beside its own affixes' enchantments and the maker's rows but its
  *  curse's drawback. @param {any} item */
-function gemCraftKeeps(item) {
-  const rest = enchantmentsBesideGems(item).filter((row) => !makerLaid(row));
-  if (!rest.length) return true;
-  return (
-    rest.length === 1 && isCursed(item) && rest[0]?.type === item.cursed.type && rest[0]?.param === item.cursed.param
+const gemCraftKeeps = (item) =>
+  isCurseAlone(
+    enchantmentsBesideGems(item).filter((row) => !makerLaid(row)),
+    item,
   );
-}
 /**
  * GILDED-MAKER (2026-10-29, #feature-feedback: "feels like gilded items are missing something ... making them enchantable
  * would close this gap"): A GILDED PIECE THE ITEM MAKER TAKES, as it takes a Rare. Its record's lines stay as minted -
@@ -257,11 +256,9 @@ export const gildedKeepsNameText = () => t('enchant.gildedName', 'A Gilded piece
  * - AUDIT PROF10 J2 (DECIDED, Mac: "Item maker can add to it" - bible/06-Systems/Professions-Arc.md 36): a crafted piece
  *   of jewellery (craftedJewelRecipe), every row costed as the maker costs a row (the catalogue's - never a cost the item
  *   says of itself) against its budget - its Rare roll was drawn among those its points hold (J4).
- * - MAKER-RARE: an identified Rare (rareKeeps), the rows its ladder rolled costing none of its points, the maker's own
- *   laid since costing as ever. Its flavour was drawn whatever the piece's points (Regens Health 3,000 against a Steel
- *   Cuirass's 400): counted, 622 of 1,144 Rare armour piece, metal and flavour pairs would start over budget. Free is
- *   this door's choice, not a cap's (Field-Bugs-2026-10-26.md MAKER-RARE), and it is the item law's budget already - it
- *   costs a crafted jewel's kept rows alone (itemLaw.js makerFindings).
+ * - An identified Rare (rareKeeps): the rows its ladder rolled cost none of its points, since its flavour was drawn
+ *   whatever the points and many would start over budget; the maker's own cost as ever. The item law counts the same way
+ *   (itemLaw.js makerFindings).
  * - GILDED-MAKER: a Gilded piece (gildedKeeps), whose rows are all the maker's own, each costing as ever.
  * A piece made with gems, an accessory too, is taken as a Rare is: the enchantments its gems gave are free.
  * Answers [] for an item with none, the rows as EnchantmentSettings for any of the doors, and null for any other
@@ -388,11 +385,8 @@ export function openPickerDecision(selectingPowers, { item = null, powers = [], 
 }
 
 /**
- * EnchantItemButton_OnMouseClick's ladder (:705-751) as a decision.
- * FIVE ARMS IN DFU'S ORDER, and the order is observable at every
- * step: no item first, then nothing prepared, then the GOLD, and only
- * then the item's power - so a player who can afford neither is told
- * about the gold. Answers one of
+ * EnchantItemButton_OnMouseClick's ladder (:705-751) as a decision, its arms in DFU's order: no item, nothing prepared,
+ * the gold, then the item's power - so a player who can afford neither is told about the gold. Answers one of
  *   { kind: 'noItem', text }
  *   { kind: 'refused', text }   (AETHERIC-MAKER: an item the maker refuses, the port's own arm)
  *   { kind: 'noEnchantments', text }

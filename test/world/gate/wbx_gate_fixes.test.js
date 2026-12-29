@@ -462,7 +462,7 @@ test('WBX6 / EVENT-RULES regeneration HELD in the court: the Regenerate effect\'
     assert.deepEqual(healed, [REGENERATE_AMOUNT], 'and whole the moment the court is gone');
     assert.equal(regenShare(3, 'item'), 3);
   } finally { setCourtRules(false); }
-  assert.match(read('src/systems/enchantments.js'), /entity\.health = Math\.min\(entity\.maxHealth, entity\.health \+ healLanding\(entity, regenShare\(1, 'item', entity\)\)\);/, 'a RegensHealth enchantment: held (PIN MOVED - AUDIT WORLD-EVENTS L1-9: on its own body)');
+  assert.match(read('src/systems/enchantments.js'), /entity\.health = Math\.min\(\s*entity\.maxHealth,\s*entity\.health \+ healLanding\(entity, regenShare\(1, 'item', entity\)\),?\s*\);/, 'a RegensHealth enchantment: held (PIN MOVED - AUDIT WORLD-EVENTS L1-9: on its own body)');
   assert.match(read('src/systems/effects.js'), /if \(n > 0 && sinks\.heal\) \{ const held = regenShare\(n, 'spell', target\); if \(held > 0\) sinks\.heal\(healLanding\(target, held\)\); \}/);   // PIN MOVED - AUDIT WORLD-EVENTS L1-9
   assert.match(hostText('src/scenes/world.js'), /\n    setCourtRules\(madeRuleHere\('regen'\) === 'held'\);/, 'the frame sets it, every frame (PIN MOVED - AUDIT WORLD-EVENTS L1-10: the pause is the hurt door\'s, no longer my health\'s fall)');   // PIN MOVED (EG-H2, Elite-Gates.md section 24): the made level's law (systems/madeLevel.js) - the court's row, the Hour's and the Spire's; EVENT-RULES: held, not off
 });

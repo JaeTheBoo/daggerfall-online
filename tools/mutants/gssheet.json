@@ -747,28 +747,10 @@
     ]
   },
   {
-    "name": "GSOWN-the-pace-read-late",
-    "file": "game-server/src/character.js",
-    "old": "  const live = { ...motorStats(entity) };\n",
-    "new": "  const live = motorStats(entity);\n",
-    "tests": [
-      "test/server/gameserver_ownbuffs.test.js"
-    ]
-  },
-  {
     "name": "GSOWN-a-forged-speed-moves",
     "file": "game-server/src/character.js",
     "old": "speed: Math.min(live.speed, fortifiedSpeedMost(entity))",
     "new": "speed: live.speed",
-    "tests": [
-      "test/server/gameserver_ownbuffs.test.js"
-    ]
-  },
-  {
-    "name": "GSOWN-the-worn-pace-unread",
-    "file": "game-server/src/character.js",
-    "old": "  layHeldBuffs(entity, spellsByIndex);\n  const live",
-    "new": "  const live",
     "tests": [
       "test/server/gameserver_ownbuffs.test.js"
     ]

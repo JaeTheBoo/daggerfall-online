@@ -24,14 +24,18 @@ import { gemPlaces, pieceShapeOf, GEMCUTTER, MASTERWORK } from './recipeLaw.js';
 /** @typedef {import('../systems/loot/gemAffixes.js').Strength} Strength */
 /** @typedef {import('../systems/loot/gemAffixes.js').GemRow} GemRow */
 /** @typedef {{ group: string, templateIndex: number }} PieceShape */
-/**
- * One affix a craft rolled. `gemTable` is the gem whose list it came from and `strength` how strong it came, which a
- * later reroll and hone keep; a technique line has neither.
- * @typedef {{ id: string, param?: string|number, value: number, gemTable?: string, strength?: Strength }} CraftedAffix
- */
+/** One affix a craft rolled. `gemTable` is the gem whose list it came from and `strength` how strong it came, which a
+ *  later reroll and hone keep; a technique line has neither.
+ *  @typedef {{ id: string, param?: string|number, value: number, gemTable?: string, strength?: Strength }} CraftedAffix */
 
 /** Every crafted piece has this many affixes, whatever its gems. */
 export const AFFIXES_A_PIECE = 3;
+/** What a craft with gems came to. `affixes` are the piece's, in the order of its places; `marks` what chaos did to the
+ * piece itself; `curse` its drawback; `results` what each gem rolled; `kept` the gems the crafter keeps (a Dud's);
+ * `wild` the choices still open, each for the affix that stands at `at` until the player picks.
+ * @typedef {{ affixes: CraftedAffix[], marks: string[], curse: { type: number, param: number }|null, results: { gem: string, result: string }[],
+ *   kept: string[], wild: { at: number, offers: CraftedAffix[] }[] }} GemCraft
+ */
 
 // ── The odds ─────────────────────────────────────────────────────────
 
@@ -254,21 +258,10 @@ function rollCurse(shape, affixes, rolls) {
   return { type: drawback.type, param: params[Math.floor(rolls() * params.length)] };
 }
 
-/**
- * What a craft with gems came to. `affixes` are the piece's, in the order of its places; `marks` what chaos did to the
- * piece itself; `curse` its drawback; `results` what each gem rolled; `kept` the gems the crafter keeps (a Dud's);
- * `wild` the choices still open, each for the affix that stands at `at` until the player picks.
- * @typedef {{ affixes: CraftedAffix[], marks: string[], curse: { type: number, param: number }|null, results: { gem: string, result: string }[],
- *   kept: string[], wild: { at: number, offers: CraftedAffix[] }[] }} GemCraft
- */
-
-/**
- * The roll of a craft: each gem's affixes in the order of their places, a Minor one for each place left, a Masterwork's
- * raise, Wild's choices, then a technique. The service's alone, once; the piece's record signs it.
- * @param {{ recipe: import('./recipeLaw.js').Recipe, gems: readonly string[], quality: number, spec50?: string|null, seed: number }} craft
- *   `gems` the keys in the Stores, `spec50` the crafter's choice at rank 50
- * @returns {GemCraft}
- */
+/** The roll of a craft: each gem's affixes in the order of their places, a Minor one for each place left, a Masterwork's
+ *  raise, Wild's choices, then a technique. The service's alone, once; the piece's record signs it.
+ *  @param {{ recipe: import('./recipeLaw.js').Recipe, gems: readonly string[], quality: number, spec50?: string|null, seed: number }} craft
+ *    `gems` the keys in the Stores, `spec50` the crafter's choice at rank 50 @returns {GemCraft} */
 export function rollGemCraft({ recipe, gems, quality, spec50 = null, seed }) {
   const shape = pieceShapeOf(recipe);
   const lists = gemListsFor(shape);

@@ -89,8 +89,8 @@ test("a piece's enchantment points: Silver its template's, Gold 30% more, Platin
   assert.deepEqual([share('ring:silver', JEWEL_HAND_GOLDSMITH), share('ring:gold:ruby', JEWEL_HAND_GEMCUTTER), share('ring:platinum:diamond', JEWEL_HAND_GEMCUTTER)], [10, 30, 40]);
   assert.deepEqual([share('longsword:iron'), share('stew:north', 1), jewelPointsPct(null)], [0, 0, 0], "no other piece's");
   assert.deepEqual(['ring', 'mark', 'bracelet', 'bracer', 'amulet', 'torc'].map((id) => templateByIndex(EVERY_JEWEL_PIECE.find((piece) => piece.id === id).templateIndex).enchantmentPoints), [1800, 800, 1750, 1500, 2300, 2050]);
-  assert.deepEqual([jewelPoints(recipeById('ring:gold:set'), 1800), jewelPoints(recipeById('torc:platinum:set'), 2050), jewelPoints(recipeById('bracelet:gold:set'), 1751), jewelPoints(recipeById('ring:gold:ruby'), 1800),
-    jewelPoints(recipeById('amulet:platinum:diamond'), 2300, JEWEL_HAND_GEMCUTTER), jewelPoints(recipeById('ring:gold:set'), 'x'), jewelPoints(recipeById('ring:gold:set'), -5)], [2340, 3280, 2276, 2160, 3220, 0, 0]);
+  assert.deepEqual([jewelPoints(recipeById('ring:gold:set'), 1800), jewelPoints(recipeById('torc:platinum:set'), 2050), jewelPoints(recipeById('bracelet:gold:set'), 1752), jewelPoints(recipeById('ring:gold:ruby'), 1800),
+    jewelPoints(recipeById('amulet:platinum:diamond'), 2300, JEWEL_HAND_GEMCUTTER), jewelPoints(recipeById('ring:gold:set'), 'x'), jewelPoints(recipeById('ring:gold:set'), -5)], [2340, 3280, 2277, 2160, 3220, 0, 0]);
 });
 
 test("the jeweler's hand: a Goldsmith's on a Silver piece, signed into the record; an older recipe's gemmed piece keeps its Gemcutter's; refused where it cannot stand", async () => {

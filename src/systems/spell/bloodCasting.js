@@ -12,8 +12,7 @@ import { t } from '../textManager.js';
 const givesBack = (spell) =>
   (spell?.effects ?? []).some(
     (/** @type {any} */ effect) =>
-      effect &&
-      (isHealHealth(effect) || isRegenerate(effect) || isTransferHealth(effect) || isHealSpellPoints(effect)),
+      effect && (isHealHealth(effect) || isRegenerate(effect) || isTransferHealth(effect) || isHealSpellPoints(effect)),
   );
 
 /**

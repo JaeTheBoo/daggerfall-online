@@ -17,4 +17,4 @@ const SWATCHES = Object.freeze({
 });
 
 /** The colour that shows a dye, or null for cloth left undyed. @param {number | null} dye @returns {string | null} */
-export const dyeSwatch = (dye) => (dye === null ? null : SWATCHES[dye] ?? null);
+export const dyeSwatch = (dye) => (dye === null ? null : (SWATCHES[dye] ?? null));

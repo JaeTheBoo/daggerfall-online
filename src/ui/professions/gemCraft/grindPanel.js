@@ -20,8 +20,7 @@ const VERDICTS = Object.freeze({
   deep: () => t('prof.grind.deep', 'Too deep.'),
 });
 
-/**
- * One grinding, from the press that starts it to its last facet. The page draws it anew each time it is drawn itself.
+/** One grinding, from the press that starts it to its last facet. The page draws it anew each time it is drawn itself.
  * @param {object} setup
  * @param {readonly GroundGem[]} setup.gems in the order of their places @param {number} setup.rank
  * @param {number} setup.band the crafter's attributes' band (net/recipeLaw.js grindBand)

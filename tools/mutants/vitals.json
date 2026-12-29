@@ -95,8 +95,8 @@
   {
     "name": "VITALS-carried-health-full",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs, v.hp));\n",
-    "new": "    L.hp = L.max;\n",
+    "old": "L.hp = Math.min(L.max, v.hp + vitals.landing(",
+    "new": "L.hp = Math.max(L.max, v.hp + vitals.landing(",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js",
       "test/tooling/playvitals.test.js"
@@ -963,8 +963,8 @@
   {
     "name": "POOLS-unheld-use-never-taken-back",
     "file": "game-server/src/seatVitals.js",
-    "old": "      this._usedUnheld(L, seat, u.ti);\n      this._takeBack(L, seat, itemGift(u.ti, L.m.max, L.f.max));\n",
-    "new": "      this._usedUnheld(L, seat, u.ti);\n",
+    "old": "      this._takeBack(L, seat, this._giftLanded(L, itemGift(u.ti, L.m.max, L.f.max)));\n",
+    "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -2321,15 +2321,6 @@
     "file": "game-server/src/judgedGifts.js",
     "old": "    giftTaken(carry, g.id);\n    if (L.dead) continue;\n",
     "new": "    giftTaken(carry, g.id);\n",
-    "tests": [
-      "test/server/gameserver_giftcarry.test.js"
-    ]
-  },
-  {
-    "name": "GIFT-kept-past-most",
-    "file": "game-server/src/judgedGifts.js",
-    "old": "    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp)",
-    "new": "    L.hp = (L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp)",
     "tests": [
       "test/server/gameserver_giftcarry.test.js"
     ]

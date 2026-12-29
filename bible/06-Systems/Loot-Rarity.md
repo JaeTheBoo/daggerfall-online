@@ -43,6 +43,11 @@ The core six are damage, armour, carrying weight, attribute, resistance and skil
 repeats on an item. The first pick leans to the group's own number; later picks are drawn over the lines still open.
 Armour leans by family (`ARMOR_LEAN`): leather, chain and plate weigh different lines, at the same bands.
 
+**What a craft adds.** A crafted piece's affixes come from its gems (`Gem-Crafting.md`). Such an affix carries its gem
+(`gemTable`) and its strength, and `affixBand` bounds it by that strength. Two kinds come only from a craft: an
+`enchantment`, one of DFU's own held as an affix, and a `tradeoff`. A piece holds an enchantment's row beside its affix,
+and the two leave together.
+
 Affixes are folded onto the wearer by `affixFold`, one of the entity's modifier folds (`src/systems/entityMods.js`),
 at every equip change and load.
 
@@ -51,7 +56,8 @@ at every equip change and load.
 A Magic name takes one word or two, a Rare's follows its lines (`Sentinel's Cuirass of the Bear`), a Legendary has its
 record's name without the material prefix; the metal stays on the card's sub-line. A Rare or Legendary carries a DFU
 enchantment, so DFU's own identify law makes it drop Unidentified; its affixes work all the same. A rolled item is worth
-its base plus `AFFIX_WORTH` per affix point, plus `RARE_ENCHANT_WORTH` for an enchantment.
+its base plus `AFFIX_WORTH` per affix point, plus `RARE_ENCHANT_WORTH` for an enchantment. An enchantment or a trade-off
+as an affix is worth that same sum.
 
 ### Where it shows
 
@@ -65,7 +71,7 @@ tooltip lists the tier, each affix and the enchantment. A body with a Rare or be
 - Replace, don't layer: one ladder over DFU's magic items, never a second roll on them.
 - LOOT-GATE (Dudey): Rare and Legendary are held back by the roller's level; its numbers are never published.
 - Shops and quest rewards do not roll (Mac).
-- One roll per item, ever.
+- One roll per item, ever. A crafted piece never rolls: its craft did.
 - No new rung, no band above the Legendary, no line past the Legendary band's top without the owner's word
   (`bible/05-Combat/Power-Ceiling.md`).
 
@@ -79,6 +85,7 @@ the same quantity: the weapon roll in `calculateAttackDamage`, armour in the hit
 
 - `src/systems/loot/lootRarity.js` - the ladder, the odds, affixes, names, worth, the fold
 - `src/systems/loot/lootLevelGate.js` - the level gate
+- `src/systems/loot/gemAffixes.js`, `src/systems/loot/tradeoffs.js` - what a craft's gems give (`Gem-Crafting.md`)
 - `src/scenes/hostCombat.js` `spawnEnemyLoot` - the one enemy-loot seam that rolls a body
 - `test/systems/lr1_lootrarity.test.js` - the ladder's laws
 - `test/combat/powerceiling_walk.test.js` - every record and minted item within the ceiling

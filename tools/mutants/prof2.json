@@ -460,8 +460,8 @@
   {
     "name": "DAEDRIC-SMELT-a-chain-plans-it",
     "file": "src/net/chainLaw.js",
-    "old": "!!r && !r.spec && !r.embers && r.inputs.every(",
-    "new": "!!r && !r.spec && r.inputs.every(",
+    "old": "  !r.embers &&\n",
+    "new": "",
     "tests": [
       "test/net/daedricsmelt_law.test.js",
       "test/net/craft1_chain.test.js"

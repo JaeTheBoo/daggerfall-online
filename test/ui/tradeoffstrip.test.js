@@ -4,6 +4,8 @@
 import { byClass } from '../chargenDom.mjs';
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { parseStringTableCsv } from '../../src/systems/textManager.js';
 import { TRADEOFF_IDS } from '../../src/systems/loot/tradeoffPicks.js';
 import { activeTradeoffs } from '../../src/systems/loot/tradeoffs.js';
 import { tradeoffName, tradeoffWords } from '../../src/systems/loot/tradeoffWords.js';
@@ -62,4 +64,20 @@ test('each trade-off’s line starts with its name', () => {
     const name = tradeoffName(id);
     assert.ok(name.length > 3 && name.length < 24 && tradeoffWords(id).startsWith(`${name}:`), id);
   }
+});
+
+test('every language starts each trade-off’s line with a short name and a colon, which the figure shows', () => {
+  const folders = readdirSync('locales', { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  let read = 0;
+  for (const { name: language } of folders) {
+    const rows = new Map(parseStringTableCsv(readFileSync(`locales/${language}/Port_Strings.csv`, 'utf8')));
+    const lines = TRADEOFF_IDS.map((id) => rows.get(`loot.tradeoff.${id}`)).filter((line) => line !== undefined);
+    if (!lines.length) continue; // a language still being drafted shows the English
+    assert.equal(lines.length, TRADEOFF_IDS.length, `${language} has all eight`);
+    const names = lines.map((line) => /^([^:：]{2,24}?)\s*[:：]/.exec(line)?.[1]);
+    assert.ok(names.every(Boolean), `${language}: a line has no name: ${lines[names.indexOf(undefined)]}`);
+    assert.equal(new Set(names).size, TRADEOFF_IDS.length, `${language}: two trade-offs share a name`);
+    read += 1;
+  }
+  assert.ok(read >= 14, 'English and the thirteen full languages');
 });

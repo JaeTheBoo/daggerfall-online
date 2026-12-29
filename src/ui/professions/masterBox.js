@@ -112,18 +112,12 @@ function gemChoice(el, r, { gem, at, picks, gems, isBusy, rerender, name }) {
   return label;
 }
 
-/**
- * Draws the box where the recipe takes a Master's work and its craft is at Master. Answers its section, or null for none.
+/** Draws the box where the recipe takes a Master's work and its craft is at Master. Answers its section, or null for none.
+ *  `station` is the name its choice is kept by, `state` its page state, `gems` the keys set in the sockets, `free` whether
+ *  it takes a press now, its goods aside, `go` the craft door, with the affixes chosen, `show` the window of what it made.
  * @param {HTMLElement} box @param {any} kit @param {any} r
- * @param {object} station
- * @param {string} station.station its name, which its choice is kept by
- * @param {any} station.book @param {any} station.state its page state (`crafting`, `word`)
- * @param {readonly string[]} station.gems the gems set in the sockets, by their keys
- * @param {boolean} station.free whether the station takes a press now, its goods aside
- * @param {() => void} station.rerender @param {(key: string) => string} station.name
- * @param {(lines: string[]) => Promise<any>} station.go the craft door, with the affixes chosen
- * @param {(answer: any) => void} [station.show] the window of what it made
- */
+ * @param {{ station: string, book: any, state: any, gems: readonly string[], free: boolean, rerender: () => void,
+ *   name: (key: string) => string, go: (lines: string[]) => Promise<any>, show?: (answer: any) => void }} station */
 export function drawMasterBox(box, kit, r, { station, book, state, gems, free, rerender, name, go, show }) {
   const { el } = kit;
   if (!masterRecipe(r) || (book?.track?.(masterTrackOf(r))?.rank ?? 0) < MASTER_RANK) return null;

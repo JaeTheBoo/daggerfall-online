@@ -170,8 +170,9 @@ test('any rank may mine a gem vein, and one that cannot be mined says why', () =
   );
 });
 
-/** A book whose gem veins are open, `gone` the keys worked. @param {{ open?: boolean, gone?: Set<string> }} [o] */
-const bookOf = ({ open = true, gone = new Set() } = {}) => ({
+/** A book whose gem veins are open, `gone` the keys worked and `spec` the choice made at rank 50.
+ *  @param {{ open?: boolean, gone?: Set<string>, spec?: string | null }} [o] */
+const bookOf = ({ open = true, gone = new Set(), spec = null } = {}) => ({
   state: { open: true, today: {}, caps: { stores: 5000 } },
   regional: { gemVeinsOpen: () => open, tablesAt: () => undefined, onChanged: () => () => {} },
   stale: () => false,
@@ -184,7 +185,7 @@ const bookOf = ({ open = true, gone = new Set() } = {}) => ({
   held: () => 0,
   taken: (/** @type {string} */ key) => gone.has(key),
   counting: () => false,
-  track: () => ({ rank: 0, specs: { 50: null, 100: null } }),
+  track: () => ({ rank: 0, specs: { 50: spec, 100: null } }),
   harvest: () => new Promise(() => {}),
 });
 /** The gathering host with the gem veins, after the kinds `before`, over one built square.
@@ -299,6 +300,38 @@ test('a page told of no gem veins stands none', async () => {
   await tick();
   assert.deepEqual([host.nodesOf(square.px, square.py), entry.models], [[], []]);
   host.dispose();
+});
+
+test("a Prospector's page stands the veins a Prospector alone finds, on a square and in a dungeon", async () => {
+  const [, square] = VEIN_SQUARES[0];
+  const entry = {
+    ...groundOf(STONE),
+    px: square.px,
+    py: square.py,
+    locationRect: null,
+    batches: [],
+    rocks: [],
+    models: [],
+  };
+  const law = { x: square.px, y: square.py, ...square, day: DAY, confirmed: true };
+  const wanted = gemVeins({ ...law, prospector: true }).length;
+  assert.ok(wanted > gemVeins(law).length);
+  const { host } = hostOf(bookOf({ spec: 'prospector' }), entry, square);
+  host.onBuilt(entry);
+  await tick();
+  assert.equal(host.nodesOf(square.px, square.py).length, wanted);
+  host.dispose();
+
+  const deep = { day: DAY, confirmed: true, tables: undefined, wall: () => [3, 1, 4] };
+  const own = Array.from({ length: 4000 }, (_, id) => id + 1).find(
+    (dungeon) => !dungeonGemVein({ dungeon, ...deep }) && dungeonGemVein({ dungeon, ...deep, prospector: true }),
+  );
+  assert.ok(own);
+  const veinsFor = (/** @type {string | null} */ spec) =>
+    gemVeinKind({ book: bookOf() }).dungeonNodesOf?.(
+      /** @type {any} */ ({ dungeon: own, ...deep, specs: () => ({ 50: spec, 100: null }) }),
+    );
+  assert.deepEqual([veinsFor(null)?.length, veinsFor('prospector')?.length], [0, 1]);
 });
 
 /** A dungeon with a Diamond vein today. */

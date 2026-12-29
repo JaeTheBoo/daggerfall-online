@@ -1,14 +1,10 @@
 // @ts-check
 // The colours of what a crafted piece is made of, where Daggerfall draws every one alike: an accessory in its Silver,
 // Gold or Platinum, and a bow or a Staff in its wood. Each table moves the picture's own palette places to other places
-// of the same palette, as Daggerfall's dyes do (characters/dyes.js), so the picture stays the player's own and nothing
-// of it ships. A bow's string and a Staff's tips keep their metal's dye.
-
+// of the same palette, as Daggerfall's dyes do, so nothing of the player's picture ships.
 /** A palette place for each place a picture uses, by the metal. @typedef {Map<number, number>} Places */
-
 /** @param {number[]} from the places of a picture's metal @param {Partial<Record<Metal, number[]>>} to where each moves; a
- *  metal left out is the one the game's picture already shows
- *  @returns {Readonly<Record<Metal, Places>>} */
+ *  metal left out is the game's picture's own @returns {Readonly<Record<Metal, Places>>} */
 const metals = (from, to) => {
   const placesOf = (/** @type {number[]|undefined} */ row) =>
     new Map(from.map((place, index) => [place, row ? row[index] : place]));

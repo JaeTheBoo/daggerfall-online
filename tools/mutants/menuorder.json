@@ -398,7 +398,7 @@
   {
     "name": "MENUORDER-host-stores-unpictured",
     "file": "src/scenes/professionsHost.js",
-    "old": "        picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture\n",
+    "old": "        picture: (k, wake, box) => materialPicture(k, { box, onReady: wake }),   // MENU-ORDER: a material card's picture\n",
     "new": "",
     "tests": [
       "test/ui/menuorder.test.js"

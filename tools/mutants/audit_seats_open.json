@@ -273,14 +273,5 @@
       "test/net/audit30_laws.test.js",
       "test/net/audit31_law.test.js"
     ]
-  },
-  {
-    "name": "ASO-loom-note",
-    "file": "src/ui/professions/profPages.js",
-    "old": "if (r.cloth === STANDARD_SILK.key) box.append(",
-    "new": "if (r.cloth === 'nothing') box.append(",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
   }
 ]

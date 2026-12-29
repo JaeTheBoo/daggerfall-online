@@ -282,7 +282,11 @@ test("a dungeon's Diamond vein: about one dungeon in sixteen a day, never one th
     near(found.length / SQUARES, 1 / 16, 0.012, 'the share');
     assert.ok(found.every((vein) => vein.gem === 'diamond' && vein.slot === 0 && vein.marker >= 0 && vein.marker < 1));
     for (let index = 0; index < SQUARES; index++)
-      assert.equal(dungeonGemVein({ dungeon: base + index, day: DAY, confirmed: true, slot: 1 }), null, 'no second vein');
+      assert.equal(
+        dungeonGemVein({ dungeon: base + index, day: DAY, confirmed: true, slot: 1 }),
+        null,
+        'no second vein',
+      );
     const known = Array.from({ length: SQUARES }, (_, index) => base + index).find((dungeon) =>
       dungeonGemVein({ dungeon, day: DAY, confirmed: true }),
     );
@@ -291,6 +295,32 @@ test("a dungeon's Diamond vein: about one dungeon in sixteen a day, never one th
     assert.equal(dungeonGemVein({ dungeon: known, day: DAY, confirmed: true, slot: 1 }), null);
   }
   assert.equal(dungeonGemVein({ dungeon: -1, day: DAY, confirmed: true }), null);
+});
+
+test('a Prospector finds twice as many veins on the surface and in a dungeon, every one another miner sees among them', () => {
+  for (const [where, { left, top, climate, region }] of PLACES) {
+    const [plain, prospected] = [false, true].map((prospector) =>
+      pixels(left, top).map((square) =>
+        gemVeins({ ...square, day: DAY, climate, region, confirmed: true, prospector }),
+      ),
+    );
+    const sum = (/** @type {any[][]} */ squares) => squares.reduce((total, veins) => total + veins.length, 0);
+    near(sum(prospected) / sum(plain), 2, 0.1, `${where}: the share`);
+    plain.forEach((veins, at) => assert.deepEqual(prospected[at].slice(0, veins.length), veins, where));
+    const square = { ...pixels(left, top)[0], day: DAY, climate, region, prospector: true };
+    assert.equal(gemVeinCount({ ...square, confirmed: false }), 0, `${where}: none on ground the server does not know`);
+  }
+  const dungeons = Array.from({ length: SQUARES }, (_, index) => ({
+    dungeon: 1000 + index,
+    day: DAY,
+    confirmed: true,
+  }));
+  const found = dungeons.map((dungeon) => dungeonGemVein({ ...dungeon, prospector: true }));
+  near(found.filter(Boolean).length / SQUARES, 1 / 8, 0.016, "a dungeon's share");
+  dungeons.forEach((dungeon, at) => {
+    const vein = dungeonGemVein(dungeon);
+    if (vein) assert.deepEqual(found[at], vein);
+  });
 });
 
 test('the qualities: Sparse, Plentiful and Bountiful by weight, each rank odds that add to a hundred and a rank between two on the line between them', () => {

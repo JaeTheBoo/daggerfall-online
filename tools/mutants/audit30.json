@@ -166,16 +166,6 @@
     ]
   },
   {
-    "name": "AUDIT30-L4-the-mark-unsigned",
-    "file": "server-account/src/professions.js",
-    "old": "a: marked === 1 && maker !== null, u, f: hand, v: craftMintVersion(mint) }",
-    "new": "a: false, u, f: hand, v: craftMintVersion(mint) }",
-    "tests": [
-      "test/net/audit30_service.test.js"
-    ],
-    "note": "PROF9 (RE-AIMED by content): the fire's code beside it."
-  },
-  {
     "name": "AUDIT30-L1-a-herb-key-in-any-spelling",
     "file": "src/net/professionLaw.js",
     "old": "  const m = /^(p1|p2):(0|[1-9]\\d{0,2})$/.exec(key); // AUDIT 30 L1: one spelling - `p1:08` is no key (AUDIT 29 A1's law)",
@@ -468,28 +458,10 @@
     ]
   },
   {
-    "name": "AUDIT30-A3-the-bench-s-rows-open-mid-pass",
-    "file": "src/ui/professions/profPages.js",
-    "old": "word: (x, s) => (x.later ? LATER_WORDS.SEAT2 : s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: planing, first });",
-    "new": "word: (x, s) => (x.later ? LATER_WORDS.SEAT2 : s.open ? makeWord(s.can, s.raw) : rankWord(x.rank)), locked: false, first });",
-    "tests": [
-      "test/net/audit30_client.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT30-A3-the-quick-craft-s-heartwood-dropped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    const finish = craftOf(r.id, _bench.heartwood && takesHeartwood(r));",
-    "new": "    const finish = craftOf(r.id, false);",
-    "tests": [
-      "test/net/audit30_client.test.js"
-    ]
-  },
-  {
     "name": "AUDIT30-A9-a-field-s-space-struck",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (isTextEntryTarget(e.target) || (isDomControlTarget(e.target) && e.target !== ownButton)) return;   // AUDIT 30 A9",
-    "new": "  // AUDIT 30 A9",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "if (!PRESS_KEYS.includes(event.code) || isTextEntryTarget(event.target)) return false;",
+    "new": "if (!PRESS_KEYS.includes(event.code)) return false;",
     "tests": [
       "test/net/audit30_client.test.js"
     ]

@@ -277,43 +277,12 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-anvil-unpaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "craftXpLine(r, rank, professionName('smithing'), craftPayOf(book, 'smithing'), 0, first(r))",
-    "new": "craftXpLine(r, rank, professionName('smithing'), {}, 0, first(r))",
+    "old": "  if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName(profession), craftPayOf(book, profession), silverOf(book, r), first(r))));",
+    "new": "  if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName(profession), {}, silverOf(book, r), first(r))));",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
     "why": "the anvil as the screenshot read it"
-  },
-  {
-    "name": "CRAFT-LIMIT-SAID-pages-bench-unpaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "craftXpLine(r, rank, professionName('carpentry'), craftPayOf(book, 'carpentry'), 0, first(r))",
-    "new": "craftXpLine(r, rank, professionName('carpentry'), {}, 0, first(r))",
-    "tests": [
-      "test/net/fb1018f_craftlimit.test.js"
-    ],
-    "why": "the workbench promises at the limit"
-  },
-  {
-    "name": "CRAFT-LIMIT-SAID-pages-loom-unpaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "craftXpLine(r, rank, professionName('outfitting'), craftPayOf(book, 'outfitting'), silverOf(book, r), first(r))",
-    "new": "craftXpLine(r, rank, professionName('outfitting'), {}, silverOf(book, r), first(r))",
-    "tests": [
-      "test/net/fb1018f_craftlimit.test.js"
-    ],
-    "why": "the loom promises at the limit",
-    "note": "PIN MOVED (AUDIT WOVEN-PAYS): re-aimed by content - the loom passes silverOf. PIN MOVED (CLOTH-GEMS, Professions-Arc 50): re-aimed by content - AUDIT 32 S1 judges the units (recipeLaw counterMade, firstCraftPays's `own`; the service's decision `p`), and the loom weaves Linen and spins Wool (professionLaw WEAVE_RECIPES, SPIN_RECIPES)."
-  },
-  {
-    "name": "CRAFT-LIMIT-SAID-pages-jewel-unpaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "craftXpLine(r, rank, professionName('jewelcrafting'), craftPayOf(book, 'jewelcrafting'), 0, recipeFirstOwed(made, r))",
-    "new": "craftXpLine(r, rank, professionName('jewelcrafting'), {}, 0, recipeFirstOwed(made, r))",
-    "tests": [
-      "test/net/fb1018f_craftlimit.test.js"
-    ],
-    "why": "the jeweller's bench promises at the limit"
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-mason-works-unpaid",

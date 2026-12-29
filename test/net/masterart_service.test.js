@@ -139,6 +139,16 @@ test('MASTER-ART THE SERVICE REFUSES what it was not asked for or cannot see: a 
   assert.deepEqual([unseated.status, unseated.body.error], [403, 'progress-seat']);
 });
 
+test("a Master's work is refused while gems are closed to crafting, and nothing of it is spent", async (t) => {
+  t.mock.method(Date, 'now', () => NOON * 1000);
+  const m = await stand({ stores: { ...swordGoods(), ...CATS } });
+  m.raw.prepare('INSERT INTO realm_config (key, value, at, by) VALUES (?, ?, ?, ?)').run('jewel:gemCrafting', '"off"', NOON, 'Mac');
+  const shut = await m.ask({ rid: 'mastr-000020', recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
+  assert.deepEqual([shut.status, shut.body.error], [403, 'prof-gems-closed']);
+  assert.equal(m.raw.prepare('SELECT COUNT(*) AS n FROM prof_masters').get().n, 0);
+  for (const [key, count] of Object.entries({ ...swordGoods(), ...CATS })) assert.equal(m.held(key), count, `${key} is still held`);
+});
+
 test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own, bought, loose (looted or traded) or bought with gold - loose first, then gold\'s, then bought, own last; an accessory\'s gems spent beside them; and the piece is never walled, whatever it was made of, so it sells for gold or silver (mutants: a catalyst spent over the writ\'s origins; the shared key read once; own spent first; a Master\'s work walled to gold; one walled to silver)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const sword = (who, rid) => who.ask({ rid, recipe: SWORD, gems: GEMS, lines: LINES, name: 'Mac' });
@@ -257,8 +267,13 @@ test('AUDIT HORIZONTAL B2 A PLAIN CRAFT IS NO MASTER\'S WORK: a Smith at 90\'s M
   for (const i of recipeById(R).inputs) m.give(i.key, i.n);
   const made = await m.s.call('/v1/prof/craft', { character: m.mac.character, rid: 'craft-plain01', recipe: R, clean: true, mint: MINT_VERSION, name: 'Mac' }, m.mac.secret);
   assert.deepEqual([made.body.ok, made.body.quality], [true, MASTERWORK], JSON.stringify(made.body));
-  assert.equal(readProductRecord(made.body.pieces[0].record).l, undefined, 'a plain craft\'s record names no lines');
-  const [plain] = mintPieces(made.body);
+  const claims = readProductRecord(made.body.pieces[0].record);
+  assert.equal(claims.l, undefined, 'a plain craft\'s record names no lines');
+  // a dagger of the crafts before gems: its record holds no gem either, so nothing but the lines can tell
+  const older = { ...claims, g: undefined, x: undefined, z: undefined, v: MINT_V_MASTER, a: claims.a === 1 };
+  const record = await mintProductRecord(older, await signingKey(m.s.env, subtle), { subtle, nowS: NOON });
+  m.raw.prepare('UPDATE products SET record = ? WHERE provenance = ?').run(record, claims.p);
+  const [plain] = mintPieces({ ...made.body, pieces: [{ ...made.body.pieces[0], record }] });
   assert.deepEqual((await judgeProducts(m.s.env.DB, judgeSave({ level: 10, goldPieces: 0, items: [plain] }).provenances)).findings, [], 'the dagger as made is lawful');
   const forged = { ...plain, rarity: 'legendary', affixes: [{ id: 'damage', value: 40 }, { id: 'stat', param: 'strength', value: 15 }, { id: 'elemental', param: 'frost', value: 10 }], enchantments: [], name: 'Dagger' };
   for (const k of ['reforged', 'reforges', 'honed', 'imprint', 'chaos']) delete forged[k];

@@ -281,8 +281,8 @@
   {
     "name": "LOOT15-cold-channel-unsummed",
     "file": "src/systems/entityMods.js",
-    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',\n]);",
-    "new": "export const WARDROBE_CHANNELS = Object.freeze(['warmth', 'dry', 'heatDegrees', 'fatigueLess', 'fallLess']);",
+    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',",
+    "new": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]
@@ -290,8 +290,8 @@
   {
     "name": "LOOT15-heat-channel-unsummed",
     "file": "src/systems/entityMods.js",
-    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',\n]);",
-    "new": "export const WARDROBE_CHANNELS = Object.freeze(['warmth', 'dry', 'coldDegrees', 'fatigueLess', 'fallLess']);",
+    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',",
+    "new": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'fatigueLess',\n  'fallLess',",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "LOOT15-fatigue-channel-unsummed",
     "file": "src/systems/entityMods.js",
-    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',\n]);",
-    "new": "export const WARDROBE_CHANNELS = Object.freeze(['warmth', 'dry', 'coldDegrees', 'heatDegrees', 'fallLess']);",
+    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',",
+    "new": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fallLess',",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]
@@ -308,8 +308,8 @@
   {
     "name": "LOOT15-fall-channel-unsummed",
     "file": "src/systems/entityMods.js",
-    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',\n]);",
-    "new": "export const WARDROBE_CHANNELS = Object.freeze(['warmth', 'dry', 'coldDegrees', 'heatDegrees', 'fatigueLess']);",
+    "old": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',\n  'fallLess',",
+    "new": "export const WARDROBE_CHANNELS = Object.freeze([\n  'warmth',\n  'dry',\n  'coldDegrees',\n  'heatDegrees',\n  'fatigueLess',",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]

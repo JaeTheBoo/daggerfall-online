@@ -91,8 +91,26 @@ test('a trade-off works once however many pieces carry it, and none in a duel or
 test('Glass Edge: 15% more weapon damage, and every hurt 10% more', () => {
   const player = plainPlayer();
   wearTradeoffs(player, 'glassEdge');
-  assert.equal(LootPowers.lootBlow(createWeapon(116, 1, () => 0.5), 100, player, foe(), null), 115);
-  assert.equal(LootPowers.lootBlow(createWeapon(116, 1, () => 0.5), 100, player, { ...foe(), isPlayer: true }, null), 100);
+  assert.equal(
+    LootPowers.lootBlow(
+      createWeapon(116, 1, () => 0.5),
+      100,
+      player,
+      foe(),
+      null,
+    ),
+    115,
+  );
+  assert.equal(
+    LootPowers.lootBlow(
+      createWeapon(116, 1, () => 0.5),
+      100,
+      player,
+      { ...foe(), isPlayer: true },
+      null,
+    ),
+    100,
+  );
   hurtPlayer(player, 50);
   assert.equal(player.health, 45);
 });
@@ -153,7 +171,10 @@ test('Long Fuse: the parts of a hit are whole points that sum to it', () => {
   for (const held of [1, 5, 6, 7, 15, 100]) {
     const parts = fuseParts(held);
     assert.equal(parts.length, 6);
-    assert.equal(parts.reduce((total, part) => total + part, 0), held);
+    assert.equal(
+      parts.reduce((total, part) => total + part, 0),
+      held,
+    );
     assert.ok(parts.every((part) => Number.isInteger(part) && part >= 0));
   }
 });
@@ -183,7 +204,10 @@ test('Long Fuse: every heal on the player is a fifth weaker, the fractions kept'
   wearTradeoffs(player, 'longFuse');
   assert.equal(healMine(player, 10), 8);
   assert.equal(healLanding(player, 10), 8);
-  assert.equal(Array.from({ length: 5 }, () => healLanding(player, 1)).reduce((total, n) => total + n, 0), 4);
+  assert.equal(
+    Array.from({ length: 5 }, () => healLanding(player, 1)).reduce((total, n) => total + n, 0),
+    4,
+  );
   assert.equal(healLanding(plainPlayer(), 10), 10);
 });
 

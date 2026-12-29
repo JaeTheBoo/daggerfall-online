@@ -67,8 +67,8 @@
   {
     "name": "BOARD-SIFT-law-the-families-ignored",
     "file": "src/net/marketLaw.js",
-    "old": "  return RECIPES.filter(\n    (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),\n  ).map((r) => r.id);",
-    "new": "  return RECIPES.filter((r) => true && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name)).map((r) => r.id);",
+    "old": "  return RECIPES_EVER.filter(\n    (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),\n  ).map((r) => r.id);",
+    "new": "  return RECIPES_EVER.filter(\n    (r) => true && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name)\n  ).map((r) => r.id);",
     "tests": [
       "test/net/boardsift_market.test.js"
     ]
@@ -76,8 +76,8 @@
   {
     "name": "BOARD-SIFT-law-the-shown-name-ignored",
     "file": "src/net/marketLaw.js",
-    "old": "  return RECIPES.filter(\n    (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),\n  ).map((r) => r.id);",
-    "new": "  return RECIPES.filter((r) => (!families || families.includes(r.family)) && wordsIn(words, r.name)).map((r) => r.id);",
+    "old": "  return RECIPES_EVER.filter(\n    (r) => (!families || families.includes(r.family)) && wordsIn(words, shown ? `${r.name} ${shown(r) ?? ''}` : r.name),\n  ).map((r) => r.id);",
+    "new": "  return RECIPES_EVER.filter(\n    (r) => (!families || families.includes(r.family)) && wordsIn(words, r.name)\n  ).map((r) => r.id);",
     "tests": [
       "test/net/boardsift_market.test.js",
       "test/ui/boardsift.test.js"
@@ -86,8 +86,8 @@
   {
     "name": "BOARD-SIFT-law-an-unknown-recipe-kept",
     "file": "src/net/marketLaw.js",
-    "old": "  return [...new Set(list.slice(0, 2 * RECIPES.length).filter((id) => typeof id === 'string' && !!recipeById(id)))];",
-    "new": "  return [...new Set(list.slice(0, 2 * RECIPES.length).filter((id) => typeof id === 'string'))];",
+    "old": "  return [\n    ...new Set(list.slice(0, 2 * RECIPES_EVER.length).filter((id) => typeof id === 'string' && !!recipeById(id))),\n  ];",
+    "new": "  return [\n    ...new Set(list.slice(0, 2 * RECIPES_EVER.length).filter((id) => typeof id === 'string' )),\n  ];",
     "tests": [
       "test/net/boardsift_market.test.js"
     ]

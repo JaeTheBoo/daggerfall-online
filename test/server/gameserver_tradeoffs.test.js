@@ -33,7 +33,18 @@ function recordWith(...ids) {
 }
 const bookWith = (...ids) => guardBookOf(recordWith(...ids));
 /** A blow the server rolled: 40 at a count of 100, by a foe or, with `spell`, its spell. */
-const blowOf = (more = {}) => ({ w: 1, d: 40, raw: 40, foe: 'f1', at: 10_000, hp: 100, max: 100, ev: 0, sworn: false, ...more });
+const blowOf = (more = {}) => ({
+  w: 1,
+  d: 40,
+  raw: 40,
+  foe: 'f1',
+  at: 10_000,
+  hp: 100,
+  max: 100,
+  ev: 0,
+  sworn: false,
+  ...more,
+});
 /** What the book allows of one claim on a blow. */
 const kept = (book, code, points, blow = blowOf()) => allow(guardState(), book, blow, [[code, points]], []).kept;
 
@@ -44,12 +55,23 @@ function roomWith(...ids) {
   room.foes = [{ dead: false, ai: { isHostile: true, feet: [1, 0, 0] } }];
   room.vitals = new RoomVitals(room, { mode: 'all', bank: 'off' });
   const sent = [];
-  const seat = { account: 'acct-a', ci: 'r1', name: 'Hero', rid: 'relay0001', sheet: recordWith(...ids), sheetFrom: 'record' };
+  const seat = {
+    account: 'acct-a',
+    ci: 'r1',
+    name: 'Hero',
+    rid: 'relay0001',
+    sheet: recordWith(...ids),
+    sheetFrom: 'record',
+  };
   Object.assign(seat, { level: 5, send: (frame) => sent.push(frame), shadow: { motor: { pos: [0, 0, 0] } } });
   room.vitals.join(seat, { vt: true, signed: 5 }, 0);
   let count = 0;
   const report = (word, health, atMs, more = {}) =>
-    room.vitals.report(seat, { n: ++count, w: word, h: health, hm: 100, m: null, mm: null, f: null, fm: null, u: [], g: [], ...more }, atMs);
+    room.vitals.report(
+      seat,
+      { n: ++count, w: word, h: health, hm: 100, m: null, mm: null, f: null, fm: null, u: [], g: [], ...more },
+      atMs,
+    );
   report(0, 100, 0);
   return { room, vitals: room.vitals, seat, sent, lines, report, ledger: seat.vitals };
 }
@@ -112,7 +134,11 @@ test('Blood Price doubles the leech and stops every natural heal, and Long Fuse 
   vitals.heal(seat, 10, 100);
   assert.equal(ledger.credit, 8, 'four fifths of a heal land');
   vitals.healSent(seat, 10, 100);
-  assert.deepEqual([sent.at(-1), ledger.credit], [{ t: 'gain', h: 8 }, 16], 'the page is sent what lands, and it is credited whole');
+  assert.deepEqual(
+    [sent.at(-1), ledger.credit],
+    [{ t: 'gain', h: 8 }, 16],
+    'the page is sent what lands, and it is credited whole',
+  );
   vitals._creditFor(ledger, seat, 10, 100, 'rest');
   assert.equal(ledger.credit, 26, 'a rest heals in full');
 });
@@ -147,7 +173,11 @@ test('Blood Casting pays with health on the count, never the last of it, and nev
   assert.deepEqual([ledger.m.v, ledger.m.lastCost, ledger.m.short], [0, 30, 0]);
   report(0, 100 - payment.health, 1200);
   vitals.step(20_000);
-  assert.deepEqual(sent.filter((frame) => frame.t === 'vit'), [], 'the page took it: nothing is owed');
+  assert.deepEqual(
+    sent.filter((frame) => frame.t === 'vit'),
+    [],
+    'the page took it: nothing is owed',
+  );
   Object.assign(ledger.m, { v: 0, credit: 0, at: 20_000 });
   payCast(vitals, seat, 10, { magicka: 0, health: 10 }, 20_000);
   vitals.step(20_001 + HEALTH_DUE_MS);
@@ -164,12 +194,19 @@ test('a cast the server refused gives its magicka and its health back, on the pa
   report(0, 85, 1000);
   vitals.castRefused(seat, 1200);
   report(0, 100, 1400);
-  assert.deepEqual(sent.filter((frame) => frame.t === 'vit'), []);
+  assert.deepEqual(
+    sent.filter((frame) => frame.t === 'vit'),
+    [],
+  );
 });
 
 test('an honest client’s own door under Heavy Set, Long Fuse and Blood Price is never cut', { skip }, async () => {
   const realNow = performance.now;
-  for (const pair of [['heavySet', 'longFuse'], ['bloodPrice', 'glassEdge'], ['longFuse', 'gambler']]) {
+  for (const pair of [
+    ['heavySet', 'longFuse'],
+    ['bloodPrice', 'glassEdge'],
+    ['longFuse', 'gambler'],
+  ]) {
     const gear = pair.map((id, index) => tradeoffPiece(id, [133, 135][index]));
     const { p, sheet } = await online(() => hero({ gear: ['wall-of-daggerfall', ...gear] }));
     const { room, seat, lines, blow, report } = table(p, sheet, { bank: 'off' });

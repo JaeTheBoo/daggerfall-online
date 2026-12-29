@@ -272,15 +272,12 @@ function applyGemCraft(item, { affixes, marks, curse }) {
   item.isIdentified = true;
 }
 
-/**
- * One piece of a craft's answer - `{ recipe, quality, seed, maker, marked, dye }` and the piece's `provenance` - as the
- * pack (or, furniture, the home's things) holds it, or null for a recipe this client does not know. CRAFT-PROCS:
- * `version` the mint's version its record names (net/productRecord.js `v`, mintVersionOf) - 0 for a record made before.
- * MASTER-ART: `lines` a Master's work's lines as its record signs them (its `l`, masterLinesOf), minted at MINT_V_MASTER.
- * `gemCraft` what a craft with gems left on the piece (productRecord.js gemCraftOf), or null for a piece made before.
+/** One piece of a craft's answer as the pack (or, furniture, the home's things) holds it, or null for a recipe this client
+ *  does not know. `version` is the mint's version its record names (net/productRecord.js mintVersionOf), 0 for a record
+ *  made before versions; `lines` a Master's work's as its record signs them (masterLinesOf); `gemCraft` what a craft with
+ *  gems left on the piece (gemCraftOf), or null for a piece made before.
  * @param {{ recipe: string, quality: number, seed: number, maker?: string|null, marked?: boolean, dye?: number|null, hand?: number|null, version?: number, lines?: any[]|null, gemCraft?: import('../net/productRecord.js').GemCraftMade|null }} made
- * @param {string} provenance
- */
+ * @param {string} provenance */
 export function mintPiece(
   {
     recipe,
@@ -503,15 +500,12 @@ const TEMPER_MINTED = Object.freeze([
   'isIdentified',
   'value',
 ]);
-/**
- * A TEMPER, ON THE PIECE (temperLaw.js): the service's answer - `quality` the quality it made, a made piece's `record`
- * re-signed - laid on the pack's piece, one step from its own. A made piece still as its record mints (asMinted) is
- * what the new record mints: the quality's condition, weight and roll (a Superior's Magic, off the record's seed), its
- * wear kept as a share. Any other piece - a found one, a made one enchanted since, one made with gems - takes the step's
- * condition and weight alone (temperStep): its Loot Rarity and its lines are its own. Answers whether the piece took it (an answer of
- * another step, or a record of another piece, changes nothing).
- * @param {any} item @param {{ quality?: number, record?: string|null }} answer
- */
+/** A temper laid on the pack's piece (temperLaw.js): `quality` the quality the service made, one step from the piece's own,
+ *  and a made piece's `record` signed again. A made piece still as its record mints (asMinted) becomes what the new record
+ *  mints, its wear kept as a share. Any other - a found one, one enchanted since, one made with gems - takes the step's
+ *  condition and weight alone (temperStep), its rarity and its lines its own. Answers whether the piece took it: an answer
+ *  of another step, or a record of another piece, changes nothing.
+ * @param {any} item @param {{ quality?: number, record?: string|null }} answer */
 export function temperItem(item, { quality, record = null } = {}) {
   const from = pieceQuality(item);
   if (!item || temperRefusal(item) || quality !== from + 1) return false;

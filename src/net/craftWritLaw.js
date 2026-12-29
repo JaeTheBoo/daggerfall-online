@@ -9,12 +9,10 @@
 //
 // THE SHAPE. An ACCOUNT is asked three a UTC day (`k:<day>:<the character that read first>:<slot>`), drawn by the service
 // from the account's own dice the first time any of its realm characters reads a board that day, within its best
-// crafter's ranks - a potion of Alchemy's, a dish of Provisioning's, and a Repair Kit of Smithing's where one of its characters has
-// smithed at all (else a second potion), or an accessory where one has practised Jewelcrafting. AUDIT CRAFT-WRITS E1: a character's own three let an account of six pick its
-// best three of eighteen - the draw is the account's, and any of its characters fills a writ with its own goods.
-// The guild that would want it asks it (CRAFT_GUILDS): the Mages Guild most potions, the Temple of Stendarr the remedies,
-// the Fighters Guild strength and stamina, a soldier's dishes and the kits, the Temple of Mara the tart and the feast,
-// the Temple of Dibella the accessories.
+// crafter's ranks - a potion of Alchemy's, a dish of Provisioning's, and a Repair Kit where one of its characters has
+// smithed or an accessory where one has made them (else a second potion). The draw is the account's, so its characters
+// cannot pick the best of their own; any of them fills a writ with its own goods.
+// The guild that would want it asks it (CRAFT_GUILDS).
 // Filled whole at any board, before the day ends; an account fills CRAFT_WRITS_PER_DAY of them a day.
 //
 // WHAT FILLS ONE - MADE, AND HANDED OVER. A writ's Marks are minted only for an act the service witnessed (law 8):
@@ -319,16 +317,12 @@ export function craftWritChoices(/** @type {'potion'|'dish'|'kit'|'jewel'} */ ki
 /** An account's id as the dice read it (server-account/src/accounts.js mintId - 24 of base64url). */
 export const CRAFT_WRIT_SEED_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
-/**
- * An account's crafting writs for a UTC day: three from its own dice (its id, the day and the slot, never a
- * character's), within its best crafter's ranks - slot 0 a potion of Alchemy's, slot 1 a dish of Provisioning's, slot 2
- * a Repair Kit of Smithing's where one of its characters has smithed or an accessory of Jewelcrafting's where one has
- * made them, by the day's dice where both have, else a second potion, another than slot 0's where Alchemy opens
- * another. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
+/** An account's crafting writs for a UTC day, from its own dice and within its best crafter's ranks: a potion, a dish, and
+ *  a Repair Kit where one of its characters has smithed or an accessory where one has made them (by the dice where both),
+ *  else a second potion. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
  * @param {number} day @param {unknown} account
  * @param {{ alchemy?: number, provisioning?: number, smithing?: number, smithed?: boolean, jewelcrafting?: number,
- *   jeweled?: boolean }|null} [ranks]
- */
+ *   jeweled?: boolean }|null} [ranks] */
 export function craftWritsFor(day, account, ranks = {}) {
   if (!Number.isSafeInteger(day) || typeof account !== 'string' || !CRAFT_WRIT_SEED_RE.test(account)) return [];
   const {

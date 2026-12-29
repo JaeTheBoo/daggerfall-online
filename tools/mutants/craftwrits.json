@@ -29,8 +29,8 @@
   {
     "name": "CRAFT-WRITS-yield",
     "file": "src/net/craftWritLaw.js",
-    "old": "export const NOVICE_YIELD = Object.freeze({ potion: 1, dish: 1, kit: 1 });",
-    "new": "export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1 });",
+    "old": "export const NOVICE_YIELD = Object.freeze({ potion: 1, dish: 1, kit: 1, jewel: 1 });",
+    "new": "export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1, jewel: 1 });",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]
@@ -139,8 +139,8 @@
   {
     "name": "CRAFT-WRITS-reach",
     "file": "src/net/craftWritLaw.js",
-    "old": "  const open = all.map(craftProductOf).filter((p) => !!p && p.tier <= top);",
-    "new": "  const open = all.map(craftProductOf).filter((p) => !!p && p.tier <= top + 1);",
+    "old": ".filter((p) => !!p && p.tier <= top)",
+    "new": ".filter((p) => !!p && p.tier <= top + 1)",
     "tests": [
       "test/net/craftwrits_law.test.js",
       "test/net/craftwrits_service.test.js"
@@ -149,8 +149,8 @@
   {
     "name": "CRAFT-WRITS-second-potion-same",
     "file": "src/net/craftWritLaw.js",
-    "old": "  const third = smithed\n    ? pick(craftWritChoices('kit', smithing), 2)\n    : pick(potions.length > 1 ? potions.filter((k) => k !== first) : potions, 2);",
-    "new": "  const third = smithed ? pick(craftWritChoices('kit', smithing), 2) : pick(potions, 2);",
+    "old": "return potions.length > 1 ? potions.filter((k) => k !== first) : potions;",
+    "new": "return potions;",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]
@@ -158,8 +158,8 @@
   {
     "name": "CRAFT-WRITS-never-a-kit",
     "file": "src/net/craftWritLaw.js",
-    "old": "  const third = smithed",
-    "new": "  const third = false",
+    "old": "if (smithed) return craftWritChoices('kit', smithing);",
+    "new": "",
     "tests": [
       "test/net/craftwrits_law.test.js",
       "test/net/craftwrits_service.test.js"
@@ -402,15 +402,6 @@
     "file": "server-account/src/craftWrits.js",
     "old": "    ? `${mixedLeftSql('?1', '?2', '?10', '?11')} >= craft_writs.qty`",
     "new": "    ? `${mixedLeftSql('?1', '?2', '?10', 'craft_writs.product')} >= craft_writs.qty`",
-    "tests": [
-      "test/net/craftwrits_service.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CRAFT-WRITS-S2-alias-shared",
-    "file": "server-account/src/craftWrits.js",
-    "old": "const pieceOkSql = (p, c, pv, recipes) => `EXISTS (SELECT 1 FROM products pk WHERE pk.provenance = ${pv} AND pk.owner = ${p} AND pk.char_id = ${c}\n    AND pk.listed = 0 AND (pk.bought_with IS NOT 'gold' OR pk.loose = 1) AND pk.recipe IN (SELECT value FROM json_each(${recipes}))\n    AND pk.provenance IN ${craftedBySql(p)}\n    AND NOT EXISTS (SELECT 1 FROM market_listings WHERE provenance = pk.provenance AND state = 'open')\n    AND NOT EXISTS (SELECT 1 FROM market_auctions WHERE provenance = pk.provenance AND state = 'open')\n    AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = pk.provenance AND collected = 0)\n    AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE player = ${p} AND collected = 0 AND item IS NOT NULL AND json_extract(item, '$.provenance') = pk.provenance)\n    AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = +pk.provenance))`;",
-    "new": "const pieceOkSql = (p, c, pv, recipes) => `EXISTS (SELECT 1 FROM products pr WHERE pr.provenance = ${pv} AND pr.owner = ${p} AND pr.char_id = ${c}\n    AND pr.listed = 0 AND (pr.bought_with IS NOT 'gold' OR pr.loose = 1) AND pr.recipe IN (SELECT value FROM json_each(${recipes}))\n    AND pr.provenance IN ${craftedBySql(p)}\n    AND NOT EXISTS (SELECT 1 FROM market_listings WHERE provenance = pr.provenance AND state = 'open')\n    AND NOT EXISTS (SELECT 1 FROM market_auctions WHERE provenance = pr.provenance AND state = 'open')\n    AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = pr.provenance AND collected = 0)\n    AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE player = ${p} AND collected = 0 AND item IS NOT NULL AND json_extract(item, '$.provenance') = pr.provenance)\n    AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = +pr.provenance))`;",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -705,15 +696,6 @@
     ]
   },
   {
-    "name": "AUDIT-CRAFT-WRITS-E6-null-ranks",
-    "file": "src/net/craftWritLaw.js",
-    "old": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none",
-    "new": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks; // E6: a null read as none",
-    "tests": [
-      "test/net/craftwrits_law.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-CRAFT-WRITS-C1-repeat-kept-out",
     "file": "src/scenes/craftWritHost.js",
     "old": "          apply: (/** @type {any} */ a) => {\n            if (a.data?.repeat && a.data?.realm == null) putBack();\n          }, // C1\n          call: (at) => {",
@@ -789,7 +771,7 @@
   {
     "name": "AUDIT-CRAFT-WRITS-C7-list-kept",
     "file": "src/net/profBook.js",
-    "old": "      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }\n",
+    "old": "      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.kind === 'jewel' || made?.product === 'kit') { writCache.clear(); writGen++; }",
     "new": "",
     "tests": [
       "test/net/craftwrits_client.test.js"

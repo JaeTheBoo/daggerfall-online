@@ -254,8 +254,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-L2-the-token-cost-made-up",
     "file": "src/scenes/hostMagic.js",
-    "old": "  const newCast = (cost) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0 });",
-    "new": "  const newCast = (cost) => ({ cost: 60 });",
+    "old": "  const newCast = (cost, paid = null) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0, ...(paid ? { paid } : {}) });",
+    "new": "  const newCast = (cost, paid = null) => ({ cost: 60, ...(paid ? { paid } : {}) });",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]

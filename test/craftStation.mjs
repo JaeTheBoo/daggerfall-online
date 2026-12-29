@@ -4,7 +4,12 @@ import './chargenDom.mjs';
 import assert from 'node:assert/strict';
 import { trackOf, xpForRank } from '../src/net/professionLaw.js';
 import { setPref } from '../src/systems/uiPrefs.js';
-import { _jewelForTests, drawStoresPage, resetProfPages, setProfessionsPages } from '../src/ui/professions/profPages.js';
+import {
+  _jewelForTests,
+  drawStoresPage,
+  resetProfPages,
+  setProfessionsPages,
+} from '../src/ui/professions/profPages.js';
 
 /** A moment for the promises and the page's frames. @param {number} [ms] */
 export const later = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -94,7 +99,8 @@ export function openPage(drawPage = drawStoresPage) {
   draw();
   const nodes = (selector) => [...root.querySelectorAll(selector)];
   const buttons = () => nodes('button');
-  const named = (cls, word) => buttons().find((button) => button.className.includes(cls) && button.textContent.startsWith(word)) ?? null;
+  const named = (cls, word) =>
+    buttons().find((button) => button.className.includes(cls) && button.textContent.startsWith(word)) ?? null;
   return {
     draw,
     nodes,
@@ -140,7 +146,7 @@ export function grindFacet(act, isClean = true) {
 export async function grindAll(spoiled = 0) {
   const { act } = _jewelForTests();
   assert.ok(act, 'the wheel turns');
-  for (let left = spoiled; !act.state.done; ) {
+  for (let left = spoiled; !act.state.done;) {
     if (act.state.phase === 'shown') act.tick(FRAME_S);
     else grindFacet(act, left-- <= 0);
   }

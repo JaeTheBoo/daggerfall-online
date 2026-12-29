@@ -73,9 +73,22 @@ test('let go with the edge in the light is a smooth facet; every facet smooth is
   }
   assert.deepEqual(act.report(), { facets: 10, missed: 0, clean: true });
   assert.deepEqual([act.state.done, told.at(-1)], [true, ['end']]);
-  assert.deepEqual(told.filter(([kind]) => kind === 'stone'), [['stone', 0], ['stone', 1]]);
+  assert.deepEqual(
+    told.filter(([kind]) => kind === 'stone'),
+    [
+      ['stone', 0],
+      ['stone', 1],
+    ],
+  );
   assert.equal(told.filter(([kind, , verdict]) => kind === 'facet' && verdict === 'clean').length, 10);
-  assert.deepEqual(told.filter(([kind]) => kind === 'grinding').map(([, isGrinding]) => isGrinding).slice(0, 4), [true, false, true, false], 'the wheel bites and lets go');
+  assert.deepEqual(
+    told
+      .filter(([kind]) => kind === 'grinding')
+      .map(([, isGrinding]) => isGrinding)
+      .slice(0, 4),
+    [true, false, true, false],
+    'the wheel bites and lets go',
+  );
 });
 
 test('let go too early or held too deep spoils the facet and shows where, and the cut is not clean; the last facet still ends the stone', () => {
@@ -109,7 +122,11 @@ test('a press that never reaches the wheel is no facet, and a press while the st
   assert.deepEqual([act.state.phase, act.state.sunk, act.state.stone.verdicts], ['ready', 0, []]);
   lowerTo(act, 5);
   act.lift();
-  assert.deepEqual([act.state.phase, act.state.stone.verdicts], ['ready', []], 'the page lost the hand: nothing is judged');
+  assert.deepEqual(
+    [act.state.phase, act.state.stone.verdicts],
+    ['ready', []],
+    'the page lost the hand: nothing is judged',
+  );
 });
 
 test('a press is judged where the stone stood when it was let go, not at the last frame, and a long stall sinks no stone', () => {
@@ -142,8 +159,17 @@ test('stones set down unfinished are no clean cut, and nothing moves after', () 
 
 test('the wheel turns from the first stone to the last, louder under a stone; each facet has its sound; a player who turned the new sounds off hears none', () => {
   const played = [];
-  const wheel = { setVolume: (volume) => played.push(['volume', volume]), fadeStop: (seconds) => played.push(['stop', seconds]) };
-  const audio = { loop: (key, volume) => { played.push(['loop', key, volume]); return wheel; }, playOneShot: (key) => played.push(['play', key]) };
+  const wheel = {
+    setVolume: (volume) => played.push(['volume', volume]),
+    fadeStop: (seconds) => played.push(['stop', seconds]),
+  };
+  const audio = {
+    loop: (key, volume) => {
+      played.push(['loop', key, volume]);
+      return wheel;
+    },
+    playOneShot: (key) => played.push(['play', key]),
+  };
   const ear = createGrindEar(audio, { isOn: () => true });
   ear.start();
   ear.grinding(true);
@@ -155,7 +181,13 @@ test('the wheel turns from the first stone to the last, louder under a stone; ea
   const [idle, loud, , , quiet] = played;
   assert.deepEqual([idle[0], idle[1]], ['loop', 'gem:wheel']);
   assert.ok(loud[1] > idle[2] && quiet[1] === idle[2]);
-  assert.deepEqual(played.filter(([kind]) => kind === 'play'), [['play', 'gem:facet-clean'], ['play', 'gem:facet-spoiled']]);
+  assert.deepEqual(
+    played.filter(([kind]) => kind === 'play'),
+    [
+      ['play', 'gem:facet-clean'],
+      ['play', 'gem:facet-spoiled'],
+    ],
+  );
   assert.equal(played.filter(([kind]) => kind === 'stop').length, 1, 'stopped once');
   assert.deepEqual(Object.keys(GRIND_SFX_FILES), ['gem:wheel', 'gem:facet-clean', 'gem:facet-spoiled']);
   played.length = 0;

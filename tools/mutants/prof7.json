@@ -1008,28 +1008,10 @@
     ]
   },
   {
-    "name": "PROF7-pages-loom-dye-dropped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: d });",
-    "new": "const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: null });",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-pages-weavers-unnamed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (sale && have < inp.n && loom.kind === 'shop') counterBuy(line, { el, p, state: _loom, rerender, key: inp.key, need: inp.n - have, sale, who: 'weavers', counter: 'weavers' });",
-    "new": "      if (sale && have < inp.n && loom.kind === 'shop') counterBuy(line, { el, p, state: _loom, rerender, key: inp.key, need: inp.n - have, sale, who: 'weavers' });",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
     "name": "PROF7-pages-undyed-offered",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (r.kind === 'garment' && r.dyes === true) {",
-    "new": "    if (r.kind === 'garment') {",
+    "old": "const takesDye = (r) => r.kind === 'garment' && r.dyes === true;",
+    "new": "const takesDye = (r) => r.kind === 'garment';",
     "tests": [
       "test/systems/prof7_client.test.js"
     ],
