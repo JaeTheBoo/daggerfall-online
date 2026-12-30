@@ -155,7 +155,7 @@
   {
     "name": "GSFS-the-landing-on-the-page",
     "file": "game-server/src/spells.js",
-    "old": "    if (this.landsFoes) return void this._landed(seat, f, spell, rf === 1, nowMs);\n",
+    "old": "    if (this.landsFoes) return void this._landed(seat, f, spell, rf, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "GSFS-a-reflection-lands-on-the-seat",
     "file": "game-server/src/spells.js",
-    "old": "return void this._landed(seat, f, spell, rf === 1, nowMs);",
-    "new": "return void this._landed(seat, f, spell, false, nowMs);",
+    "old": "return void this._landed(seat, f, spell, rf, nowMs);",
+    "new": "return void this._landed(seat, f, spell, 0, nowMs);",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -173,7 +173,7 @@
   {
     "name": "GSFS-the-count-takes-nothing",
     "file": "game-server/src/spells.js",
-    "old": "          if (taken.dmg > 0) this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);\n",
+    "old": "          if (taken.dmg > 0) gemsSpellHurt(this.room, seat, this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true), nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -182,8 +182,8 @@
   {
     "name": "GSFS-scaled-by-the-count-again",
     "file": "game-server/src/spells.js",
-    "old": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);",
-    "new": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, false);",
+    "old": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true)",
+    "new": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, false)",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

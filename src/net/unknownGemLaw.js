@@ -12,7 +12,7 @@ export const UNKNOWN_GEM_TEMPLATE_BASE = 1932;
 const NAMES = Object.freeze({
   weapon: 'Unknown Weapon Gem',
   technique: 'Unknown Technique Gem',
-  armour: 'Unknown Armour Gem',
+  armour: 'Unknown Armor Gem',
   accessory: 'Unknown Accessory Gem',
 });
 

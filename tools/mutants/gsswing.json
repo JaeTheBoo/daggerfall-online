@@ -185,7 +185,7 @@
   {
     "name": "GSSWING-a-told-number-lands-twice",
     "file": "src/scenes/gsLedHost.js",
-    "old": "      const told = blow.q == null && blow.sh == null && blow.sp == null;",
+    "old": "      const told = blow.q == null && blow.sh == null && blow.sp == null && blow.zh == null;",
     "new": "      const told = false;",
     "tests": [
       "test/scenes/gsled.test.js"

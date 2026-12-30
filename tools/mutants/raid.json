@@ -1610,7 +1610,7 @@
   {
     "name": "RAID8-fu-melee-unridden",
     "file": "game-server/src/bossBlows.js",
-    "old": "struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: { times: swing.times } });",
+    "old": "struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: swing.landing });",
     "new": "struck.n;",
     "tests": [
       "test/server/bossblows_followups.test.js"
@@ -1700,7 +1700,7 @@
   {
     "name": "RAID8-hand-unrolled",
     "file": "game-server/src/bossBlows.js",
-    "old": "    const weapon = handWeapon(RECORD_SEAT(sheet), hand, weaponOf(sheet));",
+    "old": "    const weapon = pieceOfBlow(sheet, hand);",
     "new": "    const weapon = weaponOf(sheet);",
     "tests": [
       "test/server/bossblows_bowhand.test.js"
@@ -1718,8 +1718,8 @@
   {
     "name": "RAID8-page-hand-unsaid",
     "file": "src/scenes/gate/bossBlowTerms.js",
-    "old": "  return { ...gsSwingTerms(weapon), ...hand };",
-    "new": "  return { ...gsSwingTerms(weapon) };",
+    "old": "  return { ...gsSwingTerms(weapon), ...smokeTerm(), ...hand };",
+    "new": "  return { ...gsSwingTerms(weapon), ...smokeTerm() };",
     "tests": [
       "test/server/bossblows_terms.test.js"
     ]
@@ -1727,8 +1727,8 @@
   {
     "name": "RAID8-page-shaft-tech-unsaid",
     "file": "src/scenes/gate/bossBlowTerms.js",
-    "old": "  if (r === HIT_KINDS.Shaft) return gsShaftTerms(struckShaft()?.technique);",
-    "new": "  if (r === HIT_KINDS.Shaft) return {};",
+    "old": "  if (r === HIT_KINDS.Shaft) return { ...gsShaftTerms(struckShaft()?.technique), ...smokeTerm() };",
+    "new": "  if (r === HIT_KINDS.Shaft) return { ...smokeTerm() };",
     "tests": [
       "test/server/bossblows_bowhand.test.js"
     ]

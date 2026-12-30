@@ -37,7 +37,7 @@ Firmament move those logs, never a gem.
 **Unknown Gems** (`src/net/unknownGemLaw.js`). There are four types, each as likely: Weapon, Technique, Armour and
 Accessory. A Sparse find has a 5% chance of one, a Plentiful 10% and a Bountiful 20%. Each find without one adds half a
 percent to the next, until one is found. An Unknown Gem goes into the pack. It weighs nothing, has no price, and no shop
-trades it.
+trades it. Elites and champions hold some too, and a jeweler opens one into a special gem (`Special-Gems.md`).
 
 **Its record.** The service writes one row for each Unknown Gem it gives (`gem_records`, `gemRecords.js`). A save that
 holds one with no row, of another type, spent, or a second time is found out by the save's own check, as a forged
@@ -86,4 +86,4 @@ Unknown Gems are the game's own.
 
 ## Open
 
-- Refining an Unknown Gem is not built, so one waits in the pack.
+Nothing is open.

@@ -32,6 +32,17 @@ function bestBlow(stone) {
   return best;
 }
 
+/** A blow that slips on the gem a careful hand has bared so far, or null. @param {any} stone */
+export function slipOn(stone) {
+  for (let y = 0; y < CHIP_VIEW.height; y++)
+    for (let x = 0; x < CHIP_VIEW.width; x++) {
+      const copy = { ...stone, flakes: stone.flakes.map((flake) => ({ ...flake })) };
+      const tool = CHIP_TOOL_NAMES.findIndex((toolName) => chipStrike(copy, x, y, toolName).kind === 'slip');
+      if (tool >= 0) return [x, y, tool];
+    }
+  return null;
+}
+
 /** The blows of a careful hand on one stone, with no slip among them, until the gem is bare or the blows run out. */
 export function cleanBlows(gemId, seed, rank) {
   const stone = chipStone(gemId, seed);

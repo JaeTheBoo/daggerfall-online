@@ -316,8 +316,8 @@
   {
     "name": "TECH1-the-blow-unread",
     "file": "src/combat/playerWeapon.js",
-    "old": "if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear))) continue;",
-    "new": "if (!playerMeleeCanHit(dist, inView, losClear)) continue;",
+    "old": "if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear, more))) continue;",
+    "new": "if (!playerMeleeCanHit(dist, inView, losClear, more)) continue;",
     "tests": [
       "test/systems/tech1_runner.test.js"
     ]

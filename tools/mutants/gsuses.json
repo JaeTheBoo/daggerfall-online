@@ -20,8 +20,8 @@
   {
     "name": "GSUSES-backstab-facing-inverted",
     "file": "game-server/src/seatEvents.js",
-    "old": "  return !!feet && isBackFacing(f.ai.yaw, f.ai.feet, feet);",
-    "new": "  return !!feet && !isBackFacing(f.ai.yaw, f.ai.feet, feet);",
+    "old": "  return !!feet && (isBackFacing(f.ai.yaw, f.ai.feet, feet) ||",
+    "new": "  return !!feet && (!isBackFacing(f.ai.yaw, f.ai.feet, feet) ||",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]

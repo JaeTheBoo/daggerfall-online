@@ -11,8 +11,8 @@
   {
     "name": "DOORJAM-2-heightadjust-never-called",
     "file": "src/characters/enemy/enemyMotor.js",
-    "old": "      this._step(FIXED_DT, playerFeet, senses, paralyzed, paused);\n      this._heightAdjust(FIXED_DT);",
-    "new": "      this._step(FIXED_DT, playerFeet, senses, paralyzed, paused);",
+    "old": "      this._step(FIXED_DT, target, senses, paralyzed, paused);\n      this._heightAdjust(FIXED_DT);",
+    "new": "      this._step(FIXED_DT, target, senses, paralyzed, paused);",
     "tests": [
       "test/characters/enemy/fb1014b_doorjam.test.js"
     ]

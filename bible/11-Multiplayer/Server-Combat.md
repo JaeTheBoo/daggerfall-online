@@ -298,6 +298,12 @@ blows of one press come within `PRESS_MS`, each foe once, and Skull Crack's or H
 to-hit, multiplier and fatigue are the page's (`swingBlow`), and it reaches by its own reach (`techniqueReach`): a
 Whirlwind's ring, a Lunge's lane. A name the record cannot carry is rolled plain and logged once.
 
+**A technique that acts by itself** (`game-server/src/seatZones.js`). For the six that a gem alone gives the page sends
+no blows. It says once that it used one (`gem`, `tc`), and the server runs it on the body it holds, at the room's pace,
+by the same steps as the page (`src/systems/specialGems/zones.js`). It waits out its cooldown on the seat's clocks, and
+one that the record does not carry is dropped. Each hit is answered with a `blow` frame whose `zh` says whether it was
+the first on that enemy. A boss the relay runs takes one whole, as one blow, if it is in reach at that moment.
+
 ## The seat's sheet
 
 Every melee blow the server rolls reads the seat's sheet: as the striker for the seat's own blow, and as the target
@@ -658,6 +664,13 @@ client puts on its copy. One blow never takes a full count to 0: it leaves 1, as
 A foe's spell the server lands, and each round of what one left, keep the same rule.
 The count keeps each blow: its word, what it took, the foe, the time and the count before it. The `harm` frame carries
 `w`, the word of that change. For a seat that reports, it carries `ev` too, a new 32-bit seed from the server's random.
+
+**Special gems** (`06-Systems/Special-Gems.md`). The server works the gems of the record it holds
+(`game-server/src/seatGems.js`). Their guards lighten a hit before the count takes it. What they give goes through the
+count as a heal does, and they step twenty times a second. An enemy's record tells its holds as one number (`gh`), a
+shove (`gp`) and the copy that fools it (`gl`), so the page that leads it obeys them. What the page says of its gems is
+held to the room: a dodged enemy stands within 12 m, a broken shield stood in the last 3 seconds, and each keeps the
+gem's own wait.
 
 **The door's claims.** The client still lands each blow through its own damage door (`hurtPlayer`,
 `src/characters/playerEntity.js`): its evasions, its guards, a Shield and a death save. While it lands a served blow

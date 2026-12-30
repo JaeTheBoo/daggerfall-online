@@ -530,7 +530,7 @@
   {
     "name": "POOLS-landing-credits-no-blow",
     "file": "game-server/src/foes.js",
-    "old": "    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);\n",
+    "old": "    if (seat && how.kind !== 'spell' && !how.quiet) this.vitals.weaponLanded(seat, nowMs, f, dmg, how);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -539,8 +539,8 @@
   {
     "name": "POOLS-spell-landing-is-a-blow",
     "file": "game-server/src/foes.js",
-    "old": "    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);\n",
-    "new": "    if (seat) this.vitals.weaponLanded(seat, nowMs, f, dmg, how);\n",
+    "old": "    if (seat && how.kind !== 'spell' && !how.quiet) this.vitals.weaponLanded(",
+    "new": "    if (seat && !how.quiet) this.vitals.weaponLanded(",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

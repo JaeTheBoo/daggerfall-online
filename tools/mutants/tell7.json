@@ -41,8 +41,8 @@
   {
     "name": "TELL7-rank-ignored",
     "file": "src/ai/tells.js",
-    "old": "  return (\n    (lo + (hi - lo) * roll) *\n    (rank > 0 ? 1 - TELL.COOLDOWN_RANK * rank : 1) *\n    (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1)\n  ); // Phase two's x0.7",
-    "new": "  return (lo + (hi - lo) * roll) * 1 * (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1); // Phase two's x0.7",
+    "old": "    ((lo + (hi - lo) * roll) *\n    (rank > 0 ? 1 - TELL.COOLDOWN_RANK * rank : 1) *\n    (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1)) /\n    foeAttackPace(ent)",
+    "new": "    ((lo + (hi - lo) * roll) * (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1)) / foeAttackPace(ent)",
     "tests": [
       "test/characters/enemy/tell7_tier.test.js"
     ]

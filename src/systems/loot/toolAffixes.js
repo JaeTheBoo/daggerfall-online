@@ -98,7 +98,7 @@ export const TOOL_NAMES = Object.freeze({
 const TYPE_FIND_NAMES = Object.freeze({
   weapon: () => t('loot.name.gemTypeFind.weapon', 'Weapon Gem Find'),
   technique: () => t('loot.name.gemTypeFind.technique', 'Technique Gem Find'),
-  armour: () => t('loot.name.gemTypeFind.armour', 'Armour Gem Find'),
+  armour: () => t('loot.name.gemTypeFind.armour', 'Armor Gem Find'),
   accessory: () => t('loot.name.gemTypeFind.accessory', 'Accessory Gem Find'),
 });
 /** @type {Readonly<Record<string, (share: any) => string>>} */
@@ -106,7 +106,7 @@ const TYPE_FIND_WORDS = Object.freeze({
   weapon: (share) => t('loot.line.gemTypeFind.weapon', '{share}% more weapon gems among your Unknown Gems', { share }),
   technique: (share) =>
     t('loot.line.gemTypeFind.technique', '{share}% more technique gems among your Unknown Gems', { share }),
-  armour: (share) => t('loot.line.gemTypeFind.armour', '{share}% more armour gems among your Unknown Gems', { share }),
+  armour: (share) => t('loot.line.gemTypeFind.armour', '{share}% more armor gems among your Unknown Gems', { share }),
   accessory: (share) =>
     t('loot.line.gemTypeFind.accessory', '{share}% more accessory gems among your Unknown Gems', { share }),
 });

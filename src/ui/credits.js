@@ -37,6 +37,7 @@ import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
 import WOOD_PICTURES from '../systems/professions/woodPictures.json' with { type: 'json' };
 import FOUND_SOUNDS from '../systems/foundSounds.json' with { type: 'json' };
+import GEM_EFFECT_PICTURES from '../systems/gemEffectPictures.json' with { type: 'json' };
 import GEM_NODE_PICTURES from '../systems/gemNodePictures.json' with { type: 'json' };
 import GEM_PICTURES from '../systems/gemPictures.json' with { type: 'json' };
 import SPECIAL_GEM_PICTURES from '../systems/specialGemPictures.json' with { type: 'json' };
@@ -1252,17 +1253,19 @@ const PICTURE_EDITS = Object.freeze({
   kit: () => t('credits.picture.edit.kit', 'scaled to 44 pixels'),
   stone: () => t('credits.picture.edit.stone', 'scaled to 23 pixels at most'),
   grey: () => t('credits.picture.edit.grey', 'made grey'),
+  head: () => t('credits.picture.edit.head', 'scaled to 64 pixels'),
 });
 
 /**
- * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', the special gems', the
- * Amber Trees', the woods' and the rough stone's, one row a photograph.
+ * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', the special gems', their
+ * effects', the Amber Trees', the woods' and the rough stone's, one row a photograph.
  * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
 const FOUND_PICTURES = Object.freeze([
   ALCHEMY_PICTURES,
   GEM_PICTURES,
   SPECIAL_GEM_PICTURES,
+  GEM_EFFECT_PICTURES,
   GEM_NODE_PICTURES,
   WOOD_PICTURES,
   GRIND_PICTURES,

@@ -423,8 +423,8 @@
   {
     "name": "GSSTRIKES-strike-numbers-unchecked",
     "file": "src/net/gsWire.js",
-    "old": "  if (!strikeDamages(frame.ss)) return null;\n",
-    "new": "",
+    "old": "  if (!strikeDamages(frame.ss) || !(frame.zh == null",
+    "new": "  if (!(frame.zh == null",
     "tests": [
       "test/server/gameserver_blowverdict.test.js"
     ],

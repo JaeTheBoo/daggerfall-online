@@ -461,8 +461,8 @@
   {
     "name": "GD-another-dungeons-frame-heard",
     "file": "src/scenes/gsFoesHost.js",
-    "old": "      if (landed) roomStand.hear(",
-    "new": "      roomStand.hear(",
+    "old": "      if (landed) {\n        roomStand.hear(",
+    "new": "      {\n        roomStand.hear(",
     "tests": [
       "test/scenes/gsroomstand.test.js"
     ]

@@ -149,6 +149,33 @@ a fight between players. After each stand the most one Legendary line gives and 
 
 No older line, band or rung moves for them, and no composite ceiling.
 
+The special gems (`06-Systems/Special-Gems.md` has every number; the owner approved each). None is a line on gear, so no
+line, band or rung moves. Three gems on weapons, three on armour and two on accessories work at once, and none works on
+a player.
+
+- **On the player's own hit**, outside the loot's top of +240%, since each takes one of the eight places: Pounce 40%
+  after 3 s without an attack; Giant Form 40% for 8 s in 90; Twin Arts 20% on the hit after a spell; Two Moons 12% in
+  all over both kinds; a Mind 1% for each 10 Intelligence. A Brand turns half the hit into an element and adds nothing.
+  Rising Tempo gives 4% attack speed a hit, 20% at most, under the floor of 0.25 s a swing.
+- **Harm of its own, on a hit** (shares of that hit): Storm Arc 40%, Skystone 60%, Ember Burst 40%, Seeking Wisps 20%
+  each for three, Phantom Blades 60% and a bleed of 30%, Hailstorm 25% a second for 5 s, Carry Through 50% at most,
+  Shared Fate 15%, Split Bolt 10%, Lingering Ground 5% a second. A gem's harm sets off no other gem's harm.
+- **Harm by itself** (shares of the average hit): Static Charge 60%, Shatterward 80%, Constellation 60% for each of
+  five, Restless Dead a whole one every 3 s for 8 s, Circling Stones 20%, Guardian Flame 15% every 2 s, Fire Trail 10%
+  a second.
+- **Guards**, outside `GUARD_TOPS`, since each is paid for or waits: a stone 30% off one blow, one every 8 s; Arcane
+  Skin 25% of a hit for 2 magicka a point; Overflow's shield 10% of maximum health; Bodyguard one blow in 30 s, which
+  the sworn Revenant takes. Dust Veil adds a 20% miss for 3 s. Reflect sends back one spell in five.
+  `test/combat/powerceiling.test.js` names the page's door for them (`PAID_FOR`).
+- **What holds enemies**: Frostbite, Dazzle, Grasping Vines, Maelstrom, Frost Nova, Breakwater, Slipped Moment,
+  Aftershock, Ringing Shield, Afterimage and Decoy. No boss is held or moved, and a slow works half as well on one.
+- **What they give**: Soul Lantern 3% of maximum health a kill, Shared Draught 30% and Healing Light 20% of a heal to
+  allies, Last Reserve 30% of magicka once in 45 s, Lucky Break 3% of fatigue, Clear Blood a cure once in 60 s.
+  Wayfinder's run is 10% faster away from a fight, and Sky Step is one jump more. Contagion hands on what the player had
+  laid, and Coin Draw brings gold that was theirs.
+- **Technique gems**: 15% over a technique's base, where a Legendary line gives 50% at most. The six new techniques are
+  in `Weapon-Techniques.md`.
+
 - The fastest swing (`Combat.md`; the owner approved it): 0.25 s against an enemy in place of 0.45 s, for every bonus to
   swing speed. A fight between players keeps 0.45 s. A boss the relay runs takes five of a fighter's blows a second in
   place of four.

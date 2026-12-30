@@ -45,7 +45,7 @@ test('the gems that are one of a kind: by type, by effect and rarity, and by the
   assert.deepEqual(GEM_SORTS, ['plain', 'unknown', 'special', 'imprint']);
   assert.equal(gemFilterOf({ sort: 'stolen' }), null);
   const named = (asked) => gemFilterOf(asked).templates.map((index) => templateByIndex(index)?.name);
-  assert.deepEqual(named({ sort: 'unknown', type: 'armour' }), ['Unknown Armour Gem']);
+  assert.deepEqual(named({ sort: 'unknown', type: 'armour' }), ['Unknown Armor Gem']);
   assert.equal(named({ sort: 'unknown', type: 'ruby' }).length, UNKNOWN_GEM_TYPES.length, 'a type that is none asks for all');
   assert.deepEqual(named({ sort: 'special', stone: 'pyrite' }), ['Pyrite']);
   assert.deepEqual(named({ sort: 'special', stone: 'pyrite', rarity: 'common' }), [], 'both hold');

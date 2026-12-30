@@ -282,7 +282,7 @@
   {
     "name": "LOOT5-the-watch-pays",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!foe || neverCounts(foe)) return;",
+    "old": "  if (!foe || killNeverCounts(foe)) return;",
     "new": "  if (!foe) return;",
     "tests": [
       "test/systems/loot5_powers.test.js"

@@ -494,7 +494,8 @@ words are the service's: `server-account/src/staffSettingDocs.js` for the relay,
 **The Jewelcrafting switches.** Each part of the Jewelcrafting release has one. It is `on` for everyone, `dev` for
 developers and Admins only, or `off` for everyone. The gems that enemies drop have a share instead, from 0 to 100 per
 cent of the odds before the release. A part reads its own switch where it decides something, so a change works at once
-and with no restart. A switch whose part is not in the game yet changes nothing. The move to the Jewelcrafting
+and with no restart. Each special gem has a switch of its own, `on` or `off`: one that is off stays in its socket and
+does nothing. The move to the Jewelcrafting
 profession has no switch, because it changed saved characters once.
 
 **What the read-only groups hold** (`server-account/src/shownSettings.js`). Every other value the three servers read

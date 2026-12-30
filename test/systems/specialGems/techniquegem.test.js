@@ -8,6 +8,8 @@ import { WEAPONS } from '../../../src/characters/weapons.js';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
 import { calculateAttackDamage, setPlayerAttackHook } from '../../../src/combat/formulas.js';
 import { bareHandPiece } from '../../../src/combat/techniques.js';
+import { OFF_HAND_BLOW } from '../../../src/combat/twoHands/handsLaw.js';
+import { zoneHitOptions } from '../../../src/combat/technique/zoneBlow.js';
 import { TECHNIQUES, techniqueMult } from '../../../src/combat/technique/techniqueRoster.js';
 import { setSpecialGemWord } from '../../../src/net/specialGemSwitch.js';
 import { backstabSkillOf, backstabSkillSeen } from '../../../src/scenes/hostCombat.js';
@@ -83,6 +85,14 @@ test('a hit that no blade makes wears nothing, spends no poison and counts in no
   assert.deepEqual([burnt.isWorn, burnt.hasPoison], [false, true]);
   assert.deepEqual(burnt.shown, [String(Math.round(burnt.damage * times))]);
   assert.equal(gemStateOf(player).average, average);
+});
+
+test('a technique’s hit weighs what its hand’s blow weighs, and a later one of a fast series nothing', () => {
+  const { player } = gemScene([]);
+  const weight = (offHand, quiet) =>
+    zoneHitOptions(player, { weapon: null, wraps: null, offHand }, TECHNIQUES.tornado, 0, { quiet }).blowWeight;
+  assert.deepEqual([weight(false, false), weight(true, false)], [1, OFF_HAND_BLOW.blowWeight]);
+  assert.deepEqual([weight(false, true), weight(true, true)], [0, 0]);
 });
 
 test('in the smoke every hit is one from behind, and a technique’s later hits count no use of the skill', () => {

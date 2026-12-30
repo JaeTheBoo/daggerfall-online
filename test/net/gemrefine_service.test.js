@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { T0 } from '../accountDb.mjs';
-import { cleanBlows } from '../chipPlay.mjs';
+import { CHIP_TOOL_NAMES, chipStone, chipStrike } from '../../src/net/chipStone.js';
+import { cleanBlows, slipOn } from '../chipPlay.mjs';
 import { freshRecord, keepGemRows, specialGem, unknownGem } from '../gemRecords.mjs';
 import { drawing, freshRid, standJeweler } from '../jewelStand.mjs';
 import { layRecord, realmAt, recordOf } from '../realmSeat.mjs';
@@ -179,7 +180,10 @@ test('a stone opened with a slip, or not opened, gives nothing back; and only th
   const rid = freshRid();
   const { body } = await open(mac, gem, { rid });
   const blows = cleanBlows(body.gem, body.seed, body.rank);
+  const stone = chipStone(body.gem, body.seed);
+  for (const [x, y, tool] of blows.slice(0, -1)) chipStrike(stone, x, y, CHIP_TOOL_NAMES[tool]);
   for (const told of [
+    [...blows.slice(0, -1), slipOn(stone), ...blows.slice(-1)],
     blows.slice(0, -1),
     [],
     null,

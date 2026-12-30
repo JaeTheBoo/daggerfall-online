@@ -155,8 +155,8 @@
   {
     "name": "LOOT4-the-leech-past-the-max",
     "file": "src/systems/playerHeal.js",
-    "old": "  entity.health = Math.min(max, entity.health + whole);",
-    "new": "  entity.health = entity.health + whole;",
+    "old": "  entity.health = Math.min(most, before + points);",
+    "new": "  entity.health = before + points;",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ],

@@ -311,7 +311,8 @@ witnesses a province's hub only from a page on today's land (`src/net/landWitnes
 **The Market's filters.** Every view of pieces takes a family, and the service puts each filter in its query, so a page
 holds only matches. The Jewellery family adds two in Crafted and Auctions: the accessory, and its metal. Loose graded
 gems in Goods take a kind and a grade, and the Stores' plain gems in Materials take a kind, both beside the gem icon
-(`src/net/marketJewelLaw.js`). A read carries the pick itself, not the recipes it stands for, since a list of every
+(`src/net/marketJewelLaw.js`). A list there picks the kind of gem: ordinary, Unknown by its type, special by its effect
+or rarity, or imprint by its power (`src/ui/marketGemFilters.js`). A read carries the pick itself, not the recipes it stands for, since a list of every
 ring would pass the service's 4 KiB body.
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show

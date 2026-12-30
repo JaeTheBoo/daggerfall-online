@@ -38,7 +38,7 @@ test('the four Unknown Gems: their names, their templates, no weight, no price a
     [
       [1932, 'Unknown Weapon Gem'],
       [1933, 'Unknown Technique Gem'],
-      [1934, 'Unknown Armour Gem'],
+      [1934, 'Unknown Armor Gem'],
       [1935, 'Unknown Accessory Gem'],
     ],
   );

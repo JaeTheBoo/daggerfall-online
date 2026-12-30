@@ -30,6 +30,8 @@ const TOOL_WORDS = Object.freeze({
 });
 /** The way each arrow key moves the tool. @type {Readonly<Record<string, readonly [number, number]>>} */
 const ARROWS = Object.freeze({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] });
+/** From a pixel's edge to its middle, which is where the tool counts from. */
+const HALF_PIXEL = 0.5;
 /** The key that changes the tool. */
 const TOOL_KEY = 'KeyX';
 
@@ -84,13 +86,13 @@ export function createChipping({ opened, ear, onEnd, onGone }) {
     for (const [name, button] of Object.entries(drawn?.tools ?? {}))
       button.setAttribute('aria-pressed', String(name === tool));
   }
-  /** Points the tool where the pointer is on the stone. @param {any} event */
+  /** Points the tool at the pixel of the stone the pointer is on. @param {any} event */
   function pointAt(event) {
     const box = drawn?.canvas.getBoundingClientRect?.();
     if (!box?.width || !box.height) return;
     act.pointAt(
-      ((event.clientX - box.left) * CHIP_VIEW.width) / box.width,
-      ((event.clientY - box.top) * CHIP_VIEW.height) / box.height,
+      ((event.clientX - box.left) * CHIP_VIEW.width) / box.width - HALF_PIXEL,
+      ((event.clientY - box.top) * CHIP_VIEW.height) / box.height - HALF_PIXEL,
     );
   }
   /** A key of the game, or nothing for a key that is not its own. @param {any} event */
@@ -179,17 +181,18 @@ export function createChipping({ opened, ear, onEnd, onGone }) {
         tools[tool] = button;
         row.append(button);
       }
+      const bench = el('div', 'chip-bench');
+      bench.append(canvas, row);
       panel.append(
         el(
           'p',
           'prof-heatword',
           t('prof.chip.how', 'Break the rock off the gem before the stone splits. A blow on the bare gem is a slip.'),
         ),
-        canvas,
+        bench,
         bar,
         count,
         said,
-        row,
         el(
           'p',
           'px-note',

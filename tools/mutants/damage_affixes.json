@@ -102,8 +102,8 @@
   {
     "name": "DAMAGE-AFFIX-bleeds-from-the-front",
     "file": "src/systems/loot/damageWounds.js",
-    "old": "if (info?.behind && marksBlood(",
-    "new": "if (marksBlood(",
+    "old": "  if (info?.behind) layWound(target, 'openWound'",
+    "new": "  layWound(target, 'openWound'",
     "tests": [
       "test/systems/loot/foewounds.test.js"
     ],
@@ -111,9 +111,9 @@
   },
   {
     "name": "DAMAGE-AFFIX-a-skeleton-bleeds",
-    "file": "src/systems/loot/damageWounds.js",
-    "old": "if (info?.behind && marksBlood(target.basics?.bloodIndex))",
-    "new": "if (info?.behind)",
+    "file": "src/systems/loot/foeWounds.js",
+    "old": "  return is === 'bleed' ? Number(marksBlood(entity.basics?.bloodIndex)) :",
+    "new": "  return is === 'bleed' ? 1 :",
     "tests": [
       "test/systems/loot/foewounds.test.js"
     ],

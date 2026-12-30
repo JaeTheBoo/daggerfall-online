@@ -1202,8 +1202,8 @@
   {
     "name": "TWOHANDS-AUDIT2-core-not-handed-the-share",
     "file": "src/combat/formulas.js",
-    "old": "onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;",
-    "new": "onStruck: (part) => (struckPart = part), unaware }) : undefined;",
+    "old": "onStruck: (part) => (struckPart = part), unaware, blowShare, bladeless }) : undefined;",
+    "new": "onStruck: (part) => (struckPart = part), unaware, bladeless }) : undefined;",
     "tests": [
       "test/combat/twohands.test.js"
     ]
@@ -1229,8 +1229,8 @@
   {
     "name": "TWOHANDS-AUDIT2-pcaao-does-not-say",
     "file": "src/combat/pcaao.js",
-    "old": "  if (blowShare && notes) notes.shared = true;\n  if (modules.equipmentDamageEnhanced)",
-    "new": "  if (modules.equipmentDamageEnhanced)",
+    "old": "  if (blowShare && notes) notes.shared = true;\n  if (modules.equipmentDamageEnhanced && !bladeless)",
+    "new": "  if (modules.equipmentDamageEnhanced && !bladeless)",
     "tests": [
       "test/combat/twohands.test.js"
     ]

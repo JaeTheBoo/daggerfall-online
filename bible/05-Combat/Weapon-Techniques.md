@@ -1,7 +1,8 @@
 # Weapon Techniques
 
 A weapon found on the loot ladder (or a pair of Gauntlets, for bare hands) may carry a technique: one line naming one
-of twelve techniques its weapon family knows, done by its own key. A Volley of arrows on an aimed disc, a Leap Strike
+of twelve techniques its weapon family knows, done by its own key. A Technique gem gives a weapon one of the twelve or
+one of six more (`06-Systems/Special-Gems.md`). A Volley of arrows on an aimed disc, a Leap Strike
 onto a foe, a Shadowstep behind one, a Whirlwind all round. Each costs fatigue, has a cooldown, and is a real blow
 resolved by DFU's damage formula. The player meets it as a line on found gear and the **Weapon technique** key.
 
@@ -26,6 +27,23 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
   | Flying Kick | bare hands | leap onto an aimed foe, from the ground or the air | 1.3 | +20 | 4 | 10 s |
   | Haymaker | bare hands | one heavy blow on the nearest foe in view | 1.8 | +30 | 4 | 9 s |
 
+- **The six that a gem alone gives** (`gemOnly`, `techniqueGem.js`). They act by themselves for a time
+  (`src/systems/specialGems/zones.js`). Their hits wear no weapon and spend no poison. Only the first on each enemy sets
+  off what a hit sets off. A burn passes armour.
+
+  | Technique | Family | Does | Base | To hit | Fatigue | Cooldown |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Tornado | any melee | 12 hits in 3 s within 4 m, and goes with the player | 0.12 each | +15 | 7 | 15 s |
+  | Dragon's Breath | any | a cone of fire ahead, 8 m, then a burn over 5 s | 0.6, burn 1.0 | +15 | 6 | 14 s |
+  | Fire Tornado | any melee | fire spreads to 8 m in 2 s, then a burn over 4 s | 0.4, burn 0.8 | +15 | 8 | 18 s |
+  | Basalt Wave | any melee | leap up to 10 m, then pillars to 3, 6 and 9 m | 1.4, 1.0, 0.6 | +15 | 8 | 18 s |
+  | Stone Gaze | any | enemies ahead within 8 m turn to stone for 4 s, the strong for 2 s | none | none | 6 | 20 s |
+  | Smokescreen | any | 5 s of smoke within 5 m: hits from in it are from behind | none | none | 5 | 30 s |
+
+- **A technique from a gem** hits 15% harder than its base (`GEM_TECHNIQUE_POWER`), its burn too. A piece holds one
+  technique in all, rolled or set. Hand Wraps carry a gem for bare hands and go before the Gauntlets' line.
+- **In the smoke** enemies that fight the player go where it was made, a boss for 2 s only. No boss turns to stone, and
+  no enemy does again within 10 s.
 - **Families** are the skill a piece swings with (`techniqueFamily`). The Thunderlock is a family of its own (Piercing
   Shot, never a Volley). Arrows take none. Bare hands ride Gauntlets (`GAUNTLETS_TEMPLATE`, 103) worn while unarmed, and
   a werebeast's claws are bare hands: they use the Gauntlets' line, and a held path's Hand-to-Hand signature.
@@ -87,15 +105,17 @@ ladder's switch.
 - `src/combat/technique/volleyFall.js` - a Volley's fall, the runner's and the game server's
 - `src/combat/technique/struckBodies.js` - the bodies a Piercing Shot has struck
 - `src/combat/technique/techniqueBlow.js`, `techniqueFx.js` - the blow, the feel
+- `src/combat/technique/zoneBlow.js`, `src/systems/specialGems/zones.js` - the six that act by themselves
 - `src/ui/techniqueCard.js`, `src/ui/techniqueGlyph.js` - the card's block
 - `test/systems/tech1_roster.test.js`, `tech1_runner.test.js`, `tech1_audit.test.js` - roster, line, runner, laws
 - `test/combat/offhandtechnique.test.js` - a pair's off hand: which technique answers, its blow, its shot, the server
 - `test/scenes/tech1_hosts.test.js` - the four hosts, the keys
+- `test/systems/specialGems/zones.test.js`, `techniquegem.test.js` - the six, and a technique from a gem
 - `test/scenes/pierceonce.test.js` - a Piercing Shot through every kind of body, in the dungeon's own lane
 - `test/systems/techfx1.test.js`, `test/ui/techcard1.test.js` - the feel, the card
 
 ## Open
 
-- A peer does not see a Volley's falling shafts or the aim marks; that needs a wire field.
+- A peer sees the six that a gem gives (`src/net/gemPose.js`), but not a Volley's falling shafts or the aim marks.
 - No foe has a technique; no spell has one; no armour but Gauntlets carries one.
 - The classic HUD has no technique chip; the message line reports readiness and refusals.

@@ -86,7 +86,8 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
 
 - **Athleticism** also runs 10% faster on foot (`runStrideOf`, `src/systems/skills.js`). DFU's moves only the jump and
   fatigue. The run's scale is a motor stat (`stride`), so the game server's replay of the body runs it too, held to
-  the record's. Long Stride footwear adds to it, and to the walk's (`walkStride`; `06-Systems/Support-Affixes.md`).
+  the record's. Long Stride footwear adds to it, and to the walk's (`walkStride`; `06-Systems/Support-Affixes.md`). The
+  Wayfinder gem adds to it away from a fight (`06-Systems/Special-Gems.md`).
 - **Forbidden Hand-to-Hand** also forbids bare fists (`fistsForbidden`, `src/systems/equip.js`). DFU's refuses only
   hand wraps. The page throws no punch and says why; the game server refuses a fist blow from such a class.
 

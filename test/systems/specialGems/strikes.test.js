@@ -39,6 +39,14 @@ test('Frostbite slows walk and attack for its time, a boss by half as much, and 
   assert.equal(foeMovePace(foe.entity), 1);
 });
 
+test('a hit on another player sets off no gem', () => {
+  const rival = gemFoe(1, 0, { isPlayer: true });
+  const scene = gemScene(['frostbite', 'stormArc'], { foes: [rival, gemFoe(2)] });
+  strike(scene, rival);
+  assert.equal(foeMovePace(rival.entity), 1);
+  assert.deepEqual([scene.told.harms, scene.told.shows], [[], []]);
+});
+
 test('Dazzle spoils the next blow of an enemy once, and never again', () => {
   const foe = gemFoe(1);
   const scene = gemScene(['dazzle'], { foes: [foe] });
@@ -269,6 +277,8 @@ test('Twin Arts: a damage spell raises the next hit, and a hit makes the next da
   strike(scene, foe);
   assert.equal(gemCastCost(scene.player, 50, DAMAGE_SPELL), 45);
   assert.equal(gemCastCost(scene.player, 50, { effects: [{ type: 10, subType: 8 }] }), 50, 'a heal costs what it did');
+  noteCast(scene.player, { effects: [{ type: 10, subType: 8 }] });
+  assert.equal(gemBlow(null, HIT, scene.player, foe.entity), 100, 'and raises no hit');
   noteCast(scene.player, DAMAGE_SPELL);
   assert.equal(gemCastCost(scene.player, 50, DAMAGE_SPELL), 50);
   assert.equal(gemBlow(null, HIT, scene.player, foe.entity), 120);

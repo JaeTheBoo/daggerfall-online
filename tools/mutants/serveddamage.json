@@ -2,7 +2,7 @@
   {
     "name": "SERVED-the-toll-before-the-critical-strike",
     "file": "src/combat/formulas.js",
-    "old": "  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);\n",
+    "old": "  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target, { times: beforeArmourTimes(notes), wraps, element: landing?.element ?? null });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_setdamage.test.js"

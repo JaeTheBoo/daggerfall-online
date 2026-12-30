@@ -219,8 +219,8 @@
   {
     "name": "TACT2-bow-ungated",
     "file": "src/characters/enemy/enemyAttack.js",
-    "old": "&& ai._tacShoot !== false && this.rolls() < BOW_SHOT_CHANCE) {",
-    "new": "&& this.rolls() < BOW_SHOT_CHANCE) {",
+    "old": "&& ai._tacShoot !== false && this.rolls() < BOW_SHOT_CHANCE * pace) {",
+    "new": "&& this.rolls() < BOW_SHOT_CHANCE * pace) {",
     "tests": [
       "test/characters/enemy/tact2.test.js"
     ]

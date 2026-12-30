@@ -167,8 +167,8 @@
   {
     "name": "TECHFX1-the-hit-never",
     "file": "src/combat/techniques.js",
-    "old": "  if (a?.kind === 'swing' && !a.hitCued && Array.isArray(evs) && evs.includes('hit')) {\n    a.hitCued = true;\n    cue(a.hand, 'hit', ctx, { from: a.from });\n  }",
-    "new": "",
+    "old": "    cue(a.hand, 'hit', ctx, { from: a.from });\n  }\n  if (a?.kind === 'zone'",
+    "new": "  }\n  if (a?.kind === 'zone'",
     "tests": [
       "test/systems/techfx1.test.js",
       "test/systems/techfx1_audit.test.js"
@@ -555,8 +555,8 @@
   {
     "name": "TECHFX1-AUDIT-a-roll-past-the-sky",
     "file": "src/combat/technique/techniqueFx.js",
-    "old": "    release: f({ cam: f({ roll: -3 }), sound: f(['SwingMediumPitch', 1, 0.75]) }),",
-    "new": "    release: f({ cam: f({ roll: -7 }), sound: f(['SwingMediumPitch', 1, 0.75]) }),",
+    "old": "  whirlwind: f({\n    release: f({ cam: f({ roll: -3 }),",
+    "new": "  whirlwind: f({\n    release: f({ cam: f({ roll: -7 }),",
     "tests": [
       "test/systems/techfx1.test.js",
       "test/systems/techfx1_audit.test.js"

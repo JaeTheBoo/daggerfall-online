@@ -190,16 +190,18 @@ ${AFFIX_LIST_CSS}
 .gem-set-ask p { margin: 0; font-size: 14px; color: ${INK}; }
 
 /* the stone being chipped, the blows left and the two tools */
-.chip-stage { width: min(540px, 100%, max(60vh, 300px)); aspect-ratio: 6 / 5; background: #0d0f14; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 2px ${T.stoneLo};
+.chip-bench { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: 100%; }
+.chip-stage { width: min(540px, max(100% - 140px, 240px), max(60vh, 240px)); aspect-ratio: 6 / 5; background: #0d0f14; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 2px ${T.stoneLo};
   cursor: crosshair; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .chip-blows { width: min(540px, 100%); height: 10px; background: ${WELL}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.stoneLo}; }
 .chip-blows i { display: block; height: 100%; width: 100%; background: ${T.brass}; }
-.chip-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip-tools { flex: 1 1 130px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chip-tools .act { min-width: 130px; }
 .chip-tools .act small { display: block; font-size: 12px; color: ${INK_DIM}; }
 .chip-tools .act[aria-pressed="true"] { border-color: ${BRASS}; background-color: ${CHOSEN}; }
 
 @container craft (max-width: 400px) {
+  .chip-stage { width: 100%; }
   .gem-arc { height: 372px; }
   .gem-arc.plain { height: auto; }
   .gem-place { width: 100px; }

@@ -38,8 +38,8 @@
   {
     "name": "SET2-the-core-not-handed-the-word",
     "file": "src/combat/formulas.js",
-    "old": "playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare })",
-    "new": "playerReflexes, notes, onStruck: (part) => (struckPart = part), blowShare })",
+    "old": "playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare, bladeless })",
+    "new": "playerReflexes, notes, onStruck: (part) => (struckPart = part), blowShare, bladeless })",
     "tests": [
       "test/systems/set2_seams.test.js"
     ]

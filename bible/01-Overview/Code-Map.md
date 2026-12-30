@@ -248,6 +248,8 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/render/dragon/` | The Dwarven Dragon (`11-Multiplayer/Dwarven-Dragon.md`) - its telegraphs, draped on the land. |
 | `src/render/eliteGates/` | The Elite Breach (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`) - its passes: the sky, the mist, the motes, the lines, the lamps and the stairs. |
 | `src/render/gate/` | The Oblivion Gate, the world boss on the shared clock (`11-Multiplayer/World-Bosses.md`) - its passes. |
+| `src/render/gemFx/` | The special gems' effects (`06-Systems/Special-Gems.md`) - their pictures, their pass and their sounds. |
+| `src/render/gemFx/looks/` | What each effect and gem technique looks like, one drawing a file or a family. |
 | `src/render/ketch/` | The Sky-Ketch (`11-Multiplayer/Sky-Ketch-Look.md`) - its passes: the gauges, every instrument aboard in one instanced draw. |
 | `src/render/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - its sky: the omen, the fall, the landing and the beacon. |
 | `src/render/superDungeon/` | The Abyss Dungeon, the super dungeons (`11-Multiplayer/Super-Dungeons-Look.md`) - its passes. |

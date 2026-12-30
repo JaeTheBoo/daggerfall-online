@@ -2,8 +2,9 @@
 
 Weapons, armour and accessories can carry sockets, shown as wells on the item card and pips on its tile. Some gear is
 found with them, and online a jeweler makes more. Offline a socket takes any of DFU's eight gems in five grades. Online
-no socket takes these ordinary gems, and a Rare's takes an imprint gem (`Imprint-Gems.md`). Daggerfall has no sockets:
-this builds on the loot ladder (`06-Systems/Loot-Rarity.md`).
+no socket takes these ordinary gems: one takes a special gem of its gear's type (`Special-Gems.md`), and a Rare's also
+an imprint gem (`Imprint-Gems.md`). Daggerfall has no sockets: this builds on the loot ladder
+(`06-Systems/Loot-Rarity.md`).
 
 ## How it works
 
@@ -132,6 +133,5 @@ potion maker lists it; no potion recipe takes one.
 
 ## Open
 
-- Online a socket takes only an imprint gem until the special gems made for sockets are in the game.
 - Sockets show on the card and tile only; the 3D weapon models carry no socket mesh.
 - Setting a gem changes a quickslot weapon's key, so its hotbar slot goes to a ghost.

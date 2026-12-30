@@ -187,6 +187,19 @@ test('Decoy draws every enemy near to one place, and with Frost Nova each answer
   assert.deepEqual(foeLure(foes[1].entity), [0, 0, 0], 'the copy stays where it was made');
 });
 
+test('one copy of the player stands at a time, whichever gem made it', () => {
+  const foe = gemFoe(2);
+  const scene = fight(['afterimage', 'decoy'], { foes: [foe] });
+  missedGems(scene.player, foe.entity, true);
+  scene.body.feet = [9, 0, 9];
+  watch(scene, 0.2);
+  assert.deepEqual(foeLure(foe.entity), [0, 0, 0], 'the Decoy waits for the Afterimage to go');
+  watch(scene, 0.9);
+  scene.wait(4.01);
+  watch(scene, 0.2);
+  assert.deepEqual(foeLure(foe.entity), [9, 0, 9]);
+});
+
 test('Ringing Shield and Aftershock stagger those near, each on its own turn', () => {
   const [near, far] = [gemFoe(2), gemFoe(5)];
   const scene = fight(['ringingShield', 'aftershock'], { foes: [near, far] });

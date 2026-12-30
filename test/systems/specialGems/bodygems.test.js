@@ -5,6 +5,7 @@ import '../../modsOff.js';
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { setPvpFight } from '../../../src/combat/pvpPotions.js';
 import { WEAPON_REACH, playerMeleeCanHit } from '../../../src/combat/playerWeapon.js';
 import { Collider } from '../../../src/player/collider.js';
 import { PlayerMotor } from '../../../src/player/motor.js';
@@ -14,6 +15,7 @@ import {
   drainBlowEffects,
   queueBlowEffect,
 } from '../../../src/systems/blowEffects.js';
+import { setSpireRecovery } from '../../../src/systems/sigil/sigilSetPowers.js';
 import { computeEntityMods } from '../../../src/systems/entityMods.js';
 import { airJumpsOf, fullStrideOf, runStrideOf, walkStrideOf } from '../../../src/systems/skills.js';
 import { bodyGemsFold, isRoaming } from '../../../src/systems/specialGems/bodyGems.js';
@@ -47,6 +49,20 @@ test('a hit ends the pace for five seconds, the player’s own and an enemy’s'
     wait(0.2);
   }
   assert.equal(isRoaming(player), true);
+});
+
+test('both rest in a fight with a player and in an Elite Gate', (t) => {
+  t.after(() => {
+    setPvpFight(false);
+    setSpireRecovery(null);
+  });
+  const { player } = gemScene(['wayfinder', 'skyStep']);
+  assert.deepEqual(bodyGemsFold(player), { roamMore: 10, airJumps: 1 });
+  setPvpFight(true);
+  assert.equal(bodyGemsFold(player), null);
+  setPvpFight(false);
+  setSpireRecovery(() => 3);
+  assert.equal(bodyGemsFold(player), null);
 });
 
 test('Sky Step gives one jump more, and a player without it none', () => {

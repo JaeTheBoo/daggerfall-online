@@ -281,8 +281,8 @@
   {
     "name": "TELL9-perfect-silent",
     "file": "src/scenes/hostCombat.js",
-    "old": "play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); }",
-    "new": "play(SOUND.Parry6, TELL.PERFECT_PITCH); }",
+    "old": "play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); _playerFight",
+    "new": "play(SOUND.Parry6, TELL.PERFECT_PITCH); _playerFight",
     "tests": [
       "test/ui/enhanced/tell9_screen.test.js"
     ]
