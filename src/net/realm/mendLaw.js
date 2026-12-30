@@ -7,6 +7,7 @@
 import { giveVerdict, pieceBookOf, stackKeyOf, stacks } from './pieceBook.js';
 import { MENDS_PAID_MAX, PIECE_UID_RE, wearOk } from './pieceBookShape.js';
 import { REPAIR_KIT_TEMPLATE, KIT_REPAIR, FIELD_KIT_REPAIR, kitReach } from '../recipeLaw.js';
+import { toolLasts } from '../toolGifts.js';
 import { TEMPLATES } from '../../systems/item/itemKinds.js';
 import { templateByIndex } from '../../systems/item/itemTemplates.js';
 import { isCampfireKit, CAMPFIRE_USES } from '../../systems/survival/items.js';
@@ -34,13 +35,14 @@ const useless = (/** @type {any} */ p, /** @type {number} */ t) =>
 const CAUSES = Object.freeze([
   {
     by: (p) => p?.templateIndex === REPAIR_KIT_TEMPLATE,
-    to: (kit, t, have) =>
-      t.group === 'Weapons' || t.group === 'Armor'
-        ? Math.min(
-            Math.floor(t.maxCondition * kitReach(kit)),
-            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),
-          )
-        : null,
+    to: (kit, t, have) => {
+      if (toolLasts(t)) return t.maxCondition;
+      if (t.group !== 'Weapons' && t.group !== 'Armor') return null;
+      return Math.min(
+        Math.floor(t.maxCondition * kitReach(kit)),
+        have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),
+      );
+    },
   },
   {
     by: (p) => useless(p, TEMPLATES.Oil),

@@ -29,14 +29,17 @@ export const FLY_S = 0.6;
 export const WIND_HOLD_S = 4;
 
 /**
- * @param {{ rank?: number, band?: number, angler?: boolean, hour?: number, storm?: boolean, gentle?: boolean,
- *   rng?: () => number, schoolAt?: ((m: number) => (number|null)) | null, onTug?: (() => void) | null }} o `band` the
+ * @param {{ rank?: number, band?: number, steady?: number, haste?: number, angler?: boolean, hour?: number,
+ *   storm?: boolean, gentle?: boolean, rng?: () => number, schoolAt?: ((m: number) => (number|null)) | null, onTug?: (() => void) | null }} o `band` the
  *   attribute band's widening (professionLaw actBand); `hour` the game clock's hour at the cast; `schoolAt(m)` - which
- *   of the day's schools a cast of `m` metres lands in, or null; `onTug` - the floats dip (the host's buzz, TI2)
+ *   of the day's schools a cast of `m` metres lands in, or null; `onTug` - the floats dip (the host's buzz, TI2);
+ *   `steady` how much the net's Steady Hand widens the tug's window; `haste` the share of the wait its Quick Work saves
  */
 export function createFishAct({
   rank = 0,
   band = 1,
+  steady = 0,
+  haste = 0,
   angler = false,
   hour = 12,
   storm = false,
@@ -59,7 +62,7 @@ export function createFishAct({
     /** the wait's length and what is left of it; the tug's window and what is left of it */
     waitS: 0,
     waitLeft: 0,
-    tugS: tugWindow(angler) * firmActMult('fishing') * band,
+    tugS: tugWindow(angler) * firmActMult('fishing') * (band + steady),
     tugLeft: 0,
     tugged: false, // FIRM1: the tug's window, the Firmament's longer; AUDIT GATHER F6: and the net's attribute band's, as FORAGE0 14.4-14.5 has it ("within 600 ms x the band")
     /** the haul: the weight's place and speed, the band's centre and width, the meter's fill and the slip, 0 to 1 */
@@ -122,7 +125,8 @@ export function createFishAct({
         st.t += step;
         if (st.t >= FLY_S) {
           st.phase = 'wait';
-          st.waitS = (FISH_ACT.waitMinS + rng() * (FISH_ACT.waitMaxS - FISH_ACT.waitMinS)) * waitMult(hour, storm);
+          const spread = FISH_ACT.waitMaxS - FISH_ACT.waitMinS;
+          st.waitS = (FISH_ACT.waitMinS + rng() * spread) * waitMult(hour, storm) * (1 - haste);
           st.waitLeft = st.waitS;
         }
         return st;
@@ -194,7 +198,7 @@ export function createFishAct({
         tugged: st.tugged,
         slipped: st.slipped,
         why: st.why,
-        ...(st.school === 0 || st.school === 1 ? { school: st.school } : {}),
+        ...(st.school === null ? {} : { school: st.school }),
         throwM: Math.round(st.throwM * 10) / 10,
       };
     },

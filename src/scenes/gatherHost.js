@@ -77,7 +77,7 @@ import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyp
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gathererWord } from '../systems/loot/supportPowers.js';
-import { rareSpawnShare, toolWordAt } from '../systems/gatheringGear.js';
+import { keenMetres, rareSpawnShare, toolWordAt } from '../systems/gatheringGear.js';
 import { createNodeRegrowth } from './nodeRegrowth.js';
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
@@ -102,6 +102,8 @@ const CHIP_S = 6;
  *  a Prospector's veins, PROF0 3.3), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
 export const NODE_MARK_M = 150;
 export const NODE_MARK_MAX = 16;
+/** The most marks with a Keen Eye tool equipped, whose nodes stand in four times the ground: a Prospector's room. */
+const KEEN_MARK_MAX = 32;
 /** NODE-MARKS: a node's glow footprint about its base where its kind names none - metres across (`w`) and up (`h`). */
 export const NODE_MARK_SIZE = Object.freeze({ w: 1.8, h: 1.3 });
 /** GATHER-OW (2026-10-02, Mac: "allow them to appear in the overworld without being overwhelming, maybe a glyph marker
@@ -548,6 +550,7 @@ export function createGatherHost(deps) {
   const specs = (profession) => book.track(profession).specs ?? { 50: null, 100: null };
   /** NODE-MARKS: the marks' one list and the records it is refilled from; what a kind's mark is asked with */
   const _marks = [], _markPool = [];
+  const _keen = new Map();   // how far off the compass marks each kind's nodes, by the equipped tool's Keen Eye
   let groupsAt = /** @type {number|null} */ (null), groupsKept = /** @type {any[]} */ ([]);   // GATHER-OW: the Overworld's groups, as last read - each its pixel and its node's place
   const markCtx = { specs };
 
@@ -1411,11 +1414,14 @@ export function createGatherHost(deps) {
       for (const k of kinds) {   // AUDIT MINE-PERKS: a kind's wider reach for this player (a Prospector's)
         const r = k.markReach?.(markCtx);
         if (r) { walk = Math.max(walk, r.walk); max = Math.max(max, r.max); }
+        const keen = keenMetres(deps.entity(), k.tools ?? []);
+        _keen.set(k, NODE_MARK_M + keen);
+        if (keen) { walk = Math.max(walk, NODE_MARK_M + keen); max = Math.max(max, KEEN_MARK_MAX); }
       }
       const add = (k, n, x, y, z, src, ox = 0, oy = 0, oz = 0) => {   // AUDIT NODE-GLINT: and the frame its pictures stand in (`o`)
         const m = k.mark ? k.mark(n, markCtx) : (k.gone(n) ? null : NODE_MARK_SIZE);
         if (!m) return;
-        const reach = m.reach ?? NODE_MARK_M;
+        const reach = Math.max(m.reach ?? 0, _keen.get(k) ?? NODE_MARK_M);
         const d = Math.hypot(x - pos[0], z - pos[2]);
         if (!(d <= reach)) return;
         const r = _markPool[used] ??= { key: '', profession: '', at: [0, 0, 0], w: 0, h: 0, d: 0, reach: 0, pull: null, quiet: false, origin: [0, 0, 0], pictures: null, node: null, kind: null, src: null };

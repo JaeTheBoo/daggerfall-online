@@ -16,9 +16,13 @@ const giftId = (/** @type {{ id: string, param?: string | number }} */ affix) =>
 /** Whether a tool still works: one worn to nothing gives nothing until it is repaired. @param {any} tool */
 export const toolWorks = (tool) => isGatheringTool(tool) && Number(tool.currentCondition) > 0;
 
+/** Whether a gathering tool lasts: one with affixes stops at nothing and waits for its repair, where a plain one breaks
+ *  for good. @param {any} tool */
+export const toolLasts = (tool) => isGatheringTool(tool) && Array.isArray(tool.affixes) && tool.affixes.length > 0;
+
 /** What `tool`, an equipped item or none, gives. @param {any} tool @returns {ToolGifts} */
 export function toolGiftsOf(tool) {
-  if (!toolWorks(tool) || !Array.isArray(tool.affixes) || !tool.affixes.length) return NO_GIFTS;
+  if (!toolWorks(tool) || !toolLasts(tool)) return NO_GIFTS;
   /** @type {Record<string, number>} */
   const gifts = {};
   for (const affix of tool.affixes) gifts[giftId(affix)] = (gifts[giftId(affix)] ?? 0) + Number(affix.value);

@@ -17,14 +17,15 @@ const turnDeg = (a, b) => {
 
 /**
  * An herb's act.
- * @param {{ kind: 'hand'|'steady', band?: number, botanist?: boolean, gentle?: boolean, wet?: boolean }} o `band` the
- *   attribute band's widening (professionLaw actBand); `wet` rain or thunder over the patch, which narrows the window
+ * @param {{ kind: 'hand'|'steady', band?: number, haste?: number, botanist?: boolean, gentle?: boolean, wet?: boolean }} o
+ *   `band` how much wider the window is (the attribute band, professionLaw actBand, and the tool's Steady Hand); `haste`
+ *   the share of the act the tool's Quick Work saves; `wet` rain or thunder over the patch, which narrows the window
  */
-export function createHerbAct({ kind, band = 1, botanist = false, gentle = false, wet = false }) {
+export function createHerbAct({ kind, band = 1, haste = 0, botanist = false, gentle = false, wet = false }) {
   // the Firmament's `act.herbalism` widens the steady hand's window, or a keystone's price narrows it
   const sky = firmActMult('herbalism');
   const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * sky * (wet ? HERB_ACT.wet : 1);
-  const length = kind === 'hand' ? HERB_ACT.commonS : HERB_ACT.steadyS;
+  const length = (kind === 'hand' ? HERB_ACT.commonS : HERB_ACT.steadyS) * (1 - haste);
   const st = {
     kind,
     t: 0,

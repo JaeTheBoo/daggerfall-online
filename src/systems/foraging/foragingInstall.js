@@ -64,6 +64,11 @@ import { modSetting } from '../modSettings.js';
 import { hudText, popupMessage } from '../notify.js';
 import { addItem } from '../inventory.js';
 import { lowerCondition } from '../equip.js';
+import { equippedTool } from '../gatheringGear.js';
+import { gatheringSlotOf } from '../../characters/gatheringSlots.js';
+import { giftShare, toolGiftsOf, toolLasts } from '../../net/toolGifts.js';
+import { itemLongName } from '../item/itemInfo.js';
+import { t } from '../textManager.js';
 import { isOnlinePage } from '../online/onlineLane.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { survivalOn } from '../survival/switch.js';
@@ -178,8 +183,27 @@ const stats = (entity) => ({
   endurance: liveStat(entity, 'endurance'),
 });
 
-/** LowerCondition(1), then on a break "Your <Tool> broke." and the removal - after DFU's own popup. */
+/** What a use that empties a lasting tool says: the tool stays, and gives nothing until its repair. @param {any} tool */
+const wornOutText = (tool) =>
+  t('gather.tool.wornOut', 'Your {tool} is worn out. It gives nothing until it is repaired.', {
+    tool: itemLongName(tool),
+  });
+
+/** A lasting tool's use (toolGifts.js toolLasts): Long Wear leaves some uses unspent, and at nothing the tool stays. */
+function wearLasting(tool) {
+  if (_random() * (1 + giftShare(toolGiftsOf(tool), 'longWear')) >= 1) return;
+  mintCondition(tool);
+  tool.currentCondition = Math.max(0, tool.currentCondition - 1);
+  if (tool.currentCondition === 0) popupMessage(wornOutText(tool));
+}
+
+/** LowerCondition(1), then on a break "Your <Tool> broke." and the removal - after DFU's own popup. A tool with affixes
+ *  wears its own way (wearLasting). */
 function wear(item, collection, entity) {
+  if (toolLasts(item)) {
+    wearLasting(item);
+    return;
+  }
   lowerCondition(item, 1, entity, (line) => popupMessage(line), collection);
   if ((item.currentCondition ?? 0) > 0) return;
   hudText(brokeMessage(item.templateIndex, item.name));
@@ -203,12 +227,15 @@ export const foragingActRefusal = (templateIndex, skip = null) =>
   foragingRefusal(templateIndex, worldNow(), skip ? [...skip, ...ACT_KEEPS_NO_HOURS] : ACT_KEEPS_NO_HOURS); // PROF2: a dungeon vein skips the surface's checks
 /** PROF7 (FORAGE0 14.3): a tool not Foraging's asks the same checks of the same world, with its own lines. */
 export const actChecksRefusal = (order, lines) => checksRefusal(order, lines, worldNow());
-/** PROF1 (FORAGE0 14.1): which tool an act draws - the first of its kind in the pack, in the pack's order (as DFU's
- *  ItemCollection finds it), one not yet broken. */
-export const foragingToolIn = (entity, templateIndex) =>
-  (Array.isArray(entity?.items)
-    ? entity.items.find((it) => it?.templateIndex === templateIndex && (it.currentCondition ?? 1) > 0)
-    : null) ?? null;
+/** PROF1 (FORAGE0 14.1): which tool an act draws - the equipped one of its kind, else the first of its kind in the pack,
+ *  in the pack's order (as DFU's ItemCollection finds it) - one not yet broken. */
+export function foragingToolIn(entity, templateIndex) {
+  const usable = (it) => it?.templateIndex === templateIndex && (it.currentCondition ?? 1) > 0;
+  const slot = gatheringSlotOf(templateIndex);
+  const equipped = slot === null ? null : equippedTool(entity, slot);
+  if (usable(equipped)) return equipped;
+  return (Array.isArray(entity?.items) ? entity.items.find(usable) : null) ?? null;
+}
 /** PROF1 (FORAGE0 14.1): a completed act wears its tool by one, as a Foraging use does - the break Foraging's two
  *  notices ("Your Sickle broke." after DFU's popup). */
 export const wearForagingTool = (item, entity) => {

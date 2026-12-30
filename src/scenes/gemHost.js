@@ -20,6 +20,7 @@ import {
   tierOpen,
 } from '../net/professionLaw.js';
 import { createMineAct } from '../systems/mineAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { actChecksRefusal, foragingActRefusal, foragingToolIn } from '../systems/foraging/foragingInstall.js';
 import { gemNodeName, gemNodeVerb } from '../systems/professions/gemNodeWords.js';
@@ -244,10 +245,14 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
     start(node, plan, { entity, rank }) {
       const refusal = foragingActRefusal(FT.PickAxe, node.what === DEEP_GEM_VEIN ? DUNGEON_SKIP : null);
       if (refusal) return { refused: refusal };
+      const help = actHelp(entity, 'gemvein');
       return {
         act: createMineAct({
           tier: node.tier,
-          band: pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }),
+          band:
+            pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }) +
+            help.steady,
+          haste: help.haste,
           master: rank('mining') >= PROF_RANK_MAX,
           gentle: getPref('gentleActs') === true,
         }),

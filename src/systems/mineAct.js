@@ -36,9 +36,6 @@
 import { MINE_ACT, strikesFor } from '../net/professionLaw.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
-/** AUDIT GATHER-FEEL LANDING: the swing still to run once its blow has landed (s) - the hit frame, MELEE_HIT_SHARE in. */
-const MINE_REST_S = MINE_ACT.swingS * (1 - MELEE_HIT_SHARE);
-
 /** The five points on a node's face, degrees from its centre ([yaw, pitch]) - inside MINE_ACT's box. */
 export const MINE_POINTS = Object.freeze([
   Object.freeze([0, 0]),
@@ -52,11 +49,15 @@ export const MINE_POINTS = Object.freeze([
 export const aimOff = (aim, point) => Math.hypot((aim?.yaw ?? 99) - point[0], (aim?.pitch ?? 99) - point[1]);
 
 /**
- * @param {{ tier: number, band?: number, master?: boolean, gentle?: boolean, rng?: () => number }} o `band` the Pick-Axe's
- *   attribute band's widening (professionLaw pickAxeBand)
+ * @param {{ tier: number, band?: number, haste?: number, master?: boolean, gentle?: boolean, rng?: () => number }} o
+ *   `band` how much longer the glint waits (the attribute band, professionLaw pickAxeBand, and the tool's Steady Hand);
+ *   `haste` the share of each swing the tool's Quick Work saves
  */
-export function createMineAct({ tier, band = 1, master = false, gentle = false, rng = Math.random }) {
+export function createMineAct({ tier, band = 1, haste = 0, master = false, gentle = false, rng = Math.random }) {
   const glintS = (master ? MINE_ACT.masterGlintS : MINE_ACT.glintS) * band;
+  const swingS = MINE_ACT.swingS * (1 - haste);
+  /** The swing still to run once its blow has landed (s): the hit frame is MELEE_HIT_SHARE in. */
+  const restS = swingS * (1 - MELEE_HIT_SHARE);
   const need = strikesFor(tier);
   const st = {
     kind: 'mine',
@@ -99,11 +100,11 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false, 
     },
     /** The swing's phase, 0 (none) to 1 (just struck) - the hand draws the strike's frames by it. */
     get swing() {
-      return st.swing > 0 ? st.swing / MINE_ACT.swingS : 0;
+      return st.swing > 0 ? st.swing / swingS : 0;
     },
     /** GATHER-FEEL: seconds until the swing under way lands its blow - 0 once it has, or with none under way. */
     get landsIn() {
-      return Math.max(0, st.swing - MINE_REST_S);
+      return Math.max(0, st.swing - restS);
     },
     /**
      * One frame. `attack` - attack pressed this frame (an edge); `aim` - the crosshair's bearing from the node's centre,
@@ -111,9 +112,9 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false, 
      * @param {number} dt @param {{ attack?: boolean, aim?: { yaw: number, pitch: number }|null }} input
      */
     tick(dt, { attack = false, aim = null } = {}) {
-      const aloft = st.swing > MINE_REST_S;
+      const aloft = st.swing > restS;
       st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands
-      if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
+      if (aloft && !(st.swing > restS)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
       st.aim = aim;
       if (!gentle) {
@@ -121,7 +122,7 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false, 
         if (st.glintLeft <= 0) moveGlint();
       }
       if (!attack || st.swing > 0) return;
-      st.swing = MINE_ACT.swingS;
+      st.swing = swingS;
       const onGlint = !gentle && st.glint >= 0 && aimOff(aim, MINE_POINTS[st.glint]) <= MINE_ACT.radiusDeg;
       st.strikes++;
       st.points += onGlint ? 2 : 1;

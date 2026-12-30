@@ -39,6 +39,7 @@ import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';   // STONE-HEAPS: the ground World of Daggerfall's rock fields stand on
 import { createMineAct } from '../systems/mineAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -532,9 +533,11 @@ export function mineKind({ book, lodes = null, marks = null }) {
       // PROF2b: a Motherlode's strike carries the relay's word that it stood on its pixel - none yet, no act
       const watch = n.what === 'motherlode' ? lodes?.watchFor?.(n.lode.x, n.lode.y) ?? null : null;
       if (n.what === 'motherlode' && !watch) return { refused: MOTHERLODE_TEXT.watch };
+      const help = actHelp(entity, 'vein');   // the Pick-Axe's, a Motherlode's work too
       return {
         act: createMineAct({
-          tier: n.tier, band: pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }),
+          tier: n.tier, haste: help.haste,
+          band: pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }) + help.steady,
           master: rank('mining') >= PROF_RANK_MAX, gentle: getPref('gentleActs') === true,
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.PickAxe), profession: 'mining', label: '',

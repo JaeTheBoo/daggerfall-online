@@ -31,6 +31,7 @@ import { haulKey, parseNodeKey, schoolCount, schoolSpots, SCHOOL_R, pixelKey } f
 import { FISH_KEY, actBand, storesFullIn, goneIn, fullWordsIn } from '../net/professionLaw.js';
 import { goodsWhere } from '../net/bagLaw.js'; // BAG1: where the haul went
 import { createFishAct } from '../systems/fishAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT, attributeAverage } from '../systems/foraging/foragingLaw.js';
 import {
   foragingActRefusal,
@@ -254,8 +255,7 @@ export function fishKind({ book, host }) {
     const { pos, dir } = host.eye();
     const l = Math.hypot(dir[0], dir[2]) || 1;
     const at = [pos[0] + (dir[0] / l) * m, pos[2] + (dir[2] / l) * m];
-    for (const s of schoolPlaces())
-      if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return s.k;
+    for (const s of schoolPlaces()) if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return s.k;
     return null;
   }
   /** Where a school rises near the angler, in words, or ''. */
@@ -379,6 +379,7 @@ export function fishKind({ book, host }) {
         hour: host.hour(),
         storm: host.storm(),
         band: actBand(attributeAverage(liveStat(entity, 'intelligence'), liveStat(entity, 'agility'))), // FORAGE0 14.4: the net's pair (fishingCount's)
+        ...actHelp(entity, 'haul'),
         gentle: getPref('gentleActs') === true,
         schoolAt,
         onTug: host.tug ?? null,

@@ -2,8 +2,8 @@
 // The gathering tools a character has equipped, for its own page: which one works a kind of node, what it gives the act,
 // and the word its home signs for the harvest (net/realm/toolWord.js). The home reads the character's save, so a change
 // of tools is saved at once, and the next harvest's word is on the new one.
-import { GATHERING_SLOTS } from '../characters/gatheringSlots.js';
-import { giftShare, toolGiftsOf, slotOfNode, toolInSlot } from '../net/toolGifts.js';
+import { GATHERING_SLOTS, gatheringSlotOf } from '../characters/gatheringSlots.js';
+import { giftShare, slotOfNode, toolGiftsOf, toolInSlot, toolLasts, toolWorks } from '../net/toolGifts.js';
 import { addEquipChangeListener, equipTableOf } from './equip.js';
 import { toolWordFor } from './spawnHome.js';
 
@@ -16,8 +16,28 @@ export function toolForNode(entity, kind) {
   return slot === null ? null : equippedTool(entity, slot);
 }
 
+/** The tool equipped for a node of `kind` where it gives that node anything, or null. @param {any} entity @param {string} kind */
+export function givingTool(entity, kind) {
+  const tool = toolForNode(entity, kind);
+  return toolWorks(tool) && toolLasts(tool) ? tool : null;
+}
+
 /** What the tool equipped for a node of `kind` gives. @param {any} entity @param {string} kind */
 export const giftsForNode = (entity, kind) => toolGiftsOf(toolForNode(entity, kind));
+
+/** What the tool equipped for a node of `kind` gives an act: `steady` the share its Steady Hand widens the timing by,
+ *  `haste` the share of the time its Quick Work saves. @param {any} entity @param {string} kind */
+export function actHelp(entity, kind) {
+  const gifts = giftsForNode(entity, kind);
+  return { steady: giftShare(gifts, 'steadyHand'), haste: giftShare(gifts, 'quickWork') };
+}
+
+/** How many metres farther the compass marks the nodes a tool of `templates` works, by the equipped one's Keen Eye.
+ *  @param {any} entity @param {readonly number[]} templates */
+export function keenMetres(entity, templates) {
+  const slot = gatheringSlotOf(templates[0]);
+  return slot === null ? 0 : (toolGiftsOf(equippedTool(entity, slot)).keenEye ?? 0);
+}
 
 /** What the tool equipped for a node of `kind` gives of Rare spawns, as a share. The page stands by it what no roll of the
  *  home's holds: the schools a net fishes, and the animals the wild sends a knife. @param {any} entity @param {string} kind */

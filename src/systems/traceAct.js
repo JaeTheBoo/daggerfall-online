@@ -60,22 +60,30 @@ export function toLine(x, y, points) {
   for (let i = 1; i < points.length; i++) d = Math.min(d, toSegment(x, y, points[i - 1], points[i]));
   return points.length === 1 ? Math.hypot(x - points[0][0], y - points[0][1]) : d;
 }
-/** A trace's line of `n` points: across the span left to right, the pitch a zigzag drawn by `rng`. */
-export function traceLine(n, rng = Math.random) {
+/** The fewest points a line keeps, however quick the knife: a start, a turn and an end. */
+const FEWEST_POINTS = 3;
+/** A trace's line of `n` points: across `span` degrees left to right, the pitch a zigzag drawn by `rng`.
+ *  @param {number} n @param {() => number} [rng] @param {number} [span] */
+export function traceLine(n, rng = Math.random, span = TRACE_ACT.spanYawDeg) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const x = -TRACE_ACT.spanYawDeg / 2 + (TRACE_ACT.spanYawDeg * i) / Math.max(1, n - 1);
+    const x = -span / 2 + (span * i) / Math.max(1, n - 1);
     out.push(Object.freeze([x, (rng() * 2 - 1) * TRACE_ACT.spanPitchDeg]));
   }
   return Object.freeze(out);
 }
 
 /**
- * @param {{ tier: number, rank?: number, band?: number, gentle?: boolean, rng?: () => number }} o `band` the knife's
- *   attribute band's widening (professionLaw knifeBand)
+ * @param {{ tier: number, rank?: number, band?: number, haste?: number, gentle?: boolean, rng?: () => number }} o `band`
+ *   how much wider the tolerance is (the attribute band, professionLaw knifeBand, and the tool's Steady Hand); `haste`
+ *   the share of the line the tool's Quick Work saves: fewer points on a shorter span, and a shorter gentle hold
  */
-export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng = Math.random }) {
-  const points = traceLine(tracePoints(tier), rng);
+export function createTraceAct({ tier, rank = 0, band = 1, haste = 0, gentle = false, rng = Math.random }) {
+  const short = 1 - haste;
+  const count = Math.max(FEWEST_POINTS, Math.round(tracePoints(tier) * short));
+  const points = traceLine(count, rng, TRACE_ACT.spanYawDeg * short);
+  /** How long the gentle hold lasts (s). */
+  const holdS = TRACE_ACT.gentleS * short;
   const endYaw = points[points.length - 1][0];
   const st = {
     kind: 'trace',
@@ -142,11 +150,7 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
     state: st,
     /** How far the trace has come, 0 to 1 - the points passed against the line's. */
     get progress() {
-      return st.done
-        ? 1
-        : gentle
-          ? Math.min(1, st.held / TRACE_ACT.gentleS)
-          : st.reached / Math.max(1, points.length - 1);
+      return st.done ? 1 : gentle ? Math.min(1, st.held / holdS) : st.reached / Math.max(1, points.length - 1);
     },
     /**
      * One frame. `held` - E held; `aim` - the crosshair's bearing from the body's centre, degrees.
@@ -161,7 +165,7 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
       st.aim = aim;
       if (gentle) {
         st.held = held ? st.held + step : 0;
-        if (st.held >= TRACE_ACT.gentleS) st.done = true;
+        if (st.held >= holdS) st.done = true;
         return;
       }
       if (!st.tracing) {
@@ -200,7 +204,7 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
     report() {
       if (!st.done) return null;
       if (gentle) return { score: 0, clean: false, torn: false, seconds: 0, slips: 0 };
-      const steady = st.seconds >= TRACE_ACT.minS && st.seconds <= TRACE_ACT.maxS;
+      const steady = st.seconds >= TRACE_ACT.minS * short && st.seconds <= TRACE_ACT.maxS; // a shorter line is drawn sooner
       return {
         score: Math.round(st.score * 100) / 100,
         clean: steady && st.score >= TRACE_ACT.clean,

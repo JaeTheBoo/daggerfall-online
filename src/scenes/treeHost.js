@@ -31,6 +31,7 @@ import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
 import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
 import { createChopAct } from '../systems/chopAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -269,10 +270,12 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     start(n, plan, { entity, rank, specs }) {
       const refusal = foragingActRefusal(FT.WoodAxe);
       if (refusal) return { refused: refusal };
+      const help = actHelp(entity, 'tree');
       return {
         act: createChopAct({
           tier: n.tier, rank: rank('logging'), lumberjack: specs('logging')[50] === 'lumberjack',
-          band: woodAxeBand({ intelligence: liveStat(entity, 'intelligence'), strength: liveStat(entity, 'strength') }),
+          band: woodAxeBand({ intelligence: liveStat(entity, 'intelligence'), strength: liveStat(entity, 'strength') }) + help.steady,
+          haste: help.haste,
           gentle: getPref('gentleActs') === true,
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.WoodAxe), profession: 'logging', label: '',

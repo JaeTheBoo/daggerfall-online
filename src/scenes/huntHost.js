@@ -40,6 +40,7 @@ import { trophyBeastName } from '../systems/hunt/trophies.js';   // HUNTERS-MARK
 import { t } from '../systems/textManager.js';
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
 import { createTraceAct } from '../systems/traceAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { actChecksRefusal, foragingToolIn } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
 import { liveStat } from '../systems/statMods.js';
@@ -229,10 +230,12 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
       const used = tool ?? (byPress || null);   // PROF-MENU: a click's or a list's press holds the knife as its Use does
       const refusal = actChecksRefusal(KNIFE_CHECKS, KNIFE_REFUSALS);
       if (refusal) return { refused: refusal };
+      const help = actHelp(entity, 'body');
       return {
         act: createTraceAct({
           tier: b.tier, rank: rank('hunting'),
-          band: knifeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }),
+          band: knifeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }) + help.steady,
+          haste: help.haste,
           gentle: getPref('gentleActs') === true,
         }),
         // the key the meter says to hold - TOUCH-HOLD: none when the knife's Use holds it, as the Sickle's holds the steady
@@ -262,7 +265,7 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
       if (!rep) return '';
       if (rep.clean) return ' (a clean pelt)';
       if (rep.torn) return ' (a torn pelt, its part lost)';
-      if (rep.score >= TRACE_ACT.clean) return rep.seconds < TRACE_ACT.minS ? ' (a true line, too quick for a clean pelt)' : ' (a true line, too slow for a clean pelt)';
+      if (rep.score >= TRACE_ACT.clean) return rep.seconds > TRACE_ACT.maxS ? ' (a true line, too slow for a clean pelt)' : ' (a true line, too quick for a clean pelt)';
       return '';
     },
     title: () => 'Hunter',

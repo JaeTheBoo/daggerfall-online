@@ -23,6 +23,7 @@ import { mixEffectById } from '../net/mixLaw.js';
 import { natureStandsAt, insideRocks } from '../world/terrain/terrainNature.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { createHerbAct } from '../systems/herbAct.js';
+import { actHelp, givingTool } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -108,7 +109,18 @@ export function standPatches({
   const clear = verge ? (x, z) => verge(x, z, PATCH_MARK.w / 2) : null;
   /** @type {{ flats: any[], claimed: Set<number> } | null} the forest's free trees, read at the first tree's herb */
   let woods = null;
-  for (const p of herbPatches({ x: px, y: py, day, seed, tables, climate, region, confirmed, seasonalEye, rareShare })) {
+  for (const p of herbPatches({
+    x: px,
+    y: py,
+    day,
+    seed,
+    tables,
+    climate,
+    region,
+    confirmed,
+    seasonalEye,
+    rareShare,
+  })) {
     const key = nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot, w });
     const own = { key, slot: p.slot, herb: p.herb, tier: p.tier, offSeason: p.offSeason };
     if (TREE_HERBS.has(p.herb)) {
@@ -298,17 +310,21 @@ export function herbKind({ book }) {
       const kind = common ? 'hand' : 'steady';
       const basket = foragingToolIn(entity, FT.Basket);
       const sickle = common ? null : foragingToolIn(entity, FT.Sickle);
+      // the equipped tool gives its affixes to every herb, so it wears at every herb
+      const giving = givingTool(entity, 'herb');
+      const help = actHelp(entity, 'herb');
       return {
         act: createHerbAct({
           kind,
-          band: actBand(liveStat(entity, 'intelligence')),
+          band: actBand(liveStat(entity, 'intelligence')) + help.steady,
+          haste: help.haste,
           botanist: book.track('herbalism').specs?.[50] === 'botanist',
           gentle: getPref('gentleActs') === true,
           wet: herbsWet(),
         }),
         harvest: plan.harvest,
         tool: sickle ?? basket,
-        wears: [basket, sickle].filter(Boolean),
+        wears: [...new Set([basket, sickle, giving])].filter(Boolean),
         profession: 'herbalism',
         // the steady hand's key, which E's start must hold to the end (a Use holds it itself: no key to name)
         label: kind === 'steady' && !used ? keyLabel('Interact') : '',

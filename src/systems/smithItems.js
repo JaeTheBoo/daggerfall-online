@@ -151,6 +151,8 @@ import { seededRng } from './wind/wind.js';
 import { createForagingItem } from './foraging/foragingInstall.js';
 import { mintDish, isDish } from './cookItems.js'; // PROF9: the fire's dishes
 import { mintSocketKit } from './socketKitItems.js';
+import { toolLasts } from '../net/toolGifts.js';
+import { t } from './textManager.js';
 import { wearCondition } from '../net/marketLaw.js'; // MARKET-LOOK: a market piece at its wear
 
 /** DFU's metal names by material (itemInfo.js MATERIAL_NAMES' first ten) - a kit's word and its dye. */
@@ -594,6 +596,7 @@ export const reforgeItem = (item, index, seed) =>
  *  MEND-AIM: never an arrow - it is shot and spent, and DFU mints it at condition 0, so every kit reached for it first. */
 export function kitMends(m, item) {
   if (item?.templateIndex === ARROW_TEMPLATE) return false;
+  if (toolLasts(item)) return true; // a gathering tool with affixes: a kit of any metal
   if (m === FIELD_KIT && item?.maxCondition > 0) return item.group === 'Weapons' || item.group === 'Armor'; // REPAIR-EASE: any metal
   if (!item || !Number.isInteger(m) || !(item.maxCondition > 0)) return false;
   if (item.group === 'Weapons') return item.material === m;
@@ -602,8 +605,10 @@ export function kitMends(m, item) {
 }
 /** KIT-CEILING: the condition no kit mends a piece past - three quarters of it (recipeLaw.js KIT_CEILING), ROUNDED DOWN:
  *  an Iron Dagger's 50 stops at 37 (74%), never 38 (76% - the overhaul's sharp band, pcaao.js, the smith's to give).
- *  CRAFT5: `kit` the kit's own reach - a Superior or Masterwork kit's nine tenths (recipeLaw.js kitReach). */
-export const kitCeiling = (it, kit = null) => Math.floor(it.maxCondition * kitReach(kit));
+ *  CRAFT5: `kit` the kit's own reach - a Superior or Masterwork kit's nine tenths (recipeLaw.js kitReach). A gathering
+ *  tool with affixes is made whole. */
+export const kitCeiling = (it, kit = null) =>
+  toolLasts(it) ? it.maxCondition : Math.floor(it.maxCondition * kitReach(kit));
 /** AUDIT ECON R2: WHETHER A KIT HAS ANYTHING TO GIVE A PIECE - more than a hundredth of its condition below the ceiling.
  *  A piece a kit mended stops AT the ceiling, and a blow later stood a point or two under it: worn, it came first in
  *  the order, and the hotbar, the classic pack's no-art fallback and the chooser's focused first row spent a whole kit
@@ -612,8 +617,8 @@ export const kitGives = (it, kit = null) =>
   kitCeiling(it, kit) - it.currentCondition > Math.floor(it.maxCondition / 100);
 /**
  * MEND-AIM: THE PIECES A KIT COULD MEND in `items`, in the order it takes them unaimed - what is WORN first (the player's
- * own gear, never a piece of loot carried to sell), then the rest, each the lowest share of its condition left first.
- * Empty for anything but a kit, and for a kit with nothing of its metal wanting mending.
+ * own gear, never a piece of loot carried to sell), then the rest, each the lowest share of its condition left first,
+ * and the gathering tools after all gear. Empty for anything but a kit, and for a kit with nothing of its metal wanting mending.
  * @param {any} kit
  * @param {any[]} items
  */
@@ -622,11 +627,11 @@ export function repairKitTargets(kit, items) {
   const metal = kit.fieldKit === true ? FIELD_KIT : kit.kitMetal; // REPAIR-EASE: a field kit mends any metal, by less
   return items
     .filter((it) => it !== kit && kitMends(metal, it) && kitGives(it, kit)) // KIT-CEILING: below it, by more than a hundredth (CRAFT5: the kit's own)
-    .sort(mendOrder); // MEND-WORN: the order's one home, Repairs Objects' too (itemTemplates.js)
+    .sort((a, b) => Number(toolLasts(a)) - Number(toolLasts(b)) || mendOrder(a, b)); // MEND-WORN: the order's one home, Repairs Objects' too (itemTemplates.js)
 }
 /**
  * A KIT USED (PROF0 9.3: "repairs 25% of an item's condition, once"): the piece it is AIMED at (MEND-AIM), or unaimed the
- * first of repairKitTargets - mended by a quarter of its condition (a field kit's 15%), never past the ceiling
+ * first of repairKitTargets that is no gathering tool (a kit is spent on one only where the player names it) - mended by a quarter of its condition (a field kit's 15%), never past the ceiling
  * (KIT-CEILING); the kit spent out of `items`, the list it lives in. The pieces are `pack`'s (the list itself, unless
  * the host hands the player's own). Answers the item mended, its share before and after, and the two as the card
  * prints them (`from`, `to`), or null when nothing of the metal wants mending, or the aim is at a piece the kit cannot
@@ -638,15 +643,13 @@ export function repairKitTargets(kit, items) {
 export function useRepairKit(kit, items, { target = null, pack = items } = {}) {
   if (!Array.isArray(items)) return null;
   const want = repairKitTargets(kit, pack);
-  const it = target == null ? want[0] : want.includes(target) ? target : null;
+  const it = target == null ? want.find((piece) => !toolLasts(piece)) : want.includes(target) ? target : null;
   if (!it) return null;
   const before = conditionShare(it),
     from = conditionPercentage(it),
     was = it.currentCondition;
-  it.currentCondition = Math.min(
-    kitCeiling(it, kit),
-    it.currentCondition + Math.ceil(it.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),
-  ); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's
+  const share = toolLasts(it) ? 1 : kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR;
+  it.currentCondition = Math.min(kitCeiling(it, kit), it.currentCondition + Math.ceil(it.maxCondition * share)); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's
   mendTold(kit, [it]);
   creditOwnMend(it, was); // MEND-THIRD: a kit is its owner's own mend - a third of it past a found piece's mark sells
   const i = items.indexOf(kit);
@@ -677,8 +680,10 @@ export const kitMetalName = (kit) => METALS[kit?.kitMetal] ?? 'its metal';
 export const MEND_WHICH_TEXT = 'Mend which?';
 /** MEND-AIM: a piece's row in the chooser - "Iron Longsword 42% (worn)" - AUDIT ECON R2: the percentage the card prints
  *  (DFU's ConditionPercentage, truncated), never a rounding of it a point above. */
-export const mendTargetLabel = (it) =>
-  `${itemLongName(it)} ${conditionPercentage(it)}%${it.equipSlot != null ? ' (worn)' : ''}`;
+export function mendTargetLabel(it) {
+  const held = toolLasts(it) ? ` (${t('gather.tool.equipped', 'equipped')})` : ' (worn)';
+  return `${itemLongName(it)} ${conditionPercentage(it)}%${it.equipSlot != null ? held : ''}`;
+}
 
 /** A kit used from the pack (useItem.js's delegate arm): the piece it is aimed at (`target`), or the first of
  *  repairKitTargets, mended - or the kit kept and said so. MEND-AIM: a host that can ask (`chooseTarget`, both packs)
@@ -692,7 +697,7 @@ export function repairKitUse(item, collection, { target = null, chooseTarget = f
     // AUDIT ECON R1: ONE piece to mend while the ceiling holds another back still asks - one row, and Keep. The ceiling
     // took a worn cuirass at 80% out of the choices and left a flail carried to sell at 20%, and the kit went on the
     // flail unasked: MEND-AIM's own complaint, which its chooser answered while both were in it
-    if (targets.length > 1 || (targets.length === 1 && kitHeldBack(item, pack).length > 0))
+    if (targets.length > 1 || (targets.length === 1 && (toolLasts(targets[0]) || kitHeldBack(item, pack).length > 0)))
       return { kind: 'chooseTarget', item, targets, title: MEND_WHICH_TEXT, labels: targets.map(mendTargetLabel) };
   }
   const done = useRepairKit(item, collection, { target, pack });

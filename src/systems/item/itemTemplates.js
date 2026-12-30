@@ -14,6 +14,7 @@ import {
   WEAPON_CONDITION_POOL,
 } from '../../characters/weapons.js'; // AUDIT 23 (items-5); AUDIT 68 S27-weightForMaterial-dup: ItemBuilder's value ladder and the Weapons enum, one home each; WEAPON-POOL: the one pool
 import { GROUP_TEMPLATE_INDICES, plantItemGroup } from './itemTemplatesData.js';
+import { isGatheringSlot } from '../../characters/gatheringSlots.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
@@ -288,7 +289,8 @@ export const conditionPercentage = (item) =>
 
 /** A piece's condition as a share of its maximum - the mend order's key, and a kit's before and after. */
 export const conditionShare = (item) => item.currentCondition / item.maxCondition;
-const wornFirst = (item) => (item.equipSlot != null ? 1 : 0);
+/** An equipped gathering tool is no worn gear: it waits with the pack's. */
+const wornFirst = (item) => (item.equipSlot != null && !isGatheringSlot(item.equipSlot) ? 1 : 0);
 /** THE MEND ORDER. MEND-AIM's (2026-09-30, kurkku on Discord: "always repairing the most worn piece of equipment means
  *  fixing arrows or random loot you picked up most of the time"), one home since MEND-WORN gave Repairs Objects the
  *  same answer: what is WORN first - the player's own gear, never a piece of loot carried to sell - then the rest,
