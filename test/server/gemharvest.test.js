@@ -73,6 +73,20 @@ async function atNow(body) {
   }
 }
 
+/** Runs `body` with the service's dice drawn from a seed, the same each time. @template T
+ *  @param {number} seed @param {() => Promise<T>} body @returns {Promise<T>} */
+async function withDice(seed, body) {
+  const rolls = seededRng(seed);
+  const dice = mock.method(globalThis.crypto, 'getRandomValues', (/** @type {Uint8Array} */ bytes) =>
+    bytes.set(Array.from(bytes, () => Math.floor(rolls() * 256))),
+  );
+  try {
+    return await body();
+  } finally {
+    dice.mock.restore();
+  }
+}
+
 /**
  * The service with a judge that reads `ground` everywhere, `parts` set on the switches, and a gatherer of `rank` in
  * Mining and Logging. @param {any} ground
@@ -251,7 +265,7 @@ test("a gem vein gives one gem whatever the gatherer's Firmament, and an Amber T
     assert.ok(sum(raised) > sum(plain), `${sum(raised)} logs over ${sum(plain)}`);
   }));
 
-test("the Gatherer affix gives one more log of a tree now and then, never past its most, and never a second gem of a vein", () =>
+test('the Gatherer affix gives one more log of a tree now and then, never past its most, and never a second gem of a vein', () =>
   atNow(async () => {
     const [, corner, mountain, wood] = PLACES[1];
     const TREES = 150;
@@ -261,19 +275,18 @@ test("the Gatherer affix gives one more log of a tree now and then, never past i
       const rig = await stand(ground, { parts: { unknownGems: 'off' }, rank: 60 });
       const counts = [];
       for (const [index, node] of nodesNear(corner, kind, ground, nodesOf, count).entries()) {
-        const rolls = seededRng(index + 1);
-        const dice = mock.method(globalThis.crypto, 'getRandomValues', (/** @type {Uint8Array} */ bytes) =>
-          bytes.set(Array.from(bytes, () => Math.floor(rolls() * 256))),
-        );
-        counts.push((await rig.harvest(node.key, ground, { act: { gatherer } })).body.qty);
-        dice.mock.restore();
+        const { body } = await withDice(index + 1, () => rig.harvest(node.key, ground, { act: { gatherer } }));
+        counts.push(body.qty);
       }
       return counts;
     };
     const plain = await given(wood, AMBER_TREE, amberTrees, TREES, 0);
     const more = (await given(wood, AMBER_TREE, amberTrees, TREES, 1000)).map((logs, index) => logs - plain[index]);
     const extra = more.filter((logs) => logs === 1).length;
-    assert.ok(more.every((logs) => logs === 0 || logs === 1), 'one more, or none');
+    assert.ok(
+      more.every((logs) => logs === 0 || logs === 1),
+      'one more, or none',
+    );
     assert.ok(extra > TREES * 0.12 && extra < TREES * 0.4, `${extra} of ${TREES}, about one in four`);
     assert.deepEqual(await given(mountain, GEM_VEIN, gemVeins, 25, 1000), Array(25).fill(1));
   }));
@@ -432,7 +445,21 @@ test("the switches: veins shut to everyone at off, to all but developers at dev,
         { character: rig.gatherer.character },
         rig.gatherer.secret,
       );
-      assert.deepEqual(tables.body.gems, { veins: open, enemyShare: 12, crafting: true, sockets: true, chain: true, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true }, `${state}`);
+      assert.deepEqual(
+        tables.body.gems,
+        {
+          veins: open,
+          enemyShare: 12,
+          crafting: true,
+          sockets: true,
+          chain: true,
+          spellCost: true,
+          newAffixes: true,
+          harderEnemies: true,
+          toolAffixes: true,
+        },
+        `${state}`,
+      );
       const { body } = await rig.harvest(vein.key, mountain);
       assert.equal(body.error ?? null, open ? null : 'prof-gems-off', state);
     }
@@ -455,9 +482,9 @@ test('an ore vein holds gems only while gem veins are shut', () =>
     const gemsOf = async (/** @type {string} */ state) => {
       const rig = await stand(mountain, { parts: { gemVeins: state }, rank: 100 });
       let gems = 0;
-      for (const vein of nodesNear(corner, 'vein', mountain, veins, 60)) {
-        const { body } = await rig.harvest(vein.key, mountain, { act: { glints: 9, clean: true } });
-        if (body.gem) gems++;
+      for (const [index, vein] of nodesNear(corner, 'vein', mountain, veins, 60).entries()) {
+        const struck = () => rig.harvest(vein.key, mountain, { act: { glints: 9, clean: true } });
+        if ((await withDice(index + 1, struck)).body.gem) gems++;
       }
       return gems;
     };
