@@ -274,7 +274,7 @@ test('SEAT1d THE HOSTS BY SOURCE: the service\'s routes and the Turning\'s write
   assert.match(mk, /const tt = high == null \? null : await titheAt\(db, nowS, Number\(a\.region\), rowBoard\(a\), env\);/);
   const pr = rd('server-account/src/professions.js');
   assert.match(pr, /pixelGround && seatsOpenFor\(player, env\) \? levyAt\(db, nowS, region, \[n\.x, n\.y\], env\) : null,/);   // PIN MOVED (GATHER-SPEED): asked beside the ground and the track, at once
-  assert.match(pr, /\.bind\(player\.id, rid, nonce, character, key2, day, node, kind, profession, kept, ROOM,/);   // PIN MOVED (BAG1): the bound is the Stores' or the bag's carried count's (ROOM)
+  assert.match(pr, /\.bind\(player\.id, rid, nonce, character, key2, day, rowKey, kind, profession, kept, ROOM,/);   // PIN MOVED (BAG1): the bound is the Stores' or the bag's carried count's (ROOM)
   const w = rd('src/scenes/world.js');
   assert.match(w, /else if \(hub\) townTalk\.say\(hubArrivalLine\(hub\), 5\);\n\s*if \(seat\) seatEdicts\.arrived\(seat\);/);
   assert.match(w, /seatShopFactor: \(b\) => seatEdicts\.shopFactor\(b\),/);
