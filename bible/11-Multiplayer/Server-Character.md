@@ -1380,9 +1380,11 @@ page reads the mode its home's boot told (`src/systems/homeClaims.js`); under `l
 pack itself, at once, as before.
 
 **A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
-One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A
-change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece
-had (`madeWorn`), so that rise is no mend.
+One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. The word
+goes to the character that asked for the work: the same request from another of the account is answered with none
+(`server-account/src/madeWords.js` `madeWordOf`, `test/net/madeword_character.test.js`). A change the prover proved
+goes in the next frame, with the wear it left: a temper keeps the share of wear the piece had (`madeWorn`), so that
+rise is no mend.
 
 **An answer the page never heard.** A pack frame's answer can be lost on its way back, by a dropped socket or a
 frame past the page's wait. The page then holds the crafted piece with no id and asks for it again, its record spent

@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct302'; // acct302: a Master's work spends 1,000 Arcane Essence, not 10 (src/net/masterLaw.js MASTER_ESSENCE). No migration. Deploy it before the site: an older page shows the old price, and its press is refused as short.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct302: a Master's work spends 1,000 Arcane Essence, not 10 (src/net/masterLaw.js MASTER_ESSENCE). No migration. Deploy it before the site: an older page shows the old price, and its press is refused as short.",
+    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct302\"\n",
+    "old": "ACCOUNT_VERSION = \"acct303\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",
