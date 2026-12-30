@@ -89,6 +89,7 @@
     "new": "  return (worn + tool) / 100;",
     "tests": [
       "test/net/gathererlaw.test.js",
+      "test/net/toolgifts.test.js",
       "test/server/harvest_tools.test.js"
     ],
     "why": "Clothing and a tool give one more material at most 40 times in 100."

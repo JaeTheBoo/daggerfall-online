@@ -20,7 +20,7 @@ import { toolWord, toolWordTrue } from '../../src/net/realm/toolWord.js';
 import { createForagingItem } from '../../src/systems/foraging/foragingInstall.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
 import { setJewelPart } from '../../server-account/src/jewelParts.js';
-import { nodeOfRow, takenNodes } from '../../server-account/src/harvestTool.js';
+import { growsBack, nodeOfRow, takenNodes } from '../../server-account/src/harvestTool.js';
 
 const KEY = 'vault-key-for-the-tool-harvests';
 const NOW = utcDay(T0) * 86_400 + 4 * 3600;
@@ -298,6 +298,11 @@ for (const [where, left, region] of /** @type {[string, number, number][]} */ ([
       assert.match(gems.extra, /^gem:/);
       assert.deepEqual([gems.qty, gems.extraQty], [1, 1]);
     }));
+
+test('only a tree and a herb patch can grow back, and never an Amber Tree', () => {
+  const kinds = ['tree', 'herb', 'ambertree', 'vein', 'boulder', 'dvein', GEM_VEIN, 'haul', 'body'];
+  assert.deepEqual(kinds.filter(growsBack), ['tree', 'herb']);
+});
 
 test('the day’s nodes as a page reads them: one that grew back stands until its second harvest', () => {
   const row = (/** @type {string} */ node, regrown = 0) => ({ node, kind: 'logs', regrown });

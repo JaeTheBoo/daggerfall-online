@@ -192,6 +192,8 @@ test('a tool with affixes stops at nothing and stays in its slot; Long Wear leav
   assert.deepEqual([tool.currentCondition, said.length, entity.items.includes(tool)], [0, 1, true]);
   assert.match(said[0], /worn out/);
   assert.notEqual(tool.equipSlot ?? null, null, 'still in its slot');
+  wearForagingTool(tool, entity);
+  assert.equal(tool.currentCondition, 0, 'and never less than nothing');
   const other = affixed(GATHERING_TOOL.Sickle, [{ id: 'toolYield', value: 5 }], 2);
   _setForagingRandomForTests(() => 0.99);
   wearForagingTool(other, wearing(other));
