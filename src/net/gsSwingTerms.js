@@ -18,7 +18,7 @@ function pressOf(use) {
 
 /**
  * The terms of the swing `weapon` (a PlayerWeapon) is striking with now, its way `way` (the machine's state at the
- * hit). A technique's blow is its lead hand's, so it names no off hand.
+ * hit). A technique's blow names the off hand too where the off hand's weapon carries it.
  * @param {any} weapon @param {string|null|undefined} [way]
  * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number }}
  */
@@ -31,7 +31,8 @@ export function gsSwingTerms(weapon, way = weapon?.machine?.state) {
   if (blow && typeof blow.id === 'string') {
     out.tc = blow.id;
     out.tu = pressOf(blow.use && typeof blow.use === 'object' ? blow.use : blow);
-  } else if (weapon?.offStrike) out.oh = 1;
+  }
+  if (weapon?.offStrike) out.oh = 1;
   return out;
 }
 

@@ -130,8 +130,8 @@ let _s = fresh();
 
 /** The item a technique is read from: the weapon in the hand that swings (DFU's used hand - PlayerWeapon.weapon, the equip
  *  table's own object), or bare-handed the Gauntlets worn, a werebeast's claws too. TWO-HANDS (AUDIT): with both hands
- *  up, the LEAD's - a technique is always the lead hand's (PlayerWeapon.techniqueStrike), and the off hand's blows must not
- *  swap the chip or cancel an aim. */
+ *  up, the LEAD's: the off hand's blows must not swap the chip or cancel an aim. A pair's off hand answers with its own
+ *  line where the lead has none (techniqueInHand). */
 export function techniqueItem(entity, pw) {
   return heldWeapon(pw) ?? entity?.equip?.slots?.[EQUIP_SLOTS.Gloves] ?? null;
 }
@@ -141,32 +141,44 @@ function heldWeapon(pw) {
   const weapon = pw?.restingWeapon ?? pw?.weapon ?? null;
   return weapon?.werecreatureClaws ? null : weapon;
 }
-/** The technique in hand - { id, value, tech, item, known } - or null. Read whatever the ladder's switch says (the
- *  refusal says it: a piece found under the ladder keeps its line, and sleeps with it off). AUDIT TECH-FX: the HUD asks
+/** The technique in hand - { id, value, tech, item, known, side } - or null: the lead hand's line, else the line on a
+ *  pair's off hand (`side` that hand, null for the lead's), else a held path's signature. Read whatever the ladder's
+ *  switch says (the refusal says it: a piece found under the ladder keeps its line, and sleeps with it off). The HUD asks
  *  it every frame, so the last answer is kept while nothing it was read from has moved (the piece, its line, the line's
- *  technique and value, whether it is known) - a snapshot no caller writes, so one is as good as another. */
+ *  technique and value, whether it is known, its hand) - a snapshot no caller writes, so one is as good as another. */
 let _handMemo = null;
 let _sigMemo = null;
 export function techniqueInHand(entity, pw) {
-  const item = techniqueItem(entity, pw);
-  const line = techniqueLineOf(item);
+  const leadItem = techniqueItem(entity, pw);
+  const leadLine = techniqueLineOf(leadItem);
+  const side = leadLine ? null : (pw?.offHand ?? null);
+  const item = side ? pw.handItem(side) : leadItem;
+  const line = side ? techniqueLineOf(item) : leadLine;
   const tech = line ? techniqueById(line.param) : null;
-  if (!tech) return signatureInHand(entity, pw, item);
+  if (!tech) return signatureInHand(entity, pw, leadItem);
   // AUDIT MARTIAL L4 L6: a found line SLEEPS with the ladder off (Loot-II law 6), so the key is free - a held path's
   // signature answers it; with none, the line's own refusal says why
   if (!lootRarityOn()) {
-    const sig = signatureInHand(entity, pw, item);
+    const sig = signatureInHand(entity, pw, leadItem);
     if (sig) return sig;
   }
   const known = rarityKnown(item),
     h = _handMemo;
-  if (h && h.item === item && h.line === line && h.id === line.param && h.value === line.value && h.known === known)
+  if (
+    h &&
+    h.item === item &&
+    h.line === line &&
+    h.id === line.param &&
+    h.value === line.value &&
+    h.known === known &&
+    h.side === side
+  )
     return h.hand;
-  const hand = { id: line.param, value: line.value, tech, item, known };
-  _handMemo = { item, line, id: line.param, value: line.value, known, hand };
+  const hand = { id: line.param, value: line.value, tech, item, known, side };
+  _handMemo = { item, line, id: line.param, value: line.value, known, side, hand };
   return hand;
 }
-/** MARTIAL3 (bible/05-Combat/Martial-Specialisations.md section 6): THE SIGNATURE IN HAND - with no line on the piece, my
+/** MARTIAL3 (bible/05-Combat/Martial-Specialisations.md section 6): THE SIGNATURE IN HAND - with no line in either hand, my
  *  held martial path's signature, when the weapon in hand is one of its pair's families (the bare hand Hand-to-Hand's,
  *  whatever gloves are worn, and a werebeast's claws the same). The owner: "Technique key, when
  *  free" - a line on the weapon wins. Its `value` is none (a signature is its base, as a line's power is its own),
@@ -178,7 +190,7 @@ function signatureInHand(entity, pw, item) {
   if (!tech) return null;
   const h = _sigMemo;
   if (h && h.item === item && h.tech === tech) return h.hand;
-  const hand = { id: tech.id, value: 0, tech, item, known: true, signature: tech.path };
+  const hand = { id: tech.id, value: 0, tech, item, known: true, side: null, signature: tech.path };
   _sigMemo = { item, tech, hand };
   return hand;
 }
@@ -541,7 +553,7 @@ function aimAt(tech, cam, collider, foes) {
  *   collider       the host's collider (raycast / surfaceHit, and the terrain's surfaceAt / heightAt - rayHit)
  *   held           the key, held this frame
  *   ready          the rig's own gate - drawn, no spell, no cast, no climb, no equip pause, no act's tool, not paralyzed
- *   startSwing(s)  start the machine's strike `s` (and the arm's): true when it began
+ *   startSwing(s, side)  start strike `s` (and the arm's) with the hand `side` (null the lead): true when it began
  *   cancel         the press that sets an aim aside (ActivateCenterObject held - the drawn bow's own un-draw)
  *   paralyzed      the body is held: a swing's or a shot's clock stops with the machine (AUDIT TECH1)
  *   blocked        a window holds the world (the host's gamePaused): the key, the aim and the clock with it (AUDIT TECH1)
@@ -664,7 +676,7 @@ export function refusal(hand, ctx, key = 1) {
   const t = hand.tech;
   if (t.mech === 'rain' || t.mech === 'pierce') {
     if (!ctx.door?.fireArrow) return NOT_HERE_TEXT;
-    if (ammoCountFor(ctx.entity.items, pw.weapon) < 1) return NO_AMMO_TEXT;
+    if (ammoCountFor(ctx.entity.items, hand.item) < 1) return NO_AMMO_TEXT;
   }
   if (t.mech === 'leap' || t.mech === 'dash') {
     const m = ctx.door?.motor?.();
@@ -713,7 +725,7 @@ function execute(hand, ctx, target) {
   if (t.mech === 'swing') {
     const blow = swingBlow(hand.id, hand.value, ctx.cam, { use, backs: backsAt(ctx.cam?.feet) }); // TECH-BACKSTAB: read at the press
     pw.techniqueBlow = blow;
-    if (!ctx.startSwing?.(t.strike)) {
+    if (!ctx.startSwing?.(t.strike, hand.side)) {
       pw.techniqueBlow = null;
       return;
     }
@@ -724,7 +736,7 @@ function execute(hand, ctx, target) {
   }
   if (t.mech === 'rain' || t.mech === 'pierce') {
     pw.techniqueBlow = null;
-    if (!ctx.startSwing?.('StrikeDown')) return;
+    if (!ctx.startSwing?.('StrikeDown', hand.side)) return;
     pay(hand, ctx, use);
     _s.act = { kind: 'shot', hand, target, pw, t: 0, loosed: false, weapon: pw.weapon, use };
     cue(hand, 'release', ctx); // TECH-FX
@@ -821,12 +833,14 @@ function stepAct(dt, ctx) {
     const m = ctx.door?.motor?.();
     const landed = !m || (a.t > 0.08 && m.grounded);
     // the strike is started to land WITH the body: when the time left in the air is the swing's own time to its hit
-    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
+    const hitAt = (a.hitAt ??= strikeHitAt(pw, a.hand.tech.strike, a.hand.side)); // AUDIT TECH-FX: asked once a flight (its copy of the machine was a frame's garbage)
     if (!a.struck && (landed || a.time - a.t <= hitAt || a.t > a.time + 0.6)) {
       a.struck = true;
       // AUDIT TECH1: the swing's own gate at the strike, as at the press - sheathed, a spell readied, paralyzed, the weapon
       // changed in the air: no blow (a bow swapped in would have looked a plain shot on landing)
-      if (!ctx.ready || techniqueInHand(ctx.entity, pw)?.item !== a.hand.item) {
+      // asked of the key the flight's own technique answers: a path's signature is the lead's beside a lined off hand
+      const handNow = handOfKey(a.hand.signature ? 2 : 1, ctx.entity, pw);
+      if (!ctx.ready || handNow?.item !== a.hand.item) {
         endAct(pw);
         return;
       }
@@ -846,7 +860,8 @@ function stepAct(dt, ctx) {
       );
       pw.techniqueBlow = blow;
       // TECH-FX: the landing's strike knows where the body left (`from` - a Lunge's trail runs from it)
-      if (ctx.startSwing?.(a.hand.tech.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from };
+      if (ctx.startSwing?.(a.hand.tech.strike, handNow.side))
+        _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from };
       else {
         pw.techniqueBlow = null;
         _s.act = null;
@@ -854,12 +869,13 @@ function stepAct(dt, ctx) {
     }
   }
 }
-/** When a strike begun now would land its hit (seconds) - the machine's own schedule, asked of a copy. */
-function strikeHitAt(pw, strike) {
+/** When a strike begun now with the hand `side` (null the lead) would land its hit (seconds) - the machine's own
+ *  schedule, asked of a copy. */
+function strikeHitAt(pw, strike, side) {
   try {
     const m = pw?.machine;
     if (!m) return 0;
-    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.() ?? null);
+    const s = blowSchedule({ ...m, state: strike ?? 'StrikeDown' }, pw.liveSpeed, pw.animCtx?.(side) ?? null);
     return s?.hitAt ?? 0;
   } catch {
     return 0;
@@ -909,7 +925,7 @@ function loose(a, ctx) {
       _s.act = null;
       return;
     }
-    tallySwingSkills(ctx.entity, weapon);
+    tallySwingSkills(ctx.entity, weapon, ctx.pw?.blowWeight ?? 1);
     const look = lookOf(ctx.cam);
     ctx.door?.fireArrow?.(ctx.cam.pos, look, {
       sky: false,

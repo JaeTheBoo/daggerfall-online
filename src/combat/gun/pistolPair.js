@@ -86,7 +86,7 @@ export function createPair({ trigger = PAIR_TRIGGER.Alternate, lead = 'R', fps, 
     return fired;
   };
   /** PISTOL-PORT: one named hand, if it is loaded - the game's door for what the page has no button for: a technique is
-   *  the lead hand's (combat/techniques.js). Answers the hands that fired. */
+   *  one hand's (combat/techniques.js). Answers the hands that fired. */
   pair.fireHand = (h) => (loaded(h) && shoot(h, { off: h !== pair.lead, flurry: false }) ? [h] : []);
   /** Both machines, one clock. Answers each hand's event ('hit',
    *  'ready' or null) and records when a shot's frames end. */

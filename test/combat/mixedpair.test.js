@@ -40,7 +40,7 @@ function pairOf(right, left, { lead = 'R' } = {}) {
   return pw;
 }
 /** AUDIT MIXED-PAIR L1-2: a pair in the GAME's own swing - the rig's `swingCtx` over an entity wearing the hands, at its
- *  live Speed (combat/weapon/weaponRig.js:"playerWeapon.animCtx = () =>") - never a bare hand's heft. */
+ *  live Speed (combat/weapon/weaponRig.js:"playerWeapon.animCtx = (hand = null) =>") - never a bare hand's heft. */
 const fighter = (speed = 50) => ({ isPlayer: true, level: 1, skills: new Array(35).fill(30), skillUses: new Array(35).fill(0), armor: 0, stats: { strength: 50, agility: 50, luck: 50, speed, endurance: 50, willpower: 50, intelligence: 50, personality: 50 } });
 function realPair(right, left, { lead = 'R', speed = 50 } = {}) {
   const ent = fighter(speed);
@@ -145,7 +145,7 @@ test('MIXED-PAIR THE ONE-HANDED RELOAD: the gun beside a blade reloads MIXED.REL
   assert.ok(Math.abs(lone._pistolLeft('L') - ((1 - had) * oneHanded) / 1000) < 2 * DT, `the rest one-handed (${lone._pistolLeft('L').toFixed(3)} s)`);
 });
 
-test('MIXED-PAIR THE FALL IN THE MACHINE: a pull the law gives the gun while it reloads - or with no Pellet for it (`gunReady`) - is the blade\'s, from its first frame (no flurry\'s frame); a technique is the lead\'s alone and waits for a lead gun (mutants: no fall in the machine; a fall thrown as a flurry; a technique falling)', () => {
+test('MIXED-PAIR THE FALL IN THE MACHINE: a pull the law gives the gun while it reloads - or with no Pellet for it (`gunReady`) - is the blade\'s, from its first frame (no flurry\'s frame); a technique is one hand\'s alone and waits for its gun (mutants: no fall in the machine; a fall thrown as a flurry; a technique falling)', () => {
   const pw = pairOf(LONGSWORD(), createPistolet());
   assert.ok(pw._attack('StrikeDown')); assert.equal(pw.strike.hand, 'R');
   untilIdle(pw);
@@ -162,7 +162,7 @@ test('MIXED-PAIR THE FALL IN THE MACHINE: a pull the law gives the gun while it 
   const dry = pairOf(LONGSWORD(), createPistolet());
   dry.gunReady = () => false;
   for (let i = 0; i < 4; i++) { assert.ok(dry._attack('StrikeDown')); assert.equal(dry.strike.hand, 'R'); untilIdle(dry); }
-  // a technique is the lead's: a lead gun reloading refuses it - the blade does not throw the gun's technique
+  // a technique is its own hand's: a gun reloading refuses it - the blade does not throw the gun's technique
   const led = pairOf(LONGSWORD(), createPistolet(), { lead: 'L' });
   assert.ok(led.techniqueStrike('StrikeDown')); untilIdle(led);
   assert.equal(led.techniqueStrike('StrikeDown'), false, 'the lead gun reloading: no technique');
@@ -272,14 +272,14 @@ test('MIXED-PAIR THE BALANCE, MEASURED in the game\'s own swing (the rig\'s swin
   // AUDIT MIXED-PAIR L1-3: a reload a float's width from its end is ended as the turn is decided (63 frames of 33.33 ms
   // are 2099.999999999998 ms) - the gun fires; a real share short of it still waits
   const edge = realPair(LONGSWORD(), createPistolet(), { lead: 'L' });
-  assert.ok(edge._attack('StrikeDown', { lead: true })); untilIdle(edge);
+  assert.ok(edge._attack('StrikeDown', { hand: 'L' })); untilIdle(edge);
   assert.equal(edge.pistols.L.state, 'Cooling');
   edge.pistols.L._cool = edge.pistols.L.cooldownMs - 2e-12;
-  assert.equal(edge._attack('StrikeDown', { lead: true }), true, 'a hair short: loaded');
+  assert.equal(edge._attack('StrikeDown', { hand: 'L' }), true, 'a hair short: loaded');
   assert.equal(edge.pistols.L.state, 'Firing');
   untilIdle(edge);
   edge.pistols.L._cool = edge.pistols.L.cooldownMs - 5;
-  assert.equal(edge._attack('StrikeDown', { lead: true }), false, '5 ms short: still loading');
+  assert.equal(edge._attack('StrikeDown', { hand: 'L' }), false, '5 ms short: still loading');
 });
 
 // ---- THE SPRITE LANE, THROUGH THE REAL RIG --------------------------------------------------------------------------

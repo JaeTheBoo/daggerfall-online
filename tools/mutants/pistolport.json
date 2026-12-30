@@ -287,7 +287,7 @@
   {
     "name": "PW-technique-to-the-off-hand",
     "file": "src/combat/playerWeapon.js",
-    "old": "    const fired = lead ? p.fireHand(p.lead) : p.pull(0);",
+    "old": "    const fired = hand ? p.fireHand(pair ? hand : p.lead) : p.pull(0);",
     "new": "    const fired = p.pull(0);",
     "tests": [
       "test/combat/gun/pistolport.test.js",
@@ -315,7 +315,7 @@
   {
     "name": "PW-pistol-on-the-classic-machine",
     "file": "src/combat/playerWeapon.js",
-    "old": "    if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's\n",
+    "old": "    if (this._pistolsFor()) return this._pistolShot(state, hand); // PISTOL-PORT: a Pistolet's pull is the page's\n",
     "new": "",
     "tests": [
       "test/combat/gun/pistolport.test.js",

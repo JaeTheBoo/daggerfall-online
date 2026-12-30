@@ -35,9 +35,10 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
   record. It has no slot and never changes the piece's name. The Reforge turns it only into another of its family;
   the Hone walks its value to the band's top. The item law (`src/systems/item/itemLaw.js`) allows at most one.
 - **The keys** (`src/systems/inputActions.js`). **Weapon technique** (`WeaponTechnique`), default `Mouse3` (the mouse's
-  back side button), answers the line on the weapon in hand, or, when the weapon has none, a held martial path's
-  signature. **Martial technique** (`SignatureTechnique`, unbound) always answers the path's signature. Phones and pads
-  have buttons for both. A technique that aims shows its mark while held and goes on release; a tap goes at once.
+  back side button), answers the line on the lead weapon, else the line on a pair's off hand, else a held martial
+  path's signature (`techniqueInHand`). With a line on each weapon, **H** picks whose answers. **Martial technique**
+  (`SignatureTechnique`, unbound) always answers the path's signature. Phones and pads have buttons for both. A
+  technique that aims shows its mark while held and goes on release; a tap goes at once.
 - **The runner** (`stepTechnique`, `src/combat/techniques.js`): one state for the player (cooldowns, aim, act in
   flight), stepped by the weapon rig ahead of its gesture. The blow (`src/combat/technique/techniqueBlow.js`) gives
   `resolveHit` in `src/combat/playerWeapon.js` its reach and multiplier; shafts go through `playerArrowHitFoe`.
@@ -50,6 +51,8 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
 ## Rules
 
 - The formula decides: a technique is a multiplier on DFU's own damage, never a flat number, and a miss is a miss.
+- The hand whose weapon carries a technique strikes it, on that hand's terms: an off hand's is an off hand's blow
+  (`Two-Hands.md`). A path's signature is the lead hand's.
 - Found, never chosen or trained (the owner's design). Shops and quest rewards do not roll one.
 - With the loot ladder off nothing rolls one and a found line sleeps; the key says why. A martial path's signature
   needs no ladder.
@@ -86,6 +89,7 @@ ladder's switch.
 - `src/combat/technique/techniqueBlow.js`, `techniqueFx.js` - the blow, the feel
 - `src/ui/techniqueCard.js`, `src/ui/techniqueGlyph.js` - the card's block
 - `test/systems/tech1_roster.test.js`, `tech1_runner.test.js`, `tech1_audit.test.js` - roster, line, runner, laws
+- `test/combat/offhandtechnique.test.js` - a pair's off hand: which technique answers, its blow, its shot, the server
 - `test/scenes/tech1_hosts.test.js` - the four hosts, the keys
 - `test/scenes/pierceonce.test.js` - a Piercing Shot through every kind of body, in the dungeon's own lane
 - `test/systems/techfx1.test.js`, `test/ui/techcard1.test.js` - the feel, the card

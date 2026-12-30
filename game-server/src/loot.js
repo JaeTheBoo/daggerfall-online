@@ -788,7 +788,7 @@ export class RoomLoot {
   /** Whether a body's foe is the room's encounter no more: taken down, carried off, or let go for the room's count. */
   _letGo(box) {
     const foe = box.holder.foe;
-    return !!foe?.enc && this.foes.rest.get(foe.i) !== foe;
+    return !!foe && !this.foes.rest.holds(foe);
   }
 
   /** Every container's word, for a seat that joined. A body the room let go stands on no frame a joiner gets. */

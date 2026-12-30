@@ -59,8 +59,8 @@ test('AUDIT-RR F1: the swing clock hands the rig\'s { entity, weaponType, usingR
   // fields off the hand in use (the striking hand while a strike of both hands is in flight, else the used hand, so one
   // hand in use is asked exactly as before) - and (PIN MOVED, TWO-HANDS AUDIT 2) nothing else: the off hand's burden is
   // whole ticks the machine holds, never a factor a ctx carries
-  assert.match(rd('src/combat/weapon/weaponRig.js'), /playerWeapon\.animCtx = \(\) => playerWeapon\.swingCtx\(entity\);/);
-  assert.match(rd('src/combat/playerWeapon.js'), /return \{ entity, weaponType: weaponTypeForItem\(this\.weapon\), usingRightHand: this\.activeHand === 'R' \};/);
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /playerWeapon\.animCtx = \(hand = null\) => playerWeapon\.swingCtx\(entity, hand\);/);
+  assert.match(rd('src/combat/playerWeapon.js'), /const item = hand \? this\.handItem\(hand\) : this\.weapon;\s*return \{ entity, weaponType: weaponTypeForItem\(item\), usingRightHand: \(hand \?\? this\.activeHand\) === 'R' \};/);
   assert.equal(typeof CLASSIC_FRAME_UPDATE, 'number');
 });
 

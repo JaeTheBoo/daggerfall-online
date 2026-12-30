@@ -8,8 +8,10 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { ASKED_STANDING_MAX, LED_ASKED_PER_WINDOW } from '../../game-server/src/restEncounters.js';
 import { parkLed, bodyStays, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS, LED_UNHEARD_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
+import { stockSheet } from '../../game-server/src/character.js';
 import { MOBILE_TEAMS } from '../../src/characters/enemy/enemyTargets.js';
 import { claimOf, take, pieceOf } from './gsLootSeats.mjs';
+import { ROT } from './spellRoom.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const files = ARENA2 ? loadGameFiles(ARENA2) : null;
@@ -22,6 +24,8 @@ const HERE = [10000, -3, 21800];
 const RAT = 0;
 const BAT = 3;
 const ORC = 7;
+/** A crew hand's kind, which fights at its player's side. */
+const WARRIOR = 144;
 const WALL = 1_700_000_000_000;
 
 // ---- the carries themselves, on a room of plain data ----
@@ -93,11 +97,12 @@ test('led carry: a carried foe is taken out by its ask’s number once, one kept
 
 // ---- two rooms of the server's, and a seat that leaves one for the other ----
 /** A seat whose body the server believes stands at `pos`, and what it was sent. With `store`, a room table's
- *  carries, it plays a realm character: each seat of the account goes on with the one set of carries. */
+ *  carries, it plays a realm character: each seat of the account goes on with the one set of carries, and what its
+ *  home is told is in `told`. */
 const seatAt = (pos, store, account = 'acct-1') => {
   const sent = [];
-  const seat = { rid: `rid-${account}-${Math.random()}`, account, ci: 'r0123456789abcdef0123', name: account, sheet: null, level: 5, shadow: { anchored: true, motor: { pos: [...pos] } }, send: (f) => sent.push(f), sent };
-  if (store) openSeatEvents(seat, () => {}, store);
+  const seat = { rid: `rid-${account}-${Math.random()}`, account, ci: 'r0123456789abcdef0123', name: account, sheet: null, level: 5, shadow: { anchored: true, motor: { pos: [...pos] } }, send: (f) => sent.push(f), sent, told: [] };
+  if (store) openSeatEvents(seat, (event) => seat.told.push(event), store);
   return seat;
 };
 async function roomAt(wall = WALL, level = fieldLevel(files, CELL)) {
@@ -284,6 +289,79 @@ test('led carry: a body carried off is taken from once: the box left behind repe
     assert.equal(next.loot.claim(there, claimOf(next, laid, { q: [take(there, whole.p, whole.n)] }))[0][1], whole.n);
     assert.equal(next.loot.claim(there, claimOf(next, laid, { q: [take(there, whole.p, whole.n)] }))[0][1], 0);
     assert.equal(grants.length, 2, 'one grant a body, however many rooms it lay in');
+  }
+});
+
+/** How many kills the seat's home was told of. */
+const killsTold = (seat) => seat.told.filter((event) => event.k === 'kill').length;
+/** An orc of the seat's with a lasting spell of its on it, at `health`, so the next round fells it. */
+async function rottingOrc(foes, seat, n, health = 2) {
+  const orc = await foes.askStand(seat, ask(n, HERE, { t: ORC }), n * 60_000).stood;
+  seat.sheet ??= stockSheet();
+  foes.spells._strike(orc, seat, ROT, 5);
+  orc.entity.health = health;
+  assert.ok(foes.spells.held.has(orc), 'the spell sticks');
+  return orc;
+}
+/** The room's next round of the lasting spells its foes hold. */
+const nextRound = (foes) => {
+  foes.nowMs = foes.spells.roundAt;
+  foes.spells.step(foes.nowMs, 0.05);
+};
+
+test('led carry: a foe carried off with a lasting spell on it dies once: the room it left runs its rounds no more, in the Bay and past it', { skip: !files }, async () => {
+  for (const cell of [CELL, FAR_CELL]) {
+    const first = await roomAt(WALL, fieldLevel(files, cell));
+    first.rolls = () => 0.99;
+    const store = new Map();
+    const seat = seatAt(HERE, store);
+    const mate = seatAt(HERE, new Map(), 'acct-2');
+    const orc = await rottingOrc(first, seat, 4);
+    const mates = await rottingOrc(first, mate, 5);
+    seat.left = true;
+    first.ledLeft(seat, false);
+    nextRound(first);
+    assert.deepEqual([mates.dead, killsTold(mate)], [true, 1], 'a foe still here falls to its round, and pays');
+    assert.deepEqual([orc.dead === true, orc.entity.health, killsTold(seat)], [false, 2, 0], `the one carried off does not, ${cell}`);
+    assert.equal(first.spells.held.size, 0, 'and the room lets go of it');
+    // it stands in the next room with the health it had, and pays there, once
+    const next = await roomAt(WALL, fieldLevel(files, cell));
+    const there = seatAt(HERE, store);
+    const again = await next.askStand(there, ask(4, HERE, { t: ORC }), 1000).stood;
+    assert.equal(again.entity.health, 2);
+    kill(next, there, again);
+    nextRound(first);
+    assert.deepEqual([killsTold(seat), killsTold(there)], [0, 1]);
+  }
+});
+
+test('led carry: a foe its page took down falls to no round of a spell it held, and pays nothing', { skip: !files }, async () => {
+  const room = await roomAt();
+  room.rolls = () => 0.99;
+  const seat = seatAt(HERE, new Map());
+  const orc = await rottingOrc(room, seat, 4);
+  assert.equal(room.ledGone(seat, { i: orc.i }), 1);
+  // the numbers have come round, and another foe stands under this one's
+  room.rest.seq = orc.i - 1;
+  const other = await room.askStand(seat, ask(5, HERE, { t: ORC }), 400_000).stood;
+  assert.equal(other.i, orc.i);
+  nextRound(room);
+  assert.deepEqual([orc.dead === true, other.dead === true, killsTold(seat), room.spells.held.size], [false, false, 0, 0]);
+});
+
+test('led carry: a companion’s blow still on its way as its player walks on strikes nothing it left behind', { skip: !files }, async () => {
+  for (const leaves of [false, true]) {
+    const room = await roomAt();
+    room.rolls = () => 0;
+    const seat = Object.assign(seatAt(HERE, new Map()), { companions: [WARRIOR] });
+    const orc = await room.askStand(seat, ask(4, HERE, { t: ORC }), 1000).stood;
+    orc.entity.health = 0.001;
+    // the companion's first blow waits for its stand-in to be built
+    const blow = room.allies.blow(seat, { i: orc.i, xs: true, n: 1, m: WARRIOR, f: [...HERE] }, 1000);
+    assert.equal(typeof blow?.then, 'function');
+    if (leaves) room.ledLeft(seat, true);
+    const landed = await blow;
+    assert.deepEqual([landed > 0, orc.dead === true, killsTold(seat)], leaves ? [false, false, 0] : [true, true, 1]);
   }
 });
 

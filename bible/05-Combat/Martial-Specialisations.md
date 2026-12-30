@@ -40,7 +40,7 @@ mastery and on the pause window's Growth tab.
 - **Signature techniques** (`SIGNATURE_TECHNIQUES`): forms of the technique roster's own mechanics (rain, pierce, leap,
   dash, swing) with one form for each weapon family of the pair, sharing one cooldown a path. Each has a rider that acts
   only for its own path's holder. They stand outside the roster, so no loot door draws one and the item law names none.
-  The Weapon technique key answers the path's signature when the weapon carries no line; the Martial technique key
+  The Weapon technique key answers the path's signature when no weapon in hand carries a line; the Martial technique key
   always does (`Weapon-Techniques.md`). A beast's claws use the Hand-to-Hand form. The Thunderlock has none.
 - **Weapons past 100** (`src/systems/weaponMastery.js`). Online, each point of a weapon skill's climb past 100 pays, to
   effective 140 at 200: Long Blade, Archery, Axe and Blunt every blow 1% harder at any health (x1.4); Short Blade

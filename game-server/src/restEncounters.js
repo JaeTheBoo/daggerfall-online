@@ -176,6 +176,15 @@ export class RestEncounters {
     return this.byId.get(id) ?? null;
   }
 
+  /**
+   * Whether the room still has foe `f`. One a page asked for leaves it when its page takes it down or its seat walks
+   * on. Nothing that lands on it here may count then: it stands in the next room, and would die in both.
+   * @param {any} f
+   */
+  holds(f) {
+    return !f.enc || this.get(f.i) === f;
+  }
+
   values() {
     return this.byId.values();
   }

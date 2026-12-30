@@ -746,8 +746,8 @@ export class RoomSpells {
 
   /**
    * One tick for the foes that hold an effect: each classic minute their rounds run by the client's round rule, and a
-   * live stat drained to nothing kills, as the client checks each frame. A foe that holds nothing more, or died, drops
-   * out; a body that may yet get up runs its own. A room with no such foe returns at once.
+   * live stat drained to nothing kills, as the client checks each frame. A foe that holds nothing more, died or left
+   * the room drops out; a body that may yet get up runs its own. A room with no such foe returns at once.
    */
   step(nowMs, dt) {
     this.magic?.step(nowMs);
@@ -760,6 +760,10 @@ export class RoomSpells {
     const from = this.minute;
     this.minute += rounds;
     for (const f of this.held) {
+      if (!this.room.rest.holds(f)) {
+        this.held.delete(f);
+        continue;
+      }
       if (bodyBurns(f)) {
         if (!bodyRounds(this.room, f, from, from + rounds)) this.held.delete(f);
         continue;

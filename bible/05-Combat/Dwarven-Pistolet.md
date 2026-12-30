@@ -21,7 +21,7 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   frames and reload (`src/combat/gun/pistolPair.js`). The hands alternate by the flurry law; a pull given to a hand
   still reloading falls to the loaded one; a gun's flurry never skips a frame. The off hand's shot carries the dual
   terms (0.8 damage, Agility's to-hit, 0.8 of a blow), read where the shot lands. A reload is kept through a pair broken
-  for a frame. A technique is the lead hand's. A blade and a Pistolet also pair (`Two-Hands.md`).
+  for a frame. The pistol that carries a technique fires it. A blade and a Pistolet also pair (`Two-Hands.md`).
 - **The paperdoll** has both hands' layers (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_ART_RECORDS`), with the hand's gap cut.
 - **The Morrowind arm.** The model is built part by part and painted (`tools/modelPistolet.mjs`, baked by
   `tools/bakePistolet.mjs`). While drawn, the arms are solved onto the pistol in an idle and an aim stance

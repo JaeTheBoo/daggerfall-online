@@ -58,21 +58,21 @@ test('TECH1 THE RIG: the one runner stepped AHEAD of the gesture on the swing\'s
   assert.match(rig, /const strike = !paralyzed && c && canAttack && !armLoosing && !techniqueFlying\(\)\s*\? playerWeapon\.gesture\(/, 'AUDIT TECH1: no gesture while a leap or a dash is in the air');
   assert.match(rig, /if \(techniqueFlying\(\)\) return;[^\n]*\n\s*const strike = playerWeapon\.clickAttack\(\);/, 'AUDIT TECH1: nor the touch button\'s swing');
   // PIN MOVED (TECH-CANCEL, AUDIT TECH-FEEDBACK F2/F6): the Morrowind arm's blow cut once the strike began, whatever the machine was doing
-  assert.match(rig, /startSwing: \(s\) => \{ if \(!playerWeapon\.techniqueStrike\(s\)\) return false; fpArm\.cutAttack\?\.\(\); fpAttack\(s, _techDt\); return true; \}/);   // PIN MOVED (AUDIT TECH-FX): the frame's dt through _techDt, the closure made once
+  assert.match(rig, /startSwing: \(s, side\) => \{ if \(!playerWeapon\.techniqueStrike\(s, side\)\) return false; fpArm\.cutAttack\?\.\(\); fpAttack\(s, _techDt\); return true; \}/);   // PIN MOVED (AUDIT TECH-FX): the frame's dt through _techDt, the closure made once
   assert.match(rig, /_techDt = dt;\s*_techCtx \?\?= \{/, 'AUDIT TECH-FX: the dt set before the context is read, the context made once');
   assert.match(rig, /return claimShot\(held\.evs, _techCtx\);/);
   assert.match(rig, /tc\.holding = !!_heldHit;/, 'a Morrowind arm\'s held hit is a loose still to come (MW-D42)');   // PIN MOVED (AUDIT TECH-FX)
   // PIN MOVED (TWO-HANDS, bible/05-Combat/Two-Hands.md): the machine's attack through _attack, which starts it the same
-  // way and names the strike's hand - a technique's always the lead's, never a flurry's
+  // way and names the strike's hand - a technique's the hand whose weapon carries it, never a flurry's
   // PIN MOVED (TECH-CANCEL): the swing in flight cut first, put back if the strike cannot begin
-  assert.match(code('src/combat/playerWeapon.js'), /techniqueStrike\(strike\) \{\n\s*const was = machineCut\(this\.machine\);\n\s*if \(!this\._attack\(strike, \{ lead: true \}\)\) \{\n\s*if \(was\) Object\.assign\(this\.machine, was\);\n\s*return false;\n\s*\}/);   // AUDIT TECH-FEEDBACK II F8: the cut answers the machine as it was
+  assert.match(code('src/combat/playerWeapon.js'), /techniqueStrike\(strike, side = null\) \{\n\s*const was = machineCut\(this\.machine\);\n\s*if \(!this\._attack\(strike, \{ hand: side \?\? this\.leadHand \}\)\) \{\n\s*if \(was\) Object\.assign\(this\.machine, was\);\n\s*return false;\n\s*\}/);   // AUDIT TECH-FEEDBACK II F8: the cut answers the machine as it was
   // PIN MOVED (PISTOL-PORT, bible/05-Combat/Dwarven-Pistolet.md): the strike is `const` again - a Pistolet's pull is the
   // pistol lab's pair's (`_pistolShot`), so nothing re-names a strike between naming it and starting the machine - and a
-  // technique's is still the lead's
+  // technique's is its own weapon's
   // PIN MOVED (MIXED-PAIR): the melee strike starts in `_swing(state, s)`, handed the strike `_attack` names - a technique's
-  // still the lead's (a mixed pair's through `_mixedAttack`, its own pins: test/combat/mixedpair.test.js) (was: the strike
+  // its own hand's (a mixed pair's through `_mixedAttack`, its own pins: test/combat/mixedpair.test.js) (was: the strike
   // named as `const s` in `_attack` itself)
-  assert.match(code('src/combat/playerWeapon.js'), /return this\._swing\(state, lead \? \{ hand: this\.leadHand, flurry: false, off: false \} : this\._nextStrike\(\)\);/);
+  assert.match(code('src/combat/playerWeapon.js'), /return this\._swing\(state, hand \? this\._strikeOf\(hand\) : this\._nextStrike\(\)\);/);
   assert.match(code('src/combat/playerWeapon.js'), /_swing\(state, s\) \{\s*if \(!machineAttack\(this\.machine, state\)\) return false;/);
 });
 

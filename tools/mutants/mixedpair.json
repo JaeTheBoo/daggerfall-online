@@ -110,7 +110,7 @@
   {
     "name": "MIXEDPAIR-no-fall-in-the-machine",
     "file": "src/combat/playerWeapon.js",
-    "old": "    const s = lead ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });",
+    "old": "    const s = hand ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });",
     "new": "    const s = named;",
     "tests": [
       "test/combat/mixedpair.test.js"
@@ -119,7 +119,7 @@
   {
     "name": "MIXEDPAIR-technique-falls",
     "file": "src/combat/playerWeapon.js",
-    "old": "    const s = lead ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });",
+    "old": "    const s = hand ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });",
     "new": "    const s = mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });",
     "tests": [
       "test/combat/mixedpair.test.js"

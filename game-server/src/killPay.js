@@ -69,8 +69,7 @@ export function bodyStruck(room, foe, seat, spell, level) {
  * @param {any} room @param {any} foe @param {number} from @param {number} to
  */
 export function bodyRounds(room, foe, from, to) {
-  // the body its page took away, risen or let go, burns no more
-  if (!bodyBurns(foe) || room.rest.get(foe.i) !== foe) return false;
+  if (!bodyBurns(foe)) return false;
   if (to > from) roundsOnBody(foe.down.entity, from, to, room.rolls);
   settleBurn(room, foe);
   return bodyBurns(foe) && foe.down.entity.activeEffects.length > 0;

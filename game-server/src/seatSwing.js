@@ -45,10 +45,10 @@ function glovesOf(/** @type {any} */ sheet) {
 }
 
 /**
- * The melee technique a seat's swing may be, by the id its page names: the line on the lead weapon (the gauntlets'
- * with a bare hand), or the signature of the seat's martial path for the weapon's family, as the page's technique
- * key reads them (combat/techniques.js techniqueInHand). Answers `{ id, rule, value }`, or null for none of these.
- * @param {any} sheet @param {any} weapon the record's lead weapon, null for a bare hand @param {string} id
+ * The melee technique a seat's swing may be, by the id its page names: the line on the weapon it struck with (the
+ * gauntlets' with a bare hand), or the signature of the seat's martial path for the weapon's family, as the page's
+ * technique key reads them (combat/techniques.js techniqueInHand). Answers `{ id, rule, value }`, or null for none of these.
+ * @param {any} sheet @param {any} weapon the piece the swing struck with, null for a bare hand @param {string} id
  */
 export function swingTechnique(sheet, weapon, id) {
   if (typeof id !== 'string') return null;
@@ -123,7 +123,7 @@ function judgePress(/** @type {any} */ room, /** @type {any} */ seat, /** @type 
 }
 
 /**
- * The terms of the seat's melee blow `hit` on foe `f`, its lead weapon `weapon` as the record holds it: `opts` for
+ * The terms of the seat's melee blow `hit` on foe `f`, struck with `weapon` as the record holds it: `opts` for
  * the formula (the swing's way, the backstab by the server's own reading of the foe's back, the off hand's share,
  * a technique's to-hit), `far` where a technique reaches the foe past a plain swing's reach, and `weigh`, which
  * weighs the rolled damage by the technique, a miss staying a miss, `times` over.
@@ -148,9 +148,9 @@ export function seatSwing(room, seat, f, hit, weapon, nowMs) {
   delete opts.rolls;
   // the server knows a foe's awareness where its own brain steps it; a led foe's is its page's
   if (!f.led && foeUnaware(f)) opts.unaware = true;
-  // a technique is the lead hand's blow; the off hand's is a pair's, as the record holds it
-  const pair = !tech && hit.oh === 1 && holdsPair(sheet);
-  if (!tech && hit.oh === 1 && !pair) plainFor(room, seat, 'an off hand its record does not hold');
+  // the off hand's blow is a pair's, as the record holds it, a technique's from that hand with it
+  const pair = hit.oh === 1 && holdsPair(sheet);
+  if (hit.oh === 1 && !pair) plainFor(room, seat, 'an off hand its record does not hold');
   if (pair) {
     opts.toHitMod += offHandToHit(liveStat(sheet, 'agility'));
     Object.assign(opts, OFF_HAND_BLOW);

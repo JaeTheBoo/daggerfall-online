@@ -146,8 +146,8 @@
   {
     "name": "RAID-pair-not-held",
     "file": "game-server/src/bossBlows.js",
-    "old": "  const pair = !tech && blow.oh === 1 && holdsPair(sheet);",
-    "new": "  const pair = !tech && blow.oh === 1;",
+    "old": "  const pair = blow.oh === 1 && holdsPair(sheet);",
+    "new": "  const pair = blow.oh === 1;",
     "tests": [
       "test/server/bossblows_terms.test.js"
     ]
