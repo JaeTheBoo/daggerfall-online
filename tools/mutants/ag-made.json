@@ -144,6 +144,15 @@
     ]
   },
   {
+    "name": "MADE-17-one-work-for-two-packs",
+    "file": "server-account/src/madeWords.js",
+    "old": "  if (row && row.char_id !== body.character) return {};\n",
+    "new": "",
+    "tests": [
+      "test/net/madeword_character.test.js"
+    ]
+  },
+  {
     "name": "MEND-1-the-mend-unheard",
     "file": "server/src/characterHome.js",
     "old": "          const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;",
