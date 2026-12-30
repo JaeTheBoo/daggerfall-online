@@ -2618,7 +2618,7 @@ function gatheringGroup() {
     markItemFrame(socket, shown);
     socket.append(tileWithWear(itemLine(shown, deps.entity), socket, SLOT_BOX.socket, false));
   } else socket.append(el('span', 'worntile', '\u25c7'));
-  socket.onclick = (event) => { event.stopPropagation(); if (!takeDragClick()) openGathering(); };
+  socket.onclick = (event) => { event?.stopPropagation?.(); if (!takeDragClick()) openGathering(); };
   const pair = el('div', 'shelfpair shelfone');
   pair.append(socket);
   const group = el('div', 'shelfgrp shelfgrp-tools');

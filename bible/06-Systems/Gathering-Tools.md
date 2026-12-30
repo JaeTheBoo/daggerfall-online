@@ -49,8 +49,8 @@ Six Legendary tools have a name of their own, one for each kind (`TOOL_LEGENDARI
 **Where they come from.** Any loot may hold a tool beside its other pieces, always Magic or better
 (`src/systems/loot/toolFinds.js`). Each kind is as likely, and the rarity follows the loot's source. A crafted tool takes
 up to three gems: one place from the first, two at rank 25 and three at rank 55 (`TOOL_PLACE_RANKS`,
-`src/net/recipeLaw.js`). A tool's gem has a list of its own for each kind (`src/systems/loot/gemAffixes.js`). A tool made
-with no gem is a plain one. A Master may make a Masterwork tool.
+`src/net/recipeLaw.js`). A tool's gem has a list of its own for each kind (`src/systems/loot/gemAffixes.js`). A place
+with no gem gives a random Minor affix. There is no Master's work for tools.
 
 **The home's word** (`src/net/realm/toolWord.js`, `server/src/homeTools.js`). What a tool gives is read from the save the
 character's home holds, never from the page. At a harvest the page asks its home for a signed word on the tool in the

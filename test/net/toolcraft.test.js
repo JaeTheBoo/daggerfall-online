@@ -138,6 +138,16 @@ test('the service sets a tool’s gems by the smith’s rank, and the tool its r
   assert.deepEqual(itemFindings(tool), []);
 });
 
+test('a tool made with no gem has three Minor affixes, as other gear has', async () => {
+  const { service, smith } = await smithWith('pickaxe:iron', 0);
+  const made = await service.craft(smith, 'pickaxe:iron');
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const [{ provenance, record }] = made.body.pieces;
+  const tool = mintPiece({ ...madeOfClaims(readProductRecord(record)), marked: false }, provenance);
+  assert.deepEqual([tool.rarity, tool.affixes.map((affix) => affix.strength)], ['magic', ['minor', 'minor', 'minor']]);
+  assert.deepEqual(itemFindings(tool), []);
+});
+
 test('while the tools’ affixes are closed a tool is made plain and takes no gem', async () => {
   const { service, smith } = await smithWith('pickaxe:iron', 55);
   service.setPart('toolAffixes', 'off');
