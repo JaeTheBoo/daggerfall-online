@@ -49,7 +49,7 @@ import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's In
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what the target takes - a leaf, for the brain that registers into it imports the motor that imports this file
 import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups.js';   // AUDIT DEX C3: the group switch and its mod door, a leaf
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
-import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { foeBlowSpoiled, grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import { foeHeavyRoll } from './foeHeavyHarm.js';
 import { evasiveGraze, temperedTurns, weakenedBlow } from './supportGuard.js';
 import { ruthlessBlow } from './criticalMight.js';
@@ -705,6 +705,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     if (_resolutionListeners.size) for (const fn of _resolutionListeners.values()) { try { fn({ ...notes, damage, attacker, target, weapon }); } catch { /* a listener is not the blow's problem */ } }
     return damage;
   };
+  const isArrow = !!weapon && weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery;
+  if (foeBlowSpoiled(attacker, target, { ranged: isArrow, rolls })) return report(0);
   // PCO1: THE REGISTERED CORE. FormulaHelper.CalculateAttackDamage is
   // one of the members a mod replaces whole; the port's tail below
   // (concealment, the Strikes payload, the struck hook, the HUD report)
@@ -847,7 +849,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   noteBlowStep(notes, 'weakened', stepFrom, damage);
   // A power over the player's whole blow, its critical strike and backstab included (entityMods.js registerWholeBlowMod).
   stepFrom = damage;
-  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target);
+  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target, { times: beforeArmourTimes(notes), wraps });
   noteBlowStep(notes, 'wholeBlow', stepFrom, damage);
   // A potion's Fortify Attack: a per cent more on every blow that landed, whichever core rolled it - weapons, fists and
   // arrows, never a spell. Outside the blow powers' ceiling: a potion is not a power the gear stacks.
@@ -871,7 +873,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // TELL1 (bible/12-Enhanced-AI/Feud-Arc.md 3.2): what the TARGET takes - a staggered foe a quarter more - after either
   // core and every scale of the striker's, before the reports below, so they say what landed (systems/blowTaken.js)
   stepFrom = damage;
-  damage = blowTaken(damage, attacker, target, weapon, { kind: weapon && weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery ? 'arrow' : 'melee', ...(blowInfo ?? {}) });   // TELL6d: what the blow was (an aimed shot's)
+  damage = blowTaken(damage, attacker, target, weapon, { kind: isArrow ? 'arrow' : 'melee', ...(blowInfo ?? {}) });   // TELL6d: what the blow was (an aimed shot's)
   noteBlowStep(notes, 'stagger', stepFrom, damage);
   // AUDIT 24 (wave 31) - A LANDED HIT ENDS THE ATTACKER'S NORMAL-POWER
   // CONCEALMENT, and it was unported at every door.

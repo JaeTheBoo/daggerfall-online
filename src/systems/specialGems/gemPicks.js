@@ -24,7 +24,7 @@ const effectOf = (word) => (word.startsWith(OFF) ? word.slice(OFF.length) : word
  * A choice as a save, a frame or the page may hold it: known effects, each once, by the word that stands first.
  * @param {unknown} picks @returns {string[]}
  */
-export function gemPicksOf(picks) {
+export function heldGemPicks(picks) {
   const seen = new Set();
   return (Array.isArray(picks) ? picks : []).filter((word) => {
     if (!WORDS.has(word) || seen.has(effectOf(word))) return false;

@@ -9,7 +9,7 @@ import { setSpecialGemWord } from '../../../src/net/specialGemSwitch.js';
 import { specialGemsOfType } from '../../../src/net/specialGemLaw.js';
 import { unequipItem } from '../../../src/systems/equip.js';
 import { setSetsDueling } from '../../../src/systems/sigil/sigilSets.js';
-import { gemPicksOf, turnedOff } from '../../../src/systems/specialGems/gemPicks.js';
+import { heldGemPicks, turnedOff } from '../../../src/systems/specialGems/gemPicks.js';
 import {
   chosenGems,
   toggleGem,
@@ -18,7 +18,7 @@ import {
   workingEffects,
 } from '../../../src/systems/specialGems/workingGems.js';
 import { _resetForTests, setPref } from '../../../src/systems/uiPrefs.js';
-import { gemSword, wearGems } from '../../gemPieces.mjs';
+import { gemSword, wearGems } from '../../specialGemPieces.mjs';
 import { plainPlayer } from '../../tradeoffPieces.mjs';
 
 beforeEach(() => {
@@ -108,11 +108,11 @@ test('a gem whose switch is off, loot rarity off and another player’s stand-in
 });
 
 test('a choice holds known effects, each once, and the wear frame refuses any other', () => {
-  assert.deepEqual(gemPicksOf(['frostbite', '-frostbite', 'whirlwind', 'nothing', 7, '-dazzle']), [
+  assert.deepEqual(heldGemPicks(['frostbite', '-frostbite', 'whirlwind', 'nothing', 7, '-dazzle']), [
     'frostbite',
     '-dazzle',
   ]);
-  assert.deepEqual(gemPicksOf(null), []);
+  assert.deepEqual(heldGemPicks(null), []);
   const frame = { q: 1, worn: [] };
   assert.deepEqual(readGsWear({ ...frame, gp: ['frostbite', '-dazzle'] })?.gemPicks, ['frostbite', '-dazzle']);
   assert.deepEqual(readGsWear(frame)?.gemPicks, []);
@@ -125,6 +125,6 @@ test('the game server lays the choice on its own sheet, and its sheet then answe
   wearGems(page, ...ARMOUR);
   toggleGem(page, effects(chosenGems(page))[0]);
   const sheet = { ...page, gemPicks: undefined };
-  wearPicks(sheet, { picks: [], gemPicks: gemPicksOf(page.gemPicks) });
+  wearPicks(sheet, { picks: [], gemPicks: heldGemPicks(page.gemPicks) });
   assert.deepEqual(effects(chosenGems(sheet)), effects(chosenGems(page)));
 });

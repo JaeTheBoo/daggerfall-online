@@ -38,6 +38,8 @@ import { unknownGemsFound } from '../../src/net/specialGemSwitch.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { bodyCarriesLoot } from '../../src/systems/foeLootCap.js';
+import { apartOnGround } from '../../src/systems/loot/foeReach.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
@@ -55,6 +57,7 @@ import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
 import { noteLooted } from './balanceLog.js';
+import { gemWorn } from './seatGems.js';
 import { LootCarry } from './lootCarry.js';
 import { LOOT_CARRY_WHY } from '../../src/systems/loot/lootCarry.js';
 
@@ -537,7 +540,8 @@ export class RoomLoot {
     const why = !fresh.length ? null : box.carriedOff ? 'unborn' : !sameRoomTerms(read, box.terms) ? 'stale' : read.h !== undefined && read.h !== base.h ? 'skew' : this.refusal(seat, box);
     for (const keyed of fresh) {
       const own = keyed.id.slice(who.length + 1);
-      const refused = why ?? ('it' in keyed ? 'put' : null);
+      const drawn = (why === 'far' || why === 'wall') && this._drawsCoin(seat, box, this._pieceOf(box, base, seat, keyed));
+      const refused = (drawn ? null : why) ?? ('it' in keyed ? 'put' : null);
       let g = 0;
       if (refused) {
         answerRoomClaim(box.state, keyed.id, 0);
@@ -551,6 +555,20 @@ export class RoomLoot {
     if (fresh.length) this.pending.add(box.canon);
     for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);
     return verdicts;
+  }
+
+  /** The piece a claim names: a place of the seat's own bonus, a stored piece by its id, or a place of the base. */
+  _pieceOf(box, base, seat, keyed) {
+    if ('bp' in keyed) return box.bonus.get(seat.ci)?.pieces[keyed.bp] ?? null;
+    if (keyed.sp !== undefined) return box.state.stored[box.state.ids.indexOf(keyed.sp)] ?? null;
+    return keyed.p !== undefined ? (base.items[keyed.p] ?? null) : null;
+  }
+
+  /** Whether the gem of Coin Draw brings a piece past the seat's own reach: the gold of an enemy it killed, near enough. */
+  _drawsCoin(seat, box, piece) {
+    const foe = box.holder.foe;
+    if (!foe || foe.killedBy !== seat || !piece || !isGoldPieces(piece) || !gemWorn(seat, 'coinDraw')) return false;
+    return apartOnGround(box.holder.pos, seat.shadow.motor.pos) <= GEM_EFFECTS.coinDraw.range + LOOT_REACH_SLACK_M;
   }
 
   /** A frame on a container the room does not hold, or holds for another: each of its claims is told why at the

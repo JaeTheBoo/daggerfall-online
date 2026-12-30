@@ -497,10 +497,16 @@ export function careerStrideOf(entity) {
 const longStrideOf = (entity) => (entity?._mods?.support?.longStride ?? 0) / 100;
 /** The scale of `entity`'s walk: its Long Stride's alone. @param {any} entity */
 export const walkStrideOf = (entity) => 1 + longStrideOf(entity);
-/** The most an entity's career and its Long Stride scale its run by: the two are added, never multiplied. @param {any} entity */
-export const fullStrideOf = (entity) => careerStrideOf(entity) + longStrideOf(entity);
-/** The scale of `entity`'s run on foot: its full stride, less what its gear slows it (entityMods.js `runLess`). @param {any} entity */
-export const runStrideOf = (entity) => fullStrideOf(entity) * (1 - (entity?._mods?.runLess ?? 0) / 100);
+/** The share a gem adds to `entity`'s run away from a fight, of 1 (entityMods.js `roamMore`). @param {any} entity */
+const roamStrideOf = (entity) => (entity?._mods?.roamMore ?? 0) / 100;
+/** The most an entity's career, its Long Stride and its gem scale its run by: they are added, never multiplied. @param {any} entity */
+export const fullStrideOf = (entity) => careerStrideOf(entity) + longStrideOf(entity) + roamStrideOf(entity);
+/** The scale of `entity`'s run on foot: its full stride, without its gem's share in a fight, less what its gear slows
+ *  it (entityMods.js `runLess`). @param {any} entity @param {boolean} [isRoaming] whether it is away from a fight */
+export const runStrideOf = (entity, isRoaming = true) =>
+  (fullStrideOf(entity) - (isRoaming ? 0 : roamStrideOf(entity))) * (1 - (entity?._mods?.runLess ?? 0) / 100);
+/** How many times `entity` may jump again in mid-air (entityMods.js `airJumps`). @param {any} entity */
+export const airJumpsOf = (entity) => entity?._mods?.airJumps ?? 0;
 export const isEnhancedJumping = (entity) => !!entity?.activeEffects?.some((a) => a.kind === 'jumping');
 /** What worn Springstep scales a jump's speed by. A jump's height goes by the square of its speed, so the share of height
  *  the affix gives is a root here. @param {any} entity */

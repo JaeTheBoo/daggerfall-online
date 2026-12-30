@@ -4,6 +4,14 @@
 // taken the health off its player already, so the count owes it as a debt the page's report pays (seatDues.js).
 import { bloodPriceOf } from '../../src/systems/spell/bloodCasting.js';
 
+/**
+ * How long a fall of the magicka a page reports stands as the payment of the cast that follows it, in milliseconds.
+ * A page spends a cast's magicka as the cast begins and tells the server of the release some frames later, so the
+ * report in between already shows the cost paid. Without this the server took the cost a second time, and judged
+ * the cast against what was left after the first.
+ */
+export const CAST_PREPAID_MS = 2_000;
+
 /** What a cast takes: its magicka, and the health that pays the rest. @typedef {{ magicka: number, health: number }} CastPayment */
 
 /**

@@ -178,7 +178,7 @@ import { offerCastCost, shopSkills, shopMinutes } from '../systems/spell/spellPr
 import { SOUND, swingSoundFor } from '../systems/soundClips.js';   // AUDIT 23: the bow loose + no-enemy swing sounds
 import { fetchBytes, applyMotorEffectFlags, applyFallLanding } from './shared.js';
 import { landHarmAs } from '../systems/harmCause.js';
-import { setDeathPresenter, setAvoidDeathHook, hurtPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
+import { setDeathPresenter, setAvoidDeathHook, hurtPlayer, mendPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
 import { DeathScreen } from '../ui/deathScreen.js';   // AUDIT 21 hosts F6: dying in a building
 import { partyCompassPoints } from '../ui/partyMapMarks.js';   // COMPASS-PARTY
 import { loadHud, drawHud } from '../ui/hud/hud.js';   // AUDIT 21 hosts F7: the HUD vanished inside buildings
@@ -5739,7 +5739,7 @@ export function createWorldModes(host) {
         personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality'),
       }),
       // SetHealth, through the entity's own ceiling.
-      heal: (n) => { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); },
+      heal: (n) => mendPlayer(playerEntity, n),
       // SURV5: the mod's menu - the region keys it and the climate where the region names none (AUDIT C&C I8: the mod's
       // regionMenuDay, PlayerGPS.CurrentRegionIndex then CurrentClimateIndex), the tavern's quality tiers it, a meal or a
       // drink takes its minutes off this host's clock (a blackout the night to the sky's six, AUDIT C&C I4; online the

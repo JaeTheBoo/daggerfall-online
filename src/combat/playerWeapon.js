@@ -112,16 +112,17 @@ export const INTERIM_WEAPON = Object.freeze({
 });
 
 /**
- * The verbatim hit rule against one foe. `inView` and `losClear` are
- * provided by the caller (projection + collider live scene-side).
+ * The hit rule against one foe. `inView` and `losClear` are provided by the caller (projection + collider live
+ * scene-side), and `more` is what the striker reaches past the weapon, in metres.
  */
 // WeaponManager.cs:343's click draw lives in characters/weaponStates.js beside the gesture's own ways (AUDIT
 // TOUCH-BUTTONS A7: the touch Attack button draws from it too, and the door's menu reads that module)
+import { giantReach } from '../systems/specialGems/giantForm.js';
 import { CLICK_ATTACK_DIRECTIONS, machineCut } from '../characters/weaponStates.js'; // TECH-CANCEL: a technique cuts the swing
 export { CLICK_ATTACK_DIRECTIONS };
 
-export function playerMeleeCanHit(dist, inView, losClear) {
-  return dist <= WEAPON_REACH && inView && losClear;
+export function playerMeleeCanHit(dist, inView, losClear, more = 0) {
+  return dist <= WEAPON_REACH + more && inView && losClear;
 }
 
 // ── THE LEFT HAND (WeaponManager.cs, verbatim) ───────────────────────
@@ -1307,11 +1308,12 @@ export class PlayerWeapon {
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil
     };
+    const more = giantReach(playerCombat);
     for (const foe of foes) {
       if (foe.dead || !foe.entity) continue;
       const sight = canSee(foe);
       const { dist, inView, losClear } = sight;
-      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear))) continue;
+      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear, more))) continue;
       // AUDIT TECH1: the fallback below stands in for DFU's look ray (the first collider it meets) - a technique's
       // all-round reach never widens it, so an ally or a foe at peace is struck only where a plain swing would strike it
       if (friendlyProtected(foe, protection === undefined ? {} : { protection })) {

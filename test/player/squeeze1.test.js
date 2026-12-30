@@ -101,7 +101,7 @@ test('AUDIT pre-merge S2: every FOE keeps its floor by its motor\'s word, whatev
   }
   const m = readFileSync(new URL('../../src/characters/enemy/enemyMotor.js', import.meta.url), 'utf8');
   const sites = [...m.matchAll(/this\.collider\.move\(this\.feet,[^;]*\);/g)].map((x) => x[0]);
-  assert.equal(sites.length, 6);
+  assert.equal(sites.length, 7);
   for (const site of sites) assert.match(site, /, this\.controllerHeight, true, FOE_KEEPS_FLOOR(, false, this\.isGrounded)?\);$/, site);   // DOOR-JAM (FIELD BUGS 2026-10-14b): the controller's own height, HeightAdjust's crouch
   assert.equal(sites.filter((x) => x.endsWith(', false, this.isGrounded);')).length, 1, 'the walk alone hands its ground');   // PIN MOVED (FIELD BUGS 2026-10-25i RAIL-HANG, AUDIT FB1025i G6): the walk's ground beside its floor
   assert.match(m, /const FOE_KEEPS_FLOOR = true;/);

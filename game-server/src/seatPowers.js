@@ -19,6 +19,10 @@ import { ledFatigueDrain } from './ledFoes.js';
 import { foesNear } from './seatGuards.js';
 import { asSeat } from './seatRolls.js';
 import { askTier } from './tierFoes.js';
+import { noteCast } from '../../src/systems/specialGems/attackNotes.js';
+import { passSpellsOn } from '../../src/systems/specialGems/contagion.js';
+import { killGems } from '../../src/systems/specialGems/killGems.js';
+import { gemMeansOf } from './gemMeans.js';
 
 /** A power's own blow, for a foe's boss traits: no weapon's, as a spell's rider lands (spells.js `_acts`). */
 export const POWER_BLOW = Object.freeze({ kind: 'spell' });
@@ -35,6 +39,7 @@ function doorOf(room, seat, nowMs) {
     clear: (a, b) => room._clear(a, b),
     wounds: { book: room.wounds?.of(seat), at: nowMs },
     drainFatigue: (f, n) => (f.led ? ledFatigueDrain(f, n) : drainFoeFatigue(f, n)), // a led foe's brain is its page's
+    gems: gemMeansOf(room, seat, nowMs),
     hurtFoe: (f, n, word) => {
       if (!f || f.dead || !(n >= 1)) return;
       const d = room._land(f, seat, Math.round(n), nowMs, POWER_BLOW, { power: word || 'a power' });
@@ -137,13 +142,30 @@ export function seatKill(room, seat, foe, nowMs) {
   throughRoom(room, seat, nowMs, () =>
     asSeat(seat.sheet, () => {
       setKillKept(seat.sheet, foe.entity);
+      killGems(seat.sheet, foe.entity, foe.ai.feet, room.rolls);
       if (lootShotReturned(seat.sheet, foe.entity)) room.shots?.gained(seat, 1);
     }),
   );
 }
 
-/** A spell left the hands of `sheet`, its cast `cost` magicka: the Discipline arms its next weapon blow with the element. */
-export const castTold = (sheet, spell, cost) => asSeat(sheet, () => setCast(sheet, spell, cost));
+/**
+ * `foe` fell, whoever's blow it was: each seat's lasting spells on it go on to the next foe, where the seat wears
+ * Contagion.
+ */
+export function spellsPassOn(room, foe, nowMs) {
+  const casters = new Set((foe.entity.activeEffects ?? []).map((/** @type {any} */ kept) => kept?.caster));
+  for (const { seat } of room.bodies ?? [])
+    if (seat.sheet && casters.has(seat.sheet))
+      throughRoom(room, seat, nowMs, () => asSeat(seat.sheet, () => passSpellsOn(seat.sheet, foe.entity, foe.ai.feet)));
+}
+
+/** A spell left the hands of `sheet`, its cast `cost` magicka: the Discipline arms its next weapon blow with the element,
+ *  and the special gems note it. */
+export const castTold = (sheet, spell, cost) =>
+  asSeat(sheet, () => {
+    setCast(sheet, spell, cost);
+    noteCast(sheet, spell);
+  });
 
 /** Whether live foe `f` fights the seat: it hunts it, or a page leads it, whose brain is not here to ask. */
 const fights = (f, seat) => f.led || f.target === seat;

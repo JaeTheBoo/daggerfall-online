@@ -1,24 +1,34 @@
 // @ts-check
-// The wounds that go on hurting an enemy after a hit of the player's: a Venom Strike's poison, an Open Wound's bleed and
-// an arrow's poison (damageWounds.js lays them). A wound pays its points evenly over its time, in whole points, once a
-// beat. A new one of the same kind adds what the last had left and starts the time again. The page keeps one book of them
-// for its player, and a game server one for each player in a room.
+// The wounds that go on hurting an enemy after a hit of the player's: poison, a bleed or a burn, of an affix or of a
+// special gem (damageWounds.js lays them). A wound pays its points evenly over its time, in whole points, once a beat. A
+// new one of the same kind adds what the last had left and starts the time again. The page keeps one book of them for its
+// player, and a game server one for each player in a room.
+import { marksBlood } from '../../combat/blood/bloodDecals.js';
+import { GEM_EFFECTS } from '../specialGems/effectNumbers.js';
 import { ARROW_POISON_S, BLEED_S, POISON_JUMP_M, VENOM_S } from './damageRules.js';
 import { apartOnGround, elementShare, near } from './foeReach.js';
 
 /** How often a wound hurts, in milliseconds. */
 export const WOUND_BEAT_MS = 1000;
-/** How long each kind of wound lasts, in milliseconds, in the order they hurt. */
-const WOUND_LASTS_MS = Object.freeze({
-  venomStrike: VENOM_S * 1000,
-  openWound: BLEED_S * 1000,
-  poisonArrows: ARROW_POISON_S * 1000,
+/** How long each kind of wound lasts, in milliseconds, and what it is, in the order they hurt. */
+const WOUNDS = Object.freeze({
+  venomStrike: Object.freeze({ lastsMs: VENOM_S * 1000, is: 'poison' }),
+  openWound: Object.freeze({ lastsMs: BLEED_S * 1000, is: 'bleed' }),
+  poisonArrows: Object.freeze({ lastsMs: ARROW_POISON_S * 1000, is: 'poison' }),
+  phantomBlades: Object.freeze({ lastsMs: GEM_EFFECTS.phantomBlades.bleedSeconds * 1000, is: 'bleed' }),
 });
+/** How much of a kind of wound an enemy takes: none of a bleed without blood, and an element by its own share.
+ *  @param {any} entity @param {WoundKind} kind */
+export const woundShare = (entity, kind) => {
+  const { is } = WOUNDS[kind];
+  return is === 'bleed' ? Number(marksBlood(entity.basics?.bloodIndex)) : elementShare(entity, is);
+};
 
 /**
- * @typedef {keyof typeof WOUND_LASTS_MS} WoundKind
+ * @typedef {keyof typeof WOUNDS} WoundKind
  * @typedef {{ left: number, due: number, settledAt: number, until: number, beatAt: number }} Wound the points still to
  *   come, the points due and not paid, when both were last worked out, when it ends and when it hurts next
+ * @typedef {{ metres: number, told: (dead: any, next: any) => void }} WoundJump how far a wound jumps, and who hears of it
  */
 
 /** Moves what came due by `nowMs` from what is still to come. @param {Wound} wound @param {number} nowMs */
@@ -44,8 +54,9 @@ export class FoeWounds {
   /**
    * Lays `points` of a wound on `foe`, a record of the scene's.
    * @param {any} foe @param {WoundKind} kind @param {number} points @param {number} nowMs
+   * @param {number} [lastsMs] how long it goes on: its kind's time, or what one that jumped had left
    */
-  lay(foe, kind, points, nowMs) {
+  lay(foe, kind, points, nowMs, lastsMs = WOUNDS[kind].lastsMs) {
     if (!(points > 0)) return;
     const wounds = this.#carried.get(foe) ?? new Map();
     this.#carried.set(foe, wounds);
@@ -59,7 +70,7 @@ export class FoeWounds {
     settle(wound, nowMs);
     wound.left += points;
     wound.settledAt = nowMs;
-    wound.until = nowMs + WOUND_LASTS_MS[kind];
+    wound.until = Math.max(wound.until, nowMs + lastsMs);
     wounds.set(kind, wound);
   }
 
@@ -68,14 +79,16 @@ export class FoeWounds {
    * an enemy that is no longer in the scene is forgotten.
    * @param {any} door the scene the player stands in (playerDoor.js) @param {number} nowMs
    * @param {(foe: any, points: number, kind: WoundKind) => void} hurt
+   * @param {WoundJump | null} [jump] what has every other wound jump from an enemy that died
    */
-  pay(door, nowMs, hurt) {
+  pay(door, nowMs, hurt, jump = null) {
     if (!this.#carried.size) return;
     const standing = new Set(door.foes());
     for (const [foe, wounds] of [...this.#carried]) {
       if (foe.dead) {
         this.#carried.delete(foe);
         this.#spread(door, foe, wounds.get('poisonArrows'), nowMs);
+        if (jump) this.#jump(door, foe, wounds, nowMs, jump);
       } else if (!standing.has(foe)) this.#carried.delete(foe);
       else if (!this.#beat(foe, wounds, nowMs, hurt)) this.#carried.delete(foe);
     }
@@ -106,12 +119,31 @@ export class FoeWounds {
   /** What an arrow's poison had left on a dead enemy starts again on the nearest one it can harm. It never grows.
    * @param {any} door @param {any} dead @param {Wound | undefined} poison @param {number} nowMs */
   #spread(door, dead, poison, nowMs) {
-    const feet = dead.ai?.feet;
     const points = poison ? poison.left + poison.due : 0;
-    if (!feet || !(points >= 1)) return;
-    const reached = near(door, feet, POISON_JUMP_M, dead.entity)
-      .filter((foe) => elementShare(foe.entity, 'poison') > 0)
+    if (points >= 1) this.#pass(door, dead, 'poisonArrows', points, nowMs, POISON_JUMP_M);
+  }
+
+  /** The other wounds of a dead enemy go on where they stood, on the nearest one that can take each.
+   * @param {any} door @param {any} dead @param {Map<WoundKind, Wound>} wounds @param {number} nowMs
+   * @param {WoundJump} jump */
+  #jump(door, dead, wounds, nowMs, { metres, told }) {
+    for (const [kind, { left, due, until }] of wounds) {
+      if (kind === 'poisonArrows' || until <= nowMs) continue;
+      const next = this.#pass(door, dead, kind, left + due, nowMs, metres, until - nowMs);
+      if (next) told(dead, next);
+    }
+  }
+
+  /** `points` of a wound go from a dead enemy to the nearest one within `metres` that can take it, which it answers.
+   * @param {any} door @param {any} dead @param {WoundKind} kind @param {number} points @param {number} nowMs
+   * @param {number} metres @param {number} [lastsMs] */
+  #pass(door, dead, kind, points, nowMs, metres, lastsMs) {
+    const feet = dead.ai?.feet;
+    if (!feet) return null;
+    const [next] = near(door, feet, metres, dead.entity)
+      .filter((foe) => woundShare(foe.entity, kind) > 0)
       .sort((a, b) => apartOnGround(a.ai.feet, feet) - apartOnGround(b.ai.feet, feet));
-    if (reached.length) this.lay(reached[0], 'poisonArrows', points * elementShare(reached[0].entity, 'poison'), nowMs);
+    if (next) this.lay(next, kind, points * woundShare(next.entity, kind), nowMs, lastsMs);
+    return next ?? null;
   }
 }

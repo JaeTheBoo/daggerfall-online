@@ -124,8 +124,8 @@ const swornRecordOf = (id) => {
 };
 /** A sworn one's live body's entity, where one stands, else null. */
 export const swornBodyOf = (id) => swornRecordOf(id)?.entity ?? null;
-/** The sworn Revenant that stands nearest the player and can take a blow for them, or null (the Blood Oath's). */
-function nearestOathBearer() {
+/** The live record of the sworn Revenant that stands nearest the player and can take a blow for them, or null. */
+export function nearestSwornStanding() {
   const feet = playerDoor()?.feet?.();
   if (!feet) return null;
   const distanceTo = (body) => Math.hypot(body.ai.feet[0] - feet[0], body.ai.feet[2] - feet[2]);
@@ -133,7 +133,12 @@ function nearestOathBearer() {
     .map((sworn) => swornRecordOf(sworn.id))
     .filter((body) => body?.ai?.feet && body.hurtFromFoe && body.entity?.health > 0)
     .sort((one, other) => distanceTo(one) - distanceTo(other));
-  return standing.length ? { hurt: (points) => standing[0].hurtFromFoe(points, null) } : null;
+  return standing[0] ?? null;
+}
+/** Who takes the Blood Oath's share for the player, or null. */
+function nearestOathBearer() {
+  const body = nearestSwornStanding();
+  return body && { hurt: (points) => body.hurtFromFoe(points, null) };
 }
 setOathBearer(nearestOathBearer);
 /** The player whose sworn these are (the host's, once it stands one). */

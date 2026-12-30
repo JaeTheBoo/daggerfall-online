@@ -99,3 +99,18 @@ export function dodgingWord(notes, damage) {
   if (notes?.grazed && damage > 0) return BLOW_BANDS.graze;
   return null;
 }
+
+/**
+ * Whether something makes a foe's blow at a player miss before it is rolled.
+ * @typedef {(attacker: any, target: any, blow: { ranged: boolean, rolls: () => number }) => boolean} FoeBlowMiss
+ */
+/** @type {FoeBlowMiss | null} */
+let foeBlowMiss = null;
+/** Names what makes a foe's blow at a player miss, whatever its roll would say; null for nothing.
+ *  @param {FoeBlowMiss | null} misses */
+export function registerFoeBlowMiss(misses) {
+  foeBlowMiss = misses;
+}
+/** Whether a foe's blow at a player misses before it is rolled. @type {FoeBlowMiss} */
+export const foeBlowSpoiled = (attacker, target, blow) =>
+  !!foeBlowMiss && isFoeBlowAtPlayer(attacker, target) && foeBlowMiss(attacker, target, blow);

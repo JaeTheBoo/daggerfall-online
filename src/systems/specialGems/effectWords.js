@@ -369,7 +369,7 @@ const DOES = Object.freeze({
 });
 
 /** An effect's name, or '' for none of ours. @param {string} effect */
-export const effectName = (effect) => NAMES[effect]?.() ?? '';
+export const gemEffectName = (effect) => NAMES[effect]?.() ?? '';
 
 /** What an effect does, or '' for none of ours. @param {string} effect */
 export const effectSentence = (effect) =>

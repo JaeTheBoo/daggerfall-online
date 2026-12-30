@@ -22,10 +22,12 @@ import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
 import { createGsLedHost } from './gsLedHost.js';
+import { createGsGemHost } from './gsGemHost.js';
 import { createGsWearHost } from './gsWearHost.js';
 import { setCellsServed, setStoodRoom } from '../systems/ledDoor.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
+import { placeInRoom } from '../net/roomPlace.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity, setStaffListener, staffPowers } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
@@ -183,6 +185,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
   let bodyAt = null;
   const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity, body: () => motor?.pos ?? null });
+  // what the special gems did in the server's room, and what only the page knows of them
+  const gems = createGsGemHost(modes, { send, entity, now, body: () => motor?.pos ?? null, frameOf: frameNow, heldBy: led.heldBy });
   // what the player wears is the server's: each set told, a refused one laid back, the others worn as it holds them
   const wear = createGsWearHost({ send, entity, session, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
@@ -292,6 +296,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           trips.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
+          gems.welcome(frame.foes === true);
           wear.welcome();
           // a new room's count knows nothing of a /god said before it
           if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
@@ -309,6 +314,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'maul') led.maul(frame);
         // a power's follow-up the server rolled on a blow it rolled: its number, as the page's own shows one
         else if (frame.t === 'fu') showServedFollowUp(readGsFollowUp(frame));
+        else if (frame.t === 'gem') gems.hear(frame);
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);
@@ -336,6 +342,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         loot.stop();
         vitals.stop();
         led.stop();
+        gems.stop();
         wear.stop();
         if (e?.code === CLOSE_ROOM_SHUT && isCellRoom(room)) {
           // the server's reach stops at the doors: the open world's fights stay the page's, and it knocks no more
@@ -389,6 +396,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) renownUp.pump(session()?.heldRenown?.() ?? null, send);
     if (open) vitals.pump(now());
     if (open) led.pump(now());
+    if (open) gems.pump();
     if (open) wear.pump();
     if (open) feel?.pump(send);
     if (open) marks.pump(send);
@@ -403,7 +411,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (now() - lastSend < SEND_MS && frames.length < IN_FRAMES_MAX) return;
     const at = frame.at;
     // a cell's frame is the world's own metres, and it has no water level of the room's
-    const p = frame.to ? frame.to(motor.pos) : [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
+    const p = placeInRoom(frame, motor.pos);
     const w = frame.to || motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};

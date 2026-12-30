@@ -57,6 +57,10 @@ import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, reg
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
 import { isFeastRecord } from '../systems/cookItems.js';
 import { castHelpOf, potionHelpOf } from '../systems/spell/spellHelp.js';
+import './specialGemHost.js';
+import { shiftGemPlaces } from '../systems/specialGems/gemState.js';
+import { healedByPotion } from '../systems/specialGems/spellGems.js';
+import { sentBack } from '../systems/specialGems/reflectGem.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { spellOnFoe } from '../systems/spell/instantDeath.js';
@@ -968,7 +972,7 @@ export function createPlayerMagic({
     // a foe's spell lands as that foe's harm, so the player's page can say whose spell took its health
     const foeCaster = caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer ? caster.entity : null;
     const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : withHarmCause(spellHarmCause(caster, playerEntity, extraCtx), land);
-    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
+    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell, r.turned === true);
     // and one my Spell Absorption drank gave me magicka the game server credits, at its most
     if (turnsOff && r?.absorbed > 0) servedFoeCasts()?.absorbed?.(caster.foe, spell);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
@@ -1048,8 +1052,8 @@ export function createPlayerMagic({
       say(spellReflectedText());
       // A foe the game server runs takes it there, from the `reflect` frame (scenes/gsMagicHost.js): nothing on its puppet.
       if (caster?.entity && caster.entity !== playerEntity && !caster.served) {
-        applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster,
-          { ...(extraCtx ?? {}), reflectedCount: 1 });
+        const back = sentBack(spell, caster.entity, r.turned === true);
+        if (back) applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster, { ...(extraCtx ?? {}), ...back });
       }
     }
     return r;
@@ -1843,6 +1847,7 @@ export function createPlayerMagic({
       const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
       if (refused) return { refused };
       const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion, help: potionHelpOf(playerEntity) });
+      healedByPotion(playerEntity, r?.healed ?? 0);
       if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;
@@ -1908,6 +1913,7 @@ export function createPlayerMagic({
           if (m.firePos) m.firePos[a] += offset[a];
         }
       }
+      shiftGemPlaces(playerEntity, offset);
       killFx.shift(offset); for (const g of ghosts) { g.batch.origin[0] += offset[0]; g.batch.origin[1] += offset[1]; g.batch.origin[2] += offset[2]; }   // STOREFRONT: and the kill effects
     },
     batches: () => batches,

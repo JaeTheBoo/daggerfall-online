@@ -14,7 +14,7 @@ import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { setServedCasts } from '../../src/systems/servedCasts.js';
 import { midScreenText } from '../../src/ui/midScreenText.js';
 import { skip, room, caster, castOf, clientRig, unit } from './spellRoom.mjs';
-import { CAST_PREPAID_MS } from '../../game-server/src/seatVitals.js';
+import { CAST_PREPAID_MS } from '../../game-server/src/castPayment.js';
 
 /** A report of the seat's vitals, as readGsVit hands it on. */
 const vit = (n, m, mm, cv = undefined) => readGsVit({ t: 'vit', n, w: 0, h: 50, hm: 50, m, mm, f: 100, fm: 100, ...(cv === undefined ? {} : { cv }) });

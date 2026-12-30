@@ -23,6 +23,7 @@ import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
 import { allyFrame } from './gsAllyFrame.js';
+import { showGemHolds } from './gsGemHolds.js';
 import { createGsRoomStand } from './gsRoomStand.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
@@ -209,7 +210,10 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
       const landed = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
-      if (landed) roomStand.hear(modes.dungeonCtx, data);
+      if (landed) {
+        roomStand.hear(modes.dungeonCtx, data);
+        showGemHolds(modes.dungeonCtx, data);
+      }
       return landed;
     },
     /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */

@@ -40,6 +40,8 @@ import { tripFrame, tripPace, onTripLine } from './seatTrip.js';
 import { tell, tellError, measureOn } from './measure.js';
 import { noteVisitEnded } from './balanceLog.js';
 import { swingWatchEnded } from './swingWatch.js';
+import { gemWordHeard } from './seatGems.js';
+import { readGemWord } from '../../src/net/gemWire.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -333,6 +335,12 @@ function readFrame(rooms, seat, text) {
     if (!back) return seat.close(CLOSE_BAD_FRAME, 'bad reflect');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'reflect')?.spells.reflect(seat, back);
+  }
+  if (m.t === 'gem') {
+    const word = readGemWord(m);
+    if (!word) return seat.close(CLOSE_BAD_FRAME, 'bad gem');
+    const foes = seat.shadow ? rooms.get(seat.roomKey)?.foes : null;
+    return foes ? gemWordHeard(foes, seat, word) : undefined;
   }
   if (m.t === 'shot') {
     const shot = readGsShot(m);

@@ -10,6 +10,7 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, jumpSpellLift, ATHLETICISM_RUN_SCALE, fullStrideOf, walkStrideOf } from '../../src/systems/skills.js';
 import { SUPPORT_MOST } from '../../src/systems/loot/supportAffixes.js';
 import { readStats } from '../../src/net/gsWire.js';
@@ -48,6 +49,7 @@ const FOLDS = [
   () => import('../../src/systems/martialPowers.js'),
   () => import('../../src/systems/revenant/revenant.js'),
   () => import('../../src/systems/sigil/sigilSetPowers.js'),
+  () => import('../../src/systems/specialGems/bodyGems.js'),
 ];
 let folds = null;
 /** Every fold loaded, once a thread. */
@@ -55,10 +57,10 @@ export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((load) => load
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025, stride: 0, walkStride: 0 });
-/** The highest scales a hello may claim: of the run, Athleticism's with the most Long Stride, and of the walk, Long
- *  Stride's alone (src/systems/skills.js fullStrideOf, walkStrideOf). */
+/** The highest scales a hello may claim: of the run, Athleticism's with the most Long Stride and Wayfinder's, and of
+ *  the walk, Long Stride's alone (src/systems/skills.js fullStrideOf, walkStrideOf). */
 const STRIDES_MOST = Object.freeze({
-  stride: ATHLETICISM_RUN_SCALE + SUPPORT_MOST.longStride / 100,
+  stride: ATHLETICISM_RUN_SCALE + (SUPPORT_MOST.longStride + GEM_EFFECTS.wayfinder.speed) / 100,
   walkStride: 1 + SUPPORT_MOST.longStride / 100,
 });
 

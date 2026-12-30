@@ -289,6 +289,8 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
     return [own, ...helpers.map((called) => body(src, called))].join('\n');
   };
   const VETOES = Object.freeze(['eg-witness', 'poi-editor', 'kt-down']);   // a witness, an editor's body, a body lying down: no blow lands at all
+  // the special gems' guards are paid for: a stone spent, magicka, a store of past healing, a Revenant's own health
+  const PAID_FOR = Object.freeze(['guardedOnPage']);
   /** A veto lands nothing or the blow whole: `(e, d) => (<cond> ? 0 : d)` - a share in it would step round the product. */
   const veto = (fn) => /^\(\s*[\w$]+\s*,\s*([\w$]+)\s*\)\s*=>\s*\(?.+\?\s*0\s*:\s*([\w$]+)\s*\)?$/.exec(fn);
   const seen = { blow: [], guard: [] };
@@ -312,12 +314,12 @@ test('POWER-CEILING THE SOURCE: every blow modifier the tree registers asks blow
       assert.match(fn ?? '', /^[A-Za-z_$][\w$]*$/, `${f}: the damage modifier ${name} is a named function (an inline one is a veto, named in VETOES)`);
       const b = bodyAndHelpers(src, fn);
       assert.ok(b, `${f}: ${fn}'s body, a function or an arrow with braces`);
-      assert.match(b, /guardRoom\(/, `${f}: the damage modifier ${fn} never asks guardRoom - ${RULE}`);
+      if (!PAID_FOR.includes(fn)) assert.match(b, /guardRoom\(/, `${f}: the damage modifier ${fn} never asks guardRoom - ${RULE}`);
       seen.guard.push(fn);
     }
   }
   assert.deepEqual(seen.blow.sort(), ['firmamentBlow', 'lootBlow', 'martialBlow', 'setBlow', 'sigilBlow', 'weaponMasteryBlow']);
-  assert.deepEqual(seen.guard.sort(), ['eg-witness', 'firmamentDamage', 'kt-down', 'lootDamageMod', 'martialDamageMod', 'pathDamageMod', 'poi-editor', 'setDamageMod']);
+  assert.deepEqual(seen.guard.sort(), ['eg-witness', 'firmamentDamage', 'guardedOnPage', 'kt-down', 'lootDamageMod', 'martialDamageMod', 'pathDamageMod', 'poi-editor', 'setDamageMod']);
   // AUDIT HORIZONTAL D4: every room asked names its registry, a registry the tops know - one asked unnamed is held by the
   // product alone, and cuts whoever asks after it
   const named = { blowRoom: new Set(), guardRoom: new Set() };

@@ -11,6 +11,7 @@ import { RoomVitals } from '../../game-server/src/seatVitals.js';
 import { DECLARE } from '../../src/net/wild/pvpVitals.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { SUPPORT_MOST } from '../../src/systems/loot/supportAffixes.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { _resetSupportGuardsForTests, payRecovery } from '../../src/systems/loot/supportGuards.js';
 import '../../src/systems/loot/supportPowers.js';
 import { RECOVERY_S, WARD_BACK_S } from '../../src/systems/loot/supportRules.js';
@@ -183,9 +184,9 @@ test('the count credits what Recovery and a helped potion give, and no more of e
   assert.equal(helped, Math.round(potion * 1.2), `over ${potion}`);
 });
 
-test('a hello’s run and walk may claim Long Stride’s most and no more', () => {
+test('a hello’s run may claim Long Stride’s most and Wayfinder’s, its walk Long Stride’s, and no more', () => {
   const claimed = readSeatStats({ speed: 50, running: 30, swimming: 20, jump: 1, stride: 9, walkStride: 9 });
-  assert.equal(claimed.stride, ATHLETICISM_RUN_SCALE + SUPPORT_MOST.longStride / 100);
+  assert.equal(claimed.stride, ATHLETICISM_RUN_SCALE + (SUPPORT_MOST.longStride + GEM_EFFECTS.wayfinder.speed) / 100);
   assert.equal(claimed.walkStride, 1 + SUPPORT_MOST.longStride / 100);
   assert.equal(readSeatStats({ speed: 50, walkStride: 0.2 }).walkStride, 1);
   assert.equal('walkStride' in readSeatStats({ speed: 50 }), false, 'an older page claims none');

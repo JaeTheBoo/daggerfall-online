@@ -17,7 +17,7 @@ const STRIKE_KINDS = Object.freeze(['brawn', 'thriftyQuiver', 'blastArrows', 'po
 /** The start of an attribute share's key among the totals. */
 const ATTRIBUTE_KEY = 'statPct.';
 /** Each spell element's name among the affixes, by its number (spellcast.js ELEMENTS). */
-const SPELL_ELEMENT_NAMES = Object.freeze(['fire', 'frost', 'poison', 'shock', 'magic']);
+export const SPELL_ELEMENT_NAMES = Object.freeze(['fire', 'frost', 'poison', 'shock', 'magic']);
 
 /** The totals of the kinds that a wearer has at all times, split into the two channels. @param {any} entity */
 function damageFold(entity) {

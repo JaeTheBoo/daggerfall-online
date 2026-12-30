@@ -9,7 +9,7 @@ import { isUnknownGem } from '../../net/unknownGemLaw.js';
 import { imprintLine } from '../loot/lootRarity.js';
 import { imprintLostLine } from '../loot/imprintGemWords.js';
 import { GEM_TECHNIQUE_POWER } from './effectNumbers.js';
-import { effectName, effectSentence } from './effectWords.js';
+import { gemEffectName, effectSentence } from './effectWords.js';
 import { setGemsIn } from './setGems.js';
 
 /** @typedef {import('../../net/specialGemLaw.js').SpecialGem} SpecialGem */
@@ -44,7 +44,7 @@ const KIND_LINES = Object.freeze({
 
 /** What a gem gives, by name: its effect, or the technique it holds. @param {SpecialGem} gem */
 export const gemPowerName = (gem) =>
-  gem.type === 'technique' ? (techniqueById(gem.effect)?.name ?? '') : effectName(gem.effect);
+  gem.type === 'technique' ? (techniqueById(gem.effect)?.name ?? '') : gemEffectName(gem.effect);
 
 /** What a gem does, in a sentence or two. @param {SpecialGem} gem */
 export function gemPowerSentence(gem) {

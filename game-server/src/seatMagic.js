@@ -265,6 +265,7 @@ export class SeatMagic {
     this.selfCast(seat, bundle, level, nowMs, false, true);
     // an elemental shield's pool is the count's, as a Shield spell's is (seatVitals.js bottleShield)
     this.vitals?.bottleShield?.(seat, bundle, level, nowMs);
+    this.vitals?.bottleHeal?.(seat, bundle, level, nowMs);
     return true;
   }
 
@@ -531,6 +532,27 @@ export class SeatMagic {
     return !!t && t.activeEffects.length > 0 && entityIsParalyzed(t);
   }
 
+  /** How long the server has held the seat paralysed, in milliseconds. */
+  heldFor(seat, nowMs) {
+    return this.paralysed(seat) ? nowMs - this.seats.get(keyOf(seat)).heldAt : 0;
+  }
+
+  /** Ends the paralysis on the seat, as a Cure Paralyzation does, and tells its page. */
+  cured(seat, nowMs) {
+    const M = this.of(seat, nowMs);
+    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => a.kind !== 'paralyze');
+    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
+  }
+
+  /** Takes `points` of magicka that no cast cost: the Discipline's share stays the last cast's. */
+  drained(seat, points, nowMs) {
+    if (!(points > 0)) return;
+    const pool = this.vitals?.ledger(seat, nowMs).m;
+    const lastCost = pool?.lastCost;
+    this._tell(this.of(seat, nowMs), { dmg: 0, m: points, f: 0 }, nowMs);
+    if (pool) pool.lastCost = lastCost;
+  }
+
   /** Whether a step of the seat that came at `atMs` is replayed with no input: it is held, past its hold's grace. */
   stilled(seat, atMs) {
     return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));
@@ -563,8 +585,8 @@ export class SeatMagic {
     // frame never names a health of nought, which its page would refuse whole, and the list with it.
     const whole = Math.floor((took.dmg ?? 0) + (M.part ?? 0));
     M.part = (took.dmg ?? 0) + (M.part ?? 0) - whole;
-    took = { ...took, dmg: whole };
     const seat = M.seat;
+    took = { ...took, dmg: whole > 0 ? (this.vitals?.roundLeft?.(seat, whole, nowMs) ?? whole) : whole };
     const fx = this.lingering(M);
     const said = JSON.stringify(fx);
     const news = said !== M.said;

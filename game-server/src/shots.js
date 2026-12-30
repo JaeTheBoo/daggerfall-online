@@ -35,6 +35,7 @@ import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
 import { rollNotedAsSeat, rollAtSeatHeard, rollWords, armourWords, blockWords, dodgingWords } from './seatRolls.js';
 import { inCrowd, seatAtSea, seatFollowUps, seatThorns } from './seatPowers.js';
+import { gemGuarded, gemsAnswered } from './seatGems.js';
 import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
@@ -638,7 +639,10 @@ export class RoomShots {
     harm.dmg = partyFoeHits(Math.max(0, rolled), fightersWeighed(foe, room.nowMs), seat);
     Object.assign(harm, dodgingWords(resolution, harm.dmg), armourWords(resolution, harm.dmg), blockWords(seat, resolution));
     this._seat(seat, room.nowMs).kept++;
+    const missed = !(harm.dmg > 0);
+    harm.dmg = gemGuarded(room, seat, foe, harm.dmg, 'arrow', room.nowMs);
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
+    gemsAnswered(room, seat, foe, harm, resolution, 'arrow', missed, room.nowMs);
     seatThorns(room, seat, foe, harm, room.nowMs, resolution);
     seat.send?.(harm);
     return true;

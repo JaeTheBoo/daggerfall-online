@@ -45,6 +45,7 @@ import { tryAbsorption, CAREER_ABSORB_CHANCE, SPELL_ABSORPTION } from '../../src
 import { runStrideOf, ATHLETICISM_RUN_SCALE } from '../../src/systems/skills.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { SUPPORT_MOST } from '../../src/systems/loot/supportAffixes.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { boundStats, readSeatStats } from '../../game-server/src/character.js';
 import { fistsForbidden } from '../../src/systems/equip.js';
 import { careerRegen, careerRapid } from '../../game-server/src/careerHeal.js';
@@ -311,8 +312,8 @@ test('Athleticism runs 10% faster on foot, its pace and the server body both', (
   assert.equal(runStrideOf(player()), 1);
   const foot = paceOfSheet(player()).foot;
   assert.ok(Math.abs(paceOfSheet(acrobat).foot - foot * ATHLETICISM_RUN_SCALE) <= 0.01);
-  const most = ATHLETICISM_RUN_SCALE + SUPPORT_MOST.longStride / 100;
-  assert.equal(readSeatStats({ stride: 9 }).stride, most, 'a hello claims no more than the stride and the most Long Stride');
+  const most = ATHLETICISM_RUN_SCALE + (SUPPORT_MOST.longStride + GEM_EFFECTS.wayfinder.speed) / 100;
+  assert.equal(readSeatStats({ stride: 9 }).stride, most, 'a hello claims no more than the stride and the most Long Stride and Wayfinder give');
   assert.equal('stride' in readSeatStats({}), false);
   const record = { speed: 50, running: 30, swimming: 30, stride: 1 };
   assert.equal(boundStats({ speed: 50, running: 30, swimming: 30, stride: 1.1 }, record).stats.stride, 1, "held to the record's");

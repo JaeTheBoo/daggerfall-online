@@ -13,7 +13,7 @@ import { mintGem } from '../../src/systems/gems.js';
 import { setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
 import { setGemText } from '../../src/systems/specialGems/specialGemWords.js';
 import { withDom } from '../invdrag.mjs';
-import { gemOfEffect, setGems } from '../gemPieces.mjs';
+import { gemOfEffect, setGems } from '../specialGemPieces.mjs';
 import { freshImprints, imprintGem, legendary, makings, rareWeapon } from '../imprintPieces.mjs';
 
 const realLocation = globalThis.location;

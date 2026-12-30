@@ -7,7 +7,7 @@ import { addEquipChangeListener } from '../systems/equip.js';
 import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../systems/wearLaw.js';
 import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../net/gsWear.js';
 import { tradeoffPicksOf } from '../systems/loot/tradeoffPicks.js';
-import { gemPicksOf } from '../systems/specialGems/gemPicks.js';
+import { heldGemPicks } from '../systems/specialGems/gemPicks.js';
 import { CAPE_SLOTS, lookCapesHidden } from '../systems/capeShown.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { t } from '../systems/textManager.js';
@@ -61,7 +61,7 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
 
   /** What the player wears, the trade-offs they picked and the gems they turned on or off, as one key. */
   const toldKey = () =>
-    `${wornKey(wornOf(entity), unnamedSlots(entity))}|${tradeoffPicksOf(entity.tradeoffPicks)}|${gemPicksOf(entity.gemPicks)}`;
+    `${wornKey(wornOf(entity), unnamedSlots(entity))}|${tradeoffPicksOf(entity.tradeoffPicks)}|${heldGemPicks(entity.gemPicks)}`;
 
   /** The set told when it differs from the one told last. */
   const tell = (nowMs) => {
@@ -72,7 +72,7 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
     if (key === sentKey) return;
     const keep = unnamedSlots(entity);
     const picks = tradeoffPicksOf(entity.tradeoffPicks);
-    const gemPicks = gemPicksOf(entity.gemPicks);
+    const gemPicks = heldGemPicks(entity.gemPicks);
     const n = (q % GS_WEAR_N_MAX) + 1;
     if (!send({ t: 'wear', q: n, worn: wornOf(entity), ...(keep.length ? { x: keep } : {}), ...(picks.length ? { tp: picks } : {}), ...(gemPicks.length ? { gp: gemPicks } : {}) })) return;
     q = n;

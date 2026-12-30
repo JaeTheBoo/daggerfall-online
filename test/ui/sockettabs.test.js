@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostStations, later, openPage } from '../craftStation.mjs';
-import { gemOfEffect } from '../gemPieces.mjs';
+import { gemOfEffect } from '../specialGemPieces.mjs';
 import { freshRecord } from '../gemRecords.mjs';
 import { freshImprints, rareWeapon } from '../imprintPieces.mjs';
 import { armorOfMaterial, weaponOfMaterial } from '../../src/combat/enemyEquipment.js';

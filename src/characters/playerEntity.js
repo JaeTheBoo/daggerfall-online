@@ -28,6 +28,8 @@ import { atFullHealth } from '../combat/armourSaved.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
 import { harmCauseLanding } from '../systems/harmCause.js';
 import { foeHarmLanding } from '../systems/harmMark.js';
+import { tellShieldBroke } from '../systems/shieldBroke.js';
+import { healWhole } from '../systems/playerHeal.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -206,6 +208,7 @@ export function damageShieldPool(entity, dmg) {
       a.shieldRemaining = 0;
       a.ended = true;
       a.roundsRemaining = 0;
+      tellShieldBroke(entity);
     }
     return dmg - taken;
   }
@@ -408,6 +411,8 @@ export function withServedHurt(fn) {
 }
 /** Whether the hurt landing now is one the game server counted (withServedHurt). @returns {boolean} */
 export const servedHurtLanding = () => _servedHurt;
+/** Whether the hurt landing now came off a game server's count already: a blow it rolled, or one of withServedHurt. */
+export const hurtCountedByServer = () => _trace !== null || _servedHurt;
 /** The landings of foes' spells and rounds (harmMark.js) that met the player at full health. */
 const _landingsAtFull = new WeakSet();
 /**
@@ -489,6 +494,14 @@ export function presentHeardDeath(entity) {
   surfacePlayer();
   _deathPresenter?.(entity);
   return true;
+}
+
+/** Gives the player `points` of health, never past the most they hold, and shows it. @param {any} entity
+ *  @param {number} points */
+export function mendPlayer(entity, points) {
+  if (!(points > 0)) return;
+  healWhole(entity, points);
+  surfacePlayer();
 }
 
 /**

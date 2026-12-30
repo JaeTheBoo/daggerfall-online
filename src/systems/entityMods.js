@@ -36,8 +36,8 @@
 //   dry             LOOT14: % less of the weather's soaking (the same)
 //   coldDegrees, heatDegrees  degrees the cold and the heat are felt less
 //   fatigueLess     LOOT15: % less of the minute's fatigue drain (scenes/shared.js fatigueLossMultiplierFor)
-//   fallLess        LOOT15: % less of a fall's damage (scenes/shared.js applyFallLanding)
-//   runLess         % slower to run on foot (skills.js runStrideOf)
+//   fallLess, airJumps  % less of a fall's damage (scenes/shared.js applyFallLanding), and jumps more in mid-air (motor.js)
+//   runLess, roamMore  % slower to run on foot, and % faster away from a fight (skills.js runStrideOf)
 //   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
 //   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
 //   support{kind}   what the affixes that add no damage give together, by kind (loot/supportPowers.js; entitySupport)
@@ -73,6 +73,8 @@ export const WARDROBE_CHANNELS = Object.freeze([
   'fatigueLess',
   'fallLess',
   'runLess',
+  'roamMore',
+  'airJumps',
   'magickaLess',
   'healthLess',
 ]);
@@ -172,10 +174,15 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
 
 const _wholeBlowMods = new Map();
 /**
- * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target) -> damage`: read at
- * the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
+ * @typedef {{ times?: number, wraps?: any }} WholeBlowInfo how many times larger the blow was before armour, and a
+ *   fist's wraps
+ */
+/**
+ * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target, info) -> damage`: read
+ * at the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
  * modifiers of `registerWeaponBlowMod` come before all three and share one ceiling. What is not a function removes it.
- * @param {string} name @param {((weapon: any, damage: number, attacker: any, target: any) => number) | null} fn
+ * @param {string} name
+ * @param {((weapon: any, damage: number, attacker: any, target: any, info: WholeBlowInfo) => number) | null} fn
  */
 export function registerWholeBlowMod(name, fn) {
   if (typeof fn === 'function') _wholeBlowMods.set(name, fn);
@@ -184,12 +191,13 @@ export function registerWholeBlowMod(name, fn) {
 /**
  * The whole blow's damage through every such modifier, in registration order. One that throws is passed over.
  * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
+ * @param {WholeBlowInfo} [info]
  */
-export function wholeBlowMods(weapon, damage, attacker, target) {
+export function wholeBlowMods(weapon, damage, attacker, target, info = {}) {
   let whole = damage;
   for (const fn of _wholeBlowMods.values()) {
     try {
-      const next = fn(weapon, whole, attacker, target);
+      const next = fn(weapon, whole, attacker, target, info);
       if (Number.isFinite(next)) whole = next;
     } catch (e) {
       console.warn('[entityMods] a whole blow modifier threw', e?.message ?? e);

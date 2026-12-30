@@ -671,25 +671,25 @@ export const GS_FOE_CAST_ON_MAX = 16;
 
 /**
  * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
- * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
- * Reflection onto its caster, and names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
+ * SPELLS.STD, and the held foes `on` its area met. With `rf` the spell turned back onto its caster, 1 off this
+ * player's Spell Reflection and 2 off the gem of Reflect, and it names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
  * held foes its area met besides, if any. With `me` 1 the caster cast it on itself, and it names none. The server
  * lands it from its own copy's spells. Null when malformed.
- * @returns {{ i: number, sp: number, on: number[], rf?: true, ab?: true, me?: true }|null}
+ * @returns {{ i: number, sp: number, on: number[], rf?: 1|2, ab?: true, me?: true }|null}
  */
 export function readGsFoeCast(/** @type {any} */ frame) {
   if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
-  if (frame.rf != null && frame.rf !== 1) return null;
+  if (frame.rf != null && frame.rf !== 1 && frame.rf !== 2) return null;
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
-  if (frame.rf === 1 && on.length) return null;
+  if (frame.rf != null && on.length) return null;
   // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe, turned off nobody and
   // was drunk by nobody
   if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null && frame.ab == null)) return null;
   if (frame.me === 1) return { i: frame.i, sp: frame.sp, on: [], me: /** @type {true} */ (true) };
   if (frame.ab != null && (frame.ab !== 1 || frame.rf != null)) return null;
   if (frame.ab === 1) return { i: frame.i, sp: frame.sp, on: on.slice(), ab: /** @type {true} */ (true) };
-  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
+  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf ? { rf: /** @type {1|2} */ (frame.rf) } : {}) };
 }
 
 /** A rider's charge into held foe `i` (`charge`): the page names the foe its mount ran into, and the server rolls the blow. Null when malformed. */
@@ -1057,11 +1057,11 @@ export const GS_HARM_ARMOUR_MAX = 100_000;
 const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string, blocked?: true }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1|2, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string, blocked?: true }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
  * miss) and `armourTimes` its size before armour, `blocked` (this player's shield blocked it), `far` (it did not reach), `mh` (each monster hit that set off its
  * rider), `pt` (its blade's poison) and `bp` (the body part, or -1). A shaft has `arrow`, and `ra` when it is the
- * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and
+ * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection, 2 for the gem's) or `bk` and
  * `bh` (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
@@ -1250,11 +1250,11 @@ export function readGsPick(/** @type {any} */ frame) {
 /** A harm's spell fields, `{}` for a blow that carries none, or null for a malformed one. */
 function harmSpell(/** @type {any} */ frame) {
   const own = frame.bk != null || frame.bh != null;
-  if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;
+  if (frame.rf != null && (frame.sp == null || ![0, 1, 2].includes(frame.rf))) return null;
   if (frame.sp == null && !own) return {};
   if (frame.sp != null && own) return null;
   if (!(count(frame.sl) && frame.sl >= 1 && frame.sl <= FOE_LEVEL_MAX)) return null;
-  const rf = frame.rf != null ? { rf: /** @type {0|1} */ (frame.rf) } : {};
+  const rf = frame.rf != null ? { rf: /** @type {0|1|2} */ (frame.rf) } : {};
   if (frame.sp != null) return count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX ? { sp: frame.sp, sl: frame.sl, ...rf } : null;
   return count(frame.bk) && frame.bk < GS_BOOK_MAX && uint32(frame.bh) ? { bk: frame.bk, bh: frame.bh, sl: frame.sl } : null;
 }

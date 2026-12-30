@@ -863,7 +863,7 @@ export function tellCues(f, audio, hearing = 1, now = tacticsNow()) {
     c.land = (landed && c.blow.kind !== 'aimed' && c.blow.kind !== 'pyre' && (ai._blowHold === false || ai._blowHold === 'spent'))   // TELL4: a miss strikes too, then stands spent; TELL6d: a shot strikes nothing - its arrow flies; RVN5: nor a pyre - its blast is its cast's sound
       || c.blow.cut != null;   // TELL5: a cut feint's plain blow sounds at its strike
     // TELL4 (6.2): a perfect dodge - the bright parry ring, at the landing
-    if (landed && ai._perfectAt != null && ai._perfectAt >= c.blow.land - 1e-6) { play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); }   // TELL9: and says so
+    if (landed && ai._perfectAt != null && ai._perfectAt >= c.blow.land - 1e-6) { play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); _playerFight?.dodged(f); }   // TELL9: and says so
     c.blow = null;
   }
   if (c.land && (f.mobile?.meleeSeq ?? 0) !== c.seq) {
@@ -899,12 +899,18 @@ export function foeMeleeReaches(foeAi, feet) {
   return blowConnects(foeAi, meleeHitConnects(foeAi._dist, foeAi.inSight, withinYaw(foeAi.yaw, dx, dz, MELEE_HIT_YAW_DEG)));
 }
 
+/** Who hears of the player's frame, and of a blow the player stepped out of at the last moment, or null.
+ *  @type {{ frame: (motor: any, entity: any) => void, dodged: (foe: any) => void } | null} */
+let _playerFight = null;
+/** The one listener of the player's own fight (scenes/specialGemHost.js); null for none. */
+export function setPlayerFightListener(listener) { _playerFight = listener; }
 /** TELL6e: the player's frame, in every host before its motor's update - the queued landings applied (the motor's
  *  push, rattle and knockdown, the camera's dip) and a bleed's tick through the host's own `hurt(n)`. */
 export function playerBlowFrame({ motor = null, entity = null, shake = null, hurt = null } = {}) {
   drainBlowEffects({ motor, entity, shake });
   if (entity && hurt) tickBleed(entity, hurt);
   if (entity) { payFuse(entity); payRecovery(entity); payWounds(); }
+  _playerFight?.frame(motor, entity);
 }
 
 // ---- TELL6d: THE AIMED SHOT'S LOOSE (bible/12-Enhanced-AI/Feud-Arc.md section 8.1) ----

@@ -58,6 +58,7 @@ import { markPlayerHarm, withFoeHarmLanding, foeHarmLanding } from './harmMark.j
 import { healLanding } from './playerHeal.js';
 import { regenShare } from './courtRules.js';   // WBX6 / EVENT-RULES: a made level holds regeneration
 import { localizedText, localizedTable } from './textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { foeHeldStill } from './specialGems/foeHolds.js';
 import { HEAL_SPELL_POINTS_KEY } from './potionRecipes.js';   // PROF12: Heal-SpellPoints' key, beside the one recipe that names it
 import { isClassEnemyId } from '../characters/enemy/enemyBasics.js';   // DEX1: DFU's class test (DaggerfallEntity.IsClassEnemyId) - a mod's monster past 255 is no class
 
@@ -446,9 +447,11 @@ export const isSilencedEffect = (entity) => hasActiveEffect(entity, 'silenced');
  *  time - `!IsImmuneToParalysis && isParalyzed`. A paralysis bundle
  *  that landed BEFORE FreeAction keeps ticking underneath; casting
  *  FreeAction frees the entity NOW, and if FreeAction expires while
- *  the paralysis still has rounds, the paralysis RESUMES. */
+ *  the paralysis still has rounds, the paralysis RESUMES. An enemy that a gem or a technique turned to ice or stone
+ *  stands as still, whatever its immunity (specialGems/foeHolds.js). */
 export const entityIsParalyzed = (entity) =>
-  hasActiveEffect(entity, 'paralyze') && (!isImmuneToParalysis(entity) || servedHolds(entity, 'paralyze'));
+  foeHeldStill(entity) ||
+  (hasActiveEffect(entity, 'paralyze') && (!isImmuneToParalysis(entity) || servedHolds(entity, 'paralyze')));
 /** Whether a game server holds `entity` under an effect of `kind` (servedSpell.js): its word stands over this page's own wards. */
 const servedHolds = (entity, kind) => !!entity.activeEffects?.some((a) => a.served && a.kind === kind && !a.ended);
 
@@ -862,6 +865,22 @@ function pushInstantMarker(target, kind, effect = null, stat = null) {
   target.activeEffects.push(entry);
 }
 
+/** What sends a whole spell back at its caster before any effect of it is tried, or null for nothing.
+ *  @type {((target: any, caster: any, rolls: () => number) => boolean) | null} */
+let spellTurn = null;
+/** Names what sends a whole spell back: handed the target, the caster's entity and the rolls. @param {typeof spellTurn} turns */
+export function registerSpellTurn(turns) {
+  spellTurn = turns;
+}
+/** Whether none of an arriving spell lands: all of it goes back. A game server's word stands over a roll here.
+ *  @param {any} target @param {any} caster @param {() => number} rolls @param {any} ctx */
+function turnsWhole(target, caster, rolls, ctx) {
+  const from = caster?.entity;
+  if (!from || from === target || ctx.heldItem || ctx.bypassSavingThrows === true || ctx.reflectedCount > 0) return false;
+  if (ctx.spellTurned !== undefined) return ctx.spellTurned === true;
+  return ctx.reflectVerdict === undefined && !!spellTurn?.(target, from, rolls);
+}
+
 /**
  * Apply a spell to a target entity through the sinks:
  *   hurt(n)           - damage (the caller owns floors/death)
@@ -943,6 +962,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     return k !== 1 ? Math.min(100, Math.round(ch * k)) : ch;
   };
   const out = { damage: 0, healed: 0, continuous: 0, skipped: 0 };
+  if (turnsWhole(target, caster, rolls, ctx)) return { ...out, reflected: 1, turned: true };
   // E2: ctx.heldItem is CastWhenHeld's InstantiateSpellBundle - the
   // whole apply is a HeldMagicItem bundle pinned to the worn item
   // (bundle.FromEquippedItem, CastWhenHeld.cs:~165). A pinned apply

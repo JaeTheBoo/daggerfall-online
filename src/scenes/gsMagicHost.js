@@ -18,6 +18,7 @@ import { giveCastBack } from '../systems/spell/bloodCasting.js';
 import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
+import { placeInRoom } from '../net/roomPlace.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { t } from '../systems/textManager.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -123,12 +124,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     return sent;
   };
   /** A point of the page in the room's frame, or null while a cell or a building has no frame yet. */
-  const inRoom = (/** @type {number[]} */ p) => {
-    const frame = frameOf && modes?.mode !== 'dungeon' ? frameOf() : null;
-    if (!frameOf || modes?.mode === 'dungeon') return p;
-    if (frame?.to) return frame.to(p);
-    return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;
-  };
+  const inRoom = (/** @type {number[]} */ p) => (!frameOf || modes?.mode === 'dungeon' ? p : placeInRoom(frameOf(), p));
 
   setServedCasts({
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
@@ -219,10 +215,10 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
         // the server landed it: its numbers and what lingers are shown, and no word goes back
         const landed = harm.sv ? { landed: { dmg: harm.dmg, ...harm.sv } } : null;
         if (landed) return (foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, landed);
-        const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;
+        const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1, spellTurned: harm.rf === 2 } : null;
         return (foe, magic) => {
           const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, verdict);
-          if (harm.rf === 1 && landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
+          if (harm.rf && landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
           return landed;
         };
       }

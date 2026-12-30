@@ -25,6 +25,7 @@ import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
+import { noteWeaponMiss } from '../systems/specialGems/attackNotes.js';
 import { giveServedStrikeGifts } from '../systems/servedStrikeGifts.js';
 import { playerDoor } from '../systems/playerDoor.js';
 
@@ -177,7 +178,10 @@ function landServedShot(blow, foes, now, run) {
   const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!shot || !foe?.ai || !foe.entity) return false;
   reportServedBlow(blow, foe, shot.weapon);
-  if (!(blow.d > 0)) return true;
+  if (!(blow.d > 0)) {
+    noteWeaponMiss(playerHere());
+    return true;
+  }
   audio.play3d(hitSoundFor(shot.weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
   stage.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null,
     bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: shot.weapon }));
@@ -222,6 +226,7 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   s.weapon.onAttackResult?.({ foe, damage: blow.d });
   reportServedBlow(blow, foe, blade);
   if (!(blow.d > 0)) {
+    noteWeaponMiss(playerHere());
     const snd = zeroDamageHitSound({ weapon: blade, arrowHit: false, parrySounds: !!ENEMY_BASICS[foe.mobileType]?.parrySounds, roll: Math.random() });
     if (snd?.at === 'enemy') audio.play3d(snd.sound, foe.ai.feet, 1.1, { maxDistance: 16 });
     else if (snd) audio.playOneShot(snd.sound, 1.1);

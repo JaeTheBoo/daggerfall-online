@@ -59,11 +59,16 @@ export class FieldBody {
     this.level = level;
     this.clock = clock;
     this.trail = trail;
-    /** What the room's foes read of a body: where it stands, how tall, and where its eye is, standing. */
+    /** What the room reads of a body: where it stands, how tall, where its eye is, standing, and whether its last
+     *  batch ran. The server knows no ground here, so a jump lasts until the page says it landed (`landed`). */
     this.motor = {
       pos: [0, 0, 0],
       height: CAPSULE_HEIGHT,
       movingLessThanHalfSpeed: false,
+      isRunning: false,
+      standing: true,
+      grounded: true,
+      jumping: false,
       get eye() {
         return [this.pos[0], this.pos[1] + EYE_HEIGHT, this.pos[2]];
       },
@@ -219,7 +224,24 @@ export class FieldBody {
     this.atMs = at;
     this.trail?.note(at, pos, this.yaw);
     this.causes?.stand(pos);
+    this._strode(stepped ? b : null);
     if (stepped && this.exerted) this._exert(b);
+  }
+
+  /** The body's page says that it came down from its jump. */
+  landed() {
+    this.motor.jumping = false;
+  }
+
+  /** What the motor says of the last batch: whether it ran, stood, and jumped. A body that something carries, or that is
+   *  placed, does none of them. @param {any} batch null for such a body */
+  _strode(batch) {
+    const last = batch?.frames.at(-1);
+    const isMoving = !!last && (last[3] !== 0 || last[4] !== 0);
+    this.motor.standing = !isMoving;
+    this.motor.isRunning = isMoving && isRunFrame(batch, last);
+    if (batch?.jumps?.length) this.motor.jumping = true;
+    else if (!batch) this.motor.jumping = false;
   }
 
   /**
@@ -344,9 +366,9 @@ export class FieldBody {
   _exert(b) {
     const told = new Set(b.jumps ?? []);
     for (let i = 0; i < b.frames.length; i++) {
-      const [dt, , , forward, strafe, bits] = b.frames[i];
+      const [dt, , , forward, strafe] = b.frames[i];
       const moving = forward !== 0 || strafe !== 0;
-      const run = moving && b.water == null && inputOf(forward, strafe, bits).run === true;
+      const run = moving && isRunFrame(b, b.frames[i]);
       this.exerted?.({ standing: !moving, isRunning: run, jumped: told.has(i), swimming: false, climb: null }, dt);
     }
   }
@@ -359,6 +381,10 @@ export class FieldBody {
     return this.placeLaw !== 'on';
   }
 }
+
+/** Whether the run key is held on a batch's frame, out of the water. @param {any} batch @param {any[]} frame */
+const isRunFrame = (batch, [, , , forward, strafe, bits]) =>
+  batch.water == null && inputOf(forward, strafe, bits).run === true;
 
 /** How far apart two points stand across the ground. @param {ArrayLike<number>} a @param {ArrayLike<number>} b */
 const across = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);

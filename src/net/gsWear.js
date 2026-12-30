@@ -8,7 +8,7 @@ import { validLookItem, whoIdOf, LOOK_ITEM_FIELDS, MAX_LOOK_ITEMS } from './wire
 import { appearanceOf } from './appearanceLaw.js';
 import { equipTableOf } from '../systems/equip.js';
 import { tradeoffPicksOf } from '../systems/loot/tradeoffPicks.js';
-import { gemPicksOf } from '../systems/specialGems/gemPicks.js';
+import { heldGemPicks } from '../systems/specialGems/gemPicks.js';
 
 /** Why a worn set was refused: a piece the copy does not hold, a slot its rule refuses, a hand the other holds, and a
  *  piece the class may not wear. Each by its place, as `worn`'s `why`. */
@@ -40,7 +40,7 @@ export function readGsWear(frame) {
   const picks = frame.tp ?? [];
   if (!Array.isArray(picks) || tradeoffPicksOf(picks).length !== picks.length) return null;
   const gemPicks = frame.gp ?? [];
-  if (!Array.isArray(gemPicks) || gemPicksOf(gemPicks).length !== gemPicks.length) return null;
+  if (!Array.isArray(gemPicks) || heldGemPicks(gemPicks).length !== gemPicks.length) return null;
   return { q: frame.q, worn: pairs(frame.worn), keep: [...keep], picks: [...picks], gemPicks: [...gemPicks] };
 }
 

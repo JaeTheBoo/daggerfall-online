@@ -8,7 +8,7 @@ import { _resetForTests, setPref } from '../../src/systems/uiPrefs.js';
 import { workingEffects } from '../../src/systems/specialGems/workingGems.js';
 import { withGemTiles } from '../../src/ui/gemStrip.js';
 import { SPECIAL_GEM_RINGS } from '../../src/ui/socketWells.js';
-import { wearGems } from '../gemPieces.mjs';
+import { wearGems } from '../specialGemPieces.mjs';
 import { plainPlayer } from '../tradeoffPieces.mjs';
 
 beforeEach(() => {

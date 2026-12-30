@@ -61,7 +61,7 @@ import { weaponTypeForItem, WEAPON_TYPES } from '../combat/fpsWeapon.js';
 import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { landHarmAs } from '../systems/harmCause.js';
-import { playerEntity, surfacePlayer, hurtPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
+import { playerEntity, surfacePlayer, hurtPlayer, mendPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
 import { heldPlayerBlow, remarkPlayerBlow } from '../systems/sigil/sigilSetPowers.js';   // AUDIT SETS L3: a guard's blow the arrest flow holds back
 import { SOUND } from '../systems/soundClips.js';
 import { Collider } from '../player/collider.js';
@@ -2882,7 +2882,7 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  inline only because nothing else had asked for it. */
   const playerSpellSinks = {
     hurt: (n) => { if (n > 0) hurtPlayer(playerEntity, n); },
-    heal: (n) => { if (n > 0) { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); surfacePlayer(); } },
+    heal: (n) => mendPlayer(playerEntity, n),
     drainMagicka: (n) => { if (n > 0) { playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - n); surfacePlayer(); } },
     restoreMagicka: (n) => { if (n > 0) { playerEntity.magicka = Math.min(playerEntity.maxMagicka ?? Infinity, (playerEntity.magicka ?? 0) + n); surfacePlayer(); } },
     drainFatigue: (n) => drainExteriorFatigue(n),
@@ -4818,7 +4818,7 @@ export async function bootExterior(canvas, renderer, params, status) {
         // AUDIT FB1010 D1: an enchantment's own bite (a Damned blade's Health Leech, a curse's round) on the arena's sand
         // holds me at 1 as every blow there does - the floor's dungeon mounts no ctx of its own (enchantCtx: false)
         hurt: (n) => { if (n > 0) hurtPlayer(playerEntity, n, arenaBouts.playerSpare() ?? {}); },
-        heal: (n) => { if (n > 0) { playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + n); surfacePlayer(); } },
+        heal: (n) => mendPlayer(playerEntity, n),
       },
       playerSpellSinks,
       say: (l) => townTalk.say(l),

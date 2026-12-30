@@ -30,6 +30,8 @@ import { createGsMauls } from './gsMaulHost.js';
 import { createGsFoeCasts } from './gsFoeCasts.js';
 import { setServedFoeCasts } from '../systems/servedCasts.js';
 import { stoodRevenant, namedRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
+import { placeInRoom, placeOnPage } from '../net/roomPlace.js';
+import { gemHolds } from './gsGemHolds.js';
 import { countServedKill, servedTraits } from './gsLedWord.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
@@ -144,11 +146,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   /** Whether the server holds foes in the room the player's pools are stepping in. */
   const here = () => live && roomMode != null && modes?.mode === roomMode;
   /** A point of the page in the room's frame, or null while the room has no frame yet. */
-  const inRoom = (p) => {
-    const frame = frameOf();
-    if (frame?.to) return frame.to(p);
-    return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;
-  };
+  const inRoom = (p) => placeInRoom(frameOf(), p);
   const hold = (f, i, pool, own) => {
     if (f._gs != null && f._gs !== i) held.delete(f._gs);
     // `_encId` is how a verdict names a foe among a room's encounters (gsBlowHost.js): a held foe is one. A dungeon
@@ -457,6 +455,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
         // each drain the server says left my own held foe with no fatigue (`xd`) can stagger its brain here
         if (!f.puppet && !f.dead) staggerAtEmptyDrains(f, r.xd, r.i);
+        gemHolds(f, r, isPuppet(f) ? null : (place) => placeOnPage(frameOf(), place, body() ?? f.ai.feet));
         if (r.d === 1) f._gsDead = true;
         // a spell burnt its body on the server, so it never gets up (`bu`)
         if (r.bu === 1) f.corpsePrefab?.burnt?.();
@@ -489,6 +488,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /** One `maul` frame: the server's verdict on my held foe's blow at another held foe, played here. */
     maul: (frame) => here() && mauls.verdict(frame),
+    /** The foe of this page that the server holds by number `i`, or null. */
+    heldBy: (i) => held.get(i) ?? null,
     /** One `loot` frame as the wire read it: the words and verdicts of my held foes' bodies. */
     loot(read) {
       if (here()) bodies.loot(read);

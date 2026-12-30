@@ -118,7 +118,7 @@ import { SKILLS } from '../skills.js';
 import { armourSpellCost } from '../../combat/armourSpellCost.js';
 import { playerInPvpFight } from '../../combat/pvpPotions.js';
 import { armourCostOn } from '../../net/armourCostSwitch.js';
-import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
+import { killNeverCounts } from '../killCounts.js';
 import { healthShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-Sap is a natural regeneration - a made level holds it
 import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
@@ -138,6 +138,7 @@ import { recoverHurt, supportChips, supportTaken, wardTaken } from './supportGua
 import { strikeSupport, wearyingStrike } from './supportPowers.js';
 import { blowMight, elementTimes, spellMight } from './damagePowers.js';
 import { woundStrike } from './damageWounds.js';
+import { strikeGems } from '../specialGems/strikeGems.js';
 import { apartOnGround, elementShare, near } from './foeReach.js';
 import { weakenFoe } from '../../combat/supportGuard.js';
 import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
@@ -528,8 +529,9 @@ export function lootStrikeKept(attacker, target, damage, weapon, info = null) {
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
  *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, a short blade's own follow-up hits, the fatigue a
- *  Wearying weapon drains, and the wounds and the explosion of the damage affixes (damageWounds.js). They keep no memory of their own, so a game server rolls them on a blow it rolled, from the
- *  seat's record, with its room as the door; the page rolls them on its own. */
+ *  Wearying weapon drains, the wounds and the explosion of the damage affixes (damageWounds.js), and what the special
+ *  gems set off (specialGems/strikeGems.js). A game server rolls them on a blow it rolled, from the seat's record, with
+ *  its room as the door. The page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
   for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
@@ -561,6 +563,7 @@ export function lootFollowUps(attacker, target, damage, weapon, info = null) {
         break;
     }
   }
+  strikeGems(attacker, target, damage, held, info, _rand);
 }
 
 // ── LOOT5: a blow's reach past the one it struck ────────────────────
@@ -851,9 +854,6 @@ export const lootShotReturned = (me, foe) =>
   here(me) && wornPowers(me).some(({ power: p }) => p.kind === 'toll' && tollReturned(p, foe, _now()) !== null);
 
 // ── LOOT5: a kill of mine ───────────────────────────────────────────
-/** A kill that never pays (the sets' own AUDIT SET L8): the city watch, and my own ally. */
-const neverCounts = (e) =>
-  e?.mobileType === KNIGHT_CITY_WATCH || e?.team === 'PlayerAlly' || e?.mobileTeam === 'PlayerAlly';
 /** Courier's Haste: Fortify Speed (classic 9, subtype 6) for `rounds` magic rounds, a flat magnitude - one round more,
  *  as Eventide's, so it lasts what it says however the round falls. */
 export const hasteBundle = (p) => ({
@@ -881,7 +881,7 @@ export const hasteBundle = (p) => ({
 /** MY KILL (playerKills.js - every pool's word that my own blow killed a foe): Sanctified's, Orc Rage's and (GILDED2) the Undertow's heal, Soul
  *  Siphon's magicka, Tribute's gold, Courier's Haste. */
 export function lootKill(foe) {
-  if (!foe || neverCounts(foe)) return;
+  if (!foe || killNeverCounts(foe)) return;
   const door = playerDoor();
   const me = door?.player?.() ?? playerEntity;
   // BAL9c: the wellspring lines I wear - that share of my magicka back (Soul Siphon's own door)

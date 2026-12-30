@@ -4,11 +4,13 @@
 // it. The server's verdict says the damage that landed (scenes/gsBlowHost.js), and each power that gives me health,
 // magicka or fatigue for a blow gives it here, by the same law as on the page's own blow. What a power adds to the
 // blow's damage is rolled on the server, with the seat's own stacks and counts there. The page keeps the same ones for
-// what it gives and shows itself: the shot a tolling weapon's kill returns, the Undertow's heal, the HUD's stacks.
+// what it gives and shows itself: the shot a tolling weapon's kill returns, the Undertow's heal, the HUD's stacks, and
+// the special gems' hits in a row, which quicken its swing.
 import { lootStrikeGifts, lootStrikeKept } from './loot/lootPowers.js';
 import { setBlowSpent, setStrikeGifts, setStrikeKept } from './sigil/sigilSetPowers.js';
 import { martialStrike, martialLanded } from './martialPowers.js';
 import { OFF_HAND_BLOW } from '../combat/twoHands/handsLaw.js';
+import { noteWeaponHit } from './specialGems/attackNotes.js';
 
 /**
  * Gives `player` the gifts of one blow of theirs that a game server landed on the foe record `foe`: the loot's leech
@@ -35,6 +37,7 @@ export function giveServedStrikeGifts(
   setStrikeGifts(player, target, damage, weapon, info);
   lootStrikeKept(player, target, damage, weapon, info);
   setBlowSpent(player, weapon);
+  noteWeaponHit(player, weapon ?? wraps);
   setStrikeKept(player, target, damage, weapon, info);
   martialStrike(player, target, damage, weapon, { blow: whole, giftsOnly: true, healthBefore, strike });
   if (technique) martialLanded({ blow: technique, foe, damage, giftsOnly: true });

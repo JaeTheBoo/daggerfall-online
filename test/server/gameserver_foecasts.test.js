@@ -56,11 +56,12 @@ test('gs wire: a companionâ€™s blow names a shaft or a spell, never both; a foeâ
   assert.equal(readGsAllyBlow({ ...ally, sp: FIRE_STORM }).sp, FIRE_STORM);
   for (const bad of [{ sh: 1, sp: 1 }, { sh: 0 }, { sp: -1 }, { sp: 1.5 }]) assert.equal(readGsAllyBlow({ ...ally, ...bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4, 5] }), { i: 3, sp: FIRE_STORM, on: [4, 5] });
-  assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [], rf: 1 }).rf, true);
+  assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [], rf: 1 }).rf, 1);
+  assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [], rf: 2 }).rf, 2, 'by the Reflect gem');
   const many = Array.from({ length: GS_FOE_CAST_ON_MAX + 1 }, (_, k) => k + 10);
   assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, ab: 1 }), { i: 3, sp: FIRE_STORM, on: [], ab: true });
   assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4], ab: 1 }).on, [4]);
-  for (const bad of [{ on: [3] }, { on: [4, 4] }, { on: [4], rf: 1 }, { on: many }, { on: [0] }, { sp: -1 }, { i: 0 }, { on: 'x' }, { rf: 2, on: [] }, { ab: 2 }, { ab: true }, { on: [], rf: 1, ab: 1 }])
+  for (const bad of [{ on: [3] }, { on: [4, 4] }, { on: [4], rf: 1 }, { on: many }, { on: [0] }, { sp: -1 }, { i: 0 }, { on: 'x' }, { rf: 3, on: [] }, { ab: 2 }, { ab: true }, { on: [], rf: 1, ab: 1 }])
     assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4], ...bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsCharge({ t: 'charge', i: 9 }), { i: 9 });
   for (const bad of [{ i: 0 }, { i: -1 }, { i: 1.5 }, {}]) assert.equal(readGsCharge({ t: 'charge', ...bad }), null, JSON.stringify(bad));
@@ -104,7 +105,7 @@ test('gs foe cast: a spell turned back lands on its caster only where the server
   const seat = seatAt(HERE, 'acct-1');
   const shaman = tough(await foes.askStand(seat, ask(1, SHAMAN, 6), 1000).stood);
   shaman.entity.magicka = 10_000;
-  assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [], rf: true }, 1100), null, 'no Spell Reflection the server sees');
+  assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [], rf: 1 }, 1100), null, 'no Spell Reflection the server sees');
   assert.equal(shaman.entity.health, 5000);
 });
 

@@ -4,7 +4,7 @@
 // are not here: each takes a key press, so all of them always work.
 import { t } from '../systems/textManager.js';
 import { GEMS_AT_ONCE } from '../systems/specialGems/gemPicks.js';
-import { effectName, effectSentence } from '../systems/specialGems/effectWords.js';
+import { gemEffectName, effectSentence } from '../systems/specialGems/effectWords.js';
 import { chosenGems, toggleGem, wornGems } from '../systems/specialGems/workingGems.js';
 import { computeEntityMods } from '../systems/entityMods.js';
 import { element } from './domElement.js';
@@ -24,7 +24,7 @@ const PLACE_LINES = Object.freeze({
  *  @param {Node | null} picture @param {() => void} onPress */
 function gemTile(gem, works, picture, onPress) {
   const tile = /** @type {HTMLButtonElement} */ (element('button', 'gemtile'));
-  const name = effectName(gem.effect);
+  const name = gemEffectName(gem.effect);
   tile.type = 'button';
   tile.style.setProperty?.('--ring', SPECIAL_GEM_RINGS[gem.rarity]);
   tile.setAttribute('aria-pressed', String(works));

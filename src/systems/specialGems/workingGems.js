@@ -8,7 +8,7 @@ import { specialGemWorks } from '../../net/specialGemSwitch.js';
 import { countedPieces, lootRarityOn } from '../loot/lootRarity.js';
 import { ownPowers } from '../ownPowers.js';
 import { setsDueling } from '../sigil/sigilSets.js';
-import { GEMS_AT_ONCE, gemPicksOf, turnedOff, withPick } from './gemPicks.js';
+import { GEMS_AT_ONCE, heldGemPicks, turnedOff, withPick } from './gemPicks.js';
 import { setGemsIn } from './setGems.js';
 
 /** @typedef {import('../../net/specialGemLaw.js').SpecialGem} SpecialGem */
@@ -41,7 +41,7 @@ function workingAt(worn, picks, place) {
 export function chosenGems(entity) {
   const worn = wornGems(entity);
   if (!worn.length) return worn;
-  const picks = gemPicksOf(entity.gemPicks);
+  const picks = heldGemPicks(entity.gemPicks);
   return /** @type {GemPlace[]} */ (Object.keys(GEMS_AT_ONCE)).flatMap((place) => workingAt(worn, picks, place));
 }
 
@@ -71,7 +71,7 @@ export function toggleGem(entity, effect) {
   const working = chosenGems(entity)
     .filter((one) => one.type === place)
     .map((one) => one.effect);
-  const picks = gemPicksOf(entity.gemPicks);
+  const picks = heldGemPicks(entity.gemPicks);
   if (working.includes(effect)) {
     entity.gemPicks = withPick(picks, turnedOff(effect));
     return true;

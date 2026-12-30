@@ -9,6 +9,7 @@ import { foeHarmLanding } from '../harmMark.js';
 import { memoryHeldFor } from '../ownPowers.js';
 import { healMine } from '../playerHeal.js';
 import { guardRoom } from '../powerCeiling.js';
+import { tellShieldBroke } from '../shieldBroke.js';
 import { pendingPlayerBlow } from '../sigil/sigilSetPowers.js';
 import { t } from '../textManager.js';
 import { foesFighting } from './foesFighting.js';
@@ -62,6 +63,7 @@ export function wardTaken(entity, damage) {
   const kept = Math.min(held, damage);
   memory.ward = held - kept;
   memory.hurtAt = now();
+  if (kept > 0 && memory.ward <= 0) tellShieldBroke(entity);
   return damage - kept;
 }
 

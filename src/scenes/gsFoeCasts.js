@@ -129,10 +129,11 @@ export function createGsFoeCasts({ send, held, inRoom, serverFoe = () => null, n
       });
       return true;
     },
-    /** My own held foe's spell turned back off my Spell Reflection: the server lands it on its caster. */
-    turned(/** @type {any} */ caster, /** @type {any} */ spell) {
+    /** My own held foe's spell turned back off my Spell Reflection, or the `whole` of it off the gem of Reflect: the
+     *  server lands it on its caster. */
+    turned(/** @type {any} */ caster, /** @type {any} */ spell, whole = false) {
       const sp = stockIndex(spell);
-      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: 1 });
+      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: whole ? 2 : 1 });
     },
     /**
      * My companion `c`'s swing came due at held foe `f`, or its shaft met it: the server is asked to roll it, whatever

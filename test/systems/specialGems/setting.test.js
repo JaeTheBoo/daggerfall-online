@@ -25,7 +25,7 @@ import {
   specialGemLines,
   specialGemsLostLines,
 } from '../../../src/systems/specialGems/specialGemWords.js';
-import { gemOfEffect, setGems } from '../../gemPieces.mjs';
+import { gemOfEffect, setGems } from '../../specialGemPieces.mjs';
 import { freshRecord } from '../../gemRecords.mjs';
 
 const IRON = 1;

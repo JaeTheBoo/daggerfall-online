@@ -13,6 +13,7 @@ import { dodgingWord } from '../../src/combat/dodgeRoll.js';
 import { GS_HARM_ARMOUR_MAX, GS_HARM_DODGING } from '../../src/net/gsWire.js';
 import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { seatThreatOf } from './seatChallenge.js';
+import { carryGemState } from '../../src/systems/specialGems/gemState.js';
 
 /** Each sheet's memory of its powers, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
@@ -35,6 +36,7 @@ function memoryOf(sheet) {
 export function memoryCarried(from, to) {
   const memory = from && to && from !== to ? memories.get(from) : null;
   if (memory) memories.set(to, memory);
+  carryGemState(from, to);
 }
 
 /** `sheet` has struck `target` no blow yet: First Blood, on a body one stand-in plays from fight to fight. */

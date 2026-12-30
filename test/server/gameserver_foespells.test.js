@@ -109,6 +109,22 @@ test('a seat that joins again in a hold is told at once what lingers on it, and 
   magic.welcomed({ ...again, send: () => assert.fail('nothing lingers any more') });
 });
 
+test('a gem ends a hold early and takes magicka that no cast cost: the page is told of both, and the last cast stands', { skip }, async () => {
+  const { foes, f, book, seat, magic, last, L } = await served();
+  assert.equal(magic.heldFor(seat, foes.nowMs), 0);
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.equal(magic.heldFor(seat, foes.nowMs + 1500), 1500);
+  magic.cured(seat, foes.nowMs + 1500);
+  assert.deepEqual([magic.paralysed(seat), last()], [false, { t: 'fx', l: [] }]);
+  L.m.lastCost = 12;
+  magic.drained(seat, 7, foes.nowMs + 1500);
+  assert.deepEqual([last().t, last().m, L.m.lastCost], ['fx', 7, 12]);
+  const { length } = seat.sent;
+  magic.drained(seat, 0, foes.nowMs + 1500);
+  assert.equal(seat.sent.length, length, 'nothing taken, nothing said');
+});
+
 test('a foe’s Paralysis: the server holds the seat for the spell’s rounds, refuses its blow, and tells it when the hold ends', { skip }, async () => {
   const { foes, f, book, seat, magic, last } = await served();
   assert.equal(magic.paralysed(seat), false);

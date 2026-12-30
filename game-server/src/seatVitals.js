@@ -43,12 +43,14 @@ import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/syst
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
 import { careerHeal } from './careerHeal.js';
+import { CAST_PREPAID_MS } from './castPayment.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 import { SeatMending } from './seatMending.js';
 import { SeatDues } from './seatDues.js';
 import { SeatRecovery } from './seatRecovery.js';
+import { gemGuarded, gemsDrank, gemsHealed, gemsKept, gemsPageHurt, gemsPastFull } from './seatGems.js';
 import { lifeStealMost } from '../../src/systems/lifeSteal.js';
 import { leechOf } from '../../src/systems/loot/lootPowers.js';
 import { hasTradeoff, tradeoffLeech } from '../../src/systems/loot/tradeoffs.js';
@@ -160,19 +162,14 @@ export const VIT_ALLY_M = ALLY_RANGE_REACH + 4;
 const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
 /** A roll at the top of every range: a heal's most. */
 const TOP = () => 1 - 1e-9;
+/** The roll in the middle: what a heal gives as a rule, for what a gem makes of it. */
+const MIDDLE = () => 0.5;
 
 /** The key a seat's count is kept by: its account and its record's character, or the seat alone. */
 const vitalsKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
 
 /** A pool of magicka or fatigue, counted and never acted on. */
 const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0, castN: /** @type {number | null} */ (null), pre: 0, preAt: -Infinity });
-/**
- * How long a fall of the magicka a page reports stands as the payment of the cast that follows it, in milliseconds.
- * A page spends a cast's magicka as the cast begins and tells the server of the release some frames later, so the
- * report in between already shows the cost paid. Without this the server took the cost a second time, and judged
- * the cast against what was left after the first.
- */
-export const CAST_PREPAID_MS = 2_000;
 
 /**
  * Pool `P` (magicka or fatigue: a seat's, or the bridge's to a big boss's room, bossBlows.js) carried to `nowMs`:
@@ -429,8 +426,10 @@ export class RoomVitals {
     if (!(n > 0)) return;
     const L = this.ledger(seat, nowMs);
     this._accrue(L, nowMs);
-    noteHealed(seat, cause, this._lacked(L, n));
+    const lacked = this._lacked(L, n);
+    noteHealed(seat, cause, lacked);
     this._credit(L, n, nowMs, true);
+    gemsPastFull(this.room, seat, n - lacked, nowMs);
   }
 
   /** What of a heal of `n` the count lacked: the health it can give back now, for the balance log. */
@@ -512,6 +511,11 @@ export class RoomVitals {
     if (L.hp <= 0) this._lethal(L, nowMs);
     if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});
     return blow.w;
+  }
+
+  /** What the seat's gems leave of `points` that a round of what a foe's spell left on it takes. */
+  roundLeft(seat, points, nowMs) {
+    return gemGuarded(this.room, seat, null, points, 'spell', nowMs);
   }
 
   /** A change the client must hear of, kept for the reports that have not seen it. Answers its word. */
@@ -778,6 +782,7 @@ export class RoomVitals {
     L.hp = this.enforce ? held : want;
     if (L.hp > L.was) noteHealthRegained(seat, L.hp - L.was);
     this.dues.settle(L, Math.max(0, L.was - L.hp), nowMs);
+    if (vit.ph?.length) gemsPageHurt(this.room, seat, vit.ph, L.was - L.hp, nowMs);
     this._mendingJudged(L, seat, w, nowMs);
     return this._settle(L, vit, w, held, nowMs);
   }
@@ -820,6 +825,7 @@ export class RoomVitals {
       [blow.back, blow.raised] = [back, raised];
       L.hp += back + raised;
       noteGuarded(blow, { steps, back, raised });
+      gemsKept(seat, back);
       this._credit(L, heal, nowMs);
       if (refused > 0 || denied) this._claimPast(L, seat, refused, denied);
     }
@@ -1147,6 +1153,9 @@ export class RoomVitals {
       noteHealed(target, `spell: ${spell?.name ?? 'a spell'}`, this._lacked(L, gift.h));
       this._give(L, gift, nowMs);
     }
+    const heals = this.landing(L, this._instantHeals(seat, spell, level, MIDDLE).h);
+    gemsPastFull(this.room, target, heals - this._lacked(L, heals), nowMs);
+    if (target === seat) gemsHealed(this.room, seat, heals, nowMs);
     const help = castHelpOf(seat.sheet);
     for (const e of spell?.effects ?? []) {
       if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
@@ -1174,19 +1183,32 @@ export class RoomVitals {
     }
   }
 
+  /** A bottle's heal, for what the drinker's gems make of it: the count credits it as its page says it drank it. */
+  bottleHeal(seat, spell, level, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    const { more } = potionHelpOf(seat.sheet);
+    const heals = (spell?.effects ?? [])
+      .filter((/** @type {any} */ effect) => effect && isHealHealth(effect))
+      .reduce((/** @type {number} */ sum, /** @type {any} */ effect) => sum + helpedHeal(rollMagnitude(effect, level, MIDDLE), more), 0);
+    const landing = this.landing(L, heals);
+    gemsPastFull(this.room, seat, landing - this._lacked(L, landing), nowMs);
+    gemsDrank(this.room, seat, landing, nowMs);
+  }
+
   /** The caster's school multiplier on an effect of its spell, never under 1. */
   _school(seat, spell, effect) {
     return Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, effect), { self: true }));
   }
 
-  /** The heals a spell gives at once (`{ h, m, f }`), each at its most: the cast's level, the caster's school and gear. */
-  _instantHeals(seat, spell, level) {
+  /** The heals a spell gives at once (`{ h, m, f }`), each at its most, or at `roll`: the cast's level, the caster's school
+   *  and gear. */
+  _instantHeals(seat, spell, level, roll = TOP) {
     const gift = { h: 0, m: 0, f: 0 };
     const { more } = castHelpOf(seat.sheet);
     for (const effect of spell?.effects ?? []) {
       const pool = !effect ? null : isHealHealth(effect) ? 'h' : isHealSpellPoints(effect) ? 'm' : isHealFatigue(effect) ? 'f' : null;
       if (!pool) continue;
-      const most = helpedHeal(rollMagnitude(effect, level, TOP) * this._school(seat, spell, effect), more);
+      const most = helpedHeal(rollMagnitude(effect, level, roll) * this._school(seat, spell, effect), more);
       gift[pool] += pool === 'f' ? most * FATIGUE_MULTIPLIER : most;
     }
     return gift;

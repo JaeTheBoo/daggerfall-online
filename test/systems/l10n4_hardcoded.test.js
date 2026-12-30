@@ -31,6 +31,7 @@ const HARDCODED = {
   'src/scenes/delve/delveLab.js': 18,   // DELVE II DLV5-6: the curated blocks' lab panel (the bench's `?dungeon=lab`; a lab's module, moved from src/tools/ to stand with the bench a played page boots - AUDIT ANTICHEAT A2's premise) - a designer's tool, never the game's
   'src/scenes/staffDragonHost.js': 6,   // DRAGON-RIDE: /dragon's answers, said to the Admin alone, as the staff commands' own (world.js runStaffCommand); DRAGON-BLUE: and the look changed in the saddle
   // the toybox: a developer's own window, popups, forge and answers, never a player's, as the staff commands' are
+  'src/net/specialGemLaw.js': 23,   // the special gems' item names, English as every item template's name is
   'src/net/toyboxGrant.js': 8,
   'src/scenes/toyboxHost.js': 2,
   'src/scenes/toyboxWorld.js': 1,
