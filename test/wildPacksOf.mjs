@@ -6,4 +6,4 @@ import { createWildPacks } from '../src/scenes/wildPacks.js';
  * @param {number} [players] @param {number} [cap]
  */
 export const wildPacksOf = (players = 1, cap = 8) =>
-  createWildPacks({ partySize: () => players, level: () => 0, cap: () => cap });
+  createWildPacks({ players: () => players, level: () => 0, cap: () => cap });

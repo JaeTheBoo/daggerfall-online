@@ -313,7 +313,7 @@
   {
     "name": "PSCALE1-camp-does-not-grow",
     "file": "src/scenes/wildPacks.js",
-    "old": "const own = partyGroupMembers(types, partySize());",
+    "old": "const own = partyGroupMembers(types, players());",
     "new": "const own = types;",
     "tests": [
       "test/systems/party/pscale1.test.js",

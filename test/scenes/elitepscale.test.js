@@ -91,6 +91,6 @@ test('ELITE x PSCALE1 outdoors: a camp grows by the party it meets, and CAMP-RIN
   assert.match(rd('src/scenes/world.js'), /const size = wildPacks\.sizeOf\(h\.mobileTypes\);\n\s*if \(size > room\) continue;/);
   assert.match(rd('src/scenes/world.js'), /const \{ members, spacing \} = wildPacks\.standing\(hit\);/, 'the stand grows it the same way (a camp; BOUNTY1\'s `fixed` pack is the posting\'s count - auditbounty1 B2)');
   // the pool's bound is its encounterCap() - MAX_ACTIVE_ENCOUNTER_FOES, four times it on a tiered ground
-  assert.match(rd('src/scenes/world.js'), /const wildPacks = createWildPacks\(\{ partySize, level: packLevel, cap: \(\) => encounterCap\(packLevel\(\)\) \}\);/, 'OW6: one home for the growth, bounded by the pool');
+  assert.match(rd('src/scenes/world.js'), /const wildPacks = createWildPacks\(\{ players: \(\) => partySize\(\), level: packLevel, cap: \(\) => encounterCap\(packLevel\(\)\) \}\);/, 'OW6: one home for the growth, bounded by the pool');
   assert.match(rd('src/scenes/exteriorFoes.js'), /export const encounterCap = \(level = 0\) =>\n\s*tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : grownPoolCap\(MAX_ACTIVE_ENCOUNTER_FOES, level\);/, 'the pool\'s cap, a tiered ground\'s four times');
 });

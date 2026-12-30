@@ -35,7 +35,7 @@ kinds, over the party's extra foes. A solitary kind stays alone. The pool's boun
 with them (`11-Multiplayer/Spawn-Grants.md`), and a grown pack stands a little farther apart.
 
 **A leader** (`PACK_LEADER_SIZE`). A grown pack of five or more in which no elite or champion stands gets a champion out
-of its own foes.
+of its own foes. An enemy under level 3 is never one (`CHAMPION_MIN_LEVEL`), so a pack of rats has no leader.
 
 **The rewards** (`packPay`). Each added enemy brings half of one enemy's pay, and the pack splits what it has evenly. So
 a doubled pack pays one and a half times, three quarters each. Renown and a Tribute's gold are paid at that share

@@ -11488,7 +11488,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // random, so the same ground/occupancy law that places one foe near
   // the player places several near a point, with no new geometry code.
   /** The groups met outdoors, grown with the party they meet and with its leader's level, never past the pool's bound. */
-  const wildPacks = createWildPacks({ partySize: () => partySize(), level: packLevel, cap: () => encounterCap(packLevel()) });
+  const wildPacks = createWildPacks({ players: () => partySize(), level: packLevel, cap: () => encounterCap(packLevel()) });
   const _standCampEncounter = (hit, feet) => {
     const { members, spacing } = wildPacks.standing(hit);   // a bounty's pack (`fixed`) is the posting's own count, never grown: its purse and its tally are the notice's
     // CAMP-FAR: the anchor stands a hundred to a hundred and fifty metres

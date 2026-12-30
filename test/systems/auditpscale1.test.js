@@ -355,7 +355,7 @@ test('AUDIT PSCALE1 a camp or a pack grows by its own members, mounted - one mor
   const at = t.indexOf('const _standCampEncounter = (hit, feet) => {');
   assert.ok(at > 0, 'the camp stand is found');
   const fn = balanced(t, at + 'const _standCampEncounter = '.length, '{', '}');
-  assert.match(t, /const wildPacks = createWildPacks\(\{ partySize, level: packLevel, cap: \(\) => encounterCap\(packLevel\(\)\) \}\);/, 'the host\'s packs: its party, its leader\'s level, the pool\'s bound');
+  assert.match(t, /const wildPacks = createWildPacks\(\{ players: \(\) => partySize\(\), level: packLevel, cap: \(\) => encounterCap\(packLevel\(\)\) \}\);/, 'the host\'s packs: its party, its leader\'s level, the pool\'s bound');
   const camp = (n, mobileTypes = [10, 11, 12]) => {
     const stood = [];
     const standCamp = mount('', {

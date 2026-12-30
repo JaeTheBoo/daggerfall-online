@@ -2080,7 +2080,7 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  it (world.js:"runEncounterTick(playerFeet, isResting = false, { spawns = true } = {})") and is its own slice; this pool does not
    *  wait on it. */
   const packLevel = () => wildPackLevel(playerEntity);   // my own level: this host has no party
-  const wildPacks = createWildPacks({ partySize: () => 1, level: packLevel, cap: () => encounterCap(packLevel()) });
+  const wildPacks = createWildPacks({ players: () => 1, level: packLevel, cap: () => encounterCap(packLevel()) });
   const exteriorFoes = createExteriorFoes({
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick, as world.js's street pool has it

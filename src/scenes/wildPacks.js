@@ -68,10 +68,10 @@ export const wildPackLevel = (player, social) => (tierRing() > 0 ? 0 : ownPackLe
 
 /**
  * The packs of one host.
- * @param {{ partySize: () => number, level: () => number, cap: () => number, rolls?: () => number }} host `partySize` how
+ * @param {{ players: () => number, level: () => number, cap: () => number, rolls?: () => number }} host `players` how
  *   many players meet a group, `level` the level its growth is read at (systems/packLevel.js), `cap` the pool's bound
  */
-export function createWildPacks({ partySize, level, cap, rolls = Math.random }) {
+export function createWildPacks({ players, level, cap, rolls = Math.random }) {
   /** Each group's one growth roll: it is asked for its size before it stands. @type {WeakMap<object, number>} */
   const growthRolls = new WeakMap();
   /** @param {number[]} types */
@@ -82,7 +82,7 @@ export function createWildPacks({ partySize, level, cap, rolls = Math.random }) 
   /** Every member's kind and whether the growth added it, the group's own and the party's extra first.
    *  @param {number[]} types */
   function membersOf(types) {
-    const own = partyGroupMembers(types, partySize());
+    const own = partyGroupMembers(types, players());
     const added = grownMembers(types, level(), rollOf(types)).slice(types.length);
     return [
       ...own.map((mobileType) => ({ mobileType, added: false })),

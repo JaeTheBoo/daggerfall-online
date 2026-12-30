@@ -169,7 +169,7 @@ test('GRANT3 THE OWNER: a turn\'s stands of a kind are one ask; each stands as i
 
 /** A camp of `types` stood in one turn by pool `p`, at a level that doubles it. */
 async function standCamp(p, types) {
-  const packs = createWildPacks({ partySize: () => 1, level: () => 34, cap: () => 16, rolls: () => 0 });
+  const packs = createWildPacks({ players: () => 1, level: () => 34, cap: () => 16, rolls: () => 0 });
   const { members } = packs.standing({ mobileTypes: types, spacing: 6 });
   const foes = await Promise.all(members.map(({ mobileType, place }, k) => p.spawnFoe(mobileType, [100 + k, 0, 100], { grantKind: 'camp', inPack: place })));
   await settle();

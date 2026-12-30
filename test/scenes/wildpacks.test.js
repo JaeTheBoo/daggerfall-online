@@ -30,7 +30,7 @@ const ORC = 7,
   WOLF = 5;
 /** The packs of a host whose party and level the test sets. */
 const packsAt = (level, { players = 1, cap = 64, roll = 0 } = {}) =>
-  createWildPacks({ partySize: () => players, level: () => level, cap: () => cap, rolls: () => roll });
+  createWildPacks({ players: () => players, level: () => level, cap: () => cap, rolls: () => roll });
 /** Every member of a group as it stands, joined to its pack in order. */
 function stood(packs, group) {
   const { members, spacing } = packs.standing(group);
@@ -68,7 +68,7 @@ test('a group keeps its size to level 10, is half as large again at 20 and twice
 
 test('a group is asked for its size before it stands, and stands as many: one roll a group', () => {
   let roll = 0;
-  const packs = createWildPacks({ partySize: () => 1, level: () => 15, cap: () => 64, rolls: () => (roll += 0.3) % 1 });
+  const packs = createWildPacks({ players: () => 1, level: () => 15, cap: () => 64, rolls: () => (roll += 0.3) % 1 });
   for (let i = 0; i < 12; i++) {
     const mobileTypes = [ORC, ORC, ORC];
     const size = packs.sizeOf(mobileTypes);
