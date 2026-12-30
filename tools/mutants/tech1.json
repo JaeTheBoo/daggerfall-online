@@ -760,7 +760,7 @@
   {
     "name": "TECH1-AUDIT-the-strike-ungated",
     "file": "src/combat/techniques.js",
-    "old": "      if (!ctx.ready || techniqueInHand(ctx.entity, pw)?.item !== a.hand.item) {\n        endAct(pw);\n        return;\n      }\n      // Shadowstep: turn on the foe - FROM WHERE YOU LAND (AUDIT TECH1: turned from mid-dash, the view looked on along the",
+    "old": "      if (!ctx.ready || handNow?.item !== a.hand.item) {\n        endAct(pw);\n        return;\n      }\n      // Shadowstep: turn on the foe - FROM WHERE YOU LAND (AUDIT TECH1: turned from mid-dash, the view looked on along the",
     "new": "      // Shadowstep: turn on the foe - FROM WHERE YOU LAND (AUDIT TECH1: turned from mid-dash, the view looked on along the",
     "tests": [
       "test/systems/tech1_audit.test.js"

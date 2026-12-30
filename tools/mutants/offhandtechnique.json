@@ -1,0 +1,146 @@
+[
+  {
+    "name": "OFFTECH-the-off-line-unread",
+    "file": "src/combat/techniques.js",
+    "old": "const side = leadLine ? null : (pw?.offHand ?? null);",
+    "new": "const side = null;",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-off-line-first",
+    "file": "src/combat/techniques.js",
+    "old": "const side = leadLine ? null : (pw?.offHand ?? null);",
+    "new": "const side = pw?.offHand ?? null;",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-memo-blind-to-the-hand",
+    "file": "src/combat/techniques.js",
+    "old": "    h.known === known &&\n    h.side === side",
+    "new": "    h.known === known",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-swing-by-the-lead",
+    "file": "src/combat/techniques.js",
+    "old": "ctx.startSwing?.(t.strike, hand.side)",
+    "new": "ctx.startSwing?.(t.strike)",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-shot-by-the-lead",
+    "file": "src/combat/techniques.js",
+    "old": "ctx.startSwing?.('StrikeDown', hand.side)",
+    "new": "ctx.startSwing?.('StrikeDown')",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-dash-by-the-lead",
+    "file": "src/combat/techniques.js",
+    "old": "ctx.startSwing?.(a.hand.tech.strike, handNow.side)",
+    "new": "ctx.startSwing?.(a.hand.tech.strike)",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-dash-by-the-hand-at-the-press",
+    "file": "src/combat/techniques.js",
+    "old": "ctx.startSwing?.(a.hand.tech.strike, handNow.side)",
+    "new": "ctx.startSwing?.(a.hand.tech.strike, a.hand.side)",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-a-signature-lost-beside-a-line",
+    "file": "src/combat/techniques.js",
+    "old": "handOfKey(a.hand.signature ? 2 : 1, ctx.entity, pw)",
+    "new": "handOfKey(1, ctx.entity, pw)",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-rounds-of-the-lead",
+    "file": "src/combat/techniques.js",
+    "old": "ammoCountFor(ctx.entity.items, hand.item)",
+    "new": "ammoCountFor(ctx.entity.items, pw.weapon)",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-shot-tallied-whole",
+    "file": "src/combat/techniques.js",
+    "old": "tallySwingSkills(ctx.entity, weapon, ctx.pw?.blowWeight ?? 1);",
+    "new": "tallySwingSkills(ctx.entity, weapon);",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-schedule-of-the-lead",
+    "file": "src/combat/techniques.js",
+    "old": "pw.animCtx?.(side) ?? null",
+    "new": "pw.animCtx?.() ?? null",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-swing-ctx-of-the-lead",
+    "file": "src/combat/playerWeapon.js",
+    "old": "const item = hand ? this.handItem(hand) : this.weapon;",
+    "new": "const item = this.weapon;",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-full-strength",
+    "file": "src/combat/playerWeapon.js",
+    "old": "return { hand, flurry: false, off: hand !== this.leadHand };",
+    "new": "return { hand, flurry: false, off: false };",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-hand-unsaid",
+    "file": "src/net/gsSwingTerms.js",
+    "old": "if (weapon?.offStrike) out.oh = 1;",
+    "new": "if (!out.tc && weapon?.offStrike) out.oh = 1;",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-seat-rolls-the-lead",
+    "file": "game-server/src/seatSwing.js",
+    "old": "const pair = hit.oh === 1 && holdsPair(sheet);",
+    "new": "const pair = !tech && hit.oh === 1 && holdsPair(sheet);",
+    "tests": [
+      "test/combat/offhandtechnique.test.js"
+    ]
+  },
+  {
+    "name": "OFFTECH-the-boss-judge-rolls-the-lead",
+    "file": "game-server/src/bossBlows.js",
+    "old": "const pair = blow.oh === 1 && holdsPair(sheet);",
+    "new": "const pair = !tech && blow.oh === 1 && holdsPair(sheet);",
+    "tests": [
+      "test/server/bossblows_terms.test.js"
+    ]
+  }
+]

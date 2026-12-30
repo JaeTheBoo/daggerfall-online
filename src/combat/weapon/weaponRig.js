@@ -485,7 +485,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   };   // DISC28-D: the swing clock reads the live Speed (FPSWeapon.cs:431/549-556), as the body and the widget already did
   playerWeapon.gunReady = () => !pelletsOwed();   // MIXED-PAIR: a blade-and-gun pair's gun fires only with a Pellet for it - else its pull is the blade's
   playerWeapon.shotHeld = () => _heldHit;   // MIXED-PAIR: and its shot is in flight until the arm lets its held hit go (MW-D42) - the blade's turn waits for it
-  playerWeapon.animCtx = () => playerWeapon.swingCtx(entity);   // TWO-HANDS: the hand in use (the striking one). AUDIT-RR F1: GetMeleeWeaponAnimTime(player, weaponType, weaponHands) - the swing clock's own ask, so RR's weaponSpeed and RRI's weaponBalance time the blow that lands, not only the widget's clone
+  playerWeapon.animCtx = (hand = null) => playerWeapon.swingCtx(entity, hand);   // TWO-HANDS: the hand in use (the striking one). AUDIT-RR F1: GetMeleeWeaponAnimTime(player, weaponType, weaponHands) - the swing clock's own ask, so RR's weaponSpeed and RRI's weaponBalance time the blow that lands, not only the widget's clone
   const poseProbe = () => ({ ...weaponPoseOf(playerWeapon), weaponType: weaponTypeForItem(playerWeapon.weapon) });   // RR1: WeaponManager.Sheathed (the pair through its one law, HARD2c) + ScreenWeapon.WeaponType
   // WW1: WEAPON WIDGET. One clone per rig, as DFU has one FPSWeaponClone
   // beside its one FPSWeapon; it reads the machine every frame and draws
@@ -1973,7 +1973,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       _techDt = dt;
       _techCtx ??= {
         rig: _techRig, entity, pw: playerWeapon, cam: null, collider: null, held: false, held2: false, ready: false, cancel: false, paralyzed: false, blocked: false, holding: false,
-        startSwing: (s) => { if (!playerWeapon.techniqueStrike(s)) return false; fpArm.cutAttack?.(); fpAttack(s, _techDt); return true; },   // TECH-CANCEL: the arm's blow cut once the strike began (AUDIT TECH-FEEDBACK F2, F6)
+        startSwing: (s, side) => { if (!playerWeapon.techniqueStrike(s, side)) return false; fpArm.cutAttack?.(); fpAttack(s, _techDt); return true; },   // TECH-CANCEL: the arm's blow cut once the strike began (AUDIT TECH-FEEDBACK F2, F6)
         cutSwing: () => { if (playerWeapon.cutSwing()) fpArm.cutAttack?.(); },   // AUDIT TECH-FEEDBACK II F3: a flight's launch
         door: technique, say, noteShot: noteShotHere,
       };

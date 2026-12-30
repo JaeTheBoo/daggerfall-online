@@ -338,7 +338,7 @@
   {
     "name": "TWOHANDS-technique-takes-the-flurry",
     "file": "src/combat/playerWeapon.js",
-    "old": "    return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());",
+    "old": "    return this._swing(state, hand ? this._strikeOf(hand) : this._nextStrike());",
     "new": "    return this._swing(state, this._nextStrike());",
     "tests": [
       "test/combat/twohands.test.js"

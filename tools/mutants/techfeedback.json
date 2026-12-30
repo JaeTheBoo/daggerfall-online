@@ -82,8 +82,8 @@
   {
     "name": "TECH-CANCEL-arm-uncut",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "if (!playerWeapon.techniqueStrike(s)) return false; fpArm.cutAttack?.(); fpAttack(s, _techDt);",
-    "new": "if (!playerWeapon.techniqueStrike(s)) return false; fpAttack(s, _techDt);",
+    "old": "if (!playerWeapon.techniqueStrike(s, side)) return false; fpArm.cutAttack?.(); fpAttack(s, _techDt);",
+    "new": "if (!playerWeapon.techniqueStrike(s, side)) return false; fpAttack(s, _techDt);",
     "tests": [
       "test/scenes/tech1_hosts.test.js"
     ],

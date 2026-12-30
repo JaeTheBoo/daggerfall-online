@@ -52,7 +52,8 @@ test('seat swing: the page sends its swing’s way and hand, and its technique w
   const use = { id: 'whirlwind' };
   const weapon = { machine: { state: 'StrikeLeft' }, techniqueBlow: { id: 'whirlwind', use }, offStrike: true };
   const first = gsSwingTerms(weapon);
-  assert.deepEqual({ ...first, tu: 0 }, { sw: GS_SWING_WAYS.indexOf('StrikeLeft'), tc: 'whirlwind', tu: 0 }, 'a technique is the lead hand’s');
+  assert.deepEqual({ ...first, tu: 0 }, { sw: GS_SWING_WAYS.indexOf('StrikeLeft'), oh: 1, tc: 'whirlwind', tu: 0 }, 'a technique from the off hand names that hand');
+  assert.equal(gsSwingTerms({ ...weapon, offStrike: false }).oh, undefined, 'the lead hand’s names none');
   assert.equal(gsSwingTerms(weapon).tu, first.tu, 'every blow of one press carries its number');
   weapon.techniqueBlow = { id: 'whirlwind', use: { id: 'whirlwind' } };
   assert.notEqual(gsSwingTerms(weapon).tu, first.tu, 'the next press another');

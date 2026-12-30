@@ -410,7 +410,7 @@
   {
     "name": "AUDIT-MARTIAL-L4L6-the-sleeping-line-keeps-the-key",
     "file": "src/combat/techniques.js",
-    "old": "  if (!lootRarityOn()) {\n    const sig = signatureInHand(entity, pw, item);\n    if (sig) return sig;\n  }\n  const known = rarityKnown(item),",
+    "old": "  if (!lootRarityOn()) {\n    const sig = signatureInHand(entity, pw, leadItem);\n    if (sig) return sig;\n  }\n  const known = rarityKnown(item),",
     "new": "  const known = rarityKnown(item),",
     "tests": [
       "test/systems/audit_martial.test.js",
