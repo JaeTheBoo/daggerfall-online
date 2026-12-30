@@ -27,7 +27,7 @@ import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 const isHitSound = (clip) => clip >= SOUND.Hit1 && clip < SOUND.Hit1 + 5;
 
 const SABER = { name: 'Saber', templateIndex: 120, material: 0, group: 'Weapons' };
-/** The saber as a melee hit names the piece its swing struck with (gsWire.js hitHand). */
+/** The saber as a melee hit names the piece its swing struck with (gsHand.js hitHand). */
 const W = [120, 0];
 /** A layout foe of the room, at place `i` of `foes`. */
 const foeAt = (x) => ({ mobileType: 0, entity: { health: 20, maxHealth: 20 }, ai: { feet: [x, 0, 0], height: 1.8 } });

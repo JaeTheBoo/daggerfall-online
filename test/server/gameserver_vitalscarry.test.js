@@ -27,6 +27,8 @@ import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { JUDGE_KEY_HEADER, JUDGE_PATH } from '../../src/net/realm/actKinds.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { _resetFoeHoldsForTests } from '../../src/systems/specialGems/foeHolds.js';
+import { beatDue, gemStateOf, isReady, plan, takeTurn } from '../../src/systems/specialGems/gemState.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -118,6 +120,46 @@ test('vitals carry: a leave writes the count on the wall clock and lets the room
   M.hp = 3;
   assert.equal(takeVitals(b.vitals, next, M, -44_000), false);
   assert.equal(M.hp, 3);
+});
+
+test('vitals carry: the special gems’ turns and counts go with the character, and what was still to come stays behind', () => {
+  let nowS = 1_000;
+  _resetFoeHoldsForTests(() => nowS);
+  const store = new Map();
+  const a = roomOf('dungeon:a');
+  const { seat } = seatIn(store, 'dungeon:a');
+  a.vitals.join(seat, {}, 0);
+  const left = gemStateOf(seat.sheet);
+  takeTurn(left, 'skystone', 60);
+  beatDue(left, 'emberCloak', 3);
+  Object.assign(left, { charges: 4, average: 25, overflow: 7, dustUntil: nowS + 2 });
+  left.stars = { count: 3, until: nowS + 12 };
+  left.stones = { count: 2, nextAt: nowS + 5 };
+  left.giant = { lost: 30, until: -Infinity };
+  plan(left, 1, () => assert.fail('a deed of the room it left'));
+  parkVitals(a.room, seat, a.room.wallMs(), 0);
+  const carried = structuredClone(seat.events.carry.timed);
+  seat.left = true;
+
+  nowS = 9_000; // another worker, whose clock is its own, 20 s later on the wall
+  const next = seatIn(store, 'dungeon:b').seat;
+  next.events.carry.timed = carried;
+  const b = roomOf('dungeon:b');
+  b.room.nowMs = 20_000;
+  b.vitals.join(next, {}, 20_000);
+  const here = gemStateOf(next.sheet);
+  assert.notEqual(here, left);
+  assert.deepEqual([here.charges, here.average, here.overflow], [4, 25, 7]);
+  assert.deepEqual(here.stars, { count: 3, until: nowS - 8 }, 'they went out on the way');
+  assert.deepEqual(here.stones, { count: 2, nextAt: nowS - 15 });
+  assert.deepEqual(here.giant, { lost: 30, until: -Infinity });
+  assert.equal(here.dustUntil, nowS - 18);
+  assert.deepEqual([...here.beats], [['emberCloak', nowS - 17]]);
+  assert.equal(isReady(here, 'skystone'), false, 'a door makes nothing ready sooner');
+  nowS += 40;
+  assert.equal(isReady(here, 'skystone'), true);
+  assert.equal(here.deeds.length, 0);
+  _resetFoeHoldsForTests();
 });
 
 test('vitals carry: the pools and the credit go on as the room’s own do over the time between; a rest is judged only for a page that came back to its room', () => {

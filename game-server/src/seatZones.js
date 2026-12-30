@@ -35,7 +35,7 @@ const FIRST_HIT = 1;
 const LATER_HIT = 2;
 
 /** The piece the page says the technique went from, where the record holds it. @param {any} seat
- *  @param {import('../../src/net/gsWire.js').GsHand | undefined} hand */
+ *  @param {import('../../src/net/gsHand.js').GsHand | undefined} hand */
 const pieceOf = (seat, hand) =>
   hand && 'w' in hand && siegeIsBow(hand.w[0]) ? shotBow(seat, hand.w) : handWeapon(seat, hand, weaponOf(seat.sheet));
 

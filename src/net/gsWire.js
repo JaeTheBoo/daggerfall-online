@@ -9,6 +9,7 @@ import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
 import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
+import { HAND_ID, HAND_MATERIAL_MAX, HAND_TEMPLATE_MAX, readHitHand } from './gsHand.js';
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
@@ -62,10 +63,6 @@ export const GS_SPELL_INDEX_MAX = 4096;
 export const GS_SHOT_ID_MAX = 0xffff;
 /** The longest draw a shot may claim, in ms. The server holds it to what its own clock saw since the seat's last shot. */
 export const GS_SHOT_DRAW_MS_MAX = 60_000;
-/** The highest weapon template a shot names. */
-const SHOT_TEMPLATE_MAX = 1000;
-/** The highest material a shot's bow names. */
-const SHOT_MATERIAL_MAX = 15;
 /** How far an aim may stand from a unit length and still be read: it is normalised. */
 const AIM_LENGTH_SLACK = 0.25;
 /** The longest technique id a shot names. The server judges the id against the seat's bow. */
@@ -210,31 +207,6 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.fl === 1) Object.assign(number, { fl: /** @type {1} */ (1) });
   if (frame.qk === 1) Object.assign(number, { qk: /** @type {1} */ (1) });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
-}
-
-/**
- * @typedef {{ w: [number, number], u?: string } | { bare: true }} GsHand
- * The piece a melee swing struck with, as the page holds it at the blow: `w` its `[template, material]` and `u` its
- * id where it has one, or `bh` 1 for the bare hand (a fist, the wraps, the beast's claws). The server rolls the blow
- * with that piece where the record's pack holds it (game-server/src/seatHand.js).
- */
-
-/** A hit's hand part: undefined where it names none, null where it is malformed. @returns {GsHand|null|undefined} */
-export function readHitHand(/** @type {any} */ frame) {
-  if (frame.w == null && frame.u == null && frame.bh == null) return undefined;
-  if (frame.bh != null) return frame.bh === 1 && frame.w == null && frame.u == null ? { bare: true } : null;
-  const w = frame.w;
-  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
-  if (frame.u != null && !(typeof frame.u === 'string' && ITEM_ID.test(frame.u))) return null;
-  return frame.u != null ? { w: [w[0], w[1]], u: frame.u } : { w: [w[0], w[1]] };
-}
-
-/** A melee `hit` frame's hand part for the piece `blade` the page's swing struck with (readHitHand): none for a piece
- *  the wire cannot name, which the server then rolls on the record's own hand. */
-export function hitHand(/** @type {any} */ blade) {
-  if (!blade) return { bh: 1 };
-  if (!count(blade.templateIndex) || blade.templateIndex > SHOT_TEMPLATE_MAX || !count(blade.material ?? 0) || (blade.material ?? 0) > SHOT_MATERIAL_MAX) return {};
-  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };
 }
 
 /** The ways a swing strikes (combat/playerWeapon.js SWING_MODS), each by its place here: a `hit` frame's `sw`. */
@@ -782,8 +754,6 @@ export function carriedPart(/** @type {any} */ spell) {
 
 /** No pack holds this many pieces. */
 export const GS_PACK_MAX = 0xffff;
-/** A valuable piece's id (itemLaw.js ITEM_UID_RE). */
-const ITEM_ID = /^[0-9a-f]{16}$/;
 
 /**
  * @typedef {{ u: string, s: number } | { p: number, s: number }} GsUsed
@@ -794,7 +764,7 @@ const ITEM_ID = /^[0-9a-f]{16}$/;
 /** A used item's `it` part: its id, else its place in `items`, and its spell's index. Null for a piece not in the pack. */
 export function usedPart(/** @type {any[]|null|undefined} */ items, /** @type {any} */ item, /** @type {any} */ spell) {
   if (!item || !(count(spell?.index) && spell.index < GS_SPELL_INDEX_MAX)) return null;
-  if (typeof item.uid === 'string' && ITEM_ID.test(item.uid)) return { u: item.uid, s: spell.index };
+  if (typeof item.uid === 'string' && HAND_ID.test(item.uid)) return { u: item.uid, s: spell.index };
   const place = Array.isArray(items) ? items.indexOf(item) : -1;
   return place >= 0 && place < GS_PACK_MAX ? { p: place, s: spell.index } : null;
 }
@@ -802,7 +772,7 @@ export function usedPart(/** @type {any[]|null|undefined} */ items, /** @type {a
 /** A cast's `it` part as the server takes it, or null: an id or a place, never both, and the spell's index. @returns {GsUsed|null} */
 function readUsed(/** @type {any} */ part) {
   if (!part || typeof part !== 'object' || !(count(part.s) && part.s < GS_SPELL_INDEX_MAX) || (part.u == null) === (part.p == null)) return null;
-  if (part.u != null) return typeof part.u === 'string' && ITEM_ID.test(part.u) ? { u: part.u, s: part.s } : null;
+  if (part.u != null) return typeof part.u === 'string' && HAND_ID.test(part.u) ? { u: part.u, s: part.s } : null;
   return count(part.p) && part.p < GS_PACK_MAX ? { p: part.p, s: part.s } : null;
 }
 
@@ -945,7 +915,7 @@ export function readGsShot(/** @type {any} */ frame) {
   if (Math.abs(len - 1) > AIM_LENGTH_SLACK) return null;
   if (!finite(frame.dr) || frame.dr < 0) return null;
   const w = frame.w;
-  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
+  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > HAND_TEMPLATE_MAX || !count(w[1]) || w[1] > HAND_MATERIAL_MAX) return null;
   const technique = frame.tc == null ? null : readShotTechnique(frame.tc);
   if (frame.tc != null && !technique) return null;
   // `on`: the held foe a shaft met, where the server has no ground to fly one over; never a Volley's fall, and

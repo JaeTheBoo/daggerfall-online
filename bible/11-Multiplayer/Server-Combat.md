@@ -274,7 +274,7 @@ client's own number is not used for a melee blow.
 
 **The hand's piece.** The record holds the hand the character had when it was read, and a blade drawn from the pack
 since moves no read. So a melee `hit` names the piece its swing struck with: `w`, its `[template, material]`, and `u`,
-its id where it has one, or `bh` 1 for the bare hand (`gsWire.js` `hitHand`). The blow rolls with that piece where the
+its id where it has one, or `bh` 1 for the bare hand (`gsHand.js` `hitHand`). The blow rolls with that piece where the
 record's pack holds it, by its id, else by its kind and metal (`game-server/src/seatHand.js` `handWeapon`). A piece
 the pack does not hold, a bow, a hit that names nothing and a seat with no record roll the record's right hand. The
 bare hand is a fist, or the wraps that hand holds. A pair's off hand rolls with its own piece, so its own strike
@@ -813,8 +813,8 @@ and holds no health is no rise. A room forgets a character not heard of for `VIT
 **One count across rooms.** A character's count goes with it from room to room (`game-server/src/vitalsCarry.js`).
 The leave (`parkVitals`, from `seatLeave`) writes into the character's carries, on the wall clock: its health,
 magicka, fatigue and credit, whether it lies dead, what a foe's spell left on it, its timed guards (a Shield's pool,
-the death saves' last uses), its Regenerate and its reflections. The next room's join takes them once (`takeVitals`),
-on any worker. A count at 0 that waits for its page's word dies at the leave, so it is told once. A room that counts
+the death saves' last uses), its Regenerate, its reflections and its special gems' turns. The next room's join takes
+them once (`takeVitals`), on any worker. A count at 0 that waits for its page's word dies at the leave, so it is told once. A room that counts
 none of the seat (no foes run there, or its page sends no health) lets the count go (`letVitalsGo`): its page heals
 unseen there. A character the server holds no count of is counted as before, from its record's maximum and its
 page's first report.

@@ -6,7 +6,8 @@
 // sworn Revenant stands. A leaf over the effects' own list and the wire's bounds.
 import { DAMAGE_ELEMENTS } from '../systems/loot/damageAffixes.js';
 import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
-import { COORD_MAX, GS_VIT_MOST, readHitHand } from './gsWire.js';
+import { readHitHand } from './gsHand.js';
+import { COORD_MAX, GS_VIT_MOST } from './gsWire.js';
 
 /** The most shows one frame carries, and the most enemies one show names. */
 export const GEM_SHOWS_MAX = 24;
@@ -43,7 +44,7 @@ const foeOk = (/** @type {any} */ number) => Number.isSafeInteger(number) && Mat
  *   health, or a technique's id and the piece it went from
  * @property {'shield' | 'dodge' | 'cure' | 'landed' | 'sworn' | 'technique'} e
  * @property {number} [i] @property {number[]} [p] @property {number} [h] @property {string} [tc]
- * @property {import('./gsWire.js').GsHand} [hand] @property {true} [offHand]
+ * @property {import('./gsHand.js').GsHand} [hand] @property {true} [offHand]
  */
 
 /** An enemy's number on this frame: an encounter's goes under 0. @param {{ i: number, enc?: boolean }} foe */

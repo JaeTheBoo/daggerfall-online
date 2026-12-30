@@ -10,7 +10,7 @@ import { CHIP_TOOL_NAMES, chipStone, chipStrike } from '../../src/net/chipStone.
 import { cleanBlows, slipOn } from '../chipPlay.mjs';
 import { freshRecord, keepGemRows, specialGem, unknownGem } from '../gemRecords.mjs';
 import { drawing, freshRid, standJeweler } from '../jewelStand.mjs';
-import { layRecord, realmAt, recordOf } from '../realmSeat.mjs';
+import { layRecord, realmAt, realmJoinAt, recordOf, seatRealm } from '../realmSeat.mjs';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
 import { REFINE_GOODS, REFINE_XP, SPECIAL_GEMS, specialGemAt, specialGemsOfType } from '../../src/net/specialGemLaw.js';
@@ -26,6 +26,8 @@ test.after(() => {
 
 /** A draw for a unit of the service's dice. */
 const drawFor = (unit) => Math.floor(unit * 2 ** 32);
+/** The dice of a stone these tests can always open clean: the record's key, the first gem of its type, and the stone's seed. */
+const EASY_STONE = Object.freeze([0, 0, 77]);
 
 /** A jeweler at `rank` with the goods of `times` openings in the Stores. */
 async function jewelerFor({ rank = 25, times = 1, origin = 'own', spec100 = null, parts = {}, ...env } = {}) {
@@ -108,6 +110,56 @@ test('the same request asked again answers the same gem and spends nothing more'
   assert.deepEqual(s.stores(mac, 'metal:gold'), [['own', 2]]);
 });
 
+test('one opening gives one character one gem: another of the account that asks it again hears of no gem, nor of goods the first took out', async () => {
+  const { s, mac, hold, open } = await jewelerFor();
+  const [gem] = hold(mac, [unknownGem('weapon')]);
+  const rid = freshRid();
+  assert.equal((await open(mac, gem, { rid })).status, 200);
+  const drawn = { material: 'metal:iron', qty: 100, rid: freshRid() };
+  s.give(mac, drawn.material, 'own', drawn.qty);
+  const taken = await s.call('/v1/stores/withdraw', { character: mac.character, ...drawn }, mac.secret);
+  assert.ok(taken.body.mw, 'the goods go in the pack that asked for them');
+
+  const other = (await seatRealm(s.env, mac.secret, 'Alty')).id;
+  await realmJoinAt(s.env, mac.secret, other);
+  for (const [path, body] of [
+    ['/v1/prof/refine', { gem, rid }],
+    ['/v1/prof/gem-swap', { gems: [gem], type: 'weapon', rid }],
+  ]) {
+    const answer = await s.call(path, { character: other, ...body }, mac.secret);
+    assert.deepEqual([answer.status, answer.body.error, answer.body.mw], [409, 'prof-gem-gone', undefined], path);
+  }
+  const again = await s.call('/v1/stores/withdraw', { character: other, ...drawn }, mac.secret);
+  assert.equal(again.body.mw, undefined, 'and no other pack');
+});
+
+test('a fault of the database uses nothing up and is asked again; a refusal names the gems that are used up, and no others', async () => {
+  const { s, mac, hold, record, open, swap, pack } = await jewelerFor();
+  const [gem] = hold(mac, [unknownGem('weapon')]);
+  const { DB } = s.env;
+  const [prepare, batch] = [DB.prepare.bind(DB), DB.batch.bind(DB)];
+  let isDeciding = false;
+  DB.prepare = (sql) => {
+    isDeciding ||= sql.includes('INTO prof_refines');
+    return prepare(sql);
+  };
+  DB.batch = async (steps) => {
+    if (!isDeciding) return batch(steps);
+    DB.batch = batch;
+    throw new Error('the storage was reset');
+  };
+  const rid = freshRid();
+  const failed = await open(mac, gem, { rid });
+  assert.deepEqual([failed.status, failed.body.error, failed.body.gone], [500, 'server', undefined]);
+  assert.deepEqual([record(gem).spent_at, pack(mac)], [null, [gem]]);
+  assert.equal((await open(mac, gem, { rid })).status, 200);
+
+  const three = hold(mac, specialGemsOfType('armour').slice(0, 3).map(specialGem));
+  s.raw.prepare('UPDATE gem_records SET spent_at = 1 WHERE id = ?').run(three[1]);
+  const refusal = await swap(mac, three, 'weapon');
+  assert.deepEqual([refusal.status, refusal.body.error, refusal.body.gone], [409, 'prof-gem-gone', [three[1]]]);
+});
+
 test('refused with nothing spent: the switch closed, a rank too low, goods short, a gem not in the pack, one with no record yet, one already used, one that is no Unknown Gem, and no word of where the record stands', async () => {
   const closed = await jewelerFor({ parts: { unknownGems: 'off' } });
   const [shut] = closed.hold(closed.mac, [unknownGem('weapon')]);
@@ -162,7 +214,7 @@ test('a clean opening gives its 50 Arcane Essence back once, as the Essence it u
     const { s, mac, hold, open, clean } = await jewelerFor({ origin });
     const [gem] = hold(mac, [unknownGem('technique')]);
     const rid = freshRid();
-    const { body } = await open(mac, gem, { rid });
+    const { body } = await drawing(EASY_STONE, () => open(mac, gem, { rid }));
     assert.deepEqual(s.stores(mac, 'essence:arcane'), []);
     const blows = cleanBlows(body.gem, body.seed, body.rank);
     const claimed = await clean(mac, rid, blows);
@@ -178,7 +230,7 @@ test('a stone opened with a slip, or not opened, gives nothing back; and only th
   const { s, mac, hold, open, clean } = await jewelerFor();
   const [gem] = hold(mac, [unknownGem('armour')]);
   const rid = freshRid();
-  const { body } = await open(mac, gem, { rid });
+  const { body } = await drawing(EASY_STONE, () => open(mac, gem, { rid }));
   const blows = cleanBlows(body.gem, body.seed, body.rank);
   const stone = chipStone(body.gem, body.seed);
   for (const [x, y, tool] of blows.slice(0, -1)) chipStrike(stone, x, y, CHIP_TOOL_NAMES[tool]);

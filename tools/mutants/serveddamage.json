@@ -145,9 +145,9 @@
   },
   {
     "name": "SERVED-the-moon-by-the-pages-clock",
-    "file": "src/systems/loot/lootPowers.js",
-    "old": "isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes())",
-    "new": "isNight(skyMinutes())",
+    "file": "src/systems/skyOver.js",
+    "old": "(servedRecord(entity) ? skyClassicMinutes(Date.now()) : skyMinutes())",
+    "new": "skyMinutes()",
     "tests": [
       "test/server/gameserver_setdamage.test.js"
     ]

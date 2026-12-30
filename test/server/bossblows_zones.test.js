@@ -11,7 +11,7 @@ import { WEAPONS } from '../../src/characters/weapons.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { TECHNIQUES, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { BOSS_KINDS, readBossTerms } from '../../src/net/bossBlowLaw.js';
-import { hitHand } from '../../src/net/gsWire.js';
+import { hitHand } from '../../src/net/gsHand.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { blowTerms, bossHow, setBossServed } from '../../src/scenes/gate/bossBlowTerms.js';
 import { equipItem } from '../../src/systems/equip.js';

@@ -69,6 +69,7 @@ import { saveTextOf, REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveC
 import { lineageBirthRefusal, houseOn, endUnionsOf } from './legacy.js'; // LEGACY7: a realm character born as a person of the account's own line
 import { wealthOf, ledgerPieces, classicCount, WEALTH_VERSION } from './judge.js'; // INT5: what the service's own writes move, witnessed; INT4: the pieces it moves
 import { seaSeasonSteps } from './seaSeason.js'; // SEA-SEASON: the sea's season figures, off a clean checkpoint
+import { gemRefusal } from './gemRecords.js';
 import { piecesRefusal, ledgerMoves, releaseSteps, ledgerReads, leavingKeys } from './ledger.js'; // INT4: a piece the record may give, and the ledger moved with it; SAVE-BATCH: its reads in the checkpoint's first batch
 import { grantReads } from './gsGrants.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js'; // SAVE-BATCH: and the budget's config, where the isolate kept none
@@ -1246,6 +1247,8 @@ export async function prepareRealmRecord(
         ? await piecesRefusal(db, at.id, leaving)
         : null;
   if (why) return { error: why };
+  const gemWhy = outbound ? await gemRefusal(db, piecesBefore, leaving) : null;
+  if (gemWhy) return { error: gemWhy };
   const text = JSON.stringify(save);
   const bytes = new TextEncoder().encode(text).byteLength;
   if (bytes > REALM_TEXT_MAX_BYTES) return { error: 'no-data' }; // REALM-GZIP: written plain, within the text's bound

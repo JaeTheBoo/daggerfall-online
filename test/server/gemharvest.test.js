@@ -369,14 +369,6 @@ test('an Unknown Gem: sure after enough misses, its record its own, the count cl
     assert.equal(rig.misses(), next.body.unknownGem ? 0 : 1, 'the next vein starts the count again');
   }));
 
-/** The ledger's row of a piece `uid` that a record first showed at `at`. @param {any} raw @param {string} uid @param {number} at */
-const known = (raw, uid, at) =>
-  raw
-    .prepare(
-      "INSERT INTO item_uids (uid, player, char_id, seen_seq, state, fp, at) VALUES (?, 'someone', 'r1', 1, 'held', '1932:-', ?)",
-    )
-    .run(uid, at);
-
 test("a save's Unknown Gems are held to their records: true ones pass; an id never written, another type, a spent one and a second of the same are named", async () => {
   const service = await standService();
   const { _raw: raw } = service.env.DB;
@@ -390,14 +382,16 @@ test("a save's Unknown Gems are held to their records: true ones pass; an id nev
     id: letter.repeat(16),
     t: UNKNOWN_GEM_TEMPLATE_BASE + type,
   });
-  const named = async (/** @type {any[]} */ gems) =>
-    (await judgeGemRecords(service.env.DB, gems, NOW)).map((finding) => [finding.code, finding.at[0]]);
+  const named = async (/** @type {any[]} */ gems, nowS = NOW) =>
+    (await judgeGemRecords(service.env.DB, gems, nowS)).map((finding) => [finding.code, finding.at[0]]);
   assert.deepEqual(await named([gem('a', 0), gem('b', 3)]), []);
   assert.deepEqual(await named([gem('d', 0)]), [], "the game server's word of it may still be on its way");
-  known(raw, 'd'.repeat(16), NOW - DUPE_GRACE_S + 1);
-  assert.deepEqual(await named([gem('d', 0)]), []);
-  raw.prepare('UPDATE item_uids SET at = ?').run(NOW - DUPE_GRACE_S);
-  assert.deepEqual(await named([gem('d', 0)]), [['provenance', 'd']], 'and later than that it never comes');
+  assert.deepEqual(await named([gem('d', 0)], NOW + DUPE_GRACE_S - 1), []);
+  assert.deepEqual(
+    await named([gem('d', 0)], NOW + DUPE_GRACE_S),
+    [['provenance', 'd']],
+    'later than that it never comes, whoever shows it: the wait began when it was first shown',
+  );
   assert.deepEqual(await named([{ id: '', t: UNKNOWN_GEM_TEMPLATE_BASE }]), [['provenance', undefined]], 'no id at all');
   assert.deepEqual(await named([gem('a', 1)]), [['provenance', 'a']]);
   assert.deepEqual(await named([gem('c', 2)]), [['provenance', 'c']]);
@@ -406,8 +400,8 @@ test("a save's Unknown Gems are held to their records: true ones pass; an id nev
     id: index.toString(16).padStart(16, '0'),
     t: UNKNOWN_GEM_TEMPLATE_BASE,
   }));
-  for (const { id } of many) known(raw, id, NOW - DUPE_GRACE_S);
-  assert.equal((await named(many)).length, many.length, 'more ids than one statement binds');
+  assert.equal((await named(many)).length, 0);
+  assert.equal((await named(many, NOW + DUPE_GRACE_S)).length, many.length, 'more ids than one statement binds');
 });
 
 test("a save's special gems are held to their records, loose and set: one of another gem, one spent, one never written and one in two pieces are named", async () => {
@@ -481,7 +475,7 @@ test("a save that holds an Unknown Gem no vein gave is found out by the save's o
       );
   };
   assert.deepEqual(await found('a'.repeat(16)), []);
-  known(raw, 'd'.repeat(16), 1);
+  raw.prepare('INSERT INTO gem_waits (id, shown_at) VALUES (?, 1)').run('d'.repeat(16));
   assert.deepEqual(await found('d'.repeat(16)), ['provenance']);
 });
 

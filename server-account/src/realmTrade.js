@@ -31,6 +31,7 @@
 
 import { REALM_ID_RE, LEASE_RE, mintObjectKey, dropObjects, dropIfUnnamed, realmSaveTextOf, holdRefusal, leaseRefusal } from './realm.js';
 import { wealthOf, ledgerPieces, classicCount } from './judge.js';   // INT5: the trade's wealth, witnessed; INT4: the pieces it moves
+import { gemRefusal } from './gemRecords.js';
 import { piecesRefusal, ledgerMoves, leavingKeys } from './ledger.js';   // INT4: a piece a side may give, and the ledger moved with it
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';   // REALM-GZIP: the text's bound
 import { realmTradeHalfOf, halvesAgree, settleRealmTrade, REALM_TRADE_SID_RE, REALM_TRADE_TTL_S } from '../../src/net/realm/realmTradeLaw.js';
@@ -159,7 +160,8 @@ export async function tradeRealm({ db, bucket, rand, nowS, handOver = 'off' }, p
   const leftA = leavingKeys(...piecesA), leftB = leavingKeys(...piecesB);
   const why = (classicCount(s.a) < classicCount(saveA) || classicCount(s.b) < classicCount(saveB) ? 'piece-legacy' : null)   // a classic save's piece: its character's
     ?? (leftA.twice.length || leftB.twice.length ? 'piece-dupe' : null)
-    ?? (await piecesRefusal(db, t.a_char, leftA.leaving)) ?? (await piecesRefusal(db, id, leftB.leaving));
+    ?? (await piecesRefusal(db, t.a_char, leftA.leaving)) ?? (await piecesRefusal(db, id, leftB.leaving))
+    ?? (await gemRefusal(db, piecesA[0], leftA.leaving)) ?? (await gemRefusal(db, piecesB[0], leftB.leaving));
   if (why) return refuse(db, sid, why, playerId, asker, true);
   // INT5: what the trade moved, witnessed on both rows - a trade is no gain the budget charges
   const movedA = wealthOf(s.a) - wealthOf(saveA), movedB = wealthOf(s.b) - wealthOf(saveB);

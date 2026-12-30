@@ -8,10 +8,9 @@ import { lunarPhaseFractionsFromMinutes } from '../gameDate.js';
 import { DAMAGE_ELEMENTS } from '../loot/damageAffixes.js';
 import { elementTimes } from '../loot/damagePowers.js';
 import { elementShare } from '../loot/foeReach.js';
-import { ownPowers, servedRecord } from '../ownPowers.js';
+import { ownPowers } from '../ownPowers.js';
+import { skyMinutesOver } from '../skyOver.js';
 import { liveStat } from '../statMods.js';
-import { skyMinutes } from '../worldTick.js';
-import { skyClassicMinutes } from '../../net/skyLaw.js';
 import { GEM_EFFECTS } from './effectNumbers.js';
 import { gemNow } from './foeHolds.js';
 import { gemStateOf } from './gemState.js';
@@ -54,8 +53,7 @@ function minded(player, target, damage, element) {
 
 /** How full Masser is, from 0 at the new moon to 1 at the full. @param {any} player */
 function moonlight(player) {
-  const minutes = servedRecord(player) ? skyClassicMinutes(Date.now()) : skyMinutes();
-  const { masser } = lunarPhaseFractionsFromMinutes(minutes);
+  const { masser } = lunarPhaseFractionsFromMinutes(skyMinutesOver(player));
   return 1 - Math.abs(masser - FULL_MOON) / FULL_MOON;
 }
 

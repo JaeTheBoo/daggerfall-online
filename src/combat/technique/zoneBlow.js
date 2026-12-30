@@ -4,7 +4,7 @@
 // A game server rolls those on the enemies it holds (game-server/src/seatZones.js), so the page tells it the technique
 // and the hand. Of an enemy the server holds, the page only counts what its own roll would have counted.
 import { isBackFacing } from '../../characters/enemy/enemyMotor.js';
-import { hitHand } from '../../net/gsWire.js';
+import { hitHand } from '../../net/gsHand.js';
 import { noteMyTechnique } from '../../net/peer/peerGems.js';
 import { backstabSkillOf, backstabSkillSeen, tallySwingSkills } from '../../scenes/hostCombat.js';
 import { playerDoor } from '../../systems/playerDoor.js';

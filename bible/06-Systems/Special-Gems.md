@@ -26,7 +26,13 @@ slip gives its Arcane Essence back. The page sends its blows and the service pla
 pays no experience.
 
 **The record.** Each gem has a row in `gem_records`. Its id stays with it in the socket's own word, so a copied gem is
-found out by the save's check (`gemRecords.js`).
+found out by the save's check (`gemRecords.js`). A gem found a moment ago can reach a save before its row does. It then
+has a short wait, counted once from the save that first showed it (`gem_waits`), and after that it is a finding. While a
+gem, loose or set, has no row, it cannot be sold, traded or stored for others (`gemRefusal`).
+
+**A lost answer.** The page keeps a work it asked for until the service speaks of it, and asks again when the bench's
+tab opens (`src/net/profBook.js`). One work gives one gem to the one character that asked for it. A refusal names the
+gems that are used up, and only those leave the pack.
 
 **Setting one** (`src/systems/specialGems/gemFit.js`, `setGems.js`). A gem goes only in gear of its type, in the pack or
 at a bench, for nothing and for good. A piece takes no second gem of the same kind, one technique in all, one Brand and
@@ -120,7 +126,12 @@ page's. A page never harms an enemy that a server holds.
 
 **The words between them** (`src/net/gemWire.js`). The server sends what to show in a `gem` frame. The page says a few
 things only it knows: a perfect dodge, a broken shield, a cure, a landing, where a sworn Revenant stands and that a
-technique was used. Each is held to what the server can see and to the gem's own wait.
+technique was used. Each is held to what the server can see and to the gem's own wait. An arrow or a spell that only the
+page saw land counts for the gems no quicker than the enemies near can strike (`seatGems.js`), and Reflect turns spells
+no oftener than its chance, past a few in a row (`heldCasts.js`).
+
+**From room to room.** A gem's waits, charges and counts go with the character to its next room (`gemState.js`
+`packGemState`). What was still to come, such as a rock in the air, stays behind.
 
 **Harm.** A gem's harm is a follow-up of its own, with the gem's name on it. It sets off no other effect that asks a
 hit, and a kill by it sets off no other kill gem, but Contagion and Coin Draw always count. An element's part goes by
@@ -180,7 +191,8 @@ Contagion hands on its lasting spells as they are.
 - `game-server/src/seatGems.js`, `gemMeans.js`, `seatZones.js`, `bossSmoke.js` - the server's side
 - `src/scenes/specialGemHost.js`, `gsGemHost.js`, `gemFxHost.js`, `refineBenchHost.js` - the page's side
 - `test/systems/specialGems/`, `test/server/gameserver_gems.test.js`, `gameserver_zones.test.js`,
-  `bossblows_zones.test.js`, `test/net/gemrefine_service.test.js`, `gemwire.test.js`, `gempose.test.js`,
+  `bossblows_zones.test.js`, `gemhandover.test.js`, `test/net/gemrefine_service.test.js`, `gemwire.test.js`,
+  `gempose.test.js`,
   `test/render/gemfx.test.js`, `gemfxsounds.test.js`; `tools/mutants/special_gems.json`
 
 ## Open

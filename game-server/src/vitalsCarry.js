@@ -1,9 +1,9 @@
 // A character's count goes with it from room to room, so it is one count however many rooms and workers it passes:
 // its health, magicka and fatigue, whether it lies dead, what a foe's spell left on it (a hold, a silence, a drain),
-// and its timed guards, Regenerate and reflections. A room's leave writes them into the character's carries on the
-// wall clock (seatEvents.js), which the main thread keeps between its seats on any worker (pool.js); the next room's
-// join takes them, once. The count goes on as it left, with what the game's own regeneration gives over the time
-// between. A character the server holds no count of is counted as its first room always counted it (seatVitals.js).
+// its timed guards, Regenerate and reflections, and its special gems' turns. A room's leave writes them into the
+// character's carries on the wall clock (seatEvents.js), which the main thread keeps between its seats on any worker
+// (pool.js); the next room's join takes them, once. The count goes on as it left, with what the game's own regeneration
+// gives over the time between. A character the server holds no count of is counted as its first room always counted it.
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { regenerateOverRounds, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
@@ -14,6 +14,7 @@ import { keepFraction } from '../../src/systems/renownLayer.js';
 import { poolMaxOf, poolUnder } from './poolCount.js';
 import { wearLayer } from './seatLayer.js';
 import { memoryCarried } from './seatRolls.js';
+import { packGemState, unpackGemState } from '../../src/systems/specialGems/gemState.js';
 
 /** The most of what a foe's spell left that a character carries to its next room. */
 export const HOLDS_CARRIED = 16;
@@ -78,7 +79,7 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
   const sp = {};
   const s = foes.spells?.seats?.get?.(keyOf(seat));
   for (const k of SPELL_TIMERS) if (s?.[k] && s[k].until > nowMs) sp[k] = { chance: s[k].chance, until: wall(s[k].until) };
-  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp, recovery: vitals.recovery.parked(L, wall) };
+  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp, recovery: vitals.recovery.parked(L, wall), gems: packGemState(seat.sheet, wallMs) };
   const t = foes.spells?.magic?.targetOf?.(seat);
   carry.holds = null;
   if (t) {
@@ -150,7 +151,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   if (!L.dead && L.hp <= 0) vitals._lethal(L, nowMs);
 }
 
-/** The timed state the character carried: a Regenerate's rounds, the guards' times and pools, the reflections. */
+/** The timed state the character carried: a Regenerate's rounds, the guards' times and pools, the reflections, the gems' turns. */
 function timedArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any} */ L, /** @type {any} */ timed, /** @type {number} */ wallMs, /** @type {number} */ nowMs) {
   if (!timed) return;
   const { here } = clocks(wallMs, nowMs);
@@ -159,6 +160,7 @@ function timedArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @ty
     L.regenPerS = timed.regenPerS;
   }
   vitals.recovery.carried(L, timed.recovery ?? [], here);
+  unpackGemState(seat.sheet, timed.gems, wallMs);
   const g = timed.g ?? {};
   for (const k of GUARD_TIMES) L.g[k] = here(g[k]);
   for (const k of GUARD_VALUES) if (g[k] !== undefined) L.g[k] = g[k];

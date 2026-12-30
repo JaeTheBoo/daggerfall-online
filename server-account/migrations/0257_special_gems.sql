@@ -2,6 +2,13 @@
 -- of src/net/specialGemLaw.js. An Unknown Gem's names none.
 ALTER TABLE gem_records ADD COLUMN gem TEXT;
 
+-- When a save first showed an Unknown Gem with no row in gem_records. The game server's word of a gem may come after
+-- that save. A gem still without a row when the grace ends is a finding (server-account/src/gemRecords.js).
+CREATE TABLE IF NOT EXISTS gem_waits (
+  id       TEXT PRIMARY KEY,
+  shown_at INTEGER NOT NULL
+);
+
 -- One row for each Unknown Gem opened and each three special gems traded for one, by its request id, so a request asked
 -- twice answers the same gem. `spent` is a JSON list of the records the work used up, and `made` the record it gave.
 -- `type` is what the Unknown Gem was, or the one asked for in a trade. An opening also keeps what its stone is played

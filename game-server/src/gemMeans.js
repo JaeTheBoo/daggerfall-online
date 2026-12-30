@@ -24,11 +24,21 @@ const SWORN_KEPT_MS = 3000;
  * @property {boolean} any whether that sheet wears a gem with an effect
  * @property {boolean} inAir whether its body was in a jump at the last step
  * @property {number} stepAt when its gems are stepped next, on the room's clock
+ * @property {Record<string, { n: number, at: number }>} toldHits how many more hits its page may tell of, by kind
  */
 
 /** What the server keeps of a seat for its special gems. @param {any} seat @returns {SeatGems} */
 export const gemsOf = (seat) =>
-  (seat.gems ??= { shows: [], sworn: null, sheet: null, worn: 0, any: false, inAir: false, stepAt: -Infinity });
+  (seat.gems ??= {
+    shows: [],
+    sworn: null,
+    sheet: null,
+    worn: 0,
+    any: false,
+    inAir: false,
+    stepAt: -Infinity,
+    toldHits: {},
+  });
 
 const toHundredths = (/** @type {number} */ value) => Math.round(value * 100) / 100;
 const placeOf = (/** @type {ArrayLike<number>} */ at) => Array.from(at, toHundredths);

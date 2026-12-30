@@ -895,10 +895,10 @@
    "why": "the day a find is dated"
   },
   {
-   "file": "src/systems/loot/lootPowers.js",
-   "has": "const nightOver = (e) => isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes());",
+   "file": "src/systems/skyOver.js",
+   "has": "export const skyMinutesOver = (entity) => (servedRecord(entity) ? skyClassicMinutes(Date.now()) : skyMinutes());",
    "clock": "sky",
-   "why": "a moon power's night: a record a game server rolls reads the same shared sky off the wall, as no page's clock runs there"
+   "why": "a moon power's night and Two Moons' moonlight: a record a game server rolls reads the same shared sky off the wall, as no page's clock runs there"
   },
   {
    "file": "src/combat/pvpGearPowers.js",

@@ -1721,7 +1721,7 @@
  "src/systems/loot/lootDataTables.js": 2,
  "src/systems/loot/lootDrought.js": 4,
  "src/systems/loot/lootLevelGate.js": 10,
- "src/systems/loot/lootPowers.js": 69,
+ "src/systems/loot/lootPowers.js": 68,
  "src/systems/loot/lootRarity.js": 237,
  "src/systems/loot/lootScry.js": 2,
  "src/systems/loot/roomCarriedList.js": 1,

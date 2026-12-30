@@ -106,6 +106,8 @@ export const PROF_CLOSED_RECHECK_MS = 300_000;
 const RETRY = Object.freeze(['offline', 'server', 'rate', 'maintenance']);
 /** The answers that say nothing about the act's row - kept, and asked again once there is a session. */
 const WAIT = Object.freeze(['no-session', 'auth', 'elsewhere']);
+/** The answers that say a kept work never landed for this character: the service looked its request up and has none. */
+const NEVER_LANDED = Object.freeze(['realm-needed', 'prof-gem-gone']);
 /** The answers that say the professions are not this account's now. */
 const SHUT = Object.freeze(['prof-closed', 'prof-need-account']);
 const keptAnswer = (r) => RETRY.includes(r?.error) || WAIT.includes(r?.error);
@@ -495,7 +497,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const landed = await once({ ...realm, seq: r.seq });
         if (landed?.ok) r = { ...landed, data: { ...landed.data, realm: { seq: r.seq } } };
       }
-      const isUnheard = keptAnswer(r) || (r?.error === 'seq' && m.asked === true);
+      // a kept work asked before may have landed, and the door can refuse it now before it is looked up
+      const isUnheard = keptAnswer(r) || (m.asked === true && !r?.ok && (r?.error === 'seq' || kept !== null));
       m.asked = true;
       m.promise = null;
       worksOut.delete(m.id);
@@ -1141,6 +1144,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const r = await ask(() => (work.gem ? door.refine(c, work.gem, work.rid) : door.gemSwap(c, work.gems, work.type, work.rid)), origin);
         worksOut.delete(work.rid);
         if (keptAnswer(r) || r?.elsewhere || origin !== slot()) break;
+        if (!r?.ok && !NEVER_LANDED.includes(r?.error)) continue; // refused at the door, before it was looked up
         dropWork(work.rid, origin);
         if (!r?.ok) continue;
         applyWork(r.data);

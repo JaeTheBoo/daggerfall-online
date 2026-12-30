@@ -134,9 +134,7 @@ export const specialGemSample = (gemId) =>
 export function mintSpecialGem(gemId, record) {
   const gem = specialGemById(gemId);
   if (!gem || typeof record !== 'string' || !PROVENANCE_RE.test(record)) return null;
-  return mintCondition(
-    setItemFields({ group: 'UselessItems2', templateIndex: gem.templateIndex, provenance: record }),
-  );
+  return mintCondition(setItemFields({ group: 'UselessItems2', templateIndex: gem.templateIndex, provenance: record }));
 }
 
 /**

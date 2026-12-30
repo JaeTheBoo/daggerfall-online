@@ -5,7 +5,7 @@
 // (judge.js judgeProducts).
 import { UNKNOWN_GEM_TEMPLATE_BASE, unknownGemTypeOf } from '../../src/net/unknownGemLaw.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
-import { specialGemById } from '../../src/net/specialGemLaw.js';
+import { specialGemById, specialGemOf } from '../../src/net/specialGemLaw.js';
 import { PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { DUPE_GRACE_S } from './ledger.js';
 
@@ -40,18 +40,43 @@ const templateOf = (record) =>
     ? specialGemById(record.gem)?.templateIndex
     : UNKNOWN_GEM_TEMPLATE_BASE + UNKNOWN_GEM_TYPES.indexOf(record.type);
 
-/** Which of these ids the ledger has known for longer than its grace. The game server's word of an Unknown Gem may come
- *  after the save that first shows it, and never this late. @param {any} db @param {readonly string[]} ids @param {number} nowS */
-async function longKnown(db, ids, nowS) {
-  const known = new Set();
-  for (const chunk of chunksOf(ids)) {
-    const { results = [] } = await db
-      .prepare(`SELECT uid FROM item_uids WHERE at <= ? AND uid IN (${marksFor(chunk)})`)
-      .bind(nowS - DUPE_GRACE_S, ...chunk)
-      .all();
-    for (const row of results) known.add(row.uid);
-  }
-  return known;
+/** Which of these ids without a record were first shown too long ago. The game server's word of an Unknown Gem may come
+ *  after the save that first shows it, and never this late. The first showing is written once, whoever holds the gem, so
+ *  a gem that changes hands does not wait again. @param {any} db @param {readonly string[]} ids @param {number} nowS */
+async function overdue(db, ids, nowS) {
+  const listed = JSON.stringify(ids);
+  await db
+    .prepare('INSERT OR IGNORE INTO gem_waits (id, shown_at) SELECT value, ?1 FROM json_each(?2)')
+    .bind(nowS, listed)
+    .run();
+  const { results = [] } = await db
+    .prepare('SELECT id FROM gem_waits WHERE shown_at <= ?1 AND id IN (SELECT value FROM json_each(?2))')
+    .bind(nowS - DUPE_GRACE_S, listed)
+    .all();
+  return new Set(results.map((/** @type {{ id: string }} */ row) => row.id));
+}
+
+/** The item template a piece's print begins with (judge.js ledgerPrintOf). @param {{ fp: string }} piece */
+const templateOfPrint = (piece) => ({ templateIndex: Number(String(piece.fp).split(':')[0]) });
+
+/**
+ * Why one of `keys` may not go to another player, or null: an Unknown Gem or a special gem, loose or set, that the
+ * service has no record of yet.
+ * @param {any} db @param {readonly { key: string, fp: string }[]} pieces what the character held (judge.js ledgerPieces)
+ * @param {readonly string[]} keys the ones that leave it @returns {Promise<string|null>}
+ */
+export async function gemRefusal(db, pieces, keys) {
+  const leaving = new Set(keys);
+  const gems = pieces
+    .filter((piece) => leaving.has(piece.key))
+    .filter((piece) => {
+      const item = templateOfPrint(piece);
+      return unknownGemTypeOf(item) !== null || specialGemOf(item);
+    })
+    .map((piece) => piece.key);
+  if (!gems.length) return null;
+  const records = await gemRecordsOf(db, gems);
+  return gems.every((id) => records.has(id)) ? null : 'prof-gem-new';
 }
 
 /**
@@ -70,7 +95,7 @@ export async function judgeGemRecords(db, gems, nowS) {
     !records.has(id) && PROVENANCE_RE.test(id) && unknownGemTypeOf({ templateIndex: t }) !== null;
   const waiting = gems.filter(isUnrecorded);
   const late = waiting.length
-    ? await longKnown(
+    ? await overdue(
         db,
         waiting.map((gem) => gem.id),
         nowS,

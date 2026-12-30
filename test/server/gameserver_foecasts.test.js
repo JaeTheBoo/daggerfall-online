@@ -11,7 +11,7 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
 import { SeatTrail } from '../../game-server/src/seatLag.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { CAST_BANK } from '../../game-server/src/spells.js';
+import { CAST_BANK, CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { CHARGE_SLACK_M, CHARGE_PACE_SLACK } from '../../game-server/src/seatCharge.js';
 import { RR_TRAMPLE_REACH } from '../../src/systems/roleplayRealism/rrRidingHost.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
@@ -22,6 +22,8 @@ import { createGsFoeCasts } from '../../src/scenes/gsFoeCasts.js';
 import { mostAbsorbed, heldDrink } from '../../game-server/src/heldAbsorb.js';
 import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { FOE_TURNED_M } from '../../game-server/src/heldCasts.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
+import { wearGems } from '../specialGemPieces.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -107,6 +109,23 @@ test('gs foe cast: a spell turned back lands on its caster only where the server
   shaman.entity.magicka = 10_000;
   assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [], rf: 1 }, 1100), null, 'no Spell Reflection the server sees');
   assert.equal(shaman.entity.health, 5000);
+});
+
+test('gs foe cast: the Reflect gem turns a few spells in a row on its page’s word, and past them only as often as its chance', { skip }, async () => {
+  const foes = await room();
+  const seat = seatAt(HERE, 'acct-1');
+  Object.assign(seat.sheet, { isPlayer: true, servedPlayer: true, items: [] });
+  const shaman = tough(await foes.askStand(seat, ask(1, SHAMAN, 6), 1000).stood, 1_000_000);
+  const turned = { i: shaman.i, sp: FIRE_STORM, on: [], rf: 2 };
+  shaman.entity.magicka = shaman.entity.maxMagicka = 1_000_000;
+  assert.equal(foes.foeCast(seat, turned, 1100), null, 'no Reflect gem on the seat’s record');
+  wearGems(seat.sheet, 'reflect');
+  let landed = 0;
+  const casts = 100;
+  for (let k = 1; k <= casts; k++) if (foes.foeCast(seat, turned, 60_000 + k * CAST_FLOOR_S * 1000) === 1) landed++;
+  const most = 3 + Math.ceil((casts * GEM_EFFECTS.reflect.chance) / 100);
+  assert.ok(landed >= 3 && landed <= most, `${landed} of ${casts}, at most ${most}`);
+  assert.ok(shaman.entity.health < 1_000_000);
 });
 
 test('gs charge: a rider’s charge is the seat’s sheet’s roll, once a foe, where its trail outran its feet and passed the foe; on foot or far off it is refused', { skip }, async () => {

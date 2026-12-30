@@ -16,7 +16,7 @@ import { BODY_PARTS } from '../../src/systems/armorMaterials.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { hitHand } from '../../src/net/gsWire.js';
+import { hitHand } from '../../src/net/gsHand.js';
 import { wornOf } from '../../src/systems/wearLaw.js';
 
 const ARENA2 = process.env.ARENA2_PATH;

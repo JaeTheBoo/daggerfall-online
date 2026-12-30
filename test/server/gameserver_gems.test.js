@@ -17,6 +17,7 @@ import {
   stepSeatGems,
 } from '../../game-server/src/seatGems.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
+import { LED_SWING_S } from '../../game-server/src/ledFoes.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { GEM_SHOWS_MAX, readGemShows } from '../../src/net/gemWire.js';
 import { encodeFrame } from '../../src/net/gsWire.js';
@@ -116,6 +117,61 @@ test('what a page landed itself counts for the gems no further than the health i
   assert.equal(gemStateOf(scene.seat.sheet).giant.lost, 45);
   gemsPageHurt(scene.room, scene.seat, harms, 0, scene.clock.ms);
   assert.equal(gemStateOf(scene.seat.sheet).giant.lost, 45, 'and none of a report that shows no loss');
+});
+
+/** A report's harms: `count` of one kind that took `points` each. */
+const harmsOf = (kind, count, points) => Array.from({ length: count }, () => ({ k: GS_PAGE_HARM[kind], n: points }));
+
+test('a page tells no more hits than the enemies near can land, and none that took no health to speak of', () => {
+  const near = roomFoe(1, 3, { led: true, asker: 'acct-a' });
+  const others = [
+    roomFoe(2, 4),
+    roomFoe(3, 5, { led: true, asker: 'acct-b' }),
+    roomFoe(4, 71, { led: true, asker: 'acct-a' }),
+    roomFoe(5, 6, { led: true, asker: 'acct-a', dead: true }),
+  ];
+  const chargesOf = (foes, tell) => {
+    const scene = gemRoom(['staticCharge'], { foes });
+    const tellAll = (harms, lost) => gemsPageHurt(scene.room, scene.seat, harms, lost, scene.clock.ms);
+    tell(tellAll, scene.clock);
+    return gemStateOf(scene.seat.sheet).charges;
+  };
+  assert.equal(
+    chargesOf([near], (tell) => tell(harmsOf('blow', 16, 0.05), 1)),
+    0,
+    'crumbs are no hits',
+  );
+  assert.equal(
+    chargesOf([near, ...others], (tell) => tell(harmsOf('blow', 3, 5), 15)),
+    1,
+    'one enemy that this page leads is near: one shaft at a time',
+  );
+  assert.equal(
+    chargesOf([near], (tell, clock) => {
+      for (let i = 0; i < 4; i++, clock.ms += LED_SWING_S * 500) tell(harmsOf('blow', 1, 5), 5);
+    }),
+    2,
+    'and no sooner again than it swings',
+  );
+  const pack = [1, 2, 3].map((number) => roomFoe(number, number, { led: true, asker: 'acct-a' }));
+  assert.equal(
+    chargesOf(pack, (tell) => tell(harmsOf('blow', 4, 5), 20)),
+    3,
+    'three may each land one',
+  );
+  assert.equal(
+    chargesOf([], (tell) => tell(harmsOf('blow', 2, 5), 10)),
+    1,
+    'the last shaft of one that fell',
+  );
+});
+
+test('a spell may come from any enemy near, whoever runs it, but not from an ally', () => {
+  const foes = [roomFoe(1, 3), roomFoe(2, 4), roomFoe(3, 5)];
+  foes[2].entity.team = 'PlayerAlly';
+  const scene = gemRoom(['giantForm'], { foes });
+  gemsPageHurt(scene.room, scene.seat, harmsOf('spell', 4, 5), 20, scene.clock.ms);
+  assert.equal(gemStateOf(scene.seat.sheet).giant.lost, 10);
 });
 
 test('Reflect is one roll for a spell, and tells the page of the caster', () => {

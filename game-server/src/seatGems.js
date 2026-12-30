@@ -20,7 +20,10 @@ import { reflectsSpell, showReflect } from '../../src/systems/specialGems/reflec
 import { healedByPotion, healedBySpell, healedPastFull } from '../../src/systems/specialGems/spellGems.js';
 import { tickGems } from '../../src/systems/specialGems/tickGems.js';
 import { workingEffects, wornGems } from '../../src/systems/specialGems/workingGems.js';
+import { take } from './bucket.js';
 import { gemsOf } from './gemMeans.js';
+import { HELD_SHAFT_M, heldAlly } from './heldBlows.js';
+import { LED_SWING_S } from './ledFoes.js';
 import { asSeat } from './seatRolls.js';
 import { asSeatInRoom } from './seatPowers.js';
 
@@ -32,6 +35,8 @@ const SHIELD_HEARD_MS = 3000;
 const CURE_SLACK_S = 0.5;
 /** How near an enemy stands whose blow the page says it dodged, in metres: the longest reach and a step aside. */
 const DODGE_REACH_M = 12;
+/** The least health a hit takes: the page's word of a smaller one is no hit. */
+const LEAST_HIT = 1;
 
 /** What an enemy's harm is to the gems, by its kind on a page's report. @type {Readonly<Record<number, 'arrow' | 'spell'>>} */
 const HARM_KINDS = Object.freeze({
@@ -113,8 +118,31 @@ export function gemsSpellHurt(room, seat, word, nowMs) {
     asSeatInRoom(room, seat, nowMs, () => hurtGems(seat.sheet, lostTo(seat, word), 'spell', room.rolls));
 }
 
+/** How many living enemies near the seat may have landed a hit that only its page counted: an arrow of one that page
+ *  leads, or a spell of any. @param {any} room @param {any} seat @param {'arrow' | 'spell'} kind */
+function strikersNear(room, seat, kind) {
+  const [x, , z] = seat.shadow?.motor?.pos ?? [NaN, NaN, NaN];
+  const mayStrike = (/** @type {any} */ foe) =>
+    !heldAlly(foe) && (foe.led ? foe.asker === (seat.account ?? seat) : kind === 'spell');
+  return room.spells
+    ._live()
+    .filter(
+      (/** @type {any} */ foe) => mayStrike(foe) && Math.hypot(foe.ai.feet[0] - x, foe.ai.feet[2] - z) <= HELD_SHAFT_M,
+    ).length;
+}
+
+/** Whether the page's word of a hit comes no quicker than the enemies near the seat can strike. With none left, the
+ *  rounds of a spell go on as one enemy's. @param {any} room @param {any} seat @param {'arrow' | 'spell'} kind
+ *  @param {number} nowMs */
+function isHitBelieved(room, seat, kind, nowMs) {
+  const strikers = Math.max(1, strikersNear(room, seat, kind));
+  const bank = (gemsOf(seat).toldHits[kind] ??= { n: strikers, at: nowMs });
+  return take(bank, nowMs, strikers / LED_SWING_S, strikers);
+}
+
 /** Enemies harmed the seat in ways its page landed itself: an arrow or a spell of an enemy the page leads. The gems count
- *  no more of it than the `lost` health its report shows. @param {any} room @param {any} seat
+ *  no more of it than the `lost` health its report shows, and no more hits than the enemies near can give.
+ *  @param {any} room @param {any} seat
  *  @param {import('../../src/net/gsPageHarms.js').GsPageHarm[]} harms @param {number} lost @param {number} nowMs */
 export function gemsPageHurt(room, seat, harms, lost, nowMs) {
   if (!(lost > 0) || !wearsGems(seat) || room.vitals.out(seat)) return;
@@ -122,7 +150,9 @@ export function gemsPageHurt(room, seat, harms, lost, nowMs) {
   asSeatInRoom(room, seat, nowMs, () => {
     for (const { k, n } of harms) {
       const kind = HARM_KINDS[k];
-      if (kind) hurtGems(seat.sheet, Math.min(left, n), kind, room.rolls);
+      const points = Math.min(left, n);
+      if (kind && points >= LEAST_HIT && isHitBelieved(room, seat, kind, nowMs))
+        hurtGems(seat.sheet, points, kind, room.rolls);
       left = Math.max(0, left - n);
     }
   });

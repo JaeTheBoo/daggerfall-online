@@ -25,7 +25,7 @@ const WORKS = Object.freeze({
   '/v1/prof/gem-swap': 'refine',
 });
 
-/** The row each work's request is kept in, by its id: its time is the work's. */
+/** The row each work's request is kept in, by its id: its time and its character are the work's. */
 const ROWS = Object.freeze({
   brew: 'prof_brews',
   mix: 'prof_mixes',
@@ -91,7 +91,8 @@ export function madeGoodsOf(w, r, body = null) {
 
 /**
  * The made word answer `r` to `path`'s request `body` carries (`mw`), or nothing: a route whose answer moves no piece,
- * a refusal, a service with no key. @param {{ db: any, subtle: SubtleCrypto, nowS: number }} ctx @param {any} env
+ * a refusal, a service with no key, a request that was another character's: a work's goods go in one pack.
+ * @param {{ db: any, subtle: SubtleCrypto, nowS: number }} ctx @param {any} env
  * @param {{ id: string }} player @param {string} path @param {any} body @param {any} r
  */
 export async function madeWordOf(ctx, env, player, path, body, r) {
@@ -101,7 +102,8 @@ export async function madeWordOf(ctx, env, player, path, body, r) {
   const key = await signingKey(env, ctx.subtle);
   if (!key) return {};
   const m = await madeIdOf(ctx.subtle, w, player.id, body.rid);
-  const row = await ctx.db.prepare(`SELECT at FROM ${ROWS[/** @type {keyof typeof ROWS} */ (w)]} WHERE player = ?1 AND rid = ?2`).bind(player.id, body.rid).first();
+  const row = await ctx.db.prepare(`SELECT at, char_id FROM ${ROWS[/** @type {keyof typeof ROWS} */ (w)]} WHERE player = ?1 AND rid = ?2`).bind(player.id, body.rid).first();
+  if (row && row.char_id !== body.character) return {};
   const at = Number.isSafeInteger(Number(row?.at)) && Number(row?.at) > 0 ? Number(row.at) : ctx.nowS;
   const word = await mintMadeWord({ m, s: player.id, h: body.character, w, g }, key, { subtle: ctx.subtle, nowS: at });
   return word ? { mw: word } : {};

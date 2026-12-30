@@ -80,19 +80,24 @@ async function workAnswer(db, player, row, nowS, extra = {}) {
   };
 }
 
+/** The refusal of gems that cannot be used, which names in `gone` the ones a work has used up: only those leave the
+ *  player's pack. @param {Map<string, import('./gemRecords.js').GemRecord>} records @param {readonly string[]} ids */
+const goneRefusal = (records, ids) => ({ error: 'prof-gem-gone', gone: ids.filter((id) => records.get(id)?.spent) });
+
 /** The records of `ids`, each unspent and of `kind`, or `{ error }`: a gem the service has no word of yet was found a
  *  moment ago, and one it has already used up is nobody's any more.
  *  @param {any} db @param {readonly string[]} ids @param {string} kind */
 async function unspentRecords(db, ids, kind) {
   const records = await gemRecordsOf(db, ids);
   if (ids.some((id) => !records.has(id))) return { error: 'prof-gem-new' };
-  if (ids.some((id) => records.get(id)?.kind !== kind || records.get(id)?.spent)) return { error: 'prof-gem-gone' };
+  if (ids.some((id) => records.get(id)?.kind !== kind || records.get(id)?.spent)) return goneRefusal(records, ids);
   return { records };
 }
 
 /**
  * What both works ask before they look at a gem: an online character whose record stands where the page says, an open
- * switch, the ops' own rate, and the rank. Answers `{ answer }` for a request asked before, `{ error }`, or `{ at, rank }`.
+ * switch, the ops' own rate, and the rank. Answers `{ answer }` for a request this character asked before, `{ error }`,
+ * or `{ at, rank }`.
  * @param {any} ctx @param {any} player @param {any} env @param {{ character: string, rid: string, realm: any }} asked
  */
 async function admitted(ctx, player, env, { character, rid, realm }) {
@@ -102,6 +107,8 @@ async function admitted(ctx, player, env, { character, rid, realm }) {
   const side = realm ? await realmActFirst(db, player.id, String(character), realm) : null;
   if (side?.error) return side;
   const prior = await readWork(db, player, rid);
+  // one work gives one character one gem: another character of the account does not hear its answer
+  if (prior && prior.char_id !== character) return { error: 'prof-gem-gone' };
   if (prior) return { answer: await workAnswer(db, player, prior, nowS, { repeat: true }) };
   if (!side?.at) return { error: 'realm-needed' }; // with no record named, it only asks what a work came to
   const closed = profShut(player, env);
@@ -196,7 +203,9 @@ async function decide(ctx, player, row, prep, at) {
     if (workHeld(await storeOf(db, player.id, row.character, good.key)) < good.n)
       return { error: 'stores-short', material: good.key };
   }
-  return { error: 'prof-gem-gone' };
+  // gems still unspent were refused by the database's own fault, and the page asks again
+  const refusal = goneRefusal(await gemRecordsOf(db, row.spent), row.spent);
+  return refusal.gone.length ? refusal : { error: 'server' };
 }
 
 /** The gems of `ids` out of the character's record, each a gem `isRight` takes, in the pack's own way out.

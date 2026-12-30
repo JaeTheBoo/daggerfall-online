@@ -1379,6 +1379,7 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
       ...(Array.isArray(data?.keeps) ? { keeps: data.keeps.filter((k) => typeof k === 'string').slice(0, 16) } : {}),   // GUILD3c: and everything that holds a guild that would go
       ...(Number.isSafeInteger(data?.cakes) ? { cakes: data.cakes } : {}), ...(Number.isSafeInteger(data?.bowls) ? { bowls: data.bowls } : {}),   // WITCH1: a festival refusal's counts, the pack's faces
       ...(typeof data?.rs === 'string' ? { rs: data.rs } : {}),   // a station's work refused: the service's signed word, which gives the fee back
+      ...(Array.isArray(data?.gone) ? { gone: data.gone.filter((id) => typeof id === 'string') } : {}),   // the gems of a refused refining that a work has used up
       ...(data?.error === 'banned' ? heardBan(data) : {}),   // AUDIT SAFE CLIENT-2: a ban's end and its reason
       status: res.status };
   }

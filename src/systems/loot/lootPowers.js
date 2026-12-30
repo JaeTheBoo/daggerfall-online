@@ -55,7 +55,7 @@ import {
   newMods,
   EMPTY_MODS,
 } from '../entityMods.js';
-import { ownPowers, servedRecord, memoryHeldFor } from '../ownPowers.js';
+import { ownPowers, memoryHeldFor } from '../ownPowers.js';
 import { blowRoom, guardRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
 import { effectSchool } from '../spellcost.js'; // LOOT15: Stendarr's Mercy reads a spell's school
 import { hoodUp } from '../survival/temperature.js'; // LOOT15: Unseen reads the hood (HOOD-SAID's one law)
@@ -99,7 +99,8 @@ import {
 } from '../../characters/playerEntity.js';
 import { registerPlayerKillListener } from '../playerKills.js';
 import { registerAbsorptionChance } from '../absorption.js';
-import { registerMagicRoundHook, skyMinutes } from '../worldTick.js'; // TIME1: a moon power answers to the sky's night
+import { registerMagicRoundHook } from '../worldTick.js';
+import { skyMinutesOver } from '../skyOver.js';
 import { setsDueling } from '../sigil/sigilSets.js';
 import { addGoldPieces, addItem } from '../inventory.js';
 import { packPayOf, sharedReward } from '../packGrowth.js';
@@ -108,7 +109,6 @@ import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gi
 import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
 import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
 import { isNight } from '../../world/worldClock.js';
-import { skyClassicMinutes } from '../../net/skyLaw.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { stealLife } from '../lifeSteal.js';
@@ -166,7 +166,7 @@ const here = memoryHeldFor;
 /** The blow powers that read this module's memory: none rides the blow of a record whose own is not in its place. */
 const KEPT_HERE = new Set(['flow', 'firstblood', 'toll', 'undertow']);
 /** Whether it is night in the sky over this entity: a record's by the shared sky, as a game server has no page's clock. */
-const nightOver = (e) => isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes());
+const nightOver = (entity) => isNight(skyMinutesOver(entity));
 /** A piece's valid lines of one kind - none with the switch off (off is DFU exactly). */
 export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];

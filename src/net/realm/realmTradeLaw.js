@@ -381,6 +381,8 @@ export function realmTradeRefusalText(
       return 'An item in this trade is locked because a copy of it was found in the realm. Nothing changed hands.'; // INT4; AUTO-HOLD: the piece is locked, never its holder
     case 'piece-claimed':
       return 'Another character also has an item in this trade, and the realm is still deciding whose it is. Nothing changed hands.'; // INT4 (its audit)
+    case 'prof-gem-new':
+      return 'A gem in this trade was found a moment ago. Nothing changed hands. Try again in a minute.';
     case 'piece-legacy':
       return 'An item in this trade came from a classic save, and the realm does not trade those. Nothing changed hands.'; // INT1 (its audit)
     case 'record-unjudged':

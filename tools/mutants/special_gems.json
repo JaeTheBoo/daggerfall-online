@@ -137,7 +137,7 @@
  {
   "name": "SPECIAL-GEM-a-spent-gem-kept-in-the-pack",
   "file": "src/scenes/refineBenchHost.js",
-  "old": "      if (r?.error === 'prof-gem-gone') {",
+  "old": "      if (usedUp.length) {",
   "new": "      if (false) {",
   "tests": [
    "test/scenes/refinebench.test.js"
@@ -146,8 +146,8 @@
  {
   "name": "SPECIAL-GEM-another-characters-gem-given",
   "file": "src/scenes/refineBenchHost.js",
-  "old": "        if (isSame() && !isHere) given(data);",
-  "new": "        if (!isHere) given(data);",
+  "old": "        if (isSame()) given(data);",
+  "new": "        given(data);",
   "tests": [
    "test/scenes/refinebench.test.js"
   ]
@@ -155,8 +155,8 @@
  {
   "name": "SPECIAL-GEM-a-lost-gem-given-twice",
   "file": "src/scenes/refineBenchHost.js",
-  "old": "        if (isSame() && !isHere) given(data);",
-  "new": "        if (isSame()) given(data);",
+  "old": "    if (alreadyHere) return alreadyHere;\n",
+  "new": "",
   "tests": [
    "test/scenes/refinebench.test.js"
   ]
@@ -1139,6 +1139,195 @@
   "new": "",
   "tests": [
    "test/scenes/gemfoecolours.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-gem-with-no-record-sold",
+  "file": "server-account/src/realm.js",
+  "old": "  if (gemWhy) return { error: gemWhy };\n",
+  "new": "",
+  "tests": [
+   "test/server/gemhandover.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-gem-with-no-record-kept-at-home",
+  "file": "server-account/src/realm.js",
+  "old": "outbound ? await gemRefusal(db, piecesBefore, leaving) : null",
+  "new": "await gemRefusal(db, piecesBefore, leaving)",
+  "tests": [
+   "test/server/gemhandover.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-gem-with-no-record-traded",
+  "file": "server-account/src/realmTrade.js",
+  "old": "\n    ?? (await gemRefusal(db, piecesA[0], leftA.leaving)) ?? (await gemRefusal(db, piecesB[0], leftB.leaving))",
+  "new": "",
+  "tests": [
+   "test/server/gemhandover.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-gem-with-no-record-traded-back",
+  "file": "server-account/src/realmTrade.js",
+  "old": " ?? (await gemRefusal(db, piecesB[0], leftB.leaving))",
+  "new": "",
+  "tests": [
+   "test/server/gemhandover.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-special-gem-with-no-record-handed-on",
+  "file": "server-account/src/gemRecords.js",
+  "old": "unknownGemTypeOf(item) !== null || specialGemOf(item)",
+  "new": "unknownGemTypeOf(item) !== null",
+  "tests": [
+   "test/server/gemhandover.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-the-wait-starts-again",
+  "file": "server-account/src/gemRecords.js",
+  "old": "INSERT OR IGNORE INTO gem_waits",
+  "new": "INSERT OR REPLACE INTO gem_waits",
+  "tests": [
+   "test/server/gemharvest.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-one-opening-for-two-characters",
+  "file": "server-account/src/gemRefine.js",
+  "old": "  if (prior && prior.char_id !== character) return { error: 'prof-gem-gone' };\n",
+  "new": "",
+  "tests": [
+   "test/net/gemrefine_service.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-one-work-for-two-packs",
+  "file": "server-account/src/madeWords.js",
+  "old": "  if (row && row.char_id !== body.character) return {};\n",
+  "new": "",
+  "tests": [
+   "test/net/gemrefine_service.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-an-unspent-gem-named-gone",
+  "file": "server-account/src/gemRefine.js",
+  "old": "ids.filter((id) => records.get(id)?.spent)",
+  "new": "[...ids]",
+  "tests": [
+   "test/net/gemrefine_service.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-fault-says-the-gems-are-gone",
+  "file": "server-account/src/gemRefine.js",
+  "old": "refusal.gone.length ? refusal : { error: 'server' }",
+  "new": "refusal",
+  "tests": [
+   "test/net/gemrefine_service.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-door-refusal-drops-a-kept-opening",
+  "file": "src/net/profBook.js",
+  "old": "        if (!r?.ok && !NEVER_LANDED.includes(r?.error)) continue; // refused at the door, before it was looked up\n",
+  "new": "",
+  "tests": [
+   "test/scenes/refinebench.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-door-refusal-ends-a-kept-press",
+  "file": "src/net/profBook.js",
+  "old": "(r?.error === 'seq' || kept !== null)",
+  "new": "r?.error === 'seq'",
+  "tests": [
+   "test/scenes/refinebench.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-a-told-hit-of-no-harm",
+  "file": "game-server/src/seatGems.js",
+  "old": " && points >= LEAST_HIT",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_gems.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-told-hits-without-a-pace",
+  "file": "game-server/src/seatGems.js",
+  "old": " && isHitBelieved(room, seat, kind, nowMs)",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_gems.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-told-hits-of-far-enemies",
+  "file": "game-server/src/seatGems.js",
+  "old": "mayStrike(foe) && Math.hypot(foe.ai.feet[0] - x, foe.ai.feet[2] - z) <= HELD_SHAFT_M",
+  "new": "mayStrike(foe)",
+  "tests": [
+   "test/server/gameserver_gems.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-told-hits-of-an-ally",
+  "file": "game-server/src/seatGems.js",
+  "old": "!heldAlly(foe) && (foe.led",
+  "new": "(foe.led",
+  "tests": [
+   "test/server/gameserver_gems.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-told-arrows-of-any-enemy",
+  "file": "game-server/src/seatGems.js",
+  "old": "foe.asker === (seat.account ?? seat) : kind === 'spell'",
+  "new": "foe.asker === (seat.account ?? seat) : true",
+  "tests": [
+   "test/server/gameserver_gems.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-turns-lost-at-a-door",
+  "file": "game-server/src/vitalsCarry.js",
+  "old": "  unpackGemState(seat.sheet, timed.gems, wallMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_vitalscarry.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-turns-start-again-at-a-door",
+  "file": "src/systems/specialGems/gemState.js",
+  "old": "    ready: hereOf(ready),\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_vitalscarry.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-counts-start-again-at-a-door",
+  "file": "src/systems/specialGems/gemState.js",
+  "old": "    ...counts,\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_vitalscarry.test.js"
+  ]
+ },
+ {
+  "name": "SPECIAL-GEM-every-spell-turned",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  if (whole && !gemMayTurn(f, nowMs)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
   ]
  }
 ]

@@ -309,9 +309,9 @@
   },
   {
     "name": "GSSHEET-5-the-page-names-no-id",
-    "file": "src/net/gsWire.js",
-    "old": "  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };",
-    "new": "  return { w: [blade.templateIndex, blade.material ?? 0] };",
+    "file": "src/net/gsHand.js",
+    "old": "  return { w: [templateIndex, material ?? 0], ...(typeof uid === 'string' && HAND_ID.test(uid) ? { u: uid } : {}) };",
+    "new": "  return { w: [templateIndex, material ?? 0] };",
     "tests": [
       "test/server/gameserver_hand.test.js",
       "test/scenes/gsblow.test.js"

@@ -41,7 +41,8 @@ trades it. Elites and champions hold some too, and a jeweler opens one into a sp
 
 **Its record.** The service writes one row for each Unknown Gem it gives (`gem_records`, `gemRecords.js`). A save that
 holds one with no row, of another type, spent, or a second time is found out by the save's own check, as a forged
-crafted piece is.
+crafted piece is. A new gem may wait a short time for its row, and cannot leave the character until it has one
+(`Special-Gems.md`).
 
 **The rock** (`src/scenes/gemHost.js`). The seven gems share one 3D rock, its stones in the gem's colour. A richer vein is
 a larger rock. It stands clear of the ore, at the foot of a rock piece or on stone, and a dungeon's stands on a wall. It

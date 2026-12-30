@@ -38,8 +38,11 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
       ? t('prof.sockets.pays', '(+{xp} {profession} experience)', { xp, profession: professionName('jewelcrafting') })
       : '';
 
-  /** The gem an answer names, put in the pack. @param {any} data @returns {any} the item, or null */
+  /** The gem an answer names, put in the pack once: an answer may come both to the press and to `settle`.
+   *  @param {any} data @returns {any} the item, or null */
   function given(data) {
+    const alreadyHere = packNow().find((item) => item?.provenance === data.record);
+    if (alreadyHere) return alreadyHere;
     const item = data.gem ? mintSpecialGem(data.gem, data.record) : mintUnknownGem(data.type, data.record);
     if (!item) return null;
     madeGiven(item, data);
@@ -72,9 +75,10 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
         ),
       };
     if (!r?.ok) {
-      // the service has used these gems up already, and the answer that said so was lost
-      if (r?.error === 'prof-gem-gone') {
-        takeOut();
+      // an earlier work used these up, and its answer was lost
+      const usedUp = gems.filter((gem) => r?.gone?.includes(gem.provenance));
+      if (usedUp.length) {
+        packHold(packNow(), usedUp).takeOut();
         changed();
       }
       return { text: `${workRefusalText(r)}${movedFirstText(r)}` };
@@ -110,8 +114,7 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
     async settle() {
       const isSame = sameHands(player);
       const answered = await book.settleWorks((/** @type {any} */ data) => {
-        const isHere = packNow().some((item) => item?.provenance === data.record);
-        if (isSame() && !isHere) given(data);
+        if (isSame()) given(data);
       });
       if (answered && isSame()) changed();
       return answered > 0;

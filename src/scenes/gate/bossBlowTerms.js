@@ -5,7 +5,8 @@
 // spell goes out named: its place and key in my book, the piece an item's cast came from, or a round of the lasting
 // harm my casts laid on that body; one it cannot name goes out not at all. Under the page's own numbers nothing
 // changes: a blow under one point is none.
-import { bookSpellName, usedPart, hitHand } from '../../net/gsWire.js';
+import { bookSpellName, usedPart } from '../../net/gsWire.js';
+import { hitHand } from '../../net/gsHand.js';
 import { gsSwingTerms, gsShaftTerms } from '../../net/gsSwingTerms.js';
 import { struckShaft } from '../../combat/arrowFlight.js';
 import { setBossPotionListener } from '../../combat/pvpPotions.js';
@@ -96,7 +97,7 @@ export const bossSwing = (hit, weapon) => (hit.r === HIT_KINDS.Melee && bossServ
 const smokeTerm = () => (strikesFromSmoke(playerDoor()?.player?.()) ? { sm: 1 } : {});
 
 /**
- * The terms of the swing `weapon` (my PlayerWeapon) strikes with now, and the piece in its hand (gsWire.js hitHand),
+ * The terms of the swing `weapon` (my PlayerWeapon) strikes with now, and the piece in its hand (gsHand.js hitHand),
  * so the game server rolls the blow with the piece I hold where the record's pack holds it. @param {any} weapon
  * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number, sm?: 1, hw?: [number, number], hu?: string, hb?: 1 }}
  */

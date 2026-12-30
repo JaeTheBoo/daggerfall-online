@@ -492,7 +492,7 @@ const overloaded = (origin) => {
  *  hands a realm character's value to another player - its trade held, its record unread since the judge shipped, a
  *  piece the id ledger marked a duplicate - each a conflict with what stands (realm.js holdRefusal, prepareRealmRecord). */
 const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409,
-  reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
+  'prof-gem-new': 409, reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
 /** INT9: a death's drop's refusals - no key to verify or sign with 503, a receipt not the caller's 403, the fallen's own
  *  grace or the room's falls 409; the record's own (REALM_STATUS) after them, a bad shape 400 (the default). */
 const WILD_STATUS = Object.freeze({ 'no-gate-key': 503, 'no-signing-key': 503, 'not-yours': 403, grace: 409, 'fallen-frozen': 409, nonce: 400, 'no-escrow': 404, 'escrow-wait': 409, 'escrow-late': 409, 'escrow-moved': 409, 'escrow-collected': 409, 'escrow-returned': 409, 'sea-prize-moved': 409, 'sea-prize-realm': 403, 'insure-held': 409, 'insure-full': 409, 'insure-piece': 409, 'realm-gold': 409 });   // MAC (2026-10-14): the escrow's; SHIP-PVP: a prize's; WILD-INSURE: a policy's
@@ -695,7 +695,7 @@ const PROF_STATUS = Object.freeze({
   // gems a piece cannot take, the crafting switch closed, a page too old for a piece made with gems, and a Wild pick that
   // is none or comes too late
   // refining: the switch closed, a gem found a moment ago or used up, no type of Unknown Gem, blows that open no stone clean
-  'prof-refining-closed': 403, 'prof-gem-new': 409, 'prof-gem-gone': 409, 'prof-gem-type': 400, 'prof-not-clean': 409,
+  'prof-refining-closed': 403, server: 500, 'prof-gem-new': 409, 'prof-gem-gone': 409, 'prof-gem-type': 400, 'prof-not-clean': 409,
   'prof-socket': 400, 'prof-socket-kit': 409, 'prof-sockets-closed': 403,   // no such socket, a kit for another, the switch closed
   'prof-chain-closed': 403,   // the switch over mail, Brigandine and their leathers closed
   'prof-gems': 400, 'prof-gems-closed': 403, 'prof-reload': 409, 'prof-wild': 400, 'prof-wild-late': 409,
@@ -2411,7 +2411,7 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a profession's XP, a harvest's silver, a writ's Renown
         // AUDIT PROF-541 B2: a realm record's sequence (a checkpoint's own word) and a refusal's `why` ride with it
-        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
+        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}), ...(Array.isArray(r.gone) ? { gone: r.gone } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
         // what the answer puts in the pack or on a piece, as the service's signed word the home spends once (madeWords.js)
         Object.assign(r, await madeWordOf(ctx, env, who.player, path, body, r));
         if (r.renown?.rose) {

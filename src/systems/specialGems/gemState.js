@@ -103,6 +103,48 @@ export function carryGemState(from, to) {
   if (state) states.set(to, state);
 }
 
+/**
+ * What goes with a player to another room of a game server, as plain data with its times on the wall clock, in
+ * milliseconds: what is worn out, charged and counted. What was still to come stays behind, as it does at a door
+ * (leaveGemPlaces). Null for a player the gems remember nothing of.
+ * @param {any} entity @param {number} wallMs the wall clock now
+ */
+export function packGemState(entity, wallMs) {
+  const state = entity ? states.get(entity) : null;
+  if (!state) return null;
+  const wall = (/** @type {number} */ time) => (Number.isFinite(time) ? wallMs + (time - gemNow()) * 1000 : null);
+  const wallOf = (/** @type {Map<string, number>} */ times) => [...times].map(([key, time]) => [key, wall(time)]);
+  const { average, charges, overflow, stars, stones, giant, dustUntil, ready, beats } = state;
+  return {
+    counts: { average, charges, overflow },
+    stars: { count: stars.count, until: wall(stars.until) },
+    stones: { count: stones.count, nextAt: wall(stones.nextAt) },
+    giant: { lost: giant.lost, until: wall(giant.until) },
+    dustUntil: wall(dustUntil),
+    ready: wallOf(ready),
+    beats: wallOf(beats),
+  };
+}
+
+/** Lays what `packGemState` took in another room on the player here. @param {any} entity
+ *  @param {any} packed @param {number} wallMs the wall clock now */
+export function unpackGemState(entity, packed, wallMs) {
+  if (!entity || !packed) return;
+  const here = (/** @type {number | null} */ time) => (time === null ? -Infinity : gemNow() + (time - wallMs) / 1000);
+  const hereOf = (/** @type {[string, number | null][]} */ times) =>
+    new Map(times.map(([key, time]) => [key, here(time)]));
+  const { counts, stars, stones, giant, dustUntil, ready, beats } = packed;
+  Object.assign(gemStateOf(entity), {
+    ...counts,
+    stars: { count: stars.count, until: here(stars.until) },
+    stones: { count: stones.count, nextAt: here(stones.nextAt) },
+    giant: { lost: giant.lost, until: here(giant.until) },
+    dustUntil: here(dustUntil),
+    ready: hereOf(ready),
+    beats: hereOf(beats),
+  });
+}
+
 /** Whether an effect may go off now. Does not spend it. @param {GemState} state @param {GemEffect} effect */
 export const isReady = (state, effect) => gemNow() >= (state.ready.get(effect) ?? -Infinity);
 

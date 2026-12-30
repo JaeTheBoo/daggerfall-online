@@ -40,12 +40,14 @@ async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
     packs: /** @type {number[]} */ ([]),
     changes: 0,
     held: new Set(),
+    answered: (/** @type {number} */ _asks) => {},
   };
   const fetch = async (/** @type {string} */ url, /** @type {any} */ init) => {
     const answer = await s.fetch(url, init);
     if (!/\/v1\/prof\/(refine|gem-swap)$/.test(String(url))) return answer;
     state.asks.push(JSON.parse(init.body));
     state.packs.push(player.items.length);
+    state.answered(state.asks.length);
     if (!state.lose.shift()) return answer;
     throw new TypeError('the answer was lost');
   };
@@ -158,6 +160,39 @@ test('a kept opening is given once and only to its own character: not to a pack 
   }
 });
 
+test('an opening settled while it waits to ask again gives one gem', async () => {
+  const c = await stand();
+  let settling = null;
+  c.state.lose = [true];
+  c.state.answered = (asks) => {
+    if (asks === 1) settling = Promise.resolve().then(() => c.bench.settle());
+  };
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  await settling;
+  assert.equal(answer.ok, true, answer.text);
+  assert.equal(c.player.items.length, 1);
+  assert.equal(/** @type {any} */ (answer).made.items[0], c.player.items[0]);
+  c.state.lose = [true];
+  c.state.answered = () => {};
+});
+
+test('an opening that the door refuses to speak of is kept until it does: while it is asked, and when it is settled', async () => {
+  const c = await stand();
+  const hold = (/** @type {string | null} */ by) =>
+    c.s.raw.prepare('UPDATE realm_characters SET held = ? WHERE id = ?').run(by, c.mac.character);
+  c.state.lose = [true]; // it landed, and staff hold the character before it is asked again
+  c.state.answered = (asks) => {
+    if (asks === 1) hold('staff');
+  };
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  assert.deepEqual([answer.ok, c.inRecord()], [false, 0]);
+  c.player.items.length = 0; // the record is read again
+  assert.equal(await c.bench.settle(), false);
+  hold(null);
+  assert.equal(await c.bench.settle(), true);
+  assert.equal(specialGemOf(c.player.items[0])?.type, 'weapon');
+});
+
 test('a refused opening puts the gem back in its place, and says why', async () => {
   const gems = [unknownGem('weapon'), unknownGem('armour')];
   const c = await stand({ gems, rank: 24 });
@@ -176,6 +211,16 @@ test('a gem the service has used up already leaves the pack', async () => {
   assert.equal(answer.ok, false);
   assert.match(answer.text, /not loose in your pack/);
   assert.deepEqual([c.player.items, c.state.changes], [[], 1]);
+});
+
+test('of three gems offered, one used up already leaves the pack and the other two stay', async () => {
+  const gems = specialGemsOfType('armour').slice(0, 3).map(specialGem);
+  const c = await stand({ gems });
+  const [first, second, third] = c.player.items;
+  c.s.raw.prepare('UPDATE gem_records SET spent_at = 1 WHERE id = ?').run(second.provenance);
+  const answer = await c.bench.trade([first, second, third], 'weapon');
+  assert.equal(answer.ok, false);
+  assert.deepEqual(c.player.items, [first, third]);
 });
 
 test('a locked gem and one a market act holds are not offered, and nothing is asked away from the bench', async () => {

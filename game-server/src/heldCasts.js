@@ -8,6 +8,7 @@ import { CAST_FLOOR_S, CAST_BANK } from './spells.js';
 import { heldAlly } from './heldBlows.js';
 import { heldDrink } from './heldAbsorb.js';
 import { applySpell, entityIsParalyzed } from '../../src/systems/effects.js';
+import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
 import { sentBack, wearsReflect } from '../../src/systems/specialGems/reflectGem.js';
 import { asSeat } from './seatRolls.js';
 import { silenceBlocksCast } from '../../src/systems/mysticism.js';
@@ -23,6 +24,10 @@ export const FOE_TURNED_M = 70;
 /** How far past its sphere a struck foe may be from the seat an area at range was loosed at, in metres: where it
  *  met the seat's body, its lag, and the struck foe's body. */
 export const FOE_BURST_SLACK_M = 4;
+
+/** How many of one foe's spells the gem of Reflect may turn in a row, on its page's word: past them it is held to its
+ *  own chance, of the quickest casts there are. */
+const GEM_TURNS_BANK = 3;
 
 /** A spell's range that is its caster alone. */
 const CASTER_ONLY = 0;
@@ -58,6 +63,7 @@ export function heldCastAt(room, seat, cast, nowMs) {
   let bank = f.castBank;
   if (!bank) bank = f.castBank = { n: CAST_BANK, at: nowMs };
   if (!take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;
+  if (whole && !gemMayTurn(f, nowMs)) return null;
   // the cast is spent as its page spent it: priced off the seat it was cast near, as the room's own foe's cast is
   f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - calculateCastCost(spell, seat.sheet ?? f.entity, { portMods: false, online: true }).sp);
   if (cast.ab === true) room.vitals?.gain(seat, { m: heldDrink(room, seat, spell, nowMs) }, nowMs);
@@ -99,6 +105,12 @@ function drankOnly(room, seat, f, spell, nowMs) {
   f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - calculateCastCost(spell, seat.sheet ?? f.entity, { portMods: false, online: true }).sp);
   room.vitals?.gain(seat, { m: n }, nowMs);
   return 0;
+}
+
+/** Whether the gem of Reflect may have turned one more spell of held foe `f`. */
+function gemMayTurn(f, nowMs) {
+  const bank = (f.gemTurns ??= { n: GEM_TURNS_BANK, at: nowMs });
+  return take(bank, nowMs, GEM_EFFECTS.reflect.chance / 100 / CAST_FLOOR_S, GEM_TURNS_BANK);
 }
 
 /** Whether a held foe's spell may have turned back off the seat: the server sees a Spell Reflection on it, or for a

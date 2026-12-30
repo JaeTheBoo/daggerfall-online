@@ -122,7 +122,7 @@ export const HAND_TEMPLATE_MAX = 1000;
 const HAND_MATERIAL_MAX = 15;
 
 /**
- * The piece a swing struck with, as the page holds it at the blow (gsWire.js hitHand): `hw` its `[template, material]`
+ * The piece a swing struck with, as the page holds it at the blow (gsHand.js hitHand): `hw` its `[template, material]`
  * and `hu` its id, or `hb` 1 the bare hand. Undefined where it names none, null where malformed. @param {any} m
  */
 function readBossHand(m) {

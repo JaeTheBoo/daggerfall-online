@@ -13,7 +13,7 @@ import { tallySwingSkills } from '../../src/scenes/hostCombat.js';
 import { equipItem, unequipItem } from '../../src/systems/equip.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { setGemLink } from '../../src/systems/specialGems/gemLink.js';
-import { hitHand } from '../../src/net/gsWire.js';
+import { hitHand } from '../../src/net/gsHand.js';
 import { readGemWord } from '../../src/net/gemWire.js';
 import { endGemScene, gemFoe, gemScene } from '../gemScene.mjs';
 import { setGems } from '../specialGemPieces.mjs';

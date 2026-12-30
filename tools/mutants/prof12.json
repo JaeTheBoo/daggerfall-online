@@ -1592,8 +1592,8 @@
   {
     "name": "PROF-541-B2-seq-wire",
     "file": "server-account/src/index.js",
-    "old": "...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
-    "new": "...({}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
+    "old": "...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs",
+    "new": "...(typeof r.why === 'string' ? { why: r.why } : {}), ...(typeof r.rs",
     "tests": [
       "test/net/prof12_service.test.js"
     ]

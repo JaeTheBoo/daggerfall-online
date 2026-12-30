@@ -202,7 +202,7 @@
   {
     "name": "GSSTRIKES-wire-place-only",
     "file": "src/net/gsWire.js",
-    "old": "  if (typeof item.uid === 'string' && ITEM_ID.test(item.uid)) return { u: item.uid, s: spell.index };",
+    "old": "  if (typeof item.uid === 'string' && HAND_ID.test(item.uid)) return { u: item.uid, s: spell.index };",
     "new": "",
     "tests": [
       "test/server/gameserver_strikes.test.js"
