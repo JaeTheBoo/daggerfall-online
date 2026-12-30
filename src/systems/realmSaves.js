@@ -51,7 +51,7 @@
 
 import { privateRunOn } from '../net/privateServer.js';
 import { busyWaitMs } from '../net/busyLaw.js';
-import { askThroughBusy, realmFailureText, REALM_BUSY_MAX_MS, realmBootBusyText } from './realmRetry.js';
+import { askThroughBusy, answeredWithin, realmFailureText, REALM_BUSY_MAX_MS, realmBootBusyText } from './realmRetry.js';
 import { rosterSaved } from './realmRoster.js';
 import { storedSession, serviceBase, forgetSession, accountRefusalText, forgetD1Bookmark, sessionPassFor, noteSessionPass, forgetSessionPass, passKeptThrough } from '../net/accountClient.js';   // AUDIT SCALE II A-2: a write forgets the page's D1 bookmark; SESSION-SIGN: the checkpoint carries the session's pass
 import { realmTradeRefusalText, LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';   // REALM P2.1: a trade the realm settles
@@ -1153,7 +1153,7 @@ async function joinRealmBoot(/** @type {BootAt} */ at) {
   if (!io) return { ok: false, error: 'signed-out' };
   if (typeof id !== 'string' || !REALM_ID_SHAPE.test(id)) return { ok: false, error: 'no-realm-character' };
   // A join asked again only mints a newer lease, and the newest is the one this tab plays under
-  const joined = await askThroughBusy(() => realmJoin(io, id), at);
+  const joined = await askThroughBusy(() => realmJoin(answeredWithin(io), id), at);
   if (!joined.ok) {
     if (joined.error === 'no-realm-character') dropUnsent(io.storage, id);   // AUDIT RESCUE-SAVE A2: deleted elsewhere - its copy goes too
     return { ok: false, error: joined.error, ...statusOf(joined) };

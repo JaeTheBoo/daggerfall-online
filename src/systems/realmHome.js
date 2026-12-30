@@ -10,6 +10,7 @@ import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, HOME_LAW_V, framesOf, partsReader } from '../net/realm/charHome.js';
 import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS, cellSeated } from '../net/realm/actKinds.js';
 import { practiceRoom, sayWhere } from './practiceDoor.js';
+import { answeredWithin } from './realmRetry.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -115,7 +116,7 @@ export function claimsOf(/** @type {unknown} */ tok) {
 }
 
 /** A token minted for the character's home. @param {any} io @param {string} id */
-export const mintHomeToken = (io, id) => call(io, '/v1/auth/token', { character: id, home: true });
+export const mintHomeToken = (io, id) => call(answeredWithin(io), '/v1/auth/token', { character: id, home: true });
 
 /**
  * A token the home takes, minted fresh: the character in play (`rc` 1, `ci` its id), or, while no lease stands, the
@@ -130,7 +131,8 @@ export async function homeToken(io, id, { mint = mintHomeToken } = {}) {
   return (c?.rc === 1 && c.ci === id) || (c?.rc === 0 && c.ri === id) ? { ok: true, tok: r.data.token } : { ok: false, error: 'token' };
 }
 
-const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
+/** Runs `fn` once after `ms`, and answers its cancel. */
+export const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
 
 /**
  * A home's token through the sign-in line, which holds `/v1/auth/token` as a sign-in. Told `queue`, the page waits
