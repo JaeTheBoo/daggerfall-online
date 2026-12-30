@@ -194,7 +194,7 @@ test('REALM P1.3: a notice crosses the reload once; the boot\'s address carries 
 test('REALM P1.3 by source: the boot joins before any save is read, never a slot; a save of a realm character is the service\'s checkpoint in every composer; the exits leave; a born character is made, saved at 1 and booted from the realm', () => {
   const w = hostText('src/scenes/world.js');
   const boot = w.indexOf('export async function bootWorld(');
-  const join = w.indexOf("const realmJoin = params.has('online') && params.has('realm') && params.has('load') ? openRealmBoot({ io: realmIoNow(), id: params.get('realm') }, bootLoading) : null;");
+  const join = w.indexOf("const realmJoin = params.has('online') && params.has('realm') && params.has('load') ? openRealmBoot({ io: realmIoNow(), id: params.get('realm') }, { loading: bootLoading }) : null;");
   const joined = w.indexOf('const realmBoot = realmJoin ? await realmJoin : null;');
   assert.ok(join > boot && joined > join && joined < w.indexOf('const bootLoadPick'), 'joined before the load door\'s pick');
   // A realm join settles `online` whatever it answers, so its boot reads the world's files beside it; no other boot does

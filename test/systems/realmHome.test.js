@@ -10,6 +10,7 @@ import { holdGroups } from '../../src/net/realm/heldGroups.js';
 import {
   readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_HELD_FIELD, realmSaveWithHeld, readStranded,
   realmStrandedText, realmRefusalText, createRealmSession as tabSession, sweepUnsent, REALM_RESTORED_TEXT,
+  REALM_BOOT_SLOW_MS, realmBootBusyText,
 } from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
@@ -1384,6 +1385,46 @@ test("the page's own boot, with homes on, stands in the sign-in line, and the lo
     const plain = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: fakeHome().WS, words: { now: () => 'x', say: said, back: said } });
     assert.equal(plain.ok, true);
     assert.deepEqual(lines, []);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test('the loading screen the world hands in says the servers have issues while the join gets no answer', async () => {
+  const clk = clock();
+  /** @type {string[]} */
+  const lines = [];
+  const loading = { line: (/** @type {string} */ text) => { lines.push(text); } };
+  const io = { ...ioOf(fakeAccount()), fetch: () => new Promise(() => {}) };
+  void openRealmBoot({ io, id: ID }, { params: new URLSearchParams(''), WS: fakeHome().WS, tab: memStore(), loading, later: clk.later });
+  await clk.run(REALM_BOOT_SLOW_MS - 1);
+  assert.deepEqual(lines, [], 'a join still inside its time says nothing');
+  await clk.run(1);
+  assert.deepEqual(lines, [realmBootBusyText()]);
+});
+
+test('the loading screen says it while the home is slow to answer the hello, and never over a place in line', async () => {
+  try {
+    const clk = clock();
+    /** @type {string[]} */
+    const lines = [];
+    const loading = { line: (/** @type {string} */ text) => { lines.push(text); } };
+    const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
+    const slow = fakeHome();
+    slow.holdOpen = true;
+    void openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: slow.WS, loading, later: clk.later });
+    await clk.run(REALM_BOOT_SLOW_MS);
+    assert.deepEqual(lines, [realmBootBusyText()]);
+    // in line, the boot says its place: the busy line's timer is off until the line lets it in
+    lines.length = 0;
+    const words = { now: () => 'Opening the world', say: () => {}, back: () => {} };
+    const inLine = openRealmBoot({ io: ioOf(linedAccount({ queued: 1, wait: 0 })), id: ID }, { params, WS: fakeHome().WS, words, loading, later: clk.later });
+    await flush();
+    await clk.run(REALM_BOOT_SLOW_MS);
+    assert.deepEqual(lines, []);
+    assert.equal((await inLine).ok, true);
+    await clk.run(REALM_BOOT_SLOW_MS);
+    assert.deepEqual(lines, [], 'a boot that is done says nothing more');
   } finally {
     _resetBusyForTests();
   }

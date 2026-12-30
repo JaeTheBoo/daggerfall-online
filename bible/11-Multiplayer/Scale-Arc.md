@@ -88,6 +88,10 @@ boot still waits after `REALM_BOOT_SLOW_MS` (four seconds), or meets one of thos
 "Servers are currently experiencing issues, please wait...". The boot's next step writes over that line. Both wait as
 `busyWaitMs` says, for up to `REALM_BUSY_MAX_MS` (five minutes).
 
+A join, or a token for the character's home, that gets no answer in `REALM_ANSWER_WAIT_MS` (15 seconds) counts as no
+answer. A save has no such limit, since a slow line may still be bringing it. The loading screen says the same words
+when the home is slow to answer the hello, but never over the player's place in the sign-in line.
+
 Past it, or on any other failure, the player goes back
 to the Online door, and a popup there says why (`realmBootRefusalText`). A character the account does not own says
 "This character does not belong to you." Any other 4xx says "Server cannot be found currently." Any other failure of

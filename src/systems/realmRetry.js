@@ -7,6 +7,20 @@ import { t } from './textManager.js';
 /** How long a busy realm is asked again before the door says why. It stays under the loading screen's own hold. */
 export const REALM_BUSY_MAX_MS = 300_000;
 
+/** How long the boot waits for one short answer of the service before it counts the ask as unanswered. A line that
+ *  stays open with nothing coming back never settles, and would hold the loading screen for good. */
+export const REALM_ANSWER_WAIT_MS = 15_000;
+/**
+ * The same io, whose every request ends unanswered after `waitMs`. For short answers only: a save on a slow line may
+ * rightly take longer. A browser with no `AbortSignal.timeout` asks with no limit, so its player still gets in.
+ * @template {{ fetch: (url: string, init: object) => Promise<any> }} Io
+ * @param {Io} io @param {number} [waitMs] @returns {Io}
+ */
+export const answeredWithin = (io, waitMs = REALM_ANSWER_WAIT_MS) =>
+  typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? { ...io, fetch: (url, init) => io.fetch(url, { ...init, signal: AbortSignal.timeout(waitMs) }) }
+    : io;
+
 /** Said while the boot waits on a busy or slow realm. */
 export const realmBootBusyText = () => t('realm.bootBusy', 'Servers are currently experiencing issues, please wait...');
 /** Said by the popup while a realm act waits for its answer. */
