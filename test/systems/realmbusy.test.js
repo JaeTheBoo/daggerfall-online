@@ -7,6 +7,7 @@ import { standService, sessionStorageOf } from '../accountDb.mjs';
 import { SESSION_KEY } from '../../src/net/accountClient.js';
 import { realmIo, openRealmBoot, realmBootBusyText, realmGoldAct, createRealmSession, REALM_BUSY_MAX_MS, REALM_BOOT_SLOW_MS, REALM_READ_TRIES } from '../../src/systems/realmSaves.js';
 import { BUSY_MAX_MS } from '../../src/net/busyLaw.js';
+import { answeredWithin } from '../../src/systems/realmRetry.js';
 
 const busy = () => new Response(JSON.stringify({ error: 'server' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '5' } });
 
@@ -84,6 +85,29 @@ test('the loading screen the world hands in is told the busy line while the boot
   const boot = await openRealmBoot({ io, id: who.character, wait, now, rand }, { line: (text) => { lines.push(text); } });
   assert.equal(boot.ok, true);
   assert.deepEqual(lines, [realmBootBusyText()]);
+});
+
+/** A fetch whose answer never comes, as a line gone dead: it settles only when its own signal ends it. */
+const deadLine = (_url, init) => new Promise((_answer, end) => { init.signal?.addEventListener('abort', () => end(init.signal.reason)); });
+
+test('an ask on a dead line ends unanswered, and the boot asks its join again', async () => {
+  const waited = answeredWithin({ fetch: deadLine, secret: 's' }, 5);
+  assert.equal(waited.secret, 's', 'the rest of the io is kept');
+  const alive = setInterval(() => {}, 1_000);   // the signal's own timer holds no process open
+  await assert.rejects(waited.fetch('https://x.test/', { method: 'POST' }), { name: 'TimeoutError' }).finally(() => clearInterval(alive));
+
+  const { who, io } = await stand();
+  const signals = [];
+  let joins = 0;
+  const fetch = async (url, init) => {
+    const path = new URL(url).pathname;
+    signals.push([path.endsWith('/data') ? 'save' : 'join', init.signal instanceof AbortSignal]);
+    if (path === '/v1/realm/join' && joins++ === 0) throw new DOMException('no answer', 'TimeoutError');
+    return io.fetch(url, init);
+  };
+  const boot = await openRealmBoot({ io: { ...io, fetch }, id: who.character, ...clock() });
+  assert.equal(boot.ok, true, 'the second join opens the world');
+  assert.deepEqual(signals, [['join', true], ['join', true], ['save', false]], 'a save on a slow line is never cut off');
 });
 
 test('the line is the plain words the owner asked for', () => {
