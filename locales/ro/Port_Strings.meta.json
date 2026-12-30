@@ -41976,7 +41976,7 @@
  },
  "prof.refine.left": {
   "en": "5b6e4883e51f",
-  "tr": "d3af579c0968",
+  "tr": "a35039369264",
   "by": "claude-in-session"
  },
  "prof.refine.moved": {
@@ -42366,7 +42366,7 @@
  },
  "prof.sockets.left": {
   "en": "adb68355a996",
-  "tr": "5d81650d9352",
+  "tr": "ec8c81cae118",
   "by": "claude-in-session"
  },
  "prof.sockets.lost": {
@@ -53384,6 +53384,76 @@
   "tr": "d47475f6d3c3",
   "by": "claude-in-session"
  },
+ "tutorials.gathering.body": {
+  "en": "249a15140e3c",
+  "tr": "d2e98936240c",
+  "by": "claude-in-session"
+ },
+ "tutorials.gathering.title": {
+  "en": "f0acc036f949",
+  "tr": "b36e0ed3783d",
+  "by": "claude-in-session"
+ },
+ "tutorials.gathering.trigger": {
+  "en": "3c9c8044cdbd",
+  "tr": "d47475f6d3c3",
+  "by": "claude-in-session"
+ },
+ "tutorials.gatheringTools.found": {
+  "en": "1e99b0218b8c",
+  "tr": "36062d233d71",
+  "by": "claude-in-session"
+ },
+ "tutorials.gatheringTools.slots": {
+  "en": "e0f188213e96",
+  "tr": "9abd5947a347",
+  "by": "claude-in-session"
+ },
+ "tutorials.gatheringTools.title": {
+  "en": "8ad9ce38cad0",
+  "tr": "eea483a2402c",
+  "by": "claude-in-session"
+ },
+ "tutorials.gatheringTools.trigger": {
+  "en": "a3492b031181",
+  "tr": "be7166ad42d4",
+  "by": "claude-in-session"
+ },
+ "tutorials.gatheringTools.worn": {
+  "en": "a7cf3c1157ef",
+  "tr": "91405776e8fa",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.affix": {
+  "en": "f4caad600eef",
+  "tr": "fb78872be988",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.chaos": {
+  "en": "95d49c52e310",
+  "tr": "56044b81a5d3",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.empty": {
+  "en": "6f81173d9f2d",
+  "tr": "0a8cb9261eb9",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.places": {
+  "en": "e61701a0e534",
+  "tr": "1da64e525777",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.title": {
+  "en": "847b8f9828bb",
+  "tr": "ac68994f9baf",
+  "by": "claude-in-session"
+ },
+ "tutorials.gemCrafting.trigger": {
+  "en": "31bde19f9db6",
+  "tr": "306c6b6ec86b",
+  "by": "claude-in-session"
+ },
  "tutorials.guilds.body1": {
   "en": "3c8f6215a9b8",
   "tr": "694a8e7de8ff",
@@ -53407,6 +53477,36 @@
  "tutorials.guilds.trigger": {
   "en": "939b95440111",
   "tr": "f3c1ad5550e3",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.bench": {
+  "en": "74cc88170250",
+  "tr": "e6bde8e437b5",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.combine": {
+  "en": "eba414aeb90f",
+  "tr": "fbe5dbf23486",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.gems": {
+  "en": "4d07af0a204b",
+  "tr": "a6bcec2d338f",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.grind": {
+  "en": "c2e2b715e10a",
+  "tr": "3a843e582e24",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.title": {
+  "en": "3596c24332f8",
+  "tr": "7750fcb30693",
+  "by": "claude-in-session"
+ },
+ "tutorials.jewelcrafting.trigger": {
+  "en": "88372cf284a6",
+  "tr": "02d9a20758a3",
   "by": "claude-in-session"
  },
  "tutorials.kingsGambit.body1": {
@@ -53449,6 +53549,31 @@
   "tr": "60c224c9dc01",
   "by": "claude-in-session"
  },
+ "tutorials.reforge.imprint": {
+  "en": "3a3aee009cd3",
+  "tr": "10a8c8bd0fc2",
+  "by": "claude-in-session"
+ },
+ "tutorials.reforge.remake": {
+  "en": "5c6a268206f1",
+  "tr": "db21bab64ab2",
+  "by": "claude-in-session"
+ },
+ "tutorials.reforge.salvage": {
+  "en": "9e93e1675194",
+  "tr": "c529702812ec",
+  "by": "claude-in-session"
+ },
+ "tutorials.reforge.title": {
+  "en": "6595ae91f88d",
+  "tr": "442caa09107a",
+  "by": "claude-in-session"
+ },
+ "tutorials.reforge.trigger": {
+  "en": "b003891f8a99",
+  "tr": "1f63143ea672",
+  "by": "claude-in-session"
+ },
  "tutorials.skyKetch.body1": {
   "en": "619b363b8cbc",
   "tr": "1564339a9249",
@@ -53469,6 +53594,66 @@
   "tr": "43df1e737517",
   "by": "claude-in-session"
  },
+ "tutorials.sockets.gem": {
+  "en": "e2472d6a3e6b",
+  "tr": "37a1d7b4e72a",
+  "by": "claude-in-session"
+ },
+ "tutorials.sockets.jeweler": {
+  "en": "1380d6b2003c",
+  "tr": "5907f98a1390",
+  "by": "claude-in-session"
+ },
+ "tutorials.sockets.limits": {
+  "en": "e49d09e8bc58",
+  "tr": "bf3bd1b7466b",
+  "by": "claude-in-session"
+ },
+ "tutorials.sockets.online": {
+  "en": "e1c294cad54b",
+  "tr": "6e159f6a9f4e",
+  "by": "claude-in-session"
+ },
+ "tutorials.sockets.title": {
+  "en": "508c36b3241a",
+  "tr": "6f2e900ba12e",
+  "by": "claude-in-session"
+ },
+ "tutorials.sockets.trigger": {
+  "en": "35dd48eb753e",
+  "tr": "c76b60558d47",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.eight": {
+  "en": "ca4328d681e7",
+  "tr": "b5f0d91a4eee",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.set": {
+  "en": "73993326b6d7",
+  "tr": "16c727549abc",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.technique": {
+  "en": "a19102770266",
+  "tr": "2cb22dc1d377",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.title": {
+  "en": "e06a3b6ac5ce",
+  "tr": "660a664fbe58",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.trade": {
+  "en": "06a536c9479a",
+  "tr": "52209650b5e7",
+  "by": "claude-in-session"
+ },
+ "tutorials.specialGems.trigger": {
+  "en": "290db39c3e5a",
+  "tr": "900b7b56b15a",
+  "by": "claude-in-session"
+ },
  "tutorials.stackedDamage.mark": {
   "en": "2705ac59c52a",
   "tr": "45d1c40353df",
@@ -53487,6 +53672,31 @@
  "tutorials.stackedDamage.trigger": {
   "en": "206003b5d163",
   "tr": "c68c5255478c",
+  "by": "claude-in-session"
+ },
+ "tutorials.unknownGems.chip": {
+  "en": "d197a50854f1",
+  "tr": "967ee6534a2b",
+  "by": "claude-in-session"
+ },
+ "tutorials.unknownGems.inside": {
+  "en": "86cab878aed5",
+  "tr": "9673e1df3157",
+  "by": "claude-in-session"
+ },
+ "tutorials.unknownGems.open": {
+  "en": "4703bd079abf",
+  "tr": "6a695e4ba587",
+  "by": "claude-in-session"
+ },
+ "tutorials.unknownGems.title": {
+  "en": "39cb4d50ec3c",
+  "tr": "538253a47fc1",
+  "by": "claude-in-session"
+ },
+ "tutorials.unknownGems.trigger": {
+  "en": "43ae516ba0c3",
+  "tr": "b5a32a0bbbd6",
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body1": {
