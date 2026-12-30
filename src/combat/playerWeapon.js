@@ -1267,6 +1267,10 @@ export class PlayerWeapon {
     // a player).
     const tb = this.techniqueBlow;
     const techOn = (foe) => !!tb && !playerBody(foe);
+    // a technique that acts by itself strikes every enemy a scene runs on its own (technique/zoneBlow.js): its swing
+    // reaches the bodies the relay runs alone, with no blade
+    const leftToZone = (foe) => !!tb?.zone && techOn(foe) && foe.entity.relayHealth !== true;
+    const bladeless = tb?.zone ? { bladeless: true, element: tb.element } : null;
     const singles = [];
     // TWO-HANDS (combat/twoHands/handsLaw.js DUAL): THE OFF HAND'S BLOW - in a pair, the hand that is not the lead strikes less
     // surely (a to-hit term by the live Agility, on the swing's own channel) and less hard (a share of the rolled damage,
@@ -1300,7 +1304,7 @@ export class PlayerWeapon {
         // infects ITS victim - the formulas clear the weapon's poison
         // either way, so without this hook the dose vanished unspent.
         onInflictPoison: onPoison ? (att, tgt, pt) => onPoison(foe, pt) : null,
-        landing: { times },
+        landing: techOn(foe) ? { times, ...bladeless } : { times },
       });
       const blow = techOn(foe) ? scaleBlowDamage(rolled, times) : rolled; // TECH1: a miss stays a miss
       if (techOn(foe)) tellTechniqueLanded(tb, foe, blow); // MARTIAL3: a path's rider answers its signature's blow
@@ -1310,7 +1314,7 @@ export class PlayerWeapon {
     };
     const more = giantReach(playerCombat);
     for (const foe of foes) {
-      if (foe.dead || !foe.entity) continue;
+      if (foe.dead || !foe.entity || leftToZone(foe)) continue;
       const sight = canSee(foe);
       const { dist, inView, losClear } = sight;
       if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear, more))) continue;

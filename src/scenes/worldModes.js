@@ -11235,7 +11235,7 @@ export function createWorldModes(host) {
       if (ev !== 'hit') continue;
       // EVERY RANGED WEAPON, not only the bow: `isBowWeapon` is
       // "scored on Archery", which is what the Thunderlock is too.
-      if (isBowWeapon(interiorWeapon.playerWeapon.weapon)) {
+      if (isBowWeapon(interiorWeapon.playerWeapon.weapon) && !interiorWeapon.playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
         const shot = { summoned: false };   // STUCK-ARROWS: DFU's isArrowSummoned, carried by the shaft
         if (spendAmmoFor(playerEntity.items, interiorWeapon.playerWeapon.weapon, shot)) {
           drainInteriorFatigue(SWING_FATIGUE_COST);

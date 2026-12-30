@@ -60,7 +60,8 @@ test('TECH1 THE ROSTER: twelve techniques, two to each family that swings (a gun
   assert.deepEqual(RO.techniquesFor({ group: 'Weapons', templateIndex: THUNDERLOCK_TEMPLATE }), ['pierce']);
   assert.deepEqual(RO.techniquesFor(gauntlets()), ['kick', 'haymaker']);
   for (const t of Object.values(RO.TECHNIQUES)) {
-    assert.ok(t.fatigue > 0 && t.cooldown > 0 && t.base > 0, `${t.name}: a price and a weight`);
+    // Stone Gaze and Smokescreen hurt nothing: what they do is their weight
+    assert.ok(t.fatigue > 0 && t.cooldown > 0 && (t.base > 0 || t.stone > 0 || t.zone === 'smoke'), `${t.name}: a price and a weight`);
     if (t.mech === 'swing' || t.mech === 'leap' || t.mech === 'dash') assert.ok(['StrikeDown', 'StrikeLeft', 'StrikeRight'].includes(t.strike), `${t.name}: the machine's own strike`);
   }
 });

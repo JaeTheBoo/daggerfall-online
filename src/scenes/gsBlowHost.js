@@ -13,6 +13,7 @@ import { monsterVolume } from '../systems/monsterVolume.js';
 import { bossStrikeAt } from '../systems/bossTraits.js';
 import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
+import { zoneHand } from '../combat/technique/zoneBlow.js';
 import { reportPlayerAttack, successfulBackstabText } from '../combat/formulas.js';
 import { popupMessage } from '../systems/notify.js';
 import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
@@ -207,6 +208,25 @@ function landServedSpell(blow, foes, run) {
 }
 
 /**
+ * A hit of this player's technique that acts by itself, landed by the server on a foe it holds: its number, what a blow
+ * gives, and with its first on that foe its sound and the foe's cry. A miss shows as the page's own does.
+ */
+function landServedZone(blow, foes, run) {
+  const laid = blow.i < run ? foes[blow.i] : null;
+  const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
+  if (!foe?.ai || !foe.entity) return false;
+  const { weapon, wraps, offHand } = zoneHand();
+  reportServedBlow(blow, foe, weapon);
+  if (!(blow.d > 0)) return true;
+  const quiet = blow.zh !== 1;
+  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon, wraps, offHand, quiet });
+  if (quiet) return true;
+  audio.play3d(hitSoundFor(weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
+  playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
+  return true;
+}
+
+/**
  * The server's verdict on a swing or on a shaft (net/gsWire.js readGsBlow), played: a blow that took health as a
  * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe, and `run` its layout's count. Answers whether
  * it was played.
@@ -214,6 +234,7 @@ function landServedSpell(blow, foes, run) {
 export function landServedBlow(blow, foes = [], now = performance.now(), run = foes.length) {
   forget(now);
   if (blow.sp != null) return landServedSpell(blow, foes, run);
+  if (blow.zh != null) return landServedZone(blow, foes, run);
   if (blow.sh != null) return landServedShot(blow, foes, now, run);
   const at = blow.q == null ? -1 : swings.findIndex((s) => s.q === blow.q);
   if (at < 0) return false;

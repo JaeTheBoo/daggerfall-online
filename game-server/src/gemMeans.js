@@ -9,12 +9,13 @@ import { enemyEntityWeight } from '../../src/combat/formulas.js';
 import { shoveFoe } from '../../src/systems/specialGems/foeHolds.js';
 import { runsOnFoot } from '../../src/systems/specialGems/gemStage.js';
 
-/** How long the page's word of where its sworn Revenant stands is believed, in milliseconds. */
-const SWORN_KEPT_MS = 3000;
-
 /** @typedef {import('../../src/systems/specialGems/gemStage.js').GemMeans} GemMeans */
 /** @typedef {import('../../src/systems/specialGems/gemStage.js').GemAlly} GemAlly */
 /** @typedef {import('../../src/net/gemWire.js').GemShowWire} GemShowWire */
+
+/** How long the page's word of where its sworn Revenant stands is believed, in milliseconds. */
+const SWORN_KEPT_MS = 3000;
+
 /**
  * @typedef {object} SeatGems what the server keeps of a seat for its special gems
  * @property {GemShowWire[]} shows what its page is told next
@@ -54,6 +55,7 @@ function bodyOf(room, seat) {
     maxFatigue: ledger.f?.max ?? 0,
     runs: runsOnFoot(motor),
     ill: null,
+    yaw: seat.shadow.yaw,
   };
 }
 
@@ -120,6 +122,8 @@ export const gemMeansOf = (room, seat, nowMs) => ({
   takeMagicka: (points) => room.spells.magic?.drained(seat, points, nowMs),
   cure: () => room.spells.magic?.cured(seat, nowMs),
   runs: () => true,
+  // the page that leads an enemy says of nobody whom it fights, so it is taken to fight this seat
+  hunts: (foe) => !!foe.led || foe.target === seat,
   stagger,
   shove,
   afflict: (foe) => room.spells._hold(foe, seat),

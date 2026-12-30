@@ -81,7 +81,8 @@ export function createChipping({ opened, ear, onEnd, onGone }) {
   /** @param {ChipTool} tool */
   function useTool(tool) {
     act.useTool(tool);
-    for (const [name, button] of Object.entries(drawn?.tools ?? {})) button.setAttribute('aria-pressed', String(name === tool));
+    for (const [name, button] of Object.entries(drawn?.tools ?? {}))
+      button.setAttribute('aria-pressed', String(name === tool));
   }
   /** Points the tool where the pointer is on the stone. @param {any} event */
   function pointAt(event) {
@@ -149,7 +150,10 @@ export function createChipping({ opened, ear, onEnd, onGone }) {
       const panel = el('div', 'grind chip');
       const canvas = /** @type {HTMLCanvasElement} */ (el('canvas', 'chip-stage'));
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', t('prof.chip.stone', 'The rough stone. Arrow keys aim, Space strikes, X changes the tool.'));
+      canvas.setAttribute(
+        'aria-label',
+        t('prof.chip.stone', 'The rough stone. Arrow keys aim, Space strikes, X changes the tool.'),
+      );
       canvas.onpointermove = pointAt;
       canvas.onpointerdown = (/** @type {any} */ event) => {
         if (event.button) return;
@@ -189,7 +193,10 @@ export function createChipping({ opened, ear, onEnd, onGone }) {
         el(
           'p',
           'px-note',
-          t('prof.chip.keys', 'A mouse or a finger aims and strikes. On a keyboard, use the arrows, Space, and X for the other tool.'),
+          t(
+            'prof.chip.keys',
+            'A mouse or a finger aims and strikes. On a keyboard, use the arrows, Space, and X for the other tool.',
+          ),
         ),
       );
       const stage = createChipStage(canvas, act, { type: opened.type, isCalm: wantsCalm() });

@@ -69,7 +69,11 @@ export function createChipAct({ gemId, seed, rank, tell = {} }) {
     blowsMost,
     /** Points the tool at a place of the drawing. @param {number} x @param {number} y */
     pointAt(x, y) {
-      state.aim = { x: within(Math.round(x), CHIP_VIEW.width), y: within(Math.round(y), CHIP_VIEW.height), isShown: true };
+      state.aim = {
+        x: within(Math.round(x), CHIP_VIEW.width),
+        y: within(Math.round(y), CHIP_VIEW.height),
+        isShown: true,
+      };
     },
     /** Moves the tool by the arrow keys. @param {number} across @param {number} down each -1, 0 or 1 */
     step(across, down) {

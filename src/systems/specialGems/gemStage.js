@@ -16,47 +16,31 @@ import { gemStateOf } from './gemState.js';
  * @property {any} [foe] @property {any[]} [foes] @property {number[]} [at] @property {number} [count]
  * @property {number} [seconds]
  */
-/**
- * @typedef {object} GemBody the player's body now, as this end knows it
- * @property {number[]} feet @property {number} health @property {number} maxHealth @property {number} magicka
- * @property {number} maxMagicka @property {number} maxFatigue @property {boolean} runs whether it runs on foot
- * @property {boolean | null} ill whether poison is in it or it is paralysed, null at an end that cannot say
- */
-/**
- * @typedef {object} GemAlly a party mate or a sworn Revenant of the player's
- * @property {number[]} feet @property {number} maxHealth @property {boolean} isSworn
- * @property {(points: number, effect: GemEffect) => void} heal
- * @property {(points: number) => void} hurt an enemy's blow that a sworn Revenant takes for the player
- */
-/**
- * @typedef {object} GemMeans
- * @property {() => GemBody | null} body
- * @property {() => GemAlly[]} allies those alive in the scene, wherever they stand
- * @property {(points: number) => void} takeMagicka what a gem costs the player
- * @property {() => void} cure ends poison and paralysis on the player
- * @property {(foe: any) => boolean} runs whether this end rolls what happens to the enemy
- * @property {(foe: any) => void} stagger
- * @property {(foe: any, x: number, z: number) => void} shove metres east and north
- * @property {(foe: any) => void} afflict a lasting spell of the player's went onto the enemy, whose rounds must run
- * @property {() => boolean} givesPlayer whether this end gives the player what a gem gives them
- * @property {(gift: { health?: number, magicka?: number, fatigue?: number }, effect: GemEffect) => void} give
- * @property {(effect: GemEffect, show: GemShow) => void} show
- */
+/** @typedef {{ health?: number, magicka?: number, fatigue?: number }} GemGift */
 
-/** @type {GemMeans} */
 const NO_MEANS = Object.freeze({
-  body: () => null,
-  allies: () => [],
-  takeMagicka() {},
+  body: () => /** @type {GemBody | null} */ (null),
+  /** Those alive in the scene, wherever they stand. */
+  allies: () => /** @type {GemAlly[]} */ ([]),
+  /** What a gem costs the player. */
+  takeMagicka(/** @type {number} */ _points) {},
+  /** Ends poison and paralysis on the player. */
   cure() {},
+  /** Whether this end rolls what happens to the enemy. @type {(foe: any) => boolean} */
   runs: () => true,
-  stagger() {},
-  shove() {},
-  afflict() {},
+  /** Whether the enemy fights this player, and no other or ally. @type {(foe: any) => boolean} */
+  hunts: () => true,
+  stagger(/** @type {any} */ _foe) {},
+  /** Metres east and north. */
+  shove(/** @type {any} */ _foe, /** @type {number} */ _x, /** @type {number} */ _z) {},
+  /** A lasting spell of the player's went onto the enemy, whose rounds must run. */
+  afflict(/** @type {any} */ _foe) {},
+  /** Whether this end gives the player what a gem gives them. @type {() => boolean} */
   givesPlayer: () => true,
-  give() {},
-  show() {},
+  give(/** @type {GemGift} */ _gift, /** @type {GemEffect} */ _effect) {},
+  show(/** @type {GemEffect} */ _effect, /** @type {GemShow} */ _show) {},
 });
+/** @typedef {typeof NO_MEANS} GemMeans */
 /** @type {GemMeans} */
 let pageMeans = NO_MEANS;
 /** The page's own means, from its host; null for none. @param {GemMeans | null} means */
@@ -72,10 +56,25 @@ export const runsOnFoot = (motor) =>
 
 /** Whether this end runs what happens to an enemy. @param {any} foe */
 export const runsFoe = (foe) => means().runs(foe);
+/** Whether an enemy fights this player. @param {any} foe */
+export const huntsPlayer = (foe) => means().hunts(foe);
 /** Whether this end gives the player what a gem gives them. */
 export const givesPlayer = () => means().givesPlayer();
+/**
+ * @typedef {object} GemBody the player's body now, as this end knows it: `runs` is whether it runs on foot, `ill` whether
+ *   poison is in it or it is paralysed (null at an end that cannot say), `yaw` the way it looks (radians, north to east)
+ * @property {number[]} feet @property {number} health @property {number} maxHealth @property {number} magicka
+ * @property {number} maxMagicka @property {number} maxFatigue @property {boolean} runs @property {boolean | null} ill
+ * @property {number} [yaw]
+ */
 /** The player's body now, or null where this end does not know it. */
 export const gemBody = () => means().body();
+/**
+ * @typedef {object} GemAlly a party mate or a sworn Revenant of the player's
+ * @property {number[]} feet @property {number} maxHealth @property {boolean} isSworn
+ * @property {(points: number, effect: GemEffect) => void} heal
+ * @property {(points: number) => void} hurt an enemy's blow that a sworn Revenant takes for the player
+ */
 /** The player's allies within `metres` of a place, the nearest first. @param {number[]} at @param {number} metres */
 export const alliesNear = (at, metres) =>
   means()
@@ -96,21 +95,24 @@ export const afflictFoe = (foe) => means().afflict(foe);
 export const showGem = (effect, show = {}) => means().show(effect, show);
 
 /** Gives the player health, magicka or fatigue, in whole points. Nothing at an end that leaves it to the server.
- *  @param {{ health?: number, magicka?: number, fatigue?: number }} gift @param {GemEffect} effect */
+ *  @param {GemGift} gift @param {GemEffect} effect */
 export function giveFromGem(gift, effect) {
   const whole = Object.fromEntries(Object.entries(gift).map(([what, points]) => [what, Math.round(points ?? 0)]));
   if (givesPlayer() && Object.values(whole).some((points) => points > 0)) means().give(whole, effect);
 }
 
-/** The live enemies this end runs, nearest to `feet` first, within `metres`. @param {number[]} feet
+/** The live enemies nearest to `feet` first, within `metres`, whichever end runs them. @param {number[]} feet
  *  @param {number} metres @param {any} [except] an enemy's entity @returns {any[]} */
-export function foesNear(feet, metres, except) {
+export function allFoesNear(feet, metres, except) {
   const door = playerDoor();
   if (!door || !feet) return [];
-  return near(door, feet, metres, except)
-    .filter(runsFoe)
-    .sort((one, other) => apartOnGround(one.ai.feet, feet) - apartOnGround(other.ai.feet, feet));
+  return near(door, feet, metres, except).sort(
+    (one, other) => apartOnGround(one.ai.feet, feet) - apartOnGround(other.ai.feet, feet),
+  );
 }
+/** The live enemies this end runs, nearest to `feet` first, within `metres`. @param {number[]} feet
+ *  @param {number} metres @param {any} [except] an enemy's entity @returns {any[]} */
+export const foesNear = (feet, metres, except) => allFoesNear(feet, metres, except).filter(runsFoe);
 
 /** The scene's record of an enemy this end runs, or null. @param {any} entity @returns {any} */
 export const foeOf = (entity) =>

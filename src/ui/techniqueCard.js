@@ -57,7 +57,8 @@ export function techniqueCard(item, { full = false, keyWord = '' } = {}) {
   const glyph = el('span', 'tech-glyph');
   glyph.innerHTML = TECHNIQUE_GLYPH_SVG;
   glyph.setAttribute('aria-hidden', 'true');
-  const roll = el('span', 'tech-roll', `+${v.value}%`);
+  // a technique that does no damage has no power to print
+  const roll = el('span', 'tech-roll', v.base > 0 ? `+${v.value}%` : '');
   if (v.band) {
     roll.append(el('span', 'tech-band', ` [${v.band[0]}-${v.band[1]}]`));
     roll.title = `Rolled in ${v.band[0]}-${v.band[1]}`;
@@ -81,13 +82,11 @@ export function techniqueCard(item, { full = false, keyWord = '' } = {}) {
   box.append(foot);
   if (full) {
     // the two numbers the card shows, tied together: the roll is on the technique's own blow
-    box.append(
-      el(
-        'p',
-        'tech-power',
-        `+${v.value}% rolled${v.band ? ` (${v.band[0]}-${v.band[1]})` : ''} on its ${pct(v.base)} base hit: ${pct(v.mult)} of a normal hit.`,
-      ),
-    );
+    const from = v.isGem ? 'from its gem' : `rolled${v.band ? ` (${v.band[0]}-${v.band[1]})` : ''}`;
+    if (v.base > 0)
+      box.append(
+        el('p', 'tech-power', `+${v.value}% ${from} on its ${pct(v.base)} base hit: ${pct(v.mult)} of a normal hit.`),
+      );
     box.append(
       el(
         'p',

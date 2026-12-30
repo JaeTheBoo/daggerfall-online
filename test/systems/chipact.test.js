@@ -142,7 +142,16 @@ test('rock over the gem that hangs by one piece or none falls with the blow; roc
   flakes[0].layers = 1;
   const stone = { flakes, owner, gem: new Uint8Array(owner.length) };
   const { kind, broken } = chipStrike(stone, 40, 50, 'chisel');
-  assert.deepEqual([kind, broken.map(({ flake, to }) => [flake, to])], ['break', [[0, 0], [1, 0]]]);
+  assert.deepEqual(
+    [kind, broken.map(({ flake, to }) => [flake, to])],
+    [
+      'break',
+      [
+        [0, 0],
+        [1, 0],
+      ],
+    ],
+  );
   assert.equal(flakes[2].layers, 3);
 });
 
@@ -150,7 +159,9 @@ test('an opening is not clean with more blows than the stone gives, however well
   const [gemId, seed, rank] = ['pyrope', 7, 25];
   const stone = chipStone(gemId, seed);
   const clean = cleanBlows(gemId, seed, rank);
-  const beside = stone.flakes.filter((flake) => !flake.hides).map(({ x, y }) => [Math.round(x), Math.round(y), CHIP_TOOL_NAMES.indexOf('chisel')]);
+  const beside = stone.flakes
+    .filter((flake) => !flake.hides)
+    .map(({ x, y }) => [Math.round(x), Math.round(y), CHIP_TOOL_NAMES.indexOf('chisel')]);
   assert.ok(beside.length + clean.length > chipBlowsOf(stone, rank));
   assert.equal(isCleanOpening(gemId, seed, rank, clean), true);
   assert.equal(isCleanOpening(gemId, seed, rank, [...beside, ...clean]), false);

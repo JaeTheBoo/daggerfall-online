@@ -2,10 +2,10 @@
 // The `gem` frame, both ways between the game server (game-server/src/seatGems.js) and the page of the player whose
 // special gems it says something of (scenes/gsGemHost.js). Down: what the gems did in the room, for the page to draw
 // and to keep count by. Up: what only the page knows, a broken shield, a perfect dodge, an ill that ran its time, a jump
-// that came down in the open country, and where the player's sworn Revenant stands. A leaf over the effects' own list and
-// the wire's bounds.
+// that came down in the open country, a technique that acts by itself and the hand it went from, and where the player's
+// sworn Revenant stands. A leaf over the effects' own list and the wire's bounds.
 import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
-import { COORD_MAX, GS_VIT_MOST } from './gsWire.js';
+import { COORD_MAX, GS_VIT_MOST, readHitHand } from './gsWire.js';
 
 /** The most shows one frame carries, and the most enemies one show names. */
 export const GEM_SHOWS_MAX = 24;
@@ -18,7 +18,9 @@ const FOE_NUMBER_MAX = 0xffff_ffff;
 /** How often a page says where its sworn Revenant stands, in milliseconds. */
 export const GEM_WORDS_MS = 500;
 /** What a page says of itself. */
-export const GEM_WORDS = Object.freeze(['shield', 'dodge', 'cure', 'landed', 'sworn']);
+export const GEM_WORDS = Object.freeze(['shield', 'dodge', 'cure', 'landed', 'sworn', 'technique']);
+/** The longest id of a technique. */
+const TECHNIQUE_ID_MAX = 32;
 
 /** @typedef {import('../systems/specialGems/effectNumbers.js').GemEffect} GemEffect */
 /**
@@ -27,23 +29,22 @@ export const GEM_WORDS = Object.freeze(['shield', 'dodge', 'cure', 'landed', 'sw
  * @property {number[]} [p] a place in the room's frame @property {number} [n] a count @property {number} [s] seconds
  * @property {number} [r] what the player's sworn Revenant gains of health, or loses under 0
  */
-/**
- * @typedef {object} GemWord what a page says
- * @property {'shield' | 'dodge' | 'cure' | 'landed' | 'sworn'} e @property {number} [i] the enemy whose blow was dodged
- * @property {number[]} [p] where the sworn Revenant stands, none for a player with none near
- * @property {number} [h] its most health
- */
-
 const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Number.isFinite(value);
 const between = (/** @type {any} */ value, /** @type {number} */ least, /** @type {number} */ most) =>
   finite(value) && value >= least && value <= most;
 const placeOk = (/** @type {any} */ place) =>
   Array.isArray(place) && place.length === 3 && place.every((at) => between(at, -COORD_MAX, COORD_MAX));
-const foeOk = (/** @type {any} */ number) =>
-  Number.isSafeInteger(number) && Math.abs(number) <= FOE_NUMBER_MAX;
+const foeOk = (/** @type {any} */ number) => Number.isSafeInteger(number) && Math.abs(number) <= FOE_NUMBER_MAX;
 
-/** An enemy's number on this frame: a room's own as it is, from 0, and an encounter's, from 1, under 0.
- *  @param {{ i: number, enc?: boolean }} foe */
+/**
+ * @typedef {object} GemWord what a page says: the enemy whose blow was dodged, where the sworn Revenant stands and its most
+ *   health, or a technique's id and the piece it went from
+ * @property {'shield' | 'dodge' | 'cure' | 'landed' | 'sworn' | 'technique'} e
+ * @property {number} [i] @property {number[]} [p] @property {number} [h] @property {string} [tc]
+ * @property {import('./gsWire.js').GsHand} [hand] @property {true} [offHand]
+ */
+
+/** An enemy's number on this frame: an encounter's goes under 0. @param {{ i: number, enc?: boolean }} foe */
 export const gemFoeNumber = (foe) => (foe.enc ? -foe.i : foe.i);
 
 /** One show of a frame, or null for a malformed one. @param {any} said @returns {GemShowWire | null} */
@@ -64,10 +65,20 @@ function readShow(said) {
 export const readGemShows = (frame) =>
   (Array.isArray(frame?.l) ? frame.l.slice(0, GEM_SHOWS_MAX) : []).map(readShow).filter(Boolean);
 
+/** The word of a technique that went, or null for a malformed one. @param {any} frame @returns {GemWord | null} */
+function readTechnique(frame) {
+  const { tc, oh } = frame;
+  const hand = readHitHand(frame);
+  if (typeof tc !== 'string' || !tc || tc.length > TECHNIQUE_ID_MAX || hand === null) return null;
+  if (oh != null && oh !== 1) return null;
+  return { e: 'technique', tc, ...(hand ? { hand } : {}), ...(oh === 1 ? { offHand: true } : {}) };
+}
+
 /** A page's word, or null for a malformed one. @param {any} frame @returns {GemWord | null} */
 export function readGemWord(frame) {
   if (!frame || !GEM_WORDS.includes(frame.e)) return null;
   if (frame.e === 'dodge') return foeOk(frame.i) && frame.i < 0 ? { e: 'dodge', i: frame.i } : null;
+  if (frame.e === 'technique') return readTechnique(frame);
   if (frame.e !== 'sworn') return { e: frame.e };
   if (frame.p === undefined) return { e: 'sworn' };
   return placeOk(frame.p) && between(frame.h, 1, GS_VIT_MOST) ? { e: 'sworn', p: frame.p, h: frame.h } : null;

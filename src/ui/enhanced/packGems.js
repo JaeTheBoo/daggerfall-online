@@ -44,9 +44,11 @@ const IMPRINT = Object.freeze({
   grade: () => IMPRINT_GRADE,
   name: (gem) => powerNameOf(gem.imprint),
   sentence: (gem) => powerSentence(gem.imprint),
-  asks: (name, item, gem) =>
-    imprintSetAskLines(name, gem, { binds: isBoundByNature(gem) && !isBoundByNature(item) }),
-  done: (name, { imprint }) => () => imprintSetText(name, imprint),
+  asks: (name, item, gem) => imprintSetAskLines(name, gem, { binds: isBoundByNature(gem) && !isBoundByNature(item) }),
+  done:
+    (name, { imprint }) =>
+    () =>
+      imprintSetText(name, imprint),
   refused: imprintSetRefused,
 });
 

@@ -156,17 +156,17 @@ const ON_HIT = Object.freeze({
 
 /**
  * A weapon hit of the player's landed: what its gems set off, and what the hit leaves for the next ones.
- * @param {any} player @param {any} target the enemy's entity @param {number} damage the formula's damage
- * @param {any} held the weapon, or a fist's wraps
- * @param {{ landing?: { times?: number, quiet?: boolean } | null } | null} info how many times the formula's damage it
- *   lands with, and whether it is one of a fast series that sets nothing off
+ * @param {any} player @param {any} target the enemy's entity @param {number} damage the formula's @param {any} held
+ * @param {{ landing?: { times?: number, quiet?: boolean, bladeless?: boolean } | null } | null} info how many times the
+ *   formula's damage it lands with, whether it is one of a fast series that sets nothing off, and whether no blade
+ *   struck it, which leaves the average hit as it is
  * @param {() => number} rolls
  */
 export function strikeGems(player, target, damage, held, info, rolls) {
   if (!ownPowers(player) || !(damage > 0) || !target || target.isPlayer) return;
   const hit = damage * (info?.landing?.times ?? 1);
   const state = gemStateOf(player);
-  noteAverage(state, hit);
+  if (!info?.landing?.bladeless) noteAverage(state, hit);
   if (info?.landing?.quiet) return;
   noteWeaponHit(player, held);
   const foe = foeOf(target);

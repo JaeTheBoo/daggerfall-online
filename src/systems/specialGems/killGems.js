@@ -103,7 +103,8 @@ export function takeOrbs(player) {
   const body = gemBody();
   state.orbs = state.orbs.filter(({ at, until }) => {
     if (gemNow() >= until) return false;
-    if (body && apartOnGround(body.feet, at) <= ORB_REACH_M) giveFromGem({ health: body.maxHealth * share }, 'soulLantern');
+    if (body && apartOnGround(body.feet, at) <= ORB_REACH_M)
+      giveFromGem({ health: body.maxHealth * share }, 'soulLantern');
     else {
       const [ally] = alliesNear(at, ORB_REACH_M);
       if (!ally) return true;

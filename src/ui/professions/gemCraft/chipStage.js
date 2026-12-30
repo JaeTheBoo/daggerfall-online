@@ -2,7 +2,15 @@
 // Draws the chipping of an Unknown Gem (systems/chipAct.js): the rock and the crystal under it, what shows of the gem, the
 // cracks that spread as the blows run out, the chips that fly, and the tool's reach. It is drawn small and shown large,
 // as Daggerfall's own pictures are. It judges nothing.
-import { CHIP_GEM_SCALE, CHIP_MIDDLE, CHIP_TOOLS, CHIP_VIEW, chipGemCorner, chipLayersAt, chipPixel } from '../../../net/chipStone.js';
+import {
+  CHIP_GEM_SCALE,
+  CHIP_MIDDLE,
+  CHIP_TOOLS,
+  CHIP_VIEW,
+  chipGemCorner,
+  chipLayersAt,
+  chipPixel,
+} from '../../../net/chipStone.js';
 import { STONE_TONES, colourOfTones } from './gemTones.js';
 import { roughSurface } from './roughStone.js';
 
@@ -238,15 +246,24 @@ export function createChipStage(canvas, act, { type, isCalm = false }) {
       data.set(still);
       const { phase, aim, tool } = act.state;
       if (phase === 'shown' && !isCalm) drawShine(data);
-      if (slip) ring(data, slip, SLIP.from + SLIP.grows * (1 - slip.leftS / SLIP.lastsS), SLIP.dots, () => [SLIP_RED, 1]);
+      if (slip)
+        ring(data, slip, SLIP.from + SLIP.grows * (1 - slip.leftS / SLIP.lastsS), SLIP.dots, () => [SLIP_RED, 1]);
       for (const { x, y, isBig, colour } of chips) {
         put(data, x, y, colour);
         const shade = colour.map((value) => value * 0.75);
-        if (isBig) for (const [across, down] of [[1, 0], [0, 1], [1, 1]]) put(data, x + across, y + down, shade);
+        if (isBig)
+          for (const [across, down] of [
+            [1, 0],
+            [0, 1],
+            [1, 1],
+          ])
+            put(data, x + across, y + down, shade);
       }
       if (phase === 'work' && aim.isShown) {
         const { reach } = CHIP_TOOLS[tool];
-        ring(data, aim, reach, Math.max(8, Math.round(Math.PI * reach) * 2), (dot) => (dot % 2 ? [RIM, 0.6] : [WHITE, 0.95]));
+        ring(data, aim, reach, Math.max(8, Math.round(Math.PI * reach) * 2), (dot) =>
+          dot % 2 ? [RIM, 0.6] : [WHITE, 0.95],
+        );
         put(data, aim.x, aim.y, WHITE);
       }
       paint.putImageData(image, 0, 0);

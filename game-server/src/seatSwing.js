@@ -3,16 +3,17 @@
 // and a technique its weapon or its martial path carries, on the server's own clock of it. The page's `hit` names
 // the swing's way, its hand and its technique (net/gsWire.js readGsSwingTerms); a name the record cannot carry is
 // rolled plain and logged once, never trusted. Every rule here is the page's own, imported.
+import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { playerAttackOptions, foeUnaware, WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { blowMult, scaleBlowDamage, bodyRadius } from '../../src/combat/technique/techniqueBlow.js';
 import { techniqueById, techniqueFamily } from '../../src/combat/technique/techniqueRoster.js';
-import { swingBlow, techniqueFatigue } from '../../src/combat/techniques.js';
+import { bareHandPiece, swingBlow, techniqueFatigue } from '../../src/combat/techniques.js';
 import { signatureFor } from '../../src/systems/martialPaths.js';
 import { techniqueCooldown } from '../../src/systems/loot/attackSpeed.js';
-import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
+import { techniqueOf } from '../../src/systems/loot/lootRarity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { GS_SWING_WAYS } from '../../src/net/gsWire.js';
 import { holdsPair } from './seatHands.js';
@@ -36,7 +37,7 @@ const TRAIL_TICKS = 10;
 const PLAIN = Object.freeze({ opts: Object.freeze({}), far: false, times: 1, weigh: (/** @type {number} */ d) => d });
 
 /** What a sheet wears on its hands: the piece a bare hand's technique is read from. */
-function glovesOf(/** @type {any} */ sheet) {
+export function glovesOf(/** @type {any} */ sheet) {
   try {
     return equipTableOf(sheet)?.[EQUIP_SLOTS.Gloves] ?? null;
   } catch {
@@ -52,7 +53,8 @@ function glovesOf(/** @type {any} */ sheet) {
  */
 export function swingTechnique(sheet, weapon, id) {
   if (typeof id !== 'string') return null;
-  const line = techniqueLineOf(weapon ?? glovesOf(sheet));
+  const wraps = isHandWraps(weapon) ? weapon : null;
+  const line = techniqueOf(wraps || !weapon ? bareHandPiece(wraps, glovesOf(sheet)) : weapon);
   let rule = line?.param === id ? techniqueById(id) : null;
   const value = rule ? line.value : 0;
   if (!rule && sheet) {
@@ -60,7 +62,7 @@ export function swingTechnique(sheet, weapon, id) {
     const signature = family ? signatureFor(sheet, family) : null;
     if (signature?.id === id) rule = signature;
   }
-  return rule && MELEE_MECHS.includes(rule.mech) ? { id, rule, value } : null;
+  return rule && (rule.zone || MELEE_MECHS.includes(rule.mech)) ? { id, rule, value } : null;
 }
 
 /** How far a technique's blow reaches from the feet to a foe's capsule edge: its own reach, a leap's ring about the
@@ -133,6 +135,8 @@ export function seatSwing(room, seat, f, hit, weapon, nowMs) {
   if (!seat || !f?.entity) return PLAIN;
   const sheet = seat.sheet ?? null;
   let tech = hit.tc != null ? swingTechnique(sheet, weapon, hit.tc) : null;
+  // one that acts by itself strikes the room's enemies on its own (seatZones.js): no swing at one is ever its
+  if (tech?.rule.zone) tech = null;
   if (hit.tc != null && !tech) plainFor(room, seat, 'a technique its record does not carry');
   const late = tech ? judgePress(room, seat, f, hit, tech, nowMs) : null;
   if (late) {

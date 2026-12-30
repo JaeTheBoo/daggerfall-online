@@ -119,7 +119,8 @@ function chargeUp(player) {
   showGem('staticCharge', { count: state.charges });
   if (state.charges < blows) return;
   state.charges = 0;
-  for (const foe of foesAround(radius)) hurtWithGem(player, foe, (state.average * share) / 100, 'staticCharge', 'shock');
+  for (const foe of foesAround(radius))
+    hurtWithGem(player, foe, (state.average * share) / 100, 'staticCharge', 'shock');
 }
 
 /** Counts lost health towards Giant Form, and grows. @param {any} player @param {number} points */

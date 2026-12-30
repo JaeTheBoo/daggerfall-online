@@ -14,8 +14,7 @@ import { workingEffects } from './workingGems.js';
 export const wearsReflect = (player) => ownPowers(player) && workingEffects(player).has('reflect');
 
 /** Whether the gem sends the enemy's spell now landing back. @param {any} player @param {() => number} rolls */
-export const reflectsSpell = (player, rolls) =>
-  wearsReflect(player) && rolls() * 100 < GEM_EFFECTS.reflect.chance;
+export const reflectsSpell = (player, rolls) => wearsReflect(player) && rolls() * 100 < GEM_EFFECTS.reflect.chance;
 
 /**
  * How a spell that was sent back lands on its caster, for applySpell's context: whole for the gem's, and by the caster's

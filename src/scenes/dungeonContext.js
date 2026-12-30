@@ -7520,7 +7520,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // (the ?. is load-bearing). AUDIT 18: the test now reads the
         // TEMPLATE, not the display name - an enchanted Long Bow is
         // renamed by createRegularMagicItem and stopped being a bow.
-        if (isBowWeapon(playerWeapon.weapon)) {
+        if (isBowWeapon(playerWeapon.weapon) && !playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
           // Combat bows: the strike frame LOOSES an arrow along the
           // look instead of the melee arc (WeaponManager verbatim
           // shape).

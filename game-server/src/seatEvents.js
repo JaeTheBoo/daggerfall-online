@@ -23,6 +23,7 @@ import { exerted } from './poolDue.js';
 import { tributeOnKill } from './seatTribute.js';
 import { noteSkillUse } from './balanceLog.js';
 import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
+import { strikesFromSmoke } from '../../src/systems/specialGems/zones.js';
 import { killShareSaid } from '../../src/net/realm/killRenown.js';
 import { packPayOf } from '../../src/systems/packGrowth.js';
 
@@ -296,10 +297,11 @@ export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, n
   if (got > 0) seat.events.sw++;
 }
 
-/** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing). */
+/** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing), or the seat strikes
+ *  from its own smoke. */
 export function seatBehind(/** @type {any} */ seat, /** @type {any} */ f) {
   const feet = seat?.shadow?.motor?.pos;
-  return !!feet && isBackFacing(f.ai.yaw, f.ai.feet, feet);
+  return !!feet && (isBackFacing(f.ai.yaw, f.ai.feet, feet) || strikesFromSmoke(seat.sheet));
 }
 
 /** A blow the server took on foe `f`, from behind when `behind`: Backstabbing by the page's rule (hostCombat.js). */

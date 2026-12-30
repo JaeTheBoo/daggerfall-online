@@ -808,7 +808,8 @@ export class RoomFoes {
   /**
    * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
    * (another foe's spell, or a round no player cast) turns nobody and credits nobody. `how` names the blow for a foe's
-   * boss traits: `{ kind, weapon, element, whole }`. What a seat's blow took, and a kill, may heal it (seatVitals.js).
+   * boss traits: `{ kind, weapon, element, whole }`, and `quiet` for a hit of a fast series, which gives its striker
+   * nothing. What a seat's blow took, and a kill, may heal it (seatVitals.js).
    * `source` names for the balance log what `how` does not (balanceLog.js sourceOf), and changes nothing of the blow.
    * Answers the damage that reached the foe's health.
    */
@@ -865,7 +866,7 @@ export class RoomFoes {
     // a blow on a watchman is a crime the home keeps, and his death a murder (seatCrimes.js)
     if (seat && d > 0) watchStruck(seat, f, f.entity.health <= 0 && !f.rev);
     // a weapon's blow, a bow's too: what the record's powers give back on one (seatVitals.js weaponLanded)
-    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
+    if (seat && how.kind !== 'spell' && !how.quiet) this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
     if (f.entity.health > 0) return d;
     // a revenant does not die here: it is down, with no body, until its page says what it did (ledRevenant.js)
     if (f.rev) {

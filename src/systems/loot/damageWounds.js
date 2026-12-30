@@ -5,6 +5,7 @@
 // wounds: the page for a hit it rolled, a game server's room for one it rolled. An enemy that no scene holds, whom the
 // relay runs, takes a wound whole at once.
 import { showFollowUp } from '../../ui/hitNumbers.js';
+import { TECHNIQUES } from '../../combat/technique/techniqueRoster.js';
 import { entityMight } from '../entityMods.js';
 import { GEM_EFFECTS } from '../specialGems/effectNumbers.js';
 import { gemEffectName } from '../specialGems/effectWords.js';
@@ -33,8 +34,11 @@ const CONTAGION = Object.freeze({
   told: (dead, next) => showGem('contagion', { at: dead.ai.feet, foe: next }),
 });
 
-/** The name a harm shows under: its affix's or its gem's. @param {WoundKind | 'blastArrows'} kind */
-const harmName = (kind) => (kind === 'phantomBlades' ? gemEffectName(kind) : DAMAGE_NAMES[kind]());
+/** The name a harm shows under: its technique's, its gem's or its affix's. @param {WoundKind | 'blastArrows'} kind */
+function harmName(kind) {
+  if (kind === 'dragonBreath' || kind === 'fireTornado') return TECHNIQUES[kind].name;
+  return kind === 'phantomBlades' ? gemEffectName(kind) : DAMAGE_NAMES[kind]();
+}
 
 /** One harm lands and shows its number, by its name.
  * @param {any} door @param {any} foe @param {number} points @param {WoundKind | 'blastArrows'} kind */

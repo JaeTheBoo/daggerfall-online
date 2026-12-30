@@ -22,7 +22,9 @@ const SPELL_FLIES_S = 3;
 
 /** Whether a spell does damage, at once or over time. @param {any} spell */
 export const isDamageSpell = (spell) =>
-  (spell?.effects ?? []).some((/** @type {any} */ effect) => effect && (isDamageHealth(effect) || isContinuousDamage(effect)));
+  (spell?.effects ?? []).some(
+    (/** @type {any} */ effect) => effect && (isDamageHealth(effect) || isContinuousDamage(effect)),
+  );
 
 /** An attack ended Pounce's wait or began it again. `gains` says how long what it does still gains; a miss gains nothing
  *  and leaves the gem armed for the next hit. @param {GemState} state @param {number | null} gains in seconds */

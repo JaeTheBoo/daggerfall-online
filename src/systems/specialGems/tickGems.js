@@ -13,6 +13,7 @@ import { takeOrbs } from './killGems.js';
 import { burnPatches } from './spellGems.js';
 import { stepWisps } from './wisps.js';
 import { workingEffects } from './workingGems.js';
+import { stepZones } from './zones.js';
 
 /** How often a body's own effects are looked at, in seconds: a frame is too often. */
 const LOOK_S = 0.1;
@@ -136,6 +137,7 @@ export function tickGems(player) {
   payDeeds(state);
   stepWisps(player);
   burnPatches(player);
+  stepZones(player);
   if (!beatDue(state, 'look', LOOK_S)) return;
   const effects = workingEffects(player);
   const body = gemBody();

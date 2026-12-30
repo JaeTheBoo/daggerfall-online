@@ -1,9 +1,10 @@
 // @ts-check
-// The wounds that go on hurting an enemy after a hit of the player's: poison, a bleed or a burn, of an affix or of a
-// special gem (damageWounds.js lays them). A wound pays its points evenly over its time, in whole points, once a beat. A
+// The wounds that go on hurting an enemy after a hit of the player's: poison, a bleed or a burn, of an affix, a special
+// gem or a technique (damageWounds.js lays them). A wound pays its points evenly over its time, in whole points, once a beat. A
 // new one of the same kind adds what the last had left and starts the time again. The page keeps one book of them for its
 // player, and a game server one for each player in a room.
 import { marksBlood } from '../../combat/blood/bloodDecals.js';
+import { TECHNIQUES } from '../../combat/technique/techniqueRoster.js';
 import { GEM_EFFECTS } from '../specialGems/effectNumbers.js';
 import { ARROW_POISON_S, BLEED_S, POISON_JUMP_M, VENOM_S } from './damageRules.js';
 import { apartOnGround, elementShare, near } from './foeReach.js';
@@ -16,6 +17,8 @@ const WOUNDS = Object.freeze({
   openWound: Object.freeze({ lastsMs: BLEED_S * 1000, is: 'bleed' }),
   poisonArrows: Object.freeze({ lastsMs: ARROW_POISON_S * 1000, is: 'poison' }),
   phantomBlades: Object.freeze({ lastsMs: GEM_EFFECTS.phantomBlades.bleedSeconds * 1000, is: 'bleed' }),
+  dragonBreath: Object.freeze({ lastsMs: TECHNIQUES.dragonBreath.burnSeconds * 1000, is: 'fire' }),
+  fireTornado: Object.freeze({ lastsMs: TECHNIQUES.fireTornado.burnSeconds * 1000, is: 'fire' }),
 });
 /** How much of a kind of wound an enemy takes: none of a bleed without blood, and an element by its own share.
  *  @param {any} entity @param {WoundKind} kind */

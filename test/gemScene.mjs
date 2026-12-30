@@ -44,7 +44,7 @@ export function gemScene(effects, { foes = [], player: more = {}, givesPlayer = 
   const player = plainPlayer(more);
   const pieces = wearGems(player, ...effects);
   const told = { harms: [], shows: [], gifts: [], staggers: [], shoves: [], afflicted: [], paid: 0, cures: 0 };
-  const body = { feet: [0, 0, 0], maxFatigue: 200, runs: false, ill: false };
+  const body = { feet: [0, 0, 0], yaw: 0, maxFatigue: 200, runs: false, ill: false };
   const door = {
     foes: () => foes,
     feet: () => body.feet,
@@ -68,6 +68,7 @@ export function gemScene(effects, { foes = [], player: more = {}, givesPlayer = 
     takeMagicka: (points) => void ((player.magicka -= points), (told.paid += points)),
     cure: () => void told.cures++,
     runs: (foe) => !foe.elsewhere,
+    hunts: () => true,
     stagger: (foe) => void told.staggers.push(foe),
     shove: (foe, x, z) => void told.shoves.push({ foe, x, z }),
     afflict: (foe) => void told.afflicted.push(foe),

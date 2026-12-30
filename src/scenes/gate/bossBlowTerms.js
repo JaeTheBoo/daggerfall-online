@@ -10,6 +10,8 @@ import { gsSwingTerms, gsShaftTerms } from '../../net/gsSwingTerms.js';
 import { struckShaft } from '../../combat/arrowFlight.js';
 import { setBossPotionListener } from '../../combat/pvpPotions.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
+import { playerDoor } from '../../systems/playerDoor.js';
+import { strikesFromSmoke } from '../../systems/specialGems/zones.js';
 
 /** Each fight's word of who rolls my blows, by the fight (the court, the Hour). @type {Map<string, () => boolean>} */
 const servedBy = new Map();
@@ -90,15 +92,18 @@ export const asRound = (fn) => naming({ rd: 1 }, fn);
  */
 export const bossSwing = (hit, weapon) => (hit.r === HIT_KINDS.Melee && bossServed() ? { ...hit, how: bossHow(weapon) } : hit);
 
+/** The word of a blow struck from my own smoke, one from behind on any body; none outside it. @returns {{ sm?: 1 }} */
+const smokeTerm = () => (strikesFromSmoke(playerDoor()?.player?.()) ? { sm: 1 } : {});
+
 /**
  * The terms of the swing `weapon` (my PlayerWeapon) strikes with now, and the piece in its hand (gsWire.js hitHand),
  * so the game server rolls the blow with the piece I hold where the record's pack holds it. @param {any} weapon
- * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number, hw?: [number, number], hu?: string, hb?: 1 }}
+ * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number, sm?: 1, hw?: [number, number], hu?: string, hb?: 1 }}
  */
 export function bossHow(weapon) {
   const h = hitHand(weapon?.strikingWeapon ?? null);
   const hand = h.bh === 1 ? { hb: /** @type {1} */ (1) } : h.w ? { hw: h.w, ...(h.u ? { hu: h.u } : {}) } : {};
-  return { ...gsSwingTerms(weapon), ...hand };
+  return { ...gsSwingTerms(weapon), ...smokeTerm(), ...hand };
 }
 
 /**
@@ -113,12 +118,12 @@ export function servedMiss(dealt, land, body, r) {
 /**
  * What a claim of `dmg` of kind `r` adds to its frame, or null when it goes out not at all; `how` a swing's terms.
  * @param {number} r @param {number} dmg @param {any} [how]
- * @returns {{ sp?: [number, number], it?: any, rd?: 1, sw?: number, oh?: 1, tc?: string, tu?: number, hw?: [number, number], hu?: string, hb?: 1 } | null}
+ * @returns {{ sp?: [number, number], it?: any, rd?: 1, sw?: number, oh?: 1, tc?: string, tu?: number, sm?: 1, hw?: [number, number], hu?: string, hb?: 1 } | null}
  */
 export function blowTerms(r, dmg, how = null) {
   if (!bossServed()) return dmg >= 1 ? {} : null;
   // a shaft's claim goes as its shaft meets the body: the technique it was loosed by is that shaft's
-  if (r === HIT_KINDS.Shaft) return gsShaftTerms(struckShaft()?.technique);
+  if (r === HIT_KINDS.Shaft) return { ...gsShaftTerms(struckShaft()?.technique), ...smokeTerm() };
   if (r !== HIT_KINDS.Spell) return r === HIT_KINDS.Melee && how ? { ...how } : {};
   return named ? { ...named } : null;
 }

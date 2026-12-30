@@ -32520,7 +32520,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         if (ev !== 'hit') continue;
         // EVERY RANGED WEAPON, not only the bow: `isBowWeapon` is
         // "scored on Archery", which is what the Thunderlock is too.
-        if (isBowWeapon(weaponRig.playerWeapon.weapon)) {
+        if (isBowWeapon(weaponRig.playerWeapon.weapon) && !weaponRig.playerWeapon.techniqueBlow?.zone) {   // a technique with no shot looses none
           const shot = { summoned: false };   // STUCK-ARROWS: DFU's isArrowSummoned, carried by the shaft
           if (spendAmmoFor(playerEntity.items, weaponRig.playerWeapon.weapon, shot)) {
             // AUDIT 23 (C14): the swing fatigue + the FULL bow tally

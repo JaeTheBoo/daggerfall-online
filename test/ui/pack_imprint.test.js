@@ -120,7 +120,7 @@ test("with no gem for it the socket says so, and an ordinary gem's well and a Ma
     pack.open(pack.me.items[0]);
     pack.press(pack.wells()[0]);
     assert.equal(pack.picks().length, 0);
-    assert.ok(textOf(pack.host).includes('You have no imprint gem that this piece can take.'));
+    assert.ok(textOf(pack.host).includes('You have no gem that this piece can take.'));
   });
   const sword = rareWeapon('two', { sockets: ['empty', 'empty'] });
   setGem(sword, 'ruby', 0);
@@ -134,10 +134,10 @@ test("with no gem for it the socket says so, and an ordinary gem's well and a Ma
   const done = imprinted(rareWeapon('done', { sockets: ['empty', 'empty'] }));
   withPack([done, imprintGem()], (pack) => {
     pack.open(done);
-    assert.ok(
-      pack.wells().every((/** @type {any} */ well) => !well.onclick),
-      'one power a piece',
-    );
+    const open = pack.wells().filter((/** @type {any} */ well) => well.onclick);
+    assert.equal(open.length, 1, 'the empty socket still takes a special gem');
+    pack.press(open[0]);
+    assert.equal(pack.picks().length, 0, 'one power a piece');
   });
 });
 

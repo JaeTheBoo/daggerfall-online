@@ -33,7 +33,14 @@ async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
   keepGemRows(s.raw, gems);
   const player = { characterId: mac.character, items: gems.map(({ item }) => item) };
   layRecord(s.env, mac.character, { ...recordOf(s.env, mac.character), items: [...player.items] });
-  const state = { atBench: true, lose: /** @type {boolean[]} */ ([]), asks: /** @type {any[]} */ ([]), packs: /** @type {number[]} */ ([]), changes: 0, held: new Set() };
+  const state = {
+    atBench: true,
+    lose: /** @type {boolean[]} */ ([]),
+    asks: /** @type {any[]} */ ([]),
+    packs: /** @type {number[]} */ ([]),
+    changes: 0,
+    held: new Set(),
+  };
   const fetch = async (/** @type {string} */ url, /** @type {any} */ init) => {
     const answer = await s.fetch(url, init);
     if (!/\/v1\/prof\/(refine|gem-swap)$/.test(String(url))) return answer;
@@ -43,7 +50,12 @@ async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
     throw new TypeError('the answer was lost');
   };
   const door = accountProf({ fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
-  const book = createProfBook({ door, storage: memory(), character: () => mac.character, sleep: () => Promise.resolve() });
+  const book = createProfBook({
+    door,
+    storage: memory(),
+    character: () => mac.character,
+    sleep: () => Promise.resolve(),
+  });
   assert.equal((await book.refresh()).ok, true);
   const session = { transact: async (/** @type {any} */ act) => act(realmAt(s.env, mac.character)) };
   const bench = createRefineBench({
@@ -75,7 +87,10 @@ test('an Unknown Gem opened from the page: the special gem is in the pack at onc
   const { stone, made } = /** @type {any} */ (answer);
   const [first] = specialGemsOfType('weapon');
   assert.deepEqual([stone.gemId, stone.seed, stone.rank, stone.type], [first.id, 77, 25, 'weapon']);
-  assert.deepEqual(c.player.items.map((item) => specialGemOf(item)?.id), [first.id]);
+  assert.deepEqual(
+    c.player.items.map((item) => specialGemOf(item)?.id),
+    [first.id],
+  );
   assert.deepEqual([made.items[0], made.xp], [c.player.items[0], 100]);
   assert.deepEqual([c.inRecord(), c.essence(), c.state.changes], [0, 50, 1]);
 
@@ -94,7 +109,10 @@ test('three special gems for one Unknown Gem of the type picked, and the three a
   const answer = await c.bench.trade(c.bench.specialGems().slice(0, 3), 'accessory');
   assert.equal(answer.ok, true, answer.text);
   assert.match(answer.text, /Three gems became one/);
-  assert.deepEqual(c.player.items.map((item) => unknownGemTypeOf(item)), [null, 'accessory']);
+  assert.deepEqual(
+    c.player.items.map((item) => unknownGemTypeOf(item)),
+    [null, 'accessory'],
+  );
   assert.deepEqual(c.state.packs, [1], 'the three are out of the pack while the service answers');
   assert.equal(c.inRecord(), 1);
   assert.equal(c.bench.unknownHeld('accessory'), 1);

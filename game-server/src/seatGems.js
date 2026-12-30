@@ -23,7 +23,7 @@ import { tickGems } from '../../src/systems/specialGems/tickGems.js';
 import { workingEffects, wornGems } from '../../src/systems/specialGems/workingGems.js';
 import { gemsOf } from './gemMeans.js';
 import { asSeat } from './seatRolls.js';
-import { throughRoom } from './seatPowers.js';
+import { asSeatInRoom } from './seatPowers.js';
 
 /** How often a seat's gems are stepped, in milliseconds. */
 export const GEM_STEP_MS = 50;
@@ -56,13 +56,9 @@ function wearsGems(seat) {
 
 /** Whether something a gem set off is still to come, whatever the seat wears by now. @param {any} sheet */
 function hasGemsRunning(sheet) {
-  const { deeds, wisps, patches } = gemStateOf(sheet);
-  return deeds.length > 0 || wisps.length > 0 || patches.length > 0;
+  const { deeds, wisps, patches, zones } = gemStateOf(sheet);
+  return deeds.length > 0 || wisps.length > 0 || patches.length > 0 || zones.length > 0;
 }
-
-/** Runs `fn` as the seat, with the room as the scene its gems act in. @param {any} room @param {any} seat
- *  @param {number} nowMs @param {() => void} fn */
-const asGemsOf = (room, seat, nowMs, fn) => throughRoom(room, seat, nowMs, () => asSeat(seat.sheet, fn));
 
 /** Whether an effect works on the seat now. @param {any} seat @param {string} effect */
 export const gemWorn = (seat, effect) =>
@@ -72,7 +68,7 @@ export const gemWorn = (seat, effect) =>
  *  @param {any} seat @param {any} foe @param {number} nowMs */
 export function gemReflects(room, seat, foe, nowMs) {
   let isSentBack = false;
-  asGemsOf(room, seat, nowMs, () => {
+  asSeatInRoom(room, seat, nowMs, () => {
     isSentBack = reflectsSpell(seat.sheet, room.rolls);
     if (isSentBack) showGem('reflect', { foe });
   });
@@ -89,7 +85,7 @@ export function gemGuarded(room, seat, foe, rolled, kind, nowMs) {
   if (!(rolled > 0) || !wearsGems(seat) || room.vitals.out(seat)) return rolled;
   const full = kind === 'spell' ? rolled : foeDamageScaled(foe.entity, rolled);
   let left = full;
-  asGemsOf(room, seat, nowMs, () => (left = guardedByGems(seat.sheet, foe?.entity ?? null, full, kind)));
+  asSeatInRoom(room, seat, nowMs, () => (left = guardedByGems(seat.sheet, foe?.entity ?? null, full, kind)));
   return left >= full ? rolled : Math.round((rolled * left) / full);
 }
 
@@ -104,7 +100,7 @@ const lostTo = (seat, word) => seat.vitals?.blows.find((/** @type {any} */ blow)
  */
 export function gemsAnswered(room, seat, foe, harm, resolution, kind, missed, nowMs) {
   if (!wearsGems(seat) || room.vitals.out(seat)) return;
-  asGemsOf(room, seat, nowMs, () => {
+  asSeatInRoom(room, seat, nowMs, () => {
     if (resolution?.shieldBlocked) blockedGems(seat.sheet);
     if (missed) missedGems(seat.sheet, foe.entity, resolution?.dodged === true);
     else hurtGems(seat.sheet, lostTo(seat, harm.w), kind, room.rolls);
@@ -115,7 +111,7 @@ export function gemsAnswered(room, seat, foe, harm, resolution, kind, missed, no
  *  count's word of it @param {number} nowMs */
 export function gemsSpellHurt(room, seat, word, nowMs) {
   if (wearsGems(seat))
-    asGemsOf(room, seat, nowMs, () => hurtGems(seat.sheet, lostTo(seat, word), 'spell', room.rolls));
+    asSeatInRoom(room, seat, nowMs, () => hurtGems(seat.sheet, lostTo(seat, word), 'spell', room.rolls));
 }
 
 /** Enemies harmed the seat in ways its page landed itself: an arrow or a spell of an enemy the page leads. The gems count
@@ -124,7 +120,7 @@ export function gemsSpellHurt(room, seat, word, nowMs) {
 export function gemsPageHurt(room, seat, harms, lost, nowMs) {
   if (!(lost > 0) || !wearsGems(seat) || room.vitals.out(seat)) return;
   let left = lost;
-  asGemsOf(room, seat, nowMs, () => {
+  asSeatInRoom(room, seat, nowMs, () => {
     for (const { k, n } of harms) {
       const kind = HARM_KINDS[k];
       if (kind) hurtGems(seat.sheet, Math.min(left, n), kind, room.rolls);
@@ -144,25 +140,25 @@ export function gemsKept(seat, kept) {
 /** Of a heal the seat had, `past` points were past its full health. @param {any} room @param {any} seat
  *  @param {number} past @param {number} nowMs */
 export function gemsPastFull(room, seat, past, nowMs) {
-  if (past > 0 && wearsGems(seat)) asGemsOf(room, seat, nowMs, () => healedPastFull(seat.sheet, past));
+  if (past > 0 && wearsGems(seat)) asSeatInRoom(room, seat, nowMs, () => healedPastFull(seat.sheet, past));
 }
 
 /** The seat's own healing spell gave it up to `points`. @param {any} room @param {any} seat @param {number} points
  *  @param {number} nowMs */
 export function gemsHealed(room, seat, points, nowMs) {
-  if (points > 0 && wearsGems(seat)) asGemsOf(room, seat, nowMs, () => healedBySpell(seat.sheet, points));
+  if (points > 0 && wearsGems(seat)) asSeatInRoom(room, seat, nowMs, () => healedBySpell(seat.sheet, points));
 }
 
 /** The seat drank a potion that heals `points`. @param {any} room @param {any} seat @param {number} points
  *  @param {number} nowMs */
 export function gemsDrank(room, seat, points, nowMs) {
-  if (points > 0 && wearsGems(seat)) asGemsOf(room, seat, nowMs, () => healedByPotion(seat.sheet, points));
+  if (points > 0 && wearsGems(seat)) asSeatInRoom(room, seat, nowMs, () => healedByPotion(seat.sheet, points));
 }
 
 /** The seat stepped out of enemy `foe`'s blow at the last moment. @param {any} room @param {any} seat @param {any} foe
  *  @param {number} nowMs */
 export function gemsDodged(room, seat, foe, nowMs) {
-  if (wearsGems(seat)) asGemsOf(room, seat, nowMs, () => perfectDodgeGems(seat.sheet, foe.entity));
+  if (wearsGems(seat)) asSeatInRoom(room, seat, nowMs, () => perfectDodgeGems(seat.sheet, foe.entity));
 }
 
 /** Whether the seat's body came down from a jump since the last step. @param {any} seat */
@@ -190,7 +186,7 @@ export function stepSeatGems(room, nowMs) {
     if (nowMs < gems.stepAt) continue;
     gems.stepAt = nowMs + GEM_STEP_MS;
     const landed = hasLanded(seat);
-    asGemsOf(room, seat, nowMs, () => {
+    asSeatInRoom(room, seat, nowMs, () => {
       if (landed) landedGems(seat.sheet);
       tickGems(seat.sheet);
     });
@@ -239,7 +235,7 @@ export function gemWordHeard(room, seat, word, nowMs = room.nowMs) {
   } else if (word.e === 'cure') clearBlood(room, seat, nowMs);
   else if (word.e === 'landed') seat.shadow?.landed?.();
   else if (word.e === 'shield') {
-    if (shieldStood(room, seat, nowMs)) asGemsOf(room, seat, nowMs, () => shieldBroke(seat.sheet));
+    if (shieldStood(room, seat, nowMs)) asSeatInRoom(room, seat, nowMs, () => shieldBroke(seat.sheet));
   } else if (word.i !== undefined) {
     const foe = dodgedFoe(room, seat, word.i);
     if (foe) gemsDodged(room, seat, foe, nowMs);

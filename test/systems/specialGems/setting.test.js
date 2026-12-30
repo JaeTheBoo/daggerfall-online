@@ -160,9 +160,8 @@ test('the lists of the pack: the gems a piece takes and the pieces a gem goes in
 });
 
 test("each gem's card has its power's name, what it does and where it goes, and breaking a piece says what goes with it", () => {
-  const named = SPECIAL_GEMS.filter(({ type, effect }) => type !== 'technique' || techniqueById(effect));
-  const cards = named.map((gem) => specialGemLines(mintSpecialGem(gem.id, freshRecord())).join(' '));
-  assert.equal(new Set(cards).size, named.length, 'no two cards say the same');
+  const cards = SPECIAL_GEMS.map((gem) => specialGemLines(mintSpecialGem(gem.id, freshRecord())).join(' '));
+  assert.equal(new Set(cards).size, SPECIAL_GEMS.length, 'no two cards say the same');
   assert.ok(cards.every((card) => !/undefined|NaN|\{|\}/.test(card)));
   assert.match(setGemText(gemOfEffect('firebrand')), /^Pyrope, .+: .+\.$/);
   const sword = setGems(weapon(LONGSWORD), ['firebrand', 'mindOfFire']);

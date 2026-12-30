@@ -10,7 +10,7 @@ import { playerArrowDamage, lodgeShaft, shaftLanding, techniquePierces, STUCK_AR
 import { TECHNIQUES, techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { volleyShafts, volleyShaftAt } from '../../src/combat/technique/volleyFall.js';
-import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
+import { techniqueOf } from '../../src/systems/loot/lootRarity.js';
 import { SIGNATURE_TECHNIQUES, signatureFor } from '../../src/systems/martialPaths.js';
 import { holdsPair } from './seatHands.js';
 import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
@@ -127,14 +127,14 @@ export function conjuredRoundsOf(items, bow) {
 const shotKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
 
 /**
- * The technique a seat's loose may be, by the client's technique key: the line on the bow (techniqueLineOf), or the
+ * The technique a seat's loose may be, by the client's technique key: the technique of the bow (techniqueOf), or the
  * signature of the seat's martial path for the bow's family (signatureFor). Only a Volley and a Piercing Shot loose
  * shafts, and a Volley's claim alone carries a fall. Answers `{ id, rule, mult, slot }`, `slot` the cooldown it
  * shares, or null when the claim names none of these.
  * @param {any} seat @param {any} bow @param {import('../../src/net/gsWire.js').GsShotTechnique} claim
  */
 export function shotTechnique(seat, bow, claim) {
-  const line = techniqueLineOf(bow);
+  const line = techniqueOf(bow);
   let rule = line?.param === claim.id ? techniqueById(claim.id) : null;
   const value = rule ? line.value : 0;
   if (!rule && seat.sheet) {

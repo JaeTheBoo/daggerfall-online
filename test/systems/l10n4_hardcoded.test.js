@@ -63,7 +63,7 @@ const HARDCODED = {
   'src/combat/rriEnemyEquipment.js': 9,
   'src/combat/shieldWidgetAssets.js': 1,
   'src/combat/siegeCombat.js': 2,
-  'src/combat/technique/techniqueRoster.js': 16,
+  'src/combat/technique/techniqueRoster.js': 19,   // the techniques' names, as gear shows them in every language, and the older phrases
   'src/combat/techniques.js': 15,
   'src/combat/weapon/weaponRig.js': 1,
   'src/combat/weapon/weaponWidgetAssets.js': 1,

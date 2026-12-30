@@ -296,7 +296,8 @@ export async function claimClean(ctx, player, _env, { character, rid, blows } = 
   if (opening.clean_at !== null) return workAnswer(db, player, opening, nowS, { repeat: true });
   if (!isChipBlows(blows)) return { error: 'prof-not-clean' };
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
-  if (!isCleanOpening(opening.gem, Number(opening.seed), Number(opening.rank), blows)) return { error: 'prof-not-clean' };
+  if (!isCleanOpening(opening.gem, Number(opening.seed), Number(opening.rank), blows))
+    return { error: 'prof-not-clean' };
   const room = `MIN(${REFINE_ESSENCE}, ${STORES_MAX} - COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?3 AND material = '${REFINE_ESSENCE_KEY}'), 0))`;
   await db.batch([
     db

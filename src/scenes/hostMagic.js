@@ -360,10 +360,11 @@ export function createPlayerMagic({
   // SET2: the door this engine publishes each frame it runs (systems/playerDoor.js). The foes are the ones MY harm may
   // reach (the town's defenders passed by, as my spells pass them); a hurt is my hurt through the foe's own sinks - its
   // pool's door, a kill mine and a puppet's hit its owner's - and a spell on me is a potion's (no save, no chance roll).
-  let _doorFeet = null;
+  let _doorFeet = null, _doorYaw = 0;
   const _door = Object.freeze({
     foes: () => playerTargets().filter((t) => t && !t.dead && t.entity),
     feet: () => _doorFeet,
+    yaw: () => _doorYaw,
     hurtFoe: (t, n) => {
       const hurt = t && !t.dead && n > 0 ? foeSinks(t, true)?.hurt : null;
       // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's
@@ -1602,6 +1603,7 @@ export function createPlayerMagic({
     // SET2: THIS host is the scene now - its live foes, my feet in its frame, and its own doors for a hurt and a spell
     // (systems/playerDoor.js: what a set's power reaches past the one blow through)
     _doorFeet = playerFeet ?? null;
+    if (forward) _doorYaw = Math.atan2(forward[0], forward[2]);
     setPlayerDoor(_door);
     stepSparks(dt);   // IMPACTFEEL (after the door: SET2 publishes it first thing each frame): the chunks' flight
     fx.step(dt);      // IMPACTFX: the light's

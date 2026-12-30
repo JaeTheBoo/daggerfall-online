@@ -369,3 +369,19 @@ test('gs blow: a melee hit names the piece its swing struck with, its id where i
   sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
   assert.deepEqual(sent.at(-1), { t: 'hit', i: 0, kind: 'melee', bh: 1, q: 2 }, 'a fist');
 });
+
+test('gs blow: a technique that acts by itself shows a number for each hit the server landed, and sounds with the first on a foe alone', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1), foeAt(3)];
+  const told = (verdict) => landServedBlow({ no: false, pz: false, q: null, sh: null, sp: null, ...verdict }, foes, 0);
+  assert.equal(told({ i: 0, d: 6, zh: 1 }), true);
+  const sounds = s.played.filter(([, clip]) => isHitSound(clip));
+  assert.deepEqual(sounds.map(([, , at]) => at), [foes[0].ai.feet]);
+  const { length } = s.played;
+  assert.equal(told({ i: 0, d: 5, zh: 2 }), true);
+  assert.equal(s.played.length, length, 'a later one is silent');
+  assert.equal(told({ i: 1, d: 0, zh: 1 }), true, 'a miss');
+  assert.equal(s.played.length, length);
+  assert.deepEqual(s.numbers, [[true, 6], [true, 5], [false, 0]]);
+  assert.equal(told({ i: 9, d: 5, zh: 1 }), false, 'an enemy that is not here');
+});

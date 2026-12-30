@@ -26,16 +26,13 @@ const SHOVE_SPEED = 10;
 
 /**
  * @typedef {object} Held
- * @property {Partial<Record<HoldKind, number>>} until when each hold ends, on this clock
- * @property {number} stoneAgain when it can be stone again
+ * @property {Partial<Record<HoldKind, number>>} until when each hold ends, on this clock @property {number} stoneAgain
  * @property {'no'|'next'|'spent'} dazzled whether its next blow misses for a Dazzle, or has
- * @property {number} told the bits a game server says stand, over this page's own
- * @property {number[] | null} lure where the copy that fools it stands
+ * @property {number} told the bits a game server says stand @property {number[] | null} lure the copy that fools it
  * @property {{ x: number, z: number, left: number } | null} shove the way it slides, and the metres still to go
  */
 
-/** @type {WeakMap<object, Held>} */
-let held = new WeakMap();
+let held = /** @type {WeakMap<object, Held>} */ (new WeakMap());
 /** @param {any} entity @returns {Held} */
 function holdsOf(entity) {
   const known = held.get(entity);

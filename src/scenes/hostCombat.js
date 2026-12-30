@@ -54,6 +54,7 @@ import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
 import { payFuse } from '../systems/loot/tradeoffPowers.js';
 import { payRecovery } from '../systems/loot/supportGuards.js';
+import { strikesFromSmoke } from '../systems/specialGems/zones.js';
 import { payWounds } from '../systems/loot/damageWounds.js';
 import { swornElementBlow } from '../systems/revenant/swornGifts.js';
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
@@ -335,13 +336,19 @@ export function tallySwingSkills(player, weapon, weight = 1) {
 const _swingTallyCarry = new WeakMap();
 
 // ---- FormulaHelper.CalculateBackstabChance (FormulaHelper.cs:975-990) ----
+/** Whether a blow at a foe is one from behind: a blow from the player's own smoke is, whichever way the foe faces, and
+ *  none at a Watchful revenant is. */
+const isFromBehind = (player, isFacingAway, foe) => backstabCounts(isFacingAway || strikesFromSmoke(player), foe);
 /** The Backstabbing a blow at a foe's back adds from (combat/backstabLaw.js), as the sheet shows it, or 0 off its back.
- *  The tally is inside the read, as in DFU, so every back-facing blow counts a Backstabbing use. */
+ *  The tally is inside the read, as in DFU, so every such blow counts a Backstabbing use. */
 export function backstabSkillOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
-  if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
+  if (!isFromBehind(player, isEnemyFacingAwayFromPlayer, foe)) return 0;
   tallySkill(player, SKILLS.Backstabbing, 1);
   return displaySkillValue(player, SKILLS.Backstabbing);
 }
+/** The same Backstabbing with no use counted, for a technique's later hits on an enemy it has struck. */
+export const backstabSkillSeen = (player, isEnemyFacingAwayFromPlayer, foe = null) =>
+  isFromBehind(player, isEnemyFacingAwayFromPlayer, foe) ? displaySkillValue(player, SKILLS.Backstabbing) : 0;
 
 // ---- GetBonusOrPenaltyByEnemyType, the PlayerEntity arm (FormulaHelper.cs:1037-1053) ----
 /** DFU: `else if (target is PlayerEntity)` -> Undead when the player

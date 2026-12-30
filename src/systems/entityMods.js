@@ -173,16 +173,12 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
 }
 
 const _wholeBlowMods = new Map();
-/**
- * @typedef {{ times?: number, wraps?: any }} WholeBlowInfo how many times larger the blow was before armour, and a
- *   fist's wraps
- */
+/** @typedef {{ times?: number, wraps?: any, element?: string | null }} WholeBlowInfo `element` a technique's own */
 /**
  * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target, info) -> damage`: read
  * at the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
  * modifiers of `registerWeaponBlowMod` come before all three and share one ceiling. What is not a function removes it.
- * @param {string} name
- * @param {((weapon: any, damage: number, attacker: any, target: any, info: WholeBlowInfo) => number) | null} fn
+ * @param {string} name @param {((weapon: any, damage: number, attacker: any, target: any, info: WholeBlowInfo) => number)|null} fn
  */
 export function registerWholeBlowMod(name, fn) {
   if (typeof fn === 'function') _wholeBlowMods.set(name, fn);

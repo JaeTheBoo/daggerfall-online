@@ -66,7 +66,10 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
     });
     if (r?.elsewhere || !isSame())
       return {
-        text: t('prof.refine.left', 'Your character changed during the work. Look at its pack and Stores when you return.'),
+        text: t(
+          'prof.refine.left',
+          'Your character changed during the work. Look at its pack and Stores when you return.',
+        ),
       };
     if (!r?.ok) {
       // the service has used these gems up already, and the answer that said so was lost
@@ -80,7 +83,10 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
     if (r.data) return { data: { ...r.data, rid: r.rid ?? null }, text: '' };
     changed();
     return {
-      text: t('prof.refine.unheard', 'The work was done, but its answer was lost on the way. Open this page again to get your gem.'),
+      text: t(
+        'prof.refine.unheard',
+        'The work was done, but its answer was lost on the way. Open this page again to get your gem.',
+      ),
     };
   }
 
@@ -136,7 +142,9 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
       return r?.ok
         ? {
             ok: true,
-            text: t('prof.refine.clean', 'Not one slip: {n} Arcane Essence came back to your Stores.', { n: REFINE_ESSENCE }),
+            text: t('prof.refine.clean', 'Not one slip: {n} Arcane Essence came back to your Stores.', {
+              n: REFINE_ESSENCE,
+            }),
           }
         : { ok: false, text: workRefusalText(r) };
     },

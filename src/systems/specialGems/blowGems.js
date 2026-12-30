@@ -1,6 +1,6 @@
 // @ts-check
-// What the special gems do to a hit's own damage. A Brand makes half of a weapon's hit an element, which armour does not
-// stop and the element's affix raises; a Mind adds a share of the hit for Intelligence. Twin Arts, Pounce, Two Moons and
+// What the special gems do to a hit's own damage. A technique of fire makes a hit all fire, which armour does not stop
+// and the element's affix raises, and a Brand half of one; a Mind adds a share of the hit for Intelligence. Twin Arts, Pounce, Two Moons and
 // Giant Form raise a hit, and the last three a damage spell too. All of them stand outside the gear's own ceilings
 // (powerCeiling.js). The page and the game server both roll through here.
 import { registerWholeBlowMod } from '../entityMods.js';
@@ -37,6 +37,12 @@ function branded(player, target, damage, element, times) {
   const part = GEM_EFFECTS.firebrand.share / 100;
   return damage * (1 - part + part * Math.max(1, times) * elementTimes(player, element));
 }
+
+/** What a hit is once a technique made all of it an element: nothing on an enemy that is immune. @param {any} player
+ *  @param {any} target @param {number} damage @param {string} element @param {number} times how much larger it was before
+ *  armour */
+const wholeOf = (player, target, damage, element, times) =>
+  damage * Math.max(1, times) * elementTimes(player, element) * elementShare(target, element);
 
 /** What a Mind adds to a hit. @param {any} player @param {any} target @param {number} damage @param {string | null} element */
 function minded(player, target, damage, element) {
@@ -82,17 +88,20 @@ export function gemSpellTimes(caster, target) {
 /**
  * A weapon hit's damage by the gems of its player.
  * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
- * @param {{ times?: number, wraps?: any } | null} [info] how much larger the hit was before armour, and a fist's wraps
+ * @param {import('../entityMods.js').WholeBlowInfo | null} [info]
  */
 export function gemBlow(weapon, damage, attacker, target, info = null) {
   if (!ownPowers(attacker) || target?.isPlayer || !(damage > 0)) return damage;
+  const element = info?.element ?? null;
+  const base = element ? wholeOf(attacker, target, damage, element, info?.times ?? 1) : damage;
+  if (!(base > 0)) return 0;
   const effects = workingEffects(attacker);
-  if (!effects.size) return damage;
+  if (!effects.size) return base === damage ? damage : Math.max(1, Math.round(base));
   const own = weaponEffects(attacker, weapon ?? info?.wraps ?? null);
-  let hit = branded(attacker, target, damage, elementOf(BRANDS, own), info?.times ?? 1);
-  hit += minded(attacker, target, damage, elementOf(MINDS, own));
+  let hit = element ? base : branded(attacker, target, base, elementOf(BRANDS, own), info?.times ?? 1);
+  hit += minded(attacker, target, base, elementOf(MINDS, own));
   if (effects.has('twinArts') && gemNow() < gemStateOf(attacker).arts.weaponUntil)
-    hit += (damage * GEM_EFFECTS.twinArts.share * elementTimes(attacker, 'magic') * elementShare(target, 'magic')) / 100;
+    hit += (base * GEM_EFFECTS.twinArts.share * elementTimes(attacker, 'magic') * elementShare(target, 'magic')) / 100;
   hit *= raised(attacker, effects, 'weapon');
   return hit === damage ? damage : Math.max(1, Math.round(hit));
 }

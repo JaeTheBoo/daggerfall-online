@@ -2,7 +2,12 @@
 // The two windows that set a special gem from the jeweler's bench: the gems of the pack that the piece on the bench can
 // take, and the question before one is set, because it never comes out again.
 import { specialGemOf } from '../../../net/specialGemLaw.js';
-import { gemPowerName, gemPowerSentence, gemSetAskLines, specialGemLines } from '../../../systems/specialGems/specialGemWords.js';
+import {
+  gemPowerName,
+  gemPowerSentence,
+  gemSetAskLines,
+  specialGemLines,
+} from '../../../systems/specialGems/specialGemWords.js';
 import { t } from '../../../systems/textManager.js';
 import { element } from '../../domElement.js';
 import { pictureNode } from '../../menu/menuGlyphs.js';
@@ -17,7 +22,8 @@ const ASK_PICTURE = 92;
  *  windows stand over, and the press that sets one.
  *  @typedef {{ name: string, gems: readonly any[], provider: any, page: Element | null, setGem: (gem: any) => void }} GemSetSetup */
 
-const lawGem = (/** @type {any} */ item) => /** @type {import('../../../net/specialGemLaw.js').SpecialGem} */ (specialGemOf(item));
+const lawGem = (/** @type {any} */ item) =>
+  /** @type {import('../../../net/specialGemLaw.js').SpecialGem} */ (specialGemOf(item));
 
 /** A gem's picture that draws itself again when it lands late. @param {any} provider @param {any} gem @param {number} side */
 function gemPictureBox(provider, gem, side) {
@@ -42,7 +48,9 @@ function askGem({ name, provider, page, setGem }, gem) {
   body.append(
     gemPictureBox(provider, gem, ASK_PICTURE),
     element('b', '', lawGem(gem).name),
-    ...[...specialGemLines(gem).slice(0, 2), ...gemSetAskLines(name, lawGem(gem))].map((line) => element('p', '', line)),
+    ...[...specialGemLines(gem).slice(0, 2), ...gemSetAskLines(name, lawGem(gem))].map((line) =>
+      element('p', '', line),
+    ),
   );
   const later = button('act', t('prof.gemSet.later', 'Not now'));
   const now = button('act primary', t('prof.gemSet.now', 'Set it for good'));
@@ -72,7 +80,11 @@ export function openGemSet(setup) {
     row.style.setProperty?.('--ring', SPECIAL_GEM_RINGS[gem.rarity]);
     const words = element('span', 'refine-name');
     words.append(element('b', '', gemPowerName(gem)), element('small', '', gem.name));
-    row.append(gemPictureBox(provider, item, LIST_PICTURE), words, element('span', 'refine-does', gemPowerSentence(gem)));
+    row.append(
+      gemPictureBox(provider, item, LIST_PICTURE),
+      words,
+      element('span', 'refine-does', gemPowerSentence(gem)),
+    );
     row.onclick = () => {
       if (shown.isSettled()) askGem(setup, item);
     };

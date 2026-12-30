@@ -104,8 +104,8 @@ function readBossItem(it) {
 /**
  * What a blow of kind `r` says of itself beside its number, as the gate's wire and the game server read it alike. A
  * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`, the piece it struck with
- * (readBossHand). A spell: its name in the book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm
- * its earlier casts laid on that body; one at most. A shaft names its bow's technique `tc` and press `tu` alone. A
+ * (readBossHand), and `sm` 1 from its striker's own smoke. A spell: its name in the book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm
+ * its earlier casts laid on that body; one at most. A shaft names its bow's technique `tc`, press `tu` and smoke `sm` alone. A
  * gun names its volleys and stars (readBossGuns). Answers the terms read, `{}` for none, or null for a malformed one.
  * @param {any} m @param {number} r
  */
@@ -149,7 +149,7 @@ function readBossGuns(m) {
 
 /** readBossTerms' terms beside the hand. @param {any} m @param {number} r */
 function readTerms(m, r) {
-  const swing = m.sw != null || m.oh != null || m.tc != null || m.tu != null;
+  const swing = m.sw != null || m.oh != null || m.tc != null || m.tu != null || m.sm != null;
   const spell = [m.sp, m.it, m.rd].filter((x) => x != null).length;
   const gun = m.gn != null || m.gp != null;
   if (r === BOSS_KINDS.Gun) return swing || spell ? null : readBossGuns(m);
@@ -167,13 +167,14 @@ function readTerms(m, r) {
   }
   if (spell) return null;
   if (!swing) return {};
-  // a shaft names its bow's technique and press alone: no way, no hand
+  // a shaft names its bow's technique, press and smoke alone: no way, no hand
   if (r !== BOSS_KINDS.Melee && !(r === BOSS_KINDS.Shaft && m.sw == null && m.oh == null)) return null;
   if (m.sw != null && !intIn(m.sw, 0, BOSS_SWING_WAYS - 1)) return null;
   if (m.oh != null && m.oh !== 1) return null;
+  if (m.sm != null && m.sm !== 1) return null;
   if (m.tc != null && !(typeof m.tc === 'string' && m.tc.length > 0 && m.tc.length <= TECHNIQUE_ID_MAX)) return null;
   if (m.tu != null && !(m.tc != null && intIn(m.tu, 1, BOSS_PRESS_MAX))) return null;
-  return { ...(m.sw != null ? { sw: m.sw } : {}), ...(m.oh === 1 ? { oh: 1 } : {}), ...(m.tc != null ? { tc: m.tc } : {}), ...(m.tu != null ? { tu: m.tu } : {}) };
+  return { ...(m.sw != null ? { sw: m.sw } : {}), ...(m.oh === 1 ? { oh: 1 } : {}), ...(m.tc != null ? { tc: m.tc } : {}), ...(m.tu != null ? { tu: m.tu } : {}), ...(m.sm === 1 ? { sm: 1 } : {}) };
 }
 
 /**

@@ -111,8 +111,10 @@ const near = (a, b, rel, msg) => assert.ok(Math.abs(a - b) <= Math.abs(b) * rel 
 test('TECHFX1 THE TABLE: every technique of the roster has its moments - a swing\'s and a leap\'s and a dash\'s release and hit, a Piercing Shot\'s release and loose, a Volley\'s release, loose, shaft and close; every burst one the impact engine draws, every sound a clip of the game\'s own table, every number a channel\'s; the hands only ever dip, a roll never past 3 degrees, a bow\'s loose no sound of its own; every row frozen through (mutants: a moment dropped; a recipe unknown; a sound misnamed; a hand lifted)', () => {
   assert.deepEqual(Object.keys(FX.TECH_FX).sort(), Object.keys(TECHNIQUES).sort(), 'one row a technique, none extra');
   const want = { swing: ['hit', 'release'], leap: ['hit', 'release'], dash: ['hit', 'release'], pierce: ['loose', 'release'], rain: ['close', 'loose', 'release', 'shaft'] };
+  // one that acts by itself has a hit where a swing opens it, and goes at the press where none does
+  const momentsOf = (t) => (t.mech === 'zone' ? (t.strike ? want.swing : ['release']) : want[t.mech]);
   for (const [id, t] of Object.entries(TECHNIQUES)) {
-    assert.deepEqual(Object.keys(FX.TECH_FX[id]).sort(), want[t.mech], `${id} (${t.mech}): its moments`);
+    assert.deepEqual(Object.keys(FX.TECH_FX[id]).sort(), momentsOf(t), `${id} (${t.mech}): its moments`);
     for (const [moment, row] of Object.entries(FX.TECH_FX[id])) {
       const where = `${id}.${moment}`;
       assert.ok(row.cam || row.hands || row.shake || row.burst || row.sound, `${where}: does something`);

@@ -10,7 +10,7 @@
 //
 // The door: {
 //   foes()          the live foes MY harm may reach ([{ entity, ai, dead, puppet? }]; the town's defenders left out)
-//   feet()          my feet in that host's frame ([x, y, z]); restore(h, f, m) (optional): health, fatigue, magicka
+//   feet(), yaw()   my feet in that host's frame ([x, y, z]), and the way I look (radians, north to east); restore(h, f, m)
 //   hurtFoe(f, n, word)  n damage from ME to foe record f (`word`, optional: the power it is told by), through its own
 //                   pool's door; drainFatigue(f, n) (optional): raw fatigue off it, where another end holds its brain
 //   castOnPlayer(b, { power })  a spell bundle on me, no saving throw and no chance roll (a potion's way); `power` (AUDIT
@@ -25,10 +25,9 @@
 //   fx(recipe, at)  UNQUIET (optional): a magic technique where something stands (a revenant's 'vanish' puff)
 //   killFx(look, at, o), burst(recipe, at, o), eye()  STOREFRONT (optional): a kill effect where a body falls, one of
 //                   the effects engine's bursts (o.ambient: the breaths' own cap) - each whether it began - and the eye
-//   gems            (optional) what the special gems ask of a game server's room (specialGems/gemStage.js GemMeans)
 // }
 
-/** @type {null | { foes: () => any[], feet: () => number[]|null, hurtFoe: (f: any, n: number, word?: string) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, drainFatigue?: (f: any, n: number) => void, restore?: (health: number, fatigue: number, magicka?: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null, servedRound?: (round: any) => boolean, wounds?: { book?: any, at?: number }, gems?: import('./specialGems/gemStage.js').GemMeans }} */
+/** @type {null | { foes: () => any[], feet: () => number[]|null, yaw?: () => number, hurtFoe: (f: any, n: number, word?: string) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, drainFatigue?: (f: any, n: number) => void, restore?: (health: number, fatigue: number, magicka?: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null, servedRound?: (round: any) => boolean, wounds?: { book?: any, at?: number }, gems?: import('./specialGems/gemStage.js').GemMeans }} */
 let _door = null;
 /** The running host's word: this is the scene now. `null` takes it down. */
 export function setPlayerDoor(door) {

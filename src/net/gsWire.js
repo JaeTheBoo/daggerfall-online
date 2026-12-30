@@ -220,7 +220,7 @@ export function readGsHit(/** @type {any} */ frame) {
  */
 
 /** A hit's hand part: undefined where it names none, null where it is malformed. @returns {GsHand|null|undefined} */
-function readHitHand(/** @type {any} */ frame) {
+export function readHitHand(/** @type {any} */ frame) {
   if (frame.w == null && frame.u == null && frame.bh == null) return undefined;
   if (frame.bh != null) return frame.bh === 1 && frame.w == null && frame.u == null ? { bare: true } : null;
   const w = frame.w;
@@ -557,14 +557,15 @@ const strikeDamages = (/** @type {unknown} */ ss) =>
  * The server's verdict on this player's blow: the foe `i` (`xs`: a rest's encounter), `d` the damage that reached its
  * health (0 a miss; the damage rolled where the blow's own strike spell felled the foe), `no` a blow refused, `pz` the
  * blade's dose spent, and `q` the `hit`'s number, `sh` the `shot`'s or `sp` the `cast`'s. The roll may say `cr`, its
- * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
+ * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. A hit of a technique that
+ * acts by itself names no number: `zh` 1 is its first on that foe, and 2 a later one. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, zh?: 1|2, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  if (!strikeDamages(frame.ss)) return null;
+  if (!strikeDamages(frame.ss) || !(frame.zh == null || frame.zh === 1 || frame.zh === 2)) return null;
   const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}), ...(frame.ss != null ? { ss: [...frame.ss] } : {}) };
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.zh != null ? { zh: frame.zh } : {}), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
 /** The longest power name a follow-up's number is told with. */

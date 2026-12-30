@@ -40,6 +40,7 @@ import { tripFrame, tripPace, onTripLine } from './seatTrip.js';
 import { tell, tellError, measureOn } from './measure.js';
 import { noteVisitEnded } from './balanceLog.js';
 import { swingWatchEnded } from './swingWatch.js';
+import { zoneAsked } from './seatZones.js';
 import { gemWordHeard } from './seatGems.js';
 import { readGemWord } from '../../src/net/gemWire.js';
 
@@ -340,7 +341,8 @@ function readFrame(rooms, seat, text) {
     const word = readGemWord(m);
     if (!word) return seat.close(CLOSE_BAD_FRAME, 'bad gem');
     const foes = seat.shadow ? rooms.get(seat.roomKey)?.foes : null;
-    return foes ? gemWordHeard(foes, seat, word) : undefined;
+    if (!foes) return undefined;
+    return word.e === 'technique' ? zoneAsked(foes, seat, word) : gemWordHeard(foes, seat, word);
   }
   if (m.t === 'shot') {
     const shot = readGsShot(m);

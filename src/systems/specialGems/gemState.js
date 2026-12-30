@@ -71,6 +71,10 @@ const freshState = () => ({
   ringed: new WeakSet(),
   /** The last weapon hit on each enemy. @type {WeakMap<object, StrikeNote>} */
   struck: new WeakMap(),
+  /** The techniques at work by themselves. @type {import('./zones.js').Zone[]} */
+  zones: [],
+  /** Until when Smokescreen hides the player. */
+  hiddenUntil: -Infinity,
   /** The enemies that a gem's own damage felled. @type {WeakSet<object>} */
   felled: new WeakSet(),
   /** What is still to come, soonest first. @type {Deed[]} */
@@ -143,16 +147,16 @@ export function keepPlace({ places }, at) {
 
 /** The scene's origin moved by `offset`, and every place in it with it. @param {any} entity @param {readonly number[]} offset */
 export function shiftGemPlaces(entity, offset) {
-  const { places, patches, wisps, orbs, flames } = gemStateOf(entity);
-  const all = new Set([...places, ...[...patches, ...wisps, ...orbs, ...flames].map(({ at }) => at)]);
+  const { places, patches, wisps, orbs, flames, zones } = gemStateOf(entity);
+  const all = new Set([...places, ...[...patches, ...wisps, ...orbs, ...flames, ...zones].map(({ at }) => at)]);
   for (const at of all) for (let axis = 0; axis < at.length; axis++) at[axis] += offset[axis];
 }
 
 /** The player stands in another scene: what was still to come, and what lay on the ground there, stays behind.
  *  @param {any} entity */
 export function leaveGemPlaces(entity) {
-  const { deeds, places, patches, wisps, orbs, flames, coins, ringed } = freshState();
-  const left = { deeds, places, patches, wisps, orbs, flames, coins, ringed, ghostUntil: -Infinity };
+  const { deeds, places, patches, wisps, orbs, flames, coins, ringed, zones, hiddenUntil, ghostUntil } = freshState();
+  const left = { deeds, places, patches, wisps, orbs, flames, coins, ringed, zones, hiddenUntil, ghostUntil };
   Object.assign(gemStateOf(entity), left);
 }
 

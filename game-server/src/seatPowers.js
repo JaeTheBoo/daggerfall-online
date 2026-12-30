@@ -63,6 +63,10 @@ export function throughRoom(room, seat, nowMs, fn, door = {}) {
   }
 }
 
+/** Runs `fn` as the seat, with the room as the scene its powers act in. @param {any} room @param {any} seat
+ *  @param {number} nowMs @param {() => void} fn */
+export const asSeatInRoom = (room, seat, nowMs, fn) => throughRoom(room, seat, nowMs, () => asSeat(seat.sheet, fn));
+
 /**
  * The seat's blow, rolled at `dmg` on foe entity `target` with `weapon`, landed: the loot's follow-ups and the
  * Cleave ride it, as the page's strike listener hears its own blow (formulas.js), before the blow comes off the

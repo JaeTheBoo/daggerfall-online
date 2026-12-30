@@ -106,6 +106,7 @@ import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLAT
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
 import { TRADEOFF_IDS } from './tradeoffPicks.js';
 import { readSetGem } from '../specialGems/setGems.js';
+import { techniqueGemLine } from '../specialGems/techniqueGem.js';
 import { validSetGems } from '../specialGems/gemFit.js';
 import { isImprintGem } from './imprintGem.js';
 import { imprintFillsSocket, socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
@@ -1767,6 +1768,9 @@ export function techniqueLineOf(item) {
   for (let i = 0; i < list.length; i++) { const a = list[i]; if (isTechniqueAffix(a) && validAffix(a)) return a; }
   return null;
 }
+/** The technique a piece gives the technique key, as `{ param, value }`: its own line's, else its technique gem's. Null
+ *  for a piece with neither. @param {any} item @returns {{ param: string, value: number } | null} */
+export const techniqueOf = (item) => techniqueLineOf(item) ?? techniqueGemLine(item);
 let _techniquePerMille = TECHNIQUE_PER_MILLE;
 /** Tests only: the chances (null puts them back). */
 export function _setTechniqueForTests(table) { _techniquePerMille = table == null ? TECHNIQUE_PER_MILLE : table; }
@@ -2653,17 +2657,18 @@ registerWeaponDamageMod(LOOT_RARITY_FOLD, affixWeaponDamage);
 const identified = (item) => !enchanted(item) || item?.isIdentified === true;
 /** TECH1 (AUDIT): whether a piece is known as its card reads it - the technique key says no more than the card. */
 export const rarityKnown = (item) => identified(item);
-/** TECH-CARD: A PIECE'S TECHNIQUE AS ITS BLOCK READS IT (ui/techniqueCard.js) - the line techniqueLineOf answers, its
- *  roll and the band it was rolled in, and what a press does (techniqueParts): `{ id, name, value, band, base, what,
- *  mult, fatigue, cooldown, aims }`. Null wherever the tier list says nothing of it - the ladder off, a Common, a piece
+/** TECH-CARD: A PIECE'S TECHNIQUE AS ITS BLOCK READS IT (ui/techniqueCard.js) - the technique techniqueOf answers, its
+ *  power and, for a rolled line, the band it was rolled in, and what a press does (techniqueParts): `{ id, name, value,
+ *  band, base, what, mult, fatigue, cooldown, aims, isGem }`. Null wherever the tier list says nothing of it - the ladder off, a Common, a piece
  *  not yet identified (its "Unidentified" hides the technique as it hides every line) - and for a piece with none. */
 export function techniqueCardView(item) {
   if (!lootRarityOn() || !item || rarityOf(item) === 'common' || !identified(item)) return null;
-  const line = techniqueLineOf(item);
+  const rolled = techniqueLineOf(item);
+  const line = rolled ?? techniqueOf(item);
   const parts = line ? techniqueParts(line.param, line.value) : null;
   if (!parts) return null;
-  return { id: line.param, name: techniqueById(line.param).name, value: line.value, band: affixBand(item, item.affixes.indexOf(line)),
-    base: techniqueById(line.param).base, ...parts };
+  return { id: line.param, name: techniqueById(line.param).name, value: line.value, band: rolled ? affixBand(item, item.affixes.indexOf(rolled)) : null,
+    base: techniqueById(line.param).base, isGem: !rolled, ...parts };
 }
 
 /** SET6: the lore of a fixed record the ladder does not hold - an Aetheric piece's (systems/aetheric.js registers the

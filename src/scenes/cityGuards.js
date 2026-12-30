@@ -1664,6 +1664,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   // stopped on him - no door behind him is struck; AUDIT 29g),
   // {crime:'murder'} or {crime:'assault', carriedHit}.
   async function resolveCivilianHit(playerWeapon, eye, lookDir, playerFeet, pool, { onMurder = () => {}, onHitSound = null, inViewFn = null, swing = null } = {}) {
+    if (playerWeapon.techniqueBlow?.zone) return SWING_SPARED;   // a tornado or a fire of the player's harms no townsperson
     let best = null, bestD = Infinity;
     for (const p of pool) {
       const d = rayPersonDistance(eye, lookDir, p.pos);

@@ -602,13 +602,13 @@ export function dropWeaponIfTargetImmune(weapon, targetEntity) {
  *  the struck part - DFU's own improvement, its comment notes
  *  classic never damaged shields - else to the struck part's armor
  *  slot. Breaks speak and unequip through lowerCondition. */
-export function damageEquipment(attacker, target, damage, weapon, struckBodyPart, { rolls = Math.random, say = null } = {}) {
+export function damageEquipment(attacker, target, damage, weapon, struckBodyPart, { rolls = Math.random, say = null, bladeless = false } = {}) {
   // WBX6 (2026-09-26, Swololo on Discord: "I broke one and a half of a weapon during the fight"): A BLOW ON THE WARDEN
   // OF THE BURNING GATE WEARS NOTHING. His body is a stand-in the relay judges (world/gate/gateBoss.js bossStandIn carries
   // `spareGear`), a fight measured in hundreds of blows, and it broke weapons it was never meant to. A departure (Ledger
   // A, WB): every other foe wears the gear as DFU's does, and the override below is never asked for him either.
   const ownShare = takeWeaponWearShare();   // read on every blow, so a miss never leaves it for the next
-  if (target?.spareGear) return;
+  if (target?.spareGear || bladeless) return;   // nor a hit no blade made (`landing.bladeless`)
   // PCO1: the registered override first (the mod's DamageEquipment,
   // which wears gear on a fist's blow too, so no `!weapon` gate here).
   const o = _overrides.get('damageEquipment');
@@ -698,7 +698,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     // `isPlayer`, and `peer`) - since INT8 on the striker's own machine, against a neutral stand-in (AUDIT C&C H5): the
     // stub's report stays quiet, and the host says a miss and the referee's word a hit (reportPlayerAttack, below)
     if (_playerAttackHook && attacker.isPlayer && !attacker.peer) {
-      try { _playerAttackHook({ ...notes, damage, attacker, target, weapon }); } catch { /* a HUD is not the formula's problem */ }
+      try { _playerAttackHook({ ...notes, damage, attacker, target, weapon, times: landing?.times ?? 1 }); } catch { /* a HUD is not the formula's problem */ }
     }
     // ARENA-FIX 9/10: every resolution, whoever swung - the arena's judges count the misses and its crowd hears the
     // critical strikes (scenes/arena/arenaBouts.js attackResolved)
@@ -706,6 +706,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     return damage;
   };
   const isArrow = !!weapon && weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery;
+  const bladeless = landing?.bladeless === true;   // a technique's tornado or fire: it wears no weapon and carries none of its poison
   if (foeBlowSpoiled(attacker, target, { ranged: isArrow, rolls })) return report(0);
   // PCO1: THE REGISTERED CORE. FormulaHelper.CalculateAttackDamage is
   // one of the members a mod replaces whole; the port's tail below
@@ -716,7 +717,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // WIDGET-RECOIL (FIELD BUGS 2026-10-03, SlipperyPeasant: "I think the recoil module isnt working either"): a core
   // that rolls its own part hands it back (`onStruck`) - PCAAO's, on by default, rolled one the tail never saw, so the
   // struck hook said -1 on every blow and the Shield Widget's "Attack On Shield" Recoil (its default) never fired
-  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
+  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare, bladeless }) : undefined;
   let damage = 0;
   // TWO-HANDS (AUDIT, bible/05-Combat/Two-Hands.md): THE BLOW'S SHARE - the off hand's (handsLaw.js offHandDamage), a
   // function of the rolled damage - laid where the blow is rolled, before anything reads it: in the stock core ahead of
@@ -818,7 +819,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // poison ONCE and clears it from the weapon (the source's
   // weapon.poisonType = Poisons.None, inside the weapon branch).
   // onInflictPoison = the scene's InflictPoison seam.
-  if (weapon && damage > 0 && (weapon.poisonType ?? -1) !== -1) {
+  if (weapon && damage > 0 && !bladeless && (weapon.poisonType ?? -1) !== -1) {
     if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
     weapon.poisonType = -1;
   }
@@ -832,7 +833,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   damage = grazeNoted(damage, notes);
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
-  damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
+  damageEquipment(attacker, target, damage, weapon, struck, { rolls, say, bladeless });
   }   // PCO1: the stock core ends here; the tail is the callers' law
   // a critical strike that only hits more often still does more for a Ruthless striker; the other core counts it itself
   if (notes.critical && !notes.ruthless) damage = ruthlessBlow(attacker, target, damage);
@@ -849,7 +850,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   noteBlowStep(notes, 'weakened', stepFrom, damage);
   // A power over the player's whole blow, its critical strike and backstab included (entityMods.js registerWholeBlowMod).
   stepFrom = damage;
-  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target, { times: beforeArmourTimes(notes), wraps });
+  if (attacker.isPlayer && damage > 0) damage = wholeBlowMods(weapon, damage, attacker, target, { times: beforeArmourTimes(notes), wraps, element: landing?.element ?? null });
   noteBlowStep(notes, 'wholeBlow', stepFrom, damage);
   // A potion's Fortify Attack: a per cent more on every blow that landed, whichever core rolled it - weapons, fists and
   // arrows, never a spell. Outside the blow powers' ceiling: a potion is not a power the gear stacks.
@@ -1020,8 +1021,9 @@ const _playerStrikeListeners = new Map();
  *  (RVN1: `info.backstab` - the blow landed as a backstab), told
  *  when MY attack (never a peer's resolved here) resolves with damage on a foe (never a player: a duel's blow is its
  *  own), the damage final, before any host subtracts it. `info.behind` says the blow came from behind, and
- *  `info.landing` what the caller said of how it lands: `times` its damage, and `later` for an arrow that struck another
- *  foe first. A name re-registered replaces, `null` removes; an answer is ignored. */
+ *  `info.landing` what the caller said of how it lands: `times` its damage, `later` for an arrow that struck another
+ *  foe first, and for a technique that strikes with no blade `bladeless`, the `element` it is made of, and `quiet` where
+ *  it sets nothing off. A name re-registered replaces, `null` removes; an answer is ignored. */
 export function registerPlayerStrikeListener(name, fn) { if (typeof fn === 'function') _playerStrikeListeners.set(name, fn); else _playerStrikeListeners.delete(name); }
 let _attackOnPlayerHook = null;
 /** SW1: the registration seam for PCAAO's `onAttackDamageCalculated` -

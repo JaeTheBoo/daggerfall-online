@@ -17,7 +17,10 @@ export function loadRoughStone() {
   load ??= (async () => {
     try {
       const picture = await decodePng(await fetchSiteArt(ROUGH_STONE_URL));
-      const tones = Float32Array.from({ length: picture.width * picture.height }, (_, index) => picture.data[index * 4]);
+      const tones = Float32Array.from(
+        { length: picture.width * picture.height },
+        (_, index) => picture.data[index * 4],
+      );
       const lightest = Math.max(1, ...tones);
       surface = { side: picture.width, tones: tones.map((tone) => tone / lightest) };
     } catch {

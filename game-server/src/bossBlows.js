@@ -37,10 +37,13 @@ import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.
 import { liveStat } from '../../src/systems/statMods.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { swingBlow } from '../../src/combat/techniques.js';
+import { zoneHitOptions } from '../../src/combat/technique/zoneBlow.js';
+import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { holdsPair } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
+import { isFromSmoke } from './bossSmoke.js';
 import { swingTechnique, PRESS_MS } from './seatSwing.js';
-import { SHOT_CLOCK_SLACK_MS, shotTechnique } from './shots.js';
+import { SHOT_CLOCK_SLACK_MS, shotBow, shotTechnique } from './shots.js';
 import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
 import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
@@ -350,9 +353,11 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
   const tb = tech ? swingBlow(tech.id, tech.value, null) : null;
   // a technique strikes the way its own swing goes; a plain swing the way its page says
   const way = tb ? tech.rule.strike : GS_SWING_WAYS[blow.sw ?? -1];
-  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabSkillOf(sheet, true, null) : 0, rolls);
+  const backstab = blow.bk ? backstabSkillOf(sheet, true, null) : 0;
   const pair = blow.oh === 1 && holdsPair(sheet);
   if (blow.oh === 1 && !pair) plain = 'an off hand its record does not hold';
+  if (tb && tech.rule.zone) return zoneTermsOf(sheet, weapon, tech.rule, tb, { backstab, offHand: pair, plain }, rolls);
+  const opts = playerAttackOptions(weapon, way ?? null, backstab, rolls);
   if (pair) {
     opts.toHitMod += offHandToHit(liveStat(sheet, 'agility'));
     Object.assign(opts, OFF_HAND_BLOW);
@@ -360,7 +365,23 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
   if (tb && Number.isFinite(tb.toHit)) opts.toHitMod += tb.toHit;
   const times = tb ? blowMult(tb, { entity: e }) : 1;
   const weigh = tb ? (/** @type {number} */ d) => scaleBlowDamage(d, times) : (/** @type {number} */ d) => d;
-  return { opts, weigh, times, plain };
+  return { opts, weigh, landing: { times }, plain };
+}
+
+/** swingTermsOf for a technique that acts by itself (src/systems/specialGems/zones.js): a body the relay runs takes all
+ *  its hits as the one blow `tb`. */
+function zoneTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @type {any} */ rule, /** @type {any} */ tb, /** @type {{ backstab: number, offHand: boolean, plain: string | null }} */ { backstab, offHand, plain }, /** @type {() => number} */ rolls) {
+  const wraps = isHandWraps(weapon) ? weapon : null;
+  const landing = { times: tb.mult, quiet: false, bladeless: true, element: tb.element };
+  const opts = { ...zoneHitOptions(sheet, { weapon: wraps ? null : weapon, wraps, offHand }, rule, backstab, landing), rolls };
+  return { opts, weigh: (/** @type {number} */ d) => scaleBlowDamage(d, landing.times), landing, plain };
+}
+
+/** The piece a melee blow struck with: the bow it names, for a technique that goes from one with no shaft, else as a
+ *  held foe's swing is rolled (seatHand.js). */
+function pieceOfBlow(/** @type {any} */ sheet, /** @type {any} */ hand) {
+  const seat = RECORD_SEAT(sheet);
+  return hand?.w && siegeIsBow(hand.w[0]) ? shotBow(seat, hand.w) : handWeapon(seat, hand, weaponOf(sheet));
 }
 
 /**
@@ -464,6 +485,7 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
   // a ship's balls are her record's, never the character's hand: the stand-in and the body's share are not read
   if (blow.r === BOSS_KINDS.Gun) return blow.t.k === 's' ? gunsOn(sheet, blow, clocks, rolls) : { d: 0, why: 'a ship\'s balls on a body that is no sea serpent' };
   if (e) bodyMet(sheet, e, key, clocks, at);
+  if (blow.t.k !== 'n' && isFromSmoke(sheet, blow, clocks)) blow = { ...blow, bk: 1 };
   if (blow.r === BOSS_KINDS.Melee) {
     // a piece its record's pack does not hold may be one drawn since the save: asked again of its home, never rolled
     const hand = handOfBlow(blow);
@@ -472,13 +494,12 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     const banks = (clocks.swings ??= new Map());
     if (!banks.has(key)) banks.set(key, { n: SWING_BANK, at });
     if (!take(banks.get(key), at, 1 / swingFloorOf(sheet, blow.t.k === 'n'), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
-    // the piece the swing named, as a held foe's swing is rolled (seatHand.js)
-    const weapon = handWeapon(RECORD_SEAT(sheet), hand, weaponOf(sheet));
+    const weapon = pieceOfBlow(sheet, hand);
     if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'melee', weapon, 0, rolls, { sw: blow.sw ?? null, off: blow.oh === 1 }) };
     const swing = swingTermsOf(sheet, weapon, blow, clocks, key, e, rolls);
     const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
     const d = rollAsSeat(sheet, e, () => calculateAttackDamage(sheet, e, { ...swing.opts, weapon, rolls, ...(enchantCtx ? { enchantCtx } : {}) }));
-    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: { times: swing.times } });
+    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: swing.landing });
     return swing.plain ? { d: landed, why: `${swing.plain}: rolled plain` } : { d: landed };
   }
   if (blow.r === BOSS_KINDS.Shaft) {

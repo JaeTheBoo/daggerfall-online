@@ -2,7 +2,11 @@
 // Where the page's own fights reach the special gems: an enemy's blow it rolled, a harm it landed on the player, a kill,
 // a fall, a shield that broke and a heal past full. Where a game server counts the player's health, its room answers the
 // same moments of the enemies it runs (game-server/src/seatGems.js), so the page answers none of those twice.
-import { registerPlayerDamageMod, registerPlayerHurtListener, hurtCountedByServer } from '../../characters/playerEntity.js';
+import {
+  registerPlayerDamageMod,
+  registerPlayerHurtListener,
+  hurtCountedByServer,
+} from '../../characters/playerEntity.js';
 import { isFoeBlowAtPlayer } from '../../combat/dodgeRoll.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { registerFoeFellListener } from '../foeFalls.js';

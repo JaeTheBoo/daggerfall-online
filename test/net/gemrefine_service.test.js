@@ -48,8 +48,7 @@ async function jewelerFor({ rank = 25, times = 1, origin = 'own', spec100 = null
     hold,
     record,
     pack: (who) => recordOf(s.env, who.character).items.map((item) => item.provenance ?? null),
-    open: (who, gem, more = {}) =>
-      ask(who, '/v1/prof/refine', { gem, realm: realmAt(s.env, who.character), ...more }),
+    open: (who, gem, more = {}) => ask(who, '/v1/prof/refine', { gem, realm: realmAt(s.env, who.character), ...more }),
     clean: (who, rid, blows) => ask(who, '/v1/prof/refine-clean', { rid, blows }),
     swap: (who, gems, type, more = {}) =>
       ask(who, '/v1/prof/gem-swap', { gems, type, realm: realmAt(s.env, who.character), ...more }),
@@ -180,7 +179,15 @@ test('a stone opened with a slip, or not opened, gives nothing back; and only th
   const rid = freshRid();
   const { body } = await open(mac, gem, { rid });
   const blows = cleanBlows(body.gem, body.seed, body.rank);
-  for (const told of [blows.slice(0, -1), [], null, [[60, 51]], [[60, 51, 9]], [[-1, 4, 0]], Array(81).fill([60, 51, 0])]) {
+  for (const told of [
+    blows.slice(0, -1),
+    [],
+    null,
+    [[60, 51]],
+    [[60, 51, 9]],
+    [[-1, 4, 0]],
+    Array(81).fill([60, 51, 0]),
+  ]) {
     const refused = await clean(mac, rid, told);
     assert.deepEqual([refused.status, refused.body.error], [409, 'prof-not-clean'], JSON.stringify(told)?.slice(0, 60));
   }

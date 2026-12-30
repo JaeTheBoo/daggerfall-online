@@ -1800,6 +1800,7 @@ export function pcaaoAttackDamage(
     onStruck = null,
     blowShare = null,
     wraps = null,
+    bladeless = false,
   } = {},
 ) {
   if (!attacker || !target) return 0;
@@ -1928,7 +1929,7 @@ export function pcaaoAttackDamage(
         unaware: !!unaware,
       });
     }
-    if (damage > 0 && (weapon.poisonType ?? -1) !== -1) {
+    if (damage > 0 && !bladeless && (weapon.poisonType ?? -1) !== -1) {
       if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
       weapon.poisonType = -1;
     }
@@ -1982,7 +1983,7 @@ export function pcaaoAttackDamage(
   // (`notes.shared`), so the tail does not share it twice
   const shared = (d) => (blowShare && d > 0 ? blowShare(d) : d);
   if (blowShare && notes) notes.shared = true;
-  if (modules.equipmentDamageEnhanced)
+  if (modules.equipmentDamageEnhanced && !bladeless)
     pcaaoDamageEquipment(attacker, target, shared(damage), weapon, struckBodyPart, { rolls, say, modules });
   const unarmoured = damage;
   if (AITarget && isMonster(AITarget)) {
@@ -2040,7 +2041,7 @@ export function pcaaoAttackDamage(
   // after it, 0.7 to 1.2 times. The duel reads its blow the same way (scenes/world.js, the defender's own damage). The
   // rest of the overhaul - the hit, the damage, the reduction - is untouched.
   if (!modules.equipmentDamageEnhanced)
-    damageEquipment(attacker, target, damage, struckWith, struckBodyPart, { rolls, say });
+    damageEquipment(attacker, target, damage, struckWith, struckBodyPart, { rolls, say, bladeless });
   // The Ring of Namira's payload (the C# dispatches it here for an
   // enemy's blow on the player) is the port's struck hook at the tail
   // of formulas.calculateAttackDamage, fed this very damage.

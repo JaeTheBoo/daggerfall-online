@@ -3,6 +3,7 @@
 // the effects ask for them (systems/specialGems/gemStage.js GemMeans), and the gems' step on each frame. The hosts'
 // player frame calls it (hostCombat.js playerBlowFrame), whichever scene runs.
 import { exhaustionStagger } from '../ai/tactics.js';
+import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import { enemyEntityWeight } from '../combat/formulas.js';
 import { cureAllPoisons, cureParalyzation, entityIsParalyzed } from '../systems/effects.js';
 import { ledHeld, serverHoldsFoesHere } from '../systems/ledDoor.js';
@@ -58,6 +59,7 @@ function bodyNow() {
     maxFatigue: maxFatigue(entity),
     runs: !!last.motor && runsOnFoot(last.motor),
     ill: isIll(entity),
+    yaw: door?.yaw?.() ?? 0,
   };
 }
 
@@ -127,6 +129,7 @@ setPageGemMeans({
     tellGemServer({ e: 'cure' });
   },
   runs: (foe) => !servedCasts()?.holds(foe, isPuppet, TOUCH),
+  hunts: (foe) => foe.ai?.target == null || isLocalPlayerTarget(foe.ai.target),
   stagger(foe) {
     if (!isPuppet(foe)) exhaustionStagger(foe.ai, foe.entity, enemyEntityWeight(foe.entity));
   },
