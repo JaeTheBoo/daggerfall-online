@@ -368,7 +368,7 @@ export function rebuildEquipState(entity) {
 const TABLE_SLOTS = new Set(Object.values(EQUIP_SLOTS).filter((slot) => slot !== EQUIP_SLOTS.None));
 
 /**
- * Whether `slot` is a place in the equip table (0 to 26). A worn mark that names anything else, such as -1, wears the
+ * Whether `slot` is a place in the equip table. A worn mark that names anything else, such as -1, wears the
  * piece nowhere: isEquipped still reads it as worn, so the pack hides it, and no doll panel shows it.
  * @param {unknown} slot
  * @returns {boolean}

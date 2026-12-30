@@ -27,6 +27,7 @@ import {
 import { withDom } from '../../invdrag.mjs';   // AUDIT INV2: a document just real enough to DRIVE the gesture
 import { PACK_PAGES, filterByPage } from '../../../src/ui/packPages.js';   // PX31: the pack's nine pages
 import { EQUIP_SLOTS, ITEM_TEMPLATES, getTemplate } from '../../../src/characters/paperdoll/paperdoll.js';
+import { isGatheringSlot } from '../../../src/characters/gatheringSlots.js';
 import { inventoryItemImage } from '../../../src/systems/item/itemTemplates.js';
 import { equipItem, unequipSlot, isEquipped } from '../../../src/systems/equip.js';
 import { maxEncumbrance } from '../../../src/combat/formulas.js';
@@ -170,7 +171,8 @@ test('U53: every equip slot the game has is on the map', () => {
   // hunts for the slots. The point of a schematic is that NONE of them
   // is hidden - a slot the player cannot see is a slot they cannot
   // empty - so the map must cover the enum, None excepted.
-  const real = Object.entries(EQUIP_SLOTS).filter(([, v]) => v !== EQUIP_SLOTS.None);
+  // The five gathering slots are in the Gathering window, not on the body's map.
+  const real = Object.entries(EQUIP_SLOTS).filter(([, v]) => v !== EQUIP_SLOTS.None && !isGatheringSlot(v));
   for (const [name, id] of real) {
     assert.ok(SLOT_MAP[id], `${name} (${id}) has no node on the map`);
     assert.equal(typeof SLOT_MAP[id].x, 'number');

@@ -10,16 +10,17 @@ import { itemFindings } from '../../src/systems/item/itemLaw.js';
 const daiKatana = (equipSlot) => ({ group: 'Weapons', templateIndex: 123, material: 5, name: 'Dai-Katana', equipSlot });
 const cuirass = () => ({ group: 'Armor', templateIndex: 102, material: 0x0200, name: 'Iron Cuirass', equipSlot: EQUIP_SLOTS.ChestArmor });
 
-test('a table slot is a whole number from 0 to 26; None, a slot past the table and anything else are not', () => {
+test('a table slot is a whole number from 0 to 31; None, a slot past the table and anything else are not', () => {
   assert.ok(isEquipTableSlot(0));
   assert.ok(isEquipTableSlot(EQUIP_SLOTS.RightHand));
   assert.ok(isEquipTableSlot(EQUIP_SLOTS.Feet));
-  for (const notSlot of [EQUIP_SLOTS.None, 27, 1.5, '19', null, undefined]) assert.equal(isEquipTableSlot(notSlot), false, String(notSlot));
+  assert.ok(isEquipTableSlot(EQUIP_SLOTS.GatheringKnife));
+  for (const notSlot of [EQUIP_SLOTS.None, 32, 1.5, '19', null, undefined]) assert.equal(isEquipTableSlot(notSlot), false, String(notSlot));
 });
 
 test('rebuilding the table drops a mark that names no slot, and keeps every real one', () => {
   const stray = daiKatana(-1);
-  const pastTheTable = daiKatana(27);
+  const pastTheTable = daiKatana(32);
   const worn = cuirass();
   const entity = { items: [stray, pastTheTable, worn] };
   const slots = rebuildEquipState(entity);

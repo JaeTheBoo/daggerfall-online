@@ -17,7 +17,8 @@
 // Items here are the data shape {group, templateIndex}; equip/unequip
 // mechanics (unequip lists, prohibitions) are Systems-arc territory.
 
-import { EQUIP_SLOTS } from './paperdoll/paperdoll.js';
+import { EQUIP_SLOTS, EQUIP_SLOT_COUNT } from './paperdoll/paperdoll.js';
+import { gatheringSlotOf } from './gatheringSlots.js';
 import { ITEM_GROUPS, SLOT_RULES, WEAPON_HANDS, SHIELD_INDICES } from './equipRules.js';
 import { getBool } from '../systems/settings/settings.js';
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js';   // RRI1: GetItemHands / GetEquipSlot are virtuals a custom class answers   // AUDIT 58: ItemEquipTable.cs:635 reads BowLeftHandWithSwitching
@@ -81,7 +82,7 @@ export const swungTwoHanded = (item) =>
   !!item && !BOW_HAND_TEMPLATES.includes(item.templateIndex) && getItemHands(item) === ITEM_HANDS.Both;
 
 export function createEquipTable() {
-  const slots = new Array(27).fill(null);
+  const slots = new Array(EQUIP_SLOT_COUNT).fill(null);
 
   const isSlotOpen = (slot) => slot !== EQUIP_SLOTS.None && slots[slot] === null;
   const getFirstSlot = (a, b) => (isSlotOpen(a) ? a : isSlotOpen(b) ? b : a);
@@ -124,6 +125,8 @@ export function createEquipTable() {
             return EQUIP_SLOTS.None;
         }
       }
+      case ITEM_GROUPS.UselessItems2: // a gathering tool, in its own slot; nothing else of the group is worn
+        return gatheringSlotOf(item.templateIndex) ?? EQUIP_SLOTS.None;
       default:
         return EQUIP_SLOTS.None;
     }

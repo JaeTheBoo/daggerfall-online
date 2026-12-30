@@ -25,6 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { REGION_RACES } from '../formats/mapsTables.js';
+import { GATHERING_TOOL } from '../characters/gatheringSlots.js';
 import { GROUP_TEMPLATE_INDICES, SHARED_PLANTS } from '../systems/item/itemTemplatesData.js';
 import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
@@ -1004,7 +1005,7 @@ export const TRACKER_M = 100;
 /** THE SKINNING KNIFE (PROF0 4.8, FORAGE0 14.2): 603 - 0.5 kg, 50 uses, 100 gold, rarity 10, a group-9 tool on DFU's
  *  Dagger's picture (TEXTURE.207 record 5); online shelves only. */
 export const SKINNING_KNIFE = Object.freeze({
-  templateIndex: 603,
+  templateIndex: GATHERING_TOOL.SkinningKnife,
   name: 'Skinning Knife',
   weight: 0.5,
   hitPoints: 50,

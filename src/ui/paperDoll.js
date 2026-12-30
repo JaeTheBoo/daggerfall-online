@@ -46,6 +46,7 @@ import { CifRciFile } from '../formats/cifRciFile.js';
 import { getBool } from '../systems/settings/settings.js';   // UI3: EnableGeographicBackgrounds; ChildGuard/PlayerNudity gates the welds
 import { isProvinceRegion } from '../formats/mapsTables.js';   // AUDIT TAMRIEL-WIDE C6
 import { EQUIP_SLOTS, equipTableOf, getItemHands, ITEM_HANDS } from '../systems/equip.js';
+import { isGatheringSlot } from '../characters/gatheringSlots.js';
 import { getTemplate, paperdollOrder } from '../characters/paperdoll/paperdoll.js';
 import { applyDyeToIndex, DYE_TARGETS, DYE_COLORS, CLOTHING_DYES } from '../characters/dyes.js';
 import { decodedTextureTopDown, preloadTextureRecord, textureReplacementRect } from '../systems/textureReplacement.js';
@@ -588,7 +589,7 @@ async function composeDoll(art, deps, entity, { background = true, scale: S = 1 
   }
   const under = out.slice();   // HM1: the background alone (or nothing), for the item masks
   const table = equipTableOf(entity);
-  const worn = table.filter(Boolean).map((it) => ({ it, t: getTemplate(it.templateIndex) })).filter((w) => w.t);
+  const worn = table.filter((it, slot) => it && !isGatheringSlot(slot)).map((it) => ({ it, t: getTemplate(it.templateIndex) })).filter((w) => w.t);
   // cloak interiors first (BlitCloakInterior: cloak2 then cloak1,
   // the template's own record = the interior image)
   for (const slot of suppress ? [] : [EQUIP_SLOTS.Cloak2, EQUIP_SLOTS.Cloak1]) {

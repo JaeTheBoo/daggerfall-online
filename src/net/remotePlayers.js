@@ -23,6 +23,7 @@
 import { composePaperDollPixels } from '../ui/paperDoll.js';
 import { drawnEquipTable, capeShown } from '../systems/capeShown.js';   // CAPE-TOGGLE: my cloak hidden, on everyone's screen
 import { createEquipTable } from '../characters/equipTable.js';
+import { isGatheringSlot } from '../characters/gatheringSlots.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 import { drawText, measureText } from '../ui/text.js';
 import { titleBadge, glyphMarks, gradientAt } from '../ui/playerBadge.js';   // ACC3: what a title and a glyph LOOK like - one home, both faces (the DOM layer reads the same module)
@@ -433,7 +434,7 @@ export function composeLook(entity, { eotbSet = ownEotbSet(), layered = ownLayer
   const table = entity ? drawnEquipTable(entity) : [];   // CAPE-TOGGLE: a hidden cloak is left out - a peer draws none
   for (let slot = 0; slot < table.length; slot++) {
     const it = table[slot];
-    if (!it) continue;
+    if (!it || isGatheringSlot(slot)) continue; // a gathering tool is never seen on a body
     const o = {};
     for (const k of LOOK_ITEM_FIELDS) if (it[k] != null) o[k] = it[k];
     if (o.equipSlot == null) o.equipSlot = slot;

@@ -41,8 +41,8 @@ import { mixRecordOk } from '../../net/mixLaw.js';
 
 /** The longest string a field carries; the wire's own bound (loot.js LOOT_STR_MAX reads it). */
 export const ITEM_STR_MAX = 128;
-/** DFU's equip table has 27 slots (paperdoll.js EQUIP_SLOTS). */
-export const ITEM_EQUIP_SLOTS = 27;
+/** The equip table's slots: DFU's 27 and the five for gathering tools (paperdoll.js EQUIP_SLOT_COUNT). */
+export const ITEM_EQUIP_SLOTS = 32;
 
 const int = (o = {}) => ({ kind: 'int', ...o });
 const num = (o = {}) => ({ kind: 'number', ...o });
