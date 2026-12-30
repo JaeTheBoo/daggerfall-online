@@ -1333,6 +1333,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       ...(h.foe === undefined ? {} : { foe: h.foe }),   // PROF7: the foe a body is (PROF0 6: the client's claim)
       ...(typeof h.watch === 'string' ? { watch: h.watch } : {}),   // PROF2b: a Motherlode's - the relay's Watch receipt for its pixel
       ...(typeof h.v === 'string' ? { v: h.v } : {}),   // a node of the character's own: its home's voucher for the roll
+      ...(typeof h.tool === 'string' ? { tool: h.tool } : {}),   // its home's word on what the equipped tool gives
       ...(h.carry === true ? { carry: true, butcheryStores: true, ...heldBody(h) } : {}),   // BAG1: into the bag or the pack; BUTCHER-STORES: a body's meat to the Stores
     };
     let r;
@@ -1355,7 +1356,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (had && carry) madeAnswered(r.data);   // the service's word goes with what it put in the pack (madeWords.js)
         if (had && carry) r.data.put = mintHarvest(r.data);
       }
-      state.taken.add(`${h.node}|${h.kind}`);
+      if (r.data?.regrown !== true) state.taken.add(`${h.node}|${h.kind}`);   // one that grew back stands for its second harvest
       staleGround(h.node);   // a dungeon the judge did not read is asked again
       applyStore(r.data?.store);
       applyStore(r.data?.gemStore);   // PROF2: a gem the strikes found

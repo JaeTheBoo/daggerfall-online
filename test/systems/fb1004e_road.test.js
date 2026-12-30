@@ -66,7 +66,7 @@ function stands(over = {}) {
     modes: { mode: 'exterior' }, span: 1, amGroupRollOwner, online: null, player: { feetAt: () => [0, 0, 0], isPlayerSwimming: false },
     partyNear: () => [], walkMode: true, playerSpawned: true, intermittentEnemySpawn: () => ({ mobileType: over.mobileType ?? M.Rat }), _lastEncMinutes: 0,
     playerEntity: { isResting: false, level: over.level ?? 10 }, _musicInLocationRect: () => false, maps: { getClimateIndex: () => 0 }, playerTravelPixel: () => ({ x: 0, y: 0 }),
-    SOLITARY_TYPES, partyExtraFoes, partySize: () => 1, effectiveLevel: (e) => e?.level ?? 1,
+    SOLITARY_TYPES, partyExtraFoes, partySize: () => 1, effectiveLevel: (e) => e?.level ?? 1, rareSpawnShare: () => 0,
     _standEncounterFoe: (hit) => out.push(hit.mobileType), playerFeet: [0, 0, 0],
     revenantToReturn: () => null, now: 0, sharedClockOn: () => false, worldMinutes: () => 0, spawns: true,
     wildHere: () => false, tierRing: () => 0, WILD_GIANT: 16,   // not on a tiered ground here

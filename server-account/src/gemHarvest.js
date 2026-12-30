@@ -4,11 +4,14 @@
 // decision, the counts and the experience are every harvest's (professions.js harvestNode). The part has two switches
 // (src/net/jewelParts.js): `gemVeins` for the veins and the trees, `unknownGems` for what they hide.
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, amberTree, dungeonGemVein, gemVein } from '../../src/net/gemNodes.js';
-import { gemFinds, gemXpTier, unknownGemFind } from '../../src/net/gemVeins.js';
-import { TREE_YIELD, treeYield } from '../../src/net/nodeLaw.js';
+import { gemFinds, gemXpTier, gemsInVein, unknownGemFind } from '../../src/net/gemVeins.js';
+import { TREE_YIELD, treeYield, wholeYield } from '../../src/net/nodeLaw.js';
+import { NO_GIFTS, favouredGem, giftShare } from '../../src/net/toolGifts.js';
 import { ENEMY_GEM_SHARE_PART } from '../../src/net/jewelParts.js';
 import { jewelParts } from './jewelParts.js';
 import { isDeveloper } from './titles.js';
+
+/** @typedef {import('../../src/net/toolGifts.js').ToolGifts} ToolGifts */
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
@@ -98,8 +101,8 @@ export async function gemHarvestReads(ctx, player, env, character) {
 /**
  * The gem node `n` names, by the law, or null where none stands there.
  * @param {{ kind: string, x?: number, y?: number, dungeon?: number, day: number, slot: number }} n a parsed node id
- * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, prospector: boolean, tables: any }} ground
- *   `prospector` whether the miner is one, who finds twice as many veins
+ * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, prospector: boolean, tables: any, rareShare?: number }} ground
+ *   `prospector` whether the miner is one, who finds twice as many veins, `rareShare` what Rare spawns gave the node's roll
  */
 export function gemNodeOf(n, ground) {
   if (n.kind === DEEP_GEM_VEIN)
@@ -118,12 +121,17 @@ export function gemNodeOf(n, ground) {
 /**
  * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
  * Amber stands beside its logs, and the extra low gems of a richer one come last. Its quality's tier sets the rank it
- * asks, and its experience is reckoned at the gatherer's own best tier. `dice()` is the service's, a unit a call.
+ * asks, and its experience is reckoned at the gatherer's own best tier. `tool` is what the equipped tool gives: a
+ * Pick-Axe's Gem Yield and Gem Quality, a Wood-Axe's Yield on the logs and Rare Finds on the Amber's grade. `dice()` is
+ * the service's, a unit a call.
  * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
- * @param {{ rank: number, march: boolean, tideMult: number }} worker @param {() => number} dice
+ * @param {{ rank: number, march: boolean, tideMult: number, tool?: ToolGifts }} worker @param {() => number} dice
  */
-export function gemHarvestGoods(n, found, { rank, march, tideMult }, dice) {
-  const finds = gemFinds({ kind: found.gem, vein: found.quality, rank }, dice);
+export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIFTS }, dice) {
+  const moreShare = giftShare(tool, 'gemYield');
+  const more = moreShare > 0 ? wholeYield(gemsInVein(found.quality) * moreShare, dice()) : 0;
+  const qualityShare = giftShare(tool, n.kind === AMBER_TREE ? 'toolFinds' : 'gemQuality');
+  const finds = gemFinds({ kind: found.gem, vein: found.quality, rank, more, qualityShare }, dice);
   const goods = {
     tier: found.quality.actTier,
     xpTier: gemXpTier(rank),
@@ -136,21 +144,25 @@ export function gemHarvestGoods(n, found, { rank, march, tideMult }, dice) {
   return {
     ...goods,
     material: /** @type {{ material: string }} */ (/** @type {any} */ (found)).material,
-    qty: treeYield({ roll: logs, march, tideMult }, dice()),
+    qty: treeYield({ roll: logs, march, tideMult, yieldShare: giftShare(tool, 'toolYield') }, dice()),
     gem: finds.gem,
   };
 }
 
 /**
  * The Unknown Gem a harvest of `found` gives, `{ type, id }`, or null: only while its switch is open, and only to a page
- * that carries its goods, for it is an item of the pack and never a count of the Stores.
+ * that carries its goods, for it is an item of the pack and never a count of the Stores. A Pick-Axe's Unknown Gem Find
+ * raises the chance, as a Wood-Axe's Rare Finds does at an Amber Tree, and its one favoured type comes more often.
  * @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
- * @param {{ unknowns: boolean, misses: number }} reads @param {boolean} carry @param {() => number} dice
+ * @param {{ unknowns: boolean, misses: number }} reads @param {{ carry: boolean, tool?: ToolGifts }} page
+ * @param {() => number} dice
  * @param {() => string} mintRecordId
  */
-export function unknownGemOf(found, { unknowns, misses }, carry, dice, mintRecordId) {
+export function unknownGemOf(found, { unknowns, misses }, { carry, tool = NO_GIFTS }, dice, mintRecordId) {
   if (!unknowns || !carry) return null;
-  const type = unknownGemFind({ vein: found.quality, misses }, dice);
+  // a tool has one of the two: Unknown Gem Find is a Pick-Axe's own, and it has no Rare Finds
+  const findShare = giftShare(tool, 'unknownGemFind') + giftShare(tool, 'toolFinds');
+  const type = unknownGemFind({ vein: found.quality, misses, findShare, favoured: favouredGem(tool) }, dice);
   return type === null ? null : { type, id: mintRecordId() };
 }
 

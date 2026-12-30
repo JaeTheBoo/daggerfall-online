@@ -777,6 +777,7 @@ import { tabStorage } from '../systems/appStorage.js';   // LEGACY1: a birth cro
 import { monthNames } from '../systems/gameDate.js';   // L10N3e: the month's name in the player's language, read when asked
 import { createBountyHost, bountyDungeonPixel } from './bountyHost.js';   // BOUNTY1: the town's bounty boards - the hunts, their packs, their purse
 import { standBountyDungeonPack } from './bountyDungeonPack.js';   // BOUNTY1: a bounty's pack underground, out of bootWorld (HOST-SPLIT)
+import { rareSpawnShare } from '../systems/gatheringGear.js';
 import { huntOnline } from './huntersMark.js';   // HUNTERS-MARK: the hunt's ledger, the bounty host's
 import { createWorldPartyPing } from './partyPingHost.js';   // PARTY-PING: a look's point for the party, and the floor route while one follows
 import { pingSubject, pingCrowd } from '../systems/party/partyPingCaption.js';   // PARTY-PING: the name under a look, a person and another player among them
@@ -10680,7 +10681,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         inLocationRect: _musicInLocationRect(),
         climateIndex: maps.getClimateIndex(playerTravelPixel().x, playerTravelPixel().y),
         fauna: maps.getFaunaBand?.(playerTravelPixel().x, playerTravelPixel().y),   // TESA-BIOME: past the Bay its zone's wild
-        playerLevel: effectiveLevel(playerEntity),   // SOFTCAP2: mentor mode - the group's encounters
+        playerLevel: effectiveLevel(playerEntity), rareAnimals: rareSpawnShare(playerEntity, 'body'),   // SOFTCAP2: mentor mode - the group's encounters; an equipped knife's rarer animals
       });
       if (hit && _m === 'exterior' && tierRing() && !wildHere() && hit.mobileType === WILD_GIANT) continue;   // Cyrodiil's giants are its eight Greater Giants (scenes/cyrodiilTiersHost.js), never a wanderer's roll
       // REVENANT: a due revenant may take an open-world roll instead - the player's own, whoever rolls the group's wanderers

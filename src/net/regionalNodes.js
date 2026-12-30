@@ -180,10 +180,11 @@ function heldOn(kind, climate, region, tables) {
  * @param {'vein' | 'tree'} kind @param {number} climate @param {number | null} region
  * @param {boolean} [surveyed] a Surveyor's own vein: every chance the tables' `surveyor` times
  * @param {RegionalTables} [tables] the tables the roll draws by
+ * @param {number} [rareShare] what Rare spawns adds, beside a Surveyor's own raise: 0.2 for a fifth of the chance
  * @returns {Array<{ material: string, tier: number, chance: number, index: number }>}
  */
-export function regionalDraws(kind, climate, region, surveyed = false, tables = REGIONAL_DEFAULTS) {
-  const raise = surveyed ? tables.surveyor : 1;
+export function regionalDraws(kind, climate, region, surveyed = false, tables = REGIONAL_DEFAULTS, rareShare = 0) {
+  const raise = (surveyed ? tables.surveyor : 1) + rareShare;
   return heldOn(kind, climate, region, tables)
     .map(({ resource, index }) => {
       const { material, tier, chance } = /** @type {MaterialResource} */ (resource);

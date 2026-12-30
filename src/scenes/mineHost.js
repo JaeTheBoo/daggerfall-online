@@ -32,6 +32,7 @@
 // harvest (`ask`) to the service.
 // ═══════════════════════════════════════════════════════════════════
 import { veins, boulders, nodeKey, VEIN_TABLES, dungeonVeins, dveinKey } from '../net/nodeLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
 import { tierOpen, TIER_RANKS, PROF_RANK_MAX, pickAxeBand, minedMaterial, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS, SURVEYOR } from '../net/professionLaw.js';
 import { natureStandsAt, groundAt, insideRocks } from '../world/terrain/terrainNature.js';   // NODE-CLEAR: the rock check's one home
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
@@ -261,12 +262,13 @@ export function nodePlacer({ samples, tilemap, locationRect = null, rocks = [], 
  * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
  * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
  * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its
+ * tables, and what the pick equipped then gave it of Rare spawns.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean, rareShare?: number,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
  */
-export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
+export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, rareShare = 0, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
   const out = [];
   const { claim, onStone, spaced, taken, veinAt } = nodePlacer({ samples, tilemap, locationRect, rocks, near, verge, beach });
   // ROCK-FOOT: the boulders claim their pieces first - a vein with no piece left stands on the stone beside the field, a
@@ -289,7 +291,7 @@ export function standMineNodes({ px, py, day, seed = day, w, tables, climate, re
     stones.push({ key: nodeKey({ kind: 'boulder', x: px, y: py, day, slot: b.slot, w }), what: 'boulder', slot: b.slot, tier: b.tier, material: b.material, local, rock, lift: BOULDER_LIFT });
   }
   if (VEIN_TABLES[climate]) {
-    for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, surveyed })) {
+    for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, surveyed, rareShare })) {
       const half = MINE_MARKS.vein.w / 2;
       const at = veinAt(v, half, !fields);   // STONE-HEAPS: apart where no rock field stands
       if (!at) continue;
@@ -462,7 +464,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
   return {
     id: 'mine',
     professions: Object.freeze(['mining']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, specs, entry, near }) {
       const stone = {
         samples: entry.samples, tilemap: entry.tilemap, locationRect: entry.locationRect ?? entry.wodSite ?? null, rocks: entry.rocks ?? [],   // AUDIT 29 C8
         near: near ?? [],   // ROCK-NEAR: the neighbours' pieces reaching in
@@ -472,7 +474,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
       const surveyed = specs?.('mining')?.[100] === SURVEYOR;   // a Surveyor's veins find the rare ores twice as often
       const fields = inBay(px, py);   // STONE-HEAPS: the rock fields stand on the Bay alone (pixelBuild.js TAMRIEL2)
       // no seed: the character's home rolled no veins or boulders here, and a Motherlode stands all the same
-      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, surveyed, fields, ...stone });
+      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, surveyed, rareShare: spawnShareFor(shares, 'vein'), fields, ...stone });
       // PROF2b: a Motherlode standing on this pixel, clear of its veins and boulders
       const here = lodes?.standingOn?.(px, py) ?? [];
       return here.length ? [...nodes, ...standMotherlodes({ lodes: here, ...stone, taken: nodes.map((n) => n.local) })] : nodes;

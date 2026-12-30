@@ -27,8 +27,8 @@ const PROSPECTOR_VEINS = 2;
 const EDGE = 0.04;
 
 /**
- * A square's ground as a gem node reads it.
- * @typedef {{ x: number, y: number, day: number, seed?: number, climate: number, region?: number | null, confirmed?: boolean, jungle?: boolean, prospector?: boolean, tables?: { gems?: import('./gemTables.js').GemTables } }} GemGround
+ * A square's ground as a gem node reads it. `rareShare` is what Rare spawns gave the square's roll (toolGifts.js).
+ * @typedef {{ x: number, y: number, day: number, seed?: number, climate: number, region?: number | null, confirmed?: boolean, jungle?: boolean, prospector?: boolean, rareShare?: number, tables?: { gems?: import('./gemTables.js').GemTables } }} GemGround
  * @typedef {{ slot: number, u: number, v: number, gem: string, quality: import('./gemVeins.js').GemQuality }} GemNode
  */
 
@@ -46,14 +46,14 @@ const tableOf = (/** @type {GemGround['tables']} */ tables) => tables?.gems ?? G
 const countOf = (average, chance) => Math.floor(average) + (chance < average % 1 ? 1 : 0);
 
 /** @param {string} kind @param {GemGround} ground @param {number} slot @param {string} gem @returns {GemNode} */
-function nodeAt(kind, { x, y, day, seed = day }, slot, gem) {
+function nodeAt(kind, { x, y, day, seed = day, rareShare = 0 }, slot, gem) {
   const along = (/** @type {number} */ roll) => EDGE + (1 - 2 * EDGE) * unit(kind, x, y, seed, slot, roll);
   return {
     slot,
     u: along(ROLL.east),
     v: along(ROLL.north),
     gem,
-    quality: gemQualityAt(unit(kind, x, y, seed, slot, ROLL.quality)),
+    quality: gemQualityAt(unit(kind, x, y, seed, slot, ROLL.quality), rareShare),
   };
 }
 

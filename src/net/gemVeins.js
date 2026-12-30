@@ -5,7 +5,7 @@
 // page reads the qualities for its rocks and its words. Pure: odds and dice in, answers out.
 import { GEM_GRADES, gemId } from '../systems/loot/gemGrades.js';
 import { topTierOf } from './professionLaw.js';
-import { pickByWeight } from './commonDraws.js';
+import { pickByWeight, raisedOdds } from './commonDraws.js';
 
 /**
  * A vein's quality: its weight among the veins, the low gems it adds, its own chance of an Unknown Gem, the tier it is
@@ -61,11 +61,27 @@ export const GEM_QUALITIES = Object.freeze([
 /** A quality by its id, or null. @param {unknown} id */
 export const gemQualityOf = (id) => GEM_QUALITIES.find((row) => row.id === id) ?? null;
 
-/** The quality a vein's roll `unit` (in [0, 1)) gives. @param {number} unit */
-export const gemQualityAt = (unit) => pickByWeight(GEM_QUALITIES, unit);
+/** The qualities as a draw takes them. */
+const QUALITY_ROWS = Object.freeze(GEM_QUALITIES.map((row) => ({ row, weight: row.weight })));
+/** Whether a vein is one of the two that give more than its gem. @param {GemQuality} vein */
+const isRich = (vein) => vein.extras > 0;
+/** The quality a vein's roll `unit` (in [0, 1)) gives. `rareShare` is what Rare spawns adds to the odds of the two richer
+ *  ones. @param {number} unit @param {number} [rareShare] */
+export const gemQualityAt = (unit, rareShare = 0) => pickByWeight(raisedOdds(QUALITY_ROWS, isRich, rareShare), unit).row;
 
-/** A vein's odds of each grade at `rank`, in GEM_GRADES' order, in per cent. @param {GemQuality} vein @param {number} rank */
-export function gradeOdds(vein, rank) {
+/** The two best grades, which Gem Quality favours. @param {number} grade a place in GEM_GRADES */
+const isBestGrade = (grade) => grade >= GEM_GRADES.indexOf('flawless');
+/** Odds of each grade with those of the two best raised by `share` of what they are. @param {readonly number[]} odds @param {number} share */
+const favouringBest = (odds, share) =>
+  raisedOdds(
+    odds.map((weight, row) => ({ row, weight })),
+    isBestGrade,
+    share,
+  ).map(({ weight }) => weight);
+
+/** A vein's odds of each grade at `rank`, in GEM_GRADES' order, in per cent. `qualityShare` is what a tool's Gem Quality
+ *  adds to Flawless and Perfect. @param {GemQuality} vein @param {number} rank @param {number} [qualityShare] */
+export function gradeOdds(vein, rank, qualityShare = 0) {
   const held = Math.min(ODDS_RANKS[ODDS_RANKS.length - 1], Math.max(ODDS_RANKS[0], rank));
   const next = Math.max(
     1,
@@ -73,7 +89,8 @@ export function gradeOdds(vein, rank) {
   );
   const [from, to] = [ODDS_RANKS[next - 1], ODDS_RANKS[next]];
   const along = (held - from) / (to - from);
-  return vein.odds[next - 1].map((odds, grade) => odds + (vein.odds[next][grade] - odds) * along);
+  const odds = vein.odds[next - 1].map((low, grade) => low + (vein.odds[next][grade] - low) * along);
+  return favouringBest(odds, qualityShare);
 }
 
 /** The grade a roll `unit` (in [0, 1)) lands on over `odds`, in GEM_GRADES' order: never one with no chance.
@@ -91,16 +108,19 @@ const EXTRA_GRADES = 2;
 
 /**
  * What a vein of `kind` gives a gatherer of `rank`: its gem, and its extra ones, always Chipped or Flawed at the vein's
- * own odds of the two, all of one grade. `dice()` is the service's, a unit a call: the gem's grade, then the extras'.
- * @param {{ kind: string, vein: GemQuality, rank: number }} found @param {() => number} dice
+ * own odds of the two, all of one grade. A tool's Gem Yield adds `more` of them, and its Gem Quality raises the gem's own
+ * grade. `dice()` is the service's, a unit a call: the gem's grade, then the extras'.
+ * @param {{ kind: string, vein: GemQuality, rank: number, more?: number, qualityShare?: number }} found @param {() => number} dice
  * @returns {{ gem: string, extra: string | null, extraQty: number }}
  */
-export function gemFinds({ kind, vein, rank }, dice) {
-  const odds = gradeOdds(vein, rank);
-  const gem = gemMaterial(kind, gradeAt(odds, dice()));
-  if (vein.extras === 0) return { gem, extra: null, extraQty: 0 };
-  return { gem, extra: gemMaterial(kind, gradeAt(odds.slice(0, EXTRA_GRADES), dice())), extraQty: vein.extras };
+export function gemFinds({ kind, vein, rank, more = 0, qualityShare = 0 }, dice) {
+  const gem = gemMaterial(kind, gradeAt(gradeOdds(vein, rank, qualityShare), dice()));
+  const extraQty = vein.extras + more;
+  if (extraQty === 0) return { gem, extra: null, extraQty };
+  return { gem, extra: gemMaterial(kind, gradeAt(gradeOdds(vein, rank).slice(0, EXTRA_GRADES), dice())), extraQty };
 }
+/** How many gems a vein of a quality holds. @param {GemQuality} vein */
+export const gemsInVein = (vein) => 1 + vein.extras;
 
 /** The tier a gem vein's experience is reckoned at: the gatherer's own best, as a herb's is, whatever its quality.
  *  @param {number} rank */
@@ -111,14 +131,20 @@ export const UNKNOWN_GEM_TYPES = Object.freeze(['weapon', 'technique', 'armour',
 /** What each vein with no Unknown Gem adds to the next one's chance, until one is found. */
 export const UNKNOWN_GEM_STEP = 0.005;
 
-/** The chance that `vein` gives an Unknown Gem after `misses` veins that gave none.
- *  @param {GemQuality} vein @param {number} misses */
-export const unknownGemChance = (vein, misses) => Math.min(1, vein.unknown + UNKNOWN_GEM_STEP * Math.max(0, misses));
+/** The chance that `vein` gives an Unknown Gem after `misses` veins that gave none. `findShare` is what a tool adds to the
+ *  vein's own chance, beside what the misses add. @param {GemQuality} vein @param {number} misses @param {number} [findShare] */
+export const unknownGemChance = (vein, misses, findShare = 0) =>
+  Math.min(1, vein.unknown * (1 + findShare) + UNKNOWN_GEM_STEP * Math.max(0, misses));
+
+/** The four types as a draw takes them, each as likely as the next. */
+const TYPE_ROWS = Object.freeze(UNKNOWN_GEM_TYPES.map((row) => ({ row, weight: 1 })));
 
 /** The type of the Unknown Gem a vein gives, or null for none: two dice, the find's and the type's.
- *  @param {{ vein: GemQuality, misses: number }} found @param {() => number} dice @returns {string | null} */
-export function unknownGemFind({ vein, misses }, dice) {
-  const found = dice() < unknownGemChance(vein, misses);
-  const type = UNKNOWN_GEM_TYPES[Math.floor(dice() * UNKNOWN_GEM_TYPES.length)];
+ *  @param {{ vein: GemQuality, misses: number, findShare?: number, favoured?: { type: string, share: number } | null }} found
+ *    `favoured` the type a tool finds more of, and by what share @param {() => number} dice @returns {string | null} */
+export function unknownGemFind({ vein, misses, findShare = 0, favoured = null }, dice) {
+  const found = dice() < unknownGemChance(vein, misses, findShare);
+  const types = raisedOdds(TYPE_ROWS, (type) => type === favoured?.type, favoured?.share ?? 0);
+  const type = pickByWeight(types, dice()).row;
   return found ? type : null;
 }

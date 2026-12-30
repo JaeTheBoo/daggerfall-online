@@ -983,6 +983,18 @@ export function createHomeSession({
       return typeof f.v === 'string' ? { ok: true, v: f.v } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
+     * The home's word on the gathering tool equipped in `slot`, for a harvest (homeSpawns.js). Answers `{ ok: true, v }`,
+     * or `{ ok: false, why }` as `gain` does, `none` where that tool gives a harvest nothing. @param {number} slot
+     */
+    async toolWord(slot) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'tool', q, s: slot });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'tooled' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return typeof f.v === 'string' ? { ok: true, v: f.v } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
      * A loiter's whole hours told to the home (net/realm/heldClock.js heldLoitered), which counts them for a training
      * session's wait. Answers `{ ok: true }`, or `{ ok: false, why }` as `gain` does. @param {number} hours
      */

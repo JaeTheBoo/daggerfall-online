@@ -30,7 +30,7 @@ export const WIND_HOLD_S = 4;
 
 /**
  * @param {{ rank?: number, band?: number, angler?: boolean, hour?: number, storm?: boolean, gentle?: boolean,
- *   rng?: () => number, schoolAt?: ((m: number) => (0|1|null)) | null, onTug?: (() => void) | null }} o `band` the
+ *   rng?: () => number, schoolAt?: ((m: number) => (number|null)) | null, onTug?: (() => void) | null }} o `band` the
  *   attribute band's widening (professionLaw actBand); `hour` the game clock's hour at the cast; `schoolAt(m)` - which
  *   of the day's schools a cast of `m` metres lands in, or null; `onTug` - the floats dip (the host's buzz, TI2)
  */
@@ -72,7 +72,7 @@ export function createFishAct({
     haulS: 0,
     slipped: false,
     /** the school the cast landed in, or null */
-    school: /** @type {0|1|null} */ (null),
+    school: /** @type {number|null} */ (null),
     wasHeld: true,
   };
   /** The net comes in: a full net (clean) or a plain one. */

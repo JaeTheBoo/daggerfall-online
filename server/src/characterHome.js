@@ -78,7 +78,8 @@ import { questGearEnded } from './homeQuestGear.js';
 import { metricsAround, metricsAnswer, metricsClaims, metricsGained, metricsPacked, metricsActed, metricsLooted, metricsDeath, metricsNote, metricsPurse } from './homeMetrics.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { loiterTold } from './homeLoiter.js';
-import { spawnStood, spawnsAsked, vouchAsked } from './homeSpawns.js';
+import { spawnStood, spawnsAsked, toolAsked, vouchAsked } from './homeSpawns.js';
+import { toolsWorn } from './homeTools.js';
 import { spawnPixelOk } from '../../src/net/realm/spawnLaw.js';
 import { sheetsServed } from './homeSheets.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
@@ -616,8 +617,8 @@ export class Character {
     this.acting = null;
     /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
     this.actDone = Promise.resolve();
-    /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[], held: unknown }} the save held's skills and clock, read once a save */
-    this.sheet = { text: null, skills: [], mastered: [], uses: [], held: null };
+    /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[], held: unknown, tools: Map<number, any> }} the save held's skills, clock and equipped gathering tools, read once a save */
+    this.sheet = { text: null, skills: [], mastered: [], uses: [], held: null, tools: new Map() };
   }
 
   /** The skills, masteries and uses of the save held: a use's weighing must match them, and its count is placed on them. @param {any} h */
@@ -634,6 +635,7 @@ export class Character {
       mastered: list(save?.masteredSkills),
       uses: list(save?.skillUses),
       held: save?.held ?? null,
+      tools: toolsWorn(save),
     };
   }
   /** The uses the home holds: the save held's, with what waits placed in the server's slots. @param {any} h */
@@ -1890,6 +1892,7 @@ export class Character {
     if (m.t === 'loiter') return loiterTold(this, ws, m);
     if (m.t === 'spawn') return spawnsAsked(this, ws);
     if (m.t === 'vouch') return vouchAsked(this, ws, m);
+    if (m.t === 'tool') return toolAsked(this, ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {

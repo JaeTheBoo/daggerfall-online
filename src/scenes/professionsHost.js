@@ -54,6 +54,7 @@ import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { pieceQuality, reforgeEssence, temperRecipeOf, temperRefusal } from '../net/temperLaw.js';
 import { plaqueActionFor, plaqueStep } from '../systems/quickLoot.js';
 import { playerEntity } from '../characters/playerEntity.js';
+import { onToolsChanged } from '../systems/gatheringGear.js';
 import { professionName, smeltRecipe, stockOf, trackOf } from '../net/professionLaw.js';
 import { workStation } from '../net/stationLaw.js';
 import { workDoneText, workHeldText, workStationOf } from './workStations.js';
@@ -182,6 +183,7 @@ export function createProfessionsHost(host) {
       setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
       const recordLacks = createRecordLacks(realmSession);
+      onToolsChanged(playerEntity, () => saveSoon.changed());   // the home signs what the equipped tool gives by the save it holds
       createGemReturn({ player: playerEntity, say: (text) => townTalk.say(text), changed: () => saveSoon.changed() }).start();
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });

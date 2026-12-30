@@ -26,6 +26,7 @@
 //   systems/chopAct.js; the Wood-Axe draws DFU's War Axe in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
 import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
@@ -113,15 +114,16 @@ export function treeClaims({ forest = null, rocks = [] }) {
  * `flat` the forest flat it is (`{ id, group, i, x, y, z }`). A pixel whose forest holds no tree flat stands none.
  * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
  * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its
+ * tables, and what the axe equipped then gave it of Rare spawns.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean, rareShare?: number,
  *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
  *   rocks?: number[][], claim?: (x: number, z: number) => any }} p `claim` the forest's, where another law takes trees of it too
  */
-export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [], claim = treeClaims({ forest, rocks }) }) {
+export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, rareShare = 0, forest = null, rocks = [], claim = treeClaims({ forest, rocks }) }) {
   const out = [];
   if (!WOOD_TABLES[climate]) return out;
-  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
+  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle, rareShare })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
     const best = claim(t.u * TERRAIN_SIZE, t.v * TERRAIN_SIZE);
     if (!best) break;
     out.push({
@@ -219,10 +221,10 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
   return {
     id: 'tree',
     professions: Object.freeze(['logging']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, entry, near }) {
       if (seed === null) return [];   // the character's home rolled no trees here: the forest stands whole
       const claim = treeClaims({ forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR
-      const law = { px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, claim };   // AUDIT TESA II J5
+      const law = { px, py, day, seed, w, tables, rareShare: spawnShareFor(shares, 'tree'), climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, claim };   // AUDIT TESA II J5
       const nodes = standTrees(law);
       return book.regional?.gemVeinsOpen?.() ? [...nodes, ...standAmberTrees({ ...law, forest: entry.forest ?? null, lift: TRUNK_LIFT })] : nodes;
     },

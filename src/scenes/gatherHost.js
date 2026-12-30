@@ -77,6 +77,8 @@ import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyp
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gathererWord } from '../systems/loot/supportPowers.js';
+import { rareSpawnShare, toolWordAt } from '../systems/gatheringGear.js';
+import { createNodeRegrowth } from './nodeRegrowth.js';
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
 import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
@@ -606,11 +608,11 @@ export function createGatherHost(deps) {
     // day, and none (`seed` null) where it rolled none; its fishing schools and Motherlodes stand all the same
     const roll = spawnsTold() ? spawnRollAt(entry.px, entry.py) : null;
     const todays = roll?.d === day ? roll : null;
-    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };
+    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w, shares: todays.shares } : { seed: null };
     // by the regional tables in force when the roll's half hour began; a book that keeps no versions, the code's own
     const tables = book.regional ? book.regional.tablesAt(rollStartMs(day, rolled.w)) : REGIONAL_DEFAULTS;
     // the game server reads every pixel's ground, so each one stands its whole law (net/nodeLaw.js)
-    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
+    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry), netShare: rareSpawnShare(deps.entity(), 'haul') };   // ROCK-NEAR
     // each kind sees the nodes stood before its own (`stood`), so a gem vein keeps clear of the ore
     for (const k of kinds) rec.nodes.push(...k.nodesOf({ ...ctx, stood: rec.nodes }).map((n) => ({ ...n, kind: k.id })));
     // SETTLE-STAND (FIELD BUGS 2026-10-01): a node of the ground on a settlement's ground is never worked there - its act
@@ -717,6 +719,8 @@ export function createGatherHost(deps) {
     if (!n || n.kind === 'body' || n.kind === 'haul') return;   // PROF7: a body stands nothing of the host's (it is DFU's corpse); PROF8: nor a haul
     if (n.dungeon !== undefined) { if (dungeon?.id === n.dungeon) standDungeon(); } else restandAt(n.x, n.y);
   }
+
+  const regrowth = createNodeRegrowth({ say: (text) => hud.toast(text), restand: restandNode });
 
   // ─── THE TARGET ────────────────────────────────────────────────────
   const worldOf = (s, n) => {
@@ -870,7 +874,7 @@ export function createGatherHost(deps) {
     if (!a) return false;
     if (a.refused) { hud.toast(a.refused); return false; }
     act = { ...a, node: t.node, px: t.px, py: t.py, dungeon: t.dungeon, interior: !!t.interior, loose: !!t.loose, info: t.info, world: t.world };
-    askVoucher(act);
+    askHome(act);
     follow = null;   // GATHER-FEEL: the new act's tool is the hand's now (AUDIT GATHER-FEEL LANDING: a last swing still running lands all the same - `swings`)
     // VEIN-CRACKS: a cracking node worked - its flats stood apart, before its first blow lands (a dungeon's are already)
     if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
@@ -879,11 +883,14 @@ export function createGatherHost(deps) {
     chipLeft = CHIP_S;
     return true;
   }
-  /** The home's voucher for the roll act `a`'s node stands on, asked as the act starts and kept on it for its harvest.
-   *  A node of the day's own nodes, or of a roll the home no longer tells, asks none. @param {any} a */
-  function askVoucher(a) {
+  /** The home's words for act `a`'s harvest, asked as the act starts and kept on it: what the equipped tool gives, and the
+   *  voucher for the roll its node stands on. A node of the day's own nodes, or of a roll the home no longer tells, asks
+   *  no voucher. @param {any} a */
+  function askHome(a) {
     const n = parseNodeKey(a.node?.key);
-    if (n?.w === undefined) return;
+    if (!n) return;
+    toolWordAt(deps.entity(), n.kind, deps.nowMs()).then((word) => { if (word) a.toolWord = word; }, () => {});
+    if (n.w === undefined) return;
     const roll = spawnRollAt(n.x, n.y);
     if (!roll || roll.d !== n.day || roll.w !== n.w) return;
     spawnVoucherFor(roll, deps.nowMs()).then((v) => { if (v) a.voucher = v; }, () => {});
@@ -923,6 +930,7 @@ export function createGatherHost(deps) {
       // hold of it (`held`); no kind named one, and no carried harvest ever cut the count to the pack
       ...(actMaterial(a) ? { material: actMaterial(a) } : {}),
       ...(typeof a.voucher === 'string' ? { v: a.voucher } : {}),   // the home's word that the character stood by the node's roll
+      ...(typeof a.toolWord === 'string' ? { tool: a.toolWord } : {}),   // and its word on what the equipped tool gives
     }).then((r) => answered(a, r, before), () => {});
     // GATHER-SPEED (2026-10-11, Mac: "look at gathering minigame performance and how the server affects it/slows down"):
     // THE NODE GOES WITH THE ACT. The book counts the harvest from the ask (net/profBook.js `gone`: taken, or being
@@ -1003,6 +1011,7 @@ export function createGatherHost(deps) {
       // PROF4: the node's fall (fell) - GATHER-SPEED: once, at the act's end where it went then (fallNow)
       if (a && !a.loose && !a.fell && !a.landing && k?.gone(a.node)) fell(a, k);   // PROF7: a body stands nothing of the host's to stand again; GATHER-FEEL: a blow in the air lands first
       else if (!a && nodeKeyOf) restandNode(nodeKeyOf);
+      if (d.regrown === true) regrowth.grewBack(d.node);
       return;
     }
     // GATHER-SAID: every kept act says so (a flag once a session left the second slow answer silent), and why
@@ -1288,8 +1297,9 @@ export function createGatherHost(deps) {
       // Seasonal Eye, the herbs out of season - stands the pixels again; the patches waited for the next state read or the
       // day's turn, and named another herb than the service rolled
       // MINE-PERKS: and Mining 100's Surveyor, whose veins on unconfirmed ground stand their climate's whole table
-      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}` : standSpecs;
+      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}|${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;   // and the net's schools
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
+      regrowth.step(dt);
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
       if (book.state.open !== true) {
         if (act) { letGo(act); act.act.cancel(); act = null; }   // AUDIT 29 C5: shut mid-act - the act ends (the swing was held off, the tool in the hand); GATHER-FEEL: its blows with it; VEIN-CRACKS: its cracks close

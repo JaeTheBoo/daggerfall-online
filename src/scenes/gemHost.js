@@ -6,6 +6,7 @@
 import { DEEP_GEM_VEIN, GEM_VEIN, dungeonGemVein, gemVeins } from '../net/gemNodes.js';
 import { gemMaterial } from '../net/gemVeins.js';
 import { dungeonNodeKey, nodeKey } from '../net/nodeLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
 import { hashKey } from '../net/wire.js';
 import {
   GROUND_WHERE,
@@ -171,10 +172,11 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
   return {
     id: 'gem',
     professions: Object.freeze(['mining']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near, stood }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, specs, entry, near, stood }) {
       if (seed === null || !isOpen()) return [];
       const { climate, region } = info;
-      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs) };
+      const rareShare = spawnShareFor(shares, GEM_VEIN);
+      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs), rareShare };
       return standGemVeins(law, {
         samples: entry.samples,
         tilemap: entry.tilemap,
