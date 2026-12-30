@@ -12,7 +12,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, harderEnemies: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, toolAffixes: string, harderEnemies: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -30,6 +30,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     chainArmour: String(parts.chainArmour.value),
     spellCost: String(parts.spellCost.value),
     newAffixes: String(parts.newAffixes.value),
+    toolAffixes: String(parts.toolAffixes.value),
     harderEnemies: String(parts.harderEnemies.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
@@ -42,8 +43,8 @@ export async function gemSwitches({ db, primary = db, nowS }) {
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
 /** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
- *  tried for, the stations make mail and Brigandine, worn armour adds spell cost, new gear rolls the newer affixes and new
- *  enemies are built harder, and the enemies' share of gems. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+ *  tried for, the stations make mail and Brigandine, worn armour adds spell cost, new gear rolls the newer affixes and
+ *  tools their own, new enemies are built harder, and the enemies' share of gems. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
@@ -53,6 +54,7 @@ export async function gemWordOf(ctx, player, env) {
     chain: openTo(switches.chainArmour, player, env),
     spellCost: openTo(switches.spellCost, player, env),
     newAffixes: openTo(switches.newAffixes, player, env),
+    toolAffixes: openTo(switches.toolAffixes, player, env),
     harderEnemies: openTo(switches.harderEnemies, player, env),
     enemyShare: switches.enemyGems,
   };
@@ -63,6 +65,9 @@ export const gemCraftingOpen = async (ctx, player, env) => openTo((await gemSwit
 
 /** Whether what `player` makes and rerolls may take the newer affixes. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const newAffixesOpenTo = async (ctx, player, env) => openTo((await gemSwitches(ctx)).newAffixes, player, env);
+
+/** Whether `player` may make gathering tools with affixes. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const toolAffixesOpenTo = async (ctx, player, env) => openTo((await gemSwitches(ctx)).toolAffixes, player, env);
 
 /** Whether `player` may try for a socket, and make or use a Socket Kit. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const socketsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).sockets, player, env);

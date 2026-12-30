@@ -80,11 +80,13 @@ import { rriVariantWord, rriNativeMaterialValue } from '../roleplayRealismItems/
 import { familyOfNative, MATERIAL_FAMILY } from '../armorMaterials.js';   // ARMOR-LEAN: leather, chain or plate
 import { pieceSpellCost } from '../../combat/armourSpellCost.js';
 import { armourCostOn } from '../../net/armourCostSwitch.js';
-import { newAffixesOpen } from '../../net/newAffixSwitch.js';
+import { newAffixesOpen, toolAffixesOpen } from '../../net/newAffixSwitch.js';
+import { isGatheringTool } from '../../characters/gatheringSlots.js';
 import { LANGUAGES, specialWeight } from './supportAffixes.js';
 import { ATTRIBUTE_SUFFIXES } from './affixShape.js';
 import { NEWER_KINDS, NEWER_RANGES, NEWER_WORTH, isNewerKind } from './newerAffixes.js';
 import { lineShare } from './damageAffixes.js';
+import { TOOL_KINDS, TOOL_LEGENDARIES, TOOL_RANGES, TOOL_WORTH, isToolKind, toolShare } from './toolAffixes.js';
 import { recipeById, MASTERWORK } from '../../net/recipeLaw.js';   // NAME-KEPT: a crafted piece's base - a jewel's recipe name, a Masterwork's mark (the Worker's law too; it imports no loot)
 import { STAT_KEYS_ORDER } from '../statMods.js';
 import { SKILL_NAMES, SKILL_COUNT, SKILLS, MAGIC_SKILLS } from '../skills.js';
@@ -104,7 +106,7 @@ import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLAT
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
 import { TRADEOFF_IDS } from './tradeoffPicks.js';
 import { socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
-import { strengthRange, isStrength, openGemLists, gemAffixKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
+import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
 import { tradeoffWords } from './tradeoffWords.js';
 import { pickByWeight } from '../../net/commonDraws.js';
 import { TECHNIQUE_IDS, TECHNIQUE_BANDS, TECHNIQUE_PER_MILLE, techniqueById, techniquesFor, techniqueBrief, techniqueParts } from '../../combat/technique/techniqueRoster.js';   // TECH1: a weapon's technique - the roster's one table (a leaf)
@@ -408,7 +410,8 @@ export const UNIQUE_WEIGHTS = Object.freeze({ base: 0, perTier: 0.35, cap: 6 });
  * find may carry `weights` of its own ({ base, perTier, cap }, per mille -
  * UNIQUE_WEIGHTS' shape) where the rarest-in-the-game curve is not its
  * rarity, and `final: true` rolls it in rollFinalFinds alone - the door's
- * very last draw (law 9).
+ * very last draw (law 9), where `mint` hears the source too. While `open`
+ * answers false the find has no chance and costs no draw.
  */
 export function registerUniqueFind(find) {
   if (!find?.id || typeof find.mint !== 'function') return _uniqueFinds.length;
@@ -421,7 +424,7 @@ export const uniqueFinds = () => _uniqueFinds.slice();
 
 /** Per mille that a qualifying source yields THIS find. */
 export function uniqueFindChance(find, { kind = 'corpse', tier = 0, boss = false, luck = 50 } = {}) {
-  if (!find || tier < (find.minTier ?? 4)) return 0;
+  if (!find || tier < (find.minTier ?? 4) || find.open?.() === false) return 0;
   const mult = boss ? SOURCE_MULT.boss : (SOURCE_MULT[kind] ?? 1);
   const luckMod = (Math.max(0, luck | 0) - 50) * 0.02;   // a hundredth of the tier roll's - luck helps, it does not hand it over
   const w = find.weights ?? UNIQUE_WEIGHTS;   // PELLETS-SCARCE: a find's own curve
@@ -467,7 +470,7 @@ export function rollFinalFinds(source, rolls = Math.random) {
   for (const find of _uniqueFinds) {
     if (find.final !== true) continue;
     const chance = uniqueFindChance(find, source);
-    if (chance > 0 && rolls() * 1000 < chance) out.push(...(find.mint(rolls) ?? []));
+    if (chance > 0 && rolls() * 1000 < chance) out.push(...(find.mint(rolls, source) ?? []));
   }
   return out;
 }
@@ -521,6 +524,7 @@ export const AFFIX_RANGES = Object.freeze({
   enchantment: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
   tradeoff: Object.freeze({ magic: [1, 1], rare: [1, 1], legendary: [1, 1] }),
   ...NEWER_RANGES,
+  ...TOOL_RANGES,
 });
 /** How many affixes a tier rolls: [min, max]. A Legendary's are its record's, and special ones up to {@link LEGENDARY_AFFIXES}. */
 export const AFFIX_COUNTS = Object.freeze({ magic: [1, 2], rare: [3, 4] });
@@ -651,6 +655,7 @@ export const AFFIX_KINDS = Object.freeze({
   tradeoff: Object.freeze({ slot: null, groups: Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]), params: TRADEOFF_IDS, crafted: true, found: true,
     word: () => '', label: (a) => tradeoffWords(a.param) }),
   ...NEWER_KINDS,
+  ...TOOL_KINDS,
 });
 /** The kinds the ladder's pools draw from, in their order - every kind but a technique (TECH1: its door's own pass) and
  *  the two only a gem gives. */
@@ -668,7 +673,7 @@ export const AFFIX_WORTH = Object.freeze({ damage: 40, armor: 60, weight: 15, st
   unburdened: 20,   // a Rare's 20% is 400 gold, beside a Rare focus's 420
   technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about
   enchantment: 600, tradeoff: 600,   // a Rare's found enchantment's worth (RARE_ENCHANT_WORTH)
-  ...NEWER_WORTH });
+  ...NEWER_WORTH, ...TOOL_WORTH });
 /** LOOT14: A GARMENT'S LINES ARE WORTH HALF - its slots carry no fight, and it weighs a quarter of a kilo to two and a
  *  half: at a weapon's price a Rare pair of Tights was the best gold a kilo in the game, against the Economy Arc's own
  *  pressure home (capacity). Its Rare enchantment is worth GARMENT_RARE_ENCHANT_WORTH where a weapon's is 600. */
@@ -695,9 +700,11 @@ const ROLLED_SKILLS = Object.freeze([...Array(SKILL_COUNT).keys()].filter((skill
  * @param {boolean} [languages] true for the law older crafted records mint by, where each language is a skill line
  */
 const rolledParams = (id, item, languages = false) => (id === 'skill' && !languages ? ROLLED_SKILLS : kindParams(id, item));
-/** The kinds a new line may be on a piece now, in the ladder's order: without the newer ones where their switch is off
- *  (src/net/newAffixSwitch.js). @param {any} item */
-const rollableKinds = (item) => AFFIX_IDS.filter((id) => kindGoesOn(id, item) && (!isNewerKind(id) || newAffixesOpen()));
+/** Whether new gear may roll a kind now: the newer ones and the tools' each have a switch (src/net/newAffixSwitch.js).
+ *  @param {string} id */
+const kindOpen = (id) => (isToolKind(id) ? toolAffixesOpen() : !isNewerKind(id) || newAffixesOpen());
+/** The kinds a new line may be on a piece now, in the ladder's order. @param {any} item */
+const rollableKinds = (item) => AFFIX_IDS.filter((id) => kindGoesOn(id, item) && kindOpen(id));
 
 const rangeInt = (min, max, rolls) => min + Math.floor(rolls() * (max + 1 - min));
 const pick = (list, rolls) => list[Math.floor(rolls() * list.length)];
@@ -724,7 +731,7 @@ export const _pickByLinesForTests = pickByLines;
  *  names, or one for a kind without params no held line is. */
 export function kindLines(id, item, held = [], languages = false) {
   const params = rolledParams(id, item, languages);
-  if (!params) return held.some((a) => a?.id === id) ? 0 : 1;
+  if (!params || AFFIX_KINDS[id].single) return held.some((a) => a?.id === id) ? 0 : 1;
   return params.filter((p) => !held.some((a) => a?.id === id && a.param === p)).length;
 }
 /** AFFIX-LINES: a kind's weight in a line's draw - a number kind's lines (kindLines); a kind that DOES something (LOOT4)
@@ -732,7 +739,7 @@ export function kindLines(id, item, held = [], languages = false) {
  *  the proc pass's even draw over its kinds (addProcLine) is this draw too. */
 export const drawWeight = (id, item, held = [], lean = armorLean(item), languages = false) => {
   const n = kindLines(id, item, held, languages);
-  return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) : n * (lean?.kinds[leanKind(id)] ?? 1) * lineShare(id);   // ARMOR-LEAN: a family's weight on a number kind
+  return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) : n * (lean?.kinds[leanKind(id)] ?? 1) * lineShare(id) * toolShare(id);   // ARMOR-LEAN: a family's weight on a number kind
 };
 
 /** LOOT1 (the Loot arc, bible/06-Systems/Loot-Arc.md - AUDIT-LR's second note: "a warhammer can roll +20 Impish ... a
@@ -940,10 +947,10 @@ export function rollAffixes(item, tier, rolls = Math.random, { byLines = true, l
     const free = rolledParams(id, item, languages).filter((p) => !taken.has(`${id}:${p}`));   // a garment's attribute is Personality alone
     if (id === 'standing') { const g = flat ? pick(free, rolls) : pickStanding(item, free, rolls); taken.add(`${id}:${g}`); return { id, param: g, value }; }   // LOOT14: a garment's standing leans to its dress
     const param = id === 'skill' && !flat ? pickSkill(item, free, rolls, fists) : leanedParam(lean, id, free, rolls);   // LOOT1: a skill leans to the item's own; ARMOR-LEAN: a stat or resistance to armour's family
-    taken.add(`${id}:${param}`);
+    taken.add(k.single ? id : `${id}:${param}`);
     return { id, param, value };
   };
-  const open = () => kinds.filter((id) => AFFIX_KINDS[id].params ? rolledParams(id, item, languages).some((p) => !taken.has(`${id}:${p}`)) : !taken.has(id));
+  const open = () => kinds.filter((id) => AFFIX_KINDS[id].params && !AFFIX_KINDS[id].single ? rolledParams(id, item, languages).some((p) => !taken.has(`${id}:${p}`)) : !taken.has(id));
   const own = item.group === 'Weapons' ? 'damage' : item.group === 'Armor' ? 'armor' : isGarment(item) ? 'standing' : null;   // LOOT14: a garment's own number is its standing
   for (let i = 0; i < count; i++) {
     let pool = open();
@@ -1361,7 +1368,7 @@ export const validImprint = (item) => item?.imprint === undefined
 
 /** DFU-shaped, but not DFU's - the pool is the port's own, so it is
  *  allowed to grow (registerLegendary, below). */
-export const allLegendaries = () => [...LEGENDARIES, ...WARDROBE_LEGENDARIES, ...ARCANE_LEGENDARIES, ..._customLegendaries];   // LOOT15: the wardrobe's six after the thirty; BAL9c: the arcane three after them
+export const allLegendaries = () => [...LEGENDARIES, ...WARDROBE_LEGENDARIES, ...ARCANE_LEGENDARIES, ...TOOL_LEGENDARIES, ..._customLegendaries];   // LOOT15: the wardrobe's six after the thirty; BAL9c: the arcane three after them
 /** The records an item may become.
  *
  *  `exclusive` SHADOWS the rest: a registered record that names its
@@ -1552,11 +1559,12 @@ export function applyRarity(item, tier, rolls = Math.random, legendaryPool = nul
   } else {
     affixes = rollAffixes(item, tier, rolls, { byLines, lean, fists, flat, languages });
     item.name = rarityName(item, tier, affixes);
-    if (tier === 'rare') enchantment = rareFlavour(RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery, rolls, fits);
+    if (tier === 'rare' && !isGatheringTool(item)) enchantment = rareFlavour(RARE_FLAVOURS[item.group] ?? RARE_FLAVOURS.Jewellery, rolls, fits);
   }
   item.rarity = tier;
   item.affixes = affixes;
-  if (tier === 'legendary') while (item.affixes.length < LEGENDARY_AFFIXES && addProcLine(item, rolls));
+  const addSpecial = isGatheringTool(item) ? addToolLine : addProcLine;
+  if (tier === 'legendary') while (item.affixes.length < LEGENDARY_AFFIXES && addSpecial(item, rolls));
   if (enchantment) item.enchantments = [{ type: enchantment.type, param: enchantment.param }];
   item.value = itemBaseValue(item) + affixesWorth(item.affixes, item) + (enchantment ? rareEnchantWorth(item) : 0);   // LOOT14: a garment's at half
   return item;
@@ -1636,7 +1644,7 @@ export function rollLootRarity(items, sourceIn, { rolls = Math.random, luck = 50
   moreSocketsPass(minted, rolls);   // GEM1: a weapon's own sockets and every piece's second, after every draw before them (law 9)
   items.push(...(_gemFind?.({ ...source, luck }, rolls) ?? []));   // GEM2: and a graded gem, last of all (systems/gems.js)
   techniquePass(minted, rolls);   // TECH1: a weapon's technique - after even GEM2's find (law 9: every draw above is the one it was)
-  items.push(...rollFinalFinds({ ...source, luck }, rolls));   // PELLETS-SCARCE: the final finds - the Dwemer Pellet - the door's last draw now, after the technique's
+  items.push(...rollFinalFinds({ ...source, luck, magicFind }, rolls));   // the final finds, the Dwemer Pellet and the gathering tools: the door's last draws
   return items;
 }
 /** GEM2 (bible/06-Systems/Gem-Sockets.md section 4): THE WORLD'S GEM FIND - registered by systems/gems.js, which owns the
@@ -1702,6 +1710,17 @@ export function addProcLine(item, rolls = Math.random, among = null) {
   const [lo, hi] = AFFIX_RANGES[id][item.rarity];
   const value = rangeInt(lo, hi, rolls);
   return layLine(item, k.params ? { id, param: pick(k.params, rolls), value } : { id, value });
+}
+/** Add an affix to a gathering tool, in place: one it can hold and does not, by the odds a found tool rolls it, in its
+ *  rarity's range, its price with it. Answers the line, or null when none is left. @param {any} item @param {() => number} rolls */
+function addToolLine(item, rolls) {
+  const kinds = rollableKinds(item).filter((id) => kindLines(id, item, item.affixes) > 0);
+  if (!kinds.length) return null;
+  const id = pickByLines(kinds, (kind) => drawWeight(kind, item, item.affixes), rolls);
+  const [low, high] = AFFIX_RANGES[id][item.rarity];
+  const value = rangeInt(low, high, rolls);
+  const { params } = AFFIX_KINDS[id];
+  return layLine(item, params ? { id, param: pick(params, rolls), value } : { id, value });
 }
 /** The chance, for a Magic or a Rare just minted at a source: one roll, then the line - never a second on a piece that
  *  carries one. Answers the line, or null. `on` and `among` are lastPass's. */
@@ -2249,7 +2268,7 @@ function reforgePool(item, index) {
   const ids = (was.technique ? ['technique'] : rollableKinds(item)).filter((id) => {
     const k = AFFIX_KINDS[id];
     if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== special) return false;
-    return k.params ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);
+    return k.params && !k.single ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);
   });
   return { ids, others, freeParams };
 }
@@ -2286,7 +2305,8 @@ export function gemRerollRows(item, index) {
     : (old.strength === 'prized' ? list?.prized : list?.common) ?? [];
   const held = item.affixes.filter((a) => a?.gem == null);
   const spellHeld = held.some((a) => a !== old && isSpellAffix(a));
-  return rows.filter((entry) => !held.some((a) => gemAffixKey(a) === gemAffixKey(entry)) && !(spellHeld && isSpellAffix(entry)));
+  const taken = held.filter((a) => a !== old).map(gemPlaceKey);
+  return rows.filter((entry) => gemAffixKey(entry) !== gemAffixKey(old) && !taken.includes(gemPlaceKey(entry)) && !(spellHeld && isSpellAffix(entry)));
 }
 /** Reroll one crafted affix, in place: another of its own list, at the strength it had, with a new value inside it. Its
  *  price, its name and an enchantment's row follow. @param {any} item @param {number} index @param {() => number} rolls */

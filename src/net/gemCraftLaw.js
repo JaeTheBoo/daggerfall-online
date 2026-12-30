@@ -8,7 +8,7 @@ import {
   gemListsFor,
   openGemLists,
   strengthRange,
-  gemAffixKey,
+  gemPlaceKey,
   isSpellAffix,
   isStrength,
   STRONGER,
@@ -17,6 +17,7 @@ import {
 } from '../systems/loot/gemAffixes.js';
 import { TRADEOFF_IDS } from '../systems/loot/tradeoffPicks.js';
 import { AFFIX_RANGES, CURSE_DRAWBACKS, curseParams } from '../systems/loot/lootRarity.js';
+import { isGatheringTool } from '../characters/gatheringSlots.js';
 import { TECHNIQUE_PER_MILLE, techniquesFor } from '../combat/technique/techniqueRoster.js';
 import { seededRng } from '../systems/wind/wind.js';
 import { pickByWeight } from './commonDraws.js';
@@ -80,7 +81,8 @@ export function gemIdOfKey(key) {
 const holdsSocket = (shape) => shape.group === 'Weapons' || shape.group === 'Armor' || shape.group === 'Jewellery';
 
 /**
- * The odds of one gem on a piece, of 100. Where the gem has no Prized affix for that gear, its share goes to Strong.
+ * The odds of one gem on a piece, of 100. Where the gem has no Prized affix for that gear, its share goes to Strong, and
+ * so does chaos on a gathering tool, which never rolls it.
  * @param {string} gem a gem's id, `perfect-ruby` @param {PieceShape} shape
  * @param {boolean} [newAffixes] whether a craft may roll the newer affixes: here, by this page's switch
  * @returns {{ minor: number, good: number, strong: number, prized: number, chaos: number }}
@@ -89,7 +91,8 @@ export function gemOddsOn(gem, shape, newAffixes = newAffixesOpen()) {
   const odds = GEM_ODDS[/** @type {keyof typeof GEM_ODDS} */ (gemGrade(gem))];
   const list = openGemLists(shape, newAffixes)?.[String(gemKind(gem))];
   if (list?.prized.length) return { ...odds };
-  return { ...odds, strong: odds.strong + odds.prized, prized: 0 };
+  const chaos = isGatheringTool(shape) ? 0 : odds.chaos;
+  return { ...odds, strong: odds.strong + odds.prized + odds.chaos - chaos, prized: 0, chaos };
 }
 
 /**
@@ -142,14 +145,14 @@ function affixFrom(entry, gemTable, strength, rolls, highest = false) {
 
 /** Mark an affix as one the piece has. @template {CraftedAffix} Affix @param {Affix} affix @param {RollState} state @returns {Affix} */
 function take(affix, state) {
-  state.taken.add(gemAffixKey(affix));
+  state.taken.add(gemPlaceKey(affix));
   if (isSpellAffix(affix)) state.spellTaken = true;
   return affix;
 }
 
 /** The rows of a list the piece can still take. @param {readonly GemRow[]} rows @param {RollState} state */
 const openRows = (rows, state) =>
-  rows.filter((entry) => !state.taken.has(gemAffixKey(entry)) && !(state.spellTaken && isSpellAffix(entry)));
+  rows.filter((entry) => !state.taken.has(gemPlaceKey(entry)) && !(state.spellTaken && isSpellAffix(entry)));
 
 /** A Common affix of a gem at a strength, or null where the piece has them all. @param {string} kind @param {Strength} strength @param {RollState} state */
 function rollCommon(kind, strength, state) {

@@ -64,7 +64,8 @@ import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipe
 import { socketGemIds, socketKitOf } from '../../net/socketLaw.js';
 import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
 import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
-import { gemListsFor, gemAffixKey, isSpellAffix } from '../loot/gemAffixes.js';
+import { gemListsFor, gemAffixKey, gemPlaceKey, isSpellAffix } from '../loot/gemAffixes.js';
+import { isGatheringTool } from '../../characters/gatheringSlots.js';
 import { TRADEOFF_IDS } from '../loot/tradeoffPicks.js';
 import { OVERCHARGED } from '../loot/dropChaos.js';
 import { ILIAC_CARD_TEMPLATE, CARD_BINDER_TEMPLATE, BINDER_DECKS_MAX } from '../iliac/iliacItems.js';
@@ -335,6 +336,7 @@ function tierFindings(/** @type {any} */ item) {
     return out;
   }
   if (!ROLLED_TIERS.includes(tier)) return ['rarity'];   // 'common' and 'artifact' are the ladder's words for a reading, never written
+  if (isGatheringTool(item)) return toolFindings(item, lines);
   if (!TIER_GROUPS.includes(item.group) || item.artifact === true || item.magic === true || item.questItem === true) return ['rarity'];
   if (item.group === 'Weapons' && isAmmunition(item) && tier !== 'magic') return ['rarity'];   // AUDIT-THUNDERLOCK F4: a Pellet stack rolled Magic before it - kept, never more
   // every line: a kind the group may carry, a param the kind names on this piece, a value inside the widest band
@@ -410,6 +412,47 @@ function tierFindings(/** @type {any} */ item) {
   if (has(item, 'honed') && item.exalted !== true) out.push('honed');
   const first = firstOwnRow(item);
   if (!first || first.type !== rec.enchantment?.type || first.param !== rec.enchantment?.param) out.push('enchantments');
+  return out;
+}
+
+/** The marks of a rolled tier that a gathering tool never has. */
+const TOOL_NEVER = Object.freeze(['exalted', 'reforged', 'imprint', 'socket', 'cursed', 'chaos']);
+/** Whether every affix is in its kind's range at a rarity. @param {any[]} affixes @param {'magic'|'rare'|'legendary'} tier */
+const inBand = (affixes, tier) =>
+  affixes.every((a) => a.value >= AFFIX_RANGES[a.id][tier][0] && a.value <= AFFIX_RANGES[a.id][tier][1]);
+/** A GATHERING TOOL with affixes (loot/toolAffixes.js): each one its kind of tool holds, and none twice. A made one has
+ *  its three gems' or places' affixes, each in its strength's range. A found one has its rarity's count, and a Legendary
+ *  its record's and more up to {@link LEGENDARY_AFFIXES}. It never has an enchantment. @param {any} item @param {any[]} lines */
+function toolFindings(item, lines) {
+  /** @type {string[]} */
+  const out = [];
+  const tier = /** @type {'magic'|'rare'|'legendary'} */ (item.rarity);
+  if (item.artifact === true || item.magic === true || item.questItem === true) return ['rarity'];
+  if (!lines.length || !lines.every((a) => validAffix(a) && kindGoesOn(a.id, item) && a.gem == null)) return ['affixes'];
+  if (new Set(lines.map(gemPlaceKey)).size !== lines.length) out.push('affixes');
+  if (TOOL_NEVER.some((mark) => has(item, mark))) out.push('rarity');
+  if (Array.isArray(item.enchantments) && item.enchantments.length) out.push('enchantments');
+  if (isGemCrafted(item)) {
+    const isMade = has(item, 'provenance') && has(item, 'quality') && !has(item, 'legendary');
+    const held = lines.length === AFFIXES_A_PIECE && lines.every((a) => a.strength !== 'twisted' && gemRowHeld(item, a));
+    if (!isMade) out.push('crafted');
+    if (!held || !lines.every((a) => a.value >= affixRangeAt(a, a.strength)[0] && a.value <= affixRangeAt(a, a.strength)[1])) out.push('affixes');
+    if (tier !== craftedRarity(lines)) out.push('rarity');
+    return out;
+  }
+  if (has(item, 'provenance')) out.push('crafted');
+  if (tier !== 'legendary') {
+    const [least, most] = AFFIX_COUNTS[tier];
+    if (lines.length < least || lines.length > most || !inBand(lines, tier)) out.push('affixes');
+    return has(item, 'legendary') ? [...out, 'rarity'] : out;
+  }
+  const record = legendaryById(item.legendary);
+  if (!record || !legendariesFor(item).includes(record)) return [...out, 'legendary'];
+  const own = lines.slice(0, record.affixes.length);
+  const isRecords = record.affixes.every((w, at) => own[at]?.id === w.id && (own[at].param ?? null) === (w.param ?? null) && own[at].value === w.value);
+  if (!isRecords) out.push('legendary');
+  if (lines.length > LEGENDARY_AFFIXES || !inBand(lines, tier)) out.push('affixes');
+  if (has(item, 'reforges') || has(item, 'honed')) out.push('reforged');
   return out;
 }
 

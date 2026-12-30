@@ -7,6 +7,7 @@
 import { AFFIX_KINDS, AFFIX_RANGES, affixLabel } from '../systems/loot/lootRarity.js';
 import { pointsForWorth } from '../systems/loot/lineWorth.js';
 import { NEWER_NAMES } from '../systems/loot/newerAffixes.js';
+import { TOOL_NAMES } from '../systems/loot/toolAffixes.js';
 import { tradeoffName } from '../systems/loot/tradeoffWords.js';
 
 /** The most affix lines one search asks for, all of them required. */
@@ -16,7 +17,7 @@ export const MARKET_AFFIX_MAX = 3;
 export const affixKeyOf = (/** @type {string} */ id, /** @type {any} */ param) => (param === undefined || param === null ? id : `${id}:${param}`);
 
 /** The lines whose tooltip is a sentence, by the name a list gives them. @type {Readonly<Record<string, (param: any) => string>>} */
-const LIST_NAMES = Object.freeze({ thorns: () => 'Thorns', tradeoff: tradeoffName, ...NEWER_NAMES });
+const LIST_NAMES = Object.freeze({ thorns: () => 'Thorns', tradeoff: tradeoffName, ...NEWER_NAMES, ...TOOL_NAMES });
 
 /** A line's name, its number dropped: the tooltip's label of a value of one ("+1 Strength" -> "Strength"). */
 function lineName(id, param) {

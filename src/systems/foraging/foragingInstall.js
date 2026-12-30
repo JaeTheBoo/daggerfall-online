@@ -68,6 +68,7 @@ import { isOnlinePage } from '../online/onlineLane.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { survivalOn } from '../survival/switch.js';
 import { createSurvivalItem } from '../survival/items.js';
+import { registerToolFind } from '../loot/toolFinds.js';
 import { SKINNING_KNIFE } from '../../net/professionLaw.js'; // TOUCH-HOLD: the knife's Use, a profession tool's
 import { registerContainerLootHandler } from '../containerLoot.js';
 import { registerTabledLootHandler } from '../loot/loot.js';
@@ -432,6 +433,7 @@ export function installForaging({ fetchBytes = null } = {}) {
   registerCommand(FORAGING_COMMAND.name, FORAGING_COMMAND.description, FORAGING_COMMAND.usage, () =>
     foragingToolsCommand(),
   );
+  registerToolFind(createForagingItem); // tools with affixes, among what the doors of loot add
   gateConsoleCommand(FORAGING_COMMAND.name, foragingOn); // AUDIT 28 F7: off, the mod has no command - not even a HELP line
   // FORAGE3: Init's three subscriptions (IL_049a-IL_04f5), in its order - after every mod that loaded first (RRI's)
   registerContainerLootHandler(FORAGING_VENDOR, onForagingContainerLoot);

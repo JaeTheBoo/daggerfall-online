@@ -13,6 +13,9 @@ import { isBow, isFootwear, isHandwear, isShieldPiece } from './affixShape.js';
 import { lineShare } from './damageAffixes.js';
 import { isNewerKind } from './newerAffixes.js';
 import { SWORN_ELEMENTS } from './supportAffixes.js';
+import { TOOL_KINDS } from './toolAffixes.js';
+import { GATHERING_TOOL, isGatheringTool } from '../../characters/gatheringSlots.js';
+import { UNKNOWN_GEM_TYPES } from '../../net/gemVeins.js';
 
 /** @typedef {'minor'|'good'|'strong'|'prized'|'twisted'} Strength */
 /** The strengths of a gem's affix, weakest first. `prized` is an affix of the Prized list, `twisted` a trade-off. */
@@ -22,11 +25,13 @@ export const isStrength = (strength) => STRENGTHS.includes(/** @type {any} */ (s
 
 /**
  * The values an affix can have at a strength. Minor is the Magic range, Good and Strong are the two halves of the Rare
- * range, and a Prized affix has the whole Rare range, so no gem passes the ladder's own top.
- * @param {{ magic: number[], rare: number[] }} ranges the affix's ranges on the ladder @param {Strength} strength
+ * range, and a Prized affix has the whole Rare range, so no gem passes the ladder's own top. A kind whose Rare range is
+ * one number names its own Good one.
+ * @param {{ magic: number[], rare: number[], good?: number[] }} ranges the affix's ranges on the ladder @param {Strength} strength
  * @returns {[number, number]}
  */
 export function strengthRange(ranges, strength) {
+  if (strength === 'good' && ranges.good) return [ranges.good[0], ranges.good[1]];
   const [low, high] = strength === 'minor' ? ranges.magic : ranges.rare;
   const middle = Math.floor((low + high) / 2);
   if (strength === 'good') return [low, middle];
@@ -269,6 +274,45 @@ const CLOTHING_LISTS = lists({
   amber: [SHADOW_SKILLS.map(skill), [row('magicFind'), row('gatherer'), enchantment(T.ImprovesTalents, 0)]],
 });
 
+/** A Pick-Axe's four type finds share the odds of one affix. */
+const TYPE_FIND_WEIGHT = 1 / UNKNOWN_GEM_TYPES.length;
+/** What an Emerald gives each tool but the Pick-Axe: more from the same work. @type {Readonly<Record<number, string>>} */
+const TOOL_EMERALD = Object.freeze({
+  [GATHERING_TOOL.WoodAxe]: 'regrowth',
+  [GATHERING_TOOL.Sickle]: 'regrowth',
+  [GATHERING_TOOL.Basket]: 'regrowth',
+  [GATHERING_TOOL.FishingNet]: 'shoal',
+  [GATHERING_TOOL.SkinningKnife]: 'butchersCut',
+});
+/** A gathering tool's lists: Common ones alone, for no gem has a Prized affix for a tool. @param {number} template */
+function toolLists(template) {
+  /** @type {Record<string, [readonly GemRow[]]>} */
+  const every = { ruby: [[row('quickWork')]], jade: [[row('steadyHand')]], turquoise: [[row('toolGatherer')]] };
+  if (template === GATHERING_TOOL.PickAxe)
+    return lists({
+      ...every,
+      sapphire: [[row('keenEye')]],
+      emerald: [[row('gemYield')]],
+      diamond: [[row('longWear'), row('gemQuality')]],
+      malachite: [[row('oreYield'), row('deepVeins')]],
+      amber: [
+        [
+          row('toolSpawns'),
+          row('unknownGemFind'),
+          ...UNKNOWN_GEM_TYPES.map((type) => row('gemTypeFind', type, { weight: TYPE_FIND_WEIGHT })),
+        ],
+      ],
+    });
+  return lists({
+    ...every,
+    sapphire: [[row(template === GATHERING_TOOL.SkinningKnife ? 'toolFinds' : 'keenEye')]],
+    emerald: [[row(TOOL_EMERALD[template])]],
+    diamond: [[row('longWear')]],
+    malachite: [[row('toolYield')]],
+    amber: [[row('toolFinds'), row('toolSpawns')]],
+  });
+}
+
 /** @typedef {Readonly<Record<string, GemList>>} GemLists */
 
 /** Lists with more Prized rows. @param {GemLists} base @param {Record<string, readonly GemRow[]>} more @returns {GemLists} */
@@ -335,6 +379,10 @@ export function gemListsFor(item) {
   if (item?.group === 'Jewellery') return ACCESSORY_LISTS;
   if (item?.group === 'MensClothing' || item?.group === 'WomensClothing')
     return isFootwear(item) ? SHOES_LISTS : CLOTHING_LISTS;
+  if (isGatheringTool(item)) {
+    const template = Number(item.templateIndex);
+    return listsOnce(`tool:${template}`, () => toolLists(template));
+  }
   return item?.group === 'Weapons' ? weaponListsFor(item) : null;
 }
 
@@ -363,6 +411,12 @@ export function openGemLists(item, newAffixes) {
 
 /** An affix as one word: its kind, or `kind:param`. Two affixes of one word are the same affix. @param {{ id: string, param?: string|number }} affix */
 export const gemAffixKey = (affix) => (affix.param === undefined ? affix.id : `${affix.id}:${affix.param}`);
+/** What an affix takes up on a piece: itself, or its whole kind where a piece holds one of the kind (a Pick-Axe's four
+ *  type finds). A piece never holds two that answer alike. @param {{ id: string, param?: string|number }} affix */
+export const gemPlaceKey = (affix) =>
+  Object.hasOwn(TOOL_KINDS, affix.id) && 'single' in TOOL_KINDS[/** @type {keyof typeof TOOL_KINDS} */ (affix.id)]
+    ? affix.id
+    : gemAffixKey(affix);
 
 /** Every enchantment a gem can give, as the ladder's `enchantment` kind names it. */
 export const GEM_ENCHANTMENT_KEYS = Object.freeze([

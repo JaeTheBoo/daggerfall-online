@@ -55,6 +55,8 @@ export function createRegionalBook({ ask, now }) {
   let spellCost = false;
   /** Whether new gear rolls the newer affixes, by the last answer: it does before the first. */
   let newAffixes = true;
+  /** Whether gathering tools roll affixes, by the last answer: they do not before the first. */
+  let toolAffixes = false;
   /** Whether new enemies come in bigger packs with more health, by the last answer: they do before the first. */
   let harderEnemies = true;
   /** When the last answer came. */
@@ -91,6 +93,7 @@ export function createRegionalBook({ ask, now }) {
     chainArmour = answer.data.gems?.chain === true;
     spellCost = answer.data.gems?.spellCost === true;
     newAffixes = answer.data.gems?.newAffixes !== false;
+    toolAffixes = answer.data.gems?.toolAffixes === true;
     harderEnemies = answer.data.gems?.harderEnemies !== false;
     heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
@@ -158,6 +161,11 @@ export function createRegionalBook({ ask, now }) {
     newAffixesOpen() {
       if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
       return newAffixes;
+    },
+    /** Whether gathering tools roll affixes here. Asks again as spellCostOpen does. */
+    toolAffixesOpen() {
+      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
+      return toolAffixes;
     },
     /** Whether new enemies are built harder here. Asks again as spellCostOpen does. */
     harderEnemiesOpen() {
