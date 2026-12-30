@@ -66,7 +66,8 @@ and the three elements share one top. Sworn Bond makes a rest and a loss of loya
 back shrinks with the rest.
 
 **Gathering** (`src/net/gathererLaw.js`). The page names the affix in an act's report. The account service holds it to
-the affix's most and rolls its own die. A gem vein gives no more by it. An Amber Tree's logs do.
+the affix's most and rolls its own die. An equipped tool's own Gatherer adds to it, to 40% together
+(`Gathering-Tools.md`). A gem vein gives no more by it. An Amber Tree's logs do.
 
 **The game server.** It reads the same totals from the seat's record. `seatGuards.js` counts what the guards may keep
 off a hurt, the Ward's points among them. `seatRecovery.js` credits what Recovery gives back. A hello may claim the most

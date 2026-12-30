@@ -22,7 +22,8 @@ colour, and a bow or a Staff its wood's.
 **Three affixes a piece** (`src/net/gemCraftLaw.js`). Every crafted weapon, piece of armour, garment and accessory has
 three. Each gem gives one of its own kind. A place without a gem gives a random Minor one. No affix comes twice, and a
 piece has one spell affix at most. A Masterwork's weakest affix comes one strength higher. A piece of nothing but Minor
-affixes is Magic, and any other is Rare. Arrows, furniture, Ram Kits and gathering tools take no gems.
+affixes is Magic, and any other is Rare. Arrows, furniture and Ram Kits take no gems. A gathering tool holds a gem at
+rank 0, two at rank 25 and three at rank 55, and with none it is a plain tool (`Gathering-Tools.md`).
 
 **What a gem gives** (`src/systems/loot/gemAffixes.js`). A gem's kind sets its category, and the piece's group sets the
 list in it. A list holds Common affixes and Prized ones, and a Prized one may be an enchantment. The newer affixes are in
@@ -158,7 +159,3 @@ page colours it from the player's own game files (`src/characters/pieceFinish.js
   `test/scenes/gembench.test.js`, `test/ui/rerollodds.test.js`, `tradeoffstrip.test.js`, `gemcommission.test.js`,
   `test/ui/professions/gemcraftwords.test.js`, `stationacts.test.js`, `wildwindow.test.js`,
   `tools/mutants/gem_craft.json`
-
-## Open
-
-- Gathering tools take no gems yet.

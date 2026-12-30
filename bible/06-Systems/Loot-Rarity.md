@@ -45,7 +45,8 @@ player's Luck (`luckMult`, from half at Luck 0, 1% a point past 50 with no top),
 
 `AFFIX_KINDS` lists the kinds, each with the groups it lands on, its name word and a band per tier (`AFFIX_RANGES`).
 The core six are damage, armour, carrying weight, attribute, resistance and skill; the Loot arcs add more, and
-`Support-Affixes.md` holds the ones that add no damage and `Damage-Affixes.md` the newer ones that do. A new skill line names no language. No kind
+`Support-Affixes.md` holds the ones that add no damage and `Damage-Affixes.md` the newer ones that do. A gathering tool
+rolls its own kinds alone (`Gathering-Tools.md`). A new skill line names no language. No kind
 repeats on an item. The first pick leans to the group's own number; later picks are drawn over the lines still open.
 Armour leans by family (`ARMOR_LEAN`): leather, chain and plate weigh different lines, at the same bands.
 

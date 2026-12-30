@@ -1362,10 +1362,10 @@ test('PX24: wear, take off, use and stow all clear the pick on success; refusals
   const src = readFileSync('src/ui/enhanced/enhancedInventory.js', 'utf8');
   const fn = (name, next) => src.slice(src.indexOf(`function ${name}(`), src.indexOf(`function ${next}(`));
   const wear = fn('wear', 'use');
-  // success path clears; the three refusals return before it
+  // success path clears; the four refusals return before it
   assert.match(wear, /refreshFigure\(\);[^\n]*\n  picked = null;[^\n]*\n  return render\(\);/, 'wear must clear the pick after equipping');
-  // the refusals return before the clear (broken, forbidden, cannot be worn)
-  assert.equal((wear.match(/return render\(\);/g) || []).length, 4, 'wear\u2019s three refusals plus its success must all render');
+  // the refusals return before the clear (a worn-out tool, broken, forbidden, cannot be worn)
+  assert.equal((wear.match(/return render\(\);/g) || []).length, 5, 'wear\u2019s four refusals plus its success must all render');
   assert.ok(wear.indexOf('picked = null') > wear.lastIndexOf('cannot be worn'), 'the clear must sit after the last refusal');
   const off = fn('takeOff', 'chooseDialog');
   assert.match(off, /picked = null;/, 'takeOff must clear the pick');
@@ -2471,8 +2471,8 @@ test('PLUS11: under Plus the twelve accessory slots stand on a shelf of labelled
       assert.equal(dom.doc.querySelectorAll('.wornshelf').length, 1, 'one shelf');
       assert.equal(dom.doc.querySelectorAll('.transport').length, 0, 'and no Mount / Cart strip - they moved into the grid');
       assert.deepEqual(dom.doc.querySelectorAll('.shelflabel').map((n) => n.textContent),
-        ['Amulets', 'Rings', 'Bracelets', 'Bracers', 'Marks', 'Crystals', 'Lantern'], 'the classic shelf\'s six pairs, and (BELT-LANTERN) the lantern\'s one socket');
-      assert.equal(dom.doc.querySelectorAll('.wornsock').length, 13, 'twelve sockets and the lantern\'s');
+        ['Amulets', 'Rings', 'Bracelets', 'Bracers', 'Marks', 'Crystals', 'Lantern', 'Tools'], 'the classic shelf\'s six pairs, the lantern\'s one socket and the gathering tools\'');
+      assert.equal(dom.doc.querySelectorAll('.wornsock').length, 14, 'twelve sockets, the lantern\'s and the tools\'');
       const filled = dom.doc.querySelectorAll('.wornsock').filter((n) => !n.classList.contains('wornempty'));
       assert.equal(filled.length, 2, 'the amulet and the ring, each in its own socket');
       for (const n of filled) {

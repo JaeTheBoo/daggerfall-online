@@ -17189,9 +17189,179 @@
   "tr": "2afef57ead7f",
   "by": "claude-in-session"
  },
+ "gather.panel.note": {
+  "en": "17bf8edbeea9",
+  "tr": "f1b1d25980a6",
+  "by": "claude-in-session"
+ },
+ "gather.panel.title": {
+  "en": "0fc58664d0c4",
+  "tr": "6e2065950b12",
+  "by": "claude-in-session"
+ },
+ "gather.regrown": {
+  "en": "b93424152101",
+  "tr": "0e7961fad195",
+  "by": "claude-in-session"
+ },
+ "gather.shelf": {
+  "en": "4fa8cc860c52",
+  "tr": "0f9578300573",
+  "by": "claude-in-session"
+ },
+ "gather.shelf.count": {
+  "en": "d182f2942593",
+  "tr": "b5bb7934934a",
+  "by": "claude-in-session"
+ },
+ "gather.slot.axe": {
+  "en": "7ed611de7d17",
+  "tr": "30078a5917c6",
+  "by": "claude-in-session"
+ },
+ "gather.slot.axe.work": {
+  "en": "00c58bde3408",
+  "tr": "adc264dc0713",
+  "by": "claude-in-session"
+ },
+ "gather.slot.back": {
+  "en": "8769b5ac4f22",
+  "tr": "d92a25da016d",
+  "by": "claude-in-session"
+ },
+ "gather.slot.change": {
+  "en": "1512e80a2e18",
+  "tr": "22b7ba5c9834",
+  "by": "claude-in-session"
+ },
+ "gather.slot.choose": {
+  "en": "05da2fd3f6ed",
+  "tr": "2e73fa49d37e",
+  "by": "claude-in-session"
+ },
+ "gather.slot.empty": {
+  "en": "3159fe421b32",
+  "tr": "1ed3093c6097",
+  "by": "claude-in-session"
+ },
+ "gather.slot.herbs": {
+  "en": "bd629b84235b",
+  "tr": "cfd5bd3973e0",
+  "by": "claude-in-session"
+ },
+ "gather.slot.herbs.work": {
+  "en": "487eecd67bce",
+  "tr": "8dafaebe0e63",
+  "by": "claude-in-session"
+ },
+ "gather.slot.knife": {
+  "en": "7ac760d10149",
+  "tr": "2cbb2fe1713a",
+  "by": "claude-in-session"
+ },
+ "gather.slot.knife.work": {
+  "en": "9046ad07c70c",
+  "tr": "a7136f04e4b1",
+  "by": "claude-in-session"
+ },
+ "gather.slot.net": {
+  "en": "9bb81c2eccbe",
+  "tr": "183be5bbafbc",
+  "by": "claude-in-session"
+ },
+ "gather.slot.net.work": {
+  "en": "64875fcccaac",
+  "tr": "af2dfd237f17",
+  "by": "claude-in-session"
+ },
+ "gather.slot.none": {
+  "en": "1bf8dcd7552c",
+  "tr": "241749976ef4",
+  "by": "claude-in-session"
+ },
+ "gather.slot.pick": {
+  "en": "04d2414cddc1",
+  "tr": "543db04bf7b8",
+  "by": "claude-in-session"
+ },
+ "gather.slot.pick.work": {
+  "en": "5933bed9d471",
+  "tr": "425378e2a813",
+  "by": "claude-in-session"
+ },
+ "gather.slot.row": {
+  "en": "589509053c81",
+  "tr": "589509053c81",
+  "by": "claude-in-session"
+ },
+ "gather.slot.takes": {
+  "en": "694f44bd218d",
+  "tr": "879d14e7de79",
+  "by": "claude-in-session"
+ },
+ "gather.slot.takesEither": {
+  "en": "33e38d160b64",
+  "tr": "9bdc140970fb",
+  "by": "claude-in-session"
+ },
  "gather.stop.gone": {
   "en": "b38759e7e8df",
   "tr": "cb88b79cecd6",
+  "by": "claude-in-session"
+ },
+ "gather.tool.equipped": {
+  "en": "115c583a18f0",
+  "tr": "44a78f05b927",
+  "by": "claude-in-session"
+ },
+ "gather.tool.look": {
+  "en": "a538246e5eec",
+  "tr": "6304a94b3198",
+  "by": "claude-in-session"
+ },
+ "gather.tool.noKit": {
+  "en": "15162c9ac590",
+  "tr": "e777322ba710",
+  "by": "claude-in-session"
+ },
+ "gather.tool.repair": {
+  "en": "5f60b1c2e605",
+  "tr": "6e20fbc5eb0f",
+  "by": "claude-in-session"
+ },
+ "gather.tool.repairByKit": {
+  "en": "3b18c0e4fa3c",
+  "tr": "5945ccacefbf",
+  "by": "claude-in-session"
+ },
+ "gather.tool.repairWith": {
+  "en": "9ec88061a97b",
+  "tr": "3b8c9d885888",
+  "by": "claude-in-session"
+ },
+ "gather.tool.spent": {
+  "en": "b5017f86d295",
+  "tr": "e367de9b24e0",
+  "by": "claude-in-session"
+ },
+ "gather.tool.state": {
+  "en": "db89c4536422",
+  "tr": "db89c4536422",
+  "by": "claude-in-session"
+ },
+ "gather.tool.takeOff": {
+  "en": "54b96fa4a10a",
+  "tr": "9a8547ea32e5",
+  "by": "claude-in-session"
+ },
+ "gather.tool.uses": {
+  "en": "555175cef732",
+  "tr": "aff0d7c9afb7",
+  "by": "claude-in-session"
+ },
+ "gather.tool.wornOut": {
+  "en": "20867ae5fb51",
+  "tr": "2f6694092fca",
   "by": "claude-in-session"
  },
  "gems.returned.many": {
@@ -21749,9 +21919,19 @@
   "tr": "5816c4618152",
   "by": "claude-in-session"
  },
+ "loot.line.butchersCut": {
+  "en": "d90db6a39962",
+  "tr": "b26b5de63241",
+  "by": "claude-in-session"
+ },
  "loot.line.deepReserve": {
   "en": "c677642b4f4c",
   "tr": "7a54fe9f726a",
+  "by": "claude-in-session"
+ },
+ "loot.line.deepVeins": {
+  "en": "a1c1f27dc8e6",
+  "tr": "565c9b3eaabe",
   "by": "claude-in-session"
  },
  "loot.line.elementPower.fire": {
@@ -21794,6 +21974,36 @@
   "tr": "aea650e32e3d",
   "by": "claude-in-session"
  },
+ "loot.line.gemQuality": {
+  "en": "06243e898fd8",
+  "tr": "232544bbc26b",
+  "by": "claude-in-session"
+ },
+ "loot.line.gemTypeFind.accessory": {
+  "en": "94cf9a3e5c5c",
+  "tr": "ae94f5233996",
+  "by": "claude-in-session"
+ },
+ "loot.line.gemTypeFind.armour": {
+  "en": "21c7cdf40b47",
+  "tr": "426c53d6eebf",
+  "by": "claude-in-session"
+ },
+ "loot.line.gemTypeFind.technique": {
+  "en": "fff9d30b69cb",
+  "tr": "6fc7222f66eb",
+  "by": "claude-in-session"
+ },
+ "loot.line.gemTypeFind.weapon": {
+  "en": "2a173eb8174c",
+  "tr": "dc77ebe6aa00",
+  "by": "claude-in-session"
+ },
+ "loot.line.gemYield": {
+  "en": "67410222e25b",
+  "tr": "b7c290c52896",
+  "by": "claude-in-session"
+ },
  "loot.line.guarding": {
   "en": "894fb1e18506",
   "tr": "083ab0f7b8e1",
@@ -21809,6 +22019,11 @@
   "tr": "c941e91b66bb",
   "by": "claude-in-session"
  },
+ "loot.line.keenEye": {
+  "en": "0b9a7f5bda07",
+  "tr": "735c39db4c53",
+  "by": "claude-in-session"
+ },
  "loot.line.lasting": {
   "en": "259692b44d23",
   "tr": "59ce587a0671",
@@ -21817,6 +22032,11 @@
  "loot.line.longStride": {
   "en": "ac18abe9a9ff",
   "tr": "f03f8b06ef3f",
+  "by": "claude-in-session"
+ },
+ "loot.line.longWear": {
+  "en": "afc71f19b2cd",
+  "tr": "3e7bc3dcdaa7",
   "by": "claude-in-session"
  },
  "loot.line.magicFind": {
@@ -21829,6 +22049,11 @@
   "tr": "db3568e3e561",
   "by": "claude-in-session"
  },
+ "loot.line.oreYield": {
+  "en": "9a3f598f3361",
+  "tr": "48971aa3203b",
+  "by": "claude-in-session"
+ },
  "loot.line.outnumbered": {
   "en": "471e91b0eb0a",
   "tr": "d86ce0d58570",
@@ -21839,9 +22064,19 @@
   "tr": "ec5d88658352",
   "by": "claude-in-session"
  },
+ "loot.line.quickWork": {
+  "en": "9a735b114b4e",
+  "tr": "090d676b43a5",
+  "by": "claude-in-session"
+ },
  "loot.line.recovery": {
   "en": "6565d8bbe5cb",
   "tr": "85196ba61520",
+  "by": "claude-in-session"
+ },
+ "loot.line.regrowth": {
+  "en": "dc0791c1e01e",
+  "tr": "a683abc3f212",
   "by": "claude-in-session"
  },
  "loot.line.ruthless": {
@@ -21852,6 +22087,11 @@
  "loot.line.shieldCounter": {
   "en": "dcccabbfa8e6",
   "tr": "0d653c550f25",
+  "by": "claude-in-session"
+ },
+ "loot.line.shoal": {
+  "en": "586e6dcff2b7",
+  "tr": "09f8ae351e8c",
   "by": "claude-in-session"
  },
  "loot.line.spellguard": {
@@ -21904,6 +22144,11 @@
   "tr": "c7c0a92d223d",
   "by": "claude-in-session"
  },
+ "loot.line.steadyHand": {
+  "en": "29e29e207141",
+  "tr": "381f9a2cc48d",
+  "by": "claude-in-session"
+ },
  "loot.line.swiftTechnique": {
   "en": "c52377cf0dc7",
   "tr": "320ff29ee23e",
@@ -21954,6 +22199,21 @@
   "tr": "71cdd36c9560",
   "by": "claude-in-session"
  },
+ "loot.line.toolFinds": {
+  "en": "960a297e5c86",
+  "tr": "f6bcadbca849",
+  "by": "claude-in-session"
+ },
+ "loot.line.toolSpawns": {
+  "en": "e391ffde798c",
+  "tr": "d231c8080c74",
+  "by": "claude-in-session"
+ },
+ "loot.line.toolYield": {
+  "en": "dc02bbc9eb7a",
+  "tr": "6ce6f39e318d",
+  "by": "claude-in-session"
+ },
  "loot.line.unburdened": {
   "en": "3f4f9a6814ed",
   "tr": "b2b8f7b2946d",
@@ -21962,6 +22222,11 @@
  "loot.line.unburdened.asleep": {
   "en": "8c983a2818c9",
   "tr": "20e08ccf0c5d",
+  "by": "claude-in-session"
+ },
+ "loot.line.unknownGemFind": {
+  "en": "8f810f14638e",
+  "tr": "2d245afc41d8",
   "by": "claude-in-session"
  },
  "loot.line.venomStrike": {
@@ -22009,9 +22274,19 @@
   "tr": "ac707277daea",
   "by": "claude-in-session"
  },
+ "loot.name.butchersCut": {
+  "en": "7509d18793c9",
+  "tr": "a1d327b22252",
+  "by": "claude-in-session"
+ },
  "loot.name.deepReserve": {
   "en": "a25e40015eaf",
   "tr": "58956588293c",
+  "by": "claude-in-session"
+ },
+ "loot.name.deepVeins": {
+  "en": "ced7ab86bfae",
+  "tr": "5cd5701c84ca",
   "by": "claude-in-session"
  },
  "loot.name.elementPower.fire": {
@@ -22054,6 +22329,36 @@
   "tr": "f6fb4c35ee28",
   "by": "claude-in-session"
  },
+ "loot.name.gemQuality": {
+  "en": "a3af7c75cf1d",
+  "tr": "742356775f9c",
+  "by": "claude-in-session"
+ },
+ "loot.name.gemTypeFind.accessory": {
+  "en": "fe85bd8471a4",
+  "tr": "7ac2a157a0ed",
+  "by": "claude-in-session"
+ },
+ "loot.name.gemTypeFind.armour": {
+  "en": "ce7168776488",
+  "tr": "ff9ef81d5d58",
+  "by": "claude-in-session"
+ },
+ "loot.name.gemTypeFind.technique": {
+  "en": "de4e86a67f31",
+  "tr": "3ddbd19bd11a",
+  "by": "claude-in-session"
+ },
+ "loot.name.gemTypeFind.weapon": {
+  "en": "1de95d5525dc",
+  "tr": "bdb7ddb64b05",
+  "by": "claude-in-session"
+ },
+ "loot.name.gemYield": {
+  "en": "22ee4f73ef89",
+  "tr": "6eac9d306674",
+  "by": "claude-in-session"
+ },
  "loot.name.guarding": {
   "en": "3079d60c524d",
   "tr": "c8b736d37056",
@@ -22069,6 +22374,11 @@
   "tr": "e7ba24858b1d",
   "by": "claude-in-session"
  },
+ "loot.name.keenEye": {
+  "en": "57863b92f910",
+  "tr": "0c165617ffb7",
+  "by": "claude-in-session"
+ },
  "loot.name.lasting": {
   "en": "8de501fe3c04",
   "tr": "b2c9aafe9c52",
@@ -22077,6 +22387,11 @@
  "loot.name.longStride": {
   "en": "27e43b172d81",
   "tr": "4f67551fe1e6",
+  "by": "claude-in-session"
+ },
+ "loot.name.longWear": {
+  "en": "1709e9b3d2e5",
+  "tr": "8313ef35457c",
   "by": "claude-in-session"
  },
  "loot.name.magicFind": {
@@ -22089,6 +22404,11 @@
   "tr": "58fb289504a6",
   "by": "claude-in-session"
  },
+ "loot.name.oreYield": {
+  "en": "0e30114e1b4e",
+  "tr": "37c568daf241",
+  "by": "claude-in-session"
+ },
  "loot.name.outnumbered": {
   "en": "c57ecf399384",
   "tr": "13c5484f7a5e",
@@ -22099,9 +22419,19 @@
   "tr": "531645de015c",
   "by": "claude-in-session"
  },
+ "loot.name.quickWork": {
+  "en": "3a71e118ac0d",
+  "tr": "095a5ba0d316",
+  "by": "claude-in-session"
+ },
  "loot.name.recovery": {
   "en": "ea924f72d31e",
   "tr": "dd340817dbdd",
+  "by": "claude-in-session"
+ },
+ "loot.name.regrowth": {
+  "en": "6947771895ed",
+  "tr": "30893406d7c2",
   "by": "claude-in-session"
  },
  "loot.name.ruthless": {
@@ -22112,6 +22442,11 @@
  "loot.name.shieldCounter": {
   "en": "6a3d51171320",
   "tr": "82582b33c9ec",
+  "by": "claude-in-session"
+ },
+ "loot.name.shoal": {
+  "en": "2e2c4b4d6420",
+  "tr": "0cf5ec525b04",
   "by": "claude-in-session"
  },
  "loot.name.spellguard": {
@@ -22164,6 +22499,11 @@
   "tr": "18b31b9b6e65",
   "by": "claude-in-session"
  },
+ "loot.name.steadyHand": {
+  "en": "2618d12390ad",
+  "tr": "43d17375cdb5",
+  "by": "claude-in-session"
+ },
  "loot.name.swiftTechnique": {
   "en": "a8a731988ae1",
   "tr": "006b9d206523",
@@ -22209,6 +22549,31 @@
   "tr": "e6c17e9a6247",
   "by": "claude-in-session"
  },
+ "loot.name.toolFinds": {
+  "en": "c8cc294a84c3",
+  "tr": "4262d7d6bfdb",
+  "by": "claude-in-session"
+ },
+ "loot.name.toolGatherer": {
+  "en": "fc76c0273e06",
+  "tr": "e0a6fd747db7",
+  "by": "claude-in-session"
+ },
+ "loot.name.toolSpawns": {
+  "en": "b3f3be77f09d",
+  "tr": "cd1e14d5b91b",
+  "by": "claude-in-session"
+ },
+ "loot.name.toolYield": {
+  "en": "33b0fd0f74fa",
+  "tr": "d4c74068e39b",
+  "by": "claude-in-session"
+ },
+ "loot.name.unknownGemFind": {
+  "en": "9386b39ece07",
+  "tr": "e7976fb1cfe1",
+  "by": "claude-in-session"
+ },
  "loot.name.venomStrike": {
   "en": "d0d7d1e55564",
   "tr": "da8c020f7184",
@@ -22247,6 +22612,41 @@
  "loot.say.titansMending": {
   "en": "27fdec28b803",
   "tr": "9def642420f5",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.abeceanHaul": {
+  "en": "c28beaa48726",
+  "tr": "19ca9fbf133f",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.harvestsEnd": {
+  "en": "a565922b66cc",
+  "tr": "f83b261cacc4",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.hint": {
+  "en": "e0f8a7f350ee",
+  "tr": "472c4e40c8c6",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.hircinesShare": {
+  "en": "12820e0de990",
+  "tr": "5722b73dc196",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.kynarethsBounty": {
+  "en": "9a2627393cab",
+  "tr": "ebfcdbcd61eb",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.veinSinger": {
+  "en": "43cadfb07f85",
+  "tr": "a1a04358df6e",
+  "by": "claude-in-session"
+ },
+ "loot.tool.legend.yffresLeave": {
+  "en": "ed809ad21fef",
+  "tr": "9fa2936853e8",
   "by": "claude-in-session"
  },
  "loot.tradeoff.bloodCasting": {
@@ -37449,6 +37849,11 @@
   "tr": "23bef8561793",
   "by": "claude-in-session"
  },
+ "prof.gem.chaos.tool": {
+  "en": "5f8fc2783cd3",
+  "tr": "dfd819f245cb",
+  "by": "claude-in-session"
+ },
  "prof.gem.chaos.twinned": {
   "en": "f3994e08b090",
   "tr": "22c9be5479f4",
@@ -37499,9 +37904,19 @@
   "tr": "69ee726b3f07",
   "by": "claude-in-session"
  },
+ "prof.gem.fact.sameGem": {
+  "en": "82ff3973b8fd",
+  "tr": "f503e5157bff",
+  "by": "claude-in-session"
+ },
  "prof.gem.fact.technique": {
   "en": "2adb4e2ac4e0",
   "tr": "6f3655b61b24",
+  "by": "claude-in-session"
+ },
+ "prof.gem.fact.toolPlaces": {
+  "en": "a8b98c88b544",
+  "tr": "601b223e0e37",
   "by": "claude-in-session"
  },
  "prof.gem.grade.plain": {
@@ -37579,6 +37994,11 @@
   "tr": "47bd78638af8",
   "by": "claude-in-session"
  },
+ "prof.gem.place.opensAtRank": {
+  "en": "4491798faf48",
+  "tr": "d897f8e88ab8",
+  "by": "claude-in-session"
+ },
  "prof.gem.place.second": {
   "en": "2121dd804761",
   "tr": "60dc90a8888e",
@@ -37617,6 +38037,11 @@
  "prof.gem.prized.none": {
   "en": "2662149c5834",
   "tr": "9abb0fb1df71",
+  "by": "claude-in-session"
+ },
+ "prof.gem.prized.tool": {
+  "en": "d34faecadfd0",
+  "tr": "07ef26c46059",
   "by": "claude-in-session"
  },
  "prof.gem.range": {
@@ -37687,6 +38112,46 @@
  "prof.gem.theme.sapphire": {
   "en": "af2d89eb89c6",
   "tr": "61fbd0b06676",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.amber": {
+  "en": "2ab7bd2630a3",
+  "tr": "4262d7d6bfdb",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.diamond": {
+  "en": "779db9a7c6f7",
+  "tr": "c51bb3362300",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.emerald": {
+  "en": "9ba1c9aec1fa",
+  "tr": "6f7710667533",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.jade": {
+  "en": "098024dc5537",
+  "tr": "44d9a768c774",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.malachite": {
+  "en": "33b0fd0f74fa",
+  "tr": "d4c74068e39b",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.ruby": {
+  "en": "2d2cb022bc3d",
+  "tr": "fa6391af0d07",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.sapphire": {
+  "en": "3437dc4efd2a",
+  "tr": "3b08415ef51b",
+  "by": "claude-in-session"
+ },
+ "prof.gem.theme.tool.turquoise": {
+  "en": "c225aa409e34",
+  "tr": "bfcaaaa56ddd",
   "by": "claude-in-session"
  },
  "prof.gem.theme.turquoise": {

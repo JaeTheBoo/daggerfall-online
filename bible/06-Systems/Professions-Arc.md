@@ -139,6 +139,8 @@ force at the day's start. With no version saved, the code's own tables stand. Th
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
 | Fishing | Fishing-Net | throw, wait, pull in the tug window |
 
+The tools are equipment: each has a slot, and its affixes help the harvest from there (`Gathering-Tools.md`).
+
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, grind each gem at the jeweller's wheel, the pan at a fire.
 

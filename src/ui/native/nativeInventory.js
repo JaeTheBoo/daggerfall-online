@@ -70,6 +70,7 @@ import { BINDER_CARD_LINES } from '../../systems/iliac/iliacItems.js';   // CARD
 import { dismantleStones, dismantleRefusal, dismantleWare, DISMANTLE_INSTEAD, DISMANTLED, wareName } from '../../systems/sigil/sigilBroker.js';   // SS5: a Broker ware back into stones
 import { YesNoBoxWindow } from '../yesNoBox.js';   // SS5: the dismantle's question, DFU's own Yes/No box
 import { discardRefusal, destroyPiece, destroyInstead, destroyedText, destroyRefusalText } from '../../systems/item/itemDiscard.js';   // BOUND-DESTROY: a bound piece nothing else takes
+import { drawGatheringDoor, onGatheringDoor, openGatheringPicker } from './gatheringPickers.js';
 import { ListPickerWindow, listPickerArtLoaded } from '../listPicker.js';   // MEND-AIM: the piece a repair kit mends, chosen
 import { paintingImage, setPaintingArtDeps } from '../paintingImage.js';   // ROAD-A7: the painting's picture
 import { goldAmount, deductGold } from '../../systems/court.js';
@@ -111,6 +112,8 @@ import { LIST_SLOTS, scrollerHit, applyScroll, makeIconDrawer, preloadIconRecord
   preloadScrollerArrowArt, drawScrollerArrows, drawScrollerThumb, playScrollerArrowClick,
   makeSlotToolTip, itemBackgroundColour, drawCellBackground } from '../item/itemScroller.js';
 import { templateByIndex, itemBaseValue, inventoryItemImage } from '../../systems/item/itemTemplates.js';
+import { toolLasts } from '../../net/toolGifts.js';
+import { toolWornOutText } from '../../systems/gatheringWords.js';
 import { dyeToken } from '../../characters/dyes.js';   // DW3: the per-dye icon key
 import { FntFile } from '../../formats/fntFile.js';
 import { audio } from '../../systems/audio.js';
@@ -676,6 +679,7 @@ export class NativeInventoryWindow {
     // (DaggerfallInventoryWindow.cs:1330-1341) - before the
     // prohibition chain, and with its own TEXT.RSC record.
     if (isBrokenItem(it)) {
+      if (toolLasts(it)) { this.boxes = [{ rows: [{ text: toolWornOutText(it), center: true }] }]; return true; }
       this.boxes = [{
         // MACRO-3: SetTextTokens(itemBrokenTextId, item) - the ITEM is the
         // box's macro source, so "%it is broken." names it
@@ -1061,11 +1065,26 @@ export class NativeInventoryWindow {
       if (isLightSource(it)) { this._use(it, null); return; }
       // U8g: EquipItem live (the unequipped swap-outs stay in the
       // bag and reappear in the lists)
-      if (this._refuseForbidden(it)) return;   // S23
-      { const no = chestActRefusal(this.hooks, { wear: true, item: it }); if (no) { this._refuse(no); return; } }   // AUDIT RPT1026 B4: a piece the pack does not hold yet
-      if (equipItem(this.hooks.entity, it) !== null) refreshPaperDoll(this.hooks.entity);
+      this._wear(it);
       return;
     }
+  }
+
+  /** An equip press on a piece of the pack, from its list or the Gathering slots' lists. */
+  _wear(it) {
+    if (this._refuseForbidden(it)) return;   // S23
+    { const no = chestActRefusal(this.hooks, { wear: true, item: it }); if (no) { this._refuse(no); return; } }   // AUDIT RPT1026 B4: a piece the pack does not hold yet
+    if (equipItem(this.hooks.entity, it) !== null) refreshPaperDoll(this.hooks.entity);
+  }
+
+  /** The five gathering slots, as two of DFU's lists over the pack. */
+  _openGathering() {
+    const entity = this.hooks.entity;
+    openGatheringPicker({
+      entity, items: () => this.hooks.items(), push: (picker) => { this.inputBox = picker; },
+      equip: (tool) => this._wear(tool), takeOff: (slot) => { unequipSlot(entity, slot); },
+      repair: (kit, tool) => this._use(kit, this.hooks.items(), tool), look: (tool) => this._info(tool),
+    });
   }
 
   /** TransferItem's split gate (:1515-1519): the amount is short of the
@@ -1630,6 +1649,11 @@ export class NativeInventoryWindow {
       else if (mode === 'use') this._use(worn, null);
       return true;
     }
+    if (!right && this.hooks.entity && onGatheringDoor(this.hooks.items(), vx, vy)) {
+      audio.playOneShot(SOUND.ButtonClick, 1);
+      this._openGathering();
+      return true;
+    }
     // U8g: the paperdoll takes clicks - Remove unequips the topmost
     // item layer under the point (GetEquipIndex), Info pops its panel
     if (inRect(R.paperDoll, vx, vy) && this.hooks.entity) {
@@ -1743,6 +1767,7 @@ export class NativeInventoryWindow {
     // recomputes it inside the loop but off entity-wide channels.
     if (av) ARMOR_LABEL_POS.forEach(([lx, ly], i) =>
       shadowText(renderer, font, String(armorLabelValue(av[i] ?? 100, entityArmorDisplayMod(this.hooks.entity, i))), m, 49 + lx, 13 + ly));   // RF1: Decreased - Increased, plus the port's points on the part
+    if (this.hooks.entity) drawGatheringDoor(renderer, font, m, this.hooks.items());
     // UpdateAccessoryItemsDisplay (:963-996): the twelve worn slots in
     // equip-slot order. An EMPTY slot draws nothing - the button's own
     // frame is already in INVE00I0.

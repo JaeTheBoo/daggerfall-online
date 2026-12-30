@@ -18,6 +18,7 @@ import { CURSOR_CSS } from '../plus/plusCursor.js';   // PLUS7: the gauntlet poi
 import { SIGIL_RUNE_TILE_URL } from '../sigilRune.js';   // SIGIL-UI: the rune in a sigil weapon's tile corner (AUDIT MERGE-PLUS D5: a picture, its outline drawn in)
 import { PROF_ACT_CSS } from '../professions/profActStyle.js';   // PROF-RETICLE: the acts on the crosshair, dressed
 import { MADE_BOX_CSS } from '../professions/madeBoxStyle.js';
+import { GATHERING_CSS } from '../gathering/gatheringStyle.js';
 import { AFFIX_LIST_CSS, GEM_CRAFT_CSS } from '../professions/gemCraft/gemCraftStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
 import { plusDress, GRIMOIRE_DRESS, mountGrimoireDress } from '../grimoireDress.js';   // GRIM1: the Daggerfall Online Grimoire dress over the kit
@@ -519,7 +520,7 @@ ${HUD_TIP_CSS}/* AUDIT SET U13: a hover card taller than the screen sheds what a
 @media (min-width: 1000px) { .pack-shell .charcol .wornmap.plus5 { grid-template-rows: repeat(5, minmax(48px, 1fr)); } }
 /* PLUS11: THE ACCESSORY SHELF - under the doll where Mount / Cart stood: six labelled pairs of square sockets in a
    row, the classic shelf turned on its side. The kit paints the sockets (enhancedFrame.js tile role). */
-.pack-shell .wornshelf { display: flex; gap: 10px; margin-top: 10px; min-width: 0; padding: 0 2px; }
+.pack-shell .wornshelf { display: flex; gap: 6px; margin-top: 10px; min-width: 0; padding: 0 2px; }
 .pack-shell .shelfgrp { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pack-shell .shelfpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 116px; }
 .pack-shell .wornsock { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; max-height: 56px; margin: 0;
@@ -543,8 +544,10 @@ body.draglock .pack-shell .wornsock { touch-action: none; }
 .pack-shell .wornsock.unlit .tile img { filter: grayscale(0.6) brightness(0.7); }
 .pack-shell .shelfgrp-lantern .wornsock.dragover { outline: 2px solid var(--brass); outline-offset: 2px; }
 .pack-shell .shelflabel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #a89f88; text-shadow: 1px 1px 0 #050608; }
+  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #a89f88; text-shadow: 1px 1px 0 #050608; }
 @media (max-width: 640px) { .pack-shell .shelflabel { letter-spacing: 0; } }   /* AUDIT FONT3 L6: after the rule it narrows - AMULETS and CRYSTALS whole in a 52px group (BRACELETS was cut before FONT3 too) */
+/* a phone's shelf stands in two rows of four, so that a finger finds a socket and a name is read whole */
+@media (max-width: 640px) { .pack-shell .wornshelf { flex-wrap: wrap; } .pack-shell .shelfgrp { flex: 1 1 calc(25% - 6px); } .pack-shell .shelfpair { max-width: 72px; } }
 `;
 
 
@@ -2398,6 +2401,7 @@ ${BOUNTY_CSS}
 ${LOCK_CSS}
 ${NOTICE_CSS}
 ${MADE_BOX_CSS}
+${GATHERING_CSS}
 ${PROF_CSS}
 ${ARENA_WINDOW_CSS}
 /* ── WEAR-UI: THE HOTBAR'S WEAR BAR, ON EVERY PICTURE OF A PIECE THAT WEARS (ui/enhanced/enhancedInventory.js wearBar) ──

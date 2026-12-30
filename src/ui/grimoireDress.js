@@ -1557,7 +1557,7 @@ ${tierMarkCss({ scope: G, wash: (k) => RARITY_INK[k], washAlpha: 0.3, edge: T.ou
 ${Object.entries(RARITY_INK).map(([k, c]) => `${G} .card[data-rarity="${k}"] > ul.rarity > li:first-child, ${G} .card[data-rarity="${k}"] > .card-body > ul.rarity > li:first-child { color: ${c} !important; text-shadow: none !important; }`).join('\n')}
 /* INK-VARS: the Sigil Broker's offers and its card's name, in their tier's colour (var(--rar)) - the aetheric's pale
    blue and the gilded's gold leaf stood on the parchment at under 1.5:1 - deepened into the ink as the card's tier line is */
-${Object.entries(RARITY_INK).map(([k, c]) => `${G} [data-rarity="${k}"] .broker-name, ${G} .broker-card[data-rarity="${k}"] h3 { color: ${c} !important; text-shadow: none !important; }`).join('\n')}
+${Object.entries(RARITY_INK).map(([k, c]) => `${G} [data-rarity="${k}"] .broker-name, ${G} [data-rarity="${k}"] .gather-tool, ${G} .broker-card[data-rarity="${k}"] h3 { color: ${c} !important; text-shadow: none !important; }`).join('\n')}
 /* the set's ribbon under the pack, and its block on an item's card */
 ${G} .setline { color: ${T.ink} !important; text-shadow: none !important;
   background: linear-gradient(90deg, rgba(var(--set-rgb),0.2), rgba(var(--set-rgb),0.06) 72%) !important;

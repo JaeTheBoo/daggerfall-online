@@ -79,6 +79,11 @@ import { setHotbarDropMode, hotbarSlotNode, hotbarTakesItem, hotbarDropItem, hot
 import { registerQuickAct } from '../plus/plusPad.js';   // PADPLUS5: the pad's X on a row
 import { EQUIP_SLOTS } from '../../characters/paperdoll/paperdoll.js';
 import { isGatheringTool } from '../../characters/gatheringSlots.js';
+import { toolLasts } from '../../net/toolGifts.js';
+import { gatheringSlotViews, shelfTool } from '../../systems/gatheringPanel.js';
+import { gatheringCountText, toolWornOutText } from '../../systems/gatheringWords.js';
+import { openGatheringWindow } from '../gathering/gatheringWindow.js';
+import { stationWindowOpen } from '../professions/stationWindow.js';
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';   // PX25
 import { hasDaggerfallArrows } from '../../combat/fpArm.js';   // PX26
 import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';   // PX25
@@ -1514,6 +1519,7 @@ function wear(item, hand = null) {
   notice = null;
   { const no = chestActRefusal(deps, { wear: true, item }); if (no) return refuse(no); }   // AUDIT RPT1026 B4: a piece the pack does not hold yet
   const named = itemLongName(item, { getQuest: deps.getQuest ?? null });   // RF6: the resolver's name, never the record's raw one (an unidentified magic item's)
+  if (isBrokenItem(item) && toolLasts(item)) { notice = toolWornOutText(item); return render(); }
   if (isBrokenItem(item)) { notice = `${named} is broken and cannot be worn.`; return render(); }
   if (isForbiddenEquip(deps.entity?.career, item)) {
     notice = `A ${deps.entity?.career?.name ?? 'character'} may not use ${named}.`;
@@ -2249,6 +2255,7 @@ const SHELF_GROUPS = Object.freeze([
   // crystals"): one socket, a lantern hung at the belt (systems/beltLantern.js) - after the Crystals in Plus's row, under
   // them in the Grimoire's column (the same shelf, each dress's own flow)
   { label: 'Lantern', lantern: true },
+  { label: 'Tools', gathering: true },   // the Gathering group: one socket that opens its five slots
   { label: 'Other', slot: 'Unnamed', hiddenEmpty: true },
 ]);
 const DOLL_AREA = '1 / 2 / span 5 / auto';
@@ -2527,6 +2534,7 @@ function accessoryShelf() {
   }
   for (const g of SHELF_GROUPS) {
     if (g.lantern) { shelf.append(lanternGroup(g)); continue; }   // BELT-LANTERN
+    if (g.gathering) { shelf.append(gatheringGroup()); continue; }
     const rows = bySlot.get(g.slot) ?? [];
     if (g.hiddenEmpty && !rows.some((r) => r.item)) continue;
     const grp = el('div', 'shelfgrp');
@@ -2595,6 +2603,35 @@ function lanternGroup(g) {
   }
   grp.append(pair, el('span', 'shelflabel', g.label));
   return grp;
+}
+/** The shelf's Tools socket: the tool most in need of a look, or the open diamond. A press opens the Gathering window, and
+ *  a tool dropped on the body goes to its slot. */
+function gatheringGroup() {
+  const views = gatheringSlotViews(deps.entity, deps.items?.() ?? []);
+  const shown = shelfTool(views);
+  const socket = el('button', `wornsock${shown ? '' : ' wornempty'}`);
+  socket.type = 'button';
+  socket.dataset.gathering = '';
+  socket.title = gatheringCountText(views);
+  socket.setAttribute('aria-label', socket.title);
+  if (shown) {
+    markItemFrame(socket, shown);
+    socket.append(tileWithWear(itemLine(shown, deps.entity), socket, SLOT_BOX.socket, false));
+  } else socket.append(el('span', 'worntile', '\u25c7'));
+  socket.onclick = (event) => { event.stopPropagation(); if (!takeDragClick()) openGathering(); };
+  const pair = el('div', 'shelfpair shelfone');
+  pair.append(socket);
+  const group = el('div', 'shelfgrp shelfgrp-tools');
+  group.append(pair, el('span', 'shelflabel', t('gather.shelf', 'Tools')));
+  return group;
+}
+/** Opens the Gathering window over the pack; its presses are the pack's own wear, take-off and use. */
+function openGathering() {
+  hideTip(); closeMenu(); closeInfo(); picked = null;
+  openGatheringWindow({
+    entity: deps.entity, items: () => deps.items?.() ?? [], equip: (tool) => wear(tool), takeOff,
+    repair: (kit, tool) => use(kit, deps.items?.() ?? [], tool), said: () => notice, page: host,
+  });
 }
 /** BELT-LANTERN: hang a lantern at the belt and light it (one act, the light's own door - useItem - after the mark, so
  *  the hand law sees the belt and asks no hand). */
@@ -2875,7 +2912,7 @@ export function wearPct(item) {
   if (!item || !((item.maxCondition ?? 0) > 0) || isAmmunition(item) || isSurvivalItem(item)) return null;
   // AUDIT MERGE-PLUS C6: and anything ENCHANTED - a ring's or a robe's powers spend its condition as they run, and at
   // nothing the piece is gone from the pack (systems/enchantments.js), so it is the jewellery a bar matters most on
-  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item)) return null;
+  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item) && !isGatheringTool(item)) return null;
   return Math.max(0, Math.min(100, conditionPercentage(item)));
 }
 /** The bar itself, for a picture to carry (null for a piece that shows none). Paint is the sheet's (.wear). */
@@ -4731,6 +4768,7 @@ function fatePickAt(id) {
   if (id) host?.querySelector?.('.fate-confirm')?.scrollIntoView?.({ block: 'nearest' });
 }
 function onKey(e) {
+  if (stationWindowOpen()) return;   // the Gathering window over the pack has the keys
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;

@@ -1,0 +1,187 @@
+[
+  {
+    "name": "GATHER-TOOL-a-worn-out-tool-gives",
+    "file": "src/net/toolGifts.js",
+    "old": "  if (!toolWorks(tool) || !toolLasts(tool)) return NO_GIFTS;",
+    "new": "  if (!toolLasts(tool)) return NO_GIFTS;",
+    "tests": [
+      "test/net/toolgifts.test.js",
+      "test/systems/gatheringgear_acts.test.js"
+    ],
+    "why": "A tool worn to nothing gives nothing until its repair."
+  },
+  {
+    "name": "GATHER-TOOL-any-slot-does",
+    "file": "src/net/toolGifts.js",
+    "old": "  isGatheringTool(item) && gatheringSlotOf(item.templateIndex) === slot ? item : null;",
+    "new": "  isGatheringTool(item) ? item : null;",
+    "tests": [
+      "test/net/toolgifts.test.js",
+      "test/characters/gatheringslots.test.js"
+    ],
+    "why": "A tool gives its affixes from its own slot alone."
+  },
+  {
+    "name": "GATHER-TOOL-a-false-word",
+    "file": "src/net/realm/toolWord.js",
+    "old": "  return want && sameSig(want, parts[4]) ? { slot, gifts: giftsOfCode(code), t } : null;",
+    "new": "  return want ? { slot, gifts: giftsOfCode(code), t } : null;",
+    "tests": [
+      "test/net/toolgifts.test.js",
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "The service counts a tool's affixes from the home's signature, never from the page."
+  },
+  {
+    "name": "GATHER-TOOL-another-tools-word",
+    "file": "server-account/src/harvestTool.js",
+    "old": "    : told.slot !== slotOfNode(kind)",
+    "new": "    : false",
+    "tests": [
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "A word on one tool is no word on another's node."
+  },
+  {
+    "name": "GATHER-TOOL-an-old-word",
+    "file": "server-account/src/harvestTool.js",
+    "old": "      : spawnVoucherFresh(told.t, at)",
+    "new": "      : true",
+    "tests": [
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "A word is good for a short time, so a tool sold since gives nothing."
+  },
+  {
+    "name": "GATHER-TOOL-a-swap-gains",
+    "file": "server-account/src/harvestTool.js",
+    "old": "  spawnShareFor(shares, kind) > giftShare(gifts, 'toolSpawns') ? NO_GIFTS : gifts;",
+    "new": "  gifts;",
+    "tests": [
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "A node that Rare spawns made richer takes no affix of a tool with less of it."
+  },
+  {
+    "name": "GATHER-TOOL-a-third-harvest",
+    "file": "server-account/src/professions.js",
+    "old": "growsBack(n.kind) && !regrownRows?.length && chanceOf(",
+    "new": "growsBack(n.kind) && chanceOf(",
+    "tests": [
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "A node grows back once."
+  },
+  {
+    "name": "GATHER-TOOL-an-amber-tree-grows-back",
+    "file": "server-account/src/harvestTool.js",
+    "old": "const REGROWS = Object.freeze(['tree', 'herb']);",
+    "new": "const REGROWS = Object.freeze(['tree', 'herb', 'ambertree']);",
+    "tests": [
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "An Amber Tree never grows back."
+  },
+  {
+    "name": "GATHER-TOOL-gatherer-past-its-top",
+    "file": "src/net/gathererLaw.js",
+    "old": "  return Math.min(GATHERER_TOTAL_MOST, worn + tool) / 100;",
+    "new": "  return (worn + tool) / 100;",
+    "tests": [
+      "test/net/gathererlaw.test.js",
+      "test/server/harvest_tools.test.js"
+    ],
+    "why": "Clothing and a tool give one more material at most 40 times in 100."
+  },
+  {
+    "name": "GATHER-TOOL-a-lasting-tool-breaks",
+    "file": "src/systems/foraging/foragingInstall.js",
+    "old": "  tool.currentCondition = Math.max(0, tool.currentCondition - 1);",
+    "new": "  tool.currentCondition -= 1;",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js"
+    ],
+    "why": "A tool with affixes stops at nothing."
+  },
+  {
+    "name": "GATHER-TOOL-long-wear-does-nothing",
+    "file": "src/systems/foraging/foragingInstall.js",
+    "old": "  if (_random() * (1 + giftShare(toolGiftsOf(tool), 'longWear')) >= 1) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js"
+    ],
+    "why": "Long Wear leaves some uses unspent."
+  },
+  {
+    "name": "GATHER-TOOL-a-kit-chooses-a-tool",
+    "file": "src/systems/smithItems.js",
+    "old": "want.find((piece) => !toolLasts(piece))",
+    "new": "want[0]",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js"
+    ],
+    "why": "A kit is spent on a tool only where the player names it."
+  },
+  {
+    "name": "GATHER-TOOL-a-tool-is-mended-in-part",
+    "file": "src/systems/smithItems.js",
+    "old": "  const share = toolLasts(it) ? 1 : kit.fieldKit",
+    "new": "  const share = kit.fieldKit",
+    "tests": [
+      "test/systems/gatheringgear_acts.test.js",
+      "test/ui/gathering/gatheringwindow.test.js"
+    ],
+    "why": "One kit makes a tool whole."
+  },
+  {
+    "name": "GATHER-TOOL-a-third-gem-at-once",
+    "file": "src/net/recipeLaw.js",
+    "old": "export const TOOL_PLACE_RANKS = Object.freeze([0, 25, 55]);",
+    "new": "export const TOOL_PLACE_RANKS = Object.freeze([0, 0, 0]);",
+    "tests": [
+      "test/net/toolcraft.test.js"
+    ],
+    "why": "A tool's second and third gems wait for ranks 25 and 55."
+  },
+  {
+    "name": "GATHER-TOOL-a-plain-tool-is-found",
+    "file": "src/systems/loot/toolFinds.js",
+    "old": "  const rarity = rarityTierAt(terms, rolls() * magic);",
+    "new": "  const rarity = rarityTierAt(terms, rolls());",
+    "tests": [
+      "test/systems/toolaffixes.test.js"
+    ],
+    "why": "A found tool keeps the ladder's shares above plain."
+  },
+  {
+    "name": "GATHER-TOOL-drops-while-closed",
+    "file": "src/systems/loot/toolFinds.js",
+    "old": "    open: () => lootRarityOn() && toolAffixesOpen(),",
+    "new": "    open: () => lootRarityOn(),",
+    "tests": [
+      "test/systems/toolaffixes.test.js"
+    ],
+    "why": "No tool is found while the switch is off."
+  },
+  {
+    "name": "GATHER-TOOL-an-equipped-tool-waits",
+    "file": "src/systems/gatheringPanel.js",
+    "old": "  return tool ? [tool, ...others] : others;",
+    "new": "  return others;",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ],
+    "why": "A slot's list shows the equipped tool first."
+  },
+  {
+    "name": "GATHER-TOOL-escape-shuts-the-pack",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "  if (stationWindowOpen()) return;   // the Gathering window over the pack has the keys\n",
+    "new": "",
+    "tests": [
+      "test/ui/gathering/gatheringwindow.test.js"
+    ],
+    "why": "Escape shuts the Gathering window and not the pack under it."
+  }
+]
