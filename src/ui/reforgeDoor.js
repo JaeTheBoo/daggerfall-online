@@ -18,9 +18,10 @@ import { isEnhancedPlus } from '../systems/uiSkin.js';
  *  @param {any} gem @param {string} words @param {any} player @param {HTMLElement} page */
 async function showMadeGem(gem, words, player, page) {
   if (!isEnhancedPlus()) return;
-  const { showMade } = await import('./professions/madeShow.js');
-  if (!page.isConnected) return;
-  showMade(
+  // the gem is made and the page has said so: where the window's code will not load, there is only no window
+  const shown = await import('./professions/madeShow.js').catch(() => null);
+  if (!shown || !page.isConnected) return;
+  shown.showMade(
     {
       answers: [{ ok: true, text: words, made: { items: [gem], stored: null, xp: 0, profession: '' } }],
       asked: 1,
