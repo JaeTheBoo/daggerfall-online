@@ -39,49 +39,51 @@ function emberBurst(player, feet, { hit }) {
   for (const foe of foesNear(feet, radius)) hurtWithGem(player, foe, (hit * share) / 100, 'emberBurst', 'fire');
 }
 
-/** Lights a star. The fifth waits for an enemy near (tickGems.js). @param {any} player */
-function lightStar(player) {
+/** Lights a star. The fifth waits for an enemy near (tickGems.js). @param {any} player
+ *  @param {number[] | null | undefined} feet where it comes from */
+function lightStar(player, feet) {
   const { stars } = gemStateOf(player);
   const { stars: most, seconds } = GEM_EFFECTS.constellation;
   stars.count = gemNow() < stars.until ? Math.min(most, stars.count + 1) : 1;
   stars.until = gemNow() + seconds;
-  showGem('constellation', { count: stars.count, seconds });
+  showGem('constellation', { count: stars.count, seconds, at: feet ?? undefined });
 }
 
 /** Whether an enemy may rise as a ghost: no elite, champion or boss. @param {any} entity */
 const isNormal = (entity) => !entity.eliteFoe && entity.champion == null && !resistsControl(entity);
 
 /** Raises the ghost of an enemy at `feet`, one at a time. It goes from one enemy to the next.
- *  @param {any} player @param {number[]} feet */
-function raiseGhost(player, feet) {
+ *  @param {any} player @param {any} foe its record @param {number[]} feet */
+function raiseGhost(player, foe, feet) {
   const { seconds } = GEM_EFFECTS.restlessDead;
   const state = gemStateOf(player);
   if (gemNow() < state.ghostUntil) return;
   state.ghostUntil = gemNow() + seconds;
   let at = keepPlace(state, feet);
-  showGem('restlessDead', { at, seconds });
+  showGem('restlessDead', { foe, at, seconds });
   for (let due = GHOST_FIRST_S; due < seconds; due += GHOST_EVERY_S)
     plan(state, due, () => {
-      const [foe] = foesNear(at, GHOST_RANGE_M);
-      if (!foe) return;
-      at = keepPlace(state, foe.ai.feet);
-      showGem('restlessDead', { foe, seconds: state.ghostUntil - gemNow() });
-      hurtWithGem(player, foe, state.average, 'restlessDead');
+      const [prey] = foesNear(at, GHOST_RANGE_M);
+      if (!prey) return;
+      at = keepPlace(state, prey.ai.feet);
+      showGem('restlessDead', { foe: prey, seconds: state.ghostUntil - gemNow() });
+      hurtWithGem(player, prey, state.average, 'restlessDead');
     });
 }
 
 /**
  * The player killed an enemy this end runs.
- * @param {any} player @param {any} entity the enemy's @param {number[] | null | undefined} feet where it fell
- * @param {() => number} [rolls]
+ * @param {any} player @param {any} foe the enemy's record, of which no more than its `entity` need be known
+ * @param {number[] | null | undefined} feet where it fell @param {() => number} [rolls]
  */
-export function killGems(player, entity, feet, rolls = Math.random) {
+export function killGems(player, foe, feet, rolls = Math.random) {
+  const { entity } = foe;
   if (!ownPowers(player) || !entity || entity.isPlayer || killNeverCounts(entity)) return;
   const effects = workingEffects(player);
   const state = gemStateOf(player);
   if (!effects.size || state.felled.has(entity)) return;
   const note = state.struck.get(entity);
-  if (effects.has('constellation') && givesPlayer()) lightStar(player);
+  if (effects.has('constellation') && givesPlayer()) lightStar(player, feet);
   if (!feet) return;
   if (note && gemNow() - note.at <= KILL_HEARD_S) {
     if (note.effects.includes('carryThrough')) carryThrough(player, feet, note);
@@ -92,7 +94,7 @@ export function killGems(player, entity, feet, rolls = Math.random) {
     showGem('soulLantern', { at: feet, seconds: ORB_S });
   }
   if (effects.has('restlessDead') && isNormal(entity) && rolls() * 100 < GEM_EFFECTS.restlessDead.chance)
-    raiseGhost(player, feet);
+    raiseGhost(player, foe, feet);
 }
 
 /** Heals the first who comes to an orb, the player or an ally, by a share of their most health. @param {any} player */

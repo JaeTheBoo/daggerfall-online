@@ -5,6 +5,7 @@
 // and the hand. Of an enemy the server holds, the page only counts what its own roll would have counted.
 import { isBackFacing } from '../../characters/enemy/enemyMotor.js';
 import { hitHand } from '../../net/gsWire.js';
+import { noteMyTechnique } from '../../net/peer/peerGems.js';
 import { backstabSkillOf, backstabSkillSeen, tallySwingSkills } from '../../scenes/hostCombat.js';
 import { playerDoor } from '../../systems/playerDoor.js';
 import { noteSkillChallenge } from '../../systems/skillSoftcap.js';
@@ -15,11 +16,13 @@ import { calculateAttackDamage } from '../formulas.js';
 import { foeUnaware, playerAttackOptions } from '../playerWeapon.js';
 import { offHandToHit, OFF_HAND_BLOW } from '../twoHands/handsLaw.js';
 import { scaleBlowDamage } from './techniqueBlow.js';
+import { techniqueSeconds } from './techniqueRoster.js';
 
 /**
  * @typedef {object} ZoneHand what a technique's hits are rolled with
  * @property {any} weapon the piece in the hand, or null for a fist @property {any} wraps a fist's wraps
  * @property {boolean} offHand whether it is the other hand of a pair
+ * @property {any} [tech] the technique's row of the roster
  */
 /** @type {ZoneHand} */
 const NO_HAND = Object.freeze({ weapon: null, wraps: null, offHand: false });
@@ -28,12 +31,18 @@ let lastHand = NO_HAND;
 /** The hand a hit that a game server landed was made with. */
 export const zoneHand = () => lastHand;
 
-/** @param {any} playerWeapon its PlayerWeapon @param {{ side: string | null }} hand the technique's
+/** Shows the flames on an enemy that the newest technique opened here set alight, if it burns. @param {any} foe */
+export function showBurning(foe) {
+  const seconds = lastHand.tech?.burnSeconds;
+  if (seconds) playerDoor()?.gemFx?.('burning', { foe, seconds });
+}
+
+/** @param {any} playerWeapon its PlayerWeapon @param {{ side: string | null, tech: any }} hand the technique's
  *  @returns {ZoneHand} */
-function handOf(playerWeapon, { side }) {
+function handOf(playerWeapon, { side, tech }) {
   const held = side ? playerWeapon.handItem(side) : (playerWeapon.restingWeapon ?? null);
   const weapon = held?.werecreatureClaws ? null : held;
-  return { weapon, wraps: weapon ? null : (playerWeapon.wraps ?? null), offHand: side != null };
+  return { weapon, wraps: weapon ? null : (playerWeapon.wraps ?? null), offHand: side != null, tech };
 }
 
 /** The terms of a technique's hit for the damage formula. @param {any} player @param {ZoneHand} hand
@@ -63,6 +72,8 @@ export function openTechniqueZone(player, playerWeapon, technique) {
     const feet = playerDoor()?.feet();
     return !!feet && isBackFacing(foe.ai.yaw, foe.ai.feet, feet);
   };
+  playerDoor()?.gemFx?.(id, { seconds: techniqueSeconds(tech) });
+  noteMyTechnique(id);
   openZone(player, id, value, {
     strike(foe, hit) {
       const backstab = (hit.quiet ? backstabSkillSeen : backstabSkillOf)(player, isBehind(foe), foe);
@@ -71,6 +82,7 @@ export function openTechniqueZone(player, playerWeapon, technique) {
       const dealt = scaleBlowDamage(rolled, hit.times);
       if (!hit.quiet) tally();
       if (dealt > 0) playerDoor()?.hurtFoe(foe, dealt);
+      if (dealt > 0 && !hit.quiet) showBurning(foe);
       return dealt;
     },
     pass(foe) {

@@ -170,13 +170,13 @@ test('Carry Through gives the spare damage of a kill to the nearest, up to half 
   const scene = gemScene(['carryThrough'], { foes: [dead, next] });
   strike(scene, dead);
   dead.dead = true;
-  killGems(scene.player, dead.entity, dead.ai.feet, NEVER);
+  killGems(scene.player, dead, dead.ai.feet, NEVER);
   assert.equal(scene.harmTo(next), 50, 'seventy to spare, but half of the hit at most');
   const tough = gemFoe(1, 0, { health: 80 });
   scene.foes.push(tough);
   strike(scene, tough);
   tough.dead = true;
-  killGems(scene.player, tough.entity, tough.ai.feet, NEVER);
+  killGems(scene.player, tough, tough.ai.feet, NEVER);
   assert.equal(scene.harmTo(next), 70);
 });
 
@@ -185,12 +185,12 @@ test('Ember Burst burns those near a kill of the weapon, but not a kill that cam
   const scene = gemScene(['emberBurst'], { foes: [dead, near, late] });
   strike(scene, dead);
   dead.dead = true;
-  killGems(scene.player, dead.entity, dead.ai.feet, NEVER);
+  killGems(scene.player, dead, dead.ai.feet, NEVER);
   assert.deepEqual([scene.harmTo(near), scene.harmTo(late)], [40, 40]);
   strike(scene, late);
   scene.wait(1);
   late.dead = true;
-  killGems(scene.player, late.entity, late.ai.feet, NEVER);
+  killGems(scene.player, late, late.ai.feet, NEVER);
   assert.equal(scene.harmTo(near), 40);
 });
 
@@ -201,7 +201,7 @@ test('a kill by a gemâ€™s own damage sets no other gem off', () => {
   strike(scene, struck);
   assert.equal(weak.dead, true);
   const before = scene.harmTo(third);
-  killGems(scene.player, weak.entity, weak.ai.feet, NEVER);
+  killGems(scene.player, weak, weak.ai.feet, NEVER);
   assert.equal(scene.harmTo(third), before);
 });
 
@@ -311,13 +311,13 @@ test('Constellation lights a star a kill, and the fifth drops them all from the 
   const [near, far] = [gemFoe(2), gemFoe(6)];
   const scene = gemScene(['constellation'], { foes: [near, far] });
   strike(scene, near, { rolls: NEVER });
-  for (let kill = 0; kill < 4; kill++) killGems(scene.player, gemFoe(0).entity, [0, 0, 0], NEVER);
+  for (let kill = 0; kill < 4; kill++) killGems(scene.player, gemFoe(0), [0, 0, 0], NEVER);
   scene.pass(0.2);
   assert.equal(scene.told.harms.length, 0);
-  killGems(scene.player, gemFoe(0).entity, [0, 0, 0], NEVER);
+  killGems(scene.player, gemFoe(0), [0, 0, 0], NEVER);
   scene.pass(0.2);
   assert.deepEqual([scene.harmTo(near), scene.harmTo(far)], [180, 120]);
-  killGems(scene.player, gemFoe(0).entity, [0, 0, 0], NEVER);
+  killGems(scene.player, gemFoe(0), [0, 0, 0], NEVER);
   scene.wait(30);
   scene.pass(0.2);
   assert.equal(gemStateOf(scene.player).stars.count, 0);
@@ -326,13 +326,13 @@ test('Constellation lights a star a kill, and the fifth drops them all from the 
 test('Soul Lantern leaves an orb that heals the first who comes, the player or an ally', () => {
   const mate = gemAlly(20);
   const scene = gemScene(['soulLantern'], { allies: [mate] });
-  killGems(scene.player, gemFoe(5).entity, [5, 0, 0], NEVER);
+  killGems(scene.player, gemFoe(5), [5, 0, 0], NEVER);
   scene.pass(0.2);
   assert.equal(scene.told.gifts.length, 0);
   scene.body.feet = [4, 0, 0];
   scene.pass(0.2);
   assert.deepEqual(scene.told.gifts, [{ health: 3, effect: 'soulLantern' }]);
-  killGems(scene.player, gemFoe(20).entity, [20, 0, 0], NEVER);
+  killGems(scene.player, gemFoe(20), [20, 0, 0], NEVER);
   scene.pass(0.2);
   assert.equal(mate.healed, 6);
   assert.equal(scene.told.gifts.length, 1);
@@ -342,12 +342,12 @@ test('Restless Dead raises a plain enemyâ€™s ghost, one at a time, and no eliteâ
   const foe = gemFoe(3);
   const scene = gemScene(['restlessDead'], { foes: [foe] });
   strike(scene, foe, { rolls: NEVER });
-  killGems(scene.player, gemFoe(0, 0, { eliteFoe: true }).entity, [0, 0, 0], ALWAYS);
+  killGems(scene.player, gemFoe(0, 0, { eliteFoe: true }), [0, 0, 0], ALWAYS);
   assert.equal(scene.shown('restlessDead'), 0);
-  killGems(scene.player, gemFoe(0).entity, [0, 0, 0], NEVER);
+  killGems(scene.player, gemFoe(0), [0, 0, 0], NEVER);
   assert.equal(scene.shown('restlessDead'), 0);
-  killGems(scene.player, gemFoe(0).entity, [0, 0, 0], ALWAYS);
-  killGems(scene.player, gemFoe(0).entity, [0, 0, 0], ALWAYS);
+  killGems(scene.player, gemFoe(0), [0, 0, 0], ALWAYS);
+  killGems(scene.player, gemFoe(0), [0, 0, 0], ALWAYS);
   assert.equal(scene.shown('restlessDead'), 1);
   scene.pass(8.1);
   assert.equal(scene.harmTo(foe), 300, 'one blow at the average hit every three seconds');
@@ -355,7 +355,7 @@ test('Restless Dead raises a plain enemyâ€™s ghost, one at a time, and no eliteâ
 
 test('a kill that never pays sets nothing off', () => {
   const scene = gemScene(['constellation', 'soulLantern']);
-  killGems(scene.player, { team: 'PlayerAlly', health: 0 }, [0, 0, 0], ALWAYS);
+  killGems(scene.player, { entity: { team: 'PlayerAlly', health: 0 } }, [0, 0, 0], ALWAYS);
   assert.deepEqual(scene.told.shows, []);
 });
 

@@ -111,6 +111,7 @@ import { reportPlayerAttack } from '../combat/formulas.js';   // SPELL-NUMBERS: 
 import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../combat/twoHands/spellHand.js';
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
+import { createGemFxHost } from './gemFxHost.js';
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
 import { landServed, roundServed } from '../systems/servedSpell.js';
 import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
@@ -385,6 +386,7 @@ export function createPlayerMagic({
     killFx: (look, at, o) => playKill(look, at, o),   // STOREFRONT: a kill effect where a body falls (systems/killEffects.js, a peer's through net/peer/peerFx.js)
     burst: (recipe, at, o) => !!killFx.start(recipe, at, { ...(o ?? {}), eye: renderer?._camPos ?? null }),   // STOREFRONT: a portal skin's opening and breath (scenes/portalFx.js)
     eye: () => renderer?._camPos ?? null,   // STOREFRONT: the eye a peer's kill effect is measured from
+    gemFx: (/** @type {string} */ name, /** @type {any} */ show) => gemFx.show(name, show),
   });
   /** The party mates as foe-shaped marks ({ally, id, name, ai:{feet, height}}) - the shape every target helper in
    *  spellcast.js already reads - for a spell that may be given (allyCastable) and is not a FREE ready (AUDIT
@@ -710,6 +712,7 @@ export function createPlayerMagic({
   const killFx = new KillFx({ reduced: () => prefersReducedMotion() });   // less motion read at each burst, so a change mid-session is followed
   let killPass = null, killBroken = false;
   if (renderer?.gl && globalThis.requestIdleCallback) void warmPrograms([{ start: () => startPrograms(renderer.gl, KILL_FX_PROGRAMS), run: () => { if (!killPass && !killBroken) killPass = new KillFxPass(renderer.gl); }, need: () => !killPass && !killBroken }], { alive: () => !killBroken });
+  const gemFx = createGemFxHost({ renderer, audio, getTexture, player: playerEntity, foes: () => _door.foes(), impacts: impactSounds });
   /** @type {{ batch: any, age: number, life: number, edge: ReadonlyArray<number> }[]} */
   const ghosts = [];
   function playKill(/** @type {string} */ look, /** @type {number[]} */ at, /** @type {any} */ { h = 1.8, w = 0.8, ghost = null } = {}) {
@@ -1608,6 +1611,7 @@ export function createPlayerMagic({
     stepSparks(dt);   // IMPACTFEEL (after the door: SET2 publishes it first thing each frame): the chunks' flight
     fx.step(dt);      // IMPACTFX: the light's
     stepKills(dt);    // STOREFRONT: the kill effects and their ghosts
+    if (_doorFeet) gemFx.step(dt, { feet: renderFeet ?? _doorFeet, yaw: _doorYaw });
     mwFx.update(dt);  // MW-SPELLFX1: Morrowind's spell effects - their clocks, their places, their streams
     for (const m of missiles) if (!m.dead && m.spell && !m._artNoted) { m._artNoted = true; noteElementArt(m.spell.element); }   // ART-COLOUR: sampled while it flies, so its landing wears it
     // FA1: the missile flats' clock rides the module's OWN update, not
@@ -1916,6 +1920,7 @@ export function createPlayerMagic({
         }
       }
       shiftGemPlaces(playerEntity, offset);
+      gemFx.shift(offset);
       killFx.shift(offset); for (const g of ghosts) { g.batch.origin[0] += offset[0]; g.batch.origin[1] += offset[1]; g.batch.origin[2] += offset[2]; }   // STOREFRONT: and the kill effects
     },
     batches: () => batches,
@@ -1958,6 +1963,7 @@ export function createPlayerMagic({
       clearSparks(); fx.clear();   // IMPACTFX: the bursts die with the engine
       clearKills();   // STOREFRONT: and the kill effects, ghosts and all
       if (killPass) { const p = killPass; killPass = null; p.destroy(); }
+      gemFx.destroy();
       mwFx.destroy();   // MW-SPELLFX1: and the Morrowind effects, GL and all
       if (fxPass) { const p = fxPass; fxPass = null; p.destroy(); }   // IMPACTFX: and their GL pass (the slot emptied first; a draw after this builds nothing)
       impacts.clear();   // AUDIT 68 S21-magic-destroy-impacts: a flash still warming its archive is marked dead, so it publishes nothing into this dead engine
@@ -1974,6 +1980,7 @@ export function createPlayerMagic({
       missiles.length = 0;
       clearSparks(); fx.clear();   // IMPACTFX: a load or a teleport leaves no burst behind in the old place
       clearKills();   // STOREFRONT: nor a kill effect
+      gemFx.clear();
       mwFx.clear();   // MW-SPELLFX1: nor a Morrowind effect
     },
     /** X11: the candle's point light, in nearestLights' own vec4 shape,
@@ -1982,7 +1989,7 @@ export function createPlayerMagic({
      *  nearest light there is and the sort would put it first anyway. */
     /** ART-COLOUR: each element's burst colour as drawn now, and whether it came from the art - for the console. */
     fxColours: () => fx.artColours(),
-    candleLight: () => candle.light() ?? fx.light() ?? killFx.light(),   // IMPACTFX: a landing spell lights the walls for a moment (never over the Light effect's candle); STOREFRONT: and a kill effect
+    candleLight: () => candle.light() ?? fx.light() ?? killFx.light() ?? gemFx.light(),   // IMPACTFX: a landing spell lights the walls for a moment (never over the Light effect's candle); STOREFRONT: and a kill effect
     /** TECH-FX (bible/05-Combat/Weapon-Techniques.md THE FEEL): a weapon technique's burst, into this engine's own impact
      *  sparks (render/spellImpactFx.js `technique`) - the one pass drawFx already draws; the host's technique door calls it. */
     techniqueFx: (recipe, at, o) => fx.technique(recipe, at, o),
@@ -1990,7 +1997,7 @@ export function createPlayerMagic({
      *  no depth: whatever is drawn after it paints over it - AUDIT STOREFRONT RENDER L3), under the renderer's own camera
      *  and fog. Answers whether it drew (it marks the foreign pass itself). */
     drawFx() {
-      const mw = drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
+      const mw = drawKills() + Number(mwFx.draw()) + Number(gemFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
       if (!fx.live || fxBroken || !renderer?.gl || !renderer._proj || !renderer._view) return mw;
       const n = fx.build();
       if (!n) return mw;

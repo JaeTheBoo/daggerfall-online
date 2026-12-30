@@ -8,7 +8,7 @@ import { placeInRoom, placeOnPage } from '../../src/net/roomPlace.js';
 const readOne = (show) => readGemShows({ l: [show] });
 
 test('a show is read whole within its bounds, and dropped alone when any part of it is malformed', () => {
-  const whole = { e: 'stormArc', i: 0, o: [4, -7], p: [1, 2, 3], n: 3, s: 4.5, r: -20 };
+  const whole = { e: 'stormArc', i: 0, o: [4, -7], p: [1, 2, 3], n: 3, s: 4.5, el: 'frost', r: -20 };
   assert.deepEqual(readOne(whole), [whole]);
   const bad = [
     null,
@@ -24,6 +24,7 @@ test('a show is read whole within its bounds, and dropped alone when any part of
     { ...whole, n: -1 },
     { ...whole, s: 61 },
     { ...whole, r: NaN },
+    { ...whole, el: 'water' },
   ];
   for (const show of bad) assert.deepEqual(readOne(show), [], JSON.stringify(show));
   assert.equal(readGemShows({ l: [...bad, whole] }).length, 1);

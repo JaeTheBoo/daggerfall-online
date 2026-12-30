@@ -4,6 +4,7 @@
 // and to keep count by. Up: what only the page knows, a broken shield, a perfect dodge, an ill that ran its time, a jump
 // that came down in the open country, a technique that acts by itself and the hand it went from, and where the player's
 // sworn Revenant stands. A leaf over the effects' own list and the wire's bounds.
+import { DAMAGE_ELEMENTS } from '../systems/loot/damageAffixes.js';
 import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
 import { COORD_MAX, GS_VIT_MOST, readHitHand } from './gsWire.js';
 
@@ -27,6 +28,7 @@ const TECHNIQUE_ID_MAX = 32;
  * @typedef {object} GemShowWire what an effect did, by its short names on the wire
  * @property {GemEffect} e the effect @property {number} [i] the enemy it is on @property {number[]} [o] those it reached
  * @property {number[]} [p] a place in the room's frame @property {number} [n] a count @property {number} [s] seconds
+ * @property {string} [el] the element it wears
  * @property {number} [r] what the player's sworn Revenant gains of health, or loses under 0
  */
 const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Number.isFinite(value);
@@ -57,8 +59,9 @@ function readShow(said) {
   if (said.n !== undefined && !between(said.n, 0, GEM_COUNT_MAX)) return null;
   if (said.s !== undefined && !between(said.s, 0, GEM_SECONDS_MAX)) return null;
   if (said.r !== undefined && !between(said.r, -GS_VIT_MOST, GS_VIT_MOST)) return null;
-  const { e, i, o, p, n, s, r } = said;
-  return { e, i, o, p, n, s, r };
+  if (said.el !== undefined && !DAMAGE_ELEMENTS.includes(said.el)) return null;
+  const { e, i, o, p, n, s, el, r } = said;
+  return { e, i, o, p, n, s, el, r };
 }
 
 /** The shows of a server's frame, those well made. @param {any} frame @returns {GemShowWire[]} */

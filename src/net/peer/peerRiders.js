@@ -55,6 +55,7 @@ import { layeredWeaponOf, layeredHands } from '../../player/eyeOfTheBeholder/lay
 import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeOfTheBeholder/layeredWarm.js';   // ATTACK-WARM
 import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';   // FLAIL-BACK
 import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // LAYERED-SHIELD: a walker's marks without its shield
+import { peerGiantTimes } from './peerGems.js';
 
 /** The table a riding pose shows: standing, walking, galloping (EOTB's three mounted tables). */
 export const rideTable = (mv) => (mv === 2 ? 'GallopHorse' : mv === 1 ? 'MoveHorse' : 'IdleHorse');
@@ -615,7 +616,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       if (worn) warmWalker(r, { onFoot: set ?? 0, ...worn });   // ATTACK-WARM
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
-      const g = grow ? grow(feet) : 1;   // OW-PEERS: grown under the Overworld, as the traveller is
+      const g = (grow ? grow(feet) : 1) * peerGiantTimes(r, pose, dt);   // OW-PEERS: grown under the Overworld, as the traveller is
       layer.place(r, s, feet, right, { riding: false }, g, r.asked.keys);   // its answer's keys, kept with it
       if (g > 1) { if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; } }   // OW-PEERS: a grown walker's waist is not where the lantern hangs (eotbBody's OW-BIG rule)
       else hangLantern(r, pose, feet, view, eye, right, step, ft);

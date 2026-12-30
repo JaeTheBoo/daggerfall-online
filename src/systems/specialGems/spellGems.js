@@ -9,6 +9,7 @@ import { ownPowers } from '../ownPowers.js';
 import { registerSpellLandedListener } from '../spell/spellPower.js';
 import { EXPLOSION_RADIUS } from '../spellcast.js';
 import { isDamageSpell } from './attackNotes.js';
+import { pounces } from './blowGems.js';
 import { GEM_EFFECTS } from './effectNumbers.js';
 import { gemNow } from './foeHolds.js';
 import { gemStateOf, keepPlace, noteAverage, plan } from './gemState.js';
@@ -38,7 +39,7 @@ function splitBolt(player, foe, spell, hit) {
   const { enemies, range, share } = GEM_EFFECTS.splitBolt;
   const foes = foesNear(foe.ai.feet, range, foe.entity).slice(0, enemies);
   if (!foes.length) return;
-  showGem('splitBolt', { foe, foes });
+  showGem('splitBolt', { foe, foes, element: elementOf(spell) });
   for (const other of foes)
     hurtWithGem(player, other, ((hit * share) / 100) * takes(other, elementOf(spell)), 'splitBolt');
 }
@@ -57,7 +58,7 @@ function lingeringGround(player, foe, spell, hit, cast) {
   const at = [...((spell.rangeType === 3 && gemBody()?.feet) || foe.ai.feet)];
   const now = gemNow();
   state.patches.push({ cast, at, element: elementOf(spell), points, until: now + seconds, nextAt: now + 1 });
-  showGem('lingeringGround', { at, seconds });
+  showGem('lingeringGround', { at, seconds, element: elementOf(spell) });
 }
 
 /** Burns the enemies on the player's patches, once a second each. One on two patches takes the stronger.
@@ -128,6 +129,7 @@ function spellLanded({ caster, target, spell, self, reflected, took, cast, r }) 
   state.foughtAt = gemNow();
   shareFate(caster, foe, took);
   const effects = workingEffects(caster);
+  if (effects.has('pounce') && pounces(caster, 'spell')) showGem('pounce', { foe });
   if (effects.has('splitBolt') && AT_ONE_TARGET.includes(spell.rangeType)) splitBolt(caster, foe, spell, took);
   if (effects.has('lingeringGround') && OVER_AN_AREA.includes(spell.rangeType))
     lingeringGround(caster, foe, spell, took, cast);

@@ -138,6 +138,7 @@ import { recoverHurt, supportChips, supportTaken, wardTaken } from './supportGua
 import { strikeSupport, wearyingStrike } from './supportPowers.js';
 import { blowMight, elementTimes, spellMight } from './damagePowers.js';
 import { woundStrike } from './damageWounds.js';
+import { gemHudChips } from '../specialGems/gemChips.js';
 import { strikeGems } from '../specialGems/strikeGems.js';
 import { apartOnGround, elementShare, near } from './foeReach.js';
 import { weakenFoe } from '../../combat/supportGuard.js';
@@ -1117,9 +1118,10 @@ registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and 
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
  *  `{ key, set: 'legendary', name, text, state }`: Flow's and Bedrock's stacks and seconds, Dawnward's charges, a
- *  recovery running, the trade-offs' own (tradeoffPowers.js) and a ward's (supportGuards.js). [] for anyone but me, and while the powers sleep. */
+ *  recovery running, the trade-offs' own (tradeoffPowers.js), a ward's (supportGuards.js) and the special gems' (specialGems/gemChips.js). [] for anyone but me, and while the powers sleep. */
 export function lootHudChips(entity, now = _now()) {
-  return [...powersHudChips(entity, now), ...counterChips(entity), ...tradeoffChips(entity), ...supportChips(entity)];
+  const own = [...counterChips(entity), ...tradeoffChips(entity), ...supportChips(entity), ...gemHudChips(entity)];
+  return [...powersHudChips(entity, now), ...own];
 }
 /** Shield Counter's chip, from a block until the next hit. */
 function counterChips(entity) {

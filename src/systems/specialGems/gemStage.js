@@ -11,10 +11,10 @@ import { gemStateOf } from './gemState.js';
 
 /** @typedef {import('./effectNumbers.js').GemEffect} GemEffect */
 /**
- * @typedef {object} GemShow where an effect's picture goes: the enemy it is on, the enemies it reached, a place, how many
- *   and how long
+ * @typedef {object} GemShow where an effect's picture goes: the enemy it is on, the enemies it reached, a place, how many,
+ *   how long, and the element it wears
  * @property {any} [foe] @property {any[]} [foes] @property {number[]} [at] @property {number} [count]
- * @property {number} [seconds]
+ * @property {number} [seconds] @property {string | null} [element]
  */
 /** @typedef {{ health?: number, magicka?: number, fatigue?: number }} GemGift */
 

@@ -34,6 +34,7 @@ import { peerMoving } from './peerClimb.js';
 import { KFX_FAR_M } from '../../render/killFx.js'; // the wire audit: a kill is told as far as my own screen draws one
 import { ARROW_FLIGHT_SPEED, MISSILE_LIFESPAN_S } from '../../systems/spellcast.js'; // the wire audit: a blow's farthest shaft
 import { TECHNIQUES } from '../../combat/technique/techniqueRoster.js';
+import { myGemPose, showPeerTechnique } from './peerGems.js';
 import { GAP_MAX_MS } from '../online.js'; // the wire audit: how long a kill rides
 
 export const HIT_CLIP_FIRST = 108; // soundClips SOUND.Hit1
@@ -159,7 +160,7 @@ export const isHurtClip = (clip, volume, playerHitVolume = 1) =>
  *  kill's place is put in the wire's frame the first time a pose carries it), `now` in seconds (a kill rides
  *  KILL_FX_RIDE_S of poses). */
 export function poseFx(/** @type {((q: number[]) => number[])|null} */ toWire = null, now = performance.now() / 1000) {
-  const out = {};
+  const out = /** @type {any} */ (myGemPose());
   if (mine.hk && mine.hp) {
     out.hk = mine.hk;
     out.hp = mine.hp.slice();
@@ -229,7 +230,7 @@ export function createPeerFxPlayer({ play, toScene, now = () => performance.now(
       // room was forgotten when it fell from view; one that left kept its entry, and on its return (a party mate out of
       // a dungeon) its last blow and hurt played again, at a point long stale - the replay this file refuses.
       if (!s || s.tick < tick - 1) {
-        seen.set(id, { hk, hu, xk, tick });
+        seen.set(id, { hk, hu, xk, tick, zk: pose.zk | 0 });
         return;
       }
       s.tick = tick;
@@ -249,6 +250,7 @@ export function createPeerFxPlayer({ play, toScene, now = () => performance.now(
         t - (s.ft ?? t),
       );
       s.ft = t;
+      if (!veiled) showPeerTechnique(s, pose, feet);
       // STOREFRONT: a kill of theirs with an effect played - the effect their token names (`kit`, net/effectLaw.js), where
       // their pose says the body fell; no faster than a blow lands, only near their own feet (KILL_FX_PEER_M), and only
       // by the player's own "Others'" choice

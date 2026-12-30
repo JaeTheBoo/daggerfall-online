@@ -469,7 +469,7 @@ export function impactVoices(audio, kind) {
 }
 
 /**
- * THE DRIVER - one per cast engine. `play(kind, pos, { volume, heard })` plays the look's sound from `pos` (scene
+ * THE DRIVER - one per cast engine. `play(kind, pos, { volume, heard, pitch })` plays the look's sound from `pos` (scene
  * frame), heard out to `heard` metres; the sounds are built on the first play that finds an archive and a running
  * context, and a play before that is simply silent, as any clip is before the context runs.
  */
@@ -541,7 +541,7 @@ export function createSpellImpactSounds(
     return true;
   }
   return {
-    play(kind, pos, { volume = 1, heard = 40 } = {}) {
+    play(kind, pos, { volume = 1, heard = 40, pitch = 1 } = {}) {
       const k = IMPACT_SOUND_KEYS[kind] ? kind : 'magic';
       if (!Array.isArray(pos) || !pos.every(Number.isFinite)) return false;
       const t = now();
@@ -565,7 +565,7 @@ export function createSpellImpactSounds(
         audio.play3d(IMPACT_SOUND_KEYS[k], pos, volume * (IMPACT_SOUND_LEVEL[k] ?? 0.8), {
           refDistance: 2.5,
           maxDistance: heard,
-          pitch: 0.94 + Math.random() * 0.12,
+          pitch: pitch * (0.94 + Math.random() * 0.12),
         });
         return true;
       } catch {

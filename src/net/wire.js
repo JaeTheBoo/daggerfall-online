@@ -232,6 +232,7 @@ import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: 
 import { readBossTerms, readBossSpell, BOSS_SWING_WAYS, BOSS_KINDS } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { HEALING_HANDS_MOST, LASTING_MOST } from '../systems/loot/supportRules.js';   // what a gift may say its caster's gear adds - it imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
+import { gemPoseChanged, gemPoseOf } from './gemPose.js';   // a player's special gems, on their pose
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
 export { validIliacIn, validIliacOut };
@@ -1999,6 +2000,7 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.lt | 0) !== (b.lt | 0)   // PEERLIGHT1: a torch lit, put out or guttering goes out at once
     || (a.hl | 0) !== (b.hl | 0)   // HT-WAIST-NET: a lantern lit at the waist, or put out, goes out at once, as a draw does
     || (a.hk | 0) !== (b.hk | 0) || (a.hu | 0) !== (b.hu | 0)   // PEERFX1: a blow landed or taken goes out at once, as a swing does
+    || gemPoseChanged(a, b)   // a giant, and a gem's technique, go out at once
     || (a.xk | 0) !== (b.xk | 0)   // STOREFRONT: a kill of mine goes out at once, so its effect plays where the others see the body fall
     || (a.gh | 0) !== (b.gh | 0)   // the toybox's ghost on or off is news at once
     || (a.cv | 0) !== (b.cv | 0)   // INVIS-NET: a player vanishing (or coming back) is news at once, as a draw is
@@ -2088,7 +2090,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, jp, tv, gh: ghost } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, jp, tv, gh: ghost, gi, zk, zi } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2164,6 +2166,7 @@ export function validPose(p) {
     // last one's place (`xp`, the pose's own frame) and its body's height in decimetres (`xh`) - the others draw my kill
     // effect there, the one my token's `fx` names (net/peer/peerFx.js). OMITTED at 0: a player who never killed keeps its bytes.
     ...killFxOf(xk, xp, xh),
+    ...gemPoseOf(gi, zk, zi),   // the special gems that the others see: a giant, and a gem's technique (gemPose.js)
     // INVIS-NET (2026-09-27, Mac relaying reports: "Other player's still see other players who are suppose to be
     // invisible"): `cv` the player's MAGICAL CONCEALMENT - DaggerfallEntity's IsInvisible 1, IsBlending (Chameleon) 2,
     // IsAShade (Shadow) 4, normal or true power - so the others draw them as DFU draws every concealed entity that is

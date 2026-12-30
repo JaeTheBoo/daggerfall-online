@@ -6,14 +6,14 @@
 import { layWound } from '../loot/damageWounds.js';
 import { ownPowers } from '../ownPowers.js';
 import { noteWeaponHit } from './attackNotes.js';
-import { burstGem } from './blowGems.js';
+import { burstGem, pounces } from './blowGems.js';
 import { GEM_EFFECTS } from './effectNumbers.js';
 import { gemNow, dazzleFoe, holdFoe, resistsControl, slowFoe } from './foeHolds.js';
 import { gemStateOf, isReady, keepPlace, noteAverage, plan, takeTurn } from './gemState.js';
 import { foeOf, foesNear, hurtWithGem, oweWithGem, pushFoe, showGem } from './gemStage.js';
 import { shareFate } from './sharedFate.js';
 import { releaseWisps } from './wisps.js';
-import { weaponEffects } from './workingGems.js';
+import { weaponEffects, workingEffects } from './workingGems.js';
 
 /**
  * @typedef {object} Strike one weapon hit
@@ -168,8 +168,9 @@ export function strikeGems(player, target, damage, held, info, rolls) {
   const state = gemStateOf(player);
   if (!info?.landing?.bladeless) noteAverage(state, hit);
   if (info?.landing?.quiet) return;
-  noteWeaponHit(player, held);
   const foe = foeOf(target);
+  if (foe && workingEffects(player).has('pounce') && pounces(player, 'weapon')) showGem('pounce', { foe });
+  noteWeaponHit(player, held);
   shareFate(player, foe, hit);
   const effects = weaponEffects(player, held);
   state.struck.set(target, { at: gemNow(), hit, health: target.health ?? 0, effects });

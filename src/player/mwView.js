@@ -44,6 +44,7 @@ import { gaitShare } from '../world/horseModel.js';
 import { SEAT_PELVIS_HEIGHT } from './seatPose.js';
 import { RIDE_EYE_HEIGHT } from './motor.js'; // AUDIT COATS3D A8: the saddle's eye, the horse's ground under it
 import { ownVeil } from '../systems/ownVeil.js';
+import { ownGiant } from '../systems/specialGems/giantSize.js';
 
 /**
  * EOTB4: is Eye Of The Beholder the lane this frame?
@@ -852,7 +853,9 @@ export function mwViewDrawVeiledBody() {
 
 /** The third-person body composite. A
  *  no-op in first person or when the body cannot draw. */
-function drawOwnBody(canvas, { proj, view, eye, feet, yaw, viewYaw = yaw, face = null }) {
+function drawOwnBody(canvas, { proj, view, eye, feet, yaw, viewYaw = yaw, face: given = null }) {
+  const giant = mwViewThirdPerson() ? ownGiant.times : 1;
+  const face = given ?? (giant > 1 ? { yaw: viewYaw, up: null, grow: giant } : null);
   // EOTB4: the sprite lane draws its own body. `eotbLane()` already
   // requires `eotbBodyReady()`, so this arm cannot be reached with
   // nothing to draw - the gate and the draw are the same question

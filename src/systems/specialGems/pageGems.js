@@ -73,7 +73,7 @@ function killed(entity, { fx, foe }) {
   const player = playerDoor()?.player?.();
   if (!player) return;
   watchCoins(player, foe);
-  if (!foe || runsFoe(foe)) killGems(player, entity, fx?.at ?? foe?.ai?.feet);
+  if (!foe || runsFoe(foe)) killGems(player, foe ?? { entity }, fx?.at ?? foe?.ai?.feet);
 }
 
 /** An enemy fell, whoever struck last. @param {any} foe */

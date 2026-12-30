@@ -61,7 +61,7 @@ function moonlight(player) {
 
 /** Whether Pounce raises what lands now: the hit after a wait, or the rest of the attack that ended one. A spell ended the
  *  wait as it left the hands. @param {any} player @param {'weapon' | 'spell'} kind */
-function pounces(player, kind) {
+export function pounces(player, kind) {
   const { attackedAt, until, armed } = gemStateOf(player).pounce;
   return gemNow() < until || (kind === 'weapon' && (armed || gemNow() - attackedAt >= GEM_EFFECTS.pounce.after));
 }

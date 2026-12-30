@@ -859,7 +859,7 @@ export class RoomSpells {
       rf = 0;
       for (const e of spell.effects ?? []) if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;
     }
-    if (rf !== 1 && gemWorn(seat, 'reflect')) rf = gemReflects(this.room, seat, f, nowMs) ? 2 : 0;
+    if (rf !== 1 && gemWorn(seat, 'reflect')) rf = gemReflects(this.room, seat, f, spell, nowMs) ? 2 : 0;
     if (this.landsFoes) return void this._landed(seat, f, spell, rf, nowMs);
     seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}), ...(rf >= 0 ? { rf } : {}) });
     if (!(rf > 0)) return;

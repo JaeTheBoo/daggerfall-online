@@ -5,6 +5,7 @@
 import { GEM_WORDS_MS, readGemShows } from '../net/gemWire.js';
 import { placeInRoom, placeOnPage } from '../net/roomPlace.js';
 import { nearestSwornStanding } from '../systems/revenant/revenantCompanions.js';
+import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
 import { gemNow } from '../systems/specialGems/foeHolds.js';
 import { setGemLink } from '../systems/specialGems/gemLink.js';
 import { showGem } from '../systems/specialGems/gemStage.js';
@@ -23,7 +24,8 @@ const REACH_SWORN = Object.freeze(['bodyguard', 'healingLight', 'sharedDraught',
 const KEPT = Object.freeze({
   circlingStones: (state, { count }) => (state.stones.count = count),
   constellation: (state, { count, until }) => (state.stars = { count, until }),
-  staticCharge: (state, { count }) => (state.charges = count),
+  // the last charge spends them all
+  staticCharge: (state, { count }) => (state.charges = count % GEM_EFFECTS.staticCharge.blows),
   overflow: (state, { count }) => (state.overflow = count),
   giantForm: (state, { until }) => (state.giant.until = until),
   dustVeil: (state, { until }) => (state.dustUntil = until),
@@ -54,7 +56,7 @@ export function createGsGemHost(modes, { send, entity, body, frameOf, heldBy, no
   };
 
   /** Plays one show. @param {GemShowWire} show */
-  const play = ({ e, i, o, p, n, s, r }) => {
+  const play = ({ e, i, o, p, n, s, el, r }) => {
     if (r !== undefined) landOnSworn(r);
     KEPT[e]?.(gemStateOf(entity), { count: n ?? 0, until: gemNow() + (s ?? 0) });
     const known = body();
@@ -64,6 +66,7 @@ export function createGsGemHost(modes, { send, entity, body, frameOf, heldBy, no
       at: (p && known && placeOnPage(frameOf(), p, known)) || undefined,
       count: n,
       seconds: s,
+      element: el,
     });
   };
 

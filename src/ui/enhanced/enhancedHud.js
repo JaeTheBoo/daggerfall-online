@@ -130,6 +130,7 @@ import { WAY_MARK_CSS, WAY_BODY_CSS } from '../../systems/wayOut.js';   // WAYOU
 import { BOAT_GLYPH_URL } from '../boatMarks.js';   // BOAT-MARK: my boats on the strip, a sail over a hull
 import { SERPENT_RING_MAP_CSS } from '../serpentMapMark.js';   // SERPENT1: the sea serpent on the strip, in its ring's green
 import { SD_RING_MAP_CSS } from '../superDungeon/sdMapMark.js';   // SD2c: the Super dungeon on the strip, in its ring's brass
+import { gemTileLine, gemTilePicture, gemTileShade } from './gemStatusTile.js';
 import { noteFirstUse } from '../../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { STAR_VIOLET_CSS } from '../starfall/starMapMark.js';   // STAR6: a fallen star's violet, its compass mark's
 
@@ -1594,6 +1595,7 @@ export function setTileTier(tile) {
 }
 /** STATUS-TIPS: a set power's tier in its worn numbers ("Each kill adds 6% weapon damage..."), by the tier its chip carries. */
 function setPowerLine(tile) {
+  if (tile?.gem) return gemTileLine(tile.gem);
   const at = setTileTier(tile);
   if (!at) return null;
   const { set, i } = at;
@@ -1634,13 +1636,14 @@ function refreshStatTip() {
 /** A weapon technique's tile, or a martial path's passive, which wears the technique's blue and glyph. */
 const isTechniqueTile = (tile) => tile.set === 'technique' || tile.set === 'martial';
 /** A power tile's colour: the technique's blue, its set's, or a Legendary power's orange. */
-const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR
+const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR : tile.gem ? gemTileShade(tile.gem)
   : setById(tile.set)?.colour ?? (tile.set === 'legendary' ? RARITIES.legendary.colour : undefined));
 /** Puts a tile's picture in `pic`, fitted to `box` pixels: a spell's icon, a set's rune, a technique's mark or a glyph. */
 function statPicture(pic, tile, dpr, box) {
-  if (tile.spell != null) {
+  if (tile.spell != null || tile.gem) {
     // the icon lands async: the frame stands empty until it does, and its landing rebuilds the widget
-    const fit = spellIconPicture(tile.spell, { box, dpr, onReady: () => { last.stat = null; } });
+    const how = { box, dpr, onReady: () => { last.stat = null; } };
+    const fit = tile.gem ? gemTilePicture(tile.gem, how) : spellIconPicture(tile.spell, how);
     if (fit) showFitted(pic, fit); else pic.style.visibility = 'hidden';
   } else if (tile.kind === 'more') {
     pic.style.display = 'none';   // "+N": its foot is the whole of it, in the tile's middle

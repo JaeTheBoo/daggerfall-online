@@ -866,19 +866,19 @@ function pushInstantMarker(target, kind, effect = null, stat = null) {
 }
 
 /** What sends a whole spell back at its caster before any effect of it is tried, or null for nothing.
- *  @type {((target: any, caster: any, rolls: () => number) => boolean) | null} */
+ *  @type {((target: any, caster: any, rolls: () => number, spell: any) => boolean) | null} */
 let spellTurn = null;
-/** Names what sends a whole spell back: handed the target, the caster's entity and the rolls. @param {typeof spellTurn} turns */
+/** Names what sends a whole spell back: handed the target, the caster's entity, the rolls and the spell. @param {typeof spellTurn} turns */
 export function registerSpellTurn(turns) {
   spellTurn = turns;
 }
 /** Whether none of an arriving spell lands: all of it goes back. A game server's word stands over a roll here.
- *  @param {any} target @param {any} caster @param {() => number} rolls @param {any} ctx */
-function turnsWhole(target, caster, rolls, ctx) {
+ *  @param {any} spell @param {any} target @param {any} caster @param {() => number} rolls @param {any} ctx */
+function turnsWhole(spell, target, caster, rolls, ctx) {
   const from = caster?.entity;
   if (!from || from === target || ctx.heldItem || ctx.bypassSavingThrows === true || ctx.reflectedCount > 0) return false;
   if (ctx.spellTurned !== undefined) return ctx.spellTurned === true;
-  return ctx.reflectVerdict === undefined && !!spellTurn?.(target, from, rolls);
+  return ctx.reflectVerdict === undefined && !!spellTurn?.(target, from, rolls, spell);
 }
 
 /**
@@ -962,7 +962,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     return k !== 1 ? Math.min(100, Math.round(ch * k)) : ch;
   };
   const out = { damage: 0, healed: 0, continuous: 0, skipped: 0 };
-  if (turnsWhole(target, caster, rolls, ctx)) return { ...out, reflected: 1, turned: true };
+  if (turnsWhole(spell, target, caster, rolls, ctx)) return { ...out, reflected: 1, turned: true };
   // E2: ctx.heldItem is CastWhenHeld's InstantiateSpellBundle - the
   // whole apply is a HeldMagicItem bundle pinned to the worn item
   // (bundle.FromEquippedItem, CastWhenHeld.cs:~165). A pinned apply

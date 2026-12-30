@@ -648,7 +648,7 @@ export function needGlyph(chip) {
 /**
  * @typedef {{ key: string, kind: 'buff'|'debuff'|'set'|'warn'|'danger'|'more', name: string, foot: string|null,
  *   blink: boolean, item: boolean, recovering: boolean, spell: number|null, glyph: string|null, set: string|null,
- *   tier?: number|null, bundle: number|null, endable: boolean, say: string|null, cost: boolean, level?: string,
+ *   tier?: number|null, gem?: import('../../net/specialGemLaw.js').SpecialGem|null, bundle: number|null, endable: boolean, say: string|null, cost: boolean, level?: string,
  *   left: number|null }} StatusTile - `left` the seconds until it ends, or null for one with no end to count to
  */
 
@@ -752,6 +752,7 @@ export function statusTiles({
       recovering: c.state === 'recovering',
       set: c.set ?? null,
       tier: Number.isInteger(c.tier) ? c.tier : null,
+      gem: c.gem ?? null,
       left: chipSecondsLeft(c.text),
     }); // AUDIT STAR S2: and its tier, which the card reads
   for (const a of afflictions)

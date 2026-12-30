@@ -146,7 +146,7 @@ export function seatKill(room, seat, foe, nowMs) {
   throughRoom(room, seat, nowMs, () =>
     asSeat(seat.sheet, () => {
       setKillKept(seat.sheet, foe.entity);
-      killGems(seat.sheet, foe.entity, foe.ai.feet, room.rolls);
+      killGems(seat.sheet, foe, foe.ai.feet, room.rolls);
       if (lootShotReturned(seat.sheet, foe.entity)) room.shots?.gained(seat, 1);
     }),
   );

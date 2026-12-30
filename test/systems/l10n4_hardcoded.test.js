@@ -243,6 +243,7 @@ const HARDCODED = {
   'src/render/gate/gatePass.js': 7,
   'src/render/gate/gateTelegraph.js': 5,
   'src/render/gate/gateVeil.js': 1,
+  'src/render/gemFx/gemFxPass.js': 4,   // the special gems' pass - GLSL the scan reads as prose (`in vec2`), as every pass's
   'src/render/heatHaze.js': 2,
   'src/render/ketch/ktGaugePass.js': 1,   // KETCH-LOOK KL3: its vertex stage's source, as every pass's
   'src/render/killFx.js': 1,   // STOREFRONT: the kill effects' particle vertex stage - GLSL the scan reads as prose (`in vec2`), as every pass's

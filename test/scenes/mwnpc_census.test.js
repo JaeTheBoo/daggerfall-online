@@ -45,6 +45,7 @@ const DECLARED = Object.freeze({
   'src/scenes/sigilBrokerPool.js': 'the Daedra Seducer in her MORTAL GUISE - the match would stand the winged twilight she is hiding (section 15a)',
   'src/world/bandSprites.js': 'the Overworld\'s far bands - grown, fading sprites at the map\'s distance; their people stand in bodies on the ground (section 15c)',
   'src/characters/enemy/enemyAnchor.js': 'a size for a foe\'s anchor - it draws nothing',
+  'src/render/gemFx/gemBodies.js': 'the special gems\' copies of the player, ghosts and orbs of light - a see-through picture that fades in a moment, washed in one colour; it fights and walks in no body of its own',
   'src/world/rmbFlats.js': 'mobileBillboardSize\'s own home - it draws nothing',
   'src/characters/residentWalker.js': 'the walker itself - its hosts draw it (world.js, travellerSprites.js)',
   'src/scenes/eliteGates/egFight.js': 'EG-PLAY\'s champion and Court lord - the Warden\'s sprite at 2.5, as the gate\'s court drew him before MWNPC10a; its legion stands in bodies through scenes/gate/gateHost.js, and the Spire\'s own lords are EG13\'s (bible/11-Multiplayer/Elite-Gates.md section 31, EG-PLAY)',

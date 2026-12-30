@@ -121,10 +121,10 @@ test('what a page landed itself counts for the gems no further than the health i
 test('Reflect is one roll for a spell, and tells the page of the caster', () => {
   const foe = roomFoe(7, 3);
   const sure = gemRoom(['reflect'], { foes: [foe], rolls: ALWAYS });
-  assert.equal(gemReflects(sure.room, sure.seat, foe, sure.clock.ms), true);
-  assert.deepEqual(gemsOf(sure.seat).shows, [{ e: 'reflect', i: 7 }]);
+  assert.equal(gemReflects(sure.room, sure.seat, foe, { element: 0 }, sure.clock.ms), true);
+  assert.deepEqual(gemsOf(sure.seat).shows, [{ e: 'reflect', i: 7, el: 'fire' }]);
   const never = gemRoom(['reflect'], { foes: [foe], rolls: NEVER });
-  assert.equal(gemReflects(never.room, never.seat, foe, never.clock.ms), false);
+  assert.equal(gemReflects(never.room, never.seat, foe, { element: 0 }, never.clock.ms), false);
   assert.deepEqual(gemsOf(never.seat).shows, []);
 });
 

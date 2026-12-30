@@ -13,7 +13,7 @@ import { monsterVolume } from '../systems/monsterVolume.js';
 import { bossStrikeAt } from '../systems/bossTraits.js';
 import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
-import { zoneHand } from '../combat/technique/zoneBlow.js';
+import { showBurning, zoneHand } from '../combat/technique/zoneBlow.js';
 import { reportPlayerAttack, successfulBackstabText } from '../combat/formulas.js';
 import { popupMessage } from '../systems/notify.js';
 import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
@@ -221,6 +221,7 @@ function landServedZone(blow, foes, run) {
   const quiet = blow.zh !== 1;
   giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon, wraps, offHand, quiet });
   if (quiet) return true;
+  showBurning(foe);
   audio.play3d(hitSoundFor(weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
   playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
   return true;

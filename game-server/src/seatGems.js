@@ -6,7 +6,6 @@
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { GS_PAGE_HARM } from '../../src/net/gsPageHarms.js';
 import { gemStateOf, takeTurn } from '../../src/systems/specialGems/gemState.js';
-import { showGem } from '../../src/systems/specialGems/gemStage.js';
 import {
   blockedGems,
   guardedByGems,
@@ -17,7 +16,7 @@ import {
   shieldBroke,
 } from '../../src/systems/specialGems/guardGems.js';
 import { GEM_EFFECTS } from '../../src/systems/specialGems/effectNumbers.js';
-import { reflectsSpell } from '../../src/systems/specialGems/reflectGem.js';
+import { reflectsSpell, showReflect } from '../../src/systems/specialGems/reflectGem.js';
 import { healedByPotion, healedBySpell, healedPastFull } from '../../src/systems/specialGems/spellGems.js';
 import { tickGems } from '../../src/systems/specialGems/tickGems.js';
 import { workingEffects, wornGems } from '../../src/systems/specialGems/workingGems.js';
@@ -65,12 +64,12 @@ export const gemWorn = (seat, effect) =>
   wearsGems(seat) && asSeat(seat.sheet, () => workingEffects(seat.sheet).has(effect));
 
 /** Whether the gem of Reflect sends enemy `foe`'s spell back, rolled once for the whole spell. @param {any} room
- *  @param {any} seat @param {any} foe @param {number} nowMs */
-export function gemReflects(room, seat, foe, nowMs) {
+ *  @param {any} seat @param {any} foe @param {any} spell @param {number} nowMs */
+export function gemReflects(room, seat, foe, spell, nowMs) {
   let isSentBack = false;
   asSeatInRoom(room, seat, nowMs, () => {
     isSentBack = reflectsSpell(seat.sheet, room.rolls);
-    if (isSentBack) showGem('reflect', { foe });
+    if (isSentBack) showReflect(foe, spell);
   });
   return isSentBack;
 }

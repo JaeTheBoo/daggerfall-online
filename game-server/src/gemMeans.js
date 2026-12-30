@@ -103,13 +103,14 @@ function shove(foe, x, z) {
 
 /** A show in the wire's short names. @param {import('../../src/net/gemWire.js').GemEffect} effect
  *  @param {import('../../src/systems/specialGems/gemStage.js').GemShow} show @returns {GemShowWire} */
-const showSaid = (effect, { foe, foes, at, count, seconds }) => ({
+const showSaid = (effect, { foe, foes, at, count, seconds, element }) => ({
   e: effect,
   ...(foe ? { i: gemFoeNumber(foe) } : {}),
   ...(foes?.length ? { o: foes.slice(0, GEM_SHOW_FOES_MAX).map(gemFoeNumber) } : {}),
   ...(at ? { p: placeOf(at) } : {}),
   ...(count === undefined ? {} : { n: Math.round(count) }),
   ...(seconds === undefined ? {} : { s: toHundredths(Math.max(0, seconds)) }),
+  ...(element ? { el: element } : {}),
 });
 
 /**

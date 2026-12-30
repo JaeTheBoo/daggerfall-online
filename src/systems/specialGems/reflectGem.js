@@ -8,6 +8,7 @@ import { SPELL_ELEMENT_NAMES } from '../loot/damagePowers.js';
 import { elementShare } from '../loot/foeReach.js';
 import { ownPowers } from '../ownPowers.js';
 import { GEM_EFFECTS } from './effectNumbers.js';
+import { foeOf, showGem } from './gemStage.js';
 import { workingEffects } from './workingGems.js';
 
 /** Whether a player wears the gem of Reflect, at work. @param {any} player */
@@ -15,6 +16,10 @@ export const wearsReflect = (player) => ownPowers(player) && workingEffects(play
 
 /** Whether the gem sends the enemy's spell now landing back. @param {any} player @param {() => number} rolls */
 export const reflectsSpell = (player, rolls) => wearsReflect(player) && rolls() * 100 < GEM_EFFECTS.reflect.chance;
+
+/** Shows a spell that goes back at its caster. @param {any} foe its record @param {any} spell */
+export const showReflect = (foe, spell) =>
+  showGem('reflect', { foe, element: SPELL_ELEMENT_NAMES[spell?.element ?? -1] ?? null });
 
 /**
  * How a spell that was sent back lands on its caster, for applySpell's context: whole for the gem's, and by the caster's
@@ -27,4 +32,8 @@ export function sentBack(spell, caster, whole) {
   return element && elementShare(caster, element) === 0 ? null : { reflectedCount: 1, bypassSavingThrows: true };
 }
 
-registerSpellTurn((target, caster, rolls) => !caster.isPlayer && reflectsSpell(target, rolls));
+registerSpellTurn((target, caster, rolls, spell) => {
+  if (caster.isPlayer || !reflectsSpell(target, rolls)) return false;
+  showReflect(foeOf(caster), spell);
+  return true;
+});

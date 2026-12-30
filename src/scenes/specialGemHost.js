@@ -5,23 +5,37 @@
 import { exhaustionStagger } from '../ai/tactics.js';
 import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import { enemyEntityWeight } from '../combat/formulas.js';
+import { noteMyGiant } from '../net/peer/peerGems.js';
 import { cureAllPoisons, cureParalyzation, entityIsParalyzed } from '../systems/effects.js';
+import { goldStack } from '../systems/inventory.js';
 import { ledHeld, serverHoldsFoesHere } from '../systems/ledDoor.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { nearestSwornStanding } from '../systems/revenant/revenantCompanions.js';
 import { servedCasts } from '../systems/servedCasts.js';
 import { alliesDoor, reprieveBundle } from '../systems/sigil/sigilSetPowers.js';
 import { drawCoins } from '../systems/specialGems/coinDraw.js';
+import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
+import { noteGemMoment } from '../systems/specialGems/gemChips.js';
 import { gemEffectName } from '../systems/specialGems/effectWords.js';
-import { shoveFoe } from '../systems/specialGems/foeHolds.js';
+import { gemNow, shoveFoe } from '../systems/specialGems/foeHolds.js';
 import { tellGemServer } from '../systems/specialGems/gemLink.js';
-import { givesPlayer, runsFoe, runsOnFoot, setPageGemMeans } from '../systems/specialGems/gemStage.js';
+import { isGiant } from '../systems/specialGems/giantForm.js';
+import { ownGiant } from '../systems/specialGems/giantSize.js';
+import {
+  alliesNear,
+  givesPlayer,
+  runsFoe,
+  runsOnFoot,
+  setPageGemMeans,
+  showGem,
+} from '../systems/specialGems/gemStage.js';
 import { leaveGemPlaces } from '../systems/specialGems/gemState.js';
 import { landedGems, perfectDodgeGems } from '../systems/specialGems/guardGems.js';
 import '../systems/specialGems/pageGems.js';
 import { tickGems } from '../systems/specialGems/tickGems.js';
 import { workingEffects } from '../systems/specialGems/workingGems.js';
 import { maxFatigue } from '../systems/statMods.js';
+import { pickupCardText, showPickups } from '../ui/pickupFeed.js';
 import { setPlayerFightListener } from './hostCombat.js';
 
 /** A touch: a game server that holds an enemy lands every one of these on it. */
@@ -34,8 +48,9 @@ const HEAL_HEALTH = Object.freeze({ type: 10, subType: 8 });
 /** @typedef {import('../systems/specialGems/effectNumbers.js').GemEffect} GemEffect */
 /** @typedef {import('../systems/specialGems/gemStage.js').GemAlly} GemAlly */
 
-/** The player's motor at the last frame, the scene it stood in, and whether it was in a jump. */
-const last = { /** @type {any} */ motor: null, /** @type {any} */ scene: null, jumping: false };
+/** The player's motor at the last frame, the scene it stood in, whether it was in a jump, its jumps in the air, and when
+ *  that frame was. */
+const last = { /** @type {any} */ motor: null, /** @type {any} */ scene: null, jumping: false, airJumps: 0, at: 0 };
 
 /** Whether poison is in a body, or it is paralysed. @param {any} entity */
 const isIll = (entity) =>
@@ -114,6 +129,23 @@ export function landOnSworn(points) {
 /** Whether another machine steps an enemy's brain. @param {any} foe */
 const isPuppet = (foe) => playerDoor()?.isPuppet?.(foe) === true;
 
+/** Says what gold came to the player: the card of a pile that they pick up, or its words. @param {number} count */
+function sayCoins(count) {
+  const door = playerDoor();
+  if (!showPickups([{ item: goldStack(count), count }], door?.player?.())) {
+    door?.say?.(pickupCardText({ gold: true, count }));
+  }
+}
+/** Shows an effect in the scene that runs now. A potion that is shared shows on those who drink of it.
+ *  @param {GemEffect} effect @param {import('../systems/specialGems/gemStage.js').GemShow} show */
+function show(effect, show) {
+  noteGemMoment(effect);
+  if (effect === 'coinDraw') sayCoins(show.count ?? 0);
+  const at = effect === 'sharedDraught' ? (show.at ?? bodyNow()?.feet) : null;
+  const drinkers = at ? { foes: alliesNear(at, GEM_EFFECTS.sharedDraught.radius) } : null;
+  playerDoor()?.gemFx?.(effect, { ...show, ...drinkers });
+}
+
 setPageGemMeans({
   body: bodyNow,
   allies: alliesNow,
@@ -140,7 +172,7 @@ setPageGemMeans({
   afflict() {},
   givesPlayer: () => !serverHoldsFoesHere(),
   give: ({ health = 0, fatigue = 0, magicka = 0 }) => playerDoor()?.restore?.(health, fatigue, magicka),
-  show() {},
+  show,
 });
 
 /** Whether the body came down from a jump since the last frame. @param {any} motor */
@@ -150,12 +182,31 @@ function cameDown(motor) {
   return wasJumping && !last.jumping && motor.grounded === true;
 }
 
+/** Whether the body jumped off the air since the last frame. @param {any} motor */
+function steppedOnAir(motor) {
+  const jumps = motor._airJumped ?? 0;
+  const isNew = jumps > last.airJumps;
+  last.airJumps = jumps;
+  return isNew;
+}
+
+/** Grows the player's own body while they are a giant, and has their pose say it. Nobody grows in the saddle.
+ *  @param {any} motor @param {any} entity */
+function grow(motor, entity) {
+  const isTall = isGiant(entity) && !motor.riding;
+  const now = gemNow();
+  ownGiant.step(isTall, now - last.at);
+  last.at = now;
+  noteMyGiant(isTall);
+}
+
 /** The gems' step, once a frame of the scene the player stands in. @param {any} motor @param {any} entity */
 function frame(motor, entity) {
   const scene = playerDoor();
   if (!motor || !entity || scene?.player?.() !== entity) return;
   if (last.scene && last.scene !== scene) leaveGemPlaces(entity);
   Object.assign(last, { motor, scene });
+  if (steppedOnAir(motor)) showGem('skyStep', { at: scene.feet() });
   if (cameDown(motor)) {
     landedGems(entity);
     // the server steps no body in the open country, so it is told there of the landing
@@ -163,6 +214,7 @@ function frame(motor, entity) {
   }
   tickGems(entity);
   drawCoins(entity);
+  grow(motor, entity);
 }
 
 /** The player stepped out of an enemy's blow at the last moment. @param {any} foe its pool's record */

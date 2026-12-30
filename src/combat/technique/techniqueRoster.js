@@ -401,6 +401,10 @@ export function techniquesFor(item) {
   return fam ? TECHNIQUE_IDS.filter((id) => TECHNIQUES[id].families.includes(fam)) : [];
 }
 
+/** How long a technique that acts by itself does so, in seconds: one with a number of hits, as long as they take.
+ *  @param {{ seconds?: number, hits?: number, every?: number }} tech */
+export const techniqueSeconds = ({ seconds, hits = 0, every = 0 }) => seconds ?? hits * every;
+
 /** The share of a hit that a technique's burn does in all, at its line's power. @param {{ burn?: number }} tech @param {number} value */
 export const burnShare = (tech, value) => techniqueMult(tech.burn ?? 0, value);
 
