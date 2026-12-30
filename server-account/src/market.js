@@ -86,7 +86,7 @@ import {
   hubPixel, roadPixels, courierFee, courierSeconds, medianOf, medianLine, marketCatalogue,
   AUCTION_S, AUCTION_LATE_S, AUCTION_ADD_S, AUCTION_GRACE_S, bidOk, auctionNext, auctionable,
   currencyOk, goldSaleOf, MARKET_GOLD_HELD_MAX,
-  goodRefusal, goodFamily, GOOD_GROUP_FAMILIES, MARKET_HELD_MAX,   // MARKET-ANY
+  goodRefusal, goodFamily, GOOD_GEM_TEMPLATES, GOOD_GROUP_FAMILIES, MARKET_HELD_MAX,   // MARKET-ANY
   fillTaxOn,   // MARKET-AUDIT S2
   wearOf,   // INT19: a crafted piece's wear, its record's
   marketPageOf, marketSortOf, marketQualityOf, recipesNamed, marketRecipesOf,   // BOARD-SIFT: a page, its order, a search's recipes
@@ -94,7 +94,7 @@ import {
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
-import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, gemFilterTemplates, kitFilterOf, kitFilterRecipes } from '../../src/net/marketJewelLaw.js';
+import { jewelFilterOf, jewelFilterRecipes, gemFilterOf, kitFilterOf, kitFilterRecipes } from '../../src/net/marketJewelLaw.js';
 import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
 import { mintVersionOf, masterLinesOf, gemBackOf, gemCraftOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
@@ -227,9 +227,9 @@ const goodOf = (text) => {
 // Only source-owned group names enter this SQL; the requested family remains a bound parameter.
 // Guard malformed persisted JSON before extracting its group; goodOf still validates every returned record.
 const goodSqlText = (value) => `'${value.replaceAll("'", "''")}'`;
-const GOODS_FAMILY_SQL = `CASE WHEN json_valid(item) THEN CASE json_extract(item, '$.group')
+const GOODS_FAMILY_SQL = `CASE WHEN json_valid(item) THEN CASE WHEN json_extract(item, '$.templateIndex') IN (${GOOD_GEM_TEMPLATES.join(', ')}) THEN 'jewellery' ELSE CASE json_extract(item, '$.group')
   ${GOOD_GROUP_FAMILIES.map(([group, family]) => `WHEN ${goodSqlText(group)} THEN ${goodSqlText(family)}`).join(' ')}
-  ELSE 'other' END ELSE NULL END`;
+  ELSE 'other' END END ELSE NULL END`;
 // Recipe families are source-owned. One JSON binding keeps filtering ahead of the row cutoff
 // without spending one D1 parameter per recipe; truthy unsupported families retain their empty result.
 const RECIPE_FAMILY_KEYS = new Map([...new Set(RECIPES_EVER.map((r) => r.family))]
@@ -254,9 +254,9 @@ function pieceKeys(family, recipes, listed = null) {
   return JSON.stringify(recipes.filter((id) => !families || families.includes(recipeById(id)?.family ?? '')));
 }
 /** A read's recipes narrowed to those its jewellery filter or its Socket Kit filter asks for. Neither changes nothing. */
-function filterNarrowed(recipes, jewel, kitGear) {
-  if (!jewel && !kitGear) return recipes;
-  const asked = kitGear ? kitFilterRecipes(kitGear) : jewelFilterRecipes(jewel);
+function filterNarrowed(recipes, jewel, kits) {
+  if (!jewel && !kits) return recipes;
+  const asked = kits ? kitFilterRecipes(kits) : jewelFilterRecipes(jewel);
   return recipes ? recipes.filter((id) => asked.includes(id)) : asked;
 }
 /** BOARD-SIFT: each view's orders as SQL - source-owned, chosen by marketLaw marketSortOf's word, never a bound value; each
@@ -857,8 +857,10 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
         WHERE json_extract(x.value, '$.id') = ?${n} AND json_extract(x.value, '$.param') IS ?${n + 1} AND json_extract(x.value, '$.value') >= ?${n + 2})`;
     }).join('');
     const gem = gemFilterOf(gemAsked);
-    if (gem) binds.push(JSON.stringify(gemFilterTemplates(gem)));
-    const gemSql = gem ? ` AND CASE WHEN json_valid(item) THEN json_extract(item, '$.group') = 'Gems' AND json_extract(item, '$.templateIndex') IN (SELECT value FROM json_each(?${binds.length})) ELSE 0 END` : '';
+    if (gem) binds.push(gem.group, JSON.stringify(gem.templates), gem.power);
+    const at = binds.length;
+    const gemSql = gem ? ` AND CASE WHEN json_valid(item) THEN json_extract(item, '$.group') = ?${at - 2} AND json_extract(item, '$.templateIndex') IN (SELECT value FROM json_each(?${at - 1}))
+      AND (?${at} IS NULL OR json_extract(item, '$.imprint') = ?${at}) ELSE 0 END` : '';
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
       AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}${affixSql}${gemSql}`;   // a trader's stock stands on the board too
     // the count beside the page, one walk of the listings (a COUNT of its own walked them twice)

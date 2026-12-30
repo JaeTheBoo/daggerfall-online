@@ -94,6 +94,7 @@ import {
   AUCTION_BID_MAX,
   goldText,
   goldSaleOf,
+  GOOD_GEM_TEMPLATES,
   GOODS_FAMILIES,
   MARKET_HELD_MAX,
   MARKET_SHOWN,
@@ -117,13 +118,13 @@ import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // 
 import { marketAffixLines, marketAffixLine, pointsAsked } from '../net/marketAffixLaw.js'; // the Goods searched by affix
 import {
   GEM_FAMILY,
-  GEM_GRADE_CHOICES,
   JEWEL_METAL_CHOICES,
   JEWEL_PIECE_CHOICES,
   JEWELLERY_FAMILY,
+  KIT_SOCKETS,
 } from '../net/marketJewelLaw.js';
-import { GEM_IDS, GEM_KIND_NAMES } from '../systems/loot/gemGrades.js';
-import { socketGearWord } from './professions/gemCraft/socketWords.js';
+import { NO_GEM_PICKS, gemLists, gemsAsked } from './marketGemFilters.js';
+import { kitSocketWord, socketGearWord } from './professions/gemCraft/socketWords.js';
 /** The views searched by affix: the Goods, and made pieces (a Master's work's lines). */
 const AFFIX_VIEWS = ['goods', 'crafted', 'auctions'];
 import { craftedFamilies } from './craftedFamilies.js';
@@ -233,9 +234,9 @@ const SHUT = ['market-closed', 'prof-need-account'];
 const NO_JEWEL_PICKS = Object.freeze({
   jewelPiece: /** @type {string|null} */ (null),
   jewelMetal: /** @type {string|null} */ (null),
-  gemKind: /** @type {string|null} */ (null),
-  gemGrade: /** @type {string|null} */ (null),
   kitGear: /** @type {string|null} */ (null),
+  kitNth: /** @type {string|null} */ (null),
+  ...NO_GEM_PICKS,
 });
 /** BOARD-SIFT: the views searched by the pieces' names (the service reads the words as recipes - marketLaw recipesNamed).
  *  and Goods, whose words the service reads against the pieces' own names (`find`). */
@@ -488,8 +489,8 @@ export function createMarketTab(m, ui) {
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
       ...(st.jewelPiece || st.jewelMetal ? { jewel: { piece: st.jewelPiece, metal: st.jewelMetal } } : {}),
-      ...(st.kitGear ? { kit: { gear: st.kitGear } } : {}),
-      ...(st.view === 'goods' && (st.gemKind || st.gemGrade) ? { gem: { kind: st.gemKind, grade: st.gemGrade } } : {}),
+      ...(st.kitGear || st.kitNth ? { kit: { gear: st.kitGear, nth: Number(st.kitNth) || null } } : {}),
+      ...(st.view === 'goods' && gemsAsked(st) ? { gem: gemsAsked(st) } : {}),
       ...(AFFIX_VIEWS.includes(st.view) && st.affixes.some(Boolean)
         ? {
             affixes: st.affixes
@@ -866,37 +867,42 @@ export function createMarketTab(m, ui) {
       );
     return row;
   }
-  /** One jewellery, gem or kit filter: its first choice is every one of them, and a pick reads the first page again. */
+  /** One jewellery, gem or kit filter: its first choice is every one of them, and a pick reads the first page again. A
+   *  sort of gem starts with nothing else picked, as each sort has its own lists. */
   function jewelFilter(/** @type {keyof typeof NO_JEWEL_PICKS} */ pick, any, label, choices) {
     return select(
       [['', any], ...choices],
       st[pick] ?? '',
       (value) => {
+        if (pick === 'gemSort') Object.assign(st, NO_GEM_PICKS);
         st[pick] = value || null;
         refilter();
       },
       label,
     );
   }
-  /** The filters of the jewellery, gem and Socket Kit families: accessories by piece and metal, gems by kind and grade,
-   *  kits by the gear they are for. */
+  /** The filters of the jewellery, gem and Socket Kit families: accessories by piece and metal, gems by their sort and
+   *  what tells that sort's apart, kits by the socket and the gear they are for. */
   function jewelFilters() {
-    const gems = (kinds, grades = null) => {
+    const gemBox = (lists) => {
       const box = el('span', 'market-gems');
       box.setAttribute('data-dficon', 'gem');
-      box.append(jewelFilter('gemKind', t('market.jewel.anyGem', 'Any gem'), t('market.jewel.gem', 'Gem'), kinds));
-      if (grades) {
-        const [any, label] = [t('market.jewel.anyGrade', 'Any grade'), t('market.jewel.grade', 'Gem grade')];
-        box.append(jewelFilter('gemGrade', any, label, grades));
-      }
+      box.append(...lists.map(({ pick, any, label, choices }) => jewelFilter(pick, any, label, choices)));
       return box;
     };
     if (st.view === 'materials' && st.family === GEM_FAMILY) {
       const stored = marketCatalogue().filter((material) => material.family === GEM_FAMILY);
-      return [gems(stored.map((material) => [material.key, m.name(material.key)]))];
+      const [any, label] = [t('market.jewel.anyGem', 'Any gem'), t('market.jewel.gem', 'Gem')];
+      return [gemBox([{ pick: 'gemKind', any, label, choices: stored.map(({ key }) => [key, m.name(key)]) }])];
     }
     if (st.family === SOCKET_KIT_FAMILY)
       return [
+        jewelFilter(
+          'kitNth',
+          t('market.kit.anySocket', 'Any socket'),
+          t('market.kit.socket', 'Socket the kit is for'),
+          KIT_SOCKETS.map((nth) => [String(nth), kitSocketWord(nth)]),
+        ),
         jewelFilter(
           'kitGear',
           t('market.kit.anyGear', 'Any gear'),
@@ -905,13 +911,7 @@ export function createMarketTab(m, ui) {
         ),
       ];
     if (st.family !== JEWELLERY_FAMILY) return [];
-    if (st.view === 'goods')
-      return [
-        gems(
-          GEM_IDS.map((kind) => [kind, GEM_KIND_NAMES[kind]]),
-          GEM_GRADE_CHOICES,
-        ),
-      ];
+    if (st.view === 'goods') return [gemBox(gemLists(st))];
     return [
       jewelFilter(
         'jewelPiece',
@@ -1665,7 +1665,11 @@ export function createMarketTab(m, ui) {
       // PROF5b: an auction offers the Masterworks alone (10.2)
       const auction = st.list.kind === 'auction';
       // MARKET-ANY: only the pieces whose maker's record is this account's, standing nowhere else, as the service says
-      const all = m.pieces().filter((p) => !auction || p.item.quality === MASTERWORK);
+      const all = m
+        .pieces()
+        .filter(
+          (p) => !GOOD_GEM_TEMPLATES.includes(p.item.templateIndex) && (!auction || p.item.quality === MASTERWORK),
+        );
       const pieces = all.filter((p) => pieceListedAsCrafted(p.item.provenance));
       const others = all.filter(
         (p) => heldState(p.item.provenance) === 'other' || heldState(p.item.provenance) === 'none',

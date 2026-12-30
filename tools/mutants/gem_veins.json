@@ -176,8 +176,8 @@
   {
     "name": "GEM-VEINS-a-spent-gem-lawful",
     "file": "server-account/src/gemRecords.js",
-    "old": "        !record.spent &&\n",
-    "new": "",
+    "old": "!record.spent && templateOf(record)",
+    "new": "templateOf(record)",
     "tests": [
       "test/server/gemharvest.test.js"
     ],
@@ -186,8 +186,8 @@
   {
     "name": "GEM-VEINS-a-copy-lawful",
     "file": "server-account/src/gemRecords.js",
-    "old": "        !seen.has(gem.id) &&\n",
-    "new": "",
+    "old": "isKnown && !seen.has(gem.id)",
+    "new": "isKnown",
     "tests": [
       "test/server/gemharvest.test.js"
     ],
@@ -196,8 +196,8 @@
   {
     "name": "GEM-VEINS-another-type-lawful",
     "file": "server-account/src/gemRecords.js",
-    "old": "        !seen.has(gem.id) &&\n        UNKNOWN_GEM_TYPES.indexOf(record.type) === gem.t - UNKNOWN_GEM_TEMPLATE_BASE;",
-    "new": "        !seen.has(gem.id);",
+    "old": "!record.spent && templateOf(record) === gem.t",
+    "new": "!record.spent",
     "tests": [
       "test/server/gemharvest.test.js"
     ],

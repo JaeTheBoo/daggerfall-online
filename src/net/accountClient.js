@@ -635,6 +635,12 @@ const REFUSAL_WORDS = {
   'prof-sockets-closed': () => t('account.refusal.profSocketsClosed', 'Nobody can try for a socket or make a Socket Kit right now.'),
   'prof-socket': () => t('account.refusal.profSocket', 'That piece cannot take another socket.'),
   'prof-socket-kit': () => t('account.refusal.profSocketKit', 'That Socket Kit is for another kind of gear or another socket.'),
+  // refining (server-account/src/gemRefine.js)
+  'prof-refining-closed': () => t('account.refusal.profRefiningClosed', 'Nobody can open Unknown Gems or trade gems in right now.'),
+  'prof-gem-new': () => t('account.refusal.profGemNew', 'That gem was found a moment ago. Try again in a minute.'),
+  'prof-gem-gone': () => t('account.refusal.profGemGone', 'That gem is not loose in your pack any more.'),
+  'prof-gem-type': () => t('account.refusal.profGemType', 'Choose one of the four types of Unknown Gem.'),
+  'prof-not-clean': () => t('account.refusal.profNotClean', 'That stone was not opened clean, so its Arcane Essence is not given back.'),
   'prof-reload': () => t('account.refusal.profReload', 'The game has been updated. Reload it to craft this piece.'),
   'prof-wild': () => t('account.refusal.profWild', 'That is not one of the affixes the Wild gem offered.'),
   'prof-wild-late': () => t('account.refusal.profWildLate', 'It is too late to choose. The piece keeps the first affix the Wild gem offered.'),
@@ -2710,6 +2716,12 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     // a try for a socket: `attempt` names the gear, the socket, the failed tries on it, whether it is hard to work, and the
     // gem and the ore it uses or the kit it is made with; `realm` where a realm character's record stands, for a kit's
     socket: (character, attempt, rid, realm = null) => post('/v1/prof/socket', { character, ...attempt, rid, ...(realm ? { realm } : {}) }),
+    // an Unknown Gem opened, a clean opening's Essence claimed by the blows of the opening `rid`, and three special gems
+    // for an Unknown Gem: `gem` and `gems` are records' ids, `realm` where the character's record stands. With no `realm`
+    // the two that take a gem only answer what `rid` came to
+    refine: (character, gem, rid, realm = null) => post('/v1/prof/refine', { character, gem, rid, ...(realm ? { realm } : {}) }),
+    refineClean: (character, rid, blows) => post('/v1/prof/refine-clean', { character, rid, blows }),
+    gemSwap: (character, gems, type, rid, realm = null) => post('/v1/prof/gem-swap', { character, gems, type, rid, ...(realm ? { realm } : {}) }),
     wild: (character, rid, picks) => post('/v1/prof/wild', { character, rid, picks }),   // a craft's Wild gems, an affix picked for each
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
     brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in

@@ -73,6 +73,7 @@ import { turnOnConditionFlag, turnOffConditionFlag, REGION_FLAGS, REGION_COUNT }
 import { isOnlinePage } from './online/onlineLane.js'; // REALM P0.4: online, a shop pays at most half what it asks
 import { isPotion } from './item/itemKinds.js'; // online an Alchemist buys a potion
 import { isUnknownGem } from '../net/unknownGemLaw.js';
+import { specialGemOf } from '../net/specialGemLaw.js';
 import { isImprintGem } from './loot/imprintGem.js';
 import { isSocketKit } from './socketKitItems.js';
 import { alchemistRegion, placeStockChance, alchemistOwnStock, priceAwayFromHome } from './alchemistStock.js';
@@ -280,8 +281,10 @@ export const shopBuysItem = (buildingType, item) =>
   // AUDIT CAPTAIN'S SEA B2: nor the exchange's goods - the exchange alone deals in them (a General Store paid more for a
   // tusk of ivory than the quay where it is made asked: a money loop without a voyage)
   !goodOfTemplate(item.templateIndex) &&
-  // an Unknown Gem, an imprint gem and a Socket Kit are worth what a player gives for them: none has a counter's price
+  // an Unknown Gem, a special gem, an imprint gem and a Socket Kit are worth what a player gives for them: none has a
+  // counter's price
   !isUnknownGem(item) &&
+  !specialGemOf(item) &&
   !isImprintGem(item) &&
   !isSocketKit(item) &&
   // SHIPYARDS (2026-10-11, Mac: "Shipyard only"): nor a boat's parts or deed - a port town's shipyard buys a ship back

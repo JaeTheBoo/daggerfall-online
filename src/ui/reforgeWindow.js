@@ -26,7 +26,6 @@ import {
   legendaryById,
   curseLine,
   honeableLines,
-  imprintLine,
 } from '../systems/loot/lootRarity.js';
 import { cursedKnown, liftPrice, liftRefusal } from '../systems/loot/lootCurse.js'; // LOOT16: the temple's lifting
 import { SCRY_FAMILIES, SCRY_FAMILY_WORDS, SCRY_PRICE, familyPlaces, scryRefusal } from '../systems/loot/lootScry.js'; // LOOT19: scrying
@@ -71,7 +70,8 @@ import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
 import { createBrokerPanes } from './brokerPanes.js';
 import { bindImprintTips } from './imprintTip.js';
 import { drawImprintPage } from './reforgeImprintPage.js';
-import { imprintLostLine } from '../systems/loot/imprintGemWords.js';
+import { lostGemLines, setGemText } from '../systems/specialGems/specialGemWords.js';
+import { readSetGem } from '../systems/specialGems/setGems.js';
 import { stationWindowOpen } from './professions/stationWindow.js';
 import { rerollOdds } from './professions/gemCraft/rerollOdds.js';
 import { overlayAction } from './input.js';
@@ -539,7 +539,7 @@ export function mountReforgeWindow(host, deps) {
       } else {
         const n = salvageShards(it);
         const why = salvageRefusal(it);
-        const question = [BREAK_ASK(nameOf(it), n), ...(imprintLine(it) ? [imprintLostLine()] : [])].join(' ');
+        const question = [BREAK_ASK(nameOf(it), n), ...lostGemLines(it)].join(' ');
         const btn = el(
           'button',
           'act broker-buy',
@@ -893,7 +893,9 @@ export function mountReforgeWindow(host, deps) {
       if (r) row.dataset.rarity = r;
       const text = el('div', 'broker-offer-body');
       const sockets = socketsOf(it);
-      const said = sockets.map((v) => (v === SOCKET_EMPTY ? 'empty' : GEM_NAMES[v])).join(', ');
+      const said = sockets
+        .map((v) => (v === SOCKET_EMPTY ? 'empty' : (readSetGem(v)?.gem.name ?? GEM_NAMES[v])))
+        .join(', ');
       text.append(
         el('span', 'broker-name', nameOf(it)),
         el(
@@ -922,6 +924,11 @@ export function mountReforgeWindow(host, deps) {
       say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
     socketsOf(it).forEach((gem, at) => {
       if (gem === SOCKET_EMPTY) return;
+      const special = readSetGem(gem)?.gem; // set for good: its line has no press
+      if (special) {
+        ul.append(el('li', 'socket-gem', setGemText(special)));
+        return;
+      }
       const li = el('li', 'socket-gem', `${GEM_NAMES[gem]}: ${affixLabel(/** @type {any} */ (gemLine(it, gem)))}`);
       li.dataset.socket = String(at);
       // GEM1: the extraction - the gem whole into the pack, its grade's price

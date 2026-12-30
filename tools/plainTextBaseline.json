@@ -196,7 +196,7 @@
   "server-account/src/cards.js": 13,
   "server-account/src/castles.js": 35,
   "server-account/src/contracts.js": 36,
-  "server-account/src/craftedPiece.js": 2,
+  "server-account/src/craftedPiece.js": 1,
   "server-account/src/craftWrits.js": 13,
   "server-account/src/cron.js": 41,
   "server-account/src/decor.js": 32,

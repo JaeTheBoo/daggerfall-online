@@ -11,7 +11,9 @@ import { imprintLostLine, powerSentence } from '../../src/systems/loot/imprintGe
 import { isImprintGem } from '../../src/systems/loot/imprintGem.js';
 import { mintGem } from '../../src/systems/gems.js';
 import { setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
+import { setGemText } from '../../src/systems/specialGems/specialGemWords.js';
 import { withDom } from '../invdrag.mjs';
+import { gemOfEffect, setGems } from '../gemPieces.mjs';
 import { freshImprints, imprintGem, legendary, makings, rareWeapon } from '../imprintPieces.mjs';
 
 const realLocation = globalThis.location;
@@ -249,6 +251,21 @@ test('the Salvage page says the gem set in a piece is destroyed with it, and say
     page.press(breaks()[1]);
     assert.equal(page.note(), 'Break Sword of Two for 3 Welkynd Shards? It is gone for good.');
   });
+});
+
+test('the Sockets page names a special gem set in a piece and what it does, with no press to take it out', () => {
+  globalThis.location = /** @type {any} */ ({ search: '?skin=enhanced' });
+  const sword = Object.assign(setGems(rareWeapon('one'), ['firebrand']), { title: 'Sword of One' });
+  onPage(
+    [sword],
+    (page) => {
+      const lines = page.all('.socket-gem');
+      assert.deepEqual([lines.length, textOf(lines[0])], [1, setGemText(gemOfEffect('firebrand'))]);
+      assert.equal(lines[0].querySelectorAll('button').length, 0);
+      assert.match(textOf(page.all('.broker-offer')[0]), /Pyrope$/);
+    },
+    { deps: { page: 'sockets' } },
+  );
 });
 
 test("the rows are laid out: a held gem's words beside its picture, with no press to point at", () => {

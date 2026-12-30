@@ -1,10 +1,9 @@
 // @ts-check
 // Draws the grinding of a gem (systems/grindAct.js): the rough stone, the wheel under it, the light between two gold lines
 // where the wheel bites, the white line of the edge being ground, and the sparks. It judges nothing.
-import { fetchSiteArt } from '../../../systems/siteArt.js';
 import { EDGE_FROM_MIDDLE, MISS_MARK_S, cutCorners, facetAngles } from '../../../systems/grindAct.js';
-import { decodePng } from '../../../systems/textureReplacement.js';
-import { GEM_TONES } from './gemTones.js';
+import { GEM_TONES, colourOfTones } from './gemTones.js';
+import { roughSurface } from './roughStone.js';
 
 /** The drawing's size and the wheel's place in it, in units of the drawing. */
 const VIEW = Object.freeze({ width: 240, height: 200 });
@@ -38,57 +37,32 @@ const FINISHED_EDGE = '#fff6dc';
 /** @typedef {import('../../../systems/grindAct.js').Point} Point */
 /** @typedef {ReturnType<typeof import('../../../systems/grindAct.js').createGrindAct>} GrindAct */
 
-const channels = (/** @type {string} */ hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-/** A gem's colour at a tone. @param {string} kind @param {number} tone 0 dark to 1 light @returns {number[]} */
-function colourAt(kind, tone) {
-  const [dark, middle, light] = GEM_TONES[kind].map(channels);
-  const [from, to, share] = tone < 0.5 ? [dark, middle, tone * 2] : [middle, light, tone * 2 - 1];
-  return from.map((value, index) => Math.round(value + (to[index] - value) * share));
-}
+/** A gem's colour at a tone. @param {string} kind @param {number} tone 0 dark to 1 light */
+const colourAt = (kind, tone) => colourOfTones(GEM_TONES[kind], tone);
 const cssColour = (/** @type {string} */ kind, /** @type {number} */ tone) =>
   `rgb(${colourAt(kind, Math.max(0, Math.min(1, tone))).join(' ')})`;
 
 // ── The rough stone's surface ────────────────────────────────────────
 
-/** The surface picture: how light each of its pixels is, for a gem's colours to be laid on. */
-export const ROUGH_STONE_URL = 'art/grinding/rough-stone.png';
 /** The surface is drawn between these two tones of the gem's colour. */
 const SURFACE_TONES = Object.freeze([0.12, 0.66]);
 
-/** The surface's lightness, read once, or null while it is on its way. @type {{ side: number, tones: Uint8Array } | null} */
-let surface = null;
-/** @type {Promise<void> | null} */
-let surfaceLoad = null;
 /** Each gem's own surface, drawn once. @type {Map<string, HTMLCanvasElement>} */
 const surfaces = new Map();
 
-/** Reads the surface picture. A stone is drawn in one flat colour until it lands, or where it never does. */
-export function loadRoughStone() {
-  surfaceLoad ??= (async () => {
-    try {
-      const picture = await decodePng(await fetchSiteArt(ROUGH_STONE_URL));
-      const tones = Uint8Array.from({ length: picture.width * picture.height }, (_, index) => picture.data[index * 4]);
-      surface = { side: picture.width, tones };
-    } catch {
-      surfaceLoad = null; // asked again at the next grinding
-    }
-  })();
-  return surfaceLoad;
-}
-
 /** The surface in a gem's colour, or null before it lands. @param {string} kind */
 function surfaceOf(kind) {
+  const surface = roughSurface();
   if (!surface) return null;
   const drawn = surfaces.get(kind);
   if (drawn) return drawn;
   const { side, tones } = surface;
-  const lightest = Math.max(1, ...tones);
   const canvas = Object.assign(document.createElement('canvas'), { width: side, height: side });
   const pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   const image = pen.createImageData(side, side);
   const [low, high] = SURFACE_TONES;
   tones.forEach((tone, index) =>
-    image.data.set([...colourAt(kind, low + ((high - low) * tone) / lightest), 255], index * 4),
+    image.data.set([...colourAt(kind, low + (high - low) * tone), 255], index * 4),
   );
   pen.putImageData(image, 0, 0);
   surfaces.set(kind, canvas);

@@ -62,6 +62,7 @@ import { createGemBench } from './gemBenchHost.js';
 import { createGemReturn } from './gemReturnHost.js';
 import { createImprintTurn } from './imprintTurnHost.js';
 import { createSocketBench } from './socketBenchHost.js';
+import { createRefineBench } from './refineBenchHost.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
 import { reticleAnchor, worldPlaqueOn } from '../ui/worldPlaque.js';
@@ -190,14 +191,15 @@ export function createProfessionsHost(host) {
       createImprintTurn(packWatch).start();
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
+      const jewelHands = {
+        book: profBook, player: playerEntity, session: realmSession, isKept: pieceKept, changed: () => saveSoon.changed(),
+        atBench: () => !!host.modes?.jewellerHere?.(), checkpoint: () => host.onlineCheckpoint(),
+      };
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake, box) => materialPicture(k, { box, onReady: wake }),   // MENU-ORDER: a material card's picture
         ...createGemBench({ book: profBook, player: playerEntity, audio }),
-        sockets: createSocketBench({
-          book: profBook, player: playerEntity, session: realmSession, isKept: pieceKept, changed: () => saveSoon.changed(),
-          atBench: () => !!host.modes?.jewellerHere?.(), checkpoint: () => host.onlineCheckpoint(),
-        }),
+        sockets: createSocketBench(jewelHands), refining: createRefineBench(jewelHands),
         showMade: (press) => showMade(press, { entity: playerEntity, name: (k) => materialLabel(k), picture: (k, wake) => materialPicture(k, { onReady: wake }) }),
         ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft

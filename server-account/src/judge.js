@@ -57,6 +57,8 @@ import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/ne
 import { readProductRecord, gemCraftOf } from '../../src/net/productRecord.js';
 import { gemSignature } from '../../src/net/gemCraftLaw.js';
 import { isUnknownGem } from '../../src/net/unknownGemLaw.js';
+import { specialGemOf } from '../../src/net/specialGemLaw.js';
+import { setGemsIn } from '../../src/systems/specialGems/setGems.js';
 import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed, dragonLookOfItem } from '../../src/systems/dragon/dragonMount.js';   // DRAGON5: a tamed dragon's provenance
 import { isStolen } from '../../src/systems/stolenGoods.js';
 
@@ -248,7 +250,7 @@ const findingsOf = (/** @type {any} */ it) => { try { return itemFindings(it); }
  * ONE SAVE JUDGED, with no database: the character law and the item law over every list it holds. Answers `{ findings,
  * count, wealth, items, provenances, pieces, arms }` - `findings` the first FINDINGS_KEPT of them (`{ code, list, at, t }`
  * an item's), `items` the count judged, `provenances` every crafted piece's provenance, template, material and quality
- * (judgeProducts reads them), `gems` every Unknown Gem's record id and template (gemRecords.js judgeGemRecords), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
+ * (judgeProducts reads them), `gems` the record id and template of every Unknown Gem and special gem, loose or set (gemRecords.js judgeGemRecords), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
  * INT7's `[reach, bow]` (net/siege/siegeRef.js armsOf - the pack's lawful weapons alone); `might` EG-MIGHT's (net/kitMight.js).
  * @param {any} save @param {{ level?: unknown } | null} [summary] @param {{ level?: number, firm?: Record<string, number> }} [o] its debt's level; its sky
  */
@@ -271,7 +273,8 @@ export function judgeSave(save, summary = null, o = {}) {
       items++;
       for (const code of findingsOf(it)) keep({ code, list: li, at: i, t: it?.templateIndex ?? null });
       if (isDragonMount(it) && dragonMountWellFormed(it)) dragons.push({ id: it.dragonId, look: dragonLookOfItem(it) });
-      if (isUnknownGem(it)) gems.push({ id: String(it.provenance ?? ''), t: it.templateIndex });
+      for (const { gem, record } of setGemsIn(it)) gems.push({ id: record, t: gem.templateIndex });
+      if (isUnknownGem(it) || specialGemOf(it)) gems.push({ id: String(it.provenance ?? ''), t: it.templateIndex });
       else if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}), g: gemSignature(it.affixes, it.chaos) });   // MASTER-ART: a Master's work's lines
     });
   });
@@ -295,19 +298,18 @@ export const ledgerPrintOf = (/** @type {any} */ it) => `${Number.isSafeInteger(
  *  one to another player, and none does ('piece-legacy'). */
 export const classicCount = (/** @type {any} */ save) => possessedItemLists(save).reduce((n, list) => n + list.filter(classicPiece).length, 0);
 
+/** What the ledger follows of one item, as `{ key, fp }`: the item itself where it is valuable, and each special gem
+ *  set in it by the gem's own record, as it was followed loose. So a copy of the gem is found in any piece.
+ *  @param {any} it @returns {{ key: string, fp: string }[]} */
+export function ledgerPiecesOf(it) {
+  const key = ledgerKeyOf(it);
+  const gems = setGemsIn(it).map(({ gem, record }) => ({ key: record, fp: ledgerPrintOf(gem) }));
+  return key ? [{ key, fp: ledgerPrintOf(it) }, ...gems] : gems;
+}
+
 /** INT4: every valuable piece the character holds (possessedItemLists), as `{ key, fp }`, in order, repeats kept - the
  *  ledger reads a repeat as a copy inside one record. */
-export function ledgerPieces(/** @type {any} */ save) {
-  /** @type {{ key: string, fp: string }[]} */
-  const out = [];
-  for (const list of possessedItemLists(save)) {
-    for (const it of list) {
-      const key = ledgerKeyOf(it);
-      if (key) out.push({ key, fp: ledgerPrintOf(it) });
-    }
-  }
-  return out;
-}
+export const ledgerPieces = (/** @type {any} */ save) => possessedItemLists(save).flatMap((list) => list.flatMap(ledgerPiecesOf));
 
 /** MASTER-ART: the lines a record's Master's work mints, as one string - '' for a record that names none, so no piece
  *  claims a Master's lines on another craft's provenance. AUDIT HORIZONTAL B1: the values the record signs

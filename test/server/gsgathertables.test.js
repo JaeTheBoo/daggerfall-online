@@ -34,6 +34,7 @@ import { worldLaneMapId, ABYSS_WORLD_LANE } from '../../src/world/worldWide/worl
 import { regionHolding, herbAt } from '../regionalTables.mjs';
 import { armourCostOn, setArmourCostBook } from '../../src/net/armourCostSwitch.js';
 import { setJewelPart } from '../../server-account/src/jewelParts.js';
+import { specialGemPart } from '../../src/net/jewelParts.js';
 import { gemWordOf } from '../../server-account/src/gemHarvest.js';
 import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 
@@ -93,7 +94,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.equal(read.status, 200);
   assert.deepEqual(read.body.versions.map((version) => [version.v, version.from]), [[saved?.v, saved?.from]]);
   assert.ok(Number.isSafeInteger(read.body.until));
-  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true, imprintGems: true }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
+  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true, imprintGems: true, unknownGems: true, closedGems: [] }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
   const stranger = await keys();
   assert.deepEqual(await askDoor(stood, { privateKey: stranger.privateKey }), { status: 401, body: { error: 'gs-signature' } });
   assert.deepEqual(await askDoor(stood, { sig: null }), { status: 401, body: { error: 'gs-signature' } });
@@ -102,6 +103,25 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   const keyless = await standService({});
   const closed = await askDoor({ ...stood, fetch: (url, init) => worker.fetch(new Request(url, init), keyless.env) });
   assert.deepEqual(closed, { status: 503, body: { error: 'gs-closed' } });
+});
+
+test("a special gem's switch: its id is told as closed to all but developers at dev, to everyone at off, and the Unknown Gems' with it", async () => {
+  for (const [state, developer, page] of /** @type {const} */ ([
+    ['on', false, true],
+    ['dev', false, false],
+    ['dev', true, true],
+    ['off', true, false],
+  ])) {
+    const stood = await stand();
+    for (const part of [specialGemPart('fire-opal'), 'unknownGems'])
+      assert.ok(await setJewelPart(stood.service.env.DB, part, state, 1, 'Admin'));
+    const nowS = Math.floor(Date.now() / 1000);
+    const env = developer ? { DEVELOPER_HANDLES: 'smith' } : {};
+    const said = await gemWordOf({ db: stood.service.env.DB, nowS }, { id: 'a'.repeat(24), handle: 'smith' }, env);
+    assert.deepEqual([said.closedGems, said.unknownGems], [page ? [] : ['fire-opal'], page], `${state}, ${developer}`);
+    const { gems } = (await askDoor(stood)).body;
+    assert.deepEqual([gems.closedGems, gems.unknownGems], [state === 'on' ? [] : ['fire-opal'], state === 'on'], state);
+  }
 });
 
 test("armour's spell cost and the imprint gems at each state of their switches: a page hears whether each is its player's, and the game server only whether it is everyone's", async () => {

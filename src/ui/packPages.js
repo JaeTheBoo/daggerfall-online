@@ -14,6 +14,7 @@ import { isCardBinder, isIliacCard } from '../systems/iliac/iliacItems.js'; // C
 import { isWalletItem } from '../systems/walletItem.js'; // WALLET1: the wallet is a valuable
 import { gemKindOf } from '../systems/loot/lootRarity.js';
 import { isUnknownGem } from '../net/unknownGemLaw.js';
+import { specialGemOf } from '../net/specialGemLaw.js';
 import { isSocketKit } from '../systems/socketKitItems.js';
 import { isImprintGem } from '../systems/loot/imprintGem.js';
 
@@ -46,7 +47,7 @@ export function pageOf(it) {
   if (g === 'Armor') return 'armor';
   if (CLOTHING.has(g)) return 'clothing';
   if (g === 'UselessItems1' && it.templateIndex === POTION_TEMPLATE_INDEX) return 'potions';
-  if (gemKindOf(it) || isUnknownGem(it) || isImprintGem(it) || isSocketKit(it)) return 'gems'; // before the ingredient test: DFU's gem is one
+  if (gemKindOf(it) || isUnknownGem(it) || specialGemOf(it) || isImprintGem(it) || isSocketKit(it)) return 'gems'; // before the ingredient test: DFU's gem is one
   // WALLET1: the wallet and the letter of credit, though both are DFU's miscellany (UselessItems2; MiscItems 275) - the
   // letter's group alone filed it under misc while this page's own words promised it here
   if (VALUABLES.has(g) || isWalletItem(it) || (g === 'MiscItems' && it.templateIndex === LETTER_OF_CREDIT_TEMPLATE))

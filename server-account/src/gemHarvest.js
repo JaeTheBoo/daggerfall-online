@@ -7,7 +7,8 @@ import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, amberTree, dungeonGemVein, gemVein
 import { gemFinds, gemXpTier, gemsInVein, unknownGemFind } from '../../src/net/gemVeins.js';
 import { TREE_YIELD, treeYield, wholeYield } from '../../src/net/nodeLaw.js';
 import { NO_GIFTS, favouredGem, giftShare } from '../../src/net/toolGifts.js';
-import { ENEMY_GEM_SHARE_PART } from '../../src/net/jewelParts.js';
+import { ENEMY_GEM_SHARE_PART, specialGemPart } from '../../src/net/jewelParts.js';
+import { SPECIAL_GEMS } from '../../src/net/specialGemLaw.js';
 import { jewelParts } from './jewelParts.js';
 import { isDeveloper } from './titles.js';
 
@@ -15,7 +16,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, toolAffixes: string, harderEnemies: string, imprintGems: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, toolAffixes: string, harderEnemies: string, imprintGems: string, enemyGems: number, specialGems: Record<string, string> }} GemSwitches `specialGems` each gem's own, by its id */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -37,6 +38,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     harderEnemies: String(parts.harderEnemies.value),
     imprintGems: String(parts.imprintGems.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
+    specialGems: Object.fromEntries(SPECIAL_GEMS.map(({ id }) => [id, String(parts[specialGemPart(id)].value)])),
   };
   kept.set(primary, { at: nowS, switches });
   return switches;
@@ -46,9 +48,14 @@ export async function gemSwitches({ db, primary = db, nowS }) {
  *  @param {any} player @param {any} env */
 const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isDeveloper(player, env));
 
+/** The special gems whose effect a door keeps out. @param {GemSwitches} switches @param {(state: string) => boolean} isOpen */
+export const closedSpecialGems = ({ specialGems }, isOpen) =>
+  Object.keys(specialGems).filter((id) => !isOpen(specialGems[id]));
+
 /** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
  *  tried for, the stations make mail and Brigandine, worn armour adds spell cost, new gear rolls the newer affixes and
- *  tools their own, new enemies are built harder, imprint gems can be made and set, and the enemies' share of gems.
+ *  tools their own, new enemies are built harder, imprint gems can be made and set, Unknown Gems are found and refined,
+ *  which special gems do nothing, and the enemies' share of gems.
  *  @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
@@ -62,6 +69,8 @@ export async function gemWordOf(ctx, player, env) {
     toolAffixes: openTo(switches.toolAffixes, player, env),
     harderEnemies: openTo(switches.harderEnemies, player, env),
     imprintGems: openTo(switches.imprintGems, player, env),
+    unknownGems: openTo(switches.unknownGems, player, env),
+    closedGems: closedSpecialGems(switches, (state) => openTo(state, player, env)),
     enemyShare: switches.enemyGems,
   };
 }
@@ -77,6 +86,9 @@ export const toolAffixesOpenTo = async (ctx, player, env) => openTo((await gemSw
 
 /** Whether `player` may try for a socket, and make or use a Socket Kit. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const socketsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).sockets, player, env);
+
+/** Whether `player` may refine Unknown Gems and trade special gems in. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+export const unknownGemsOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).unknownGems, player, env);
 
 /** Whether `player` may make the mail set, Brigandine and their leathers. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export const chainArmourOpen = async (ctx, player, env) => openTo((await gemSwitches(ctx)).chainArmour, player, env);

@@ -209,9 +209,9 @@ export async function verdictOn(
   const crafts = judged.provenances.length
     ? await judgeProducts(db, judged.provenances, player)
     : { findings: [], arrived: [] };
-  // a crafted piece's row and an Unknown Gem's are the service's own: one it never wrote is a finding of one kind
+  // a crafted piece's row and a gem's own are the service's: one it never wrote is a finding of one kind
   const products = judged.gems.length
-    ? [...crafts.findings, ...(await judgeGemRecords(db, judged.gems))]
+    ? [...crafts.findings, ...(await judgeGemRecords(db, judged.gems, nowS))]
     : crafts.findings;
   const tames = judged.dragons.length ? await judgeDragons(db, judged.dragons, player, char) : []; // DRAGON5: a held dragon a tame made
   const ledger = await ledgerStep(

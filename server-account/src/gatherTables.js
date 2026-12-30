@@ -9,7 +9,7 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import { openGsGatherTables } from '../../src/net/gsGatherTablesLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { grantKeyOf } from './gsGrants.js';
-import { gemSwitches } from './gemHarvest.js';
+import { closedSpecialGems, gemSwitches } from './gemHarvest.js';
 
 /** How long a process keeps the versions it read, in seconds: well inside REGIONAL_KNOWN_MS. */
 export const GATHER_TABLES_KEEP_S = 60;
@@ -114,6 +114,8 @@ export async function gsGatherTables(ctx, env, bytes, sig) {
       toolAffixes: switches.toolAffixes === 'on',
       harderEnemies: switches.harderEnemies === 'on',
       imprintGems: switches.imprintGems === 'on',
+      unknownGems: switches.unknownGems === 'on',
+      closedGems: closedSpecialGems(switches, (state) => state === 'on'),
     },
   };
 }

@@ -3,13 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostStations, later, openPage } from '../craftStation.mjs';
+import { gemOfEffect } from '../gemPieces.mjs';
+import { freshRecord } from '../gemRecords.mjs';
 import { freshImprints, rareWeapon } from '../imprintPieces.mjs';
 import { armorOfMaterial, weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { socketKitById } from '../../src/net/socketLaw.js';
 import { createSocketBench } from '../../src/scenes/socketBenchHost.js';
+import { mintSpecialGem } from '../../src/systems/gems.js';
 import { mintSocketKit } from '../../src/systems/socketKitItems.js';
 import { craftedLines } from '../../src/ui/item/craftedLines.js';
 import { resetProfPages } from '../../src/ui/professions/profPages.js';
+import { SETTLE_MS } from '../../src/ui/professions/stationWindow.js';
 
 const LONGSWORD = 120;
 const CLAYMORE = 122;
@@ -60,13 +64,17 @@ function stand({ items = [], opened = [], rank = 80, spec100 = null, isOpen = tr
     changed: () => {},
     isKept: () => false,
   });
-  /** @type {boolean[]} */
+  /** @type {(boolean | 'set')[]} */
   const heard = [];
   const { calls } = hostStations({
     held,
     ranks: { jewelcrafting: rank },
     specs: { jewelcrafting: { 50: null, 100: spec100 } },
-    over: { sockets, grindEar: { facet: (isGood) => heard.push(isGood) } },
+    over: {
+      sockets,
+      grindEar: { facet: (isGood) => heard.push(isGood) },
+      benchEar: { broken: () => heard.push(false), set: () => heard.push('set') },
+    },
   });
   return { player, tries, heard, calls };
 }
@@ -280,4 +288,35 @@ test("a kit's card: the try it holds, and the gem a Lapidary's gives back; a pla
   ]);
   assert.deepEqual(craftedLines(sword('u1')), []);
   assert.ok(socketKitById(kept.recipe), 'the kit is one the law knows');
+});
+
+test('a special gem set from the bench: the list has the gems the piece takes, a question comes first, and the socket shows the gem after', async () => {
+  const one = sword('u1', { rarity: 'rare', sockets: [OPEN] });
+  const loose = (/** @type {string} */ effect) => mintSpecialGem(gemOfEffect(effect).id, freshRecord());
+  const [brand, mind, ringGem] = [loose('firebrand'), loose('mindOfFire'), loose('wayfinder')];
+  const { player } = stand({ items: [one, brand, mind, ringGem] });
+  const page = openTab('Sockets');
+  /** The window over the page, once it takes presses. */
+  const windowNow = async () => {
+    await later(SETTLE_MS + 20);
+    return [...document.body.querySelectorAll('.made-box')].at(-1);
+  };
+  button(page, 'Set a gem (2)').onclick();
+  const rows = (await windowNow()).querySelectorAll('.refine-gem');
+  assert.deepEqual(
+    rows.map((row) => row.querySelector('.refine-name').querySelector('small').textContent),
+    [brand.name, mind.name],
+  );
+  rows[0].onclick();
+  const asked = await windowNow();
+  assert.match(asked.textContent, /Set the Pyrope in Iron Longsword\?.*It is free, and it is for good/);
+  const word = (/** @type {string} */ words) => asked.querySelectorAll('button').find((one) => one.textContent === words);
+  assert.deepEqual([one.sockets, player.items.length], [[OPEN], 4], 'nothing is set before the answer');
+  word('Set it for good').onclick();
+  await later(5);
+  assert.deepEqual([one.sockets, player.items], [[`pyrope:${brand.provenance}`], [one, mind, ringGem]]);
+  assert.match(page.text(), /Iron Longsword now has Firebrand\./);
+  assert.match(wells(page)[0][1], /^Pyrope, Firebrand: /);
+  assert.equal(button(page, 'Set a gem'), undefined, 'no empty socket, no press');
+  page.close();
 });

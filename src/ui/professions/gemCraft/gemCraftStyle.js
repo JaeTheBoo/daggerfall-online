@@ -162,6 +162,43 @@ ${AFFIX_LIST_CSS}
 .grind-stone.done { opacity: 1; }
 .grind-stone:not(.done) img { filter: grayscale(0.7) brightness(0.6); }
 
+/* the Unknown Gems tab: the types, what one can hold, and the trade of three gems for one; and a set gem's well */
+.refine-types { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.refine-rarity { display: block; margin: 10px 0 4px; font-weight: normal; font-size: 13px; color: var(--ring); }
+.refine-gems { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.refine-gem { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; align-content: start; min-height: 44px; padding: 4px 8px 4px 4px;
+  border: 2px solid ${T.stoneDim}; background: ${WELL}; font: inherit; font-size: 13px; line-height: 1.2; text-align: start; color: ${INK}; cursor: pointer; }
+.refine-gem:hover { background: #171b23; }
+.refine-gem.on { border-color: ${T.brass}; background: #231e15; }
+.refine-gem:focus-visible, .refine-well:focus-visible, .chip-stage:focus-visible { outline: 2px solid ${T.brassHi}; outline-offset: 2px; }
+.refine-gem img, .gem-set-picture img, .refine-well img, .socket-well img { image-rendering: pixelated; justify-self: center; filter: drop-shadow(0 0 3px var(--ring)); }
+.gem-set-picture { display: grid; place-items: center; }
+.refine-name { grid-column: 2; min-width: 0; }
+.refine-name b { display: block; font-weight: normal; font-size: 14px; color: ${INK_HI}; }
+.refine-name small { font-size: 12px; color: ${INK_DIM}; }
+.refine-does { grid-column: 1 / -1; padding: 2px 4px 4px; line-height: 1.35; }
+.refine-trade { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.refine-well, .socket-well.set { display: grid; place-items: center; padding: 0; }
+.refine-well { width: 46px; height: 46px; border: 3px solid; border-color: ${SUNK}; border-radius: 50%; background: ${WELL}; box-shadow: 0 0 0 1px ${T.outline}; }
+.refine-well.set { border-color: var(--ring); cursor: pointer; }
+.socket-well.set { border-color: var(--ring); }
+.socket-rows .act { margin-top: 6px; }
+.refine-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
+.refine-offers small { font-size: 12px; line-height: 1.15; text-align: center; }
+.gem-set-ask { display: grid; justify-items: center; gap: 6px; text-align: center; line-height: 1.35; }
+.gem-set-ask b { font-weight: normal; font-size: 18px; color: ${INK_HI}; }
+.gem-set-ask p { margin: 0; font-size: 14px; color: ${INK}; }
+
+/* the stone being chipped, the blows left and the two tools */
+.chip-stage { width: min(540px, 100%, max(60vh, 300px)); aspect-ratio: 6 / 5; background: #0d0f14; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 2px ${T.stoneLo};
+  cursor: crosshair; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.chip-blows { width: min(540px, 100%); height: 10px; background: ${WELL}; box-shadow: 0 0 0 1px ${T.outline}, inset 0 0 0 1px ${T.stoneLo}; }
+.chip-blows i { display: block; height: 100%; width: 100%; background: ${T.brass}; }
+.chip-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip-tools .act { min-width: 130px; }
+.chip-tools .act small { display: block; font-size: 12px; color: ${INK_DIM}; }
+.chip-tools .act[aria-pressed="true"] { border-color: ${BRASS}; background-color: ${CHOSEN}; }
+
 @container craft (max-width: 400px) {
   .gem-arc { height: 372px; }
   .gem-arc.plain { height: auto; }

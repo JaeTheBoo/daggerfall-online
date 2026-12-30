@@ -39,3 +39,12 @@ const GEAR_WORDS = Object.freeze({
 });
 /** @param {import('../../../net/socketLaw.js').SocketGear} gear */
 export const socketGearWord = (gear) => GEAR_WORDS[gear]();
+
+/** @type {readonly (() => string)[]} */
+const KIT_SOCKET_WORDS = Object.freeze([
+  () => t('prof.socket.first', 'First socket'),
+  () => t('prof.socket.second', 'Second socket'),
+  () => t('prof.socket.third', 'Third socket'),
+]);
+/** The socket a kit is for, in words. @param {number} nth from 1 */
+export const kitSocketWord = (nth) => KIT_SOCKET_WORDS[nth - 1]();

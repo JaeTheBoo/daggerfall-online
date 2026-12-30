@@ -42,14 +42,15 @@ import { RANDOM_TREASURE_ARCHIVE } from '../systems/loot/lootDataTables.js';
 import { ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT } from '../world/spawnedDungeons.js';
 import { SUPER_LOOT_DROP_MULT, SUPER_LOOT_QUALITY_MULT, SUPER_LOOT_OPTS } from '../world/superDungeon/sdDungeon.js';
 import { richerGold, richnessOf } from '../world/dungeon/dungeonRichness.js';
+import { leaderGem } from '../systems/specialGems/leaderGem.js';
 
 /**
- * Where a dungeon's containers roll: `farGrade` is 0 offline, `tablesAt` the gathering tables; a host may wrap two rolls.
+ * Where a dungeon's containers roll: `farGrade` is 0 offline, `tablesAt` the gathering tables, `unknownGems` the game
+ * server's word that elites and champions may hold an Unknown Gem. A host may wrap two rolls.
  * @typedef {{ location: any, lootKey: string, superTier: boolean, elite: boolean, richness: number, wild: boolean,
  *   ring: number, farGrade: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[],
  *   lootOptions?: (record: any, level: number) => any,
- *   ground?: import('../systems/loot/foeParts.js').LootWhere | null, tablesAt?: (ms: number) => any }} LootPlace
- */
+ *   ground?: import('../systems/loot/foeParts.js').LootWhere | null, tablesAt?: (ms: number) => any, unknownGems?: boolean }} LootPlace */
 
 /** @returns {LootPlace} */
 export function lootPlace({ location, superTier = false, wild = false, ring = 0, farGrade = 0, deepCleared = null }) {
@@ -172,6 +173,8 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
     rollCorpseKit(entity, { ...dice, room: true });
     stampWonWeapons(entity.items, terms.n ?? 1, { rolls });
     raiseEnemyDeath(entity, { ...dice, level: terms.lv, room: true });
+    const gem = place.unknownGems && (entity.eliteFoe || entity.champion) ? leaderGem(rolls) : null;
+    if (gem) entity.items.push(gem);
     const lootCap = Number.isInteger(entity.lootCap) ? entity.lootCap : null;
     return { items: entity.items, lootCap, champion: entity.champion ?? null };
   } finally {

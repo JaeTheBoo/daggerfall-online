@@ -161,6 +161,7 @@ import { TECHNIQUE_ACTION } from '../../combat/technique/techniqueRoster.js';   
 import { actionKeyWord } from '../quickslotTags.js';   // FINAL AUDIT: the word for the key that answers - the HUD chip's too
 import { validSigil } from '../../systems/sigil/sigil.js';   // SIGIL-UI: the tile's corner rune
 import { withTradeoffLines } from '../tradeoffStrip.js';
+import { withGemTiles } from '../gemStrip.js';
 import { setCard, setStrip, markSetFrame } from '../setCard.js';   // SET5: a set piece's set on its card, the worn sets on the doll's column, a set piece's rune
 import { alchemyCard } from '../alchemyCard.js';   // a mixed bottle's effects, an ingredient's seen effects
 import { setIdOf, setById, setLines, setSigilLines } from '../../systems/sigil/sigilSets.js';   // CARD-FIT U4/U10: a set piece and its sigil in a line each
@@ -182,13 +183,13 @@ import { salvageShards, salvageRefusal, salvagePiece, salvageMany, salvageable, 
 import { gemsHeld, setGemPiece, socketsTakeGems, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
 import { craftDoorServed, craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';   // where acts go through a home, the realm's crafts
 import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf, hasOpenClothSocket } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
-import { mintGem, mintImprintGem } from '../../systems/gems.js';   // a set gem's picture, as its own item draws it
+import { mintGem, mintImprintGem, specialGemSample } from '../../systems/gems.js';   // a set gem's picture, as its own item draws it
 import { socketWells, socketChooser, markSocketFrame } from '../socketWells.js';   // GEM3: the card's wells and the tile's pips
 import { GEM_SET, UNSET_ASK, GEM_SHATTERED, REFORGE_REFUSALS } from '../reforgeWindow.js';   // GEM3: the Sockets page's own words
 import { imprintPieceRefusal } from '../../systems/loot/lootImprint.js';
-import { imprintLostLine, imprintsLostLine } from '../../systems/loot/imprintGemWords.js';
-import { isImprintGem } from '../../systems/loot/imprintGem.js';
-import { imprintChooser, imprintGemActs } from './packImprint.js';
+import { imprintsLostLine } from '../../systems/loot/imprintGemWords.js';
+import { lostGemLines, specialGemsLostLines } from '../../systems/specialGems/specialGemWords.js'; import { takesSpecialGem } from '../../systems/specialGems/specialGemSet.js';
+import { gemActs, gemChooser, isSettableGem } from './packGems.js';
 import { openPackQuestion } from './packQuestion.js';
 import { createReforgeOverlay, reforgeDoorOpen, closeReforgeDoor } from '../reforgeDoor.js';   // LOOT10: the Codex, from the pack
 import { SOUND } from '../../systems/soundClips.js';
@@ -2667,7 +2668,9 @@ function characterCol() {
   // AUDIT FINAL F1: a set line's press is a PICK, and a pick puts the gold field away (AUDIT2 GOLD-DROP 2, main's: one floater
   // at a time) - the line stops its click's propagation (setCard.js), so the frame's click-away never ran either
   const sets = setStrip(deps.entity, { onPick: (it) => { picked = it; goldEntry = null; pickedAt = 'worn'; side = 'local'; notice = null; render(); } });
-  const strip = withTradeoffLines(deps.entity, sets, () => { refresh(); render(); });   // the trade-offs worn past the two that work
+  const repaint = () => { refresh(); render(); };
+  const lines = withTradeoffLines(deps.entity, sets, repaint);   // the trade-offs worn past the two that work
+  const strip = withGemTiles(deps.entity, lines, { picture: (id) => gemPicture(specialGemSample(id), repaint), onToggled: repaint });
   if (strip) col2.append(strip);
   return col2;
 }
@@ -3519,8 +3522,8 @@ function gemPicture(g, ready) {
   const pic = g ? linePicture(itemLine(g, deps.entity), { box: SLOT_BOX.wornHalf, onReady: ready }) : null;
   return pic ? fittedImg(pic) : null;
 }
-/** What the pack's presses for imprint gems use (ui/enhanced/packImprint.js). */
-const imprintPack = {
+/** What the pack's presses for the gems a socket takes use (ui/enhanced/packGems.js). */
+const gemPack = {
   items: () => deps.items?.() ?? [],
   player: gemWho,
   nameOf: (item) => itemLongName(item, { getQuest: deps.getQuest ?? null }),
@@ -3531,7 +3534,7 @@ const imprintPack = {
   tell(words) {
     if (!host) return;   // the pack closed while the realm answered
     notice = words; wellOpen = null; gemTargets = null;
-    if (picked && !imprintPack.items().includes(picked)) picked = null;   // the gem's own card, once it is set
+    if (picked && !gemPack.items().includes(picked)) picked = null;   // the gem's own card, once it is set
     refresh();
     render();
   },
@@ -3539,13 +3542,14 @@ const imprintPack = {
 /** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. `live`: the pack's own piece's detail card
  *  where sockets take ordinary gems, which none does online (systems/reforge.js socketsTakeGems) - an empty well opens
  *  the chooser (pressed again, it closes), a set one asks first and its second press shatters the gem (unsetGemPiece); a
- *  gem picked sets in that well (setGemPiece). A Rare's empty well opens the imprint gems it can take, online and off. */
+ *  gem picked sets in that well (setGemPiece). An empty well opens the imprint gems a Rare can take, online and off, and
+ *  the special gems any piece can. */
 function socketBlock(item, isOwn, ready) {
   const live = isOwn && socketsTakeGems();
   const takesImprint = isOwn && imprintPieceRefusal(item) === null;
   const name = () => itemLongName(item, { getQuest: deps.getQuest ?? null });
   const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.';
-  const onWell = !live && !takesImprint ? null : (at, v) => {
+  const onWell = !live && !takesImprint && !(isOwn && takesSpecialGem(item)) ? null : (at, v) => {
     if (v === SOCKET_EMPTY) {
       wellOpen = wellOpen?.item === item && wellOpen.at === at ? null : { item, at };
       wellAsk = null;
@@ -3562,15 +3566,16 @@ function socketBlock(item, isOwn, ready) {
   };
   const wells = socketWells(item, {
     picture: (id) => gemPicture(mintGem(id), ready), imprintPicture: (recordId) => gemPicture(mintImprintGem(recordId), ready),
+    specialPicture: (gemId) => gemPicture(specialGemSample(gemId), ready),
     onWell, canPress: (v) => live || v === SOCKET_EMPTY,
     asking: live && wellAsk?.item === item ? wellAsk.at : null, open: onWell && wellOpen?.item === item ? wellOpen.at : null,
   });
   if (!wells) return null;
   if (!onWell || wellOpen?.item !== item) return [wells];
   const at = wellOpen.at;
-  const imprints = takesImprint ? [imprintChooser(imprintPack, item)] : [];
-  if (!live || hasOpenClothSocket(item)) return [wells, ...imprints];
-  return [wells, ...imprints, socketChooser(item, heldGems(), (id) => {
+  const gems = live && !takesImprint ? [] : [gemChooser(gemPack, item, { takesImprint })];
+  if (!live || hasOpenClothSocket(item)) return [wells, ...gems];
+  return [wells, ...gems, socketChooser(item, heldGems(), (id) => {
     wellOpen = null;
     craftSettled(setGemPiece(item, id, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SET(name(), id) : refused(r);
@@ -3812,7 +3817,7 @@ function itemActs(picked, side, { qty = true } = {}) {
       }
     }
   }
-  if (side === 'local' && isImprintGem(picked)) acts.append(...imprintGemActs(imprintPack, picked, gemTargets === picked, () => { gemTargets = gemTargets === picked ? null : picked; render(); }));
+  if (side === 'local' && isSettableGem(picked)) acts.append(...gemActs(gemPack, picked, gemTargets === picked, () => { gemTargets = gemTargets === picked ? null : picked; render(); }));
   // LOCK1: the lock, on the card and in the right-click menu alike (both are built from this row); the card stays up
   // so the padlock is seen to close
   if (side === 'local') {
@@ -4002,7 +4007,7 @@ function askSalvage(item) {
   const n = salvageShards(item);
   askQuestion({
     kind: 'inv-salvage', label: 'Salvage', yes: 'Salvage',
-    lines: [...SALVAGE_ASK(name, n), ...(imprintLine(item) ? [imprintLostLine()] : [])],
+    lines: [...SALVAGE_ASK(name, n), ...lostGemLines(item)],
     onYes: () => craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
       if (!r.ok && r.text) { notice = r.text; refresh(); render(); return; }   // the realm's own words
       if (!r.ok) return void refusedFor(r.reason);   // worn or locked since the question was asked - said
@@ -4027,7 +4032,7 @@ export const BATCH_COUNT = (n, shards) => t('inventory.batch.count', '{n} chosen
  *  label (read in the player's language) and its test. */
 /** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it) or a Rare with
  *  a Legendary's power in it, chosen by hand or not at all: the junk mark takes any gear, and "All junk" swept one in. */
-export const sweepSpares = (it) => it?.rarity === 'legendary' || !!imprintLine(it);
+export const sweepSpares = (it) => it?.rarity === 'legendary' || lostGemLines(it).length > 0;
 export const BATCH_SWEEPS = Object.freeze([
   [() => t('inventory.batch.allMagic', 'All Magic'), (it) => it.rarity === 'magic'],
   [() => t('inventory.batch.allRare', 'All Rare'), (it) => it.rarity === 'rare'],
@@ -4124,7 +4129,7 @@ function askSalvageMany() {
     kind: 'inv-salvage inv-salvage-many', label: t('inventory.batch.label', BATCH_LABEL), yes: t('inventory.batch.yes', 'Salvage'),
     lines: [
       ...BATCH_ASK(chosen.length, shards),
-      ...(imprinted ? [imprintsLostLine(imprinted)] : []),
+      ...(imprinted ? [imprintsLostLine(imprinted)] : []), ...specialGemsLostLines(chosen),
       { text: names.join(', '), className: 'salvagenames' },
     ],
     onYes: () => {

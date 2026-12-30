@@ -7,6 +7,7 @@
 // whether worn armour adds spell cost, whether new gear rolls the newer affixes, and the share of the enemies' gems.
 import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 import { setEnemyGemShare } from './enemyGemShare.js';
+import { setSpecialGemWord, unknownGemsFound } from './specialGemSwitch.js';
 
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
@@ -100,6 +101,7 @@ export function createRegionalBook({ ask, now }) {
     imprintGems = answer.data.gems?.imprintGems !== false;
     heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
+    setSpecialGemWord(answer.data.gems);
     until = answer.data.until;
     if (changed) told();
   }
@@ -147,6 +149,12 @@ export function createRegionalBook({ ask, now }) {
     socketsOpen(wake) {
       askOnce(wake);
       return sockets;
+    },
+    /** Whether Unknown Gems are found and opened for this page now. Asks and wakes as gemCraftingOpen does.
+     *  @param {() => void} [wake] */
+    unknownGemsOpen(wake) {
+      askOnce(wake);
+      return unknownGemsFound();
     },
     /** Whether the stations make mail, Brigandine and their leathers for this page. Asks and wakes as gemCraftingOpen does.
      *  @param {() => void} [wake] */

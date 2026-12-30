@@ -105,6 +105,8 @@ import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled ti
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
 import { TRADEOFF_IDS } from './tradeoffPicks.js';
+import { readSetGem } from '../specialGems/setGems.js';
+import { validSetGems } from '../specialGems/gemFit.js';
 import { isImprintGem } from './imprintGem.js';
 import { imprintFillsSocket, socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
 import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
@@ -2068,8 +2070,10 @@ export const SOCKET_EMPTY = 'empty';
  *  gem's id and name, in their one home (systems/loot/gemGrades.js, a leaf the professions' law reads too), re-exported
  *  here for every reader that asked the ladder. */
 export { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, gemKind, gemGrade, GEM_NAMES, gemTemplateOf };
-/** The values a socket may hold. */
+/** The words a socket may hold beside a special gem's own. */
 export const SOCKET_VALUES = Object.freeze([SOCKET_EMPTY, ...ALL_GEM_IDS]);
+/** Whether a socket may hold `value`: nothing, an ordinary gem, or a special gem with its record. @param {unknown} value */
+export const isSocketValue = (value) => SOCKET_VALUES.includes(/** @type {string} */ (value)) || readSetGem(value) !== null;
 /** GEM2: EVERY GEM'S LINE AT EVERY GRADE, by the piece's kind - a weapon's blow, every other piece's wearer - each of a
  *  kind the port already reads: the line's kind, its param, and its value chipped / flawed / plain / flawless / perfect.
  *  The plain column is LOOT20's table, unchanged; a Perfect weapon line never stands past the top of its kind's Rare
@@ -2231,7 +2235,7 @@ export function validSocket(item) {
   const list = item.sockets != null ? item.sockets : [item.socket];
   if (!Array.isArray(list)) return false;
   if (!list.length) return gems.length === 0;   // an empty list is no socket
-  if (list.length > socketMost(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;
+  if (list.length > socketMost(item) || !list.every(isSocketValue) || !validSetGems(item)) return false;
   const set = list.filter(isGemId);
   if (gems.length !== set.length) return false;
   return set.every((g, i) => {

@@ -34,6 +34,7 @@ import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { entitySupport } from '../../src/systems/entityMods.js';
+import { unknownGemsFound } from '../../src/net/specialGemSwitch.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { bodyCarriesLoot } from '../../src/systems/foeLootCap.js';
@@ -391,7 +392,8 @@ export class RoomLoot {
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
     // its herbs are the ground's it lies on, by the tables in force (lootGround.js)
-    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };
+    // and its elites and champions may hold an Unknown Gem, while an Admin's switch lets them be found
+    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt, unknownGems: unknownGemsFound() };
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do
     box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (place), holder, name, box.terms)));
     this.rolled++;

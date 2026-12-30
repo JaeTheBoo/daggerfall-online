@@ -6,7 +6,8 @@ import { grindStone } from '../../../net/recipeLaw.js';
 import { t } from '../../../systems/textManager.js';
 import { capturePointer } from '../../pointerCapture.js';
 import { isActKey, startActLoop, takeKey, wantsCalm } from '../stationActs.js';
-import { createGrindStage, loadRoughStone } from './grindStage.js';
+import { createGrindStage } from './grindStage.js';
+import { loadRoughStone } from './roughStone.js';
 
 /** A gem of the piece: its kind, its name, and its picture as the page draws one, or null for none.
  *  @typedef {{ kind: string, name: string, picture: () => HTMLElement | null }} GroundGem */

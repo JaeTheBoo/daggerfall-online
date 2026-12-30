@@ -20,6 +20,9 @@ import {
 } from '../systems/loot/lootRarity.js';
 import { imprintGemName, powerSentence } from '../systems/loot/imprintGemWords.js';
 import { isImprintGem } from '../systems/loot/imprintGem.js';
+import { readSetGem } from '../systems/specialGems/setGems.js';
+import { setGemText } from '../systems/specialGems/specialGemWords.js';
+import { specialGemOf } from '../net/specialGemLaw.js';
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -41,8 +44,26 @@ export const GEM_GRADE_COLOURS = Object.freeze({
 /** What an imprint gem has in place of a grade, and its ring: a Legendary's own orange. */
 export const IMPRINT_GRADE = 'imprint';
 export const IMPRINT_RING = '#e07a2e';
+/** A special gem's ring, by its rarity: the last is an imprint gem's, as each is the best a socket can hold. */
+export const SPECIAL_GEM_RINGS = Object.freeze({
+  common: '#e9e4d9',
+  uncommon: '#6f9ee8',
+  rare: '#e4c34f',
+  veryRare: IMPRINT_RING,
+});
+/** What a special gem has in place of a grade. @param {{ rarity: string }} gem */
+export const specialGemGrade = ({ rarity }) => `special-${rarity}`;
+/** The grade a socket's word wears: an ordinary gem's own, or a special gem's. @param {string} value */
+function gradeOf(value) {
+  const held = readSetGem(value);
+  return held ? specialGemGrade(held.gem) : /** @type {string} */ (gemGrade(value));
+}
 export const SOCKET_WELLS_STYLE_ID = 'gem-socket-wells';
-const gradeRules = [...Object.entries(GEM_GRADE_COLOURS), [IMPRINT_GRADE, IMPRINT_RING]]
+const gradeRules = [
+  ...Object.entries(GEM_GRADE_COLOURS),
+  [IMPRINT_GRADE, IMPRINT_RING],
+  ...Object.entries(SPECIAL_GEM_RINGS).map(([rarity, colour]) => [specialGemGrade({ rarity }), colour]),
+]
   .map(([g, c]) => `[data-gem-grade="${g}"] { --gem-ring: ${c}; }`)
   .join('\n');
 export const SOCKET_WELLS_CSS = `/* GEM3: the card's wells, the chooser, and the tile's pips (ui/socketWells.js) */
@@ -81,9 +102,12 @@ function ensureStyle(doc) {
   doc.head?.appendChild(st);
 }
 
-/** A well's word: the gem and its line ("Flawless Ruby: +4 Fire damage"), or the empty socket's. */
+/** A well's word: the gem and its line ("Flawless Ruby: +4 Fire damage"), a special gem and what it does, or the empty
+ *  socket's. */
 export function wellText(item, value) {
   if (value === SOCKET_EMPTY) return (hasOpenClothSocket(item) && socketLine(item)) || 'Empty socket';
+  const special = readSetGem(value);
+  if (special) return setGemText(special.gem);
   const line = gemLine(item, value);
   return line ? `${GEM_NAMES[value]}: ${affixLabel(/** @type {any} */ (line))}` : '';
 }
@@ -105,16 +129,25 @@ function imprintWell(recordId, picture) {
   return well;
 }
 
-/** What the wells take: the pictures of a gem and of an imprint gem (null while one loads), what a press does and which
- *  wells `canPress` allows, the well `asking` before it shatters and the one whose chooser is `open`.
+/** What the wells take: each sort of gem's picture (null while one loads), what a press does, the wells `canPress` allows,
+ *  the well `asking` before it shatters and the one whose chooser is `open`.
  *  @typedef {{ picture?: ((gem: string) => any) | null, imprintPicture?: ((recordId: string) => any) | null,
+ *   specialPicture?: ((gemId: string) => any) | null,
  *   onWell?: ((at: number, value: string) => void) | null, canPress?: (value: string) => boolean,
  *   asking?: number|null, open?: number|null }} WellOptions */
 /** A card's wells, or null for a piece with no socket or with the tiers off: its imprint gem's first, then one a socket
  *  in its order. @param {any} item @param {WellOptions} [options] */
 export function socketWells(
   item,
-  { picture = null, imprintPicture = null, onWell = null, canPress = () => true, asking = null, open = null } = {},
+  {
+    picture = null,
+    imprintPicture = null,
+    specialPicture = null,
+    onWell = null,
+    canPress = () => true,
+    asking = null,
+    open = null,
+  } = {},
 ) {
   if (!lootRarityOn()) return null;
   const list = socketsShown(item);
@@ -127,16 +160,18 @@ export function socketWells(
   row.setAttribute('aria-label', count === 1 ? 'Socket' : `${count} sockets`);
   if (imprint) row.append(imprintWell(imprint, imprintPicture?.(imprint) ?? null));
   list.forEach((v, at) => {
-    const press = onWell && canPress(v) ? onWell : null;
+    const special = readSetGem(v);
+    // a special gem is set for good, as an imprint gem is: its well is never a press
+    const press = onWell && !special && canPress(v) ? onWell : null;
     const w = el(
       press ? 'button' : 'span',
       `sock-well${v === SOCKET_EMPTY ? ' empty' : ' set'}${press ? ' press' : ''}`,
     );
     w.dataset.socket = String(at);
     if (v !== SOCKET_EMPTY) {
-      w.dataset.gem = v;
-      w.dataset.gemGrade = /** @type {string} */ (gemGrade(v));
-      const pic = picture?.(v) ?? null;
+      w.dataset.gem = special ? special.gem.id : v;
+      w.dataset.gemGrade = gradeOf(v);
+      const pic = (special ? specialPicture?.(special.gem.id) : picture?.(v)) ?? null;
       if (pic) w.append(pic);
     }
     const said =
@@ -194,20 +229,29 @@ export function socketChooser(item, choices, onPick) {
   return ul;
 }
 
+/** The grade a loose gem's own tile wears, or null for no gem. @param {any} item @returns {string | null} */
+function looseGemGrade(item) {
+  const special = specialGemOf(item);
+  if (special) return specialGemGrade(special);
+  if (isImprintGem(item)) return IMPRINT_GRADE;
+  const ordinary = gemKindOf(item);
+  return ordinary ? /** @type {string} */ (gemGrade(ordinary)) : null;
+}
+
 /** THE TILE'S MARKS: a socketed piece's pips (one a socket, filled where a gem is set) in the frame's top edge, and a
- *  gem's own grade, or an imprint gem's orange (its ring - the sheet's). Every frame is a fresh node per render, so
- *  nothing is taken off. Answers the node. */
+ *  gem's own grade, a special gem's rarity, or an imprint gem's orange (its ring - the sheet's). Every frame is a fresh
+ *  node per render, so nothing is taken off. Answers the node. */
 export function markSocketFrame(node, item) {
   if (!node || !lootRarityOn()) return node;
-  const gem = gemKindOf(item);
-  if (gem || isImprintGem(item)) {
-    node.dataset.gemGrade = gem ? /** @type {string} */ (gemGrade(gem)) : IMPRINT_GRADE;
+  const ownGrade = looseGemGrade(item);
+  if (ownGrade) {
+    node.dataset.gemGrade = ownGrade;
     ensureStyle(globalThis.document);
     return node;
   }
   const grades = [
     ...(imprintIn(item) ? [IMPRINT_GRADE] : []),
-    ...socketsShown(item).map((v) => (v === SOCKET_EMPTY ? null : /** @type {string} */ (gemGrade(v)))),
+    ...socketsShown(item).map((v) => (v === SOCKET_EMPTY ? null : gradeOf(v))),
   ];
   if (!grades.length) return node;
   ensureStyle(globalThis.document);

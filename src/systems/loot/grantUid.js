@@ -22,12 +22,15 @@ const word = (/** @type {() => number} */ rolls) =>
   Math.floor(rolls() * 0x100000000)
     .toString(16)
     .padStart(8, '0');
+/** An id off a stream of rolls: 16 lowercase hex digits, the item law's own shape. @param {() => number} rolls */
+export const idFromRolls = (rolls) => word(rolls) + word(rolls);
 
 /**
- * A grant's id: 16 lowercase hex digits, the item law's own shape for a piece's id.
+ * A grant's id, in idFromRolls' shape.
  * @param {{ room: string, canon: string, g: number, bonus: boolean, p: number|string, ci: string|null, before?: number|null }} grant
  */
 export function grantUid(grant) {
-  const rolls = seededRolls(grantUidKey(grant.room, grant.canon, grant.g, grant.bonus, grant.p, grant.ci, grant.before ?? null));
-  return word(rolls) + word(rolls);
+  return idFromRolls(
+    seededRolls(grantUidKey(grant.room, grant.canon, grant.g, grant.bonus, grant.p, grant.ci, grant.before ?? null)),
+  );
 }

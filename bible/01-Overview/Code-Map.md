@@ -307,6 +307,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/scrolls/` | Respec Scrolls (`06-Systems/Respec-Scrolls.md`): the Profession and Mastery Scrolls' rows, registered with their names and pictures, their card's lines, and the read's rules. |
 | `src/systems/lockpick/` | Lockpicking (`06-Systems/Lockpicking.md`): the Lockpick (its row, its home, its picture), the tumblers' law and machine, and their ear. |
 | `src/systems/loot/` | Loot: its tables, powers, rarity, curses, the codex - the law. |
+| `src/systems/specialGems/` | Special gems: the seventy-six gems' effects, the choice of eight, their setting and their words. |
 | `src/systems/map/` | The map's tabs, directory and waypoints. |
 | `src/systems/naval/` | Ships and the sea: naval combat, crews, ship life, harbours, trade goods. |
 | `src/systems/online/` | The online save: checkpoints, homes, the lane, the sync - the law. |

@@ -133,8 +133,8 @@
   {
     "name": "JEWELCRAFTING-market-gem-by-number-alone",
     "file": "server-account/src/market.js",
-    "old": "json_extract(item, '$.group') = 'Gems' AND json_extract(item, '$.templateIndex') IN",
-    "new": "json_extract(item, '$.templateIndex') IN",
+    "old": "json_extract(item, '$.group') = ?${at - 2} AND ",
+    "new": "",
     "tests": [
       "test/net/market_jewel.test.js"
     ],

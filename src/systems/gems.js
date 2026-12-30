@@ -57,6 +57,7 @@ import { GEM_PICTURE_ARCHIVE, gemPictureRecord, imprintGemPictureRecord } from '
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
 import { enemyGemShare } from '../net/enemyGemShare.js';
 import { UNKNOWN_GEM_ROWS, UNKNOWN_GEM_TEMPLATE_BASE } from '../net/unknownGemLaw.js';
+import { SPECIAL_GEM_ROWS, specialGemById } from '../net/specialGemLaw.js';
 import { IMPRINT_GEM_ROW, IMPRINT_GEM_TEMPLATE } from './loot/imprintGem.js';
 import { PROVENANCE_RE } from '../net/recipeLaw.js';
 
@@ -89,6 +90,7 @@ export const GEM_GRADE_ROWS = Object.freeze(
 registerCustomTemplates(GEM_GRADE_ROWS);
 registerCustomTemplates(UNKNOWN_GEM_ROWS);
 registerCustomTemplates([IMPRINT_GEM_ROW]);
+registerCustomTemplates(SPECIAL_GEM_ROWS);
 for (const id of ALL_GEM_IDS) {
   const picture = Object.freeze({ archive: GEM_PICTURE_ARCHIVE, record: gemPictureRecord(id) });
   // each kind and grade its own picture in a list. A worn gem keeps DFU's place on the doll, and an artifact made on a
@@ -119,6 +121,22 @@ export function mintUnknownGem(type, id) {
   if (index < 0 || typeof id !== 'string' || !PROVENANCE_RE.test(id)) return null;
   const templateIndex = UNKNOWN_GEM_TEMPLATE_BASE + index;
   return mintCondition(setItemFields({ group: 'UselessItems2', templateIndex, provenance: id }));
+}
+
+/** A special gem as a picture draws it, with no record: never an item of anyone's list. @param {string} gemId */
+export const specialGemSample = (gemId) =>
+  setItemFields({ group: 'UselessItems2', templateIndex: specialGemById(gemId)?.templateIndex });
+
+/**
+ * One special gem, carrying the service's record of it, or null for no such gem or no id.
+ * @param {string} gemId the gem's own id @param {string} record the record's id, 16 hex digits
+ */
+export function mintSpecialGem(gemId, record) {
+  const gem = specialGemById(gemId);
+  if (!gem || typeof record !== 'string' || !PROVENANCE_RE.test(record)) return null;
+  return mintCondition(
+    setItemFields({ group: 'UselessItems2', templateIndex: gem.templateIndex, provenance: record }),
+  );
 }
 
 /**

@@ -416,8 +416,8 @@
   {
     "name": "IMPRINT-GEM-the-salvage-page-silent",
     "file": "src/ui/reforgeWindow.js",
-    "old": "...(imprintLine(it) ? [imprintLostLine()] : [])",
-    "new": "",
+    "old": ", ...lostGemLines(it)].join(' ')",
+    "new": "].join(' ')",
     "tests": [
       "test/ui/reforge_imprint.test.js"
     ]
@@ -478,7 +478,7 @@
   },
   {
     "name": "IMPRINT-GEM-the-pack-binds-unsaid",
-    "file": "src/ui/enhanced/packImprint.js",
+    "file": "src/ui/enhanced/packGems.js",
     "old": "{ binds: isBoundByNature(gem) && !isBoundByNature(item) }",
     "new": "{}",
     "tests": [
@@ -487,18 +487,18 @@
   },
   {
     "name": "IMPRINT-GEM-the-pack-sets-unasked",
-    "file": "src/ui/enhanced/packImprint.js",
-    "old": "      askImprintSet(pack, item, gem);\n    };\n    const row",
-    "new": "      setGem(pack, item, gem);\n    };\n    const row",
+    "file": "src/ui/enhanced/packGems.js",
+    "old": "      askSet(pack, kind, item, gem);\n    };",
+    "new": "      setGem(pack, kind, item, gem);\n    };",
     "tests": [
       "test/ui/pack_imprint.test.js"
     ]
   },
   {
     "name": "IMPRINT-GEM-the-gem-names-no-home",
-    "file": "src/ui/enhanced/packImprint.js",
-    "old": "  if (!homes.length) return [];\n  const open",
-    "new": "  const open",
+    "file": "src/ui/enhanced/packGems.js",
+    "old": "  if (!kind || !homes.length) return [];",
+    "new": "  if (!kind) return [];",
     "tests": [
       "test/ui/pack_imprint.test.js"
     ]
@@ -533,7 +533,7 @@
   {
     "name": "IMPRINT-GEM-salvage-silent",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "lines: [...SALVAGE_ASK(name, n), ...(imprintLine(item) ? [imprintLostLine()] : [])],",
+    "old": "lines: [...SALVAGE_ASK(name, n), ...lostGemLines(item)],",
     "new": "lines: SALVAGE_ASK(name, n),",
     "tests": [
       "test/ui/pack_imprint.test.js"
@@ -542,8 +542,8 @@
   {
     "name": "IMPRINT-GEM-the-batch-silent",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "      ...(imprinted ? [imprintsLostLine(imprinted)] : []),\n",
-    "new": "",
+    "old": "      ...(imprinted ? [imprintsLostLine(imprinted)] : []), ",
+    "new": "      ",
     "tests": [
       "test/ui/pack_imprint.test.js"
     ]
@@ -551,7 +551,7 @@
   {
     "name": "IMPRINT-GEM-a-sweep-takes-a-power",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "it?.rarity === 'legendary' || !!imprintLine(it);",
+    "old": "it?.rarity === 'legendary' || lostGemLines(it).length > 0;",
     "new": "it?.rarity === 'legendary';",
     "tests": [
       "test/ui/pack_imprint.test.js"
@@ -587,8 +587,8 @@
   {
     "name": "IMPRINT-GEM-the-disenchant-silent",
     "file": "src/ui/professions/profPages.js",
-    "old": ", ...(imprintLine(it) ? { loses: imprintLostLine() } : {})",
-    "new": "",
+    "old": ", ...(loses ? { loses } : {}) };",
+    "new": " };",
     "tests": [
       "test/systems/fb1019f_disenchantsaid.test.js"
     ]
@@ -596,8 +596,8 @@
   {
     "name": "IMPRINT-GEM-the-judge-lets-a-page-name-itself",
     "file": "src/net/realm/actKinds.js",
-    "old": "uidOk(a.g) && a.g !== a.u",
-    "new": "uidOk(a.g)",
+    "old": "imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g) && a.g !== a.u)",
+    "new": "imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g))",
     "tests": [
       "test/systems/imprint_gems.test.js"
     ]

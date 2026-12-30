@@ -120,6 +120,12 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/sfx/gem-wheel.wav', "THIRD-PARTY - Work With Sounds / La Fonderie (Wikimedia Commons, CC BY 4.0): a wet grindstone, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
   ['public/sfx/gem-facet-clean.wav', "THIRD-PARTY - Work With Sounds / Konrad Gutkowski (Wikimedia Commons, CC BY 4.0) mixed with Nicholas A. Judy's glass (CC0); credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
   ['public/sfx/gem-facet-spoiled.wav', "THIRD-PARTY - Work With Sounds / Torsten Nilsson (Wikimedia Commons, CC BY 4.0): an axe grinder, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-chip-mallet.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): gem chipping: a mallet's blow, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-chip-chisel.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): gem chipping: a chisel's blow, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-chip-slip.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): gem chipping: a blow on the gem, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-chip-free.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): gem chipping: the gem comes free, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-set.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): jeweler's bench: a gem is set, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
+  ['public/sfx/gem-socket-broken.wav', "THIRD-PARTY - Nicholas A. Judy (CC0): jeweler's bench: a socket try fails, cut and made level; credited on the About screen (src/systems/foundSounds.json) and in public/sfx/SOURCES.md"],
   ['public/sfx/spell-heal.wav', "IMPACTFX HEAL-FILE: the owner's chosen heal sound (02_Heal_02.wav, 2026-10-05), softened; 22050Hz 16-bit mono - SOURCE/LICENSE TO BE CONFIRMED in public/sfx/SOURCES.md"],
   ['public/sfx/fire-shotgun.wav', 'CC0 (Freesound 473846, LilMati), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/sndify.mjs; see public/sfx/SOURCES.md'],
   ['public/sfx/fire-20gauge.wav', 'CC0 (Freesound 427595, michorvath), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/sndify.mjs; see public/sfx/SOURCES.md'],
@@ -1058,6 +1064,10 @@ const BUNDLE_ART = new Map([
   ['public/art/gems/',
     { manifest: 'src/systems/gemPictures.json',
       why: "THIRD-PARTY - the gems' pictures (forty gems, four Unknown Gems and three Socket Kits): seven photographs from Wikimedia Commons, each CC BY or CC BY-SA, cleared, scaled to at most 44 pixels, set to Daggerfall's palette and recoloured for each gem or kit; the listing names each source, author, license and edit, and the About screen credits them" }],
+  // The special gems' pictures, each its own gemstone's photograph: the listing that credits them is the authority.
+  ['public/art/special-gems/',
+    { manifest: 'src/systems/specialGemPictures.json',
+      why: "THIRD-PARTY - the seventy-six special gems' pictures: photographs from Wikimedia Commons, each public domain, CC0, CC BY or CC BY-SA, cleared, scaled to at most 23 pixels and set to Daggerfall's palette, a few recoloured; the listing names each source, author, license and edit, and the About screen credits them" }],
   // The woods' pictures and the rough stone's surface: photographs from Wikimedia Commons, each listed with its credit.
   ['public/art/wood/',
     { manifest: 'src/systems/professions/woodPictures.json',

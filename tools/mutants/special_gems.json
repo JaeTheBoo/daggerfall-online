@@ -1,0 +1,372 @@
+[
+  {
+    "name": "SPECIAL-GEM-a-refused-work-uses-its-gems",
+    "file": "server-account/src/gemRefine.js",
+    "old": "    mustChange(db), // no work, no gem out of the record\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-refined-at-any-rank",
+    "file": "server-account/src/gemRefine.js",
+    "old": "return rank < REFINE_RANK ? { error: 'prof-rank' } : ",
+    "new": "return ",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-refined-with-the-switch-off",
+    "file": "server-account/src/gemRefine.js",
+    "old": "  if (!(await unknownGemsOpen(ctx, player, env))) return { error: 'prof-refining-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-the-saves-gem-not-read",
+    "file": "server-account/src/gemRefine.js",
+    "old": "moved.every((item, index) => isRight(item, ids[index])) ? null : 'prof-gem-gone'",
+    "new": "moved.length ? null : 'prof-gem-gone'",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-three-of-one-gem",
+    "file": "server-account/src/gemRefine.js",
+    "old": " && new Set(gems).size === GEMS_FOR_ONE",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-any-type-asked-for",
+    "file": "server-account/src/gemRefine.js",
+    "old": "  if (!UNKNOWN_GEM_TYPES.includes(type)) return { error: 'prof-gem-type' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-clean-opening-unproved",
+    "file": "server-account/src/gemRefine.js",
+    "old": "  if (!isCleanOpening(opening.gem, Number(opening.seed), Number(opening.rank), blows)) return { error: 'prof-not-clean' };\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-clean-opening-paid-again",
+    "file": "server-account/src/gemRefine.js",
+    "old": "  if (opening.clean_at !== null) return workAnswer(db, player, opening, nowS, { repeat: true });\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-another-characters-opening-claimed",
+    "file": "server-account/src/gemRefine.js",
+    "old": " || opening.char_id !== character",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-slip-is-clean",
+    "file": "src/net/chipStone.js",
+    "old": "    if (kind === 'slip') return false;\n",
+    "new": "",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-no-last-blow",
+    "file": "src/net/chipStone.js",
+    "old": "    if (left === 0) return false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/chipact.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-rank-gives-no-blow",
+    "file": "src/net/chipStone.js",
+    "old": "BLOWS.first + (BLOWS.last - BLOWS.first) * share",
+    "new": "BLOWS.first",
+    "tests": [
+      "test/systems/chipact.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-loose-flakes-hold",
+    "file": "src/net/chipStone.js",
+    "old": "[...broken, ...dropLoose(stone)]",
+    "new": "broken",
+    "tests": [
+      "test/systems/chipact.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-blow-of-no-tool",
+    "file": "src/net/chipStone.js",
+    "old": "      blow[2] in CHIP_TOOL_NAMES",
+    "new": "      true",
+    "tests": [
+      "test/net/gemrefine_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-gems-left-in-the-pack-while-it-answers",
+    "file": "src/scenes/refineBenchHost.js",
+    "old": "        takeOut();\n        return ask(realm);",
+    "new": "        return ask(realm);",
+    "tests": [
+      "test/scenes/refinebench.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-spent-gem-kept-in-the-pack",
+    "file": "src/scenes/refineBenchHost.js",
+    "old": "      if (r?.error === 'prof-gem-gone') {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/scenes/refinebench.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-another-characters-gem-given",
+    "file": "src/scenes/refineBenchHost.js",
+    "old": "        if (isSame() && !isHere) given(data);",
+    "new": "        if (!isHere) given(data);",
+    "tests": [
+      "test/scenes/refinebench.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-lost-gem-given-twice",
+    "file": "src/scenes/refineBenchHost.js",
+    "old": "        if (isSame() && !isHere) given(data);",
+    "new": "        if (isSame()) given(data);",
+    "tests": [
+      "test/scenes/refinebench.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-locked-gem-refined",
+    "file": "src/scenes/refineBenchHost.js",
+    "old": " && !isLocked(item)",
+    "new": "",
+    "tests": [
+      "test/scenes/refinebench.test.js",
+      "test/ui/unknowntab.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-refused-gem-not-put-back",
+    "file": "src/scenes/benchHands.js",
+    "old": "      for (const { item, from } of out.reverse()) pack.splice(Math.min(from, pack.length), 0, item);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/refinebench.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-shield-gem-in-any-armour",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": " && (!gem.isForShield || isShieldPiece(item))",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-technique-gem-in-any-weapon",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": "family !== null && techniqueById(gem.effect)?.families.includes(family) === true",
+    "new": "family !== null",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-two-of-one-gem",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": "  if (others.some(({ id }) => id === gem.id)) return 'same';\n",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-second-technique",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": "hasOwnTechnique(item) || ",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-two-brands",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": "  if (holds(BRANDS)) return 'brand';\n",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-two-minds",
+    "file": "src/systems/specialGems/gemFit.js",
+    "old": "holds(MINDS) ? 'mind' : null",
+    "new": "null",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-gem-with-no-record-set",
+    "file": "src/systems/specialGems/specialGemSet.js",
+    "old": " || !PROVENANCE_RE.test(String(loose.provenance ?? ''))",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-locked-gem-set",
+    "file": "src/systems/specialGems/specialGemSet.js",
+    "old": "  if (isLocked(loose)) return 'locked';\n",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-the-gem-stays-in-the-pack",
+    "file": "src/systems/specialGems/specialGemSet.js",
+    "old": "  player.items.splice(player.items.indexOf(loose), 1);\n",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-set-over-the-first-socket",
+    "file": "src/systems/specialGems/specialGemSet.js",
+    "old": "index === at ? setGemValue",
+    "new": "index === 0 ? setGemValue",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-leaders-chance-doubled",
+    "file": "src/systems/specialGems/leaderGem.js",
+    "old": "LEADER_GEM_CHANCE = 0.05",
+    "new": "LEADER_GEM_CHANCE = 0.1",
+    "tests": [
+      "test/systems/specialGems/setting.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-every-foe-holds-a-gem",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "place.unknownGems && (entity.eliteFoe || entity.champion)",
+    "new": "place.unknownGems",
+    "tests": [
+      "test/scenes/roombase_leadergem.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-page-rolls-the-gem",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "place.unknownGems && (entity.eliteFoe || entity.champion)",
+    "new": "(entity.eliteFoe || entity.champion)",
+    "tests": [
+      "test/scenes/roombase_leadergem.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-grants-gem-with-no-record",
+    "file": "server-account/src/gsGrants.js",
+    "old": "  if (type === null || !Number.isInteger(p) || !PROVENANCE_RE.test(String(item.provenance))) return [];",
+    "new": "  return [];",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-four-weapon-gems-at-once",
+    "file": "src/systems/specialGems/gemPicks.js",
+    "old": "weapon: 3, armour: 3, accessory: 2",
+    "new": "weapon: 4, armour: 3, accessory: 2",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-gem-turned-off-works",
+    "file": "src/systems/specialGems/workingGems.js",
+    "old": " && !picks.includes(turnedOff(gem.effect))",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-closed-gem-works",
+    "file": "src/systems/specialGems/workingGems.js",
+    "old": " && specialGemWorks(gem.id)",
+    "new": "",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-gem-works-in-a-set-duel",
+    "file": "src/systems/specialGems/workingGems.js",
+    "old": "ownPowers(entity) && !setsDueling()",
+    "new": "ownPowers(entity)",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-a-closed-gem-refused-a-place",
+    "file": "src/systems/specialGems/workingGems.js",
+    "old": "  return [...chosen, ...here.filter((gem) => !chosen.includes(gem))]",
+    "new": "  return [...chosen, ...worn.filter((gem) => gem.type === place && !chosen.includes(gem))]",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-gems-of-the-other-weapon",
+    "file": "src/systems/specialGems/workingGems.js",
+    "old": "filter((effect) => working.has(effect))",
+    "new": "concat([...working])",
+    "tests": [
+      "test/systems/specialGems/workinggems.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-GEM-set-from-the-bench-unasked",
+    "file": "src/ui/professions/gemCraft/gemSetWindow.js",
+    "old": "      if (shown.isSettled()) askGem(setup, item);",
+    "new": "      setup.setGem(item);",
+    "tests": [
+      "test/ui/sockettabs.test.js"
+    ]
+  }
+]

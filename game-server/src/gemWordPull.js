@@ -1,12 +1,13 @@
 // @ts-check
-// What the Jewelcrafting switches say, for the judge's threads: the share of the enemies' gems, and whether gear and
-// tools may roll the newer affixes and imprint gems be made and set. So a pile, a stock or a reforge one of them rolls
+// What the Jewelcrafting switches say, for the judge's threads: the share of the enemies' gems, whether gear and tools
+// may roll the newer affixes and imprint gems be made and set, and which special gems do nothing. So a pile, a stock or a reforge one of them rolls
 // follows an Admin as a room's does. The main thread reads it from the account service at start and then every
 // GEM_WORD_PULL_MS, on a timer of its own, and posts each read to every thread (actPool.js post). A read that fails
 // leaves the threads the last word they were told.
 import { setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import { setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
 import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
+import { setSpecialGemWord } from '../../src/net/specialGemSwitch.js';
 import { tablesAskFromEnv } from './gatherTablesAsk.js';
 
 /** How often the word is read: a change an Admin makes reaches the judge within this. */
@@ -24,6 +25,7 @@ export function holdGemWord(gems) {
     toolAffixesOpen: () => gems?.toolAffixes === true,
   });
   setImprintGemSwitch(() => gems?.imprintGems !== false);
+  setSpecialGemWord(gems);
 }
 
 /**

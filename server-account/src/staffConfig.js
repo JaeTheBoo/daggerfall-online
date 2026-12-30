@@ -9,12 +9,12 @@ import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintRelayCfgOrder, relayCfgOrderValueOk } from '../../src/net/identityToken.js';
 import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
-import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, JEWEL_PART_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
+import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, JEWEL_PART_DOCS, SPECIAL_GEM_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
 import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT } from './budget.js';
 import { progressConfig, setProgressConfig, PROGRESS_LINE } from './progress.js';
 import { dungeonOdds, setDungeonOdds } from './dungeonDays.js';
 import { jewelParts, setJewelPart } from './jewelParts.js';
-import { JEWEL_PARTS, isJewelPart } from '../../src/net/jewelParts.js';
+import { JEWEL_PARTS, SPECIAL_GEM_PARTS, isJewelPart } from '../../src/net/jewelParts.js';
 import { staffStatus, limitsOf, STATUS_METRICS } from './staffStatus.js';
 import { RESTART_SETTINGS, restartValueRefusal, restartOf, askSettingsDoor, settingsDoorBound } from './restartSettings.js';
 import { shownGroupsOf } from './shownSettings.js';
@@ -31,6 +31,9 @@ const CONFIG_READ_ROW_S = 10 * 60;
 /** Each realm setting's setter: its own law checks the value, keeps it with who saved it, and answers what stood. */
 const REALM_SETTERS = Object.freeze({ budget: setBudgetConfig, progress: setProgressConfig, dungeons: setDungeonOdds });
 
+/** What the special gems' group says over its switches. */
+const SPECIAL_GEMS_NOTE =
+  'Each switch is one gem. A gem that is off stays set and does nothing. Open games and dungeons follow within ten minutes.';
 /** What the Jewelcrafting group says over its switches. */
 const JEWEL_PARTS_NOTE = 'A switch works at once. One whose part is not in the game yet changes nothing.';
 
@@ -181,6 +184,19 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
           state: 'ok',
           note: JEWEL_PARTS_NOTE,
           settings: Object.keys(JEWEL_PARTS).map((part) => ({ system: 'jewel', key: part, ...JEWEL_PART_DOCS[part], ...jewel[part], editable: true })),
+        },
+        {
+          id: 'gems',
+          title: 'Special gems',
+          state: 'ok',
+          note: SPECIAL_GEMS_NOTE,
+          settings: Object.keys(SPECIAL_GEM_PARTS).map((part) => ({
+            system: 'jewel',
+            key: part,
+            ...SPECIAL_GEM_DOCS[part],
+            ...jewel[part],
+            editable: true,
+          })),
         },
         {
           id: 'limits',

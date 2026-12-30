@@ -24,6 +24,7 @@
 import { ITEM_UID_RE, PROVENANCE_RE, lawTemplate } from './itemLaw.js';
 import { LETTER_OF_CREDIT_TEMPLATE } from '../inventory.js';
 import { isImprintGem } from '../loot/imprintGem.js';
+import { setGemsIn } from '../specialGems/setGems.js';
 import { t } from '../textManager.js'; // RPT1026-MARKET HOLD-SAID: the hold's lifting in the player's language
 import { TRADE_HELD_NOTICES, tradeHeldLawNotice, tradeHeldUntilNotice } from '../../net/realm/realmTradeLaw.js'; // FIELD BUGS 2026-10-11g HELD-SIDE: the hold's words, one home; RPT1026-MARKET HOLD-SAID: the law's named one with them
 /** The tiers a piece wears that make it valuable (rarityTier.js ROLLED_TIERS, and the two minted whole). */
@@ -47,6 +48,13 @@ export function ledgerKeyOf(/** @type {any} */ it) {
   if (!valuablePiece(it)) return null;
   if (typeof it.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) return it.provenance;
   return typeof it.uid === 'string' && ITEM_UID_RE.test(it.uid) ? it.uid : null;
+}
+
+/** Every ledger key a piece holds: its own, and the record of each special gem set in it. @param {any} it @returns {string[]} */
+export function ledgerKeysOf(it) {
+  const key = ledgerKeyOf(it);
+  const gems = setGemsIn(it).map(({ record }) => record);
+  return key ? [key, ...gems] : gems;
 }
 
 /** The character's own lists - the pack, the wagon, the Materials Bag, the furnisher's and the repairer's - the lists
@@ -93,11 +101,9 @@ export function lockedPiecesOf(/** @type {any} */ entity, /** @type {string[]} *
     pieces = [];
   for (const list of ownLists(entity))
     for (const it of list) {
-      const k = ledgerKeyOf(it);
-      if (k && want.has(k)) {
-        pieces.push(it);
-        found.add(k);
-      }
+      const locked = ledgerKeysOf(it).filter((key) => want.has(key));
+      if (locked.length) pieces.push(it);
+      for (const key of locked) found.add(key);
     }
   return { pieces, unfound: want.size - found.size };
 }

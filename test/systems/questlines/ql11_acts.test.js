@@ -153,7 +153,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'elite-foe-slain': ['src/systems/questlines/qlEliteFoe.js'],
     'fish-caught': ['src/scenes/deepWater/deepWatersFish.js', 'src/scenes/fishHost.js', 'src/systems/foraging/foragingInstall.js'],
     'gambit-won': ['src/scenes/gambitTableGame.js'],
-    'gem-socketed': ['src/scenes/socketBenchHost.js', 'src/systems/reforge.js'],
+    'gem-socketed': ['src/scenes/socketBenchHost.js', 'src/systems/reforge.js', 'src/ui/enhanced/packGems.js'],
     'herb-gathered': ['src/scenes/herbHost.js', 'src/systems/foraging/foragingInstall.js'],
     'heart-star-held': ['src/net/starfall/starClaims.js'],   // T-A: the Heart-Star held, beside its `star-held` in one turn (test/net/starfall/star7_claims.test.js)
     'hour-broken': ['src/net/superDungeon/sdClaims.js'],

@@ -25,7 +25,7 @@ export const WEAR_REREAD_MS = 1000;
  * how many it laid (`n`), the set that waits (`wait`), and what a wait reads with: the clock, the record's read again, the room.
  * @param {any} seat
  */
-const stateOf = (seat) => (seat.wear ??= { n: 0, held: null, told: [], keep: [], picks: [], wait: null, askedAt: -Infinity, laying: false, clock: () => 0, reread: null, room: null });
+const stateOf = (seat) => (seat.wear ??= { n: 0, held: null, told: [], keep: [], picks: [], gemPicks: [], wait: null, askedAt: -Infinity, laying: false, clock: () => 0, reread: null, room: null });
 
 /**
  * Opens the seat's wear at its welcome: `clock` the seat's, `reread` its record asked again (seatReread.js), `room` the
@@ -40,12 +40,12 @@ export function wearWelcomed(seat, { clock, reread = null, room = null }) {
 
 /**
  * A seat's `wear` (gsWear.js readGsWear). A newer one takes the place of one that waits.
- * @param {any} seat @param {{ q: number, worn: [string, number][], keep: number[], picks?: string[] }} wear
+ * @param {any} seat @param {{ q: number, worn: [string, number][], keep: number[], picks?: string[], gemPicks?: string[] }} wear
  */
 export function wearAct(seat, wear) {
   if (!seat.ci) return;
   const w = stateOf(seat);
-  w.wait = { q: wear.q, worn: wear.worn, keep: wear.keep, picks: wear.picks ?? [], at: w.clock() };
+  w.wait = { q: wear.q, worn: wear.worn, keep: wear.keep, picks: wear.picks ?? [], gemPicks: wear.gemPicks ?? [], at: w.clock() };
   judge(seat);
 }
 
@@ -63,7 +63,7 @@ export function wornAgain(seat) {
   const w = seat?.wear;
   if (!w || w.laying || !seat.sheet || seat.sheetFrom !== 'record') return;
   if (w.held) {
-    wearPicks(seat.sheet, w.picks);
+    wearPicks(seat.sheet, w);
     lay(seat, wornPieces(seat.sheet, w.held), w.keep);
     w.held = wornOf(seat.sheet);
   }
@@ -103,12 +103,13 @@ function judge(seat) {
   if (!v.ok && v.why === 'unheld') return waited(seat, act, nowMs);
   w.wait = null;
   if (!v.ok) return refuse(seat, act, v.why);
-  wearPicks(seat.sheet, act.picks);
+  wearPicks(seat.sheet, act);
   lay(seat, v.bySlot, act.keep);
   w.held = wornOf(seat.sheet);
   w.told = act.worn;
   w.keep = act.keep;
   w.picks = act.picks;
+  w.gemPicks = act.gemPicks;
   w.n++;
   seat.send?.({ t: 'worn', q: act.q, ok: 1 });
   // the home lays the server's set on the save it holds (server/src/characterHome.js), so the next room reads it

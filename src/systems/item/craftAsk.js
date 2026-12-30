@@ -30,6 +30,7 @@ import {
 } from '../reforge.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
 import { imprintMakeRefusal, imprintSetRefusal, makeImprintGem, setImprintGem, turnOldImprints } from '../loot/lootImprint.js';
+import { setSpecialGem, specialGemSetRefusal } from '../specialGems/specialGemSet.js';
 import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
@@ -149,6 +150,17 @@ export async function imprintSetAsk(entity, item, gem) {
 }
 
 /**
+ * A special gem set in a piece (specialGems/specialGemSet.js setSpecialGem), asked and answered as imprintSetAsk is.
+ * @param {any} entity @param {any} item @param {any} gem
+ * @returns {Promise<{ ok: boolean, reason?: string, text?: string }>}
+ */
+async function gemSetAsk(entity, item, gem) {
+  if (!craftServed(item)) return setSpecialGem(item, gem, entity);
+  if (!uidOk(gem)) return { ok: false, text: unnamedText() };
+  return pressed(entity, 'gemSet', item, { g: gem.uid }, specialGemSetRefusal(item, gem));
+}
+
+/**
  * Some of the imprints held as a count turned into bound gems (loot/lootImprint.js turnOldImprints): by the realm where
  * it holds the character, else on the page. Answers how many, 0 where none was turned. @param {any} entity
  */
@@ -214,6 +226,8 @@ export function craftPresses(deps) {
         : makeImprintGem(item, stoneId, who()),
     /** An imprint gem set in a Rare. */
     imprintSet: (/** @type {any} */ item, /** @type {any} */ gem) => imprintSetAsk(who(), item, gem),
+    /** A special gem set in a piece. */
+    gemSet: (/** @type {any} */ item, /** @type {any} */ gem) => gemSetAsk(who(), item, gem),
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),
     salvageAll: (/** @type {any[]} */ pieces) => salvageAsk(who(), pieces),

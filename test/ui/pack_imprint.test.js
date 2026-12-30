@@ -1,4 +1,4 @@
-// Imprint gems in the pack (src/ui/enhanced/enhancedInventory.js, packImprint.js, packQuestion.js) and the wells that
+// Imprint gems in the pack (src/ui/enhanced/enhancedInventory.js, packGems.js, packQuestion.js) and the wells that
 // show them (src/ui/socketWells.js): a Rare's open socket lists the imprint gems it can take, a gem's own card says where
 // it can go, each asks before it sets one for good, and breaking a piece says the gem in it goes too.
 import '../modsOff.js';

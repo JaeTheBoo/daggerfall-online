@@ -34,7 +34,7 @@
 
 import { CHAOS_MARKS } from '../loot/gemAffixes.js';
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
-import { validAffix, RARITY_ORDER, SOCKET_VALUES, REFORGES_MAX } from '../loot/lootRarity.js'; // REFORGE-REPLACE: the count's bound
+import { validAffix, RARITY_ORDER, SOCKET_VALUES, isSocketValue, REFORGES_MAX } from '../loot/lootRarity.js'; // REFORGE-REPLACE: the count's bound
 import { validSigil } from '../sigil/sigil.js'; // SIGIL1
 import { validAppearanceField } from '../../net/appearanceLaw.js'; // APPEARANCES: a worn piece's look
 import { mixRecordOk } from '../../net/mixLaw.js';
@@ -142,7 +142,7 @@ export const ITEM_FIELDS = Object.freeze({
   honed: int({ min: 1, max: 63 }), // LOOT17 (bible/06-Systems/Loot-II-Arc.md section 9): the hones a piece has taken - what the next costs (reforge.js honePrice), or absent
   cursed: rec(validEnchantment), // LOOT16 (bible/06-Systems/Loot-II-Arc.md section 8): a cursed find's drawback - the enchantment the temple lifts, or absent (loot.js validLootItem: lootRarity.js validCurse)
   socket: oneOf(SOCKET_VALUES), // LOOT20 (bible/06-Systems/Loot-II-Arc.md section 12): a piece's socket - 'empty' or the gem set in it, or absent (loot.js validLootItem: lootRarity.js validSocket)
-  sockets: list((v) => SOCKET_VALUES.includes(v)), // GEM1 (bible/06-Systems/Gem-Sockets.md section 6): a piece's sockets in order, each 'empty' or the gem set in it, or absent - LOOT20's `socket` is still read (lootRarity.js socketsOf; validSocket: never both, never past its socketCap)
+  sockets: list(isSocketValue), // GEM1 (bible/06-Systems/Gem-Sockets.md section 6): a piece's sockets in order, each 'empty' or the gem set in it, or absent - LOOT20's `socket` is still read (lootRarity.js socketsOf; validSocket: never both, never past its socketCap)
   socketFails: int({ min: 1 }), // the failed tries for a piece's next socket (loot/socketCraft.js), or absent: each raises the next one's odds
   // SIGIL1: an online win's sigil (systems/sigil/sigil.js) - its power, the fight that won it, what it has drunk
   sigil: rec(validSigil),

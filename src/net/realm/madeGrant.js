@@ -1,11 +1,11 @@
 // @ts-check
 // What the account service made for a character, proved to the character's home. The service signs its word on what
 // an answer put in the pack or laid on a held piece (server-account/src/madeWords.js): a brew's potions, a withdrawal
-// from the Stores, a haul's goods, a temper, a reforge with Essence, a try for a socket. A crafted piece's word is its
-// own product record (productRecord.js), signed at the craft. The page sends the words as the proof of an arrival or a
-// change of kind `made` (`pf: { mg }`, proofBook.js); the made prover (server/src/homeMade.js) verifies them with the
-// service's key, has the judge mint what they name (game-server/src/madeMints.js) and spends each good once
-// (madeBook.js). So the piece, its kind and its count are the service's. Pure: the service, the home and the judge run it.
+// from the Stores, a haul's goods, a temper, a reforge with Essence, a try for a socket, a gem refined or traded for.
+// A crafted piece's word is its own product record (productRecord.js), signed at the craft. The page sends the words as
+// the proof of an arrival or a change of kind `made` (`pf: { mg }`, proofBook.js). The made prover (server/src/homeMade.js)
+// verifies them with the service's key, has the judge mint what they name (game-server/src/madeMints.js) and spends each
+// good once (madeBook.js), so the piece, its kind and its count are the service's. Pure: all three run it.
 import { _b64url, SIG_BYTES, ID_RE } from '../identityToken.js';
 import { verifyProductRecord, PRODUCT_RECORD_V, PRODUCT_RECORD_MAX } from '../productRecord.js';
 import { madeBookOf, madeSpent, madeSpentIn, madeUnderFloor } from './madeBook.js';
@@ -13,6 +13,7 @@ import { pieceBookOf, WORN_MAX, wearOk } from './pieceBookShape.js';
 import { mixGoodOk } from '../mixLaw.js';
 import { UNKNOWN_GEM_TYPES } from '../gemVeins.js';
 import { socketFailsMost, socketTryOf } from '../socketLaw.js';
+import { specialGemById } from '../specialGemLaw.js';
 
 /** The only version of a made word. */
 export const MADE_V = 'm1';
@@ -25,7 +26,7 @@ export const MADE_LIFE_S = 30 * 86_400;
 /** The most words one arrival or change carries. */
 export const MADE_PER_ENTRY = 4;
 /** The works a made word names. */
-export const MADE_WORKS = Object.freeze(['brew', 'mix', 'stores', 'haul', 'temper', 'reforge', 'socket']);
+export const MADE_WORKS = Object.freeze(['brew', 'mix', 'stores', 'haul', 'temper', 'reforge', 'socket', 'refine']);
 /** The most goods one word names: a harvest's material, its gem, its second find, and its trophy or its Unknown Gem. */
 const GOODS_MAX = 4;
 /** A haul's key (net/nodeLaw.js haulKey): its pixel, its day and its id. */
@@ -46,7 +47,7 @@ const named = (/** @type {unknown} */ v) => typeof v === 'string' && NAME_RE.tes
  * mixGoodOf), a withdrawal's or a harvest's `['stuff', material, n]`, a haul's trophy `['fish', haul, climate]`, a
  * Trophy Hunter's `['mount', hide]`, a gem vein's Unknown Gem `['ugem', type, id]`, a temper's `['temper', recipe,
  * quality, provenance | null]`, a reforge's `['reforge', tier, count, seed]`, a try for a socket's `['socket', gear,
- * nth, fails, hard, opened]`.
+ * nth, fails, hard, opened]`, and a refining's special gem `['sgem', gem, id]` or, for three of them, an Unknown Gem.
  * @param {string} w @param {unknown} g
  */
 export function madeGoodOk(w, g) {
@@ -60,11 +61,7 @@ export function madeGoodOk(w, g) {
       stuff ||
       (g.length === 3 && g[0] === 'fish' && typeof g[1] === 'string' && HAUL_KEY.test(g[1]) && int(g[2], 0, 255)) ||
       (g.length === 2 && g[0] === 'mount' && named(g[1])) ||
-      (g.length === 3 &&
-        g[0] === 'ugem' &&
-        UNKNOWN_GEM_TYPES.includes(g[1]) &&
-        typeof g[2] === 'string' &&
-        PROVENANCE.test(g[2]))
+      gemGoodOk(g, 'ugem', UNKNOWN_GEM_TYPES.includes(g[1]))
     );
   if (w === 'temper')
     return (
@@ -77,8 +74,17 @@ export function madeGoodOk(w, g) {
   if (w === 'reforge')
     return g.length === 4 && g[0] === 'reforge' && named(g[1]) && int(g[2], 0, 64) && int(g[3], 0, 0xffffffff);
   if (w === 'socket') return g.length === 6 && g[0] === 'socket' && socketGoodOk(g);
+  if (w === 'refine')
+    return (
+      gemGoodOk(g, 'sgem', specialGemById(g[1]) !== null) || gemGoodOk(g, 'ugem', UNKNOWN_GEM_TYPES.includes(g[1]))
+    );
   return false;
 }
+
+/** Whether a good is one gem of a kind with its record's id, where its second word `isKnown`.
+ *  @param {unknown[]} g @param {string} kind @param {boolean} isKnown */
+const gemGoodOk = (g, kind, isKnown) =>
+  g.length === 3 && g[0] === kind && isKnown && typeof g[2] === 'string' && PROVENANCE.test(g[2]);
 
 /** Whether a try's word names a socket its gear can have, a count of failed tries it can come to, and two yes or no
  *  answers. @param {unknown[]} g */

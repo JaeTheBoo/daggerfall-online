@@ -37,6 +37,118 @@
       "page": "https://commons.wikimedia.org/wiki/File:WWS_Axegrinder.ogg",
       "author": "Work With Sounds / Torsten Nilsson",
       "license": "CC BY 4.0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Brick, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Wrench, Drop, On Tile",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Wrench, Drop, On Tile",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Baton, Tapping 01",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A blow that lands on the gem",
+      "files": ["gem-chip-slip.wav"],
+      "title": "Ceramic, Clink",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A blow that lands on the gem",
+      "files": ["gem-chip-slip.wav"],
+      "title": "Ceramic Mug Ding 02",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Brick, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Ceramic Mug Ding 02",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem being set",
+      "files": ["gem-set.wav"],
+      "title": "Jewelry Box, Close",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem being set",
+      "files": ["gem-set.wav"],
+      "title": "Ceramic, Clink",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A failed socket try",
+      "files": ["gem-socket-broken.wav"],
+      "title": "Shotglass Break",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
     }
   ]
 }

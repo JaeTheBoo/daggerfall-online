@@ -3,6 +3,7 @@
 // Admin on the staff page's Settings tab, so a part that goes wrong stops without a new build. A part reads its own
 // switch. The move to the new profession and the return of ordinary gems from sockets have none: each changes saved
 // characters once. Pure: every server and the game read it.
+import { SPECIAL_GEMS } from './specialGemLaw.js';
 
 /** What a switch may say: the part is everyone's, only developers' and Admins', or nobody's. */
 const JEWEL_PART_STATES = Object.freeze(['on', 'dev', 'off']);
@@ -29,8 +30,18 @@ export const JEWEL_PARTS = Object.freeze({
   toolAffixes: 'on',
 });
 
+/** The switch of one special gem's effect. @param {string} gemId */
+export const specialGemPart = (gemId) => `gem:${gemId}`;
+/** Every special gem's switch and where it stands until an Admin changes it: a gem that is off stays set and does nothing. */
+export const SPECIAL_GEM_PARTS = Object.freeze(
+  Object.fromEntries(SPECIAL_GEMS.map(({ id }) => [specialGemPart(id), 'on'])),
+);
+/** Every switch of the release. @type {Readonly<Record<string, string|number>>} */
+export const ALL_JEWEL_PARTS = Object.freeze({ ...JEWEL_PARTS, ...SPECIAL_GEM_PARTS });
+
 /** Whether a word names a part with a switch. */
-export const isJewelPart = (/** @type {unknown} */ part) => typeof part === 'string' && Object.hasOwn(JEWEL_PARTS, part);
+export const isJewelPart = (/** @type {unknown} */ part) =>
+  typeof part === 'string' && Object.hasOwn(ALL_JEWEL_PARTS, part);
 
 /**
  * A part's value as it is kept, or null for one its switch does not take. The enemies' share may come as digits, as a

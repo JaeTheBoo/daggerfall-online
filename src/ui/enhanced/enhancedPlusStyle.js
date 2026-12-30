@@ -2392,8 +2392,16 @@ ${TECH_BLOCK_CSS}
 .tradeoffline { --set: #e6a878; --set-hi: #a8734c; --set-lo: #4a2f1c; --set-rgb: 168,104,60; }
 .tradeoffline:disabled { cursor: default; }
 .tradeoffline:not(:disabled) .setline-name { color: #b9ab93; }
+/* the special gems a character wears, a tile each, dim while it is turned off (ui/gemStrip.js) */
+.gemtiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.gemtile { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 8px 2px 4px; cursor: pointer; font: inherit; font-size: 12px;
+  color: #e8dcc6; background: rgba(10,8,6,0.82); border: 1px solid var(--ring); box-shadow: 0 0 0 1px #050608; }
+.gemtile img, .gemtile canvas { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+.gemtile[aria-pressed="false"] { color: #8f8574; border-color: #4a4238; }
+.gemtile[aria-pressed="false"] :is(img, canvas) { opacity: 0.4; }
+.gemtile:hover, .gemtile:focus-visible { background: rgba(60,50,38,0.9); outline: none; }
 .setline-stage { min-width: 64px; text-align: right; color: #b9ab93; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-@media (pointer: coarse) { .setline { min-height: 40px; } .setstrip { max-height: 216px; } }   /* AUDIT SET U14: a line a thumb presses, as every other press on a touch screen */
+@media (pointer: coarse) { .setline, .gemtile { min-height: 40px; } .setstrip { max-height: 216px; } }   /* AUDIT SET U14: a line a thumb presses, as every other press on a touch screen */
 ${BROKER_CSS}
 ${REFORGE_CSS}
 ${WARDROBE_CSS}

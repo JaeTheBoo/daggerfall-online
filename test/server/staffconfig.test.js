@@ -15,7 +15,7 @@ import { RELAY_SETTING_DOCS, JEWEL_PART_DOCS } from '../../server-account/src/st
 import { RESTART_SETTINGS, RESTART_UNITS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
 import { SHOWN_SETTINGS, SHOWN_NOTE, UNLISTED_WORDS } from '../../server-account/src/shownSettings.js';
 import { createSettingsDoor } from '../../infra/realm/settingsDoor.mjs';
-import { JEWEL_PARTS } from '../../src/net/jewelParts.js';
+import { JEWEL_PARTS, SPECIAL_GEM_PARTS } from '../../src/net/jewelParts.js';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
@@ -132,7 +132,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['jewel', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['jewel', 'ok'], ['gems', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
   assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
@@ -371,6 +371,20 @@ test('the Jewelcrafting switches: each part stands at its first setting until an
   assert.deepEqual(after.filter((setting) => setting.held).map((setting) => setting.key), ['enemyGems', 'sockets'], 'the others stand as they were');
   const saved = service.audits('config-set').filter((entry) => entry.outcome === 'ok').map((entry) => entry.detail);
   assert.deepEqual(saved.at(-1), { system: 'jewel', key: 'sockets', was: '"dev"', value: 'off' });
+});
+
+test('the special gems: a switch each, named with what it gives, saved and read back as the other switches are', async () => {
+  const service = await stand();
+  const switches = async () => groupOf(await service.admin('/v1/staff/config'), 'gems').settings;
+  const first = await switches();
+  assert.equal(first.length, 76);
+  assert.deepEqual(first.map((setting) => [setting.key, setting.value]), Object.entries(SPECIAL_GEM_PARTS));
+  assert.ok(first.every((setting) => setting.values && setting.unset && setting.options.length === 3));
+  assert.match(first.find((setting) => setting.key === 'gem:fire-opal').words, /^Fire Opal: Ember Burst\. Rare, weapon\.$/);
+  for (const [value, answer] of [['off', { ok: true, system: 'jewel', key: 'gem:fire-opal', value: 'off' }], ['half', { error: 'config-value' }]])
+    assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'jewel', key: 'gem:fire-opal', value })).body, answer);
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'jewel', key: 'gem:ruby', value: 'off' })).body, { error: 'config-key' });
+  assert.deepEqual((await switches()).filter((setting) => setting.held).map((setting) => [setting.key, setting.value]), [['gem:fire-opal', 'off']]);
 });
 
 test("a status limit is set through the status page's own setter, checked and audited there", async () => {

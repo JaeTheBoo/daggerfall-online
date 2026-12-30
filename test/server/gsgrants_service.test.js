@@ -35,6 +35,7 @@ import {
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { ROUTES } from '../../server-account/src/service.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { mintUnknownGem } from '../../src/systems/gems.js';
 import { applyRarity, RARITY_HOME, RARITY_HOMED_FROM } from '../../src/systems/loot/lootRarity.js';
 import { createGrantFeed } from '../../game-server/src/grantFeed.js';
 import { realmAccountToml } from '../../infra/realm/realmConfigs.mjs';
@@ -598,6 +599,40 @@ test('gs grants: the game server\'s feed writes through the real door - a batch 
     assert.equal(await eve.put({ items: [it], goldPieces: 100 + 700 }), null);
     assert.equal(eve.row().allowance, before);
     await feed.close(100);
+  } finally {
+    t.done();
+  }
+});
+
+test("an elite's Unknown Gem: its grant writes the gem's record once, for who took it, and no other piece writes one", async () => {
+  const t = await stand();
+  try {
+    const eve = await t.seat('eve');
+    const bo = await t.seat('bob');
+    const gem = mintUnknownGem('armour', uidOf(0xabc));
+    const { grant } = eve.piece(gem);
+    const again = bo.piece(gem).grant;
+    const unkept = eve.piece({ ...mintUnknownGem('weapon', uidOf(0xabd)), provenance: 'made up' }).grant;
+    const theirs = bo.piece(mintUnknownGem('weapon', uidOf(0xabe)), { ci: eve.R.id }).grant;
+    await t.post([grant, unkept, eve.piece(rare()).grant, eve.grant({ gold: 5, worth: 5 }), theirs]);
+    await t.post([grant, again]);
+    const rows = t.raw.prepare('SELECT id, kind, type, gem, source, player, char_id, found_at, spent_at FROM gem_records').all();
+    assert.deepEqual(
+      rows.map((row) => ({ ...row })),
+      [
+        {
+          id: uidOf(0xabc),
+          kind: 'unknown',
+          type: 'armour',
+          gem: null,
+          source: `body:${grant.room}`,
+          player: eve.who.id,
+          char_id: eve.R.id,
+          found_at: Math.floor(grant.at / 1000),
+          spent_at: null,
+        },
+      ],
+    );
   } finally {
     t.done();
   }

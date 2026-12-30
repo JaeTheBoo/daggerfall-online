@@ -40,28 +40,37 @@ export function takeCraftedPiece(save, provenance) {
 }
 
 /**
- * INT19: A CRAFTED ACT'S RECORD FIRST - the piece of `provenance` out of the record at `at` (takeCraftedPiece), `escrow`
- * the ledger's word for where it goes (a listing's or an auction's: the market's; a commission's: handed on), `check`
- * the act's own word on the piece taken (a refusal, or null). Answers prepareRealmRecord's own (`steps` for the act's
- * batch, which must GUARD them - mustChange after its decision) and `moved`, the record taken out; 'market-piece-gone'
- * where the record holds no such piece.
- * @param {any} ctx @param {string} me @param {{ id: string, lease: string, seq: number }} at @param {string} provenance @param {boolean} escrow
- * @param {((moved: any) => string | null) | null} [check]
+ * The pieces of `provenances` out of the record at `at` (takeCraftedPiece), all of them or none. Answers
+ * prepareRealmRecord's own (`steps` for the act's batch, which must guard them - mustChange after its decision) and
+ * `moved`, the records taken out in their order, or 'market-piece-gone' where the record holds one of them no more.
+ * @param {any} ctx @param {string} me @param {{ id: string, lease: string, seq: number }} at @param {readonly string[]} provenances
+ * @param {boolean} escrow the ledger's word for where they go: a listing's or an auction's to the market, else handed on
+ * @param {((moved: any[]) => string | null) | null} [check] the act's own word on the pieces taken: a refusal, or null
  */
-export async function prepareCraftedPiece(ctx, me, at, provenance, escrow, check = null) {
-  /** @type {any} */
-  let moved = null;
+export async function prepareCraftedPieces(ctx, me, at, provenances, escrow, check = null) {
+  /** @type {any[]} */
+  let moved = [];
   const prep = await prepareRealmRecord(
     ctx,
     me,
     at,
     (save) => {
-      moved = takeCraftedPiece(save, provenance);
-      return moved ? (check?.(moved) ?? null) : 'market-piece-gone';
+      moved = provenances.map((provenance) => takeCraftedPiece(save, provenance));
+      return moved.every(Boolean) ? (check?.(moved) ?? null) : 'market-piece-gone';
     },
     { outbound: true, escrow },
   ); // INT3: the piece goes to another player - a held record hands nothing on
   return prep.error ? prep : { ...prep, moved };
+}
+
+/**
+ * prepareCraftedPieces for the one piece of `provenance`: `moved` is its record, and `check` reads it.
+ * @param {any} ctx @param {string} me @param {{ id: string, lease: string, seq: number }} at @param {string} provenance @param {boolean} escrow
+ * @param {((moved: any) => string | null) | null} [check]
+ */
+export async function prepareCraftedPiece(ctx, me, at, provenance, escrow, check = null) {
+  const prep = await prepareCraftedPieces(ctx, me, at, [provenance], escrow, check && (([piece]) => check(piece)));
+  return prep.error ? prep : { ...prep, moved: prep.moved[0] };
 }
 
 /**

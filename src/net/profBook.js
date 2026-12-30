@@ -60,6 +60,7 @@ import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, cl
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { socketKitById } from './socketLaw.js';
+import { REFINE_GOODS } from './specialGemLaw.js';
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
 import { parseNodeKey } from './nodeLaw.js';
@@ -267,11 +268,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
       harvests: Array.isArray(k?.harvests) ? k.harvests : [], withdrawals: Array.isArray(k?.withdrawals) ? k.withdrawals : [],
       crafts: Array.isArray(k?.crafts) ? k.crafts : [],   // PROF3: a craft asked and not yet answered - its pieces minted on the answer
       deposits: Array.isArray(k?.deposits) ? k.deposits : [],   // AUDIT BAG1 B17: a deposit asked, its items out of the bag and the pack
+      works: Array.isArray(k?.works) ? k.works : [],   // a gem opened or traded in, whose answer names the new gem
     };
   };
   const writeKept = (kept, key = slot()) => {
     const t = { ...table() };
-    if (kept.harvests.length || kept.withdrawals.length || kept.crafts?.length || kept.deposits?.length) t[key] = kept; else delete t[key];
+    if (kept.harvests.length || kept.withdrawals.length || kept.crafts?.length || kept.deposits?.length || kept.works?.length) t[key] = kept; else delete t[key];
     writeTable(t);
   };
 
@@ -442,6 +444,72 @@ export function createProfBook({ door, storage = null, character = () => null, n
   };
   /** AUDIT BAG1 B2: the count of a material as this book last heard it - the service cuts only against its own. */
   const seenNow = (m) => carriedTotal(state.carried.get(m));
+
+  /** Lays what a work's answer says of the Stores and its track. @param {any} data */
+  const applyWork = (data) => {
+    for (const s of data?.stores ?? []) applyStore(s);
+    applyTrack(data?.track);
+  };
+  /** The works of this page that wait for their answer, by their ids. @type {Set<string>} */
+  const worksOut = new Set();
+  /** Forgets a kept work, answered or refused. @param {string} id @param {string} origin */
+  const dropWork = (id, origin) => {
+    const kept = keptOf(origin);
+    if (kept.works.some((work) => work.rid === id)) writeKept({ ...kept, works: kept.works.filter((work) => work.rid !== id) }, origin);
+  };
+
+  /**
+   * An act asked once an id, which `name` keeps until an answer comes: `goods` put in the Stores first from what is
+   * carried, and the answer's Stores and track laid. `realm` says where a realm character's record stands, for an act
+   * that takes a piece out of it (realmSaves.js realmGoldAct). `call` asks the service. The answer carries the act's
+   * `rid`. `kept` is what the device remembers of an act whose answer may be lost, for settleWorks to ask it again.
+   * @param {string} name @param {{ goods?: readonly { key: string, n: number }[], realm?: any, kept?: object | null }} o
+   * @param {(character: string, id: string, at: any) => Promise<any>} call @returns {Promise<any>}
+   */
+  async function recordWork(name, { goods = [], realm = null, kept = null }, call) {
+    const c = character();
+    if (!c) return { ok: false, error: 'prof-character' };
+    const origin = slot();
+    const key = `${origin}|${name}`;
+    const m = idFor(key, PROF_QUEUE_MS);
+    if (m.promise) return m.promise;
+    m.promise = (async () => {
+      const ready = goods.length ? await book.ensureInStores([...goods], { work: true }) : { ok: true };
+      if (!ready.ok) {
+        m.promise = null;
+        return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 };
+      }
+      const once = (/** @type {any} */ at) =>
+        origin === slot()
+          ? call(c, m.id, at).catch(() => ({ ok: false, error: 'offline' }))
+          : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
+      if (kept) {
+        const before = keptOf(origin);
+        writeKept({ ...before, works: [...before.works.filter((work) => work.rid !== m.id), { ...kept, rid: m.id }] }, origin);
+        worksOut.add(m.id);
+      }
+      // a realm act asks once, and asks again itself (realmSaves.js realmGoldAct)
+      let r = realm ? await once(realm) : await ask(() => once(null), origin);
+      // the record one on after a lost answer says this act landed: it is asked there for what it came to
+      if (realm && m.asked && r?.error === 'seq' && r.seq === realm.seq + 1) {
+        const landed = await once({ ...realm, seq: r.seq });
+        if (landed?.ok) r = { ...landed, data: { ...landed.data, realm: { seq: r.seq } } };
+      }
+      const isUnheard = keptAnswer(r) || (r?.error === 'seq' && m.asked === true);
+      m.asked = true;
+      m.promise = null;
+      worksOut.delete(m.id);
+      if (!isUnheard) {
+        ids.delete(key);
+        if (kept) dropWork(m.id, origin);
+      }
+      if (origin !== slot()) return { ...r, elsewhere: true };
+      if (r?.ok) applyWork(r.data);
+      else shutBy(r);
+      return { ...r, rid: m.id };
+    })();
+    return m.promise;
+  }
 
   const book = {
     state,
@@ -1045,40 +1113,51 @@ export function createProfBook({ door, storage = null, character = () => null, n
     },
     /**
      * A try for a socket (net/socketLaw.js) on the piece `on` names: `attempt` as the service reads it, and `goods` what
-     * a try by hand spends, put in the Stores first from what is carried. A kit's try spends none, and `realm` says where
-     * a realm character's record stands (realmSaves.js realmGoldAct). The id is the piece's and this socket's own until an
-     * answer comes, so a press after a lost answer is the same try, whatever gem it names, and its answer the one to lay.
+     * a try by hand spends. The id is the piece's and this socket's own until an answer comes, so a press after a lost
+     * answer is the same try, whatever gem it names, and its answer the one to lay.
      * @param {{ gear: string, nth: number, fails: number, hard: boolean, gem?: string, ore?: string|null, kit?: string }} attempt
      * @param {{ on: string, goods?: { key: string, n: number }[], realm?: any }} o
      */
-    async socket(attempt, { on, goods = [], realm = null }) {
+    socket: (attempt, { on, goods = [], realm = null }) =>
+      recordWork(`socket|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`, { goods, realm }, (c, id, at) => door.socket(c, attempt, id, at)),
+    /** An Unknown Gem opened (net/specialGemLaw.js), `gem` its record's id. The answer carries the request's `rid`, which
+     *  a clean opening is claimed by. @param {string} gem @param {{ realm: any }} o */
+    refine: (gem, { realm }) => recordWork(`refine|${gem}`, { goods: REFINE_GOODS, realm, kept: { gem } }, (c, id, at) => door.refine(c, gem, id, at)),
+    /** Three special gems for one Unknown Gem of `type`. @param {string[]} gems their records' ids @param {string} type @param {{ realm: any }} o */
+    swapGems: (gems, type, { realm }) =>
+      recordWork(`swap|${[...gems].sort().join(',')}|${type}`, { realm, kept: { gems, type } }, (c, id, at) => door.gemSwap(c, gems, type, id, at)),
+    /**
+     * The gems opened and traded in whose answer never came, asked again without the record: the service answers one that
+     * landed and refuses one that did not. `mint` is given each answer that names a new gem.
+     * @param {(data: any) => void} mint @returns {Promise<number>} how many were answered
+     */
+    async settleWorks(mint) {
+      const c = character();
+      const origin = slot();
+      let answered = 0;
+      for (const work of c ? keptOf(origin).works : []) {
+        if (worksOut.has(work.rid)) continue;
+        worksOut.add(work.rid);
+        const r = await ask(() => (work.gem ? door.refine(c, work.gem, work.rid) : door.gemSwap(c, work.gems, work.type, work.rid)), origin);
+        worksOut.delete(work.rid);
+        if (keptAnswer(r) || r?.elsewhere || origin !== slot()) break;
+        dropWork(work.rid, origin);
+        if (!r?.ok) continue;
+        applyWork(r.data);
+        mint(r.data);
+        answered++;
+      }
+      return answered;
+    },
+    /** The Essence of a clean opening, claimed with the blows that opened it. @param {string} rid the opening's @param {number[][]} blows */
+    async refineClean(rid, blows) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const origin = slot();
-      const key = `socket|${origin}|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`;
-      const m = idFor(key, PROF_QUEUE_MS);
-      if (m.promise) return m.promise;
-      m.promise = (async () => {
-        const ready = goods.length ? await book.ensureInStores(goods, { work: true }) : { ok: true };
-        if (!ready.ok) { m.promise = null; return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 }; }
-        const once = (/** @type {any} */ at) => origin === slot()
-          ? door.socket(c, attempt, m.id, at).catch(() => ({ ok: false, error: 'offline' }))
-          : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
-        // a realm act asks once, and asks again itself (realmSaves.js realmGoldAct)
-        let r = realm ? await once(realm) : await ask(() => once(null), origin);
-        // the record one on after a lost answer says this try landed: it is asked there for what it came to
-        if (realm && m.asked && r?.error === 'seq' && r.seq === realm.seq + 1) {
-          const landed = await once({ ...realm, seq: r.seq });
-          if (landed?.ok) r = { ...landed, data: { ...landed.data, realm: { seq: r.seq } } };
-        }
-        m.asked = true;
-        m.promise = null;
-        if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
-        if (origin !== slot()) return { ...r, elsewhere: true };
-        if (r?.ok) { for (const s of r.data?.stores ?? []) applyStore(s); applyTrack(r.data?.track); } else shutBy(r);
-        return r;
-      })();
-      return m.promise;
+      const r = await ask(() => door.refineClean(c, rid, blows), origin);
+      if (origin !== slot()) return { ...r, elsewhere: true };
+      if (r?.ok) applyWork(r.data);
+      return r;
     },
     /** The smith's stock (PROF3): `qty` of a fitting bought into the Stores for Marks. The id is kept until an answer
      *  comes, so a press after a lost answer is the same purchase. Answers the service's answer; the Stores moved. */

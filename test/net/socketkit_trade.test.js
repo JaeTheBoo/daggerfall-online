@@ -85,12 +85,15 @@ test('a kit sells, is ordered and is never auctioned, broken down, asked by a wr
 
 test('the gear filter names the kits for that gear, and nothing for a gear no kit is for', () => {
   assert.deepEqual(
-    ['weapon', 'armour', 'accessory', 'clothing', 7, null].map((gear) => kitFilterOf({ gear })),
+    ['weapon', 'armour', 'accessory', 'clothing', 7, null].map((gear) => kitFilterOf({ gear })?.gear ?? null),
     ['weapon', 'armour', 'accessory', null, null, null],
   );
-  assert.equal(kitFilterOf(null), null);
-  assert.deepEqual(kitFilterRecipes('armour'), ['socket-kit-armour:silver', 'socket-kit-armour:gold']);
-  assert.equal(kitFilterRecipes('weapon').length, 3);
+  assert.deepEqual([kitFilterOf(null), kitFilterOf({ nth: 4 }), kitFilterOf({ nth: '1' })], [null, null, null]);
+  const kits = (asked) => kitFilterRecipes(/** @type {any} */ (kitFilterOf(asked)));
+  assert.deepEqual(kits({ gear: 'armour' }), ['socket-kit-armour:silver', 'socket-kit-armour:gold']);
+  assert.equal(kits({ gear: 'weapon' }).length, 3);
+  assert.deepEqual(kits({ nth: 2 }), ['socket-kit-weapon:gold', 'socket-kit-armour:gold']);
+  assert.deepEqual(kits({ gear: 'accessory', nth: 3 }), []);
 });
 
 test('listed on the Market, found by its gear, bought, and used by its buyer: a failed try gives them the gem', async () => {

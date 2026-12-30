@@ -41,6 +41,7 @@
 // below says the recipe's own. The share says how much a first pays; the wall above says whether.
 import { t, intlLocale } from '../systems/textManager.js';
 import { craftXp, firstCraftPays, counterMade, firstCraftXp, workFirstXp, masonXp } from '../net/recipeLaw.js';
+import { REFINE_XP } from '../net/specialGemLaw.js';
 import {
   creditedXp,
   professionName,
@@ -221,6 +222,14 @@ export function socketKitXpLine(attempt, profession, pay = {}) {
   const xp = scaleXp(attempt.xp, pay.pct ?? 0);
   return (
     capLine(profession, pay, xp) || t('prof.kits.xp', '{xp} {profession} experience for each kit.', { xp, profession })
+  );
+}
+/** What opening an Unknown Gem pays, on its page. @param {string} profession @param {CraftPay} [pay] */
+export function refineXpLine(profession, pay = {}) {
+  const xp = scaleXp(REFINE_XP, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.refine.xp', '{xp} {profession} experience for each Unknown Gem.', { xp, profession })
   );
 }
 

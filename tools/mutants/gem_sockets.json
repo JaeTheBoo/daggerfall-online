@@ -456,8 +456,8 @@
   {
     "name": "GEM-SOCKETS-no-act-for-the-quest",
     "file": "src/scenes/socketBenchHost.js",
-    "old": "    noteAct('gem-socketed');\n",
-    "new": "",
+    "old": "    noteAct('gem-socketed');\n    return { ok: true, opened",
+    "new": "    return { ok: true, opened",
     "tests": [
       "test/scenes/socketbench.test.js",
       "test/systems/questlines/ql11_acts.test.js"
@@ -467,8 +467,8 @@
   {
     "name": "GEM-SOCKETS-a-second-spend-after-a-lost-answer",
     "file": "src/net/profBook.js",
-    "old": "      const key = `socket|${origin}|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`;",
-    "new": "      const key = `socket|${origin}|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}|${Math.random()}`;",
+    "old": "recordWork(`socket|${on}|${attempt.nth}|",
+    "new": "recordWork(`socket|${Math.random()}|${attempt.nth}|",
     "tests": [
       "test/scenes/socketbench.test.js"
     ],
@@ -527,8 +527,8 @@
   {
     "name": "GEM-SOCKETS-kits-of-every-gear",
     "file": "src/net/marketJewelLaw.js",
-    "old": "SOCKET_KITS.filter((kit) => kit.gear === gear)",
-    "new": "SOCKET_KITS",
+    "old": "(!gear || kit.gear === gear) && ",
+    "new": "",
     "tests": [
       "test/net/socketkit_trade.test.js",
       "test/ui/market_jewel_filters.test.js"

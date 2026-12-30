@@ -531,6 +531,8 @@ export const ACT_KINDS = Object.freeze({
   imprintMake: craft((a) => uidOk(a?.u) && isGemId(a.g)),
   imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g) && a.g !== a.u),
   imprintTurn: craft(() => true, ['imprintCharges']),
+  // a special gem set in a piece, both by their ids
+  gemSet: craft((a) => uidOk(a?.u) && uidOk(a.g) && a.g !== a.u),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
   cardPackBuy: craft((a) => whole(a?.q, 0, 20)),
   // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
@@ -585,6 +587,7 @@ export const CRAFT_KINDS = Object.freeze([
   'imprintMake',
   'imprintSet',
   'imprintTurn',
+  'gemSet',
   'cardPackBuy',
   'cardPackOpen',
   'portalBuy',

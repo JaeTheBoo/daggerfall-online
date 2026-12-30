@@ -16,6 +16,7 @@ import {
 } from '../reforge.js';
 import { liftCurse } from '../loot/lootCurse.js';
 import { makeImprintGem, setImprintGem, turnOldImprints } from '../loot/lootImprint.js';
+import { setSpecialGem } from '../specialGems/specialGemSet.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
@@ -181,6 +182,7 @@ export const CRAFT_RULES = Object.freeze({
   imprintMake: onPiece('imprintMake', true, (entity, it, a) => makeImprintGem(it, a.g, entity)),
   imprintSet: onPiece('imprintSet', false, (entity, it, a) => setImprintGem(it, packPiece(entity, a.g), entity)),
   imprintTurn: imprintTurnRule,
+  gemSet: onPiece('gemSet', false, (entity, it, a) => setSpecialGem(it, packPiece(entity, a.g), entity)),
   salvage: salvageRule,
   fletch: fletchRule,
   enchant: enchantRule,

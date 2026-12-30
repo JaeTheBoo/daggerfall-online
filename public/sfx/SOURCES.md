@@ -61,8 +61,9 @@ diffuse bloom mixed under it, its sparkle's flicker evened out with a slow 3:1 c
 450 ms fade out. It is kept at **22050 Hz 16-bit mono** rather than baked to 11025 Hz 8-bit: 84% of its energy lies
 over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be filled in by the owner before merge.**
 
-The `gem-*.wav` files are the gem grinding's (`src/systems/grindSounds.js`): the wheel, a facet ground clean and a facet
-spoiled. RECORDED: each is cut from the recordings the table names, made level and baked to the same format. The game
+The `gem-*.wav` files are the jeweler's bench's: the grinding's wheel, a clean facet and a spoiled one
+(`src/systems/grindSounds.js`), and the chipping's blows, a gem set and a failed socket try
+(`src/systems/gemBenchSounds.js`). RECORDED: each is cut from the recordings the table names, made level and baked to the same format. The game
 credits them on its About screen (`src/systems/foundSounds.json`).
 
 | file | slot | source | by | license | why |
@@ -195,3 +196,9 @@ credits them on its About screen (`src/systems/foundSounds.json`).
 | `gem-wheel.wav` | gem grinding: the wheel | [Sharpening the wood planer (lutherie)](https://commons.wikimedia.org/wiki/File:WWS_Sharpeningthewoodplanerlutherie.ogg) | Work With Sounds / La Fonderie | CC BY 4.0 | a guitar maker sharpens a blade on a wet grindstone; cut, made level and looped |
 | `gem-facet-clean.wav` | gem grinding: a facet ground clean | [Sharpening machine “Feinpließtbock”](https://commons.wikimedia.org/wiki/File:WWS_SharpeningmachineFeinplietbock.ogg) and [Vase, Dings](https://archive.org/details/designers-choice-complete) | Work With Sounds / Konrad Gutkowski; Nicholas A. Judy | CC BY 4.0; CC0 | a soft grind and a ring of glass, cut and mixed |
 | `gem-facet-spoiled.wav` | gem grinding: a facet spoiled | [Axe grinder](https://commons.wikimedia.org/wiki/File:WWS_Axegrinder.ogg) | Work With Sounds / Torsten Nilsson | CC BY 4.0 | a harsh bite of a grindstone, cut and made level |
+| `gem-chip-mallet.wav` | gem chipping: a mallet's blow | [Brick, Drop](https://archive.org/details/designers-choice-complete) and [Wrench, Drop, On Tile](https://archive.org/details/designers-choice-complete) and [Small Stones, Kicked, X4](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a dropped brick, a light metal knock and loose stones |
+| `gem-chip-chisel.wav` | gem chipping: a chisel's blow | [Wrench, Drop, On Tile](https://archive.org/details/designers-choice-complete) and [Baton, Tapping 01](https://archive.org/details/designers-choice-complete) and [Small Stones, Kicked, X4](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a wrench on tile, a baton tap and a few loose stones |
+| `gem-chip-slip.wav` | gem chipping: a blow on the gem | [Ceramic, Clink](https://archive.org/details/designers-choice-complete) and [Ceramic Mug Ding 02](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a ceramic clink over a mug |
+| `gem-chip-free.wav` | gem chipping: the gem comes free | [Brick, Drop](https://archive.org/details/designers-choice-complete) and [Small Stones, Kicked, X4](https://archive.org/details/designers-choice-complete) and [Ceramic Mug Ding 02](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a breaking brick, falling stones and three rising mug notes |
+| `gem-set.wav` | jeweler's bench: a gem is set | [Jewelry Box, Close](https://archive.org/details/designers-choice-complete) and [Ceramic, Clink](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a jewelry box shuts, with the clink just after |
+| `gem-socket-broken.wav` | jeweler's bench: a socket try fails | [Shotglass Break](https://archive.org/details/designers-choice-complete) | Nicholas A. Judy | CC0 | a shot glass breaks |

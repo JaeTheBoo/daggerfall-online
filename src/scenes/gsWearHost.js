@@ -7,6 +7,7 @@ import { addEquipChangeListener } from '../systems/equip.js';
 import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../systems/wearLaw.js';
 import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../net/gsWear.js';
 import { tradeoffPicksOf } from '../systems/loot/tradeoffPicks.js';
+import { gemPicksOf } from '../systems/specialGems/gemPicks.js';
 import { CAPE_SLOTS, lookCapesHidden } from '../systems/capeShown.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { t } from '../systems/textManager.js';
@@ -47,7 +48,7 @@ export function dressedLook(look, rows) {
 export function createGsWearHost({ send, entity, session, now = () => performance.now(), say = setMidScreenText }) {
   let live = false;
   let q = 0;
-  /** The set told last and its trade-off picks, as toldKey makes it; null when the server is owed one. */
+  /** The set told last and the choices with it, as toldKey makes it; null when the server is owed one. */
   let sentKey = null;
   let dirty = false;
   let lookedAt = -Infinity;
@@ -58,8 +59,9 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
     if (e === entity) dirty = true;
   });
 
-  /** What the player wears and the trade-offs they picked, as one key. */
-  const toldKey = () => `${wornKey(wornOf(entity), unnamedSlots(entity))}|${tradeoffPicksOf(entity.tradeoffPicks)}`;
+  /** What the player wears, the trade-offs they picked and the gems they turned on or off, as one key. */
+  const toldKey = () =>
+    `${wornKey(wornOf(entity), unnamedSlots(entity))}|${tradeoffPicksOf(entity.tradeoffPicks)}|${gemPicksOf(entity.gemPicks)}`;
 
   /** The set told when it differs from the one told last. */
   const tell = (nowMs) => {
@@ -70,8 +72,9 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
     if (key === sentKey) return;
     const keep = unnamedSlots(entity);
     const picks = tradeoffPicksOf(entity.tradeoffPicks);
+    const gemPicks = gemPicksOf(entity.gemPicks);
     const n = (q % GS_WEAR_N_MAX) + 1;
-    if (!send({ t: 'wear', q: n, worn: wornOf(entity), ...(keep.length ? { x: keep } : {}), ...(picks.length ? { tp: picks } : {}) })) return;
+    if (!send({ t: 'wear', q: n, worn: wornOf(entity), ...(keep.length ? { x: keep } : {}), ...(picks.length ? { tp: picks } : {}), ...(gemPicks.length ? { gp: gemPicks } : {}) })) return;
     q = n;
     sentKey = key;
   };

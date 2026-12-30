@@ -15,12 +15,16 @@ import {
   gemPictureRecord,
   imprintGemPictureRecord,
   socketKitPictureRecord,
+  specialGemPictureRecord,
   unknownGemPictureRecord,
 } from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
+import { SPECIAL_GEMS } from '../net/specialGemLaw.js';
 
 /** The folder under the site's root the pictures are served from. */
 export const GEM_ART_DIR = 'art/gems';
+/** The folder of the special gems' own pictures, listed in specialGemPictures.json as the others are in gemPictures.json. */
+export const SPECIAL_GEM_ART_DIR = 'art/special-gems';
 
 /** Where a picture is served: the site's root, never the document's. @param {string} file */
 export const gemArtUrl = (file) => siteArtUrl(`${GEM_ART_DIR}/${file}`);
@@ -38,6 +42,11 @@ export const GEM_ART = Object.freeze([
   ),
   ...KIT_FILES.map((file, at) => Object.freeze({ file, record: socketKitPictureRecord(at + 1), grade: null })),
 ]);
+
+/** Every special gem's picture: its file and its record. */
+export const SPECIAL_GEM_ART = Object.freeze(
+  SPECIAL_GEMS.map(({ id }, at) => Object.freeze({ file: `${id}.png`, record: specialGemPictureRecord(at) })),
+);
 
 /** The star: where it is in the player's data (a texture's archive, record and frame, and its corner there), its side,
  *  and its corner on a Perfect gem's picture. */
@@ -134,14 +143,14 @@ const imprintEntries = () =>
     },
   }));
 
-/** A picture's bytes off the site. @param {string} file */
-const fetchPicture = (file) => fetchSiteArt(`${GEM_ART_DIR}/${file}`);
+/** A picture's bytes off the site. @param {string} file @param {string} [folder] */
+const fetchPicture = (file, folder = GEM_ART_DIR) => fetchSiteArt(`${folder}/${file}`);
 
 let installed = false;
 /**
  * Registers the pictures with the texture door, once: again only after a test clears the door. A picture's bytes are
  * fetched when a slot first draws it, never at boot. A player whose data has no star sees a Perfect gem without one.
- * @param {{ fetchBytes?: (file: string) => Promise<Uint8Array> }} [options] `fetchBytes` a test's door
+ * @param {{ fetchBytes?: (file: string, folder?: string) => Promise<Uint8Array> }} [options] `fetchBytes` a test's door
  * @returns {number} the entries registered (0 when already done)
  */
 export function installGemArt({ fetchBytes = fetchPicture } = {}) {
@@ -165,5 +174,13 @@ export function installGemArt({ fetchBytes = fetchPicture } = {}) {
       };
     }),
     ...imprintEntries(),
+    ...SPECIAL_GEM_ART.map(({ file, record }) => ({
+      archive: GEM_PICTURE_ARCHIVE,
+      record,
+      frame: 0,
+      fileName: file,
+      standIn: true,
+      load: () => fetchBytes(file, SPECIAL_GEM_ART_DIR),
+    })),
   ]);
 }

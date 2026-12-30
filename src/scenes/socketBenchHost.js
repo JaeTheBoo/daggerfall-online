@@ -6,17 +6,21 @@
 import { socketGoods, socketKitOf } from '../net/socketLaw.js';
 import { professionName } from '../net/professionLaw.js';
 import { movedFirstText } from '../net/bagLaw.js';
-import { characterIdOf } from '../systems/characterId.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { isLocked } from '../systems/item/itemLock.js';
 import { GEM_NAMES } from '../systems/loot/gemGrades.js';
 import { nextSocket, socketRefusal } from '../systems/loot/socketCraft.js';
 import { madeSocketed } from '../systems/madeWords.js';
+import { craftDoorPresses, craftSettled } from '../systems/item/craftDoor.js';
 import { noteAct } from '../systems/questlines/qlActs.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { isSocketKit } from '../systems/socketKitItems.js';
+import { setSpecialGem, specialGemsFor } from '../systems/specialGems/specialGemSet.js';
+import { gemSetRefused, gemSetText } from '../systems/specialGems/specialGemWords.js';
+import { specialGemOf } from '../net/specialGemLaw.js';
 import { t } from '../systems/textManager.js';
 import { oddsWords } from '../ui/professions/gemCraft/socketWords.js';
+import { packHold, sameHands } from './benchHands.js';
 import { workRefusalText } from './stationFeeHost.js';
 
 /** A piece the tab lists: its next socket, or null with `why` it has none now.
@@ -73,13 +77,6 @@ export function createSocketBench({ book, player, session, atBench, checkpoint, 
   const leftText = () =>
     t('prof.sockets.left', 'Your character changed during the try. Look at its pack and Stores when you return.');
 
-  /** Whether the same character still plays, with the same pack. */
-  function sameHands() {
-    const pack = player.items;
-    const owner = characterIdOf(player);
-    return () => pack === player.items && owner === characterIdOf(player);
-  }
-
   /** The try as the service reads it, or null where the piece takes none now. @param {any} item */
   function attemptOn(item) {
     if (!packNow().includes(item) || isHeld(item) || socketRefusal(item)) return null;
@@ -123,6 +120,27 @@ export function createSocketBench({ book, player, session, atBench, checkpoint, 
       return [...rows.filter(({ why }) => !why), ...rows.filter(({ why }) => why)];
     },
     kits,
+    /** The special gems of the pack that a piece takes now. @param {any} item */
+    gemsFor: (item) => specialGemsFor(item, packNow().filter((gem) => !isHeld(gem))),
+
+    /** Sets a special gem in a piece for good. The realm sets it where it holds the character. @param {any} item @param {any} gem
+     *  @returns {Promise<SocketAnswer>} */
+    setGem(item, gem) {
+      const words = gemSetText(itemLongName(item), /** @type {any} */ (specialGemOf(gem)));
+      const { gemSet } = craftDoorPresses({
+        payer: () => player,
+        gemSet: (/** @type {any} */ piece, /** @type {any} */ held) => setSpecialGem(piece, held, player),
+      });
+      return new Promise((resolve) => {
+        craftSettled(gemSet(item, gem), (done) => {
+          if (done?.ok) {
+            noteAct('gem-socketed');
+            changed();
+          }
+          resolve(done?.ok ? { ok: true, text: words } : { ok: false, text: gemSetRefused(done ?? {}) });
+        });
+      });
+    },
 
     /** A try by hand, with the gem and the ore the jeweler picked. @param {any} item @param {{ gem: string, ore: string | null }} picked
      *  @returns {Promise<SocketAnswer>} */
@@ -130,7 +148,7 @@ export function createSocketBench({ book, player, session, atBench, checkpoint, 
       if (!atBench()) return { ok: false, text: awayText() };
       const attempt = attemptOn(item);
       if (!attempt) return { ok: false, text: movedText() };
-      const isSame = sameHands();
+      const isSame = sameHands(player);
       const goods = socketGoods(attempt.next.attempt, gem, ore) ?? [];
       const r = await book.socket({ ...attempt.asked, gem, ore }, { on: nameOf(item), goods });
       if (r?.elsewhere || !isSame()) return { ok: false, text: leftText() };
@@ -144,18 +162,8 @@ export function createSocketBench({ book, player, session, atBench, checkpoint, 
       const attempt = attemptOn(item);
       const kit = attempt && session ? kits(attempt.next.gear, attempt.next.nth)[0] : null;
       if (!attempt || !kit) return { ok: false, text: movedText() };
-      const isSame = sameHands();
-      const pack = packNow();
-      let from = -1;
-      const takeOut = () => {
-        if (from >= 0) return;
-        from = pack.indexOf(kit);
-        if (from >= 0) pack.splice(from, 1);
-      };
-      const putBack = () => {
-        if (from >= 0) pack.splice(Math.min(from, pack.length), 0, kit);
-        from = -1;
-      };
+      const isSame = sameHands(player);
+      const { takeOut, putBack } = packHold(packNow(), [kit]);
       const r = await realmGoldAct({
         session,
         checkpoint: () => {

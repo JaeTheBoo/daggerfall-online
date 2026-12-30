@@ -142,6 +142,7 @@ const ENTITY_FIELDS = [
   // written before it carries none, and reads as a character who was never asked.
   'legacyChoice',
   'tradeoffPicks',   // the trade-offs the player picked to work, by id (systems/loot/tradeoffs.js); absent: the first worn
+  'gemPicks',   // the special gems' effects the player turned on or off (systems/specialGems/gemPicks.js); absent: the first worn
   // AUDIT 17h F1: the six BIOGRAPHY modifiers, which DFU persists
   // one-for-one (SerializablePlayer.cs:136-141, :305-310). Without
   // them a load reset every biography answer's lasting effect.

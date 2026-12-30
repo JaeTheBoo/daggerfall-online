@@ -24,6 +24,9 @@
 import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, HERB_STORE_KEYS } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
 import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES_EVER, SOCKET_KIT_FAMILY } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
 import { MARKS_MAX } from './marksLaw.js';
+import { UNKNOWN_GEM_ROWS } from './unknownGemLaw.js';
+import { SPECIAL_GEM_ROWS } from './specialGemLaw.js';
+import { IMPRINT_GEM_TEMPLATE } from '../systems/loot/imprintGem.js';
 import { witnessedFact, factConfirmed, material, pixelOk } from './nodeLaw.js'; // WW7-5: a board's pixel the world's grid's
 import {
   tradeableRecord,
@@ -414,8 +417,15 @@ export const GOOD_GROUP_FAMILIES = Object.freeze([
   Object.freeze(['Jewellery', 'jewellery']),
   Object.freeze(['Gems', 'jewellery']),
 ]);
-/** A piece's family in the Goods view, by its DFU group. */
+/** The gems that are one of a kind, by template: each is filed with the ordinary gems, whatever its group. */
+export const GOOD_GEM_TEMPLATES = Object.freeze([
+  ...UNKNOWN_GEM_ROWS.map((row) => row.index),
+  IMPRINT_GEM_TEMPLATE,
+  ...SPECIAL_GEM_ROWS.map((row) => row.index),
+]);
+/** A piece's family in the Goods view: a gem's by its template, any other's by its DFU group. */
 export function goodFamily(rec) {
+  if (GOOD_GEM_TEMPLATES.includes(rec?.templateIndex)) return 'jewellery';
   return GOOD_GROUP_FAMILIES.find(([group]) => group === rec?.group)?.[1] ?? 'other';
 }
 let _storesForms = /** @type {Set<string>|null} */ (null);

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMarketTab } from '../../src/ui/marketTab.js';
 import { createMarketBook } from '../../src/net/marketBook.js';
+import { imprintPowerIds } from '../../src/net/marketJewelLaw.js';
 
 /** A market tab over an empty market, with every read it asks. */
 function emptyMarket() {
@@ -50,6 +51,21 @@ test('Goods offer the gem and grade lists, Materials the gem list, each beside t
   await market.pick('Gem', 'ruby');
   assert.deepEqual((await market.pick('Gem grade', 'flawless')).gem, { kind: 'ruby', grade: 'flawless' });
 
+  assert.deepEqual((await market.pick('Kind of gem', 'special')).gem, { sort: 'special' }, 'another sort starts clean');
+  assert.equal(market.field('Gem grade'), null);
+  assert.equal(optionsOf(market.field('Effect')).length, 77);
+  assert.ok(optionsOf(market.field('Effect')).includes('Reflect (Pyrite)'));
+  assert.deepEqual(optionsOf(market.field('Rarity')), ['Any rarity', 'Common', 'Uncommon', 'Rare', 'Very rare']);
+  await market.pick('Rarity', 'rare');
+  assert.deepEqual((await market.pick('Effect', 'pyrite')).gem, { sort: 'special', stone: 'pyrite', rarity: 'rare' });
+  await market.pick('Kind of gem', 'unknown');
+  assert.deepEqual(optionsOf(market.field('Type of Unknown Gem')), ['Any type', 'Weapon', 'Technique', 'Armor', 'Accessory']);
+  assert.deepEqual((await market.pick('Type of Unknown Gem', 'armour')).gem, { sort: 'unknown', type: 'armour' });
+  await market.pick('Kind of gem', 'imprint');
+  const powers = optionsOf(market.field('Power'));
+  assert.ok(powers.length === imprintPowerIds().length + 1 && powers.slice(1).every((name, at, all) => name && (at === 0 || all[at - 1].localeCompare(name) <= 0)));
+  assert.equal('gem' in (await market.pick('Kind of gem', '')), false);
+
   await market.open('materials');
   await market.pick('Family', 'gems');
   assert.equal(market.field('Gem grade'), null, 'the Stores hold plain gems alone');
@@ -66,7 +82,9 @@ test('Crafted offers the gear list for Socket Kits alone, by the words of the be
   assert.equal('kit' in await market.pick('Family', 'socket-kits'), false, 'nothing picked asks nothing');
   assert.equal(market.field('Accessory'), null);
   assert.deepEqual(optionsOf(market.field('Gear the kit is for')), ['Any gear', 'Weapon', 'Armor or shield', 'Accessory']);
-  assert.deepEqual((await market.pick('Gear the kit is for', 'armour')).kit, { gear: 'armour' });
+  assert.deepEqual((await market.pick('Gear the kit is for', 'armour')).kit, { gear: 'armour', nth: null });
+  assert.deepEqual(optionsOf(market.field('Socket the kit is for')), ['Any socket', 'First socket', 'Second socket', 'Third socket']);
+  assert.deepEqual((await market.pick('Socket the kit is for', '2')).kit, { gear: 'armour', nth: 2 });
   assert.equal('kit' in await market.pick('Family', 'kits'), false, 'another family starts clean');
   assert.equal(market.field('Gear the kit is for'), null);
 });

@@ -1,40 +1,87 @@
 // @ts-check
 // The service's records of the gems that are one of a kind (gem_records): an Unknown Gem's row is written as it is found
-// (gemHarvest.js) and names the gem in the pack by its id. A save's gems are held to those rows, as its crafted pieces
-// are held to the craft's (judge.js judgeProducts).
-import { UNKNOWN_GEM_TEMPLATE_BASE } from '../../src/net/unknownGemLaw.js';
+// (gemHarvest.js, gsGrants.js) and a special gem's as it is refined (gemRefine.js). The gem names its row by its id, in
+// the pack and in a piece's socket. A save's gems are held to those rows, as its crafted pieces are held to the craft's
+// (judge.js judgeProducts).
+import { UNKNOWN_GEM_TEMPLATE_BASE, unknownGemTypeOf } from '../../src/net/unknownGemLaw.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
+import { specialGemById } from '../../src/net/specialGemLaw.js';
+import { PROVENANCE_RE } from '../../src/net/recipeLaw.js';
+import { DUPE_GRACE_S } from './ledger.js';
 
 /** How many ids one statement asks about: D1 binds at most 100 a statement. */
 const RECORD_CHUNK = 90;
+const chunksOf = (/** @type {readonly string[]} */ ids) =>
+  Array.from({ length: Math.ceil(ids.length / RECORD_CHUNK) }, (_, i) =>
+    ids.slice(i * RECORD_CHUNK, (i + 1) * RECORD_CHUNK),
+  );
+const marksFor = (/** @type {readonly string[]} */ chunk) => chunk.map(() => '?').join(', ');
 
-/**
- * The gems of a save that no record stands behind: an id the service never wrote, one of another type, one already
- * spent, or one shown twice. The finding is a crafted piece's ('provenance'), so staff read it as they read that.
- * @param {any} db @param {{ id: string, t: number }[]} gems (judge.js judgeSave `gems`)
- * @returns {Promise<{ code: string, at: string, t: number }[]>}
- */
-export async function judgeGemRecords(db, gems) {
-  const ids = [...new Set(gems.map((gem) => gem.id))];
-  /** @type {Map<string, { type: string, spent: boolean }>} */
+/** A gem's record. @typedef {{ kind: string, type: string, gem: string|null, spent: boolean }} GemRecord */
+
+/** The records of these ids, by id; an id with none is not in the answer. @param {any} db @param {readonly string[]} ids
+ *  @returns {Promise<Map<string, GemRecord>>} */
+export async function gemRecordsOf(db, ids) {
   const records = new Map();
-  for (let from = 0; from < ids.length; from += RECORD_CHUNK) {
-    const chunk = ids.slice(from, from + RECORD_CHUNK);
+  for (const chunk of chunksOf([...new Set(ids)])) {
     const { results = [] } = await db
-      .prepare(`SELECT id, type, spent_at FROM gem_records WHERE id IN (${chunk.map(() => '?').join(', ')})`)
+      .prepare(`SELECT id, kind, type, gem, spent_at FROM gem_records WHERE id IN (${marksFor(chunk)})`)
       .bind(...chunk)
       .all();
-    for (const row of results) records.set(row.id, { type: row.type, spent: row.spent_at != null });
+    for (const row of results)
+      records.set(row.id, { kind: row.kind, type: row.type, gem: row.gem ?? null, spent: row.spent_at != null });
   }
+  return records;
+}
+
+/** The item template a record's gem has. @param {GemRecord} record */
+const templateOf = (record) =>
+  record.kind === 'special'
+    ? specialGemById(record.gem)?.templateIndex
+    : UNKNOWN_GEM_TEMPLATE_BASE + UNKNOWN_GEM_TYPES.indexOf(record.type);
+
+/** Which of these ids the ledger has known for longer than its grace. The game server's word of an Unknown Gem may come
+ *  after the save that first shows it, and never this late. @param {any} db @param {readonly string[]} ids @param {number} nowS */
+async function longKnown(db, ids, nowS) {
+  const known = new Set();
+  for (const chunk of chunksOf(ids)) {
+    const { results = [] } = await db
+      .prepare(`SELECT uid FROM item_uids WHERE at <= ? AND uid IN (${marksFor(chunk)})`)
+      .bind(nowS - DUPE_GRACE_S, ...chunk)
+      .all();
+    for (const row of results) known.add(row.uid);
+  }
+  return known;
+}
+
+/**
+ * The gems of a save that no record stands behind: an id the service never wrote, one of another gem, one already
+ * spent, or one shown twice. The finding is a crafted piece's ('provenance'), so staff read it as they read that. An
+ * Unknown Gem with no record yet passes for as long as the game server's word of it may take.
+ * @param {any} db @param {{ id: string, t: number }[]} gems (judge.js judgeSave `gems`) @param {number} nowS
+ * @returns {Promise<{ code: string, at: string, t: number }[]>}
+ */
+export async function judgeGemRecords(db, gems, nowS) {
+  const records = await gemRecordsOf(
+    db,
+    gems.map((gem) => gem.id),
+  );
+  const isUnrecorded = (/** @type {{ id: string, t: number }} */ { id, t }) =>
+    !records.has(id) && PROVENANCE_RE.test(id) && unknownGemTypeOf({ templateIndex: t }) !== null;
+  const waiting = gems.filter(isUnrecorded);
+  const late = waiting.length
+    ? await longKnown(
+        db,
+        waiting.map((gem) => gem.id),
+        nowS,
+      )
+    : new Set();
   const seen = new Set();
   return gems
     .filter((gem) => {
       const record = records.get(gem.id);
-      const isLawful =
-        !!record &&
-        !record.spent &&
-        !seen.has(gem.id) &&
-        UNKNOWN_GEM_TYPES.indexOf(record.type) === gem.t - UNKNOWN_GEM_TEMPLATE_BASE;
+      const isKnown = record ? !record.spent && templateOf(record) === gem.t : isUnrecorded(gem) && !late.has(gem.id);
+      const isLawful = isKnown && !seen.has(gem.id);
       seen.add(gem.id);
       return !isLawful;
     })

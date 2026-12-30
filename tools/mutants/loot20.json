@@ -170,8 +170,8 @@
   {
     "name": "LOOT20-wire-any-group",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (list.length > socketMost(item) || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
-    "new": "  if (list.length > 3 || !list.every((v) => SOCKET_VALUES.includes(v))) return false;",
+    "old": "  if (list.length > socketMost(item) || !list.every(isSocketValue)",
+    "new": "  if (list.length > 3 || !list.every(isSocketValue)",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]

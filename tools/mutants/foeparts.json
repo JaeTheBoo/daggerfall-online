@@ -215,8 +215,8 @@
   {
     "name": "FOE-PARTS-the-ground-unhanded",
     "file": "game-server/src/loot.js",
-    "old": "ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };",
-    "new": "tablesAt: lootTablesAt };",
+    "old": "ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt,",
+    "new": "tablesAt: lootTablesAt,",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],
@@ -245,8 +245,8 @@
   {
     "name": "FOE-PARTS-the-server-tables-unhanded",
     "file": "game-server/src/loot.js",
-    "old": "box.holder.pos ?? null), tablesAt: lootTablesAt };",
-    "new": "box.holder.pos ?? null) };",
+    "old": "box.holder.pos ?? null), tablesAt: lootTablesAt,",
+    "new": "box.holder.pos ?? null),",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

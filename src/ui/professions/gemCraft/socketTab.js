@@ -6,20 +6,29 @@ import { MASTERWORK, QUALITY_NAMES } from '../../../net/recipeLaw.js';
 import { SOCKET_EMPTY, socketCount, socketsOf, rarityOf, tierLabel } from '../../../systems/loot/lootRarity.js';
 import { imprintFillsSocket, socketMost } from '../../../systems/loot/socketGear.js';
 import { itemLongName } from '../../../systems/item/itemInfo.js';
+import { specialGemSample } from '../../../systems/gems.js';
+import { readSetGem } from '../../../systems/specialGems/setGems.js';
+import { setGemText } from '../../../systems/specialGems/specialGemWords.js';
 import { t } from '../../../systems/textManager.js';
 import { pictureNode } from '../../menu/menuGlyphs.js';
+import { SPECIAL_GEM_RINGS } from '../../socketWells.js';
+import { openGemSet } from './gemSetWindow.js';
 import { chosenGoods, pickKit, socketPicksOf } from './socketPicks.js';
 import { addedWords, kitWord, moreWords, oddsWords, socketGearWord, socketRowWord } from './socketWords.js';
 import { drawTryGoods } from './tryGoods.js';
 
 /** @typedef {import('../../../scenes/socketBenchHost.js').SocketPiece} SocketPiece */
 /** @typedef {import('./tryGoods.js').SocketPage} SocketPage */
-/** What the tab asks besides: `payLine` says what a try pays, and `run` makes one, by hand or with a kit.
- *  @typedef {SocketPage & { payLine: (attempt: any) => string, run: (ask: () => Promise<any>) => void }} SocketTab */
+/** What the tab asks besides: `payLine` says what a try pays, `run` makes one, by hand or with a kit, or sets a gem, and
+ *  `page` is what a window stands over.
+ *  @typedef {SocketPage & { payLine: (attempt: any) => string, run: (ask: () => Promise<any>) => void,
+ *    page: () => Element | null }} SocketTab */
 
 /** The side of a piece's picture on its tile and on the bench, in the page's pixels. */
 const TILE_PICTURE = 46;
 const BENCH_PICTURE = 160;
+/** The side of a set gem's picture in its well. */
+const WELL_PICTURE = 26;
 
 /** What a piece is, under its name: its quality and its tier. @param {any} item */
 const makeWords = (item) =>
@@ -65,33 +74,63 @@ function pieceTiles(box, page, pieces, chosen) {
   box.append(el('b', 'gem-head', t('prof.sockets.piece', 'Piece to work on')), list);
 }
 
-/** What each open socket of a piece holds, in words: its imprint gem's first. @param {any} item @returns {string[]} */
-const openSocketWords = (item) => [
-  ...(imprintFillsSocket(item) ? [t('prof.sockets.imprint', 'Holds an imprint gem.')] : []),
-  ...socketsOf(item).map((/** @type {string} */ held) =>
-    held === SOCKET_EMPTY ? t('prof.sockets.open', 'Open.') : t('prof.sockets.filled', 'Holds a gem.'),
-  ),
+/** What an open socket holds: `words`, its special `gem`, and whether it is empty.
+ *  @typedef {{ words: string, gem: import('../../../net/specialGemLaw.js').SpecialGem | null, isEmpty: boolean }} OpenSocket */
+/** Each open socket of a piece, its imprint gem's first. @param {any} item @returns {OpenSocket[]} */
+const openSocketsOf = (item) => [
+  ...(imprintFillsSocket(item)
+    ? [{ words: t('prof.sockets.imprint', 'Holds an imprint gem.'), gem: null, isEmpty: false }]
+    : []),
+  ...socketsOf(item).map((/** @type {string} */ held) => {
+    const gem = readSetGem(held)?.gem ?? null;
+    const isEmpty = held === SOCKET_EMPTY;
+    if (gem) return { words: setGemText(gem), gem, isEmpty };
+    return { words: isEmpty ? t('prof.sockets.open', 'Open.') : t('prof.sockets.filled', 'Holds a gem.'), gem, isEmpty };
+  }),
 ];
+/** A socket's round well: shut, empty, or with its special gem in a ring of its rarity's colour.
+ *  @param {SocketTab} page @param {OpenSocket | undefined} socket */
+function socketWell(page, socket) {
+  const well = page.el('span', `socket-well${socket ? '' : ' shut'}`);
+  if (!socket?.gem) return well;
+  well.style.setProperty?.('--ring', SPECIAL_GEM_RINGS[socket.gem.rarity]);
+  well.classList.add('set');
+  const picture = pictureOf(page, specialGemSample(socket.gem.id), WELL_PICTURE);
+  if (picture) well.append(picture);
+  return well;
+}
+/** The press that sets a special gem, on the piece's first empty socket. @param {SocketTab} page @param {any} item @param {string} name */
+function setGemPress({ el, provider, canPress, run, page }, item, name) {
+  const gems = provider.sockets.gemsFor(item);
+  const press = el('button', 'act', t('prof.gemSet.press', 'Set a gem ({n})', { n: gems.length }));
+  press.type = 'button';
+  press.disabled = !canPress || !gems.length;
+  press.onclick = () =>
+    openGemSet({ name, gems, provider, page: page(), setGem: (gem) => run(() => provider.sockets.setGem(item, gem)) });
+  return press;
+}
 
-/** The piece on the bench, with a row for each socket it can have. @param {HTMLElement} box @param {SocketTab} page @param {any} item */
-function pieceView(box, page, item) {
+/** The piece on the bench, with a row for each socket it can have. @param {HTMLElement} box @param {SocketTab} page @param {SocketPiece} piece */
+function pieceView(box, page, { item, name }) {
   const { el } = page;
   const bench = el('div', 'socket-bench');
   const stand = el('div', 'socket-stand');
   const picture = pictureOf(page, item, BENCH_PICTURE);
   stand.append(...(picture ? [picture] : []), el('b', null, itemLongName(item)), el('span', null, makeWords(item)));
   const rows = el('ul', 'socket-rows');
-  const open = openSocketWords(item);
+  const open = openSocketsOf(item);
+  const firstEmpty = open.findIndex(({ isEmpty }) => isEmpty);
   for (let at = 0; at < socketMost(item); at++) {
     const row = el('li', at < open.length ? null : 'closed');
     const words = el('div');
     const is =
-      open[at] ??
+      open[at]?.words ??
       (at === open.length
         ? t('prof.sockets.next', 'Closed. The next one to open.')
         : t('prof.sockets.closed', 'Closed.'));
     words.append(el('b', null, socketRowWord(at + 1)), el('small', null, is));
-    row.append(el('span', `socket-well${at < open.length ? '' : ' shut'}`), words);
+    if (at === firstEmpty) words.append(setGemPress(page, item, name));
+    row.append(socketWell(page, open[at]), words);
     rows.append(row);
   }
   bench.append(stand, rows);
@@ -221,7 +260,7 @@ export function drawSocketTab(detail, page) {
   const box = el('div', 'prof-craft');
   detail.append(box);
   pieceTiles(box, page, pieces, chosen);
-  pieceView(box, page, chosen.item);
+  pieceView(box, page, chosen);
   if (picks.told) {
     const told = el('p', `socket-told${picks.told.isGood ? '' : ' bad'}`, picks.told.words);
     told.setAttribute('role', 'status');

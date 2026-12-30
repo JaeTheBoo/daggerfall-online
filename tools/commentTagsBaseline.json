@@ -49,7 +49,7 @@
  "server-account/src/castles.js": 8,
  "server-account/src/contracts.js": 10,
  "server-account/src/craftWrits.js": 12,
- "server-account/src/craftedPiece.js": 5,
+ "server-account/src/craftedPiece.js": 4,
  "server-account/src/crewSigns.js": 3,
  "server-account/src/cron.js": 65,
  "server-account/src/decor.js": 75,

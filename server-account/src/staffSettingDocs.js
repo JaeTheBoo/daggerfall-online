@@ -6,7 +6,9 @@ import { GRANT_MODES } from '../../src/net/grantLaw.js';
 import { EVENT_KILL_MODES } from '../../src/net/eventKillLaw.js';
 import { BOSS_BLOWS_MODES } from '../../src/net/bossBlowLaw.js';
 import { STOCK_LAW_WORDS } from '../../src/net/realm/stockBook.js';
-import { ENEMY_GEM_SHARE_MAX, JEWEL_PARTS } from '../../src/net/jewelParts.js';
+import { ENEMY_GEM_SHARE_MAX, JEWEL_PARTS, specialGemPart } from '../../src/net/jewelParts.js';
+import { SPECIAL_GEMS } from '../../src/net/specialGemLaw.js';
+import { gemPowerName, gemRarityWord } from '../../src/systems/specialGems/specialGemWords.js';
 import { BODY_LINE_MAX } from '../../src/net/bossBody.js';
 
 /**
@@ -261,6 +263,20 @@ export const JEWEL_PART_DOCS = Object.freeze({
   harderEnemies: partDoc('Bigger enemy packs with more health.', 'New packs are bigger, with more health.', 'New packs have the size and health of before the release.'),
   toolAffixes: partDoc('Affixes on gathering tools. Open games and dungeons follow a change within ten minutes.', 'Tools are made with gems, drop as loot, and roll affixes.', 'Tools are made and sold plain, and none drop. A tool that has affixes keeps them.'),
 });
+
+/** Each special gem's switch, by its part: the gem, its rarity and type, and what it gives. @type {Readonly<Record<string, any>>} */
+export const SPECIAL_GEM_DOCS = Object.freeze(
+  Object.fromEntries(
+    SPECIAL_GEMS.map((gem) => [
+      specialGemPart(gem.id),
+      partDoc(
+        `${gem.name}: ${gemPowerName(gem)}. ${gemRarityWord(gem.rarity)}, ${gem.type}.`,
+        'Its effect works.',
+        'It stays set and does nothing.',
+      ),
+    ]),
+  ),
+);
 
 /** A status limit's two numbers, the same for every metric. */
 export const LIMIT_OPTIONS = Object.freeze(

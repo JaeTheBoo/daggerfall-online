@@ -1029,6 +1029,10 @@ export const ROUTES = new Set([
   '/v1/prof/temper',
   '/v1/prof/reforge',
   '/v1/prof/socket', // a try for a socket, by hand or with a Socket Kit (sockets.js)
+  // an Unknown Gem opened, a clean opening's Essence, and three special gems for an Unknown Gem (gemRefine.js)
+  '/v1/prof/refine',
+  '/v1/prof/refine-clean',
+  '/v1/prof/gem-swap',
   // MASTER-ART: a Master's work (masterWork.js) - the same doors
   '/v1/prof/master',
   // a mixed potion at an alchemy station (mixing.js) - the same doors

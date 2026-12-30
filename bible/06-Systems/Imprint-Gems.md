@@ -46,7 +46,7 @@ before keeps its power, now a gem in one of its sockets. If it has every socket 
 
 **Where it is done.** The Imprint page (`src/ui/reforgeImprintPage.js`) makes and sets. In the enhanced pack, a Rare's
 empty well lists the gems it can take, and a gem's own card offers "Set in..." for each piece
-(`src/ui/enhanced/packImprint.js`). Each asks first (`packQuestion.js`). The classic pack shows no wells, so there the
+(`src/ui/enhanced/packGems.js`). Each asks first (`packQuestion.js`). The classic pack shows no wells, so there the
 Imprint page sets them.
 
 **Online** (`11-Multiplayer/Server-Character.md`, Crafts). `imprintMake`, `imprintSet` and `imprintTurn` are acts the
@@ -71,7 +71,7 @@ DFU has no Legendaries, sockets or imprints. The stone's picture is one of its m
 
 - `src/systems/loot/imprintGem.js`, `lootImprint.js`, `imprintGemWords.js` - the item, the law, the words
 - `src/net/imprintGemSwitch.js` - whether they are open here
-- `src/ui/reforgeImprintPage.js`, `src/ui/imprintTip.js`, `src/ui/enhanced/packImprint.js` - the page, its hover card,
+- `src/ui/reforgeImprintPage.js`, `src/ui/imprintTip.js`, `src/ui/enhanced/packGems.js` - the page, its hover card,
   the pack
 - `test/systems/imprint_gems.test.js`, `imprintcharges.test.js` - making, setting, the item, the old count
 - `test/server/homeheldcrafts.test.js` - the acts through a home

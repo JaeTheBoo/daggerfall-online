@@ -1,9 +1,10 @@
 // @ts-check
 // What the running game hands the stations' pages for a craft with gems (ui/professions/profPages.js): whether gems, and
 // mail and Brigandine, are open to this player, a piece's picture before it is made, and the player's hand and ears at the
-// grinding wheel.
+// grinding wheel and the rest of the bench.
 import { grindBand } from '../net/recipeLaw.js';
 import { createGrindEar, installGrindSounds } from '../systems/grindSounds.js';
+import { createGemBenchEar, installGemBenchSounds } from '../systems/gemBenchSounds.js';
 import { liveStat, lootLuck } from '../systems/statMods.js';
 import { itemPicture } from '../ui/menu/menuPicture.js';
 
@@ -13,7 +14,9 @@ import { itemPicture } from '../ui/menu/menuPicture.js';
 export const createGemBench = ({ book, player, audio }) => ({
   /** Whether gems can be set and combined. `wake` is told once if the answer is still to come. @param {() => void} [wake] */
   gemsOpen(wake) {
-    installGrindSounds(audio); // a page that shows sockets may soon show the wheel
+    // a page that shows sockets may soon show the wheel, or a stone to chip
+    installGrindSounds(audio);
+    installGemBenchSounds(audio);
     return book.regional.gemCraftingOpen(wake);
   },
   /** Whether the stations make mail, Brigandine and their leathers; `wake` as gemsOpen's. @param {() => void} [wake] */
@@ -22,4 +25,5 @@ export const createGemBench = ({ book, player, audio }) => ({
   itemPicture: (item, wake, box) => itemPicture(item, { box, onReady: wake }),
   grindBand: () => grindBand({ willpower: liveStat(player, 'willpower'), luck: lootLuck(player) }),
   grindEar: createGrindEar(audio),
+  benchEar: createGemBenchEar(audio),
 });

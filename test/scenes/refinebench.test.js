@@ -1,0 +1,181 @@
+// Unknown Gems opened and special gems traded in from the page: the bench's host (src/scenes/refineBenchHost.js) and the
+// professions' book against the account service itself, over the realm's record.
+import '../chargenDom.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { sessionStorageOf, T0 } from '../accountDb.mjs';
+import { cleanBlows } from '../chipPlay.mjs';
+import { keepGemRows, specialGem, unknownGem } from '../gemRecords.mjs';
+import { drawing, standJeweler } from '../jewelStand.mjs';
+import { layRecord, realmAt, recordOf } from '../realmSeat.mjs';
+import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
+import { createProfBook } from '../../src/net/profBook.js';
+import { xpForRank } from '../../src/net/professionLaw.js';
+import { REFINE_ESSENCE_KEY, REFINE_GOODS, specialGemOf, specialGemsOfType } from '../../src/net/specialGemLaw.js';
+import { unknownGemTypeOf } from '../../src/net/unknownGemLaw.js';
+import { createRefineBench } from '../../src/scenes/refineBenchHost.js';
+import { mintSpecialGem } from '../../src/systems/gems.js';
+import { setLocked } from '../../src/systems/item/itemLock.js';
+
+const memory = () => {
+  const kept = new Map();
+  return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)) };
+};
+
+/** A jeweler at the bench with the goods of two openings and `gems` in the pack and in the record. `state.lose` says
+ *  of each answer of the two works, in order, whether it is lost on its way. */
+async function stand({ rank = 25, gems = [unknownGem('weapon')] } = {}) {
+  const s = await standJeweler({ now: () => T0 });
+  const mac = await s.seated('Mac');
+  s.setXp(mac, xpForRank(rank));
+  for (const { key, n } of REFINE_GOODS) s.give(mac, key, 'own', 2 * n);
+  keepGemRows(s.raw, gems);
+  const player = { characterId: mac.character, items: gems.map(({ item }) => item) };
+  layRecord(s.env, mac.character, { ...recordOf(s.env, mac.character), items: [...player.items] });
+  const state = { atBench: true, lose: /** @type {boolean[]} */ ([]), asks: /** @type {any[]} */ ([]), packs: /** @type {number[]} */ ([]), changes: 0, held: new Set() };
+  const fetch = async (/** @type {string} */ url, /** @type {any} */ init) => {
+    const answer = await s.fetch(url, init);
+    if (!/\/v1\/prof\/(refine|gem-swap)$/.test(String(url))) return answer;
+    state.asks.push(JSON.parse(init.body));
+    state.packs.push(player.items.length);
+    if (!state.lose.shift()) return answer;
+    throw new TypeError('the answer was lost');
+  };
+  const door = accountProf({ fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
+  const book = createProfBook({ door, storage: memory(), character: () => mac.character, sleep: () => Promise.resolve() });
+  assert.equal((await book.refresh()).ok, true);
+  const session = { transact: async (/** @type {any} */ act) => act(realmAt(s.env, mac.character)) };
+  const bench = createRefineBench({
+    book,
+    player,
+    session,
+    atBench: () => state.atBench,
+    checkpoint: () => {},
+    changed: () => (state.changes += 1),
+    isKept: (provenance) => state.held.has(provenance),
+  });
+  return {
+    s,
+    mac,
+    book,
+    bench,
+    player,
+    state,
+    essence: () => s.stores(mac, REFINE_ESSENCE_KEY).reduce((sum, [, qty]) => sum + qty, 0),
+    inRecord: () => recordOf(s.env, mac.character).items.length,
+  };
+}
+
+test('an Unknown Gem opened from the page: the special gem is in the pack at once, and a clean opening brings the Essence back', async () => {
+  const c = await stand();
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  assert.equal(answer.ok, true, answer.text);
+  assert.match(answer.text, /\+100 Jewelcrafting experience/);
+  const { stone, made } = /** @type {any} */ (answer);
+  const [first] = specialGemsOfType('weapon');
+  assert.deepEqual([stone.gemId, stone.seed, stone.rank, stone.type], [first.id, 77, 25, 'weapon']);
+  assert.deepEqual(c.player.items.map((item) => specialGemOf(item)?.id), [first.id]);
+  assert.deepEqual([made.items[0], made.xp], [c.player.items[0], 100]);
+  assert.deepEqual([c.inRecord(), c.essence(), c.state.changes], [0, 50, 1]);
+
+  const wrong = await c.bench.claim(stone.rid, [[60, 51, 0]]);
+  assert.deepEqual([wrong.ok, c.essence()], [false, 50]);
+  const clean = await c.bench.claim(stone.rid, cleanBlows(stone.gemId, stone.seed, stone.rank));
+  assert.equal(clean.ok, true, clean.text);
+  assert.match(clean.text, /50 Arcane Essence came back/);
+  assert.equal(c.essence(), 100);
+  assert.equal(c.book.state.stores.get(REFINE_ESSENCE_KEY).own, 100, 'the page knows at once');
+});
+
+test('three special gems for one Unknown Gem of the type picked, and the three are gone', async () => {
+  const gems = specialGemsOfType('armour').slice(0, 4).map(specialGem);
+  const c = await stand({ gems });
+  const answer = await c.bench.trade(c.bench.specialGems().slice(0, 3), 'accessory');
+  assert.equal(answer.ok, true, answer.text);
+  assert.match(answer.text, /Three gems became one/);
+  assert.deepEqual(c.player.items.map((item) => unknownGemTypeOf(item)), [null, 'accessory']);
+  assert.deepEqual(c.state.packs, [1], 'the three are out of the pack while the service answers');
+  assert.equal(c.inRecord(), 1);
+  assert.equal(c.bench.unknownHeld('accessory'), 1);
+});
+
+test('an answer lost on its way is asked for again, and the gem comes once', async () => {
+  const c = await stand();
+  c.state.lose = [true];
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  assert.equal(answer.ok, true, answer.text);
+  assert.equal(new Set(c.state.asks.map(({ rid }) => rid)).size, 1);
+  assert.deepEqual([c.player.items.length, c.essence()], [1, 50]);
+  assert.equal(await c.bench.settle(), false, 'an answered opening is not kept');
+});
+
+test('an opening whose answers are all lost is kept, and its gem comes when the bench is next opened', async () => {
+  const c = await stand();
+  c.state.lose = [true, false, true]; // the second says the record moved on, and the third what the opening came to
+  const answer = await drawing([0, 0, 77], () => c.bench.open('weapon'));
+  assert.equal(answer.ok, false);
+  assert.match(answer.text, /its answer was lost on the way/);
+  assert.deepEqual([c.player.items.length, c.inRecord()], [0, 0]);
+  assert.equal(await c.bench.settle(), true);
+  assert.equal(specialGemOf(c.player.items[0])?.type, 'weapon');
+  assert.equal(await c.bench.settle(), false);
+  assert.equal(c.player.items.length, 1);
+});
+
+test('a kept opening is given once and only to its own character: not to a pack that has its gem, nor to one played since', async () => {
+  for (const [name, change] of /** @type {[string, (player: any, gem: any) => void][]} */ ([
+    ['its gem is in the pack', (player, gem) => player.items.push(gem)],
+    ['another character is played', (player) => (player.items = [])],
+  ])) {
+    const c = await stand();
+    c.state.lose = [true, false, true];
+    await drawing([0, 0, 77], () => c.bench.open('weapon'));
+    const [made] = c.s.raw.prepare("SELECT id, gem FROM gem_records WHERE kind = 'special'").all();
+    const given = c.bench.settle();
+    change(c.player, mintSpecialGem(made.gem, made.id));
+    const before = [...c.player.items];
+    await given;
+    assert.deepEqual(c.player.items, before, name);
+  }
+});
+
+test('a refused opening puts the gem back in its place, and says why', async () => {
+  const gems = [unknownGem('weapon'), unknownGem('armour')];
+  const c = await stand({ gems, rank: 24 });
+  const before = [...c.player.items];
+  const answer = await c.bench.open('weapon');
+  assert.equal(answer.ok, false);
+  assert.deepEqual(c.player.items, before);
+  assert.equal(c.essence(), 100);
+  assert.equal(await c.bench.settle(), false, 'a refusal is an answer');
+});
+
+test('a gem the service has used up already leaves the pack', async () => {
+  const c = await stand();
+  c.s.raw.prepare('UPDATE gem_records SET spent_at = 1').run();
+  const answer = await c.bench.open('weapon');
+  assert.equal(answer.ok, false);
+  assert.match(answer.text, /not loose in your pack/);
+  assert.deepEqual([c.player.items, c.state.changes], [[], 1]);
+});
+
+test('a locked gem and one a market act holds are not offered, and nothing is asked away from the bench', async () => {
+  const gems = [unknownGem('weapon'), unknownGem('weapon'), ...specialGemsOfType('weapon').slice(0, 3).map(specialGem)];
+  const c = await stand({ gems });
+  setLocked(c.player.items[0], true);
+  assert.equal(c.bench.unknownHeld('weapon'), 1);
+  c.state.held.add(c.player.items[1].provenance);
+  assert.equal(c.bench.unknownHeld('weapon'), 0);
+  assert.match((await c.bench.open('weapon')).text, /not all in your pack/);
+  const three = c.bench.specialGems();
+  assert.equal(three.length, 3);
+  setLocked(three[0], true);
+  assert.equal(c.bench.specialGems().length, 2);
+  assert.match((await c.bench.trade(three, 'weapon')).text, /not all in your pack/);
+  setLocked(three[0], false);
+  c.state.atBench = false;
+  assert.match((await c.bench.trade(three, 'weapon')).text, /not at a jeweler/);
+  assert.match((await c.bench.open('weapon')).text, /not at a jeweler/);
+  assert.equal(c.state.asks.length, 0);
+});

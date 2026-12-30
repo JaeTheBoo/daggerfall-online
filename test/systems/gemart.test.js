@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import {
   GEM_ART,
+  SPECIAL_GEM_ART,
   PERFECT_STAR,
   gemArtUrl,
   installGemArt,
@@ -19,13 +20,15 @@ import {
   IMPRINT_GEM_TINTS,
   gemPictureRecord,
   imprintGemPictureRecord,
+  specialGemPictureRecord,
   socketKitPictureRecord,
   unknownGemPictureRecord,
 } from '../../src/systems/loot/gemPicture.js';
 import { ALL_GEM_IDS, gemGrade } from '../../src/systems/loot/gemGrades.js';
 import { UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
 import { SOCKET_KITS } from '../../src/net/socketLaw.js';
-import { mintGem, mintUnknownGem } from '../../src/systems/gems.js';
+import { SPECIAL_GEMS } from '../../src/net/specialGemLaw.js';
+import { mintGem, mintSpecialGem, mintUnknownGem } from '../../src/systems/gems.js';
 import { mintSocketKit } from '../../src/systems/socketKitItems.js';
 import { inventoryItemImage, ownItemImage } from '../../src/systems/item/itemTemplates.js';
 import {
@@ -41,8 +44,10 @@ import {
 import { pictureCredits } from '../../src/ui/credits.js';
 import { readPng } from '../../tools/pngIO.mjs';
 import PICTURES from '../../src/systems/gemPictures.json' with { type: 'json' };
+import SPECIAL_PICTURES from '../../src/systems/specialGemPictures.json' with { type: 'json' };
 
 const ART = new URL('../../public/art/gems/', import.meta.url);
+const SPECIAL_ART = new URL('../../public/art/special-gems/', import.meta.url);
 /** The tallest and widest a gem's picture may be, and a Socket Kit's. */
 const ICON_SIDE = 24;
 const KIT_SIDE = 44;
@@ -69,6 +74,28 @@ test('a picture for each of the forty gems, the four Unknown Gems and the three 
       data.some((/** @type {number} */ value, /** @type {number} */ index) => index % 4 === 3 && value === 0),
       `${file} has no see-through background`,
     );
+  }
+});
+
+test('a picture for each of the seventy-six special gems: its own file and record, cleared and icon-sized', () => {
+  const files = SPECIAL_GEMS.map(({ id }) => `${id}.png`).sort();
+  assert.deepEqual(readdirSync(SPECIAL_ART).sort(), files);
+  assert.deepEqual([...SPECIAL_PICTURES.Files].sort(), files);
+  assert.deepEqual(SPECIAL_PICTURES.Pictures.flatMap((picture) => picture.files).sort(), files);
+  assert.deepEqual(
+    SPECIAL_GEM_ART.map(({ file, record }) => [file, record]),
+    SPECIAL_GEMS.map(({ id }, at) => [`${id}.png`, specialGemPictureRecord(at)]),
+  );
+  for (const [at, { id, name }] of SPECIAL_GEMS.entries()) {
+    const { width, height, data } = readPng(readFileSync(new URL(`${id}.png`, SPECIAL_ART)));
+    assert.ok(width <= ICON_SIDE && height <= ICON_SIDE, `${id}: ${width}x${height}`);
+    assert.ok(
+      data.some((/** @type {number} */ value, /** @type {number} */ index) => index % 4 === 3 && value === 0),
+      id,
+    );
+    const image = inventoryItemImage(mintSpecialGem(id, '0123456789abcdef'));
+    assert.deepEqual([image?.archive, image?.record], [GEM_PICTURE_ARCHIVE, specialGemPictureRecord(at)], id);
+    assert.equal(SPECIAL_PICTURES.Pictures.find((picture) => picture.files.includes(`${id}.png`))?.name, name);
   }
 });
 
@@ -147,12 +174,16 @@ test("a Perfect gem's star is laid on from the player's own data: the star alone
       asked.push(name),
       new Uint8Array(readFileSync(new URL(name, ART)))
     );
-    const pictures = GEM_ART.length + Object.keys(IMPRINT_GEM_TINTS).length + 1; // one stone a power, and the plain one
+    // one stone a power, the plain one, and the special gems'
+    const pictures = GEM_ART.length + Object.keys(IMPRINT_GEM_TINTS).length + 1 + SPECIAL_GEM_ART.length;
     assert.equal(installGemArt({ fetchBytes }), pictures);
     assert.equal(installGemArt({ fetchBytes }), 0, 'once');
     assert.ok(isVendorArchive(GEM_PICTURE_ARCHIVE));
     assert.equal(vendorRecordCount(GEM_PICTURE_ARCHIVE), pictures);
-    assert.equal(hasTextureReplacement(GEM_PICTURE_ARCHIVE, imprintGemPictureRecord('wyrmbane'), 0, 'Albedo', null), true);
+    assert.equal(
+      hasTextureReplacement(GEM_PICTURE_ARCHIVE, imprintGemPictureRecord('wyrmbane'), 0, 'Albedo', null),
+      true,
+    );
     assert.deepEqual(asked, [], 'nothing fetched at boot');
     const ruby = gemPictureRecord('ruby');
     assert.equal(hasTextureReplacement(GEM_PICTURE_ARCHIVE, ruby, 0, 'Albedo', null), true);
@@ -173,8 +204,9 @@ test("a Perfect gem's star is laid on from the player's own data: the star alone
 test('each photograph is credited: its title, its author, its page on Wikimedia Commons, its edits and its licence with the deed', () => {
   const rows = pictureCredits();
   /** @type {Record<string, string>} */
-  const deeds = PICTURES.Licenses;
-  for (const picture of PICTURES.Pictures) {
+  const deeds = { ...PICTURES.Licenses, ...SPECIAL_PICTURES.Licenses };
+
+  for (const picture of [...PICTURES.Pictures, ...SPECIAL_PICTURES.Pictures]) {
     assert.match(picture.license, /^(Public domain|CC0|CC BY(-SA)? \d\.\d)$/, picture.name);
     assert.match(picture.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, picture.name);
     assert.ok(picture.author.trim() && picture.title.trim(), picture.name);
@@ -186,7 +218,7 @@ test('each photograph is credited: its title, its author, its page on Wikimedia 
   }
 });
 
-test('an imprint gem is drawn as the one cut stone in its power\'s colour: dark where the stone is dark, bright where it shines, its shape kept', () => {
+test("an imprint gem is drawn as the one cut stone in its power's colour: dark where the stone is dark, bright where it shines, its shape kept", () => {
   const pixels = [10, 10, 10, 255, 128, 128, 128, 255, 250, 250, 250, 255, 7, 8, 9, 0];
   const stone = { width: 2, height: 2, data: new Uint8Array(pixels) };
   /** @type {[number, number, number]} */
@@ -196,12 +228,15 @@ test('an imprint gem is drawn as the one cut stone in its power\'s colour: dark 
   assert.deepEqual([...data.slice(0, 4)], [80, 40, 20, 255], 'the darkest pixel is the colour in shade');
   assert.deepEqual([...data.slice(8, 12)], [241, 216, 204, 255], 'the brightest is the colour in light, not white');
   const middle = [...data.slice(4, 7)];
-  assert.ok(middle.every((value, channel) => value > data[channel] && value < data[8 + channel]), 'and one between');
+  assert.ok(
+    middle.every((value, channel) => value > data[channel] && value < data[8 + channel]),
+    'and one between',
+  );
   assert.deepEqual([...data.slice(12)], [7, 8, 9, 0], 'what is clear stays clear');
   assert.deepEqual([...stone.data], pixels, 'the stone it was drawn from is untouched');
 });
 
-test('an imprint gem\'s picture is built from the player\'s own stone, and one with no colour here is the plain stone', async () => {
+test("an imprint gem's picture is built from the player's own stone, and one with no colour here is the plain stone", async () => {
   clearVendorTextures();
   try {
     installGemArt({ fetchBytes: async () => new Uint8Array() });

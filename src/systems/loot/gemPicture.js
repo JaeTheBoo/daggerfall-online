@@ -1,5 +1,5 @@
 // @ts-check
-// Which picture each gem, Socket Kit and imprint gem draws: one archive of the port's own, a record a picture.
+// Which picture each gem, Socket Kit, imprint gem and special gem draws: one archive of the port's own, a record a picture.
 // systems/gemArt.js registers the pictures.
 // Kept apart from them so the item law and the account service, which draw nothing, load none of the texture code.
 import { ALL_GEM_IDS } from './gemGrades.js';
@@ -71,3 +71,7 @@ const TINTED_IMPRINTS = Object.freeze(Object.keys(IMPRINT_GEM_TINTS));
  *  Legendary with no colour here. @param {string | null | undefined} recordId */
 export const imprintGemPictureRecord = (recordId) =>
   ALL_GEM_IDS.length + UNKNOWN_GEM_TYPES.length + SOCKET_KIT_PICTURES + TINTED_IMPRINTS.indexOf(recordId ?? '') + 1;
+
+/** A special gem's record, by its place among them (net/specialGemLaw.js): after every imprint gem's. @param {number} at */
+export const specialGemPictureRecord = (at) =>
+  ALL_GEM_IDS.length + UNKNOWN_GEM_TYPES.length + SOCKET_KIT_PICTURES + TINTED_IMPRINTS.length + 1 + at;
