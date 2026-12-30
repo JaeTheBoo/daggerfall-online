@@ -1,11 +1,9 @@
 // @ts-check
 // The piece in a player's hand as the game server's frames name it: a swing's (gsWire.js readGsHit), a shot's bow and a
-// technique's (gemWire.js). A leaf, for the pages that say it and the server that reads it.
+// technique's (gemWire.js). It imports one module that imports nothing, for the pages that say it and the server that
+// reads it.
+import { HAND_MATERIAL_MAX, HAND_TEMPLATE_MAX } from './bossBlowLaw.js';
 
-/** The highest weapon template a frame names. */
-export const HAND_TEMPLATE_MAX = 1000;
-/** The highest material a frame names. */
-export const HAND_MATERIAL_MAX = 15;
 /** A valuable piece's id (itemLaw.js ITEM_UID_RE). */
 export const HAND_ID = /^[0-9a-f]{16}$/;
 

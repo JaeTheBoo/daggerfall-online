@@ -117,9 +117,9 @@ export function readBossTerms(m, r) {
   return terms && hand ? { ...terms, ...hand } : terms;
 }
 
-/** The highest template and material a swing's hand names, as gsWire.js bounds a piece's. */
+/** The highest weapon template and material a swing's hand names, here and in a game server's frames (gsHand.js). */
 export const HAND_TEMPLATE_MAX = 1000;
-const HAND_MATERIAL_MAX = 15;
+export const HAND_MATERIAL_MAX = 15;
 
 /**
  * The piece a swing struck with, as the page holds it at the blow (gsHand.js hitHand): `hw` its `[template, material]`
