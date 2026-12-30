@@ -8,6 +8,7 @@ import { sessionStorageOf, T0 } from '../accountDb.mjs';
 import { cleanBlows } from '../chipPlay.mjs';
 import { keepGemRows, specialGem, unknownGem } from '../gemRecords.mjs';
 import { drawing, standJeweler } from '../jewelStand.mjs';
+import { lessonsAsked } from '../lessons.mjs';
 import { layRecord, realmAt, recordOf } from '../realmSeat.mjs';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
@@ -118,6 +119,13 @@ test('three special gems for one Unknown Gem of the type picked, and the three a
   assert.deepEqual(c.state.packs, [1], 'the three are out of the pack while the service answers');
   assert.equal(c.inRecord(), 1);
   assert.equal(c.bench.unknownHeld('accessory'), 1);
+});
+
+test('a gem from the bench asks for its own tutorial page', async () => {
+  const c = await stand({ gems: [unknownGem('weapon'), ...specialGemsOfType('armour').slice(0, 3).map(specialGem)] });
+  assert.deepEqual(await lessonsAsked(() => drawing([0, 0, 77], () => c.bench.open('weapon'))), ['special-gems']);
+  const three = c.bench.specialGems().filter((gem) => specialGemOf(gem)?.type === 'armour');
+  assert.deepEqual(await lessonsAsked(() => c.bench.trade(three, 'accessory')), ['unknown-gems']);
 });
 
 test('an answer lost on its way is asked for again, and the gem comes once', async () => {

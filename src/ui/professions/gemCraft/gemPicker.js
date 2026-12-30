@@ -4,6 +4,7 @@
 import { gemPlaces } from '../../../net/recipeLaw.js';
 import { GEM_GRADES } from '../../../systems/loot/gemGrades.js';
 import { t } from '../../../systems/textManager.js';
+import { noteFirstUse } from '../../../systems/tutorials.js';
 import { element } from '../../domElement.js';
 import { pictureNode } from '../../menu/menuGlyphs.js';
 import { openStationWindow } from '../stationWindow.js';
@@ -47,6 +48,7 @@ function gemTile(key, { state, recipe, place, held, provider, rank }, pick) {
 
 /** Opens the window over the station's page. @param {PickerSetup} setup */
 export function openGemPicker(setup) {
+  noteFirstUse('gem-crafting');
   const { state, recipe, place, page, rank, rerender } = setup;
   const grid = element('div', 'gem-grid');
   /** @type {HTMLButtonElement[]} */

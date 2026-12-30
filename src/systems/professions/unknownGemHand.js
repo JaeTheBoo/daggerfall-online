@@ -4,6 +4,7 @@
 import { addItem } from '../inventory.js';
 import { mintUnknownGem } from '../gems.js';
 import { madeGiven } from '../madeWords.js';
+import { noteGemLesson } from '../specialGems/gemLessons.js';
 
 /**
  * The hand a page gives its book. It answers whether the harvest's answer put a gem in the pack.
@@ -17,5 +18,6 @@ export const unknownGemHand = (entity, changed) => (answer) => {
   madeGiven(item, answer);
   addItem((entity.items ??= []), item);
   changed();
+  noteGemLesson(item);
   return true;
 };

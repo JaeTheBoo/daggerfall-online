@@ -442,17 +442,70 @@ export const TUTORIALS = Object.freeze([
     ],
   }),
   page({
-    id: 'reforge', group: 'loot', title: 'Reforging', trigger: 'When you first visit the Reforge.',
-    body: [
-      'The Reforge at the Mages Guild remakes one power on a Magic or Rare item for Welkynd Shards and gold. Offline, it can also take a gem out of its socket.',
-      'Salvage breaks down gear you have no use for into Welkynd Shards.',
-    ],
+    id: 'reforge', group: 'loot',
+    get title() { return t('tutorials.reforge.title', 'Reforging'); },
+    get trigger() { return t('tutorials.reforge.trigger', 'When you first visit the Reforge.'); },
+    get body() {
+      return [
+        t('tutorials.reforge.remake', 'The Reforge at the Mages Guild remakes one power on a Magic or Rare item for Welkynd Shards and gold. Offline, it can also take a gem out of its socket.'),
+        t('tutorials.reforge.salvage', 'Salvage breaks down gear you have no use for into Welkynd Shards.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.reforge.imprint', 'Online, it turns a Legendary into an Imprint Gem, which gives a Rare item its power.'),
+      ];
+    },
   }),
   page({
-    id: 'gem-sockets', group: 'loot', title: 'Gems', trigger: 'When you first set a gem.',
-    body: [
-      'A gem set in an open socket lends its power to the item, and setting it costs nothing. Online, a jeweler can try for new sockets on your gear, and makes Socket Kits.',
-    ],
+    id: 'gem-sockets', group: 'loot',
+    get title() { return t('tutorials.sockets.title', 'Sockets'); },
+    get trigger() { return t('tutorials.sockets.trigger', 'When you first open a socket on your gear.'); },
+    get body() {
+      return [
+        t('tutorials.sockets.gem', 'A gem in an open socket lends its power to the item. Setting it is free, but online it never comes out again.'),
+        t('tutorials.sockets.online', 'Online, sockets take special gems and Imprint Gems.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.sockets.limits', 'Online, a weapon can have 3 sockets, armor 2 and an accessory 1.'),
+        t('tutorials.sockets.jeweler', 'Jewelers try for new sockets at a jeweler\'s bench. With a Socket Kit, anyone can.'),
+      ];
+    },
+  }),
+  page({
+    id: 'unknown-gems', group: 'loot',
+    get title() { return t('tutorials.unknownGems.title', 'Unknown Gems'); },
+    get trigger() { return t('tutorials.unknownGems.trigger', 'When you first find an Unknown Gem.'); },
+    get body() {
+      return [
+        t('tutorials.unknownGems.inside', 'An Unknown Gem has a special gem inside. Weapon and Technique gems go in weapons, Armor gems in armor, Accessory gems in accessories.'),
+        t('tutorials.unknownGems.open', 'A jeweler of rank 25 opens it at a jeweler\'s bench, for Gold and Arcane Essence.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.unknownGems.chip', 'Chip off all the rock without a slip, and the Arcane Essence comes back. A slip never costs you the gem.'),
+      ];
+    },
+  }),
+  page({
+    id: 'special-gems', group: 'loot',
+    get title() { return t('tutorials.specialGems.title', 'Special Gems'); },
+    get trigger() { return t('tutorials.specialGems.trigger', 'When you first get a special gem.'); },
+    get body() {
+      return [
+        t('tutorials.specialGems.set', 'Set a special gem from your pack in an open socket on gear of its type.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.specialGems.eight', 'Eight can work at once: 3 on weapons, 3 on armor, 2 on accessories. Choose which on the equipment page.'),
+        t('tutorials.specialGems.technique', 'A Technique gem gives a weapon a technique and is not counted.'),
+        t('tutorials.specialGems.trade', 'At a jeweler\'s bench, three special gems make one Unknown Gem.'),
+      ];
+    },
   }),
   page({
     id: 'sigil-sets', group: 'loot', title: 'Sigil Sets', trigger: 'When you first look at a set item.',
@@ -464,10 +517,30 @@ export const TUTORIALS = Object.freeze([
 
   // ── PROFESSIONS & SURVIVAL ───────────────────────────────────
   page({
-    id: 'foraging', group: 'livelihood', title: 'Gathering', trigger: 'When you first gather something.',
-    body: [
-      'With the right tool you can gather herbs, ore, wood, fish and game. Look at something that can be gathered and choose what to do. {ActChoice} changes the choice.',
-    ],
+    id: 'foraging', group: 'livelihood',
+    get title() { return t('tutorials.gathering.title', 'Gathering'); },
+    get trigger() { return t('tutorials.gathering.trigger', 'When you first gather something.'); },
+    get body() {
+      return [
+        t('tutorials.gathering.body', 'With the right tool you can gather herbs, ore, gems, wood, fish and game. Look at something that can be gathered and choose what to do. {ActChoice} changes the choice.'),
+      ];
+    },
+  }),
+  page({
+    id: 'gathering-tools', group: 'livelihood',
+    get title() { return t('tutorials.gatheringTools.title', 'Gathering Tools'); },
+    get trigger() { return t('tutorials.gatheringTools.trigger', 'When you first open your gathering tools.'); },
+    get body() {
+      return [
+        t('tutorials.gatheringTools.slots', 'Your pack has five Tools slots. A tool in the pack still works, but it gives its affixes only from its slot.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.gatheringTools.found', 'Enemies and treasure hold tools with affixes. Smiths, carpenters and outfitters make them with gems.'),
+        t('tutorials.gatheringTools.worn', 'A tool with affixes never breaks. When its uses run out, a Repair Kit or a smith makes it whole.'),
+      ];
+    },
   }),
   page({
     // FB1018D CRAFT-HOWTO: the key opens the Professions page alone - the Stores page is the Holdings tab's since HOLDINGS
@@ -496,6 +569,40 @@ export const TUTORIALS = Object.freeze([
         t('tutorials.crafting.shops1', 'Forge: Weaponsmiths, Armorers. Loom: Clothing Stores. Workbench: Furniture Stores, joineries.'),
         t('tutorials.crafting.shops2', 'Jeweler\'s bench: Pawn Shops, Gem Stores. Mason\'s bench: General Stores. Alchemy: Alchemists, Mages Guilds. Enchanting: Mages Guild halls.'),
         t('tutorials.crafting.more', 'Your home can hold stations too. Each crafting profession under {Professions} says more.'),
+      ];
+    },
+  }),
+  page({
+    id: 'jewelcrafting', group: 'livelihood',
+    get title() { return t('tutorials.jewelcrafting.title', 'Jewelcrafting'); },
+    get trigger() { return t('tutorials.jewelcrafting.trigger', 'When you first mine a gem or use a jeweler\'s bench.'); },
+    get body() {
+      return [
+        t('tutorials.jewelcrafting.bench', 'A jeweler\'s bench makes rings, amulets and other jewelry. Pawn Shops and Gem Stores have one.'),
+        t('tutorials.jewelcrafting.gems', 'Mine gems from gem veins, and cut Amber from Amber Trees.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.jewelcrafting.grind', 'Grind each gem clean on the wheel to raise the quality of the piece.'),
+        t('tutorials.jewelcrafting.combine', 'Three gems of one kind and grade make one of the next grade, up to Flawless.'),
+      ];
+    },
+  }),
+  page({
+    id: 'gem-crafting', group: 'livelihood',
+    get title() { return t('tutorials.gemCrafting.title', 'Crafting with Gems'); },
+    get trigger() { return t('tutorials.gemCrafting.trigger', 'When you first choose a gem for a craft.'); },
+    get body() {
+      return [
+        t('tutorials.gemCrafting.places', 'Weapons, armor, clothes and jewelry can hold up to 3 gems when you make them. Better materials hold more.'),
+      ];
+    },
+    get points() {
+      return [
+        t('tutorials.gemCrafting.affix', 'Each gem gives one affix from its own list. A better gem gives a stronger one more often.'),
+        t('tutorials.gemCrafting.empty', 'An empty place gives a small random affix.'),
+        t('tutorials.gemCrafting.chaos', 'A Flawless or Perfect gem can also cause a chaos result, good or bad.'),
       ];
     },
   }),

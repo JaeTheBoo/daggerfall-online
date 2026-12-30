@@ -25,6 +25,7 @@ import { isBoundByNature } from '../../systems/item/itemBound.js';
 import { craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';
 import { noteAct } from '../../systems/questlines/qlActs.js';
 import { t } from '../../systems/textManager.js';
+import { noteFirstUse } from '../../systems/tutorials.js';
 import { element } from '../domElement.js';
 import { IMPRINT_GRADE, specialGemGrade } from '../socketWells.js';
 
@@ -126,6 +127,7 @@ function noneWords(item, takesImprint) {
 /** The list under a piece's open socket: a press for each gem of the pack that can be set in it, or the word that there
  *  is none. @param {GemPack} pack @param {any} item @param {{ takesImprint: boolean }} takes whether it takes an imprint gem now */
 export function gemChooser(pack, item, { takesImprint }) {
+  noteFirstUse('gem-sockets');
   const items = pack.items();
   const offers = [IMPRINT, SPECIAL].flatMap((kind) => kind.gemsFor(item, items).map((gem) => ({ kind, gem })));
   if (!offers.length) return element('p', 'sock-none', noneWords(item, takesImprint));

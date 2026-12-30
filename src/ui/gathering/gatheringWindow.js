@@ -6,6 +6,7 @@ import { gatheringSlotViews } from '../../systems/gatheringPanel.js';
 import { gatheringSlotName, slotPictureItem, slotTakesText, toolStateText } from '../../systems/gatheringWords.js';
 import { itemLongName } from '../../systems/item/itemInfo.js';
 import { t } from '../../systems/textManager.js';
+import { noteFirstUse } from '../../systems/tutorials.js';
 import { element } from '../domElement.js';
 import { itemPicture } from '../menu/menuPicture.js';
 import { openStationWindow } from '../professions/stationWindow.js';
@@ -105,6 +106,7 @@ function toolRow(tool, isEquipped, press, wake) {
 
 /** Opens the window over the pack. @param {GatheringDeps} deps */
 export function openGatheringWindow(deps) {
+  noteFirstUse('gathering-tools');
   const body = element('div', 'gather-body');
   /** The slot whose list is shown, or null for the five cards. @type {number | null} */
   let listed = null;

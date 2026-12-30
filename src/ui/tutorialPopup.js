@@ -49,6 +49,7 @@ import { codeForAction } from '../systems/inputActions.js';
 import { buttonText } from '../systems/controlsConfig.js';
 import { pauseFlowShowing } from './pauseDoor.js'; // a page waits while the menu stands
 import { loadingHeld } from './loadingScreen.js'; // ...and while the loading screen does
+import { stationWindowOpen } from './professions/stationWindow.js'; // ...and while a window stands that would cover it
 
 /** The beat between the trigger and the offer. */
 export const SHOW_DELAY_MS = 350;
@@ -206,7 +207,7 @@ let deps = {
   keyName: (action) => boundKeyName(action),
   doc: () => globalThis.document ?? null,
   win: () => (typeof globalThis.addEventListener === 'function' ? globalThis : null),
-  held: () => pauseFlowShowing() || loadingHeld(), // the menu or the loading screen is up: a page waits for it
+  held: () => pauseFlowShowing() || loadingHeld() || stationWindowOpen(), // a page waits for what stands over it
   isHeld: (win) => windowHeld(win), // does any host still hold this window (null: none can say)
 };
 let watchTimer = null;
@@ -256,7 +257,7 @@ function offer() {
   if (deps.held()) {
     schedule(RETRY_MS);
     return;
-  } // the menu stands: the page waits for it, and costs no retry
+  } // the page waits, and it costs no retry
   const entry = line[0];
   // a page read meanwhile (another tab, the menu's Mark all read) or the popups turned off: it does not show
   entry.ids = entry.ids.filter((id) => entry.forced || tutorialDue(id));

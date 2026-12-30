@@ -338,7 +338,7 @@ test('AUDIT TUT1: windowHeld asks every live host - true when one holds the wind
 
 test('AUDIT TUT1: a page waits out the loading screen; a scene\'s page is asked for once, by the build that stands it (an Ocean Hole\'s door pops none of its own)', () => {
   const pop = read('src/ui/tutorialPopup.js');
-  assert.match(pop, /held: \(\) => pauseFlowShowing\(\) \|\| loadingHeld\(\),/);
+  assert.match(pop, /held: \(\) => pauseFlowShowing\(\) \|\| loadingHeld\(\) \|\| stationWindowOpen\(\),/);
   const dc = read('src/scenes/dungeonContext.js');
   assert.match(dc, /: isAbyssMapId\(dfLocation\?\.mapTableData\?\.mapId\) \? 'ocean-holes'/, 'the Ocean Hole\'s page is the build\'s');   // PIN MOVED (PITS-WORLD, 2026-10-27): the abyss by its own law (world/oceanHoles.js isAbyssMapId), the Bay's and past it - a zone hall's id from 0xf0000000 had opened this page
   assert.doesNotMatch(read('src/scenes/worldModes.js'), /noteFirstUse\('ocean-holes'/, 'and its door asks for none');

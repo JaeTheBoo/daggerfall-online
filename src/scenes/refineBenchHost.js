@@ -13,6 +13,7 @@ import { itemLongName } from '../systems/item/itemInfo.js';
 import { isLocked } from '../systems/item/itemLock.js';
 import { madeGiven } from '../systems/madeWords.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
+import { noteGemLesson } from '../systems/specialGems/gemLessons.js';
 import { t } from '../systems/textManager.js';
 import { packHold, sameHands } from './benchHands.js';
 import { workRefusalText } from './stationFeeHost.js';
@@ -47,6 +48,7 @@ export function createRefineBench({ book, player, session, atBench, checkpoint, 
     if (!item) return null;
     madeGiven(item, data);
     addItem((player.items ??= []), item);
+    noteGemLesson(item);
     return item;
   }
 

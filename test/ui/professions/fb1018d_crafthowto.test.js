@@ -199,7 +199,7 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
 test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, after Professions, popping with the first gather beside it - every station\'s shop named as the host answers it, the Stores page where the menu keeps it, found by the pane\'s search; the Professions page no longer says its key opens the Stores (mutants: the page moved off its group; a shop dropped from its list; the seam dropped; the Professions page\'s old words)', () => {
   const page = tutorialById('crafting');
   assert.ok(page, 'a Crafting page');
-  assert.deepEqual(tutorialsIn('livelihood').map((p) => p.id), ['foraging', 'professions', 'crafting', 'survival']);
+  assert.deepEqual(tutorialsIn('livelihood').map((p) => p.id), ['foraging', 'gathering-tools', 'professions', 'crafting', 'jewelcrafting', 'gem-crafting', 'survival']);
   assert.equal(page.title, 'Crafting');
   assert.equal(page.trigger, tutorialById('professions').trigger, 'when the first gather pops the two before it');
   // the seam: the first gather's press pops the three, in order (scenes/gatherHost.js)
@@ -223,7 +223,7 @@ test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, af
   assert.match(words, /Workbench: Furniture Stores, joineries\./);
   assert.match(words, /Enchanting: Mages Guild halls\./);
   assert.match(words, /Your home can hold stations too\. Each crafting profession under \[DOWN\] says more\.$/);
-  assert.deepEqual(tutorialsMatching('jeweler').map((p) => p.id), ['gem-sockets', 'crafting'], 'the pane\'s search finds it and the sockets\' page, by the American spelling');
+  assert.deepEqual(tutorialsMatching('jeweler').map((p) => p.id), ['gem-sockets', 'unknown-gems', 'special-gems', 'crafting', 'jewelcrafting'], 'the pane\'s search finds it and the gems\' pages, by the American spelling');
   // the Professions page: the key lands on the Professions page (input.js), the Stores page is Holdings'
   assert.match(src('src/ui/input.js'), /case 'Professions': return ctx\.togglePause && ctx\.sailing\?\.\(\) !== true \? \(ctx\.togglePause\(\{ at: 'professions', setPlayerPos \}\), true\)/);
   const prof = tutorialText(tutorialById('professions'), () => 'DOWN').body.join(' ');

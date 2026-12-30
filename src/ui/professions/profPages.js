@@ -128,6 +128,7 @@ import { chainPlan, chainNeeded, chainYield, storesRoom } from '../../net/chainL
 import { getPref, setPref } from '../../systems/uiPrefs.js';
 import { frameWake, pictureNode } from '../menu/menuGlyphs.js';   // MENU-ORDER: a material's picture, the host's
 import { t, localizedText, formatMessage, formatNumber, intlLocale } from '../../systems/textManager.js';   // L10N4: the pages' words in the player's language; the smith's lone metals, Leather, Arrows and All are DFU's own
+import { noteFirstUse } from '../../systems/tutorials.js';
 import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 /**
@@ -2941,6 +2942,7 @@ function drawJewellerBench(detail, rerender, kit) {
     here: () => (bench?.kind === 'shop' ? shopWords() : t('prof.page.jewel.home', 'Your jeweler\'s bench.')),
   });
   if (!top) return;
+  noteFirstUse('jewelcrafting');
   const tabs = JEWEL_TABS.filter(([id]) => !TAB_HOSTS[id] || p[TAB_HOSTS[id]]);
   const pick = (/** @type {string} */ id) => { _jewel.tab = id; _jewel.word = null; socketPicksOf(_jewel).told = null; refinePicksOf(_jewel).told = null; rerender(); };
   choiceRow(detail, el, tabs, { on: _jewel.tab, pick, isLocked: !!_jewel.act });

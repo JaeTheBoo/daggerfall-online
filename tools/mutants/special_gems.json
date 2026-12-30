@@ -1329,5 +1329,50 @@
   "tests": [
    "test/server/gameserver_foecasts.test.js"
   ]
+ },
+ {
+  "name": "GEM-LESSON-none-for-an-unknown-gem",
+  "file": "src/systems/specialGems/gemLessons.js",
+  "old": "if (unknownGemTypeOf(item) !== null) noteFirstUse('unknown-gems');\n  else if",
+  "new": "if",
+  "tests": [
+   "test/ui/gem_lessons.test.js"
+  ]
+ },
+ {
+  "name": "GEM-LESSON-no-gem-from-a-body-asks",
+  "file": "src/scenes/specialGemHost.js",
+  "old": "registerTakeListener('gem-lessons', noteGemLesson);\n",
+  "new": "",
+  "tests": [
+   "test/ui/gem_lessons.test.js"
+  ]
+ },
+ {
+  "name": "GEM-LESSON-no-gem-from-a-vein-asks",
+  "file": "src/systems/professions/unknownGemHand.js",
+  "old": "  noteGemLesson(item);\n",
+  "new": "",
+  "tests": [
+   "test/ui/gem_lessons.test.js"
+  ]
+ },
+ {
+  "name": "GEM-LESSON-no-gem-from-the-bench-asks",
+  "file": "src/scenes/refineBenchHost.js",
+  "old": "    noteGemLesson(item);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/refinebench.test.js"
+  ]
+ },
+ {
+  "name": "GEM-LESSON-shown-under-a-station-window",
+  "file": "src/ui/tutorialPopup.js",
+  "old": " || loadingHeld() || stationWindowOpen(),",
+  "new": " || loadingHeld(),",
+  "tests": [
+   "test/ui/gem_lessons.test.js"
+  ]
  }
 ]

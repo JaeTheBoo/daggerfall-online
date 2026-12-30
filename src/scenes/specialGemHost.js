@@ -7,7 +7,7 @@ import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import { enemyEntityWeight } from '../combat/formulas.js';
 import { noteMyGiant } from '../net/peer/peerGems.js';
 import { cureAllPoisons, cureParalyzation, entityIsParalyzed } from '../systems/effects.js';
-import { goldStack } from '../systems/inventory.js';
+import { goldStack, registerTakeListener } from '../systems/inventory.js';
 import { ledHeld, serverHoldsFoesHere } from '../systems/ledDoor.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { nearestSwornStanding } from '../systems/revenant/revenantCompanions.js';
@@ -18,6 +18,7 @@ import { GEM_EFFECTS } from '../systems/specialGems/effectNumbers.js';
 import { noteGemMoment } from '../systems/specialGems/gemChips.js';
 import { gemEffectName } from '../systems/specialGems/effectWords.js';
 import { gemNow, shoveFoe } from '../systems/specialGems/foeHolds.js';
+import { noteGemLesson } from '../systems/specialGems/gemLessons.js';
 import { tellGemServer } from '../systems/specialGems/gemLink.js';
 import { isGiant } from '../systems/specialGems/giantForm.js';
 import { ownGiant } from '../systems/specialGems/giantSize.js';
@@ -226,3 +227,4 @@ function dodged(foe) {
 }
 
 setPlayerFightListener({ frame, dodged });
+registerTakeListener('gem-lessons', noteGemLesson);

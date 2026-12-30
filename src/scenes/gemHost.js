@@ -30,6 +30,7 @@ import { noteAct } from '../systems/questlines/qlActs.js';
 import { liveStat } from '../systems/statMods.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { t } from '../systems/textManager.js';
+import { noteFirstUse } from '../systems/tutorials.js';
 import { transformedAabb } from '../render/frustum.js';
 import { GEM_ROCK_BOX, gemRockModel } from '../world/gemNodeArt.js';
 import { hash32 } from '../world/blockHash.js';
@@ -263,7 +264,10 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
         hand: (/** @type {any} */ act) => (act.tool ? { ...PICK_HAND, ...pickHandFrame(act.act.swing) } : null),
       };
     },
-    answered: () => noteAct('ore-mined'),
+    answered: () => {
+      noteAct('ore-mined');
+      noteFirstUse('jewelcrafting');
+    },
     cleanNote: () => ` (${t('gather.gem.clean', 'every strike on the glint')})`,
     title: () => t('profession.miner', 'Miner'),
   };

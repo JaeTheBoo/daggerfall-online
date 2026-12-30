@@ -8,6 +8,7 @@ import { conditionPercentage, templateByIndex } from '../../systems/item/itemTem
 import { itemLongName } from '../../systems/item/itemInfo.js';
 import { tierLabel } from '../../systems/loot/lootRarity.js';
 import { getLocalizedItemName, t } from '../../systems/textManager.js';
+import { noteFirstUse } from '../../systems/tutorials.js';
 import { listPickerArtLoaded, ListPickerWindow } from '../listPicker.js';
 import { shadowText } from './nativePanel.js';
 
@@ -43,6 +44,7 @@ function toolRowText(tool) {
 
 /** Opens the list of the five slots; a slot picked opens its own list. @param {ClassicPack} pack */
 export function openGatheringPicker(pack) {
+  noteFirstUse('gathering-tools');
   const views = gatheringSlotViews(pack.entity, pack.items());
   const rows = views.map(({ name, tool }) =>
     t('gather.slot.row', '{slot}: {tool}', {
