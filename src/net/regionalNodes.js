@@ -174,8 +174,7 @@ function heldOn(kind, climate, region, tables) {
   return held;
 }
 
-/**
- * The regional materials a node of `kind` on ground of `climate` and `region` rolls before its base table, highest tier
+/** The regional materials a node of `kind` on ground of `climate` and `region` rolls before its base table, highest tier
  * first, each with its chance and its own roll's index.
  * @param {'vein' | 'tree'} kind @param {number} climate @param {number | null} region
  * @param {boolean} [surveyed] a Surveyor's own vein: every chance the tables' `surveyor` times

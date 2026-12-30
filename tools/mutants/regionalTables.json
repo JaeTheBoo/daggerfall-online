@@ -364,8 +364,8 @@
   {
     "name": "REGIONAL-TABLES-the-service-s-vein-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "confirmed, surveyed, tables })",
-    "new": "confirmed, surveyed })",
+    "old": "    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables, rareShare })",
+    "new": "    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, rareShare })",
     "tests": [
       "test/server/gather_tables.test.js"
     ],
@@ -374,8 +374,8 @@
   {
     "name": "REGIONAL-TABLES-the-service-s-tree-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });",
-    "new": "const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid });",
+    "old": "    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables, rareShare });",
+    "new": "    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, rareShare });",
     "tests": [
       "test/server/gather_tables.test.js"
     ],
@@ -384,8 +384,8 @@
   {
     "name": "REGIONAL-TABLES-the-service-s-herb-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "seasonalEye: specs[100] === 'seasonal-eye', tables });",
-    "new": "seasonalEye: specs[100] === 'seasonal-eye' });",
+    "old": "    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables, rareShare });",
+    "new": "    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', rareShare });",
     "tests": [
       "test/server/gather_tables.test.js"
     ],
@@ -454,8 +454,8 @@
   {
     "name": "REGIONAL-TABLES-the-draws-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "regionalDraws(kind, climate, region, surveyed, tables)",
-    "new": "regionalDraws(kind, climate, region, surveyed)",
+    "old": "  for (const draw of regionalDraws(kind, climate, region, surveyed, tables, rareShare)) {",
+    "new": "  for (const draw of regionalDraws(kind, climate, region, surveyed, rareShare)) {",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -474,8 +474,8 @@
   {
     "name": "REGIONAL-TABLES-the-patches-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "confirmed, seasonalEye, tables });",
-    "new": "confirmed, seasonalEye });",
+    "old": "    const p = herbPatch({ x, y, day, seed, slot, climate, region, confirmed, seasonalEye, tables, rareShare });",
+    "new": "    const p = herbPatch({ x, y, day, seed, slot, climate, region, confirmed, seasonalEye, rareShare });",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -484,8 +484,8 @@
   {
     "name": "REGIONAL-TABLES-the-vein-s-find-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "region, surveyed, tables }) : null",
-    "new": "region, surveyed }) : null",
+    "old": "region, surveyed, tables, rareShare }) : null",
+    "new": "region, surveyed, rareShare }) : null",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -494,8 +494,8 @@
   {
     "name": "REGIONAL-TABLES-the-tree-s-find-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "regionalFind('tree', { x, y, seed, slot, climate, region, tables })",
-    "new": "regionalFind('tree', { x, y, seed, slot, climate, region })",
+    "old": "  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables, rareShare }) : null;",
+    "new": "  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, rareShare }) : null;",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -704,8 +704,8 @@
   {
     "name": "REGIONAL-TABLES-the-herbs-unhanded",
     "file": "src/scenes/herbHost.js",
-    "old": "herbPatches({ x: px, y: py, day, seed, tables, climate,",
-    "new": "herbPatches({ x: px, y: py, day, seed, climate,",
+    "old": "      return standPatches({\n        px,\n        py,\n        day,\n        seed,\n        w,\n        tables,\n",
+    "new": "      return standPatches({\n        px,\n        py,\n        day,\n        seed,\n        w,\n",
     "tests": [
       "test/net/regionalbook.test.js"
     ],
@@ -754,8 +754,8 @@
   {
     "name": "REGIONAL-TABLES-the-tree-host-unhanded",
     "file": "src/scenes/treeHost.js",
-    "old": "const law = { px, py, day, seed, w, tables, climate: info.climate",
-    "new": "const law = { px, py, day, seed, w, climate: info.climate",
+    "old": "const law = { px, py, day, seed, w, tables, rareShare",
+    "new": "const law = { px, py, day, seed, w, rareShare",
     "tests": [
       "test/net/regionalbook.test.js"
     ],

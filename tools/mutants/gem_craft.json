@@ -2,7 +2,7 @@
   {
     "name": "GEM-CRAFT-more-gems-than-places",
     "file": "src/net/gemCraftLaw.js",
-    "old": "  return gems.length > gemPlaces(recipe) ? 'places' : null;",
+    "old": "  return gems.length > gemPlaces(recipe, rank) ? 'places' : null;",
     "new": "  return null;",
     "tests": [
       "test/net/gemcraft_law.test.js",
@@ -13,8 +13,8 @@
   {
     "name": "GEM-CRAFT-a-prized-share-lost",
     "file": "src/net/gemCraftLaw.js",
-    "old": "strong: odds.strong + odds.prized, prized: 0 }",
-    "new": "prized: 0 }",
+    "old": "strong: odds.strong + odds.prized + odds.chaos - chaos, prized: 0, chaos }",
+    "new": "prized: 0, chaos }",
     "tests": [
       "test/net/gemcraft_law.test.js"
     ],
@@ -23,7 +23,7 @@
   {
     "name": "GEM-CRAFT-an-affix-twice",
     "file": "src/net/gemCraftLaw.js",
-    "old": "  state.taken.add(gemAffixKey(affix));\n",
+    "old": "  state.taken.add(gemPlaceKey(affix));\n",
     "new": "",
     "tests": [
       "test/net/gemcraft_law.test.js"
@@ -707,8 +707,8 @@
   {
     "name": "GEM-CRAFT-a-prospector-unknown-to-the-page",
     "file": "src/scenes/gemHost.js",
-    "old": "confirmed, prospector: isProspector(specs) };",
-    "new": "confirmed };",
+    "old": "      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs), rareShare };",
+    "new": "      const law = { px, py, day, seed, w, tables, climate, region, confirmed, rareShare };",
     "tests": [
       "test/scenes/gemhost.test.js"
     ],
@@ -717,8 +717,8 @@
   {
     "name": "GEM-CRAFT-a-prospector-refused",
     "file": "server-account/src/professions.js",
-    "old": "jungle: jungleSaid, prospector: specs[50] === 'prospector', tables });",
-    "new": "jungle: jungleSaid, prospector: false, tables });",
+    "old": "    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: specs[50] === 'prospector', tables, rareShare });",
+    "new": "    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: false, tables, rareShare });",
     "tests": [
       "test/server/gemharvest.test.js"
     ],

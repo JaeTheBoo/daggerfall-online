@@ -2,7 +2,7 @@
   {
     "name": "WEAR-UI-every-piece-barred",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item)) return null;\n",
+    "old": "  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item) && !isGatheringTool(item)) return null;\n",
     "new": "",
     "tests": [
       "test/systems/wearlock1.test.js"

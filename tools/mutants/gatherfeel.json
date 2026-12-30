@@ -38,7 +38,7 @@
   {
     "name": "GATHER-FEEL-chop-lands-whole-swing",
     "file": "src/systems/chopAct.js",
-    "old": "      return Math.max(0, st.swing - CHOP_REST_S);",
+    "old": "      return Math.max(0, st.swing - restS);",
     "new": "      return Math.max(0, st.swing);",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -47,7 +47,7 @@
   {
     "name": "GATHER-FEEL-strike-lands-whole-swing",
     "file": "src/systems/mineAct.js",
-    "old": "      return Math.max(0, st.swing - MINE_REST_S);",
+    "old": "      return Math.max(0, st.swing - restS);",
     "new": "      return Math.max(0, st.swing);",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -56,8 +56,8 @@
   {
     "name": "GATHER-FEEL-chop-swing-frozen-at-end",
     "file": "src/systems/chopAct.js",
-    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
-    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++;",
+    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > restS)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
+    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > restS)) st.landed++;",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "GATHER-FEEL-strike-swing-frozen-at-end",
     "file": "src/systems/mineAct.js",
-    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
-    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > MINE_REST_S)) st.landed++;",
+    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > restS)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
+    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > restS)) st.landed++;",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]

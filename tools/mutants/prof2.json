@@ -32,8 +32,8 @@
   {
     "name": "PROF2-4-deep-delver-on-the-surface",
     "file": "src/net/nodeLaw.js",
-    "old": "  if (deep && deepDelver) y *= DEEP_DELVER_MULT;",
-    "new": "  if (deepDelver) y *= DEEP_DELVER_MULT;",
+    "old": "  let y = roll * ((deep && deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));",
+    "new": "  let y = roll * ((deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));",
     "tests": [
       "test/net/prof2_law.test.js"
     ]
@@ -59,8 +59,8 @@
   {
     "name": "PROF2-7-rare-ore-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
-    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables });",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare });",
     "tests": [
       "test/net/prof2_law.test.js",
       "test/net/prof2_client.test.js"

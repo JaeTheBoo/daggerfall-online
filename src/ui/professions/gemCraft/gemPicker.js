@@ -19,8 +19,7 @@ const PLACE_WORDS = Object.freeze([
 /** @param {number} place */
 export const placeWord = (place) => PLACE_WORDS[place]();
 
-/**
- * @typedef {object} PickerSetup
+/** @typedef {object} PickerSetup
  * @property {any} state the station's page state @property {any} recipe @property {number} place
  * @property {(key: string) => number} held how many of a gem the station may use
  * @property {number} rank the crafter's, which opens a tool's places

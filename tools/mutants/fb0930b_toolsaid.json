@@ -337,8 +337,8 @@
   {
     "name": "TOOL-USE-the-basket-unworn",
     "file": "src/scenes/herbHost.js",
-    "old": "        wears: [basket, sickle].filter(Boolean),",
-    "new": "        wears: [sickle].filter(Boolean),",
+    "old": "        wears: [...new Set([basket, sickle, giving])].filter(Boolean),",
+    "new": "        wears: [...new Set([sickle, giving])].filter(Boolean),",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]

@@ -173,8 +173,8 @@
   {
     "name": "MEND-4-the-kit-past-its-ceiling",
     "file": "src/net/realm/mendLaw.js",
-    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
-    "new": "        ? Math.min(Infinity, have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)))",
+    "old": "      return Math.min(\n        Math.floor(t.maxCondition * kitReach(kit)),\n        have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n      );",
+    "new": "      return have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR));",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "MEND-10-the-kit-step-unbound",
     "file": "src/net/realm/mendLaw.js",
-    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
-    "new": "        ? Math.min(Math.floor(t.maxCondition * kitReach(kit)), Infinity)",
+    "old": "      return Math.min(\n        Math.floor(t.maxCondition * kitReach(kit)),\n        have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n      );",
+    "new": "      return Math.floor(t.maxCondition * kitReach(kit));",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]

@@ -547,7 +547,7 @@ body.draglock .pack-shell .wornsock { touch-action: none; }
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #a89f88; text-shadow: 1px 1px 0 #050608; }
 @media (max-width: 640px) { .pack-shell .shelflabel { letter-spacing: 0; } }   /* AUDIT FONT3 L6: after the rule it narrows - AMULETS and CRYSTALS whole in a 52px group (BRACELETS was cut before FONT3 too) */
 /* a phone's shelf stands in two rows of four, so that a finger finds a socket and a name is read whole */
-@media (max-width: 640px) { .pack-shell .wornshelf { flex-wrap: wrap; } .pack-shell .shelfgrp { flex: 1 1 calc(25% - 6px); } .pack-shell .shelfpair { max-width: 72px; } }
+@media (max-width: 640px) { .pack-shell .wornshelf { flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; } .pack-shell .shelfgrp { flex: 1 1 calc(25% - 6px); gap: 1px; } .pack-shell .shelfpair { max-width: 54px; } }
 `;
 
 

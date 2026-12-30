@@ -64,8 +64,8 @@
   {
     "name": "GEM-VEINS-extras-of-any-grade",
     "file": "src/net/gemVeins.js",
-    "old": "gradeAt(odds.slice(0, EXTRA_GRADES), dice())",
-    "new": "gradeAt(odds, dice())",
+    "old": "  return { gem, extra: gemMaterial(kind, gradeAt(gradeOdds(vein, rank).slice(0, EXTRA_GRADES), dice())), extraQty };",
+    "new": "  return { gem, extra: gemMaterial(kind, gradeAt(gradeOdds(vein, rank), dice())), extraQty };",
     "tests": [
       "test/net/gemlaw.test.js"
     ],
@@ -74,8 +74,8 @@
   {
     "name": "GEM-VEINS-misses-add-nothing",
     "file": "src/net/gemVeins.js",
-    "old": "Math.min(1, vein.unknown + UNKNOWN_GEM_STEP * Math.max(0, misses))",
-    "new": "Math.min(1, vein.unknown)",
+    "old": "  Math.min(1, vein.unknown * (1 + findShare) + UNKNOWN_GEM_STEP * Math.max(0, misses));",
+    "new": "  Math.min(1, vein.unknown * (1 + findShare));",
     "tests": [
       "test/net/gemlaw.test.js"
     ],
@@ -447,8 +447,8 @@
   {
     "name": "GEM-VEINS-the-server-told-no-share",
     "file": "server-account/src/gatherTables.js",
-    "old": "gems: { enemyShare: enemyGems, spellCost",
-    "new": "gems: { spellCost",
+    "old": "      enemyShare: enemyGems,\n",
+    "new": "",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

@@ -700,8 +700,8 @@
   {
     "name": "SEAT1d-levy-kept-whole",
     "file": "server-account/src/professions.js",
-    "old": ".bind(player.id, rid, nonce, character, key2, day, node, kind, profession, kept, ROOM,",
-    "new": ".bind(player.id, rid, nonce, character, key2, day, node, kind, profession, qty, ROOM,",
+    "old": "      .bind(player.id, rid, nonce, character, key2, day, rowKey, kind, profession, kept, ROOM, xp, at, gem,",
+    "new": "      .bind(player.id, rid, nonce, character, key2, day, rowKey, kind, profession, qty, ROOM, xp, at, gem,",
     "tests": [
       "test/net/seat1d_service.test.js"
     ]

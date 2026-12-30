@@ -182,8 +182,8 @@
   {
     "name": "ARMOUR-SPELL-COST-the-law-lets-leather-have-it",
     "file": "src/systems/item/itemLaw.js",
-    "old": "kindGoesOn(",
-    "new": "((id) => id === 'unburdened' || true)(",
+    "old": "if (!validAffix(a) || !kindGoesOn(a.id, item))",
+    "new": "if (!validAffix(a) || !((id) => id === 'unburdened' || true)(a.id, item))",
     "tests": [
       "test/systems/unburdened.test.js"
     ],

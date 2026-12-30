@@ -381,8 +381,8 @@
   {
     "name": "AUDIT29-C4-the-node-stood-as-it-was",
     "file": "src/scenes/gatherHost.js",
-    "old": "      else if (!a && nodeKeyOf) restandNode(nodeKeyOf);\n      return;\n    }",
-    "new": "      return;\n    }",
+    "old": "      else if (!a && nodeKeyOf) restandNode(nodeKeyOf);\n      if (d.regrown === true) regrowth.grewBack(d.node);\n",
+    "new": "      if (d.regrown === true) regrowth.grewBack(d.node);\n",
     "tests": [
       "test/scenes/audit29_host.test.js"
     ],

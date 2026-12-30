@@ -343,8 +343,8 @@
   {
     "name": "LOOT9-carried-kind-again",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    return k.params ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);",
-    "new": "    return k.params ? freeParams(id).length > 0 : true;",
+    "old": "    return k.params && !k.single ? freeParams(id).length > 0 : !others.some((a) => a?.id === id);",
+    "new": "    return k.params && !k.single ? freeParams(id).length > 0 : true;",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ],

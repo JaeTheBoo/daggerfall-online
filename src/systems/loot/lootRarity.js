@@ -409,9 +409,8 @@ export const UNIQUE_WEIGHTS = Object.freeze({ base: 0, perTier: 0.35, cap: 6 });
  * `weight` scales its own chance against the others. PELLETS-SCARCE: a
  * find may carry `weights` of its own ({ base, perTier, cap }, per mille -
  * UNIQUE_WEIGHTS' shape) where the rarest-in-the-game curve is not its
- * rarity, and `final: true` rolls it in rollFinalFinds alone - the door's
- * very last draw (law 9), where `mint` hears the source too. While `open`
- * answers false the find has no chance and costs no draw.
+ * rarity, and `final: true` rolls it in rollFinalFinds alone, the door's last
+ * draw, where `mint` hears the source too. While `open` is false it never rolls.
  */
 export function registerUniqueFind(find) {
   if (!find?.id || typeof find.mint !== 'function') return _uniqueFinds.length;

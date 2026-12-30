@@ -119,8 +119,8 @@
   {
     "name": "MERGE-PLUS-C6-the-enchanted-piece-unbarred",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": " && !isLightSource(item) && !isEnchanted(item)) return null;",
-    "new": " && !isLightSource(item)) return null;",
+    "old": "  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item) && !isGatheringTool(item)) return null;\n",
+    "new": "  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isGatheringTool(item)) return null;\n",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]

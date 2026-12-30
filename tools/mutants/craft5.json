@@ -137,8 +137,8 @@
   {
     "name": "CRAFT5-ceiling-any-kit",
     "file": "src/systems/smithItems.js",
-    "old": "export const kitCeiling = (it, kit = null) => Math.floor(it.maxCondition * kitReach(kit));",
-    "new": "export const kitCeiling = (it, kit = null) => Math.floor(it.maxCondition * kitReach(null));",
+    "old": "  toolLasts(it) ? it.maxCondition : Math.floor(it.maxCondition * kitReach(kit));",
+    "new": "  toolLasts(it) ? it.maxCondition : Math.floor(it.maxCondition * kitReach(null));",
     "tests": [
       "test/net/craft5_consumables.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "CRAFT5-use-own",
     "file": "src/systems/smithItems.js",
-    "old": "    kitCeiling(it, kit),",
-    "new": "    kitCeiling(it),",
+    "old": "  it.currentCondition = Math.min(kitCeiling(it, kit), it.currentCondition + Math.ceil(it.maxCondition * share)); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's",
+    "new": "  it.currentCondition = Math.min(kitCeiling(it), it.currentCondition + Math.ceil(it.maxCondition * share)); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's",
     "tests": [
       "test/net/craft5_consumables.test.js"
     ]

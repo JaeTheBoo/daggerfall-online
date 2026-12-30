@@ -420,8 +420,8 @@
   {
     "name": "PROF3-piece-tool-life",
     "file": "src/systems/smithItems.js",
-    "old": "    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // FORAGE0 14.7: a tool's quality is its life",
-    "new": "    item.maxCondition = item.currentCondition = 50; // FORAGE0 14.7: a tool's quality is its life",
+    "old": "    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // a tool's quality is its life",
+    "new": "    item.maxCondition = item.currentCondition = 50; // a tool's quality is its life",
     "tests": [
       "test/systems/prof3_client.test.js"
     ]
@@ -438,8 +438,8 @@
   {
     "name": "PROF3-kit-unclamped",
     "file": "src/systems/smithItems.js",
-    "old": "  it.currentCondition = Math.min(\n    kitCeiling(it, kit),\n    it.currentCondition + Math.ceil(it.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n  ); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's",
-    "new": "  it.currentCondition =\n    it.currentCondition + Math.ceil(it.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's",
+    "old": "  it.currentCondition = Math.min(kitCeiling(it, kit), it.currentCondition + Math.ceil(it.maxCondition * share));",
+    "new": "  it.currentCondition = it.currentCondition + Math.ceil(it.maxCondition * share);",
     "tests": [
       "test/systems/prof3_client.test.js"
     ]

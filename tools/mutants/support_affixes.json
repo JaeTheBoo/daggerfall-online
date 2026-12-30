@@ -2,8 +2,8 @@
   {
     "name": "SUPPORT-rolled-with-the-switch-off",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "(!isNewerKind(id) || newAffixesOpen())",
-    "new": "(!isNewerKind(id) || true)",
+    "old": "const kindOpen = (id) => (isToolKind(id) ? toolAffixesOpen() : !isNewerKind(id) || newAffixesOpen());",
+    "new": "const kindOpen = (id) => (isToolKind(id) ? toolAffixesOpen() : !isNewerKind(id) || true);",
     "tests": [
       "test/systems/supportaffixes.test.js"
     ],
@@ -32,7 +32,7 @@
   {
     "name": "SUPPORT-a-legendary-of-three",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (tier === 'legendary') while (item.affixes.length < LEGENDARY_AFFIXES && addProcLine(item, rolls));\n",
+    "old": "  if (tier === 'legendary') while (item.affixes.length < LEGENDARY_AFFIXES && addSpecial(item, rolls));\n",
     "new": "",
     "tests": [
       "test/systems/supportaffixes.test.js"
@@ -632,8 +632,8 @@
   {
     "name": "SUPPORT-gatherer-in-a-gem-vein",
     "file": "server-account/src/professions.js",
-    "old": "const oneMore = gemNode && n.kind !== AMBER_TREE ? 0 : gathererChance(act);",
-    "new": "const oneMore = gathererChance(act);",
+    "old": "  const oneMore = gemNode && n.kind !== AMBER_TREE ? 0 : gathererChance(act, tool.toolGatherer);",
+    "new": "  const oneMore = gathererChance(act, tool.toolGatherer);",
     "tests": [
       "test/server/gemharvest.test.js"
     ],
@@ -642,7 +642,7 @@
   {
     "name": "SUPPORT-gatherer-unrolled",
     "file": "server-account/src/professions.js",
-    "old": "  if (oneMore && dice(rand) < oneMore) qty += 1;",
+    "old": "  if (chanceOf(oneMore, rand)) qty += 1;",
     "new": "  if (oneMore) qty += 1;",
     "tests": [
       "test/server/gemharvest.test.js"

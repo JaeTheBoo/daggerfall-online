@@ -22,8 +22,7 @@ const GEM_BOX = 48;
  *   isLocked: boolean, dye?: number | null, provider: any, held: (key: string) => number, page: Element | null,
  *   rerender: () => void, wake: () => void }} GemCraft */
 
-/** The word under a closed socket: the rank that opens a tool's, or the first material that opens it. @param {GemCraft} craft
- *  @param {number} place */
+/** The word under a closed socket: what opens it. @param {GemCraft} craft @param {number} place */
 function closedWord({ recipe, list }, place) {
   if (recipe.kind === 'tool')
     return t('prof.gem.place.opensAtRank', 'Opens at rank {rank}', { rank: TOOL_PLACE_RANKS[place] });

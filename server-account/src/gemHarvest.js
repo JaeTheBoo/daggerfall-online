@@ -122,8 +122,7 @@ export function gemNodeOf(n, ground) {
  * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
  * Amber stands beside its logs, and the extra low gems of a richer one come last. Its quality's tier sets the rank it
  * asks, and its experience is reckoned at the gatherer's own best tier. `tool` is what the equipped tool gives: a
- * Pick-Axe's Gem Yield and Gem Quality, a Wood-Axe's Yield on the logs and Rare Finds on the Amber's grade. `dice()` is
- * the service's, a unit a call.
+ * Wood-Axe's Rare Finds counts for the Amber's grade. `dice()` is the service's, a unit a call.
  * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
  * @param {{ rank: number, march: boolean, tideMult: number, tool?: ToolGifts }} worker @param {() => number} dice
  */
@@ -155,8 +154,7 @@ export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIF
  * raises the chance, as a Wood-Axe's Rare Finds does at an Amber Tree, and its one favoured type comes more often.
  * @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
  * @param {{ unknowns: boolean, misses: number }} reads @param {{ carry: boolean, tool?: ToolGifts }} page
- * @param {() => number} dice
- * @param {() => string} mintRecordId
+ * @param {() => number} dice @param {() => string} mintRecordId
  */
 export function unknownGemOf(found, { unknowns, misses }, { carry, tool = NO_GIFTS }, dice, mintRecordId) {
   if (!unknowns || !carry) return null;

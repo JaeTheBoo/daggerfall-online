@@ -115,8 +115,7 @@ export function treeClaims({ forest = null, rocks = [] }) {
  * `flat` the forest flat it is (`{ id, group, i, x, y, z }`). A pixel whose forest holds no tree flat stands none.
  * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
  * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
- * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its
- * tables, and what the axe equipped then gave it of Rare spawns.
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js), the axe's Rare spawns with it.
  * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean, rareShare?: number,
  *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
  *   rocks?: number[][], claim?: (x: number, z: number) => any }} p `claim` the forest's, where another law takes trees of it too

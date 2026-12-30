@@ -48,8 +48,8 @@
   {
     "name": "AFFIX-LINES-held-kind-ignored",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (!params) return held.some((a) => a?.id === id) ? 0 : 1;",
-    "new": "  if (!params) return 1;",
+    "old": "  if (!params || AFFIX_KINDS[id].single) return held.some((a) => a?.id === id) ? 0 : 1;",
+    "new": "  if (!params || AFFIX_KINDS[id].single) return 1;",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]

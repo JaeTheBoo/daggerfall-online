@@ -16,14 +16,9 @@ const DOOR = Object.freeze({ x: 49, y: 13, width: 48, height: 12 });
 /** The space between the door's edge and its word. */
 const DOOR_PAD = 3;
 
-/**
- * What the pickers ask of the pack window.
- * @typedef {object} ClassicPack
- * @property {any} entity @property {() => any[]} items the character's pack
- * @property {(picker: any) => void} push puts a list over the pack
- * @property {(tool: any) => void} equip @property {(slot: number) => void} takeOff
- * @property {(kit: any, tool: any) => void} repair @property {(tool: any) => void} look opens the tool's description
- */
+/** What the pickers ask of the pack window: `push` puts a list over it, `look` opens a tool's description.
+ * @typedef {{ entity: any, items: () => any[], push: (picker: any) => void, equip: (tool: any) => void,
+ *   takeOff: (slot: number) => void, repair: (kit: any, tool: any) => void, look: (tool: any) => void }} ClassicPack */
 
 /** Whether the door stands: the character carries a tool, and the list picker's art is there to open.
  *  @param {any[]} items */

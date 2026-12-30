@@ -18,15 +18,9 @@ const ROW_PICTURE = 40;
 /** The words of a slot's repair where the pack has no kit. */
 const noKitText = () => t('gather.tool.noKit', 'A Repair Kit makes it whole, or a smith does.');
 
-/**
- * What the window asks of the pack.
- * @typedef {object} GatheringDeps
- * @property {any} entity @property {() => any[]} items the character's pack
- * @property {(tool: any) => void} equip @property {(slot: number) => void} takeOff
- * @property {(kit: any, tool: any) => void} repair
- * @property {() => string | null} said what the pack said of the last press, or null
- * @property {Element | null} page the window it stands over
- */
+/** What the window asks of the pack: `said` is the pack's words on the last press, `page` the window it stands over.
+ * @typedef {{ entity: any, items: () => any[], equip: (tool: any) => void, takeOff: (slot: number) => void,
+ *   repair: (kit: any, tool: any) => void, said: () => string | null, page: Element | null }} GatheringDeps */
 
 /** A button of the window. @param {string} className @param {string} text @param {() => void} press */
 function pressButton(className, text, press) {

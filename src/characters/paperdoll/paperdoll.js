@@ -1,8 +1,7 @@
 // Paperdoll system data (Characters C5a).
 // 1:1 from Daggerfall Unity (MIT, Daggerfall Workshop):
-//   - EQUIP_SLOTS: ItemEnums.EquipSlots verbatim (the 27-slot classic
-//     table; None = -1, comment names preserved in the source enum), then
-//     the game's own five for gathering tools (gatheringSlots.js).
+//   - EQUIP_SLOTS: ItemEnums.EquipSlots verbatim (the 27-slot classic table;
+//     None = -1), then the game's own five for tools (gatheringSlots.js).
 //   - itemTemplates.json: DFU's Resources/ItemTemplates.txt committed
 //     verbatim (288 templates) - the classic item database. Each
 //     wearable carries its own paperdoll layer via drawOrderOrEffect

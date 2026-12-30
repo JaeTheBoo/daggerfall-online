@@ -263,8 +263,7 @@ export function nodePlacer({ samples, tilemap, locationRect = null, rocks = [], 
  * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
  * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
  * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
- * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its
- * tables, and what the pick equipped then gave it of Rare spawns.
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js), the pick's Rare spawns with it.
  * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean, rareShare?: number,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p

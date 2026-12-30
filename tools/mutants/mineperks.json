@@ -77,8 +77,8 @@
   {
     "name": "MINE-PERKS-surveyed-not-doubled",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
-    "new": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables }) : null;",
+    "old": "  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;",
+    "new": "  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables, rareShare }) : null;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -122,8 +122,8 @@
   {
     "name": "MINE-PERKS-restand-key-herbs-alone",
     "file": "src/scenes/gatherHost.js",
-    "old": "`${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}`",
-    "new": "`${specs('herbalism')[100] ?? ''}|`",
+    "old": "      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}|${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;   // and the net's schools",
+    "new": "      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}||${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;   // and the net's schools",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
