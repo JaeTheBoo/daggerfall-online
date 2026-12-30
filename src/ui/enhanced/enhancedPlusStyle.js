@@ -1125,7 +1125,7 @@ export const REFORGE_CSS = `/* ── LOOT9/LOOT10: THE REFORGE'S WINDOW (ui/ref
 .broker-offer.codex-row, .broker-offer.codex-set { grid-template-columns: minmax(0, 1fr); }
 .broker-offer.codex-set { cursor: default; }
 .broker-offer.imprint-held { cursor: default; }
-.broker-offer.imprint-held > .broker-offer-body { grid-column: 1 / -1; }   /* an imprint held is a count: no picture, no press, its words the whole row */
+.broker-offer.imprint-held > .broker-offer-body { grid-column: 2 / -1; }   /* a gem held has no price and no press: its words take their place */
 .broker-offer.codex-row .broker-set, .broker-offer.codex-set .broker-set { white-space: normal; }   /* a hint and a set's pieces read whole, a phone's too */
 .broker-offer.codex-row:not(.found) .broker-name { color: #8d8270; }
 .broker-offer.codex-gilded { grid-template-columns: minmax(0, 1fr); }   /* GILDED1: the Gilded rung's rows, at the page's head - a Legendary's row's shape */

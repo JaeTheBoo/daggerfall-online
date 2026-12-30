@@ -1,7 +1,7 @@
 // @ts-check
-// The game server's ask of the account service for the gathering tables in force and the share of the enemies' gems
+// The game server's ask of the account service for the gathering tables in force and what the Jewelcrafting switches say
 // (src/net/gsGatherTablesLaw.js). A room's thread keeps the answer as a page does (lootGround.js); the judge's threads
-// are told the share (gemSharePull.js).
+// are told the switches (gemWordPull.js).
 import {
   sealGsGatherTables,
   GS_GATHER_TABLES_PATH,

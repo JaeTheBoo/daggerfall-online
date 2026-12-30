@@ -1,17 +1,17 @@
 // @ts-check
-// The box that says what an imprint does. On the Reforge's Imprint page it opens for each imprint held: under the
+// The box that says what an imprint gem does. On the Reforge's Imprint page it opens for each gem held: under the
 // pointer, on the keys' focus, and on a tap.
 import { bindHudTips, hideHudTip, hudTipShowing, showHudTip } from './hud/hudTip.js';
-import { legendaryById, powerOf, SURVIVAL_OFF_NOTE } from '../systems/loot/lootRarity.js';
-import { survivalOn } from '../systems/survival/switch.js';
+import { legendaryById, powerOf } from '../systems/loot/lootRarity.js';
+import { powerSentence } from '../systems/loot/imprintGemWords.js';
 
-/** The class of a held imprint's row, whose `data-record` names its Legendary. */
+/** The class of a held gem's row: `data-record` names its Legendary, `data-gem-uid` the gem. */
 const HELD_ROW_CLASS = 'imprint-held';
-/** What the hover card's key starts with while it speaks for an imprint. */
+/** What the hover card's key starts with while it speaks for an imprint gem. */
 const KEY_PREFIX = 'imprint:';
 
 /**
- * The words of one imprint's box: its power, the Legendary the power came from, and what the power does.
+ * The words of one gem's box: its power, the Legendary the power came from, and what the power does.
  * @param {string | undefined} recordId the Legendary's record id
  * @returns {{ title: string, meta: string, lines: string[] } | null} null for a record with no power
  */
@@ -19,8 +19,7 @@ export function imprintTip(recordId) {
   const record = recordId ? legendaryById(recordId) : null;
   const power = recordId ? powerOf(recordId) : null;
   if (!record || !power) return null;
-  const offNote = power.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : '';
-  return { title: power.name, meta: record.name, lines: [`${power.text}${offNote}.`] };
+  return { title: power.name, meta: record.name, lines: [powerSentence(record.id)] };
 }
 
 /** Whether any of `row` is in sight inside the list that scrolls it. */
@@ -31,13 +30,13 @@ const isInSight = (/** @type {HTMLElement} */ row, /** @type {HTMLElement} */ li
 };
 
 /**
- * Gives a list's held imprints their boxes.
+ * Gives a list's held imprint gems their boxes.
  * @param {HTMLElement} list the rows' list, which is drawn again with other nodes in it and scrolls
  * @returns {{ follow: () => void, unbind: () => void }} `follow` puts an open box back over its row after a redraw or a
  *   scroll, and closes it when the row is gone or out of sight; `unbind` takes everything down
  */
 export function bindImprintTips(list) {
-  const keyOf = (/** @type {HTMLElement} */ row) => `${KEY_PREFIX}${row.dataset.record}`;
+  const keyOf = (/** @type {HTMLElement} */ row) => `${KEY_PREFIX}${row.dataset.record}:${row.dataset.gemUid ?? ''}`;
   const unbindTips = bindHudTips(list, (target) => {
     const row = target?.closest?.(`.${HELD_ROW_CLASS}`);
     const tip = row ? imprintTip(row.dataset.record) : null;

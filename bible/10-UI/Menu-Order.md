@@ -65,11 +65,11 @@ so a page without one has the window in the middle of the screen. Another piece 
 part in the window's. A screen under 900px wide or 500px high (`CARD_APART_SCREEN`) has no room for the box, so the
 card stays in the window.
 
-**A held imprint says what it does** (`src/ui/imprintTip.js`). Each row of "Your imprints" opens the HUD's hover card
-(`src/ui/hud/hudTip.js`) with its power, its Legendary and the power's whole text: under the pointer, on focus and on
-a tap. The card follows its row through a redraw and a scroll. The page has one hover card, and the HUD that a window
-hides closes it only when it speaks for something in the HUD (`hideHudTipIn`). The classic skin has no hover card of
-its own, so the Reforge lays the rules there (`reforgeSkinCss`).
+**A held imprint gem says what it does** (`src/ui/imprintTip.js`). Each row of "Imprint gems in your pack" opens the
+HUD's hover card (`src/ui/hud/hudTip.js`) with its power, its Legendary and the power's whole text: under the pointer,
+on focus and on a tap. The card follows its row through a redraw and a scroll. The page has one hover card, and the HUD
+that a window hides closes it only when it speaks for something in the HUD (`hideHudTipIn`). The classic skin has no
+hover card of its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 
 ## Rules
 
@@ -92,12 +92,12 @@ its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 - `src/ui/identifyAll.js` - which pieces Identify all takes, for both skins' counters
 - `src/ui/professions/profPages.js` - station tiles
 - `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place, and the card's box
-- `src/ui/imprintTip.js` - what a held imprint does, in a hover card
+- `src/ui/imprintTip.js` - what a held imprint gem does, in a hover card
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits
 - `test/ui/menuorder.test.js` - glyphs, tiles, prices, stations, refused presses, portraits
 - `test/ui/identifyall.test.js` - Identify all on both skins, and the realm's limits on its lot
 - `test/ui/brokerpanes.test.js` - a press leaves the view where it was, and the box beside the Reforge
-- `test/ui/imprinttip.test.js` - a held imprint's hover card
+- `test/ui/imprinttip.test.js` - a held imprint gem's hover card
 - `tools/noticeBoardProbe.mjs` - the board's tabs in Chromium at desktop and phone sizes
 
 ## Open

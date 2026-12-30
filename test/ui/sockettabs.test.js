@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostStations, later, openPage } from '../craftStation.mjs';
+import { freshImprints, rareWeapon } from '../imprintPieces.mjs';
 import { armorOfMaterial, weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { socketKitById } from '../../src/net/socketLaw.js';
 import { createSocketBench } from '../../src/scenes/socketBenchHost.js';
@@ -123,6 +124,19 @@ test('the Sockets tab: a piece, its open and closed sockets, the chance with wha
   page.choice('Leather Cuirass').onclick();
   assert.match(page.text(), /Every socket of this piece is open\./);
   assert.equal(button(page, 'Try for the socket'), undefined);
+  page.close();
+});
+
+test('the Sockets tab: an imprint gem fills one of its piece\'s sockets, so the next try is for the one after it', () => {
+  freshImprints();
+  stand({ items: [Object.assign(rareWeapon('one', { template: CLAYMORE, sockets: [] }), { imprint: 'nightwhisper' })] });
+  const page = openTab('Sockets');
+  assert.deepEqual(wells(page), [
+    ['First socket', 'Holds an imprint gem.'],
+    ['Second socket', 'Closed. The next one to open.'],
+    ['Third socket', 'Closed.'],
+  ]);
+  assert.match(page.text(), /Second Socket Kit, made for this kind of gear: Weapon/);
   page.close();
 });
 

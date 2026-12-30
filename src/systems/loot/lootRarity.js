@@ -105,7 +105,8 @@ import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled ti
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
 import { TRADEOFF_IDS } from './tradeoffPicks.js';
-import { socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
+import { isImprintGem } from './imprintGem.js';
+import { imprintFillsSocket, socketFailsLine, socketMost, validSocketFails } from './socketGear.js';   // how many sockets a piece can have, found and made
 import { strengthRange, isStrength, openGemLists, gemAffixKey, gemPlaceKey, isSpellAffix, enchantmentOfKey, GEM_ENCHANTMENT_KEYS } from './gemAffixes.js';   // what a gem gave a crafted piece, and what a reroll of it may become
 import { tradeoffWords } from './tradeoffWords.js';
 import { pickByWeight } from '../../net/commonDraws.js';
@@ -1339,30 +1340,40 @@ export const powerOf = (id) => (typeof id === 'string' ? (LEGENDARY_POWERS[id] ?
 export const powerIdsOf = (/** @type {any} */ it) => [it?.rarity === 'legendary' ? it.legendary : null, it?.rarity === 'rare' ? it.imprint : null, it?.rarity === 'gilded' ? it.gilded : null];
 /** The power's line on a card and a tooltip: its name and its brief. */
 export const powerLine = (p) => (p?.name && p?.brief ? `${p.name}: ${p.brief}${p.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : ''}` : '');   // LOOT15: a survival power says its reader is off
-/** LOOT10 (bible/06-Systems/Loot-Arc.md section 12): A RARE'S IMPRINT - the power of a Legendary of its own group,
- *  taken at the Reforge (systems/loot/lootCodex.js imprintPiece; lootPowers.js wornPowers reads it as the Legendary's own).
- *  Its card's line: "Imprint: Silent Death (of Nightwhisper) - ..."; '' for none. */
+/** A Rare's imprint: the power of a Legendary of its own group, out of the imprint gem set in it (lootImprint.js).
+ *  lootPowers.js wornPowers reads it as the Legendary's own. Its card's line, or '' for none. */
 export function imprintLine(item) {
   if (item?.rarity !== 'rare' || typeof item.imprint !== 'string') return '';
   const rec = legendaryById(item.imprint);
   const p = powerOf(item.imprint);
   return rec && p?.name ? `Imprint: ${p.name} (of ${rec.name})${p.brief ? ` - ${p.brief}` : ''}` : '';
 }
-/** AUDIT LOOT F1: WHETHER A POWER CAN WORK ON A PIECE - Chain Lightning arcs off an arrow (lootPowers.js lootStrike: a
- *  weapon of the Archery skill, the Thunderlock's too) and Earthshaker shakes off a melee blow (any other weapon); KETCH's
- *  Hammerfall and Broadside answer a shot alone, as the chain does; every other power works on any piece of its group. The imprint offers and the wire takes no power its piece could not use. */
+/** The powers that need more of a piece than its group, by their kind: three answer an arrow or a shot, one shakes off
+ *  a melee blow, and one answers a hood. */
+const POWER_NEEDS = Object.freeze({
+  chain: 'shot',
+  hammerfall: 'shot',
+  broadside: 'shot',
+  quake: 'melee',
+  hood: 'hood',
+});
+/** What a power needs of its piece besides the group: 'shot', 'melee', 'hood' or null. @param {any} power */
+export const powerNeedOf = (power) => POWER_NEEDS[power?.kind] ?? null;
+/** Whether a power can work on a piece of its group. An imprint gem is offered, set and taken off the wire by it. */
 export function powerFits(item, power) {
   if (!item || !power) return false;
+  const need = powerNeedOf(power);
+  if (need === 'hood') return hoodCapable(item);
+  if (!need) return true;
   const shoots = item.group === 'Weapons' && weaponSkillUsed(item.templateIndex) === SKILLS.Archery;
-  if (power.kind === 'chain' || power.kind === 'hammerfall' || power.kind === 'broadside') return shoots;   // KETCH: the Ketch's two ring and mark off a shot
-  if (power.kind === 'quake') return item.group === 'Weapons' && !shoots;
-  if (power.kind === 'hood') return hoodCapable(item);   // LOOT15: Unseen answers a hood, and a garment with none never raises one
-  return true;
+  return need === 'shot' ? shoots : item.group === 'Weapons' && !shoots;
 }
-/** LOOT10: an imprint only as the Reforge makes one - on a Rare, a Legendary record of the piece's own group, with a
- *  power the piece can use (AUDIT LOOT F1) - or none at all. The wire's cross-check (systems/loot/loot.js validLootItem): a
- *  forged one is no item. */
-export const validImprint = (item) => item?.imprint === undefined
+/** An imprint only as the game makes one: on a Rare, a Legendary of the piece's own group with a power the piece can use,
+ *  or none at all. On an imprint gem, any Legendary with a power, and never none. The wire refuses a forged one
+ *  (loot.js validLootItem). */
+export const validImprint = (item) => isImprintGem(item)
+  ? typeof item.imprint === 'string' && !!legendaryById(item.imprint) && !!powerOf(item.imprint)
+  : item?.imprint === undefined
   || (item.rarity === 'rare' && typeof item.imprint === 'string' && recordFitsGroup(legendaryById(item.imprint), item) && powerFits(item, powerOf(item.imprint)));   // LOOT15: a garment's of either cut
 
 /** DFU-shaped, but not DFU's - the pool is the port's own, so it is
@@ -2095,11 +2106,19 @@ export function socketCap(item) {
   if (item?.rarity === 'rare' || item?.rarity === 'legendary') return most;
   return item?.rarity === 'magic' && item.group === 'Weapons' ? Math.min(1, most) : 0;
 }
-/** GEM1: A PIECE'S SOCKETS, in order - the list, or LOOT20's one string as a list of one; none for a piece without. */
+/** A piece's sockets that wait or hold a gem, in order: the list, or an old piece's one string as a list of one. The
+ *  socket its imprint gem fills is not among them. A piece imprinted before imprints were gems may have one empty socket
+ *  too many: that is the one its imprint fills, so it is left out. */
 export function socketsOf(item) {
-  if (Array.isArray(item?.sockets)) return item.sockets;
-  return SOCKET_VALUES.includes(item?.socket) ? [item.socket] : [];
+  const list = Array.isArray(item?.sockets) ? item.sockets : SOCKET_VALUES.includes(item?.socket) ? [item.socket] : [];
+  if (!imprintFillsSocket(item)) return list;
+  const room = socketMost(item) - 1;
+  const left = [...list];
+  while (left.length > room && left.includes(SOCKET_EMPTY)) left.splice(left.lastIndexOf(SOCKET_EMPTY), 1);
+  return left;
 }
+/** How many sockets a piece has: socketsOf's, and the one its imprint gem fills. @param {any} item */
+export const socketCount = (item) => socketsOf(item).length + (imprintFillsSocket(item) ? 1 : 0);
 /** Lay a socket list on a piece, in place: an old piece's one string goes, and the list is the piece's from now on.
  *  @param {any} item @param {string[]} list */
 export function writeSockets(item, list) {
@@ -2205,7 +2224,7 @@ export function unsetGem(item, at = null) {
  *  can have, every value a socket's - and the gems' lines one a set socket, in the sockets' order, each exactly its
  *  gem's own line for this piece. Its failed tries are ones the next socket could have had. */
 export function validSocket(item) {
-  if (!validSocketFails(item, socketsOf(item).length)) return false;
+  if (!validSocketFails(item, socketCount(item))) return false;
   const gems = (Array.isArray(item?.affixes) ? item.affixes : []).filter((a) => a?.gem != null);
   if (item?.socket == null && item?.sockets == null) return gems.length === 0;
   if (item.socket != null && item.sockets != null) return false;
@@ -2221,9 +2240,13 @@ export function validSocket(item) {
     return !!want && a.gem === g && a.id === want.id && a.param === want.param && a.value === want.value;
   });
 }
+/** Whether a piece has the socket that only Rare clothing has, for an imprint gem and no other, with none in it yet.
+ *  @param {any} item */
+export const hasOpenClothSocket = (item) => item?.rarity === 'rare' && isGarment(item) && typeof item.imprint !== 'string';
 /** The card's word for the empty sockets: "Socket: empty" for one, "Sockets: 2 empty" for more, or null (a set gem's
  *  line says itself - "Ruby: ..."). */
 export function socketLine(item) {
+  if (hasOpenClothSocket(item)) return t('loot.socket.cloth', 'Socket for an Imprint Gem: empty');
   const n = emptySockets(item);
   return n === 1 ? 'Socket: empty' : n > 1 ? `Sockets: ${n} empty` : null;
 }

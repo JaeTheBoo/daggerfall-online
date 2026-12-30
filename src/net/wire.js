@@ -1267,7 +1267,7 @@ export const CELL_OLD_REASON = 'old cells';
  *  a container without it, and every peer landed that. A loot room's hello says it (`ll`); while `lootDoor` is on
  *  (net/relayCfg.js) the relay refuses a hello there that says less or none (LOOT_OLD_REASON). It moves, and RELAY_VERSION
  *  with it, when the item law takes a piece an older law refuses. */
-export const LOOT_HELLO_LAW = 3;   // 2: the Hand Wraps (563); 3: crafted gear made with gems, a third socket or failed tries on a piece, Unknown Gems (1932 to 1935), Socket Kits (1936 to 1941), the Unburdened affix and the affixes that add no damage, a found piece's trade-off or chaos mark, and an enchanted Legendary or Aetheric piece
+export const LOOT_HELLO_LAW = 3;   // 2: the Hand Wraps (563); 3: crafted gear made with gems, a third socket or failed tries on a piece, Unknown Gems (1932 to 1935), Socket Kits (1936 to 1941), the Unburdened affix and the affixes that add no damage, a found piece's trade-off or chaos mark, and an enchanted Legendary or Aetheric piece, and Imprint Gems (1946)
 /** The most `ll` a hello may say - a later build's number, read; past it, read as none. */
 export const LOOT_HELLO_LAW_WIRE_MAX = 65535;
 /** LOOT-DOOR: the rooms whose words carry a shared list - a world room's acts (a container) and a cell's or a world

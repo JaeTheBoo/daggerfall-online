@@ -60,6 +60,7 @@ import { workStation } from '../net/stationLaw.js';
 import { workDoneText, workHeldText, workStationOf } from './workStations.js';
 import { createGemBench } from './gemBenchHost.js';
 import { createGemReturn } from './gemReturnHost.js';
+import { createImprintTurn } from './imprintTurnHost.js';
 import { createSocketBench } from './socketBenchHost.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
@@ -184,7 +185,9 @@ export function createProfessionsHost(host) {
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
       const recordLacks = createRecordLacks(realmSession);
       onToolsChanged(playerEntity, () => saveSoon.changed());   // the home signs what the equipped tool gives by the save it holds
-      createGemReturn({ player: playerEntity, say: (text) => townTalk.say(text), changed: () => saveSoon.changed() }).start();
+      const packWatch = { player: playerEntity, say: (text) => townTalk.say(text), changed: () => saveSoon.changed() };
+      createGemReturn(packWatch).start();
+      createImprintTurn(packWatch).start();
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
       setProfessionsPages({

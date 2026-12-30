@@ -29,7 +29,7 @@ import {
   returnSetGems,
 } from '../reforge.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
-import { imprintRefusal, imprintGainRefusal } from '../loot/lootCodex.js';
+import { imprintMakeRefusal, imprintSetRefusal, makeImprintGem, setImprintGem, turnOldImprints } from '../loot/lootImprint.js';
 import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
@@ -137,6 +137,31 @@ export async function gemReturnAsk(entity, item) {
 }
 
 /**
+ * An imprint gem set in a piece (loot/lootImprint.js setImprintGem): asked of the realm where it holds them, else done
+ * on the page. Answers `{ ok }`, with `reason` or the realm's `text` for a refusal.
+ * @param {any} entity @param {any} item @param {any} gem
+ * @returns {Promise<{ ok: boolean, reason?: string, text?: string }>}
+ */
+export async function imprintSetAsk(entity, item, gem) {
+  if (!craftServed(item)) return setImprintGem(item, gem, entity);
+  if (!uidOk(gem)) return { ok: false, text: unnamedText() };
+  return pressed(entity, 'imprintSet', item, { g: gem.uid }, imprintSetRefusal(item, gem));
+}
+
+/**
+ * Some of the imprints held as a count turned into bound gems (loot/lootImprint.js turnOldImprints): by the realm where
+ * it holds the character, else on the page. Answers how many, 0 where none was turned. @param {any} entity
+ */
+export async function imprintTurnAsk(entity) {
+  if (!craftServed()) {
+    const turned = turnOldImprints(entity);
+    return turned.ok ? turned.count : 0;
+  }
+  const out = await askCraft(entity, 'imprintTurn', {});
+  return out.ok ? (out.pc?.n?.length ?? 0) : 0;
+}
+
+/**
  * The Reforge's presses (ui/reforgeWindow.js deps) asked of the realm where acts go through a home, each answering
  * a promise of what its own function answers; offline `deps` stand as the host built them. The payer is the host's.
  * @param {any} deps
@@ -182,22 +207,13 @@ export function craftPresses(deps) {
           },
         }
       : {}),
-    ...(deps.imprint
-      ? {
-          imprint: (/** @type {any} */ item, /** @type {string} */ id) =>
-            named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),
-        }
-      : {}),
-    ...(deps.imprintGain
-      ? {
-          /** A Legendary destroyed for one imprint of its power: `recordId` the record it gave, read before it goes. */
-          imprintGain: (/** @type {any} */ item) => {
-            if (!named(item)) return deps.imprintGain(item);
-            const recordId = item?.legendary;
-            return pressedBy('imprintGain', item, {}, imprintGainRefusal(item), () => ({ recordId }));
-          },
-        }
-      : {}),
+    /** A Legendary made into an imprint gem, its power in a gem of `stoneId`. */
+    imprintMake: (/** @type {any} */ item, /** @type {string} */ stoneId) =>
+      named(item)
+        ? pressedBy('imprintMake', item, { g: stoneId }, imprintMakeRefusal(item, stoneId, who()))
+        : makeImprintGem(item, stoneId, who()),
+    /** An imprint gem set in a Rare. */
+    imprintSet: (/** @type {any} */ item, /** @type {any} */ gem) => imprintSetAsk(who(), item, gem),
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),
     salvageAll: (/** @type {any[]} */ pieces) => salvageAsk(who(), pieces),

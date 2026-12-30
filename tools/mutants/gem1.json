@@ -38,8 +38,8 @@
   {
     "name": "GEM1-the-string-unread",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  return SOCKET_VALUES.includes(item?.socket) ? [item.socket] : [];",
-    "new": "  return [];",
+    "old": "  const list = Array.isArray(item?.sockets) ? item.sockets : SOCKET_VALUES.includes(item?.socket) ? [item.socket] : [];\n  if (!imprint",
+    "new": "  const list = Array.isArray(item?.sockets) ? item.sockets : [];\n  if (!imprint",
     "tests": [
       "test/systems/gem1_sockets.test.js",
       "test/systems/loot20_sockets.test.js"
@@ -545,8 +545,8 @@
   {
     "name": "GEM3-the-wells-ignore-the-switch",
     "file": "src/ui/socketWells.js",
-    "old": "  if (!lootRarityOn()) return null;\n  const list = socketsOf(item);",
-    "new": "  const list = socketsOf(item);",
+    "old": "  if (!lootRarityOn()) return null;\n  const list = socketsShown(item);",
+    "new": "  const list = socketsShown(item);",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ]
@@ -554,7 +554,7 @@
   {
     "name": "GEM3-every-pip-empty",
     "file": "src/ui/socketWells.js",
-    "old": "    const i = el('i', v === SOCKET_EMPTY ? null : 'set');",
+    "old": "    const i = el('i', grade ? 'set' : null);",
     "new": "    const i = el('i', null);",
     "tests": [
       "test/systems/gem1_sockets.test.js"

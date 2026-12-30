@@ -351,7 +351,7 @@
   {
     "name": "GEM-SOCKETS-an-open-setting-closed",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (marks.includes('setting') && !socketsOf(item).length) out.push('socket');\n",
+    "old": "  if (marks.includes('setting') && !socketCount(item)) out.push('socket');\n",
     "new": "",
     "tests": [
       "test/net/gemcraft_piece.test.js"

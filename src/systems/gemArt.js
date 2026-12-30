@@ -3,13 +3,20 @@
 // a geode for each Unknown Gem, and a jeweler's case for each Socket Kit. gemPictures.json names each photograph, its author, its licence and the edits.
 // systems/worldTick.js installs them. The game server runs that boot too: there they are registered and never fetched.
 //
-// A Perfect gem has a small star on it, cut from Daggerfall's own spell stars. Those are the player's data and never
-// ship, so the star is laid on here as the picture loads.
+// Two pictures use Daggerfall's own art, which is the player's data and never ships, so they are made as they load: the
+// small star on a Perfect gem, cut from its spell stars, and an imprint gem, its cut stone in the colour of a power.
 import { addVendorTextures, decodePng, vendorTextureCount } from './textureReplacement.js';
 import { composeDerivedPicture } from '../formats/derivedTexture.js';
 import { fetchSiteArt, siteArtUrl } from './siteArt.js';
 import { ALL_GEM_IDS, gemGrade, gemKind } from './loot/gemGrades.js';
-import { GEM_PICTURE_ARCHIVE, gemPictureRecord, socketKitPictureRecord, unknownGemPictureRecord } from './loot/gemPicture.js';
+import {
+  GEM_PICTURE_ARCHIVE,
+  IMPRINT_GEM_TINTS,
+  gemPictureRecord,
+  imprintGemPictureRecord,
+  socketKitPictureRecord,
+  unknownGemPictureRecord,
+} from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
 
 /** The folder under the site's root the pictures are served from. */
@@ -61,6 +68,72 @@ export function withPerfectStar(gem, stars) {
   return { width: gem.width, height: gem.height, data };
 }
 
+/** The stone every imprint gem is drawn as, in the player's data: a clear cut stone (a texture's archive, record and
+ *  frame). */
+export const IMPRINT_STONE = Object.freeze(/** @type {[number, number, number]} */ ([216, 10, 0]));
+/** How far a tint goes at the stone's darkest pixel, as a share of itself, and at its brightest, as a share of the way to
+ *  white. */
+const TINT_SHADE = 0.4;
+const TINT_SHINE = 0.75;
+/** Where the tint itself stands between the two. */
+const TINT_AT = 0.6;
+
+/** How bright a pixel is, 0 to 255. @param {Uint8Array | Uint8ClampedArray} data @param {number} at its first byte */
+const brightness = (data, at) => 0.299 * data[at] + 0.587 * data[at + 1] + 0.114 * data[at + 2];
+
+/**
+ * A stone in another colour, its cut and its shine kept.
+ * @param {{ width: number, height: number, data: Uint8Array | Uint8ClampedArray }} stone top-down RGBA
+ * @param {readonly [number, number, number]} tint
+ */
+export function tintedStone(stone, tint) {
+  const data = new Uint8Array(stone.data);
+  let darkest = 255,
+    brightest = 0;
+  for (let at = 0; at < data.length; at += 4) {
+    if (data[at + 3] === 0) continue;
+    darkest = Math.min(darkest, brightness(data, at));
+    brightest = Math.max(brightest, brightness(data, at));
+  }
+  for (let at = 0; at < data.length; at += 4) {
+    if (data[at + 3] === 0) continue;
+    const place = (brightness(data, at) - darkest) / Math.max(1, brightest - darkest);
+    for (let channel = 0; channel < 3; channel++) {
+      const full = tint[channel];
+      const shaded =
+        place < TINT_AT
+          ? full * (TINT_SHADE + ((1 - TINT_SHADE) * place) / TINT_AT)
+          : full + ((255 - full) * TINT_SHINE * (place - TINT_AT)) / (1 - TINT_AT);
+      data[at + channel] = Math.round(shaded);
+    }
+  }
+  return { width: stone.width, height: stone.height, data };
+}
+
+/** The imprint gems' pictures: the plain stone, and one in each power's colour. */
+const IMPRINT_ART = Object.freeze([
+  Object.freeze({ record: imprintGemPictureRecord(null), tint: null }),
+  ...Object.entries(IMPRINT_GEM_TINTS).map(([id, tint]) =>
+    Object.freeze({ record: imprintGemPictureRecord(id), tint }),
+  ),
+]);
+
+/** The imprint gems' entries for the texture door. */
+const imprintEntries = () =>
+  IMPRINT_ART.map(({ record, tint }) => ({
+    archive: GEM_PICTURE_ARCHIVE,
+    record,
+    frame: 0,
+    fileName: `imprint-gem-${record}`,
+    standIn: true,
+    build: async (
+      /** @type {{ classicRgba: (archive: number, record: number, frame: number) => Promise<any> }} */ player,
+    ) => {
+      const stone = await player.classicRgba(...IMPRINT_STONE);
+      return tint && stone?.width ? tintedStone(stone, tint) : stone;
+    },
+  }));
+
 /** A picture's bytes off the site. @param {string} file */
 const fetchPicture = (file) => fetchSiteArt(`${GEM_ART_DIR}/${file}`);
 
@@ -74,8 +147,8 @@ let installed = false;
 export function installGemArt({ fetchBytes = fetchPicture } = {}) {
   if (installed && vendorTextureCount() > 0) return 0;
   installed = true;
-  return addVendorTextures(
-    GEM_ART.map(({ file, record, grade }) => {
+  return addVendorTextures([
+    ...GEM_ART.map(({ file, record, grade }) => {
       const entry = { archive: GEM_PICTURE_ARCHIVE, record, frame: 0, fileName: file, standIn: true };
       if (grade !== 'perfect') return { ...entry, load: () => fetchBytes(file) };
       return {
@@ -91,5 +164,6 @@ export function installGemArt({ fetchBytes = fetchPicture } = {}) {
         },
       };
     }),
-  );
+    ...imprintEntries(),
+  ]);
 }

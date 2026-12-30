@@ -457,6 +457,7 @@ test("the switches: veins shut to everyone at off, to all but developers at dev,
           newAffixes: true,
           harderEnemies: true,
           toolAffixes: true,
+          imprintGems: true,
         },
         `${state}`,
       );

@@ -19659,6 +19659,226 @@
   "tr": "56adb2c271fc",
   "by": "claude-in-session"
  },
+ "imprint.choose.none": {
+  "en": "72451b69812f",
+  "tr": "aa572c18261a",
+  "by": "claude-in-session"
+ },
+ "imprint.gem.goesIn": {
+  "en": "58cfb341bc38",
+  "tr": "7335ae33ecc3",
+  "by": "claude-in-session"
+ },
+ "imprint.gem.name": {
+  "en": "890e82963e7a",
+  "tr": "4616bbba3d50",
+  "by": "claude-in-session"
+ },
+ "imprint.gem.power": {
+  "en": "c0f6361d866d",
+  "tr": "b36ae4bf4d2a",
+  "by": "claude-in-session"
+ },
+ "imprint.lost": {
+  "en": "452421ae79da",
+  "tr": "eb624acec443",
+  "by": "claude-in-session"
+ },
+ "imprint.lostMany": {
+  "en": "3aba741e72be",
+  "tr": "50a933108aab",
+  "by": "claude-in-session"
+ },
+ "imprint.make.ask": {
+  "en": "50bfdffbbfba",
+  "tr": "aa9e2ac824e0",
+  "by": "claude-in-session"
+ },
+ "imprint.make.done": {
+  "en": "489ee017d66c",
+  "tr": "5eb590487a22",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.accessory": {
+  "en": "34848bc3f61c",
+  "tr": "495bdebc4128",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.armour": {
+  "en": "3ae8c33c1311",
+  "tr": "ad22b186aa40",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.clothing": {
+  "en": "5999c3b313b4",
+  "tr": "b77da7d9f7a4",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.hood": {
+  "en": "0c662574a52f",
+  "tr": "695f24112435",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.melee": {
+  "en": "71c3e4e93cae",
+  "tr": "04776b43453a",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.shot": {
+  "en": "93787a626a45",
+  "tr": "e61076cdfd35",
+  "by": "claude-in-session"
+ },
+ "imprint.piece.weapon": {
+  "en": "779b64f5b854",
+  "tr": "530deb649348",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.fit": {
+  "en": "fd4b1d07749c",
+  "tr": "9ab49234216d",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.gem": {
+  "en": "ac084234e3aa",
+  "tr": "d2d43484a05a",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.gemLocked": {
+  "en": "60dcd70c311e",
+  "tr": "bba4eb8acdef",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.gems": {
+  "en": "c1bca0f80fc3",
+  "tr": "9f2c7af9108c",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.gold": {
+  "en": "0147cbf943b7",
+  "tr": "2dff71726a63",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.gone": {
+  "en": "3e5bb4ce3bc3",
+  "tr": "d2e6b02029da",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.held": {
+  "en": "c9ea4da1859f",
+  "tr": "a265e7e1f2cd",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.heldSet": {
+  "en": "894ceb3204b7",
+  "tr": "0bb30c690b2d",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.imprinted": {
+  "en": "8ee15654b5e1",
+  "tr": "7d92de51b6da",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.locked": {
+  "en": "df7709c96937",
+  "tr": "b5077cece99f",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.noPower": {
+  "en": "7521ad43ac27",
+  "tr": "31a89421e021",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.off": {
+  "en": "892c9bcb6d2d",
+  "tr": "d502827aa2d4",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.other": {
+  "en": "dd9256483c37",
+  "tr": "8c1d6bec6ef9",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.quest": {
+  "en": "15982b6f5e42",
+  "tr": "683494366f74",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.rare": {
+  "en": "dff73cd6bd8a",
+  "tr": "8c7f9fad895a",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.shards": {
+  "en": "0a5dd1e87c64",
+  "tr": "c5a6ed01fba7",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.shut": {
+  "en": "09a8a6cf149e",
+  "tr": "54f9cef29a30",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.socket": {
+  "en": "03b60fb76d90",
+  "tr": "0cf8d07865b3",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.stone": {
+  "en": "0d1079e49535",
+  "tr": "8834eb128b8d",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.unknown": {
+  "en": "1d55c5783287",
+  "tr": "1ce7451d59c2",
+  "by": "claude-in-session"
+ },
+ "imprint.refusal.worn": {
+  "en": "cdb49527f31e",
+  "tr": "9416212b572e",
+  "by": "claude-in-session"
+ },
+ "imprint.set.ask": {
+  "en": "2b9b35d27ad6",
+  "tr": "8e4cffda4a37",
+  "by": "claude-in-session"
+ },
+ "imprint.set.askBinds": {
+  "en": "034f302ba191",
+  "tr": "6c5e90e2fdbc",
+  "by": "claude-in-session"
+ },
+ "imprint.set.askGood": {
+  "en": "69b532d503e3",
+  "tr": "4bf6050f5ad8",
+  "by": "claude-in-session"
+ },
+ "imprint.set.done": {
+  "en": "fffe09abe675",
+  "tr": "b92c10b27cdf",
+  "by": "claude-in-session"
+ },
+ "imprint.set.in": {
+  "en": "7d91cf34d583",
+  "tr": "d289e7ff0485",
+  "by": "claude-in-session"
+ },
+ "imprint.set.inPiece": {
+  "en": "3774ce6fe93c",
+  "tr": "0adef8ad5cb8",
+  "by": "claude-in-session"
+ },
+ "imprint.set.yes": {
+  "en": "945c9682ffe4",
+  "tr": "b4ea4179e885",
+  "by": "claude-in-session"
+ },
+ "imprint.turned": {
+  "en": "f72a5ba812c1",
+  "tr": "3acb703d66ec",
+  "by": "claude-in-session"
+ },
  "input.action.decorate": {
   "en": "2d5e538afa16",
   "tr": "2f03e9575427",
@@ -19842,11 +20062,6 @@
  "inventory.batch.hint": {
   "en": "ff87bd9f01fb",
   "tr": "bcb94b997900",
-  "by": "claude-in-session"
- },
- "inventory.batch.keep": {
-  "en": "466fc492747c",
-  "tr": "e8381c0441d6",
   "by": "claude-in-session"
  },
  "inventory.batch.kept": {
@@ -22612,6 +22827,11 @@
  "loot.say.titansMending": {
   "en": "27fdec28b803",
   "tr": "f724017adfdb",
+  "by": "claude-in-session"
+ },
+ "loot.socket.cloth": {
+  "en": "59c5ff3562a0",
+  "tr": "2ca1cfa0c409",
   "by": "claude-in-session"
  },
  "loot.tool.legend.abeceanHaul": {
@@ -40904,6 +41124,11 @@
   "tr": "15e155063536",
   "by": "claude-in-session"
  },
+ "prof.sockets.imprint": {
+  "en": "e0ab613cf6da",
+  "tr": "bdabc7ed8893",
+  "by": "claude-in-session"
+ },
  "prof.sockets.kept": {
   "en": "04bce0891562",
   "tr": "9a2805f17aad",
@@ -43914,99 +44139,14 @@
   "tr": "9321af2256b5",
   "by": "claude-in-session"
  },
- "reforge.gain.ask": {
-  "en": "f03898bd8da3",
-  "tr": "31c010414cd1",
-  "by": "claude-in-session"
- },
  "reforge.gain.confirm": {
   "en": "5bda08d5b5d3",
   "tr": "7ebbc0db4685",
   "by": "claude-in-session"
  },
- "reforge.gain.done": {
-  "en": "da2e5a58c381",
-  "tr": "4b5b8213ebdc",
-  "by": "claude-in-session"
- },
- "reforge.gain.head": {
-  "en": "5669777ac88f",
-  "tr": "32eef1e29cd7",
-  "by": "claude-in-session"
- },
- "reforge.gain.press": {
-  "en": "6319a7a269eb",
-  "tr": "cfa0dfb8b134",
-  "by": "claude-in-session"
- },
- "reforge.gain.pressFrom": {
-  "en": "089b7fce95d7",
-  "tr": "91f9d1316430",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.gems": {
-  "en": "c1bca0f80fc3",
-  "tr": "9f2c7af9108c",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.gone": {
-  "en": "3e5bb4ce3bc3",
-  "tr": "d2e6b02029da",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.held": {
-  "en": "c9ea4da1859f",
-  "tr": "a265e7e1f2cd",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.locked": {
-  "en": "df7709c96937",
-  "tr": "b5077cece99f",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.not": {
-  "en": "3b49916fbfae",
-  "tr": "94d44d81ab0e",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.off": {
-  "en": "892c9bcb6d2d",
-  "tr": "d502827aa2d4",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.quest": {
-  "en": "15982b6f5e42",
-  "tr": "683494366f74",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.unknown": {
-  "en": "1d55c5783287",
-  "tr": "1ce7451d59c2",
-  "by": "claude-in-session"
- },
- "reforge.gain.refusal.worn": {
-  "en": "cdb49527f31e",
-  "tr": "9416212b572e",
-  "by": "claude-in-session"
- },
- "reforge.gain.refused": {
-  "en": "2c635bba6451",
-  "tr": "7755fe12c49c",
-  "by": "claude-in-session"
- },
- "reforge.gain.word.cannot": {
-  "en": "ee1f6d4db97c",
-  "tr": "a8f0a3b2df86",
-  "by": "claude-in-session"
- },
  "reforge.gain.word.unknown": {
   "en": "8dd12174b98f",
   "tr": "1fbb30bba571",
-  "by": "claude-in-session"
- },
- "reforge.gain.word.worn": {
-  "en": "cafe5884febc",
-  "tr": "5015731f9b7d",
   "by": "claude-in-session"
  },
  "reforge.imbue.ask": {
@@ -44054,34 +44194,74 @@
   "tr": "3db477d1c535",
   "by": "claude-in-session"
  },
- "reforge.imprint.held": {
-  "en": "8267ff9d71d4",
-  "tr": "152a876bf60a",
+ "reforge.imprint.bound": {
+  "en": "eddda66e98da",
+  "tr": "683029ba7a89",
   "by": "claude-in-session"
  },
- "reforge.imprint.heldHead": {
-  "en": "c843b9eaa925",
-  "tr": "5a6ac014a0a2",
+ "reforge.imprint.closed": {
+  "en": "88d86b7721d5",
+  "tr": "35812d644128",
   "by": "claude-in-session"
  },
- "reforge.imprint.heldNone": {
-  "en": "6843330b0a5c",
-  "tr": "d7ce95859dd2",
+ "reforge.imprint.gems": {
+  "en": "b0c8966c5300",
+  "tr": "ab91a99d0830",
   "by": "claude-in-session"
  },
- "reforge.imprint.heldRow": {
-  "en": "143a55f978b9",
-  "tr": "62b923767277",
+ "reforge.imprint.has": {
+  "en": "8138a5bab6c6",
+  "tr": "637c56d9ef95",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.legendaries": {
+  "en": "5669777ac88f",
+  "tr": "32eef1e29cd7",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.make": {
+  "en": "6c1932b4ca8d",
+  "tr": "eef75c9d2468",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.makeNote": {
+  "en": "0b06987ddde2",
+  "tr": "5b3b8a7955a8",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.noLegendary": {
+  "en": "42c76b0ee80b",
+  "tr": "2fef8c664b6f",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.noRare": {
+  "en": "126450ee858a",
+  "tr": "b1998c3586ad",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.noRoom": {
+  "en": "8b6f550c16f1",
+  "tr": "842f987c6d8a",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.noSocket": {
+  "en": "d1ed59574e39",
+  "tr": "cb6cb12d738d",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.noStone": {
+  "en": "fdaaa0067874",
+  "tr": "334a9602f73e",
   "by": "claude-in-session"
  },
  "reforge.imprint.none": {
-  "en": "c47aaf6de94e",
-  "tr": "7405daf5b2ac",
+  "en": "5705cde8e559",
+  "tr": "b47c77a351e7",
   "by": "claude-in-session"
  },
- "reforge.imprint.note": {
-  "en": "71b1a999223f",
-  "tr": "c0d327bf51f8",
+ "reforge.imprint.of": {
+  "en": "47517487717e",
+  "tr": "ad03119324bd",
   "by": "claude-in-session"
  },
  "reforge.imprint.once": {
@@ -44094,9 +44274,24 @@
   "tr": "d2e611dfaea0",
   "by": "claude-in-session"
  },
- "reforge.imprint.raresNone": {
-  "en": "8c1331fc2b1f",
-  "tr": "bedf10398761",
+ "reforge.imprint.room": {
+  "en": "96dd35ab430e",
+  "tr": "78b0683e9abe",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.set": {
+  "en": "4cca01a70829",
+  "tr": "f273a76858b9",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.setNote": {
+  "en": "0585684713be",
+  "tr": "85393cdbd62f",
+  "by": "claude-in-session"
+ },
+ "reforge.imprint.setSure": {
+  "en": "14c852aefe31",
+  "tr": "6a9d6ad5eecd",
   "by": "claude-in-session"
  },
  "reforge.note": {
@@ -44117,11 +44312,6 @@
  "reforge.refusal.online": {
   "en": "4185a4521fd6",
   "tr": "c874473718b3",
-  "by": "claude-in-session"
- },
- "reforge.refusal.unheld": {
-  "en": "b9fdc7d42014",
-  "tr": "215d9ce66e27",
   "by": "claude-in-session"
  },
  "report.again": {

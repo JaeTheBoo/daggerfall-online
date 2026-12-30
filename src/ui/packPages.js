@@ -1,8 +1,8 @@
 // The enhanced pack's pages. DFU's window has four tabs (Weapons & Armor, Magic, Clothing & Misc, Ingredients), and the
 // classic pack keeps them (nativeInventory.js filterByTab); the enhanced pack has the ten a player looks for.
 // An enchanted piece is on Magic whatever it is, as DFU files it, and that is asked first. Gems holds the gems, though DFU
-// counts them as ingredients, and what goes with them: Unknown Gems and Socket Kits. Valuables holds the jewellery,
-// the deeds, the paintings, the wallet and the gates' stones, and Misc the rest, the horse and the cart with them.
+// counts them as ingredients, and what goes with them: Unknown Gems, imprint gems and Socket Kits. Valuables holds the
+// jewellery, the deeds, the paintings, the wallet and the gates' stones, and Misc the rest, the horse and the cart too.
 // The pages are a partition: every item not worn is on exactly one, and together they hold what DFU's four tabs hold.
 
 import { isEquipped } from '../systems/equip.js';
@@ -15,6 +15,7 @@ import { isWalletItem } from '../systems/walletItem.js'; // WALLET1: the wallet 
 import { gemKindOf } from '../systems/loot/lootRarity.js';
 import { isUnknownGem } from '../net/unknownGemLaw.js';
 import { isSocketKit } from '../systems/socketKitItems.js';
+import { isImprintGem } from '../systems/loot/imprintGem.js';
 
 /** The pages, in the order the spine shows them: [id, label]. */
 export const PACK_PAGES = Object.freeze([
@@ -45,7 +46,7 @@ export function pageOf(it) {
   if (g === 'Armor') return 'armor';
   if (CLOTHING.has(g)) return 'clothing';
   if (g === 'UselessItems1' && it.templateIndex === POTION_TEMPLATE_INDEX) return 'potions';
-  if (gemKindOf(it) || isUnknownGem(it) || isSocketKit(it)) return 'gems'; // before the ingredient test: DFU's gem is one
+  if (gemKindOf(it) || isUnknownGem(it) || isImprintGem(it) || isSocketKit(it)) return 'gems'; // before the ingredient test: DFU's gem is one
   // WALLET1: the wallet and the letter of credit, though both are DFU's miscellany (UselessItems2; MiscItems 275) - the
   // letter's group alone filed it under misc while this page's own words promised it here
   if (VALUABLES.has(g) || isWalletItem(it) || (g === 'MiscItems' && it.templateIndex === LETTER_OF_CREDIT_TEMPLATE))

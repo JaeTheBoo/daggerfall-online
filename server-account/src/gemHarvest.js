@@ -15,7 +15,7 @@ import { isDeveloper } from './titles.js';
 
 /** How long a process keeps the switches it read, in seconds. */
 export const GEM_SWITCHES_KEEP_S = 30;
-/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, toolAffixes: string, harderEnemies: string, enemyGems: number }} GemSwitches */
+/** @typedef {{ gemCrafting: string, gemVeins: string, unknownGems: string, sockets: string, chainArmour: string, spellCost: string, newAffixes: string, toolAffixes: string, harderEnemies: string, imprintGems: string, enemyGems: number }} GemSwitches */
 /** @type {WeakMap<object, { at: number, switches: GemSwitches }>} each database's kept read, by its binding */
 const kept = new WeakMap();
 
@@ -35,6 +35,7 @@ export async function gemSwitches({ db, primary = db, nowS }) {
     newAffixes: String(parts.newAffixes.value),
     toolAffixes: String(parts.toolAffixes.value),
     harderEnemies: String(parts.harderEnemies.value),
+    imprintGems: String(parts.imprintGems.value),
     enemyGems: Number(parts[ENEMY_GEM_SHARE_PART].value),
   };
   kept.set(primary, { at: nowS, switches });
@@ -47,7 +48,8 @@ const openTo = (state, player, env) => state === 'on' || (state === 'dev' && isD
 
 /** What the switches say to one player's page: whether gems go in a craft, gem veins stand for them, sockets can be
  *  tried for, the stations make mail and Brigandine, worn armour adds spell cost, new gear rolls the newer affixes and
- *  tools their own, new enemies are built harder, and the enemies' share of gems. @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
+ *  tools their own, new enemies are built harder, imprint gems can be made and set, and the enemies' share of gems.
+ *  @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env */
 export async function gemWordOf(ctx, player, env) {
   const switches = await gemSwitches(ctx);
   return {
@@ -59,6 +61,7 @@ export async function gemWordOf(ctx, player, env) {
     newAffixes: openTo(switches.newAffixes, player, env),
     toolAffixes: openTo(switches.toolAffixes, player, env),
     harderEnemies: openTo(switches.harderEnemies, player, env),
+    imprintGems: openTo(switches.imprintGems, player, env),
     enemyShare: switches.enemyGems,
   };
 }

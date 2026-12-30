@@ -24,13 +24,17 @@ export const socketMost = (item) => {
   return gear ? SOCKET_TRIES[gear].length : 0;
 };
 
+/** Whether a piece's imprint fills one of its sockets: on every kind of gear but clothing, whose socket for an imprint
+ *  gem is apart from these. @param {any} item */
+export const imprintFillsSocket = (item) => typeof item?.imprint === 'string' && socketGearOf(item) !== null;
+
 /** Whether a piece is hard to make a socket in: a Masterwork, a Master's work, or an Aetheric piece. @param {any} item */
 export const isHardToSocket = (item) => item?.rarity === 'aetheric' || item?.quality === MASTERWORK;
 
 /**
  * Whether a piece's failed tries (`socketFails`) could have come of tries: a whole number, on a piece with a socket still
  * to make, and no more than that socket can fail.
- * @param {any} item @param {number} open how many sockets it has
+ * @param {any} item @param {number} open how many sockets it has, the one its imprint gem fills among them
  */
 export function validSocketFails(item, open) {
   if (item?.socketFails == null) return true;

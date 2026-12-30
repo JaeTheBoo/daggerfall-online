@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createRegionalBook, REGIONAL_RETRY_MS, SPELL_COST_KEEP_MS } from '../../src/net/regionalBook.js';
+import { createProfBook } from '../../src/net/profBook.js';
+import { imprintGemsOpen, setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
 import { ENEMY_GEM_SHARE_FIRST, enemyGemShare, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
@@ -117,6 +119,32 @@ test("an answer says whether worn armour adds spell cost: each price of a cast r
   asks[2]({ ok: true, data: { versions: [], until: clock.ms, gems: {} } });
   await tick();
   assert.equal(book.spellCostOpen(), false, 'an answer with no word: no cost');
+});
+
+test('an answer says whether imprint gems can be made and set: they can until one closes them, and an older service with no word leaves them open', async () => {
+  const { book, asks, clock } = standBook();
+  assert.equal(book.imprintGemsOpen(), true, 'before an answer');
+  asks[0]({ ok: true, data: { versions: [], until: DAY_START + 1000, gems: { imprintGems: false } } });
+  await tick();
+  clock.ms += SPELL_COST_KEEP_MS - 1;
+  assert.deepEqual([book.imprintGemsOpen(), asks.length], [false, 1], 'the last word is kept');
+  clock.ms += 1;
+  assert.deepEqual([book.imprintGemsOpen(), asks.length], [false, 2], 'and asked for again after ten minutes');
+  asks[1]({ ok: true, data: { versions: [], until: clock.ms, gems: {} } });
+  await tick();
+  assert.equal(book.imprintGemsOpen(), true, 'an answer with no word');
+});
+
+test("the page's own rules ask its professions' book whether imprint gems are open", async () => {
+  const closed = { ok: true, data: { versions: [], until: Date.now() + DAY_START, gems: { imprintGems: false } } };
+  createProfBook({ door: /** @type {any} */ ({ tables: async () => closed }) });
+  try {
+    assert.equal(imprintGemsOpen(), true, 'before an answer');
+    await tick();
+    assert.equal(imprintGemsOpen(), false);
+  } finally {
+    setImprintGemSwitch(null);
+  }
 });
 
 test("an answer says whether the stations' crafts take gems: a page that asks early is told once when it comes, and an answer with no word closes them", async () => {

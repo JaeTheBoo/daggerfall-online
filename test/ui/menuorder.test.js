@@ -333,7 +333,8 @@ test('MENU-ORDER a refused press says why when pressed (Plain-Words law 5, A FIN
   assert.equal(again.focused, true, 'the keys on the press drawn in its place');
   const reforge = readFileSync('src/ui/reforgeWindow.js', 'utf8');
   assert.equal((reforge.match(/setAttribute\('disabled'/g) ?? []).length, 0, 'no press of the Reforge is disabled');
-  assert.equal((reforge.match(/\) refusePress\(\w+, /g) ?? []).length, 11, 'its eleven refusals: salvage, reforge, hone, imprint, gain imprint, extract, unset, set, scry, lift, imbue');   // LOOT-GATE: the Imbue
+  assert.equal((reforge.match(/\) refusePress\(\w+, /g) ?? []).length, 9, 'its nine refusals: salvage, reforge, hone, extract, unset, set, scry, lift, imbue');   // LOOT-GATE: the Imbue
+  assert.match(readFileSync('src/ui/reforgeImprintPage.js', 'utf8'), /if \(why\) refusePress\(button, reason, view\.refused\);/, 'and the Imprint page\'s presses');
   const broker = readFileSync('src/ui/brokerWindow.js', 'utf8');
   assert.equal((broker.match(/\) refusePress\(\w+, /g) ?? []).length, 2, 'the Broker\'s Buy and an insignia\'s');
   const sel = 'body .broker-shell .broker-win .act[aria-disabled="true"]';

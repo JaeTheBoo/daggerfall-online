@@ -209,8 +209,8 @@
   {
     "name": "CRAFTS2-imprint-not-laid-at-the-home",
     "file": "src/net/realm/actKinds.js",
-    "old": "  'imprint',\n  'cardPackBuy',",
-    "new": "  'cardPackBuy',",
+    "old": "  'imprintSet',\n  'imprintTurn',\n",
+    "new": "  'imprintTurn',\n",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
@@ -218,26 +218,8 @@
   {
     "name": "CRAFTS2-imprint-no-rule",
     "file": "src/systems/item/itemActs.js",
-    "old": "  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity)),\n",
+    "old": "  imprintSet: onPiece('imprintSet', false, (entity, it, a) => setImprintGem(it, packPiece(entity, a.g), entity)),\n",
     "new": "",
-    "tests": [
-      "test/server/homeheldcrafts.test.js"
-    ]
-  },
-  {
-    "name": "CRAFTS2-imprint-gain-no-rule",
-    "file": "src/systems/item/itemActs.js",
-    "old": "  imprintGain: onPiece('imprintGain', true, (entity, it) => imprintGainOf(it, entity)),\n",
-    "new": "",
-    "tests": [
-      "test/server/homeheldcrafts.test.js"
-    ]
-  },
-  {
-    "name": "CRAFTS2-imprint-gain-count-not-its",
-    "file": "src/net/realm/actKinds.js",
-    "old": "  imprintGain: craft((a) => uidOk(a?.u), ['imprintCharges']),",
-    "new": "  imprintGain: craft((a) => uidOk(a?.u)),",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
@@ -245,8 +227,8 @@
   {
     "name": "CRAFTS2-imprint-press-on-the-page",
     "file": "src/systems/item/craftAsk.js",
-    "old": "            named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),",
-    "new": "            deps.imprint(item, id),",
+    "old": "  if (!craftServed(item)) return setImprintGem(item, gem, entity);\n",
+    "new": "  return setImprintGem(item, gem, entity);\n",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]

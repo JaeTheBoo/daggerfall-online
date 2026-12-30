@@ -403,7 +403,7 @@
   {
     "name": "LOOT9-window-breaks-unasked",
     "file": "src/ui/reforgeWindow.js",
-    "old": "          if (asking !== it) {\n            asking = it;\n            say(false, BREAK_ASK(nameOf(it), n));\n            render();\n            return;\n          }",
+    "old": "          if (asking !== it) {\n            asking = it;\n            say(false, question);\n            render();\n            return;\n          }",
     "new": "",
     "tests": [
       "test/systems/loot9_reforge.test.js"
@@ -474,9 +474,9 @@
   },
   {
     "name": "LOOT9-keep-breaks-it",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // the piece kept",
-    "new": "  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); salvagePiece(item, { items: deps.items?.() ?? [] }); };",
+    "file": "src/ui/enhanced/packQuestion.js",
+    "old": "  keep.onclick = (event) => {\n    event?.stopPropagation?.();\n    close();\n  };",
+    "new": "  keep.onclick = (event) => {\n    event?.stopPropagation?.();\n    close();\n    onYes();\n  };",
     "tests": [
       "test/systems/loot9_reforge.test.js"
     ]

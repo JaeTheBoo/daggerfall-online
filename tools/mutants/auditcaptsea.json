@@ -2,8 +2,8 @@
   {
     "name": "ACS-B2-shop",
     "file": "src/systems/shopStock.js",
-    "old": "  !goodOfTemplate(item.templateIndex) &&\n  // an Unknown Gem and a Socket Kit are worth what a player gives for them: neither has a price at a counter\n",
-    "new": "  // an Unknown Gem and a Socket Kit are worth what a player gives for them: neither has a price at a counter\n",
+    "old": "  !goodOfTemplate(item.templateIndex) &&\n  // an Unknown Gem, an imprint gem and a Socket Kit",
+    "new": "  // an Unknown Gem, an imprint gem and a Socket Kit",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]

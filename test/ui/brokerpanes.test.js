@@ -183,7 +183,7 @@ test('BROKER-PANES the piece picked on the Reforge, Imprint and Sockets pages st
   onScreen(WIDE, (host) => {
     const items = rarePieces(6);
     for (const piece of items) piece.sockets = [SOCKET_EMPTY];
-    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items, imprintCharges: {} }) });
+    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items }) });
     const shell = one(host, 'reforge-shell');
     const box = one(host, 'broker-apart');
     assert.deepEqual(shell.children, [byClass(host, 'broker-win')[0], box], 'the window, then its box');
@@ -210,7 +210,7 @@ test('BROKER-PANES the window makes room for the box only while a card is in it,
   onScreen(WIDE, (host, turnTo) => {
     const items = rarePieces(6);
     for (const piece of items) piece.sockets = [SOCKET_EMPTY];
-    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items, imprintCharges: {} }) });
+    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items }) });
     const isBesideBox = () => one(host, 'reforge-shell').className.split(' ').includes('card-apart');
     for (const page of ['reforge', 'salvage', 'imprint', 'codex', 'sockets', 'scry', 'reforge', 'imbue']) {
       goToPage(host, page);

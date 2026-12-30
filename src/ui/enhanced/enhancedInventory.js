@@ -153,7 +153,7 @@ import { isFestivalFace } from '../../systems/festival/soulCake.js';   // AUDIT 
 import { isSurvivalItem } from '../../systems/survival/items.js';
 import { hoodCapable, hoodUp } from '../../systems/survival/temperature.js';   // HOOD-SAID: the one hood law, on the card and the panel
 import { heirloomLine } from '../../systems/legacy/heirloom.js';   // LEGACY4: Project Legacy's heirlooms, named on the card
-import { rarityAttr, rarityLines, lootRarityOn } from '../../systems/loot/lootRarity.js';   // LR1: the row's tier attribute and the card's lines
+import { rarityAttr, rarityLines, lootRarityOn, imprintLine } from '../../systems/loot/lootRarity.js';   // LR1: the row's tier attribute and the card's lines
 import { craftedLines } from '../item/craftedLines.js';
 import { sigilCard } from '../sigilCard.js';   // SIGIL-UI: the sigil's own block on the card
 import { techniqueCard } from '../techniqueCard.js';   // TECH-CARD: a technique's own block on the card
@@ -181,10 +181,15 @@ import { discardRefusal, destroyPiece, destroyAct, destroyAsk, destroyedText, de
 import { salvageShards, salvageRefusal, salvagePiece, salvageMany, salvageable, shardsText } from '../../systems/reforge.js';   // LOOT9: a laddered piece broken into Welkynd Shards
 import { gemsHeld, setGemPiece, socketsTakeGems, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
 import { craftDoorServed, craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';   // where acts go through a home, the realm's crafts
-import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
-import { mintGem } from '../../systems/gems.js';   // GEM3: a set gem's picture, as its own item draws it
+import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf, hasOpenClothSocket } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
+import { mintGem, mintImprintGem } from '../../systems/gems.js';   // a set gem's picture, as its own item draws it
 import { socketWells, socketChooser, markSocketFrame } from '../socketWells.js';   // GEM3: the card's wells and the tile's pips
 import { GEM_SET, UNSET_ASK, GEM_SHATTERED, REFORGE_REFUSALS } from '../reforgeWindow.js';   // GEM3: the Sockets page's own words
+import { imprintPieceRefusal } from '../../systems/loot/lootImprint.js';
+import { imprintLostLine, imprintsLostLine } from '../../systems/loot/imprintGemWords.js';
+import { isImprintGem } from '../../systems/loot/imprintGem.js';
+import { imprintChooser, imprintGemActs } from './packImprint.js';
+import { openPackQuestion } from './packQuestion.js';
 import { createReforgeOverlay, reforgeDoorOpen, closeReforgeDoor } from '../reforgeDoor.js';   // LOOT10: the Codex, from the pack
 import { SOUND } from '../../systems/soundClips.js';
 
@@ -3510,20 +3515,37 @@ function heldGems() {
   return ALL_GEM_IDS.filter((g) => held[g] > 0).map((id) => ({ id, count: held[id] }));
 }
 /** A gem's picture for a well, as its own item draws it (the card's box for a half panel's picture). */
-function gemPicture(id, ready) {
-  const g = mintGem(id);
+function gemPicture(g, ready) {
   const pic = g ? linePicture(itemLine(g, deps.entity), { box: SLOT_BOX.wornHalf, onReady: ready }) : null;
   return pic ? fittedImg(pic) : null;
 }
-/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. Online the wells only show, since no
- *  socket takes an ordinary gem there (systems/reforge.js socketsTakeGems). `live`: the pack's own piece's detail card,
- *  whose wells press - an empty one opens the chooser (pressed again, it closes), a set one asks first and its second
- *  press shatters the gem (systems/reforge.js unsetGemPiece); a gem picked sets in that well (setGemPiece). */
+/** What the pack's presses for imprint gems use (ui/enhanced/packImprint.js). */
+const imprintPack = {
+  items: () => deps.items?.() ?? [],
+  player: gemWho,
+  nameOf: (item) => itemLongName(item, { getQuest: deps.getQuest ?? null }),
+  ask(question) {
+    const no = chestActRefusal(deps);
+    if (no) refuse(no); else askQuestion(question);
+  },
+  tell(words) {
+    if (!host) return;   // the pack closed while the realm answered
+    notice = words; wellOpen = null; gemTargets = null;
+    if (picked && !imprintPack.items().includes(picked)) picked = null;   // the gem's own card, once it is set
+    refresh();
+    render();
+  },
+};
+/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. `live`: the pack's own piece's detail card
+ *  where sockets take ordinary gems, which none does online (systems/reforge.js socketsTakeGems) - an empty well opens
+ *  the chooser (pressed again, it closes), a set one asks first and its second press shatters the gem (unsetGemPiece); a
+ *  gem picked sets in that well (setGemPiece). A Rare's empty well opens the imprint gems it can take, online and off. */
 function socketBlock(item, isOwn, ready) {
   const live = isOwn && socketsTakeGems();
+  const takesImprint = isOwn && imprintPieceRefusal(item) === null;
   const name = () => itemLongName(item, { getQuest: deps.getQuest ?? null });
   const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.';
-  const onWell = !live ? null : (at, v) => {
+  const onWell = !live && !takesImprint ? null : (at, v) => {
     if (v === SOCKET_EMPTY) {
       wellOpen = wellOpen?.item === item && wellOpen.at === at ? null : { item, at };
       wellAsk = null;
@@ -3539,13 +3561,16 @@ function socketBlock(item, isOwn, ready) {
     });
   };
   const wells = socketWells(item, {
-    picture: (id) => gemPicture(id, ready), onWell,
-    asking: live && wellAsk?.item === item ? wellAsk.at : null, open: live && wellOpen?.item === item ? wellOpen.at : null,
+    picture: (id) => gemPicture(mintGem(id), ready), imprintPicture: (recordId) => gemPicture(mintImprintGem(recordId), ready),
+    onWell, canPress: (v) => live || v === SOCKET_EMPTY,
+    asking: live && wellAsk?.item === item ? wellAsk.at : null, open: onWell && wellOpen?.item === item ? wellOpen.at : null,
   });
   if (!wells) return null;
-  if (!live || wellOpen?.item !== item) return [wells];
+  if (!onWell || wellOpen?.item !== item) return [wells];
   const at = wellOpen.at;
-  return [wells, socketChooser(item, heldGems(), (id) => {
+  const imprints = takesImprint ? [imprintChooser(imprintPack, item)] : [];
+  if (!live || hasOpenClothSocket(item)) return [wells, ...imprints];
+  return [wells, ...imprints, socketChooser(item, heldGems(), (id) => {
     wellOpen = null;
     craftSettled(setGemPiece(item, id, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SET(name(), id) : refused(r);
@@ -3787,6 +3812,7 @@ function itemActs(picked, side, { qty = true } = {}) {
       }
     }
   }
+  if (side === 'local' && isImprintGem(picked)) acts.append(...imprintGemActs(imprintPack, picked, gemTargets === picked, () => { gemTargets = gemTargets === picked ? null : picked; render(); }));
   // LOCK1: the lock, on the card and in the right-click menu alike (both are built from this row); the card stays up
   // so the padlock is seen to close
   if (side === 'local') {
@@ -3865,6 +3891,14 @@ let infoEl = null, infoOff = null;
 function closeInfo() { infoEl?.remove(); infoEl = null; infoOff?.(); infoOff = null; }
 let dismantleEl = null, dismantleOff = null;
 function closeDismantle() { dismantleEl?.remove(); dismantleEl = null; dismantleOff?.(); dismantleOff = null; }
+/** Asks in the one question's slot, over a pack with nothing else open (ui/enhanced/packQuestion.js).
+ *  @param {{ kind: string, label: string, lines: import('./packQuestion.js').QuestionLine[], yes: string, onYes: () => void }} question */
+function askQuestion(question) {
+  hideTip(); closeMenu(); closeInfo(); closeDismantle();
+  const { node, off } = openPackQuestion({ ...question, guard: pairGuard, close: closeDismantle });
+  dismantleEl = node;
+  dismantleOff = off;
+}
 /** SS5: THE DISMANTLE'S QUESTION - the Info box's own stone window over the pack: Dismantle (or Y) does it (the ware
  *  out, its stones in, and the pack says so); Keep, N, Enter, Escape (the pad's B) or a press outside leave the
  *  piece. A piece the law refuses (worn, locked) is refused in words before any question is asked. The Dismantle
@@ -3933,15 +3967,6 @@ function askDestroy(item) {
   const refusedFor = (why, text = null) => { notice = text || destroyRefusalText(name, why); refresh(); render(); };
   const why = discardRefusal(item);
   if (why) { refusedFor(why); return; }
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-destroy');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', destroyAct()); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const line of destroyAsk(name, Math.max(1, item.stackCount ?? 1))) sec.append(el('p', 'center', line));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', destroyAct());
   const done = (r) => {
     if (!host) return;   // the pack closed while the service answered
     if (picked === item && (r.ok || !(deps.items?.() ?? []).includes(item))) picked = null;   // gone, or restacked by the answer
@@ -3950,29 +3975,13 @@ function askDestroy(item) {
     refresh();
     render();
   };
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    const r = destroyPiece(item, { items: deps.items?.() ?? [] });
-    if (r instanceof Promise) void r.then(done); else done(r);
-  };
-  const no = el('button', 'act', t('inventory.destroy.keep', 'Keep'));
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // Keep: nothing moves
-  row.append(pairGuard(ok), no);
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+  askQuestion({
+    kind: 'inv-destroy', label: destroyAct(), lines: destroyAsk(name, Math.max(1, item.stackCount ?? 1)), yes: destroyAct(),
+    onYes: () => {
+      const r = destroyPiece(item, { items: deps.items?.() ?? [] });
+      if (r instanceof Promise) void r.then(done); else done(r);
+    },
+  });
 }
 /** LOOT9: THE SALVAGE'S QUESTION - the dismantle's own (askDismantle), in the one question's slot, its words the
  *  Reforge's: Salvage (or Y) breaks the piece into its shards (systems/reforge.js salvagePiece); Keep, N, Enter, Escape
@@ -3991,44 +4000,18 @@ function askSalvage(item) {
   const why = salvageRefusal(item);
   if (why) { refusedFor(why); return; }
   const n = salvageShards(item);
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-salvage');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', 'Salvage'); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const t of SALVAGE_ASK(name, n)) sec.append(el('p', 'center', t));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', 'Salvage');
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
+  askQuestion({
+    kind: 'inv-salvage', label: 'Salvage', yes: 'Salvage',
+    lines: [...SALVAGE_ASK(name, n), ...(imprintLine(item) ? [imprintLostLine()] : [])],
+    onYes: () => craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
       if (!r.ok && r.text) { notice = r.text; refresh(); render(); return; }   // the realm's own words
       if (!r.ok) return void refusedFor(r.reason);   // worn or locked since the question was asked - said
       if (picked === item) picked = null;
       notice = SALVAGED_LINE(name, r.shards);
       refresh();
       render();
-    });
-  };
-  const no = el('button', 'act', 'Keep');
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // the piece kept
-  row.append(pairGuard(ok), no);
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+    }),
+  });
 }
 /** BATCH-SALVAGE (2026-10-19, the owner: "We need to add the ability to batch salvage in the inventory"): THE PACK
  *  CHOOSES WHAT TO BREAK. The header's button puts a tick on every pack row's press instead of its card; the foot under
@@ -4042,9 +4025,9 @@ export const BATCH_HINT = 'Choose the pieces to salvage.';
 export const BATCH_COUNT = (n, shards) => t('inventory.batch.count', '{n} chosen, for {shards}', { n, shards: shardsText(shards) });
 /** The foot's sweeps: a tier that breaks often, and the junk mark (LOOT18) - each adds what would break now; each its
  *  label (read in the player's language) and its test. */
-/** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it), chosen by
- *  hand or not at all: the junk mark takes any gear, and "All junk" swept a junk-marked Legendary in. */
-export const sweepSpares = (it) => it?.rarity === 'legendary';
+/** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it) or a Rare with
+ *  a Legendary's power in it, chosen by hand or not at all: the junk mark takes any gear, and "All junk" swept one in. */
+export const sweepSpares = (it) => it?.rarity === 'legendary' || !!imprintLine(it);
 export const BATCH_SWEEPS = Object.freeze([
   [() => t('inventory.batch.allMagic', 'All Magic'), (it) => it.rarity === 'magic'],
   [() => t('inventory.batch.allRare', 'All Rare'), (it) => it.rarity === 'rare'],
@@ -4134,48 +4117,28 @@ function askSalvageMany() {
   const chosen = [...salvageSel];
   if (!chosen.length) { render(); return; }
   const shards = chosen.reduce((n, it) => n + salvageShards(it), 0);
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-salvage inv-salvage-many');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', t('inventory.batch.label', BATCH_LABEL)); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const t of BATCH_ASK(chosen.length, shards)) sec.append(el('p', 'center', t));
   const names = chosen.slice(0, BATCH_NAMES_SHOWN).map((it) => itemLongName(it, { getQuest: deps.getQuest ?? null }));
   if (chosen.length > BATCH_NAMES_SHOWN) names.push(t('inventory.batch.more', 'and {n} more', { n: chosen.length - BATCH_NAMES_SHOWN }));
-  sec.append(el('p', 'center salvagenames', names.join(', ')));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', t('inventory.batch.yes', 'Salvage'));
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    const pack = deps.items?.() ?? [];
-    salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
-    render();   // the ticks go now: the realm's answer can take seconds
-    craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
-      // nothing broke and the realm said why: its words, not a count of pieces "kept"
-      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
-      refresh();
-      render();
-    });
-  };
-  const no = el('button', 'act', t('inventory.batch.keep', 'Keep'));
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // every piece kept, the ticks with them
-  row.append(pairGuard(ok), no);   // AUDIT BATCH C5: a pair's second click (the foot's Salvage double-pressed) never breaks them
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+  const imprinted = chosen.filter((it) => imprintLine(it)).length;
+  askQuestion({
+    kind: 'inv-salvage inv-salvage-many', label: t('inventory.batch.label', BATCH_LABEL), yes: t('inventory.batch.yes', 'Salvage'),
+    lines: [
+      ...BATCH_ASK(chosen.length, shards),
+      ...(imprinted ? [imprintsLostLine(imprinted)] : []),
+      { text: names.join(', '), className: 'salvagenames' },
+    ],
+    onYes: () => {
+      const pack = deps.items?.() ?? [];
+      salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
+      render();   // the ticks go now: the realm's answer can take seconds
+      craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
+        // nothing broke and the realm said why: its words, not a count of pieces "kept"
+        notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
+        refresh();
+        render();
+      });
+    },
+  });
 }
 let targetEl = null, targetOff = null;
 function closeTarget() { targetEl?.remove(); targetEl = null; targetOff?.(); targetOff = null; }

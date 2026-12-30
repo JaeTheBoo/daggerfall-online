@@ -3,8 +3,8 @@
 // one, by hand or with a Socket Kit. The host lists the pieces and makes the try (scenes/socketBenchHost.js).
 import { socketAverageTries, socketKitFor } from '../../../net/socketLaw.js';
 import { MASTERWORK, QUALITY_NAMES } from '../../../net/recipeLaw.js';
-import { SOCKET_EMPTY, socketsOf, rarityOf, tierLabel } from '../../../systems/loot/lootRarity.js';
-import { socketMost } from '../../../systems/loot/socketGear.js';
+import { SOCKET_EMPTY, socketCount, socketsOf, rarityOf, tierLabel } from '../../../systems/loot/lootRarity.js';
+import { imprintFillsSocket, socketMost } from '../../../systems/loot/socketGear.js';
 import { itemLongName } from '../../../systems/item/itemInfo.js';
 import { t } from '../../../systems/textManager.js';
 import { pictureNode } from '../../menu/menuGlyphs.js';
@@ -42,7 +42,7 @@ function pieceTiles(box, page, pieces, chosen) {
     tile.setAttribute('aria-pressed', String(piece === chosen));
     const picture = pictureOf(page, piece.item, TILE_PICTURE);
     const open = t('prof.sockets.count', '{open} of {most} sockets', {
-      open: socketsOf(piece.item).length,
+      open: socketCount(piece.item),
       most: socketMost(piece.item),
     });
     tile.append(
@@ -65,6 +65,14 @@ function pieceTiles(box, page, pieces, chosen) {
   box.append(el('b', 'gem-head', t('prof.sockets.piece', 'Piece to work on')), list);
 }
 
+/** What each open socket of a piece holds, in words: its imprint gem's first. @param {any} item @returns {string[]} */
+const openSocketWords = (item) => [
+  ...(imprintFillsSocket(item) ? [t('prof.sockets.imprint', 'Holds an imprint gem.')] : []),
+  ...socketsOf(item).map((/** @type {string} */ held) =>
+    held === SOCKET_EMPTY ? t('prof.sockets.open', 'Open.') : t('prof.sockets.filled', 'Holds a gem.'),
+  ),
+];
+
 /** The piece on the bench, with a row for each socket it can have. @param {HTMLElement} box @param {SocketTab} page @param {any} item */
 function pieceView(box, page, item) {
   const { el } = page;
@@ -73,20 +81,17 @@ function pieceView(box, page, item) {
   const picture = pictureOf(page, item, BENCH_PICTURE);
   stand.append(...(picture ? [picture] : []), el('b', null, itemLongName(item)), el('span', null, makeWords(item)));
   const rows = el('ul', 'socket-rows');
-  const sockets = socketsOf(item);
+  const open = openSocketWords(item);
   for (let at = 0; at < socketMost(item); at++) {
-    const row = el('li', at < sockets.length ? null : 'closed');
+    const row = el('li', at < open.length ? null : 'closed');
     const words = el('div');
     const is =
-      at < sockets.length
-        ? sockets[at] === SOCKET_EMPTY
-          ? t('prof.sockets.open', 'Open.')
-          : t('prof.sockets.filled', 'Holds a gem.')
-        : at === sockets.length
-          ? t('prof.sockets.next', 'Closed. The next one to open.')
-          : t('prof.sockets.closed', 'Closed.');
+      open[at] ??
+      (at === open.length
+        ? t('prof.sockets.next', 'Closed. The next one to open.')
+        : t('prof.sockets.closed', 'Closed.'));
     words.append(el('b', null, socketRowWord(at + 1)), el('small', null, is));
-    row.append(el('span', `socket-well${at < sockets.length ? '' : ' shut'}`), words);
+    row.append(el('span', `socket-well${at < open.length ? '' : ' shut'}`), words);
     rows.append(row);
   }
   bench.append(stand, rows);

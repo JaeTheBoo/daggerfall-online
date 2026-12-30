@@ -56,8 +56,8 @@
   {
     "name": "LOOT15-a-hood-on-anything",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (power.kind === 'hood') return hoodCapable(item);",
-    "new": "  if (power.kind === 'hood') return true;",
+    "old": "  if (need === 'hood') return hoodCapable(item);",
+    "new": "  if (need === 'hood') return true;",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]
@@ -394,8 +394,8 @@
   {
     "name": "LOOT15-codex-imprint-own-group",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => r.group === item.group && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
+    "old": "!recordFitsGroup(legendaryById(gem.imprint), item) || !powerFits",
+    "new": "legendaryById(gem.imprint).group !== item.group || !powerFits",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]

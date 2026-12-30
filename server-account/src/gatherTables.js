@@ -90,10 +90,10 @@ export async function regionalVersionsAnswer(ctx) {
 }
 
 /**
- * The game server's read of the versions (src/net/gsGatherTablesLaw.js), proven by its signature with its grant key,
- * never a session: the versions a page reads, the share of the enemies' gems, and whether everyone's armour adds spell
- * cost, new gear rolls the newer affixes, tools drop with their own and new enemies are built harder, or `{ error }` (gsGrants.js GS_GRANT_STATUS). A part that only developers
- * have is off here: a cast their pages price dearer is still within what the server allows, and loot is everyone's.
+ * The game server's read (src/net/gsGatherTablesLaw.js), proven by its signature, never a session: the versions a page
+ * reads, the enemies' share of gems and what each switch says (gemHarvest.js gemSwitches), or `{ error }` (gsGrants.js
+ * GS_GRANT_STATUS). A part that only developers have is off here: a cast their pages price dearer is still within what
+ * the server allows, and loot is everyone's.
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes
  * @param {unknown} sig
  */
@@ -104,15 +104,16 @@ export async function gsGatherTables(ctx, env, bytes, sig) {
     audience: gsGrantAudienceOf(env),
   });
   if ('error' in opened) return opened;
-  const [answer, { enemyGems, spellCost, newAffixes, toolAffixes, harderEnemies }] = await Promise.all([regionalVersionsAnswer(ctx), gemSwitches(ctx)]);
+  const [answer, switches] = await Promise.all([regionalVersionsAnswer(ctx), gemSwitches(ctx)]);
   return {
     ...answer,
     gems: {
-      enemyShare: enemyGems,
-      spellCost: spellCost === 'on',
-      newAffixes: newAffixes === 'on',
-      toolAffixes: toolAffixes === 'on',
-      harderEnemies: harderEnemies === 'on',
+      enemyShare: switches.enemyGems,
+      spellCost: switches.spellCost === 'on',
+      newAffixes: switches.newAffixes === 'on',
+      toolAffixes: switches.toolAffixes === 'on',
+      harderEnemies: switches.harderEnemies === 'on',
+      imprintGems: switches.imprintGems === 'on',
     },
   };
 }

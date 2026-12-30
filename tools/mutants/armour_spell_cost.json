@@ -242,8 +242,8 @@
   {
     "name": "ARMOUR-SPELL-COST-on-at-dev-for-the-server",
     "file": "server-account/src/gatherTables.js",
-    "old": "spellCost: spellCost === 'on',",
-    "new": "spellCost: spellCost !== 'off',",
+    "old": "spellCost: switches.spellCost === 'on',",
+    "new": "spellCost: switches.spellCost !== 'off',",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

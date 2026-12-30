@@ -1,16 +1,16 @@
 [
   {
     "name": "IMPRINT-TIP-the-brief-in-its-place",
-    "file": "src/ui/imprintTip.js",
-    "old": "`${power.text}${offNote}.`",
-    "new": "`${power.brief}${offNote}.`",
+    "file": "src/systems/loot/imprintGemWords.js",
+    "old": "return `${power.text}${power.survival",
+    "new": "return `${power.brief}${power.survival",
     "tests": [
       "test/ui/imprinttip.test.js"
     ]
   },
   {
     "name": "IMPRINT-TIP-the-survival-note-dropped",
-    "file": "src/ui/imprintTip.js",
+    "file": "src/systems/loot/imprintGemWords.js",
     "old": "power.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : ''",
     "new": "''",
     "tests": [
@@ -91,9 +91,9 @@
   },
   {
     "name": "IMPRINT-TIP-the-row-out-of-reach",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      row.dataset.rarity = 'legendary';\n      row.setAttribute('tabindex', '0');\n",
-    "new": "      row.dataset.rarity = 'legendary';\n",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  row.setAttribute('tabindex', '0');\n",
+    "new": "",
     "tests": [
       "test/ui/imprinttip.test.js"
     ]

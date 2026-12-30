@@ -2,8 +2,8 @@
   {
     "name": "AUDITLOOT-F1-chain-anywhere",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (power.kind === 'chain' || power.kind === 'hammerfall' || power.kind === 'broadside') return shoots;",
-    "new": "  if (power.kind === 'chain' || power.kind === 'hammerfall' || power.kind === 'broadside') return true;",
+    "old": "  chain: 'shot',\n",
+    "new": "",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "AUDITLOOT-F1-quake-anywhere",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (power.kind === 'quake') return item.group === 'Weapons' && !shoots;",
-    "new": "  if (power.kind === 'quake') return true;",
+    "old": "  quake: 'melee',\n",
+    "new": "",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "AUDITLOOT-F1-choices-unfitted",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && !!powerOf(r.id))",
+    "old": "!recordFitsGroup(legendaryById(gem.imprint), item) || !powerFits(item, powerOf(gem.imprint))",
+    "new": "!recordFitsGroup(legendaryById(gem.imprint), item)",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
@@ -149,27 +149,27 @@
   },
   {
     "name": "AUDITLOOT-F6-imprint-unsaid",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      btn.setAttribute(\n        'aria-label',\n        why\n          ? `${p?.name ?? rec.name}: ${REFORGE_REFUSALS[why] ?? ''}`\n          : `Imprint ${p?.name ?? rec.name} on ${nameOf(it)} for ${reforgePriceText(IMPRINT_PRICE)}`,\n      ); // AUDIT LOOT F6: said, as the Reforge's press is",
-    "new": "      void 0; // AUDIT LOOT F6: said, as the Reforge's press is",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  button.setAttribute('aria-label', why ? `${says}: ${reason}` : isAsked ? question : `${verb}: ${says}`);\n",
+    "new": "",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
   },
   {
     "name": "AUDITLOOT-F6-the-imprint-says-reforge",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      const btn = el('button', 'act broker-buy imprint-press', reforgeLabel(why, IMPRINT_PRICE, have, 'Imprint'));",
-    "new": "      const btn = el('button', 'act broker-buy imprint-press', reforgeLabel(why, IMPRINT_PRICE, have));",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "view.label(why, IMPRINT_PRICE, have, isAsked ? sure : verb);",
+    "new": "view.label(why, IMPRINT_PRICE, have, isAsked ? sure : undefined);",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
   },
   {
     "name": "AUDITLOOT-F6-the-imprint-card-headless",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "    ul.append(el('li', null, tierLabel(it))); // AUDIT LOOT F6: the tier's line first, as the Reforge's card - the first choice wore its header's dress",
-    "new": "    void 0; // AUDIT LOOT F6: the tier's line first, as the Reforge's card - the first choice wore its header's dress",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  lines.append(...[tierLabel(item), ...words].map(",
+    "new": "  lines.append(...words.map(",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
@@ -254,15 +254,5 @@
     "tests": [
       "test/systems/auditloot.test.js"
     ]
-  },
-  {
-    "name": "AUDITLOOT-F8-imprint-of-the-thirty",
-    "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().slice(0, 30).filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
-    "tests": [
-      "test/systems/auditloot.test.js"
-    ],
-    "note": "LOOT15 (RE-AIMED BY CONTENT): a record's group is read through recordFitsGroup now - the wardrobe's six land on either cut of clothing (bible/06-Systems/Loot-II-Arc.md section 7); the law it pins unmoved."
   }
 ]

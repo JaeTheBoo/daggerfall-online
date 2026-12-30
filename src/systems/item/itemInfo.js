@@ -56,6 +56,7 @@ import { isSoulCake, isHearthOffering, SOUL_CAKE_TEXT } from '../festival/soulCa
 import { isStarglass, STARGLASS_TEXT } from '../starfall/starglass.js';   // AUDIT STAR I2: Starfall Glass's card
 import { isLockpick, LOCKPICK_TEXT } from '../lockpick/lockpickItem.js';   // LOCKPICK: the Lockpick's card
 import { isScroll, scrollCardLines } from '../scrolls/scrolls.js';
+import { isImprintGem } from '../loot/imprintGem.js'; import { imprintGemName } from '../loot/imprintGemWords.js';
 import { isWeirKey } from '../eliteGates/weirKey.js'; import { EG_TEXT } from '../../net/eliteGates/egLaw.js';   // AUDIT EG V (c, L8-6): the Weir Key's card and its line (Elite-Gates.md section 5)
 import { isIliacCard, isCardBinder, iliacCardName, iliacCardLines, BINDER_CARD_LINES, isCardPack, CARD_PACK_LINES } from '../iliac/iliacItems.js';   // CARDS8: a card's name and lines, the binder's
 import { isSurvivalItem, isCampingEquipment, isCampfireKit, isSkillet } from '../survival/items.js';   // SURV5: the survival items' own info box
@@ -647,6 +648,7 @@ export function resolveItemName(item) {
   const templateName = templateText(templateByIndex(item?.templateIndex));
   const wagon = wagonItemName(item);   // WAGONS1: a marked wagon says its kind (systems/wagon/wagonKinds.js) - its row keeps the Small Cart's ItemName
   if (wagon) return wagon;
+  if (isImprintGem(item)) return imprintGemName(item);   // named for the power it holds, which may be shown in another language
   if (!itemIsIdentified(item)) return templateName;
   const short = shownItemName(item) ?? templateName;
   if (item?.artifact) return short;

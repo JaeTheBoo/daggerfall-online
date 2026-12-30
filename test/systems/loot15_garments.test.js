@@ -34,7 +34,9 @@ import { skillValue, SKILLS } from '../../src/systems/skills.js';
 import { fatigueLossMultiplierFor, applyFallLanding, WARDROBE_FALL_MOST, WARDROBE_FATIGUE_MOST } from '../../src/scenes/shared.js';
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE } from '../../src/player/motor.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
-import { codexRows, imprintChoices, FAMILY_HINT, _resetCodexForTests } from '../../src/systems/loot/lootCodex.js';
+import { codexRows, FAMILY_HINT, _resetCodexForTests } from '../../src/systems/loot/lootCodex.js';
+import { imprintGemsFor } from '../../src/systems/loot/lootImprint.js';
+import { mintImprintGem } from '../../src/systems/gems.js';
 
 const on = () => { _resetForTests(); setPref('lootRarity', true); };
 const off = () => { _resetForTests(); setPref('lootRarity', false); };
@@ -228,16 +230,16 @@ test('LOOT15: the codex lists the six by their families\' hints; the imprint off
     assert.equal(row.hint, FAMILY_HINT[rec.found], 'its family\'s hint');
     assert.equal(row.group, 'Clothing');
   }
-  const holder = { imprintCharges: { 'pilgrims-sandals': 1, 'shades-cowl': 1, 'barenziah-silks': 1 } };
+  const gems = ['pilgrims-sandals', 'shades-cowl', 'barenziah-silks'].map((id) => mintImprintGem(id));
   const shirt = LR.applyRarity(garment(165), 'rare', lcg(5));
   const gown = LR.applyRarity(garment(195), 'rare', lcg(6));
   const casualCloak = LR.applyRarity(garment(191), 'rare', lcg(7));
-  const choice = (it) => imprintChoices(it, holder).map((r) => r.id).sort();
+  const choice = (it) => imprintGemsFor(Object.assign(it, { isIdentified: true }), gems).map((gem) => gem.imprint).sort();
   assert.deepEqual(choice(shirt), ['barenziah-silks', 'pilgrims-sandals'], 'a man\'s shirt: the found garments\' powers - Unseen never, it has no hood');
   assert.deepEqual(choice(gown), ['barenziah-silks', 'pilgrims-sandals'], 'a woman\'s gown, the same - either cut');
   assert.deepEqual(choice(casualCloak), ['barenziah-silks', 'pilgrims-sandals', 'shades-cowl'], 'a hooded cloak takes Unseen');
   const sword = LR.applyRarity(createWeapon(120, 1), 'rare', lcg(8));
-  assert.deepEqual(imprintChoices(sword, holder), [], 'a sword is offered no garment');
+  assert.deepEqual(choice(sword), [], 'a sword is offered no garment');
   // the wire
   const imprinted = { ...gown, imprint: 'pilgrims-sandals' };
   assert.ok(validLootItem(JSON.parse(JSON.stringify(imprinted))), 'a gown imprinted with the sandals\' power');

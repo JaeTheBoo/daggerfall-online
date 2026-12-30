@@ -19,9 +19,11 @@ import {
 } from '../../src/net/gsGatherTablesLaw.js';
 import { sealGsChapters, openGsChapters } from '../../src/net/gsChaptersLaw.js';
 import { createTablesRead, lootTablesFromEnv, containerGround, setLootTables, lootTablesAt, pixelGround } from '../../game-server/src/lootGround.js';
-import { createGemSharePull, gemSharePullFromEnv } from '../../game-server/src/gemSharePull.js';
+import { createGemWordPull, gemWordPullFromEnv } from '../../game-server/src/gemWordPull.js';
 import { judgePost } from '../../game-server/src/actVerdict.js';
 import { ENEMY_GEM_SHARE_FIRST, enemyGemShare, setEnemyGemShare } from '../../src/net/enemyGemShare.js';
+import { imprintGemsOpen, setImprintGemSwitch } from '../../src/net/imprintGemSwitch.js';
+import { newAffixesOpen, setNewAffixBook, toolAffixesOpen } from '../../src/net/newAffixSwitch.js';
 import { lootGroundAt } from '../../src/systems/loot/foeParts.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { herbTableAt } from '../../src/net/nodeLaw.js';
@@ -91,7 +93,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.equal(read.status, 200);
   assert.deepEqual(read.body.versions.map((version) => [version.v, version.from]), [[saved?.v, saved?.from]]);
   assert.ok(Number.isSafeInteger(read.body.until));
-  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
+  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true, imprintGems: true }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
   const stranger = await keys();
   assert.deepEqual(await askDoor(stood, { privateKey: stranger.privateKey }), { status: 401, body: { error: 'gs-signature' } });
   assert.deepEqual(await askDoor(stood, { sig: null }), { status: 401, body: { error: 'gs-signature' } });
@@ -102,7 +104,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.deepEqual(closed, { status: 503, body: { error: 'gs-closed' } });
 });
 
-test("armour's spell cost at each state of its switch: a page hears whether it is its player's, and the game server only whether it is everyone's", async () => {
+test("armour's spell cost and the imprint gems at each state of their switches: a page hears whether each is its player's, and the game server only whether it is everyone's", async () => {
   const cases = /** @type {const} */ ([
     ['on', false, true, true],
     ['dev', false, false, false],
@@ -111,12 +113,13 @@ test("armour's spell cost at each state of its switch: a page hears whether it i
   ]);
   for (const [state, developer, page, server] of cases) {
     const stood = await stand();
-    assert.ok(await setJewelPart(stood.service.env.DB, 'spellCost', state, 1, 'Admin'));
+    for (const part of ['spellCost', 'imprintGems']) assert.ok(await setJewelPart(stood.service.env.DB, part, state, 1, 'Admin'));
     const nowS = Math.floor(Date.now() / 1000);
     const env = developer ? { DEVELOPER_HANDLES: 'smith' } : {};
     const said = await gemWordOf({ db: stood.service.env.DB, nowS }, { id: 'a'.repeat(24), handle: 'smith' }, env);
-    assert.equal(said.spellCost, page, `${state}, ${developer ? 'a developer' : 'a player'}`);
-    assert.equal((await askDoor(stood)).body.gems.spellCost, server, `the game server at ${state}`);
+    assert.deepEqual([said.spellCost, said.imprintGems], [page, page], `${state}, ${developer ? 'a developer' : 'a player'}`);
+    const { gems } = (await askDoor(stood)).body;
+    assert.deepEqual([gems.spellCost, gems.imprintGems], [server, server], `the game server at ${state}`);
   }
 });
 
@@ -136,26 +139,34 @@ test("the threads that price a cast hear it: a room's, and the main one with roo
   assert.match(source('gameServer.js'), /^ {2}setArmourCostBook\(lootTables\);$/m, 'whatever the workers');
 });
 
-test("the enemies' gem share for the judge: read at once and again on its beat, posted to its threads, a failed read posts nothing, and nothing after it closes", async () => {
-  /** @type {unknown[]} */
+test("the Jewelcrafting switches for the judge: read at once and again on its beat, posted to its threads, a failed read posts nothing, and nothing after it closes", async () => {
+  /** @type {any[]} */
   const posted = [];
   const answers = [{ ok: true, data: { until: 1, gems: { enemyShare: 12 } } }, { ok: false }, { ok: true, data: { until: 1, gems: { enemyShare: 0 } } }];
-  const pull = createGemSharePull({ ask: async () => answers.shift() ?? { ok: false }, post: (share) => posted.push(share), pullMs: 5 });
+  const pull = createGemWordPull({ ask: async () => answers.shift() ?? { ok: false }, post: (gems) => posted.push(gems), pullMs: 5 });
   await until(() => posted.length === 2);
   pull.close();
-  assert.deepEqual(posted, [12, 0]);
+  assert.deepEqual(posted, [{ enemyShare: 12 }, { enemyShare: 0 }]);
   answers.push({ ok: true, data: { until: 1, gems: { enemyShare: 90 } } });
   await pull.pull();
-  assert.deepEqual(posted, [12, 0]);
+  assert.equal(posted.length, 2);
+  assert.equal(await gemWordPullFromEnv({}, { url: SERVICE_URL, post: () => assert.fail('no key, no read'), log: () => {} }), null);
+});
+
+test("a thread of the judge told the switches rolls and rules by them, and an older service's answer leaves the share and opens what a page would", () => {
+  const held = () => [enemyGemShare(), newAffixesOpen(), toolAffixesOpen(), imprintGemsOpen()];
   try {
-    judgePost('gemShare', 12);
-    assert.equal(enemyGemShare(), 0.12, 'a thread told it rolls by it');
-    judgePost('gemShare', undefined);
-    assert.equal(enemyGemShare(), 0.12, "an older service's answer leaves the last");
+    judgePost('gemWord', { enemyShare: 12, newAffixes: false, toolAffixes: true, imprintGems: false });
+    assert.deepEqual(held(), [0.12, false, true, false]);
+    judgePost('gemWord', { enemyShare: 12, newAffixes: true, toolAffixes: false, imprintGems: true });
+    assert.deepEqual(held(), [0.12, true, false, true]);
+    judgePost('gemWord', undefined);
+    assert.deepEqual(held(), [0.12, true, false, true]);
   } finally {
     setEnemyGemShare(ENEMY_GEM_SHARE_FIRST);
+    setNewAffixBook(null);
+    setImprintGemSwitch(null);
   }
-  assert.equal(await gemSharePullFromEnv({}, { url: SERVICE_URL, post: () => assert.fail('no key, no read'), log: () => {} }), null);
 });
 
 test("gathering tables' reader: the code's own until a read lands, then the version in force; a failing service is said; off with no key (mutants: the read unsigned; the answer unread)", async () => {

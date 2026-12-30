@@ -15,6 +15,8 @@ import { equipItem } from '../../src/systems/equip.js';
 import { setLocked } from '../../src/systems/item/itemLock.js';
 import { xpForRank, trackOf, ENCHANT_FEE } from '../../src/net/professionLaw.js';
 import { DISENCHANTER, ESSENCE_POINTS } from '../../src/net/alchemyLaw.js';
+import { LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
+import { imprintLostLine } from '../../src/systems/loot/imprintGemWords.js';
 import { setProfessionsPages, drawStoresPage, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
 import { hostText } from '../hostText.mjs';
 
@@ -116,6 +118,19 @@ test('DISENCHANT-SAID: the page lists the Greaves and Pauldrons greyed with the 
   // the Boots alone (one Essence): no none line
   page = station([boots]);
   try { assert.equal(page.text().includes(NONE), false); } finally { page.done(); }
+});
+
+test('a piece with an imprint gem set in it says the gem is destroyed with it, and no other piece does', () => {
+  const [cuirass, boots] = ['cuirass:iron', 'boots:iron'].map(piece);
+  cuirass.rarity = 'rare';
+  cuirass.imprint = LEGENDARIES.find((record) => record.group === 'Armor').id;
+  const listed = disenchantableOf([cuirass, boots]);
+  assert.deepEqual(listed.map((row) => row.loses), [imprintLostLine(), undefined]);
+  const page = station([cuirass, boots]);
+  try {
+    assert.ok(page.text().includes(imprintLostLine()));
+    assert.ok(!page.row('Iron Boots').textContent.includes('imprint gem'));
+  } finally { page.done(); }
 });
 
 test('DISENCHANT-SAID: the host wires the list and makes none of it - one line, no filter of its own (HOST-SPLIT)', () => {

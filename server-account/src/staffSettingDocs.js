@@ -254,7 +254,7 @@ export const JEWEL_PART_DOCS = Object.freeze({
   },
   sockets: partDoc('Sockets and Socket Kits.', 'Gear can gain sockets, and kits can be made and used.', 'Nobody can try for a socket, or make or use a kit.'),
   unknownGems: partDoc('Unknown Gems and the refining of them.', 'They are found, and refined at the bench.', 'None are found, and none can be refined.'),
-  imprintGems: partDoc('Imprint gems.', 'They can be made and set.', 'None can be made or set.'),
+  imprintGems: partDoc('Imprint gems. Open games and the game server follow a change within ten minutes.', 'They can be made and set.', 'None can be made or set. Gear that has one keeps its power.'),
   chainArmour: partDoc('Chain and brigandine armour of every metal.', 'The new recipes are open.', 'The new recipes close.'),
   spellCost: partDoc('The spell cost that worn armour adds. Open games and dungeons follow a change within ten minutes.', 'Heavier armour makes spells cost more.', 'Armour adds no spell cost.'),
   newAffixes: partDoc('The new affixes on gear, such as Vigour and Magic Find. Open games and dungeons follow a change within ten minutes.', 'New gear can roll them.', 'New gear stops rolling them. Gear that has one keeps it.'),

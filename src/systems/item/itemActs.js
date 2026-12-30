@@ -15,7 +15,7 @@ import {
   salvageMany,
 } from '../reforge.js';
 import { liftCurse } from '../loot/lootCurse.js';
-import { imprintPieceOf, imprintGainOf } from '../loot/lootImprint.js';
+import { makeImprintGem, setImprintGem, turnOldImprints } from '../loot/lootImprint.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
@@ -167,6 +167,10 @@ function cookRule(entity, a) {
   return cookFood(raw, list, { into: pack }) ? DONE : refused();
 }
 
+/** The imprints a character held as a count turned into bound gems, as many as one answer names. The count is the one in
+ *  the save the home holds (saveOwners.js imprintCharges), never the page's word. @param {any} entity @param {any} a */
+const imprintTurnRule = (entity, a) => (sessionSeed(a?.r) ? ruled(turnOldImprints(entity)) : refused());
+
 /** The crafts' rules (realmActRules.js ACT_RULES). */
 export const CRAFT_RULES = Object.freeze({
   hone: onPiece('hone', true, (entity, it, a, rolls) => honePiece(it, a.x, entity, rolls)),
@@ -174,9 +178,9 @@ export const CRAFT_RULES = Object.freeze({
   imbue: onPiece('imbue', true, (entity, it, a, rolls) => imbuePiece(it, entity, rolls)),
   gemReturn: onPiece('gemReturn', false, (entity, it) => returnSetGems(it, entity)),
   curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),
-  // the imprints counted are the ones in the save the home holds (saveOwners.js imprintCharges), never the page's word
-  imprintGain: onPiece('imprintGain', true, (entity, it) => imprintGainOf(it, entity)),
-  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity)),
+  imprintMake: onPiece('imprintMake', true, (entity, it, a) => makeImprintGem(it, a.g, entity)),
+  imprintSet: onPiece('imprintSet', false, (entity, it, a) => setImprintGem(it, packPiece(entity, a.g), entity)),
+  imprintTurn: imprintTurnRule,
   salvage: salvageRule,
   fletch: fletchRule,
   enchant: enchantRule,

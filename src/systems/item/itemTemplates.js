@@ -54,9 +54,13 @@ export const ITEM_TEMPLATES = Object.freeze(_rows);
 // same columns, marked `custom`; every reader that goes through
 // templateByIndex sees them and the frozen DFU table stays what it is.
 const _custom = new Map();
+/** Put rows on their numbers. Two different items on one number throw: the later would silently replace the earlier.
+ *  @param {readonly any[]} rows */
 export function registerCustomTemplates(rows) {
   for (const t of rows ?? []) {
     if (!Number.isFinite(t?.index) || t.index < ITEM_TEMPLATES.length) continue;
+    const taken = _custom.get(t.index);
+    if (taken && taken.name !== t.name) throw new RangeError(`template ${t.index} is ${taken.name}'s, not ${t.name}'s`);
     _custom.set(
       t.index,
       Object.freeze({

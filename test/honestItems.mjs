@@ -59,7 +59,8 @@ const BROKER = await load('../src/systems/sigil/sigilBroker.js');
 const AETH = await load('../src/systems/aetheric.js');
 const GILD = await load('../src/systems/gilded.js');
 const REFORGE = await load('../src/systems/reforge.js');
-const CODEX = await load('../src/systems/loot/lootCodex.js');
+const IMPRINT = await load('../src/systems/loot/lootImprint.js');
+const GEMS = await load('../src/systems/gems.js');
 const MAGIC_DEF = await load('../src/formats/magicDef.js');
 const { DFU_MAGIC_ITEMS } = await load('./dfuMagicItems.mjs');
 const SHOP = await load('../src/systems/shopStock.js');
@@ -601,24 +602,29 @@ function runReforge(run, minted, seedsOf) {
       if (LR.reforgeableLines(re).includes(t) && LR.reforgeAffix(re, t, seeded(n ^ 9))) one(re);
     }
   });
-  run('lootCodex.imprintPiece', (one) => {
-    CODEX._resetCodexForTests();
-    const held = {};
-    for (const it of minted) if (it?.rarity === 'legendary' && it.legendary) held[it.legendary] = 1;
+  run('lootImprint.makeImprintGem / setImprintGem', (one) => {
+    const legendaries = new Map(minted.filter((it) => it?.rarity === 'legendary' && LR.powerOf(it.legendary)).map((it) => [it.legendary, it]));
+    const gems = [];
+    for (const base of legendaries.values()) {
+      const item = copyItem(base);
+      item.isIdentified = true;
+      const p = purse(item);
+      p.items.push(GEMS.mintGem('perfect-jade'));
+      const r = IMPRINT.makeImprintGem(item, 'perfect-jade', p);
+      if (r.ok) { one(r.gem); gems.push(r.gem); }
+    }
     let n = 0;
     for (const base of spread(minted.filter((it) => it?.rarity === 'rare'), 300)) {
       n++;
       const item = copyItem(base);
       item.isIdentified = true;
+      const fitting = IMPRINT.imprintGemsFor(item, gems);
+      if (!fitting.length) continue;
+      const gem = copyItem(fitting[n % fitting.length]);
       const p = purse(item);
-      p.imprintCharges = { ...held };
-      const choices = CODEX.imprintChoices(item, p) ?? [];
-      if (!choices.length) continue;
-      const id = choices[n % choices.length]?.id ?? choices[n % choices.length];
-      const r = CODEX.imprintPiece(item, id, p);
-      if (r?.ok) one(item);
+      p.items.push(gem);
+      if (IMPRINT.setImprintGem(item, gem, p).ok) one(item);
     }
-    CODEX._resetCodexForTests();
   });
   run('reforge.salvagePiece (the shards it pays)', (one) => {
     let n = 0;

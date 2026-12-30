@@ -88,7 +88,8 @@ import {
   owedOpenFirsts, owedName, xpSources, gradeNote, madeShown,
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
-import { affixLine, reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
+import { affixLine, imprintLine, reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
+import { imprintLostLine } from '../../systems/loot/imprintGemWords.js';
 import { rerollOdds, spentAffixes } from './gemCraft/rerollOdds.js';
 import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
 import { dropPresses, keepPress, pressAgain } from './stationPresses.js';
@@ -172,7 +173,7 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number[]} [apparatus]   the templates of the apparatus the pack holds
  * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
- * @property {() => Array<{ provenance: string, name: string, points: number, essence: number, recipe?: string }>} [disenchantable]   PROF12: the
+ * @property {() => Array<{ provenance: string, name: string, points: number, essence: number, recipe?: string, loses?: string }>} [disenchantable]   PROF12: the
  *   pack's crafted pieces the enchanting station lists (disenchantableOf), each its points and its Essence (AUDIT PROF12 E2:
  *   and its recipe, the XP's tier) - the pieces it may take apart, and (DISENCHANT-SAID) those whose points make no
  *   Essence, `essence` 0, which the page greys with the reason and the station never takes apart
@@ -2925,10 +2926,10 @@ export const ENCHANT_UNDER_LINE = (points) => t('prof.page.enchant.under', '{poi
  * not worn, bound or a quest's; itemLock isLocked) and carry no market act (`kept`, the market's and the writs' hold),
  * each its points, its Essence (a Disenchanter's twice - `book`'s Enchanting at 50) and its recipe (AUDIT PROF12 E2: the
  * XP's tier). A piece whose form carries enchantment points but under a hundred stays on it with `essence` 0, and the
- * page greys it with the reason; a form with none at all (a dish, a tool, a Repair Kit, the mason's stone) is no
- * enchanter's piece and is left off, as before. No change to the law or the service.
+ * page greys it with the reason; a form with none at all (a dish, a tool, a Repair Kit, the mason's stone) is left off.
+ * `loses` says what goes with the piece besides itself: the imprint gem set in it.
  * @param {any[]|null|undefined} items the pack @param {{ kept?: (provenance: string) => boolean, book?: any }} [o]
- * @returns {Array<{ provenance: string, name: string, points: number, essence: number, recipe: string }>}
+ * @returns {Array<{ provenance: string, name: string, points: number, essence: number, recipe: string, loses?: string }>}
  */
 export function disenchantableOf(items, { kept = () => false, book = null } = {}) {
   const disenchanter = book?.track?.('enchanting')?.specs?.[50] === DISENCHANTER;
@@ -2936,7 +2937,7 @@ export function disenchantableOf(items, { kept = () => false, book = null } = {}
     .map((it) => {
       const r = recipeById(it.recipe);
       const points = piecePoints(r, it.hand ?? null);   // as the service counts them: a jewel's Essence did not rise with its points
-      return { provenance: it.provenance, name: itemLongName(it), points, essence: essenceOf(points, disenchanter), recipe: it.recipe };
+      return { provenance: it.provenance, name: itemLongName(it), points, essence: essenceOf(points, disenchanter), recipe: it.recipe, ...(imprintLine(it) ? { loses: imprintLostLine() } : {}) };
     }).filter((x) => x.points > 0);
 }
 /**
@@ -3005,6 +3006,7 @@ function drawEnchantingStation(detail, rerender, kit) {
     b.type = 'button';
     // the Stores keep what fits and the rest is lost, said before the press - the XP is given whole, so the press stays open
     if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));
+    if (pc.loses) row.append(el('span', 'prof-short', pc.loses));
     b.disabled = _enchant.busy || !!short;
     b.onclick = async () => {
       if (_enchant.busy) return;

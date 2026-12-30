@@ -6,10 +6,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { GEM_ART, PERFECT_STAR, gemArtUrl, installGemArt, withPerfectStar } from '../../src/systems/gemArt.js';
+import {
+  GEM_ART,
+  PERFECT_STAR,
+  gemArtUrl,
+  installGemArt,
+  tintedStone,
+  withPerfectStar,
+} from '../../src/systems/gemArt.js';
 import {
   GEM_PICTURE_ARCHIVE,
+  IMPRINT_GEM_TINTS,
   gemPictureRecord,
+  imprintGemPictureRecord,
   socketKitPictureRecord,
   unknownGemPictureRecord,
 } from '../../src/systems/loot/gemPicture.js';
@@ -21,8 +30,11 @@ import { mintSocketKit } from '../../src/systems/socketKitItems.js';
 import { inventoryItemImage, ownItemImage } from '../../src/systems/item/itemTemplates.js';
 import {
   clearVendorTextures,
+  decodedTexture,
   hasTextureReplacement,
   isVendorArchive,
+  preloadTextureRecord,
+  setTextureDeriveContext,
   textureReplacementBytes,
   vendorRecordCount,
 } from '../../src/systems/textureReplacement.js';
@@ -135,10 +147,12 @@ test("a Perfect gem's star is laid on from the player's own data: the star alone
       asked.push(name),
       new Uint8Array(readFileSync(new URL(name, ART)))
     );
-    assert.equal(installGemArt({ fetchBytes }), GEM_ART.length);
+    const pictures = GEM_ART.length + Object.keys(IMPRINT_GEM_TINTS).length + 1; // one stone a power, and the plain one
+    assert.equal(installGemArt({ fetchBytes }), pictures);
     assert.equal(installGemArt({ fetchBytes }), 0, 'once');
     assert.ok(isVendorArchive(GEM_PICTURE_ARCHIVE));
-    assert.equal(vendorRecordCount(GEM_PICTURE_ARCHIVE), GEM_ART.length);
+    assert.equal(vendorRecordCount(GEM_PICTURE_ARCHIVE), pictures);
+    assert.equal(hasTextureReplacement(GEM_PICTURE_ARCHIVE, imprintGemPictureRecord('wyrmbane'), 0, 'Albedo', null), true);
     assert.deepEqual(asked, [], 'nothing fetched at boot');
     const ruby = gemPictureRecord('ruby');
     assert.equal(hasTextureReplacement(GEM_PICTURE_ARCHIVE, ruby, 0, 'Albedo', null), true);
@@ -169,5 +183,42 @@ test('each photograph is credited: its title, its author, its page on Wikimedia 
     assert.ok(row?.what.includes(picture.title), row?.what);
     if (picture.license !== 'Public domain')
       assert.equal(row?.terms, `License: ${picture.license} (${deeds[picture.license]}).`);
+  }
+});
+
+test('an imprint gem is drawn as the one cut stone in its power\'s colour: dark where the stone is dark, bright where it shines, its shape kept', () => {
+  const pixels = [10, 10, 10, 255, 128, 128, 128, 255, 250, 250, 250, 255, 7, 8, 9, 0];
+  const stone = { width: 2, height: 2, data: new Uint8Array(pixels) };
+  /** @type {[number, number, number]} */
+  const tint = [200, 100, 50];
+  const { width, height, data } = tintedStone(stone, tint);
+  assert.deepEqual([width, height], [2, 2]);
+  assert.deepEqual([...data.slice(0, 4)], [80, 40, 20, 255], 'the darkest pixel is the colour in shade');
+  assert.deepEqual([...data.slice(8, 12)], [241, 216, 204, 255], 'the brightest is the colour in light, not white');
+  const middle = [...data.slice(4, 7)];
+  assert.ok(middle.every((value, channel) => value > data[channel] && value < data[8 + channel]), 'and one between');
+  assert.deepEqual([...data.slice(12)], [7, 8, 9, 0], 'what is clear stays clear');
+  assert.deepEqual([...stone.data], pixels, 'the stone it was drawn from is untouched');
+});
+
+test('an imprint gem\'s picture is built from the player\'s own stone, and one with no colour here is the plain stone', async () => {
+  clearVendorTextures();
+  try {
+    installGemArt({ fetchBytes: async () => new Uint8Array() });
+    const stone = { width: 1, height: 1, data: new Uint8Array([90, 90, 90, 255]) };
+    /** @type {number[][]} */
+    const asked = [];
+    setTextureDeriveContext({ classicRgba: async (/** @type {number[]} */ ...at) => (asked.push(at), stone) });
+    const picture = async (/** @type {string | null} */ id) => {
+      await preloadTextureRecord(GEM_PICTURE_ARCHIVE, imprintGemPictureRecord(id));
+      return [...decodedTexture(GEM_PICTURE_ARCHIVE, imprintGemPictureRecord(id)).colors];
+    };
+    assert.deepEqual(await picture(null), [90, 90, 90, 255]);
+    assert.deepEqual(await picture('no-such-record'), [90, 90, 90, 255]);
+    assert.notDeepEqual(await picture('wyrmbane'), await picture('nightwhisper'));
+    assert.ok(asked.length > 0 && asked.every((at) => at.join() === '216,10,0'));
+  } finally {
+    setTextureDeriveContext(null);
+    clearVendorTextures();
   }
 });

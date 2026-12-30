@@ -73,6 +73,7 @@ import { createRegionalBook, setPageRegionalBook } from './regionalBook.js';
 import { setArmourCostBook } from './armourCostSwitch.js';
 import { setNewAffixBook } from './newAffixSwitch.js';
 import { setHarderEnemiesBook } from './harderEnemiesSwitch.js';
+import { setImprintGemSwitch } from './imprintGemSwitch.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -1614,5 +1615,6 @@ export function createProfBook({ door, storage = null, character = () => null, n
   setArmourCostBook(book.regional);
   setNewAffixBook(book.regional);
   setHarderEnemiesBook(book.regional);
+  setImprintGemSwitch(book.regional.imprintGemsOpen);
   return book;
 }

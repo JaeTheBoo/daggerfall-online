@@ -1342,8 +1342,8 @@
   {
     "name": "PROF12-E2-world-no-recipe",
     "file": "src/ui/professions/profPages.js",
-    "old": ", essence: essenceOf(points, disenchanter), recipe: it.recipe };",
-    "new": ", essence: essenceOf(points, disenchanter) };",
+    "old": ", essence: essenceOf(points, disenchanter), recipe: it.recipe, ",
+    "new": ", essence: essenceOf(points, disenchanter), ",
     "tests": [
       "test/systems/prof12_client.test.js",
       "test/systems/fb1019f_disenchantsaid.test.js"

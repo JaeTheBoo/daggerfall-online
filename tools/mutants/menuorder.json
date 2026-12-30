@@ -1054,12 +1054,10 @@
   },
   {
     "name": "AUDITMO-U5-imprint-pressable",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n      li.append(btn);",
-    "new": "      li.append(btn);",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (why) refusePress(button, reason, view.refused);\n",
+    "new": "",
+    "tests": ["test/ui/reforge_imprint.test.js"]
   },
   {
     "name": "AUDITMO-U5-extract-pressable",
@@ -1090,12 +1088,10 @@
   },
   {
     "name": "AUDITMO-U5-imprint-unsaid",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      };\n      if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n      li.append(btn);",
-    "new": "      };\n      if (why) refusePress(btn, '', refused);\n      li.append(btn);",
-    "tests": [
-      "test/systems/loot10_codex.test.js"
-    ]
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (why) refusePress(button, reason, view.refused);",
+    "new": "  if (why) refusePress(button, '', view.refused);",
+    "tests": ["test/ui/reforge_imprint.test.js"]
   },
   {
     "name": "AUDITMO-U6-pic-in-flow",

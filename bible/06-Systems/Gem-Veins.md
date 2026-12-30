@@ -77,7 +77,7 @@ Unknown Gems are the game's own.
 
 - `src/net/gemTables.js`, `gemVeins.js`, `gemNodes.js`, `unknownGemLaw.js`, `enemyGemShare.js` - the law
 - `server-account/src/gemHarvest.js`, `gemRecords.js` - the harvest, the records and the save's check
-- `game-server/src/gemSharePull.js` - the enemies' share for the judge's threads
+- `game-server/src/gemWordPull.js` - the enemies' share and the switches for the judge's threads
 - `src/scenes/gemHost.js`, `amberTrees.js`, `src/world/gemNodeArt.js`, `treeBark.js` - what the player sees
 - `staff/app/gatherGemModel.js`, `gatherGemEdit.js` - the staff page's gem table
 - `test/net/gemlaw.test.js`, `test/server/gemharvest.test.js`, `test/scenes/gemhost.test.js`,

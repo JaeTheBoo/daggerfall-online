@@ -49,12 +49,15 @@ import {
   SOURCE_MULT,
   luckMult,
   lootRarityOn,
+  legendaryById,
+  powerOf,
 } from './loot/lootRarity.js';
 import { GEM_GRADE_PRICE, gradedGemPrice, ALL_GEM_IDS } from './loot/gemGrades.js'; // GEM-GRADES: the grade's price ladder, one home
-import { GEM_PICTURE_ARCHIVE, gemPictureRecord } from './loot/gemPicture.js';
+import { GEM_PICTURE_ARCHIVE, gemPictureRecord, imprintGemPictureRecord } from './loot/gemPicture.js';
 import { UNKNOWN_GEM_TYPES } from '../net/gemVeins.js';
 import { enemyGemShare } from '../net/enemyGemShare.js';
 import { UNKNOWN_GEM_ROWS, UNKNOWN_GEM_TEMPLATE_BASE } from '../net/unknownGemLaw.js';
+import { IMPRINT_GEM_ROW, IMPRINT_GEM_TEMPLATE } from './loot/imprintGem.js';
 import { PROVENANCE_RE } from '../net/recipeLaw.js';
 
 /** A graded row's price against its kind's DFU row - GEM-GRADES (CLOTH-GEMS): its one home is the leaf the jeweller's
@@ -85,6 +88,7 @@ export const GEM_GRADE_ROWS = Object.freeze(
 );
 registerCustomTemplates(GEM_GRADE_ROWS);
 registerCustomTemplates(UNKNOWN_GEM_ROWS);
+registerCustomTemplates([IMPRINT_GEM_ROW]);
 for (const id of ALL_GEM_IDS) {
   const picture = Object.freeze({ archive: GEM_PICTURE_ARCHIVE, record: gemPictureRecord(id) });
   // each kind and grade its own picture in a list. A worn gem keeps DFU's place on the doll, and an artifact made on a
@@ -93,6 +97,12 @@ for (const id of ALL_GEM_IDS) {
     forPaperDoll || item.artifact ? null : picture,
   );
 }
+
+// an imprint gem in the colour of the power it holds
+registerOwnItemImage(IMPRINT_GEM_TEMPLATE, (item) => ({
+  archive: GEM_PICTURE_ARCHIVE,
+  record: imprintGemPictureRecord(item?.imprint),
+}));
 
 /** ONE GEM, minted on its row - DFU's own for a plain id, the port's for a graded one; null for no gem. */
 export function mintGem(/** @type {string} */ id) {
@@ -109,6 +119,18 @@ export function mintUnknownGem(type, id) {
   if (index < 0 || typeof id !== 'string' || !PROVENANCE_RE.test(id)) return null;
   const templateIndex = UNKNOWN_GEM_TEMPLATE_BASE + index;
   return mintCondition(setItemFields({ group: 'UselessItems2', templateIndex, provenance: id }));
+}
+
+/**
+ * One imprint gem of a Legendary's power, or null for a record with none.
+ * @param {string} recordId the Legendary's record id
+ * @param {{ bound?: boolean }} [marks] `bound` when it may never leave its owner
+ */
+export function mintImprintGem(recordId, { bound = false } = {}) {
+  if (!legendaryById(recordId) || !powerOf(recordId)) return null;
+  const item = setItemFields({ group: 'UselessItems2', templateIndex: IMPRINT_GEM_TEMPLATE, imprint: recordId });
+  if (bound) item.bound = true;
+  return mintCondition(item);
 }
 
 // ── where they are found ──────────────────────────────────────────────

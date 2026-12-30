@@ -2,8 +2,8 @@
 
 Weapons, armour and accessories can carry sockets, shown as wells on the item card and pips on its tile. Some gear is
 found with them, and online a jeweler makes more. Offline a socket takes any of DFU's eight gems in five grades. Online
-no socket takes these ordinary gems. Daggerfall has no sockets: this builds on the loot ladder
-(`06-Systems/Loot-Rarity.md`).
+no socket takes these ordinary gems, and a Rare's takes an imprint gem (`Imprint-Gems.md`). Daggerfall has no sockets:
+this builds on the loot ladder (`06-Systems/Loot-Rarity.md`).
 
 ## How it works
 
@@ -18,7 +18,8 @@ Legendary 450). A Magic weapon is found with one at most.
 
 **The most a piece can have** (`src/systems/loot/socketGear.js`), found and made together, whatever its rarity: a weapon
 three, armour or a shield two, an accessory one. Hand Wraps are a weapon. An artifact, a quest item, a conjured piece,
-clothing and ammunition take none. A craft's Open Setting counts as one of them.
+clothing and ammunition take none. A craft's Open Setting counts as one of them, and so does the socket an imprint gem
+fills (`socketCount`). Rare clothing has one socket of its own, for an imprint gem alone.
 
 **Making a socket** (`src/net/socketLaw.js`, `socketCraft.js`). Online, a jeweler tries for the piece's next socket at a
 jeweller's bench. The rank opens the try and does not change its chance:
@@ -85,7 +86,7 @@ is the act `gemReturn`. Anything in the wagon or a store is emptied when it come
 (`06-Systems/Gem-Crafting.md`). That is not a socket: such a gem cannot come out. An Open Setting is a chaos result of
 such a craft, and starts the piece with one empty socket.
 
-**In the pack.** The Gems page holds the eight gems in every grade, Unknown Gems and Socket Kits
+**In the pack.** The Gems page holds the eight gems in every grade, Unknown Gems, imprint gems and Socket Kits
 (`src/ui/packPages.js`). The wagon, the bank and the stores filter by the same pages.
 
 **On the wire and in the save.** `sockets`, `socketFails` and a kit's `gemBack` are declared item fields; `validSocket`
@@ -131,6 +132,6 @@ potion maker lists it; no potion recipe takes one.
 
 ## Open
 
-- No gem goes in a socket online until the gems made for sockets are in the game.
+- Online a socket takes only an imprint gem until the special gems made for sockets are in the game.
 - Sockets show on the card and tile only; the 3D weapon models carry no socket mesh.
 - Setting a gem changes a quickslot weapon's key, so its hotbar slot goes to a ghost.

@@ -59,6 +59,8 @@ export function createRegionalBook({ ask, now }) {
   let toolAffixes = false;
   /** Whether new enemies come in bigger packs with more health, by the last answer: they do before the first. */
   let harderEnemies = true;
+  /** Whether imprint gems can be made and set, by the last answer: they can before the first. */
+  let imprintGems = true;
   /** When the last answer came. */
   let heardAt = -Infinity;
   /** The page waiting to hear whether they do. @type {(() => void) | null} */
@@ -95,6 +97,7 @@ export function createRegionalBook({ ask, now }) {
     newAffixes = answer.data.gems?.newAffixes !== false;
     toolAffixes = answer.data.gems?.toolAffixes === true;
     harderEnemies = answer.data.gems?.harderEnemies !== false;
+    imprintGems = answer.data.gems?.imprintGems !== false;
     heardAt = now();
     setEnemyGemShare(answer.data.gems?.enemyShare);
     until = answer.data.until;
@@ -171,6 +174,11 @@ export function createRegionalBook({ ask, now }) {
     harderEnemiesOpen() {
       if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
       return harderEnemies;
+    },
+    /** Whether imprint gems can be made and set here. Asks again as spellCostOpen does. */
+    imprintGemsOpen() {
+      if (now() - heardAt >= SPELL_COST_KEEP_MS) askVersions();
+      return imprintGems;
     },
     /** Hear each answer that changed the versions or the gem veins' switch; answers the function that stops it. @param {() => void} hear */
     onChanged(hear) {

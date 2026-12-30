@@ -9,8 +9,28 @@
 import { mountEnhancedChunk } from './enhanced/enhancedChunk.js';
 import { registerOverlay } from './enhanced/enhancedOverlays.js';
 import { imbuePiece } from '../systems/reforge.js'; // LOOT-GATE: the Imbue, on the payer the host hands in
+import { makeImprintGem, setImprintGem } from '../systems/loot/lootImprint.js'; // and the imprint gems, on the same payer
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 import { craftDoorPresses } from '../systems/item/craftDoor.js';
+import { isEnhancedPlus } from '../systems/uiSkin.js';
+
+/** Shows a gem just made in the finished-pieces window, which the Plus look alone has.
+ *  @param {any} gem @param {string} words @param {any} player @param {HTMLElement} page */
+async function showMadeGem(gem, words, player, page) {
+  if (!isEnhancedPlus()) return;
+  const { showMade } = await import('./professions/madeShow.js');
+  if (!page.isConnected) return;
+  showMade(
+    {
+      answers: [{ ok: true, text: words, made: { items: [gem], stored: null, xp: 0, profession: '' } }],
+      asked: 1,
+      word: words,
+      again: null,
+      page,
+    },
+    { entity: player, name: (key) => key, picture: () => null },
+  );
+}
 
 /** The overlay standing now, or null. */
 let _open = null;
@@ -88,7 +108,13 @@ export function createReforgeOverlay(deps) {
     mount: ({ mountReforgeWindow }) => {
       // where acts go through a home each press is the realm's craft, never the page's own roll (item/craftAsk.js)
       view = mountReforgeWindow(host, {
-        ...craftDoorPresses({ imbue: (it) => imbuePiece(it, deps.payer()), ...deps }),
+        ...craftDoorPresses({
+          imbue: (it) => imbuePiece(it, deps.payer()),
+          imprintMake: (it, stoneId) => makeImprintGem(it, stoneId, deps.payer()),
+          imprintSet: (it, gem) => setImprintGem(it, gem, deps.payer()),
+          showGem: (gem, words) => showMadeGem(gem, words, deps.payer(), host),
+          ...deps,
+        }),
         onExit: close,
       });
     },

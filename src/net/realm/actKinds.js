@@ -13,6 +13,7 @@ import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
 import { caravanRoomOf } from '../privateInterior.js';
 import { SCROLL_READ_ID_RE, SCROLL_SIG_RE } from '../scrollVoucher.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
+import { isGemId } from '../../systems/loot/gemGrades.js';
 import { lawCrimeOk, lawSeatOk, lawTrialOf, lawMapsOk } from './lawBook.js';
 
 /** A skill's slot in the save. @param {unknown} v */
@@ -525,13 +526,11 @@ export const ACT_KINDS = Object.freeze({
       whole(a.s, 0, 9) &&
       (a.w === 'i' || a.w === 'b'),
   ),
-  // a Legendary destroyed for one imprint of its power, by its id; the imprint: the Rare by its id, `x` the Legendary
-  // record whose power it takes for one imprint held
-  imprintGain: craft((a) => uidOk(a?.u), ['imprintCharges']),
-  imprint: craft(
-    (a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x),
-    ['imprintCharges'],
-  ),
+  // a Legendary made into an imprint gem: the piece by its id, `g` the kind of gem its power goes in. One set: the
+  // piece and the gem `g` by their ids. The imprints held as a count from before, turned into gems some at a time
+  imprintMake: craft((a) => uidOk(a?.u) && isGemId(a.g)),
+  imprintSet: craft((a) => uidOk(a?.u) && uidOk(a.g) && a.g !== a.u),
+  imprintTurn: craft(() => true, ['imprintCharges']),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
   cardPackBuy: craft((a) => whole(a?.q, 0, 20)),
   // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
@@ -583,8 +582,9 @@ export const CRAFT_KINDS = Object.freeze([
   'seaCask',
   'potionMix',
   'cook',
-  'imprintGain',
-  'imprint',
+  'imprintMake',
+  'imprintSet',
+  'imprintTurn',
   'cardPackBuy',
   'cardPackOpen',
   'portalBuy',
@@ -661,8 +661,7 @@ export const SEAT_OF = Object.freeze({
   curseLift: 'building',
   // the Item Maker stands in the Mages Guild, and a home's or a caravan's enchanting station opens it too
   enchant: 'station',
-  imprintGain: 'building',
-  imprint: 'building',
+  imprintMake: 'building',
   // an account's acts are a bank's: its rule reads the building and its region (bankActs.js)
   deposit: 'building',
   withdraw: 'building',

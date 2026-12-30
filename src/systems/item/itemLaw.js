@@ -44,7 +44,7 @@ import { WAGON_KINDS, validWagonKind } from '../wagon/wagonKinds.js';   // WAGON
 import { TRANSPORT_SMALL_CART, TRANSPORT_HORSE } from './itemTemplates.js';
 import {
   AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindGoesOn, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
-  isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, socketsOf, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
+  isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, socketCount, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
   GEM_GRADE_TEMPLATES, LEGENDARY_AFFIXES, standsAtTop,
 } from '../loot/lootRarity.js';
 import { ROLLED_TIERS } from '../rarityTier.js';
@@ -62,6 +62,7 @@ import { CREATE_ITEM_ROWS, MENS_PLAIN_ROBES, WOMENS_PLAIN_ROBES } from '../creat
 import { cardById } from '../../net/iliac/iliacCards.js';
 import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipeLaw.js';
 import { socketGemIds, socketKitOf } from '../../net/socketLaw.js';
+import { isImprintGem } from '../loot/imprintGem.js';
 import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
 import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
 import { gemListsFor, gemAffixKey, gemPlaceKey, isSpellAffix } from '../loot/gemAffixes.js';
@@ -327,6 +328,7 @@ function tierFindings(/** @type {any} */ item) {
   const tier = item.rarity;
   const lines = Array.isArray(item.affixes) ? item.affixes : [];
   if (!validSocket(item)) out.push('socket');
+  if (isImprintGem(item)) return [...out, ...imprintGemFindings(item, lines)];
   if (tier === 'aetheric') return [...out, ...aethericFindings(item)];
   if (tier === 'gilded' || has(item, 'gilded')) return validGildedMarks(copyOf(item)) ? out : ['gilded'];
   if (has(item, 'aetheric')) return ['aetheric'];
@@ -413,6 +415,12 @@ function tierFindings(/** @type {any} */ item) {
   const first = firstOwnRow(item);
   if (!first || first.type !== rec.enchantment?.type || first.param !== rec.enchantment?.param) out.push('enchantments');
   return out;
+}
+
+/** An imprint gem: the power of a Legendary that has one, and nothing else of the ladder's. @param {any} item @param {any[]} lines */
+function imprintGemFindings(item, lines) {
+  const hasOther = has(item, 'rarity') || lines.length > 0 || TIER_MARKS.some((mark) => mark !== 'imprint' && has(item, mark));
+  return [...(validImprint(item) ? [] : ['imprint']), ...(hasOther ? ['rarity'] : [])];
 }
 
 /** The marks of a rolled tier that a gathering tool never has. */
@@ -503,7 +511,7 @@ function gemCraftFindings(item, body, techs) {
   const marks = has(item, 'chaos') ? item.chaos : [];
   if (marks.length && !gemMarksValid(marks)) out.push('crafted');
   if (isCursed(item) && !marks.includes('cursed')) out.push('curse');
-  if (marks.includes('setting') && !socketsOf(item).length) out.push('socket');
+  if (marks.includes('setting') && !socketCount(item)) out.push('socket');
   const rows = (Array.isArray(item.enchantments) ? item.enchantments : []).filter((/** @type {any} */ e) => !isMakerRow(e));
   if (rows.length !== gemEnchantments(item).length + (isCursed(item) ? 1 : 0)) out.push('enchantments');
   if (enchantmentsBesideGems({ ...item, enchantments: rows }).length !== (isCursed(item) ? 1 : 0)) out.push('enchantments');

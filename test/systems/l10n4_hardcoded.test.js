@@ -487,6 +487,7 @@ const HARDCODED = {
   'src/systems/localeCatalog.js': 3,
   'src/systems/loot/affixShape.js': 24,   // the words a piece takes from an attribute, stored on it: the ladder's own, moved here whole for the per cent line that shares them
   'src/systems/loot/loot.js': 2,
+  'src/systems/loot/imprintGem.js': 1,   // the Imprint Gem's name, its item template's: the one a player reads names its power, through t()
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
   'src/systems/loot/lootRarity.js': 225,
@@ -781,7 +782,7 @@ const HARDCODED = {
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 78,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,

@@ -437,7 +437,7 @@
   {
     "name": "GEM-VEINS-the-judge-untold",
     "file": "game-server/src/actVerdict.js",
-    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, gemShare: setEnemyGemShare });",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, gemWord: holdGemWord });",
     "new": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
     "tests": [
       "test/server/gsgathertables.test.js"
@@ -447,7 +447,7 @@
   {
     "name": "GEM-VEINS-the-server-told-no-share",
     "file": "server-account/src/gatherTables.js",
-    "old": "      enemyShare: enemyGems,\n",
+    "old": "      enemyShare: switches.enemyGems,\n",
     "new": "",
     "tests": [
       "test/server/gsgathertables.test.js"

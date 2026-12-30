@@ -4,7 +4,7 @@ Where the server decides what a realm character holds. Each field of a realm sav
 fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
 values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
 specialisations), its level, attributes and maximum health, its spellbook, its five motion skills, its two clocks,
-its last night, its held clock, its bank, deeds and ship, and its imprints. The fields of the systems not under the server yet still take the page's word, in a list that only
+its last night, its held clock, its bank, deeds and ship, and its imprints from before they were gems. The fields of the systems not under the server yet still take the page's word, in a list that only
 shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
@@ -776,10 +776,11 @@ empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 ## Crafts
 
 **The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are money
-acts. The Reforge's hone, reforge, imbue, Gain Imprint and imprint, a temple's curse lift and the Item Maker's enchant
-need a seat in a building. The return of a piece's ordinary gems, a salvage, a fletching, the classic potion maker's mix
-that makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
-function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll ahead.
+acts. The Reforge's hone, reforge, imbue and its making of an imprint gem, a temple's curse lift and the Item Maker's
+enchant need a seat in a building. An imprint gem set in a piece, the old imprints turned into gems, the return of a
+piece's ordinary gems, a salvage, a fletching, the classic potion maker's mix that makes a potion and a raw food cooked
+at a fire need none. The home adds its seed `r`. Each rule is the craft's own function, run by the judge on the home's
+copy of the character and rolled on that seed, so no page knows the roll ahead.
 
 | Act | Arguments |
 | --- | --- |
@@ -791,8 +792,9 @@ function, run by the judge on the home's copy of the character and rolled on tha
 | `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name. The home writes `d`, the rank's share off, and `m`, the classic minute |
 | `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
 | `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
-| `imprintGain` | `u`, the Legendary to destroy |
-| `imprint` | `u`, the Rare; `x`, the Legendary whose power it takes, one imprint of it held |
+| `imprintMake` | `u`, the Legendary to destroy; `g`, the kind of gem its power goes in |
+| `imprintSet` | `u`, the Rare; `g`, the imprint gem, each by its id |
+| `imprintTurn` | none: the imprints held as a count, 32 at a time |
 
 **The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the
 rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
@@ -824,11 +826,11 @@ for the account. The page's `d` is dropped. If the service does not answer, the 
 taken. The page still shows its own price, and the home's price is the one paid. The minute the rows are laid at is
 the save's classic minutes, never the page's `m`.
 
-**The imprints** are a count in the save, `imprintCharges`, under `act` (`src/systems/loot/lootImprint.js`).
-`imprintGain` destroys a known Legendary for one imprint of its power, and `imprint` spends one. Each answers the
-count as `set`, and the page lays it. A count the page sends is never taken. A save with no count gets one imprint of
-each Legendary its codex found, at its boot (`src/systems/save/save.js` `restorePlayer`). The codex is the page's
-record in the save. A home with no count yet tells the page none, and the page keeps the count its own load made.
+**The imprints from before** are a count in the save, `imprintCharges`, under `act` (`06-Systems/Imprint-Gems.md`).
+`imprintTurn` turns them into bound gems and answers what is left of the count as `set`, which the page lays. A count
+the page sends is never taken. A save with no count gets one imprint of each Legendary its codex found, at its boot
+(`src/systems/save/save.js` `restorePlayer`). The codex is the page's record in the save. A home with no count yet tells
+the page none, and the page keeps the count its own load made.
 
 **The page** (`src/systems/item/craftAsk.js`). The Reforge's window, the pack's gem and salvage presses, the Item
 Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's

@@ -4,7 +4,7 @@
 // Nothing here rolls: the service does (server-account/src/sockets.js), and the page and the judge each lay its word.
 import { socketTryOf } from '../../net/socketLaw.js';
 import { itemIsIdentified } from '../tradeModes.js';
-import { SOCKET_EMPTY, socketsOf, writeSockets } from './lootRarity.js';
+import { SOCKET_EMPTY, socketCount, socketsOf, writeSockets } from './lootRarity.js';
 import { isHardToSocket, socketGearOf, socketMost } from './socketGear.js';
 
 /**
@@ -15,7 +15,7 @@ import { isHardToSocket, socketGearOf, socketMost } from './socketGear.js';
  */
 export function nextSocket(item) {
   const gear = socketGearOf(item);
-  const nth = socketsOf(item).length + 1;
+  const nth = socketCount(item) + 1;
   const attempt = socketTryOf(gear, nth);
   if (!gear || !attempt) return null;
   return { gear, nth, fails: item.socketFails ?? 0, isHard: isHardToSocket(item), attempt };

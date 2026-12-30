@@ -23,6 +23,8 @@ import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
+import { imprintSetRefusal } from '../../src/systems/loot/lootImprint.js';
+import { mintImprintGem } from '../../src/systems/gems.js';
 import {
   GILDED, GILDED_WORTH, GILDED_CHANCE, HOUR_TOLLS, HOURLOCK, HOURLOCK_GUN_ERA, GILDED_RECORDS, gildedById, isGilded,
   mintGilded, mintHourlock, rollHourlock, validGildedMarks, gildedRecordOf,
@@ -182,7 +184,7 @@ test('GILDED1 NO DOOR ALTERS IT: the salvage, the Reforge, the hone, the exalt, 
   assert.equal(LR.cursePiece(h, () => 0), false, 'never cursed');
   assert.equal(h.cursed, undefined);
   assert.equal(heirloomEligible({ ...h, equipSlot: 1 }), false, 'never an heirloom - it is its record\'s');
-  assert.equal(CX.imprintRefusal(h, 'nightwhisper', { items: [] }), 'not', 'the imprint is a Rare\'s');
+  assert.equal(imprintSetRefusal(h, mintImprintGem('nightwhisper')), 'not', 'the imprint is a Rare\'s');
   assert.equal(temperRefusal({ ...createWeapon(120, 1), rarity: GILDED }), 'rarity', 'CRAFT4\'s temper: law 7 shuts the rung - on any base a smith could temper');
   assert.equal(temperRefusal(h), 'not', 'and the gun itself is no recipe\'s');
   assert.equal(JSON.stringify(h), JSON.stringify(mintHourlock()).replace(/"currentCondition":\d+/, `"currentCondition":${h.currentCondition}`), 'and nothing laid on it');
