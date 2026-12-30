@@ -639,8 +639,8 @@
   {
     "name": "AUDITMS-L5-mixedAttack-gunReady-unasked",
     "file": "src/combat/playerWeapon.js",
-    "old": "    if (s.hand === gh) return gunReady && this._pistolShot(state, true, s);",
-    "new": "    if (s.hand === gh) return this._pistolShot(state, true, s);",
+    "old": "    if (s.hand === gh) return gunReady && this._pistolShot(state, gh, s);",
+    "new": "    if (s.hand === gh) return this._pistolShot(state, gh, s);",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]

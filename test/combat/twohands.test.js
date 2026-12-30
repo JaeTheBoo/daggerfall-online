@@ -390,7 +390,7 @@ test('TWO-HANDS PlayerWeapon: the mode off the caches, the strike\'s hand off th
   mid.updateHands(KATANA, null); mid.applyWeapon();
   assert.equal(mid.handsMode, HANDS_MODE.Single);
   assert.equal(mid.weapon, KATANA, 'the katana taken mid-blow is the weapon in use, not the left fist\'s nothing');
-  // a technique is the lead's whatever the exchange
+  // a technique with no hand named is the lead's whatever the exchange
   const t = new PlayerWeapon({});
   t.updateHands(KATANA, DAGGER); t.applyWeapon();
   t.clickAttack(() => 0.5);
@@ -531,7 +531,7 @@ test('TWO-HANDS (AUDIT 2): THE OFF HAND\'S BLOW IS 0.8 OF A BLOW IN EVERYTHING I
   for (let i = 0; i < 600 && pw.machine.state !== 'Idle'; i++) pw.update(1 / 60);
   pw.applyWeapon(); pw.clickAttack(() => 0.5);
   assert.ok(pw.offStrike && pw.blowWeight === DUAL.OFF_DAMAGE, 'the off hand\'s, its share');
-  // every tally a host makes hands the swing's weight on; techniques are the lead's. PIN MOVED (AUDIT PISTOLET A2): the
+  // every tally a host makes hands the swing's weight on. PIN MOVED (AUDIT PISTOLET A2): the
   // ranged arm's too - a bow never strikes off (DFU's line), but a Pistolet pair's off-hand shot does, and world.js and
   // exterior.js counted it whole where the other two hosts weighed it (THE FOUR HOSTS RULE)
   for (const [file, rig, n] of [['worldModes', 'interiorWeapon.playerWeapon', 2], ['dungeonContext', 'playerWeapon', 2], ['world', 'weaponRig.playerWeapon', 4], ['exterior', 'weaponRig.playerWeapon', 3], ['cityGuards', 'playerWeapon', 1]]) {

@@ -20,7 +20,7 @@ import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
 import { rollAsSeat } from '../../game-server/src/seatRolls.js';
 import { bossStrike } from '../../src/systems/bossTraits.js';
-import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipItem, equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
@@ -159,6 +159,25 @@ test('the game server rolls a swing on its terms: its way as the page\'s own swi
     const bare = sum(await rolled(await folded({ kind: 'fighter' }, 6, seeded(4)), 80, BOSS_KINDS.Melee, {}));
     const fire = sum(await rolled(await folded({ kind: 'fighter', kit: { worn: [strikingSword()] } }, 7, seeded(4)), 80, BOSS_KINDS.Melee, {}));
     assert.ok(fire > bare * 1.15, `the strike's spell rides the blow: ${fire} against ${bare}`);
+  });
+});
+
+test('a pair\'s off hand strikes a boss with the technique its own weapon carries, at the off hand\'s share of the lead\'s blow', { skip: NO_DATA }, async () => {
+  await quiet(async () => {
+    const blows = async (n, terms) => {
+      const b = await folded({ kind: 'fighter' }, n, seeded(6));
+      const plain = createWeapon(WEAPONS.Longsword, 2, () => 0.5);
+      const carrier = Object.assign(createWeapon(WEAPONS.Broadsword, 2, () => 0.5), { rarity: 'rare', affixes: [{ id: 'technique', param: 'whirlwind', value: 20 }] });
+      b.sheet.items.push(plain, carrier);
+      equipItem(b.sheet, plain, EQUIP_SLOTS.RightHand);
+      equipItem(b.sheet, carrier, EQUIP_SLOTS.LeftHand);
+      const hands = equipTableOf(b.sheet);
+      assert.deepEqual([hands[EQUIP_SLOTS.RightHand], hands[EQUIP_SLOTS.LeftHand]], [plain, carrier]);
+      return sum(await rolled(b, 150, BOSS_KINDS.Melee, (i) => ({ hw: [WEAPONS.Broadsword, 2], tu: i + 1, ...terms }), 20_000));
+    };
+    const [asLead, asOff, uncarried] = [await blows(20, { tc: 'whirlwind' }), await blows(21, { tc: 'whirlwind', oh: 1 }), await blows(22, { tc: 'cleave', oh: 1 })];
+    assert.ok(asOff > uncarried, `the technique's own weight on the off hand's blow: ${asOff} against ${uncarried}`);
+    assert.ok(asOff < 0.9 * asLead, `the off hand's share: ${asOff} against ${asLead}`);
   });
 });
 

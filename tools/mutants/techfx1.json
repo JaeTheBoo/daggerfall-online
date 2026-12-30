@@ -186,8 +186,8 @@
   {
     "name": "TECHFX1-the-landing-strike-unpassed",
     "file": "src/combat/techniques.js",
-    "old": "      if (ctx.startSwing?.(a.hand.tech.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from };",
-    "new": "      if (ctx.startSwing?.(a.hand.tech.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0 };",
+    "old": "      if (ctx.startSwing?.(a.hand.tech.strike, handNow.side))\n        _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from };",
+    "new": "      if (ctx.startSwing?.(a.hand.tech.strike, handNow.side))\n        _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0 };",
     "tests": [
       "test/systems/techfx1.test.js"
     ]
@@ -645,8 +645,8 @@
   {
     "name": "TECHFX1-AUDIT-the-hand-memo-blind-to-a-value",
     "file": "src/combat/techniques.js",
-    "old": "  if (h && h.item === item && h.line === line && h.id === line.param && h.value === line.value && h.known === known)\n    return h.hand;",
-    "new": "  if (h && h.item === item && h.line === line && h.id === line.param && h.known === known) return h.hand;",
+    "old": "    h.value === line.value &&\n    h.known === known &&",
+    "new": "    h.known === known &&",
     "tests": [
       "test/systems/techfx1.test.js",
       "test/systems/techfx1_audit.test.js"

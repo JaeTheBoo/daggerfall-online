@@ -48,7 +48,8 @@ weapon and a spell.
   hand.
 - Frame-rate independent: every dual term is paid in whole ticks, never a factor on a tick's time.
 - No Features switch: fists, running hands, pairs and the spell hand stay on, even under All off (the owner).
-- A technique is always the lead hand's.
+- A technique is struck by the hand whose weapon carries it, on that hand's terms. The technique key asks the lead
+  weapon first (`Weapon-Techniques.md`).
 - A blade and a Pistolet are a pair; a spell beside a one-handed weapon takes one hand (the owner: make the best
   decisions).
 
@@ -66,6 +67,7 @@ beside a readied spell (DFU's `Update` returns before `ToggleHand` then).
 - `src/combat/twoHands/twoHands.js`, `mirrorRig.js`, `mixedArm.js`, `spellHand.js`, `spellHandArm.js` - the lanes
 - `src/combat/playerWeapon.js` - the striking hand's weapon, `offStrike`
 - `test/combat/twohands.test.js`, `twohands_mw.test.js` - the law, the sprite lane, the Morrowind lane
+- `test/combat/offhandtechnique.test.js` - a technique on the off hand
 - `test/combat/mixedpair.test.js`, `spellhand.test.js`, `spellhand_mw.test.js`, `a12_lefthand.test.js` - mixed pairs,
   the spell hand, the left hand
 

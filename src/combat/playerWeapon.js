@@ -493,6 +493,10 @@ export class PlayerWeapon {
   get leadHand() {
     return this.usingRightHand ? 'R' : 'L';
   }
+  /** The hand of a pair that is not the lead, or null with no pair in the hands. */
+  get offHand() {
+    return this.handsMode === HANDS_MODE.Dual ? otherHand(this.leadHand) : null;
+  }
   /** TWO-HANDS: the hand in use this frame - the striking hand while a strike is in flight, else the lead. AUDIT MIXED-PAIR
    *  L1-1: A SHOT IS ITS GUN'S UNTIL IT LANDS - its frames, and a hit the Morrowind arm holds for its release after them
    *  (`shotHeld`, MW-D42): a mixed pair's gun hand wherever its strike was named, a gun pair's held shot's own hand - so
@@ -680,11 +684,12 @@ export class PlayerWeapon {
       ? Math.max(m.now, this._classicCooldown)
       : m.now + Math.min(...hands.map((x) => this._pistolLeft(x))); // AUDIT MIXED-PAIR L1-5: and what the machine was owed when the pistols took it (AUDIT PISTOL-PORT C1)
   }
-  /** PISTOL-PORT: a pull - the page's (`pull`), or a technique's the lead hand's (`fireHand`). True when a pistol fired. */
-  _pistolShot(state, lead, s = null) {
+  /** PISTOL-PORT: a pull - the page's (`pull`), or a technique's with the hand it names (`fireHand`). True when a pistol
+   *  fired. A lone pistol fires from the hand that holds it. */
+  _pistolShot(state, hand, s = null) {
     const p = this.pistols,
       pair = this.gunPair;
-    const fired = lead ? p.fireHand(p.lead) : p.pull(0);
+    const fired = hand ? p.fireHand(pair ? hand : p.lead) : p.pull(0);
     if (!fired.length) return false;
     const h = fired[0];
     // MIXED-PAIR: `s` is the law's strike for the gun hand (its flurry and its off), the pair's exchange the classic clock's
@@ -772,14 +777,18 @@ export class PlayerWeapon {
   }
   /** TWO-HANDS: a NEW strike begun on the machine - the law picks its hand, and with both hands up the weapon in use is
    *  that hand's from its first frame (a rig whose weapon no equip table supplies - bindWorn off - stays single, so
-   *  its weapon is never touched). Every door that starts a melee strike comes through here; `lead` makes it the lead
+   *  its weapon is never touched). Every door that starts a melee strike comes through here; `hand` makes it that
    *  hand's whatever the exchange (a technique: the weapon it was chosen for). */
-  _attack(state, { lead = false } = {}) {
-    if (this.mixedPair) return this._mixedAttack(state, lead); // MIXED-PAIR: the hands take turns, each by its own kind
-    if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's
+  _attack(state, { hand = null } = {}) {
+    if (this.mixedPair) return this._mixedAttack(state, hand); // MIXED-PAIR: the hands take turns, each by its own kind
+    if (this._pistolsFor()) return this._pistolShot(state, hand); // PISTOL-PORT: a Pistolet's pull is the page's
     // a class that forbids Hand-to-Hand throws no punch (the rig's `fistsRefused`, which says why); a beast's claws strike
     if (this._bareHands() && this.fistsRefused?.()) return false;
-    return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());
+    return this._swing(state, hand ? this._strikeOf(hand) : this._nextStrike());
+  }
+  /** The strike a technique gives to `hand`: no flurry's, and the off hand's where that hand is not the lead. */
+  _strikeOf(hand) {
+    return { hand, flurry: false, off: hand !== this.leadHand };
   }
 
   /**
@@ -788,18 +797,18 @@ export class PlayerWeapon {
    * six frames and its reload, PISTOL-PORT), the blade's swing on the classic machine with every term a pair's blow has.
    * ONE STRIKE AT A TIME: a pull while either is in flight starts nothing (the classic machine is busy - mirroring the
    * shot while its frames play), so the blade fills the gun's reload and never rides over its shot. A pull the law gives a
-   * gun that cannot fire (reloading, or no Pellet for it - `gunReady`) falls to the blade; a technique is the lead's
-   * alone, and waits for a lead gun's reload.
+   * gun that cannot fire (reloading, or no Pellet for it - `gunReady`) falls to the blade; a technique is its own
+   * hand's alone, and waits for that hand's gun to reload.
    */
-  _mixedAttack(state, lead) {
+  _mixedAttack(state, hand) {
     const gh = this.gunHand;
     if (this.machine.state !== 'Idle' || this._gunStriking()) return false;
     const p = this._pistolsFor();
     settleReload(p?.[gh]);
     const gunReady = !!p && p[gh].state === 'Idle' && this.gunReady() !== false;
-    const named = lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike();
-    const s = lead ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });
-    if (s.hand === gh) return gunReady && this._pistolShot(state, true, s);
+    const named = hand ? this._strikeOf(hand) : this._nextStrike();
+    const s = hand ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });
+    if (s.hand === gh) return gunReady && this._pistolShot(state, gh, s);
     this._tuneClassic(weaponTypeForItem(this.handItem(s.hand))); // the blade's law - the gun's last shot left the machine on its own clock
     return this._swing(state, s);
   }
@@ -845,9 +854,11 @@ export class PlayerWeapon {
    * usingRightHand }, the C#'s player, weaponType, weaponHands): the hand in use, so a mod that reads the weapon reads the
    * striking one. Nothing else: a tick's time is the weapon's whatever the hand (AUDIT 2) - a flurry's quickness is in
    * its frames (_attack's FLURRY_FROM_FRAME) and the off hand's burden in whole ticks held at its end (_attack's hold).
+   * `hand` asks for a strike that hand has yet to begin (a technique's), in place of the hand in use.
    */
-  swingCtx(entity) {
-    return { entity, weaponType: weaponTypeForItem(this.weapon), usingRightHand: this.activeHand === 'R' };
+  swingCtx(entity, hand = null) {
+    const item = hand ? this.handItem(hand) : this.weapon;
+    return { entity, weaponType: weaponTypeForItem(item), usingRightHand: (hand ?? this.activeHand) === 'R' };
   }
 
   /**
@@ -1099,13 +1110,14 @@ export class PlayerWeapon {
    *  weapon's technique (combat/techniques.js), by the same machineAttack a click takes; a bow's loose writes its draw
    *  time as the click's does (PCO1). True when it began. TECH-CANCEL: a swing in flight and the attack's cooldown are
    *  cut first (weaponStates.js machineCut) - and put back as they were if the strike still cannot begin (AUDIT
-   *  TECH-FEEDBACK F2: a gun's reload, a pair's other hand), so a refused technique costs the swing nothing. */
-  techniqueStrike(strike) {
+   *  TECH-FEEDBACK F2: a gun's reload, a pair's other hand), so a refused technique costs the swing nothing.
+   *  `side` is the hand whose weapon carries it (techniques.js reads it), null the lead's; it is never a flurry's. */
+  techniqueStrike(strike, side = null) {
     const was = machineCut(this.machine);
-    if (!this._attack(strike, { lead: true })) {
+    if (!this._attack(strike, { hand: side ?? this.leadHand })) {
       if (was) Object.assign(this.machine, was);
       return false;
-    } // TWO-HANDS: a technique is the lead hand's - its weapon's (techniques.js reads it), never a flurry's
+    }
     if (this.machine.isBow) this.lastDrawMs = this._bowAnimTimeMs();
     return true;
   }

@@ -20,8 +20,8 @@
   {
     "name": "GSSWING-3-any-seat-has-an-off-hand",
     "file": "game-server/src/seatSwing.js",
-    "old": "  const pair = !tech && hit.oh === 1 && holdsPair(sheet);",
-    "new": "  const pair = !tech && hit.oh === 1;",
+    "old": "  const pair = hit.oh === 1 && holdsPair(sheet);",
+    "new": "  const pair = hit.oh === 1;",
     "tests": [
       "test/server/gameserver_seatswing.test.js"
     ]
