@@ -323,6 +323,7 @@ function stands(over = {}) {
     getPref: () => undefined, onTheRoad: () => false, trivialOnRoad, roadCompany, wandererCount,   // WILD-ROAD: off the road - DFU's wanderer, the party's count
     wildPacks: wildPacksOf(over.partySize?.()), _standEncounterFoe: (hit) => out.push(hit.mobileType), playerFeet: [0, 0, 0],
     wildHere: () => false, tierRing: () => 0, WILD_GIANT: 16,   // not on a tiered ground here
+    rareSpawnShare: () => 0,   // no skinning knife here
     revenantToReturn: () => null, now: 0,   // REVENANT: none due here (the tick's minute, above this slice)
     sharedClockOn: () => false, worldMinutes: () => 0,   // LIVED1: the spawn roll's sky (the world's clock online)
     spawns: true,   // AUDIT LIVED1b P1: the loop's own parameter - a solo tick asks for its wanderers

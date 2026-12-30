@@ -255,8 +255,9 @@ test("a crafting writ asks for an accessory: 20 silver for Silver, made without 
     'an account that has only made accessories is asked for one',
   );
   s.stock(mac, third.product, 2);
-  s.give(mac, 'gem:ruby', 'own', 1);
-  const gemmed = await s.craft(mac, third.product, { gems: ['gem:ruby'] });
+  s.give(mac, 'gem:chipped-ruby', 'own', 1);
+  // set draws: a gem's Prized affix enchants the piece, and the record would refuse it before the gems are looked at
+  const gemmed = await drawing([MIDDLE], () => s.craft(mac, third.product, { gems: ['gem:chipped-ruby'] }));
   const plain = await s.craft(mac, third.product);
   const pieceOf = (made) =>
     mintPiece(
