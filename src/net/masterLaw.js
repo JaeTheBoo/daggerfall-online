@@ -40,8 +40,9 @@ export const MASTER_CATALYSTS = Object.freeze([
 /** The UTC day a Master's work is counted on - one a character a day. @param {number} nowS */
 export const masterDayOf = (nowS) => utcDay(nowS);
 
-/** Whether a recipe takes a Master's work: a wearable piece of a material that holds three gems. @param {any} r */
-export const masterRecipe = (r) => takesGems(r) && gemPlaces(r) === MASTER_LINES && wearableItem(pieceShapeOf(r));
+/** Whether a recipe takes a Master's work: a wearable piece of a material that holds three gems. No tool does. @param {any} r */
+export const masterRecipe = (r) =>
+  takesGems(r) && r.kind !== 'tool' && gemPlaces(r) === MASTER_LINES && wearableItem(pieceShapeOf(r));
 /** The craft track a recipe's Master's work asks Master of (a Ring's is Jewelcrafting). @param {any} r */
 export const masterTrackOf = (r) => trackOf(r?.profession);
 

@@ -281,8 +281,8 @@
   {
     "name": "GEM-CRAFT-a-reroll-stronger",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const [low, high] = strengthRange(AFFIX_RANGES[entry.id], old.strength);",
-    "new": "  const [low, high] = strengthRange(AFFIX_RANGES[entry.id], 'prized');",
+    "old": "  const [low, high] = strengthRange(entry.id, AFFIX_RANGES[entry.id], old.strength);",
+    "new": "  const [low, high] = strengthRange(entry.id, AFFIX_RANGES[entry.id], 'prized');",
     "tests": [
       "test/net/gemcraft_piece.test.js"
     ],
@@ -291,7 +291,7 @@
   {
     "name": "GEM-CRAFT-a-hone-past-its-strength",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (a.strength !== undefined) return strengthRange(AFFIX_RANGES[a.id], a.strength);",
+    "old": "  if (a.strength !== undefined) return strengthRange(a.id, AFFIX_RANGES[a.id], a.strength);",
     "new": "",
     "tests": [
       "test/net/gemcraft_piece.test.js"

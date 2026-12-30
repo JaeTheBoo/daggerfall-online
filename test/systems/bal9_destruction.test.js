@@ -39,6 +39,7 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
+import { isToolKind } from '../../src/systems/loot/toolAffixes.js';
 import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import { withRecordAffixes } from '../recordLegendary.mjs';
 
@@ -161,7 +162,7 @@ test('BAL9b THE SCHOOL PAST 100 IS ITS POTENCY: online, 1% a point of Destructio
 test('BAL9c THE LINES: potency and wellspring - a caster\'s, banded, worth focus\'s, worded, never past their ceilings; the last pass lands them on their groups alone, lawful on the wire and to the law (mutants: wellspring on a blade)', () => {
   on();
   setNewAffixBook({ newAffixesOpen: () => false });   // the pools these two stand in, the newer affixes aside
-  assert.deepEqual(LR.AFFIX_IDS.filter((id) => !isNewerKind(id)).slice(-4), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before them');
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => !isNewerKind(id) && !isToolKind(id)).slice(-4), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before them');
   const pot = LR.AFFIX_KINDS.potency, well = LR.AFFIX_KINDS.wellspring;
   assert.deepEqual([...pot.groups], ['Jewellery', 'Weapons']);
   assert.deepEqual([...well.groups], ['Jewellery']);

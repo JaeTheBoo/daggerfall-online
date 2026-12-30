@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 import { CHAOS_RESULTS, GEM_RESULTS, affixRangeAt } from '../../../src/net/gemCraftLaw.js';
 import { gemPlaces, QUALITY_NAMES, recipeById } from '../../../src/net/recipeLaw.js';
+import { setNewAffixBook } from '../../../src/net/newAffixSwitch.js';
 import { CLOTHING_DYES } from '../../../src/characters/dyes.js';
 import { STRENGTHS, gemListsFor } from '../../../src/systems/loot/gemAffixes.js';
 import { GEM_GRADES, GEM_IDS } from '../../../src/systems/loot/gemGrades.js';
@@ -30,6 +31,7 @@ import {
   gemPicksOf,
   gemsLeft,
   gemsSet,
+  hasCraftAffixes,
   kindOfKey,
   placeGem,
   resetGemPicks,
@@ -70,6 +72,35 @@ test("a gem set in another place is no longer left for this one, and one past th
   assert.equal(gemsLeft(state, PLATINUM_RING, 1, RUBY, held), 1, "the place's own gem is still its to keep");
   assert.equal(gemsLeft(state, ONE_PLACE, 0, RUBY, held), 2);
   assert.equal(gemsLeft(state, PLATINUM_RING, 0, JADE, held), 0, 'never below none');
+});
+
+test("a tool's places open by its crafter's rank, and it takes gems only while the tools' affixes are open", () => {
+  const pickAxe = recipeById('pickaxe:iron');
+  const state = {};
+  for (const [place, gem] of [RUBY, JADE, RUBY].entries()) placeGem(state, place, gem);
+  assert.deepEqual(gemsSet(state, pickAxe, true, 10), [RUBY]);
+  assert.deepEqual(gemsSet(state, pickAxe, true, 25), [RUBY, JADE]);
+  assert.deepEqual(gemsSet(state, pickAxe, true, 55), [RUBY, JADE, RUBY]);
+  assert.equal(
+    gemsLeft(state, pickAxe, 0, RUBY, () => 1, 25),
+    1,
+    'the third place, shut at rank 25, holds none back',
+  );
+  assert.equal(
+    gemsLeft(state, pickAxe, 0, RUBY, () => 1, 55),
+    0,
+  );
+  assert.equal(hasCraftAffixes(pickAxe), false, 'closed until the service has said');
+  setNewAffixBook({ newAffixesOpen: () => false, toolAffixesOpen: () => true });
+  assert.deepEqual([hasCraftAffixes(pickAxe), hasCraftAffixes(recipeById('spade:iron'))], [true, false]);
+  setNewAffixBook(null);
+  assert.equal(hasCraftAffixes(PLATINUM_RING), true);
+});
+
+test("a gem's theme on a tool is another than on a piece of gear", () => {
+  const themes = GEM_IDS.map((gem) => gemThemeWord(gem, recipeById('pickaxe:iron')));
+  assert.equal(new Set(themes).size, GEM_IDS.length);
+  for (const [index, gem] of GEM_IDS.entries()) assert.notEqual(themes[index], gemThemeWord(gem, PLATINUM_RING), gem);
 });
 
 test('the table of gems holds each gem once, by the key the Stores know it by', () => {

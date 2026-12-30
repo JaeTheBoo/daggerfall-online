@@ -375,7 +375,8 @@ export function mintPiece(
   if (r.kind === 'tool') {
     item = createForagingItem(r.templateIndex); // PROF7: the Skinning Knife too - a custom row (603) Foraging's mint hands to the port's own
     if (!item) return null;
-    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // FORAGE0 14.7: a tool's quality is its life
+    item.maxCondition = item.currentCondition = TOOL_LIFE[q]; // a tool's quality is its life
+    if (gemCraft) applyGemCraft(item, gemCraft);
   } else {
     item =
       r.kind === 'weapon' || r.kind === 'staff' || r.kind === 'bow'

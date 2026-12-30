@@ -1,5 +1,5 @@
 // @ts-check
-// The craft's law for gems: every weapon, bow, Staff, piece of armour, garment and accessory a station makes has three
+// The craft's law for gems: every weapon, bow, Staff, piece of armour, garment, accessory and tool a station makes has three
 // affixes. Each gem set at the craft decides one of them, by the odds of its grade, and a place without a gem gets a
 // Minor one. Flawless and Perfect gems can roll chaos instead. The service rolls a piece once and signs what it rolled
 // (src/net/productRecord.js), and the crafting screens read the same odds, so the two cannot differ.
@@ -107,16 +107,17 @@ export function listChances(kind, shape, list) {
 }
 
 /** The values an affix can come with at a strength. @param {{ id: string }} affix @param {Strength} strength */
-export const affixRangeAt = (affix, strength) => strengthRange(AFFIX_RANGES[affix.id], strength);
+export const affixRangeAt = (affix, strength) => strengthRange(affix.id, AFFIX_RANGES[affix.id], strength);
 
 /**
  * Why the gems asked for a craft are refused, or null: `gems` where one is no gem, `places` where the piece's material
- * holds fewer.
+ * or, for a tool, the crafter's rank holds fewer.
  * @param {import('./recipeLaw.js').Recipe} recipe @param {unknown} gems the gems' keys, in the order of their places
+ * @param {number} [rank] the crafter's; with none named, a tool is asked for the most it holds in any hands
  */
-export function craftGemsRefusal(recipe, gems) {
+export function craftGemsRefusal(recipe, gems, rank) {
   if (!Array.isArray(gems) || !gems.every((key) => gemIdOfKey(key) !== null)) return 'gems';
-  return gems.length > gemPlaces(recipe) ? 'places' : null;
+  return gems.length > gemPlaces(recipe, rank) ? 'places' : null;
 }
 
 // ── The roll ─────────────────────────────────────────────────────────

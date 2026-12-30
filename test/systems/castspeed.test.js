@@ -22,6 +22,7 @@ import { castClip } from '../fixtures/mw/castClip.mjs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
+import { isToolKind } from '../../src/systems/loot/toolAffixes.js';
 import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import { _resetSetPowersForTests } from '../../src/systems/sigil/sigilSetPowers.js';
@@ -180,7 +181,7 @@ test('CAST-SPEED: the Morrowind arm plays its spellcast group at the cast\'s rat
 test('CAST-SPEED: the loot line - casting speed, a line that does something on jewellery and weapons; what I wear, summed under its cap, mine alone', () => {
   on();
   const k = LR.AFFIX_KINDS.castSpeed;
-  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')).filter((id) => !isNewerKind(id)), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
+  assert.deepEqual(LR.AFFIX_IDS.slice(LR.AFFIX_IDS.indexOf('castSpeed')).filter((id) => !isNewerKind(id) && !isToolKind(id)), ['castSpeed', 'potency', 'wellspring', 'unburdened'], 'after every kind before it, so the numbers\' pass draws as it did (the last pass moved - CAST-SPEED-PINS)');   // PIN MOVED (BAL9c): the caster's two lines after it
   assert.deepEqual(k.groups, ['Jewellery', 'Weapons']);
   assert.equal(k.proc, true);
   assert.equal(k.params, null);

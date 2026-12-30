@@ -2,7 +2,7 @@
 // What goes into a gem craft's piece: its enchantment points, and a card for each gem with the odds of its five results and
 // the affixes it can give at the one the player looks at.
 import { AFFIXES_A_PIECE, listChances, gemIdOfKey, gemOddsOn, GEM_RESULTS } from '../../../net/gemCraftLaw.js';
-import { JEWEL_HAND_GOLDSMITH, jewelHand, pieceShapeOf } from '../../../net/recipeLaw.js';
+import { JEWEL_HAND_GOLDSMITH, jewelHand, pieceShapeOf, TOOL_PLACE_RANKS } from '../../../net/recipeLaw.js';
 import { techniquesFor } from '../../../combat/technique/techniqueRoster.js';
 import { t } from '../../../systems/textManager.js';
 import { affixRangeWords, chaosDoes, chaosWord, gemThemeWord, percentWords, strengthWord } from './gemCraftWords.js';
@@ -11,7 +11,11 @@ import { shownPoints } from './shownPiece.js';
 
 /** @typedef {import('./gemSockets.js').GemCraft} GemCraft */
 
-const noChaosWords = () => t('prof.gem.chaos.none', 'Only Flawless and Perfect gems roll chaos.');
+/** Why no gem set rolls chaos. @param {any} recipe */
+const noChaosWords = (recipe) =>
+  recipe.kind === 'tool'
+    ? t('prof.gem.chaos.tool', 'A tool never rolls chaos. Those results are Strong instead.')
+    : t('prof.gem.chaos.none', 'Only Flawless and Perfect gems roll chaos.');
 
 /** The points the piece will have, and where they come from. @param {GemCraft} craft */
 function pointsRow({ el, recipe, spec50 }) {
@@ -54,7 +58,7 @@ function affixTable({ el, recipe, provider }, gem, kind, shown) {
     list.append(line);
   };
   if (shown === 'chaos') {
-    if (!odds.chaos) return el('p', 'px-note', noChaosWords());
+    if (!odds.chaos) return el('p', 'px-note', noChaosWords(recipe));
     for (const id of CHAOS_IDS)
       row(t('prof.gem.chaos.row', '{name}: {does}', { name: chaosWord(id), does: chaosDoes(id) }));
     return list;
@@ -65,12 +69,15 @@ function affixTable({ el, recipe, provider }, gem, kind, shown) {
       return el(
         'p',
         'px-note',
-        t('prof.gem.prized.none', '{gem} has no Prized affix for this piece. Those results are Strong instead.', {
-          gem: provider.name(`gem:${kind}`),
-        }),
+        recipe.kind === 'tool'
+          ? t('prof.gem.prized.tool', '{gem} has no Prized affix for a tool. Those results are Strong instead.', {
+              gem: provider.name(`gem:${kind}`),
+            })
+          : t('prof.gem.prized.none', '{gem} has no Prized affix for this piece. Those results are Strong instead.', {
+              gem: provider.name(`gem:${kind}`),
+            }),
       );
-    for (const affix of prized)
-      row(affixRangeWords(affix, 'prized'), percentWords((odds.prized * affix.chance) / 100));
+    for (const affix of prized) row(affixRangeWords(affix, 'prized'), percentWords((odds.prized * affix.chance) / 100));
     return list;
   }
   const strength = /** @type {'minor' | 'good' | 'strong'} */ (shown);
@@ -88,7 +95,7 @@ function gemCard(craft, key) {
   const odds = gemOddsOn(gem, pieceShapeOf(recipe));
   const card = el('div', 'gem-card');
   const head = el('div', 'gem-card-head');
-  head.append(el('b', null, provider.name(key)), el('span', null, gemThemeWord(kind)));
+  head.append(el('b', null, provider.name(key)), el('span', null, gemThemeWord(kind, recipe)));
   const strengths = el('div', 'gem-strengths');
   for (const result of GEM_RESULTS) {
     const button = el('button', `gem-strength gem-tone-${result}`);
@@ -111,9 +118,10 @@ function gemCard(craft, key) {
 
 /** Draws the points and the gems' cards. @param {HTMLElement} box @param {GemCraft} craft */
 export function drawGemCards(box, craft) {
-  const { el, recipe, state, isOpen } = craft;
-  const gems = gemsSet(state, recipe, isOpen);
-  box.append(el('b', 'gem-head', t('prof.gem.inside', 'What goes into it')), pointsRow(craft));
+  const { el, recipe, state, isOpen, rank } = craft;
+  const gems = gemsSet(state, recipe, isOpen, rank);
+  box.append(el('b', 'gem-head', t('prof.gem.inside', 'What goes into it')));
+  if (recipe.kind !== 'tool') box.append(pointsRow(craft));
   if (!gems.length) {
     box.append(
       el(
@@ -141,11 +149,28 @@ export function drawGemCards(box, craft) {
 const chanceOfAny = (gems, shape, result) =>
   100 * (1 - gems.reduce((none, key) => none * (1 - gemOddsOn(String(gemIdOfKey(key)), shape)[result] / 100), 1));
 
+/** What only a tool's craft has to say: what opens its places, and what two gems of a kind do. @param {readonly string[]} gems */
+function toolFacts(gems) {
+  const [, second, third] = TOOL_PLACE_RANKS;
+  const places = t(
+    'prof.gem.fact.toolPlaces',
+    'Your rank opens a tool’s places for gems: the second at rank {second} and the third at rank {third}.',
+    { second, third },
+  );
+  if (new Set(gems.map(kindOfKey)).size === gems.length) return [places];
+  const twice = t(
+    'prof.gem.fact.sameGem',
+    'A piece holds each affix once. When a gem has none left to give, its affix comes from another gem’s list.',
+  );
+  return [places, twice];
+}
+
 /** What a craft's gems and its quality do to the piece's affixes, a sentence each. @param {GemCraft} craft @returns {string[]} */
-export function gemFacts({ recipe, state, isOpen }) {
-  const gems = gemsSet(state, recipe, isOpen);
+export function gemFacts({ recipe, state, isOpen, rank }) {
+  const gems = gemsSet(state, recipe, isOpen, rank);
   const shape = pieceShapeOf(recipe);
   const facts = [t('prof.gem.fact.masterwork', 'A Masterwork raises the weakest affix by one strength.')];
+  if (recipe.kind === 'tool') facts.push(...toolFacts(gems));
   const random = AFFIXES_A_PIECE - gems.length;
   if (gems.length && random > 0)
     facts.push(
@@ -157,11 +182,13 @@ export function gemFacts({ recipe, state, isOpen }) {
     );
   if (gems.length) {
     const chaos = chanceOfAny(gems, shape, 'chaos');
+    const prized = chanceOfAny(gems, shape, 'prized');
+    if (recipe.kind !== 'tool')
+      facts.push(t('prof.gem.fact.prized', 'At least one Prized affix: {chance}.', { chance: percentWords(prized) }));
     facts.push(
-      t('prof.gem.fact.prized', 'At least one Prized affix: {chance}.', {
-        chance: percentWords(chanceOfAny(gems, shape, 'prized')),
-      }),
-      chaos > 0 ? t('prof.gem.fact.chaos', 'A chaos roll: {chance}.', { chance: percentWords(chaos) }) : noChaosWords(),
+      chaos > 0
+        ? t('prof.gem.fact.chaos', 'A chaos roll: {chance}.', { chance: percentWords(chaos) })
+        : noChaosWords(recipe),
     );
   }
   if (techniquesFor(shape).length)

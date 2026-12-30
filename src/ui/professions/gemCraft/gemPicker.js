@@ -23,13 +23,14 @@ export const placeWord = (place) => PLACE_WORDS[place]();
  * @typedef {object} PickerSetup
  * @property {any} state the station's page state @property {any} recipe @property {number} place
  * @property {(key: string) => number} held how many of a gem the station may use
+ * @property {number} rank the crafter's, which opens a tool's places
  * @property {any} provider the pages' host: a gem's `name` and `picture`
  * @property {Element | null} page what the window stands over @property {() => void} rerender draws the page again
  */
 
 /** One gem's tile. @param {string} key @param {PickerSetup} setup @param {(key: string) => void} pick */
-function gemTile(key, { state, recipe, place, held, provider }, pick) {
-  const left = gemsLeft(state, recipe, place, key, held);
+function gemTile(key, { state, recipe, place, held, provider, rank }, pick) {
+  const left = gemsLeft(state, recipe, place, key, held, rank);
   const isSet = gemPicksOf(state).places[place] === key;
   const tile = element('button', `gem-tile${isSet ? ' on' : ''}`);
   tile.type = 'button';
@@ -47,7 +48,7 @@ function gemTile(key, { state, recipe, place, held, provider }, pick) {
 
 /** Opens the window over the station's page. @param {PickerSetup} setup */
 export function openGemPicker(setup) {
-  const { state, recipe, place, page, rerender } = setup;
+  const { state, recipe, place, page, rank, rerender } = setup;
   const grid = element('div', 'gem-grid');
   /** @type {HTMLButtonElement[]} */
   const tiles = [];
@@ -60,7 +61,7 @@ export function openGemPicker(setup) {
   grid.append(element('span'), ...GEM_GRADES.map((grade) => element('span', 'gem-grade', gemGradeWord(grade))));
   for (const { kind, keys } of GEM_TABLE) {
     const head = element('span', 'gem-kind', setup.provider.name(gemKeyOf(kind, 'plain')));
-    head.append(element('small', '', gemThemeWord(kind)));
+    head.append(element('small', '', gemThemeWord(kind, recipe)));
     const row = keys.map((key) => gemTile(key, setup, pick));
     tiles.push(...row);
     grid.append(head, ...row);
@@ -72,7 +73,10 @@ export function openGemPicker(setup) {
   cancel.type = 'button';
   const buttons = [...(gemPicksOf(state).places[place] ? [empty] : []), cancel];
   const picker = openStationWindow({
-    title: t('prof.gem.pick.title', '{place} of {places}', { place: placeWord(place), places: gemPlaces(recipe) }),
+    title: t('prof.gem.pick.title', '{place} of {places}', {
+      place: placeWord(place),
+      places: gemPlaces(recipe, rank),
+    }),
     body: grid,
     shape: 'gem-picker',
     notes: [

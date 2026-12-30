@@ -202,6 +202,10 @@ test('AUDIT LOOT F8: every Legendary a power - the Thunderlock\'s Last Lock too,
   on();
   for (const r of LR.allLegendaries()) {
     const p = LR.powerOf(r.id);
+    if (r.group === 'UselessItems2') {
+      assert.equal(p ?? null, null, `${r.id}: a gathering tool is no part of a fight`);
+      continue;
+    }
     assert.ok(p?.name && p.kind && p.brief && p.brief.length <= 32, `${r.id}: a power, briefed inside the card's 32`);
   }
   const p = LR.powerOf('the-last-lock');

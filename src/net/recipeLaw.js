@@ -59,6 +59,7 @@ import { CLOTHING_DYES } from '../characters/dyes.js'; // DFU's ten clothing dye
 import { textCaught } from './nameFilter.js'; // TEXT-F1: a mark's words, read as a name's (nameFilter.js imports nothing)
 import { alchemyDiscoveryXp } from './alchemyRanks.js';
 import { SOCKET_KITS } from './socketLaw.js'; // a leaf: the six Socket Kits
+import { gatheringSlotOf } from '../characters/gatheringSlots.js'; // a leaf: which tools gather
 
 // ─── THE METALS (PROF0 4.1) ──────────────────────────────────────────
 
@@ -1350,7 +1351,7 @@ export const jewelPoints = (r, templatePoints, hand = null, how = {}) =>
 // ─── The gems of a craft ─────────────────────────────────────────────
 
 /** The kinds of recipe whose piece has affixes, and so takes gems: the smith's weapons and armour, the workbench's
- *  Staves and bows, the loom's leather, Brigandine and garments, the jeweler's pieces. */
+ *  Staves and bows, the loom's leather, Brigandine and garments, the jeweler's pieces, and the gathering tools. */
 export const GEM_CRAFT_KINDS = Object.freeze([
   'weapon',
   'staff',
@@ -1362,6 +1363,7 @@ export const GEM_CRAFT_KINDS = Object.freeze([
   'brigandine',
   'garment',
   'jewel',
+  'tool',
 ]);
 /** How many gems a piece holds, by what it is made of. A bow or a Staff takes as many as the metal its wood strikes as. */
 const GEM_PLACES = Object.freeze({
@@ -1393,12 +1395,23 @@ const GEM_PLACES = Object.freeze({
   'cloth:silk': 2,
   'cloth:standard': 3,
 });
+/** The rank that opens each of a tool's places. A tool is made of one material, so its crafter's rank decides instead. */
+export const TOOL_PLACE_RANKS = Object.freeze([0, 25, 55]);
 /** The material a recipe is named for: its metal, wood, leather or cloth. @param {Recipe|null|undefined} r */
 export const mainMaterialOf = (r) => r?.metal ?? r?.wood ?? r?.leather ?? r?.cloth ?? null;
 /** Whether a recipe's piece is made with gems and has a craft's three affixes. @param {Recipe|null|undefined} r */
-export const takesGems = (r) => !!r && !r.retired && GEM_CRAFT_KINDS.includes(r.kind);
-/** How many gems a recipe's piece holds: 0 for one that takes none. @param {Recipe|null|undefined} r */
-export const gemPlaces = (r) => {
+export const takesGems = (r) =>
+  !!r &&
+  !r.retired &&
+  GEM_CRAFT_KINDS.includes(r.kind) &&
+  (r.kind !== 'tool' || gatheringSlotOf(r.templateIndex) !== null); // a Spade gathers nothing, so it has no affixes
+/**
+ * How many gems a recipe's piece holds: 0 for one that takes none.
+ * @param {Recipe|null|undefined} r
+ * @param {number} [rank] the crafter's, which only a tool asks; with none named, the most the tool holds in any hands
+ */
+export const gemPlaces = (r, rank = Infinity) => {
+  if (r?.kind === 'tool') return takesGems(r) ? TOOL_PLACE_RANKS.filter((opens) => rank >= opens).length : 0;
   /** @type {Record<string, number>} */
   const places = GEM_PLACES;
   return takesGems(r) ? (places[String(mainMaterialOf(r))] ?? 0) : 0;
@@ -1407,6 +1420,7 @@ export const gemPlaces = (r) => {
 export const groupOfRecipe = (r) => {
   if (r?.kind === 'weapon' || r?.kind === 'staff' || r?.kind === 'bow') return 'Weapons';
   if (r?.kind === 'jewel') return 'Jewellery';
+  if (r?.kind === 'tool') return 'UselessItems2';
   return r?.kind === 'garment' ? String(r.group) : 'Armor';
 };
 /** A recipe's piece as the affix laws read one: its group, its template and its material. @param {Recipe} r */

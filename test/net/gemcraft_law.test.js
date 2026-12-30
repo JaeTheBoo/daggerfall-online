@@ -73,7 +73,7 @@ test('a gem gives by its grade: every row of the odds comes to 100, and only the
 });
 
 test("a strength is a part of the ladder's own ranges: Good and Strong halve the Rare one, and nothing passes its top", () => {
-  const at = (id, strength) => strengthRange(AFFIX_RANGES[id], strength);
+  const at = (id, strength) => strengthRange(id, AFFIX_RANGES[id], strength);
   assert.deepEqual(
     ['minor', 'good', 'strong', 'prized'].map((strength) => at('stat', strength)),
     [
@@ -118,6 +118,7 @@ test('every gem has a Common list on every kind of gear, each affix one that gea
     const shape = pieceShapeOf(made),
       lists = gemListsFor(shape);
     assert.ok(lists, made.id);
+    if (made.kind === 'tool') continue; // a tool's lists are its own, in toolcraft.test.js
     for (const gem of GEM_IDS) {
       assert.ok(lists[gem].common.length >= 2 && lists[gem].common.length <= 10, `${made.id} ${gem}`);
       for (const row of [...lists[gem].common, ...lists[gem].prized])
@@ -179,8 +180,8 @@ test('a material decides how many gems fit', () => {
     [1, 3, 1, 2, 3],
   );
   assert.deepEqual(
-    [places('kit:iron'), places('pickaxe:iron'), places('ring:gold'), places('ring:gold:ruby')],
-    [0, 0, 0, 0],
+    [places('kit:iron'), places('ring:gold'), places('ring:gold:ruby')],
+    [0, 0, 0],
   );
   assert.equal(craftGemsRefusal(recipe('ring:silver:set'), ['gem:ruby']), null);
   assert.equal(craftGemsRefusal(recipe('ring:silver:set'), ['gem:ruby', 'gem:ruby']), 'places');

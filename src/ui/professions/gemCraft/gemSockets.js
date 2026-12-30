@@ -1,7 +1,7 @@
 // @ts-check
 // The top of a gem craft's box: the piece's three sockets on a curve, the first at the top, and under them the piece as it
 // will look in the material chosen. A socket is pressed to choose its gem.
-import { gemPlaces } from '../../../net/recipeLaw.js';
+import { gemPlaces, TOOL_PLACE_RANKS } from '../../../net/recipeLaw.js';
 import { t } from '../../../systems/textManager.js';
 import { pictureNode } from '../../menu/menuGlyphs.js';
 import { gemThemeWord } from './gemCraftWords.js';
@@ -15,15 +15,18 @@ const PIECE_BOX = 112;
 const GEM_BOX = 48;
 
 /** What a station's page hands the parts of its gem craft. `el` makes an element; `list` is the station's recipes, the
- *  piece's other materials among them; `state` its page state; `spec50` the crafter's choice at 50; `isOpen` whether gems
+ *  piece's other materials among them; `state` its page state; `rank` the crafter's and `spec50` the choice at 50; `isOpen` whether gems
  *  may be set now, `isLocked` while a small game runs; `held` how many of a good the station may use; `rerender` draws the
  *  page again, and `wake` is told when a late picture lands.
- * @typedef {{ el: Function, recipe: any, list: readonly any[], state: any, spec50: string | null, isOpen: boolean,
+ * @typedef {{ el: Function, recipe: any, list: readonly any[], state: any, rank: number, spec50: string | null, isOpen: boolean,
  *   isLocked: boolean, dye?: number | null, provider: any, held: (key: string) => number, page: Element | null,
  *   rerender: () => void, wake: () => void }} GemCraft */
 
-/** The word under a closed socket: the first material that opens it. @param {GemCraft} craft @param {number} place */
+/** The word under a closed socket: the rank that opens a tool's, or the first material that opens it. @param {GemCraft} craft
+ *  @param {number} place */
 function closedWord({ recipe, list }, place) {
+  if (recipe.kind === 'tool')
+    return t('prof.gem.place.opensAtRank', 'Opens at rank {rank}', { rank: TOOL_PLACE_RANKS[place] });
   const opens = list.find((other) => other.product === recipe.product && gemPlaces(other) > place);
   return opens
     ? t('prof.gem.place.opens', 'Opens with {material}', { material: opens.madeOf })
@@ -32,10 +35,10 @@ function closedWord({ recipe, list }, place) {
 
 /** One socket. @param {GemCraft} craft @param {number} place */
 function socket(craft, place) {
-  const { el, recipe, state, provider, held, isLocked, page, rerender, wake } = craft;
-  const isClosed = place >= gemPlaces(recipe);
+  const { el, recipe, state, provider, held, isLocked, page, rank, rerender, wake } = craft;
+  const isClosed = place >= gemPlaces(recipe, rank);
   const key = isClosed ? null : gemPicksOf(state).places[place];
-  const isShort = key !== null && gemsLeft(state, recipe, place, key, held) === 0;
+  const isShort = key !== null && gemsLeft(state, recipe, place, key, held, rank) === 0;
   const name = placeWord(place);
   const node = el('div', `gem-place gem-place-${place + 1}`);
   const button = el('button', `gem-socket${key ? ' filled' : isClosed ? ' closed' : ''}${isShort ? ' short' : ''}`);
@@ -46,7 +49,7 @@ function socket(craft, place) {
     : isShort
       ? t('prof.gem.place.short', 'You have none left')
       : key
-        ? gemThemeWord(kindOfKey(key))
+        ? gemThemeWord(kindOfKey(key), recipe)
         : t('prof.gem.place.choose', 'Choose a gem');
   const title = key ? provider.name(key) : name;
   button.setAttribute(
@@ -58,14 +61,14 @@ function socket(craft, place) {
     const picture = pictureNode(provider.picture?.(key, wake, GEM_BOX) ?? null, el, 'gem-socket-picture');
     button.append(...(picture ? [picture] : []));
   } else button.append(el('span', isClosed ? 'gem-bars' : 'gem-plus', isClosed ? '' : '+'));
-  button.onclick = () => openGemPicker({ state, recipe, place, held, provider, page, rerender });
+  button.onclick = () => openGemPicker({ state, recipe, place, held, provider, page, rank, rerender });
   node.append(button, el('b', null, title), el('span', null, words));
   return node;
 }
 
 /** Draws the sockets and the piece. @param {HTMLElement} box @param {GemCraft} craft */
 export function drawGemSockets(box, craft) {
-  const { el, recipe, state, spec50, isOpen, wake, dye = null, provider } = craft;
+  const { el, recipe, state, rank, spec50, isOpen, wake, dye = null, provider } = craft;
   const arc = el('div', 'gem-arc');
   if (isOpen)
     arc.append(el('div', 'gem-curve'), ...Array.from({ length: PLACES_MOST }, (_, place) => socket(craft, place)));
@@ -77,15 +80,19 @@ export function drawGemSockets(box, craft) {
   piece.append(
     stand,
     el('b', null, recipe.name),
+    ...(recipe.kind === 'tool'
+      ? [] // a tool is no piece for the item maker
+      : [
+          el(
+            'span',
+            null,
+            t('prof.page.jewel.points', '{pts, number} enchantment points', { pts: shownPoints(recipe, spec50).total }),
+          ),
+        ]),
     el(
       'span',
       null,
-      t('prof.page.jewel.points', '{pts, number} enchantment points', { pts: shownPoints(recipe, spec50).total }),
-    ),
-    el(
-      'span',
-      null,
-      gemsSet(state, recipe, isOpen).length
+      gemsSet(state, recipe, isOpen, rank).length
         ? t('prof.gem.usually.set', 'Usually Magic or Rare')
         : t('prof.gem.usually.none', 'Usually Magic: three Minor affixes'),
     ),

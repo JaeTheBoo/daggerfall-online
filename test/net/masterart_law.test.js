@@ -37,7 +37,7 @@ const SIGNED = masterRecordLines(rollMasterLines(SWORD, GEMS, LINES, 4242));
 test('a Master\'s work is made of every wearable piece whose material holds three gems, at Master in its craft; never of a lesser material, a tool, a kit, an arrow, furniture, a dish or an accessory no bench makes any more', () => {
   assert.equal(MASTER_RANK, PROF_RANK_MAX);
   const taken = RECIPES.filter(masterRecipe);
-  assert.deepEqual(taken, RECIPES.filter((r) => gemPlaces(r) === MASTER_LINES), 'three places, and nothing else asked');
+  assert.deepEqual(taken, RECIPES.filter((r) => gemPlaces(r) === MASTER_LINES && r.kind !== 'tool'), 'three places, and never a tool');
   assert.deepEqual([...new Set(taken.map((r) => r.kind))].sort(), ['bow', 'brigandine', 'garment', 'jewel', 'leather', 'mail', 'plate', 'shield', 'staff', 'weapon'].filter((kind) => taken.some((r) => r.kind === kind)));
   assert.deepEqual([...new Set(taken.filter((r) => r.kind === 'jewel').map((r) => r.metal))], ['metal:platinum']);
   assert.deepEqual(['dagger:iron', 'cuirass:dwarven', 'staff:teak', 'leather-cuirass:cured', 'garment-141:silk', 'ring:gold:set', 'ring:platinum:ruby', 'wand:ghostwood:ruby', 'kit:iron'].filter((id) => masterRecipe(recipeById(id))), []);

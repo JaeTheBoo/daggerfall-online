@@ -34,8 +34,21 @@ const THEME_WORDS = Object.freeze({
   malachite: () => t('prof.gem.theme.malachite', 'Might'),
   amber: () => t('prof.gem.theme.amber', 'Fortune and shadow'),
 });
-/** What a gem's affixes are about, the same on every kind of gear. @param {string} kind a gem's kind, `ruby` */
-export const gemThemeWord = (kind) => THEME_WORDS[kind]?.() ?? '';
+/** What a gem is for on a gathering tool. @type {Readonly<Record<string, () => string>>} */
+const TOOL_THEME_WORDS = Object.freeze({
+  ruby: () => t('prof.gem.theme.tool.ruby', 'Speed'),
+  sapphire: () => t('prof.gem.theme.tool.sapphire', 'Sight'),
+  emerald: () => t('prof.gem.theme.tool.emerald', 'Second harvest'),
+  diamond: () => t('prof.gem.theme.tool.diamond', 'Care'),
+  jade: () => t('prof.gem.theme.tool.jade', 'Timing'),
+  turquoise: () => t('prof.gem.theme.tool.turquoise', 'Extra units'),
+  malachite: () => t('prof.gem.theme.tool.malachite', 'Yield'),
+  amber: () => t('prof.gem.theme.tool.amber', 'Rare finds'),
+});
+/** What a gem's affixes are about: the same on every kind of gear, and another thing on a gathering tool.
+ *  @param {string} kind a gem's kind, `ruby` @param {{ kind: string } | null} [recipe] the piece's, where it is known */
+export const gemThemeWord = (kind, recipe = null) =>
+  (recipe?.kind === 'tool' ? TOOL_THEME_WORDS : THEME_WORDS)[kind]?.() ?? '';
 
 /** @type {Readonly<Record<string, () => string>>} */
 const GRADE_WORDS = Object.freeze({

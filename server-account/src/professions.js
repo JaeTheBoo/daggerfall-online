@@ -98,7 +98,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, isGemNode } from '../../src/net/gemNodes.js';
-import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, unknownGemOf } from './gemHarvest.js';
+import { chainArmourOpen, gemCraftingOpen, gemHarvestGoods, gemHarvestReads, gemHarvestSteps, gemNodeOf, gemSwitches, gemWordOf, newAffixesOpenTo, socketsOpen, toolAffixesOpenTo, unknownGemOf } from './gemHarvest.js';
 import { judgedLand } from './judgedLand.js';
 import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
@@ -1519,7 +1519,9 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const kit = socketKitById(r.id);
   const picked = kit ? kitPicks(kit, gems, ore) : ore === null && !craftGemsRefusal(r, gems) ? gems : null;
   if (!picked) return { error: 'prof-gems' };
-  const gemmed = takesGems(r);
+  // a tool is made plain, as it was before gems, while the tools' affixes are closed to the crafter
+  const gemmed = takesGems(r) && (r.kind !== 'tool' || (await toolAffixesOpenTo(ctx, player, env)));
+  if (gems.length && !kit && !gemmed) return { error: 'prof-gems-closed' };
   if ((gemmed || kit) && !mintsGemCraft(mint)) return { error: 'prof-reload' };
   if (kit && !(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };
   if (!kit && gems.length && !(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
@@ -1534,6 +1536,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const specs = specsAt(tracks.find((t) => t.profession === craft), nowS);
   if (r.spec && specs[100] !== r.spec) return { error: 'prof-sculptor' };   // PROF11: the stone decor is a Sculptor's (3.3)
   if (!recipeOpen(r, rank, specs)) return { error: 'prof-rank' };
+  if (gemmed && craftGemsRefusal(r, gems, rank)) return { error: 'prof-gems' };   // a tool's places open by the crafter's rank
   const cap = craftCapSql('?1', '?2', craft);   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
   const wood = heartwood === true && takesHeartwood(r);
   // SEAT2b part two: the seat's crafting halls' steps, where the crafter's guild holds the town it crafts in (seatStepsFor)

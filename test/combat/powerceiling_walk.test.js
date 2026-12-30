@@ -47,6 +47,10 @@ const TOPS = Object.freeze({
   // the damage affixes
   statPct: 11, flurry: 8, venomStrike: 15, openWound: 30, brawn: 3, ruthless: 50, shieldCounter: 40, swiftTechnique: 18,
   thriftyQuiver: 30, blastArrows: 30, poisonArrows: 35, outnumbered: 3, elementPower: 18,
+  // a gathering tool's, which are no part of a fight
+  toolYield: 20, toolFinds: 35, toolGatherer: 30, toolSpawns: 35, steadyHand: 40, quickWork: 30, longWear: 100, keenEye: 150,
+  oreYield: 20, deepVeins: 40, gemYield: 40, gemQuality: 35, unknownGemFind: 50, gemTypeFind: 60, regrowth: 12, shoal: 80,
+  butchersCut: 60,
 });
 
 test('POWER-CEILING THE LADDER: seven rungs in their order, three rolled bands and none above the Legendary, the Legendary band\'s tops and the sigil\'s, all literal (mutants: a rung added; a top raised; a band above the Legendary)', () => {

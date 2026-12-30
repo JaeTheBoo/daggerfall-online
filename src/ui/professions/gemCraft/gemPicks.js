@@ -3,6 +3,7 @@
 // metal or of piece keeps the gems, and a metal with fewer places leaves the last ones out until there is room again.
 import { CHAOS_RESULTS, GEM_RESULTS, gemIdOfKey } from '../../../net/gemCraftLaw.js';
 import { gemPlaces, takesGems } from '../../../net/recipeLaw.js';
+import { toolAffixesOpen } from '../../../net/newAffixSwitch.js';
 import { GEM_GRADES, GEM_IDS, gemId, gemKind } from '../../../systems/loot/gemGrades.js';
 
 /** The places of the piece that holds the most. */
@@ -23,15 +24,20 @@ export const resetGemPicks = (state) => {
   state.gems = freshPicks();
 };
 
+/** Whether a recipe's piece has a craft's three affixes for this crafter now: a tool only while tools' affixes are open.
+ *  @param {any} recipe */
+export const hasCraftAffixes = (recipe) => takesGems(recipe) && (recipe.kind !== 'tool' || toolAffixesOpen());
+
 /**
  * The gems set in a recipe's piece now, by their keys, in the order of their places. None on a station where gem crafting
  * is not open.
  * @param {any} state @param {any} recipe @param {boolean} [isOpen] whether the crafter may set gems
+ * @param {number} [rank] the crafter's, which opens a tool's places
  * @returns {string[]}
  */
-export function gemsSet(state, recipe, isOpen = true) {
+export function gemsSet(state, recipe, isOpen = true, rank) {
   if (!isOpen || !takesGems(recipe)) return [];
-  return /** @type {string[]} */ (gemPicksOf(state).places.slice(0, gemPlaces(recipe)).filter(Boolean));
+  return /** @type {string[]} */ (gemPicksOf(state).places.slice(0, gemPlaces(recipe, rank)).filter(Boolean));
 }
 
 /** Sets a gem in a place, or empties the place. @param {any} state @param {number} place @param {string | null} key */
@@ -42,10 +48,11 @@ export function placeGem(state, place, key) {
 }
 
 /** How many of a gem the player can still set in a place: what they hold, less the same gem in the other places.
- *  @param {any} state @param {any} recipe @param {number} place @param {string} key @param {(key: string) => number} held */
-export function gemsLeft(state, recipe, place, key, held) {
+ *  @param {any} state @param {any} recipe @param {number} place @param {string} key @param {(key: string) => number} held
+ *  @param {number} [rank] the crafter's, which opens a tool's places */
+export function gemsLeft(state, recipe, place, key, held, rank) {
   const others = gemPicksOf(state)
-    .places.slice(0, gemPlaces(recipe))
+    .places.slice(0, gemPlaces(recipe, rank))
     .filter((set, index) => index !== place && set === key);
   return Math.max(0, held(key) - others.length);
 }

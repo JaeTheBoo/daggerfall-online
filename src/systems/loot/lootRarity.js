@@ -1816,7 +1816,7 @@ export function affixBand(item, i) {
   if (!validAffix(a)) return null;
   if (a.gem != null) return null;   // LOOT20: a set gem's line is the gem's, fixed - no roll made it
   if (AFFIX_KINDS[a.id].crafted) return null;   // an enchantment or a trade-off has no number
-  if (a.strength !== undefined) return strengthRange(AFFIX_RANGES[a.id], a.strength);   // a crafted affix's range is its strength's
+  if (a.strength !== undefined) return strengthRange(a.id, AFFIX_RANGES[a.id], a.strength);   // a crafted affix's range is its strength's
   if (item.rarity === 'magic' || item.rarity === 'rare') return AFFIX_RANGES[a.id][item.rarity];
   if (item.rarity === 'legendary' && isTechniqueAffix(a)) return AFFIX_RANGES.technique.legendary;   // TECH1: a Legendary's technique line was rolled in its band, Exalted or not
   const record = item.rarity === 'legendary' ? recordLines(item) : null;
@@ -2313,7 +2313,7 @@ export function gemRerollRows(item, index) {
 function rerollGemAffix(item, index, rolls) {
   const old = item.affixes[index];
   const entry = pickByWeight(gemRerollRows(item, index), rolls());
-  const [low, high] = strengthRange(AFFIX_RANGES[entry.id], old.strength);
+  const [low, high] = strengthRange(entry.id, AFFIX_RANGES[entry.id], old.strength);
   const line = { id: entry.id, ...(entry.param === undefined ? {} : { param: entry.param }), value: rangeInt(low, high, rolls), gemTable: old.gemTable, strength: old.strength };
   const beside = enchantmentsBesideGems(item);
   item.affixes = item.affixes.map((a, i) => (i === index ? line : a));

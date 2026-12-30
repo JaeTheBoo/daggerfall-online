@@ -490,6 +490,7 @@ const HARDCODED = {
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
   'src/systems/loot/lootRarity.js': 225,
+  'src/systems/loot/toolAffixes.js': 1,   // a Legendary tool's proper name, as every Legendary's in the ladder
   'src/systems/loot/supportAffixes.js': 3,   // the names a piece takes from the languages' affix, stored on it as the ladder's other name words are
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,

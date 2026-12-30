@@ -13,7 +13,7 @@ import { isBow, isFootwear, isHandwear, isShieldPiece } from './affixShape.js';
 import { lineShare } from './damageAffixes.js';
 import { isNewerKind } from './newerAffixes.js';
 import { SWORN_ELEMENTS } from './supportAffixes.js';
-import { TOOL_KINDS } from './toolAffixes.js';
+import { TOOL_GOOD_RANGES, TOOL_KINDS } from './toolAffixes.js';
 import { GATHERING_TOOL, isGatheringTool } from '../../characters/gatheringSlots.js';
 import { UNKNOWN_GEM_TYPES } from '../../net/gemVeins.js';
 
@@ -25,13 +25,13 @@ export const isStrength = (strength) => STRENGTHS.includes(/** @type {any} */ (s
 
 /**
  * The values an affix can have at a strength. Minor is the Magic range, Good and Strong are the two halves of the Rare
- * range, and a Prized affix has the whole Rare range, so no gem passes the ladder's own top. A kind whose Rare range is
- * one number names its own Good one.
- * @param {{ magic: number[], rare: number[], good?: number[] }} ranges the affix's ranges on the ladder @param {Strength} strength
+ * range, and a Prized affix has the whole Rare range, so no gem passes the ladder's own top. A tool's kind whose Rare
+ * range is one number has a Good one of its own.
+ * @param {string} id the affix's kind @param {{ magic: number[], rare: number[] }} ranges its ranges on the ladder @param {Strength} strength
  * @returns {[number, number]}
  */
-export function strengthRange(ranges, strength) {
-  if (strength === 'good' && ranges.good) return [ranges.good[0], ranges.good[1]];
+export function strengthRange(id, ranges, strength) {
+  if (strength === 'good' && TOOL_GOOD_RANGES[id]) return [...TOOL_GOOD_RANGES[id]];
   const [low, high] = strength === 'minor' ? ranges.magic : ranges.rare;
   const middle = Math.floor((low + high) / 2);
   if (strength === 'good') return [low, middle];

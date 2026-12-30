@@ -33,7 +33,7 @@ import { wordsOf } from './workSift.js';   // BOARD-SIFT: a card's words, as the
 import { accountRefusalText } from '../net/accountClient.js';
 import { marketCatalogue, saleTax, MARKET_PRICE_MAX, WEAR_WHOLE } from '../net/marketLaw.js';
 import { RECIPES, SOCKET_KIT_RECIPES, QUALITY_NAMES, MASTERWORK, gemPlaces, recipeById } from '../net/recipeLaw.js';
-import { GEM_TABLE, PLACES_MOST } from './professions/gemCraft/gemPicks.js';
+import { GEM_TABLE, hasCraftAffixes, PLACES_MOST } from './professions/gemCraft/gemPicks.js';
 import { placeWord } from './professions/gemCraft/gemPicker.js';
 import { gemIdOfKey } from '../net/gemCraftLaw.js';
 import { marksText } from '../net/marksLaw.js';
@@ -481,7 +481,8 @@ export function createWorkTab(w, ui) {
     const q = takesQ ? select(QUALITY_NAMES.map((n, i) => [String(i), t('prof.work.comm.orBetter', '{quality} or better', { quality: n })]), String(f.quality), (v) => { f.quality = intOf(v, 0, MASTERWORK); },
       t('prof.work.comm.qualityLabel', 'The least quality it takes')) : null;
     // a gem for each place the piece has, none asked until one is chosen; the choices outlast a change of piece
-    const places = gemPlaces(recipeById(f.recipe));
+    const recipe = recipeById(f.recipe);
+    const places = hasCraftAffixes(recipe) ? gemPlaces(recipe) : 0;
     f.gems ??= Array(PLACES_MOST).fill('');   // a draft kept by the book from before a commission could ask gems
     const gemOptions = [['', t('prof.work.comm.anyGem', 'Any or none')],
       ...GEM_TABLE.flatMap(({ keys }) => keys.map((key) => [String(gemIdOfKey(key)), t('prof.work.comm.gemOrBetter', '{gem} or better', { gem: w.countName(key, 1) })]))];

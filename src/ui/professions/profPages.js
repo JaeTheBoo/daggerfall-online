@@ -75,7 +75,7 @@ import {
   RECIPES, recipeOpen, qualityOdds, qualityMargin, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
   GARMENT_DYES, MASONRY_RECIPES, CHISEL_ACT, chiselStrikes, chiselMarkS, SCULPTOR,   // PROF11: the Sculptor's stone and the chisel
   COOKING_RECIPES, dishOf, dishEffectText, dishHand, craftCount, cookXp, panCount, panWindow, HAND_PROVISIONER,   // PROF9: the fire's dishes and the pan
-  JEWELCRAFTING_RECIPES, jewelPointsPct, masterworkSpec, takesGems, gemPlaces, qualitySteps,
+  JEWELCRAFTING_RECIPES, jewelPointsPct, masterworkSpec, gemPlaces, qualitySteps,
   recipeById,   // AUDIT PROF12 E2: a disenchant's XP is its piece's recipe's tier
   counterMade,   // CLOTH-GEMS: the recipes AUDIT 32 S1 judges by their units
   patternsOf,   // CRAFT2: a station lists its patterns, the material chosen from what is held
@@ -97,7 +97,7 @@ import { dyeSwatch } from './dyeSwatch.js';
 import { drawQualityBoxes, oddsAfterSteps } from './qualityBoxes.js';
 import { drawGemSockets } from './gemCraft/gemSockets.js';
 import { drawGemCards, gemFacts } from './gemCraft/gemCards.js';
-import { gemsSet, kindOfKey, resetGemPicks } from './gemCraft/gemPicks.js';
+import { gemsSet, hasCraftAffixes, kindOfKey, resetGemPicks } from './gemCraft/gemPicks.js';
 import { piecePictureNode } from './gemCraft/shownPiece.js';
 import { createGrinding } from './gemCraft/grindPanel.js';
 import { drawCombineTab } from './gemCraft/combineTab.js';
@@ -1960,13 +1960,13 @@ async function askCraft(state, rerender, ask, clean, said = '') {
   showMade(state, [res]);
 }
 
-/** What a material gives, under its name: how many gems the piece holds, and an accessory's share of points. @param {any} r */
-function materialNote(r) {
-  if (!takesGems(r)) return '';
+/** What a material gives, under its name: how many gems the piece holds, and an accessory's share of points. @param {any} r @param {number} rank the crafter's */
+function materialNote(r, rank) {
+  if (!hasCraftAffixes(r)) return '';
   const percent = jewelPointsPct(r);
   return percent
-    ? t('prof.gem.material.points', '{n, plural, one {# gem} other {# gems}}, +{percent}% points', { n: gemPlaces(r), percent })
-    : t('prof.gem.material', '{n, plural, one {# gem} other {# gems}}', { n: gemPlaces(r) });
+    ? t('prof.gem.material.points', '{n, plural, one {# gem} other {# gems}}, +{percent}% points', { n: gemPlaces(r, rank), percent })
+    : t('prof.gem.material', '{n, plural, one {# gem} other {# gems}}', { n: gemPlaces(r, rank) });
 }
 /** The goods a craft spends, each with its picture and how many are held, and a button to buy what is short.
  *  @param {HTMLElement} box @param {Function} el @param {readonly { key: string, n: number }[]} spends
@@ -2028,12 +2028,12 @@ function drawCraftStation(detail, kit, rerender, station) {
   detail.append(box);
   box.append(el('b', null, craftHead(r.name, r.rank)));
   const woodOf = (/** @type {any} */ x) => (x.wood ? pictureNode(p.picture?.(x.wood, wake) ?? null, el, 'prof-matpic') : null);   // a wood shows its planks, for the piece alone hardly shows it
-  materialRow(box, el, list, r, state, rerender, stand, isLocked, first, { picture: (x) => woodOf(x) ?? pictureOf(x), note: materialNote });
+  materialRow(box, el, list, r, state, rerender, stand, isLocked, first, { picture: (x) => woodOf(x) ?? pictureOf(x), note: (x) => materialNote(x, rank) });
   station.choices?.(box, r);
-  const isOpen = takesGems(r) && p.gemsOpen?.(wake) === true;
-  const gems = gemsSet(state, r, isOpen);
+  const isOpen = hasCraftAffixes(r) && p.gemsOpen?.(wake) === true;
+  const gems = gemsSet(state, r, isOpen, rank);
   const dye = dyeOf(r);
-  const gemCraft = takesGems(r) ? { el, recipe: r, list, state, spec50: specs[50] ?? null, isOpen, isLocked, dye, provider: p, held, page: _stationsPage, rerender, wake } : null;
+  const gemCraft = hasCraftAffixes(r) ? { el, recipe: r, list, state, rank, spec50: specs[50] ?? null, isOpen, isLocked, dye, provider: p, held, page: _stationsPage, rerender, wake } : null;
   if (gemCraft) {
     drawGemSockets(box, gemCraft);
     drawGemCards(box, gemCraft);

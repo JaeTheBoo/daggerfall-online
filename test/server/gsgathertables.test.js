@@ -91,7 +91,7 @@ test("gathering tables' door: the game server reads the versions a page reads; a
   assert.equal(read.status, 200);
   assert.deepEqual(read.body.versions.map((version) => [version.v, version.from]), [[saved?.v, saved?.from]]);
   assert.ok(Number.isSafeInteger(read.body.until));
-  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
+  assert.deepEqual(read.body.gems, { enemyShare: ENEMY_GEM_SHARE_FIRST, spellCost: true, newAffixes: true, harderEnemies: true, toolAffixes: true }, "and the share of the enemies' gems, armour's spell cost, the newer affixes and harder enemies, with no player's word");
   const stranger = await keys();
   assert.deepEqual(await askDoor(stood, { privateKey: stranger.privateKey }), { status: 401, body: { error: 'gs-signature' } });
   assert.deepEqual(await askDoor(stood, { sig: null }), { status: 401, body: { error: 'gs-signature' } });

@@ -21,8 +21,7 @@ const oneOf =
   (item) =>
     templates.includes(item?.templateIndex);
 
-/** The values each kind rolls at each rarity: per cent, but metres for Keen Eye. A kind whose Rare range is one number
- *  has its own value for a Good affix of a gem (gemAffixes.js strengthRange). */
+/** The values each kind rolls at each rarity: per cent, but metres for Keen Eye. */
 export const TOOL_RANGES = Object.freeze({
   toolYield: affixBands([3, 6], [6, 12], [12, 20]),
   toolFinds: affixBands([5, 10], [10, 20], [20, 35]),
@@ -30,8 +29,8 @@ export const TOOL_RANGES = Object.freeze({
   toolSpawns: affixBands([5, 10], [10, 20], [20, 35]),
   steadyHand: affixBands([10, 15], [15, 25], [25, 40]),
   quickWork: affixBands([5, 10], [10, 20], [20, 30]),
-  longWear: Object.freeze({ ...affixBands([25, 25], [50, 50], [100, 100]), good: [35, 35] }),
-  keenEye: Object.freeze({ ...affixBands([50, 50], [100, 100], [150, 150]), good: [75, 75] }),
+  longWear: affixBands([25, 25], [50, 50], [100, 100]),
+  keenEye: affixBands([50, 50], [100, 100], [150, 150]),
   oreYield: affixBands([3, 6], [6, 12], [12, 20]),
   deepVeins: affixBands([10, 15], [15, 25], [25, 40]),
   gemYield: affixBands([8, 15], [15, 25], [25, 40]),
@@ -42,6 +41,10 @@ export const TOOL_RANGES = Object.freeze({
   shoal: affixBands([20, 30], [30, 50], [50, 80]),
   butchersCut: affixBands([10, 20], [20, 40], [40, 60]),
 });
+
+/** What a gem's Good affix gives for the kinds whose Rare range is one number, which has no lower half to take.
+ *  @type {Readonly<Record<string, readonly [number, number]>>} */
+export const TOOL_GOOD_RANGES = Object.freeze({ longWear: [35, 35], keenEye: [75, 75] });
 
 /** Gold for each point of a kind, so that a Rare one is worth about what a piece of gear's special affix is. */
 export const TOOL_WORTH = Object.freeze({
@@ -180,16 +183,23 @@ export const isToolKind = (id) => typeof id === 'string' && Object.hasOwn(TOOL_K
 
 // ── The named Legendary tools ────────────────────────────────────────
 
-/** @param {{ id: string, name: string, template: number, affixes: AffixLine[], lore: string }} record */
-const toolRecord = ({ template, affixes, ...record }) =>
+/** A record that says its lore and its hint in the player's language each time they are read.
+ *  @param {{ id: string, name: string, template: number, affixes: AffixLine[], lore: () => string }} record */
+const toolRecord = ({ id, name, template, affixes, lore }) =>
   Object.freeze({
-    ...record,
+    id,
+    name,
     group: TOOL_GEAR[0],
     templates: Object.freeze([template]),
     affixes: Object.freeze(affixes.map((affix) => Object.freeze(affix))),
     enchantment: null,
     exclusive: true,
-    hint: 'Said to turn up among any spoils, for whoever works the land',
+    get hint() {
+      return t('loot.tool.legend.hint', 'Said to turn up among any spoils, for whoever works the land');
+    },
+    get lore() {
+      return lore();
+    },
   });
 /** One Legendary for each tool: three affixes of its own, and two more from what the tool can roll. None has a power or an
  *  enchantment, for a tool is no part of a fight. */
@@ -203,7 +213,7 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'toolFinds', value: 28 },
       { id: 'longWear', value: 100 },
     ],
-    lore: 'The Bosmer cut no tree without leave. This axe has it.',
+    lore: () => t('loot.tool.legend.yffresLeave', 'The Bosmer cut no tree without leave. This axe has it.'),
   }),
   toolRecord({
     id: 'vein-singer',
@@ -214,7 +224,8 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'unknownGemFind', value: 40 },
       { id: 'gemYield', value: 33 },
     ],
-    lore: 'It rings before the gem shows. The miners of Wrothgar followed the note.',
+    lore: () =>
+      t('loot.tool.legend.veinSinger', 'It rings before the gem shows. The miners of Wrothgar followed the note.'),
   }),
   toolRecord({
     id: 'harvests-end',
@@ -225,7 +236,8 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'toolSpawns', value: 28 },
       { id: 'toolYield', value: 16 },
     ],
-    lore: 'Hung above a barn door in Daggerfall for every winter the field came back.',
+    lore: () =>
+      t('loot.tool.legend.harvestsEnd', 'Hung above a barn door in Daggerfall for every winter the field came back.'),
   }),
   toolRecord({
     id: 'kynareths-bounty',
@@ -236,7 +248,8 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'toolSpawns', value: 28 },
       { id: 'regrowth', value: 10 },
     ],
-    lore: 'A sister of Kynareth wove it from willow that was still growing.',
+    lore: () =>
+      t('loot.tool.legend.kynarethsBounty', 'A sister of Kynareth wove it from willow that was still growing.'),
   }),
   toolRecord({
     id: 'abecean-haul',
@@ -247,7 +260,8 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'toolSpawns', value: 28 },
       { id: 'toolYield', value: 16 },
     ],
-    lore: 'It fed a becalmed fleet for forty days, and no one ever found the tear.',
+    lore: () =>
+      t('loot.tool.legend.abeceanHaul', 'It fed a becalmed fleet for forty days, and no one ever found the tear.'),
   }),
   toolRecord({
     id: 'hircines-share',
@@ -258,6 +272,10 @@ export const TOOL_LEGENDARIES = Object.freeze([
       { id: 'toolFinds', value: 28 },
       { id: 'toolYield', value: 16 },
     ],
-    lore: 'The Huntsman takes the first cut. What is left is still more than most hunters bring home.',
+    lore: () =>
+      t(
+        'loot.tool.legend.hircinesShare',
+        'The Huntsman takes the first cut. What is left is still more than most hunters bring home.',
+      ),
   }),
 ]);
