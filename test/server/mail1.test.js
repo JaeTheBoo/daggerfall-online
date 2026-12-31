@@ -235,7 +235,9 @@ test('MAIL1 service: the refusals - nobody by that name, oneself, a mute (403), 
   assert.equal((await svc.send(ann, 'Bob')).status, 200, 'a mute that has ended stops nothing');
 });
 
-test('MAIL1 service: an hour\'s letters - LETTERS_PAIR_MAX to one reader, LETTERS_SENT_MAX to anyone, `mail-rate` (429) past either; the sender\'s rate is spent BEFORE the reader is looked up, so the lookup cannot be ground (mutants: the pair rate dropped; the sender rate dropped; the lookup first)', async () => {
+test('MAIL1 service: an hour\'s letters - LETTERS_PAIR_MAX to one reader, LETTERS_SENT_MAX to anyone, `mail-rate` (429) past either; the sender\'s rate is spent BEFORE the reader is looked up, so the lookup cannot be ground (mutants: the pair rate dropped; the sender rate dropped; the lookup first)', async (t) => {
+  const still = Date.now();   // the rates count by the clock's own hour: one that turned mid-test would give a fresh share
+  t.mock.method(Date, 'now', () => still);
   const svc = await service();
   const ann = await svc.player('p_ann_0000000001', 'Ann');
   const readers = [];
