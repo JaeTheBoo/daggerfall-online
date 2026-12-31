@@ -20,8 +20,10 @@ import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createProfHud } from '../../src/ui/professions/profHud.js';
 import { repaintKeepingScroll } from '../../src/ui/domRepaint.js';
 import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, setDownProfAct, profActUnderWay, _loomForTests,
+  setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _loomForTests,
 } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -60,7 +62,7 @@ function pages(over = {}, heldIn = {}) {
     heatBand: () => 1, stitchBand: () => 1, clothing: () => 'MensClothing', ...over,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const btn = (words, which = 0) => buttons().filter((b) => b.textContent.startsWith(words))[which];
@@ -240,7 +242,7 @@ test('AUDIT 32 P12: Escape sets an act under way down before it closes the windo
     p.draw();
     assert.match(p.text(), /You set the needle down; nothing is spent\./);
     assert.deepEqual(p.calls.filter((c) => c[0] === 'craft'), []);
-    assert.match(src('src/ui/enhanced/enhancedMenu.js'), /: profActUnderWay\(\) \? \(\) => \{ setDownProfAct\(\); render\(\); \}\n\s*: confirming/, 'the back stack asks it first');
+    assert.match(src('src/ui/professions/craftWindow.js'), /function back\(\) \{\n\s*if \(setDownProfAct\(\)\) render\(\);\n\s*else close\(true\);/, 'the craft\'s window asks it first');
   } finally { resetProfPages(); setProfessionsPages(null); }
 });
 

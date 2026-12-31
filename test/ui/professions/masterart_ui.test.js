@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 
 import { T0, sessionStorageOf } from '../../accountDb.mjs';
 import { standJeweler, freshRid } from '../../jewelStand.mjs';
-import { pickGem } from '../../craftStation.mjs';
+import { drawStationPages, pickGem } from '../../craftStation.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
 import { createProfBook } from '../../../src/net/profBook.js';
 import { RECIPES, recipeById } from '../../../src/net/recipeLaw.js';
@@ -17,7 +17,7 @@ import { MASTER_CATALYSTS, MASTER_ESSENCE, masterOptions, masterRecipe, rollMast
 import { mintPieces } from '../../../src/systems/smithItems.js';
 import { itemLongName } from '../../../src/systems/item/itemInfo.js';
 import { affixLabel } from '../../../src/systems/loot/lootRarity.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages } from '../../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages } from '../../../src/ui/professions/profPages.js';
 import { masterOptionWords, masterNeeds, masterGoods, masterPicks, resetMasterBoxes, drawMasterBox } from '../../../src/ui/professions/masterBox.js';
 import { PROF_CSS } from '../../../src/ui/enhanced/enhancedPlusStyle.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
@@ -68,7 +68,7 @@ async function standAt(profession, rank, stores) {
 /** A station of the Stores page, drawn, with a hand on its buttons, sockets and Master's work. */
 function stationAt(title) {
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const station = () => [...root.querySelectorAll('.prof-station')].find((section) => section.querySelector('h3')?.textContent === title);
   const box = () => station().querySelector('.prof-master');

@@ -56,6 +56,7 @@
 // inventory slice's first job.
 // ═══════════════════════════════════════════════════════════════════
 
+import { createClickPairs } from '../clickPairs.js';
 import { isRestItem } from '../../systems/rest/restItems.js';   // REST6: the seven's card lines
 import { getPref, setPref } from '../../systems/uiPrefs.js';   // PLUS7: getPref, the hover card's switch; PACK-PHONE: setPref, the phone's Body
 import { USE_PENDING, powersRows, INFO_TEXT_POWERS } from '../native/nativeInventory.js';   // PLUS10: the Info box's powers record
@@ -1431,20 +1432,7 @@ function dropOnBody(item) {
  *  (ui/enhanced/enhancedTrade.js lastRowClick): the first click re-renders the pack into fresh nodes, so the browser's own
  *  dblclick never fires on the pair. A click with no pointer behind it (a key's, the pad's - `detail` 0) never pairs:
  *  those hands have the card's own buttons and the pad's quick act. */
-export const DOUBLE_CLICK_MS = 500;
-let lastClick = { key: null, item: null, at: -Infinity };
-/** When this click is the second of a pair on `key`, the item the FIRST stood for (a worn panel may have cycled its
- *  piece in between - the one taken off is the one that was clicked); else null, and this click is kept as a first. */
-function secondClick(key, item, e) {
-  const at = e?.timeStamp;
-  if (!Number.isFinite(at) || !e.detail) { lastClick = { key: null, item: null, at: -Infinity }; return null; }
-  // AUDIT MERGE-PLUS C7: and the BROWSER must count it a second click too (`detail` 2: the same spot, inside the
-  // system's own double-click time - a count that does not care that the first click repainted the node). Clicks
-  // the browser counts apart - the Mace, a take off the pile, the Mace again, all inside half a second - wore it.
-  const first = lastClick.key === key && at - lastClick.at <= DOUBLE_CLICK_MS && e.detail >= 2 ? lastClick.item : null;
-  lastClick = first ? { key: null, item: null, at: -Infinity } : { key, item, at };
-  return first;
-}
+const pairs = createClickPairs();
 /** AUDIT MERGE-PLUS C1: A CARD'S BUTTON STRUCK BY THE SECOND CLICK OF A PAIR NEVER PRESSES. On a phone the first tap opens
  *  the card as a sheet over the tiles, and the second tap of a double-tap landed on whatever button was under the
  *  thumb - Drop, five times over in the audit's run. When that pair began on the piece the card is for, it is the
@@ -1455,11 +1443,9 @@ function pairGuard(b) {
   b.onclick = (e) => {
     // a press of the card's own is a click of its own: it ends any pair the row began, so a quick Lock then Unlock
     // (the browser's pair, on a button that kept its place) is two presses and never the row's double-click
-    if ((e?.detail ?? 0) < 2) { lastClick = { key: null, item: null, at: -Infinity }; run?.(e); return; }
-    const first = lastClick.item;
-    const paired = !!first && first === picked && Number.isFinite(e.timeStamp) && e.timeStamp - lastClick.at <= DOUBLE_CLICK_MS;
-    lastClick = { key: null, item: null, at: -Infinity };
-    if (paired) equipByDoubleClick(first);
+    if ((e?.detail ?? 0) < 2) { pairs.clear(); run?.(e); return; }
+    const first = pairs.takeFirst(e);
+    if (first && first === picked) equipByDoubleClick(first);
   };
   return b;
 }
@@ -2460,7 +2446,7 @@ function wornPanel(fam, byLabel, area) {
     // DBLEQUIP: the panel's second click takes off the piece its first click stood on (keyed by the family - the
     // first click repainted the panel). AUDIT MERGE-PLUS C5: a family of ONE only - where a panel holds two (a torch
     // over a shield, two cloaks) a quick second tap is the cycle's, and it had put the torch out in a dungeon.
-    if (filled.length === 1 && equipByDoubleClick(secondClick(`worn:${fam.label}`, top.item, e))) return;
+    if (filled.length === 1 && equipByDoubleClick(pairs.second(`worn:${fam.label}`, top.item, e))) return;
     // PX19i: cycle through the family, and when the cycle would
     // land back where it started the tooltip goes AWAY instead -
     // a single-piece family is a plain toggle.
@@ -2570,7 +2556,7 @@ function shelfSocket(r, g, source = 'worn') {
   dragFrom(b, item, source);   // MAC-M2's hold: off the body and into the pack (BELT-LANTERN: off the belt)
   b.onclick = (e) => {
     if (takeDragClick()) return;
-    if (equipByDoubleClick(secondClick(item, item, e))) return;   // DBLEQUIP: the socket's second click takes it off (BELT-LANTERN: lights or douses the lantern)
+    if (equipByDoubleClick(pairs.second(item, item, e))) return;   // DBLEQUIP: the socket's second click takes it off (BELT-LANTERN: lights or douses the lantern)
     picked = picked === item ? null : item;
     if (picked) goldEntry = null;   // AUDIT2 GOLD-DROP 2
     pickedAt = 'worn';
@@ -3017,7 +3003,7 @@ function itemRow(item, from = 'local') {
     // reward tray). SHIFT-STOW keeps its stores - it was here first and it is the player's own deposit.
     if (from === 'local' && e?.shiftKey && !session.chooseOne && deps.physicalDropOn?.()) { physicalDrop(item); return; }
     // DBLEQUIP: the pack's second click on the same piece wears it (or lights it); the loot side's click already takes
-    if (from === 'local' && equipByDoubleClick(secondClick(item, item, e))) return;
+    if (from === 'local' && equipByDoubleClick(pairs.second(item, item, e))) return;
     // AUDIT 26: "Send click to quest system" (:2027-2037) - the FIRST
     // act of RemoteItemListScroller_OnItemClick, ahead of the
     // action-mode branch, so LOOKING at a quest item in a pile counts

@@ -90,37 +90,19 @@
     ]
   },
   {
-    "name": "STATION-DOOR-never-scrolled",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    globalThis.requestAnimationFrame?.(() => globalThis.document?.getElementById(head.id)?.scrollIntoView?.({ block: 'start' }));",
-    "new": "    void head;",
-    "tests": [
-      "test/net/fb1011f_stationdoor.test.js"
-    ]
-  },
-  {
-    "name": "STATION-DOOR-scrolled-every-draw",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    _storesFocus = null;\n    globalThis.requestAnimationFrame",
-    "new": "    globalThis.requestAnimationFrame",
-    "tests": [
-      "test/net/fb1011f_stationdoor.test.js"
-    ]
-  },
-  {
     "name": "STATION-DOOR-the-wrong-section",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  detail.append(stationHead(divider, t('prof.page.enchant', 'The Enchanting Station'), 'enchant'));   // STATION-DOOR",
-    "new": "  detail.append(stationHead(divider, t('prof.page.enchant', 'The Enchanting Station'), 'alchemy'));   // STATION-DOOR",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "let chosen = station;",
+    "new": "let chosen = null;",
     "tests": [
-      "test/net/fb1011f_stationdoor.test.js"
+      "test/ui/professions/craftwindow.test.js"
     ]
   },
   {
     "name": "STATION-DOOR-how-says-nowhere",
     "file": "src/ui/professions/profPages.js",
-    "old": "at an enchanting station, on the Crafting page.",
-    "new": "at an enchanting station.",
+    "old": "at an enchanting station. Mages Guild halls and your home have one. {off",
+    "new": "{off",
     "tests": [
       "test/net/fb1011f_stationdoor.test.js"
     ]

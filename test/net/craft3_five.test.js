@@ -233,7 +233,8 @@ test('CRAFT3 service source: every track read and credit is the craft\'s - the c
 // ─── THE PAGE ────────────────────────────────────────────────────────
 
 test('CRAFT3 page: the Professions tab lists every track; Building\'s four cards a rank, each its discipline\'s name, a free change said "free, once"; its unlocks both disciplines\', each named; the limit "of 3"', async () => {
-  const { setProfessionsPages, drawProfessionsPage, resetProfPages, unlocksOf } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages, unlocksOf } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
   resetProfPages();
   const tracks = new Map(PROFESSIONS.map((p) => [p.id, { profession: p.id, xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null }]));
   tracks.set('building', { profession: 'building', xp: xpForRank(60), rank: 60, specs: { 50: 'quarryman', 100: null }, respec: null, free: [50] });
@@ -248,8 +249,8 @@ test('CRAFT3 page: the Professions tab lists every track; Building\'s four cards
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawProfessionsPage(root, draw, kit); };
   try {
     draw();
-    const rows = [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-row'));
-    assert.deepEqual(rows.map((b) => b.querySelector('.prof-name').textContent), PROFESSIONS.map((p) => p.name));
+    const rows = [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-tile'));
+    assert.deepEqual(rows.map((b) => b.querySelector('.prof-tile-name').textContent), PROFESSIONS.map((p) => p.name));
     rows.find((b) => b.textContent.startsWith('Building')).onclick();
     const cards = [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-spec'));
     assert.deepEqual(cards.map((c) => [c.querySelector('b').textContent, c.querySelector('.prof-of')?.textContent]), [

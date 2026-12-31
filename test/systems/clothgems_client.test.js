@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { recipeById } from '../../src/net/recipeLaw.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, silverOf } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages, silverOf } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { craftXpText } from '../../src/ui/craftXpWords.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
@@ -51,7 +52,7 @@ test('CLOTH-GEMS the loom\'s page: Spin and Weave rows for the furs and Root Ten
   });
   use(bookOf({ 'hide:wolf': { own: 2 }, 'p1:12': { own: 2 } }));
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   const loom = () => [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === 'The Loom');
   const text = () => loom().textContent;
   const buttons = () => [...loom().querySelectorAll('button')];

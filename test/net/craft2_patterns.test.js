@@ -125,7 +125,8 @@ test('CRAFT2 law: what a picked pattern is made of - the last craft\'s material 
 
 /** The Stores page over a stub book at a home's anvil or (`at`) workbench or loom, `held` its goods, every track at `rank`. */
 async function pageAt(heldIn, rank = 70, at = 'forge') {
-  const { setProfessionsPages, drawStoresPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   resetProfPages();
   setPref('gentleActs', true);
@@ -145,7 +146,7 @@ async function pageAt(heldIn, rank = 70, at = 'forge') {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   return {

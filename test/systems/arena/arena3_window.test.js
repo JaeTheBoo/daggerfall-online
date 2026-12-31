@@ -340,7 +340,7 @@ test('ARENA3 the window\'s dress: the kit\'s roles, the Plus sheet, the classic 
   for (const [role, sel] of [['window', 'body .aw-win'], ['panel', 'body .aw-card'], ['button', 'body .aw-shell .act'], ['primary', 'body .aw-shell .act.primary'], ['header', 'body .aw-head'], ['chip', 'body .aw-chip'], ['listRow', 'body .aw-tier']]) {
     assert.ok(FRAME_ROLES[role].includes(sel), `${role}: ${sel}`);
   }
-  assert.match(rd('src/ui/enhanced/enhancedPlusStyle.js'), /\$\{PROF_CSS\}\n\$\{ARENA_WINDOW_CSS\}\n/, 'the Plus sheet carries it');
+  assert.match(rd('src/ui/enhanced/enhancedPlusStyle.js'), /\n\$\{ARENA_WINDOW_CSS\}\n/, 'the Plus sheet carries it');
   assert.match(ARENA_WINDOW_CSS, /\.aw-shell \{[^}]*font-family: [^;]*Pixelify/, 'the pixel face');
   assert.match(ARENA_WINDOW_CSS, /@media \(max-width: 720px\)/, 'a phone\'s layout');
   assert.match(ARENA_WINDOW_CSS, /\.aw-table \.opt \{ display: none; \}/, 'a phone drops the board\'s optional columns');

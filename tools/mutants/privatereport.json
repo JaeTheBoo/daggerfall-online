@@ -762,11 +762,11 @@
   },
   {
     "name": "PRIVREP-the-repeat-eaten-in-a-field",
-    "file": "src/ui/pauseDoor.js",
-    "old": " && !isTextEntryTarget(e.target)) {",
-    "new": ") {",
+    "file": "src/ui/heldPresses.js",
+    "old": " || isTextEntryTarget(event.target)) return;",
+    "new": ") return;",
     "tests": [
-      "test/net/private_reports_client.test.js"
+      "test/ui/windowparts.test.js"
     ],
     "note": "A held Space or Enter would type once in the report's words (AUDIT PRIVATE-REPORT UI-10)."
   },

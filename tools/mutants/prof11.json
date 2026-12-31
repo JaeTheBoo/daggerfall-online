@@ -909,8 +909,8 @@
   },
   {
     "name": "PROF11-pages-fortifications-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": " get SEAT2b() { return t('prof.page.later.seat2b', 'Comes with the fortifications'); },",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  SEAT2b: () => t('prof.page.later.seat2b', 'Comes with the fortifications'),\n",
     "new": "",
     "tests": [
       "test/systems/prof11_client.test.js"
@@ -950,8 +950,8 @@
   {
     "name": "PROF11-pages-bench-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['mason', (d) => drawMasonBench(d, rerender, kit)],   // PROF11\n",
-    "new": "",
+    "old": "asks: ['mason', 'smelt']",
+    "new": "asks: ['mason', 'smelt', 'nothing']",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]

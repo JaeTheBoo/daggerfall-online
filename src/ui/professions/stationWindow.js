@@ -5,6 +5,7 @@
 import { listenWindowKeys } from '../windowStack.js';
 import { eventMeans, swallowBrowserKey } from '../input.js';
 import { element } from '../domElement.js';
+import { holdPage } from '../holdPage.js';
 
 /** The window takes no press for this long after it opens, so the last strike of a small game cannot press it unseen. */
 export const SETTLE_MS = 400;
@@ -14,13 +15,6 @@ let standing = null;
 
 /** Whether a window stands: the page under it leaves the keys to it. */
 export const stationWindowOpen = () => standing !== null;
-
-/** The child of the body that holds `node`, or null. @param {Node | null | undefined} node */
-function pageRoot(node) {
-  let root = node ?? null;
-  while (root?.parentNode && root.parentNode !== document.body) root = root.parentNode;
-  return root?.parentNode ? /** @type {HTMLElement} */ (root) : null;
-}
 
 /** Opens a window over `page`, in place of one that stands, and closes it when the page goes. `body` scrolls between the
  *  title and the buttons, with `notes` under it; `shape` is a class for its width; `stops` the buttons that Tab walks;
@@ -42,7 +36,6 @@ export function openStationWindow({
   standing?.close();
   const openedAt = performance.now();
   const isSettled = () => performance.now() - openedAt >= SETTLE_MS;
-  const under = pageRoot(page);
 
   const box = element('div', `inv-info made-box${shape ? ` ${shape}` : ''}`);
   box.setAttribute('role', 'dialog');
@@ -63,21 +56,14 @@ export function openStationWindow({
 
   /** Whether the press under way began beside the card. */
   let isPressBeside = false;
-  const wasInert = under?.hasAttribute('inert') ?? true;
-  const pageGone =
-    typeof globalThis.MutationObserver === 'function'
-      ? new globalThis.MutationObserver(() => {
-          if (!under?.isConnected) close();
-        })
-      : null;
+  let letPageGo = () => {};
 
   function close() {
     if (standing !== mine) return;
     standing = null;
-    pageGone?.disconnect();
     unlisten();
     box.remove();
-    if (!wasInert) under?.removeAttribute('inert');
+    letPageGo();
     onClosed?.();
   }
   const mine = { close };
@@ -116,8 +102,7 @@ export function openStationWindow({
 
   standing = mine;
   document.body.append(box);
-  if (!wasInert) under?.setAttribute('inert', '');
-  if (under) pageGone?.observe(document.body, { childList: true });
+  letPageGo = holdPage(page, close);
   // The body takes the focus, not a button: an Enter still on its way from the small game then does nothing.
   scroll.focus({ preventScroll: true });
   return { close, isSettled };

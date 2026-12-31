@@ -28,7 +28,8 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { withDom } from '../invdrag.mjs';
-import { mountEnhancedInventory, wearPct, DOUBLE_CLICK_MS } from '../../src/ui/enhanced/enhancedInventory.js';
+import { mountEnhancedInventory, wearPct } from '../../src/ui/enhanced/enhancedInventory.js';
+import { DOUBLE_CLICK_MS } from '../../src/ui/clickPairs.js';
 import { NativeInventoryWindow } from '../../src/ui/native/nativeInventory.js';
 import { NativeTradeWindow } from '../../src/ui/native/nativeTrade.js';
 import { mountHotbarDock, drawEnhancedHotbar } from '../../src/ui/enhanced/enhancedHotbar.js';

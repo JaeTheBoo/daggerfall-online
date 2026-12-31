@@ -1,7 +1,7 @@
 // @ts-check
 // The Potion Maker's door. Online, where the professions are this account's, every potion maker is Morrowind's mix
 // (ui/professions/potionMixer.js), in the slot the mode's windows stand in: an alchemy station's, a guild's Make
-// Potions, and the Crafting page's own button. It mixes as the page provider does, at the station stood at or with the
+// Potions, and Alchemy's own window. It mixes as the page provider does, at the station stood at or with the
 // pack's Mortar and Pestle. Elsewhere Daggerfall's own maker opens (scenes/potionMakerHost.js).
 import { PotionMixerWindow, POTION_MIXER_PORT } from '../ui/professions/potionMixer.js';
 import { portWindow } from '../ui/enhanced/enhancedPort.js';

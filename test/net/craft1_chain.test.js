@@ -342,7 +342,8 @@ test('AUDIT CRAFT1 book: a refused work\'s answer carries the material the servi
 // ─── THE PAGE AND THE HOST ───────────────────────────────────────────
 
 test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its box says what is refined first and from what, and Craft is offered; a chain short at the bottom says what is short and offers none', async () => {
-  const { setProfessionsPages, drawStoresPage } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', true);
   const held = new Map(Object.entries(RAW));
@@ -361,7 +362,7 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const press = (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick();
@@ -397,7 +398,8 @@ test('CRAFT1 anvil page: a recipe whose inputs are made from raw says so, its bo
 });
 
 test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pine Logs (saw), the loom\'s cuirass from Rat Pelts (cure), the Sculptor\'s column from Rough Stone (cut, mix), the jeweller\'s bracer (cure) - each "can make from raw", unlocked, its note, its Craft offered and asked; a Timberwright\'s saw said three planks, a Quartermaster\'s ingots two', async () => {
-  const { setProfessionsPages, drawStoresPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', true);
   const T = (p, rank, s50 = null, s100 = null) => ({ profession: p, xp: xpForRank(rank), rank, specs: { 50: s50, 100: s100 }, respec: null });
@@ -411,7 +413,7 @@ test('AUDIT CRAFT1 the other four benches drawn: the workbench\'s staff from Pin
     craft: async (recipe) => { crafted.push(recipe); return { ok: true, text: 'made' }; }, stock: async () => ({}), heatBand: () => 1, planeBand: () => 1, stitchBand: () => 1, chiselBand: () => 1, facetBand: () => 1, clothing: () => 'MensClothing' });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];

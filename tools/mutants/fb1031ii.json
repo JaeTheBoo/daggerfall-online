@@ -27,15 +27,6 @@
     ]
   },
   {
-    "name": "AUDIT-FB1031-II-R9-a-reset-keeps-the-landing",
-    "file": "src/ui/professions/profPages.js",
-    "old": "_stores.benchWord = null; _stores.benchAt = null;",
-    "new": "_stores.benchWord = null;",
-    "tests": [
-      "test/ui/professions/fb1029_benchstores.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-FB1031-II-R2-one-landing-clears-every-ask",
     "file": "src/systems/festival/festivalClient.js",
     "old": "      _discardFlying.delete(ask);",

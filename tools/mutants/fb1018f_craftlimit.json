@@ -388,8 +388,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-tab-xp-limit-unread",
     "file": "src/ui/professions/profPages.js",
-    "old": "  const held = craftLimitOf(book.state?.tracks?.values?.() ?? [], _sel);",
-    "new": "  const held = null;",
+    "old": "const limit = craftLimitOf(book.state?.tracks?.values?.() ?? [], profession);",
+    "new": "const limit = null;",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -397,8 +397,8 @@
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-tab-rule-dropped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsSpecializedIn(book.state.tracks))));\n",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    el('p', 'prof-limit prof-rule', limitRuleLine(places)),\n",
     "new": "",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"

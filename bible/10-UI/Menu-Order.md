@@ -2,14 +2,15 @@
 
 How the enhanced trade and crafting surfaces show what a thing is before they say it: a glyph a kind, a picture a
 press, tiles where columns of lines would stand. It covers the decorator's panel and placing bar, the shop counter,
-the Stores and Crafting pages' stations, the Notice Board's Market and Vendors, the Reforge, the shipmaster's window
-and a merchant's presses. No price, fee or refusal is decided here: each surface reads the same producers as before.
+the Professions page and the crafts' stations, the Notice Board's Market and Vendors, the Reforge, the shipmaster's
+window and a merchant's presses. No price, fee or refusal is decided here: each surface reads the same producers as before.
 
 ## How it works
 
 **Glyphs** (`src/ui/menu/menuGlyphs.js`). A 12x12 pixel glyph each for the decorator's kinds, views and sizes, the
-stations and the presses, typed as rows of `#`. An element asks for one with `data-dficon`; `DFICON_CSS` draws it as a
-CSS mask over `currentColor`, so it takes the word's color in every theme and state.
+stations and the presses, typed as rows of `#`. Jewelcrafting's and the gathering professions' are found art, at the
+size their artists drew them (22 and 24). An element asks for one with `data-dficon`; `DFICON_CSS` draws it as a CSS
+mask over `currentColor`, so it takes the word's color in every theme and state.
 
 **Item pictures** (`src/ui/menu/menuPicture.js` `materialPicture`, `itemPicture`). A Market row, a supplier's row, a
 trader's piece and a Stores card show the game's own item picture before the name. The tabs read no game law, so the
@@ -36,11 +37,9 @@ and quest pieces stay, and so does a piece the realm has no id for yet, as one h
 spell's window has the press too: it casts at once, one pass over the lot. DFU stages one piece a click
 (`DaggerfallTradeWindow`), so this is a departure.
 
-**Stations** (`src/ui/professions/profPages.js`). The Stores and Crafting pages show a row of station tiles
-(`STATION_TILES`): glyph, short name, and Here or Away. A station worked here is drawn below and its tile scrolls to it.
-The Alchemy tile says Here wherever the pack holds a Mortar and Pestle, which mixes away from a station
-(`worksWithOwnKit`).
-An away station's section is kept hidden until its tile is pressed. Works and patterns are cards in a grid.
+**Professions and stations** (`src/ui/professions/professionsPage.js`, `craftWindow.js`). The professions are tiles,
+each its glyph, its name and its rank out of 100. A craft's window has a pictured tab for each of its stations, dimmed
+where the player is away from it. Works and patterns are cards in a grid.
 
 **The rest.** The Market's views are pictured chips (`MARKET_VIEW_ICONS`, `src/ui/marketTab.js`). The Reforge's pages
 (`REFORGE_PAGE_ICONS`), the shipmaster's tabs (`SHIPYARD_TAB_ICONS`) and a merchant's presses (`MERCHANT_ICONS`) wear
@@ -90,7 +89,7 @@ hover card of its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 - `src/ui/decorPanel.js`, `src/scenes/decor/decorTool.js` - the decorator and model pictures
 - `src/ui/enhanced/enhancedTrade.js` - the counter
 - `src/ui/identifyAll.js` - which pieces Identify all takes, for both skins' counters
-- `src/ui/professions/profPages.js` - station tiles
+- `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js` - the professions' tiles, the stations' tabs
 - `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place, and the card's box
 - `src/ui/imprintTip.js` - what a held imprint gem does, in a hover card
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits

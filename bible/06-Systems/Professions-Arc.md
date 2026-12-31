@@ -144,6 +144,21 @@ The tools are equipment: each has a slot, and its affixes help the harvest from 
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, grind each gem at the jeweller's wheel, the pan at a fire.
 
+**The Professions page.** The pause window's Stats tab holds it (`src/ui/professions/professionsPage.js`). Every
+profession is a tile with its picture and its rank out of 100, the five that gather apart from the seven crafts. One
+click shows a profession beside the tiles: its bar and experience, whether the character specializes in it, how it
+works, what raises it, what each rank unlocks, and its perks. A second click on a craft opens its window, and so does
+the page's **Open** button, for a key, a pad or a finger. The second click counts for 500 ms
+(`src/ui/clickPairs.js`). On a narrow screen the page stands under the tiles, and is brought up once a second click can
+no longer come.
+
+**A craft's window.** Each craft is worked in a window of its own (`src/ui/professions/craftWindow.js`), with its rank
+and bar at the top. A craft with more than one station has a tab for each: Smithing's are Forge, Anvil and Temper. The
+station the player stands at opens first, and a station that is away says where one stands. It opens over the
+Professions or Stores page, or straight over the game when a station is pressed (`craftOverlay.js`). The Professions
+key opens it where exactly one craft is worked, else the Professions page (`profPages.js` `professionsKeyAt`). Escape
+sets down the work under way first, then closes the window.
+
 **Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
 day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
 many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
@@ -154,9 +169,8 @@ characters have struck it; each striker gets ore and 10 Marks, once an account a
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
 goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
 The service counts what it handed out, and only counted units can go into the **Stores**, a per-character inventory the
-account service keeps (5,000 of a material at most). At a station the Crafting page draws Put everything in and Your
-Stores over the station worked there. A station draws from the Stores, the bag and the pack. A unit the service never
-counted is **loose**.
+account service keeps (5,000 of a material at most). A craft's window has Put everything in and Your Stores over each
+station's page. A station draws from the Stores, the bag and the pack. A unit the service never counted is **loose**.
 
 **Origins.** A station takes a material of any origin: gathered, bought with silver, bought with gold or loose
 (`src/net/bagLaw.js` `STATION_ORIGINS`). It spends the most walled first, so gathered and silver-bought units stay for
@@ -402,7 +416,10 @@ This is a departure.
 - `src/systems/herbAct.js`, `src/systems/mineAct.js`, `src/systems/chopAct.js`, `src/systems/traceAct.js`,
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
-  world, the station pages, the Crafting page
+  world, the Stores and the station pages, what raises a track
+- `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js`, `src/ui/professions/craftOverlay.js`,
+  `src/ui/clickPairs.js`, `test/ui/professions/professionspage.test.js`, `test/ui/professions/craftwindow.test.js` -
+  the Professions page, a craft's window over a page and over the game, the double click
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
   `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
   shares a card and its words, the cards, the window, the press made again

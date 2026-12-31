@@ -38,7 +38,7 @@
   {
     "name": "MADE-BOX-page-left-held",
     "file": "src/ui/professions/stationWindow.js",
-    "old": "if (!wasInert) under?.removeAttribute('inert');",
+    "old": "    letPageGo();\n",
     "new": "",
     "tests": [
       "test/ui/professions/madebox.test.js"

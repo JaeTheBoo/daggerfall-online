@@ -58,7 +58,7 @@
   },
   {
     "name": "CAP-OFF-pages-harvests-of-sixty",
-    "file": "src/ui/professions/profPages.js",
+    "file": "src/ui/professions/professionsPage.js",
     "old": "'Today: {n, plural, one {# harvest} other {# harvests}}'",
     "new": "'Today: {n} of 60 harvests'",
     "tests": [
@@ -67,7 +67,7 @@
   },
   {
     "name": "CAP-OFF-pages-harvest-plural-lost",
-    "file": "src/ui/professions/profPages.js",
+    "file": "src/ui/professions/professionsPage.js",
     "old": "{n, plural, one {# harvest} other {# harvests}}",
     "new": "{n} harvests",
     "tests": [
@@ -76,7 +76,7 @@
   },
   {
     "name": "CAP-OFF-pages-hauls-of-forty",
-    "file": "src/ui/professions/profPages.js",
+    "file": "src/ui/professions/professionsPage.js",
     "old": "'Today: {hauls, plural, one {# haul} other {# hauls}} (shared by all your characters)'",
     "new": "'Today: {hauls} of 40 hauls (shared by all your characters)'",
     "tests": [
@@ -86,7 +86,7 @@
   },
   {
     "name": "CAP-OFF-pages-hides-of-thirty",
-    "file": "src/ui/professions/profPages.js",
+    "file": "src/ui/professions/professionsPage.js",
     "old": "'Today: {hides, plural, one {# hide} other {# hides}}, ",
     "new": "'Today: {hides} of 30 hides, ",
     "tests": [

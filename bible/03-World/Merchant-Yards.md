@@ -36,7 +36,7 @@ the town map, in talk and on the Overworld. The player meets them in the street 
   Yard sells the three carts and wagons and Wagon Repair Kits, and its keeper's Mend row repairs the wagon driven. Each
   buys back its own kind only (`yardBuysItem`). A yard never sells out. Prices use `YARD_QUALITY` (10) and
   `YARD_PRICE_INDEX` (DFU's neutral 1000) both ways. Steal takes nothing.
-- **The Joinery's bench.** A press on the carpenter, the board or the bench opens the Stores page on The Workbench. Near
+- **The Joinery's bench.** A press on the carpenter, the board or the bench opens Building's window on the workbench. Near
   any of the joinery's boxes the street's workbench question answers a shop's bench at the furnisher's fee
   (`workbenchNear`).
 - **Found.** Each yard is a row of its town's talk directory (`yardDirectoryRows`; keys past `YARD_KEY_BASE`), with

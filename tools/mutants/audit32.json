@@ -469,11 +469,11 @@
   },
   {
     "name": "AUDIT32-P12-escape-closes-the-window",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    : profActUnderWay() ? () => { setDownProfAct(); render(); }\n",
-    "new": "",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (setDownProfAct()) render();\n    else close(true);",
+    "new": "    close(true);",
     "tests": [
-      "test/ui/audit32_pages.test.js"
+      "test/ui/professions/craftwindow.test.js"
     ]
   },
   {

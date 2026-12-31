@@ -608,8 +608,8 @@
   {
     "name": "PROF10-pages-no-bench",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['jeweller', (d) => drawJewellerBench(d, rerender, kit)],   // PROF10\n",
-    "new": "",
+    "old": "asks: ['jeweller', 'craft']",
+    "new": "asks: ['jeweller', 'craft', 'nothing']",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]
@@ -617,8 +617,8 @@
   {
     "name": "PROF10-pages-no-jewel-cold-line",
     "file": "src/ui/professions/profPages.js",
-    "old": "Jewelcrafting is done online, from your Crafting page.';   // PROF10",
-    "new": "Smelting is done online, from your Crafting page.';   // PROF10",
+    "old": "Jewelcrafting is done online.",
+    "new": "Smelting is done online.",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]

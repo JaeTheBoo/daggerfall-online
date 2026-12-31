@@ -617,8 +617,8 @@
   {
     "name": "CRAFT4-pages-no-loom",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['temper-loom', (d) => drawTemper(d, rerender, kit, 'loom')],   // CRAFT4: the tailor's\n",
-    "new": "",
+    "old": "asks: ['loom', 'temperable', 'temper']",
+    "new": "asks: ['loom', 'temperable', 'temper', 'nothing']",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]

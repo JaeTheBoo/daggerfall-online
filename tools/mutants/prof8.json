@@ -272,15 +272,6 @@
     ]
   },
   {
-    "name": "PROF8-page-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "'hunting', 'fishing', 'logging',",
-    "new": "'hunting', 'logging',",
-    "tests": [
-      "test/world/terrain/prof8_client.test.js"
-    ]
-  },
-  {
     "name": "PROF8-act-tug-unfelt",
     "file": "src/systems/fishAct.js",
     "old": "          try {\n            onTug?.();\n          } catch {\n            /* the host's own */\n          }\n        }",

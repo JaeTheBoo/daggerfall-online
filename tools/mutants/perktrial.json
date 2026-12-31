@@ -178,36 +178,36 @@
   },
   {
     "name": "PERKTRIAL-the-page-blind-to-the-lock",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free && !trial;",
-    "new": "      const waits = !!chosen && !!tr.respec && !free && !trial;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree && !isTrial;",
+    "new": "const isWaiting = !!chosen && !!track.respec && !isFree && !isTrial;",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "PERKTRIAL-the-page-blind-to-the-trial",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free && !trial;",
-    "new": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree && !isTrial;",
+    "new": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree;",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "PERKTRIAL-the-trial-unpriced",
-    "file": "src/ui/professions/profPages.js",
-    "old": "          : trial ? (armedHere ?",
-    "new": "          : false ? (armedHere ?",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  if (isFree || isTrial) {",
+    "new": "  if (isFree) {",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "PERKTRIAL-the-lock-unsaid-on-the-page",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (chosen === s.id && waits && lock !== null) card.append(",
-    "new": "      if (false) card.append(",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "if (isChosen && isWaiting && lockedUntil !== null)",
+    "new": "if (false)",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
@@ -241,9 +241,9 @@
   },
   {
     "name": "AUDITPERK-P1-the-page-sends-nothing",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const res = await book.choose(_sel, r, s.id, chosen ? { trial: _armedFree } : {});",
-    "new": "const res = await book.choose(_sel, r, s.id);",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "rank, perk.id, chosen ? { trial: isArmedFree } : {});",
+    "new": "rank, perk.id);",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
@@ -277,9 +277,9 @@
   },
   {
     "name": "AUDITPERK-P1-armed-free-past-its-day",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const armedHere = _armed === `${r}|${s.id}` && _armedFree === trial;",
-    "new": "const armedHere = _armed === `${r}|${s.id}`;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": " && isArmedFree === isTrial;",
+    "new": ";",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]

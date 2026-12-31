@@ -19,6 +19,7 @@ import { injectEnhancedStyle, injectEnhancedFonts } from '../enhanced/enhancedSt
 import { frameCss } from '../enhanced/enhancedFrame.js';
 import { isEnhancedPlus } from '../../systems/uiSkin.js';
 import { scopeRules } from '../brokerWindow.js';
+import { ignoreHeldPresses } from '../heldPresses.js';
 import { facePose } from '../../systems/legacy/facePose.js';   // AUDIT LEGACY III P17: a person's portrait, asked one way
 
 export const SUCCESSION_STYLE_ID = 'legacy-succession-css';
@@ -112,11 +113,8 @@ export function mountSuccession(host, deps) {
   let why = null;
   let endArmed = false;
   let armed = null;   // the choice asked once (AUDIT LEGACY II U2)
-  // AUDIT LEGACY II U1: a HELD key presses nothing - the browser clicks a focused button at every repeat of Enter or
-  // Space, and an arm-then-confirm act (the line's end) armed and confirmed on one held press
-  win.addEventListener?.('keydown', (e) => {
-    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+  // the line's end asks twice: one held press must not arm and confirm it
+  ignoreHeldPresses(win);
   const draw = () => {
     for (const c of [...win.children]) c.remove();
     win.append(el('h2', null, deps.title));

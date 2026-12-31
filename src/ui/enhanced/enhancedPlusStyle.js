@@ -18,6 +18,7 @@ import { CURSOR_CSS } from '../plus/plusCursor.js';   // PLUS7: the gauntlet poi
 import { SIGIL_RUNE_TILE_URL } from '../sigilRune.js';   // SIGIL-UI: the rune in a sigil weapon's tile corner (AUDIT MERGE-PLUS D5: a picture, its outline drawn in)
 import { PROF_ACT_CSS } from '../professions/profActStyle.js';   // PROF-RETICLE: the acts on the crosshair, dressed
 import { MADE_BOX_CSS } from '../professions/madeBoxStyle.js';
+import { CRAFT_WINDOW_CSS } from '../professions/craftWindowStyle.js';
 import { GATHERING_CSS } from '../gathering/gatheringStyle.js';
 import { AFFIX_LIST_CSS, GEM_CRAFT_CSS } from '../professions/gemCraft/gemCraftStyle.js';
 import { PROF_STATION_CSS } from '../professions/profStationStyle.js';   // PROF-STATIONS: the stations' acts, dressed
@@ -1750,20 +1751,12 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .notice-chapter-card .notice-chapter, .notice-chapter-card .notice-merit { margin: 0 0 6px; padding: 0; background: none; border-left: 0; }
 .notice-chapter-card .notice-band { color: #e9e1cf; }
 .notice-chapter-card .notice-duties { color: #b9ab93; }
-.prof-cols { display: grid; grid-template-columns: minmax(180px, 0.9fr) 1.4fr; gap: 14px; }
-.prof-list { display: flex; flex-direction: column; gap: 4px; }
-.prof-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 4px 8px; text-align: left; font: inherit; font-size: 12px;
-  color: var(--bone, #e9e4d9); background: rgba(10,8,6,0.55); border: 1px solid rgba(192,138,62,0.25); cursor: pointer; }
-.prof-row .px-meter { grid-column: 1 / -1; height: 5px; }
-/* a craft's station before its name; the ring's 22 pixels need the size (menuGlyphs.js) */
-.prof-name[data-dficon]::before, .prof-track-top b[data-dficon]::before { width: 16px; height: 16px; vertical-align: -3px; }
-.prof-row.on { border-color: var(--brass, #c08a3e); background: rgba(192,138,62,0.16); }
+/* a profession's picture before its name in its header */
+.prof-track-top b[data-dficon]::before { width: 16px; height: 16px; vertical-align: -3px; }
 .prof-rank { color: #b9ab93; font-size: 11px; }
 .prof-pane { min-width: 0; }
-.prof-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.prof-title h3 { margin: 0; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: #efe0b8; }
-.prof-rankline, .prof-xp, .prof-today, .prof-limit { font-size: 12px; color: #b9ab93; }
-.prof-xp, .prof-today, .prof-limit { margin: 4px 0; }
+.prof-today, .prof-limit { font-size: 12px; color: #b9ab93; }
+.prof-today, .prof-limit { margin: 4px 0; }
 .prof-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .prof-specs.three { grid-template-columns: 1fr 1fr 1fr; }
 .prof-spec { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; font: inherit; font-size: 12px; color: #d9cfbd;
@@ -1786,49 +1779,26 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-family { font: inherit; font-size: 12px; padding: 4px 9px; color: #b9ab93; background: rgba(10,8,6,0.55); border: 1px solid rgba(192,138,62,0.25); cursor: pointer; }
 .prof-family.on { color: #f3cf86; border-color: var(--brass, #c08a3e); }
 .prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.prof-grid > .px-note { grid-column: 1 / -1; }
 .prof-mat { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; padding: 6px 8px; text-align: left; font: inherit; font-size: 12px;
   color: var(--bone, #e9e4d9); background: rgba(10,8,6,0.6); border: 1px solid rgba(192,138,62,0.25); cursor: pointer; }
 .prof-mat.on { border-color: var(--brass, #c08a3e); background: rgba(192,138,62,0.16); }
 .prof-count { color: #f3cf86; font-variant-numeric: tabular-nums; }
 .prof-split { grid-column: 1 / -1; font-size: 11px; color: var(--bone); }
-/* MENU-ORDER (2026-10-12): THE STATIONS AS TILES - a picture, a name, Here (lit) or Away; an away station's words under
-   the tiles while its tile is pressed */
-.prof-stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin: 16px 0 8px; }
-.prof-stile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 84px; padding: 10px 4px 8px;
-  font: inherit; font-size: 12px; line-height: 1.2; text-align: center; color: #b9ab93; background: rgba(10,8,6,0.55);
-  border: 1px solid rgba(192,138,62,0.22); cursor: pointer; }
-.prof-stile[data-dficon]::before { width: 30px; height: 30px; margin: 0; }
-.prof-stile:hover, .prof-stile:focus-visible { border-color: rgba(192,138,62,0.6); outline: none; }
-.prof-stile.here { color: #f3cf86; border-color: var(--brass, #c08a3e); background: rgba(192,138,62,0.12); }
-.prof-stile.on { border-color: #c9bba1; background: rgba(201,187,161,0.1); color: #efe0b8; }
-.prof-stile-state { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
-.prof-awaynotes > .prof-station { margin: 0 0 10px; padding: 4px 12px 10px; border: 1px solid rgba(201,187,161,0.3); background: rgba(10,8,6,0.45); }
-.prof-awaynotes > .prof-station[hidden] { display: none; }
-.prof-awaynotes .px-divider { margin: 8px 0 4px; }
-.prof-awaynotes .px-note { margin: 4px 0 0; font-size: 15px; }
-.prof-stile-hint { margin: 2px 0 10px; font-size: 13px; color: #b9ab93; text-align: center; }
 /* MENU-ORDER: a station's works and patterns as cards in a grid - a short page of tiles where a long column of lines stood */
 .prof-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 6px; margin: 4px 0 10px; }
 .prof-works > .prof-smelt { margin: 0; padding: 8px 10px; border: 1px solid rgba(192,138,62,0.22); background: rgba(10,8,6,0.45); }
 .prof-works > .prof-smelt.prof-locked { border-color: rgba(192,138,62,0.1); }
 .prof-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 6px; margin: 4px 0 10px; }
 .prof-recipes > .prof-recipe { margin: 0; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 46px; }
-/* CRAFT-HALL (2026-10-26): a track's header - its name and rank, its bar, its XP and its first-time bonuses - over every
-   station worked and in the Crafting page's strip (a button there, opening it on the Professions page); a station's
-   shows (All, Can make now, First-time bonus); a card's or a row's first-time bonus, owed (lit) or made (quiet); the
-   owed list; Craft x N */
+/* A profession's header: its name and rank, its bar and its experience. Then a station's shows (All, Can make now,
+   First-time bonus), a card's first-time bonus owed (lit) or made (quiet), and Craft x N. */
 .prof-track { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 8px; padding: 6px 8px; text-align: left; font: inherit; font-size: 12px;
   color: var(--bone, #e9e4d9); background: rgba(10,8,6,0.5); border: 1px solid rgba(192,138,62,0.25); }
-button.prof-track { width: 100%; cursor: pointer; }
-button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--brass, #c08a3e); outline: none; }
-.prof-track-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.prof-track-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }
 .prof-track-top b { color: #efe0b8; font-weight: normal; letter-spacing: 0.06em; }
 .prof-track .px-meter { height: 6px; }
 .prof-track-xp { font-size: 11px; color: #b9ab93; font-variant-numeric: tabular-nums; }
-.prof-track-firsts, .prof-firsts { font-size: 11px; color: #e8b872; }
-.prof-firsts { margin: 4px 0; font-size: 12px; }
-.prof-trackstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 4px 0 8px; }
-.prof-trackstrip > .prof-track { margin: 0; }
 .prof-shows { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
 .prof-show { font: inherit; font-size: 12px; padding: 4px 9px; color: #b9ab93; background: rgba(10,8,6,0.55); border: 1px solid rgba(192,138,62,0.25); cursor: pointer; }
 .prof-show.on { color: #f3cf86; border-color: var(--brass, #c08a3e); }
@@ -1839,12 +1809,9 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-raise { align-items: baseline; }
 .prof-raise .k { font-size: 13px; letter-spacing: 0.02em; text-transform: none; color: #d9cfbd; }   /* an act's sentence reads as one, not a label */
 .prof-raise .v { font-size: 14px; text-align: right; white-space: normal; color: #f3cf86; }
-.prof-owed { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; font-size: 12px; color: #d9cfbd; }
-.prof-owed-row::before { content: '★ '; color: #f3cf86; }
 .prof-times { display: flex; align-items: center; gap: 6px; }
 .prof-doors { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.prof-benchstores { margin: 12px 0 8px; }   /* STORES-AT-BENCH: the bench's Stores bar over the station worked here */
-@media (pointer: coarse) { .prof-show, button.prof-track { min-height: 40px; } }
+@media (pointer: coarse) { .prof-show { min-height: 40px; } }
 /* MASTER-ART: a Master's work in a craft box - its three line pickers and its press 40px for a finger and a key, the
    catalysts as inputs, the last work's card in the Legendary orange (lootRarity.js RARITIES.legendary.colour) */
 .prof-master { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(224,122,46,0.45); }
@@ -1917,8 +1884,8 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-heatbar.prof-panbar { background: linear-gradient(90deg, #d9c9a0, #c79a58 40%, #9a5a24 62%, #5a2a14 82%, #1a0e08); }
 @media (pointer: coarse) { .prof-recipe { min-height: 40px; } }
 .prof-matline { flex: 1 1 220px; }
-@media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs, .prof-specs.three { grid-template-columns: 1fr; } }
-@media (pointer: coarse) { .prof-row, .prof-mat, .prof-spec, .prof-family { min-height: 40px; } }
+@media (max-width: 720px) { .prof-specs, .prof-specs.three { grid-template-columns: 1fr; } }
+@media (pointer: coarse) { .prof-mat, .prof-spec, .prof-family { min-height: 40px; } }
 /* in the world */
 .prof-prompt { position: fixed; left: 50%; bottom: calc(96px * var(--hud-scale, 1)); transform: translateX(-50%); z-index: 12; pointer-events: none;
   padding: 4px 12px; font-family: ${PIXEL_STACK}; font-size: calc(14px * var(--hud-scale, 1)); color: #efe0b8;
@@ -2411,6 +2378,7 @@ ${NOTICE_CSS}
 ${MADE_BOX_CSS}
 ${GATHERING_CSS}
 ${PROF_CSS}
+${CRAFT_WINDOW_CSS}
 ${ARENA_WINDOW_CSS}
 /* ── WEAR-UI: THE HOTBAR'S WEAR BAR, ON EVERY PICTURE OF A PIECE THAT WEARS (ui/enhanced/enhancedInventory.js wearBar) ──
    The hotbar's own bar (3px, a hard black ring, its green and its red under 40), a lit pixel on top like every fill

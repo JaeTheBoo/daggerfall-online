@@ -158,7 +158,7 @@ test('PX23 book: the pixel family\'s own bones, and no invented furniture', () =
   }
   // The divider is the pause window's, gem-word-gem, not one invented here.
   assert.match(book, /d\.append\(el\('span', 'px-gem'\), el\('span', 'px-divword', word\), el\('span', 'px-gem'\)\);/);
-  assert.match(read('src/ui/enhanced/enhancedMenu.js'), /d\.append\(el\('span', 'px-gem'\), el\('span', 'px-divword', word\), el\('span', 'px-gem'\)\);/,
+  assert.match(read('src/ui/enhanced/pixelParts.js'), /heading\.append\(element\('span', 'px-gem'\), element\('span', 'px-divword', words\), element\('span', 'px-gem'\)\);/,
     'and it matches the window it was borrowed from');
   // The head is the pack's three zones (PX19/PX21d), centred.
   // PX24: the head is the FAMILY's now - shared with the chronicle

@@ -2051,6 +2051,7 @@
 !/src/ui/chatItemLink.js
 !/src/ui/chronicleDoor.js
 !/src/ui/classicLootPanel.js
+!/src/ui/clickPairs.js
 !/src/ui/collections/
 /src/ui/collections/*
 !/src/ui/collections/*.js
@@ -2111,6 +2112,7 @@
 !/src/ui/enhanced/enhancedTimers.js
 !/src/ui/enhanced/enhancedTravelControl.js
 !/src/ui/enhanced/landingTiles.js
+!/src/ui/enhanced/pixelParts.js
 !/src/ui/enhanced/statusBox.js
 !/src/ui/enhanced/strandedNotice.js
 !/src/ui/eventBoard.js
@@ -2148,9 +2150,11 @@
 !/src/ui/guild/*.mjs
 !/src/ui/guildServiceWindow.js
 !/src/ui/hallOfRecords.js
+!/src/ui/heldPresses.js
 !/src/ui/heraldryArt.js
 !/src/ui/heraldrySwatch.js
 !/src/ui/hitNumbers.js
+!/src/ui/holdPage.js
 !/src/ui/holdingsPages.js
 !/src/ui/homeTransferWindow.js
 !/src/ui/horizontalSlider.js
@@ -2281,11 +2285,15 @@
 !/src/ui/professions/
 /src/ui/professions/*
 !/src/ui/professions/craftHall.js
+!/src/ui/professions/craftOverlay.js
+!/src/ui/professions/craftWindow.js
+!/src/ui/professions/craftWindowStyle.js
 !/src/ui/professions/masterBox.js
 !/src/ui/professions/profActStyle.js
 !/src/ui/professions/profHud.js
 !/src/ui/professions/profReticle.js
 !/src/ui/professions/profStationStyle.js
+!/src/ui/professions/professionsPage.js
 !/src/ui/profileBadge.js
 !/src/ui/profileBody.js
 !/src/ui/profileIcons.js
@@ -2786,6 +2794,7 @@
 !/test/systems/weather/snowpackthread.test.js
 !/test/ui/
 /test/ui/*
+!/test/ui/clickpairs.test.js
 !/test/ui/colorChooser.test.js
 !/test/ui/combatNumbers/
 /test/ui/combatNumbers/*
@@ -2795,7 +2804,12 @@
 !/test/ui/enhanced/
 /test/ui/enhanced/*
 !/test/ui/enhanced/groundClip.test.js
+!/test/ui/professions/
+/test/ui/professions/*
+!/test/ui/professions/craftwindow.test.js
+!/test/ui/professions/professionspage.test.js
 !/test/ui/shippedFonts.test.js
+!/test/ui/windowparts.test.js
 !/tools/
 /tools/*
 !/tools/_path.mjs

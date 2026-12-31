@@ -740,16 +740,6 @@
     ]
   },
   {
-    "name": "PROF4-smithing-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "new": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ],
-    "note": "PROF9 (RE-AIMED by content): the fire's code beside it. PROF12 (PIN MOVED): re-aimed by content. CRAFT3: re-aimed by content."
-  },
-  {
     "name": "PROF4-anvil-lists-basket",
     "file": "src/ui/professions/profPages.js",
     "old": "export const anvilRecipes = (family, metal = null) => RECIPES.filter((r) => r.profession === 'smithing' && r.family === family",

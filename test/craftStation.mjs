@@ -1,12 +1,15 @@
-// The crafting stations' pages for the tests: a stand-in book and host, the page drawn into the stand-in document, and a
+// The crafting stations' pages for the tests: a stand-in book and host, the pages drawn into the stand-in document, and a
 // player's hand at the grinding wheel.
 import './chargenDom.mjs';
 import assert from 'node:assert/strict';
 import { trackOf, xpForRank } from '../src/net/professionLaw.js';
 import { setPref } from '../src/systems/uiPrefs.js';
+import { CRAFT_TRACKS } from '../src/ui/professions/craftHall.js';
+import { drawProfessionsPage, resetProfessionsPage, selectProfession } from '../src/ui/professions/professionsPage.js';
 import {
   _jewelForTests,
-  drawStoresPage,
+  craftStations,
+  drawStation,
   resetProfPages,
   setProfessionsPages,
 } from '../src/ui/professions/profPages.js';
@@ -87,8 +90,20 @@ export function hostStations({
   return { book, calls, held };
 }
 
-/** The Stores page drawn into the document. @param {Function} [drawPage] */
-export function openPage(drawPage = drawStoresPage) {
+/** Every station's page, as the crafts' windows draw them, one under the other, each a section of its own.
+ *  @param {any} detail @param {() => void} rerender @param {any} kit */
+export function drawStationPages(detail, rerender, kit) {
+  for (const craft of CRAFT_TRACKS)
+    for (const { id } of craftStations(craft)) {
+      const section = kit.el('section', 'prof-station');
+      section.setAttribute('data-station', id);
+      detail.append(section);
+      drawStation(id, section, rerender, kit);
+    }
+}
+
+/** A page drawn into the document: the stations' unless another is named. @param {Function} [drawPage] */
+export function openPage(drawPage = drawStationPages) {
   let root = null;
   const draw = () => {
     root?.remove?.();
@@ -118,6 +133,13 @@ export function openPage(drawPage = drawStoresPage) {
       setProfessionsPages(null);
     },
   };
+}
+
+/** The Professions page drawn into the document with a profession chosen. @param {string} profession */
+export function openProfession(profession) {
+  resetProfessionsPage();
+  selectProfession(profession);
+  return openPage(drawProfessionsPage);
 }
 
 /** Sets a gem in a place through its window. @param {ReturnType<typeof openPage>} page @param {number} place @param {string} key */

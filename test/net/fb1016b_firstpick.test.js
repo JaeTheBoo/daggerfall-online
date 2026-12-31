@@ -18,7 +18,8 @@ const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k
 
 /** The Professions page over a book, Smithing selected: its cards as [name, disabled, cost line]. */
 async function page(book) {
-  const { setProfessionsPages, drawProfessionsPage, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, resetProfPages } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
   resetProfPages();
   setProfessionsPages({ book, name: (k) => k });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -26,7 +27,7 @@ async function page(book) {
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawProfessionsPage(root, draw, kit); };
   draw();
-  [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-row')).find((b) => b.textContent.startsWith('Smithing')).onclick();
+  [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-tile')).find((b) => b.textContent.startsWith('Smithing')).onclick();
   const cards = () => [...root.querySelectorAll('button')].filter((b) => b.className.includes('prof-spec'));
   const read = () => cards().map((c) => [c.querySelector('b').textContent, c.disabled, c.querySelector('.prof-cost')?.textContent ?? null]);
   const done = () => { setProfessionsPages(null); resetProfPages(); root?.remove(); };

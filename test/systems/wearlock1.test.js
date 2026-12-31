@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withDom } from '../invdrag.mjs';
 import {
-  mountEnhancedInventory, wearPct, wearBar, WEAR_WORN_PCT, DOUBLE_CLICK_MS, markItemFrame,
+  mountEnhancedInventory, wearPct, wearBar, WEAR_WORN_PCT, markItemFrame,
 } from '../../src/ui/enhanced/enhancedInventory.js';
+import { DOUBLE_CLICK_MS } from '../../src/ui/clickPairs.js';
 import { ITEM_TEMPLATES } from '../../src/characters/paperdoll/paperdoll.js';
 import { equipItem, isEquipped } from '../../src/systems/equip.js';
 import { isLocked, setLocked, toggleLocked, lockRefuses, lockedText, LOCK_CLOSES, LOCKED_LINE } from '../../src/systems/item/itemLock.js';
@@ -109,7 +110,7 @@ test('WEAR-UI the bar: green, red under the line, a blood track when broken, its
 
 test('DBLEQUIP a second click on the same piece inside DOUBLE_CLICK_MS wears it, and on a worn panel takes it off; one click, two slow clicks, two key presses and a book\'s pair stay picks (mutants: the pair unguarded by the clock, a key press pairing, a single click undressing, a potion drunk by the pair)', () => {
   assert.equal(DOUBLE_CLICK_MS, 500);
-  assert.match(read('src/ui/enhanced/enhancedTrade.js'), /const DOUBLE_CLICK_MS = 500;/, 'the shop\'s own pair');
+  assert.match(read('src/ui/enhanced/enhancedTrade.js'), /import \{ DOUBLE_CLICK_MS \} from '\.\.\/clickPairs\.js';/, 'the shop pairs by the same span');
   const mace = mk('Mace'), dagger = mk('Dagger'), book = mk('Book', 'Books');
   withPack([mace, dagger, book], ({ rowOf, wornOf, e, page }) => {
     const click = (node, at, detail = 1) => node.onclick({ timeStamp: at, detail });

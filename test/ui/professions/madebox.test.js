@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0, sessionStorageOf } from '../../accountDb.mjs';
 import { hostText } from '../../hostText.mjs';
-import { pickGem } from '../../craftStation.mjs';
+import { drawStationPages, pickGem } from '../../craftStation.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
 import { createProfBook } from '../../../src/net/profBook.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
@@ -31,7 +31,7 @@ import {
 } from '../../../src/ui/professions/madeItems.js';
 import { showMade } from '../../../src/ui/professions/madeShow.js';
 import { MIX_KEYS, PotionMixerWindow } from '../../../src/ui/professions/potionMixer.js';
-import { drawStoresPage, resetProfPages, setProfessionsPages } from '../../../src/ui/professions/profPages.js';
+import { resetProfPages, setProfessionsPages } from '../../../src/ui/professions/profPages.js';
 import { dropPresses, keepPress, pressAgain } from '../../../src/ui/professions/stationPresses.js';
 
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
@@ -335,7 +335,7 @@ async function standStations(t, { rank = 60, held = {} } = {}) {
     page?.remove?.();
     page = el('div');
     body.append(page);
-    drawStoresPage(page, draw, kit);
+    drawStationPages(page, draw, kit);
   };
   const leave = () => {
     isHere = false;
@@ -367,7 +367,7 @@ test('the anvil shows what a craft made once the page is drawn after it, and the
     assert.equal(stand.shown.length, 1);
     const [{ answers, asked, word, again, page }] = stand.shown;
     assert.deepEqual([answers.length, answers[0].made.items[0].recipe, asked, word], [1, 'dagger:iron', 1, 'made']);
-    assert.equal(page, stand.page(), 'the page drawn after the craft');
+    assert.equal(page, stand.station('The Anvil'), 'the page drawn after the craft');
     assert.deepEqual([again.words(), again.canRun(), again.button()], ['Quick craft', true, stand.button('The Anvil', 'Quick craft')]);
   } finally {
     stand.done();

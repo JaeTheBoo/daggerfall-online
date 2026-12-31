@@ -46,18 +46,18 @@
   },
   {
     "name": "DBLEQUIP-the-pair-unguarded-by-the-clock",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "lastClick.key === key && at - lastClick.at <= DOUBLE_CLICK_MS && e.detail >= 2 ?",
-    "new": "lastClick.key === key && e.detail >= 2 ?",
+    "file": "src/ui/clickPairs.js",
+    "old": "first.key === key && isInTime(event) &&",
+    "new": "first.key === key &&",
     "tests": [
       "test/systems/wearlock1.test.js"
     ]
   },
   {
     "name": "DBLEQUIP-a-key-press-pairing",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "if (!Number.isFinite(at) || !e.detail) {",
-    "new": "if (!Number.isFinite(at)) {",
+    "file": "src/ui/clickPairs.js",
+    "old": "if (!Number.isFinite(event?.timeStamp) || !event.detail) {",
+    "new": "if (!Number.isFinite(event?.timeStamp)) {",
     "tests": [
       "test/systems/wearlock1.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "DBLEQUIP-a-single-click-undressing",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "    if (filled.length === 1 && equipByDoubleClick(secondClick(`worn:${fam.label}`, top.item, e))) return;",
-    "new": "    if (filled.length === 1 && equipByDoubleClick(top.item)) return;",
+    "old": "if (filled.length === 1 && equipByDoubleClick(pairs.second(`worn:${fam.label}`, top.item, e))) return;",
+    "new": "if (filled.length === 1 && equipByDoubleClick(top.item)) return;",
     "tests": [
       "test/systems/wearlock1.test.js"
     ]

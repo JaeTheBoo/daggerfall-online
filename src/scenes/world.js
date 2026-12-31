@@ -23239,8 +23239,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     mend: () => mendAtYard(),   // WAGONS4: the Wagon Yard's wright
     bench: () => openYardBench(),   // CARP-YARD: the joinery's workbench
   });
-  /** CARP-YARD (bible/03-World/Merchant-Yards.md CARP-YARD): THE JOINERY'S WORKBENCH PRESSED - the Crafting page (CRAFT-HALL;
-   *  the Stores page until then), landed on the workbench's section, as a home's workbench opens it (worldModes
+  /** CARP-YARD (bible/03-World/Merchant-Yards.md CARP-YARD): THE JOINERY'S WORKBENCH PRESSED - Building's window
+   *  (ui/professions/craftWindow.js), on its workbench, as a home's workbench opens it (worldModes
    *  useDecorStation: the page's own gate, forgeOffered); where the page is not (offline, the switch shut) the bench says
    *  so, as a home's does. Answers true (the press handled). */
   function openYardBench() {

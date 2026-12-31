@@ -30,6 +30,7 @@ import { applyRarity } from '../../src/systems/loot/lootRarity.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { mintPiece } from '../../src/systems/smithItems.js';
 import { MINT_VERSION } from '../../src/net/productRecord.js';
+import { drawStationPages } from '../craftStation.mjs';
 
 const DAY = 86_400;
 const _now = utcDay(T0) * DAY + 43_200;
@@ -236,7 +237,7 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (word) => el('h3', null, word), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); P.drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); P.drawStoresPage(root, draw, kit); drawStationPages(root, draw, kit); };
   try {
     draw();
     const card = [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-mat') && b.textContent.includes('Arcane Essence'));

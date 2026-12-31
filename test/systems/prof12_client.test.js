@@ -36,13 +36,15 @@ import { MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPiece } from '../../src/systems/smithItems.js';   // DISENCHANT-SAID: a crafted ring, as the jeweller's craft mints it
 import '../../src/systems/professions/profTemplates.js';
 import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, enchantGoldPct, _alchemyForTests, ALCHEMY_AWAY_LINE, ENCHANT_AWAY_LINE,
+  setProfessionsPages, drawStoresPage, resetProfPages, enchantGoldPct, _alchemyForTests, ALCHEMY_AWAY_LINE, ENCHANT_AWAY_LINE,
   ESSENCE_STAYS_LINE,   // AUDIT PROF12 E1
   essenceSellsLine,
   disenchantableOf,   // DISENCHANT-SAID: the station's list, made by the page's module
   ENCHANT_FULL_LINE,   // AUDIT PROF-541 B8
   disenchantLostText,
 } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -53,7 +55,7 @@ const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-function pageOf(draw0 = drawStoresPage, more = {}) {
+function pageOf(draw0 = drawStationPages, more = {}) {
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, { ...kit, ...more }); };
   draw();
@@ -105,7 +107,7 @@ test('PROF12 DONE WHEN: a crafted Gold Ring disenchanted at a Mages Guild hall -
     player.items.push({ group: 'Jewellery', templateIndex: 135, provenance: made.body.pieces[0].provenance, recipe: 'ring:gold:set', name: 'Gold Ring', enchantmentPoints: 1980 });
     layRecord(s.env, mac.character, freshSave({ name: 'Mac', items: [{ ...player.items.at(-1), stackCount: 1 }] }));   // INT16: the ring in the realm character's record, as its checkpoint would hold it
     page.draw();
-    assert.match(page.text(), /The Enchanting StationEnchantingNovice 0[^]*?The guild's enchanter - 50 gold a piece\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /The Enchanting Station[^]*?The guild's enchanter - 50 gold a piece\./);
     assert.match(page.text(), /1,980 points: 19 Arcane Essence, \+285 Enchanting experience/);   // AUDIT PROF12 E2: 5 x the Gold ring's tier 3 x 19
     page.button('Disenchant').onclick();
     assert.ok(page.button('Press again to destroy it'), 'pressed once: armed, nothing asked');
@@ -157,7 +159,7 @@ test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee a
   page.done();
   const opened = [];
   stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 50, specs: { 50: 'brewer', 100: null } }, over: { openMixer: () => opened.push('mixer') } });
-  page = pageOf(drawStoresPage, { door: (fn) => fn() });
+  page = pageOf(drawStationPages, { door: (fn) => fn() });
   assert.match(page.text(), /Your alchemy station\./);
   page.button('Open the Potion Maker').onclick();
   assert.deepEqual(opened, ['mixer'], 'the window opened through the door');
@@ -188,7 +190,7 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
   page.done();
   const { calls } = stubPages({ enchanter: { kind: 'shop', fee: ENCHANT_FEE }, enchantingTrack: { rank: 100, specs: { 50: 'efficient', 100: null } } });
   page = pageOf();
-  assert.match(page.text(), /EnchantingMaster 100[^]*?The guild's enchanter - 50 gold a piece\. The item maker costs you 25% less\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+  assert.match(page.text(), /The guild's enchanter - 50 gold a piece\. The item maker costs you 25% less\./);
   // PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track takes no more XP - the service credits
   // MIN(earned, PROF_XP_MAX - held), none - so the piece says +0 and the station why (it said +7, which the Worker never
   // paid); AUDIT PROF12 E2's quarter is pinned at an Expert's 90 below, where it is paid
@@ -221,9 +223,6 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
 
 test('PROF12 pages: Alchemy and Enchanting practised on the Professions page - their cards chosen at their ranks, Alchemy\'s unlocks by the effects its rank shows, how each is practised said', () => {
   stubPages({ alchemyTrack: { rank: 100, specs: { 50: null, 100: null } } });
-  const src0 = src('src/ui/professions/profPages.js');
-  // PRACTISED is the twelve tracks - Alchemy practised as a craft of its own, beside Enchanting
-  assert.match(src0, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'jewelcrafting', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting'\]\);/);
   const page = pageOf(drawProfessionsPage);
   try {
     page.buttonStarting('Alchemy').onclick();   // Alchemy's own pane
@@ -350,7 +349,7 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   const w = hostText('src/scenes/world.js');
   assert.match(w, /alchemy: \(\) => host\.modes\?\.alchemyHere\?\.\(\) \?\? null,/);
   assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: press && !press\.home \? fee : 0, pay: press\?\.pay \?\? null, away: !f, land, use \}, profMintCraft\);/);
-  assert.match(w, /openMixer: \(\) => openPotionMixer\(\),/, 'the Crafting page\'s button opens the Potion Maker');
+  assert.match(w, /openMixer: \(\) => openPotionMixer\(\),/, 'the station\'s button opens the Potion Maker');
   assert.match(w, /const tools = use \? mixToolsChosen\(mixApparatusOf\(playerEntity\.items\), use, !!f\) : packTools\(playerEntity\.items, !!f\);/, 'the apparatus chosen, read as the service reads it');
   assert.match(w, /const land = \(\) => recordLacks\(playerEntity\.items, use\);/, 'a save first where the record lacks one chosen');   // away from a station, the pack's own Mortar, at no fee
   assert.match(w, /mixer: \(\) => \(\{ intelligence: playerEntity\.stats\?\.intelligence \?\? 0, luck: playerEntity\.stats\?\.luck \?\? 0 \}\),/, 'the base stats the service reads');
@@ -363,7 +362,6 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.match(idx, /'\/v1\/prof\/brew': \(\) => stationWork\(ctx, who\.player, env, 'brew', body, \(c\) => brewAtStation\(ctx, who\.player, env, body, c\)\),/);
   assert.match(idx, /'\/v1\/prof\/disenchant': \(\) => stationWork\(ctx, who\.player, env, 'disenchant', body, \(c\) => disenchantPiece\(\{ \.\.\.ctx, bucket: env\.SAVES \}, who\.player, env, body, c\)\),/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/prof\/brew',\n\s*'\/v1\/prof\/disenchant',/);
-  assert.match(src('src/ui/professions/profPages.js'), /\['jeweller', \(d\) => drawJewellerBench\(d, rerender, kit\)\],   \/\/ PROF10\n\s*\['alchemy', \(d\) => drawAlchemyStation\(d, rerender, kit\)\],   \/\/ PROF12\n\s*\['enchant', \(d\) => drawEnchantingStation\(d, rerender, kit\)\],   \/\/ PROF12/);   // PIN MOVED (MENU-ORDER)
   assert.equal(POTENT.pct, 25);
 });
 
@@ -373,7 +371,7 @@ test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Esse
   stubPages();
   _stubBook.state.stores.set('essence:arcane', { material: 'essence:arcane', own: 18, bought: 0, gold: 2, loose: 40 });
   _stubBook.state.stores.set('reagent:ichor', { material: 'reagent:ichor', own: 0, bought: 2 });
-  const page = pageOf();
+  const page = pageOf(drawStoresPage);
   const card = (k) => page.buttonStarting(k);
   try {
     card('essence:arcane').onclick();
@@ -388,7 +386,7 @@ test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Esse
   } finally { page.done(); }
   stubPages();
   _stubBook.state.stores.set('essence:arcane', { material: 'essence:arcane', own: 0, bought: 0, loose: 5_000 });
-  const looseOnly = pageOf();
+  const looseOnly = pageOf(drawStoresPage);
   try {
     looseOnly.buttonStarting('essence:arcane').onclick();
     assert.ok(looseOnly.text().includes(ESSENCE_STAYS_LINE));

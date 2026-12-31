@@ -88,8 +88,8 @@
   },
   {
     "name": "ALCH-SPLIT-page-three-cards-two-wide",
-    "file": "src/ui/professions/profPages.js",
-    "old": "SPECIALISATIONS[_sel][r].length === 3 ? 'prof-specs three' : 'prof-specs'",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "perks.length === 3 ? 'prof-specs three' : 'prof-specs'",
     "new": "'prof-specs'",
     "tests": [
       "test/systems/prof12_client.test.js"

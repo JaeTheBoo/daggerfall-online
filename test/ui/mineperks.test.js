@@ -34,7 +34,8 @@ import { lodeMapMarks, lodeLabel, lodeLegendText, LODE_RING_CSS, LODE_FILL_CSS, 
 import { PARCHMENT_RGB } from '../../src/ui/ink/inkMap.js';
 import { SERPENT_RING_MAP_CSS } from '../../src/ui/serpentMapMark.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { MINING_SURVEYOR_LINE } from '../../src/ui/professions/profPages.js';
+import { MINING_SURVEYOR_LINE, miningGroundLine } from '../../src/ui/professions/profPages.js';
+import { hostStations, openProfession } from '../craftStation.mjs';
 import { readBountyMarks, BOUNTY_RING_R } from '../../src/ui/bounty/bountyMapMark.js';
 import { createMotherlodeBook } from '../../src/net/motherlodeBook.js';
 import { motherlodeKey } from '../../src/net/motherlodeLaw.js';
@@ -363,7 +364,19 @@ test('AUDIT MINE-PERKS the Mining page tells a Surveyor their rare ores come twi
   assert.equal(MINING_SURVEYOR_LINE, 'As a {name}, you find rare ores twice as often in your veins.');
   const src = read('src/ui/professions/profPages.js');
   assert.match(src, /const miningSurveyorLine = \(\) => t\('prof\.page\.how\.miningSurveyor', MINING_SURVEYOR_LINE, \{ name: specOf\('mining', 100, SURVEYOR\)\?\.name \?\? '' \}\);/);
-  assert.match(src, /if \(_sel === 'mining'\) pane\.append\(el\('p', 'px-note', miningGroundLine\(\)\)\);[^\n]*\n\s*if \(_sel === 'mining' && tr\.specs\?\.\[100\] === SURVEYOR\) pane\.append\(el\('p', 'px-note', miningSurveyorLine\(\)\)\);/);
+  const said = (perk) => {
+    hostStations({ ranks: { mining: 100 }, specs: { mining: { 50: null, 100: perk } } });
+    const page = openProfession('mining');
+    try {
+      return page.nodes('.px-note').map((note) => note.textContent);
+    } finally {
+      page.close();
+    }
+  };
+  const line = MINING_SURVEYOR_LINE.replace('{name}', 'Surveyor');
+  const asSurveyor = said(SURVEYOR);
+  assert.equal(asSurveyor[asSurveyor.indexOf(miningGroundLine()) + 1], line);
+  assert.ok(!said(null).includes(line), 'nobody else is told');
 });
 
 // ─── THE MOTHERLODE SENSE ─────────────────────────────────────────────

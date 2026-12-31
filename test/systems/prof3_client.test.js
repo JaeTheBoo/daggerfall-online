@@ -190,7 +190,8 @@ test('PROF3 heat: the glow rises and falls; three strikes on the band are a clea
 });
 
 test('PROF3 anvil page: at a smith\'s forge - the families and metals, a recipe\'s inputs with the smith\'s stock where a fitting is short, the odds; Craft strikes the heat and asks the craft with its report; Quick craft skips it; away from a forge, the word where it is', async () => {
-  const { setProfessionsPages, drawStoresPage, STOCK_STAYS_LINE } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, STOCK_STAYS_LINE } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['ingot:mithril', 3], ['metal:copper', 1]]);
@@ -211,7 +212,7 @@ test('PROF3 anvil page: at a smith\'s forge - the families and metals, a recipe\
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];

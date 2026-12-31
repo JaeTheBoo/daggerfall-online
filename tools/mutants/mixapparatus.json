@@ -119,8 +119,8 @@
   {
     "name": "MIX-APPARATUS-page-mix-without-a-mortar",
     "file": "src/ui/professions/profPages.js",
-    "old": "  return stationId === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).mortar > 0;",
-    "new": "  return stationId === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).alembic > 0;",
+    "old": "station === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).mortar > 0;",
+    "new": "station === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).alembic > 0;",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

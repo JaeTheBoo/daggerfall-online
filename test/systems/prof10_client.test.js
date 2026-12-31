@@ -35,7 +35,8 @@ import { MAX_ENCHANTMENTS } from '../../src/systems/enchanting.js';   // AUDIT P
 import { pieceLines } from '../../src/net/recipeLaw.js';   // AUDIT PROF-541 R2-C4
 import { scrollerToolTipText } from '../../src/ui/item/itemScroller.js';
 import { itemPowerLines } from '../../src/ui/enhanced/enhancedInventory.js';
-import { drawProfessionsPage, setDownProfAct, profActUnderWay, _jewelForTests, _cookForTests, PROF_STATIONS, stationColdLine, JEWEL_COLD_LINE } from '../../src/ui/professions/profPages.js';
+import { setDownProfAct, profActUnderWay, _jewelForTests, _cookForTests, PROF_STATIONS, stationColdLine, JEWEL_COLD_LINE } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
 import { crafted, grindAll, hostStations, later, openPage, pickGem } from '../craftStation.mjs';
 import { standJeweler } from '../jewelStand.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
@@ -88,7 +89,7 @@ test('PROF10 DONE WHEN: a Gold Ring with two gems, ground clean at a Gem Store\'
   });
   const page = openPage();
   try {
-    assert.match(page.text(), /The Jeweler's BenchJewelcraftingApprentice 25[^]*?The jeweler's bench - 50 gold a piece\./);
+    assert.match(page.text(), /The Jeweler's Bench[^]*?The jeweler's bench - 50 gold a piece\./);
     page.pattern('Ring').onclick();
     page.choice('Gold').onclick();
     for (let tries = 0; tries < 200 && !page.sockets().length; tries += 1) { await later(5); page.draw(); }   // the page asks once whether gems are open to this account
@@ -150,6 +151,7 @@ test('PROF10 pages: The Jeweler\'s Bench - away, the word; six pieces in three m
   try {
     assert.deepEqual([...PROF_STATIONS], ['forge', 'workbench', 'loom', 'mason', 'jeweller']);
     assert.equal(stationColdLine('jeweller'), JEWEL_COLD_LINE);
+    assert.match(JEWEL_COLD_LINE, /Jewelcrafting is done online\.$/);
     assert.match(page.text(), /The Jeweler's BenchJewelcrafting is done at a jeweler's bench: a Pawn Shop's or a Gem Store's \(50 gold a piece\), or your own home's\./);
     assert.equal(page.pattern('Ring'), null, 'no piece offered away from a bench');
     page.close();
@@ -336,8 +338,8 @@ test('PROF10 pages: Jewelcrafting practised on the Professions page - its four c
   bench({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
   const page = openPage(drawProfessionsPage);
   try {
-    // Jewelcrafting is a craft of its own - the seven crafts listed, its row under Smithing's
-    const rows = page.buttons().filter((b) => b.className.includes('prof-row')).map((b) => b.querySelector('.prof-name').textContent);
+    // Jewelcrafting is a craft of its own - the seven crafts listed, its tile after Smithing's
+    const rows = page.buttons().filter((b) => b.className.includes('prof-tile')).map((b) => b.querySelector('.prof-tile-name').textContent);
     assert.deepEqual(rows, ['Mining', 'Logging', 'Herbalism', 'Hunting', 'Fishing', 'Smithing', 'Jewelcrafting', 'Building', 'Outfitting', 'Provisioning', 'Alchemy', 'Enchanting']);
     page.buttons().find((b) => b.textContent.startsWith('Jewelcrafting')).onclick();
     page.draw();
@@ -443,7 +445,6 @@ test('PROF10 wiring: the jeweller\'s bench a Pawn Shop\'s or a Gem Store\'s (ope
   assert.match(idx, /'prof-gems': 400,/);
   assert.match(idx, /POST \/v1\/prof\/craft \{ character, recipe, clean, name\?, heartwood\?, dye\?, gems\?, ore\?, mint\?, rid \}/);
   const p = src('src/ui/professions/profPages.js');
-  assert.match(p, /\['fire', \(d\) => drawCookFire\(d, rerender, kit\)\],   \/\/ PROF9\n\s*\['jeweller', \(d\) => drawJewellerBench\(d, rerender, kit\)\],   \/\/ PROF10/);   // PIN MOVED (MENU-ORDER): the stations a list of tiles
   assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\$\{GEM_CRAFT_CSS\}/);
   assert.match(src('src/scenes/decor/decorTool.js'), /if \(PROF_STATIONS\.includes\(want\) && !forgeOffered\(\)\) \{ deps\.say\?\.\(stationColdLine\(want\)\); return false; \}/, 'the jeweller\'s bench sold where the bench works, as the forge');
   // INT1 (PIN MOVED): the template read through `lookup` - templateByIndex by default, the item law's own on the service

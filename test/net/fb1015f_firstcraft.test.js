@@ -19,7 +19,8 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { RECIPES, COOKING_RECIPES, recipeById, firstCraftPays, SCULPTOR } from '../../src/net/recipeLaw.js';
 import { MASON_RECIPES, WEAVERS_STOCK, xpForRank } from '../../src/net/professionLaw.js';
 import { craftXpLine, craftXpText } from '../../src/ui/craftXpWords.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, professionsProvider } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages, professionsProvider } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { PotionMixerWindow, POTION_MIXER_PORT } from '../../src/ui/professions/potionMixer.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -136,7 +137,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     forge: home, workbench: home, loom: home, mason: home, fire: home, jeweller: home, alchemy: home,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   const station = (title) => {
     const s = [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === title);
     assert.ok(s, `the station ${title}`);

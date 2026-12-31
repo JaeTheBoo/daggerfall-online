@@ -398,7 +398,9 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
 // ─── THE PAGES ───────────────────────────────────────────────────────
 
 test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held and the weave, the families, the clothing\'s groups and cloths, the Weavers\' Linen, a garment\'s dye, Craft drawn with the stitch (eight on the beat ask it clean, in the dye it began in), Quick craft; a home\'s sells nothing; away, the word; Hunting and Outfitting practised, Hunting\'s day the account\'s; Smithing\'s unlocks whole again', async () => {
-  const { setProfessionsPages, drawStoresPage, drawProfessionsPage, LOOM_FAMILIES, loomRecipes, dyeWord, PROF_STATIONS, stationColdLine } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, LOOM_FAMILIES, loomRecipes, dyeWord, PROF_STATIONS, stationColdLine } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['hide:bear', 4], ['hide:spider', 3], ['leather:cured', 1]]);
@@ -421,7 +423,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];

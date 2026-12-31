@@ -1125,8 +1125,8 @@
   {
     "name": "PROF12-pages-alchemy-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['alchemy', (d) => drawAlchemyStation(d, rerender, kit)],   // PROF12\n",
-    "new": "",
+    "old": "asks: ['alchemy', 'mix']",
+    "new": "asks: ['alchemy', 'mix', 'nothing']",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1134,21 +1134,11 @@
   {
     "name": "PROF12-pages-enchant-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['enchant', (d) => drawEnchantingStation(d, rerender, kit)],   // PROF12\n",
-    "new": "",
+    "old": "asks: ['enchanter', 'disenchant', 'disenchantable']",
+    "new": "asks: ['enchanter', 'disenchant', 'disenchantable', 'nothing']",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
-  },
-  {
-    "name": "PROF12-pages-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "'provisioning', 'alchemy', 'enchanting']);",
-    "new": "'provisioning', 'enchanting']);",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "CRAFT3: re-aimed by content."
   },
   {
     "name": "PROF12-pages-dis-once",

@@ -309,7 +309,8 @@ test('CRAFT4 the Reforge with Essence on the piece: the Loot arc\'s own Reforge 
 // ─── THE PAGES AND THE HOST ──────────────────────────────────────────
 
 test('CRAFT4 pages: the anvil\'s and the loom\'s Temper - each piece its step, its input and XP, Temper pressed or the rank said, the input short said; the enchanting station\'s Reforge with Essence its rank line below 50, each line a press from it', async () => {
-  const { setProfessionsPages, drawStoresPage, TEMPER_NONE, ESSENCE_REFORGE_RANK_LINE, ESSENCE_REFORGE_HOW, _temperForTests } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, TEMPER_NONE, ESSENCE_REFORGE_RANK_LINE, ESSENCE_REFORGE_HOW, _temperForTests } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const held = new Map([[STEEL, 2], ['leather:cured', 1], [ARCANE_ESSENCE.key, 3]]);
   const ranks = { smithing: 10, outfitting: 5, enchanting: 49 };
   const book = {
@@ -335,7 +336,7 @@ test('CRAFT4 pages: the anvil\'s and the loom\'s Temper - each piece its step, i
   });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, { el, divider: (w) => el('h3', null, w), meter: () => el('div') }); };
   try {
     draw();
     const buttons = () => [...root.querySelectorAll('button')];

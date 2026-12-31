@@ -1,0 +1,173 @@
+[
+  {
+    "name": "PROF-TILES-the-groups-run-together",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "PROFESSIONS.filter((one) => one.kind === kind))",
+    "new": "PROFESSIONS)",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-the-rank-of-the-chosen",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "rank: book.track(id).rank,",
+    "new": "rank: book.track(selected).rank,",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-a-picture-short",
+    "file": "src/ui/professions/profPages.js",
+    "old": "mining: 'pickaxe', logging: 'axe',",
+    "new": "mining: 'axe', logging: 'axe',",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-a-pair-on-a-gatherer",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "if (isSecond && kind === 'crafting' && openCraft) {",
+    "new": "if (isSecond && openCraft) {",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-a-pair-opens-nothing",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "if (isSecond && kind === 'crafting' && openCraft) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-one-click-opens",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isSecond = clicks.second(id, id, event) !== null;",
+    "new": "const isSecond = true;",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-TILES-the-chosen-unsaid",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "tile.setAttribute('aria-pressed', String(isSelected));",
+    "new": "tile.setAttribute('aria-pressed', 'false');",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-no-button-to-the-craft",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    if (kit.openCraft) pane.append(craftDoor(kit, selected, 'act primary prof-open'));\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-a-dead-button",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    if (kit.openCraft) pane.append(",
+    "new": "    pane.append(",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-the-tile-moved-from-under-the-finger",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    }, DOUBLE_CLICK_MS);",
+    "new": "    }, 0);",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-left-below",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "      if (pane.isConnected) scroller.scrollTop += rise();",
+    "new": "",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-risen-under-the-craft",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "      clearTimeout(showTimer);\n      openCraft(id);",
+    "new": "      openCraft(id);",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-shown-from-its-middle",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  else if (rise() < 0) scroller.scrollTop = 0;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-moved-with-its-top-in-view",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  else if (rise() < 0) scroller.scrollTop = 0;",
+    "new": "  else scroller.scrollTop = 0;",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-the-unlocks-gone",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  drawUnlocks(pane, kit, track);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "PROF-PAGE-the-specialization-gone",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    drawSpecialization(pane, rerender, kit, host, track);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
+  },
+  {
+    "name": "CLICK-PAIRS-on-another-thing",
+    "file": "src/ui/clickPairs.js",
+    "old": "first.key === key && isInTime(event)",
+    "new": "isInTime(event)",
+    "tests": [
+      "test/ui/clickpairs.test.js"
+    ]
+  },
+  {
+    "name": "CLICK-PAIRS-three-make-two",
+    "file": "src/ui/clickPairs.js",
+    "old": "first = paired ? NONE : { key, item, at: event.timeStamp };",
+    "new": "first = { key, item, at: event.timeStamp };",
+    "tests": [
+      "test/ui/clickpairs.test.js"
+    ]
+  },
+  {
+    "name": "CLICK-PAIRS-the-first-kept-when-taken",
+    "file": "src/ui/clickPairs.js",
+    "old": "      const waiting = isInTime(event) ? first.item : null;\n      first = NONE;",
+    "new": "      const waiting = isInTime(event) ? first.item : null;",
+    "tests": [
+      "test/ui/clickpairs.test.js"
+    ]
+  }
+]

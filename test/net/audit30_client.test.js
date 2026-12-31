@@ -18,7 +18,8 @@ import { courierFee } from '../../src/net/marketLaw.js';
 import { xpForRank, WEAVERS_STOCK } from '../../src/net/professionLaw.js';
 import { mintPiece, repairKitUse } from '../../src/systems/smithItems.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
-import { setProfessionsPages, drawStoresPage } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -313,7 +314,7 @@ function pagesAt({ held, tracks, forge = null, workbench = null, purse = null })
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   return { get root() { return root; }, draw, crafted, smelted, release: () => release?.(), buttons: () => [...root.querySelectorAll('button')] };
 }

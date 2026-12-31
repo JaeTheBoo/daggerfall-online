@@ -179,10 +179,10 @@ import { drawPixelGround } from '../pixelGround.js';
 // Both are plain modules with no game data; the boot door never
 // renders the tab, so the front door still reads no game state.
 import { sheetModel } from './enhancedCharSheet.js';
-import { profPagesShown, PROF_PAGE_SECTIONS, drawProfessionsPage, drawStoresPage, resetProfPages, profActUnderWay, setDownProfAct } from '../professions/profPages.js';   // PROF1: the Professions and Stores pages, online
-import { stationWindowOpen } from '../professions/stationWindow.js';
-import { drawCraftingPage, PROF_STATS_PAGES } from '../professions/profPages.js';   // CRAFT-HALL
-import { boundKeyName } from '../tutorialPopup.js';   // CRAFT-HALL: names the Professions key on the Crafting page
+import { profPagesShown, PROF_PAGE_SECTIONS, PROF_STATS_PAGES, drawStoresPage, resetProfPages } from '../professions/profPages.js';
+import { drawProfessionsPage, resetProfessionsPage } from '../professions/professionsPage.js';
+import { craftWindowOpen, openCraftWindow } from '../professions/craftWindow.js';
+import { pxDivider, pxMeter } from './pixelParts.js';
 import { vendorPageShown, VENDOR_PAGE_SECTIONS, drawVendorPage } from '../vendor/vendorPage.js';   // HOME-VENDOR: the Vendor page
 import { REVENANT_PAGE_SECTIONS, revenantPageShown, drawRevenantsPage } from '../revenant/revenantPage.js';
 import { COMPANION_PAGE_SECTIONS, companionPageShown, drawCompanionsPage, resetCompanionRoster } from '../companionRoster.js';   // COMPANION-ROSTER: the sworn and the slots
@@ -4981,7 +4981,7 @@ function pauseHoldings(body) {
     captain: (d) => drawCaptainPage(d, render, { ...kit, door: (fn) => { handoff(fn); }, growth: () => { setGrowthSection('captain'); pauseTab = 'growth'; render(); } }),   // CAPT-LOG: the crowns' regard, the letter, the contracts, the log - CAPTAIN-TREE: the stars' door, the Fleet's shape
     companions: (d) => drawCompanionsPage(d, render, { ...kit, kindName: enemyDisplayName, here: swornBodyOf, stars: typeof hooks.openRevenantStars === 'function' ? hooks.openRevenantStars : null }),   // COMPANION-ROSTER - RVN-STARS: a sworn one's stars, over this window
     revenants: (d) => drawRevenantsPage(d, render, { ...kit, player: playerEntity, kindName: enemyDisplayName }),   // REVENANT-PAGE
-    stores: (d) => drawStoresPage(d, render, kit),   // PROF1
+    stores: (d) => drawStoresPage(d, render, { ...kit, openCraft }),
     collections: (d) => drawCollectionsPage(d, render, { ...kit, player: playerEntity, account: newAccountFlow }),   // COLLECTIONS: the codex and the cards - COLLECTIONS-II: and the account's wardrobe, read through its own flow
   }[holdSec];
   draw?.(detail);
@@ -5105,16 +5105,6 @@ const SOCIAL_GROUP_NAMES = Object.freeze(['Commoners', 'Merchants', 'Scholars', 
 const socialGroupNames = () => [localizedText('commoners', 'Commoners'), localizedText('merchants', 'Merchants'),
   localizedText('scholars', 'Scholars'), localizedText('nobility', 'Nobility'), localizedText('underworld', 'Underworld')];
 
-/** A whole-pixel meter: 2px frame, flat fill, no easing. */
-function pxMeter(now, max, tone) {
-  const wrap = el('div', 'px-meter');
-  const fill = el('div', `px-fill${tone ? ` ${tone}` : ''}`);
-  const pct = max > 0 ? Math.max(0, Math.min(100, (now / max) * 100)) : 0;
-  fill.style.width = `${pct}%`;
-  wrap.append(fill);
-  return wrap;
-}
-
 /** SOFTCAP1: a skill's meter - the classic 0..100 bar, and under it (only once
  *  the skill has passed 100) a gold bar for the 100..200 climb, ticked at the
  *  125/150/175 milestones. */
@@ -5140,15 +5130,22 @@ function meterRow(label, now, max, tone) {
 }
 
 /** PROF1: the rail's pages - the sheet's six, and online, while the professions are this account's, the Professions
- *  page (ui/professions/profPages.js). HOLDINGS: the Stores page, the Revenants and the Companions went to the Holdings rail.
- *  CRAFT-HALL: the Crafting page joins Professions on the Stats rail. */
+ *  page (ui/professions/professionsPage.js). The Stores page, the Revenants and the Companions are on the Holdings rail. */
 const PROF_STATS_SECTIONS = Object.freeze(PROF_PAGE_SECTIONS.filter(([id]) => PROF_STATS_PAGES.includes(id)));
 const PROF_HOLD_SECTIONS = Object.freeze(PROF_PAGE_SECTIONS.filter(([id]) => !PROF_STATS_PAGES.includes(id)));
-/** CRAFT-HALL: opens a professions page from another one, on whichever rail it lives. */
+/** Opens a professions page, on whichever rail it lives. */
 function profGo(at) {
   if (PROF_STATS_SECTIONS.some(([id]) => id === at)) { pauseTab = 'stats'; statsSec = at; }
   else if (PROF_HOLD_SECTIONS.some(([id]) => id === at)) { pauseTab = 'holdings'; holdSec = at; }
   render();
+}
+/** Opens a craft's window over this one, and draws this one again when the player closes it. @param {string} craft */
+function openCraft(craft) {
+  openCraftWindow({
+    craft, under: app, owner: windowOwner, go: profGo,
+    door: (open) => handoff(open, (r) => !!r),
+    onClosed: (isBack) => { if (isBack) render(); },
+  });
 }
 const statsSections = () => [...STATS_SECTIONS, ...(profPagesShown() ? PROF_STATS_SECTIONS : []), ...(vendorPageShown() ? VENDOR_PAGE_SECTIONS : [])];   // HOME-VENDOR: the Vendor page, under the Professions
 /** HOLDINGS: the Holdings rail's pages - what the player owns (the Stable, the Fleet while ships sail, the Stores
@@ -5176,12 +5173,11 @@ function pauseStats(body) {
   // pauseSystem) carries. The kit's button role (enhancedFrame.js FRAME_ROLES) reads `.px-sys .act`,
   // so without it these four fell through to the bare, unpainted base .act under Plus.
   const detail = el('div', 'px-qdetail px-sys');   // DROPS-AUDIT F3: the system-page dress (Plus's; PLUS-DEAD: the only one)
-  if (statsSec === 'professions' || statsSec === 'crafting' || statsSec === 'stores') detail.classList.add('prof-detail');
-  const profKit = { el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: (/** @type {string} */ a) => boundKeyName(a), door: (/** @type {() => any} */ fn) => handoff(fn, (r) => !!r) };   // CRAFT-HALL: page links and the key's name; a door to a window (the Potion Maker), the page down for it
+  if (statsSec === 'professions') detail.classList.add('prof-detail');
+  const profKit = { el, divider: pxDivider, meter: pxMeter, openCraft };
   ({
     character: statsCharacter, attributes: statsAttributes, skills: statsSkills, specials: statsSpecials, standing: statsStanding, effects: statsEffects, master: statsMaster,   // SOFTCAP4: `master` - the Master Skills door's page
     professions: (d) => drawProfessionsPage(d, render, profKit),
-    crafting: (d) => drawCraftingPage(d, render, profKit),   // CRAFT-HALL
     vendor: (d) => drawVendorPage(d, render, profKit),   // HOME-VENDOR
   })[statsSec](detail, m);
   // PX25: THE DOORS THE F5 SHEET CARRIED. The classic character sheet
@@ -5766,19 +5762,6 @@ function armQuestTimer(span, key) {
     span.textContent = w.text;
     span.className = `px-qtimer${w.urgent ? ' urgent' : ''}`;
   }, 1000);
-}
-
-/** The finished-quest header the notebook files:
- *  '<name> completed|ended at <date>:' (notebook.js:"AddFinishedQuest(messages)"). The name
- *  and the verdict come back out of it; a headerless overflow entry
- *  (the notebook's own kept quirk) reads as a continuation. */
-
-/** A titled ornamental divider - line, gem, WORD, gem, line - the
- *  reference's OBJECTIVES rule in whole pixels. */
-function pxDivider(word) {
-  const d = el('div', 'px-divider');
-  d.append(el('span', 'px-gem'), el('span', 'px-divword', word), el('span', 'px-gem'));
-  return d;
 }
 
 /** GUIDE2: THE WHERE LINE - an entry's target as the journal draws it: the place in the find-place box's own words
@@ -6411,7 +6394,7 @@ function onKey(e) {
   // not walk this screen's back stack out from under it.
   if (assetPickerOpen()) return;
   if (askUp) return;   // AUDIT GROWTH LANE3-9: and the Yes/No card answers its own keys
-  if (stationWindowOpen()) return;   // and a station's own window over its page
+  if (craftWindowOpen()) return;   // and a craft's window, with what stands over it
   // FIX-F: ...and so does an ARMED REBIND. This handler is on the GLOBAL
   // in capture, so it runs before the Controls pane's own listener and
   // would eat the one key DFU lets through: ReservedKeys is empty in DFU
@@ -6463,8 +6446,6 @@ function onKey(e) {
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
     : isDropDownOpen() ? () => closeDropDown()   // a drop-down list open on the page
     : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors
-    // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
-    : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
     : sheetOpen ? () => { sheetOpen = false; render(); }
       : controlsPromptOpen() ? () => dismissControlsPrompt()   // AUDIT KB1: the Controls pane's own prompt answers No first - it never leaves the section with the staged binds
@@ -6608,7 +6589,8 @@ export function mountEnhancedMenu(host, {
   questShowHidden = false;
   questReveal = false;   // AUDIT QUESTLINES UI-14: a press is this visit's
   statsSec = 'character';
-  resetProfPages();   // PROF1: an armed change of specialisation never outlives the visit
+  resetProfPages();
+  resetProfessionsPage();   // an armed change of a perk never outlives the visit
   resetCompanionRoster();   // COMPANION-ROSTER: nor an armed Release
   holdSec = 'stable';   // HOLDINGS: the Holdings rail opens on its first page
   famSec = 'tree';   // LEGACY3: the Family rail opens on the tree, centred on the one played

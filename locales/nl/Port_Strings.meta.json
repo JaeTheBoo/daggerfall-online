@@ -4615,13 +4615,13 @@
   "by": "claude-in-session"
  },
  "credits.memoryIcons.terms": {
-  "en": "0e2b9ad3b00d",
-  "tr": "e787a457f261",
+  "en": "15791656fcd1",
+  "tr": "3cb9c1d4deeb",
   "by": "claude-in-session"
  },
  "credits.memoryIcons.what": {
-  "en": "ee7f41201d21",
-  "tr": "469c5393f9d8",
+  "en": "b5f586df666e",
+  "tr": "132838db17ac",
   "by": "claude-in-session"
  },
  "credits.mudex.terms": {
@@ -4742,6 +4742,16 @@
  "credits.picture.what": {
   "en": "6301f7f2af3a",
   "tr": "78036cac186b",
+  "by": "claude-in-session"
+ },
+ "credits.pixelarticons.terms": {
+  "en": "0c57b59e46e7",
+  "tr": "f3cf425cc495",
+  "by": "claude-in-session"
+ },
+ "credits.pixelarticons.what": {
+  "en": "235771ba6c69",
+  "tr": "0fcc21c29a02",
   "by": "claude-in-session"
  },
  "credits.raidingParties.terms": {
@@ -15804,6 +15814,11 @@
   "tr": "1d72c1dfdfc1",
   "by": "claude-in-session"
  },
+ "prof.page.about": {
+  "en": "1dd6a17cb403",
+  "tr": "830332273339",
+  "by": "claude-in-session"
+ },
  "prof.page.alchemy.awayMortar": {
   "en": "f40cc6663af6",
   "tr": "198dadb8927e",
@@ -15885,8 +15900,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.alchemy": {
-  "en": "32a301fbe4d6",
-  "tr": "a9e481ac80c8",
+  "en": "10f5bad17006",
+  "tr": "9b30cb1d64ed",
   "by": "claude-in-session"
  },
  "prof.page.how.jewelcrafting": {
@@ -16124,6 +16139,16 @@
   "tr": "68925e8e5bbb",
   "by": "claude-in-session"
  },
+ "prof.page.openCraft": {
+  "en": "e9b379cff191",
+  "tr": "8c264ad56411",
+  "by": "claude-in-session"
+ },
+ "prof.page.perks.at": {
+  "en": "fad0f201b732",
+  "tr": "ed0b457bc227",
+  "by": "claude-in-session"
+ },
  "prof.page.purse.alchemyMix": {
   "en": "6508d0754884",
   "tr": "78bf695a3de3",
@@ -16137,6 +16162,21 @@
  "prof.page.reforge.rank": {
   "en": "aabdb6820678",
   "tr": "3b1fe8acc7c6",
+  "by": "claude-in-session"
+ },
+ "prof.page.specialization": {
+  "en": "b0f090c0f44a",
+  "tr": "d033ce141e47",
+  "by": "claude-in-session"
+ },
+ "prof.page.tile.rank": {
+  "en": "0ae1e00601bd",
+  "tr": "0ae1e00601bd",
+  "by": "claude-in-session"
+ },
+ "prof.page.tiles.hint": {
+  "en": "59f205286e84",
+  "tr": "2d27ca6185b0",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.alchemy1": {
@@ -16704,6 +16744,11 @@
   "tr": "1d881b67baa7",
   "by": "claude-in-session"
  },
+ "prof.station.anvil": {
+  "en": "f0537d9559f3",
+  "tr": "65609c2506a9",
+  "by": "claude-in-session"
+ },
  "prof.station.away": {
   "en": "9cc058edcf18",
   "tr": "6f638f7881a7",
@@ -16712,6 +16757,31 @@
  "prof.station.fee": {
   "en": "84e0c55b39e4",
   "tr": "f7326d7e573f",
+  "by": "claude-in-session"
+ },
+ "prof.station.forge": {
+  "en": "3ab11b75ca36",
+  "tr": "5a6c23b21a68",
+  "by": "claude-in-session"
+ },
+ "prof.station.loom": {
+  "en": "0fed3b96cc5d",
+  "tr": "b2c301db4591",
+  "by": "claude-in-session"
+ },
+ "prof.station.mason": {
+  "en": "937bff41b286",
+  "tr": "e5e8b785865b",
+  "by": "claude-in-session"
+ },
+ "prof.station.temper": {
+  "en": "9ed9c607366b",
+  "tr": "5ea17acb7251",
+  "by": "claude-in-session"
+ },
+ "prof.station.workbench": {
+  "en": "93ef7c636865",
+  "tr": "376961374a25",
   "by": "claude-in-session"
  },
  "prof.wild.note": {

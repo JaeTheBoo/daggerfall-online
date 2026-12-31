@@ -363,7 +363,9 @@ test('PROF4 pieces: the woods withdraw as their templates, a log and a plank eac
 // ─── THE PAGES ───────────────────────────────────────────────────────
 
 test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs held, the families and woods, a bed\'s Linen from the furnisher, a Heartwood for a plank, Craft drawn with the plane (its pass asks the craft clean), Quick craft; a home\'s sells nothing; away, the word; the Forge burns the logs; the Anvil lists the smith\'s alone; Smithing, Logging and Carpentry practised', async () => {
-  const { setProfessionsPages, drawStoresPage, drawProfessionsPage, BENCH_FAMILIES, benchRecipes, anvilRecipes, planeWord } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, BENCH_FAMILIES, benchRecipes, anvilRecipes, planeWord } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['log:oak', 2], ['plank:oak', 7], ['wood:heartwood', 1]]);
@@ -387,7 +389,7 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];

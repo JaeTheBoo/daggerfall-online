@@ -186,13 +186,29 @@ export const CREDITS = Object.freeze({
       title: 'Memory Icons',
       author: 'Pictogrammers (Austin Andrews)',
       get what() {
-        return t('credits.memoryIcons.what', 'The ring beside Jewelcrafting and on the jeweler’s bench.');
+        return t('credits.memoryIcons.what', 'The pictures of Jewelcrafting, Mining, Logging and Hunting.');
       },
       get terms() {
-        return t('credits.memoryIcons.terms', 'Apache License 2.0, included with the file. The picture is unchanged.');
+        return t(
+          'credits.memoryIcons.terms',
+          'Apache License 2.0, included with the files. The pictures are unchanged.',
+        );
       },
       vendor: Object.freeze(['memory-icons']),
       link: 'https://github.com/Pictogrammers/Memory',
+    }),
+    Object.freeze({
+      // the title is the set's own name, so it is never translated
+      title: 'Pixelarticons',
+      author: 'Gerrit Halfmann',
+      get what() {
+        return t('credits.pixelarticons.what', 'The pictures of Fishing and Herbalism.');
+      },
+      get terms() {
+        return t('credits.pixelarticons.terms', 'MIT License, included with the files. The pictures are unchanged.');
+      },
+      vendor: Object.freeze(['pixelarticons']),
+      link: 'https://github.com/halfmage/pixelarticons',
     }),
     Object.freeze({
       get title() {

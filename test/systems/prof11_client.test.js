@@ -26,9 +26,11 @@ import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { decorFurnishingEntry, furnishingKinds, furnishingLooks, isFurnishing } from '../../src/systems/decor/decorFurnish.js';
 import { decorItemName } from '../../src/systems/decor/decorItems.js';
 import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, setDownProfAct, profActUnderWay, _masonForTests, _loomForTests,
+  setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _masonForTests, _loomForTests,
   PROF_STATIONS, stationColdLine, MASON_COLD_LINE, CHISEL_DOWN_LINE, masonVerb,
 } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -56,7 +58,7 @@ const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
 /** The Stores page drawn into the document, and its buttons. */
 function pageOf() {
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   return {
     draw, text: () => root.textContent, buttons: () => [...root.querySelectorAll('button')],
@@ -123,7 +125,7 @@ test('PROF11 DONE WHEN: Rough Stone cut with a clean chisel at a General Store\'
   const page = pageOf();
   try {
     assert.match(page.text(), /The Mason's Bench/);
-    assert.match(page.text(), /BuildingNovice 0[^]*?The mason's bench - 50 gold a cut, a mix or a carving\./);   // PIN MOVED (CRAFT3): the bench says its craft's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /The mason's bench - 50 gold a cut, a mix or a carving\./);
     // THE CUT: five cuts, the chisel struck true four times
     const cutQty = page.qty(0);
     cutQty.value = '5';
@@ -139,7 +141,7 @@ test('PROF11 DONE WHEN: Rough Stone cut with a clean chisel at a General Store\'
     assert.deepEqual([said.at(-1), player.gold], ['+1982 building', 950]);   // PIN MOVED (SMITH-RRI): Building's 1,832   // PIN MOVED (FIRST-BUDGET)   // PIN MOVED (CRAFT3): the service answers the Building track
     // THE MIX: rank 10 opens it - PIN MOVED (FIRST-BUDGET): the cut alone brought 650 of 1,000; with its first's -
     // Building's share - 1,973 now, rank 14, so the Mortar stands open after it (Mortar's rank pinned by the service's own test)
-    assert.match(page.text(), /BuildingNovice 14[^]*Mortar x10[^]*Mix/, 'the cut alone past rank 10: the Mortar open');   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(page.text(), /Mortar x10[^]*Mix/, 'the cut alone past rank 10: the Mortar open');
     track(xpForRank(10));
     assert.equal((await book.refresh({ force: true })).ok, true);
     page.draw();
@@ -219,8 +221,8 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
   try {
     assert.deepEqual([...PROF_STATIONS], ['forge', 'workbench', 'loom', 'mason', 'jeweller']);   // PIN MOVED (PROF10): the jeweller's bench
     assert.equal(stationColdLine('mason'), MASON_COLD_LINE);
-    assert.match(MASON_COLD_LINE, /Masonry is done online, from your Crafting page/);   // PIN MOVED (CRAFT-HALL): the stations are worked from the Crafting page
-    assert.match(page.text(), /BuildingNovice 0[^]*?The mason's bench - 50 gold a cut, a mix or a carving\./);   // PIN MOVED (CRAFT3): the bench says its craft's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
+    assert.match(MASON_COLD_LINE, /Masonry is done online\.$/);
+    assert.match(page.text(), /The mason's bench - 50 gold a cut, a mix or a carving\./);
     assert.match(page.text(), /stone:cut2 stone:rough \(9\)/, 'the cut and its stone held');
     assert.match(page.text(), /stone:mortar x101 metal:sulphur \(2\) \+ 1 metal:lead \(2\) \+ 5 stone:rough \(9\) - rank 10/, 'ten a mix, shut below rank 10');
     assert.deepEqual([masonVerb('cut:stone'), masonVerb('mix:mortar')], ['Cut', 'Mix']);
@@ -287,7 +289,7 @@ test('PROF11 pages: the Mason\'s Bench at a General Store - the cut and the mix 
   // a home's bench: no fee
   stubPages({ bench: { kind: 'home', fee: 0 } });
   const home = pageOf();
-  try { assert.match(home.text(), /BuildingNovice 0[^]*?Your mason's bench\./); } finally { home.done(); }   // PIN MOVED (CRAFT3): the bench says its craft's track; PIN MOVED (CRAFT-HALL): the rank in the header
+  try { assert.match(home.text(), /Your mason's bench\./); } finally { home.done(); }
   // away from a bench: the word
   stubPages({ bench: null });
   const away = pageOf();
@@ -525,7 +527,6 @@ test('PROF11 wiring: the mason\'s bench a General Store\'s (open for trade) or a
   assert.doesNotMatch(accountRefusalText('prof-sculptor'), /problem|could not be read/);
   const p = src('src/ui/professions/profPages.js');
   // PIN MOVED (CRAFT4): the loom's Temper beside it, then the bench
-  assert.match(p, /\['loom', \(d\) => drawLoom\(d, rerender, kit\)\],   \/\/ PROF7\n\s*\['temper-loom', \(d\) => drawTemper\(d, rerender, kit, 'loom'\)\],   \/\/ CRAFT4: the tailor's\n\s*\['mason', \(d\) => drawMasonBench\(d, rerender, kit\)\],   \/\/ PROF11/);   // PIN MOVED (MENU-ORDER)
   assert.match(src('src/ui/enhanced/enhancedPlusStyle.js'), /\.prof-chisel-line\.marked \{[^}]*double/, 'the marked line a shape as well as a colour (5.1)');
   assert.match(src('src/scenes/decor/decorTool.js'), /if \(PROF_STATIONS\.includes\(want\) && !forgeOffered\(\)\) \{ deps\.say\?\.\(stationColdLine\(want\)\); return false; \}/, 'the mason\'s bench sold where the bench works, as the forge');
 });

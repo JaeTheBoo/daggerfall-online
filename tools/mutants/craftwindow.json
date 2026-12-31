@@ -1,0 +1,335 @@
+[
+  {
+    "name": "CRAFT-WINDOW-the-station-unread",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "const mine = { close };",
+    "new": "const mine = { close };\n  chosen = null;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-a-tab-of-another-craft",
+    "file": "src/ui/professions/craftHall.js",
+    "old": "Object.keys(STATION_TRACKS).filter(\n    (station) => STATION_TRACKS[/** @type {keyof typeof STATION_TRACKS} */ (station)] === craft,\n  );\n",
+    "new": "Object.keys(STATION_TRACKS);\n",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-tabs-for-one-station",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "if (stations.length > 1) card.append(",
+    "new": "if (stations.length > 0) card.append(",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-away-tab-undimmed",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "${isHere ? '' : ' away'}",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-temper-offered-away",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    .filter(({ id, isHere }) => isHere || !STATIONS[id].asks.includes('temper'));",
+    "new": "    ;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-opened-away-from-the-player",
+    "file": "src/ui/professions/profPages.js",
+    "old": "(landings.find(({ isHere }) => isHere) ?? landings[0])",
+    "new": "(landings[0])",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-closed-by-the-release-alone",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "const isRelease = armed !== null && event.code === armed;",
+    "new": "const isRelease = true;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-closed-by-the-press",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    else armed = event.code;",
+    "new": "    else back();",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-a-held-key-arms",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (event.repeat) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-closed-from-a-field",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "if (isTextEntryTarget(event.target)) /** @type {HTMLElement} */ (event.target).blur();\n    else armed = event.code;",
+    "new": "armed = event.code;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-a-fields-keys-taken",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (isTextEntryTarget(event.target) && !isEscape) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-a-press-beside-closes-on-the-work",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": " && !profActUnderWay()) close(true);",
+    "new": ") close(true);",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-work-kept-under-another-tab",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "        setDownProfAct();\n        chosen = id;",
+    "new": "        chosen = id;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-work-kept-past-the-window",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    standing = null;\n    setDownProfAct();",
+    "new": "    standing = null;",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-press-begun-inside",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "event.target === box && isPressBeside",
+    "new": "event.target === box",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-page-left-live",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "letPageGo = holdPage(under, close);",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-focus-lost",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (isBack) refocus(opener, under);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-the-focus-lost-on-a-page-drawn-again",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "opener?.isConnected || !key ? opener : page?.querySelector?.(`[data-focus=\"${key}\"]`)",
+    "new": "opener",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-a-door-told-as-back",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "      close();\n      go(page);",
+    "new": "      close(true);\n      go(page);",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-one-key-closes-both",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (stationWindowOpen()) return disarm();\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WINDOW-two-at-once",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "  standing?.close();\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-the-slot-kept",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "    isDone = true;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-the-game-given-back-under-a-page",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "          if (isBack) act('resume');",
+    "new": "          act('resume');",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-escape-gives-nothing-back",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "          if (isBack) act('resume');",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-the-window-left-standing",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "    view?.close();\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-opened-over-nothing",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "alive: () => !isDone,",
+    "new": "alive: () => true,",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-OVERLAY-the-station-unsaid",
+    "file": "src/ui/professions/craftOverlay.js",
+    "old": "        station,\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/craftwindow.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-KEY-opens-one-of-two-crafts",
+    "file": "src/ui/professions/profPages.js",
+    "old": ".size === 1 ? stationDoorAt(here[0])",
+    "new": ".size >= 1 ? stationDoorAt(here[0])",
+    "tests": [
+      "test/ui/professions/crafthall.test.js"
+    ]
+  },
+  {
+    "name": "HOLD-PAGE-the-hold-of-another-undone",
+    "file": "src/ui/holdPage.js",
+    "old": "    if (!wasHeld) root.removeAttribute('inert');",
+    "new": "    root.removeAttribute('inert');",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HOLD-PAGE-never-let-go",
+    "file": "src/ui/holdPage.js",
+    "old": "    if (!wasHeld) root.removeAttribute('inert');",
+    "new": "",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HOLD-PAGE-the-leaving-unseen",
+    "file": "src/ui/holdPage.js",
+    "old": "          if (!root.isConnected) onGone();",
+    "new": "",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HOLD-PAGE-any-change-a-leaving",
+    "file": "src/ui/holdPage.js",
+    "old": "          if (!root.isConnected) onGone();",
+    "new": "          onGone();",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HOLD-PAGE-the-watch-left",
+    "file": "src/ui/holdPage.js",
+    "old": "    watch?.disconnect();\n",
+    "new": "",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HELD-PRESSES-the-first-press-stopped",
+    "file": "src/ui/heldPresses.js",
+    "old": "if (!event.repeat || (event.key",
+    "new": "if ((event.key",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "HELD-PRESSES-every-key-stopped",
+    "file": "src/ui/heldPresses.js",
+    "old": " || (event.key !== 'Enter' && event.key !== ' ')",
+    "new": "",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "PIXEL-PARTS-the-bar-past-its-end",
+    "file": "src/ui/enhanced/pixelParts.js",
+    "old": "Math.max(0, Math.min(100, (now / max) * 100))",
+    "new": "(now / max) * 100",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  },
+  {
+    "name": "PIXEL-PARTS-an-empty-most-divides",
+    "file": "src/ui/enhanced/pixelParts.js",
+    "old": "max > 0 ? ",
+    "new": "true ? ",
+    "tests": [
+      "test/ui/windowparts.test.js"
+    ]
+  }
+]

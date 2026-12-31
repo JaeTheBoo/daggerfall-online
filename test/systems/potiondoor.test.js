@@ -47,7 +47,7 @@ function pagesOpen({ station }) {
   return asked;
 }
 
-test('THE POTION MAKER\'S DOOR online, at an alchemy station or away from one: the Potion Maker, Morrowind\'s mix, mounted in the mode\'s slot and taken out by its own Exit; the Crafting page\'s button opens the same; offline none, and Daggerfall\'s own maker mixes DFU\'s Healing, nothing said', () => {
+test('THE POTION MAKER\'S DOOR online, at an alchemy station or away from one: the Potion Maker, Morrowind\'s mix, mounted in the mode\'s slot and taken out by its own Exit; the station\'s button opens the same; offline none, and Daggerfall\'s own maker mixes DFU\'s Healing, nothing said', () => {
   try {
     const player = { items: carried(HEALING), wagonItems: [], goldPieces: 500 };
     const mounted = [];
@@ -66,7 +66,7 @@ test('THE POTION MAKER\'S DOOR online, at an alchemy station or away from one: t
       assert.deepEqual([closed.at(-1), win.done], [win, true], 'its Exit takes it out');
       assert.equal(asked.length, 0, 'nothing asked by opening');
     }
-    assert.ok(openPotionMixer() instanceof PotionMixerWindow, 'the Crafting page\'s button opens the same window');
+    assert.ok(openPotionMixer() instanceof PotionMixerWindow, 'the station\'s button opens the same window');
     setProfessionsPages({ book: { state: { open: false }, track: () => null, held: () => 0 }, mix: async () => ({ ok: true, text: '' }) });
     assert.deepEqual([potionMakerDoor(), host.online(), host.open()], [false, false, null], 'the pages closed: no mix, though a provider stands');
     setProfessionsPages(null);

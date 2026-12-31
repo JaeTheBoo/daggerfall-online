@@ -72,6 +72,6 @@ file stays, as DFU's data.
 - `src/ui/tutorialPopup.js` - the popup's line, delays and key names
 - `src/ui/tutorialsPane.js` - the menu pane
 - `test/ui/tut1_tutorials.test.js` - page limits, and every page that pops has a seam and every seam a page
-- `test/ui/professions/fb1018d_crafthowto.test.js` - the Crafting page
+- `test/ui/professions/fb1018d_crafthowto.test.js` - the page about crafting
 - `test/ui/gem_lessons.test.js` - what asks for the pages of Jewelcrafting, sockets, special gems and gathering tools
 - `test/systems/quest/cursesync.test.js` - the curse start

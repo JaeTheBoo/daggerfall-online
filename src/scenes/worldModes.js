@@ -5048,7 +5048,7 @@ export function createWorldModes(host) {
     // so (AUDIT 29 B2 - it landed on the Character page without a word)
     if (PROF_STATIONS.includes(piece.station)) { if (forgeOffered()) interiorKeyCtx.togglePause({ at: stationDoorAt(piece.station) }); else say(stationColdLine(piece.station)); return; }   // PROF4: the workbench too; PROF7: the loom; PROF11: the mason's bench
     // STATION-DOOR (bible/01-Overview/bugs/Field-Bugs-2026-10-11f.md): an enchanting station is Daggerfall's maker AND its
-    // profession's act, which is the Crafting page's (Disenchanting) - online the press offers both; the maker alone where
+    // profession's act, which is in its window (Disenchanting) - online the press offers both; the maker alone where
     // the page is not. An alchemy station's maker is its act: online the Potion Maker mixes
     if (Object.hasOwn(STORES_ACT_STATIONS, piece.station) && forgeOffered()) { offerStationActs(piece); return; }
     openStationMaker(piece);

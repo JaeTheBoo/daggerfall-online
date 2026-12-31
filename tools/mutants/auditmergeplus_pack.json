@@ -11,7 +11,7 @@
   {
     "name": "MERGE-PLUS-C1-the-pair-swallowed-unworn",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "    if (paired) equipByDoubleClick(first);\n",
+    "old": "    if (first && first === picked) equipByDoubleClick(first);\n",
     "new": "",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
@@ -19,9 +19,9 @@
   },
   {
     "name": "MERGE-PLUS-C1-the-guard-blind-to-the-clock",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "first === picked && Number.isFinite(e.timeStamp) && e.timeStamp - lastClick.at <= DOUBLE_CLICK_MS;",
-    "new": "first === picked;",
+    "file": "src/ui/clickPairs.js",
+    "old": "const waiting = isInTime(event) ? first.item : null;",
+    "new": "const waiting = first.item;",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "MERGE-PLUS-C1-the-guard-blind-to-the-piece",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "const paired = !!first && first === picked && ",
-    "new": "const paired = !!first && ",
+    "old": "if (first && first === picked)",
+    "new": "if (first)",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "MERGE-PLUS-C5-the-pair-on-any-family",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "    if (filled.length === 1 && equipByDoubleClick(secondClick(`worn:${fam.label}`, top.item, e))) return;",
-    "new": "    if (equipByDoubleClick(secondClick(`worn:${fam.label}`, top.item, e))) return;",
+    "old": "if (filled.length === 1 && equipByDoubleClick(pairs.second(`worn:${fam.label}`, top.item, e))) return;",
+    "new": "if (equipByDoubleClick(pairs.second(`worn:${fam.label}`, top.item, e))) return;",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]
@@ -127,9 +127,9 @@
   },
   {
     "name": "MERGE-PLUS-C7-the-pair-on-this-panes-clock-alone",
-    "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "at - lastClick.at <= DOUBLE_CLICK_MS && e.detail >= 2 ? lastClick.item : null;",
-    "new": "at - lastClick.at <= DOUBLE_CLICK_MS ? lastClick.item : null;",
+    "file": "src/ui/clickPairs.js",
+    "old": " && event.detail >= 2 ? first.item : null;",
+    "new": " ? first.item : null;",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "MERGE-PLUS-C1-a-press-leaves-the-row-pair-open",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "if ((e?.detail ?? 0) < 2) { lastClick = { key: null, item: null, at: -Infinity }; run?.(e); return; }",
-    "new": "if ((e?.detail ?? 0) < 2) { run?.(e); return; }",
+    "old": "{ pairs.clear(); run?.(e); return; }",
+    "new": "{ run?.(e); return; }",
     "tests": [
       "test/systems/auditmergeplus_pack.test.js"
     ]

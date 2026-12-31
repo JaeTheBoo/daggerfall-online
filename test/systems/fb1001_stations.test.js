@@ -13,7 +13,8 @@ import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { xpForRank, stockOf } from '../../src/net/professionLaw.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -37,7 +38,7 @@ function pages(over = {}, heldIn = {}) {
     heatBand: () => 1, planeBand: () => 1, purse: () => 1000, marks: () => 500, marksOpen: () => true, ...over,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const btn = (words) => buttons().find((b) => b.textContent.startsWith(words));

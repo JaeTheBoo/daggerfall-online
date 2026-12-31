@@ -17,7 +17,8 @@ import { xpForRank, trackOf, ENCHANT_FEE } from '../../src/net/professionLaw.js'
 import { DISENCHANTER, ESSENCE_POINTS } from '../../src/net/alchemyLaw.js';
 import { LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
 import { imprintLostLine } from '../../src/systems/loot/imprintGemWords.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { hostText } from '../hostText.mjs';
 
 let n = 0;
@@ -45,7 +46,7 @@ function station(pack, book = bookOf()) {
     disenchant: async (pv) => { calls.push(pv); return { ok: true, text: 'apart' }; },
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const rows = () => [...root.querySelectorAll('div')].filter((d) => /\bprof-smelt\b/.test(d.className) && d.querySelector('b'));
   return {

@@ -12,6 +12,7 @@ import { DECOR_STATIONS, DECOR_STATION_FEES, DECOR_STATION_NAMES, decorPlaceOf }
 import { BED_MODELS } from '../../../src/systems/roleplayRealism/rrRealism.js';
 import { HEARTH_RECORDS, hearthNear, hearthAabb } from '../../../src/systems/survival/hearth.js';
 import { stationsOffered, decorStationWords } from '../../../src/ui/decorPanel.js';
+import { stationDoorAt, stationOfDoor } from '../../../src/ui/professions/profPages.js';
 import { createDecorRoom } from '../../../src/scenes/decor/decorRoom.js';
 import { settle } from '../../decorFakes.mjs';
 import { registerModelAlias, unregisterCustomModel } from '../../../src/world/customModels.js';
@@ -113,8 +114,7 @@ test('DECOR-USE the host: the interior\'s camps hear the room\'s placed fires be
   const wm = src('src/scenes/worldModes.js');
   assert.match(wm, /const interiorCamps = createCamps\(\{\n\s+entity: playerEntity,\n\s+hearths: \(\) => \[\.\.\.interiorHearths, \.\.\.interiorDecor\.hearths\(\)\],/);
   assert.match(wm, /if \(piece\?\.station === VENDOR_STATION\) \{ openHomeVendor\(piece, id\); return; \}[^\n]*\n\s+if \(useDecorPiece\(piece, interiorCamps, getInteractionMode, restFromInteriorBed, \(\) => forgeOffered\(\) && \(interiorKeyCtx\.togglePause\(\{ at: stationDoorAt\('fire'\) \}\), true\)\)\) return;[^\n]*\n(?:\s+if \(piece\?\.station === MUSIC_STATION\)[^\n]*\n)?\s+if \(piece\?\.station\) \{ useDecorStation\(piece\); return; \}/);   // PIN MOVED (MUSIC-BOX): a music box's press between them
-  // AUDIT DECOR-USE D2: and The Fire is a station's head the press lands on - PIN MOVED (CRAFT-HALL): the press lands on
-  // the Crafting page at the fire (profPages.js stationDoorAt), where it landed on the Stores page
-  assert.match(src('src/ui/professions/profPages.js'), /detail\.append\(stationHead\(divider, t\('prof\.page\.fire', 'The Fire'\), 'fire'\)\);/);
+  // the fire is a station of its craft's window, where the press leads
+  assert.equal(stationOfDoor(stationDoorAt('fire')), 'fire');
   assert.match(src('src/scenes/camps.js'), /\n\s+usable,[^\n]*\n\s+\};\n\}/, 'the camps say whether their fires answer');
 });

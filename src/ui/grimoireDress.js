@@ -1056,14 +1056,13 @@ ${G} .px-divider > span, ${G} .px-divider { color: ${T.red}; letter-spacing: 0.0
 /* the talk window: its two pages part by the scroll's own shading at the gutter, not a dotted line */
 ${G} .talk-topics { box-shadow: inset -10px 0 12px -10px rgba(60,34,14,0.55); }
 ${G} .talk-list > *, ${G} .talk-row { border-color: transparent !important; }
-/* the Professions page: a profession is a line on the page (its bar the gold leaf in its groove), never a box; the open
-   one marked as a rail's open row is. A choice at 50 is a scrap of the page tinted, its name in red; the chosen one
-   darker, its name underlined in the pack's red */
-${G} .prof-row { background: none !important; border-color: transparent !important; color: ${T.ink} !important; }
-${G} .prof-row:hover { background: rgba(142,26,16,0.06) !important; }
-${G} .prof-row.on { box-shadow: none !important; background: rgba(142,26,16,0.13) !important; }
-${G} .prof-row.on .prof-name { color: ${T.red} !important; }
-${G} .prof-row .prof-rank { color: ${T.inkSoft} !important; }
+/* the Professions page: a profession is a tile washed on the page, the open one a shade deeper with its name in the
+   pack's red. A choice at 50 is a scrap of the page tinted, its name in red; the chosen one darker, its name underlined
+   in the pack's red */
+${G} .prof-tile { background: rgba(120,70,20,0.08) !important; border-color: transparent !important; color: ${T.ink} !important; text-shadow: none !important; }
+${G} .prof-tile:is(:hover, :focus-visible) { background: rgba(142,26,16,0.08) !important; }
+${G} .prof-tile.on { background: rgba(142,26,16,0.14) !important; color: ${T.red} !important; }
+${G} .prof-hint { color: ${T.ink} !important; }
 ${G} .prof-spec { background: rgba(120,70,20,0.1) !important; border-color: transparent !important; box-shadow: none !important; color: ${T.ink} !important; }
 ${G} .prof-spec b { color: ${T.red} !important; text-shadow: none !important; }
 ${G} .prof-spec:hover:not(:disabled) { background: rgba(142,26,16,0.08) !important; }

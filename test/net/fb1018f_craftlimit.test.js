@@ -30,6 +30,8 @@ import { temperXp } from '../../src/net/temperLaw.js';
 import * as tm from '../../src/systems/textManager.js';   // AUDIT FB1018f L5-8: the rows in the player's language
 import * as words from '../../src/ui/craftXpWords.js';
 import * as pages from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
@@ -117,7 +119,7 @@ function standPage(book, here = {}) {
   const at = Object.fromEntries(Object.entries(here).map(([k, v]) => [k, typeof v === 'function' ? v : home]));
   pages.setProfessionsPages({ book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, mix: stub, stock: stub, temper: stub, disenchant: stub, clothing: () => 'MensClothing', heatBand: () => 1, stitchBand: () => 1, ...at });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); pages.drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const station = (title) => {
     const s = [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === title);
@@ -155,15 +157,15 @@ function tabOf(book, sel) {
   pages.setProfessionsPages({ book, name: (k) => k });
   let root = el('div');
   document.body.append(root);
-  pages.drawProfessionsPage(root, () => {}, kit);
-  [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-row') && b.textContent.startsWith(law.professionName(sel))).onclick();
+  drawProfessionsPage(root, () => {}, kit);
+  [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-tile') && b.textContent.startsWith(law.professionName(sel))).onclick();
   root.remove();
   root = el('div');
   document.body.append(root);
-  pages.drawProfessionsPage(root, () => {}, kit);
+  drawProfessionsPage(root, () => {}, kit);
   const lim = root.querySelector('.prof-limit');
   const sib = lim?.parentNode?.children ?? [];
-  const out = { xp: root.querySelector('.prof-xp')?.textContent, limit: lim?.textContent, rule: sib[sib.indexOf(lim) + 1]?.textContent };
+  const out = { xp: root.querySelector('.prof-track-xp')?.textContent, limit: lim?.textContent, rule: sib[sib.indexOf(lim) + 1]?.textContent };
   root.remove();
   pages.setProfessionsPages(null);
   return out;
