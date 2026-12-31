@@ -62,6 +62,47 @@
     "why": "The odds move with the rank between two of their rows."
   },
   {
+    "name": "GEM-VEINS-a-tree-gives-the-veins-low-gem",
+    "file": "src/net/gemVeins.js",
+    "old": "vein.extras + (kind === TREE_GEM ? 0 : VEIN_LOW_GEMS);",
+    "new": "vein.extras + VEIN_LOW_GEMS;",
+    "tests": [
+      "test/net/gemlaw.test.js",
+      "test/server/gemharvest.test.js"
+    ],
+    "why": "An Amber Tree gives only the low gems of its quality."
+  },
+  {
+    "name": "GEM-VEINS-a-sparse-vein-gives-one-gem",
+    "file": "src/net/gemVeins.js",
+    "old": "export const VEIN_LOW_GEMS = 1;",
+    "new": "export const VEIN_LOW_GEMS = 0;",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "Every vein gives one low gem beside its own."
+  },
+  {
+    "name": "GEM-VEINS-one-to-eight-ore-veins",
+    "file": "src/net/gemTables.js",
+    "old": "    [CLIMATES.Mountain]: 0.75,",
+    "new": "    [CLIMATES.Mountain]: 1.5,",
+    "tests": [
+      "test/net/gemlaw.test.js"
+    ],
+    "why": "A climate holds about one gem vein for every sixteen ore veins."
+  },
+  {
+    "name": "GEM-VEINS-one-grade-said-twice",
+    "file": "src/scenes/gatherHost.js",
+    "old": "  const together = !stored && d.extra === d.material;",
+    "new": "  const together = false;",
+    "tests": [
+      "test/scenes/gemhost.test.js"
+    ],
+    "why": "Gems of one kind and grade are said in one count."
+  },
+  {
     "name": "GEM-VEINS-extras-of-any-grade",
     "file": "src/net/gemVeins.js",
     "old": "  return { gem, extra: gemMaterial(kind, gradeAt(gradeOdds(vein, rank).slice(0, EXTRA_GRADES), dice())), extraQty };",

@@ -48,7 +48,7 @@ function squareOf({ left, top, climate, region }, law, least) {
   throw new Error('no such square');
 }
 const VEIN_SQUARES = /** @type {const} */ ([
-  ['in the Bay', squareOf({ left: 200, top: 100, climate: CLIMATES.Mountain, region: DRAGONTAIL }, gemVeins, 2)],
+  ['in the Bay', squareOf({ left: 200, top: 100, climate: CLIMATES.Mountain, region: DRAGONTAIL }, gemVeins, 1)],
   ['past the Bay', squareOf({ left: -160, top: 620, climate: CLIMATES.Mountain, region: SKYRIM }, gemVeins, 2)],
 ]);
 const AMBER_SQUARES = /** @type {const} */ ([
@@ -240,7 +240,7 @@ for (const [where, square] of VEIN_SQUARES) {
     host.onBuilt(entry);
     await tick();
     const nodes = host.nodesOf(square.px, square.py);
-    assert.ok(nodes.length >= 2);
+    assert.ok(nodes.length >= 1);
     assert.deepEqual(
       asked,
       nodes.map((/** @type {any} */ node) => gemRockModel(node.gem)),
@@ -303,7 +303,7 @@ test('a page told of no gem veins stands none', async () => {
 });
 
 test("a Prospector's page stands the veins a Prospector alone finds, on a square and in a dungeon", async () => {
-  const [, square] = VEIN_SQUARES[0];
+  const [, square] = VEIN_SQUARES[1];
   const entry = {
     ...groundOf(STONE),
     px: square.px,
@@ -498,7 +498,12 @@ test('a harvest says the gems it gave and the Unknown Gem it found', () => {
   };
   assert.equal(
     storesLine(answer),
-    '+1 Flawed Ruby and 2 Flawed Rubies to your bag, and an Unknown Accessory Gem to your pack',
+    '+3 Flawed Rubies to your bag, and an Unknown Accessory Gem to your pack',
+    'gems of one grade in one count',
+  );
+  assert.equal(
+    storesLine({ ...answer, extra: 'gem:chipped-ruby', unknownGem: null }),
+    '+1 Flawed Ruby and 2 Chipped Rubies to your bag',
   );
   const cards = harvestHauls(answer);
   const found = haulWords(cards.at(-1));

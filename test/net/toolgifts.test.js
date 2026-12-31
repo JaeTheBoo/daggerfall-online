@@ -302,11 +302,10 @@ test('Gem Yield, Gem Quality and Unknown Gem Find at a Bountiful vein', () => {
     100,
   );
   assert.deepEqual(gradeOdds(bountiful, 100, 0), gradeOdds(bountiful, 100));
-  assert.equal(gemFinds({ kind: 'ruby', vein: bountiful, rank: 60, more: 1 }, dice(0, 0)).extraQty, 3);
+  assert.equal(gemFinds({ kind: 'ruby', vein: bountiful, rank: 60, more: 1 }, dice(0, 0)).extraQty, 4);
   const poor = gemFinds({ kind: 'ruby', vein: sparse, rank: 60, more: 1 }, dice(0, 0));
-  assert.equal(poor.extraQty, 1, 'a poor vein gives a second gem by the tool alone');
-  assert.ok(poor.extra);
-  assert.equal(gemFinds({ kind: 'ruby', vein: sparse, rank: 60 }, dice(0)).extra, null);
+  assert.equal(poor.extraQty, 2, 'a poor vein gives a second low gem by the tool');
+  assert.equal(gemFinds({ kind: 'ruby', vein: sparse, rank: 60 }, dice(0, 0)).extraQty, 1);
   near(unknownGemChance(bountiful, 0, 0.5), 0.3);
   const weapon = (/** @type {number} */ unit) =>
     unknownGemFind(

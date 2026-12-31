@@ -292,11 +292,12 @@ for (const [where, left, region] of /** @type {[string, number, number][]} */ ([
       const ground = { climate: CLIMATES.Mountain, region, jungle: false };
       const rig = await stand(ground);
       const [vein, richer] = nodesFrom(GEM_VEIN, ground, left, gemVeins, (node) => node.quality.id === 'sparse', 2);
-      assert.equal((await steered(0, () => rig.harvest(vein.key, 'ore'))).extra, undefined);
+      const bare = await steered(0, () => rig.harvest(vein.key, 'ore'));
+      assert.deepEqual([bare.qty, bare.extraQty], [1, 1]);
       const tool = await rig.word(SLOT.GatheringPick, { gemYield: 40 });
       const gems = await steered(0, () => rig.harvest(richer.key, 'ore', { tool }));
       assert.match(gems.extra, /^gem:/);
-      assert.deepEqual([gems.qty, gems.extraQty], [1, 1]);
+      assert.deepEqual([gems.qty, gems.extraQty], [1, 2]);
     }));
 
 test('only a tree and a herb patch can grow back, and never an Amber Tree', () => {

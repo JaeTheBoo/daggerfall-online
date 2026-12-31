@@ -19,7 +19,7 @@ import {
   gemVeinCount,
   gemVeins,
 } from '../../src/net/gemNodes.js';
-import { UNKNOWN_GEM_TYPES, gemXpTier } from '../../src/net/gemVeins.js';
+import { UNKNOWN_GEM_TYPES, VEIN_LOW_GEMS, gemXpTier } from '../../src/net/gemVeins.js';
 import { TREE_YIELD, dungeonNodeKey, nodeKey, veins } from '../../src/net/nodeLaw.js';
 import { harvestXp, xpForRank } from '../../src/net/professionLaw.js';
 import { PINE_WOOD } from '../../src/net/commonDraws.js';
@@ -154,9 +154,9 @@ function nodesNear({ left, top }, kind, ground, nodesOf, count) {
 }
 
 for (const [where, corner, mountain, wood] of PLACES) {
-  test(`a gem vein ${where}: one gem of its region, the extras of its quality, the rank's own experience, and once`, () =>
+  test(`a gem vein ${where}: one gem of its region, low gems beside it, the rank's own experience, and once`, () =>
     atNow(async () => {
-      const rank = 40;
+      const rank = 60;
       const rig = await stand(mountain, { rank });
       const found = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 12);
       let given = 0;
@@ -165,11 +165,10 @@ for (const [where, corner, mountain, wood] of PLACES) {
         assert.equal(status, 200, JSON.stringify(body));
         assert.match(body.material, new RegExp(`^gem:(?:(?:chipped|flawed|flawless|perfect)-)?${vein.gem}$`));
         assert.equal(body.qty, 1, 'one gem a vein');
-        if (vein.quality.extras === 0) assert.equal(body.extra ?? null, null);
-        else assert.match(body.extra, new RegExp(`^gem:(?:chipped|flawed)-${vein.gem}$`));
+        assert.match(body.extra, new RegExp(`^gem:(?:chipped|flawed)-${vein.gem}$`));
         const row = rig.raw.prepare('SELECT * FROM node_harvests WHERE node = ?').get(vein.key);
         assert.equal(row.profession, 'mining');
-        if (vein.quality.extras > 0) assert.equal(row.extra_qty, vein.quality.extras);
+        assert.equal(row.extra_qty, vein.quality.extras + VEIN_LOW_GEMS);
         assert.equal(row.xp, harvestXp(gemXpTier(rank), rank, false));
         if (body.unknownGem) given++;
       }
@@ -206,6 +205,7 @@ for (const [where, corner, mountain, wood] of PLACES) {
         assert.equal(body.material, PINE_WOOD);
         assert.ok(body.qty >= TREE_YIELD[0] && body.qty <= TREE_YIELD[1] * 2, `${body.qty} logs`);
         assert.match(body.gem, /^gem:(?:(?:chipped|flawed|flawless|perfect)-)?amber$/);
+        assert.equal(body.extraQty ?? 0, tree.quality.extras, "a tree's quality alone adds Amber");
         assert.equal(
           rig.raw.prepare('SELECT profession FROM node_harvests WHERE node = ?').get(tree.key).profession,
           'logging',

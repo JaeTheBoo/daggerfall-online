@@ -1,14 +1,15 @@
 // @ts-check
 // What a gem vein or an Amber Tree gives. Each has one of three qualities, and a richer one asks a higher rank. The
-// quality and the gatherer's rank set the grade of its gem in one roll, and a richer one gives extra low gems beside it. Now and then one gives an Unknown Gem
-// too, more likely after each that did not. The account service rolls a harvest (server-account/src/gemHarvest.js); the
+// quality and the gatherer's rank set the grade of its gem in one roll. Low gems come beside it: one in every vein, and
+// more in a richer vein or tree. Now and then one gives an Unknown Gem too, more likely after each that did not. The account service rolls a harvest (server-account/src/gemHarvest.js); the
 // page reads the qualities for its rocks and its words. Pure: odds and dice in, answers out.
 import { GEM_GRADES, gemId } from '../systems/loot/gemGrades.js';
+import { TREE_GEM } from './gemTables.js';
 import { topTierOf } from './professionLaw.js';
 import { pickByWeight, raisedOdds } from './commonDraws.js';
 
 /**
- * A vein's quality: its weight among the veins, the low gems it adds, its own chance of an Unknown Gem, the tier it is
+ * A vein's quality: its weight among the veins and the trees, the low gems it adds, its own chance of an Unknown Gem, the tier it is
  * worked at (which sets the rank it asks, as an ore's does, and how many strikes it takes), and its odds of each grade (GEM_GRADES' order, in per cent) at each of
  * ODDS_RANKS.
  * @typedef {{ id: string, weight: number, extras: number, unknown: number, actTier: number, odds: readonly (readonly number[])[] }} GemQuality
@@ -63,7 +64,7 @@ export const gemQualityOf = (id) => GEM_QUALITIES.find((row) => row.id === id) ?
 
 /** The qualities as a draw takes them. */
 const QUALITY_ROWS = Object.freeze(GEM_QUALITIES.map((row) => ({ row, weight: row.weight })));
-/** Whether a vein is one of the two that give more than its gem. @param {GemQuality} vein */
+/** Whether a vein is of one of the two qualities above Sparse. @param {GemQuality} vein */
 const isRich = (vein) => vein.extras > 0;
 /** The quality a vein's roll `unit` (in [0, 1)) gives. `rareShare` is what Rare spawns adds to the odds of the two richer
  *  ones. @param {number} unit @param {number} [rareShare] */
@@ -105,6 +106,12 @@ const gradeAt = (odds, unit) =>
 export const gemMaterial = (kind, grade) => `gem:${gemId(kind, grade)}`;
 /** The grades an extra gem may be: the two lowest. */
 const EXTRA_GRADES = 2;
+/** The low gems every vein gives beside its own, whatever its quality. An Amber Tree gives none of these. */
+export const VEIN_LOW_GEMS = 1;
+/** How many low gems a vein or tree of `kind` gives beside its own gem. @param {string} kind @param {GemQuality} vein */
+const lowGemsIn = (kind, vein) => vein.extras + (kind === TREE_GEM ? 0 : VEIN_LOW_GEMS);
+/** How many gems a vein or tree of `kind` holds in all. @param {string} kind @param {GemQuality} vein */
+export const gemsInVein = (kind, vein) => 1 + lowGemsIn(kind, vein);
 
 /**
  * What a vein of `kind` gives a gatherer of `rank`: its gem, and its extra ones, always Chipped or Flawed at the vein's
@@ -115,12 +122,10 @@ const EXTRA_GRADES = 2;
  */
 export function gemFinds({ kind, vein, rank, more = 0, qualityShare = 0 }, dice) {
   const gem = gemMaterial(kind, gradeAt(gradeOdds(vein, rank, qualityShare), dice()));
-  const extraQty = vein.extras + more;
+  const extraQty = lowGemsIn(kind, vein) + more;
   if (extraQty === 0) return { gem, extra: null, extraQty };
   return { gem, extra: gemMaterial(kind, gradeAt(gradeOdds(vein, rank).slice(0, EXTRA_GRADES), dice())), extraQty };
 }
-/** How many gems a vein of a quality holds. @param {GemQuality} vein */
-export const gemsInVein = (vein) => 1 + vein.extras;
 
 /** The tier a gem vein's experience is reckoned at: the gatherer's own best, as a herb's is, whatever its quality.
  *  @param {number} rank */

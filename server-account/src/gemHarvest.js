@@ -135,7 +135,7 @@ export function gemNodeOf(n, ground) {
 
 /**
  * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
- * Amber stands beside its logs, and the extra low gems of a richer one come last. Its quality's tier sets the rank it
+ * Amber stands beside its logs, and the low gems come last. Its quality's tier sets the rank it
  * asks, and its experience is reckoned at the gatherer's own best tier. `tool` is what the equipped tool gives: a
  * Wood-Axe's Rare Finds counts for the Amber's grade. `dice()` is the service's, a unit a call.
  * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
@@ -143,7 +143,7 @@ export function gemNodeOf(n, ground) {
  */
 export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIFTS }, dice) {
   const moreShare = giftShare(tool, 'gemYield');
-  const more = moreShare > 0 ? wholeYield(gemsInVein(found.quality) * moreShare, dice()) : 0;
+  const more = moreShare > 0 ? wholeYield(gemsInVein(found.gem, found.quality) * moreShare, dice()) : 0;
   const qualityShare = giftShare(tool, n.kind === AMBER_TREE ? 'toolFinds' : 'gemQuality');
   const finds = gemFinds({ kind: found.gem, vein: found.quality, rank, more, qualityShare }, dice);
   const goods = {

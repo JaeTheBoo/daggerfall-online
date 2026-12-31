@@ -16,22 +16,26 @@ gem veins. The homes follow lore:
 | Ruby | the Dragontail Mountains | Hammerfell, Skyrim |
 | Emerald | the Glenumbra Moors | High Rock, the Wrothgarian Mountains |
 | Sapphire | Skyrim | High Rock, the Wrothgarian Mountains |
-| Diamond | Morrowind | Skyrim, and one dungeon in sixteen a day anywhere |
+| Diamond | Morrowind | Skyrim, and one dungeon in 32 a day anywhere |
 | Jade | Valenwood | Black Marsh, the Bay's rainforests |
 | Turquoise | Skyrim | Hammerfell, Elsweyr, the Alik'r Desert, Dak'fron |
 | Malachite | Morrowind | Skyrim, Hammerfell, Black Marsh |
 | Amber, in trees | Cyrodiil, one tree beside every 8 | High Rock, Valenwood, the Bay, one beside every 16 |
 
 **Where they stand** (`src/net/gemNodes.js`). The nodes come from the roll that stands a character's ore and trees, so
-each vein is personal. A gem vein, a dungeon's vein and an Amber Tree have node kinds of their own (`gemvein`,
-`dgemvein`, `ambertree`). They stand only on ground the game server's judge has read. The service refuses a harvest of
-one anywhere else.
+each vein is personal. A square holds about one gem vein for every 16 ore veins of its climate, and a Prospector finds
+twice as many. A gem vein, a dungeon's vein and an Amber Tree have node kinds of their own (`gemvein`, `dgemvein`,
+`ambertree`). They stand only on ground the game server's judge has read. The service refuses a harvest of one anywhere
+else.
 
 **What one gives** (`src/net/gemVeins.js`). Of a hundred, 70 are Sparse, 24 Plentiful and 6 Bountiful. One roll sets the
-gem's grade by the odds of the quality at rank 0, 50 and 100, in a straight line between them. A Plentiful one adds one
-more gem and a Bountiful one two, always Chipped or Flawed. A Sparse one is open to every rank, a Plentiful one asks
-rank 25 and a Bountiful one 55, the ranks of an ore of tier 3 and tier 5 (`TIER_RANKS`). A gatherer below that rank sees
-it and is told the rank. It pays experience at the gatherer's own best tier. A gem vein is Mining and an Amber Tree is Logging, which gives its Pine logs too. A March, a Tide and the
+gem's grade by the odds of the quality at rank 0, 50 and 100, in a straight line between them. Low gems, always Chipped
+or Flawed, come beside it. Every vein gives one, a Plentiful one another, and a Bountiful one two others. An Amber Tree
+gives none of the first, only those of its quality.
+
+A Sparse one is open to every rank, a Plentiful one asks rank 25 and a Bountiful one 55, the ranks of an ore of tier 3
+and tier 5 (`TIER_RANKS`). A gatherer below that rank sees it and is told the rank. It pays experience at the gatherer's
+own best tier. A gem vein is Mining and an Amber Tree is Logging, which gives its Pine logs too. A March, a Tide and the
 Firmament move those logs, never a gem.
 
 **Unknown Gems** (`src/net/unknownGemLaw.js`). There are four types, each as likely: Weapon, Technique, Armour and

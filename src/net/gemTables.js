@@ -129,21 +129,21 @@ function regionsOfTheCode() {
   }).filter((home) => home.gems.length > 0 || home.amber);
 }
 
-/** The code's own gem table: about one gem vein for every eight ore veins of the climate, and a Diamond vein in one
- *  dungeon of sixteen a day. @type {GemTables} */
+/** The code's own gem table: about one gem vein for every sixteen ore veins of the climate, and a Diamond vein in one
+ *  dungeon of thirty-two a day. @type {GemTables} */
 export const GEM_DEFAULTS = Object.freeze({
   counts: Object.freeze({
-    [CLIMATES.Desert]: 1.25,
-    [CLIMATES.Desert2]: 1.25,
-    [CLIMATES.Mountain]: 1.5,
-    [CLIMATES.Rainforest]: 0.5,
-    [CLIMATES.Swamp]: 0.5,
-    [CLIMATES.Subtropical]: 0.5,
-    [CLIMATES.MountainWoods]: 0.75,
-    [CLIMATES.Woodlands]: 0.5,
-    [CLIMATES.HauntedWoodlands]: 0.5,
+    [CLIMATES.Desert]: 0.625,
+    [CLIMATES.Desert2]: 0.625,
+    [CLIMATES.Mountain]: 0.75,
+    [CLIMATES.Rainforest]: 0.25,
+    [CLIMATES.Swamp]: 0.25,
+    [CLIMATES.Subtropical]: 0.25,
+    [CLIMATES.MountainWoods]: 0.375,
+    [CLIMATES.Woodlands]: 0.25,
+    [CLIMATES.HauntedWoodlands]: 0.25,
   }),
-  dungeon: 1 / 16,
+  dungeon: 1 / 32,
   regions: Object.freeze(regionsOfTheCode()),
 });
 /** The climates a gem count is kept for. */

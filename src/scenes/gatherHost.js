@@ -179,11 +179,14 @@ const oneOf = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
  *   unknownGem?: { type: string, id: string } | null }} d the answer's data
  */
 export function storesLine(d) {
-  const goods = [`${d.qty} ${materialCountLabel(d.material, d.qty)}`];
-  if (d.gem) goods.push(oneOf(materialCountLabel(d.gem, 1)));
   const xn = Number(d.extraQty) || 1;
-  const extra = d.extra ? `${xn > 1 ? `${xn} ` : ''}${materialCountLabel(d.extra, xn)}` : null;
-  const stored = extra && extraStored(d);   // BUTCHER-STORES: a body's meat went to the Stores, the rest to the bag
+  const stored = !!d.extra && extraStored(d);   // BUTCHER-STORES: a body's meat went to the Stores, the rest to the bag
+  // a vein's low gems are often of its own gem's grade: one count says both
+  const together = !stored && d.extra === d.material;
+  const count = together ? d.qty + xn : d.qty;
+  const goods = [`${count} ${materialCountLabel(d.material, count)}`];
+  if (d.gem) goods.push(oneOf(materialCountLabel(d.gem, 1)));
+  const extra = d.extra && !together ? `${xn > 1 ? `${xn} ` : ''}${materialCountLabel(d.extra, xn)}` : null;
   if (extra && !stored) goods.push(extra);
   const said = goods.length > 1 ? `${goods.slice(0, -1).join(', ')} and ${goods[goods.length - 1]}` : goods[0];
   // an Unknown Gem is one of a kind, so it is never the bag's

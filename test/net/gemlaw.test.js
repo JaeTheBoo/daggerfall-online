@@ -36,6 +36,7 @@ import {
   UNKNOWN_GEM_STEP,
   UNKNOWN_GEM_TYPES,
   gemFinds,
+  gemsInVein,
   gemQualityAt,
   gemQualityOf,
   gemXpTier,
@@ -274,12 +275,12 @@ test("a table of staff's own moves the veins: its counts, its gems and its dunge
   assert.ok(veins.length >= 4 && veins.every((vein) => vein.gem === 'jade'));
 });
 
-test("a dungeon's Diamond vein: about one dungeon in sixteen a day, never one the server does not know, one at most", () => {
+test("a dungeon's Diamond vein: about one dungeon in thirty-two a day, never one the server does not know, one at most", () => {
   for (const base of [1000, 0x80000]) {
     const found = Array.from({ length: SQUARES }, (_, index) =>
       dungeonGemVein({ dungeon: base + index, day: DAY, confirmed: true }),
     ).filter((vein) => vein !== null);
-    near(found.length / SQUARES, 1 / 16, 0.012, 'the share');
+    near(found.length / SQUARES, 1 / 32, 0.006, 'the share');
     assert.ok(found.every((vein) => vein.gem === 'diamond' && vein.slot === 0 && vein.marker >= 0 && vein.marker < 1));
     for (let index = 0; index < SQUARES; index++)
       assert.equal(
@@ -295,6 +296,15 @@ test("a dungeon's Diamond vein: about one dungeon in sixteen a day, never one th
     assert.equal(dungeonGemVein({ dungeon: known, day: DAY, confirmed: true, slot: 1 }), null);
   }
   assert.equal(dungeonGemVein({ dungeon: -1, day: DAY, confirmed: true }), null);
+});
+
+test('the code stands about one gem vein for every sixteen ore veins of a climate', () => {
+  for (const [, { left: x, top: y, region }] of PLACES)
+    for (const climate of [CLIMATES.Mountain, CLIMATES.Desert, CLIMATES.MountainWoods, CLIMATES.Woodlands]) {
+      const ore = nodeSlots('vein', { x, y, climate, region, confirmed: true, jungle: false });
+      assert.equal(ore / (GEM_DEFAULTS.counts[climate] * richness(region, 'vein')), 16);
+    }
+  assert.equal(GEM_DEFAULTS.dungeon, 1 / 32);
 });
 
 test('a Prospector finds twice as many veins on the surface and in a dungeon, every one another miner sees among them', () => {
@@ -316,7 +326,7 @@ test('a Prospector finds twice as many veins on the surface and in a dungeon, ev
     confirmed: true,
   }));
   const found = dungeons.map((dungeon) => dungeonGemVein({ ...dungeon, prospector: true }));
-  near(found.filter(Boolean).length / SQUARES, 1 / 8, 0.016, "a dungeon's share");
+  near(found.filter(Boolean).length / SQUARES, 1 / 16, 0.012, "a dungeon's share");
   dungeons.forEach((dungeon, at) => {
     const vein = dungeonGemVein(dungeon);
     if (vein) assert.deepEqual(found[at], vein);
@@ -356,17 +366,17 @@ test('the qualities: Sparse, Plentiful and Bountiful by weight, each rank odds t
 
 test("a vein's gem: its grade off one roll, its extras Chipped or Flawed off one more, never a grade with no chance", () => {
   const [sparse, plentiful, bountiful] = GEM_QUALITIES;
-  assert.deepEqual(gemFinds({ kind: 'ruby', vein: sparse, rank: 0 }, diceOf(0)), {
+  assert.deepEqual(gemFinds({ kind: 'ruby', vein: sparse, rank: 0 }, diceOf(0, 0.999)), {
     gem: 'gem:chipped-ruby',
-    extra: null,
-    extraQty: 0,
+    extra: 'gem:flawed-ruby',
+    extraQty: 1,
   });
   assert.equal(
-    gemFinds({ kind: 'ruby', vein: sparse, rank: 0 }, diceOf(0.999999)).gem,
+    gemFinds({ kind: 'ruby', vein: sparse, rank: 0 }, diceOf(0.999999, 0)).gem,
     'gem:flawless-ruby',
     'no Perfect at rank 0 of a Sparse vein',
   );
-  assert.equal(gemFinds({ kind: 'ruby', vein: sparse, rank: 100 }, diceOf(0.98)).gem, 'gem:perfect-ruby');
+  assert.equal(gemFinds({ kind: 'ruby', vein: sparse, rank: 100 }, diceOf(0.98, 0)).gem, 'gem:perfect-ruby');
   assert.deepEqual(gemFinds({ kind: 'amber', vein: plentiful, rank: 100 }, diceOf(0.6, 0.999)), {
     gem: 'gem:amber',
     extra: 'gem:flawed-amber',
@@ -375,8 +385,22 @@ test("a vein's gem: its grade off one roll, its extras Chipped or Flawed off one
   assert.deepEqual(gemFinds({ kind: 'jade', vein: bountiful, rank: 100 }, diceOf(0.95, 0)), {
     gem: 'gem:perfect-jade',
     extra: 'gem:chipped-jade',
-    extraQty: 2,
+    extraQty: 3,
   });
+  assert.deepEqual(
+    gemFinds({ kind: 'amber', vein: sparse, rank: 0 }, diceOf(0)),
+    { gem: 'gem:chipped-amber', extra: null, extraQty: 0 },
+    'a Sparse Amber Tree gives its Amber alone',
+  );
+  assert.deepEqual(
+    GEM_QUALITIES.map((vein) => [gemsInVein('jade', vein), gemsInVein('amber', vein)]),
+    [
+      [2, 1],
+      [3, 2],
+      [4, 3],
+    ],
+    'every vein holds one low gem more than a tree of its quality',
+  );
   assert.equal(GEM_GRADES.length, sparse.odds[0].length);
   for (const rank of [0, 40, 100]) assert.equal(gemXpTier(rank), topTierOf(rank));
 });
