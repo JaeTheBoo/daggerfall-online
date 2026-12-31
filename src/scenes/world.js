@@ -672,10 +672,9 @@ import { COOK_KEPT_TEXT } from '../systems/smithItems.js';   // PROF9: the fire'
 import { JEWEL_KEPT_TEXT } from '../systems/smithItems.js';   // PROF10: the jeweller's bench's word, a piece whose answer did not come
 import { potionsMadeOf, potionsMadeText } from '../systems/alchemyItems.js';   // PROF12: a brew's or a mix's potions, into the pack
 import { COOK_FIRE } from '../net/professionLaw.js';   // PROF9: the fire Cooking is done at - any lit one, no fee
-import { lodeMapMarks } from '../ui/lodeMapMark.js';   // MINE-PERKS: a Motherlode Sense's day's Motherlodes, on both maps and the Overworld
 import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // EVENTS1: the event board's source, seated where it is made, and the one door an event's line goes through (never the chat)
 import { EVENT_SOON_MS } from '../systems/eventBoard.js';   // AUDIT EVENTS1 A4: the board's horizon, the raids' look ahead
-import { localWhenText, gateEventId as gateLineId } from '../systems/eventTimers.js';   // AUDIT MINE-PERKS: a Motherlode's hour as the timers say a moment - this machine's clock, its weekday where it is not today
+import { gateEventId as gateLineId } from '../systems/eventTimers.js';
 import { takeFeastGift } from '../systems/cookItems.js';   // PROF9: a feast shared with the party at the table
 import { landCarried, landCarriedText } from './landCarryHost.js';   // a save from an older land past the Bay wakes in a town of today's
 import { carryPastLand } from '../world/tamriel/landCarry.js';   // and is carried before the character reads it
@@ -2323,7 +2322,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  state is first read. */
   let gatherHost = null;
   /** PROF2b (bible/06-Systems/Professions-Arc.md 38): THE DAY'S MOTHERLODES on this device (net/motherlodeBook.js) -
-   *  today's three as the service said them, warned of in the chat ten minutes ahead (a Motherlode Sense's thirty), the
+   *  today's three as the service said them, warned of in the chat ten minutes ahead, the
    *  relay's Watch receipts kept for a strike, and a change of standing handed to the gathering host to stand its pixel
    *  again. Online, with the professions' book. */
   const motherlodeDoor = profBook ? accountProf({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
@@ -3866,7 +3865,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   pipeline.keepPlaces('owdungeon', TV_DUNGEON_MODELS_MAX);   // OW-DUNGEONS: a dungeon that leaves the set and comes back is not loaded again
   const _tvBountyHold = new Map();   // BOUNTY-OVERWORLD: each held bounty's kept scene point, by bounty id
   const _tvVendorHold = {};   // HOME-VENDOR: the trader's waypoint's kept scene point (tvSceneKept's holder)
-  const _tvLodeHold = new Map();   // AUDIT MINE-PERKS: each sensed Motherlode's kept scene point, by its key
   const _tvWaypointHold = new Map();   // WAYPOINTS: each flag's kept scene point (tvSceneKept's holders), by its id
   const _tvPartyHold = new Map();   // AUDIT OW5 P6: each party member's kept scene point (PERF-TV's own holder), by account
   const TV_FIND_REACH = 4;   // AUDIT OW5 D1: map pixels about the traveller's that a kilometre from the feet can reach
@@ -15536,20 +15534,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     hasTransport, locationIndex, playerTravelPixel, refreshTravelOptionsSettings, townTalk, travelOriginMapId,
     get travelOptions() { return travelOptions; },
   });
-  /** MINE-PERKS (Professions-Arc 43): THE MAPS' MOTHERLODES - a Motherlode Sense's (Mining 100) every one of the day's
-   *  still to rise or standing, from the day's start (net/motherlodeBook.js sensedAll); none for anyone else, whose
-   *  compass alone marks one, from its warning (LODE-MARK). */
-  const _lodesSensed = [];
-  /** Whether this character's Mining stands under the Motherlode Sense, online with the professions open. */
-  const lodeSense = () => !!motherlodeBook && profBook?.state.open === true && profBook.track('mining').specs?.[100] === 'motherlode-sense';
-  /** The words a Motherlode is named and timed in - AUDIT MINE-PERKS (the cold pass, A1): its hour on THIS machine's
-   *  clock (TIME1's display, as the timers window's), its weekday where it is not today - a bare "13:00" was read as past
-   *  across the date line from the UTC day the Motherlodes keep. */
-  const lodeWords = { oreName: (m) => materialLabel(m).replace(/ Ore$/, ''), clock: (s) => localWhenText(s * 1000 - _sharedOffsetMs, Date.now()) };
-  const lodeMapMarksNow = () => {
-    if (!lodeSense()) return [];
-    return lodeMapMarks(motherlodeBook.sensedAll(_lodesSensed), Math.floor((Date.now() + _sharedOffsetMs) / 1000), lodeWords);
-  };
   /** A bare pixel's ore card on the held map (ui/oreMapTip.js): its veins, its region's rare ones and its dungeons'. */
   const oreMapAt = (px, py) => oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py), tables: profBook?.regional.tablesNow() });
   /** ONE construction for the map, because G5 gave it a second opener
@@ -15626,9 +15610,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       bounties: () => [...(bountyHost?.mapMarks() ?? []), ...(legacyHost?.mapMarks() ?? [])],   // LEGACY4: and where the house's fallen lie, ringed as a hunt is
       // RVN7c (bible/12-Enhanced-AI/Feud-Arc.md 18.3): each revenant lair heard of - a blood-red circle, on both maps
       revenants: () => revenantMapMarks(),
-      // MINE-PERKS (Professions-Arc 43): a Motherlode Sense's day's Motherlodes - each on its pixel from the day's start,
-      // its ore and its hour (ui/lodeMapMark.js); none without the Sense, nor with the professions shut
-      lodes: () => lodeMapMarksNow(),
       pois: () => poiMapMarks(poiHost?.marks() ?? []),   // POI-2: the approved POIs that ask to be marked
       // HOME-VENDOR: the trader's waypoint - its town's pixel, the house's owner and the town, on both maps (ui/vendor/vendorMapMark.js)
       vendor: () => { const wp = vendorWaypoint(); const t = wp ? _townOfMapId.get(wp.map) : null; return t ? { px: t.px, py: t.py, label: `Trader: ${wp.owner || 'a'}'s house`, town: t.name } : null; },
@@ -22099,7 +22080,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (gateOmen) reportGateSite();   // DISCORD-GATES: where the gate stands, to the hub
     resendSpentWords();   // AUDIT SD II (L5 F4): the spent words a pool still owes the hub
     raidClaims?.tick();   // RAID4: and the raids' receipts, on theirs
-    if (profBook?.state.open === true) { try { motherlodeBook?.tick({ sense: profBook.track('mining').specs?.[100] === 'motherlode-sense' }); } catch (e) { console.warn('[motherlode] frame', e?.message ?? e); } }   // PROF2b: the day's Motherlodes read, warned of and stood
+    if (profBook?.state.open === true) { try { motherlodeBook?.tick(); } catch (e) { console.warn('[motherlode] frame', e?.message ?? e); } }   // PROF2b: the day's Motherlodes read, warned of and stood
     if (seatBook?.claimWatchDue()) seatBook.claimWatch();   // SEAT1b: the Watch's kept ticks, claimed a claim's worth or ten minutes at a time   // AUDIT-SEATS C12: asked in sync first - no Promise a frame
     { const g = guildBook?.guild?.id ?? null; if (g && seatBook?.towersDue(g)) seatBook.towers(g, (t) => townTalk.say(t, 6)).catch(() => {}); }   // SEAT2b part two (7.5): the Watchtowers' word to a holder's member, ten minutes apart
     seatBook?.redTick();   // CROWN2: the seats' list read again for the server's red lines
@@ -23786,8 +23767,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const partyOnMaps = () => partyNear().filter((m) => !_hiddenPeers.has(m.id));
   /** NODE-MARKS (2026-10-01, Mac: "Any profession node, like herbs, should appear on the compass. The node itself should
    *  also stand out with a detailed slight glow"): THE NODES STANDING ABOUT `feet` (the place's own frame - the street's,
-   *  or the dungeon's), for the compass and the glow (scenes/gatherHost.js marks: a Prospector's veins from 500 m off,
-   *  PROF0 3.3 and MINE-PERKS - mineKind's mark; a Deep Delver's dungeon veins from anywhere in it); null in a building or with the professions shut (AUDIT: the compass keeps them under the travel view). */
+   *  or the dungeon's), for the compass and the glow (scenes/gatherHost.js marks); null in a building or with
+   *  the professions shut (the compass keeps them under the travel view). */
   const nodeMarksAt = (feet) => {
     if (!gatherHost || profBook?.state.open !== true || !feet) return null;
     const m = _mode();
@@ -29176,13 +29157,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   }
   const owForecast = createOverworldForecast({ climateAt, ground: mapGroundHere, minuteNow: () => playerTicker.classicMinutes, here: () => state.worldCoords(player.pos), alt: () => fieldXZ()[2], tvTrip, tvTripLive, travel: () => travelOptions, shared: sharedClockOn, rateNow: worldTimeScale, held: () => sunbaby.on });   // OW-FORECAST: the weather ahead (scenes/overworldForecastHost.js)
   const { travelViewMarks } = createTravelViewMarks({   // HOST-SPLIT: src/scenes/travelViewMarks.js
-    TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _lodesSensed, _peerMapPoses, _townOfMapId, _tvBountyHold,
-    _tvLodeHold, _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
-    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
+    TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _peerMapPoses, _townOfMapId, _tvBountyHold,
+    _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
+    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands,
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook, tvPlaceRect, tvPlaceSummary,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer,
-    get _sharedOffsetMs() { return _sharedOffsetMs; },
     get bountyHost() { return bountyHost; },
     get gatherHost() { return gatherHost; },
     get livingRoads() { return livingRoads; },
@@ -32726,7 +32706,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           quest: vendorCompassMark() ?? townQuestCompassMark() ?? questCompassMark(),   // GUIDE5: the tracker's quest's place on the compass, on the street; HOME-VENDOR: a trader's waypoint first, while it is set; GUIDE8: the Town tier's building, in its town
           party: partyCompass(),   // COMPASS-PARTY: the party's marks - the bodies drawn here, the rest where their poses say
           ships: navalOn() && _mode() === 'exterior' ? naval?.compassShips() ?? null : null, boats: csaRuntime && _mode() === 'exterior' ? boatCompassPoints(csaRuntime.AllBoats, csaBoatUnderMe(), enchantFeet(), state, TERRAIN_SIZE) : null,   // AUDIT NAV1 (the helm): the sea's ships on the compass; BOAT-MARK: my own boats, from anywhere on the street (under the travel view too), the one at my helm left out
-          nodes: professionMarks(),   // NODE-MARKS: every profession's nodes near (PROF2: a Prospector's veins within 500 m since MINE-PERKS, PROF0 3.3); PROF7: a Tracker's animals within 100 m
+          nodes: professionMarks(),   // every profession's nodes near, and a Tracker's animals within 100 m
           largeHud: largeHudOptions({ renderer, fetchBytes, palette }, playerEntity),
           // AUDIT 39: the enhanced HUD's two hand plaques. Both values
           // are already this host's - the rig one argument over, the

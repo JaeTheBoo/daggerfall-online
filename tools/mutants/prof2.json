@@ -30,15 +30,6 @@
     ]
   },
   {
-    "name": "PROF2-4-deep-delver-on-the-surface",
-    "file": "src/net/nodeLaw.js",
-    "old": "  let y = roll * ((deep && deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));",
-    "new": "  let y = roll * ((deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));",
-    "tests": [
-      "test/net/prof2_law.test.js"
-    ]
-  },
-  {
     "name": "PROF2-5-cut-one-to-one",
     "file": "src/net/nodeLaw.js",
     "old": "  if (cut) return { material: 'stone:cut', qty: Math.max(1, wholeYield(y / CUT_RATIO, chance)) };",
@@ -81,8 +72,8 @@
   {
     "name": "PROF2-9-a-dungeon-with-none",
     "file": "src/net/nodeLaw.js",
-    "old": "export const dungeonVeinCount = (dungeon, day) => 1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);",
-    "new": "export const dungeonVeinCount = (dungeon, day) => (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);",
+    "old": "export const dungeonVeinCount = (dungeon, day, prospector = false) => (1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX))",
+    "new": "export const dungeonVeinCount = (dungeon, day, prospector = false) => ((nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX))",
     "tests": [
       "test/net/prof2_law.test.js"
     ]

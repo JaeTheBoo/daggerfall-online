@@ -32,6 +32,7 @@ import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
 import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
 import { MIX_INGREDIENTS } from './mixTables.js';
+import { GEM_PROSPECTOR, GEM_SURVEYOR, ORE_PROSPECTOR, ORE_SURVEYOR } from './miningPerks.js';
 import {
   GEM_IDS,
   GEM_GRADES,
@@ -190,9 +191,6 @@ export function respecLockUntil(row, nowS) {
   const at = Number(row?.respec_at ?? NaN);
   return Number.isSafeInteger(at) && at > nowS ? at : null;
 }
-/** MINE-PERKS (Professions-Arc 43): THE SURVEYOR's id - Mining 100's second choice, the Stonebreaker until MINE-PERKS,
- *  whose id the tracks that chose it still hold (`spec100`, `respec_to`), so the id stands and the choice is new. */
-export const SURVEYOR = 'stonebreaker';
 /** `later`: the slice the choice waits for - named on its card, never chosen until then (AUDIT 29 A17). */
 const spec = (id, name, text, later = null) => Object.freeze(later ? { id, name, text, later } : { id, name, text });
 const pair = (a, b) => Object.freeze([a, b]);
@@ -201,32 +199,13 @@ const pair = (a, b) => Object.freeze([a, b]);
  *  offers its two disciplines' (SPECIALISATIONS, below). */
 const OWN_CHOICES = Object.freeze({
   mining: Object.freeze({
-    // the four made worth a choice: the Prospector's compass 500 m, the Deep Delver's x2 and every vein of the dungeon
-    // on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR); every
-    // node named on the Overworld is everyone's
     50: pair(
-      spec(
-        'prospector',
-        'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m), and you find gem veins twice as often.",
-      ),
-      spec(
-        'deep-delver',
-        'Deep Delver',
-        'Dungeon veins yield double, and every vein in the dungeon is marked on the compass.',
-      ),
+      spec(ORE_PROSPECTOR, 'Ore Prospector', 'You find ore veins twice as often, on the land and in dungeons.'),
+      spec(GEM_PROSPECTOR, 'Gem Prospector', 'You find gem veins twice as often, on the land and in dungeons.'),
     ),
     100: pair(
-      spec(
-        'motherlode-sense',
-        'Motherlode Sense',
-        "The day's Motherlodes are marked on your map from the day's start; warnings come 30 minutes ahead, not 10.",
-      ), // PROF2b: its Motherlodes built - chosen as any
-      spec(
-        SURVEYOR,
-        'Surveyor',
-        'Rare ores turn up twice as often in your veins. Quarrying yields Cut Stone directly.',
-      ),
+      spec(ORE_SURVEYOR, 'Ore Surveyor', 'Ore veins on the land are rare ores twice as often.'),
+      spec(GEM_SURVEYOR, 'Gem Surveyor', 'Gem veins give you Flawless and Perfect gems twice as often.'),
     ),
   }),
   logging: Object.freeze({
@@ -1385,12 +1364,9 @@ export const MINE_ACT = Object.freeze({
 });
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
-/** A gem: 3% a strike on the glint (a Prospector's x2), on a confirmed pixel or dungeon only. */
+/** An ore vein's gem while gem veins are shut: 3% a strike on the glint (a Gem Prospector's x2), on read ground only. */
 export const GEM_CHANCE = 0.03;
 export const PROSPECTOR_GEM = 2;
-/** Deep Delver's dungeon veins, x2 - MINE-PERKS (Professions-Arc 43; it was x1.5: "50% more from the veins is kinda
- *  meh"). */
-export const DEEP_DELVER_MULT = 2;
 /** Rough Stone cut at the rock: two make one (PROF0 4.5; Quarryman's 1 : 1 is the bench's, not the rock's). */
 export const CUT_RATIO = 2;
 /** The Pick-Axe's attribute pair (FORAGE0 14.4): (INT + AGI) / 2 - Foraging's average, the IL's Agility. */

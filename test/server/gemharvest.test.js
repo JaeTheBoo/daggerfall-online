@@ -19,8 +19,9 @@ import {
   gemVeinCount,
   gemVeins,
 } from '../../src/net/gemNodes.js';
-import { UNKNOWN_GEM_TYPES, VEIN_LOW_GEMS, gemXpTier } from '../../src/net/gemVeins.js';
+import { UNKNOWN_GEM_TYPES, VEIN_LOW_GEMS, gemXpTier, gradeOdds } from '../../src/net/gemVeins.js';
 import { TREE_YIELD, dungeonNodeKey, nodeKey, veins } from '../../src/net/nodeLaw.js';
+import { GEM_PROSPECTOR, GEM_SURVEYOR } from '../../src/net/miningPerks.js';
 import { harvestXp, xpForRank } from '../../src/net/professionLaw.js';
 import { PINE_WOOD } from '../../src/net/commonDraws.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -173,7 +174,7 @@ for (const [where, corner, mountain, wood] of PLACES) {
       );
     }));
 
-  test(`a vein ${where} that a Prospector alone finds is a Prospector's alone to mine`, () =>
+  test(`a vein ${where} that a Gem Prospector alone finds is a Gem Prospector's alone to mine`, () =>
     atNow(async () => {
       const rig = await stand(mountain, { rank: 60 });
       const prospected = { ...mountain, prospector: true };
@@ -182,11 +183,32 @@ for (const [where, corner, mountain, wood] of PLACES) {
       assert.ok(own);
       assert.equal((await rig.harvest(own.key, mountain)).body.error, 'bad-node', 'no such vein for another miner');
       rig.raw
-        .prepare("UPDATE prof_tracks SET spec50 = 'prospector' WHERE player = ? AND profession = 'mining'")
-        .run(rig.gatherer.id);
+        .prepare("UPDATE prof_tracks SET spec50 = ? WHERE player = ? AND profession = 'mining'")
+        .run(GEM_PROSPECTOR, rig.gatherer.id);
       const mined = await rig.harvest(own.key, mountain);
       assert.equal(mined.status, 200, JSON.stringify(mined.body));
       assert.match(mined.body.material, new RegExp(`${own.gem}$`));
+    }));
+
+  test(`a Gem Surveyor's gem ${where} is of the best grades on rolls that give another miner a plain one`, () =>
+    atNow(async () => {
+      const rank = 100;
+      const grades = [];
+      for (const perk of [null, GEM_SURVEYOR]) {
+        const rig = await stand(mountain, { rank, parts: { unknownGems: 'off' } });
+        rig.raw
+          .prepare("UPDATE prof_tracks SET spec100 = ? WHERE player = ? AND profession = 'mining'")
+          .run(perk, rig.gatherer.id);
+        const vein = nodesNear(corner, GEM_VEIN, mountain, gemVeins, 40).find(({ quality }) => quality.id === 'sparse');
+        assert.ok(vein);
+        // a roll under the best two grades' share for anyone, and within it once that share is twice as great
+        const odds = gradeOdds(vein.quality, rank);
+        const plain = (odds[0] + odds[1] + odds[2]) / odds.reduce((sum, chance) => sum + chance, 0);
+        const mined = await withDice(() => plain - 0.01, () => rig.harvest(vein.key, mountain));
+        assert.equal(mined.status, 200, JSON.stringify(mined.body));
+        grades.push(mined.body.material.replace(vein.gem, ''));
+      }
+      assert.deepEqual(grades, ['gem:', 'gem:flawless-']);
     }));
 
   test(`an Amber Tree ${where}: its Pine logs with its Amber beside them, in Logging`, () =>

@@ -2222,7 +2222,6 @@
 !/src/ui/localeFaces.js
 !/src/ui/lockpickDoor.js
 !/src/ui/lockpickWindow.js
-!/src/ui/lodeMapMark.js
 !/src/ui/lookSettings.js
 !/src/ui/lootBanner.js
 !/src/ui/lootTierMarks.js

@@ -1189,7 +1189,7 @@ export function drawEnhancedHud(vitals, heading01, dt = 0, opts = {}) {
   drawPartyMarks(opts.party ?? null, opts.playerXZ ?? null, heading01);   // COMPASS-PARTY
   drawShipMarks(opts.ships ?? null, opts.playerXZ ?? null, heading01);   // AUDIT NAV1: the sea's ships
   drawBoatMarks(opts.boats ?? null, opts.playerXZ ?? null, heading01);   // BOAT-MARK: my boats
-  drawNodeMarks(opts.nodes ?? null, opts.playerXZ ?? null, heading01);   // NODE-MARKS: the professions' nodes (PROF2: a Prospector's veins; PROF7: a Tracker's animals)
+  drawNodeMarks(opts.nodes ?? null, opts.playerXZ ?? null, heading01);   // NODE-MARKS: the professions' nodes (PROF7: a Tracker's animals)
 
   // THE TARGET, when there is one.
   const t = foeTarget();

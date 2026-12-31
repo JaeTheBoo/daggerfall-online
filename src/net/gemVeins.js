@@ -83,7 +83,7 @@ const favouringBest = (odds, share) =>
   ).map(({ weight }) => weight);
 
 /** A vein's odds of each grade at `rank`, in GEM_GRADES' order, in per cent. `qualityShare` is what a tool's Gem Quality
- *  adds to Flawless and Perfect. @param {GemQuality} vein @param {number} rank @param {number} [qualityShare] */
+ *  and a Gem Surveyor's perk add to Flawless and Perfect. @param {GemQuality} vein @param {number} rank @param {number} [qualityShare] */
 export function gradeOdds(vein, rank, qualityShare = 0) {
   const held = Math.min(ODDS_RANKS[ODDS_RANKS.length - 1], Math.max(ODDS_RANKS[0], rank));
   const next = Math.max(
@@ -117,8 +117,8 @@ export const gemsInVein = (kind, vein) => 1 + lowGemsIn(kind, vein);
 
 /**
  * What a vein of `kind` gives a gatherer of `rank`: its gem, and its extra ones, always Chipped or Flawed at the vein's
- * own odds of the two, all of one grade. A tool's Gem Yield adds `more` of them, and its Gem Quality raises the gem's own
- * grade. `dice()` is the service's, a unit a call: the gem's grade, then the extras'.
+ * own odds of the two, all of one grade. A tool's Gem Yield adds `more` of them, and its Gem Quality and a Gem Surveyor's perk raise the gem's
+ * own grade. `dice()` is the service's, a unit a call: the gem's grade, then the extras'.
  * @param {{ kind: string, vein: GemQuality, rank: number, more?: number, qualityShare?: number }} found @param {() => number} dice
  * @returns {{ gem: string, extra: string | null, extraQty: number }}
  */

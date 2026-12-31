@@ -10,9 +10,8 @@
 //     after a strike - each its pixel, its ore, its hours and its strikers;
 //     and the one this account found today.
 //   - THE WARNING, every client's own from the shared clock (the gate's
-//     omen's way, systems/gate/gateOmen.js): MOTHERLODE_WARN_S ahead of a rising
-//     - a Motherlode Sense's 30 minutes - a line in the chat; another as it
-//     breaks ground. Each said once a session.
+//     omen's way, systems/gate/gateOmen.js): a line in the chat MOTHERLODE_WARN_S
+//     ahead of a rising, and another as it breaks ground. Each said once a session.
 //   - THE WATCH: the relay's `k1` receipts this socket is handed (one every
 //     two minutes while the account moves in a town's cell - the relay's
 //     word on the pixel its pose stands in), the newest kept for each pixel
@@ -25,10 +24,10 @@
 import { readWatchReceipt } from './watchReceipt.js';
 import {
   motherlodeOpen,
-  motherlodeWarnS,
   motherlodeWatchOk,
   MOTHERLODE_STRIKERS,
   MOTHERLODE_SILVER,
+  MOTHERLODE_WARN_S,
 } from './motherlodeLaw.js';
 import { marksText } from './marksLaw.js';
 
@@ -180,10 +179,9 @@ export function createMotherlodeBook({
     read,
     /**
      * EVERY FRAME (the host's): the read when it is due - arrival, its five minutes, the UTC day's turn, another
-     * character or account - then the warnings and the risings said, and every change of standing handed on. `sense`
-     * whether this character's Mining stands under Motherlode Sense (30 minutes' warning).
+     * character or account - then the warnings and the risings said, and every change of standing handed on.
      */
-    tick({ sense = false } = {}) {
+    tick() {
       const t = nowS();
       const today = Math.floor(t / 86400);
       const m = meNow(),
@@ -197,13 +195,12 @@ export function createMotherlodeBook({
         (t - today * 86400) * 1000 >= turnMs &&
         nowMs() - askedAt >= MOTHERLODE_RETRY_MS;
       if (!busy && (nowMs() - readAt >= MOTHERLODE_READ_MS || turned || m !== readMe || c !== readChar)) void read();
-      const ahead = motherlodeWarnS(sense);
       for (const l of state.lodes) {
         if (state.day !== today) break;
         // AUDIT SILVER-WAYS D7: the names made only for a line said
         // FIELD BUGS 2026-10-12g LODE-MARK: never to an account whose Motherlode today is found - it stands for them nowhere
         if (state.found) break;
-        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {
+        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {
           said.add(`warn|${l.key}`);
           say(
             MOTHERLODE_TEXT.warn(
@@ -271,17 +268,6 @@ export function createMotherlodeBook({
         if (standing(l, t) || (said.has(`warn|${l.key}`) && t < l.opensAt && (l.struck ?? 0) < MOTHERLODE_STRIKERS))
           out.push(l);
       }
-      return out;
-    },
-    /** MINE-PERKS (Professions-Arc 43): what a Motherlode Sense's maps mark - every one of the day's still to rise or
-     *  standing, from the day's start, never once it is gone or spent nor after this account's find today (ui/lodeMapMark.js),
-     *  into `out` as standingAll's. */
-    sensedAll(out = []) {
-      meNow();
-      out.length = 0;
-      const t = nowS();
-      if (state.found || state.day !== Math.floor(t / 86400)) return out;
-      for (const l of state.lodes) if (t < l.closesAt && (l.struck ?? 0) < MOTHERLODE_STRIKERS) out.push(l);
       return out;
     },
     /** A lode by its node key. */

@@ -308,7 +308,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
   }
 
   function drawEdit() {
-    const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Surveyor's raise", class: 'short' });
+    const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Ore Surveyor's raise", class: 'short' });
     surveyorField.addEventListener('input', () => {
       draft.surveyor = surveyorField.value;
       checkEdit();
@@ -317,7 +317,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     fill(
       editBody,
       h('p', { class: 'dim', text: startWords }),
-      h('div', { class: 'actform' }, h('label', { hint: "A Surveyor's own veins find every rare ore this many times as often." }, "Surveyor's raise x", surveyorField)),
+      h('div', { class: 'actform' }, h('label', { hint: "An Ore Surveyor's veins on the land find every rare ore this many times as often." }, "Ore Surveyor's raise x", surveyorField)),
       h('p', { class: 'dim', text: 'An ore or tree node rolls its region\'s own first, highest tier first, each at its chance on the climates ticked.' }),
       h('p', { class: 'dim', text: 'A herb patch draws the region\'s herbs with its climate\'s, by rarity and weight, on the climates ticked.' }),
       (acrossShown = acrossPanel()),

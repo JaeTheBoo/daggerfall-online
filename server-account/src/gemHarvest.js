@@ -104,7 +104,7 @@ export async function gemHarvestReads(ctx, player, env) {
  * The gem node `n` names, by the law, or null where none stands there.
  * @param {{ kind: string, x?: number, y?: number, dungeon?: number, day: number, slot: number }} n a parsed node id
  * @param {{ seed: number, climate: number, region: number, confirmed: boolean, jungle: boolean, prospector: boolean, tables: any, rareShare?: number }} ground
- *   `prospector` whether the miner is one, who finds twice as many veins, `rareShare` what Rare spawns gave the node's roll
+ *   `prospector` whether the miner is a Gem Prospector, who finds twice as many veins, `rareShare` what Rare spawns gave the node's roll
  */
 export function gemNodeOf(n, ground) {
   if (n.kind === DEEP_GEM_VEIN)
@@ -122,16 +122,16 @@ export function gemNodeOf(n, ground) {
 
 /**
  * The goods of a gem node, in the shape a harvest's row keeps them: a vein's gem is what was mined, an Amber Tree's
- * Amber stands beside its logs, and the low gems come last. Its quality's tier sets the rank it
- * asks, and its experience is reckoned at the gatherer's own best tier. `tool` is what the equipped tool gives: a
- * Wood-Axe's Rare Finds counts for the Amber's grade. `dice()` is the service's, a unit a call.
+ * Amber stands beside its logs, and the low gems come last. Its quality's tier sets the rank it asks, and its experience
+ * is the gatherer's own best tier's. `tool` is what the equipped tool gives, a Wood-Axe's Rare Finds for the Amber's
+ * grade, and `bestGemShare` what a Gem Surveyor's perk adds to a vein's. `dice()` is the service's, a unit a call.
  * @param {{ kind: string }} n @param {NonNullable<ReturnType<typeof gemNodeOf>>} found
- * @param {{ rank: number, march: boolean, tideMult: number, tool?: ToolGifts }} worker @param {() => number} dice
+ * @param {{ rank: number, march: boolean, tideMult: number, tool?: ToolGifts, bestGemShare?: number }} worker @param {() => number} dice
  */
-export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIFTS }, dice) {
+export function gemHarvestGoods(n, found, { rank, march, tideMult, tool = NO_GIFTS, bestGemShare = 0 }, dice) {
   const moreShare = giftShare(tool, 'gemYield');
   const more = moreShare > 0 ? wholeYield(gemsInVein(found.gem, found.quality) * moreShare, dice()) : 0;
-  const qualityShare = giftShare(tool, n.kind === AMBER_TREE ? 'toolFinds' : 'gemQuality');
+  const qualityShare = n.kind === AMBER_TREE ? giftShare(tool, 'toolFinds') : giftShare(tool, 'gemQuality') + bestGemShare;
   const finds = gemFinds({ kind: found.gem, vein: found.quality, rank, more, qualityShare }, dice);
   const goods = {
     tier: found.quality.actTier,

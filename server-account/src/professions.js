@@ -115,7 +115,7 @@ import { stationSteps } from '../../src/net/fortLaw.js';   // SEAT2b part two (7
 import { fortTiersOf } from './seatForts.js';   // SEAT2b part two: the halls standing at the seat
 import { RAM_KIT } from '../../src/net/professionLaw.js';   // SEAT2b part two: a siege work's place in the Stores
 import { gathererChance } from '../../src/net/gathererLaw.js';
-import { SURVEYOR } from '../../src/net/professionLaw.js';   // MINE-PERKS: Mining 100's Surveyor (the Stonebreaker's id)
+import { minerPerks } from '../../src/net/miningPerks.js';
 import { trophyHunted } from '../../src/net/professionLaw.js';   // HUNTERS-MARK: a Trophy Hunter's clean pelt of a tier 5+ body
 import { CARRIED_MAX, DEPOSIT_MAX, CLAMP_ORDER, DEPOSIT_ORDERS, CARRIED_ROW_DAYS, heldOk, seenOk, depositOrderOk, looseOrder, LOOSE_ORIGIN, STATION_ORIGINS, WRIT_ORIGINS } from '../../src/net/bagLaw.js';   // BAG1: what a character carries, counted
 import { hallWrits, hallWritCountIn, hallWritId, hallHidden, HALL_WRIT_REP, memberWrit, memberWritId, MERIT_WRIT, chapterBandOf, chaptersSwitchOf, meritWeekOf, chapterFocusesOf, crackdownMerit, doctrineWritCount } from '../../src/net/npcChapterLaw.js';   // CHAP2a: a chapter's hall writs and what one pays its guild; CHAP3a: a member's own
@@ -694,13 +694,15 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const confirmed = deep ? dungeonJudged !== null && dungeonJudged.climate === climate && dungeonJudged.region === region
     : pixelJudged !== null;
   // a node's slots are its kind's count for the climate, a province's richness on read ground and the jungle's on its
-  // ground; a body has none (AUDIT 32 S2: its unchecked ground is never read). One law, the client's (nodeLaw.js nodeSlots)
-  if (!deep && !isBody && !isHaul && !gemNode && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
+  // ground; a body has none, its unchecked ground never read. One law, the client's (nodeLaw.js nodeSlots). A vein's are
+  // counted as it is worked out below, an Ore Prospector's twice as many
+  if (!deep && !isBody && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
 
   // THE TRACK it is worked under
   const row = trackRows[0] ?? null;
   const rank = rankOfXp(Number(row?.xp ?? 0));
   const specs = specsAt(row, nowS);
+  const miner = minerPerks(specs);
   const march = !deep && !isBody && confirmed && isMarch(region);
   // SEASON1 part two (9.3): the land's Tide this week, on confirmed ground alone - as the March's, so a region named
   // falsely earns no Harvest and dodges no Blight
@@ -745,9 +747,9 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // row the rare hides' day decides, so it is bounded by their three
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
   } else if (gemNode) {
-    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: specs[50] === 'prospector', tables, rareShare });
+    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: miner.moreGems, tables, rareShare });
     if (!found) return { error: 'bad-node' };
-    const goods = gemHarvestGoods(n, found, { rank, march, tideMult: tideYield(tide, 'tree'), tool }, () => dice(rand));
+    const goods = gemHarvestGoods(n, found, { rank, march, tideMult: tideYield(tide, 'tree'), tool, bestGemShare: miner.bestGemShare }, () => dice(rand));
     ({ tier, xpTier, material: key2, qty, gem, extra, extraQty } = goods);
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
     clean = n.kind === AMBER_TREE ? cutsOf(act, tier, specs[50] === 'lumberjack').clean : strikesOf(act, tier).clean;
@@ -785,11 +787,9 @@ export async function harvestNode(ctx, player, env, body = {}) {
     extra = secondHerb(tool, { day, climate, region, confirmed, tables, tier }, rank, () => dice(rand));
   } else {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
-    // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
-    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;
-    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables, rareShare })
+    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })
       : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })
-        : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed });
+        : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed, prospector: miner.moreOre });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
@@ -797,14 +797,14 @@ export async function harvestNode(ctx, player, env, body = {}) {
     clean = s.clean;
     const oreShare = giftShare(tool, 'oreYield');
     if (n.kind === 'boulder') {
-      const y = boulderYield({ roll: roll(BOULDER_YIELD[0], BOULDER_YIELD[1]), march, cut: clean || specs[100] === SURVEYOR, tideMult: tideYield(tide, 'boulder'), yieldShare: oreShare }, dice(rand));
+      const y = boulderYield({ roll: roll(BOULDER_YIELD[0], BOULDER_YIELD[1]), march, cut: clean, tideMult: tideYield(tide, 'boulder'), yieldShare: oreShare }, dice(rand));
       key2 = y.material;
       qty = y.qty;
     } else {
       key2 = found.material;
-      qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein'), yieldShare: oreShare, deepShare: giftShare(tool, 'deepVeins') }, dice(rand));
-      // a gem while gem veins are shut: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
-      if ((await gemSwitches(ctx)).gemVeins !== 'on') gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
+      qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, march, tideMult: tideYield(tide, 'vein'), yieldShare: oreShare, deepShare: giftShare(tool, 'deepVeins') }, dice(rand));
+      // a gem while gem veins are shut: each strike on the glint a chance (a Gem Prospector's x2), on read ground - one at most
+      if ((await gemSwitches(ctx)).gemVeins !== 'on') gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: miner.moreGems }, () => dice(rand));
     }
   }
   if (!key2) return { error: 'bad-node' };

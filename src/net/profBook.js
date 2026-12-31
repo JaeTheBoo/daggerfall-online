@@ -567,7 +567,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (!t) return { profession: p, xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null };
       // AUDIT MINE-PERKS (the cold pass, 4): A CHANGE OF MIND COME DUE - the service stands a track under its paid
       // change once the week is out (professionLaw.js specsAt), while the book kept the choice it last heard until the
-      // next read: a respec to or from a choice that changes what stands (Mining's Surveyor, Herbalism's Seasonal Eye)
+      // next read: a respec to or from a choice that changes what stands (Mining's perks, Herbalism's Seasonal Eye)
       // stood one table on the screen and the service rolled the other. The change applied here, once, on the shared clock.
       const r = t.respec;
       if (r && (r.rank === 50 || r.rank === 100) && Number.isFinite(r.at) && now() >= r.at * 1000) {

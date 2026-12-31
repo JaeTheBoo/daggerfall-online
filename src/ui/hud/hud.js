@@ -63,7 +63,7 @@ import { ToolTip } from '../toolTip.js';
 import { PARTY_GREEN } from '../../net/social.js';   // COMPASS-PARTY: the one green a party is drawn in
 import { nodeMarkRgb } from '../nodeMarks.js';   // NODE-MARKS: a profession's nodes in its own colour
 import { BOAT_MARK_RGB, BOAT_GLYPH_W, BOAT_GLYPH_ROWS } from '../boatMarks.js';   // BOAT-MARK: my boats, a sail over a hull
-// NODE-MARKS: PROF2's Prospector's veins were drawn here in one copper; every profession's nodes are drawn in their own now.
+// NODE-MARKS: every profession's nodes are drawn in their own now.
 
 export const COMPASS_BOX_OUTLINE = 2;
 export const COMPASS_BOX_INTERIOR = 64;
@@ -856,7 +856,7 @@ export function drawHud(renderer, canvas, art, vitals, heading01, dt = 0,
   const { bw, bh } = drawCompassStrip(renderer, art, bx, by, s, heading01);
   lastCompassBox = { x: bx, y: by - DETECT_MARKER_H * s, w: bw, canvas };   // NOTICE-PANEL: over its Detect row
   drawArrowCount(renderer, canvas, font, vitals, weaponSheathed, { bw, bh }, s);
-  // NODE-MARKS: every profession's nodes near (a Prospector's veins, 500 m; a Tracker's animals, 100 m) - FIRST, so the
+  // NODE-MARKS: every profession's nodes near (a Tracker's animals, 100 m) - FIRST, so the
   drawNodeCompassMarks(renderer, nodes, playerXZ, heading01, { bx, by, bw, s });   // AUDIT: Detect markers, the party and the ships stand over them
   drawBoatCompassMarks(renderer, boats, playerXZ, heading01, { bx, by, bw, s });   // BOAT-MARK: my boats - over the nodes, under the live marks
   // X4: DrawTrackedObjects (HUDCompass.cs:198-217), AFTER the box -

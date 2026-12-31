@@ -13,13 +13,14 @@ import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, MAX_MAP_PIXEL_X, MAX_MAP_PIXE
 import { SEASONS, seasonValue, dateFromClassicMinutes } from '../systems/gameDate.js';
 import {
   herbKey, materialOf, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
-  DEEP_DELVER_MULT, GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
+  GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
   HIDE_YIELD, ACT_YIELD_MAX, PART_CHANCE, BUTCHERY,
   PEARL, SLAUGHTERFISH_SCALES, SCHOOL_FISH, FISH_CHANCE,   // PROF8
 } from './professionLaw.js';
 import { MARCH_REGIONS, isMarch } from './kingdomLaw.js';
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
 import { richness } from './provinceNodes.js';
+import { PROSPECTOR_VEINS } from './miningPerks.js';
 import { regionalDraws, regionHerbs, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { HERB_TABLES, VEIN_TABLES, WOOD_TABLES, SURFACE_WEIGHT_SCALE, COMMON_DEFAULTS } from './commonNodes.js';
 import { NODE_TIER_WEIGHTS, UNREAD_HERB_TIER, PINE_WOOD, PINE_SHARE, drawEntry, drawHerb, herbDrawsOn, needsPine } from './commonDraws.js';
@@ -301,8 +302,12 @@ export function drawFromTable(table, u, v, cap = 7, scale = UNSCALED) {
   const drawn = drawEntry(table.map((key) => ({ material: key, tier: tierOfKey(key), weight: scale[key] ?? 1 })), u, v, cap);
   return drawn && { tier: drawn.tier, material: drawn.material };
 }
-/** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'). */
-export const veinSlots = ({ climate, region = null, confirmed = false }) => nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed });
+/** How many times as many veins stand for the miner. @param {boolean} prospector whether they are an Ore Prospector */
+const prospected = (prospector) => (prospector ? PROSPECTOR_VEINS : 1);
+/** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'), and
+ *  twice that for an Ore Prospector. */
+export const veinSlots = ({ climate, region = null, confirmed = false, prospector = false }) =>
+  nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed }) * prospected(prospector);
 /**
  * The regional material a node stands, if any: each of its ground's regional draws (regionalNodes.js regionalDraws),
  * highest tier first, on the node's own roll for that material. Null where every draw misses.
@@ -317,14 +322,14 @@ function regionalFind(kind, { x, y, seed, slot, climate, region, surveyed = fals
 /**
  * ONE VEIN of a pixel's day: its law point (`u`, `v`), its tier and metal. On read ground its region's rare ores are
  * rolled first (regionalFind: `regional` true), then its climate's common table in `tables` (commonNodes.js). On ground
- * the game server could not read, only the common table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - a Surveyor's own vein
- * (Mining 100, professionLaw SURVEYOR) - finds them the tables' `surveyor` times as often, and `rareShare` is what Rare
- * spawns adds to that. Null where the climate holds no veins, or past the day's slots.
- * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean, tables?: RegionalTables, rareShare?: number }} p
+ * the game server could not read, only the common table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - an Ore Surveyor's
+ * own vein (miningPerks.js) - finds them the tables' `surveyor` times as often, and `rareShare` is what Rare spawns adds
+ * to that. Null where the climate holds no veins, or past the day's slots, of which a `prospector` has twice as many.
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, prospector?: boolean, surveyed?: boolean, tables?: RegionalTables, rareShare?: number }} p
  */
-export function vein({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, surveyed = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
+export function vein({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, prospector = false, surveyed = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
   const table = /** @type {readonly import('./commonNodes.js').CommonMaterial[] | null} */ (climateTable('vein', climate, tables));
-  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;
+  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed, prospector })) return null;
   const u = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 2);
   const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;
@@ -350,18 +355,18 @@ export function boulders(p) {
   for (let slot = 0; slot < nodeSlots('boulder', p); slot++) { const n = boulder({ ...p, slot }); if (n) out.push(n); }
   return out;
 }
-/** How many veins a dungeon holds on a day: 1 + hash % 4. */
-export const dungeonVeinCount = (dungeon, day) => 1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);
+/** How many veins a dungeon holds on a day: 1 + hash % 4, and twice that for an Ore Prospector. */
+export const dungeonVeinCount = (dungeon, day, prospector = false) => (1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX)) * prospected(prospector);
 /**
  * ONE DUNGEON VEIN of a day: its tier (3-6 by the weights), its metal, and where it stands - `marker` in [0, 1) picks
  * one of the dungeon's foe markers, `bearing` in [0, 2 pi) the ray's heading from it. A dungeon the server has not
  * confirmed draws over the deep veins' whole table, bounded by the account's four such veins a day (professionLaw.js
  * DEEP_UNCONFIRMED_PER_DAY). Only the climate's own ore (deepClimateOres) waits on the judge's reading of the dungeon's
  * place.
- * @param {{ dungeon: number, day: number, slot: number, climate: number, confirmed?: boolean }} p
+ * @param {{ dungeon: number, day: number, slot: number, climate: number, confirmed?: boolean, prospector?: boolean }} p
  */
-export function dungeonVein({ dungeon, day, slot, climate, confirmed = false }) {
-  if (!dungeonOk(dungeon) || slot >= dungeonVeinCount(dungeon, day)) return null;
+export function dungeonVein({ dungeon, day, slot, climate, confirmed = false, prospector = false }) {
+  if (!dungeonOk(dungeon) || slot >= dungeonVeinCount(dungeon, day, prospector)) return null;
   const table = confirmed ? dungeonVeinTable(climate) : DUNGEON_VEINS;
   const d = drawFromTable(table, unit('dvein', dungeon, 0, day, slot, 3), unit('dvein', dungeon, 0, day, slot, 4));
   if (!d) return null;
@@ -369,7 +374,7 @@ export function dungeonVein({ dungeon, day, slot, climate, confirmed = false }) 
 }
 export function dungeonVeins(p) {
   const out = [];
-  for (let slot = 0; slot < dungeonVeinCount(p.dungeon, p.day); slot++) { const n = dungeonVein({ ...p, slot }); if (n) out.push(n); }
+  for (let slot = 0; slot < dungeonVeinCount(p.dungeon, p.day, p.prospector); slot++) { const n = dungeonVein({ ...p, slot }); if (n) out.push(n); }
   return out;
 }
 
@@ -451,7 +456,7 @@ export function gemOf({ kind, climate }, u) {
   return list ? list[Math.min(list.length - 1, Math.floor(u * list.length))] : null;
 }
 /**
- * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Prospector -
+ * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Gem Prospector -
  * on ground the game server read; one gem at most, beside the ore. `dice()` the service's, a unit a call. A dungeon
  * vein's on anyone's word: its gem is the Diamond in every dungeon (DUNGEON_GEM), no climate's claim, and the four veins
  * a day in unconfirmed dungeons bound it with the ore.
@@ -563,21 +568,19 @@ export function herbYield({ roll, common = false, gardener = false, seasonMult =
 export const VEIN_YIELD = Object.freeze([2, 3]);
 export const BOULDER_YIELD = Object.freeze([3, 5]);
 /**
- * A VEIN'S YIELD, in PROF0 6's order: the base roll; a Deep Delver's dungeon vein x2 (MINE-PERKS; x1.5 until then); a march's +25% (a surface vein
- * on a confirmed pixel - the caller's `march`); the fraction a chance. The act moves no ore (its step waits for
- * PROF3's quality - PROF0 23). The Pick-Axe's Ore Yield (`yieldShare`), and its Deep Veins in a dungeon (`deepShare`), add
- * to a Deep Delver's own.
+ * A VEIN'S YIELD, in PROF0 6's order: the base roll, with the Pick-Axe's Ore Yield (`yieldShare`) and in a dungeon its Deep
+ * Veins (`deepShare`); a march's +25% (a surface vein on a confirmed pixel - the caller's `march`); the fraction a
+ * chance. The act moves no ore.
  */
-export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {
-  let y = roll * ((deep && deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));
+export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {
+  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));
   if (march) y *= MARCH_MULT;
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   return Math.max(1, wholeYield(y, chance));
 }
 /**
- * A BOULDER'S YIELD: `{ material, qty }` - the base roll, the tool's Ore Yield and a march's +25% of Rough Stone; a clean finish (or a
- * Surveyor - the Stonebreaker until MINE-PERKS - always) cuts it at the rock, two to one, into Cut Stone (at least one). One chance, the service's, for
- * whichever fraction is left last.
+ * A BOULDER'S YIELD: `{ material, qty }` - the base roll, the tool's Ore Yield and a march's +25% of Rough Stone; a clean finish cuts it at
+ * the rock, two to one, into Cut Stone (at least one). One chance, the service's, for whichever fraction is left last.
  */
 export function boulderYield({ roll, march = false, cut = false, tideMult = 1, yieldShare = 0 }, chance) {
   let y = roll * (1 + yieldShare);

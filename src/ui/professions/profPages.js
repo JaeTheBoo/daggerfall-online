@@ -22,10 +22,11 @@ import {
   STORES_MAX, ARCANE_ESSENCE,   // AUDIT PROF-541 B8: a disenchant's room in the Stores
   smeltRecipe,   // CRAFT1: a chain's works said
   trackOf, disciplinesOf, disciplineName,
-  SURVEYOR, specOf,   // MINE-PERKS: Mining 100's Surveyor, whose own word witnesses the ground; its name, the card's
+  specOf,
   craftLimitOf,   // CRAFT-LIMIT-SAID: the crafter's limit over a track, as the service's decisions bind it
   craftPlaceHoldersOf,
 } from '../../net/professionLaw.js';
+import { ORE_SURVEYOR } from '../../net/miningPerks.js';
 import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SAID: the Firmament's hand on a craft's XP, as the service applies it
 import { firmamentStats } from '../../systems/firmamentLive.js';   // CRAFT-LIMIT-SAID: the stars in force
 import {
@@ -489,9 +490,9 @@ export const gatherHow = (id) => (id === 'herbalism' ? t('prof.page.how.herbalis
 export const MINING_GROUND_LINE = 'Veins hold their climate\'s metals everywhere. Rare ores appear only in the lands known for them. Deep veins in dungeons hold any of their ores. Point at ground on the world map to see its ores.';
 /** L10N4: MINING_GROUND_LINE in the player's language. */
 export const miningGroundLine = () => t('prof.page.how.miningGround', MINING_GROUND_LINE);
-/** What the line above means for a Surveyor (net/nodeLaw.js vein `surveyed`): said under it, theirs alone. */
+/** What the line above means for an Ore Surveyor (net/nodeLaw.js vein `surveyed`): said under it, theirs alone. */
 export const MINING_SURVEYOR_LINE = 'As a {name}, you find rare ores twice as often in your veins.';
-export const miningSurveyorLine = () => t('prof.page.how.miningSurveyor', MINING_SURVEYOR_LINE, { name: specOf('mining', 100, SURVEYOR)?.name ?? '' });
+export const miningSurveyorLine = () => t('prof.page.how.miningSurveyor', MINING_SURVEYOR_LINE, { name: specOf('mining', 100, ORE_SURVEYOR)?.name ?? '' });
 /** How Hunting is practised, as the page says it. */
 export const huntingHow = () => t('prof.page.how.hunting', 'With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass\'s list also lets you search it.');
 /** TOOL-SAID: the empty Stores say where their goods come from - a node's act (TOOL-USE: the key's, or the tool's Use

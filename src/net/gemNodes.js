@@ -5,6 +5,7 @@
 // Both ends work a node out from its id by this law, so the service knows each one is real. Pure.
 import { TREE_GEM, DUNGEON_VEIN_GEM, GEM_DEFAULTS, amberShare, gemsOnGround } from './gemTables.js';
 import { gemQualityAt } from './gemVeins.js';
+import { PROSPECTOR_VEINS } from './miningPerks.js';
 import { dungeonOk, nodeRoll, nodeSlots } from './nodeLaw.js';
 import { richness } from './provinceNodes.js';
 import { PINE_WOOD, pickByWeight } from './commonDraws.js';
@@ -21,8 +22,6 @@ const ROLL = Object.freeze({ east: 1, north: 2, gem: 3, quality: 4, count: 5 });
 /** A dungeon's rolls stand on its id alone: it has no second coordinate. */
 const NO_ROW = 0;
 const UNITS = 2 ** 32;
-/** How many times as often a Prospector finds a gem vein, on the surface and in a dungeon. */
-const PROSPECTOR_VEINS = 2;
 /** The narrowest edge of a square a node keeps clear of, as a share of the square. */
 const EDGE = 0.04;
 
@@ -58,8 +57,7 @@ function nodeAt(kind, { x, y, day, seed = day, rareShare = 0 }, slot, gem) {
 }
 
 /** How many gem veins a square stands: its climate's average times its province's richness in veins, and twice that for a
- *  Prospector, or none where its
- *  region holds no gem on that climate. @param {GemGround} ground */
+ *  Gem Prospector, or none where its region holds no gem on that climate. @param {GemGround} ground */
 export function gemVeinCount({
   x,
   y,

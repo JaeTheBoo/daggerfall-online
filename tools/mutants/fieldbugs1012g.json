@@ -319,8 +319,8 @@
   {
     "name": "LODE-MARK-a-finder-told",
     "file": "src/net/motherlodeBook.js",
-    "old": "        if (state.found) break;\n        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
-    "new": "        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
+    "old": "        if (state.found) break;\n        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
+    "new": "        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]

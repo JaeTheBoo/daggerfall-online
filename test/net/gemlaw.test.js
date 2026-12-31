@@ -306,7 +306,7 @@ test('the code stands about one gem vein for every sixteen ore veins of a climat
   assert.equal(GEM_DEFAULTS.dungeon, 1 / 32);
 });
 
-test('a Prospector finds twice as many veins on the surface and in a dungeon, every one another miner sees among them', () => {
+test('a Gem Prospector finds twice as many veins on the surface and in a dungeon, every one another miner sees among them', () => {
   for (const [where, { left, top, climate, region }] of PLACES) {
     const [plain, prospected] = [false, true].map((prospector) =>
       pixels(left, top).map((square) =>

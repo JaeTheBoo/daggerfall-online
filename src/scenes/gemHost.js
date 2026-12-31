@@ -5,6 +5,7 @@
 // among its square's own models, or among its dungeon's moving ones, so the hosts draw it with no arm of their own.
 import { DEEP_GEM_VEIN, GEM_VEIN, dungeonGemVein, gemVeins } from '../net/gemNodes.js';
 import { gemMaterial } from '../net/gemVeins.js';
+import { minerPerks } from '../net/miningPerks.js';
 import { dungeonNodeKey, nodeKey } from '../net/nodeLaw.js';
 import { spawnShareFor } from '../net/toolGifts.js';
 import { hashKey } from '../net/wire.js';
@@ -38,11 +39,8 @@ import { hash32 } from '../world/blockHash.js';
 import { trs } from '../world/mat4.js';
 import { groundAt } from '../world/terrain/terrainNature.js';
 import {
-  DEEP_DELVER_M,
   DUNGEON_SKIP,
   PICK_HAND,
-  PROSPECT_DEEP_M,
-  PROSPECT_M,
   nodePlacer,
   pickHandFrame,
 } from './mineHost.js';
@@ -132,9 +130,9 @@ export function gemVeinPlan({ node, taken, counting, rank, pick, full }) {
   return { ...plan, rest: t('gather.gem.rank', 'Mining {rank}', { rank }), ready: true };
 }
 
-/** Whether the player chose Prospector, by the host's reader of a profession's choices.
+/** Whether the player is a Gem Prospector, by the host's reader of a profession's choices.
  *  @param {((profession: string) => Record<number, string | null>) | undefined} specs */
-const isProspector = (specs) => specs?.('mining')?.[50] === 'prospector';
+const isProspector = (specs) => minerPerks(specs?.('mining')).moreGems;
 
 /**
  * The gem veins' kind in the gathering host.
@@ -225,14 +223,7 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       }));
     },
     gone,
-    mark(node, { specs }) {
-      if (gone(node)) return null;
-      const size = { w: ROCK_WIDTH * scaleOf(node), h: ROCK_HEIGHT * scaleOf(node) };
-      const specialisation = specs('mining')[50];
-      const isDeep = node.what === DEEP_GEM_VEIN;
-      if (isDeep && specialisation === 'deep-delver') return { ...size, reach: DEEP_DELVER_M };
-      return isProspector(specs) ? { ...size, reach: isDeep ? PROSPECT_DEEP_M : PROSPECT_M } : size;
-    },
+    mark: (node) => (gone(node) ? null : { w: ROCK_WIDTH * scaleOf(node), h: ROCK_HEIGHT * scaleOf(node) }),
     overworldOne: gemNodeName,
     ownMark: () => GEM_MARK,
     nodeName: gemNodeName,

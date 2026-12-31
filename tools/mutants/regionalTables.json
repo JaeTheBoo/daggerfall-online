@@ -364,8 +364,8 @@
   {
     "name": "REGIONAL-TABLES-the-service-s-vein-the-code-s",
     "file": "server-account/src/professions.js",
-    "old": "    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables, rareShare })",
-    "new": "    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, rareShare })",
+    "old": "const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })",
+    "new": "const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, rareShare })",
     "tests": [
       "test/server/gather_tables.test.js"
     ],

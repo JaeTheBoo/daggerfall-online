@@ -279,7 +279,7 @@ list leaves out. A share holds on ground the game server read; elsewhere a vein 
 A herb's share counts every herb as in season.
 
 **An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code, or
-Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each region,
+Edit from this on a version in the log, starts it again. It holds the Ore Surveyor's raise and a section for each region,
 which opens to list what the region holds: its ores, trees and herbs. A region past the Bay says so. Save opens when
 the edit is whole, changes something and has a note.
 

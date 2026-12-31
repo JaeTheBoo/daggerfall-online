@@ -20,7 +20,7 @@ export const HALF_SHARE = 0.5;
 /** The chance a node of a main source is the material, by the material's tier: each tier up halves it. A region that
  *  holds an ore at its tier's chance or more is a main source of it (mainSourceOres). */
 export const REGIONAL_TIER_CHANCE = Object.freeze({ 4: 1 / 10, 5: 1 / 20, 6: 1 / 40 });
-/** A Surveyor finds the regional ores in their own veins this many times as often. */
+/** An Ore Surveyor finds the regional ores in their own veins this many times as often. */
 export const SURVEYOR_REGIONAL_MULT = 2;
 
 // The Bay's regions that are homes, by their index in REGION_NAMES
@@ -149,7 +149,7 @@ function homesOfTheCode() {
 }
 
 /**
- * A whole set of gathering tables: a Surveyor's raise, each region that holds a resource, in map order, each climate's
+ * A whole set of gathering tables: an Ore Surveyor's raise, each region that holds a resource, in map order, each climate's
  * common tables (commonNodes.js) and the gem table (gemTables.js).
  * @typedef {{ surveyor: number, regions: readonly RegionHome[], common: import('./commonNodes.js').CommonTables, gems: import('./gemTables.js').GemTables }} RegionalTables
  */
@@ -177,9 +177,9 @@ function heldOn(kind, climate, region, tables) {
 /** The regional materials a node of `kind` on ground of `climate` and `region` rolls before its base table, highest tier
  * first, each with its chance and its own roll's index.
  * @param {'vein' | 'tree'} kind @param {number} climate @param {number | null} region
- * @param {boolean} [surveyed] a Surveyor's own vein: every chance the tables' `surveyor` times
+ * @param {boolean} [surveyed] an Ore Surveyor's own vein: every chance the tables' `surveyor` times
  * @param {RegionalTables} [tables] the tables the roll draws by
- * @param {number} [rareShare] what Rare spawns adds, beside a Surveyor's own raise: 0.2 for a fifth of the chance
+ * @param {number} [rareShare] what Rare spawns adds, beside an Ore Surveyor's own raise: 0.2 for a fifth of the chance
  * @returns {Array<{ material: string, tier: number, chance: number, index: number }>}
  */
 export function regionalDraws(kind, climate, region, surveyed = false, tables = REGIONAL_DEFAULTS, rareShare = 0) {
@@ -217,7 +217,7 @@ export const regionHerbs = (climate, region, tables = REGIONAL_DEFAULTS) =>
 
 /** The tiers the regional layer rolls: the rarest three. */
 const REGIONAL_TIERS = Object.freeze([4, 5, 6]);
-/** The most a Surveyor's own veins may raise the regional chances. */
+/** The most an Ore Surveyor's own veins may raise the regional chances. */
 export const SURVEYOR_MULT_MOST = 4;
 const CLIMATE_IDS = Object.freeze(Object.values(CLIMATES));
 
@@ -270,7 +270,7 @@ function savedRegion(saved, dropsStale) {
 /**
  * Tables as staff saved them, in REGIONAL_DEFAULTS' shape (a material's tier read off the material), checked and frozen:
  * the regions in map order, a region with nothing left out, and the code's own common or gem tables where none were saved.
- * Null where any part is out of bounds: a Surveyor's raise outside 1 to SURVEYOR_MULT_MOST, a region twice or past the
+ * Null where any part is out of bounds: an Ore Surveyor's raise outside 1 to SURVEYOR_MULT_MOST, a region twice or past the
  * map's, a resource out of bounds (savedResource) or twice in its region, or common or gem tables out of bounds
  * (commonNodes.js commonTablesOf, gemTables.js gemTablesOf). A version saved before herbs drew by weight keeps all but its STALE herb rows.
  * @param {unknown} raw @returns {RegionalTables | null}

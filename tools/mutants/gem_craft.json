@@ -717,8 +717,8 @@
   {
     "name": "GEM-CRAFT-a-prospector-refused",
     "file": "server-account/src/professions.js",
-    "old": "    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: specs[50] === 'prospector', tables, rareShare });",
-    "new": "    const found = gemNodeOf(n, { seed, climate, region, confirmed, jungle: jungleSaid, prospector: false, tables, rareShare });",
+    "old": "prospector: miner.moreGems, tables, rareShare });",
+    "new": "prospector: false, tables, rareShare });",
     "tests": [
       "test/server/gemharvest.test.js"
     ],

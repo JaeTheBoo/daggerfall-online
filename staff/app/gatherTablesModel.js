@@ -200,7 +200,7 @@ export function tablesOfDraft(draft, surveyorMost) {
   const faults = [];
   // an empty field is 0, under the bound
   const surveyor = Number(draft.surveyor);
-  if (!(surveyor >= 1 && surveyor <= surveyorMost)) faults.push(`The Surveyor's raise must be from 1 to ${surveyorMost}.`);
+  if (!(surveyor >= 1 && surveyor <= surveyorMost)) faults.push(`The Ore Surveyor's raise must be from 1 to ${surveyorMost}.`);
   const regions = [];
   for (const home of draft.regions) {
     if (!home.resources.length) continue;
@@ -454,7 +454,7 @@ const addedWords = (resource) =>
  */
 export function tablesChanges(before, after, names) {
   const lines = [];
-  if (before.surveyor !== after.surveyor) lines.push(`The Surveyor's raise: x${before.surveyor} to x${after.surveyor}.`);
+  if (before.surveyor !== after.surveyor) lines.push(`The Ore Surveyor's raise: x${before.surveyor} to x${after.surveyor}.`);
   const nameOf = (/** @type {any} */ resource) => (resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material));
   // a region may grow one herb at two rarities: its line names which
   const resourceName = (/** @type {any} */ resource) => (resource.kind === 'herb' ? `${nameOf(resource)} (${rarityWords(resource.tier)})` : nameOf(resource));

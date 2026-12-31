@@ -22,6 +22,7 @@ import { createGatherHost, storesLine } from '../../src/scenes/gatherHost.js';
 import { harvestHauls, haulWords } from '../../src/ui/haulCards.js';
 import { AMBER_TREE, DEEP_GEM_VEIN, GEM_VEIN, amberTrees, dungeonGemVein, gemVeins } from '../../src/net/gemNodes.js';
 import { GEM_QUALITIES, UNKNOWN_GEM_TYPES } from '../../src/net/gemVeins.js';
+import { GEM_PROSPECTOR, ORE_PROSPECTOR } from '../../src/net/miningPerks.js';
 import { unknownGemName } from '../../src/net/unknownGemLaw.js';
 import { nodeKey, parseNodeKey, trees, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { CLIMATES, REGION_NAMES, regionOfTheatre } from '../../src/formats/mapsTables.js';
@@ -302,7 +303,7 @@ test('a page told of no gem veins stands none', async () => {
   host.dispose();
 });
 
-test("a Prospector's page stands the veins a Prospector alone finds, on a square and in a dungeon", async () => {
+test("a Gem Prospector's page stands the veins a Gem Prospector alone finds, on a square and in a dungeon", async () => {
   const [, square] = VEIN_SQUARES[1];
   const entry = {
     ...groundOf(STONE),
@@ -316,7 +317,7 @@ test("a Prospector's page stands the veins a Prospector alone finds, on a square
   const law = { x: square.px, y: square.py, ...square, day: DAY, confirmed: true };
   const wanted = gemVeins({ ...law, prospector: true }).length;
   assert.ok(wanted > gemVeins(law).length);
-  const { host } = hostOf(bookOf({ spec: 'prospector' }), entry, square);
+  const { host } = hostOf(bookOf({ spec: GEM_PROSPECTOR }), entry, square);
   host.onBuilt(entry);
   await tick();
   assert.equal(host.nodesOf(square.px, square.py).length, wanted);
@@ -331,7 +332,7 @@ test("a Prospector's page stands the veins a Prospector alone finds, on a square
     gemVeinKind({ book: bookOf() }).dungeonNodesOf?.(
       /** @type {any} */ ({ dungeon: own, ...deep, specs: () => ({ 50: spec, 100: null }) }),
     );
-  assert.deepEqual([veinsFor(null)?.length, veinsFor('prospector')?.length], [0, 1]);
+  assert.deepEqual([null, ORE_PROSPECTOR, GEM_PROSPECTOR].map((spec) => veinsFor(spec)?.length), [0, 0, 1]);
 });
 
 /** A dungeon with a Diamond vein today. */

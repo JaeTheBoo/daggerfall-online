@@ -13,7 +13,6 @@ import {
   RESPEC,
   SPECIALISATIONS,
   SPEC_RANKS,
-  SURVEYOR,
   TIER_RANKS,
   disciplineName,
   disciplinesOf,
@@ -23,6 +22,7 @@ import {
   specTrialShown,
   trackOf,
 } from '../../net/professionLaw.js';
+import { minerPerks } from '../../net/miningPerks.js';
 import { firmamentStats } from '../../systems/firmamentLive.js';
 import { intlLocale, t } from '../../systems/textManager.js';
 import { getPref, setPref } from '../../systems/uiPrefs.js';
@@ -282,7 +282,7 @@ function howWords(track) {
       return [
         gatherHow(selected),
         miningGroundLine(),
-        ...(track.specs?.[100] === SURVEYOR ? [miningSurveyorLine()] : []),
+        ...(minerPerks(track.specs).rareOres ? [miningSurveyorLine()] : []),
       ];
     case 'enchanting':
       return [ENCHANTING_HOW(enchantDiscountPct(track.rank, track.specs?.[50] ?? null))];

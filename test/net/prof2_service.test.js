@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { veins, boulders, dungeonVeins, nodeKey, dveinKey } from '../../src/net/nodeLaw.js';
 import { xpForRank, glintsMax, harvestXp, rankOfXp, SMELT_MAX, STORES_MAX } from '../../src/net/professionLaw.js';
+import { ORE_PROSPECTOR, ORE_SURVEYOR } from '../../src/net/miningPerks.js';
 import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -123,7 +124,7 @@ test('PROF2 service: the Pick-Axe\'s report, bounded - clean only with every str
   clock(NOON);
 });
 
-test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish, or a Stonebreaker always, cuts it at the rock into Cut Stone at two to one', async () => {
+test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish cuts it at the rock into Cut Stone at two to one', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const b = boulders({ x: 400, y: 200, day: today(), climate: MOUNTAIN });
@@ -139,9 +140,9 @@ test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish, or a 
   assert.ok(c.body.qty >= 1 && c.body.qty <= 3, 'three to five, halved');
   assert.equal(c.body.xp, 22);
   const sb = await s.seated('Sten');
-  s.setXp(sb, xpForRank(100), 'mining', { spec100: 'stonebreaker' });
+  s.setXp(sb, xpForRank(100), 'mining', { spec100: ORE_SURVEYOR });
   const d = await s.call('/v1/prof/harvest', stone(sb, 400, 2, { glints: 0 }), sb.secret);
-  assert.equal(d.body.material, 'stone:cut', 'a Stonebreaker cuts it always');
+  assert.equal(d.body.material, 'stone:rough', 'no perk cuts it');
   // the Mountain's three boulders a day - the third quarried, a fourth no node
   assert.equal(b.length, 3);
   assert.equal((await s.call('/v1/prof/harvest', stone(mac, 400, 2, { glints: 0 }), mac.secret)).status, 200, 'the third slot');
@@ -206,18 +207,18 @@ test('PROF2 service: a gem while gem veins are shut - a strike on the glint a ch
   assert.ok(s.stores(full, f.body.material)[0][1] >= 2, 'the ore still given');
 });
 
-test('PROF2 service: Deep Delver\'s dungeon veins yield double (MINE-PERKS; half again until then); the Mining day past 60 credited (CAP-OFF), and a fifth vein in a dungeon nobody has vouched for still refused', async (t) => {
+test('PROF2 service: a dungeon\'s vein yields three at most, whatever the miner\'s perk; the Mining day past 60 credited (CAP-OFF), and a fifth vein in a dungeon nobody has vouched for still refused', async (t) => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, xpForRank(100), 'mining', { spec50: 'deep-delver' });
-  // the service's dice at their highest: the roll 3, x2 = 6 (3 without the specialisation) - PIN MOVED (MINE-PERKS): x1.5's 4.
+  s.setXp(mac, xpForRank(100), 'mining', { spec50: ORE_PROSPECTOR });
+  // the service's dice at their highest: the roll 3.
   // Four dungeons: an account works no more a day in dungeons nobody has vouched for (AUDIT 29 A5).
   const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
   t.mock.method(globalThis.crypto, 'getRandomValues', (b) => (b.byteLength === 4 ? b.fill(0xff) : real(b)));
   for (let id = 100; id < 104; id++) {
     const r = await s.call('/v1/prof/harvest', { character: mac.character, node: dveinKey({ dungeon: id, day: today(), slot: 0 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: {}, at: _now - 2, rid: rid() }, mac.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.qty, 6, 'three, x2');
+    assert.equal(r.body.qty, 3);
   }
   s.raw.prepare(`INSERT INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, at, rid, n)
     SELECT ?, 'vein:1:1:' || ? || ':' || value, 'ore', ?, ?, 'mining', 'metal:iron', 1, 1, ?, 'fill' || value, 'x' FROM json_each(?)`)

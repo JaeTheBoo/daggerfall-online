@@ -83,8 +83,8 @@
   {
     "name": "TIDE2-yield-veinYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * ((deep && deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * ((deep && deepDelver ? DEEP_DELVER_MULT : 1) + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]

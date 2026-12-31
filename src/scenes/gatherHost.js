@@ -99,10 +99,10 @@ export const CAST_HANDBACK_MS = 1000;
 /** The day's chip stays this long after an act or a look (s). */
 const CHIP_S = 6;
 /** NODE-MARKS: the compass marks every standing node within this many metres of the player (a kind's `reach` past it -
- *  a Prospector's veins, PROF0 3.3), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
+ *  a Motherlode's), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
 export const NODE_MARK_M = 150;
 export const NODE_MARK_MAX = 16;
-/** The most marks with a Keen Eye tool equipped, whose nodes stand in four times the ground: a Prospector's room. */
+/** The most marks with a Keen Eye tool equipped, whose nodes stand in four times the ground. */
 const KEEN_MARK_MAX = 32;
 /** NODE-MARKS: a node's glow footprint about its base where its kind names none - metres across (`w`) and up (`h`). */
 export const NODE_MARK_SIZE = Object.freeze({ w: 1.8, h: 1.3 });
@@ -132,9 +132,9 @@ export const actPointer = (st) => (st?.gentle === true && st.kind !== 'fish' ? n
  *  the hosts' `?? ray` keeps it and the race's winner behind it (the body under the knife, its loot and its tooltip) is
  *  not the plaque's either: E is the act's (AUDIT 29 D3), and the plaque never names what the press ignores. */
 export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 });
-/** NODE-MARKS: the stood pixels walked for the marks - those within this many metres, past every kind's reach but a
- *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
- *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
+/** NODE-MARKS: the stood pixels walked for the marks - those within this many metres, past every kind's reach. A
+ *  Keen Eye tool alone walks further: a 512 m walk for everyone asks nine stood pixels' nodes a frame from a pixel's
+ *  middle, where 256 is one. */
 export const MARK_WALK_M = 256;
 /** The Overworld marks the nearest this many nodes of each profession on their own (`overworldOne`: a vein, a tree, an
  *  herb patch), beside the GROUP_MAX groups and never in their count. A gem node is one of its profession's, so the
@@ -308,9 +308,6 @@ export function aimAt(eyePos, at, view) {
  * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words of its
  *   own mark on the Overworld ("Silver Vein"); a kind with none (Fishing's schools) rides its profession's group
  * @property {(node: any) => (string|null)} [ownMark] its mark on the Overworld, the compass and in its light, in place of its profession's (GEM_MARK)
- * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
- *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
- *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
  */
 
 /**
@@ -1300,11 +1297,10 @@ export function createGatherHost(deps) {
         if (was && was.kind !== 'haul' && was.kind !== 'body' && was.day !== d) goneAct();
         restandAll();
       }
-      // SEASONAL-EYE (AUDIT 2026-10-01 part four): a spec chosen mid-session that changes what STANDS - Herbalism 100's
-      // Seasonal Eye, the herbs out of season - stands the pixels again; the patches waited for the next state read or the
-      // day's turn, and named another herb than the service rolled
-      // MINE-PERKS: and Mining 100's Surveyor, whose veins on unconfirmed ground stand their climate's whole table
-      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}|${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;   // and the net's schools
+      // a perk chosen in play that changes what stands - Herbalism's Seasonal Eye, every one of Mining's - stands the
+      // pixels again at once, or they would show other nodes than the service rolls. And so does the net's Rare spawns
+      const miner = specs('mining');
+      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${miner[50] ?? ''}|${miner[100] ?? ''}|${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
       regrowth.step(dt);
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
@@ -1392,7 +1388,7 @@ export function createGatherHost(deps) {
     /** For the pins and the compass: what stands, and the target. */
     get target() { return target; },
     nodesOf: (px, py) => stood.get(pixelKey(px, py))?.nodes ?? [],
-    /** Every stood node of a kind, with its world place (the Prospector's compass - PROF0 3.3).
+    /** Every stood node of a kind, with its world place.
      *  @param {string} kindId @param {(n: any) => boolean} [pred] */
     stoodOf(kindId, pred = () => true, near = null) {
       const out = [];
@@ -1415,9 +1411,7 @@ export function createGatherHost(deps) {
       out.length = 0;
       if (book.state.open !== true || !isVec3(pos)) return out;
       let used = 0, walk = MARK_WALK_M, max = NODE_MARK_MAX;
-      for (const k of kinds) {   // AUDIT MINE-PERKS: a kind's wider reach for this player (a Prospector's)
-        const r = k.markReach?.(markCtx);
-        if (r) { walk = Math.max(walk, r.walk); max = Math.max(max, r.max); }
+      for (const k of kinds) {
         const keen = keenMetres(deps.entity(), k.tools ?? []);
         _keen.set(k, NODE_MARK_M + keen);
         if (keen) { walk = Math.max(walk, NODE_MARK_M + keen); max = Math.max(max, KEEN_MARK_MAX); }

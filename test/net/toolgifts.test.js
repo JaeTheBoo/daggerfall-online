@@ -209,13 +209,9 @@ test('odds are raised by a share of what they are, and the rest gives way', () =
   );
 });
 
-test('the best yields: a dungeon’s ore at 2.6 times, and a share of the catch, the logs, the herbs and the hides', () => {
+test('the best yields: a dungeon’s ore at 1.6 times, and a share of the catch, the logs, the herbs and the hides', () => {
   const best = (/** @type {keyof typeof TOOL_RANGES} */ id) => TOOL_RANGES[id].legendary[1] / 100;
   const deep = { roll: 3, deep: true, yieldShare: best('oreYield'), deepShare: best('deepVeins') };
-  near(
-    meanOf((unit) => veinYield({ ...deep, deepDelver: true }, unit)),
-    3 * 2.6,
-  );
   near(
     meanOf((unit) => veinYield(deep, unit)),
     3 * 1.6,

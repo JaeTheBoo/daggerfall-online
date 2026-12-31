@@ -23,8 +23,8 @@ gem veins. The homes follow lore:
 | Amber, in trees | Cyrodiil, one tree beside every 8 | High Rock, Valenwood, the Bay, one beside every 16 |
 
 **Where they stand** (`src/net/gemNodes.js`). The nodes come from the roll that stands a character's ore and trees, so
-each vein is personal. A square holds about one gem vein for every 16 ore veins of its climate, and a Prospector finds
-twice as many. A gem vein, a dungeon's vein and an Amber Tree have node kinds of their own (`gemvein`, `dgemvein`,
+each vein is personal. A square holds about one gem vein for every 16 ore veins of its climate, and a Gem
+Prospector finds twice as many. A gem vein, a dungeon's vein and an Amber Tree have node kinds of their own (`gemvein`, `dgemvein`,
 `ambertree`). They stand only on ground the game server's judge has read. The service refuses a harvest of one anywhere
 else.
 

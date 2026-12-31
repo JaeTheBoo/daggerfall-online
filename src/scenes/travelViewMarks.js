@@ -9,7 +9,6 @@ import { getPref } from '../systems/uiPrefs.js';
 import { isShipMark, travellerWorldOf } from '../systems/travellerMarks.js';
 import { isWaypointFollowed, mapPointToNative, shownWaypoints } from '../systems/map/mapWaypoints.js';
 import { livingWorldOn } from '../systems/livingWorld/livingSwitch.js';
-import { LODE_COMPASS_CSS, lodeLabel } from '../ui/lodeMapMark.js';
 import { mapPixelToWorldCoords } from '../world/streamingWorld.js';
 import { markShown, travellerKin } from '../systems/travel/travelViewFilters.js';
 import { t } from '../systems/textManager.js';   // OW-FORECAST: a card's weather line in the player's language
@@ -46,9 +45,9 @@ export function questMarkWords(q, distance) {
 /** @param {any} host */
 export function createTravelViewMarks(host) {
   const {
-    TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _lodesSensed, _peerMapPoses, _townOfMapId, _tvBountyHold,
-    _tvLodeHold, _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
-    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
+    TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _peerMapPoses, _townOfMapId, _tvBountyHold,
+    _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
+    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands, tvPlaceRect, tvPlaceSummary,
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer
@@ -187,26 +186,6 @@ export function createTravelViewMarks(host) {
         const km = (Math.hypot(x - here.x, z - here.z) / 32768) * PIXEL_KM;
         marks.push({ key: `vendor:${wp.map}:${wp.buildingKey}`, at: tvSceneKept(_tvVendorHold, x, z, TV_PLACE_LIFT), label: `Trader: ${wp.owner || 'a'}'s house`, sub: `${t.name} · ${farDistanceText(km)}`, kind: 'target', edge: true });
       }
-    }
-    // AUDIT MINE-PERKS (the cold pass, A8 - the thread: "mark the motherlode spots with a waypoint on the travel map"): A
-    // MOTHERLODE SENSE'S MOTHERLODES on the Overworld too - each at its pixel's middle, its ore and its hour, held at the
-    // edge off the picture with its distance as a bounty is; Mining's glyph in the compass's aqua, under the Gathering
-    // switch, its distance never the nodes' reach (no `dist`)
-    {
-      const keep = new Set();
-      if (lodeSense()) {
-        const nowS = Math.floor((Date.now() + host._sharedOffsetMs) / 1000);
-        for (const l of motherlodeBook.sensedAll(_lodesSensed)) {
-          keep.add(l.key);
-          const o = mapPixelToWorldCoords(l.x, l.y);
-          const x = o.x + 16384, z = o.z + 16384;   // the pixel's middle, native units
-          let h = _tvLodeHold.get(l.key);
-          if (!h) { h = {}; _tvLodeHold.set(l.key, h); }
-          const km = (Math.hypot(x - here.x, z - here.z) / 32768) * PIXEL_KM;
-          marks.push({ key: `lode:${l.key}`, at: tvSceneKept(h, x, z, TV_PLACE_LIFT), label: lodeLabel(l, nowS, lodeWords), sub: farDistanceText(km), kind: 'gather mining', color: LODE_COMPASS_CSS, edge: true });
-        }
-      }
-      for (const k of [..._tvLodeHold.keys()]) if (!keep.has(k)) _tvLodeHold.delete(k);   // a Motherlode gone lets its point go
     }
     // WAYPOINTS (2026-10-06): THE FLAGS - every waypoint the switches show, a small flag in its colour where it lies; a
     // FOLLOWED one held at the screen's edge with its distance, as a bounty is (the rest only where they are in view).

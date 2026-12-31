@@ -240,7 +240,7 @@ test("a draft chance keeps its start's exact number until its text changes; a ne
   assert.equal(draftChance({ chance: 'x', started: null }), null);
 });
 
-test("an edit's faults: a Surveyor's raise past 1 to the most, and once a region a chance that is no percent, a herb's weight out of bounds and a herb twice at one rarity", () => {
+test("an edit's faults: an Ore Surveyor's raise past 1 to the most, and once a region a chance that is no percent, a herb's weight out of bounds and a herb twice at one rarity", () => {
   const draft = draftOf(REGIONAL_DEFAULTS);
   draft.surveyor = '5';
   draftIn(draft, WAYREST)[0].chance = '150';
@@ -251,7 +251,7 @@ test("an edit's faults: a Surveyor's raise past 1 to the most, and once a region
   draftIn(draft, MORROWIND).find((/** @type {any} */ resource) => resource.kind === 'herb').weight = String(COMMON_WEIGHT_MOST + 1);
   assert.deepEqual(tablesOfDraft(draft, SURVEYOR_MULT_MOST), {
     faults: [
-      `The Surveyor's raise must be from 1 to ${SURVEYOR_MULT_MOST}.`,
+      `The Ore Surveyor's raise must be from 1 to ${SURVEYOR_MULT_MOST}.`,
       'Wayrest: each chance must be a percent from 0 to 100.',
       'Wayrest: a herb is listed twice at one rarity.',
       'Morrowind (past the Bay): each chance must be a percent from 0 to 100.',
@@ -453,7 +453,7 @@ test('what an edit changes, one line a change in map order: the raise, a resourc
   /** A resource as a line names it: a herb with its rarity. @param {any} resource */
   const named = (resource) => (resource.kind === 'herb' ? `${NAMES.herb(resource.herb)} (${rarityWords(resource.tier)})` : NAMES.material(resource.material));
   assert.deepEqual(tablesChanges(before, after, NAMES), [
-    "The Surveyor's raise: x2 to x3.",
+    "The Ore Surveyor's raise: x2 to x3.",
     ...dropped.map((/** @type {any} */ resource) => `${regionWords(0)}, ${named(resource)}: taken out.`),
     `Wayrest, ${named(wayrestHerb)}: weight x1 to x2.`,
     'Wayrest, [ore:ebony]: added at 5% (1 in 20) on Mountain, Woodlands.',

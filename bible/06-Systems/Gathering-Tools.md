@@ -76,8 +76,8 @@ never does.
 
 **The acts.** `actHelp` (`src/systems/gatheringGear.js`) gives an act the two that ease it. Steady Hand widens the glint,
 the ring, the hand's turn, the net's tug and the cut's line. Quick Work takes its share off swings, waits and lengths,
-and never off the part the player must time. Keen Eye adds to a node's own compass range, and past a Prospector's 500 m
-the longer of the two counts. The compass then marks 32 nodes at most.
+and never off the part the player must time. Keen Eye adds to a node's own compass range, and the compass
+then marks 32 nodes at most.
 
 **Wear and repair.** A tool with affixes loses a use as a plain one does, and Long Wear leaves some uses unspent
 (`src/systems/foraging/foragingInstall.js` `wearLasting`). At nothing it stays in its slot, gives nothing and works no

@@ -50,8 +50,8 @@
   {
     "name": "AUDIT32-S2-body-slots-read",
     "file": "server-account/src/professions.js",
-    "old": "if (!deep && !isBody && !isHaul && !gemNode && n.slot >= nodeSlots(",
-    "new": "if (!deep && !isHaul && !gemNode && n.slot >= nodeSlots(",
+    "old": "if (!deep && !isBody && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(",
+    "new": "if (!deep && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(",
     "tests": [
       "test/net/audit32_service.test.js"
     ],

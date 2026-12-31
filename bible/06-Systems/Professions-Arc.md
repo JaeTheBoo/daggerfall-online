@@ -35,11 +35,17 @@ A new choice is free and immediate for a day after it is made; after that a chan
 once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but cannot be
 chosen yet.
 
-**Five choices about gems.** A Prospector (Mining 50) finds gem veins twice as often, on the land and in dungeons. A
-Gemcutter (Jewelcrafting 50) rolls a gem's Minor result again, once an accessory. A Goldsmith's Silver accessory has the
-enchantment points and the worth of Gold, and still holds one gem. A Master Jeweler's (100) accessories have 5% more
-chance to be a Masterwork. A Lapidary's (100) failed socket try keeps its gem, by hand or with a kit the Lapidary made
-(`Gem-Sockets.md`).
+**Mining's choices** (`src/net/miningPerks.js`) are one for ore and one for gems at each rank. At 50 an Ore Prospector
+finds twice as many ore veins and a Gem Prospector twice as many gem veins, on the land and in dungeons. At 100 an Ore
+Surveyor's veins on the land roll each rare ore twice as often, and a Gem Surveyor's gem veins give Flawless and Perfect
+gems twice as often, beside the pick's own Gem Quality. The veins every other miner finds are among a Prospector's, so
+the page and the service both count them by the miner's choice. The ids are older than the names. Migration 0258 gave
+each miner one free change of each choice they held.
+
+**Jewelcrafting's choices.** A Gemcutter (50) rolls a gem's Minor result again, once an accessory. A Goldsmith's Silver
+accessory has the enchantment points and the worth of Gold, and still holds one gem. A Master Jeweler's (100) accessories
+have 5% more chance to be a Masterwork. A Lapidary's (100) failed socket try keeps its gem, by hand or with a kit the
+Lapidary made (`Gem-Sockets.md`).
 
 **Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
 one of three places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
@@ -82,7 +88,7 @@ common table.
 
 The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Raw Stalhrim on
 Skyrim's mountains, Moonstone in Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
-Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
+Motherlode of it rises. An Ore Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
 it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
 
 **Gems.** Gem veins stand beside the ore veins and Amber Trees beside the trees, by a gem table of their own. An ore
@@ -116,8 +122,8 @@ group's (`p1:16`), wherever it is picked. A mint or a save's load gives such a p
 retired southern id reads as the one recipe (`recipeLaw.js` `recipeById`, `professionLaw.js` `smeltRecipe`).
 Migration 0247 added each southern row to its northern twin, up to the row's cap, and renamed what named one.
 
-**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, in each region each material's chance and climates and each herb's rarity, weight and climates, each climate's
+**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Ore
+Surveyor's raise, in each region each material's chance and climates and each herb's rarity, weight and climates, each climate's
 common table, and the gem table
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
@@ -170,8 +176,7 @@ and gives, and its experience. At its foot stand a number box (`src/ui/numberBox
 day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
 many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
 ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20
-characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead
-(30 with Motherlode Sense).
+characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead.
 
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
 goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
