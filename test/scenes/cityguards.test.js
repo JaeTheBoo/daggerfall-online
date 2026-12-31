@@ -276,6 +276,10 @@ test('guards G4: civilian strike = one-hit Murder; wandering guard = Assault + c
   assert.equal(deps.playerEntity.crimeCommitted, 5, 'Crimes.Murder');
   // Out of reach: no strike, no crime
   deps.playerEntity.crimeCommitted = 0;
+  // A technique that acts by itself harms no townsperson, and is no crime
+  const spinning = { ...fakeWeapon, techniqueBlow: { zone: 'whirl' } };
+  await g.resolveCivilianHit(spinning, eye, fwd, feet, [civ()], { onMurder: () => murder++ });
+  assert.deepEqual([disabled, murder, deps.playerEntity.crimeCommitted], [1, 1, 0]);
   assert.equal(await g.resolveCivilianHit(fakeWeapon, eye, fwd, feet,
     [{ pos: [0, 0, 5], fwdYaw: 0, guard: false, disable: () => disabled++ }], {}), false);
   assert.equal(deps.playerEntity.crimeCommitted, 0);

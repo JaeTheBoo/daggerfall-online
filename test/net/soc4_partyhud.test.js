@@ -504,7 +504,7 @@ test('FONT1: the party HUD is set in the enhanced face beside the HUD it stands 
     'mutants: left on var(--data); the five dropped from the stack, so "50 / 60 HP" reads with an 8-shaped 5 (FIX-D)');
   assert.match(root.slice(0, root.indexOf('}')), /-webkit-font-smoothing: none;/, 'mutant: the smoothing left on, which blurs every pixel glyph');
   assert.doesNotMatch(PARTY_CSS, /--data/, 'no corner of this sheet is still in the menu\'s face');
-  assert.match(PARTY_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035;/,
+  assert.match(PARTY_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037;/,
     'mutant: the face dropped from this sheet, which is injected on its own');
   // The one line with no plate behind it takes the HUD's hard shadow,
   // never a blur under a pixel face.

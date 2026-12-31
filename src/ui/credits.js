@@ -35,6 +35,14 @@
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 import { SHIPPED_FONTS } from './shippedFonts.js';
 import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
+import GOODS_PICTURES from '../systems/professions/goodsPictures.json' with { type: 'json' };
+import WOOD_PICTURES from '../systems/professions/woodPictures.json' with { type: 'json' };
+import FOUND_SOUNDS from '../systems/foundSounds.json' with { type: 'json' };
+import GEM_EFFECT_PICTURES from '../systems/gemEffectPictures.json' with { type: 'json' };
+import GEM_NODE_PICTURES from '../systems/gemNodePictures.json' with { type: 'json' };
+import GEM_PICTURES from '../systems/gemPictures.json' with { type: 'json' };
+import SPECIAL_GEM_PICTURES from '../systems/specialGemPictures.json' with { type: 'json' };
+import GRIND_PICTURES from '../systems/grindPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -71,7 +79,7 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.silkscreen.what',
-          'The digit 5 in the Enhanced skin\u2019s numbers. Pixelify Sans\u2019s 5 looks like an 8, so this one digit comes from Silkscreen.',
+          'The digits 5 and 7 in the Enhanced skin\u2019s numbers. Pixelify Sans\u2019s 5 looks like an 8 and its 7 looks like a 1, so these two digits come from Silkscreen.',
         );
       },
       get terms() {
@@ -175,6 +183,35 @@ export const CREDITS = Object.freeze({
       link: 'https://opengameart.org/content/skull-game-icons',
     }),
     Object.freeze({
+      // the title is the set's own name, so it is never translated
+      title: 'Memory Icons',
+      author: 'Pictogrammers (Austin Andrews)',
+      get what() {
+        return t('credits.memoryIcons.what', 'The pictures of Jewelcrafting, Mining, Logging and Hunting.');
+      },
+      get terms() {
+        return t(
+          'credits.memoryIcons.terms',
+          'Apache License 2.0, included with the files. The pictures are unchanged.',
+        );
+      },
+      vendor: Object.freeze(['memory-icons']),
+      link: 'https://github.com/Pictogrammers/Memory',
+    }),
+    Object.freeze({
+      // the title is the set's own name, so it is never translated
+      title: 'Pixelarticons',
+      author: 'Gerrit Halfmann',
+      get what() {
+        return t('credits.pixelarticons.what', 'The pictures of Fishing and Herbalism.');
+      },
+      get terms() {
+        return t('credits.pixelarticons.terms', 'MIT License, included with the files. The pictures are unchanged.');
+      },
+      vendor: Object.freeze(['pixelarticons']),
+      link: 'https://github.com/halfmage/pixelarticons',
+    }),
+    Object.freeze({
       get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },
@@ -239,6 +276,21 @@ export const CREDITS = Object.freeze({
         );
       },
       link: 'https://sketchfab.com/3d-models/poker-table-1a3b5e5169d4477ea5a057189d300bbf',
+    }),
+    Object.freeze({
+      // the title is the work's own name on its page, so it is never translated
+      title: 'Proptober Day 11: Iron Ore Vein',
+      author: 'Nicholas DaRocha',
+      get what() {
+        return t('credits.gemRock.what', 'The model and the pictures of the gem veins.');
+      },
+      get terms() {
+        return t(
+          'credits.gemRock.terms',
+          'CC BY 4.0 (creativecommons.org/licenses/by/4.0). Its pictures scaled down, set to Daggerfall\u2019s colours and recoloured for each gem.',
+        );
+      },
+      link: 'https://sketchfab.com/3d-models/proptober-day-11-iron-ore-vein-3b71de02d90e48e5b11824da99c37ccf',
     }),
   ]),
   mods: Object.freeze([
@@ -1211,20 +1263,53 @@ const PICTURE_EDITS = Object.freeze({
   scaled: () => t('credits.picture.edit.scaled', 'scaled to 24 pixels'),
   palette: () => t('credits.picture.edit.palette', 'set to Daggerfall\u2019s colours'),
   recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
+  turned: () => t('credits.picture.edit.turned', 'turned'),
+  repeated: () => t('credits.picture.edit.repeated', 'used more than once'),
+  small: () => t('credits.picture.edit.small', 'scaled to 13 pixels at most'),
+  wide: () => t('credits.picture.edit.wide', 'scaled to 42 pixels at most'),
+  large: () => t('credits.picture.edit.large', 'scaled to 96 pixels'),
+  kit: () => t('credits.picture.edit.kit', 'scaled to 44 pixels'),
+  stone: () => t('credits.picture.edit.stone', 'scaled to 23 pixels at most'),
+  grey: () => t('credits.picture.edit.grey', 'made grey'),
+  head: () => t('credits.picture.edit.head', 'scaled to 64 pixels'),
 });
 
 /**
- * Alchemy's found pictures, one row a picture: the item it draws, its author, its source on Wikimedia Commons, what
- * was changed, and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game.
- * Read as the About pane draws it, so every sentence is the player's language's.
- * @param {typeof ALCHEMY_PICTURES} [doc] the pictures' file (systems/professions/alchemyPictures.json)
+ * Every listing of found pictures the game ships: Alchemy's, one row a picture, and the gems', the special gems', their
+ * effects', the Amber Trees', the woods', the crafting goods' and the rough stone's, one row a photograph.
+ * @type {readonly { Licenses: Record<string, string>, Pictures: { name: string, title: string, page: string, author: string, license: string, edits: string[] }[] }[]}
  */
-export function pictureCredits(doc = ALCHEMY_PICTURES) {
-  /** @type {Record<string, string>} */
-  const deeds = doc.Licenses;
-  return doc.Pictures.map((p) => {
-    const deed = deeds[p.license];
-    return Object.freeze({
+const FOUND_PICTURES = Object.freeze([
+  ALCHEMY_PICTURES,
+  GEM_PICTURES,
+  SPECIAL_GEM_PICTURES,
+  GEM_EFFECT_PICTURES,
+  GEM_NODE_PICTURES,
+  WOOD_PICTURES,
+  GOODS_PICTURES,
+  GRIND_PICTURES,
+]);
+
+/**
+ * The found pictures, one row each: the item it draws, its author, its source on Wikimedia Commons, what was changed,
+ * and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game. Read as the About
+ * pane draws it, so every sentence is the player's language's.
+ */
+export function pictureCredits() {
+  return FOUND_PICTURES.flatMap(creditsOf);
+}
+/**
+ * A found work's licence in the player's language, with its deed; a public-domain work has none.
+ * @param {string} license its short name @param {string | undefined} deed where its text is
+ */
+const licenceTerms = (license, deed) =>
+  deed
+    ? t('credits.picture.terms', 'License: {license} ({deed}).', { license, deed })
+    : t('credits.picture.publicDomain', 'Public domain.');
+/** One listing's rows. @param {(typeof FOUND_PICTURES)[number]} listing */
+function creditsOf({ Licenses: deeds, Pictures: pictures }) {
+  return pictures.map((p) =>
+    Object.freeze({
       title: p.name,
       author: p.author,
       what: t(
@@ -1236,10 +1321,28 @@ export function pictureCredits(doc = ALCHEMY_PICTURES) {
           changes: listOf(p.edits.map((e) => PICTURE_EDITS[e]?.() ?? e)),
         },
       ),
-      terms: deed
-        ? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })
-        : t('credits.picture.publicDomain', 'Public domain.'),
+      terms: licenceTerms(p.license, deeds[p.license]),
       link: p.page,
-    });
-  });
+    }),
+  );
+}
+
+/**
+ * The found recordings, one row each: the sound made from it, its author, its page and its license. Read as the About
+ * pane draws it, so every sentence is the player's language's.
+ */
+export function soundCredits() {
+  /** @type {Record<string, string>} */
+  const deeds = FOUND_SOUNDS.Licenses;
+  return FOUND_SOUNDS.Sounds.map((sound) =>
+    Object.freeze({
+      title: sound.name,
+      author: sound.author,
+      what: t('credits.sound.what', 'Made from the recording {recording}. It was cut to length and made level.', {
+        recording: sound.title,
+      }),
+      terms: licenceTerms(sound.license, deeds[sound.license]),
+      link: sound.page,
+    }),
+  );
 }

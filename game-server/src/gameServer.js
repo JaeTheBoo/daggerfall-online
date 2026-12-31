@@ -17,6 +17,9 @@ import { loadPlace, PLACES_DIR } from './places.js';
 import { levelSourceFor } from './levels.js';
 import { dayRollReadsFromEnv } from './dayRollReads.js';
 import { setLootTables, lootTablesFromEnv } from './lootGround.js';
+import { setArmourCostBook } from '../../src/net/armourCostSwitch.js';
+import { setNewAffixBook } from '../../src/net/newAffixSwitch.js';
+import { setHarderEnemiesBook } from '../../src/net/harderEnemiesSwitch.js';
 import { gsReachOf } from '../../src/net/gsReach.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
@@ -36,6 +39,7 @@ import { DECLARED_MODES, setDeclared } from './ledFoes.js';
 import { spawnGrantsFromEnv } from './spawnGrant.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
+import { leadAskerOf } from './packLead.js';
 import { seatWord } from './seatWords.js';
 import { renownHearer } from './seatRenown.js';
 import { whoIdOf } from '../../src/net/wire.js';
@@ -65,12 +69,12 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, bank = 'on', spawnGrants, onGrant, onEvent, passOpen, kin = null, memoryDir = null, wall = Date.now, measure = null, onMeasure = null }) {
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, bank = 'on', spawnGrants, onGrant, onEvent, passOpen, kin = null, askLead = null, memoryDir = null, wall = Date.now, measure = null, onMeasure = null }) {
   // the rooms' memory on disk (roomMemory.js), as one worker's: read before any join
   const memory = memoryDir ? openRoomMemory({ dir: memoryDir, gen: prepareRoomMemory(memoryDir, { count: 1, slotOf: () => 0, now: wall, log }), index: 0, clock: wall, log }) : null;
   // under STAFF_METRICS each room's step is timed, and the report hands the rooms' times on (roomMeter.js)
   const meter = roomMeterFor(measure, clock);
-  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin, memory, meter });
+  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin, askLead, memory, meter });
   for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
   // the carries the last stop kept, as a worker's join brings them (carryMemory.js)
   if (memoryDir) for (const [key, data] of readCarries(memoryDir, { log })) rooms.carries.set(key, carryIn(data));
@@ -139,7 +143,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   const pass = await seatPassOf(passKey);
   // GS_DECLARED rides the setup to each room worker, and is this thread's for the rooms it keeps itself
   setDeclared(setup.declared);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants, bank }, log, reportMs, onGrant, onEvent, onMeasure }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall, measure: setup.measure ?? null, onMeasure });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants, bank }, log, reportMs, onGrant, onEvent, onMeasure }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, askLead: foes ? await leadAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall, measure: setup.measure ?? null, onMeasure });
   const http = createServer((req, res) => {
     // this machine's own ask after its room workers (health.js); the world's is answered as any other path
     if (healthAsked(req)) return answerHealth(holder, res, build);
@@ -350,8 +354,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // the folder of place files has a name of its own: GS_PLACES is the placement law (placeCause.js), `log` or `on`
   const setup = { arena2, places: process.env.GS_PLACE_FILES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null, reach: gsReachOf(process.env.GS_REACH) };
   const local = workers > 0 ? {} : { placeOf: levelSourceFor({ ...setup, dayRolls: await dayRollReadsFromEnv(process.env, { url: setup.accountUrl }) }), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
-  // with no workers the rooms roll their loot here, by the gathering tables this thread reads (lootGround.js)
-  if (workers === 0) setLootTables(await lootTablesFromEnv(process.env, { url: setup.accountUrl }));
+  // with no workers the rooms roll their loot here, by the gathering tables this thread reads (lootGround.js); it prices
+  // the casts at a siege with or without them (bossBlows.js), so it always asks whether worn armour adds to a cast
+  const lootTables = await lootTablesFromEnv(process.env, { url: setup.accountUrl });
+  if (workers === 0) setLootTables(lootTables);
+  setArmourCostBook(lootTables);
+  setNewAffixBook(lootTables);
+  setHarderEnemiesBook(lootTables);
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);

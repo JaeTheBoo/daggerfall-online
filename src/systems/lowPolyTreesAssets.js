@@ -28,6 +28,7 @@ import {
   LPT_BAND_M,
   LPT_SCALE_MAX,
 } from '../world/lowPolyTrees.js';
+import { barkAt } from '../world/treeBark.js';
 import { toColor32 } from '../formats/color32Order.js';
 import { classicRecordRgba } from '../formats/derivedTexture.js';
 import { LowPolyTreesGpu } from '../render/lowPolyTreesRender.js';
@@ -412,6 +413,9 @@ export function createLowPolyTrees({
             refs: 0,
             idleAt: now(),
             size: { w: proto.size.w * pic.shareW * scaleMax, h: proto.size.h * pic.shareH * scaleMax }, // BANTHA1: the set's own largest
+            // where its trunk's bark is, for what is hung on it (scenes/amberTrees.js)
+            bark: (/** @type {readonly import('../world/treeBark.js').BarkSpot[]} */ spots) =>
+              barkAt(lpt, proto, spots),
           };
           return e.handle;
         })()

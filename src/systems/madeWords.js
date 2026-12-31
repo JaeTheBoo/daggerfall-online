@@ -7,6 +7,7 @@
 import { MADE_PER_ENTRY } from '../net/realm/madeGrant.js';
 import { stacks } from '../net/realm/pieceBook.js';
 import { mintPieces, temperItem, reforgeItem } from './smithItems.js';
+import { laySocketTry } from './loot/socketCraft.js';
 import { potionsMadeOf } from './alchemyItems.js';
 import { mintMaterialItem } from './professions/profItems.js';
 import { extraStored } from '../net/bagLaw.js';
@@ -94,6 +95,14 @@ export function madeReforged(item, index, data) {
   const line = reforgeItem(item, index, data?.seed);
   if (line && typeof data?.mw === 'string') proofTold(item, MADE_KIND, { mg: [data.mw], x: index });
   return line;
+}
+
+/** A socket try's answer laid on `item` (loot/socketCraft.js laySocketTry), its word told with the change. Answers
+ *  whether the piece took it. @param {any} item @param {any} data */
+export function madeSocketed(item, data) {
+  const took = laySocketTry(item, data);
+  if (took && typeof data?.mw === 'string') proofTold(item, MADE_KIND, { mg: [data.mw] });
+  return took;
 }
 
 /** For a test: every crafted piece's record let go, and the clock they lapse by. @param {() => number} [clock] */

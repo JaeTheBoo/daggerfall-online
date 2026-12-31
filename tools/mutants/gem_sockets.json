@@ -1,0 +1,558 @@
+[
+  {
+    "name": "GEM-SOCKETS-no-second-chance",
+    "file": "src/net/socketLaw.js",
+    "old": "socketMore(attempt, isHard) * fails);",
+    "new": "socketMore(attempt, isHard) * 0);",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A failed try raises the next one's chance."
+  },
+  {
+    "name": "GEM-SOCKETS-hard-gear-as-easy",
+    "file": "src/net/socketLaw.js",
+    "old": "attempt.odds * (isHard ? HARD_SOCKET_SHARE : 1)",
+    "new": "attempt.odds",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A Masterwork and a Master's work have half the chance."
+  },
+  {
+    "name": "GEM-SOCKETS-hard-gear-raised-in-full",
+    "file": "src/net/socketLaw.js",
+    "old": "attempt.more * (isHard ? HARD_SOCKET_SHARE : 1)",
+    "new": "attempt.more",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "What a failed try adds is halved on hard gear too."
+  },
+  {
+    "name": "GEM-SOCKETS-any-grade-of-gem",
+    "file": "src/net/socketLaw.js",
+    "old": "attempt ? ALL_GEM_IDS.filter((id) => gemGrade(id) === attempt.grade) : []",
+    "new": "attempt ? ALL_GEM_IDS : []",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A try takes a gem of its own grade alone."
+  },
+  {
+    "name": "GEM-SOCKETS-a-third-with-no-ore",
+    "file": "src/net/socketLaw.js",
+    "old": "if (attempt.ore ? typeof ore !== 'string' || !SOCKET_ORES.includes(ore) : ore != null) return null;",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A weapon's third socket asks one of three ores, and no other try asks one."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-with-a-price",
+    "file": "src/net/socketLaw.js",
+    "old": "      basePrice: 0,",
+    "new": "      basePrice: 100,",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "A Socket Kit has no price at a counter."
+  },
+  {
+    "name": "GEM-SOCKETS-an-artifact-worked",
+    "file": "src/systems/loot/socketGear.js",
+    "old": "Object.freeze(['aetheric', 'artifact'])",
+    "new": "Object.freeze(['aetheric'])",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "An artifact takes no socket."
+  },
+  {
+    "name": "GEM-SOCKETS-a-quest-item-worked",
+    "file": "src/systems/loot/socketGear.js",
+    "old": " || item.questItem === true",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "A quest's item takes no socket."
+  },
+  {
+    "name": "GEM-SOCKETS-arrows-worked",
+    "file": "src/systems/loot/socketGear.js",
+    "old": "isAmmunition(item) || ",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "Ammunition takes no socket."
+  },
+  {
+    "name": "GEM-SOCKETS-a-conjured-piece-worked",
+    "file": "src/systems/loot/socketGear.js",
+    "old": " || item.timeForItemToDisappear > 0",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "A conjured piece takes no socket."
+  },
+  {
+    "name": "GEM-SOCKETS-aetheric-takes-one",
+    "file": "src/systems/loot/socketGear.js",
+    "old": "Object.freeze(['aetheric', 'artifact'])",
+    "new": "Object.freeze(['artifact'])",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "No socket can be made in an Aetheric piece."
+  },
+  {
+    "name": "GEM-SOCKETS-fails-without-end",
+    "file": "src/systems/loot/socketGear.js",
+    "old": " &&\n    item.socketFails <= socketFailsMost(next, isHardToSocket(item))",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "No piece holds more failed tries than its next socket can have."
+  },
+  {
+    "name": "GEM-SOCKETS-fails-kept-after-a-socket",
+    "file": "src/systems/loot/socketCraft.js",
+    "old": "    delete item.socketFails;\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A socket that lands clears the failed tries."
+  },
+  {
+    "name": "GEM-SOCKETS-an-answer-for-another-piece",
+    "file": "src/systems/loot/socketCraft.js",
+    "old": "next.gear !== gear || next.nth !== nth || next.fails !== fails || next.isHard !== hard",
+    "new": "false",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "An answer is laid only on a piece that stands as the try said."
+  },
+  {
+    "name": "GEM-SOCKETS-an-unknown-piece-worked",
+    "file": "src/systems/loot/socketCraft.js",
+    "old": "  return itemIsIdentified(item) ? null : 'unknown';",
+    "new": "  return null;",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js",
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "An unidentified piece takes no try."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-of-a-bad-record",
+    "file": "src/systems/socketKitItems.js",
+    "old": " || !PROVENANCE_RE.test(provenance)",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "A kit is minted only with its record's id."
+  },
+  {
+    "name": "GEM-SOCKETS-a-try-while-shut",
+    "file": "server-account/src/sockets.js",
+    "old": "  if (!(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "The closed switch takes no try."
+  },
+  {
+    "name": "GEM-SOCKETS-a-try-past-the-rank",
+    "file": "server-account/src/sockets.js",
+    "old": "  if (rank < attempt.rank) return { error: 'prof-rank' };\n",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A try by hand asks its rank."
+  },
+  {
+    "name": "GEM-SOCKETS-more-fails-than-there-can-be",
+    "file": "server-account/src/sockets.js",
+    "old": " ||\n    fails > socketFailsMost(attempt, hard)",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "No try is asked for with more failed tries than there can be."
+  },
+  {
+    "name": "GEM-SOCKETS-a-lapidary-loses-the-gem",
+    "file": "server-account/src/sockets.js",
+    "old": "const kept = !opened && specs[100] === LAPIDARY ? gem : null;",
+    "new": "const kept = null;",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A Lapidary's failed try keeps its gem."
+  },
+  {
+    "name": "GEM-SOCKETS-a-lapidary-never-spends",
+    "file": "server-account/src/sockets.js",
+    "old": "const kept = !opened && specs[100] === LAPIDARY ? gem : null;",
+    "new": "const kept = specs[100] === LAPIDARY ? gem : null;",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A Lapidary's try that lands uses the gem up."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-for-any-socket",
+    "file": "server-account/src/sockets.js",
+    "old": "!made || made.gear !== gear || made.nth !== nth",
+    "new": "!made",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A kit works on its own socket of its own gear."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-used-twice",
+    "file": "server-account/src/sockets.js",
+    "old": "    db.prepare(`DELETE FROM products WHERE provenance = ?4 AND ${decided}`).bind(player.id, row.rid, row.n, row.kit),\n",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js",
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A used kit has no record left."
+  },
+  {
+    "name": "GEM-SOCKETS-a-listed-kit-used",
+    "file": "server-account/src/sockets.js",
+    "old": "EXISTS (SELECT 1 FROM products WHERE provenance = ?11 AND listed = 0)",
+    "new": "EXISTS (SELECT 1 FROM products WHERE provenance = ?11)",
+    "tests": [
+      "test/net/sockets_service.test.js",
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A kit on the Market is not used."
+  },
+  {
+    "name": "GEM-SOCKETS-a-gem-past-the-stores",
+    "file": "server-account/src/sockets.js",
+    "old": "< ${STORES_MAX} THEN ?12 END",
+    "new": "< ${STORES_MAX} + 9 THEN ?12 END",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A gem with no room in the Stores is not given back."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kits-user-paid",
+    "file": "server-account/src/sockets.js",
+    "old": "      xp: 0,\n",
+    "new": "      xp: 60,\n",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A kit pays its maker, not its user."
+  },
+  {
+    "name": "GEM-SOCKETS-a-gem-given-back-from-a-kit-that-worked",
+    "file": "server-account/src/sockets.js",
+    "old": "  const kept = row.opened ? null : gemBack;",
+    "new": "  const kept = gemBack;",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A kit's gem comes back only when its try fails."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-made-while-shut",
+    "file": "server-account/src/professions.js",
+    "old": "  if (kit && !(await socketsOpen(ctx, player, env))) return { error: 'prof-sockets-closed' };\n",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "The closed switch makes no kit."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-with-a-first-craft",
+    "file": "server-account/src/professions.js",
+    "old": "${kit ? 0 : 1} * CASE WHEN",
+    "new": "CASE WHEN",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A kit pays no first craft."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-for-an-old-page",
+    "file": "server-account/src/professions.js",
+    "old": "  if ((gemmed || kit) && !mintsGemCraft(mint))",
+    "new": "  if (gemmed && !mintsGemCraft(mint))",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A page that cannot mint a kit is asked to reload."
+  },
+  {
+    "name": "GEM-SOCKETS-every-kit-gives-its-gem-back",
+    "file": "server-account/src/professions.js",
+    "old": "kit && specs[100] === LAPIDARY ? gemIdOfKey(gems[0]) : null",
+    "new": "kit ? gemIdOfKey(gems[0]) : null",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A Lapidary's kit alone gives its gem back."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-of-two-gems",
+    "file": "server-account/src/gemCraft.js",
+    "old": " || gems.length !== 1",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "A kit uses one gem."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-with-a-fee",
+    "file": "src/net/stationLaw.js",
+    "old": "  if (r.kind === SOCKET_KIT_KIND) return null; // a Socket Kit asks no fee, as a try by hand asks none\n",
+    "new": "",
+    "tests": [
+      "test/net/sockets_service.test.js",
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "A kit asks no station fee."
+  },
+  {
+    "name": "GEM-SOCKETS-an-ordinary-gem-in-a-crafted-piece",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  if ((has(item, 'provenance') || item.bound === true) && lines.some(isGemLine)) out.push('socket');",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A crafted piece holds no ordinary gem."
+  },
+  {
+    "name": "GEM-SOCKETS-an-open-setting-closed",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  if (marks.includes('setting') && !socketCount(item)) out.push('socket');\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "An Open Setting's socket never closes."
+  },
+  {
+    "name": "GEM-SOCKETS-a-gem-back-on-a-sword",
+    "file": "src/systems/item/itemLaw.js",
+    "old": "  if (has(item, 'gemBack') && !(has(item, 'provenance') && socketGemIds(socketKitOf(item)?.attempt).includes(item.gemBack))) out.add('crafted');",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js",
+      "test/net/sockets_service.test.js",
+      "test/net/gemcraft_piece.test.js",
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "Only a kit names a gem to give back, and one its try uses."
+  },
+  {
+    "name": "GEM-SOCKETS-a-worked-piece-as-minted",
+    "file": "src/systems/smithItems.js",
+    "old": "  if (item.socketFails !== undefined || socketsOf(item).length !== bornWith) return false;\n",
+    "new": "",
+    "tests": [
+      "test/net/gemcraft_piece.test.js"
+    ],
+    "why": "A piece with a socket made since is not as its record says."
+  },
+  {
+    "name": "GEM-SOCKETS-gems-taken-online",
+    "file": "src/systems/reforge.js",
+    "old": "export const socketsTakeGems = () => !isOnlinePage();",
+    "new": "export const socketsTakeGems = () => true;",
+    "tests": [
+      "test/scenes/gemreturn.test.js",
+      "test/systems/loot20_sockets.test.js"
+    ],
+    "why": "Online, no socket takes an ordinary gem."
+  },
+  {
+    "name": "GEM-SOCKETS-a-gem-lost-on-its-way-back",
+    "file": "src/systems/reforge.js",
+    "old": "    const { gem, stone } = gemOutWhole(item, i);\n    addItem(player.items, stone);",
+    "new": "    const { gem } = gemOutWhole(item, i);",
+    "tests": [
+      "test/server/homecrafts.test.js",
+      "test/systems/loot20_sockets.test.js"
+    ],
+    "why": "Every gem given back is in the pack."
+  },
+  {
+    "name": "GEM-SOCKETS-asked-again-at-every-look",
+    "file": "src/scenes/gemReturnHost.js",
+    "old": "        else askAgainAt.set(item, looks + REFUSED_LOOKS);",
+    "new": "",
+    "tests": [
+      "test/scenes/gemreturn.test.js"
+    ],
+    "why": "A piece the home did not empty is left alone for a while."
+  },
+  {
+    "name": "GEM-SOCKETS-a-line-for-each-piece",
+    "file": "src/scenes/gemReturnHost.js",
+    "old": "        if (done.ok) emptied.push(itemLongName(item));",
+    "new": "        if (done.ok) { emptied.push(itemLongName(item)); say(itemLongName(item)); }",
+    "tests": [
+      "test/scenes/gemreturn.test.js"
+    ],
+    "why": "The player is told once for all the pieces."
+  },
+  {
+    "name": "GEM-SOCKETS-a-try-away-from-the-bench",
+    "file": "src/scenes/socketBenchHost.js",
+    "old": "    async tryByHand(item, { gem, ore }) {\n      if (!atBench()) return { ok: false, text: awayText() };",
+    "new": "    async tryByHand(item, { gem, ore }) {",
+    "tests": [
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A try is made at the bench."
+  },
+  {
+    "name": "GEM-SOCKETS-a-refused-kit-lost",
+    "file": "src/scenes/socketBenchHost.js",
+    "old": "        reserve: () => putBack,",
+    "new": "        reserve: () => () => {},",
+    "tests": [
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A refused kit goes back to its place."
+  },
+  {
+    "name": "GEM-SOCKETS-a-locked-kit-used",
+    "file": "src/scenes/socketBenchHost.js",
+    "old": " && !isLocked(item)",
+    "new": "",
+    "tests": [
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A locked kit is kept."
+  },
+  {
+    "name": "GEM-SOCKETS-no-act-for-the-quest",
+    "file": "src/scenes/socketBenchHost.js",
+    "old": "    noteAct('gem-socketed');\n    return { ok: true, opened",
+    "new": "    return { ok: true, opened",
+    "tests": [
+      "test/scenes/socketbench.test.js",
+      "test/systems/questlines/ql11_acts.test.js"
+    ],
+    "why": "A try is work on a socket to the quests."
+  },
+  {
+    "name": "GEM-SOCKETS-a-second-spend-after-a-lost-answer",
+    "file": "src/net/profBook.js",
+    "old": "recordWork(`socket|${on}|${attempt.nth}|",
+    "new": "recordWork(`socket|${Math.random()}|${attempt.nth}|",
+    "tests": [
+      "test/scenes/socketbench.test.js"
+    ],
+    "why": "A press after a lost answer is the same try."
+  },
+  {
+    "name": "GEM-SOCKETS-sockets-open-unsaid",
+    "file": "src/net/regionalBook.js",
+    "old": "    sockets = answer.data.gems?.sockets === true;",
+    "new": "    sockets = true;",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The page tries for a socket only where the service says it may."
+  },
+  {
+    "name": "GEM-SOCKETS-ten-kits-and-more",
+    "file": "src/net/socketLaw.js",
+    "old": "export const SOCKET_KITS_A_PRESS = 10;",
+    "new": "export const SOCKET_KITS_A_PRESS = 11;",
+    "tests": [
+      "test/ui/sockettabs.test.js"
+    ],
+    "why": "One press makes ten kits at most."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-no-gear-takes",
+    "file": "src/ui/professions/gemCraft/socketPicks.js",
+    "old": "  picks.kit = socketKitFor(next.gear, next.nth) ? next : { ...next, gear: 'weapon' };",
+    "new": "  picks.kit = next;",
+    "tests": [
+      "test/ui/sockettabs.test.js"
+    ],
+    "why": "A socket the gear cannot have moves the choice to a weapon."
+  },
+  {
+    "name": "GEM-SOCKETS-a-try-without-the-goods",
+    "file": "src/ui/professions/gemCraft/socketPicks.js",
+    "old": "isHeld: goods.every(({ key, n }) => held(key) >= n)",
+    "new": "isHeld: true",
+    "tests": [
+      "test/ui/sockettabs.test.js"
+    ],
+    "why": "The press waits for the goods."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-not-on-its-page",
+    "file": "src/ui/packPages.js",
+    "old": " || isSocketKit(it)) return 'gems';",
+    "new": ") return 'gems';",
+    "tests": [
+      "test/systems/item/packPages.test.js"
+    ],
+    "why": "A Socket Kit is on the pack's Gems page."
+  },
+  {
+    "name": "GEM-SOCKETS-kits-of-every-gear",
+    "file": "src/net/marketJewelLaw.js",
+    "old": "(!gear || kit.gear === gear) && ",
+    "new": "",
+    "tests": [
+      "test/net/socketkit_trade.test.js",
+      "test/ui/market_jewel_filters.test.js"
+    ],
+    "why": "The Market's gear filter names that gear's kits."
+  },
+  {
+    "name": "GEM-SOCKETS-a-shop-buys-a-kit",
+    "file": "src/systems/shopStock.js",
+    "old": "  !isSocketKit(item) &&\n",
+    "new": "",
+    "tests": [
+      "test/net/socketkit_trade.test.js"
+    ],
+    "why": "No shop buys a Socket Kit."
+  },
+  {
+    "name": "GEM-SOCKETS-a-kit-word-said-to-the-home-of-any-socket",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "  return int(fails, 0, socketFailsMost(attempt, isHard));",
+    "new": "  return true;",
+    "tests": [
+      "test/net/sockets_service.test.js"
+    ],
+    "why": "The home takes no word with more failed tries than there can be."
+  }
+]

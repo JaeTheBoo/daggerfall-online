@@ -248,6 +248,8 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/render/dragon/` | The Dwarven Dragon (`11-Multiplayer/Dwarven-Dragon.md`) - its telegraphs, draped on the land. |
 | `src/render/eliteGates/` | The Elite Breach (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`) - its passes: the sky, the mist, the motes, the lines, the lamps and the stairs. |
 | `src/render/gate/` | The Oblivion Gate, the world boss on the shared clock (`11-Multiplayer/World-Bosses.md`) - its passes. |
+| `src/render/gemFx/` | The special gems' effects (`06-Systems/Special-Gems.md`) - their pictures, their pass and their sounds. |
+| `src/render/gemFx/looks/` | What each effect and gem technique looks like, one drawing a file or a family. |
 | `src/render/ketch/` | The Sky-Ketch (`11-Multiplayer/Sky-Ketch-Look.md`) - its passes: the gauges, every instrument aboard in one instanced draw. |
 | `src/render/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - its sky: the omen, the fall, the landing and the beacon. |
 | `src/render/superDungeon/` | The Abyss Dungeon, the super dungeons (`11-Multiplayer/Super-Dungeons-Look.md`) - its passes. |
@@ -307,6 +309,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/scrolls/` | Respec Scrolls (`06-Systems/Respec-Scrolls.md`): the Profession and Mastery Scrolls' rows, registered with their names and pictures, their card's lines, and the read's rules. |
 | `src/systems/lockpick/` | Lockpicking (`06-Systems/Lockpicking.md`): the Lockpick (its row, its home, its picture), the tumblers' law and machine, and their ear. |
 | `src/systems/loot/` | Loot: its tables, powers, rarity, curses, the codex - the law. |
+| `src/systems/specialGems/` | Special gems: the seventy-six gems' effects, the choice of eight, their setting and their words. |
 | `src/systems/map/` | The map's tabs, directory and waypoints. |
 | `src/systems/naval/` | Ships and the sea: naval combat, crews, ship life, harbours, trade goods. |
 | `src/systems/online/` | The online save: checkpoints, homes, the lane, the sync - the law. |
@@ -367,6 +370,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/eliteGates/` | The Elite Breach on screen (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the start window, the boards, the HUD and the party, the beats, the arch's map mark, the access settings. |
 | `src/ui/enhanced/` | The Enhanced skin's windows and HUD - its windows. |
 | `src/ui/gate/` | The Oblivion Gate on screen: the banner, the boss bar, the damage chart, the ground view, the marks and the title card. |
+| `src/ui/gathering/` | The Gathering equipment slots in the enhanced pack: the window of five tool cards and its styles. |
 | `src/ui/growth/` | The pause window's Growth tab (`10-UI/Growth.md`): its rail and landings, the specialisations' guide, and the stage that draws the Firmament, the captain's stars and the Ascension in its pane. |
 | `src/ui/guild/` | The guild window's pages (`11-Multiplayer/Guild-Shop.md`): its look and crest, the shop and its wares, the logo's pick and page, the ranks and the join requests. |
 | `src/ui/hud/` | The classic HUD: vitals, compass, crosshair, active spells - its windows. |
@@ -385,6 +389,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/plus/` | Enhanced Plus: the pad, its binds, the cursor - its windows. |
 | `src/ui/poi/` | Points of interest: the editor's panels - its windows. |
 | `src/ui/professions/` | The professions on screen: the HUD, the reticle, the pages and their styles. |
+| `src/ui/professions/gemCraft/` | The crafting screen's gem parts: the sockets and their picker, the grinding, the Wild choice and the Combine tab. |
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |
 | `src/ui/revenant/` | The Revenant on screen: its card, its page and its fate. |

@@ -166,8 +166,8 @@
   {
     "name": "INSURE-ALL-the-service-version",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct304';",
+    "new": "export const ACCOUNT_VERSION = 'acct216';",
     "tests": [
       "test/server/realm1.test.js"
     ]

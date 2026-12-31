@@ -26,9 +26,9 @@ carries any cost. Every star has a fixed key; a star removed from the sky is ref
 start only through it.
 
 **The purses** (`src/net/firmament/firmamentLaw.js`). Stars: 2 for each Renown level past the first (98 at Renown
-50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the eleven tracks (137 at eleven Masters),
+50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the twelve tracks (150 at twelve Masters),
 spent on the life ring only. A tree is judged whole (`treeFault`): one start, every star joined to it, within the purses.
-At most 223 of the 518 stars can ever be held.
+At most 248 of the 518 stars can ever be held.
 
 **Changing it.** A refund is free below Renown 10; after that it costs 10 silver a star (Marks, burnt). Changing sign
 takes every star back. A full respec, sign included, costs 10,000 gold (`FIRM_RESPEC_GOLD`). A Profession Scroll that

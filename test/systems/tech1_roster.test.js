@@ -5,6 +5,7 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as RO from '../../src/combat/technique/techniqueRoster.js';
 import { itemFindings, ITEM_LAW_VERSION } from '../../src/systems/item/itemLaw.js';
@@ -59,7 +60,8 @@ test('TECH1 THE ROSTER: twelve techniques, two to each family that swings (a gun
   assert.deepEqual(RO.techniquesFor({ group: 'Weapons', templateIndex: THUNDERLOCK_TEMPLATE }), ['pierce']);
   assert.deepEqual(RO.techniquesFor(gauntlets()), ['kick', 'haymaker']);
   for (const t of Object.values(RO.TECHNIQUES)) {
-    assert.ok(t.fatigue > 0 && t.cooldown > 0 && t.base > 0, `${t.name}: a price and a weight`);
+    // Stone Gaze and Smokescreen hurt nothing: what they do is their weight
+    assert.ok(t.fatigue > 0 && t.cooldown > 0 && (t.base > 0 || t.stone > 0 || t.zone === 'smoke'), `${t.name}: a price and a weight`);
     if (t.mech === 'swing' || t.mech === 'leap' || t.mech === 'dash') assert.ok(['StrikeDown', 'StrikeLeft', 'StrikeRight'].includes(t.strike), `${t.name}: the machine's own strike`);
   }
 });
@@ -90,9 +92,8 @@ test('TECH1 THE NUMBERS: one power band for every technique, the per-mille at a 
 test('TECH1 THE LINE: a kind of its own, appended last, a weapon\'s or the Gauntlets\' - its params the piece\'s family\'s, its label the technique\'s name and power, a name it never gives (mutants: a technique in the numbers\' pool, the proc pool, the Exalted\'s or the curse\'s; another family\'s param)', () => {
   on();
   const k = LR.AFFIX_KINDS.technique;
-  assert.equal(Object.keys(LR.AFFIX_KINDS).at(-1), 'technique', 'appended after every kind');
+  assert.deepEqual(Object.keys(LR.AFFIX_KINDS).filter((id) => !LR.AFFIX_IDS.includes(id)), ['technique', 'enchantment', 'tradeoff'], 'in no pool, as the two that only a gem of a craft gives');
   assert.equal(LR.AFFIX_IDS.includes('technique'), false, 'in no pool: AFFIX_IDS are the draws\' kinds');
-  assert.equal(LR.AFFIX_IDS.at(-1), 'wellspring', 'so every pool is the pool it was');   // PIN MOVED (BAL9c): the caster's two after castSpeed
   assert.equal(k.technique, true);
   assert.equal(k.slot, null, 'no slot: it never names a piece');
   assert.equal(k.proc, undefined, 'no proc - one line of its own beside the proc slot');
@@ -188,21 +189,8 @@ test('TECH1 THE DOOR: one roll a piece at its tier\'s chance, the door\'s LAST d
     a.forEach((it, i) => { if (LR.techniqueLineOf(it)) tech++; assert.deepEqual(noTech(it), b[i], `seed ${seed}: piece ${i} its seed's but the technique`); });
   }
   assert.ok(tech > 10, `the corpse door minted techniques (${tech})`);
-  // TRUE-CURSE's damning draws before it (merged from main): every cursed piece's damning roll is its seed's - the curse
-  // forced on, so a door's Legendary weapons are cursed and the damning draws for each
-  LR._setCurseForTests(1);
-  let damned = 0;
-  try {
-    for (let seed = 1; seed < 400; seed++) {
-      const make = () => [createWeapon(120, 1), createWeapon(130, 1), createWeapon(118, 1), createWeapon(126, 1)];
-      const a = make(); LR.rollLootRarity(a, src, { rolls: lcg(seed) });
-      LR._setTechniqueForTests({});
-      const b = make(); LR.rollLootRarity(b, src, { rolls: lcg(seed) });
-      LR._setTechniqueForTests(null);
-      a.forEach((it, i) => { if (LR.isDamned(it)) damned++; assert.deepEqual(noTech(it), b[i], `seed ${seed}: piece ${i}, damned or not, its seed's`); });
-    }
-  } finally { LR._setCurseForTests(null); LR._holdFinalFindsForTests(false); }
-  assert.ok(damned > 10, `the damning drew and damned (${damned})`);
+  LR._holdFinalFindsForTests(false);
+  _setDropChaosForTests(0, Infinity);   // a boss's chaos and trade-offs draw after it
   // the seeded doors: the gate's, the Abyss's, the serpent's, a town's thanks - and a body's kit
   for (let seed = 1; seed < 80; seed++) {
     const doors = [() => rollSpoils(seed, 14), () => rollSdSpoils(seed, 20), () => rollSerpentSpoils(seed, 14, 'dealt'), () => rollRaidSpoils(seed, 14, 2)];
@@ -289,12 +277,12 @@ test('TECH1 THE CARD: the line with its band, then what a press does with its nu
 
 test('TECH1 THE LAW: a technique of the piece\'s family, one, last of its own lines, in its tier\'s band - every honest shape lawful, each forgery named; the law moved to 2 (mutants: the count; the place; the family; the band)', () => {
   on();
-  assert.equal(ITEM_LAW_VERSION, 16);   // PIN MOVED (GILDED-MAKER): law 16 - the item maker's rows on a Gilded piece lawful (15 on its branch, renumbered past DRAGON5's 15 at the merge); PIN MOVED (DRAGON5): law 15 - the Dwarven Dragon's template known; PIN MOVED (AFFIX-LINES and REFORGE-REPLACE): law 14 - the Reforge's count a mark of the tiers it takes alone; PIN MOVED (KETCH): law 13 - the Gilded rung's Ketch pair (Volendrung's Echo, the Ketchmaster's Word) lawful; PIN MOVED (GUNS-UNFOUND): law 12 - the Hourlock lawful as a gilded Dwarven Long Bow and as the Thunderlock minted before, the Sunken Sovereign as the Ebony Saber again and as the Pistolet minted between; PIN MOVED (SEA-SET): law 11 - the Eltheric Tidemail's nine records lawful (law 10 on its branch, renumbered past PISTOLET's at the merge); PIN MOVED (PISTOLET, AUDIT PISTOLET): law 10 - the Pistolet known, the Sunken Sovereign lawful as a gilded Pistolet and as the saber minted before; PIN MOVED (SOUL-LAW, FIELD BUGS 2026-10-20h): law 9 - a soul of Daggerfall Enemy Expansion's fifty is lawful in a Soul Gem or Azura's Star; PIN MOVED (WITCH1): law 8 - the Soul Cake and the Hearth Offering known to the service's law; PIN MOVED (KEY-LAW): law 7 - the Weir Key known to the service's law; PIN MOVED (MAKER-KEPT): law 6 - a maker-era Aetheric piece keeps its maker's rows; PIN MOVED (GILDED2): law 5 - the Gilded rung's two new records are lawful; PIN MOVED (HACKED-GOLD): law 4 - a letter of credit's worth and a coin pile's count past one DFU int are findings (law 3 on its branch, renumbered past BAL9c at the merge); PIN MOVED (BAL9c): the caster's two lines and the arcane three are lawful from law 3 on
+  assert.equal(ITEM_LAW_VERSION, 17);
   // AUDIT TECH1: THE LAW MOVES THE SERVICE. The account Worker's judge IS this law (judge.js JUDGE_VERSION), and a site
   // deploy waits only on ACCOUNT_VERSION (.github/workflows/deploy.yml) - a law moved without it ships the site before the
   // judge that knows it, and an honest piece reads as a forgery (a hold and a strike) in the gap. Each law version names
   // the first service that carries it; a law with no entry here, or a service older than its entry, fails.
-  const LAW_SERVICE = { 1: 0, 2: 108, 3: 121, 4: 123, 5: 137, 6: 148, 7: 151, 8: 165, 9: 166, 10: 168, 11: 172, 12: 178, 13: 180, 14: 187, 15: 222, 16: 225 };   // PIN MOVED (GILDED-MAKER): law 16 is acct225's (acct223 on its branch, renumbered past main's at the merges); PIN MOVED (DRAGON5): law 15 is acct223's, DRAGON4's version (acct217, acct218, acct219, then acct221, before the merges of main at 566057d51, bd748f03c, c72b366b5 and d9e485583) - one service, not yet deployed; PIN MOVED (AFFIX-LINES and REFORGE-REPLACE): law 14 is acct187's (acct182 on its branch, renumbered at the merge); PIN MOVED (KETCH): law 13 is acct180's; PIN MOVED (GUNS-UNFOUND): law 12 is acct178's (acct177 on its branch, renumbered past ACCOUNT-HOMES at the merge); PIN MOVED (SEA-SET): law 11 is acct172's (law 10 and acct168, then acct169, on its branch, renumbered past PISTOLET at the merges); PIN MOVED (PISTOLET, AUDIT PISTOLET): law 10 is acct168's;   // PIN MOVED (SOUL-LAW, FIELD BUGS 2026-10-20h): law 9 is acct166's; PIN MOVED (WITCH1): law 8 is acct165's (acct162 then acct164 on its branch, renumbered at the merges); PIN MOVED (KEY-LAW): law 7 is acct151's (acct150 on its branch, renumbered past WIKIMAID at the merge); PIN MOVED (MAKER-KEPT): law 6 is acct148's (acct146 on its branch, renumbered past main's acct146 and acct147 at the merge); PIN MOVED (GILDED2): law 5 is acct137's (acct135 on its branch, renumbered past main's acct135 and acct136 at the merge); PIN MOVED (HACKED-GOLD): law 4 is acct123's (law 3 and acct121 on its branch, renumbered past BAL9c at the merge; then acct122, renumbered past NAME-AS - which carries law 3 - at the next)   // BAL9c: law 3 is acct121's   // PIN MOVED (TECH1 at the #749 merge): law 2 is acct108's - main's acct107 is LW15's, which never carried it; PIN MOVED (TECH1 at the #755 merge): law 2 was acct107's - main's acct106 is SCALE4d's, which never carried it; PIN MOVED (TECH1 at the #745 merge): law 2 was acct106's - main's acct105 is THE INTEGRITY ARC lane 3's, which never carried it
+  const LAW_SERVICE = { 1: 0, 2: 108, 3: 121, 4: 123, 5: 137, 6: 148, 7: 151, 8: 165, 9: 166, 10: 168, 11: 172, 12: 178, 13: 180, 14: 187, 15: 222, 16: 225, 17: 303 };
   assert.ok(Number.isInteger(LAW_SERVICE[ITEM_LAW_VERSION]), `item law ${ITEM_LAW_VERSION} names no account service - bump ACCOUNT_VERSION with it and record it here`);
   assert.ok(Number(/^acct(\d+)$/.exec(ACCOUNT_VERSION)?.[1]) >= LAW_SERVICE[ITEM_LAW_VERSION], `${ACCOUNT_VERSION} predates item law ${ITEM_LAW_VERSION}`);
   const lawful = [

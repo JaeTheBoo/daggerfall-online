@@ -12,14 +12,14 @@
 // THE TWO CHAINS (the hand-off map, 2026-10-19):
 //   - a street's or a building's foe (scenes/exteriorFoes.js spawnFoe): its base - an elite x5 (`z`) - progression
 //     (systems/skillSoftcap.js progressionScaling, the wilderness by night at its worst, the hero at its worst) - a
-//     champion's 2 x its trait (`cp`, never with `z`) - a revenant's rank, wrath and the Dread (`nm`) - the wild zone's 4 x
-//     its heart ring - a Greater Giant x10 (`gg`) - a Rite's Summoner x3 (a class foe in a camp - the rite's faithful are
-//     one, the frame's `cz` - scenes/riteHost.js riteFoe), or a fallen star's coven x2 (any foe in a camp - a star's are
-//     one - scenes/starfall/starfallHost.js toughen; STAR-TUNE); and
-//     the City Watch's own (scenes/cityGuards.js: its class roll, the open zone's x10);
+//     champion's 2 x its trait (`cp`, never with `z`) - either's health for its player's level, on no tiered ground - a
+//     revenant's rank, wrath and the Dread (`nm`) - the wild zone's 4 x its heart ring - a Greater Giant x10 (`gg`) - a
+//     Rite's Summoner x3 (a class foe in a camp, the frame's `cz` - scenes/riteHost.js riteFoe), or a fallen star's coven
+//     x2 (any foe in a camp - scenes/starfall/starfallHost.js toughen); and the City Watch's own (scenes/cityGuards.js: its class roll, the open zone's x10);
 //   - a dungeon's foe (scenes/dungeonContext.js buildFoeAt): its base - a Super dungeon's x4 and a Stalwart champion's x3
-//     (more than any elite's x9) - progression at a Dragon's Den's worst - the wild dungeon's 4 x 2. The record carries no
-//     `z`, `cp` or `nm` there (dungeonContext.js roomRecord), so the worst is taken; a revenant's lair stand is under it
+//     (more than its elites' x9), or an Elite Dungeon's elite's x7 and its health for its player's level - progression at
+//     a Dragon's Den's worst - the wild dungeon's 4 x 2. The record carries no `z`, `cp` or `nm` there (dungeonContext.js
+//     roomRecord), so the worst is taken; a revenant's lair stand is under it
 //     (_spawnEncounter's record has no tier and no champion - dungeonContext.js marks the layout's alone - so its rank,
 //     wrath and the Dread, x5.85 after the same progression and zone, never reach the layout's x12).
 // A class foe's base is DFU's roll at its worst: 10 + its level x the most hit points a level any class gives
@@ -64,10 +64,13 @@ export const FOE_BOUND = Object.freeze({
   star: 2, // net/starfall/starfallLaw.js STAR_FOE_HEALTH
   watch: 146, // characters/mobile/mobileTypes.js KNIGHT_CITY_WATCH
   hero: Object.freeze({
-    // systems/heroThreat.js HERO_THREAT's health
-    level: Object.freeze({ from: 10, to: 30, health: 1.04 }),
+    // systems/heroThreat.js HERO_THREAT's levels, and HARDER_THREAT's health: a relay does not hear whether the switch
+    // for harder enemies is on, so its bound is the one with it on
+    level: Object.freeze({ from: 10, to: 30, health: 1.06 }),
     renown: Object.freeze({ from: 15, to: 50, health: 1.005 }),
+    marked: 2.5, // systems/heroThreat.js HARDER_THREAT's marked, at its last level
   }),
+  eliteDungeon: 7, // systems/eliteFoes.js ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT
 });
 
 /** The hero's worst health factor: every level and every Renown that pays (systems/heroThreat.js heroThreat's top). */
@@ -167,6 +170,7 @@ function streetBound(r, base, wild, camp) {
   if (r.z === 1) v = stage(v, FOE_BOUND.elite);
   v = stage(v, worstProgression(r.t, wildernessShare(true), placeVeteran(wildernessThreat(true))));
   if (r.z !== 1 && Number.isInteger(r.cp)) v = stage(v, FOE_BOUND.champion * (FOE_BOUND.championTraits[r.cp] ?? 1));
+  if (!wild && (r.z === 1 || Number.isInteger(r.cp))) v = stage(v, FOE_BOUND.hero.marked);
   if (typeof r.nm === 'string' && r.nm) v = revenantStages(v);
   if (wild) v = stage(v, FOE_BOUND.wild * FOE_BOUND.wildRingTop);
   if (Number.isInteger(r.gg) && r.t === FOE_BOUND.giantType) v = stage(v, FOE_BOUND.giant);
@@ -174,13 +178,16 @@ function streetBound(r, base, wild, camp) {
   return r.t === FOE_BOUND.watch ? Math.max(v, wild ? stage(base, FOE_BOUND.zoneWatch) : base) : v;
 }
 
-/** The dungeon's chain (buildFoeAt's order): a layout foe's worst, which a revenant's lair stand never reaches. */
+/** The dungeon's chain (buildFoeAt's order): a layout foe's worst, which a revenant's lair stand never reaches. An
+ *  Abyss Dungeon's champion, whose place sets its strength, or an elite of an Elite Dungeon at its player's level. */
 function dungeonBound(r, base, wild) {
-  const v = stage(
+  const progression = worstProgression(r.t, Math.max(...DUNGEON_SHARE), 1);
+  const champion = stage(
     stage(stage(base, FOE_BOUND.superFoe), FOE_BOUND.champion * Math.max(...FOE_BOUND.championTraits)),
-    worstProgression(r.t, Math.max(...DUNGEON_SHARE), 1),
+    progression,
   );
-  return wild ? stage(v, FOE_BOUND.wild * FOE_BOUND.wildRingTop) : v;
+  const elite = stage(stage(stage(base, FOE_BOUND.eliteDungeon), progression), FOE_BOUND.hero.marked);
+  return wild ? stage(champion, FOE_BOUND.wild * FOE_BOUND.wildRingTop) : Math.max(champion, elite);
 }
 
 /**

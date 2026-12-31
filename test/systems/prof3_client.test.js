@@ -22,7 +22,7 @@ import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { templateByIndex, inventoryItemImage, itemUseHandler } from '../../src/systems/item/itemTemplates.js';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import { ITEM_FIELDS } from '../../src/systems/item/itemFields.js';
-import { lootRarityOn } from '../../src/systems/loot/lootRarity.js';
+import { isTechniqueAffix, lootRarityOn } from '../../src/systems/loot/lootRarity.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -55,7 +55,10 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.equal(sword.maxCondition, Math.round(dfu.maxCondition * QUALITY_EFFECTS[sword.quality].condition), 'its quality on its condition');
   assert.equal(sword.provenance, r.data.pieces[0].provenance);
   assert.equal(readProductRecord(r.data.pieces[0].record).q, sword.quality);
-  assert.equal(itemLongName(sword), sword.quality === 4 ? 'Silverthorn\'s Mithril Longsword' : sword.quality === 3 ? itemLongName(sword) : 'Mithril Longsword');
+  // a weapon can roll a technique beside them, by a chance of its own
+  assert.equal(sword.affixes.filter((affix) => !isTechniqueAffix(affix)).length, 3, 'a crafted piece has three affixes');
+  assert.match(itemLongName(sword), /Mithril .*Longsword/, 'named for its metal and its kind, whatever its affixes add');
+  assert.equal(itemLongName(sword).startsWith('Silverthorn\'s '), sword.quality === 4, 'and signed where it is a Masterwork');
   assert.equal(book.held('ingot:mithril') + book.held('metal:copper') + book.held('leather:cured'), 0, 'the Stores spent, as the answer said');
   assert.equal(book.track('smithing').xp, xpForRank(55) + 600);
   assert.equal(book.pendingCrafts, 0);
@@ -187,7 +190,8 @@ test('PROF3 heat: the glow rises and falls; three strikes on the band are a clea
 });
 
 test('PROF3 anvil page: at a smith\'s forge - the families and metals, a recipe\'s inputs with the smith\'s stock where a fitting is short, the odds; Craft strikes the heat and asks the craft with its report; Quick craft skips it; away from a forge, the word where it is', async () => {
-  const { setProfessionsPages, drawStoresPage, STOCK_STAYS_LINE } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, STOCK_STAYS_LINE } = await import('../../src/ui/professions/profPages.js');
+  const { drawStationPages } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['ingot:mithril', 3], ['metal:copper', 1]]);
@@ -208,7 +212,7 @@ test('PROF3 anvil page: at a smith\'s forge - the families and metals, a recipe\
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];
@@ -222,12 +226,13 @@ test('PROF3 anvil page: at a smith\'s forge - the families and metals, a recipe\
   row.onclick();
   assert.match(text(), /Mithril Longsword - rank 55/);
   assert.match(text(), /Cured Leather|leather:cured/);
-  assert.match(text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(55\) is above the recipe's \(55\)\./);   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
-  assert.equal(buttons().find((b) => b.textContent === 'Craft').disabled, true);
+  assert.match(text(), /Quality of the piece20%Crude60%Standard20%Fine0%Superior0%Masterwork/, 'a box for each quality');
+  assert.match(text(), /Your rank is 55, and this piece asks for 55\./);
+  assert.equal(buttons().find((b) => b.textContent === 'Heat the metal').disabled, true);
   await press('Buy 1 from the smith - 4 silver');
   assert.deepEqual(bought, [['leather:cured', 1]]);
-  assert.equal(buttons().find((b) => b.textContent === 'Craft').disabled, false);
-  press('Craft');
+  assert.equal(buttons().find((b) => b.textContent === 'Heat the metal').disabled, false);
+  press('Heat the metal');
   assert.match(text(), /The heat/);
   const strike = buttons().find((b) => b.textContent === 'Strike');
   assert.ok(strike, 'the heat stands');
@@ -261,7 +266,7 @@ test('PROF3 wiring: the host mints a craft\'s pieces once each by provenance, pa
   assert.match(w, /onSettle: \(\) => \{ profBook\.settle\(profMint, profMintCraft\)\.catch\(\(\) => \{\}\); \},/);
   // PROF4: a Heartwood for a plank; AUDIT 30 C4: the fee rides the kept craft and is paid where its pieces are minted
   // PROF7 moved it: the station's own kept word (craftStation), and a garment's dye beside the Heartwood
-  assert.match(w, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, cracked, fee: f\.fee > 0 && !press\.home \? f\.fee : 0, name: [^\n]*\n\s*\/\/ CRAFT1 \(bible[^\n]*\n\s*\/\/ AUDIT CRAFT1 F3: [^\n]*\n\s*const chain = \[refinedText\([^\n]*\n\s*if \(!r\?\.ok\) return \{ ok: false, text: r\?\.kept \? `\$\{st\.kept\}\$\{chain \? ` \$\{chain\}` : ''\}` : `\$\{workRefusalText\(r\)\}\$\{movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);   // PIN MOVED (PROF10): a Lapidary's `cracked` gem; (AUDIT PROF-541 R2-C2) the busy word the book's   // PIN MOVED (AUDIT2 BAG1 K8): and what went into the Stores first; (CRAFT1) and what the chain refined first - kept or refused (AUDIT CRAFT1 F3)
+  assert.match(w, /const r = await profBook\.craft\(recipe, \{ clean, heartwood, dye, fee: press\.home \? 0 : fee, name: [^\n]*\n\s*\/\/ CRAFT1 \(bible[^\n]*\n\s*\/\/ AUDIT CRAFT1 F3: [^\n]*\n\s*const chain = \[refinedText\([^\n]*\n\s*if \(!r\?\.ok\) return \{ ok: false, text: r\?\.kept \? `\$\{st\.kept\}\$\{chain \? ` \$\{chain\}` : ''\}` : `\$\{workRefusalText\(r\)\}\$\{movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);   // (AUDIT PROF-541 R2-C2) the busy word the book's   // PIN MOVED (AUDIT2 BAG1 K8): and what went into the Stores first; (CRAFT1) and what the chain refined first - kept or refused (AUDIT CRAFT1 F3)
   assert.match(w, /const profMintCraft = \(data, kept = null\) => \{\n\s*if \(kept\?\.fee > 0\) \{ deductGold\(playerEntity, Math\.min\(kept\.fee, totalGoldAmount\(playerEntity\)\)\); saveSoon\.changed\(\); \}/);
   assert.match(w, /heatBand: \(\) => heatBand\(\{ strength: liveStat\(playerEntity, 'strength'\), agility: liveStat\(playerEntity, 'agility'\) \}\),/);
   assert.match(src('src/scenes/shared.js'), /installSmithing\(\);/);

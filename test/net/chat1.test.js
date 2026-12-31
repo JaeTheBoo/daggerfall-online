@@ -947,7 +947,7 @@ test('FONT1: the chat is set in the ENHANCED face, not the launcher\'s - unsmoot
   // FIX-D: the five is a data-URI @font-face, and this sheet is
   // injected on its own - a document that never mounted the skin's
   // stylesheet must still get Silkscreen's 5.
-  assert.match(CHAT_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035;/,
+  assert.match(CHAT_CSS, /@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037;/,
     'mutant: the face dropped from this sheet, so a chat mounted without the skin\'s stylesheet draws Pixelify\'s 5');
   assert.ok(CHAT_CSS.indexOf('@font-face') < CHAT_CSS.indexOf('.dfchat {'), 'and it stands before the first rule that sets the stack');
   // Text over the WORLD takes the HUD's hard shadow pair, never a blur:

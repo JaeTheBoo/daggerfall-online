@@ -56,13 +56,14 @@
 // inventory slice's first job.
 // ═══════════════════════════════════════════════════════════════════
 
+import { createClickPairs } from '../clickPairs.js';
 import { isRestItem } from '../../systems/rest/restItems.js';   // REST6: the seven's card lines
 import { getPref, setPref } from '../../systems/uiPrefs.js';   // PLUS7: getPref, the hover card's switch; PACK-PHONE: setPref, the phone's Body
 import { USE_PENDING, powersRows, INFO_TEXT_POWERS } from '../native/nativeInventory.js';   // PLUS10: the Info box's powers record
 import { itemInfoRows, questLetterName } from '../../systems/item/itemInfo.js';   // PLUS10: the classic Info popup's own text
 import { magicPowersLines } from '../../systems/item/itemPowers.js';   // PLUS10: %mpw
 import { itemIsIdentified } from '../../systems/tradeModes.js';   // PLUS10: MagicPowers' identified arm
-import { PACK_PAGES, PAGE_IDS, pageOf, filterByPage } from '../packPages.js';   // PX31: the pack's nine pages (the classic keeps DFU's four)
+import { PACK_PAGES, PAGE_IDS, pageOf, filterByPage } from '../packPages.js';   // the pack's own pages (the classic keeps DFU's four)
 import { isCardBinder, isIliacCard, binderDecks } from '../../systems/iliac/iliacItems.js';   // CARDS8: the binder holds the cards
 import { isWalletItem, walletContents, walletLedger, refreshWalletSilver, letterWorthGold, walletKg } from '../../systems/walletItem.js';   // WALLET1: the wallet's sheet; WALLET-UI: its ledger; WALLET-WEIGHT: what it holds weighs
 import { useItem, isLightSource, usableItem, isPotionRecipe, toggleHood, HOOD_TEXT, nextDrape, drapeCount, DRAPE_TEXT } from '../../systems/useItem.js';   // PLUS10: isPotionRecipe, a recipe's second Info box   // HT2: the light source's own act; Mac: Use only where the law has an arm   // HOOD-SAID: the hood's button and its lines   // CLOAK-DRAPE: the drape's
@@ -78,6 +79,13 @@ import { setHotbarDropMode, hotbarSlotNode, hotbarTakesItem, hotbarDropItem, hot
   hotbarShownSlotOf, setHotbarPick } from './enhancedHotbar.js';   // DIAMOND-HB: the slot among the ones shown; point and press
 import { registerQuickAct } from '../plus/plusPad.js';   // PADPLUS5: the pad's X on a row
 import { EQUIP_SLOTS } from '../../characters/paperdoll/paperdoll.js';
+import { isGatheringTool } from '../../characters/gatheringSlots.js';
+import { toolLasts } from '../../net/toolGifts.js';
+import { gatheringSlotViews } from '../../systems/gatheringPanel.js';
+import { toolWornOutText } from '../../systems/gatheringWords.js';
+import { gatheringShelf, toolRepairButton } from '../gathering/gatheringShelf.js';
+import { openGatheringWindow } from '../gathering/gatheringWindow.js';
+import { stationWindowOpen } from '../professions/stationWindow.js';
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';   // PX25
 import { hasDaggerfallArrows } from '../../combat/fpArm.js';   // PX26
 import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';   // PX25
@@ -138,7 +146,7 @@ import { bulkVerdict, runBulk, listAtCap, CONTAINER_LIST_CAP, containerFull } fr
 import { sortInPlace, SORT_STORE_KINDS } from '../packSort.js';   // PACK-SORT: the pack's Sort, and the side window's
 import { entityMaxEncumbrance } from '../../combat/formulas.js';   // AUDIT 26: PlayerEntity.MaxEncumbrance, enchantment allowance and all
 import { liveStat } from '../../systems/statMods.js';
-import { conditionWord, conditionPercentage, itemNameParts, itemLongName, itemDamageLine, itemArmourLine, itemArmorTypeLine, itemHandsLine } from '../../systems/item/itemInfo.js';   // RF6: the long name's two parts, ResolveItemLongName's arms once
+import { conditionWord, conditionPercentage, itemNameParts, itemLongName, itemDamageLine, itemArmourLine, itemArmorTypeLine, itemSpellCostLine, itemHandsLine } from '../../systems/item/itemInfo.js';   // RF6: the long name's two parts, ResolveItemLongName's arms once
 import { survivalInfoTokens, potionMacroName, potionRecipeIngredientNames } from '../../systems/item/itemInfo.js'; import { isPortalStone } from '../../systems/gate/gateSpoils.js';   // AUDIT SURV C: the survival items' tokens on this skin's card too
 import { isStarglass } from '../../systems/starfall/starglass.js';   // AUDIT STAR I2: Starfall Glass's lines on this skin's card
 import { isScroll } from '../../systems/scrolls/scrolls.js';
@@ -147,14 +155,15 @@ import { isFestivalFace } from '../../systems/festival/soulCake.js';   // AUDIT 
 import { isSurvivalItem } from '../../systems/survival/items.js';
 import { hoodCapable, hoodUp } from '../../systems/survival/temperature.js';   // HOOD-SAID: the one hood law, on the card and the panel
 import { heirloomLine } from '../../systems/legacy/heirloom.js';   // LEGACY4: Project Legacy's heirlooms, named on the card
-import { rarityAttr, rarityLines, lootRarityOn } from '../../systems/loot/lootRarity.js';   // LR1: the row's tier attribute and the card's lines
-import { pieceLines } from '../../net/recipeLaw.js';   // PROF3: a crafted piece's quality and maker, above its powers
-import { craftedJewelPoints } from '../../systems/enchanting.js';   // AUDIT PROF-541 R2-C4: a jewel's points as the item maker reads them
+import { rarityAttr, rarityLines, lootRarityOn, imprintLine } from '../../systems/loot/lootRarity.js';   // LR1: the row's tier attribute and the card's lines
+import { craftedLines } from '../item/craftedLines.js';
 import { sigilCard } from '../sigilCard.js';   // SIGIL-UI: the sigil's own block on the card
 import { techniqueCard } from '../techniqueCard.js';   // TECH-CARD: a technique's own block on the card
 import { TECHNIQUE_ACTION } from '../../combat/technique/techniqueRoster.js';   // TECH-CARD: the key its block names (the leaf, never the runner)
 import { actionKeyWord } from '../quickslotTags.js';   // FINAL AUDIT: the word for the key that answers - the HUD chip's too
 import { validSigil } from '../../systems/sigil/sigil.js';   // SIGIL-UI: the tile's corner rune
+import { withTradeoffLines } from '../tradeoffStrip.js';
+import { withGemTiles } from '../gemStrip.js';
 import { setCard, setStrip, markSetFrame } from '../setCard.js';   // SET5: a set piece's set on its card, the worn sets on the doll's column, a set piece's rune
 import { alchemyCard } from '../alchemyCard.js';   // a mixed bottle's effects, an ingredient's seen effects
 import { setIdOf, setById, setLines, setSigilLines } from '../../systems/sigil/sigilSets.js';   // CARD-FIT U4/U10: a set piece and its sigil in a line each
@@ -173,12 +182,17 @@ import { audio } from '../../systems/audio.js';   // MAC-O6: the pack's own tran
 import { dismantleStones, dismantleRefusal, dismantleWare, dismantleAsk, DISMANTLED, DISMANTLE_WORN, wareName } from '../../systems/sigil/sigilBroker.js';   // SS5: a Broker ware back into stones
 import { discardRefusal, destroyPiece, destroyAct, destroyAsk, destroyedText, destroyRefusalText } from '../../systems/item/itemDiscard.js';   // BOUND-DESTROY: a bound piece nothing else takes
 import { salvageShards, salvageRefusal, salvagePiece, salvageMany, salvageable, shardsText } from '../../systems/reforge.js';   // LOOT9: a laddered piece broken into Welkynd Shards
-import { gemsHeld, setGemPiece, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
+import { gemsHeld, setGemPiece, socketsTakeGems, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
 import { craftDoorServed, craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';   // where acts go through a home, the realm's crafts
-import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
-import { mintGem } from '../../systems/gems.js';   // GEM3: a set gem's picture, as its own item draws it
+import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf, hasOpenClothSocket } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
+import { mintGem, mintImprintGem, specialGemSample } from '../../systems/gems.js';   // a set gem's picture, as its own item draws it
 import { socketWells, socketChooser, markSocketFrame } from '../socketWells.js';   // GEM3: the card's wells and the tile's pips
 import { GEM_SET, UNSET_ASK, GEM_SHATTERED, REFORGE_REFUSALS } from '../reforgeWindow.js';   // GEM3: the Sockets page's own words
+import { imprintPieceRefusal } from '../../systems/loot/lootImprint.js';
+import { imprintsLostLine } from '../../systems/loot/imprintGemWords.js';
+import { lostGemLines, specialGemsLostLines } from '../../systems/specialGems/specialGemWords.js'; import { takesSpecialGem } from '../../systems/specialGems/specialGemSet.js';
+import { gemActs, gemChooser, isSettableGem } from './packGems.js';
+import { openPackQuestion } from './packQuestion.js';
 import { createReforgeOverlay, reforgeDoorOpen, closeReforgeDoor } from '../reforgeDoor.js';   // LOOT10: the Codex, from the pack
 import { SOUND } from '../../systems/soundClips.js';
 
@@ -466,6 +480,7 @@ export function itemLine(item, identity = undefined) {
     damage: itemDamageLine(item),
     armour: itemArmourLine(item),
     armorType: itemArmorTypeLine(item),   // ARMOR-TYPE: Leather, Chain or Plate (systems/item/itemInfo.js) - null for anything not armour
+    spellCost: itemSpellCostLine(item),   // what the piece adds to a spell's magicka, null where it adds none
     // MAC-M2 (Mac: "The Tooltip of weapons should also show if the
     // weapon is 1h or 2h"): the same shape as the two above - the
     // ANSWER is systems/itemInfo's, off the port's one GetItemHands, so
@@ -578,7 +593,7 @@ export function localPrimaryAct(item, entity = null) {
   // gem offered WEAR. The equip table's own answer decides: no slot would take it, no verb. A throwaway table
   // answers when no entity is at hand (the slot rules are the item's, not the wearer's).
   if (getEquipSlot(entity ?? {}, item) === EQUIP_SLOTS.None) return null;
-  return { kind: 'wear', label: 'Wear' };
+  return { kind: 'wear', label: isGatheringTool(item) ? 'Equip' : 'Wear' };
 }
 
 /**
@@ -1418,20 +1433,7 @@ function dropOnBody(item) {
  *  (ui/enhanced/enhancedTrade.js lastRowClick): the first click re-renders the pack into fresh nodes, so the browser's own
  *  dblclick never fires on the pair. A click with no pointer behind it (a key's, the pad's - `detail` 0) never pairs:
  *  those hands have the card's own buttons and the pad's quick act. */
-export const DOUBLE_CLICK_MS = 500;
-let lastClick = { key: null, item: null, at: -Infinity };
-/** When this click is the second of a pair on `key`, the item the FIRST stood for (a worn panel may have cycled its
- *  piece in between - the one taken off is the one that was clicked); else null, and this click is kept as a first. */
-function secondClick(key, item, e) {
-  const at = e?.timeStamp;
-  if (!Number.isFinite(at) || !e.detail) { lastClick = { key: null, item: null, at: -Infinity }; return null; }
-  // AUDIT MERGE-PLUS C7: and the BROWSER must count it a second click too (`detail` 2: the same spot, inside the
-  // system's own double-click time - a count that does not care that the first click repainted the node). Clicks
-  // the browser counts apart - the Mace, a take off the pile, the Mace again, all inside half a second - wore it.
-  const first = lastClick.key === key && at - lastClick.at <= DOUBLE_CLICK_MS && e.detail >= 2 ? lastClick.item : null;
-  lastClick = first ? { key: null, item: null, at: -Infinity } : { key, item, at };
-  return first;
-}
+const pairs = createClickPairs();
 /** AUDIT MERGE-PLUS C1: A CARD'S BUTTON STRUCK BY THE SECOND CLICK OF A PAIR NEVER PRESSES. On a phone the first tap opens
  *  the card as a sheet over the tiles, and the second tap of a double-tap landed on whatever button was under the
  *  thumb - Drop, five times over in the audit's run. When that pair began on the piece the card is for, it is the
@@ -1442,11 +1444,9 @@ function pairGuard(b) {
   b.onclick = (e) => {
     // a press of the card's own is a click of its own: it ends any pair the row began, so a quick Lock then Unlock
     // (the browser's pair, on a button that kept its place) is two presses and never the row's double-click
-    if ((e?.detail ?? 0) < 2) { lastClick = { key: null, item: null, at: -Infinity }; run?.(e); return; }
-    const first = lastClick.item;
-    const paired = !!first && first === picked && Number.isFinite(e.timeStamp) && e.timeStamp - lastClick.at <= DOUBLE_CLICK_MS;
-    lastClick = { key: null, item: null, at: -Infinity };
-    if (paired) equipByDoubleClick(first);
+    if ((e?.detail ?? 0) < 2) { pairs.clear(); run?.(e); return; }
+    const first = pairs.takeFirst(e);
+    if (first && first === picked) equipByDoubleClick(first);
   };
   return b;
 }
@@ -1512,6 +1512,7 @@ function wear(item, hand = null) {
   notice = null;
   { const no = chestActRefusal(deps, { wear: true, item }); if (no) return refuse(no); }   // AUDIT RPT1026 B4: a piece the pack does not hold yet
   const named = itemLongName(item, { getQuest: deps.getQuest ?? null });   // RF6: the resolver's name, never the record's raw one (an unidentified magic item's)
+  if (isBrokenItem(item) && toolLasts(item)) { notice = toolWornOutText(item); return render(); }
   if (isBrokenItem(item)) { notice = `${named} is broken and cannot be worn.`; return render(); }
   if (isForbiddenEquip(deps.entity?.career, item)) {
     notice = `A ${deps.entity?.career?.name ?? 'character'} may not use ${named}.`;
@@ -2445,7 +2446,7 @@ function wornPanel(fam, byLabel, area) {
     // DBLEQUIP: the panel's second click takes off the piece its first click stood on (keyed by the family - the
     // first click repainted the panel). AUDIT MERGE-PLUS C5: a family of ONE only - where a panel holds two (a torch
     // over a shield, two cloaks) a quick second tap is the cycle's, and it had put the torch out in a dungeon.
-    if (filled.length === 1 && equipByDoubleClick(secondClick(`worn:${fam.label}`, top.item, e))) return;
+    if (filled.length === 1 && equipByDoubleClick(pairs.second(`worn:${fam.label}`, top.item, e))) return;
     // PX19i: cycle through the family, and when the cycle would
     // land back where it started the tooltip goes AWAY instead -
     // a single-piece family is a plain toggle.
@@ -2554,7 +2555,7 @@ function shelfSocket(r, g, source = 'worn') {
   dragFrom(b, item, source);   // MAC-M2's hold: off the body and into the pack (BELT-LANTERN: off the belt)
   b.onclick = (e) => {
     if (takeDragClick()) return;
-    if (equipByDoubleClick(secondClick(item, item, e))) return;   // DBLEQUIP: the socket's second click takes it off (BELT-LANTERN: lights or douses the lantern)
+    if (equipByDoubleClick(pairs.second(item, item, e))) return;   // DBLEQUIP: the socket's second click takes it off (BELT-LANTERN: lights or douses the lantern)
     picked = picked === item ? null : item;
     if (picked) goldEntry = null;   // AUDIT2 GOLD-DROP 2
     pickedAt = 'worn';
@@ -2594,6 +2595,20 @@ function lanternGroup(g) {
   grp.append(pair, el('span', 'shelflabel', g.label));
   return grp;
 }
+/** The gathering tools' five slots, a row under the accessories: a tool there is a worn piece, and an empty slot opens the
+ *  list of the pack's tools for it. A tool dropped on the row goes to its own slot. */
+function toolShelf() {
+  return gatheringShelf(gatheringSlotViews(deps.entity, deps.items?.() ?? []), {
+    socketOf: (tool, label) => shelfSocket({ label, item: tool }, { label }),
+    choose: (slot) => { if (!takeDragClick()) openToolList(slot); },
+    wake: render,
+  });
+}
+/** Opens the list of a gathering slot's tools over the pack; a press on one is the pack's own wear. @param {number} slot */
+function openToolList(slot) {
+  hideTip(); closeMenu(); closeInfo(); picked = null;
+  openGatheringWindow({ entity: deps.entity, items: () => deps.items?.() ?? [], equip: (tool) => wear(tool), said: () => notice, page: host }, slot);
+}
 /** BELT-LANTERN: hang a lantern at the belt and light it (one act, the light's own door - useItem - after the mark, so
  *  the hand law sees the belt and asks no hand). */
 function hangLantern(item) {
@@ -2618,12 +2633,15 @@ function characterCol() {
   col2.append(equippedList());
   // PLUS11: the accessory shelf stands where the Mount / Cart strip stood (they are a cell of the grid; PLUS-DEAD took
   // the strip itself, which plain Enhanced alone drew)
-  col2.append(accessoryShelf());
+  col2.append(accessoryShelf(), toolShelf());
   // SET5: a line a worn set - its pieces of nine, its tiers' pips, its stage; a press shows that set's piece (ui/setCard.js)
   // AUDIT FINAL F1: a set line's press is a PICK, and a pick puts the gold field away (AUDIT2 GOLD-DROP 2, main's: one floater
   // at a time) - the line stops its click's propagation (setCard.js), so the frame's click-away never ran either
   const sets = setStrip(deps.entity, { onPick: (it) => { picked = it; goldEntry = null; pickedAt = 'worn'; side = 'local'; notice = null; render(); } });
-  if (sets) col2.append(sets);
+  const repaint = () => { refresh(); render(); };
+  const lines = withTradeoffLines(deps.entity, sets, repaint);   // the trade-offs worn past the two that work
+  const strip = withGemTiles(deps.entity, lines, { picture: (id) => gemPicture(specialGemSample(id), repaint), onToggled: repaint });
+  if (strip) col2.append(strip);
   return col2;
 }
 
@@ -2872,7 +2890,7 @@ export function wearPct(item) {
   if (!item || !((item.maxCondition ?? 0) > 0) || isAmmunition(item) || isSurvivalItem(item)) return null;
   // AUDIT MERGE-PLUS C6: and anything ENCHANTED - a ring's or a robe's powers spend its condition as they run, and at
   // nothing the piece is gone from the pack (systems/enchantments.js), so it is the jewellery a bar matters most on
-  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item)) return null;
+  if (item.group !== 'Weapons' && item.group !== 'Armor' && !isLightSource(item) && !isEnchanted(item) && !isGatheringTool(item)) return null;
   return Math.max(0, Math.min(100, conditionPercentage(item)));
 }
 /** The bar itself, for a picture to carry (null for a piece that shows none). Paint is the sheet's (.wear). */
@@ -2969,7 +2987,7 @@ function itemRow(item, from = 'local') {
     // reward tray). SHIFT-STOW keeps its stores - it was here first and it is the player's own deposit.
     if (from === 'local' && e?.shiftKey && !session.chooseOne && deps.physicalDropOn?.()) { physicalDrop(item); return; }
     // DBLEQUIP: the pack's second click on the same piece wears it (or lights it); the loot side's click already takes
-    if (from === 'local' && equipByDoubleClick(secondClick(item, item, e))) return;
+    if (from === 'local' && equipByDoubleClick(pairs.second(item, item, e))) return;
     // AUDIT 26: "Send click to quest system" (:2027-2037) - the FIRST
     // act of RemoteItemListScroller_OnItemClick, ahead of the
     // action-mode branch, so LOOKING at a quest item in a pile counts
@@ -3326,12 +3344,11 @@ function goldField() {
 function catsCol() {
   const col = el('section', 'packcol packcats');
   const tabs = el('div', 'packtabs');
-  // PX31: the nine pages, each with its count; an empty page stays in
-  // its place, dimmed, so the spine never shuffles under the hand.
+  // Each page with its count; an empty page stays in its place, dimmed, so the strip never shuffles under the hand.
   for (const { tab: t, label, items: rows } of model.tabs) {
     const n = rows.length;
     // PLUS1: an empty page dims under its own class - the sheet's .empty (a dashed box with 26px of padding) landed on
-    // the zero tabs and pushed them out of the three-by-three grid.
+    // the zero tabs and pushed them out of the grid.
     const b = el('button', `packtab${t === tab ? ' on' : ''}${n ? '' : ' tabempty'}`, label);
     b.append(el('span', 'count', String(n)));
     b.onclick = () => { tab = t; picked = null; render(); };
@@ -3426,7 +3443,7 @@ function quickslotActs(item) {
  *  popup's own words; "powers unknown" until it is identified). The card and the trade window read this one list. */
 export function itemPowerLines(item, d = deps, { set = true, lore = true, technique = true } = {}) {
   const lines = rarityLines(item, { sigil: false, set, lore, technique });   // TECH-CARD: the card draws a technique's block (technique: false)   // SET5: the card draws the set in its own block (set: false); CARD-FIT: and leaves the lore to the Info box (lore: false)
-  lines.unshift(...pieceLines(item, craftedJewelPoints(item)));   // PROF3: a crafted piece's quality and maker above them
+  lines.unshift(...craftedLines(item));   // how it was made, above them
   { const h = heirloomLine(item); if (h) lines.unshift(h); }   // LEGACY4: an heirloom's house and its generations, first
   if (item && !(item.rarity && lootRarityOn()) && isEnchanted(item)) {
     // unidentified: DFU's "powers unknown" - unless the tier list already said "Unidentified"
@@ -3471,18 +3488,38 @@ function heldGems() {
   return ALL_GEM_IDS.filter((g) => held[g] > 0).map((id) => ({ id, count: held[id] }));
 }
 /** A gem's picture for a well, as its own item draws it (the card's box for a half panel's picture). */
-function gemPicture(id, ready) {
-  const g = mintGem(id);
+function gemPicture(g, ready) {
   const pic = g ? linePicture(itemLine(g, deps.entity), { box: SLOT_BOX.wornHalf, onReady: ready }) : null;
   return pic ? fittedImg(pic) : null;
 }
-/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. `live`: the pack's own piece's detail card,
- *  whose wells press - an empty one opens the chooser (pressed again, it closes), a set one asks first and its second
- *  press shatters the gem (systems/reforge.js unsetGemPiece); a gem picked sets in that well (setGemPiece). */
-function socketBlock(item, live, ready) {
+/** What the pack's presses for the gems a socket takes use (ui/enhanced/packGems.js). */
+const gemPack = {
+  items: () => deps.items?.() ?? [],
+  player: gemWho,
+  nameOf: (item) => itemLongName(item, { getQuest: deps.getQuest ?? null }),
+  ask(question) {
+    const no = chestActRefusal(deps);
+    if (no) refuse(no); else askQuestion(question);
+  },
+  tell(words) {
+    if (!host) return;   // the pack closed while the realm answered
+    notice = words; wellOpen = null; gemTargets = null;
+    if (picked && !gemPack.items().includes(picked)) picked = null;   // the gem's own card, once it is set
+    refresh();
+    render();
+  },
+};
+/** THE WELLS AND THE CHOOSER for a card, or null for a piece with no socket. `live`: the pack's own piece's detail card
+ *  where sockets take ordinary gems, which none does online (systems/reforge.js socketsTakeGems) - an empty well opens
+ *  the chooser (pressed again, it closes), a set one asks first and its second press shatters the gem (unsetGemPiece); a
+ *  gem picked sets in that well (setGemPiece). An empty well opens the imprint gems a Rare can take, online and off, and
+ *  the special gems any piece can. */
+function socketBlock(item, isOwn, ready) {
+  const live = isOwn && socketsTakeGems();
+  const takesImprint = isOwn && imprintPieceRefusal(item) === null;
   const name = () => itemLongName(item, { getQuest: deps.getQuest ?? null });
   const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.';
-  const onWell = !live ? null : (at, v) => {
+  const onWell = !live && !takesImprint && !(isOwn && takesSpecialGem(item)) ? null : (at, v) => {
     if (v === SOCKET_EMPTY) {
       wellOpen = wellOpen?.item === item && wellOpen.at === at ? null : { item, at };
       wellAsk = null;
@@ -3491,22 +3528,26 @@ function socketBlock(item, live, ready) {
     }
     if (wellAsk?.item !== item || wellAsk.at !== at) { wellAsk = { item, at }; wellOpen = null; notice = UNSET_ASK(v); render(); return; }
     wellAsk = null;
-    craftSettled(craftDoorServed() ? realmCrafts().unsetGem(item, at) : unsetGemPiece(item, gemWho(), at), (r) => {
+    craftSettled(unsetGemPiece(item, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SHATTERED(name(), v) : refused(r);
       refresh();
       render();
     });
   };
   const wells = socketWells(item, {
-    picture: (id) => gemPicture(id, ready), onWell,
-    asking: live && wellAsk?.item === item ? wellAsk.at : null, open: live && wellOpen?.item === item ? wellOpen.at : null,
+    picture: (id) => gemPicture(mintGem(id), ready), imprintPicture: (recordId) => gemPicture(mintImprintGem(recordId), ready),
+    specialPicture: (gemId) => gemPicture(specialGemSample(gemId), ready),
+    onWell, canPress: (v) => live || v === SOCKET_EMPTY,
+    asking: live && wellAsk?.item === item ? wellAsk.at : null, open: onWell && wellOpen?.item === item ? wellOpen.at : null,
   });
   if (!wells) return null;
-  if (!live || wellOpen?.item !== item) return [wells];
+  if (!onWell || wellOpen?.item !== item) return [wells];
   const at = wellOpen.at;
-  return [wells, socketChooser(item, heldGems(), (id) => {
+  const gems = live && !takesImprint ? [] : [gemChooser(gemPack, item, { takesImprint })];
+  if (!live || hasOpenClothSocket(item)) return [wells, ...gems];
+  return [wells, ...gems, socketChooser(item, heldGems(), (id) => {
     wellOpen = null;
-    craftSettled(craftDoorServed() ? realmCrafts().setGem(item, id, at) : setGemPiece(item, id, gemWho(), at), (r) => {
+    craftSettled(setGemPiece(item, id, gemWho(), at), (r) => {
       notice = r.ok ? GEM_SET(name(), id) : refused(r);
       refresh();
       render();
@@ -3574,6 +3615,7 @@ function infoCard(picked, side, ready = render, { body = false, own = true, coun
   pair('Armour', line.armour);
   pair('Worth', letterWorthGold(picked));   // TRADE-LOC II: a letter of credit is its worth - the card every pack, shop and trade hover shows says it
   pair('Type', line.armorType);   // ARMOR-TYPE: beside the number it sets - right under Armour, as Worth is a letter's alone
+  pair(t('item.spellCost', 'Spell cost'), line.spellCost);
   // MAC-M2: under the damage, because it is the same question - how the
   // thing is swung - and above the weight, which is not. Null for
   // everything that is not a weapon, so no book grows an empty row.
@@ -3635,6 +3677,8 @@ function itemActs(picked, side, { qty = true } = {}) {
         : () => use(picked, null);
       acts.append(b);
     }
+    const repairAct = toolRepairButton(gatheringSlotViews(deps.entity, deps.items?.() ?? []).find(({ tool }) => tool === picked), (kit, tool) => use(kit, deps.items?.() ?? [], tool));
+    if (repairAct) acts.append(repairAct);
     // BELT-LANTERN: a lantern hangs at the belt from its card, and comes off it there
     if (isLanternItem(picked)) {
       const onBelt = picked.beltLantern === true;
@@ -3722,7 +3766,7 @@ function itemActs(picked, side, { qty = true } = {}) {
   if (side === 'local') for (const b of quickslotActs(picked)) acts.append(b);
   // GEM3 (bible/06-Systems/Gem-Sockets.md section 3): A LOOSE GEM'S "SET IN..." - pressed, the pieces with an empty socket,
   // a press each that sets the gem in the first empty one (systems/reforge.js setGemPiece); the card stays up
-  if (side === 'local' && lootRarityOn() && gemKindOf(picked) && !picked.questItem && gemHomes().length) {   // AUDIT GEM: law 3 - with the ladder off there is no setting to offer
+  if (side === 'local' && lootRarityOn() && socketsTakeGems() && gemKindOf(picked) && !picked.questItem && gemHomes().length) {   // AUDIT GEM: law 3 - with the ladder off there is no setting to offer
     const open = gemTargets === picked;
     const g = el('button', `act${open ? ' on' : ''}`, 'Set in...');
     g.onclick = () => { gemTargets = open ? null : picked; render(); };
@@ -3733,7 +3777,7 @@ function itemActs(picked, side, { qty = true } = {}) {
         t.onclick = () => {
           const gem = gemKindOf(picked);
           gemTargets = null;
-          const asked = craftDoorServed() ? realmCrafts().setGem(home, /** @type {string} */ (gem), null) : setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
+          const asked = setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
           craftSettled(asked, (r) => {
             notice = r.ok ? GEM_SET(itemLongName(home, { getQuest: deps.getQuest ?? null }), /** @type {string} */ (gem)) : (REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.');
             if (r.ok && !(deps.items?.() ?? []).includes(picked)) picked = null;   // the last of the stack went into the socket
@@ -3745,6 +3789,7 @@ function itemActs(picked, side, { qty = true } = {}) {
       }
     }
   }
+  if (side === 'local' && isSettableGem(picked)) acts.append(...gemActs(gemPack, picked, gemTargets === picked, () => { gemTargets = gemTargets === picked ? null : picked; render(); }));
   // LOCK1: the lock, on the card and in the right-click menu alike (both are built from this row); the card stays up
   // so the padlock is seen to close
   if (side === 'local') {
@@ -3823,6 +3868,14 @@ let infoEl = null, infoOff = null;
 function closeInfo() { infoEl?.remove(); infoEl = null; infoOff?.(); infoOff = null; }
 let dismantleEl = null, dismantleOff = null;
 function closeDismantle() { dismantleEl?.remove(); dismantleEl = null; dismantleOff?.(); dismantleOff = null; }
+/** Asks in the one question's slot, over a pack with nothing else open (ui/enhanced/packQuestion.js).
+ *  @param {{ kind: string, label: string, lines: import('./packQuestion.js').QuestionLine[], yes: string, onYes: () => void }} question */
+function askQuestion(question) {
+  hideTip(); closeMenu(); closeInfo(); closeDismantle();
+  const { node, off } = openPackQuestion({ ...question, guard: pairGuard, close: closeDismantle });
+  dismantleEl = node;
+  dismantleOff = off;
+}
 /** SS5: THE DISMANTLE'S QUESTION - the Info box's own stone window over the pack: Dismantle (or Y) does it (the ware
  *  out, its stones in, and the pack says so); Keep, N, Enter, Escape (the pad's B) or a press outside leave the
  *  piece. A piece the law refuses (worn, locked) is refused in words before any question is asked. The Dismantle
@@ -3891,15 +3944,6 @@ function askDestroy(item) {
   const refusedFor = (why, text = null) => { notice = text || destroyRefusalText(name, why); refresh(); render(); };
   const why = discardRefusal(item);
   if (why) { refusedFor(why); return; }
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-destroy');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', destroyAct()); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const line of destroyAsk(name, Math.max(1, item.stackCount ?? 1))) sec.append(el('p', 'center', line));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', destroyAct());
   const done = (r) => {
     if (!host) return;   // the pack closed while the service answered
     if (picked === item && (r.ok || !(deps.items?.() ?? []).includes(item))) picked = null;   // gone, or restacked by the answer
@@ -3908,29 +3952,13 @@ function askDestroy(item) {
     refresh();
     render();
   };
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    const r = destroyPiece(item, { items: deps.items?.() ?? [] });
-    if (r instanceof Promise) void r.then(done); else done(r);
-  };
-  const no = el('button', 'act', t('inventory.destroy.keep', 'Keep'));
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // Keep: nothing moves
-  row.append(pairGuard(ok), no);
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+  askQuestion({
+    kind: 'inv-destroy', label: destroyAct(), lines: destroyAsk(name, Math.max(1, item.stackCount ?? 1)), yes: destroyAct(),
+    onYes: () => {
+      const r = destroyPiece(item, { items: deps.items?.() ?? [] });
+      if (r instanceof Promise) void r.then(done); else done(r);
+    },
+  });
 }
 /** LOOT9: THE SALVAGE'S QUESTION - the dismantle's own (askDismantle), in the one question's slot, its words the
  *  Reforge's: Salvage (or Y) breaks the piece into its shards (systems/reforge.js salvagePiece); Keep, N, Enter, Escape
@@ -3949,44 +3977,18 @@ function askSalvage(item) {
   const why = salvageRefusal(item);
   if (why) { refusedFor(why); return; }
   const n = salvageShards(item);
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-salvage');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', 'Salvage'); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const t of SALVAGE_ASK(name, n)) sec.append(el('p', 'center', t));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', 'Salvage');
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
+  askQuestion({
+    kind: 'inv-salvage', label: 'Salvage', yes: 'Salvage',
+    lines: [...SALVAGE_ASK(name, n), ...lostGemLines(item)],
+    onYes: () => craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
       if (!r.ok && r.text) { notice = r.text; refresh(); render(); return; }   // the realm's own words
       if (!r.ok) return void refusedFor(r.reason);   // worn or locked since the question was asked - said
       if (picked === item) picked = null;
       notice = SALVAGED_LINE(name, r.shards);
       refresh();
       render();
-    });
-  };
-  const no = el('button', 'act', 'Keep');
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // the piece kept
-  row.append(pairGuard(ok), no);
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+    }),
+  });
 }
 /** BATCH-SALVAGE (2026-10-19, the owner: "We need to add the ability to batch salvage in the inventory"): THE PACK
  *  CHOOSES WHAT TO BREAK. The header's button puts a tick on every pack row's press instead of its card; the foot under
@@ -4000,9 +4002,9 @@ export const BATCH_HINT = 'Choose the pieces to salvage.';
 export const BATCH_COUNT = (n, shards) => t('inventory.batch.count', '{n} chosen, for {shards}', { n, shards: shardsText(shards) });
 /** The foot's sweeps: a tier that breaks often, and the junk mark (LOOT18) - each adds what would break now; each its
  *  label (read in the player's language) and its test. */
-/** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it), chosen by
- *  hand or not at all: the junk mark takes any gear, and "All junk" swept a junk-marked Legendary in. */
-export const sweepSpares = (it) => it?.rarity === 'legendary';
+/** AUDIT BATCH C2: what no sweep takes, whatever its tier's or mark's - a Legendary (an Exalted one with it) or a Rare with
+ *  a Legendary's power in it, chosen by hand or not at all: the junk mark takes any gear, and "All junk" swept one in. */
+export const sweepSpares = (it) => it?.rarity === 'legendary' || lostGemLines(it).length > 0;
 export const BATCH_SWEEPS = Object.freeze([
   [() => t('inventory.batch.allMagic', 'All Magic'), (it) => it.rarity === 'magic'],
   [() => t('inventory.batch.allRare', 'All Rare'), (it) => it.rarity === 'rare'],
@@ -4092,48 +4094,28 @@ function askSalvageMany() {
   const chosen = [...salvageSel];
   if (!chosen.length) { render(); return; }
   const shards = chosen.reduce((n, it) => n + salvageShards(it), 0);
-  dismantleEl = el('div', 'inv-info inv-dismantle inv-salvage inv-salvage-many');
-  dismantleEl.setAttribute('role', 'alertdialog');
-  dismantleEl.setAttribute('aria-label', t('inventory.batch.label', BATCH_LABEL)); dismantleEl.setAttribute('aria-modal', 'true');
-  const card = el('div', 'card');
-  const sec = el('div', 'inv-info-box');
-  for (const t of BATCH_ASK(chosen.length, shards)) sec.append(el('p', 'center', t));
   const names = chosen.slice(0, BATCH_NAMES_SHOWN).map((it) => itemLongName(it, { getQuest: deps.getQuest ?? null }));
   if (chosen.length > BATCH_NAMES_SHOWN) names.push(t('inventory.batch.more', 'and {n} more', { n: chosen.length - BATCH_NAMES_SHOWN }));
-  sec.append(el('p', 'center salvagenames', names.join(', ')));
-  card.append(sec);
-  const row = el('div', 'acts');
-  const ok = el('button', 'act primary', t('inventory.batch.yes', 'Salvage'));
-  ok.onclick = (e) => {
-    e?.stopPropagation?.();
-    closeDismantle();
-    const pack = deps.items?.() ?? [];
-    salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
-    render();   // the ticks go now: the realm's answer can take seconds
-    craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
-      // nothing broke and the realm said why: its words, not a count of pieces "kept"
-      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
-      refresh();
-      render();
-    });
-  };
-  const no = el('button', 'act', t('inventory.batch.keep', 'Keep'));
-  no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // every piece kept, the ticks with them
-  row.append(pairGuard(ok), no);   // AUDIT BATCH C5: a pair's second click (the foot's Salvage double-pressed) never breaks them
-  card.append(row);
-  dismantleEl.append(card);
-  document.body.append(dismantleEl);
-  no.focus?.({ preventScroll: true });   // the answer that loses nothing
-  const box = dismantleEl;
-  const outside = (e) => { if (e.target === box || !box.contains(e.target)) { e.stopPropagation(); closeDismantle(); } };
-  const keys = (e) => {
-    const answer = e.code === 'KeyY' ? 'yes' : (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyN' || e.code === 'NumpadEnter') ? 'keep' : null;
-    if (!answer) return;
-    e.preventDefault(); e.stopPropagation();
-    if (answer === 'yes') ok.onclick({ detail: 1, stopPropagation() {} }); else closeDismantle();
-  };
-  const laid = setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-  dismantleOff = () => { clearTimeout(laid); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); };
+  const imprinted = chosen.filter((it) => imprintLine(it)).length;
+  askQuestion({
+    kind: 'inv-salvage inv-salvage-many', label: t('inventory.batch.label', BATCH_LABEL), yes: t('inventory.batch.yes', 'Salvage'),
+    lines: [
+      ...BATCH_ASK(chosen.length, shards),
+      ...(imprinted ? [imprintsLostLine(imprinted)] : []), ...specialGemsLostLines(chosen),
+      { text: names.join(', '), className: 'salvagenames' },
+    ],
+    onYes: () => {
+      const pack = deps.items?.() ?? [];
+      salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
+      render();   // the ticks go now: the realm's answer can take seconds
+      craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
+        // nothing broke and the realm said why: its words, not a count of pieces "kept"
+        notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
+        refresh();
+        render();
+      });
+    },
+  });
 }
 let targetEl = null, targetOff = null;
 function closeTarget() { targetEl?.remove(); targetEl = null; targetOff?.(); targetOff = null; }
@@ -4726,6 +4708,7 @@ function fatePickAt(id) {
   if (id) host?.querySelector?.('.fate-confirm')?.scrollIntoView?.({ block: 'nearest' });
 }
 function onKey(e) {
+  if (stationWindowOpen()) return;   // the Gathering window over the pack has the keys
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;

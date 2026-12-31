@@ -48,6 +48,7 @@ import {
 import { corpsePrefabStruck, corpsePrefabBodies } from './corpseMarker.js';   // DEX5: a body a mod's corpse prefab stands, which my missile meets (AUDIT FB1031 II K4: and its line names)
 import { toBoxLocal } from '../systems/naval/navalBallistics.js';   // SERPENT4: a missile inside a box mark
 import { silenceBlocksCast, silencedText, pressButtonToFireSpellText, DOOR_SPELL_TEXT, SOUL_TRAP_TEXT } from '../systems/mysticism.js';
+import { costRefusal, payForCast, tooHurtToCastText } from '../systems/spell/bloodCasting.js';
 import { calculateCastCost, castSchool, EFFECT_COST_TABLE } from '../systems/spellcost.js';   // SCHOOLS3: castSchool - the school a signature spell teaches
 import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3: my spell landed - the paths' riders answer it
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
@@ -55,6 +56,11 @@ import '../systems/attributeVitals.js';   // Willpower's magicka and Endurance's
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
 import { isFeastRecord } from '../systems/cookItems.js';
+import { castHelpOf, potionHelpOf } from '../systems/spell/spellHelp.js';
+import './specialGemHost.js';
+import { shiftGemPlaces } from '../systems/specialGems/gemState.js';
+import { healedByPotion } from '../systems/specialGems/spellGems.js';
+import { sentBack } from '../systems/specialGems/reflectGem.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { spellOnFoe } from '../systems/spell/instantDeath.js';
@@ -105,6 +111,7 @@ import { reportPlayerAttack } from '../combat/formulas.js';   // SPELL-NUMBERS: 
 import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../combat/twoHands/spellHand.js';
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
+import { createGemFxHost } from './gemFxHost.js';
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
 import { landServed, roundServed } from '../systems/servedSpell.js';
 import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
@@ -309,8 +316,9 @@ export function createPlayerMagic({
   const playerCaster = (cast = null) => ({ entity: playerEntity, sinks: playerSinks, cast });
   /** AUDIT SCHOOLS L1 M6: what a landing's damage could take - never past the health the body held before it. */
   const tookOf = (r, before) => { const d = Number.isFinite(r?.damage) ? r.damage : 0; return Number.isFinite(before) ? Math.max(0, Math.min(d, before)) : d; };
-  /** AUDIT SCHOOLS: a release's token - `{ cost }`, the magicka the ready charged (0 for a free one). */
-  const newCast = (cost) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0 });
+  /** AUDIT SCHOOLS: a release's token - `{ cost }`, the magicka the ready charged (0 for a free one) - and what the player
+   *  `paid` for it, magicka and health (spell/bloodCasting.js payForCast), or null. */
+  const newCast = (cost, paid = null) => ({ cost: Number.isFinite(cost) && cost > 0 ? cost : 0, ...(paid ? { paid } : {}) });
   /** GIFT-QUIET (systems/allyCast.js GIFT_LINE_QUIET_S): a gift's line - an armed ready's, a caster's - said at most once
    *  in the window (createGiftLineGate); `fresh` says it whatever the window. */
   const giftGate = createGiftLineGate(giftClockMs);
@@ -353,10 +361,11 @@ export function createPlayerMagic({
   // SET2: the door this engine publishes each frame it runs (systems/playerDoor.js). The foes are the ones MY harm may
   // reach (the town's defenders passed by, as my spells pass them); a hurt is my hurt through the foe's own sinks - its
   // pool's door, a kill mine and a puppet's hit its owner's - and a spell on me is a potion's (no save, no chance roll).
-  let _doorFeet = null;
+  let _doorFeet = null, _doorYaw = 0;
   const _door = Object.freeze({
     foes: () => playerTargets().filter((t) => t && !t.dead && t.entity),
     feet: () => _doorFeet,
+    yaw: () => _doorYaw,
     hurtFoe: (t, n) => {
       const hurt = t && !t.dead && n > 0 ? foeSinks(t, true)?.hurt : null;
       // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's
@@ -377,6 +386,7 @@ export function createPlayerMagic({
     killFx: (look, at, o) => playKill(look, at, o),   // STOREFRONT: a kill effect where a body falls (systems/killEffects.js, a peer's through net/peer/peerFx.js)
     burst: (recipe, at, o) => !!killFx.start(recipe, at, { ...(o ?? {}), eye: renderer?._camPos ?? null }),   // STOREFRONT: a portal skin's opening and breath (scenes/portalFx.js)
     eye: () => renderer?._camPos ?? null,   // STOREFRONT: the eye a peer's kill effect is measured from
+    gemFx: (/** @type {string} */ name, /** @type {any} */ show) => gemFx.show(name, show),
   });
   /** The party mates as foe-shaped marks ({ally, id, name, ai:{feet, height}}) - the shape every target helper in
    *  spellcast.js already reads - for a spell that may be given (allyCastable) and is not a FREE ready (AUDIT
@@ -425,7 +435,7 @@ export function createPlayerMagic({
   function giveToCompanion(mark, sp, { quiet = false } = {}) {
     const rec = mark?.rec;
     if (!rec || rec.dead || rec._knockedOut || !rec.entity) return false;
-    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon, shieldRule: shieldRuleFor(playerEntity) }, { companion: true });   // a Shield I give him takes my share of each hit
+    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon, shieldRule: shieldRuleFor(playerEntity), help: castHelpOf(playerEntity) }, { companion: true });   // a Shield I give him takes my share of each hit
     if (!gift) return false;
     applySpellToFoe(gift, castingLevel(playerEntity), rec, null, { allyCast: true }, foeSinks(rec, false));
     if (!quiet) sayGift(allyCastCasterLine(sp.name, mark.name));   // GIFT-QUIET
@@ -543,7 +553,7 @@ export function createPlayerMagic({
    *  mate's own client applies it (ALLY-CAST's receiver). */
   function giveToAlly(mark, sp, { quiet = false, cast = null, tell = true } = {}) {
     let sent = false;
-    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id, shieldRuleFor(playerEntity))); } catch { sent = false; }
+    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id, shieldRuleFor(playerEntity), castHelpOf(playerEntity))); } catch { sent = false; }
     if (sent && tell) servedCasts()?.gift?.(cast, [mark.id]);   // a game server counting the mate's health hears of the gift
     if (sent && !quiet) sayGift(allyCastCasterLine(shownSpellName(sp), mark.name));   // GIFT-QUIET; L10N3e: composed here, so as shown; the frame above carries the canonical name
     return sent;
@@ -702,6 +712,7 @@ export function createPlayerMagic({
   const killFx = new KillFx({ reduced: () => prefersReducedMotion() });   // less motion read at each burst, so a change mid-session is followed
   let killPass = null, killBroken = false;
   if (renderer?.gl && globalThis.requestIdleCallback) void warmPrograms([{ start: () => startPrograms(renderer.gl, KILL_FX_PROGRAMS), run: () => { if (!killPass && !killBroken) killPass = new KillFxPass(renderer.gl); }, need: () => !killPass && !killBroken }], { alive: () => !killBroken });
+  const gemFx = createGemFxHost({ renderer, audio, getTexture, player: playerEntity, foes: () => _door.foes(), impacts: impactSounds });
   /** @type {{ batch: any, age: number, life: number, edge: ReadonlyArray<number> }[]} */
   const ghosts = [];
   function playKill(/** @type {string} */ look, /** @type {number[]} */ at, /** @type {any} */ { h = 1.8, w = 0.8, ghost = null } = {}) {
@@ -965,7 +976,7 @@ export function createPlayerMagic({
     // a foe's spell lands as that foe's harm, so the player's page can say whose spell took its health
     const foeCaster = caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer ? caster.entity : null;
     const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : withHarmCause(spellHarmCause(caster, playerEntity, extraCtx), land);
-    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
+    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell, r.turned === true);
     // and one my Spell Absorption drank gave me magicka the game server credits, at its most
     if (turnsOff && r?.absorbed > 0) servedFoeCasts()?.absorbed?.(caster.foe, spell);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
@@ -1045,8 +1056,8 @@ export function createPlayerMagic({
       say(spellReflectedText());
       // A foe the game server runs takes it there, from the `reflect` frame (scenes/gsMagicHost.js): nothing on its puppet.
       if (caster?.entity && caster.entity !== playerEntity && !caster.served) {
-        applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster,
-          { ...(extraCtx ?? {}), reflectedCount: 1 });
+        const back = sentBack(spell, caster.entity, r.turned === true);
+        if (back) applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster, { ...(extraCtx ?? {}), ...back });
       }
     }
     return r;
@@ -1257,7 +1268,7 @@ export function createPlayerMagic({
     }
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
-    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id, shieldRuleFor(playerEntity)))) {
+    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id, shieldRuleFor(playerEntity), castHelpOf(playerEntity)))) {
       servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);
@@ -1277,7 +1288,7 @@ export function createPlayerMagic({
       return done(true);
     }
     const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
-    const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
+    const cast = newCast(cost, p.paid);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
     if (readiedFree && readiedItem?.sp === sp) bossItemCast(cast, playerEntity.items, readiedItem.item, sp);   // its claims on a relay body name the piece
     servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet, sp), cast, readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     if (sp.rangeType === 0) {
@@ -1418,12 +1429,13 @@ export function createPlayerMagic({
       // at his face was refused here - nothing spent, the spell still readied - while the release would have given it him
       if (!pickTouch(eye, dir, sp) && !(!readiedFree && allyCastable(sp) && (allyInReach(eye, dir, ALLY_TOUCH_REACH) || companionInReach(eye, dir, ALLY_TOUCH_REACH)))) return false;   // AID1 onto ALLY-CAST: a mate's body the touch meets is a target too
     }
+    if (costRefusal(playerEntity, sp, cost) === 'health') { say(tooHurtToCastText()); return false; }
     // :423-425 DecreaseMagicka - the spend is at the CAST, before a
     // single frame of hand motion has run.
     // DecreaseMagicka -> SetMagicka clamps at 0 (DaggerfallEntity.cs:374-381
     // `Mathf.Clamp(amount, 0, MaxMagicka)`), it never refuses the cast.
-    playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - cost);
-    const parked = { cost, eye: eye ? [...eye] : null, dir: dir ? [...dir] : null };
+    const paid = payForCast(playerEntity, sp, cost);
+    const parked = { cost, paid, eye: eye ? [...eye] : null, dir: dir ? [...dir] : null };
     // :430-435 - the player's arm plays the animation and blocks
     // further casting until it releases.
     if (startCastAnim && startCastAnim(sp, () => releaseFrame(parked))) {
@@ -1460,10 +1472,11 @@ export function createPlayerMagic({
     // number is STORED in readySpellCastingCost. Every later reader
     // (the :337 gate, the :423-425 spend) reads the stored number.
     const spellPointCost = free ? 0 : calculateCastCost(sp, playerEntity).sp;
-    if (!free && (playerEntity.magicka ?? 0) < spellPointCost) {
+    const refusal = free ? null : costRefusal(playerEntity, sp, spellPointCost);   // a trade-off lets health pay what magicka does not cover
+    if (refusal) {
       readiedSpell = null;
       readiedCost = 0;   // :341-342
-      say(localizedText('youDontHaveTheSpellPoints', "You don't have the spell points."));   // :339
+      say(refusal === 'health' ? tooHurtToCastText() : localizedText('youDontHaveTheSpellPoints', "You don't have the spell points."));   // :339
       return false;
     }
     readiedSpell = sp;
@@ -1593,10 +1606,12 @@ export function createPlayerMagic({
     // SET2: THIS host is the scene now - its live foes, my feet in its frame, and its own doors for a hurt and a spell
     // (systems/playerDoor.js: what a set's power reaches past the one blow through)
     _doorFeet = playerFeet ?? null;
+    if (forward) _doorYaw = Math.atan2(forward[0], forward[2]);
     setPlayerDoor(_door);
     stepSparks(dt);   // IMPACTFEEL (after the door: SET2 publishes it first thing each frame): the chunks' flight
     fx.step(dt);      // IMPACTFX: the light's
     stepKills(dt);    // STOREFRONT: the kill effects and their ghosts
+    if (_doorFeet) gemFx.step(dt, { feet: renderFeet ?? _doorFeet, yaw: _doorYaw });
     mwFx.update(dt);  // MW-SPELLFX1: Morrowind's spell effects - their clocks, their places, their streams
     for (const m of missiles) if (!m.dead && m.spell && !m._artNoted) { m._artNoted = true; noteElementArt(m.spell.element); }   // ART-COLOUR: sampled while it flies, so its landing wears it
     // FA1: the missile flats' clock rides the module's OWN update, not
@@ -1837,7 +1852,8 @@ export function createPlayerMagic({
       const onePotion = isOnlinePage();
       const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
       if (refused) return { refused };
-      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion });
+      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion, help: potionHelpOf(playerEntity) });
+      healedByPotion(playerEntity, r?.healed ?? 0);
       if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;
@@ -1903,6 +1919,8 @@ export function createPlayerMagic({
           if (m.firePos) m.firePos[a] += offset[a];
         }
       }
+      shiftGemPlaces(playerEntity, offset);
+      gemFx.shift(offset);
       killFx.shift(offset); for (const g of ghosts) { g.batch.origin[0] += offset[0]; g.batch.origin[1] += offset[1]; g.batch.origin[2] += offset[2]; }   // STOREFRONT: and the kill effects
     },
     batches: () => batches,
@@ -1945,6 +1963,7 @@ export function createPlayerMagic({
       clearSparks(); fx.clear();   // IMPACTFX: the bursts die with the engine
       clearKills();   // STOREFRONT: and the kill effects, ghosts and all
       if (killPass) { const p = killPass; killPass = null; p.destroy(); }
+      gemFx.destroy();
       mwFx.destroy();   // MW-SPELLFX1: and the Morrowind effects, GL and all
       if (fxPass) { const p = fxPass; fxPass = null; p.destroy(); }   // IMPACTFX: and their GL pass (the slot emptied first; a draw after this builds nothing)
       impacts.clear();   // AUDIT 68 S21-magic-destroy-impacts: a flash still warming its archive is marked dead, so it publishes nothing into this dead engine
@@ -1961,6 +1980,7 @@ export function createPlayerMagic({
       missiles.length = 0;
       clearSparks(); fx.clear();   // IMPACTFX: a load or a teleport leaves no burst behind in the old place
       clearKills();   // STOREFRONT: nor a kill effect
+      gemFx.clear();
       mwFx.clear();   // MW-SPELLFX1: nor a Morrowind effect
     },
     /** X11: the candle's point light, in nearestLights' own vec4 shape,
@@ -1969,7 +1989,7 @@ export function createPlayerMagic({
      *  nearest light there is and the sort would put it first anyway. */
     /** ART-COLOUR: each element's burst colour as drawn now, and whether it came from the art - for the console. */
     fxColours: () => fx.artColours(),
-    candleLight: () => candle.light() ?? fx.light() ?? killFx.light(),   // IMPACTFX: a landing spell lights the walls for a moment (never over the Light effect's candle); STOREFRONT: and a kill effect
+    candleLight: () => candle.light() ?? fx.light() ?? killFx.light() ?? gemFx.light(),   // IMPACTFX: a landing spell lights the walls for a moment (never over the Light effect's candle); STOREFRONT: and a kill effect
     /** TECH-FX (bible/05-Combat/Weapon-Techniques.md THE FEEL): a weapon technique's burst, into this engine's own impact
      *  sparks (render/spellImpactFx.js `technique`) - the one pass drawFx already draws; the host's technique door calls it. */
     techniqueFx: (recipe, at, o) => fx.technique(recipe, at, o),
@@ -1977,7 +1997,7 @@ export function createPlayerMagic({
      *  no depth: whatever is drawn after it paints over it - AUDIT STOREFRONT RENDER L3), under the renderer's own camera
      *  and fog. Answers whether it drew (it marks the foreign pass itself). */
     drawFx() {
-      const mw = drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
+      const mw = drawKills() + Number(mwFx.draw()) + Number(gemFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
       if (!fx.live || fxBroken || !renderer?.gl || !renderer._proj || !renderer._view) return mw;
       const n = fx.build();
       if (!n) return mw;

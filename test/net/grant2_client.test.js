@@ -67,7 +67,7 @@ test('GRANT2-GRANT3 THE HOST WIRED: world.js makes one grants\' host, hands it t
   assert.match(W, /const grants = createGrantHost\(\{ session: \(\) => online, climateAt: \(x, y\) => maps\.getClimateIndex\(x, y\), faunaAt: \(x, y\) => maps\.getFaunaBand\?\.\(x, y\) \?\? null \}\);/);   // PIN MOVED (TESA-BIOME): and past the Bay its zone's band, for the species law
   assert.match(W, /online\.onGrant = \(g\) => grants\.answer\(g\);/);
   assert.match(W, /\n\s+grants,\s+\/\/ GRANT3: my stands' grants/);
-  assert.match(W, /yaw: Math\.atan2\(feet\[0\] - spot\.x, feet\[2\] - spot\.z\), grantKind: hit\.revenant \? 'rev' : 'enc',/);
-  assert.match(W, /\.\.\.\(hit\.spawnOpts \?\? \{\}\), grantKind: hit\.fixed \? 'bounty' : hit\.kind === 'band' \? 'band' : 'camp',/);
+  assert.match(W, /yaw: Math\.atan2\(feet\[0\] - spot\.x, feet\[2\] - spot\.z\), inPack, grantKind: hit\.revenant \? 'rev' : 'enc',/);
+  assert.match(W, /\.\.\.\(hit\.spawnOpts \?\? \{\}\), inPack: place, grantKind: hit\.fixed \? 'bounty' : hit\.kind === 'band' \? 'band' : 'camp',/);
   assert.equal(typeof createGrantHost, 'function');
 });

@@ -279,7 +279,7 @@ list leaves out. A share holds on ground the game server read; elsewhere a vein 
 A herb's share counts every herb as in season.
 
 **An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code, or
-Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each region,
+Edit from this on a version in the log, starts it again. It holds the Ore Surveyor's raise and a section for each region,
 which opens to list what the region holds: its ores, trees and herbs. A region past the Bay says so. Save opens when
 the edit is whole, changes something and has a note.
 
@@ -299,6 +299,13 @@ herb has a rarity in place of a tier, and weighs its rarity's weight times its o
 tier 1 to 4, or any herb. A table keeps one entry at
 least, and a kind keeps the climates the code's own tables hold. Where a forest holds no tier 1 wood, Pine stands in
 40% of its trees first, and the section says so. A version saved with no common tables draws by the code's own.
+
+**Gem veins and Amber Trees**, a card under the common tables (`gatherGemEdit.js`, `gatherGemModel.js`), edits the gem
+table (`06-Systems/Gem-Veins.md`): how many gem veins a square of each climate stands, from 0 to 4, a dungeon's chance of
+its own vein, and a section for each region. A section lists its gems, each with a weight from above 0 to 100, its share
+of the region's veins on each climate, and its climates. Its Amber Trees have their share of the region's trees as a
+percent. A select adds a gem the region does not hold, or Amber Trees. The world map lists a region's gems under its
+herbs.
 
 **Every climate**, a panel at the top of the card (`gatherCommonAcrossModel.js`), edits one entry in every climate's
 table of its kind at once, as Every region does for a region's resources. Its select names each ore, tree and herb
@@ -469,19 +476,27 @@ records `tools/mutants/staff-world-events.json`.
 ## The Settings tab
 
 **What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
-(`server-account/src/staffConfig.js`) answers four groups it changes and three it only shows. Each setting comes with
+(`server-account/src/staffConfig.js`) answers five groups it changes and three it only shows. Each setting comes with
 its value, where that value comes from, and the input it takes. Under each row the page shows what it controls, then a
 line for each value saying what that value does, the one in force marked, then what it does unset (`valueLines`). The
-words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm and the limits,
+words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm, Jewelcrafting and the limits,
 `restartSettings.js` for the settings read at start, and the `shown*.js` lists for the rest.
 
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
 | Realm | `realm_config` rows `budget`, `progress` and `dungeons` (the day's dungeon odds, `03-World/Dungeon-Day-Rolls.md`) | `setBudgetConfig`, `setProgressConfig` and `setDungeonOdds`; the developers' realm doors use the first two too |
+| Jewelcrafting | `realm_config` rows `jewel:<part>`, one a part an Admin has changed (`src/net/jewelParts.js` names the parts and where each starts) | `setJewelPart` (`server-account/src/jewelParts.js`) |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
+
+**The Jewelcrafting switches.** Each part of the Jewelcrafting release has one. It is `on` for everyone, `dev` for
+developers and Admins only, or `off` for everyone. The gems that enemies drop have a share instead, from 0 to 100 per
+cent of the odds before the release. A part reads its own switch where it decides something, so a change works at once
+and with no restart. Each special gem has a switch of its own, `on` or `off`: one that is off stays in its socket and
+does nothing. The move to the Jewelcrafting
+profession has no switch, because it changed saved characters once.
 
 **What the read-only groups hold** (`server-account/src/shownSettings.js`). Every other value the three servers read
 from their environment: addresses, ports, process counts, folders, keys, the staff and title lists, Discord, Patreon
@@ -558,5 +573,6 @@ the audit log's Admin door, the town naming and the Settlements doors; `boardpla
 the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
 signing in again without leaving the page.
 
-`staffgathertables.test.js` holds the Gathering doors, and `staffgathertables_page.test.js` the tab's view models
-and made-up answers. Their mutant record is `tools/mutants/staffGatherTables.json`.
+`staffgathertables.test.js` holds the Gathering doors, `staffgathertables_page.test.js` the tab's view models and
+made-up answers, and `gathergems.test.js` its gem table. Their mutant records are `tools/mutants/staffGatherTables.json`
+and `tools/mutants/gem_veins.json`.

@@ -17,6 +17,7 @@ import { ENCOUNTER_TABLES } from '../characters/encounterTables.js';
 import { encounterTable } from '../characters/encounterTableDoor.js'; // DEX3: the table a mod's write left, DFU's otherwise
 import { readPlayerGps } from '../world/playerGps.js'; // DEX3: the player's reading raises PlayerGPS's events
 import { dice100 } from '../combat/formulas.js'; // Dice100.SuccessRoll, one home
+import { pickFavouringRare } from './hunt/rareAnimals.js';
 
 // AUDIT 24 (wave 23): this module used to carry its OWN copy of the
 // 45x20 table, character for character identical to the generated one
@@ -236,8 +237,8 @@ export function playerReading(ctx, gps = ctx) {
 
 /** IntermittentEnemySpawn (:547-618) as a decision, pure but for the GPS reading its place is (DEX3 playerReading): null, or
  *  { mobileType, minDistance }. ctx adds { inside, inDungeon,
- *  isResting, enemyAlertActive, gameMinutes, preventEnemySpawns } to
- *  chooseRandomEnemy's. The caller runs it per elapsed game minute
+ *  isResting, enemyAlertActive, gameMinutes, preventEnemySpawns, rareAnimals } to
+ *  chooseRandomEnemy's, `rareAnimals` the share a Skinning Knife gives (hunt/rareAnimals.js). The caller runs it per elapsed game minute
  *  (the catch-up loop) and stops on the first spawn, exactly as
  *  PlayerEntity.Update. */
 export function intermittentEnemySpawn(ctx, rolls = Math.random) {
@@ -269,7 +270,8 @@ function intermittentEnemySpawnOnce(ctx, rolls) {
     }
     const day = timeOfDay >= 360 && timeOfDay <= 1080;
     if (day ? rollWildernessDay(rolls()) !== 0 : rollWildernessNight(rolls()) !== 0) return null;
-    const mobileType = chooseRandomEnemy({ ...ctx, isDay: day }, rolls);
+    const pick = () => chooseRandomEnemy({ ...ctx, isDay: day }, rolls);
+    const mobileType = pickFavouringRare(pick, ctx.rareAnimals ?? 0, rolls);
     return mobileType === -1 ? null : { mobileType, ...SPAWNER_ARMS.wilderness };
   }
   if (ctx.inDungeon && ctx.isResting) {

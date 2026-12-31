@@ -47,8 +47,8 @@
   {
     "name": "AUDIT-MERGE-PLUS-B3-a-returning-peer-not-seen-afresh",
     "file": "src/net/peer/peerFx.js",
-    "old": "      if (!s || s.tick < tick - 1) {\n        seen.set(id, { hk, hu, xk, tick });",
-    "new": "      if (!s) {\n        seen.set(id, { hk, hu, xk });",
+    "old": "      if (!s || s.tick < tick - 1) {\n        seen.set(id, { hk, hu, xk, tick, zk: pose.zk | 0 });",
+    "new": "      if (!s) {\n        seen.set(id, { hk, hu, xk, zk: pose.zk | 0 });",
     "tests": [
       "test/systems/auditmergeplus_plus.test.js"
     ]

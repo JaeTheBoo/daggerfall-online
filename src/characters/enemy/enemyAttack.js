@@ -28,6 +28,7 @@
 // (dungeonContext builds each EnemyAttack from the live entities);
 // the constructor defaults (10 / 2 / 50) are neutral fallbacks only.
 
+import { foeAttackPace, foeLure } from '../../systems/specialGems/foeHolds.js';
 import { rand } from '../../formats/dfRandom.js';
 import { tacticsNow } from '../../ai/tacticsClock.js';   // AUDIT TACT: a landing's swing is on the foes' own time
 import { TELL } from '../../ai/tells.js';   // TELL6d: one shot in three aimed
@@ -125,7 +126,9 @@ export class EnemyAttack {
     // already in flight keeps being stepped, and only the DECISION
     // half stops.
     if (paused || ai?._pilot?.swing) return machineStep(this.machine, dt, this.liveSpeed);   // STAFF-PILOT (systems/staffBossPilot.js): a boss a staff member steers decides no swing of its own - a swing in flight still steps
-    this.meleeTimer -= dt;
+    const pace = foeAttackPace(ai?.vitals?.());
+    const target = foeLure(ai?.vitals?.()) ?? playerFeet;
+    this.meleeTimer -= dt * pace;
     if (this.meleeTimer < 0) this.meleeTimer = 0;
     const dist = ai._dist;
     this._classicTimer += dt;
@@ -147,7 +150,7 @@ export class EnemyAttack {
       const meleePass = attackRollPasses(this.liveSpeed) && this.meleeTimer === 0;
       // mobile.IsPlayingOneShot() - true for any attack anim in flight.
       const oneShot = this.machine.state !== 'Idle';
-      const dx = playerFeet[0] - ai.feet[0], dz = playerFeet[2] - ai.feet[2];
+      const dx = target[0] - ai.feet[0], dz = target[2] - ai.feet[2];
       // C-slice (AUDIT 23 combat-3): EnemyMotor.DoRangedAttack
       // (:570-614) OWNS a bow foe inside the 6..51.2 band (strict) -
       // its whole cadence is the 1/32 classic-update roll within the
@@ -218,7 +221,7 @@ export class EnemyAttack {
           && dist > MIN_RANGED_DISTANCE && dist < MAX_RANGED_DISTANCE) {
         // ...and the 1/32 roll itself sits behind `if (!isPlayingOneShot)`
         // (:587), so a swing in flight DOES hold the bow roll.
-        if (!oneShot && withinYaw(ai.yaw, dx, dz, ATTACK_YAW_DEG) && ai._tacShoot !== false && this.rolls() < BOW_SHOT_CHANCE) {   // TACT2: no ranged token, no shot (unset with the switch off)
+        if (!oneShot && withinYaw(ai.yaw, dx, dz, ATTACK_YAW_DEG) && ai._tacShoot !== false && this.rolls() < BOW_SHOT_CHANCE * pace) {   // TACT2: no ranged token, no shot (unset with the switch off)
           if (ai._aimReady === true && this.rolls() < TELL.AIMED_SHARE) { ai._wantAimed = true; continue; }   // TELL6d: this shot aimed - the brain winds it up (never set with the switch off)
           const strike = STRIKES[Math.floor(this.rolls() * STRIKES.length)];
           if (machineAttack(this.machine, strike)) { this.firedRanged = true; this.swingSeq++; this._held = false; ai._tacShot = (ai._tacShot ?? 0) + 1; ai._blowShot = null; }   // AUDIT TACT A2: a shot spends the ranged token; AUDIT TELL B11: a plain shot is never an aimed one a Hurt cut short (its bearing and its weight)

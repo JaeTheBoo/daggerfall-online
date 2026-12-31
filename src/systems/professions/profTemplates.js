@@ -1,7 +1,7 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
 // PROF2 (2026-09-28, Mac: "Go") - THE NEW MATERIALS AS ITEMS: the ores
-// (610-615), the ingots (620-630) and the stone (673-674) - and PROF4's
+// (610-615), Zinc (616), the ingots (620-630) and the stone (673-674) - and PROF4's
 // logs, planks, Charcoal, Resin and Heartwood (635-654) - registered as
 // custom templates in the professions' reserved range (PROF0 4.8, law
 // 2), as the Sigil Stone (570, systems/gate/gateSpoils.js) and Foraging's
@@ -49,6 +49,7 @@ import { registerCustomTemplates, registerKitDye, registerCustomItemsForGroup } 
 import { DYE_COLORS } from '../../characters/dyes.js';
 import {
   ORES,
+  ZINC,
   INGOTS,
   STONES,
   TIER_VALUES,
@@ -61,6 +62,7 @@ import {
   ICON_LODESTONE,
   ESSENCE_TEMPLATES,
 } from '../../net/professionLaw.js'; // PROF11: Mortar; PROF12: Arcane Essence
+import { SOCKET_KIT_ROWS } from '../../net/socketLaw.js';
 import { REPAIR_KIT_TEMPLATE, STONE_DECOR, DISHES } from '../../net/recipeLaw.js'; // PROF11: the Sculptor's four; PROF9: the dishes
 import { SURVIVAL_TEMPLATES } from '../survival/items.js'; // PROF9: C&C's food rows the dishes stand on
 import { TEMPLATE as CC, FOOD, registerFoods } from '../survival/food.js';
@@ -86,7 +88,7 @@ const weightOf = (m) => WEIGHT[m.key] ?? (m.key.startsWith('ingot:') ? WEIGHT.in
 
 /** Every row, in DFU's columns and the port's two (`stackable`, `iconDye`). */
 export const MINING_TEMPLATE_ROWS = Object.freeze(
-  [...ORES, ...INGOTS, ...STONES].map((m) =>
+  [...ORES, ZINC, ...INGOTS, ...STONES].map((m) =>
     Object.freeze({
       index: m.templateIndex,
       name: m.name,
@@ -176,6 +178,7 @@ export const REPAIR_KIT_ROW = Object.freeze({
   kitDye: true,
 });
 registerCustomTemplates([REPAIR_KIT_ROW]);
+registerCustomTemplates(SOCKET_KIT_ROWS);
 /** DFU's metal names by material, the dye each kit takes. */
 const KIT_DYES = Object.freeze([
   'Iron',

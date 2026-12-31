@@ -24,7 +24,7 @@ import { accountHomes, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createOnlineHomes, homeDoorAnswer, homeBelongsLine, homeStationsServe } from '../../src/systems/online/onlineHomes.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { FORGE_FEE, WORKBENCH_FEE, LOOM_FEE, MASON_FEE, JEWEL_FEE, ALCHEMY_FEE, ENCHANT_FEE } from '../../src/net/professionLaw.js';
-import { PROF_STATIONS, STORES_ACT_STATIONS, stationColdLine, stationDoorAt } from '../../src/ui/professions/profPages.js';   // CRAFT-HALL: a station's door lands on the Crafting page
+import { PROF_STATIONS, STORES_ACT_STATIONS, stationColdLine, stationDoorAt } from '../../src/ui/professions/profPages.js';
 import { VENDOR_STATION } from '../../src/net/vendorLaw.js';
 import { GUILD_GROUPS } from '../../src/formats/factionFile.js';
 import { isCaravanRoom } from '../../src/systems/caravanRoom.js';
@@ -149,7 +149,7 @@ test('FB1018D HOME-BENCH THE HOST\'S GATE: the host\'s own functions over the se
     gate.press({ station: 'enchant' });
     gate.press({ station: 'forge' });
     assert.deepEqual(log.said, [], `${who} is told nothing`);
-    assert.deepEqual(log.opened, [['chooser', 'enchant'], ['page', 'crafting']], `${who}: the enchanting station's chooser (the item maker, Disenchant), the forge's Crafting page`);   // PIN MOVED (CRAFT-HALL): a station's door lands on the Crafting page
+    assert.deepEqual(log.opened, [['chooser', 'enchant'], ['page', 'craft:anvil']], `${who}: the enchanting station's chooser (the item maker, Disenchant), the forge's own craft`);
     gate.activate('cupboard');
     // PIN MOVED (ACCOUNT-HOMES): every character of the account owns the home, so the cupboard is each one's own storage -
     // its things in that character's own save (HOME1's scene, kept per save)

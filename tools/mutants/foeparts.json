@@ -215,8 +215,8 @@
   {
     "name": "FOE-PARTS-the-ground-unhanded",
     "file": "game-server/src/loot.js",
-    "old": "ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };",
-    "new": "tablesAt: lootTablesAt };",
+    "old": "ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt,",
+    "new": "tablesAt: lootTablesAt,",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],
@@ -245,8 +245,8 @@
   {
     "name": "FOE-PARTS-the-server-tables-unhanded",
     "file": "game-server/src/loot.js",
-    "old": "box.holder.pos ?? null), tablesAt: lootTablesAt };",
-    "new": "box.holder.pos ?? null) };",
+    "old": "box.holder.pos ?? null), tablesAt: lootTablesAt,",
+    "new": "box.holder.pos ?? null),",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],
@@ -315,7 +315,7 @@
   },
   {
     "name": "FOE-PARTS-the-ask-unsigned",
-    "file": "game-server/src/lootGround.js",
+    "file": "game-server/src/gatherTablesAsk.js",
     "old": "[GS_GATHER_TABLES_SIG_HEADER]: sealed.sig",
     "new": "'x-unsigned': sealed.sig",
     "tests": [
@@ -336,8 +336,8 @@
   {
     "name": "FOE-PARTS-the-door-unproven",
     "file": "server-account/src/gatherTables.js",
-    "old": "  if ('error' in opened) return opened;\n  return regionalVersionsAnswer(ctx);",
-    "new": "  return regionalVersionsAnswer(ctx);",
+    "old": "  if ('error' in opened) return opened;\n  const [answer,",
+    "new": "  const [answer,",
     "tests": [
       "test/server/gsgathertables.test.js"
     ],

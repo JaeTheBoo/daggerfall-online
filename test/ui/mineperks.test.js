@@ -1,14 +1,8 @@
-// MINE-PERKS (bible/06-Systems/Professions-Arc.md 43) - the players' feature-feedback thread "Mining perks need buff",
-// handed over as screenshots: the Prospector's compass was "only a 50m difference" from everyone's 150 m ("Maybe change
-// this to where on the overhead travel it shows all the individual veins in the area?"); the Deep Delver's +50% was "kinda
-// meh" when a dungeon's veins "like to spawn halfway in the wall so its hard to see not to mention actually finding one in
-// the labyrinths"; the Motherlode Sense's twenty minutes more "doesn't do anything" ("Make it mark the motherlode spots
-// with a waypoint on the travel map"); and the Stonebreaker "probably should be something completely different, maybe
-// being able to 'self witness' high end nodes so that they spawn with just you around?".
-//
-// The Prospector's veins on the compass from 500 m; every vein and boulder its own mark on the Overworld, for everyone;
-// the Deep Delver's x2 and every vein of the dungeon on the compass, and every dungeon vein stood at its wall's foot; the day's Motherlodes on a Sense's
-// maps; the Stonebreaker made the Surveyor, whose own veins find the rare ores twice as often.
+// Mining's four perks (src/net/miningPerks.js): an Ore Prospector's square and dungeon stand twice as many ore veins, every
+// one another miner sees among them; an Ore Surveyor's veins are rare ores twice as often; a Gem Surveyor's gems are
+// Flawless and Perfect twice as often. The page stands what the service counts, in the Bay and past it. A Gem Prospector's
+// veins are test/net/gemlaw.test.js's and test/scenes/gemhost.test.js's. And, for everyone: the Overworld's marks of
+// Mining's nearest nodes, a Keen Eye pick's compass, and a dungeon vein at its wall's foot.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,49 +10,61 @@ import { readFileSync } from 'node:fs';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
-import { createGatherHost, GROUP_REFRESH_MS, NODE_MARK_M, NODE_MARK_MAX, MARK_WALK_M, OW_ONE_EACH, GROUP_MAX, groupLabel } from '../../src/scenes/gatherHost.js';
+import {
+  createGatherHost, GROUP_REFRESH_MS, OW_ONE_EACH, GROUP_MAX, groupLabel, MARK_WALK_M, NODE_MARK_M, NODE_MARK_MAX,
+} from '../../src/scenes/gatherHost.js';
 import { splitOverworldMarks, marksNode, nodesShown, groupCount } from '../overworldMarks.mjs';
-import { mineKind, mineNodeName, MINE_MARKS, PROSPECT_M, PROSPECT_DEEP_M, PROSPECT_REACH, DEEP_DELVER_M } from '../../src/scenes/mineHost.js';
-import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
+import { mineKind, mineNodeName } from '../../src/scenes/mineHost.js';
+import { GATHERING_TOOL } from '../../src/characters/gatheringSlots.js';
+import { equipItem, unequipItem } from '../../src/systems/equip.js';
+import { createForagingItem, setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { CLIMATES as C, regionOfTheatre } from '../../src/formats/mapsTables.js';
-import { veins, vein, nodeCount, boulders, nodeKey, dveinKey, utcDayOfMs, UNCONFIRMED_VEIN_TIER, dungeonVein, DUNGEON_GEM } from '../../src/net/nodeLaw.js';
+import {
+  veins, vein, veinSlots, nodeCount, boulders, nodeKey, dveinKey, utcDayOfMs, UNCONFIRMED_VEIN_TIER, dungeonVein, dungeonVeins,
+  dungeonVeinCount, DUNGEON_GEM, DUNGEON_VEINS_MAX,
+} from '../../src/net/nodeLaw.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../src/world/terrain/terrainSampler.js';
-import { nodeMarkCss, MOTHERLODE_MARK_CSS } from '../../src/ui/nodeMarks.js';
-import { SURVEYOR, specOk, specOf, SPECIALISATIONS, DEEP_DELVER_MULT, minedMaterial, xpForRank } from '../../src/net/professionLaw.js';
-import { veinYield } from '../../src/net/nodeLaw.js';
+import { nodeMarkCss } from '../../src/ui/nodeMarks.js';
+import { minerPerks, ORE_PROSPECTOR, GEM_PROSPECTOR, ORE_SURVEYOR, GEM_SURVEYOR } from '../../src/net/miningPerks.js';
+import { specOk, specOf, SPECIALISATIONS, minedMaterial, xpForRank } from '../../src/net/professionLaw.js';
+import { GEM_QUALITIES, gemFinds, gradeOdds } from '../../src/net/gemVeins.js';
+import { gemHarvestGoods } from '../../server-account/src/gemHarvest.js';
+import { AMBER_TREE, GEM_VEIN } from '../../src/net/gemNodes.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { oreMapTip } from '../../src/ui/oreMapTip.js';
 import { regionalDraws } from '../../src/net/regionalNodes.js';
-import { lodeMapMarks, lodeLabel, lodeLegendText, LODE_RING_CSS, LODE_FILL_CSS, LODE_COMPASS_CSS, LODE_DOT_RGB, LODE_LEGEND_TEXT } from '../../src/ui/lodeMapMark.js';
-import { PARCHMENT_RGB } from '../../src/ui/ink/inkMap.js';
-import { SERPENT_RING_MAP_CSS } from '../../src/ui/serpentMapMark.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { MINING_SURVEYOR_LINE } from '../../src/ui/professions/profPages.js';
-import { readBountyMarks, BOUNTY_RING_R } from '../../src/ui/bounty/bountyMapMark.js';
-import { createMotherlodeBook } from '../../src/net/motherlodeBook.js';
-import { motherlodeKey } from '../../src/net/motherlodeLaw.js';
+import { MINING_SURVEYOR_LINE, miningGroundLine } from '../../src/ui/professions/profPages.js';
+import { hostStations, openProfession } from '../craftStation.mjs';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const tick = () => new Promise((r) => setImmediate(r));
 const NOON_MS = (20500 * 86_400 + 43_200) * 1000;
 const DAY = utcDayOfMs(NOON_MS);
 const MARCH = 21;   // Anticlere, a March of the Bay: a lesser home of Mithril, Platinum and Moonstone
+const SKYRIM = regionOfTheatre(3);
+/** A Mountain square of the Bay, and one past it. */
+const SQUARES = Object.freeze([
+  Object.freeze({ where: 'in the Bay', x: 405, y: 150, region: MARCH }),
+  Object.freeze({ where: 'past the Bay', x: 1900, y: -600, region: SKYRIM }),
+]);
 const WILD = Object.freeze({ inside: false, insideDungeon: false, insideCastle: false, locationType: LOCATION_TYPES.None, inLocationRect: false,
   hour: 12, climate: CLIMATES.Mountain, region: MARCH, enemiesNear: false, carriedWeight: 0, maxEncumbrance: 100, swimming: false, exteriorWater: 'None' });
 
-/** A pixel of `climate` on flat ground: a rock piece by every vein and boulder the law stands. */
-function pixelEntry(px, py, climate) {
+/** A pixel of `climate` and `region` on flat ground: a rock piece by every vein and boulder the law stands. */
+function pixelEntry(px, py, climate, region) {
   const samples = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.5);
-  const rocks = veins({ x: px, y: py, day: DAY, climate, region: MARCH }).map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
-  for (const b of boulders({ x: px, y: py, day: DAY, climate })) rocks.push([b.u * TERRAIN_SIZE - 1.5, -1, b.v * TERRAIN_SIZE + 1, b.u * TERRAIN_SIZE + 1.5, 4, b.v * TERRAIN_SIZE + 4]);
+  const rocks = veins({ x: px, y: py, day: DAY, climate, region, confirmed: true }).map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
+  for (const b of boulders({ x: px, y: py, day: DAY, climate, region, confirmed: true })) rocks.push([b.u * TERRAIN_SIZE - 1.5, -1, b.v * TERRAIN_SIZE + 1, b.u * TERRAIN_SIZE + 1.5, 4, b.v * TERRAIN_SIZE + 4]);
   return { px, py, samples, tilemap: new Uint8Array(128 * 128).fill(2), locationRect: null, batches: [], rocks };
 }
 
 /** The real gathering host with the real mine kind over stood pixels - one, or `grid` x `grid` about it, laid out east and
- *  south of the first as the streamer lays them; the track's choices `S.specs`, live. */
-async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1 } = {}) {
-  const S = { now: NOON_MS, specs: { 50: null, 100: null } };
+ *  south of the first as the streamer lays them; the track's choices `S.specs`, live; `miner` the character who looks. */
+async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1, region = MARCH, specs = { 50: null, 100: null }, miner = { items: [] } } = {}) {
+  const S = { now: NOON_MS, specs };
   const book = {
     state: { open: true, today: {}, caps: { stores: 5000 } },
     stale: () => false, refresh: async () => ({ ok: true }), pixel: () => ({ state: 'none' }), askPixels: async () => [], pump: () => {},
@@ -67,14 +73,14 @@ async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1
   };
   const renderer = { createBillboardBatch: () => ({}), destroyBatch: () => {}, moveBillboardBatch: () => true };
   const built = new Map();
-  for (let j = 0; j < grid; j++) for (let i = 0; i < grid; i++) built.set(`${px + i},${py + j}`, pixelEntry(px + i, py + j, climate));
+  for (let j = 0; j < grid; j++) for (let i = 0; i < grid; i++) built.set(`${px + i},${py + j}`, pixelEntry(px + i, py + j, climate, region));
   S.host = createGatherHost({
     book, kinds: [mineKind({ book })],
     hud: { setPrompt: () => {}, setMeter: () => {}, toast: () => {}, banner: () => {}, setChip: () => {}, frame: () => {}, dispose: () => {} },
     renderer, getTexture: async () => ({ recordCount: 999 }), uploadRecord: () => {}, billboardSize: () => ({ w: 0.3, h: 0.3 }), flatBatchAabb: () => [0, 0, 0, 0, 0, 0],
     built: () => built, pixelTranslation: (x, y, out) => { out[0] = (x - px) * TERRAIN_SIZE; out[1] = 0; out[2] = (py - y) * TERRAIN_SIZE; return out; },
-    pixelInfo: () => ({ climate, region: MARCH }), nowMs: () => S.now,
-    eye: () => ({ pos: [0, 1.6, 0], dir: [0, 0, 1] }), view: () => ({ yaw: 0, pitch: 0 }), feet: () => [0, 0, 0], entity: () => ({ items: [] }),
+    pixelInfo: () => ({ climate, region }), nowMs: () => S.now,
+    eye: () => ({ pos: [0, 1.6, 0], dir: [0, 0, 1] }), view: () => ({ yaw: 0, pitch: 0 }), feet: () => [0, 0, 0], entity: () => miner,
     keyLabel: () => 'E', input: () => ({ held: false, attack: false, choice: false }), active: () => true, activeDungeon: () => false,
   });
   setForagingHost({ world: () => WILD, monthValue: () => 5, entity: () => null, startQuest: () => true, professionsOpen: () => true, keyLabel: () => 'E', professionUse: () => false });
@@ -86,146 +92,119 @@ async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1
   return S;
 }
 
-// ─── THE CHOICES' WORDS ───────────────────────────────────────────────
+// ─── THE CHOICES ──────────────────────────────────────────────────────
 
-test('MINE-PERKS the four choices say what they now do; the Surveyor stands on the Stonebreaker\'s id, so a track that chose it keeps it (mutants: the id moved)', () => {
-  assert.equal(SURVEYOR, 'stonebreaker', 'the rows that chose the Stonebreaker hold this id');
-  assert.deepEqual(SPECIALISATIONS.mining[50].map((s) => s.id), ['prospector', 'deep-delver']);
-  assert.deepEqual(SPECIALISATIONS.mining[100].map((s) => [s.id, s.name]), [['motherlode-sense', 'Motherlode Sense'], ['stonebreaker', 'Surveyor']]);
-  assert.equal(specOk('mining', 100, SURVEYOR), true);
-  assert.match(specOf('mining', 50, 'prospector').text, /within 500 m .*; gems come twice as often\.$/);
-  assert.doesNotMatch(specOf('mining', 50, 'prospector').text, /Overworld/, 'every node is named on the Overworld for everyone');
-  assert.match(specOf('mining', 50, 'deep-delver').text, /yield double, and every vein in the dungeon is marked on the compass/);
-  assert.match(specOf('mining', 100, 'motherlode-sense').text, /marked on your map from the day's start/);
-  assert.match(specOf('mining', 100, SURVEYOR).text, /Rare ores turn up twice as often in your veins\. Quarrying yields Cut Stone directly/);
+test("the four perks: an ore perk and a gem perk at each rank, on the ids that hold the choices made before them", () => {
+  const cards = (rank) => SPECIALISATIONS.mining[rank].map(({ id, name, text }) => [id, name, text]);
+  assert.deepEqual(cards(50), [
+    ['deep-delver', 'Ore Prospector', 'You find ore veins twice as often, on the land and in dungeons.'],
+    ['prospector', 'Gem Prospector', 'You find gem veins twice as often, on the land and in dungeons.'],
+  ]);
+  assert.deepEqual(cards(100), [
+    ['stonebreaker', 'Ore Surveyor', 'Ore veins on the land are rare ores twice as often.'],
+    ['motherlode-sense', 'Gem Surveyor', 'Gem veins give you Flawless and Perfect gems twice as often.'],
+  ]);
+  for (const [rank, id] of [[50, ORE_PROSPECTOR], [50, GEM_PROSPECTOR], [100, ORE_SURVEYOR], [100, GEM_SURVEYOR]]) assert.equal(specOk('mining', rank, id), true, id);
 });
 
-// ─── THE PROSPECTOR ───────────────────────────────────────────────────
-
-test('MINE-PERKS the Prospector: surface veins on the compass from 500 m (everyone\'s 150), a dungeon\'s from PROF2\'s 200 - the Deep Delver\'s whole dungeon is the other choice\'s (mutants: the reach 200; a dungeon\'s 500)', () => {
-  assert.equal(PROSPECT_M, 500);
-  assert.equal(PROSPECT_DEEP_M, 200);
-  assert.equal(NODE_MARK_M, 150);
-  const kind = mineKind({ book: { taken: () => false, counting: () => false } });
-  const specs = (s50) => () => ({ 50: s50, 100: null });
-  assert.equal(kind.mark({ key: 'v', what: 'vein' }, { specs: specs('prospector') }).reach, PROSPECT_M);
-  assert.equal(kind.mark({ key: 'd', what: 'dvein' }, { specs: specs('prospector') }).reach, PROSPECT_DEEP_M);
-  assert.equal(kind.mark({ key: 'v', what: 'vein' }, { specs: specs(null) }).reach, undefined, 'everyone\'s: NODE_MARK_M');
-  assert.equal(kind.mark({ key: 'b', what: 'boulder' }, { specs: specs('prospector') }).reach, undefined, 'a boulder never');
+test('what each choice gives a miner, and that none gives nothing', () => {
+  const none = { moreOre: false, moreGems: false, rareOres: false, bestGemShare: 0 };
+  assert.deepEqual([minerPerks(null), minerPerks(undefined), minerPerks({ 50: null, 100: null })], [none, none, none]);
+  assert.deepEqual(minerPerks({ 50: ORE_PROSPECTOR, 100: ORE_SURVEYOR }), { ...none, moreOre: true, rareOres: true });
+  assert.deepEqual(minerPerks({ 50: GEM_PROSPECTOR, 100: GEM_SURVEYOR }), { ...none, moreGems: true, bestGemShare: 1 });
+  assert.deepEqual(minerPerks({ 50: ORE_SURVEYOR, 100: ORE_PROSPECTOR }), none, "a choice counts at its own rank alone");
 });
 
-test('AUDIT MINE-PERKS the Prospector\'s walk and count: the stood pixels within 500 m walked and up to 32 marked - for a Prospector alone; everyone else\'s walk 256 m and sixteen (mutants: the walk unread; the count unread; the reach for anyone)', async () => {
-  assert.equal(MARK_WALK_M, 256);
-  assert.equal(NODE_MARK_MAX, 16);
-  assert.deepEqual({ ...PROSPECT_REACH }, { walk: PROSPECT_M, max: 32 });
-  const kind = mineKind({ book: { taken: () => false, counting: () => false } });
-  assert.equal(kind.markReach({ specs: () => ({ 50: 'prospector', 100: null }) }), PROSPECT_REACH);
-  assert.equal(kind.markReach({ specs: () => ({ 50: 'deep-delver', 100: null }) }), null);
-  // 5 x 5 Mountain pixels: the standpoint over the middle one with the most veins within 500 m - more than sixteen, and
-  // some on pixels whose ground is farther than the 256 m walk
-  const S = await stage({ grid: 5 });
-  try {
-    const all = [];
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
-      for (const n of S.host.nodesOf(405 + i, 150 + j)) if (n.what === 'vein') all.push({ key: n.key, x: n.local[0] + i * TERRAIN_SIZE, z: n.local[2] - j * TERRAIN_SIZE, i, j });
+// ─── THE ORE PROSPECTOR ───────────────────────────────────────────────
+
+for (const { where, x, y, region } of SQUARES)
+  test(`an Ore Prospector's square ${where} holds twice as many ore veins, every one another miner sees among them, and as many boulders`, () => {
+    const square = { x, y, day: DAY, climate: C.Mountain, region };
+    for (const confirmed of [true, false]) {
+      const [plain, prospected] = [false, true].map((prospector) => veins({ ...square, confirmed, prospector }));
+      assert.ok(plain.length > 0);
+      assert.equal(prospected.length, 2 * plain.length);
+      assert.deepEqual(prospected.slice(0, plain.length), plain);
+      assert.equal(new Set(prospected.map(({ u, v }) => `${u}|${v}`)).size, prospected.length, 'each at a place of its own');
+      assert.equal(vein({ ...square, confirmed, prospector: true, slot: prospected.length }), null, 'and no more');
+      assert.deepEqual(boulders({ ...square, confirmed, prospector: true }), boulders({ ...square, confirmed }));
+      if (!confirmed) assert.ok(prospected.every(({ tier }) => tier <= UNCONFIRMED_VEIN_TIER), 'none past Silver on ground nobody read');
     }
-    const rectD = (i, j, f) => Math.hypot(Math.max(i * TERRAIN_SIZE - f[0], 0, f[0] - (i + 1) * TERRAIN_SIZE), Math.max(-j * TERRAIN_SIZE - f[2], 0, f[2] - (-j + 1) * TERRAIN_SIZE));
-    let feet = null, veinsNear = [];
-    for (let a = 0; a <= 16; a++) for (let b = 0; b <= 16; b++) {
-      const f = new Float32Array([2 * TERRAIN_SIZE + (a * TERRAIN_SIZE) / 16, 0, -2 * TERRAIN_SIZE + (b * TERRAIN_SIZE) / 16]);
-      const near = all.filter((v) => Math.hypot(v.x - f[0], v.z - f[2]) <= PROSPECT_M).map((v) => ({ ...v, far: rectD(v.i, v.j, f) > MARK_WALK_M }));
-      if (near.length > veinsNear.length) { feet = f; veinsNear = near; }
-    }
-    assert.ok(veinsNear.length > NODE_MARK_MAX, `more than sixteen veins within 500 m (${veinsNear.length})`);
-    const plain = S.host.marks(feet);
-    assert.ok(plain.length <= NODE_MARK_MAX && plain.every((m) => m.d <= NODE_MARK_M), 'everyone: sixteen at most, 150 m');
-    S.specs = { 50: 'prospector', 100: null };
-    const pro = S.host.marks(feet);
-    const vs = pro.filter((m) => m.reach === PROSPECT_M);
-    assert.equal(vs.length, Math.min(veinsNear.length, PROSPECT_REACH.max - pro.filter((m) => m.reach !== PROSPECT_M).length), 'every vein within 500 m, room kept');
-    assert.ok(vs.length > NODE_MARK_MAX, 'past sixteen');
-    // from the middle pixel's heart every neighbour's ground is 409 m off - past the 256 m walk - and its veins within
-    // 500 m are the Prospector's all the same
-    const heart = new Float32Array([2.5 * TERRAIN_SIZE, 0, -1.5 * TERRAIN_SIZE]);
-    const far = all.filter((v) => Math.hypot(v.x - heart[0], v.z - heart[2]) <= PROSPECT_M && rectD(v.i, v.j, heart) > MARK_WALK_M);
-    assert.ok(far.length > 0, 'a neighbour\'s vein within 500 m of the heart');
-    const fromHeart = new Set(S.host.marks(heart).map((m) => m.key));
-    assert.ok(far.every((v) => fromHeart.has(v.key)), 'each marked - its pixel walked');
-  } finally { S.done(); }
+  });
+
+test("an Ore Prospector's dungeon holds twice as many veins, every one another miner sees among them", () => {
+  const most = new Set();
+  for (let dungeon = 1; dungeon <= 200; dungeon++) {
+    const place = { dungeon, day: DAY, climate: C.Mountain, confirmed: dungeon % 2 === 0 };
+    const [plain, prospected] = [false, true].map((prospector) => dungeonVeins({ ...place, prospector }));
+    assert.equal(dungeonVeinCount(dungeon, DAY, true), 2 * dungeonVeinCount(dungeon, DAY));
+    assert.deepEqual([prospected.length, prospected.slice(0, plain.length)], [2 * plain.length, plain]);
+    assert.equal(dungeonVein({ ...place, prospector: true, slot: prospected.length }), null);
+    most.add(prospected.length);
+  }
+  assert.equal(Math.max(...most), 2 * DUNGEON_VEINS_MAX);
 });
 
-// ─── THE OVERWORLD ────────────────────────────────────────────────────
-
-test('the Overworld names Mining\'s nearest eight veins and boulders on their own, for everyone, by their menu\'s name ("Silver Vein"), nearest first, in Mining\'s glyph and colour; the rest in Mining\'s count - a Prospector\'s the same as anyone\'s (mutants: the veins alone; the Prospector\'s alone; the singles never asked)', async () => {
+test("the page stands an Ore Prospector's veins, on a square as soon as the perk is chosen and in a dungeon", async () => {
   const S = await stage();
   try {
-    const mine = S.host.nodesOf(405, 150);
-    const boulder = mine.find((n) => n.what === 'boulder');
-    assert.ok(S.veins().length >= 4 && boulder, 'the Mountain\'s veins and boulders stood');
-    assert.ok(mine.length > OW_ONE_EACH, 'more than eight on the pixel');
-    const feet = [boulder.local[0], 0, boulder.local[2]];   // a boulder the nearest node
-    const away = (n) => Math.hypot(n.local[0] - feet[0], n.local[2] - feet[2]);
-    const nearest = [...mine].sort((a, b) => away(a) - away(b)).slice(0, OW_ONE_EACH);
-    const anyone = S.host.overworldGroups(feet);
-    const { singles, groups } = splitOverworldMarks(anyone);
-    assert.deepEqual(singles.map((x) => x.label).sort(), nearest.map(mineNodeName).sort(), 'the nearest eight, each named as its menu names it');
-    assert.ok(singles.some((x) => / Vein$/.test(x.label)) && singles.some((x) => x.label === 'Boulder'));
-    assert.deepEqual(groups.map((x) => x.label), [groupLabel('mining', mine.length - OW_ONE_EACH)], 'the rest in Mining\'s count');
-    assert.ok(singles.every((x) => x.kind === 'gather mining' && x.color === nodeMarkCss('mining')), 'Mining\'s glyph and colour, as its group\'s');
-    assert.ok(singles.every((x, i) => i === 0 || x.dist >= singles[i - 1].dist), 'nearest first');
-    for (const mark of singles) {
-      const node = mine.find((n) => marksNode(mark, n));
-      assert.ok(node && mark.at[0] === node.local[0] && mark.at[2] === node.local[2], 'over its own node');
-    }
-    S.specs = { 50: 'prospector', 100: null };
-    S.later();
-    assert.deepEqual(S.host.overworldGroups(feet).map((x) => x.key), anyone.map((x) => x.key), 'a Prospector\'s Overworld is anyone\'s');
+    const materials = (prospector) => veins({ x: 405, y: 150, day: DAY, climate: CLIMATES.Mountain, region: MARCH, confirmed: true, prospector }).map((v) => v.material);
+    assert.deepEqual(S.veins().map((v) => v.material), materials(false));
+    S.host.tick(0.016);   // the frame reads the choices the pixels stand under
+    S.specs = { 50: ORE_PROSPECTOR, 100: null };
+    S.host.tick(0.016);
+    await tick(); await tick();
+    assert.deepEqual(S.veins().map((v) => v.material), materials(true));
+    S.specs = { 50: GEM_PROSPECTOR, 100: null };
+    S.host.tick(0.016);
+    await tick(); await tick();
+    assert.deepEqual(S.veins().map((v) => v.material), materials(false), "a Gem Prospector's ore veins are anyone's");
   } finally { S.done(); }
-  assert.equal(OW_ONE_EACH, 8);
+  const dungeon = 4242;
+  const standing = (/** @type {string | null} */ perk) => mineKind({ book: {} }).dungeonNodesOf(
+    /** @type {any} */ ({ dungeon, day: DAY, info: { climate: C.Mountain }, confirmed: true, specs: () => ({ 50: perk, 100: null }), wall: () => [1, 2, 3] })).length;
+  assert.deepEqual([standing(null), standing(GEM_PROSPECTOR), standing(ORE_PROSPECTOR)], [dungeonVeinCount(dungeon, DAY), dungeonVeinCount(dungeon, DAY), 2 * dungeonVeinCount(dungeon, DAY)]);
 });
 
-test('the Overworld over many pixels: Mining\'s nearest eight nodes stand alone, and every other still counts in its pixel\'s group - none lost (mutants: the overflow dropped; the cap unread)', async () => {
-  const S = await stage({ grid: 5 });
+/** The service on `ground`, which its judge reads (none with `ground` null), and two miners of rank 100: `chooser` with the
+ *  perks `specs`, `other` with none. `body(rig)` runs with the clock at four in the morning of T0's day. */
+async function withMiners({ ground, specs, dungeons = undefined }, body) {
+  const realNow = Date.now;
+  const now = utcDay(T0) * 86_400 + 4 * 3600;
+  Date.now = () => now * 1000;
   try {
-    const heart = [2.5 * TERRAIN_SIZE, 0, -1.5 * TERRAIN_SIZE];
-    const marks = S.host.overworldGroups(heart);
-    const { singles, groups } = splitOverworldMarks(marks);
-    assert.equal(singles.length, OW_ONE_EACH, 'eight singles where more stand');
-    assert.equal(groups.length, GROUP_MAX, 'and the nearest twelve groups');
-    for (const group of groups) {
-      const [px, py] = /^gather:(\d+),(\d+):mining$/.exec(group.key).slice(1).map(Number);
-      assert.equal(nodesShown(marks, S.host.nodesOf(px, py), px, py, 'mining'), S.host.nodesOf(px, py).length, `${group.key}: its group and its singles are every node it stands`);
-    }
-    assert.ok(groups.some((group) => groupCount(group) > 5), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are five)');
-  } finally { S.done(); }
-});
+    const service = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac,Sab', ...(ground ? judgeBound(fakeJudge(ground, { dungeons })) : {}) });
+    await setJewelPart(service.env.DB, 'gemVeins', 'off', now, 'Admin');   // an ore vein holds gems only while gem veins are shut
+    const chooser = await service.seated('Mac'), other = await service.seated('Sab');
+    const track = service.env.DB._raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'mining', ?, ?, ?, ?)`);
+    track.run(chooser.id, chooser.character, xpForRank(100), specs[50] ?? null, specs[100] ?? null, now);
+    track.run(other.id, other.character, xpForRank(100), null, null, now);
+    let asked = 0;
+    const mine = (miner, node, { climate = C.Mountain, region = MARCH } = {}) => service.call('/v1/prof/harvest',
+      { character: miner.character, node, kind: 'ore', climate, region, act: { glints: 3, clean: true }, at: now - 2, rid: `ore-${String(++asked).padStart(6, '0')}` }, miner.secret);
+    await body({ mine, chooser, other, day: utcDay(now) });
+  } finally { Date.now = realNow; }
+}
 
-// ─── THE DEEP DELVER ──────────────────────────────────────────────────
+for (const { where, x, y, region } of SQUARES)
+  test(`the service gives an Ore Prospector the veins ${where} that no other miner finds, on the land and in a dungeon`, () =>
+    withMiners({ ground: { climate: C.Mountain, region, jungle: false }, specs: { 50: ORE_PROSPECTOR } }, async ({ mine, chooser, other, day }) => {
+      const square = { climate: C.Mountain, region, confirmed: true };
+      const slot = veinSlots(square);
+      const own = nodeKey({ kind: 'vein', x, y, day, slot });
+      assert.deepEqual((await mine(other, own, square)).body, { error: 'bad-node' });
+      const mined = await mine(chooser, own, square);
+      assert.equal(mined.status, 200, JSON.stringify(mined.body));
+      assert.equal(mined.body.material, vein({ x, y, day, slot, ...square, prospector: true })?.material);
+      assert.deepEqual((await mine(chooser, nodeKey({ kind: 'vein', x, y, day, slot: 2 * slot }), square)).body, { error: 'bad-node' }, 'twice as many, and no more');
+      const dungeon = 4242;
+      const deep = dveinKey({ dungeon, day, slot: dungeonVeinCount(dungeon, day) });
+      assert.deepEqual((await mine(other, deep, square)).body, { error: 'bad-node' });
+      const found = await mine(chooser, deep, square);
+      assert.equal(found.status, 200, JSON.stringify(found.body));
+    }));
 
-test('MINE-PERKS the Deep Delver: a dungeon vein x2 (x1.5 was "meh"), and on the compass from anywhere in the dungeon - a surface vein not (mutants: x1.5; the reach a vein\'s; every vein given it)', () => {
-  assert.equal(DEEP_DELVER_MULT, 2);
-  assert.equal(veinYield({ roll: 3, deep: true, deepDelver: true }, 0.9), 6);
-  assert.equal(veinYield({ roll: 3, deepDelver: true }, 0.9), 3, 'the surface\'s veins its own');
-  assert.ok(DEEP_DELVER_M >= 2000, 'past any dungeon\'s reach');
-  const kind = mineKind({ book: { taken: () => false, counting: () => false } });
-  const dd = () => ({ 50: 'deep-delver', 100: null });
-  assert.equal(kind.mark({ key: 'd', what: 'dvein' }, { specs: dd }).reach, DEEP_DELVER_M);
-  assert.equal(kind.mark({ key: 'd', what: 'dvein' }, { specs: dd }).w, MINE_MARKS.dvein.w, 'its glow a dungeon vein\'s');
-  assert.equal(kind.mark({ key: 'v', what: 'vein' }, { specs: dd }).reach, undefined, 'a surface vein: everyone\'s reach');
-  assert.equal(kind.mark({ key: 'd', what: 'dvein' }, { specs: () => ({ 50: null, 100: null }) }).reach, undefined);
-});
-
-test('MINE-PERKS every dungeon vein stands at its wall\'s foot - on the floor, 0.75 m out - never a third of a metre off the face and half a metre up, where its flats went into the wall (mutants: the old offsets)', () => {
-  const d = read('src/scenes/dungeonContext.js');
-  assert.match(d, /const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0\.75, PROF_VEIN_CHEST_M = 0\.9, PROF_VEIN_UP_M = 0;/);
-  assert.match(d, /const d = Math\.max\(0, hit\.dist - PROF_VEIN_OFF_M\);/);
-  assert.match(d, /const foot = \[at\[0\], at\[1\] - down \+ PROF_VEIN_UP_M, at\[2\]\];/);
-  // AUDIT MINE-PERKS: a wall nearer the marker than the offset stood the vein on the marker, as near the wall - the next
-  // bearing, and that foot only where none of the four markers' stands one clear (a vein never lost to the rule)
-  assert.match(d, /if \(hit\.dist < PROF_VEIN_OFF_M\) \{ close \?\?= foot; continue; \}\n\s*return foot;\n\s*\}\n\s*\}\n\s*return close;/);
-});
-
-// ─── THE SURVEYOR ─────────────────────────────────────────────────────
+// ─── THE ORE SURVEYOR ─────────────────────────────────────────────────────
 
 /** Every vein a Mountain pixel of `region` stands over 60 days and 40 pixels, as `p` says the ground. */
 const veinsOver = (region, p) => {
@@ -234,7 +213,7 @@ const veinsOver = (region, p) => {
   return out;
 };
 
-test('MINE-PERKS the Surveyor\'s law: on read ground their own veins roll each rare ore at twice its chance, the rest of the draw unmoved; on unread ground their word adds nothing (mutants: surveyed unread; the chance not doubled; their unread ground rich)', () => {
+test('an Ore Surveyor\'s law: on read ground their own veins roll each rare ore at twice its chance, the rest of the draw unmoved; on unread ground their word adds nothing', () => {
   const WAYREST = 23;
   for (const draw of regionalDraws('vein', C.Mountain, WAYREST)) {
     const surveyed = regionalDraws('vein', C.Mountain, WAYREST, true).find((d) => d.material === draw.material);
@@ -244,209 +223,218 @@ test('MINE-PERKS the Surveyor\'s law: on read ground their own veins roll each r
   const theirs = veinsOver(WAYREST, { confirmed: true, surveyed: true });
   const share = (list) => list.filter((v) => v.regional).length / list.length;
   const ratio = share(theirs) / share(everyone);
-  assert.ok(ratio > 1.6 && ratio < 2.1, `a Surveyor's rare veins ${ratio.toFixed(2)} times everyone's`);
+  assert.ok(ratio > 1.6 && ratio < 2.1, `an Ore Surveyor's rare veins ${ratio.toFixed(2)} times everyone's`);
   theirs.forEach((v, i) => {
     if (!v.regional) assert.deepEqual(v, everyone[i], 'a vein that finds no rare ore is everyone\'s');
     if (everyone[i].regional) assert.equal(v.regional, true, 'a rare vein of everyone\'s is rare for them');
   });
   assert.deepEqual(veinsOver(MARCH, { confirmed: false, surveyed: true }), veinsOver(MARCH, { confirmed: false }), 'unread ground: the same capped draw');
-  // nor a province's richness: unread Skyrim stands the Mountain's twelve for a Surveyor too
+  // nor a province's richness: unread Skyrim stands the Mountain's twelve for an Ore Surveyor too
   assert.equal(vein({ x: 1900, y: -600, day: 20500, slot: nodeCount(C.Mountain, 'vein'), climate: C.Mountain, region: regionOfTheatre(3), confirmed: false, surveyed: true }), null);
 });
 
-test('MINE-PERKS the Surveyor\'s stand: the client stands their veins as the service rolls them - and a choice made mid-session stands the pixel again (mutants: the spec unread at the stand; the restand key without Mining\'s)', async () => {
+test('the page stands an Ore Surveyor\'s veins as the service rolls them, as soon as the perk is chosen', async () => {
   const S = await stage();
   try {
     const law = (surveyed) => veins({ x: 405, y: 150, day: DAY, climate: CLIMATES.Mountain, region: MARCH, confirmed: true, surveyed }).map((v) => v.material);
     assert.deepEqual(S.veins().map((v) => v.material), law(false).slice(0, S.veins().length));
     const before = S.veins().map((v) => v.material);
     S.host.tick(0.016);   // the frame reads the choices the pixels stand under
-    S.specs = { 50: null, 100: SURVEYOR };
+    S.specs = { 50: null, 100: ORE_SURVEYOR };
     S.host.tick(0.016);
     await tick(); await tick();
     const after = S.veins().map((v) => v.material);
-    assert.deepEqual(after, law(true).slice(0, after.length), 'stood again, the rare ores twice as often');
-    assert.notDeepEqual(after, before, 'this pixel\'s day holds a rare vein for a Surveyor alone');
+    assert.deepEqual(after, law(true).slice(0, after.length));
+    assert.notDeepEqual(after, before, 'this pixel\'s day holds a rare vein for an Ore Surveyor alone');
   } finally { S.done(); }
 });
 
-test('MINE-PERKS the Surveyor at the service: on ground the judge read, a vein that is Iron for anyone is a rare ore for a Surveyor, and both find gems; on unread ground their vein is anyone\'s, capped and with no gem (mutants: surveyed never passed; passed for anyone)', async (t) => {
-  const realNow = Date.now;
-  const now = utcDay(T0) * 86_400 + 4 * 3600;
-  Date.now = () => now * 1000;
-  try {
-    /** The service with a Surveyor (Mac) and a miner of no choice (Sab), both Mining 100, a judge bound when `judge`. */
-    const standMiners = async (judge) => {
-      const service = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac,Sab', ...(judge ? judgeBound(judge) : {}) });
-      const raw = service.env.DB._raw;
-      const miners = { mac: await service.seated('Mac'), sab: await service.seated('Sab') };
-      const track = raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'mining', ?, NULL, ?, ?)`);
-      track.run(miners.mac.id, miners.mac.character, xpForRank(100), SURVEYOR, now);
-      track.run(miners.sab.id, miners.sab.character, xpForRank(100), null, now);
-      return { service, ...miners };
-    };
-    const day = utcDay(now);
-    let found = null;
-    for (let x = 300; x < 900 && !found; x++) {
-      const everyone = veins({ x, y: 200, day, climate: C.Mountain, region: MARCH, confirmed: true });
-      const slot = veins({ x, y: 200, day, climate: C.Mountain, region: MARCH, confirmed: true, surveyed: true }).findIndex((v, i) => v.regional && !everyone[i].regional);
-      if (slot >= 0) found = { x, slot, rare: veins({ x, y: 200, day, climate: C.Mountain, region: MARCH, confirmed: true, surveyed: true })[slot], plain: everyone[slot], capped: veins({ x, y: 200, day, climate: C.Mountain, region: MARCH, confirmed: false })[slot] };
-    }
-    assert.ok(found, 'a vein rare for a Surveyor alone on a read Mountain pixel');
-    let { service: s, mac, sab } = await standMiners(fakeJudge({ climate: C.Mountain, region: MARCH, jungle: false }));
-    const ask = (who, rid, slot = found.slot) => s.call('/v1/prof/harvest', {
-      character: who.character, node: nodeKey({ kind: 'vein', x: found.x, y: 200, day, slot }), kind: 'ore',
-      climate: C.Mountain, region: MARCH, act: { glints: 3, clean: true }, at: now - 2, rid,
-    }, who.secret);
-    // the service's dice at their lowest: every strike on the glint finds its gem where a gem may be found
-    const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-    t.mock.method(globalThis.crypto, 'getRandomValues', (b) => (b.byteLength === 4 ? b.fill(0) : real(b)));
-    const r = await ask(mac, 'ore-000001');
-    assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.material, found.rare.material, 'the Surveyor\'s: the rare ore');
-    assert.ok(r.body.gem, 'a gem on read ground');
-    const o = await ask(sab, 'ore-000002');
-    assert.equal(o.status, 200, JSON.stringify(o.body));
-    assert.equal(o.body.material, found.plain.material, 'anyone else\'s: the base table\'s');
-    assert.ok(o.body.gem, 'a gem for anyone on read ground');
-    ({ service: s, mac, sab } = await standMiners(null));
-    const u = await ask(mac, 'ore-000003');
-    assert.equal(u.status, 200, JSON.stringify(u.body));
-    assert.equal(u.body.material, found.capped.material, 'unread ground: the Surveyor\'s vein is held to Silver too');
-    assert.ok(minedMaterial(u.body.material).tier <= UNCONFIRMED_VEIN_TIER);
-    assert.equal(u.body.gem, undefined, 'and no gem on ground nobody read');
-    // AUDIT MINE-PERKS: and never a dungeon's - its id the client's word: a Surveyor's strike in a dungeon nobody vouched
-    // for is anyone's there. PIN MOVED (DEEP-OPEN, Professions-Arc.md section 53; the owner: "FULL ORE TABLE", witnesses
-    // "only for the climate claim"): anyone's there is the deep table's whole draw now - it was Silver and no gem - and its
-    // Diamond, no climate's claim, on the dice; the account's four such veins a day the bound
-    const dv = await s.call('/v1/prof/harvest', { character: mac.character, node: dveinKey({ dungeon: 4242, day, slot: 0 }), kind: 'ore', climate: C.Mountain, region: MARCH, act: { glints: 3, clean: true }, at: now - 2, rid: 'ore-000004' }, mac.secret);
-    assert.equal(dv.status, 200, JSON.stringify(dv.body));
-    assert.equal(dv.body.material, dungeonVein({ dungeon: 4242, day, slot: 0, climate: C.Mountain }).material, 'a deep vein on anyone\'s word: the whole table\'s, the Surveyor\'s word adding nothing');
-    assert.equal(dv.body.gem, DUNGEON_GEM, 'the dungeon\'s Diamond, the dice at their lowest');
-  } finally { Date.now = realNow; }
-  const svc = read('server-account/src/professions.js');
-  assert.match(svc, /const surveyed = n\.kind === 'vein' && specs\[100\] === SURVEYOR;/);
-  assert.match(svc, /gem = veinGem\(\{ kind: n\.kind, climate, glints: s\.glints, confirmed, prospector: specs\[50\] === 'prospector' \}, \(\) => dice\(rand\)\);/);
+test('the service: a vein that is a common ore for anyone is a rare one for an Ore Surveyor on ground the judge read, and both find gems; on unread ground and in a dungeon their veins are anyone\'s', async (t) => {
+  const day = utcDay(T0);
+  const ground = { climate: C.Mountain, region: MARCH };
+  let found = null;
+  for (let x = 300; x < 900 && !found; x++) {
+    const square = { x, y: 200, day, ...ground };
+    const everyone = veins({ ...square, confirmed: true });
+    const surveyed = veins({ ...square, confirmed: true, surveyed: true });
+    const slot = surveyed.findIndex((v, i) => v.regional && !everyone[i].regional);
+    if (slot >= 0) found = { key: nodeKey({ kind: 'vein', x, y: 200, day, slot }), rare: surveyed[slot], plain: everyone[slot], capped: veins({ ...square, confirmed: false })[slot] };
+  }
+  assert.ok(found, 'a vein rare for an Ore Surveyor alone on a read Mountain pixel');
+  // the service's dice at their lowest: every strike on the glint finds its gem where a gem may be found
+  const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+  t.mock.method(globalThis.crypto, 'getRandomValues', (b) => (b.byteLength === 4 ? b.fill(0) : real(b)));
+  await withMiners({ ground: { ...ground, jungle: false }, specs: { 100: ORE_SURVEYOR } }, async ({ mine, chooser, other }) => {
+    const [theirs, anyones] = [await mine(chooser, found.key), await mine(other, found.key)];
+    assert.deepEqual([theirs.status, theirs.body.material], [200, found.rare.material], JSON.stringify(theirs.body));
+    assert.deepEqual([anyones.status, anyones.body.material], [200, found.plain.material], JSON.stringify(anyones.body));
+    assert.ok(theirs.body.gem && anyones.body.gem, 'a gem for each on read ground');
+  });
+  await withMiners({ ground: null, specs: { 100: ORE_SURVEYOR } }, async ({ mine, chooser }) => {
+    const unread = await mine(chooser, found.key);
+    assert.deepEqual([unread.status, unread.body.material, unread.body.gem], [200, found.capped.material, undefined], JSON.stringify(unread.body));
+    assert.ok(minedMaterial(unread.body.material).tier <= UNCONFIRMED_VEIN_TIER);
+    const deep = await mine(chooser, dveinKey({ dungeon: 4242, day, slot: 0 }));
+    assert.deepEqual([deep.status, deep.body.material, deep.body.gem], [200, dungeonVein({ dungeon: 4242, day, slot: 0, climate: C.Mountain })?.material, DUNGEON_GEM], JSON.stringify(deep.body));
+  });
 });
 
-test('MINE-PERKS the Surveyor\'s ore card is everyone\'s: the card takes the ground alone, and the world host hands it the climate and region (mutants: a word of the choice on the card; the host reads the track)', () => {
+test('the ore card names the ground alone, whatever the miner\'s perk', () => {
   const WAYREST = 23;
-  assert.deepEqual(oreMapTip({ climate: C.Mountain, region: WAYREST, surveyed: true }), oreMapTip({ climate: C.Mountain, region: WAYREST }));
-  const w = read('src/scenes/world.js');
-  assert.match(w, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\), tables: profBook\?\.regional\.tablesNow\(\) \}\);/);
-  assert.doesNotMatch(w, /SURVEYOR/);
+  assert.deepEqual(oreMapTip(/** @type {any} */ ({ climate: C.Mountain, region: WAYREST, surveyed: true })), oreMapTip({ climate: C.Mountain, region: WAYREST }));
+  assert.match(read('src/scenes/world.js'), /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\), tables: profBook\?\.regional\.tablesNow\(\) \}\);/);
 });
 
-test('AUDIT MINE-PERKS a change of mind come due is the book\'s at once - the service stands a track under its paid change once its week is out, and the client stood the old choice\'s veins until the next read (mutants: the change never applied; applied before its hour)', async () => {
+// ─── THE GEM SURVEYOR ─────────────────────────────────────────────────
+
+test("a Gem Surveyor's odds: Flawless and Perfect twice what they are at every quality and rank, beside a tool's Gem Quality, and the low gems as they were", () => {
+  const { bestGemShare } = minerPerks({ 50: null, 100: GEM_SURVEYOR });
+  for (const quality of GEM_QUALITIES) for (const rank of [25, 60, 100]) {
+    const [plain, raised, both] = [0, bestGemShare, bestGemShare + 0.25].map((share) => gradeOdds(quality, rank, share));
+    const best = (odds) => (odds[3] + odds[4]) / odds.reduce((sum, chance) => sum + chance, 0);
+    assert.ok(Math.abs(best(raised) - 2 * best(plain)) < 1e-9, `${quality.id} at ${rank}`);
+    assert.ok(Math.abs(best(both) - 2.25 * best(plain)) < 1e-9, 'a quarter more from the pick');
+  }
+  const dice = () => 0.4;
+  const [plain, raised] = [0, bestGemShare].map((qualityShare) => gemFinds({ kind: 'ruby', vein: GEM_QUALITIES[2], rank: 100, qualityShare }, dice));
+  assert.deepEqual([raised.extra, raised.extraQty], [plain.extra, plain.extraQty]);
+});
+
+test("a gem vein's harvest reads the Gem Surveyor's share, and an Amber Tree's does not", () => {
+  const quality = GEM_QUALITIES[2], rank = 100;
+  // a roll that lands just under the best two grades for anyone, and on them once their odds are twice as great
+  const odds = gradeOdds(quality, rank);
+  const unit = (odds[0] + odds[1] + odds[2]) / odds.reduce((sum, chance) => sum + chance, 0) - 0.01;
+  const goods = (kind, gem, bestGemShare) => gemHarvestGoods({ kind }, /** @type {any} */ ({ gem, quality }), { rank, march: false, tideMult: 1, bestGemShare }, () => unit);
+  assert.deepEqual([goods(GEM_VEIN, 'ruby', 0).material, goods(GEM_VEIN, 'ruby', 1).material], ['gem:ruby', 'gem:flawless-ruby']);
+  assert.deepEqual([goods(AMBER_TREE, 'amber', 0).gem, goods(AMBER_TREE, 'amber', 1).gem], ['gem:amber', 'gem:amber']);
+});
+
+// ─── EVERY MINER'S ────────────────────────────────────────────────────
+
+test("the Mining page tells an Ore Surveyor their rare ores come twice as often, under the ground line, and nobody else", () => {
+  assert.equal(MINING_SURVEYOR_LINE, 'As a {name}, you find rare ores twice as often in your veins.');
+  const said = (perk) => {
+    hostStations({ ranks: { mining: 100 }, specs: { mining: { 50: null, 100: perk } } });
+    const page = openProfession('mining');
+    try {
+      return page.nodes('.px-note').map((note) => note.textContent);
+    } finally {
+      page.close();
+    }
+  };
+  const line = MINING_SURVEYOR_LINE.replace('{name}', specOf('mining', 100, ORE_SURVEYOR).name);
+  const asSurveyor = said(ORE_SURVEYOR);
+  assert.equal(asSurveyor[asSurveyor.indexOf(miningGroundLine()) + 1], line);
+  for (const perk of [null, GEM_SURVEYOR]) assert.ok(!said(perk).includes(line));
+});
+
+test('a change of perk come due is the book\'s at once, as the service stands it', async () => {
   let t = 1_000_000_000;
   const at = Math.floor(t / 1000) + 3600;
   const door = { account: () => 'acct-1', harvest: async () => ({ ok: true, data: { node: 'vein:1:1:1:0', kind: 'ore', material: 'metal:iron', qty: 2, xp: 0, today: 1,
-    track: { profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: SURVEYOR }, respec: { rank: 100, to: 'motherlode-sense', at } },
+    track: { profession: 'mining', xp: xpForRank(100), rank: 100, specs: { 50: null, 100: ORE_SURVEYOR }, respec: { rank: 100, to: GEM_SURVEYOR, at } },
     store: { material: 'metal:iron', own: 2, bought: 0 } } }) };
   const mem = new Map();
   const book = createProfBook({ door, storage: { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) }, character: () => 'char-1', now: () => t, sleep: () => Promise.resolve() });
   const r = await book.harvest({ node: 'vein:1:1:1:0', kind: 'ore', climate: 226, region: 21, act: {}, at: Math.floor(t / 1000) });
   assert.equal(r.ok, true);
-  assert.equal(book.track('mining').specs[100], SURVEYOR, 'its week not out: the Surveyor still');
+  assert.equal(book.track('mining').specs[100], ORE_SURVEYOR, 'its week not out: the Ore Surveyor still');
   assert.ok(book.track('mining').respec, 'the change said as coming');
   t = at * 1000 - 1;
-  assert.equal(book.track('mining').specs[100], SURVEYOR, 'a millisecond short');
+  assert.equal(book.track('mining').specs[100], ORE_SURVEYOR, 'a millisecond short');
   t = at * 1000;
-  assert.equal(book.track('mining').specs[100], 'motherlode-sense', 'its hour: the change stands, as the service\'s specsAt says');
+  assert.equal(book.track('mining').specs[100], GEM_SURVEYOR, 'its hour: the change stands, as the service\'s specsAt says');
   assert.equal(book.track('mining').respec, null, 'and is no longer coming');
   assert.equal(book.track('mining').specs[50], null, 'the other rank\'s choice untouched');
 });
 
-test('AUDIT MINE-PERKS the Mining page tells a Surveyor their rare ores come twice as often, under the ground line - theirs alone, the choice named by its card (mutants: said to anyone; never said)', () => {
-  assert.equal(MINING_SURVEYOR_LINE, 'As a {name}, you find rare ores twice as often in your veins.');
-  const src = read('src/ui/professions/profPages.js');
-  assert.match(src, /const miningSurveyorLine = \(\) => t\('prof\.page\.how\.miningSurveyor', MINING_SURVEYOR_LINE, \{ name: specOf\('mining', 100, SURVEYOR\)\?\.name \?\? '' \}\);/);
-  assert.match(src, /if \(_sel === 'mining'\) pane\.append\(el\('p', 'px-note', miningGroundLine\(\)\)\);[^\n]*\n\s*if \(_sel === 'mining' && tr\.specs\?\.\[100\] === SURVEYOR\) pane\.append\(el\('p', 'px-note', miningSurveyorLine\(\)\)\);/);
+test('every dungeon vein stands at its wall\'s foot, on the floor and 0.75 m out', () => {
+  const d = read('src/scenes/dungeonContext.js');
+  assert.match(d, /const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0\.75, PROF_VEIN_CHEST_M = 0\.9, PROF_VEIN_UP_M = 0;/);
+  assert.match(d, /const d = Math\.max\(0, hit\.dist - PROF_VEIN_OFF_M\);/);
+  assert.match(d, /const foot = \[at\[0\], at\[1\] - down \+ PROF_VEIN_UP_M, at\[2\]\];/);
+  // a wall nearer the marker than the offset stood the vein on the marker, as near the wall - the next
+  // bearing, and that foot only where none of the four markers' stands one clear (a vein never lost to the rule)
+  assert.match(d, /if \(hit\.dist < PROF_VEIN_OFF_M\) \{ close \?\?= foot; continue; \}\n\s*return foot;\n\s*\}\n\s*\}\n\s*return close;/);
 });
 
-// ─── THE MOTHERLODE SENSE ─────────────────────────────────────────────
+// ─── THE OVERWORLD ────────────────────────────────────────────────────
 
-const DAY0 = Math.floor(T0 / 86400);
-const lode = (k, over = {}) => ({ k, key: motherlodeKey(DAY0, k), x: 300 + k, y: 120, climate: 226, region: 21, material: 'ore:ebony', opensAt: DAY0 * 86400 + k * 28800 + 3600, closesAt: DAY0 * 86400 + k * 28800 + 3600 + 7200, struck: 0, ...over });
-function bookRig({ lodes = [lode(0), lode(1), lode(2)], found = null } = {}) {
-  let nowS = DAY0 * 86400 + 60;
-  const door = { motherlodes: async () => ({ ok: true, data: { day: Math.floor(nowS / 86400), lodes: lodes.map((l) => ({ ...l })), found } }) };
-  const b = createMotherlodeBook({ door, character: () => 'char-1', me: () => 'acct-1', nowS: () => nowS, nowMs: () => 1_000_000, oreName: () => 'Ebony', rand: () => 0 });
-  return { b, at: (s) => { nowS = s; } };
-}
+test("a Keen Eye pick's compass reaches over the square's border and past sixteen marks, and another pick's does not", async () => {
+  const KEEN_M = 150;
+  const pick = { ...createForagingItem(GATHERING_TOOL.PickAxe), rarity: 'magic', affixes: [{ id: 'keenEye', value: KEEN_M }], currentCondition: 50 };
+  const miner = { items: [pick] };
+  const GRID = 5, reach = NODE_MARK_M + KEEN_M;
+  const S = await stage({ grid: GRID, region: SKYRIM, specs: { 50: ORE_PROSPECTOR, 100: null }, miner });
+  try {
+    const nodes = [];
+    for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+      for (const n of S.host.nodesOf(405 + i, 150 + j)) nodes.push({ key: n.key, x: n.local[0] + i * TERRAIN_SIZE, z: n.local[2] - j * TERRAIN_SIZE, west: n.local[0] });
+    }
+    const markedFrom = (x, z) => S.host.marks([x, 0, z]).map((mark) => mark.key);
+    /** Within the pick's reach of a node by its square's west border, and farther from the square than a plain walk. */
+    const OUT_M = MARK_WALK_M + 1;
+    const overBorder = nodes.filter((n) => n.west + OUT_M <= reach);
+    assert.ok(overBorder.length > 0, 'a node by its west border');
+    const inReach = (x, z) => nodes.filter((n) => Math.hypot(n.x - x, n.z - z) <= reach).length;
+    const crowd = nodes.reduce((best, n) => (inReach(n.x, n.z) > inReach(best.x, best.z) ? n : best));
+    assert.ok(inReach(crowd.x, crowd.z) > NODE_MARK_MAX, 'more than sixteen in the reach of one place');
 
-test('MINE-PERKS a Sense\'s map holds every one of the day\'s Motherlodes from the day\'s start - none spent, none gone, none after the day\'s find (mutants: only the warned; a spent one kept; a gone one kept; a finder shown them)', async () => {
-  const r = bookRig({ lodes: [lode(0), lode(1, { struck: 20 }), lode(2)] });
-  r.b.tick(); await tick();
-  assert.deepEqual(r.b.sensedAll().map((l) => l.k), [0, 2], 'from the day\'s start, hours ahead of any warning - the spent one not');
-  assert.deepEqual(r.b.markedAll(), [], 'the compass\'s are the warned (LODE-MARK)');
-  const l0 = r.b.state.lodes[0];
-  r.at(l0.opensAt + 5); r.b.tick();
-  assert.deepEqual(r.b.sensedAll().map((l) => l.k), [0, 2], 'risen');
-  r.at(l0.closesAt); r.b.tick();
-  assert.deepEqual(r.b.sensedAll().map((l) => l.k), [2], 'gone');
-  const out = [];
-  assert.equal(r.b.sensedAll(out), out, 'into the caller\'s own list');
-  const f = bookRig({ found: 'found-key' });
-  f.b.tick(); await tick();
-  assert.deepEqual(f.b.sensedAll(), [], 'a finder: none');
+    const seen = () => ({
+      border: overBorder.filter((n) => markedFrom(n.x - n.west - OUT_M, n.z).includes(n.key)).length,
+      crowd: markedFrom(crowd.x, crowd.z).length,
+    });
+    const plain = seen();
+    assert.equal(plain.border, 0);
+    assert.ok(plain.crowd <= NODE_MARK_MAX);
+    equipItem(miner, pick);
+    assert.deepEqual(seen(), { border: overBorder.length, crowd: Math.min(32, inReach(crowd.x, crowd.z)) });
+    unequipItem(miner, pick);
+    assert.deepEqual(seen(), plain);
+  } finally { S.done(); }
 });
 
-test('MINE-PERKS the maps\' Motherlode marks: the bounty\'s circle on its pixel, its ore and its hour while it is to rise - read by the bounty\'s reader; no clock, no hour (mutants: the hour once risen; off its pixel)', () => {
-  const nowS = 1_000_000;
-  const clock = (s) => `@${s}`;
-  const m = lodeMapMarks([{ x: 300, y: 120, material: 'ore:ebony', opensAt: nowS + 600 }, { x: 10, y: 20, material: 'ore:adamantium', opensAt: nowS - 5 }, null, { x: 1.5, y: 2 }], nowS, { oreName: (k) => k.slice(4), clock });
-  assert.deepEqual(m, [
-    { cx: 300.5, cy: 120.5, r: BOUNTY_RING_R, label: `ebony Motherlode, @${nowS + 600}` },
-    { cx: 10.5, cy: 20.5, r: BOUNTY_RING_R, label: 'adamantium Motherlode' },
-  ]);
-  assert.deepEqual(readBountyMarks(() => m, { width: 1000, height: 500 }, LODE_LEGEND_TEXT).map((x) => x.label), m.map((x) => x.label), 'the bounty\'s reader takes them whole');
-  assert.deepEqual(lodeMapMarks([{ x: 1, y: 2, material: 'ore:ebony', opensAt: nowS + 600 }], nowS, { oreName: (k) => k.slice(4) }).map((x) => x.label), ['ebony Motherlode'], 'no clock: no hour');
-  assert.equal(lodeLabel({ material: 'ore:ebony', opensAt: nowS + 1 }, nowS, { oreName: () => 'Ebony', clock }), `Ebony Motherlode, @${nowS + 1}`, 'the Overworld\'s words are the maps\'');
-  assert.equal(lodeLegendText(), LODE_LEGEND_TEXT, 'English through the text core, byte for byte');
+test('the Overworld names Mining\'s nearest four veins and boulders on their own, for everyone, by their menu\'s name ("Silver Vein"), nearest first, in Mining\'s glyph and colour; the rest in Mining\'s count - whatever the miner\'s perk', async () => {
+  const S = await stage();
+  try {
+    const mine = S.host.nodesOf(405, 150);
+    const boulder = mine.find((n) => n.what === 'boulder');
+    assert.ok(S.veins().length >= 4 && boulder, 'the Mountain\'s veins and boulders stood');
+    assert.ok(mine.length > OW_ONE_EACH, 'more than four on the pixel');
+    const feet = [boulder.local[0], 0, boulder.local[2]];   // a boulder the nearest node
+    const away = (n) => Math.hypot(n.local[0] - feet[0], n.local[2] - feet[2]);
+    const nearest = [...mine].sort((a, b) => away(a) - away(b)).slice(0, OW_ONE_EACH);
+    const anyone = S.host.overworldGroups(feet);
+    const { singles, groups } = splitOverworldMarks(anyone);
+    assert.deepEqual(singles.map((x) => x.label).sort(), nearest.map(mineNodeName).sort(), 'the nearest four, each named as its menu names it');
+    assert.ok(singles.some((x) => / Vein$/.test(x.label)) && singles.some((x) => x.label === 'Boulder'));
+    assert.deepEqual(groups.map((x) => x.label), [groupLabel('mining', mine.length - OW_ONE_EACH)], 'the rest in Mining\'s count');
+    assert.ok(singles.every((x) => x.kind === 'gather mining' && x.color === nodeMarkCss('mining')), 'Mining\'s glyph and colour, as its group\'s');
+    assert.ok(singles.every((x, i) => i === 0 || x.dist >= singles[i - 1].dist), 'nearest first');
+    for (const mark of singles) {
+      const node = mine.find((n) => marksNode(mark, n));
+      assert.ok(node && mark.at[0] === node.local[0] && mark.at[2] === node.local[2], 'over its own node');
+    }
+    S.specs = { 50: GEM_PROSPECTOR, 100: GEM_SURVEYOR };
+    S.later();
+    assert.deepEqual(S.host.overworldGroups(feet).map((x) => x.key), anyone.map((x) => x.key), 'the same with the gem perks');
+  } finally { S.done(); }
+  assert.equal(OW_ONE_EACH, 4);
 });
 
-/** WCAG's contrast ratio of two sRGB triples. */
-const contrast = (a, b) => {
-  const lum = (c) => { const [r, g, bl] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-};
-const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-
-test('AUDIT MINE-PERKS the held map\'s Motherlode is read: its ink 4.5 : 1 on the parchment its label rides (the compass\'s aqua stood 1.2 : 1), and apart from the serpent\'s sea-green ring; the classic page and the Overworld keep the compass\'s aqua (mutants: the aqua back on the parchment)', () => {
-  assert.ok(contrast(hexRgb(LODE_RING_CSS), [...PARCHMENT_RGB]) >= 4.5, `ink ${contrast(hexRgb(LODE_RING_CSS), [...PARCHMENT_RGB]).toFixed(2)} : 1`);
-  assert.ok(contrast(hexRgb(MOTHERLODE_MARK_CSS), [...PARCHMENT_RGB]) < 1.5, 'the aqua was not');
-  const [a, b] = [hexRgb(LODE_RING_CSS), hexRgb(SERPENT_RING_MAP_CSS)];
-  assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 100, 'apart from the serpent\'s');
-  assert.match(LODE_FILL_CSS, /^rgba\(14, 107, 94, 0\.16\)$/, 'its wash its own hue');
-  assert.equal(LODE_COMPASS_CSS, MOTHERLODE_MARK_CSS);
-  assert.deepEqual([...LODE_DOT_RGB], [0, 229, 200], 'the classic page draws no words: the bright aqua over its land');
-});
-
-test('AUDIT MINE-PERKS a Motherlode\'s hour is said on THIS machine\'s clock with its weekday where it is not today (a bare "13:00" read as past across the date line), and a Sense\'s Motherlodes stand on the Overworld too, held at the edge with their distance (mutants: the relay\'s clock; the hour bare; the Overworld unwired; shown without the Sense)', () => {
-  const w = read('src/scenes/world.js');
-  assert.match(w, /const lodeWords = \{ oreName: \(m\) => materialLabel\(m\)\.replace\(\/ Ore\$\/, ''\), clock: \(s\) => localWhenText\(s \* 1000 - _sharedOffsetMs, Date\.now\(\)\) \};/);
-  assert.match(w, /const lodeSense = \(\) => !!motherlodeBook && profBook\?\.state\.open === true && profBook\.track\('mining'\)\.specs\?\.\[100\] === 'motherlode-sense';/);
-  assert.match(w, /if \(!lodeSense\(\)\) return \[\];\n\s*return lodeMapMarks\(motherlodeBook\.sensedAll\(_lodesSensed\), Math\.floor\(\(Date\.now\(\) \+ _sharedOffsetMs\) \/ 1000\), lodeWords\);/);
-  // PIN MOVED (HOST-SPLIT 1, 2026-10-15): the Overworld's marks left world.js for scenes/travelViewMarks.js
-  const tvm = read('src/scenes/travelViewMarks.js');
-  assert.match(tvm, /if \(lodeSense\(\)\) \{\n\s*const nowS = [^\n]*\n\s*for \(const l of motherlodeBook\.sensedAll\(_lodesSensed\)\) \{/);
-  assert.match(tvm, /marks\.push\(\{ key: `lode:\$\{l\.key\}`, at: tvSceneKept\(h, x, z, TV_PLACE_LIFT\), label: lodeLabel\(l, nowS, lodeWords\), sub: farDistanceText\(km\), kind: 'gather mining', color: LODE_COMPASS_CSS, edge: true \}\);/);
-  assert.match(tvm, /for \(const k of \[\.\.\._tvLodeHold\.keys\(\)\]\) if \(!keep\.has\(k\)\) _tvLodeHold\.delete\(k\);/);
-});
-
-test('MINE-PERKS every map reads them: the held map (its poll, its sheet, its legend), the classic region page (its texels and its repaint), the ink, and the world host\'s dep - a Sense\'s alone (mutants: any unwired; shown without the Sense)', () => {
-  const h = read('src/ui/heldMap.js');
-  assert.match(h, /const lodes = readBountyMarksIn\(this\.deps\.lodes, sheet, LODE_LEGEND_TEXT\);/);   // PIN MOVED (BAY-LEFT-MAPS): over the sheet's box (heldMap.js _marksBox) - a Motherlode past the Bay is drawn
-  assert.match(h, /if \(mKey !== this\._lodesKey\) \{ this\._lodesKey = mKey; this\._lodes = lodes; gateMoved = true; this\._dirty = true; \}/);
-  assert.match(h, /lodes: this\._lodes,   \/\/ MINE-PERKS/);
-  assert.match(h, /if \(this\._lodes\.length\) \{   \/\/ MINE-PERKS: and a Motherlode's teal circle\n\s*const dot = el\('span', 'hmlegdot'\);\n\s*dot\.style\.background = LODE_RING_CSS;\n\s*leg\.append\(dot, el\('span', 'hmlegtext', lodeLegendText\(\)\)\);/);
-  assert.match(h, /&& !this\._vendor && !this\._lodes\.length\)/);
-  const t = read('src/ui/travel/travelMapWindow.js');
-  assert.match(t, /const lodes = readBountyMarks\(this\.deps\.lodes, \{ width: MAP_WIDTH, height: MAP_HEIGHT \}, LODE_LEGEND_TEXT\);\n\s*this\._lodesKey = bountyMarksKey\(lodes\);\n\s*if \(lodes\.length\) \{\n\s*const lodePx = packRGBA\(LODE_DOT_RGB\[0\], LODE_DOT_RGB\[1\], LODE_DOT_RGB\[2\], 255\);\n\s*for \(const \[x, y\] of bountyRingTexels\(lodes, originX, originY, width, height\)\) plot\(x, y, lodePx\);/);
-  assert.match(t, /&& bountyMarksKey\(readBountyMarks\(this\.deps\.lodes, \{ width: MAP_WIDTH, height: MAP_HEIGHT \}, LODE_LEGEND_TEXT\)\) === \(this\._lodesKey \?\? ''\)/);
-  assert.match(read('src/ui/ink/inkMap.js'), /for \(const b of opts\.lodes \?\? \[\]\) if \(visible\(b\.cx, b\.cy, b\.r \+ 2\)\) paintBountyRing\(ctx, view, b, pulse, LODE_INK\);/);
-  const w = read('src/scenes/world.js');
-  assert.match(w, /lodes: \(\) => lodeMapMarksNow\(\),/);
+test('the Overworld over many pixels: Mining\'s nearest four nodes stand alone, and every other still counts in its pixel\'s group - none lost', async () => {
+  const S = await stage({ grid: 5 });
+  try {
+    const heart = [2.5 * TERRAIN_SIZE, 0, -1.5 * TERRAIN_SIZE];
+    const marks = S.host.overworldGroups(heart);
+    const { singles, groups } = splitOverworldMarks(marks);
+    assert.equal(singles.length, OW_ONE_EACH, 'four singles where more stand');
+    assert.equal(groups.length, GROUP_MAX, 'and the nearest twelve groups');
+    for (const group of groups) {
+      const [px, py] = /^gather:(\d+),(\d+):mining$/.exec(group.key).slice(1).map(Number);
+      assert.equal(nodesShown(marks, S.host.nodesOf(px, py), px, py, 'mining'), S.host.nodesOf(px, py).length, `${group.key}: its group and its singles are every node it stands`);
+    }
+    assert.ok(groups.some((group) => groupCount(group) > 3), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are three)');
+  } finally { S.done(); }
 });

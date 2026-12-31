@@ -2,8 +2,8 @@
   {
     "name": "FB1020c-TEMPER-CARRIED-the-anvil-row-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['temper-anvil', (d) => drawTemper(d, rerender, kit, 'anvil')],   // CRAFT4: the smith's temper",
-    "new": "    // ",
+    "old": "asks: ['forge', 'temperable', 'temper']",
+    "new": "asks: ['forge', 'temperable', 'temper', 'nothing']",
     "tests": [
       "test/ui/fb1020c_tempercarried.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "FB1020c-TEMPER-CARRIED-the-loom-row-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['temper-loom', (d) => drawTemper(d, rerender, kit, 'loom')],   // CRAFT4: the tailor's",
-    "new": "    // ",
+    "old": "asks: ['loom', 'temperable', 'temper']",
+    "new": "asks: ['loom', 'temperable', 'temper', 'nothing']",
     "tests": [
       "test/ui/fb1020c_tempercarried.test.js"
     ]

@@ -2,8 +2,8 @@
   {
     "name": "WOVEN-PAYS-svc-silver-unread",
     "file": "server-account/src/professions.js",
-    "old": "  const silverHeld = inputs.map((_, i) => `${silverSql('?1', '?2', `?${17 + 2 * i}`)} > 0`).join(' OR ') || '0';",
-    "new": "  const silverHeld = '0';",
+    "old": "asked.map((_, i) => `${silverSql('?1', '?2', `?${18 + 2 * i}`)} > 0`).join(' OR ') || '0'",
+    "new": "'0'",
     "tests": [
       "test/net/fb1026b_wovenpays.test.js",
       "test/net/audit32_service.test.js"
@@ -142,16 +142,6 @@
     ],
     "equivalent": true,
     "why": "AUDIT WOVEN-PAYS C8: an old row that was not its pattern's first laid no share on, so its XP is a judged craft's own - under FIRST_MAKE_FLOOR at any rank and every star (pinned: 'an old row's XP says whether it paid its first'). `first = 1` is kept as the row's own word, not the XP's inference."
-  },
-  {
-    "name": "WOVEN-PAYS-svc-first-paid-unwritten",
-    "file": "server-account/src/professions.js",
-    "old": "        f, ?11, ?12, ?15, ?16, f * p\n",
-    "new": "        f, ?11, ?12, ?15, ?16, NULL\n",
-    "tests": [
-      "test/net/fb1026b_wovenpays.test.js",
-      "test/net/clothgems_service.test.js"
-    ]
   },
   {
     "name": "WOVEN-PAYS-svc-answer-old-reading-gone",

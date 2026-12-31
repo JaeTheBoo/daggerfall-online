@@ -31,7 +31,7 @@ import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { choosePath, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { chooseMartialPath, MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
 import { legendaryById, applyRarity, GARMENT_RECORD_GROUP } from '../../src/systems/loot/lootRarity.js';
-import { lootRound } from '../../src/systems/loot/lootPowers.js';
+import { lootRound, wellspringOf } from '../../src/systems/loot/lootPowers.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -188,7 +188,7 @@ test('pools: the book reads each gift from what the server holds of the record: 
   assert.deepEqual(book.round.m, { pct: 2 + will + 1, low: 2 + will + 2 }, "the sky's two per cent a round, Willpower's, and the Wellspring's one, two under half");
   assert.deepEqual(book.round.f, { pct: M.grit.fatigue, low: M.grit.fatigue }, "Grit's fatigue");
   assert.deepEqual(book.round.h, { pct: M.grit.health, low: M.grit.health }, "and Grit's health");
-  assert.equal(book.kill.m, 5 + 15 + A.soulWell.trapped, "the sky's killMana, Soul Siphon's and Soul Well's at its most");
+  assert.equal(book.kill.m, 5 + 15 + A.soulWell.trapped + wellspringOf(sheet), "the sky's killMana, Soul Siphon's, Soul Well's at its most and the wellspring its gear rolled");
   assert.deepEqual([book.kill.f, book.blow.m, book.press.foes, book.cross.length], [0, 0, 0, 0]);
   const stock = stockSheet();
   const plain = poolBookOf(stock);

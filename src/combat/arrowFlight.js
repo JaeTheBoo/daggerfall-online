@@ -36,7 +36,7 @@ import { addItem, ARROW_TEMPLATE } from '../systems/inventory.js';
 import { noteShotRecoverable, shotTallyOpen } from '../systems/shotTally.js';   // ARENA-ARROWS: a recoverable shaft is no shot the healers pay; STUCK-ARROWS: nor one stuck on the sand
 import { RANDOM_TREASURE_ARCHIVE, RANDOM_TREASURE_ICONS } from '../systems/loot/loot.js';   // STUCK-ARROWS: the stuck shaft's container picture (seedPile's icon)
 import { bowShotAim } from '../ui/bowBloomRing.js';   // BOW-BLOOM
-import { bowShotStamp, bowFastDamage, whileShaftLands } from './bowBloom.js';   // BOW-FAST, BOW-KINDS
+import { bowShotStamp, bowFastDamage, bowFastTimes, whileShaftLands } from './bowBloom.js';   // BOW-FAST, BOW-KINDS
 import { orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and what colour it is, sampled the one moment the texture is in hand   // FIELD-GUN18: ...and how big it is drawn
 import { playerWeaponHitEntity } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher (worldTick never reaches this module - no cycle)
 import { sparedByPlayer } from './friendlyFire.js';   // SHIPMATES: the player's shaft passes their own crew by
@@ -585,8 +585,19 @@ export function playerArrowDamage(shaft, foe, { playerEntity, swing, off = false
     weaponAnimTime,
     rolls, onInflictPoison, say, enchantCtx,
     unaware: foeUnaware(foe),   // SET2: a shaft at a foe that had not noticed me - Nightfall Strike's "arrows too"
+    landing: shaftLanding(shaft, foe),
   });
 }
+
+/**
+ * How a player's `shaft` lands on `foe` past the formula's damage, for the wounds it leaves: the times its technique, its
+ * bow's pull and its stacks make of that damage, and whether it struck another foe before this one.
+ * @param {any} shaft @param {any} foe @returns {{ times: number, later: boolean }}
+ */
+export const shaftLanding = (shaft, foe) => ({
+  times: bowFastTimes(shaft) * (shaft.technique && !playerBody(foe) ? blowMult(shaft.technique, foe) : 1),
+  later: (shaft.technique?.struck?.length ?? 0) > 0,
+});
 
 /**
  * The `shaft` that struck `foe` lodges in its pack ARROW_LODGE_CHANCE of the time, or never for a gun's round or a

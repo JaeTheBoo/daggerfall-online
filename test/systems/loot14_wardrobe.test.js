@@ -45,7 +45,7 @@ const garment = (templateIndex, extra = {}) => ({
 const entityOf = () => ({ isPlayer: true, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(35).fill(30), level: 5, career: {}, activeEffects: [], reactionMods: [0, 0, 0, 0, 0] });
 const wear = (e, ...pieces) => { for (const p of pieces) { e.items.push(p); equipItem(e, p); } return e; };
 const ALL_GARMENTS = [...GROUP_TEMPLATE_INDICES.MensClothing, ...GROUP_TEMPLATE_INDICES.WomensClothing];
-const POOL = ['standing', 'warmth', 'dry', 'skill', 'stat'];
+const POOL = ['standing', 'warmth', 'dry', 'skill', 'stat', 'statPct'];
 
 test('LOOT14: every garment rolls, on the wardrobe\'s pool alone - standing, warmth, weatherproofing, the street\'s skills and Personality; never a line of fight, capacity, resistance, Luck or one that does something; AFFIX-LINES: a Rare named as its lines fall', () => {
   on();
@@ -73,7 +73,7 @@ test('LOOT14: every garment rolls, on the wardrobe\'s pool alone - standing, war
           assert.ok(LR.validAffix(a));
           const [lo, hi] = LR.AFFIX_RANGES[a.id][tier];
           assert.ok(a.value >= lo && a.value <= hi, `${a.id} in its band`);
-          if (a.id === 'stat') assert.equal(a.param, 'personality', 'Personality alone');
+          if (a.id === 'stat' || a.id === 'statPct') assert.equal(a.param, 'personality', 'Personality alone');
           seen.add(a.id);
         }
         const sigs = it.affixes.map((a) => `${a.id}:${a.param ?? ''}`);
@@ -127,14 +127,11 @@ test('LOOT14: the leans - a garment\'s first line is its standing half the time;
   assert.ok(LR.garmentOnFeet(garment(147)) && LR.garmentOnFeet(garment(189)) && !LR.garmentOnFeet(garment(155)));
   assert.ok(share(shoe.skills, feet) > 0.8, `a shoe's lean to the feet (${share(shoe.skills, feet).toFixed(2)})`);
   // GOLDEN: three seeded garments mint exactly this - a draw more or less (a second roll for a standing line, a lean
-  // lost) moves every line after it. PIN MOVED (AFFIX-LINES, 2026-10-25): each pick drawn over the lines (the skills'
-  // 35 of a garment's 43), one roll as before - the same seeds land on other lines; main's three were the gown's dry,
-  // warmth, skill 1 and Personality (932), the robes' underworld and warmth (139), the shoes' merchants, skill 16,
-  // warmth and scholars (877)
+  // lost) moves every line after it. Each pick is drawn over the lines (the skills' 26 of a garment's 34 and a half), one roll
   const goldens = [
-    [195, 'rare', 42, 'Oiled Evening Gown of the Library', [{ id: 'standing', param: 'scholars', value: 5 }, { id: 'skill', param: 2, value: 15 }, { id: 'skill', param: 16, value: 12 }, { id: 'dry', value: 31 }], 922],
-    [163, 'magic', 7, 'Plain Robes of the Alley', [{ id: 'standing', param: 'underworld', value: 3 }, { id: 'skill', param: 4, value: 8 }], 194],
-    [147, 'rare', 11, 'Shoes of the Market', [{ id: 'standing', param: 'merchants', value: 5 }, { id: 'skill', param: 16, value: 17 }, { id: 'skill', param: 18, value: 10 }, { id: 'skill', param: 17, value: 13 }], 954],
+    [195, 'rare', 42, 'Evening Gown of the Library', [{ id: 'standing', param: 'scholars', value: 5 }, { id: 'skill', param: 2, value: 15 }, { id: 'skill', param: 16, value: 12 }, { id: 'statPct', param: 'personality', value: 6 }], 1158],
+    [163, 'magic', 7, 'Plain Robes of the Alley', [{ id: 'standing', param: 'underworld', value: 3 }, { id: 'skill', param: 3, value: 8 }], 194],
+    [147, 'rare', 11, 'Shoes of the Market', [{ id: 'standing', param: 'merchants', value: 5 }, { id: 'skill', param: 16, value: 17 }, { id: 'skill', param: 18, value: 10 }, { id: 'standing', param: 'underworld', value: 4 }], 912],
   ];
   for (const [t, tier, seed, name, affixes, value] of goldens) {
     const it = LR.applyRarity(garment(t), tier, lcg(seed));

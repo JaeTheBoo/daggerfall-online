@@ -23,6 +23,7 @@
 import { seededRng } from '../wind/wind.js';
 import { spoilsBase, magicOrBetter } from '../gate/gateSpoils.js';
 import { applyRarity, lastPass, techniquePass } from '../loot/lootRarity.js';
+import { bossPass } from '../loot/dropChaos.js';
 import { rollStarspunPiece } from '../aetheric.js';
 import { RAID_SPOILS_SOURCE } from '../raidSpoils.js';
 import { starglass } from './starglass.js';
@@ -71,7 +72,8 @@ export function rollStarSpoils(seed, level, n, k) {
   const set = rollStarspunPiece(rolls, twice === 2); // LAST: every spoils before it stays what it was for its seed
   if (set) pieces.push({ item: set, tier: set.rarity });
   lastPass([item], rolls); // LOOT2: the ladder's last pass, after the set piece
-  techniquePass([item], rolls); // TECH1: a weapon's technique - LAST of all (law 9)
+  techniquePass([item], rolls);
+  bossPass([item], rolls);
   return { gold, starglass: glass, pieces };
 }
 

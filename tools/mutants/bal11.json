@@ -101,8 +101,8 @@
   {
     "name": "BAL11-the-health-forgets-renown",
     "file": "src/systems/heroThreat.js",
-    "old": "    health: HERO_THREAT.level.health ** L * HERO_THREAT.renown.health ** R,",
-    "new": "    health: HERO_THREAT.level.health ** L,",
+    "old": "health: levelHealth ** L * HERO_THREAT.renown.health ** R,",
+    "new": "health: levelHealth ** L,",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "BAL11-a-puppet-takes-my-health",
     "file": "src/systems/heroThreat.js",
-    "old": "  return puppet ? { ...t, health: 1 } : t;",
-    "new": "  return t;",
+    "old": "return puppet ? { ...t, health: 1, harder: 1, marked: 1 } : t;",
+    "new": "return t;",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -345,8 +345,8 @@
   {
     "name": "HERO-ACCURACY-never-handed-on",
     "file": "src/systems/skillSoftcap.js",
-    "old": "    heroMissCut,\n    challengeLevels:",
-    "new": "    challengeLevels:",
+    "old": "    heroMissCut,\n    heroRaise:",
+    "new": "    heroRaise:",
     "tests": [
       "test/combat/heroAccuracy.test.js"
     ]

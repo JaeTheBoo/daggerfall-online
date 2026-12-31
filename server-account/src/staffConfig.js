@@ -1,19 +1,20 @@
 // @ts-check
-// The staff page's Settings tab: every setting the servers take while they run, read in one answer with what each
-// controls, and changed one at a time. The relay's settings are its hub's (net/relayCfg.js), read and set with a signed
-// order of their own kind (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js); the realm's budget and
-// progression lines are this service's own rows (budget.js, progress.js); the status tiles' limits are staffStatus.js's.
-// Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts the servers
-// that read them, only once the page's Admin accepted the restart; the rest the servers read are shown, never saved
-// (shownSettings.js). Every read and change is an Admin's alone, asked here as well as at the game door.
+// The staff page's Settings tab: every setting the servers take while they run, with what each controls, changed one at
+// a time. The relay's are its hub's (net/relayCfg.js), read and set with a signed order of their own kind
+// (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js). The realm's lines and the Jewelcrafting switches
+// are this service's own rows (budget.js, progress.js, jewelParts.js), and the status tiles' limits staffStatus.js's.
+// Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts their servers
+// once the Admin accepts it. The rest are shown, never saved (shownSettings.js). Only an Admin reads or changes any.
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintRelayCfgOrder, relayCfgOrderValueOk } from '../../src/net/identityToken.js';
 import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
-import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
+import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, JEWEL_PART_DOCS, SPECIAL_GEM_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
 import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT } from './budget.js';
 import { progressConfig, setProgressConfig, PROGRESS_LINE } from './progress.js';
 import { dungeonOdds, setDungeonOdds } from './dungeonDays.js';
+import { jewelParts, setJewelPart } from './jewelParts.js';
+import { JEWEL_PARTS, SPECIAL_GEM_PARTS, isJewelPart } from '../../src/net/jewelParts.js';
 import { staffStatus, limitsOf, STATUS_METRICS } from './staffStatus.js';
 import { RESTART_SETTINGS, restartValueRefusal, restartOf, askSettingsDoor, settingsDoorBound } from './restartSettings.js';
 import { shownGroupsOf } from './shownSettings.js';
@@ -29,6 +30,23 @@ export const CONFIG_STATUS = Object.freeze({ 'config-key': 400, 'config-value': 
 const CONFIG_READ_ROW_S = 10 * 60;
 /** Each realm setting's setter: its own law checks the value, keeps it with who saved it, and answers what stood. */
 const REALM_SETTERS = Object.freeze({ budget: setBudgetConfig, progress: setProgressConfig, dungeons: setDungeonOdds });
+
+/** What the special gems' group says over its switches. */
+const SPECIAL_GEMS_NOTE =
+  'Each switch is one gem. A gem that is off stays set and does nothing. Open games and dungeons follow within ten minutes.';
+/** What the Jewelcrafting group says over its switches. */
+const JEWEL_PARTS_NOTE = 'A switch works at once. One whose part is not in the game yet changes nothing.';
+
+/**
+ * A realm line's or a Jewelcrafting switch's setter, or null for a key neither names.
+ * @param {'realm'|'jewel'} system @param {unknown} key
+ * @returns {((db: any, value: unknown, nowS: number, by: string|null) => Promise<{ config: any, was: string|null }|null>) | null}
+ */
+function setterOf(system, key) {
+  if (typeof key !== 'string') return null;
+  if (system === 'jewel') return isJewelPart(key) ? (db, value, nowS, by) => setJewelPart(db, key, value, nowS, by) : null;
+  return Object.hasOwn(REALM_SETTERS, key) ? REALM_SETTERS[/** @type {keyof typeof REALM_SETTERS} */ (key)] : null;
+}
 
 /** Why a restart setting stays read only: no settings door, one that did not answer, or one still restarting. */
 const NO_DOOR = "This box has no settings door, so a redeploy changes this setting.";
@@ -138,12 +156,13 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
 
   if (path === '/v1/staff/config') {
     const bound = settingsDoorBound(env);
-    const [{ took, said }, rows, budget, progress, odds, limits, door] = await Promise.all([
+    const [{ took, said }, rows, budget, progress, odds, jewel, limits, door] = await Promise.all([
       askRelay({ rw: 'look' }),
       db.prepare("SELECT key, at, by FROM realm_config WHERE key IN ('budget', 'progress', 'dungeons')").all(),
       budgetConfig(db),
       progressConfig(db),
       dungeonOdds(db),
+      jewelParts(db),
       limitsOf(db),
       bound ? askSettingsDoor(env, '/look', {}) : null,
     ]);
@@ -159,6 +178,26 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       groups: [
         { id: 'relay', title: 'Relay', state: relayState, settings: RELAY_CFG_KEYS.map((k) => relaySettingOf(k, relayState === 'ok' ? said.settings[k] : null)) },
         { id: 'realm', title: 'Realm', state: 'ok', settings: [realmSetting('budget', budget ?? BUDGET_DEFAULT), realmSetting('progress', progress ?? PROGRESS_LINE), realmSetting('dungeons', odds)] },
+        {
+          id: 'jewel',
+          title: 'Jewelcrafting',
+          state: 'ok',
+          note: JEWEL_PARTS_NOTE,
+          settings: Object.keys(JEWEL_PARTS).map((part) => ({ system: 'jewel', key: part, ...JEWEL_PART_DOCS[part], ...jewel[part], editable: true })),
+        },
+        {
+          id: 'gems',
+          title: 'Special gems',
+          state: 'ok',
+          note: SPECIAL_GEMS_NOTE,
+          settings: Object.keys(SPECIAL_GEM_PARTS).map((part) => ({
+            system: 'jewel',
+            key: part,
+            ...SPECIAL_GEM_DOCS[part],
+            ...jewel[part],
+            editable: true,
+          })),
+        },
         {
           id: 'limits',
           title: 'Status limits',
@@ -203,8 +242,8 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       await audit('config-set-unsaid', null, { system, key, error, ...(refused ? { refused } : {}) }, { outcome: 'failed' }).run();
       return refused ? { ok: false, refused } : { error };
     }
-    if (system === 'realm') {
-      const set = typeof key === 'string' && Object.hasOwn(REALM_SETTERS, key) ? REALM_SETTERS[/** @type {keyof typeof REALM_SETTERS} */ (key)] : null;
+    if (system === 'realm' || system === 'jewel') {
+      const set = setterOf(system, key);
       if (!set) return refusedSave(audit, system, key, 'config-key');
       const done = await set(db, body.value, nowS, me.handle ?? me.id);
       if (!done) {

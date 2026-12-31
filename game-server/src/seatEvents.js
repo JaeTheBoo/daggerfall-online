@@ -23,6 +23,9 @@ import { exerted } from './poolDue.js';
 import { tributeOnKill } from './seatTribute.js';
 import { noteSkillUse } from './balanceLog.js';
 import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
+import { strikesFromSmoke } from '../../src/systems/specialGems/zones.js';
+import { killShareSaid } from '../../src/net/realm/killRenown.js';
+import { packPayOf } from '../../src/systems/packGrowth.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -294,10 +297,11 @@ export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, n
   if (got > 0) seat.events.sw++;
 }
 
-/** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing). */
+/** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing), or the seat strikes
+ *  from its own smoke. */
 export function seatBehind(/** @type {any} */ seat, /** @type {any} */ f) {
   const feet = seat?.shadow?.motor?.pos;
-  return !!feet && isBackFacing(f.ai.yaw, f.ai.feet, feet);
+  return !!feet && (isBackFacing(f.ai.yaw, f.ai.feet, feet) || strikesFromSmoke(seat.sheet));
 }
 
 /** A blow the server took on foe `f`, from behind when `behind`: Backstabbing by the page's rule (hostCombat.js). */
@@ -451,7 +455,8 @@ export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck
   // and what the seat's worn Tributes pay on it, which the home pays (seatTribute.js)
   const tg = unstruck ? 0 : tributeOnKill(seat, f, l);
   const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
-  const event = { ci: seat.ci, k: 'kill', t, l, ...hm, ...(tg > 0 ? { tg } : {}), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) };
+  const share = killShareSaid(packPayOf(f?.entity?.packPay));
+  const event = { ci: seat.ci, k: 'kill', t, l, ...hm, ...(tg > 0 ? { tg } : {}), ...(p > 1 ? { p } : {}), ...share, ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) };
   e.onEvent(event);
   return event;
 }
@@ -484,6 +489,7 @@ export function tellAssists(bodies, killer, f, nowMs, rg = null) {
   if (!strikers.length) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
+  const share = killShareSaid(packPayOf(f?.entity?.packPay));
   for (const { seat, feet } of bodies) {
     if (seat === killer || !seat?.events) continue;
     // a mate who stood in the fight and struck none of it: its bounty's and its own mark's kill, never its Renown's
@@ -492,7 +498,7 @@ export function tellAssists(bodies, killer, f, nowMs, rg = null) {
       continue;
     }
     const p = partyOfKill(seat, f, nowMs);
-    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...markOf(seat, f), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });
+    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...markOf(seat, f), ...(p > 1 ? { p } : {}), ...share, ...(rg != null ? { rg } : {}) });
   }
 }
 

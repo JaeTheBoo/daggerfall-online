@@ -1,4 +1,4 @@
-// The box that says what an imprint does (ui/imprintTip.js), on the Reforge's Imprint page.
+// The box that says what an imprint gem does (ui/imprintTip.js), on the Reforge's Imprint page.
 import { byClass, Node_ } from '../chargenDom.mjs'; // the suite's minimal DOM (its side effect: the globals)
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,11 +10,12 @@ import { destroyEnhancedHud, drawEnhancedHud, hideEnhancedHud } from '../../src/
 import { allLegendaries, legendaryById, powerOf, SURVIVAL_OFF_NOTE } from '../../src/systems/loot/lootRarity.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { SURVIVAL_PREF } from '../../src/systems/survival/switch.js';
+import { imprintGem } from '../imprintPieces.mjs';
 
 const PRESS = { stopPropagation() {}, preventDefault() {} };
 const LIST_HEIGHT = 400;
 const ROW_HEIGHT = 50;
-const HELD = { wyrmbane: 2, nightwhisper: 1, graveward: 3 };
+const HELD = ['wyrmbane', 'nightwhisper', 'graveward'];
 
 /** The boxes on the page: none, or one. */
 const tips = () => byClass(document.body, 'hud-tip');
@@ -43,12 +44,12 @@ afterEach(() => {
   _resetForTests();
 });
 
-/** Mounts the Reforge on its Imprint page for a character who holds `imprintCharges`. */
-const mountImprints = (imprintCharges = { ...HELD }) => {
+/** Mounts the Reforge on its Imprint page for a character who holds a gem of each of `powers`. */
+const mountImprints = (powers = HELD) => {
   setPref('lootRarity', true);
   const host = document.createElement('div');
   document.body.append(host);
-  const payer = { items: [], imprintCharges };
+  const payer = { items: powers.map((id, n) => imprintGem(id, `gem ${n}`)) };
   const view = mountReforgeWindow(host, {
     page: 'imprint',
     items: () => payer.items,
@@ -96,7 +97,7 @@ test('a power of the survival mode says when the mode is off, as its line on a p
   assert.equal(imprintTip(record.id).lines[0], `${powerOf(record.id).text}${SURVIVAL_OFF_NOTE}.`);
 });
 
-test('the pointer over a held imprint opens its box, over another that one\'s, and off the row closes it (mutants: the rows unbound)', () => {
+test('the pointer over a held gem opens its box, over another that one\'s, and off the row closes it (mutants: the rows unbound)', () => {
   const { list, rowOf, close } = mountImprints();
   try {
     assert.deepEqual(tips(), [], 'nothing until a row is pointed at');
@@ -109,7 +110,7 @@ test('the pointer over a held imprint opens its box, over another that one\'s, a
     assert.equal(tipWords()[0][0], powerOf('nightwhisper').name);
     assert.equal(tips().length, 1, 'one box at a time');
     list.dispatch('mouseover', { target: list.children[0] });
-    assert.deepEqual(tips(), [], 'the heading over the rows is no imprint');
+    assert.deepEqual(tips(), [], 'the heading over the rows is no gem');
     list.dispatch('mouseover', { target: rowOf('wyrmbane') });
     list.dispatch('mouseout', { target: rowOf('wyrmbane'), relatedTarget: document.body });
     assert.deepEqual(tips(), [], 'out of the list');
@@ -118,7 +119,21 @@ test('the pointer over a held imprint opens its box, over another that one\'s, a
   }
 });
 
-test('the keys and a tap reach a held imprint: it takes the focus, the focus opens its box, and a screen reader hears the words in the row (mutants: the focus unheard; the row out of reach)', () => {
+test('of two gems of one power, the box stands over the one pointed at', () => {
+  const { list, close } = mountImprints(['wyrmbane', 'wyrmbane']);
+  try {
+    const [first, second] = byClass(list, 'imprint-held');
+    list.dispatch('mouseover', { target: first });
+    const topOfFirst = tips()[0].style.top;
+    list.dispatch('mouseover', { target: second });
+    assert.equal(tips().length, 1);
+    assert.notEqual(tips()[0].style.top, topOfFirst);
+  } finally {
+    close();
+  }
+});
+
+test('the keys and a tap reach a held gem: it takes the focus, the focus opens its box, and a screen reader hears the words in the row (mutants: the focus unheard; the row out of reach)', () => {
   const { list, rowOf, close } = mountImprints();
   try {
     const row = rowOf('wyrmbane');
@@ -155,9 +170,9 @@ test('an open box follows its row through a redraw and a scroll, and closes with
     list.scrollTop = 0;
 
     openOver('nightwhisper');
-    delete payer.imprintCharges.nightwhisper;
+    payer.items = payer.items.filter((gem) => gem.imprint !== 'nightwhisper');
     view.repaint();
-    assert.deepEqual(tips(), [], 'the last of it was spent');
+    assert.deepEqual(tips(), [], 'the gem was set');
 
     openOver('graveward');
     goTo('codex');

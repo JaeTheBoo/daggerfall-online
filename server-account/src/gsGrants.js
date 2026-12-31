@@ -11,6 +11,8 @@ import { importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { ITEM_UID_RE } from '../../src/systems/item/itemLaw.js';
 import { isStackable } from '../../src/systems/inventory.js';
 import { rehomedPrint } from '../../src/systems/loot/lootRarity.js';
+import { PROVENANCE_RE } from '../../src/net/recipeLaw.js';
+import { unknownGemTypeOf } from '../../src/net/unknownGemLaw.js';
 import { possessedItemLists, groundItemLists, ledgerKeyOf, ledgerPrintOf, pieceWealth } from './judge.js';
 import { DUPE_GRACE_S } from './ledger.js';
 
@@ -120,6 +122,21 @@ const takenPrintOf = (/** @type {any} */ item) => {
   return stack ? null : grantPrintOf(item);
 };
 
+/** The record of an Unknown Gem a fallen elite or champion held, written with its grant. A gem a chest or a body was
+ *  given back (its place is a stored piece's id) has its record already. @param {any} db @param {any} grant */
+function gemRecordStep(db, { item, p, account, ci, room, at }) {
+  const type = unknownGemTypeOf(item);
+  if (type === null || !Number.isInteger(p) || !PROVENANCE_RE.test(String(item.provenance))) return [];
+  return [
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO gem_records (id, kind, type, source, player, char_id, found_at)
+        VALUES (?1, 'unknown', ?2, ?3, ?4, ?5, ?6)`,
+      )
+      .bind(item.provenance, type, `body:${room}`, account, ci, Math.floor(at / 1000)),
+  ];
+}
+
 /**
  * A POSTED BATCH: each grant that is one, whose account owns its character, written once. Answers `{ ok, written,
  * known, clash, refused, bad }` - `known` the same grant written already, `clash` a uid written already for another
@@ -172,8 +189,9 @@ export async function takeGsGrants({ db, nowS, subtle }, env, bytes, sig) {
       )
       .bind(nowS, ...part.flat()),
   );
-  const out = steps.length ? await db.batch(steps) : [];
-  const written = out.reduce((/** @type {number} */ n, /** @type {any} */ answer) => n + (answer?.meta?.changes ?? 0), 0);
+  const gems = owned.flatMap((/** @type {any} */ grant) => gemRecordStep(db, grant));
+  const out = steps.length ? await db.batch([...steps, ...gems]) : [];
+  const written = out.slice(0, steps.length).reduce((/** @type {number} */ n, /** @type {any} */ answer) => n + (answer?.meta?.changes ?? 0), 0);
   // a row another post wrote between the read and the insert is the same grant sent twice
   return { ok: true, written, known: known + values.length - written, clash, refused: grants.length - owned.length, bad };
 }

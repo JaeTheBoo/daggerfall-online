@@ -14,6 +14,12 @@ map pixel the relay read off the owner's pose (anywhere in the world, `worldPixe
 signed level and Renown, how many foes it stands, a seed, which members are elite and each member's champion trait
 (rolled by the relay from the seed), and its expiry (`GRANT_TTL_MS`, ten minutes).
 
+**A grown pack** (`GRANT_GROWN_KINDS`; `05-Combat/Harder-Enemies.md`). Its ask says how many members the pack had before
+it grew (`b`), and the grant is signed over it. The first `b` roll marks as any others
+do and the added ones carry none. A pack of five or more whose members rolled none gets one champion among its first.
+Each member pays the pack's share of its rewards by the signed numbers, so the ask only ever makes its own foes more and
+poorer.
+
 **Asks.** Small frames of their own (`{t:'grant', k}`), never on the foe stream: `mint` when the client's clock decides
 a spawn is due, `renew` before expiry, `free` when a granted foe dies, `carry` into a new cell, and `heir` when a foe is
 handed on. A mint spends the kind's bucket (`GRANT_KINDS`) and checks the cell's ceiling (`GRANT_CELL_CEILING`). The
@@ -31,7 +37,7 @@ member or marks past the grant, a member twice, or stats no builder could give; 
 grant arrives, never a case. A reader waits a few full frames before calling a grant unheard.
 
 **Foe bounds** (`src/net/foeBounds.js` `foeHealthBound`). The exact legal most for a foe's maximum health, taken at the
-worst of every input a reader cannot see, through the game's own builders (the street's and the dungeon's). A record
+worst of every input a reader cannot see, an elite's and a champion's added health among them, through the game's own builders (the street's and the dungeon's). A record
 over its bound, or with a mark no builder gives its kind, is never built, updated or adopted, and a standing copy is
 taken down silently: no death, body, loot or experience. It is tallied against the sender, never the receiver.
 

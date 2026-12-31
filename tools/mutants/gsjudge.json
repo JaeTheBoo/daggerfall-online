@@ -12,7 +12,7 @@
   {
     "name": "GSJUDGE-reflect-word-for-any-harm",
     "file": "game-server/src/spells.js",
-    "old": "    if (rf !== 1) return;\n",
+    "old": "    if (!(rf > 0)) return;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_judge.test.js",
@@ -114,8 +114,8 @@
   {
     "name": "GSJUDGE-rounds-stop-on-a-throw",
     "file": "game-server/src/foes.js",
-    "old": "    try {\n      this.shots.step(dt, bodies);\n    } finally {\n      this.spells.step(nowMs, dt);\n    }\n",
-    "new": "    this.shots.step(dt, bodies);\n    this.spells.step(nowMs, dt);\n",
+    "old": "    try {\n      this.shots.step(dt, bodies);\n    } finally {\n      this.spells.step(nowMs, dt);\n      this.wounds.step(this, nowMs);\n    }\n",
+    "new": "    this.shots.step(dt, bodies);\n    this.spells.step(nowMs, dt);\n    this.wounds.step(this, nowMs);\n",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -207,7 +207,7 @@
   {
     "name": "GSJUDGE-reflect-word-unasked",
     "file": "src/scenes/gsMagicHost.js",
-    "old": "if (harm.rf === 1 && landed?.reflected) send(",
+    "old": "if (harm.rf && landed?.reflected) send(",
     "new": "if (landed?.reflected) send(",
     "tests": [
       "test/server/gameserver_spellguard.test.js"
@@ -216,7 +216,7 @@
   {
     "name": "GSJUDGE-verdict-unread",
     "file": "src/scenes/gsMagicHost.js",
-    "old": "const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;",
+    "old": "const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1, spellTurned: harm.rf === 2 } : null;",
     "new": "const verdict = null;",
     "tests": [
       "test/server/gameserver_spellguard.test.js"
@@ -234,7 +234,7 @@
   {
     "name": "GSJUDGE-wire-any-verdict",
     "file": "src/net/gsWire.js",
-    "old": "if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;",
+    "old": "if (frame.rf != null && (frame.sp == null || ![0, 1, 2].includes(frame.rf))) return null;",
     "new": "if (frame.rf != null && frame.sp == null) return null;",
     "tests": [
       "test/server/gameserver_judge.test.js"
@@ -243,8 +243,8 @@
   {
     "name": "GSJUDGE-wire-verdict-on-a-blow",
     "file": "src/net/gsWire.js",
-    "old": "if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;",
-    "new": "if (frame.rf != null && frame.rf !== 0 && frame.rf !== 1) return null;",
+    "old": "if (frame.rf != null && (frame.sp == null || ![0, 1, 2].includes(frame.rf))) return null;",
+    "new": "if (frame.rf != null && ![0, 1, 2].includes(frame.rf)) return null;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

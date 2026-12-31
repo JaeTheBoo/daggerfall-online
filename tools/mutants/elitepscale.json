@@ -20,8 +20,8 @@
   {
     "name": "EPS-camp-room-asks-the-ungrown-group",
     "file": "src/scenes/world.js",
-    "old": "            const size = campMembers(h.mobileTypes).length;",
-    "new": "            const size = h.mobileTypes.length;",
+    "old": "const size = wildPacks.sizeOf(h.mobileTypes);",
+    "new": "const size = h.mobileTypes.length;",
     "tests": [
       "test/scenes/elitepscale.test.js"
     ]

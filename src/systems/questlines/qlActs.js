@@ -23,7 +23,7 @@ export const ACT_KINDS = Object.freeze({
   'wood-chopped': 'gather', // wood chopped
   'piece-crafted': 'make', // a piece made at a crafting station (never a brew's potions, nor a dish cooked - AUDIT QUESTLINES ACTS-4)
   // the loot's own laws
-  'gem-socketed': 'loot', // a gem set in a socket
+  'gem-socketed': 'loot', // work on a socket: a gem set in one, or a new one tried for, whether it works or fails
   'piece-reforged': 'loot', // a piece reforged
   // the tavern's tables
   'gambit-won': 'tavern', // a game of the King's Gambit won

@@ -360,8 +360,8 @@
   {
     "name": "PROF12-points-jewel-template",
     "file": "src/net/alchemyLaw.js",
-    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;",
-    "new": "  return base;",
+    "old": "return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;",
+    "new": "return base;",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js"
@@ -370,8 +370,8 @@
   {
     "name": "PROF12-points-jewel-no-hand",
     "file": "src/net/alchemyLaw.js",
-    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;",
-    "new": "  return r.kind === 'jewel' ? jewelPoints(r, base, null) : base;",
+    "old": "  return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;",
+    "new": "  return r.kind === 'jewel' ? jewelPoints(r, base, null, { essence: true }) : base;",
     "tests": [
       "test/systems/prof12_law.test.js"
     ]
@@ -715,8 +715,8 @@
   {
     "name": "PROF12-transmute-unlisted",
     "file": "src/net/professionLaw.js",
-    "old": "  ...TRANSMUTE_RECIPES,\n]); // CLOTH-GEMS: the loom's Linen and Wool",
-    "new": "]); // CLOTH-GEMS: the loom's Linen and Wool",
+    "old": "  ...TRANSMUTE_RECIPES,",
+    "new": "  ",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js",
@@ -810,18 +810,18 @@
   },
   {
     "name": "PROF12-svc-dis-origin-own",
-    "file": "server-account/src/alchemy.js",
-    "old": "p.char_id === character && p.bought_with == null ? 'own' : 'bought'",
-    "new": "p.bought_with == null ? 'own' : 'bought'",
+    "file": "server-account/src/craftedPiece.js",
+    "old": "piece.char_id === character && piece.bought_with == null ? 'own' : 'bought'",
+    "new": "piece.bought_with == null ? 'own' : 'bought'",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
   },
   {
     "name": "PROF12-svc-dis-origin-gold",
-    "file": "server-account/src/alchemy.js",
-    "old": "const origin = p.bought_with === 'gold' ? (Number(p.loose)",
-    "new": "const origin = p.bought_with === 'gold!' ? (Number(p.loose)",
+    "file": "server-account/src/craftedPiece.js",
+    "old": "if (piece.bought_with === 'gold') return",
+    "new": "if (piece.bought_with === 'gold!') return",
     "tests": [
       "test/net/prof12_service.test.js"
     ],
@@ -1125,8 +1125,8 @@
   {
     "name": "PROF12-pages-alchemy-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['alchemy', (d) => drawAlchemyStation(d, rerender, kit)],   // PROF12\n",
-    "new": "",
+    "old": "asks: ['alchemy', 'mix']",
+    "new": "asks: ['alchemy', 'mix', 'nothing']",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1134,21 +1134,11 @@
   {
     "name": "PROF12-pages-enchant-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    ['enchant', (d) => drawEnchantingStation(d, rerender, kit)],   // PROF12\n",
-    "new": "",
+    "old": "asks: ['enchanter', 'disenchant', 'disenchantable']",
+    "new": "asks: ['enchanter', 'disenchant', 'disenchantable', 'nothing']",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
-  },
-  {
-    "name": "PROF12-pages-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "'provisioning', 'alchemy', 'enchanting']);",
-    "new": "'provisioning', 'enchanting']);",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "CRAFT3: re-aimed by content."
   },
   {
     "name": "PROF12-pages-dis-once",
@@ -1162,17 +1152,8 @@
   {
     "name": "PROF12-pages-transmute-anyone",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (specs[100] === TRANSMUTER.id) workRows(",
-    "new": "    if (specs[100] !== 'nobody') workRows(",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-world-alchemy-forge",
-    "file": "src/scenes/professionsHost.js",
-    "old": "          const f = (alch ? host.modes?.alchemyHere?.() : mason ?",
-    "new": "          const f = (alch ? host.modes?.forgeHere?.() : mason ?",
+    "old": "if (specs[100] === TRANSMUTER.id) drawRefinery(",
+    "new": "if (specs[100] !== 'nobody') drawRefinery(",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1351,8 +1332,8 @@
   {
     "name": "PROF12-E2-world-no-recipe",
     "file": "src/ui/professions/profPages.js",
-    "old": ", essence: essenceOf(points, disenchanter), recipe: it.recipe };",
-    "new": ", essence: essenceOf(points, disenchanter) };",
+    "old": ", essence: essenceOf(points, disenchanter), recipe: it.recipe, ",
+    "new": ", essence: essenceOf(points, disenchanter), ",
     "tests": [
       "test/systems/prof12_client.test.js",
       "test/systems/fb1019f_disenchantsaid.test.js"
@@ -1601,8 +1582,8 @@
   {
     "name": "PROF-541-B2-seq-wire",
     "file": "server-account/src/index.js",
-    "old": "...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
-    "new": "...({}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
+    "old": "...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs",
+    "new": "...(typeof r.why === 'string' ? { why: r.why } : {}), ...(typeof r.rs",
     "tests": [
       "test/net/prof12_service.test.js"
     ]

@@ -14,9 +14,11 @@ import { lootMendingHeard } from '../systems/loot/lootPowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
 import { silenceBlocksCast, silencedText } from '../systems/mysticism.js';
+import { giveCastBack } from '../systems/spell/bloodCasting.js';
 import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
+import { placeInRoom } from '../net/roomPlace.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { t } from '../systems/textManager.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -81,12 +83,14 @@ function ownSpellOf(book, place, key) {
  */
 export function createGsMagicHost(modes, { live, send, entity, frameOf = null }) {
   let n = 0;
-  /** What this page took off the player's magicka for each cast it sent, by the cast's number, until its verdict. @type {Map<number, number>} */
+  /** What each cast this page sent cost and took of the player, by the cast's number, until its verdict.
+   *  @type {Map<number, { cost: number, paid: { magicka: number, health: number } }>} */
   const costs = new Map();
   /** The number of the last cast whose verdict was applied here, 0 for none: the vitals' reports say it. */
   let seen = 0;
   const paidFor = (/** @type {number} */ cast, /** @type {any} */ token, /** @type {boolean} */ free) => {
-    costs.set(cast, free ? 0 : Number.isFinite(token?.cost) ? token.cost : 0);
+    const cost = !free && Number.isFinite(token?.cost) ? token.cost : 0;
+    costs.set(cast, { cost, paid: token?.paid ?? { magicka: cost, health: 0 } });
     if (costs.size > SERVED_COSTS_KEPT) costs.delete(/** @type {number} */ (costs.keys().next().value));
   };
   const served = () => live() && modes?.mode === 'dungeon';
@@ -120,12 +124,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     return sent;
   };
   /** A point of the page in the room's frame, or null while a cell or a building has no frame yet. */
-  const inRoom = (/** @type {number[]} */ p) => {
-    const frame = frameOf && modes?.mode !== 'dungeon' ? frameOf() : null;
-    if (!frameOf || modes?.mode === 'dungeon') return p;
-    if (frame?.to) return frame.to(p);
-    return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;
-  };
+  const inRoom = (/** @type {number[]} */ p) => (!frameOf || modes?.mode === 'dungeon' ? p : placeInRoom(frameOf(), p));
 
   setServedCasts({
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
@@ -216,10 +215,10 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
         // the server landed it: its numbers and what lingers are shown, and no word goes back
         const landed = harm.sv ? { landed: { dmg: harm.dmg, ...harm.sv } } : null;
         if (landed) return (foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, landed);
-        const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;
+        const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1, spellTurned: harm.rf === 2 } : null;
         return (foe, magic) => {
           const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, verdict);
-          if (harm.rf === 1 && landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
+          if (harm.rf && landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
           return landed;
         };
       }
@@ -263,10 +262,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       const v = readGsSpell(frame);
       if (!v) return false;
       seen = v.n;
-      const paid = costs.get(v.n);
+      const told = costs.get(v.n);
       costs.delete(v.n);
-      if (paid != null && entity) {
-        const owed = (v.no ? 0 : v.c) - paid;
+      if (told && entity && v.no) giveCastBack(entity, told.paid);
+      else if (told && entity) {
+        const owed = v.c - told.cost;
         if (owed) entity.magicka = Math.max(0, Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) - owed));
       }
       // a cast the server refused for a silence it holds says the silence, as the page's own gate does

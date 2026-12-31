@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  HIDES, hideOfFoe, BEAR_HIDE, PARTS, CURED_LEATHER, HARDENED_LEATHER, LINEN, WOOL, SILK, STANDARD_SILK, CLOTHS, HIDE_TEMPLATES,
+  HIDES, hideOfFoe, BEAR_HIDE, PARTS, CURED_LEATHER, HARDENED_LEATHER, REINFORCED_LEATHER, DRAGONSCALE_LEATHER, LINEN, WOOL, SILK, STANDARD_SILK, CLOTHS, HIDE_TEMPLATES,
   HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER, PART_CHANCE, BUTCHERY, HIDE_YIELD, ACT_YIELD_MAX, TRACKER_M, SKINNING_KNIFE,
   KNIFE_CHECKS, KNIFE_REFUSALS, TRACE_ACT, tracePoints, traceTolerance, knifeBand, CURE_RECIPES, WEAVE_RECIPES, WORK_RECIPES,
   smeltRecipe, workPer, workSpecRank, LOOM_FEE, FOOD_KEYS, materialOf, minedMaterial, withdrawable, NO_PACK_FORM, specOk,
@@ -18,7 +18,8 @@ import { bodyKey, parseNodeKey, BODY_ID_RE, hideYield, bodyFinds, herbTier } fro
 import {
   OUTFITTING_RECIPES, RECIPES, SMITH_RECIPES, CARPENTRY_RECIPES, recipeById, recipeOpen, qualitySteps, takesQuality, GARMENTS,
   GARMENT_BOLTS, LEATHER_PIECES, GARMENT_DYES, dyeOk, garmentGroup, STITCH_ACT, stitchBand, beatAt, onBeat, ARMOR_LEATHER,
-  RUGS, TAPESTRIES, PELTS, FISHING_NET_TEMPLATE, craftXp, firstCraftXp,
+  RUGS, TAPESTRIES, PELTS, FISHING_NET_TEMPLATE, craftXp, firstCraftXp, MASONRY_RECIPES, COOKING_RECIPES, JEWELCRAFTING_RECIPES,
+  BRIGANDINE,
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, productRecordValid } from '../../src/net/productRecord.js';
 import { UNYIELDED, CRAFTED_FAMILIES, marketCatalogue, pieceListable } from '../../src/net/marketLaw.js';
@@ -65,9 +66,10 @@ test('PROF7 law: the ten hides (4.4, 655-664 in its order) - each its foes by DF
 
 test('PROF7 law: the leathers (665 Cured tier 2, 666 Hardened tier 5) and the cloth (668-671: Linen 1, Wool 2, Silk 4, Standard-bearer\'s 5) registered and withdrawn - nothing is left without a pack form; the Stores and the market know every one, less what nothing yields yet', () => {
   assert.deepEqual([CURED_LEATHER, HARDENED_LEATHER].map((m) => [m.key, m.templateIndex, m.tier, m.name]), [['leather:cured', 665, 2, 'Cured Leather'], ['leather:hardened', 666, 5, 'Hardened Leather']]);
+  assert.deepEqual([REINFORCED_LEATHER, DRAGONSCALE_LEATHER].map((m) => [m.key, m.templateIndex, m.tier, m.name]), [['leather:reinforced', 1944, 6, 'Reinforced Leather'], ['leather:dragonscale', 1945, 7, 'Dragonscale Leather']]);
   assert.deepEqual(CLOTHS.map((m) => [m.key, m.templateIndex, m.tier]), [['cloth:linen', 668, 1], ['cloth:wool', 669, 2], ['cloth:silk', 670, 4], ['cloth:standard', 671, 5]]);
   assert.deepEqual([LINEN, WOOL, SILK, STANDARD_SILK], CLOTHS);
-  assert.deepEqual(HIDE_TEMPLATES.map((m) => m.templateIndex), [655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 681, 682, 683, 665, 666, 668, 669, 670, 671]);   // PIN MOVED (DEX-HIDES): 681-683
+  assert.deepEqual(HIDE_TEMPLATES.map((m) => m.templateIndex), [655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 681, 682, 683, 665, 666, 1944, 1945, 668, 669, 670, 671]);   // PIN MOVED (DEX-HIDES): 681-683
   assert.deepEqual([...NO_PACK_FORM], ['work:ram', 'essence:arcane']);   // AUDIT PROF12 E1 (PIN MOVED): Arcane Essence the Stores'; SEAT2b part two (PIN MOVED): a siege work's road is the writ's - every hide, leather and cloth withdraws
   for (const m of [...HIDE_TEMPLATES, ...PARTS]) {
     assert.equal(minedMaterial(m.key)?.templateIndex, m.templateIndex, m.key);
@@ -232,9 +234,13 @@ test('PROF7 law: Outfitting\'s recipes (9.3) - the leather armour in Cured and H
   assert.deepEqual(['skins-244:bear', 'skins-245:tiger'].map((id) => [recipeById(id).name, recipeById(id).tier, ins(id), recipeById(id).kind]), [['Large Skins (Bear Hide)', 2, '2 hide:bear', 'furniture'], ['Small Skins (Tiger Pelt)', 3, '1 hide:tiger', 'furniture']]);
   const net = recipeById('fishingnet:linen');
   assert.deepEqual([net.templateIndex, FISHING_NET_TEMPLATE, net.rank, ins('fishingnet:linen'), net.kind, net.profession], [1603, 1603, 0, '2 cloth:linen', 'tool', 'outfitting']);
-  assert.equal(OUTFITTING_RECIPES.length, 14 + 76 * 4 + 4 + 3 + 12 + 1);   // PIN MOVED (DEX-HIDES): skins of six pelts, not four
-  assert.ok(OUTFITTING_RECIPES.every((r) => r.profession === 'outfitting' && r.metal === null));
-  assert.equal(RECIPES.length, SMITH_RECIPES.length + CARPENTRY_RECIPES.length + OUTFITTING_RECIPES.length + 4 + 4 + 504);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem a recipe   // PIN MOVED (PROF11): the Sculptor's four stone pieces; PIN MOVED (PROF9): the fire's four dishes; PIN MOVED (PROF10): the jeweller's 120 pieces
+  assert.equal(OUTFITTING_RECIPES.length, 14 + 7 * 10 + 76 * 4 + 4 + 3 + 12 + 1);   // PIN MOVED (DEX-HIDES): skins of six pelts, not four
+  assert.ok(OUTFITTING_RECIPES.every((r) => r.profession === 'outfitting' && (r.metal === null) === (r.kind !== 'brigandine')));
+  assert.deepEqual(['iron', 'steel', 'silver', 'moonstone', 'dwarven', 'mithril', 'adamantium', 'ebony', 'orichalcum', 'daedric'].map((metal) => recipeById(`brigandine-jerkin:${metal}`).leather.slice('leather:'.length)),
+    ['cured', 'cured', 'cured', 'hardened', 'hardened', 'hardened', 'reinforced', 'reinforced', 'reinforced', 'dragonscale'], 'the better the metal of Brigandine, the better its leather');
+  assert.equal(ins('brigandine-jerkin:mithril'), '3 ingot:mithril + 3 leather:hardened + 2 metal:brass');
+  assert.deepEqual(BRIGANDINE.map(({ brass }) => brass), [2, 1, 1, 1, 1, 1, 1], 'Brass for the rivets, as many as the mail takes');
+  assert.equal(RECIPES.length, SMITH_RECIPES.length + CARPENTRY_RECIPES.length + OUTFITTING_RECIPES.length + MASONRY_RECIPES.length + COOKING_RECIPES.length + JEWELCRAFTING_RECIPES.length);
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   const knife = recipeById('knife:iron');
   assert.deepEqual([knife.templateIndex, knife.rank, knife.profession, ins('knife:iron')], [603, 0, 'smithing', '1 ingot:iron + 1 plank:pine']);
@@ -242,13 +248,14 @@ test('PROF7 law: Outfitting\'s recipes (9.3) - the leather armour in Cured and H
   assert.equal(recipeOpen(recipeById('garment-141:silk'), 39), false);
   assert.equal(recipeOpen(recipeById('garment-141:silk'), 40), true);
   assert.equal(craftXp(4, 40), 80);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp), no longer a flat 500
-  assert.deepEqual([firstCraftXp(recipeById('garment-141:silk')), firstCraftXp(recipeById('garment-141:linen')), firstCraftXp(recipeById('garment-141:linen'), true)], [518, 0, 518], 'Outfitting\'s share (518, the least that brings it to Master in Smithing\'s crafts) - and the Weavers\' Linen none bought, its share own (CLOTH-GEMS)');
+  assert.deepEqual([firstCraftXp(recipeById('garment-141:silk')), firstCraftXp(recipeById('garment-141:linen')), firstCraftXp(recipeById('garment-141:linen'), true)], [504, 0, 504], 'Outfitting\'s share (504, the least that brings it to Master in Smithing\'s crafts) - and the Weavers\' Linen none bought, its share own (CLOTH-GEMS)');
 });
 
 test('PROF7 law: the steps (9.2) - a Tailor\'s clothing, a Leatherworker\'s leather armour, and Hardened Leather\'s step as a Warforged ingot\'s; a garment\'s dye one of DFU\'s ten, asked of a garment that takes one, signed into its record as `u`', () => {
   const r = (id) => recipeById(id);
   assert.deepEqual([qualitySteps(r('garment-141:linen'), { spec50: 'tailor' }), qualitySteps(r('garment-141:linen'), { spec50: 'leatherworker' }), qualitySteps(r('leather-helm:cured'), { spec50: 'leatherworker' }), qualitySteps(r('leather-helm:cured'), { spec50: 'tailor' })], [1, 0, 1, 0]);
   assert.deepEqual([qualitySteps(r('leather-helm:hardened')), qualitySteps(r('leather-helm:hardened'), { clean: true, spec50: 'leatherworker' }), qualitySteps(r('rug-237:wool'), { spec50: 'tailor' })], [1, 3, 0]);
+  assert.deepEqual([qualitySteps(r('brigandine-jerkin:moonstone')), qualitySteps(r('brigandine-jerkin:moonstone'), { spec50: 'leatherworker' })], [0, 1], 'Brigandine takes Hardened Leather for its metal, and no step from it');
   assert.deepEqual([...GARMENT_DYES], [...CLOTHING_DYES]);
   assert.deepEqual([...GARMENT_DYES], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual([dyeOk(r('garment-141:linen'), 3), dyeOk(r('garment-141:linen'), null), dyeOk(r('garment-141:linen'), undefined), dyeOk(r('longsword:iron'), null)], [true, true, true, true]);

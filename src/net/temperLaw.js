@@ -29,9 +29,9 @@
 // - DECIDED, each: a piece is tempered by its own recipe where it was
 //   made (its `recipe`); a found piece by the recipe that makes its
 //   template in its material - a Daggerfall weapon or plate in its metal
-//   (Ebony's, never the Warforged's - loot is never Warforged), chain
-//   the Steel's (the anvil's one chain), leather the Cured Leather's (DFU
-//   has one leather), a garment the Linen's (DFU's cloth names none). A
+//   (Ebony's, never the Warforged's - loot is never Warforged), mail and
+//   Brigandine in theirs, plain chain the Steel's (the anvil's own chain
+//   before the mail set), leather the Cured Leather's, a garment the Linen's (DFU's cloth names none). A
 //   staff, a bow, jewellery, a tool, a kit is none of this - the record
 //   names the smith's and the tailor's alone. A found piece is Standard
 //   until it is tempered (DFU's own item, 9.2).
@@ -58,13 +58,33 @@
 // one: a static roll is its record's to the last number.
 // ═══════════════════════════════════════════════════════════════════
 
-import { RECIPES, recipeById, QUALITY_EFFECTS, MASTERWORK, craftXp, ARMOR_LEATHER, ARMOR_CHAIN } from './recipeLaw.js';
+import {
+  RECIPES,
+  RETIRED_CHAIN_RECIPES,
+  recipeById,
+  QUALITY_EFFECTS,
+  MASTERWORK,
+  craftXp,
+  ARMOR_LEATHER,
+  ARMOR_CHAIN,
+} from './recipeLaw.js';
 import { REFORGES_MAX } from '../systems/loot/lootRarity.js'; // REFORGE-REPLACE: the most reforges a piece counts - the ladder's one bound (the service loads the ladder already, through the item law)
 
 /** The highest quality a temper reaches: Superior (QUALITY_NAMES[3]). */
 export const TEMPER_TOP = 3;
-/** The recipes' kinds a temper takes: the smith's weapons and metal armour, the tailor's leather and cloth. */
-export const TEMPER_KINDS = Object.freeze(['weapon', 'plate', 'shield', 'chain', 'leather', 'garment']);
+/** The recipes' kinds a temper takes: the smith's weapons and metal armour, the tailor's leather, Brigandine and cloth. */
+export const TEMPER_KINDS = Object.freeze([
+  'weapon',
+  'plate',
+  'shield',
+  'mail',
+  'chain',
+  'leather',
+  'brigandine',
+  'garment',
+]);
+/** The kinds of armour made in a metal: each template is one kind's, so a found piece's own two name its recipe. */
+const METAL_ARMOUR_KINDS = Object.freeze(['plate', 'shield', 'mail', 'brigandine']);
 /** Whether a recipe's piece takes a temper. */
 export const temperableRecipe = (/** @type {any} */ r) => !!r && TEMPER_KINDS.includes(r.kind);
 /** The Loot Rarity tiers law 7 keeps from the crafter (GILDED1: the Gilded rung's too). */
@@ -74,8 +94,8 @@ export const pieceQuality = (/** @type {any} */ item) => (Number.isInteger(item?
 
 /**
  * THE RECIPE A PIECE IS TEMPERED BY: its own where it was made, else the one that makes its template in its material -
- * a weapon in its metal, plate and shields in theirs, chain the Steel's, leather the Cured Leather's, a garment the
- * Linen's. Null for a piece no temper takes.
+ * a weapon in its metal, plate, shields, mail and Brigandine in theirs, plain chain the Steel's, leather the Cured
+ * Leather's, a garment the Linen's. Null for a piece no temper takes.
  * @param {any} item
  */
 export function temperRecipeOf(item) {
@@ -93,10 +113,9 @@ export function temperRecipeOf(item) {
       return (
         RECIPES.find((r) => r.kind === 'leather' && r.templateIndex === t && r.leather === 'leather:cured') ?? null
       );
-    if ((m & 0xff00) === ARMOR_CHAIN) return RECIPES.find((r) => r.kind === 'chain' && r.templateIndex === t) ?? null;
+    if ((m & 0xff00) === ARMOR_CHAIN) return RETIRED_CHAIN_RECIPES.find((r) => r.templateIndex === t) ?? null;
     return (
-      RECIPES.find((r) => (r.kind === 'plate' || r.kind === 'shield') && r.templateIndex === t && r.material === m) ??
-      null
+      RECIPES.find((r) => METAL_ARMOUR_KINDS.includes(r.kind) && r.templateIndex === t && r.material === m) ?? null
     );
   }
   if (item.group === 'MensClothing' || item.group === 'WomensClothing') {

@@ -31,7 +31,7 @@
 //            cast, the first blow landed, the first blow taken, the death; "w0":1 drawn already at the ask,
 //            "mv":decimetres moved and "tn":centiradians turned in the first REACT_FIRST_MS}...]}
 import { _b64url, SIG_BYTES, ID_RE } from '../../src/net/identityToken.js';
-import { GRANT_KINDS } from '../../src/net/grantLaw.js';
+import { grantMembersMost } from '../../src/net/grantLaw.js';
 
 export const NET_FEED_V = 'staff-net1';
 export const REACT_FEED_V = 'staff-react1';
@@ -139,7 +139,7 @@ export const reactRowOk = (r, at) =>
   REACT_KINDS.includes(r.k) &&
   Number.isSafeInteger(r.n) &&
   r.n >= 1 &&
-  r.n <= GRANT_KINDS[/** @type {'enc'|'encr'} */ (r.k)].max &&
+  r.n <= grantMembersMost(r.k) &&
   Number.isSafeInteger(r.t) &&
   r.t > 0 &&
   r.t <= at &&

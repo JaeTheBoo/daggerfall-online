@@ -408,6 +408,10 @@ export const CLIENT_FIELDS = Object.freeze([
   'lessons',
   // the metal a blow needs to hurt the character: the server reads its curse's own (game-server/src/character.js curseMetal)
   'minMetalToHit',
+  // which two worn trade-offs work: a choice, and the server reads which are worn itself (game-server/src/seatWear.js)
+  'tradeoffPicks',
+  // and which of the special gems' effects are turned on or off, the same kind of choice
+  'gemPicks',
 ]);
 
 /** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */

@@ -29,8 +29,8 @@
   {
     "name": "GSHELD-the-end-of-a-hold-untold",
     "file": "game-server/src/foes.js",
-    "old": ",${r.fx ?? ''}${traited",
-    "new": "${traited",
+    "old": ",${r.fx ?? ''},${r.gh ?? ''}",
+    "new": ",${r.gh ?? ''}",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -38,7 +38,7 @@
   {
     "name": "GSHELD-a-held-foe-swings-paralysed",
     "file": "game-server/src/ledFoes.js",
-    "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
+    "old": "  if (entityIsParalyzed(f.entity)) return null;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_field.test.js"
@@ -100,27 +100,27 @@
   },
   {
     "name": "GSHELD-page-a-buildings-frame-unread",
-    "file": "src/scenes/gsMagicHost.js",
-    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
-    "new": "return frame?.at ? p : null;",
+    "file": "src/net/roomPlace.js",
+    "old": "  return at ? Array.from(place, (value, axis) => value - at[axis]) : null;",
+    "new": "  return at ? Array.from(place) : null;",
     "tests": [
       "test/scenes/gsled.test.js"
     ]
   },
   {
     "name": "GSHELD-page-a-cells-frame-unread",
-    "file": "src/scenes/gsMagicHost.js",
-    "old": "    if (frame?.to) return frame.to(p);\n    return frame?.at ? [p[0] - frame.at[0]",
-    "new": "    return frame?.at ? [p[0] - frame.at[0]",
+    "file": "src/net/roomPlace.js",
+    "old": "  if (frame?.to) return frame.to(Array.from(place));\n",
+    "new": "",
     "tests": [
       "test/scenes/gsled.test.js"
     ]
   },
   {
     "name": "GSHELD-page-a-cast-with-no-frame",
-    "file": "src/scenes/gsMagicHost.js",
-    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
-    "new": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : p;",
+    "file": "src/net/roomPlace.js",
+    "old": "  return at ? Array.from(place, (value, axis) => value - at[axis]) : null;",
+    "new": "  return at ? Array.from(place, (value, axis) => value - at[axis]) : Array.from(place);",
     "tests": [
       "test/scenes/gsled.test.js"
     ]
@@ -515,8 +515,8 @@
   {
     "name": "GSHELD-clock-the-seat-not-told-the-setting",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
-    "new": "kept: room.kept, vitals, foeSpells, rise, bank });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead",
+    "new": "kept: room.kept, vitals, foeSpells, rise, bank, askLead",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

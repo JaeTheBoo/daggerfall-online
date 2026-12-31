@@ -150,7 +150,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const ratBody = () => ({ mobileType: MOBILE_TYPES.Rat, level: 1, items: [], lootCap: 3, health: 0, maxHealth: 5, activeEffects: [], stats: {}, career: {}, skills: {} });
 /** The copy doors' own deps - the kit, the food and the sigils stand in; the card and the cap are the real ones. */
 const doorDeps = () => ({
-  rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => 0, dropFoeCard, capFoeLoot,
+  deathLuck: () => ({}), rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => 0, dropFoeCard, capFoeLoot,
   lootLuck: () => 50, liveStat: () => 50, playerEntity: { isPlayer: true, items: [] },
 });
 
@@ -264,14 +264,15 @@ test('AUDIT CARDS-6 A6: a card\'s value is its worth - one split off a stack (it
 });
 
 test('AUDIT CARDS-6 A7: a boss\'s card taken off the spoils floor is said by its own name - "Card: Valkynaz Ruhn", the plaque\'s and the pack\'s - and every other piece by its own as before (mutant: the stored name)', () => {
-  const list = spoilsList(0, 10);
-  const card = list.find((p) => p.item?.templateIndex === 581);
-  assert.equal(card?.item.card, 'valkynaz-ruhn', 'the Gate\'s hoard at seed 0 carries the Warden\'s card');
+  const wardensCard = (hoard) => hoard.some((p) => p.item?.templateIndex === 581 && p.item.card === 'valkynaz-ruhn');
+  const seed = [...Array(400).keys()].find((n) => wardensCard(spoilsList(n, 10)));
+  assert.ok(seed !== undefined, 'one of the Gate\'s first hoards carries the Warden\'s card');
+  const list = spoilsList(seed, 10);
   const said = [];
   const mem = new Map();
   const store = { get: (k) => (mem.has(k) ? JSON.parse(mem.get(k)) : null), set: (k, v) => mem.set(k, JSON.stringify(v)), remove: (k) => mem.delete(k) };
   const p = createSpoilsPool({ ray: () => null, now: () => 0, take: () => {}, store, who: () => 'c', wall: () => 1, say: (t) => said.push(t) });
-  assert.equal(p.spew({ day: 3, seed: 0, level: 10, at: [0, 2, 0], bearing: 0, acct: 'acc', roll: () => list }), true);
+  assert.equal(p.spew({ day: 3, seed, level: 10, at: [0, 2, 0], bearing: 0, acct: 'acc', roll: () => list }), true);
   p.gather();
   assert.ok(said.includes(SPOILS_TEXT.item('Card: Valkynaz Ruhn', 'aetheric')), said.join(' | '));
   assert.ok(said.includes('You take Card: Valkynaz Ruhn (Aetheric).'));

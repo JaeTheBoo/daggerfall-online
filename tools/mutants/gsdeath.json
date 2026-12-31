@@ -445,8 +445,8 @@
   {
     "name": "GSRISE-the-seat-not-told-the-setting",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
-    "new": "kept: room.kept, vitals, foeSpells, heldSwings, bank });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank, askLead",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings, bank, askLead",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

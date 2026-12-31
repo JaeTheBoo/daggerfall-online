@@ -110,20 +110,10 @@
     ]
   },
   {
-    "name": "NODE-MARKS-the-prospector-reach-lost",
-    "file": "src/scenes/mineHost.js",
-    "old": "      return (specs('mining')[50] === 'prospector' && PROSPECTOR_MARKS[n.what]) || MINE_MARKS[n.what] || MINE_MARKS.vein;",
-    "new": "      return MINE_MARKS[n.what] || MINE_MARKS.vein;",
-    "tests": [
-      "test/scenes/nodemarks.test.js",
-      "test/net/prof2_client.test.js"
-    ]
-  },
-  {
     "name": "NODE-MARKS-a-gone-vein-marked",
     "file": "src/scenes/mineHost.js",
-    "old": "      if (gone(n)) return null;\n      if (n.what === 'motherlode') return MOTHERLODE_MARK;",
-    "new": "      if (n.what === 'motherlode') return MOTHERLODE_MARK;",
+    "old": "      if (gone(n)) return null;\n      return n.what === 'motherlode'",
+    "new": "      return n.what === 'motherlode'",
     "tests": [
       "test/scenes/nodemarks.test.js"
     ]
@@ -169,8 +159,8 @@
   {
     "name": "NODE-MARKS-the-opacity-flat",
     "file": "src/ui/nodeMarks.js",
-    "old": "      put(m.at[0], m.at[2], m.profession, nodeMarkAlpha(m.d, m.reach));",
-    "new": "      put(m.at[0], m.at[2], m.profession, 1);",
+    "old": "      put(m.at[0], m.at[2], nodeMarkWord(m), nodeMarkAlpha(m.d, m.reach));",
+    "new": "      put(m.at[0], m.at[2], nodeMarkWord(m), 1);",
     "tests": [
       "test/scenes/nodemarks.test.js"
     ]
@@ -478,7 +468,7 @@
   {
     "name": "AUDIT-NODE-MARKS-classic-nodes-drawn-last",
     "file": "src/ui/hud/hud.js",
-    "old": "  // NODE-MARKS: every profession's nodes near (a Prospector's veins, 500 m; a Tracker's animals, 100 m) - FIRST, so the\n  drawNodeCompassMarks(renderer, nodes, playerXZ, heading01, { bx, by, bw, s });   // AUDIT: Detect markers, the party and the ships stand over them\n",
+    "old": "  // NODE-MARKS: every profession's nodes near (a Tracker's animals, 100 m) - FIRST, so the\n  drawNodeCompassMarks(renderer, nodes, playerXZ, heading01, { bx, by, bw, s });   // AUDIT: Detect markers, the party and the ships stand over them\n",
     "new": "",
     "tests": [
       "test/scenes/nodemarks.test.js"

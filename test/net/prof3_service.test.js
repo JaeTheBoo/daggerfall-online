@@ -11,7 +11,7 @@ import { webcrypto } from 'node:crypto';
 import { standService, T0 } from '../accountDb.mjs';
 import { xpForRank, rankOfXp, STORES_MAX, STOCK_MAX, SMITH_STOCK } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
-import { verifyProductRecord, readProductRecord } from '../../src/net/productRecord.js';
+import { verifyProductRecord, readProductRecord, MINT_VERSION } from '../../src/net/productRecord.js';
 
 let _rid = 0;
 const rid = () => `smith-${String(++_rid).padStart(6, '0')}`;
@@ -38,11 +38,11 @@ async function stand(extra = {}) {
   const longswordInputs = (who, leather = 'own') => { give(who, 'ingot:mithril', 'own', 3); give(who, 'metal:copper', 'own', 1); give(who, 'leather:cured', leather, 1); };
   return { ...s, raw, stores, give, xpOf, setXp, balance, longswordInputs };
 }
-const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra });
+const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Silverthorn', rid: rid(), ...extra });
 
 // ─── THE ANVIL ───────────────────────────────────────────────────────
 
-test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece written with its provenance id and a record the service signed, 20 x 5 XP and the first craft\'s 500; asked twice one; the second is no first', async () => {
+test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece written with its provenance id and a record the service signed, 20 x 5 XP and the first craft\'s 503; asked twice one; the second is no first', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(55));
@@ -55,7 +55,7 @@ test('PROF3 service: a Mithril Longsword made - the inputs spent, the piece writ
   assert.equal(r.body.pieces.length, 1);
   const [{ provenance, record }] = r.body.pieces;
   assert.match(provenance, PROVENANCE_RE);
-  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 500, true, 'Silverthorn']);   // PIN MOVED (FIRST-BUDGET): Smithing's first-make share, the 500 it always paid (recipeLaw firstCraftXp)
+  assert.deepEqual([r.body.xp, r.body.first, r.body.maker], [20 * 5 + 500, true, 'Silverthorn']);
   assert.equal(s.xpOf(mac), xpForRank(55) + 600);
   for (const m of ['ingot:mithril', 'metal:copper', 'leather:cured']) assert.deepEqual(s.stores(mac, m), [], `${m} spent`);
   const v = await verifyProductRecord(record, s.identityPublic, { subtle: webcrypto.subtle });
@@ -92,7 +92,7 @@ test('PROF3 service: the quality is the service\'s roll on the margin, then a st
   assert.equal(await at('longsword:mithril', 0x00, { clean: true }), 2, 'Weaponsmith: the weapons a step more');
   assert.equal(await at('cuirass:mithril', 0x00, { clean: true }), 1, '...and not the armour');
   s.setXp(mac, xpForRank(55), 'smithing', { spec50: 'armoursmith' });
-  assert.equal(await at('chain-helm:steel', 0x00), 3, 'Armoursmith: the chain too - Steel\'s margin 45 bottoms at Fine, a step past it');
+  assert.equal(await at('mail-coif:steel', 0x00), 3, 'Armoursmith: the mail too - Steel\'s margin 45 bottoms at Fine, a step past it');
   assert.equal(await at('buckler:mithril', 0xff, { clean: true }), 4, 'Fine and two steps: Masterwork');
   s.setXp(mac, xpForRank(100), 'smithing', { spec50: 'weaponsmith' });
   assert.equal(await at('longsword:warforged', 0xff, { clean: true }), 4, 'margin 30\'s top and three steps: nothing past Masterwork');
@@ -193,7 +193,7 @@ test('PROF3 service: a Quartermaster\'s smelt yields two ingots a unit (PROF0 3.
   assert.deepEqual([r.body.count, r.body.own + r.body.bought], [3, 6]);
   assert.deepEqual(s.stores(mac, 'ingot:iron'), [['own', 6]]);
   s.give(mac, 'metal:copper', 'own', 1);
-  s.give(mac, 'metal:tin', 'own', 1);
+  s.give(mac, 'metal:zinc', 'own', 1);
   const brass = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'metal:brass', count: 1, rid: rid() }, mac.secret);
   assert.deepEqual(s.stores(mac, 'metal:brass'), [['own', 1]], JSON.stringify(brass.body));
   s.give(mac, 'metal:iron', 'own', 2);

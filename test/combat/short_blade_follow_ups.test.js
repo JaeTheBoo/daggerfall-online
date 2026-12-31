@@ -13,6 +13,7 @@ import {
 import * as lootPowers from '../../src/systems/loot/lootPowers.js';
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { onlinePage } from '../onlinePage.mjs';
 
 const ONLINE = { online: true };
 const stats = () => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 });
@@ -33,16 +34,6 @@ function fresh() {
   setPref('lootRarity', true);
   lootPowers._resetLootPowersForTests();
   setPlayerDoor(null);
-}
-/** Runs `fn` as a page with the online address. */
-function onlinePage(fn) {
-  const location = globalThis.location;
-  globalThis.location = /** @type {any} */ ({ search: '?online' });
-  try {
-    return fn();
-  } finally {
-    globalThis.location = location;
-  }
 }
 
 test('SHORT-BLADE-FOLLOW-UPS: the smaller the blade, the more hits - a Dagger adds 30% in two, a Tanto and a Shortsword 30% in one, a Wakizashi 25%', () => {

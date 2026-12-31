@@ -72,8 +72,8 @@
   {
     "name": "ALCHEMY-KIT-tile-unread",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const here = typeof at === 'function' ? !!at() || worksWithOwnKit(id) : stationWorkable(box);",
-    "new": "    const here = typeof at === 'function' ? !!at() : stationWorkable(box);",
+    "old": "!!placeOf(station) || worksWithOwnKit(station);",
+    "new": "!!placeOf(station);",
     "tests": [
       "test/ui/professions/alchemy_kit_market.test.js"
     ],

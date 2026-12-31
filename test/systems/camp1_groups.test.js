@@ -132,7 +132,7 @@ test('CAMP1 by source: both exterior hosts roll it after the single roll comes b
   for (const [name, h] of [['exterior.js', e]]) {
     const i = h.search(/^[ \t]*function runEncounterTick\(/m);   // CITE-ANCHOR: the declaration, not a comment's anchor that quotes it
     const fn = h.slice(i, h.indexOf('\n  }\n', i));
-    assert.ok(fn.indexOf('_standEncounterFoe(hit, playerFeet)') < fn.indexOf("getPref('wildernessCamps') !== false"), `${name}: the group roll sits AFTER the single roll's break, so the two never both fire on one minute`);
+    assert.ok(fn.includes('_standEncounterFoe(hit, playerFeet, place)') && fn.indexOf('_standEncounterFoe(hit, playerFeet, place)') < fn.indexOf("getPref('wildernessCamps') !== false"), `${name}: the group roll sits AFTER the single roll's break, so the two never both fire on one minute`);
     // TIME1: and the sky beside the minute - the camp's day and night are the sky's, the minute the character's own
     // (AUDIT TIME, second round: online only - offline the minute walked)
     assert.match(fn, /const campHit = rollCampEncounter\(\{\s*\n\s*gameMinutes: _lastEncMinutes \+ l \+ 1, inside: _m !== 'exterior',\s*\n\s*skyMinutes: sharedClockOn\(\) \? Math\.floor\(skyMinutes\(\)\) : null,[^\n]*\n\s*inLocationRect: _musicInLocationRect\(\),/, `${name}: the same minute, the same rect`);
@@ -148,7 +148,7 @@ test('CAMP1 by source: both exterior hosts roll it after the single roll comes b
     assert.match(stand, /anchor = campAnchorSpot\(\{ feet, yawRad: (hit\.yawRad \?\? )?cam\.yaw, fovDegrees: fieldOfView\(\) \* 180 \/ Math\.PI, groundAt: collider\.heightAt, minDistance: hit\.minDistance, maxDistance: hit\.maxDistance(, bearingDegrees: hit\.bearingDegrees)? \}\);/, `${name}: the anchor stands by the far law - the group's band, out of view, on the terrain's floor`);
     assert.doesNotMatch(stand, /placeFoeFreely\(anchorEnv/, `${name}: the ring law no longer places the anchor`);
     assert.match(stand, /playerFeet: \[anchorFeet\[0\], anchorFeet\[1\] \+ 0\.9, anchorFeet\[2\]\],\s*\n\s*playerYawRad: Math\.random\(\) \* Math\.PI \* 2,\s*\n\s*fovDegrees: 0,/, `${name}: each member's env is centred on the ANCHOR, any bearing`);
-    assert.match(stand, /spot = placeFoeFreely\(memberEnv, \{ minDistance: 1, maxDistance: hit\.spacing, lineOfSightCheck: false \}\);/, `${name}: within the group's spacing, no player-relative view test`);
+    assert.match(stand, /spot = placeFoeFreely\(memberEnv, \{ minDistance: 1, maxDistance: spacing, lineOfSightCheck: false \}\);/, `${name}: within the group's spacing, no player-relative view test`);
     assert.match(stand, /if \(!spot\) continue;/, `${name}: a member with no ground is skipped, not the group`);
     assert.match(stand, /\.then\(\(f\) => \{\s*\n\s*if \(f\) \{\s*\n\s*f\.campId = campId; f\.campAlertRadius = hit\.alertRadius;/, `${name}: the stood foe carries its group and its shout radius`);
     // CAMP2: a themed group is grouped by FACTION (mobileFactions.js), which can

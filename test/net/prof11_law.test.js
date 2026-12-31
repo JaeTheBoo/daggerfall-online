@@ -13,12 +13,12 @@ import {
   TIER_VALUES, MASON_FEE, FORGE_FEE, WORKBENCH_FEE, LOOM_FEE, MASON_RECIPES, MORTAR_BATCH, WORK_RECIPES, smeltRecipe, workPer,
   workSpecRank, workOpen, CUT_RATIO, SPECIALISATIONS, specOk, specOf, topTierOf, TIER_RANKS, BUILDER_STONE_OFF_PCT, isBuilder,
   fortificationStone, fortificationNeeds, FORTIFIER_SAVES_A_SEASON, FORTIFIER_WORK, isFortifier, fortifierReady, wallsOnCapture,
-  actBand, professionOfFamily, craftXpCap, xpForRank, SMELT_RECIPES, PROF_RANK_MAX, smeltOrigin,
+  actBand, professionOfFamily, craftXpCap, xpForRank, SMELT_RECIPES, PROF_RANK_MAX, smeltOrigin, COMBINE_RECIPES,
 } from '../../src/net/professionLaw.js';
 import {
   STONE_DECOR, STONE_DECOR_TEMPLATES, stoneDecorModel, MASONRY_RECIPES, SCULPTOR, RECIPES, recipeById, recipeOpen, takesQuality,
   qualitySteps, carriesMark, recipeInputs, firstCraftPays, MASTERWORK, CRAFT_XP_PER_TIER, workFirstXp, craftXp, masonXp, masonTier,
-  CHISEL_ACT, chiselBand, chiselStrikes, chiselMarkS, takesHeartwood, craftCount, qualityOdds,
+  CHISEL_ACT, chiselBand, chiselStrikes, chiselMarkS, takesHeartwood, craftCount, qualityOdds, JEWELCRAFTING_RECIPES,
 } from '../../src/net/recipeLaw.js';
 import { CRAFTED_FAMILIES, pieceListable, marketCatalogue, UNYIELDED } from '../../src/net/marketLaw.js';
 import { commissionable, commissionTakesQuality } from '../../src/net/writLaw.js';
@@ -59,7 +59,7 @@ test('PROF11 law: the mason\'s bench\'s works (4.5) - the cut, two Rough Stone a
   ]);
   assert.equal(MORTAR_BATCH, 10, '4.5: "ten at a time"');
   assert.equal(CUT_RATIO, 2, 'the cut at the rock stays 2 : 1 (PROF0 23) - the bench cuts at the same');
-  assert.deepEqual(WORK_RECIPES.slice(-6, -4), [...MASON_RECIPES], 'the works after the loom\'s (PIN MOVED (PROF12): the Transmuter\'s four after them)');
+  assert.deepEqual(WORK_RECIPES.slice(-2 - 4 - COMBINE_RECIPES.length, -4 - COMBINE_RECIPES.length), [...MASON_RECIPES], 'the works after the loom\'s, the Transmuter\'s four and the jeweller\'s combined gems after them');
   assert.equal(smeltRecipe('cut:stone'), MASON_RECIPES[0]);
   assert.equal(smeltRecipe('mix:mortar'), MASON_RECIPES[1]);
   // the Quarryman (3.3): "Rough Stone cuts 1:1, not 2:1" - a choice at 50
@@ -176,7 +176,7 @@ test('PROF11 law: the Sculptor\'s four (9.3) - a column, a bench, a font, a stat
     ['font:stone', 'font', 'Stone Font', 'furniture', 'stonework', 'masonry', 698, 0, 2, 10, 'sculptor', '10 stone:cut,3 stone:mortar'],
     ['plinth:stone', 'plinth', 'Statue Plinth', 'furniture', 'stonework', 'masonry', 699, 0, 2, 10, 'sculptor', '6 stone:cut,2 stone:mortar'],
   ]);
-  assert.deepEqual(RECIPES.slice(-4 - 4 - 504, -4 - 504), [...MASONRY_RECIPES]);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem   // PIN MOVED (PROF9): the fire's four dishes come after the Sculptor's four; PIN MOVED (PROF10): and the jeweller's 120 pieces after them
+  assert.deepEqual(RECIPES.slice(-8 - JEWELCRAFTING_RECIPES.length, -4 - JEWELCRAFTING_RECIPES.length), [...MASONRY_RECIPES], 'then the fire\'s four dishes and the jeweller\'s pieces');
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   assert.equal(recipeById('font:stone'), MASONRY_RECIPES[2]);
   assert.deepEqual(STONE_DECOR_ROWS.map((r) => [r.index, r.name, r.baseWeight, r.basePrice, r.hitPoints, r.stackable, r.rarity, r.worldTextureArchive, r.worldTextureRecord]), [

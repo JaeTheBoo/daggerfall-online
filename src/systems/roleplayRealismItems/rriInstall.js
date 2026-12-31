@@ -15,7 +15,7 @@ import { addVendorTextures, vendorTextureCount } from '../textureReplacement.js'
 import { registerCustomArmorValue } from '../armorMaterials.js';
 import { registerSwingSound, SOUND } from '../soundClips.js';
 import { APP_ROOT } from '../appRoot.js';
-import { RRI_TEMPLATES, RRI_TEMPLATE_PATCHES, RRI_CLASSES, customItemClass, rriEnabled, rriModule, rriSpriteEntries } from './rriItems.js';
+import { MAIL_PIECE_TEMPLATES, RRI_TEMPLATES, RRI_TEMPLATE_PATCHES, RRI_CLASSES, customItemClass, rriEnabled, rriModule, rriSpriteEntries } from './rriItems.js';
 // RRI2: the nine modules' delegates and overrides - each checks its own
 // switch at the call, so a pane toggle takes effect at the next roll
 import { registerItemUseHandler } from '../item/itemTemplates.js';
@@ -43,6 +43,7 @@ export function installRoleplayRealismItems({ fetchBytes = null, enabledAtBoot =
   if (_installed && vendorTextureCount() > 0) return 0;
   _installed = true;
   registerCustomTemplates(RRI_TEMPLATES);
+  registerCustomTemplates(MAIL_PIECE_TEMPLATES);
   registerTemplateOverrides(enabledAtBoot ? RRI_TEMPLATE_PATCHES : []);
   // the two virtuals whose homes are leaves take a registration rather than an import
   registerCustomArmorValue((item) => { const cls = customItemClass(item?.templateIndex); return cls?.materialArmorValue ? cls.materialArmorValue(item) : null; });

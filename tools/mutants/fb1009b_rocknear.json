@@ -29,8 +29,8 @@
   {
     "name": "ROCK-NEAR-never-handed",
     "file": "src/scenes/gatherHost.js",
-    "old": "specs, book, near: nearRocks(entry) };   // ROCK-NEAR",
-    "new": "specs, book, near: [] };   // ROCK-NEAR",
+    "old": "near: nearRocks(entry)",
+    "new": "near: []",
     "tests": [
       "test/world/terrain/fb1009b_rocknear.test.js"
     ]

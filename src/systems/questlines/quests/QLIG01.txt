@@ -1,13 +1,8 @@
--- QL15 (2026-10-19; bible/06-Systems/Questlines-Arc.md section 4.5): THE SMITH'S SECRETS, step 1 of 2.
--- QL-OFFERED (2026-10-25; Questlines-Arc.md section 4, THE RUNNER): a questline is TAKEN, never sent. This letter
--- (1011) is read where its line is offered - a notice board, a giver's door, the Quests tab - and taken, it is in
--- hand from the start-up (`start task`, `get item`): no courier's clock, and no courier's words.
--- The port's own script on DFU's machine (systems/questlines/qlLines.js). Taken where the line is posted, never sent
--- by a courier: the note is the offer. The giver is unnamed (an armourer): an Armorer of the player's own town, at its
--- armoury. The act is the sockets' (qlActs.js gem-socketed - systems/reforge.js setGemPiece, LOOT20/GEM1: free, any
--- socket, from the pack or the Reforge's press). The gem is the player's own: a quest's gift would read as its pay.
--- AUDIT QUESTLINES LINES-26: the letter signs off on one line, its sender's name and calling - DFU's pack names a
--- quest letter by its last line (ItemHelper.cs:335-348, itemInfo.js questLetterName).
+-- The Smith's Secrets, step 1 of 2, on Daggerfall Unity's quest machine (systems/questlines/qlLines.js). The line is
+-- taken where it is posted, so the note is the offer and is in hand from the start-up. The giver is an Armorer of the
+-- player's own town, at its armoury. The act is work on a socket (qlActs.js gem-socketed): a gem set in one, or a try
+-- for a new one at a jeweler's bench or with a Socket Kit, whether it works or fails.
+-- The letter's last line is its sender's name and calling: the pack names a quest letter by it.
 Quest: QLIG01
 DisplayName: A Stone in the Setting
 -- Message panels
@@ -26,31 +21,34 @@ QuestLogEntry:  [1010]
  sent me a note. A good piece of gear can still be
  made into something better, and the armorer will
  pay me to learn how. I am to set a gem in a socket,
- any gem in any piece, then go to _shop_ to say so.
+ or try for a new socket at a jeweler's bench, then
+ go to _shop_ to say so.
 
 Message:  1011
 %pcn,
 
      Every weapon worth carrying has room in it for
- a stone - one socket, two, three on the big ones.
- Every piece of armor has one. Most fighters never
- fill them. Most fighters are fools.
+ a stone, and so has every piece of armor. Some come
+ with a socket. The rest need a jeweler, or one of
+ the kits a jeweler sells. Most fighters never ask.
+ Most fighters are fools.
 
-     Set a gem in a socket. It costs you nothing but
- the gem, and the gem's virtue goes into the steel.
- The mines give gems up, and so do the dead. Then
- come to _shop_ in __shop_ and tell me.
+     Set a gem in a socket, or stand at a jeweler's
+ bench and try for a new one. It may fail. The steel
+ is none the worse for it, and the next try is a
+ better one. Then come to _shop_ in __shop_ and tell
+ me.
 
 <ce>                               _smith_, armorer
 
 Message:  1013
-<ce>        _smith_ hears which stone you set, and where,
-<ce>          and grunts. "Good. It will sit right."
+<ce>        _smith_ hears what you did, and to which piece,
+<ce>          and grunts. "Good. Now you know the trick."
 <ce>
-<ce>       "A stone is not set forever, mind. The Reforge
-<ce>        at the Mages Guild can take one out whole, for
-<ce>        a price. It can do more than that, too - but
-<ce>        that is a lesson for another day."
+<ce>       "Choose your stones well, mind. The Reforge at
+<ce>        the Mages Guild can change what else a piece
+<ce>        does, for a price - but that is a lesson for
+<ce>        another day."
 
 Message:  1014
 The armorer at _shop_? Knows more about steel than anyone in __shop_.
@@ -61,12 +59,13 @@ Looking for _smith_? Try _shop_. Follow the hammering.
 
 Message:  1015
 %qdt:
- I have set a gem in a socket. _smith_ is waiting
+ I have done my work on a socket. _smith_ is waiting
  to hear of it at _shop_ in __shop_.
 
 Message:  1016
-<ce>         "No stone in the setting yet? Any gem will
-<ce>          do, in any socket. Come back when one is."
+<ce>         "No work on a socket yet? Set a gem in one,
+<ce>          or try for a new one at a jeweler's bench.
+<ce>          Come back when you have."
 
 -- Symbols used in the QRC file:
 --

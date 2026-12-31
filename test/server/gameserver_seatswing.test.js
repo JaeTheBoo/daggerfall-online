@@ -64,7 +64,7 @@ test('seat swing: the page sends its swing’s way and hand, and its technique w
   keepServedSwing(foe, { machine: { state: 'StrikeUp' }, strikingWeapon: null, offStrike: true }, [], [0, 0, 1], null, null, 0, 1000);
   const sent = [];
   assert.equal(sendServedSwing({ t: 'hit', i: 5, xs: 1, kind: 'melee', dmg: 0 }, (f) => sent.push(f) > 0), true);
-  // beside the piece it struck with: a bare hand here (gsWire.js hitHand)
+  // beside the piece it struck with: a bare hand here (gsHand.js hitHand)
   assert.deepEqual(sent, [{ t: 'hit', i: 5, xs: 1, kind: 'melee', dmg: 0, q: 1, bh: 1, sw: GS_SWING_WAYS.indexOf('StrikeUp'), oh: 1 }]);
   _resetServedSwings();
 });

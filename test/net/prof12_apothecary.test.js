@@ -13,6 +13,7 @@ import { xpForRank } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp } from '../../src/net/recipeLaw.js';
 import { fortMayRaise, APOTHECARY_OPEN, stationSteps, STATION_PROFESSIONS, FORT_EFFECT_WORDS } from '../../src/net/fortLaw.js';
 import { seatWeekOf } from '../../src/net/townSeatLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 
 const ANTICLERE = { key: 3021, name: 'Anticlere', region: 21, tier: 'palace', pixel: [402, 151] };
 const ASHFIELD = { key: 3022, name: 'Ashfield', region: 21, tier: 'palace', pixel: [470, 160] };
@@ -53,7 +54,7 @@ async function stood(t) {
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, prof, xp, T0);
   const craft = async (who, recipe, seat, { b = 0x00, clean = false } = {}) => {
     for (const inp of recipeById(recipe).inputs) give(who, inp.key, inp.n);
-    const res = await steered(b, () => svc.call('/v1/prof/craft', { character: who.character, recipe, clean, name: 'Hollin', rid: rid(), ...(seat == null ? {} : { seat }) }, who.secret));
+    const res = await steered(b, () => svc.call('/v1/prof/craft', { character: who.character, recipe, clean, mint: MINT_VERSION, name: 'Hollin', rid: rid(), ...(seat == null ? {} : { seat }) }, who.secret));
     assert.equal(res.status, 200, JSON.stringify(res.body));
     return res.body;
   };
@@ -84,12 +85,13 @@ test('PROF12 APOTHECARY: a holder\'s member cutting a piece of jewellery in its 
   const jew = await s.member('Jessa');
   const stranger = await s.svc.seated('Stranger');
   assert.equal(stationSteps('jewelcrafting', { apothecary: 2, forge: 2 }), 2, 'the Apothecary\'s two, never the Forge\'s');
-  assert.equal((await s.craft(jew, 'ring:silver', null)).quality, 0, 'margin 0, the roll\'s bottom: Crude');
-  assert.equal((await s.craft(jew, 'ring:silver', ANTICLERE.key)).quality, 2, 'the Apothecary at tier 2: Fine');
-  assert.equal((await s.craft(stranger, 'ring:silver', ANTICLERE.key)).quality, 0, 'not the holder\'s');
-  assert.equal((await s.craft(jew, 'ring:silver', ASHFIELD.key)).quality, 0, 'a town the guild does not hold');
+  assert.equal((await s.craft(jew, 'ring:silver:set', null)).quality, 0, 'margin 0, the roll\'s bottom: Crude');
+  s.setXp(jew, 'jewelcrafting', 0);   // the first make lifts the rank: back to a Novice, so every roll below is at margin 0
+  assert.equal((await s.craft(jew, 'ring:silver:set', ANTICLERE.key)).quality, 2, 'the Apothecary at tier 2: Fine');
+  assert.equal((await s.craft(stranger, 'ring:silver:set', ANTICLERE.key)).quality, 0, 'not the holder\'s');
+  assert.equal((await s.craft(jew, 'ring:silver:set', ASHFIELD.key)).quality, 0, 'a town the guild does not hold');
   s.raw.prepare("DELETE FROM town_seat_forts WHERE key = ? AND work = 'apothecary'").run(ANTICLERE.key);
-  assert.equal((await s.craft(jew, 'ring:silver', ANTICLERE.key)).quality, 0, 'the Forge steps no jeweller');
+  assert.equal((await s.craft(jew, 'ring:silver:set', ANTICLERE.key)).quality, 0, 'the Forge steps no jeweller');
 });
 
 test('PROF12 APOTHECARY: a dish takes no quality - DECIDED, its step is the clean pan\'s: the dish\'s XP half again a tier (20, 30 at tier 1; a clean pan at tier 2 two and a half times - 50); the quality stays none; a stranger\'s 20 (mutants: the dish\'s steps; the step\'s half)', async (t) => {

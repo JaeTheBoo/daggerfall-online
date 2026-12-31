@@ -68,7 +68,7 @@ export const PVP_VITALS = Object.freeze({
 /** BOW-RATE: `shaftMs` is the closest two honest arrows come - the bow's loose at no reload, four ticks
  *  (characters/weaponStates.js BOW_NUM_FRAMES.StrikeUp x CLASSIC_UPDATE_INTERVAL, pinned equal);
  *  `shaftBurst` the arrows a late network may bunch together. SWING-RATE: `swingMs` the quickest honest swing
- *  (MELEE_NUM_FRAMES.StrikeDown x SWING_FRAME_MIN, pinned equal), per target - a Cleave lands on several. */
+ *  (characters/weaponStates.js PVP_SWING_FLOOR_S, pinned equal), per target - a Cleave lands on several. */
 
 /** BOW-FAST: a shaft landing within `within` seconds of the shooter's last takes a stack, at most `most`, and each takes
  *  `cut` per cent off it, at least 1 kept (combat/bowBloom.js BOW_FAST, pinned equal). The relay counts it for a shaft it

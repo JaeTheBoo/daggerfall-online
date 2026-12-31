@@ -1,7 +1,7 @@
 // AUDIT 29 (2026-09-28, Mac: "Lets audit everything so far before we continue") - THE PROFESSIONS' LAWS, AS THE AUDIT
 // FOUND THEM: a node's id read only in its one spelling; a pixel's veins its climate's count, a rare ore one of their draws;
 // the unconfirmed patch held to tier 2 by the weights, as a vein is; a dispute only after the confirmation; the day's
-// first writ the highest tier; the smelt's XP under the record's quarter; Motherlode Sense locked until its Motherlodes.
+// first writ the highest tier; the smelt's XP under the record's quarter.
 // Each pin failed on the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {
   parseNodeKey, nodeKey, dveinKey, veins, vein, nodeCount, herbPatch, witnessedFact, courtWrits,
 } from '../../src/net/nodeLaw.js';
-import { smeltXp, specOk, specOf, SPECIALISATIONS } from '../../src/net/professionLaw.js';
+import { smeltXp } from '../../src/net/professionLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
 import { regionalTablesOf } from '../../src/net/regionalNodes.js';
@@ -80,11 +80,4 @@ test('AUDIT 29 A7: a smelt\'s Smithing XP keeps the record\'s quarter (3.2) - a 
   assert.equal(smeltXp(1, 10, 25), 100, 'rank 25 works tier 3: tier 1 is two below, not more');
   assert.equal(smeltXp(1, 10, 40), 25, 'rank 40 works tier 4: tier 1 is three below - harvestXp\'s own rule');
   assert.equal(smeltXp(6, 3, 100), 180);
-});
-
-test('AUDIT 29 A17: Motherlode Sense waited for its Motherlodes (PROF2b) - PIN MOVED (PROF2b, 2026-10-03): its Motherlodes built, it is chosen as any', () => {
-  assert.equal(specOk('mining', 100, 'motherlode-sense'), true);
-  assert.equal(specOk('mining', 100, 'stonebreaker'), true);
-  assert.equal(specOf('mining', 100, 'motherlode-sense').later, undefined);
-  assert.ok(SPECIALISATIONS.mining[100].some((s) => s.id === 'motherlode-sense'), 'the card still stands on the page');
 });

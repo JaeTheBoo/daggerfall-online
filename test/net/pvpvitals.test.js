@@ -12,7 +12,7 @@ import { KIT_SPELLS, KIT_IDS } from '../../src/systems/wild/pvpKit.js';
 import { PVP_POTION_MS } from '../../src/combat/pvpPotions.js';
 import { validVitIn, validWildData } from '../../src/net/wire.js';
 import { createRefereeHealthMirror } from '../../src/net/siege/refereeHealthMirror.js';
-import { BOW_NUM_FRAMES, CLASSIC_UPDATE_INTERVAL, MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
+import { BOW_NUM_FRAMES, CLASSIC_UPDATE_INTERVAL, PVP_SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
 import { BOW_FAST, BOW_KINDS, whileShaftLands } from '../../src/combat/bowBloom.js';
 import { resolveDuelStrike, duelStandIn } from '../../src/combat/duelCombat.js';
 import { declarePotion, declareKitSelf, pendingDeclares, resetPvpDeclares } from '../../src/combat/pvpDeclare.js';
@@ -150,7 +150,7 @@ test('BOW-FAST, the split: the relay numbers are the game ones; a shaft the zone
 });
 
 test('SWING-RATE: a melee blow on one player comes no sooner than the quickest swing, two may bunch; a Cleave lands on each player in its arc (mutants: no bucket; one bucket for all targets)', () => {
-  assert.equal(PVP_VITALS.swingMs, Math.round(MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN * 1000));
+  assert.equal(PVP_VITALS.swingMs, Math.round(PVP_SWING_FLOOR_S * 1000));
   const f = newFighter(10, 0);
   assert.deepEqual([swingPaid(f, 'b', 1000), swingPaid(f, 'b', 1010), swingPaid(f, 'b', 1020)], [true, true, false]);
   assert.deepEqual([swingPaid(f, 'c', 1020), swingPaid(f, 'd', 1020)], [true, true], 'a Cleave');

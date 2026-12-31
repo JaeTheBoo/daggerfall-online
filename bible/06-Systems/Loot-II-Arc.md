@@ -40,18 +40,19 @@ quarter cheaper), the Pilgrim's Sandals (The Long Road: tire a quarter slower, f
 Barenziah (Royal Bearing, +5 standing with every group) and the Shade's Cowl (Unseen, more Stealth while its hood is
 up).
 
-**Cursed finds** (`CURSE_IN` 12). One Rare or Legendary in twelve minted at a body or a pile (never an Exalted, a craft,
-the Broker's, spoils or a quest's) is cursed: one extra line from the top half of its band and one drawback from DFU's
+**Cursed finds** (`cursePiece`). A curse is one result of the chaos roll of what elites and bosses drop
+(`Loot-Rarity.md`), and never comes to an Exalted: one extra line from the top half of its band, or a better value on a
+piece with five affixes already, and one drawback from DFU's
 catalogue that the port reads live (Bad Rep With, Bad Reactions From, Item Deteriorates or User Takes Damage in holy
 places, and on a weapon Low Damage Vs or Health Leech unless used daily). The drawback is an enchantment, so the curse
 is unknown until identified. A temple's Cure Disease priest lifts it (`src/systems/loot/lootCurse.js` `liftPrice`: a
-quarter of the piece's price, at least 300 gold), keeping the extra line. One cursed Legendary weapon in four
+quarter of the piece's price, at least 300 gold), keeping the reward. One cursed Legendary weapon in four
 (`DAMNED_IN`) is **Damned**: its line at the top of its band, its drawback Health Leech whenever used, and no temple
 lifts it.
 
 **The hone** (`src/systems/reforge.js` `honePrice`). At the Reforge, a line is rolled again within its band, always
-higher. Magic 1 shard and 50 gold, Rare 2 and 150, an Exalted's line 4 and 500, doubling with each hone on the piece. A
-line at its top is not honed. The Imbue and the Reforge draw lines with no lean; found and made pieces keep their lean.
+higher. Magic 1 shard and 50 gold, Rare 2 and 150, doubling with each hone on the piece. A
+line at its top is not honed, so an Exalted is not, but an older one's extra line may be for 4 shards and 500 gold. The Imbue and the Reforge draw lines with no lean; found and made pieces keep their lean.
 
 **Seen.** A card compares every line, by kind and param, against the piece it would replace (`new` for a line the worn
 piece lacks). A **junk** mark sells every junk piece in one press at a shop's Sell and is never quick-looted.

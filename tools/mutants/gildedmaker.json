@@ -1,14 +1,5 @@
 [
   {
-    "name": "GMAKER-the-refusal-back",
-    "file": "src/systems/enchanting.js",
-    "old": "export const itemMakerRefuses = (item) => isAetheric(item);",
-    "new": "export const itemMakerRefuses = (item) => isAetheric(item) || !!item?.gilded;",
-    "tests": [
-      "test/systems/gildedmaker.test.js"
-    ]
-  },
-  {
     "name": "GMAKER-the-door-shut-once-enchanted",
     "file": "src/systems/enchanting.js",
     "old": "  if (!lootRarityOn() || item?.rarity !== 'gilded') return false;\n  return (item.enchantments ?? []).every(makerLaid);",
@@ -38,8 +29,8 @@
   {
     "name": "GMAKER-the-kept-door-closed",
     "file": "src/systems/enchanting.js",
-    "old": "  if (!jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
-    "new": "  if (!jewel && !rareKeeps(item)) return null;",
+    "old": "  if (!hasRecord && !jewel && !rareKeeps(item) && !gildedKeeps(item)) return null;",
+    "new": "  if (!hasRecord && !jewel && !rareKeeps(item)) return null;",
     "tests": [
       "test/systems/gildedmaker.test.js"
     ]
@@ -56,8 +47,8 @@
   {
     "name": "GMAKER-the-box-opened",
     "file": "src/ui/item/itemMakerWindow.js",
-    "old": "    if (makerKeepsName(this.selected)) {\n      this._say(gildedKeepsNameText());\n      return;\n    }\n    this.renameBox = new InputMessageBoxWindow({",
-    "new": "    this.renameBox = new InputMessageBoxWindow({",
+    "old": "    if (makerKeepsName(this.selected)) {\n      this._say(keepsNameText());\n      return;\n    }\n",
+    "new": "",
     "tests": [
       "test/systems/gildedmaker.test.js"
     ]
@@ -65,7 +56,7 @@
   {
     "name": "GMAKER-the-name-kept-for-every-piece",
     "file": "src/systems/enchanting.js",
-    "old": "export const makerKeepsName = (item) => item?.rarity === 'gilded';",
+    "old": "export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);",
     "new": "export const makerKeepsName = (item) => !!item;",
     "tests": [
       "test/systems/gildedmaker.test.js"
@@ -74,7 +65,7 @@
   {
     "name": "GMAKER-the-name-kept-for-none",
     "file": "src/systems/enchanting.js",
-    "old": "export const makerKeepsName = (item) => item?.rarity === 'gilded';",
+    "old": "export const makerKeepsName = (item) => ['legendary', 'gilded'].includes(item?.rarity);",
     "new": "export const makerKeepsName = (item) => item === 'gilded';",
     "tests": [
       "test/systems/gildedmaker.test.js"
@@ -119,8 +110,8 @@
   {
     "name": "GMAKER-the-law-refuses-the-maker",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];",
-    "new": "  if (item.rarity === 'gilded' || (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric))) return ['enchantments'];",
+    "old": "  if (cost > itemEnchantmentPower(item, lawTemplate)) return ['enchantments'];\n  return [];",
+    "new": "  if (item.rarity === 'gilded' || cost > itemEnchantmentPower(item, lawTemplate)) return ['enchantments'];\n  return [];",
     "tests": [
       "test/systems/gildedmaker.test.js"
     ]
@@ -128,7 +119,7 @@
   {
     "name": "GMAKER-the-law-unmoved",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
+    "old": "export const ITEM_LAW_VERSION = 17;",
     "new": "export const ITEM_LAW_VERSION = 14;",
     "tests": [
       "test/systems/gildedmaker.test.js",
@@ -138,8 +129,8 @@
   {
     "name": "GMAKER-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct219'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct304';",
+    "new": "export const ACCOUNT_VERSION = 'acct219';",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ]

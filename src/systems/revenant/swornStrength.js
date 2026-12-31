@@ -31,7 +31,9 @@ export function applySwornStrength(entity, r, { fresh = true } = {}) {
     entity.healthMult = (entity.healthMult ?? 1) * rankHealth * starHealth;
   entity._swornWhole = rankHealth * starHealth;
   const devotion = isDevoted(r.companion?.loyalty) ? DEVOTED.BLOWS : 1;
-  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows');
+  // its player's gear stands on it (swornGifts.js), so the strength laid again keeps what that gives its blows
+  const might = 1 + (entity._swornMight ?? 0);
+  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows') * might;
   entity.revenant = { id: r.id, name: r.name, rank, sworn: true };
   applySwornGear(entity, r);
 }

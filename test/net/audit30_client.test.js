@@ -18,7 +18,8 @@ import { courierFee } from '../../src/net/marketLaw.js';
 import { xpForRank, WEAVERS_STOCK } from '../../src/net/professionLaw.js';
 import { mintPiece, repairKitUse } from '../../src/systems/smithItems.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
-import { setProfessionsPages, drawStoresPage } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -313,7 +314,7 @@ function pagesAt({ held, tracks, forge = null, workbench = null, purse = null })
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   return { get root() { return root; }, draw, crafted, smelted, release: () => release?.(), buttons: () => [...root.querySelectorAll('button')] };
 }
@@ -321,17 +322,19 @@ function pagesAt({ held, tracks, forge = null, workbench = null, purse = null })
 test('AUDIT 30 U13 + U20: a station\'s fee the purse cannot meet is not offered, and says so; a smelt under way names its own row alone', async () => {
   const p = pagesAt({ held: { 'ingot:iron': 20, 'metal:tin': 5, 'ore:iron': 10, 'wood:pine': 4 }, tracks: { smithing: 0, mining: 0 }, forge: { kind: 'shop', fee: 25 }, purse: 10 });
   assert.match(p.root.textContent, /The smith asks 25 gold a smelt; you carry 10\./);
-  assert.ok(p.buttons().filter((b) => b.textContent === 'Smelt').every((b) => b.disabled), 'refused after the press');
+  const shop = refinery(() => p.root, 'forge');
+  shop.pick('metal:brass');
+  assert.equal(shop.button('Refine').disabled, true, 'refused after the press');
   p.buttons().find((b) => b.textContent.startsWith('Dagger')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-  assert.equal(p.buttons().find((b) => b.textContent === 'Craft').disabled, true, 'the heat struck, then the smith refused');
+  assert.equal(p.buttons().find((b) => b.textContent === 'Heat the metal').disabled, true, 'the heat struck, then the smith refused');
   const q = pagesAt({ held: { 'metal:iron': 10, 'log:pine': 4 }, tracks: { smithing: 0, mining: 0, logging: 0 }, forge: { kind: 'home', fee: 0 } });
-  const smelts = q.buttons().filter((b) => b.textContent === 'Smelt');
-  const burns = q.buttons().filter((b) => b.textContent === 'Burn');
-  assert.ok(smelts.length && burns.length);
-  await Promise.race([smelts.find((b) => !b.disabled).onclick(), tick()]);
+  const forge = refinery(() => q.root, 'forge');
+  forge.pick('ingot:iron');
+  await Promise.race([forge.button('Refine').onclick(), tick()]);
   q.draw();
-  assert.equal(q.buttons().filter((b) => b.textContent === 'Burning...').length, 0, 'a smelt called every row of the forge "Burning..."');
-  assert.equal(q.buttons().filter((b) => b.textContent === 'Smelting...').length, 1);
+  assert.equal(forge.button('Refining...').disabled, true);
+  forge.pick('wood:charcoal');
+  assert.deepEqual([forge.button('Refining...'), forge.button('Refine').disabled], [null, true], 'a smelt under way called the burn its own');
   q.release();
   await tick();
   setProfessionsPages(null);
@@ -341,7 +344,7 @@ test('AUDIT 30 A2 + A3: the plane\'s pickers are held while it is drawn and it m
   const p = pagesAt({ held: { 'plank:pine': 20 }, tracks: { carpentry: 0 }, workbench: { kind: 'home', fee: 0 } });
   p.buttons().find((b) => b.textContent === 'Staves').onclick();
   p.buttons().find((b) => b.textContent.startsWith('Staff')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Pine the wood held
-  p.buttons().filter((b) => b.textContent === 'Craft' && !b.disabled).at(-1).onclick();
+  p.buttons().find((b) => b.textContent === 'Plane the wood' && !b.disabled).onclick();
   const bench = ['Staves', 'Bows', 'Arrows', 'Furniture', 'Tools', 'Siege'];
   // PIN MOVED (CRAFT2): the pickers the pattern rows, the families and the box's woods
   const rows = p.buttons().filter((b) => /prof-recipe/.test(b.className) || bench.includes(b.textContent) || b.parentNode?.className?.includes('prof-made'));
@@ -378,10 +381,11 @@ test('AUDIT 30 A9: the heat\'s Space and Enter are not taken from a text field o
   globalThis.document.addEventListener = (type, f, o) => { if (type === 'keydown') heard.push(f); return orig.call(globalThis.document, type, f, o); };
   const p = pagesAt({ held: { 'metal:tin': 5, 'ingot:iron': 20 }, tracks: { smithing: 0 }, forge: { kind: 'home', fee: 0 } });
   p.buttons().find((b) => b.textContent.startsWith('Dagger')).onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-  p.buttons().find((b) => b.textContent === 'Craft' && !b.disabled).onclick();
+  p.buttons().find((b) => b.textContent === 'Heat the metal' && !b.disabled).onclick();
   globalThis.document.addEventListener = orig;
   await new Promise((r) => setTimeout(r, 30));
   assert.ok(heard.length, 'the heat listens');
+  refinery(() => p.root, 'forge').pick('metal:brass');
   const search = p.root.querySelector('input');
   const button = p.buttons().find((b) => b.textContent === 'Let it cool');
   try {

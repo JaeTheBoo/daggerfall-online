@@ -22,6 +22,7 @@ const NIGHTSHADE = 783;
 const COMMON_MATERIALS = Object.freeze([
   { material: 'metal:iron', kind: 'vein', tier: 1, name: 'Iron' },
   { material: 'metal:tin', kind: 'vein', tier: 1, name: 'Tin' },
+  { material: 'metal:zinc', kind: 'vein', tier: 1, name: 'Zinc' },
   { material: 'metal:copper', kind: 'vein', tier: 1, name: 'Copper' },
   { material: 'metal:lead', kind: 'vein', tier: 1, name: 'Lead' },
   { material: 'metal:sulphur', kind: 'vein', tier: 1, name: 'Sulphur' },
@@ -46,12 +47,12 @@ const MOCK_COMMON = Object.freeze({
     [DESERT]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
     [DESERT_2]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
     [MOUNTAIN]: materials('metal:iron', 'metal:silver', 'metal:gold'),
-    [RAINFOREST]: materials('metal:iron', 'metal:copper', 'metal:gold'),
+    [RAINFOREST]: materials('metal:iron', 'metal:copper', 'metal:gold', 'metal:zinc'),
     [SWAMP]: materials('metal:iron', 'metal:mercury', 'metal:sulphur'),
     [SUBTROPICAL]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur'),
-    [MOUNTAIN_WOODS]: materials('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead'),
+    [MOUNTAIN_WOODS]: materials('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead', 'metal:zinc'),
     [WOODLANDS]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone'),
-    [HAUNTED_WOODLANDS]: materials('metal:iron', 'metal:lead', 'metal:mercury'),
+    [HAUNTED_WOODLANDS]: materials('metal:iron', 'metal:lead', 'metal:mercury', 'metal:zinc'),
   },
   tree: {
     [MOUNTAIN]: materials('log:pine'),
@@ -75,6 +76,17 @@ const MOCK_COMMON = Object.freeze({
   },
 });
 
+/** The made-up gem table: Ruby and Emerald round Orsinium, Diamond in Morrowind and Amber round Wayrest. */
+const MOCK_GEMS = Object.freeze({
+  counts: Object.fromEntries(Object.keys(MOCK_COMMON.vein).map((climate) => [climate, Number(climate) === MOUNTAIN ? 1.5 : 0.5])),
+  dungeon: 0.0625,
+  regions: [
+    { region: WAYREST, gems: [], amber: { share: 0.0625, climates: [WOODLANDS, MOUNTAIN_WOODS] } },
+    { region: ORSINIUM, gems: [{ gem: 'ruby', weight: 12, climates: [MOUNTAIN] }, { gem: 'emerald', weight: 6, climates: [MOUNTAIN, WOODLANDS] }], amber: null },
+    { region: MORROWIND, gems: [{ gem: 'diamond', weight: 6, climates: [MOUNTAIN, DESERT] }], amber: null },
+  ],
+});
+
 /** The made-up code's own tables. */
 const MOCK_DEFAULTS = Object.freeze({
   surveyor: 2,
@@ -92,6 +104,7 @@ const MOCK_DEFAULTS = Object.freeze({
     },
   ],
   common: MOCK_COMMON,
+  gems: MOCK_GEMS,
 });
 /** The made-up chance at a main source, by tier. */
 const MOCK_MAIN_CHANCES = Object.freeze({ 4: 0.1, 5: 0.05, 6: 0.025 });
@@ -149,6 +162,7 @@ const MOCK_PROVINCE_CLIMATES = Object.freeze({ [MORROWIND]: [MOUNTAIN, SWAMP, MO
  *  is Gold at its tier's whole weight. */
 const VERSION_TWO = Object.freeze({
   ...MOCK_DEFAULTS,
+  gems: { ...MOCK_GEMS, dungeon: 0.125 },
   common: { ...MOCK_COMMON, vein: { ...MOCK_COMMON.vein, [MOUNTAIN]: MOCK_COMMON.vein[MOUNTAIN].map((entry) => (entry.material === 'metal:gold' ? { ...entry, weight: 1 } : entry)) } },
   regions: MOCK_DEFAULTS.regions.map((home) =>
     home.region === MORROWIND ? { ...home, resources: home.resources.map((resource) => (resource.material === 'ore:ebony' ? { ...resource, chance: 0.05, climates: [MOUNTAIN, WOODLANDS] } : resource)) } : home,

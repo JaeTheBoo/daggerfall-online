@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { recipeById } from '../../src/net/recipeLaw.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, silverOf } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages, silverOf } from '../../src/ui/professions/profPages.js';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { craftXpText } from '../../src/ui/craftXpWords.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
@@ -51,26 +52,30 @@ test('CLOTH-GEMS the loom\'s page: Spin and Weave rows for the furs and Root Ten
   });
   use(bookOf({ 'hide:wolf': { own: 2 }, 'p1:12': { own: 2 } }));
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   const loom = () => [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === 'The Loom');
   const text = () => loom().textContent;
   const buttons = () => [...loom().querySelectorAll('button')];
+  const refining = refinery(() => root, 'loom');
   const NOTE = 'Two Root Tendrils weave into a Linen Bolt here, and two furs - a Rat, Wolf or Tiger Pelt, a Boar or Bear Hide - spin into a Wool Bolt.';
   try {
     draw();
-    await buttons().find((b) => b.textContent === 'Spin').onclick();
+    refining.open();
+    refining.pick('cloth:wool');
+    await refining.button('Refine').onclick();
     assert.deepEqual(works.at(-1), ['spin:wolf', 1]);
-    await buttons().find((b) => b.textContent === 'Weave').onclick();
+    refining.pick('cloth:linen');
+    await refining.button('Refine').onclick();
     assert.deepEqual(works.at(-1), ['weave:linen-north', 1]);
     assert.ok(!text().includes(NOTE), 'goods held: the rows, no note');
     use(bookOf({}));
     draw();
     assert.ok(text().includes(NOTE), 'none held: where Linen and Wool come from');
-    assert.ok(!buttons().some((b) => b.textContent === 'Spin'));
+    assert.equal(refining.button('Refine').disabled, true);
     // a garment wholly of Linen: the share and its condition while no silver count stands, the count said once one does
     buttons().find((b) => b.textContent === 'Clothing').onclick();
     buttons().find((b) => b.textContent.startsWith('Straps')).onclick();
-    assert.match(text(), /20 Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver\./);   // PIN MOVED (WOVEN-PAYS): the wall named silver   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Outfitting's first-make share
+    assert.match(text(), /20 Outfitting experience, and 504 more the first time you make this piece at this grade from cloth not bought with silver\./);   // PIN MOVED (WOVEN-PAYS): the wall named silver   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Outfitting's first-make share
     use(bookOf({ 'cloth:linen': { own: 4, bought: 1 } }));
     draw();
     assert.match(text(), /from cloth not bought with silver\./, 'PIN MOVED (AUDIT WOVEN-PAYS): a bought unit is no silver');

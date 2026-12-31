@@ -217,7 +217,7 @@ test('CARD-FIT U5 + U9 + U14 + U15 + U16 + the tier\'s mark: the pack\'s host cl
   assert.ok(PLUS_CSS.includes('.inv-info > .card { width: min(380px, 92vw); max-height: 86vh; overflow: hidden;'));
   assert.ok(PLUS_CSS.includes('.inv-info-body { flex: 1 1 auto; min-height: 0; overflow-y: auto;'));
   assert.match(PLUS_CSS, /\.setstrip \{ display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; flex: 0 0 auto;\s*max-height: 136px; overflow-y: auto;/);
-  assert.ok(PLUS_CSS.includes('@media (pointer: coarse) { .setline { min-height: 40px; } .setstrip { max-height: 216px; } }'));
+  assert.ok(PLUS_CSS.includes('@media (pointer: coarse) { .setline, .gemtile { min-height: 40px; } .setstrip { max-height: 216px; } }'));
   assert.ok(PLUS_CSS.includes('.card[data-rarity] > .card-body > ul.rarity > li:first-child { color: var(--rar);') || PLUS_CSS.includes(', .card[data-rarity] > .card-body > ul.rarity > li:first-child { color: var(--rar);'), 'the tier\'s colour inside the body');
   assert.ok(PLUS_CSS.includes(', .card[data-rarity] > .card-body > ul.rarity > li:first-child::before { content: var(--rar-pips);'), 'and its pips');
 });

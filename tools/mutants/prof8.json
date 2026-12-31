@@ -11,8 +11,8 @@
   {
     "name": "PROF8-full-net-unstepped",
     "file": "src/net/nodeLaw.js",
-    "old": "  let y = roll * (clean ? ACT_YIELD_MAX : 1);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n  if (school)",
-    "new": "  let y = roll;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n  if (school)",
+    "old": "  let y = roll * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare);",
+    "new": "  let y = roll * (1 + yieldShare);",
     "tests": [
       "test/net/prof8_law.test.js",
       "test/net/prof8_service.test.js"
@@ -21,8 +21,8 @@
   {
     "name": "PROF8-netter-plain",
     "file": "src/net/nodeLaw.js",
-    "old": "if (school) y += netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain;",
-    "new": "if (school) y += SCHOOL_FISH.plain;",
+    "old": "  if (school) y += (netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain) + (shoal ? 1 : 0);",
+    "new": "  if (school) y += (SCHOOL_FISH.plain) + (shoal ? 1 : 0);",
     "tests": [
       "test/net/prof8_law.test.js"
     ]
@@ -59,8 +59,8 @@
   {
     "name": "PROF8-deep-sea-slaughter-plain",
     "file": "src/net/nodeLaw.js",
-    "old": "FISH_CHANCE.slaughterfish * (deepSea ? FISH_CHANCE.deepSea : 1)",
-    "new": "FISH_CHANCE.slaughterfish",
+    "old": "FISH_CHANCE.slaughterfish * ((deepSea ? FISH_CHANCE.deepSea : 1) + findShare)",
+    "new": "FISH_CHANCE.slaughterfish * (1 + findShare)",
     "tests": [
       "test/net/prof8_law.test.js"
     ]
@@ -138,7 +138,7 @@
   {
     "name": "PROF8-svc-any-school",
     "file": "server-account/src/professions.js",
-    "old": "school: act?.school === 0 || act?.school === 1 };",
+    "old": "school: Number.isSafeInteger(act?.school) && act.school >= 0 && act.school < schools };",
     "new": "school: act?.school != null };",
     "tests": [
       "test/net/prof8_service.test.js"
@@ -229,8 +229,8 @@
   {
     "name": "PROF8-kind-school-anywhere",
     "file": "src/scenes/fishHost.js",
-    "old": "    for (const s of schoolPlaces())\n      if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return /** @type {0|1} */ (s.k);",
-    "new": "    for (const s of schoolPlaces()) if (Math.hypot(s.x - at[0], s.z - at[1]) >= 0) return /** @type {0|1} */ (s.k);",
+    "old": "if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return s.k;",
+    "new": "if (Math.hypot(s.x - at[0], s.z - at[1]) >= 0) return s.k;",
     "tests": [
       "test/world/terrain/prof8_client.test.js"
     ]
@@ -267,15 +267,6 @@
     "file": "src/net/profBook.js",
     "old": "      applyHauls(r.data?.hauls);   // PROF8: and its hauls\n",
     "new": "",
-    "tests": [
-      "test/world/terrain/prof8_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF8-page-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "'hunting', 'fishing', 'logging',",
-    "new": "'hunting', 'logging',",
     "tests": [
       "test/world/terrain/prof8_client.test.js"
     ]

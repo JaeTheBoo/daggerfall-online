@@ -359,7 +359,7 @@ test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and ru
   const foes = rd('src/scenes/exteriorFoes.js');
   assert.match(foes, /const wild = tierRing\(\) > 0 && !allied;/);
   assert.match(foes, /applyWildFoe\(entity, \{ own: !puppet, ring: tierRing\(\), ground: tierGround\(\) \}\)/, 'the ground the player stands on sets its foes\' blows');
-  assert.match(foes, /export const encounterCap = \(\) => \(tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES\);/, 'the tiers\' packs are four times as many, as the sea\'s');
+  assert.match(foes, /export const encounterCap = \(level = 0\) =>\n\s*tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : grownPoolCap\(MAX_ACTIVE_ENCOUNTER_FOES, level\);/, 'the tiers\' packs are four times as many, as the sea\'s');
   const host = rd('src/scenes/cyrodiilTiersHost.js');
   assert.match(host, /setTierHere\(seaRing \|\| ring, seaRing \? TIER_GROUND\.sea : TIER_GROUND\.cyrodiil\);/, 'the sea\'s ring is the sea\'s ground, a tier Cyrodiil\'s');
   assert.match(host, /if \(slope > 1\.6 \|\| crest > 4 \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'the giants\' field asks the ground');

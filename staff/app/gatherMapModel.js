@@ -2,9 +2,9 @@
 // The Gathering tab's world map as data: where the version in force's tables are, a region's rare ores and woods and
 // its own herbs from those tables or from the edit, the climates its land stands on, the common ores and woods a node
 // there draws where it draws none of the rare ones, and the herbs a patch there draws, as the map's tables list them.
-import {
-  RESOURCE_KINDS, resourceKey, draftChance, draftWeight, chanceWords, climatesWords, climateWords, isMainSource, shareWords, rarityWords, weightText,
-} from './gatherTablesModel.js';
+import { chanceWords, climatesWords, climateWords, weightText } from './gatherFields.js';
+import { RESOURCE_KINDS, resourceKey, draftChance, draftWeight, isMainSource, shareWords, rarityWords } from './gatherTablesModel.js';
+import { amberShareWords, gemName, gemsOfDraft } from './gatherGemModel.js';
 import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
 import { commonShares, herbDrawsOn } from '../../src/net/commonDraws.js';
 
@@ -78,6 +78,28 @@ export function regionTableRows(resources, { choices, mainChances }) {
     };
   });
   return RESOURCE_KINDS.map(({ kind, name }) => ({ kind, name, rows: rows.filter((row) => row.kind === kind).sort(drawOrder) }));
+}
+
+/** The gem table the edit saves as it stands now, a number that is none yet null. @param {any} draft */
+export const draftGems = (draft) => gemsOfDraft(draft.gems).gems;
+
+/**
+ * What a region holds of the gems, as the map's table lists it: a row a gem its veins are of, with its weight, then its
+ * Amber Trees with their share of its trees, each with its climates in words.
+ * @param {any} gems a gem table (src/net/gemTables.js), saved or the edit's @param {number} region
+ * @returns {{ name: string, amount: string, climates: string }[]}
+ */
+export function gemTableRows(gems, region) {
+  const home = gems.regions.find((/** @type {any} */ each) => each.region === region);
+  const veins = (home?.gems ?? []).map((/** @type {any} */ row) => ({
+    name: `${gemName(row.gem)} veins`,
+    amount: row.weight === null ? 'Not a number yet' : `Weight ${weightText(row.weight)}`,
+    climates: climatesWords(row.climates),
+  }));
+  if (!home?.amber) return veins;
+  const { share, climates } = home.amber;
+  const amount = share === null ? 'Not a percent yet' : amberShareWords(share);
+  return [...veins, { name: 'Amber Trees', amount, climates: climatesWords(climates) }];
 }
 
 /**

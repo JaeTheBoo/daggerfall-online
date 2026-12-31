@@ -255,7 +255,7 @@ test('ONLINE1: the look and the stub - the equipped items\' doll fields off the 
   ] });
   assert.equal(bad.race.length, 16); assert.equal(bad.gender, 'male'); assert.equal(bad.faceIndex, 9);
   assert.deepEqual(bad.items, [{ templateIndex: 8, group: 'Weapons', equipSlot: 4, material: 4095 }], 'a slot past the table, a negative index, an unknown group, a string dye: dropped or clamped');
-  assert.equal(peerStubEntity({ items: new Array(60).fill({ templateIndex: 1, group: 'Armor', equipSlot: 1 }) }).items.length, 27, 'the table\'s slots bound the items');
+  assert.equal(peerStubEntity({ items: new Array(60).fill({ templateIndex: 1, group: 'Armor', equipSlot: 1 }) }).items.length, 32, 'the table\'s slots bound the items');
   assert.deepEqual(LOOK_GROUPS, ['MensClothing', 'WomensClothing', 'Armor', 'Weapons', 'Jewellery']); assert.equal(LOOK_GROUPS, WIRE_GROUPS); assert.equal(LOOK_ITEM_FIELDS, WIRE_FIELDS, 'the look\'s vocabulary has one home');
   assert.equal(PEER_HEIGHT, CAPSULE_HEIGHT); assert.ok(PEER_ARCHIVE > 100000);
 });

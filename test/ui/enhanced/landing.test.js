@@ -598,17 +598,17 @@ test('U64: the live site is the custom domain, and the build does not care which
 // 15, 26 and 36px, at 400 through 700, with and without the HUD's
 // shadow, it reads as an 8 or an S every time - the glyph, not the
 // smoothing. The face ships no alternate (GSUB: ccmp, frac, liga, locl).
-// So the five is Silkscreen's (OFL), subset to U+0035, carried as a data
+// So the five, and the seven that reads as a 1, are Silkscreen's (OFL), carried as a data
 // URI under its own family and put FIRST in every Pixelify stack: the
-// browser takes the 5 from it and everything else from Pixelify.
-test('FIX-D: the digit five is Silkscreen\u2019s - one glyph, a data URI, first in every Pixelify stack, on the site AND in the game', async () => {
+// browser takes the two from it and everything else from Pixelify.
+test('FIX-D: the digits five and seven are Silkscreen\u2019s - two glyphs, a data URI, first in every Pixelify stack, on the site AND in the game', async () => {
   const { PIXELIFY_FIVE_FACE, PIXELIFY_FIVE_WOFF2_BASE64, PIXEL_STACK, PIXELIFY_FIVE_FAMILY } = await import('../../../src/ui/pixelifyFive.js');
   assert.equal(PIXELIFY_FIVE_FAMILY, 'Pixelify Five');
   assert.equal(PIXEL_STACK, "'Pixelify Five', 'Pixelify Sans', monospace", 'the five first, then the face, then mono');
-  assert.match(PIXELIFY_FIVE_FACE, /unicode-range: U\+0035;/, 'the face covers the ONE code point - every other glyph falls through to Pixelify');
+  assert.match(PIXELIFY_FIVE_FACE, /unicode-range: U\+0035, U\+0037;/, 'the face covers the 5 and the 7 alone - every other glyph falls through to Pixelify');
   const bytes = Buffer.from(PIXELIFY_FIVE_WOFF2_BASE64, 'base64');
   assert.equal(bytes.subarray(0, 4).toString('latin1'), 'wOF2', 'a woff2');
-  assert.ok(bytes.length < 1024, `one glyph, ${bytes.length} bytes - not a font`);
+  assert.ok(bytes.length < 1024, `two glyphs, ${bytes.length} bytes - not a font`);
   assert.deepEqual([...bytes], [...readFileSync(new URL('../../../vendor/silkscreen-five/pixelify-five.woff2', import.meta.url))], 'the data URI is the vendored subset, byte for byte');
   assert.match(read('vendor/silkscreen-five/OFL.txt'), /SIL Open Font License, Version 1\.1/, 'the licence travels with the glyph');
   assert.match(read('vendor/silkscreen-five/README.md'), /Silkscreen/);
@@ -618,7 +618,7 @@ test('FIX-D: the digit five is Silkscreen\u2019s - one glyph, a data URI, first 
   assert.doesNotMatch(read('src/ui/enhanced/enhancedStyle.js'), /'Pixelify Sans', monospace/, 'no bare Pixelify stack survives in the skin - every one is PIXEL_STACK');
   assert.ok((ENHANCED_CSS.match(/'Pixelify Five', 'Pixelify Sans', monospace/g) || []).length >= 9, 'the nine Pixelify roots all carry the five');
   // the site: the same bytes, inline (index.html cannot import the module)
-  const m = landing.match(/@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035; font-display: swap; src: url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\) format\('woff2'\); \}/);
+  const m = landing.match(/@font-face \{ font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037; font-display: swap; src: url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\) format\('woff2'\); \}/);
   assert.ok(m, 'the landing declares the five face');
   assert.equal(m[1], PIXELIFY_FIVE_WOFF2_BASE64, 'and it is the same glyph the game carries');
   assert.doesNotMatch(landing, /font-family: 'Pixelify Sans', monospace/, 'no bare Pixelify stack survives on the site either');

@@ -5,7 +5,7 @@
 // systems/worldTick.js installs them with the Black Pearl's. The game server runs that boot too: there the pictures are
 // registered and never fetched, as nothing on it draws.
 import { addVendorTextures, vendorTextureCount } from '../textureReplacement.js';
-import { APP_ROOT } from '../appRoot.js';
+import { fetchSiteArt, siteArtUrl } from '../siteArt.js';
 import { APPARATUS_ICONS, alchemyIngredientIcon } from './alchemyTemplates.js';
 import PICTURES from './alchemyPictures.json' with { type: 'json' };
 
@@ -26,8 +26,7 @@ export const ALCHEMY_ART_DIR = 'art/alchemy';
  * @param {string} file
  * @returns {string}
  */
-export const alchemyArtUrl = (file) =>
-  new URL(`${ALCHEMY_ART_DIR}/${file}`, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
+export const alchemyArtUrl = (file) => siteArtUrl(`${ALCHEMY_ART_DIR}/${file}`);
 
 /**
  * The archive and record a picture draws on: the Mortar and Pestle's kind, or the ingredient's own template.
@@ -48,13 +47,7 @@ let installed = false;
 export function installAlchemyArt({ fetchBytes = null } = {}) {
   if (installed && vendorTextureCount() > 0) return 0;
   installed = true;
-  const load =
-    fetchBytes ??
-    (async (/** @type {string} */ file) => {
-      const response = await fetch(alchemyArtUrl(file));
-      if (!response.ok) throw new Error(`${file}: ${response.status}`);
-      return new Uint8Array(await response.arrayBuffer());
-    });
+  const load = fetchBytes ?? ((/** @type {string} */ file) => fetchSiteArt(`${ALCHEMY_ART_DIR}/${file}`));
   return addVendorTextures(
     ALCHEMY_PICTURES.map((picture) => {
       const [archive, record] = alchemyPictureIcon(picture);

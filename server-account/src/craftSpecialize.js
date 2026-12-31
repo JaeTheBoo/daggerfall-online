@@ -13,7 +13,7 @@ import {
   trackXpForRank,
 } from '../../src/net/professionLaw.js';
 
-/** The six crafts. */
+/** Every craft. */
 const CRAFTS = PROFESSIONS.filter((p) => p.kind === 'crafting');
 /** Their tracks, as an SQL list. */
 const CRAFTS_SQL = CRAFTS.map((p) => `'${p.id}'`).join(', ');

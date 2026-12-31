@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { spawnSeed, spawnVoucherTrue, spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { Character } from '../../server/src/characterHome.js';
+import { GATHERING_SLOT_BY_NAME, GATHERING_TOOL } from '../../src/characters/gatheringSlots.js';
+import { createForagingItem } from '../../src/systems/foraging/foragingInstall.js';
 import { SPAWNS_KEY, ledgerFromRecord, ledgerRecord } from '../../server/src/homeSpawns.js';
 import { standHome, skew, fakeSocket, fakeState } from '../homeHarness.mjs';
 
@@ -64,6 +66,18 @@ for (const [where, x, y] of /** @type {const} */ ([['in the Bay', 412, 188], ['p
     const stranger = fakeSocket(H.state, H.a.character);
     await H.home.webSocketMessage(stranger, JSON.stringify({ t: 'vouch', q: 12, x: x + 3, y, d, w }));
     assert.deepEqual(stranger.last('vouched'), { t: 'vouched', q: 12, why: 'hello' }, 'a socket that said no hello');
+  });
+
+  test(`home spawns ${where}: a roll keeps the Rare spawns of the pick equipped when it was made, on its frame, its voucher and its kept ledger`, async () => {
+    const pick = { ...createForagingItem(GATHERING_TOOL.PickAxe), rarity: 'magic', affixes: [{ id: 'toolSpawns', value: 10 }], equipSlot: GATHERING_SLOT_BY_NAME.GatheringPick };
+    const H = await standHome(null, { items: [pick] });
+    await ask(H, { t: 'stand', at: [x, y] });
+    const rolls = H.ws.last('spawns').r;
+    assert.deepEqual(rolls.map((/** @type {number[]} */ roll) => roll.slice(5)), Array(9).fill([0, 10, 0]));
+    const [rx, ry, d, w] = rolls[0];
+    await wake(H).webSocketMessage(H.ws, JSON.stringify({ t: 'vouch', q: 1, x: rx, y: ry, d, w }));
+    const told = await spawnVoucherTrue(H.env.VAULT_KEY, H.home.held.player, H.a.character, H.ws.last('vouched').v);
+    assert.deepEqual(told?.s, [0, 10, 0]);
   });
 
   test(`home spawns ${where}: a home that slept wakes with its ledger: it signs a voucher for a roll its page still shows, and hears the road's stand before any page frame (mutants: home wake)`, async () => {

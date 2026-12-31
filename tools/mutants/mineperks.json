@@ -1,15 +1,5 @@
 [
   {
-    "name": "MINE-PERKS-prospector-reach-200",
-    "file": "src/scenes/mineHost.js",
-    "old": "export const PROSPECT_M = 500;",
-    "new": "export const PROSPECT_M = 200;",
-    "tests": [
-      "test/ui/mineperks.test.js",
-      "test/net/prof2_client.test.js"
-    ]
-  },
-  {
     "name": "OW-ONE-the-veins-alone",
     "file": "src/scenes/mineHost.js",
     "old": "    overworldOne: mineNodeName,",
@@ -37,35 +27,6 @@
     ]
   },
   {
-    "name": "MINE-PERKS-deep-delver-x1.5",
-    "file": "src/net/professionLaw.js",
-    "old": "export const DEEP_DELVER_MULT = 2;",
-    "new": "export const DEEP_DELVER_MULT = 1.5;",
-    "tests": [
-      "test/ui/mineperks.test.js",
-      "test/net/prof2_law.test.js",
-      "test/net/prof2_service.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-deep-delver-mark-lost",
-    "file": "src/scenes/mineHost.js",
-    "old": "      if (n.what === 'dvein' && specs('mining')[50] === 'deep-delver') return DEEP_DELVER_MARK;\n",
-    "new": "",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-deep-delver-mark-every-vein",
-    "file": "src/scenes/mineHost.js",
-    "old": "      if (n.what === 'dvein' && specs('mining')[50] === 'deep-delver') return DEEP_DELVER_MARK;",
-    "new": "      if (specs('mining')[50] === 'deep-delver') return DEEP_DELVER_MARK;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
     "name": "MINE-PERKS-vein-off-the-face-again",
     "file": "src/scenes/dungeonContext.js",
     "old": "PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;",
@@ -77,134 +38,8 @@
   {
     "name": "MINE-PERKS-surveyed-not-doubled",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
-    "new": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables }) : null;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-surveyed-signature",
-    "file": "src/net/nodeLaw.js",
-    "old": "  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;",
-    "new": "  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed: confirmed || surveyed })) return null;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-service-surveyed-never",
-    "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = false;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-service-surveyed-anyone",
-    "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = n.kind === 'vein';",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-client-surveyed-unread",
-    "file": "src/scenes/mineHost.js",
-    "old": "      const surveyed = specs?.('mining')?.[100] === SURVEYOR;",
-    "new": "      const surveyed = false;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-restand-key-herbs-alone",
-    "file": "src/scenes/gatherHost.js",
-    "old": "`${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}`",
-    "new": "`${specs('herbalism')[100] ?? ''}|`",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-sensed-a-finder",
-    "file": "src/net/motherlodeBook.js",
-    "old": "      if (state.found || state.day !== Math.floor(t / 86400)) return out;",
-    "new": "      if (state.day !== Math.floor(t / 86400)) return out;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-sensed-gone-kept",
-    "file": "src/net/motherlodeBook.js",
-    "old": "      for (const l of state.lodes) if (t < l.closesAt && (l.struck ?? 0) < MOTHERLODE_STRIKERS) out.push(l);",
-    "new": "      for (const l of state.lodes) if ((l.struck ?? 0) < MOTHERLODE_STRIKERS) out.push(l);",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-sensed-spent-kept",
-    "file": "src/net/motherlodeBook.js",
-    "old": "      for (const l of state.lodes) if (t < l.closesAt && (l.struck ?? 0) < MOTHERLODE_STRIKERS) out.push(l);",
-    "new": "      for (const l of state.lodes) if (t < l.closesAt) out.push(l);",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-lode-hour-once-risen",
-    "file": "src/ui/lodeMapMark.js",
-    "old": "  const at = clock && Number.isFinite(l.opensAt) && nowS < l.opensAt ? clock(l.opensAt) : null;",
-    "new": "  const at = clock && Number.isFinite(l.opensAt) ? clock(l.opensAt) : null;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-lode-off-its-pixel",
-    "file": "src/ui/lodeMapMark.js",
-    "old": "    out.push({ cx: l.x + 0.5, cy: l.y + 0.5, r: BOUNTY_RING_R, label: lodeLabel(l, nowS, { oreName, clock }) });",
-    "new": "    out.push({ cx: l.x, cy: l.y, r: BOUNTY_RING_R, label: lodeLabel(l, nowS, { oreName, clock }) });",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-held-map-unread",
-    "file": "src/ui/heldMap.js",
-    "old": "const lodes = readBountyMarksIn(this.deps.lodes, sheet, LODE_LEGEND_TEXT);",
-    "new": "const lodes = readBountyMarksIn(null, sheet, LODE_LEGEND_TEXT);",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-classic-page-unread",
-    "file": "src/ui/travel/travelMapWindow.js",
-    "old": "    const lodes = readBountyMarks(this.deps.lodes, { width: MAP_WIDTH, height: MAP_HEIGHT }, LODE_LEGEND_TEXT);",
-    "new": "    const lodes = readBountyMarks(null, { width: MAP_WIDTH, height: MAP_HEIGHT }, LODE_LEGEND_TEXT);",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-ink-unpainted",
-    "file": "src/ui/ink/inkMap.js",
-    "old": "  for (const b of opts.lodes ?? []) if (visible(b.cx, b.cy, b.r + 2)) paintBountyRing(ctx, view, b, pulse, LODE_INK);",
-    "new": "",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-surveyor-id-moved",
-    "file": "src/net/professionLaw.js",
-    "old": "export const SURVEYOR = 'stonebreaker';",
-    "new": "export const SURVEYOR = 'surveyor';",
+    "old": "  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;",
+    "new": "  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables, rareShare }) : null;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -225,25 +60,6 @@
     "new": "      if (out.length > NODE_MARK_MAX) out.length = NODE_MARK_MAX;",
     "tests": [
       "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-reach-for-anyone",
-    "file": "src/scenes/mineHost.js",
-    "old": "    markReach: ({ specs }) => (specs('mining')[50] === 'prospector' ? PROSPECT_REACH : null),",
-    "new": "    markReach: () => PROSPECT_REACH,",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-prospector-deep-500",
-    "file": "src/scenes/mineHost.js",
-    "old": "dvein: Object.freeze({ ...MINE_MARKS.dvein, reach: PROSPECT_DEEP_M }) });",
-    "new": "dvein: Object.freeze({ ...MINE_MARKS.dvein, reach: PROSPECT_M }) });",
-    "tests": [
-      "test/ui/mineperks.test.js",
-      "test/scenes/nodemarks.test.js"
     ]
   },
   {
@@ -292,60 +108,6 @@
     ]
   },
   {
-    "name": "AUDIT-MINE-PERKS-page-line-for-anyone",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (_sel === 'mining' && tr.specs?.[100] === SURVEYOR) pane.append",
-    "new": "    if (_sel === 'mining') pane.append",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-aqua-on-parchment",
-    "file": "src/ui/lodeMapMark.js",
-    "old": "export const LODE_RING_CSS = '#0e6b5e';",
-    "new": "export const LODE_RING_CSS = MOTHERLODE_MARK_CSS;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-relay-clock",
-    "file": "src/scenes/world.js",
-    "old": "clock: (s) => localWhenText(s * 1000 - _sharedOffsetMs, Date.now()) };",
-    "new": "clock: (s) => localWhenText(s * 1000, Date.now()) };",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-maps-without-the-sense",
-    "file": "src/scenes/world.js",
-    "old": "const lodeSense = () => !!motherlodeBook && profBook?.state.open === true && profBook.track('mining').specs?.[100] === 'motherlode-sense';",
-    "new": "const lodeSense = () => !!motherlodeBook && profBook?.state.open === true;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-overworld-unwired",
-    "file": "src/scenes/travelViewMarks.js",
-    "old": "          marks.push({ key: `lode:${l.key}`, at: tvSceneKept(h, x, z, TV_PLACE_LIFT), label: lodeLabel(l, nowS, lodeWords), sub: farDistanceText(km), kind: 'gather mining', color: LODE_COMPASS_CSS, edge: true });\n",
-    "new": "",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-legend-unrouted",
-    "file": "src/ui/heldMap.js",
-    "old": "      leg.append(dot, el('span', 'hmlegtext', lodeLegendText()));",
-    "new": "      leg.append(dot, el('span', 'hmlegtext', LODE_LEGEND_TEXT));",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
     "name": "OW-ONE-trees-in-the-group",
     "file": "src/scenes/treeHost.js",
     "old": "    overworldOne: treeNodeName,\n",
@@ -379,6 +141,269 @@
     "new": "export const PROSPECTOR_GEM = 1.1;",
     "tests": [
       "test/net/prof2_law.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-ids-the-names",
+    "file": "src/net/miningPerks.js",
+    "old": "export const ORE_SURVEYOR = 'stonebreaker';",
+    "new": "export const ORE_SURVEYOR = 'ore-surveyor';",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-three-times-the-veins",
+    "file": "src/net/miningPerks.js",
+    "old": "export const PROSPECTOR_VEINS = 2;",
+    "new": "export const PROSPECTOR_VEINS = 3;",
+    "tests": [
+      "test/ui/mineperks.test.js",
+      "test/net/gemlaw.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-half-as-many-best-gems",
+    "file": "src/net/miningPerks.js",
+    "old": "const SURVEYOR_BEST_GEMS = 1;",
+    "new": "const SURVEYOR_BEST_GEMS = 0.5;",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-best-gems-for-anyone",
+    "file": "src/net/miningPerks.js",
+    "old": "specs?.[100] === GEM_SURVEYOR ? SURVEYOR_BEST_GEMS : 0",
+    "new": "SURVEYOR_BEST_GEMS",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-a-choice-at-either-rank",
+    "file": "src/net/miningPerks.js",
+    "old": "moreOre: specs?.[50] === ORE_PROSPECTOR,",
+    "new": "moreOre: Object.values(specs ?? {}).includes(ORE_PROSPECTOR),",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-square-as-anyone-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "{ x: 0, y: 0, climate, region, confirmed }) * prospected(prospector);",
+    "new": "{ x: 0, y: 0, climate, region, confirmed });",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-dungeon-as-anyone-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "% DUNGEON_VEINS_MAX)) * prospected(prospector);",
+    "new": "% DUNGEON_VEINS_MAX));",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-dungeon-vein-as-anyone-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "slot >= dungeonVeinCount(dungeon, day, prospector)) return null;",
+    "new": "slot >= dungeonVeinCount(dungeon, day)) return null;",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-any-miner-past-the-count",
+    "file": "src/net/nodeLaw.js",
+    "old": "slot >= veinSlots({ climate, region, confirmed, prospector })) return null;",
+    "new": "slot >= veinSlots({ climate, region, confirmed, prospector: true })) return null;",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-an-unread-square-rich",
+    "file": "src/net/nodeLaw.js",
+    "old": "slot >= veinSlots({ climate, region, confirmed, prospector })) return null;",
+    "new": "slot >= veinSlots({ climate, region, confirmed: confirmed || surveyed, prospector })) return null;",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-counts-the-ordinary",
+    "file": "server-account/src/professions.js",
+    "old": "!gemNode && n.kind !== 'vein' && n.slot",
+    "new": "!gemNode && n.slot",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-prospector-unread",
+    "file": "server-account/src/professions.js",
+    "old": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })",
+    "new": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed: miner.rareOres, tables, rareShare })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-prospector-anyone",
+    "file": "server-account/src/professions.js",
+    "old": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })",
+    "new": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: true, surveyed: miner.rareOres, tables, rareShare })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-surveyor-unread",
+    "file": "server-account/src/professions.js",
+    "old": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })",
+    "new": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, tables, rareShare })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-surveyor-anyone",
+    "file": "server-account/src/professions.js",
+    "old": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: miner.rareOres, tables, rareShare })",
+    "new": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, prospector: miner.moreOre, surveyed: true, tables, rareShare })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-dungeon-unread",
+    "file": "server-account/src/professions.js",
+    "old": "dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed, prospector: miner.moreOre })",
+    "new": "dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-dungeon-anyone",
+    "file": "server-account/src/professions.js",
+    "old": "dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed, prospector: miner.moreOre })",
+    "new": "dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed, prospector: true })",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-service-s-gem-surveyor-unread",
+    "file": "server-account/src/professions.js",
+    "old": "tideYield(tide, 'tree'), tool, bestGemShare: miner.bestGemShare }",
+    "new": "tideYield(tide, 'tree'), tool }",
+    "tests": [
+      "test/server/gemharvest.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-gem-share-unread",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "giftShare(tool, 'gemQuality') + bestGemShare;",
+    "new": "giftShare(tool, 'gemQuality');",
+    "tests": [
+      "test/ui/mineperks.test.js",
+      "test/server/gemharvest.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-amber-s-share-too",
+    "file": "server-account/src/gemHarvest.js",
+    "old": "const qualityShare = n.kind === AMBER_TREE ? giftShare(tool, 'toolFinds') : giftShare(tool, 'gemQuality') + bestGemShare;",
+    "new": "const qualityShare = giftShare(tool, n.kind === AMBER_TREE ? 'toolFinds' : 'gemQuality') + bestGemShare;",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-page-s-prospector-unread",
+    "file": "src/scenes/mineHost.js",
+    "old": "region: info.region, confirmed, prospector, surveyed,",
+    "new": "region: info.region, confirmed, surveyed,",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-page-s-surveyor-unread",
+    "file": "src/scenes/mineHost.js",
+    "old": "region: info.region, confirmed, prospector, surveyed,",
+    "new": "region: info.region, confirmed, prospector,",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-page-s-dungeon-unread",
+    "file": "src/scenes/mineHost.js",
+    "old": "climate: info.climate, confirmed, prospector: minerPerks(specs?.('mining')).moreOre, wall }",
+    "new": "climate: info.climate, confirmed, wall }",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-restand-key-without-fifty",
+    "file": "src/scenes/gatherHost.js",
+    "old": "${miner[50] ?? ''}|${miner[100] ?? ''}",
+    "new": "${miner[100] ?? ''}",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-restand-key-without-a-hundred",
+    "file": "src/scenes/gatherHost.js",
+    "old": "${miner[50] ?? ''}|${miner[100] ?? ''}",
+    "new": "${miner[50] ?? ''}",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-page-line-for-anyone",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "...(minerPerks(track.specs).rareOres ? [miningSurveyorLine()] : []),",
+    "new": "miningSurveyorLine(),",
+    "tests": [
+      "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-free-change-every-craft-s",
+    "file": "server-account/migrations/0258_mining_perks.sql",
+    "old": "\n  WHERE profession = 'mining';",
+    "new": ";",
+    "tests": [
+      "test/server/miningperks_migration.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-free-change-with-no-choice",
+    "file": "server-account/migrations/0258_mining_perks.sql",
+    "old": "CASE WHEN spec50 IS NOT NULL THEN 1 ELSE 0 END",
+    "new": "1",
+    "tests": [
+      "test/server/miningperks_migration.test.js"
+    ]
+  },
+  {
+    "name": "MINING-PERKS-the-free-change-at-fifty-alone",
+    "file": "server-account/migrations/0258_mining_perks.sql",
+    "old": "\n    | (CASE WHEN spec100 IS NOT NULL THEN 2 ELSE 0 END)",
+    "new": "",
+    "tests": [
+      "test/server/miningperks_migration.test.js"
     ]
   }
 ]

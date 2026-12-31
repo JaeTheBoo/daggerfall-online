@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 
 import { commonShares, entryShares, woodShares, herbShares, drawEntry, drawHerb, pickByWeight, needsPine, PINE_WOOD, PINE_SHARE, COMMON_WEIGHT_MOST, HERB_RARITY_WEIGHTS } from '../../src/net/commonDraws.js';
 import { herbLandOf, growsEverywhere } from '../../src/net/herbLands.js';
-import { COMMON_DEFAULTS, COMMON_KINDS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, SURFACE_WEIGHT_SCALE, commonTablesOf } from '../../src/net/commonNodes.js';
-import { vein, tree, herbPatch, regionWritTable, UNCONFIRMED_VEIN_TIER } from '../../src/net/nodeLaw.js';
+import { COMMON_DEFAULTS, COMMON_KINDS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, SURFACE_WEIGHT_SCALE, commonTablesOf, withZinc } from '../../src/net/commonNodes.js';
+import { vein, veins, tree, herbPatch, regionWritTable, UNCONFIRMED_VEIN_TIER } from '../../src/net/nodeLaw.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
-import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { theatreAt } from '../../src/world/worldWide/worldGrid.js';
+import { GEM_DEFAULTS } from '../../src/net/gemTables.js';
 import { asSaved } from '../regionalTables.mjs';
 
 /** The pixels counted, across and down, and how far a counted share may stand from its law's. */
@@ -210,4 +212,33 @@ test("saved common tables: every climate the code's own hold and no other, an en
   assert.deepEqual(taken?.vein[MOUNTAIN], [{ material: 'metal:gold', tier: 4, weight: COMMON_WEIGHT_MOST }, { material: 'ore:dwarven', tier: 4, weight: 0.01 }], 'tier 4 ores, at the bounds');
   assert.ok(Object.isFrozen(taken?.vein[MOUNTAIN]) && Object.isFrozen(taken?.vein), 'frozen');
   assert.deepEqual(commonTablesOf(withList('herb', MOUNTAIN, [{ herb: 786, tier: 5, weight: 1 }]))?.herb[MOUNTAIN], [{ herb: 786, tier: 5, weight: 1 }], 'a new herb, Fabled');
+});
+
+test('tables staff saved before Zinc give it where the code\'s own do, at its weight; a list that holds it, and tables saved since, stand as they were saved', () => {
+  const old = asSaved(COMMON_DEFAULTS);
+  for (const climate of Object.keys(old.vein)) old.vein[climate] = old.vein[climate].filter((/** @type {any} */ entry) => entry.material !== 'metal:zinc');
+  const isZinc = (/** @type {any} */ entry) => entry.material === 'metal:zinc';
+  const read = regionalTablesOf({ surveyor: 2, regions: [], common: old });
+  assert.deepEqual(read?.common, COMMON_DEFAULTS, 'the code\'s own again');
+  assert.deepEqual(Object.keys(VEIN_TABLES).filter((climate) => read?.common.vein[Number(climate)].some(isZinc)).map(Number).sort(), [CLIMATES.MountainWoods, CLIMATES.HauntedWoodlands, CLIMATES.Rainforest].sort());
+  const saved = commonTablesOf({ ...old, vein: { ...old.vein, [CLIMATES.Rainforest]: [{ material: 'metal:zinc', weight: 5 }] } });
+  assert.deepEqual(saved && withZinc(saved).vein[CLIMATES.Rainforest], [{ material: 'metal:zinc', tier: 1, weight: 5 }], 'once');
+  const since = regionalTablesOf({ surveyor: 2, regions: [], common: old, gems: asSaved(GEM_DEFAULTS) });
+  assert.equal(since?.common.vein[CLIMATES.Rainforest].some(isZinc), false, 'staff took it out');
+});
+
+test('a Zinc vein stands in the Mountain Woods and the Rainforest, on a square of the Bay and on one past it, read by the game server or not', () => {
+  const squares = {
+    'the Bay': { x: 300, y: 150, region: 21, climate: CLIMATES.MountainWoods },
+    Skyrim: { x: 1550, y: 0, region: regionOfTheatre(3), climate: CLIMATES.MountainWoods },
+    Valenwood: { x: 1050, y: 1450, region: regionOfTheatre(6), climate: CLIMATES.Rainforest },
+  };
+  assert.deepEqual([squares.Skyrim, squares.Valenwood].map(({ x, y }) => theatreAt(x, y)), [3, 6], 'each square is its province\'s');
+  for (const [name, square] of Object.entries(squares)) {
+    for (const confirmed of [true, false]) {
+      const stood = Array.from({ length: 60 }, (_, day) => veins({ ...square, day, confirmed })).flat();
+      assert.ok(stood.some((node) => node.material === 'metal:zinc' && node.tier === 1), `${name}, read ${confirmed}`);
+      assert.ok(!stood.some((node) => node.material === 'metal:tin'), `${name}: Tin is the Woodlands' and the Subtropics'`);
+    }
+  }
 });

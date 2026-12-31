@@ -3,7 +3,8 @@
 // a new edit and how many climates it changed, or a fault, and never changes the edit it was handed. A table keeps one
 // entry at least, so taking an entry out everywhere keeps it where it is the only one.
 import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from '../../src/net/commonDraws.js';
-import { RESOURCE_KINDS, climateWords, entryKey, draftWeight, draftCommon, weightOfText, weightText, sharesByKey, shareWords, newCommonEntry, rarityWords } from './gatherTablesModel.js';
+import { climateWords, weightOfText, weightText } from './gatherFields.js';
+import { RESOURCE_KINDS, entryKey, draftWeight, draftCommon, sharesByKey, shareWords, newCommonEntry, rarityWords } from './gatherTablesModel.js';
 
 /** What the panel says of a weight field that holds no weight. */
 const WEIGHT_FAULT = `The weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`;

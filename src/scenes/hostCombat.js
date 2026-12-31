@@ -38,6 +38,7 @@ import { championOf } from '../systems/champions.js';   // LOOT7: the champions'
 import { isGoldPieces, ARROW_TEMPLATE } from '../systems/inventory.js';   // PLAIN-LOOT: a plain foe's gold all of it; PARTY-LOOT: a shaft is never counted under the cap
 import { bonusShare, rollBonusSupplies, ROOM_BASE_QUARTERS } from '../systems/roomLoot.js';   // PARTY-LOOT: a player's own layer over a room's shared base
 import { wildFoeLoot } from '../systems/wild/wildZone.js';   // WILD1: the open zone's gold (wildLootAfter)
+import { rememberRoll } from '../systems/loot/magicFind.js';
 import { lootLuck, FATIGUE_DRAIN_SCALE } from '../systems/statMods.js';   // the player's loot Luck for the roll   // AUDIT 58: ItemHelper's EquipItem half - a foe's equip table is what DamageEquipment's struck side reads
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { swingSoundFor, hitSoundFor, ENEMY_HIT_VOLUME, SOUND } from '../systems/soundClips.js';
@@ -51,6 +52,11 @@ import { windupHolds, windupStruck, tacticsNow, overreachOpen, poiseTrack, LOCAL
 import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';   // TELL1: a blow's weight on the poise meter; TELL2: the cues' numbers
 import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my staggers and back hits, in a fight's ledger (a leaf); RVN3: a blow of its weakness
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
+import { payFuse } from '../systems/loot/tradeoffPowers.js';
+import { payRecovery } from '../systems/loot/supportGuards.js';
+import { strikesFromSmoke } from '../systems/specialGems/zones.js';
+import { payWounds } from '../systems/loot/damageWounds.js';
+import { swornElementBlow } from '../systems/revenant/swornGifts.js';
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
 import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
@@ -152,13 +158,12 @@ export const plainFoeLootKeep = (quarters = renownLootQuarters()) => lootEased(P
 const eliteLooted = (entity) => !!(entity?.eliteFoe || entity?.elite || championOf(entity));
 // ELITE: `lootDropMult` scales every item category's chance, `lootQualityMult` the rarity ladder's odds and `goldMult`
 // the body's gold. All 1 everywhere but an elite dungeon and one far from a city (systems/loot/farLoot.js).
-// PARTY-LOOT (2026-10-14, Mac: "Shared base + personal bonus"): EVERY TERM OF THE ROLL IS AN ARGUMENT. A room's shared
-// base (systems/roomLoot.js) is this chain run on the room's dice and the room's terms - the party's level and gender in
-// `player`, Luck 50, RENOWN-LOOT's first stage - so nothing here may read the roller's page behind the caller's back:
-// the dice reach every draw (the table's, the kit's variant and its poison were Math.random), and `quarters`, `luck` and
-// `find` default to the roller's own (renownLootQuarters, the live Luck, legendaryFindMult) only when the caller names
-// none. `rejects`, when given, receives the pieces PLAIN-LOOT's keep let go - the personal bonus's own draw.
-export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, goldMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null } = {}) {
+// Every term of the roll is an argument. A room's shared base (systems/roomLoot.js) is this chain run on the room's dice
+// and terms (the party's level and gender in `player`, Luck 50, the first Renown stage), so nothing here may read the
+// roller's page behind the caller's back: the dice reach every draw, and `quarters`, `luck` and `find` default to the
+// roller's own only when the caller names none. `rejects`, when given, receives the pieces a plain foe's keep let go,
+// for the personal bonus. `onRoll` keeps each piece's roll for Magic Find (loot/magicFind.js); a base names none.
+export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, goldMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null, onRoll = rememberRoll } = {}) {
   const itemChanceScale = (isHumanoid(entity) ? HUMANOID_LOOT_ITEM_SCALE : 1) * lootDropMult;
   const ease = quarters;   // RENOWN-LOOT: the roller's Renown, read once for the keep and the ladder alike (PARTY-LOOT: the caller's terms)
   const ownParts = isOnlinePage();   // online a body carries its own parts and its ground's herb (systems/loot/foeParts.js)
@@ -179,7 +184,7 @@ export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Mat
   // and carries at most its cap, gold included; the stamp rides the entity so the death's handlers are capped too
   const plain = plainFoeLootRule(entity, basics);
   if (plain) entity.lootCap = plain.cap;
-  rollCorpseLoot(entity, basics, { rolls, luck, find, qualityMult: lootQualityMult, weights: plain?.plainLadder ? plainFoeRarityWeights(ease) : null, level: lootGateLevel(player) });   // PARTY-LOOT: the caller's Luck and finders; AUDIT UPDATE L4: and its level (LOOT-GATE) - a scene's first foes are rolled before any host frame; MENTOR2: a mentor's real one
+  rollCorpseLoot(entity, basics, { rolls, luck, find, onRoll, qualityMult: lootQualityMult, weights: plain?.plainLadder ? plainFoeRarityWeights(ease) : null, level: lootGateLevel(player) });   // PARTY-LOOT: the caller's Luck and finders; AUDIT UPDATE L4: and its level (LOOT-GATE) - a scene's first foes are rolled before any host frame; MENTOR2: a mentor's real one
   capFoeLoot(entity);
   entity.items = richerGold(entity.items, goldMult);   // after the cap, which folds the gold and keeps it whole
   if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);   // a herb of the ground its room's roll names, none outside one
@@ -194,9 +199,9 @@ export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Mat
  *  each piece PLAIN-LOOT's keep let go at the base's stage (`rejects`) kept at the step between the two keeps
  *  (roomLoot.js bonusShare - the base's keep and the bonus's together the player's own), the supplies' share above the
  *  base's for a foe with a table, then the plain ladder at the player's Luck, finders and stage, the sigils at the
- *  fight's count, and the cap's room above the base (`lootCap` less the base's counted pieces - a shaft never counted).
- *  A deep PILE's: the supplies' share alone (it has no keep). Answers the pieces, none of them the room's. */
-export function rollRoomBonus({ rolls, player, pile = false, deepPile = false, rejects = [], basics = null, mobileType = null, champion = null, level = 1, lootCap = null, baseItems = [], fighters = 1 }) {
+ *  fight's count, the player's `magicFind` as the foe died, and the cap's room above the base (`lootCap` less the
+ *  base's counted pieces). A deep pile's: the supplies' share alone. Answers the pieces, none of them the room's. */
+export function rollRoomBonus({ rolls, player, pile = false, deepPile = false, rejects = [], basics = null, mobileType = null, champion = null, level = 1, lootCap = null, baseItems = [], fighters = 1, magicFind = 0 }) {
   const own = renownLootQuarters();
   let pieces = [];
   if (!pile) {
@@ -206,7 +211,7 @@ export function rollRoomBonus({ rolls, player, pile = false, deepPile = false, r
     if (key && key !== '-') rollBonusSupplies(pieces, 'enemy', ROOM_BASE_QUARTERS, own, rolls);   // addEnemyLootExtras' own gate: a foe with a table
     if (pieces.length) {
       const body = { items: pieces, level, mobileType, champion };
-      rollCorpseLoot(body, basics, { rolls, luck: lootLuck(player), weights: Number.isInteger(lootCap) ? plainFoeRarityWeights(own) : null });
+      rollCorpseLoot(body, basics, { rolls, luck: lootLuck(player), magicFind, weights: Number.isInteger(lootCap) ? plainFoeRarityWeights(own) : null });
       pieces = body.items;
     }
   } else if (deepPile) rollBonusSupplies(pieces, 'pile', ROOM_BASE_QUARTERS, own, rolls);
@@ -331,13 +336,19 @@ export function tallySwingSkills(player, weapon, weight = 1) {
 const _swingTallyCarry = new WeakMap();
 
 // ---- FormulaHelper.CalculateBackstabChance (FormulaHelper.cs:975-990) ----
+/** Whether a blow at a foe is one from behind: a blow from the player's own smoke is, whichever way the foe faces, and
+ *  none at a Watchful revenant is. */
+const isFromBehind = (player, isFacingAway, foe) => backstabCounts(isFacingAway || strikesFromSmoke(player), foe);
 /** The Backstabbing a blow at a foe's back adds from (combat/backstabLaw.js), as the sheet shows it, or 0 off its back.
- *  The tally is inside the read, as in DFU, so every back-facing blow counts a Backstabbing use. */
+ *  The tally is inside the read, as in DFU, so every such blow counts a Backstabbing use. */
 export function backstabSkillOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
-  if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
+  if (!isFromBehind(player, isEnemyFacingAwayFromPlayer, foe)) return 0;
   tallySkill(player, SKILLS.Backstabbing, 1);
   return displaySkillValue(player, SKILLS.Backstabbing);
 }
+/** The same Backstabbing with no use counted, for a technique's later hits on an enemy it has struck. */
+export const backstabSkillSeen = (player, isEnemyFacingAwayFromPlayer, foe = null) =>
+  isFromBehind(player, isEnemyFacingAwayFromPlayer, foe) ? displaySkillValue(player, SKILLS.Backstabbing) : 0;
 
 // ---- GetBonusOrPenaltyByEnemyType, the PlayerEntity arm (FormulaHelper.cs:1037-1053) ----
 /** DFU: `else if (target is PlayerEntity)` -> Undead when the player
@@ -668,7 +679,7 @@ export function applyDamageToNonPlayer(attacker, target, {
   // Every pool seeds its striker's melee timer from the same field
   // (`new EnemyAttack({ ..., reflexes: playerEntity.reflexes })`), so
   // the value the game holds is already on the attacker's record.
-  const damage = calculateAttackDamage(aEnt, tEnt, { weapon, rolls, playerReflexes: attacker.attack?.reflexes ?? null, onInflictPoison, say });
+  const damage = swornElementBlow(aEnt, tEnt, calculateAttackDamage(aEnt, tEnt, { weapon, rolls, playerReflexes: attacker.attack?.reflexes ?? null, onInflictPoison, say }));
   // :316-317 - the ATTACKER's normal-power concealment breaks on a
   // landed blow, whoever it landed on.
   if (damage > 0 && attacker.breakConcealment) attacker.breakConcealment();
@@ -859,7 +870,7 @@ export function tellCues(f, audio, hearing = 1, now = tacticsNow()) {
     c.land = (landed && c.blow.kind !== 'aimed' && c.blow.kind !== 'pyre' && (ai._blowHold === false || ai._blowHold === 'spent'))   // TELL4: a miss strikes too, then stands spent; TELL6d: a shot strikes nothing - its arrow flies; RVN5: nor a pyre - its blast is its cast's sound
       || c.blow.cut != null;   // TELL5: a cut feint's plain blow sounds at its strike
     // TELL4 (6.2): a perfect dodge - the bright parry ring, at the landing
-    if (landed && ai._perfectAt != null && ai._perfectAt >= c.blow.land - 1e-6) { play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); }   // TELL9: and says so
+    if (landed && ai._perfectAt != null && ai._perfectAt >= c.blow.land - 1e-6) { play(SOUND.Parry6, TELL.PERFECT_PITCH); showWord(HIT_TAGS.perfect, 'perfect'); _playerFight?.dodged(f); }   // TELL9: and says so
     c.blow = null;
   }
   if (c.land && (f.mobile?.meleeSeq ?? 0) !== c.seq) {
@@ -895,11 +906,18 @@ export function foeMeleeReaches(foeAi, feet) {
   return blowConnects(foeAi, meleeHitConnects(foeAi._dist, foeAi.inSight, withinYaw(foeAi.yaw, dx, dz, MELEE_HIT_YAW_DEG)));
 }
 
+/** Who hears of the player's frame, and of a blow the player stepped out of at the last moment, or null.
+ *  @type {{ frame: (motor: any, entity: any) => void, dodged: (foe: any) => void } | null} */
+let _playerFight = null;
+/** The one listener of the player's own fight (scenes/specialGemHost.js); null for none. */
+export function setPlayerFightListener(listener) { _playerFight = listener; }
 /** TELL6e: the player's frame, in every host before its motor's update - the queued landings applied (the motor's
  *  push, rattle and knockdown, the camera's dip) and a bleed's tick through the host's own `hurt(n)`. */
 export function playerBlowFrame({ motor = null, entity = null, shake = null, hurt = null } = {}) {
   drainBlowEffects({ motor, entity, shake });
   if (entity && hurt) tickBleed(entity, hurt);
+  if (entity) { payFuse(entity); payRecovery(entity); payWounds(); }
+  _playerFight?.frame(motor, entity);
 }
 
 // ---- TELL6d: THE AIMED SHOT'S LOOSE (bible/12-Enhanced-AI/Feud-Arc.md section 8.1) ----

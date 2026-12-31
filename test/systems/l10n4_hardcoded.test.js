@@ -31,6 +31,7 @@ const HARDCODED = {
   'src/scenes/delve/delveLab.js': 18,   // DELVE II DLV5-6: the curated blocks' lab panel (the bench's `?dungeon=lab`; a lab's module, moved from src/tools/ to stand with the bench a played page boots - AUDIT ANTICHEAT A2's premise) - a designer's tool, never the game's
   'src/scenes/staffDragonHost.js': 6,   // DRAGON-RIDE: /dragon's answers, said to the Admin alone, as the staff commands' own (world.js runStaffCommand); DRAGON-BLUE: and the look changed in the saddle
   // the toybox: a developer's own window, popups, forge and answers, never a player's, as the staff commands' are
+  'src/net/specialGemLaw.js': 23,   // the special gems' item names, English as every item template's name is
   'src/net/toyboxGrant.js': 8,
   'src/scenes/toyboxHost.js': 2,
   'src/scenes/toyboxWorld.js': 1,
@@ -62,7 +63,7 @@ const HARDCODED = {
   'src/combat/rriEnemyEquipment.js': 9,
   'src/combat/shieldWidgetAssets.js': 1,
   'src/combat/siegeCombat.js': 2,
-  'src/combat/technique/techniqueRoster.js': 16,
+  'src/combat/technique/techniqueRoster.js': 19,   // the techniques' names, as gear shows them in every language, and the older phrases
   'src/combat/techniques.js': 15,
   'src/combat/weapon/weaponRig.js': 1,
   'src/combat/weapon/weaponWidgetAssets.js': 1,
@@ -153,7 +154,9 @@ const HARDCODED = {
   'src/net/marksBook.js': 18,
   'src/net/mixLaw.js': 1,   // a mixed potion's own name, "Potion of" its first effect - the law's English, which the account service reads too
   'src/net/mixTables.js': 177,   // the alchemy effects' and ingredients' names - the law's English (the account service and the game read it alike), owed its localization with the Potion Maker's text; +16, the apparatus' names, each its template row's canonical name as an ingredient's is
+  'src/net/unknownGemLaw.js': 4,   // the four Unknown Gems' names, read as an item template's name is (systems/item/itemInfo.js templateText), as the graded gems' are
   'src/net/motherlodeBook.js': 5,
+  'src/net/socketLaw.js': 6,   // the six Socket Kits' names, read as an item template's name is (systems/item/itemInfo.js templateText)
   'src/net/nameFilter.js': 4,
   'src/net/noticeBook.js': 18,
   'src/net/npcChapterLaw.js': 80,
@@ -161,14 +164,14 @@ const HARDCODED = {
   'src/net/oneSeat.js': 3,
   'src/net/peer/peerBodies.js': 5,
   'src/net/postLaw.js': 1,
-  'src/net/professionLaw.js': 114,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
+  'src/net/professionLaw.js': 118,   // the Ore and Gem Prospector's and Surveyor's names, two words where they were one, as every choice's is its row's; the two leathers of Brigandine, named by their rows as every leather is; FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
   'src/net/raid/raidClaims.js': 5,
   'src/net/realm/ownedFields.js': 2,   // the hub's two ownMode refusals - a developer's words at the hub, never a player's
   'src/net/realm/pieceBook.js': 14,   // why the home kept a piece unproved, in words for the home's log - a developer's, never a player's
   'src/net/realm/questBook.js': 3,   // what a quest step still wants, in words for the home's log - never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
-  'src/net/recipeLaw.js': 108,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
+  'src/net/recipeLaw.js': 112,   // the mail's and the Brigandine's paired pieces, named by their templates; SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
   'src/net/relayCfg.js': 3,
   'src/net/renown.js': 2,
   'src/net/royalLink.js': 10,
@@ -240,6 +243,7 @@ const HARDCODED = {
   'src/render/gate/gatePass.js': 7,
   'src/render/gate/gateTelegraph.js': 5,
   'src/render/gate/gateVeil.js': 1,
+  'src/render/gemFx/gemFxPass.js': 4,   // the special gems' pass - GLSL the scan reads as prose (`in vec2`), as every pass's
   'src/render/heatHaze.js': 2,
   'src/render/ketch/ktGaugePass.js': 1,   // KETCH-LOOK KL3: its vertex stage's source, as every pass's
   'src/render/killFx.js': 1,   // STOREFRONT: the kill effects' particle vertex stage - GLSL the scan reads as prose (`in vec2`), as every pass's
@@ -346,7 +350,7 @@ const HARDCODED = {
   'src/scenes/oceanHolesAbyss.js': 3,
   'src/scenes/oceanHolesHost.js': 7,
   'src/scenes/portHost.js': 21,
-  'src/scenes/professionsHost.js': 33,   // HOST-SPLIT PROFESSIONS: moved verbatim out of world.js
+  'src/scenes/professionsHost.js': 26,
   'src/scenes/quest/questProvinceSites.js': 3,   // AUDIT RELEASE R2-5b: the Imperial City plan's three fills (PLAN_FILL_NAMES - City Isle, Lake Rumare, Rumare Shore) - proper names its law compares a slice's name against, never shown, as imperialCity.js's own
   'src/scenes/riteHost.js': 5,
   'src/scenes/roadStands.js': 2,
@@ -428,7 +432,7 @@ const HARDCODED = {
   'src/systems/eliteGates/egFind.js': 1,
   'src/systems/eliteGates/egLordArms.js': 8,
   'src/systems/eliteGates/egSpoils.js': 8,
-  'src/systems/enchanting.js': 7,
+  'src/systems/enchanting.js': 6,
   'src/systems/enchantmentCatalogue.js': 65,
   'src/systems/enemyExpansion/dexTableText.js': 5,   // DEX0: the mod's tables as text, verbatim (data, read by its own parser). AUDIT DEX A6: the fifty enemies' names among it are the game's own English (the Foes table's keys, the save); a player reads them through enemyExpansion/dexNames.js, in the player's language (getLocalizedEnemyName's custom arm), where DFU shows a custom enemy's English in every language
   'src/systems/enemyExpansion/mudexTableText.js': 2,   // MUDEX1: MUDEX's two tables as text, verbatim (data, read by DEX's parser) - its classic lines' names ("Sabertooth Tiger") are a classic row's properties, never shown; its enemies' names are DEX's
@@ -483,10 +487,14 @@ const HARDCODED = {
   'src/systems/livingWorld/people.js': 10,
   'src/systems/livingWorld/trips.js': 1,
   'src/systems/localeCatalog.js': 3,
+  'src/systems/loot/affixShape.js': 24,   // the words a piece takes from an attribute, stored on it: the ladder's own, moved here whole for the per cent line that shares them
   'src/systems/loot/loot.js': 2,
+  'src/systems/loot/imprintGem.js': 1,   // the Imprint Gem's name, its item template's: the one a player reads names its power, through t()
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
-  'src/systems/loot/lootRarity.js': 249,
+  'src/systems/loot/lootRarity.js': 225,
+  'src/systems/loot/toolAffixes.js': 1,   // a Legendary tool's proper name, as every Legendary's in the ladder
+  'src/systems/loot/supportAffixes.js': 3,   // the names a piece takes from the languages' affix, stored on it as the ladder's other name words are
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,
   'src/systems/lycanthropy.js': 3,
@@ -522,7 +530,7 @@ const HARDCODED = {
   'src/systems/portPlaces.js': 8,
   'src/systems/portalStone.js': 21,   // PORTAL-BULK: -2, the counter's offer and its sale's line through t() (portal.buy.ask, portal.buy.bought - their plurals the count's)
   'src/systems/potionRecipes.js': 15,
-  'src/systems/professions/profItems.js': 36,   // AUDIT FB1021 (merged onto FB1020h's DEX-HIDES): 'Mudcrab Chitin' a mass, as the Scorpion's
+  'src/systems/professions/profItems.js': 38,   // AUDIT FB1021 (merged onto FB1020h's DEX-HIDES): 'Mudcrab Chitin' a mass, as the Scorpion's
   'src/systems/professions/profTemplates.js': 1,
   'src/systems/quest/actions.js': 11,
   'src/systems/quest/machine.js': 1,
@@ -606,7 +614,7 @@ const HARDCODED = {
   'src/systems/travel/travelPace.js': 5,
   'src/systems/travel/travelPathMode.js': 3,
   'src/systems/travel/travelViewFilters.js': 7,   // HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (MAP-PLAYERS: +1, the Players switch's tip)
-  'src/systems/tutorialCatalogue.js': 213,   // RPT1026-QUESTS BOUNTY-WAY: +1, the bounties page rewritten - its old words held "return", which the scan reads as code, so they were never counted; the catalogue is English, as every page's
+  'src/systems/tutorialCatalogue.js': 206,   // RPT1026-QUESTS BOUNTY-WAY: +1, the bounties page rewritten - its old words held "return", which the scan reads as code, so they were never counted; the catalogue is English, as every page's
   'src/systems/uiSkin.js': 1,
   'src/systems/upkeep/upkeepItemRows.js': 3,   // DRAGON5c: Dwarven Oil's row name - English, as every custom row's is (dragonMount.js)
   'src/systems/upkeep/upkeepRuntime.js': 8,
@@ -664,7 +672,7 @@ const HARDCODED = {
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
-  'src/ui/credits.js': 82,   // +2, the Poker Table's title and the skull's artist, each its own name
+  'src/ui/credits.js': 87,   // the gem veins' rock, the Poker Table, the skull's artist, the two icon sets and their artists, each its own name
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,
   'src/ui/decorPanel.js': 96,
@@ -761,12 +769,12 @@ const HARDCODED = {
   'src/ui/peerMenuBindCard.js': 5,
   'src/ui/pixelDial.js': 1,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/pixelifyFive.js': 2,
-  'src/ui/playerBadge.js': 56,   // the Master Alchemist's title in words, beside the other Masters'; WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
+  'src/ui/playerBadge.js': 57,   // the Master Alchemist's and the Master Jeweler's titles in words, beside the other Masters'; WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
   'src/ui/playerHistory.js': 1,
   'src/ui/plus/plusPad.js': 18,
   'src/ui/plus/plusPadBinds.js': 31,   // TECH-KEY2: +1, the signature key's bind row, beside the technique's
   'src/ui/prisonScreen.js': 1,
-  'src/ui/professions/profPages.js': 26,   // AUDIT FB1031 III I2: the bench bar's Put everything in and its answer line through t(); FB1020c ONE-SAVE: the kept words, moved here from the world host; REFORGE-REPLACE: the Reforge with Essence's two words through t(); STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/professions/profPages.js': 25,   // AUDIT FB1031 III I2: the bench bar's Put everything in and its answer line through t(); FB1020c ONE-SAVE: the kept words, moved here from the world host; REFORGE-REPLACE: the Reforge with Essence's two words through t(); STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/profileBadge.js': 4,
   'src/ui/profileIcons.js': 4,   // WITCH1: the four profile icons' names (ICON_TEXT) - the badge's words, as playerBadge.js's titles and auras
   'src/ui/profileWindow.js': 14,
@@ -776,7 +784,7 @@ const HARDCODED = {
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 78,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,
@@ -851,7 +859,7 @@ const HARDCODED = {
   'src/world/outdoors.js': 2,
   'src/world/passiveFish.js': 5,
   'src/tools/floraPlayground.js': 2,   // SKYRIM-FLORA playground: status lines for artists on /2d-playground - never a player's
-  'src/world/eliteGates/pseudoArchives.js': 61,   // +1, the home card table's row (HOME_CARD_TABLE_ARCHIVE); +1, the respec scrolls' row (SCROLL_ARCHIVE) - the registry's own words for a developer; AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
+  'src/world/eliteGates/pseudoArchives.js': 65,   // +1, the crafting goods' pictures' row (GOODS_PICTURE_ARCHIVE); +1, the woods' pictures' row (WOOD_PICTURE_ARCHIVE); +1, the gem veins' and the Amber Trees' row (GEM_NODE_ARCHIVE); +1, the gems' pictures' row (GEM_PICTURE_ARCHIVE); +1, the home card table's row (HOME_CARD_TABLE_ARCHIVE); +1, the respec scrolls' row (SCROLL_ARCHIVE) - the registry's own words for a developer; AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
   'src/world/superDungeon/sdDungeon.js': 6,
   'src/world/superDungeon/sdRealm.js': 10,
   'src/world/spawnedDungeons.js': 3,

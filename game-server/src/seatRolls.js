@@ -5,7 +5,7 @@
 // their powers in every worker that rolls. A foe's blow at a seat runs through here too, its scale held out.
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
-import { asLootSeat, lootSeatMemory, lootStrikeKept } from '../../src/systems/loot/lootPowers.js';
+import { asLootSeat, lootBlocked, lootSeatMemory, lootStrikeKept } from '../../src/systems/loot/lootPowers.js';
 import { asSetSeat, setSeatMemory, setStrikeKept } from '../../src/systems/sigil/sigilSetPowers.js';
 import { asSeated } from '../../src/systems/ownPowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
@@ -13,6 +13,7 @@ import { dodgingWord } from '../../src/combat/dodgeRoll.js';
 import { GS_HARM_ARMOUR_MAX, GS_HARM_DODGING } from '../../src/net/gsWire.js';
 import { beforeArmourTimes } from '../../src/combat/hitBeforeArmour.js';
 import { seatThreatOf } from './seatChallenge.js';
+import { carryGemState } from '../../src/systems/specialGems/gemState.js';
 
 /** Each sheet's memory of its powers, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
@@ -35,6 +36,7 @@ function memoryOf(sheet) {
 export function memoryCarried(from, to) {
   const memory = from && to && from !== to ? memories.get(from) : null;
   if (memory) memories.set(to, memory);
+  carryGemState(from, to);
 }
 
 /** `sheet` has struck `target` no blow yet: First Blood, on a body one stand-in plays from fight to fight. */
@@ -162,6 +164,17 @@ export function rollAtSeatHeard(entity, seat, roll) {
 export function dodgingWords(resolution, landed) {
   const word = dodgingWord(resolution, landed);
   return word ? { dw: GS_HARM_DODGING[/** @type {'dodge'|'graze'} */ (word)] } : {};
+}
+
+/**
+ * A `harm` frame's word for a foe's blow that the seat's shield blocked (`bl`), which arms Shield Counter in the seat's
+ * own memory here, and in the page's as it reads the word.
+ * @param {any} seat @param {any} resolution the blow's resolution (rollAtSeatHeard)
+ */
+export function blockWords(seat, resolution) {
+  if (!resolution?.shieldBlocked) return {};
+  asSeat(seat.sheet, () => lootBlocked(seat.sheet));
+  return { bl: 1 };
 }
 
 /**

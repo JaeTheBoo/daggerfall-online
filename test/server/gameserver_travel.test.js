@@ -11,7 +11,7 @@ import { PlaceCauses } from '../../game-server/src/placeCause.js';
 import { tripFrame, onTripLine } from '../../game-server/src/seatTrip.js';
 import { carryIn } from '../../game-server/src/seatEvents.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { asksAllowed, ASKED_PER_WINDOW, ASKED_WINDOW_MS, ASKED_RENEW_M, ASKED_MOVING_SETS, LED_ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
+import { asksAllowed, ASKED_PER_WINDOW, LED_ASKED_PER_WINDOW, ASKED_WINDOW_MS, ASKED_RENEW_M, ASKED_MOVING_SETS, LED_ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
@@ -136,17 +136,17 @@ test('travel: a room with no walls lets a body that moved ask for a whole standi
   for (const at of [BAY, PAST_BAY]) {
     const asked = (dx) => [{ at: 0, feet: [...at] }, { at: 1, feet: [at[0] + dx / 2, 0, at[2]] }];
     const now = (dx) => [at[0] + dx, at[1], at[2]];
-    assert.equal(asksAllowed(true, [], now(0)), ASKED_PER_WINDOW, 'no ask yet');
-    assert.equal(asksAllowed(true, asked(0), now(0)), ASKED_PER_WINDOW, 'a body that stands still');
-    assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX);
-    assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M / 2)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX / 2);
-    const most = ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX;
+    assert.equal(asksAllowed(true, [], now(0)), LED_ASKED_PER_WINDOW, 'no ask yet');
+    assert.equal(asksAllowed(true, asked(0), now(0)), LED_ASKED_PER_WINDOW, 'a body that stands still');
+    assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M)), LED_ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX);
+    assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M / 2)), LED_ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX / 2);
+    const most = LED_ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX;
     assert.equal(asksAllowed(true, asked(0), now(ASKED_MOVING_SETS * ASKED_RENEW_M)), most);
     assert.equal(asksAllowed(true, asked(0), now(100 * ASKED_RENEW_M)), most, 'a body placed 12 km on earns no more');
-    assert.equal(asksAllowed(true, asked(0), [at[0], at[1] + 500, at[2]]), ASKED_PER_WINDOW, 'a climb crosses no ground');
-    assert.equal(asksAllowed(true, [{ at: 0, feet: null }, ...asked(0)], now(ASKED_RENEW_M)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX, 'from the first ask that knew where it stood');
-    assert.equal(asksAllowed(true, asked(ASKED_RENEW_M), now(0)), ASKED_PER_WINDOW, 'back where it began');
-    assert.equal(asksAllowed(true, asked(0), null), ASKED_PER_WINDOW, 'a body not told');
+    assert.equal(asksAllowed(true, asked(0), [at[0], at[1] + 500, at[2]]), LED_ASKED_PER_WINDOW, 'a climb crosses no ground');
+    assert.equal(asksAllowed(true, [{ at: 0, feet: null }, ...asked(0)], now(ASKED_RENEW_M)), LED_ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX, 'from the first ask that knew where it stood');
+    assert.equal(asksAllowed(true, asked(ASKED_RENEW_M), now(0)), LED_ASKED_PER_WINDOW, 'back where it began');
+    assert.equal(asksAllowed(true, asked(0), null), LED_ASKED_PER_WINDOW, 'a body not told');
     assert.equal(asksAllowed(false, asked(0), now(10 * ASKED_RENEW_M)), ASKED_PER_WINDOW, 'a room with walls');
   }
 });
@@ -168,7 +168,7 @@ test('travel: a room with no walls takes a moving bodyâ€™s asks past the windowâ
     }
     return said;
   };
-  assert.deepEqual(await asks(ASKED_PER_WINDOW + 1, 1000), [...Array(ASKED_PER_WINDOW).fill('stood'), 'too many asks'], 'standing still');
+  assert.deepEqual(await asks(LED_ASKED_PER_WINDOW + 1, 1000), [...Array(LED_ASKED_PER_WINDOW).fill('stood'), 'too many asks'], 'standing still');
   seat.shadow.motor.pos[0] += ASKED_RENEW_M;
   assert.deepEqual(await asks(LED_ASKED_STANDING_MAX + 1, 2000), [...Array(LED_ASKED_STANDING_MAX).fill('stood'), 'too many asks'], `${ASKED_RENEW_M} m on`);
   // still there when the asks made before it moved age out: the window's first ask stood where it stands now
@@ -178,7 +178,7 @@ test('travel: a room with no walls takes a moving bodyâ€™s asks past the windowâ
   const later = 5000 + 2 * ASKED_WINDOW_MS;
   assert.deepEqual(await asks(1, later), ['stood']);
   seat.shadow.motor.pos[0] -= 10 * ASKED_RENEW_M;
-  const most = ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX - 1;
+  const most = LED_ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX - 1;
   assert.deepEqual(await asks(most + 1, later + 1), [...Array(most).fill('stood'), 'too many asks'], `${10 * ASKED_RENEW_M} m on`);
 });
 

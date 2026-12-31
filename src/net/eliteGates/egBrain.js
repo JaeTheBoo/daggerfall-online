@@ -122,6 +122,7 @@ import { egFairNew, egFairPose, egFairOk, EG_FAIR_WORDS, egFairRefuses, egFairCr
 import { egCompanyTag, EG_SHARE_WHOLE, EG_MEASURES, EG_MEASURE_MAX } from './egReceipt.js';   // EG-ZA: the company, the share and the measures a receipt carries
 import { judgePlace } from '../bossRef.js';
 import { bodyStruck, bodySaid, bodyHealed, bodyLife } from '../bossBody.js';
+import { APOTHECARY_MOST } from '../../systems/loot/supportRules.js';   // the most gear adds to a potion - it imports nothing
 import { PVP_VITALS, potionHealAt } from '../wild/pvpVitals.js';   // AUDIT POTION-MIGHT C2: the potion clock's 15 s and a Heal True's most, the relay's own
 // EG-ZB (2026-10-12; sections 8.2, 11.7, 19 and 21): THE LEGION HUNTS - the fight ground and the walk graph (net/eliteGates/egWalkGraph.js),
 // the span's legion, the hunt, the census's drains and its Vestiges, who a place's blow caught
@@ -2556,14 +2557,15 @@ export function egCountHeals(B, frames, now, line, enforce = EG_BODY_ENFORCE) {
   }
 }
 /** AUDIT POTION-MIGHT C2 (section 17.4) - A HEALTH POTION DRUNK (`pot`): the count believes the most a Heal True heals at the
- *  member's level (net/wild/pvpVitals.js potionHealAt), once in the clock's 15 s (`m.pot`, the room's own clock), as an
+ *  member's level (net/wild/pvpVitals.js potionHealAt) with the most its gear can add, which the room cannot see, once in the clock's 15 s (`m.pot`, the room's own clock), as an
  *  ally's heal is believed - outside the member's own budget, which a potion every 15 s outran. A word in the clock's 15 s,
  *  or from a member not counted alive, is no heal. Answers the share believed. */
 export function egPotion(B, sub, now, line, enforce = EG_BODY_ENFORCE) {
   const m = B.mem[sub];
   if (!m || !m.in || !m.alive || m.home || B.end || now - (m.pot ?? -Infinity) < PVP_VITALS.potionMs) return 0;
   m.pot = now;
-  return bodyHealed(m, potionHealAt(m.lv) / healRef(m.lv) / egCountWhole(m.vs), now, line, { enforce });
+  const most = potionHealAt(m.lv) * (1 + APOTHECARY_MOST / 100);
+  return bodyHealed(m, most / healRef(m.lv) / egCountWhole(m.vs), now, line, { enforce });
 }
 /** EG-H1 - A MEMBER'S OWN WORD OF ITS BODY (`vt`, thousandths - net/bossBody.js bodySaid, INT15's pace): a mend it claims
  *  believed out of its budget; from a member the breach does not count alive, not heard. EG-ZI: a word under

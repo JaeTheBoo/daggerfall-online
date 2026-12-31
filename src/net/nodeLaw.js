@@ -13,13 +13,14 @@ import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, MAX_MAP_PIXEL_X, MAX_MAP_PIXE
 import { SEASONS, seasonValue, dateFromClassicMinutes } from '../systems/gameDate.js';
 import {
   herbKey, materialOf, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
-  DEEP_DELVER_MULT, GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
+  GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
   HIDE_YIELD, ACT_YIELD_MAX, PART_CHANCE, BUTCHERY,
   PEARL, SLAUGHTERFISH_SCALES, SCHOOL_FISH, FISH_CHANCE,   // PROF8
 } from './professionLaw.js';
 import { MARCH_REGIONS, isMarch } from './kingdomLaw.js';
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
 import { richness } from './provinceNodes.js';
+import { PROSPECTOR_VEINS } from './miningPerks.js';
 import { regionalDraws, regionHerbs, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { HERB_TABLES, VEIN_TABLES, WOOD_TABLES, SURFACE_WEIGHT_SCALE, COMMON_DEFAULTS } from './commonNodes.js';
 import { NODE_TIER_WEIGHTS, UNREAD_HERB_TIER, PINE_WOOD, PINE_SHARE, drawEntry, drawHerb, herbDrawsOn, needsPine } from './commonDraws.js';
@@ -34,27 +35,24 @@ export const NODE_SALT = 0x5e3d;
 /** The salt a region's Court writs are drawn with. */
 export const WRIT_SALT = 0x3c17;
 /** A node's kind, as its id and its hash write it. A dungeon's vein is its own kind: its id names a dungeon, not a
- *  pixel (PROF2). */
-export const NODE_KINDS = Object.freeze({ tree: 1, herb: 2, vein: 3, boulder: 4, dvein: 5 });
+ *  pixel. 6 is a school of fish's (SCHOOL_KIND). The last three are the gems' (gemNodes.js). */
+export const NODE_KINDS = Object.freeze({ tree: 1, herb: 2, vein: 3, boulder: 4, dvein: 5, gemvein: 7, ambertree: 8, dgemvein: 9 });
 
 // ─── HOW MANY (PROF0 6) ──────────────────────────────────────────────
 
 const counts = (tree, herb, vein, boulder) => Object.freeze({ tree, herb, vein, boulder });
-/** A wilderness pixel's nodes a day, by climate. The sea has none (Fishing's alone). BOULDERS (FIELD BUGS 2026-10-01, the
- *  service's acct47): the boulders 3 / 4 / 5 where they were 1 / 2 / 3 - a field's pieces hold one on each side now.
- *  MORE-NODES (2026-10-02, Mac: "increase all profession nodes", "Double"; acct48): the trees, the herb patches and the
- *  veins twice what they were - the walk between nodes halves (CAP-OFF: and with no day's cap, the nodes and the walk
- *  between them are the day's whole bound). */
+/** A wilderness pixel's nodes a day, by climate. The sea has none (Fishing's alone). No day's cap stands on a gatherer, so
+ *  these and the walk between them are what bounds a day's harvest. The gem veins' own counts (gemTables.js) follow them. */
 export const NODE_COUNTS = Object.freeze({
-  [CLIMATES.Woodlands]: counts(12, 8, 4, 3),
-  [CLIMATES.MountainWoods]: counts(10, 6, 6, 4),
-  [CLIMATES.Mountain]: counts(4, 4, 12, 5),
-  [CLIMATES.HauntedWoodlands]: counts(8, 8, 4, 3),
-  [CLIMATES.Swamp]: counts(6, 10, 2, 0),
-  [CLIMATES.Rainforest]: counts(12, 10, 2, 0),
-  [CLIMATES.Subtropical]: counts(8, 8, 4, 3),
-  [CLIMATES.Desert]: counts(0, 6, 10, 5),
-  [CLIMATES.Desert2]: counts(0, 6, 10, 5),
+  [CLIMATES.Woodlands]: counts(6, 4, 2, 2),
+  [CLIMATES.MountainWoods]: counts(5, 3, 3, 2),
+  [CLIMATES.Mountain]: counts(2, 2, 6, 3),
+  [CLIMATES.HauntedWoodlands]: counts(4, 4, 2, 2),
+  [CLIMATES.Swamp]: counts(3, 5, 1, 0),
+  [CLIMATES.Rainforest]: counts(6, 5, 1, 0),
+  [CLIMATES.Subtropical]: counts(4, 4, 2, 2),
+  [CLIMATES.Desert]: counts(0, 3, 5, 3),
+  [CLIMATES.Desert2]: counts(0, 3, 5, 3),
 });
 /** How many nodes of `kind` a pixel of `climate` holds a day. */
 export const nodeCount = (climate, kind) => NODE_COUNTS[climate]?.[kind] ?? 0;
@@ -165,15 +163,18 @@ export const bayRegionOk = (r) => Number.isSafeInteger(r) && r >= 0 && r < BAY_R
  *  the half hour of that roll after them (`w`). A dungeon's vein names its dungeon instead: `dvein:<id>:<day>:<slot>`.
  *  @param {{ kind: string, x: number, y: number, day: number, slot: number, w?: number }} node */
 export const nodeKey = ({ kind, x, y, day, slot, w }) => `${kind}:${x}:${y}:${day}:${slot}${w === undefined ? '' : `:${w}`}`;
-export const dveinKey = ({ dungeon, day, slot }) => `dvein:${dungeon}:${day}:${slot}`;
+export const dveinKey = ({ dungeon, day, slot }) => dungeonNodeKey('dvein', { dungeon, day, slot });
+/** A dungeon node's id: its kind (`dvein`, or a gem vein's `dgemvein`), its dungeon, its UTC day and its slot.
+ *  @param {string} kind @param {{ dungeon: number, day: number, slot: number }} node */
+export const dungeonNodeKey = (kind, { dungeon, day, slot }) => `${kind}:${dungeon}:${day}:${slot}`;
 /** PROF7: a body's id - `body:<day>:<id>`, the UTC day of the kill and twelve hex digits the killer's client drew at it
  *  (scenes/huntHost.js). Hunting is bounded, not witnessed (PROF0 6): the id is the client's word and the hour's writes
  *  and the day's rare hides its bound (CAP-OFF) - so it names no pixel, no dungeon and no foe, and the service reads
  *  none of it but the day. */
 export const bodyKey = ({ day, id }) => `body:${day}:${id}`;
 export const BODY_ID_RE = /^[0-9a-f]{12}$/;
-const NODE_KEY_RE = /^(tree|herb|vein|boulder):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
-const DVEIN_KEY_RE = /^dvein:(\d{1,10}):(\d{1,6}):(\d{1,2})$/;   // AUDIT TAMRIEL-WIDE C3: a dungeon past the Bay by its whole id
+const NODE_KEY_RE = /^(tree|herb|vein|boulder|gemvein|ambertree):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
+const DUNGEON_KEY_RE = /^(dvein|dgemvein):(\d{1,10}):(\d{1,6}):(\d{1,2})$/;   // AUDIT TAMRIEL-WIDE C3: a dungeon past the Bay by its whole id
 const BODY_KEY_RE = /^body:(\d{1,6}):([0-9a-f]{12})$/;
 /** PROF8: a haul's id - `haul:<x>:<y>:<day>:<id>`, the map pixel the net was cast from, its UTC day and twelve hex
  *  digits the angler's client drew at the cast (scenes/fishHost.js). Fishing is bounded, not witnessed (PROF0 6): the
@@ -197,10 +198,10 @@ export function parseNodeKey(s) {
     const [x, y, day] = [Number(h[1]), Number(h[2]), Number(h[3])];
     return pixelOk(x, y) && haulKey({ x, y, day, id: h[4] }) === s ? { kind: 'haul', x, y, day, id: h[4] } : null;
   }
-  const d = DVEIN_KEY_RE.exec(s);
-  if (d) {
-    const [dungeon, day, slot] = [Number(d[1]), Number(d[2]), Number(d[3])];
-    return dungeonOk(dungeon) && dveinKey({ dungeon, day, slot }) === s ? { kind: 'dvein', dungeon, day, slot } : null;
+  const inDungeon = DUNGEON_KEY_RE.exec(s);
+  if (inDungeon) {
+    const [kind, dungeon, day, slot] = [inDungeon[1], Number(inDungeon[2]), Number(inDungeon[3]), Number(inDungeon[4])];
+    return dungeonOk(dungeon) && dungeonNodeKey(kind, { dungeon, day, slot }) === s ? { kind, dungeon, day, slot } : null;
   }
   const m = NODE_KEY_RE.exec(s);
   if (!m) return null;
@@ -232,31 +233,43 @@ export function herbTableAt(climate, region, confirmed, tables = REGIONAL_DEFAUL
  * ONE HERB PATCH of a pixel's day: where it stands in the pixel (`u`, `v` in [0.04, 0.96]), its tier, its herb, and
  * whether the herb is out of season (a Seasonal Eye's alone). A patch draws one herb of its ground's (herbTableAt) by
  * its rarity's weight times its own (commonDraws.js drawHerb). A bare first draw draws again among what is in season -
- * but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
- * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean, tables?: RegionalTables }} p
+ * but a Seasonal Eye keeps the first draw, off-season. `rareShare` is what Rare spawns gave its roll. Null where the
+ * climate grows no herbs.
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean, tables?: RegionalTables, rareShare?: number }} p
  */
-export function herbPatch({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS }) {
+export function herbPatch({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
   const table = herbTableAt(climate, region, confirmed, tables);
   if (!table) return null;
   const season = daySeason(day);
   const u = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 2);
-  const first = drawHerb(table, unit('herb', x, y, seed, slot, 3));
+  const first = drawHerb(table, unit('herb', x, y, seed, slot, 3), rareShare);
   if (!first) return null;
   if (herbInSeason(first.herb, season)) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: false };
   if (seasonalEye) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: true };
-  const grown = drawHerb(table.filter((entry) => herbInSeason(entry.herb, season)), unit('herb', x, y, seed, slot, 5));
+  const grown = drawHerb(table.filter((entry) => herbInSeason(entry.herb, season)), unit('herb', x, y, seed, slot, 5), rareShare);
   return grown ? { slot, u, v, tier: grown.tier, herb: grown.herb, offSeason: false } : null;
 }
 /** Every herb patch of a pixel's day, slot 0 first - WW-C1: as many as nodeSlots says. */
-export function herbPatches({ x, y, day, seed = day, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS }) {
+export function herbPatches({ x, y, day, seed = day, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
   const n = nodeSlots('herb', { x, y, climate, region, confirmed });
   const out = [];
   for (let slot = 0; slot < n; slot++) {
-    const p = herbPatch({ x, y, day, seed, slot, climate, region, confirmed, seasonalEye, tables });
+    const p = herbPatch({ x, y, day, seed, slot, climate, region, confirmed, seasonalEye, tables, rareShare });
     if (p) out.push(p);
   }
   return out;
+}
+/**
+ * A rarer herb of the same ground than the one a patch stood, for Rare Finds: drawn by `u` as a patch draws, among those
+ * in season above `tier` and no rarer than `topTier`, the gatherer's own best. Null where the ground grows none.
+ * @param {{ day: number, climate: number, region: number | null, confirmed: boolean, tables?: RegionalTables, tier: number, topTier: number }} patch
+ * @param {number} u
+ */
+export function rarerHerb({ day, climate, region, confirmed, tables = REGIONAL_DEFAULTS, tier, topTier }, u) {
+  const season = daySeason(day);
+  const rarer = (herbTableAt(climate, region, confirmed, tables) ?? []).filter((entry) => entry.tier > tier && entry.tier <= topTier && herbInSeason(entry.herb, season));
+  return drawHerb(rarer, u);
 }
 
 // ─── THE VEINS (PROF0 4.1, 4.6, 4.7, 6, 23) ──────────────────────────
@@ -289,15 +302,19 @@ export function drawFromTable(table, u, v, cap = 7, scale = UNSCALED) {
   const drawn = drawEntry(table.map((key) => ({ material: key, tier: tierOfKey(key), weight: scale[key] ?? 1 })), u, v, cap);
   return drawn && { tier: drawn.tier, material: drawn.material };
 }
-/** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'). */
-export const veinSlots = ({ climate, region = null, confirmed = false }) => nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed });
+/** How many times as many veins stand for the miner. @param {boolean} prospector whether they are an Ore Prospector */
+const prospected = (prospector) => (prospector ? PROSPECTOR_VEINS : 1);
+/** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'), and
+ *  twice that for an Ore Prospector. */
+export const veinSlots = ({ climate, region = null, confirmed = false, prospector = false }) =>
+  nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed }) * prospected(prospector);
 /**
  * The regional material a node stands, if any: each of its ground's regional draws (regionalNodes.js regionalDraws),
  * highest tier first, on the node's own roll for that material. Null where every draw misses.
- * @param {'vein' | 'tree'} kind @param {{ x: number, y: number, seed: number, slot: number, climate: number, region: number | null, surveyed?: boolean, tables: RegionalTables }} p
+ * @param {'vein' | 'tree'} kind @param {{ x: number, y: number, seed: number, slot: number, climate: number, region: number | null, surveyed?: boolean, tables: RegionalTables, rareShare: number }} p
  */
-function regionalFind(kind, { x, y, seed, slot, climate, region, surveyed = false, tables }) {
-  for (const draw of regionalDraws(kind, climate, region, surveyed, tables)) {
+function regionalFind(kind, { x, y, seed, slot, climate, region, surveyed = false, tables, rareShare }) {
+  for (const draw of regionalDraws(kind, climate, region, surveyed, tables, rareShare)) {
     if (unit(kind, x, y, seed, slot, REGIONAL_ROLL_K + draw.index) < draw.chance) return draw;
   }
   return null;
@@ -305,17 +322,17 @@ function regionalFind(kind, { x, y, seed, slot, climate, region, surveyed = fals
 /**
  * ONE VEIN of a pixel's day: its law point (`u`, `v`), its tier and metal. On read ground its region's rare ores are
  * rolled first (regionalFind: `regional` true), then its climate's common table in `tables` (commonNodes.js). On ground
- * the game server could not read, only the common table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - a Surveyor's own vein
- * (Mining 100, professionLaw SURVEYOR) - finds them the tables' `surveyor` times as often. Null where the climate holds
- * no veins, or past the day's slots.
- * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean, tables?: RegionalTables }} p
+ * the game server could not read, only the common table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - an Ore Surveyor's
+ * own vein (miningPerks.js) - finds them the tables' `surveyor` times as often, and `rareShare` is what Rare spawns adds
+ * to that. Null where the climate holds no veins, or past the day's slots, of which a `prospector` has twice as many.
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, prospector?: boolean, surveyed?: boolean, tables?: RegionalTables, rareShare?: number }} p
  */
-export function vein({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, surveyed = false, tables = REGIONAL_DEFAULTS }) {
+export function vein({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, prospector = false, surveyed = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
   const table = /** @type {readonly import('./commonNodes.js').CommonMaterial[] | null} */ (climateTable('vein', climate, tables));
-  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;
+  if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed, prospector })) return null;
   const u = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 2);
-  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;
+  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables, rareShare }) : null;
   if (found) return { slot, u, v, tier: found.tier, material: found.material, regional: true };
   const d = drawEntry(table, unit('vein', x, y, seed, slot, 3), unit('vein', x, y, seed, slot, 4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER);
   return d ? { slot, u, v, tier: d.tier, material: d.material, regional: false } : null;
@@ -338,18 +355,18 @@ export function boulders(p) {
   for (let slot = 0; slot < nodeSlots('boulder', p); slot++) { const n = boulder({ ...p, slot }); if (n) out.push(n); }
   return out;
 }
-/** How many veins a dungeon holds on a day: 1 + hash % 4. */
-export const dungeonVeinCount = (dungeon, day) => 1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);
+/** How many veins a dungeon holds on a day: 1 + hash % 4, and twice that for an Ore Prospector. */
+export const dungeonVeinCount = (dungeon, day, prospector = false) => (1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX)) * prospected(prospector);
 /**
  * ONE DUNGEON VEIN of a day: its tier (3-6 by the weights), its metal, and where it stands - `marker` in [0, 1) picks
  * one of the dungeon's foe markers, `bearing` in [0, 2 pi) the ray's heading from it. A dungeon the server has not
  * confirmed draws over the deep veins' whole table, bounded by the account's four such veins a day (professionLaw.js
  * DEEP_UNCONFIRMED_PER_DAY). Only the climate's own ore (deepClimateOres) waits on the judge's reading of the dungeon's
  * place.
- * @param {{ dungeon: number, day: number, slot: number, climate: number, confirmed?: boolean }} p
+ * @param {{ dungeon: number, day: number, slot: number, climate: number, confirmed?: boolean, prospector?: boolean }} p
  */
-export function dungeonVein({ dungeon, day, slot, climate, confirmed = false }) {
-  if (!dungeonOk(dungeon) || slot >= dungeonVeinCount(dungeon, day)) return null;
+export function dungeonVein({ dungeon, day, slot, climate, confirmed = false, prospector = false }) {
+  if (!dungeonOk(dungeon) || slot >= dungeonVeinCount(dungeon, day, prospector)) return null;
   const table = confirmed ? dungeonVeinTable(climate) : DUNGEON_VEINS;
   const d = drawFromTable(table, unit('dvein', dungeon, 0, day, slot, 3), unit('dvein', dungeon, 0, day, slot, 4));
   if (!d) return null;
@@ -357,7 +374,7 @@ export function dungeonVein({ dungeon, day, slot, climate, confirmed = false }) 
 }
 export function dungeonVeins(p) {
   const out = [];
-  for (let slot = 0; slot < dungeonVeinCount(p.dungeon, p.day); slot++) { const n = dungeonVein({ ...p, slot }); if (n) out.push(n); }
+  for (let slot = 0; slot < dungeonVeinCount(p.dungeon, p.day, p.prospector); slot++) { const n = dungeonVein({ ...p, slot }); if (n) out.push(n); }
   return out;
 }
 
@@ -366,7 +383,7 @@ export function dungeonVeins(p) {
 /** The trees a map pixel of the Jungle of Bantha stands a day - the owner's area (world/jungle/banthaArea.js,
  *  bible/03-World/Bantha-Jungle.md): four times the richest woods' anywhere else, so the next tree stands about half as
  *  far. The area's, never the switch's: the service recomputes every tree from this law, and a room has one jungle. */
-export const JUNGLE_TREE_SLOTS = 48;
+export const JUNGLE_TREE_SLOTS = 24;
 /** How many trees a pixel's day holds: none where its climate grows no wood; the jungle's on its ground (each one
  *  standing - `tree`); else its climate's count (nodeSlots' - a forest province's richness on read ground). */
 export const treeSlots = ({ x, y, climate, region = null, confirmed = false, jungle = false }) => nodeSlots('tree', { x, y, climate, region, confirmed, jungle });
@@ -375,15 +392,15 @@ export const treeSlots = ({ x, y, climate, region = null, confirmed = false, jun
  * rolled first (regionalFind: `rare` true); then, in a forest whose common woods in `tables` hold no tier 1, PINE_SHARE
  * of its trees are Pine; else it draws over those woods (commonDraws.js drawEntry) - held to tier 2 on ground the game
  * server could not read, where a forest of rarer woods alone stands only its Pine. Null past the day's count
- * (treeSlots: the jungle's), or where no tree grows.
- * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean, tables?: RegionalTables }} p
+ * (treeSlots: the jungle's), or where no tree grows. `rareShare` is what Rare spawns adds to its rare woods' chance.
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean, tables?: RegionalTables, rareShare?: number }} p
  */
-export function tree({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, jungle = false, tables = REGIONAL_DEFAULTS }) {
+export function tree({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, jungle = false, tables = REGIONAL_DEFAULTS, rareShare = 0 }) {
   const table = /** @type {readonly import('./commonNodes.js').CommonMaterial[] | null} */ (climateTable('tree', climate, tables));
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= treeSlots({ x, y, climate, region, confirmed, jungle })) return null;
   const u = 0.04 + 0.92 * unit('tree', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('tree', x, y, seed, slot, 2);
-  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables }) : null;
+  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables, rareShare }) : null;
   if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };
   if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };
   const d = drawEntry(table, unit('tree', x, y, seed, slot, 3), unit('tree', x, y, seed, slot, 4), confirmed ? 7 : 2);
@@ -399,23 +416,25 @@ export function trees(p) {
 }
 /** A tree's base roll (the service's dice): 2 to 4 logs. */
 export const TREE_YIELD = Object.freeze([2, 4]);
-/** A TREE'S YIELD, in PROF0 6's order: the base roll; a march's +25%; the fraction a chance. The act moves no logs. */
-export function treeYield({ roll, march = false, tideMult = 1 }, chance) {
-  let y = roll;
+/** A TREE'S YIELD, in PROF0 6's order: the base roll and the tool's own share of it; a march's +25%; the fraction a
+ *  chance. The act moves no logs. */
+export function treeYield({ roll, march = false, tideMult = 1, yieldShare = 0 }, chance) {
+  let y = roll * (1 + yieldShare);
   if (march) y *= MARCH_MULT;
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   return Math.max(1, wholeYield(y, chance));
 }
 /**
  * A TREE'S FINDS (PROF0 4.2, 25): Resin one tree in four, on any ground; Heartwood a chance each Clean Cut (a Forester's
- * twice it), one at most, on ground the game server read. `dice()` the service's, a unit a call - the Resin's first.
+ * twice it), one at most, on ground the game server read. `findShare` is what Rare Finds adds to both chances. `dice()`
+ * the service's, a unit a call - the Resin's first.
  * @returns {{ resin: string|null, heartwood: string|null }}
  */
-export function treeFinds({ cuts, confirmed, forester = false }, dice) {
-  const resin = dice() < RESIN_CHANCE ? RESIN.key : null;
+export function treeFinds({ cuts, confirmed, forester = false, findShare = 0 }, dice) {
+  const resin = dice() < RESIN_CHANCE * (1 + findShare) ? RESIN.key : null;
   let heartwood = null;
   if (confirmed) {
-    const chance = HEARTWOOD_CHANCE * (forester ? FORESTER_MULT : 1);
+    const chance = HEARTWOOD_CHANCE * ((forester ? FORESTER_MULT : 1) + findShare);
     for (let i = 0; i < cuts; i++) if (dice() < chance) { heartwood = HEARTWOOD.key; break; }
   }
   return { resin, heartwood };
@@ -437,7 +456,7 @@ export function gemOf({ kind, climate }, u) {
   return list ? list[Math.min(list.length - 1, Math.floor(u * list.length))] : null;
 }
 /**
- * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Prospector -
+ * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Gem Prospector -
  * on ground the game server read; one gem at most, beside the ore. `dice()` the service's, a unit a call. A dungeon
  * vein's on anyone's word: its gem is the Diamond in every dungeon (DUNGEON_GEM), no climate's claim, and the four veins
  * a day in unconfirmed dungeons bound it with the ore.
@@ -464,29 +483,32 @@ export function wholeYield(y, chance) {
   const whole = Math.floor(y + 1e-9);
   return whole + (chance < y - whole - 1e-9 ? 1 : 0);
 }
-/** PROF7 - A BODY'S HIDE (PROF0 6, 29): one, a clean pelt's x1.5 (the act's bound), the fraction a chance - no march
- *  and no Tide: a body names no ground. */
-export const hideYield = ({ clean = false }, chance) => Math.max(1, wholeYield(HIDE_YIELD * (clean ? ACT_YIELD_MAX : 1), chance));
+/** PROF7 - A BODY'S HIDE (PROF0 6, 29): one, a clean pelt's x1.5 (the act's bound), the tool's own share, the fraction
+ *  a chance - no march and no Tide: a body names no ground. */
+export const hideYield = ({ clean = false, yieldShare = 0 }, chance) => Math.max(1, wholeYield(HIDE_YIELD * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare), chance));
 /**
  * PROF7 - A BODY'S FINDS beside its hide (PROF0 4.4, 29): its DFU part one body in four - lost with a torn pelt - and its
- * butchery, a Raw Meat (a Butcher's two) or a Slaughterfish's Raw Fish, where the foe gives any. `dice()` the service's.
- * @param {{ hide: { part: string|null, meat: string|null }, torn?: boolean, butcher?: boolean }} o
+ * butchery, a Raw Meat (a Butcher's two) or a Slaughterfish's Raw Fish, where the foe gives any. A knife's Rare Finds adds
+ * `findShare` to the part's chance, and its Butcher's Cut is the chance `cutShare` of one more meat. `dice()` the service's.
+ * @param {{ hide: { part: string|null, meat: string|null }, torn?: boolean, butcher?: boolean, findShare?: number, cutShare?: number }} o
  * @returns {{ part: string|null, meat: string|null, meatQty: number }}
  */
-export function bodyFinds({ hide, torn = false, butcher = false }, dice) {
-  const part = hide.part && !torn && dice() < PART_CHANCE ? hide.part : null;
-  return { part, meat: hide.meat, meatQty: hide.meat ? (butcher ? BUTCHERY.butcher : BUTCHERY.meat) : 0 };
+export function bodyFinds({ hide, torn = false, butcher = false, findShare = 0, cutShare = 0 }, dice) {
+  const part = hide.part && !torn && dice() < PART_CHANCE * (1 + findShare) ? hide.part : null;
+  if (!hide.meat) return { part, meat: null, meatQty: 0 };
+  const extra = cutShare > 0 && dice() < cutShare ? 1 : 0;
+  return { part, meat: hide.meat, meatQty: (butcher ? BUTCHERY.butcher : BUTCHERY.meat) + extra };
 }
 /**
  * PROF8 - A HAUL'S FISH, in PROF0 6's order: the base roll (1-2), the act's step (a full net x1.5, the act's bound), a
- * march's +25% on confirmed ground, a school's fish (a Netter's two), a Slaughterfish's weight (a fish more); the fraction
- * a chance. At least one.
+ * march's +25% on confirmed ground, a school's fish (a Netter's two, and one more where the net's Shoal gave it), a
+ * Slaughterfish's weight (a fish more); the fraction a chance. `yieldShare` is the net's own share of the catch. At least one.
  */
-export function haulYield({ roll, clean = false, march = false, school = false, netter = false, slaughterfish = false, tideMult = 1 }, chance) {
-  let y = roll * (clean ? ACT_YIELD_MAX : 1);
+export function haulYield({ roll, clean = false, march = false, school = false, netter = false, shoal = false, slaughterfish = false, tideMult = 1, yieldShare = 0 }, chance) {
+  let y = roll * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare);
   if (march) y *= MARCH_MULT;
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
-  if (school) y += netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain;
+  if (school) y += (netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain) + (shoal ? 1 : 0);
   if (slaughterfish) y += 1;
   return Math.max(1, wholeYield(y, chance));
 }
@@ -496,14 +518,15 @@ export const SEA_REGION = 31;
 export const haulAtSea = (climate, region) => climate === CLIMATES.Ocean || region === SEA_REGION;
 /**
  * A HAUL'S FINDS (5.2): at sea on ground the game server read, a Pearl (a Pearl Diver's x3, a Deep-Sea's x2)
- * and a Slaughterfish - its scales; a trophy anywhere. `dice()` the service's.
+ * and a Slaughterfish - its scales; a trophy anywhere. `findShare` is what the net's Rare Finds adds to each chance, beside
+ * a specialisation's own raise. `dice()` the service's.
  * @returns {{ pearl: string|null, scales: string|null, trophy: boolean }}
  */
-export function haulFinds({ sea = false, confirmed = false, pearlDiver = false, deepSea = false }, dice) {
+export function haulFinds({ sea = false, confirmed = false, pearlDiver = false, deepSea = false, findShare = 0 }, dice) {
   const open = sea && confirmed;
-  const pearl = open && dice() < FISH_CHANCE.pearl * (pearlDiver ? FISH_CHANCE.pearlDiver : 1) * (deepSea ? FISH_CHANCE.deepSea : 1);
-  const slaughterfish = open && dice() < FISH_CHANCE.slaughterfish * (deepSea ? FISH_CHANCE.deepSea : 1);
-  const trophy = dice() < FISH_CHANCE.trophy;
+  const pearl = open && dice() < FISH_CHANCE.pearl * ((pearlDiver ? FISH_CHANCE.pearlDiver : 1) * (deepSea ? FISH_CHANCE.deepSea : 1) + findShare);
+  const slaughterfish = open && dice() < FISH_CHANCE.slaughterfish * ((deepSea ? FISH_CHANCE.deepSea : 1) + findShare);
+  const trophy = dice() < FISH_CHANCE.trophy * (1 + findShare);
   return { pearl: pearl ? PEARL.key : null, scales: slaughterfish ? SLAUGHTERFISH_SCALES : null, trophy };
 }
 /** PROF8 - THE DAY'S SCHOOLS (PROF0 6): two a pixel a day, each rising where the first water its spots find is - each
@@ -521,13 +544,19 @@ export function schoolSpots(x, y, day, k) {
   }
   return out;
 }
+/** How many schools rise on a pixel in a day: the two, and a third by the chance a net's Rare spawns gives (`rareShare`, a
+ *  share of the two). @param {number} x @param {number} y @param {number} day @param {number} [rareShare] */
+export function schoolCount(x, y, day, rareShare = 0) {
+  const u = gateHash(NODE_SALT, x, y, day, SCHOOL_KIND, SCHOOLS_PER_PIXEL, 2 * SCHOOL_SPOTS) / 4294967296;
+  return SCHOOLS_PER_PIXEL + (u < rareShare * SCHOOLS_PER_PIXEL ? 1 : 0);
+}
 /**
  * AN HERB'S YIELD, in PROF0 6's order: the base roll (+1 a common herb for a Gardener); the season (spring's blooms,
- * autumn's berries x1.5; a Seasonal Eye's off-season herb x0.5); the act's step - a bruised herb one less, at least one;
- * a march's +25%; the fraction a chance.
+ * autumn's berries x1.5; a Seasonal Eye's off-season herb x0.5); the tool's own share; the act's step - a bruised herb
+ * one less, at least one; a march's +25%; the fraction a chance.
  */
-export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1 }, chance) {
-  let y = roll + (common && gardener ? 1 : 0);
+export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1, yieldShare = 0 }, chance) {
+  let y = (roll + (common && gardener ? 1 : 0)) * (1 + yieldShare);
   y *= seasonMult;
   if (offSeason) y *= OFF_SEASON_MULT;
   if (bruised) y = Math.max(1, y - 1);
@@ -539,24 +568,22 @@ export function herbYield({ roll, common = false, gardener = false, seasonMult =
 export const VEIN_YIELD = Object.freeze([2, 3]);
 export const BOULDER_YIELD = Object.freeze([3, 5]);
 /**
- * A VEIN'S YIELD, in PROF0 6's order: the base roll; a Deep Delver's dungeon vein x2 (MINE-PERKS; x1.5 until then); a march's +25% (a surface vein
- * on a confirmed pixel - the caller's `march`); the fraction a chance. The act moves no ore (its step waits for
- * PROF3's quality - PROF0 23).
+ * A VEIN'S YIELD, in PROF0 6's order: the base roll, with the Pick-Axe's Ore Yield (`yieldShare`) and in a dungeon its Deep
+ * Veins (`deepShare`); a march's +25% (a surface vein on a confirmed pixel - the caller's `march`); the fraction a
+ * chance. The act moves no ore.
  */
-export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1 }, chance) {
-  let y = roll;
-  if (deep && deepDelver) y *= DEEP_DELVER_MULT;
+export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {
+  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));
   if (march) y *= MARCH_MULT;
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   return Math.max(1, wholeYield(y, chance));
 }
 /**
- * A BOULDER'S YIELD: `{ material, qty }` - the base roll and a march's +25% of Rough Stone; a clean finish (or a
- * Surveyor - the Stonebreaker until MINE-PERKS - always) cuts it at the rock, two to one, into Cut Stone (at least one). One chance, the service's, for
- * whichever fraction is left last.
+ * A BOULDER'S YIELD: `{ material, qty }` - the base roll, the tool's Ore Yield and a march's +25% of Rough Stone; a clean finish cuts it at
+ * the rock, two to one, into Cut Stone (at least one). One chance, the service's, for whichever fraction is left last.
  */
-export function boulderYield({ roll, march = false, cut = false, tideMult = 1 }, chance) {
-  let y = roll;
+export function boulderYield({ roll, march = false, cut = false, tideMult = 1, yieldShare = 0 }, chance) {
+  let y = roll * (1 + yieldShare);
   if (march) y *= MARCH_MULT;
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   if (cut) return { material: 'stone:cut', qty: Math.max(1, wholeYield(y / CUT_RATIO, chance)) };

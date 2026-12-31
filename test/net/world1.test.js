@@ -215,7 +215,7 @@ test('WORLD1: the hosts by source - the dungeon host\'s shared world is the layo
   // as `\s*`, which also forbade a COMMENT, and ONLINE-DUNGEON-FOES put a
   // twenty-line FLAGGED note on that very line. Comment lines are allowed
   // through and statements are still not, so the pin now forbids what it means.
-  const between = /for \(const e of enemies\) await buildFoeAt\(e\);\n([\s\S]*?)\n\s*const _layoutFoes = foes\.length;/.exec(d);
+  const between = /for \(const e of enemies\) await buildFoeAt\(e\);\n([\s\S]*?)\n\s*let _layoutFoes = foes\.length;/.exec(d);
   assert.ok(between, 'the run measured right after the markers\' build');
   for (const l of between[1].split('\n')) {
     assert.match(l, /^\s*(\/\/.*)?$/,

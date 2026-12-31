@@ -43,9 +43,9 @@ import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { WAGON_KINDS, validWagonKind } from '../wagon/wagonKinds.js';   // WAGONS2 (AUDIT): a wagon's kind and its price
 import { TRANSPORT_SMALL_CART, TRANSPORT_HORSE } from './itemTemplates.js';
 import {
-  AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
-  CLOTHING_GROUPS, validImprint, validCurse, validSocket, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
-  GEM_GRADE_TEMPLATES,   // GEM2
+  AFFIX_KINDS, AFFIX_RANGES, AFFIX_COUNTS, RARE_FLAVOURS, kindGoesOn, kindParams, validAffix, legendaryById, legendariesFor, isGarment,
+  isGemCrafted, gemEnchantments, enchantmentsBesideGems, CLOTHING_GROUPS, validImprint, validCurse, validSocket, socketCount, isCursed, affixesWorth, RARE_ENCHANT_WORTH, EXALTED_WORTH, rarityOf,
+  GEM_GRADE_TEMPLATES, LEGENDARY_AFFIXES, standsAtTop,
 } from '../loot/lootRarity.js';
 import { ROLLED_TIERS } from '../rarityTier.js';
 import { validSetMarks, aethericById, AETHERIC_WORTH, REGALIA, RAID_SET_PIECES } from '../aetheric.js';
@@ -55,15 +55,23 @@ import { setPieceKind, setById, WORLD_SET_IDS } from '../sigil/sigilSets.js';
 import { BROKER_PRICES } from '../sigil/sigilBroker.js';
 import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
 import { enchantmentSettings, forcedEnchantments, hasItemMakerFlag, ITEM_MAKER_FLAGS, ENCHANTMENT_EXCLUSIONS, SOUL_COUNT } from '../enchantmentCatalogue.js';
-import { itemEnchantmentPower, craftedJewelRecipe, MAX_ENCHANTMENTS } from '../enchanting.js';
+import { itemEnchantmentPower, craftedJewelRecipe, enchantmentRowsMax, pastTenRefused } from '../enchanting.js';
 import { isStackable, ARROW_TEMPLATE, GOLD_TEMPLATE, GLASS_BOTTLE_TEMPLATE, LETTER_OF_CREDIT_TEMPLATE } from '../inventory.js';   // HACKED-GOLD: a letter's worth is gold (GOLD-INT)
 import { setItemLaw, LOOT_STACK_MAX, ITEM_GROUP_NAME_BY_CLASS } from '../loot/loot.js';
 import { CREATE_ITEM_ROWS, MENS_PLAIN_ROBES, WOMENS_PLAIN_ROBES } from '../createItemRows.js';
 import { cardById } from '../../net/iliac/iliacCards.js';
 import { PROVENANCE_RE, REPAIR_KIT_TEMPLATE, MASTERWORK } from '../../net/recipeLaw.js';
-import { isMasterWork, MASTER_LINES, MASTER_PROCS_MAX } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
+import { socketGemIds, socketKitOf } from '../../net/socketLaw.js';
+import { isImprintGem } from '../loot/imprintGem.js';
+import { isMasterWork, MASTER_LINES } from '../../net/masterLaw.js';   // MASTER-ART: a Master's work's shape
+import { AFFIXES_A_PIECE, AFFIXES_MOST, affixRangeAt, craftedRarity, gemMarksValid } from '../../net/gemCraftLaw.js';   // a piece made with gems
+import { gemListsFor, gemAffixKey, gemPlaceKey, isSpellAffix } from '../loot/gemAffixes.js';
+import { isGatheringTool } from '../../characters/gatheringSlots.js';
+import { TRADEOFF_IDS } from '../loot/tradeoffPicks.js';
+import { OVERCHARGED } from '../loot/dropChaos.js';
 import { ILIAC_CARD_TEMPLATE, CARD_BINDER_TEMPLATE, BINDER_DECKS_MAX } from '../iliac/iliacItems.js';
 import { POTENT } from '../../net/alchemyLaw.js';
+import { COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE } from '../roleplayRealismItems/rriItems.js';
 import { BANDAGE_TEMPLATE } from '../roleplayRealismItems/rriRealism.js';
 import { LAW_ONLY } from './lawLeafRows.js';   // the rows of the homes that cannot load headless
 import { DEX_ENEMY_IDS } from '../enemyExpansion/dexIds.js';   // SOUL-LAW: the mod's fifty, whose souls a gem holds - read from its tables, no install
@@ -102,7 +110,7 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  credit's worth and a coin pile's count past one count (GOLD_INT_MAX, below) are findings from it on. GILDED2 moved it to
  *  5: the Gilded rung's two new records (systems/gilded.js - the Dragonfire Oath, the Sunken Sovereign) are lawful from it
  *  on, so a finding a law of 4 made against one is a finding to ask again. MAKER-KEPT moved it to 6: an Aetheric piece of a
- *  record the item maker took before AETHERIC-MAKER keeps the maker's rows laid on it then (MAKER_ERA_AETHERIC). KEY-LAW
+ *  record the item maker once took keeps the maker's rows laid on it then (MAKER_ERA_AETHERIC). KEY-LAW
  *  moved it to 7: the Weir Key (575) is a template the law knows headless - law 6 found every one 'template' on the
  *  account service, which loads none of its home (FIELD BUGS 2026-10-17). WITCH1 moved it to 8: the Witches' Festival's
  *  Soul Cake (2000) and Hearth Offering (2001) are templates the law knows headless, and the Wyrd's Raiment's nine
@@ -122,10 +130,9 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  it on, so a finding a law of 12 made against either is a finding to ask again. AFFIX-LINES and REFORGE-REPLACE moved it
  *  to 14 (2026-10-25): the Reforge's count (`reforges`, systems/loot/lootRarity.js reforgeCount) is a mark of the tiers
  *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on (a law of 13 knew no
- *  such field). Nothing a law of 13 found is lawful now. MASTER-ART left it at 14: a Master's work (net/masterLaw.js) is a
- *  shape no earlier law met honestly - none was made before the service that makes it, whose judge is this law - so no
- *  finding of 14 is one to ask again. GILDED-MAKER moved it to 16 (15 on its branch): a maker's row on a Gilded piece is lawful. */
-export const ITEM_LAW_VERSION = 16;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
+ *  such field). Nothing a law of 13 found is lawful now. 16 takes a maker's row on a Gilded piece. 17 takes a piece made
+ *  with gems, a found one's trade-off, chaos mark or special affixes, and a maker's row on a Legendary. */
+export const ITEM_LAW_VERSION = 17;   // 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
 
 const T = ENCHANTMENT_TYPES;
 const TYPE_KEY = Object.freeze(Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k])));
@@ -145,7 +152,7 @@ const CLASSIC_GROUPS = (() => {
  *  (test/systems/item/int1_itemlaw.test.js): every custom index a producer mints, in the group it mints it in. */
 export const CUSTOM_TEMPLATE_GROUPS = Object.freeze({
   Weapons: Object.freeze([513, 514, 560, 561, 562, 563]),   // HAND-WRAPS: 563
-  Armor: Object.freeze([515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526]),
+  Armor: Object.freeze([515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, COIF_TEMPLATE, MAIL_GLOVES_TEMPLATE]),
   Gems: Object.freeze([570, 571, ...GEM_GRADE_TEMPLATES]),   // GEM2: the graded gems (systems/gems.js)
   Jewellery: Object.freeze([]),
   Furniture: Object.freeze([696, 697, 698, 699]),
@@ -275,6 +282,7 @@ export function itemFindings(v, opts = {}) {
   if (has(item, 'uid') && !ITEM_UID_RE.test(item.uid)) out.add('uid');
   if (has(item, 'quality') && !has(item, 'provenance') && item.quality !== 2 && item.quality !== 3) out.add('crafted');   // a found piece tempered reaches 3 (temperLaw TEMPER_TOP)
   if ((has(item, 'kitMetal') || item.fieldKit === true) && item.templateIndex !== REPAIR_KIT_TEMPLATE) out.add('crafted');
+  if (has(item, 'gemBack') && !(has(item, 'provenance') && socketGemIds(socketKitOf(item)?.attempt).includes(item.gemBack))) out.add('crafted');
   if (has(item, 'hand') && !(item.group === 'Jewellery' && has(item, 'provenance'))) out.add('crafted');
   if (has(item, 'potent') && !(item.templateIndex === GLASS_BOTTLE_TEMPLATE && POTENT_SHARES.includes(item.potent))) out.add('crafted');
   if (has(item, 'card') && !(item.templateIndex === ILIAC_CARD_TEMPLATE && cardById(item.card))) out.add('card');
@@ -310,8 +318,8 @@ const isGemLine = (/** @type {any} */ a) => a?.gem != null;
 /** The groups a rolled tier may stand on (lootRarity.js rarityEligible's - a weapon, a piece of armour, a jewel, a
  *  garment). */
 const TIER_GROUPS = Object.freeze(['Weapons', 'Armor', 'Jewellery', ...CLOTHING_GROUPS]);
-/** The marks only a rolled tier carries. */
-const TIER_MARKS = Object.freeze(['legendary', 'exalted', 'reforged', 'reforges', 'honed', 'imprint', 'socket', 'sockets', 'cursed']);   // GEM1: and the socket list; REFORGE-REPLACE: the reforges' count
+/** The marks only a rolled tier carries. A socket list is none of them: a jeweler makes a socket in gear of any rarity. */
+const TIER_MARKS = Object.freeze(['legendary', 'exalted', 'reforged', 'reforges', 'honed', 'imprint', 'socket', 'cursed', 'chaos']);
 
 /** The ladder's findings: a tier only where a door rolls one, its lines its tier's, a record's lines its record's. */
 function tierFindings(/** @type {any} */ item) {
@@ -319,8 +327,10 @@ function tierFindings(/** @type {any} */ item) {
   const out = [];
   const tier = item.rarity;
   const lines = Array.isArray(item.affixes) ? item.affixes : [];
-  if (tier === 'aetheric') return aethericFindings(item);
-  if (tier === 'gilded' || has(item, 'gilded')) return validGildedMarks(copyOf(item)) ? [] : ['gilded'];
+  if (!validSocket(item)) out.push('socket');
+  if (isImprintGem(item)) return [...out, ...imprintGemFindings(item, lines)];
+  if (tier === 'aetheric') return [...out, ...aethericFindings(item)];
+  if (tier === 'gilded' || has(item, 'gilded')) return validGildedMarks(copyOf(item)) ? out : ['gilded'];
   if (has(item, 'aetheric')) return ['aetheric'];
   if (tier == null) {
     // no tier: no line, and none of a tier's marks
@@ -328,6 +338,7 @@ function tierFindings(/** @type {any} */ item) {
     return out;
   }
   if (!ROLLED_TIERS.includes(tier)) return ['rarity'];   // 'common' and 'artifact' are the ladder's words for a reading, never written
+  if (isGatheringTool(item)) return toolFindings(item, lines);
   if (!TIER_GROUPS.includes(item.group) || item.artifact === true || item.magic === true || item.questItem === true) return ['rarity'];
   if (item.group === 'Weapons' && isAmmunition(item) && tier !== 'magic') return ['rarity'];   // AUDIT-THUNDERLOCK F4: a Pellet stack rolled Magic before it - kept, never more
   // every line: a kind the group may carry, a param the kind names on this piece, a value inside the widest band
@@ -335,7 +346,7 @@ function tierFindings(/** @type {any} */ item) {
   const gems = lines.filter(isGemLine);
   if (gems.length && !isGemLine(lines[lines.length - 1])) out.push('affixes');   // a gem's line is set last
   for (const a of own) {
-    if (!validAffix(a) || !AFFIX_KINDS[a.id].groups.includes(item.group)) { out.push('affixes'); continue; }
+    if (!validAffix(a) || !kindGoesOn(a.id, item)) { out.push('affixes'); continue; }
     const params = kindParams(a.id, item);
     if (params && !params.includes(a.param)) out.push('affixes');
   }
@@ -350,17 +361,21 @@ function tierFindings(/** @type {any} */ item) {
   if (techs.length > 1 || (techs.length === 1 && own[own.length - 1] !== techs[0])) out.push('affixes');
   const body = own.filter((a) => !AFFIX_KINDS[a?.id]?.technique);
   if (!validCurse(item)) out.push('curse');
-  if (!validSocket(item)) out.push('socket');
+  if ((has(item, 'provenance') || item.bound === true) && lines.some(isGemLine)) out.push('socket');   // an ordinary gem was only ever set in found gear
   if (!validImprint(item)) out.push('imprint');
-  if ((has(item, 'socket') || has(item, 'sockets')) && (has(item, 'provenance') || item.bound === true)) out.push('socket');   // GEM1: the list as the string
+  if (tier !== 'legendary' && isGemCrafted(item)) return [...out, ...gemCraftFindings(item, body, techs)];
+  if (has(item, 'chaos') && !foundMarksLawful(item)) out.push('crafted');
+  const tradeoffs = body.filter((a) => a?.id === 'tradeoff');
+  if (tradeoffs.length > (tier === 'magic' || has(item, 'provenance') ? 0 : 1)) out.push('affixes');
   const procs = body.filter((a) => AFFIX_KINDS[a?.id]?.proc);
-  const numbers = body.filter((a) => !AFFIX_KINDS[a?.id]?.proc);
+  const numbers = body.filter((a) => !AFFIX_KINDS[a?.id]?.proc && a?.id !== 'tradeoff');
   if (tier === 'magic' || tier === 'rare') {
     const [lo, hi] = AFFIX_COUNTS[tier];
     // a curse's line is one more - and stays when the temple lifts the curse (lootCurse.js liftCurse keeps it, by design;
     // AUDIT INT: 405 of 760 lifted Rares were findings). A Rare may carry one past its count, cursed or lifted
     const extra = tier === 'rare' ? 1 : 0;
-    if (numbers.length < lo || numbers.length > hi + extra || procs.length > 1) out.push('affixes');
+    // a trade-off is in the place of the special affix, or of a number where the piece had none
+    if (numbers.length < lo - tradeoffs.length || numbers.length > hi + extra || procs.length + tradeoffs.length > 1) out.push('affixes');
     for (const a of own) {
       const band = AFFIX_RANGES[a?.id]?.[tier];
       if (band && !(a.value >= band[0] && a.value <= band[1])) out.push('affixes');
@@ -375,8 +390,8 @@ function tierFindings(/** @type {any} */ item) {
     return out;
   }
   // MASTER-ART (Professions-Arc 57): a Master's work - no record; its chosen lines, a Masterwork, nothing laid on after
-  if (isMasterWork(item)) return [...out, ...masterFindings(item, body, procs, techs, gems)];
-  // a Legendary: its record, its record's lines, then one Exalted line or one curse line, then a gem's
+  if (isMasterWork(item)) return [...out, ...masterFindings(item, body, techs, gems)];
+  // a Legendary: its record, its record's lines, then the lines past it, then a gem's
   const rec = legendaryById(item.legendary);
   if (!rec || !legendariesFor(item).some((l) => l.id === rec.id)) return [...out, 'legendary'];
   const sig = rec.affixes;
@@ -385,23 +400,14 @@ function tierFindings(/** @type {any} */ item) {
     const band = AFFIX_RANGES.technique.legendary;
     if (!(a.value >= band[0] && a.value <= band[1])) out.push('affixes');
   }
+  const risen = standsAtTop(item);
   for (let i = 0; i < sig.length; i++) {
     const a = body[i], w = sig[i];
-    // a record's line is its record's kind and param, never past its value - a signature is never reforged or honed
-    if (a?.id !== w.id || (a.param ?? null) !== (w.param ?? null) || !(a.value >= 1 && a.value <= w.value)) out.push('legendary');
+    // a record's line is its record's kind and param, never past its value - a signature is never reforged or honed, and
+    // only an Exalted's stands past it, at its range's top
+    if (a?.id !== w.id || (a.param ?? null) !== (w.param ?? null) || !(a.value >= 1 && (a.value <= w.value || risen))) out.push('legendary');
   }
-  const extra = body.slice(sig.length);
-  if (extra.length > 1) out.push('affixes');
-  if (extra.length === 1) {
-    const a = extra[0];
-    const band = AFFIX_RANGES[a?.id]?.legendary;
-    const top = band ? Math.ceil((band[0] + band[1]) / 2) : Infinity;
-    const onRecord = sig.some((w) => w.id === a?.id && (w.param ?? null) === (a?.param ?? null));
-    if (!band || a.value < top || a.value > band[1] || onRecord) out.push('affixes');
-    // an Exalted's line, a curse's - or a curse's the temple lifted (no mark of either, and a number, as a curse's is:
-    // AUDIT INT, every lifted Legendary was a finding)
-    if (item.exalted !== true && AFFIX_KINDS[a?.id]?.proc) out.push(isCursed(item) ? 'curse' : 'affixes');
-  } else if (item.exalted === true || isCursed(item)) out.push('affixes');   // an Exalted's line or a curse's, never neither
+  out.push(...pastRecordFindings(item, body.slice(sig.length), sig.length));
   if (item.exalted === true && isCursed(item)) out.push('curse');
   if (has(item, 'reforged') && !(item.exalted === true && item.reforged === sig.length)) out.push('reforged');
   if (has(item, 'reforges') && item.exalted !== true) out.push('reforged');   // REFORGE-REPLACE: the Reforge's count, on the one Legendary it takes
@@ -411,37 +417,139 @@ function tierFindings(/** @type {any} */ item) {
   return out;
 }
 
-/** MASTER-ART: A MASTER'S WORK'S SHAPE (net/masterLaw.js) - a Masterwork; its three chosen lines, one that does something
- *  at most, each in the Legendary band; no technique, gem, Exalted line, curse, reforge or hone; no enchantment (the item
- *  maker refuses a Legendary - enchanting.js keptEnchantments). Its lines against its record are the judge's
- *  (server-account/src/judge.js judgeProducts). @param {any} item @param {any[]} body @param {any[]} procs @param {any[]} techs @param {any[]} gems */
-function masterFindings(item, body, procs, techs, gems) {
+/** An imprint gem: the power of a Legendary that has one, and nothing else of the ladder's. @param {any} item @param {any[]} lines */
+function imprintGemFindings(item, lines) {
+  const hasOther = has(item, 'rarity') || lines.length > 0 || TIER_MARKS.some((mark) => mark !== 'imprint' && has(item, mark));
+  return [...(validImprint(item) ? [] : ['imprint']), ...(hasOther ? ['rarity'] : [])];
+}
+
+/** The marks of a rolled tier that a gathering tool never has. */
+const TOOL_NEVER = Object.freeze(['exalted', 'reforged', 'imprint', 'socket', 'cursed', 'chaos']);
+/** Whether every affix is in its kind's range at a rarity. @param {any[]} affixes @param {'magic'|'rare'|'legendary'} tier */
+const inBand = (affixes, tier) =>
+  affixes.every((a) => a.value >= AFFIX_RANGES[a.id][tier][0] && a.value <= AFFIX_RANGES[a.id][tier][1]);
+/** A GATHERING TOOL with affixes (loot/toolAffixes.js): each one its kind of tool holds, and none twice. A made one has
+ *  its three gems' or places' affixes, each in its strength's range. A found one has its rarity's count, and a Legendary
+ *  its record's and more up to {@link LEGENDARY_AFFIXES}. It never has an enchantment. @param {any} item @param {any[]} lines */
+function toolFindings(item, lines) {
   /** @type {string[]} */
   const out = [];
-  if (item.quality !== MASTERWORK || body.length !== MASTER_LINES || procs.length > MASTER_PROCS_MAX || techs.length || gems.length) out.push('legendary');
+  const tier = /** @type {'magic'|'rare'|'legendary'} */ (item.rarity);
+  if (item.artifact === true || item.magic === true || item.questItem === true) return ['rarity'];
+  if (!lines.length || !lines.every((a) => validAffix(a) && kindGoesOn(a.id, item) && a.gem == null)) return ['affixes'];
+  if (new Set(lines.map(gemPlaceKey)).size !== lines.length) out.push('affixes');
+  if (TOOL_NEVER.some((mark) => has(item, mark))) out.push('rarity');
+  if (Array.isArray(item.enchantments) && item.enchantments.length) out.push('enchantments');
+  if (isGemCrafted(item)) {
+    const isMade = has(item, 'provenance') && has(item, 'quality') && !has(item, 'legendary');
+    const held = lines.length === AFFIXES_A_PIECE && lines.every((a) => a.strength !== 'twisted' && gemRowHeld(item, a));
+    if (!isMade) out.push('crafted');
+    if (!held || !lines.every((a) => a.value >= affixRangeAt(a, a.strength)[0] && a.value <= affixRangeAt(a, a.strength)[1])) out.push('affixes');
+    if (tier !== craftedRarity(lines)) out.push('rarity');
+    return out;
+  }
+  if (has(item, 'provenance')) out.push('crafted');
+  if (tier !== 'legendary') {
+    const [least, most] = AFFIX_COUNTS[tier];
+    if (lines.length < least || lines.length > most || !inBand(lines, tier)) out.push('affixes');
+    return has(item, 'legendary') ? [...out, 'rarity'] : out;
+  }
+  const record = legendaryById(item.legendary);
+  if (!record || !legendariesFor(item).includes(record)) return [...out, 'legendary'];
+  const own = lines.slice(0, record.affixes.length);
+  const isRecords = record.affixes.every((w, at) => own[at]?.id === w.id && (own[at].param ?? null) === (w.param ?? null) && own[at].value === w.value);
+  if (!isRecords) out.push('legendary');
+  if (lines.length > LEGENDARY_AFFIXES || !inBand(lines, tier)) out.push('affixes');
+  if (has(item, 'reforges') || has(item, 'honed')) out.push('reforged');
+  return out;
+}
+
+/** Whether a found piece's chaos marks are what a drop's chaos leaves (loot/dropChaos.js): one, on a Rare or a Legendary
+ *  that no one made. @param {any} item */
+const foundMarksLawful = (item) =>
+  (item.rarity === 'rare' || item.rarity === 'legendary') && !has(item, 'provenance') && Array.isArray(item.chaos) && item.chaos.length === 1 && item.chaos[0] === OVERCHARGED;
+
+/** A Legendary's lines past its record's, `held` of them: special affixes in the Legendary range up to LEGENDARY_AFFIXES in
+ *  all, and one number at most, a curse's (lifted or not) or an older Exalted's, from its range's top half. An Exalted has
+ *  every line at its top, or, an older one, one line more than its record. A cursed one has a line past its record's.
+ *  @param {any} item @param {any[]} extra @param {number} held */
+function pastRecordFindings(item, extra, held) {
+  /** @type {string[]} */
+  const out = [];
+  if (extra.length > Math.max(1, LEGENDARY_AFFIXES - held)) out.push('affixes');
+  const isSpecial = (/** @type {any} */ a) => !!AFFIX_KINDS[a?.id]?.proc || a?.id === 'tradeoff';
+  if (extra.filter((a) => !isSpecial(a)).length > 1) out.push('affixes');
+  for (const a of extra) {
+    const band = AFFIX_RANGES[a?.id]?.legendary;
+    const least = band && (isSpecial(a) ? band[0] : Math.ceil((band[0] + band[1]) / 2));
+    if (!band || a.value < least || a.value > band[1]) out.push('affixes');
+  }
+  if (item.exalted === true && !standsAtTop(item) && extra.length !== 1) out.push('affixes');
+  if (isCursed(item) && !extra.length) out.push('affixes');
+  return out;
+}
+
+/** A PIECE MADE WITH GEMS (net/gemCraftLaw.js): made by the service, its three affixes (a Twinned gem's a fourth), each
+ *  one its gem's list holds for this gear at a value its strength allows, one spell affix at most, and the rarity those
+ *  strengths give. Its enchantments are its affixes' and its curse's; an Open Setting's socket never closes. Which gems
+ *  and strengths they are is the judge's to hold to the record. @param {any} item @param {any[]} body @param {any[]} techs */
+function gemCraftFindings(item, body, techs) {
+  /** @type {string[]} */
+  const out = [];
+  if (!has(item, 'provenance') || !has(item, 'quality')) out.push('crafted');
+  if (body.length < AFFIXES_A_PIECE || body.length > AFFIXES_MOST) out.push('affixes');
+  if (!body.every((a) => validAffix(a) && gemRowHeld(item, a))) return [...out, 'affixes'];
+  for (const a of body) {
+    const [low, high] = affixRangeAt(a, a.strength);
+    if (!(a.value >= low && a.value <= high)) out.push('affixes');
+  }
+  if (body.filter(isSpellAffix).length > 1) out.push('affixes');
+  if (item.rarity !== craftedRarity(body)) out.push('rarity');
+  const techniqueBand = AFFIX_RANGES.technique[item.rarity];
+  if (techs.some((a) => !(a.value >= techniqueBand[0] && a.value <= techniqueBand[1]))) out.push('affixes');
+  if (has(item, 'legendary') || item.exalted === true || has(item, 'reforged')) out.push('rarity');
+  const marks = has(item, 'chaos') ? item.chaos : [];
+  if (marks.length && !gemMarksValid(marks)) out.push('crafted');
+  if (isCursed(item) && !marks.includes('cursed')) out.push('curse');
+  if (marks.includes('setting') && !socketCount(item)) out.push('socket');
+  const rows = (Array.isArray(item.enchantments) ? item.enchantments : []).filter((/** @type {any} */ e) => !isMakerRow(e));
+  if (rows.length !== gemEnchantments(item).length + (isCursed(item) ? 1 : 0)) out.push('enchantments');
+  if (enchantmentsBesideGems({ ...item, enchantments: rows }).length !== (isCursed(item) ? 1 : 0)) out.push('enchantments');
+  return out;
+}
+/** Whether a gem's list for a piece holds an affix at its strength. @param {any} item @param {any} a */
+function gemRowHeld(item, a) {
+  if (a.strength === 'twisted') return a.id === 'tradeoff' && TRADEOFF_IDS.includes(a.param);
+  const list = gemListsFor(item)?.[a.gemTable];
+  return !!list && (a.strength === 'prized' ? list.prized : list.common).some((entry) => gemAffixKey(entry) === gemAffixKey(a));
+}
+
+/** MASTER-ART: A MASTER'S WORK'S SHAPE (net/masterLaw.js) - a Masterwork; its three chosen lines, one spell line at
+ *  most, each in the Legendary band; no technique, gem, Exalted line, curse, reforge or hone; no enchantment but the item
+ *  maker's (enchanting.js recordKeeps). Its lines against its record are the judge's
+ *  (server-account/src/judge.js judgeProducts). @param {any} item @param {any[]} body @param {any[]} techs @param {any[]} gems */
+function masterFindings(item, body, techs, gems) {
+  /** @type {string[]} */
+  const out = [];
+  if (item.quality !== MASTERWORK || body.length !== MASTER_LINES || body.filter((a) => a && isSpellAffix(a)).length > 1 || techs.length || gems.length) out.push('legendary');
   for (const a of body) {
     const band = AFFIX_RANGES[a?.id]?.legendary;
     if (!band || !(a.value >= band[0] && a.value <= band[1])) out.push('affixes');
   }
   if (item.exalted === true || isCursed(item) || has(item, 'reforged') || has(item, 'reforges') || has(item, 'honed')) out.push('legendary');
-  if (Array.isArray(item.enchantments) && item.enchantments.length) out.push('enchantments');
+  if (firstOwnRow(item)) out.push('enchantments');
   return out;
 }
 
 /** The item's first enchantment row that no maker laid (the rolled flavour, the record's own). */
 const firstOwnRow = (/** @type {any} */ item) => (Array.isArray(item.enchantments) ? item.enchantments : []).find((e) => !isMakerRow(e)) ?? null;
 
-/** MAKER-KEPT (FIELD BUGS 2026-10-16c; Flylighter, "Grandfathered Items triggering trade lock": "Enchanted a few pieces
- *  of Ruhn's set back before the change that disallowed enchanting them. Now, I'm getting a trade lock notice on account
- *  of my gear!"): THE RECORDS THE ITEM MAKER TOOK BEFORE AETHERIC-MAKER (d10bd32b81, 2026-10-03 - enchanting.js
- *  itemMakerRefuses), whose record promised "A piece enchanted before keeps its rows" (Field-Bugs-2026-10-03b). INT1's
- *  law held every Aetheric piece to no rows at all, so those pieces read as forged and held their owners' trade. Ruhn's
- *  Regalia and the raiding parties' three sets stood then; the Serpent's and Numidium's sets came after the refusal,
- *  and no maker ever laid a row on one. The Gilded rung takes them since GILDED-MAKER (law 15). Frozen by its pin
- *  (test/systems/item/fb1016c_makerkept.test.js): a record added to either list later is no record the maker took. */
+/** The Aetheric records the item maker once took: Ruhn's Regalia and the raiding parties' three sets. A piece enchanted
+ *  then keeps its rows. The maker takes no Aetheric piece now, so a record added to either list later is not one of them
+ *  (test/systems/item/fb1016c_makerkept.test.js holds the list). */
 const MAKER_ERA_AETHERIC = new Set([...REGALIA, ...RAID_SET_PIECES].map((r) => r.id));
-/** An Aetheric piece: its record, minted whole (aetheric.js validSetMarks), and none of a roll's marks - its rows none,
- *  or (MAKER-KEPT) the item maker's alone on a record it took before AETHERIC-MAKER, held to its law (makerFindings). */
+/** An Aetheric piece: its record, minted whole (aetheric.js validSetMarks), and none of a roll's marks. It has no rows,
+ *  or the item maker's alone on a record it once took, held to its law (makerFindings). */
 function aethericFindings(/** @type {any} */ item) {
   if (!validSetMarks(copyOf(item))) return ['aetheric'];
   const rows = Array.isArray(item.enchantments) ? item.enchantments : [];
@@ -552,7 +660,7 @@ function enchantmentFindings(/** @type {any} */ item) {
   const rows = Array.isArray(item.enchantments) ? item.enchantments : [];
   // DFU's own magic is never without its rows - an artifact's or a magic item's flag on a piece without them is a word
   if (!rows.length) return item.artifact === true ? [...out, 'artifact'] : item.magic === true ? [...out, 'enchantments'] : out;
-  if (rows.length > MAX_ENCHANTMENTS + 1) return [...out, 'enchantments'];   // DFU's cap keeps eleven (enchanting.js applyEnchantments)
+  if (rows.length > enchantmentRowsMax(item)) return [...out, 'enchantments'];   // DFU's cap keeps eleven (enchanting.js applyEnchantments), an Overcharged piece more
   for (const e of rows) {
     if (!e || typeof e !== 'object') return [...out, 'enchantments'];   // AUDIT INT: a null row threw, and the checkpoint with it
     if (!(e.type >= T.None && e.type <= T.SpecialArtifactEffect) || !(e.param >= -128 && e.param <= 127)) return [...out, 'enchantments'];
@@ -568,7 +676,7 @@ function enchantmentFindings(/** @type {any} */ item) {
     // jewel's roll - never anything else on an item no MAGIC.DEF made
     const tier = item.rarity;
     const expected = (tier === 'rare' || tier === 'legendary' ? 1 : 0) + (isCursed(item) ? 1 : 0);
-    if (found.length > expected) out.push('enchantments');
+    if (!isGemCrafted(item) && found.length > expected) out.push('enchantments');   // gemCraftFindings held a piece made with gems
   }
   if (maker.length) out.push(...makerFindings(item, rows, maker));
   return out;
@@ -580,7 +688,7 @@ function enchantmentFindings(/** @type {any} */ item) {
  *  catalogue's, never the cost a row says of itself - within the item's power. */
 function makerFindings(/** @type {any} */ item, /** @type {any[]} */ rows, /** @type {any[]} */ maker) {
   if (!MAKER_GROUPS.includes(item.group) || (item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE)) return ['enchantments'];   // the window lists every weapon but the Arrow (itemMakerFilter)
-  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];   // MAKER-KEPT: the maker's era's records keep its rows; GILDED-MAKER: a Gilded piece takes them (law 15)
+  if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];
   /** @type {any[]} */
   const chosen = [];
   /** @type {Map<string, any[]>} */
@@ -619,7 +727,8 @@ function makerFindings(/** @type {any} */ item, /** @type {any[]} */ rows, /** @
     if (ex?.sameParam?.some((/** @type {string} */ o) => chosen.some((d) => d.key === o && d.param === c.param))) return ['enchantments'];
   }
   // the budget: the chosen rows and a crafted jewel's kept rows, against the item's power
-  const kept = craftedJewelRecipe(item) ? rows.filter((e) => !isMakerRow(e)) : [];
+  if (pastTenRefused(item, [...chosen.map((c) => ({ enchantCost: c.cost })), ...Array(rows.length - chosen.length).fill({ enchantCost: 0 })])) return ['enchantments'];
+  const kept = craftedJewelRecipe(item) && !isGemCrafted(item) ? rows.filter((e) => !isMakerRow(e)) : [];
   let cost = chosen.reduce((s, c) => s + c.cost, 0);
   for (const e of kept) {
     const key = TYPE_KEY[e.type];

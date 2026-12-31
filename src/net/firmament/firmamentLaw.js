@@ -9,7 +9,7 @@
 //   STARS  - 2 for every Renown level past the first (98 at Renown 50; the lead dev: "make it 2 points per level up"). Renown is the account service's (net/renown.js:
 //            the level is derived by the service and signed into the token), so no client can print a Star. A Star is
 //            spent ANYWHERE in the sky.
-//   CRAFT  - 1 for every 8 ranks across the character's eleven profession tracks (137 at eleven Masters), the service's own
+//   CRAFT  - 1 for every 8 ranks across the character's twelve profession tracks (150 at twelve Masters), the service's own
 //            tracks (net/professionLaw.js). A Craft point is spent on the LIFE RING ALONE: a gatherer, a crafter, a
 //            trader earns them by doing - Albion's way - and they can never buy a blow, a spell or a ward.
 //   An allocation FITS when its combat stars cost no more than the Stars, and all its stars together no more than the
@@ -35,7 +35,7 @@ import { FIRM_NODES, FIRM_ADJ, START_KEYS, firmNode } from './firmamentTree.js';
 // ─── THE PURSES ──────────────────────────────────────────────────────
 
 /** Stars a Renown level brings: 2 for every level past the first (the lead dev, 2026-10-13: "make it 2 points per level"
- *  - 98 at Renown 50, beside up to 137 Craft points: well under half of the 518 stars, every cap still holding). */
+ *  - 98 at Renown 50, beside up to 150 Craft points: well under half of the 518 stars, every cap still holding). */
 export const STARS_PER_RENOWN = 2;
 /** The highest Renown the purse reads (net/identityToken.js RENOWN_MAX - restated here so the Worker's graph stays this
  *  file and the tree; test/net/firmament/firm1_law.test.js holds the two equal). */
@@ -111,9 +111,17 @@ export const SCHOOLS = Object.freeze([
   'Thaumaturgy',
   'Mysticism',
 ]);
-/** The eleven professions (net/professionLaw.js PROFESSIONS' ids) - the gathering five and the crafting six. */
+/** The twelve professions (net/professionLaw.js PROFESSIONS' ids) - the gathering five and the crafting seven. */
 export const GATHERING = Object.freeze(['mining', 'logging', 'herbalism', 'hunting', 'fishing']);
-export const CRAFTING = Object.freeze(['smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);
+export const CRAFTING = Object.freeze([
+  'smithing',
+  'jewelcrafting',
+  'building',
+  'outfitting',
+  'provisioning',
+  'alchemy',
+  'enchanting',
+]);
 /** The gathering acts whose window a star widens (systems/herbAct.js, systems/fishAct.js). */
 export const ACTS = Object.freeze(['herbalism', 'fishing']);
 

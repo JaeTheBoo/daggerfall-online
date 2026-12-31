@@ -83,6 +83,21 @@ test("skills:server: a kill pays its party's share and a foe fought for another'
   assert.deepEqual(await vaultAsk(h.env, VAULT_RENOWN_PATH, { id: held.id, lease: held.lease, epoch: held.epoch, l: [5, 5], p: [2], rid: 'fedcba9876543210' }), { error: 'body' });
 });
 
+test("skills:server: a foe of a grown pack pays its share of the Renown, after its party's part, and never less than one", async (t) => {
+  t.after(() => holdAllSkills(false));
+  const h = await heldUnder('skills:server', 'skills:server');
+  t.after(h.done);
+  const ci = h.a.character;
+  const r = await h.post([{ ci, k: 'kill', t: 3, l: 5, ps: 750 }, { ci, k: 'kill', t: 3, l: 4, as: 1, p: 2, ps: 833 }, { ci, k: 'kill', t: 3, l: 1, ps: 1 }, { ci, k: 'kill', t: 3, l: 2 }]);
+  assert.equal(r.body.applied, 4);
+  const want = Math.round(renownKillXp(5, 1) * 0.75) + Math.round(renownPartyXp(renownKillXp(4, 1), 2) * 0.833) + 1 + renownKillXp(2, 1);
+  assert.ok(await waitFor(() => h.xp() === want), `the kills' Renown, shared: ${h.xp()} of ${want}\n${h.warned.join('\n')}`);
+  const held = h.home.held;
+  const body = { id: held.id, lease: held.lease, epoch: held.epoch, l: [5, 5], rid: RID };
+  for (const s of [[750], [750, 1001], [0, 750], 'x']) assert.deepEqual(await vaultAsk(h.env, VAULT_RENOWN_PATH, { ...body, s }), { error: 'body' }, JSON.stringify(s));
+  assert.equal(h.xp(), want, 'shares that are not one a kill credit nothing');
+});
+
 test('skills:server: a telling under a checkout that no longer stands is refused, and one the service does not hold as the server\'s is not found (mutants: the lease unread)', async (t) => {
   t.after(() => holdAllSkills(false));
   const h = await heldUnder('skills:server', 'skills:server');

@@ -56,8 +56,8 @@
   {
     "name": "AUDIT-PM-C2-half-a-heal",
     "file": "src/net/eliteGates/egBrain.js",
-    "old": "potionHealAt(m.lv) / healRef(m.lv) / egCountWhole(m.vs)",
-    "new": "potionHealAt(m.lv) / healRef(m.lv) / egCountWhole(m.vs) / 2",
+    "old": "  return bodyHealed(m, most / healRef(m.lv) / egCountWhole(m.vs), now, line, { enforce });",
+    "new": "  return bodyHealed(m, most / healRef(m.lv) / egCountWhole(m.vs) / 2, now, line, { enforce });",
     "tests": [
       "test/net/eliteGates/auditpotionmight.test.js"
     ]

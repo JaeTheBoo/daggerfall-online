@@ -8,6 +8,7 @@ import { delveVaultList, vaultDungeonsReady, vaultLocationOf } from '../../game-
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { BALANCE_LINE } from '../../game-server/src/balanceLog.js';
 import { FAR_FOES_FROM_LEVEL, FAR_FOES_FULL_LEVEL } from '../../src/characters/farFoes.js';
+import { companionCount } from '../../src/characters/foeCompanions.js';
 import { foeRankOf } from '../../src/characters/foeRank.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
@@ -15,12 +16,13 @@ import { dungeonFarGrade, FAR_GRADE_MAX } from '../../src/systems/dungeon/farDun
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
 import { setCityMaps } from '../../src/world/cityDistance.js';
 import { FAR_LOOT } from '../../src/systems/loot/farLoot.js';
-import { farTermsAsPage, stoodAsPage } from './pageLayout.mjs';
+import { setHarderEnemiesBook } from '../../src/net/harderEnemiesSwitch.js';
+import { farTermsAsPage, packedAsPage, stoodAsPage } from './pageLayout.mjs';
 import { bayDungeonOf, game, laidOf, skip, spawnPastTheBayOf } from './farRooms.mjs';
 
 installRoomMods();
 
-/** The roster an online page at `playerLevel` builds, with its marks on it. */
+/** The roster an online page at `playerLevel` builds, with its marks on it and the companions of its packs. */
 function pageRoster(level, playerLevel) {
   const { location } = level;
   const records = stoodAsPage(laidOf(level, playerLevel), location, playerLevel);
@@ -28,7 +30,7 @@ function pageRoster(level, playerLevel) {
   const far = farTermsAsPage(location, playerLevel);
   markDungeonChampions(records, seed, far.championPerMille);
   pickDungeonElites(records, seed, { elite: !!location.elite, count: null, classLevel: Infinity, extra: far.elites });
-  return records.map(({ mobileType, champion = null, eliteFoe = false }) => ({ mobileType, champion, elite: !!eliteFoe }));
+  return packedAsPage(records, level, playerLevel).map(({ mobileType, champion = null, eliteFoe = false }) => ({ mobileType, champion, elite: !!eliteFoe }));
 }
 /** The room the server stands of `level` at `playerLevel`, its log lines beside it. */
 async function serverRoom(level, playerLevel) {
@@ -62,7 +64,10 @@ async function holdsFar(level) {
   assert.ok(highOf(whole) > highOf(under), `high-end foes: ${highOf(under)} under the first level, ${highOf(whole)} at the last`);
   assert.ok(count(whole, 'champion') >= count(under, 'champion'));
   assert.equal(count(whole, 'elite'), count(under, 'elite') + 2);
-  for (const roster of rosters.values()) assert.equal(roster.length, whole.length, 'as many foes at every level');
+  const own = laidOf(level, 1).length;
+  for (const [playerLevel, roster] of rosters) {
+    assert.equal(roster.length, own + companionCount(own, playerLevel), `a companion for each enemy as the packs grow, at level ${playerLevel}`);
+  }
 }
 
 test('far in the Bay the server stands its page\'s foes and marks, stronger from the first level on', { skip }, async () => {
@@ -78,9 +83,16 @@ test('near a city a dungeon stands what it always stood, at any level', { skip }
   const { room } = await serverRoom(level, 60);
   assert.equal(room.farGrade, 0);
   assert.deepEqual(rosterOf(room), pageRoster(level, 60));
-  const own = laidOf(level, 60);
-  markDungeonChampions(own, level.location.dungeon.recordElement.header.locationId);
-  assert.equal(count(rosterOf(room), 'champion'), own.filter((record) => record.champion !== undefined).length);
+  setHarderEnemiesBook({ harderEnemiesOpen: () => false });
+  try {
+    const own = laidOf(level, 60);
+    markDungeonChampions(own, level.location.dungeon.recordElement.header.locationId);
+    const { room: ungrown } = await serverRoom(level, 60);
+    assert.equal(ungrown.foes.length, own.length, 'and with packs that do not grow, no more than the layout');
+    assert.equal(count(rosterOf(ungrown), 'champion'), own.filter((record) => record.champion !== undefined).length);
+  } finally {
+    setHarderEnemiesBook(null);
+  }
 });
 
 test('a rest far from a city calls stronger foes to a strong character, and the table\'s own to any other', { skip }, async () => {

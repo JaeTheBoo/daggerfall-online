@@ -105,17 +105,6 @@
     ]
   },
   {
-    "name": "CLOTHGEMS-svc-keys-misread",
-    "file": "server-account/src/professions.js",
-    "old": "${silverSql('?1', '?2', `?${17 + 2 * i}`)} > 0",
-    "new": "${silverSql('?1', '?2', `?${18 + 2 * i}`)} > 0",
-    "tests": [
-      "test/net/fb1026b_wovenpays.test.js",
-      "test/net/clothgems_service.test.js"
-    ],
-    "note": "PIN MOVED (AUDIT WOVEN-PAYS): re-aimed by content - the inputs' keys bound to the silver count's read."
-  },
-  {
     "name": "CLOTHGEMS-svc-p-unread",
     "file": "server-account/src/professions.js",
     "old": "MIN(?10 + f * p * ?13,",
@@ -202,30 +191,10 @@
     ]
   },
   {
-    "name": "CLOTHGEMS-pages-own-unpassed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "craftPayOf(book, 'outfitting'), silverOf(book, r), first(r))));",
-    "new": "craftPayOf(book, 'outfitting'), 0, first(r))));",
-    "tests": [
-      "test/systems/clothgems_client.test.js",
-      "test/net/fb1015f_firstcraft.test.js"
-    ],
-    "note": "PIN MOVED (AUDIT WOVEN-PAYS): re-aimed by content - the loom passes the cloth's silver count (silverOf)."
-  },
-  {
-    "name": "CLOTHGEMS-pages-spins-unlisted",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (spins.length) workRows(",
-    "new": "  if (false) workRows(",
-    "tests": [
-      "test/systems/clothgems_client.test.js"
-    ]
-  },
-  {
     "name": "CLOTHGEMS-pages-nocloth-always",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (!spins.length && !weaves.some((r) => r.out === LINEN.key)) detail.append(",
-    "new": "  if (true) detail.append(",
+    "old": "const loomWorkNotes = (work, waits) => (!waits ? [] :",
+    "new": "const loomWorkNotes = (work, waits) => (false ? [] :",
     "tests": [
       "test/systems/clothgems_client.test.js"
     ]
@@ -344,15 +313,6 @@
     ]
   },
   {
-    "name": "CLOTHGEMS-cracked-any-grade",
-    "file": "src/net/recipeLaw.js",
-    "old": "export const takesCracked = (r) => !!r && r.kind === 'jewel' && !!r.gem && gemGradeOfKey(r.gem) === 'plain';",
-    "new": "export const takesCracked = (r) => !!r && r.kind === 'jewel' && !!r.gem;",
-    "tests": [
-      "test/net/clothgems_gems.test.js"
-    ]
-  },
-  {
     "name": "CLOTHGEMS-svc-kin-its-own",
     "file": "server-account/src/professions.js",
     "old": "  binds.push(JSON.stringify(kin));",
@@ -384,33 +344,6 @@
     "file": "src/systems/materialsBag.js",
     "old": "  return [...HERB_STORE_KEYS, ...FOOD_KEYS, ...MINED_KEYS, ...LOOSE_ONLY_KEYS].filter((k) => !!material(k));",
     "new": "  return [...HERB_STORE_KEYS, ...FOOD_KEYS, ...MINED_KEYS].filter((k) => !!material(k));",
-    "tests": [
-      "test/systems/clothgems_jewel.test.js"
-    ]
-  },
-  {
-    "name": "CLOTHGEMS-pages-grade-unfiltered",
-    "file": "src/ui/professions/profPages.js",
-    "old": "&& (gemGradeOfKey(r.gem) ?? 'plain') === grade);",
-    "new": ");",
-    "tests": [
-      "test/systems/clothgems_jewel.test.js"
-    ]
-  },
-  {
-    "name": "CLOTHGEMS-pages-grade-row-gone",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    for (const g of GEM_GRADES) {",
-    "new": "    for (const g of []) {",
-    "tests": [
-      "test/systems/clothgems_jewel.test.js"
-    ]
-  },
-  {
-    "name": "CLOTHGEMS-pages-grade-unasked",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const list = jewelRecipes(_jewel.piece, _jewel.base, _jewel.grade);",
-    "new": "  const list = jewelRecipes(_jewel.piece, _jewel.base);",
     "tests": [
       "test/systems/clothgems_jewel.test.js"
     ]

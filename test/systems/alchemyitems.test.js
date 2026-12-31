@@ -22,6 +22,13 @@ import {
   installAlchemyArt,
 } from '../../src/systems/professions/alchemyArt.js';
 import PICTURES from '../../src/systems/professions/alchemyPictures.json' with { type: 'json' };
+import GEM_NODE_PICTURES from '../../src/systems/gemNodePictures.json' with { type: 'json' };
+import GOODS_PICTURES from '../../src/systems/professions/goodsPictures.json' with { type: 'json' };
+import WOOD_PICTURES from '../../src/systems/professions/woodPictures.json' with { type: 'json' };
+import GRIND_PICTURES from '../../src/systems/grindPictures.json' with { type: 'json' };
+import GEM_PICTURES from '../../src/systems/gemPictures.json' with { type: 'json' };
+import SPECIAL_GEM_PICTURES from '../../src/systems/specialGemPictures.json' with { type: 'json' };
+import GEM_EFFECT_PICTURES from '../../src/systems/gemEffectPictures.json' with { type: 'json' };
 import {
   clearVendorTextures,
   hasTextureReplacement,
@@ -198,8 +205,9 @@ test('ALCHEMY ITEMS the pictures stand on archives of their own: registered once
 });
 
 test("ALCHEMY ITEMS the About screen credits each picture: the item, its author, its source, its changes and its license (mutants: a picture left out; the deed dropped; the changes unsaid; the group not drawn)", () => {
-  const rows = pictureCredits();
-  assert.equal(rows.length, ALCHEMY_PICTURES.length);
+  const rows = pictureCredits();   // the gems' and the woods' pictures follow Alchemy's
+  const others = [GEM_PICTURES, SPECIAL_GEM_PICTURES, GEM_EFFECT_PICTURES, GEM_NODE_PICTURES, WOOD_PICTURES, GOODS_PICTURES, GRIND_PICTURES].flatMap((listing) => listing.Pictures);
+  assert.equal(rows.length, ALCHEMY_PICTURES.length + others.length);
   for (const [i, p] of ALCHEMY_PICTURES.entries()) {
     const row = rows[i];
     assert.deepEqual([row.title, row.author, row.link], [p.name, p.author, p.page]);
@@ -207,6 +215,7 @@ test("ALCHEMY ITEMS the About screen credits each picture: the item, its author,
     if (p.license === 'Public domain') assert.equal(row.terms, 'Public domain.');
     else assert.equal(row.terms, `License: ${p.license} (${ALCHEMY_LICENSES[p.license]}).`);
   }
+  for (const { name, author, page } of others) assert.ok(rows.some((r) => r.title === name && r.author === author && r.link === page), `${name} is credited`);
   const bonemeal = rows.find((r) => r.title === 'Bonemeal');
   assert.match(bonemeal?.what ?? '', /Changes: background cleared, scaled to 24 pixels, set to Daggerfall’s colours,? and recoloured\.$/);
   assert.match(rows.find((r) => r.title === 'Crab Meat')?.what ?? '', /Changes: cropped, /);

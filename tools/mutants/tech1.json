@@ -57,8 +57,8 @@
   {
     "name": "TECH1-a-technique-in-the-pools",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS).filter((id) => !AFFIX_KINDS[id].technique));",
-    "new": "export const AFFIX_IDS = Object.freeze(Object.keys(AFFIX_KINDS));",
+    "old": "!AFFIX_KINDS[id].technique && !AFFIX_KINDS[id].crafted",
+    "new": "!AFFIX_KINDS[id].crafted",
     "tests": [
       "test/systems/tech1_roster.test.js",
       "test/systems/lr1_lootrarity.test.js"
@@ -79,15 +79,6 @@
     "file": "src/systems/loot/lootRarity.js",
     "old": "  techniquePass(minted, rolls);   // TECH1: a weapon's technique",
     "new": "  void minted;   // TECH1: a weapon's technique",
-    "tests": [
-      "test/systems/tech1_roster.test.js"
-    ]
-  },
-  {
-    "name": "TECH1-the-pass-before-the-damning",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)\n  techniquePass(minted, rolls);",
-    "new": "  techniquePass(minted, rolls);\n  damnPass(minted, rolls);   // TRUE-CURSE: a cursed Legendary weapon damned, after every draw the door made, the gem's too (law 9)",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ]
@@ -122,8 +113,8 @@
   {
     "name": "TECH1-the-reforge-out-of-the-family",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const ids = (was.technique ? ['technique'] : AFFIX_IDS).filter((id) => {",
-    "new": "  const ids = AFFIX_IDS.filter((id) => {",
+    "old": "  const ids = (was.technique ? ['technique'] : rollableKinds(item)).filter((id) => {",
+    "new": "  const ids = rollableKinds(item).filter((id) => {",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ],
@@ -159,8 +150,8 @@
   {
     "name": "TECH1-the-worth-moved",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  technique: 30 });",
-    "new": "  technique: 31 });",
+    "old": "  technique: 30,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about",
+    "new": "  technique: 31,   // TECH1: +22% is 660 gold - a Rare's flavour's worth, about",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ]
@@ -214,7 +205,7 @@
   {
     "name": "TECH1-law-the-version",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
+    "old": "export const ITEM_LAW_VERSION = 17;",
     "new": "export const ITEM_LAW_VERSION = 1;",
     "tests": [
       "test/systems/tech1_roster.test.js",
@@ -307,8 +298,8 @@
   {
     "name": "TECH1-the-swing-weight-unread",
     "file": "src/combat/playerWeapon.js",
-    "old": "      const blow = techOn(foe) ? scaleBlowDamage(rolled, blowMult(tb, foe)) : rolled;",
-    "new": "      const blow = rolled;",
+    "old": "const blow = techOn(foe) ? scaleBlowDamage(rolled, times) : rolled;",
+    "new": "const blow = rolled;",
     "tests": [
       "test/systems/tech1_runner.test.js"
     ]
@@ -325,8 +316,8 @@
   {
     "name": "TECH1-the-blow-unread",
     "file": "src/combat/playerWeapon.js",
-    "old": "if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear))) continue;",
-    "new": "if (!playerMeleeCanHit(dist, inView, losClear)) continue;",
+    "old": "if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear, more))) continue;",
+    "new": "if (!playerMeleeCanHit(dist, inView, losClear, more)) continue;",
     "tests": [
       "test/systems/tech1_runner.test.js"
     ]
@@ -678,8 +669,8 @@
   {
     "name": "TECH1-AUDIT-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct107'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct304';",
+    "new": "export const ACCOUNT_VERSION = 'acct107';",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ],

@@ -243,7 +243,7 @@ const SKY = {
         small: { 'xp.enchanting': 2 },
         notables: [
           N('Runic Fluency', { 'xp.enchanting': 5 }),
-          N('Soul-Gem Cutter', { 'xp.enchanting': 3, 'xp.smithing': 3 }),
+          N('Soul-Gem Cutter', { 'xp.enchanting': 3, 'xp.jewelcrafting': 3 }),
         ],
       },
       {
@@ -277,6 +277,7 @@ const SKY = {
         notables: [
           N('Lorekeeper', {
             'xp.smithing': 4,
+            'xp.jewelcrafting': 4,
             'xp.building': 4,
             'xp.outfitting': 4,
             'xp.provisioning': 3,
@@ -290,6 +291,7 @@ const SKY = {
       "Scholar's Seclusion",
       {
         'xp.smithing': 5,
+        'xp.jewelcrafting': 5,
         'xp.building': 5,
         'xp.outfitting': 5,
         'xp.provisioning': 5,

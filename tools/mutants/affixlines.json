@@ -2,7 +2,7 @@
   {
     "name": "AFFIX-LINES-even-over-kinds",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    const draw = () => (byLines ? pickByLines(pool, (k) => drawWeight(k, item, out, lean), rolls) : pick(pool, rolls));",
+    "old": "    const draw = () => (byLines ? pickByLines(pool, (k) => drawWeight(k, item, out, lean, languages), rolls) : pick(pool, rolls));",
     "new": "    const draw = () => pick(pool, rolls);",
     "tests": [
       "test/systems/affixlines_reforge.test.js",
@@ -12,8 +12,8 @@
   {
     "name": "AFFIX-LINES-old-law-over-lines",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    const draw = () => (byLines ? pickByLines(pool, (k) => drawWeight(k, item, out, lean), rolls) : pick(pool, rolls));",
-    "new": "    const draw = () => pickByLines(pool, (k) => drawWeight(k, item, out, lean), rolls);",
+    "old": "    const draw = () => (byLines ? pickByLines(pool, (k) => drawWeight(k, item, out, lean, languages), rolls) : pick(pool, rolls));",
+    "new": "    const draw = () => pickByLines(pool, (k) => drawWeight(k, item, out, lean, languages), rolls);",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]
@@ -48,8 +48,8 @@
   {
     "name": "AFFIX-LINES-held-kind-ignored",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (!params) return held.some((a) => a?.id === id) ? 0 : 1;",
-    "new": "  if (!params) return 1;",
+    "old": "  if (!params || AFFIX_KINDS[id].single) return held.some((a) => a?.id === id) ? 0 : 1;",
+    "new": "  if (!params || AFFIX_KINDS[id].single) return 1;",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]
@@ -57,8 +57,8 @@
   {
     "name": "AFFIX-LINES-a-proc-by-its-flavours",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "return AFFIX_KINDS[id]?.proc ? Math.min(1, n) : n * (lean?.kinds[id] ?? 1);",
-    "new": "return n * (lean?.kinds[id] ?? 1);",
+    "old": "return AFFIX_KINDS[id]?.proc ? Math.min(1, n) * specialWeight(id, item) :",
+    "new": "return AFFIX_KINDS[id]?.proc ? n * specialWeight(id, item) :",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]
@@ -106,7 +106,7 @@
   {
     "name": "AFFIX-LINES-the-craft-stamps-1",
     "file": "src/net/productRecord.js",
-    "old": "export const MINT_VERSION = MINT_V_JEWEL_KIN;",
+    "old": "export const MINT_VERSION = MINT_V_GEMCRAFT;",
     "new": "export const MINT_VERSION = MINT_V_LAST_PASS;",
     "tests": [
       "test/systems/affixlines_reforge.test.js",
@@ -114,19 +114,10 @@
     ]
   },
   {
-    "name": "AFFIX-LINES-the-exalt-even",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (!pool.length) return false;\n  const id = pickByLines(pool, (k) => drawWeight(k, item, item.affixes), rolls);",
-    "new": "  if (!pool.length) return false;\n  const id = pick(pool, rolls);",
-    "tests": [
-      "test/systems/affixlines_reforge.test.js"
-    ]
-  },
-  {
     "name": "AFFIX-LINES-the-curse-even",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  if (!pool.length || !rows.length) return false;\n  const id = pickByLines(pool, (k) => drawWeight(k, item, item.affixes), rolls);",
-    "new": "  if (!pool.length || !rows.length) return false;\n  const id = pick(pool, rolls);",
+    "old": "  const id = pickByLines(pool, (k) => drawWeight(k, item, item.affixes), rolls);",
+    "new": "  const id = pick(pool, rolls);",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]
@@ -143,8 +134,8 @@
   {
     "name": "REFORGE-REPLACE-the-same-kind-back",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "    if (id === old.id || !k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
-    "new": "    if (!k.groups.includes(item.group) || !!k.proc !== !!was.proc) return false;",
+    "old": "    if (id === old.id || !kindGoesOn(id, item) || !!k.proc !== special) return false;",
+    "new": "    if (!kindGoesOn(id, item) || !!k.proc !== special) return false;",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -164,8 +155,8 @@
   {
     "name": "REFORGE-REPLACE-the-count-stands",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const count = Math.min(REFORGES_MAX, reforgeCount(item) + 1);",
-    "new": "  const count = Math.min(REFORGES_MAX, 1);",
+    "old": "  item.reforges = Math.min(REFORGES_MAX, reforgeCount(item) + 1);\n  delete item.reforged;   // the old law's lock",
+    "new": "  item.reforges = Math.min(REFORGES_MAX, 1);\n  delete item.reforged;   // the old law's lock",
     "tests": [
       "test/systems/loot9_reforge.test.js",
       "test/systems/affixlines_reforge.test.js"
@@ -174,8 +165,8 @@
   {
     "name": "REFORGE-REPLACE-the-count-unbounded",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const count = Math.min(REFORGES_MAX, reforgeCount(item) + 1);",
-    "new": "  const count = reforgeCount(item) + 1;",
+    "old": "  item.reforges = Math.min(REFORGES_MAX, reforgeCount(item) + 1);\n  delete item.reforged;   // the old law's lock",
+    "new": "  item.reforges = reforgeCount(item) + 1;\n  delete item.reforged;   // the old law's lock",
     "tests": [
       "test/systems/affixlines_reforge.test.js"
     ]

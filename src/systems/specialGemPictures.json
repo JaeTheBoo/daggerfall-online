@@ -1,0 +1,1270 @@
+{
+  "Title": "The special gems' found pictures",
+  "Source": "Wikimedia Commons",
+  "Note": "Each row is a photograph from Wikimedia Commons and the special gem's picture made from it, to match Daggerfall's: the background cleared, scaled to at most 23 pixels, set to Daggerfall's palette, and a few recoloured. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/special-gems/.",
+  "Licenses": {
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "CC BY-SA 2.5": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "CC0": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Files": [
+    "blue-topaz.png",
+    "heliodor.png",
+    "moss-agate.png",
+    "tourmaline.png",
+    "tektite.png",
+    "carnelian.png",
+    "pyrope.png",
+    "cryolite.png",
+    "fulgurite.png",
+    "adamite.png",
+    "charoite.png",
+    "fire-opal.png",
+    "labradorite.png",
+    "bloodstone.png",
+    "zircon.png",
+    "aquamarine.png",
+    "lapis-lazuli.png",
+    "dioptase.png",
+    "amethyst.png",
+    "kunzite.png",
+    "celestite.png",
+    "black-opal.png",
+    "hawks-eye.png",
+    "kyanite.png",
+    "fluorite.png",
+    "thunderegg.png",
+    "blue-lace-agate.png",
+    "howlite.png",
+    "hematite.png",
+    "plume-agate.png",
+    "smoky-quartz.png",
+    "almandine.png",
+    "pietersite.png",
+    "dragons-blood-jasper.png",
+    "sphalerite.png",
+    "leopardskin-jasper.png",
+    "rutilated-quartz.png",
+    "peridot.png",
+    "red-coral.png",
+    "cloud-agate.png",
+    "tigers-eye.png",
+    "desert-rose.png",
+    "aventurine.png",
+    "hemimorphite.png",
+    "sardonyx.png",
+    "snowflake-obsidian.png",
+    "larimar.png",
+    "serpentine.png",
+    "blue-chalcedony.png",
+    "mahogany-obsidian.png",
+    "fire-agate.png",
+    "iceland-spar.png",
+    "ocean-jasper.png",
+    "chiastolite.png",
+    "sodalite.png",
+    "phantom-quartz.png",
+    "pyrite.png",
+    "titanite.png",
+    "selenite.png",
+    "rhodonite.png",
+    "iolite.png",
+    "staurolite.png",
+    "apatite.png",
+    "pyrrhotite.png",
+    "hydrophane-opal.png",
+    "alexandrite.png",
+    "angelite.png",
+    "benitoite.png",
+    "ammolite.png",
+    "cats-eye.png",
+    "sunstone.png",
+    "orpiment.png",
+    "star-garnet.png",
+    "adularia.png",
+    "ametrine.png",
+    "jet.png"
+  ],
+  "Pictures": [
+    {
+      "name": "Blue Topaz",
+      "files": [
+        "blue-topaz.png"
+      ],
+      "title": "London blue topaz",
+      "page": "https://commons.wikimedia.org/wiki/File:London_blue_topaz.JPG",
+      "author": "Humanfeather / michelle jo",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Heliodor",
+      "files": [
+        "heliodor.png"
+      ],
+      "title": "Beryl-27322",
+      "page": "https://commons.wikimedia.org/wiki/File:Beryl-27322.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Moss Agate",
+      "files": [
+        "moss-agate.png"
+      ],
+      "title": "Mossagate.pebble.750pix",
+      "page": "https://commons.wikimedia.org/wiki/File:Mossagate.pebble.750pix.jpg",
+      "author": "Adrian Pingstone",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Tourmaline",
+      "files": [
+        "tourmaline.png"
+      ],
+      "title": "Watermelon Tourmaline with polished top",
+      "page": "https://commons.wikimedia.org/wiki/File:Watermelon_Tourmaline_with_polished_top.jpg",
+      "author": "Jeremiasjeremias",
+      "license": "CC BY 4.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Tektite",
+      "files": [
+        "tektite.png"
+      ],
+      "title": "Philippinite",
+      "page": "https://commons.wikimedia.org/wiki/File:Philippinite.jpg",
+      "author": "H. Raab",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Carnelian",
+      "files": [
+        "carnelian.png"
+      ],
+      "title": "Carnelian flame",
+      "page": "https://commons.wikimedia.org/wiki/File:Carnelian_flame.jpg",
+      "author": "rockandmineralplanet.com",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Pyrope",
+      "files": [
+        "pyrope.png"
+      ],
+      "title": "Pyrope",
+      "page": "https://commons.wikimedia.org/wiki/File:Pyrope.jpg",
+      "author": "TomR (Thomas Ruedas)",
+      "license": "CC BY-SA 2.5",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Cryolite",
+      "files": [
+        "cryolite.png"
+      ],
+      "title": "Cryolite",
+      "page": "https://commons.wikimedia.org/wiki/File:Cryolite.jpg",
+      "author": "Jan Kronsell",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Fulgurite",
+      "files": [
+        "fulgurite.png"
+      ],
+      "title": "Beautiful Fulgurite",
+      "page": "https://commons.wikimedia.org/wiki/File:Beautiful_Fulgurite.jpg",
+      "author": "Beeblaine",
+      "license": "CC BY 4.0",
+      "edits": [
+        "background",
+        "turned",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Adamite",
+      "files": [
+        "adamite.png"
+      ],
+      "title": "Adamite, Ojuela mine, Mapimi, Municipio de Mapimi, Durango, Mexico - University of Arizona Mineral Museum - University of Arizona - Tucson, AZ - DSC08526",
+      "page": "https://commons.wikimedia.org/wiki/File:Adamite,_Ojuela_mine,_Mapimi,_Municipio_de_Mapimi,_Durango,_Mexico_-_University_of_Arizona_Mineral_Museum_-_University_of_Arizona_-_Tucson,_AZ_-_DSC08526.jpg",
+      "author": "Daderot",
+      "license": "CC0",
+      "edits": [
+        "cropped",
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Charoite",
+      "files": [
+        "charoite.png"
+      ],
+      "title": "Charoite - tumble polished stone",
+      "page": "https://commons.wikimedia.org/wiki/File:Charoite_-_tumble_polished_stone.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Fire Opal",
+      "files": [
+        "fire-opal.png"
+      ],
+      "title": "Fire opal (Mexico) 4",
+      "page": "https://commons.wikimedia.org/wiki/File:Fire_opal_(Mexico)_4.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Labradorite",
+      "files": [
+        "labradorite.png"
+      ],
+      "title": "Gemstone Collection - Labradorite (17278919981)",
+      "page": "https://commons.wikimedia.org/wiki/File:Gemstone_Collection_-_Labradorite_(17278919981).jpg",
+      "author": "Marco Hazard from Hong Kong, Hong Kong",
+      "license": "CC BY-SA 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Bloodstone",
+      "files": [
+        "bloodstone.png"
+      ],
+      "title": "Quarz - Heliotrop (Blutjaspis)",
+      "page": "https://commons.wikimedia.org/wiki/File:Quarz_-_Heliotrop_(Blutjaspis).JPG",
+      "author": "Ra'ike",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Zircon",
+      "files": [
+        "zircon.png"
+      ],
+      "title": "Natural zirkon",
+      "page": "https://commons.wikimedia.org/wiki/File:Natural_zirkon.jpg",
+      "author": "Hi-Res Images of Chemical Elements",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Aquamarine",
+      "files": [
+        "aquamarine.png"
+      ],
+      "title": "Aquamarine (GeoDIL number - 2731)",
+      "page": "https://commons.wikimedia.org/wiki/File:Aquamarine_(GeoDIL_number_-_2731).jpg",
+      "author": "Darla Sondrol",
+      "license": "CC0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Lapis Lazuli",
+      "files": [
+        "lapis-lazuli.png"
+      ],
+      "title": "Lapis lazuli (Italian Mountain, Colorado, USA) 1 (49167094251)",
+      "page": "https://commons.wikimedia.org/wiki/File:Lapis_lazuli_(Italian_Mountain,_Colorado,_USA)_1_(49167094251).jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Dioptase",
+      "files": [
+        "dioptase.png"
+      ],
+      "title": "Dioptase-113432",
+      "page": "https://commons.wikimedia.org/wiki/File:Dioptase-113432.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Amethyst",
+      "files": [
+        "amethyst.png"
+      ],
+      "title": "Quartz-rhqtz-20b",
+      "page": "https://commons.wikimedia.org/wiki/File:Quartz-rhqtz-20b.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Kunzite",
+      "files": [
+        "kunzite.png"
+      ],
+      "title": "Spodumene-ww35a",
+      "page": "https://commons.wikimedia.org/wiki/File:Spodumene-ww35a.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "turned",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Celestite",
+      "files": [
+        "celestite.png"
+      ],
+      "title": "Celestina mineral",
+      "page": "https://commons.wikimedia.org/wiki/File:Celestina_mineral.jpg",
+      "author": "Pablo Alberto Salguero Quiles",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Black Opal",
+      "files": [
+        "black-opal.png"
+      ],
+      "title": "58.05ct Lambina Black Opal Rough Gemstone",
+      "page": "https://commons.wikimedia.org/wiki/File:58.05ct_Lambina_Black_Opal_Rough_Gemstone.JPG",
+      "author": "Danmekis",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "turned",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Hawk's Eye",
+      "files": [
+        "hawks-eye.png"
+      ],
+      "title": "Falkenauge - Hawks eye",
+      "page": "https://commons.wikimedia.org/wiki/File:Falkenauge_-_Hawks_eye.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Kyanite",
+      "files": [
+        "kyanite.png"
+      ],
+      "title": "Disthène",
+      "page": "https://commons.wikimedia.org/wiki/File:Disth%C3%A8ne.jpg",
+      "author": "Didier Descouens",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "turned",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Fluorite",
+      "files": [
+        "fluorite.png"
+      ],
+      "title": "Fluorite octahedrons",
+      "page": "https://commons.wikimedia.org/wiki/File:Fluorite_octahedrons.jpg",
+      "author": "Amy M Lavine",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Thunderegg",
+      "files": [
+        "thunderegg.png"
+      ],
+      "title": "Agate-lined geode (Black Rock Desert, Gerlach, Nevada, USA) (33974978773)",
+      "page": "https://commons.wikimedia.org/wiki/File:Agate-lined_geode_(Black_Rock_Desert,_Gerlach,_Nevada,_USA)_(33974978773).jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Blue Lace Agate",
+      "files": [
+        "blue-lace-agate.png"
+      ],
+      "title": "Agate - Blue Lace - Chalcedony - Nambia (2932215721)",
+      "page": "https://commons.wikimedia.org/wiki/File:Agate_-_Blue_Lace_-_Chalcedony_-_Nambia_(2932215721).jpg",
+      "author": "Stephanie Clifford from Arlington, VA, USA",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Howlite",
+      "files": [
+        "howlite.png"
+      ],
+      "title": "Howlite - tumble polished stone",
+      "page": "https://commons.wikimedia.org/wiki/File:Howlite_-_tumble_polished_stone.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Hematite",
+      "files": [
+        "hematite.png"
+      ],
+      "title": "Hematite pebbles",
+      "page": "https://commons.wikimedia.org/wiki/File:Hematite_pebbles.jpg",
+      "author": "Mauro Cateb",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Plume Agate",
+      "files": [
+        "plume-agate.png"
+      ],
+      "title": "Oregon001",
+      "page": "https://commons.wikimedia.org/wiki/File:Oregon001.jpg",
+      "author": "峠 武宏",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Smoky Quartz",
+      "files": [
+        "smoky-quartz.png"
+      ],
+      "title": "Smoky-quartz-TUCQTZ09-03-arkenstone-irocks",
+      "page": "https://commons.wikimedia.org/wiki/File:Smoky-quartz-TUCQTZ09-03-arkenstone-irocks.png",
+      "author": "Rob Lavinsky",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Almandine",
+      "files": [
+        "almandine.png"
+      ],
+      "title": "Almandine-139300",
+      "page": "https://commons.wikimedia.org/wiki/File:Almandine-139300.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Pietersite",
+      "files": [
+        "pietersite.png"
+      ],
+      "title": "African pietersite 01",
+      "page": "https://commons.wikimedia.org/wiki/File:African_pietersite_01.jpg",
+      "author": "R12347",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Dragon's Blood Jasper",
+      "files": [
+        "dragons-blood-jasper.png"
+      ],
+      "title": "Unakit - tumble polished stone",
+      "page": "https://commons.wikimedia.org/wiki/File:Unakit_-_tumble_polished_stone.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Sphalerite",
+      "files": [
+        "sphalerite.png"
+      ],
+      "title": "Sphalerit-G-EmpireTheWorldOfGems",
+      "page": "https://commons.wikimedia.org/wiki/File:Sphalerit-G-EmpireTheWorldOfGems.jpg",
+      "author": "DonGuennie (G-Empire The World Of Gems)",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "turned",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Leopardskin Jasper",
+      "files": [
+        "leopardskin-jasper.png"
+      ],
+      "title": "Estonian Museum of Natural History Specimen No 178071 photo (g229 g229-434 jpg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Estonian_Museum_of_Natural_History_Specimen_No_178071_photo_(g229_g229-434_jpg).jpg",
+      "author": "Tiit Hunt",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Rutilated Quartz",
+      "files": [
+        "rutilated-quartz.png"
+      ],
+      "title": "Oval faceted quartz with golden needle inclusions on faceted stones",
+      "page": "https://commons.wikimedia.org/wiki/File:Oval_faceted_quartz_with_golden_needle_inclusions_on_faceted_stones.jpg",
+      "author": "AdamKelliher",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Peridot",
+      "files": [
+        "peridot.png"
+      ],
+      "title": "Gemperidot",
+      "page": "https://commons.wikimedia.org/wiki/File:Gemperidot.JPG",
+      "author": "Michelle Jo",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Red Coral",
+      "files": [
+        "red-coral.png"
+      ],
+      "title": "Corallium rubrum (polished precious red coral) (Mediterranean Sea, offshore Italy) 1",
+      "page": "https://commons.wikimedia.org/wiki/File:Corallium_rubrum_(polished_precious_red_coral)_(Mediterranean_Sea,_offshore_Italy)_1.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "cropped",
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Cloud Agate",
+      "files": [
+        "cloud-agate.png"
+      ],
+      "title": "Dendritic agate 1",
+      "page": "https://commons.wikimedia.org/wiki/File:Dendritic_agate_1.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Tiger's Eye",
+      "files": [
+        "tigers-eye.png"
+      ],
+      "title": "Quarz - Tigerauge",
+      "page": "https://commons.wikimedia.org/wiki/File:Quarz_-_Tigerauge.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Desert Rose",
+      "files": [
+        "desert-rose.png"
+      ],
+      "title": "Desert rose 1",
+      "page": "https://commons.wikimedia.org/wiki/File:Desert_rose_1.jpg",
+      "author": "Steven Lek",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Aventurine",
+      "files": [
+        "aventurine.png"
+      ],
+      "title": "AventurinGeschliffen",
+      "page": "https://commons.wikimedia.org/wiki/File:AventurinGeschliffen.jpg",
+      "author": "Simon Eugster",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Hemimorphite",
+      "files": [
+        "hemimorphite.png"
+      ],
+      "title": "Hemimorphite-196845",
+      "page": "https://commons.wikimedia.org/wiki/File:Hemimorphite-196845.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Sardonyx",
+      "files": [
+        "sardonyx.png"
+      ],
+      "title": "Red onyx - Handicraft",
+      "page": "https://commons.wikimedia.org/wiki/File:Red_onyx_-_Handicraft.jpg",
+      "author": "Pureales",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Snowflake Obsidian",
+      "files": [
+        "snowflake-obsidian.png"
+      ],
+      "title": "Snowflake obsidian 1",
+      "page": "https://commons.wikimedia.org/wiki/File:Snowflake_obsidian_1.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Larimar",
+      "files": [
+        "larimar.png"
+      ],
+      "title": "Larimar",
+      "page": "https://commons.wikimedia.org/wiki/File:Larimar.jpg",
+      "author": "Vassil",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Serpentine",
+      "files": [
+        "serpentine.png"
+      ],
+      "title": "Serpentinite 11",
+      "page": "https://commons.wikimedia.org/wiki/File:Serpentinite_11.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Blue Chalcedony",
+      "files": [
+        "blue-chalcedony.png"
+      ],
+      "title": "Calcedonia z",
+      "page": "https://commons.wikimedia.org/wiki/File:Calcedonia_z.jpg",
+      "author": "Shinichi",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Mahogany Obsidian",
+      "files": [
+        "mahogany-obsidian.png"
+      ],
+      "title": "Obsidian-mahagonovy",
+      "page": "https://commons.wikimedia.org/wiki/File:Obsidian-mahagonovy.jpg",
+      "author": "MichaelaFiedlerova",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Fire Agate",
+      "files": [
+        "fire-agate.png"
+      ],
+      "title": "Fire agate",
+      "page": "https://commons.wikimedia.org/wiki/File:Fire_agate.jpg",
+      "author": "Brocken Inaglory",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Iceland Spar",
+      "files": [
+        "iceland-spar.png"
+      ],
+      "title": "Calcite 10(Chine)",
+      "page": "https://commons.wikimedia.org/wiki/File:Calcite_10(Chine).jpg",
+      "author": "Parent Géry",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Ocean Jasper",
+      "files": [
+        "ocean-jasper.png"
+      ],
+      "title": "Jaspe orbiculaire Madagascar 1597B",
+      "page": "https://commons.wikimedia.org/wiki/File:Jaspe_orbiculaire_Madagascar_1597B.jpg",
+      "author": "Vassil",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Chiastolite",
+      "files": [
+        "chiastolite.png"
+      ],
+      "title": "Chiastolite 2581",
+      "page": "https://commons.wikimedia.org/wiki/File:Chiastolite_2581.jpg",
+      "author": "Vassil",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Sodalite",
+      "files": [
+        "sodalite.png"
+      ],
+      "title": "Sodalite (Mineral)",
+      "page": "https://commons.wikimedia.org/wiki/File:Sodalite_(Mineral).jpg",
+      "author": "Philippe Giabbanelli",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Phantom Quartz",
+      "files": [
+        "phantom-quartz.png"
+      ],
+      "title": "Quartz-131593",
+      "page": "https://commons.wikimedia.org/wiki/File:Quartz-131593.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Pyrite",
+      "files": [
+        "pyrite.png"
+      ],
+      "title": "Pyrite Navajun Screw Growth",
+      "page": "https://commons.wikimedia.org/wiki/File:Pyrite_Navajun_Screw_Growth.jpg",
+      "author": "Miguel Calvo",
+      "license": "CC BY 4.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Titanite",
+      "files": [
+        "titanite.png"
+      ],
+      "title": "Orthoclase-Titanite-dtn19a",
+      "page": "https://commons.wikimedia.org/wiki/File:Orthoclase-Titanite-dtn19a.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Selenite",
+      "files": [
+        "selenite.png"
+      ],
+      "title": "6selenite1",
+      "page": "https://commons.wikimedia.org/wiki/File:6selenite1.jpg",
+      "author": "Runningblader",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Rhodonite",
+      "files": [
+        "rhodonite.png"
+      ],
+      "title": "Estonian Museum of Natural History Specimen No 178078 photo (g229 g229-441 jpg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Estonian_Museum_of_Natural_History_Specimen_No_178078_photo_(g229_g229-441_jpg).jpg",
+      "author": "Tiit Hunt",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Iolite",
+      "files": [
+        "iolite.png"
+      ],
+      "title": "Iolite",
+      "page": "https://commons.wikimedia.org/wiki/File:Iolite.JPG",
+      "author": "Humanfeather / Michelle Jo",
+      "license": "CC BY 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Staurolite",
+      "files": [
+        "staurolite.png"
+      ],
+      "title": "Fairycross3416 (15114181209)",
+      "page": "https://commons.wikimedia.org/wiki/File:Fairycross3416_(15114181209).jpg",
+      "author": "Bob Richmond from Knoxville TN, USA",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Apatite",
+      "files": [
+        "apatite.png"
+      ],
+      "title": "Apatit-1604",
+      "page": "https://commons.wikimedia.org/wiki/File:Apatit-1604.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Pyrrhotite",
+      "files": [
+        "pyrrhotite.png"
+      ],
+      "title": "Chalcopyrite-pyrrhotite-magnetite (Paleoproterozoic, 1.85 Ga; Creighton Mine, Sudbury Impact Structure, Ontario, Canada) 2",
+      "page": "https://commons.wikimedia.org/wiki/File:Chalcopyrite-pyrrhotite-magnetite_(Paleoproterozoic,_1.85_Ga;_Creighton_Mine,_Sudbury_Impact_Structure,_Ontario,_Canada)_2.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "turned",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Hydrophane Opal",
+      "files": [
+        "hydrophane-opal.png"
+      ],
+      "title": "Claro Opal",
+      "page": "https://commons.wikimedia.org/wiki/File:Claro_Opal.jpg",
+      "author": "Aisha Brown",
+      "license": "CC BY-SA 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Alexandrite",
+      "files": [
+        "alexandrite.png"
+      ],
+      "title": "Alexandrite 26.75ctsCropped",
+      "page": "https://commons.wikimedia.org/wiki/File:Alexandrite_26.75ctsCropped.jpg",
+      "author": "Aleksandrit",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Angelite",
+      "files": [
+        "angelite.png"
+      ],
+      "title": "Angelit, anhydryt, celestyt - Lima, Peru.",
+      "page": "https://commons.wikimedia.org/wiki/File:Angelit,_anhydryt,_celestyt_-_Lima,_Peru..jpg",
+      "author": "Lech Darski",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Benitoite",
+      "files": [
+        "benitoite.png"
+      ],
+      "title": "Benitoit i Joaquinit - Gem mine , near Clear Creek, San Benito Co., California, USA",
+      "page": "https://commons.wikimedia.org/wiki/File:Benitoit_i_Joaquinit_-_Gem_mine_,_near_Clear_Creek,_San_Benito_Co.,_California,_USA.jpg",
+      "author": "Elade53",
+      "license": "CC0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Ammolite",
+      "files": [
+        "ammolite.png"
+      ],
+      "title": "Ammolite from Placenticeras fossil ammonite (Bearpaw Formation, Upper Cretaceous, 70-75 Ma; mine in St. Mary River Valley, Alberta, Canada) 19",
+      "page": "https://commons.wikimedia.org/wiki/File:Ammolite_from_Placenticeras_fossil_ammonite_(Bearpaw_Formation,_Upper_Cretaceous,_70-75_Ma;_mine_in_St._Mary_River_Valley,_Alberta,_Canada)_19.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Cat's Eye",
+      "files": [
+        "cats-eye.png"
+      ],
+      "title": "Cymophane",
+      "page": "https://commons.wikimedia.org/wiki/File:Cymophane.jpg",
+      "author": "Gemshare",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Sunstone",
+      "files": [
+        "sunstone.png"
+      ],
+      "title": "Sunstone 1",
+      "page": "https://commons.wikimedia.org/wiki/File:Sunstone_1.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Orpiment",
+      "files": [
+        "orpiment.png"
+      ],
+      "title": "Auripigment (Orpiment)",
+      "page": "https://commons.wikimedia.org/wiki/File:Auripigment_(Orpiment).jpg",
+      "author": "Ra'ike",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Star Garnet",
+      "files": [
+        "star-garnet.png"
+      ],
+      "title": "Star of idaho",
+      "page": "https://commons.wikimedia.org/wiki/File:Star_of_idaho.JPG",
+      "author": "Patellison42",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "recoloured",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Adularia",
+      "files": [
+        "adularia.png"
+      ],
+      "title": "Moonstone",
+      "page": "https://commons.wikimedia.org/wiki/File:Moonstone.JPG",
+      "author": "Wouter Hagens",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Ametrine",
+      "files": [
+        "ametrine.png"
+      ],
+      "title": "Ametrin from Bolivia",
+      "page": "https://commons.wikimedia.org/wiki/File:Ametrin_from_Bolivia.jpg",
+      "author": "Ra'ike",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    },
+    {
+      "name": "Jet",
+      "files": [
+        "jet.png"
+      ],
+      "title": "Tampere Mineral Museum - jet",
+      "page": "https://commons.wikimedia.org/wiki/File:Tampere_Mineral_Museum_-_jet.jpg",
+      "author": "Tiia Monto",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "stone",
+        "palette"
+      ]
+    }
+  ]
+}

@@ -154,7 +154,8 @@ test('AUDIT PERK-TRIAL P3: a choice answered forgets every other id the book kep
 });
 
 test('AUDIT 29 C1: a page drawn over a stale state it cannot read draws again only when a NEW read answers - never on the backoff\'s last answer (the loop that starved the tab)', async () => {
-  const { setProfessionsPages, drawStoresPage, drawProfessionsPage } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, drawStoresPage } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
   let asked = 0, t = T;
   const door = { account: () => 'acct-1', state: async () => { asked++; return { ok: false, error: 'no-session' }; } };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => t, sleep: noWait });
@@ -186,7 +187,7 @@ test('AUDIT 29 B2: a home\'s Forge station is offered, and sold, only where a Fo
   assert.equal(forgeOffered(), true);
   // PIN MOVED (PROF11): the mason's bench is a seventh home station, offered by the same gate
   assert.deepEqual(stationsOffered(), ['alchemy', 'spells', 'enchant', 'forge', 'workbench', 'cooking', 'music', 'loom', 'mason', 'jeweller', 'vendor'], 'PIN MOVED (MUSIC-BOX): the music box after the cooking station; PROF4: the workbench by the same gate; PROF7: the loom; PROF11: the mason\'s bench; PIN MOVED (PROF10): the jeweller\'s bench; PIN MOVED (HOME-VENDOR): the hired trader, where the market trades');
-  assert.match(FORGE_COLD_LINE, /Crafting page/);   // PIN MOVED (CRAFT-HALL): the stations are worked from the Crafting page
+  assert.match(FORGE_COLD_LINE, /Smelting is done online\./);
   setProfessionsPages(null);
   const src = (await import('node:fs')).readFileSync(new URL('../../src/scenes/decor/decorTool.js', import.meta.url), 'utf8');
   assert.match(src, /if \(PROF_STATIONS\.includes\(want\) && !forgeOffered\(\)\) \{ deps\.say\?\.\(stationColdLine\(want\)\); return false; \}/, 'the tool sells none where the panel offers none (PROF4: a workbench neither)');

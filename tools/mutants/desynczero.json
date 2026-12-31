@@ -65,17 +65,17 @@
   },
   {
     "name": "DZ-hide-past-a-longer-host",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (lc >= _layoutFoes || lc >= _hiddenFrom) return;",
-    "new": "    if (lc >= _hiddenFrom) return;",
+    "file": "src/scenes/hostLayout.js",
+    "old": "if (count >= host.layoutRun || count >= hiddenFrom) return;",
+    "new": "if (count >= hiddenFrom) return;",
     "tests": [
       "test/scenes/desynczero.test.js"
     ]
   },
   {
     "name": "DZ-surplus-unnumbered",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "      nf._surI = i;\n",
+    "file": "src/scenes/hostLayout.js",
+    "old": "    foe._surI = index;\n",
     "new": "",
     "tests": [
       "test/scenes/desynczero.test.js"
@@ -83,17 +83,17 @@
   },
   {
     "name": "DZ-surplus-newest-lost",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (_surplusPending.has(i)) { _surplusPending.set(i, r); return; }",
-    "new": "    if (_surplusPending.has(i)) return;",
+    "file": "src/scenes/hostLayout.js",
+    "old": "      surplusPending.set(index, record);\n      return;",
+    "new": "      return;",
     "tests": [
       "test/scenes/desynczero.test.js"
     ]
   },
   {
     "name": "DZ-mismatch-said-every-time",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (_layoutMismatchSaid) return;\n",
+    "file": "src/scenes/hostLayout.js",
+    "old": "    if (mismatchSaid) return;\n",
     "new": "",
     "tests": [
       "test/scenes/desynczero.test.js"

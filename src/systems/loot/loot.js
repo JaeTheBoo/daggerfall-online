@@ -57,6 +57,7 @@ import {
   DROP_ICON_ARCHIVES,
   DROP_ICON_IDXS,
 } from './lootDataTables.js'; // G5: DaggerfallLootDataTables.cs, its own file again
+import { rollMagicDrop } from './magicPiece.js'; // a Magic piece where the table rolls a ready-made magic item
 import { themedIngredientPool } from './lootThemes.js'; // MOD: a monster's CreatureIngredients roll draws from ITS OWN curated subset, not the full mismatched pool
 import { pathOfSignatureIndex } from '../arcanePaths.js'; // AUDIT SCHOOLS: a signature spell's name, by its index band
 import { getLocalizedSpellName } from '../textManager.js'; // L10N3e: a stock spell's name, by its SPELLS.STD index (shownSpellName)
@@ -670,7 +671,7 @@ export function generateRandomLoot(
   // MI (S4c): real when MAGIC.DEF templates are registered (context
   // build); absent -> the category still skips, loudly interim.
   if (_magicItemTemplates) {
-    halving(matrix.MI, () => createRegularMagicItem(_magicItemTemplates, level, who.gender, rolls));
+    halving(matrix.MI, () => rollMagicDrop(_magicItemTemplates, { level, gender: who.gender }, rolls));
   }
   halving(matrix.CL, () => createRandomClothing(who.gender, rolls));
   // CreateRandomBook: message = GetRandomBookID() FIRST (IM1 - the

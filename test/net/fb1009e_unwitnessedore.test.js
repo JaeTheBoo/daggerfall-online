@@ -9,6 +9,7 @@
 // what still waits on the witnesses. `01-Overview/bugs/Field-Bugs-2026-10-09e.md`. DEEP-OPEN (Professions-Arc.md section
 // 50, the owner: "FULL ORE TABLE"): the dungeon's deep vein is held no more - it draws its whole table on anyone's word,
 // bounded by the account's four a day - so the cap is the surface's alone now.
+import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,7 +22,8 @@ import { xpForRank } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { CLIMATES as C } from '../../src/formats/mapsTables.js';
 import { SEASONS } from '../../src/systems/gameDate.js';
-import { MINING_GROUND_LINE } from '../../src/ui/professions/profPages.js';
+import { MINING_GROUND_LINE, gatherHow } from '../../src/ui/professions/profPages.js';
+import { hostStations, openProfession } from '../craftStation.mjs';
 
 const DAY = 20_300;
 /** Every material a climate's veins stand over many days and pixels, by the witnesses' word. */
@@ -31,10 +33,10 @@ const stood = (climate, confirmed, region = 21) => {   // Anticlere: a lesser ho
   return [...out].sort();
 };
 
-test('UNWITNESSED-ORE law: a vein on ground the game server has not read is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its three; Gold and the rare ores only on read ground', () => {
+test('UNWITNESSED-ORE law: a vein on ground the game server has not read is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its four; Gold and the rare ores only on read ground', () => {
   assert.equal(UNCONFIRMED_VEIN_TIER, 3);
   assert.deepEqual(stood(C.Mountain, false), ['metal:iron', 'metal:silver'], 'the field\'s mountains: Iron alone before');
-  assert.deepEqual(stood(C.MountainWoods, false), ['metal:copper', 'metal:iron', 'metal:lead', 'metal:silver']);
+  assert.deepEqual(stood(C.MountainWoods, false), ['metal:copper', 'metal:iron', 'metal:lead', 'metal:silver', 'metal:zinc']);
   assert.deepEqual(stood(C.Mountain, true), ['metal:gold', 'metal:iron', 'metal:platinum', 'metal:silver', 'ore:mithril', 'ore:moonstone'], 'the read Mountain\'s table and its region\'s rare ores');
   // no other climate's unread ground stands a metal past tier 3
   for (const k of ['Woodlands', 'HauntedWoodlands', 'Swamp', 'Rainforest', 'Subtropical', 'Desert', 'Desert2']) {
@@ -92,6 +94,12 @@ test('UNWITNESSED-ORE service: an unread Mountain pixel\'s Silver vein is mined 
 
 test('UNWITNESSED-ORE page: the Mining page says veins hold their climate\'s metals everywhere, and the rare ores only in their lands', () => {
   assert.match(MINING_GROUND_LINE, /^Veins hold their climate's metals everywhere\. Rare ores appear only in the lands known for them\./);
-  const src = readFileSync(new URL('../../src/ui/professions/profPages.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(GATHER_HOW\[_sel\]\) pane\.append\(el\('p', 'px-note', gatherHow\(_sel\)\)\);[^\n]*\n\s+if \(_sel === 'mining'\) pane\.append\(el\('p', 'px-note', miningGroundLine\(\)\)\);/);
+  hostStations();
+  const page = openProfession('mining');
+  try {
+    const said = page.nodes('.px-note').map((note) => note.textContent);
+    assert.deepEqual(said.slice(0, 2), [gatherHow('mining'), MINING_GROUND_LINE], 'how it is mined, then the ground');
+  } finally {
+    page.close();
+  }
 });

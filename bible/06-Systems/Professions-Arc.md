@@ -1,8 +1,8 @@
 # Professions
 
-Online play has eleven life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and six that craft
-(Smithing, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the world with Foraging's
-tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
+Online play has twelve life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and seven that craft
+(Smithing, Jewelcrafting, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the
+world with Foraging's tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
 Marks, the server's own currency (shown to the player as silver). Offline play has none of it.
 
 ## How it works
@@ -15,19 +15,37 @@ rank 50 until its player specializes in it, three crafts at most (below). There 
 is worked once a character a UTC day.
 
 **XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
-rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
-track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
-each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
+rank's top. Most crafts give 20 XP a tier on the same quarter rule. An accessory's tier is its metal's, so Silver pays
+20, Gold 60 and Platinum 100. The first make of each pattern at each tier pays the track's own first-make share
+(`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Jewelcrafting's 18 firsts pay 2,000 each. Alchemy has no share: its first
+potion of each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
 
-**Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
-masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character
-starts Alchemy at 0: no Provisioning XP counts toward it.
+**Disciplines.** The seven crafts hold eight disciplines: Smithing, Jewelcrafting, Building (carpentry, masonry),
+Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character starts
+Alchemy and Jewelcrafting at 0: no Provisioning XP counts toward Alchemy, and the XP that Smithing earned at the
+jeweller's bench stays in Smithing.
 
-**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four, and
+**First makes across the split.** Jewelry made while the bench raised Smithing pays its first make again, on the
+Jewelcrafting track. The service marks those rows of `prof_crafts` as `old_track`, and reads past them when it asks
+whether a pattern is a first (`server-account/src/professions.js`).
+
+**Specialisations.** At rank 50 and rank 100 a track takes one choice (Building offers its two disciplines' four, and
 Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
-once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
-choosable.
+once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but cannot be
+chosen yet.
+
+**Mining's choices** (`src/net/miningPerks.js`) are one for ore and one for gems at each rank. At 50 an Ore Prospector
+finds twice as many ore veins and a Gem Prospector twice as many gem veins, on the land and in dungeons. At 100 an Ore
+Surveyor's veins on the land roll each rare ore twice as often, and a Gem Surveyor's gem veins give Flawless and Perfect
+gems twice as often, beside the pick's own Gem Quality. The veins every other miner finds are among a Prospector's, so
+the page and the service both count them by the miner's choice. The ids are older than the names. Migration 0258 gave
+each miner one free change of each choice they held.
+
+**Jewelcrafting's choices.** A Gemcutter (50) rolls a gem's Minor result again, once an accessory. A Goldsmith's Silver
+accessory has the enchantment points and the worth of Gold, and still holds one gem. A Master Jeweler's (100) accessories
+have 5% more chance to be a Masterwork. A Lapidary's (100) failed socket try keeps its gem, by hand or with a kit the
+Lapidary made (`Gem-Sockets.md`).
 
 **Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
 one of three places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
@@ -70,8 +88,11 @@ common table.
 
 The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Raw Stalhrim on
 Skyrim's mountains, Moonstone in Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
-Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
+Motherlode of it rises. An Ore Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
 it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
+
+**Gems.** Gem veins stand beside the ore veins and Amber Trees beside the trees, by a gem table of their own. An ore
+vein gives no gem while they are on (`Gem-Veins.md`). A crafter puts them in gear (`Gem-Crafting.md`).
 
 **Herbs.** A herb patch draws one herb from its climate's list and its region's own (`src/net/herbLands.js`). Each
 weighs its rarity's weight times its own: Common 40, Uncommon 20, Rare 8, Very rare 3 and Fabled 1 (`commonDraws.js`
@@ -101,9 +122,9 @@ group's (`p1:16`), wherever it is picked. A mint or a save's load gives such a p
 retired southern id reads as the one recipe (`recipeLaw.js` `recipeById`, `professionLaw.js` `smeltRecipe`).
 Migration 0247 added each southern row to its northern twin, up to the row's cap, and renamed what named one.
 
-**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, in each region each material's chance and climates and each herb's rarity, weight and climates, and each
-climate's common table
+**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Ore
+Surveyor's raise, in each region each material's chance and climates and each herb's rarity, weight and climates, each climate's
+common table, and the gem table
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
@@ -124,22 +145,44 @@ force at the day's start. With no version saved, the code's own tables stand. Th
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
 | Fishing | Fishing-Net | throw, wait, pull in the tug window |
 
+The tools are equipment: each has a slot, and its affixes help the harvest from there (`Gathering-Tools.md`).
+
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
-bench, facet at the jeweller's bench, the pan at a fire.
+bench, grind each gem at the jeweller's wheel, the pan at a fire.
+
+**The Professions page.** The pause window's Stats tab holds it (`src/ui/professions/professionsPage.js`). Every
+profession is a tile with its picture and its rank out of 100, the five that gather apart from the seven crafts. One
+click shows a profession under the tiles: its bar and experience, whether the character specializes in it, how it
+works, what raises it, what each rank unlocks, and its perks. That part scrolls by itself, and the tiles stand. A second
+click on a craft opens its window, and so does the page's **Open** button, for a key, a pad or a finger. The second
+click counts for 500 ms (`src/ui/clickPairs.js`). Where the screen is too short for both, the page of the profession is
+brought up once a second click can no longer come.
+
+**A craft's window.** Each craft is worked in a window of its own (`src/ui/professions/craftWindow.js`), with its rank
+and bar at the top. A craft with more than one station has a tab for each: Smithing's are Forge, Anvil and Temper. The
+station the player stands at opens first, and a station that is away says where one stands. It opens over the
+Professions or Stores page, or straight over the game when a station is pressed (`craftOverlay.js`). The Professions
+key opens it where exactly one craft is worked, else the Professions page (`profPages.js` `professionsKeyAt`). Escape
+sets down the work under way first, then closes the window.
+
+**Refining.** Ingots, Charcoal, planks, leathers, cloth, Cut Stone, Mortar and transmuted metals are cards as a
+station's gear is: a picture, a name, whether it can be made now, and the first-time bonus where the work has one
+(`profPages.js` `drawRefinery`). The mason's works alone have one. The loom and the workbench keep theirs under
+**Refining**, the first of their lists. The box of the good picked shows what it can be made from, what the count takes
+and gives, and its experience. At its foot stand a number box (`src/ui/numberBox.js`) and **Refine**
+(`refineBox.js`). The number box also says how many at Craft x N and in the Stores.
 
 **Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
 day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
 many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
 ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20
-characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead
-(30 with Motherlode Sense).
+characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead.
 
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
 goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
 The service counts what it handed out, and only counted units can go into the **Stores**, a per-character inventory the
-account service keeps (5,000 of a material at most). At a station the Crafting page draws Put everything in and Your
-Stores over the station worked there. A station draws from the Stores, the bag and the pack. A unit the service never
-counted is **loose**.
+account service keeps (5,000 of a material at most). A craft's window has Put everything in and Your Stores over each
+station's page. A station draws from the Stores, the bag and the pack. A unit the service never counted is **loose**.
 
 **Origins.** A station takes a material of any origin: gathered, bought with silver, bought with gold or loose
 (`src/net/bagLaw.js` `STATION_ORIGINS`). It spends the most walled first, so gathered and silver-bought units stay for
@@ -147,16 +190,15 @@ writs and seats. What it makes takes the most walled origin it used: a smelt's i
 piece crafted or tempered with loose or gold-bought goods is walled to gold. A writ, a seat writ, a gift to a town, the
 guild Stores and a Drakes listing take only counted own and silver-bought units (`WRIT_ORIGINS`), never walled goods.
 
-**Two pearls.** A net hauled at sea may bring a **Black Pearl** (`src/net/professionLaw.js`
-`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
-`public/art/black-pearl.png`, DFU's Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`).
-It is the doctrine's one game-data raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`.
-It also comes back
-from a Revenant's errand to Sumurset or Black Marsh (`revenantErrands.js` `ERRAND_PLACES`). No counter, spoil, shelf or
-loot pile gives one, and players sell it to each other. The jeweller sets it,
-and a Master's work and a fort ask for it. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the
-other reagents (`reagent:pearl`, 30 Marks), it has its own card under Essences, and Cure Poison takes it. The two never
-stack, and neither stands in for the other.
+**Two pearls.** A net hauled at sea may bring a **Black Pearl** (`src/net/professionLaw.js` `PEARL`, key `gem:pearl`).
+It is Fishing's own item, with its own card under Gems in the Stores. Its picture is `public/art/black-pearl.png`, DFU's
+Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`). It is the doctrine's one game-data
+raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`. It also comes back from a
+Revenant's errand to Sumurset or Black Marsh (`revenantErrands.js` `ERRAND_PLACES`). No counter, spoil, shelf or loot
+pile gives one, and players sell it to each other. A Master's work and a fort ask for it, and no accessory is set with
+it any more. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the other reagents
+(`reagent:pearl`, 30 Marks), it has its own card under Essences, and Cure Poison takes it. The two never stack, and
+neither stands in for the other.
 
 **Stations.** A station is a shop counter (paid in gold), a station placed in the player's home or guild hall (free),
 or a caravan's station for its visitor:
@@ -164,9 +206,9 @@ or a caravan's station for its visitor:
 | Station | Shop | Work |
 |---|---|---|
 | Forge, anvil | Weaponsmith, Armorer | smelt, burn charcoal, smith, temper |
-| Jeweller's bench | Pawn Shop, Gem Store | jewellery |
+| Jeweller's bench | Pawn Shop, Gem Store | accessories, combining gems |
 | Workbench | Furniture Store | saw planks, staves, bows, arrows, furniture |
-| Loom | Clothing Store | cure, weave, spin, leather, garments, temper |
+| Loom | Clothing Store | cure, sew, weave, spin, leather, Brigandine, garments, temper |
 | Mason's bench | General Store | cut, mortar, stone decor |
 | Alchemy | Alchemist, Mages Guild hall | mix, transmute |
 | Enchanting | Mages Guild hall | disenchant, reforge |
@@ -204,12 +246,13 @@ answer a word the service signs over what it made (`mw`, `server-account/src/mad
 record is its word. The page sends the word to the home with the goods (`src/systems/madeWords.js`), and the home
 takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work asked again answers the same word.
 
-**Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
-held. If an input is missing, the station plans the refining chain from what is held and runs those works first
-(`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
-rank over recipe (`qualityMargin`); an Orc's smithing adds 5 to that margin. A clean act, a matching rank-50 choice,
-and Warforged, Heartwood or Hardened Leather each add a step.
-Superior is Magic and Masterwork is Rare in Loot Rarity. A crafted piece carries a provenance id the service signed.
+**Crafting.** The station lists patterns (Longsword, Cuirass, Ring...). The player picks the material from what is held,
+then up to three gems, each of which gives the piece an affix (`Gem-Crafting.md`). If an input is missing, the station
+plans the refining chain from what is held and runs those works first (`chainPlan`), never down a tier. A craft rolls a
+quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of rank over recipe (`qualityMargin`); an Orc's
+smithing adds 5 to that margin. A clean act, a matching rank-50 choice, and Warforged, Heartwood or Hardened Leather
+each add a step. Quality changes a piece's condition, weight and worth, and a Masterwork's weakest affix comes one
+strength higher. Its affixes make a piece Magic or Rare. A crafted piece carries a provenance id the service signed.
 
 **The finished pieces.** When a craft, a work or a mix comes out, a window in the middle of the screen shows what was
 made (`src/ui/professions/madeBox.js`). Its cards are the pack's own item cards, three across and then down, or one
@@ -226,17 +269,50 @@ other button presses the page's own button again. A Master's work, one a day, ha
 Realism: Items' Light Flail and Archer's Axe, in every metal (`src/net/recipeLaw.js` `WEAPON_PRODUCTS`). The Light
 Flail takes the Flail's 3 ingots, Copper and Cured Leather. The Archer's Axe takes 2 ingots, Copper and an Oak Plank.
 The anvil lists the two only while the mod's `newWeapons` class is registered (`src/ui/professions/profPages.js`
-`anvilMakes`), and online play always registers it (`src/systems/online/onlineLane.js`).
+`classStands`), and online play always registers it (`src/systems/online/onlineLane.js`).
+
+**Mail and Brigandine.** Both are made in the ten metals from Iron to Daedric, at the metal's rank as plate is, and
+take gems as every armour does (`src/net/recipeLaw.js` `MAIL`, `BRIGANDINE`). Neither is made Warforged. A mail piece
+is Smithing's and takes about three quarters of the plate piece's ingots, 18 for the seven. A Brigandine piece is
+Outfitting's and takes half of the plate's ingots and as much leather, 10 and 10 for the seven. Either takes Brass for
+its rivets and buckles: two for a Hauberk or a Jerkin and one for every other piece. The Armoursmith's step counts for
+mail and the Leatherworker's for Brigandine. The old chain, made in Steel alone, is no longer made. A piece
+of it keeps its name, its numbers and its temper.
+
+**The leather of a metal.** Brigandine of a better metal needs a better leather: Cured for Iron to Silver, Hardened for
+Elven to Mithril, Reinforced for Adamantium to Orcish and Dragonscale for Daedric. The loom sews two Hardened Leather
+and a Spider Silk as one Reinforced, and three Reinforced and a Dragonling Scale as three Dragonscale
+(`src/net/professionLaw.js` `LEATHER_RECIPES`). Neither work asks a rank or gives experience. Hardened Leather's quality
+step is for leather armour alone.
+
+**Their switch.** `chainArmour` on the staff page's Settings (`src/net/jewelParts.js`). While it is off, the service
+makes no mail, no Brigandine and neither leather (`prof-chain-closed`), and the stations do not list them. Pieces already
+made keep their temper, repair and disenchant.
+
+**Brass and Zinc.** The forge makes a Brass from a Copper and a Zinc, at any rank (`SMELT_RECIPES`). Socket tries, Socket
+Kits, mail and Brigandine use it, and an Alchemist can mix it. Zinc is the game's own metal (`src/net/professionLaw.js`
+`ZINC`), since Daggerfall has none. Only Brass takes it (the owner). Its veins stand in the Mountain Woods, the Haunted Woodlands
+and the Rainforest at tier 1, coloured rose (`src/scenes/mineHost.js` `ORE_WASH`). Vein tables that staff saved before
+there was Zinc are read with it added there (`src/net/commonNodes.js` `withZinc`). Tin is the metal of daggers and short
+blades.
+
+**The goods' pictures.** Each ingot, stone, hide, leather and cloth has a picture of its own in a list, and so do Mortar,
+Charcoal, Zinc, Lodestone, Lead, Copper, Brass and Platinum (`src/systems/professions/goodsArt.js`). They are free
+photographs and old plates from Wikimedia Commons, edited to match Daggerfall's. `goodsPictures.json` beside it names each
+source, author, licence and edit, and the About screen credits them. An ore is Lodestone's lump in its metal's dye. The
+other metals keep Daggerfall's pictures, which no other good shares.
 
 **Temper and reforge.** Tempering raises a piece of Rare or below one quality step, up to Superior, for half its
-recipe's materials. Reforging (Enchanting 50) replaces one property of a Magic or Rare piece for 2 or 5 Arcane Essence,
-doubled for each earlier reforge of that piece.
+recipe's materials. It leaves the affixes alone. Reforging (Enchanting 50) replaces one affix of a Magic or Rare piece
+for 2 or 5 Arcane Essence, doubled for each earlier reforge of that piece. An affix a gem gave is replaced by another of
+the same gem's list, at the same strength.
 
-**A Master's work.** A Master may make one Legendary piece a UTC day of a wearable kind. The crafter chooses its three
-lines (at most one that procs); the service rolls their values inside the Legendary band. It spends the recipe's goods
-plus 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`). The catalysts are spent as the goods
-are, of any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own
-last. A Black Pearl jewel's own pearl is a good beside its three catalysts.
+**A Master's work.** A Master may make one Legendary piece a UTC day, of a material that holds three gems. It takes
+three Perfect gems. The crafter chooses one affix of each gem's list (at most one spell affix), and the service rolls
+their values inside the Legendary band. It has no Legendary power, and no enchantment until its owner has one put on it
+at the item maker, which keeps its name. It spends the recipe's goods, the
+gems, 2 Heartwood, 3 Black Pearls and 1,000 Arcane Essence (`src/net/masterLaw.js`). They are spent as the goods are, of
+any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own last.
 
 A Master's work is never walled: it sells on the market for gold or silver, whatever its goods and catalysts were
 (`server-account/src/masterWork.js`). A craft's piece is walled as before: loose or gold-bought goods wall it to gold.
@@ -256,10 +332,14 @@ The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
-(`server-account/src/judgedLand.js`). A writ asks a herb up to Rare. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
-would want them, three an account a day. A potion writ asks for one effect, and any potion with it that the character
-mixed counts (Potion-Mixing.md). A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild
-writs and commissions move Marks a guild or player already holds, standing seven days.
+(`server-account/src/judgedLand.js`). A writ asks a herb up to Rare. Crafting writs ask potions, dishes, Repair Kits or
+accessories the character made, from the guild that would want them, three an account a day. The Temple of Dibella asks
+for the accessories, and takes none that was enchanted, given a gem or made with one. A potion writ asks for one effect,
+and any potion with it that the character mixed counts (Potion-Mixing.md). A potion's writ raises Alchemy, a dish's
+Provisioning, a kit's Smithing and an accessory's Jewelcrafting.
+
+**Guild writs and commissions** move Marks a guild or player already holds, standing seven days. A commission may name a
+gem for each place of its piece, and a better grade of that gem answers it.
 
 **The Market.** A listing is a Stores material or a crafted piece, in Marks (or a realm character's gold, walled off
 from anything that earns Marks), for 72 hours on every board. A buyer in the listing's region takes it at once;
@@ -268,12 +348,24 @@ Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two m
 the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`). The service
 witnesses a province's hub only from a page on today's land (`src/net/landWitnessLaw.js`).
 
+**The Market's filters.** Every view of pieces takes a family, and the service puts each filter in its query, so a page
+holds only matches. The Jewellery family adds two in Crafted and Auctions: the accessory, and its metal. Loose graded
+gems in Goods take a kind and a grade, and the Stores' plain gems in Materials take a kind, both beside the gem icon
+(`src/net/marketJewelLaw.js`). A list there picks the kind of gem: ordinary, Unknown by its type, special by its effect
+or rarity, or imprint by its power (`src/ui/marketGemFilters.js`). A read carries the pick itself, not the recipes it stands for, since a list of every
+ring would pass the service's 4 KiB body.
+
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
-an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
+an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 4 nodes (veins and
 boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree",
 "Bittergreen Petals"). Every other node
 shows in its profession's count over its pixel, and Fishing's schools show only there
 (`src/scenes/gatherHost.js` `overworldGroups`).
+
+**Gem nodes wear violet.** A gem vein and an Amber Tree have one colour of their own (`src/ui/nodeMarks.js` `GEM_MARK`):
+on the compass, in the light round them, and on the Overworld, where they show a cut gem and not Mining's pick or
+Logging's pine (`src/ui/travel/travelViewHud.js` `gatherGlyph`). There they are among Mining's and Logging's nearest 4
+and in their counts, so the view shows as few of them as the ground holds.
 
 **A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
 and Resin draw their item flats, and a food Foraging's. A new herb draws its found picture, the one its item shows in
@@ -296,8 +388,8 @@ tree draws none: the forest's tree is its node, outlined as Logging's are.
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).
 - **The hands do the work** (Mac): every harvest and craft is an act the player plays.
-- **Crafting does not retire loot** (Mac): a craft reaches Rare (Masterwork), a Master's work Legendary; Aetheric,
-  Artifact and Sigil pieces are never craftable (`src/net/masterLaw.js`).
+- **Crafting does not retire loot** (Mac): a craft reaches Rare, with three affixes where found gear may have more, and
+  a Master's work Legendary. Aetheric, Artifact and Sigil pieces are never craftable (`src/net/masterLaw.js`).
 - **Marks, not gold** (Mac): everything priced between players is in Marks, and gold never buys Marks
   (`src/net/marksLaw.js` `MARKS_BANK`).
 - **No day's cap on life skills** (Mac). Two bounds stand against a modified client: four unconfirmed dungeon veins an
@@ -305,7 +397,7 @@ tree draws none: the forest's tree is its node, outlined as Logging's are.
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
 - **Three crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes
-  in it, and three crafts at most of six (`CRAFTS_ABOVE_JOURNEYMAN`).
+  in it, and three crafts at most of seven (`CRAFTS_ABOVE_JOURNEYMAN`).
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
@@ -344,7 +436,10 @@ This is a departure.
 - `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
+- `src/net/gemCraftLaw.js` and the crafting screen's modules - crafting with gems (`Gem-Crafting.md`)
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
+- `src/net/marketJewelLaw.js`, `test/net/market_jewel.test.js`, `test/ui/market_jewel_filters.test.js` - the Market's
+  jewellery, gem and Socket Kit filters
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
 - `src/net/motherlodeLaw.js`, `src/net/trophyLaw.js`, `src/net/bagLaw.js` - Motherlodes, trophies, carried counts
 - `src/net/realm/landLaw.js`, `game-server/src/landJudge.js`, `server-account/src/judgedLand.js` - the land the judge
@@ -352,7 +447,12 @@ This is a departure.
 - `src/systems/herbAct.js`, `src/systems/mineAct.js`, `src/systems/chopAct.js`, `src/systems/traceAct.js`,
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
-  world, the station pages, the Crafting page
+  world, the Stores and the station pages, what raises a track
+- `src/ui/professions/professionsPage.js`, `src/ui/professions/craftWindow.js`, `src/ui/professions/craftOverlay.js`,
+  `src/ui/clickPairs.js`, `test/ui/professions/professionspage.test.js`, `test/ui/professions/craftwindow.test.js` -
+  the Professions page, a craft's window over a page and over the game, the double click
+- `src/ui/professions/refineBox.js`, `src/ui/numberBox.js`, `test/ui/professions/refining.test.js`,
+  `test/ui/numberbox.test.js` - the goods a station refines, and the box that says how many
 - `src/ui/professions/madeItems.js`, `src/ui/professions/madeShow.js`, `src/ui/professions/madeBox.js`,
   `src/ui/professions/stationPresses.js`, `test/ui/professions/madebox.test.js` - the window of finished pieces: what
   shares a card and its words, the cards, the window, the press made again
@@ -377,6 +477,9 @@ This is a departure.
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
 - `test/net/alchemy_split.test.js`, `test/net/alchemy_ranks.test.js` - Alchemy as its own craft, its curve, the
   migrations that split it from Provisioning
+- `test/net/jewelcrafting_split.test.js` - Jewelcrafting as its own craft, and the migration that split it from Smithing
+- `src/net/jewelParts.js`, `server-account/src/jewelParts.js` - the Jewelcrafting release's switches
+  (`11-Multiplayer/Staff-Page.md`)
 - `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, the crafts, temper,
   consumables
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,

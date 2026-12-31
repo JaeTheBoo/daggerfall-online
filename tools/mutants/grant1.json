@@ -32,7 +32,7 @@
   {
     "name": "GRANT1-kind-most-ignored",
     "file": "src/net/grantLaw.js",
-    "old": "if (!intIn(v.n, 1, law.max) ||",
+    "old": "if (!intIn(v.n, 1, grantSizeMax(v.k, v.b)) ||",
     "new": "if (!intIn(v.n, 1, 8) ||",
     "why": "an encounter of five read as a grant",
     "tests": [
@@ -132,8 +132,8 @@
   {
     "name": "GRANT1-mint-size-bound",
     "file": "src/net/grantLaw.js",
-    "old": "if (!intIn(n, 1, law.max)) return",
-    "new": "if (!intIn(n, 1, law.max + 1)) return",
+    "old": "if (!intIn(n, 1, grantSizeMax(k, b)) ||",
+    "new": "if (!intIn(n, 1, grantSizeMax(k, b) + 1) ||",
     "why": "an ask past its kind minted",
     "tests": [
       "test/net/grant1_law.test.js"

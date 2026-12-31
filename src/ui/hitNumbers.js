@@ -7,6 +7,7 @@
 // combatNumbers/.
 import { setPlayerAttackHook, registerAttackResolutionListener } from '../combat/formulas.js';
 import { dodgingWord, isFoeBlowAtPlayer } from '../combat/dodgeRoll.js';
+import { scaleBlowDamage } from '../combat/technique/techniqueBlow.js';
 import { armourStopped, beforeArmourTimes } from '../combat/hitBeforeArmour.js';
 import { healthArmourSaved } from '../combat/armourSaved.js';
 import { t } from '../systems/textManager.js';
@@ -28,7 +29,7 @@ export function numberFor(r) {
   // `landsByWord`) shows no claim: its number is the room's word (`eland`), a moment later, as a duel's is the referee's. The
   // claim was the number - a Redoubt 16 lord "took a literal million" on the screen and 31k by the room's count
   if (r.target?.landsByWord) return null;
-  const dmg = Math.max(0, Math.round(r.damage || 0));
+  const dmg = Math.max(0, scaleBlowDamage(Math.round(r.damage || 0), r.times ?? 1)); // a technique's share of the roll
   if (dmg === 0) return { kind: 'absorbed', text: '0', tag: null };
   if (r.backstab) return { kind: 'backstab', text: String(dmg), tag: 'Backstab' };
   if (r.critical) return { kind: 'crit', text: String(dmg), tag: null };

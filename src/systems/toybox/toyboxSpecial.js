@@ -11,6 +11,7 @@ import {
   AFFIX_RANGES,
   RARE_FLAVOURS,
   RARITIES,
+  kindGoesOn,
   kindParams,
   legendariesFor,
   powerOf,
@@ -60,11 +61,12 @@ const LINE_NAMES = Object.freeze({
   castSpeed: 'Casting speed',
   potency: 'Spell damage',
   wellspring: 'Wellspring',
+  unburdened: 'Unburdened',
 });
 const cap = (/** @type {string} */ word) => word.charAt(0).toUpperCase() + word.slice(1);
 const STAGES = Object.freeze(SIGIL_STAGES.map((stage, i) => Object.freeze({ param: i, label: stage.name })));
 
-/** @typedef {{ group: string, templateIndex: number }} Piece */
+/** @typedef {{ group: string, templateIndex: number, material?: number }} Piece */
 /** @typedef {{ kind: string, id: string, param?: any, value?: number }} SpecialEntry */
 
 /** A param's name as a line's own label names it. @param {string} id @param {any} param */
@@ -111,7 +113,7 @@ function entryOf(piece, raw) {
   const stage = raw.param == null ? 0 : raw.param;
   switch (raw.kind) {
     case 'line': {
-      if (!AFFIX_IDS.includes(raw.id) || !AFFIX_KINDS[raw.id].groups.includes(piece.group)) return null;
+      if (!AFFIX_IDS.includes(raw.id) || !kindGoesOn(raw.id, piece)) return null;
       const params = kindParams(raw.id, piece);
       if (params ? !params.includes(raw.param) : raw.param != null) return null;
       if (!intIn(raw.value, 1, AFFIX_RANGES[raw.id].legendary[1])) return null;
@@ -135,6 +137,9 @@ function entryOf(piece, raw) {
       return null;
   }
 }
+
+/** Whether a piece may still carry an entry, once its template or its material changed. @param {Piece} piece @param {SpecialEntry} entry */
+export const specialFits = (piece, entry) => entryOf(piece, entry) !== null;
 
 /** The fixed record the entries make the piece, or null: a Legendary, a Gilded record, an Aetheric set's own piece.
  *  @param {Piece} piece @param {SpecialEntry[]} special */
@@ -306,8 +311,7 @@ export function specialChoices(piece, held = []) {
     }
   }
   for (const id of AFFIX_IDS) {
-    const kind = /** @type {any} */ (AFFIX_KINDS)[id];
-    if (!kind.groups.includes(piece.group)) continue;
+    if (!kindGoesOn(id, piece)) continue;
     const all = kindParams(id, piece);
     const free = all ? all.filter((param) => !keys.has(`line:${id}:${param}`)) : null;
     if (free ? !free.length : keys.has(`line:${id}`)) continue;

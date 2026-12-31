@@ -49,7 +49,7 @@ function bookRig({ lodes = [lode(0), lode(1), lode(2)], found = null, rand = () 
 
 // ─── THE BOOK ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('PROF2b the book: today\'s three read on arrival and again every five minutes, at the UTC day\'s turn and for another character; warned of ten minutes ahead (a Sense\'s thirty), once; its rising said once; standing handed on as it rises and as it goes (mutants: the warning\'s ten; the Sense unread; a line twice; the read never again)', async () => {
+test('PROF2b the book: today\'s three read on arrival and again every five minutes, at the UTC day\'s turn and for another character; warned of ten minutes ahead, once; its rising said once; standing handed on as it rises and as it goes (mutants: the warning\'s ten; the Sense unread; a line twice; the read never again)', async () => {
   const r = bookRig();
   const [l0] = r.b.state.lodes.length ? r.b.state.lodes : [lode(0)];
   r.b.tick();
@@ -77,12 +77,8 @@ test('PROF2b the book: today\'s three read on arrival and again every five minut
   // five minutes on: read again
   r.ms(1_000_000 + MOTHERLODE_READ_MS); r.b.tick(); await tick();
   assert.equal(r.reads.length, 2);
-  // a Sense hears of the next one half an hour ahead
   const s = bookRig();
   s.b.tick(); await tick();
-  const l1 = s.b.state.lodes[1];
-  s.at(l1.opensAt - 1800); s.b.tick({ sense: true });
-  assert.deepEqual(s.said, [MOTHERLODE_TEXT.warn('Ebony', 'Wrothgarian Mountains', 30)]);
   // the day's turn reads again - AUDIT SILVER-WAYS D1 (PIN MOVED): a retry's minute since the last asked at least (the
   // rig's milliseconds stood still across the day)
   s.ms(1_000_000 + MOTHERLODE_RETRY_MS); s.at((DAY0 + 1) * 86400 + 5); s.b.tick(); await tick();
@@ -209,14 +205,14 @@ test('PROF2b the kind: a pixel\'s nodes take the Motherlodes standing on it; its
 
 // ─── THE SEAMS ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('PROF2b the seams by source: the professions\' book sends a harvest\'s Watch; the world host builds the book with the shared clock, hands it the relay\'s Watch beside the seats\', ticks it on the frame with the Sense read, gives it to Mining\'s kind with the silver\'s book, restands its pixel, marks every Motherlode standing on the compass; the Sense\'s card is chosen as any; every strike refusal has its sentence (mutants: each seam)', () => {
+test('PROF2b the seams by source: the professions\' book sends a harvest\'s Watch; the world host builds the book with the shared clock, hands it the relay\'s Watch beside the seats\', ticks it on the frame, gives it to Mining\'s kind with the silver\'s book, restands its pixel, marks every Motherlode standing on the compass; the Sense\'s card is chosen as any; every strike refusal has its sentence (mutants: each seam)', () => {
   assert.match(src('src/net/profBook.js'), /\.\.\.\(typeof h\.watch === 'string' \? \{ watch: h\.watch \} : \{\}\),/);
   const w = hostText('src/scenes/world.js');
   assert.match(w, /const motherlodeBook = motherlodeDoor \? createMotherlodeBook\(\{/);
   assert.match(w, /nowS: \(\) => Math\.floor\(\(Date\.now\(\) \+ _sharedOffsetMs\) \/ 1000\),/);
   assert.match(w, /onChange: \(l\) => gatherHost\?\.restandAt\(l\.x, l\.y\),/);
   assert.match(w, /online\.onWatch = \(r\) => \{ seatBook\?\.keepWatch\(r\); motherlodeBook\?\.watch\(r\); townEcon\.keepWatch\(r\); \};/);   // PIN MOVED (TOWN-ECON TE2): and the towns' book keeps it where a town stands
-  assert.match(w, /motherlodeBook\?\.tick\(\{ sense: profBook\.track\('mining'\)\.specs\?\.\[100\] === 'motherlode-sense' \}\)/);
+  assert.match(w, /motherlodeBook\?\.tick\(\)/);
   assert.match(w, /mineKind\(\{ book: profBook, lodes: motherlodeBook, marks: marksBook \}\)/);
   assert.match(w, /for \(const l of motherlodeBook\.markedAll\(_lodesUp\)\) \{/);   // AUDIT SILVER-WAYS D7 (PIN MOVED): into the frame's own list; FIELD BUGS 2026-10-12g LODE-MARK (PIN MOVED): from its warning on
   assert.match(w, /return nodeCompassPoints\(far\.length \? \[\.\.\.far, \.\.\.\(near \?\? \[\]\)\] : near, trackerAnimals\(\)\);/);   // LODE-MARK (PIN MOVED): drawn over the near nodes

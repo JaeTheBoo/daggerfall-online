@@ -8,6 +8,7 @@ import { EXPANSION_FOES, farShareAt } from './farFoes.js';
 import { MOBILE_TYPES } from './mobile/mobileTypes.js';
 import { FAR_GRADE_MAX } from '../systems/dungeon/farDungeon.js';
 import { foeMarks, notePlayerScale } from '../systems/foeStrength.js';
+import { raiseFoeHealth } from '../systems/harderFoes.js';
 
 const { Vampire, VampireAncient, Lich, AncientLich, OrcWarlord, DaedraLord, Daedroth, Dragonling } = MOBILE_TYPES;
 const { Wraith, Lamia, Mummy, IronAtronach, FleshAtronach, IceAtronach, FireAtronach, Gargoyle } = MOBILE_TYPES;
@@ -115,21 +116,22 @@ export function farStatsOf(type, grade, level) {
 
 /**
  * Stands `entity` at what its kind has here, over its marks and its scaling. An elite's or a champion's own raise
- * counts toward it, so the larger of the two stands and never both, and FAR_HEALTH goes over either. The raise answers
- * the place and the player, as the hero's threat does, so the foe teaches what it taught before (foeStrength.js).
+ * counts toward it, so the larger of the two stands and never both, and FAR_HEALTH goes over either. What harder
+ * enemies added to its health already (heroThreat.js HARDER_THREAT) counts toward the whole in the same way. The raise
+ * answers the place and the player, as the hero's threat does, so the foe teaches what it taught before
+ * (foeStrength.js).
  * @param {any} entity @param {number} type @param {number} grade @param {number} level
  */
 export function wearFarStats(entity, type, grade, level) {
   const here = entity ? farStatsOf(type, grade, level) : null;
   if (!here) return;
   const marks = foeMarks(entity);
-  const health = Math.max(1, here.health / marks.health) * farHealthAt(level);
+  const added = entity.heroRaise?.worn ?? 1;
+  const health = Math.max(1, (Math.max(1, here.health / marks.health) * farHealthAt(level)) / added);
   const blows = Math.max(1, here.blows / marks.blows);
-  entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * health));
-  entity.health = entity.maxHealth;
-  entity.healthMult = (entity.healthMult ?? 1) * health;
+  raiseFoeHealth(entity, health);
   entity.damageScale = (entity.damageScale ?? 1) * blows;
   // its spells leave this part of the scale out (combat/foeHeavyHarm.js spellScaleOf)
   entity.farBlows = blows;
-  notePlayerScale(entity, { health, blows });
+  notePlayerScale(entity, { blows });
 }

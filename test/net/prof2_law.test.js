@@ -7,9 +7,11 @@ import assert from 'node:assert/strict';
 import { KINGDOMS, MARCHES, MARCH_REGIONS as K_MARCHES, FREE_LANDS, kingdomOf, isMarch, isFreeLand } from '../../src/net/kingdomLaw.js';
 import {
   METALS, ORES, INGOTS, STONES, GEMS, gemTierOfPrice, minedMaterial, MINING_TEMPLATES, TIER_VALUES, strikesFor, glintsMax, MINE_ACT,
-  GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO, pickAxeBand, actBand, SMELT_RECIPES, smeltRecipe, SMELT_MAX, FORGE_FEE,
+  GEM_CHANCE, PROSPECTOR_GEM, CUT_RATIO, pickAxeBand, actBand, SMELT_RECIPES, smeltRecipe, SMELT_MAX, FORGE_FEE,
   smeltXp, smeltOrigin, craftXpCap, xpForRank, professionOfFamily, ICON_LODESTONE, ICON_IRON,
+  WORK_RECIPES, ZINC,
 } from '../../src/net/professionLaw.js';
+import { RECIPES_EVER } from '../../src/net/recipeLaw.js';
 import {
   VEIN_TABLES, DUNGEON_VEINS, dungeonVeinTable, drawFromTable, vein, veins, boulder, boulders, dungeonVein,
   dungeonVeins, dungeonVeinCount, DUNGEON_VEINS_MAX, dveinKey, parseNodeKey, dungeonOk, DUNGEON_ID_MAX, VEIN_GEMS, gemOf,
@@ -85,7 +87,7 @@ test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Ma
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(strikesFor), [4, 4, 5, 5, 7, 7]);
   assert.deepEqual([1, 3, 5].map(glintsMax), [2, 3, 4], 'every strike on the glint counts two');
   assert.deepEqual({ ...MINE_ACT }, { points: 5, glintS: 1.2, masterGlintS: 2.0, radiusDeg: 2.5, swingS: 0.45, spreadYawDeg: 7, spreadPitchDeg: 4 });
-  assert.deepEqual([GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO], [0.03, 2, 2, 2]);   // PIN MOVED (MINE-PERKS): the Deep Delver's x1.5 is x2
+  assert.deepEqual([GEM_CHANCE, PROSPECTOR_GEM, CUT_RATIO], [0.03, 2, 2]);
   assert.equal(pickAxeBand({ intelligence: 70, agility: 50 }), actBand(60));
   assert.equal(pickAxeBand({ intelligence: 39, agility: 40 }), actBand(39), 'C#\'s integer average: 79 / 2 is 39');
 });
@@ -93,11 +95,11 @@ test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Ma
 test('PROF2 law: the veins\' tables are each climate\'s common metals, the rare ores apart; a vein\'s tier is drawn over its table\'s tiers by the nodes\' weights, held to UNCONFIRMED_VEIN_TIER (3) unconfirmed', () => {
   const keys = (c) => [...VEIN_TABLES[c]];
   assert.deepEqual(keys(C.Woodlands), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone']);
-  assert.deepEqual(keys(C.MountainWoods), ['metal:iron', 'metal:copper', 'metal:silver', 'metal:lead']);
+  assert.deepEqual(keys(C.MountainWoods), ['metal:iron', 'metal:copper', 'metal:silver', 'metal:lead', 'metal:zinc']);
   assert.deepEqual(keys(C.Mountain), ['metal:iron', 'metal:silver', 'metal:gold']);
-  assert.deepEqual(keys(C.HauntedWoodlands), ['metal:iron', 'metal:lead', 'metal:mercury']);
+  assert.deepEqual(keys(C.HauntedWoodlands), ['metal:iron', 'metal:lead', 'metal:mercury', 'metal:zinc']);
   assert.deepEqual(keys(C.Swamp), ['metal:iron', 'metal:mercury', 'metal:sulphur']);
-  assert.deepEqual(keys(C.Rainforest), ['metal:iron', 'metal:copper', 'metal:gold']);
+  assert.deepEqual(keys(C.Rainforest), ['metal:iron', 'metal:copper', 'metal:gold', 'metal:zinc']);
   assert.deepEqual(keys(C.Subtropical), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur']);
   assert.deepEqual(keys(C.Desert), ['metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold']);
   assert.deepEqual(keys(C.Desert2), keys(C.Desert));
@@ -120,8 +122,8 @@ test('PROF2 law: the veins\' tables are each climate\'s common metals, the rare 
   assert.deepEqual([...seen].sort(), ['metal:iron', 'metal:silver']);
   assert.ok(seenC.has(3) && seenC.has(4) && seenC.has(5), 'Silver, Gold and the rare Platinum and Mithril come to read ground');
   assert.equal(veins({ x: 400, y: 150, day: DAY, climate: C.Mountain, region: 7 }).length, nodeCount(C.Mountain, 'vein'));
-  assert.ok(vein({ x: 400, y: 150, day: DAY, slot: 11, climate: C.Mountain }), 'PIN MOVED (MORE-NODES): the Mountain\'s twelve');
-  assert.equal(vein({ x: 400, y: 150, day: DAY, slot: 12, climate: C.Mountain }), null, 'past the count');
+  assert.ok(vein({ x: 400, y: 150, day: DAY, slot: 5, climate: C.Mountain }), 'the Mountain\'s six');
+  assert.equal(vein({ x: 400, y: 150, day: DAY, slot: 6, climate: C.Mountain }), null, 'past the count');
 });
 
 test('PROF2 law: the rare ores (regionalNodes.js) - on read ground a vein rolls its region\'s rare ores before its climate\'s table, in the climate\'s own slots; never on unread ground; Orichalcum in no climate\'s table', () => {
@@ -152,11 +154,11 @@ test('PROF2 law: the rare ores (regionalNodes.js) - on read ground a vein rolls 
 
 test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone; the dungeon veins 1-4 a day, tiers 3-6, a dungeon\'s own id', () => {
   const b = boulders({ x: 300, y: 200, day: DAY, climate: C.Mountain });
-  assert.equal(b.length, 5, 'PIN MOVED (BOULDERS, acct47): the Mountain\'s five');
+  assert.equal(b.length, 3, 'the Mountain\'s three');
   assert.ok(b.every((n) => n.tier === 1 && n.material === 'stone:rough' && n.u >= 0.04 && n.u <= 0.96));
   assert.deepEqual(boulders({ x: 300, y: 200, day: DAY, climate: C.Swamp }), [], 'the Swamp has none');
-  assert.ok(boulder({ x: 300, y: 200, day: DAY, slot: 4, climate: C.Mountain }));
-  assert.equal(boulder({ x: 300, y: 200, day: DAY, slot: 5, climate: C.Mountain }), null);
+  assert.ok(boulder({ x: 300, y: 200, day: DAY, slot: 2, climate: C.Mountain }));
+  assert.equal(boulder({ x: 300, y: 200, day: DAY, slot: 3, climate: C.Mountain }), null);
   const counts = new Set(), tiers = new Set(), mats = new Set();
   for (let id = 1; id < 400; id++) {
     const n = dungeonVeinCount(id, DAY);
@@ -190,12 +192,10 @@ test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone;
   assert.equal(dungeonVein({ dungeon: 5, day: DAY, slot: 4, climate: C.Mountain }), null);
 });
 
-test('PROF2 law: the yields (PROF0 6) - a vein 2-3, Deep Delver x2 underground only (MINE-PERKS; x1.5 until then), a march +25%; a boulder 3-5, cut two to one', () => {
+test('PROF2 law: the yields (PROF0 6) - a vein 2-3, a march +25%; a boulder 3-5, cut two to one', () => {
   assert.deepEqual([VEIN_YIELD, BOULDER_YIELD], [[2, 3], [3, 5]]);
   assert.equal(veinYield({ roll: 2 }, 0.9), 2);
-  assert.equal(veinYield({ roll: 2, deep: true, deepDelver: true }, 0.9), 4);
-  assert.equal(veinYield({ roll: 2, deepDelver: true }, 0.1), 2, 'Deep Delver works the dungeon\'s veins alone');
-  assert.equal(veinYield({ roll: 3, deep: true, deepDelver: true }, 0.9), 6, 'x2: whole, no coin');
+  assert.equal(veinYield({ roll: 2, deep: true }, 0.1), 2, 'a dungeon\'s vein the same');
   assert.equal(veinYield({ roll: 2, march: true }, 0.4), 3, '2.5');
   assert.deepEqual(boulderYield({ roll: 4 }, 0.9), { material: 'stone:rough', qty: 4 });
   assert.deepEqual(boulderYield({ roll: 4, cut: true }, 0.9), { material: 'stone:cut', qty: 2 });
@@ -214,15 +214,23 @@ test('PROF2 law: the gems (PROF0 4.6) - Amber, Jade, Turquoise, Malachite, and t
   assert.equal(gemOf({ kind: 'dvein', climate: C.MountainWoods }, 0.5), DUNGEON_GEM);
   assert.equal(DUNGEON_GEM, 'gem:diamond');
   assert.equal(gemOf({ kind: 'boulder', climate: C.Mountain }, 0.5), null);
-  // the strikes' chances, on scripted dice: a strike under 3% finds the climate's gem; a Prospector's under 6%
+  // the strikes' chances, on scripted dice: a strike under 3% finds the climate's gem; a Gem Prospector's under 6%
   const dice = (...u) => { let i = 0; return () => u[i++] ?? 0.99; };
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true }, dice(0.5, 0.029, 0)), 'gem:amber', 'the second strike\'s');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true }, dice(0.5, 0.031)), null);
-  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.059, 0)), 'gem:amber', 'a Prospector\'s x2');
-  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.061)), null, 'a Prospector\'s 6%, no more');
+  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.059, 0)), 'gem:amber', 'a Gem Prospector\'s x2');
+  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.061)), null, 'a Gem Prospector\'s 6%, no more');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 1, confirmed: true }, dice(0.5, 0)), null, 'no more chances than strikes on the glint');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 4, confirmed: false }, dice(0, 0, 0, 0)), null, 'never on ground nobody confirmed');
   assert.equal(veinGem({ kind: 'dvein', climate: C.Swamp, glints: 3, confirmed: true }, dice(0.01, 0.7)), 'gem:diamond');
+});
+
+test('Zinc goes into Brass and nothing else', () => {
+  const takers = [...WORK_RECIPES, ...RECIPES_EVER].filter((recipe) => recipe.inputs.some((input) => input.key === ZINC.key));
+  assert.deepEqual(
+    takers.map((recipe) => recipe.out),
+    ['metal:brass'],
+  );
 });
 
 test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and Brass of two, 10 XP a unit a tier, an ingot own only when all its units were', () => {
@@ -230,7 +238,7 @@ test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and B
     ['ingot:iron', 'ingot:iron', '2 metal:iron'],
     ['ingot:steel', 'ingot:steel', '1 ingot:iron + 1 wood:charcoal'],
     ['ingot:silver', 'ingot:silver', '2 metal:silver'],
-    ['metal:brass', 'metal:brass', '1 metal:copper + 1 metal:tin'],
+    ['metal:brass', 'metal:brass', '1 metal:copper + 1 metal:zinc'],
     ['ingot:moonstone', 'ingot:moonstone', '2 ore:moonstone'],
     ['ingot:dwarven', 'ingot:dwarven', '2 ore:dwarven'],
     ['ingot:mithril', 'ingot:mithril', '2 ore:mithril'],
@@ -246,13 +254,14 @@ test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and B
   assert.deepEqual(smeltOrigin(smeltRecipe('ingot:iron'), 5, [0]), { own: 5, bought: 0 });
   assert.deepEqual(smeltOrigin(smeltRecipe('ingot:iron'), 2, [99]), { own: 0, bought: 2 });
   assert.deepEqual(smeltOrigin(smeltRecipe('metal:brass'), 5, [1, 4]), { own: 1, bought: 4 }, 'the most any input\'s bought units reach');
-  // the limit counts the six crafting tracks: three others past Journeyman hold the rest at 50, two do not
+  // the limit counts the seven crafting tracks: three others past Journeyman hold the rest at 50, two do not
   assert.equal(craftXpCap('smithing', { provisioning: 60, building: 51, alchemy: 55 }, ['smithing']), xpForRank(51) - 1, 'a fourth craft past Journeyman stops at 50');
   assert.equal(craftXpCap('smithing', { provisioning: 60, building: 51 }, ['smithing']), xpForRank(100), 'a third still rises');
   assert.equal(craftXpCap('smithing', { provisioning: 60, building: 50, mining: 90 }, ['smithing']), xpForRank(100), 'a gathering track is no craft; 50 is not past');
   assert.equal(craftXpCap('smithing', { provisioning: 60 }), xpForRank(51) - 1, 'a craft not specialized in stops at 50');
   assert.equal(craftXpCap('smithing', { smithing: 70, provisioning: 60 }), xpForRank(100), 'its own rank is never counted against it');   // PIN MOVED (CRAFT3): track ids
-  assert.equal(craftXpCap('jewelcrafting', { smithing: 70, provisioning: 60 }), xpForRank(100), 'a discipline is its craft\'s track: Smithing\'s own rank is Jewelcrafting\'s');   // PIN MOVED (CRAFT3): the profession asked maps through trackOf
+  assert.equal(craftXpCap('masonry', { building: 70, provisioning: 60 }), xpForRank(100), 'a discipline is its craft\'s track: Building\'s own rank is Masonry\'s');
+  assert.equal(craftXpCap('jewelcrafting', { smithing: 70, provisioning: 60 }), xpForRank(51) - 1, 'Jewelcrafting is a craft of its own, whatever Smithing\'s rank');
 });
 
 test('PROF2 law: the Court writs ask metal and stone too - the ground\'s veins (tiers 1-3 unread, UNWITNESSED-ORE), its region\'s rare ores on a read pixel, Rough Stone where boulders stand; never an ingot, Cut Stone or a gem', () => {

@@ -5,6 +5,9 @@
 // service checks it. The ledger is kept in the home's storage as well as its memory, because the relay lets a quiet
 // home sleep and wakes a new instance with empty memory. A woken home without it would refuse a voucher for every roll
 // its page still shows.
+import { spawnSharesOk, spawnSharesOf } from '../../src/net/toolGifts.js';
+import { toolAskOk, toolWord } from '../../src/net/realm/toolWord.js';
+import { homeToolGifts } from './homeTools.js';
 import {
   newSpawnLedger, standSpawns, shownSpawns, shownRoll, spawnSeed, spawnVoucher, vouchAskOk,
   spawnPixelKey, spawnPixelOk, spawnWindowOk, SPAWN_ROLLS_MOST,
@@ -36,7 +39,8 @@ export function ledgerFromRecord(record) {
   const rolls = new Map();
   for (const roll of record.rolls) {
     if (!spawnPixelOk([roll?.x, roll?.y]) || !spawnWindowOk(roll.d, roll.w) || !Number.isFinite(roll.made)) continue;
-    rolls.set(spawnPixelKey(roll.x, roll.y), { x: roll.x, y: roll.y, d: roll.d, w: roll.w, made: roll.made });
+    const shares = spawnSharesOk(roll.s) ? { s: [...roll.s] } : {};
+    rolls.set(spawnPixelKey(roll.x, roll.y), { x: roll.x, y: roll.y, d: roll.d, w: roll.w, made: roll.made, ...shares });
   }
   return { at: at === null ? null : [at[0], at[1]], budget, filled, rolls };
 }
@@ -85,9 +89,12 @@ const rollKey = ({ x, y, d, w }) => `${x},${y},${d},${w}`;
 /** Whether socket `ws` said hello. @param {any} ws */
 const saidHello = (ws) => Boolean(ws?.deserializeAttachment?.()?.hello);
 
+/** What the equipped tools give a roll made now of Rare spawns (toolGifts.js spawnSharesOf). @param {any} home */
+const sharesNow = (home) => spawnSharesOf((slot) => homeToolGifts(home, slot));
+
 /**
- * The `spawns` frame for the rolls in sight: where the character stands and each roll as `[x, y, d, w, seed]`. Null
- * when a seed cannot be worked out, with no vault key.
+ * The `spawns` frame for the rolls in sight: where the character stands and each roll as `[x, y, d, w, seed]`, with its
+ * three Rare spawns after them where it has any. Null when a seed cannot be worked out, with no vault key.
  * @param {any} home @param {HomeSpawns} spawns
  */
 async function spawnsFrame(home, spawns) {
@@ -103,7 +110,7 @@ async function spawnsFrame(home, spawns) {
       if (worked === null) return null;
       spawns.seeds.set(key, (seed = worked));
     }
-    rolls.push([roll.x, roll.y, roll.d, roll.w, seed]);
+    rolls.push([roll.x, roll.y, roll.d, roll.w, seed, ...(roll.s ?? [])]);
   }
   for (const key of spawns.seeds.keys()) {
     const [x, y, d, w] = key.split(',').map(Number);
@@ -124,7 +131,7 @@ export async function spawnStood(home, at) {
   if (!home.held?.id) return { ok: true, held: false };
   const spawns = await spawnsOf(home);
   const now = Date.now();
-  const { ledger, made } = standSpawns(spawns.ledger, at, now);
+  const { ledger, made } = standSpawns(spawns.ledger, at, now, sharesNow(home));
   spawns.ledger = ledger;
   const stand = ++spawns.stand;
   await keepLedger(home, spawns);
@@ -153,7 +160,7 @@ export async function spawnsAsked(home, ws) {
   const now = Date.now();
   const at = spawns.ledger.at;
   if (at) {
-    spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;
+    spawns.ledger = standSpawns(spawns.ledger, at, now, sharesNow(home)).ledger;
     await keepLedger(home, spawns);
   }
   const frame = await spawnsFrame(home, spawns);
@@ -181,4 +188,20 @@ export async function vouchAsked(home, ws, m) {
   const v = await spawnVoucher(home.env?.VAULT_KEY, h.player, h.id, roll, Math.floor(Date.now() / 1000));
   if (!v) return no('key');
   home._tellOne(ws, { t: 'vouched', q, v });
+}
+
+/**
+ * A page's ask for the home's word on the equipped tool of slot `m.s` (`q` its own number), for a harvest: `tooled { q, v }`,
+ * or `tooled { q, why }`: `hello`, `shape`, `none` (no tool there gives a harvest anything) or `key` (no vault key).
+ * @param {any} home @param {any} ws @param {any} m
+ */
+export async function toolAsked(home, ws, m) {
+  const q = Number.isSafeInteger(m?.q) ? m.q : null;
+  const no = (/** @type {string} */ why) => home._tellOne(ws, { t: 'tooled', q, why });
+  const h = home.held;
+  if (!saidHello(ws) || typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');
+  if (!toolAskOk(m)) return no('shape');
+  if (!home.env?.VAULT_KEY) return no('key');
+  const v = await toolWord(home.env.VAULT_KEY, h.player, h.id, m.s, homeToolGifts(home, m.s), Math.floor(Date.now() / 1000));
+  return v ? home._tellOne(ws, { t: 'tooled', q, v }) : no('none');
 }

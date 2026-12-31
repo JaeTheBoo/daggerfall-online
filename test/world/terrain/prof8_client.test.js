@@ -349,9 +349,8 @@ test('PROF8 book, page, words and wiring: the book keeps the account\'s hauls (t
   assert.match(pb, /applyHauls\(data\?\.hauls\);/);
   assert.match(pb, /applyHauls\(r\.data\?\.hauls\);/);
   assert.doesNotMatch(pb, /'prof-fish-cap'/, 'no forty to learn');   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills")
-  const pp = src('src/ui/professions/profPages.js');
-  assert.match(pp, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing',/);
-  assert.match(pp, /t\('prof\.page\.today\.hauls', 'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)', \{ hauls \}\)/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): 'of forty'; PIN MOVED (L10N4): the line through t(), its plural ICU's
+  const pp = src('src/ui/professions/professionsPage.js');
+  assert.match(pp, /t\(\s*'prof\.page\.today\.hauls',\s*'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)',\s*\{\n\s*hauls: state\.hauls \?\? 0,/);
   const w = hostText('src/scenes/world.js');
   assert.match(w, /fishKind\(\{ book: profBook, host: \{/);
   assert.match(w, /storm: \(\) => currentWeather\(\) === 'thunder',/);

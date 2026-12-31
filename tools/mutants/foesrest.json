@@ -255,8 +255,8 @@
   {
     "name": "FOES-REST-the-stalhrim-row-unregistered",
     "file": "src/net/professionLaw.js",
-    "old": "...ORES,\n    STALHRIM,",
-    "new": "...ORES,",
+    "old": "ZINC,\n    STALHRIM,",
+    "new": "ZINC,",
     "tests": [
       "test/net/stalhrimvein.test.js"
     ],

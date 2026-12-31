@@ -5,6 +5,7 @@
 // foes it holds (game-server/src/killPay.js). A pool tells every death through here, and what counts a pack's kills
 // asks here whether a foe is dead for good, and which foe stands in a risen one's place.
 import { reportPlayerKill } from '../systems/playerKills.js';
+import { tellFoeFell } from '../systems/foeFalls.js';
 import { renownFoeDied, renownFoeStruck } from '../net/renownTracker.js';
 import { eventTagOf } from './gsEventTag.js';
 
@@ -17,7 +18,7 @@ const countsAtFall = (foe) => questsFoe(foe) || eventTagOf(foe) != null;
 
 /** The player's own kill is told, and the Renown of whoever fought the foe. */
 function tellKill(/** @type {any} */ foe, /** @type {KillWord|null} */ mine, /** @type {number} */ fellAt) {
-  if (mine) reportPlayerKill(foe.entity, mine);
+  if (mine) reportPlayerKill(foe.entity, { ...mine, foe });
   renownFoeDied(foe, fellAt);
 }
 
@@ -27,6 +28,7 @@ function tellKill(/** @type {any} */ foe, /** @type {KillWord|null} */ mine, /**
  * @param {any} foe @param {KillWord|null} mine @param {boolean} rises @param {number} [now]
  */
 export function foeFelled(foe, mine, rises, now = Date.now()) {
+  tellFoeFell(foe);
   if (!rises || countsAtFall(foe)) return tellKill(foe, mine, now);
   // another page may have said whose blow it was before the body fell here
   foe._killOwed = { mine: mine ?? foe._killOwed?.mine ?? null, at: now };
@@ -38,7 +40,7 @@ export function foeFelled(foe, mine, rises, now = Date.now()) {
  */
 export function foeSlainByMe(foe, mine, rises, now = Date.now()) {
   if (rises && !countsAtFall(foe)) foe._killOwed = { mine, at: foe._killOwed?.at ?? now };
-  else reportPlayerKill(foe.entity, mine);
+  else reportPlayerKill(foe.entity, { ...mine, foe });
 }
 
 /**

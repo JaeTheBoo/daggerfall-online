@@ -54,7 +54,11 @@ import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
 import { ROLLED_START_MIN, skillsWhole } from '../../src/systems/levelClimb.js';   // a start no creation gives holds trade, and sums the level cannot read
 import { pathFindings } from '../../src/systems/arcanePaths.js';   // SCHOOLS5: a save's specialisation
 import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';   // MASTER-ART: a Master's work's lines, its record's
-import { readProductRecord } from '../../src/net/productRecord.js';
+import { readProductRecord, gemCraftOf } from '../../src/net/productRecord.js';
+import { gemSignature } from '../../src/net/gemCraftLaw.js';
+import { isUnknownGem } from '../../src/net/unknownGemLaw.js';
+import { specialGemOf } from '../../src/net/specialGemLaw.js';
+import { setGemsIn } from '../../src/systems/specialGems/setGems.js';
 import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed, dragonLookOfItem } from '../../src/systems/dragon/dragonMount.js';   // DRAGON5: a tamed dragon's provenance
 import { isStolen } from '../../src/systems/stolenGoods.js';
 
@@ -246,7 +250,7 @@ const findingsOf = (/** @type {any} */ it) => { try { return itemFindings(it); }
  * ONE SAVE JUDGED, with no database: the character law and the item law over every list it holds. Answers `{ findings,
  * count, wealth, items, provenances, pieces, arms }` - `findings` the first FINDINGS_KEPT of them (`{ code, list, at, t }`
  * an item's), `items` the count judged, `provenances` every crafted piece's provenance, template, material and quality
- * (judgeProducts reads them), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
+ * (judgeProducts reads them), `gems` the record id and template of every Unknown Gem and special gem, loose or set (gemRecords.js judgeGemRecords), `pieces` INT4's: every valuable piece it holds, by its ledger key (ledgerPieces); `arms`
  * INT7's `[reach, bow]` (net/siege/siegeRef.js armsOf - the pack's lawful weapons alone); `might` EG-MIGHT's (net/kitMight.js).
  * @param {any} save @param {{ level?: unknown } | null} [summary] @param {{ level?: number, firm?: Record<string, number> }} [o] its debt's level; its sky
  */
@@ -255,11 +259,13 @@ export function judgeSave(save, summary = null, o = {}) {
   const findings = [];
   let count = 0;
   const keep = (/** @type {any} */ f) => { count++; if (findings.length < FINDINGS_KEPT) findings.push(f); };
-  if (!save || typeof save !== 'object' || Array.isArray(save)) return { findings: [{ code: 'save' }], count: 1, wealth: 0, items: 0, provenances: [], pieces: [], arms: [0, 0], might: MIGHT_NONE, dragons: [] };
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return { findings: [{ code: 'save' }], count: 1, wealth: 0, items: 0, provenances: [], gems: [], pieces: [], arms: [0, 0], might: MIGHT_NONE, dragons: [] };
   for (const f of characterFindings(save, summary)) keep(f);
   let items = 0;
-  /** @type {{ provenance: string, t: number, m: unknown, q: unknown, w: number, l?: string }[]} */
+  /** @type {{ provenance: string, t: number, m: unknown, q: unknown, w: number, l?: string, g?: string }[]} */
   const provenances = [];
+  /** @type {{ id: string, t: number }[]} */
+  const gems = [];
   /** @type {{ id: string, look: number }[]} */
   const dragons = [];   // DRAGON5: every tamed dragon it holds (judgeDragons reads them)
   possessedItemLists(save).forEach((list, li) => {
@@ -267,7 +273,9 @@ export function judgeSave(save, summary = null, o = {}) {
       items++;
       for (const code of findingsOf(it)) keep({ code, list: li, at: i, t: it?.templateIndex ?? null });
       if (isDragonMount(it) && dragonMountWellFormed(it)) dragons.push({ id: it.dragonId, look: dragonLookOfItem(it) });
-      if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}) });   // MASTER-ART: a Master's work's lines
+      for (const { gem, record } of setGemsIn(it)) gems.push({ id: record, t: gem.templateIndex });
+      if (isUnknownGem(it) || specialGemOf(it)) gems.push({ id: String(it.provenance ?? ''), t: it.templateIndex });
+      else if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}), g: gemSignature(it.affixes, it.chaos) });   // MASTER-ART: a Master's work's lines
     });
   });
   // INT7: THE ARMS - the most reach of the weapons in the pack the law takes, and whether a lawful bow is among them
@@ -276,7 +284,7 @@ export function judgeSave(save, summary = null, o = {}) {
   const arms = armsOf(save.items, lawful);
   // EG-MIGHT: AND ITS MIGHT - the most its lawful kit worn at once, and its sky, can grow a blow or a spell over the gate's
   // reference (net/kitMight.js); the mint signs it (`mg`) and an Elite Breach's purse grows by it
-  return { findings, count, wealth: wealthOf(save, o), items, provenances, pieces: ledgerPieces(save), arms, might: kitMightOf(save, lawful, { firm: o.firm ?? {} }), dragons };
+  return { findings, count, wealth: wealthOf(save, o), items, provenances, gems, pieces: ledgerPieces(save), arms, might: kitMightOf(save, lawful, { firm: o.firm ?? {} }), dragons };
 }
 
 /** INT4: A PIECE'S KEY IN THE LEDGER - systems/item/itemIds.js ledgerKeyOf, its one home since AUTO-HOLD (the client's room
@@ -290,19 +298,18 @@ export const ledgerPrintOf = (/** @type {any} */ it) => `${Number.isSafeInteger(
  *  one to another player, and none does ('piece-legacy'). */
 export const classicCount = (/** @type {any} */ save) => possessedItemLists(save).reduce((n, list) => n + list.filter(classicPiece).length, 0);
 
+/** What the ledger follows of one item, as `{ key, fp }`: the item itself where it is valuable, and each special gem
+ *  set in it by the gem's own record, as it was followed loose. So a copy of the gem is found in any piece.
+ *  @param {any} it @returns {{ key: string, fp: string }[]} */
+export function ledgerPiecesOf(it) {
+  const key = ledgerKeyOf(it);
+  const gems = setGemsIn(it).map(({ gem, record }) => ({ key: record, fp: ledgerPrintOf(gem) }));
+  return key ? [{ key, fp: ledgerPrintOf(it) }, ...gems] : gems;
+}
+
 /** INT4: every valuable piece the character holds (possessedItemLists), as `{ key, fp }`, in order, repeats kept - the
  *  ledger reads a repeat as a copy inside one record. */
-export function ledgerPieces(/** @type {any} */ save) {
-  /** @type {{ key: string, fp: string }[]} */
-  const out = [];
-  for (const list of possessedItemLists(save)) {
-    for (const it of list) {
-      const key = ledgerKeyOf(it);
-      if (key) out.push({ key, fp: ledgerPrintOf(it) });
-    }
-  }
-  return out;
-}
+export const ledgerPieces = (/** @type {any} */ save) => possessedItemLists(save).flatMap((list) => list.flatMap(ledgerPiecesOf));
 
 /** MASTER-ART: the lines a record's Master's work mints, as one string - '' for a record that names none, so no piece
  *  claims a Master's lines on another craft's provenance. AUDIT HORIZONTAL B1: the values the record signs
@@ -310,6 +317,12 @@ export function ledgerPieces(/** @type {any} */ save) {
 const recordLines = (record) => {
   const c = readProductRecord(record);
   return c?.l ? masterSignature(masterLinesOfRecord(c.l) ?? []) : '';
+};
+/** The gem and the strength of each affix a craft with gems gave a piece, and its chaos marks, as its record signs them
+ *  (gemCraftLaw.js gemSignature) - what no reroll, hone or lifted curse changes. @param {unknown} record */
+const recordGems = (record) => {
+  const made = gemCraftOf(record);
+  return gemSignature(made?.affixes, made?.marks);
 };
 /** How many provenances one statement asks about - D1 binds at most 100 a statement. */
 const PROVENANCE_CHUNK = 90;
@@ -326,7 +339,7 @@ const PROVENANCE_CHUNK = 90;
  * witnessed arriving (`products.credited` 0: made, or bought at the market, since), each with its worth: the budget's
  * witness for a piece the service minted and the client's pack took (AUDIT INT: a crafted or market-bought piece was
  * charged to the budget as a find).
- * @param {any} db @param {{ provenance: string, t: number, m?: unknown, q?: unknown, w?: number, l?: string }[]} provenances @param {string | null} [player]
+ * @param {any} db @param {{ provenance: string, t: number, m?: unknown, q?: unknown, w?: number, l?: string, g?: string }[]} provenances @param {string | null} [player]
  * @returns {Promise<{ findings: any[], arrived: { provenance: string, w: number }[] }>}
  */
 export async function judgeProducts(db, provenances, player = null) {
@@ -347,7 +360,8 @@ export async function judgeProducts(db, provenances, player = null) {
     const lawful = !!row && row.template === piece.t
       && (piece.m == null || row.material == null || Number(row.material) === piece.m)
       && (piece.q == null || (Number.isInteger(piece.q) && /** @type {number} */ (piece.q) <= Number(row.quality)))
-      && (piece.l === undefined || piece.l === recordLines(row.record));   // MASTER-ART: a Master's lines are its record's
+      && (piece.l === undefined || piece.l === recordLines(row.record))   // MASTER-ART: a Master's lines are its record's
+      && (piece.g === undefined || piece.g === recordGems(row.record));
     if (!lawful) out.push({ code: 'provenance', at: p, t: piece.t });
     else if (player != null && row.owner === player && Number(row.credited) === 0) arrived.push({ provenance: p, w: Number.isSafeInteger(piece.w) ? /** @type {number} */ (piece.w) : 0 });
   }

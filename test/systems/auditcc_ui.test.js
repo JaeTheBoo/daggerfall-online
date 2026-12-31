@@ -9,7 +9,7 @@ import { survivalFeed, feltNow } from '../../src/systems/survival/env.js';
 import { HUD_NEED_WORDS, LEVEL_WORDS, needLevel, levelSaid, survivalHudChips, temperatureReadout, survivalStatusLines, STATUS_TEXT, STATUS_LINE_MAX } from '../../src/systems/survival/status.js';
 import { SURVIVAL_PREF } from '../../src/systems/survival/switch.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
-import { LOOT_RARITY_KEY, applyRarity, WARDROBE_LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
+import { LEGENDARY_AFFIXES, LOOT_RARITY_KEY, applyRarity, WARDROBE_LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
 import '../../src/systems/loot/lootPowers.js';   // the game imports it, and its folds register at import (LOOT15's degrees)
 import { itemIsIdentified } from '../../src/systems/tradeModes.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
@@ -381,7 +381,7 @@ test('AUDIT C&C S6 (decision D4): AN UNIDENTIFIED PIECE\'S COMPARISON IS AS ITS 
   // the one view: an unknown piece without its lines and its power ids, a known one itself
   const view = asKnown(hidden);
   assert.deepEqual([view.affixes, view.legendary, view.imprint, view.gilded, view.templateIndex, view.rarity], [[], null, null, null, 155, 'legendary']);
-  assert.deepEqual(hidden.affixes.length, 3, 'the piece itself untouched');
+  assert.equal(hidden.affixes.length, LEGENDARY_AFFIXES, 'the piece itself untouched');
   assert.equal(asKnown(known), known);
   assert.equal(wearComparison(e, hidden).worn[wearComparison(e, hidden).slot].legendary, null, 'the comparison wears the view');
 });
@@ -511,7 +511,7 @@ test('AUDIT C&C R7 (TEMP-UI): A WEAR\'S READING TAKES THE WEAR\'S WARDROBE - a l
   setPref(LOOT_RARITY_KEY, true);
   const e = realPlayer('casual');
   minute(e, MOUNTAIN_NIGHT, 1001);
-  const lined = applyRarity(garment(155), 'magic', seq(0, 0.7, 0.96, 0.7));   // PIN MOVED (AFFIX-LINES): the pick drawn over the garment's 43 lines - warmth, one of them, at 0.96 (0.7 lands on a skill now)
+  const lined = applyRarity(garment(155), 'magic', seq(0, 0.7, 0.94, 0.7));   // PIN MOVED (AFFIX-LINES): the pick drawn over the garment's 43 lines and a half - warmth, one of them, at 0.94 (0.7 lands on a skill now)
   assert.deepEqual([lined.name, lined.affixes], ['Lined Formal Cloak', [{ id: 'warmth', value: 4 }]]);
   e.items.push(lined);
   const w = temperatureWear(e, lined, wearComparison(e, lined));

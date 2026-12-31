@@ -186,7 +186,7 @@ export function ledReaches(f, feet) {
 export function ledSwing(room, seat, swing, nowMs) {
   const f = room.rest.get(swing.i);
   if (!f?.led || f.dead) return null;
-  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;
+  if (entityIsParalyzed(f.entity)) return null;
   // a revenant that is down swings at nobody until its page says it rose
   if (revenantDown(f)) return null;
   let bank = (f.ledBanks ??= new WeakMap()).get(seat);
@@ -228,7 +228,7 @@ export function ledClock(room, f, nowMs, mode) {
   if (revenantDown(f)) return (f.ledSince = null);
   const seat = mode === 'page' || f.dead || f.caster || f.ai.isHostile === false ? null : ledFights(f, nowMs);
   const m = seat && !seat.left && seat.shadow?.anchored && !room.vitals.out(seat) ? seat.shadow.motor : null;
-  const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
+  const held = entityIsParalyzed(f.entity);
   const at = f.ai.feet;
   const near = !!m && Math.hypot(m.pos[0] - at[0], m.pos[2] - at[2]) <= LED_CLOCK_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;
   const struck = !!m && f.by === seat && nowMs - (f.ledMeleeMs ?? -Infinity) <= LED_MELEE_MS;

@@ -59,6 +59,8 @@ import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf,
 import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored, looseOrder } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
+import { socketKitById } from './socketLaw.js';
+import { REFINE_GOODS } from './specialGemLaw.js';
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
 import { parseNodeKey } from './nodeLaw.js';
@@ -69,6 +71,10 @@ import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the featur
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
 import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
 import { createRegionalBook, setPageRegionalBook } from './regionalBook.js';
+import { setArmourCostBook } from './armourCostSwitch.js';
+import { setNewAffixBook } from './newAffixSwitch.js';
+import { setHarderEnemiesBook } from './harderEnemiesSwitch.js';
+import { setImprintGemSwitch } from './imprintGemSwitch.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -100,6 +106,8 @@ export const PROF_CLOSED_RECHECK_MS = 300_000;
 const RETRY = Object.freeze(['offline', 'server', 'rate', 'maintenance']);
 /** The answers that say nothing about the act's row - kept, and asked again once there is a session. */
 const WAIT = Object.freeze(['no-session', 'auth', 'elsewhere']);
+/** The answers that say a kept work never landed for this character: the service looked its request up and has none. */
+const NEVER_LANDED = Object.freeze(['realm-needed', 'prof-gem-gone']);
 /** The answers that say the professions are not this account's now. */
 const SHUT = Object.freeze(['prof-closed', 'prof-need-account']);
 const keptAnswer = (r) => RETRY.includes(r?.error) || WAIT.includes(r?.error);
@@ -140,15 +148,15 @@ const dayOf = (ms) => Math.floor(ms / 86_400_000);
  *   stamped?: (id: string) => boolean, unstamp?: (id: string) => void,
  *   stamps?: () => { id: string, material: string, qty: number, order?: string }[],
  *   flush?: () => (boolean|Promise<boolean>), saved?: (key: string) => number|null, word?: (id: string) => string,
- *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } } }} CarryHands
+ *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } }, unknownGem?: (answer: any) => boolean }} CarryHands
  *   BAG1: the host's hands on the bag and the pack - what they hold of a material, how many more fit, the units minted
  *   into them (the bag first), and the units taken out of them with the undo that puts them back. AUDIT2 BAG1: `give` the
  *   units the service handed over, every one minted (what finds no room into the pack past its weight - B5's law);
  *   `stamped`/`unstamp`/`stamps` a deposit's stamp in the save (takeCarried's `stamp` - its id, material, units and
  *   order); `flush` a checkpoint that LANDED (the save holding the take is the realm's before the deposit is asked);
  *   `saved` what the home's last save held of a material (null: no home), `word` its voucher of a put-in (takeWords.js);
- *   `embers` the pack's Deadlands Embers - how many it holds unlocked, and a take of them with its undo
- *   (systems/sigil/sigilBroker.js emberHands) - spent by a work as the Broker's sale takes its price.
+ *   `embers` the pack's Deadlands Embers (systems/sigil/sigilBroker.js emberHands): how many it holds unlocked, and a take
+ *   with its undo; `unknownGem` puts a harvest's Unknown Gem in the pack (systems/professions/unknownGemHand.js).
  */
 export function createProfBook({ door, storage = null, character = () => null, now = () => Date.now(), rid = () => mintProfRid(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), carry = /** @type {CarryHands|null} */ (null), turnMs = 0 }) {
   /** DAY-TURN (net/dayTurn.js): the day this book holds its answers for - the UTC day, turned at this page's moment past
@@ -262,11 +270,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
       harvests: Array.isArray(k?.harvests) ? k.harvests : [], withdrawals: Array.isArray(k?.withdrawals) ? k.withdrawals : [],
       crafts: Array.isArray(k?.crafts) ? k.crafts : [],   // PROF3: a craft asked and not yet answered - its pieces minted on the answer
       deposits: Array.isArray(k?.deposits) ? k.deposits : [],   // AUDIT BAG1 B17: a deposit asked, its items out of the bag and the pack
+      works: Array.isArray(k?.works) ? k.works : [],   // a gem opened or traded in, whose answer names the new gem
     };
   };
   const writeKept = (kept, key = slot()) => {
     const t = { ...table() };
-    if (kept.harvests.length || kept.withdrawals.length || kept.crafts?.length || kept.deposits?.length) t[key] = kept; else delete t[key];
+    if (kept.harvests.length || kept.withdrawals.length || kept.crafts?.length || kept.deposits?.length || kept.works?.length) t[key] = kept; else delete t[key];
     writeTable(t);
   };
 
@@ -360,7 +369,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
    */
   function staleGround(node) {
     const n = parseNodeKey(node);
-    const ground = n?.kind === 'dvein' ? dungeons.get(n.dungeon) : null;
+    const ground = n?.kind === 'dvein' || n?.kind === 'dgemvein' ? dungeons.get(n.dungeon) : null;
     if (ground && ground.state !== 'confirmed') ground.stale = true;
   }
   /** The writs' cache: `slot|region` -> { at, data, error } (AUDIT 31 B7: the list carries this account's and
@@ -438,6 +447,73 @@ export function createProfBook({ door, storage = null, character = () => null, n
   /** AUDIT BAG1 B2: the count of a material as this book last heard it - the service cuts only against its own. */
   const seenNow = (m) => carriedTotal(state.carried.get(m));
 
+  /** Lays what a work's answer says of the Stores and its track. @param {any} data */
+  const applyWork = (data) => {
+    for (const s of data?.stores ?? []) applyStore(s);
+    applyTrack(data?.track);
+  };
+  /** The works of this page that wait for their answer, by their ids. @type {Set<string>} */
+  const worksOut = new Set();
+  /** Forgets a kept work, answered or refused. @param {string} id @param {string} origin */
+  const dropWork = (id, origin) => {
+    const kept = keptOf(origin);
+    if (kept.works.some((work) => work.rid === id)) writeKept({ ...kept, works: kept.works.filter((work) => work.rid !== id) }, origin);
+  };
+
+  /**
+   * An act asked once an id, which `name` keeps until an answer comes: `goods` put in the Stores first from what is
+   * carried, and the answer's Stores and track laid. `realm` says where a realm character's record stands, for an act
+   * that takes a piece out of it (realmSaves.js realmGoldAct). `call` asks the service. The answer carries the act's
+   * `rid`. `kept` is what the device remembers of an act whose answer may be lost, for settleWorks to ask it again.
+   * @param {string} name @param {{ goods?: readonly { key: string, n: number }[], realm?: any, kept?: object | null }} o
+   * @param {(character: string, id: string, at: any) => Promise<any>} call @returns {Promise<any>}
+   */
+  async function recordWork(name, { goods = [], realm = null, kept = null }, call) {
+    const c = character();
+    if (!c) return { ok: false, error: 'prof-character' };
+    const origin = slot();
+    const key = `${origin}|${name}`;
+    const m = idFor(key, PROF_QUEUE_MS);
+    if (m.promise) return m.promise;
+    m.promise = (async () => {
+      const ready = goods.length ? await book.ensureInStores([...goods], { work: true }) : { ok: true };
+      if (!ready.ok) {
+        m.promise = null;
+        return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 };
+      }
+      const once = (/** @type {any} */ at) =>
+        origin === slot()
+          ? call(c, m.id, at).catch(() => ({ ok: false, error: 'offline' }))
+          : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
+      if (kept) {
+        const before = keptOf(origin);
+        writeKept({ ...before, works: [...before.works.filter((work) => work.rid !== m.id), { ...kept, rid: m.id }] }, origin);
+        worksOut.add(m.id);
+      }
+      // a realm act asks once, and asks again itself (realmSaves.js realmGoldAct)
+      let r = realm ? await once(realm) : await ask(() => once(null), origin);
+      // the record one on after a lost answer says this act landed: it is asked there for what it came to
+      if (realm && m.asked && r?.error === 'seq' && r.seq === realm.seq + 1) {
+        const landed = await once({ ...realm, seq: r.seq });
+        if (landed?.ok) r = { ...landed, data: { ...landed.data, realm: { seq: r.seq } } };
+      }
+      // a kept work asked before may have landed, and the door can refuse it now before it is looked up
+      const isUnheard = keptAnswer(r) || (m.asked === true && !r?.ok && (r?.error === 'seq' || kept !== null));
+      m.asked = true;
+      m.promise = null;
+      worksOut.delete(m.id);
+      if (!isUnheard) {
+        ids.delete(key);
+        if (kept) dropWork(m.id, origin);
+      }
+      if (origin !== slot()) return { ...r, elsewhere: true };
+      if (r?.ok) applyWork(r.data);
+      else shutBy(r);
+      return { ...r, rid: m.id };
+    })();
+    return m.promise;
+  }
+
   const book = {
     state,
     /** The regional tables' versions the nodes stand by (regionalBook.js). */
@@ -484,14 +560,14 @@ export function createProfBook({ door, storage = null, character = () => null, n
      *  cannot confirm). CAP-OFF: the account's day in a craft (`account:<profession>`) closes nothing - there is none. */
     closed(key) { return state.closed.get(key) === dayOf(now()); },
     /** A track as the service last said it (never null: a profession not worked yet is at nothing). */
-    /** A track as the service said it - CRAFT3: a discipline's its craft's ('jewelcrafting' the Smithing track). */
+    /** A track as the service said it - a discipline's is its craft's ('masonry' the Building track). */
     track(profession) {
       const p = trackOf(profession);
       const t = state.tracks.get(p);
       if (!t) return { profession: p, xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null };
       // AUDIT MINE-PERKS (the cold pass, 4): A CHANGE OF MIND COME DUE - the service stands a track under its paid
       // change once the week is out (professionLaw.js specsAt), while the book kept the choice it last heard until the
-      // next read: a respec to or from a choice that changes what stands (Mining's Surveyor, Herbalism's Seasonal Eye)
+      // next read: a respec to or from a choice that changes what stands (Mining's perks, Herbalism's Seasonal Eye)
       // stood one table on the screen and the service rolled the other. The change applied here, once, on the shared clock.
       const r = t.respec;
       if (r && (r.rank === 50 || r.rank === 100) && Number.isFinite(r.at) && now() >= r.at * 1000) {
@@ -837,21 +913,19 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return { ok: false, error: r?.kept === true ? 'deposit-kept' : (r?.error ?? 'offline'), material: plan[i].material, kept: r?.kept === true, moved };
     },
 
-    // ─── A CRAFT AT THE ANVIL (PROF3) ───────────────────────────────
     /**
-     * A recipe made at the anvil (net/recipeLaw.js): `clean` the heat's report (the service lays one step on it at most),
-     * `name` the maker's mark. The craft is KEPT before it is asked - its pieces are the save's once the service answers,
-     * so a lost answer is asked again (the same id, the same pieces) and `mint` makes them on the answer, once: the tab
-     * that lets the craft go mints it (AUDIT 29 C5's law). One at a time. AUDIT 30 C4: `fee` the station's gold, kept with
-     * the craft and handed to `mint` with it - the tab that mints the pieces pays it, whenever the answer comes.
-     * CRAFT1 (bible/06-Systems/Professions-Arc.md 41): THE CHAIN - inputs the Stores and what is carried lack are made
-     * first by the works chainLaw plans from what is held, each the service's own smelt kept in the Stores (`stay`), in
-     * the plan's order; a plan that cannot cover them asks no work (the craft is asked as before - the book's view of the
-     * Stores is not the service's, and the service says what is short), and a work refused stops the craft with the
-     * works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
+     * A recipe made at a station (net/recipeLaw.js): `clean` the small game's report, `name` the maker's mark. The craft is
+     * kept before it is asked, so a lost answer is asked again (the same id, the same pieces), and `mint` makes the pieces
+     * once, in the tab that lets the craft go; that tab pays `fee`, the station's gold kept with it. One craft at a time.
+     * The chain: inputs that the Stores and the bag lack are made first by the works chainLaw plans, each its own smelt
+     * kept in the Stores (`stay`); a plan that cannot cover them asks no work, and a work refused stops the craft with
+     * the works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
+     * `gems` are the Stores' keys of the gems it uses, a piece's one for each place, and `ore` a third Socket Kit's ore.
+     * `chooseWild(data)` shows a Wild gem's choices and answers a pick for each. The craft stays kept until it does, so a
+     * game closed meanwhile keeps the first of each.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, gems = [], ore = null, chooseWild = null, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -859,8 +933,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
       _craftBusy = (async () => {
         // BAG1: what the Stores lack, from the bag and the pack first - the anvil's route spends the Stores
         const r0 = recipeById(recipe);
-        const inputs = !r0 ? [] : Array.isArray(master) ? recipeInputs(r0)   // MASTER-ART: a Master's work spends its recipe's own goods, no stand-in
-          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', cracked: cracked === true });
+        const inputs = !r0 ? [] : Array.isArray(master) ? recipeInputs(r0, { gems })   // MASTER-ART: a Master's work spends its recipe's own goods, no stand-in
+          : recipeInputs(r0, { heartwood: heartwood === true, joiner: book.track(r0.profession ?? 'smithing').specs?.[50] === 'joiner', gems: ore ? [...gems, ore] : gems });
         // CRAFT1: the chain's works first, their products kept in the Stores for the craft
         /** @type {{ id: string, count: number, xp: number, made: number }[]} */
         const refined = [];
@@ -897,11 +971,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
           ...(lines ? { master: lines } : {}),   // MASTER-ART: a Master's work, its lines chosen
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isInteger(dye) ? { dye } : {}),   // PROF7: a garment's dye
           ...(Number.isSafeInteger(seat) && seat >= 0 ? { seat } : {}),   // SEAT2b part two: the held town the station stands in (its crafting halls' steps)
-          ...(cracked === true ? { cracked: true } : {}) };   // PROF10: a Lapidary's Siege-cracked Gem for the piece's gem
+          ...(gems.length ? { gems: [...gems] } : {}), ...(ore ? { ore } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
         writeKept(kept, key);
-        const res = await craftOne(w, key, mint);
+        const res = await craftOne(w, key, mint, chooseWild);
         return refined.length ? { ...res, refined } : res;
       })().finally(() => { _craftBusy = null; });
       return _craftBusy;
@@ -1039,6 +1113,55 @@ export function createProfBook({ door, storage = null, character = () => null, n
         return r;
       })();
       return m.promise;
+    },
+    /**
+     * A try for a socket (net/socketLaw.js) on the piece `on` names: `attempt` as the service reads it, and `goods` what
+     * a try by hand spends. The id is the piece's and this socket's own until an answer comes, so a press after a lost
+     * answer is the same try, whatever gem it names, and its answer the one to lay.
+     * @param {{ gear: string, nth: number, fails: number, hard: boolean, gem?: string, ore?: string|null, kit?: string }} attempt
+     * @param {{ on: string, goods?: { key: string, n: number }[], realm?: any }} o
+     */
+    socket: (attempt, { on, goods = [], realm = null }) =>
+      recordWork(`socket|${on}|${attempt.nth}|${attempt.fails}|${attempt.kit ?? 'hand'}`, { goods, realm }, (c, id, at) => door.socket(c, attempt, id, at)),
+    /** An Unknown Gem opened (net/specialGemLaw.js), `gem` its record's id. The answer carries the request's `rid`, which
+     *  a clean opening is claimed by. @param {string} gem @param {{ realm: any }} o */
+    refine: (gem, { realm }) => recordWork(`refine|${gem}`, { goods: REFINE_GOODS, realm, kept: { gem } }, (c, id, at) => door.refine(c, gem, id, at)),
+    /** Three special gems for one Unknown Gem of `type`. @param {string[]} gems their records' ids @param {string} type @param {{ realm: any }} o */
+    swapGems: (gems, type, { realm }) =>
+      recordWork(`swap|${[...gems].sort().join(',')}|${type}`, { realm, kept: { gems, type } }, (c, id, at) => door.gemSwap(c, gems, type, id, at)),
+    /**
+     * The gems opened and traded in whose answer never came, asked again without the record: the service answers one that
+     * landed and refuses one that did not. `mint` is given each answer that names a new gem.
+     * @param {(data: any) => void} mint @returns {Promise<number>} how many were answered
+     */
+    async settleWorks(mint) {
+      const c = character();
+      const origin = slot();
+      let answered = 0;
+      for (const work of c ? keptOf(origin).works : []) {
+        if (worksOut.has(work.rid)) continue;
+        worksOut.add(work.rid);
+        const r = await ask(() => (work.gem ? door.refine(c, work.gem, work.rid) : door.gemSwap(c, work.gems, work.type, work.rid)), origin);
+        worksOut.delete(work.rid);
+        if (keptAnswer(r) || r?.elsewhere || origin !== slot()) break;
+        if (!r?.ok && !NEVER_LANDED.includes(r?.error)) continue; // refused at the door, before it was looked up
+        dropWork(work.rid, origin);
+        if (!r?.ok) continue;
+        applyWork(r.data);
+        mint(r.data);
+        answered++;
+      }
+      return answered;
+    },
+    /** The Essence of a clean opening, claimed with the blows that opened it. @param {string} rid the opening's @param {number[][]} blows */
+    async refineClean(rid, blows) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const origin = slot();
+      const r = await ask(() => door.refineClean(c, rid, blows), origin);
+      if (origin !== slot()) return { ...r, elsewhere: true };
+      if (r?.ok) applyWork(r.data);
+      return r;
     },
     /** The smith's stock (PROF3): `qty` of a fitting bought into the Stores for Marks. The id is kept until an answer
      *  comes, so a press after a lost answer is the same purchase. Answers the service's answer; the Stores moved. */
@@ -1294,6 +1417,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       ...(h.foe === undefined ? {} : { foe: h.foe }),   // PROF7: the foe a body is (PROF0 6: the client's claim)
       ...(typeof h.watch === 'string' ? { watch: h.watch } : {}),   // PROF2b: a Motherlode's - the relay's Watch receipt for its pixel
       ...(typeof h.v === 'string' ? { v: h.v } : {}),   // a node of the character's own: its home's voucher for the roll
+      ...(typeof h.tool === 'string' ? { tool: h.tool } : {}),   // its home's word on what the equipped tool gives
       ...(h.carry === true ? { carry: true, butcheryStores: true, ...heldBody(h) } : {}),   // BAG1: into the bag or the pack; BUTCHER-STORES: a body's meat to the Stores
     };
     let r;
@@ -1316,7 +1440,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (had && carry) madeAnswered(r.data);   // the service's word goes with what it put in the pack (madeWords.js)
         if (had && carry) r.data.put = mintHarvest(r.data);
       }
-      state.taken.add(`${h.node}|${h.kind}`);
+      if (r.data?.regrown !== true) state.taken.add(`${h.node}|${h.kind}`);   // one that grew back stands for its second harvest
       staleGround(h.node);   // a dungeon the judge did not read is asked again
       applyStore(r.data?.store);
       applyStore(r.data?.gemStore);   // PROF2: a gem the strikes found
@@ -1384,6 +1508,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     add(d.material, Number(d.qty) || 0);
     if (d.gem) add(d.gem, 1);
     if (d.extra && !extraStored(d)) add(d.extra, Number(d.extraQty) || 1);   // BUTCHER-STORES: the Stores' meat is never minted
+    if (d.unknownGem) carry?.unknownGem?.(d);   // one of a kind, so it goes in the pack itself and never the bag
     return out;
   }
   function drop(id, key) {
@@ -1391,15 +1516,27 @@ export function createProfBook({ door, storage = null, character = () => null, n
     kept.harvests = kept.harvests.filter((x) => x.rid !== id);
     writeKept(kept, key);
   }
+  /** A craft's answer once its Wild gems are picked: `chooseWild` asks the player, and the service signs the piece's
+   *  record again. With nobody to ask, or no answer, the first choice stands. */
+  async function wildPicked(w, key, answer, chooseWild) {
+    if (!answer?.ok || !chooseWild || !answer.data?.gems?.wild?.length) return answer;
+    const picks = await chooseWild(answer.data);
+    if (!Array.isArray(picks) || key !== slot()) return answer;
+    const picked = await ask(() => door.wild(w.character, w.rid, picks), key);
+    if (keptAnswer(picked)) return picked;   // unheard: the craft waits kept, and its row answers with what it took
+    return picked?.ok ? { ...answer, data: { ...answer.data, gems: picked.data.gems, pieces: picked.data.pieces } } : answer;
+  }
   /** A kept craft's ask (PROF3): its pieces minted and the craft let go on an answer, let go on a refusal, kept on
    *  silence - the service's row answers the same id with the same pieces whenever it is asked again. */
-  async function craftOne(w, key, mint) {
+  async function craftOne(w, key, mint, chooseWild = null) {
     const st = w.st && typeof w.st === 'object' ? w.st : null;   // the station's word, kept with the craft
-    const r = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true, Array.isArray(w.use) ? w.use : null)
+    const gems = Array.isArray(w.gems) ? w.gems : [];
+    const answered = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true, Array.isArray(w.use) ? w.use : null)
       : w.brew === true   // a brew kept from before the mix, asked again
       ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
-      : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
-      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true, st)), key);   // PROF10: the cracked gem
+      : Array.isArray(w.master) ? door.master(w.character, w.recipe, gems, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
+      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, gems, st, typeof w.ore === 'string' ? w.ore : null)), key);
+    const r = await wildPicked(w, key, answered, chooseWild);
     if (!keptAnswer(r) && key === slot()) stationBack(st, r);
     // AUDIT 32 B5: heard after a switch, the craft waits kept for its own character's settle - asked again there, the
     // service's row answers the same pieces into the right pack
@@ -1415,10 +1552,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (w.brew === true) noteMade('brews', w.recipe);
       else if (w.mix === true) { if (r.data?.found > 0) for (const [id] of r.data?.record?.e ?? []) noteMade('effects', id); }   // a mix's discoveries
       else if (Array.isArray(w.master)) state.master = { made: state.master.made === true || Number(r.data?.day) === masterDayOf(now() / 1000), last: r.data };   // MASTER-ART: the work made, its card; AUDIT HORIZONTAL B5: today's by an answer of today's day alone
-      else if (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true) noteMade('crafts', w.recipe);
+      else if (!socketKitById(w.recipe) && (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true)) noteMade('crafts', w.recipe);
       // AUDIT CRAFT-WRITS C7: a mix, a dish or a kit moves what a crafting writ's card holds (its `mixed`, its `pieces`)
       const made = w.brew === true || w.mix === true ? null : recipeById(w.recipe);
-      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
+      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.kind === 'jewel' || made?.product === 'kit') { writCache.clear(); writGen++; }
       if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
       if (!had) return { ok: true, data: r.data, elsewhere: true };
       try { mint(r.data, w); } catch (e) { console.warn('[prof] a craft would not mint', e); }   // AUDIT 30 C4: the kept craft its fee
@@ -1555,7 +1692,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
     return { ok: false, text: accountRefusalText(r?.error) };
   }
 
-  // a page keeps one book, and its regional tables are the page's: its room loot draws herbs by them too
+  // a page keeps one book, and its regional tables are the page's: its room loot draws herbs by them too, its casts ask
+  // it whether armour adds to their cost, and its loot which affixes a new piece may roll
   setPageRegionalBook(book.regional);
+  setArmourCostBook(book.regional);
+  setNewAffixBook(book.regional);
+  setHarderEnemiesBook(book.regional);
+  setImprintGemSwitch(book.regional.imprintGemsOpen);
   return book;
 }

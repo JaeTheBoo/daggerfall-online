@@ -16,6 +16,7 @@ import { openGsDayRoll } from '../../src/net/gsDayRollLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { overAccountRate } from './accounts.js';
 import { grantKeyOf } from './gsGrants.js';
+import { realmConfigRead, saveRealmConfig } from './realmConfig.js';
 import { DB_ROOT } from './service.js';
 
 /** @typedef {import('../../src/world/dungeon/dungeonDayRoll.js').DayOdds} DayOdds */
@@ -65,7 +66,7 @@ function oddsOfText(text) {
  * @returns {Promise<DayOdds>}
  */
 export async function dungeonOdds(db) {
-  const row = await db.prepare('SELECT value FROM realm_config WHERE key = ?').bind(ODDS_KEY).first();
+  const row = await realmConfigRead(db, ODDS_KEY).first();
   return oddsOfText(row?.value ?? 'null') ?? DEFAULT_DAY_ODDS;
 }
 
@@ -77,14 +78,7 @@ export async function dungeonOdds(db) {
 export async function setDungeonOdds(db, value, nowS, by) {
   const odds = dayOddsOf(value);
   if (!odds) return null;
-  const was = await db.prepare('SELECT value FROM realm_config WHERE key = ?').bind(ODDS_KEY).first();
-  await db
-    .prepare(
-      'INSERT INTO realm_config (key, value, at, by) VALUES (?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by',
-    )
-    .bind(ODDS_KEY, JSON.stringify(odds), nowS, by)
-    .run();
-  return { config: odds, was: was?.value ?? null };
+  return { config: odds, was: await saveRealmConfig(db, ODDS_KEY, odds, nowS, by) };
 }
 
 /**

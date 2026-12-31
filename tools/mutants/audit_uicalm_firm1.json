@@ -498,8 +498,8 @@
   {
     "name": "AUF-L5H5-layer-off-the-layer",
     "file": "src/systems/firmamentPowers.js",
-    "old": "  const baseMp = (entity.maxMagicka ?? 0) - renownMpOf(entity);",
-    "new": "  const baseMp = entity.maxMagicka ?? 0;",
+    "old": "const baseMp = uncutMaxMagicka(entity) - renownMpOf(entity);",
+    "new": "const baseMp = uncutMaxMagicka(entity);",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]

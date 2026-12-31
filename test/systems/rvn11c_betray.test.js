@@ -59,7 +59,7 @@ function sworn(state = 'with', { loyalty = 5, personality = 'brutal', rank = 1 }
   s.personality = personality;
   return s;
 }
-const bodies = (map) => RC.setRetinueBodies((id) => map[id] ?? null);
+const bodies = (map) => RC.setRetinueBodies((id) => (map[id] ? { entity: map[id] } : null));
 
 test('RVN11c THE LAW: under 10, under a quarter of my health, the Unhinged, the Craven and the Brutal alone (mutants: a number moved; a kind added or lost)', () => {
   assert.deepEqual({ ...F.BETRAY, KINDS: [...F.BETRAY.KINDS] }, { AT: 10, HEALTH: 0.25, KINDS: ['unhinged', 'craven', 'brutal'] });
@@ -155,7 +155,7 @@ test('RVN11c ITS CARD: Betrayed - "Grushnak turns on you!" (mutants: the kicker;
 
 test('RVN11c THE HOSTS: the pools stand a turned revenant (no band, no return); the world turns it before the layer\'s frame - its card, its body lifted (no portal), the hostile stood at its feet and set on me (mutants: each seam unwired; the band stood; the portal; after the frame)', () => {
   const x = read('src/scenes/exteriorFoes.js');
-  assert.match(x, /revenant = null, eliteFoe = undefined, turned = false, band = true(?:, zoneGiant = null)?(?:, grantKind = null)?(?:, eventFoe = false)? \} = \{\}\) \{/);   // ZONE-GIANTS: the open zone's giant index after it; PIN MOVED (GRANT3, Spawn-Grants.md section 13: a stand's grant's kind after it; STAR-MASTER-FLED: an event's own after that)
+  assert.match(x, /revenant = null, eliteFoe = undefined, turned = false, band = true(?:, zoneGiant = null)?(?:, grantKind = null)?(?:, eventFoe = false)?(?:, inPack = null)? \} = \{\}\) \{/);   // ZONE-GIANTS: the open zone's giant index after it; PIN MOVED (GRANT3, Spawn-Grants.md section 13: a stand's grant's kind after it; STAR-MASTER-FLED: an event's own after that)
   assert.match(x, /if \(revenant && !puppet\) applyRevenant\(entity, revenant, \{ turned \}\);/);
   assert.match(x, /if \(revenant && band && !puppet && !allied && entity\.revenant\) Promise\.resolve\(\)\.then\(\(\) => standBand\(/);
   const d = read('src/scenes/dungeonContext.js');

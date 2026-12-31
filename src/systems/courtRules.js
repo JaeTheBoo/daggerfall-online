@@ -70,6 +70,18 @@ export const regenHeldNow = () => _on;
 /** How long the pause after a hurt has left (ms), 0 when a held regeneration heals. */
 export const regenPausedMs = () => (_on ? Math.max(0, REGEN_HELD_HURT_MS - (_now - _hurtAt)) : 0);
 
+/** What stops a player's own regeneration altogether, by name. @type {Map<string, (entity: any) => boolean>} */
+const _stops = new Map();
+/**
+ * Registers by `name` a stop on every regeneration but a Regenerate spell's: `fn(entity)` answers whether it holds now.
+ * What is not a function removes it.
+ * @param {string} name @param {((entity: any) => boolean) | null} fn
+ */
+export function registerRegenStop(name, fn) {
+  if (typeof fn === 'function') _stops.set(name, fn);
+  else _stops.delete(name);
+}
+
 /**
  * What a regeneration of `n` heals now: all of it outside a made level; inside one, none on the player while the
  * pause runs, else REGEN_HELD_SHARE of it with the fraction carried in `source`'s name, on its own body.
@@ -77,6 +89,7 @@ export const regenPausedMs = () => (_on ? Math.max(0, REGEN_HELD_HURT_MS - (_now
  *   a foe's own Regenerate is halved, never paused by the player's hurt)
  */
 export function regenShare(n, source, body = null) {
+  if (source !== 'spell' && body && [..._stops.values()].some((stopped) => stopped(body))) return 0;
   if (!_on || !(n > 0)) return n;
   const onPlayer = !body || !!body.isPlayer;
   if (onPlayer && regenPausedMs() > 0) return 0;

@@ -65,8 +65,8 @@ const CHAIN_PIECE = Object.freeze({
   LeftArm: RRI_ITEM.LeftSpaulder,
   RightArm: RRI_ITEM.RightSpaulder,
   Feet: RRI_ITEM.Sollerets,
-  Gloves: RRI_ITEM.Gloves,
-  Head: RRI_ITEM.Helmet,
+  Gloves: RRI_ITEM.MailGloves,
+  Head: RRI_ITEM.Coif,
 });
 const LEATHER_PIECE = Object.freeze({
   ChestArmor: RRI_ITEM.Jerkin,

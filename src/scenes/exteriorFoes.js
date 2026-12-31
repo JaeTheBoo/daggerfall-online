@@ -75,6 +75,7 @@ import { onMonsterHit } from '../systems/diseases.js';   // AUDIT 24 (wave 30): 
 import { MINUTES_PER_DAY, playerWeaponHitEntity, playerWeaponKillReported, worldMinutes } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher
 import { FOES_MS } from '../net/online.js';   // AUDIT ALL B2: the watchman moved since the frame the striker swung at
 import { applyChampion, rollStreetChampion, championIndex, championName, properName } from '../systems/champions.js';   // LOOT7: the street's champions
+import { wearMarkedHealth } from '../systems/harderFoes.js';
 import { tierRing, tierGround, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
 import { applyGreaterGiant, standPuppetGiant, wildGiantSize, WILD_GIANT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
 import { lootCrown } from './lootLines.js';   // LOOT11: a body's line of light
@@ -86,9 +87,10 @@ import { CORPSE_ACTIVATION_DISTANCE, liveFoeTargets, liveFoeFor } from '../playe
 import { WEAPON_REACH } from '../combat/playerWeapon.js';   // AUDIT WATCH1 B2: a peer's melee blow on my watch lands from the player's own reach, no farther   // AUDIT WORLD6b-iii(c) A1/C7: the owner reads the taker's reach
 import { createWeapon, bowDamageArrow } from '../combat/enemyEquipment.js';   // MAC-N1: the recovered shaft is CreateWeapon's arrow, value and all   // AUDIT WORLD6b-ii B2: a puppet's weapon is its owner's word, rebuilt from the descriptor   // AUDIT WORLD6b B3/C2: a cell's record projected and its puppets capped, the wire's law
 import { mintCorpseMarker, corpseTextureOf, tickCorpseMarkers, playBodyFall, playRareDrop, corpseLootTargets, physicalCorpseSources, corpseEntryFor, corpseContents, openCorpseLoot, pileBody, sayEnemyDied, raiseEnemyDeath, corpseEntityName } from './corpseMarker.js';
+import { grownPoolCap, joinPack, ownPackMarks, savedPackPay, wearPackPay } from './wildPacks.js';
 import { createInvasionBossHost } from './invasionBossHost.js';   // an invasion's boss: its rise, its fall, its slam
 import { createStreetCorpsePrefabs } from './corpsePrefabHost.js';   // DEX5 / AUDIT DEX D11: a mod's corpse prefab - the pool's reach
-import { rollCorpseKit, savedSummon, restoredSummon } from '../systems/foeLootCap.js';   // KIT-ROLL: a plain foe's kit, laddered at its death by every body door; AUDIT RPT1026 F4: a summon's mark through a save
+import { deathLuck, rollCorpseKit, savedSummon, restoredSummon } from '../systems/foeLootCap.js';   // KIT-ROLL: a plain foe's kit, laddered at its death by every body door; AUDIT RPT1026 F4: a summon's mark through a save
 import { floorLanding } from '../player/enterExit.js';   // REVENANT-FATE (the 2026-10-02 audit): a flyer kneels, and its pile lies, on the ground below
 import { renownFoeStruck, renownFoeDied } from '../net/renownTracker.js';   // RENOWN1: a foe the player fought pays its Renown XP when it dies, by any hand
 import { foeFelled, foeSlainByMe } from './foeKill.js';
@@ -139,10 +141,12 @@ export const MAX_ACTIVE_ENCOUNTER_FOES = 8;
 /** On a tiered ground (the open sea or Cyrodiil's tiers) a pack is four times as many. */
 export const WILD_PACK_MULT = 4;
 /**
- * The most encounter foes the pool keeps standing at once: four times as many on a tiered ground, so its packs fit.
- * @returns {number}
+ * The most encounter foes the pool keeps standing at once: four times as many on a tiered ground, so its packs fit, and
+ * as many more elsewhere as packs grow at `level` (scenes/wildPacks.js wildPackLevel).
+ * @param {number} [level]
  */
-export const encounterCap = () => (tierRing() > 0 ? MAX_ACTIVE_ENCOUNTER_FOES * WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES);
+export const encounterCap = (level = 0) =>
+  tierRing() > 0 ? MAX_ACTIVE_ENCOUNTER_FOES * WILD_PACK_MULT : grownPoolCap(MAX_ACTIVE_ENCOUNTER_FOES, level);
 /** DEEP-SHARE (2026-09-26, Mac: "Yes" - one player standing the sea's creatures for everyone near): THE DEEP HAS ITS
  *  OWN ALLOWANCE. Iliac Puddle No More's foes are LOOSE stands, outside the owner's encounter cap; a reader stood at
  *  most CELL_PUPPETS_MAX (twelve) of an owner's foes, the deep's among them, and the rest of its sea was never seen.
@@ -271,6 +275,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // WILDERNESS scales its foes, so a host that cannot say keeps them all as they were (an interior's pool, the
   // one-location exterior host).
   inLocation = () => true,
+  packLevel = () => 0,   // the level this host's packs grow by (scenes/wildPacks.js wildPackLevel); a pool that grows none says 0
   playerSinks = null,   // AUDIT 24 (wave 30): the player's damage/drain doors - the nymph and lamia riders need drainFatigue
   regionIndex = () => -1,   // DISC10-D V3: PlayerGPS.CurrentRegionIndex - the infection a vampire's bite starts records it (VampirismInfection.cs:91)
   onArrow = null,   // X2-slice: the host's arrow seam - (from, dir, foe) at the shoot frame
@@ -448,19 +453,20 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // CENTRE, and `hitDist` what AlignControllerToGround's ray found below
   // it (null: nothing within 3); the drop needs the capsule the sprite
   // sizes, so it lands once the sprite has.
-  async function spawnFoe(mobileType, pos, { gender: forcedGender = null, yaw = null, questBehaviour = null, allied = false, feetGiven = false, replacing = false, puppet = null, seq = null, level = null, placed = false, groundAlign = null, site = null, loose = false, transformY = null, team = null, transient = false, managed = false, questMarker = false, champion = undefined, revenant = null, eliteFoe = undefined, turned = false, band = true, zoneGiant = null, grantKind = null, eventFoe = false } = {}) {   // LOOT7: `champion` - a puppet's owner's word or a save's trait (null none); unsaid, an encounter's own roll
+  async function spawnFoe(mobileType, pos, { gender: forcedGender = null, yaw = null, questBehaviour = null, allied = false, feetGiven = false, replacing = false, puppet = null, seq = null, level = null, placed = false, groundAlign = null, site = null, loose = false, transformY = null, team = null, transient = false, managed = false, questMarker = false, champion = undefined, revenant = null, eliteFoe = undefined, turned = false, band = true, zoneGiant = null, grantKind = null, eventFoe = false, inPack = null } = {}) {   // LOOT7: `champion` - a puppet's owner's word or a save's trait (null none); unsaid, an encounter's own roll
     // WORLD6b: a puppet is not this cap's. AUDIT 68 review (R-scenes-loose-foe-squad-capped): nor is a `loose` stand -
     // CreateFoeSpawner's (a summoning punishment, RR's expulsion squad, a Rose's Daedroth) stands however many it is
     // told in one loop, and DFU caps none of them; the cap is the encounter rolls'
     const capped = !questBehaviour && !replacing && !puppet && !placed && !loose;
     // AUDIT 68 S20-encounter-cap-race: a capped spawn still crossing its awaits holds its slot - a camp's members all
     // start in one synchronous loop, and each saw the count from before any of them landed
-    if (capped && activeCount() + spawning.filter((s) => s.capped).length >= encounterCap()) return null;   // PVPDUNGEONS: the zone's packs four times over
+    if (capped && activeCount() + spawning.filter((s) => s.capped).length >= encounterCap(packLevel())) return null;   // PVPDUNGEONS: the zone's packs four times over
+    joinPack(inPack);   // its place in its pack (scenes/wildPacks.js), counted before any await: the pack's foes all start in one turn
     // GRANT3-GRANT4 (bible/11-Multiplayer/Spawn-Grants.md sections 13 and 14): MY stand of a foe that rides to others asks
     // its grant - its caller's kind, else its own shape's (net/grantLaw.js grantKindOf; marks its caller decided, `kept`);
     // every stand of a kind this turn is one ask (scenes/grantHost.js memberFor), so it is asked here, before this build's
     // first await. A placed foe with no site never rides (foesFrame), so it asks nothing
-    const grantAsk = !puppet && !(placed && !site) && _net?.grants ? _net.grants.memberFor(grantKind ?? grantKindOf({ allied, questBehaviour, zoneGiant, revenant, kept: eliteFoe === true || Number.isInteger(champion), replacing, managed, site, placed, loose })) : null;
+    const grantAsk = !puppet && !(placed && !site) && _net?.grants ? _net.grants.memberFor(grantKind ?? grantKindOf({ allied, questBehaviour, zoneGiant, revenant, kept: eliteFoe === true || Number.isInteger(champion), replacing, managed, site, placed, loose }), inPack) : null;
     let basics = ENEMY_BASICS[mobileType];
     if (!basics || !basics.maleTexture) return null;
     const pending = { feet: [pos[0], pos[1] + (feetGiven || groundAlign || transformY ? 0 : 0.1), pos[2]] };   // AUDIT 39: shifted by offsetAll until the record lands. REVIEW 2026-09-05: a restore hands back the exact saved feet (SerializableEnemy.cs:196) - a flyer never grounds, so the walker's lift would climb 0.1 per load
@@ -484,7 +490,11 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // the game server holds no marked foe that shows no grant (net/standGrant.js), so it stands plain and is held
       if (grantAsk && !gm && !revenant && eliteFoe === undefined) eliteFoe = false;
       if (grantAsk && !gm && !revenant && champion === undefined) champion = null;
-      const entity = makeEnemyEntity(mobileType, basics, await career, builtLevel, Math.random, { exactLevel: !!puppet });   // AUDIT WORLD6b-ii B2: a puppet at its OWNER's foe's level, not mine; AUDIT WATCH1 A5: EXACTLY that level (the City Watch bonus is the owner's roll, already in the word)
+      const kindRow = await career;
+      const packMarks = grantAsk ? null : ownPackMarks(inPack);   // past an await, so the whole pack is counted
+      if (packMarks && eliteFoe === undefined) eliteFoe = packMarks.elite && !inLocation() && elitesAllowed({ onlinePage: isOnlinePage(), inRoom: _net != null });
+      if (packMarks && champion === undefined) champion = packMarks.champion;
+      const entity = makeEnemyEntity(mobileType, basics, kindRow, builtLevel, Math.random, { exactLevel: !!puppet });   // AUDIT WORLD6b-ii B2: a puppet at its OWNER's foe's level, not mine; AUDIT WATCH1 A5: EXACTLY that level (the City Watch bonus is the owner's roll, already in the word)
       // MT-ii: an ALLIED summon (Sanguine Rose / Skull of Corruption).
       // SetupDemoEnemy.cs:85-86 overwrites the MobileEnemy STRUCT COPY
       // before SetEnemy, and EnemyEntity.cs:316 seeds Entity.Team from
@@ -492,6 +502,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // frozen basics row (the STATIC table the ally-revert reads)
       // does not. Getting that wrong would ally every foe of the type.
       if (allied) { entity.team = 'PlayerAlly'; entity.mobileTeam = 'PlayerAlly'; }
+      wearPackPay(entity, gm?.gr, inPack);
       if (eventFoe) entity.eventFoe = true;   // STAR-MASTER-FLED: an event's own foe (unquietMark.js isEventFoe), before any promotion draws the mark
       // ELITE FOES: one foe in twenty in the open world stands as an elite - my own foes only (a puppet's is its owner's
       // word, the record's `z`), never an ally, a quest's foe, a retype, a team a spawner set, or anything on a
@@ -526,6 +537,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing(), ground: tierGround() });   // the tier the player stands on, and its ground's blows
       if (wild && mobileType === WILD_GIANT && zoneGiant != null && !puppet) applyGreaterGiant(entity, zoneGiant);
       else if (zoneGiant != null) entity.zoneGiant = zoneGiant;
+      wearMarkedHealth(entity);
       // AUDIT WORLD6b B14: a PUPPET carries no loot of this player's (its body is its owner's - WORLD6b-iii(c): taken under the owner's grant), wears no
       // kit of its own and casts nothing, so its stand rolls no table and draws nothing off the injectable roll or
       // the shared stream: what my neighbours stream must not move my own dice
@@ -1117,7 +1129,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (!peer) sayEnemyDied(say, f.mobileType, f.entity);   // EnemyDeath:79-83, the kill notice - mine alone (AUDIT WORLD6b B2); LOOT7: a champion by its name
       if (f.entity?.revenant) scatterBand(f);   // RVN6: it dies - its band breaks
       if (f.entity?.revenant) { const nr = revenantSlain(playerEntity, f.entity); if (nr && !peer) revenantSay(revenantSlainEvent(nr, playerEntity?.name, { archive: f.archive }), say); }   // REVENANT: slain at last - its record closed, whoever struck last
-      rollCorpseKit(f.entity, { rolls, luck: lootLuck(playerEntity) });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the sigils and the chime read the body
+      rollCorpseKit(f.entity, { rolls, ...deathLuck(playerEntity) });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the sigils and the chime read the body
       stampWonWeapons(f.entity.items, _sharedFoe(f) ? fightN(f) : 1, { rolls });   // SIGIL1: the body's Magic+ weapons won online may carry a sigil - here, where its list lives, whoever struck last; a bigger fight, better odds
       raiseEnemyDeath(f.entity, { rolls, luck: lootLuck(playerEntity) });   // UL1: OnEnemyDeath (:139) - the corpse's items are the entity's. AUDIT VC6: a handler that ROLLS (SURV2's food) takes this pool's own stream and the player's luck, as spawnEnemyLoot does
       // AUDIT 24 (wave 38): EnemyDeath.CompleteDeath, through the one
@@ -2396,6 +2408,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         // the player, with MeleeAttackFriendlyProtection gone with it.
         team: f.entity.team, mobileTeam: f.entity.mobileTeam,
         eliteFoe: !!f.entity.eliteFoe,   // a saved foe is never re-rolled on load
+        ...savedPackPay(f.entity),
         ...(bossTraitsOf(f.entity).length ? { traits: bossTraitMask(f.entity.bossTraits), ...(f.entity.bossWard ? { ward: bossWardShare(f.entity) } : {}), ...(f.entity.bossWrath ? { wrath: true } : {}) } : {}),   // AUDIT WORLD-EVENTS L2-9: its traits, as it carries them - never drawn again on load (nor its ward refilled)
         champion: f.entity.champion ?? null,   // LOOT7: a champion is saved one, and comes back one - never rolled again
         // AUDIT 63 F29: WabbajackActive (:124, restored :172) - the
@@ -2461,6 +2474,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         f.entity.maxHealth = sf.maxHealth ?? f.entity.maxHealth;
         f.entity.health = Math.min(sf.health ?? f.entity.health, f.entity.maxHealth);
         if (Number.isInteger(sf.traits) && f.entity.eliteFoe) restoreTraits(f.entity, sf);   // AUDIT WORLD-EVENTS L2-9: its saved traits, not the stand's fresh draw
+        Object.assign(f.entity, savedPackPay(sf));
         if (sf.magicka != null) f.entity.magicka = sf.magicka;
         if (sf.fatigue != null) f.entity.fatigue = sf.fatigue;
         if (sf.items) f.entity.items = sf.items.map((it) => ({ ...it }));
@@ -3432,7 +3446,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   /** OW6: an owner's camp taken over, by `owner:campId` - every member of it one camp of mine. */
   const _adoptedCamps = new Map();
   /** DROPS-AUDIT CAMP-CAP: the encounter slots still free, the spawns in flight counted. */
-  const encounterRoom = () => encounterCap() - activeCount() - spawning.filter((s) => s.capped).length;
+  const encounterRoom = () => encounterCap(packLevel()) - activeCount() - spawning.filter((s) => s.capped).length;
 
   return { foes, spawnFoe, damageFoe, encounterRoom, newCampId, noticedPlayer, partyHit, healFoe, pendingFeet: () => spawning.map((p) => p.feet), handleAttackFromPlayer, attackFromPlayer, update, resolvePlayerHit, poisonFoe, batches, drawBodies, drawVeiledBodies, offsetAll, activeCount, lootTargets, hoverName, hoverContents, liveTargets, liveHoverName, takeLoot, groundMoved, pileBody: (key) => { const e = corpseEntryFor(foes, key, 'foeCorpse', corpseLens); return e?.puppet ? body.pileBody(e) : pileBody(e); }, physicalCorpses: () => physicalCorpseSources(foes, 'foeCorpse', corpseLens), corpseAt: corpseLens.feetOf, corpseKeyOf: (f) => (corpseLens.isCorpse(f) && !f.corpseDisabled ? `foeCorpse:${idOf(f)}` : null), snapshotWorld, restoreWorld, destroy,   // LOOT-STACK: a body as the loot window's tab; PI1: physicalCorpses, the bodies whose items stand round them (scenes/physicalItemsLayer.js); PROF7: where a body lies, the lens's one home (Hunting's bodies); AUDIT 32 H8: its loot's key while it may be searched
     /** AUDIT 39: CleanupUntrackedObjects' enemy half (StreamingWorld.cs

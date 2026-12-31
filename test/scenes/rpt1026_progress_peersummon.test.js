@@ -35,7 +35,7 @@ import { setupFoeLook } from '../../src/characters/enemy/foeLook.js';
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';
 import { validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX } from '../../src/scenes/exteriorFoes.js';
 import { spawnEnemyLoot } from '../../src/scenes/hostCombat.js';
-import { rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned } from '../../src/systems/foeLootCap.js';
+import { deathLuck, rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned } from '../../src/systems/foeLootCap.js';
 import { addCorpseFood } from '../../src/systems/survival/loot.js';
 import { dropFoeCard } from '../../src/systems/card/cardSources.js';
 import { createEnchantCtx } from '../../src/scenes/hostEnchant.js';
@@ -96,7 +96,7 @@ function context(self) {
     validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX,
     summonedWord, summonedRecord, markSummoned,   // RPT1026-PROGRESS: the free names the fix adds to the lane
     spawnEnemyLoot: (e, mt, b, p, o) => spawnEnemyLoot(e, mt, b, p, { ...o, rolls: dice }),   // the build's own loot roll, on fixed dice
-    rollCorpseKit, capFoeLoot, addCorpseFood, dropFoeCard, stampWonWeapons: () => {},   // the stream's death: the kit, the food, the card, the cap
+    deathLuck, rollCorpseKit, capFoeLoot, addCorpseFood, dropFoeCard, stampWonWeapons: () => {},   // the stream's death: the kit, the food, the card, the cap
     foes: [], _layoutFoes: 0, _layoutStood: true, _spawnUid: 0, _ctxDead: false, _authority: true, _locationKey: 'dungeon:7', _foesFrom: null,
     _ownSeq: 0, _ownFrameSeq: 0, _ownGen: 0, _ownPups: new Map(), _ownPending: new Map(), _ownPendLoose: new Set(), _ownOwners: new Map(), _ownAdopted: new Map(), _ownKept: new Map(),
     _retyping: new Set(), flatGroups: new Map(), billboardBatches: [],

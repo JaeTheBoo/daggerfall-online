@@ -37,6 +37,7 @@ import {
   cannotDeleteVampText, cannotDeleteWereText, deleteSpellPrompt, halfDamageMarkText, halfDamageNoteText,
   VAMPIRE_SPELL_TAG, LYCANTHROPY_SPELL_TAG,
 } from '../spellbookWindow.js';
+import { costRefusal } from '../../systems/spell/bloodCasting.js';
 import { bookAct, bookActWaits, bookWaitText } from '../../systems/spell/bookActs.js';   // a new name, a new icon and the no-icon mark are realm acts
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
@@ -280,8 +281,10 @@ function paint() {
   // AFFORDABLE OR NOT, which is the question a player opens this book
   // with. The classic answers it only by failing at the cast.
   const short = Number.isFinite(magicka) && sel.cost > magicka;
+  const bloodPays = short && costRefusal(deps.entity, sel.spell, sel.cost) == null;
   meta.append(el('span', `px-qtimer${short ? ' urgent' : ''}`,
-    short ? `${sel.cost} spell points. Not enough magicka` : `${sel.cost} spell points`));
+    bloodPays ? t('spellbook.bloodPays', '{cost} spell points. Your health pays the rest', { cost: sel.cost })
+      : short ? `${sel.cost} spell points. Not enough magicka` : `${sel.cost} spell points`));
   detail.append(meta);
   // THE TWO ICONS THE CLASSIC DRAWS, as the words they mean. This
   // window reads no ARENA2, and the classic only tells you these on

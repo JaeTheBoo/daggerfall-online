@@ -24,6 +24,7 @@ import { registerPlayerKillListener, reportPlayerKill } from '../../src/systems/
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { mintPiece, mintPieces, garmentItem, isCraftedFurniture, LOOM_KEPT_TEXT } from '../../src/systems/smithItems.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack, foodTemplate } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { HIDE_TEMPLATE_ROWS, SKINNING_KNIFE_ROW, knifeCustomItemsForGroup } from '../../src/systems/professions/profTemplates.js';
 import { templateByIndex, customItemsForGroup, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
@@ -353,12 +354,12 @@ test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s 
     assert.deepEqual([knifeCustomItemsForGroup('UselessItems2'), knifeCustomItemsForGroup('Weapons')], [[603], []]);
     assert.ok(customItemsForGroup('UselessItems2').includes(603), 'on DFU\'s own custom-item loop');
   } finally { globalThis.location = where; }
-  assert.deepEqual(HIDE_TEMPLATE_ROWS.map((r) => r.index), [655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 681, 682, 683, 665, 666, 668, 669, 670, 671]);   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt, the Boar Hide, the Mudcrab Chitin
+  assert.deepEqual(HIDE_TEMPLATE_ROWS.map((r) => r.index), [655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 681, 682, 683, 665, 666, 1944, 1945, 668, 669, 670, 671]);   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt, the Boar Hide, the Mudcrab Chitin
   assert.ok(HIDE_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10));
   assert.deepEqual([657, 659, 662, 665, 666, 670].map((t) => [templateByIndex(t).name, templateByIndex(t).baseWeight, templateByIndex(t).basePrice]),
     [['Bear Hide', 1, 16], ['Spider Silk', 0.25, 32], ['Harpy Feathers', 0.25, 72], ['Cured Leather', 1, 24], ['Hardened Leather', 1, 108], ['Silk Bolt', 0.5, 72]]);
   const pic = inventoryItemImage(mintMaterialItem('hide:bear', false));
-  assert.deepEqual([pic.archive, pic.record], [254, 55], 'Nymph Hair\'s lock');
+  assert.equal(pic.archive, GOODS_PICTURE_ARCHIVE, 'its own picture');
   assert.deepEqual(['hide:bear', 'leather:hardened', 'cloth:wool'].map((k) => { const it = mintMaterialItem(k, false); return [it.group, it.templateIndex]; }), [['UselessItems2', 657], ['UselessItems2', 666], ['UselessItems2', 669]]);
   const tooth = mintMaterialItem('part:tooth', false);
   assert.deepEqual([tooth.group, tooth.templateIndex, materialLabel('part:tooth')], ['MiscellaneousIngredients1', 56, 'Big Tooth']);
@@ -370,7 +371,7 @@ test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s 
   assert.equal(withdrawIntoPack(pack, 'food:meat', 1, true).valueOf(), 1);
   assert.equal(pack.items[2].slowRot, undefined, 'only a Butcher\'s');
   assert.equal(ITEM_FIELDS.slowRot.kind, 'bool', 'it rides the save');
-  assert.deepEqual(['hide:harpy', 'food:meat', 'part:tooth', 'hide:bear', 'leather:cured'].map((k) => materialCountLabel(k, 2, true)), ['Harpy Feathers', 'Raw Meat', 'Big Teeth', 'Bear Hides', 'Cured Leather']);
+  assert.deepEqual(['hide:harpy', 'food:meat', 'part:tooth', 'hide:bear', 'leather:cured', 'leather:reinforced', 'leather:dragonscale'].map((k) => materialCountLabel(k, 2, true)), ['Harpy Feathers', 'Raw Meat', 'Big Teeth', 'Bear Hides', 'Cured Leather', 'Reinforced Leather', 'Dragonscale Leather']);
 });
 
 test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the quality laid on; a garment DFU\'s clothing in its group, its variant the record\'s seed\'s and its dye the record\'s (an unchangeable shirt\'s too - AUDIT 32 L3); rugs and skins among the home\'s things; the Fishing-Net Foraging\'s and the Skinning Knife the port\'s, each its life its quality', () => {
@@ -398,7 +399,9 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
 // ─── THE PAGES ───────────────────────────────────────────────────────
 
 test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held and the weave, the families, the clothing\'s groups and cloths, the Weavers\' Linen, a garment\'s dye, Craft drawn with the stitch (eight on the beat ask it clean, in the dye it began in), Quick craft; a home\'s sells nothing; away, the word; Hunting and Outfitting practised, Hunting\'s day the account\'s; Smithing\'s unlocks whole again', async () => {
-  const { setProfessionsPages, drawStoresPage, drawProfessionsPage, LOOM_FAMILIES, loomRecipes, dyeWord, PROF_STATIONS, stationColdLine } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, LOOM_FAMILIES, loomRecipes, dyeWord, PROF_STATIONS, stationColdLine } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['hide:bear', 4], ['hide:spider', 3], ['leather:cured', 1]]);
@@ -421,7 +424,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];
@@ -430,26 +433,34 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.match(stationColdLine('loom'), /The loom is still/);
   assert.match(text(), /The Loom/);
   assert.match(text(), /The tailor's loom and tanning rack - 50 gold a craft, a cure or a weave/);
-  assert.match(text(), /leather:cured x2/, 'a Tanner\'s cure said');
-  await buttons().find((b) => b.textContent === 'Cure').onclick();
+  const refining = refinery(() => root, 'loom');
+  refining.open();
+  refining.pick('leather:cured');
+  assert.match(refining.text(), /leather:cured x2/, 'a Tanner\'s cure said');
+  await refining.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['cure:bear', 1]);
-  await buttons().find((b) => b.textContent === 'Weave').onclick();
+  refining.pick('cloth:silk');
+  await refining.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['weave:silk', 1]);
-  assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['leather', 'clothing', 'furnishings', 'tools']);
+  assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['refining', 'leather', 'clothing', 'furnishings', 'tools']);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'MensClothing').length, 41);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'WomensClothing').length, 35);
   assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);
   // PLAIN-ODDS: a Leatherworker's leather says its step, and the plain stitch's line stands for anyone else's
   const loomTrack = tracks.get('outfitting');
-  const ODDS_EVEN = 'Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (10) is above the recipe\'s (10). Press every stitch on the beat to raise the result one quality.';
+  const EVEN = /20%Crude60%Standard20%Fine0%Superior0%Masterwork/, RAISED = /0%Crude20%Standard60%Fine20%Superior0%Masterwork/;
+  const STEP = /The odds include 1 step up from your specialization, your materials or your guild's halls\./;
   press('Leather');
   buttons().find((b) => b.textContent.startsWith('Cuirass')).onclick();
   assert.match(text(), /Leather Cuirass - rank 10/);
-  assert.ok(text().includes(ODDS_EVEN) && !text().includes('Being a'), text());
+  assert.match(text(), EVEN);
+  assert.doesNotMatch(text(), STEP);
+  assert.match(text(), /Sew all eight stitches on the beat to raise the quality one step\./);
   loomTrack.specs[50] = 'leatherworker'; draw();
-  assert.ok(text().includes(`${ODDS_EVEN} Being a Leatherworker raises leather one more.`), text());
+  assert.match(text(), RAISED, 'a Leatherworker\'s step counted in the odds');
+  assert.match(text(), STEP);
   loomTrack.specs[50] = 'tailor'; draw();
-  assert.ok(text().includes(ODDS_EVEN) && !text().includes('Being a'), 'a Tailor\'s step is clothing\'s alone');
+  assert.match(text(), EVEN, 'a Tailor\'s step is clothing\'s alone');
   loomTrack.specs[50] = null;
   press('Clothing');
   assert.ok(buttons().some((b) => b.textContent === 'Women\'s' && b.className.includes(' on')), 'the player\'s own clothing first');
@@ -462,18 +473,19 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.match(shirt.textContent, /can make from raw/);
   shirt.onclick();
   assert.match(text(), /Wool Short Shirt - rank 10/);
-  buttons().find((b) => b.parentNode?.className?.includes('prof-made') && b.textContent === 'Linen').onclick();
+  const cloths = () => buttons().filter((b) => b.parentNode?.className?.includes('prof-made')).map((b) => b.textContent);
+  buttons().find((b) => b.parentNode?.className?.includes('prof-made') && b.textContent.startsWith('Linen')).onclick();
   assert.match(text(), /Linen Short Shirt - rank 0/);
   loomTrack.specs[50] = 'tailor'; draw();   // PLAIN-ODDS: a Tailor's clothing says its step
-  assert.ok(text().includes('Quality chances: Standard 50% | Fine 40% | Superior 10%. They get better the further your rank (10) is above the recipe\'s (0). Press every stitch on the beat to raise the result one quality. Being a Tailor raises clothing one more.'), text());
+  assert.match(text(), /0%Crude0%Standard50%Fine40%Superior10%Masterwork/);
   loomTrack.specs[50] = null; draw();
-  assert.deepEqual(buttons().filter((b) => b.parentNode?.className?.includes('prof-made')).map((b) => b.textContent), ['Linen', 'Wool', 'Silk - rank 40', 'Standard-bearer\'s Silk - rank 55'], 'CRAFT2: its four cloths, the two past the rank naming it');
+  assert.deepEqual(cloths(), ['Linen1 gem', 'Wool1 gem', 'SilkOpens at rank 40', 'Standard-bearer\'s SilkOpens at rank 55'], 'CRAFT2: its four cloths, the two past the rank naming it');
   await press('Buy 2 from the Weavers - 4 silver');
   assert.deepEqual(bought, [['cloth:linen', 2, 'weavers']]);
   assert.deepEqual(GARMENT_WORDS(buttons()), ['Undyed', 'Blue', 'Grey', 'Red', 'Dark Brown', 'Purple', 'Light Brown', 'White', 'Aquamarine', 'Yellow', 'Green']);
   assert.equal(dyeWord(3), 'Dark Brown');
   press('Aquamarine');
-  press('Craft');
+  press('Start sewing');
   const bar = root.querySelector('.prof-heatbar');
   assert.ok(bar, 'the stitch\'s bar');
   assert.match(text(), /The stitch: press on the beat, 8 in a row/);
@@ -554,8 +566,6 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(w, /stitchBand: \(\) => stitchBand\(\{ agility: liveStat\(playerEntity, 'agility'\), speed: liveStat\(playerEntity, 'speed'\) \}\),/);
   assert.match(w, /clothing: \(\) => \(playerEntity\?\.gender === 'female' \? 'WomensClothing' : 'MensClothing'\),/);
   assert.match(w, /: profession === 'outfitting'\n\s*\? \{ here: \(\) => modes\?\.loomHere\?\.\(\) \?\? null, a: 'a loom', who: 'tailor', noun: 'loom', kept: LOOM_KEPT_TEXT, xp: 'Outfitting' \}/);   // PIN MOVED (AUDIT PROF-541 R2-C2): no station's own busy word
-  // PIN MOVED (PROF11): a work at the mason's bench asks it first
-  assert.match(w, /const f = \(alch \? host\.modes\?\.alchemyHere\?\.\(\) : mason \? host\.modes\?\.masonHere\?\.\(\) : loom \? host\.modes\?\.loomHere\?\.\(\) : bench \? workbenchHere\(\) : host\.modes\?\.forgeHere\?\.\(\)\) \?\? null;/);   // PIN MOVED (PROF12): the alchemy station's transmutations first; PIN MOVED (CARP-YARD): a saw at a joinery's bench too
   assert.match(w, /const who = counter === 'furnisher' \? 'furnisher' : counter === 'weavers' \? 'Weavers' : counter === 'apothecaries' \? 'Apothecaries' : 'smith';/);   // PIN MOVED (PROF12): the Apothecaries'
   // PIN MOVED (BAG1): the rot's options are one function now, the pack's withdrawal's and the bag's mint's alike
   assert.match(w, /const carryOpts = \(key\) => \(\{ slowRot: key === 'food:meat' && profBook\?\.track\('hunting'\)\?\.specs\?\.\[100\] === 'butcher', noRot: /);   // PIN MOVED (PROF9): a Provisioner's provisions beside the Butcher's meat
@@ -566,7 +576,7 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(m, /if \(stationOwnerHere\(\) && interiorDecor\.list\(\)\.some\(\(p\) => p\?\.station === 'loom'\)\) return \{ kind: 'home', fee: 0 \};/);   // PIN MOVED (FB1018D HOME-BENCH, test/scenes/fb1018d_homebench.test.js): a home's stations serve its owner's account
   const g = src('src/scenes/gatherHost.js');
   assert.match(g, /const gone = act\.loose \? !w : !act\.dungeon && !stood\.has\(pixelKey\(act\.px, act\.py\)\);/);
-  assert.match(g, /climate: a\.info\?\.climate \?\? null, region: a\.info\?\.region \?\? null, act: report,/);
+  assert.match(g, /climate: a\.info\?\.climate \?\? null, region: a\.info\?\.region \?\? null, act: \{ \.\.\.report, \.\.\.gathererWord\(deps\.entity\(\)\) \},/);
   assert.match(g, /at: Math\.floor\(deps\.nowMs\(\) \/ 1000\), \.\.\.\(\(typeof a\.ask === 'function' \? a\.ask\(\) : a\.ask\) \?\? \{\}\),/);   // AUDIT SILVER-WAYS D5 (PIN MOVED): an ask may be asked at the act's end
   const b = src('src/net/profBook.js');
   assert.match(b, /\.\.\.\(h\.foe === undefined \? \{\} : \{ foe: h\.foe \}\),/);
@@ -576,7 +586,7 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.doesNotMatch(idx, /'prof-hunt-cap':/);
   const c = src('src/net/accountClient.js');
   // SEAT2b part two (PIN MOVED): and the held town the station stands in (`seat`, its crafting halls' steps)
-  assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(cracked === true \? \{ cracked: true \} : \{\}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (PROF10): a Lapidary's `cracked` gem; PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
+  assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, gems = \[\], st = null, ore = null\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(gems\.length \? \{ gems \} : \{\}\), \.\.\.\(ore == null \? \{\} : \{ ore \}\), mint: MINT_VERSION, \.\.\.stationWord\(st\) \}\),/);   // PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
   for (const word of ['prof-hunt-cap', 'prof-hunt-high', 'prof-foe', 'prof-dye']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);

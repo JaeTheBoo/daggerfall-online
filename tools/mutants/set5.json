@@ -164,7 +164,7 @@
   {
     "name": "SET5-the-strip-never-drawn",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "  if (sets) col2.append(sets);\n",
+    "old": "  if (strip) col2.append(strip);",
     "new": "",
     "tests": [
       "test/systems/set5_ui.test.js"

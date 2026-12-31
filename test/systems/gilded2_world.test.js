@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
+import { elementShare } from '../../src/systems/loot/foeReach.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
 import {
   GILDED, GILDED_WORTH, GILDED_RECORDS, HOURLOCK, HOURLOCK_GUN_ERA, DRAGONFIRE_OATH, SUNKEN_SOVEREIGN, DRAGONFIRE, UNDERTOW, VOLENDRUNGS_ECHO, KETCHMASTERS_WORD, RETRIBUTIONS_CALL,
@@ -43,7 +44,7 @@ import { RANDOM_TREASURE_ICONS } from '../../src/systems/loot/loot.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 import { SPOILS_GLOW_MAX } from '../../src/render/spoilsGlow.js';
 import { salvageRefusal, reforgeRefusal } from '../../src/systems/reforge.js';
-import { itemMakerRefuses } from '../../src/systems/enchanting.js';
+import { keptEnchantments } from '../../src/systems/enchanting.js';
 import { EFFECT_FLAGS } from '../../src/systems/spellcast.js';
 import { setPlayerDoor, takeOwed } from '../../src/systems/playerDoor.js';   // AUDIT WORLD-REWARDS B1: a relay body's burn, owed to its claim
 
@@ -112,7 +113,7 @@ test('GILDED2 THE MINT: a DFU weapon\'s own (CreateWeapon - its make, its span, 
     assert.equal(wire(off((c) => { c.honed = 1; })), null, 'a mark another door lays');
     assert.equal(salvageRefusal(it), 'gilded', 'never salvaged');
     assert.ok(reforgeRefusal(it), 'never reforged');
-    assert.equal(itemMakerRefuses(it), false, 'PIN MOVED (GILDED-MAKER): the item maker\'s now, its lines kept (gildedmaker.test.js)');
+    assert.deepEqual(keptEnchantments(it), [], 'the item maker\'s, its lines kept (gildedmaker.test.js)');
   }
   // PIN MOVED (GUNS-UNFOUND): the Hourlock is CreateWeapon's Dwarven Long Bow now; a gun Hourlock a save holds is its gun
   // era's, the gun's mint, at the price every gift of it was minted at
@@ -165,11 +166,11 @@ test('GILDED2 THE GATE\'S AND THE SERPENT\'S: the Oath the Warden\'s spoils\' LA
   assert.ok(oath > 0 && Math.abs(oath / N - GATE_GILDED_CHANCE) < 0.006, `the Oath ${oath} of ${N}`);
   assert.ok(sov > 0 && Math.abs(sov / N - SERPENT_GILDED_CHANCE) < 0.006, `the Sovereign ${sov} of ${N}`);
   // the very last draw of each - after the technique pass, so every spoils before it is what it was for its seed
-  assert.match(strip(read('src/systems/gate/gateSpoils.js')), /techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const oath = rollDragonfireOath\(rolls\);\s*if \(oath\) pieces\.push\(\{ item: oath, tier: oath\.rarity \}\);\s*const more = \[\];\s*for \(const bit of SPOILS_PORTENT_BITS\) if \(\(p & bit\) !== 0\) more\.push\(graded\(spoilsBase\(lv, rolls\), magicOrBetter\(rolls\), rolls\)\);[\s\S]{0,700}?return \{ gold, pieces, sigil: sigilStone\(\), card, gems, portent: more\.length \};/);   // PIN MOVED (WB14g): still the plain spoils' last draw - a portent night's pieces after it, drawn only for a receipt's `p` (test/net/gate/wb14g_pays.test.js)   // PIN MOVED (AUDIT WB14 PLAY-7): and the passes over a portent's pieces alone, after them
+  assert.match(strip(read('src/systems/gate/gateSpoils.js')), /techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const oath = rollDragonfireOath\(rolls\);\s*if \(oath\) pieces\.push\(\{ item: oath, tier: oath\.rarity \}\);\s*bossPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const more = \[\];\s*for \(const bit of SPOILS_PORTENT_BITS\) if \(\(p & bit\) !== 0\) more\.push\(graded\(spoilsBase\(lv, rolls\), magicOrBetter\(rolls\), rolls\)\);[\s\S]{0,700}?return \{ gold, pieces, sigil: sigilStone\(\), card, gems, portent: more\.length \};/);   // PIN MOVED (WB14g): still the plain spoils' last draw - a portent night's pieces after it, drawn only for a receipt's `p` (test/net/gate/wb14g_pays.test.js)   // PIN MOVED (AUDIT WB14 PLAY-7): and the passes over a portent's pieces alone, after them
   for (const [f, fn] of [['src/systems/gate/gateSpoils.js', 'rollDragonfireOath'], ['src/systems/serpent/serpentSpoils.js', 'rollSunkenSovereign']]) {
     assert.equal(strip(read(f)).split(`${fn}(`).length - 1, 1, `${f}: ONE draw of it, and only there`);
   }
-  assert.match(strip(read('src/systems/serpent/serpentSpoils.js')), /techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const sovereign = dealt \? rollSunkenSovereign\(rolls\) : null;\s*if \(sovereign\) pieces\.push\(\{ item: sovereign, tier: sovereign\.rarity \}\);\s*return \{ gold, pieces, embers: serpentEmbers\(\), card, gems \};/);
+  assert.match(strip(read('src/systems/serpent/serpentSpoils.js')), /techniquePass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*const sovereign = dealt \? rollSunkenSovereign\(rolls\) : null;\s*if \(sovereign\) pieces\.push\(\{ item: sovereign, tier: sovereign\.rarity \}\);\s*bossPass\(pieces\.map\(\(p\) => p\.item\), rolls\);\s*return \{ gold, pieces, embers: serpentEmbers\(\), card, gems \};/);
 });
 
 test('GILDED2 THE FLOOR (AUDIT WORLD-REWARDS A1): in a spoils the Oath came in, every other picture is the one the seed gave it - the pieces\', the ember\'s, the gold\'s, the card\'s and the gems\' - and the Oath\'s is drawn LAST; the Oath still leaves among the pieces, inside the glow\'s eight (mutants: the Oath\'s picture in its place)', () => {
@@ -223,7 +224,7 @@ test('GILDED2 DRAGONFIRE: a landed blow of the Oath on a Daedra burns it again f
   assert.equal(LP.foeGroup(struck), 'daedra');
   LP.lootStrike(me, struck, 90, oath);
   assert.deepEqual(hurts.sort(), [['near1', 30], ['near2', 30], ['struck', 30]], 'a third again to the struck Daedra, a third to each within 3 m - unresisted, the orc and the far one untouched');
-  assert.equal(LP.elementShare(near1, 'fire'), 0, 'the fire-immune one, immune to any flame but this');
+  assert.equal(elementShare(near1, 'fire'), 0, 'the fire-immune one, immune to any flame but this');
   hurts.length = 0;
   LP.lootStrike(me, orc, 90, oath);
   assert.deepEqual(hurts, [], 'a blow on a foe that is no Daedra burns nothing');

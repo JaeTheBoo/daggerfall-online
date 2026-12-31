@@ -319,8 +319,8 @@
   {
     "name": "LODE-MARK-a-finder-told",
     "file": "src/net/motherlodeBook.js",
-    "old": "        if (state.found) break;\n        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
-    "new": "        if (t >= l.opensAt - ahead && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
+    "old": "        if (state.found) break;\n        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
+    "new": "        if (t >= l.opensAt - MOTHERLODE_WARN_S && t < l.opensAt && !said.has(`warn|${l.key}`)) {",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]
@@ -337,8 +337,8 @@
   {
     "name": "LODE-MARK-minings-copper",
     "file": "src/ui/nodeMarks.js",
-    "old": "      ? MOTHERLODE_MARK_CSS",
-    "new": "      ? NODE_MARK_CSS.mining",
+    "old": "  motherlode: MOTHERLODE_MARK_CSS,",
+    "new": "  motherlode: NODE_MARK_CSS.mining,",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]
@@ -346,8 +346,8 @@
   {
     "name": "LODE-MARK-the-floats-off-the-hex",
     "file": "src/ui/nodeMarks.js",
-    "old": "const LODE_RGB = Object.freeze([0, 0xe5 / 255, 0xc8 / 255]);",
-    "new": "const LODE_RGB = Object.freeze([0, 0xc8 / 255, 0xe5 / 255]);",
+    "old": "Object.freeze([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255])",
+    "new": "Object.freeze([((n >> 16) & 255) / 255, (n & 255) / 255, ((n >> 8) & 255) / 255])",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]

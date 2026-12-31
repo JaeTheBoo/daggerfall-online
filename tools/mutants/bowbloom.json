@@ -92,8 +92,8 @@
   {
     "name": "BOW-FAST-the-floor-off",
     "file": "src/combat/bowBloom.js",
-    "old": "  return (k > 0 || pull !== 1) && dmg > 0\n    ? Math.max(1, Math.round((dmg * pull * (100 - BOW_FAST.cut * k)) / 100))\n    : dmg;",
-    "new": "  return (k > 0 || pull !== 1) && dmg > 0 ? Math.round((dmg * pull * (100 - BOW_FAST.cut * k)) / 100) : dmg;",
+    "old": "? Math.max(1, Math.round(dmg * times)) : dmg;",
+    "new": "? Math.round(dmg * times) : dmg;",
     "tests": [
       "test/combat/bowbloom.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "BOW-KINDS-the-weapon-unread",
     "file": "src/combat/bowBloom.js",
-    "old": "export const bowKindOf = (weapon) => BOW_KINDS[weapon?.templateIndex] ?? BOW_PLAIN;",
-    "new": "export const bowKindOf = (weapon) => BOW_PLAIN;",
+    "old": "const kind = BOW_KINDS[weapon?.templateIndex] ?? BOW_PLAIN;\n  if (!(quickerPct",
+    "new": "const kind = BOW_PLAIN;\n  if (!(quickerPct",
     "tests": [
       "test/combat/bowbloom.test.js"
     ]

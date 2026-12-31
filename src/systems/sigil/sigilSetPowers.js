@@ -984,6 +984,8 @@ export function setSetPowersAllies(door = null) {
       ? { near: door.near, shield: door.shield }
       : null;
 }
+/** The host's door to the party mates near the player, for whatever else gives them a spell; null for none. */
+export const alliesDoor = () => _allies;
 /** EG15: the Shield spell an ally's share rides (Alteration's Shield, 35,255: its magnitude IS the pool) - `points`
  *  whole, inside the cast frame's byte (net/wire.js CAST_SETTING_MAX), no level's term, so every receiver's pool is
  *  exactly the share. Its duration: REPRIEVE_SECONDS is no whole number of magic rounds (a round is ROUND_SECONDS of the

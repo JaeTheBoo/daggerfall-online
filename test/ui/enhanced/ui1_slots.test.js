@@ -342,8 +342,8 @@ test('UI1 slots: the pack\'s slot shows a stack\'s count in its corner (a single
       // the weapons page: arrows x40 and a dagger
       const w = rows();
       assert.deepEqual(w.map((r) => [one(r, 'itemname').children[0].textContent, countOf(r)]), [['Arrow ×40', '40'], ['Dagger', null]]);
-      // the valuables page: the rubies x3
-      one(dom.doc, 'packtabs').querySelectorAll('.packtab')[PAGE_IDS.indexOf('valuables')].onclick({});
+      // the gems page: the rubies x3
+      one(dom.doc, 'packtabs').querySelectorAll('.packtab')[PAGE_IDS.indexOf('gems')].onclick({});
       assert.deepEqual(rows().map(countOf), ['3']);
       // THE BOXES ASKED: the grid 48, the body's panel 48 (a desktop), each at the page's ratio (1)
       const nameOf = (it) => { const img = inventoryItemImage(it); return iconName(img.archive, img.record, img.dye, img.dyeTarget); };

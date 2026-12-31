@@ -63,27 +63,32 @@ export const mixedLeftSql = (p, c, effect, product) => `(COALESCE((SELECT SUM(m.
  *  array's SQL), on no listing, auction, road or home, nor on its way back - and never BOUGHT with gold since (a gold
  *  purchase's wall: `bought_with` 'gold' with `loose` 0, migration 0142). ANY-GOODS (FIELD BUGS 2026-10-26): a piece made
  *  of goods from the pack (looted, or bought with gold - AUDIT BAG-CRAFT A1's wall, `loose` 1) fills a writ as any other
- *  of its make. AUDIT CRAFT-WRITS T2: `bought_with` 'marks' is a piece made of goods bought for silver (AUDIT PROF-541 B7). */
+ *  of its make. AUDIT CRAFT-WRITS T2: `bought_with` 'marks' is a piece made of goods bought for silver (AUDIT PROF-541 B7).
+ *  And never a piece made with gems (prof_crafts.gem_roll): a writ asks for none and pays for none. */
 export const pieceOkSql = (p, c, pv, recipes) => `EXISTS (SELECT 1 FROM products pk WHERE pk.provenance = ${pv} AND pk.owner = ${p} AND pk.char_id = ${c}
     AND pk.listed = 0 AND (pk.bought_with IS NOT 'gold' OR pk.loose = 1) AND pk.recipe IN (SELECT value FROM json_each(${recipes}))
     AND pk.provenance IN ${craftedBySql(p)}
+    AND pk.provenance NOT IN (SELECT provenance FROM prof_crafts WHERE player = ${p} AND gem_roll IS NOT NULL)
     AND NOT EXISTS (SELECT 1 FROM market_listings WHERE provenance = pk.provenance AND state = 'open')
     AND NOT EXISTS (SELECT 1 FROM market_auctions WHERE provenance = pk.provenance AND state = 'open')
     AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = pk.provenance AND collected = 0)
     AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE player = ${p} AND collected = 0 AND item IS NOT NULL AND json_extract(item, '$.provenance') = pk.provenance)
     AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = +pk.provenance))`;   // AUDIT CRAFT-WRITS S2: its own alias (`pk`) - the board's outer `pr` named here made the check its own piece's
 
-/** The ranks the day's draw reads: the account's best crafter's - the most Alchemy, Provisioning and Smithing any living
- *  realm character of it holds, and whether one has smithed at all (E1: the writs are the account's). */
+/** The ranks the day's draw reads: the account's best crafter's - the most Alchemy, Provisioning, Smithing and
+ *  Jewelcrafting any living realm character of it holds, and whether one has practised the last two at all (E1: the
+ *  writs are the account's). */
 async function ranksOf(db, player) {
   const { results = [] } = await db.prepare(`SELECT t.profession, MAX(t.xp) AS xp FROM prof_tracks t JOIN realm_characters c ON c.id = t.char_id AND c.player = t.player AND c.dead_at IS NULL
-    WHERE t.player = ?1 AND t.profession IN ('alchemy', 'provisioning', 'smithing') GROUP BY t.profession`).bind(player).all();
+    WHERE t.player = ?1 AND t.profession IN ('alchemy', 'provisioning', 'smithing', 'jewelcrafting') GROUP BY t.profession`).bind(player).all();
   const xp = Object.fromEntries(results.map((r) => [r.profession, Number(r.xp) || 0]));
   return {
     alchemy: trackRankOfXp('alchemy', xp.alchemy ?? 0),
     provisioning: rankOfXp(xp.provisioning ?? 0),
     smithing: rankOfXp(xp.smithing ?? 0),
     smithed: (xp.smithing ?? 0) > 0,
+    jewelcrafting: rankOfXp(xp.jewelcrafting ?? 0),
+    jeweled: (xp.jewelcrafting ?? 0) > 0,
   };
 }
 

@@ -50,8 +50,8 @@
   {
     "name": "AUDIT32-S2-body-slots-read",
     "file": "server-account/src/professions.js",
-    "old": "if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(",
-    "new": "if (!deep && !isHaul && n.slot >= nodeSlots(",
+    "old": "if (!deep && !isBody && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(",
+    "new": "if (!deep && !isHaul && !gemNode && n.kind !== 'vein' && n.slot >= nodeSlots(",
     "tests": [
       "test/net/audit32_service.test.js"
     ],
@@ -80,8 +80,8 @@
   {
     "name": "AUDIT32-S4-foe-after-the-hour",
     "file": "server-account/src/professions.js",
-    "old": "  if (isBody && !hide) return { error: 'prof-foe' };\n  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none\n  const pixelGround = !deep && !isBody;\n  const profession = law.profession;\n  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat\n  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first\n  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([\n    overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),\n    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),\n    // A dungeon's vein and a body name no ground of a town\n    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,\n    pixelGround ? judgedGround(env, n.x, n.y) : null,\n    deep ? judgedDungeon(env, n.dungeon) : null,\n    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)\n    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },\n    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none\n    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n  ]);\n  if (over) return { error: 'prof-rate' };\n",
-    "new": "  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none\n  const pixelGround = !deep && !isBody;\n  const profession = law.profession;\n  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat\n  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first\n  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([\n    overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),\n    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),\n    // A dungeon's vein and a body name no ground of a town\n    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,\n    pixelGround ? judgedGround(env, n.x, n.y) : null,\n    deep ? judgedDungeon(env, n.dungeon) : null,\n    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)\n    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },\n    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none\n    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n  ]);\n  if (over) return { error: 'prof-rate' };\n  if (isBody && !hide) return { error: 'prof-foe' };\n",
+    "old": "  if (isBody && !hide) return { error: 'prof-foe' };\n  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none\n  const pixelGround = !deep && !isBody;\n  const profession = law.profession;\n  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat\n  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first\n  const gemNode = isGemNode(n.kind);\n  const [over, [trackRows, firmRows, regrownRows], levyKey, pixelJudged, dungeonJudged, rolled, tables, gemReads, said] = await Promise.all([\n    overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),\n    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character),\n      ...(growsBack(n.kind) ? [regrownStatement(db, { player: player.id, character, day, node, kind })] : [])]),\n    // A dungeon's vein and a body name no ground of a town\n    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,\n    pixelGround ? judgedGround(env, n.x, n.y) : null,\n    deep ? judgedDungeon(env, n.dungeon) : null,\n    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)\n    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },\n    // and by the regional tables in force when that roll's half hour began, a dungeon's gem vein by the day's first; a\n    // dungeon's ore and a body draw none\n    pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n    gemNode ? gemHarvestReads(ctx, player, env) : null,\n    toolSaid(env, player, character, n.kind, body?.tool, at),\n  ]);\n  if (over) return { error: 'prof-rate' };\n",
+    "new": "  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none\n  const pixelGround = !deep && !isBody;\n  const profession = law.profession;\n  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat\n  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first\n  const gemNode = isGemNode(n.kind);\n  const [over, [trackRows, firmRows, regrownRows], levyKey, pixelJudged, dungeonJudged, rolled, tables, gemReads, said] = await Promise.all([\n    overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),\n    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character),\n      ...(growsBack(n.kind) ? [regrownStatement(db, { player: player.id, character, day, node, kind })] : [])]),\n    // A dungeon's vein and a body name no ground of a town\n    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,\n    pixelGround ? judgedGround(env, n.x, n.y) : null,\n    deep ? judgedDungeon(env, n.dungeon) : null,\n    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)\n    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },\n    // and by the regional tables in force when that roll's half hour began, a dungeon's gem vein by the day's first; a\n    // dungeon's ore and a body draw none\n    pixelGround || gemNode ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n    gemNode ? gemHarvestReads(ctx, player, env) : null,\n    toolSaid(env, player, character, n.kind, body?.tool, at),\n  ]);\n  if (over) return { error: 'prof-rate' };\n  if (isBody && !hide) return { error: 'prof-foe' };\n",
     "tests": [
       "test/net/audit32_service.test.js"
     ],
@@ -378,37 +378,19 @@
     ]
   },
   {
-    "name": "AUDIT32-P1-click-a-second-press",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  b.onclick = (e) => { if (pointed) { pointed = false; return; } press(e); };",
-    "new": "  b.onclick = (e) => { press(e); };",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
     "name": "AUDIT32-P1-own-button-ignored",
-    "file": "src/ui/professions/profPages.js",
-    "old": "(isDomControlTarget(e.target) && e.target !== ownButton)",
-    "new": "isDomControlTarget(e.target)",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P2-loom-beside-the-heat",
-    "file": "src/ui/professions/profPages.js",
-    "old": "!_loom.busy && !_loom.crafting && !_loom.act && !elsewhere && !short",
-    "new": "!_loom.busy && !_loom.crafting && !_loom.act && !short",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "return !isDomControlTarget(event.target) || event.target === ownButton;",
+    "new": "return !isDomControlTarget(event.target);",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]
   },
   {
     "name": "AUDIT32-P4-repeats-pressed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (!e.repeat) press(e);",
-    "new": "  press(e);",
+    "file": "src/ui/professions/stationActs.js",
+    "old": "if (!event.repeat) press(event);",
+    "new": "press(event);",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]
@@ -416,17 +398,8 @@
   {
     "name": "AUDIT32-P5-cures-live-while-sewing",
     "file": "src/ui/professions/profPages.js",
-    "old": "    b.disabled = state.busy || hold || most < 1 || !!short;",
-    "new": "    b.disabled = state.busy || most < 1 || !!short;",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P5-loom-one-flag",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      _loom.crafting = true; rerender();",
-    "new": "      _loom.busy = true; rerender();",
+    "old": "    isShut: state.busy || !!state.act || !!short || isHeld || chaining(),",
+    "new": "    isShut: state.busy || !!short || isHeld || chaining(),",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]
@@ -450,19 +423,10 @@
     ]
   },
   {
-    "name": "AUDIT32-P8-silk-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (r.cloth === STANDARD_SILK.key) box.append(",
-    "new": "    if (false) box.append(",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
     "name": "AUDIT32-R4-skins-at-ten",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing-Net'), 1],",
-    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing-Net'), 1],",
+    "old": "'Linen clothing; Iron Brigandine; the Rat\\'s skins; the Fishing-Net'",
+    "new": "'Linen clothing; Iron Brigandine; the Fishing-Net'",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]
@@ -505,20 +469,11 @@
   },
   {
     "name": "AUDIT32-P12-escape-closes-the-window",
-    "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    : profActUnderWay() ? () => { setDownProfAct(); render(); }\n",
-    "new": "",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "    if (setDownProfAct()) render();\n    else close(true);",
+    "new": "    close(true);",
     "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P12-set-down-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (_loom.act) { _loom.act.cancel(); endStitch(); _loom.word = needleDownLine(); return true; }",
-    "new": "  if (_loom.act) { _loom.act.cancel(); endStitch(); return true; }",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
+      "test/ui/professions/craftwindow.test.js"
     ]
   },
   {

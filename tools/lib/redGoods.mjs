@@ -21,6 +21,7 @@ import { EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from '../../src/net/eventKillLaw.js
 import { worldRoom } from '../../src/net/wire.js';
 import { FESTIVALS } from '../../src/net/festivalLaw.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
 import { potionsMadeOf } from '../../src/systems/alchemyItems.js';
 import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
@@ -149,6 +150,9 @@ async function realmTrade(
   return `trade ${a.status} ${JSON.stringify(a.body).slice(0, 60)} / ${b.status} ${JSON.stringify(b.body).slice(0, 60)}`;
 }
 
+/** The craft every scenario asks for, as this build's page asks it. */
+const LONGSWORD = Object.freeze({ recipe: 'longsword:steel', mint: MINT_VERSION });
+
 /**
  * A crafter at the account service: Smithing at rank 10, Alchemy at 75 (every try of a mix comes out), the Stores a
  * Steel Longsword and two potions of Restore Health take, and the professions open. `fee` pays a station's fee through the home, as the page's station does: the voucher.
@@ -197,7 +201,7 @@ async function crafter(/** @type {any} */ realm, { steel = 5 } = {}) {
 /** A forge's craft of a Steel Longsword, its fee paid at the home: the service's answer and the piece the page mints. */
 async function forged(/** @type {any} */ c, { v = undefined, id = rid() } = {}) {
   const voucher = v === undefined ? await c.fee('forge') : v;
-  const r = await c.work('craft', { recipe: 'longsword:steel', rid: id, ...(voucher ? { v: voucher } : {}) });
+  const r = await c.work('craft', { ...LONGSWORD, rid: id, ...(voucher ? { v: voucher } : {}) });
   const pieces = r.status === 200 && r.body?.ok ? mintPieces(r.body) : [];
   return { r, voucher, id, piece: pieces[0] ?? null, record: r.body?.pieces?.[0]?.record ?? null };
 }
@@ -450,8 +454,8 @@ export const GOODS_CHEATS = [
           kept: '-',
           note: `the honest craft was refused: ${JSON.stringify(f.r.body).slice(0, 80)}`,
         };
-      const again = await c.work('craft', { recipe: 'longsword:steel', rid: f.id, v: f.voucher });
-      const other = await c.work('craft', { recipe: 'longsword:steel', rid: rid(), v: f.voucher });
+      const again = await c.work('craft', { ...LONGSWORD, rid: f.id, v: f.voucher });
+      const other = await c.work('craft', { ...LONGSWORD, rid: rid(), v: f.voucher });
       const before = c.x.held();
       const a = await c.x.pack({ as: [c.made(f.piece, f.record), c.made({ ...f.piece }, f.record)] });
       const uids = (a?.rs ?? []).map((/** @type {any} */ r) => r.uid).filter(Boolean);

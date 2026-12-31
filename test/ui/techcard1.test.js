@@ -61,7 +61,7 @@ test('TECH-CARD the view: the line techniqueLineOf answers with its roll, its ba
   on();
   const sword = withTech(120, 'leap', 23);
   const v = LR.techniqueCardView(sword);
-  assert.deepEqual(v, { id: 'leap', name: 'Leap Strike', value: 23, band: [15, 30], base: 1.4, what: 'Aim: leap 9 m, strike all in 2.5 m, 172%', mult: 1.4 * 1.23, fatigue: 5, cooldown: 12, aims: true });
+  assert.deepEqual(v, { id: 'leap', name: 'Leap Strike', value: 23, band: [15, 30], base: 1.4, what: 'Aim: leap 9 m, strike all in 2.5 m, 172%', mult: 1.4 * 1.23, fatigue: 5, cooldown: 12, aims: true, isGem: false });
   assert.deepEqual(LR.techniqueCardView(withTech(120, 'leap', 41, 'legendary')).band, [30, 50], 'a Legendary\'s line reads its band');
   // FINAL AUDIT: a set gem's line stands after the technique's (LOOT20) - the band is the technique line's own, not the last line's
   const gemmed = LR.applyRarity(createWeapon(120, 1), 'rare', lcg(7));

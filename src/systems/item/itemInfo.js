@@ -35,6 +35,8 @@ import { itemArmorValue, isShieldTemplate } from '../armorMaterials.js';
 import { weaponMaterialModifier, weaponMinDamage, weaponMaxDamage, WEAPON_MATERIALS } from '../../characters/weapons.js';
 import { getItemHands, ITEM_HANDS } from '../../characters/equipTable.js';   // MAC-M2: GetItemHands, the one home
 import { ARMOR_MATERIAL, familyOfNative } from '../armorMaterials.js';
+import { pieceSpellCost } from '../../combat/armourSpellCost.js';
+import { armourCostOn } from '../../net/armourCostSwitch.js';
 import { rriNativeMaterialValue } from '../roleplayRealismItems/rriItems.js';   // ARMOR-TYPE: the class's NativeMaterialValue, the family the equip gate reads
 import { getInt } from '../settings/settings.js';   // AUDIT 28 W3: HelmAndShieldMaterialDisplay
 import { srand, rand, randomRangeInclusive } from '../../formats/dfRandom.js';   // the painting identity's whole PRNG
@@ -54,6 +56,7 @@ import { isSoulCake, isHearthOffering, SOUL_CAKE_TEXT } from '../festival/soulCa
 import { isStarglass, STARGLASS_TEXT } from '../starfall/starglass.js';   // AUDIT STAR I2: Starfall Glass's card
 import { isLockpick, LOCKPICK_TEXT } from '../lockpick/lockpickItem.js';   // LOCKPICK: the Lockpick's card
 import { isScroll, scrollCardLines } from '../scrolls/scrolls.js';
+import { isImprintGem } from '../loot/imprintGem.js'; import { imprintGemName } from '../loot/imprintGemWords.js';
 import { isWeirKey } from '../eliteGates/weirKey.js'; import { EG_TEXT } from '../../net/eliteGates/egLaw.js';   // AUDIT EG V (c, L8-6): the Weir Key's card and its line (Elite-Gates.md section 5)
 import { isIliacCard, isCardBinder, iliacCardName, iliacCardLines, BINDER_CARD_LINES, isCardPack, CARD_PACK_LINES } from '../iliac/iliacItems.js';   // CARDS8: a card's name and lines, the binder's
 import { isSurvivalItem, isCampingEquipment, isCampfireKit, isSkillet } from '../survival/items.js';   // SURV5: the survival items' own info box
@@ -322,6 +325,12 @@ export const ARMOR_TYPE_WORDS = Object.freeze(['Leather', 'Chain', 'Plate']);
 export function itemArmorTypeLine(item) {
   if (item?.group !== 'Armor') return null;
   return ARMOR_TYPE_WORDS[familyOfNative(rriNativeMaterialValue(item))] ?? null;   // null for ArmorMaterialTypes.None
+}
+/** What wearing a piece of armour adds to my spells' magicka, `+3%`, or null for one that adds none, offline and while
+ *  the cost is switched off. The enhanced card's alone, as the row above. @param {any} item @returns {string | null} */
+export function itemSpellCostLine(item) {
+  const added = armourCostOn() ? pieceSpellCost(item) : 0;
+  return added > 0 ? `+${added}%` : null;
 }
 
 /** AC-COMPARE (FIELD BUGS 2026-09-29d): WeaponDamage()'s two NUMBERS (:150-154) - the template's base damage, both ends
@@ -639,6 +648,7 @@ export function resolveItemName(item) {
   const templateName = templateText(templateByIndex(item?.templateIndex));
   const wagon = wagonItemName(item);   // WAGONS1: a marked wagon says its kind (systems/wagon/wagonKinds.js) - its row keeps the Small Cart's ItemName
   if (wagon) return wagon;
+  if (isImprintGem(item)) return imprintGemName(item);   // named for the power it holds, which may be shown in another language
   if (!itemIsIdentified(item)) return templateName;
   const short = shownItemName(item) ?? templateName;
   if (item?.artifact) return short;

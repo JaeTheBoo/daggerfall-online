@@ -330,6 +330,55 @@ export const RRI_TEMPLATES = Object.freeze(
   ].map(Object.freeze),
 );
 
+/** The mail set's head and hands, which the mod does not have: without them a wearer of Mail has two slots no Mail fits.
+ *  Each row stands between the plate piece's and the Brigandine piece's, as the mod's own five do. */
+export const COIF_TEMPLATE = 1942;
+export const MAIL_GLOVES_TEMPLATE = 1943;
+export const MAIL_PIECE_TEMPLATES = Object.freeze(
+  [
+    {
+      index: COIF_TEMPLATE,
+      name: 'Coif',
+      baseWeight: 2,
+      hitPoints: 1536,
+      capacityOrTarget: 0,
+      basePrice: 68,
+      enchantmentPoints: 820,
+      rarity: 4,
+      variants: 1,
+      drawOrderOrEffect: 0,
+      isBluntWeapon: false,
+      isLiquid: false,
+      isOneHanded: false,
+      isIngredient: false,
+      worldTextureArchive: 207,
+      worldTextureRecord: 12,
+      playerTextureArchive: 245,
+      playerTextureRecord: 28,
+    },
+    {
+      index: MAIL_GLOVES_TEMPLATE,
+      name: 'Gloves',
+      baseWeight: 1.1,
+      hitPoints: 1024,
+      capacityOrTarget: 0,
+      basePrice: 43,
+      enchantmentPoints: 350,
+      rarity: 4,
+      variants: 1,
+      drawOrderOrEffect: 70,
+      isBluntWeapon: false,
+      isLiquid: false,
+      isOneHanded: false,
+      isIngredient: false,
+      worldTextureArchive: 207,
+      worldTextureRecord: 13,
+      playerTextureArchive: 245,
+      playerTextureRecord: 8,
+    },
+  ].map(Object.freeze),
+);
+
 /** The twenty patches the same file makes to classic rows, verbatim -
  *  DFU merges them by index when the mod is loaded (ItemHelper.cs:1494
  *  TextAssetReader.Merge), whatever its modules say: a Tanto with 40
@@ -547,7 +596,7 @@ const weaponClass = (index, groupIndex, { min, max, skill, type, magicType, equi
     equipSound,
     swingSound: 'SwingMediumPitch',
   });
-const chainClass = (index, slot, { leatherRecord, otherRecord, record = null }) =>
+const chainClass = (index, slot, { leatherRecord = null, otherRecord = null, record = null }) =>
   Object.freeze({
     index,
     group: 'Armor',
@@ -577,7 +626,7 @@ const lightClass = (index, slot, { jerkin = false, helmet = false } = {}) =>
     variantWord: lightWord,
   });
 
-/** The fourteen, by template index. */
+/** The mod's fourteen and the mail set's two more, by template index. */
 export const RRI_CLASSES = Object.freeze({
   513: weaponClass(513, 3, {
     min: 2,
@@ -616,6 +665,9 @@ export const RRI_CLASSES = Object.freeze({
   524: lightClass(524, 'Gloves'), // ItemGloves
   525: lightClass(525, 'LeftArm'), // ItemLeftVambrace
   526: lightClass(526, 'RightArm'), // ItemRightVambrace
+  // the game's own pointed helm and steel gauntlets, the nearest it has to a mail head and mail hands
+  [COIF_TEMPLATE]: chainClass(COIF_TEMPLATE, 'Head', { record: 28 }),
+  [MAIL_GLOVES_TEMPLATE]: chainClass(MAIL_GLOVES_TEMPLATE, 'Gloves', { leatherRecord: 8, otherRecord: 9 }),
 });
 
 /** DFU's dispatch: the class for a template index, or null - and null
@@ -645,7 +697,8 @@ export function rriEquipSound(item) {
 
 /** RRI's share of ItemHelper.GetCustomItemsForGroup (its home is itemTemplates.js, FORAGE1, which holds this as
  *  its first provider - this module stays a leaf): the mod's registered custom template indices for a group, in
- *  registration order (the two weapons, the chain five then the leather seven), empty while off. */
+ *  registration order (the two weapons, the chain five, the leather seven, then the mail head and hands), empty while
+ *  off. */
 export function rriCustomItemsForGroup(group) {
   return Object.values(RRI_CLASSES)
     .filter((c) => c.group === group && customItemClass(c.index))
@@ -656,7 +709,7 @@ export function rriCustomItemsForGroup(group) {
  *  ItemJerkin.cs:43), for an item folded before the field was written; null for anything else. */
 export function rriStoredWeight(item) {
   const cls = customItemClass(item?.templateIndex);
-  if (!cls || item?.group !== 'Armor' || item?.message !== 1 || item.templateIndex < 520) return null; // the light set alone (520-526) folds Chain to fur; the chain set's fold writes no weight
+  if (!cls || item?.group !== 'Armor' || item?.message !== 1 || cls.inventoryTextureArchive === null) return null; // the light set alone folds Chain to fur; the chain set (the body's own archive) writes no weight
   const base = RRI_TEMPLATES.find((t) => t.index === item.templateIndex)?.baseWeight;
   if (base == null) return null;
   return item.templateIndex === 520 ? base - 2 : base;

@@ -1,15 +1,14 @@
 // The Gathering tab's view models: the regional tables as an edit holds them (every region, each ore's and wood's chance
 // as a percent and each herb's rarity and weight, and each climate's common tables, each entry's weight), the tables a
-// save sends, the lines that say what an edit changes, the change log's rows and the words for the version in force. The service checks every bound again on
-// a save (server-account/src/staffGatherTables.js); the page checks only what its fields can get wrong.
-import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+// save sends, the lines that say what an edit changes, the change log's rows and the words for the version in force. The
+// gem table's part is gatherGemModel.js's. The service checks every bound again on a save (staffGatherTables.js).
 import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST, commonShares } from '../../src/net/commonDraws.js';
 import { refusalWords } from './actionsModel.js';
+import {
+  CLIMATE_CHOICES, REGION_CHOICES, regionWords, climateWords, percentText, chanceWords, chanceOfPercent, weightText, weightOfText, climatesWords, climatesChange,
+} from './gatherFields.js';
+import { draftGemsOf, gemChanges, gemsOfDraft, gemsOfTables } from './gatherGemModel.js';
 
-/** The most decimals a percent field keeps. */
-const PERCENT_DECIMALS = 3;
-/** The most decimals a weight field keeps. */
-const WEIGHT_DECIMALS = 3;
 /** The decimals a share of its kind is written to: enough to tell two close shares apart. */
 const SHARE_DECIMALS = 1;
 /** The kinds of resource a region holds, in the order a region's section lists them, each with its words. */
@@ -25,45 +24,6 @@ export const RARITY_CHOICES = Object.freeze(
 );
 /** A herb's rarity in words. @param {number} tier */
 export const rarityWords = (tier) => RARITY_CHOICES.find((choice) => choice.tier === tier)?.name ?? `Rarity ${tier}`;
-
-/** The climates a node stands in, each with its words: every climate but the sea's. */
-export const CLIMATE_CHOICES = Object.freeze(
-  Object.entries(CLIMATES)
-    .filter(([name]) => name !== 'Ocean')
-    .map(([name, id]) => Object.freeze({ id, name: name.replace(/([a-z])([A-Z0-9])/g, '$1 $2') })),
-);
-
-/** A region's words: its name, and past the Bay that it is a province's. @param {number} region */
-export function regionWords(region) {
-  const name = REGION_NAMES[region] || `Region ${region}`;
-  return region >= BAY_REGION_COUNT ? `${name} (past the Bay)` : name;
-}
-/** Every region, in map order: each is a section of the edit. */
-export const REGION_CHOICES = Object.freeze(REGION_NAMES.map((_, region) => Object.freeze({ id: region, name: regionWords(region) })));
-
-/** A climate's words. @param {number} climate */
-export const climateWords = (climate) => CLIMATE_CHOICES.find((choice) => choice.id === climate)?.name ?? `Climate ${climate}`;
-
-/** A chance as a percent's text, as a field shows it. @param {number} chance */
-export const percentText = (chance) => String(Number((chance * 100).toFixed(PERCENT_DECIMALS)));
-
-/** A chance in words: `10% (1 in 10)`, or `never`. @param {number} chance */
-export function chanceWords(chance) {
-  if (!(chance > 0)) return 'never';
-  return `${percentText(chance)}% (1 in ${Number((1 / chance).toFixed(1))})`;
-}
-
-/** A field's text as the plain number it holds, with no sign, or null where it holds none. @param {string} text */
-function plainNumberOf(text) {
-  const trimmed = String(text ?? '').trim();
-  return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : null;
-}
-
-/** A percent field's text as a chance from 0 to 1, or null where it is none. @param {string} text */
-export function chanceOfPercent(text) {
-  const percent = plainNumberOf(text);
-  return percent !== null && percent <= 100 ? percent / 100 : null;
-}
 
 /** What names a resource in its region, as the service's check does: its material, or its plant and rarity, so a
  *  region may grow one herb at two rarities. @param {{ kind: string, material?: string, herb?: number, tier?: number }} resource */
@@ -141,8 +101,8 @@ export const draftAmount = (resource) => (resource.kind === 'herb' ? draftWeight
 
 /**
  * An edit of `tables`: every region in map order with its resources (none where the tables hold none), the raise as
- * text, each climate's common tables, and copies of every list, so the edit never changes the tables it started from.
- * A field left as it was keeps its exact number. @param {any} tables
+ * text, each climate's common tables, the gem table (gatherGemModel.js), and copies of every list, so the edit never
+ * changes the tables it started from. A field left as it was keeps its exact number. @param {any} tables
  */
 export function draftOf(tables) {
   const held = new Map(tables.regions.map((home) => [home.region, home.resources]));
@@ -153,16 +113,8 @@ export function draftOf(tables) {
       resources: (held.get(choice.id) ?? []).map((resource) => draftResource(resource, resource.kind === 'herb' ? resource.weight : resource.chance)),
     })),
     common: draftCommonOf(tables),
+    gems: draftGemsOf(gemsOfTables(tables)),
   };
-}
-
-/** A weight as a field shows it. @param {number} weight */
-export const weightText = (weight) => String(Number(weight.toFixed(WEIGHT_DECIMALS)));
-
-/** A weight field's text as a number above 0 up to COMMON_WEIGHT_MOST, or null where it is none. @param {string} text */
-export function weightOfText(text) {
-  const weight = plainNumberOf(text);
-  return weight !== null && weight > 0 && weight <= COMMON_WEIGHT_MOST ? weight : null;
 }
 
 /** A common entry as an edit holds it: its tier, and its weight as text beside the number it started from (null for a
@@ -248,7 +200,7 @@ export function tablesOfDraft(draft, surveyorMost) {
   const faults = [];
   // an empty field is 0, under the bound
   const surveyor = Number(draft.surveyor);
-  if (!(surveyor >= 1 && surveyor <= surveyorMost)) faults.push(`The Surveyor's raise must be from 1 to ${surveyorMost}.`);
+  if (!(surveyor >= 1 && surveyor <= surveyorMost)) faults.push(`The Ore Surveyor's raise must be from 1 to ${surveyorMost}.`);
   const regions = [];
   for (const home of draft.regions) {
     if (!home.resources.length) continue;
@@ -276,7 +228,9 @@ export function tablesOfDraft(draft, surveyorMost) {
       common[kind][table.climate] = entries;
     }
   }
-  return faults.length ? { faults } : { tables: { surveyor, regions, common } };
+  const { gems, faults: gemFaults } = gemsOfDraft(draft.gems);
+  faults.push(...gemFaults);
+  return faults.length ? { faults } : { tables: { surveyor, regions, common, gems } };
 }
 
 /** A region's resources counted by kind, in words: `2 ores, 1 herb`, or `None`. @param {Array<{ kind: string }>} resources */
@@ -294,9 +248,6 @@ export function regionCountWords(resources) {
  */
 export const isMainSource = (resource, chance, mainChances) =>
   resource.kind === 'vein' && chance !== null && chance >= (mainChances[/** @type {number} */ (resource.tier)] ?? Infinity);
-
-/** A list of climates in words, or `no climate`. @param {readonly number[]} climates */
-export const climatesWords = (climates) => (climates.length ? climates.map(climateWords).join(', ') : 'no climate');
 
 // ═══ ONE RESOURCE IN EVERY REGION: each answers a new edit and how many regions it changed, or a fault ═══
 
@@ -491,13 +442,6 @@ export function acrossTakeOut(draft, key) {
  */
 export const acrossDoneWords = (done, count, none) => (count ? `${done} ${regionsWords(count)}. Save to keep it.` : none);
 
-/** What `after` adds to `before` and takes from it, in words: `+ Mountain, - Swamp`. */
-function listChange(before, after, wordsOf) {
-  const added = after.filter((item) => !before.includes(item)).map((item) => `+ ${wordsOf(item)}`);
-  const taken = before.filter((item) => !after.includes(item)).map((item) => `- ${wordsOf(item)}`);
-  return [...added, ...taken].join(', ');
-}
-
 /** A chance in words where it is one, else `0%`; a herb's rarity and weight. @param {any} resource */
 const addedWords = (resource) =>
   resource.kind === 'herb' ? `${rarityWords(resource.tier)}, weight x${resource.weight}` : resource.chance > 0 ? chanceWords(resource.chance) : '0%';
@@ -510,7 +454,7 @@ const addedWords = (resource) =>
  */
 export function tablesChanges(before, after, names) {
   const lines = [];
-  if (before.surveyor !== after.surveyor) lines.push(`The Surveyor's raise: x${before.surveyor} to x${after.surveyor}.`);
+  if (before.surveyor !== after.surveyor) lines.push(`The Ore Surveyor's raise: x${before.surveyor} to x${after.surveyor}.`);
   const nameOf = (/** @type {any} */ resource) => (resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material));
   // a region may grow one herb at two rarities: its line names which
   const resourceName = (/** @type {any} */ resource) => (resource.kind === 'herb' ? `${nameOf(resource)} (${rarityWords(resource.tier)})` : nameOf(resource));
@@ -530,13 +474,13 @@ export function tablesChanges(before, after, names) {
       const changed = [];
       if (old.chance !== resource.chance) changed.push(`chance ${chanceWords(old.chance)} to ${chanceWords(resource.chance)}`);
       if (old.weight !== resource.weight) changed.push(`weight x${old.weight} to x${resource.weight}`);
-      const climates = listChange(old.climates, resource.climates, climateWords);
+      const climates = climatesChange(old.climates, resource.climates);
       if (climates) changed.push(`climates ${climates}`);
       if (changed.length) lines.push(`${where(resource)}: ${changed.join('; ')}.`);
     }
     for (const [key, resource] of was) if (!now.has(key)) lines.push(`${where(resource)}: taken out.`);
   }
-  return [...lines, ...commonChanges(before.common, after.common, nameOf)];
+  return [...lines, ...commonChanges(before.common, after.common, nameOf), ...gemChanges(gemsOfTables(before), gemsOfTables(after))];
 }
 
 /**

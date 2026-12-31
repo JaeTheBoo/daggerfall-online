@@ -4,7 +4,7 @@ Where the server decides what a realm character holds. Each field of a realm sav
 fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
 values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
 specialisations), its level, attributes and maximum health, its spellbook, its five motion skills, its two clocks,
-its last night, its held clock, its bank, deeds and ship, and its imprints. The fields of the systems not under the server yet still take the page's word, in a list that only
+its last night, its held clock, its bank, deeds and ship, and its imprints from before they were gems. The fields of the systems not under the server yet still take the page's word, in a list that only
 shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
@@ -113,9 +113,9 @@ stands, and a level is owed only on the server's skills (`heldSum` reads the sav
 against paces of their own at each checkpoint (`src/net/realm/skillPace.js`, `server/src/homeSkillPace.js`). It
 keeps the page's word and logs a `skills:` line: each skill whose practice rose, the held seconds since the last
 checkpoint, and what a pace would hold back. Thirteen skills have a pace. A weapon skill, Archery and Critical
-Strike take a pair's swing floor each, 0.36 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
+Strike take a pair's swing floor each, 0.2 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
 0.35 s, since a spell holds three effects. Each lane has room for the held time since the last checkpoint and a bank
-of 16 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
+of 27 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
 opened again, a trade confirmed, a foe met, a bandage used. Their counts are only logged. The held clock keeps the
 record (`sp`).
 
@@ -183,11 +183,12 @@ page's.
 **Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
 server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
 `VAULT_RENOWN_PATH`). A seat whose blow struck the foe within 30 seconds but did not fell it is told the kill too
-(`as`), as each page pays every player who fought a foe that fell (`tellAssists`). The party is the seat and each
-partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
-`skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
-or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
-`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it.
+(`as`), as each page pays all who fought it (`tellAssists`). The party is the seat and each partymate the relay names
+who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says `skills:server`, prices
+each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's or hour's bound. A
+grown pack's foe pays a share, in thousandths (`ps`, told as `s`). The cap and the telling's id stand
+(`server-account/src/renownServed.js`). The page's `/v1/renown/xp` then only answers the track (`served`). Both
+settings must say it.
 
 **A quest's Renown.** A quest won (`quest { k: 'end', ok: 1 }`) whose steps the game server saw
 (`questStepsSeen`) is told to the vault with the character's level (`qs`, `renownQuest`). The account service prices
@@ -774,26 +775,26 @@ empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 
 ## Crafts
 
-**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are
-money acts. The Reforge's hone, reforge, imbue, gem extraction, Gain Imprint and imprint, a temple's curse lift and the Item
-Maker's enchant need a seat in a building. A gem set or shattered out, a salvage, a fletching, the classic potion maker's mix that
-makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
-function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll
-ahead.
+**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are money
+acts. The Reforge's hone, reforge, imbue and its making of an imprint gem, a temple's curse lift and the Item Maker's
+enchant need a seat in a building. An imprint gem set in a piece, the old imprints turned into gems, the return of a
+piece's ordinary gems, a salvage, a fletching, the classic potion maker's mix that makes a potion and a raw food cooked
+at a fire need none. The home adds its seed `r`. Each rule is the craft's own function, run by the judge on the home's
+copy of the character and rolled on that seed, so no page knows the roll ahead.
 
 | Act | Arguments |
 | --- | --- |
 | `hone`, `reforge` | `u`, the piece by its id; `x`, the line |
 | `imbue`, `curseLift` | `u` |
-| `gemSet` | `u`; `g`, the gem; `x`, the socket, or none for the first that fits |
-| `gemUnset`, `gemExtract` | `u`; `x` |
+| `gemReturn` | `u`, the piece whose set gems all go back to the pack |
 | `salvage` | `u`, the pieces by their ids, 1 to 16 |
 | `fletch` | `t`, the wood's template; `w`, its list: `i` the pack, `w` the cart, `b` the Materials Bag |
 | `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name. The home writes `d`, the rank's share off, and `m`, the classic minute |
 | `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
 | `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
-| `imprintGain` | `u`, the Legendary to destroy |
-| `imprint` | `u`, the Rare; `x`, the Legendary whose power it takes, one imprint of it held |
+| `imprintMake` | `u`, the Legendary to destroy; `g`, the kind of gem its power goes in |
+| `imprintSet` | `u`, the Rare; `g`, the imprint gem, each by its id |
+| `imprintTurn` | none: the imprints held as a count, 32 at a time |
 
 **The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the
 rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
@@ -825,11 +826,11 @@ for the account. The page's `d` is dropped. If the service does not answer, the 
 taken. The page still shows its own price, and the home's price is the one paid. The minute the rows are laid at is
 the save's classic minutes, never the page's `m`.
 
-**The imprints** are a count in the save, `imprintCharges`, under `act` (`src/systems/loot/lootImprint.js`).
-`imprintGain` destroys a known Legendary for one imprint of its power, and `imprint` spends one. Each answers the
-count as `set`, and the page lays it. A count the page sends is never taken. A save with no count gets one imprint of
-each Legendary its codex found, at its boot (`src/systems/save/save.js` `restorePlayer`). The codex is the page's
-record in the save. A home with no count yet tells the page none, and the page keeps the count its own load made.
+**The imprints from before** are a count in the save, `imprintCharges`, under `act` (`06-Systems/Imprint-Gems.md`).
+`imprintTurn` turns them into bound gems and answers what is left of the count as `set`, which the page lays. A count
+the page sends is never taken. A save with no count gets one imprint of each Legendary its codex found, at its boot
+(`src/systems/save/save.js` `restorePlayer`). The codex is the page's record in the save. A home with no count yet tells
+the page none, and the page keeps the count its own load made.
 
 **The page** (`src/systems/item/craftAsk.js`). The Reforge's window, the pack's gem and salvage presses, the Item
 Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
@@ -1352,13 +1353,13 @@ seconds, the rooms it sits in, the claims setting, the save the home holds (`sav
 the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
-**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
-the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix,
-a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
-the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
-words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
-to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
-print or the stack by its kind, its Potent share and count.
+**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by the
+service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix, a
+withdrawal from the Stores, a carried harvest, a temper, a reforge and a try for a socket answer `mw`, a word the
+service signs over the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind
+`made` with the words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's
+key, holds it to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the
+piece by its print or the stack by its kind, its Potent share and count.
 
 **A Potent stack.** A stack's kind leaves out a potion's Potent share (`potent`), so the prover reads it beside the
 kind: a plain brew's word proves no Potent potions, and a Potent word no plain ones. The page sends a made stack's
@@ -2120,11 +2121,12 @@ home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole
 
 **A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
 `game-server/src/seatTribute.js`), a whole number past 0. The worn pieces are read at each kill, so a Tribute put on
-or taken off counts from the next. Under `on` the home pays it on the kill, with the batch's coin, and tells it in the
-change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed` claim with no key is
-then paid nothing. A kill told while the home holds no character keeps its Tribute for the next checkout. Under `log`
-the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of `tp`, and one that
-finds none is paid whole and counted. Nothing waits.
+or taken off counts from the next. A grown pack's foe pays its share, at least 1 (`05-Combat/Harder-Enemies.md`).
+Under `on` the home pays it on the kill, with the batch's coin, and tells it in the change (`tg`), and the page says
+"Tribute: N gold." and adds none of its own. A `deed` claim with no key is then paid nothing. A kill told while the
+home holds no character keeps its Tribute for the next checkout. Under `log` the home keeps the told gold in the book
+(`tp`) and the page claims it: a claim is paid out of `tp`, and one that finds none is paid whole and counted. Nothing
+waits.
 
 **Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
 the game server tells it in the book (`k`, `src/net/realm/spoilKills.js`): only kills of beasts a board posts, one row

@@ -8,7 +8,7 @@ replaces Daggerfall Unity's `_TUTOR__` quest.
 
 Three parts:
 
-- **The words** - `src/systems/tutorialCatalogue.js` `TUTORIALS`: 74 pages in thirteen groups (`TUTORIAL_GROUPS`,
+- **The words** - `src/systems/tutorialCatalogue.js` `TUTORIALS`: 79 pages in thirteen groups (`TUTORIAL_GROUPS`,
   from Getting Started to Playing Online). A page has an id, a title, a `trigger` sentence saying when it pops (or
   `MENU_ONLY`), at most two paragraphs and three points. A key is written `{Action}` and filled with the key the player
   has bound now (`src/ui/tutorialPopup.js` `boundKeyName`), or `[unbound]`.
@@ -24,7 +24,8 @@ both skins.
   hosts whether a page is still held (`windowHeld`) and re-offers one that vanished.
 - A page shows `SHOW_DELAY_MS` after its trigger, over the window that triggered it. A scene change asks
   `SCENE_CHANGE_TUTORIAL_MS`, so the page lands on the far side. One page stands at a time, and pages wait while the
-  pause menu or the loading screen is up.
+  pause menu, the loading screen or a station's window (`src/ui/professions/stationWindow.js`) is up: such a window
+  covers the popup and takes its keys.
 - A page takes no input until it has stood `INPUT_GRACE_MS` and a fresh press comes, so a held key cannot close it
   unread.
 - A covered keyed menu takes no pointer and answers nothing (`src/ui/windowStack.js` `windowCovered`), so a page over
@@ -66,12 +67,11 @@ file stays, as DFU's data.
 
 - `src/systems/tutorialCatalogue.js` - the pages, groups and tour
 - `src/systems/tutorials.js` - the read list, popups switch and `noteFirstUse`
+- `src/systems/specialGems/gemLessons.js` - the page of the first Unknown Gem or special gem, asked for by every way a
+  gem comes into the pack
 - `src/ui/tutorialPopup.js` - the popup's line, delays and key names
 - `src/ui/tutorialsPane.js` - the menu pane
 - `test/ui/tut1_tutorials.test.js` - page limits, and every page that pops has a seam and every seam a page
-- `test/ui/professions/fb1018d_crafthowto.test.js` - the Crafting page
+- `test/ui/professions/fb1018d_crafthowto.test.js` - the page about crafting
+- `test/ui/gem_lessons.test.js` - what asks for the pages of Jewelcrafting, sockets, special gems and gathering tools
 - `test/systems/quest/cursesync.test.js` - the curse start
-
-## Open
-
-- No browser probe has driven a popup in the running game; the line, box and seams are tested headless.

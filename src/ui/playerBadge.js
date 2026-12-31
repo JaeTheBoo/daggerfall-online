@@ -165,6 +165,7 @@ export const TITLE_TEXT = Object.freeze({
   masterprovisioning: 'Master Provisioner',
   masterenchanting: 'Master Enchanter',
   masteralchemy: 'Master Alchemist',
+  masterjewelcrafting: 'Master Jeweler',
   serpenthunter: 'Serpent Hunter',
   deepbane: 'Bane of the Deep',
   wyrmrider: 'Wyrm Rider', // WYRM-RIDER (2026-10-30, the owner): a tamed Dwarven Dragon's
@@ -640,6 +641,7 @@ export const TITLE_RGBA = Object.freeze({
   masterprovisioning: Object.freeze([0.918, 0.624, 0.235, 1]), // #ea9f3c
   masterenchanting: Object.freeze([0.435, 0.459, 0.882, 1]), // #6f75e1
   masteralchemy: Object.freeze([0.125, 0.659, 0.188, 1]), // #20a830, an alembic's green
+  masterjewelcrafting: Object.freeze([0.157, 0.98, 0.933, 1]), // #28faee, a cut aquamarine
   serpenthunter: Object.freeze([0.2, 0.835, 0.706, 1]), // #33d5b4
   deepbane: Object.freeze([0.118, 0.353, 0.553, 1]), // #1e5a8d
   wyrmrider: WYRM_CREAM, // WYRM-RIDER: cream on its brass plate, #ffe7a6

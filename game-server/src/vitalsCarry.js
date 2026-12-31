@@ -1,18 +1,20 @@
 // A character's count goes with it from room to room, so it is one count however many rooms and workers it passes:
 // its health, magicka and fatigue, whether it lies dead, what a foe's spell left on it (a hold, a silence, a drain),
-// and its timed guards, Regenerate and reflections. A room's leave writes them into the character's carries on the
-// wall clock (seatEvents.js), which the main thread keeps between its seats on any worker (pool.js); the next room's
-// join takes them, once. The count goes on as it left, with what the game's own regeneration gives over the time
-// between. A character the server holds no count of is counted as its first room always counted it (seatVitals.js).
+// its timed guards, Regenerate and reflections, and its special gems' turns. A room's leave writes them into the
+// character's carries on the wall clock (seatEvents.js), which the main thread keeps between its seats on any worker
+// (pool.js); the next room's join takes them, once. The count goes on as it left, with what the game's own regeneration
+// gives over the time between. A character the server holds no count of is counted as its first room always counted it.
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { regenerateOverRounds, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
+import { regeneratesHealth } from '../../src/systems/loot/tradeoffs.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { VIT_PVE } from './seatVitals.js';
 import { keepFraction } from '../../src/systems/renownLayer.js';
 import { poolMaxOf, poolUnder } from './poolCount.js';
 import { wearLayer } from './seatLayer.js';
 import { memoryCarried } from './seatRolls.js';
+import { packGemState, unpackGemState } from '../../src/systems/specialGems/gemState.js';
 
 /** The most of what a foe's spell left that a character carries to its next room. */
 export const HOLDS_CARRIED = 16;
@@ -21,8 +23,8 @@ const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
 /** The timed reflections and tongues a room's spells keep for a seat (spells.js _seat). */
 const SPELL_TIMERS = Object.freeze(['mirror', 'mateMirror', 'tongue', 'mateTongue']);
 /** The guards' times and pools (seatGuards.js guardState). The blow word a Dawn's charges count from is the room's own. */
-const GUARD_TIMES = Object.freeze(['gearAt', 'halvedUntil', 'wardAt', 'reprieveUntil', 'reprieveAt', 'shieldUntil']);
-const GUARD_VALUES = Object.freeze(['ward', 'reprieve', 'shield', 'shieldTop', 'shieldShare', 'shieldCap']);
+const GUARD_TIMES = Object.freeze(['gearAt', 'halvedUntil', 'wardAt', 'reprieveUntil', 'reprieveAt', 'shieldUntil', 'lootHurtAt']);
+const GUARD_VALUES = Object.freeze(['ward', 'lootWard', 'reprieve', 'shield', 'shieldTop', 'shieldShare', 'shieldCap']);
 /** The drains a foe's spell leaves, which hold until a cure and run no rounds (effects.js). */
 const DRAINS = Object.freeze(['drainAttribute', 'transferAttribute']);
 const keyOf = (/** @type {any} */ seat) => `${seat.account}\n${seat.ci ?? ''}`;
@@ -77,7 +79,7 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
   const sp = {};
   const s = foes.spells?.seats?.get?.(keyOf(seat));
   for (const k of SPELL_TIMERS) if (s?.[k] && s[k].until > nowMs) sp[k] = { chance: s[k].chance, until: wall(s[k].until) };
-  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp };
+  carry.timed = { at: wallMs, regenTo: L.regenTo > nowMs ? wall(L.regenTo) : null, regenPerS: L.regenPerS, g, sp, recovery: vitals.recovery.parked(L, wall), gems: packGemState(seat.sheet, wallMs) };
   const t = foes.spells?.magic?.targetOf?.(seat);
   carry.holds = null;
   if (t) {
@@ -93,14 +95,15 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
  * report (seatVitals.js _rested). What runs without one: the sky's regeneration a round (firmamentPowers.js), the
  * rounds of a Regenerate the server credited, and a career's Regenerate Health that holds everywhere, its rounds run
  * from the count's `health` (passiveSpecials.js regenerateOverRounds). One by light, darkness or water, and Rapid
- * Healing, are left to the credit (careerHeal.js).
+ * Healing, are left to the credit (careerHeal.js). A trade-off may stop the natural ones or lessen each (seatVitals.js
+ * landing).
  */
 export function regenAway(/** @type {any} */ vitals, /** @type {any} */ L, /** @type {any} */ seat, /** @type {any} */ timed, /** @type {number} */ away, /** @type {number} */ wallMs, /** @type {number} */ health) {
   if (!(away > 0)) return 0;
   const sky = vitals._book(L, seat).sky?.regen ?? 0;
   let n = (away * L.max * sky) / 1000 / ROUND_MS;
   if (timed?.regenTo != null) n += (Math.max(0, Math.min(wallMs, timed.regenTo) - timed.at) / 1000) * (timed.regenPerS || 0);
-  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general) {
+  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general && regeneratesHealth(seat.sheet)) {
     n += regenerateOverRounds(L.max, health, Math.floor(away / (REGENERATE_PER_ROUNDS * ROUND_MS)));
   }
   return n;
@@ -122,7 +125,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   } else {
     L.dead = false;
     L.rejoined = false;
-    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs, v.hp));
+    L.hp = Math.min(L.max, v.hp + vitals.landing(L, regenAway(vitals, L, seat, timed, away, wallMs, v.hp)));
   }
   L.joinCap = L.max;
   // the credit lapses and refills over the time between as the room's own does over its seconds (seatVitals.js _accrue)
@@ -148,7 +151,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   if (!L.dead && L.hp <= 0) vitals._lethal(L, nowMs);
 }
 
-/** The timed state the character carried: a Regenerate's rounds, the guards' times and pools, the reflections. */
+/** The timed state the character carried: a Regenerate's rounds, the guards' times and pools, the reflections, the gems' turns. */
 function timedArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any} */ L, /** @type {any} */ timed, /** @type {number} */ wallMs, /** @type {number} */ nowMs) {
   if (!timed) return;
   const { here } = clocks(wallMs, nowMs);
@@ -156,6 +159,8 @@ function timedArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @ty
     L.regenTo = here(timed.regenTo);
     L.regenPerS = timed.regenPerS;
   }
+  vitals.recovery.carried(L, timed.recovery ?? [], here);
+  unpackGemState(seat.sheet, timed.gems, wallMs);
   const g = timed.g ?? {};
   for (const k of GUARD_TIMES) L.g[k] = here(g[k]);
   for (const k of GUARD_VALUES) if (g[k] !== undefined) L.g[k] = g[k];

@@ -56,8 +56,8 @@
   {
     "name": "TIDE2-yield-treeYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function treeYield({ roll, march = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function treeYield({ roll, march = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function treeYield({ roll, march = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function treeYield({ roll, march = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "TIDE2-yield-haulYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function haulYield({ roll, clean = false, march = false, school = false, netter = false, slaughterfish = false, tideMult = 1 }, chance) {\n  let y = roll * (clean ? ACT_YIELD_MAX : 1);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function haulYield({ roll, clean = false, march = false, school = false, netter = false, slaughterfish = false, tideMult = 1 }, chance) {\n  let y = roll * (clean ? ACT_YIELD_MAX : 1);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function haulYield({ roll, clean = false, march = false, school = false, netter = false, shoal = false, slaughterfish = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function haulYield({ roll, clean = false, march = false, school = false, netter = false, shoal = false, slaughterfish = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "TIDE2-yield-herbYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1 }, chance) {\n  let y = roll + (common && gardener ? 1 : 0);\n  y *= seasonMult;\n  if (offSeason) y *= OFF_SEASON_MULT;\n  if (bruised) y = Math.max(1, y - 1);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1 }, chance) {\n  let y = roll + (common && gardener ? 1 : 0);\n  y *= seasonMult;\n  if (offSeason) y *= OFF_SEASON_MULT;\n  if (bruised) y = Math.max(1, y - 1);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = (roll + (common && gardener ? 1 : 0)) * (1 + yieldShare);\n  y *= seasonMult;\n  if (offSeason) y *= OFF_SEASON_MULT;\n  if (bruised) y = Math.max(1, y - 1);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function herbYield({ roll, common = false, gardener = false, seasonMult = 1, offSeason = false, bruised = false, march = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = (roll + (common && gardener ? 1 : 0)) * (1 + yieldShare);\n  y *= seasonMult;\n  if (offSeason) y *= OFF_SEASON_MULT;\n  if (bruised) y = Math.max(1, y - 1);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "TIDE2-yield-veinYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (deep && deepDelver) y *= DEEP_DELVER_MULT;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function veinYield({ roll, deep = false, deepDelver = false, march = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (deep && deepDelver) y *= DEEP_DELVER_MULT;\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function veinYield({ roll, deep = false, march = false, tideMult = 1, yieldShare = 0, deepShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare + (deep ? deepShare : 0));\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "TIDE2-yield-boulderYield",
     "file": "src/net/nodeLaw.js",
-    "old": "export function boulderYield({ roll, march = false, cut = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
-    "new": "export function boulderYield({ roll, march = false, cut = false, tideMult = 1 }, chance) {\n  let y = roll;\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
+    "old": "export function boulderYield({ roll, march = false, cut = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= tideMult;",
+    "new": "export function boulderYield({ roll, march = false, cut = false, tideMult = 1, yieldShare = 0 }, chance) {\n  let y = roll * (1 + yieldShare);\n  if (march) y *= MARCH_MULT;\n  y *= 1;",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "TIDE2-haul-order",
     "file": "src/net/nodeLaw.js",
-    "old": "  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n  if (school) y += netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain;\n  if (slaughterfish) y += 1;\n",
-    "new": "  if (school) y += netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain;\n  if (slaughterfish) y += 1;\n  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n",
+    "old": "  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n  if (school) y += (netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain) + (shoal ? 1 : 0);\n  if (slaughterfish) y += 1;\n",
+    "new": "  if (school) y += (netter ? SCHOOL_FISH.netter : SCHOOL_FISH.plain) + (shoal ? 1 : 0);\n  if (slaughterfish) y += 1;\n  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)\n",
     "tests": [
       "test/net/tide_economy.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "TIDE2-pr-tree",
     "file": "server-account/src/professions.js",
-    "old": "tideMult: tideYield(tide, 'tree')",
-    "new": "tideMult: tideYield(tide, 'herb')",
+    "old": "    qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'tree'), yieldShare }, dice(rand));",
+    "new": "    qty = treeYield({ roll: roll(TREE_YIELD[0], TREE_YIELD[1]), march, tideMult: tideYield(tide, 'herb'), yieldShare }, dice(rand));",
     "tests": [
       "test/net/tide_economy.test.js"
     ]

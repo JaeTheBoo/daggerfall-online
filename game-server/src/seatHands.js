@@ -4,7 +4,7 @@ import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { isShieldTemplate } from '../../src/systems/armorMaterials.js';
 import { handDesc } from '../../src/combat/playerWeapon.js';
 import { handsModeOf, HANDS_MODE } from '../../src/combat/twoHands/handsLaw.js';
-import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
+import { PVP_SWING_FLOOR_S, SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
 import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
 
 /** Swings a seat may bank against one foe: one in each hand. */
@@ -23,10 +23,16 @@ export function holdsPair(/** @type {any} */ sheet) {
   }
 }
 
+/** How many times longer the quickest swing at another player takes. */
+const BETWEEN_PLAYERS = PVP_SWING_FLOOR_S / SWING_FLOOR_S;
+
 /**
- * The least time between two swings of the hands `sheet` holds now: a pair's flurry, or one weapon's. It is read afresh
- * at each blow, since a worn set is laid on the same sheet while its seat plays (seatWear.js).
+ * The least time between two swings of the hands `sheet` holds now: a pair's flurry, or one weapon's, and longer for a
+ * swing at another player. It is read afresh at each blow, since a worn set is laid on the same sheet while its seat plays
+ * (seatWear.js).
+ * @param {any} sheet @param {boolean} [atPlayer] whether the swing is at another player
  */
-export function swingFloorOf(/** @type {any} */ sheet) {
-  return holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;
+export function swingFloorOf(sheet, atPlayer = false) {
+  const floor = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;
+  return atPlayer ? floor * BETWEEN_PLAYERS : floor;
 }

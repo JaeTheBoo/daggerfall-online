@@ -15,7 +15,10 @@ import { equipItem } from '../../src/systems/equip.js';
 import { setLocked } from '../../src/systems/item/itemLock.js';
 import { xpForRank, trackOf, ENCHANT_FEE } from '../../src/net/professionLaw.js';
 import { DISENCHANTER, ESSENCE_POINTS } from '../../src/net/alchemyLaw.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
+import { LEGENDARIES } from '../../src/systems/loot/lootRarity.js';
+import { imprintLostLine } from '../../src/systems/loot/imprintGemWords.js';
+import { setProfessionsPages, resetProfPages, disenchantableOf, ENCHANT_UNDER_LINE } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { hostText } from '../hostText.mjs';
 
 let n = 0;
@@ -43,7 +46,7 @@ function station(pack, book = bookOf()) {
     disenchant: async (pv) => { calls.push(pv); return { ok: true, text: 'apart' }; },
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const rows = () => [...root.querySelectorAll('div')].filter((d) => /\bprof-smelt\b/.test(d.className) && d.querySelector('b'));
   return {
@@ -74,11 +77,11 @@ test('DISENCHANT-SAID: the station\'s list keeps a piece under one Essence - the
   // a Disenchanter's twice - and twice nothing is nothing
   const twice = disenchantableOf(pack, { kept: (pv) => pv === kept.provenance, book: bookOf({ rank: 50, spec50: DISENCHANTER }) });
   assert.deepEqual(twice.map((x) => x.essence), [0, 0, 0, 8, 2, 0, 0]);
-  // every recipe's Greaves and Pauldrons - each metal's plate, the chain, the leather - listed under one: the law's (a
+  // every recipe's leg and shoulder pieces - each metal's plate, mail and Brigandine, the leather - listed under one: the law's (a
   // hundred points an Essence), 50 and 40
-  const legs = RECIPES.filter((r) => /^(chain-|leather-)?(greaves|lpauldron|rpauldron):/.test(r.id)).map((r) => piece(r.id));
-  assert.equal(legs.length, 42, 'eleven metals\' plate, the chain\'s and the leather\'s two');
-  assert.deepEqual(disenchantableOf(legs).map((x) => [x.recipe, x.points, x.essence]), legs.map((x) => [x.recipe, /greaves/.test(x.recipe) ? 50 : 40, 0]));
+  const legs = RECIPES.filter((r) => /^((leather-)?(greaves|lpauldron|rpauldron)|mail-(chausses|[lr]spaulder)|brigandine-(cuisse|[lr]vambrace)):/.test(r.id)).map((r) => piece(r.id));
+  assert.equal(legs.length, 99, 'eleven metals\' plate, ten metals\' mail and Brigandine, and the leather\'s two');
+  assert.deepEqual(disenchantableOf(legs).map((x) => [x.recipe, x.points, x.essence]), legs.map((x) => [x.recipe, /greaves|chausses/.test(x.recipe) ? 50 : 40, 0]));
   assert.equal(ESSENCE_POINTS, 100);
 });
 
@@ -116,6 +119,19 @@ test('DISENCHANT-SAID: the page lists the Greaves and Pauldrons greyed with the 
   // the Boots alone (one Essence): no none line
   page = station([boots]);
   try { assert.equal(page.text().includes(NONE), false); } finally { page.done(); }
+});
+
+test('a piece with an imprint gem set in it says the gem is destroyed with it, and no other piece does', () => {
+  const [cuirass, boots] = ['cuirass:iron', 'boots:iron'].map(piece);
+  cuirass.rarity = 'rare';
+  cuirass.imprint = LEGENDARIES.find((record) => record.group === 'Armor').id;
+  const listed = disenchantableOf([cuirass, boots]);
+  assert.deepEqual(listed.map((row) => row.loses), [imprintLostLine(), undefined]);
+  const page = station([cuirass, boots]);
+  try {
+    assert.ok(page.text().includes(imprintLostLine()));
+    assert.ok(!page.row('Iron Boots').textContent.includes('imprint gem'));
+  } finally { page.done(); }
 });
 
 test('DISENCHANT-SAID: the host wires the list and makes none of it - one line, no filter of its own (HOST-SPLIT)', () => {

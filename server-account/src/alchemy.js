@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
+import { originOfPiece } from './craftedPiece.js';
 import {
   asks, shut, trackView, trackRow, storeOf, workableSql, workStatements,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
   craftCapSql,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
@@ -35,7 +36,6 @@ import { pieceListable } from '../../src/net/marketLaw.js';   // AUDIT PROF-541 
 import { firmStatsOf } from './firmament.js';   // FIRM1: the Firmament's hand on a brew's and a disenchant's XP
 import { xpPct, scaleXp } from '../../src/net/firmament/firmamentLaw.js';
 import { reforgeEssence, REFORGE_RANK } from '../../src/net/temperLaw.js';   // CRAFT4: the Reforge with Essence
-import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';   // FB1020h ESSENCE-LOOSE: a loose-walled piece's Essence, a station's
 
 /** The character's tracks, their ranks, and the choices one stands under now. */
 export async function tracksOf(db, player, character, profession, nowS) {
@@ -136,7 +136,7 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
   const base = essenceOf(points);
   const essence = essenceOf(points, specs[50] === DISENCHANTER);
   if (essence < 1) return { error: 'prof-no-essence' };
-  const origin = p.bought_with === 'gold' ? (Number(p.loose) === 1 ? LOOSE_ORIGIN : 'gold') : p.char_id === character && p.bought_with == null ? 'own' : 'bought';   // FB1020h ESSENCE-LOOSE
+  const origin = originOfPiece(p, character);
   const cap = craftCapSql('?1', '?2', 'enchanting');   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
   const xp = scaleXp(disenchantXp(r, rank, base, p.bought_with == null), xpPct(await firmStatsOf(db, player, env, character), 'enchanting'));   // AUDIT PROF12 E2: the piece's recipe's tier, quartered; none for the counter's goods alone - CLOTH-GEMS: but for a piece of them made of own units (S1 judged by the units: never bought) - FIRM1: the Firmament's hand on it
   // AUDIT PROF-541 B2: THE RECORD'S OWN PIECE - a realm character's, out of the record its tab last checkpointed

@@ -31,6 +31,7 @@
 // Not a DFU member (every DFU foe is its own); the whole a Disintegrate counts here is gateBoss.js's (STAND_IN_WHOLE).
 import { applySpell, spellSways, isSoulTrapEffect, tickActiveEffects } from '../../systems/effects.js';
 import { bossStrike } from '../../systems/bossTraits.js'; // BOSS-TRAITS: the striker's half on a stand-in
+import { setRelayBodies } from '../../combat/technique/relayBodies.js';
 import { duelSpellOf } from '../../combat/duelCombat.js';
 import { reportPlayerAttack } from '../../combat/formulas.js';
 import { tellSpellLanded } from '../../systems/spell/spellPower.js';
@@ -174,6 +175,7 @@ export const standInShown = (dealt, cap) => Math.min(Math.max(0, dealt), cap);
  */
 export function createStandInSpell(host) {
   const { player, say, rolls = Math.random, now = Date.now } = host;
+  setRelayBodies('dungeon', () => [host.boss(), ...host.crystals(), ...host.host()]);
   let swayToldAt = -Infinity; // WB8a: when his refusal was last said
   const rounds = createStandInRounds({ now, rolls }); // BOSS-DOT: the lasting harm each body carries - him `b`, one of his host `h<i>`, a crystal `c<n>`
   let striking = false; // a Cast When Strikes spell's landing is under way (spellOnStandIn)

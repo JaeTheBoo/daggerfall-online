@@ -11,12 +11,12 @@ import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
 import { utcDay } from '../../src/net/marksLaw.js';
-import { xpForRank, harvestXp, glintsMax, specOk } from '../../src/net/professionLaw.js';
+import { xpForRank, harvestXp, glintsMax } from '../../src/net/professionLaw.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import {
   MOTHERLODES_A_DAY, MOTHERLODE_STRIKERS, MOTHERLODE_SILVER, MOTHERLODE_RANK, MOTHERLODE_TIER, MOTHERLODE_OPEN_S, MOTHERLODE_THIRD_S,
-  MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_WARN_S, MOTHERLODE_SENSE_WARN_S, MOTHERLODE_WATCH_S, MOTHERLODE_ORES, MOTHERLODE_CLIMATES,
-  motherlodeKey, parseMotherlodeKey, motherlodeTimes, motherlodeOre, motherlodeSites, motherlodeOpen, motherlodeYield, motherlodeWarnS,
+  MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_WARN_S, MOTHERLODE_WATCH_S, MOTHERLODE_ORES, MOTHERLODE_CLIMATES,
+  motherlodeKey, parseMotherlodeKey, motherlodeTimes, motherlodeOre, motherlodeSites, motherlodeOpen, motherlodeYield,
 } from '../../src/net/motherlodeLaw.js';
 
 const { subtle } = globalThis.crypto;
@@ -33,11 +33,10 @@ const M = CLIMATES.Mountain, W = CLIMATES.Woodlands;
 
 // ─── THE LAW ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('PROF2b the law: three a day, twenty strikers, 10 silver, Mining 25, tier 6; each in its own third of the UTC day within its first six hours, standing two; a warning of ten minutes, a Sense\'s thirty; a Watch of ten; the key in its one spelling (mutants: the twenty; the third; the spread; the hours it stands; the key\'s leading zero)', () => {
+test('PROF2b the law: three a day, twenty strikers, 10 silver, Mining 25, tier 6; each in its own third of the UTC day within its first six hours, standing two; a warning of ten minutes; a Watch of ten; the key in its one spelling (mutants: the twenty; the third; the spread; the hours it stands; the key\'s leading zero)', () => {
   assert.deepEqual([MOTHERLODES_A_DAY, MOTHERLODE_STRIKERS, MOTHERLODE_SILVER, MOTHERLODE_RANK, MOTHERLODE_TIER], [3, 20, 10, 25, 6]);
-  assert.deepEqual([MOTHERLODE_THIRD_S, MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_OPEN_S, MOTHERLODE_WARN_S, MOTHERLODE_SENSE_WARN_S, MOTHERLODE_WATCH_S],
-    [8 * 3600, 6 * 3600, 2 * 3600, 600, 1800, 600]);
-  assert.deepEqual([motherlodeWarnS(false), motherlodeWarnS(true)], [600, 1800]);
+  assert.deepEqual([MOTHERLODE_THIRD_S, MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_OPEN_S, MOTHERLODE_WARN_S, MOTHERLODE_WATCH_S],
+    [8 * 3600, 6 * 3600, 2 * 3600, 600, 600]);
   for (let day = DAY0; day < DAY0 + 30; day++) {
     for (let k = 0; k < 3; k++) {
       const t = motherlodeTimes(day, k);
@@ -194,10 +193,6 @@ test('PROF2b the twenty: the first twenty accounts strike, the twenty-first is r
   const d = await bare.seated('Dora');
   assert.deepEqual((await bare.call('/v1/prof/motherlodes', { character: d.character }, d.secret)).body.lodes, []);
   clock(T0);
-});
-
-test('PROF2b Motherlode Sense is chosen at Mining 100 as any specialisation (PIN MOVED from AUDIT 29 A17: named and locked until its Motherlodes)', () => {
-  assert.equal(specOk('mining', 100, 'motherlode-sense'), true);
 });
 
 test('PROF2b (AUDIT2 BAG1 S8): a carrying client\'s strike lands in the carried count, never the Stores - the count cut first to what the pack holds, only against the count the client heard; asked again, the twin cuts nothing and answers carried (mutants: the ore into the Stores; the twin cutting; the cut against a stale count)', async () => {

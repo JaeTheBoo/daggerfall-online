@@ -23,6 +23,8 @@ import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as CX from '../../src/systems/loot/lootCodex.js';
+import { imprintGemsFor, imprintSetRefusal, setImprintGem } from '../../src/systems/loot/lootImprint.js';
+import { mintImprintGem } from '../../src/systems/gems.js';
 import { createThunderlock } from '../../src/systems/thunderlock.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
@@ -30,7 +32,6 @@ import { salvageShards, salvageRefusal, salvagePiece } from '../../src/systems/r
 import { mintPiece, asMinted } from '../../src/systems/smithItems.js';
 import { lootBlow, wornPowers, _resetLootPowersForTests } from '../../src/systems/loot/lootPowers.js';
 import { equipItem, equipTableOf } from '../../src/systems/equip.js';
-import { welkyndShards } from '../../src/systems/gate/gateSpoils.js';
 import { withDom } from '../invdrag.mjs';
 import { mountReforgeWindow, reforgeSkinCss, REFORGE_SKIN_STYLE_ID } from '../../src/ui/reforgeWindow.js';
 import { REFORGE_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -64,11 +65,11 @@ test('AUDIT LOOT F1: an imprint offers, and the wire takes, only a power its pie
   for (const id of ['nightwhisper', 'direnni-staff', 'glenmoril-bow', 'warp-edge']) assert.ok(LR.powerFits(sword, LR.powerOf(id)) && LR.powerFits(bow, LR.powerOf(id)), `${id}: any weapon`);
   assert.equal(LR.powerFits(null, chain), false);
   assert.equal(LR.powerFits(sword, null), false);
-  const imprintCharges = { stormcaller: 1, 'orsiniums-anvil': 1, nightwhisper: 1 };
-  assert.deepEqual(CX.imprintChoices(sword, { imprintCharges }).map((r) => r.id).sort(), ['nightwhisper', 'orsiniums-anvil'], 'a sword: never the arrows\' arc');
-  assert.deepEqual(CX.imprintChoices(bow, { imprintCharges }).map((r) => r.id).sort(), ['nightwhisper', 'stormcaller'], 'a bow: never the ground\'s shake');
-  const me = { isPlayer: true, items: [sword, welkyndShards(25)], goldPieces: 6000, imprintCharges };
-  assert.equal(CX.imprintRefusal(sword, 'stormcaller', me), 'unheld', 'refused as a power it cannot carry, though one is held');
+  const gems = ['stormcaller', 'orsiniums-anvil', 'nightwhisper'].map((id) => mintImprintGem(id));
+  const powersFor = (piece) => imprintGemsFor(piece, gems).map((gem) => gem.imprint).sort();
+  assert.deepEqual(powersFor(sword), ['nightwhisper', 'orsiniums-anvil'], 'a sword: never the arrows\' arc');
+  assert.deepEqual(powersFor(bow), ['nightwhisper', 'stormcaller'], 'a bow: never the ground\'s shake');
+  assert.equal(imprintSetRefusal(sword, gems[0]), 'fit', 'refused as a power it cannot carry');
   assert.equal(validLootItem({ ...sword, imprint: 'stormcaller' }), null, 'the wire: a sword with the arc');
   assert.equal(validLootItem({ ...bow, imprint: 'orsiniums-anvil' }), null, 'a bow with the quake');
   assert.equal(validLootItem({ ...bow, imprint: 'stormcaller' })?.imprint, 'stormcaller', 'a bow with the arc');
@@ -98,8 +99,8 @@ test('AUDIT LOOT F3: a made piece the Reforge rolled again, or one imprinted, is
   assert.ok(LR.reforgeAffix(a, 0, lcg(3)));
   assert.equal(asMinted(a), false, 'a line rolled again');
   const b = fresh();
-  const me = { isPlayer: true, items: [b, welkyndShards(25)], goldPieces: 6000, imprintCharges: { nightwhisper: 1 } };
-  assert.deepEqual(CX.imprintPiece(b, 'nightwhisper', me), { ok: true });
+  const gem = mintImprintGem('nightwhisper');
+  assert.equal(setImprintGem(b, gem, { isPlayer: true, items: [b, gem] }).ok, true);
   assert.equal(asMinted(b), false, 'a power imprinted');
   // PIN MOVED (AUDIT BAY-LEFT, its packages merged): the market's pieces out of world.js (HOST-SPLIT, scenes/marketPiecesHost.js)
   assert.match(read('src/scenes/marketPiecesHost.js'), /\.filter\(\(it\) => it\?\.provenance && asMinted\(it\) && !tradeRefusal\(it\)/, 'the market\'s pieces ask it');
@@ -151,8 +152,8 @@ test('AUDIT LOOT F6: the Reforge\'s window laid - its tabs, the Codex\'s rows, t
       const host = dom.mk('div');
       dom.body.append(host);
       const rare = rareOf(createWeapon(120, 1));
-      const me = { items: [rare, welkyndShards(25)], goldPieces: 6000, imprintCharges: { nightwhisper: 1 } };
-      const view = mountReforgeWindow(host, { items: () => me.items, payer: () => me, gold: () => me.goldPieces, picture: () => null, nameOf: (it) => it.name, reforge: () => ({ ok: false }), salvage: () => ({ ok: false }), imprint: () => ({ ok: false }) });
+      const me = { items: [rare, mintImprintGem('nightwhisper')], goldPieces: 6000 };
+      const view = mountReforgeWindow(host, { items: () => me.items, payer: () => me, gold: () => me.goldPieces, picture: () => null, nameOf: (it) => it.name, reforge: () => ({ ok: false }), salvage: () => ({ ok: false }) });
       try {
         const ids = dom.doc.head.children.map((c) => c.id);
         assert.deepEqual([ids.filter((i) => i === BROKER_SKIN_STYLE_ID).length, ids.filter((i) => i === REFORGE_SKIN_STYLE_ID).length], [1, 1], 'the window\'s own rules beside his, once');
@@ -164,8 +165,8 @@ test('AUDIT LOOT F6: the Reforge\'s window laid - its tabs, the Codex\'s rows, t
         tab('imprint').onclick({ stopPropagation() {} });
         assert.deepEqual([tab('reforge').classList.contains('on'), tab('imprint').classList.contains('on')], [false, true], 'the chosen page, brass');
         const press = kids(shell, 'imprint-press')[0];
-        assert.equal(press.attrs['aria-label'], `Imprint Silent Death on ${rare.name} for 20 Welkynd Shards and 5000 gold`, 'said, as the Reforge\'s press is');
-        assert.equal(press.textContent, 'Imprint', 'its word its own - it said Reforge');
+        assert.equal(press.attrs['aria-label'], `Set Gem: Silent Death: ${LR.powerOf('nightwhisper').text}.`, 'said, as the Reforge\'s press is');
+        assert.equal(press.textContent, 'Set Gem', 'its word its own - it said Reforge');
         const lines = one(one(shell, 'imprint-card'), 'rarity').children;
         assert.deepEqual([lines[0].textContent, lines[1].classList.contains('imprint-choice')], ['Rare', true], 'the tier\'s line first, the choices under it');
       } finally { view.unmount(); }
@@ -202,12 +203,17 @@ test('AUDIT LOOT F8: every Legendary a power - the Thunderlock\'s Last Lock too,
   on();
   for (const r of LR.allLegendaries()) {
     const p = LR.powerOf(r.id);
+    if (r.group === 'UselessItems2') {
+      assert.equal(p ?? null, null, `${r.id}: a gathering tool is no part of a fight`);
+      continue;
+    }
     assert.ok(p?.name && p.kind && p.brief && p.brief.length <= 32, `${r.id}: a power, briefed inside the card's 32`);
   }
   const p = LR.powerOf('the-last-lock');
   assert.deepEqual([p.name, p.kind, p.pct, [...p.foes]], ['Dwemer Defiance', 'bane', 50, [...LR.FOE_FAMILIES.daedra]]);
   const lock = legend('the-last-lock', createThunderlock());
   assert.equal(lock.legendary, 'the-last-lock');
+  lock.affixes = lock.affixes.slice(0, LR.legendaryById('the-last-lock').affixes.length);   // its record's own, to count its power alone
   const me = { isPlayer: true, items: [lock], health: 50, maxHealth: 100 };
   equipItem(me, lock);
   const daedra = { affinity: 'Daedra', careerIndex: 26, health: 100, maxHealth: 100 };   // a Fire Daedra
@@ -219,6 +225,6 @@ test('AUDIT LOOT F8: every Legendary a power - the Thunderlock\'s Last Lock too,
   CX.noteFind(lock, { quiet: true });
   assert.deepEqual([row().found, row().name, row().power?.name], [true, 'The Last Lock', 'Dwemer Defiance'], 'found, whole');
   assert.deepEqual(CX.codexCount(), { legendary: 1, legendaries: CX.codexRows().length, aetheric: 0, aetherics: CX.codexCount().aetherics, gilded: 0, gildeds: CX.codexGilded().length }, 'the count, the rows\'');
-  assert.ok(CX.imprintChoices(rareOf(createWeapon(120, 1)), { imprintCharges: { 'the-last-lock': 1 } }).some((r) => r.id === 'the-last-lock'), 'its power one to imprint, once held');
+  assert.equal(imprintSetRefusal(rareOf(createWeapon(120, 1)), mintImprintGem('the-last-lock')), null, 'its power goes in a Rare');
 });
 

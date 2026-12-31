@@ -21,7 +21,7 @@ export const PROVINCE_GROUND = Object.freeze({
   [regionOfTheatre(3)]: ground(CLIMATES.Mountain, { vein: 3, boulder: 2 }), // Skyrim: the mountains' mines
   [regionOfTheatre(4)]: ground(CLIMATES.MountainWoods, { vein: 2, herb: 2 }), // Morrowind: Red Mountain's ore
   [regionOfTheatre(5)]: ground(CLIMATES.Subtropical, { herb: 3, tree: 2 }), // Sumurset Isle
-  [regionOfTheatre(6)]: ground(CLIMATES.Rainforest, { tree: 4 }), // Valenwood: the forests - the jungle's forty-eight
+  [regionOfTheatre(6)]: ground(CLIMATES.Rainforest, { tree: 4 }), // Valenwood: the forests - as many as the jungle's
   [regionOfTheatre(7)]: ground(CLIMATES.Desert2, { herb: 3, vein: 2 }), // Elsweyr
   [regionOfTheatre(8)]: ground(CLIMATES.Swamp, { herb: 4, tree: 2 }), // Black Marsh: the Hist's swamp
 });

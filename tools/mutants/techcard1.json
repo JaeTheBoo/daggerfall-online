@@ -48,8 +48,8 @@
   {
     "name": "TECHCARD-the-band-off-another-line",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "band: affixBand(item, item.affixes.indexOf(line)),",
-    "new": "band: affixBand(item, 0),",
+    "old": "affixBand(item, item.affixes.indexOf(rolled))",
+    "new": "affixBand(item, 0)",
     "tests": [
       "test/ui/techcard1.test.js"
     ]
@@ -120,8 +120,8 @@
   {
     "name": "TECHCARD-the-power-off-its-base",
     "file": "src/ui/techniqueCard.js",
-    "old": "        `+${v.value}% rolled${v.band ? ` (${v.band[0]}-${v.band[1]})` : ''} on its ${pct(v.base)} base hit: ${pct(v.mult)} of a normal hit.`,",
-    "new": "        `+${v.value}% rolled${v.band ? ` (${v.band[0]}-${v.band[1]})` : ''} on its ${pct(v.mult)} base hit: ${pct(v.mult)} of a normal hit.`,",
+    "old": "on its ${pct(v.base)} base hit: ${pct(v.mult)} of",
+    "new": "on its ${pct(v.mult)} base hit: ${pct(v.mult)} of",
     "tests": [
       "test/ui/techcard1.test.js"
     ]
@@ -309,8 +309,8 @@
   {
     "name": "TECHCARD-the-band-off-the-last-line",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "band: affixBand(item, item.affixes.indexOf(line)),",
-    "new": "band: affixBand(item, item.affixes.length - 1),",
+    "old": "affixBand(item, item.affixes.indexOf(rolled))",
+    "new": "affixBand(item, item.affixes.length - 1)",
     "tests": [
       "test/ui/techcard1.test.js"
     ]
@@ -354,8 +354,8 @@
   {
     "name": "TECHCARD-the-hud-frame-off-blue",
     "file": "src/ui/enhanced/enhancedHud.js",
-    "old": "const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR\n  : setById",
-    "new": "const statSetShade = (tile) => (false ? TECH_CHIP_COLOUR\n  : setById",
+    "old": "const statSetShade = (tile) => (isTechniqueTile(tile) ? TECH_CHIP_COLOUR :",
+    "new": "const statSetShade = (tile) => (false ? TECH_CHIP_COLOUR :",
     "tests": [
       "test/ui/techcard1.test.js"
     ]

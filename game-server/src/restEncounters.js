@@ -23,6 +23,7 @@ import { ledStandRefusal } from './ledFoes.js';
 import { allyRecord, heldOnSide } from './heldBlows.js';
 import { namedFoeLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
+import { grantedPay } from '../../src/net/standGrant.js';
 import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
@@ -44,6 +45,8 @@ export const ASKER_STANDING_MAX = 2;
 export const ASKED_STANDING_MAX = 8;
 /** The most foes one account asks a room to stand in ASKED_WINDOW_MS while its body stays put (asksAllowed). */
 export const ASKED_PER_WINDOW = 12;
+/** And in a room with no walls, where the largest pack a page stands in one turn is twice a walled room's. */
+export const LED_ASKED_PER_WINDOW = ASKED_PER_WINDOW + ASKED_STANDING_MAX;
 export const ASKED_WINDOW_MS = 10_000;
 /** How far outside the room's walls an asked foe's feet may be named, in metres. */
 export const ASKED_BOUNDS_SLACK_M = 10;
@@ -82,8 +85,8 @@ export const ASKED_RENEW_M = 120;
  */
 export const ASKED_MOVING_SETS = 2;
 /**
- * How many foes one account may ask a room to stand in ASKED_WINDOW_MS: ASKED_PER_WINDOW, and in a room with no
- * walls (`led`) LED_ASKED_STANDING_MAX more for each ASKED_RENEW_M its body moved across the ground since the first
+ * How many foes one account may ask a room to stand in ASKED_WINDOW_MS: ASKED_PER_WINDOW, or in a room with no
+ * walls (`led`) LED_ASKED_PER_WINDOW and LED_ASKED_STANDING_MAX more for each ASKED_RENEW_M its body moved across the ground since the first
  * of the window's asks (`lately`, the oldest first) that knew where it stood, to `feet`, where the server believes it
  * stands now, up to ASKED_MOVING_SETS sets. A body that stands still, or walks back and forth, asks for no more.
  * @param {boolean} led @param {{ at: number, feet: number[] | null }[]} lately @param {ArrayLike<number> | null} feet
@@ -91,9 +94,10 @@ export const ASKED_MOVING_SETS = 2;
  */
 export function asksAllowed(led, lately, feet) {
   const from = led && feet ? lately.find((s) => s.feet)?.feet : null;
-  if (!from || !feet) return ASKED_PER_WINDOW;
+  const still = led ? LED_ASKED_PER_WINDOW : ASKED_PER_WINDOW;
+  if (!from || !feet) return still;
   const sets = Math.min(ASKED_MOVING_SETS, Math.hypot(feet[0] - from[0], feet[2] - from[2]) / ASKED_RENEW_M);
-  return ASKED_PER_WINDOW + Math.floor(sets * LED_ASKED_STANDING_MAX);
+  return still + Math.floor(sets * LED_ASKED_STANDING_MAX);
 }
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
@@ -487,6 +491,8 @@ export class RestEncounters {
     const ranked = !!ask.revenant && ask.revenant.named !== true && isClassEnemyId(ask.t);
     const dungeon = led && named == null && !ranked && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
+    const pay = grantedPay(ask.grant);
+    if (pay < 1) record.packPay = pay;
     // A raid's leader, the season's Colossus, a staff event's mini boss and a spawner's side are marks too, worn by
     // the same rule.
     const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true, side: ask.side ?? null };

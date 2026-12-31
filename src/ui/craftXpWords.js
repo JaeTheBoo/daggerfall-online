@@ -37,20 +37,13 @@
 // whatever the units' origins (recipeLaw firstCraftPays). The box reads that count (`silver`: profPages.js silverOf),
 // and every line names the wall as silver.
 //
-// FIRST-BUDGET (SaberGGaming's report, 2026-10-25: Provisioning is slow; the owner, asked: "Match Smithing's pace"): A
-// FIRST-MAKE'S XP IS ITS TRACK'S SHARE (net/recipeLaw.js FIRST_MAKE_SHARE - firstCraftXp, workFirstXp), no longer a flat
-// 500 every track: Smithing's 500, Outfitting's 518, Building's 1,832, Provisioning's 3,171 (SMITH-RRI's rerun) - each
-// the least that brings its track to Master in Smithing's crafts - and every line below says the recipe's own. The share
-// says how much a first pays, CLOTH-GEMS whether. bible/06-Systems/Professions-Arc.md 52.
+// A first-make's XP is its track's share (net/recipeLaw.js FIRST_MAKE_SHARE - firstCraftXp, workFirstXp), and every line
+// below says the recipe's own. The share says how much a first pays; the wall above says whether.
 import { t, intlLocale } from '../systems/textManager.js';
 import { craftXp, firstCraftPays, counterMade, firstCraftXp, workFirstXp, masonXp } from '../net/recipeLaw.js';
-import {
-  creditedXp,
-  professionName,
-  JOURNEYMAN_RANK,
-  CRAFTS_ABOVE_JOURNEYMAN,
-  MASON_RECIPES,
-} from '../net/professionLaw.js'; // FIRST-BUDGET: the bench's two works, each its first's share
+import { REFINE_XP } from '../net/specialGemLaw.js';
+import { creditedXp, professionName, JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN, smeltXp } from '../net/professionLaw.js';
+import { material } from '../net/nodeLaw.js';
 import { scaleXp } from '../net/firmament/firmamentLaw.js';
 
 /** @typedef {{ limit?: { cap: number, room: number, by: string[], rank: number, held?: boolean, choose?: boolean }|null, pct?: number }} CraftPay */
@@ -201,36 +194,74 @@ export const dishFirstLine = (r, profession, pay = {}, clean = 0, owed = null) =
             )
         : '');
 
+/** What combining gems once pays, on the jeweler's Combine tab. @param {{ unitXp: number }} work @param {string} profession the track's name @param {CraftPay} [pay] */
+export function combineXpLine({ unitXp }, profession, pay = {}) {
+  const xp = scaleXp(unitXp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.combine.xp', '{xp} {profession} experience for every three gems.', { xp, profession })
+  );
+}
+
+/** What a try for a socket pays, on its page: the same whether it works or fails. @param {{ xp: number }} attempt
+ *  @param {string} profession @param {CraftPay} [pay] */
+export function socketXpLine(attempt, profession, pay = {}) {
+  const xp = scaleXp(attempt.xp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.sockets.xp', 'A try pays {xp} {profession} experience, whether it works or fails.', { xp, profession })
+  );
+}
+/** What making a Socket Kit pays, on its page. @param {{ xp: number }} attempt @param {string} profession @param {CraftPay} [pay] */
+export function socketKitXpLine(attempt, profession, pay = {}) {
+  const xp = scaleXp(attempt.xp, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) || t('prof.kits.xp', '{xp} {profession} experience for each kit.', { xp, profession })
+  );
+}
+/** What opening an Unknown Gem pays, on its page. @param {string} profession @param {CraftPay} [pay] */
+export function refineXpLine(profession, pay = {}) {
+  const xp = scaleXp(REFINE_XP, pay.pct ?? 0);
+  return (
+    capLine(profession, pay, xp) ||
+    t('prof.refine.xp', '{xp} {profession} experience for each Unknown Gem.', { xp, profession })
+  );
+}
+
 /**
- * The mason's bench's works' first-time line: the first cut and the first mix each lay on their first's XP (FIRST-BUDGET:
- * Building's first-make share, each work's, workFirstXp - the service's, keyed by the work, professions.js smeltAtForge;
- * both works pay it, and pay the same, FACT, pinned). CRAFT-LIMIT-SAID: the limit's line in its place where the track
- * cannot take a first clean work of one unit.
- * @param {number} rank @param {string} profession @param {CraftPay} [pay] @param {{ cut: boolean|null, mix: boolean|null }|null} [owed]
+ * What refining a good pays, in its box: the work's experience, and a mason's work's first-time bonus while it is owed.
+ * '' for a work that pays none.
+ * @param {any} work a work of net/professionLaw.js @param {number} count @param {number} rank its track's
+ * @param {string} profession the track's name @param {CraftPay} [pay] @param {boolean|null} [owed]
  */
-export const masonWorksFirstLine = (rank, profession, pay = {}, owed = null) =>
-  capLine(
-    profession,
-    pay,
-    scaleXp(masonXp(1, rank, { clean: true }), pay.pct ?? 0) +
-      (owed && owed.cut === false && owed.mix === false ? 0 : workFirstXp(MASON_RECIPES[0])),
-  ) ||
-  (owed && owed.cut !== null && owed.mix !== null
-    ? t(
-        'prof.page.mason.worksOwed',
-        'First-time bonus, {more, number} {profession} experience each: first cut {cut, select, owed {still to earn} other {made}}, first mix {mix, select, owed {still to earn} other {made}}.',
-        {
-          more: workFirstXp(MASON_RECIPES[0]),
-          profession,
-          cut: owed.cut ? 'owed' : 'made',
-          mix: owed.mix ? 'owed' : 'made',
-        },
-      )
-    : t(
-        'prof.page.mason.worksFirst',
-        'Your first cut and your first mix each earn {more, number} more {profession} experience.',
-        { more: workFirstXp(MASON_RECIPES[0]), profession },
-      ));
+export function refiningXpLine(work, count, rank, profession, pay = {}, owed = null) {
+  if (!work.xp) return '';
+  const earns = (/** @type {boolean} */ clean) =>
+    scaleXp(
+      work.act ? masonXp(count, rank, { clean }) : smeltXp(material(work.out)?.tier ?? 0, count, rank),
+      pay.pct ?? 0,
+    );
+  const xp = earns(false);
+  const more = owed === true ? workFirstXp(work) : 0;
+  const limited = capLine(profession, pay, earns(true) + more); // the most it can earn, clean where a chisel works it
+  if (limited) return limited;
+  if (more > 0)
+    return t('prof.page.craft.xpOwed', '{xp} {profession} experience, plus a {more, number} first-time bonus.', {
+      xp,
+      profession,
+      more,
+    });
+  if (owed === false)
+    return t(
+      'prof.page.craft.xpMade',
+      '{xp} {profession} experience. You have made this before, so no first-time bonus.',
+      {
+        xp,
+        profession,
+      },
+    );
+  return t('prof.works.xp', '{xp} {profession} experience.', { xp, profession });
+}
 
 /**
  * The craft's word's XP, from the service's answer (professions.js craftAnswer - `xp` as credited, `first` whether this

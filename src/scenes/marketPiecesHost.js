@@ -69,9 +69,11 @@ export function createMarketPieces(host) {
    *  quality first. */
   const commissionPieces = (c) => {
     const named = Array.isArray(c.eligible) ? new Map(c.eligible.map((e, i) => [e.provenance, i])) : null;
-    // AUDIT 31 L8: the law's own test of a piece that answers it (writLaw commissionFilledBy), never its clause restated
+    // AUDIT 31 L8: the law's own test of a piece that answers it (writLaw commissionFilledBy), never its clause restated.
+    // The gems a piece was made with are the service's to know: a commission that asks some takes only the pieces it named.
+    const asked = named ? { ...c, gems: [] } : c;
     const answers = (it) => (!named || named.has(it.provenance))
-      && commissionFilledBy(c, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null }) && wearOf(it) === WEAR_WHOLE;
+      && commissionFilledBy(asked, { recipe: pieceOfRecipe(it, c.recipe) ? c.recipe : null, quality: it.quality ?? null }) && wearOf(it) === WEAR_WHOLE;
     const out = marketPieces()
       .filter((p) => answers(p.item))
       .sort((a, b) => (named ? named.get(a.item.provenance) - named.get(b.item.provenance) : (a.item.quality ?? 0) - (b.item.quality ?? 0)))

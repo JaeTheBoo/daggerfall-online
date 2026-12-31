@@ -297,7 +297,8 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   toldPower(rat);
   pool.damageFoe(rat, 3, null, null, { fromPlayer: true, kind: 'spell' });
   assert.deepEqual(S.sent.slice(powered), [{ t: 'hit', i: 1, xs: 1, kind: 'spell', dmg: 3, wy: 4 }]);
-  assert.equal(rat.entity.health, 24);
+  assert.equal(S.host.blow({ t: 'blow', i: 1, xs: 1, d: 3 }), true, 'the server\'s answer to a told number is taken');
+  assert.equal(rat.entity.health, 24, 'and lands nothing: the record brings that health');
   // the server's health is never raised by the stream, and a death it calls is a death here
   S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
   assert.equal(rat.entity.health, 24, 'a record from before raises nothing');

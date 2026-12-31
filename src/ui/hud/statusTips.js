@@ -93,6 +93,12 @@ function shieldSplitWords(entry) {
   });
 }
 
+/** What the card calls the tile of a power that no set of gear gives, by where it comes from. */
+const SET_TILE_WORDS = Object.freeze({
+  technique: () => 'Weapon technique',
+  martial: () => 'Specialization',
+  gem: () => t('status.gem', 'Special gem'),
+});
 /** The words for a tile's frame kind. */
 export const TIP_KIND_WORDS = Object.freeze({
   buff: 'Buff',
@@ -353,7 +359,7 @@ export function statusTip(tile, entity, extra = {}) {
     lines.push(tile.recovering ? 'Recovering.' : 'Active.');
     return {
       title,
-      meta: tile.set === 'technique' ? 'Weapon technique' : tile.set === 'martial' ? 'Specialization' : meta,
+      meta: SET_TILE_WORDS[tile.set]?.() ?? meta,
       lines,
       foot: tile.foot ? (tile.recovering ? `Ready in ${tile.foot}` : tile.foot) : null,
     }; // RPT1026-PROGRESS: a martial path's passive

@@ -26,10 +26,12 @@
 //   systems/chopAct.js; the Wood-Axe draws DFU's War Axe in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
 import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
 import { createChopAct } from '../systems/chopAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -38,6 +40,10 @@ import { getPref } from '../systems/uiPrefs.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { JUNGLE_MEASURES, FOOT_TOP } from '../world/jungle/jungleModels.js';   // AUDIT BANTHA1 TREE-3: a jungle tree's mark
 import { insideRocks, TREE_RECORDS, isTreeRecord, FOREST } from '../world/terrain/terrainNature.js';   // NODE-CLEAR: the rock check's one home; FOREST1: and the Tree records', and what the woods are
+import { AMBER_TREE } from '../net/gemNodes.js';
+import { standAmberTrees } from './amberTrees.js';
+import { gemNodeName, gemNodeVerb } from '../systems/professions/gemNodeWords.js';
+import { GEM_MARK } from '../ui/nodeMarks.js';
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 
 /** World of Daggerfall's Tree records (FOREST1: their home is world/terrain/terrainNature.js, where the forests read them). */
@@ -79,38 +85,48 @@ const CHOP_FRAMES = 5;
 export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', frame: Math.min(CHOP_FRAMES - 1, Math.floor((1 - swing) * CHOP_FRAMES)) } : { state: 'Idle', frame: 0 });
 
 /**
- * A PIXEL'S TREES AS THE CLIENT STANDS THEM: the law's trees of the day, each at the unclaimed forest tree flat nearest
- * its law point - `{ key, what: 'tree', slot, tier, material, rare, flat, local, lift }`, `local` pixel-local metres,
- * `flat` the forest flat it is (`{ id, group, i, x, y, z }`). A pixel whose forest holds no tree flat stands none.
- * NODE-CLEAR: never a flat inside a rock piece (`rocks`, the pixel's) - the next outside.
+ * A FOREST'S TREES, TAKEN ONE AT A TIME: answers `(x, z) => flat`, the tree flat nearest a pixel-local place that no node
+ * has taken, or null when none is left. One node a flat, whichever law stood it.
+ * NODE-CLEAR: never a flat inside a rock piece (`rocks`), where no look reaches it - the next outside.
  * FOREST1: under Real forests a flat carries how wooded its tile is (`wood`), and the trees stand at the woods' own
  * (FOREST.woods and over) where the pixel has any. DFU's scatter carries no `wood`: any flat of it may be taken.
- * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
- * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
- *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
- *   rocks?: number[][] }} p
+ * @param {{ forest?: { trees: Array<{ id: number, x: number, z: number, wood?: number }> }|null, rocks?: number[][] }} ground
  */
-export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [] }) {
-  const out = [];
+export function treeClaims({ forest = null, rocks = [] }) {
   const all = forest?.trees ?? [];
-  if (!WOOD_TABLES[climate] || !all.length) return out;
   const woods = all.filter((f) => (f.wood ?? 0) >= FOREST.woods);   // FOREST1 (F3)
-  // NODE-CLEAR (AUDIT 2026-10-01 part four): never a tree inside a rock piece, where no look reaches it - asked once a
-  // flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
+  // asked once a flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 24 trees a day over its ~5,400 tree flats)
   const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
   const claimed = new Set();
-  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
-    const lx = t.u * TERRAIN_SIZE, lz = t.v * TERRAIN_SIZE;
+  return (x, z) => {
     let best = null, bestD = Infinity;
     for (const f of flats) {
       if (claimed.has(f.id)) continue;
-      const d = (f.x - lx) ** 2 + (f.z - lz) ** 2;
+      const d = (f.x - x) ** 2 + (f.z - z) ** 2;
       if (d < bestD) { bestD = d; best = f; }
     }
+    if (best) claimed.add(best.id);
+    return best;
+  };
+}
+
+/**
+ * A PIXEL'S TREES AS THE CLIENT STANDS THEM: the law's trees of the day, each at the unclaimed forest tree flat nearest
+ * its law point - `{ key, what: 'tree', slot, tier, material, rare, flat, local, lift }`, `local` pixel-local metres,
+ * `flat` the forest flat it is (`{ id, group, i, x, y, z }`). A pixel whose forest holds no tree flat stands none.
+ * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
+ * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js), the axe's Rare spawns with it.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean, rareShare?: number,
+ *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
+ *   rocks?: number[][], claim?: (x: number, z: number) => any }} p `claim` the forest's, where another law takes trees of it too
+ */
+export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, rareShare = 0, forest = null, rocks = [], claim = treeClaims({ forest, rocks }) }) {
+  const out = [];
+  if (!WOOD_TABLES[climate]) return out;
+  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle, rareShare })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
+    const best = claim(t.u * TERRAIN_SIZE, t.v * TERRAIN_SIZE);
     if (!best) break;
-    claimed.add(best.id);
     out.push({
       key: nodeKey({ kind: 'tree', x: px, y: py, day, slot: t.slot, w }), what: 'tree', slot: t.slot, tier: t.tier, material: t.material,
       rare: t.rare, flat: best, local: [best.x, best.y, best.z], lift: TRUNK_LIFT,
@@ -168,7 +184,7 @@ export function sinkFelled(forest, sunk, renderer) {
  *  cap - a tree is felled once a character a day, and that is the whole of the day's bound. */
 export function treePlan({ node, taken, counting, rank, axe, storesFull, lumberjack = false, fullWords = 'Stores full' }) {   // BAG1: `fullWords` the book's
   const name = materialLabel(node.material).replace(/ Log$/, '');
-  const verb = `Chop ${name}`;
+  const verb = node.what === AMBER_TREE ? gemNodeVerb(node) : `Chop ${name}`;
   const rankWord = `Logging ${rank} - ${chopsFor(node.tier, lumberjack)} chops`;   // AUDIT 30 A8: a Lumberjack's two fewer, as the act counts them
   if (taken || counting) return { harvest: 'logs', verb, rest: 'felled today', ready: false };
   if (!tierOpen(rank, node.tier)) return { harvest: 'logs', verb, rest: `needs Logging ${TIER_RANKS[node.tier - 1]}`, ready: false, needsRank: TIER_RANKS[node.tier - 1] };
@@ -177,8 +193,8 @@ export function treePlan({ node, taken, counting, rank, axe, storesFull, lumberj
   return { harvest: 'logs', verb, rest: rankWord, ready: true };
 }
 
-/** A tree's name, by the wood it gives ("Oak Tree"): the menu's title, and its own mark on the Overworld. */
-const treeNodeName = (tree) => `${materialLabel(tree.material).replace(/ Log$/, '')} Tree`;
+/** A tree's name, by the wood it gives ("Oak Tree") or its Amber: the menu's title, and its own mark on the Overworld. */
+const treeNodeName = (tree) => (tree.what === AMBER_TREE ? gemNodeName(tree) : `${materialLabel(tree.material).replace(/ Log$/, '')} Tree`);
 
 /**
  * LOGGING'S KIND in the gathering host: the trees, their stumps, the plan, the act, the fall.
@@ -206,12 +222,15 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
   return {
     id: 'tree',
     professions: Object.freeze(['logging']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, entry, near }) {
       if (seed === null) return [];   // the character's home rolled no trees here: the forest stands whole
-      return standTrees({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR; AUDIT TESA II J5
+      const claim = treeClaims({ forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR
+      const law = { px, py, day, seed, w, tables, rareShare: spawnShareFor(shares, 'tree'), climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, claim };   // AUDIT TESA II J5
+      const nodes = standTrees(law);
+      return book.regional?.gemVeinsOpen?.() ? [...nodes, ...standAmberTrees({ ...law, forest: entry.forest ?? null, lift: TRUNK_LIFT })] : nodes;
     },
-    /** A standing tree is the forest's own flat: the node adds none. */
-    flatsOf: () => [],
+    /** A standing tree is the forest's own flat: the node adds none, but an Amber Tree its drops. */
+    flatsOf: (n) => n.drops ?? [],
     /** A felled tree's stump, where the archive has one. */
     goneFlatsOf(n, entry) {
       const f = entry?.forest;
@@ -240,6 +259,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     nodeName: treeNodeName,
     overworldOne: treeNodeName,
+    ownMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),
     plan(n, { entity, rank, specs }) {
       const plan = treePlan({
         node: n, taken: book.taken(n.key, 'logs'), counting: book.counting(n.key, 'logs'), rank: rank('logging'),
@@ -251,10 +271,12 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     start(n, plan, { entity, rank, specs }) {
       const refusal = foragingActRefusal(FT.WoodAxe);
       if (refusal) return { refused: refusal };
+      const help = actHelp(entity, 'tree');
       return {
         act: createChopAct({
           tier: n.tier, rank: rank('logging'), lumberjack: specs('logging')[50] === 'lumberjack',
-          band: woodAxeBand({ intelligence: liveStat(entity, 'intelligence'), strength: liveStat(entity, 'strength') }),
+          band: woodAxeBand({ intelligence: liveStat(entity, 'intelligence'), strength: liveStat(entity, 'strength') }) + help.steady,
+          haste: help.haste,
           gentle: getPref('gentleActs') === true,
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.WoodAxe), profession: 'logging', label: '',

@@ -1,7 +1,7 @@
 // @ts-check
-// CRAFT-HALL (2026-10-26): what a crafter needs to see while working - a track's progress bar, which first-time bonuses
-// are spent or still owed, and what raises each track. Pure functions over the professions book's state; profPages.js
-// draws them. bible/06-Systems/Professions-Arc.md section 56.
+// What a crafter needs to see while working: the stations of each craft, a track's progress bar, whether a first-time
+// bonus is spent or still owed, and what raises each track. Pure functions over the professions book's state. The craft
+// windows (profPages.js) and the Professions page (professionsPage.js) draw them.
 import {
   PROFESSIONS,
   trackXpForRank,
@@ -13,8 +13,6 @@ import {
   smeltXp,
   herbXpTier,
   haulTier,
-  WORK_RECIPES,
-  workOpen,
   HIDES,
   tierOpen,
   craftLimitOf,
@@ -32,15 +30,14 @@ import {
   CRAFT_XP_PER_TIER,
 } from '../../net/recipeLaw.js';
 import { DISENCHANT_XP } from '../../net/alchemyLaw.js';
-import { MIX_XP, mixEffectTier } from '../../net/mixLaw.js';
-import { mixEffectName } from '../../systems/mixShown.js';
+import { MIX_XP } from '../../net/mixLaw.js';
 import { material, VEIN_TABLES, dungeonVeinTable, WOOD_TABLES, PINE_WOOD } from '../../net/nodeLaw.js';
 import { REGIONAL_MATERIALS } from '../../net/regionalNodes.js';
 import { MOTHERLODE_TIER } from '../../net/motherlodeLaw.js';
 import { CLIMATES } from '../../formats/mapsTables.js';
-import { t, intlLocale } from '../../systems/textManager.js';
+import { t } from '../../systems/textManager.js';
 
-/** The track each station raises, keyed as profPages.js STATION_TILES. */
+/** The track each station raises, keyed as profPages.js STATIONS. */
 export const STATION_TRACKS = Object.freeze({
   forge: trackOf('smithing'),
   anvil: trackOf('smithing'),
@@ -54,7 +51,12 @@ export const STATION_TRACKS = Object.freeze({
   alchemy: trackOf('alchemy'),
   enchant: trackOf('enchanting'),
 });
-/** The six crafts, in the Professions page's order. */
+/** The stations of a craft, a key of STATION_TRACKS each, in the order its window shows them. @param {string} craft */
+export const stationsOf = (craft) =>
+  Object.keys(STATION_TRACKS).filter(
+    (station) => STATION_TRACKS[/** @type {keyof typeof STATION_TRACKS} */ (station)] === craft,
+  );
+/** The seven crafts, in the Professions page's order. */
 export const CRAFT_TRACKS = Object.freeze(PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id));
 
 const tableTop = (/** @type {string[]} */ keys) => Math.max(0, ...keys.map((k) => material(k)?.tier ?? 0));
@@ -111,21 +113,6 @@ export function madeShown(made, tracks) {
 }
 const closedTo = (made, track) => !!made?.closed?.includes(trackOf(track));
 
-/** A track's first-time bonuses: `{ all, spent, share, closed }`, `share` what one pays at `rank` (Alchemy's moves with
- *  it). Null when the service has not said what was made; `all` 0 for Enchanting, which has none.
- *  @param {any} made @param {string} track @param {number} [rank] */
-export function firstStanding(made, track, rank = 0) {
-  const keys = firstMakesOf(track);
-  if (!keys.length) return { all: 0, spent: 0, share: 0, closed: false };
-  const spent = firstMakesSpent(made, track);
-  if (!spent) return null;
-  return {
-    all: keys.length,
-    spent: spent.size,
-    share: firstPayOf(track, rank),
-    closed: closedTo(made, track),
-  };
-}
 /** Whether a first-time bonus is still owed: true, false, or null when unknown, not this track's, or its craft closed. */
 export function firstOwed(made, key, track) {
   if (!key || !firstMakesOf(track).includes(key) || closedTo(made, track)) return null;
@@ -134,43 +121,6 @@ export function firstOwed(made, key, track) {
 }
 export const recipeFirstOwed = (made, r) => (!r ? null : firstOwed(made, firstCraftKey(r), r.profession));
 export const workFirstOwed = (made, w) => (!w?.xp ? null : firstOwed(made, w.id, w.xp));
-
-const KIN_OF = new Map();
-for (const r of RECIPES) KIN_OF.set(firstCraftKey(r), [...(KIN_OF.get(firstCraftKey(r)) ?? []), r]);
-/**
- * The owed first-time bonuses the rank can make now, highest grade first: `{ key, name, tier, kinds }`, `kinds` being
- * the materials it can be made of at that grade. Empty when what was made is unknown.
- * @param {any} made @param {string} track @param {number} rank @param {any} [specs] @param {(key: string) => string} [nameOf]
- */
-export function owedOpenFirsts(made, track, rank, specs = null, nameOf = (k) => k) {
-  const spent = firstMakesSpent(made, track);
-  if (!spent || closedTo(made, track)) return [];
-  /** @type {{ key: string, name: string, tier: number, kinds: string[] }[]} */
-  const out = [];
-  for (const key of firstMakesOf(track)) {
-    if (spent.has(key)) continue;
-    const kin = KIN_OF.get(key) ?? [];
-    if (kin.length) {
-      const open = kin.filter((r) => recipeOpen(r, rank, specs));
-      if (open.length)
-        out.push({
-          key,
-          name: open[0].pattern,
-          tier: open[0].tier,
-          kinds: [...new Set(open.map((r) => r.madeOf).filter(Boolean))],
-        });
-      continue;
-    }
-    const w = WORK_RECIPES.find((x) => x.id === key);
-    if (w) {
-      if (workOpen(w, rank)) out.push({ key, name: nameOf(w.out), tier: /** @type {any} */ (w).tier ?? 1, kinds: [] });
-      continue;
-    }
-    const tier = mixEffectTier(key); // an effect a mix finds, where two kept ingredients carry it
-    if (tier != null) out.push({ key, name: mixEffectName(key), tier, kinds: [] });
-  }
-  return out.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
-}
 
 /**
  * What raises a track at a rank, as `[act, figure]` rows. Every figure comes from the law the service pays by, at the
@@ -227,10 +177,7 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
       rows.push([t('prof.hall.src.haul', 'Hauling a net'), harvest(haulTier(rank))]);
       break;
     case 'smithing':
-      rows.push([
-        t('prof.hall.src.anvil', "A piece at the anvil or jeweler's bench"),
-        piece(['smithing', 'jewelcrafting']),
-      ]);
+      rows.push([t('prof.hall.src.anvilOnly', 'A piece at the anvil'), piece(['smithing'])]);
       rows.push([t('prof.hall.src.firstPiece', 'Your first piece at each grade'), first()]);
       rows.push([t('prof.hall.src.smelt', 'Smelting an ingot'), at(smeltXp(top, 1, rank), top)]);
       rows.push([
@@ -238,6 +185,10 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
         t('prof.hall.src.temper', "The piece's craft XP"),
       ]);
       rows.push([t('prof.hall.src.kitWrit', 'Guild writ for Repair Kits'), twice()]);
+      break;
+    case 'jewelcrafting':
+      rows.push([t('prof.hall.src.jeweler', "A piece at the jeweler's bench"), piece(['jewelcrafting'])]);
+      rows.push([t('prof.hall.src.firstPiece', 'Your first piece at each grade'), first()]);
       break;
     case 'building':
       rows.push([t('prof.hall.src.bench', 'A piece at the workbench'), piece(['carpentry'])]);
@@ -298,7 +249,6 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
           tier: top,
         }),
       ]);
-      rows.push([t('prof.hall.src.noFirst', 'First-time bonuses'), t('prof.hall.src.noFirstXp', 'None')]);
       break;
     default:
       break;
@@ -330,23 +280,6 @@ export function gradeNote(track, rank) {
     { per, top },
   );
 }
-/** "First-time bonuses: 12 of 221 made (+500 XP each)"; Enchanting's "No first-time bonuses"; a closed craft's no pay;
- *  '' when unknown. */
-export function firstsLine(standing) {
-  if (!standing) return '';
-  if (!standing.all) return t('prof.hall.firsts.none', 'No first-time bonuses');
-  if (standing.closed)
-    return t(
-      'prof.hall.firsts.closed',
-      'First-time bonuses: {spent, number} of {all, number} made. This craft can rise no further, so they pay nothing.',
-      standing,
-    );
-  return t(
-    'prof.hall.firsts.line',
-    'First-time bonuses: {spent, number} of {all, number} made (+{share, number} XP each)',
-    standing,
-  );
-}
 /** A card's mark: "First-time bonus" when owed, "Made before" when spent, '' when unknown. */
 export const firstBadge = (owed) =>
   owed === true
@@ -354,23 +287,3 @@ export const firstBadge = (owed) =>
     : owed === false
       ? t('prof.hall.badge.made', 'Made before')
       : '';
-/** Past this many materials (a jewel's grade has 41 gems) a name gives the count instead of the list. */
-export const OWED_KINDS_MAX = 4;
-/** "Longsword, grade 6 (Adamantium, Ebony, Orcish, or Warforged)" or "Amulet, grade 3 (any of 41 kinds)". */
-export function owedName(f) {
-  if (f.kinds.length > OWED_KINDS_MAX)
-    return t('prof.hall.owed.many', '{name}, grade {tier} (any of {n, number} kinds)', {
-      name: f.name,
-      tier: f.tier,
-      n: f.kinds.length,
-    });
-  let kinds = f.kinds.join(', ');
-  try {
-    kinds = f.kinds.length ? new Intl.ListFormat(intlLocale(), { type: 'disjunction' }).format(f.kinds) : '';
-  } catch {
-    /* the plain list */
-  }
-  return kinds
-    ? t('prof.hall.owed.kinds', '{name}, grade {tier} ({kinds})', { name: f.name, tier: f.tier, kinds })
-    : t('prof.hall.owed.name', '{name}, grade {tier}', { name: f.name, tier: f.tier });
-}

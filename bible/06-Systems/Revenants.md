@@ -50,6 +50,10 @@ revenants: mending, warding, warcry, siphon, barrage, nova; `revenantArts.js`), 
 Tamriel's provinces to bring back loot, materials or gold (`revenantErrands.js`), and grows its own sky of stars to
 level 20 (`revenantStars.js`, drawn in the sky window).
 
+**What the player's gear gives them** (`src/systems/revenant/swornGifts.js`). Sworn Might, Sworn Element and Sworn Bond
+on worn accessories make a sworn one stronger, add an element to its hits, and shorten its rest and its losses of
+loyalty (`Support-Affixes.md`).
+
 **Keeping.** The record lives in the save's per-mod slot `Revenant` and in app storage `dagger.revenant.<characterId>`
 (an offline death saves nothing, and a death is what makes one), merged per record by revision. The page keeps the
 newest 12 slain; older ones become tombstones (at most 200) so an older save never raises them.
@@ -106,6 +110,7 @@ champion foes it stands on, and the encounter roll it takes a share of. Every ru
 - `src/systems/revenant/revenantGear.js`, `revenantArts.js`, `revenantErrands.js`, `revenantStars.js` - the sworn
 - `src/systems/revenant/swornStrength.js` - a sworn one's rank, stars, loyalty and kit on its body, one rule for the
   page and the game server (`11-Multiplayer/Server-Combat.md`)
+- `src/systems/revenant/swornGifts.js` - what the player's worn gear gives it; `test/systems/revenant/sworngifts.test.js`
 - `src/systems/revenant/errandRoad.js`, `errandList.js`, `errandServed.js`, `src/net/realm/errandBook.js` - an errand
   booked and paid by the home; `test/server/errand_played.test.js`
 - `src/systems/revenant/revenantFeud.js`, `revenantVoice.js`, `revenantPersonality.js` - memory and voice

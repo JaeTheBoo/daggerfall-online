@@ -5,7 +5,7 @@
 // the version in force (regionalVersions.js). An entry's weight scales its part of its tier's weight, or a herb's of
 // its rarity's (commonDraws.js). Pure: both ends read it through nodeLaw.js.
 import { CLIMATES } from '../formats/mapsTables.js';
-import { minedMaterial, SMELT_RECIPES } from './professionLaw.js';
+import { minedMaterial, SMELT_RECIPES, ZINC } from './professionLaw.js';
 import { COMMON_TIER_MOST, COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from './commonDraws.js';
 import { HERB_LANDS, growsEverywhere } from './herbLands.js';
 
@@ -27,11 +27,11 @@ export const HERB_TABLES = Object.freeze({
  *  The rarer ores are the regions' (regionalNodes.js); the deep veins are the dungeons' (nodeLaw.js DUNGEON_VEINS). */
 export const VEIN_TABLES = Object.freeze({
   [CLIMATES.Woodlands]: row('metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone'),
-  [CLIMATES.MountainWoods]: row('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead'),
+  [CLIMATES.MountainWoods]: row('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead', ZINC.key),
   [CLIMATES.Mountain]: row('metal:iron', 'metal:silver', 'metal:gold'),
-  [CLIMATES.HauntedWoodlands]: row('metal:iron', 'metal:lead', 'metal:mercury'),
+  [CLIMATES.HauntedWoodlands]: row('metal:iron', 'metal:lead', 'metal:mercury', ZINC.key),
   [CLIMATES.Swamp]: row('metal:iron', 'metal:mercury', 'metal:sulphur'),
-  [CLIMATES.Rainforest]: row('metal:iron', 'metal:copper', 'metal:gold'),
+  [CLIMATES.Rainforest]: row('metal:iron', 'metal:copper', 'metal:gold', ZINC.key),
   [CLIMATES.Subtropical]: row('metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur'),
   [CLIMATES.Desert]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
   [CLIMATES.Desert2]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
@@ -143,4 +143,20 @@ export function commonTablesOf(raw) {
   if (!saved || typeof saved !== 'object') return null;
   const [vein, tree, herb] = COMMON_KINDS.map((kind) => savedKind(kind, saved[kind]));
   return vein && tree && herb ? /** @type {CommonTables} */ (Object.freeze({ vein, tree, herb })) : null;
+}
+
+/**
+ * Tables staff saved before Zinc was in the ground, with it added to the climates where the code's own have it: without
+ * this no vein would give any until somebody saved the tables again.
+ * @param {CommonTables} tables @returns {CommonTables}
+ */
+export function withZinc(tables) {
+  const isZinc = (/** @type {CommonMaterial} */ entry) => entry.material === ZINC.key;
+  const vein = Object.fromEntries(
+    Object.entries(tables.vein).map(([climate, list]) => {
+      const missing = list.some(isZinc) ? [] : COMMON_DEFAULTS.vein[Number(climate)].filter(isZinc);
+      return [climate, missing.length ? Object.freeze([...list, ...missing]) : list];
+    }),
+  );
+  return Object.freeze({ ...tables, vein: Object.freeze(vein) });
 }

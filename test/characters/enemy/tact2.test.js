@@ -247,7 +247,7 @@ test('TACT2: the motor and the attack read the brain - the step, the stand, the 
   assert.match(m, /if \(this\._tacDir\) \{ this\._tacDir = null; this\._tacBlocked = true; this\.moving = false; \}[^\n]*\n\s*else this\._detourIfDue\(dir2d\);/);
   const a = rd('src/characters/enemy/enemyAttack.js');
   assert.match(a, /if \(ai\._tacStrike === false\) continue;/);
-  assert.match(a, /&& ai\._tacShoot !== false && this\.rolls\(\) < BOW_SHOT_CHANCE\)/);
+  assert.match(a, /&& ai\._tacShoot !== false && this\.rolls\(\) < BOW_SHOT_CHANCE \* pace\)/);
   assert.match(a, /ai\._tacSwung = \(ai\._tacSwung \?\? 0\) \+ 1;/);
   const c = rd('src/characters/enemy/enemyCasting.js');
   assert.match(c, /if \(ai\._tacShoot === false\) continue;/);

@@ -13,7 +13,7 @@ import { holdPieces } from '../realmSeat.mjs';   // INT19: a crafted piece lists
 import { bodyKey } from '../../src/net/nodeLaw.js';
 import { xpForRank, harvestXp, HIGH_HIDES_PER_DAY } from '../../src/net/professionLaw.js';
 import { craftXp } from '../../src/net/recipeLaw.js';
-import { readProductRecord, verifyProductRecord } from '../../src/net/productRecord.js';
+import { readProductRecord, verifyProductRecord, MINT_VERSION } from '../../src/net/productRecord.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 
@@ -68,7 +68,7 @@ async function stand(extra = {}) {
 const skin = (who, foe, extra = {}) => ({
   character: who.character, node: bodyOf(), kind: 'hide', foe, act: { clean: false, torn: false }, at: _now - 2, rid: rid(), ...extra,
 });
-const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, name: 'Silverthorn', rid: rid(), ...extra });
+const craft = (who, recipe, extra = {}) => ({ character: who.character, recipe, clean: false, mint: MINT_VERSION, name: 'Silverthorn', rid: rid(), ...extra });
 
 // ─── A BODY ──────────────────────────────────────────────────────────
 

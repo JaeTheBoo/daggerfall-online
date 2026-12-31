@@ -100,7 +100,7 @@ test('RE1: the exterior host stands its encounter through the ONE law', () => {
     'and the spot must be empty of the foes already standing - AUDIT PSCALE1 COUNT-3: and of those still arriving');
   assert.match(body, /const fly = \(ENEMY_BASICS\[hit\.mobileType\]\?\.behaviour \?\? 'General'\) === 'Flying';/);
   assert.match(body, /yaw: Math\.atan2\(feet\[0\] - spot\.x, feet\[2\] - spot\.z\)/, 'LookAt player');
-  assert.match(world, /_standEncounterFoe\(hit, playerFeet\);/, 'the tick calls it');
+  assert.match(world, /_standEncounterFoe\(hit, playerFeet, place\);/, 'the tick calls it');
 });
 
 test('RE1: the dungeon host stands its rest interruption the same way, with its own flag', () => {
@@ -149,7 +149,7 @@ test('RE1: both hosts bound the retry, and neither invented a second law', () =>
 // came after twenty to a hundred times DFU's ground at the journey's scale. Lifted out of world.js and run.
 test('AUDIT OW5b E1: a wanderer PLACED beside the traveller asks the walking journey at once (after the stand is sent); nothing placed - the pool full, no spot - asks nothing; WILD-ALERT: a FAST traveller is asked only if the wanderer notices them on its first stealth check, and the foe stands alerted or checked accordingly (mutants: the roll skipped, the journey asked unnoticed)', async () => {
   const world = read('src/scenes/world.js');
-  const at = world.indexOf('  const _standEncounterFoe = (hit, feet) => {');
+  const at = world.indexOf('  const _standEncounterFoe = (hit, feet, inPack = null) => {');
   assert.ok(at > 0, 'the stander is found');
   const src = world.slice(at, world.indexOf('\n  };\n', at) + 5);
   const run = ({ room = 8, spot = { x: 3, y: 0, z: 4 }, fast = false, die = 0.5 } = {}) => {

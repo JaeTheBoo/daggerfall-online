@@ -74,7 +74,7 @@ export function heldSwingAt(room, seat, swing, nowMs) {
   if (!f?.led || f.dead || f.asker !== (seat.account ?? seat)) return null;
   const shaft = swing.shaft === true;
   if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;
-  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;
+  if (entityIsParalyzed(f.entity)) return null;
   if (shaft && !hasBowAttack(ENEMY_BASICS[f.t])) return null;
   let bank = (f.ledBanks ??= new WeakMap()).get(t);
   if (!bank) f.ledBanks.set(t, (bank = { n: 1, at: nowMs }));

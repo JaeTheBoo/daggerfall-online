@@ -165,6 +165,7 @@ const CONTEXTS = [
       animalAmbience: 'createAnimalAmbience returns { update } alone - it plays one-shots off the world clock and holds no handle',
       detectFeed: 'createDetectFeed returns { tick } over a plain marker list - no GPU batch, no loop',
       _restDeps: 'a bag of thunks handed to the rest window; it owns nothing',
+      _hostLayout: 'createHostLayout keeps two Maps of the room\'s puppets. Each stands in the context\'s own foes list, whose batches destroy() frees, and one still building asks dead() and is taken down',
       win: 'a window, owned by the window stack that pushed it, not by the context',
       searchRoom: 'GRAVE-PARTY (FIELD BUGS 2026-10-16b): createSearchRoom holds a Map of strangers\' searched-object words (SEARCH_FOREIGN_MAX at most) - no batch, mesh, loop or listener; it goes with the context',
       _dled: 'createDungeonLed (scenes/gsDungeonLed.js) holds the door of the foes the game server holds, the player\'s feet and a pool handle that the door\'s registry drops a second after it stops stepping (systems/ledDoor.js ledPools) - no batch, mesh, loop or listener; it goes with the context',

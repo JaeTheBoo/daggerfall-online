@@ -283,8 +283,8 @@
   {
     "name": "KNIGHT-HOUSE-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct76'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct304';",
+    "new": "export const ACCOUNT_VERSION = 'acct76';",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],

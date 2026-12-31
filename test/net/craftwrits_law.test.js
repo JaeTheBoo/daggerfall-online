@@ -35,11 +35,11 @@ const recordOf = (...effects) => {
   throw new Error(`no pair shares ${effects}`);
 };
 
-test('CRAFT-WRITS law: the numbers - three a day an account (the faucet\'s own cap), three drawn an account a day, half again its gathered goods\' cost, 20 a tier at least, 200 at most; a Novice\'s try one potion (no Brewer below 50), a dish one, a kit one; Alchemy makes potions, Provisioning dishes, Smithing kits; a `craft-writ` line a mint (mutants: the share; the floor; the cap; the yield - the day\'s counts held by this deepEqual alone, AUDIT CRAFT-WRITS T5)', () => {
+test('CRAFT-WRITS law: the numbers - three a day an account (the faucet\'s own cap), three drawn an account a day, half again its gathered goods\' cost, 20 a tier at least, 200 at most; a Novice\'s try one potion (no Brewer below 50), a dish one, a kit one; Alchemy makes potions, Provisioning dishes, Smithing kits, Jewelcrafting accessories; a `craft-writ` line a mint (mutants: the share; the floor; the cap; the yield - the day\'s counts held by this deepEqual alone, AUDIT CRAFT-WRITS T5)', () => {
   assert.deepEqual([CRAFT_WRITS_PER_DAY, MARKS_FAUCETS.craftWrit, CRAFT_WRIT_SLOTS, CRAFT_PAY_PCT, CRAFT_PAY_FLOOR, CRAFT_WRIT_PAY_MAX], [3, { perDay: 3 }, 3, 150, 20, 200]);
-  assert.deepEqual({ ...NOVICE_YIELD }, { potion: 1, dish: 1, kit: 1 });
+  assert.deepEqual({ ...NOVICE_YIELD }, { potion: 1, dish: 1, kit: 1, jewel: 1 });
   assert.equal(mixDoublePct(null, false), 0, 'a Novice\'s try comes out once: no Brewer\'s second potion');
-  assert.deepEqual({ ...CRAFT_KINDS }, { potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });
+  assert.deepEqual({ ...CRAFT_KINDS }, { potion: 'alchemy', dish: 'provisioning', kit: 'smithing', jewel: 'jewelcrafting' });
   assert.equal(MARKS_KINDS['craft-writ'], 'mint');
   assert.equal(craftWritXp(156), writXp(156), 'twice the pay, the Court writ\'s own law');
   assert.equal(craftWritRenown(156), renownRate(312));

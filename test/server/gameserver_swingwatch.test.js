@@ -12,7 +12,8 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
-import { readGsHit, hitHand } from '../../src/net/gsWire.js';
+import { readGsHit } from '../../src/net/gsWire.js';
+import { hitHand } from '../../src/net/gsHand.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
@@ -177,15 +178,15 @@ test('swing watch: a stream past the slack is found, told once in ten seconds wi
   assert.equal(readGsLine(SWING_WATCH_LINE + JSON.stringify(visit)).what, 'swingWatch', 'the journal digest knows the line');
 });
 
-test('swing watch: a tenth sooner than its own swing is let by, a blow at two foes is two banks, and no rule goes under 0.3 s', () => {
+test('swing watch: a tenth sooner than its own swing is let by, a blow at two foes is two banks, and no rule goes under 0.18 s', () => {
   const { seat, room, said, right } = seated(character({ right: blade('Longsword') }));
   const { seconds } = ownSwing(seat, right, NOW);
   blows(room, seat, right, { count: 200, apartMs: seconds * 1000 * (1 - SWING_EARLY_SHARE + 0.005) });
   for (let k = 0; k < 40; k++) for (const foe of [seat, room]) watchSwing(room, seat, foe, { weapon: right }, NOW * 10 + k * seconds * 1000);
   assert.deepEqual(said('quick'), []);
-  assert.equal(SWING_LEAST_S, 0.3);
+  assert.equal(SWING_LEAST_S, 0.18);
   assert.ok(Math.abs(leastSwingSeconds(1) - 0.9) < 1e-9);
-  assert.equal(leastSwingSeconds(0.2), 0.3);
+  assert.equal(leastSwingSeconds(0.19), 0.18);
 });
 
 test('swing watch: a pair\'s flurry has the pair\'s time', () => {

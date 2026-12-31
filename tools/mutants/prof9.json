@@ -170,8 +170,8 @@
   {
     "name": "PROF9-dish-takes-quality",
     "file": "src/net/recipeLaw.js",
-    "old": "export const takesQuality = (r) => r.kind !== 'kit' && r.kind !== 'arrows' && r.kind !== 'siege' && r.kind !== 'dish'; // PROF9: nor a dish - it is eaten, and its worth is its effect",
-    "new": "export const takesQuality = (r) => r.kind !== 'kit' && r.kind !== 'arrows' && r.kind !== 'siege'; // PROF9: nor a dish - it is eaten, and its worth is its effect",
+    "old": "['kit', 'arrows', 'siege', 'dish', SOCKET_KIT_KIND]",
+    "new": "['kit', 'arrows', 'siege', SOCKET_KIT_KIND]",
     "tests": [
       "test/net/prof9_law.test.js",
       "test/net/prof9_service.test.js",
@@ -499,8 +499,8 @@
   {
     "name": "PROF9-svc-pan-never-clean",
     "file": "server-account/src/professions.js",
-    "old": "const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : craftXp(r.tier, rank),",
-    "new": "const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: false, steps: halls }) : craftXp(r.tier, rank),",
+    "old": "cookXp(rank, { clean: clean === true, steps: halls }) : kit ? kit.attempt.xp : craftXp(r.tier, rank),",
+    "new": "cookXp(rank, { clean: false, steps: halls }) : kit ? kit.attempt.xp : craftXp(r.tier, rank),",
     "tests": [
       "test/net/prof9_service.test.js",
       "test/systems/prof9_client.test.js"
@@ -510,8 +510,8 @@
   {
     "name": "PROF9-svc-dish-tier-xp",
     "file": "server-account/src/professions.js",
-    "old": "const xp = scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : craftXp(r.tier, rank),",
-    "new": "const xp = scaleXp(craftXp(r.tier, rank),",
+    "old": "scaleXp(r.kind === 'dish' ? cookXp(rank, { clean: clean === true, steps: halls }) : kit ? kit.attempt.xp : craftXp(r.tier, rank),",
+    "new": "scaleXp(kit ? kit.attempt.xp : craftXp(r.tier, rank),",
     "tests": [
       "test/net/prof9_service.test.js",
       "test/systems/prof9_client.test.js"
@@ -526,15 +526,6 @@
     "tests": [
       "test/net/prof9_service.test.js",
       "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-svc-hand-unsigned",
-    "file": "server-account/src/professions.js",
-    "old": "u, f: hand, v: craftMintVersion(mint) }, key, { subtle, nowS })",
-    "new": "u, v: craftMintVersion(mint) }, key, { subtle, nowS })",
-    "tests": [
-      "test/net/prof9_service.test.js"
     ]
   },
   {
@@ -1085,42 +1076,6 @@
     "file": "src/ui/professions/profPages.js",
     "old": ": me !== _cook && (_cook.act || _cook.crafting) ? 'fire' : me !== _jewel",
     "new": ": me !== _jewel",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-escape-leaves-the-pan",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (_cook.act) { _cook.act.cancel(); endPan(); _cook.word = panDownLine(); return true; }   // PROF9\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-burnt-never-ends",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (_cook.act.state.done) { ended(); return; }   // the last pan burnt on the fire\n",
-    "new": "",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-shut-page-holds-the-pan",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (!els?.bar || els.bar.isConnected === false) { _cook.act.cancel(); endPan(); return; }   // the page shut under the act: nothing spent",
-    "new": "      if (!els?.bar || els.bar.isConnected === false) { return; }   // the page shut under the act: nothing spent",
-    "tests": [
-      "test/systems/prof9_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF9-pages-repeat-takes",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const key = (e) => actKey(e, _cook.els?.hit, take);",
-    "new": "  const key = (e) => { if (e.code === 'Space') take(e); };",
     "tests": [
       "test/systems/prof9_client.test.js"
     ]

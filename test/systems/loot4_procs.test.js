@@ -16,6 +16,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
+import { isNewerKind } from '../../src/systems/loot/newerAffixes.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import * as LP from '../../src/systems/loot/lootPowers.js';
 import { setStruck, _resetSetPowersForTests, pendingPlayerBlow } from '../../src/systems/sigil/sigilSetPowers.js';
@@ -49,11 +51,11 @@ function door(foes = [], me = null) {
   setPlayerDoor({ foes: () => foes.filter((f) => !f.dead), feet: () => [0, 0, 0], hurtFoe: (f, n) => d.hurts.push([f.name, n]), castOnPlayer: () => {}, player: () => me });
   return d;
 }
-const PROCS = ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring'];   // CAST-SPEED: appended; PIN MOVED (BAL9c): the caster's two after it
+const PROCS = ['elemental', 'leech', 'thorns', 'focus', 'slayer', 'castSpeed', 'potency', 'wellspring', 'unburdened'];   // CAST-SPEED: appended; PIN MOVED (BAL9c): the caster's two after it
 
 test('LOOT4: the kinds - five that do things, banded, worded, valid; never in the ladder\'s own draw, never a name', () => {
   on();
-  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc), PROCS);
+  assert.deepEqual(LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].proc && !isNewerKind(id)), PROCS);   // the support affixes: test/systems/supportaffixes.test.js
   assert.deepEqual(LR.AFFIX_KINDS.elemental.groups, ['Weapons']);
   assert.deepEqual(LR.AFFIX_KINDS.slayer.groups, ['Weapons']);
   assert.deepEqual(LR.AFFIX_KINDS.leech.groups, ['Weapons']);
@@ -151,14 +153,15 @@ test('LOOT4: the roll - a door\'s last pass, a Magic one in five, a Rare a bit o
 test('LOOT4: the seeded doors keep their earlier draws - the gate\'s and a town\'s pieces their seed\'s, the lines that do something appended', () => {
   on();
   // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique is the door's very last draw - where a
-  // proc or an Exalted drew before it the two runs' techniques differ, so it is set aside on both sides (an Exalted's line
-  // is the last line before it)
+  // proc or an Exalted drew before it the two runs' techniques differ, so it is set aside on both sides
   const noTech = (it) => (it.affixes ?? []).filter((a) => !LR.isTechniqueAffix(a));
-  const strip2 = (it) => { const own = noTech(it); return own.filter((a) => !LR.isProcAffix(a) && !(it.exalted && own.indexOf(a) === own.length - 1)); };
+  // an Exalted's every affix rose to its top, so its numbers are held by their kinds alone
+  const strip2 = (it, exalted = it.exalted) => noTech(it).filter((a) => !LR.isProcAffix(a)).map((a) => (exalted ? { ...a, value: null } : a));
   // PIN MOVED (GILDED2, bible/06-Systems/Gilded.md section 7): the Dragonfire Oath is the gate's very last draw, after the
   // technique's - set aside on both sides, as the technique is
   const unGilded = (spoils) => ({ ...spoils, pieces: spoils.pieces.filter((x) => x.tier !== 'gilded') });
   let procs = 0;
+  _setDropChaosForTests(0, Infinity);   // a boss's chaos and trade-offs draw after them
   for (let seed = 1; seed <= 1500; seed++) {
     const s = unGilded(rollSpoils(seed, 12));
     LR._setProcForTests({ magic: 0, rare: 0 }); LR._setExaltedForTests(0);
@@ -168,7 +171,7 @@ test('LOOT4: the seeded doors keep their earlier draws - the gate\'s and a town\
     assert.equal(s.pieces.length, p.pieces.length, `seed ${seed}: the Regalia's roll is before the last pass`);
     s.pieces.forEach((x, i) => {
       assert.equal(x.item.name, p.pieces[i].item.name);
-      assert.deepEqual(strip2(x.item), noTech(p.pieces[i].item), `seed ${seed}: piece ${i}'s numbers`);
+      assert.deepEqual(strip2(x.item), strip2(p.pieces[i].item, x.item.exalted), `seed ${seed}: piece ${i}'s numbers`);
       if ((x.item.affixes ?? []).some(LR.isProcAffix)) procs++;
     });
   }
@@ -181,6 +184,7 @@ test('LOOT4: the seeded doors keep their earlier draws - the gate\'s and a town\
     assert.equal(s.pieces.length, p.pieces.length);
     assert.equal(s.pieces[0].item.name, p.pieces[0].item.name);
   }
+  _setDropChaosForTests(null);
 });
 
 test('LOOT4: the sear and the slayer\'s edge - the weapon in hand\'s, at a foe, its own kind, none on the immune, half on the resisting', () => {
@@ -294,7 +298,7 @@ test('LOOT4: the focus - my spells cost less, all I wear under the cap; register
   for (const [seam, fn] of [['registerWeaponBlowMod', 'lootBlow'], ['registerPlayerStrikeListener', 'lootStrike'], ['registerPlayerBlowLanded', 'lootLanded'], ['registerSpellCostMod', 'lootCastCost']]) {
     assert.match(src, new RegExp(`\\n${seam}\\(LOOT_POWERS, ${fn}\\);`), `${seam} -> ${fn}`);
   }
-  assert.match(read('src/scenes/world.js'), /from '\.\.\/systems\/loot\/lootPowers\.js'; import \{ setSetPowersVoice/, 'the game imports it beside the sets');
+  assert.match(read('src/scenes/world.js'), /from '\.\.\/systems\/loot\/lootPowers\.js'; import \{ supportPlaceMoved \} from '\.\.\/systems\/loot\/supportPowers\.js'; import \{ setSetPowersVoice/, 'the game imports it beside the sets');
 });
 
 test('LOOT4: the wire carries a line that does something and refuses a forged one', () => {

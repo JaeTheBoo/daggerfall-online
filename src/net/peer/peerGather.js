@@ -210,7 +210,7 @@ export function peerGatherSwing(seen, shown) {
 
 /** The least time between two of one peer's beats (ms): three quarters of a pose at the pose's top rate (net/online.js
  *  POSE_HZ, pinned - AUDIT GATHER-FEEL R7: it is no floor of the climb's). The wire carries an honest act's beats one a pose
- *  at most - a tool's a swing apart (0.45 s), the knife's strokes and the Basket's finds as often as a pose goes - and a
+ *  at most - a tool's a swing apart (0.25 s), the knife's strokes and the Basket's finds as often as a pose goes - and a
  *  pose stream that flips its fields every pose would ask a one-shot of every drawn frame. A blow taken back is no cue:
  *  it is heard under the floor. AUDIT GATHER F8 (Professions-Arc section 55): it was a whole pose (100), and the receiver
  *  measures a pose's gap on its own frames - a frame either side of 100 ms - so an honest beat a pose was dropped as often

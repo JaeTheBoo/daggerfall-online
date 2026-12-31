@@ -1,0 +1,143 @@
+[
+  {
+    "name": "ZINC-BRASS-brass-of-copper-alone",
+    "file": "src/net/professionLaw.js",
+    "old": "    ['metal:copper', 1],\n    [ZINC.key, 1],\n",
+    "new": "    ['metal:copper', 1],\n",
+    "tests": [
+      "test/net/prof2_law.test.js"
+    ],
+    "why": "Brass is a Copper and a Zinc."
+  },
+  {
+    "name": "ZINC-BRASS-zinc-unknown-to-the-stores",
+    "file": "src/net/professionLaw.js",
+    "old": "    ZINC,\n    STALHRIM,",
+    "new": "    STALHRIM,",
+    "tests": [
+      "test/net/prof2_client.test.js"
+    ],
+    "why": "Zinc is a Stores row."
+  },
+  {
+    "name": "ZINC-BRASS-zinc-with-no-item",
+    "file": "src/systems/professions/profTemplates.js",
+    "old": "[...ORES, ZINC, ...INGOTS, ...STONES]",
+    "new": "[...ORES, ...INGOTS, ...STONES]",
+    "tests": [
+      "test/net/prof2_client.test.js"
+    ],
+    "why": "Zinc taken out of the Stores is an item of its own."
+  },
+  {
+    "name": "ZINC-BRASS-old-tables-left-without",
+    "file": "src/net/regionalNodes.js",
+    "old": "saved.gems === undefined ? withZinc(savedCommon) : savedCommon",
+    "new": "savedCommon",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "Tables staff saved before Zinc still give it."
+  },
+  {
+    "name": "ZINC-BRASS-staffs-choice-undone",
+    "file": "src/net/regionalNodes.js",
+    "old": "saved.gems === undefined ? withZinc(savedCommon) : savedCommon",
+    "new": "withZinc(savedCommon)",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "Tables saved since stand as staff saved them."
+  },
+  {
+    "name": "ZINC-BRASS-zinc-twice",
+    "file": "src/net/commonNodes.js",
+    "old": "const missing = list.some(isZinc) ? [] : ",
+    "new": "const missing = ",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A table holds each metal once."
+  },
+  {
+    "name": "ZINC-BRASS-zinc-looks-as-lodestone",
+    "file": "src/scenes/mineHost.js",
+    "old": "  'metal:zinc': Object.freeze([1.9, 0.95, 1.4]),   // a rose, as its red ore is\n",
+    "new": "",
+    "tests": [
+      "test/scenes/fb1011_veinwash.test.js"
+    ],
+    "why": "No two metals' veins look alike."
+  },
+  {
+    "name": "ZINC-BRASS-mail-with-no-brass",
+    "file": "src/net/recipeLaw.js",
+    "old": "      [BRASS, brassFittings(plateId)],\n    ]),",
+    "new": "    ]),",
+    "tests": [
+      "test/net/prof3_law.test.js"
+    ],
+    "why": "Mail takes Brass for its rivets."
+  },
+  {
+    "name": "ZINC-BRASS-one-brass-for-all",
+    "file": "src/net/recipeLaw.js",
+    "old": "?.also.find(([key]) => key === LEATHER)?.[1] ?? 1;",
+    "new": "?.also.find(([key]) => key === LEATHER)?.[2] ?? 1;",
+    "tests": [
+      "test/net/prof3_law.test.js",
+      "test/net/prof7_law.test.js"
+    ],
+    "why": "The body's piece takes two Brass."
+  },
+  {
+    "name": "ZINC-BRASS-brigandine-with-no-brass",
+    "file": "src/net/recipeLaw.js",
+    "old": "          [BRASS, piece.brass],\n",
+    "new": "",
+    "tests": [
+      "test/net/prof7_law.test.js"
+    ],
+    "why": "Brigandine takes Brass for its buckles."
+  },
+  {
+    "name": "ZINC-BRASS-a-try-with-no-brass",
+    "file": "src/net/socketLaw.js",
+    "old": "      Object.freeze({ key: BRASS, n: brass }),\n",
+    "new": "",
+    "tests": [
+      "test/systems/loot/socketlaw.test.js"
+    ],
+    "why": "A socket is held in Brass."
+  },
+  {
+    "name": "ZINC-BRASS-the-picture-hung-on-nothing",
+    "file": "src/systems/professions/materialArt.js",
+    "old": "    registerOwnItemImage(templateIndex, () => picture);\n",
+    "new": "",
+    "tests": [
+      "test/systems/goodsart.test.js"
+    ],
+    "why": "The item draws its own picture."
+  },
+  {
+    "name": "ZINC-BRASS-installed-twice",
+    "file": "src/systems/professions/materialArt.js",
+    "old": "    if (isVendorArchive(archive)) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/systems/goodsart.test.js"
+    ],
+    "why": "A set is installed once."
+  },
+  {
+    "name": "ZINC-BRASS-the-boot-forgets-the-goods",
+    "file": "src/systems/worldTick.js",
+    "old": "installGoodsArt();   // the crafting goods' pictures, the same wire\n",
+    "new": "",
+    "tests": [
+      "test/systems/goodsart.test.js"
+    ],
+    "why": "The boot installs the pictures."
+  }
+]

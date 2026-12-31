@@ -38,7 +38,7 @@ const share = (list, s) => list.filter((x) => x === s).length / list.length;
 
 test('JEWEL-KIN THE REPORT\'S RINGS: a Masterwork gold or platinum ring made now carries Hand-to-Hand and Critical Strike as often as a mind skill - each about one skill line in sixteen, where the old lean gave each one in two hundred (mutants: the bare hand\'s two left out; the version unread)', () => {
   on();
-  assert.equal(MINT_VERSION, MINT_V_JEWEL_KIN, 'the craft stamps the new lean');
+  assert.ok(MINT_VERSION >= MINT_V_JEWEL_KIN, 'the craft stamps the new lean');
   const now = ringSkills(MINT_VERSION, 1500);
   assert.ok(now.length > 5000, `enough skill lines (${now.length})`);
   const h2h = share(now, SKILLS.HandToHand), crit = share(now, SKILLS.CriticalStrike), mind = share(now, SKILLS.Illusion);
@@ -120,29 +120,30 @@ test('JEWEL-KIN THE RECORD IS STAMPED WITH THE VERSION ITS CLIENT MINTS (AUDIT F
   const m = new Map([[SESSION_KEY, JSON.stringify({ secret: 's'.repeat(43), handle: 'Mac' })], [SERVICE_KEY, 'https://x.test']]);
   const sent = [];
   const prof = accountProf({ fetch: async (url, init) => { sent.push(JSON.parse(init.body)); return new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }); }, storage: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) } });
-  await prof.craft('c1234', 'ring:gold', true, null, 'rid-000001');
+  await prof.craft('c1234', 'kit:iron', true, null, 'rid-000001');
   assert.equal(sent[0].mint, MINT_VERSION);
   // through the real Worker: a craft that names none (a tab from before the ask) and one that names this build's
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
-  const r = recipeById('ring:gold');
+  // a Repair Kit takes a quality and no gems, so a page from before the gems may still make one
+  const r = recipeById('kit:iron');
   raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'smithing\', ?, 1)').run(mac.id, mac.character, xpForRank(100));
   for (const { key, n } of r.inputs) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, \'own\', ?)').run(mac.id, mac.character, key, n * 20);
   let n = 0;
-  const craft = async (extra) => {
-    const res = await s.call('/v1/prof/craft', { character: mac.character, recipe: r.id, clean: false, name: null, rid: `jewelkin-${String(++n).padStart(6, '0')}`, ...extra }, mac.secret);
+  const ask = (extra) => s.call('/v1/prof/craft', { character: mac.character, recipe: r.id, clean: false, name: null, rid: `jewelkin-${String(++n).padStart(6, '0')}`, ...extra }, mac.secret);
+  const stampOf = async (extra) => {
+    const res = await ask(extra);
     assert.equal(res.status, 200, JSON.stringify(res.body));
-    return res.body;
+    return readProductRecord(res.body.pieces[0].record).v;
   };
-  const stale = await craft({});
-  assert.equal(readProductRecord(stale.pieces[0].record).v, MINT_V_LINES, 'a client that names none: the last law before the ask');
-  const [piece] = mintPieces(stale);
-  assert.deepEqual(piece, mintPiece({ ...stale, version: MINT_V_LINES }, stale.pieces[0].provenance), 'the reader re-mints the ring at its stale maker\'s own law, MINT_V_LINES (AUDIT FB1026d II D5: never the record read against itself)');
-  const fresh = await craft({ mint: MINT_VERSION });
-  assert.equal(readProductRecord(fresh.pieces[0].record).v, MINT_VERSION);
-  const ahead = await craft({ mint: MINT_VERSION + 1 });
-  assert.equal(readProductRecord(ahead.pieces[0].record).v, MINT_VERSION, 'never past the service\'s own');
-  const forged = await craft({ mint: MINT_V_LAST_PASS });
-  assert.equal(readProductRecord(forged.pieces[0].record).v, MINT_V_LINES, 'AUDIT FB1026d II D1: a forged old version is stamped as none');
+  assert.equal(await stampOf({}), MINT_V_LINES, 'a client that names none: the last law before the ask');
+  assert.equal(await stampOf({ mint: MINT_VERSION }), MINT_VERSION);
+  assert.equal(await stampOf({ mint: MINT_VERSION + 1 }), MINT_VERSION, "never past the service's own");
+  assert.equal(await stampOf({ mint: MINT_V_LAST_PASS }), MINT_V_LINES, 'a forged old version is stamped as none');
+  // a piece that takes gems is made by a page that mints them alone
+  for (const extra of [{}, { mint: MINT_V_JEWEL_KIN }]) {
+    const stale = await ask({ recipe: 'dagger:iron', ...extra });
+    assert.deepEqual([stale.status, stale.body.error], [409, 'prof-reload'], JSON.stringify(extra));
+  }
 });

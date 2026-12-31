@@ -1,0 +1,466 @@
+{
+  "Title": "The game's found sounds",
+  "Source": "Wikimedia Commons and the Internet Archive",
+  "Note": "Each row is a recording and the sounds under public/sfx/ made from it: cut to length, made level and baked to Daggerfall's own format. Two recordings are mixed in the sound of a clean facet. Each keeps its own licence. The game credits each author on the About screen (src/ui/credits.js soundCredits).",
+  "Licenses": {
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "Sounds": [
+    {
+      "name": "Grinding wheel",
+      "files": ["gem-wheel.wav"],
+      "title": "Sharpening the wood planer (lutherie)",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_Sharpeningthewoodplanerlutherie.ogg",
+      "author": "Work With Sounds / La Fonderie",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A facet ground clean",
+      "files": ["gem-facet-clean.wav"],
+      "title": "Sharpening machine “Feinpließtbock”",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_SharpeningmachineFeinplietbock.ogg",
+      "author": "Work With Sounds / Konrad Gutkowski",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A facet ground clean, its ring",
+      "files": ["gem-facet-clean.wav"],
+      "title": "Vase, Dings",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A facet spoiled",
+      "files": ["gem-facet-spoiled.wav"],
+      "title": "Axe grinder",
+      "page": "https://commons.wikimedia.org/wiki/File:WWS_Axegrinder.ogg",
+      "author": "Work With Sounds / Torsten Nilsson",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Brick, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Wrench, Drop, On Tile",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A mallet's blow on a rough stone",
+      "files": ["gem-chip-mallet.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Wrench, Drop, On Tile",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Baton, Tapping 01",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A chisel's blow on a rough stone",
+      "files": ["gem-chip-chisel.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A blow that lands on the gem",
+      "files": ["gem-chip-slip.wav"],
+      "title": "Ceramic, Clink",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A blow that lands on the gem",
+      "files": ["gem-chip-slip.wav"],
+      "title": "Ceramic Mug Ding 02",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Brick, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Small Stones, Kicked, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that comes free",
+      "files": ["gem-chip-free.wav"],
+      "title": "Ceramic Mug Ding 02",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem being set",
+      "files": ["gem-set.wav"],
+      "title": "Jewelry Box, Close",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem being set",
+      "files": ["gem-set.wav"],
+      "title": "Ceramic, Clink",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A failed socket try",
+      "files": ["gem-socket-broken.wav"],
+      "title": "Shotglass Break",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's tornado",
+      "files": ["gem-tornado.wav"],
+      "title": "Black Growler Steam Vent",
+      "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-blackgrowler.htm",
+      "author": "Jennifer Jerrett, National Park Service",
+      "license": "public domain"
+    },
+    {
+      "name": "A gem's tornado",
+      "files": ["gem-tornado.wav"],
+      "title": "Whistling, Acme Windmaster",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's tornado of fire",
+      "files": ["gem-fire-tornado.wav"],
+      "title": "Black Growler Steam Vent",
+      "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-blackgrowler.htm",
+      "author": "Jennifer Jerrett, National Park Service",
+      "license": "public domain"
+    },
+    {
+      "name": "A gem's tornado of fire",
+      "files": ["gem-fire-tornado.wav"],
+      "title": "Whistling, Acme Windmaster",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's tornado of fire",
+      "files": ["gem-fire-tornado.wav"],
+      "title": "Campfire Crackling",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's tornado of fire",
+      "files": ["gem-fire-tornado.wav"],
+      "title": "Small, Crackling, Simulated",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's dragon",
+      "files": ["gem-dragon.wav"],
+      "title": "Black Growler Steam Vent",
+      "page": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-blackgrowler.htm",
+      "author": "Jennifer Jerrett, National Park Service",
+      "license": "public domain"
+    },
+    {
+      "name": "A gem's dragon",
+      "files": ["gem-dragon.wav"],
+      "title": "Thunder, Sharp, Crackle",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's dragon",
+      "files": ["gem-dragon.wav"],
+      "title": "Gas Stove, Burn",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's basalt",
+      "files": ["gem-basalt.wav"],
+      "title": "Custom rock impact",
+      "page": "https://freesound.org/people/Artninja/sounds/847898/",
+      "author": "Artninja",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A gem that turns to stone",
+      "files": ["gem-stone-gaze.wav"],
+      "title": "Custom rock impact",
+      "page": "https://freesound.org/people/Artninja/sounds/847898/",
+      "author": "Artninja",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A gem that turns to stone",
+      "files": ["gem-stone-gaze.wav"],
+      "title": "RockFall1b",
+      "page": "https://freesound.org/people/AlanCat/sounds/381645/",
+      "author": "AlanCat",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's smoke",
+      "files": ["gem-smoke.wav"],
+      "title": "Pillow, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's smoke",
+      "files": ["gem-smoke.wav"],
+      "title": "Breathing, Deep, Inhale, Exhale",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's smoke",
+      "files": ["gem-smoke.wav"],
+      "title": "Water Hose, Mist Mode",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's hail",
+      "files": ["gem-hail.wav"],
+      "title": "Ice Machine, Dispensing Ice Into Glass Cup",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's hail",
+      "files": ["gem-hail.wav"],
+      "title": "Freezing, Cold Winter Night",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's vines",
+      "files": ["gem-vines.wav"],
+      "title": "Rice, Scoop, Dig",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's vines",
+      "files": ["gem-vines.wav"],
+      "title": "Crackles, Snaps",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's blades",
+      "files": ["gem-blades.wav"],
+      "title": "Sword, Hits, Scrapes, Shings",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's blades",
+      "files": ["gem-blades.wav"],
+      "title": "Sword, Hits",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's pounce",
+      "files": ["gem-pounce.wav"],
+      "title": "Stick, Small, Swishes, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's pounce",
+      "files": ["gem-pounce.wav"],
+      "title": "Pillow, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's pounce",
+      "files": ["gem-pounce.wav"],
+      "title": "Brick, Drop",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's pounce",
+      "files": ["gem-pounce.wav"],
+      "title": "Cloth, Rip, Single",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's wave",
+      "files": ["gem-wave.wav"],
+      "title": "Slow, Low Whoosh",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's wave",
+      "files": ["gem-wave.wav"],
+      "title": "Fountain, Huge, Sprays, Splashes",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's ringing shield",
+      "files": ["gem-ringing.wav"],
+      "title": "Metal, Clang, Small, Thin, Brassy, Asian Gong Ring",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's ringing shield",
+      "files": ["gem-ringing.wav"],
+      "title": "Metal, Bong, Konk, Dull, Resonant",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's step in the air",
+      "files": ["gem-sky-step.wav"],
+      "title": "Stick, Small, Swishes, X4",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that slows time",
+      "files": ["gem-time-slows.wav"],
+      "title": "Grandfather Clock, First Quarter Chimes",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that slows time",
+      "files": ["gem-time-slows.wav"],
+      "title": "Grandfather Clock Winding",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that gives magicka back",
+      "files": ["gem-reserve.wav"],
+      "title": "Wind Chimes, Large, Pentatonic",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem that gives magicka back",
+      "files": ["gem-reserve.wav"],
+      "title": "Wind Chimes, Small, Tinkling",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's shield",
+      "files": ["gem-shield-made.wav"],
+      "title": "Meditation Chime, Ring",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's broken shield",
+      "files": ["gem-shield-broken.wav"],
+      "title": "Small & medium glass breaking; many takes",
+      "page": "https://archive.org/details/SSE_Library_GLASS",
+      "author": "Sunset Editorial and USC Cinema",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's broken shield",
+      "files": ["gem-shield-broken.wav"],
+      "title": "Small glass breaks",
+      "page": "https://archive.org/details/SSE_Library_GLASS",
+      "author": "Sunset Editorial and USC Cinema",
+      "license": "CC0"
+    },
+    {
+      "name": "A gem's stones",
+      "files": ["gem-stone-rises.wav", "gem-stone-hits.wav"],
+      "title": "Custom rock impact",
+      "page": "https://freesound.org/people/Artninja/sounds/847898/",
+      "author": "Artninja",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "A gem's stars",
+      "files": ["gem-star-lights.wav", "gem-star-falls.wav"],
+      "title": "Meditation Chime, Ring",
+      "page": "https://archive.org/details/designers-choice-complete",
+      "author": "Nicholas A. Judy",
+      "license": "CC0"
+    }
+  ]
+}

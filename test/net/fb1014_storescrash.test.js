@@ -1,16 +1,12 @@
-// FIELD BUGS 2026-10-14 STORES-CRASH (BioGud on the Discord: "Daggerfall: Newtower, cant interact. If try to access
-// through Esc- Store get crash"; a second player: "crashed trying to load the crafting bench"). The Joinery's bench
-// (CARP-YARD) lands the Stores page on its Workbench (focusStoresStation); MENU-ORDER's tiles asked each away station
-// whether it held that head with `children.some` - and a browser's Element.children is an HTMLCollection, which has no
-// `.some`. The fake document's children are arrays, so the suite was green and the live page threw "(...).some is not
-// a function" at the first away station, before the Workbench drew and spent the press: every later Stores page threw
-// too. Drawn here through the page's own draw on nodes whose children are shaped as the browser mints them.
-// bible/01-Overview/bugs/Field-Bugs-2026-10-14.md.
+// A browser's Element.children is an HTMLCollection, which has none of Array's methods, while the stand-in document's are
+// arrays: a page that calls one passes every other test and throws in the game. Every station's page is drawn here on
+// nodes whose children are shaped as the browser makes them.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { xpForRank, trackOf } from '../../src/net/professionLaw.js';
-import { focusStoresStation, setProfessionsPages, drawStoresPage, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { drawStoresBar, setProfessionsPages, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 
 // A browser's Element.children: indexed, iterable, a length - and none of Array's methods. The fake's own append and
 // prepend still push through it.
@@ -26,12 +22,6 @@ const el = (tag, cls, text) => {
   return n;
 };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-const find = (n, id) => {
-  if (n.id === id) return n;
-  for (const c of n.children ?? []) { const f = find(c, id); if (f) return f; }
-  return null;
-};
-
 function stubPages() {
   resetProfPages();
   const tracks = new Map([['carpentry', { profession: 'carpentry', xp: xpForRank(0), rank: 0, specs: { 50: null, 100: null } }]]);
@@ -48,30 +38,20 @@ function stubPages() {
   });
 }
 
-test('STORES-CRASH: the Joinery\'s press lands the Stores page on its Workbench with browser-shaped children - no throw, the head landed on once, and the next Stores page (Esc, Stores) draws too (mutant: the head asked with children.some)', (t) => {
+test('STORES-CRASH: every station, and the doors over it, draw on children shaped as the browser makes them, the one worked here and the ones away (mutant: a page that asks children.some)', () => {
   stubPages();
-  const frames = [];
-  t.mock.method(globalThis, 'requestAnimationFrame', (f) => { frames.push(f); return frames.length; });
-  t.mock.method(document, 'getElementById', (id) => find(document.body, id));
-  const draw = () => { const root = el('div'); document.body.append(root); drawStoresPage(root, () => {}, kit); return root; };
-  focusStoresStation('workbench');
-  const root = draw();
-  const head = find(root, 'prof-station-workbench');
-  assert.ok(head, 'the Workbench drew, past every away station before it');
-  const tiles = [...root.children].find((n) => n.className === 'prof-stations');
-  assert.ok(tiles, 'the station tiles drew');
-  const bench = [...tiles.children].find((n) => n.getAttribute?.('data-station') === 'workbench');
-  assert.match(bench.className, /\bhere\b/, 'the Workbench is worked here');
-  const scrolled = [];
-  head.scrollIntoView = (o) => scrolled.push(o);
-  assert.equal(frames.length, 1, 'the press landed once - spent');
-  frames.shift()();
-  assert.deepEqual(scrolled, [{ block: 'start' }]);
-  // Esc, Stores: the press spent, the page draws at the top
-  const again = draw();
-  assert.ok(find(again, 'prof-station-workbench'));
-  assert.equal(frames.length, 0);
-  // the stations the walk passed on its way - away here, each its tile and its words kept
-  const away = [...tiles.children].filter((n) => !/\bhere\b/.test(n.className)).map((n) => n.getAttribute('data-station'));
-  assert.ok(away.length >= 3, `away stations drawn before the Workbench: ${away}`);
+  const root = el('div');
+  document.body.append(root);
+  try {
+    drawStationPages(root, () => {}, kit);
+    const drawn = [...root.children].map((section) => section.getAttribute('data-station'));
+    assert.deepEqual(drawn, ['forge', 'anvil', 'workbench', 'enchant']);
+    for (const section of root.children) assert.ok(section.children.length > 0, `${section.getAttribute('data-station')}: a page`);
+    const above = el('div');
+    drawStoresBar(above, () => {}, { ...kit, go: () => {} });
+    assert.equal(above.children.length, 1, 'the row of doors');
+  } finally {
+    root.remove();
+    setProfessionsPages(null);
+  }
 });

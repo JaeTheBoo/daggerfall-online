@@ -20,8 +20,10 @@ import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createProfHud } from '../../src/ui/professions/profHud.js';
 import { repaintKeepingScroll } from '../../src/ui/domRepaint.js';
 import {
-  setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, setDownProfAct, profActUnderWay, _loomForTests,
+  setProfessionsPages, resetProfPages, setDownProfAct, profActUnderWay, _loomForTests,
 } from '../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../src/ui/professions/professionsPage.js';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -60,7 +62,7 @@ function pages(over = {}, heldIn = {}) {
     heatBand: () => 1, stitchBand: () => 1, clothing: () => 'MensClothing', ...over,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const btn = (words, which = 0) => buttons().filter((b) => b.textContent.startsWith(words))[which];
@@ -98,7 +100,7 @@ test('AUDIT 32 P1: a stitch and a strike judged at the press\'s own moment (`lea
   const p = pages();
   try {
     pickShirt(p);
-    p.btn('Craft').onclick();
+    p.btn('Start sewing').onclick();
     const act = _loomForTests().act;
     const stitch = p.btn('Stitch');
     stitch.onpointerdown({ preventDefault() {} });
@@ -120,17 +122,17 @@ test('AUDIT 32 P2/P4: one act a page - the loom\'s Craft held while the anvil\'s
   const p = pages();
   try {
     p.btn('Dagger').onclick();   // PIN MOVED (CRAFT2): the pattern - its Iron the metal held
-    p.btn('Craft').onclick();   // the anvil's heat begins
+    p.btn('Heat the metal').onclick();   // the anvil's heat begins
     assert.ok(p.btn('Strike'), 'the heat under way');
     pickShirt(p);
-    const loomCraft = p.buttons().filter((b) => b.textContent === 'Craft').at(-1);
+    const loomCraft = p.btn('Start sewing');
     assert.equal(loomCraft.disabled, true, 'the loom waits');
     assert.match(p.text(), /Your hands are at the anvil\. Finish there first\./);
     assert.equal(docKeys.size, 1, 'one act, one loop');
     setDownProfAct();
     p.draw();
     pickShirt(p);
-    p.buttons().filter((b) => b.textContent === 'Craft').at(-1).onclick();   // the stitch now
+    p.btn('Start sewing').onclick();   // the stitch now
     const act = _loomForTests().act;
     key({ repeat: true });
     assert.equal(act.state.stitches.length, 0, 'a repeat is no press');
@@ -145,16 +147,21 @@ test('AUDIT 32 P5: the loom\'s cures held while it sews; a craft in flight keeps
   let answerCraft;
   const p = pages({ craft: () => new Promise((r) => { answerCraft = r; }) });
   try {
+    const cures = refinery(() => p.root, 'loom');
+    const openCures = () => { cures.open(); cures.pick('leather:cured'); };
     pickShirt(p);
-    p.btn('Craft').onclick();
-    assert.equal(p.btn('Cure').disabled, true, 'held under the stitch');
+    p.btn('Start sewing').onclick();
+    openCures();
+    assert.equal(cures.button('Refine').disabled, true, 'held under the stitch');
     setDownProfAct();
     p.draw();
     pickShirt(p);
     p.btn('Quick craft').onclick();   // a craft in flight
     await tick();
-    assert.equal(p.btn('Cure').disabled, false);
-    await p.btn('Cure').onclick();   // a cure asked and answered under it
+    openCures();
+    assert.equal(cures.button('Refine').disabled, false);
+    await cures.button('Refine').onclick();   // a cure asked and answered under it
+    pickShirt(p);
     assert.deepEqual([p.btn('At the loom...')?.disabled, p.btn('Quick craft').disabled], [true, true], 'the craft still in flight');
     answerCraft({ ok: true, text: 'made' });
     await tick();
@@ -195,9 +202,9 @@ test('AUDIT 32 P8/R4: Standard-bearer\'s Silk says what it waits on; the Outfitt
     document.body.append(again);
     drawProfessionsPage(again, () => {}, kit);
     const t = again.textContent;
-    assert.match(t, /Linen clothing; the Rat's skins; the Fishing-Netrank 0/);
+    assert.match(t, /Linen clothing; Iron Brigandine; the Rat's skins; the Fishing-Netrank 0/);
     assert.match(t, /the Bat's, the Bear's, the Wolf's and the Boar's skinsrank 10/);   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the mod's Wolf Pelt and Boar Hide cut skins too
-    assert.match(t, /The Tiger's skinsrank 25/);
+    assert.match(t, /Silver Brigandine; the Tiger's skinsrank 25/);
     root.remove(); again.remove();
   } finally { resetProfPages(); setProfessionsPages(null); }
 });
@@ -233,14 +240,14 @@ test('AUDIT 32 P12: Escape sets an act under way down before it closes the windo
   const p = pages();
   try {
     pickShirt(p);
-    p.btn('Craft').onclick();
+    p.btn('Start sewing').onclick();
     assert.equal(profActUnderWay(), true);
     assert.equal(setDownProfAct(), true);
     assert.deepEqual([profActUnderWay(), setDownProfAct()], [false, false]);
     p.draw();
     assert.match(p.text(), /You set the needle down; nothing is spent\./);
     assert.deepEqual(p.calls.filter((c) => c[0] === 'craft'), []);
-    assert.match(src('src/ui/enhanced/enhancedMenu.js'), /: profActUnderWay\(\) \? \(\) => \{ setDownProfAct\(\); render\(\); \}\n\s*: confirming/, 'the back stack asks it first');
+    assert.match(src('src/ui/professions/craftWindow.js'), /function back\(\) \{\n\s*if \(setDownProfAct\(\)\) render\(\);\n\s*else close\(true\);/, 'the craft\'s window asks it first');
   } finally { resetProfPages(); setProfessionsPages(null); }
 });
 
@@ -282,7 +289,7 @@ test('AUDIT 32 P3/P13: the pause window\'s redraw keeps the field typed in and i
 test('AUDIT 32 P7/P9: the work rows placed, never flowed (measured in Chromium at 360 and 800); the body\'s prompt wraps inside the screen, the choice key\'s line its own on a phone', () => {
   const css = src('src/ui/enhanced/enhancedPlusStyle.js');
   assert.match(css, /\.prof-smelt \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 64px auto;/);
-  assert.match(css, /\.prof-smelt b \{ grid-column: 1; grid-row: 1; \} \.prof-smelt \.prof-qty \{ grid-column: 2; grid-row: 1; \}/);
+  assert.match(css, /\.prof-smelt b \{ grid-column: 1; grid-row: 1; \}/);
   assert.match(css, /\.prof-smelt \.act \{ grid-column: 3; grid-row: 1; \} \.prof-smelt \.prof-split \{ grid-column: 1 \/ -1; grid-row: 2; \}/);
   assert.match(css, /\.prof-prompt \{ position: fixed;[\s\S]*?width: max-content; max-width: calc\(100vw - 24px\); box-sizing: border-box; white-space: normal;/);
   assert.match(css, /@media \(max-width: 560px\) \{ \.prof-prompt \.prof-alt \{ display: block; \} \}/);

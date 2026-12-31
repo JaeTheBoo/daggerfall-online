@@ -193,7 +193,7 @@ passes the check and its key is the record's hash. It keeps the bundle for the s
 after the next sheet shows it gone. A forged record or a borrowed key lands nothing.
 
 **The Potion Maker.** Online, every potion maker is the Potion Maker (`src/ui/professions/potionMixer.js`). The alchemy
-table, a guild's Make Potions and the Crafting page's Open the Potion Maker button open it
+table, a guild's Make Potions and the Open the Potion Maker button in Alchemy's window open it
 (`src/scenes/potionMixerHost.js`). Away from a station it needs a Mortar and Pestle in the pack. Its grid shows the
 ingredients the mixer holds in the Stores, the bag or the pack. A hover shows an ingredient's own card. Two to four go
 in the cauldron, each once.

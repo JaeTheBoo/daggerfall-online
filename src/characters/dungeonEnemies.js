@@ -237,6 +237,39 @@ const ELITE_WALL_MARGIN = 0.45;
  *  metres of the marker's. Off a walkway's edge the floor below is metres down (or none), and the copy fell. */
 export const ELITE_FLOOR_STEP = 0.6;
 
+/** The turns, of half a circle, a copy tries from its own bearing: that one, a quarter turn either way, the far side. */
+const COPY_TURNS = [0, 0.5, -0.5, 1];
+
+/**
+ * Where a second foe stands beside `marker`: `offset` metres along `bearing`, or the first quarter turn from it that
+ * keeps to the marker's own floor, pulled back from a wall. On the marker itself where no turn does.
+ * @param {{ x: number, y: number, z: number }} marker @param {number} bearing in radians
+ * @param {{ offset?: number, clearance?: ((from: number[], dir: number[], dist: number) => number) | null,
+ *   floor?: ((at: number[]) => number | null) | null }} [ground] as expandEliteEnemies takes them
+ * @returns {{ x: number, z: number }}
+ */
+export function besideMarker(
+  { x, y, z },
+  bearing,
+  { offset = ELITE_COPY_OFFSET, clearance = null, floor = null } = {},
+) {
+  const base = floor ? floor([x, y, z]) : null;
+  for (const turn of COPY_TURNS) {
+    const angle = bearing + turn * Math.PI;
+    const dir = [Math.cos(angle), 0, Math.sin(angle)];
+    let away = offset;
+    if (clearance) {
+      const free = clearance([x, y, z], dir, offset + ELITE_WALL_MARGIN);
+      if (Number.isFinite(free)) away = Math.max(0, Math.min(offset, free - ELITE_WALL_MARGIN));
+    }
+    const beside = { x: x + dir[0] * away, z: z + dir[2] * away };
+    if (!floor || base == null || away <= 0) return beside;
+    const under = floor([beside.x, y, beside.z]);
+    if (under != null && Math.abs(under - base) <= ELITE_FLOOR_STEP) return beside;
+  }
+  return { x, z };
+}
+
 /**
  * Expand a collectDungeonEnemies list for an elite dungeon. Original records keep their order
  * and fields; each is followed by its extra copies, marked `eliteCopy: true`. Every record in the
@@ -257,33 +290,10 @@ export function expandEliteEnemies(
   const out = [];
   for (const e of enemies) {
     out.push({ ...e, elite: true });
-    const base = floor ? floor([e.x, e.y, e.z]) : null;
     for (let k = 1; k < n; k++) {
       // spread the extras evenly round the marker, starting east, then west, ...
-      const a0 = ((k - 1) / (n - 1)) * 2 * Math.PI;
-      // DROPS-AUDIT ELITE-LEDGE: the copy's own bearing first, then a quarter turn either way, then the far side -
-      // the first that keeps it on the marker's floor; none does, and it stands on the marker itself
-      let x = e.x,
-        z = e.z;
-      for (const turn of [0, 0.5, -0.5, 1]) {
-        const a = a0 + turn * Math.PI;
-        const dir = [Math.cos(a), 0, Math.sin(a)];
-        let d = offset;
-        if (clearance) {
-          const free = clearance([e.x, e.y, e.z], dir, offset + ELITE_WALL_MARGIN);
-          if (Number.isFinite(free)) d = Math.max(0, Math.min(offset, free - ELITE_WALL_MARGIN));
-        }
-        const cx = e.x + dir[0] * d,
-          cz = e.z + dir[2] * d;
-        if (floor && base != null && d > 0) {
-          const f = floor([cx, e.y, cz]);
-          if (f == null || Math.abs(f - base) > ELITE_FLOOR_STEP) continue;
-        }
-        x = cx;
-        z = cz;
-        break;
-      }
-      out.push({ ...e, x, z, elite: true, eliteCopy: true });
+      const bearing = ((k - 1) / (n - 1)) * 2 * Math.PI;
+      out.push({ ...e, ...besideMarker(e, bearing, { offset, clearance, floor }), elite: true, eliteCopy: true });
     }
   }
   return out;

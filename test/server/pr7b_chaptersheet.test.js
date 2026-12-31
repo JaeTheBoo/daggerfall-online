@@ -377,6 +377,8 @@ test('chapter sheet\'s read: at start and on its own timer, numbered; a read tha
 test('chapter sheet from the environment: the judge with the service\'s address reads the sheet at its start, signed with GS_GRANT_KEY, its threads still judging; closed, it reads no more', async () => {
   const k = await keyPair();
   const asks = [];
+  /** The asks for the sheet: the judge reads its gathering tables at its start too, on their own path. */
+  const chapterAsks = () => asks.filter(([path]) => path === GS_CHAPTERS_PATH);
   const service = createServer((req, res) => {
     const parts = [];
     req.on('data', (d) => parts.push(d));
@@ -391,8 +393,8 @@ test('chapter sheet from the environment: the judge with the service\'s address 
   const judge = await judgeFromEnv({ GS_JUDGE_KEY: KEY, GS_JUDGE_PORT: '0', GS_JUDGE_WORKERS: '1', GS_GRANT_KEY: k.pkcs8 }, { url, log: () => {} });
   try {
     await judge.ready;
-    for (let i = 0; i < 50 && !asks.length; i++) await new Promise((r) => setTimeout(r, 20));
-    assert.deepEqual(asks, [[GS_CHAPTERS_PATH, true]]);
+    for (let i = 0; i < 50 && !chapterAsks().length; i++) await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(chapterAsks(), [[GS_CHAPTERS_PATH, true]]);
     const boot = await ask(judge.port, { id: 'c1', k: BOOT_KIND, save: {} });
     assert.equal(boot.status, 400, 'a thread that holds the sheet still judges: an empty save refused as one');
     assert.equal(boot.json.why, 'save');
@@ -400,5 +402,5 @@ test('chapter sheet from the environment: the judge with the service\'s address 
     await judge.close();
     service.close();
   }
-  assert.equal(asks.length, 1);
+  assert.equal(chapterAsks().length, 1);
 });

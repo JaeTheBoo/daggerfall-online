@@ -28,6 +28,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { DB_ROOT } from './service.js'; // the binding a request's counted Proxy wraps - what the config is kept by (budget.js's way)
+import { realmConfigRead, saveRealmConfig } from './realmConfig.js';
 import { stepBudget } from './budget.js'; // one bucket law, the wealth budget's
 import { RAID_CLAIMS_DAY_MAX } from './raids.js';
 import { RENOWN_XP_HOUR_MAX } from '../../src/net/renown.js';
@@ -92,10 +93,13 @@ export const PROGRESS_ROUTES = Object.freeze({
   '/v1/prof/harvest': Object.freeze(['prof', true]),
   '/v1/prof/smelt': Object.freeze(['prof', true]),
   '/v1/prof/craft': Object.freeze(['prof', true]),
+  '/v1/prof/wild': Object.freeze(['prof', true]), // a craft's Wild gem, its affix picked
   '/v1/prof/brew': Object.freeze(['prof', true]),
   '/v1/prof/mix': Object.freeze(['prof', true]),
   '/v1/prof/disenchant': Object.freeze(['prof', true]),
   '/v1/prof/temper': Object.freeze(['prof', true]),
+  '/v1/prof/socket': Object.freeze(['prof', true]), // a try for a socket pays its experience by hand
+  '/v1/prof/refine': Object.freeze(['prof', true]), // an Unknown Gem opened pays its experience
   '/v1/prof/master': Object.freeze(['prof', true]), // MASTER-ART: a Master's work - a piece of the seated character's
   '/v1/writs/deliver': Object.freeze(['prof', true]),
   '/v1/writs/craft': Object.freeze(['prof', true]), // CRAFT-WRITS: a crafting writ's XP and Renown
@@ -138,7 +142,7 @@ export async function progressConfig(/** @type {any} */ db) {
   const key = keyOf(db);
   const k = key ? kept.get(key) : null;
   if (k && Date.now() - k.at < PROGRESS_CONFIG_KEEP_MS) return k.config;
-  const row = await db.prepare("SELECT value FROM realm_config WHERE key = 'progress'").first();
+  const row = await realmConfigRead(db, 'progress').first();
   let c = null;
   try {
     c = progressConfigOf(withStreamsAdded(JSON.parse(row?.value ?? 'null')));
@@ -163,15 +167,9 @@ export const forgetProgressConfig = (/** @type {any} */ db) => {
 export async function setProgressConfig(db, value, nowS, by) {
   const config = progressConfigOf(value);
   if (!config) return null;
-  const was = await db.prepare("SELECT value FROM realm_config WHERE key = 'progress'").first();
-  await db
-    .prepare(
-      "INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-    )
-    .bind(JSON.stringify(config), nowS, by)
-    .run();
+  const was = await saveRealmConfig(db, 'progress', config, nowS, by);
   forgetProgressConfig(db);
-  return { config, was: was?.value ?? null };
+  return { config, was };
 }
 
 /**

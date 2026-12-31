@@ -2,8 +2,8 @@
   {
     "name": "MENUORDER-glyph-pixel-dropped",
     "file": "src/ui/menu/menuGlyphs.js",
-    "old": "    for (let x = 0; x < 12; x++) if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
-    "new": "    for (let x = 0; x < 12; x++)\n      if (row[x] === '#' && x > 0) rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
+    "old": "    for (let x = 0; x < row.length; x++)\n      if (row[x] === '#') rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
+    "new": "    for (let x = 0; x < row.length; x++)\n      if (row[x] === '#' && x > 0) rects.push(`<rect x='${x}' y='${y}' width='1' height='1'/>`);",
     "tests": [
       "test/ui/menuorder.test.js"
     ]
@@ -189,48 +189,12 @@
     ]
   },
   {
-    "name": "MENUORDER-stores-away-shown",
+    "name": "MENUORDER-refining-cards-no-picture",
     "file": "src/ui/professions/profPages.js",
-    "old": "for (const { id, box } of away) { box.hidden = _stores.awayPick !== id; notes.append(box); }",
-    "new": "for (const { box } of away) { box.hidden = false; notes.append(box); }",
+    "old": "picture: (entry) => goodPicture(entry.work.out, el, wake) });",
+    "new": "picture: () => null });",
     "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
-    "name": "MENUORDER-stores-press-never-folds",
-    "file": "src/ui/professions/profPages.js",
-    "old": "_stores.awayPick = _stores.awayPick === id ? null : id;",
-    "new": "_stores.awayPick = id;",
-    "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
-    "name": "MENUORDER-stores-button-read-as-away",
-    "file": "src/ui/professions/profPages.js",
-    "old": "if (/^(button|input|select|textarea)$/i.test(",
-    "new": "if (/^(input|select|textarea)$/i.test(",
-    "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
-    "name": "MENUORDER-stores-here-unlit",
-    "file": "src/ui/professions/profPages.js",
-    "old": "`prof-stile${here ? ' here' : ''}",
-    "new": "`prof-stile${''}",
-    "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
-    "name": "MENUORDER-stores-works-a-column",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const cards = el('div', 'prof-works');",
-    "new": "const cards = el('div', 'prof-works-off');",
-    "tests": [
-      "test/ui/menuorder.test.js"
+      "test/ui/professions/refining.test.js"
     ]
   },
   {
@@ -398,7 +362,7 @@
   {
     "name": "MENUORDER-host-stores-unpictured",
     "file": "src/scenes/professionsHost.js",
-    "old": "        picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture\n",
+    "old": "        picture: (k, wake, box) => materialPicture(k, { box, onReady: wake }),   // MENU-ORDER: a material card's picture\n",
     "new": "",
     "tests": [
       "test/ui/menuorder.test.js"
@@ -963,15 +927,6 @@
     ]
   },
   {
-    "name": "AUDITMO-C2-section-guessed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    const here = typeof at === 'function' ? !!at() || worksWithOwnKit(id) : stationWorkable(box);",
-    "new": "    const here = stationWorkable(box);",
-    "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
     "name": "AUDITMO-C3-law-unread",
     "file": "src/scenes/decor/decorTool.js",
     "old": "    const law = remapLawOf(remapNow);\n    if (law) return law;\n",
@@ -1054,11 +1009,11 @@
   },
   {
     "name": "AUDITMO-U5-imprint-pressable",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n      li.append(btn);",
-    "new": "      li.append(btn);",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (why) refusePress(button, reason, view.refused);\n",
+    "new": "",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/ui/reforge_imprint.test.js"
     ]
   },
   {
@@ -1090,11 +1045,11 @@
   },
   {
     "name": "AUDITMO-U5-imprint-unsaid",
-    "file": "src/ui/reforgeWindow.js",
-    "old": "      };\n      if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n      li.append(btn);",
-    "new": "      };\n      if (why) refusePress(btn, '', refused);\n      li.append(btn);",
+    "file": "src/ui/reforgeImprintPage.js",
+    "old": "  if (why) refusePress(button, reason, view.refused);",
+    "new": "  if (why) refusePress(button, '', view.refused);",
     "tests": [
-      "test/systems/loot10_codex.test.js"
+      "test/ui/reforge_imprint.test.js"
     ]
   },
   {
@@ -1173,15 +1128,6 @@
     "name": "AUDITMO-U15-fold-unsaid",
     "file": "src/ui/decorPanel.js",
     "old": "  filterToggle.setAttribute('aria-expanded', 'false');",
-    "new": "",
-    "tests": [
-      "test/ui/menuorder.test.js"
-    ]
-  },
-  {
-    "name": "AUDITMO-U15-tile-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (!here) t.setAttribute('aria-expanded', _stores.awayPick === id ? 'true' : 'false');",
     "new": "",
     "tests": [
       "test/ui/menuorder.test.js"

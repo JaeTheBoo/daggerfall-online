@@ -168,8 +168,8 @@
   {
     "name": "WBX6-the-spare-for-everyone",
     "file": "src/combat/formulas.js",
-    "old": "  if (target?.spareGear) return;",
-    "new": "  if (target) return;",
+    "old": "  if (target?.spareGear || bladeless) return;",
+    "new": "  if (target || bladeless) return;",
     "tests": [
       "test/world/gate/wbx_gate_fixes.test.js"
     ]

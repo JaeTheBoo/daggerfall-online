@@ -252,8 +252,8 @@
   {
     "name": "PROF7-clean-pelt-plain",
     "file": "src/net/nodeLaw.js",
-    "old": "wholeYield(HIDE_YIELD * (clean ? ACT_YIELD_MAX : 1), chance)",
-    "new": "wholeYield(HIDE_YIELD, chance)",
+    "old": "HIDE_YIELD * (clean ? ACT_YIELD_MAX : 1) * (1 + yieldShare)",
+    "new": "HIDE_YIELD * (1 + yieldShare)",
     "tests": [
       "test/net/prof7_law.test.js",
       "test/net/prof7_service.test.js"
@@ -262,8 +262,8 @@
   {
     "name": "PROF7-torn-keeps-part",
     "file": "src/net/nodeLaw.js",
-    "old": "const part = hide.part && !torn && dice() < PART_CHANCE ? hide.part : null;",
-    "new": "const part = hide.part && dice() < PART_CHANCE ? hide.part : null;",
+    "old": "  const part = hide.part && !torn && dice() < PART_CHANCE * (1 + findShare) ? hide.part : null;",
+    "new": "  const part = hide.part && dice() < PART_CHANCE * (1 + findShare) ? hide.part : null;",
     "tests": [
       "test/net/prof7_law.test.js",
       "test/net/prof7_service.test.js"
@@ -361,8 +361,8 @@
   {
     "name": "PROF7-svc-butcher-at-50",
     "file": "server-account/src/professions.js",
-    "old": "butcher: specs[100] === 'butcher' }",
-    "new": "butcher: specs[50] === 'butcher' }",
+    "old": "    const finds = bodyFinds({ hide: h, torn: t.torn, butcher: specs[100] === 'butcher', findShare, cutShare: giftShare(tool, 'butchersCut') }, () => dice(rand));",
+    "new": "    const finds = bodyFinds({ hide: h, torn: t.torn, butcher: specs[50] === 'butcher', findShare, cutShare: giftShare(tool, 'butchersCut') }, () => dice(rand));",
     "tests": [
       "test/net/prof7_service.test.js"
     ]
@@ -503,8 +503,8 @@
   {
     "name": "PROF7-hardened-no-step",
     "file": "src/net/recipeLaw.js",
-    "old": "  if (r.metal === WARFORGED || r.leather === HARDENED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
-    "new": "  if (r.metal === WARFORGED || r.leather === CURED_LEATHER.key || (heartwood && takesHeartwood(r))) steps++;",
+    "old": "  const hardened = r.kind === 'leather' && r.leather === HARDENED_LEATHER.key;",
+    "new": "  const hardened = r.kind === 'leather' && r.leather === CURED_LEATHER.key;",
     "tests": [
       "test/net/prof7_law.test.js"
     ]
@@ -672,8 +672,8 @@
   {
     "name": "PROF7-trace-quick-clean",
     "file": "src/systems/traceAct.js",
-    "old": "      const steady = st.seconds >= TRACE_ACT.minS && st.seconds <= TRACE_ACT.maxS;",
-    "new": "      const steady = true;",
+    "old": "const steady = st.seconds >= TRACE_ACT.minS * short && st.seconds <= TRACE_ACT.maxS;",
+    "new": "const steady = true;",
     "tests": [
       "test/net/prof7_law.test.js"
     ]
@@ -825,8 +825,8 @@
   {
     "name": "PROF7-gather-ground-sent",
     "file": "src/scenes/gatherHost.js",
-    "old": "climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,",
-    "new": "climate: a.info?.climate ?? 0, region: a.info?.region ?? 0, act: report,",
+    "old": "climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: {",
+    "new": "climate: a.info?.climate ?? 0, region: a.info?.region ?? 0, act: {",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]
@@ -989,16 +989,6 @@
     ]
   },
   {
-    "name": "PROF7-pages-hunting-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "new": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ],
-    "note": "PROF9 (RE-AIMED by content): the fire's code beside it. PROF12 (PIN MOVED): re-aimed by content. CRAFT3: re-aimed by content."
-  },
-  {
     "name": "PROF7-pages-smithing-unlocks-swallowed",
     "file": "src/ui/professions/profPages.js",
     "old": "    [localizedText('silver', 'Silver'), 3], [t('prof.page.unlocks.smithing4', 'Elven, Dwarven'), 4], [localizedText('mithril', 'Mithril'), 5], [t('prof.page.unlocks.smithing6'",
@@ -1008,28 +998,10 @@
     ]
   },
   {
-    "name": "PROF7-pages-loom-dye-dropped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: d });",
-    "new": "const res = await p.craft(id, { clean: clean && getPref('gentleActs') !== true, dye: null });",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-pages-weavers-unnamed",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (sale && have < inp.n && loom.kind === 'shop') counterBuy(line, { el, p, state: _loom, rerender, key: inp.key, need: inp.n - have, sale, who: 'weavers', counter: 'weavers' });",
-    "new": "      if (sale && have < inp.n && loom.kind === 'shop') counterBuy(line, { el, p, state: _loom, rerender, key: inp.key, need: inp.n - have, sale, who: 'weavers' });",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
     "name": "PROF7-pages-undyed-offered",
     "file": "src/ui/professions/profPages.js",
-    "old": "    if (r.kind === 'garment' && r.dyes === true) {",
-    "new": "    if (r.kind === 'garment') {",
+    "old": "const takesDye = (r) => r.kind === 'garment' && r.dyes === true;",
+    "new": "const takesDye = (r) => r.kind === 'garment';",
     "tests": [
       "test/systems/prof7_client.test.js"
     ],
@@ -1038,9 +1010,9 @@
   },
   {
     "name": "PROF7-pages-hunt-day-characters",
-    "file": "src/ui/professions/profPages.js",
-    "old": "{ hides: h.hides, high:",
-    "new": "{ hides: 0, high:",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "hides: state.hunt?.hides ?? 0,",
+    "new": "hides: 0,",
     "tests": [
       "test/systems/prof7_client.test.js"
     ],

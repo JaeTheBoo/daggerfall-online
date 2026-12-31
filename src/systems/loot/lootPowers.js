@@ -47,20 +47,31 @@
 // is the sets' (his ward turns a blow whole; his strikes carry no mark).
 // ═══════════════════════════════════════════════════════════════════
 
-import { registerWeaponBlowMod, registerWholeBlowMod, registerEntityFold, newMods, EMPTY_MODS } from '../entityMods.js';
-import { ownPowers, servedRecord, memoryHeldFor } from '../ownPowers.js';
+import {
+  registerWeaponBlowMod,
+  registerWholeBlowMod,
+  registerEntityFold,
+  entityMight,
+  newMods,
+  EMPTY_MODS,
+} from '../entityMods.js';
+import { ownPowers, memoryHeldFor } from '../ownPowers.js';
 import { blowRoom, guardRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
 import { effectSchool } from '../spellcost.js'; // LOOT15: Stendarr's Mercy reads a spell's school
 import { hoodUp } from '../survival/temperature.js'; // LOOT15: Unseen reads the hood (HOOD-SAID's one law)
-import { registerPlayerStrikeListener, enemyEntityGroup, ENEMY_GROUPS } from '../../combat/formulas.js';
+import {
+  registerAttackResolutionListener,
+  registerPlayerStrikeListener,
+  enemyEntityGroup,
+  ENEMY_GROUPS,
+} from '../../combat/formulas.js';
 import { registerSpellCostMod } from '../spellcost.js';
 import { registerCastSpeedMod } from '../castSpeed.js'; // CAST-SPEED: the castSpeed lines' door onto a cast's rate
-import { registerSpellPowerMod, registerSpellPierceMod } from '../spell/spellPower.js'; // BAL9c: potency and the arcane three's doors onto a damage spell
+import { registerSpellPowerMod, registerSpellPierceMod, registerSpellSwing } from '../spell/spellPower.js'; // BAL9c: potency and the arcane three's doors onto a damage spell
 import { hasSpecialAbility, SPECIAL_ABILITY, restIgnoresNoRegen } from '../rest/rest.js'; // BAL9c: a career that cannot regenerate magicka, rest's own gate
 import {
   registerPlayerBlowLanded,
   pendingPlayerBlow,
-  REACH_RISE_M,
   registerSpireRedoubt,
   spireRoomNow,
 } from '../sigil/sigilSetPowers.js'; // EG-ZH: the Spire's recovery - the breach the player stands in, and the Redoubt's door
@@ -69,7 +80,6 @@ import { lootGateLevel } from '../mentorMode.js'; // LOOT-GATE, MENTOR2: the rea
 import { playerDoor, paidBack, oweFoe } from '../playerDoor.js'; // BAL5: a blow paid back never kills; OPEN-HAND: a follow-up owed to a relay's body
 import { shortBladeFollowUps, shortBladeFollowUpWord } from '../../combat/shortBladeFollowUps.js';
 import { showFollowUp } from '../../ui/hitNumbers.js'; // FIELD BUGS 2026-10-15e ROSE-SEEN: a follow-up's own number
-import { careerTolerance, EFFECT_FLAGS } from '../spellcast.js';
 import {
   lootRarityOn,
   validAffix,
@@ -89,28 +99,49 @@ import {
 } from '../../characters/playerEntity.js';
 import { registerPlayerKillListener } from '../playerKills.js';
 import { registerAbsorptionChance } from '../absorption.js';
-import { registerMagicRoundHook, skyMinutes } from '../worldTick.js'; // TIME1: a moon power answers to the sky's night
+import { registerMagicRoundHook } from '../worldTick.js';
+import { skyMinutesOver } from '../skyOver.js';
 import { setsDueling } from '../sigil/sigilSets.js';
 import { addGoldPieces, addItem } from '../inventory.js';
+import { packPayOf, sharedReward } from '../packGrowth.js';
 import { tributeServed, tributeOfChange } from '../spoilHome.js'; // a home's Tribute, paid on the server's kill
 import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gives a felling shot's pellet back
 import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
 import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
 import { isNight } from '../../world/worldClock.js';
-import { skyClassicMinutes } from '../../net/skyLaw.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { stealLife } from '../lifeSteal.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
-import { friendlyProtected } from '../../combat/playerWeapon.js';
-import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
+import { armourSpellCost } from '../../combat/armourSpellCost.js';
+import { playerInPvpFight } from '../../combat/pvpPotions.js';
+import { armourCostOn } from '../../net/armourCostSwitch.js';
+import { killNeverCounts } from '../killCounts.js';
 import { healthShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-Sap is a natural regeneration - a made level holds it
 import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
 import { healthCountedByServer } from '../../net/gsHealthCounted.js';
 import { t } from '../textManager.js';
+import {
+  activeTradeoffs,
+  foldTradeoffs,
+  gamble,
+  tradeoffBlow,
+  tradeoffCost,
+  tradeoffLeech,
+  tradeoffSpell,
+} from './tradeoffs.js';
+import { oathHealthLess, tradeoffChips, tradeoffTaken } from './tradeoffPowers.js';
+import { recoverHurt, supportChips, supportTaken, wardTaken } from './supportGuards.js';
+import { strikeSupport, wearyingStrike } from './supportPowers.js';
+import { blowMight, elementTimes, spellMight } from './damagePowers.js';
+import { woundStrike } from './damageWounds.js';
+import { gemHudChips } from '../specialGems/gemChips.js';
+import { strikeGems } from '../specialGems/strikeGems.js';
+import { apartOnGround, elementShare, near } from './foeReach.js';
+import { weakenFoe } from '../../combat/supportGuard.js';
 import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
 
 /** All the focus a wearer's pieces sum to, at most (%). */
@@ -135,7 +166,7 @@ const here = memoryHeldFor;
 /** The blow powers that read this module's memory: none rides the blow of a record whose own is not in its place. */
 const KEPT_HERE = new Set(['flow', 'firstblood', 'toll', 'undertow']);
 /** Whether it is night in the sky over this entity: a record's by the shared sky, as a game server has no page's clock. */
-const nightOver = (e) => isNight(servedRecord(e) ? skyClassicMinutes(Date.now()) : skyMinutes());
+const nightOver = (entity) => isNight(skyMinutesOver(entity));
 /** A piece's valid lines of one kind - none with the switch off (off is DFU exactly). */
 export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];
@@ -176,19 +207,6 @@ export function foeGroup(target) {
           ? 'animal'
           : null;
 }
-const ELEMENT_FLAG = Object.freeze({
-  fire: EFFECT_FLAGS.Fire,
-  frost: EFFECT_FLAGS.Frost,
-  shock: EFFECT_FLAGS.Shock,
-  poison: EFFECT_FLAGS.Poison,
-  magic: EFFECT_FLAGS.Magic,
-}); // AUDIT SCHOOLS: and magic, a path's arc's (arcanePowers.js)
-/** How much of an element a foe takes: none IMMUNE, half when it RESISTS, else whole. */
-export function elementShare(target, element) {
-  const t = careerTolerance(target?.career ?? {}, ELEMENT_FLAG[element] ?? 0);
-  return t === 'Immune' ? 0 : t === 'Resistant' ? 0.5 : 1;
-}
-
 // ── the session's memory ───────────────────────────────────────────
 /** @type {WeakMap<object, number>} */
 let _carry = new WeakMap(); // a weapon's (or my fists') per-cent fraction, carried to its next blow
@@ -230,6 +248,7 @@ let _hexed = new WeakMap(); // a foe's entity -> until when its blows are hexed
  * `lastToll` is the last foe such a shot landed on, when, and by what. `struck` are the foes the blows have landed on,
  * for First Blood. `undertow` is each foe's own stacks, until when they hold and when the last landed, for the heal of
  * its kill. `broadside` is each foe's mark: the pistol that called it, how much the answer strikes harder, until when.
+ * `counterReady` says a shield blocked a foe's blow since the last landed one, for Shield Counter.
  */
 const freshBlows = () => ({
   flow: 0,
@@ -239,6 +258,7 @@ const freshBlows = () => ({
   struck: /** @type {WeakSet<object>} */ (new WeakSet()),
   undertow: /** @type {WeakMap<object, { n: number, until: number, at: number }>} */ (new WeakMap()),
   broadside: /** @type {WeakMap<object, { by: string | object, pct: number, until: number }>} */ (new WeakMap()),
+  counterReady: false,
 });
 let _blows = freshBlows();
 /** One game-server seat's memory of its blows, as the page keeps its player's. */
@@ -253,6 +273,12 @@ export function asLootSeat(memory, fn) {
     _blows = was;
   }
 }
+/** A foe's blow at `entity` was blocked by its shield, here or on a game server: Shield Counter waits for the next hit. */
+export function lootBlocked(entity) {
+  if (here(entity)) _blows.counterReady = true;
+}
+/** What Shield Counter adds to the next hit, in per cent: nothing until a shield has blocked. */
+const counterNow = (entity) => (here(entity) && _blows.counterReady ? entityMight(entity, 'shieldCounter') : 0);
 /** A piece as its counts are kept: by its id, since a record read again holds the same piece in a new object. */
 const pieceKey = (item) => item?.uid ?? item;
 /** GILDED2: a foe's Undertow stacks now - none once the tide lets it go (AUDIT WORLD-REWARDS B4). */
@@ -344,7 +370,8 @@ export function lootBlow(weapon, damage, attacker, target, info) {
     flat = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' lines and powers (combat/formulas.js)
   for (const a of linesOf(held, 'slayer')) if (a.param === group) pct += slayerShare(a.param, a.value);
-  for (const a of linesOf(held, 'elemental')) flat += Math.floor(a.value * elementShare(target, a.param));
+  for (const a of linesOf(held, 'elemental'))
+    flat += Math.floor(a.value * elementShare(target, a.param) * elementTimes(attacker, a.param));
   // LOOT5: the powers that ride this blow
   const now = _now();
   // KETCH: BROADSIDE'S ANSWER - a foe the Ketchmaster's Word marked takes the other hand's next blow harder, whatever that
@@ -370,10 +397,12 @@ export function lootBlow(weapon, damage, attacker, target, info) {
         pct += p.pct * flowStacks(now);
         break;
       case 'venom':
-        flat += Math.floor(p.flat * (share(target) < 0.5 ? 2 : 1) * elementShare(target, 'poison'));
+        flat += Math.floor(
+          p.flat * (share(target) < 0.5 ? 2 : 1) * elementShare(target, 'poison') * elementTimes(attacker, 'poison'),
+        );
         break;
       case 'brand':
-        flat += Math.floor(p.flat * elementShare(target, p.element));
+        flat += Math.floor(p.flat * elementShare(target, p.element) * elementTimes(attacker, p.element));
         break; // Retribution's Call: its element on every blow, as an elemental line past the band's top
       case 'moon':
         if (nightOver(attacker)) pct += p.pct + (group === 'animal' ? p.beast : 0);
@@ -394,6 +423,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
         break;
     }
   }
+  pct += tradeoffBlow(attacker) + blowMight(attacker, held) + counterNow(attacker);
   if (pct > 0) pct = blowRoom(pct, 'loot'); // POWER-CEILING: the loot's room under the blow's one product
   if (pct > 0) out += shareOf(held ?? attacker, damage, pct, !info?.estimate);
   return out + flat;
@@ -408,16 +438,17 @@ const lootAnswersStrike = (attacker, target, damage) =>
 /**
  * GILDED1: THE HOUR TOLLS ON THE WHOLE BLOW - a tolling weapon's due shot at `damage`, all of it the power's per cent
  * more: its critical strike, its backstab and what armour left of it. Outside the blow's one ceiling, as it adds to no
- * other power's share.
+ * other power's share. Then the Gambler's roll of any hit, a fist's too.
  * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
  */
 export function lootWholeBlow(weapon, damage, attacker, target) {
-  if (!weapon || !lootAnswersStrike(attacker, target, damage)) return damage;
+  if (!lootAnswersStrike(attacker, target, damage)) return damage;
   let whole = damage;
-  for (const { power: p } of blowPowers(attacker, weapon)) {
+  for (const { power: p } of weapon ? blowPowers(attacker, weapon) : []) {
     if (p.kind === 'toll' && tollDue(weapon, p)) whole += Math.round((damage * p.pct) / 100);
   }
-  return whole;
+  const swing = gamble(attacker, _rand);
+  return swing === 1 ? whole : Math.max(1, Math.round(whole * swing));
 }
 /**
  * What a blow of mine that landed gives me by my loot: the leech's share of its damage as health, and each Arcane
@@ -430,7 +461,7 @@ export function lootWholeBlow(weapon, damage, attacker, target) {
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  stealLife(attacker, (damage * leechOf(held)) / 100, info?.strike);
+  stealLife(attacker, (damage * leechOf(held) * tradeoffLeech(attacker)) / 100, info?.strike);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;
@@ -492,16 +523,22 @@ export function lootStrikeKept(attacker, target, damage, weapon, info = null) {
     }
   }
   _blows.struck.add(target); // First Blood: the foe's first landed blow was this one
+  _blows.counterReady = false;
+  const weakening = whole ? strikeSupport(held, 'weakening') : 0;
+  if (weakening > 0) weakenFoe(target, weakening);
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
- *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, and a short blade's own follow-up hits. They keep no
- *  memory of their own, so a game server rolls them on a blow it rolled, from the seat's record, with its room as the
- *  door; the page rolls them on its own. */
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, a short blade's own follow-up hits, the fatigue a
+ *  Wearying weapon drains, the wounds and the explosion of the damage affixes (damageWounds.js), and what the special
+ *  gems set off (specialGems/strikeGems.js). A game server rolls them on a blow it rolled, from the seat's record, with
+ *  its room as the door. The page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
   for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
   const held = weapon ?? info?.wraps ?? null;
+  if (info?.blow !== false) wearyingStrike(held, target);
+  woundStrike(attacker, target, damage, held, info, _rand);
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
       case 'chain':
@@ -527,29 +564,10 @@ export function lootFollowUps(attacker, target, damage, weapon, info = null) {
         break;
     }
   }
+  strikeGems(attacker, target, damage, held, info, _rand);
 }
 
 // ── LOOT5: a blow's reach past the one it struck ────────────────────
-const flat2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-const rise = (a, b) => Math.abs((a[1] ?? 0) - (b[1] ?? 0));
-/** The live foes my harm may reach near `feet`, but `except` - never an ally or a foe at peace (the sets' AUDIT SET H1),
- *  one a storey away (M4) or one behind a wall (the host's ray, where it has one). AUDIT SCHOOLS (L1 H1, L3 F1): THE ONE
- *  REACH LAW, exported - a path's arcs (systems/arcanePowers.js) wrote their own and reached allies, foes at peace and
- *  foes behind walls. */
-export function near(door, feet, metres, except) {
-  return door
-    .foes()
-    .filter(
-      (f) =>
-        f.entity !== except &&
-        !f.dead &&
-        f.ai?.feet &&
-        !friendlyProtected(f, { protection: true }) &&
-        rise(f.ai.feet, feet) <= REACH_RISE_M &&
-        flat2(f.ai.feet, feet) <= metres &&
-        (!door.clear || door.clear(feet, f.ai.feet)),
-    );
-}
 const recordOf = (door, entity) => door?.foes().find((f) => f.entity === entity) ?? null;
 /** The struck foe takes the blow again (Many Endings, Open Hand) - through its own pool's door - and its number rises,
  *  tagged `word` (the power's name). */
@@ -579,7 +597,7 @@ function arc(target, amount, metres, word) {
   let best = null,
     bestD = metres;
   for (const f of near(door, struck.ai.feet, metres, target)) {
-    const d = flat2(f.ai.feet, struck.ai.feet);
+    const d = apartOnGround(f.ai.feet, struck.ai.feet);
     if (d <= bestD) {
       best = f;
       bestD = d;
@@ -658,9 +676,18 @@ export function lootThorns(entity, attacker, hit) {
 /** MY damage door's modifier (before a Shield spell's pool): a FOE'S BLOW turned aside whole - Dawnward's five charges,
  *  the Raven's evasion - then lessened by its Hex, by Bedrock's stacks, by Bulwark's points (never under 1); ANY hurt
  *  lessened by the Last Stand under its line. A fall or a poison is no blow (`pendingPlayerBlow` - the sets' own law of
- *  one). */
+ *  one). The worn guards and the trade-offs come after the powers (supportGuards.js, tradeoffPowers.js), and the ward
+ *  takes what is left. */
 export function lootDamageMod(entity, dmg) {
   if (!here(entity) || !(dmg > 0)) return dmg;
+  const left = powersDamageMod(entity, dmg);
+  if (!(left > 0)) return left;
+  const guarded = supportTaken(entity, left);
+  const taken = activeTradeoffs(entity).length ? tradeoffTaken(entity, guarded) : guarded;
+  return wardTaken(entity, taken === left ? left : Math.max(1, Math.round(taken)));
+}
+/** The powers' part of it (lootDamageMod). */
+function powersDamageMod(entity, dmg) {
   const powers = wornPowers(entity);
   if (!powers.length) return dmg;
   const blow = pendingPlayerBlow();
@@ -741,6 +768,7 @@ export function lootHurt(entity, { before, after, saved = false }) {
     _s.graceHeal = 0;
   }
   if (foeHit) mendingHurt(entity, before - after, after, saved);
+  recoverHurt(entity, before - after, saved, foeHit);
   const v = powerKind(entity, 'vigil');
   // AUDIT SD II (L5 F7): nor a killing blow a death save turned aside (`saved` - AUDIT 625 P1's law for Shed Skin): The
   // Hour Turns (and Unbroken, and Divine Grace) left 1 and healed, and the Vigil healed again on top and spent its
@@ -827,9 +855,6 @@ export const lootShotReturned = (me, foe) =>
   here(me) && wornPowers(me).some(({ power: p }) => p.kind === 'toll' && tollReturned(p, foe, _now()) !== null);
 
 // ── LOOT5: a kill of mine ───────────────────────────────────────────
-/** A kill that never pays (the sets' own AUDIT SET L8): the city watch, and my own ally. */
-const neverCounts = (e) =>
-  e?.mobileType === KNIGHT_CITY_WATCH || e?.team === 'PlayerAlly' || e?.mobileTeam === 'PlayerAlly';
 /** Courier's Haste: Fortify Speed (classic 9, subtype 6) for `rounds` magic rounds, a flat magnitude - one round more,
  *  as Eventide's, so it lasts what it says however the round falls. */
 export const hasteBundle = (p) => ({
@@ -857,7 +882,7 @@ export const hasteBundle = (p) => ({
 /** MY KILL (playerKills.js - every pool's word that my own blow killed a foe): Sanctified's, Orc Rage's and (GILDED2) the Undertow's heal, Soul
  *  Siphon's magicka, Tribute's gold, Courier's Haste. */
 export function lootKill(foe) {
-  if (!foe || neverCounts(foe)) return;
+  if (!foe || killNeverCounts(foe)) return;
   const door = playerDoor();
   const me = door?.player?.() ?? playerEntity;
   // BAL9c: the wellspring lines I wear - that share of my magicka back (Soul Siphon's own door)
@@ -880,7 +905,7 @@ export function lootKill(foe) {
       case 'tribute': {
         // a home that holds the rules pays it on the game server's kill, and the page says what it told (lootTributeTold)
         if (tributeServed()) break;
-        const g = p.gold * Math.max(1, foe.level | 0);
+        const g = sharedReward(p.gold * Math.max(1, foe.level | 0), packPayOf(foe.packPay));
         addGoldPieces(me, g, 'deed');
         say(`Tribute: ${g} gold.`);
         break;
@@ -918,9 +943,20 @@ export const spellOfSchool = (spell, school) => {
   const fx = (spell?.effects ?? []).filter((e) => e && e.type > -1);
   return fx.length > 0 && fx.every((e) => effectSchool(e) === school);
 };
-/** MY spell's magicka: the focus I wear off it, summed under the cap. */
+/**
+ * The per cent my worn armour adds to my spells' magicka now, less what the Unburdened I wear takes off. None in a fight
+ * with a player, which has a cost of its own (combat/pvpArmourCasting.js), and none while the switch is off.
+ * @param {any} entity @returns {number}
+ */
+export const wornArmourCost = (entity) =>
+  mine(entity) && armourCostOn() && !playerInPvpFight()
+    ? armourSpellCost(equipTableOf(entity), wornSum(entity, 'unburdened'))
+    : 0;
+/** MY spell's magicka: what my armour adds to it, then the focus I wear off that, summed under the cap, then
+ *  Overchannel's price on what is left. */
 export function lootCastCost(entity, sp, spell = null) {
   if (!mine(entity)) return sp;
+  const armoured = sp * (1 + wornArmourCost(entity) / 100);
   let pct = Math.min(FOCUS_CAP, wornSum(entity, 'focus'));
   for (const { power: p } of wornPowers(entity)) {
     // LOOT5: the Direnni Staff wielded, the Archmage's Loop
@@ -933,14 +969,15 @@ export function lootCastCost(entity, sp, spell = null) {
     else if (p.kind === 'school' && spellOfSchool(spell, p.school)) pct += p.less; // LOOT15: Stendarr's Mercy
   }
   pct = Math.min(SPELL_CUT_MOST, pct);
-  return pct > 0 ? (sp * (100 - pct)) / 100 : sp;
+  return (pct > 0 ? (armoured * (100 - pct)) / 100 : armoured) * tradeoffCost(entity);
 }
 
 /** BAL9c: MY damage spell's power at a foe (systems/spell/spellPower.js spellPowerMult) - the potency lines I wear, summed under
- *  POTENCY_CAP, and Arcane Surge while my magicka stands above its line; all of it under SPELL_POWER_MOST. */
-export function lootSpellPower(entity, target) {
+ *  POTENCY_CAP, Overchannel's, its element's and Outnumbered's (damagePowers.js), and Arcane Surge while my magicka
+ *  stands above its line; all under SPELL_POWER_MOST. */
+export function lootSpellPower(entity, target, { element = null } = {}) {
   if (!mine(entity) || !target || target.isPlayer) return 0;
-  let pct = Math.min(POTENCY_CAP, wornSum(entity, 'potency'));
+  let pct = Math.min(POTENCY_CAP, wornSum(entity, 'potency')) + tradeoffSpell(entity) + spellMight(entity, element);
   const surge = powerKind(entity, 'surge');
   if (
     surge &&
@@ -1022,9 +1059,11 @@ export function lootFind() {
  *  or in a duel. Unseen answers the hood of the piece that carries it - the hood up, 25 Stealth; down, none. */
 export function wardrobeFold(entity) {
   const powers = wornPowers(entity);
-  if (!powers.length) return EMPTY_MODS;
   let mods = null;
   const m = () => (mods ??= newMods());
+  foldTradeoffs(entity, m); // the trade-offs' standing changes, and the health a broken Blood Oath takes
+  const oathLess = oathHealthLess(entity);
+  if (oathLess > 0) m().healthLess += oathLess;
   for (const { power: p, item } of powers) {
     switch (p.kind) {
       case 'climate':
@@ -1055,11 +1094,13 @@ export const LOOT_POWERS = 'lootPowers';
 registerWeaponBlowMod(LOOT_POWERS, lootBlow);
 registerWholeBlowMod(LOOT_POWERS, lootWholeBlow);
 registerPlayerStrikeListener(LOOT_POWERS, lootStrike);
+registerAttackResolutionListener(LOOT_POWERS, ({ shieldBlocked, target }) => shieldBlocked && lootBlocked(target));
 registerPlayerBlowLanded(LOOT_POWERS, lootLanded);
 registerSpellCostMod(LOOT_POWERS, lootCastCost);
 registerCastSpeedMod(LOOT_POWERS, lootCastSpeed); // CAST-SPEED
 registerSpellPowerMod(LOOT_POWERS, lootSpellPower); // BAL9c
 registerSpellPierceMod(LOOT_POWERS, lootSpellPierce); // BAL9c
+registerSpellSwing(LOOT_POWERS, (caster) => gamble(caster, _rand)); // the Gambler's roll of a spell's hit
 registerPlayerDamageMod(LOOT_POWERS, lootDamageMod); // LOOT5
 registerPlayerDeathSave(LOOT_POWERS, lootDeathSave);
 registerPlayerHurtListener(LOOT_POWERS, lootHurt);
@@ -1077,8 +1118,19 @@ registerSpireRedoubt(LOOT_POWERS, lootRedoubtTaken); // EG-ZH: Divine Grace and 
 
 /** LOOT5: THE HUD'S CHIPS for the powers now, beside the sets' (scenes/world.js hands both to the HUD) - each
  *  `{ key, set: 'legendary', name, text, state }`: Flow's and Bedrock's stacks and seconds, Dawnward's charges, a
- *  recovery running. [] for anyone but me, and while the powers sleep. */
+ *  recovery running, the trade-offs' own (tradeoffPowers.js), a ward's (supportGuards.js) and the special gems' (specialGems/gemChips.js). [] for anyone but me, and while the powers sleep. */
 export function lootHudChips(entity, now = _now()) {
+  const own = [...counterChips(entity), ...tradeoffChips(entity), ...supportChips(entity), ...gemHudChips(entity)];
+  return [...powersHudChips(entity, now), ...own];
+}
+/** Shield Counter's chip, from a block until the next hit. */
+function counterChips(entity) {
+  const more = counterNow(entity);
+  if (!(more > 0)) return [];
+  const name = t('loot.name.shieldCounter', 'Shield Counter');
+  return [{ key: 'shieldCounter', set: 'legendary', name, text: `+${more}%`, state: 'active' }];
+}
+function powersHudChips(entity, now) {
   const powers = wornPowers(entity);
   if (!powers.length) return [];
   const has = (k) => powers.some((p) => p.power.kind === k);

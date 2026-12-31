@@ -94,8 +94,8 @@
   {
     "name": "MASTER-ANY-box-catalyst-counted-alone",
     "file": "src/ui/professions/masterBox.js",
-    "old": "  const needs = masterNeeds((k) => workOf(book, k), { goods: share });",
-    "new": "  const needs = masterNeeds((k) => (typeof book?.held === 'function' ? book.held(k) : 0), { goods: share });",
+    "old": "  const needs = masterNeeds((key) => workOf(book, key));",
+    "new": "  const needs = masterNeeds((key) => (typeof book?.held === 'function' ? book.held(key) : 0));",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]

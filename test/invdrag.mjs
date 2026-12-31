@@ -110,7 +110,7 @@ export function fakeDom({ w = 1280, h = 800 } = {}) {
   return { doc, win, body, mk, all, matches, w, h };
 }
 
-/** Install a fake document + window listeners for the length of `fn`. */
+/** Install a fake document + window listeners for the length of `fn`, or until what an async one promised is settled. */
 export function withDom(fn, opts = {}) {
   const dom = fakeDom(opts);
   const saved = {
@@ -124,12 +124,22 @@ export function withDom(fn, opts = {}) {
   globalThis.requestAnimationFrame = () => 0;
   globalThis.innerWidth = dom.w;
   globalThis.innerHeight = dom.h;
-  try { return fn(dom); } finally {
+  const restore = () => {
     if (saved.hadDoc) globalThis.document = saved.doc; else delete globalThis.document;
     globalThis.addEventListener = saved.add;
     globalThis.removeEventListener = saved.rem;
     globalThis.requestAnimationFrame = saved.raf;
     globalThis.innerWidth = saved.iw;
     globalThis.innerHeight = saved.ih;
+  };
+  let result;
+  try {
+    result = fn(dom);
+  } catch (error) {
+    restore();
+    throw error;
   }
+  if (typeof result?.then === 'function') return result.finally(restore);
+  restore();
+  return result;
 }

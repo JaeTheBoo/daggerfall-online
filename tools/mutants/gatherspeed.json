@@ -12,8 +12,8 @@
   {
     "name": "GATHER-SPEED-ground-track-apart",
     "file": "server-account/src/professions.js",
-    "old": "    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),",
-    "new": "    Promise.all([trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)].map(async (st) => (await st.all()).results ?? [])),",
+    "old": "    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character),\n      ...(growsBack(n.kind) ? [regrownStatement(db, { player: player.id, character, day, node, kind })] : [])]),",
+    "new": "    Promise.all([trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character),\n      ...(growsBack(n.kind) ? [regrownStatement(db, { player: player.id, character, day, node, kind })] : [])].map(async (st) => (await st.all()).results ?? [])),",
     "tests": [
       "test/net/gatherspeed.test.js"
     ],

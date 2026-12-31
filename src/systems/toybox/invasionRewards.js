@@ -8,6 +8,7 @@ import { createWeapon } from '../../combat/enemyEquipment.js';
 import { ARMOR_MATERIAL } from '../armorMaterials.js';
 import { setItemFields, mintCondition } from '../item/itemTemplates.js';
 import { applyRarity } from '../loot/lootRarity.js';
+import { bossPass } from '../loot/dropChaos.js';
 import { DEFENDER_SET_PIECES, mintAetheric } from '../aetheric.js';
 import { RETRIBUTIONS_CALL, mintGilded } from '../gilded.js';
 
@@ -57,5 +58,6 @@ export function rollInvasionReward(rand, _opts = {}) {
   const item = ebonyBase(rand);
   applyRarity(item, 'legendary', rand);
   item.isIdentified = true;
+  bossPass([item], rand);
   return item;
 }

@@ -87,7 +87,7 @@ test('ARENA-ARROWS tally: a real round spent from the watched pack is a shot, a 
   assert.deepEqual([...stopShotTally()], [[ARROW_TEMPLATE, 3]], 'four real shots, one lodged where it can be looted');
   noteShot(pack, ARROW_TEMPLATE); noteShotRecoverable(ARROW_TEMPLATE);
   assert.equal(stopShotTally(), null, 'stopped: nothing counted after');
-  assert.match(read('src/systems/inventory.js'), /const real = !isSummoned\(getItem\(list, opts\.group, template, opts\)\);\n  if \(!removeOne\(list, template, opts\)\) return false;\n  if \(real\) noteShot\(list, template\);/);
+  assert.match(read('src/systems/inventory.js'), /const round = getItem\(list, opts\.group, template, opts\);[^]*?\n  const real = !isSummoned\(round\);\n  if \(!removeOne\(list, template, opts\)\) return false;\n  if \(real\) noteShot\(list, template\);/);
 });
 
 /** test/systems/arena/audit1003_bouts.test.js's rig, cut down: a ladder bout on a fake floor, the driver's doors logged. */

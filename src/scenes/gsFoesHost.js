@@ -14,6 +14,7 @@ import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { armourStopped } from '../combat/hitBeforeArmour.js';
 import { healthArmourSaved } from '../combat/armourSaved.js';
+import { lootBlocked } from '../systems/loot/lootPowers.js';
 import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { showArmourStopped, showDodgingWord } from '../ui/hitNumbers.js';
@@ -22,6 +23,7 @@ import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
 import { allyFrame } from './gsAllyFrame.js';
+import { showGemHolds } from './gsGemHolds.js';
 import { createGsRoomStand } from './gsRoomStand.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
@@ -105,6 +107,7 @@ export const servedRoll = (harm) => ({
     // own roll would say them
     showDodgingWord(harm.dodging ?? null);
     showArmourStopped(healthArmourSaved(target, damage, armourStopped(damage, harm.armourTimes ?? 1)));
+    if (harm.blocked) lootBlocked(target);
     // the server pays back what answers a blow it rolled, from the same powers
     servedPlayerBlow(attacker);
     return damage;
@@ -207,7 +210,10 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
       const landed = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
-      if (landed) roomStand.hear(modes.dungeonCtx, data);
+      if (landed) {
+        roomStand.hear(modes.dungeonCtx, data);
+        showGemHolds(modes.dungeonCtx, data);
+      }
       return landed;
     },
     /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */

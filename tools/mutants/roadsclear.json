@@ -29,7 +29,7 @@
   {
     "name": "ROADS-CLEAR-a-camp-pitched-on-the-road",
     "file": "src/scenes/world.js",
-    "old": "      if (anchor && _nearRoad([anchor.x, anchor.y, anchor.z], (hit.spacing ?? 0) + CAMP_ROAD_CLEAR_M)) anchor = null;",
+    "old": "      if (anchor && _nearRoad([anchor.x, anchor.y, anchor.z], (spacing || 0) + CAMP_ROAD_CLEAR_M)) anchor = null;",
     "new": "      // gone",
     "tests": [
       "test/world/worldOfDaggerfall/roadsclear.test.js"

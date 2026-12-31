@@ -44,13 +44,15 @@ const fresh = () => {
 const stats = () => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 });
 const player = () => ({ isPlayer: true, items: [], stats: stats(), skills: new Array(35).fill(30), level: 5, career: {}, activeEffects: [], health: 100, maxHealth: 100, magicka: 50, maxMagicka: 100, goldPieces: 0 });
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
-/** A Legendary of a record, on a base that fits it - minted through the ladder's own door. */
+/** A Legendary of a record, on a base that fits it - minted through the ladder's own door, with its record's own affixes
+ *  alone, so that its power is all that is counted. */
 function legendary(id) {
   const rec = LR.legendaryById(id);
   const t = rec.templates?.[0];
   const base = rec.group === 'Weapons' ? createWeapon(t ?? 120, 0, () => 0.5)
     : mintCondition({ group: rec.group, templateIndex: t ?? (rec.group === 'Armor' ? 102 : 135), material: rec.group === 'Armor' ? ARMOR_MATERIAL.Steel : undefined, flags: 0 });
   const it = LR.applyRarity(base, 'legendary', lcg(1), [rec]);
+  it.affixes = it.affixes.slice(0, rec.affixes.length);
   it.isIdentified = true;
   return it;
 }

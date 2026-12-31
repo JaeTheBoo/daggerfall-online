@@ -310,6 +310,7 @@ test("seat events: a record holding a pair earns at the page's flurry, one a SWI
   const pair = handsSheet();
   assert.equal(holdsPair(pair.sheet), true);
   assert.equal(swingFloorOf(pair.sheet), SWING_PAIR_FLOOR_S);
+  assert.ok(Math.abs(swingFloorOf(pair.sheet, true) - 0.36) < 1e-9, 'at another player');
   assert.equal(swingFloorOf(handsSheet(null).sheet), SWING_FLOOR_S, 'one hand');
   assert.equal(swingFloorOf(stockSheet()), SWING_FLOOR_S);
   assert.equal(swingFloorOf(null), SWING_FLOOR_S);

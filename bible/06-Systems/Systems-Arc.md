@@ -41,9 +41,15 @@ heal, the attribute and Fortify layer (`statMods.js`), drains and transfers, the
 (`mysticism.js`: Silence, Dispel, Soul Trap and the rest), concealment (`concealment.js`), Free Action, Paralyze,
 absorption (`absorption.js`) and Recall (`teleportAnchor.js`). Casting (`spellcast.js`, `playerCasts.js`) covers
 touch, target, area and caster ranges in every host, above ground and below; costs are DFU's formula (`spellcost.js`)
-with its saving throws, but Fortify Attribute's magnitude is priced at the casting level (`04-Characters/Attributes.md`). Enemies cast from DFU's spell lists (`enemySpells.js`). Magic items carry DFU's enchantment
-catalogue (`enchantments.js`, `enchantmentCatalogue.js`), cast when used, held or struck, and wear by condition; the
-item maker and spell maker are DFU's. DFU's potion maker mixes its recipes (`potions.js`, `potionRecipes.js`); online, Alchemy mixes by Morrowind's rules (`Potion-Mixing.md`).
+with its saving throws, but Fortify Attribute's magnitude is priced at the casting level (`04-Characters/Attributes.md`),
+and online worn plate and chain add to a player's own cost (`05-Combat/Armour-Spell-Cost.md`). Enemies cast from DFU's
+spell lists (`enemySpells.js`).
+
+**Magic items and the makers.** Magic items carry DFU's enchantment catalogue (`enchantments.js`,
+`enchantmentCatalogue.js`), cast when used, held or struck, and wear by condition. The item maker and the spell maker are
+DFU's. With the rarity ladder on, the item maker also takes a Rare, a Legendary and a Gilded piece once it is identified,
+and never an Aetheric one (`enchanting.js` `keptEnchantments`). DFU's potion maker mixes its recipes (`potions.js`,
+`potionRecipes.js`); online, Alchemy mixes by Morrowind's rules (`Potion-Mixing.md`).
 
 **Paralysis.** A hold needs the spell's chance made and the target's save failed. A cast on a player already held renews
 the hold only through the same two gates, to as long as a fresh one. This is a departure from DFU, whose `AddState`
@@ -97,7 +103,8 @@ moves between them.
 
 **Wilderness camps and packs** (`campEncounters.js`, the port's own). When the single encounter roll comes back empty, a
 second roll may stand a camp (`CAMP_SIZE` 3-5 close together) or a pack (`PACK_SIZE` 2-4 loose) from the same climate
-table, `MIN_CAMP_SPAWN_DISTANCE` to `MAX_CAMP_SPAWN_DISTANCE` (100-150 m) away, never landed on. A member that notices
+table, `MIN_CAMP_SPAWN_DISTANCE` to `MAX_CAMP_SPAWN_DISTANCE` (100-150 m) away, never landed on. Both grow with the
+player's level, to twice their size from level 30 (`05-Combat/Harder-Enemies.md`). A member that notices
 a target hands it to every campmate in reach.
 
 **Spawned dungeons** (`src/world/spawnedDungeons.js`, the port's own). A pixel of wilderness may hold a spawned dungeon

@@ -13,9 +13,9 @@
 // A leaf: it imports nothing, so every pool can tell it without a cycle.
 
 const _listeners = new Map();
-/** Register a listener by name: `fn(entity, { kind, fx })` - the killed foe's entity, the blow's kind ('melee',
- *  'arrow', 'spell', 'remote' for a puppet's owner's word) and (STOREFRONT) where its body falls, for a kill effect
- *  (killFxOf), or null. A name re-registered replaces; `null` removes. */
+/** Register a listener by name: `fn(entity, { kind, fx, foe })` - the killed foe's entity, the blow's kind ('melee',
+ *  'arrow', 'spell', 'remote' for a puppet's owner's word), (STOREFRONT) where its body falls, for a kill effect
+ *  (killFxOf), or null, and its pool's record, or null. A name re-registered replaces; `null` removes. */
 export function registerPlayerKillListener(name, fn) {
   if (typeof fn === 'function') _listeners.set(name, fn);
   else _listeners.delete(name);
@@ -23,10 +23,10 @@ export function registerPlayerKillListener(name, fn) {
 /** A pool's word: the player's own blow killed this foe. Every listener is told; one that throws is skipped. */
 export function reportPlayerKill(entity, info = {}) {
   const kind = typeof info?.kind === 'string' ? info.kind : 'melee';
-  const fx = info?.fx ?? null;
+  const { fx = null, foe = null } = info ?? {};
   for (const fn of _listeners.values()) {
     try {
-      fn(entity, { kind, fx });
+      fn(entity, { kind, fx, foe });
     } catch {
       /* a set is not the death's problem */
     }

@@ -174,8 +174,8 @@ test('DA8: the page - its own files only, no inline code, every word as text, th
     for (const t of tokens) if (!allowed.test(t)) words.push(`${prop}: ${t}`);
   }
   assert.deepEqual(words, [], 'a named colour or an hsl() the hex check cannot read');
-  // the digit five is the brand's everywhere: the same 520-byte Silkscreen glyph the landing page carries
-  const five = (text) => text.match(/font-family: 'Pixelify Five'; unicode-range: U\+0035;[^}]*url\((data:font\/woff2;base64,[A-Za-z0-9+/=]+)\)/)?.[1];
+  // the digits five and seven are the brand's everywhere: the same Silkscreen glyphs the landing page carries
+  const five = (text) => text.match(/font-family: 'Pixelify Five'; unicode-range: U\+0035, U\+0037;[^}]*url\((data:font\/woff2;base64,[A-Za-z0-9+/=]+)\)/)?.[1];
   assert.ok(five(css) && five(css) === five(rd('index.html')), 'the launcher\'s five IS the landing page\'s');
   // the two faces ship on disk, byte for byte what the README records
   const readme = rd('app/launcher/fonts/README.md');

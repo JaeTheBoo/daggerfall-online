@@ -1,11 +1,11 @@
 // NODE-MARKS (2026-10-01, Mac: "Any profession node, like herbs, should appear on the compass. The node itself should
 // also stand out with a detailed slight glow or something").
 //
-// EVERY PROFESSION'S NODES ON THE COMPASS, AND LIT WHERE THEY STAND. Before, the compass marked a Prospector's veins and
+// EVERY PROFESSION'S NODES ON THE COMPASS, AND LIT WHERE THEY STAND. Before, the compass marked a miner's veins and
 // a Tracker's animals alone, in one copper; a herb patch, a tree, a school or an ordinary character's vein stood nowhere
 // on it, and nothing in the world set a node apart from the grass. Now:
 //   - the gathering host answers the nodes standing near the player (scenes/gatherHost.js marks) - each kind's own word
-//     on its nodes (`mark`: its glow's footprint, its reach - a Prospector's veins from 200 m), the street's pixels or
+//     on its nodes (`mark`: its glow's footprint, its reach - a Motherlode's from 400 m), the street's pixels or
 //     the dungeon's veins, and the loose bodies, nearest first, NODE_MARK_MAX at most;
 //   - both compasses mark them in their profession's colour (ui/nodeMarks.js), the nearer brighter - the classic box
 //     (ui/hud/hud.js drawNodeCompassMarks) and the enhanced strip (ui/enhanced/enhancedHud.js) - with a Tracker's animals in
@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { createProfBook } from '../../src/net/profBook.js';
 import { veins, utcDayOfMs, dungeonVeins } from '../../src/net/nodeLaw.js';
 import { SKINNING_KNIFE } from '../../src/net/professionLaw.js';
-import { mineKind, MINE_MARKS, PROSPECT_M, PROSPECT_DEEP_M } from '../../src/scenes/mineHost.js';
+import { mineKind, MINE_MARKS } from '../../src/scenes/mineHost.js';
 import { herbKind, PATCH_MARK } from '../../src/scenes/herbHost.js';
 import { huntKind, BODY_MARK } from '../../src/scenes/huntHost.js';
 import { treeKind, TREE_MARK } from '../../src/scenes/treeHost.js';
@@ -143,29 +143,6 @@ test('NODE-MARKS the host: a node gone for the day is no mark - a vein its ore t
   assert.ok(!keysNear(vein).includes(vein.key), 'the vein mined today: no mark');
   assert.ok(!keysNear(picked).includes(picked.key), 'the patch gathered today: no mark');
   assert.ok(keysNear(standing).includes(standing.key), 'the patch not gathered: marked');
-});
-
-test('NODE-MARKS the host: a Prospector\'s veins are marked from PROSPECT_M off (PROF0 3.3) - everyone else\'s from NODE_MARK_M; a boulder never past NODE_MARK_M (mutants: the Prospector\'s reach lost; every node given it)', async () => {
-  const plain = await rig();
-  const vein = plain.nodes().find((n) => n.kind === 'mine' && n.what === 'vein');
-  const at = plain.base(vein);
-  const off = (NODE_MARK_M + PROSPECT_M) / 2;
-  // walk off the vein to the side its pixel is widest, so the feet stay over the pixel's ground
-  const dir = vein.local[0] < TERRAIN_SIZE / 2 ? 1 : -1;
-  const feet = new Float32Array([at[0] + dir * off, at[1], at[2]]);
-  assert.ok(!plain.host.marks(feet).some((m) => m.key === vein.key), `${off} m off: no mark for an ordinary miner`);
-  const pro = await rig({ specs: { 50: 'prospector' } });
-  const m = pro.host.marks(feet).find((x) => x.key === vein.key);
-  assert.ok(m, `${off} m off: a Prospector's mark`);
-  assert.equal(m.reach, PROSPECT_M);
-  assert.ok(Math.abs(m.d - off) < 1e-3);
-  assert.ok(pro.host.marks(feet).every((x) => x.d <= NODE_MARK_M || x.reach === PROSPECT_M), 'only the veins reach past NODE_MARK_M');
-  const kind = mineKind({ book: { taken: () => false } });
-  const specs = () => ({ 50: 'prospector', 100: null });
-  assert.equal(kind.mark({ key: 'b', what: 'boulder' }, { specs }).reach, undefined, 'a boulder is quarried, not prospected');
-  // PIN MOVED (AUDIT MINE-PERKS, Professions-Arc 43): a dungeon's vein keeps PROF2's 200 m - PROSPECT_M's 500 would mark
-  // nearly every dungeon's every vein, the Deep Delver's own perk
-  assert.equal(kind.mark({ key: 'd', what: 'dvein' }, { specs }).reach, PROSPECT_DEEP_M, 'a dungeon\'s vein is a vein, at PROF2\'s reach');
 });
 
 test('NODE-MARKS the host: the loose nodes - a body the knife may skin is Hunting\'s mark where it lies, in BODY_MARK; no knife, or its hide taken, none; a kind that marks none of its loose nodes (Fishing\'s cast) is never asked for them (mutants: the loose nodes never walked; a body marked with no knife; every kind\'s loose nodes asked)', async () => {
@@ -609,7 +586,7 @@ test('NODE-MARKS AUDIT the still form, the shader RUN: under reduced motion (`uS
 
 test('NODE-MARKS the hosts by source: the street\'s compass and the dungeon\'s take the nodes - under the travel view too (AUDIT); the glow is drawn after each mode\'s opaque world through the veiled bodies\' hook, never under the travel view; none in a building or with the professions shut; every edit to the cited hosts line-neutral (one import line, one door folded beside the party\'s)', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /if \(!gatherHost \|\| profBook\?\.state\.open !== true \|\| !feet\) return null;\n\s*const m = _mode\(\);\n\s*return m === 'exterior' \|\| m === 'dungeon' \? gatherHost\.marks\(feet\) : null;/, 'AUDIT: the compass keeps the nodes under the travel view, as PROF2\'s Prospector\'s veins were kept');
+  assert.match(w, /if \(!gatherHost \|\| profBook\?\.state\.open !== true \|\| !feet\) return null;\n\s*const m = _mode\(\);\n\s*return m === 'exterior' \|\| m === 'dungeon' \? gatherHost\.marks\(feet\) : null;/, 'AUDIT: the compass keeps the nodes under the travel view, as it always did');
   assert.match(w, /nodes: professionMarks\(\),/);
   // PIN MOVED (PROF2b): the far Motherlodes beside the near nodes, the glow still built right after
   assert.match(w, /const professionMarks = \(feet = enchantFeet\(\)\) => \{\n\s*const near = nodeMarksAt\(feet\), far = motherlodeMarks\(\);\n\s*return nodeCompassPoints\(far\.length \? \[\.\.\.far, \.\.\.\(near \?\? \[\]\)\] : near, trackerAnimals\(\)\);[^\n]*\n\s*\};\n\s*const nodeGlintPass = createNodeGlintPass\(renderer\);/);   // PIN MOVED (NODE-OUTLINE): the glow the outline's fallback, for a node with no picture; PIN MOVED (HOST-SPLIT): the outline builds that glow itself; PIN MOVED (NODE-GLINT): the glint's now

@@ -92,7 +92,7 @@ test('DEX6-2 THE ARMOR BY THE CAREER: the classic piece unless newArmor is on, t
   const noPlate = { weaponArmorShieldsBitfield: PLATE << 6 };
   assert.equal(dexArmorTemplateIndex('ChestArmor', noPlate, () => 0), A.Cuirass, 'plate forbidden, CoinFlip true (Range(0, 2) = 0): the classic piece all the same');
   const chain = ['ChestArmor', 'LegsArmor', 'LeftArm', 'RightArm', 'Feet', 'Gloves', 'Head'].map((s) => dexArmorTemplateIndex(s, noPlate, () => 0.9));
-  assert.deepEqual(chain, [RRI_ITEM.Hauberk, RRI_ITEM.Chausses, RRI_ITEM.LeftSpaulder, RRI_ITEM.RightSpaulder, RRI_ITEM.Sollerets, RRI_ITEM.Gloves, RRI_ITEM.Helmet], 'the chain set');
+  assert.deepEqual(chain, [RRI_ITEM.Hauberk, RRI_ITEM.Chausses, RRI_ITEM.LeftSpaulder, RRI_ITEM.RightSpaulder, RRI_ITEM.Sollerets, RRI_ITEM.MailGloves, RRI_ITEM.Coif], 'the chain set');
   const noPlateOrChain = { weaponArmorShieldsBitfield: (PLATE | CHAIN) << 6 };
   const leather = ['ChestArmor', 'LegsArmor', 'LeftArm', 'RightArm', 'Feet', 'Gloves', 'Head'].map((s) => dexArmorTemplateIndex(s, noPlateOrChain, () => 0.9));
   assert.deepEqual(leather, [RRI_ITEM.Jerkin, RRI_ITEM.Cuisse, RRI_ITEM.LeftVambrace, RRI_ITEM.RightVambrace, RRI_ITEM.Boots, RRI_ITEM.Gloves, RRI_ITEM.Helmet], 'the leather set');
@@ -124,7 +124,7 @@ test('DEX6-3 THE KIT: a Knight Rider fights as a Knight where RRI\'s own arm han
   assert.deepEqual(armorOf(eq), [A.Cuirass], 'a roll of 29: the torso at 30 lands, the legs at 20 do not, and no id raises them');
   // at 0.5 every coin says otherwise (Range(0, 2) = 1) and a Knight's 100 falls through torso, legs, feet and head
   eq = dex(foe(386, PLATE), 0, 5, { player, rolls: () => 0.5 });
-  assert.deepEqual(armorOf(eq), [RRI_ITEM.Hauberk, RRI_ITEM.Chausses, RRI_ITEM.Sollerets, RRI_ITEM.Helmet], 'the career forbids plate: the chain set');
+  assert.deepEqual(armorOf(eq), [RRI_ITEM.Hauberk, RRI_ITEM.Chausses, RRI_ITEM.Sollerets, RRI_ITEM.Coif], 'the career forbids plate: the chain set');
   eq = dex(foe(386), 0, 5, { player, rolls: () => 0.5 });
   assert.deepEqual(armorOf(eq), [A.Cuirass, A.Greaves, A.Boots, A.Helm], 'a career that allows plate: the classic pieces, whatever the coin');
   // a piece that is none: the dice and the material rolled as for one minted (CreateArmor's arguments), the condition not

@@ -1,45 +1,45 @@
 [
   {
     "name": "FIRST-PICK-every-card-waits",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free && !trial;",
-    "new": "      const waits = !!tr.respec || lock !== null;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree && !isTrial;",
+    "new": "const isWaiting = !!track.respec || lockedUntil !== null;",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "FIRST-PICK-the-free-change-waits",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free && !trial;",
-    "new": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !trial;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree && !isTrial;",
+    "new": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isTrial;",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "FIRST-PICK-nothing-waits",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const waits = !!chosen && (!!tr.respec || lock !== null) && !free && !trial;",
-    "new": "      const waits = false;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isWaiting = !!chosen && (!!track.respec || lockedUntil !== null) && !isFree && !isTrial;",
+    "new": "const isWaiting = false;",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "FIRST-PICK-the-price-said-while-waiting",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (!locked && chosen && chosen !== s.id && !waits) {",
-    "new": "      if (!locked && chosen && chosen !== s.id) {",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  if (!isLocked && chosen && !isChosen && !isWaiting)",
+    "new": "  if (!isLocked && chosen && !isChosen)",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]
   },
   {
     "name": "FIRST-PICK-the-free-change-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (!locked && chosen && chosen !== s.id && !waits) {",
-    "new": "      if (!locked && chosen && chosen !== s.id && !tr.respec) {",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "  if (!isLocked && chosen && !isChosen && !isWaiting)",
+    "new": "  if (!isLocked && chosen && !isChosen && !track.respec)",
     "tests": [
       "test/net/fb1016b_firstpick.test.js"
     ]

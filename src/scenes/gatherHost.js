@@ -76,9 +76,13 @@ import { BAG_WORDS, goodsWhere, extraStored } from '../net/bagLaw.js';   // BAG1
 import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyph in its profession's compass colour
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
+import { gathererWord } from '../systems/loot/supportPowers.js';
+import { keenMetres, rareSpawnShare, toolWordAt } from '../systems/gatheringGear.js';
+import { createNodeRegrowth } from './nodeRegrowth.js';
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
 import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
+import { unknownGemName } from '../net/unknownGemLaw.js';
 import { rollStartMs } from '../net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../net/regionalNodes.js';
 import { createGatherPose } from '../net/peer/peerGather.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
@@ -95,9 +99,11 @@ export const CAST_HANDBACK_MS = 1000;
 /** The day's chip stays this long after an act or a look (s). */
 const CHIP_S = 6;
 /** NODE-MARKS: the compass marks every standing node within this many metres of the player (a kind's `reach` past it -
- *  a Prospector's veins, PROF0 3.3), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
+ *  a Motherlode's), and the glow lights the same; the nearest NODE_MARK_MAX of them, at most. */
 export const NODE_MARK_M = 150;
 export const NODE_MARK_MAX = 16;
+/** The most marks with a Keen Eye tool equipped, whose nodes stand in four times the ground. */
+const KEEN_MARK_MAX = 32;
 /** NODE-MARKS: a node's glow footprint about its base where its kind names none - metres across (`w`) and up (`h`). */
 export const NODE_MARK_SIZE = Object.freeze({ w: 1.8, h: 1.3 });
 /** GATHER-OW (2026-10-02, Mac: "allow them to appear in the overworld without being overwhelming, maybe a glyph marker
@@ -126,13 +132,14 @@ export const actPointer = (st) => (st?.gentle === true && st.kind !== 'fish' ? n
  *  the hosts' `?? ray` keeps it and the race's winner behind it (the body under the knife, its loot and its tooltip) is
  *  not the plaque's either: E is the act's (AUDIT 29 D3), and the plaque never names what the press ignores. */
 export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 });
-/** NODE-MARKS: the stood pixels walked for the marks - those within this many metres, past every kind's reach but a
- *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
- *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
+/** NODE-MARKS: the stood pixels walked for the marks - those within this many metres, past every kind's reach. A
+ *  Keen Eye tool alone walks further: a 512 m walk for everyone asks nine stood pixels' nodes a frame from a pixel's
+ *  middle, where 256 is one. */
 export const MARK_WALK_M = 256;
 /** The Overworld marks the nearest this many nodes of each profession on their own (`overworldOne`: a vein, a tree, an
- *  herb patch), beside the GROUP_MAX groups and never in their count. */
-export const OW_ONE_EACH = 8;
+ *  herb patch), beside the GROUP_MAX groups and never in their count. A gem node is one of its profession's, so the
+ *  view holds as few gems among the ore and the wood as the ground does. */
+export const OW_ONE_EACH = 4;
 /** AUDIT NODE-MARKS (the independent pass): a place is any three numbers - the player's feet are the motor's
  *  Float32Array (player/motor.js), which `Array.isArray` refuses, and every mark was refused with them. */
 const isVec3 = (v) => v != null && typeof v === 'object' && v.length >= 3;
@@ -161,22 +168,29 @@ export function needLine(plan, rankOf) {
   return `${plan.verb}: ${plan.rest}${own}`;
 }
 
+/** One of a thing, with its article: "a Ruby", "an Emerald". @param {string} name */
+const oneOf = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+
 /**
- * GATHER-SAID (the PROF7 merge, 2026-09-30, Mac: "had reports of people not getting materials when using a profession"):
- * A HARVEST'S GOODS IN ONE LINE - the Stores' own, a gem (PROF2) and a second find (PROF4's Resin, PROF7's butchery) beside
- * them: "+1 Bear Hide, a Big Tooth and 2 Raw Meat to your Stores". Each was a line of its own, and with the XP and a rank's
- * rise an answer said five into the four the toasts hold (PROF0 8) - the Stores' line, the oldest, went first.
- * @param {{ qty: number, material: string, gem?: string|null, extra?: string|null, extraQty?: number }} d the answer's data
+ * A harvest's goods in one line, so the four toasts hold the whole answer: "+1 Bear Hide, a Big Tooth and 2 Raw Meat to
+ * your Stores".
+ * @param {{ qty: number, material: string, gem?: string|null, extra?: string|null, extraQty?: number,
+ *   unknownGem?: { type: string, id: string } | null }} d the answer's data
  */
 export function storesLine(d) {
-  const goods = [`${d.qty} ${materialCountLabel(d.material, d.qty)}`];
-  if (d.gem) { const g = materialCountLabel(d.gem, 1); goods.push(`${/^[aeiou]/i.test(g) ? 'an' : 'a'} ${g}`); }
   const xn = Number(d.extraQty) || 1;
-  const extra = d.extra ? `${xn > 1 ? `${xn} ` : ''}${materialCountLabel(d.extra, xn)}` : null;
-  const stored = extra && extraStored(d);   // BUTCHER-STORES: a body's meat went to the Stores, the rest to the bag
+  const stored = !!d.extra && extraStored(d);   // BUTCHER-STORES: a body's meat went to the Stores, the rest to the bag
+  // a vein's low gems are often of its own gem's grade: one count says both
+  const together = !stored && d.extra === d.material;
+  const count = together ? d.qty + xn : d.qty;
+  const goods = [`${count} ${materialCountLabel(d.material, count)}`];
+  if (d.gem) goods.push(oneOf(materialCountLabel(d.gem, 1)));
+  const extra = d.extra && !together ? `${xn > 1 ? `${xn} ` : ''}${materialCountLabel(d.extra, xn)}` : null;
   if (extra && !stored) goods.push(extra);
   const said = goods.length > 1 ? `${goods.slice(0, -1).join(', ')} and ${goods[goods.length - 1]}` : goods[0];
-  return `+${said} ${goodsWhere(d)}${stored ? t('gather.goods.andStores', ', and {goods} to your Stores', { goods: extra }) : ''}`;
+  // an Unknown Gem is one of a kind, so it is never the bag's
+  const found = d.unknownGem ? oneOf(unknownGemName(d.unknownGem.type)) : null;
+  return `+${said} ${goodsWhere(d)}${stored ? t('gather.goods.andStores', ', and {goods} to your Stores', { goods: extra }) : ''}${found ? t('gather.goods.andPack', ', and {goods} to your pack', { goods: found }) : ''}`;
 }
 /** AUDIT BAG1 B4: the material a kind's act names for its goods (`material`: a key, or one of the act's ground - a
  *  herb's is its region's), or null where the service rolls it (a boulder's stone). */
@@ -231,7 +245,7 @@ export function aimAt(eyePos, at, view) {
  * @typedef {object} GatherKind One profession's nodes in the shell.
  * @property {string} id
  * @property {readonly string[]} professions the professions its nodes are worked under
- * @property {(ctx: any) => any[]} nodesOf a pixel's nodes today: `{ key, local: [x,y,z], lift?, ... }`
+ * @property {(ctx: any) => any[]} nodesOf a pixel's nodes today: `{ key, local: [x,y,z], lift?, ... }` - `ctx.stood` those the kinds before it stood
  * @property {(ctx: any) => any[]} [dungeonNodesOf] a dungeon's nodes today (PROF2's veins), in the dungeon's own space
  * @property {(node: any) => Array<{ archive: number, record: number, scale: number, centers: number[][], tint?: ReadonlyArray<number>|null, dye?: number }>} flatsOf
  * @property {(node: any) => boolean} gone whether every harvest of the node is taken today
@@ -254,8 +268,8 @@ export function aimAt(eyePos, at, view) {
  * @property {(node: any, entry: any) => Array<{ archive: number, record: number, scale: number, centers: number[][], tint?: ReadonlyArray<number>|null, dye?: number }>} [goneFlatsOf]
  *   PROF4: what a node gone for the day leaves standing (a felled tree's stump)
  * @property {(entry: any, nodes: any[], landing?: (key: string) => boolean) => void} [stood] PROF4: a pixel's nodes of this kind stood (the felled trees sunk) - AUDIT GATHER-FEEL F1: `landing`, whether a node's last blow is still in the air (it stands until it lands)
- * @property {(node: any, at: { entry: any, from: number[], tr: number[] }) => void} [felled] PROF4: a node taken on the
- *   service's answer, this session (the tree's fall)
+ * @property {(dungeon: any, nodes: any[], landing?: (key: string) => boolean) => void} [stoodDungeon] a dungeon's nodes stood, for a kind with models among `dungeon.draws`; none as it is left
+ * @property {(node: any, at: { entry: any, from: number[], tr: number[] }) => void} [felled] a node taken on the service's answer, this session (the tree's fall)
  * @property {(dt: number, ctx: { feet: number[], translation: (entry: any) => number[]|null, say?: (name: string, at?: number[]|null) => void }) => void} [frame] PROF4: every frame
  *   (GATHER-FEEL: `say` - a beat of the kind's own through the host's ear, the logs taken)
  * @property {(entry: any) => void} [dropped] PROF4: a pixel torn down
@@ -291,12 +305,9 @@ export function aimAt(eyePos, at, view) {
  *   one, each chunk lying where it comes down (`entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
- * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words a node
- *   of it wears as a mark of its own on the Overworld ("Silver Vein", "Oak Tree"), out of its profession's group; a kind
- *   with none (Fishing's schools, all one water) rides the group
- * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
- *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
- *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
+ * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words of its
+ *   own mark on the Overworld ("Silver Vein"); a kind with none (Fishing's schools) rides its profession's group
+ * @property {(node: any) => (string|null)} [ownMark] its mark on the Overworld, the compass and in its light, in place of its profession's (GEM_MARK)
  */
 
 /**
@@ -540,6 +551,7 @@ export function createGatherHost(deps) {
   const specs = (profession) => book.track(profession).specs ?? { 50: null, 100: null };
   /** NODE-MARKS: the marks' one list and the records it is refilled from; what a kind's mark is asked with */
   const _marks = [], _markPool = [];
+  const _keen = new Map();   // how far off the compass marks each kind's nodes, by the equipped tool's Keen Eye
   let groupsAt = /** @type {number|null} */ (null), groupsKept = /** @type {any[]} */ ([]);   // GATHER-OW: the Overworld's groups, as last read - each its pixel and its node's place
   const markCtx = { specs };
 
@@ -600,12 +612,13 @@ export function createGatherHost(deps) {
     // day, and none (`seed` null) where it rolled none; its fishing schools and Motherlodes stand all the same
     const roll = spawnsTold() ? spawnRollAt(entry.px, entry.py) : null;
     const todays = roll?.d === day ? roll : null;
-    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };
+    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w, shares: todays.shares } : { seed: null };
     // by the regional tables in force when the roll's half hour began; a book that keeps no versions, the code's own
     const tables = book.regional ? book.regional.tablesAt(rollStartMs(day, rolled.w)) : REGIONAL_DEFAULTS;
     // the game server reads every pixel's ground, so each one stands its whole law (net/nodeLaw.js)
-    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
-    rec.nodes = kinds.flatMap((k) => k.nodesOf(ctx).map((n) => ({ ...n, kind: k.id })));
+    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry), netShare: rareSpawnShare(deps.entity(), 'haul') };   // ROCK-NEAR
+    // each kind sees the nodes stood before its own (`stood`), so a gem vein keeps clear of the ore
+    for (const k of kinds) rec.nodes.push(...k.nodesOf({ ...ctx, stood: rec.nodes }).map((n) => ({ ...n, kind: k.id })));
     // SETTLE-STAND (FIELD BUGS 2026-10-01): a node of the ground on a settlement's ground is never worked there - its act
     // refuses it, and SETTLE-SAID's prompt said why - so it stands nowhere: no picture, no glow, no compass mark
     if (deps.settled) {
@@ -667,14 +680,17 @@ export function createGatherHost(deps) {
     for (const b of d.batches) d.drop(b);
     d.batches = [];
     d.nodes = [];
+    for (const k of kinds) k.stoodDungeon?.(d, []);
     d.pictures = new Map();   // NODE-OUTLINE: each deep vein's own batches
     if (book.state.open !== true) return;
     const fact = book.dungeon(d.id);
     const confirmed = fact?.state === 'confirmed';
     if (confirmed && (fact.climate !== d.info.climate || fact.region !== d.info.region)) return;
-    const ctx = { dungeon: d.id, day, info: d.info, confirmed, specs, book, wall: d.wall };
+    const tables = book.regional ? book.regional.tablesAt(rollStartMs(day)) : REGIONAL_DEFAULTS;   // a dungeon's nodes are the day's: by the tables its day began with
+    const ctx = { dungeon: d.id, day, info: d.info, tables, confirmed, specs, book, wall: d.wall };
     const nodes = kinds.flatMap((k) => (k.dungeonNodesOf?.(ctx) ?? []).map((n) => ({ ...n, kind: k.id })));
     d.nodes = nodes;
+    for (const k of kinds) k.stoodDungeon?.(d, nodes.filter((n) => n.kind === k.id), landingOn);
     for (const n of nodes) {
       const k = kindOf(n);
       if (!k || shownGone(k, n)) continue;   // AUDIT GATHER-FEEL F1: a deep vein under its last blow stands until it lands
@@ -705,8 +721,10 @@ export function createGatherHost(deps) {
   function restandNode(key) {
     const n = parseNodeKey(key);
     if (!n || n.kind === 'body' || n.kind === 'haul') return;   // PROF7: a body stands nothing of the host's (it is DFU's corpse); PROF8: nor a haul
-    if (n.kind === 'dvein') { if (dungeon?.id === n.dungeon) standDungeon(); } else restandAt(n.x, n.y);
+    if (n.dungeon !== undefined) { if (dungeon?.id === n.dungeon) standDungeon(); } else restandAt(n.x, n.y);
   }
+
+  const regrowth = createNodeRegrowth({ say: (text) => hud.toast(text), restand: restandNode });
 
   // ─── THE TARGET ────────────────────────────────────────────────────
   const worldOf = (s, n) => {
@@ -860,7 +878,7 @@ export function createGatherHost(deps) {
     if (!a) return false;
     if (a.refused) { hud.toast(a.refused); return false; }
     act = { ...a, node: t.node, px: t.px, py: t.py, dungeon: t.dungeon, interior: !!t.interior, loose: !!t.loose, info: t.info, world: t.world };
-    askVoucher(act);
+    askHome(act);
     follow = null;   // GATHER-FEEL: the new act's tool is the hand's now (AUDIT GATHER-FEEL LANDING: a last swing still running lands all the same - `swings`)
     // VEIN-CRACKS: a cracking node worked - its flats stood apart, before its first blow lands (a dungeon's are already)
     if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
@@ -869,11 +887,14 @@ export function createGatherHost(deps) {
     chipLeft = CHIP_S;
     return true;
   }
-  /** The home's voucher for the roll act `a`'s node stands on, asked as the act starts and kept on it for its harvest.
-   *  A node of the day's own nodes, or of a roll the home no longer tells, asks none. @param {any} a */
-  function askVoucher(a) {
+  /** The home's words for act `a`'s harvest, asked as the act starts and kept on it: what the equipped tool gives, and the
+   *  voucher for the roll its node stands on. A node of the day's own nodes, or of a roll the home no longer tells, asks
+   *  no voucher. @param {any} a */
+  function askHome(a) {
     const n = parseNodeKey(a.node?.key);
-    if (n?.w === undefined) return;
+    if (!n) return;
+    toolWordAt(deps.entity(), n.kind, deps.nowMs()).then((word) => { if (word) a.toolWord = word; }, () => {});
+    if (n.w === undefined) return;
     const roll = spawnRollAt(n.x, n.y);
     if (!roll || roll.d !== n.day || roll.w !== n.w) return;
     spawnVoucherFor(roll, deps.nowMs()).then((v) => { if (v) a.voucher = v; }, () => {});
@@ -906,13 +927,14 @@ export function createGatherHost(deps) {
     for (const tool of a.wears ?? (a.tool ? [a.tool] : [])) wearForagingTool(tool, deps.entity());   // FORAGE0 14.1: a completed act wears each tool it used by one
     const before = rank(a.profession);
     book.harvest({
-      node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,   // PROF7: a body names no ground
+      node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: { ...report, ...gathererWord(deps.entity()) },   // PROF7: a body names no ground
       ...(a.info?.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: the jungle's word, which the game server's reading must agree with
       at: Math.floor(deps.nowMs() / 1000), ...((typeof a.ask === 'function' ? a.ask() : a.ask) ?? {}),   // AUDIT SILVER-WAYS D5: a kind's ask may be asked at the act's end
       // AUDIT BAG1 B4: the material the act's goods are, where the kind knows it - the book reads what the bag and the pack
       // hold of it (`held`); no kind named one, and no carried harvest ever cut the count to the pack
       ...(actMaterial(a) ? { material: actMaterial(a) } : {}),
       ...(typeof a.voucher === 'string' ? { v: a.voucher } : {}),   // the home's word that the character stood by the node's roll
+      ...(typeof a.toolWord === 'string' ? { tool: a.toolWord } : {}),   // and its word on what the equipped tool gives
     }).then((r) => answered(a, r, before), () => {});
     // GATHER-SPEED (2026-10-11, Mac: "look at gathering minigame performance and how the server affects it/slows down"):
     // THE NODE GOES WITH THE ACT. The book counts the harvest from the ask (net/profBook.js `gone`: taken, or being
@@ -993,6 +1015,7 @@ export function createGatherHost(deps) {
       // PROF4: the node's fall (fell) - GATHER-SPEED: once, at the act's end where it went then (fallNow)
       if (a && !a.loose && !a.fell && !a.landing && k?.gone(a.node)) fell(a, k);   // PROF7: a body stands nothing of the host's to stand again; GATHER-FEEL: a blow in the air lands first
       else if (!a && nodeKeyOf) restandNode(nodeKeyOf);
+      if (d.regrown === true) regrowth.grewBack(d.node);
       return;
     }
     // GATHER-SAID: every kept act says so (a flag once a session left the second slow answer silent), and why
@@ -1061,7 +1084,7 @@ export function createGatherHost(deps) {
       // AUDIT 32 H2: a dungeon with no identity (a client's hash - every spawned dungeon) is still one the host stands in:
       // no veins, and its loose nodes found (a body names no ground); it told the host nothing, and no body was a node
       const known = Number.isSafeInteger(d.id) && Number.isSafeInteger(d.climate) && Number.isSafeInteger(d.region);
-      dungeon = { id: known ? d.id : null, info: known ? { climate: d.climate, region: d.region } : null, wall: d.wall, stand: d.stand, drop: d.drop, nodes: [], batches: [] };
+      dungeon = { id: known ? d.id : null, info: known ? { climate: d.climate, region: d.region } : null, wall: d.wall, stand: d.stand, drop: d.drop, draws: d.draws ?? null, nodes: [], batches: [] };
       standDungeon();
     },
     /** The dungeon left: its flats dropped (before the dungeon's own teardown frees the rest), an act in it ended. */
@@ -1072,6 +1095,7 @@ export function createGatherHost(deps) {
       forgetCrackBatches(d.batches);   // VEIN-CRACKS
       for (const b of d.batches) d.drop(b);
       d.batches = [];
+      for (const k of kinds) k.stoodDungeon?.(d, []);
       for (const bu of bursts) if (bu.dungeon === d) dropBurst(bu);   // VEIN-CRACKS: its chunks, through its doors (stepBursts lets them go)
       if (act?.dungeon) { letGo(act); act.act.cancel(); act = null; hud.setMeter(null); hud.toast(ACT_STOPPED_LINE); }   // GATHER-SAID; GATHER-FEEL: its blows go with it; VEIN-CRACKS: its cracks close
       if (follow?.dungeon) follow = null;   // GATHER-FEEL: the pick put away with the dungeon...
@@ -1273,12 +1297,12 @@ export function createGatherHost(deps) {
         if (was && was.kind !== 'haul' && was.kind !== 'body' && was.day !== d) goneAct();
         restandAll();
       }
-      // SEASONAL-EYE (AUDIT 2026-10-01 part four): a spec chosen mid-session that changes what STANDS - Herbalism 100's
-      // Seasonal Eye, the herbs out of season - stands the pixels again; the patches waited for the next state read or the
-      // day's turn, and named another herb than the service rolled
-      // MINE-PERKS: and Mining 100's Surveyor, whose veins on unconfirmed ground stand their climate's whole table
-      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}` : standSpecs;
+      // a perk chosen in play that changes what stands - Herbalism's Seasonal Eye, every one of Mining's - stands the
+      // pixels again at once, or they would show other nodes than the service rolls. And so does the net's Rare spawns
+      const miner = specs('mining');
+      const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${miner[50] ?? ''}|${miner[100] ?? ''}|${rareSpawnShare(deps.entity(), 'haul')}` : standSpecs;
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
+      regrowth.step(dt);
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
       if (book.state.open !== true) {
         if (act) { letGo(act); act.act.cancel(); act = null; }   // AUDIT 29 C5: shut mid-act - the act ends (the swing was held off, the tool in the hand); GATHER-FEEL: its blows with it; VEIN-CRACKS: its cracks close
@@ -1364,7 +1388,7 @@ export function createGatherHost(deps) {
     /** For the pins and the compass: what stands, and the target. */
     get target() { return target; },
     nodesOf: (px, py) => stood.get(pixelKey(px, py))?.nodes ?? [],
-    /** Every stood node of a kind, with its world place (the Prospector's compass - PROF0 3.3).
+    /** Every stood node of a kind, with its world place.
      *  @param {string} kindId @param {(n: any) => boolean} [pred] */
     stoodOf(kindId, pred = () => true, near = null) {
       const out = [];
@@ -1376,7 +1400,7 @@ export function createGatherHost(deps) {
      * NODE-MARKS (2026-10-01, Mac: "Any profession node, like herbs, should appear on the compass. The node itself
      * should also stand out with a detailed slight glow"): THE NODES STANDING NEAR `pos` - underground the dungeon's,
      * above ground the stood pixels', and the loose ones (Hunting's bodies) where they lie - each its kind's mark says
-     * stands within its reach: `{ key, profession, at: [x, y, z] its base in the scene, w, h, d, reach }`, `d` its
+     * stands within its reach: `{ key, profession, mark, at: [x, y, z] its base in the scene, w, h, d, reach }`, `d` its
      * distance on the ground, nearest first, at most NODE_MARK_MAX - and (AUDIT NODE-GLINT) `quiet` the node an act works,
      * `origin` its pictures' frame in the scene. One list, refilled each call (AUDIT WB D10's law): the
      * compass and the glow read it at once and keep none of it. The professions shut, none.
@@ -1387,19 +1411,20 @@ export function createGatherHost(deps) {
       out.length = 0;
       if (book.state.open !== true || !isVec3(pos)) return out;
       let used = 0, walk = MARK_WALK_M, max = NODE_MARK_MAX;
-      for (const k of kinds) {   // AUDIT MINE-PERKS: a kind's wider reach for this player (a Prospector's)
-        const r = k.markReach?.(markCtx);
-        if (r) { walk = Math.max(walk, r.walk); max = Math.max(max, r.max); }
+      for (const k of kinds) {
+        const keen = keenMetres(deps.entity(), k.tools ?? []);
+        _keen.set(k, NODE_MARK_M + keen);
+        if (keen) { walk = Math.max(walk, NODE_MARK_M + keen); max = Math.max(max, KEEN_MARK_MAX); }
       }
       const add = (k, n, x, y, z, src, ox = 0, oy = 0, oz = 0) => {   // AUDIT NODE-GLINT: and the frame its pictures stand in (`o`)
         const m = k.mark ? k.mark(n, markCtx) : (k.gone(n) ? null : NODE_MARK_SIZE);
         if (!m) return;
-        const reach = m.reach ?? NODE_MARK_M;
+        const reach = Math.max(m.reach ?? 0, _keen.get(k) ?? NODE_MARK_M);
         const d = Math.hypot(x - pos[0], z - pos[2]);
         if (!(d <= reach)) return;
-        const r = _markPool[used] ??= { key: '', profession: '', at: [0, 0, 0], w: 0, h: 0, d: 0, reach: 0, pull: null, quiet: false, origin: [0, 0, 0], pictures: null, node: null, kind: null, src: null };
+        const r = _markPool[used] ??= { key: '', profession: '', mark: null, at: [0, 0, 0], w: 0, h: 0, d: 0, reach: 0, pull: null, quiet: false, origin: [0, 0, 0], pictures: null, node: null, kind: null, src: null };
         used++;
-        r.key = n.key; r.profession = k.professions[0]; r.at[0] = x; r.at[1] = y; r.at[2] = z; r.w = m.w; r.h = m.h; r.d = d; r.reach = reach; r.pull = m.pull ?? null;   // AUDIT BANTHA1 TREE-3: a mark's own pull
+        r.key = n.key; r.profession = k.professions[0]; r.mark = k.ownMark?.(n) ?? null; r.at[0] = x; r.at[1] = y; r.at[2] = z; r.w = m.w; r.h = m.h; r.d = d; r.reach = reach; r.pull = m.pull ?? null;   // AUDIT BANTHA1 TREE-3: a mark's own pull
         r.quiet = act?.node?.key === n.key;   // AUDIT NODE-GLINT: the node an act works lights nothing of its own - the act's glint is the one to watch
         r.origin[0] = ox; r.origin[1] = oy; r.origin[2] = oz;   // AUDIT NODE-GLINT: its pictures' frame in the scene (its pixel's translation; underground none) - a batch the walk has not reached has no origin of its own
         r.node = n; r.kind = k; r.src = src;   // NODE-OUTLINE: where its pictures are found, once the list is cut
@@ -1430,9 +1455,9 @@ export function createGatherHost(deps) {
       return out;
     },
     /**
-     * GATHER-OW: THE GROUPS FOR THE OVERWORLD - each profession's nodes on a stood pixel, those its kind would still mark
-     * (NODE-MARKS' own test: not worked today), as one mark at their middle with their count: `{ key, at, label, kind:
-     * 'gather <profession>', color }` - the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
+     * GATHER-OW: THE GROUPS FOR THE OVERWORLD - each profession's nodes on a stood pixel, those a kind would still mark
+     * (not worked today), as one mark at their middle with their count: `{ key, at, label, kind: 'gather <profession>',
+     * color }`, the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
      * GROUP_MAX; read again at most every GROUP_REFRESH_MS (the view asks every frame), and none with the professions
      * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). A node its kind names
      * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, each
@@ -1459,11 +1484,12 @@ export function createGatherHost(deps) {
               const k = kindOf(n);
               if (!k || !(k.mark ? k.mark(n, markCtx) : !k.gone(n))) continue;
               const profession = k.professions[0];
+              const icon = k.ownMark?.(n) ?? profession;
               const one = k.overworldOne?.(n, markCtx) ?? null;
               if (one) {
                 const tr = deps.pixelTranslation(s.entry.px, s.entry.py, _t);
                 const d = Math.hypot(n.local[0] + tr[0] - pos[0], n.local[2] + tr[2] - pos[2]);
-                ones.push({ d, s, n, profession, mark: { key: `gather:one:${n.key}`, at: [0, 0, 0], label: one, kind: `gather ${profession}`, color: nodeMarkCss(profession), dist: d / 1000 } });
+                ones.push({ d, s, n, profession, mark: { key: `gather:one:${n.key}`, at: [0, 0, 0], label: one, kind: `gather ${icon}`, color: nodeMarkCss(icon), dist: d / 1000 } });
                 continue;
               }
               join(s, n, profession);

@@ -178,7 +178,7 @@ test('what a fall owes is counted as of the fall', () => {
     const shown = foe('shown');
     foeFelled(shown, { kind: 'arrow', fx: { at: [1, 2, 3], batch: {} } }, true, 5);
     foeKilledForGood(shown);
-    assert.deepEqual(told, [['shown', { kind: 'arrow', fx: { at: [1, 2, 3], batch: null } }]]);
+    assert.deepEqual(told, [['shown', { kind: 'arrow', fx: { at: [1, 2, 3], batch: null }, foe: shown }]]);
     // another machine's word of my blow, before the body is laid here and after
     const [early, late, plain] = [foe('early'), foe('late'), foe('plain')];
     foeSlainByMe(early, { kind: 'remote' }, true, 5);

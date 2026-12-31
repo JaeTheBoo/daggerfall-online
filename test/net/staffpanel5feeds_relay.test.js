@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { cellRoomOfWire, PIXEL_UNITS, DROP_STRIKES_MAX, POSE_BOUND, FOES_FRAME_MAX, FOES_FIRST_MS, FOES_FULL_MS } from '../../src/net/wire.js';
-import { validGrantOut } from '../../src/net/grantLaw.js';
+import { grantMembersMost, validGrantOut } from '../../src/net/grantLaw.js';
 import { openStaffFeed, sealStaffFeed, netBatchValid, reactBatchValid, foeRowOk, NET_FEED_V, REACT_FEED_V, NET_KINDS, STAFF_FEED_SIG_HEADER, STAFF_FEED_ROWS, STAFF_FEED_AGE_MAX_MS, REACT_EPISODE_MS, NET_FEED_MS, NET_HOT, FOE_HOT, FEED_COUNT_MAX } from '../../server/src/staffFeedLaw.js';
 import { staffNetFlush, staffReactFlush, staffReactTick, staffFeedsStop, netHot, foeHot, staffFoesSeen, staffFoesStripped, REACT_OPEN_MAX, REACT_FEED_MS } from '../../server/src/staffFeeds.js';
 
@@ -61,7 +61,7 @@ test('STAFF-PANEL5-FEEDS THE LAW: a net batch\'s rows hold their law - the busie
   const ep = { a: 'acct-1234', k: 'enc', n: 2, t: T * 1000 - 5000, ms: 5000, ps: 20, w0: 0, mv: 12, tn: 40, p1: 100, ac: 900 };
   const r = { v: REACT_FEED_V, id: '0123456789abcdef', at: T * 1000, q: CELL, rows: [ep] };
   assert.equal(reactBatchValid(r), true);
-  for (const bad of [{ ...ep, k: 'camp' }, { ...ep, n: 5 }, { ...ep, ac: 5001 }, { ...ep, ms: REACT_EPISODE_MS + 1 }, { ...ep, t: T * 1000 + 1 }, { ...ep, w0: 2 }])
+  for (const bad of [{ ...ep, k: 'camp' }, { ...ep, n: grantMembersMost('enc') + 1 }, { ...ep, ac: 5001 }, { ...ep, ms: REACT_EPISODE_MS + 1 }, { ...ep, t: T * 1000 + 1 }, { ...ep, w0: 2 }])
     assert.equal(reactBatchValid({ ...r, rows: [bad] }), false, JSON.stringify(bad));
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const s = await sealStaffFeed(b, kp.privateKey, { subtle });

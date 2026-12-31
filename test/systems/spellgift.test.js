@@ -17,8 +17,9 @@ import { readFileSync } from 'node:fs';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import {
   ALLY_ARM_RADIUS, ALLY_ARMED_LINE, STRANGER_CAST_TYPES, strangerCastable, strangerEffect, allyCastable, allyCastSpell,
-  allyCastCasterLineMany, ALLY_CAST_TYPES,
+  allyCastCasterLineMany,
 } from '../../src/systems/allyCast.js';
+import { ALLY_CAST_TYPES } from '../../src/systems/spell/spellHelp.js';
 import { activeSpellIcons } from '../../src/ui/hud/hudActiveSpells.js';
 import { PREF_DEFAULTS } from '../../src/systems/uiPrefs.js';
 import { ONLINE_PLAYERS_OWN_PREFS } from '../../src/systems/online/onlineLane.js';

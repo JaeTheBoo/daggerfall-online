@@ -1,47 +1,34 @@
 // @ts-check
-// MASTER-ART (2026-10-27, bible/06-Systems/Professions-Arc.md section 57): A MASTER'S WORK. A Master in a craft makes a
-// Legendary piece of its kinds: the crafter chooses its three lines, the service rolls their values in the Legendary
-// band (never past its top - POWER-CEILING), for catalysts from three pursuits besides the recipe's goods, one a
-// character a UTC day. No Legendary power, no enchantment: the build you want, not a higher number (a player: "Add more
-// horizontal progression please!"). Pure: the service decides by it (server-account/src/masterWork.js); the mint, the
-// item law, the judge and the stations read it. Not a DFU member - Port-Ledger A, MASTER-ART.
+// A Master's work: once a day, a Master of a craft makes a Legendary piece from three Perfect gems. The crafter chooses one
+// affix from each gem, the service rolls their values in the Legendary band, and catalysts from three other pursuits are
+// spent besides the recipe's goods. It carries no Legendary power and no enchantment. Pure: the service decides by it
+// (server-account/src/masterWork.js), and the mint, the item law, the judge and the stations read it.
 import { PROF_RANK_MAX, HEARTWOOD, PEARL, ARCANE_ESSENCE, trackOf } from './professionLaw.js';
-import { rollsQuality } from './recipeLaw.js';
+import { gemPlaces, pieceShapeOf, takesGems } from './recipeLaw.js';
 import { utcDay } from './marksLaw.js';
-import { AFFIX_IDS, AFFIX_KINDS, AFFIX_RANGES, kindParams } from '../systems/loot/lootRarity.js';
+import { openGemLists, gemAffixKey, isSpellAffix } from '../systems/loot/gemAffixes.js';
+import { newAffixesOpen } from './newAffixSwitch.js';
+import { gemGrade, gemKind, isGemId } from '../systems/loot/gemGrades.js';
+import { AFFIX_KINDS, AFFIX_RANGES } from '../systems/loot/lootRarity.js';
 import { wearableItem } from '../systems/equip.js';
 import { seededRng } from '../systems/wind/wind.js';
 
 /** The rank a Master's work asks of the recipe's craft: Master. */
 export const MASTER_RANK = PROF_RANK_MAX;
-/** The lines a Master's work carries: a Legendary's - 34 of the 39 records carry three (lootRarity.js allLegendaries). */
+/** The lines a Master's work carries, one from each of its gems. */
 export const MASTER_LINES = 3;
-/** Lines that do something (LOOT4's procs) a Master's work may carry: one, as a loot door's last pass gives at most. */
-export const MASTER_PROCS_MAX = 1;
-/** The recipes' kinds whose piece wears a tier (smithItems.js mintPiece): the smith's weapons and armour, the workbench's
- *  staves and bows, the loom's leather and garments, the jeweller's pieces. */
-export const MASTER_KINDS = Object.freeze([
-  'weapon',
-  'staff',
-  'bow',
-  'plate',
-  'shield',
-  'chain',
-  'leather',
-  'garment',
-  'jewel',
-]);
+/** The grade each of its gems has. */
+export const MASTER_GRADE = 'perfect';
 
 /** The Arcane Essence a Master's work spends: a fifth of what the Stores hold of one material, so an active enchanter
  *  saves for it. A platinum ring disenchants into 21, or 42 for a Disenchanter. */
 export const MASTER_ESSENCE = 1000;
 
 /**
- * THE CATALYSTS, ONE TABLE: what a Master's work spends besides its recipe's goods, each from a pursuit of its own - the
- * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (a Black Pearl, a net hauled at sea
- * on witnessed ground) and Enchanting's Essence. A later material is one row; its name is the material registry's.
- * Spent as the recipe's goods are, a unit of any origin in a station's order (bagLaw.js STATION_ORIGINS). Whatever it
- * spends, a Master's work sells for gold or silver (server-account/src/masterWork.js).
+ * What a Master's work spends besides its recipe's goods and its gems, each from a pursuit of its own: the rarest find of
+ * the gathering (Logging's Heartwood), the sea's own find (a Black Pearl) and Enchanting's Essence. Its name is the
+ * material registry's. Spent as the recipe's goods are, a unit of any origin in a station's order (bagLaw.js
+ * STATION_ORIGINS). Whatever it spends, a Master's work sells for gold or silver (server-account/src/masterWork.js).
  * @type {ReadonlyArray<Readonly<{ key: string, n: number, pursuit: string }>>}
  */
 export const MASTER_CATALYSTS = Object.freeze([
@@ -53,87 +40,77 @@ export const MASTER_CATALYSTS = Object.freeze([
 /** The UTC day a Master's work is counted on - one a character a day. @param {number} nowS */
 export const masterDayOf = (nowS) => utcDay(nowS);
 
-/** The group a recipe's piece is minted in. @param {any} r */
-export const masterGroupOf = (r) =>
-  r?.kind === 'weapon' || r?.kind === 'staff' || r?.kind === 'bow'
-    ? 'Weapons'
-    : r?.kind === 'jewel'
-      ? 'Jewellery'
-      : r?.kind === 'garment'
-        ? r.group
-        : 'Armor';
-/** The piece as the law reads it: its group and template. @param {any} r */
-const shapeOf = (r) => ({ group: masterGroupOf(r), templateIndex: r.templateIndex });
-
-/** Whether a recipe takes a Master's work: a kind that wears a tier, of a template a slot takes (never the Wand). @param {any} r */
-export const masterRecipe = (r) => !!r && MASTER_KINDS.includes(r.kind) && rollsQuality(r) && wearableItem(shapeOf(r));
-/** The craft track a recipe's Master's work asks Master of (CRAFT3: a Ring's Smithing). @param {any} r */
+/** Whether a recipe takes a Master's work: a wearable piece of a material that holds three gems. No tool does. @param {any} r */
+export const masterRecipe = (r) =>
+  takesGems(r) && r.kind !== 'tool' && gemPlaces(r) === MASTER_LINES && wearableItem(pieceShapeOf(r));
+/** The craft track a recipe's Master's work asks Master of (a Ring's is Jewelcrafting). @param {any} r */
 export const masterTrackOf = (r) => trackOf(r?.profession);
 
-/** @typedef {{ id: string, param?: any, key: string, proc: boolean }} MasterOption */
-const _options = new Map();
-/**
- * THE LINES A MASTER MAY CHOOSE for a recipe's piece, in the ladder's order: every number its group carries, then every
- * line that does something - each param the kind names on this piece (lootRarity.js kindParams: a garment's attribute
- * Personality alone). Never a technique (its own door's pass). `key` is the wire's form: the kind, or kind:param.
- * @param {any} r @returns {readonly MasterOption[]}
- */
-export function masterOptions(r) {
-  if (!masterRecipe(r)) return [];
-  const item = shapeOf(r);
-  const k = `${item.group}:${item.templateIndex}`;
-  if (_options.has(k)) return _options.get(k);
-  /** @type {MasterOption[]} */
-  const out = [];
-  const kinds = AFFIX_IDS.filter((id) => AFFIX_KINDS[id].groups.includes(item.group));
-  for (const proc of [false, true]) {
-    for (const id of kinds.filter((x) => !!AFFIX_KINDS[x].proc === proc)) {
-      const params = kindParams(id, item);
-      if (!params) out.push(Object.freeze({ id, key: id, proc }));
-      else for (const p of params) out.push(Object.freeze({ id, param: p, key: `${id}:${p}`, proc }));
-    }
-  }
-  const frozen = Object.freeze(out);
-  _options.set(k, frozen);
-  return frozen;
+/** The id of a gem a Master's work takes, off its key in the Stores, or null for any other. @param {unknown} key */
+export function masterGemOf(key) {
+  const id = typeof key === 'string' && key.startsWith('gem:') ? key.slice('gem:'.length) : null;
+  return isGemId(id) && gemGrade(id) === MASTER_GRADE ? id : null;
 }
-/** A chosen line's wire key read back, or null for one the piece may not carry. @param {any} r @param {unknown} key */
-export const masterLineOf = (r, key) =>
-  typeof key === 'string' ? (masterOptions(r).find((o) => o.key === key) ?? null) : null;
+
+/** @typedef {{ id: string, param?: any, key: string, spell: boolean }} MasterOption */
+/**
+ * The affixes a Master may choose from one gem for a recipe's piece: its Common ones, then its Prized ones. An enchantment
+ * has no number, so it is not among them. `key` is the wire's form: the kind, or `kind:param`.
+ * @param {any} r @param {unknown} gem the gem's key
+ * @param {boolean} [newAffixes] whether the newer affixes may be chosen: here, by this page's switch
+ * @returns {MasterOption[]}
+ */
+export function masterOptions(r, gem, newAffixes = newAffixesOpen()) {
+  const id = masterGemOf(gem);
+  const list = masterRecipe(r) && id ? openGemLists(pieceShapeOf(r), newAffixes)?.[String(gemKind(id))] : null;
+  if (!list) return [];
+  return [...list.common, ...list.prized]
+    .filter((entry) => !AFFIX_KINDS[entry.id].crafted)
+    .map((entry) => ({
+      id: entry.id,
+      ...(entry.param === undefined ? {} : { param: entry.param }),
+      key: gemAffixKey(entry),
+      spell: isSpellAffix(entry),
+    }));
+}
+/** The affix a wire key names in a gem's list, or null for one the gem does not hold. @param {any} r @param {unknown} gem @param {unknown} key @param {boolean} [newAffixes] */
+export const masterLineOf = (r, gem, key, newAffixes) =>
+  typeof key === 'string' ? (masterOptions(r, gem, newAffixes).find((option) => option.key === key) ?? null) : null;
 
 /**
- * WHY A CHOICE IS REFUSED, or null: 'recipe' (no Master's work makes its piece), 'count' (not MASTER_LINES lines),
- * 'line' (a line the piece may not carry), 'twice' (a line chosen twice), 'procs' (more than one that does something).
- * @param {any} r @param {unknown} keys
+ * Why a choice is refused, or null: `recipe` (no Master's work makes its piece), `gems` (not three Perfect gems), `count`
+ * (not one affix a gem), `line` (one its gem does not hold), `twice` (an affix chosen twice), `spell` (a second spell
+ * affix).
+ * @param {any} r @param {unknown} gems the gems' keys @param {unknown} keys the affix chosen from each, in the gems' order
+ * @param {boolean} [newAffixes] as masterOptions
  */
-export function masterChoiceRefusal(r, keys) {
+export function masterChoiceRefusal(r, gems, keys, newAffixes) {
   if (!masterRecipe(r)) return 'recipe';
+  if (!Array.isArray(gems) || gems.length !== MASTER_LINES || !gems.every((gem) => masterGemOf(gem))) return 'gems';
   if (!Array.isArray(keys) || keys.length !== MASTER_LINES) return 'count';
-  const lines = keys.map((k) => masterLineOf(r, k));
-  if (lines.some((l) => !l)) return 'line';
+  const lines = keys.map((key, at) => masterLineOf(r, gems[at], key, newAffixes));
+  if (lines.some((line) => !line)) return 'line';
   if (new Set(keys).size !== keys.length) return 'twice';
-  if (lines.filter((l) => l?.proc).length > MASTER_PROCS_MAX) return 'procs';
-  return null;
+  return lines.filter((line) => line?.spell).length > 1 ? 'spell' : null;
 }
 
 /** A line's Legendary band, [lo, hi] - the top no Master's line passes. @param {string} id */
 export const masterBand = (id) => AFFIX_RANGES[id]?.legendary ?? null;
 
 /**
- * THE ROLL: each chosen line's value in the Legendary band, off the service's seed, in the order chosen - lo to hi, the
- * ladder's own draw (lootRarity.js rangeInt), so no value passes the band's top. Null for a choice the law refuses.
- * The service's alone, once: the record signs what it rolled (masterRecordLines - AUDIT HORIZONTAL B1).
- * @param {any} r @param {unknown} keys @param {number} seed
+ * The roll: each chosen line's value in the Legendary band, off the service's seed, in the order chosen. Null for a choice
+ * the law refuses. The service's alone, once: the record signs what it rolled (masterRecordLines).
+ * @param {any} r @param {unknown} gems @param {unknown} keys @param {number} seed @param {boolean} [newAffixes] as masterOptions
  * @returns {{ id: string, param?: any, value: number }[] | null}
  */
-export function rollMasterLines(r, keys, seed) {
-  if (masterChoiceRefusal(r, keys) || !Number.isSafeInteger(seed)) return null;
+export function rollMasterLines(r, gems, keys, seed, newAffixes) {
+  if (masterChoiceRefusal(r, gems, keys, newAffixes) || !Number.isSafeInteger(seed)) return null;
   const rolls = seededRng(seed >>> 0);
-  return /** @type {string[]} */ (keys).map((k) => {
-    const o = /** @type {MasterOption} */ (masterLineOf(r, k));
-    const [lo, hi] = /** @type {number[]} */ (masterBand(o.id));
+  return /** @type {string[]} */ (keys).map((key, at) => {
+    const option = /** @type {MasterOption} */ (masterLineOf(r, /** @type {string[]} */ (gems)[at], key, newAffixes));
+    const [lo, hi] = /** @type {number[]} */ (masterBand(option.id));
     const value = lo + Math.floor(rolls() * (hi + 1 - lo));
-    return o.param === undefined ? { id: o.id, value } : { id: o.id, param: o.param, value };
+    return { id: option.id, ...(option.param === undefined ? {} : { param: option.param }), value };
   });
 }
 

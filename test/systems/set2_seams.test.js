@@ -55,7 +55,7 @@ test('SET2 the blow\'s word: a foe whose AI has not detected me is unaware - nev
   assert.match(af, /calculateAttackDamage\(playerEntity, foe\.entity, \{[\s\S]*?unaware: foeUnaware\(foe\),[\s\S]*?\}\);/, 'the shaft\'s word');
   const f = strip(read('src/combat/formulas.js'));
   // PIN MOVED (TWO-HANDS AUDIT 2, bible/05-Combat/Two-Hands.md): and, after it, the off hand's share (`blowShare`)
-  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare \}\)/, 'a replacement core is handed the word');
+  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare, bladeless \}\)/, 'a replacement core is handed the word');
 });
 
 test('SET2 AUDIT SET M2: the strike tail - every named strike listener told MY attack\'s FINAL damage at a foe, with the weapon, after either core (a replaced core\'s number too); never a miss, a blow at a player, a peer\'s blow resolved here, or a foe\'s; a listener that throws is skipped (mutants: the strike listeners never told; a miss told; a blow at a player told; a peer\'s blow told; a foe\'s blow told)', () => {
@@ -245,7 +245,7 @@ test('SET2 the door and the duel: the running host publishes its door every fram
   setPlayerDoor('not a door');
   assert.equal(playerDoor(), null);
   const hm = strip(read('src/scenes/hostMagic.js'));
-  assert.match(hm, /function update\(dt, playerFeet[^)]*\) \{\s*_doorFeet = playerFeet \?\? null;\s*setPlayerDoor\(_door\);/, 'published first thing each frame');
+  assert.match(hm, /function update\(dt, playerFeet[^)]*\) \{\s*_doorFeet = playerFeet \?\? null;\s*if \(forward\) _doorYaw = [^;]*;\s*setPlayerDoor\(_door\);/, 'published first thing each frame');
   assert.match(hm, /hurtFoe: \(t, n\) => \{\n\s*const hurt = t && !t\.dead && n > 0 \? foeSinks\(t, true\)\?\.hurt : null;[\s\S]{0,200}?toldPower\(t\);\n\s*hurt\(Math\.round\(n\), \{ fromPlayer: true \}\);/, 'a hurt is mine, through the foe\'s own sinks, and named a power\'s');
   assert.match(hm, /castOnPlayer: \(bundle, \{ power = false \} = \{\}\) => \{ if \(bundle\) applySpellToPlayer\(bundle, castingLevel\(playerEntity\) \?\? 1, null, \{ bypassSavingThrows: true, bypassChance: true, \.\.\.\(power \? \{ powerCast: true \} : \{\}\) \}\); \}/);   // PIN MOVED (AUDIT SCHOOLS L1 M1): and a power's word - a path's rider merges taking the larger pool or chance (effects.js powerCast)
   assert.match(hm, /foes: \(\) => playerTargets\(\)\.filter/, 'the foes MY harm may reach - the defenders passed by');

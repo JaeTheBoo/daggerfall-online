@@ -13,7 +13,8 @@ import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { xpForRank, stockOf } from '../../src/net/professionLaw.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages, refinery } from '../craftStation.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -37,11 +38,11 @@ function pages(over = {}, heldIn = {}) {
     heatBand: () => 1, planeBand: () => 1, purse: () => 1000, marks: () => 500, marksOpen: () => true, ...over,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const buttons = () => [...root.querySelectorAll('button')];
   const btn = (words) => buttons().find((b) => b.textContent.startsWith(words));
-  return { calls, btn, text: () => root.textContent };
+  return { calls, btn, forge: refinery(() => root, 'forge'), text: () => root.textContent };
 }
 const done = () => { resetProfPages(); setProfessionsPages(null); };
 
@@ -50,6 +51,7 @@ test('CHARCOAL-BUY: at a smith\'s forge with no Charcoal held, the Forge offers 
   assert.ok(sale, 'the smith sells Charcoal');
   const p = pages({ forge: () => ({ kind: 'shop', fee: 50 }), workbench: () => null });
   try {
+    p.forge.pick('ingot:steel');
     assert.match(p.text(), /Steel needs Charcoal\. Burn a log here to make it, or buy it from the smith\./);
     const buy = p.btn('Buy 1 from the smith');
     assert.ok(buy, `the counter stands at the Forge: ${p.text().slice(0, 400)}`);
@@ -60,11 +62,13 @@ test('CHARCOAL-BUY: at a smith\'s forge with no Charcoal held, the Forge offers 
   } finally { done(); }
   const home = pages({ forge: () => ({ kind: 'home', fee: 0 }), workbench: () => null });
   try {
+    home.forge.pick('ingot:steel');
     assert.match(home.text(), /Steel needs Charcoal/);
     assert.equal(home.btn('Buy 1 from the smith'), undefined, 'your own forge has no counter');
   } finally { done(); }
   const stocked = pages({ forge: () => ({ kind: 'shop', fee: 50 }), workbench: () => null }, { 'wood:charcoal': 3 });
   try {
+    stocked.forge.pick('ingot:steel');
     assert.doesNotMatch(stocked.text(), /Steel needs Charcoal/);
     assert.equal(stocked.btn('Buy 1 from the smith'), undefined, 'Charcoal held: no word, no counter');
   } finally { done(); }

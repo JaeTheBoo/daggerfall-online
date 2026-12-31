@@ -110,8 +110,8 @@
   {
     "name": "AUDIT-C5-the-member-kept",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "      forgetSwornMember(id);\n      return true;",
-    "new": "      return true;",
+    "old": "      forgetSwornMember(id);\n      swornFell(_player);",
+    "new": "      swornFell(_player);",
     "tests": [
       "test/systems/revenant/revenant_audit.test.js"
     ]

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { AUCTION_S, AUCTION_GRACE_S, MARKET_TITHE_PCT, UNYIELDED, auctionable, pieceListable } from '../../src/net/marketLaw.js';
-import { RECIPES, MASTERWORK } from '../../src/net/recipeLaw.js';
+import { RECIPES, RETIRED_JEWEL_RECIPES, MASTERWORK } from '../../src/net/recipeLaw.js';
 import { looseOnly } from '../../src/net/professionLaw.js';   // CLOTH-GEMS: the loose door's materials
 import {
   SEAT_WEEK_ZERO_S, WRIT_POWERS, commissionable, commissionUnyielded, writMay, guildTakeMay, writDeliverMay,
@@ -22,21 +22,16 @@ test('AUDIT 31 S3, L9: a won auction waits seven days past its end for its selle
   assert.deepEqual([auctionable('longsword:mithril', MASTERWORK), auctionable('kit:iron', MASTERWORK), auctionable('table-small:oak', MASTERWORK)], [true, false, true]);
 });
 
-test('AUDIT 31 L2: a listable piece of a material nothing yields yet is never commissioned; every other listable piece is - DAEDRIC-SMELT: every Daedric piece, 27, is now (the forge smelts its ingot); CLOTH-GEMS: a graded gem\'s jewel never is', () => {
+test('a listable piece of a material nothing yields yet is never commissioned, and today every material is yielded: every Daedric, Warforged and Standard-bearer piece is commissioned, and every accessory of an open recipe; one of a closed recipe never is', () => {
   const listable = RECIPES.filter((r) => pieceListable(r.id));
   const unmade = listable.filter((r) => commissionUnyielded(r.id));
-  // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): and every jewel of a graded gem - the loose door's alone, so its piece fills
-  // no Drakes commission (32 gems in twelve gemmed pieces and bases: 384). PIN MOVED (AUDIT-SEATS): the sieges' Spoils
-  // yield the Warforged ingot (26 pieces) and Standard-bearer's Silk (76 garments) now. PIN MOVED (DAEDRIC-SMELT,
-  // Professions-Arc.md section 53): the forge smelts the Daedric ingot - its 27 pieces no longer wait
-  assert.equal(unmade.length, 384);
-  assert.deepEqual(unmade.filter((r) => r.kind !== 'jewel'), [], 'no piece of a metal waits');
-  assert.ok(unmade.every((r) => looseOnly(r.gem)) && unmade.length === 384);
+  assert.deepEqual(unmade, [], 'no piece waits');
+  assert.equal(listable.filter((r) => r.kind === 'jewel').length, 18, 'six pieces in three metals');
+  for (const r of RETIRED_JEWEL_RECIPES) assert.equal(commissionable(r.id), false, `${r.id}: nobody can make it any more`);
   const daedric = listable.filter((r) => /:daedric$/.test(r.id));
-  assert.equal(daedric.length, 29, 'every Daedric work the anvil makes');   // PIN MOVED (SMITH-RRI): the Light Flail and the Archer's Axe
+  assert.equal(daedric.length, 28 + 1 + 7 + 7, 'every Daedric work: the anvil\'s weapons, plate, shields, kit and mail, and the loom\'s Brigandine');
   for (const r of daedric) assert.equal(commissionable(r.id), true, r.id);
   assert.equal(listable.filter((r) => /:(warforged|standard)$/.test(r.id) && !commissionUnyielded(r.id)).length, 28 + 76, 'the Spoils\' pieces are commissioned');   // PIN MOVED (SMITH-RRI): two Warforged weapons more
-  for (const r of unmade) assert.equal(commissionable(r.id), false, r.id);
   for (const r of listable.filter((x) => !commissionUnyielded(x.id))) assert.equal(commissionable(r.id), true, r.id);
   // a recipe asking what nothing yields, or a loose door's material, still waits - the heart's, were one ever to ask it
   // as a craft's input

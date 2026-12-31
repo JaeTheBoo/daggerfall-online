@@ -2,8 +2,8 @@
   {
     "name": "BEAST-ARTS-the-gauntlets-unread",
     "file": "src/combat/techniques.js",
-    "old": "  return heldWeapon(pw) ?? entity",
-    "new": "  return pw?.restingWeapon ?? pw?.weapon ?? entity",
+    "old": "  return heldWeapon(pw) ?? bareHandPiece(",
+    "new": "  return pw?.restingWeapon ?? pw?.weapon ?? bareHandPiece(",
     "tests": [
       "test/systems/tech1_runner.test.js"
     ]

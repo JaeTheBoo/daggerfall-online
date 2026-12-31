@@ -34,20 +34,20 @@
 //   standing[5]     LOOT14: standing with the five social groups (clothingStanding.js reads it into reactionMods)
 //   warmth          LOOT14: degrees of clothing warmth (survival/needs.js hands it to the felt temperature)
 //   dry             LOOT14: % less of the weather's soaking (the same)
-//   coldDegrees     LOOT15: degrees the cold is felt less (as a spell's frost resistance is, in degrees)
-//   heatDegrees     LOOT15: degrees the heat is felt less
+//   coldDegrees, heatDegrees  degrees the cold and the heat are felt less
 //   fatigueLess     LOOT15: % less of the minute's fatigue drain (scenes/shared.js fatigueLossMultiplierFor)
-//   fallLess        LOOT15: % less of a fall's damage (scenes/shared.js applyFallLanding)
-//   magicka         EG15: points on the maximum magicka - the Battlemage's Bearing (systems/sigil/sigilSetPowers.js); the live
-//                   accessor reads it beside Renown's term (systems/chargen.js defineLiveMaxMagicka, through
-//                   systems/renownLayer.js foldMpOf), so a save takes it off with Renown's (offlineVitals) and the
-//                   magery's third is never taken of it (passiveSpecials.js)
+//   fallLess, airJumps  % less of a fall's damage (scenes/shared.js applyFallLanding), and jumps more in mid-air (motor.js)
+//   runLess, roamMore  % slower to run on foot, and % faster away from a fight (skills.js runStrideOf)
+//   magickaLess     % off the whole maximum magicka (chargen.js defineLiveMaxMagicka)
+//   healthLess      % off the whole maximum health (chargen.js defineLiveMaxHealth)
+//   support{kind}   what the affixes that add no damage give together, by kind (loot/supportPowers.js; entitySupport)
+//   magicka         points on the maximum magicka, read beside Renown's (chargen.js defineLiveMaxMagicka), so a save takes
+//                   both off (offlineVitals) and the magery's third is never taken of them (passiveSpecials.js)
 // and, for the item in hand rather than the wearer:
 //   weapon damage   registerWeaponDamageMod - a function over the
 //                   weapon's rolled damage (calculateAttackDamage)
 //
-// statMods.js and skills.js stay IMPORT-FREE LEAVES: they read the one
-// field (`entity._mods`) directly, as they read `_enchantMods`.
+// statMods.js and skills.js stay import-free leaves: they read `entity._mods` directly, as they read `_enchantMods`.
 //
 // OFF IS DFU EXACTLY: with no fold registered, or every fold answering
 // EMPTY, every accessor answers the enchantment channel alone.
@@ -72,6 +72,11 @@ export const WARDROBE_CHANNELS = Object.freeze([
   'heatDegrees',
   'fatigueLess',
   'fallLess',
+  'runLess',
+  'roamMore',
+  'airJumps',
+  'magickaLess',
+  'healthLess',
 ]);
 /** The empty record every fold may answer; frozen, shared. */
 export const EMPTY_MODS = Object.freeze({
@@ -86,6 +91,9 @@ export const EMPTY_MODS = Object.freeze({
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
   magicka: 0, // EG15: the maximum magicka's points
   healthPct: 0, // per cent on Daggerfall's own maximum health (chargen.js defineLiveMaxHealth reads it)
+  support: Object.freeze({}),
+  might: Object.freeze({}), // what the affixes that add damage give together, by kind (loot/damagePowers.js)
+  statPct: Object.freeze({}), // per cent on an attribute's own points and the `stats` above (statMods.js liveStatTotal)
 });
 /** A fresh, writable record for a fold to fill. */
 export const newMods = () => ({
@@ -100,6 +108,9 @@ export const newMods = () => ({
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
   magicka: 0,
   healthPct: 0,
+  support: {},
+  might: {},
+  statPct: {},
 });
 
 const _folds = new Map();
@@ -162,11 +173,12 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
 }
 
 const _wholeBlowMods = new Map();
+/** @typedef {{ times?: number, wraps?: any, element?: string | null }} WholeBlowInfo `element` a technique's own */
 /**
- * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target) -> damage`: read at
- * the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
+ * Registers by `name` a modifier over a player's whole blow, `fn(weapon, damage, attacker, target, info) -> damage`: read
+ * at the tail of the damage formula, once the critical strike, the backstab and the armour are in the number. The
  * modifiers of `registerWeaponBlowMod` come before all three and share one ceiling. What is not a function removes it.
- * @param {string} name @param {((weapon: any, damage: number, attacker: any, target: any) => number) | null} fn
+ * @param {string} name @param {((weapon: any, damage: number, attacker: any, target: any, info: WholeBlowInfo) => number)|null} fn
  */
 export function registerWholeBlowMod(name, fn) {
   if (typeof fn === 'function') _wholeBlowMods.set(name, fn);
@@ -175,12 +187,13 @@ export function registerWholeBlowMod(name, fn) {
 /**
  * The whole blow's damage through every such modifier, in registration order. One that throws is passed over.
  * @param {any} weapon null for a fist @param {number} damage @param {any} attacker @param {any} target
+ * @param {WholeBlowInfo} [info]
  */
-export function wholeBlowMods(weapon, damage, attacker, target) {
+export function wholeBlowMods(weapon, damage, attacker, target, info = {}) {
   let whole = damage;
   for (const fn of _wholeBlowMods.values()) {
     try {
-      const next = fn(weapon, whole, attacker, target);
+      const next = fn(weapon, whole, attacker, target, info);
       if (Number.isFinite(next)) whole = next;
     } catch (e) {
       console.warn('[entityMods] a whole blow modifier threw', e?.message ?? e);
@@ -189,6 +202,8 @@ export function wholeBlowMods(weapon, damage, attacker, target) {
   return whole;
 }
 
+/** The channels that hold a plain number for each kind or name. */
+const KIND_CHANNELS = Object.freeze(['support', 'might', 'statPct']);
 /** Run every fold and sum the channels onto `entity._mods`. Called at
  *  every equip change and every magic round; cheap for an entity that
  *  wears nothing the folds care about. */
@@ -221,11 +236,24 @@ export function computeEntityMods(entity) {
     for (const k of WARDROBE_CHANNELS) out[k] += Number(m[k]) || 0;
     out.healthPct += m.healthPct | 0;
     out.magicka += m.magicka | 0; // EG15: whole points
+    for (const channel of KIND_CHANNELS)
+      for (const [k, v] of Object.entries(m[channel] ?? {}))
+        out[channel][k] = (out[channel][k] ?? 0) + (Number(v) || 0);
   }
   entity._mods = out;
   return out;
 }
 export const entityModsOf = (entity) => entity?._mods ?? EMPTY_MODS;
+/**
+ * What the affixes of `kind` that add no damage (loot/supportAffixes.js) give `entity` together, 0 for none.
+ * @param {any} entity @param {string} kind @returns {number}
+ */
+export const entitySupport = (entity, kind) => entityModsOf(entity).support?.[kind] ?? 0;
+/**
+ * What the affixes of `kind` that add damage (loot/damageAffixes.js) give `entity` together, 0 for none.
+ * @param {any} entity @param {string} kind @returns {number}
+ */
+export const entityMight = (entity, kind) => entityModsOf(entity).might?.[kind] ?? 0;
 addEquipChangeListener(computeEntityMods); // every equipItem/unequipItem, and the save's rebuildEquipState
 
 // ── the accessors: ONE read per channel, DFU's channel included ─────

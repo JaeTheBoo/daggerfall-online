@@ -33,7 +33,7 @@ import { PotionMakerWindow } from '../../src/ui/potionMakerWindow.js';
 import { potionMakerHooks } from '../../src/scenes/potionMakerHost.js';
 import { mintGem } from '../../src/systems/gems.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { craftPresses, craftServed } from '../../src/systems/item/craftAsk.js';
+import { craftPresses, craftServed, gemReturnAsk } from '../../src/systems/item/craftAsk.js';
 import { setCraftDoor, craftDoorPresses } from '../../src/systems/item/craftDoor.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 
@@ -223,29 +223,27 @@ test('imbue: a plain piece raised to Magic at the home, at its price; a page tha
   assert.equal(did.own.c, -2_500);
 });
 
-test('gems: one set from the pack, one shattered out, one extracted whole at the Reforge - each the home\'s; a gem the pack does not hold is refused, and a kept setting is put back (mutants: the gem not taken; the extracted gem not laid)', { skip }, async () => {
-  const X = await homeIn([socketed(U(1)), mintGem('ruby'), socketed(U(2), 'emerald'), socketed(U(3), 'diamond')]);
-  const no = await X.ask('gemSet', { u: U(1), g: 'sapphire' });
-  assert.equal(no?.ok, false, 'a gem the pack does not hold');
-  await honest(X, 'gemSet', { u: U(1), g: 'ruby' }, (held) => {
-    assert.deepEqual(LR.socketGems(pieceOf(held, U(1))), ['ruby']);
-    assert.equal(gemsOf(held, 'ruby'), 0, 'the stone went into the socket');
-  });
-  await honest(X, 'gemUnset', { u: U(2) }, (held) => {
-    assert.deepEqual(LR.socketGems(pieceOf(held, U(2))), [], 'shattered');
-    assert.equal(gemsOf(held, 'emerald'), 0);
+test("gems: the ordinary gems set in a piece come back whole at the home, one the pack holds too, the sockets left open, for nothing; a piece with none is refused, and a page that keeps the setting beside the gem is put back (mutants: the return not worked on the home's copy; the stone not given)", { skip }, async () => {
+  const two = socketed(U(2), 'emerald');
+  two.sockets = [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY];
+  LR.setGem(two, 'emerald');
+  LR.setGem(two, 'perfect-ruby');
+  const X = await homeIn([socketed(U(1)), two, socketed(U(3), 'diamond'), { ...mintGem('diamond'), stackCount: 1 }]);
+  const none = await X.ask('gemReturn', { u: U(1) });
+  assert.equal(none?.ok, false, 'no gem is set in it');
+  await honest(X, 'gemReturn', { u: U(2) }, (held) => {
+    assert.deepEqual(pieceOf(held, U(2)).sockets, [LR.SOCKET_EMPTY, LR.SOCKET_EMPTY], 'both sockets stay, open');
+    assert.deepEqual([gemsOf(held, 'emerald'), gemsOf(held, 'perfect-ruby')], [1, 1]);
+    assert.equal(held.goldPieces, 10_000, 'for nothing');
   });
   const old = structuredClone(pieceOf(X.page, U(3)));
-  await honest(X, 'gemExtract', { u: U(3) }, (held) => {
-    assert.deepEqual(LR.socketGems(pieceOf(held, U(3))), []);
-    assert.equal(gemsOf(held, 'diamond'), 1, 'the diamond whole in the pack');
-    assert.equal(held.goldPieces, 9_800, "a plain gem's extraction is 200 gold");
-  });
-  // a cheat keeps the piece as it was, the diamond still set, beside the diamond it was paid out
+  await honest(X, 'gemReturn', { u: U(3) }, (held) => assert.equal(gemsOf(held, 'diamond'), 2, 'beside the one the pack held'));
+  // a cheat keeps the piece as it was, the diamond still set, beside the diamond it was given
   X.page.items = X.page.items.map((it) => (it?.uid === U(3) ? old : it));
   const after = await X.checkpoint(X.page);
   assert.deepEqual(LR.socketGems(pieceOf(after, U(3))), [], 'the setting is put back empty');
-  assert.equal(gemsOf(after, 'diamond'), 1);
+  assert.equal(gemsOf(after, 'diamond'), 2);
+  for (const gone of ['gemSet', 'gemUnset', 'gemExtract']) assert.equal((await X.ask(gone, { u: U(1), g: 'ruby' }))?.ok, false, `${gone} is no act now`);
 });
 
 test('curse: lifted at the home for its price; a curse the purse cannot pay for stands (mutants: the curse lifted on the page\'s word)', { skip }, async () => {
@@ -317,17 +315,16 @@ test("the Reforge's presses played: offline they are the window's own; through a
   assert.equal(craftDoorPresses(own), own, 'with no door the presses are the host\'s');
   setCraftDoor({ served: craftServed, presses: craftPresses });
   assert.equal(craftDoorPresses(own), own, 'and offline too');
-  const X = await homeIn([graded('magic', U(1)), graded('magic', U(2), 30), socketed(U(3)), mintGem('ruby'), welkyndShards(10)]);
+  const X = await homeIn([graded('magic', U(1)), graded('magic', U(2), 30), socketed(U(3), 'ruby'), welkyndShards(10)]);
   const me = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), structuredClone(X.page));
   setActHome(sessionOf(X, me), me);
   const presses = craftDoorPresses({ payer: () => me, reforge: () => ({ ok: false }), salvage: () => ({ ok: false }) });
   const honed = await presses.hone(pieceOf(me, U(1)), 0);
   assert.equal(honed.ok, true, JSON.stringify(honed));
   assert.deepEqual(pieceOf(me, U(1)), pieceOf(X.kept(), U(1)), "the page's blade is the one the server honed");
-  const set = await presses.setGem(pieceOf(me, U(3)), 'ruby', null);
-  assert.equal(set.ok, true, JSON.stringify(set));
-  assert.deepEqual(LR.socketGems(pieceOf(me, U(3))), ['ruby']);
-  assert.equal(gemsOf(me, 'ruby'), 0, 'the stone left the page\'s pack too');
+  assert.deepEqual(await gemReturnAsk(me, pieceOf(me, U(3))), { ok: true });
+  assert.deepEqual(LR.socketGems(pieceOf(me, U(3))), []);
+  assert.equal(gemsOf(me, 'ruby'), 1, 'the stone came to the page\'s pack too');
   const broke = await presses.salvageAll([pieceOf(me, U(2))]);
   assert.equal(broke.count, 1, JSON.stringify(broke));
   assert.equal(pieceOf(me, U(2)), null);

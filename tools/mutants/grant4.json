@@ -254,8 +254,8 @@
   {
     "name": "GRANT6-welcome-not-polled",
     "file": "src/scenes/grantHost.js",
-    "old": "    if (!open() && unsaid() && polls * MODE_POLL_MS < wait) {\n      setTimeout(() => flush(kind, polls + 1), MODE_POLL_MS);\n      return;\n    }\n    const all = queue.get(kind) ?? [];",
-    "new": "    const all = queue.get(kind) ?? [];",
+    "old": "    if (!open() && unsaid() && polls * MODE_POLL_MS < wait) {\n      setTimeout(() => flush(kind, polls + 1), MODE_POLL_MS);\n      return;\n    }\n",
+    "new": "",
     "why": "the owed welcome not waited for",
     "tests": [
       "test/scenes/grant4_lanes.test.js"

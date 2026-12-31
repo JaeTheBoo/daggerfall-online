@@ -60,7 +60,7 @@
   {
     "name": "SMITH-RRI-anvil-guard-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "(metal == null || family === 'tools' || r.metal === metal) && anvilMakes(r));",
+    "old": "(metal == null || family === 'tools' || r.metal === metal) && classStands(r));",
     "new": "(metal == null || family === 'tools' || r.metal === metal));",
     "tests": [
       "test/net/smithrri.test.js"
@@ -69,8 +69,8 @@
   {
     "name": "SMITH-RRI-anvil-guard-class-unasked",
     "file": "src/ui/professions/profPages.js",
-    "old": "const anvilMakes = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);",
-    "new": "const anvilMakes = (r) => !RRI_CLASSES[r.templateIndex] || !!RRI_CLASSES[r.templateIndex];",
+    "old": "const classStands = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);",
+    "new": "const classStands = (r) => !RRI_CLASSES[r.templateIndex] || !!RRI_CLASSES[r.templateIndex];",
     "tests": [
       "test/net/smithrri.test.js"
     ]
@@ -78,8 +78,8 @@
   {
     "name": "SMITH-RRI-anvil-guard-everything",
     "file": "src/ui/professions/profPages.js",
-    "old": "const anvilMakes = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);",
-    "new": "const anvilMakes = (r) => !!customItemClass(r.templateIndex);",
+    "old": "const classStands = (r) => !RRI_CLASSES[r.templateIndex] || !!customItemClass(r.templateIndex);",
+    "new": "const classStands = (r) => !!customItemClass(r.templateIndex);",
     "tests": [
       "test/net/smithrri.test.js",
       "test/net/craft2_patterns.test.js"

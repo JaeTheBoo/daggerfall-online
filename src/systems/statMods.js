@@ -155,7 +155,9 @@ export function liveStatTotal(entity, statName, skipKind = null) {
   mod += strongestSpellFortify;
   // the entity's modifier channels (systems/entityMods.js computeEntityMods sums every registered fold onto
   // entity._mods at every equip change and every magic round) - a field read, so this leaf stays cycle-free
-  mod += entity._mods?.stats?.[statName] ?? 0;
+  const worn = entity._mods?.stats?.[statName] ?? 0;
+  // a share of the attribute counts last, over the character's own points and every flat bonus, and over no spell
+  mod += worn + Math.trunc(((base + worn) * (entity._mods?.statPct?.[statName] ?? 0)) / 100);
   // A live 0 is death (killIfAnyLiveStatZero below), and a vampire's -20 by day on a stat of twenty or less would
   // kill at dawn, so the curse's penalty stops at a live 1, as DFU's DrainEffect stops at 1.
   if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));

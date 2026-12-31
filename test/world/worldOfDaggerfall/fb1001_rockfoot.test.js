@@ -70,7 +70,7 @@ test('ROCK-FOOT rockFootprint: a piece as it stands out of the ground - a sunk r
 
 test('ROCK-FOOT standMineNodes: a boulder whose piece faces into a neighbour stands on its open side; a piece shut on every side passes it to the next (mutants: one piece asked; one side asked)', () => {
   const law = boulders({ x: PX, y: PY, day: DAY, climate: WOODS });
-  assert.equal(law.length, 3, 'the Woodlands\' three (BOULDERS)');
+  assert.equal(law.length, 2, 'the Woodlands\' two');
   const bx = law[0].u * TERRAIN_SIZE, bz = law[0].v * TERRAIN_SIZE;
   const first = (rocks) => standMineNodes({ px: PX, py: PY, day: DAY, climate: WOODS, region: GLENUMBRA, samples, tilemap: grass, rocks }).find((n) => n.what === 'boulder' && n.slot === 0);
   // its point on a piece's west end, and a neighbour over that end and the point (the field's pieces overlap): the
@@ -106,7 +106,7 @@ test('ROCK-SHARE: a piece holds a node on each of its sides NODE_SPACING_M apart
   // a field's one great piece, sixty metres across: every boulder and every vein at its foot, each on its own side
   const hill = [[x - 30, G, z - 30, x + 30, G + 9, z + 30]];
   const all = stand(hill);
-  assert.equal(all.filter((n) => n.what === 'boulder').length, 3, 'the three boulders');
+  assert.equal(all.filter((n) => n.what === 'boulder').length, 2, 'the two boulders');
   assert.equal(all.filter((n) => n.what === 'vein').length, law.length, 'and the veins');
   assert.ok(all.every((n) => n.rock === hill[0] && !insideRocks(hill, n.local[0], n.local[2])), 'all at the piece, outside it');
   apart(all);

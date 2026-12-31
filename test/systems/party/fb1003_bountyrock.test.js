@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Collider } from '../../../src/player/collider.js';
 import { boxColliderTriangles } from '../../../src/world/prefabColliders.js';
-import { partyGroupMembers } from '../../../src/systems/party/partyScale.js';
 import { PACK_SPACING, PACK_ALERT_RADIUS } from '../../../src/systems/campEncounters.js';
+import { wildPacksOf } from '../../wildPacksOf.mjs';
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 /** A rock as a box (prefabColliders' own closed skin); `open` - no bottom faces, as a model standing in the ground has. */
@@ -82,7 +82,7 @@ test('BOUNTY-ROCK the stand: a pack\'s anchor rolled inside a rock is refused fo
       campAnchorSpot: () => anchors[Math.min(a++, anchors.length - 1)], LOOSE_FOE_PLACE_ATTEMPTS: 12,
       placeFoeFreely: () => spots[(s++) % spots.length],
       _inAnyLocationRect: () => false, _nearRoad: () => false, _overDeepWater: () => false, _inRock, CAMP_ROAD_CLEAR_M: 4,
-      campMembers: (types) => partyGroupMembers(types, 1), ENEMY_BASICS: {}, CAMP_SIGHT_RADIUS: 60, MAX_ACTIVE_ENCOUNTER_FOES: 8,
+      wildPacks: wildPacksOf(), ENEMY_BASICS: {}, CAMP_SIGHT_RADIUS: 60, MAX_ACTIVE_ENCOUNTER_FOES: 8,
       exteriorFoes: { newCampId: () => 1, spawnFoe: (mobileType, at) => { stood.push(at); return Promise.resolve({ ai: {}, entity: {} }); } },
     });
     const r = stand({ mobileTypes: [4, 4, 4], fixed: true, spacing: PACK_SPACING, alertRadius: PACK_ALERT_RADIUS, minDistance: 60, maxDistance: 110, bearingDegrees: 90, spawnOpts: { loose: true, transient: true } }, [0, 0, 0]);

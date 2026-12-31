@@ -26,7 +26,7 @@ import { WOOD_TEMPLATE_ROWS } from '../../src/systems/professions/profTemplates.
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { ITEM_FIELDS } from '../../src/systems/item/itemFields.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
-import { DYE_COLORS, DYE_TARGETS } from '../../src/characters/dyes.js';
+import { WOOD_PICTURE_ARCHIVE } from '../../src/systems/professions/woodArt.js';
 import { decorFurnishingEntry, furnishingLooks } from '../../src/systems/decor/decorFurnish.js';
 import { decorItemName } from '../../src/systems/decor/decorItems.js';
 import { decorLookEntry } from '../../src/scenes/decor/decorTool.js';
@@ -323,13 +323,14 @@ test('PROF4 host: the tree targeted, E starts the Wood-Axe\'s ring (DFU\'s War A
 
 // ─── THE PIECES ──────────────────────────────────────────────────────
 
-test('PROF4 pieces: the woods withdraw as their templates (a log on Twigs\' picture, a plank on the Staff\'s dyed Iron); a staff and a bow DFU\'s at their wood\'s material with the quality laid on; arrows twenty, one quiver, no provenance; furniture DFU\'s template, its worth its quality\'s, its mark a Masterwork\'s or a Master Joiner\'s; the Basket\'s life its quality; the words', () => {
+test('PROF4 pieces: the woods withdraw as their templates, a log and a plank each on its own picture; a staff and a bow DFU\'s at their wood\'s material with the quality laid on; arrows twenty, one quiver, no provenance; furniture DFU\'s template, its worth its quality\'s, its mark a Masterwork\'s or a Master Joiner\'s; the Basket\'s life its quality; the words', () => {
   assert.deepEqual([templateByIndex(636).name, templateByIndex(646).name, templateByIndex(652).name, templateByIndex(654).name], ['Oak Log', 'Oak Plank', 'Charcoal', 'Heartwood']);
   assert.equal(WOOD_TEMPLATE_ROWS.length, 17);
   assert.ok(WOOD_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10));
   const logPic = inventoryItemImage(mintMaterialItem('log:oak', false));
-  assert.deepEqual([logPic.archive, logPic.record, logPic.dyeTarget], [254, 9, null], 'Twigs\' picture as it is');
-  assert.deepEqual(inventoryItemImage(mintMaterialItem('plank:teak', false)), { archive: 207, record: 7, dye: DYE_COLORS.Iron, dyeTarget: DYE_TARGETS.WeaponsAndArmor });
+  assert.deepEqual([logPic.archive, logPic.record, logPic.dyeTarget], [WOOD_PICTURE_ARCHIVE, 1, null], 'an Oak Log\'s picture');
+  const plankPic = inventoryItemImage(mintMaterialItem('plank:teak', false));
+  assert.deepEqual([plankPic.archive, plankPic.record, plankPic.dyeTarget], [WOOD_PICTURE_ARCHIVE, 10, null], 'a Teak Plank\'s');
   const pack = { items: [] };
   assert.equal(withdrawIntoPack(pack, 'plank:oak', 6, false), 6);
   assert.deepEqual([pack.items.length, pack.items[0].stackCount], [1, 6]);
@@ -362,7 +363,9 @@ test('PROF4 pieces: the woods withdraw as their templates (a log on Twigs\' pict
 // ─── THE PAGES ───────────────────────────────────────────────────────
 
 test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs held, the families and woods, a bed\'s Linen from the furnisher, a Heartwood for a plank, Craft drawn with the plane (its pass asks the craft clean), Quick craft; a home\'s sells nothing; away, the word; the Forge burns the logs; the Anvil lists the smith\'s alone; Smithing, Logging and Carpentry practised', async () => {
-  const { setProfessionsPages, drawStoresPage, drawProfessionsPage, BENCH_FAMILIES, benchRecipes, anvilRecipes, planeWord } = await import('../../src/ui/professions/profPages.js');
+  const { setProfessionsPages, BENCH_FAMILIES, benchRecipes, anvilRecipes, planeWord } = await import('../../src/ui/professions/profPages.js');
+  const { drawProfessionsPage } = await import('../../src/ui/professions/professionsPage.js');
+  const { drawStationPages, refinery } = await import('../craftStation.mjs');
   const { setPref } = await import('../../src/systems/uiPrefs.js');
   setPref('gentleActs', false);
   const held = new Map([['log:oak', 2], ['plank:oak', 7], ['wood:heartwood', 1]]);
@@ -386,20 +389,23 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   draw();
   const text = () => root.textContent;
   const buttons = () => [...root.querySelectorAll('button')];
   const press = (label) => buttons().find((b) => b.textContent.startsWith(label)).onclick();
   assert.match(text(), /The Workbench/);
   assert.match(text(), /The furnisher's workbench - 50 gold a craft or a saw/);
-  assert.match(text(), /plank:oak x2/, 'a saw\'s yield said');
-  assert.match(text(), /wood:charcoal/, 'the Forge burns the logs held');
-  await buttons().find((b) => b.textContent === 'Burn').onclick();
-  assert.deepEqual(works.at(-1), ['burn:oak', 1], 'the Forge\'s Burn is the held log\'s');
-  await buttons().find((b) => b.textContent === 'Saw').onclick();
+  const forge = refinery(() => root, 'forge'), saws = refinery(() => root, 'workbench');
+  forge.pick('wood:charcoal');
+  await forge.button('Refine').onclick();
+  assert.deepEqual(works.at(-1), ['burn:oak', 1], 'the Forge\'s Charcoal is the held log\'s');
+  saws.open();
+  saws.pick('plank:oak');
+  assert.match(saws.text(), /plank:oak x2/, 'a saw\'s yield said');
+  await saws.button('Refine').onclick();
   assert.deepEqual(works.at(-1), ['saw:oak', 1]);
-  assert.deepEqual(BENCH_FAMILIES.map(([id]) => id), ['staves', 'bows', 'arrows', 'furniture', 'tools', 'siege']);
+  assert.deepEqual(BENCH_FAMILIES.map(([id]) => id), ['refining', 'staves', 'bows', 'arrows', 'furniture', 'tools', 'siege']);
   assert.ok(anvilRecipes('tools', 'ingot:iron').every((r) => r.profession === 'smithing'), 'the Basket is the workbench\'s');
   assert.deepEqual(benchRecipes('furniture', 'plank:oak').map((r) => r.id), ['table-large:oak', 'table-small:oak', 'chair:oak', 'bed-plain-double:oak']);
   press('Furniture');
@@ -411,12 +417,14 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   assert.deepEqual(bought, [['cloth:linen', 2]]);
   press('Small Table');   // PIN MOVED (CRAFT2): the pattern - in the wood the last craft here was made of, held
   assert.match(text(), /Small Oak Table - rank 10/);
-  assert.match(text(), /Quality chances: Crude 20% \| Standard 60% \| Fine 20%\. They get better the further your rank \(10\) is above the recipe's \(10\)\. Draw the plane true to the grain to raise the result one quality\./);   // PLAIN-ODDS
-  assert.match(text(), /Use a Heartwood for a plank one grade better \(1 stored\)/);
+  assert.match(text(), /20%Crude60%Standard20%Fine0%Superior0%MasterworkYour rank is 10, and this piece asks for 10\./);
+  assert.match(text(), /Draw the plane true to the grain to raise the quality one step\./);
+  assert.match(text(), /Use a Heartwood for one plank \(1 stored\)\. It raises the quality one step\./);
   const box = [...root.querySelectorAll('input')].find((i) => i.type === 'checkbox' && /Heartwood/.test(i.parentNode?.textContent ?? ''));
   box.checked = true; box.onchange();
   assert.match(text(), /wood:heartwood 1 \/ 1/, 'the Heartwood in a plank\'s place');
-  press('Craft');
+  assert.match(text(), /0%Crude20%Standard60%Fine20%Superior0%Masterwork/, 'its step counted in the odds');
+  press('Plane the wood');
   const board = root.querySelector('.prof-board');
   assert.ok(board, 'the plane\'s board');
   const r = { left: 0, top: 0, width: 100, height: 40 };
@@ -461,7 +469,7 @@ test('PROF4 pages: the Workbench at a Furniture Store - the saws for the logs he
   assert.doesNotMatch(root.textContent, /comes later|not practiced/);
   const weaponsmith = [...root.querySelectorAll('button')].find((b) => b.textContent.startsWith('Weaponsmith'));
   assert.equal(weaponsmith.disabled, false, 'at rank 50 the smith chooses');
-  assert.match(root.textContent, /Steel; the chain/);
+  assert.match(root.textContent, /Iron weapons, plate and mail/);
   setProfessionsPages(null);
   root.remove();
 });
@@ -481,8 +489,7 @@ test('PROF4 wiring: a built pixel keeps its forest (the tree flats by World of D
   // PROF7 moved it: the station a recipe's profession names (craftStation) - the workbench Carpentry's, the loom Outfitting's
   assert.match(w, /const st = craftStation\(recipeById\(recipe\)\?\.profession\);\n\s*const f = st\.here\(\);/);
   assert.match(w, /const craftStation = \(profession\) => \(profession === 'carpentry'\n\s*\? \{ here: \(\) => workbenchHere\(\),/);   // PIN MOVED (CARP-YARD, 2026-10-12): the host's own question - a joinery's bench in the street
-  // PIN MOVED (PROF11): the work names the mason's bench too
-  assert.match(w, /const bench = work\?\.station === 'workbench', loom = work\?\.station === 'loom', mason = work\?\.station === 'mason';/);
+  assert.match(w, /const f = \(station\.here === 'workbenchHere' \? workbenchHere\(\) : host\.modes\?\.\[station\.here\]\?\.\(\)\) \?\? null;/, 'a work asks its own station');
   assert.match(w, /planeBand: \(\) => planeBand\(\{ agility: liveStat\(playerEntity, 'agility'\), willpower: liveStat\(playerEntity, 'willpower'\) \}\),/);
   const m = src('src/scenes/worldModes.js');
   assert.match(m, /if \(interiorBuilding\.buildingType === BUILDING_TYPES\.FurnitureStore\) return interiorBuilding\.insideOpenShop === false \? null : \{ kind: 'shop', fee: WORKBENCH_FEE \};/);

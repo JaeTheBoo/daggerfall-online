@@ -14,6 +14,7 @@ import { registerPresenter } from '../../src/systems/notify.js';
 import { createGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
+import { HOST_LAYOUT_STATE, hostLayoutSource } from '../hostLayoutSource.mjs';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -57,6 +58,7 @@ function dungeon(from = GS_FOE_OWNER) {
   const encounter = puppet({ _encId: 1 });
   encounter.ai.wouldBeSpawned = true;
   const state = {
+    ...HOST_LAYOUT_STATE,
     validFoeRecord,
     calmPuppet,
     handBackCalm,
@@ -68,23 +70,24 @@ function dungeon(from = GS_FOE_OWNER) {
     _foesSeqIn: -1,
     _locationKey: KEY,
     _keyMismatchSaid: false,
-    _surplus: new Map([[5, surplus]]),
-    _surplusPending: new Map(),
     _sharedById: new Map([[1, encounter]]),
     _sharedPending: new Map(),
     _sharedSeq: 0,
-    FOE_SEQ_MAX_SURPLUS: 4096,
     SHARED_FOES_MAX: 64,
     XF_WHOLE: 1,
     XF_STANDING: 2,
     readTraitWire() {},
-    clearSurplus() {},
+    freeCorpse() {},
+    dropCandidate() {},
+    renderer: { destroyBillboardBatch() {} },
     traitsAuthority() {},
     roomTakeSeat() {},
     opts: {},
     console: { warn() {}, error() {} },
   };
-  const door = mount(['applyFoesFrame', 'applyFoeRecord', 'applySharedRecords', 'surplusRecord', 'setAuthority'].map(fnSrc).join('\n') + '\nreturn { applyFoesFrame, setAuthority };', state);
+  const functions = ['applyFoesFrame', 'applyFoeRecord', 'applySharedRecords', 'setAuthority'].map(fnSrc).join('\n');
+  const door = mount(`${functions}\n${hostLayoutSource(D)}\nreturn { applyFoesFrame, setAuthority, surplus: _surplus };`, state);
+  door.surplus.set(5, surplus);
   return { state, door, layout, surplus, encounter };
 }
 const calmFrame = (n, k = KEY) => ({ k, n, f: [{ i: 0, pc: 1 }, { i: 1 }, { i: 5, pc: 1 }], x: [{ i: 1, pc: 1 }] });

@@ -73,7 +73,7 @@ export function huntsAlly(room, f, bodies, allies, dt, nowMs) {
   if (f.scope !== a) room._unscope(f);
   f.scope = a;
   const feet = [a.ai.feet[0], a.ai.feet[1], a.ai.feet[2]];
-  const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
+  const held = entityIsParalyzed(f.entity);
   // a wind-up aims where the ally stands, as at a seat it aims where the seat stands
   noteLocalPlayer(feet, [Math.sin(a.ai.yaw ?? 0), 0, Math.cos(a.ai.yaw ?? 0)]);
   f.ai.seatHeight = a.ai.height;

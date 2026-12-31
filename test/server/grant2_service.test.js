@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { importReceiptKey } from '../../src/net/gate/gateReceipt.js';
 import { newGrantMeasure, foldGrantAsk, grantMeasureBatch, sealGrantMeasure, grantMeasureValid, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_ROWS, GRANT_MEASURE_AGE_MAX_MS } from '../../src/net/grantMeasure.js';
-import { GRANT_CELL_CEILING } from '../../src/net/grantLaw.js';
+import { GRANT_CELL_CEILING, grantMembersMost } from '../../src/net/grantLaw.js';
 import { ROUTES } from '../../server-account/src/service.js';
 import { GRANT_FEED_PATH, GRANT_RATE_SPAN_MIN_S } from '../../server-account/src/grants.js';
 import { reviewRequest, USAGE } from '../../tools/realmReview.mjs';
@@ -41,7 +41,7 @@ test('GRANT2 THE WINDOW\'S LAW: an ask folded per account and kind - its asks, m
   assert.equal(w.rows.size, GRANT_MEASURE_ROWS, 'full at its bound');
   assert.equal(grantMeasureBatch(newGrantMeasure(now), 'a'.repeat(16), 'w:1:1', now), null, 'an empty window, no batch');
   for (const [why, bad] of [
-    ['members past the asks\' most', { rows: [{ ...b.rows[0], members: 33 }] }], ['a refusal past the asks', { rows: [{ ...b.rows[0], bucket: 5, ceiling: 4 }] }],
+    ['members past the asks\' most', { rows: [{ ...b.rows[0], members: b.rows[0].asks * grantMembersMost('enc') + 1 }] }], ['a refusal past the asks', { rows: [{ ...b.rows[0], bucket: 5, ceiling: 4 }] }],
     ['an unknown kind', { rows: [{ ...b.rows[0], k: 'raid' }] }], ['no rows', { rows: [] }], ['a window ending before it began', { from: now + 1 }],
     ['an account of bad shape', { rows: [{ ...b.rows[0], a: 'x' }] }], ['another version', { v: 'chat-feed1' }], ['an id of bad shape', { id: 'nope' }],
   ]) assert.equal(grantMeasureValid({ ...b, ...bad }), false, why);

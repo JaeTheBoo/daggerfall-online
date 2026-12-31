@@ -15,8 +15,10 @@ import { SHOT_FLOOR_S, SHOT_BANK } from './shots.js';
 import { CAST_FLOOR_S, CAST_BANK, bookSpell } from './spells.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
-import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
+import { playerArrowDamage, shaftLanding } from '../../src/combat/arrowFlight.js';
 import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
+import { attackSpeedPct, techniqueCooldown } from '../../src/systems/loot/attackSpeed.js';
+import { roundsKept } from '../../src/systems/loot/damagePowers.js';
 import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { duelSpellOf } from '../../src/combat/duelCombat.js';
 import { applySpell } from '../../src/systems/effects.js';
@@ -35,10 +37,13 @@ import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.
 import { liveStat } from '../../src/systems/statMods.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { swingBlow } from '../../src/combat/techniques.js';
+import { zoneHitOptions } from '../../src/combat/technique/zoneBlow.js';
+import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { holdsPair } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
+import { isFromSmoke } from './bossSmoke.js';
 import { swingTechnique, PRESS_MS } from './seatSwing.js';
-import { SHOT_CLOCK_SLACK_MS, shotTechnique } from './shots.js';
+import { SHOT_CLOCK_SLACK_MS, shotBow, shotTechnique } from './shots.js';
 import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
 import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
@@ -319,7 +324,7 @@ function strikesOn(/** @type {any} */ book, /** @type {any} */ e, /** @type {str
  * judgePress): the first blow opens it once its cooldown has run; a later blow of the same press (`tu`) lands while it
  * is fresh, on a body it has not struck. Answers why it may not.
  */
-function pressOf(/** @type {any} */ clocks, /** @type {any} */ tech, /** @type {any} */ blow, /** @type {string} */ key, /** @type {number} */ at) {
+function pressOf(/** @type {any} */ sheet, /** @type {any} */ clocks, /** @type {any} */ tech, /** @type {any} */ blow, /** @type {string} */ key, /** @type {number} */ at) {
   const c = (clocks.tech ??= { ready: new Map(), press: null });
   const slot = tech.rule.path ? `sig:${tech.rule.path}` : tech.id;
   const open = c.press;
@@ -329,7 +334,7 @@ function pressOf(/** @type {any} */ clocks, /** @type {any} */ tech, /** @type {
     return null;
   }
   if (at < (c.ready.get(slot) ?? -Infinity)) return 'a technique before its cooldown';
-  c.ready.set(slot, at + tech.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+  c.ready.set(slot, at + techniqueCooldown(sheet, tech.rule) * 1000 - SHOT_CLOCK_SLACK_MS);
   c.press = { slot, u: blow.tu ?? null, at, struck: new Set([key]) };
   return null;
 }
@@ -343,21 +348,40 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
   let plain = null;
   let tech = blow.tc != null ? swingTechnique(sheet, weapon, blow.tc) : null;
   if (blow.tc != null && !tech) plain = 'a technique its record does not carry';
-  const late = tech ? pressOf(clocks, tech, blow, key, blow.at) : null;
+  const late = tech ? pressOf(sheet, clocks, tech, blow, key, blow.at) : null;
   if (late) [plain, tech] = [late, null];
   const tb = tech ? swingBlow(tech.id, tech.value, null) : null;
   // a technique strikes the way its own swing goes; a plain swing the way its page says
   const way = tb ? tech.rule.strike : GS_SWING_WAYS[blow.sw ?? -1];
-  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabSkillOf(sheet, true, null) : 0, rolls);
+  const backstab = blow.bk ? backstabSkillOf(sheet, true, null) : 0;
   const pair = blow.oh === 1 && holdsPair(sheet);
   if (blow.oh === 1 && !pair) plain = 'an off hand its record does not hold';
+  if (tb && tech.rule.zone) return zoneTermsOf(sheet, weapon, tech.rule, tb, { backstab, offHand: pair, plain }, rolls);
+  const opts = playerAttackOptions(weapon, way ?? null, backstab, rolls);
   if (pair) {
     opts.toHitMod += offHandToHit(liveStat(sheet, 'agility'));
     Object.assign(opts, OFF_HAND_BLOW);
   }
   if (tb && Number.isFinite(tb.toHit)) opts.toHitMod += tb.toHit;
-  const weigh = tb ? (/** @type {number} */ d) => scaleBlowDamage(d, blowMult(tb, { entity: e })) : (/** @type {number} */ d) => d;
-  return { opts, weigh, plain };
+  const times = tb ? blowMult(tb, { entity: e }) : 1;
+  const weigh = tb ? (/** @type {number} */ d) => scaleBlowDamage(d, times) : (/** @type {number} */ d) => d;
+  return { opts, weigh, landing: { times }, plain };
+}
+
+/** swingTermsOf for a technique that acts by itself (src/systems/specialGems/zones.js): a body the relay runs takes all
+ *  its hits as the one blow `tb`. */
+function zoneTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @type {any} */ rule, /** @type {any} */ tb, /** @type {{ backstab: number, offHand: boolean, plain: string | null }} */ { backstab, offHand, plain }, /** @type {() => number} */ rolls) {
+  const wraps = isHandWraps(weapon) ? weapon : null;
+  const landing = { times: tb.mult, quiet: false, bladeless: true, element: tb.element };
+  const opts = { ...zoneHitOptions(sheet, { weapon: wraps ? null : weapon, wraps, offHand }, rule, backstab, landing), rolls };
+  return { opts, weigh: (/** @type {number} */ d) => scaleBlowDamage(d, landing.times), landing, plain };
+}
+
+/** The piece a melee blow struck with: the bow it names, for a technique that goes from one with no shaft, else as a
+ *  held foe's swing is rolled (seatHand.js). */
+function pieceOfBlow(/** @type {any} */ sheet, /** @type {any} */ hand) {
+  const seat = RECORD_SEAT(sheet);
+  return hand?.w && siegeIsBow(hand.w[0]) ? shotBow(seat, hand.w) : handWeapon(seat, hand, weaponOf(sheet));
 }
 
 /**
@@ -381,7 +405,7 @@ function shaftTechniqueOf(/** @type {any} */ sheet, /** @type {any} */ bow, /** 
     return { tech, opened: false, plain: null };
   }
   if (at < (c.ready.get(tech.slot) ?? -Infinity)) return { tech: null, opened: true, plain: 'a technique before its cooldown' };
-  c.ready.set(tech.slot, at + tech.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+  c.ready.set(tech.slot, at + techniqueCooldown(sheet, tech.rule) * 1000 - SHOT_CLOCK_SLACK_MS);
   c.press = { slot: tech.slot, u: blow.tu ?? null, at, n: 1, struck: new Set([key]) };
   return { tech, opened: true, plain: null };
 }
@@ -461,6 +485,7 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
   // a ship's balls are her record's, never the character's hand: the stand-in and the body's share are not read
   if (blow.r === BOSS_KINDS.Gun) return blow.t.k === 's' ? gunsOn(sheet, blow, clocks, rolls) : { d: 0, why: 'a ship\'s balls on a body that is no sea serpent' };
   if (e) bodyMet(sheet, e, key, clocks, at);
+  if (blow.t.k !== 'n' && isFromSmoke(sheet, blow, clocks)) blow = { ...blow, bk: 1 };
   if (blow.r === BOSS_KINDS.Melee) {
     // a piece its record's pack does not hold may be one drawn since the save: asked again of its home, never rolled
     const hand = handOfBlow(blow);
@@ -468,14 +493,13 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     // each body its own bank, as a held foe keeps one for each seat that swings at it (foes.js)
     const banks = (clocks.swings ??= new Map());
     if (!banks.has(key)) banks.set(key, { n: SWING_BANK, at });
-    if (!take(banks.get(key), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
-    // the piece the swing named, as a held foe's swing is rolled (seatHand.js)
-    const weapon = handWeapon(RECORD_SEAT(sheet), hand, weaponOf(sheet));
+    if (!take(banks.get(key), at, 1 / swingFloorOf(sheet, blow.t.k === 'n'), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
+    const weapon = pieceOfBlow(sheet, hand);
     if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'melee', weapon, 0, rolls, { sw: blow.sw ?? null, off: blow.oh === 1 }) };
     const swing = swingTermsOf(sheet, weapon, blow, clocks, key, e, rolls);
     const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
     const d = rollAsSeat(sheet, e, () => calculateAttackDamage(sheet, e, { ...swing.opts, weapon, rolls, ...(enchantCtx ? { enchantCtx } : {}) }));
-    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee');
+    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee', { behind: !!blow.bk, landing: swing.landing });
     return swing.plain ? { d: landed, why: `${swing.plain}: rolled plain` } : { d: landed };
   }
   if (blow.r === BOSS_KINDS.Shaft) {
@@ -489,11 +513,12 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     if (ammo && ammo.spent >= ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds', ...(tech ? {} : { stale: true }) };
     // a later shaft of a technique's press flew with its first: the bank and the round were that one's
     if (loose.opened && !take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };
-    if (ammo) ammo.spent++;
+    // the word names no round its quiver kept, so each counts for what its bow spends of it over many shots
+    if (ammo) ammo.spent += 1 - roundsKept(bow);
     // the draw is the time since its last loose, as the server's own clock holds a seat's (shots.js); a technique has none
     // and leaves the bow's stacks and their clock as they stood. The stacks allow the seat's slack, as a seat's shot does.
     const drawMs = tech ? 0 : Math.min(DRAW_MS_MOST, at - (clocks.drawnAt ?? -Infinity));
-    const kind = bowKindOf(bow);
+    const kind = bowKindOf(bow, attackSpeedPct(sheet));
     if (!tech) {
       const pace = { stacks: clocks.stacks ?? 0, lastMs: clocks.loosedAt ?? -Infinity, earlyMs: clocks.earlyMs ?? 0 };
       const heard = bowFastHeard(pace, at, kind, SHOT_CLOCK_SLACK_MS);
@@ -508,7 +533,7 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
     const rolled = rollAsSeat(sheet, e, () => playerArrowDamage(shaft, foe, { playerEntity: sheet, swing: RESTING_SWING, back: !!blow.bk, weaponAnimTime: drawMs, rolls, enchantCtx }));
     const weighed = tech ? scaleBlowDamage(rolled, blowMult(tech, foe)) : rolled;
-    const d = bossStrike(e, Math.max(0, bowFastDamage(shaft, weighed)), { kind: 'arrow' }).damage + struck.n + bodyFollowUps(sheet, e, rolled, bow, 'arrow');
+    const d = bossStrike(e, Math.max(0, bowFastDamage(shaft, weighed)), { kind: 'arrow' }).damage + struck.n + bodyFollowUps(sheet, e, rolled, bow, 'arrow', { behind: !!blow.bk, landing: shaftLanding({ ...shaft, technique: tech }, foe) });
     return loose.plain ? { d, why: `${loose.plain}: rolled plain` } : { d };
   }
   // a siege's cast names a spell of its book alone: no stand-in carries a round, no frame names a piece

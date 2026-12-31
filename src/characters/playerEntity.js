@@ -28,6 +28,8 @@ import { atFullHealth } from '../combat/armourSaved.js';
 import { foeThornsLanding } from '../systems/foeThorns.js';
 import { harmCauseLanding } from '../systems/harmCause.js';
 import { foeHarmLanding } from '../systems/harmMark.js';
+import { tellShieldBroke } from '../systems/shieldBroke.js';
+import { healWhole } from '../systems/playerHeal.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -206,6 +208,7 @@ export function damageShieldPool(entity, dmg) {
       a.shieldRemaining = 0;
       a.ended = true;
       a.roundsRemaining = 0;
+      tellShieldBroke(entity);
     }
     return dmg - taken;
   }
@@ -354,6 +357,15 @@ export const registerPlayerHold = namedRegistry(_holds);
 export const playerHeld = () => { for (const fn of _holds.values()) { try { if (fn()) return true; } catch { /* a hold that throws holds nothing */ } } return false; };
 /** EG-ZR: a Shield pool's soak modifier (damageShieldPool, above - `fn(entity, entry) -> multiplier`). */
 export const registerShieldSoakMod = namedRegistry(_shieldSoaks);
+/** @typedef {{ held: (entity: any, dmg: number) => number, owe: (entity: any, points: number) => void }} HurtDelay */
+/** @type {HurtDelay | null} */
+let _hurtDelay = null;
+/**
+ * Sets what brings part of an enemy's hit later: `held` answers the whole points of a hit that come later, and `owe` is
+ * told to pay them once the player still stands after the rest. A hit a death save or a guild's mercy turns owes nothing.
+ * @param {HurtDelay | null} delay
+ */
+export function setHurtDelay(delay) { _hurtDelay = delay; }
 // AUDIT FINAL F10: THE DOOR OPENS - a DOOR-OPEN LISTENER, `fn(entity)`, told FIRST on every call, before the veto (a
 // SetHealth(0) door and a duel's too): each call is one hurt's word, so a foe's blow its door never landed - the veto, a
 // halving to nothing, a Shield that took it whole, or a party's weighing that called no door at all
@@ -399,6 +411,8 @@ export function withServedHurt(fn) {
 }
 /** Whether the hurt landing now is one the game server counted (withServedHurt). @returns {boolean} */
 export const servedHurtLanding = () => _servedHurt;
+/** Whether the hurt landing now came off a game server's count already: a blow it rolled, or one of withServedHurt. */
+export const hurtCountedByServer = () => _trace !== null || _servedHurt;
 /** The landings of foes' spells and rounds (harmMark.js) that met the player at full health. */
 const _landingsAtFull = new WeakSet();
 /**
@@ -482,6 +496,14 @@ export function presentHeardDeath(entity) {
   return true;
 }
 
+/** Gives the player `points` of health, never past the most they hold, and shows it. @param {any} entity
+ *  @param {number} points */
+export function mendPlayer(entity, points) {
+  if (!(points > 0)) return;
+  healWhole(entity, points);
+  surfacePlayer();
+}
+
 /**
  * DUEL1: `spare` - A DUEL'S BLOW NEVER KILLS. Mac: "Loser drops to 1HP". A blow that would take a live player to zero
  * leaves them at ONE instead, and `spare(entity)` is told (the duel's law: the side that falls says so and has lost);
@@ -552,6 +574,10 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null, ca
     tellHurt(entity, was - 1, was, 1);
     return false;
   }
+  // part of an enemy's hit may come later (setHurtDelay): the rest lands now
+  const foeHit = portSays && wasAlive && (_foeBlow() || _servedHurt || !!foeHarmLanding());
+  const later = foeHit ? _hurtDelay?.held(entity, dmg) ?? 0 : 0;
+  dmg -= later;
   // SET2: THE DEATH SAVE - damage that would take a live player to zero is asked of the registered saves first; one
   // that takes it leaves them at 1, and the blow is told as what it did (the health it took, down to 1).
   const save = portSays && wasAlive && entity.health - dmg < 1 ? playerDeathSaved(entity, dmg) : null;
@@ -568,6 +594,10 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null, ca
   entity.health = Math.max(0, entity.health - dmg);
   surfacePlayer();
   tellHarm(entity, dmg, before, cause);
+  if (later > 0 && entity.health > 0) {
+    _hurtDelay?.owe(entity, later);
+    if (seen) seen.later = later;
+  }
   if (portSays) tellHurt(entity, dmg, before, entity.health);
   // The TRANSITION, not the state. Firing on every call that finds health at
   // zero means an effect still ticking after the killing round re-presents the

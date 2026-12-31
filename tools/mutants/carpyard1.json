@@ -197,14 +197,5 @@
     "tests": [
       "test/systems/carpyard1.test.js"
     ]
-  },
-  {
-    "name": "CARP-YARD-the-linen-at-the-joinery",
-    "file": "src/ui/professions/profPages.js",
-    "old": "bench.kind === 'shop' && !bench.yard) counterBuy(",
-    "new": "bench.kind === 'shop') counterBuy(",
-    "tests": [
-      "test/systems/carpyard1.test.js"
-    ]
   }
 ]

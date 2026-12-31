@@ -40,11 +40,12 @@ import {
   SIGNATURE_ACTION,
 } from './technique/techniqueRoster.js';
 import { signatureFor, signatureById, SIGNATURE_IDS, SIGNATURE_TECHNIQUES } from '../systems/martialPaths.js'; // MARTIAL3: a martial path's signature - the key's answer when the weapon carries no line
-import { techniqueLineOf, lootRarityOn, rarityKnown } from '../systems/loot/lootRarity.js';
+import { techniqueOf, lootRarityOn, rarityKnown } from '../systems/loot/lootRarity.js';
 import { EQUIP_SLOTS } from '../systems/equip.js';
 import { sigilDueling } from '../systems/sigil/sigil.js';
 import { FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { spendAmmoFor, ammoCountFor } from '../systems/inventory.js';
+import { techniqueCooldown } from '../systems/loot/attackSpeed.js';
 import { tallySwingSkills, SWING_FATIGUE_COST, backstabSkillOf } from '../scenes/hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js'; // TECH-BACKSTAB: the hosts' own back test
 import { playerDoor } from '../systems/playerDoor.js';
@@ -56,6 +57,8 @@ import { blowSchedule, machineGunBusy } from '../characters/weaponStates.js';
 import { ARROW_FLIGHT_SPEED } from '../systems/spellcast.js'; // BAL-ARCHERY: a volley's shafts fly at the arrow's speed, the one constant (spellcast.js)
 import { WEAPON_REACH, friendlyProtected } from './playerWeapon.js';
 import { playerBody, bodyRadius, tellTechniqueUsed, registerTechniqueBackstab } from './technique/techniqueBlow.js';
+import { openTechniqueZone } from './technique/zoneBlow.js';
+import { relayBodyWithin } from './technique/relayBodies.js';
 import { madeRuleHere, madeSaysHere, madeOnTraverse } from '../systems/madeLevel.js'; // EG-H2 (bible/11-Multiplayer/Elite-Gates.md section 10.7): the Spire refuses a flight on its traversal ground - the made level's law
 import { techniqueCue, resetTechniqueFx, TECH_FX } from './technique/techniqueFx.js'; // TECH-FX: what each moment looks, moves and sounds like (bible/05-Combat/Weapon-Techniques.md THE FEEL)
 import { t } from '../systems/textManager.js'; // TECH-KEY2: the signature key's refusal in the player's language
@@ -71,6 +74,8 @@ export const TECH_DROP_MAX = 4;
 export const TECH_RISE_MAX = 2.5;
 /** A swing that never comes back to idle (a host that stopped stepping it) lets its blow go after this long. */
 const SWING_GIVE_UP_S = 3;
+/** How long the blow of a technique with no swing waits for a frame that has no other hit in it. */
+const ZONE_BLOW_GIVE_UP_S = 0.5;
 
 // ── the words ───────────────────────────────────────────────────────
 export const NO_TECHNIQUE_TEXT = 'This weapon has no technique.';
@@ -128,12 +133,15 @@ const fresh = () => ({
 let _s = fresh();
 
 /** The item a technique is read from: the weapon in the hand that swings (DFU's used hand - PlayerWeapon.weapon, the equip
- *  table's own object), or bare-handed the Gauntlets worn, a werebeast's claws too. TWO-HANDS (AUDIT): with both hands
- *  up, the LEAD's: the off hand's blows must not swap the chip or cancel an aim. A pair's off hand answers with its own
- *  line where the lead has none (techniqueInHand). */
+ *  table's own object), or bare-handed the Hand Wraps or the Gauntlets worn (bareHandPiece), a werebeast's claws too.
+ *  TWO-HANDS (AUDIT): with both hands up, the LEAD's: the off hand's blows must not swap the chip or cancel an aim. A
+ *  pair's off hand answers with its own line where the lead has none (techniqueInHand). */
 export function techniqueItem(entity, pw) {
-  return heldWeapon(pw) ?? entity?.equip?.slots?.[EQUIP_SLOTS.Gloves] ?? null;
+  return heldWeapon(pw) ?? bareHandPiece(pw?.wraps ?? null, entity?.equip?.slots?.[EQUIP_SLOTS.Gloves] ?? null);
 }
+/** The piece whose technique a bare hand has: the Hand Wraps where they carry one, else the Gauntlets.
+ *  @param {any} wraps @param {any} gloves */
+export const bareHandPiece = (wraps, gloves) => (wraps && techniqueOf(wraps) ? wraps : gloves);
 /** The weapon a technique is read for, or null for the bare hand. A werebeast's claws are the bare hand, as the blow's
  *  own formula takes them (PlayerWeapon.strikingWeapon): the marker item that draws them is no weapon. */
 function heldWeapon(pw) {
@@ -149,10 +157,10 @@ let _handMemo = null;
 let _sigMemo = null;
 export function techniqueInHand(entity, pw) {
   const leadItem = techniqueItem(entity, pw);
-  const leadLine = techniqueLineOf(leadItem);
+  const leadLine = techniqueOf(leadItem);
   const side = leadLine ? null : (pw?.offHand ?? null);
   const item = side ? pw.handItem(side) : leadItem;
-  const line = side ? techniqueLineOf(item) : leadLine;
+  const line = side ? techniqueOf(item) : leadLine;
   const tech = line ? techniqueById(line.param) : null;
   if (!tech) return signatureInHand(entity, pw, leadItem);
   // AUDIT MARTIAL L4 L6: a found line SLEEPS with the ladder off (Loot-II law 6), so the key is free - a held path's
@@ -372,17 +380,25 @@ export function backsAt(at, foes = playerDoor()?.foes?.() ?? []) {
   return out;
 }
 
-/** THE BLOW a technique's swing carries (combat/technique/techniqueBlow.js), at its line's power, from the feet and look now. */
+/** How far a technique's blow reaches and over what arc: a ring about the feet where it has a radius and no reach. */
+const blowShape = (t) =>
+  t.mech === 'leap' || (t.zone && t.reach == null)
+    ? { reach: t.radius, arc: 'all' }
+    : { reach: t.reach ?? WEAPON_REACH, arc: t.arc ?? 'view' };
+
+/** THE BLOW a technique's swing carries (combat/technique/techniqueBlow.js), at its line's power, from the feet and look
+ *  now. One that acts by itself (`zone`) strikes the bodies the relay runs with this blow alone, so it is worth all the
+ *  technique's hits and its burn. */
 export function swingBlow(id, value, cam, extra = {}) {
   const t = techOf(id);
   if (!t) return null;
   return {
     id,
-    mult: techniqueMult(t.base, value),
+    mult: techniqueMult(t.base * (t.hits ?? 1) + (t.burn ?? 0), value),
     wounded: t.wounded ?? 0,
     toHit: t.toHit ?? 0,
-    reach: t.mech === 'leap' ? t.radius : (t.reach ?? WEAPON_REACH),
-    arc: t.mech === 'leap' ? 'all' : (t.arc ?? 'view'),
+    ...blowShape(t),
+    ...(t.zone ? { zone: t.zone, element: t.element ?? null } : {}),
     single: !!t.single,
     lane: null,
     target: null,
@@ -457,7 +473,8 @@ function aimAt(tech, cam, collider, foes) {
   if (tech.aim === 'ground') {
     const g = groundAim(eye, look, feet, collider, tech.range[1]);
     if (!g) return { ok: false, why: OUT_OF_REACH_TEXT };
-    return { ok: g.dist >= tech.range[0] - 1e-6, point: g.point, why: OUT_OF_REACH_TEXT };
+    const isStood = tech.mech !== 'leap' || level(g.point); // a shaft falls anywhere, a body lands where it can stand
+    return { ok: isStood && g.dist >= tech.range[0] - 1e-6, point: g.point, why: OUT_OF_REACH_TEXT };
   }
   if (tech.aim === 'lane') {
     const yaw = cam.yaw ?? 0,
@@ -657,7 +674,7 @@ export function refusal(hand, ctx, key = 1) {
   const pw = ctx.pw;
   if (!hand && key === 2) return noSignatureText(); // TECH-KEY2: no path held, or the weapon is not one of its pair
   if (!hand)
-    return heldWeapon(pw) && techniqueLineOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
+    return heldWeapon(pw) && techniqueOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
       ? GAUNTLETS_TEXT
       : NO_TECHNIQUE_TEXT; // AUDIT TECH1: the gauntlets' line sleeps while a weapon is drawn - say so
   if (!hand.signature && !lootRarityOn()) return LADDER_OFF_TEXT; // Loot-II law 6: off is DFU exactly - a found line sleeps (MARTIAL3: a path's signature is no found line)
@@ -712,8 +729,26 @@ function pay(hand, ctx, use) {
   const n = techniqueFatigue(hand.tech);
   if (ctx.door?.drainFatigue) ctx.door.drainFatigue(n);
   else ctx.entity.fatigue = Math.max(0, (ctx.entity.fatigue ?? 0) - n);
-  _s.wait[TECH_INDEX[hand.id]] = hand.tech.cooldown;
+  _s.wait[TECH_INDEX[hand.id]] = techniqueCooldown(ctx.entity, hand.tech);
   tellTechniqueUsed(hand.id, use, ctx.entity);
+}
+
+/** A technique that acts by itself opens at the press, with no swing. One that does damage has its blow for the bodies the
+ *  relay runs too, which the hosts resolve as a hit of this frame (claimShot). */
+function openAtPress(hand, ctx, use) {
+  pay(hand, ctx, use);
+  cue(hand, 'release', ctx);
+  openTechniqueZone(ctx.entity, ctx.pw, hand);
+  const { base, reach } = hand.tech;
+  if (base > 0 && relayBodyWithin(ctx.cam?.feet, reach))
+    _s.act = {
+      kind: 'zone',
+      hand,
+      blow: swingBlow(hand.id, hand.value, ctx.cam, { use }),
+      pw: ctx.pw,
+      t: 0,
+      told: false,
+    };
 }
 
 /** RELEASE: the technique goes - its price paid as it leaves. */
@@ -721,7 +756,8 @@ function execute(hand, ctx, target) {
   const t = hand.tech,
     pw = ctx.pw;
   const use = { id: hand.id }; // MARTIAL3: ONE PRESS - the token its every blow and shaft carries (techniqueBlow.js tellTechniqueLanded)
-  if (t.mech === 'swing') {
+  if (t.mech === 'zone' && !t.strike) return openAtPress(hand, ctx, use);
+  if (t.mech === 'swing' || t.mech === 'zone') {
     const blow = swingBlow(hand.id, hand.value, ctx.cam, { use, backs: backsAt(ctx.cam?.feet) }); // TECH-BACKSTAB: read at the press
     pw.techniqueBlow = blow;
     if (!ctx.startSwing?.(t.strike, hand.side)) {
@@ -790,6 +826,10 @@ function stepAct(dt, ctx) {
   if (ctx.paralyzed && (a.kind === 'swing' || a.kind === 'shot')) return;
   a.t += dt;
   const pw = ctx.pw;
+  if (a.kind === 'zone') {
+    if (a.told || a.t > ZONE_BLOW_GIVE_UP_S) endAct(pw);
+    return;
+  }
   if (a.kind === 'swing') {
     // the blow follows the feet to its hit frame (a leap's landing, a step in the swing), then waits for the machine
     if (a.blow && !a.blow.lane && ctx.cam?.feet) {
@@ -905,7 +945,13 @@ export function claimShot(evs, ctx) {
   // that holds the runner but not the machine). A leap's and a dash's strike land with the body, so this is the landing.
   if (a?.kind === 'swing' && !a.hitCued && Array.isArray(evs) && evs.includes('hit')) {
     a.hitCued = true;
+    if (a.blow?.zone) openTechniqueZone(ctx.entity, a.pw, a.hand);
     cue(a.hand, 'hit', ctx, { from: a.from });
+  }
+  if (a?.kind === 'zone' && !a.told && Array.isArray(evs) && !evs.includes('hit')) {
+    a.told = true;
+    a.pw.techniqueBlow = a.blow;
+    return [...evs, 'hit'];
   }
   if (!a || a.kind !== 'shot' || a.loosed || !Array.isArray(evs) || !evs.includes('hit')) return evs;
   a.loosed = true;

@@ -9,7 +9,7 @@ import { isTrollBody, spellOnBody, roundsOnBody } from '../../src/systems/enemyE
 import { noteFighter } from '../../src/systems/party/partyScale.js';
 import { bodyBurns, layDown } from './downBody.js';
 import { asSeat } from './seatRolls.js';
-import { seatKill } from './seatPowers.js';
+import { seatKill, spellsPassOn } from './seatPowers.js';
 import { tellKill, tellAssists } from './seatEvents.js';
 import { regionOfLevel } from './killRegion.js';
 import { noteSwingKill } from './swingWatch.js';
@@ -27,6 +27,7 @@ const countsAtFall = (foe) => foe.quest === true || foe.evt != null;
  * @param {any} room @param {any} foe @param {any} killer @param {number} nowMs
  */
 export function foeFell(room, foe, killer, nowMs) {
+  spellsPassOn(room, foe, nowMs);
   const rises = bodyRises(foe);
   if (rises) layDown(foe);
   return rises && !countsAtFall(foe) ? null : payKill(room, foe, killer, nowMs);

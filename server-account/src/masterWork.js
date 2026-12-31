@@ -1,12 +1,13 @@
 // @ts-check
 // MASTER-ART (2026-10-27; bible/06-Systems/Professions-Arc.md section 57): A MASTER'S WORK, AS THE SERVICE DECIDES IT.
-// The client says what it asks - the recipe, its three lines, the dye; the service decides the rest in one batch, as
+// The client says what it asks - the recipe, its three Perfect gems, an affix of each, the dye; the service decides the rest in one batch, as
 // craftAtAnvil does: the character's Master rank, the day's one work, the recipe's goods and the catalysts (a station's,
 // any origin - src/net/masterLaw.js MASTER_CATALYSTS), the roll's seed and the signed record (net/productRecord.js MINT_V_MASTER). EVERY CLOCK IS AN ARGUMENT, as in accounts.js.
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import { dice } from './unitRoll.js';
 import { signingKey } from './signing.js';
+import { chainArmourOpen, gemCraftingOpen, newAffixesOpenTo } from './gemHarvest.js';
 import {
   profAsks,
   profShut,
@@ -20,7 +21,16 @@ import {
   workHeld,
 } from './professions.js';
 import { rankOfXp, PROF_OPS_MAX, PROF_OPS_WINDOW_S } from '../../src/net/professionLaw.js';
-import { recipeById, recipeOpen, makerMark, dyeOk, MASTERWORK, JUDGED_CLOTH } from '../../src/net/recipeLaw.js';
+import {
+  recipeById,
+  recipeInputs,
+  recipeOpen,
+  isChainArmour,
+  makerMark,
+  dyeOk,
+  MASTERWORK,
+  JUDGED_CLOTH,
+} from '../../src/net/recipeLaw.js';
 import { mintProductRecord, MINT_V_MASTER } from '../../src/net/productRecord.js';
 import {
   MASTER_RANK,
@@ -34,17 +44,26 @@ import {
   masterKeyOf,
 } from '../../src/net/masterLaw.js';
 
-/** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat }` - the recipe's goods (`in`) and the
- *  catalysts (`cat`), a key both ask (a Black Pearl jewel's pearl) in one row. @param {any} r */
-export function masterSpends(r) {
+/** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat }` - the recipe's goods and its gems
+ *  (`in`) and the catalysts (`cat`), a key both ask in one row. @param {any} r @param {readonly string[]} gems */
+export function masterSpends(r, gems) {
   /** @type {Map<string, { key: string, in: number, cat: number }>} */
   const by = new Map();
-  for (const i of r.inputs) by.set(i.key, { key: i.key, in: (by.get(i.key)?.in ?? 0) + i.n, cat: 0 });
+  for (const i of recipeInputs(r, { gems })) by.set(i.key, { key: i.key, in: (by.get(i.key)?.in ?? 0) + i.n, cat: 0 });
   for (const c of MASTER_CATALYSTS) {
     const was = by.get(c.key);
     by.set(c.key, { key: c.key, in: was?.in ?? 0, cat: (was?.cat ?? 0) + c.n });
   }
   return [...by.values()];
+}
+
+/** A row's JSON text read, or null for none. @param {string|null} text */
+function readJson(text) {
+  try {
+    return JSON.parse(String(text));
+  } catch {
+    return null;
+  }
 }
 
 /** A Master's work's answer, read back from its row: the piece (none where it is gone - disenchanted since), its lines
@@ -56,13 +75,8 @@ async function masterAnswer(db, player, row, nowS, extra = {}) {
     .prepare('SELECT provenance, record, maker, marked, dye FROM products WHERE provenance = ?1')
     .bind(row.provenance)
     .first();
-  let kept = null;
-  try {
-    kept = JSON.parse(row.lines);
-  } catch {
-    kept = null;
-  }
-  const lines = masterLinesOfRecord(kept);
+  const lines = masterLinesOfRecord(readJson(row.lines));
+  const gems = readJson(row.gems) ?? []; // a work from before gems were asked has none
   const craft = masterTrackOf(r);
   return {
     ok: true,
@@ -80,25 +94,25 @@ async function masterAnswer(db, player, row, nowS, extra = {}) {
     first: false,
     chosen: lines ? lines.map(masterKeyOf) : null,
     lines,
+    gems,
     pieces: piece ? [{ provenance: piece.provenance, record: piece.record }] : [],
     track: trackView(await trackRow(db, player.id, row.char_id, craft), craft, nowS),
-    stores: r ? await Promise.all(masterSpends(r).map((s) => storeOf(db, player.id, row.char_id, s.key))) : [],
+    stores: r ? await Promise.all(masterSpends(r, gems).map((s) => storeOf(db, player.id, row.char_id, s.key))) : [],
   };
 }
 
-/**
- * A MASTER'S WORK: `{ character, recipe, lines, name, dye, rid }` - a Legendary piece of `recipe` with the three `lines`
- * chosen (masterLaw.js: `kind` or `kind:param`), its values the service's roll in the Legendary band, a Masterwork with
- * the maker's mark. Refused: a recipe whose piece takes no tier (`prof-master`), lines the piece may not carry
- * (`prof-master-lines`), a dye on anything but a garment (`prof-dye`), a craft not at Master (`prof-rank`), the day's
- * work made (`prof-master-day`), goods or catalysts short (`stores-short`, with the `material`). No XP: a
- * Master's track is at its top. Its row is looked for before the switch (AUDIT 28 M2's rule).
- */
+/** A Master's work: a Legendary piece of `recipe` with the three `lines` chosen, one from each of three Perfect `gems` in
+ *  their order (masterLaw.js: `kind` or `kind:param`), the values the service's roll, a Masterwork with the maker's mark.
+ *  Refused: a piece that does not hold three gems (`prof-master`), gems that are not three Perfect ones
+ *  (`prof-master-gems`), lines the gems or the piece do not take (`prof-master-lines`), any while gems are closed to
+ *  crafting (`prof-gems-closed`), a dye on no garment (`prof-dye`), a craft not at Master (`prof-rank`), a second work in a
+ *  day (`prof-master-day`), and goods short (`stores-short`). No XP: the track is at its top. A work already made is
+ *  answered whatever the switches say. */
 export async function masterWork(
   ctx,
   player,
   env,
-  { character, recipe: id, lines, name = null, dye = null, rid } = {},
+  { character, recipe: id, gems, lines, name = null, dye = null, rid } = {},
   claim = null,
 ) {
   const { db, nowS, rand, subtle } = ctx;
@@ -113,10 +127,14 @@ export async function masterWork(
   if (closed) return closed;
   const r = recipeById(id);
   if (!r) return { error: 'bad-recipe' };
-  const why = masterChoiceRefusal(r, lines);
+  const newAffixes = await newAffixesOpenTo(ctx, player, env);
+  const why = masterChoiceRefusal(r, gems, lines, newAffixes);
   if (why === 'recipe') return { error: 'prof-master' };
+  if (why === 'gems') return { error: 'prof-master-gems' };
   if (why) return { error: 'prof-master-lines' };
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };
+  if (!(await gemCraftingOpen(ctx, player, env))) return { error: 'prof-gems-closed' };
+  if (isChainArmour(r) && !(await chainArmourOpen(ctx, player, env))) return { error: 'prof-chain-closed' };
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const craft = masterTrackOf(r);
   const track = await trackRow(db, player.id, character, craft);
@@ -127,7 +145,7 @@ export async function masterWork(
   const seed = Math.floor(dice(rand) * 4294967296);
   const provenance = provenanceId(rand);
   // AUDIT HORIZONTAL B1: THE ROLL, ONCE - the record and the row keep its values, so no reader rolls today's bands again
-  const rolled = rollMasterLines(r, lines, seed);
+  const rolled = rollMasterLines(r, gems, lines, seed, newAffixes);
   if (!rolled) return { error: 'prof-master-lines' };
   const signed = masterRecordLines(rolled);
   const record = await mintProductRecord(
@@ -148,13 +166,25 @@ export async function masterWork(
     { subtle, nowS },
   );
   const nonce = mintId(rand);
-  const spends = masterSpends(r);
+  const spends = masterSpends(r, gems);
   const decided = 'EXISTS (SELECT 1 FROM prof_masters WHERE player = ?1 AND rid = ?5 AND n = ?6)';
-  // ?1 player ?2 character ?3 rid ?4 day ?5 recipe ?6 provenance ?7 the lines, signed ?8 seed ?9 now ?10 nonce; from ?11 each
+  // ?1 player ?2 character ?3 rid ?4 day ?5 recipe ?6 provenance ?7 the lines, signed ?8 seed ?9 now ?10 nonce ?11 the gems; from ?12 each
   // key and its units, goods and catalysts together - a station's, any origin
-  const binds = [player.id, character, rid, day, r.id, provenance, JSON.stringify(signed), seed, nowS, nonce];
+  const binds = [
+    player.id,
+    character,
+    rid,
+    day,
+    r.id,
+    provenance,
+    JSON.stringify(signed),
+    seed,
+    nowS,
+    nonce,
+    JSON.stringify(gems),
+  ];
   const held = spends.map((s, i) => {
-    const [k, n] = [`?${11 + 2 * i}`, `?${12 + 2 * i}`];
+    const [k, n] = [`?${12 + 2 * i}`, `?${13 + 2 * i}`];
     binds.push(s.key, s.in + s.cat);
     return `${workableSql('?1', '?2', k)} >= ${n}`;
   });
@@ -165,8 +195,8 @@ export async function masterWork(
     // THE DECISION: one a character a day (the row's UNIQUE day), every good and catalyst held as it is spent
     db
       .prepare(
-        `INSERT OR IGNORE INTO prof_masters (player, rid, char_id, day, recipe, provenance, lines, seed, at, n)
-      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ${held.join(' AND ')}${sv.held}`,
+        `INSERT OR IGNORE INTO prof_masters (player, rid, char_id, day, recipe, provenance, lines, seed, at, n, gems)
+      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11 WHERE ${held.join(' AND ')}${sv.held}`,
       )
       .bind(...binds),
     // the piece: its provenance, this account's, its signed record and its mark. Unlike a craft's piece it is never

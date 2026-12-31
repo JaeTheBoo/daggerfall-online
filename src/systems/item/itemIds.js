@@ -16,13 +16,15 @@
 // wealth budget charges as any find (budget.js). The service never has to trust one.
 //
 // WHAT IS VALUABLE: a piece that does not stack and wears a tier the ladder rolls or records (Magic and up, an
-// Aetheric, a Gilded), a DFU magic item or artifact, a crafted piece, or a letter of credit (its value IS gold). Never a
-// stack - a split mints a record its original never was, and a merge loses one - and never a bound piece, which leaves
-// its owner by no route.
+// Aetheric, a Gilded), an imprint gem, a DFU magic item or artifact, a crafted piece, or a letter of credit (its value
+// IS gold). Never a stack - a split mints a record its original never was, and a merge loses one - and never a bound
+// piece, which leaves its owner by no route.
 // ═══════════════════════════════════════════════════════════════════
 
 import { ITEM_UID_RE, PROVENANCE_RE, lawTemplate } from './itemLaw.js';
 import { LETTER_OF_CREDIT_TEMPLATE } from '../inventory.js';
+import { isImprintGem } from '../loot/imprintGem.js';
+import { setGemsIn } from '../specialGems/setGems.js';
 import { t } from '../textManager.js'; // RPT1026-MARKET HOLD-SAID: the hold's lifting in the player's language
 import { TRADE_HELD_NOTICES, tradeHeldLawNotice, tradeHeldUntilNotice } from '../../net/realm/realmTradeLaw.js'; // FIELD BUGS 2026-10-11g HELD-SIDE: the hold's words, one home; RPT1026-MARKET HOLD-SAID: the law's named one with them
 /** The tiers a piece wears that make it valuable (rarityTier.js ROLLED_TIERS, and the two minted whole). */
@@ -32,7 +34,7 @@ const VALUABLE_TIERS = Object.freeze(['magic', 'rare', 'legendary', 'aetheric', 
 export function valuablePiece(/** @type {any} */ it) {
   if (!it || typeof it !== 'object' || it.bound === true || it.questItem === true) return false;
   if (Number.isInteger(it.stackCount) && it.stackCount > 1) return false;
-  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE) return true;
+  if (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE || isImprintGem(it)) return true;
   return (
     VALUABLE_TIERS.includes(it.rarity) || it.magic === true || it.artifact === true || typeof it.provenance === 'string'
   );
@@ -46,6 +48,13 @@ export function ledgerKeyOf(/** @type {any} */ it) {
   if (!valuablePiece(it)) return null;
   if (typeof it.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) return it.provenance;
   return typeof it.uid === 'string' && ITEM_UID_RE.test(it.uid) ? it.uid : null;
+}
+
+/** Every ledger key a piece holds: its own, and the record of each special gem set in it. @param {any} it @returns {string[]} */
+export function ledgerKeysOf(it) {
+  const key = ledgerKeyOf(it);
+  const gems = setGemsIn(it).map(({ record }) => record);
+  return key ? [key, ...gems] : gems;
 }
 
 /** The character's own lists - the pack, the wagon, the Materials Bag, the furnisher's and the repairer's - the lists
@@ -92,11 +101,9 @@ export function lockedPiecesOf(/** @type {any} */ entity, /** @type {string[]} *
     pieces = [];
   for (const list of ownLists(entity))
     for (const it of list) {
-      const k = ledgerKeyOf(it);
-      if (k && want.has(k)) {
-        pieces.push(it);
-        found.add(k);
-      }
+      const locked = ledgerKeysOf(it).filter((key) => want.has(key));
+      if (locked.length) pieces.push(it);
+      for (const key of locked) found.add(key);
     }
   return { pieces, unfound: want.size - found.size };
 }

@@ -1,6 +1,6 @@
 // The piece a seat's melee blow is rolled with. The record holds the hand the character had when it was read, and a
 // read again comes only when a skill, a mastery or the pack's pieces move: a blade drawn from the pack since is in no
-// hand of the record. So a melee `hit` names the piece its swing struck with (gsWire.js hitHand), and the blow rolls
+// hand of the record. So a melee `hit` names the piece its swing struck with (gsHand.js hitHand), and the blow rolls
 // with that piece where the record's pack holds it: by its id, else by its kind and metal. A piece the pack does not
 // hold rolls nothing new: the blow takes the record's own hand, as a seat with no record and a swing that names
 // nothing do. The bare hand is a fist, or the wraps the record's hand holds. Once the server holds what the seat
@@ -14,9 +14,9 @@ import { wellFormed } from './shots.js';
 const meleePiece = (/** @type {any} */ it) => it?.group === 'Weapons' && wellFormed(it) && !siegeIsBow(it.templateIndex) && !isHandWraps(it);
 
 /**
- * The weapon a seat's melee blow rolls with, for the swing's named `hand` (gsWire.js readHitHand) and the record's own
+ * The weapon a seat's melee blow rolls with, for the swing's named `hand` (gsHand.js readHitHand) and the record's own
  * hand `held` (foes.js weaponOf): the named piece of the record's pack, else `held`. Null for the bare hand.
- * @param {any} seat @param {import('../../src/net/gsWire.js').GsHand|undefined} hand @param {any} held
+ * @param {any} seat @param {import('../../src/net/gsHand.js').GsHand|undefined} hand @param {any} held
  */
 export function handWeapon(seat, hand, held) {
   if (!hand || seat?.sheetFrom !== 'record') return held;

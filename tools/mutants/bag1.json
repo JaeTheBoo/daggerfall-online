@@ -670,11 +670,11 @@
   },
   {
     "name": "AUDIT2-BAG1-U14-the-qty-unlabelled",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    qty.setAttribute('aria-label', 'How many');",
-    "new": "    void 0;",
+    "file": "src/ui/numberBox.js",
+    "old": "  field.setAttribute('aria-label', label);\n",
+    "new": "",
     "tests": [
-      "test/systems/bag1_client.test.js"
+      "test/ui/numberbox.test.js"
     ]
   },
   {

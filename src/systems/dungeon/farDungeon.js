@@ -25,7 +25,7 @@ export const FAR_GRADE_MAX = FAR_GRADE_PIXELS.bay.length;
  * and an Ocean Hole's abyss, which is a real dungeon's copy and still names that dungeon's place on the map.
  * @param {any} location
  */
-const setsItsOwn = (location) =>
+export const setsItsOwn = (location) =>
   !location.mapTableData.mapId ||
   isMainStoryDungeon(location.mapTableData.mapId) ||
   location.superTier === true ||

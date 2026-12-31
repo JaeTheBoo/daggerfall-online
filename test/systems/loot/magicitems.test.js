@@ -2,6 +2,7 @@
 // the MI loot unlock behind the registry.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setPref } from '../../../src/systems/uiPrefs.js';
 import { readMagicDef, MAGIC_ITEM_RECORD_SIZE } from '../../../src/formats/magicDef.js';
 import {
   createRegularMagicItem, setMagicItemTemplates, generateRandomLoot,
@@ -74,10 +75,16 @@ test('MI loot: fires with the registry, skips without', () => {
   assert.equal(none.filter((i) => i.magic).length, 0);          // registry absent: skipped
   setMagicItemTemplates(readMagicDef(craftMagicDef([{ name: 'Torc', type: 0, group: 1, uses: 50 }])));
   // rolls: WP dice .99 miss, AM .99, 7 ingredients .99, MI dice .0 HIT -> template .0, group1 .0 -> Armor(2) piece .0 mat .5, MI dice .99 stop, CL/BK/RL .99
-  const loot = generateRandomLoot(M, who, seq(0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0, 0, 0, 0, 0.5, 0.99));
+  const DRAWS = [0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0, 0, 0, 0, 0.5, 0.99];
+  setPref('lootRarity', false);
+  const loot = generateRandomLoot(M, who, seq(...DRAWS));
   const magic = loot.filter((i) => i.magic);
   assert.equal(magic.length, 1);
   assert.equal(magic[0].name, 'Torc');
   assert.equal(magic[0].group, 'Armor');
+  // with loot rarity on, a Magic piece with affixes drops in its place
+  setPref('lootRarity', true);
+  const pieces = generateRandomLoot(M, who, seq(...DRAWS));
+  assert.deepEqual([pieces.filter((i) => i.magic).length, pieces.filter((i) => i.rarity === 'magic' && i.affixes.length > 0).length], [0, 1]);
   setMagicItemTemplates(null);                                  // leave the module clean
 });

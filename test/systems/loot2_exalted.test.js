@@ -16,12 +16,14 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { worthText } from '../../src/systems/loot/lineWorth.js';
 import * as LR from '../../src/systems/loot/lootRarity.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
 import { rollSpoils } from '../../src/systems/gate/gateSpoils.js';
 import { rollRaidSpoils } from '../../src/systems/raidSpoils.js';
+import { _setDropChaosForTests } from '../../src/systems/loot/dropChaos.js';
 import { brokerStock } from '../../src/systems/sigil/sigilBroker.js';
 import { AETHERIC_RECORDS, mintAetheric } from '../../src/systems/aetheric.js';
 import { rarityVarsCss, EXALTED_PIPS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -32,6 +34,8 @@ const off = () => { _resetForTests(); setPref('lootRarity', false); };
 const lcg = (seed) => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) / 0x800000; };
 const sword = () => createWeapon(120, 1);
 const ring = () => mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 });
+/** A line as its card says it, with the band it rolled in, in what its points pay. */
+const banded = (a, band) => (band && band[0] !== band[1] ? `${LR.affixLabel(a)} [${worthText(a.id, a.param, band.join('-'))}]` : LR.affixLabel(a));
 const legendary = (id, base) => LR.applyRarity(base, 'legendary', lcg(1), [LR.legendaryById(id)]);
 
 test('LOOT2: the band on the line - a rolled line says its band, a record\'s line none', () => {
@@ -39,17 +43,26 @@ test('LOOT2: the band on the line - a rolled line says its band, a record\'s lin
   const m = LR.applyRarity(sword(), 'magic', lcg(4));
   m.affixes.forEach((a, i) => {
     assert.deepEqual(LR.affixBand(m, i), LR.AFFIX_RANGES[a.id].magic);
-    assert.equal(LR.affixLine(m, i), `${LR.affixLabel(a)} [${LR.AFFIX_RANGES[a.id].magic[0]}-${LR.AFFIX_RANGES[a.id].magic[1]}]`);
+    assert.equal(LR.affixLine(m, i), banded(a, LR.AFFIX_RANGES[a.id].magic));
   });
   const r = LR.applyRarity(sword(), 'rare', lcg(5));
   r.isIdentified = true;
-  assert.deepEqual(LR.rarityLines(r).slice(1, 1 + r.affixes.length), r.affixes.map((a) => `${LR.affixLabel(a)} [${LR.AFFIX_RANGES[a.id].rare.join('-')}]`), 'the card\'s lines, each with its band');
+  assert.deepEqual(LR.rarityLines(r).slice(1, 1 + r.affixes.length), r.affixes.map((a) => banded(a, LR.AFFIX_RANGES[a.id].rare)), 'the card\'s lines, each with its band');
   const w = legendary('wyrmbane', sword());
-  w.affixes.forEach((a, i) => { assert.equal(LR.affixBand(w, i), null, 'a record\'s line is its signature'); assert.equal(LR.affixLine(w, i), LR.affixLabel(a)); });
+  const ofRecord = LR.legendaryById('wyrmbane').affixes.length;
+  assert.equal(w.affixes.length, LR.LEGENDARY_AFFIXES);
+  w.affixes.forEach((a, i) => {
+    const band = i < ofRecord ? null : LR.AFFIX_RANGES[a.id].legendary;
+    assert.deepEqual(LR.affixBand(w, i), band, 'a record\'s line is its signature, and the rest are rolled');
+    assert.equal(LR.affixLine(w, i), banded(a, band));
+  });
   const regalia = mintAetheric(AETHERIC_RECORDS[0]);
   regalia.affixes.forEach((_, i) => assert.equal(LR.affixBand(regalia, i), null, 'an Aetheric line is its record\'s'));
   assert.equal(LR.affixBand({ rarity: 'rare', affixes: [{ id: 'nope', value: 3 }] }, 0), null, 'a forged line has none');
   assert.equal(LR.affixLine({ rarity: 'rare', affixes: [null] }, 0), '');
+  // a band is in the line's own unit, and a kind with one value has none
+  const worn = { rarity: 'rare', affixes: [{ id: 'thorns', value: 5 }, { id: 'weakening', value: 2 }] };
+  assert.deepEqual([0, 1].map((i) => LR.affixLine(worn, i)), ['30% of each hit returned as thorns [20-35]', LR.affixLabel(worn.affixes[1])]);
 });
 
 test('LOOT2: Perfect - a Rare whose every line is at its band\'s top, once it is read; never a Magic', () => {
@@ -73,36 +86,31 @@ test('LOOT2: Perfect - a Rare whose every line is at its band\'s top, once it is
   assert.ok(n < 40, `one Rare in a few thousand or rarer (${n} of 20,000)`);
 });
 
-test('LOOT2: exalting a Legendary - one line more, a kind its record does not carry, the top half of the band, once', () => {
+test('LOOT2: a Legendary found holds five affixes, its record\'s first, and an Exalted has each at the top of the Legendary range, once', () => {
   on();
-  const fox = legendary('foxglove', ring());
-  const name = fox.name, before = fox.value, recLines = fox.affixes.length;
-  assert.equal(LR.exaltLegendary(fox, lcg(3)), true);
-  assert.equal(fox.exalted, true);
-  assert.equal(fox.affixes.length, recLines + 1);
-  const extra = fox.affixes.at(-1);
-  assert.ok(LR.validAffix(extra));
-  assert.ok(!LR.legendaryById('foxglove').affixes.some((a) => a.id === extra.id), `a kind the record does not carry (${extra.id})`);
-  const [lo, hi] = LR.AFFIX_RANGES[extra.id].legendary;
-  assert.ok(extra.value >= Math.ceil((lo + hi) / 2) && extra.value <= hi, `the top half of the band (${extra.value} of ${lo}-${hi})`);
-  assert.equal(fox.name, name, 'its name is its record\'s');
-  assert.equal(fox.value, before + LR.EXALTED_WORTH + LR.affixesWorth([extra]));
-  assert.deepEqual(LR.affixBand(fox, recLines), LR.AFFIX_RANGES[extra.id].legendary, 'its extra line carries the Legendary band');
-  assert.equal(LR.affixBand(fox, 0), null, 'its record\'s lines none');
-  assert.equal(LR.tierLabel(fox), 'Exalted Legendary');
-  assert.equal(LR.exaltLegendary(fox, lcg(4)), false, 'never twice');
-  assert.equal(LR.exaltLegendary(LR.applyRarity(sword(), 'rare', lcg(2)), lcg(2)), false, 'never a piece that is not a Legendary');
-  // a record carrying every kind its group may: a kind with a param, a param left free
-  for (let s = 1; s < 60; s++) {
-    const w = legendary('wyrmbane', sword());
-    if (!LR.exaltLegendary(w, lcg(s))) continue;
-    const x = w.affixes.at(-1);
-    const kinds = LR.AFFIX_IDS.filter((id) => LR.AFFIX_KINDS[id].groups.includes('Weapons'));
-    const carried = new Set(LR.legendaryById('wyrmbane').affixes.map((a) => a.id));
-    if (kinds.some((id) => !carried.has(id))) assert.ok(!carried.has(x.id), 'a free kind first');
-    else assert.ok(!LR.legendaryById('wyrmbane').affixes.some((a) => a.id === x.id && a.param === x.param), 'else a free param');
-    assert.ok(LR.validAffix(x));
+  for (const rec of LR.allLegendaries().filter((r) => !r.unrolled)) {
+    for (let seed = 1; seed < 12; seed++) {
+      const templateIndex = rec.templates?.[0] ?? { Weapons: 120, Armor: 102, Jewellery: 135 }[rec.group];
+      const group = ['Weapons', 'Armor', 'Jewellery'].includes(rec.group) ? rec.group : templateIndex >= 182 ? 'WomensClothing' : 'MensClothing';
+      const base = group === 'Weapons' ? createWeapon(templateIndex, 1) : mintCondition({ group, templateIndex, ...(group === 'Armor' ? { material: 0x0201 } : {}), flags: 0 });
+      const piece = LR.applyRarity(base, 'legendary', lcg(seed), [rec]);
+      assert.equal(piece.affixes.length, LR.LEGENDARY_AFFIXES, rec.id);
+      assert.deepEqual(piece.affixes.slice(0, rec.affixes.length), rec.affixes.map((line) => ({ ...line })), `${rec.id}: its record's own first`);
+      for (const line of piece.affixes.slice(rec.affixes.length)) {
+        const [low, high] = LR.AFFIX_RANGES[line.id].legendary;
+        assert.ok(LR.AFFIX_KINDS[line.id].proc && line.value >= low && line.value <= high, `${rec.id}: ${line.id} ${line.value}, a special affix in the Legendary range`);
+      }
+      const before = { name: piece.name, value: piece.value, lines: piece.affixes.map((line) => ({ ...line })) };
+      assert.equal(LR.exaltLegendary(piece), true);
+      assert.deepEqual(piece.affixes, before.lines.map((line) => ({ ...line, value: LR.AFFIX_RANGES[line.id].legendary[1] })), `${rec.id}: every one at its top`);
+      assert.equal(piece.name, before.name, 'its name is its record\'s');
+      assert.equal(piece.value, before.value + LR.exaltedWorth(piece) + LR.affixesWorth(piece.affixes, piece) - LR.affixesWorth(before.lines, piece));
+      assert.deepEqual(LR.affixBand(piece, 0), LR.AFFIX_RANGES[piece.affixes[0].id].legendary, 'its record\'s lines carry the range they rose in');
+      assert.equal(LR.tierLabel(piece), 'Exalted Legendary');
+      assert.equal(LR.exaltLegendary(piece), false, 'never twice');
+    }
   }
+  assert.equal(LR.exaltLegendary(LR.applyRarity(sword(), 'rare', lcg(2))), false, 'never a piece that is not a Legendary');
 });
 
 test('LOOT2: the one-in-ten - at the host door, after the piece\'s own draws; never with the switch off', () => {
@@ -153,6 +161,7 @@ test('LOOT2: last - the gate\'s and a town\'s Legendaries Exalted one in ten, ev
   let gate = 0, gateEx = 0;
   // PIN MOVED (GILDED2, bible/06-Systems/Gilded.md section 7): the Dragonfire Oath is the gate's very last draw, after the
   // Exalted's - set aside on both sides, as the technique is
+  _setDropChaosForTests(0, Infinity);   // a boss's chaos and trade-offs draw after the Exalted's
   const unGilded = (spoils) => ({ ...spoils, pieces: spoils.pieces.filter((x) => x.tier !== 'gilded') });
   for (let seed = 1; seed <= 4000; seed++) {
     const s = unGilded(rollSpoils(seed, 14));
@@ -165,10 +174,11 @@ test('LOOT2: last - the gate\'s and a town\'s Legendaries Exalted one in ten, ev
       const q = plain.pieces[i].item;
       assert.equal(p.item.name, q.name, `seed ${seed}: piece ${i}`);
       // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique is the door's very last draw, so where
-      // an Exalted drew before it the two runs' techniques differ - set aside on both sides; the Exalted's line is the last
-      // line before it
+      // an Exalted drew before it the two runs' techniques differ - set aside on both sides
       const own = (it) => (it.affixes ?? []).filter((a) => !LR.isTechniqueAffix(a));
-      assert.deepEqual(p.item.exalted ? own(p.item).slice(0, -1) : own(p.item), own(q), `seed ${seed}: its record's lines`);
+      const kinds = (it) => own(it).map(({ value: _value, ...line }) => line);
+      assert.deepEqual(kinds(p.item), kinds(q), `seed ${seed}: the same affixes`);
+      if (!p.item.exalted) assert.deepEqual(own(p.item), own(q), `seed ${seed}: at the same values`);
       if (p.item.rarity === 'legendary') { gate++; if (p.item.exalted) gateEx++; }
     });
   }
@@ -184,6 +194,7 @@ test('LOOT2: last - the gate\'s and a town\'s Legendaries Exalted one in ten, ev
     if (s.pieces[0].item.rarity === 'legendary') { town++; if (s.pieces[0].item.exalted) townEx++; }
   }
   assert.ok(town > 100 && townEx > 0 && Math.abs(townEx / town - 0.1) < 0.05, `a town's Legendaries, one in ten Exalted (${townEx} of ${town})`);
+  _setDropChaosForTests(null);
   for (let day = 0; day < 400; day++) for (const o of brokerStock(day)) assert.ok(!o.item.exalted, `day ${day}: the Broker's stock is the day's fixed tables`);
 });
 

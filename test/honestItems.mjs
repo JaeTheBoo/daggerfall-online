@@ -32,6 +32,7 @@ async function load(path) {
 
 const LOOT = await load('../src/systems/loot/loot.js');
 const LR = await load('../src/systems/loot/lootRarity.js');
+const DROP_CHAOS = await load('../src/systems/loot/dropChaos.js');   // what an elite's and a boss's pieces take last
 const LCURSE = await load('../src/systems/loot/lootCurse.js');   // AUDIT MAKER-RARE A1: the temple's lift, after the item maker
 const TECH_ROSTER = await load('../src/combat/technique/techniqueRoster.js');   // TECH1: a piece's technique family
 const PREFS = await load('../src/systems/uiPrefs.js');
@@ -58,7 +59,8 @@ const BROKER = await load('../src/systems/sigil/sigilBroker.js');
 const AETH = await load('../src/systems/aetheric.js');
 const GILD = await load('../src/systems/gilded.js');
 const REFORGE = await load('../src/systems/reforge.js');
-const CODEX = await load('../src/systems/loot/lootCodex.js');
+const IMPRINT = await load('../src/systems/loot/lootImprint.js');
+const GEMS = await load('../src/systems/gems.js');
 const MAGIC_DEF = await load('../src/formats/magicDef.js');
 const { DFU_MAGIC_ITEMS } = await load('./dfuMagicItems.mjs');
 const SHOP = await load('../src/systems/shopStock.js');
@@ -70,6 +72,8 @@ const RRI_INSTALL = await load('../src/systems/roleplayRealismItems/rriInstall.j
 const ILIAC = await load('../src/systems/iliac/iliacItems.js');
 const CARDS = await load('../src/net/iliac/iliacCards.js');
 const RECIPES = await load('../src/net/recipeLaw.js');
+const GEM_CRAFT = await load('../src/net/gemCraftLaw.js');
+const GEM_GRADES = await load('../src/systems/loot/gemGrades.js');
 const SMITH = await load('../src/systems/smithItems.js');
 const COOK = await load('../src/systems/cookItems.js');
 const BAG = await load('../src/systems/materialsBag.js');
@@ -165,15 +169,15 @@ function withSigilOnline(fn) {
   SIGIL.setSigilOnline(true);
   try { return fn(); } finally { SIGIL.setSigilOnline(was); }
 }
-/** The ladder's rare marks forced up (the curse, the socket, the Exalted and the proc line), the module's own seams. */
+/** The ladder's rare marks forced up (the chaos roll, the socket, the Exalted and the proc line), the modules' own seams. */
 function withForcedMarks(fn) {
-  LR._setCurseForTests(1);
+  DROP_CHAOS._setDropChaosForTests(1000, 2);
   LR._setSocketForTests(1000);   // every tier the pass takes (a Rare, a Legendary), per mille
   LR._setExaltedForTests(1000);
   LR._setProcForTests({ magic: 1000, rare: 1000 });
   LR._setTechniqueForTests({ magic: 1000, rare: 1000, legendary: 1000 });   // TECH1: every weapon and gauntlet a door ladders takes a technique
   try { return fn(); } finally {
-    LR._setCurseForTests(null);
+    DROP_CHAOS._setDropChaosForTests(null);
     LR._setSocketForTests(null);
     LR._setExaltedForTests(null);
     LR._setProcForTests(null);
@@ -339,6 +343,7 @@ function sweep({ seeds, run, skip }) {
               const items = LOOT.generateItems(key, { level, gender: genders[n % 2] }, rolls);
               LOOT.addPileLootExtras(items, key, rolls, { locationIndex: n % 19, luck: 50, level });
               LR.rollLootRarity(items, { ...src, qualityMult: [1, 1.2, 1.5][n % 3] }, { rolls, luck: [10, 50, 90][n % 3] });
+              if (forced) DROP_CHAOS.bossPass(items, rolls);
               withSigilOnline(() => LR.stampWonWeapons(items, 1 + (n % 8), { rolls }));
               all(items); keep(items);
             }
@@ -348,7 +353,7 @@ function sweep({ seeds, run, skip }) {
       if (forced) withForcedMarks(go); else go();
     });
     ladder('', false);
-    ladder(' (forced curse/socket/exalted/proc)', true);
+    ladder(' (forced chaos/socket/exalted/proc)', true);
     // the same door over hand-made weapon and armour lists, so every base the ladder takes is rolled at every tier
     run('lootRarity.applyRarity over every weapon and armour base', (one, all) => withForcedMarks(() => {
       const weapons = Object.values(ENEMY_EQ.WEAPONS_ENUM);
@@ -362,6 +367,7 @@ function sweep({ seeds, run, skip }) {
           ...range(8).map(() => TPL.mintCondition(TPL.setItemFields(LOOT.createRandomClothing(genders[s & 1], rolls)))),
         ];
         LR.rollLootRarity(list, LR.pileSource(18, true), { rolls, luck: 100 });
+        DROP_CHAOS.bossPass(list, rolls);
         all(list); keep(list);
       }
     }));
@@ -596,24 +602,29 @@ function runReforge(run, minted, seedsOf) {
       if (LR.reforgeableLines(re).includes(t) && LR.reforgeAffix(re, t, seeded(n ^ 9))) one(re);
     }
   });
-  run('lootCodex.imprintPiece', (one) => {
-    CODEX._resetCodexForTests();
-    const held = {};
-    for (const it of minted) if (it?.rarity === 'legendary' && it.legendary) held[it.legendary] = 1;
+  run('lootImprint.makeImprintGem / setImprintGem', (one) => {
+    const legendaries = new Map(minted.filter((it) => it?.rarity === 'legendary' && LR.powerOf(it.legendary)).map((it) => [it.legendary, it]));
+    const gems = [];
+    for (const base of legendaries.values()) {
+      const item = copyItem(base);
+      item.isIdentified = true;
+      const p = purse(item);
+      p.items.push(GEMS.mintGem('perfect-jade'));
+      const r = IMPRINT.makeImprintGem(item, 'perfect-jade', p);
+      if (r.ok) { one(r.gem); gems.push(r.gem); }
+    }
     let n = 0;
     for (const base of spread(minted.filter((it) => it?.rarity === 'rare'), 300)) {
       n++;
       const item = copyItem(base);
       item.isIdentified = true;
+      const fitting = IMPRINT.imprintGemsFor(item, gems);
+      if (!fitting.length) continue;
+      const gem = copyItem(fitting[n % fitting.length]);
       const p = purse(item);
-      p.imprintCharges = { ...held };
-      const choices = CODEX.imprintChoices(item, p) ?? [];
-      if (!choices.length) continue;
-      const id = choices[n % choices.length]?.id ?? choices[n % choices.length];
-      const r = CODEX.imprintPiece(item, id, p);
-      if (r?.ok) one(item);
+      p.items.push(gem);
+      if (IMPRINT.setImprintGem(item, gem, p).ok) one(item);
     }
-    CODEX._resetCodexForTests();
   });
   run('reforge.salvagePiece (the shards it pays)', (one) => {
     let n = 0;
@@ -764,7 +775,7 @@ function runCrafts(run, seedsOf, S, minted) {
   const R = RECIPES;
   run('smithItems.mintPiece (every recipe, every quality, hands, dyes, marks)', (one) => {
     let n = 0;
-    for (const r of R.RECIPES) {
+    for (const r of R.RECIPES_EVER) {   // the closed ones too: their pieces stay lawful
       for (let q = 0; q <= 4; q++) {
         if (!R.rollsQuality(r) && q > 0) break;
         const quality = R.rollsQuality(r) ? q : -1;
@@ -779,13 +790,23 @@ function runCrafts(run, seedsOf, S, minted) {
           if (!item) continue;
           one(item);
           crafted.push({ item, claims: { p: prov, s: 'acct_honest', h: 'char_honest', r: r.id, q: quality, m: maker, c: seed, i: 1_760_000_000, ...(marked ? { a: 1 } : {}), ...(dye == null ? {} : { u: dye }), ...(hand == null ? {} : { f: hand }) } });
-          // CRAFT-PROCS (FIELD BUGS 2026-10-13e): a quality the ladder rolls mints at both laws - the record made before
-          // (above, no `v`) and the one a craft stamps now, its last pass taken - each its own provenance
+          const claims = crafted.at(-1).claims;
+          if (R.takesGems(r)) {
+            const gems = Array.from({ length: n % (R.gemPlaces(r) + 1) }, (_, at) => `gem:${GEM_GRADES.gemId(GEM_GRADES.GEM_IDS[(n + at) % GEM_GRADES.GEM_IDS.length], GEM_GRADES.GEM_GRADES[(n * 3 + at) % GEM_GRADES.GEM_GRADES.length])}`);
+            const gemCraft = GEM_CRAFT.rollGemCraft({ recipe: r, gems, quality, seed });
+            const { affixes, marks, curse } = gemCraft;
+            const own = provenanceOf(100_000 + n);
+            const made = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_V_GEMCRAFT, gemCraft }, own);
+            one(made);
+            crafted.push({ item: made, claims: { ...claims, p: own, v: PRODUCT.MINT_V_GEMCRAFT, g: GEM_CRAFT.gemLinesOf(affixes), ...(marks.length ? { x: marks } : {}), ...(curse ? { z: [curse.type, curse.param] } : {}) } });
+          }
+          // a quality the ladder rolls mints at both older laws too: the record made before the versions (above, no `v`)
+          // and the last before gems, its last pass taken - each its own provenance
           if (!R.QUALITY_EFFECTS[quality]?.rarity) continue;
           const now = provenanceOf(50_000 + n);
-          const stamped = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_VERSION }, now);
+          const stamped = SMITH.mintPiece({ recipe: r.id, quality, seed, maker, marked, dye, hand, version: PRODUCT.MINT_V_JEWEL_KIN }, now);
           one(stamped);
-          crafted.push({ item: stamped, claims: { ...crafted.at(-1).claims, p: now, v: PRODUCT.MINT_VERSION } });
+          crafted.push({ item: stamped, claims: { ...claims, p: now, v: PRODUCT.MINT_V_JEWEL_KIN } });
         }
       }
     }
@@ -877,7 +898,7 @@ function runCrafts(run, seedsOf, S, minted) {
 /** ui/item/itemMakerWindow.js itemMakerFilter's predicate, any tab: what the window lists at all. */
 function makerTakes(item) {
   if (MAKER_UI?.itemMakerFilter) return ['WeaponsAndArmor', 'Ingredients', 'ClothingAndMisc'].some((tab) => MAKER_UI.itemMakerFilter(item, tab, null));
-  if (!ENCH.keptEnchantments(item) || item.group === 'UselessItems2' || ENCH.itemMakerRefuses(item)) return false;
+  if (!ENCH.keptEnchantments(item) || item.group === 'UselessItems2') return false;
   return ['Weapons', 'Armor', 'Gems', 'MensClothing', 'WomensClothing', 'Jewellery'].includes(item.group) && !(item.group === 'Weapons' && item.name === 'Arrow');
 }
 
@@ -994,7 +1015,10 @@ function runItemMaker(run, seedsOf, S, crafted, minted) {
   run('enchanting.applyEnchantments (an identified Rare, found, cursed or a Masterwork, its ladder\'s rows kept)', (one) => {
     let n = 0;
     const rares = [...minted, ...crafted.map((c) => c.item)].filter((it) => it?.rarity === 'rare');
-    for (const base of [...spread(rares.filter((it) => !LR.isCursed(it)), 400), ...rares.filter((it) => LR.isCursed(it))]) {
+    const plain = rares.filter((it) => !LR.isCursed(it));
+    // only a boss's or an elite's piece is cursed as it drops, so a spread of the found ones is cursed here beside them
+    const cursed = spread(plain.filter((it) => !it.provenance), 60).map(copyItem).filter((it, i) => LR.cursePiece(it, seeded(hashOf(`curse${i}`))));
+    for (const base of [...spread(plain, 400), ...cursed, ...rares.filter((it) => LR.isCursed(it))]) {
       const item = copyItem(base);
       item.isIdentified = true;   // the Mages Guild's identify, first
       if (!makerTakes(item)) continue;

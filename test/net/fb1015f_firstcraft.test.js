@@ -19,7 +19,8 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { RECIPES, COOKING_RECIPES, recipeById, firstCraftPays, SCULPTOR } from '../../src/net/recipeLaw.js';
 import { MASON_RECIPES, WEAVERS_STOCK, xpForRank } from '../../src/net/professionLaw.js';
 import { craftXpLine, craftXpText } from '../../src/ui/craftXpWords.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages, professionsProvider } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages, professionsProvider } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
 import { PotionMixerWindow, POTION_MIXER_PORT } from '../../src/ui/professions/potionMixer.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -63,15 +64,15 @@ test('CRAFT-FIRST-SHOWN the law the words say: the patterns whose first lays on 
   // weave"; AUDIT WOVEN-PAYS: by the cloth's silver count (`silver`) - none standing, the condition said; one standing, the
   // count said, and no first
   const COUNTED = (n) => `20 Outfitting experience. Bolts of this cloth bought with silver and not yet used: ${n}. Until you have used that many, no piece of it earns a first-time bonus.`;
-  const CONDITION = '20 Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.';   // PIN MOVED (FIRST-BUDGET): Outfitting's share
+  const CONDITION = '20 Outfitting experience, and 504 more the first time you make this piece at this grade from cloth not bought with silver.';   // PIN MOVED (FIRST-BUDGET): Outfitting's share
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting'), CONDITION, 'no count said: the condition');
   assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 0), CONDITION);
   assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 1), COUNTED(1));
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting', {}, 12), COUNTED(12));
-  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
-  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
+  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 504 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
+  assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 504 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
   assert.equal(craftXpLine(recipeById('longsword:daedric'), 90, 'Smithing'), '140 Smithing experience, and 500 more the first time you make this piece at this grade.');
-  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 500 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the 500 whole - Smithing\'s share, unchanged');
+  assert.equal(craftXpLine(recipeById('dagger:iron'), 70, 'Smithing'), '5 Smithing experience, and 500 more the first time you make this piece at this grade.', 'tier 1 at rank 70: a quarter; the first whole - Smithing\'s share');
 });
 
 // ─── THE CRAFT'S WORD, FROM THE SERVICE'S ANSWER ─────────────────────
@@ -92,7 +93,7 @@ test('CRAFT-FIRST-SHOWN the craft\'s word, from the real Worker\'s answer throug
     return [r.data.xp, r.data.first, craftXpText(recipeById(id), r.data, 'Outfitting')];
   };
   assert.deepEqual(await word('garment-141:linen'), [20, true, '(+20 Outfitting experience. Cloth bought with silver earns no first-time bonus, so this piece\'s is still yours to earn)']);   // PIN MOVED (CLOTH-GEMS): the answer's `firstPaid` said; (WOVEN-PAYS): the wall named silver
-  assert.deepEqual(await word('garment-149:linen'), [538, true, '(+538 Outfitting experience, with the first-time bonus)']);   // PIN MOVED (FIRST-BUDGET): 20 and Outfitting's 518
+  assert.deepEqual(await word('garment-149:linen'), [524, true, '(+524 Outfitting experience, with the first-time bonus)']);   // PIN MOVED (FIRST-BUDGET): 20 and Outfitting's 504
   assert.deepEqual(await word('garment-149:linen'), [20, false, '(+20 Outfitting experience)'], 'once');
   assert.deepEqual(await word('garment-141:linen'), [20, true, '(+20 Outfitting experience. Cloth bought with silver earns no first-time bonus, so this piece\'s is still yours to earn)'], 'PIN MOVED (WOVEN-PAYS): the bought cloth\'s second - the first laid on none, so the pattern is not made and its first is still owed');
   // in the player's language: the drafts, read when said
@@ -105,7 +106,7 @@ test('CRAFT-FIRST-SHOWN the craft\'s word, from the real Worker\'s answer throug
     const shop = craftXpText(recipeById('garment-141:linen'), { xp: 20, first: true, firstPaid: false }, 'Outfitting');
     assert.equal(shop, tm.formatMessage(fr.get('prof.craft.xpFirstBought'), { xp: 20, profession: 'Outfitting' }));   // PIN MOVED (CLOTH-GEMS): the bought cloth's word
     assert.match(shop, /acheté avec de l’argent/);   // PIN MOVED (WOVEN-PAYS): the wall named silver
-    assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), tm.formatMessage(fr.get('prof.page.craft.xpFirst'), { xp: 20, more: 518, profession: 'Outfitting' }));
+    assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), tm.formatMessage(fr.get('prof.page.craft.xpFirst'), { xp: 20, more: 504, profession: 'Outfitting' }));
   } finally {
     tm.setLocale('en');
   }
@@ -136,7 +137,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     forge: home, workbench: home, loom: home, mason: home, fire: home, jeweller: home, alchemy: home,
   });
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStoresPage(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); drawStationPages(root, draw, kit); };
   const station = (title) => {
     const s = [...root.querySelectorAll('.prof-station')].find((x) => x.querySelector('h3')?.textContent === title);
     assert.ok(s, `the station ${title}`);
@@ -155,23 +156,23 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     const master = new Set(b.querySelector('.prof-master')?.querySelectorAll('p') ?? []);
     return [b.children[0].textContent, [...b.querySelectorAll('p')].filter((p) => !master.has(p)).map((p) => p.textContent)];
   };
-  // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): the first's XP its track's share - Smithing's 500, Outfitting's 518,
-  // Building's 1,832 (each the least that brings its track to Master in Smithing's crafts)
+  const odds = (title) => station(title).querySelector('.quality-boxes').textContent;
+  // the first's XP is its track's share (recipeLaw FIRST_MAKE_SHARE)
   // PIN MOVED (CRAFT-HALL): the real Worker says what the character has made (profState's `made`), so a station says
   // the bonus is still to earn, not the rule (craftXpLine's `owed`)
   const FIRST = (xp, prof, more = 500) => `${xp} ${prof} experience, plus a ${more.toLocaleString('en')} first-time bonus.`;
   // PIN MOVED (CLOTH-GEMS, Professions-Arc 50): with no bought cloth held the loom says the made cloth's 500 (ownSpend)
   // PIN MOVED (WOVEN-PAYS, FIELD BUGS 2026-10-26b): the wall named silver
-  const SHOP = (xp) => `${xp} Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.`;
+  const SHOP = (xp) => `${xp} Outfitting experience, and 504 more the first time you make this piece at this grade from cloth not bought with silver.`;
   try {
     draw();
     // THE LOOM, Outfitting 10: the Weavers' cloth alone says it earns none; a boot's Cured Leather and the leathers the 500
     press('The Loom', 'Clothing', true);
     press('The Loom', 'Straps');
-    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].slice(-2)], ['Linen Straps - rank 0', ['Quality chances: Standard 50% | Fine 40% | Superior 10%. They get better the further your rank (10) is above the recipe\'s (0). Press every stitch on the beat to raise the result one quality.', SHOP(20)]], 'under the odds');   // PIN MOVED (PLAIN-ODDS): the odds said in plain words
+    assert.deepEqual([box('The Loom')[0], odds('The Loom'), box('The Loom')[1].at(-1)], ['Linen Straps - rank 0', '0%Crude50%Standard40%Fine10%Superior0%Masterwork', SHOP(20)]);
     press('The Loom', 'Boots');
     assert.equal(box('The Loom')[0], 'Linen Boots - rank 0');
-    assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 518));
+    assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 504));
     press('The Loom', 'Tools', true);
     press('The Loom', 'Fishing-Net');
     assert.equal(box('The Loom')[1].at(-1), SHOP(20), 'the report\'s Fishing-Net: none, and said');
@@ -180,20 +181,20 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Small Plain Rug - rank 10', SHOP(40)]);
     press('The Loom', 'Leather', true);
     press('The Loom', 'Cuirass');
-    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Leather Cuirass - rank 10', FIRST(40, 'Outfitting', 518)]);
-    // THE ANVIL, Smithing 0: the Iron Dagger's 20 and the 500; the Silver Dagger past the rank, no line
+    assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Leather Cuirass - rank 10', FIRST(40, 'Outfitting', 504)]);
+    // THE ANVIL, Smithing 0: the Iron Dagger's 20 and its first; the Silver Dagger past the rank, no line
     press('The Anvil', 'Dagger');
     assert.deepEqual(box('The Anvil')[0], 'Iron Dagger - rank 0');
     assert.equal(box('The Anvil')[1].filter((p) => / experience/.test(p)).join('|'), FIRST(20, 'Smithing'));
-    press('The Anvil', 'Silver - rank 25', true);
+    press('The Anvil', 'Silver');
     assert.equal(box('The Anvil')[0], 'Silver Dagger - rank 25');
     assert.deepEqual(box('The Anvil')[1].filter((p) => / experience/.test(p)), [], 'a recipe past the rank says no XP');
-    // THE JEWELLER'S BENCH, a jewel on Smithing's track: the odds without the XP, the XP its own line beside the first's
-    press('The Jeweler\'s Bench', 'Silver Ring');
+    // THE JEWELLER'S BENCH, on Jewelcrafting's track: the odds without the XP, the XP its own line beside the first's
+    press('The Jeweler\'s Bench', 'Ring');
     const jewel = box('The Jeweler\'s Bench');
     assert.equal(jewel[0], 'Silver Ring - rank 0');
-    assert.ok(jewel[1].includes('Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (0) is above the recipe\'s (0). Stop every turn where the stone catches the light to raise the result one quality.'), jewel[1].join('|'));
-    assert.equal(jewel[1].at(-1), FIRST(20, 'Smithing'));
+    assert.equal(odds('The Jeweler\'s Bench'), '20%Crude60%Standard20%Fine0%Superior0%Masterwork');
+    assert.equal(jewel[1].at(-1), FIRST(20, 'Jewelcrafting', 2000));
     // THE WORKBENCH, Building 100. PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track takes no more XP -
     // the service credits MIN(earned, PROF_XP_MAX - held), none - so the Staff, the works and a Sculptor's carving say so
     // (it said "5 Building XP, and 500 more", which the Worker never paid); the quarter and the 500 at Building 99, below
@@ -201,7 +202,8 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     press('The Workbench', 'Staff');
     assert.deepEqual([box('The Workbench')[0], box('The Workbench')[1].at(-1)], ['Pine Staff - rank 0', TOP]);
     // THE MASON'S BENCH: the works' first, and a Sculptor's carving
-    assert.ok(station('The Mason\'s Bench').querySelectorAll('p').some((p) => p.textContent === TOP));
+    press('The Mason\'s Bench', 'stone:cut');
+    assert.ok(box('The Mason\'s Bench')[1].includes(TOP));
     press('The Mason\'s Bench', 'Stone Column');
     assert.deepEqual([box('The Mason\'s Bench')[0], box('The Mason\'s Bench')[1].at(-1)], ['Stone Column - a Sculptor\'s', TOP]);
     // THE FIRE: a dish's first, beside the pans' XP
@@ -225,7 +227,8 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     draw();
     press('The Workbench', 'Staff');
     assert.deepEqual([box('The Workbench')[0], box('The Workbench')[1].at(-1)], ['Pine Staff - rank 0', FIRST(5, 'Building', 1832)]);
-    assert.ok(station('The Mason\'s Bench').querySelectorAll('p').some((p) => p.textContent === 'First-time bonus, 1,832 Building experience each: first cut still to earn, first mix still to earn.'));   // PIN MOVED (CRAFT-HALL): each work's own   // PIN MOVED (FIRST-BUDGET): Building's share, each work   // PIN MOVED (VOICE2): experience in a sentence (Voice.md rule 3)
+    press('The Mason\'s Bench', 'stone:cut');
+    assert.ok(box('The Mason\'s Bench')[1].includes(FIRST(140, 'Building', 1832)), box('The Mason\'s Bench')[1].join('|'));
   } finally {
     setProfessionsPages(null);
     root?.remove?.();

@@ -11,6 +11,7 @@ import {
 import { spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
 import { veins, utcDayOfMs, parseNodeKey } from '../../src/net/nodeLaw.js';
 import { MINE_ACT } from '../../src/net/professionLaw.js';
+import { SPAWN_SLOTS } from '../../src/net/toolGifts.js';
 import { rig, tick, NOON, WOODS, GLENUMBRA } from '../gatherRig.mjs';
 
 const SKYRIM = 64;
@@ -69,6 +70,21 @@ for (const [where, x, region] of PLACES) {
     spawnLeft(home);
     assert.deepEqual([spawnsTold(), spawnRollAt(x, 150), heard.at(-1)], [false, null, ['*']], 'the home gone, the day\'s nodes stand again');
     unhear();
+  });
+
+  test(`spawn home ${where}: a roll keeps the Rare spawns its home tells, and one with malformed shares is no roll`, () => {
+    setSpawnHome(null);
+    const home = fakeHome();
+    setSpawnHome(home);
+    const shares = SPAWN_SLOTS.map((slot, i) => (i === 0 ? 10 : 0));
+    const none = SPAWN_SLOTS.map(() => 0);
+    home.onSpawns?.({ t: 'spawns', at: [x, 150], r: [
+      [x, 150, DAY, HALF_HOUR, SEED, ...shares], [x, 151, DAY, HALF_HOUR, SEED, 10], [x, 152, DAY, HALF_HOUR, SEED, ...none],
+      [x, 153, DAY, HALF_HOUR, SEED, ...none.slice(1), 1000],
+    ] });
+    assert.deepEqual(spawnRollAt(x, 150), { x, y: 150, d: DAY, w: HALF_HOUR, seed: SEED, shares });
+    assert.deepEqual([151, 152, 153].map((y) => spawnRollAt(x, y)), [null, null, null]);
+    setSpawnHome(null);
   });
 
   test(`spawn home ${where}: one voucher is asked a roll and kept a while, a refusal is not kept, and a roll the home stops telling drops its voucher (mutants: the page's vouchers)`, async () => {

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { openRealm } from '../../tools/lib/redHome.mjs';
 import { xpForRank } from '../../src/net/professionLaw.js';
+import { MINT_VERSION } from '../../src/net/productRecord.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
 import { worldRoom } from '../../src/net/wire.js';
 import { stationSeatOk } from '../../server/src/homeStationSeat.js';
@@ -38,7 +39,7 @@ async function crafter(/** @type {any} */ realm) {
   give('leather:cured', 1);
   const fee = (/** @type {string} */ f) => x.act('stationFee', { w: hex(0xb000 + ++works), f });
   const craft = (/** @type {any} */ v) =>
-    realm.S.call('/v1/prof/craft', { character: x.id, recipe: 'longsword:steel', rid: `seat-${String(++works).padStart(6, '0')}`, ...(v ? { v } : {}) }, who.secret);
+    realm.S.call('/v1/prof/craft', { character: x.id, recipe: 'longsword:steel', mint: MINT_VERSION, rid: `seat-${String(++works).padStart(6, '0')}`, ...(v ? { v } : {}) }, who.secret);
   return { x, fee, craft };
 }
 

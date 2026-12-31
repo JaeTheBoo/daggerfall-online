@@ -20,33 +20,6 @@
     ]
   },
   {
-    "name": "MASTER-ART-two-effects",
-    "file": "src/net/masterLaw.js",
-    "old": "export const MASTER_PROCS_MAX = 1;",
-    "new": "export const MASTER_PROCS_MAX = 2;",
-    "tests": [
-      "test/net/masterart_law.test.js"
-    ]
-  },
-  {
-    "name": "MASTER-ART-bows-dropped",
-    "file": "src/net/masterLaw.js",
-    "old": "  'bow',\n  'plate',",
-    "new": "  'plate',",
-    "tests": [
-      "test/net/masterart_law.test.js"
-    ]
-  },
-  {
-    "name": "MASTER-ART-wand-let-in",
-    "file": "src/net/masterLaw.js",
-    "old": "&& rollsQuality(r) && wearableItem(shapeOf(r));",
-    "new": "&& rollsQuality(r);",
-    "tests": [
-      "test/net/masterart_law.test.js"
-    ]
-  },
-  {
     "name": "MASTER-ART-count-at-most",
     "file": "src/net/masterLaw.js",
     "old": "keys.length !== MASTER_LINES) return 'count';",
@@ -62,16 +35,6 @@
     "new": "if (new Set(keys).size < 0) return 'twice';",
     "tests": [
       "test/net/masterart_law.test.js"
-    ]
-  },
-  {
-    "name": "MASTER-ART-effects-unread",
-    "file": "src/net/masterLaw.js",
-    "old": "> MASTER_PROCS_MAX) return 'procs';",
-    "new": "> MASTER_PROCS_MAX + 1) return 'procs';",
-    "tests": [
-      "test/net/masterart_law.test.js",
-      "test/net/masterart_service.test.js"
     ]
   },
   {
@@ -123,7 +86,7 @@
   {
     "name": "MASTER-ART-record-bound-512",
     "file": "src/net/productRecord.js",
-    "old": "export const PRODUCT_RECORD_MAX = 704;",
+    "old": "export const PRODUCT_RECORD_MAX = 1088;",
     "new": "export const PRODUCT_RECORD_MAX = 512;",
     "tests": [
       "test/net/masterart_law.test.js",
@@ -133,8 +96,8 @@
   {
     "name": "MASTER-ART-record-without-lines",
     "file": "src/net/productRecord.js",
-    "old": "    ...(l == null ? {} : { l }),\n  }; // PROF9: a dish's hand; CRAFT-PROCS: the mint's version; MASTER-ART: a Master's lines",
-    "new": "  }; // PROF9: a dish's hand; CRAFT-PROCS: the mint's version; MASTER-ART: a Master's lines",
+    "old": "    ...(l == null ? {} : { l }),",
+    "new": "    ",
     "tests": [
       "test/net/masterart_law.test.js",
       "test/net/masterart_service.test.js"
@@ -152,8 +115,8 @@
   {
     "name": "MASTER-ART-rare-roll-over-the-lines",
     "file": "src/systems/smithItems.js",
-    "old": "    if (!master && eff.rarity && rarityEligible(item)) {",
-    "new": "    if (eff.rarity && rarityEligible(item)) {",
+    "old": "    if (!master && !gemCraft && eff.rarity && rarityEligible(item)) {",
+    "new": "    if ( !gemCraft && eff.rarity && rarityEligible(item)) {",
     "equivalent": true,
     "why": "rarityEligible refuses a piece that already wears a tier (LR4: one roll per item), so the Master's lines laid first keep the Rare roll off by that law too; the guard says it where it acts",
     "tests": [
@@ -162,20 +125,10 @@
     ]
   },
   {
-    "name": "MASTER-ART-pieces-without-lines",
-    "file": "src/systems/smithItems.js",
-    "old": "version: mintVersionOf(p.record), lines: masterLinesOf(p.record) }",
-    "new": "version: mintVersionOf(p.record) }",
-    "tests": [
-      "test/net/masterart_service.test.js",
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
     "name": "MASTER-ART-law-count-unread",
     "file": "src/systems/item/itemLaw.js",
-    "old": "if (item.quality !== MASTERWORK || body.length !== MASTER_LINES || procs.length",
-    "new": "if (item.quality !== MASTERWORK || body.length > MASTER_LINES || procs.length",
+    "old": "body.length !== MASTER_LINES ||",
+    "new": "body.length > MASTER_LINES ||",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
@@ -183,8 +136,8 @@
   {
     "name": "MASTER-ART-law-quality-unread",
     "file": "src/systems/item/itemLaw.js",
-    "old": "if (item.quality !== MASTERWORK || body.length !== MASTER_LINES || procs.length",
-    "new": "if (body.length !== MASTER_LINES || procs.length",
+    "old": "if (item.quality !== MASTERWORK || body.length",
+    "new": "if (body.length",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
@@ -201,8 +154,8 @@
   {
     "name": "MASTER-ART-law-enchantment-let-through",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (Array.isArray(item.enchantments) && item.enchantments.length) out.push('enchantments');",
-    "new": "  if (Array.isArray(item.enchantments) && item.enchantments.length > 1) out.push('enchantments');",
+    "old": "  if (firstOwnRow(item)) out.push('enchantments');\n  return out;",
+    "new": "  return out;",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
@@ -210,8 +163,8 @@
   {
     "name": "MASTER-ART-law-no-master-branch",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  if (isMasterWork(item)) return [...out, ...masterFindings(item, body, procs, techs, gems)];",
-    "new": "  if (isMasterWork(item) && false) return [...out, ...masterFindings(item, body, procs, techs, gems)];",
+    "old": "  if (isMasterWork(item)) return [...out, ...masterFindings(item, body, techs, gems)];",
+    "new": "  if (isMasterWork(item) && false) return [...out, ...masterFindings(item, body, techs, gems)];",
     "tests": [
       "test/net/masterart_law.test.js",
       "test/net/masterart_service.test.js"
@@ -220,8 +173,8 @@
   {
     "name": "MASTER-ART-judge-lines-unread",
     "file": "server-account/src/judge.js",
-    "old": "&& (piece.l === undefined || piece.l === recordLines(row.record));",
-    "new": "&& (piece.l === undefined || piece.l !== '');",
+    "old": "      && (piece.l === undefined || piece.l === recordLines(row.record))   // MASTER-ART: a Master's lines are its record's",
+    "new": "      && (piece.l === undefined || piece.l !== '')   // MASTER-ART: a Master's lines are its record's",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -229,8 +182,8 @@
   {
     "name": "MASTER-ART-maker-takes-a-legendary",
     "file": "src/systems/enchanting.js",
-    "old": "if (item?.rarity === 'legendary') return null;",
-    "new": "if (item?.rarity === 'artifact') return null;",
+    "old": "  const given = legendaryById(item.legendary)?.enchantment;\n  const isGiven = !!given && ",
+    "new": "  const given = legendaryById(item.legendary)?.enchantment;\n  const isGiven = ",
     "tests": [
       "test/net/masterart_law.test.js"
     ]
@@ -338,8 +291,8 @@
   {
     "name": "MASTER-ART-box-ready-two-lines",
     "file": "src/ui/professions/masterBox.js",
-    "old": "    masterChoiceRefusal(r, picks) === null &&",
-    "new": "    masterChoiceRefusal(r, picks) !== 'procs' &&",
+    "old": "    masterChoiceRefusal(r, gems, picks) === null &&",
+    "new": "    masterChoiceRefusal(r, gems, picks) !== 'procs' &&",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]
@@ -347,17 +300,8 @@
   {
     "name": "MASTER-ART-box-catalysts-unread",
     "file": "src/ui/professions/masterBox.js",
-    "old": "    needs.every((c) => c.have >= c.need) &&",
-    "new": "    needs.every((c) => c.have >= 0) &&",
-    "tests": [
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "MASTER-ART-box-shared-key-unread",
-    "file": "src/ui/professions/masterBox.js",
-    "old": "    have: Math.max(0, workOf(book, i.key) - cat(i.key)),",
-    "new": "    have: Math.max(0, workOf(book, i.key) - 0 * cat(i.key)),",
+    "old": "needs.every(({ need, have }) => have >= need) &&",
+    "new": "",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]
@@ -376,15 +320,6 @@
     "file": "src/scenes/professionsHost.js",
     "old": "seat, ...more, pay: press.pay, payAt }, profMintCraft);",
     "new": "seat, pay: press.pay, payAt }, profMintCraft);",
-    "tests": [
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "MASTER-ART-loom-unwired",
-    "file": "src/ui/professions/profPages.js",
-    "old": "drawMasterBox(box, kit, r, { station: 'loom', book, state: _loom, free, rerender, name: p.name, go: (lines) => p.craft(r.id, { clean: false, dye, master: lines }), show: (res) => showMade(_loom, [res]) });",
-    "new": "void 0;",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]
@@ -420,8 +355,8 @@
   {
     "name": "AUDIT-HB1-row-keeps-the-keys",
     "file": "server-account/src/masterWork.js",
-    "old": "JSON.stringify(signed), seed, nowS, nonce];",
-    "new": "JSON.stringify(lines), seed, nowS, nonce];",
+    "old": "    JSON.stringify(signed),\n    seed,\n    nowS,",
+    "new": "    JSON.stringify(lines),\n    seed,\n    nowS,",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -456,17 +391,17 @@
   {
     "name": "AUDIT-HB1-bound-640",
     "file": "src/net/productRecord.js",
-    "old": "export const PRODUCT_RECORD_MAX = 704;",
-    "new": "export const PRODUCT_RECORD_MAX = 640;",
+    "old": "export const PRODUCT_RECORD_MAX = 1088;",
+    "new": "export const PRODUCT_RECORD_MAX = 960;",
     "tests": [
-      "test/net/masterart_law.test.js"
+      "test/net/gemcraft_piece.test.js"
     ]
   },
   {
     "name": "AUDIT-HB2-plain-record-let-through",
     "file": "server-account/src/judge.js",
-    "old": "&& (piece.l === undefined || piece.l === recordLines(row.record));",
-    "new": "&& (piece.l === undefined || recordLines(row.record) === '' || piece.l === recordLines(row.record));",
+    "old": "      && (piece.l === undefined || piece.l === recordLines(row.record))   // MASTER-ART: a Master's lines are its record's",
+    "new": "      && (piece.l === undefined || recordLines(row.record) === '' || piece.l === recordLines(row.record))   // MASTER-ART: a Master's lines are its record's",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -492,17 +427,8 @@
   {
     "name": "AUDIT-HB4-box-goods-unread",
     "file": "src/ui/professions/masterBox.js",
-    "old": "    (goods.every((g) => g.have >= g.n) || goodsFromRaw(r, book, goods));",
-    "new": "    (true || goodsFromRaw(r, book, goods));",
-    "tests": [
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-HB4-box-stand-in-goods",
-    "file": "src/ui/professions/masterBox.js",
-    "old": "  return recipeInputs(r).map((/** @type {any} */ i) => ({",
-    "new": "  return recipeInputs(r, { heartwood: true }).map((/** @type {any} */ i) => ({",
+    "old": "(goods.every(({ n, have }) => have >= n) || goodsFromRaw(r, book, gems))",
+    "new": "true",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]
@@ -546,8 +472,8 @@
   {
     "name": "AUDIT-HB6-box-catalyst-asks-the-good",
     "file": "src/ui/professions/masterBox.js",
-    "old": "    need: c.n,",
-    "new": "    need: c.n + (c.key === 'gem:pearl' ? 1 : 0),",
+    "old": "      need: n,",
+    "new": "      need: n + (c.key === 'gem:pearl' ? 1 : 0),",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]

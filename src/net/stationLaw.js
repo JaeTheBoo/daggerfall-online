@@ -4,7 +4,7 @@
 // batch. A work the service refuses gets a signed refusal, and the home refunds the fee once on it. Both signatures use
 // a key derived from the vault's key, kept apart from its other uses by the derivation's own words.
 import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE, JEWEL_FEE, LOOM_FEE, MASON_FEE, WORKBENCH_FEE, smeltRecipe, trackOf } from './professionLaw.js';
-import { recipeById } from './recipeLaw.js';
+import { SOCKET_KIT_KIND, recipeById } from './recipeLaw.js';
 import { countGold } from './realm/homeChange.js';
 import { REALM_LETTER_TEMPLATE } from './realm/realmGoldLaw.js';
 import { sameSig, vaultSigned } from './realm/vaultSigning.js';
@@ -68,6 +68,7 @@ export function workStation(kind, b) {
   const r = recipeById(b?.recipe);
   if (!r) return null;
   if (kind === 'temper') return trackOf(r.profession) === 'outfitting' ? 'loom' : 'forge';
+  if (r.kind === SOCKET_KIT_KIND) return null; // a Socket Kit asks no fee, as a try by hand asks none
   if (kind === 'craft' || kind === 'master') {
     const p = /** @type {string} */ (r.profession ?? 'smithing');
     return Object.hasOwn(CRAFT_STATIONS, p) ? CRAFT_STATIONS[/** @type {keyof typeof CRAFT_STATIONS} */ (p)] : null;

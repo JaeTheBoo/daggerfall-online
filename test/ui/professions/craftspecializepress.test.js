@@ -10,7 +10,8 @@ import { standService, T0, sessionStorageOf } from '../../accountDb.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
 import { createProfBook } from '../../../src/net/profBook.js';
 import { professionName, xpForRank } from '../../../src/net/professionLaw.js';
-import { setProfessionsPages, drawProfessionsPage, resetProfPages } from '../../../src/ui/professions/profPages.js';
+import { setProfessionsPages, resetProfPages } from '../../../src/ui/professions/profPages.js';
+import { drawProfessionsPage } from '../../../src/ui/professions/professionsPage.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
 
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
@@ -48,7 +49,7 @@ async function stood(ranks) {
   /** Opens the page on `profession`'s row. */
   const open = (profession) => {
     draw();
-    [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-row') && b.textContent.startsWith(professionName(profession))).onclick();
+    [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-tile') && b.textContent.startsWith(professionName(profession))).onclick();
     draw();
   };
   const press = () => root.querySelector('.prof-specialize');

@@ -157,11 +157,12 @@ test('effects: a verdict the server rolled stands in the chain\'s own reflection
   assert.equal(applySpell(ROT, 5, target, sinks, () => 0, caster)?.reflected, 1, 'with no verdict the chain rolls its own');
 });
 
-test('gs wire: a foe spell\'s harm carries the server\'s reflection verdict as 0 or 1, and no other harm carries one', () => {
+test('gs wire: a foe spell\'s harm carries the server\'s reflection verdict as 0, 1 or 2, and no other harm carries one', () => {
   assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3, rf: 1 })?.rf, 1);
   assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3, rf: 0 })?.rf, 0);
   assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3 })?.rf, undefined);
-  assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3, rf: 2 }), null);
+  assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3, rf: 2 })?.rf, 2, 'the Reflect gem\'s');
+  assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, sp: SHOCK, sl: 3, rf: 3 }), null);
   assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 0, bk: 0, bh: 7, sl: 3, rf: 1 }), null, 'not on a seat\'s own spell turned back');
   assert.equal(readGsHarm({ t: 'harm', i: 1, dmg: 4, rf: 1 }), null, 'nor on a blow');
 });

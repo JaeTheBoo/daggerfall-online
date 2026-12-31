@@ -9,6 +9,8 @@ import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
 import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
+import { HAND_MATERIAL_MAX, HAND_TEMPLATE_MAX } from './bossBlowLaw.js';
+import { HAND_ID, readHitHand } from './gsHand.js';
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
@@ -62,10 +64,6 @@ export const GS_SPELL_INDEX_MAX = 4096;
 export const GS_SHOT_ID_MAX = 0xffff;
 /** The longest draw a shot may claim, in ms. The server holds it to what its own clock saw since the seat's last shot. */
 export const GS_SHOT_DRAW_MS_MAX = 60_000;
-/** The highest weapon template a shot names. */
-const SHOT_TEMPLATE_MAX = 1000;
-/** The highest material a shot's bow names. */
-const SHOT_MATERIAL_MAX = 15;
 /** How far an aim may stand from a unit length and still be read: it is normalised. */
 const AIM_LENGTH_SLACK = 0.25;
 /** The longest technique id a shot names. The server judges the id against the seat's bow. */
@@ -82,10 +80,10 @@ export const GS_VIT_MOST = 1_000_000;
  * The client's damage door (characters/playerEntity.js hurtPlayer) as a report claims it. Each registry of guards is
  * named by its damage modifier's name and has the code of its place here, from 1. A claim is `[w, code, n]`: the word
  * of the blow, then a registry and the points it kept off, Shield and the points its pool took, an evasion and the
- * registry that evaded, a death save and its registry, or the guild's mercy (n 0).
+ * registry that evaded, a death save and its registry, the guild's mercy (n 0), or the points Long Fuse holds back.
  */
 export const GS_GUARD_REGISTRIES = Object.freeze(['lootPowers', 'sigilSets', 'martialPowers', 'firmament', 'arcanePowers']);
-export const GS_DOOR_STEP = Object.freeze({ shield: 6, evade: 7, save: 8, mercy: 9 });
+export const GS_DOOR_STEP = Object.freeze({ shield: 6, evade: 7, save: 8, mercy: 9, fuse: 10 });
 /** The most claims one report carries. */
 export const GS_VIT_CLAIMS_MAX = 32;
 
@@ -210,31 +208,6 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.fl === 1) Object.assign(number, { fl: /** @type {1} */ (1) });
   if (frame.qk === 1) Object.assign(number, { qk: /** @type {1} */ (1) });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
-}
-
-/**
- * @typedef {{ w: [number, number], u?: string } | { bare: true }} GsHand
- * The piece a melee swing struck with, as the page holds it at the blow: `w` its `[template, material]` and `u` its
- * id where it has one, or `bh` 1 for the bare hand (a fist, the wraps, the beast's claws). The server rolls the blow
- * with that piece where the record's pack holds it (game-server/src/seatHand.js).
- */
-
-/** A hit's hand part: undefined where it names none, null where it is malformed. @returns {GsHand|null|undefined} */
-function readHitHand(/** @type {any} */ frame) {
-  if (frame.w == null && frame.u == null && frame.bh == null) return undefined;
-  if (frame.bh != null) return frame.bh === 1 && frame.w == null && frame.u == null ? { bare: true } : null;
-  const w = frame.w;
-  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
-  if (frame.u != null && !(typeof frame.u === 'string' && ITEM_ID.test(frame.u))) return null;
-  return frame.u != null ? { w: [w[0], w[1]], u: frame.u } : { w: [w[0], w[1]] };
-}
-
-/** A melee `hit` frame's hand part for the piece `blade` the page's swing struck with (readHitHand): none for a piece
- *  the wire cannot name, which the server then rolls on the record's own hand. */
-export function hitHand(/** @type {any} */ blade) {
-  if (!blade) return { bh: 1 };
-  if (!count(blade.templateIndex) || blade.templateIndex > SHOT_TEMPLATE_MAX || !count(blade.material ?? 0) || (blade.material ?? 0) > SHOT_MATERIAL_MAX) return {};
-  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };
 }
 
 /** The ways a swing strikes (combat/playerWeapon.js SWING_MODS), each by its place here: a `hit` frame's `sw`. */
@@ -557,14 +530,15 @@ const strikeDamages = (/** @type {unknown} */ ss) =>
  * The server's verdict on this player's blow: the foe `i` (`xs`: a rest's encounter), `d` the damage that reached its
  * health (0 a miss; the damage rolled where the blow's own strike spell felled the foe), `no` a blow refused, `pz` the
  * blade's dose spent, and `q` the `hit`'s number, `sh` the `shot`'s or `sp` the `cast`'s. The roll may say `cr`, its
- * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
+ * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. A hit of a technique that
+ * acts by itself names no number: `zh` 1 is its first on that foe, and 2 a later one. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, zh?: 1|2, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  if (!strikeDamages(frame.ss)) return null;
+  if (!strikeDamages(frame.ss) || !(frame.zh == null || frame.zh === 1 || frame.zh === 2)) return null;
   const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}), ...(frame.ss != null ? { ss: [...frame.ss] } : {}) };
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.zh != null ? { zh: frame.zh } : {}), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
 /** The longest power name a follow-up's number is told with. */
@@ -671,25 +645,25 @@ export const GS_FOE_CAST_ON_MAX = 16;
 
 /**
  * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
- * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
- * Reflection onto its caster, and names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
+ * SPELLS.STD, and the held foes `on` its area met. With `rf` the spell turned back onto its caster, 1 off this
+ * player's Spell Reflection and 2 off the gem of Reflect, and it names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
  * held foes its area met besides, if any. With `me` 1 the caster cast it on itself, and it names none. The server
  * lands it from its own copy's spells. Null when malformed.
- * @returns {{ i: number, sp: number, on: number[], rf?: true, ab?: true, me?: true }|null}
+ * @returns {{ i: number, sp: number, on: number[], rf?: 1|2, ab?: true, me?: true }|null}
  */
 export function readGsFoeCast(/** @type {any} */ frame) {
   if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
-  if (frame.rf != null && frame.rf !== 1) return null;
+  if (frame.rf != null && frame.rf !== 1 && frame.rf !== 2) return null;
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
-  if (frame.rf === 1 && on.length) return null;
+  if (frame.rf != null && on.length) return null;
   // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe, turned off nobody and
   // was drunk by nobody
   if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null && frame.ab == null)) return null;
   if (frame.me === 1) return { i: frame.i, sp: frame.sp, on: [], me: /** @type {true} */ (true) };
   if (frame.ab != null && (frame.ab !== 1 || frame.rf != null)) return null;
   if (frame.ab === 1) return { i: frame.i, sp: frame.sp, on: on.slice(), ab: /** @type {true} */ (true) };
-  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
+  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf ? { rf: /** @type {1|2} */ (frame.rf) } : {}) };
 }
 
 /** A rider's charge into held foe `i` (`charge`): the page names the foe its mount ran into, and the server rolls the blow. Null when malformed. */
@@ -781,8 +755,6 @@ export function carriedPart(/** @type {any} */ spell) {
 
 /** No pack holds this many pieces. */
 export const GS_PACK_MAX = 0xffff;
-/** A valuable piece's id (itemLaw.js ITEM_UID_RE). */
-const ITEM_ID = /^[0-9a-f]{16}$/;
 
 /**
  * @typedef {{ u: string, s: number } | { p: number, s: number }} GsUsed
@@ -793,7 +765,7 @@ const ITEM_ID = /^[0-9a-f]{16}$/;
 /** A used item's `it` part: its id, else its place in `items`, and its spell's index. Null for a piece not in the pack. */
 export function usedPart(/** @type {any[]|null|undefined} */ items, /** @type {any} */ item, /** @type {any} */ spell) {
   if (!item || !(count(spell?.index) && spell.index < GS_SPELL_INDEX_MAX)) return null;
-  if (typeof item.uid === 'string' && ITEM_ID.test(item.uid)) return { u: item.uid, s: spell.index };
+  if (typeof item.uid === 'string' && HAND_ID.test(item.uid)) return { u: item.uid, s: spell.index };
   const place = Array.isArray(items) ? items.indexOf(item) : -1;
   return place >= 0 && place < GS_PACK_MAX ? { p: place, s: spell.index } : null;
 }
@@ -801,7 +773,7 @@ export function usedPart(/** @type {any[]|null|undefined} */ items, /** @type {a
 /** A cast's `it` part as the server takes it, or null: an id or a place, never both, and the spell's index. @returns {GsUsed|null} */
 function readUsed(/** @type {any} */ part) {
   if (!part || typeof part !== 'object' || !(count(part.s) && part.s < GS_SPELL_INDEX_MAX) || (part.u == null) === (part.p == null)) return null;
-  if (part.u != null) return typeof part.u === 'string' && ITEM_ID.test(part.u) ? { u: part.u, s: part.s } : null;
+  if (part.u != null) return typeof part.u === 'string' && HAND_ID.test(part.u) ? { u: part.u, s: part.s } : null;
   return count(part.p) && part.p < GS_PACK_MAX ? { p: part.p, s: part.s } : null;
 }
 
@@ -944,7 +916,7 @@ export function readGsShot(/** @type {any} */ frame) {
   if (Math.abs(len - 1) > AIM_LENGTH_SLACK) return null;
   if (!finite(frame.dr) || frame.dr < 0) return null;
   const w = frame.w;
-  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
+  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > HAND_TEMPLATE_MAX || !count(w[1]) || w[1] > HAND_MATERIAL_MAX) return null;
   const technique = frame.tc == null ? null : readShotTechnique(frame.tc);
   if (frame.tc != null && !technique) return null;
   // `on`: the held foe a shaft met, where the server has no ground to fly one over; never a Volley's fall, and
@@ -1057,11 +1029,11 @@ export const GS_HARM_ARMOUR_MAX = 100_000;
 const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1|2, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, armourTimes?: number, dodging?: string, blocked?: true }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
- * miss) and `armourTimes` its size before armour, `far` (it did not reach), `mh` (each monster hit that set off its
+ * miss) and `armourTimes` its size before armour, `blocked` (this player's shield blocked it), `far` (it did not reach), `mh` (each monster hit that set off its
  * rider), `pt` (its blade's poison) and `bp` (the body part, or -1). A shaft has `arrow`, and `ra` when it is the
- * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and
+ * player's. A spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection, 2 for the gem's) or `bk` and
  * `bh` (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
@@ -1088,7 +1060,8 @@ export function readGsHarm(/** @type {any} */ frame) {
   const dodging = frame.dw != null ? { dodging: DODGING_BY_CODE.get(frame.dw) } : {};
   if (frame.ar != null && !(count(frame.ar) && frame.ar >= 1 && frame.ar <= GS_HARM_ARMOUR_MAX)) return null;
   const armour = frame.ar != null ? { armourTimes: 1 + frame.ar / 100 } : {};
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour };
+  const blocked = frame.bl === 1 ? { blocked: /** @type {true} */ (true) } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging, ...armour, ...blocked };
 }
 
 /** A list of what lingers as a frame carries it: `[code, rounds]`, each code once. */
@@ -1138,7 +1111,7 @@ export function readGsFx(/** @type {any} */ frame) {
 function doorClaim(/** @type {unknown} */ claim) {
   if (!Array.isArray(claim) || claim.length !== 3 || !(count(claim[0]) && claim[0] < VIT_WORD_MAX)) return false;
   const [, code, n] = claim;
-  if (!Number.isInteger(code) || code < 1 || code > GS_DOOR_STEP.mercy) return false;
+  if (!Number.isInteger(code) || code < 1 || code > GS_DOOR_STEP.fuse) return false;
   if (code === GS_DOOR_STEP.mercy) return n === 0;
   if (code === GS_DOOR_STEP.evade || code === GS_DOOR_STEP.save) return Number.isInteger(n) && n >= 1 && n <= GS_GUARD_REGISTRIES.length;
   return finite(n) && n > 0 && n < GS_VIT_MOST;
@@ -1249,11 +1222,11 @@ export function readGsPick(/** @type {any} */ frame) {
 /** A harm's spell fields, `{}` for a blow that carries none, or null for a malformed one. */
 function harmSpell(/** @type {any} */ frame) {
   const own = frame.bk != null || frame.bh != null;
-  if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;
+  if (frame.rf != null && (frame.sp == null || ![0, 1, 2].includes(frame.rf))) return null;
   if (frame.sp == null && !own) return {};
   if (frame.sp != null && own) return null;
   if (!(count(frame.sl) && frame.sl >= 1 && frame.sl <= FOE_LEVEL_MAX)) return null;
-  const rf = frame.rf != null ? { rf: /** @type {0|1} */ (frame.rf) } : {};
+  const rf = frame.rf != null ? { rf: /** @type {0|1|2} */ (frame.rf) } : {};
   if (frame.sp != null) return count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX ? { sp: frame.sp, sl: frame.sl, ...rf } : null;
   return count(frame.bk) && frame.bk < GS_BOOK_MAX && uint32(frame.bh) ? { bk: frame.bk, bh: frame.bh, sl: frame.sl } : null;
 }

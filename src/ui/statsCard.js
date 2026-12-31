@@ -19,6 +19,7 @@ import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEM
 import { savingChance, wardChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
 import { countsAsText } from './attributeText.js';
 import { RESIST_SAVE_POINTS } from '../systems/loot/lineWorth.js';
+import { wornArmourCost } from '../systems/loot/lootPowers.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -359,11 +360,24 @@ export function buildStatsPage(entity, repaint, opts = {}) {
       t('stats.defence.graze', 'Graze'),
       `${one(s.graze)}%`,
       t(
-        'stats.defence.grazeTip',
-        'The chance that a foe\u2019s blow that hits you only grazes you, for half its damage.',
+        'stats.defence.grazeDealsTip',
+        'The chance that a foe\u2019s blow that hits you only grazes you. A graze deals {share}% of its damage.',
+        { share: s.grazeDeals },
       ),
     ),
   );
+  const armourCost = wornArmourCost(entity);
+  if (armourCost > 0)
+    def.append(
+      row(
+        t('stats.defence.spellCost', 'Spell cost'),
+        `+${tenth(armourCost)}%`,
+        t(
+          'stats.defence.spellCostTip',
+          'The magicka your armor adds to your spells. A plate piece adds 3%, a chain piece 1.5%, and leather nothing.',
+        ),
+      ),
+    );
   if (s.avoidHit)
     def.append(
       row(

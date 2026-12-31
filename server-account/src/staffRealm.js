@@ -53,7 +53,7 @@ import {
 } from './realm.js';
 import { marketRemove } from './market.js';
 import { balanceOf } from './marks.js';
-import { possessedItemLists, ledgerKeyOf, ledgerPrintOf, wealthOf } from './judge.js';
+import { possessedItemLists, ledgerKeyOf, ledgerPiecesOf, ledgerPrintOf, wealthOf } from './judge.js';
 import { SEIZED, ownCopiesLiftable, ownCopyLiftSteps } from './ledger.js'; // COPY-LIFT: a keep's lift, the ledger's law
 import { budgetConfig, bandOf } from './budget.js';
 import { progressConfig } from './progress.js';
@@ -376,6 +376,12 @@ export function takeOut(node, piece) {
   return false;
 }
 
+/** What the ledger saw under `key` in an item: the item's own print, or a gem's that is set in it. Undefined where it is
+ *  under neither. @param {any} it @param {string} key */
+const printUnder = (it, key) => ledgerPiecesOf(it).find((piece) => piece.key === key)?.fp;
+/** Whether an item, or a gem set in it, is the one the ledger follows by `key`. @param {any} it @param {string} key */
+const isUnderKey = (it, key) => printUnder(it, key) !== undefined;
+
 /**
  * AUDIT FB1025i F1: EVERY COPY OF THE MARKED PIECES A SAVE HOLDS, WHEREVER IT LIES - by ledger key, the record's own
  * lists first and in their order (possessedItemLists: a keep keeps one of them), then whatever else the save's tree
@@ -389,13 +395,14 @@ export function copiesOfKeys(save, keySet) {
   const seen = new Set();
   const note = (/** @type {any} */ it, /** @type {boolean} */ inList) => {
     if (seen.has(it)) return;
-    const k = ledgerKeyOf(it);
-    if (!k || !keySet.has(k)) return;
-    seen.add(it);
-    const e = out.get(k) ?? { all: [], listed: 0 };
-    e.all.push(it);
-    if (inList) e.listed++;
-    out.set(k, e);
+    for (const { key } of ledgerPiecesOf(it)) {
+      if (!keySet.has(key)) continue;
+      seen.add(it);
+      const e = out.get(key) ?? { all: [], listed: 0 };
+      e.all.push(it);
+      if (inList) e.listed++;
+      out.set(key, e);
+    }
   };
   for (const list of possessedItemLists(save)) for (const it of list) note(it, true);
   const walk = (/** @type {any} */ node) => {
@@ -1216,7 +1223,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     // AUDIT FB1025i F6: the print each key's ledger row holds - the piece the ledger saw - and the copy a keep keeps
     const prints = keep ? await rowPrints(db, keys) : new Map();
     const keptOf = (/** @type {string} */ k, /** @type {any[]} */ all) =>
-      all.find((it) => ledgerPrintOf(it) === prints.get(k)) ?? all[0];
+      all.find((it) => printUnder(it, k) === prints.get(k)) ?? all[0];
     const found = copiesOfKeys(save, keySet); // AUDIT FB1025i F1: every copy the save holds, wherever it lies
     let held = 0,
       listed = 0;
@@ -1235,7 +1242,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       ? await ownCopiesLiftable(
           db,
           row.id,
-          asked.map(([key, e]) => ({ key, fp: ledgerPrintOf(keptOf(key, e.all)) })),
+          asked.map(([key, e]) => ({ key, fp: printUnder(keptOf(key, e.all), key) })),
         )
       : []; // and the copies it lifts
     const binKeys = keep ? lifts : keys; // AUDIT FB1025i F5: a keep empties the chests of a piece it lifts alone
@@ -1385,12 +1392,12 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     const lists = possessedItemLists(save);
     if (!at && typeof body.key === 'string') {
       for (let li = 0; li < lists.length && !at; li++) {
-        const ii = lists[li].findIndex((it) => ledgerKeyOf(it) === body.key);
+        const ii = lists[li].findIndex((it) => isUnderKey(it, body.key));
         if (ii >= 0) at = [li, ii];
       }
     }
     const piece = at ? lists[at[0]]?.[at[1]] : null;
-    if (!at || !piece || typeof piece !== 'object' || (typeof body.key === 'string' && ledgerKeyOf(piece) !== body.key))
+    if (!at || !piece || typeof piece !== 'object' || (typeof body.key === 'string' && !isUnderKey(piece, body.key)))
       return early('staff-no-piece');
     const key = ledgerKeyOf(piece);
     // THE LEDGER'S TRAIL (trailOf), and whether this record carries a copy mark of its own on the key (Put back keeps one)

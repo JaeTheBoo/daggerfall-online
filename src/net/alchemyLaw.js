@@ -26,6 +26,7 @@
 import { POTION_RECIPES, potionRecipeKey, potionKeyFromCauldron } from '../systems/potionRecipes.js'; // DFU's twenty, one home (law 1)
 import { TIER_RANKS, topTierOf, JOURNEYMAN_RANK, PROF_RANK_MAX, ingredientKeys, keyTemplate } from './professionLaw.js';
 import { craftXp, jewelPoints, firstCraftPays, brewFirstPays } from './recipeLaw.js'; // AUDIT PROF12 E2: a disenchant's XP the piece's recipe's; FIRST-BUDGET: a brew's first, the discovery law's
+import { MAIL_PIECE_TEMPLATES, RRI_TEMPLATES } from '../systems/roleplayRealismItems/rriItems.js'; // the armour and weapons the anvil and the loom make past DFU's
 import TEMPLATES_JSON from '../characters/itemTemplates.json' with { type: 'json' }; // DFU's ItemTemplates.txt verbatim - each template's enchantment budget
 
 // ─── THE BREW (9.3) ──────────────────────────────────────────────────
@@ -217,13 +218,18 @@ export const brewXp = (potion, rank) => craftXp(potion.tier, rank);
 
 // ─── DISENCHANTING (9.3) ─────────────────────────────────────────────
 
-/** DFU's enchantment budget by template (itemTemplates.json `enchantmentPoints`): a template the table does not hold (the
- *  port's own 600-699 and Foraging's tools) carries none. */
-const POINTS = new Map(/** @type {any[]} */ (TEMPLATES_JSON).map((t) => [t.index, Number(t.enchantmentPoints) || 0]));
+/** Each template's enchantment budget (`enchantmentPoints`): DFU's own, and the mail, Brigandine and weapons crafted past
+ *  them. A template neither table holds (the port's own 600-699 and Foraging's tools) carries none. */
+const POINTS = new Map(
+  /** @type {any[]} */ ([...TEMPLATES_JSON, ...RRI_TEMPLATES, ...MAIL_PIECE_TEMPLATES]).map((t) => [
+    t.index,
+    Number(t.enchantmentPoints) || 0,
+  ]),
+);
 export const templatePoints = (templateIndex) => POINTS.get(templateIndex) ?? 0;
 /**
  * THE POINTS A PIECE CARRIED (9.3: "one per 100 enchantment points it carried"). DECIDED: the budget the piece itself
- * carries to DFU's item maker - its DFU template's (GetItemEnchantmentPower's base), a piece of jewellery its own (PROF10's
+ * carries to DFU's item maker - its template's (GetItemEnchantmentPower's base), a piece of jewellery its own (PROF10's
  * metal and gem shares, jewelPoints, by its hand) - what the service knows of it from its record, never the client's word.
  * The metal's multiplier DFU lays on a weapon's or armour's budget is the item maker's (enchanting.js), and not laid on
  * here: an Essence is the form's, the metal's worth its quality's. A recipe's piece the table holds no budget for (a dish,
@@ -232,7 +238,7 @@ export const templatePoints = (templateIndex) => POINTS.get(templateIndex) ?? 0;
 export function piecePoints(r, hand = null) {
   if (!r) return 0;
   const base = templatePoints(r.templateIndex);
-  return r.kind === 'jewel' ? jewelPoints(r, base, hand) : base;
+  return r.kind === 'jewel' ? jewelPoints(r, base, hand, { essence: true }) : base;
 }
 /** A hundred points an Essence (9.3); a Disenchanter's twice (3.3: "Arcane Essence x2"). */
 export const ESSENCE_POINTS = 100;

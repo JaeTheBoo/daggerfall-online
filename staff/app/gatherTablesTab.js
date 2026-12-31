@@ -1,20 +1,21 @@
 // The Gathering tab: the tables that say where rare ores, woods and herbs grow and how often, and what each climate
 // stands where a node draws none of them. It shows the version in force; a world map that lists a clicked region's
-// resources (gatherMap.js); an edit, one section a region, each ore and wood with its chance, each herb with its rarity
-// and weight, and each with its climates, and a panel that changes one resource in every region at once; the edit's common tables, one section a climate, with a panel that
-// changes one entry in every climate (gatherCommonEdit.js); what the edit changes; and the change log. An edit starts
-// from the newest saved tables, the code's own or any version in the change log. A save is a new version with its note;
-// the service checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
+// resources (gatherMap.js); an edit, one section a region, with a panel that changes one resource in every region at once;
+// the edit's common tables, one section a climate (gatherCommonEdit.js); its gem table (gatherGemEdit.js); what the edit
+// changes; and the change log. An edit starts from the newest saved tables, the code's own or any version in the log. A
+// save is a new version with its note; the service puts it in force at the first half hour five minutes away.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import { createGatherMap } from './gatherMap.js';
 import { createCommonEdit } from './gatherCommonEdit.js';
+import { createGemEdit } from './gatherGemEdit.js';
+import { CLIMATE_CHOICES, regionWords, chanceWords } from './gatherFields.js';
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, RARITY_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, acrossChoices, choiceWords, draftOf,
-  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
-  acrossChance, acrossWeight, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
-  forceWords, savedWords, gatherRefusalWords, materialNameOf, nameShown, regionsShown, shownWords,
+  RESOURCE_KINDS, RARITY_CHOICES, resourceKey, resourceChoices, acrossChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft,
+  regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders, acrossChance, acrossWeight, acrossScale, acrossClimates,
+  acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords, materialNameOf, nameShown,
+  regionsShown, shownWords,
 } from './gatherTablesModel.js';
 import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 
@@ -55,6 +56,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
     changed: () => checkEdit(),
     setStatus,
   });
+  /** The edit's gem table: gem veins by climate, a dungeon's own, and each region's gems and Amber Trees. */
+  const gemEdit = createGemEdit({ draft: () => draft, changed: () => checkEdit() });
 
   const forceLine = h('p');
   const editBody = h('div', { class: 'body' });
@@ -305,7 +308,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
   }
 
   function drawEdit() {
-    const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Surveyor's raise", class: 'short' });
+    const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Ore Surveyor's raise", class: 'short' });
     surveyorField.addEventListener('input', () => {
       draft.surveyor = surveyorField.value;
       checkEdit();
@@ -314,7 +317,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     fill(
       editBody,
       h('p', { class: 'dim', text: startWords }),
-      h('div', { class: 'actform' }, h('label', { hint: "A Surveyor's own veins find every rare ore this many times as often." }, "Surveyor's raise x", surveyorField)),
+      h('div', { class: 'actform' }, h('label', { hint: "An Ore Surveyor's veins on the land find every rare ore this many times as often." }, "Ore Surveyor's raise x", surveyorField)),
       h('p', { class: 'dim', text: 'An ore or tree node rolls its region\'s own first, highest tier first, each at its chance on the climates ticked.' }),
       h('p', { class: 'dim', text: 'A herb patch draws the region\'s herbs with its climate\'s, by rarity and weight, on the climates ticked.' }),
       (acrossShown = acrossPanel()),
@@ -323,6 +326,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     );
     filterLine.textContent = shownWords(regionsShown(draft, filterWords, resourceName).length, filterWords);
     commonEdit.draw();
+    gemEdit.draw();
     checkEdit();
   }
 
@@ -422,6 +426,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
       card('World map', [], h('div', { class: 'body' }, gatherMap.el)),
       card('Edit', [codeButton], editBody),
       card('Common tables', [], commonEdit.el),
+      card('Gem veins and Amber Trees', [], gemEdit.el),
       card('What the edit changes', [], h('div', { class: 'body' }, changesList, faultLine, h('div', { class: 'actform' }, noteBox, saveButton), saveFromLine)),
       card('Change log', [], logBody),
     );

@@ -330,7 +330,7 @@
   {
     "name": "STRICT-a-turn-with-no-ward",
     "file": "game-server/src/heldCasts.js",
-    "old": "turned ? !turnsBack(room, seat, f, nowMs) :",
+    "old": "turned ? !turnsBack(room, seat, f, whole, nowMs) :",
     "new": "turned ? false :",
     "tests": [
       "test/server/gameserver_foecasts.test.js",
@@ -471,7 +471,7 @@
   {
     "name": "STRICT-page-a-turn-not-told",
     "file": "src/scenes/gsFoeCasts.js",
-    "old": "      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: 1 });",
+    "old": "      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: whole ? 2 : 1 });",
     "new": "      return sp != null && leads(caster);",
     "tests": [
       "test/scenes/gsfoecasts.test.js"
@@ -525,7 +525,7 @@
   {
     "name": "POWERS-no-follow-ups-on-a-served-swing",
     "file": "game-server/src/foes.js",
-    "old": "      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);\n",
+    "old": "      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs, { behind: swing.opts.backstabSkill > 0, landing: { times: swing.times } });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -534,7 +534,7 @@
   {
     "name": "POWERS-no-follow-ups-on-a-served-shaft",
     "file": "game-server/src/shots.js",
-    "old": "    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);\n",
+    "old": "    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs, { behind, landing: shaftLanding(flight.data, foe) });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_shotpowers.test.js"

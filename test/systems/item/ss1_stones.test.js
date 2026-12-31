@@ -173,11 +173,13 @@ test('SS1 the card says a bound piece is bound, in the lock\'s own line style wi
     const e = { name: 'Aelwyn', career: { name: 'Spellsword' }, stats: { strength: 50, endurance: 48 }, items: [stack(3), ruby()], goldPieces: 10 };
     const view = mountEnhancedInventory(host, { entity: e, items: () => e.items, onExit: () => {}, dropItem: () => {} });
     try {
-      host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().includes('valu'))?.onclick();
+      const openPage = (name) => host.querySelectorAll('.packtab').find((tab) => textOf(tab).includes(name))?.onclick();
+      openPage('Valuables');
       const rowOf = (name) => host.querySelectorAll('.itemrow').find((r) => textOf(r).includes(name)) ?? null;
       assert.ok(rowOf('Deadlands Ember'), 'the stack on the Valuables page');
       rowOf('Deadlands Ember').onclick({ timeStamp: 100, detail: 1 });
       assert.deepEqual(host.querySelectorAll('.boundline').map((n) => n.textContent), [BOUND_LINE], 'the card says it once');
+      openPage('Gems');
       rowOf('Ruby').onclick({ timeStamp: 5000, detail: 1 });
       assert.deepEqual(host.querySelectorAll('.boundline'), [], 'a gem says nothing of it');
     } finally { view.unmount(); }
@@ -221,22 +223,24 @@ function withStonePack(loot, fn) {
     const dropped = [];
     const view = mountEnhancedInventory(host, { entity: e, items: () => e.items, onExit: () => {}, dropItem: (it) => dropped.push(it), ...(loot ? { loot } : {}) });
     try {
-      host.querySelectorAll('.packtab').find((t) => textOf(t).toLowerCase().includes('valu'))?.onclick();
+      const openPage = (name) => host.querySelectorAll('.packtab').find((tab) => textOf(tab).includes(name))?.onclick();
+      openPage('Valuables');
       const rowOf = (name) => host.querySelectorAll('.itemrow').find((r) => textOf(r).includes(name)) ?? null;
       const actOf = (label) => host.querySelectorAll('.act').find((b) => b.textContent === label) ?? null;
-      return fn({ dom, host, e, stones, gem, dropped, rowOf, actOf, textOf });
+      return fn({ dom, host, e, stones, gem, dropped, rowOf, actOf, textOf, openPage });
     } finally { view.unmount(); }
   });
 }
 
 test('SS3 the enhanced pack: a stone is not dropped on the ground - it stays in the pack and the pack says why - while a gem drops as ever; the player\'s own storage takes it (mutants: the ground takes a bound piece)', () => {
-  withStonePack(null, ({ dom, e, stones, gem, dropped, rowOf, actOf, textOf }) => {
+  withStonePack(null, ({ dom, e, stones, gem, dropped, rowOf, actOf, textOf, openPage }) => {
     rowOf('Deadlands Ember').onclick({ timeStamp: 100, detail: 1 });
     assert.ok(actOf('Drop'), 'the act is offered - and speaks when pressed');
     actOf('Drop').onclick();
     assert.ok(e.items.includes(stones) && !dropped.includes(stones), 'the stones stay in the pack');
     assert.equal(stones.stackCount, 3, 'every one of them');
     assert.ok(textOf(dom.body).includes(boundText(itemLongName(stones))), 'and the pack says why (the notice door\'s own panel)');
+    openPage('Gems');
     rowOf('Ruby').onclick({ timeStamp: 5000, detail: 1 });
     if (!actOf('Drop')) rowOf('Ruby').onclick({ timeStamp: 9000, detail: 1 });   // LOCK1's own test: a press may first put the notice away
     actOf('Drop').onclick();
@@ -254,15 +258,17 @@ test('SS3 the enhanced pack: a stone is not dropped on the ground - it stays in 
 });
 
 test('SS3 the drag: a stone carried out over the world does not say "Drop" - the release would not drop it - and released there it stays in the pack; a gem\'s ghost says "Drop" as ever (mutants: the drag promising a bound drop)', () => {
-  withStonePack(null, ({ dom, e, stones, rowOf }) => {
+  withStonePack(null, ({ dom, e, stones, rowOf, openPage }) => {
     const ghostWord = () => dom.doc.querySelectorAll('.dragghost')[0]?.querySelector('.ghostact')?.textContent ?? null;
     const down = (row) => row.onpointerdown?.({ pointerId: 7, button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
     const move = () => dom.win.fire('pointermove', { pointerId: 7, clientX: 60, clientY: 60 });
     const up = () => dom.win.fire('pointerup', { pointerId: 7, clientX: 60, clientY: 60 });
     dom.doc.elementFromPoint = () => dom.body;   // out over the world
+    openPage('Gems');
     down(rowOf('Ruby')); move();
     assert.equal(ghostWord(), 'Drop', 'a gem: the ground\'s own verb');
     dom.win.fire('keydown', { key: 'Escape', code: 'Escape', repeat: false, preventDefault() {}, stopPropagation() {} });
+    openPage('Valuables');
     down(rowOf('Deadlands Ember')); move();
     assert.ok(dom.doc.querySelectorAll('.dragghost').length === 1, 'the stone is carried');
     assert.notEqual(ghostWord(), 'Drop', 'but promises no drop');

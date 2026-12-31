@@ -84,6 +84,7 @@ import { expandGuildMacros } from '../../systems/guild/guildServiceActions.js';
 import { firstName } from '../../systems/talk/talkSession.js';   // MACRO-4: %pct's shop arm
 import { listenWindowKeys } from '../windowStack.js';   // COVERED-KEYS: the window's keys, gated while a box covers it
 import { t } from '../../systems/textManager.js';   // L10N4: MENU-ORDER's own words in the player's language
+import { DOUBLE_CLICK_MS } from '../clickPairs.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -161,7 +162,6 @@ let releaseHeld = () => {};   // RPT1026-ITEMS HELD-OUT: this counter's hold on 
 // at the moment of the real input, before any of that queuing, so it
 // stays accurate regardless of how long the render in between took.
 let lastRowClick = { item: null, time: 0 };
-const DOUBLE_CLICK_MS = 500;
 let unlistenKeys = null;
 /** UXB1-K: the repair counter's estimates, one scheduler pass per paint (repairEstimatesNow). */
 let repairEst = null;

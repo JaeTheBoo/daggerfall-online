@@ -23,8 +23,8 @@
     "name": "CRAFT-HOLD-fill-unheld",
     "file": "server-account/src/writs.js",
     "note": "INT19 (PIN MOVED): re-aimed by content - the craft's hold retired for the acting record's own; the fill's own record's hold (prepareRealmRecord's outbound one stands behind it, so its pin asks the word before the record moves)",
-    "old": "  const held = await realmHoldOf(db, me, character);\n  if (held) return held;\n  if (",
-    "new": "  if (",
+    "old": "  const held = await realmHoldOf(db, me, character);\n  if (held) return held;\n  const asked = gemsAsked(c);",
+    "new": "  const asked = gemsAsked(c);",
     "tests": [
       "test/server/crafthold.test.js"
     ],
@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct303'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct303: the signed word on a work's goods goes to the character that asked for the work (madeWords.js madeWordOf). No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct304';",
+    "new": "export const ACCOUNT_VERSION = 'acct123';",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct303\"\n",
+    "old": "ACCOUNT_VERSION = \"acct304\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",

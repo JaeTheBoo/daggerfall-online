@@ -19,7 +19,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
   (`05-Combat/Balance-Arc.md`).
 - **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted
-  `EXALTED_PER_MILLE` in a thousand: a variant with an extra line, not a new tier.
+  `EXALTED_PER_MILLE` in a thousand: a variant with every affix at its range's top, its record's among them, and not a
+  new tier. A Legendary found before five affixes were the rule keeps what it has, and so does an Exalted.
 - **The roll seen.** The item card shows each line's band and marks a perfect roll.
 
 ### The chase
@@ -35,6 +36,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **A plain foe's loot.** A foe with no title (not an elite, champion, revenant, named foe or boss) drops at most
   `PLAIN_FOE_LOOT_CAP` items, gold included, and an Elite Dungeon's ordinary foe at most `ELITE_DUNGEON_FOE_LOOT_CAP`
   (`src/systems/foeLootCap.js`). `spawnEnemyLoot` in `src/scenes/hostCombat.js` keeps a share of a plain foe's pieces.
+  In a pack that grew, only that part of the plain bodies carries loot which the pack's share says
+  (`05-Combat/Harder-Enemies.md`).
 - **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, rest supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
   half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff, with the healing and
   Restore Power potions.
@@ -49,28 +52,25 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Salvage** (`src/systems/reforge.js`). A graded Magic or better piece breaks into Welkynd Shards
   (`SALVAGE_SHARDS`). Never an artifact, a quest item, a bound, worn or locked piece, or a piece the ladder did not
   grade. The shard is bound.
-- **The Reforge**, at the Mages Guild: one line of a Magic or Rare piece, or an Exalted's extra line, replaced by a
-  line of another kind for shards and gold. The price doubles with each reforge on the piece. The hone and sockets
-  share the window (`src/ui/reforgeWindow.js`).
+- **The Reforge**, at the Mages Guild: one line of a Magic or Rare piece, or an Exalted's last line, replaced by a
+  line of another kind for shards and gold. An Exalted's new line stands at its top. A found trade-off is replaced by a
+  special affix, and none ever comes of a reforge. The price doubles with each reforge on the piece. The hone and
+  sockets share the window (`src/ui/reforgeWindow.js`).
 - **The Imbue**, at the same window: a piece raised one tier for a flat price at any level, plain to Magic or Magic
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
 - **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
-- **Gain Imprint**, on the Reforge's Imprint page, destroys a known Legendary for one imprint of its power. It asks
-  first. Imprints stack, one for each Legendary destroyed, and belong to the character (`imprintCharges`). The page
-  lists the imprints held, and each says what it does in a hover card (`10-UI/Menu-Order.md`).
-- **The imprint**: a Rare of the same group spends one imprint, 20 Welkynd Shards and 5,000 gold to take that power.
-  It stays Rare. A save with no count starts with one imprint of each Legendary its codex found.
+- **Imprint gems**: at the Reforge a known Legendary becomes a gem that holds its power, for a socket of a Rare piece
+  (`Imprint-Gems.md`).
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
 - **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
   curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
-  (`11-Multiplayer/Server-Character.md`, Crafts). Gain Imprint and the imprint are acts too. The imprint count is a
-  server field that only those two acts move.
+  (`11-Multiplayer/Server-Character.md`, Crafts). An imprint gem made or set is an act too.
 
 ## Rules
 
 - Shops and quest rewards do not roll. The Reforge works on a piece the player owns; nothing is rolled for sale (Mac).
-- An imprinted Rare stays Rare (`06-Systems/Professions-Arc.md`).
+- A Rare with an imprint gem stays Rare (`Imprint-Gems.md`).
 - Loot never enters the Stores; the shard is a bound pack item (Mac).
 - A set works online only, never in a duel. Affixes and Legendary powers work offline and online, and never on a player
   (Mac; `bible/11-Multiplayer/Sigil-Sets.md`).
@@ -98,10 +98,12 @@ keeps a share of what it made.
 - `src/systems/loot/lootRarity.js` - affixes, Legendaries, the Exalted, signatures, Luck, the imprint line
 - `src/systems/loot/lootPowers.js` - Legendary powers and the doing affixes
 - `src/systems/loot/lineWorth.js` - what a line's points pay
+- `src/systems/loot/supportAffixes.js` - the affixes that add no damage (`Support-Affixes.md`)
+- `src/systems/loot/damageAffixes.js` - the newer affixes that add damage (`Damage-Affixes.md`)
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
-- `src/systems/loot/lootCodex.js` - the codex and imprint
-- `src/systems/loot/lootImprint.js` - Gain Imprint, the imprint and the imprint count, shared by the page and the judge
+- `src/systems/loot/lootCodex.js` - the codex
+- `src/systems/loot/lootImprint.js` - imprint gems, shared by the page and the judge (`Imprint-Gems.md`)
 - `src/systems/champions.js` - champion foes
 - `src/systems/foeLootCap.js` - the plain-foe cap and the corpse kit
 - `src/systems/renownLoot.js` - Renown scaling

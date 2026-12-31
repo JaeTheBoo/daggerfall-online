@@ -94,7 +94,7 @@
   {
     "name": "AUDIT-LOOT-II-A6-the-reward-unseen",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "  const lined = { ...item, affixes: [...item.affixes, line] };",
+    "old": "  const lined = { ...item, affixes };",
     "new": "  const lined = item;",
     "tests": [
       "test/systems/auditloot2.test.js"
@@ -103,26 +103,8 @@
   {
     "name": "AUDIT-LOOT-II-A7-a-curse-line-even",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "param: lineParam(item, id, carried.has(id) ? unclaimed(id) : kindParams(id, item), rolls)",
-    "new": "param: pick(carried.has(id) ? unclaimed(id) : kindParams(id, item), rolls)",
-    "tests": [
-      "test/systems/auditloot2.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-LOOT-II-A7-an-exalted-garment-even",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "param: isGarment(item) ? lineParam(item, id, free, rolls) : pick(free, rolls)",
-    "new": "param: pick(free, rolls)",
-    "tests": [
-      "test/systems/auditloot2.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-LOOT-II-A7-armour-leaned-its-seeds-moved",
-    "file": "src/systems/loot/lootRarity.js",
-    "old": "param: isGarment(item) ? lineParam(item, id, free, rolls) : pick(free, rolls)",
-    "new": "param: lineParam(item, id, free, rolls)",
+    "old": "param: lineParam(item, id, unclaimed(id), rolls), value } : { id, value };",
+    "new": "param: pick(unclaimed(id), rolls), value } : { id, value };",
     "tests": [
       "test/systems/auditloot2.test.js"
     ]

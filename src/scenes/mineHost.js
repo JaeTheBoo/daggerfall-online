@@ -32,12 +32,15 @@
 // harvest (`ask`) to the service.
 // ═══════════════════════════════════════════════════════════════════
 import { veins, boulders, nodeKey, VEIN_TABLES, dungeonVeins, dveinKey } from '../net/nodeLaw.js';
-import { tierOpen, TIER_RANKS, PROF_RANK_MAX, pickAxeBand, minedMaterial, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS, SURVEYOR } from '../net/professionLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
+import { tierOpen, TIER_RANKS, PROF_RANK_MAX, pickAxeBand, minedMaterial, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
+import { minerPerks } from '../net/miningPerks.js';
 import { natureStandsAt, groundAt, insideRocks } from '../world/terrain/terrainNature.js';   // NODE-CLEAR: the rock check's one home
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';   // STONE-HEAPS: the ground World of Daggerfall's rock fields stand on
 import { createMineAct } from '../systems/mineAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -67,6 +70,7 @@ export const LODESTONE_RECORD = 66;
 export const ORE_WASH = Object.freeze({
   'metal:copper': Object.freeze([1.9, 1.0, 0.45]),
   'metal:lodestone': Object.freeze([1.25, 0.6, 0.5]),
+  'metal:zinc': Object.freeze([1.9, 0.95, 1.4]),   // a rose, as its red ore is
   'metal:silver': Object.freeze([1.6, 1.65, 1.8]),
   'metal:platinum': Object.freeze([1.75, 1.6, 1.05]),
   'ore:moonstone': Object.freeze([1.25, 1.55, 2.4]),
@@ -107,27 +111,11 @@ export const FOOT_INSET_M = 0.5;
 /** Whether a pixel-local (x, z) stands on the pixel's own ground, FOOT_INSET_M in. */
 const onPixel = (x, z) => x >= FOOT_INSET_M && x <= TERRAIN_SIZE - FOOT_INSET_M && z >= FOOT_INSET_M && z <= TERRAIN_SIZE - FOOT_INSET_M;
 export const VEIN_STONE_REACH = 24;
-/** A Prospector's compass marks the veins stood within this many metres (PROF0 3.3) - MINE-PERKS (Professions-Arc 43,
- *  the players' "Mining perks need buff" thread: "its only a 50m difference"): 500, where it was 200 beside everyone's
- *  150 (NODE_MARK_M). */
-export const PROSPECT_M = 500;
-/** AUDIT MINE-PERKS (the cold pass, 3): a Prospector's dungeon veins keep PROF2's 200 m - at 500 the Prospector marked
- *  nearly every dungeon's every vein (a dungeon is blocks of 51.2 m), the Deep Delver's own perk, the choice beside it. */
-export const PROSPECT_DEEP_M = 200;
-/** AUDIT MINE-PERKS (the cold pass, 5 and 6): what a Prospector's marks need of the gathering host - the stood pixels
- *  within PROSPECT_M walked, and room on the compass for the veins within it (a Mountain stands twelve a pixel; at
- *  NODE_MARK_MAX's sixteen a worst standpoint marked fifteen of twenty). */
-export const PROSPECT_REACH = Object.freeze({ walk: PROSPECT_M, max: 32 });
-/** MINE-PERKS: a Deep Delver's compass marks every vein of the dungeon it stands in - this far is past any dungeon's
- *  reach ("actually finding one in the labyrinths"). */
-export const DEEP_DELVER_M = 2000;
 /** NODE-MARKS: a node's glow about its foot (m) - a vein's ore, a boulder's loose stone under its rock, a dungeon
- *  vein's at its wall - and a Prospector's veins, marked out to PROSPECT_M. */
+ *  vein's at its wall. */
 export const MINE_MARKS = Object.freeze({
   vein: Object.freeze({ w: 1.6, h: 1.3 }), boulder: Object.freeze({ w: 2.1, h: 1.5 }), dvein: Object.freeze({ w: 1.4, h: 1.2 }),
 });
-const PROSPECTOR_MARKS = Object.freeze({ vein: Object.freeze({ ...MINE_MARKS.vein, reach: PROSPECT_M }), dvein: Object.freeze({ ...MINE_MARKS.dvein, reach: PROSPECT_DEEP_M }) });
-const DEEP_DELVER_MARK = Object.freeze({ ...MINE_MARKS.dvein, reach: DEEP_DELVER_M });
 /** PROF2b: a Motherlode's heap - this many of its ore's flats at this size, spread this far (m) - and its glow, marked
  *  on the compass from `reach` off (the compass marks it from anywhere while it stands - scenes/world.js). */
 export const MOTHERLODE_FLATS = 7;
@@ -192,24 +180,19 @@ function nearestStone(samples, tilemap, locationRect, tx, ty, reach, rocks, clea
 }
 
 /**
- * A PIXEL'S VEINS AND BOULDERS AS THE CLIENT STANDS THEM (PROF0 23): the law's nodes of the day, each at its anchor -
- * `{ key, what: 'vein'|'boulder', slot, tier, material, regional?, local, rock?, lift }`, `local` pixel-local metres.
- * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
- * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
- * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
- *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
- *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
+ * WHERE A PIXEL'S NODES OF THE ROCK MAY STAND: beside its rock pieces, or on its stone. Mining's ore veins and boulders
+ * and the gem veins (scenes/gemHost.js) are placed by it, each clear of the nodes placed before it.
+ * @param {{ samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
+ *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, stood?: { local: number[] }[] }} ground
+ *   `near` the neighbours' pieces that reach in, `stood` the nodes already on the pixel
  */
-export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
-  const out = [];
+export function nodePlacer({ samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, stood = [] }) {
   const pieces = rocks ?? [];
   // ROCK-NEAR (FIELD BUGS 2026-10-09b): what no node may stand inside - this pixel's pieces and the ones its built
   // neighbours stand that reach into it (`near`, gatherHost.js nearRocks). A node stands BESIDE its own pixel's alone.
   const solid = near?.length ? [...pieces, ...near] : pieces;
   /** ROCK-SHARE: the feet taken - a piece holds a node on each of its sides NODE_SPACING_M apart */
-  const taken = [];
+  const taken = stood.map((n) => [n.local[0], n.local[2]]);
   // STONE-HEAPS: `fields` - whether World of Daggerfall's rock fields stand on this ground (the Bay's alone, pixelBuild.js
   // TAMRIEL2). Where none does, a boulder is a heap on the stone, and the heaps and the veins keep apart where it allows
   const spaced = (x, z) => !taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < NODE_SPACING_M);
@@ -240,6 +223,40 @@ export function standMineNodes({ px, py, day, seed = day, w, tables, climate, re
     }
     return null;
   };
+  /** A vein's place, `{ local, rock }`: a rock piece's foot, else the stone nearest its point, where nature stands; null
+   *  where neither is. `half` keeps it off the roads, `apart` keeps it NODE_SPACING_M from the nodes stood before it
+   *  where the stone allows. */
+  const veinAt = (v, half, apart) => {
+    const claimed = claim(v.u * TERRAIN_SIZE, v.v * TERRAIN_SIZE);
+    if (claimed) {
+      const [fx, fz] = claimed.foot;
+      return { local: [fx, groundAt(samples, fx, fz), fz], rock: claimed.rock };
+    }
+    // VEIN-CLEAR: a rock field stands on stone, so the stone tile nearest could lie under a piece of it - a vein stood
+    // inside the rock, glowing and marked, that no look could reach. It stands on the nearest stone outside every piece,
+    // as a rock's foot does
+    const at = (apart ? onStone(v.u, v.v, half, spaced) : null) ?? onStone(v.u, v.v, half);
+    if (!at) return null;
+    if (apart) taken.push([at.x, at.z]);
+    return { local: [at.x, at.y, at.z], rock: null };
+  };
+  return { claim, onStone, spaced, taken, veinAt };
+}
+
+/**
+ * A PIXEL'S VEINS AND BOULDERS AS THE CLIENT STANDS THEM (PROF0 23): the law's nodes of the day, each at its anchor -
+ * `{ key, what: 'vein'|'boulder', slot, tier, material, regional?, local, rock?, lift }`, `local` pixel-local metres.
+ * With `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS) off the
+ * roads, and one at a rock piece's foot the piece's own clearance. `prospector` and `surveyed` are Mining's two ore perks
+ * (net/miningPerks.js): twice as many veins, and the regional ores twice as often.
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js), the pick's Rare spawns with it.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, prospector?: boolean, surveyed?: boolean, rareShare?: number,
+ *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
+ *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
+ */
+export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, prospector = false, surveyed = false, rareShare = 0, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
+  const out = [];
+  const { claim, onStone, spaced, taken, veinAt } = nodePlacer({ samples, tilemap, locationRect, rocks, near, verge, beach });
   // ROCK-FOOT: the boulders claim their pieces first - a vein with no piece left stands on the stone beside the field, a
   // boulder with none stands nowhere (the veins took the field's clear pieces, and its boulders were rarely seen)
   const stones = [];
@@ -260,27 +277,11 @@ export function standMineNodes({ px, py, day, seed = day, w, tables, climate, re
     stones.push({ key: nodeKey({ kind: 'boulder', x: px, y: py, day, slot: b.slot, w }), what: 'boulder', slot: b.slot, tier: b.tier, material: b.material, local, rock, lift: BOULDER_LIFT });
   }
   if (VEIN_TABLES[climate]) {
-    for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, surveyed })) {
-      const x = v.u * TERRAIN_SIZE, z = v.v * TERRAIN_SIZE;
-      const claimed = claim(x, z);
-      const rock = claimed?.rock ?? null;
-      let local = null;
-      if (claimed) {
-        const [fx, fz] = claimed.foot;
-        local = [fx, groundAt(samples, fx, fz), fz];
-      }
-      if (!local) {
-        // VEIN-CLEAR (FIELD BUGS 2026-10-01): a rock field stands on stone, so the stone tile nearest could lie under a
-        // piece of it - a vein stood inside the rock, glowing and marked, that no look could reach (the ray to it is the
-        // rock's); it stands on the nearest stone outside every piece, as a rock's foot does (AUDIT 29 C11). STONE-HEAPS:
-        // with no rock field, NODE_SPACING_M from the nodes stood before it where the stone allows
-        const half = MINE_MARKS.vein.w / 2;
-        const at = (fields ? null : onStone(v.u, v.v, half, spaced)) ?? onStone(v.u, v.v, half);
-        if (at) local = [at.x, at.y, at.z];
-        if (at && !fields) taken.push([at.x, at.z]);
-      }
-      if (!local) continue;
-      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot, w }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, regional: v.regional, local, rock: rock ?? null, lift: 0.5 });
+    for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, prospector, surveyed, rareShare })) {
+      const half = MINE_MARKS.vein.w / 2;
+      const at = veinAt(v, half, !fields);   // STONE-HEAPS: apart where no rock field stands
+      if (!at) continue;
+      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot, w }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, regional: v.regional, local: at.local, rock: at.rock, lift: 0.5 });
     }
   }
   out.push(...stones);
@@ -361,12 +362,12 @@ export const DUNGEON_SKIP = Object.freeze(['inside', 'town', 'daylight', 'sea'])
  * A DUNGEON'S VEINS AS THE CLIENT STANDS THEM (PROF0 23): the law's veins of the day, each on the wall its ray finds
  * (`wall(marker, bearing)` - the dungeon's own, scenes/dungeonContext.js veinWall: world metres or null) -
  * `{ key, what: 'dvein', slot, tier, material, local, lift }`, `local` the dungeon's own space.
- * @param {{ dungeon: number, day: number, climate: number, confirmed?: boolean,
+ * @param {{ dungeon: number, day: number, climate: number, confirmed?: boolean, prospector?: boolean,
  *   wall: (marker: number, bearing: number) => (number[]|null) }} p
  */
-export function standDungeonVeins({ dungeon, day, climate, confirmed = false, wall }) {
+export function standDungeonVeins({ dungeon, day, climate, confirmed = false, prospector = false, wall }) {
   const out = [];
-  for (const v of dungeonVeins({ dungeon, day, climate, confirmed })) {
+  for (const v of dungeonVeins({ dungeon, day, climate, confirmed, prospector })) {
     const at = wall(v.marker, v.bearing);
     if (!at) continue;
     out.push({ key: dveinKey({ dungeon, day, slot: v.slot }), what: 'dvein', slot: v.slot, tier: v.tier, material: v.material, local: at, lift: 0.4, reach: 2.5 });
@@ -449,39 +450,34 @@ export function mineKind({ book, lodes = null, marks = null }) {
   return {
     id: 'mine',
     professions: Object.freeze(['mining']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, specs, entry, near }) {
       const stone = {
         samples: entry.samples, tilemap: entry.tilemap, locationRect: entry.locationRect ?? entry.wodSite ?? null, rocks: entry.rocks ?? [],   // AUDIT 29 C8
         near: near ?? [],   // ROCK-NEAR: the neighbours' pieces reaching in
         beach: entry.beach ?? null,   // AUDIT LANDFORMS II H2: the beach line DFU's own blend draws in a town's pixel
         verge: entry.verge ?? null,   // VERGE1: off the roads
       };
-      const surveyed = specs?.('mining')?.[100] === SURVEYOR;   // a Surveyor's veins find the rare ores twice as often
+      const { moreOre: prospector, rareOres: surveyed } = minerPerks(specs?.('mining'));
       const fields = inBay(px, py);   // STONE-HEAPS: the rock fields stand on the Bay alone (pixelBuild.js TAMRIEL2)
       // no seed: the character's home rolled no veins or boulders here, and a Motherlode stands all the same
-      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, surveyed, fields, ...stone });
+      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, prospector, surveyed, rareShare: spawnShareFor(shares, 'vein'), fields, ...stone });
       // PROF2b: a Motherlode standing on this pixel, clear of its veins and boulders
       const here = lodes?.standingOn?.(px, py) ?? [];
       return here.length ? [...nodes, ...standMotherlodes({ lodes: here, ...stone, taken: nodes.map((n) => n.local) })] : nodes;
     },
-    dungeonNodesOf({ dungeon, day, info, confirmed, wall }) {
-      return standDungeonVeins({ dungeon, day, climate: info.climate, confirmed, wall });
+    dungeonNodesOf({ dungeon, day, info, confirmed, specs, wall }) {
+      return standDungeonVeins({ dungeon, day, climate: info.climate, confirmed, prospector: minerPerks(specs?.('mining')).moreOre, wall });
     },
     flatsOf: (n) => [{ archive: ORE_FLAT_ARCHIVE, record: mineRecord(n), scale: n.what === 'boulder' ? STONE_SCALE : n.what === 'motherlode' ? MOTHERLODE_SCALE : VEIN_SCALE, centers: mineFlats(n), tint: mineWash(n), dye: mineWash(n) ? ORE_DYE : 0 }],   // VEIN-WASH: its ore's own wash; VEIN-HUE: as its colour
     gone,
-    /** NODE-MARKS: every vein and boulder standing; a Prospector's veins from PROSPECT_M off (PROF0 3.3); MINE-PERKS: a
-     *  Deep Delver's dungeon veins from anywhere in the dungeon (DEEP_DELVER_M) */
-    mark(n, { specs }) {
+    /** Every vein and boulder standing, and a Motherlode from its own reach. */
+    mark(n) {
       if (gone(n)) return null;
-      if (n.what === 'motherlode') return MOTHERLODE_MARK;   // PROF2b: from 400 m, whatever the specialisation
-      if (n.what === 'dvein' && specs('mining')[50] === 'deep-delver') return DEEP_DELVER_MARK;
-      return (specs('mining')[50] === 'prospector' && PROSPECTOR_MARKS[n.what]) || MINE_MARKS[n.what] || MINE_MARKS.vein;
+      return n.what === 'motherlode' ? MOTHERLODE_MARK : MINE_MARKS[n.what] || MINE_MARKS.vein;
     },
     /** Each vein, boulder and Motherlode is a mark of its own on the Overworld, for everyone, named as its menu names it
      *  ("Silver Vein"). */
     overworldOne: mineNodeName,
-    /** AUDIT MINE-PERKS: a Prospector's marks walk PROSPECT_M and keep room for its veins (PROSPECT_REACH) */
-    markReach: ({ specs }) => (specs('mining')[50] === 'prospector' ? PROSPECT_REACH : null),
     tools: Object.freeze([FT.PickAxe]),   // TOOL-USE: the Pick-Axe's Use at a vein or a boulder is E there
     goneSound: 'rubble',   // GATHER-FEEL: a vein or a boulder heard worked out as its last blow lands
     /** VEIN-CRACKS (GATHER-FEEL II): a vein or a boulder cracks as its blows land (systems/veinCrack.js) and sheds chunks
@@ -517,9 +513,11 @@ export function mineKind({ book, lodes = null, marks = null }) {
       // PROF2b: a Motherlode's strike carries the relay's word that it stood on its pixel - none yet, no act
       const watch = n.what === 'motherlode' ? lodes?.watchFor?.(n.lode.x, n.lode.y) ?? null : null;
       if (n.what === 'motherlode' && !watch) return { refused: MOTHERLODE_TEXT.watch };
+      const help = actHelp(entity, 'vein');   // the Pick-Axe's, a Motherlode's work too
       return {
         act: createMineAct({
-          tier: n.tier, band: pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }),
+          tier: n.tier, haste: help.haste,
+          band: pickAxeBand({ intelligence: liveStat(entity, 'intelligence'), agility: liveStat(entity, 'agility') }) + help.steady,
           master: rank('mining') >= PROF_RANK_MAX, gentle: getPref('gentleActs') === true,
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.PickAxe), profession: 'mining', label: '',

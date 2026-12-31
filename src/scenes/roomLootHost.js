@@ -5,7 +5,7 @@
 import { addGoldPieces, addItem, isGoldPieces, stacksWith, addCarryClaims, pieceKg } from '../systems/inventory.js';   // CARRY-CLAIMS: a claim's lifted piece weighs on the carry gate
 import { pileFrom } from '../systems/pileFrom.js';
 import { packPut } from '../systems/packWatch.js';
-import { putStamp, putterOf, baseSignature, bonusSpent, carriedBase, claimOf, claimWord, composeRoomView, isPersonalLoot, isRoomBaseKind, isRoomWord, judgeRoomClaim, legacyCounts, legacyDelta, legacySig, markPersonal, mergeRoomWord, pieceCount, recentAnswers, roomEmptied, ROOM_ANSWERS_KEPT, ROOM_CLAIM_TIMEOUT_MS, ROOM_CLAIMS_MAX, ROOM_PUT_RESAY_MS, ROOM_TAKEN_TEXT, LOOT_SKEW_TEXT, ROOM_LAPSED_TEXT, roomBaseLevel, roomClaimId, roomClaimOrder, roomContainerName, roomState, roomTermsBeat, roomWord, sameRoomTerms, seededRolls, settleBonusSpent, validRoomWord } from '../systems/roomLoot.js';
+import { packLootRoll, putStamp, putterOf, baseSignature, bonusSpent, carriedBase, claimOf, claimWord, composeRoomView, isPersonalLoot, isRoomBaseKind, isRoomWord, judgeRoomClaim, legacyCounts, legacyDelta, legacySig, markPersonal, mergeRoomWord, pieceCount, recentAnswers, roomEmptied, ROOM_ANSWERS_KEPT, ROOM_CLAIM_TIMEOUT_MS, ROOM_CLAIMS_MAX, ROOM_PUT_RESAY_MS, ROOM_TAKEN_TEXT, LOOT_SKEW_TEXT, ROOM_LAPSED_TEXT, roomBaseLevel, roomClaimId, roomClaimOrder, roomContainerName, roomState, roomTermsBeat, roomWord, sameRoomTerms, seededRolls, settleBonusSpent, validRoomWord } from '../systems/roomLoot.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { isDeepPileKey } from '../systems/rest/restItems.js';
 import { isEquipped, unequipItem } from '../systems/equip.js';
@@ -18,8 +18,10 @@ import { sharedClassicMinutes } from '../net/wire.js';
 import { neverPeerHanded, peerHanded, notCarried } from '../systems/peerWord.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { rollRoomBonus } from './hostCombat.js';
+import { entitySupport } from '../systems/entityMods.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { rollContainerBase } from './roomBaseRoll.js';
+import { bodyCarriesLoot } from '../systems/foeLootCap.js';
 import { pageLootGround } from './dungeonIdentity.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
@@ -50,6 +52,7 @@ export function createRoomLoot(host) {
   const _roomBase = new Map();      // canon -> the base this client computed for the container's current terms
   const _roomState = new Map();     // canon -> the room's word as this client knows it (roomLoot.js roomState)
   const _roomBonus = new Map();     // canon -> this player's bonus over that base
+  const _foundWith = new Map();     // a bonus's key -> the Magic Find this player wore as its body was first seen, at its death
   const _roomComposed = new Map();  // canon -> the base the container's list was last composed from
   const _roomUnbornAt = new Map();  // canon -> when the sweep first found the container born with no terms (its own clock)
   const _roomPending = new Map();   // canon -> a word that came before its body fell here
@@ -181,6 +184,9 @@ export function createRoomLoot(host) {
     const foe = h.foe && { entity: h.foe.entity, mobileType: h.foe.mobileType, src: h.foe.src, ...(gsJudges(canon) ? { eliteFoe: !!h.foe.src?.eliteFoe } : {}) };   // the server's elite mark is its record's
     const rec = rollContainerBase(lootPlace, h.pile ? { pile: h.pile } : { foe }, name, terms);
     rec.marks = marks;
+    // the game server says which bodies of a grown pack carry nothing; where it judges none, every page rolls the same
+    rec.bare = !!foe && !gsJudges(canon) && !bodyCarriesLoot({ eliteFoe: foe.src?.eliteFoe, champion: rec.champion, packPay: foe.src?.packPay }, packLootRoll(name));
+    if (rec.bare) Object.assign(rec, { items: [], full: [], rejects: [], h: baseSignature([]) });
     _roomBase.set(canon, rec);
     _roomBonus.delete(canon);
     return rec;
@@ -200,13 +206,14 @@ export function createRoomLoot(host) {
     const served = sent && sent.g === base.terms.g ? sent : null;   // the game server's roll of this player's bonus
     const none = gsJudges(canon) && !lane?.served;   // a character the game server rolls no bonus for shows none
     if (was && was.key === key && (was.served ?? null) === served && was.none === none) return was;
+    if (!_foundWith.has(key)) _foundWith.set(key, entitySupport(playerEntity, 'magicFind'));
     const h = roomBaseHolder(canon);
     const f = h?.foe ?? null;
     // Where the game server judges, this player's bonus is the one it sent, and none until it has: never a roll of this page's.
-    const pieces = none || (lane && !served) ? [] : served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
+    const pieces = none || base.bare || (lane && !served) ? [] : served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
       rolls: seededRolls(key), player: playerEntity, pile: !!h?.pile, deepPile: !!h?.pile && isDeepPileKey(host.lootKey), rejects: base.rejects,
       basics: f ? ENEMY_BASICS[f.mobileType] : null, mobileType: f?.mobileType ?? null, champion: base.champion ?? null,
-      level: f ? (f.entity.isClass ? base.terms.lv : f.entity.level) : base.terms.lv, lootCap: base.lootCap, baseItems: base.items, fighters: base.terms.n ?? 1,
+      level: f ? (f.entity.isClass ? base.terms.lv : f.entity.level) : base.terms.lv, lootCap: base.lootCap, baseItems: base.items, fighters: base.terms.n ?? 1, magicFind: _foundWith.get(key),
     });
     const sig = served?.h ?? baseSignature(pieces);   // what a claim names it by: the roll's own, whatever is taken from it since
     for (const it of pieces) markPersonal(it);

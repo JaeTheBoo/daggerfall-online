@@ -15,6 +15,8 @@ import { validRoomWord, roomState, roomWord, carriedBase, judgeRoomClaim } from 
 import { mintPiece } from '../../src/systems/smithItems.js';
 import { MASTERWORK, recipeById } from '../../src/net/recipeLaw.js';
 import { MINT_V_MASTER } from '../../src/net/productRecord.js';
+import { pieceOf, recordOf, rolledWith } from '../gemPieces.mjs';
+import { mintUnknownGem } from '../../src/systems/gems.js';
 import { rollMasterLines, masterRecordLines } from '../../src/net/masterLaw.js';
 import { mintTrophy, TROPHY_BEASTS } from '../../src/systems/hunt/trophies.js';
 import { OnlineSession } from '../../src/net/online.js';
@@ -47,18 +49,23 @@ test('LOOT-DOOR THE WIRE: a hello says `ll` 1 to LOOT_HELLO_LAW_WIRE_MAX, any ot
   assert.deepEqual([relayCfgSupported('world272', 'lootDoor'), relayCfgSupported('world277', 'lootDoor'), relayCfgSupported(RELAY_VERSION, 'lootDoor')], [false, true, true]);   // PIN MOVED: world278, ARMORY (the armory's kit, `ak`, read off every token and badged; world277 on its branch); PIN MOVED: world277, YARD-CELL YC2 (2026-10-27, bible/11-Multiplayer/Yard-Cells.md section 11; world271 to world277, and acct198 to acct200 then acct205 and acct206, on its branch, renumbered past YC1 at the merges) (the yard arm of the hub: a carried YARD ORDER verified and fanned once a second, server/src/yardWords.js; yd in its welcome); PIN MOVED: world277, SHARED-HEALTH (the open zone, a duel and a siege referee the health of the player as a share - the vit frame; world270 to world276 on its branch, renumbered past later relay releases at the merges, folded in place with WILD-REMAINS-LOSS; NOT YET DEPLOYED); PIN MOVED: world275, SHARED-HEALTH (the open zone, a duel and a siege referee the health of the player as a share - the vit frame; world270, then world274, then world274, on its branch, renumbered past CHAT-POST, MASTER-THREE and RPT1026 at the merges; NOT YET DEPLOYED); PIN MOVED: world277, YARD-CELL (net/homeLaw.js HOME_TOWN_MAX 2,048 - a law of the relay import graph, no relay behaviour moves; world266 on its branch, renumbered past main at the merges, last past TESA and SHOP); PIN MOVED: world276, YARD-CELL (net/homeLaw.js HOME_TOWN_MAX 2,048 - a law of the relay import graph, no relay behaviour moves; world266 on its branch, renumbered past main at the merges, last past SD-PARTY); PIN MOVED: world275, YARD-CELL (net/homeLaw.js HOME_TOWN_MAX 2,048 - a law of the relay import graph, no relay behaviour moves; world266 on its branch, renumbered past main at the merges, last past LADDER-CUT); PIN MOVED: world274, LADDER-CUT (systems/skillSoftcap.js, a file the bundle reaches; NOT YET DEPLOYED)
 });
 
-test('LOOT-DOOR THE NUMBER READS WHAT IT SAYS: 1 is a Master\'s work and a Mounted Trophy, each minted by its producer - both ride a room\'s stored word whole at this build, where main\'s law drops the one and cannot read the other', () => {
-  const lines = masterRecordLines(rollMasterLines(recipeById('longsword:daedric'), ['damage', 'stat:strength', 'elemental:fire'], 4242));
+test('LOOT-DOOR THE NUMBER READS WHAT IT SAYS: 1 is a Master\'s work and a Mounted Trophy, each minted by its producer; 2 the Hand Wraps; 3 gear made with gems and an Unknown Gem - all ride a room\'s stored word whole at this build, where an older law drops them', async () => {
+  const lines = masterRecordLines(rollMasterLines(recipeById('longsword:daedric'), ['gem:perfect-ruby', 'gem:perfect-malachite', 'gem:perfect-sapphire'], ['damage', 'stat:strength', 'elemental:frost'], 4242));
   const work = mintPiece({ recipe: 'longsword:daedric', quality: MASTERWORK, seed: 4242, maker: 'Mac', marked: true, version: MINT_V_MASTER, lines }, 'a1b2c3d4e5f60718');
   const trophy = mintTrophy(TROPHY_BEASTS[0], { nameIndex: 0 });
-  assert.equal(LOOT_HELLO_LAW, 2);   // PIN MOVED (HAND-WRAPS, AUDIT B2): 2 - and the Hand Wraps (563), below
+  assert.equal(LOOT_HELLO_LAW, 3);
   const base = carriedBase([mintPiece({ recipe: 'dagger:iron', quality: 1, seed: 7 }, 'b1b2c3d4e5f60718')]);
   const st = roomState({ g: 1, lv: 10, n: 1, tm: 0, h: base.h });
   st.base = base;
   const wraps = createHandWraps();
-  for (const [i, piece] of [work, trophy, wraps].entries()) assert.equal(judgeRoomClaim(st, 1, base.full, { id: `peer:s1:${i + 1}`, it: JSON.parse(JSON.stringify(piece)) }), 1);
+  const recipe = recipeById('ring:platinum:set');
+  const rolled = rolledWith(recipe, ['gem:perfect-ruby', 'gem:perfect-diamond', 'gem:perfect-amber'], 2, (made) => made.affixes.some((affix) => affix.id === 'tradeoff'));
+  const ring = pieceOf(await recordOf(recipe, 2, rolled));
+  const unknown = mintUnknownGem('weapon', 'c1b2c3d4e5f60718');
+  for (const [i, piece] of [work, trophy, wraps, ring, unknown].entries()) assert.equal(judgeRoomClaim(st, 1, base.full, { id: `peer:s1:${i + 1}`, it: JSON.parse(JSON.stringify(piece)) }), 1);
   const heard = validRoomWord(JSON.parse(JSON.stringify(roomWord('container:7', st, base.h, { s: st.stored, si: st.ids }, null, [], base.records))));
-  assert.deepEqual(heard.s.map((it) => [it.rarity ?? null, it.templateIndex]), [['legendary', work.templateIndex], [null, trophy.templateIndex], [null, 563]]);
+  assert.deepEqual(heard.s.map((it) => [it.rarity ?? null, it.templateIndex]), [['legendary', work.templateIndex], [null, trophy.templateIndex], [null, 563], ['rare', ring.templateIndex], [null, unknown.templateIndex]]);
+  assert.deepEqual(heard.s[3].affixes, JSON.parse(JSON.stringify(ring.affixes)), 'the ring keeps each affix, its gem and its strength');
 });
 
 test('LOOT-DOOR THE RELAY\'S DOOR, through real Rooms: off, the current build and main\'s are let in; a developer turns it on at the hub (on and off alone); the hub lets anyone in; a cold cell lets the current build in without asking, asks before its first older hello and refuses it with the words every build shows, nothing written - a dungeon\'s and a building\'s room too; a later build is let in; turned off, a cell lets it in again inside a TTL (mutants: the room unread; the law unread; the cold ask unawaited; the setting unread; the door not shut)', async () => {

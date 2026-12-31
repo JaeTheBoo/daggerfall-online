@@ -2,7 +2,7 @@
   {
     "name": "CRAFT-PROCS-the-pass-removed",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });\n      item.isIdentified = true;",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });\n      item.isIdentified = true;",
     "new": "      item.isIdentified = true;",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
@@ -11,8 +11,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-on-a-fresh-stream",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], seededRng(seed >>> 0), { on: true });",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], seededRng(seed >>> 0), { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-on-Math.random",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], Math.random, { on: true });",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], Math.random, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -39,8 +39,8 @@
   {
     "name": "CRAFT-PROCS-the-gate-inverted",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version < MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "      if (Number.isSafeInteger(version) && version < MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -48,8 +48,8 @@
   {
     "name": "CRAFT-PROCS-the-gate-removed",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      lastPass([item], rolls, { on: true });",
+    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS)\n        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "      lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -57,8 +57,8 @@
   {
     "name": "CRAFT-PROCS-the-craft-pass-asks-the-switch",
     "file": "src/systems/smithItems.js",
-    "old": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls, { on: true });",
-    "new": "      if (Number.isSafeInteger(version) && version >= MINT_V_LAST_PASS) lastPass([item], rolls);",
+    "old": "        lastPass([item], rolls, { on: true, among: CRAFT_PASS_KINDS });",
+    "new": "        lastPass([item], rolls, { among: CRAFT_PASS_KINDS });",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -66,8 +66,8 @@
   {
     "name": "CRAFT-PROCS-the-pass-hands-the-proc-roll-no-switch",
     "file": "src/systems/loot/lootRarity.js",
-    "old": "rollProcLine(it, rolls, on);",
-    "new": "rollProcLine(it, rolls);",
+    "old": "rollProcLine(it, rolls, on, among);",
+    "new": "rollProcLine(it, rolls, undefined, among);",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -77,24 +77,6 @@
     "file": "src/systems/loot/lootRarity.js",
     "old": "  if (!on || (item?.rarity !== 'magic' && item?.rarity !== 'rare') || !Array.isArray(item.affixes)) return null;",
     "new": "  if (!lootRarityOn() || (item?.rarity !== 'magic' && item?.rarity !== 'rare') || !Array.isArray(item.affixes)) return null;",
-    "tests": [
-      "test/systems/fb1013e_craftprocs.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-PROCS-the-answer-mints-at-no-record",
-    "file": "src/systems/smithItems.js",
-    "old": "  (data?.pieces ?? [])\n    .map((p) => mintPiece({ ...data, version: mintVersionOf(p.record), lines: masterLinesOf(p.record) }, p.provenance))\n    .filter(Boolean); // MASTER-ART: a Master's lines",
-    "new": "  (data?.pieces ?? []).map((p) => mintPiece({ ...data, lines: masterLinesOf(p.record) }, p.provenance)).filter(Boolean); // MASTER-ART: a Master's lines",
-    "tests": [
-      "test/systems/fb1013e_craftprocs.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-PROCS-the-temper-mints-at-the-old-law",
-    "file": "src/systems/smithItems.js",
-    "old": "            version: c.v ?? 0,",
-    "new": "            version: 0,",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]
@@ -131,33 +113,6 @@
     "file": "src/net/productRecord.js",
     "old": "    ...(v == null ? {} : { v }),\n    ...(l == null ? {} : { l }),",
     "new": "    ...(l == null ? {} : { l }),",
-    "tests": [
-      "test/systems/fb1013e_craftprocs.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-PROCS-the-service-stamps-nothing",
-    "file": "server-account/src/professions.js",
-    "old": "u, f: hand, v: craftMintVersion(mint) }",
-    "new": "u, f: hand }",
-    "tests": [
-      "test/systems/fb1013e_craftprocs.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-PROCS-the-temper-drops-the-stamp",
-    "file": "server-account/src/professions.js",
-    "old": "f: c.f ?? null, v: c.v ?? null }",
-    "new": "f: c.f ?? null }",
-    "tests": [
-      "test/systems/fb1013e_craftprocs.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-PROCS-the-temper-stamps-the-new-law-on-an-old-piece",
-    "file": "server-account/src/professions.js",
-    "old": "f: c.f ?? null, v: c.v ?? null }",
-    "new": "f: c.f ?? null, v: MINT_VERSION }",
     "tests": [
       "test/systems/fb1013e_craftprocs.test.js"
     ]

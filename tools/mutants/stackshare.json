@@ -47,8 +47,8 @@
   {
     "name": "STACK-SHARE-rounds-whole",
     "file": "src/systems/effects.js",
-    "old": "a.caster), a.share ?? 1), a.caster, target, a.school)",
-    "new": "a.caster), 1), a.caster, target, a.school)",
+    "old": "a.caster), a.share ?? 1), a.caster, target, a.school, a.element)",
+    "new": "a.caster), 1), a.caster, target, a.school, a.element)",
     "tests": [
       "test/systems/spell/damageEffectShares.test.js"
     ]

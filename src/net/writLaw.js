@@ -16,7 +16,8 @@ import { material } from './nodeLaw.js';
 import { STORES_MAX, looseOnly } from './professionLaw.js'; // CLOTH-GEMS: the loose door's materials
 import { MARKS_MAX } from './marksLaw.js';
 import { marketCatalogue, pieceListable, priceOk, UNYIELDED } from './marketLaw.js';
-import { recipeById, takesQuality, MASTERWORK } from './recipeLaw.js';
+import { gemPlaces, recipeById, takesQuality, MASTERWORK } from './recipeLaw.js';
+import { GEM_GRADES, GEM_IDS, gemGrade, gemKind, isGemId } from '../systems/loot/gemGrades.js';
 import { RAID_KEY_RE } from './raid/raidLaw.js'; // SILVER-WAYS: a contract's raid, by its key
 
 const DAY_S = 86_400;
@@ -100,7 +101,8 @@ export const commissionUnyielded = (recipeId) =>
 /** Whether a recipe may be commissioned: a piece the market lists (weapons, armour, staves, bows, tools, kits,
  *  furniture; PROF7's leather armour, clothing and furnishings) - never arrows or a siege work - that someone could make
  *  now. */
-export const commissionable = (recipeId) => pieceListable(recipeId) && !commissionUnyielded(recipeId);
+export const commissionable = (recipeId) =>
+  pieceListable(recipeId) && !recipeById(recipeId)?.retired && !commissionUnyielded(recipeId);
 /** Whether a recipe's piece takes a quality - a kit does not, so its commission asks none. */
 export const commissionTakesQuality = (recipeId) => {
   const r = recipeById(recipeId);
@@ -109,11 +111,34 @@ export const commissionTakesQuality = (recipeId) => {
 /** A commission's least quality: 0 (Crude) to Masterwork where the recipe takes one; none (null) where it does not. */
 export const commissionQualityOk = (recipeId, q) =>
   commissionTakesQuality(recipeId) ? Number.isInteger(q) && q >= 0 && q <= MASTERWORK : q === null;
-/** Whether a piece answers a commission: the recipe asked, and at least the quality asked. */
+/** Whether a list is gems a commission may ask of a recipe's piece: each a gem's id, its kind at the lowest grade that
+ *  answers it (`flawless-ruby`), and no more of them than the piece holds. None asked is an empty list.
+ *  @param {string} recipeId @param {unknown} gems */
+export const commissionGemsOk = (recipeId, gems) =>
+  Array.isArray(gems) && gems.length <= gemPlaces(recipeById(recipeId)) && gems.every(isGemId);
+/** A gem's grade as a number, the lowest 0. @param {string} gem */
+const gradeRank = (gem) => GEM_GRADES.indexOf(String(gemGrade(gem)));
+/**
+ * Whether the gems a piece was made with answer the ones a commission asks: for each asked, one of its own of that kind
+ * and at least that grade. @param {readonly string[]} asked @param {readonly string[]} used both lists of gems' ids
+ */
+export function commissionGemsMet(asked, used) {
+  const best = (/** @type {readonly string[]} */ gems, /** @type {string|null} */ kind) =>
+    gems
+      .filter((gem) => gemKind(gem) === kind)
+      .map(gradeRank)
+      .sort((a, b) => b - a);
+  return GEM_IDS.every((kind) => {
+    const held = best(used, kind);
+    return best(asked, kind).every((grade, place) => (held[place] ?? -1) >= grade);
+  });
+}
+/** Whether a piece answers a commission: the recipe asked, at least the quality asked, and the gems asked. */
 export const commissionFilledBy = (c, piece) =>
   !!piece &&
   piece.recipe === c.recipe &&
-  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality >= c.quality));
+  (c.quality == null || (Number.isInteger(piece.quality) && piece.quality >= c.quality)) &&
+  commissionGemsMet(c.gems ?? [], piece.gems ?? []);
 
 /**
  * WHAT EACH GUILD RANK MAY DO OF PROF6'S (the ranks that may - GUILD1's ranks, 0 the Guildmaster, 1 an Officer): post a

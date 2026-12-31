@@ -6,6 +6,7 @@
 // and an uncommon or rarer one a Sickle as well. Its plaque shows the ingredient's effects as far as Alchemy reads them.
 import { fallingWeather } from '../systems/weather/weatherSim.js';
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
+import { spawnShareFor } from '../net/toolGifts.js';
 import { TREE_HERBS } from '../net/herbLands.js';
 import {
   tierOpen,
@@ -22,6 +23,7 @@ import { mixEffectById } from '../net/mixLaw.js';
 import { natureStandsAt, insideRocks } from '../world/terrain/terrainNature.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { createHerbAct } from '../systems/herbAct.js';
+import { actHelp, givingTool } from '../systems/gatheringGear.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -73,9 +75,9 @@ function nearestFree(flats, claimed, lx, lz) {
  * would stand, and never inside a rock piece or with its glow over a road. A tree's herb stands at the forest's tree
  * nearest its point (`tree` the flat, `lift` its trunk) that neither Logging (`loggedTrees`, its flats' ids, asked once
  * and only for a tree's herb) nor another patch took; with no free tree, it stands nowhere.
- * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js). `region` - the pixel's, read on
- * `confirmed` ground.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
+ * `seed`, `w`, `tables`, `rareShare` - the home's roll of the pixel (systems/spawnHome.js). `region` - the pixel's, read
+ * on `confirmed` ground.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean, rareShare?: number,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array,
  *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, jungle?: number }> }|null,
@@ -92,6 +94,7 @@ export function standPatches({
   region = null,
   confirmed = false,
   seasonalEye = false,
+  rareShare = 0,
   samples,
   tilemap,
   locationRect = null,
@@ -106,7 +109,18 @@ export function standPatches({
   const clear = verge ? (x, z) => verge(x, z, PATCH_MARK.w / 2) : null;
   /** @type {{ flats: any[], claimed: Set<number> } | null} the forest's free trees, read at the first tree's herb */
   let woods = null;
-  for (const p of herbPatches({ x: px, y: py, day, seed, tables, climate, region, confirmed, seasonalEye })) {
+  for (const p of herbPatches({
+    x: px,
+    y: py,
+    day,
+    seed,
+    tables,
+    climate,
+    region,
+    confirmed,
+    seasonalEye,
+    rareShare,
+  })) {
     const key = nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot, w });
     const own = { key, slot: p.slot, herb: p.herb, tier: p.tier, offSeason: p.offSeason };
     if (TREE_HERBS.has(p.herb)) {
@@ -209,7 +223,7 @@ export function herbKind({ book }) {
   return {
     id: 'herb',
     professions: Object.freeze(['herbalism']),
-    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, shares, info, confirmed, specs, entry, near }) {
       if (seed === null || !HERB_TABLES[info.climate]) return []; // no seed: the character's home rolled no patches here
       const rocks = [...(entry.rocks ?? []), ...(near ?? [])];
       const forest = entry.forest ?? null;
@@ -227,6 +241,7 @@ export function herbKind({ book }) {
             region: info.region,
             confirmed,
             jungle: info.jungle === true,
+            rareShare: spawnShareFor(shares, 'tree'),
             forest,
             rocks,
           }).map((t) => t.flat.id),
@@ -242,6 +257,7 @@ export function herbKind({ book }) {
         region: info.region,
         confirmed,
         seasonalEye: specs('herbalism')[100] === 'seasonal-eye',
+        rareShare: spawnShareFor(shares, 'herb'),
         samples: entry.samples,
         tilemap: entry.tilemap,
         locationRect: entry.locationRect ?? entry.wodSite ?? null,
@@ -294,17 +310,21 @@ export function herbKind({ book }) {
       const kind = common ? 'hand' : 'steady';
       const basket = foragingToolIn(entity, FT.Basket);
       const sickle = common ? null : foragingToolIn(entity, FT.Sickle);
+      // the equipped tool gives its affixes to every herb, so it wears at every herb
+      const giving = givingTool(entity, 'herb');
+      const help = actHelp(entity, 'herb');
       return {
         act: createHerbAct({
           kind,
-          band: actBand(liveStat(entity, 'intelligence')),
+          band: actBand(liveStat(entity, 'intelligence')) + help.steady,
+          haste: help.haste,
           botanist: book.track('herbalism').specs?.[50] === 'botanist',
           gentle: getPref('gentleActs') === true,
           wet: herbsWet(),
         }),
         harvest: plan.harvest,
         tool: sickle ?? basket,
-        wears: [basket, sickle].filter(Boolean),
+        wears: [...new Set([basket, sickle, giving])].filter(Boolean),
         profession: 'herbalism',
         // the steady hand's key, which E's start must hold to the end (a Use holds it itself: no key to name)
         label: kind === 'steady' && !used ? keyLabel('Interact') : '',

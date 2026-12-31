@@ -13,6 +13,7 @@ import { campAnchorSpot, PACK_SPACING, PACK_ALERT_RADIUS, CAMP_SIGHT_RADIUS } fr
 import { CAMP_ROAD_CLEAR_M } from '../../src/world/road/roadClearance.js';
 import { LOOSE_FOE_PLACE_ATTEMPTS } from '../../src/scenes/hostEnchant.js';
 import { createBountyHost } from '../../src/scenes/bountyHost.js';
+import { wildPacksOf } from '../wildPacksOf.mjs';
 
 const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
 const slice = (from, to) => { const a = world.indexOf(from), b = world.indexOf(to, a); assert.ok(a > 0 && b > a, from); return world.slice(a, b); };
@@ -60,7 +61,7 @@ test('FB1029 GRAVE-PACK the stand from the crypt\'s door: the camp\'s own stand,
       cam: { yaw: 0 }, fieldOfView: () => Math.PI / 2, campAnchorSpot, LOOSE_FOE_PLACE_ATTEMPTS,
       _inAnyLocationRect: rectLaw({ '0,0': 153.6 }), _nearRoad: () => false, _overDeepWater: () => false,
       CAMP_ROAD_CLEAR_M, PACK_SPACING, PACK_ALERT_RADIUS, CAMP_SIGHT_RADIUS,
-      campMembers: (a) => a, placeFoeEnv, placeFoeFreely, entityOccupancy, _placingPool: () => spawned,
+      wildPacks: wildPacksOf(), placeFoeEnv, placeFoeFreely, entityOccupancy, _placingPool: () => spawned,
       ENEMY_BASICS: { 0: { behaviour: 'General' } }, BOUNTY_GROUP_REACH_M: 150, _bountyTrailSpot: () => null,
       exteriorFoes: { newCampId: () => 1, spawnFoe: async (mobileType, p) => { const f = { mobileType, ai: { feet: p }, entity: {} }; spawned.push(f); return f; } } };
     const stand = new Function(...Object.keys(deps), `${campSrc}\n${packSrc}\nreturn _standBountyPack;`)(...Object.values(deps));

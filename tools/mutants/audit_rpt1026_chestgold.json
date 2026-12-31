@@ -92,8 +92,8 @@
   {
     "name": "AUDIT-RPT1026-B4-classic-wear",
     "file": "src/ui/native/nativeInventory.js",
-    "old": "      { const no = chestActRefusal(this.hooks, { wear: true, item: it }); if (no) { this._refuse(no); return; } }   // AUDIT RPT1026 B4: a piece the pack does not hold yet",
-    "new": "      void chestActRefusal;",
+    "old": "    { const no = chestActRefusal(this.hooks, { wear: true, item: it }); if (no) { this._refuse(no); return; } }",
+    "new": "    void chestActRefusal;",
     "tests": [
       "test/systems/decor/audit_rpt1026_chestgold.test.js"
     ],

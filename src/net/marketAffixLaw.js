@@ -6,6 +6,9 @@
 
 import { AFFIX_KINDS, AFFIX_RANGES, affixLabel } from '../systems/loot/lootRarity.js';
 import { pointsForWorth } from '../systems/loot/lineWorth.js';
+import { NEWER_NAMES } from '../systems/loot/newerAffixes.js';
+import { TOOL_NAMES } from '../systems/loot/toolAffixes.js';
+import { tradeoffName } from '../systems/loot/tradeoffWords.js';
 
 /** The most affix lines one search asks for, all of them required. */
 export const MARKET_AFFIX_MAX = 3;
@@ -13,12 +16,12 @@ export const MARKET_AFFIX_MAX = 3;
 /** A line's key on the wire and in the list: its kind, or its kind and param ("stat:strength", "skill:9"). */
 export const affixKeyOf = (/** @type {string} */ id, /** @type {any} */ param) => (param === undefined || param === null ? id : `${id}:${param}`);
 
-/** The lines whose tooltip is a sentence, by the name a list gives them. */
-const LIST_NAMES = Object.freeze({ thorns: 'Thorns' });
+/** The lines whose tooltip is a sentence, by the name a list gives them. @type {Readonly<Record<string, (param: any) => string>>} */
+const LIST_NAMES = Object.freeze({ thorns: () => 'Thorns', tradeoff: tradeoffName, ...NEWER_NAMES, ...TOOL_NAMES });
 
 /** A line's name, its number dropped: the tooltip's label of a value of one ("+1 Strength" -> "Strength"). */
 function lineName(id, param) {
-  if (Object.hasOwn(LIST_NAMES, id)) return LIST_NAMES[/** @type {keyof typeof LIST_NAMES} */ (id)];
+  if (Object.hasOwn(LIST_NAMES, id)) return LIST_NAMES[id](param);
   const label = affixLabel(param === undefined ? { id, value: 1 } : { id, param, value: 1 });
   // a leech line's tail ("... on this weapon's own blows") is no list's word
   const bare = label.replace(/^[+-]?[\d.]+%?\s*/, '').replace(/\s*\+1%$/, '').replace(/ on this weapon.*$/, '').trim();
@@ -84,8 +87,8 @@ export function marketAffixesOf(raw) {
 
 /**
  * Whether a piece's lines (`[{ id, param?, value }]`, or none) carry every line asked (marketAffixesOf's): each its kind,
- * its param and at least its value. A made piece's lines are a Master's work's alone, read off its record; others carry
- * none, so any line asked leaves them out.
+ * its param and at least its value. A made piece's lines are read off its record: a Master's work's, or what the gems of
+ * its craft gave it. An older one has none, so any line asked leaves it out.
  * @param {ReadonlyArray<{ id: string, param?: any, value: number }> | null | undefined} lines
  * @param {ReadonlyArray<{ id: string, param: any, min: number }>} asked
  */

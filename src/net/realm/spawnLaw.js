@@ -6,6 +6,7 @@
 // page knows a roll's nodes before its home makes it. A budget that fills at a rider's pace bounds new rolls, so poses
 // that leap the map roll no faster. Pure, but for the signatures.
 import { worldPixelOk } from '../wire.js';
+import { spawnSharesOk } from '../toolGifts.js';
 import { sameSig, vaultSigned, vaultSignedBytes } from './vaultSigning.js';
 
 /** How many pixels from the character's own a pixel rolls nodes: its own and the 8 around it. */
@@ -29,10 +30,11 @@ export const SPAWN_ROLL_MS = 3_000;
 export const SPAWN_VOUCH_LIFE_S = 300;
 export const SPAWN_VOUCH_SKEW_S = 60;
 /** The words that keep the spawns' key apart from every other use of the vault's key. */
-const SPAWN_WORDS = 'dfo node spawns';
+export const SPAWN_WORDS = 'dfo node spawns';
 
-/** One roll: pixel `x`, `y`, made on UTC day `d` in its half hour `w`, at `made` milliseconds.
- *  @typedef {{ x: number, y: number, d: number, w: number, made: number }} SpawnRoll */
+/** One roll: pixel `x`, `y`, made on UTC day `d` in its half hour `w`, at `made` milliseconds. `s` is what the tools
+ *  equipped then gave it of Rare spawns (toolGifts.js spawnSharesOf), and is left out where they gave none.
+ *  @typedef {{ x: number, y: number, d: number, w: number, made: number, s?: number[] }} SpawnRoll */
 /** A home's ledger: where the character last stood (`at`), its budget of rolls as at `filled`, its rolls by pixel.
  *  @typedef {{ at: [number, number] | null, budget: number, filled: number, rolls: Map<string, SpawnRoll> }} SpawnLedger */
 
@@ -75,9 +77,10 @@ function budgetAt(ledger, now) {
  * lapsed. A roll out of sight and a half hour old is forgotten: its pixel rolls again when it comes back into reach.
  * A pixel in reach keeps its roll when it was in reach at the last stand too, or when the roll is under a half hour
  * old; else it rolls, while the budget holds one. @param {SpawnLedger} ledger @param {[number, number]} at @param {number} now
+ * @param {number[] | null} [shares] what the equipped tools give a new roll of Rare spawns
  * @returns {{ ledger: SpawnLedger, made: SpawnRoll[] }}
  */
-export function standSpawns(ledger, at, now) {
+export function standSpawns(ledger, at, now, shares = null) {
   const { d, w } = spawnWindowOf(now);
   let { budget, filled } = budgetAt(ledger, now);
   /** @type {Map<string, SpawnRoll>} */
@@ -96,7 +99,7 @@ export function standSpawns(ledger, at, now) {
     if (roll && (stayed || now - roll.made < SPAWN_HALF_HOUR_MS)) continue;
     if (budget < 1) continue;
     budget -= 1;
-    const fresh = { x, y, d, w, made: now };
+    const fresh = { x, y, d, w, made: now, ...(shares ? { s: shares } : {}) };
     rolls.set(key, fresh);
     made.push(fresh);
   }
@@ -139,36 +142,44 @@ export async function spawnSeed(vault, ci, x, y, d, w) {
   return bytes ? ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0 : null;
 }
 
-/** A voucher's text as it is signed. @param {string} player @param {string} ci @param {{ x: number, y: number, d: number, w: number }} roll @param {number} t */
-const vouchText = (player, ci, { x, y, d, w }, t) => `vouch:${player}:${ci}:${x}:${y}:${d}:${w}:${t}`;
-/** A voucher on the wire: the pixel, the day, the half hour, the second it was signed, and the signature. */
-const VOUCHER_RE = /^(-?\d{1,5})\.(-?\d{1,5})\.(\d{1,6})\.(\d{1,2})\.(\d{1,12})\.([0-9a-f]{64})$/;
+/** A roll's Rare spawns as a voucher writes them: `10-0-5`, or nothing. @param {number[] | undefined} shares @param {string} before */
+const sharesText = (shares, before) => (shares ? `${before}${shares.join('-')}` : '');
+/** A voucher's text as it is signed. @param {string} player @param {string} ci
+ *  @param {{ x: number, y: number, d: number, w: number, s?: number[] }} roll @param {number} t */
+const vouchText = (player, ci, { x, y, d, w, s }, t) =>
+  `vouch:${player}:${ci}:${x}:${y}:${d}:${w}:${t}${sharesText(s, ':')}`;
+/** A voucher on the wire: the pixel, the day, the half hour, the second it was signed, the roll's Rare spawns where it
+ *  has any, and the signature. */
+const VOUCHER_RE =
+  /^(-?\d{1,5})\.(-?\d{1,5})\.(\d{1,6})\.(\d{1,2})\.(\d{1,12})(?:\.(\d{1,2}-\d{1,2}-\d{1,2}))?\.([0-9a-f]{64})$/;
 /** The longest voucher a harvest carries. */
 export const SPAWN_VOUCHER_MAX = 120;
 
 /**
  * The home's voucher that character `ci` of account `player` stood near the roll `roll` at second `t`, or null with no
  * vault key. @param {unknown} vault @param {string} player @param {string} ci
- * @param {{ x: number, y: number, d: number, w: number }} roll @param {number} t
+ * @param {{ x: number, y: number, d: number, w: number, s?: number[] }} roll @param {number} t
  */
 export async function spawnVoucher(vault, player, ci, roll, t) {
   const sig = await vaultSigned(vault, SPAWN_WORDS, vouchText(player, ci, roll, t));
-  return sig ? `${roll.x}.${roll.y}.${roll.d}.${roll.w}.${t}.${sig}` : null;
+  return sig ? `${roll.x}.${roll.y}.${roll.d}.${roll.w}.${t}${sharesText(roll.s, '.')}.${sig}` : null;
 }
 
 /**
  * Voucher `v`'s roll and second when its signature is the home's for character `ci` of account `player`, else null.
  * @param {unknown} vault @param {string} player @param {string} ci @param {unknown} v
- * @returns {Promise<{ x: number, y: number, d: number, w: number, t: number } | null>}
+ * @returns {Promise<{ x: number, y: number, d: number, w: number, t: number, s?: number[] } | null>}
  */
 export async function spawnVoucherTrue(vault, player, ci, v) {
   if (typeof v !== 'string' || v.length > SPAWN_VOUCHER_MAX) return null;
   const m = VOUCHER_RE.exec(v);
   if (!m) return null;
   const [x, y, d, w, t] = [1, 2, 3, 4, 5].map((i) => Number(m[i]));
-  if (!worldPixelOk(x) || !worldPixelOk(y) || !spawnWindowOk(d, w)) return null;
-  const want = await vaultSigned(vault, SPAWN_WORDS, vouchText(player, ci, { x, y, d, w }, t));
-  return want && sameSig(want, m[6]) ? { x, y, d, w, t } : null;
+  const s = m[6]?.split('-').map(Number);
+  if (!worldPixelOk(x) || !worldPixelOk(y) || !spawnWindowOk(d, w) || (s && !spawnSharesOk(s))) return null;
+  const roll = { x, y, d, w, ...(s ? { s } : {}) };
+  const want = await vaultSigned(vault, SPAWN_WORDS, vouchText(player, ci, roll, t));
+  return want && sameSig(want, m[7]) ? { ...roll, t } : null;
 }
 
 /** Whether a voucher signed at second `t` stands for a harvest made at second `at`. @param {number} t @param {number} at */

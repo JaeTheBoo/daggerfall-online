@@ -90,37 +90,10 @@
     ]
   },
   {
-    "name": "CRAFT-HALL-owed-spent-listed",
-    "file": "src/ui/professions/craftHall.js",
-    "old": "    if (spent.has(key)) continue;\n    const kin = KIN_OF.get(key) ?? [];",
-    "new": "    const kin = KIN_OF.get(key) ?? [];",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-owed-locked-listed",
-    "file": "src/ui/professions/craftHall.js",
-    "old": "      const open = kin.filter((r) => recipeOpen(r, rank, specs));",
-    "new": "      const open = kin;",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-owed-order",
-    "file": "src/ui/professions/craftHall.js",
-    "old": "  return out.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));",
-    "new": "  return out.sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
     "name": "CRAFT-HALL-spent-line-where-unknown",
     "file": "src/ui/craftXpWords.js",
-    "old": "  if (owed === false)",
-    "new": "  if (owed !== true)",
+    "old": "  if (owed === false)\n    return (\n      capLine(profession, pay, xp) ||",
+    "new": "  if (owed !== true)\n    return (\n      capLine(profession, pay, xp) ||",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
@@ -137,8 +110,8 @@
   {
     "name": "CRAFT-HALL-key-landing-unread",
     "file": "src/ui/pauseDoor.js",
-    "old": "enhancedPauseOverlay(show, hooks.at === 'professions' ? { ...hooks, at: professionsKeyAt() } : hooks)",
-    "new": "enhancedPauseOverlay(show, hooks)",
+    "old": "const at = hooks.at === 'professions' ? professionsKeyAt() : hooks.at;",
+    "new": "const at = hooks.at;",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
@@ -146,55 +119,19 @@
   {
     "name": "CRAFT-HALL-forge-focus",
     "file": "src/ui/professions/profPages.js",
-    "old": "const STATION_FOCUS = Object.freeze([['forge', 'anvil'],",
-    "new": "const STATION_FOCUS = Object.freeze([['forge', 'forge'],",
+    "old": "kind === 'forge' ? 'anvil' : kind}",
+    "new": "kind}",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
   },
   {
     "name": "CRAFT-HALL-a-header-gone",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  for (const id of CRAFT_TRACKS) strip.append(",
-    "new": "  for (const id of CRAFT_TRACKS.slice(1)) strip.append(",
+    "file": "src/ui/professions/craftWindow.js",
+    "old": "head.append(trackHeader(kit, host.book, craft), leave);",
+    "new": "head.append(leave);",
     "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-press-track",
-    "file": "src/ui/professions/profPages.js",
-    "old": "{ onOpen: kit.go ? () => { selectProfession(id); kit.go?.('professions'); } : null }",
-    "new": "{ onOpen: kit.go ? () => { kit.go?.('professions'); } : null }",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-key-unread",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  const key = kit.keyName?.('Professions') ?? null;",
-    "new": "  const key = null;",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-owed-cut",
-    "file": "src/ui/professions/profPages.js",
-    "old": "_owedAll ? owed : owed.slice(0, OWED_SHOWN)",
-    "new": "_owedAll ? owed : owed",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-HALL-show-all-press",
-    "file": "src/ui/professions/profPages.js",
-    "old": "more.onclick = () => { _owedAll = !_owedAll; kit.rerender?.(); };",
-    "new": "more.onclick = () => { _owedAll = false; kit.rerender?.(); };",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
+      "test/ui/professions/craftwindow.test.js"
     ]
   },
   {
@@ -234,15 +171,6 @@
     ]
   },
   {
-    "name": "CRAFT-HALL-station-header-gone",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  stationTrack(detail, kit, book, 'anvil');",
-    "new": "  void 0;",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ]
-  },
-  {
     "name": "CRAFT-HALL-metal-star",
     "file": "src/ui/professions/profPages.js",
     "old": "    const star = s.open && first?.(x) === true ? ` ${FIRST_STAR}` : '';",
@@ -254,8 +182,8 @@
   {
     "name": "CRAFT-HALL-book-unpaid-cloth-noted",
     "file": "src/net/profBook.js",
-    "old": "|| r.data?.firstPaid === true) noteMade('crafts', w.recipe);",
-    "new": "|| true) noteMade('crafts', w.recipe);",
+    "old": " || r.data?.firstPaid === true)) noteMade('crafts', w.recipe);",
+    "new": " || true)) noteMade('crafts', w.recipe);",
     "tests": [
       "test/net/fb1026b_wovenpays.test.js"
     ],
@@ -264,8 +192,8 @@
   {
     "name": "CRAFT-HALL-state-judged-unread",
     "file": "server-account/src/professions.js",
-    "old": "    AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe",
-    "new": "    GROUP BY recipe",
+    "old": "    AND ${ON_TRACK_SQL} AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe",
+    "new": "    AND ${ON_TRACK_SQL} GROUP BY recipe",
     "tests": [
       "test/net/fb1026b_wovenpays.test.js"
     ],
@@ -382,16 +310,6 @@
     "note": "AUDIT HORIZONTAL A2: a closed craft's firsts marked owed on its cards and its show"
   },
   {
-    "name": "CRAFT-HALL-A2-closed-owed-listed",
-    "file": "src/ui/professions/craftHall.js",
-    "old": "  if (!spent || closedTo(made, track)) return [];",
-    "new": "  if (!spent) return [];",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ],
-    "note": "AUDIT HORIZONTAL A2: a closed craft's owed list drawn - \"Still to earn at your rank: 133.\""
-  },
-  {
     "name": "CRAFT-HALL-A2-room-misread",
     "file": "src/ui/professions/craftHall.js",
     "old": "  return { ...made, closed: CRAFT_TRACKS.filter((id) => craftLimitOf(list, id).room <= 0) };",
@@ -400,16 +318,6 @@
       "test/ui/professions/crafthall.test.js"
     ],
     "note": "AUDIT HORIZONTAL A2: no craft ever closed"
-  },
-  {
-    "name": "CRAFT-HALL-A2-closed-line-gone",
-    "file": "src/ui/professions/craftHall.js",
-    "old": "  if (standing.closed)",
-    "new": "  if (false)",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ],
-    "note": "AUDIT HORIZONTAL A2: a closed craft's line still says +500 XP each"
   },
   {
     "name": "CRAFT-HALL-A2-pages-read-the-book",
@@ -422,20 +330,10 @@
     "note": "AUDIT HORIZONTAL A2: the pages read the book's made, no craft closed"
   },
   {
-    "name": "CRAFT-HALL-A2-owed-note-shown",
-    "file": "src/ui/professions/profPages.js",
-    "old": "if (!standing.closed) pane.append(",
-    "new": "if (true) pane.append(",
-    "tests": [
-      "test/ui/professions/crafthall.test.js"
-    ],
-    "note": "AUDIT HORIZONTAL A2: a closed craft told \"All made at your rank\""
-  },
-  {
     "name": "CRAFT-HALL-A2-row-bar-unlimited",
     "file": "src/ui/professions/profPages.js",
-    "old": "const bar = trackBar(tr, craftLimitOf(book.state?.tracks?.values?.() ?? [], prof.id));",
-    "new": "const bar = trackBar(tr, null);",
+    "old": "const bar = trackBar(track, limit);",
+    "new": "const bar = trackBar(track, null);",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ],
@@ -474,8 +372,8 @@
   {
     "name": "CRAFT-HALL-A4-label-stale",
     "file": "src/ui/professions/profPages.js",
-    "old": " go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: state.times }); };",
-    "new": " };",
+    "old": " go.textContent = t('prof.page.times.go', 'Craft x{n}', { n: count }); },",
+    "new": " },",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ],
@@ -500,5 +398,14 @@
       "test/ui/professions/crafthall.test.js"
     ],
     "note": "AUDIT HORIZONTAL A7: the option's English glued in the host, outside t()"
+  },
+  {
+    "name": "CRAFT-HALL-refining-made-said-where-unknown",
+    "file": "src/ui/craftXpWords.js",
+    "old": "  if (owed === false)\n    return t(\n      'prof.page.craft.xpMade',\n      '{xp} {profession} experience. You have made this before, so no first-time bonus.',\n      {\n        xp,\n        profession,\n      },\n    );\n  return t('prof.works.xp',",
+    "new": "  if (owed !== true)\n    return t(\n      'prof.page.craft.xpMade',\n      '{xp} {profession} experience. You have made this before, so no first-time bonus.',\n      {\n        xp,\n        profession,\n      },\n    );\n  return t('prof.works.xp',",
+    "tests": [
+      "test/ui/professions/refining.test.js"
+    ]
   }
 ]

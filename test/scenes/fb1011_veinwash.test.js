@@ -11,14 +11,14 @@ import assert from 'node:assert/strict';
 import { ORE_WASH, mineWash, mineRecord, mineKind, LODESTONE_RECORD } from '../../src/scenes/mineHost.js';
 import { herbKind } from '../../src/scenes/herbHost.js';
 import { createGatherHost } from '../../src/scenes/gatherHost.js';
-import { METALS, ORES } from '../../src/net/professionLaw.js';
+import { METALS, ORES, ZINC } from '../../src/net/professionLaw.js';
 import { veins, dungeonVeins, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
 import { TERRAIN_SIZE, HEIGHTMAP_DIMENSION } from '../../src/world/terrain/terrainSampler.js';
 
 const tick = () => new Promise((r) => setImmediate(r));
-/** The ores a vein can be: DFU's metals but Brass (smelted, never mined), and the new ores. */
-const MINED = [...METALS.filter((m) => m.key !== 'metal:brass'), ...ORES].map((m) => m.key);
+/** The ores a vein can be: DFU's metals but Brass (smelted, never mined), Zinc, and the new ores. */
+const MINED = [...METALS.filter((m) => m.key !== 'metal:brass'), ZINC, ...ORES].map((m) => m.key);
 const vein = (material) => ({ what: 'vein', material, slot: 0, local: [0, 0, 0] });
 
 test('VEIN-WASH: no two ores that share DFU\'s picture look alike - the first of each shared picture keeps DFU\'s colours, every other wears a wash of its own; an ore with a picture of its own wears none (mutants: a wash dropped; two washes the same; a DFU owner washed)', () => {
@@ -31,7 +31,7 @@ test('VEIN-WASH: no two ores that share DFU\'s picture look alike - the first of
   // the pictures' owners keep DFU's own colours, and the five with a picture of their own take no wash
   // PIN MOVED (VEIN-HUE, FIELD BUGS 2026-10-12b): Lodestone wears a wash of its own - its picture is the boulder's lump
   for (const key of ['metal:lead', 'metal:mercury', 'metal:gold', 'metal:iron', 'metal:tin', 'metal:sulphur']) assert.equal(mineWash(vein(key)), null, key);
-  assert.deepEqual(Object.keys(ORE_WASH).sort(), ['metal:copper', 'metal:lodestone', 'metal:platinum', 'metal:silver', 'ore:adamantium', 'ore:dwarven', 'ore:ebony', 'ore:mithril', 'ore:moonstone', 'ore:orichalcum', 'ore:stalhrim']);
+  assert.deepEqual(Object.keys(ORE_WASH).sort(), ['metal:copper', 'metal:lodestone', 'metal:platinum', 'metal:silver', 'metal:zinc', 'ore:adamantium', 'ore:dwarven', 'ore:ebony', 'ore:mithril', 'ore:moonstone', 'ore:orichalcum', 'ore:stalhrim']);
   for (const [k, w] of Object.entries(ORE_WASH)) assert.ok(w.length === 3 && w.every((c) => c > 0), `${k}: a colour`);
   assert.equal(mineWash({ what: 'boulder', material: 'stone:rough' }), null, 'a boulder\'s loose stone is Lodestone\'s lump as it is');
   assert.deepEqual(mineWash({ what: 'motherlode', material: 'ore:ebony' }), ORE_WASH['ore:ebony'], 'a Motherlode wears its ore\'s');

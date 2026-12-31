@@ -135,7 +135,7 @@ test('WORLD6b-iii(e): the hosts and the dungeon twin, by source - the exterior\'
   const fm = rd('src/combat/formulas.js');
   assert.match(fm, /if \(!attacker\.isPlayer && attacker\.isClass === false && attacker\.basics\) \{[\s\S]{0,2000}if \(hitDamage > 0 && onMonsterHit\) onMonsterHit\(attacker, target, hitDamage\);/, 'the disease rider is inside the monster arm');
   assert.equal((fm.match(/onMonsterHit\(attacker, target, hitDamage\)/g) ?? []).length, 1, 'and nowhere else');
-  assert.match(fm, /if \(weapon && damage > 0 && \(weapon\.poisonType \?\? -1\) !== -1\) \{\s*\n\s*if \(onInflictPoison\) onInflictPoison\(attacker, target, weapon\.poisonType\);\s*\n\s*weapon\.poisonType = -1;/, 'the poison is the one rider a player\'s blow carries: inside a damaging hit, cleared from the weapon either way');
+  assert.match(fm, /if \(weapon && damage > 0 && !bladeless && \(weapon\.poisonType \?\? -1\) !== -1\) \{\s*\n\s*if \(onInflictPoison\) onInflictPoison\(attacker, target, weapon\.poisonType\);\s*\n\s*weapon\.poisonType = -1;/, 'the poison is the one rider a player\'s blow carries: inside a damaging hit, cleared from the weapon either way');
 });
 
 test('WORLD6b-iii(e): the session - a stranger\'s pose, foes or blow (an id held in no room) asks the relay who it is, through the socket the frame came on, once per WHO_RETRY_MS per id and WHO_HZ_MAX a second; a peer, my own id and a stranger already asked are not asked; the join answer makes it a peer - its next pose is placed and its foes are heard; a refused ask (the gate, no open socket) is not marked and the next frame asks', () => {

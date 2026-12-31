@@ -85,7 +85,9 @@ async function mintsOf(env, asks) {
 
 /** What a verified word asks the judge to mint. @param {any} v */
 const askOf = (v) => ({ m: v.m, w: v.w, ...(v.g ? { g: v.g } : {}), ...(v.r ? { r: v.r } : {}) });
-const changeWork = (/** @type {string} */ w) => w === 'temper' || w === 'reforge';
+/** The works that change a held piece and put none in the pack. */
+const CHANGE_WORKS = Object.freeze(['temper', 'reforge', 'socket']);
+const changeWork = (/** @type {string} */ w) => CHANGE_WORKS.includes(w);
 
 /**
  * The words of proof `pf` heard for the character `at` names, or null where none can be read here.
@@ -109,7 +111,7 @@ async function heardOf(at, pf) {
 async function madePiece(at, a) {
   const got = record(a?.it) ? await heardOf(at, a.pf) : null;
   if (!got) return null;
-  // a temper's and a reforge's word change a piece: no arrival is theirs
+  // a temper's, a reforge's and a socket's word change a piece: no arrival is theirs
   const heard = got.heard.map(({ v }) => ('no' in v || !changeWork(v.w) ? v : { no: 'unlike' }));
   const asks = heard.filter((v) => !('no' in v)).map(askOf);
   const mints = asks.length ? await mintsOf(at.env, asks) : new Map();
@@ -129,7 +131,7 @@ async function madePiece(at, a) {
 }
 
 /**
- * A change of a held piece of kind `made`: a temper or a reforge the service made, laid on the home's own copy
+ * A change of a held piece of kind `made`: a temper, a reforge or a socket the service made, laid on the home's own copy
  * (`was`). A temper's word may carry the piece's record re-signed at its new quality beside it.
  * @param {import('./homeProofs.js').ProofAt} at @param {any} u @param {any} was
  */

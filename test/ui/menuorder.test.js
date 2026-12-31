@@ -2,8 +2,7 @@
 // palatable, readable and easy to understand. I want to do the same for stores, crafting menus, etc", then "I just feel
 // like text lists are too much. Why cant you try something else"): bible/10-UI/Menu-Order.md. Pictures before words -
 // the decorator's catalogue and its rooms as tiles, every kind and press its glyph, the bar's keys folded; the shop
-// counter's prices on its rows and its lists as pictures on a press; the Stores page's stations as tiles, its works and
-// patterns as cards.
+// counter's prices on its rows and its lists as pictures on a press; a station's works and patterns as cards.
 import '../chargenDom.mjs';   // a document for the tabs that draw after an await (withDom's is the call's alone)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,8 +27,9 @@ import { withDom } from '../invdrag.mjs';
 import { mountEnhancedTrade, TRADE_TITLE, TRADE_OWN_HEAD, TRADE_COST_WORD, TRADE_GOLD_WORD, TRADE_VIEW_WORDS, tradeGoldText } from '../../src/ui/enhanced/enhancedTrade.js';
 import { stockShopShelf } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
-import { setProfessionsPages, drawStoresPage, stationWorkable, STATION_TILES, STATION_TILE_WORDS } from '../../src/ui/professions/profPages.js';
-import { xpForRank, trackOf } from '../../src/net/professionLaw.js';
+import { craftStations, drawStoresPage, professionIcon, setProfessionsPages } from '../../src/ui/professions/profPages.js';
+import { drawStationPages } from '../craftStation.mjs';
+import { PROFESSIONS, xpForRank, trackOf } from '../../src/net/professionLaw.js';
 import { createMarketTab, MARKET_VIEW_ICONS, MARKET_VIEW_GROUPS } from '../../src/ui/marketTab.js';
 import { createVendorTab } from '../../src/ui/vendor/vendorTab.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -45,18 +45,23 @@ import { BROKER_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { refusePress, brokerSkinCss } from '../../src/ui/brokerWindow.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
 
+/** The side of each glyph that keeps the size its artist drew it at (vendor/memory-icons, vendor/pixelarticons). */
+const FOUND_SIDES = Object.freeze({ ring: 22, pickaxe: 22, axe: 22, bow: 22, fish: 24, leaf: 24 });
 const lit = (rows) => rows.join('').split('').filter((c) => c === '#').length;
 
-test('MENU-ORDER the glyphs: every one twelve rows of twelve, drawn a rect a lit pixel, each its own mask in the sheet; every kind the catalogue sorts by and every station tile has one (mutants: a glyph a pixel short; a kind with none; the mask never named)', () => {
+test('MENU-ORDER the glyphs: twelve rows of twelve, or the size its artist drew it at, a rect a lit pixel, each its own mask in the sheet; every kind the catalogue sorts by, every profession and every station has one (mutants: a glyph a pixel short; a kind with none; the mask never named)', () => {
   for (const [name, rows] of Object.entries(DFICON_ROWS)) {
-    assert.equal(rows.length, 12, `${name}: twelve rows`);
-    for (const r of rows) assert.equal(r.length, 12, `${name}: a row of twelve`);
+    const side = FOUND_SIDES[name] ?? 12;
+    assert.equal(rows.length, side, `${name}: ${side} rows`);
+    for (const r of rows) assert.equal(r.length, side, `${name}: a row of ${side}`);
     assert.equal((dficonSvg(rows).match(/<rect /g) ?? []).length, lit(rows), `${name}: a rect a lit pixel`);
     assert.ok(DFICON_CSS.includes(`[data-dficon="${name}"] { --dficon: url("data:image/svg+xml,`), `${name}: its mask`);
   }
   assert.match(DFICON_CSS, /\[data-dficon\]::before \{ content: ''; [^}]*background-color: currentColor; -webkit-mask: var\(--dficon\)/, 'drawn in the word\'s own colour');
   for (const kind of Object.keys(DECOR_KINDS)) assert.ok(DFICON_ROWS[kind], `the kind ${kind} has its picture`);
-  for (const [, icon] of Object.values(STATION_TILES)) assert.ok(DFICON_ROWS[icon], `the station glyph ${icon}`);
+  const icons = PROFESSIONS.map(({ id }) => professionIcon(id));
+  for (const icon of icons) assert.ok(DFICON_ROWS[icon], `the profession glyph ${icon}`);
+  assert.equal(new Set(icons).size, PROFESSIONS.length, 'each profession its own');
 });
 
 test('MENU-ORDER the decorator as pictures: the catalogue tiles by default, a model\'s tile its kind\'s glyph over the letters it keeps, a flat\'s its picture, what a piece does a badge; List lays it as lines and Pictures back; every tab, kind and has-filter its glyph; the layout\'s two chips after the tabs (mutants: the grid never laid; the model\'s glyph dropped; the badges dropped; the switch dead)', async () => {
@@ -156,7 +161,7 @@ test('MENU-ORDER the shop counter: the mode whole in its title, the player\'s co
   });
 });
 
-test('MENU-ORDER the Stores page\'s stations as tiles: a tile a station, the ones worked here lit and drawn below, the ones away kept hidden until their tile is pressed (and hidden again on a second press); a section worked here is one with a press in it; the forge\'s works and the anvil\'s patterns are cards (mutants: an away station shown; the press never toggling; a section with a button read as away)', () => {
+test('MENU-ORDER the forge\'s works and the anvil\'s patterns are cards, and a station the player is away from says where it stands (mutants: a bench\'s cards drawn as lines; an away station offering its work)', () => {
   withDom((dom) => {
     const held = new Map([['ore:iron', 34], ['ingot:iron', 6], ['wood:charcoal', 20]]);
     const tracks = new Map([['smithing', { profession: 'smithing', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }]]);
@@ -172,24 +177,16 @@ test('MENU-ORDER the Stores page\'s stations as tiles: a tile a station, the one
     const el = (tag, cls, t) => { const n = document.createElement(tag); if (cls) n.className = cls; if (t != null) n.textContent = t; return n; };
     const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
     let root = null;
-    const draw = () => { root = el('div'); drawStoresPage(root, draw, kit); };
+    const draw = () => { root = el('div'); drawStationPages(root, draw, kit); };
     draw();
-    const tile = (id) => root.querySelectorAll('.prof-stile').find((t) => t.attrs['data-station'] === id);
-    assert.deepEqual([tile('forge').className.includes('here'), find(tile('forge'), '.prof-stile-state').textContent], [true, STATION_TILE_WORDS.here], 'the forge, worked here');
-    assert.deepEqual([tile('workbench').className.includes('here'), find(tile('workbench'), '.prof-stile-state').textContent], [false, STATION_TILE_WORDS.away]);
-    assert.equal(tile('forge').attrs['data-dficon'], STATION_TILES.forge[1]);
-    const awayBox = () => find(root, '.prof-awaynotes').querySelectorAll('.prof-station').find((b) => /The Workbench/.test(said(b)));
-    assert.equal(awayBox().hidden, true, 'away: its words kept, hidden');
-    assert.ok(find(root, '.prof-works'), 'the forge\'s works, cards');
-    assert.ok(find(root, '.prof-works').querySelectorAll('button').some((b) => b.textContent === 'Smelt'));
-    assert.ok(find(root, '.prof-recipes'), 'the anvil\'s patterns, cards');
-    tile('workbench').onclick();
-    assert.equal(awayBox().hidden, false, 'pressed: where it is worked');
-    assert.ok(tile('workbench').className.includes('on'));
-    tile('workbench').onclick();
-    assert.equal(awayBox().hidden, true, 'pressed again: put away');
-    assert.equal(stationWorkable({ children: [{ tag: 'div', children: [{ tagName: 'BUTTON', children: [] }] }] }), true);
-    assert.equal(stationWorkable({ children: [{ tag: 'h3', children: [] }, { tag: 'p', children: [] }] }), false);
+    const station = (id) => root.querySelectorAll('.prof-station').find((section) => section.attrs['data-station'] === id);
+    const pictured = craftStations('smithing').concat(craftStations('building')).map(({ id, icon, isHere }) => [id, icon, isHere]);
+    assert.deepEqual(pictured, [['forge', 'forge', true], ['anvil', 'anvil', true], ['workbench', 'saw', false]]);
+    assert.ok(find(station('forge'), '.prof-recipes'), 'the goods the forge refines, cards');
+    assert.ok(find(station('forge'), '.prof-recipes').querySelectorAll('button').some((b) => b.querySelector('b').textContent === 'ingot:steel'));
+    assert.ok(find(station('anvil'), '.prof-recipes'), 'the anvil\'s patterns, cards');
+    assert.match(said(station('workbench')), /Furniture Store/, 'away: where it is worked');
+    assert.equal(station('workbench').querySelectorAll('button').length, 0, 'and nothing to press');
     setProfessionsPages(null);
   });
 });
@@ -303,7 +300,7 @@ test('MENU-ORDER the rest: the Vendor page\'s pieces and the Market\'s crafted p
   for (const icon of Object.values(MERCHANT_ICONS)) assert.ok(DFICON_ROWS[icon]);
   // THE HOST HANDS THE PICTURES OVER (scenes/world.js): the Stores page's, the board's market and traders, a stall's, the Vendor page's
   const W = hostText('src/scenes/world.js');
-  assert.match(W, /book: profBook, name: \(k\) => materialLabel\(k\), withdraw: [^\n]*\n\s*picture: \(k, wake\) => materialPicture\(k, \{ onReady: wake \}\),/, 'the Stores page');
+  assert.match(W, /book: profBook, name: \(k\) => materialLabel\(k\), withdraw: [^\n]*\n\s*picture: \(k, wake, box\) => materialPicture\(k, \{ box, onReady: wake \}\),/, 'the Stores page');
   // PIN MOVED (AUDIT PACK-PICK A10): the market and a stall hand a pack picker's box through (its card asks the pack grid's)
   assert.match(W, /hubs: marketHubs\(\), name: \(k\) => materialLabel\(k\), countName: materialCountLabel,\n\s*picture: \(k, wake\) => materialPicture\(k, \{ onReady: wake \}\), itemPicture: \(it, wake, box\) => itemPicture\(it, \{ onReady: wake, box \}\), piecePicture: marketPiecePicture,/, 'the market');   // PIN MOVED (BAY-LEFT-SEA): the hubs as they stand when the tab opens (systems/region/marketHubs.js)
   assert.equal((W.match(/picture: \(it, wake\) => itemPicture\(it, \{ onReady: wake \}\),/g) ?? []).length, 2, 'the board\'s traders and the Vendor page');
@@ -332,7 +329,8 @@ test('MENU-ORDER a refused press says why when pressed (Plain-Words law 5, A FIN
   assert.equal(again.focused, true, 'the keys on the press drawn in its place');
   const reforge = readFileSync('src/ui/reforgeWindow.js', 'utf8');
   assert.equal((reforge.match(/setAttribute\('disabled'/g) ?? []).length, 0, 'no press of the Reforge is disabled');
-  assert.equal((reforge.match(/\) refusePress\(\w+, /g) ?? []).length, 11, 'its eleven refusals: salvage, reforge, hone, imprint, gain imprint, extract, unset, set, scry, lift, imbue');   // LOOT-GATE: the Imbue
+  assert.equal((reforge.match(/\) refusePress\(\w+, /g) ?? []).length, 9, 'its nine refusals: salvage, reforge, hone, extract, unset, set, scry, lift, imbue');   // LOOT-GATE: the Imbue
+  assert.match(readFileSync('src/ui/reforgeImprintPage.js', 'utf8'), /if \(why\) refusePress\(button, reason, view\.refused\);/, 'and the Imprint page\'s presses');
   const broker = readFileSync('src/ui/brokerWindow.js', 'utf8');
   assert.equal((broker.match(/\) refusePress\(\w+, /g) ?? []).length, 2, 'the Broker\'s Buy and an insignia\'s');
   const sel = 'body .broker-shell .broker-win .act[aria-disabled="true"]';
@@ -677,8 +675,8 @@ test('AUDIT MENU-ORDER the passes: a panel\'s ground is its whole rect (R1); the
   assert.match(readFileSync('src/scenes/homeYards.js', 'utf8'), /\.\.\.\(deps\.meshes\.hold \? \{ thumbHold: \(\) => deps\.meshes\.hold\('decor-thumbs', 'yard'\) \} : \{\}\),/, 'and a yard\'s');
 });
 
-test('AUDIT MENU-ORDER the screens: a station the provider has here reads Here, its words alone or not (C2); one wake for every vendor row (C5); a short screen folds the decorator\'s filters (U1), a phone\'s views wrap (U11); the counter\'s title its own row on a phone (U7); a finger\'s press 44px (U14); the glyphs on every enhanced page (U8); the folds said (U15); the CSS the pins never held (U13) (mutants: each undone)', () => {
-  // C2 + U15: the temper at a forge with nothing to temper is worked here; an away tile says whether its words are open
+test('AUDIT MENU-ORDER the screens: a station the provider has here is worked here, its words alone or not (C2); one wake for every vendor row (C5); a short screen folds the decorator\'s filters (U1), a phone\'s views wrap (U11); the counter\'s title its own row on a phone (U7); a finger\'s press 44px (U14); the glyphs on every enhanced page (U8); the folds said (U15); the CSS the pins never held (U13) (mutants: each undone)', () => {
+  // C2: the temper at a forge with nothing to temper is worked here
   withDom((dom) => {
     const tracks = new Map([['smithing', { profession: 'smithing', xp: xpForRank(10), rank: 10, specs: { 50: null, 100: null } }]]);
     const book = {
@@ -690,17 +688,7 @@ test('AUDIT MENU-ORDER the screens: a station the provider has here reads Here, 
     setProfessionsPages({ book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), forge: () => ({ kind: 'shop', fee: 50 }), workbench: () => null,
       smelt: async () => ({ ok: true, text: '' }), craft: async () => ({ ok: true, text: '' }), stock: async () => ({ ok: true, text: '' }), heatBand: () => 1, planeBand: () => 1,
       temperable: () => [], temper: async () => ({ ok: true, text: '' }) });
-    const el = (tag, cls, t) => { const n = document.createElement(tag); if (cls) n.className = cls; if (t != null) n.textContent = t; return n; };
-    const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-    let root = null;
-    const draw = () => { root = el('div'); drawStoresPage(root, draw, kit); };
-    draw();
-    const tile = (id) => root.querySelectorAll('.prof-stile').find((t) => t.attrs['data-station'] === id);
-    assert.ok(tile('temper-anvil').className.includes('here'), 'C2: at the forge, the temper is here - nothing to temper or not');
-    assert.equal(tile('temper-anvil').attrs['aria-expanded'], undefined, 'a tile worked here opens nothing');
-    assert.equal(tile('workbench').attrs['aria-expanded'], 'false', 'U15: an away tile says its words are folded');
-    tile('workbench').onclick();
-    assert.equal(tile('workbench').attrs['aria-expanded'], 'true');
+    assert.deepEqual(craftStations('smithing').map(({ id, isHere }) => [id, isHere]), [['forge', true], ['anvil', true], ['temper-anvil', true]]);
     setProfessionsPages(null);
   });
   // C5: the vendor board asks every row's picture with one wake

@@ -20,8 +20,8 @@
   {
     "name": "SERVED-GIFTS-off-hand-always-whole",
     "file": "src/systems/servedStrikeGifts.js",
-    "old": "const whole = !offHand || rolls() < OFF_HAND_BLOW.blowWeight;",
-    "new": "const whole = true;",
+    "old": "const whole = !quiet && (!offHand || rolls() < OFF_HAND_BLOW.blowWeight);",
+    "new": "const whole = !quiet;",
     "tests": [
       "test/systems/servedstrikegifts.test.js"
     ]

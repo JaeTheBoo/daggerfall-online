@@ -27,10 +27,11 @@
 //   key, so every answer to it names the same fish; a trophy is that
 //   species' own item, into the pack once.
 // ═══════════════════════════════════════════════════════════════════
-import { haulKey, parseNodeKey, schoolSpots, SCHOOLS_PER_PIXEL, SCHOOL_R, pixelKey } from '../net/nodeLaw.js';
+import { haulKey, parseNodeKey, schoolCount, schoolSpots, SCHOOL_R, pixelKey } from '../net/nodeLaw.js';
 import { FISH_KEY, actBand, storesFullIn, goneIn, fullWordsIn } from '../net/professionLaw.js';
 import { goodsWhere } from '../net/bagLaw.js'; // BAG1: where the haul went
 import { createFishAct } from '../systems/fishAct.js';
+import { actHelp } from '../systems/gatheringGear.js';
 import { FT, attributeAverage } from '../systems/foraging/foragingLaw.js';
 import {
   foragingActRefusal,
@@ -166,15 +167,17 @@ export function castAt({ pos, dir }) {
 export const bearingWord = (dx, dz) => sceneCompassWord(dx, dz);
 
 /**
- * A PIXEL'S SCHOOLS AS THE CLIENT STANDS THEM: each of the day's two at the first of its spots on a water tile -
+ * A PIXEL'S SCHOOLS AS THE CLIENT STANDS THEM: each of the day's at the first of its spots on a water tile -
  * `{ key, k, local }`, `local` pixel-local metres on the ground there (the water's own floor, as the tile is laid).
- * @param {{ px: number, py: number, day: number, samples: Float32Array, tilemap: Uint8Array }} p
+ * `rareShare` - what the equipped net gives of Rare spawns.
+ * @param {{ px: number, py: number, day: number, rareShare?: number, samples: Float32Array, tilemap: Uint8Array }} p
  */
-export function standSchools({ px, py, day, samples, tilemap }) {
+export function standSchools({ px, py, day, rareShare = 0, samples, tilemap }) {
   const out = [];
   if (!samples || !tilemap) return out;
   const scale = TERRAIN_SIZE / WORLD_MAP_TILE_DIM;
-  for (let k = 0; k < SCHOOLS_PER_PIXEL; k++) {
+  const count = schoolCount(px, py, day, rareShare);
+  for (let k = 0; k < count; k++) {
     for (const { u, v } of schoolSpots(px, py, day, k)) {
       const tx = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(u * WORLD_MAP_TILE_DIM));
       const ty = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(v * WORLD_MAP_TILE_DIM));
@@ -252,8 +255,7 @@ export function fishKind({ book, host }) {
     const { pos, dir } = host.eye();
     const l = Math.hypot(dir[0], dir[2]) || 1;
     const at = [pos[0] + (dir[0] / l) * m, pos[2] + (dir[2] / l) * m];
-    for (const s of schoolPlaces())
-      if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return /** @type {0|1} */ (s.k);
+    for (const s of schoolPlaces()) if (Math.hypot(s.x - at[0], s.z - at[1]) <= SCHOOL_R) return s.k;
     return null;
   }
   /** Where a school rises near the angler, in words, or ''. */
@@ -282,7 +284,8 @@ export function fishKind({ book, host }) {
     id: 'haul',
     professions: Object.freeze(['fishing']),
     /** The day's schools: the fish's own flats, never a target (gone to the look, stood by goneFlatsOf). */
-    nodesOf: ({ entry, px, py, day }) => standSchools({ px, py, day, samples: entry.samples, tilemap: entry.tilemap }),
+    nodesOf: ({ entry, px, py, day, netShare }) =>
+      standSchools({ px, py, day, rareShare: netShare, samples: entry.samples, tilemap: entry.tilemap }),
     stood(entry, nodes) {
       schools.set(pixelKey(entry.px, entry.py), { entry, nodes });
     },
@@ -376,6 +379,7 @@ export function fishKind({ book, host }) {
         hour: host.hour(),
         storm: host.storm(),
         band: actBand(attributeAverage(liveStat(entity, 'intelligence'), liveStat(entity, 'agility'))), // FORAGE0 14.4: the net's pair (fishingCount's)
+        ...actHelp(entity, 'haul'),
         gentle: getPref('gentleActs') === true,
         schoolAt,
         onTug: host.tug ?? null,

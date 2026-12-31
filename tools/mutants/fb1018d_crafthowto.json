@@ -2,7 +2,7 @@
   {
     "name": "CRAFT-HOWTO-smithing-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "  smithing: () => t('prof.page.how.smithing', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler\\'s bench, in Pawn Shops, Gem Stores and your home.'),\n",
+    "old": "  smithing: () => t('prof.page.how.smith', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots. Its anvil makes weapons, armor and tools, even from raw ore.'),\n",
     "new": "",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
@@ -22,7 +22,7 @@
   {
     "name": "CRAFT-HOWTO-outfitting-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),\n",
+    "old": "  outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, Brigandine, clothing and furnishings. Weavers sell Linen and Wool too.'),\n",
     "new": "",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
@@ -32,9 +32,9 @@
   },
   {
     "name": "CRAFT-HOWTO-cooking-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  } else if (Object.hasOwn(CRAFT_HOW, _sel)) {",
-    "new": "  } else if (Object.hasOwn(CRAFT_HOW, _sel) && _sel !== 'provisioning') {",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": ": [CRAFT_HOW[/** @type {keyof typeof CRAFT_HOW} */ (selected)]()];",
+    "new": ": selected === 'provisioning' ? [] : [CRAFT_HOW[/** @type {keyof typeof CRAFT_HOW} */ (selected)]()];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -42,9 +42,9 @@
   },
   {
     "name": "CRAFT-HOWTO-crafts-branch-inverted",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  } else if (Object.hasOwn(CRAFT_HOW, _sel)) {",
-    "new": "  } else if (!Object.hasOwn(CRAFT_HOW, _sel)) {",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": ": [CRAFT_HOW[/** @type {keyof typeof CRAFT_HOW} */ (selected)]()];",
+    "new": ": [];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -52,9 +52,9 @@
   },
   {
     "name": "CRAFT-HOWTO-brew-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    pane.append(el('p', 'px-note', alchemyHow()));\n",
-    "new": "",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "return [alchemyHow()];",
+    "new": "return [];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -62,9 +62,9 @@
   },
   {
     "name": "CRAFT-HOWTO-disenchant-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    pane.append(el('p', 'px-note', ENCHANTING_HOW(enchantDiscountPct(tr.rank, tr.specs?.[50] ?? null))));",
-    "new": "    void ENCHANTING_HOW;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "return [ENCHANTING_HOW(enchantDiscountPct(track.rank, track.specs?.[50] ?? null))];",
+    "new": "return [];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -72,9 +72,9 @@
   },
   {
     "name": "CRAFT-HOWTO-gatherers-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    if (GATHER_HOW[_sel]) pane.append(el('p', 'px-note', gatherHow(_sel)));   // TOOL-SAID",
-    "new": "    if (!GATHER_HOW[_sel]) pane.append(el('p', 'px-note', gatherHow(_sel)));   // TOOL-SAID",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "? [gatherHow(selected)]",
+    "new": "? []",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -82,9 +82,9 @@
   },
   {
     "name": "CRAFT-HOWTO-hunting-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    pane.append(el('p', 'px-note', t('prof.page.how.hunting', ",
-    "new": "    if (false) pane.append(el('p', 'px-note', t('prof.page.how.hunting', ",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "return [huntingHow()];",
+    "new": "return [];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -92,9 +92,9 @@
   },
   {
     "name": "CRAFT-HOWTO-fishing-undrawn",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    pane.append(el('p', 'px-note', fishingHow()));",
-    "new": "    void fishingHow;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "return [fishingHow()];",
+    "new": "return [];",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
@@ -103,12 +103,12 @@
   {
     "name": "CRAFT-HOWTO-gem-store-unsaid",
     "file": "src/ui/professions/profPages.js",
-    "old": "in Pawn Shops, Gem Stores and your home.'",
-    "new": "in Pawn Shops and your home.'",
+    "old": "bench: Pawn Shops, Gem Stores and your home have one. It makes rings",
+    "new": "bench: Pawn Shops and your home have one. It makes rings",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],
-    "why": "a jeweller's bench the host answers left out of Smithing's words"
+    "why": "a jeweller's bench the host answers left out of Jewelcrafting's words"
   },
   {
     "name": "CRAFT-HOWTO-loom-home-unsaid",
@@ -263,7 +263,7 @@
   {
     "name": "CRAFT-HOWTO-menu-path",
     "file": "src/systems/tutorialCatalogue.js",
-    "old": "stand at a station and press {Professions}: the Crafting page opens on it.",
+    "old": "stand at a station and press {Professions}: its craft opens.",
     "new": "stand at a station and open Menu > Holdings > Stores.",
     "why": "AUDIT FB1018D L1-6: a path the Classic skin has not - its Escape is DFU's pause, no tabs",
     "tests": [
@@ -283,8 +283,8 @@
   {
     "name": "CRAFT-HOWTO-controls-row-stores",
     "file": "src/systems/inputActions.js",
-    "old": "['Professions', t('input.action.professions', 'Open your Professions page, or the Crafting page at a station (online)')]",
-    "new": "['Professions', t('input.action.professions', 'Open your Professions and Stores (online)')]",
+    "old": "Open your Professions page, or the craft of the station you stand at (online)",
+    "new": "Open your Professions and Stores (online)",
     "why": "AUDIT FB1018D L1-7: the key's Controls row keeps the claim the tutorial dropped - it lands on the Professions page",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"

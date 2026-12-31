@@ -318,8 +318,8 @@
   {
     "name": "PROF5b-tab-any-piece-auctioned",
     "file": "src/ui/marketTab.js",
-    "old": "      const all = m.pieces().filter((p) => !auction || p.item.quality === MASTERWORK);",
-    "new": "      const all = m.pieces();",
+    "old": " && (!auction || p.item.quality === MASTERWORK),",
+    "new": ",",
     "tests": [
       "test/net/prof5b_client.test.js"
     ]

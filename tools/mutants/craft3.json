@@ -237,18 +237,18 @@
   },
   {
     "name": "CRAFT3-page-discipline-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (two) card.append(el('i', 'prof-of', disciplineName(specDiscipline(s.id))));",
-    "new": "      if (false) card.append(el('i', 'prof-of', disciplineName(specDiscipline(s.id))));",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "if (disciplinesOf(selected).length > 1) card.append(",
+    "new": "if (false) card.append(",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
   },
   {
     "name": "CRAFT3-page-free-paid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const free = tr.free?.includes(r) === true;",
-    "new": "      const free = false;",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "const isFree = track.free?.includes(rank) === true;",
+    "new": "const isFree = false;",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -267,15 +267,6 @@
     "file": "src/ui/professions/profPages.js",
     "old": "    .sort((a, b) => a.tier - b.tier || a.i - b.i)",
     "new": "    .sort((a, b) => a.i - b.i)",
-    "tests": [
-      "test/net/craft3_five.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT3-page-building-unpractised",
-    "file": "src/ui/professions/profPages.js",
-    "old": "'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
-    "new": "'logging', 'smithing', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
     "tests": [
       "test/net/craft3_five.test.js"
     ]

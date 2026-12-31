@@ -79,7 +79,7 @@ test('LOOT21: the finds - late, from tier 6 and tier 10, never in rollUniqueFind
   // not found: everything before them the seed's own. GEM1/GEM2 (bible/06-Systems/Gem-Sockets.md, PIN MOVED): the gem
   // arc's draws come after the stones (law 9) - the weapons' sockets and the gem find - so they are held off here, and
   // test/systems/gem1_sockets.test.js pins that they follow
-  LR._setWeaponSocketsForTests({ first: 0, more: 0 });
+  LR._setMoreSocketsForTests({ first: 0, more: 0 });
   LR.registerGemFind(null);
   const src = { kind: 'corpse', tier: 21, boss: true, family: null };
   // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique is the door's draw after the stones' and
@@ -103,7 +103,7 @@ test('LOOT21: the finds - late, from tier 6 and tier 10, never in rollUniqueFind
       assert.deepEqual(JSON.stringify(a.slice(0, b.length)), JSON.stringify(b), `seed ${seed}: the rest the seed's own`);
     }
   } finally {
-    LR._setWeaponSocketsForTests(null);
+    LR._setMoreSocketsForTests(null);
     LR.registerGemFind(rollGemFind);
     LR._setTechniqueForTests(null);
     LR._holdFinalFindsForTests(false);

@@ -19,7 +19,7 @@ import { mixApparatusOf, mixToolsChosen } from '../net/mixLaw.js';
 import { openPotionMixer } from './potionMixerHost.js';
 import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
-import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
+import { chiselBand, DISH_LEVEL, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
 import { controllerLook } from '../player/lookFilter.js';
 import { craftedText, essenceReforgeRefusal, REFORGE_LOST_TEXT, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT } from '../systems/smithItems.js';
 import { craftXpText } from '../ui/craftXpWords.js';
@@ -48,12 +48,21 @@ import { liveStat, lootLuck } from '../systems/statMods.js';
 import { materialCountLabel, materialLabel } from '../systems/professions/profItems.js';
 import { materialPicture } from '../ui/menu/menuPicture.js';
 import { mineKind } from './mineHost.js';
+import { gemVeinKind } from './gemHost.js';
+import { registerGemNodeArt } from '../world/gemNodeArt.js';
 import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { pieceQuality, reforgeEssence, temperRecipeOf, temperRefusal } from '../net/temperLaw.js';
 import { plaqueActionFor, plaqueStep } from '../systems/quickLoot.js';
 import { playerEntity } from '../characters/playerEntity.js';
+import { onToolsChanged } from '../systems/gatheringGear.js';
 import { professionName, smeltRecipe, stockOf, trackOf } from '../net/professionLaw.js';
 import { workStation } from '../net/stationLaw.js';
+import { workDoneText, workHeldText, workStationOf } from './workStations.js';
+import { createGemBench } from './gemBenchHost.js';
+import { createGemReturn } from './gemReturnHost.js';
+import { createImprintTurn } from './imprintTurnHost.js';
+import { createSocketBench } from './socketBenchHost.js';
+import { createRefineBench } from './refineBenchHost.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
 import { reticleAnchor, worldPlaqueOn } from '../ui/worldPlaque.js';
@@ -74,7 +83,7 @@ import { utcDayOfMs } from '../net/nodeLaw.js';
 export function createProfessionsHost(host) {
   const {
     BAG_DEPOSIT_KEPT_TEXT, actKeyWord, built, cam, canvas, collider, cookFireHere, craftStation, csaRuntime,
-    deepWaters, exteriorFoes, gamePaused, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
+    deepWaters, exteriorFoes, gamePaused, getGpuMesh, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
     pieceKept, player, playerTravelPixel, profBook, profChoose, profMint, profMintCraft, realmSession, renderer,
     saveSoon, seatHere, state, toldBalance, townTalk, uploadRecord, walkMode, workbenchHere
   } = host;
@@ -83,6 +92,7 @@ export function createProfessionsHost(host) {
   // its kinds scenes/herbHost.js and scenes/mineHost.js); the HUD's pieces its (ui/professions/profHud.js). Online only, and only once
   // the account service has said the professions are this account's.
   if (profBook) {
+    registerGemNodeArt();
     const hud = createProfHud({ anchor: () => reticleAnchor(canvas, fieldOfView()) });   // PROF-RETICLE: the act's marks round the crosshair, through the frame's own lens
     if (hud) {
       // PROF7 (bible/06-Systems/Professions-Arc.md 29): A BODY MY OWN BLOW FELLED - stamped at the kill (the street's, the
@@ -100,6 +110,7 @@ export function createProfessionsHost(host) {
       host.gatherHost = createGatherHost({
         book: profBook, hud, kinds: [herbKind({ book: profBook }), mineKind({ book: profBook, lodes: motherlodeBook, marks: marksBook }),   // PROF2b: and the Motherlodes
           treeKind({ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord }),   // PROF4: Logging's trees
+          gemVeinKind({ book: profBook, rockMesh: getGpuMesh }),   // after the ore and the trees, whose places it keeps clear of
           huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon, madeGiven) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
           // PROF8: Fishing's casts - the net in its water, the pixel and its ground the player stands in, the game clock's
           // hour and a storm for the wait, a trophy into the pack (the species' own Deep Waters item)
@@ -174,11 +185,21 @@ export function createProfessionsHost(host) {
       setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
       const recordLacks = createRecordLacks(realmSession);
+      onToolsChanged(playerEntity, () => saveSoon.changed());   // the home signs what the equipped tool gives by the save it holds
+      const packWatch = { player: playerEntity, say: (text) => townTalk.say(text), changed: () => saveSoon.changed() };
+      createGemReturn(packWatch).start();
+      createImprintTurn(packWatch).start();
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
+      const jewelHands = {
+        book: profBook, player: playerEntity, session: realmSession, isKept: pieceKept, changed: () => saveSoon.changed(),
+        atBench: () => !!host.modes?.jewellerHere?.(), checkpoint: () => host.onlineCheckpoint(),
+      };
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
-        picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
+        picture: (k, wake, box) => materialPicture(k, { box, onReady: wake }),   // MENU-ORDER: a material card's picture
+        ...createGemBench({ book: profBook, player: playerEntity, audio }),
+        sockets: createSocketBench(jewelHands), refining: createRefineBench(jewelHands),
         showMade: (press) => showMade(press, { entity: playerEntity, name: (k) => materialLabel(k), picture: (k, wake) => materialPicture(k, { onReady: wake }) }),
         ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft
@@ -202,31 +223,33 @@ export function createProfessionsHost(host) {
         // PROF3 (bible/06-Systems/Professions-Arc.md 24): THE ANVIL beside it - a craft through the book, its pieces into
         // the pack (kept until minted), the smith's fee a craft on the service's answer, as a smelt's; the smith's stock;
         // the heat's band, Smithing's attribute pair
-        craft: async (recipe, { clean, heartwood = false, dye = null, cracked = false, ...more }) => {   // MASTER-ART: `more` the page's other asks (a Master's work's lines), handed on
+        craft: async (recipe, { clean, heartwood = false, dye = null, ...more }) => {   // `more` the page's other asks (the gems, a Master's work's lines, the Wild choice), handed on
           // PROF4: the station is the recipe's - the anvil for Smithing's, the workbench for Carpentry's; PROF7: the loom
           // for Outfitting's
           const st = craftStation(recipeById(recipe)?.profession);
           const f = st.here();
           if (!f) return { ok: false, text: `You are not at ${st.a}.` };
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The ${f.who ?? st.who} asks ${f.fee} gold for the use of the ${st.noun}.` };   // CARP-YARD: the joinery's carpenter
+          const station = workStation('craft', { recipe });
+          const fee = station && f.fee > 0 ? f.fee : 0;   // a dish and a Socket Kit take no fee
+          if (fee > 0 && totalGoldAmount(playerEntity) < fee) return { ok: false, text: `The ${f.who ?? st.who} asks ${fee} gold for the use of the ${st.noun}.` };   // CARP-YARD: the joinery's carpenter
           // AUDIT 30 C4: the fee rides the kept craft and is paid as its pieces are minted (profMintCraft) - by this press's
           // answer, or a settle's later; A4: the workbench's kept word its own
           // SEAT2b part two (Seats-Arc 7.5): the town the station stands in, where my guild holds it and its crafting halls
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
           const guildId = (await host.guildBook?.knownGuildId()) ?? null;   // the page's first craft waits for its guild, or it loses the seat's steps
           const { seat } = myHall(recipeById(recipe)?.profession, guildId);
-          const press = fees.press(workStation('craft', { recipe }) ?? '', f.fee > 0 ? f.fee : 0);   // through the home, the fee is the home's
+          const press = fees.press(station ?? '', fee);   // through the home, the fee is the home's
           const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
-          const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);   // PROF10: a Lapidary's cracked gem
+          const r = await profBook.craft(recipe, { clean, heartwood, dye, fee: press.home ? 0 : fee, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);
           // CRAFT1 (bible/06-Systems/Professions-Arc.md 41): the chain's works the craft ran first - said, made or refused
           // AUDIT CRAFT1 F3: a kept craft says it too; F4: and a refused one where the chain stopped
           const chain = [refinedText(r?.refined, materialLabel, (prof) => profBook.track(prof)), r?.ok ? '' : chainStopText(r?.stopped, r?.material, materialLabel)].filter(Boolean).join(' ');
           if (!r?.ok) return { ok: false, text: r?.kept ? `${st.kept}${chain ? ` ${chain}` : ''}` : `${workRefusalText(r)}${movedFirstText(r)}${chain ? ` ${chain}` : ''}` };
-          const paid = f.fee > 0 && !r.elsewhere;
+          const paid = fee > 0 && !r.elsewhere;
           const rec = recipeById(recipe);
           const pieces = madeByCraft(rec, r.data, st.xp);
           const made = pieces.stored ? storedText(rec.name, pieces.stored.count) : craftedText(pieces.items);   // SEAT2b part two: a Ram Kit is the Stores'
-          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${f.fee} gold` : ''}.`, made: pieces };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
+          return { ok: true, text: `${chain ? `${chain} ` : ''}${made} ${craftXpText(rec, r.data, st.xp, profBook.limit(rec?.profession))}${paid ? `, and paid the ${f.who ?? st.who} ${fee} gold` : ''}.`, made: pieces };   // CRAFT-LIMIT-SAID: and the crafter's limit, where it now holds the track
         },
         stock: async (material, qty, counter = stockOf(material)?.counter) => {
           const r = await profBook.stock(material, qty);
@@ -253,10 +276,10 @@ export function createProfessionsHost(host) {
         // AUDIT PROF-541 K7: the town Apothecary's steps a dish's XP takes here - the seat the craft below sends (where my
         // guild holds the town; professions.js seatStepsFor asks the Charter again), so the fire's line says the XP the service pays
         cookSteps: () => myHall('cooking').steps,
-        // PROF10 (bible/06-Systems/Professions-Arc.md 9.3, 9.4): THE JEWELLER'S BENCH the player stands at, and the facet's band
+        // PROF10 (bible/06-Systems/Professions-Arc.md 9.3, 9.4): THE JEWELLER'S BENCH the player stands at
         jeweller: () => host.modes?.jewellerHere?.() ?? null,
-        // AUDIT PROF-541 R2-C6: and the town Apothecary's quality steps a piece takes there - the seat the craft sends, as cookSteps
-        jewelSteps: () => myHall('jewelcrafting').steps,
+        // the quality steps my guild's halls give a craft here, by the seat the craft sends, as cookSteps
+        hallSteps: (profession) => myHall(profession).steps,
         // THE ALCHEMY STATION the player stands at (an Alchemist's, its fee a mix; a home's), and a mix through the book: its
         // potions into the pack, kept until minted, the fee paid as they are. Away from one, the pack's own Mortar and
         // Pestle mixes, at no fee. The transmutations ride the smelt below
@@ -393,20 +416,15 @@ export function createProfessionsHost(host) {
           if (!line) return { ok: false, text: REFORGE_LOST_TEXT };
           return { ok: true, text: `Reforged: ${affixLine(it, index)}${f.fee > 0 ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
         },
-        facetBand: () => facetBand({ willpower: liveStat(playerEntity, 'willpower'), luck: lootLuck(playerEntity) }),
         clothing: () => (playerEntity?.gender === 'female' ? 'WomensClothing' : 'MensClothing'),
         marks: () => marksBook?.state?.balance ?? null,   // AUDIT 32 P6: a counter's purchase the Marks cannot meet, said first
         marksOpen: () => marksBook?.state?.open !== false,
         smelt: async (recipe, count, { clean = false } = {}) => {
-          // PROF4: the station is the work's - a smelt's and a burn's the forge, a saw's the workbench; PROF7: a cure's and
-          // a weave's the loom; PROF11: a cut's and a mix's the mason's bench, its chisel's report with it
-          const work = smeltRecipe(recipe);
-          const bench = work?.station === 'workbench', loom = work?.station === 'loom', mason = work?.station === 'mason';
-          const alch = work?.station === 'alchemy';   // PROF12: a Transmuter's transmutation, at the alchemy station
-          const f = (alch ? host.modes?.alchemyHere?.() : mason ? host.modes?.masonHere?.() : loom ? host.modes?.loomHere?.() : bench ? workbenchHere() : host.modes?.forgeHere?.()) ?? null;
-          if (!f) return { ok: false, text: alch ? 'You are not at an alchemy station.' : mason ? 'You are not at a mason\'s bench.' : loom ? 'You are not at a loom.' : bench ? 'You are not at a workbench.' : 'You are not at a forge.' };
-          const who = alch ? 'alchemist' : mason ? 'mason' : loom ? 'tailor' : bench ? (f.who ?? 'furnisher') : 'smith';   // CARP-YARD: the joinery's carpenter
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The ${who} asks ${f.fee} gold for the use of the ${alch ? 'station' : mason ? 'mason\'s bench' : loom ? 'loom' : bench ? 'workbench' : 'forge'}.` };
+          const station = workStationOf(smeltRecipe(recipe));
+          const f = (station.here === 'workbenchHere' ? workbenchHere() : host.modes?.[station.here]?.()) ?? null;   // the host's own question finds a joinery's in the street too
+          if (!f) return { ok: false, text: workHeldText() };
+          const who = f.who ?? station.who;   // a joinery's bench is its carpenter's
+          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: workHeldText(f.fee) };
           const press = fees.press(workStation('smelt', { recipe }) ?? 'forge', f.fee > 0 ? f.fee : 0);
           const r = await profBook.smelt(recipe, count, { clean, pay: press.pay });
           if (!r?.ok) return { ok: false, text: `${workRefusalText(r)}${movedFirstText(r)}` };
@@ -416,15 +434,13 @@ export function createProfessionsHost(host) {
           if (f.fee > 0 && !press.home) { deductGold(playerEntity, f.fee); saveSoon.changed(); }
           const out = smeltRecipe(r.data.recipe)?.out ?? recipe;
           const made = (Number(r.data.own) || 0) + (Number(r.data.bought) || 0) + (Number(r.data.loose) || 0) || r.data.count;   // AUDIT BAG-CRAFT A1: its loose products too
-          const id = String(r.data.recipe);
-          const verb = bench ? 'Sawed' : id.startsWith('burn:') ? 'Burnt' : id.startsWith('cure:') ? 'Cured' : id.startsWith('weave:') ? 'Wove'
-            : id.startsWith('cut:') ? 'Cut' : id.startsWith('mix:') ? 'Mixed' : alch ? 'Transmuted into' : 'Smelted';   // PROF7: the loom's; PROF11: the mason's; PROF12: the Transmuter's
+          const did = workDoneText(String(r.data.recipe), `${made} ${materialCountLabel(out, made)}`);
           // PROF11 (FOUND): the XP said is the work's own profession's - Masonry's at the bench (it said Smithing's whatever
           // the work); a clean chisel and a first work said with it
           const xpWord = professionName(smeltRecipe(r.data.recipe)?.xp ?? 'smithing');
           const how = [r.data.clean === true ? 'a clean chisel' : null, r.data.first === true ? 'your first' : null].filter(Boolean).join(', ');
           const where = madeWhere(r.data.put);   // AUDIT BAG1 B9: where the work went - the bag, the pack, or the Stores' room
-          return { ok: true, text: `${verb} ${made} ${materialCountLabel(out, made)}${r.data.xp > 0 ? ` (+${r.data.xp} ${xpWord} experience${how ? `, ${how}` : ''})` : ''}${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.${where ? ` ${where}` : ''}`, made: madeByWork(out, made, r.data.xp, xpWord) };
+          return { ok: true, text: `${did}${r.data.xp > 0 ? ` (+${r.data.xp} ${xpWord} experience${how ? `, ${how}` : ''})` : ''}${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.${where ? ` ${where}` : ''}`, made: madeByWork(out, made, r.data.xp, xpWord) };
         },
       });
       // PROF9 (bible/06-Systems/Professions-Arc.md 9.3: "the whole party"): A FEAST SHARED - eaten, its spell record goes

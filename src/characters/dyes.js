@@ -12,6 +12,7 @@
 //     EXTRACTION-GENERATED from GetMetalColorTable (never hand-copied).
 // C6's voxel pieces consume these directly: author a piece's colors as
 // band indices, resolve through applyDyeToIndex + ART_PAL at build.
+import { cutForFinish, finishedIndex, isWoodTarget } from './pieceFinish.js'; // the port's own: a piece in its metal or its wood
 
 export const DYE_COLORS = Object.freeze({
   Blue: 0,
@@ -123,16 +124,21 @@ export function getDyeColorTable(dye, target) {
  *  table - a silver sword, a chain hauberk, leather armour - never the swatch itself (a garment's 18 is). */
 export function changeDyeBitmap(bitmap, dye, target) {
   if (!bitmap?.data || target == null || dye == null || dye === '') return bitmap;
-  const data = new Uint8Array(bitmap.data.length);
-  for (let i = 0; i < data.length; i++) data[i] = applyDyeToIndex(bitmap.data[i], dye, target);
-  return { ...bitmap, data };
+  const shape = cutForFinish(bitmap, target);
+  const data = new Uint8Array(shape.data.length);
+  for (let i = 0; i < data.length; i++) data[i] = applyDyeToIndex(shape.data[i], dye, target);
+  return { ...shape, data };
 }
 
-/** Verbatim ChangeDye on a single palette index. */
+/** Verbatim ChangeDye on a single palette index, past the port's own targets: a wood's browns are the wood's, and the
+ *  rest of its picture takes its metal's dye. */
 export function applyDyeToIndex(index, dye, target) {
-  const start = target === DYE_TARGETS.Clothing ? 0x60 : 0x70;
+  const finished = finishedIndex(index, dye, target);
+  if (finished !== null) return finished;
+  const swatch = isWoodTarget(target) ? DYE_TARGETS.WeaponsAndArmor : target;
+  const start = swatch === DYE_TARGETS.Clothing ? 0x60 : 0x70;
   if (index >= start && index <= start + 0x0f) {
-    return getDyeColorTable(dye, target)[index - start];
+    return getDyeColorTable(dye, swatch)[index - start];
   }
   return index;
 }

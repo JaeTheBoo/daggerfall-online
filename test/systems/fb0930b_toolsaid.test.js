@@ -32,7 +32,8 @@ import { registerPresenter } from '../../src/systems/notify.js';
 import { setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
-import { GATHER_HOW, STORES_EMPTY_LINE, STORES_EMPTY_CARRY_LINE } from '../../src/ui/professions/profPages.js';
+import { GATHER_HOW, STORES_EMPTY_LINE, STORES_EMPTY_CARRY_LINE, huntingHow } from '../../src/ui/professions/profPages.js';
+import { hostStations, openProfession } from '../craftStation.mjs';
 import { createGatherHost, aimAt, ACT_STOPPED_LINE } from '../../src/scenes/gatherHost.js';
 import { herbKind, SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { mineKind, PICK_HAND } from '../../src/scenes/mineHost.js';
@@ -460,7 +461,15 @@ test('TOOL-USE: the Professions page says a tool\'s Use at the node is the key\'
   // PIN MOVED (2026-10-01 part four, TOUCH-HOLD): and the Skinning Knife's Use
   assert.match(STORES_EMPTY_LINE, /You can also use the matching tool from your hotbar or a quick slot\. Tools used from your pack gather nothing\.$/);
   const src = readFileSync(new URL('../../src/ui/professions/profPages.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(GATHER_HOW\[_sel\]\) pane\.append\(el\('p', 'px-note', gatherHow\(_sel\)\)\);/);   // PIN MOVED (L10N4): said through its reader
+  for (const gathering of ['herbalism', 'mining', 'logging']) {
+    hostStations();
+    const page = openProfession(gathering);
+    try {
+      assert.equal(page.nodes('.px-note')[0].textContent, GATHER_HOW[gathering], `${gathering}: said on its page`);
+    } finally {
+      page.close();
+    }
+  }
   assert.match(src, /: storesEmptyLine\(\)\)\);/);
   assert.match(src, /const gatherHow = \(id\) => \(id === 'herbalism' \? t\('prof\.page\.how\.herbalism', GATHER_HOW_HERBALISM\)/);
   assert.match(src, /const storesEmptyLine = \(\) => t\('prof\.page\.stores\.empty', STORES_EMPTY_LINE\);/);
@@ -470,7 +479,7 @@ test('TOOL-USE: the Professions page says a tool\'s Use at the node is the key\'
   assert.match(GATHER_HOW.herbalism, /with a Basket in your pack\. Uncommon and rarer herbs also need a Sickle\. Some herbs grow on trees\./);
   assert.doesNotMatch(GATHER_HOW.herbalism, /food/);
   assert.doesNotMatch(src, /act choice key searches/);
-  assert.match(src, /The carcass\\'s list also lets you search it\.'\)\)\);/);   // VOICE1 (PIN MOVED)   // PIN MOVED (L10N4): said through t()
+  assert.match(huntingHow(), /The carcass's list also lets you search it\.$/);
   assert.match(STORES_EMPTY_CARRY_LINE, /goes into your Materials Bag or pack\. Put it in here in any town\.$/);
   assert.match(src, /all\.size \? t\('prof\.page\.stores\.noMatch', 'Nothing in the Stores matches\.'\) : storesEmptyCarryLine\(\)\)\);/);   // PIN MOVED (L10N4): said through its reader
   assert.match(src, /const storesEmptyCarryLine = \(\) => t\('prof\.page\.stores\.emptyCarry', STORES_EMPTY_CARRY_LINE\);/);

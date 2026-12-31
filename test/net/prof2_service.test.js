@@ -10,10 +10,12 @@ import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { veins, boulders, dungeonVeins, nodeKey, dveinKey } from '../../src/net/nodeLaw.js';
 import { xpForRank, glintsMax, harvestXp, rankOfXp, SMELT_MAX, STORES_MAX } from '../../src/net/professionLaw.js';
+import { ORE_PROSPECTOR, ORE_SURVEYOR } from '../../src/net/miningPerks.js';
 import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
+import { setJewelPart } from '../../server-account/src/jewelParts.js';
 import { dungeonJudge, judgeBound } from '../fakeJudge.mjs';
 
 const DAY = 86_400;
@@ -122,7 +124,7 @@ test('PROF2 service: the Pick-Axe\'s report, bounded - clean only with every str
   clock(NOON);
 });
 
-test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish, or a Stonebreaker always, cuts it at the rock into Cut Stone at two to one', async () => {
+test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish cuts it at the rock into Cut Stone at two to one', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const b = boulders({ x: 400, y: 200, day: today(), climate: MOUNTAIN });
@@ -138,13 +140,13 @@ test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish, or a 
   assert.ok(c.body.qty >= 1 && c.body.qty <= 3, 'three to five, halved');
   assert.equal(c.body.xp, 22);
   const sb = await s.seated('Sten');
-  s.setXp(sb, xpForRank(100), 'mining', { spec100: 'stonebreaker' });
+  s.setXp(sb, xpForRank(100), 'mining', { spec100: ORE_SURVEYOR });
   const d = await s.call('/v1/prof/harvest', stone(sb, 400, 2, { glints: 0 }), sb.secret);
-  assert.equal(d.body.material, 'stone:cut', 'a Stonebreaker cuts it always');
-  // PIN MOVED (BOULDERS, acct47): the Mountain's five boulders a day - the fifth quarried, a sixth no node
-  assert.equal(b.length, 5);
-  assert.equal((await s.call('/v1/prof/harvest', stone(mac, 400, 4, { glints: 0 }), mac.secret)).status, 200, 'the fifth slot');
-  assert.deepEqual((await s.call('/v1/prof/harvest', stone(mac, 400, 5, { glints: 0 }), mac.secret)).body, { error: 'bad-node' }, 'past the day\'s count');
+  assert.equal(d.body.material, 'stone:rough', 'no perk cuts it');
+  // the Mountain's three boulders a day - the third quarried, a fourth no node
+  assert.equal(b.length, 3);
+  assert.equal((await s.call('/v1/prof/harvest', stone(mac, 400, 2, { glints: 0 }), mac.secret)).status, 200, 'the third slot');
+  assert.deepEqual((await s.call('/v1/prof/harvest', stone(mac, 400, 3, { glints: 0 }), mac.secret)).body, { error: 'bad-node' }, 'past the day\'s count');
   assert.deepEqual((await s.call('/v1/prof/harvest', { ...stone(mac, 400, 0, {}), node: key(400, 0), climate: SWAMP }, mac.secret)).body, { error: 'prof-pixel' }, 'a Swamp holds no boulders');
 });
 
@@ -180,8 +182,9 @@ test('PROF2 service: a dungeon\'s vein - no hours underground; its whole deep ta
   forgetJudgedGround();
 });
 
-test('PROF2 service: a gem - a strike on the glint a chance, a dungeon\'s a Diamond whatever its ground, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
+test('PROF2 service: a gem while gem veins are shut - a strike on the glint a chance, a dungeon\'s a Diamond whatever its ground, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
   const s = await stand();
+  assert.ok(await setJewelPart(s.env.DB, 'gemVeins', 'off', _now, 'Admin'));
   const id = 777;
   const deep = (who, extra = {}) => ({ character: who.character, node: dveinKey({ dungeon: id, day: today(), slot: 0 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { glints: 1 }, at: _now - 2, rid: rid(), ...extra });
   // the service's dice at their lowest: every chance taken
@@ -204,18 +207,18 @@ test('PROF2 service: a gem - a strike on the glint a chance, a dungeon\'s a Diam
   assert.ok(s.stores(full, f.body.material)[0][1] >= 2, 'the ore still given');
 });
 
-test('PROF2 service: Deep Delver\'s dungeon veins yield double (MINE-PERKS; half again until then); the Mining day past 60 credited (CAP-OFF), and a fifth vein in a dungeon nobody has vouched for still refused', async (t) => {
+test('PROF2 service: a dungeon\'s vein yields three at most, whatever the miner\'s perk; the Mining day past 60 credited (CAP-OFF), and a fifth vein in a dungeon nobody has vouched for still refused', async (t) => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, xpForRank(100), 'mining', { spec50: 'deep-delver' });
-  // the service's dice at their highest: the roll 3, x2 = 6 (3 without the specialisation) - PIN MOVED (MINE-PERKS): x1.5's 4.
+  s.setXp(mac, xpForRank(100), 'mining', { spec50: ORE_PROSPECTOR });
+  // the service's dice at their highest: the roll 3.
   // Four dungeons: an account works no more a day in dungeons nobody has vouched for (AUDIT 29 A5).
   const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
   t.mock.method(globalThis.crypto, 'getRandomValues', (b) => (b.byteLength === 4 ? b.fill(0xff) : real(b)));
   for (let id = 100; id < 104; id++) {
     const r = await s.call('/v1/prof/harvest', { character: mac.character, node: dveinKey({ dungeon: id, day: today(), slot: 0 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: {}, at: _now - 2, rid: rid() }, mac.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.qty, 6, 'three, x2');
+    assert.equal(r.body.qty, 3);
   }
   s.raw.prepare(`INSERT INTO node_harvests (day, node, kind, player, char_id, profession, material, qty, xp, at, rid, n)
     SELECT ?, 'vein:1:1:' || ? || ':' || value, 'ore', ?, ?, 'mining', 'metal:iron', 1, 1, ?, 'fill' || value, 'x' FROM json_each(?)`)
@@ -249,14 +252,14 @@ test('PROF2 service: a smelt - two Iron an Iron Ingot, the inputs spent bought f
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), count: 2 }, mac.secret)).body, { error: 'stores-short' }, 'two Iron left: one ingot');
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), recipe: 'ingot:warforged' }, mac.secret)).body, { error: 'bad-recipe' }, 'PIN MOVED (DAEDRIC-SMELT): the Daedric ingot is smelted now - the Warforged, a siege\'s Spoils, is no forge\'s');
   assert.deepEqual((await s.call('/v1/prof/smelt', { ...body, rid: rid(), count: SMELT_MAX + 1 }, mac.secret)).body, { error: 'bad-qty' });
-  // two inputs: Brass of a Copper and a Tin, the product bought where either input's unit was
+  // two inputs: Brass of a Copper and a Zinc, the product bought where either input's unit was
   s.give(mac, 'metal:copper', 'own', 4);
-  s.give(mac, 'metal:tin', 'bought', 1);
-  s.give(mac, 'metal:tin', 'own', 3);
+  s.give(mac, 'metal:zinc', 'bought', 1);
+  s.give(mac, 'metal:zinc', 'own', 3);
   const b = await s.call('/v1/prof/smelt', { character: mac.character, recipe: 'metal:brass', count: 4, rid: rid() }, mac.secret);
   assert.deepEqual([b.body.own, b.body.bought, b.body.xp], [3, 1, 80], 'Brass is tier 2');
   assert.deepEqual(s.stores(mac, 'metal:brass'), [['bought', 1], ['own', 3]]);
-  assert.deepEqual([s.stores(mac, 'metal:copper'), s.stores(mac, 'metal:tin')], [[], []]);
+  assert.deepEqual([s.stores(mac, 'metal:copper'), s.stores(mac, 'metal:zinc')], [[], []]);
 });
 
 test('PROF2 service: a smelt refused - the product\'s room; the crafter\'s limit holds Smithing at 50 behind three crafts past it; the switch shut; a smelt made answered after', async () => {

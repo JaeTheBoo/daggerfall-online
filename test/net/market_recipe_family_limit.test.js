@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
-import { recipeById, RECIPES } from '../../src/net/recipeLaw.js';
+import { recipeById, RECIPES_EVER } from '../../src/net/recipeLaw.js';
 import { MARKET_SHOWN, CRAFTED_FAMILIES } from '../../src/net/marketLaw.js';
 
 async function checkView(view) {
@@ -57,7 +57,7 @@ async function checkView(view) {
     for (const family of [false, 0, '']) assert.equal((await read({family})).length, MARKET_SHOWN);
     // Every public family uses the same recipe law; no hand-written SQL family catalogue can drift.
     for (const [family] of CRAFTED_FAMILIES) {
-      const r = RECIPES.find(r => r.family === family); assert.ok(r);
+      const r = RECIPES_EVER.find(r => r.family === family); assert.ok(r);
       db.prepare('UPDATE products SET recipe=? WHERE provenance=?').run(r.id, pv(500));
       const selected = await read({family});
       assert.ok(selected.every(row => recipeById(row.piece.recipe)?.family === family));

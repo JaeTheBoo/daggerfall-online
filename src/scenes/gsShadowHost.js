@@ -14,7 +14,7 @@ import { STEP_UNITS_PER_M } from '../net/realm/stepLaw.js';
 import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
-import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
+import { jumpSpellLift } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
 import { createGsFileCheck } from './gsFileCheck.js';
@@ -22,10 +22,12 @@ import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
 import { createGsLedHost } from './gsLedHost.js';
+import { createGsGemHost } from './gsGemHost.js';
 import { createGsWearHost } from './gsWearHost.js';
 import { setCellsServed, setStoodRoom } from '../systems/ledDoor.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
+import { placeInRoom } from '../net/roomPlace.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity, setStaffListener, staffPowers } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
@@ -53,8 +55,8 @@ export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetO
  *  (net/realmHosts.js): the host hands it the player's sign-in. Any other is read as none, so the relay's is joined. */
 const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');
 
-/** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
-export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
+/** The jump boost of the body's own skill, abilities and gear, without a Jump spell: what the hello claims. */
+export const jumpBase = (motor, entity = null) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? jumpSpellLift(entity) : 0) : 1);
 
 /**
  * Movement the server does not model yet, which it holds only to a speed and the walls. A PvP cap
@@ -71,7 +73,7 @@ export function unmodelled(motor, held = null) {
     || motor.movedByStroke
     || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && (motor.swimSpeedScale > 1 || (stats.swimBoost ?? 1) > 1))
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
-    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1)))
+    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1) || (stats.walkStride ?? 1) > (held.walkStride ?? 1)))
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
@@ -183,6 +185,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
   let bodyAt = null;
   const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity, body: () => motor?.pos ?? null });
+  // what the special gems did in the server's room, and what only the page knows of them
+  const gems = createGsGemHost(modes, { send, entity, now, body: () => motor?.pos ?? null, frameOf: frameNow, heldBy: led.heldBy });
   // what the player wears is the server's: each set told, a refused one laid back, the others worn as it holds them
   const wear = createGsWearHost({ send, entity, session, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
@@ -263,7 +267,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
       sock.onopen = () => {
-        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor), stride: stats.stride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor, entity), stride: stats.stride ?? 1, walkStride: stats.walkStride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
         session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
       };
       sock.onmessage = (e) => {
@@ -292,6 +296,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           trips.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
+          gems.welcome(frame.foes === true);
           wear.welcome();
           // a new room's count knows nothing of a /god said before it
           if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
@@ -309,6 +314,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'maul') led.maul(frame);
         // a power's follow-up the server rolled on a blow it rolled: its number, as the page's own shows one
         else if (frame.t === 'fu') showServedFollowUp(readGsFollowUp(frame));
+        else if (frame.t === 'gem') gems.hear(frame);
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);
@@ -336,6 +342,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         loot.stop();
         vitals.stop();
         led.stop();
+        gems.stop();
         wear.stop();
         if (e?.code === CLOSE_ROOM_SHUT && isCellRoom(room)) {
           // the server's reach stops at the doors: the open world's fights stay the page's, and it knocks no more
@@ -389,6 +396,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) renownUp.pump(session()?.heldRenown?.() ?? null, send);
     if (open) vitals.pump(now());
     if (open) led.pump(now());
+    if (open) gems.pump();
     if (open) wear.pump();
     if (open) feel?.pump(send);
     if (open) marks.pump(send);
@@ -403,7 +411,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (now() - lastSend < SEND_MS && frames.length < IN_FRAMES_MAX) return;
     const at = frame.at;
     // a cell's frame is the world's own metres, and it has no water level of the room's
-    const p = frame.to ? frame.to(motor.pos) : [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
+    const p = placeInRoom(frame, motor.pos);
     const w = frame.to || motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
