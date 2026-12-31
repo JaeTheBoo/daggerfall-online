@@ -337,8 +337,8 @@
   {
     "name": "LODE-MARK-minings-copper",
     "file": "src/ui/nodeMarks.js",
-    "old": "      ? MOTHERLODE_MARK_CSS",
-    "new": "      ? NODE_MARK_CSS.mining",
+    "old": "  motherlode: MOTHERLODE_MARK_CSS,",
+    "new": "  motherlode: NODE_MARK_CSS.mining,",
     "tests": [
       "test/net/fb1012g_lodemark.test.js"
     ]

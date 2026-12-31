@@ -164,7 +164,7 @@ test('OW-KIN / OW-WHO on the travel map: the rows keep their kin and Renown, a k
   // PIN MOVED (TOWN-ECON TE1, test/systems/townecon.test.js): the Overworld's card is the town's (systems/town/townEcon.js tipFnAt -
   // made only when its plate is under the pointer, one kept a town); SEAT-TIP's seat card is its guild lines
   assert.match(W, /seaRaidPeerChase, townEcon, state, travelViewBands,/, 'a town\'s card, made only when its plate is asked');
-  assert.match(rd('src/scenes/gatherHost.js'), /color: nodeMarkCss\(g\.profession\), dist: d \/ 1000 \} \}\);/, 'a group\'s distance, km');
+  assert.match(rd('src/scenes/gatherHost.js'), /color: nodeMarkCss\(g\.work\), dist: d \/ 1000 \} \}\);/, 'a group\'s distance, km');
   const readout = rd('src/scenes/travelView.js');
   assert.match(readout, /\.\.\.\(mark\.kin \? \{ kin: mark\.kin \} : \{\}\),\n\s*\.\.\.\(mark\.lv != null \? \{ lv: mark\.lv \} : \{\}\),\n\s*\.\.\.\(Number\.isFinite\(mark\.dist\) \? \{ dist: mark\.dist \} : \{\}\),\n\s*\.\.\.\(mark\.hub \? \{ hub: true \} : \{\}\),\n\s*\.\.\.\(mark\.tip \? \{ tip: mark\.tip \} : \{\}\)/, 'every field the readout reads is carried through the view');
   assert.match(readout, /if \(mark\.kin\) record\.kin = mark\.kin;\n\s*if \(mark\.lv != null\) record\.lv = mark\.lv;\n\s*if \(Number\.isFinite\(mark\.dist\)\) record\.dist = mark\.dist;\n\s*if \(mark\.tip\) record\.tip = mark\.tip;/, 'and written over a kept record');

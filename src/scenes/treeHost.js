@@ -43,6 +43,7 @@ import { insideRocks, TREE_RECORDS, isTreeRecord, FOREST } from '../world/terrai
 import { AMBER_TREE } from '../net/gemNodes.js';
 import { standAmberTrees } from './amberTrees.js';
 import { gemNodeName, gemNodeVerb } from '../systems/professions/gemNodeWords.js';
+import { GEM_MARK } from '../ui/nodeMarks.js';
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 
 /** World of Daggerfall's Tree records (FOREST1: their home is world/terrain/terrainNature.js, where the forests read them). */
@@ -258,6 +259,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     nodeName: treeNodeName,
     overworldOne: treeNodeName,
+    overworldMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),
     plan(n, { entity, rank, specs }) {
       const plan = treePlan({
         node: n, taken: book.taken(n.key, 'logs'), counting: book.counting(n.key, 'logs'), rank: rank('logging'),

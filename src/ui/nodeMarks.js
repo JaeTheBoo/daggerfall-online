@@ -40,16 +40,21 @@ export const FIRE_MARK_CSS = '#ffd000';
  *  every other mark on the strip by more than the 75 the nodes keep (a Fisher's blue, the nearest, by 113) - it was
  *  Mining's copper, beside every vein and boulder in reach. Its own mark word, 'motherlode'. */
 export const MOTHERLODE_MARK_CSS = '#00e5c8';
+/** The mark word of the gem veins and the Amber Trees on the Overworld, whichever profession works them. */
+export const GEM_MARK = 'gems';
+/** Its colour, an amethyst's: as clear of every other mark as those keep from each other. */
+export const GEM_MARK_CSS = '#9a6bff';
+/** The marks that are no profession's, by their own words. @type {Readonly<Record<string, string>>} */
+const OWN_MARK_CSS = Object.freeze({
+  fire: FIRE_MARK_CSS,
+  motherlode: MOTHERLODE_MARK_CSS,
+  [GEM_MARK]: GEM_MARK_CSS,
+});
 /** How far a campfire stands on the strip. */
 export const FIRE_MARK_REACH = 120;
 
-/** The mark's CSS colour for a profession (or REST3's 'fire'). Pure. */
-export const nodeMarkCss = (profession) =>
-  profession === 'fire'
-    ? FIRE_MARK_CSS
-    : profession === 'motherlode'
-      ? MOTHERLODE_MARK_CSS
-      : (NODE_MARK_CSS[profession] ?? NODE_MARK_CSS[FALLBACK]);
+/** The mark's CSS colour for a profession, or for a mark's own word. Pure. */
+export const nodeMarkCss = (mark) => OWN_MARK_CSS[mark] ?? NODE_MARK_CSS[mark] ?? NODE_MARK_CSS[FALLBACK];
 /** The mark's colour as display-encoded floats [r, g, b], one frozen triple a profession. Pure. */
 const RGB = Object.freeze(
   Object.fromEntries(

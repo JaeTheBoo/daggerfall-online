@@ -707,8 +707,8 @@
   {
     "name": "GEM-CRAFT-a-prospector-unknown-to-the-page",
     "file": "src/scenes/gemHost.js",
-    "old": "      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs), rareShare };",
-    "new": "      const law = { px, py, day, seed, w, tables, climate, region, confirmed, rareShare };",
+    "old": "        prospector: isProspector(specs),\n        rareShare,",
+    "new": "        rareShare,",
     "tests": [
       "test/scenes/gemhost.test.js"
     ],

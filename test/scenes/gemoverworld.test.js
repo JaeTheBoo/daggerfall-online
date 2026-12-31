@@ -1,0 +1,160 @@
+// @ts-check
+// The Overworld's marks of the gem nodes (src/scenes/gatherHost.js overworldGroups, src/ui/nodeMarks.js GEM_MARK): a gem
+// vein and an Amber Tree wear a cut gem in its own colour, never Mining's pick or Logging's pine, and are counted apart
+// from the ore and the wood. The real gathering host and its real kinds over nodes laid out by hand.
+import '../chargenDom.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { OW_ONE_EACH, createGatherHost, groupLabel } from '../../src/scenes/gatherHost.js';
+import { gemVeinKind } from '../../src/scenes/gemHost.js';
+import { mineKind } from '../../src/scenes/mineHost.js';
+import { treeKind } from '../../src/scenes/treeHost.js';
+import { AMBER_TREE, GEM_VEIN } from '../../src/net/gemNodes.js';
+import { GEM_QUALITIES } from '../../src/net/gemVeins.js';
+import { QUEST_MARK_CSS } from '../../src/ui/quest/questMarks.js';
+import {
+  FIRE_MARK_CSS,
+  GEM_MARK,
+  GEM_MARK_CSS,
+  MOTHERLODE_MARK_CSS,
+  NODE_MARK_CSS,
+  nodeMarkCss,
+} from '../../src/ui/nodeMarks.js';
+import { TRAVEL_VIEW_MARK_COLORS, gatherGlyph } from '../../src/ui/travel/travelViewHud.js';
+import { splitOverworldMarks } from '../overworldMarks.mjs';
+
+const SQUARE = Object.freeze({ px: 405, py: 150 });
+const PLENTIFUL = GEM_QUALITIES.find(({ id }) => id === 'plentiful');
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+/** `count` nodes in a row off the player, `from` metres away and on, each with what `facts` says of it.
+ *  @param {string} name @param {number} count @param {number} from @param {object} facts */
+const row = (name, count, from, facts) =>
+  Array.from({ length: count }, (_, i) => ({ key: `${name}:${i}`, local: [from + i, 0, 0], tier: 1, ...facts }));
+const veins = (/** @type {number} */ count, from = 100) =>
+  row('ruby', count, from, { what: GEM_VEIN, gem: 'ruby', quality: PLENTIFUL });
+const ambers = (/** @type {number} */ count, from = 200) =>
+  row('amber', count, from, { what: AMBER_TREE, gem: 'amber', quality: PLENTIFUL });
+const ore = (/** @type {number} */ count, from = 10) =>
+  row('iron', count, from, { what: 'vein', material: 'metal:iron' });
+const trees = (/** @type {number} */ count, from = 20) =>
+  row('oak', count, from, { what: 'tree', material: 'log:oak' });
+
+/** What the Overworld marks of these nodes, each stood by its own kind.
+ *  @param {{ gems?: any[], mines?: any[], woods?: any[] }} nodes */
+async function marksOf({ gems = [], mines = [], woods = [] }) {
+  const book = {
+    state: { open: true, today: {}, caps: { stores: 5000 } },
+    stale: () => false,
+    pixel: () => ({ state: 'none' }),
+    askPixels: async () => [],
+    pump: () => {},
+    taken: () => false,
+    counting: () => false,
+    track: () => ({ rank: 0, specs: { 50: null, 100: null } }),
+  };
+  const standing = (/** @type {any} */ kind, /** @type {any[]} */ stood) => ({
+    ...kind,
+    nodesOf: () => stood,
+    flatsOf: () => [],
+  });
+  const entry = { ...SQUARE, samples: new Float32Array(1), tilemap: new Uint8Array(1), batches: [], rocks: [] };
+  const host = createGatherHost(
+    /** @type {any} */ ({
+      book,
+      kinds: [
+        standing(mineKind({ book }), mines),
+        standing(treeKind({ book }), woods),
+        standing(gemVeinKind({ book }), gems),
+      ],
+      hud: { setPrompt() {}, setMeter() {}, toast() {}, banner() {}, setChip() {}, frame() {}, dispose() {} },
+      renderer: { createBillboardBatch: () => ({}), destroyBatch() {} },
+      getTexture: async () => ({ recordCount: 999 }),
+      uploadRecord() {},
+      billboardSize: () => ({ w: 0.3, h: 0.3 }),
+      flatBatchAabb: () => [0, 0, 0, 0, 0, 0],
+      built: () => new Map([[`${SQUARE.px},${SQUARE.py}`, entry]]),
+      pixelTranslation: (/** @type {number} */ _x, /** @type {number} */ _y, /** @type {number[]} */ out) =>
+        out.fill(0),
+      pixelInfo: () => ({ climate: 231, region: 59 }),
+      nowMs: () => 0,
+      entity: () => ({ items: [] }),
+    }),
+  );
+  host.onBuilt(entry);
+  await tick();
+  const marks = splitOverworldMarks(host.overworldGroups([0, 0, 0]));
+  host.dispose();
+  return marks;
+}
+
+test('a gem vein and an Amber Tree wear the gem mark, and ore and wood keep their own', async () => {
+  const { singles, groups } = await marksOf({
+    gems: veins(1),
+    mines: ore(1),
+    woods: [...trees(1), ...ambers(1)],
+  });
+  const worn = Object.fromEntries(singles.map(({ key, kind, color }) => [key.split(':')[2], [kind, color]]));
+  assert.deepEqual(worn, {
+    ruby: [`gather ${GEM_MARK}`, GEM_MARK_CSS],
+    amber: [`gather ${GEM_MARK}`, GEM_MARK_CSS],
+    iron: ['gather mining', NODE_MARK_CSS.mining],
+    oak: ['gather logging', NODE_MARK_CSS.logging],
+  });
+  assert.equal(singles.find(({ kind }) => kind === `gather ${GEM_MARK}`)?.label, 'Plentiful Ruby Vein');
+  assert.deepEqual(groups, []);
+});
+
+test('gem nodes have a nearest few and a count of their own, whichever profession works them', async () => {
+  const spare = 2;
+  const { singles, groups } = await marksOf({
+    gems: veins(OW_ONE_EACH),
+    mines: ore(OW_ONE_EACH),
+    woods: [...trees(OW_ONE_EACH), ...ambers(spare)],
+  });
+  const named = (/** @type {string} */ mark) => singles.filter(({ kind }) => kind === `gather ${mark}`).length;
+  assert.deepEqual([named(GEM_MARK), named('mining'), named('logging')], [OW_ONE_EACH, OW_ONE_EACH, OW_ONE_EACH]);
+  assert.deepEqual(
+    groups.map(({ key, label, kind, color }) => [key, label, kind, color]),
+    [[`gather:${SQUARE.px},${SQUARE.py}:${GEM_MARK}`, 'Gems ×2', `gather ${GEM_MARK}`, GEM_MARK_CSS]],
+  );
+  assert.equal(groupLabel(GEM_MARK, 4), 'Gems ×4');
+});
+
+/** What one icon draws: its brush's calls, about the point it is drawn at.
+ *  @param {string} mark */
+function drawingOf(mark) {
+  /** @type {any[][]} */
+  const calls = [];
+  const brush = new Proxy(/** @type {any} */ ({ fillStyle: nodeMarkCss(mark), strokeStyle: '#000', lineWidth: 1 }), {
+    get: (held, name) => (name in held ? held[name] : (/** @type {any[]} */ ...args) => calls.push([name, ...args])),
+  });
+  gatherGlyph(brush, 0, 0, mark, nodeMarkCss(mark));
+  return { calls, brush };
+}
+
+test('the gem icon is a cut gem of its own: filled, edged, its facets cut, and like no other work’s', () => {
+  const { calls, brush } = drawingOf(GEM_MARK);
+  const names = calls.map(([name]) => name);
+  assert.equal(names.filter((name) => name === 'fill').length, 1);
+  assert.equal(names.filter((name) => name === 'stroke').length, 2, 'its edge, then its facets');
+  assert.deepEqual([brush.lineWidth, brush.fillStyle], [1, GEM_MARK_CSS], 'the brush as it was handed');
+  const outline = calls.slice(0, names.indexOf('closePath')).filter(([, x]) => x !== undefined);
+  const tip = outline.reduce((low, corner) => (corner[2] > low[2] ? corner : low));
+  assert.equal(outline.length, 5, 'a flat top, two shoulders and a point');
+  assert.equal(tip[1], 0, 'its point under its middle');
+  for (const other of ['mining', 'logging', 'herbalism', 'hunting', 'fishing', 'a work with none'])
+    assert.notDeepEqual(calls, drawingOf(other).calls, other);
+});
+
+test('the gem colour is as clear of every other Overworld mark as those are of each other', () => {
+  const rgb = (/** @type {string} */ hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const { plate, plateEdge, ...overworld } = TRAVEL_VIEW_MARK_COLORS;
+  const others = [...Object.values(NODE_MARK_CSS), ...Object.values(overworld), FIRE_MARK_CSS, MOTHERLODE_MARK_CSS];
+  assert.equal(nodeMarkCss(GEM_MARK), GEM_MARK_CSS);
+  for (const other of [...others, QUEST_MARK_CSS]) {
+    const apart = Math.hypot(...rgb(GEM_MARK_CSS).map((part, i) => part - rgb(other)[i]));
+    assert.ok(apart >= 75, `${apart} from ${other}`);
+  }
+});

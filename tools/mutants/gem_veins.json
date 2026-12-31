@@ -573,5 +573,65 @@
       "test/server/gemharvest.test.js"
     ],
     "why": "The service holds the rank whatever the page says."
+  },
+  {
+    "name": "GEM-MARK-a-vein-by-its-pick",
+    "file": "src/scenes/gemHost.js",
+    "old": "    overworldMark: () => GEM_MARK,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "A gem vein is no ore on the Overworld."
+  },
+  {
+    "name": "GEM-MARK-an-amber-tree-by-its-pine",
+    "file": "src/scenes/treeHost.js",
+    "old": "    overworldMark: (n) => (n.what === AMBER_TREE ? GEM_MARK : null),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "An Amber Tree is no plain tree there."
+  },
+  {
+    "name": "GEM-MARK-every-tree-a-gem",
+    "file": "src/scenes/treeHost.js",
+    "old": "(n.what === AMBER_TREE ? GEM_MARK : null)",
+    "new": "GEM_MARK",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "A plain tree keeps its pine."
+  },
+  {
+    "name": "GEM-MARK-no-icon-of-its-own",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "  if (prof === GEM_MARK) { gemGlyph(g, x, y); return; }\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "The gem mark draws a cut gem."
+  },
+  {
+    "name": "GEM-MARK-the-count-s-word",
+    "file": "src/scenes/gatherHost.js",
+    "old": "(mark === GEM_MARK ? t('gather.gem.group', 'Gems') : professionName(mark))",
+    "new": "professionName(mark)",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "A count of gem nodes says Gems."
+  },
+  {
+    "name": "GEM-MARK-the-fallback-s-copper",
+    "file": "src/ui/nodeMarks.js",
+    "old": "  [GEM_MARK]: GEM_MARK_CSS,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gemoverworld.test.js"
+    ],
+    "why": "The gem mark has its own colour."
   }
 ]

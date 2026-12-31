@@ -73,7 +73,7 @@ import { accountRefusalText } from '../net/accountClient.js';
 import { DEFAULT_ACTIVATION_DISTANCE } from '../player/activate.js';
 import { harvestHauls } from '../ui/haulCards.js';   // HAUL-CARDS: a harvest's goods and XP as one card, on the enhanced skin
 import { BAG_WORDS, goodsWhere, extraStored } from '../net/bagLaw.js';   // BAG1: where the goods went; BUTCHER-STORES: a body's meat the Stores'
-import { nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyph in its profession's compass colour
+import { GEM_MARK, nodeMarkCss } from '../ui/nodeMarks.js';   // GATHER-OW: a group's glyph in its profession's compass colour
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gathererWord } from '../systems/loot/supportPowers.js';
@@ -115,8 +115,10 @@ export const GROUP_MAX = 12;
 export const GROUP_REFRESH_MS = 500;
 /** GATHER-OW: a group's mark this far over its nodes' middle (m). */
 export const GROUP_LIFT_M = 2;
-/** GATHER-OW: a group's words - the profession and its count today. */
-export const groupLabel = (profession, n) => `${professionName(profession)} \u00d7${n}`;
+/** What the Overworld calls a mark: its profession, or the gem nodes' own word. @param {string} mark */
+const markName = (mark) => (mark === GEM_MARK ? t('gather.gem.group', 'Gems') : professionName(mark));
+/** GATHER-OW: a group's words - its mark's name and its count today. */
+export const groupLabel = (mark, n) => `${markName(mark)} \u00d7${n}`;
 /** HERB-CURSOR (FIELD BUGS 2026-10-02 part four, "Doesn't make mouse appear when the minigame starts, so cant click on
  *  the targets"): WHAT AN ACT NEEDS OF THE MOUSE, by its machine's kind. A vein's points, a body's line and the net's throw (the school its release lands in - AUDIT C1) are aimed by the look itself:
  *  a cursor the player freed is taken back for them. The rest - the ring, the hand and the steady hold - need neither,
@@ -136,8 +138,8 @@ export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 })
  *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
  *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
 export const MARK_WALK_M = 256;
-/** The Overworld marks the nearest this many nodes of each profession on their own (`overworldOne`: a vein, a tree, an
- *  herb patch), beside the GROUP_MAX groups and never in their count. */
+/** The Overworld marks the nearest this many nodes of each profession, and of the gem nodes, on their own
+ *  (`overworldOne`: a vein, a tree, an herb patch), beside the GROUP_MAX groups and never in their count. */
 export const OW_ONE_EACH = 8;
 /** AUDIT NODE-MARKS (the independent pass): a place is any three numbers - the player's feet are the motor's
  *  Float32Array (player/motor.js), which `Array.isArray` refuses, and every mark was refused with them. */
@@ -301,9 +303,9 @@ export function aimAt(eyePos, at, view) {
  *   one, each chunk lying where it comes down (`entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
- * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words a node
- *   of it wears as a mark of its own on the Overworld ("Silver Vein", "Oak Tree"), out of its profession's group; a kind
- *   with none (Fishing's schools, all one water) rides the group
+ * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words of its
+ *   own mark on the Overworld ("Silver Vein"); a kind with none (Fishing's schools) rides its profession's group
+ * @property {(node: any) => (string|null)} [overworldMark] its mark there in place of its profession's (GEM_MARK)
  * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
  *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
  *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
@@ -1457,9 +1459,9 @@ export function createGatherHost(deps) {
       return out;
     },
     /**
-     * GATHER-OW: THE GROUPS FOR THE OVERWORLD - each profession's nodes on a stood pixel, those its kind would still mark
-     * (NODE-MARKS' own test: not worked today), as one mark at their middle with their count: `{ key, at, label, kind:
-     * 'gather <profession>', color }` - the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
+     * GATHER-OW: THE GROUPS FOR THE OVERWORLD - each profession's nodes on a stood pixel, and its gem nodes apart from
+     * them (`overworldMark`), those a kind would still mark (not worked today), as one mark at their middle with their
+     * count: `{ key, at, label, kind: 'gather <mark>', color }`, the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
      * GROUP_MAX; read again at most every GROUP_REFRESH_MS (the view asks every frame), and none with the professions
      * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). A node its kind names
      * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, each
@@ -1472,12 +1474,12 @@ export function createGatherHost(deps) {
         groupsAt = now;
         groupsKept = [];
         if (book.state.open === true && isVec3(pos) && !dungeon) {
-          /** `${pixel}:${profession}` -> { s, profession, nodes, x, z } (x, z the sum of the nodes' pixel-local places) */
+          /** `${pixel}:${work}` -> { s, work, nodes, x, z } (x, z the sum of the nodes' pixel-local places) */
           const byKey = new Map();
-          const join = (s, n, profession) => {
-            const key = `${pixelKey(s.entry.px, s.entry.py)}:${profession}`;
+          const join = (s, n, work) => {
+            const key = `${pixelKey(s.entry.px, s.entry.py)}:${work}`;
             let g = byKey.get(key);
-            if (!g) byKey.set(key, g = { s, profession, nodes: [], x: 0, z: 0 });
+            if (!g) byKey.set(key, g = { s, work, nodes: [], x: 0, z: 0 });
             g.nodes.push(n); g.x += n.local[0]; g.z += n.local[2];
           };
           const ones = [];   // the nodes their kinds mark on their own
@@ -1485,26 +1487,26 @@ export function createGatherHost(deps) {
             for (const n of s.nodes) {
               const k = kindOf(n);
               if (!k || !(k.mark ? k.mark(n, markCtx) : !k.gone(n))) continue;
-              const profession = k.professions[0];
+              const work = k.overworldMark?.(n) ?? k.professions[0];   // what it is marked as
               const one = k.overworldOne?.(n, markCtx) ?? null;
               if (one) {
                 const tr = deps.pixelTranslation(s.entry.px, s.entry.py, _t);
                 const d = Math.hypot(n.local[0] + tr[0] - pos[0], n.local[2] + tr[2] - pos[2]);
-                ones.push({ d, s, n, profession, mark: { key: `gather:one:${n.key}`, at: [0, 0, 0], label: one, kind: `gather ${profession}`, color: nodeMarkCss(profession), dist: d / 1000 } });
+                ones.push({ d, s, n, work, mark: { key: `gather:one:${n.key}`, at: [0, 0, 0], label: one, kind: `gather ${work}`, color: nodeMarkCss(work), dist: d / 1000 } });
                 continue;
               }
-              join(s, n, profession);
+              join(s, n, work);
             }
           }
-          // each profession's nearest OW_ONE_EACH within GROUP_M stand alone, so a forest's trees never crowd out the
+          // each mark's nearest OW_ONE_EACH within GROUP_M stand alone, so a forest's trees never crowd out the
           // veins; every other rides its pixel's group again, so a far pixel's count holds every node it stands
           ones.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
-          const aloneOf = new Map();   // profession -> how many of its nodes stand alone
+          const aloneOf = new Map();   // what they are marked as -> how many of those nodes stand alone
           const alone = [];
           for (const one of ones) {
-            const kept = aloneOf.get(one.profession) ?? 0;
-            if (kept < OW_ONE_EACH && one.d <= GROUP_M) { aloneOf.set(one.profession, kept + 1); alone.push(one); }
-            else join(one.s, one.n, one.profession);
+            const kept = aloneOf.get(one.work) ?? 0;
+            if (kept < OW_ONE_EACH && one.d <= GROUP_M) { aloneOf.set(one.work, kept + 1); alone.push(one); }
+            else join(one.s, one.n, one.work);
           }
           const all = [];
           for (const [key, g] of byKey) {
@@ -1516,7 +1518,7 @@ export function createGatherHost(deps) {
             const tr = deps.pixelTranslation(g.s.entry.px, g.s.entry.py, _t);
             const d = Math.hypot(at.local[0] + tr[0] - pos[0], at.local[2] + tr[2] - pos[2]);
             if (!(d <= GROUP_M)) continue;
-            all.push({ d, s: g.s, local: at.local, mark: { key: `gather:${key}`, at: [0, 0, 0], label: groupLabel(g.profession, g.nodes.length), kind: `gather ${g.profession}`, color: nodeMarkCss(g.profession), dist: d / 1000 } });   // OW-NODE-KM: how far off, km - the Overworld's node reach reads it
+            all.push({ d, s: g.s, local: at.local, mark: { key: `gather:${key}`, at: [0, 0, 0], label: groupLabel(g.work, g.nodes.length), kind: `gather ${g.work}`, color: nodeMarkCss(g.work), dist: d / 1000 } });   // OW-NODE-KM: how far off, km - the Overworld's node reach reads it
           }
           all.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
           groupsKept = [...all.slice(0, GROUP_MAX), ...alone.map((o) => ({ d: o.d, s: o.s, local: o.n.local, mark: o.mark }))];   // the groups, then the singles

@@ -249,7 +249,7 @@
   {
     "name": "AUDIT-MINE-PERKS-ow-overflow-dropped",
     "file": "src/scenes/gatherHost.js",
-    "old": "            else join(one.s, one.n, one.profession);\n",
+    "old": "            else join(one.s, one.n, one.work);\n",
     "new": "",
     "tests": [
       "test/ui/mineperks.test.js"
@@ -366,7 +366,7 @@
   {
     "name": "OW-ONE-one-cap-for-every-profession",
     "file": "src/scenes/gatherHost.js",
-    "old": "const kept = aloneOf.get(one.profession) ?? 0;",
+    "old": "const kept = aloneOf.get(one.work) ?? 0;",
     "new": "const kept = alone.length;",
     "tests": [
       "test/scenes/gatherow.test.js"

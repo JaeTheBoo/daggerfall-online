@@ -31,6 +31,7 @@ import { liveStat } from '../systems/statMods.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { t } from '../systems/textManager.js';
 import { noteFirstUse } from '../systems/tutorials.js';
+import { GEM_MARK } from '../ui/nodeMarks.js';
 import { transformedAabb } from '../render/frustum.js';
 import { GEM_ROCK_BOX, gemRockModel } from '../world/gemNodeArt.js';
 import { hash32 } from '../world/blockHash.js';
@@ -178,7 +179,19 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       if (seed === null || !isOpen()) return [];
       const { climate, region } = info;
       const rareShare = spawnShareFor(shares, GEM_VEIN);
-      const law = { px, py, day, seed, w, tables, climate, region, confirmed, prospector: isProspector(specs), rareShare };
+      const law = {
+        px,
+        py,
+        day,
+        seed,
+        w,
+        tables,
+        climate,
+        region,
+        confirmed,
+        prospector: isProspector(specs),
+        rareShare,
+      };
       return standGemVeins(law, {
         samples: entry.samples,
         tilemap: entry.tilemap,
@@ -191,7 +204,9 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       });
     },
     dungeonNodesOf({ dungeon, day, confirmed, specs, tables, wall }) {
-      return isOpen() ? standDungeonGemVein({ dungeon, day, confirmed, prospector: isProspector(specs), tables, wall }) : [];
+      return isOpen()
+        ? standDungeonGemVein({ dungeon, day, confirmed, prospector: isProspector(specs), tables, wall })
+        : [];
     },
     /** Its rock is a model, so it stands no flats. */
     flatsOf: () => [],
@@ -219,6 +234,7 @@ export function gemVeinKind({ book, rockMesh = async () => null }) {
       return isProspector(specs) ? { ...size, reach: isDeep ? PROSPECT_DEEP_M : PROSPECT_M } : size;
     },
     overworldOne: gemNodeName,
+    overworldMark: () => GEM_MARK,
     nodeName: gemNodeName,
     tools: Object.freeze([FT.PickAxe]),
     goneSound: 'rubble',
