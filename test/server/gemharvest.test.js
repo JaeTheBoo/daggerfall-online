@@ -199,7 +199,8 @@ for (const [where, corner, mountain, wood] of PLACES) {
   test(`an Amber Tree ${where}: its Pine logs with its Amber beside them, in Logging`, () =>
     atNow(async () => {
       const rig = await stand(wood, { parts: { unknownGems: 'off' } });
-      for (const tree of nodesNear(corner, AMBER_TREE, wood, amberTrees, 6)) {
+      const [sure, ...rest] = nodesNear(corner, AMBER_TREE, wood, amberTrees, 7);
+      for (const tree of rest) {
         const { status, body } = await rig.harvest(tree.key, wood);
         assert.equal(status, 200, JSON.stringify(body));
         assert.equal(body.material, PINE_WOOD);
@@ -213,6 +214,11 @@ for (const [where, corner, mountain, wood] of PLACES) {
         assert.equal(body.unknownGem, undefined, 'none while its switch is off');
       }
       assert.equal(rig.misses(), null, 'and nothing counted');
+      rig.setMisses(CERTAIN);
+      const felled = await rig.harvest(sure.key, wood);
+      assert.equal(felled.status, 200, JSON.stringify(felled.body));
+      assert.equal(felled.body.unknownGem, undefined, 'none from a tree that would hold one for certain');
+      assert.equal(rig.misses(), CERTAIN);
     }));
 
   test(`${where}, a richer vein or Amber Tree is refused below its rank and given at it`, () =>
