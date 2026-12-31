@@ -85,8 +85,8 @@
   {
     "name": "GEM-VEINS-one-to-eight-ore-veins",
     "file": "src/net/gemTables.js",
-    "old": "    [CLIMATES.Mountain]: 0.75,",
-    "new": "    [CLIMATES.Mountain]: 1.5,",
+    "old": "    [CLIMATES.Mountain]: 0.375,",
+    "new": "    [CLIMATES.Mountain]: 0.75,",
     "tests": [
       "test/net/gemlaw.test.js"
     ],
@@ -656,14 +656,14 @@
     "why": "The gem mark draws a cut gem."
   },
   {
-    "name": "GEM-MARK-the-count-s-word",
+    "name": "GEM-MARK-a-quota-of-its-own",
     "file": "src/scenes/gatherHost.js",
-    "old": "(mark === GEM_MARK ? t('gather.gem.group', 'Gems') : professionName(mark))",
-    "new": "professionName(mark)",
+    "old": "ones.push({ d, s, n, profession, mark:",
+    "new": "ones.push({ d, s, n, profession: icon, mark:",
     "tests": [
       "test/scenes/gemoverworld.test.js"
     ],
-    "why": "A count of gem nodes says Gems."
+    "why": "A quota of the gems' own names as many of them as of ore, however few stand."
   },
   {
     "name": "GEM-MARK-the-fallback-s-copper",

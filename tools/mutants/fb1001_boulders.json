@@ -128,8 +128,8 @@
   {
     "name": "BOULDERS-the-woods-one-again",
     "file": "src/net/nodeLaw.js",
-    "old": "  [CLIMATES.Woodlands]: counts(12, 8, 4, 3),",
-    "new": "  [CLIMATES.Woodlands]: counts(12, 8, 4, 1),",
+    "old": "  [CLIMATES.Woodlands]: counts(6, 4, 2, 2),",
+    "new": "  [CLIMATES.Woodlands]: counts(6, 4, 2, 1),",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/world/worldOfDaggerfall/fb1001_rockfoot.test.js"
@@ -138,8 +138,8 @@
   {
     "name": "BOULDERS-the-mountains-three-again",
     "file": "src/net/nodeLaw.js",
-    "old": "  [CLIMATES.Mountain]: counts(4, 4, 12, 5),",
-    "new": "  [CLIMATES.Mountain]: counts(4, 4, 12, 3),",
+    "old": "  [CLIMATES.Mountain]: counts(2, 2, 6, 3),",
+    "new": "  [CLIMATES.Mountain]: counts(2, 2, 6, 1),",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/prof2_law.test.js",
@@ -387,8 +387,8 @@
   {
     "name": "MORE-NODES-the-woods-as-they-were",
     "file": "src/net/nodeLaw.js",
-    "old": "  [CLIMATES.Woodlands]: counts(12, 8, 4, 3),",
-    "new": "  [CLIMATES.Woodlands]: counts(6, 4, 2, 3),",
+    "old": "  [CLIMATES.Woodlands]: counts(6, 4, 2, 2),",
+    "new": "  [CLIMATES.Woodlands]: counts(3, 2, 1, 2),",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/systems/prof1_client.test.js",
@@ -398,8 +398,8 @@
   {
     "name": "MORE-NODES-the-mountain-veins-as-they-were",
     "file": "src/net/nodeLaw.js",
-    "old": "  [CLIMATES.Mountain]: counts(4, 4, 12, 5),",
-    "new": "  [CLIMATES.Mountain]: counts(4, 4, 6, 5),",
+    "old": "  [CLIMATES.Mountain]: counts(2, 2, 6, 3),",
+    "new": "  [CLIMATES.Mountain]: counts(2, 2, 3, 3),",
     "tests": [
       "test/net/prof2_law.test.js",
       "test/net/prof2_client.test.js"

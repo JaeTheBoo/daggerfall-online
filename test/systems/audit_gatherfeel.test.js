@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PX, WOODS, GLENUMBRA, NOON, DEEP_DUNGEON, rig, arrive, strikeOut, lands, sfxOf, tick, dice } from '../gatherRig.mjs';
+import { LODESTONE_PX, PX, WOODS, GLENUMBRA, NOON, DEEP_DUNGEON, rig, arrive, strikeOut, lands, sfxOf, tick, dice } from '../gatherRig.mjs';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { MINE_ACT, FISH_ACT } from '../../src/net/professionLaw.js';
 import { createGatherEar, GATHER_SOUND } from '../../src/systems/gatherSounds.js';
@@ -348,8 +348,8 @@ test('AUDIT GATHER-FEEL R3: a worked vein\'s cracks close at every end the recor
   try {
     const crackedThenEnd = async (end) => {
       const r = keepingRenderer();
-      const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) } });
-      const v = t.host.nodesOf(PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
+      const t = await rig({ renderer: r, ranks: { mining: 10 }, extra: { rand: dice(0.1, 0.9, 0.5, 0.3, 0.7) }, px: LODESTONE_PX });
+      const v = t.host.nodesOf(LODESTONE_PX, 150).find((n) => n.what === 'vein' && n.material === 'metal:lodestone');
       await arrive(t, v);
       t.face(v);
       t.host.tick(0.016);

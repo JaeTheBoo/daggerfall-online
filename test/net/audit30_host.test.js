@@ -151,7 +151,7 @@ test('AUDIT 30 A11: a pixel torn down while its fall waits for the Logs picture 
 });
 
 test('AUDIT 30 A5: an answer landing on a pixel stood again under the ask falls the node as it stands now - a flat its wood no longer has throws nothing, and the pixel stands again', async () => {
-  const w = await stand({ nowS: NOON });
+  const w = await stand({ nowS: NOON, rank: 100 });
   const nodes = w.host.nodesOf(400, 150);
   const n = nodes.reduce((a, b) => (b.flat.i > a.flat.i ? b : a));
   const fresh = forestOf(400, 150, w.day(), WOODS).forest;
@@ -184,7 +184,7 @@ test('AUDIT 30 A5: an answer landing on a pixel stood again under the ask falls 
   w.host.dispose();
   // GATHER-SPEED: and a wood stood again under the act with every flat one place on (a flat put first) falls the node's
   // OWN tree, where it stands - the act-start node's flat index is another tree's in the new wood
-  const v = await stand({ nowS: NOON });
+  const v = await stand({ nowS: NOON, rank: 100 });
   const m = v.host.nodesOf(400, 150).reduce((a, b) => (b.flat.i > a.flat.i ? b : a));
   const at = v.entry.forest.groups.get(m.flat.group).centers[m.flat.i].slice();
   const moved = forestOf(400, 150, v.day(), WOODS).forest;

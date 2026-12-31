@@ -49,17 +49,17 @@ const MARCH = 21;   // Anticlere, a March of the Bay: a lesser home of Mithril, 
 const WILD = Object.freeze({ inside: false, insideDungeon: false, insideCastle: false, locationType: LOCATION_TYPES.None, inLocationRect: false,
   hour: 12, climate: CLIMATES.Mountain, region: MARCH, enemiesNear: false, carriedWeight: 0, maxEncumbrance: 100, swimming: false, exteriorWater: 'None' });
 
-/** A pixel of `climate` on flat ground: a rock piece by every vein and boulder the law stands. */
-function pixelEntry(px, py, climate) {
+/** A pixel of `climate` and `region` on flat ground: a rock piece by every vein and boulder the law stands. */
+function pixelEntry(px, py, climate, region) {
   const samples = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.5);
-  const rocks = veins({ x: px, y: py, day: DAY, climate, region: MARCH }).map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
-  for (const b of boulders({ x: px, y: py, day: DAY, climate })) rocks.push([b.u * TERRAIN_SIZE - 1.5, -1, b.v * TERRAIN_SIZE + 1, b.u * TERRAIN_SIZE + 1.5, 4, b.v * TERRAIN_SIZE + 4]);
+  const rocks = veins({ x: px, y: py, day: DAY, climate, region, confirmed: true }).map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
+  for (const b of boulders({ x: px, y: py, day: DAY, climate, region, confirmed: true })) rocks.push([b.u * TERRAIN_SIZE - 1.5, -1, b.v * TERRAIN_SIZE + 1, b.u * TERRAIN_SIZE + 1.5, 4, b.v * TERRAIN_SIZE + 4]);
   return { px, py, samples, tilemap: new Uint8Array(128 * 128).fill(2), locationRect: null, batches: [], rocks };
 }
 
 /** The real gathering host with the real mine kind over stood pixels - one, or `grid` x `grid` about it, laid out east and
  *  south of the first as the streamer lays them; the track's choices `S.specs`, live. */
-async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1 } = {}) {
+async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1, region = MARCH } = {}) {
   const S = { now: NOON_MS, specs: { 50: null, 100: null } };
   const book = {
     state: { open: true, today: {}, caps: { stores: 5000 } },
@@ -69,13 +69,13 @@ async function stage({ climate = CLIMATES.Mountain, px = 405, py = 150, grid = 1
   };
   const renderer = { createBillboardBatch: () => ({}), destroyBatch: () => {}, moveBillboardBatch: () => true };
   const built = new Map();
-  for (let j = 0; j < grid; j++) for (let i = 0; i < grid; i++) built.set(`${px + i},${py + j}`, pixelEntry(px + i, py + j, climate));
+  for (let j = 0; j < grid; j++) for (let i = 0; i < grid; i++) built.set(`${px + i},${py + j}`, pixelEntry(px + i, py + j, climate, region));
   S.host = createGatherHost({
     book, kinds: [mineKind({ book })],
     hud: { setPrompt: () => {}, setMeter: () => {}, toast: () => {}, banner: () => {}, setChip: () => {}, frame: () => {}, dispose: () => {} },
     renderer, getTexture: async () => ({ recordCount: 999 }), uploadRecord: () => {}, billboardSize: () => ({ w: 0.3, h: 0.3 }), flatBatchAabb: () => [0, 0, 0, 0, 0, 0],
     built: () => built, pixelTranslation: (x, y, out) => { out[0] = (x - px) * TERRAIN_SIZE; out[1] = 0; out[2] = (py - y) * TERRAIN_SIZE; return out; },
-    pixelInfo: () => ({ climate, region: MARCH }), nowMs: () => S.now,
+    pixelInfo: () => ({ climate, region }), nowMs: () => S.now,
     eye: () => ({ pos: [0, 1.6, 0], dir: [0, 0, 1] }), view: () => ({ yaw: 0, pitch: 0 }), feet: () => [0, 0, 0], entity: () => ({ items: [] }),
     keyLabel: () => 'E', input: () => ({ held: false, attack: false, choice: false }), active: () => true, activeDungeon: () => false,
   });
@@ -123,9 +123,9 @@ test('AUDIT MINE-PERKS the Prospector\'s walk and count: the stood pixels within
   const kind = mineKind({ book: { taken: () => false, counting: () => false } });
   assert.equal(kind.markReach({ specs: () => ({ 50: 'prospector', 100: null }) }), PROSPECT_REACH);
   assert.equal(kind.markReach({ specs: () => ({ 50: 'deep-delver', 100: null }) }), null);
-  // 5 x 5 Mountain pixels: the standpoint over the middle one with the most veins within 500 m - more than sixteen, and
+  // 5 x 5 of Skyrim's Mountain pixels, three times as rich in veins: the standpoint over the middle one with the most veins within 500 m - more than sixteen, and
   // some on pixels whose ground is farther than the 256 m walk
-  const S = await stage({ grid: 5 });
+  const S = await stage({ grid: 5, region: regionOfTheatre(3) });
   try {
     const all = [];
     for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
@@ -158,19 +158,19 @@ test('AUDIT MINE-PERKS the Prospector\'s walk and count: the stood pixels within
 
 // ─── THE OVERWORLD ────────────────────────────────────────────────────
 
-test('the Overworld names Mining\'s nearest eight veins and boulders on their own, for everyone, by their menu\'s name ("Silver Vein"), nearest first, in Mining\'s glyph and colour; the rest in Mining\'s count - a Prospector\'s the same as anyone\'s (mutants: the veins alone; the Prospector\'s alone; the singles never asked)', async () => {
+test('the Overworld names Mining\'s nearest four veins and boulders on their own, for everyone, by their menu\'s name ("Silver Vein"), nearest first, in Mining\'s glyph and colour; the rest in Mining\'s count - a Prospector\'s the same as anyone\'s (mutants: the veins alone; the Prospector\'s alone; the singles never asked)', async () => {
   const S = await stage();
   try {
     const mine = S.host.nodesOf(405, 150);
     const boulder = mine.find((n) => n.what === 'boulder');
     assert.ok(S.veins().length >= 4 && boulder, 'the Mountain\'s veins and boulders stood');
-    assert.ok(mine.length > OW_ONE_EACH, 'more than eight on the pixel');
+    assert.ok(mine.length > OW_ONE_EACH, 'more than four on the pixel');
     const feet = [boulder.local[0], 0, boulder.local[2]];   // a boulder the nearest node
     const away = (n) => Math.hypot(n.local[0] - feet[0], n.local[2] - feet[2]);
     const nearest = [...mine].sort((a, b) => away(a) - away(b)).slice(0, OW_ONE_EACH);
     const anyone = S.host.overworldGroups(feet);
     const { singles, groups } = splitOverworldMarks(anyone);
-    assert.deepEqual(singles.map((x) => x.label).sort(), nearest.map(mineNodeName).sort(), 'the nearest eight, each named as its menu names it');
+    assert.deepEqual(singles.map((x) => x.label).sort(), nearest.map(mineNodeName).sort(), 'the nearest four, each named as its menu names it');
     assert.ok(singles.some((x) => / Vein$/.test(x.label)) && singles.some((x) => x.label === 'Boulder'));
     assert.deepEqual(groups.map((x) => x.label), [groupLabel('mining', mine.length - OW_ONE_EACH)], 'the rest in Mining\'s count');
     assert.ok(singles.every((x) => x.kind === 'gather mining' && x.color === nodeMarkCss('mining')), 'Mining\'s glyph and colour, as its group\'s');
@@ -183,22 +183,22 @@ test('the Overworld names Mining\'s nearest eight veins and boulders on their ow
     S.later();
     assert.deepEqual(S.host.overworldGroups(feet).map((x) => x.key), anyone.map((x) => x.key), 'a Prospector\'s Overworld is anyone\'s');
   } finally { S.done(); }
-  assert.equal(OW_ONE_EACH, 8);
+  assert.equal(OW_ONE_EACH, 4);
 });
 
-test('the Overworld over many pixels: Mining\'s nearest eight nodes stand alone, and every other still counts in its pixel\'s group - none lost (mutants: the overflow dropped; the cap unread)', async () => {
+test('the Overworld over many pixels: Mining\'s nearest four nodes stand alone, and every other still counts in its pixel\'s group - none lost (mutants: the overflow dropped; the cap unread)', async () => {
   const S = await stage({ grid: 5 });
   try {
     const heart = [2.5 * TERRAIN_SIZE, 0, -1.5 * TERRAIN_SIZE];
     const marks = S.host.overworldGroups(heart);
     const { singles, groups } = splitOverworldMarks(marks);
-    assert.equal(singles.length, OW_ONE_EACH, 'eight singles where more stand');
+    assert.equal(singles.length, OW_ONE_EACH, 'four singles where more stand');
     assert.equal(groups.length, GROUP_MAX, 'and the nearest twelve groups');
     for (const group of groups) {
       const [px, py] = /^gather:(\d+),(\d+):mining$/.exec(group.key).slice(1).map(Number);
       assert.equal(nodesShown(marks, S.host.nodesOf(px, py), px, py, 'mining'), S.host.nodesOf(px, py).length, `${group.key}: its group and its singles are every node it stands`);
     }
-    assert.ok(groups.some((group) => groupCount(group) > 5), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are five)');
+    assert.ok(groups.some((group) => groupCount(group) > 3), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are three)');
   } finally { S.done(); }
 });
 

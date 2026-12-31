@@ -1,7 +1,7 @@
 // @ts-check
 // The Overworld's marks of the gem nodes (src/scenes/gatherHost.js overworldGroups, src/ui/nodeMarks.js GEM_MARK): a gem
-// vein and an Amber Tree wear a cut gem in its own colour, never Mining's pick or Logging's pine, and are counted apart
-// from the ore and the wood. The real gathering host and its real kinds over nodes laid out by hand.
+// vein and an Amber Tree wear a cut gem in its own colour, never Mining's pick or Logging's pine, and are named and
+// counted among the ore and the wood. The real gathering host and its real kinds over nodes laid out by hand.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,20 +106,24 @@ test('a gem vein and an Amber Tree wear the gem mark, and ore and wood keep thei
   assert.deepEqual(groups, []);
 });
 
-test('gem nodes have a nearest few and a count of their own, whichever profession works them', async () => {
-  const spare = 2;
-  const { singles, groups } = await marksOf({
-    gems: veins(OW_ONE_EACH),
+test('gem nodes are named and counted among the ore and the wood, so the view holds no more of them than the ground', async () => {
+  // a vein past Mining's nearest few and an Amber Tree past Logging's, then one of each nearer than all of them
+  const far = await marksOf({
+    gems: veins(1),
     mines: ore(OW_ONE_EACH),
-    woods: [...trees(OW_ONE_EACH), ...ambers(spare)],
+    woods: [...trees(OW_ONE_EACH), ...ambers(1)],
   });
-  const named = (/** @type {string} */ mark) => singles.filter(({ kind }) => kind === `gather ${mark}`).length;
-  assert.deepEqual([named(GEM_MARK), named('mining'), named('logging')], [OW_ONE_EACH, OW_ONE_EACH, OW_ONE_EACH]);
-  assert.deepEqual(
-    groups.map(({ key, label, kind, color }) => [key, label, kind, color]),
-    [[`gather:${SQUARE.px},${SQUARE.py}:${GEM_MARK}`, 'Gems ×2', `gather ${GEM_MARK}`, GEM_MARK_CSS]],
-  );
-  assert.equal(groupLabel(GEM_MARK, 4), 'Gems ×4');
+  const near = await marksOf({
+    gems: veins(1, 1),
+    mines: ore(OW_ONE_EACH),
+    woods: [...trees(OW_ONE_EACH), ...ambers(1, 1)],
+  });
+  const named = (/** @type {{ singles: any[] }} */ { singles }) =>
+    [GEM_MARK, 'mining', 'logging'].map((mark) => singles.filter(({ kind }) => kind === `gather ${mark}`).length);
+  assert.deepEqual(named(far), [0, OW_ONE_EACH, OW_ONE_EACH], 'a gem no nearer than the rest is not named');
+  assert.deepEqual(named(near), [2, OW_ONE_EACH - 1, OW_ONE_EACH - 1], 'a nearer one takes a place');
+  for (const { groups } of [far, near])
+    assert.deepEqual(groups.map(({ label }) => label).sort(), [groupLabel('logging', 1), groupLabel('mining', 1)]);
 });
 
 /** What one icon draws: its brush's calls, about the point it is drawn at.

@@ -351,16 +351,16 @@ or rarity, or imprint by its power (`src/ui/marketGemFilters.js`). A read carrie
 ring would pass the service's 4 KiB body.
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
-an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
+an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 4 nodes (veins and
 boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree",
 "Bittergreen Petals"). Every other node
 shows in its profession's count over its pixel, and Fishing's schools show only there
 (`src/scenes/gatherHost.js` `overworldGroups`).
 
 **Gem nodes on the Overworld.** A gem vein and an Amber Tree show a violet cut gem there, not Mining's pick or
-Logging's pine. They have a nearest 8 of their own and a count of their own ("Gems ×4"), so ore and wood never crowd
-them out (`src/ui/nodeMarks.js` `GEM_MARK`, `src/ui/travel/travelViewHud.js` `gatherGlyph`). The compass and the glint
-keep the colour of the profession that works them.
+Logging's pine (`src/ui/nodeMarks.js` `GEM_MARK`, `src/ui/travel/travelViewHud.js` `gatherGlyph`). They are among
+Mining's and Logging's nearest 4 and in their counts, so the view shows as few of them as the ground holds. The compass
+and the glint keep the colour of the profession that works them.
 
 **A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
 and Resin draw their item flats, and a food Foraging's. A new herb draws its found picture, the one its item shows in

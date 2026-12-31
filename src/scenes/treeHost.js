@@ -95,7 +95,7 @@ export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', 
 export function treeClaims({ forest = null, rocks = [] }) {
   const all = forest?.trees ?? [];
   const woods = all.filter((f) => (f.wood ?? 0) >= FOREST.woods);   // FOREST1 (F3)
-  // asked once a flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
+  // asked once a flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 24 trees a day over its ~5,400 tree flats)
   const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
   const claimed = new Set();
   return (x, z) => {

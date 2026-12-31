@@ -34,6 +34,8 @@ export const sfxOf = (key) => Object.keys(GATHER_SFX).find((k) => GATHER_SFX[k].
 export const tick = () => new Promise((r) => setImmediate(r));
 export const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 export const WOODS = 231, GLENUMBRA = 59, PX = 405;
+/** A Glenumbra woodland pixel whose read veins on the rig's day are two Lodestones: twins of one picture. */
+export const LODESTONE_PX = 383;
 export const NOON = 20500 * 86_400 + 43_200;
 /** The rigs' dungeon: nobody has vouched for it, and its first vein on the rig's day is Silver, tier 3 - what Mining 25
  *  works. PIN MOVED (DEEP-OPEN, bible/06-Systems/Professions-Arc.md section 53): such a dungeon draws its whole deep table

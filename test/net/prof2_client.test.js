@@ -116,7 +116,7 @@ test('PROF2 stand: a vein stands at the foot of the rock piece nearest its law p
   // one rock piece close by every vein's point, and one about every boulder's (ROCK-FOOT: the boulders claim first)
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
   const quarry = boulders({ x: 400, y: 150, day, climate: MOUNTAIN }).map((b) => [b.u * TERRAIN_SIZE - 2, 0, b.v * TERRAIN_SIZE - 2, b.u * TERRAIN_SIZE + 2, 5, b.v * TERRAIN_SIZE + 2]);
-  assert.equal(quarry.length, 5, 'the Mountain\'s five (BOULDERS)');
+  assert.equal(quarry.length, 3, 'the Mountain\'s three');
   const nodes = standMineNodes({ px: 400, py: 150, day, climate: MOUNTAIN, region: WAYREST, samples, tilemap, rocks: [...quarry, ...rocks] });
   const vs = nodes.filter((n) => n.what === 'vein');
   assert.equal(vs.length, law.length);
@@ -369,7 +369,7 @@ test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units 
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a Wayrest Mountain pixel the judge read stands a Mithril vein among its twelve, at its rock piece; mined through the real Worker, withdrawn, smelted', async (t) => {
+test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a Wayrest Mountain pixel the judge read stands a Mithril vein among its six, at its rock piece; mined through the real Worker, withdrawn, smelted', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   // the judge reads every pixel as Wayrest's Mountain
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge({ climate: MOUNTAIN, region: WAYREST, jungle: false })) });
@@ -387,9 +387,9 @@ test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE + 3, 0, v.v * TERRAIN_SIZE - 2, v.u * TERRAIN_SIZE + 9, 7, v.v * TERRAIN_SIZE + 2]);
   const quarry = boulders({ x: px, y: py, day, climate: MOUNTAIN }).map((b) => [b.u * TERRAIN_SIZE - 2, 0, b.v * TERRAIN_SIZE - 2, b.u * TERRAIN_SIZE + 2, 5, b.v * TERRAIN_SIZE + 2]);   // ROCK-FOOT: the boulders' own, claimed first
   const stood = standMineNodes({ px, py, day, climate: MOUNTAIN, region: WAYREST, confirmed: true, samples, tilemap, rocks: [...quarry, ...rocks] });
-  assert.equal(stood.filter((n) => n.what === 'vein').length, 12, 'the Mountain\'s twelve');
+  assert.equal(stood.filter((n) => n.what === 'vein').length, 6, 'the Mountain\'s six');
   const first = stood.find((n) => n.material === 'ore:mithril');
-  assert.deepEqual([first.slot, first.regional, first.rock], [0, true, rocks[0]], 'a rare ore in one of the twelve, at its rock piece');
+  assert.deepEqual([first.slot, first.regional, first.rock], [0, true, rocks[0]], 'a rare ore in one of the six, at its rock piece');
   const r = await book.harvest({ node: first.key, kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { strikes: 4, glints: 4, clean: true }, at: NOON - 1 });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.data.material, 'ore:mithril');

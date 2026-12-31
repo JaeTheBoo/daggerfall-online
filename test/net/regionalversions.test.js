@@ -146,7 +146,7 @@ for (const [where, region] of PLACES) {
     const woods = trees({ ...read, climate: CLIMATES.Rainforest, tables: certain }).map((tree) => tree.material);
     assert.ok(woods.length > 0 && woods.every((wood) => wood === 'log:ironwood'), 'every tree Ironwood');
     const roseOf = (/** @type {any} */ tables) =>
-      [300, 301, 302, 303].flatMap((x) => herbPatches({ ...read, x, climate: CLIMATES.Woodlands, seasonalEye: true, tables })).filter((patch) => patch.herb === WHITE_ROSE);
+      Array.from({ length: 8 }, (_, east) => 300 + east).flatMap((x) => herbPatches({ ...read, x, climate: CLIMATES.Woodlands, seasonalEye: true, tables })).filter((patch) => patch.herb === WHITE_ROSE);
     assert.ok(roseOf(certain).length > 16 && roseOf(certain).every((patch) => patch.tier === 3), 'most patches the tables\' herb, at its rarity');
     assert.equal(roseOf(undefined).length, 0, 'by the code\'s own, none');
     assert.deepEqual(regionHerbs(CLIMATES.Woodlands, region, certain), [{ herb: WHITE_ROSE, tier: 3, weight: 100 }]);

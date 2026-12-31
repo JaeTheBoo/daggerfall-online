@@ -35,7 +35,7 @@ import { WORLD_MAP_TILE_DIM } from '../../src/world/terrain/terrainTiles.js';
 const NOON_MS = (20800 * 86_400 + 43_200) * 1000;
 const DAY = utcDayOfMs(NOON_MS);
 const DRAGONTAIL = REGION_NAMES.indexOf('Dragontail Mountains');
-const [, , SKYRIM, , , , , , CYRODIIL] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(regionOfTheatre);
+const [HIGH_ROCK, SKYRIM] = [1, 3].map(regionOfTheatre);
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 /** The first square from a corner whose law stands `least` nodes. @param {{ left: number, top: number, climate: number, region: number }} place
@@ -53,7 +53,7 @@ const VEIN_SQUARES = /** @type {const} */ ([
 ]);
 const AMBER_SQUARES = /** @type {const} */ ([
   ['in the Bay', squareOf({ left: 200, top: 100, climate: CLIMATES.Woodlands, region: DRAGONTAIL }, amberTrees, 1)],
-  ['past the Bay', squareOf({ left: -160, top: 620, climate: CLIMATES.Woodlands, region: CYRODIIL }, amberTrees, 2)],
+  ['past the Bay', squareOf({ left: -160, top: 620, climate: CLIMATES.Woodlands, region: HIGH_ROCK }, amberTrees, 2)],
 ]);
 
 /** Flat ground of one tile, 3 for stone and 0 for water. @param {number} tile */

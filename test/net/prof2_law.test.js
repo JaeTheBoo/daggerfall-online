@@ -120,8 +120,8 @@ test('PROF2 law: the veins\' tables are each climate\'s common metals, the rare 
   assert.deepEqual([...seen].sort(), ['metal:iron', 'metal:silver']);
   assert.ok(seenC.has(3) && seenC.has(4) && seenC.has(5), 'Silver, Gold and the rare Platinum and Mithril come to read ground');
   assert.equal(veins({ x: 400, y: 150, day: DAY, climate: C.Mountain, region: 7 }).length, nodeCount(C.Mountain, 'vein'));
-  assert.ok(vein({ x: 400, y: 150, day: DAY, slot: 11, climate: C.Mountain }), 'PIN MOVED (MORE-NODES): the Mountain\'s twelve');
-  assert.equal(vein({ x: 400, y: 150, day: DAY, slot: 12, climate: C.Mountain }), null, 'past the count');
+  assert.ok(vein({ x: 400, y: 150, day: DAY, slot: 5, climate: C.Mountain }), 'the Mountain\'s six');
+  assert.equal(vein({ x: 400, y: 150, day: DAY, slot: 6, climate: C.Mountain }), null, 'past the count');
 });
 
 test('PROF2 law: the rare ores (regionalNodes.js) - on read ground a vein rolls its region\'s rare ores before its climate\'s table, in the climate\'s own slots; never on unread ground; Orichalcum in no climate\'s table', () => {
@@ -152,11 +152,11 @@ test('PROF2 law: the rare ores (regionalNodes.js) - on read ground a vein rolls 
 
 test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone; the dungeon veins 1-4 a day, tiers 3-6, a dungeon\'s own id', () => {
   const b = boulders({ x: 300, y: 200, day: DAY, climate: C.Mountain });
-  assert.equal(b.length, 5, 'PIN MOVED (BOULDERS, acct47): the Mountain\'s five');
+  assert.equal(b.length, 3, 'the Mountain\'s three');
   assert.ok(b.every((n) => n.tier === 1 && n.material === 'stone:rough' && n.u >= 0.04 && n.u <= 0.96));
   assert.deepEqual(boulders({ x: 300, y: 200, day: DAY, climate: C.Swamp }), [], 'the Swamp has none');
-  assert.ok(boulder({ x: 300, y: 200, day: DAY, slot: 4, climate: C.Mountain }));
-  assert.equal(boulder({ x: 300, y: 200, day: DAY, slot: 5, climate: C.Mountain }), null);
+  assert.ok(boulder({ x: 300, y: 200, day: DAY, slot: 2, climate: C.Mountain }));
+  assert.equal(boulder({ x: 300, y: 200, day: DAY, slot: 3, climate: C.Mountain }), null);
   const counts = new Set(), tiers = new Set(), mats = new Set();
   for (let id = 1; id < 400; id++) {
     const n = dungeonVeinCount(id, DAY);

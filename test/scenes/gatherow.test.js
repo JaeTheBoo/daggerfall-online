@@ -160,15 +160,15 @@ test('GATHER-OW groups: within GROUP_M alone, the nearest GROUP_MAX; none with t
   } finally { two.done(); }
 });
 
-test('the Overworld names each profession\'s nearest eight nodes on their own, for everyone: a tree by its wood, an herb patch by its herb, a vein by its ore - a forest\'s trees never crowd out the veins; Fishing\'s schools, all one water, ride Fishing\'s group (mutants: a tree in the group; an herb in the group; one cap for every profession)', async () => {
+test('the Overworld names each profession\'s nearest few nodes on their own, for everyone: a tree by its wood, an herb patch by its herb, a vein by its ore - a forest\'s trees never crowd out the veins; Fishing\'s schools, all one water, ride Fishing\'s group (mutants: a tree in the group; an herb in the group; one cap for every profession)', async () => {
   const s = await stage();
   try {
     const { singles } = splitOverworldMarks(s.host.overworldGroups([TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2]));
     const kinds = { tree: treeKind({ book: s.book }), herb: herbKind({ book: s.book }), mine: mineKind({ book: s.book }) };
-    assert.ok(s.nodes(405, 150, 'tree').length > OW_ONE_EACH, 'a forest of more than eight trees');
+    assert.ok(s.nodes(405, 150, 'tree').length > OW_ONE_EACH, 'a forest of more trees than are named');
     for (const [kindId, profession] of [['tree', 'logging'], ['herb', 'herbalism'], ['mine', 'mining']]) {
       const named = s.nodes(405, 150, kindId).flatMap((n) => singles.filter((m) => marksNode(m, n)).map((m) => [n, m]));
-      assert.equal(named.length, Math.min(OW_ONE_EACH, s.nodes(405, 150, kindId).length), `${profession}: its nearest eight named`);
+      assert.equal(named.length, Math.min(OW_ONE_EACH, s.nodes(405, 150, kindId).length), `${profession}: its nearest few named`);
       for (const [n, m] of named) {
         assert.equal(m.label, kinds[kindId].nodeName(n), `${profession}: named as its menu names it`);
         assert.equal(m.kind, `gather ${profession}`);

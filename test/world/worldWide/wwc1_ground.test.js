@@ -69,26 +69,26 @@ test('WW-C1 the provinces\' ground: each province\'s climate is the map\'s, its 
 test('WW-C1 one slot law: a read province pixel stands its richness times its climate\'s, its rare ores inside its veins; unread its climate\'s alone; Cyrodiil, the Bay and the jungle their climate\'s (mutants: richness on unread ground; the jungle multiplied; Cyrodiil rich again)', () => {
   const W = C.Woodlands;
   const at = (kind, region, confirmed, climate = W, x = HX, y = HY) => nodeSlots(kind, { x, y, climate, region, confirmed });
-  // the Bay: Daggerfall's veins the Woodlands' four, its rare ores drawn among them
-  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, 17, true, W, 300, 200)), [12, 8, 4, 3]);
+  // the Bay: Daggerfall's veins the Woodlands' two, its rare ores drawn among them
+  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, 17, true, W, 300, 200)), [6, 4, 2, 2]);
   // High Rock past the Bay, read: three times the trees, twice the herbs, the Woodlands' veins
-  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, HIGH_ROCK, true)), [12 * 3, 8 * 2, 4, 3]);
+  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, HIGH_ROCK, true)), [6 * 3, 4 * 2, 2, 2]);
   // unread: the climate's alone
-  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, HIGH_ROCK, false)), [12, 8, 4, 3]);
-  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, null, true)), [12, 8, 4, 3], 'no region named: the climate\'s');
+  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, HIGH_ROCK, false)), [6, 4, 2, 2]);
+  assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, null, true)), [6, 4, 2, 2], 'no region named: the climate\'s');
   // Cyrodiil, read or not: the Woodlands' own, as a Bay region
   for (const confirmed of [true, false]) {
-    assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, CYRODIIL_REGION, confirmed, W, CX, CY)), [12, 8, 4, 3], `Cyrodiil, read ${confirmed}`);
+    assert.deepEqual(['tree', 'herb', 'vein', 'boulder'].map((k) => at(k, CYRODIIL_REGION, confirmed, W, CX, CY)), [6, 4, 2, 2], `Cyrodiil, read ${confirmed}`);
   }
   // Skyrim: its veins three times the Mountain's; its trees sprinkled
-  assert.deepEqual(['tree', 'vein', 'boulder'].map((k) => at(k, regionOfTheatre(3), true, C.Mountain)), [4, 12 * 3, 5 * 2]);
+  assert.deepEqual(['tree', 'vein', 'boulder'].map((k) => at(k, regionOfTheatre(3), true, C.Mountain)), [2, 6 * 3, 3 * 2]);
   // a kind the climate stands none of stays none (Hammerfell's desert grows no tree)
   assert.equal(at('tree', regionOfTheatre(2), true, C.Desert), 0);
   // the three readers are the one law
   assert.equal(veinSlots({ climate: W, region: HIGH_ROCK, confirmed: true }), at('vein', HIGH_ROCK, true));
   assert.equal(treeSlots({ x: HX, y: HY, climate: W, region: HIGH_ROCK, confirmed: true }), at('tree', HIGH_ROCK, true));
   assert.equal(veinSlots({ climate: W, region: CYRODIIL_REGION, confirmed: true }), at('vein', CYRODIIL_REGION, true, W, CX, CY));
-  // the jungle's forty-eight, whatever the region says (JUNGLE-WOODS: its area's, never multiplied)
+  // the jungle's own count, whatever the region says (JUNGLE-WOODS: its area's, never multiplied)
   const [jy, jx] = BANTHA_AREA_ROWS[0];
   assert.equal(treeSlots({ x: jx, y: jy, climate: C.Rainforest, region: regionOfTheatre(6), confirmed: true }), JUNGLE_TREE_SLOTS);
   // what the law stands is what it counts
@@ -141,7 +141,7 @@ test('WW-C1 the ground is the world\'s grid, and a province is never claimed on 
     .map(([r, x, y]) => regionOnPixel(r, x, y)), [false, false, true, true, true, true, true]);
 });
 
-test('WW-C1 the service: a Skyrim vein past the Mountain\'s twelve is refused on unread ground and taken on read; Cyrodiil\'s past its four refused even read; a province claimed on the Bay\'s map is refused (mutants: the bound the climate\'s; richness unread; no Bay check; Cyrodiil rich again)', async () => {
+test('WW-C1 the service: a Skyrim vein past the Mountain\'s six is refused on unread ground and taken on read; Cyrodiil\'s past its two refused even read; a province claimed on the Bay\'s map is refused (mutants: the bound the climate\'s; richness unread; no Bay check; Cyrodiil rich again)', async () => {
   const W = C.Woodlands, M = C.Mountain;
   const judge = fakeJudge((x, y) => x === SX + 1 && y === SY ? { climate: M, region: SKYRIM, jungle: false }
     : x === CX + 1 && y === CY ? { climate: W, region: CYRODIIL_REGION, jungle: false } : null);
@@ -157,15 +157,15 @@ test('WW-C1 the service: a Skyrim vein past the Mountain\'s twelve is refused on
       character: w.character, node: nodeKey({ kind: 'vein', x, y, day: TODAY, slot }), kind: 'ore', climate, region, act: { strikes: 3, glints: 0 }, at: NOW - 2, rid,
     });
     const unread = veinSlots({ climate: M, region: SKYRIM, confirmed: false });
-    assert.equal(unread, 12);
-    assert.equal((await ask(SX, SY, unread, SKYRIM, 'wwc1-0001', M)).error, 'bad-node', 'unread: the Mountain\'s twelve veins alone');
+    assert.equal(unread, 6);
+    assert.equal((await ask(SX, SY, unread, SKYRIM, 'wwc1-0001', M)).error, 'bad-node', 'unread: the Mountain\'s six veins alone');
     assert.equal((await ask(300, 200, 0, HIGH_ROCK, 'wwc1-0002')).error, 'prof-pixel', 'High Rock past the Bay claimed on the Bay\'s map');
     const slot = veinSlots({ climate: M, region: SKYRIM, confirmed: true }) - 1;   // the last of Skyrim's thrice
     const r = await ask(SX + 1, SY, slot, SKYRIM, 'wwc1-0003', M);
     assert.equal(r.error, undefined, JSON.stringify(r));
     assert.equal(r.ok, true);
     assert.equal((await ask(SX + 1, SY, slot + 1, SKYRIM, 'wwc1-0004', M)).error, 'bad-node', 'and none past it');
-    assert.equal((await ask(CX + 1, CY, 4, CYRODIIL_REGION, 'wwc1-0005')).error, 'bad-node', 'Cyrodiil read: the Woodlands\' four alone');
+    assert.equal((await ask(CX + 1, CY, 2, CYRODIIL_REGION, 'wwc1-0005')).error, 'bad-node', 'Cyrodiil read: the Woodlands\' two alone');
   } finally { Date.now = realNow; }
 });
 

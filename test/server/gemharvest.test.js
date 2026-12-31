@@ -257,7 +257,7 @@ test("a gem vein gives one gem whatever the gatherer's Firmament, and an Amber T
     assert.ok(yieldPct(treeStats(tree), 'mining') >= 20, 'a sky that would give a second gem in five veins');
     /** What 20 nodes gave, under `sky` or none. @param {any} ground @param {string} kind @param {(ground: any) => any[]} nodesOf @param {string} sky */
     const given = async (ground, kind, nodesOf, sky) => {
-      const rig = await stand(ground, { parts: { unknownGems: 'off' }, env: { FIRMAMENT_OPEN: 'on' } });
+      const rig = await stand(ground, { parts: { unknownGems: 'off' }, rank: 60, env: { FIRMAMENT_OPEN: 'on' } });
       rig.raw
         .prepare('INSERT INTO firmament (player, char_id, tree, updated_at) VALUES (?, ?, ?, 1)')
         .run(rig.gatherer.id, rig.gatherer.character, sky);

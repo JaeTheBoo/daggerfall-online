@@ -3441,7 +3441,6 @@ gate.vanguard.rises,"Авангардът му се надига от огъня
 gather.gem.bountiful,"изобилие"
 gather.gem.clean,"всеки удар по проблясъка"
 gather.gem.fell,"Отсичане — {node}"
-gather.gem.group,"Скъпоценни камъни"
 gather.gem.mine,"Копаене — {node}"
 gather.gem.needsPick,"нужна е кирка"
 gather.gem.needsRank,"изисква Минно дело {rank}"
