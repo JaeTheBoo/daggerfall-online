@@ -23,6 +23,7 @@ import {
 import { createGatherHost, aimAt, wrapDeg } from '../../src/scenes/gatherHost.js';
 import { herbKind, SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { templateByIndex, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { MINING_TEMPLATE_ROWS, PROF_ITEM_GROUP } from '../../src/systems/professions/profTemplates.js';
 import { DYE_COLORS, DYE_TARGETS } from '../../src/characters/dyes.js';
@@ -328,7 +329,7 @@ test('PROF2 host: the gathering shell keeps Herbalism a kind in it - the Sickle 
 
 // ─── THE MATERIALS AS ITEMS ──────────────────────────────────────────
 
-test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, on DFU\'s picture dyed by its metal', () => {
+test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, an ore on DFU\'s picture dyed by its metal and an ingot on its own', () => {
   const iron = mintMaterialItem('metal:iron', false);
   assert.deepEqual([iron.group, iron.templateIndex], ['MetalIngredients', 71]);
   const ruby = mintMaterialItem('gem:ruby', false);
@@ -336,9 +337,10 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
   const ingot = mintMaterialItem('ingot:ebony', false);
   assert.deepEqual([ingot.group, ingot.templateIndex], [PROF_ITEM_GROUP, 627]);
   assert.equal(templateByIndex(627).name, 'Ebony Ingot');
-  assert.deepEqual(inventoryItemImage(ingot), { archive: 254, record: 63, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Iron\'s bar, dyed Ebony by DFU\'s own ChangeDye');
+  assert.equal(inventoryItemImage(ingot).archive, GOODS_PICTURE_ARCHIVE, 'its own picture');
+  assert.deepEqual(inventoryItemImage(mintMaterialItem('ore:ebony', false)), { archive: 254, record: 66, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Lodestone\'s lump, dyed Ebony by DFU\'s own ChangeDye');
   assert.equal(inventoryItemImage(mintMaterialItem('ore:mithril', false)).dye, DYE_COLORS.Mithril);
-  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone is Lodestone\'s lump as it is');
+  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone takes no dye');
   assert.equal(MINING_TEMPLATE_ROWS.length, 20);
   const zinc = mintMaterialItem('metal:zinc', false);
   assert.deepEqual([zinc.group, zinc.templateIndex, templateByIndex(616).name, materialCountLabel('metal:zinc', 2, false)], [PROF_ITEM_GROUP, 616, 'Zinc', 'Zinc']);

@@ -1264,6 +1264,7 @@ const PICTURE_EDITS = Object.freeze({
   palette: () => t('credits.picture.edit.palette', 'set to Daggerfall\u2019s colours'),
   recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
   turned: () => t('credits.picture.edit.turned', 'turned'),
+  repeated: () => t('credits.picture.edit.repeated', 'used more than once'),
   small: () => t('credits.picture.edit.small', 'scaled to 13 pixels at most'),
   wide: () => t('credits.picture.edit.wide', 'scaled to 42 pixels at most'),
   large: () => t('credits.picture.edit.large', 'scaled to 96 pixels'),

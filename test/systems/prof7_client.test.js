@@ -24,6 +24,7 @@ import { registerPlayerKillListener, reportPlayerKill } from '../../src/systems/
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { mintPiece, mintPieces, garmentItem, isCraftedFurniture, LOOM_KEPT_TEXT } from '../../src/systems/smithItems.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack, foodTemplate } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { HIDE_TEMPLATE_ROWS, SKINNING_KNIFE_ROW, knifeCustomItemsForGroup } from '../../src/systems/professions/profTemplates.js';
 import { templateByIndex, customItemsForGroup, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
@@ -358,7 +359,7 @@ test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s 
   assert.deepEqual([657, 659, 662, 665, 666, 670].map((t) => [templateByIndex(t).name, templateByIndex(t).baseWeight, templateByIndex(t).basePrice]),
     [['Bear Hide', 1, 16], ['Spider Silk', 0.25, 32], ['Harpy Feathers', 0.25, 72], ['Cured Leather', 1, 24], ['Hardened Leather', 1, 108], ['Silk Bolt', 0.5, 72]]);
   const pic = inventoryItemImage(mintMaterialItem('hide:bear', false));
-  assert.deepEqual([pic.archive, pic.record], [254, 55], 'Nymph Hair\'s lock');
+  assert.equal(pic.archive, GOODS_PICTURE_ARCHIVE, 'its own picture');
   assert.deepEqual(['hide:bear', 'leather:hardened', 'cloth:wool'].map((k) => { const it = mintMaterialItem(k, false); return [it.group, it.templateIndex]; }), [['UselessItems2', 657], ['UselessItems2', 666], ['UselessItems2', 669]]);
   const tooth = mintMaterialItem('part:tooth', false);
   assert.deepEqual([tooth.group, tooth.templateIndex, materialLabel('part:tooth')], ['MiscellaneousIngredients1', 56, 'Big Tooth']);

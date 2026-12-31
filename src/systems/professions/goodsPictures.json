@@ -1,9 +1,58 @@
 {
   "Title": "The crafting goods' found pictures",
   "Source": "Wikimedia Commons",
-  "Note": "Each row is a photograph from Wikimedia Commons and the item picture made from it, to match Daggerfall's: cut out, scaled to at most 42 pixels and set to Daggerfall's palette. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/goods/.",
-  "Licenses": {},
-  "Files": ["metal-zinc.png"],
+  "Note": "Each row is a photograph or an old printed plate from Wikimedia Commons and the item pictures made from it, to match Daggerfall's: cut out, scaled to at most 42 pixels and set to Daggerfall's palette. Every ingot is one silver bar in the colours of its metal. The Rat Pelt's tail and the Tiger Pelt's stripes are drawn thicker, so they show at that size. The Rat Pelt's plate is from a report printed in 1907 and the Bat Leather's from 1858, so both are in the public domain. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/goods/.",
+  "Licenses": {
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "CC0": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Files": [
+    "metal-zinc.png",
+    "metal-lead.png",
+    "metal-copper.png",
+    "metal-lodestone.png",
+    "metal-brass.png",
+    "metal-platinum.png",
+    "ingot-iron.png",
+    "ingot-steel.png",
+    "ingot-silver.png",
+    "ingot-moonstone.png",
+    "ingot-dwarven.png",
+    "ingot-mithril.png",
+    "ingot-adamantium.png",
+    "ingot-ebony.png",
+    "ingot-orichalcum.png",
+    "ingot-daedric.png",
+    "ingot-warforged.png",
+    "stone-rough.png",
+    "stone-cut.png",
+    "stone-mortar.png",
+    "wood-charcoal.png",
+    "hide-rat.png",
+    "hide-bat.png",
+    "hide-bear.png",
+    "hide-tiger.png",
+    "hide-wolf.png",
+    "hide-boar.png",
+    "hide-spider.png",
+    "hide-slaughterfish.png",
+    "hide-harpy.png",
+    "hide-scorpion.png",
+    "hide-dragonling.png",
+    "hide-dreugh.png",
+    "hide-mudcrab.png",
+    "leather-cured.png",
+    "leather-hardened.png",
+    "leather-reinforced.png",
+    "leather-dragonscale.png",
+    "cloth-linen.png",
+    "cloth-wool.png",
+    "cloth-silk.png",
+    "cloth-standard.png"
+  ],
   "Pictures": [
     {
       "name": "Zinc",
@@ -12,7 +61,244 @@
       "page": "https://commons.wikimedia.org/wiki/File:Zinc-sample.jpg",
       "author": "Ben Mills",
       "license": "Public domain",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Lead",
+      "files": ["metal-lead.png"],
+      "title": "Ingot of lead.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Ingot_of_lead.jpg",
+      "author": "333, Russian Wikipedia",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Copper",
+      "files": ["metal-copper.png"],
+      "title": "1115M-copper1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:1115M-copper1.jpg",
+      "author": "CarlesMillan",
+      "license": "CC BY-SA 3.0",
       "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Lodestone",
+      "files": ["metal-lodestone.png"],
+      "title": "Lodestone (Adirondack Mountains, New York State, USA) 2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lodestone_(Adirondack_Mountains,_New_York_State,_USA)_2.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Brass",
+      "files": ["metal-brass.png"],
+      "title": "Brass-Plate.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Brass-Plate.jpg",
+      "author": "Dr Chandra Shekhara Shetty",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Platinum",
+      "files": ["metal-platinum.png"],
+      "title": "Large platinum nugget (replica) (Ural Mountains, Russia) 2 (16715145674).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Large_platinum_nugget_(replica)_(Ural_Mountains,_Russia)_2_(16715145674).jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Ingot",
+      "files": [
+        "ingot-iron.png",
+        "ingot-steel.png",
+        "ingot-silver.png",
+        "ingot-moonstone.png",
+        "ingot-dwarven.png",
+        "ingot-mithril.png",
+        "ingot-adamantium.png",
+        "ingot-ebony.png",
+        "ingot-orichalcum.png",
+        "ingot-daedric.png",
+        "ingot-warforged.png"
+      ],
+      "title": "Silver Bar 01.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Silver_Bar_01.jpg",
+      "author": "Armin Kübelbeck",
+      "license": "CC BY-SA 3.0",
+      "edits": ["background", "wide", "palette", "recoloured", "repeated"]
+    },
+    {
+      "name": "Rough Stone",
+      "files": ["stone-rough.png"],
+      "title": "Kløyvd stein.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Kl%C3%B8yvd_stein.jpg",
+      "author": "Øivind H. Solheim",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Cut Stone",
+      "files": ["stone-cut.png"],
+      "title": "Grauer Steinwürfel.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Grauer_Steinw%C3%BCrfel.jpg",
+      "author": "Leo Miregalitheo",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Mortar",
+      "files": ["stone-mortar.png"],
+      "title": "Wiadro z zaprawą.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Wiadro_z_zapraw%C4%85.jpg",
+      "author": "Anwar2",
+      "license": "CC BY-SA 3.0",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Charcoal",
+      "files": ["wood-charcoal.png"],
+      "title": "Charcoal 8.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Charcoal_8.jpg",
+      "author": "Dati Bendo, European Commission",
+      "license": "CC BY 4.0",
+      "edits": ["cropped", "background", "wide", "palette"]
+    },
+    {
+      "name": "Rat Pelt",
+      "files": ["hide-rat.png"],
+      "title": "Annual report of the New Jersey State Museum (1907) (19369399571).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Annual_report_of_the_New_Jersey_State_Museum_(1907)_(19369399571).jpg",
+      "author": "New Jersey State Museum, 1907 (Internet Archive Book Images)",
+      "license": "Public domain",
+      "edits": ["cropped", "background", "turned", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Bat Leather",
+      "files": ["hide-bat.png"],
+      "title": "KerivoulaFord.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:KerivoulaFord.jpg",
+      "author": "George Henry Ford, 1858",
+      "license": "Public domain",
+      "edits": ["cropped", "background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Bear Hide",
+      "files": ["hide-bear.png"],
+      "title": "Selenarctos thibetanus fur skin.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Selenarctos_thibetanus_fur_skin.jpg",
+      "author": "Mickey Bohnacker",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Tiger Pelt",
+      "files": ["hide-tiger.png"],
+      "title": "Panthera tigris sumatrae (Tiger (Sumatra)) skin.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_sumatrae_(Tiger_(Sumatra))_skin.jpg",
+      "author": "Mickey Bohnacker",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Wolf Pelt",
+      "files": ["hide-wolf.png"],
+      "title": "Canis lupus (Yukon) fur skin.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Canis_lupus_(Yukon)_fur_skin.jpg",
+      "author": "Mickey Bohnacker",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Boar Hide",
+      "files": ["hide-boar.png"],
+      "title": "Wild boar skin, Germany.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Wild_boar_skin,_Germany.jpg",
+      "author": "Kürschner",
+      "license": "Public domain",
+      "edits": ["background", "turned", "wide", "palette"]
+    },
+    {
+      "name": "Spider Silk",
+      "files": ["hide-spider.png"],
+      "title": "Gorse Orbweaver Eggsac.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Gorse_Orbweaver_Eggsac.jpg",
+      "author": "Jaiiiiiiii",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Slaughterfish Scales and Dragonling Scale",
+      "files": ["hide-slaughterfish.png", "hide-dragonling.png"],
+      "title": "Shed Tiliqua rugosa skin, 5 cm scale.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Shed_Tiliqua_rugosa_skin,_5_cm_scale.jpg",
+      "author": "Adrian J. Hunter",
+      "license": "CC BY-SA 4.0",
+      "edits": ["cropped", "background", "turned", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Harpy Feathers",
+      "files": ["hide-harpy.png"],
+      "title": "Bird Feather No. 11.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Bird_Feather_No._11.jpg",
+      "author": "BogTar201213",
+      "license": "CC BY-SA 4.0",
+      "edits": ["background", "turned", "repeated", "wide", "palette"]
+    },
+    {
+      "name": "Scorpion Chitin",
+      "files": ["hide-scorpion.png"],
+      "title": "Koch 1836 Die Arachniden fig. 175 Buthus afer.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Koch_1836_Die_Arachniden_fig._175_Buthus_afer.jpg",
+      "author": "Carl Ludwig Koch, 1836",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Dreugh Shell",
+      "files": ["hide-dreugh.png"],
+      "title": "Haliotis brazieri.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Haliotis_brazieri.jpg",
+      "author": "Thomas Mesaglio",
+      "license": "CC BY 4.0",
+      "edits": ["background", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Mudcrab Chitin",
+      "files": ["hide-mudcrab.png"],
+      "title": "Large edible crab carapace.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Large_edible_crab_carapace.jpg",
+      "author": "Titus Tscharntke",
+      "license": "Public domain",
+      "edits": ["background", "wide", "palette"]
+    },
+    {
+      "name": "Leather",
+      "files": ["leather-cured.png", "leather-hardened.png", "leather-reinforced.png"],
+      "title": "CUEROOS (1).jpeg",
+      "page": "https://commons.wikimedia.org/wiki/File:CUEROOS_(1).jpeg",
+      "author": "Maarazul",
+      "license": "CC0",
+      "edits": ["cropped", "background", "repeated", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Dragonscale Leather",
+      "files": ["leather-dragonscale.png"],
+      "title": "Fish skin Museum fuer Voelkerkunde Dresden 36916.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Fish_skin_Museum_fuer_Voelkerkunde_Dresden_36916.jpg",
+      "author": "Marie-Lan Nguyen",
+      "license": "CC BY 4.0",
+      "edits": ["cropped", "background", "turned", "wide", "palette", "recoloured"]
+    },
+    {
+      "name": "Cloth Bolt",
+      "files": ["cloth-linen.png", "cloth-wool.png", "cloth-silk.png", "cloth-standard.png"],
+      "title": "Rouleaux de tissu.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Rouleaux_de_tissu.jpg",
+      "author": "Toilesdemayenne",
+      "license": "CC BY-SA 3.0",
+      "edits": ["cropped", "background", "wide", "palette", "recoloured"]
     }
   ]
 }

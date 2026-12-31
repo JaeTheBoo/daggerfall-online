@@ -41,7 +41,7 @@ test('a picture for each log and plank, the Resin and the Heartwood: a file each
   }
 });
 
-test("each wood draws its own picture in a list, Charcoal keeps the game's, and the file is fetched when a slot asks", async () => {
+test("each wood draws its own picture in a list, Charcoal's is with the crafting goods', and the file is fetched when a slot asks", async () => {
   WOOD_ART.forEach(({ key }, record) => {
     const image = inventoryItemImage(mintMaterialItem(key));
     assert.deepEqual([image?.archive, image?.record], [WOOD_PICTURE_ARCHIVE, record], key);

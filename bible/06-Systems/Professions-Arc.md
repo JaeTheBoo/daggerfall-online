@@ -289,7 +289,13 @@ Kits, mail and Brigandine use it, and an Alchemist can mix it. Zinc is the game'
 `ZINC`), since Daggerfall has none, and no potion takes it. Its veins stand in the Mountain Woods, the Haunted Woodlands
 and the Rainforest at tier 1, coloured rose (`src/scenes/mineHost.js` `ORE_WASH`). Vein tables that staff saved before
 there was Zinc are read with it added there (`src/net/commonNodes.js` `withZinc`). Tin is the metal of daggers and short
-blades. Zinc's picture is from a free photograph (`src/systems/professions/goodsArt.js`).
+blades.
+
+**The goods' pictures.** Each ingot, stone, hide, leather and cloth has a picture of its own in a list, and so do Mortar,
+Charcoal, Zinc, Lodestone, Lead, Copper, Brass and Platinum (`src/systems/professions/goodsArt.js`). They are free
+photographs and old plates from Wikimedia Commons, edited to match Daggerfall's. `goodsPictures.json` beside it names each
+source, author, licence and edit, and the About screen credits them. An ore is Lodestone's lump in its metal's dye. The
+other metals keep Daggerfall's pictures, which no other good shares.
 
 **Temper and reforge.** Tempering raises a piece of Rare or below one quality step, up to Superior, for half its
 recipe's materials. It leaves the affixes alone. Reforging (Enchanting 50) replaces one affix of a Magic or Rare piece

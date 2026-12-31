@@ -1095,7 +1095,7 @@ const BUNDLE_ART = new Map([
       why: "THIRD-PARTY - the woods' pictures (seven logs, seven planks, the Resin and the Heartwood): ten photographs from Wikimedia Commons, each CC BY or CC BY-SA, cut out, scaled to at most 42 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits them" }],
   ['public/art/goods/',
     { manifest: 'src/systems/professions/goodsPictures.json',
-      why: "THIRD-PARTY - the crafting goods' pictures (Zinc's): one Wikimedia Commons photograph by Ben Mills, public domain, cut out, scaled to at most 42 pixels and set to Daggerfall's palette; the listing names it, and the About screen credits it" }],
+      why: "THIRD-PARTY - the crafting goods' pictures (six metals, eleven ingots, two stones, Mortar, Charcoal, thirteen hides, four leathers and four cloths): twenty-six photographs and old plates from Wikimedia Commons, each public domain, CC0, CC BY or CC BY-SA, cut out, scaled to at most 42 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits them" }],
   ['public/art/grinding/',
     { manifest: 'src/systems/grindPictures.json',
       why: "THIRD-PARTY - the rough stone's surface for the gem grinding: one Wikimedia Commons photograph by Kelly Nash, CC BY 3.0, cropped, scaled to 96 pixels and made grey; the listing names it, and the About screen credits it" }],

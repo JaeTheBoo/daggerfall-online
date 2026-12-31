@@ -282,7 +282,7 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     'systems/professions/goodsArt.js',
     'GOODS_PICTURE_ARCHIVE',
     'port',
-    "the crafting goods' pictures - Zinc's, from a free photograph",
+    "the crafting goods' pictures - metals, ingots, stone, hides, leathers and cloth, from free photographs",
   ),
   N(
     38400,

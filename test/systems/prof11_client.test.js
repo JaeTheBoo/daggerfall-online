@@ -21,6 +21,7 @@ import { recipeById, MASTERWORK, CHISEL_ACT } from '../../src/net/recipeLaw.js';
 import { decorPieceOf } from '../../src/net/decorLaw.js';
 import { mintPiece, mintPieces, craftedText, isCraftedFurniture, MASON_KEPT_TEXT } from '../../src/systems/smithItems.js';
 import { mintMaterialItem, materialLabel, materialCountLabel } from '../../src/systems/professions/profItems.js';
+import { GOODS_PICTURE_ARCHIVE } from '../../src/systems/professions/goodsArt.js';
 import { templateByIndex, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { decorFurnishingEntry, furnishingKinds, furnishingLooks, isFurnishing } from '../../src/systems/decor/decorFurnish.js';
@@ -457,13 +458,12 @@ test('PROF11 pages: the Sculptor\'s stone decor - shut to all but a Sculptor ("a
 
 // ─── THE ITEMS ───────────────────────────────────────────────────────
 
-test('PROF11 items: Mortar withdraws as 675 - "Mortar", Lodestone\'s lump undyed, a stack; the Sculptor\'s four are registered (696-699) in DFU\'s Furniture group - a carving minted among the home\'s things, its worth its quality\'s, its mark a Masterwork\'s; DECOR stands it as its one model, its list picture the stone\'s; the words', () => {
+test('PROF11 items: Mortar withdraws as 675 - "Mortar", in its own picture, a stack; the Sculptor\'s four are registered (696-699) in DFU\'s Furniture group - a carving minted among the home\'s things, its worth its quality\'s, its mark a Masterwork\'s; DECOR stands it as its one model, its list picture the stone\'s; the words', () => {
   const mortar = mintMaterialItem('stone:mortar');
   assert.deepEqual([mortar.templateIndex, mortar.name, mortar.stackCount ?? 1], [675, 'Mortar', 1]);
   assert.equal(materialLabel('stone:mortar'), 'Mortar');
   assert.equal(materialCountLabel('stone:mortar', 10), 'Mortar');
-  assert.deepEqual(inventoryItemImage(mortar), inventoryItemImage(mintMaterialItem('stone:cut')), 'the stone\'s lump, drawn as Cut Stone is');
-  assert.deepEqual([inventoryItemImage(mortar).archive, inventoryItemImage(mortar).record], [254, 66]);
+  assert.equal(inventoryItemImage(mortar).archive, GOODS_PICTURE_ARCHIVE, 'its own picture');
   assert.deepEqual([templateByIndex(673).name, templateByIndex(674).name, templateByIndex(675).name], ['Rough Stone', 'Cut Stone', 'Mortar']);
   assert.deepEqual([696, 697, 698, 699].map((t) => templateByIndex(t)?.name), ['Stone Column', 'Stone Bench', 'Stone Font', 'Statue Plinth']);
   const plain = mintPiece({ recipe: 'bench:stone', quality: 1, seed: 3, maker: 'Silverthorn' }, PROV);
