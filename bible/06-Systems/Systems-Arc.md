@@ -77,7 +77,10 @@ guilds, services by rank (training, spells, item making, teleport, the guild sto
 Law and standing are `06-Systems/Standing-Arc.md`.
 
 **Time.** The calendar (`gameDate.js`) is DFU's; holidays (`holidays.js`, `holidayTables.js`) bring their effects and
-festival notices; the day change has one home in the world tick (`worldTick.js`).
+festival notices; the day change has one home in the world tick (`worldTick.js`). A holiday's notice opens once a day,
+at the first town entered (DFU opens it at every town). On a journey or under the Overworld's view it waits, and opens
+where the traveller stops. Online, Sun's Rest opens none: its text says that the shops are closed, and online they stay
+open.
 
 **Travel and encounters.** Fast travel is DFU's travel map (`src/systems/travel/travel.js`): time, cost, inns, guild
 discounts and skills raised on arrival. Online the instant land journey is refused (a ship's passage stays), and
