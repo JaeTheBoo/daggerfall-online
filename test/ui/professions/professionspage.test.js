@@ -117,6 +117,11 @@ test("one click shows a profession: its rank and bar, how it works, what raises 
     tile(id).onclick(click(10_000));
     assert.equal(title(), professionName(id));
     assert.ok(!headings().includes('First-time bonuses'), id);
+    for (const perks of box.querySelectorAll('.prof-specs'))
+      assert.ok(
+        perks.children.every((card) => card.classList.contains('prof-spec')),
+        `${id}: the heading says the rank, the cards alone stand under it`,
+      );
   }
   assert.deepEqual(opened, []);
 });

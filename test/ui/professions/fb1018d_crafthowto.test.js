@@ -35,7 +35,7 @@ function standInBook() {
   };
 }
 /** THE REAL PROFESSIONS PAGE with each profession chosen in turn: what its pane says before its cards - the paragraphs
- *  drawn on the pane itself (a card's "Chosen at 50." is the cards' own). */
+ *  drawn on the pane itself. */
 function panes() {
   resetProfPages();
   setProfessionsPages({ book: standInBook(), name: (k) => k });

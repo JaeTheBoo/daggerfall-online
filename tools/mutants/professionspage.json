@@ -169,5 +169,14 @@
     "tests": [
       "test/ui/clickpairs.test.js"
     ]
+  },
+  {
+    "name": "PROF-PAGE-the-perks-rank-said-twice",
+    "file": "src/ui/professions/professionsPage.js",
+    "old": "    pane.append(cards);\n  }\n  if (refusal)",
+    "new": "    if (track.rank < rank) cards.append(kit.el('p', 'px-note', String(rank)));\n    pane.append(cards);\n  }\n  if (refusal)",
+    "tests": [
+      "test/ui/professions/professionspage.test.js"
+    ]
   }
 ]

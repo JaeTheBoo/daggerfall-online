@@ -330,8 +330,6 @@ function drawPerks(pane, rerender, kit, book, track) {
     const perks = SPECIALISATIONS[selected][rank];
     const cards = kit.el('div', perks.length === 3 ? 'prof-specs three' : 'prof-specs');
     for (const perk of perks) cards.append(perkCard(perk, rank, rerender, kit, book, track));
-    if (track.rank < rank)
-      cards.append(kit.el('p', 'px-note', t('prof.page.specs.chosenAt', 'Chosen at {rank}.', { rank })));
     pane.append(cards);
   }
   if (refusal) pane.append(kit.el('p', 'prof-word', refusal));
